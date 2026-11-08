@@ -6,9 +6,13 @@ import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.List;
 
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+
+import app.hybrx.view.Cascade.Context;
+import app.hybrx.view.Cascade.El;
 
 /**
  * The public page: what it must say, and what it must not carry.
@@ -97,10 +101,16 @@ class LandingPageTest {
     }
 
     /**
-     * Not one colour written by hand.
+     * Not one colour written by hand, and the one exception named.
      *
      * <p>The sheet reads the product's tokens, so the day the accent changes the vetrina changes
      * with it. A hex code here is a second brand that drifts from the first one silently.
+     *
+     * <p>The exception is the background around the screenshots inside the phone: they are pictures of
+     * the app, and the frame around them has to stay the pictures' background on the day the app's
+     * background moves - a token that moves around a picture that does not would draw a border round
+     * every screen. So it is written once, as two tokens, and every other literal colour is a black
+     * shadow.
      */
     @Test
     @DisplayName("the stylesheet takes its colours from the product's tokens")
@@ -108,43 +118,52 @@ class LandingPageTest {
         String sheet = read(SHEET);
 
         assertThat(sheet).contains("var(--accent)").contains("var(--ink)").contains("var(--mut)");
-        // Not one hex code. The two surfaces this page needs and the application does not — the
-        // band that sinks below the page, and the chassis of the drawn phone — are mixed from the
-        // real background rather than picked by eye, so they follow it if it ever moves.
+        // Not one hex code. The surfaces this page needs and the application does not - the band that
+        // sinks below the page, the chassis of the phone - are mixed from the real colours rather than
+        // picked by eye, so they follow them if they ever move.
         assertThat(sheet)
                 .as("every colour comes from app.css, directly or mixed from it")
                 .doesNotContainPattern("#[0-9a-fA-F]{3,8}\\b");
         assertThat(sheet).contains("--lp-fondo: color-mix").contains("--lp-scocca: color-mix");
+
+        java.util.regex.Matcher literal = java.util.regex.Pattern
+                .compile("(?m)^.*\\brgba?\\(.*$")
+                .matcher(sheet.replaceAll("(?s)/\\*.*?\\*/", ""));
+        while (literal.find()) {
+            assertThat(literal.group())
+                    .as("a literal colour is the screenshots' background or a black shadow, nothing else")
+                    .matches("\\s*--lp-schermo(-barra)?: rgb\\(.*|.*rgba\\(0, 0, 0, .*");
+        }
     }
 
     /**
-     * The colour dots are in the bar, not behind the hamburger.
+     * The vetrina is in the base colours, magenta and cyan, with no palette to pick.
      *
-     * <p>They shipped inside the menu panel, and on a phone that meant only somebody who opened the
-     * menu ever saw them. Reported straight back: "altrimenti gli utenti se la perdono". A control
-     * whose whole job is to say "this application lets you choose" cannot live behind a tap nobody
-     * takes, so it sits outside the panel — and the two buttons went into the panel in its place.
+     * <p>From 15/09 to 08/11 the bar carried the row of colour dots, so that a visitor could see the
+     * application lets you choose. Luca, 08/11: <i>«Landing limitata ai colori base ciano magenta»</i>. The
+     * palettes in app.css switch on {@code :root:has(.accent-pick[value=…]:checked)}, so a page with no
+     * dot to tick stays on the base one - for everybody, including an athlete who picked another colour
+     * in the app and the cookie that remembers it. The choice is still made, once, on the sign-up form.
      *
-     * <p>Checked by position in the markup rather than by CSS, because that is what actually decides
-     * it: the panel is {@code .lp-nav__links}, and anything inside it is hidden until the menu opens.
+     * <p>The two doors stay inside the menu panel on a phone, where they went to make room for the dots.
      */
     @Test
-    @DisplayName("the accent picker is outside the collapsing menu panel")
-    void theColourIsNeverBehindTheHamburger() throws IOException {
-        String page = read(PAGE);
+    @DisplayName("the landing keeps the base colours: no palette to pick")
+    void theLandingKeepsTheBaseColours() throws IOException {
+        String page = read(PAGE).replaceAll("(?s)<!--.*?-->", "");
+
+        assertThat(page)
+                .as("no dot to tick, so no :has() in app.css swaps the palette")
+                .doesNotContain("accent-choice")
+                .doesNotContain("accent-pick")
+                .doesNotContain("data-accent");
+        assertThat(read(SHEET).replaceAll("(?s)/\\*.*?\\*/", "")).doesNotContain("lp-accent");
 
         int panelOpens = page.indexOf("<div class=\"lp-nav__links\">");
-        int panelCloses = page.indexOf("</div>", page.indexOf("lp-nav__doors"));
-        int picker = page.indexOf("class=\"appearance lp-accent\"");
-
-        assertThat(panelOpens).as("the collapsing panel").isGreaterThan(0);
-        assertThat(picker).as("the accent picker").isGreaterThan(0);
-        assertThat(picker)
-                .as("the picker is inside the panel again, so a phone hides it behind the hamburger")
-                .isGreaterThan(panelCloses);
         assertThat(page.indexOf("lp-nav__doors"))
-                .as("and the two doors took its place inside the panel")
-                .isBetween(panelOpens, picker);
+                .as("the two doors are in the panel that opens on a phone")
+                .isGreaterThan(panelOpens)
+                .isGreaterThan(0);
     }
 
     /**
@@ -173,102 +192,108 @@ class LandingPageTest {
     @Test
     @DisplayName("the plans say out loud that payments are not switched on")
     void paymentsAreNotOversold() throws IOException {
-        assertThat(read(PAGE)).contains("#{landing.plans.payments}");
+        assertThat(read(PAGE))
+                .contains("#{landing.plans.payments}")
+                .as("and across the three cards, the tape: free during the beta (Luca, 08/11)")
+                .contains("th:text=\"#{landing.plans.betaFree}\"");
     }
 
     /**
-     * The phone animates itself, and costs nothing to do it.
+     * The phone moves with a script of our own, and the page is whole without it.
      *
-     * <p>Asked for looking at the hero: "riesci a fare un componente che messo al posto di quella IMG
-     * statica faccia un'animazione figa? magari usa three JS?" — then, on hearing the price: "se 3js
-     * è troppo ovviamente non usarlo".
+     * <p>Until 08/11 the phone in the hero was a drawing animated by the stylesheet alone, and this test
+     * kept every script off the page. The new landing has the real app inside a real-looking phone:
+     * twelve screens, which a finger on the screen swipes while a finger outside scrolls the page (Luca,
+     * 08/11). That needs a script, and what keeps the old promise is where the script stops.
      *
-     * <p>Three things are pinned here, and each is a way the decision could be undone by accident.
+     * <p><b>Our file, deferred.</b> {@code script-src 'self'}: no library, no CDN, nothing inline - one
+     * file under /js, which waits for the page to be drawn.
      *
-     * <p><b>No library, no script.</b> This is the first screen anybody sees, often over a mobile
-     * connection, and {@code script-src 'self'} means a library would have to be copied into the
-     * repository and served from here — hundreds of kilobytes ahead of anything useful. The drawing
-     * was already an SVG; the movement is stylesheet rules.
-     *
-     * <p><b>One duration.</b> Every part of the sequence runs on the same loop, with its
-     * keyframes written as percentages of it. That is what keeps eight independent animations in
-     * step with no conductor: give one of them its own duration and the picture comes apart a minute
-     * in, which is the kind of fault nobody sees in review because it needs a minute of watching.
-     *
-     * <p><b>The resting state is the finished state.</b> With animations off — reduced motion, an old
-     * browser — the ring must already be at 78 and the week already full. Anybody writing the
-     * animation from the empty state instead would ship a landing page whose phone is blank for
-     * everyone who asked for less movement.
+     * <p><b>Without it, nothing is half-done.</b> The resting state is in the stylesheet: the phone
+     * tilted, on the home screen, and a screen that does not scroll - with the note saying "swipe the
+     * screen" hidden, because without the script it would be a lie. Asked of the cascade, with and
+     * without the class the script puts on {@code <html>}, rather than looked for in the source.
      */
     @Test
-    @DisplayName("the phone animates in CSS alone, on one clock, and rests on the finished picture")
-    void thePhoneAnimatesWithoutAScript() throws IOException {
+    @DisplayName("the phone moves with our own deferred script, and the page is whole without it")
+    void theFilmIsOurOwnScriptAndThePageStandsWithoutIt() throws IOException {
         String page = read(PAGE);
-        String sheet = read(SHEET);
+        String script = read(Path.of("src/main/resources/static/js/landing.js"));
 
-        assertThat(page)
-                .as("no library was pulled in for it")
-                .doesNotContain("three")
-                .doesNotContain("<script");
-
-        // Lo stato di riposo e' quello finale: anello disegnato, rullo sull'ultimo numero.
-        assertThat(sheet).contains(".lp-phone__ring { stroke-dasharray: 239; stroke-dashoffset: 60; }");
-        assertThat(sheet).contains(".lp-phone__roll { transform: translateY(-104px); }");
-
-        // Un solo orologio per tutta la sequenza.
-        assertThat(sheet).contains("@media (prefers-reduced-motion: no-preference)");
-        String blocco = sheet.substring(sheet.indexOf("@media (prefers-reduced-motion: no-preference)"));
-        blocco = blocco.substring(0, blocco.indexOf("\n}"));
-        // Letta dal foglio invece che scritta qui: la regola e' "una sola durata", non "tredici
-        // secondi", e il numero e' stato gia' cambiato tre volte su richiesta.
-        java.util.regex.Matcher orologio =
-                java.util.regex.Pattern.compile("lp-anello (\\d+(?:\\.\\d+)?s) ").matcher(blocco);
-        assertThat(orologio.find()).as("the ring names the clock the rest must share").isTrue();
-        String giro = orologio.group(1);
-        for (String parte : new String[] {"lp-anello", "lp-rullo", "lp-compare", "lp-giorno",
-                "lp-carta", "lp-scrive", "lp-luce"}) {
-            assertThat(blocco)
-                    .as(parte + " has to run on the shared " + giro + " clock")
-                    .contains(parte + " " + giro);
+        assertThat(page).as("no library was pulled in for it").doesNotContain("three");
+        java.util.regex.Matcher tags = java.util.regex.Pattern.compile("<script\\b[^>]*>").matcher(page);
+        java.util.List<String> scripts = new java.util.ArrayList<>();
+        while (tags.find()) {
+            scripts.add(tags.group());
         }
-        assertThat(blocco)
-                .as("what starts late holds its first frame, or half the week flashes on at load")
-                .contains("animation-fill-mode: backwards;");
+        assertThat(scripts)
+                .as("one script, our own file, after the page is drawn")
+                .containsExactly("<script th:src=\"@{/js/landing.js}\" defer>");
+
+        assertThat(script.indexOf("prefers-reduced-motion: reduce"))
+                .as("whoever asked for less movement gets the page that needs no script")
+                .isBetween(0, script.indexOf("classList.add('lp-js')"));
+
+        Cascade css = Cascade.of(SHEET);
+        List<El> without = Cascade.chain("html", "body.lp", "main", "section.lp-hero", "div.lp-film",
+                "div.lp-film__pin", "div.lp-film__stage");
+        List<El> with = Cascade.chain("html.lp-js", "body.lp", "main", "section.lp-hero", "div.lp-film",
+                "div.lp-film__pin", "div.lp-film__stage");
+        List<String> view = List.of("div.lp-film__tilt", "div.lp-device", "div.lp-device__screen", "div.lp-device__view");
+
+        assertThat(css.winner(plus(without, view), "overflow-y", Context.PHONE_WITHOUT_SCRIPT))
+                .as("without the script the screen does not scroll: it shows the home and stays there")
+                .isNull();
+        assertThat(css.winner(plus(without, view), "overflow", Context.PHONE_WITHOUT_SCRIPT).value())
+                .isEqualTo("clip");
+        assertThat(css.winner(plus(with, view), "overflow-y", Context.PHONE).value()).isEqualTo("auto");
+
+        List<String> note = List.of("p.lp-film__note");
+        assertThat(css.winner(plus(without, note), "display", Context.PHONE_WITHOUT_SCRIPT).value())
+                .as("\"swipe the screen\" is not said where the screen cannot be swiped")
+                .isEqualTo("none");
+        assertThat(css.winner(plus(with, note), "display", Context.PHONE).value()).isEqualTo("block");
+
+        assertThat(css.winner(plus(without, List.of("div.lp-film__tilt", "div.lp-device")), "transform",
+                Context.PHONE_WITHOUT_SCRIPT).value())
+                .as("at rest the phone is tilted, the picture the page opens on")
+                .startsWith("rotateY(");
+        int screens = page.indexOf("class=\"lp-device__view\"");
+        assertThat(page.substring(screens, page.indexOf("<img", screens) + 80))
+                .as("and the screen it rests on is the home")
+                .contains("film-home.webp");
+    }
+
+    private static List<El> plus(List<El> chain, List<String> more) {
+        List<El> out = new java.util.ArrayList<>(chain);
+        for (String spec : more) {
+            out.add(El.of(spec));
+        }
+        return out;
     }
 
     /**
      * The rest of the landing moves too, and none of it costs a request.
      *
-     * <p>"Mettila anche sull'anello Hybrx, poi metti anche un effetto sul bottone crea account tipo
-     * scanner, in generale metti un po' di animazioni nella landing e poi metti in risalto la card
-     * abbonamento a pagamento."
+     * <p>What is worth guarding is where each one is allowed to appear. The mark enters once and then
+     * stays still: a logo moving for ever in a fixed bar is movement that goes along with the whole
+     * page and says nothing. The scroll-driven reveals have to stay inside {@code @supports}, because
+     * Safari does not have that timeline yet and the rule that hides a block must never reach a browser
+     * that cannot bring it back. And the paid plan is enlarged only where the cards sit side by side:
+     * on a phone they stack, and a card wider than its column leaves the page instead of standing out.
      *
-     * <p>What is worth guarding is where each one is allowed to appear. The scanning blade belongs to
-     * the two buttons that ask for a sign-up and nowhere else — put it on every filled button and the
-     * page flickers, and none of the three says "press me" any more. The scroll-driven reveals have
-     * to stay inside {@code @supports}, because Safari does not have that timeline yet and the rule
-     * that hides a block must never reach a browser that cannot bring it back. And the paid plan is
-     * enlarged only where the cards sit side by side: on a phone they stack, and a card wider than
-     * its column leaves the page instead of standing out.
+     * <p>The scanning blade that crossed the two sign-up buttons left with the landing of 08/11: the
+     * approved mock had it switched off, and the movement on the first screen is the phone now.
      */
     @Test
-    @DisplayName("the mark draws once, two buttons scan, the reveals are guarded, the paid plan leads")
+    @DisplayName("the mark enters once, the reveals are guarded, the paid plan leads")
     void theLandingMovesWhereItShould() throws IOException {
         String page = read(PAGE);
         String sheet = read(SHEET);
 
-        assertThat(page.split("lp-btn--scan", -1).length - 1)
-                .as("the blade is on the two sign-up buttons only")
-                .isEqualTo(2); // l'eroe e il piano Pro, e nessun altro
-        assertThat(sheet).contains(".lp-btn--scan { position: relative; overflow: hidden;");
+        assertThat(page).doesNotContain("lp-btn--scan");
+        assertThat(sheet).doesNotContain("lp-btn--scan").doesNotContain("lp-scanner");
 
-        // Il marchio entra una volta e poi sta fermo: un anello che gira per sempre in una barra
-        // fissa e' movimento che accompagna tutta la pagina e non dice niente.
-        //
-        // Non si disegna piu' col tratteggio perche' non e' piu' un tracciato: e' il file del
-        // marchio, e un'immagine non ha un contorno da percorrere. Entra in dissolvenza, che e' la
-        // stessa comparsa di ogni altro blocco della pagina. Quello che resta da tenere fermo e' la
-        // meta' che conta: una volta, non all'infinito.
         int mark = sheet.indexOf(".lp-logo .logo-mark,");
         assertThat(mark).as("il marchio della vetrina ha la sua comparsa").isGreaterThan(0);
         assertThat(sheet.substring(mark, sheet.indexOf("}", mark)))
@@ -293,7 +318,7 @@ class LandingPageTest {
     /**
      * Where a reveal starts, and the two things that break every reveal at once.
      *
-     * <p>Reported from production with a screenshot of the strip of six words under the hero:
+     * <p>Reported from production with a screenshot of the strip of words under the hero:
      * "non si vede nemmeno se scrollo verso il basso". They were not too dark — they were frozen.
      * {@code overflow: hidden} makes an element a scroll container, and {@code view()} binds to the
      * nearest scroll container: every reveal inside the hero was measuring a box that never scrolls,
@@ -303,56 +328,51 @@ class LandingPageTest {
      * <p>And a second screenshot: "è anche decentrata, non deve esserci quello spazio in più a
      * destra". A block waiting to the right of the viewport widens the document — 474 pixels inside
      * a 412-pixel window — so the whole page could be dragged sideways. That has to be clipped
-     * before the travel can be lengthened, which is what "le animazioni dei box devono partire da
-     * più a destra, quasi fuori campo" asks for.
+     * before the travel can be lengthened.
      *
      * <p>The two are one rule: <b>clip, never hidden</b>. It ends up in the same picture and does
-     * not create a scroll container, so no reveal inside it is caught.
+     * not create a scroll container, so no reveal is caught. Since 08/11 not one box in the sheet hides
+     * its overflow: the phone's screen clips too, and scrolls only when the script makes it.
      *
-     * <p>The travel itself has been all three ways. Forty-two pixels read as a block settling rather
-     * than arriving; almost the full width — <i>"ora è troppo accentuato"</i> — made the movement the
-     * thing being watched instead of what the block says, on a page that has a dozen of them. It is
-     * under a third of a phone screen now. The clip stays either way: two hundred pixels off the
-     * right edge still widens the document, just less than five hundred and sixty did.
+     * <p>The travel has been forty-two pixels ("si leggono come un assestamento"), almost the full width
+     * ("ora è troppo accentuato"), a third of the screen, and since the landing of 08/11 it is the
+     * mock's: one value, {@code --lp-arrivo}, read by the stylesheet's reveal and by the script that
+     * does the same where it runs. Two copies of the number would be two travels the day one changes.
      */
     @Test
     @DisplayName("the blocks arrive from the right, nothing widens the page, nothing is trapped")
     void theRevealsArriveFromOffScreenAndThePageStaysPut() throws IOException {
         String sheet = read(SHEET);
+        String code = sheet.replaceAll("(?s)/\\*.*?\\*/", "");
+        String script = read(Path.of("src/main/resources/static/js/landing.js"));
 
         assertThat(sheet)
-                .as("a clear arrival from the right, not a traverse of the whole screen")
-                .contains("from { opacity: 0; transform: translateX(min(30vw, 200px)); }");
+                .as("the travel is one value, and the reveal uses it")
+                .contains("--lp-arrivo: ")
+                .contains("from { opacity: 0; transform: translateX(var(--lp-arrivo)); }");
+        assertThat(script)
+                .as("and the script reads the same value instead of writing its own")
+                .contains("getPropertyValue('--lp-arrivo')");
 
-        // "Le scritte sotto devono essere subito visualizzate, non a scorrimento": la striscia dei
-        // sei ambiti sta mezza schermata sotto il bottone, cioe' la si vede senza scorrere.
-        assertThat(sheet)
-                .as("section headings stay put: they say where you are, and a heading arriving with"
-                        + " what it introduces starts two movements at once")
-                .doesNotContain(".lp-head, .lp-card");
-
-        assertThat(sheet)
-                .as("the strip of six is not among the blocks that wait to be scrolled to")
-                .doesNotContain(".lp-split > *, .lp-pillar {")
-                .doesNotContain(".lp-pillar:nth-child(3n+2) { animation-range")
-                .doesNotContain(".lp-pillar:nth-child(3n) { animation-range");
+        // Titoli e striscia sotto l'apertura restano fermi: si vedono senza scorrere, e un titolo che
+        // arriva insieme a cio' che introduce fa partire due movimenti nello stesso istante.
+        assertThat(script).contains("querySelectorAll('.lp-cards, .lp-steps, .lp-facts')");
+        assertThat(code)
+                .as("only whole rows of cards wait to be scrolled to, never headings or the strip")
+                .doesNotContainPattern("\\.lp-(head|pillars?|eyebrow)\\b[^{]*\\{[^}]*animation-timeline");
 
         assertThat(sheet)
                 .as("clipped on <main>: on <body> the overflow propagates to the viewport and one "
                         + "clipped axis against a visible one turns it into a scroll container")
                 .contains(".lp main { overflow-x: clip; }");
-        assertThat(sheet).doesNotContain("body { overflow");
-
-        // La regola che tiene: l'unico "hidden" rimasto e' su una pillola, dove non si rivela nulla.
-        assertThat(sheet.split("overflow: hidden;", -1).length - 1)
-                .as("every other box clips instead, so no reveal is ever bound to a box that "
-                        + "does not scroll")
-                .isEqualTo(1);
-        assertThat(sheet).contains(".lp-btn--scan { position: relative; overflow: hidden;");
+        assertThat(code).doesNotContain("body { overflow");
+        assertThat(code)
+                .as("every box clips instead, so no reveal is ever bound to a box that does not scroll")
+                .doesNotContain("overflow: hidden");
 
         int eroe = sheet.indexOf(".lp-hero {");
         assertThat(sheet.substring(eroe, sheet.indexOf("\n}", eroe)))
-                .as("the hero holds its glow in without capturing the strip of six words below it")
+                .as("the hero holds the tilted phone in without capturing the strip of words below it")
                 .contains("overflow: clip;");
     }
 }

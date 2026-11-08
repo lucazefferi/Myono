@@ -1,12 +1,12 @@
 <!DOCTYPE html>
 <!--
-  I quattro pallini del colore, per chi non ha ancora un account.
+  I pallini del colore, per chi non ha ancora un account: nella registrazione.
 
   Il pannello dell'aspetto in alto a destra fa la stessa scelta con dei bottoni, perche' li' c'e' un
-  atleta e la scelta si salva sul suo profilo. Qui non c'e' nessuno da salvare: sono dei radio, e
-  quello che cambia il colore e' il foglio di stile con :has(). Sulla vetrina il colore dura quanto
-  la pagina; nella registrazione lo stesso gruppo e' il campo del form, quindi quella scelta arriva
-  al server e diventa il colore con cui si entra la prima volta.
+  atleta e la scelta si salva sul suo profilo. Qui non c'e' ancora nessuno da salvare: sono dei radio,
+  quello che cambia il colore e' il foglio di stile con :has(), e il gruppo e' il campo del form,
+  quindi la scelta arriva al server e diventa il colore con cui si entra la prima volta. (Sulla
+  vetrina c'era la stessa fila fino all'08/11: ora la vetrina resta sui colori base.)
 
   Un radio piu' una <label> invece di un <button>: senza JavaScript un bottone dovrebbe inviare un
   form per farsi sentire, e un radio si fa sentire da solo. La label e' il pallino, e porta dentro
@@ -14,18 +14,17 @@
   cerchi colorati senza un nome sono quattro controlli identici per chi non distingue i colori, che
   e' esattamente la persona che questa scelta riguarda di piu'.
 
-  Il gruppo lo mette chi lo usa - .accent-choice sulla riga che li contiene - perche' in un posto e'
-  una voce della barra e nell'altro una riga di un form, e il contenitore non e' lo stesso.
+  Il gruppo lo mette chi lo usa - .accent-choice sulla riga che li contiene.
 
   Uso:
       <span class="accent-choice" role="group" th:attr="aria-label=|il nome del gruppo|">
-          <th:block th:replace="~{fragments/accent-choice :: picker('lp-accent', 'pink')}"></th:block>
+          <th:block th:replace="~{fragments/accent-choice :: picker('accent', 'pink')}"></th:block>
       </span>
 
   (il nome del gruppo viene da una chiave del bundle - qui non e' scritto per esteso perche' un
   esempio dentro a un commento e' comunque una chiave che MessageKeyTest va a cercare)
 
-  name    il nome del campo: sulla vetrina non serve al server, nella registrazione si'
+  name    il nome del campo, quello che il server legge
   chosen  l'id dell'accento gia' scelto, per ridisegnare il form dopo un errore di validazione
 -->
 <html xmlns:th="http://www.thymeleaf.org" lang="en">
