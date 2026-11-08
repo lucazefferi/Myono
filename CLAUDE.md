@@ -64,6 +64,7 @@ Chiesto il 24/09: *«mi interessa creare un flusso di lavoro standard»*. Vale p
    **Commit, push, CI verde, deploy `SUCCESS`**, che arriva a webapp, iOS e Android (skill `rilascio`, passo 7); un `main` rosso non aspetta. **Un lavoro finito si committa subito** sul
    suo ramo (27/09); su `main` quando Luca lo dice. **Un'interfaccia nuova si mostra prima** (30/09: *«attendi mia
    conferma per fare push e merge su main, prima voglio i mockup»*): mock o catture, poi si aspetta il via.
+   **Prima di ogni push, una revisione del codice** di quello che si spinge, e i dubbi si dicono (Luca, 08/11; skill `rilascio`, passo 3b).
 7. **Rispondere sempre e solo in italiano** (Luca, 09/10: *«Scrivi in italiano, metti la regola»*): ogni frase, le domande
    a scelta, le catture e il riepilogo, mai a metà in inglese; sempre nella stessa forma: cosa è cambiato, detto per chi
    usa l'app; i documenti toccati; cosa resta aperto (le tre sezioni qui sotto).

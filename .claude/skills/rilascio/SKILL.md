@@ -24,6 +24,14 @@ description: Portare un cambiamento di Hybrx dal codice alla produzione - suite 
    cresce solo quando si fanno grossi update su logiche o si aggiungono funzionalità nuove»*: quel giorno la riga l'avevano
    avuta anche «Quando approvo io» e il riquadro di «Nuovo piano». Conta solo il commit in cima: è l'unico che Railway
    costruisce.
+3b. **La revisione prima del push** (Luca, 08/11: *«Prima di fare push fai sempre una code review della parte implementata,
+   cerca bug, falle e problemi generali, se ci sono dubbi dimmelo»*). Su tutto il diff che si spinge, non solo sull'ultimo
+   commit, con occhi avversari: i bug (un caso che il codice non prevede, un nullo, due righe dello stesso tipo nello stesso
+   giorno, una pagina aperta prima del rilascio), le falle (chi possiede la riga, quello che arriva dal browser, testo
+   dell'atleta che arriva al modello o in una pagina, CSRF, tetti), i problemi generali (costi del modello, query per riga,
+   documenti e javadoc che non dicono più il vero). Quello che è un difetto si corregge prima del push; **quello che è un
+   dubbio si dice a Luca nella risposta, prima di spingere**, una riga per dubbio, e si aspetta. Il 08/11 «Altro sport» è
+   andato su `main` senza questo passo.
 4. **Il ramo, il rebase e il merge** (Luca, 08/10: *«ogni nuovo sviluppo deve essere fatto su un branch nuovo, prima di
    fare merge fare rebase partendo da main, risolvere conflitti in locale e poi merge in main»*).
    - **Uno sviluppo nuovo nasce su un ramo nuovo da `main` aggiornato**: `git fetch origin main` e
