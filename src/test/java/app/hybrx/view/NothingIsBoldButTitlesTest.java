@@ -48,7 +48,10 @@ class NothingIsBoldButTitlesTest {
             // (Luca, 08/11: «I titoli delle slide in grassetto»).
             ".lp-film__hint", ".lp-slide__tag",
             // E il nastro sopra i piani, un avviso importante (Luca, 08/11: «GRATIS DURANTE LA BETA»).
-            ".lp-plans .lp-plans__beta");
+            ".lp-plans .lp-plans__beta",
+            // E i bottoni della vetrina, le chiamate all'azione (Luca, 08/11: «Cta grassettate con alone neon»): l'eccezione
+            // ai bottoni pieni senza grassetto del 31/10, solo sulla vetrina.
+            ".lp-btn");
 
     // Anche la scorciatoia `font:`, dove il peso viene prima della misura: il 1846 dentro l'anello di «Bruciate oggi» era
     // `font: 700 10px` e la pulizia del 31/10, che cercava solo `font-weight`, l'ha lasciato in grassetto (Luca, 02/11).

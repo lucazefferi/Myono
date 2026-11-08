@@ -162,6 +162,12 @@ section[id] { scroll-margin-top: 88px; }
 
 /* ---------- i bottoni ---------- */
 /*
+  In grassetto e con un alone neon (Luca, 08/11: «Cta grassettate con alone neon»): sono le due eccezioni della vetrina
+  alle regole dell'app - il grassetto solo ai titoli (31/10) e niente aloni (28/10) - e le due prove le nominano
+  (NothingIsBoldButTitlesTest, NoGlowTest). Il peso e' 500, il piu' pieno che Jost ha. L'alone e' dei bottoni pieni e di
+  quelli con il bordo nell'accento; «Scopri come funziona», il bordo grigio, resta senza: e' l'invito secondario, e con
+  la stessa luce gareggerebbe con «Crea un account».
+
   Angoli smussati e non piu' pillole (Luca, 08/11: «tutti i bottoni cta e titoli nello schermo [...] abbiano angoli smussati
   con stesso raggio delle card dell'app e non più pienamente tondi»): il raggio delle carte, --r. I bottoni piccoli della
   barra e le pastiglie dei titoli nel telefono, alti poco piu' di 30 punti, prendono --r-sm: con 18 tornerebbero tondi, e
@@ -184,7 +190,7 @@ section[id] { scroll-margin-top: 88px; }
   border-radius: var(--r);
   font-family: var(--cond);
   font-size: 15.5px;
-  font-weight: 400;
+  font-weight: 500;
   letter-spacing: 2px;
   text-transform: uppercase;
   text-decoration: none;
@@ -195,6 +201,8 @@ section[id] { scroll-margin-top: 88px; }
 .lp-btn--primary {
   background: var(--accent);
   color: var(--on-accent);
+  box-shadow: 0 0 6px color-mix(in srgb, var(--accent) 90%, transparent), 0 0 22px color-mix(in srgb, var(--accent) 60%, transparent),
+              0 0 44px color-mix(in srgb, var(--accent) 30%, transparent);
 }
 .lp-btn--ghost {
   border-color: var(--line);
@@ -207,7 +215,13 @@ section[id] { scroll-margin-top: 88px; }
 .lp-btn:hover { text-decoration: none; }
 .lp-btn--primary:hover { transform: translateY(-2px); }
 .lp-btn--ghost:hover { border-color: var(--accent-line); color: var(--accent-text); }
-.lp-btn--outline { border: 1.5px solid var(--accent); color: var(--accent-text); }
+.lp-btn--outline {
+  border: 1.5px solid var(--accent);
+  color: var(--accent-text);
+  box-shadow: 0 0 6px color-mix(in srgb, var(--accent) 70%, transparent), 0 0 20px color-mix(in srgb, var(--accent) 40%, transparent),
+              inset 0 0 10px color-mix(in srgb, var(--accent) 25%, transparent);
+  text-shadow: 0 0 8px color-mix(in srgb, var(--accent) 70%, transparent);
+}
 .lp-btn--outline:hover { background: var(--accent-soft); }
 @media (prefers-reduced-motion: reduce) {
   .lp-btn { transition: none; }
