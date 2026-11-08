@@ -254,6 +254,12 @@ Home: *«non deve ricaricare a vista e non deve spostarsi la vista»*) porta `da
 sottofondo e il contenuto rimandato si scambia fermo, con la vista dov'era (`restaQui`). Solo se il server rimanda alla stessa
 pagina; altrimenti torna la pagina intera.
 
+**Uno scambio `outerHTML` di una carta sotto agli occhi fa saltare la pagina, e la colpa non è di nessuno script** (09/11): il
+browser ancora la vista (`overflow-anchor`) a una cosa dentro la carta che se ne va, e ne sceglie un'altra più sotto - «Conferma»
+su un pasto tolto mandava giù la Home di 1010 punti, senza una sola chiamata a `scrollTo`. E una piega aperta arriva chiusa,
+perché il server non sa che lo era. La carta dell'alimentazione apre le sue pieghe nel testo della risposta e spegne l'aggancio
+durante lo scambio (app.js, in coda al modulo di «Pasto»): una carta nuova che si scambia intera sotto agli occhi fa lo stesso.
+
 **Un'ancora che deve vincere sulla posizione di prima porta `data-anchor-wins`** (02/11). Il modulo che rimette la pagina
 dov'era (app.js, «la pagina si ricorda dov'era») lo fa a ogni caricamento dello stesso percorso, ancora o no: e' voluto per i
 rimandi dell'agenda, che portano un'ancora e vogliono il pixel di prima. «Pasto» della barra delle azioni, toccato dalla home,

@@ -885,6 +885,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-11-08 (6) — «Scegli la scheda»: «Nuova scheda» in cima, poi le schede dell'atleta e quelle scritte da Hybrx
 - 2026-11-08 (7) — Il giorno di una seduta, di un test o di una gara, il coach lo dice in chat
 - 2026-11-08 (8) — «Altro sport»: lo sport che l'app non ha si scrive col suo nome, si programma, si avvia a tempo e il coach lo legge
+- 2026-11-09 (1) — La carta dell'alimentazione si aggiorna sul posto: dopo un pasto mandato o tolto le pieghe restano aperte e la pagina ferma
 
 ### Mobile e integrazioni
 
@@ -42128,6 +42129,38 @@ test (gare, interventi, altro).
 Provato, viste rosse: `TheWeekRequestIsReadInAClosedListTest.aTestIsMovedToo` e `TheReplanSheetRendersTest.aTestMoves`
 (rosse senza la lettura dei test e senza il campo nascosto). Sul banco, con il modello finto che risponde «T1 a sabato»: il
 test di giovedì passa a sabato nell'anteprima, «Applica» scrive sabato 7 nel database, e la carta del test in Home dice «7 NOV».
+## 2026-11-09 (1) — La carta dell'alimentazione si aggiorna sul posto: dopo un pasto mandato o tolto le pieghe restano aperte e la pagina ferma
+
+Luca, la notte dell'08/11, con tre catture: *«Quando clicco registra un pasto deve impostare la schermata così e non spostarsi
+dopo nessun caricamento, ora la schermata ricarica male perché il box si chiude in automatico voglio che rimanga vista così dopo
+aver inserito il pasto [...] in modo che l'utente vede in diretta tutti i valori che salgono»*; *«Mentre scrivo si vede così e va
+bene così [...] ma subito dopo guarda cosa inquadra»* (la pagina rimasta sotto ai numeri, sulle attività recenti); e *«Dopo aver
+confermato l'eliminazione di un pasto, non deve richiudersi i dettagli alimentazione, ma deve rimanere aperto»*.
+
+**Prima.** Ogni gesto sulla carta dell'alimentazione - un pasto, un pasto tolto, corretto, gli obiettivi - la ridisegna intera
+(`hx-target="#nutrition"`, `outerHTML`), e le pieghe arrivavano chiuse. La carta si accorciava, e il browser spostava la
+pagina per tenere ferma una cosa più sotto: misurato con «Dettagli alimentazione» aperta, «Conferma» su un pasto tolto la
+mandava giù di 1010 punti. Su iPhone, dopo un pasto, la tastiera scendeva e la pagina restava dove l'aveva portata.
+
+**Ora** (app.js, in coda al modulo di «Pasto»):
+- le pieghe aperte prima dello scambio si aprono **nel testo della risposta**, prima che entri: la carta nuova è alta come la
+  vecchia. Riaperte dopo, la carta entrava corta e il conto non tornava;
+- durante lo scambio l'aggancio dello scorrimento del browser (`overflow-anchor`) è spento, e torna a scambio finito: ancorava
+  la vista a una cosa dentro la carta che se ne va;
+- per la regola che inquadra quello che si apre, la carta arrivata è una risposta e non un gesto: arrivata in meno di 700 ms da
+  «Conferma», un suo elemento che si scopriva la faceva scorrere di 30 punti;
+- mandato il pasto dalla piega della Home, la tastiera si chiude e i numeri tornano in cima, come li mette «Pasto»; e lì
+  restano quando la risposta arriva e quando la tastiera ha finito di scendere.
+
+**Deliberatamente non fatto.** Un pasto rifiutato non tiene la vista: la frase dell'errore nella piega la porta in vista il modulo
+dei rifiuti, ed è giusto che si veda. E la regola vale per la carta dell'alimentazione: le altre carte che si scambiano intere
+si guardano quando ci si arriva (§86, niente ricaricamenti).
+
+Provato: `TheMealArrivesAndWaitsInTheOpenTest.theOpenFoldsStayOpenAndStill`, vista rossa senza le pieghe aperte nella risposta e
+senza il gesto azzerato. Nel browser, a 390: «Dettagli alimentazione» aperta e un pasto tolto, aperta dopo e la pagina a 4160
+prima e dopo; con anche la piega del pasto aperta, aperte tutte e due, ferma a 4097. Il pasto mandato con il modello finto
+finisce rifiutato (non sa stimare), quindi la sua strada riuscita l'ha vista solo lo scambio del pasto tolto, che è lo stesso.
+
 ## 2026-11-08 (8) — «Altro sport»: lo sport che l'app non ha si scrive col suo nome, si programma, si avvia a tempo e il coach lo legge
 
 Luca, 08/11: *«Nelle sedute programmabili, registrabili e avviabili, deve esserci la possibilità anche di aggiungere uno sport che

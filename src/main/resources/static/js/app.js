@@ -9677,6 +9677,89 @@ document.addEventListener('toggle', function (event) {
   if (document.readyState !== 'complete') {
     window.addEventListener('load', function () { window.setTimeout(allArrivo, 0); });
   }
+
+  /*
+   * Mandato il pasto dalla piega della Home, la vista resta quella di «Pasto»: i numeri in cima e la piega aperta sotto
+   * (Luca, 08/11: «non spostarsi dopo nessun caricamento [...] in modo che l'utente vede in diretta tutti i valori che
+   * salgono», con la cattura della pagina rimasta sotto ai numeri). All'invio la tastiera si chiude - su iPhone la pagina
+   * restava scorsa dove l'aveva portata la tastiera - e i numeri tornano in cima; quando la carta arriva, e quando la
+   * tastiera ha finito di scendere, ancora lì. Un rifiuto non scambia la carta: la frase resta nella piega.
+   */
+  var inquadraFino = 0;
+
+  function inquadra() {
+    var caselle = document.getElementById('macro-oggi');
+    if (caselle) caselle.scrollIntoView({ block: 'start', behavior: 'instant' });
+  }
+
+  document.addEventListener('htmx:beforeRequest', function (event) {
+    var modulo = event.target;
+    if (!(modulo && modulo.closest && modulo.closest('details#pasto form.meal-form'))) return;
+    var campo = casella();
+    if (campo && document.activeElement === campo) campo.blur();
+    inquadraFino = Date.now() + 1500;
+    inquadra();
+  });
+  if (window.visualViewport) {
+    window.visualViewport.addEventListener('resize', function () {
+      if (Date.now() < inquadraFino) inquadra();
+    });
+  }
+
+  /*
+   * La carta dell'alimentazione si ridisegna intera a ogni gesto (un pasto, un pasto tolto, corretto, gli obiettivi), e le sue
+   * pieghe arrivavano chiuse: «Registra un pasto» dopo il pasto, «Dettagli alimentazione» dopo «Conferma» su un pasto tolto
+   * (Luca, 08/11: «non deve richiudersi i dettagli alimentazione, ma deve rimanere aperto»). Quelle aperte prima dello scambio
+   * arrivano aperte: si aprono nel testo della risposta, prima che entri nella pagina. Riaperte dopo, la carta entrava piu'
+   * corta, il browser spostava la pagina per tenere ferma quella sotto, e alla riapertura la vista scendeva di 700 punti
+   * (misurato: un pasto tolto con «Dettagli alimentazione» aperto). Aperte da qui e non da un tocco dentro di loro, la regola che
+   * inquadra una piega aperta non le insegue.
+   */
+  function chiave(piega) {
+    return piega.id ? '#' + piega.id : (piega.classList.length ? '.' + piega.classList[0] : null);
+  }
+
+  document.addEventListener('htmx:beforeSwap', function (event) {
+    var dettagli = event.detail || {};
+    var vecchia = dettagli.target;
+    if (!vecchia || vecchia.id !== 'nutrition' || dettagli.shouldSwap === false
+        || typeof dettagli.serverResponse !== 'string') return;
+    // E durante lo scambio niente aggancio dello scorrimento: il browser ancorava la vista a una cosa dentro la carta che se
+    // ne va, e ne sceglieva un'altra mille punti sotto (misurato: «Conferma» su un pasto tolto, la pagina scendeva di 1010
+    // punti; senza l'aggancio, ferma). Torna com'era a scambio finito.
+    document.documentElement.classList.add('scambio-fermo');
+    fermaFinoA = true;
+    var aperte = Array.prototype.map.call(vecchia.querySelectorAll('details[open]'), chiave)
+      .filter(function (k) { return !!k; });
+    if (!aperte.length) return;
+    var stampo = document.createElement('template');
+    stampo.innerHTML = dettagli.serverResponse;
+    var cambiata = false;
+    aperte.forEach(function (k) {
+      var piega = stampo.content.querySelector('details' + k);
+      if (piega && !piega.hasAttribute('open')) {
+        piega.setAttribute('open', '');
+        cambiata = true;
+      }
+    });
+    if (cambiata) dettagli.serverResponse = stampo.innerHTML;
+  });
+  var fermaFinoA = false;
+  document.addEventListener('htmx:afterSettle', function () {
+    if (!fermaFinoA) return;
+    fermaFinoA = false;
+    window.requestAnimationFrame(function () { document.documentElement.classList.remove('scambio-fermo'); });
+  });
+  document.addEventListener('htmx:afterSwap', function (event) {
+    var nuova = event.target;
+    // Un pasto rifiutato: la frase nella piega vince sui numeri in cima, e la porta in vista il modulo dei rifiuti.
+    if (nuova && nuova.id === 'pasto-error') inquadraFino = 0;
+    if (!nuova || nuova.id !== 'nutrition') return;
+    if (Date.now() < inquadraFino) {
+      inquadraFino = Date.now() + 600;
+      inquadra();
+    }
+  });
 })();
 
 
@@ -10310,6 +10393,14 @@ document.addEventListener('toggle', function (event) {
   }
   document.addEventListener('click', gesto, true);
   document.addEventListener('keydown', gesto, true);
+  // La carta dell'alimentazione che arriva dopo un pasto tolto o mandato e' una risposta, non un gesto (08/11): arrivata in meno
+  // di 700 ms da «Conferma», un suo elemento che si scopriva faceva scorrere la pagina di 30 punti.
+  document.addEventListener('htmx:beforeSwap', function (event) {
+    var bersaglio = event.detail && event.detail.target;
+    if (bersaglio && bersaglio.id === 'nutrition') {
+      ultimoGesto = -Infinity;
+    }
+  });
 
   function appenaToccato() {
     return performance.now() - ultimoGesto <= GESTO_MS;
