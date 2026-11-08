@@ -42238,10 +42238,16 @@ nell'accento: sul magenta dei bottoni si confonderebbe con loro. La riga sotto i
 
 **Gli inviti nelle sezioni corte.** Luca, 08/11: *«Nelle sezioni più corte aggiungi delle call to action, iscriviti gratis,
 oppure le call to action tripla»*, sulle catture dello spazio vuoto sotto «Dove ci fermiamo» e «Le analisi». Misurato sul
-telefono, lo spazio vuoto è in cinque: «Una foto», «Alimentazione», «Le analisi», «Il prodotto», «Dove ci fermiamo». In fondo a
-ognuna un invito (`.lp-section__cta`), alternato: «Iscriviti gratis» (`landing.cta.free`) da solo, o i tre bottoni
-dell'apertura; i tre solo prima di «Come funziona», così «Scopri come funziona» porta avanti. E i bottoni non si sottolineano più
-dopo il tocco: `a:hover` di app.css batteva la loro regola, e sul telefono il passaggio resta attaccato.
+telefono, lo spazio vuoto era in cinque, e in cinque è andato un invito; poi *«Ora la cta è ripetuta troppe volte»*. Ne restano
+due (`.lp-section__cta`), a distanza uguale fra l'apertura e i piani: «Iscriviti gratis» (`landing.cta.free`) sotto «Una foto», e
+i tre bottoni dell'apertura sotto «Il prodotto», prima di «Come funziona», così «Scopri come funziona» porta avanti. E i bottoni
+non si sottolineano più dopo il tocco: `a:hover` di app.css batteva la loro regola, e sul telefono il passaggio resta attaccato.
+
+**Angoli smussati, non pillole.** Luca, 08/11: *«tutti i bottoni cta e titoli nello schermo [...] abbiano angoli smussati con
+stesso raggio delle card dell'app e non più pienamente tondi»*. I bottoni hanno il raggio delle carte (`--r`, 18); i due piccoli
+della barra e le pastiglie dei titoli dentro il telefono il raggio piccolo (`--r-sm`, 13), perché sono alti poco più di 30 punti
+e con 18 tornerebbero tondi, ed è il raggio a cui si vedono le carte dentro lo schermo del telefono. Le altre pillole (l'etichetta
+«Beta», le piattaforme, l'etichetta del Premium) restano tonde: non sono bottoni.
 
 **I collegamenti della pagina passano il fermo.** Nel mock il fermo del telefono prendeva anche i salti: chi toccava «Piani»
 nel menu, «Scopri come funziona» o un collegamento del piede restava sul telefono, a metà strada. Un clic su un'ancora della
