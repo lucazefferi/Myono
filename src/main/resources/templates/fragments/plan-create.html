@@ -26,7 +26,9 @@
 <html xmlns:th="http://www.thymeleaf.org" lang="en">
 <body>
 
-<div th:fragment="steps" id="plan-create-steps">
+<!--/* data-anchor-wins (08/11): la scheda letta da una foto torna a #plan-create-steps, sulla stessa pagina, e la pagina
+     rimessa dov'era la apriva a meta' del primo esercizio. L'ancora c'e' solo in quel rimando. */-->
+<div th:fragment="steps" id="plan-create-steps" data-anchor-wins>
 
     <th:block th:replace="~{fragments/plan-builder :: restGrid}"></th:block>
 

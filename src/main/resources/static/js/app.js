@@ -3352,6 +3352,8 @@ window.hybrxDito = (function () {
       }
       xhr.open('POST', indirizzo);
       xhr.setRequestHeader('HX-Request', 'true');
+      // La pagina da cui si parte, come la manda htmx: il server la guarda per dire HX-Refresh (HtmxRedirect.samePage).
+      xhr.setRequestHeader('HX-Current-URL', window.location.href);
       xhr.setRequestHeader(testata, token);
       if (xhr.upload) {
         xhr.upload.addEventListener('progress', arma);
@@ -3369,7 +3371,10 @@ window.hybrxDito = (function () {
         clearTimeout(ferma);
         var verso = xhr.status ? xhr.getResponseHeader('HX-Redirect') : null;
         if (verso) {
+          // Come htmx: verso la stessa pagina con un'altra ancora l'indirizzo cambia e basta, e il server lo dice con
+          // HX-Refresh (08/11: la lettura restava accesa per sempre).
           window.location.href = verso;
+          if (xhr.getResponseHeader('HX-Refresh') === 'true') window.location.reload();
         } else if (!fermata && xhr.status >= 200 && xhr.status < 300) {
           if (i + 1 < foto.length) manda(i + 1, 1); else finito();
         } else if (ancora > 0) {

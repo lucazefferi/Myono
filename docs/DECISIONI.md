@@ -879,6 +879,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-11-07 (31) — Il benvenuto sulla Home, per tutti: «Crea il primo piano» o «Fai il check-up», e «L'ho già fatto» solo a chi c'era prima
 - 2026-11-07 (33) — «Pesati oggi» e «Sistema la settimana» anche in chat, e la barra dei dolori nei colori della tavolozza
 - 2026-11-08 (2) — «Domenica niente palestra»: un giorno senza una disciplina, in «Riorganizza» e in «Sistema la settimana»
+- 2026-11-08 (3) — La scheda letta da una foto arriva da sola: la lettura non resta accesa per sempre
 
 ### Mobile e integrazioni
 
@@ -42122,6 +42123,30 @@ test (gare, interventi, altro).
 Provato, viste rosse: `TheWeekRequestIsReadInAClosedListTest.aTestIsMovedToo` e `TheReplanSheetRendersTest.aTestMoves`
 (rosse senza la lettura dei test e senza il campo nascosto). Sul banco, con il modello finto che risponde «T1 a sabato»: il
 test di giovedì passa a sabato nell'anteprima, «Applica» scrive sabato 7 nel database, e la carta del test in Home dice «7 NOV».
+## 2026-11-08 (3) — La scheda letta da una foto arriva da sola: la lettura non resta accesa per sempre
+
+Luca, 08/11: *«Quando creo una scheda con foto o upload la lettura è buggata e va al infinito, devo ricaricare la pagina per
+vedere la scheda e approvarla, simula e risolvi»*.
+
+**La causa, vista.** In «Nuova scheda» di palestra si arriva da «Le tue schede» a `/plans/new?sport=STRENGTH`. La foto parte con
+htmx, e il server, letta la scheda, risponde `HX-Redirect: /plans/new?sport=STRENGTH#plan-create-steps` con la scheda nel
+flash. htmx segue il rimando con `location.href` e tiene accesa l'attesa; ma verso la stessa pagina con un'altra ancora il
+browser non carica niente, scorre e basta. «Sto leggendo il tuo allenamento…» restava acceso, e la scheda letta - nel flash,
+che nessuno aveva chiesto - arrivava solo ricaricando a mano. Simulato sull'app di qui, con un modello finto che risponde dopo
+quattro secondi: da `?sport=STRENGTH` dopo 12 secondi l'indirizzo aveva l'ancora nuova, nessuna pagina caricata, l'attesa
+accesa e nessun esercizio; da `?sport=strength` (minuscolo, un altro indirizzo) la scheda arrivava. Per questo non si era mai
+visto prima.
+
+**Adesso.** `HtmxRedirect.answer`, il posto unico dei rimandi dei moduli con foto, guarda `HX-Current-URL` (lo manda htmx): se
+il rimando porta alla stessa pagina a meno dell'ancora aggiunge `HX-Refresh: true`, e htmx dopo aver cambiato l'indirizzo
+ricarica. Vale per ogni modulo che passa da lì (dieta, profilo, ingresso, schede a blocchi). L'invio di più foto una alla volta
+(`unaAllaVolta` in `app.js`) manda anche lui `HX-Current-URL` e segue `HX-Refresh`. E i passi della scheda nuova portano
+`data-anchor-wins`: ricaricata, la pagina si apriva a metà del primo esercizio, dove era la vista prima; ora in cima alla scheda
+letta. Sulla stessa simulazione: una pagina caricata, l'attesa spenta, Panca piana e Squat nell'editor, la vista su «Letta dalla
+foto».
+
+Provato: `ARedirectToTheSamePageReloadsItTest` (rossa senza `HX-Refresh`), e la simulazione prima e dopo nel browser.
+
 ## 2026-11-08 (2) — «Domenica niente palestra»: un giorno senza una disciplina, in «Riorganizza» e in «Sistema la settimana»
 
 Luca, 08/11, con due catture di «Sistema la settimana» per la settimana dal 9 al 15/11: nella casella *«Domenica niente
