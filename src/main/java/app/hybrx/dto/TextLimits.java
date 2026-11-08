@@ -144,6 +144,9 @@ public final class TextLimits {
     public static final int TRAINING_PLAN_TITLE = 120;
     /** Lo sport da migliorare, scritto dall'atleta ({@code macro_cycles.sport_name}, V128). */
     public static final int TRAINING_PLAN_SPORT = 60;
+
+    /** Il nome di uno sport che l'app non ha, in «Nuova seduta» e in «Scegli la scheda» (08/11, V222). */
+    public static final int OTHER_SPORT_NAME = 40;
     /** Il nome di un esercizio. */
     public static final int EXERCISE_NAME = 120;
     /** Le note di un esercizio nella scheda. */

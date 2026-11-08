@@ -32,12 +32,22 @@ import app.hybrx.model.SportType;
  *     service, because a template asking for it row by row is a query per row
  * @param actualKm what was actually recorded, when a workout closed this session; null otherwise
  * @param actualMin the same for the length of it, in minutes
+ * @param sportName il nome che l'atleta ha scritto per «Altro sport» (V222), o null: lo dice {@link #ownName()}
  */
 public record PlannedSessionView(
         UUID id, SportType sport, LocalDate plannedOn, LocalTime plannedAt,
         BigDecimal distanceKm, Short durationMin, UUID planId, String planName,
         String note, PlannedStatus status, BigDecimal actualKm, Integer actualMin, SessionKind kind,
-        String skipNote, Short stations) {
+        String skipNote, Short stations, String sportName) {
+
+    /** Senza il nome di «Altro sport» (V222): la forma di prima, che ogni prova gia' costruisce. */
+    public PlannedSessionView(UUID id, SportType sport, LocalDate plannedOn, LocalTime plannedAt,
+            BigDecimal distanceKm, Short durationMin, UUID planId, String planName,
+            String note, PlannedStatus status, BigDecimal actualKm, Integer actualMin, SessionKind kind,
+            String skipNote, Short stations) {
+        this(id, sport, plannedOn, plannedAt, distanceKm, durationMin, planId, planName, note, status, actualKm,
+                actualMin, kind, skipNote, stations, null);
+    }
 
     /** Senza le stazioni (V141): la forma di prima, che ogni prova gia' costruisce. */
     public PlannedSessionView(UUID id, SportType sport, LocalDate plannedOn, LocalTime plannedAt,
@@ -78,12 +88,20 @@ public record PlannedSessionView(
                 session.getId(), session.getSport(), session.getPlannedOn(), session.getPlannedAt(),
                 session.getDistanceKm(), session.getDurationMin(), session.getPlanId(), planName,
                 session.getNote(), session.getStatus(), actualKm, actualMin, session.getSessionKind(),
-                session.getSkipNote(), session.getStations());
+                session.getSkipNote(), session.getStations(), session.getSportName());
     }
 
     /** The message-key suffix for the discipline, so no template spells a sport of its own. */
     public String sportSuffix() {
         return sport.name().toLowerCase(Locale.ROOT);
+    }
+
+    /**
+     * Il nome che l'atleta ha scritto per uno sport che l'app non ha («Motocross», 08/11), o null: le pagine scrivono
+     * {@code ${s.ownName()} ?: #{'sport.' + ${s.sportSuffix()}}}, e dove l'atleta non ha scritto niente resta «Altro sport».
+     */
+    public String ownName() {
+        return sport == SportType.OTHER && sportName != null && !sportName.isBlank() ? sportName : null;
     }
 
     /**
@@ -197,7 +215,7 @@ public record PlannedSessionView(
      *
      * @param declared {@code "hyrox"}, {@code "crossfit"} o nulla, e allora quella della palestra
      * @return {@code "run"}, {@code "swim"}, {@code "walk"}, {@code "trek"}, {@code "gym"}, {@code "hyrox"},
-     *         {@code "ocr"}, {@code "crossfit"} o {@code null}
+     *         {@code "ocr"}, {@code "crossfit"}, {@code "other"} (lo sport scritto dall'atleta, 08/11) o {@code null}
      */
     public String photo(String declared) {
         String photo = photoOf(sport);
@@ -223,6 +241,8 @@ public record PlannedSessionView(
             case OCR -> "ocr";
             case CROSSFIT -> "crossfit";
             case STRENGTH, TRAINING -> "gym";
+            // Dal 08/11 lo sport scritto dall'atleta ha la sua, il riquadro «Custom activity» (Luca).
+            case OTHER -> "other";
             default -> null;
         };
     }

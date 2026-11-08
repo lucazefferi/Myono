@@ -581,6 +581,12 @@ modello. `CoachPromptTest.theCoachReadsTheDaysAround`.
   domani detto dal server («CLASH»). `getPlannedTraining` porta cosa carica ogni scheda e come l'atleta organizza la
   settimana - corsa e palestra, e dal 02/11 (M4) anche le attività uguali di fila come le ha scelte in «Organizza» - e
   `getSchedule` legge una scheda qualunque per id. I conti li fa Java: il modello cita l'andamento, non lo ricalcola.
+- **Uno sport che l'app non ha lo legge col nome che ha scritto l'atleta** (08/11, Luca: *«il coach però deve comunque leggere
+  cosa c'è scritto»*). Una seduta di «Altro» arriva come `OTHER: "Motocross"` nel blocco di oggi e domani
+  (`ScheduledSessions.ownSport`), con la consegna di giudicarla per lo sport che è - quanto carica, quanto è dura - con quello
+  che si sa del settore, e di chiedere cos'è se il nome non dice uno sport; e nella riga della seduta dei commenti della Home.
+  Nessuna chiamata in più: il nome viaggia nelle chiamate che ci sono. Il carico che Java le dà resta quello di durata e
+  fatica (`docs/DECISIONI.md`, 2026-11-08 (8)).
 - **Quello che è già in agenda lo dice il contatore stesso.** In chat la riga di ogni disciplina
   contro l'obiettivo della settimana («running: 1.0 of 3.0 sessions») porta i giorni in cui è ancora
   in agenda da oggi a domenica, o dice che non ce n'è più (`CoachPrompt.stillOnThePlan`). Il 24/09 il

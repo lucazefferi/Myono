@@ -137,7 +137,7 @@ class StartChoiceTest {
     }
 
     @Test
-    @DisplayName("le pastiglie: l'aperta, poi quelle con schede, poi le altre, nell'ordine della libreria")
+    @DisplayName("le pastiglie: l'aperta, poi quelle con schede, poi le altre, nell'ordine della libreria, e «Altro sport» in fondo")
     void theChipsOrder() {
         TrainingPlanView hyrox = new TrainingPlanView(UUID.randomUUID(), "Simulazione", null, List.of(), 0,
                 SportType.HYROX, List.of());
@@ -146,7 +146,7 @@ class StartChoiceTest {
         assertThat(choice.open()).as("la disciplina chiesta dall'indirizzo").isEqualTo(SportType.CROSSFIT);
         assertThat(choice.disciplines()).extracting(StartChoice.Discipline::sport).containsExactly(SportType.CROSSFIT,
                 SportType.STRENGTH, SportType.HYROX, SportType.RUNNING, SportType.SWIMMING, SportType.TRAIL,
-                SportType.CYCLING, SportType.WALKING, SportType.HIKING, SportType.OCR);
+                SportType.CYCLING, SportType.WALKING, SportType.HIKING, SportType.OCR, SportType.OTHER);
         assertThat(StartChoice.of(List.of(), Map.of(), NOW, null, "garbage").open()).as("niente schede, niente oggi")
                 .isEqualTo(SportType.RUNNING);
         assertThat(StartChoice.of(List.of(), Map.of(), NOW, today(SportType.TRAINING, null), null).open())

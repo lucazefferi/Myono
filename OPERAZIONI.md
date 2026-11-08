@@ -1252,6 +1252,12 @@ la variabile ogni versione è piccola. Con più commit in un push conta quello i
 lettura: `SELECT major, minor, build_key, created_at FROM app_releases ORDER BY number DESC LIMIT 3;`. Si annulla senza danni:
 un'immagine di prima legge solo `number`, e il logo torna «v19».
 
+**V222: il nome di uno sport che l'app non ha** (08/11, DECISIONI 2026-11-08 (8)). Una colonna nullabile su
+`planned_sessions`, `sport_name` (`VARCHAR(40)`), senza default. Istantanea. Si annulla con un'avvertenza: un'immagine di prima
+non legge la colonna, e una seduta di «Altro» già scritta torna a dirsi «Altro» senza nome, e non si modifica da «Nuova seduta»
+(il suo sport non è fra quelli del modulo); niente si perde. In sola lettura:
+`SELECT count(*) FROM planned_sessions WHERE sport_name IS NOT NULL;`.
+
 **V221: il giorno di una seduta in chat** (08/11, DECISIONI 2026-11-08 (7)). Riscrive il `CHECK` di `coach_nudges.kind` con
 il motivo nuovo `TODAY_PLAN`. Istantanea. Si annulla senza danni: un'immagine di prima non scrive quel motivo. In sola lettura:
 `SELECT count(*) FROM coach_nudges WHERE kind = 'TODAY_PLAN';`.

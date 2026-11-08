@@ -27,7 +27,8 @@ import app.hybrx.service.LiveWorkoutService;
  * togliere il bottone modifica, al click della card devo entrare e poterla eseguire»). Fino ad allora la pagina sceglieva
  * per INIZIA, con la penna accanto.
  *
- * <p><b>Le pastiglie</b> sono tutte le discipline delle schede, e la bici, che di schede non ne ha ma si fa col GPS: la
+ * <p><b>Le pastiglie</b> sono tutte le discipline delle schede, la bici, che di schede non ne ha ma si fa col GPS, e in fondo
+ * «Altro sport» (08/11), che si scrive col suo nome e si fa a tempo: la
  * disciplina aperta per prima, perche' la pagina si apre con lei in vista (una fila che scorre nasce sul primo figlio, e a
  * rimetterla al posto giusto sarebbe uno script che misura); poi quelle che hanno schede, poi le altre, nell'ordine della
  * libreria.
@@ -37,12 +38,17 @@ import app.hybrx.service.LiveWorkoutService;
  */
 public record StartChoice(List<Discipline> disciplines, SportType open) {
 
-    /** L'ordine delle pastiglie: quello della libreria, con la bici dopo il trail (col GPS, senza schede). */
+    /**
+     * L'ordine delle pastiglie: quello della libreria, con la bici dopo il trail (col GPS, senza schede), e in fondo «Altro
+     * sport» (senza schede, a tempo).
+     */
     static final List<SportType> ORDER = order();
 
     private static List<SportType> order() {
         List<SportType> order = new ArrayList<>(TrainingPlanController.LIBRARY_ORDER);
         order.add(order.indexOf(SportType.TRAIL) + 1, SportType.CYCLING);
+        // In fondo, «Altro sport»: lo sport che l'app non ha, scritto dall'atleta e misurato a tempo (08/11, il motocross).
+        order.add(SportType.OTHER);
         return List.copyOf(order);
     }
 

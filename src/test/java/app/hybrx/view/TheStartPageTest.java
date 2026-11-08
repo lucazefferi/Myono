@@ -127,7 +127,9 @@ class TheStartPageTest {
                     .contains(">" + plan.name() + "<").contains("class=\"start-open\"").doesNotContain("<input");
         }
         assertThat(gym).as("la palestra non si fa col GPS").doesNotContain("/allenamento/corsa");
-        assertThat(page).as("niente INIZIA e niente penna: la carta apre, la scheda esegue").doesNotContain("live-foot")
+        // Il solo modulo e' quello di «Altro sport» (08/11), che porta il nome scritto: nessuno sceglie una scheda.
+        assertThat(page.replaceAll("(?s)<form class=\"start-other\".*?</form>", ""))
+                .as("niente INIZIA e niente penna: la carta apre, la scheda esegue").doesNotContain("live-foot")
                 .doesNotContain("data-start-go").doesNotContain("data-start-edit").doesNotContain("name=\"scelta\"")
                 .doesNotContain("method=\"post\"").doesNotContain("Modifica la scheda");
         assertThat(page).as("la corsa non salvata la scrive run.js, e nasce nascosta").contains("data-live-draft hidden");

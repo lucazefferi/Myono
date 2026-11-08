@@ -1439,6 +1439,7 @@ public class PlannedSessionService {
                 today.minusDays(AGENDA_DAYS_BEHIND), today.plusDays(AGENDA_DAYS_AHEAD))) {
             digest.append(session.getPlannedOn()).append('@').append(session.getPlannedAt())
                     .append(':').append(session.getSport())
+                    .append(session.getSportName() == null ? "" : "=" + session.getSportName())
                     .append(':').append(session.getDistanceKm())
                     .append('/').append(session.getDurationMin())
                     .append(':').append(session.getStatus())
@@ -1448,6 +1449,42 @@ public class PlannedSessionService {
     }
 
     // ---------- writing ----------
+
+    /**
+     * La seduta di «Altro sport» da avviare oggi, partendo da «Scegli la scheda» col nome scritto (08/11, il motocross): quella
+     * di oggi ancora da fare con lo stesso nome, se c'e', o una nuova scritta come da «Nuova seduta». La corsa dal vivo prende
+     * il nome da li' e la chiude ({@link #closedByALiveRun}): il corpo che manda il telefono resta quello di sempre.
+     *
+     * @return l'id della seduta, o la chiave della frase che dice cosa manca
+     */
+    @Transactional
+    public OtherStart startOther(UUID userId, String name) {
+        String wanted = name == null ? "" : name.strip();
+        if (wanted.isEmpty()) {
+            return new OtherStart(null, "planned.error.sportName");
+        }
+        String kept = wanted.length() > TextLimits.OTHER_SPORT_NAME ? wanted.substring(0, TextLimits.OTHER_SPORT_NAME) : wanted;
+        LocalDate today = clock.today(userId);
+        Optional<UUID> same = plannedFor(userId, today).stream()
+                .filter(one -> one.isOpen() && !one.hasPlan() && kept.equalsIgnoreCase(one.ownName()))
+                .map(PlannedSessionView::id).findFirst();
+        if (same.isPresent()) {
+            return new OtherStart(same.get(), null);
+        }
+        String refused = schedule(userId, new PlannedSessionForm(today.toString(), null, SportType.OTHER.id(), null, null,
+                null, null, null, kept));
+        if (refused != null) {
+            return new OtherStart(null, refused);
+        }
+        return plannedFor(userId, today).stream()
+                .filter(one -> one.isOpen() && kept.equalsIgnoreCase(one.ownName()))
+                .map(PlannedSessionView::id).findFirst()
+                .map(id -> new OtherStart(id, null)).orElseGet(() -> new OtherStart(null, "planned.error.sportName"));
+    }
+
+    /** Quello che {@link #startOther} risponde: la seduta, o la frase. */
+    public record OtherStart(UUID sessionId, String errorKey) {
+    }
 
     /**
      * Writes down a session.
@@ -1466,6 +1503,7 @@ public class PlannedSessionService {
         PlannedSession session = new PlannedSession(userId);
         session.describe(parsed.sport(), parsed.day(), parsed.time(), parsed.distanceKm(),
                 parsed.durationMin(), parsed.planId(), parsed.note(), parsed.stations());
+        session.nameTheSport(parsed.sportName());
         sessions.save(session);
         closeIfAlreadyDone(userId, parsed.day());
         trainingChanged(userId);
@@ -1506,8 +1544,12 @@ public class PlannedSessionService {
         if (PlannedSession.isFinal(parsed.day(), today)) {
             return FINAL;
         }
+        // Il nome di uno sport «Altro» resta quello che c'era quando il modulo non lo manda (il foglio «Quando» ha solo il
+        // giorno e l'ora): un campo che il modulo non manda non si cancella (src/main/java/CLAUDE.md).
+        String keptName = parsed.sportName() != null ? parsed.sportName() : found.get().getSportName();
         found.get().describe(parsed.sport(), parsed.day(), parsed.time(), parsed.distanceKm(),
                 parsed.durationMin(), parsed.planId(), parsed.note(), parsed.stations());
+        found.get().nameTheSport(keptName);
         closeIfAlreadyDone(userId, parsed.day());
         trainingChanged(userId);
         return null;
@@ -2000,10 +2042,10 @@ public class PlannedSessionService {
 
     /** A form that has been believed, or the reason it was not. */
     private record Parsed(LocalDate day, LocalTime time, SportType sport, BigDecimal distanceKm,
-            Short durationMin, UUID planId, String note, Short stations, String errorKey) {
+            Short durationMin, UUID planId, String note, Short stations, String sportName, String errorKey) {
 
         static Parsed rejected(String errorKey) {
-            return new Parsed(null, null, null, null, null, null, null, null, errorKey);
+            return new Parsed(null, null, null, null, null, null, null, null, null, errorKey);
         }
     }
 
@@ -2045,7 +2087,19 @@ public class PlannedSessionService {
         } catch (RuntimeException notASport) {
             return Parsed.rejected("planned.error.sport");
         }
-        if (!SportType.plannable().contains(sport) && sport != alreadyStored) {
+        // Uno sport che l'app non ha (08/11): «Altro» con il nome scritto, al più TextLimits.OTHER_SPORT_NAME caratteri. Senza
+        // il nome non è una seduta che si possa dire, nemmeno al coach.
+        String sportName = null;
+        if (sport == SportType.OTHER) {
+            sportName = isFilled(form.sportName()) ? form.sportName().strip() : null;
+            if (sportName == null && alreadyStored != SportType.OTHER) {
+                return Parsed.rejected("planned.error.sportName");
+            }
+            if (sportName != null && sportName.length() > TextLimits.OTHER_SPORT_NAME) {
+                sportName = sportName.substring(0, TextLimits.OTHER_SPORT_NAME);
+            }
+        }
+        if (!SportType.plannable().contains(sport) && sport != SportType.OTHER && sport != alreadyStored) {
             // Il modulo ne offre tre e il server ne accetta tre: una tendina non e' un controllo,
             // e senza questa riga bastava cambiare il valore inviato per programmare una nuotata.
             // L'eccezione e' la disciplina che la seduta ha gia': vedi update().
@@ -2131,7 +2185,7 @@ public class PlannedSessionService {
             stations = (short) count;
         }
 
-        return new Parsed(day, time, sport, distanceKm, durationMin, planId, note, stations, null);
+        return new Parsed(day, time, sport, distanceKm, durationMin, planId, note, stations, sportName, null);
     }
 
     private static boolean isFilled(String value) {

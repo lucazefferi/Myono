@@ -242,7 +242,11 @@ public class LiveWorkoutController {
                 .map(km -> km.multiply(BigDecimal.valueOf(1000)).intValue()).orElse(null));
         model.addAttribute("targetSeconds", session.filter(found -> found.distanceKm() == null)
                 .map(PlannedSessionView::durationMin).map(minutes -> minutes * 60).orElse(null));
-        model.addAttribute("gpsOff", consents.locationOff(userId));
+        // «Altro sport» si misura a tempo (08/11): niente GPS, come con la posizione spenta nei consensi, e la pagina lo dice
+        // a modo suo (data-time-only).
+        boolean timeOnly = LiveWorkoutService.TIME_ONLY.contains(chosen);
+        model.addAttribute("timeOnly", timeOnly);
+        model.addAttribute("gpsOff", timeOnly || consents.locationOff(userId));
         return "training/live-run";
     }
 
@@ -314,7 +318,41 @@ public class LiveWorkoutController {
     public ResponseEntity<Map<String, String>> save(HttpServletRequest request) throws IOException {
         return saveFrom(request, MOST_BYTES, (userId, body) -> parse(body)
                 .map(parsed -> new Sent(parsed.owner(), () -> runOf(parsed)
-                        .map(run -> live.save(userId, run, Instant.now(), LocaleContextHolder.getLocale())))));
+                        .map(run -> {
+                            String ownName = ownNameOf(userId, run.sport());
+                            return ownName == null ? live.save(userId, run, Instant.now(), LocaleContextHolder.getLocale())
+                                    : live.save(userId, run, Instant.now(), LocaleContextHolder.getLocale(), ownName);
+                        }))));
+    }
+
+    /**
+     * Il nome di «Altro sport» per la seduta che si salva (08/11): quello della seduta di oggi che la corsa chiude, scritto
+     * dall'atleta in «Nuova seduta» o in «Scegli la scheda». Mai dal corpo del telefono, che resta quello di sempre; null per
+     * ogni altro sport, e senza una seduta di oggi («Altro sport», come si chiama la pastiglia).
+     */
+    private String ownNameOf(UUID userId, SportType sport) {
+        if (!LiveWorkoutService.TIME_ONLY.contains(sport)) {
+            return null;
+        }
+        return PlannedSessionService.closedByALiveRun(planned.plannedFor(userId, athlete.now().today()), sport)
+                .map(PlannedSessionView::ownName).orElse(null);
+    }
+
+    /**
+     * «Inizia» di «Altro sport» in «Scegli la scheda» (08/11, Luca: «io domenica farò motocross»): il nome scritto diventa la
+     * seduta di oggi ({@link PlannedSessionService#startOther}), e da li' la pagina dal vivo a tempo, che chiude quella seduta e
+     * ne prende il nome. Senza nome si torna alla pastiglia con la frase.
+     */
+    @PostMapping("/allenamento/altro")
+    public String startOther(@RequestParam(name = "sportName", required = false) String sportName,
+            org.springframework.web.servlet.mvc.support.RedirectAttributes redirect) {
+        UUID userId = currentUser.get().id();
+        PlannedSessionService.OtherStart started = planned.startOther(userId, sportName);
+        if (started.errorKey() != null) {
+            redirect.addFlashAttribute("otherError", started.errorKey());
+            return "redirect:/allenamento?sport=" + SportType.OTHER.id();
+        }
+        return "redirect:/allenamento/corsa?sport=" + SportType.OTHER.id() + "&seduta=" + started.sessionId();
     }
 
     /**

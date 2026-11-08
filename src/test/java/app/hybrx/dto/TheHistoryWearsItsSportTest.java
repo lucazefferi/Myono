@@ -60,10 +60,11 @@ class TheHistoryWearsItsSportTest {
      * mezzo a quattro che ce l'hanno si legge come una riga a cui manca qualcosa.
      */
     @Test
-    @DisplayName("allenamento e altro tengono il segno generico, mai il vuoto")
+    @DisplayName("allenamento tiene il segno generico, altro l'omino che corre, mai il vuoto")
     void anythingElseKeepsTheOldMark() {
         assertThat(riga(HistoryRow.Kind.ACTIVITY, "TRAINING").iconName()).isEqualTo("session");
-        assertThat(riga(HistoryRow.Kind.ACTIVITY, "OTHER").iconName()).isEqualTo("session");
+        // «Altro» dall'08/11 ha l'omino che corre di «Aggiungi attività», l'icona neutra dello sport scritto col suo nome.
+        assertThat(riga(HistoryRow.Kind.ACTIVITY, "OTHER").iconName()).isEqualTo("sport-other");
         assertThat(riga(HistoryRow.Kind.ACTIVITY, null).iconName())
                 .as("e un campo vuoto non fa esplodere niente")
                 .isEqualTo("session");

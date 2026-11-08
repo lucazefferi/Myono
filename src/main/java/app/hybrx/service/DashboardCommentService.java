@@ -2667,6 +2667,10 @@ public class DashboardCommentService {
             text.append(", no time set - do NOT invent one");
         }
         text.append(": ").append(session.sport().name().toLowerCase(Locale.ROOT));
+        // Lo sport che l'app non ha, col nome dell'atleta (08/11): il coach lo legge e lo giudica per quello che e'.
+        if (session.ownName() != null) {
+            text.append(" \"").append(session.ownName()).append("\" (a sport the app does not have, named by the athlete)");
+        }
         if (session.hasDistance()) {
             text.append(", ").append(session.distanceLabel(Locale.ROOT)).append(" km");
             // Il totale di una seduta di ripetute, detto per quello che e'. Riportato: "continua a

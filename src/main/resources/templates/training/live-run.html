@@ -33,7 +33,8 @@
                data-target-m=${targetMeters}, data-target-s=${targetSeconds},
                data-draft-owner=${draftOwner}, data-save-url=@{/api/allenamento/corsa},
                data-token-url=@{/api/allenamento/gettone}, data-leave-url=@{${leave}},
-               data-gps-off=${gpsOff} ? 'yes' : null">
+               data-gps-off=${gpsOff} ? 'yes' : null, data-time-only=${timeOnly == true} ? 'yes' : null,
+               data-own-name=${runSession != null} ? ${runSession.ownName()} : null">
 
     <header class="live-run-top">
         <div class="live-run-heading">
@@ -45,7 +46,8 @@
                  dalla copia per un'altra seduta, o da «Riprendi», che non porta la seduta: run.js scrive lo sport e il
                  bersaglio della copia. */-->
             <h1 class="live-run-title" data-run-title><span
-                th:text="${runSession != null and runSession.kindKey() != null} ? #{${runSession.kindKey()}} : #{${sportKey}}">Run</span><th:block
+                th:text="${runSession != null and runSession.kindKey() != null} ? #{${runSession.kindKey()}}
+                         : (${runSession != null and runSession.ownName() != null} ? ${runSession.ownName()} : #{${sportKey}})">Run</span><th:block
                 th:if="${targetLabel != null}"> · <span th:text="${targetLabel}">8 km</span></th:block></h1>
         </div>
         <div class="live-run-side">
@@ -159,7 +161,7 @@
                         <span class="metric-label" th:text="#{live.run.time}">Time</span>
                         <span class="metric-value" data-run-summary-time>00:00</span>
                     </div>
-                    <div class="metric">
+                    <div class="metric live-summary-pace">
                         <span class="metric-label" th:text="${bike} ? #{live.run.speedAvg} : #{live.run.paceAvg}">Avg pace</span>
                         <span class="metric-value" data-run-summary-pace>-:--</span>
                     </div>
@@ -221,6 +223,7 @@
         <li data-k="sport.CYCLING" th:text="#{live.sport.cycling}">Ride</li>
         <li data-k="sport.WALKING" th:text="#{live.sport.walking}">Walk</li>
         <li data-k="sport.HIKING" th:text="#{live.sport.hiking}">Hike</li>
+        <li data-k="sport.OTHER" th:text="#{live.sport.other}">Other sport</li>
         <li data-k="of" th:text="#{live.run.of('{0}', '{1}')}">{0} of {1}</li>
         <li data-k="targetDone.line" th:text="#{live.run.targetDone.line('{0}')}">{0} done: you can keep going.</li>
         <li data-k="screen.off" th:text="#{live.run.screen.off}">The screen may turn off.</li>
@@ -232,6 +235,7 @@
         <li data-k="noGps.lost" th:text="#{live.run.noGps.lost}">GPS signal lost.</li>
         <li data-k="noGps.unsupported" th:text="#{live.run.noGps.unsupported}">This browser doesn't share a location.</li>
         <li data-k="noGps.off" th:text="#{live.run.noGps.off}">GPS off in your consents.</li>
+        <li data-k="noGps.timeOnly" th:text="#{live.run.noGps.timeOnly}">Time only: this sport has no pace.</li>
         <li data-k="resumed" th:text="#{live.run.resumed('{0}')}">The run stopped at {0}.</li>
         <li data-k="otherTab" th:text="#{live.run.otherTab}">The run is open in another tab.</li>
         <li data-k="notSaved" th:text="#{live.run.done.notSaved}">It isn't saved yet.</li>

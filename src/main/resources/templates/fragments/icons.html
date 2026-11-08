@@ -466,6 +466,11 @@
         </g>
     </svg>
 
+    <!--/* «Altro sport», quello che l'atleta scrive col suo nome (il motocross, 08/11): la stessa sagoma di «Aggiungi
+         attivita'», che e' l'icona neutra del menu - Luca: «una icona neutra, tipo quella dell'omino che corre». Un tracciato
+         solo, disegnato una volta: questo caso rende quello. */-->
+    <th:block th:case="'sport-other'"><th:block th:replace="~{fragments/icons :: icon('add-activity')}"></th:block></th:block>
+
     <!--/* La bandiera a scacchi: una gara fissata, davanti al suo nome nella riga della home (Luca,
          28/09: «Le gare fissate in home devono avere un bordino accentato e questa icona prima del
          nome»). Piena, come il disegno che ha mandato: l'asta, la bandiera che ondeggia, e le sei

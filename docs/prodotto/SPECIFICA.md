@@ -714,6 +714,12 @@ informativo senza vendor lock-in.
 > **[v4.427] (2026-11-04)** **«Riorganizza la settimana» sposta anche i test segnati** che la richiesta nomina («test corsa
 > sabato»): l'anteprima li mostra con l'orologio dei test, e «Applica» sposta la data, con la seduta del test se c'è. Fino ad
 > allora si spostavano solo le sedute, e il test restava dov'era in Home e nel calendario (`docs/DECISIONI.md`, 2026-11-04 (29)).
+> **[v4.515] (2026-11-08)** **«Altro sport»: uno sport che l'app non ha si scrive col suo nome.** In «Nuova seduta» la
+> pastiglia «Altro» chiede «Che sport è?» (40 caratteri), e la seduta dice quel nome ovunque - Home, agenda, fogli, «Scegli la
+> scheda» - con l'icona dell'omino che corre e, in Home, la foto «Custom activity». In «Scegli la scheda» «Altro sport», in
+> fondo, chiede il nome e con INIZIA lo mette in programma oggi e apre la pagina dal vivo a tempo, senza GPS, km e passo; la
+> seduta salvata ha quel nome. Il coach lo legge nella chat e nei commenti, e lo giudica per lo sport che è. Fino ad allora
+> «Altro» c'era solo in «Registra un allenamento». `docs/DECISIONI.md`, 2026-11-08 (8).
 > **[v4.514] (2026-11-08)** **Il giorno di una seduta, di un test o di una gara il coach scrive in chat**, una volta, dal
 > mattino: «Ciao Luca, oggi hai in programma … Mi raccomando, dacci dentro!», con «Vai al tuo programma» che porta alle carte di
 > «In programma» della Home. Solo in chat, nessuna carta nuova. `docs/DECISIONI.md`, 2026-11-08 (7).
@@ -2293,7 +2299,8 @@ informativo senza vendor lock-in.
   della seduta, con la frase in vista e quello che era stato scritto; senza la seduta, la frase sta in
   cima. Una seduta nuova si scrive nel foglio «Nuova seduta» dell'agenda, che aprono il + di ogni giorno
   non passato, la casella libera del mese e la riga «Programma una seduta»; respinta, torna com'era
-  scritta, sul passo del campo sbagliato. [v4.24] [v4.171] **Una seduta passata si cambia per tre giorni**, poi è
+  scritta, sul passo del campo sbagliato. [v4.24] [v4.171] Fra le discipline c'è «Altro», con il nome scritto
+  dall'atleta, che la seduta dice al posto dello sport ovunque. [v4.515] **Una seduta passata si cambia per tre giorni**, poi è
   definitiva: le sue caselle si leggono, non si salta, non si rimette e non si sposta, e una frase lo dice; si elimina
   ancora, come una gara passata. [v4.416]
 - «Ripianifica la settimana» [v4.305]: un foglio dell'agenda, aperto da «Ripianifica la settimana» sotto la settimana della

@@ -43,7 +43,7 @@
         <p class="skip-what">
             <th:block th:replace="~{fragments/icons :: icon('sport-' + ${skipAsk.sportSuffix()})}">
             </th:block>
-            <span th:text="#{'sport.' + ${skipAsk.sportSuffix()}}">Corsa</span>
+            <span th:text="(${skipAsk.ownName()} ?: #{'sport.' + ${skipAsk.sportSuffix()}})">Corsa</span>
             <span class="skip-when" th:text="${skipAsk.dayLabel()}">06/09</span>
             <span class="skip-howmuch" th:if="${skipAsk.distanceKm() != null}"
                   th:text="${skipAsk.distanceLabel(#locale)} + ' km'">5 km</span>

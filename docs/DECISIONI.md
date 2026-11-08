@@ -884,6 +884,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-11-08 (5) — Una palestra aggiunta fuori dal piano prende la prossima scheda; e «domenica niente palestra» anche in chat
 - 2026-11-08 (6) — «Scegli la scheda»: «Nuova scheda» in cima, poi le schede dell'atleta e quelle scritte da Hybrx
 - 2026-11-08 (7) — Il giorno di una seduta, di un test o di una gara, il coach lo dice in chat
+- 2026-11-08 (8) — «Altro sport»: lo sport che l'app non ha si scrive col suo nome, si programma, si avvia a tempo e il coach lo legge
 
 ### Mobile e integrazioni
 
@@ -42127,6 +42128,51 @@ test (gare, interventi, altro).
 Provato, viste rosse: `TheWeekRequestIsReadInAClosedListTest.aTestIsMovedToo` e `TheReplanSheetRendersTest.aTestMoves`
 (rosse senza la lettura dei test e senza il campo nascosto). Sul banco, con il modello finto che risponde «T1 a sabato»: il
 test di giovedì passa a sabato nell'anteprima, «Applica» scrive sabato 7 nel database, e la carta del test in Home dice «7 NOV».
+## 2026-11-08 (8) — «Altro sport»: lo sport che l'app non ha si scrive col suo nome, si programma, si avvia a tempo e il coach lo legge
+
+Luca, 08/11: *«Nelle sedute programmabili, registrabili e avviabili, deve esserci la possibilità anche di aggiungere uno sport che
+non è presente in app, in cui l'atleta scrive il nome dello sport. Esempio, io domenica farò motocross. Viene messo a calendario e
+in attività con una icona neutra, tipo quella dell'omino che corre [...] E il coach però deve comunque leggere cosa c'è scritto
+[...] deve mettere a calendario e considerarla nei consigli, nelle valutazioni, nei commenti»*. Poi il mock, approvato
+(*«Prepara tutto da spingere»*), e la foto della carta, *«Adatta questa alla card»*, vista nel mock prima di entrare.
+
+**Prima.** Una seduta in programma poteva essere solo di una disciplina dell'app (`SportType.plannable()`); «Altro» c'era solo
+in «Registra un allenamento», con «Che cosa hai fatto?». Il motocross di domenica non entrava in calendario, e il coach non lo
+sapeva.
+
+**Ora.**
+- **Programmare**: in «Nuova seduta» c'è la pastiglia «Altro» con l'omino che corre, e sotto, solo per lei, «Che sport è?»
+  (al più 40 caratteri, `TextLimits.OTHER_SPORT_NAME`). Il server lo chiede (`planned.error.sportName`) e lo tiene in
+  `planned_sessions.sport_name` (V222). `plannable()` non cambia: è anche il `CHECK` delle schede, e una scheda di «altro» non
+  esiste.
+- **In calendario e nelle attività**: dove una seduta dice il suo sport, una di «Altro» dice il nome scritto
+  (`PlannedSessionView.ownName()`): la Home, `/planned`, i fogli della seduta, «Scegli la scheda», la riga della seduta saltata.
+  L'icona è `sport-other`, lo stesso disegno di «Aggiungi attività»; la carta della Home ha la foto «Custom activity» di Luca
+  (`altro-attivita-riquadro.webp`), ritagliata con il riquadro fra il nome e la freccia. Senza un nome resta «Altro».
+- **Avviare**: in «Scegli la scheda» la pastiglia «Altro sport» in fondo, con «Che sport fai?» e INIZIA: il nome diventa la
+  seduta di oggi (`PlannedSessionService.startOther`, che riusa quella con lo stesso nome) e si apre la pagina dal vivo **a
+  tempo**, senza GPS, km e passo (`LiveWorkoutService.TIME_ONLY`; la pagina porta `data-time-only`). Dalla Home, «Inizia
+  l'attività» di una seduta di «Altro» porta dritto lì. La seduta salvata si chiama come lo sport scritto: il nome lo prende il
+  server dalla seduta di oggi che chiude, **non dal corpo del telefono**, che resta quello di sempre (nessun secondo lettore da
+  tenere per le pagine aperte durante il rilascio). Alla fine, «Quanto hai spinto?» come per ogni allenamento.
+- **Registrare**: già c'era, «Altro» con «Che cosa hai fatto?».
+- **Il coach**: nel blocco di oggi e domani della chat la seduta è «OTHER: "Motocross"», con la consegna di giudicarla per lo
+  sport che è, con quello che si sa del settore, e di chiedere cos'è se il nome non dice uno sport (`ScheduledSessions.ownSport`);
+  nella riga della seduta dei commenti della Home il nome c'è, e l'impronta delle sedute (`PlannedSessionService.fingerprint`)
+  lo contiene, così un nome cambiato riscrive i commenti. Nessuna chiamata al modello in più: il nome viaggia dentro le
+  chiamate che ci sono già.
+
+**Deliberatamente non fatto.** Quanto carica uno sport sconosciuto non lo calcola Java: `SessionLoads` non sa cosa carica il
+motocross, e il carico resta quello di durata e fatica, come per ogni allenamento senza scheda; una tabella dei nomi la decide
+Davide, se serve. Una seduta di «Altro» la chiude qualunque attività «altro» di quel giorno, anche un'importazione che un orologio chiama
+«altro» per un altro sport: il nome non si confronta. Il nome non si scrive nel corpo della corsa dal vivo: una corsa
+libera di «Altro» senza seduta di oggi si chiamerebbe «Altro sport», e la strada da «Scegli la scheda» la seduta la crea sempre.
+
+Provato, viste rosse: `AnotherSportHasItsNameTest` (il nome chiesto e tenuto, rosso senza `nameTheSport`; la corsa a tempo
+senza metri, rossa senza il controllo di `TIME_ONLY`) e `TheRunCardHasItsPhotoTest.anotherSportSaysItsName` (rossa con la
+carta che diceva «Altro»). Sul banco: «Nuova seduta» con «Altro» e «Motocross» per oggi, la carta della Home con la foto, «Scegli
+la scheda» con INIZIA, la pagina dal vivo «Motocross · 90 min» con il solo tempo.
+
 ## 2026-11-08 (7) — Il giorno di una seduta, di un test o di una gara, il coach lo dice in chat
 
 Luca, 08/11: *«ogni giorno in cui è prevista una seduta di allenamento, di test o di gara, il coach ti manda una notifica in chat,

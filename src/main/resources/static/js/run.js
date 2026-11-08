@@ -37,8 +37,13 @@
     // Camminata e trekking (11/10): lo stesso filtro, e lo stesso salto massimo, largo per tutti. Fermi sotto i 0,3 m/s:
     // una salita ripida a piedi va a 0,4.
     WALKING: { worstAccuracy: 50, fastest: 30, still: 0.3 },
-    HIKING: { worstAccuracy: 50, fastest: 30, still: 0.3 }
+    HIKING: { worstAccuracy: 50, fastest: 30, still: 0.3 },
+    // «Altro sport» (08/11): a tempo, senza GPS (TIME_ONLY nel server). C'e' perche' la copia sul telefono lo riconosca.
+    OTHER: { worstAccuracy: 50, fastest: 30, still: 0.3 }
   };
+
+  /** Gli sport che si misurano solo a tempo: niente GPS, niente km scritti, la riga lo dice (LiveWorkoutService.TIME_ONLY). */
+  var TIME_ONLY = { OTHER: true };
 
   /**
    * Fermi, secondo il telefono: la velocita' che misura da se' (coords.speed, dall'effetto Doppler: giusta anche quando la
@@ -487,6 +492,9 @@
    * senza distanza. La camminata si': al chiuso e' il tapis roulant.
    */
   function asksForTypedKm(run) {
+    if (TIME_ONLY[run.sport]) {
+      return false;
+    }
     var speed = kmPerHour(run.meters, run.movingMs);
     var climbs = run.sport === 'TRAIL' || run.sport === 'HIKING';
     return speed === null || (!climbs && speed < TYPED.slowJitterKmh);
@@ -1277,7 +1285,7 @@
     }
     var how = run.phase === 'running' ? gps.run(run.key, run.phoneSeq || 0) : (gps.ready() ? 'page' : 'none');
     if (how === 'none') {
-      gpsProblem = gps.off ? 'noGps.off' : 'noGps.unsupported';
+      gpsProblem = TIME_ONLY[run.sport] ? 'noGps.timeOnly' : gps.off ? 'noGps.off' : 'noGps.unsupported';
       gpsState = 'none';
       render();
       return;
@@ -1423,7 +1431,9 @@
   function paintSummary() {
     var meters = distanceOf(run, typed);
     var time = clockLabel(run.movingMs);
-    var name = t['sport.' + run.sport] || '';
+    // «Altro sport» col nome scritto dall'atleta, che la pagina porta (data-own-name): «Motocross», non «Altro sport».
+    var own = TIME_ONLY[run.sport] && root.document.querySelector('[data-own-name]');
+    var name = (own && own.getAttribute('data-own-name')) || t['sport.' + run.sport] || '';
     ui.summaryTitle.textContent = name + ' · ' + (meters > 0 ? decimals(meters / 1000, 2) + ' km' : time);
     ui.summaryTime.textContent = time;
     var speed = kmPerHour(meters, run.movingMs);

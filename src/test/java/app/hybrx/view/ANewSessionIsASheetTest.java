@@ -77,11 +77,15 @@ class ANewSessionIsASheetTest {
         List<String> sports = matches(form, "<label class=\"programme-pill\">\\s*<input type=\"radio\" name=\"sport\"[^>]*>.*?</label>");
         // Dal 03/10 tutte le dichiarabili, nel loro ordine, ognuna con la sua sagoma (prima tre, e tutto quello che
         // non era corsa o camminata prendeva il manubrio).
-        assertThat(sports).hasSize(app.hybrx.model.SportType.plannable().size());
+        // E in fondo «Altro», lo sport scritto col suo nome (08/11), con il campo del nome che chiede solo lei.
+        assertThat(sports).hasSize(app.hybrx.model.SportType.plannable().size() + 1);
+        assertThat(sports.get(sports.size() - 1)).contains("value=\"OTHER\"");
+        assertThat(form).contains("data-asked-by=\"OTHER\"").contains("name=\"sportName\"");
         assertThat(sports.get(0)).contains("value=\"RUNNING\"").contains("checked");
         assertThat(sports.subList(1, sports.size())).allSatisfy(pill -> assertThat(pill).doesNotContain("checked"));
         for (int i = 0; i < sports.size(); i++) {
-            String sport = app.hybrx.model.SportType.plannable().get(i).name();
+            String sport = i < app.hybrx.model.SportType.plannable().size()
+                    ? app.hybrx.model.SportType.plannable().get(i).name() : "OTHER";
             assertThat(sports.get(i)).contains("value=\"" + sport + "\"").contains("<svg");
         }
         String hyrox = sports.get(app.hybrx.model.SportType.plannable().indexOf(app.hybrx.model.SportType.HYROX));

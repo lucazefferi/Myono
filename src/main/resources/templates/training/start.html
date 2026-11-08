@@ -63,7 +63,7 @@
         <p class="live-today-kicker"><span th:replace="~{fragments/icons :: icon('calendar')}"></span><span
               th:text="#{live.choice.today}">On the plan today</span></p>
         <p class="live-today-title">
-            <span th:text="${today.kindKey() != null} ? #{${today.kindKey()}} : #{'sport.' + ${today.sportSuffix()}}">Easy run</span><th:block
+            <span th:text="${today.kindKey() != null} ? #{${today.kindKey()}} : (${today.ownName()} ?: #{'sport.' + ${today.sportSuffix()}})">Easy run</span><th:block
                   th:if="${today.hasPlan()}"> · <span th:text="${today.planName()}">Intervals 6×1000</span></th:block><th:block
                   th:if="${!today.hasPlan() and today.hasDistance()}"> · <span th:text="${today.distanceLabel(#locale)} + ' km'">8 km</span></th:block><th:block
                   th:if="${!today.hasPlan() and !today.hasDistance() and today.hasDuration()}"> · <span th:text="${today.durationMin()} + ' min'">45 min</span></th:block>
@@ -103,7 +103,33 @@
 
                 <!--/* L'attivita' libera: la corsa dal vivo di questa disciplina, senza scheda, con la seduta di oggi, che la
                      pagina della corsa tiene solo se e' quella che la corsa chiude. */-->
-                <a class="plan-create-choice-card start-card" th:if="${discipline.gps()}" data-start-free
+                <!--/* «Altro sport» (08/11, Luca: «io domenica farò motocross»): lo sport che l'app non ha si scrive, e INIZIA lo
+                     mette in programma oggi con quel nome e apre la pagina dal vivo a tempo (LiveWorkoutController.startOther). La
+                     carta e' quella dell'attivita' libera, ma e' il bottone del modulo: un collegamento non porta il nome. Il nome e'
+                     testo libero: il campo lo rimanda solo con th:value. */-->
+                <form class="start-other" th:if="${discipline.sport().name() == 'OTHER'}" method="post"
+                      th:action="@{/allenamento/altro}">
+                    <label for="start-other-name" th:text="#{live.choice.other.label}">Which sport is it?</label>
+                    <input type="text" id="start-other-name" name="sportName" required autocomplete="off"
+                           th:maxlength="${T(app.hybrx.dto.TextLimits).OTHER_SPORT_NAME}"
+                           th:placeholder="#{live.choice.other.example}"
+                           th:value="${todaySession != null} ? ${todaySession.ownName()} : null">
+                    <p class="field-error" th:if="${otherError != null}" th:text="#{${otherError}}" role="alert" data-arrive-here>
+                        Write which sport it is.</p>
+                    <button class="plan-create-choice-card start-card" type="submit">
+                        <span class="start-card-body">
+                            <span class="start-card-name"><span class="start-card-ico"><span
+                                  th:replace="~{fragments/icons :: icon('sport-other')}"></span></span><span class="start-card-title"
+                                  th:text="#{live.choice.other.go}">Start</span></span>
+                            <span class="start-card-meta" th:text="#{live.choice.other.meta}">No schedule · timed</span>
+                            <span class="start-card-last"><span th:replace="~{fragments/icons :: icon('clock')}"></span><span
+                                  th:text="#{live.choice.other.last}">The time, and the effort at the end</span></span>
+                        </span>
+                        <span class="start-play" aria-hidden="true"><span th:replace="~{fragments/icons :: icon('play')}"></span></span>
+                    </button>
+                </form>
+
+                <a class="plan-create-choice-card start-card" th:if="${discipline.gps() and discipline.sport().name() != 'OTHER'}" data-start-free
                    th:href="${todaySession == null} ? @{/allenamento/corsa(sport=${discipline.sport().id()})}
                             : @{/allenamento/corsa(sport=${discipline.sport().id()},seduta=${todaySession.id()})}">
                     <span class="start-card-body">
@@ -171,6 +197,7 @@
         <li data-k="sport.CYCLING" th:text="#{live.sport.cycling}">Ride</li>
         <li data-k="sport.WALKING" th:text="#{live.sport.walking}">Walk</li>
         <li data-k="sport.HIKING" th:text="#{live.sport.hiking}">Hike</li>
+        <li data-k="sport.OTHER" th:text="#{live.sport.other}">Other sport</li>
     </ul>
     <link rel="stylesheet" th:href="@{/css/live.css}">
     <script th:src="@{/js/run.js}" defer></script>

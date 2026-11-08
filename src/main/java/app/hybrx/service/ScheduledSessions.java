@@ -94,6 +94,7 @@ public class ScheduledSessions {
                     .addAll(SessionLoads.wantsFresh(row.getSport(), kind, load));
             text.append("- ").append(row.getPlannedOn()).append(row.getPlannedOn().equals(today) ? " (today) " : " (tomorrow) ")
                     .append(row.getSport() == null ? "" : row.getSport().id())
+                    .append(ownSport(row))
                     .append(kind == null ? "" : " " + kind.name().toLowerCase(Locale.ROOT).replace('_', ' '))
                     .append(", ").append(row.getStatus().name().toLowerCase(Locale.ROOT)).append('\n')
                     .append("  loads: ").append(SessionLoads.describe(load)).append('\n');
@@ -113,6 +114,21 @@ public class ScheduledSessions {
                         .append(", and today's training loads them heavy. Say so if the athlete asks about either.\n");
             }
         }
+    }
+
+    /**
+     * Lo sport che l'app non ha, col nome scritto dall'atleta (08/11, Luca: «il coach però deve comunque leggere cosa c'è
+     * scritto»): «OTHER: "Motocross"», e la consegna di leggerlo come lo sport che e' - quanto carica, che giorno vuole
+     * dopo - con quello che si sa del settore. Se il nome non dice uno sport, il coach lo chiede.
+     */
+    static String ownSport(PlannedSession row) {
+        String name = row.getSport() == app.hybrx.model.SportType.OTHER ? row.getSportName() : null;
+        if (name == null || name.isBlank()) {
+            return "";
+        }
+        return ": \"" + name.strip() + "\" (a sport the app does not have, named by the athlete: judge it as that sport -"
+                + " what it loads, how hard it is - from what is commonly known; if the name is not a sport you recognise,"
+                + " ask what it is)";
     }
 
     /** Una scheda per lo strumento del coach: tutto quello che il blocco della chat dice, per qualunque scheda. */

@@ -546,12 +546,13 @@ public class PlannedSessionController {
             @RequestParam(required = false) String planId,
             @RequestParam(required = false) String note,
             @RequestParam(required = false) String stations,
+            @RequestParam(required = false) String sportName,
             @RequestParam(required = false) String back,
             RedirectAttributes redirect) {
 
         CurrentUser user = currentUserProvider.get();
         PlannedSessionForm written =
-                new PlannedSessionForm(day, time, sport, distanceKm, durationMin, planId, note, stations);
+                new PlannedSessionForm(day, time, sport, distanceKm, durationMin, planId, note, stations, sportName);
         String errorKey = planned.schedule(user.id(), written);
         if (errorKey != null) {
             if (fromTheHome(back)) {

@@ -141,7 +141,27 @@
                                 </th:block>
                                 <span th:text="#{'sport.' + ${choice.name().toLowerCase()}}">Running</span>
                             </label>
+                            <!--/* «Altro», lo sport che l'app non ha e che l'atleta scrive col suo nome (Luca, 08/11: «io domenica
+                                 farò motocross»). Non e' in SportType.plannable(), che e' anche il CHECK delle schede: una scheda
+                                 di «altro» non esiste. Lo accetta solo la seduta in programma, con il nome qui sotto. */-->
+                            <label class="programme-pill">
+                                <input type="radio" name="sport" required value="OTHER"
+                                       th:checked="${scritto != null and 'OTHER'.equals(scritto.sport())}">
+                                <span th:replace="~{fragments/icons :: icon('sport-other')}"></span>
+                                <span th:text="#{sport.other}">Other</span>
+                            </label>
                         </fieldset>
+
+                        <!--/* Il nome, solo per «Altro» (app.js, «I campi della disciplina», lo mostra e lo accende con la pastiglia;
+                             senza script si vede sempre, e il server lo legge solo con «Altro»). Niente required: senza script
+                             fermerebbe ogni altra disciplina; lo chiede il server, con la frase. */-->
+                        <div class="asked-field" data-asked-by="OTHER">
+                            <label for="new-session-sport-name" th:text="#{planned.field.sportName}">Which sport is it?</label>
+                            <input type="text" id="new-session-sport-name" name="sportName"
+                                   th:maxlength="${T(app.hybrx.dto.TextLimits).OTHER_SPORT_NAME}"
+                                   th:value="${scritto?.sportName()}" th:placeholder="#{planned.field.sportName.example}">
+                            <p class="muted planned-sport-name-hint" th:text="#{planned.field.sportName.hint}">The coach reads the name too.</p>
+                        </div>
 
                         <!--/*
                           ---------- il giorno: le pastiglie, e il campo che conta ----------
@@ -770,12 +790,12 @@
                             <span th:case="'hiking'"><span th:replace="~{fragments/icons :: icon('sport-hiking')}"></span></span>
                             <span th:case="'swimming'"><span th:replace="~{fragments/icons :: icon('sport-swimming')}"></span></span>
                             <span th:case="*" class="agenda-disc-name"
-                                  th:text="#{'sport.short.' + ${booked.sportSuffix()}}">Corsa</span>
+                                  th:text="(${booked.ownName()} ?: #{'sport.short.' + ${booked.sportSuffix()}})">Corsa</span>
                         </span>
                         <!--/* Quello che il cerchio non puo' dire, detto a chi legge con lo screen
                              reader: la disciplina per esteso e il giorno su cui sta adesso. */-->
                         <span class="sr-only"
-                              th:text="#{'sport.' + ${booked.sportSuffix()}} + ' - '
+                              th:text="(${booked.ownName()} ?: #{'sport.' + ${booked.sportSuffix()}}) + ' - '
                                        + ${slot.dayName(#locale)} + ' ' + ${slot.dayLabel()}">Corsa</span>
                         <!--/* "Tutte le attivita' eseguite devono avere spunta in basso a destra":
                              la stessa della striscia della home, per la stessa ragione e nello stesso
@@ -1233,14 +1253,14 @@
                     </span>
                     <span class="record-head">
                         <span class="record-what"
-                              th:text="${entry.hasPlan()} ? ${entry.planName()} : #{'sport.' + ${entry.sportSuffix()}}">Corsa</span>
+                              th:text="${entry.hasPlan()} ? ${entry.planName()} : (${entry.ownName()} ?: #{'sport.' + ${entry.sportSuffix()}})">Corsa</span>
                         <span class="record-sub agenda-row-line">
                             <span class="agenda-row-sub">
                                 <span aria-hidden="true" th:if="${entry.nearnessKey(today) != null}"
                                       th:text="#{${entry.nearnessKey(today)}}">domani</span>
                                 <span aria-hidden="true" th:unless="${entry.nearnessKey(today) != null}"
                                       th:text="${entry.dayShort(#locale)}">gio</span>
-                                <span th:if="${entry.hasPlan()}" th:text="#{'sport.' + ${entry.sportSuffix()}}">Palestra</span>
+                                <span th:if="${entry.hasPlan()}" th:text="(${entry.ownName()} ?: #{'sport.' + ${entry.sportSuffix()}})">Palestra</span>
                                 <span th:if="${entry.hasDistance() and entry.hasDuration()}"
                                       th:text="#{planned.minutes(${entry.durationMin()})}">45 min</span>
                                 <span th:if="${entry.hasTime()}" th:text="${entry.timeLabel()}">18:30</span>

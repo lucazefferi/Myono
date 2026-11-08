@@ -66,7 +66,7 @@
             <p class="eyebrow agenda-sheet-when"
                th:text="${entry.dayName(#locale)} + ' ' + ${entry.dayLabel()} + (${entry.hasTime()} ? ' · ' + ${entry.timeLabel()} : '')">giovedì 17/09 · 18:30</p>
             <h3 class="agenda-sheet-title"
-                th:text="${entry.hasPlan()} ? ${entry.planName()} : #{'sport.' + ${entry.sportSuffix()}}">Corsa</h3>
+                th:text="${entry.hasPlan()} ? ${entry.planName()} : (${entry.ownName()} ?: #{'sport.' + ${entry.sportSuffix()}})">Corsa</h3>
         </div>
         <label class="orb-x" for="agenda-open-none" th:attr="aria-label=#{planned.session.close}">
             <span th:replace="~{fragments/icons :: icon('remove')}"></span>
@@ -129,7 +129,7 @@
 */-->
 <th:block th:fragment="cells(entry)">
 <ul class="agenda-cells" th:classappend="${entry.hasNote()} ? 'has-note'"
-    th:with="sport=#{'sport.' + ${entry.sportSuffix()}},
+    th:with="sport=(${entry.ownName()} ?: #{'sport.' + ${entry.sportSuffix()}}),
              unset=#{planned.cell.unset},
              asksPlan=${entry.sport().asksSchedule() and plans != null and #lists.contains(plans.![sport()], entry.sport())}">
     <th:block th:if="${entry.hasNote()}">
@@ -316,7 +316,7 @@
      pannello aperto da cui si era partiti. Sulla home torna alla settimana della home. */-->
 <header th:fragment="sheetHead(entry, title)" class="checkin-dialog-head">
     <div>
-        <p class="eyebrow" th:text="${entry.hasPlan()} ? ${entry.planName()} : #{'sport.' + ${entry.sportSuffix()}}">Corsa</p>
+        <p class="eyebrow" th:text="${entry.hasPlan()} ? ${entry.planName()} : (${entry.ownName()} ?: #{'sport.' + ${entry.sportSuffix()}})">Corsa</p>
         <h2 th:text="${title}">When</h2>
     </div>
     <a class="orb-x" data-sheet-close
@@ -413,7 +413,7 @@
 <dialog class="checkin-dialog agenda-dialog" th:id="'seduta-' + ${entry.id()}"
         th:with="aperta=${openSession != null and openSession.equals(entry.id())},
                  suoFoglio=${aperta and openSheet != null and openSheet.endsWith('-' + entry.id())}"
-        th:attr="aria-label=${entry.hasPlan()} ? ${entry.planName()} : #{'sport.' + ${entry.sportSuffix()}},
+        th:attr="aria-label=${entry.hasPlan()} ? ${entry.planName()} : (${entry.ownName()} ?: #{'sport.' + ${entry.sportSuffix()}}),
                  open=${aperta} ? 'open' : null,
                  data-sheet-autoopen=${aperta and !suoFoglio} ? '1' : null,
                  data-sheet-autoopen-drop=${aperta and !suoFoglio} ? 'seduta' : null">
@@ -422,7 +422,7 @@
             <div>
                 <p class="eyebrow"
                    th:text="${entry.dayName(#locale)} + ' ' + ${entry.dayLabel()} + (${entry.hasTime()} ? ' · ' + ${entry.timeLabel()} : '')">giovedì 17/09 · 18:30</p>
-                <h2 th:text="${entry.hasPlan()} ? ${entry.planName()} : #{'sport.' + ${entry.sportSuffix()}}">Corsa</h2>
+                <h2 th:text="${entry.hasPlan()} ? ${entry.planName()} : (${entry.ownName()} ?: #{'sport.' + ${entry.sportSuffix()}})">Corsa</h2>
             </div>
             <!--/* Un collegamento alla stessa pagina senza ?seduta: senza script e' l'unico modo di chiuderlo.
                  Settimana, mese e pagina espliciti, anche a zero: una settimana scritta impedisce alla pagina

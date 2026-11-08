@@ -48,10 +48,17 @@ public class LiveWorkoutService {
      * Gli sport che si registrano dal vivo col GPS del telefono: corsa, trail e bici dal lotto 1, camminata e trekking
      * dall'11/10 (Luca: «Aggiungi anche camminata trekking»), con i limiti della corsa. Le ripetute dal vivo
      * (lotto 2) sono di corsa e trail ({@code RunSteps.SPORTS}); Hyrox e CrossFit sono i lotti dopo (DA-FARE §40). Le discipline
-     * di «Scegli la scheda» che hanno la prima carta senza scheda, col GPS ({@code StartChoice}).
+     * di «Scegli la scheda» che hanno la prima carta senza scheda, col GPS ({@code StartChoice}). E dall'08/11 «Altro sport»,
+     * a tempo e senza GPS ({@link #TIME_ONLY}).
      */
     public static final List<SportType> LIVE_SPORTS = List.of(SportType.RUNNING, SportType.TRAIL, SportType.CYCLING,
-            SportType.WALKING, SportType.HIKING);
+            SportType.WALKING, SportType.HIKING, SportType.OTHER);
+
+    /**
+     * Gli sport dal vivo che si misurano solo a tempo, senza GPS e senza km (08/11): «Altro sport», quello scritto
+     * dall'atleta col suo nome. Il motocross o la vela non hanno un passo, e un GPS acceso li conterebbe come una corsa.
+     */
+    public static final java.util.Set<SportType> TIME_ONLY = java.util.EnumSet.of(SportType.OTHER);
 
     /** Il tempo in movimento piu' lungo: dodici ore, come il {@code CHECK} di {@code moving_s} in V158. */
     static final int LONGEST_MOVING_S = 43_200;
@@ -186,7 +193,17 @@ public class LiveWorkoutService {
      * @param locale la lingua dell'atleta, per il nome della seduta («Corsa»)
      */
     public Saved save(UUID userId, LiveRun sent, Instant now, Locale locale) {
-        return saveChecked(userId, sent, now, run -> Optional.empty(), run -> write(userId, run, locale));
+        return save(userId, sent, now, locale, null);
+    }
+
+    /**
+     * Lo stesso, con il nome dello sport scritto dall'atleta («Motocross», 08/11): la seduta si chiama cosi' invece che con
+     * lo sport. Il nome lo trova il controller sulla seduta di oggi che la corsa chiude, mai dal corpo del telefono.
+     *
+     * @param ownName il nome di «Altro sport», o null: allora lo sport, come sempre
+     */
+    public Saved save(UUID userId, LiveRun sent, Instant now, Locale locale, String ownName) {
+        return saveChecked(userId, sent, now, run -> Optional.empty(), run -> write(userId, run, locale, ownName));
     }
 
     /**
@@ -298,8 +315,9 @@ public class LiveWorkoutService {
         return transactions.execute(status -> sessions.findByUserIdAndClientKey(userId, key).map(WorkoutSession::getId));
     }
 
-    private UUID write(UUID userId, LiveRun run, Locale locale) {
-        WorkoutSession session = WorkoutSession.recordedLive(ids.newId(), userId, run.sport(), nameOf(run.sport(), locale),
+    private UUID write(UUID userId, LiveRun run, Locale locale, String ownName) {
+        String name = ownName != null && !ownName.isBlank() ? ownName : nameOf(run.sport(), locale);
+        WorkoutSession session = WorkoutSession.recordedLive(ids.newId(), userId, run.sport(), name,
                 new WorkoutSession.Live(run.startedAt(), run.stoppedAt(), run.movingSeconds(), run.distanceMeters(),
                         run.pauses(), run.key(), run.distanceTyped()));
         sessions.saveAndFlush(session);
@@ -376,7 +394,9 @@ public class LiveWorkoutService {
                 && (run.distanceMeters() == null
                         || run.distanceMeters() >= 1 && run.distanceMeters() <= LONGEST_DISTANCE_M)
                 && !(run.distanceTyped() && run.distanceMeters() == null);
-        if (!times || !counts) {
+        // Uno sport a tempo non ha metri: la pagina non li manda, e un corpo che li manda non e' di una pagina vera.
+        boolean timeOnly = !TIME_ONLY.contains(run.sport()) || run.distanceMeters() == null;
+        if (!times || !counts || !timeOnly) {
             return Optional.of(Refusal.INVALID);
         }
         if (run.distanceMeters() != null) {

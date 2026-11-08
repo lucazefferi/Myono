@@ -534,7 +534,7 @@
                 </span>
                 <!--/* Il nome: la disciplina e, se il programma ne ha scritto uno, il tipo («Corsa · Lungo»). */-->
                 <h3 class="next-planned-title"><span
-                    th:text="#{'sport.' + ${booked.sportSuffix()}}">Running</span><th:block
+                    th:text="(${booked.ownName()} ?: #{'sport.' + ${booked.sportSuffix()}})">Running</span><th:block
                     th:if="${booked.kindKey() != null}"> · <span th:text="#{${booked.kindKey()}}">Ripetute</span></th:block></h3>
                 <!--/* LA SCHEDA, SOTTO IL TITOLO E FUORI DALLA PIEGA (Luca, 06/10, sul mock: «voglio vedere che scheda ho
                      oggi»): si legge a carta chiusa e porta alla scheda. Dal 12/10 col nome del suo sport: «Scheda», «WOD», «Circuito»,

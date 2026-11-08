@@ -169,6 +169,13 @@ public class PlannedSession implements org.springframework.data.domain.Persistab
     private String note;
 
     /**
+     * Il nome di uno sport che l'app non ha, scritto dall'atleta («Motocross»): solo per {@link SportType#OTHER}, null per gli
+     * altri (08/11, V222). Le carte, il calendario e il coach lo dicono al posto di «Altro».
+     */
+    @Column(name = "sport_name", length = 40)
+    private String sportName;
+
+    /**
      * Che seduta e': ripetute, lungo, lento, forza.
      *
      * <p>Scritto dal generatore del programma, che lo sa; nullo per le sedute scritte a mano e per
@@ -543,6 +550,15 @@ public class PlannedSession implements org.springframework.data.domain.Persistab
 
     public UUID getPlanId() {
         return planId;
+    }
+
+    public String getSportName() {
+        return sportName;
+    }
+
+    /** Il nome dello sport, solo per una seduta {@link SportType#OTHER}: per le altre resta null. */
+    public void nameTheSport(String name) {
+        this.sportName = sport == SportType.OTHER && name != null && !name.isBlank() ? name.strip() : null;
     }
 
     public String getNote() {

@@ -23,7 +23,13 @@ package app.hybrx.dto;
  */
 public record PlannedSessionForm(
         String day, String time, String sport, String distanceKm, String durationMin,
-        String planId, String note, String stations) implements java.io.Serializable {
+        String planId, String note, String stations, String sportName) implements java.io.Serializable {
+
+    /** Senza il nome di uno sport che l'app non ha (08/11): la forma di prima. */
+    public PlannedSessionForm(String day, String time, String sport, String distanceKm, String durationMin,
+            String planId, String note, String stations) {
+        this(day, time, sport, distanceKm, durationMin, planId, note, stations, null);
+    }
 
     /** Senza le stazioni, che chiede solo una seduta di Hyrox (05/10): la forma di prima, che ogni altro chiamante usa. */
     public PlannedSessionForm(String day, String time, String sport, String distanceKm, String durationMin,

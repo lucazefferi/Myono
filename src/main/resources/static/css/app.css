@@ -16226,6 +16226,8 @@ button.plan-create-remove-exercise.badge-delete {
   border-radius: 18px;
 }
 .agenda-new-sports .programme-pill .ico { display: block; width: 24px; height: 24px; }
+/* Sotto il nome di «Altro sport», la frase piccola che dice chi lo legge (08/11). */
+.planned-sport-name-hint { margin: 8px 0 0; font-size: 13px; }
 /* I giorni, quattro e tre come .programme-days-off, in due righe: il giorno corto e il numero.
    minmax(0, 1fr) e non 1fr: con due righe per pastiglia la parola piu' larga terrebbe larghe tutte
    le colonne. */
@@ -17785,6 +17787,9 @@ a.card.week-plan.checkup-card { color: inherit; text-decoration: none; }
 /* Il calendario della testata «In programma» (02/11): foto-carta --fino-a, che sopra il calendario mette il buio (22 righe su
    282). --foto-y lo porta sopra la carta a ogni larghezza: a 360 la striscia e' il 31% della corsa, a 402 il 24. */
 .week-plan[data-photo="calendar"]::before { background-image: url('/img/home/programma-calendario-scrivania.webp'); --foto-y: 34%; }
+/* Lo sport scritto dall'atleta col suo nome («Altro sport», 08/11): il riquadro «Custom activity» che ha mandato Luca, senza
+   persona - la cima del riquadro sta in cima alla carta chiusa, come una testa. */
+.week-plan[data-photo="other"]::before { background-image: url('/img/home/altro-attivita-riquadro.webp'); --foto-y: 0%; }
 /* Hyrox, quattro foto (Luca, 03/10): la palla al muro, il vogatore, la palla, la slitta. Dal 03/10 Hyrox e' una disciplina, e le sue
    sedute e gare le mostrano. */
 .week-plan[data-photo="hyrox"][data-variant="2"]::before { background-image: url('/img/home/hyrox-remo-luce.webp'); --foto-y: 39%; }

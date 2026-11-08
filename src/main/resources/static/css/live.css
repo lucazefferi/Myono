@@ -665,3 +665,25 @@ button.live-iv-main { font-size: min(20px, 5vw); letter-spacing: min(2.4px, .35v
 .live-iv-table tbody th { text-align: left; font-weight: 400; color: var(--mut); }
 .live-iv-table tbody tr + tr { border-top: 1px solid var(--line, rgba(255, 255, 255, .1)); }
 .live-iv-table .is-not-run { opacity: .5; }
+
+/* «Altro sport» in «Scegli la scheda» (08/11): il nome, e sotto INIZIA con la faccia delle carte accanto. E' un bottone (porta
+   il nome col modulo), e senza il contenitore davanti button[class] gli rimetterebbe la materia dei bottoni e il testo al centro. */
+.start-other { display: block; margin: 0 0 8px; }
+.start-other > label { margin: 0 0 8px; }
+.start-other > input { margin: 0 0 16px; }
+.start-other > .field-error { margin: -8px 0 16px; }
+.start-other > button.start-card,
+.start-other > button.start-card:active {
+  width: 100%;
+  text-align: left;
+  color: inherit;
+  --solid: var(--field);
+  background: var(--metal-face);
+  box-shadow: none;
+}
+
+/* La pagina dal vivo di uno sport a tempo (data-time-only, «Altro sport»): niente km, passo e GPS, che non misura. Resta
+   l'anello col tempo, e la riga che dice perche'. */
+.live-run[data-time-only] .live-figures,
+.live-run[data-time-only] .live-run-gps,
+.live-run[data-time-only] .live-summary-pace { display: none; }

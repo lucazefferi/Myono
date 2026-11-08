@@ -138,6 +138,26 @@ class TheRunCardHasItsPhotoTest {
         assertThat(opening(box("crossfit", session(SportType.STRENGTH, "Forza B")))).contains("data-photo=\"crossfit\"");
     }
 
+    /**
+     * Lo sport scritto dall'atleta (08/11, il motocross): la carta dice il suo nome, non «Altro sport», con la foto «Custom
+     * activity» che ha mandato Luca e l'omino che corre di «Aggiungi attivita'».
+     */
+    @Test
+    @DisplayName("«Altro» col nome: la carta dice «Motocross», con la sua foto")
+    void anotherSportSaysItsName() {
+        PlannedSessionView motocross = new PlannedSessionView(UUID.randomUUID(), SportType.OTHER, OGGI, null, null,
+                (short) 90, null, null, null, PlannedStatus.PLANNED, null, null, null, null, null, "Motocross");
+        String card = box(null, motocross);
+        assertThat(opening(card)).contains("data-photo=\"other\"");
+        assertThat(card.substring(card.indexOf("next-planned-title"), card.indexOf("</h3>"))).contains("Motocross")
+                .doesNotContain("Altro");
+        PlannedSessionView nameless = new PlannedSessionView(UUID.randomUUID(), SportType.OTHER, OGGI, null, null,
+                (short) 90, null, null, null, PlannedStatus.PLANNED, null, null);
+        String plain = box(null, nameless);
+        assertThat(plain.substring(plain.indexOf("next-planned-title"), plain.indexOf("</h3>")))
+                .as("senza nome resta lo sport").contains("Altro");
+    }
+
     @Test
     @DisplayName("ogni foto e' il file che il foglio di stile nomina, a destra, con la maschera, scura e leggera")
     void thePhotosAreThereAndFadeIntoTheCard() throws Exception {
@@ -147,7 +167,7 @@ class TheRunCardHasItsPhotoTest {
         assertThat(css.substring(rule, css.indexOf('}', rule))).contains("right: 0").contains("mask-image")
                 .contains("pointer-events: none").contains("z-index: -1");
         for (String photo : List.of("run:corsa-pista-luce", "swim:nuoto-vasca", "hyrox:hyrox-muro", "crossfit:crossfit-squat",
-                "gym:palestra-manubrio", "walk:camminata-tapis")) {
+                "gym:palestra-manubrio", "walk:camminata-tapis", "other:altro-attivita-riquadro")) {
             String key = photo.substring(0, photo.indexOf(':'));
             String file = photo.substring(photo.indexOf(':') + 1) + ".webp";
             assertThat(css).as("la regola di %s nomina il file", key)

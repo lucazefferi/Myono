@@ -65,7 +65,8 @@ public enum SportType {
      * sullo storico — restano uguali solo finché nessuno tocca il primo.
      */
     private static final java.util.Set<String> CON_SAGOMA = java.util.Set.of(
-            "running", "cycling", "swimming", "walking", "hiking", "trail", "strength", "hyrox", "ocr", "crossfit");
+            "running", "cycling", "swimming", "walking", "hiking", "trail", "strength", "hyrox", "ocr", "crossfit",
+            "other");
 
     /**
      * Se questa disciplina ha una sagoma sua, dato il suffisso già in minuscolo.

@@ -157,8 +157,8 @@ class AgendaPageTest {
                 .as("the form offers that list")
                 .contains("SportType.plannable()");
         assertThat(read(SERVICE))
-                .as("and the server accepts that list, plus whatever the session already was")
-                .contains("if (!SportType.plannable().contains(sport) && sport != alreadyStored) {")
+                .as("and the server accepts that list, «Altro» with its name (08/11), plus whatever the session already was")
+                .contains("if (!SportType.plannable().contains(sport) && sport != SportType.OTHER && sport != alreadyStored) {")
                 .contains("parse(userId, form, found.get().getSport())");
         assertThat(read(ACTIONS))
                 .as("the edit control keeps a discipline it could not otherwise show")

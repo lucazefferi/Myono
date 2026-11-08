@@ -77,7 +77,8 @@ class SportIconsExistTest {
      * l'asserzione opposta, scritta apposta perché fallisse il giorno in cui qualcuno l'avesse
      * disegnata — che è il modo giusto di scoprire che un ripiego non serve più.
      *
-     * <p>Il ripiego resta per «allenamento» e «altro», che non nominano nessuna disciplina.
+     * <p>Il ripiego resta per «allenamento», che non nomina nessuna disciplina; «altro» dall'08/11 ha l'omino che corre di
+     * «Aggiungi attività», l'icona neutra (lo sport scritto dall'atleta col suo nome).
      */
     @Test
     @DisplayName("ogni disciplina dichiarabile ha la sua sagoma, tranne il generico allenamento")

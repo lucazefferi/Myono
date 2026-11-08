@@ -86,7 +86,7 @@ class ANewSessionComesBackWhereItWasWrittenTest {
     }
 
     private String add(String day) {
-        return controller.add(day, null, "RUNNING", "900", null, null, null, null, null, redirect);
+        return controller.add(day, null, "RUNNING", "900", null, null, null, null, null, null, redirect);
     }
 
     private final RedirectAttributesModelMap redirect = new RedirectAttributesModelMap();
@@ -112,15 +112,15 @@ class ANewSessionComesBackWhereItWasWrittenTest {
         // rimandarmi alla pagina precedente». Dal 09/10 il foglio sta sull'agenda: «agenda», il ritorno che
         // mandavano il + e il mese fino all'8, e un valore qualunque tornano li'.
         when(planned.schedule(eq(ATHLETE), any())).thenReturn(null);
-        assertThat(controller.add("2026-10-08", null, "RUNNING", "8", null, null, null, null, "agenda", redirect))
+        assertThat(controller.add("2026-10-08", null, "RUNNING", "8", null, null, null, null, null, "agenda", redirect))
                 .isEqualTo("redirect:/planned");
-        assertThat(controller.add("2026-10-08", null, "RUNNING", "8", null, null, null, null, "/altrove",
+        assertThat(controller.add("2026-10-08", null, "RUNNING", "8", null, null, null, null, null, "/altrove",
                 new RedirectAttributesModelMap())).as("un valore qualunque non porta altrove")
                 .isEqualTo("redirect:/planned");
 
         RedirectAttributesModelMap refused = new RedirectAttributesModelMap();
         when(planned.schedule(eq(ATHLETE), any())).thenReturn("planned.error.distance");
-        controller.add("2026-10-08", null, "RUNNING", "900", null, null, null, null, "/altrove", refused);
+        controller.add("2026-10-08", null, "RUNNING", "900", null, null, null, null, null, "/altrove", refused);
         assertThat(new java.util.HashMap<String, Object>(refused.getFlashAttributes()))
                 .doesNotContainKey("newSessionBack");
 
@@ -165,12 +165,12 @@ class ANewSessionComesBackWhereItWasWrittenTest {
     @DisplayName("aperta dalla home, una seduta salvata torna alla home; la X riporta dove si era")
     void aSessionOpenedFromTheHomeGoesBackThere() {
         when(planned.schedule(eq(ATHLETE), any())).thenReturn(null);
-        assertThat(controller.add("2026-10-08", null, "RUNNING", "8", null, null, null, null, "dashboard", redirect))
+        assertThat(controller.add("2026-10-08", null, "RUNNING", "8", null, null, null, null, null, "dashboard", redirect))
                 .isEqualTo("redirect:/dashboard#sezione-programma");
 
         RedirectAttributesModelMap refused = new RedirectAttributesModelMap();
         when(planned.schedule(eq(ATHLETE), any())).thenReturn("planned.error.distance");
-        controller.add("2026-10-08", null, "RUNNING", "900", null, null, null, null, "dashboard", refused);
+        controller.add("2026-10-08", null, "RUNNING", "900", null, null, null, null, null, "dashboard", refused);
         assertThat(new java.util.HashMap<String, Object>(refused.getFlashAttributes()))
                 .containsEntry("newSessionBack", "dashboard");
 
@@ -455,7 +455,7 @@ class ANewSessionComesBackWhereItWasWrittenTest {
     void aRefusedSessionComesBackWithEverythingWritten() {
         when(planned.schedule(eq(ATHLETE), any())).thenReturn("planned.error.distance");
 
-        controller.add("2026-10-08", "07:15", "WALKING", "900", "50", null, "lungo", null, null, redirect);
+        controller.add("2026-10-08", "07:15", "WALKING", "900", "50", null, "lungo", null, null, null, redirect);
 
         assertThat(flash())
                 .as("mai una disciplina rimessa di nascosto: la camminata tornava corsa")
@@ -466,7 +466,7 @@ class ANewSessionComesBackWhereItWasWrittenTest {
 
         RedirectAttributesModelMap day = new RedirectAttributesModelMap();
         when(planned.schedule(eq(ATHLETE), any())).thenReturn("planned.error.dayRange");
-        controller.add("2020-01-01", null, "RUNNING", null, null, null, null, null, null, day);
+        controller.add("2020-01-01", null, "RUNNING", null, null, null, null, null, null, null, day);
         assertThat(new java.util.HashMap<String, Object>(day.getFlashAttributes()))
                 .containsEntry("newSessionStep", 1);
     }
