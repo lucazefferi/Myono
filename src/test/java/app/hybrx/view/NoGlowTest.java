@@ -8,6 +8,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Set;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
@@ -24,6 +25,9 @@ import org.junit.jupiter.api.Test;
  * velo dell'accento dall'angolo in alto a sinistra sulla faccia: tolta il 28/10 con gli aloni e rimessa il 29/10 (Luca:
  * <i>«Le luci delle card e le ombre rimettile come erano»</i>). E' un fondo, non un'ombra, e questa prova non la guarda.
  *
+ * <p>Un'eccezione sola, scritta qui sotto una per una: l'alone neon dei bottoni della vetrina (Luca, 08/11: <i>«Cta
+ * grassettate con alone neon»</i>), che va solo in landing.css. Un alone che non c'e' piu' esce anche dall'elenco.
+ *
  * <p>Una scansione del sorgente, perche' il fatto e' del sorgente - una forma di valore che non deve esserci - e
  * senza commenti, che sono il posto dove la parola deve comparire per dire perche' manca.
  */
@@ -37,6 +41,16 @@ class NoGlowTest {
             Path.of("src/main/resources/static/css/landing.css"),
             Path.of("src/main/resources/static/css/live.css"));
 
+    /** L'alone neon dei bottoni della vetrina, strato per strato: il pieno e quello con il bordo nell'accento. */
+    private static final Path LANDING = Path.of("src/main/resources/static/css/landing.css");
+    private static final Set<String> NEON = Set.of(
+            "box-shadow: 0 0 6px color-mix(in srgb, var(--accent) 90%, transparent)",
+            "box-shadow: 0 0 22px color-mix(in srgb, var(--accent) 60%, transparent)",
+            "box-shadow: 0 0 44px color-mix(in srgb, var(--accent) 30%, transparent)",
+            "box-shadow: 0 0 6px color-mix(in srgb, var(--accent) 70%, transparent)",
+            "box-shadow: 0 0 20px color-mix(in srgb, var(--accent) 40%, transparent)",
+            "text-shadow: 0 0 8px color-mix(in srgb, var(--accent) 70%, transparent)");
+
     private static final Pattern SHADOW = Pattern.compile(
             "(box-shadow|text-shadow|filter|--[a-z0-9-]+)\\s*:\\s*([^;{}]*)");
     private static final Pattern LENGTH = Pattern.compile("(?:^|\\s)(-?[\\d.]+)(?:px)?(?=\\s|$)");
@@ -46,7 +60,12 @@ class NoGlowTest {
     void noRuleGlows() throws IOException {
         for (Path sheet : SHEETS) {
             String css = Files.readString(sheet, StandardCharsets.UTF_8).replaceAll("(?s)/\\*.*?\\*/", "");
-            assertThat(glows(css)).as(sheet + ": un alone e' un'ombra colorata e sfocata").isEmpty();
+            List<String> found = glows(css);
+            if (sheet.equals(LANDING)) {
+                assertThat(found).as("l'alone neon dei bottoni della vetrina c'e' ancora, strato per strato").containsAll(NEON);
+                found.removeAll(NEON);
+            }
+            assertThat(found).as(sheet + ": un alone e' un'ombra colorata e sfocata").isEmpty();
         }
     }
 
