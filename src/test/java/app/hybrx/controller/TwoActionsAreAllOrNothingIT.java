@@ -4,12 +4,9 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.user;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.multipart;
-import java.io.IOException;
-import java.net.InetSocketAddress;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.util.UUID;
-import java.util.concurrent.atomic.AtomicInteger;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -17,10 +14,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.jdbc.core.JdbcTemplate;
-import org.springframework.test.context.DynamicPropertyRegistry;
-import org.springframework.test.context.DynamicPropertySource;
 import org.springframework.test.web.servlet.MockMvc;
-import com.sun.net.httpserver.HttpServer;
 import app.hybrx.DatabaseIntegrationTestBase;
 import app.hybrx.RequiresDocker;
 import app.hybrx.model.AccountStatus;
@@ -43,14 +37,9 @@ import app.hybrx.security.CurrentUserPrincipal;
 @RequiresDocker
 class TwoActionsAreAllOrNothingIT extends DatabaseIntegrationTestBase {
 
-    private static final AtomicInteger PROVIDER_REQUESTS = new AtomicInteger();
-    private static final HttpServer PROVIDER = provider();
-
-    @DynamicPropertySource
-    static void theProviderIsHere(DynamicPropertyRegistry registry) {
-        registry.add("spring.ai.openai.base-url", () -> "http://127.0.0.1:" + PROVIDER.getAddress().getPort());
-        registry.add("spring.ai.openai.api-key", () -> "sk-finta-non-valida");
-    }
+    // Niente fornitore finto né @DynamicPropertySource: il «Sì» non chiama il modello (lo prova
+    // AButtonUnderAProposalIsNeverPaidIT), e una configurazione sua sarebbe un contesto di Spring in più nella cache,
+    // con le sue connessioni - il 09/11 la CI di main ha finito quelle del PostgreSQL (76a2822d).
 
     @Autowired private MockMvc mvc;
     @Autowired private UserAccountRepository users;
@@ -77,7 +66,6 @@ class TwoActionsAreAllOrNothingIT extends DatabaseIntegrationTestBase {
         assertThat(jdbc.queryForObject("SELECT pending_action_type FROM chat_conversations WHERE id = ?", String.class,
                 conversation)).as("il pacchetto è chiuso").isNull();
         assertThat(lastCoachMessage(conversation)).startsWith("Fatto, tutte e 2:");
-        assertThat(PROVIDER_REQUESTS.get()).as("nessuna chiamata al modello").isZero();
     }
 
     @Test
@@ -145,22 +133,5 @@ class TwoActionsAreAllOrNothingIT extends DatabaseIntegrationTestBase {
         users.saveAndFlush(account);
         return new CurrentUserPrincipal(new CurrentUser(athleteId, email, "Test athlete", Role.USER),
                 "unused-test-hash", app.hybrx.model.AccountStatus.ACTIVE);
-    }
-
-    private static HttpServer provider() {
-        try {
-            HttpServer server = HttpServer.create(new InetSocketAddress("127.0.0.1", 0), 0);
-            server.createContext("/", exchange -> {
-                PROVIDER_REQUESTS.incrementAndGet();
-                byte[] body = "{\"error\":{\"message\":\"finto\"}}".getBytes();
-                exchange.sendResponseHeaders(401, body.length);
-                exchange.getResponseBody().write(body);
-                exchange.close();
-            });
-            server.start();
-            return server;
-        } catch (IOException cannot) {
-            throw new IllegalStateException(cannot);
-        }
     }
 }
