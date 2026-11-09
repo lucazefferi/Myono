@@ -416,6 +416,100 @@ public class AiMemoryRepository {
     }
 
     /**
+     * Una nota da scrivere con la sua data (09/11): il giorno in cui quello che dice è stato detto, non quello in cui il
+     * riordino l'ha riscritta. Null vuol dire adesso.
+     */
+    public record DatedNote(UUID id, String content, float[] embedding, MemorySource source, java.time.Instant said) {
+    }
+
+    /**
+     * Le note che prendono il posto delle vecchie, ognuna su un argomento solo e con la sua data, e le vecchie chiuse
+     * con il perché: in una transazione, come {@link #saveReplacing(UUID, UUID, String, float[], MemorySource, List,
+     * String)}. Fino al 09/11 il riordino di notte scriveva una nota sola, datata quella notte: «ginocchio e soleo, tono
+     * colloquiale, focaccia ai fichi d'India», del 09/11, fatta di note di ottobre.
+     */
+    @Transactional
+    public void saveReplacing(UUID userId, List<DatedNote> notes, List<UUID> replaced, String because) {
+        for (DatedNote note : notes) {
+            java.sql.Timestamp said = note.said() == null ? null : java.sql.Timestamp.from(note.said());
+            jdbc.update("""
+                    INSERT INTO ai_memory (id, user_id, content, embedding, source, created_at, updated_at)
+                    VALUES (?, ?, ?, ?::vector, ?, COALESCE(?, now()), COALESCE(?, now()))
+                    """, note.id(), userId, note.content(), toVectorLiteral(note.embedding()), note.source().name(),
+                    said, said);
+        }
+        for (UUID old : replaced) {
+            closeNote(old, userId, because);
+        }
+    }
+
+    /** Quando una nota è stata controllata l'ultima volta, e la domanda in attesa se c'è (V224). */
+    public record FollowUp(String question, java.time.Instant at) {
+    }
+
+    /** Le note aperte dell'atleta già chieste o confermate, per id: una query sola per tutte. */
+    public java.util.Map<UUID, FollowUp> followUps(UUID userId) {
+        java.util.Map<UUID, FollowUp> found = new java.util.HashMap<>();
+        jdbc.query("""
+                SELECT id, follow_up_question, follow_up_at FROM ai_memory
+                WHERE user_id = ? AND resolved_at IS NULL AND habit_key IS NULL AND follow_up_at IS NOT NULL
+                """, rs -> {
+            found.put(rs.getObject("id", UUID.class), new FollowUp(rs.getString("follow_up_question"),
+                    rs.getTimestamp("follow_up_at").toInstant()));
+        }, userId);
+        return found;
+    }
+
+    /** La domanda fatta su una nota aperta dell'atleta: si mostra nel check-up finché non ha risposta. */
+    public boolean ask(UUID id, UUID userId, String question) {
+        return jdbc.update("""
+                UPDATE ai_memory SET follow_up_question = ?, follow_up_at = now()
+                WHERE id = ? AND user_id = ? AND habit_key IS NULL AND resolved_at IS NULL
+                """, question, id, userId) > 0;
+    }
+
+    /**
+     * La domanda in attesa più recente, fatta dopo {@code since}, su una nota ancora aperta: quella che il check-up
+     * mostra.
+     */
+    public Optional<PendingQuestion> pendingQuestion(UUID userId, java.time.Instant since) {
+        return jdbc.query("""
+                SELECT id, follow_up_question FROM ai_memory
+                WHERE user_id = ? AND resolved_at IS NULL AND habit_key IS NULL
+                  AND follow_up_question IS NOT NULL AND follow_up_at > ?
+                ORDER BY follow_up_at DESC
+                LIMIT 1
+                """, (rs, row) -> new PendingQuestion(rs.getObject("id", UUID.class),
+                rs.getString("follow_up_question")), userId, java.sql.Timestamp.from(since)).stream().findFirst();
+    }
+
+    /** Una domanda in attesa: la nota e le parole. */
+    public record PendingQuestion(UUID noteId, String question) {
+    }
+
+    /**
+     * «Fa ancora male»: la nota resta aperta, controllata adesso, e la domanda esce dal check-up. Solo una nota
+     * dell'atleta con una domanda in attesa.
+     */
+    public boolean confirm(UUID id, UUID userId) {
+        return jdbc.update("""
+                UPDATE ai_memory SET follow_up_question = NULL, follow_up_at = now()
+                WHERE id = ? AND user_id = ? AND habit_key IS NULL AND resolved_at IS NULL
+                  AND follow_up_question IS NOT NULL
+                """, id, userId) > 0;
+    }
+
+    /** «È passato»: la nota si chiude con il perché, e la domanda esce dal check-up. */
+    @Transactional
+    public boolean closeAsked(UUID id, UUID userId, String because) {
+        return jdbc.update("""
+                UPDATE ai_memory SET resolved_at = now(), resolved_because = ?, follow_up_question = NULL
+                WHERE id = ? AND user_id = ? AND habit_key IS NULL AND resolved_at IS NULL
+                  AND follow_up_question IS NOT NULL
+                """, because, id, userId) > 0;
+    }
+
+    /**
      * Closes one of the athlete's own notes: the columns of V52 that nothing ever wrote until 03/10.
      * Notes only ({@code habit_key IS NULL}): a habit is closed by the data.
      */

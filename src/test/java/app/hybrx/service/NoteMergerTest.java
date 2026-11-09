@@ -48,9 +48,47 @@ class NoteMergerTest {
     void aGoodAnswer() {
         assertThat(merger.read("```json\n{\"note\": \"Gonfiore al ginocchio destro risolto.\", \"replaces\": [1]}\n```",
                 older)).hasValueSatisfying(merge -> {
-                    assertThat(merge.note()).isEqualTo("Gonfiore al ginocchio destro risolto.");
+                    assertThat(merge.pieces()).extracting(MemoryService.Piece::note)
+                            .containsExactly("Gonfiore al ginocchio destro risolto.");
+                    assertThat(merge.pieces().get(0).fromTheNew()).isTrue();
                     assertThat(merge.replaces()).containsExactly(older.get(0).id());
                 });
+    }
+
+    /**
+     * Una nota per argomento, e ognuna dice da dove viene (09/11, Luca: «spezzettando l'enorme con più dolori e infortuni
+     * assieme»): il riordino scriveva una nota sola con ginocchio, soleo, tono e focaccia, datata quella notte.
+     */
+    @Test
+    @DisplayName("una nota per argomento, ognuna con le note da cui viene")
+    void onePieceASubject() {
+        String reply = "{\"notes\": [{\"note\": \"Dolore al ginocchio destro durante la corsa.\", \"from\": [0, 1]},"
+                + " {\"note\": \"Si allena in un'altra palestra.\", \"from\": [2]}], \"replaces\": [1, 2]}";
+
+        assertThat(merger.read(reply, older)).hasValueSatisfying(merge -> {
+            assertThat(merge.pieces()).hasSize(2);
+            assertThat(merge.pieces().get(0).fromTheNew()).isTrue();
+            assertThat(merge.pieces().get(0).fromOlder()).containsExactly(older.get(0).id());
+            assertThat(merge.pieces().get(1).fromTheNew()).as("solo da una vecchia").isFalse();
+            assertThat(merge.pieces().get(1).fromOlder()).containsExactly(older.get(1).id());
+            assertThat(merge.replaces()).containsExactly(older.get(0).id(), older.get(1).id());
+        });
+        assertThat(merger.read("{\"notes\": [{\"note\": \"Altro.\", \"from\": [5]}], \"replaces\": [1]}", older))
+                .as("un numero che non c'e'").isEmpty();
+        assertThat(merger.read("{\"notes\": [{\"note\": \"Oggi fa male.\", \"from\": [0]}], \"replaces\": [1]}",
+                older)).as("legata a un giorno").isEmpty();
+    }
+
+    @Test
+    @DisplayName("la divisione di una nota: almeno due pezzi, nessuno legato a un giorno; una cosa sola resta com'e'")
+    void aSplit() {
+        assertThat(merger.readSplit("{\"notes\": [\"Dolore al ginocchio destro in corsa.\","
+                + " \"Preferisce un tono colloquiale.\"]}")).hasValue(
+                        List.of("Dolore al ginocchio destro in corsa.", "Preferisce un tono colloquiale."));
+        assertThat(merger.readSplit("{\"notes\": []}")).isEmpty();
+        assertThat(merger.readSplit("{\"notes\": [\"Una cosa sola.\"]}")).isEmpty();
+        assertThat(merger.readSplit("{\"notes\": [\"Oggi il ginocchio.\", \"Il tono.\"]}")).isEmpty();
+        assertThat(merger.readSplit("Ho diviso la nota.")).isEmpty();
     }
 
     @Test

@@ -39,6 +39,9 @@ import app.hybrx.repository.UserActivitySummaryRepository;
  * da solo in chat è di Java» ({@link CoachNudges}): un consiglio che lega fra loro i dati di una giornata, e cambia tono con
  * lei, Java non lo sa scrivere senza diventare un modulo prestampato.
  *
+ * <p>Il buongiorno porta anche la domanda su una nota da ricontrollare, quando c'è ({@link NoteFollowUp}, 09/11): «come va
+ * il gomito, fa ancora male dopo le partite?», con le parole del coach.
+ *
  * <p>Solo per chi è attivo negli ultimi sette giorni ({@link UserActivitySummaryRepository#findEngagedSince}): le notifiche
  * non ci sono ancora (DA-FARE §75), quindi il messaggio lo trova chi apre l'app, e chi non la apre più non costa due chiamate
  * al giorno. Una riga di {@code coach_nudges} per atleta e giorno lo tiene scritto una volta sola; se il modello non risponde
@@ -65,10 +68,11 @@ public class DayBookends {
     private final ChatService chat;
     private final UserService users;
     private final DailyCheckInService checkIns;
+    private final NoteFollowUp followUps;
     private final boolean enabled;
 
     public DayBookends(UserActivitySummaryRepository active, AthleteClock clock, CoachNudgeRepository claims,
-            OneShotCoach coach, ChatService chat, UserService users, DailyCheckInService checkIns,
+            OneShotCoach coach, ChatService chat, UserService users, DailyCheckInService checkIns, NoteFollowUp followUps,
             @Value("${app.day-bookends.enabled:true}") boolean enabled) {
         this.active = active;
         this.clock = clock;
@@ -77,6 +81,7 @@ public class DayBookends {
         this.chat = chat;
         this.users = users;
         this.checkIns = checkIns;
+        this.followUps = followUps;
         this.enabled = enabled;
     }
 
@@ -94,7 +99,9 @@ public class DayBookends {
                 If CHECK-UP TODAY says no, ask them to do it - or to tell you here how they slept and how their legs and any
                 pain feel - and say why it matters for what they have today.
                 Let the mood follow their situation: gentler after a bad night, with pain or after a heavy stretch; more of
-                a push before a key session when they are fresh. Never invent a fact, a session, a feeling or a number."""),
+                a push before a key session when they are fresh. Never invent a fact, a session, a feeling or a number.
+                If the context has QUESTION TO ASK TODAY, ask it once, in your own words, as part of the message: it is
+                about something they told you weeks ago. Never say it was a note, never when they said it."""),
         CLOSING(CoachNudges.Kind.DAY_CLOSE, "day-close", """
                 You are the athlete's coach, writing them the closing message of the day in the chat, on your own, at eight
                 in the evening: nobody asked. One message of 60 to 120 words, in flowing prose - no lists, no headings, no
@@ -194,8 +201,11 @@ public class DayBookends {
         }
         boolean written = false;
         try {
-            Optional<String> text = coach.writeForTheChat(userId, moment.feature, rulesFor(userId, moment),
-                    contextFor(userId, now));
+            String context = contextFor(userId, now);
+            if (moment == Moment.OPENING) {
+                context += askedToday(userId, now);
+            }
+            Optional<String> text = coach.writeForTheChat(userId, moment.feature, rulesFor(userId, moment), context);
             if (text.isPresent() && !text.get().isBlank()) {
                 chat.fromTheCoach(userId, text.get().strip(), List.of(), null);
                 written = true;
@@ -206,6 +216,20 @@ public class DayBookends {
             }
         }
         return written;
+    }
+
+    /**
+     * La domanda su una nota da ricontrollare, per il buongiorno (09/11, {@link NoteFollowUp}), o niente: una domanda che
+     * non si scrive non ferma il buongiorno.
+     */
+    private String askedToday(UUID userId, AthleteNow now) {
+        try {
+            return followUps.questionFor(userId, now)
+                    .map(question -> "\nQUESTION TO ASK TODAY: " + question + "\n").orElse("");
+        } catch (RuntimeException failed) {
+            log.warn("The question about an old note failed: {}", failed.toString());
+            return "";
+        }
     }
 
     /**

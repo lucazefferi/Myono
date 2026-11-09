@@ -714,6 +714,12 @@ informativo senza vendor lock-in.
 > **[v4.427] (2026-11-04)** **«Riorganizza la settimana» sposta anche i test segnati** che la richiesta nomina («test corsa
 > sabato»): l'anteprima li mostra con l'orologio dei test, e «Applica» sposta la data, con la seduta del test se c'è. Fino ad
 > allora si spostavano solo le sedute, e il test restava dov'era in Home e nel calendario (`docs/DECISIONI.md`, 2026-11-04 (29)).
+> **[v4.524] (2026-11-09)** **Una nota parla di una cosa sola, e dopo un mese il coach chiede se vale ancora**: il riordino
+> delle note scrive una nota per argomento (una parte del corpo per nota, le preferenze a parte), ognuna con la data di quando
+> era stata detta, e divide le note che ne mescolano più d'una; una nota su un dolore o un infortunio, dopo un mese (o dopo due
+> giorni se in «Dolori e infortuni» quella parte del corpo non ha niente di aperto), fa chiedere al coach come va, con parole
+> sue - nel buongiorno in chat e nel check-up, con «È passato», che chiude la nota, e «Fa ancora male», che la tiene e la
+> richiede fra un mese (`docs/DECISIONI.md`, 2026-11-09 (16)).
 > **[v4.523] (2026-11-09)** **Il coach apre e chiude la giornata in chat**: alle 8 un buongiorno e alle 20 una chiusura,
 > scritti per la giornata dell'atleta (le sedute fatte e quelle che vengono, dolori, DOMS, sonno, cibo assunto, gare e test),
 > con il consiglio e il suo perché, nel tono scelto e con un'emoji; senza check-up il buongiorno lo chiede, e un check-up

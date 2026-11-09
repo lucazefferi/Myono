@@ -45,6 +45,7 @@ class DayBookendsTest {
     private ChatService chat;
     private UserService users;
     private DailyCheckInService checkIns;
+    private NoteFollowUp followUps;
     private DayBookends bookends;
 
     @BeforeEach
@@ -59,8 +60,10 @@ class DayBookendsTest {
         when(checkIns.today(ATHLETE)).thenReturn(Optional.empty());
         when(chat.measuredFactsFor(eq(ATHLETE), any())).thenReturn("WEIGHT TREND: steady\n");
         when(chat.athleteDataFor(eq(ATHLETE), any(), any())).thenReturn("OPEN PAINS: knee, right, 4/10\n");
+        followUps = mock(NoteFollowUp.class);
+        when(followUps.questionFor(eq(ATHLETE), any())).thenReturn(Optional.empty());
         bookends = new DayBookends(mock(UserActivitySummaryRepository.class), clock, claims, coach, chat, users, checkIns,
-                true);
+                followUps, true);
     }
 
     private void at(int hour, int minute) {
@@ -161,7 +164,7 @@ class DayBookendsTest {
     @DisplayName("spento dalla configurazione, non scrive niente")
     void switchedOff() {
         DayBookends off = new DayBookends(mock(UserActivitySummaryRepository.class), clock, claims, coach, chat, users,
-                checkIns, false);
+                checkIns, followUps, false);
         at(9, 0);
         when(claims.taken(ATHLETE, "DAY_OPEN", "2026-11-09")).thenReturn(true);
         off.writeDue();

@@ -8,8 +8,8 @@ package app.hybrx.service;
  * l'infortunio è guarito"</i>. E aveva ragione due volte: la spalla non veniva più nominata come
  * domanda, solo come vincolo, e il vincolo continuava a togliere allenamento mesi dopo.
  *
- * <p><b>Le soglie non sono nuove.</b> La chat le ha già, nella regola 2c del prompt del coach: da 56
- * giorni si chiede se una nota su un infortunio vale ancora, a 84 la si deve chiedere prima di
+ * <p><b>Le soglie non sono nuove.</b> La chat le ha già, nella regola 2c del prompt del coach: da 30
+ * giorni (56 fino al 09/11) si chiede se una nota su un infortunio vale ancora, a 84 la si deve chiedere prima di
  * lasciarle limitare l'allenamento. Quello che mancava era che le schede della dashboard - dove
  * l'atleta legge il coach ogni giorno, senza aprire la chat - non sapevano niente di tutto questo:
  * il loro blocco delle note diceva che una nota non ha una data di fine e che <em>"solo l'atleta
@@ -28,11 +28,11 @@ final class NoteAgeing {
     /**
      * Da qui in poi vale la pena chiedere se una nota vale ancora.
      *
-     * <p>Otto settimane: abbastanza perché la maggior parte dei fastidi da carico si sia risolta o
-     * abbia cambiato natura, poco abbastanza da non aver ancora fatto danni. Lo stesso numero che la
+     * <p>Un mese, dal 09/11 (Luca: «Dopo un mese da un osservazione deve chiedere»), ed erano otto settimane: lo
+     * stesso numero con cui {@link NoteFollowUp} chiede da sé, nel buongiorno e nel check-up. Lo stesso numero che la
      * regola 2c dice alla chat, e {@code NoteAgeingTest} tiene i due in accordo.
      */
-    static final int WORTH_ASKING_DAYS = 56;
+    static final int WORTH_ASKING_DAYS = NoteFollowUp.ASK_AFTER_DAYS;
 
     /**
      * Da qui in poi la domanda viene prima di qualunque uso della nota.

@@ -233,7 +233,19 @@ public class MemoryService {
     /**
      * Una nota nuova che riunisce le vecchie sullo stesso argomento (22/10): il testo, e quali vecchie sostituisce.
      */
-    public record Merge(String note, List<UUID> replaces) {
+    public record Merge(List<Piece> pieces, List<UUID> replaces) {
+
+        /** Una nota sola, che viene dalla nuova: la forma di prima del 09/11. */
+        public Merge(String note, List<UUID> replaces) {
+            this(List.of(new Piece(note, true, List.of())), replaces);
+        }
+    }
+
+    /**
+     * Una delle note che prendono il posto delle vecchie, su un argomento solo (09/11): il testo, se viene dalla nota nuova,
+     * e da quali vecchie. Da lì la sua data: la nuova vale adesso, una vecchia sola vale il giorno in cui era stata detta.
+     */
+    public record Piece(String note, boolean fromTheNew, List<UUID> fromOlder) {
     }
 
     /**
@@ -252,7 +264,35 @@ public class MemoryService {
         NoteMerging NONE = (note, older) -> Optional.empty();
 
         Optional<Merge> merge(String note, List<MemoryEntry> older);
+
+        /**
+         * Una nota che parla di più cose divisa in una per argomento, o vuoto (09/11). Di default niente: chi non ha il
+         * modello non divide.
+         */
+        default Optional<List<String>> split(String note) {
+            return Optional.empty();
+        }
     }
+
+    /**
+     * Se una nota mescola più argomenti, a vedere da Java (09/11): due parti del corpo, o una parte del corpo e un testo
+     * lungo. Luca, con la pagina delle note: «ginocchio e soleo destro [...] tono colloquiale e diretto [...] focaccia ai
+     * fichi d'India», una nota sola. Una nota con due zone non si chiude per una sola (2026-11-04 (6)), e restava aperta
+     * con un dolore passato dentro. Il modello decide come dividerla; qui si decide solo se chiederglielo.
+     */
+    static boolean mixed(String note) {
+        if (note == null || note.isBlank()) {
+            return false;
+        }
+        int zones = app.hybrx.model.BodyArea.namedIn(note).size();
+        return zones >= 2 || (zones == 1 && note.strip().split("\\s+").length > MIXED_WORDS);
+    }
+
+    /** Oltre quante parole una nota su una parte del corpo probabilmente parla anche d'altro. */
+    static final int MIXED_WORDS = 40;
+
+    /** Il perché scritto su una nota divisa in note per argomento: in «Non più vere» anche lei, e si riapre. */
+    static final String SPLIT = "split";
 
     /**
      * Quanto lontane possono stare due note per essere chieste al modello come «forse lo stesso argomento». Larga di
@@ -330,14 +370,41 @@ public class MemoryService {
      */
     private void store(UUID userId, EmbeddingModel model, String cleaned, float[] embedding, MemorySource source,
             NoteMerging merging) {
+        // Una nota nuova che mescola più argomenti si divide prima (09/11): ogni pezzo si salva da sé, con le sue vicine.
+        if (merging != NoteMerging.NONE && mixed(cleaned)) {
+            Optional<List<String>> pieces = merging.split(cleaned);
+            if (pieces.isPresent()) {
+                NoteMerging noFurtherSplit = merging::merge;
+                for (String piece : pieces.get()) {
+                    String text = written(piece);
+                    if (!text.isBlank() && text.length() <= MAX_CONTENT_LENGTH) {
+                        budget.recordCall(userId, AiBudgetGuard.UNCAPPED_PREFIX + "write");
+                        storeOne(userId, model, text, model.embed(text), source, noFurtherSplit);
+                    }
+                }
+                return;
+            }
+        }
+        storeOne(userId, model, cleaned, embedding, source, merging);
+    }
+
+    /** Una nota sola: com'è, o con le vecchie sullo stesso argomento al suo posto. */
+    private void storeOne(UUID userId, EmbeddingModel model, String cleaned, float[] embedding, MemorySource source,
+            NoteMerging merging) {
         Optional<Merged> merge = merging == NoteMerging.NONE ? Optional.empty()
                 : mergeWithNeighbours(userId, cleaned, embedding, merging);
         if (merge.isPresent()) {
-            String merged = written(merge.get().merge().note());
-            budget.recordCall(userId, AiBudgetGuard.UNCAPPED_PREFIX + "write");
-            memories.saveReplacing(idGenerator.newId(), userId, merged, model.embed(merged),
-                    merge.get().replacesAnAskedNote() ? MemorySource.CHAT_NOTE : source,
-                    merge.get().merge().replaces(), SUPERSEDED);
+            MemorySource kept = merge.get().replacesAnAskedNote() ? MemorySource.CHAT_NOTE : source;
+            List<Piece> pieces = merge.get().merge().pieces();
+            if (pieces.size() == 1 && pieces.get(0).fromTheNew()) {
+                String merged = written(pieces.get(0).note());
+                budget.recordCall(userId, AiBudgetGuard.UNCAPPED_PREFIX + "write");
+                memories.saveReplacing(idGenerator.newId(), userId, merged, model.embed(merged), kept,
+                        merge.get().merge().replaces(), SUPERSEDED);
+            } else {
+                memories.saveReplacing(userId, dated(userId, model, pieces, null, merge.get().near(), kept),
+                        merge.get().merge().replaces(), SUPERSEDED);
+            }
             log.info("Memory for user {} stored in place of {} older on the same subject", userId,
                     merge.get().merge().replaces().size());
         } else {
@@ -346,8 +413,32 @@ public class MemoryService {
         pruneIfNeeded(userId);
     }
 
+    /**
+     * Le note da scrivere, ognuna con la sua data (09/11): quella della nota nuova se viene da lei, altrimenti la più
+     * recente delle vecchie da cui viene. Fino al 09/11 la nota unita era di quella notte anche quando diceva solo cose di
+     * ottobre: non invecchiava mai, e il coach non chiedeva mai se valeva ancora.
+     *
+     * @param newSaid la data della nota nuova; null vuol dire adesso
+     */
+    private List<app.hybrx.repository.AiMemoryRepository.DatedNote> dated(UUID userId, EmbeddingModel model,
+            List<Piece> pieces, java.time.Instant newSaid, List<MemoryEntry> near, MemorySource source) {
+        Map<UUID, MemoryEntry> byId = new LinkedHashMap<>();
+        near.forEach(entry -> byId.put(entry.id(), entry));
+        List<app.hybrx.repository.AiMemoryRepository.DatedNote> notes = new java.util.ArrayList<>();
+        for (Piece piece : pieces) {
+            String text = written(piece.note());
+            java.time.Instant said = piece.fromTheNew() ? newSaid : piece.fromOlder().stream()
+                    .map(byId::get).filter(java.util.Objects::nonNull).map(MemoryEntry::createdAt)
+                    .max(java.util.Comparator.naturalOrder()).orElse(newSaid);
+            budget.recordCall(userId, AiBudgetGuard.UNCAPPED_PREFIX + "write");
+            notes.add(new app.hybrx.repository.AiMemoryRepository.DatedNote(idGenerator.newId(), text,
+                    model.embed(text), source, said));
+        }
+        return notes;
+    }
+
     /** Un'unione tenuta, e se fra le note che chiude ce n'è una che l'atleta aveva chiesto di ricordare. */
-    private record Merged(Merge merge, boolean replacesAnAskedNote) {
+    private record Merged(Merge merge, boolean replacesAnAskedNote, List<MemoryEntry> near) {
     }
 
     /**
@@ -373,13 +464,20 @@ public class MemoryService {
         java.util.Set<UUID> asked = near.stream().filter(entry -> entry.source() == MemorySource.CHAT_NOTE)
                 .map(MemoryEntry::id).collect(java.util.stream.Collectors.toSet());
         return merging.merge(cleaned, near)
-                .filter(merge -> merge.note() != null && merge.replaces() != null && !merge.replaces().isEmpty())
-                .filter(merge -> offered.containsAll(merge.replaces()))
-                .filter(merge -> {
-                    String text = written(merge.note());
-                    return !text.isBlank() && text.length() <= MAX_CONTENT_LENGTH;
-                })
-                .map(merge -> new Merged(merge, merge.replaces().stream().anyMatch(asked::contains)));
+                .filter(merge -> holds(merge, offered))
+                .map(merge -> new Merged(merge, merge.replaces().stream().anyMatch(asked::contains), near));
+    }
+
+    /**
+     * Un'unione che si può salvare: sostituisce note fra quelle date, e ogni nota che scrive ha un testo che sta nella
+     * colonna e viene da note date.
+     */
+    private boolean holds(Merge merge, java.util.Set<UUID> offered) {
+        return merge.pieces() != null && !merge.pieces().isEmpty() && merge.replaces() != null
+                && !merge.replaces().isEmpty() && offered.containsAll(merge.replaces())
+                && merge.pieces().stream().allMatch(piece -> piece.note() != null
+                        && !written(piece.note()).isBlank() && written(piece.note()).length() <= MAX_CONTENT_LENGTH
+                        && offered.containsAll(piece.fromOlder()));
     }
 
     /** Quante note di un atleta il riordino guarda in una notte: tutte quelle di un atleta normale. */
@@ -438,21 +536,37 @@ public class MemoryService {
             }
             java.util.Set<UUID> offered = near.stream().map(MemoryEntry::id)
                     .collect(java.util.stream.Collectors.toSet());
-            Optional<Merge> merge = merging.merge(note.content(), near)
-                    .filter(m -> m.note() != null && m.replaces() != null && !m.replaces().isEmpty())
-                    .filter(m -> offered.containsAll(m.replaces()))
-                    .filter(m -> !written(m.note()).isBlank() && written(m.note()).length() <= MAX_CONTENT_LENGTH);
+            Optional<Merge> merge = merging.merge(note.content(), near).filter(m -> holds(m, offered));
             if (merge.isEmpty()) {
                 continue;
             }
-            String merged = written(merge.get().note());
             List<UUID> replaced = new java.util.ArrayList<>(merge.get().replaces());
             replaced.add(note.id());
             boolean asked = replaced.stream().anyMatch(id -> byId.get(id).source() == MemorySource.CHAT_NOTE);
-            budget.recordCall(userId, AiBudgetGuard.UNCAPPED_PREFIX + "write");
-            memories.saveReplacing(idGenerator.newId(), userId, merged, model.embed(merged),
-                    asked ? MemorySource.CHAT_NOTE : note.source(), replaced, SUPERSEDED);
+            // La nota «nuova» qui è una nota che c'è già: i pezzi che vengono da lei hanno la sua data, non quella notte.
+            memories.saveReplacing(userId, dated(userId, model, merge.get().pieces(), note.createdAt(), near,
+                    asked ? MemorySource.CHAT_NOTE : note.source()), replaced, SUPERSEDED);
             used.addAll(replaced);
+            written++;
+        }
+        // Le note che mescolano più argomenti, e che nessuna unione ha preso, si dividono (09/11): ogni pezzo con la data e
+        // la fonte della nota da cui viene.
+        for (MemoryEntry note : notes) {
+            if (used.contains(note.id()) || !mixed(note.content())) {
+                continue;
+            }
+            Optional<List<String>> pieces = merging.split(note.content());
+            if (pieces.isEmpty()) {
+                continue;
+            }
+            List<Piece> asPieces = pieces.get().stream().map(text -> new Piece(text, true, List.<UUID>of())).toList();
+            if (asPieces.stream().anyMatch(piece -> written(piece.note()).isBlank()
+                    || written(piece.note()).length() > MAX_CONTENT_LENGTH)) {
+                continue;
+            }
+            memories.saveReplacing(userId, dated(userId, model, asPieces, note.createdAt(), List.of(), note.source()),
+                    List.of(note.id()), SPLIT);
+            used.add(note.id());
             written++;
         }
         for (MemoryEntry note : notes) {

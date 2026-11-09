@@ -144,7 +144,9 @@ class EveryCoachKeepsTheHealthBoundaryTest {
                     + " (TheModelsFreeTextIsCheckedTest)",
             "SafeRewrite.java", "rewrite fa la chiamata; withinTheBoundary controlla ogni riscrittura con le"
                     + " regole e il secondo controllo, mealWithinTheBoundary con la regola della descrizione del"
-                    + " pasto, prima di restituirla (SafeRewriteTest, TheModelsFreeTextIsCheckedTest)");
+                    + " pasto, prima di restituirla (SafeRewriteTest, TheModelsFreeTextIsCheckedTest)",
+            "NoteMerger.java", "asked fa la chiamata, una per l'unione e la divisione (09/11); merge e split"
+                    + " controllano ogni nota che ne esce con topicPolicy.passes prima di restituirla");
 
     /**
      * Chiesto il 23/09: <i>«le regole devono essere generali, ovunque c'è interazione AI ci deve
