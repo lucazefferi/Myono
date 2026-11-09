@@ -74,19 +74,20 @@ class ChatPhotoTest {
     }
 
     /**
-     * Scegliere una foto si vede, e accanto c'e' scritto che si puo' scrivere.
+     * Scegliere una foto si vede. La frase «Puoi scrivere un messaggio insieme alla foto» sotto la casella non c'e' piu' dal
+     * 09/11 (Luca: «Elimina queste scritte così recuperiamo spazio per le chat»).
      *
      * <p>Il paragrafo e' quello che app.js riempie per qualunque modulo lo contenga: la scansione
      * delle schede e la correzione di un pasto lo usano gia', quindi qui bastava il markup.
      */
     @Test
-    @DisplayName("la barra dice quali foto ha preso e che ci si puo' scrivere accanto")
+    @DisplayName("la barra dice quali foto ha preso, e sotto la casella non c'e' piu' la frase sulla foto")
     void theComposerShowsWhatItTook() throws IOException {
         String page = read(PAGE);
 
         assertThat(page).contains("class=\"magic-fill-chosen chat-chosen\"");
         assertThat(page).contains("th:attr=\"data-many=#{photo.chosen.many}\"");
-        assertThat(page).contains("th:text=\"#{chat.photo.hint}\"");
+        assertThat(page).doesNotContain("chat.photo.hint").doesNotContain("chat-photo-hint");
         assertThat(page.indexOf("class=\"magic-fill-chosen chat-chosen\""))
                 .as("dentro al modulo, dove app.js lo cerca per primo")
                 .isLessThan(page.indexOf("</form>"));

@@ -313,6 +313,12 @@
    come nel mock. Ogni giro arriva in fondo e spinge giu' le cinque domande, nel flusso: niente e' sopra a qualcos'altro
    (Luca: «quando si aprono gli alert del coach sposta in basso tutto il resto per non sovrapporle»). */
 .checkin-say { margin: 16px 0 8px; padding: 16px; }
+/* La domanda del coach su una nota da ricontrollare (09/11): la bolla di «Come stai oggi?», con l'aria sotto prima dei cinque
+   valori, e le due risposte su una riga. */
+.checkin-ask { margin: 8px 0 24px; }
+.checkin-ask .bubble { margin: 0; }
+.checkin-ask-choices { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+.checkin-ask-choices .btn { flex: 0 0 auto; white-space: nowrap; }
 .checkin-say-title { margin: 0 0 4px; font-size: 17px; line-height: 1.3; }
 .checkin-say-sub { margin: 0; font-size: 14px; color: var(--mut); }
 .checkin-say-thread { margin: 0; gap: 0; }

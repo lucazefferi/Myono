@@ -714,6 +714,10 @@ informativo senza vendor lock-in.
 > **[v4.427] (2026-11-04)** **«Riorganizza la settimana» sposta anche i test segnati** che la richiesta nomina («test corsa
 > sabato»): l'anteprima li mostra con l'orologio dei test, e «Applica» sposta la data, con la seduta del test se c'è. Fino ad
 > allora si spostavano solo le sedute, e il test restava dov'era in Home e nel calendario (`docs/DECISIONI.md`, 2026-11-04 (29)).
+> **[v4.525] (2026-11-09)** **La chat lascia lo spazio ai messaggi**: niente sottotitolo e niente frase sotto la casella,
+> e «Chiedi a Myono» è una riga piccola in alto a destra. **In «In programma» le carte di test, gara e risultato partono dal
+> bordo sinistro** come quelle delle sedute: il giorno è nella riga piccola sotto il nome, al posto della casella a sinistra
+> (`docs/DECISIONI.md`, 2026-11-09 (17)).
 > **[v4.524] (2026-11-09)** **Una nota parla di una cosa sola, e dopo un mese il coach chiede se vale ancora**: il riordino
 > delle note scrive una nota per argomento (una parte del corpo per nota, le preferenze a parte), ognuna con la data di quando
 > era stata detta, e divide le note che ne mescolano più d'una; una nota su un dolore o un infortunio, dopo un mese (o dopo due

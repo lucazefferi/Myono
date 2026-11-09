@@ -3979,6 +3979,18 @@ label.session-keep {
   and a chat stretched across a 27-inch monitor would be harder to read than the phone was.
 */
 .chat-shell { max-width: 860px; }
+/* «Chiedi a Myono» piccolo, in alto a destra (09/11, Luca): una riga di 15 punti invece del titolo da 31 e della riga sotto,
+   e lo spazio va alla conversazione. */
+.page-top.chat-top { display: flex; justify-content: flex-end; margin: 0 0 8px; }
+.page-top.chat-top .page-title {
+  font-family: var(--cond);
+  font-size: 13px;
+  font-weight: 400;
+  letter-spacing: 1.6px;
+  line-height: 1.2;
+  text-transform: uppercase;
+  color: var(--mut);
+}
 /* The bar has to move with it or the wordmark sits in the middle of the page above content that
    starts at the edge. :has on the body because nav.top is the layout's, outside this main. */
 body:has(.chat-shell) nav.top { max-width: 860px; }
@@ -4553,7 +4565,8 @@ fieldset.pain-rating {
 /*
   Le foto scelte, e la riga che dice che ci si puo' scrivere accanto.
 
-  Tutte e due su una riga propria sotto alla casella: la barra della chat e' una griglia di tre
+  Su una riga propria sotto alla casella (la frase sulla foto c'era anche lei fino al 09/11, tolta per dare spazio alla
+  conversazione): la barra della chat e' una griglia di tre
   colonne - testo, graffetta, invio - e un quarto elemento in linea stringerebbe proprio il campo di
   testo, che e' la cosa per cui la barra esiste. flex-basis 100% le manda a capo dentro alla stessa
   scatola, cosi' restano dentro al bordo che si accende quando la barra ha il fuoco.
@@ -4561,14 +4574,13 @@ fieldset.pain-rating {
   Il nome del file e' testo dell'atleta: 12.5px come le altre note, e mai innerHTML - app.js lo
   scrive con textContent.
 */
-.chat-chosen,
-.chat-photo-hint {
+.chat-chosen {
   flex: 0 0 100%;
   margin: 4px 4px 0;
   font-size: 12.5px;
   line-height: 1.35;
+  color: var(--accent-text);
 }
-.chat-chosen { color: var(--accent-text); }
 /* La foto che non e' arrivata, su una riga sua come le due sopra; vuoto non e' una riga (05/10). */
 .chat-photo-error { flex: 0 0 100%; }
 .chat-photo-error:empty { display: none; }
@@ -17448,37 +17460,20 @@ label.error-page-menu {
 .week-plan:has(> .next-planned-more) > .card-head { cursor: pointer; }
 .week-plan .next-planned-more[open] > summary .session-detail-mark { transform: rotate(-135deg) translateY(3px); }
 .week-plan .next-planned-more > summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-/* LA CARTA DELLA GARA (Luca, 03/10, variante B del mock): la carta di una seduta con a sinistra la casella del giorno, come
-   la riga della gara sotto la settimana, la bandiera nell'occhiello, il bordo nell'accento (la gara e' un giorno che non e'
+/* LA CARTA DELLA GARA (Luca, 03/10, variante B del mock): la carta di una seduta (fino al 09/11 con a sinistra la casella del
+   giorno), la bandiera nell'occhiello, il bordo nell'accento (la gara e' un giorno che non e'
    come gli altri) e sotto il nome disciplina, ora e durata nella voce condensata. La piega va da bordo a bordo, sotto. */
 /* .card davanti: .app-shell > .card, che viene dopo e pesa uguale, rimetteva il bordo di tutte le carte - la carta della gara
    era figlia diretta del <main>, quella di una seduta no. Dal 03/11 sta nella scheda unica, e il bordo che le rimette la faccia
    (`.coming-up-box > .race-card`, due classi) perde lo stesso contro queste tre. */
 .card.week-plan.race-card {
-  display: grid;
-  grid-template-columns: 56px minmax(0, 1fr);
-  column-gap: 16px;
-  align-items: center;
   border-color: color-mix(in srgb, var(--accent) 55%, transparent);
 }
-.race-card-day {
-  display: grid;
-  place-items: center;
-  align-content: center;
-  width: 56px;
-  height: 60px;
-  border: 1.5px solid color-mix(in srgb, var(--accent) 60%, transparent);
-  border-radius: 12px;
-  background: color-mix(in srgb, var(--accent) 16%, transparent);
-  color: var(--ink);
-  line-height: 1;
-}
-.race-card-day b { font-size: 22px; font-weight: 400; }
-.race-card-day span { margin-top: 4px; font-family: var(--cond); font-size: 11px; letter-spacing: 1.4px; }
-.week-plan.race-card > .card-head { grid-column: 2; }
+/* Il contenuto parte dal bordo sinistro, come nella carta di una seduta (09/11, Luca: «il contenuto della card voglio che sia
+   sempre allineato a sx per tutte»): la casella del giorno che stava a sinistra non c'e' piu', e il giorno e' il primo pezzo
+   della riga piccola sotto il nome («10 NOV · ALLE 18:30»). */
 /* Lo spazio per la V solo sul nome, che sta alla sua altezza: la riga sotto ha tutta la larghezza («~55 min» a 360). */
 .week-plan.race-card .next-planned-title { padding-right: 32px; }
-.week-plan.race-card > .next-planned-more { grid-column: 1 / -1; }
 .race-card-flag { display: inline-flex; margin-right: 4px; vertical-align: -2px; }
 .race-card-flag .ico { width: 15px; height: 15px; }
 .race-card-facts {
