@@ -323,7 +323,9 @@ public class AiCoachToolCatalog {
             + "session) or ADD (a new session). sessionId is required for CANCEL and MOVE; isoDate "
             + "(YYYY-MM-DD, from today to the Sunday of next week) for MOVE and ADD; sport (RUNNING, TRAIL, WALKING, STRENGTH, HIKING, SWIMMING, HYROX, OCR or CROSSFIT) for ADD; km only for a "
             + "distance sport on ADD, else null. This never changes their recurring weekly targets - "
-            + "for those use proposeGoalChanges. After proposing, show the returned summary and ask "
+            + "for those use proposeGoalChanges. Several changes asked in one message ('sposta la palestra a domani e "
+            + "annulla la corsa di domani') are one call each, in the same turn; to MOVE a session onto a day whose "
+            + "session they asked to cancel, CANCEL that one first. After proposing, show the returned summary and ask "
             + "the athlete to confirm; the change happens only when they confirm in their next "
             + "message, and the application applies it - there is nothing for you to call.")
     public Map<String, Object> proposePlannedSessionChange(
@@ -345,7 +347,8 @@ public class AiCoachToolCatalog {
             + "proposal, for the athlete to confirm - never applied by this call. Use it when they "
             + "cannot train on a day ('oggi non riesco', 'giovedi' lavoro fino a tardi'), when they "
             + "do not want one discipline on a day ('domenica niente palestra': disciplineOffDays), when they "
-            + "ask to move a session onto a day that already has one, or when they ask you to "
+            + "ask to move a session onto a day that already has one they keep (if they ask to cancel that one too, use "
+            + "proposePlannedSessionChange instead: CANCEL it, then MOVE), or when they ask you to "
             + "reshuffle the week. Pass only what happened: the days they cannot train, the days without a "
             + "discipline, and - if "
             + "they asked for a session on a precise day - that session's id from getPlannedTraining "
@@ -360,7 +363,8 @@ public class AiCoachToolCatalog {
             + "the choices they made in 'Organizza' and ask which they would rather change - never how "
             + "the week is computed. If it is plan_does_not_fit, a key session of their plan "
             + "finds no day: send them to 'Riorganizza la settimana' on the home, where they choose "
-            + "the solution. If it is asks_first, ask the question it gives and propose nothing; call it "
+            + "the solution. If it is pin_not_possible, the session they asked for cannot go on that day: do what it "
+            + "says and propose nothing. If it is asks_first, ask the question it gives and propose nothing; call it "
             + "again with their answer in alikeInARow. The week is computed exactly as that page computes it.")
     public Map<String, Object> proposeWeekRearrangement(
             @ToolParam(description = "Days they cannot train, YYYY-MM-DD, all in this week or all in next week; empty if none",

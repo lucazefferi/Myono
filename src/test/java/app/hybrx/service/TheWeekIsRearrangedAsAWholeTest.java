@@ -234,6 +234,26 @@ class TheWeekIsRearrangedAsAWholeTest {
         assertThat(conversation.getRearrangementUndo()).as("si può tornare indietro").isNotNull();
     }
 
+    /**
+     * <b>La seduta che l'atleta ha fissato non si toglie in silenzio</b> (09/11, Luca in chat: «Sposta la palestra di oggi a
+     * domani e annulla la corsa di domani», con domani il test della corsa). Il riorganizzatore non mette una seduta sul giorno
+     * di un test di un'altra disciplina, né dove l'atleta non vuole quella disciplina: il fissaggio restava fuori, e fra le scelte
+     * che restavano vinceva toglierla - «Forza di lunedì 09/11: la tolgo». Qui il giorno chiuso alla palestra fa la stessa
+     * strada del giorno del test.
+     */
+    @Test
+    @DisplayName("una seduta fissata su un giorno dove non può andare: non la toglie, dice che lì non va")
+    void aPinnedSessionIsNotDroppedInSilence() {
+        LocalDate fri = MON.plusDays(4);
+        Map<String, Object> proposed = operations.proposeWeekRearrangement(List.of(), gymThu.getId().toString(),
+                fri.toString(), null, List.of(fri + ":strength"), context("sposta la palestra di giovedì a venerdì"));
+
+        assertThat(proposed).containsEntry("status", "pin_not_possible");
+        assertThat(proposed.get("tell them").toString()).contains("CANCEL").contains("Propose nothing now");
+        assertThat(conversation.getPendingActionType()).as("nessuna proposta").isNull();
+        assertThat(gymThu.getStatus()).isEqualTo(PlannedStatus.PLANNED);
+    }
+
     @Test
     @DisplayName("«Mai due attività uguali di fila» scelto in «Organizza»: la proposta lo dice, e il coach lo sa (M4)")
     void theAlikeChoiceIsSaid() {

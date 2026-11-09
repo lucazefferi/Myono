@@ -1065,6 +1065,15 @@ o nessuna, in una transazione; se una non si può più fare, la risposta la nomi
 un pacchetto le proposte con risposte loro (il numero di un dolore, le due strade, una foto), la settimana riorganizzata e la
 nota riscritta (`docs/DECISIONI.md`, 2026-11-09 (6)).
 
+**Annulla quella del giorno e sposta l'altra lì: un pacchetto, non la settimana riorganizzata (09/11).** «Sposta la palestra di
+oggi a domani e annulla la corsa di domani»: lo spostamento su un giorno occupato era rifiutato e mandato a
+`proposeWeekRearrangement`, che non sa annullare. Ora la mossa (`proposePlannedSessionChange`) vede le sedute che lo stesso
+giro annulla (le parti `CANCEL` della proposta non ancora detta) e non le conta; le descrizioni dei due strumenti dicono di
+annullare prima e spostare poi, e il rifiuto dice come. Al sì le parti si applicano nell'ordine in cui sono nate. E una seduta
+fissata (`pinnedSessionId`) che il riorganizzatore non può mettere sul giorno chiesto - il giorno di un test o di una gara di
+un'altra disciplina, o di una disciplina che l'atleta non vuole lì - non si toglie più in silenzio: la risposta è
+`pin_not_possible`, e il coach lo dice e chiede (`docs/DECISIONI.md`, 2026-11-09 (14)).
+
 **Una proposta a cui l'atleta non risponde si chiude al messaggio dopo (09/11).** Un messaggio che non è un sì, un no, un numero
 di un dolore o una delle strade chiude la proposta aperta prima del giro del modello (`CoachActionTurns.letGoOfTheIgnored`), e
 il prompt dice al modello di riproporla se il messaggio la chiede ancora, con le cose nuove; mai di chiedere di chiuderla prima

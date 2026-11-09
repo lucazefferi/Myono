@@ -487,13 +487,21 @@ public class CoachOperations {
                 // Il giorno ha gia' una seduta: una mossa sola la metterebbe sopra, ed e' il difetto
                 // riportato - le ripetute sopra la palestra del giovedi'. Si rimanda allo strumento
                 // che riorganizza la settimana intera, con questa seduta fissata su quel giorno.
+                // TRANNE LA SEDUTA CHE QUESTO STESSO GIRO ANNULLA (09/11, Luca, in chat: «Sposta la palestra di oggi a
+                // domani e annulla la corsa di domani»). La mossa era rifiutata per la corsa che l'atleta stava togliendo,
+                // il modello passava al riorganizzatore, che non sa annullare e sul giorno del test della corsa toglieva
+                // la palestra: «Forza di lunedì: la tolgo». Con l'annullamento nello stesso pacchetto, prima, il giorno è
+                // libero quando la mossa si applica (le parti si applicano nell'ordine in cui sono nate).
+                Set<UUID> cancelled = cancelledThisTurn(userId, conversationId);
                 boolean taken = changeable.stream().anyMatch(other -> !other.id().equals(id)
-                        && other.isOpen() && other.plannedOn().equals(day));
+                        && other.isOpen() && other.plannedOn().equals(day) && !cancelled.contains(other.id()));
                 if (taken) {
                     return Map.of("status", "rejected",
                             "reason", "day_already_has_a_session",
-                            "instead", "call proposeWeekRearrangement with pinnedSessionId=" + id
-                                    + " and pinnedDate=" + day + ", plus the days they cannot train");
+                            "instead", "if they also asked to cancel the session on that day, propose its CANCEL first,"
+                                    + " in this same turn, then this MOVE again. Otherwise call proposeWeekRearrangement"
+                                    + " with pinnedSessionId=" + id + " and pinnedDate=" + day
+                                    + ", plus the days they cannot train");
                 }
                 var payload = new WeekSessionEditPayload("MOVE", id, day.toString(), null, null);
                 return storePending(userId, conversationId, WEEK_SESSION_EDIT, payload,
@@ -856,6 +864,36 @@ public class CoachOperations {
     }
 
     /**
+     * Le sedute che una proposta di questo stesso giro annulla (09/11): la proposta in attesa non ancora detta, da sola o in
+     * un pacchetto, e solo le sue parti CANCEL. Una proposta di un giro prima non conta: l'atleta non l'ha confermata, e la
+     * seduta che annullerebbe è ancora lì.
+     */
+    private Set<UUID> cancelledThisTurn(UUID userId, UUID conversationId) {
+        if (conversationId == null) {
+            return Set.of();
+        }
+        Optional<CoachPendingActions.Pending> live = pending.current(userId, conversationId, Instant.now());
+        if (live.isEmpty() || !pending.unsaid(userId, conversationId, live.get())) {
+            return Set.of();
+        }
+        Set<UUID> ids = new java.util.HashSet<>();
+        for (CoachPendingActions.Part part : CoachPendingActions.partsOf(live.get())) {
+            if (!WEEK_SESSION_EDIT.equals(part.type())) {
+                continue;
+            }
+            try {
+                WeekSessionEditPayload edit = json.readValue(part.payload(), WeekSessionEditPayload.class);
+                if ("CANCEL".equals(edit.op()) && edit.sessionId() != null) {
+                    ids.add(edit.sessionId());
+                }
+            } catch (JacksonException unreadable) {
+                // Una parte che non si legge non annulla niente: il giorno resta occupato.
+            }
+        }
+        return ids;
+    }
+
+    /**
      * Applies the one pending single-session edit, re-checking the window at the last moment.
      *
      * <p>The week can have rolled over between the proposal and the confirmation, and a session can
@@ -1043,6 +1081,19 @@ public class CoachOperations {
                             + " home, shows the solutions to choose from: moving it, shortening it, a lighter week, or"
                             + " rewriting the rest of the block. Do not propose moves yourself.");
         }
+        // LA SEDUTA FISSATA DALL'ATLETA NON SI TOGLIE IN SILENZIO (09/11): «sposta la palestra a domani», con domani il giorno
+        // del test della corsa, dava «Forza di lunedì: la tolgo» - il riorganizzatore non la mette sul giorno di un test di
+        // un'altra disciplina, e fra le scelte che restavano vinceva toglierla. L'atleta aveva chiesto quel giorno: si dice
+        // che lì non va, e cosa si può fare, invece di proporre il contrario di quello che ha chiesto.
+        if (pinned != null && !honours(week.steps(), pinned, pinnedDay, userId)) {
+            return Map.of("status", "pin_not_possible",
+                    "reason", "the session cannot go on that day: a test or a race of another discipline is there, or a"
+                            + " choice they made keeps it off",
+                    "tell them", "Say in one sentence that it cannot go on that day, without the rules, and ask what they"
+                            + " prefer: another day, or - if they want - cancel what is on that day first. If they ask to"
+                            + " cancel it, propose its CANCEL and then the MOVE with proposePlannedSessionChange, both in"
+                            + " the same turn. Propose nothing now.");
+        }
         if (week.steps().isEmpty()) {
             return Map.of("status", "nothing_to_change",
                     "reason", "the rest of the week already fits these constraints");
@@ -1052,6 +1103,27 @@ public class CoachOperations {
         var payload = new RearrangePayload(false, week.steps());
         return storePending(userId, conversationId, WEEK_REARRANGE, payload,
                 rearrangementSummary(same, week.extensions(), week.handMoved(), locale));
+    }
+
+    /**
+     * Se i passi mettono la seduta fissata sul giorno chiesto (09/11): uno spostamento su quel giorno, o nessun passo che la
+     * tocchi quando ci sta già. Tolta, spostata altrove o lasciata su un altro giorno: no.
+     */
+    private boolean honours(List<WeekRearrangementService.Step> steps, UUID pinned, LocalDate pinnedDay, UUID userId) {
+        List<WeekRearrangementService.Step> mine = steps.stream().filter(step -> pinned.equals(step.sessionId())).toList();
+        if (mine.stream().anyMatch(step -> "DROP".equals(step.op()))) {
+            return false;
+        }
+        if (mine.stream().anyMatch(step -> pinnedDay.toString().equals(step.toDay()))) {
+            return true;
+        }
+        if (mine.stream().anyMatch(step -> step.toDay() != null)) {
+            return false;
+        }
+        LocalDate today = clock.today(userId);
+        return planned.plannedBetween(userId, TrainingWeek.containing(today).monday(),
+                        TrainingWeek.lastDayTheCoachChanges(today)).stream()
+                .anyMatch(session -> session.id().equals(pinned) && session.plannedOn().equals(pinnedDay));
     }
 
     /**

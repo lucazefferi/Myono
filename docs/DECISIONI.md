@@ -186,6 +186,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-11-09 (4) — Una proposta del coach lasciata indietro cede il posto alla prossima, invece di fermarla per 24 ore
 - 2026-11-09 (6) — Più azioni del coach con un sì solo: un pacchetto, applicato tutto o niente
 - 2026-11-09 (8) — Una proposta a cui l'atleta non risponde si chiude al messaggio dopo, e il coach la ripropone se serve
+- 2026-11-09 (14) — «Sposta la palestra a domani e annulla la corsa di domani»: un pacchetto, e la seduta fissata non si toglie in silenzio
 
 ### Allenamenti, schede, programmi, calendario e percorso dell'atleta
 
@@ -42142,6 +42143,46 @@ test (gare, interventi, altro).
 Provato, viste rosse: `TheWeekRequestIsReadInAClosedListTest.aTestIsMovedToo` e `TheReplanSheetRendersTest.aTestMoves`
 (rosse senza la lettura dei test e senza il campo nascosto). Sul banco, con il modello finto che risponde «T1 a sabato»: il
 test di giovedì passa a sabato nell'anteprima, «Applica» scrive sabato 7 nel database, e la carta del test in Home dice «7 NOV».
+
+## 2026-11-09 (14) — «Sposta la palestra a domani e annulla la corsa di domani»: un pacchetto, e la seduta fissata non si toglie in silenzio
+
+Luca, 09/11 alle 20:23, cinque catture della chat e nessuna parola: *«Sposta la palestra di oggi a domani e annulla la corsa di
+domani»*. Il coach rispondeva con un riordino della settimana: *«Forza di lunedì 09/11: la tolgo (puoi rimetterla)»*, e la corsa
+restava. Luca ha detto no e ha chiesto lo spostamento da solo: *«Non è stata preparata una modifica [...] In quale altra data vuoi
+spostare la palestra?»*. Ci sono volute tre richieste e due sì: prima annullare la corsa, poi spostare la palestra.
+
+La causa, letta nel codice, non è il modello, sono tre pezzi in fila:
+
+1. **Lo spostamento su un giorno occupato era rifiutato** (`day_already_has_a_session`) e mandato al riordino della settimana,
+   anche quando la seduta di quel giorno era proprio quella che l'atleta chiedeva di annullare. E la descrizione dello strumento
+   del riordino diceva di usarlo «quando chiede di spostare una seduta su un giorno che ne ha già una».
+2. **Il riordino non sa annullare**: riceve i giorni che saltano e la seduta fissata, non una seduta da togliere.
+3. **Il riordino ignorava in silenzio il fissaggio** sul giorno di un test di un'altra disciplina (`fitsTheTest`, 05/11), e fra le
+   scelte che restavano vinceva togliere la palestra. Il contrario di quello che l'atleta aveva chiesto.
+
+Ora:
+
+- **La mossa vede l'annullamento dello stesso giro.** `proposePlannedSessionChange` con MOVE non conta le sedute che la proposta
+  non ancora detta annulla (`cancelledThisTurn`: le parti CANCEL, da sola o nel pacchetto). Le due proposte diventano un
+  pacchetto, e al sì si applicano nell'ordine in cui sono nate: prima la corsa saltata, poi la palestra spostata. Una
+  proposta di un giro prima non conta, perché l'atleta non l'ha confermata.
+- **Il rifiuto dice come fare**: se l'atleta ha chiesto anche di annullare la seduta di quel giorno, prima il CANCEL e poi di
+  nuovo la MOVE. Le descrizioni dei due strumenti dicono lo stesso.
+- **Una seduta fissata che non può andare sul giorno chiesto** (test o gara di un'altra disciplina, o una disciplina che
+  l'atleta non vuole lì) risponde `pin_not_possible`, e non si toglie: il coach dice in una frase che lì non va e chiede
+  cosa preferisce (un altro giorno, o annullare quello che c'è).
+
+Provato, viste rosse senza la correzione:
+- `CoachOperationsTest.aCancelInTheSameTurnFreesTheDay`: il pacchetto, e al sì prima `skip` poi `moveTo`.
+- `CoachOperationsTest.aMoveBeforeTheCancelSaysHow`.
+- `TheWeekIsRearrangedAsAWholeTest.aPinnedSessionIsNotDroppedInSilence`: il giorno chiuso alla palestra fa la stessa strada
+  del giorno del test.
+
+Sul banco il modello è finto, quindi la scelta dello strumento la proverà la chat vera dopo il rilascio.
+
+**Deliberatamente non fatto.** Il riordino resta senza «annulla»: per una seduta da togliere c'è lo strumento della seduta, e
+due strade per la stessa cosa sono due regole da tenere in passo. E annullare la corsa del giorno del test lascia la data
+«Test» in calendario, come la stessa mossa fatta dalla pagina: le date segnate hanno i loro strumenti.
 
 ## 2026-11-09 (13) — In «In programma» la disciplina è grande: «Palestra» con la sua sagoma, «Test corsa», «Gara Hyrox»
 

@@ -502,6 +502,52 @@ class CoachOperationsTest {
     }
 
     /**
+     * <b>Annulla quella del giorno, e sposta l'altra lì: un sì solo</b> (09/11, Luca in chat: «Sposta la palestra di oggi a
+     * domani e annulla la corsa di domani»). La mossa era rifiutata per la corsa che l'atleta stava togliendo, e il modello
+     * passava al riorganizzatore, che non annulla e toglieva la palestra. Con l'annullamento proposto nello stesso giro, prima,
+     * il giorno è libero: un pacchetto, e al sì prima la corsa saltata, poi la palestra spostata.
+     */
+    @Test
+    @DisplayName("annullata nello stesso giro la seduta di domani, la palestra ci si sposta: un pacchetto, nell'ordine")
+    void aCancelInTheSameTurnFreesTheDay() {
+        java.util.UUID gym = java.util.UUID.randomUUID();
+        java.util.UUID run = java.util.UUID.randomUUID();
+        when(planned.plannedBetween(athlete, MON, NEXT_SUN)).thenReturn(List.of(
+                weekSession(gym, SportType.STRENGTH, TODAY), weekSession(run, SportType.RUNNING, TODAY.plusDays(1))));
+        when(planned.moveTo(eq(athlete), eq(gym), any())).thenReturn(null);
+        String asked = "Sposta la palestra di oggi a domani e annulla la corsa di domani";
+
+        operations.proposePlannedSessionChange("CANCEL", run.toString(), null, null, null, context(asked));
+        Map<String, Object> move = operations.proposePlannedSessionChange(
+                "MOVE", gym.toString(), TODAY.plusDays(1).toString(), null, null, context(asked));
+
+        assertThat(move).containsEntry("status", "confirmation_required");
+        assertThat(conversation.getPendingActionType()).isEqualTo(CoachPendingActions.TOGETHER);
+
+        assertThat(operations.confirmPendingChange(context("Sì"))).containsEntry("status", "applied");
+        org.mockito.InOrder order = org.mockito.Mockito.inOrder(planned);
+        order.verify(planned).skip(athlete, run);
+        order.verify(planned).moveTo(athlete, gym, TODAY.plusDays(1));
+    }
+
+    /** E la mossa chiesta prima dell'annullamento è rifiutata, dicendo come farla: prima l'annullamento, poi lei. */
+    @Test
+    @DisplayName("la mossa prima dell'annullamento: rifiutata, con il modo di farla")
+    void aMoveBeforeTheCancelSaysHow() {
+        java.util.UUID gym = java.util.UUID.randomUUID();
+        java.util.UUID run = java.util.UUID.randomUUID();
+        when(planned.plannedBetween(athlete, MON, NEXT_SUN)).thenReturn(List.of(
+                weekSession(gym, SportType.STRENGTH, TODAY), weekSession(run, SportType.RUNNING, TODAY.plusDays(1))));
+
+        Map<String, Object> move = operations.proposePlannedSessionChange(
+                "MOVE", gym.toString(), TODAY.plusDays(1).toString(), null, null,
+                context("Sposta la palestra di oggi a domani e annulla la corsa di domani"));
+
+        assertThat(move).containsEntry("reason", "day_already_has_a_session");
+        assertThat(move.get("instead").toString()).contains("CANCEL first").contains("this MOVE again");
+    }
+
+    /**
      * Una data nominata parlando si propone, non si scrive.
      *
      * <p><b>Chiesto così:</b> <i>"se l'utente scrive in chat o da qualsiasi altra parte un evento
