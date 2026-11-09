@@ -1204,6 +1204,20 @@ html.lp-js .lp-device { --sw: min(300px, calc((100svh - 150px) / 2.24)); }
   color: var(--mut2);
 }
 
+/* L'app per il telefono che arriva: un riquadro nel velo dell'accento, come l'etichetta della beta in cima, perche' dice
+   a che punto e' la beta. p.lp-install__soon e non la sola classe: «.lp p» qui sopra la ridipingerebbe di grigio. */
+p.lp-install__soon {
+  max-width: 62ch;
+  margin-top: 24px;
+  padding: 16px 16px;
+  border: 1px solid var(--accent-line);
+  border-radius: var(--r-sm);
+  background: var(--accent-soft);
+  font-size: 15px;
+  line-height: 1.5;
+  color: var(--ink-2);
+}
+
 /* Sotto i 620 l'icona sale sopra al testo: 112 pixel tolti a una colonna da 300 lascerebbero al
    titolo una parola per riga. */
 @media (max-width: 620px) {
