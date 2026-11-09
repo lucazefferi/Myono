@@ -736,15 +736,13 @@ html.lp-js .lp-device { --sw: min(300px, calc((100svh - 150px) / 2.24)); }
 
 /* ---------- il marchio entra ----------
 
-   Una volta sola, all'apertura, e poi sta fermo. Un marchio che si muove in eterno nella barra
-   fissa e' un movimento che accompagna la lettura di tutta la pagina, e a quel punto non dice piu'
-   niente: dice solo che qualcosa si muove. Entrare una volta e' l'atto di presentarsi. */
+   Quello grande dell'apertura, una volta sola, e poi sta fermo: entrare una volta e' l'atto di
+   presentarsi. Quello della barra no (Luca, 09/11: «Questo non animarlo»): sta li' dal primo istante,
+   e due marchi che arrivano insieme da destra erano un movimento di troppo. */
 @media (prefers-reduced-motion: no-preference) {
-  .lp-logo .logo-mark,
   .lp-hero__brand .logo-mark {
-    animation: lp-entra .7s cubic-bezier(.3, .8, .35, 1) both;
+    animation: lp-entra .7s cubic-bezier(.3, .8, .35, 1) .15s both;
   }
-  .lp-hero__brand .logo-mark { animation-delay: .15s; }
 }
 
 /* ---------- l'apertura entra ----------

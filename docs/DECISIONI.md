@@ -42173,6 +42173,12 @@ DURANTE LA BETA»*. Un nastro intero nel rosso degli avvisi (`--danger`), con l'
 attraversa la carta Pro senza coprire i nomi delle altre due e non prende il dito (`landing.plans.betaFree`). Rosso e non
 nell'accento: sul magenta dei bottoni si confonderebbe con loro. La riga sotto i piani resta: dice il perché.
 
+**Il problema dice da cosa si adatta l'app.** Luca, 09/11, sulle due carte del problema: la prima (*«check up, storico allenamenti
+e osservazioni su di te e storico infortuni»*) e la seconda (*«La settimana si sistema anche in base agli allenamenti che hai fatto
+prima, se hai dei dolori aperti, e le note e le osservazioni delle AI [...] sintetiche»*). La seduta del mattino parte da check-up,
+storico degli allenamenti, osservazioni e storico degli infortuni; la settimana si risistema tenendo conto degli allenamenti già
+fatti, dei dolori aperti e delle osservazioni dell'AI (`landing.problem.1.text`, `landing.problem.2.text`).
+
 **Gli inviti nelle sezioni corte.** Luca, 08/11: *«Nelle sezioni più corte aggiungi delle call to action, iscriviti gratis,
 oppure le call to action tripla»*, sulle catture dello spazio vuoto sotto «Dove ci fermiamo» e «Le analisi». Misurato sul
 telefono, lo spazio vuoto era in cinque, e in cinque è andato un invito; poi *«Ora la cta è ripetuta troppe volte»*. Ne restano
@@ -42217,8 +42223,10 @@ scattare la pagina sull'iPhone, 07/11).
   manifest e `/favicon.ico` restano Hybrx: li cambia il rebranding (`docs/lavoro/REBRANDING.md`).
 - **I pesi.** Le pastiglie delle schermate e l'invito sopra il telefono sono titoli, a 500: Jost ha due pesi
   (`TwoWeightsPerFontTest`), e il 700 del mock era un grassetto finto del browser. Le parole evidenziate («tocca e *scorri*»),
-  i nomi delle piattaforme e il prezzo all'anno sono senza grassetto (2026-10-31, il grassetto solo ai titoli); il calendario
-  accanto al titolo del problema senza alone (28/10).
+  i nomi delle piattaforme e il prezzo all'anno sono senza grassetto (2026-10-31, il grassetto solo ai titoli). Il calendario
+  disegnato accanto al titolo del problema è uscito il 09/11 (Luca: *«Togli icona»*), e la riga sotto il logo dell'apertura
+  si è avvicinata al logo, a 8 punti (*«Troppa distanza qua»*). Il logo della barra non entra più da destra all'apertura
+  (*«Questo non animarlo»*): entra solo quello grande dell'apertura.
 - **Un colore scritto.** Il fondo attorno alle catture (`--lp-schermo`, `--lp-schermo-barra`) è l'unico colore del foglio che
   non viene da un token: le catture sono fotografie, e il giorno in cui il fondo dell'app cambia loro restano come sono. `LandingPageTest.noColoursOfItsOwn` lascia passare solo quei due e le ombre nere. La scocca del telefono è mescolata dal
   nero e dall'inchiostro, come la fascia scura.
