@@ -55,6 +55,20 @@ non registrato dopo le 13, dal 07/11 «Quanto hai spinto?» per un allenamento d
 motivo. Non costano niente e non passano dai controlli delle risposte, perché non le scrive il modello; se l'atleta risponde,
 la domanda va al modello come ogni altra, e quella riga è nella storia che legge (`docs/DECISIONI.md`, 2026-11-05 (14)).
 
+**Dal 09/11 l'apertura e la chiusura della giornata le scrive il modello** (`DayBookends`), l'eccezione alla regola qui sopra.
+Alle 8 il buongiorno, alle 20 la chiusura, e la risposta al check-up fatto dopo l'apertura: Luca, *«non devono essere tre
+messaggi prestampati ma il mood e il tono e il contenuto dei messaggi deve sempre adattarsi agli allenamenti precedenti e alla
+condizione attuale e note e dolori e impegni futuri dell'utente»*, e *«i dati non devono semplicemente essere riassunti ma
+devono venire usati dal coach per consigliare e al tempo stesso deve farlo capire»*. Il modello riceve quello che riceve la
+chat (`ChatService.athleteDataFor` e `measuredFactsFor`), l'ora, se il check-up di oggi c'è, e il tono del coach e
+dell'alimentazione che l'atleta ha scelto; le regole chiedono prosa da 60 a 120 parole (la risposta al check-up da 40 a 90),
+un'emoji sola, il consiglio con il suo perché detto («visto che», «dato che»), «assunto» e mai «mangiato» per il cibo, nessun
+alimento per nome, e senza check-up di chiederlo o di dire lì come si è dormito e come stanno gambe e dolori. Il giro è quello
+di `OneShotCoach`: `HOW_HYBRX_DECIDES`, `HEALTH_BOUNDARY`, `CoachTopicPolicy.screen` con la riscrittura, i giorni a parole; un
+testo trattenuto non si scrive. Si paga nella corsia del servizio (`docs/prodotto/LIMITI.md`), solo per chi è attivo negli
+ultimi sette giorni. Con l'apertura scritta, i messaggi del mattino di Java che dice già (il programma di oggi, il cibo del
+mattino, la notte corta, la pesata) non arrivano; senza, arrivano come prima (`docs/DECISIONI.md`, 2026-11-09 (15)).
+
 **Dal 01/11 i commenti dicono che una seduta da cambiare la ricalibra l'app, il giorno della seduta** (Luca: *«Deve SEMPRE
 ricordare all'utente che il giorno della scheda sarà l'app a dirgli come ricalibrare l'allenamento»*, dopo un «fai adattare il
 test» senza dire chi). È la regola 8e di `DashboardCommentService.COMMENT_RULES`, per ogni riquadro: quando il coach consiglia

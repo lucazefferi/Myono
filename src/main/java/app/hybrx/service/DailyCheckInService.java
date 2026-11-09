@@ -34,8 +34,16 @@ public class DailyCheckInService {
     private final AthleteClock athleteClock;
     private final Clock wallClock;
     private final SelfReportNotes selfReports;
+    /** Chi sente un check-up salvato (09/11: la risposta del coach dopo l'apertura, {@link DayBookends}), o null. */
+    private org.springframework.context.ApplicationEventPublisher events;
 
     @Autowired
+    public DailyCheckInService(DailyCheckInRepository checkIns, AthleteClock athleteClock,
+            SelfReportNotes selfReports, org.springframework.context.ApplicationEventPublisher events) {
+        this(checkIns, athleteClock, Clock.systemUTC(), selfReports);
+        this.events = events;
+    }
+
     public DailyCheckInService(DailyCheckInRepository checkIns, AthleteClock athleteClock,
             SelfReportNotes selfReports) {
         this(checkIns, athleteClock, Clock.systemUTC(), selfReports);
@@ -191,7 +199,14 @@ public class DailyCheckInService {
         if (selfReports != null && feedback != null && newWords) {
             selfReports.readAndRemember(userId, feedback, "check-up");
         }
+        // Il check-up c'è (09/11): chi lo aspetta - la risposta del coach dopo l'apertura della giornata - parte dopo il commit.
+        if (events != null) {
+            events.publishEvent(new DailyCheckInSaved(userId));
+        }
     }
+
+    /** Un check-up salvato: l'atleta e basta, chi ascolta legge il resto da sé (09/11, {@link DayBookends}). */
+    public record DailyCheckInSaved(UUID userId) { }
 
     /** Il giorno del check-up dell'atleta: quello in cui si è svegliato ({@link AthleteClock#wakingDay}). */
     public java.time.LocalDate day(UUID userId) {

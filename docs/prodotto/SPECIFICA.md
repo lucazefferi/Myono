@@ -714,6 +714,11 @@ informativo senza vendor lock-in.
 > **[v4.427] (2026-11-04)** **«Riorganizza la settimana» sposta anche i test segnati** che la richiesta nomina («test corsa
 > sabato»): l'anteprima li mostra con l'orologio dei test, e «Applica» sposta la data, con la seduta del test se c'è. Fino ad
 > allora si spostavano solo le sedute, e il test restava dov'era in Home e nel calendario (`docs/DECISIONI.md`, 2026-11-04 (29)).
+> **[v4.523] (2026-11-09)** **Il coach apre e chiude la giornata in chat**: alle 8 un buongiorno e alle 20 una chiusura,
+> scritti per la giornata dell'atleta (le sedute fatte e quelle che vengono, dolori, DOMS, sonno, cibo assunto, gare e test),
+> con il consiglio e il suo perché, nel tono scelto e con un'emoji; senza check-up il buongiorno lo chiede, e un check-up
+> fatto dopo riceve la sua risposta. Solo per chi si è allenato o ha registrato qualcosa negli ultimi sette giorni
+> (`docs/DECISIONI.md`, 2026-11-09 (15)).
 > **[v4.522] (2026-11-09)** **In «In programma» la disciplina si legge da lontano**: il nome della seduta è grande, con la
 > sagoma della disciplina davanti, e il tipo sotto; le carte di test e gara dicono in grande «Test corsa», «Test forza», «Gara
 > Hyrox», con il nome del test o della gara nella riga sotto; e tutte le carte, check-up e risultato compresi, hanno il titolo

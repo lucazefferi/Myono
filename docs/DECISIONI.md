@@ -187,6 +187,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-11-09 (6) — Più azioni del coach con un sì solo: un pacchetto, applicato tutto o niente
 - 2026-11-09 (8) — Una proposta a cui l'atleta non risponde si chiude al messaggio dopo, e il coach la ripropone se serve
 - 2026-11-09 (14) — «Sposta la palestra a domani e annulla la corsa di domani»: un pacchetto, e la seduta fissata non si toglie in silenzio
+- 2026-11-09 (15) — Il coach apre e chiude la giornata in chat, alle 8 e alle 20: lo scrive il modello, con tutto quello che sa
 
 ### Allenamenti, schede, programmi, calendario e percorso dell'atleta
 
@@ -42143,6 +42144,60 @@ test (gare, interventi, altro).
 Provato, viste rosse: `TheWeekRequestIsReadInAClosedListTest.aTestIsMovedToo` e `TheReplanSheetRendersTest.aTestMoves`
 (rosse senza la lettura dei test e senza il campo nascosto). Sul banco, con il modello finto che risponde «T1 a sabato»: il
 test di giovedì passa a sabato nell'anteprima, «Applica» scrive sabato 7 nel database, e la carta del test in Home dice «7 NOV».
+
+## 2026-11-09 (15) — Il coach apre e chiude la giornata in chat, alle 8 e alle 20: lo scrive il modello, con tutto quello che sa
+
+Luca, 09/11, con la cattura di un'altra app («Apre e chiude la tua giornata»): *«Dobbiamo farlo anche noi»*. Poi, in fila:
+*«Se l'utente non ha fatto il check-up, deve ricordargli di farlo e rispondere, parlare dei dolori ultimi registrati, delle
+DOMS, degli allenamenti registrati precedenti. Se ha fatto il check-up, risponde anche in base a quello. E fallo un po' più
+discorsivo, non a elenco puntato»*; *«Assunto calorie non mangiato»*; *«I dati non devono semplicemente essere riassunti ma
+devono venire usati dal coach per consigliare e al tempo stesso deve farlo capire»*; *«Non devono essere tre messaggi
+prestampati ma il mood e il tono e il contenuto dei messaggi deve sempre adattarsi agli allenamenti precedenti e alla
+condizione attuale e note e dolori e impegni futuri dell'utente [...] Mess mattino deve arrivare alle 8 e quello della sera
+alle 20»*; *«il tono deve adattarsi al tono del coach scelto»*. Alle domande: subito, solo chi è attivo negli ultimi sette
+giorni, un secondo messaggio dopo un check-up fatto dopo le 8, un'emoji per messaggio.
+
+**Perché il modello, contro la regola del 05/11.** I messaggi che il coach scrive da solo sono di Java (2026-11-05 (14)),
+perché non costano. Questi no: Luca ha chiesto esplicitamente che non siano prestampati, e un consiglio che lega il sonno di
+stanotte, il ginocchio, la seduta di oggi e la gara di domenica, con il tono che cambia con la giornata, Java lo scrive solo
+come un modulo con i buchi. È l'eccezione, scritta in `service/CLAUDE.md` accanto alla regola, e una sola.
+
+Come funziona (`DayBookends`):
+
+- **Quando.** Un lavoro ogni cinque minuti guarda gli atleti attivi negli ultimi sette giorni
+  (`UserActivitySummaryRepository.findEngagedSince`, lo stesso dei lavori di notte) e l'ora di ognuno nel suo fuso: dalle 8 a
+  mezzogiorno il buongiorno, dalle 20 a mezzanotte la chiusura. La finestra lunga recupera un giro saltato (un rilascio, il
+  modello giù); dopo mezzogiorno non è più un buongiorno. Le notifiche del telefono non ci sono ancora (DA-FARE §75): il
+  messaggio lo trova chi apre l'app, con il pallino del fumetto, come gli altri.
+- **Una volta.** Una riga di `coach_nudges` per motivo e giorno (V223: `DAY_OPEN`, `DAY_CLOSE`, `CHECKUP_REPLY`). Se il modello
+  non risponde o la risposta è trattenuta, la riga si toglie e il giro dopo riprova; i tentativi stanno nei 12 del servizio
+  per atleta e giorno.
+- **Il check-up.** Senza check-up, il buongiorno lo chiede, o chiede di dire lì come si è dormito e come stanno gambe e
+  dolori, e perché conta per la giornata. Un check-up fatto dopo il buongiorno riceve una risposta breve su quello che dice
+  (un evento dopo il salvataggio, `DailyCheckInSaved`); prima delle 8 lo legge il buongiorno, dopo le 20 la chiusura.
+- **Cosa sa.** Lo stesso contesto della chat (`ChatService.athleteDataFor`, estratto da `callModel` per non copiarlo, e
+  `measuredFactsFor`): le sedute fatte e quelle che vengono, gare e test, dolori, infortuni, DOMS, note, sonno, passi, cibo
+  assunto contro gli obiettivi, peso. E il tono: quello del coach per tutto, quello dell'alimentazione dove si parla di cibo.
+- **Cosa scrive.** Prosa da 60 a 120 parole (la risposta al check-up da 40 a 90), un'emoji, due o tre cose che contano oggi
+  e non il riassunto dei dati, con il perché detto («visto che», «dato che»); «assunto», mai «mangiato»; nessun alimento per
+  nome. Il giro di `OneShotCoach` (`writeForTheChat`, nuovo, nella corsia del servizio): `HOW_HYBRX_DECIDES`, il confine sulla
+  salute, il controllo del server con la riscrittura, i giorni a parole.
+- **Niente doppioni.** Con il buongiorno scritto, i messaggi del mattino di Java che dice già (il programma di oggi, il cibo
+  del mattino, la notte corta, la pesata: `CoachNudges.SAID_BY_THE_OPENING`) non arrivano. Gli altri sì: una proposta che
+  aspetta, un test, «Quanto hai spinto?».
+
+**Il costo.** Due chiamate al giorno per atleta attivo, tre con la risposta al check-up, con il contesto intero della chat. È
+la scelta più cara fra quelle possibili, presa sapendolo: si spegne con `DAY_BOOKENDS_ENABLED=false` (`OPERAZIONI.md`, V223).
+
+**Deliberatamente non fatto.** Nessuna notifica del telefono (è §75). Nessun messaggio a chi non è attivo da una settimana: non
+lo leggerebbe, e costa. Le regole del consiglio (cosa dire dopo una notte corta, prima di una gara) sono nel prompt come
+indirizzo generale; se Davide ne vuole di precise, diventano dati che Java prepara. Il modello non vede i messaggi di Java
+già scritti oggi, se non dalla storia della chat che il contesto riassume: un doppione con un messaggio di Java non coperto
+dall'elenco è possibile, e si guarda dopo il rilascio.
+
+Provato, viste rosse togliendo la correzione: `DayBookendsTest` (le ore, una volta al giorno, il giorno liberato senza
+risposta e dopo un errore, il check-up solo dopo il buongiorno e prima delle 20, spento dalla configurazione, il tono scelto
+nelle regole, il contesto, la pagina dei tetti) e `TheCoachWritesFirstTest.theOpeningSaysTheMorning`.
 
 ## 2026-11-09 (14) — «Sposta la palestra a domani e annulla la corsa di domani»: un pacchetto, e la seduta fissata non si toglie in silenzio
 

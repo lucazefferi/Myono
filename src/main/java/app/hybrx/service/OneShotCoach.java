@@ -82,7 +82,7 @@ public class OneShotCoach {
      */
     public GymCoachReply ask(UUID userId, String feature, String systemPrompt, String context,
             ErrorKeys errorKeys) {
-        return ask(userId, feature, systemPrompt, context, errorKeys, true);
+        return ask(userId, feature, systemPrompt, context, errorKeys, Lane.QUESTION);
     }
 
     /**
@@ -104,17 +104,51 @@ public class OneShotCoach {
     public GymCoachReply askForAdvice(UUID userId, String feature, String systemPrompt,
             String context, ErrorKeys errorKeys) {
         return ask(userId, AiBudgetGuard.ADVICE_PREFIX + feature, systemPrompt, context,
-                errorKeys, false);
+                errorKeys, Lane.ADVICE);
+    }
+
+    /**
+     * Un messaggio che il coach scrive in chat da solo, a un'ora sua (09/11: l'apertura e la chiusura della giornata,
+     * {@link DayBookends}). Lo stesso giro di un commento - le regole, il confine sulla salute, il controllo e la riscrittura,
+     * le date in parole - ma pagato nella corsia del lavoro dell'applicazione ({@link AiBudgetGuard#reserveService}): non lo
+     * ha chiesto l'atleta, e i sedici commenti della home sono dei riquadri. E il testo, non l'HTML: un messaggio della
+     * chat si salva come testo e lo disegna la pagina.
+     *
+     * @param feature il nome nel registro, senza la corsia
+     * @return il testo controllato, o vuoto se non c'è (niente fornitore, tetto pieno, risposta trattenuta, errore)
+     */
+    public java.util.Optional<String> writeForTheChat(UUID userId, String feature, String systemPrompt, String context) {
+        Written written = write(userId, feature, systemPrompt, context, ErrorKeys.under("coach.oneShot"), Lane.SERVICE);
+        return java.util.Optional.ofNullable(written.text());
+    }
+
+    /** Chi paga una chiamata: la domanda dell'atleta, un consiglio che non ha chiesto, il lavoro dell'applicazione. */
+    private enum Lane { QUESTION, ADVICE, SERVICE }
+
+    /** Il testo controllato, o la chiave che dice perché non c'è. */
+    private record Written(String text, String failure) {
+        static Written failed(String key) {
+            return new Written(null, key);
+        }
     }
 
     private GymCoachReply ask(UUID userId, String feature, String systemPrompt, String context,
-            ErrorKeys errorKeys, boolean athleteInitiated) {
+            ErrorKeys errorKeys, Lane lane) {
+        Written written = write(userId, feature, systemPrompt, context, errorKeys, lane);
+        return written.text() == null ? GymCoachReply.unavailable(written.failure())
+                : GymCoachReply.answered(renderer.toSafeHtml(written.text()));
+    }
 
-        AiBudgetGuard.Refusal refusal = athleteInitiated
-                ? budget.checkAllowance(userId)
-                : budget.adviceAllowance(userId);
+    private Written write(UUID userId, String feature, String systemPrompt, String context,
+            ErrorKeys errorKeys, Lane lane) {
+
+        AiBudgetGuard.Refusal refusal = switch (lane) {
+            case QUESTION -> budget.checkAllowance(userId);
+            case ADVICE -> budget.adviceAllowance(userId);
+            case SERVICE -> null;
+        };
         if (refusal != null) {
-            return GymCoachReply.unavailable(errorKeys.forRefusal(refusal));
+            return Written.failed(errorKeys.forRefusal(refusal));
         }
 
         // withoutTools, and this is the fix for "the coach could not answer" appearing under some
@@ -134,19 +168,21 @@ public class OneShotCoach {
         ChatClient client = coach.withoutTools().orElse(null);
         if (client == null) {
             log.debug("A one-shot comment was requested but no AI provider is configured");
-            return GymCoachReply.unavailable(errorKeys.unavailable());
+            return Written.failed(errorKeys.unavailable());
         }
 
         if (!budget.tryAcquireCallSlot(userId)) {
-            return GymCoachReply.unavailable(errorKeys.busy());
+            return Written.failed(errorKeys.busy());
         }
         // The gate that decides, under the athlete's lock (security audit of September 2026, M-7).
-        AiBudgetGuard.Reservation reservation = athleteInitiated
-                ? budget.reserve(userId, feature)
-                : budget.reserveAdvice(userId, feature);
+        AiBudgetGuard.Reservation reservation = switch (lane) {
+            case QUESTION -> budget.reserve(userId, feature);
+            case ADVICE -> budget.reserveAdvice(userId, feature);
+            case SERVICE -> budget.reserveService(userId, feature);
+        };
         if (reservation.refused()) {
             budget.releaseCallSlot(userId);
-            return GymCoachReply.unavailable(errorKeys.busy());
+            return Written.failed(errorKeys.busy());
         }
         UUID callId = reservation.callId();
         long start = System.currentTimeMillis();
@@ -210,18 +246,18 @@ public class OneShotCoach {
             if (crossing != CoachTopicPolicy.Crossing.NONE) {
                 answer = safeRewrite.withinTheBoundary(userId, answer, crossing, "one-shot coach");
                 if (answer == null) {
-                    return GymCoachReply.unavailable(CoachTopicPolicy.WITHHELD_KEY);
+                    return Written.failed(CoachTopicPolicy.WITHHELD_KEY);
                 }
             }
             // Le date in numeri che il modello ha lasciato, nelle parole dei giorni (28/10, Luca: «Basta menzionare le date
             // numeriche»): la regola e' nel prompt (AthleteLanguage), e qui il server la fa rispettare.
             answer = DaysInWords.inWords(answer, clock.today(userId), speaks);
-            return GymCoachReply.answered(renderer.toSafeHtml(answer));
+            return new Written(answer, null);
 
         } catch (RuntimeException e) {
             log.warn("One-shot coach reply failed for user {}: {}", userId, e.toString());
             metrics.recordChat(System.currentTimeMillis() - start, false, null, null);
-            return GymCoachReply.unavailable(errorKeys.providerDown());
+            return Written.failed(errorKeys.providerDown());
         } finally {
             budget.releaseCallSlot(userId);
         }

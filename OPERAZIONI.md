@@ -1252,6 +1252,18 @@ la variabile ogni versione è piccola. Con più commit in un push conta quello i
 lettura: `SELECT major, minor, build_key, created_at FROM app_releases ORDER BY number DESC LIMIT 3;`. Si annulla senza danni:
 un'immagine di prima legge solo `number`, e il logo torna «v19».
 
+**V223: l'apertura e la chiusura della giornata** (09/11, DECISIONI 2026-11-09 (15)). Riscrive il `CHECK` di
+`coach_nudges.kind` con tre motivi nuovi, `DAY_OPEN`, `DAY_CLOSE` e `CHECKUP_REPLY`. Istantanea. Si annulla senza danni:
+un'immagine di prima non scrive quei motivi. **Da guardare, perché costa**: ogni cinque minuti (`app.day-bookends.every`) il
+lavoro `DayBookends.writeDue` scrive, a chi è attivo negli ultimi sette giorni e non l'ha ancora avuto, il buongiorno (dalle
+8 a mezzogiorno nel fuso dell'atleta) e la chiusura (dalle 20): due chiamate al modello al giorno per atleta attivo, tre con
+la risposta al check-up, nella corsia del servizio (`service:day-open`, `service:day-close`, `service:day-checkup`), con il
+contesto intero della chat. Si spegne senza un rilascio con la variabile `DAY_BOOKENDS_ENABLED=false` sul servizio (al
+prossimo riavvio). In sola lettura: `SELECT kind, count(*) FROM coach_nudges WHERE kind IN ('DAY_OPEN','DAY_CLOSE',
+'CHECKUP_REPLY') AND subject = to_char(current_date, 'YYYY-MM-DD') GROUP BY kind;` e, per la spesa, `SELECT feature, count(*)
+FROM ai_calls WHERE feature LIKE 'service:day-%' AND created_at > now() - interval '1 day' GROUP BY feature;`. Nel registro, un
+atleta che fallisce lascia `The day message for one athlete failed`, e gli altri continuano.
+
 **V222: il nome di uno sport che l'app non ha** (08/11, DECISIONI 2026-11-08 (8)). Una colonna nullabile su
 `planned_sessions`, `sport_name` (`VARCHAR(40)`), senza default. Istantanea. Si annulla con un'avvertenza: un'immagine di prima
 non legge la colonna, e una seduta di «Altro» già scritta torna a dirsi «Altro» senza nome, e non si modifica da «Nuova seduta»

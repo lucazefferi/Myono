@@ -37,7 +37,11 @@ deployment. Four, and not one, so that no single mistake removes them all.
   pallino del fumetto lo legge la pagina: in sottofondo arrivava alla pagina dopo (06/11). Un motivo nuovo è anche una riga del
   `CHECK` di `coach_nudges.kind`, in una migrazione (`EveryStoredEnumFitsItsCheckIT`). E una frase `nudge.*` senza argomenti
   si scrive con l'apostrofo singolo: Spring la rende così com'è, e solo con gli argomenti `''` diventa `'`
-  (`TheCoachWritesFirstTest.noDoubledApostrophe`).
+  (`TheCoachWritesFirstTest.noDoubledApostrophe`). **L'eccezione è una, scritta** (09/11): l'apertura e la chiusura della
+  giornata e la risposta al check-up le scrive il modello (`DayBookends`), perché Luca le vuole adattate a tutto quello che
+  il coach sa e non prestampate; passano da `OneShotCoach.writeForTheChat` (corsia del servizio, controllo del server), solo
+  per chi è attivo, e la riga in `coach_nudges` le tiene una al giorno. Un altro messaggio scritto dal modello senza che
+  l'atleta abbia chiesto è una decisione di Luca, non una riga in più lì.
 - **Si paga solo quello che cambia, e solo le parole dell'atleta.** Prima di un embedding o di una lettura si
   guarda se c'è qualcosa di nuovo: le stesse considerazioni del check-up non si rileggono, la stessa nota salvata
   di nuovo non si ricalcola, e la riga che scrive il server per una foto sola non si legge per le note (26-27/09,

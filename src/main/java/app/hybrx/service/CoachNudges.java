@@ -5,9 +5,11 @@ import java.time.LocalDate;
 import java.time.LocalTime;
 import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
+import java.util.EnumSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
 
 import org.slf4j.Logger;
@@ -102,8 +104,25 @@ public class CoachNudges {
          * «Ciao Luca, oggi hai in programma … Mi raccomando, dacci dentro!», con «Vai al tuo programma» che porta alle carte di
          * «In programma» della Home. Una volta al giorno, dal mattino.
          */
-        TODAY_PLAN
+        TODAY_PLAN,
+        /**
+         * L'apertura della giornata, alle 8 (09/11, Luca: «il mood e il tono e il contenuto dei messaggi deve sempre adattarsi
+         * agli allenamenti precedenti e alla condizione attuale e note e dolori e impegni futuri»). La scrive il modello, non
+         * questa classe ({@link DayBookends}): qui c'è il motivo, perché la tabella e il suo {@code CHECK} sono gli stessi.
+         */
+        DAY_OPEN,
+        /** La chiusura della giornata, alle 20, scritta dal modello ({@link DayBookends}). */
+        DAY_CLOSE,
+        /** La risposta al check-up fatto dopo l'apertura, scritta dal modello ({@link DayBookends}). */
+        CHECKUP_REPLY
     }
+
+    /**
+     * I messaggi del mattino che l'apertura della giornata dice già (09/11): con l'apertura scritta, non arrivano anche loro.
+     * Senza apertura (il modello non ha risposto, l'atleta non è fra gli attivi) arrivano come prima.
+     */
+    static final Set<Kind> SAID_BY_THE_OPENING = EnumSet.of(Kind.TODAY_PLAN, Kind.FUEL_FOR_TODAY, Kind.SHORT_NIGHT,
+            Kind.WEIGH_TODAY);
 
     /**
      * Le carte della Home che chiedono qualcosa, con le stesse condizioni della Home (08/11): la chat scrive quello che la Home
@@ -437,7 +456,12 @@ public class CoachNudges {
             return 0;
         }
         int written = 0;
-        for (Nudge nudge : due(factsOf(userId, locale))) {
+        AthleteNow now = clock.now(userId);
+        boolean opened = claims.taken(userId, Kind.DAY_OPEN.name(), now.today().toString());
+        for (Nudge nudge : due(factsOf(userId, now, locale))) {
+            if (opened && SAID_BY_THE_OPENING.contains(nudge.kind())) {
+                continue;
+            }
             if (claims.claim(userId, nudge.kind().name(), nudge.subject())) {
                 chat.fromTheCoach(userId, messages.getMessage(nudge.key(), wordsFor(nudge.args(), locale), nudge.key(),
                         locale), nudge.links(), nudge.result());
@@ -484,8 +508,7 @@ public class CoachNudges {
     }
 
     /** I fatti di adesso, una lettura per fonte. */
-    private Facts factsOf(UUID userId, Locale locale) {
-        AthleteNow now = clock.now(userId);
+    private Facts factsOf(UUID userId, AthleteNow now, Locale locale) {
         LocalDate today = now.today();
         var painAdded = pains.addedFor(userId, pains.open(userId), now, locale).orElse(null);
         String doms = pains.domsLine(userId, now, locale).orElse(null);
