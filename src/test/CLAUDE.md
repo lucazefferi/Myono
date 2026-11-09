@@ -111,6 +111,13 @@ un lavoro lasciato `PENDING` da una prova lo importa uno di loro, in sottofondo,
 segna `RUNNING`, e nessun poller lo prende) e `ImportPipelineIT` il 05/10 sulla CI di `main` (prima di cancellare si
 aspetta che nel database non ci sia niente `PENDING` o `RUNNING`). Si aspetta lo stato nel database, non un poller.
 
+**Una IT con una configurazione sua è un contesto di Spring in più, e un contesto costa connessioni.** La cache delle prove
+tiene vivo ogni contesto diverso (un `@DynamicPropertySource`, un `@MockitoBean`, delle `properties` sue), e ognuno ha il suo
+pool sullo stesso PostgreSQL. Con il pool di produzione, che apre subito le sue 10 connessioni e le tiene, il 09/11 una IT
+nuova ha portato le IT oltre il tetto del container della CI: «too many clients already», e la classe dopo non partiva
+(`AFormHasASizeIT`, su un commit di soli documenti). `application-test.properties` tiene il pool piccolo (una connessione, e le
+altre chiuse dopo 10 secondi ferme): chi lo rialza lo fa sapendo di questo, e una IT che può stare nel contesto comune ci sta.
+
 **Il `csrf()` di spring-security-test cambia la catena vera, e per sempre.** Alla prima richiesta che lo usa
 sostituisce il deposito dei gettoni del `CsrfFilter` con il suo, costruito su quello *di Spring*, e il contesto in
 cache se lo tiene per tutte le classi che lo condividono. Il giro 10 (S-238) l'ha visto: con il deposito nostro
