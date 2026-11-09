@@ -42196,20 +42196,24 @@ illeggibile nella tavolozza rosa.
 
 Ora, solo nelle carte di «In programma» (`week-strip :: dayCards` con `lead`, `testCard`, `raceCard`):
 
-- **La seduta**: il nome a 32 punti con la sagoma della disciplina davanti (`icon('sport-…')`, 40 punti, nel colore del testo
+- **La seduta**: il nome grande con la sagoma della disciplina davanti (`icon('sport-…')`, 40 punti, nel colore del testo
   dell'accento), con un'ombra che lo stacca dalla foto. Il giorno sopra è bianco. Il tipo («Ripetute», «Lungo») scende in una
   riga sua (`next-planned-kind`), perché il nome resti uno solo.
-- **Il test e la gara**: il titolo grande è «Test corsa», «Gara Hyrox» a 28 punti, accanto alla casella del giorno. Il nome
+- **Il test e la gara**: il titolo grande è «Test corsa», «Gara Hyrox», accanto alla casella del giorno. Il nome
   proprio («Test dei 5 km», «Hyrox Milano») scende nella riga sotto (`race-card-name`), dove la seduta ha la sua scheda. La
   disciplina esce dalla riga piccola, che tiene l'ora e la durata.
 - **Una frase intera per disciplina** (`test.card.name.*`, `race.card.name.*`, e senza disciplina «Test» e «Gara»), non
   «Test» più il nome: in inglese l'ordine cambia («Running test»). La palestra in un test è «Test forza», come l'ha detta
   Luca, e non «Test palestra».
+- **La stessa misura per tutte** (subito dopo, *«stesse dimensioni del font per il titolo di tutte le card»*): il titolo
+  della seduta, del check-up, del test, della gara e del risultato è a 28 punti, la misura che sta accanto alla casella del
+  giorno. La seduta era a 32, il check-up e il risultato a 19.
 - **Sotto la settimana** (le carte del giorno aperto nel calendario della Home) la carta resta com'era.
 
 Provato, viste rosse senza il template:
 
 - `TheDisciplineIsBigTest`: la sagoma resa davanti a «Palestra», il tipo sotto, e la carta sotto la settimana com'era.
+  E la misura dei cinque titoli chiesta alla cascata, sulle catene vere della Home: rossa con il foglio di prima.
 - `TheTestHasItsCardTest.theCardSaysIt` e `TheRaceHasItsCardTest.theCardSaysIt`: «Test corsa» e «Gara corsa» nel titolo, e il
   nome nella riga sotto.
 

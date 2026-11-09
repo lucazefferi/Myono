@@ -2,6 +2,7 @@ package app.hybrx.view;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import java.io.IOException;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.HashMap;
@@ -73,5 +74,33 @@ class TheDisciplineIsBigTest {
         assertThat(below).as("sotto la settimana, com'era")
                 .doesNotContain("is-big").doesNotContain("next-planned-sport").doesNotContain("next-planned-kind")
                 .containsPattern("<span>Corsa</span> · <span>Ripetute</span></h3>");
+    }
+
+    /**
+     * «Stesse dimensioni del font per il titolo di tutte le card» (09/11, Luca, subito dopo): la seduta, il check-up, il test,
+     * la gara e il risultato hanno il titolo della stessa misura. Chiesto alla cascata, sulle catene vere della Home (prese
+     * dal banco), perché una regola scritta dopo con un altro selettore può batterla.
+     */
+    @Test
+    @DisplayName("in «In programma» il titolo di ogni carta ha la stessa misura")
+    void everyTitleIsTheSameSize() throws IOException {
+        String box = "section#in-programma.card.coming-up-box";
+        Map<String, List<Cascade.El>> titoli = Map.of(
+                "check-up", Cascade.chain("html", "body", "main.app-shell", box, "a.card.next-planned.week-plan.checkup-card",
+                        "div.card-head", "h3.next-planned-title"),
+                "seduta", Cascade.chain("html", "body", "main.app-shell", box, "div.week-today", "div.week-plan-day",
+                        "div.card.next-planned.week-plan", "div.card-head", "h3.next-planned-title.is-big"),
+                "test", Cascade.chain("html", "body", "main.app-shell", box, "div.card.next-planned.week-plan.race-card.test-card",
+                        "div.card-head", "h3.next-planned-title.is-big"),
+                "risultato", Cascade.chain("html", "body", "main.app-shell", box,
+                        "div.card.next-planned.week-plan.race-card.result-card.test-card", "div.card-head", "h3.next-planned-title"),
+                "gara", Cascade.chain("html", "body", "main.app-shell", box, "div.card.next-planned.week-plan.race-card",
+                        "div.card-head", "h3.next-planned-title.is-big"));
+        Cascade css = Cascade.app();
+        titoli.forEach((carta, catena) -> {
+            Cascade.Winner vince = css.winner(catena, "font-size", Cascade.Context.PHONE);
+            assertThat(vince).as("%s: nessuna regola gli dà una misura", carta).isNotNull();
+            assertThat(vince.value()).as("%s: vince «%s»", carta, vince.selector()).isEqualTo("28px");
+        });
     }
 }
