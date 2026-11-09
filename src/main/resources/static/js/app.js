@@ -9679,22 +9679,26 @@ document.addEventListener('toggle', function (event) {
   }
 
   /*
-   * Mandato il pasto dalla piega della Home, la vista resta quella di «Pasto»: i numeri in cima e la piega aperta sotto
-   * (Luca, 08/11: «non spostarsi dopo nessun caricamento [...] in modo che l'utente vede in diretta tutti i valori che
-   * salgono», con la cattura della pagina rimasta sotto ai numeri). All'invio la tastiera si chiude - su iPhone la pagina
-   * restava scorsa dove l'aveva portata la tastiera - e i numeri tornano in cima; quando la carta arriva, e quando la
-   * tastiera ha finito di scendere, ancora lì. Un rifiuto non scambia la carta: la frase resta nella piega.
+   * Mandato il pasto dalla piega della Home (Luca, 08/11 e 09/11, con il video e lo screenshot della carta intera). Mentre stima,
+   * la vista resta quella di «Pasto»: all'invio la tastiera si chiude - su iPhone la pagina restava scorsa dove l'aveva portata
+   * la tastiera - e i numeri tornano in cima. Appena la stima arriva, la piega del pasto si chiude e la pagina sale alla carta
+   * intera, «Alimentazione» in testa con i numeri nuovi e i due comandi: «appena finisce di stimarlo deve chiudersi tutto e
+   * riportarmi alla schermata come nello screenshot». Un rifiuto non scambia la carta: la frase resta nella piega, aperta.
    */
   var inquadraFino = 0;
+  var allaCarta = false;
 
   function inquadra() {
     var caselle = document.getElementById('macro-oggi');
     if (caselle) caselle.scrollIntoView({ block: 'start', behavior: 'instant' });
   }
 
+  function dalPasto(elemento) {
+    return !!(elemento && elemento.closest && elemento.closest('details#pasto form.meal-form'));
+  }
+
   document.addEventListener('htmx:beforeRequest', function (event) {
-    var modulo = event.target;
-    if (!(modulo && modulo.closest && modulo.closest('details#pasto form.meal-form'))) return;
+    if (!dalPasto(event.target)) return;
     var campo = casella();
     if (campo && document.activeElement === campo) campo.blur();
     inquadraFino = Date.now() + 1500;
@@ -9708,17 +9712,18 @@ document.addEventListener('toggle', function (event) {
 
   /*
    * La carta dell'alimentazione si ridisegna intera a ogni gesto (un pasto, un pasto tolto, corretto, gli obiettivi), e le sue
-   * pieghe arrivavano chiuse: «Registra un pasto» dopo il pasto, «Dettagli alimentazione» dopo «Conferma» su un pasto tolto
-   * (Luca, 08/11: «non deve richiudersi i dettagli alimentazione, ma deve rimanere aperto»). Quelle aperte prima dello scambio
-   * arrivano aperte: si aprono nel testo della risposta, prima che entri nella pagina. Riaperte dopo, la carta entrava piu'
-   * corta, il browser spostava la pagina per tenere ferma quella sotto, e alla riapertura la vista scendeva di 700 punti
-   * (misurato: un pasto tolto con «Dettagli alimentazione» aperto). Aperte da qui e non da un tocco dentro di loro, la regola che
-   * inquadra una piega aperta non le insegue.
+   * pieghe arrivavano chiuse: «Dettagli alimentazione» dopo «Conferma» su un pasto tolto (Luca, 08/11: «non deve richiudersi i
+   * dettagli alimentazione, ma deve rimanere aperto»). Quelle aperte prima dello scambio arrivano aperte: si aprono nel testo
+   * della risposta, prima che entri. Riaperte dopo, la carta entrava piu' corta, il browser spostava la pagina per tenere ferma
+   * quella sotto, e alla riapertura la vista scendeva di 700 punti (misurato: un pasto tolto con «Dettagli alimentazione»
+   * aperto). Aperte da qui e non da un tocco dentro di loro, la regola che inquadra una piega aperta non le insegue.
+   * Tranne la piega del pasto dopo un pasto riuscito: quella si chiude, e la pagina torna alla carta (qui sopra).
    */
   function chiave(piega) {
     return piega.id ? '#' + piega.id : (piega.classList.length ? '.' + piega.classList[0] : null);
   }
 
+  var fermaFinoA = false;
   document.addEventListener('htmx:beforeSwap', function (event) {
     var dettagli = event.detail || {};
     var vecchia = dettagli.target;
@@ -9729,8 +9734,10 @@ document.addEventListener('toggle', function (event) {
     // punti; senza l'aggancio, ferma). Torna com'era a scambio finito.
     document.documentElement.classList.add('scambio-fermo');
     fermaFinoA = true;
+    var pasto = dalPasto(dettagli.requestConfig && dettagli.requestConfig.elt);
+    allaCarta = pasto;
     var aperte = Array.prototype.map.call(vecchia.querySelectorAll('details[open]'), chiave)
-      .filter(function (k) { return !!k; });
+      .filter(function (k) { return !!k && !(pasto && k === '#pasto'); });
     if (!aperte.length) return;
     var stampo = document.createElement('template');
     stampo.innerHTML = dettagli.serverResponse;
@@ -9744,7 +9751,6 @@ document.addEventListener('toggle', function (event) {
     });
     if (cambiata) dettagli.serverResponse = stampo.innerHTML;
   });
-  var fermaFinoA = false;
   document.addEventListener('htmx:afterSettle', function () {
     if (!fermaFinoA) return;
     fermaFinoA = false;
@@ -9754,11 +9760,11 @@ document.addEventListener('toggle', function (event) {
     var nuova = event.target;
     // Un pasto rifiutato: la frase nella piega vince sui numeri in cima, e la porta in vista il modulo dei rifiuti.
     if (nuova && nuova.id === 'pasto-error') inquadraFino = 0;
-    if (!nuova || nuova.id !== 'nutrition') return;
-    if (Date.now() < inquadraFino) {
-      inquadraFino = Date.now() + 600;
-      inquadra();
-    }
+    if (!nuova || nuova.id !== 'nutrition' || !allaCarta) return;
+    allaCarta = false;
+    inquadraFino = 0;
+    var piano = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    nuova.scrollIntoView({ block: 'start', behavior: piano ? 'instant' : 'smooth' });
   });
 })();
 

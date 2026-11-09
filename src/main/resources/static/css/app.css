@@ -16231,6 +16231,8 @@ button.plan-create-remove-exercise.badge-delete {
 /* Durante lo scambio della carta dell'alimentazione il browser non aggancia la vista a quello che se ne va (09/11, app.js in coda
    al modulo di «Pasto»): «Conferma» su un pasto tolto mandava giù la Home di 1010 punti. */
 html.scambio-fermo { overflow-anchor: none; }
+/* Dove torna la pagina dopo un pasto mandato dalla Home (09/11): la carta intera, «Alimentazione» in testa, sotto la barra in alto. */
+#nutrition { scroll-margin-top: 112px; }
 /* I giorni, quattro e tre come .programme-days-off, in due righe: il giorno corto e il numero.
    minmax(0, 1fr) e non 1fr: con due righe per pastiglia la parola piu' larga terrebbe larghe tutte
    le colonne. */

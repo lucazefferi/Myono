@@ -42174,8 +42174,12 @@ mandava giù di 1010 punti. Su iPhone, dopo un pasto, la tastiera scendeva e la 
   la vista a una cosa dentro la carta che se ne va;
 - per la regola che inquadra quello che si apre, la carta arrivata è una risposta e non un gesto: arrivata in meno di 700 ms da
   «Conferma», un suo elemento che si scopriva la faceva scorrere di 30 punti;
-- mandato il pasto dalla piega della Home, la tastiera si chiude e i numeri tornano in cima, come li mette «Pasto»; e lì
-  restano quando la risposta arriva e quando la tastiera ha finito di scendere.
+- mandato il pasto dalla piega della Home, la tastiera si chiude e i numeri tornano in cima, come li mette «Pasto», mentre
+  la stima lavora. **Appena la stima arriva la piega del pasto si chiude e la pagina sale alla carta intera** - «Alimentazione»
+  in testa, i numeri nuovi, i due comandi (`#nutrition`, `scroll-margin-top: 112px`; con «riduci movimento» senza scorrere).
+  Luca, la notte stessa, con un video e lo screenshot della carta: *«appena finisce di stimarlo deve chiudersi tutto e
+  riportarmi alla schermata come nello screenshot. Invece ora rimane aperto il box per inserire»*; il giorno dopo registra dei
+  video per il marketing mentre segna un pasto. Per qualche ora la piega restava aperta dopo il pasto, con i numeri in cima.
 
 **Deliberatamente non fatto.** Un pasto rifiutato non tiene la vista: la frase dell'errore nella piega la porta in vista il modulo
 dei rifiuti, ed è giusto che si veda. E la regola vale per la carta dell'alimentazione: le altre carte che si scambiano intere
