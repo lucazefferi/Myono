@@ -218,8 +218,12 @@
   window.addEventListener('touchcancel', touchDone, { passive: true });
   // La rotella sul computer: sopra lo schermo del telefono ogni gesto passa una schermata (la rotella da sola, in un
   // carosello a pagine, tornava indietro alla schermata di prima); durante il fermo il resto della pagina sta fermo.
-  var wheelAt = 0, wheelSum = 0;
+  // wheelAt e' l'ultimo passo di schermata (il gesto che continua non ne fa un secondo), wheelLast l'ultimo evento: la somma
+  // dei piccoli scatti del trackpad si azzera solo dopo una pausa. Con un tempo solo la somma ripartiva a ogni evento, e uno
+  // scorrimento lento sul telefono non passava mai la schermata (revisione del 09/11).
+  var wheelAt = 0, wheelLast = 0, wheelSum = 0;
   window.addEventListener('wheel', function (ev) {
+    if (!ev.deltaY) return;                         // una rotella di lato non e' un passo, e non disarma il fermo
     var on = overPhone(ev.clientX, ev.clientY);
     if (!on && !locked) return;
     var now = performance.now(), dir = ev.deltaY > 0 ? 1 : -1;
@@ -231,7 +235,8 @@
       return;
     }
     ev.preventDefault();
-    if (now - wheelAt > 250) wheelSum = 0;
+    if (now - wheelLast > 250) wheelSum = 0;
+    wheelLast = now;
     wheelSum += ev.deltaY;
     if (Math.abs(wheelSum) > 30) { wheelAt = now; wheelSum = 0; goSlide(dir); }
   }, { passive: false });

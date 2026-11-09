@@ -454,6 +454,7 @@ p.lp-signout {
 /* L'invito a scorrere: grigio come il testo, con la parte che conta nella corsa dei due colori del
    marchio e il trattino degli occhielli nella stessa corsa. */
 .lp-film__hint {
+  display: none;
   margin: 0;
   font-family: var(--sans);
   font-weight: 500;
@@ -471,6 +472,12 @@ p.lp-signout {
   border-radius: 3px;
   background: linear-gradient(90deg, var(--accent), var(--accent-3));
 }
+/* «Scorri il telefono» si dice solo dove il telefono scorre: senza lo script, o con il movimento ridotto, lo schermo sta
+   sulla home e l'invito direbbe il falso (revisione del 09/11), come l'avviso sopra al telefono. */
+html.lp-js .lp-film__hint { display: block; }
+/* Il fermo toglie lo scorrimento alla pagina per mezzo secondo (landing.js): con le barre di scorrimento sempre visibili,
+   sul computer, la barra spariva e la pagina saltava di lato due volte. Il posto della barra resta. */
+html.lp-js { scrollbar-gutter: stable; }
 .lp-film__hint span {
   background: linear-gradient(90deg, var(--accent), var(--accent-3));
   -webkit-background-clip: text;
@@ -1210,7 +1217,7 @@ p.lp-install__soon {
 
   "display-mode: standalone" e' vero soltanto dentro l'applicazione installata, cioe' esattamente
   nel caso in cui invitare a installarla e' un invito a rifare una cosa fatta. Una media query e
-  non uno script - qui non ce n'e' nemmeno uno - e sparisce con lei la voce che la indica, perche'
+  non uno script - la sezione deve sparire anche dove lo script non arriva - e sparisce con lei la voce che la indica, perche'
   un'ancora verso una sezione nascosta e' un collegamento che non porta da nessuna parte.
 */
 @media (display-mode: standalone) {

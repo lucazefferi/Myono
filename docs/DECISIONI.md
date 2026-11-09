@@ -42410,6 +42410,22 @@ classe dello script, se lo schermo scorre e se l'avviso c'è - rossa togliendo `
 di schermate e lo stesso fermo; tre collegamenti (il menu e «Scopri come funziona», a 1280 e a 393) che con lo script del
 mock si fermavano sul telefono e con questo arrivano alla loro sezione.
 
+**La revisione prima del push (09/11)**, tutto il diff della landing con occhi avversari, ha trovato tre difetti, corretti prima
+di spingere:
+- **la rotella lenta sul telefono non passava la schermata**: la somma degli scatti si azzerava a ogni evento, perché il tempo
+  che la azzerava era quello dell'ultimo passo e non dell'ultimo evento. Un trackpad che scorre piano (scatti da 1 a 10) sopra
+  al telefono non muoveva niente, né le schermate né la pagina. Ora i tempi sono due (`wheelAt`, `wheelLast`), e una rotella
+  di lato non conta più come passo né disarma il fermo. Provato su un banco con lo script vecchio e il nuovo: venti scatti da
+  5 sopra al telefono, prima fermo, ora una schermata;
+- **«Scorri il telefono per un'anteprima» si leggeva anche dove il telefono non scorre**, senza lo script e con il movimento
+  ridotto: ora l'invito c'è solo con `html.lp-js`, come l'avviso sopra al telefono (`LandingPageTest`, rossa senza la regola);
+- **sul computer il fermo faceva saltare la pagina di lato**: toglie lo scorrimento a `<html>` per mezzo secondo, e con le
+  barre sempre visibili la barra spariva e tornava. Ora `scrollbar-gutter: stable` tiene il suo posto.
+
+E l'eccezione del `padding: 12px` (la cornice del telefono) vale solo per landing.css: era la misura fuori scala più comune, e un
+12 nuovo in app.css passava (`SpacingIsOnTheScaleTest`, rossa con un 12 in app.css). I dubbi della revisione sono andati a Luca
+prima del push.
+
 ## 2026-11-08 (8) — «Altro sport»: lo sport che l'app non ha si scrive col suo nome, si programma, si avvia a tempo e il coach lo legge
 
 Luca, 08/11: *«Nelle sedute programmabili, registrabili e avviabili, deve esserci la possibilità anche di aggiungere uno sport che

@@ -255,6 +255,17 @@ class LandingPageTest {
                 .as("\"swipe the screen\" is not said where the screen cannot be swiped")
                 .isEqualTo("none");
         assertThat(css.winner(plus(with, note), "display", Context.PHONE).value()).isEqualTo("block");
+        // E l'invito sopra al telefono, «scorri il telefono per un'anteprima», nemmeno: restava acceso senza lo script e con
+        // il movimento ridotto, sopra a uno schermo fermo sulla home (revisione del 09/11).
+        List<El> pinWithout = Cascade.chain("html", "body.lp", "main", "section.lp-hero", "div.lp-film", "div.lp-film__pin");
+        List<El> pinWith = Cascade.chain("html.lp-js", "body.lp", "main", "section.lp-hero", "div.lp-film", "div.lp-film__pin");
+        List<String> hint = List.of("p.lp-film__hint");
+        for (Context where : List.of(Context.PHONE_WITHOUT_SCRIPT, new Context(1280, false, true))) {
+            assertThat(css.winner(plus(pinWithout, hint), "display", where).value())
+                    .as("\"swipe the phone\" is not said where the phone cannot be swiped (%s)", where)
+                    .isEqualTo("none");
+        }
+        assertThat(css.winner(plus(pinWith, hint), "display", Context.PHONE).value()).isEqualTo("block");
 
         assertThat(css.winner(plus(without, List.of("div.lp-film__tilt", "div.lp-device")), "transform",
                 Context.PHONE_WITHOUT_SCRIPT).value())
