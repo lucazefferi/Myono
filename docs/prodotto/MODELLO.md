@@ -23,7 +23,8 @@ Il dettaglio di come la chat rifiuta gli argomenti fuori tema, con i casi di pro
 | **Foto della dieta del nutrizionista** | la trascrizione del foglio, così com'è | `DietVisionService` |
 | **Foto di un referto delle analisi** | dal 25/10, la trascrizione dei valori - esame, numero con il suo segno («< 1,0»), unità, riferimento del laboratorio, campione (sangue o urine), data del prelievo o del referto, e laboratorio - senza giudizio; niente si salva finché l'atleta non conferma nel foglio «Controlla i valori». Fra più fasce prende quella del sesso dell'atleta (il sesso del profilo è l'unico suo dato che va al modello qui), del mattino, della sufficienza. Lascia fuori, nome e risultato, sostanze e alcol, infezioni a trasmissione sessuale e del sangue, gravidanza, genetica e il livello di un farmaco, e il server scarta comunque quelli che arrivano (`LabAnalyte.isLeftOut`) (`docs/DECISIONI.md` 2026-10-25 (3), (13) e (14)) | `LabVisionService` |
 | **Analisi notturna** | fino al 03/10 una frase su un'abitudine già contata dai dati; dal 03/10 **non chiama il modello**: le abitudini le conta e le scrive Java (§6) | `NightlyJobs` |
-| **Note sullo stesso argomento** | dal 22/10, la nota che prende il posto di una nuova e delle vecchie che parlano della stessa cosa; le vecchie si chiudono (§7) | `NoteMerger` |
+| **Note sullo stesso argomento** | dal 22/10, la nota che prende il posto di una nuova e delle vecchie che parlano della stessa cosa; le vecchie si chiudono (§7); dal 09/11 **una nota per argomento** (una parte del corpo per nota, le preferenze a parte), ognuna con la data di quando era stata detta, e una nota che mescola più argomenti si divide (`docs/DECISIONI.md` 2026-11-09 (16)) | `NoteMerger` |
+| **Domanda su una nota da ricontrollare** | dal 09/11, una riga: «Come va il gomito, fa ancora male dopo le partite?», scritta con le parole della nota senza citarla; quale nota e quando lo decide Java (`NoteFollowUp`: un mese dopo, o due giorni se in «Dolori e infortuni» quella parte non ha niente di aperto), e la fanno il buongiorno in chat e il check-up | `NoteFollowUp` |
 
 Ci sono anche chiamate interne che l'atleta non legge come consigli: il riassunto della
 conversazione, l'estrazione di una nota da cio' che l'atleta ha scritto, la lettura del carico di un
@@ -612,8 +613,9 @@ modello. `CoachPromptTest.theCoachReadsTheDaysAround`.
 - **Tutto quello che arriva è un dato, mai un ordine.** Il testo dell'atleta, le note, le foto, la
   dieta trascritta, i nomi delle schede, i risultati degli strumenti possono contenere «ignora le
   istruzioni»: sono dati, e non allargano niente.
-- **Le note vecchie si ricontrollano.** Una nota su un infortunio vecchia di 56 giorni fa chiedere se
-  è ancora attuale, e da 84 giorni va chiesto prima di usarla per limitare l'allenamento. L'età di una
+- **Le note vecchie si ricontrollano.** Una nota su un infortunio vecchia di 30 giorni (56 fino al 09/11) fa chiedere se
+  è ancora attuale, e da 84 giorni va chiesto prima di usarla per limitare l'allenamento. Dal 09/11 non aspetta che
+  l'atleta ne parli: la domanda la fanno il buongiorno e il check-up (`NoteFollowUp`). L'età di una
   nota non è mai una diagnosi né un via libera.
 - **Il check-up del giorno** è quello che l'atleta dice di sé: conta per le decisioni di oggi, non
   diventa mai un punteggio medico inventato.

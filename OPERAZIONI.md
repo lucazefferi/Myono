@@ -1252,6 +1252,17 @@ la variabile ogni versione è piccola. Con più commit in un push conta quello i
 lettura: `SELECT major, minor, build_key, created_at FROM app_releases ORDER BY number DESC LIMIT 3;`. Si annulla senza danni:
 un'immagine di prima legge solo `number`, e il logo torna «v19».
 
+**V224: una nota per argomento, e la domanda dopo un mese** (09/11, DECISIONI 2026-11-09 (16)). Due colonne nullabili su
+`ai_memory` (`follow_up_question`, `follow_up_at`), istantanee, e `UPDATE users SET notes_tidied_at = NULL`, una riga per
+account: il riordino delle note delle 03:40 (`NotesSaidTwice`, V219) ripassa una volta su tutti, al più 40 atleti per notte,
+con la regola nuova - una nota per argomento con la sua data, e le note che mescolano più parti del corpo divise. **Da
+guardare**: nel registro della notte `Notes said twice: N athlete(s) tidied`; costa una chiamata per nota con note vicine o
+mescolata (`service:note-merge`, `service:note-split`), una volta. Le note riunite e divise vanno in «Non più vere» (perché
+`superseded` e `split`), e si riaprono. Si annulla senza danni: un'immagine di prima non legge le colonne nuove, e il segno
+rimesso a null fa solo ripassare il riordino. In sola lettura: `SELECT count(*) FILTER (WHERE notes_tidied_at IS NULL) FROM
+users;` e `SELECT count(*) FROM ai_memory WHERE follow_up_question IS NOT NULL AND resolved_at IS NULL;` (le domande in
+attesa).
+
 **V223: l'apertura e la chiusura della giornata** (09/11, DECISIONI 2026-11-09 (15)). Riscrive il `CHECK` di
 `coach_nudges.kind` con tre motivi nuovi, `DAY_OPEN`, `DAY_CLOSE` e `CHECKUP_REPLY`. Istantanea. Si annulla senza danni:
 un'immagine di prima non scrive quei motivi. **Da guardare, perché costa**: ogni cinque minuti (`app.day-bookends.every`) il

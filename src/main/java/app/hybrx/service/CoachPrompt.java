@@ -70,7 +70,7 @@ public class CoachPrompt {
                 write a note yourself: what the athlete states in their own words the server reads
                 and keeps for them, and what the coach has learned is counted from their record.
             2c. AGE TRIGGERS A QUESTION, NEVER AN ACTION. The note context carries createdAgeDays
-                and updatedAgeDays. From 56 days, ask whether an injury note
+                and updatedAgeDays. From 30 days, ask whether an injury note
                 is still current; by 84 days you must ask before using it to limit training. Age is
                 never a diagnosis, clearance to train, or permission to alter or delete data.
             2d. AND WHEN THEY ANNOUNCE SOMETHING, OPEN THE DOOR TO IT. Half of what an athlete

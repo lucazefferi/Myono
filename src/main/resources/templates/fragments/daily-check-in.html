@@ -202,6 +202,9 @@
 
         <div class="checkin-metrics">
             <th:block th:replace="~{fragments/daily-check-in :: say}"></th:block>
+            <th:block th:if="${noteQuestion != null}">
+                <th:block th:replace="~{fragments/daily-check-in :: ask}"></th:block>
+            </th:block>
 
             <form id="checkin-five" data-checkin-form method="post" th:object="${checkInForm}"
                   th:action="${standaloneCheckUp == true} ? @{/check-up} : @{/check-in}">
@@ -375,6 +378,36 @@
         <th:block th:each="turn : ${checkUpThread}">
             <th:block th:replace="~{fragments/daily-check-in :: sayTurn}"></th:block>
         </th:block>
+    </div>
+</div>
+
+<!--/*
+  ---------- La domanda del coach su una cosa detta settimane fa (09/11) ----------
+
+  Luca: «Dopo un mese da un osservazione deve chiedere in chat e nel check-up se è da considerarsi obsoleta o se tenerla
+  aperta [...] tipo "come va il gomito, fa sempre male dopo le partite?"». La domanda la scrive il modello (NoteFollowUp) e
+  la fa anche il buongiorno in chat; qui ha le due risposte, «È passato» e «Fa ancora male», nella bolla del coach come i
+  giri qui sopra. Un modulo suo, fratello degli altri e mai dentro i cinque valori. Senza parametri: lo restituisce anche
+  il controller, con la risposta al posto dei bottoni (noteAnswered).
+*/-->
+<div class="checkin-ask" id="checkin-ask" th:fragment="ask">
+    <div class="bubble bubble-coach is-asking">
+        <span class="bubble-who" th:text="#{chat.coach}">Myono</span>
+        <th:block th:if="${noteAnswered == null}">
+            <p class="checkin-say-line" th:text="${noteQuestion.question()}">How is the elbow, does it still hurt after
+                the matches?</p>
+            <form class="chat-action-choices checkin-ask-choices" method="post"
+                  th:action="@{/check-up/domanda}" th:hx-post="@{/check-up/domanda}"
+                  hx-target="#checkin-ask" hx-swap="outerHTML" hx-disabled-elt="find button">
+                <input type="hidden" name="nota" th:value="${noteQuestion.noteId()}">
+                <button type="submit" name="risposta" value="passato" class="btn btn-primary btn-small"
+                        th:text="#{checkin.ask.yesPassed}">It's passed</button>
+                <button type="submit" name="risposta" value="ancora" class="btn btn-secondary btn-small"
+                        th:text="#{checkin.ask.stillHurts}">It still hurts</button>
+            </form>
+        </th:block>
+        <p class="checkin-say-line checkin-say-answer" th:unless="${noteAnswered == null}"
+           th:text="#{${noteAnswered}}">Good: I'll stop keeping an eye on it.</p>
     </div>
 </div>
 

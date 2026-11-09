@@ -188,6 +188,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-11-09 (8) — Una proposta a cui l'atleta non risponde si chiude al messaggio dopo, e il coach la ripropone se serve
 - 2026-11-09 (14) — «Sposta la palestra a domani e annulla la corsa di domani»: un pacchetto, e la seduta fissata non si toglie in silenzio
 - 2026-11-09 (15) — Il coach apre e chiude la giornata in chat, alle 8 e alle 20: lo scrive il modello, con tutto quello che sa
+- 2026-11-09 (16) — Una nota parla di una cosa sola e tiene la sua data; dopo un mese il coach chiede se vale ancora
 
 ### Allenamenti, schede, programmi, calendario e percorso dell'atleta
 
@@ -42144,6 +42145,62 @@ test (gare, interventi, altro).
 Provato, viste rosse: `TheWeekRequestIsReadInAClosedListTest.aTestIsMovedToo` e `TheReplanSheetRendersTest.aTestMoves`
 (rosse senza la lettura dei test e senza il campo nascosto). Sul banco, con il modello finto che risponde «T1 a sabato»: il
 test di giovedì passa a sabato nell'anteprima, «Applica» scrive sabato 7 nel database, e la carta del test in Home dice «7 NOV».
+
+## 2026-11-09 (16) — Una nota parla di una cosa sola e tiene la sua data; dopo un mese il coach chiede se vale ancora
+
+Luca, 09/11 alle 22:40, con due catture della pagina delle note: *«Osservazioni ripetute, vecchie e che io ho già
+segnalato più volte come risolte, non c'è neanche nei dolori il soleo. Implementa la chiusura di note su dolore e infortuni
+anche spezzettando l'enorme con più dolori e infortuni assieme. Dopo un mese da un osservazione deve chiedere in chat e nel
+check-up se è da considerarsi obsoleta o se tenerla aperta (non deve citare l'osservazione ma [...] tipo "come va il gomito,
+fa sempre male dopo le partite?" [...] Che non sembri meccanica ma sembri intelligente»*. In cima, «Hai detto · 09/11»:
+*«Riferisce dolore persistente al ginocchio destro e al soleo destro [...] Preferisce un tono colloquiale e diretto e le
+piace la focaccia ai fichi d'India»*; sotto, «Riassunto · 27/10», ginocchio, soleo e gli obiettivi insieme.
+
+**Perché, letto nel codice.** Tre cose in fila, nessuna nuova:
+1. **Il riordino teneva insieme argomenti diversi.** La regola 2 del prompt di `NoteMerger` diceva di tenere anche la parte
+   di una nota vecchia che parla d'altro, «or do not list that note»: il modello la teneva, e la nota unita cresceva a ogni
+   unione. Così è nata la nota del 09/11, alle 03:40, dal riordino della notte (2026-11-08 (1)).
+2. **La nota unita era di quella notte.** `saveReplacing` scriveva la data di adesso: cose dette a ottobre diventavano «del
+   09/11», non invecchiavano, e il segno dell'età non arrivava mai.
+3. **Una nota con due parti del corpo non si chiude per una** (2026-11-04 (6), di proposito): il soleo detto passato non la
+   chiudeva, perché c'era anche il ginocchio, che fa ancora male (2 su 10).
+
+E nessuno chiedeva: l'età di una nota la vedeva solo la chat (`NoteAgeing`, da 56 giorni), e il modello chiedeva solo se
+l'atleta ne parlava.
+
+**Adesso.**
+- **Una nota per argomento** (`NoteMerger.PROMPT`): un dolore, un infortunio o un sintomo è una nota per parte del corpo; una
+  preferenza, un obiettivo, un gusto stanno a parte. La risposta è un elenco di note, ognuna con le note da cui viene
+  (`from`, 0 per la nuova), e il server la tiene solo se ogni numero è fra quelli dati e nessuna nota è legata a un giorno.
+- **Ogni nota con la sua data** (`MemoryService.dated`, `AiMemoryRepository.saveReplacing` con `DatedNote`): quella della
+  nota nuova se viene da lei, altrimenti la più recente delle vecchie da cui viene. Nel riordino di notte la «nuova» è una
+  nota che c'è già, e vale la sua data.
+- **Una nota che mescola più argomenti si divide** (`NoteMerger.split`, `MemoryService.mixed`): Java la riconosce - due parti
+  del corpo, o una parte del corpo e più di 40 parole - e il modello la divide, senza aggiungere niente. Di notte con la data
+  e la fonte della nota, che va in «Non più vere» con il perché `split`; di giorno prima di salvarla.
+- **Il riordino ripassa una volta su tutti** (V224 rimette a null `users.notes_tidied_at`): la nota del 09/11 si divide in
+  ginocchio, soleo e tono, e il soleo da solo si chiude con le parole o i gesti che dicono passato (2026-11-07 (29)).
+- **Dopo un mese il coach chiede** (`NoteFollowUp`). Java sceglie quale nota e quando: detta dall'atleta o letta dalle sue
+  parole, aperta, su una parte del corpo sola e su un dolore o un infortunio (non un intervento); un mese dopo, o due giorni
+  se in «Dolori e infortuni» quella parte non ha niente di aperto - è il caso del soleo. Mai due volte nello stesso mese, una
+  domanda al giorno, la nota più vecchia prima. Il modello scrive la domanda, una riga di al più 18 parole con la parte del
+  corpo e il momento in cui faceva male, senza citare la nota, senza date (`service:note-follow-up`); il server la tiene
+  solo se finisce con «?».
+- **Dove**: il buongiorno delle 8 la fa con parole sue (2026-11-09 (15)), e il check-up la mostra in cima, nella bolla del
+  coach, con «È passato» (chiude la nota, `pain_gone`) e «Fa ancora male» (la tiene, e la domanda torna fra un mese), per tre
+  giorni. In chat la risposta a parole fa quello che faceva: «non mi fa più male» chiude la nota di quella zona.
+- **La chat chiede da 30 giorni** (`NoteAgeing.WORTH_ASKING_DAYS = NoteFollowUp.ASK_AFTER_DAYS`, regola 2c), ed erano 56.
+
+**Deliberatamente non fatto.** La data giusta delle note già riunite stanotte non si ricostruisce: la riga non dice da quali
+note veniva, e una migrazione che la indovina non si annulla. Il soleo viene chiesto comunque, dopo due giorni, perché non è
+fra i dolori aperti. «È passato» chiude la nota, non il dolore in «Dolori e infortuni»: quello ha il suo numero e la sua X,
+che rimettono le sedute (2026-11-03). E una nota senza una parte del corpo («preferisce un tono colloquiale») non si chiede:
+non passa.
+
+Provato, viste rosse togliendo la correzione: `NoteFollowUpTest` (quale nota, dopo un mese, due giorni senza dolore
+aperto, una volta al mese, la domanda e le risposte), `ANewNoteReplacesTheOldOnesTest.theNightKeepsTheDates` e
+`theNightSplitsAMixedNote`, `NoteMergerTest.onePieceASubject` e `aSplit`, e `ANoteIsAskedAboutIT` sul PostgreSQL del
+container (la data scritta, la domanda in attesa, le due risposte, la nota di un altro che non si tocca).
 
 ## 2026-11-09 (15) — Il coach apre e chiude la giornata in chat, alle 8 e alle 20: lo scrive il modello, con tutto quello che sa
 

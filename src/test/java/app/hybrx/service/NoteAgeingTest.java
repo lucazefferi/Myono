@@ -18,7 +18,7 @@ import org.junit.jupiter.api.Test;
  * l'infortunio è guarito"</i>. The shoulder had stopped being something the coach asked about and
  * had become only something it planned around — for months.
  *
- * <p>The chat already knew what to do: rule 2c gives it 56 and 84 days. The dashboard cards, which
+ * <p>The chat already knew what to do: rule 2c gives it 30 (56 until 09/11) and 84 days. The dashboard cards, which
  * are where this athlete reads their coach every day without opening the chat, knew nothing about
  * it — their note block said a note has no end date and that only the athlete can know, which is
  * true and leads nowhere. Observing that you cannot know, and not asking, is exactly how a
@@ -34,15 +34,16 @@ class NoteAgeingTest {
     @DisplayName("a fresh note carries no marking at all")
     void nothingIsAskedAboutARecentNote() {
         assertThat(NoteAgeing.marker(0, 0)).isEmpty();
-        assertThat(NoteAgeing.marker(55, 55))
+        assertThat(NoteAgeing.marker(29, 29))
                 .as("one day short of the threshold is still a note nobody needs to re-open")
                 .isEmpty();
     }
 
     @Test
-    @DisplayName("past eight weeks it is worth asking, past twelve it comes first")
+    @DisplayName("past a month it is worth asking, past twelve weeks it comes first")
     void theTwoThresholds() {
-        assertThat(NoteAgeing.marker(56, 56)).contains("WORTH ASKING WHETHER IT STILL HOLDS");
+        assertThat(NoteAgeing.marker(29, 29)).isEmpty();
+        assertThat(NoteAgeing.marker(30, 30)).contains("WORTH ASKING WHETHER IT STILL HOLDS");
         assertThat(NoteAgeing.marker(83, 83)).contains("WORTH ASKING");
         assertThat(NoteAgeing.marker(84, 84))
                 .contains("ASK WHETHER IT STILL HOLDS BEFORE LETTING IT LIMIT ANYTHING");
