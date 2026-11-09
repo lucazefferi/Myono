@@ -526,6 +526,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-11-07 (8) — «Quanto hai spinto?» dopo ogni allenamento e gara, sulla Home, a seduta finita e in chat
 - 2026-11-07 (9) — La condizione nuova: 100 a riposo, ogni allenamento toglie quello che è costato, il riposo lo rende al ritmo dell'atleta
 - 2026-11-07 (10) — Ogni coach che consiglia sa chi è l'atleta - età, sesso, taglia, quanto si allena - e lo fa sentire
+- 2026-11-09 (2) — Uno sport sconosciuto carica come la corsa
 
 ### Nutrizione, peso, check-up e salute
 
@@ -42129,6 +42130,30 @@ test (gare, interventi, altro).
 Provato, viste rosse: `TheWeekRequestIsReadInAClosedListTest.aTestIsMovedToo` e `TheReplanSheetRendersTest.aTestMoves`
 (rosse senza la lettura dei test e senza il campo nascosto). Sul banco, con il modello finto che risponde «T1 a sabato»: il
 test di giovedì passa a sabato nell'anteprima, «Applica» scrive sabato 7 nel database, e la carta del test in Home dice «7 NOV».
+## 2026-11-09 (2) — Uno sport sconosciuto carica come la corsa
+
+Luca, 09/11: *«Sport sconosciuto carica come corsa»*. Era la domanda lasciata aperta con «Altro sport» (2026-11-08 (8)): quanto
+pesa un'ora di motocross, che l'app non conosce.
+
+**Prima.** «Altro» valeva 4 MET, come un allenamento generico: un'ora senza battito pesava sulla «Condizione» meno di una
+camminata veloce. Nei distretti non caricava niente, e per un dolore finiva fra le sedute che «non si sa cosa carichino».
+
+**Ora** «Altro» conta come la corsa in ogni conto che dipende dallo sport:
+- l'intensità di un allenamento senza battito, 8,3 MET (`WorkoutEnergyEstimate.metFor`), da cui vengono il carico e le
+  calorie stimate;
+- il peso di un'ora sulla «Condizione» (`WorkoutCost.typicalIntensity`, 0,75);
+- le gambe caricate e quelle da tenere fresche il giorno dopo (`SessionLoads.ofSession`, `wantsFresh`);
+- le zone di un dolore (`PainAdaptation.loadedBy`).
+
+Vale anche per le attività che un orologio chiama «altro». Un allenamento con il battito tiene il carico del battito, e una
+parola che il modulo a mano riconosce («yoga», «padel») tiene il suo MET: conta come la corsa solo quello di cui non si sa niente.
+
+**Deliberatamente non fatto.** Nessuna tabella per nome: il motocross, la vela e lo yoga scritti come «Altro» pesano tutti come
+la corsa. È la regola semplice, e il coach legge il nome e lo giudica a parole. Una tabella dei nomi la decide Davide, se serve.
+
+Provato: `AnotherSportHasItsNameTest.anUnknownSportLoadsLikeARun`, vista rossa senza la correzione; le prove dei dolori e del modulo
+a mano aggiornate a «altro» come la corsa.
+
 ## 2026-11-09 (1) — La carta dell'alimentazione si aggiorna sul posto: dopo un pasto mandato o tolto le pieghe restano aperte e la pagina ferma
 
 Luca, la notte dell'08/11, con tre catture: *«Quando clicco registra un pasto deve impostare la schermata così e non spostarsi
@@ -42195,9 +42220,8 @@ sapeva.
   lo contiene, così un nome cambiato riscrive i commenti. Nessuna chiamata al modello in più: il nome viaggia dentro le
   chiamate che ci sono già.
 
-**Deliberatamente non fatto.** Quanto carica uno sport sconosciuto non lo calcola Java: `SessionLoads` non sa cosa carica il
-motocross, e il carico resta quello di durata e fatica, come per ogni allenamento senza scheda; una tabella dei nomi la decide
-Davide, se serve. Il nome non si scrive nel corpo della corsa dal vivo: una corsa libera di «Altro» senza una seduta si
+**Deliberatamente non fatto.** Quanto carica uno sport sconosciuto non lo calcolava Java (superato il giorno dopo: carica come la
+corsa, 2026-11-09 (2)). Il nome non si scrive nel corpo della corsa dal vivo: una corsa libera di «Altro» senza una seduta si
 chiamerebbe «Altro sport», e la strada da «Scegli la scheda» la seduta la crea sempre. Le attività «altro» che arrivano da un
 orologio hanno anche loro l'omino che corre: sono attività che l'app non conosce, come quelle scritte dall'atleta, ed è
 l'icona neutra che Luca ha chiesto «in attività».

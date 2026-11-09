@@ -310,7 +310,8 @@ class ManualActivityTest {
     void theEstimateReadsTheWords() {
         int unknown = kcalForAnHourOf("qualcosa di strano");
 
-        assertThat(kcalForAnHourOf("padel")).isGreaterThan(unknown);
+        // Le parole che non dicono niente valgono come una corsa dal 09/11 (Luca: «Sport sconosciuto carica come corsa»).
+        assertThat(kcalForAnHourOf("padel")).isGreaterThan(kcalForAnHourOf("yoga"));
         assertThat(kcalForAnHourOf("yoga")).isLessThan(unknown);
     }
 

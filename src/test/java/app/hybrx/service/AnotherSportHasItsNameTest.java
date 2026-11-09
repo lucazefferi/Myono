@@ -183,4 +183,26 @@ class AnotherSportHasItsNameTest {
         assertThat(planned.ownNameOf(ATHLETE, UUID.randomUUID())).isNull();
         assertThat(planned.ownNameOf(ATHLETE, null)).isNull();
     }
+
+    /**
+     * Quanto carica uno sport che l'app non ha (Luca, 09/11: «Sport sconosciuto carica come corsa»): come la corsa, in ogni
+     * conto che dipende dallo sport - l'intensità di un allenamento senza battito (MET, da cui il carico e le calorie), il peso
+     * sulla «Condizione», i distretti caricati e quelli da tenere freschi, le zone di un dolore. Era 4 MET (un allenamento
+     * generico), nessun distretto e nessuna zona: un'ora di motocross pesava meno di una camminata veloce.
+     */
+    @Test
+    @DisplayName("uno sport sconosciuto carica come la corsa: intensita', Condizione, distretti, zone di un dolore")
+    void anUnknownSportLoadsLikeARun() {
+        assertThat(WorkoutEnergyEstimate.metFor(SportType.OTHER)).isEqualByComparingTo(WorkoutEnergyEstimate.metFor(SportType.RUNNING));
+        assertThat(WorkoutEnergyEstimate.metFor(SportType.TRAINING)).as("l'allenamento generico resta com'era")
+                .isLessThan(WorkoutEnergyEstimate.metFor(SportType.RUNNING));
+        assertThat(app.hybrx.dto.WorkoutCost.ofDuration(null, null, 3600, "OTHER").points()).as("un'ora sulla Condizione")
+                .isEqualTo(app.hybrx.dto.WorkoutCost.ofDuration(null, null, 3600, "RUNNING").points());
+        for (app.hybrx.model.SessionKind kind : new app.hybrx.model.SessionKind[] { null, app.hybrx.model.SessionKind.QUALITY }) {
+            assertThat(SessionLoads.ofSession(SportType.OTHER, kind)).isEqualTo(SessionLoads.ofSession(SportType.RUNNING, kind));
+            assertThat(SessionLoads.wantsFresh(SportType.OTHER, kind, null))
+                    .isEqualTo(SessionLoads.wantsFresh(SportType.RUNNING, kind, null));
+        }
+        assertThat(PainAdaptation.loadedBy(SportType.OTHER)).isNotEmpty().isEqualTo(PainAdaptation.loadedBy(SportType.RUNNING));
+    }
 }

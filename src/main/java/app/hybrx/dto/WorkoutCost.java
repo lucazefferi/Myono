@@ -96,7 +96,8 @@ public record WorkoutCost(UUID activityId, Instant end, double points, Basis bas
         return switch (sport) {
             case "hyrox", "crossfit", "ocr" -> 1.0;
             case "trail" -> 0.85;
-            case "running" -> 0.75;
+            // «Altro» come la corsa (09/11, Luca: «Sport sconosciuto carica come corsa»).
+            case "running", "other" -> 0.75;
             case "strength" -> 0.7;
             case "swimming" -> 0.7;
             case "cycling" -> 0.6;

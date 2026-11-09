@@ -521,7 +521,8 @@ public class SessionLoads {
         boolean hard = hard(kind);
         Map<Region, Intensity> regions = new EnumMap<>(Region.class);
         switch (sport) {
-            case RUNNING, TRAIL -> regions.put(Region.LOWER, hard ? Intensity.HEAVY : Intensity.LIGHT);
+            // «Altro», lo sport scritto dall'atleta, carica come la corsa (09/11, Luca).
+            case RUNNING, TRAIL, OTHER -> regions.put(Region.LOWER, hard ? Intensity.HEAVY : Intensity.LIGHT);
             case CYCLING, HIKING -> regions.put(Region.LOWER, hard ? Intensity.MODERATE : Intensity.LIGHT);
             case WALKING -> regions.put(Region.LOWER, Intensity.LIGHT);
             case SWIMMING -> regions.put(Region.UPPER, hard ? Intensity.MODERATE : Intensity.LIGHT);
@@ -566,7 +567,7 @@ public class SessionLoads {
             return fresh;
         }
         switch (sport) {
-            case RUNNING, TRAIL, CYCLING, HIKING -> fresh.add(Region.LOWER);
+            case RUNNING, TRAIL, CYCLING, HIKING, OTHER -> fresh.add(Region.LOWER);
             case SWIMMING -> fresh.add(Region.UPPER);
             case HYROX, OCR, CROSSFIT -> {
                 fresh.add(Region.LOWER);

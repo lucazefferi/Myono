@@ -70,7 +70,9 @@ public class WorkoutEnergyEstimate {
             return new BigDecimal("4.0");
         }
         return switch (sport) {
-            case RUNNING -> new BigDecimal("8.3");
+            // «Altro», uno sport che l'app non ha (Luca, 09/11: «Sport sconosciuto carica come corsa»): quanto la corsa, finché
+            // non si sa di più. Prima 4.0 come l'allenamento generico, e un'ora di motocross pesava meno di una camminata veloce.
+            case RUNNING, OTHER -> new BigDecimal("8.3");
             case CYCLING -> new BigDecimal("6.8");
             case SWIMMING -> new BigDecimal("6.0");
             case HIKING -> new BigDecimal("6.0");
@@ -81,7 +83,7 @@ public class WorkoutEnergyEstimate {
             // Hyrox, OCR e CrossFit (03/10): circuit training a sforzo vigoroso, codice 02040, 8.0. Corsa e
             // lavoro a stazioni insieme: più della palestra, poco meno della corsa. Approvato da Luca, 03/10.
             case HYROX, OCR, CROSSFIT -> new BigDecimal("8.0");
-            case TRAINING, OTHER -> new BigDecimal("4.0");
+            case TRAINING -> new BigDecimal("4.0");
         };
     }
 

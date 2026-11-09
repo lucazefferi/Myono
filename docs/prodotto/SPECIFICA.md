@@ -714,6 +714,8 @@ informativo senza vendor lock-in.
 > **[v4.427] (2026-11-04)** **«Riorganizza la settimana» sposta anche i test segnati** che la richiesta nomina («test corsa
 > sabato»): l'anteprima li mostra con l'orologio dei test, e «Applica» sposta la data, con la seduta del test se c'è. Fino ad
 > allora si spostavano solo le sedute, e il test restava dov'era in Home e nel calendario (`docs/DECISIONI.md`, 2026-11-04 (29)).
+> **[v4.518] (2026-11-09)** **Uno sport che l'app non ha («Altro») carica come la corsa**: sulla «Condizione», nelle calorie
+> stimate, nei distretti e nelle zone di un dolore. Prima pesava come un allenamento generico. `docs/DECISIONI.md`, 2026-11-09 (2).
 > **[v4.517] (2026-11-09)** **La carta dell'alimentazione si aggiorna sul posto**: dopo un pasto mandato, tolto o corretto
 > le pieghe aperte («Registra un pasto», «Dettagli alimentazione») restano aperte e la pagina non si sposta; dopo un pasto
 > dalla Home la tastiera si chiude e i numeri restano in cima, mentre salgono. `docs/DECISIONI.md`, 2026-11-09 (1).

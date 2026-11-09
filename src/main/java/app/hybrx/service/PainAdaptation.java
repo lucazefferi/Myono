@@ -269,7 +269,8 @@ final class PainAdaptation {
      */
     static Set<BodyArea> loadedBy(SportType sport) {
         return switch (sport) {
-            case RUNNING, TRAIL -> EnumSet.of(BodyArea.HIP, BodyArea.GLUTES, BodyArea.QUADS, BodyArea.HAMSTRINGS,
+            // «Altro», lo sport scritto dall'atleta, come la corsa (09/11, Luca: «Sport sconosciuto carica come corsa»).
+            case RUNNING, TRAIL, OTHER -> EnumSet.of(BodyArea.HIP, BodyArea.GLUTES, BodyArea.QUADS, BodyArea.HAMSTRINGS,
                     BodyArea.KNEE, BodyArea.CALF, BodyArea.ANKLE_FOOT);
             case WALKING -> EnumSet.of(BodyArea.HIP, BodyArea.KNEE, BodyArea.CALF, BodyArea.ANKLE_FOOT);
             // Salite, discese e lo zaino.
@@ -283,8 +284,8 @@ final class PainAdaptation {
                     BodyArea.TRICEPS, BodyArea.ELBOW);
             // Corsa, slitte, wall ball, prese, ostacoli: tutto il corpo.
             case HYROX, OCR, CROSSFIT -> EnumSet.allOf(BodyArea.class);
-            // La palestra si guarda esercizio per esercizio (lotto 2); un corso o «altro» non si sa cosa carichino.
-            case STRENGTH, TRAINING, OTHER -> EnumSet.noneOf(BodyArea.class);
+            // La palestra si guarda esercizio per esercizio (lotto 2); un corso non si sa cosa carichi.
+            case STRENGTH, TRAINING -> EnumSet.noneOf(BodyArea.class);
         };
     }
 

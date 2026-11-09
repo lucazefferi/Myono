@@ -125,11 +125,12 @@ class PainAdaptationTest {
     }
 
     @Test
-    @DisplayName("la palestra aspetta il lotto 2, e un corso o «altro» non caricano niente che si sappia")
+    @DisplayName("la palestra aspetta il lotto 2, un corso non carica niente che si sappia, e «altro» carica come la corsa")
     void theGymAndTheUnknownAreLeftAlone() {
         assertThat(PainAdaptation.loadedBy(SportType.STRENGTH)).isEmpty();
         assertThat(PainAdaptation.loadedBy(SportType.TRAINING)).isEmpty();
-        assertThat(PainAdaptation.loadedBy(SportType.OTHER)).isEmpty();
+        // Dal 09/11 (Luca: «Sport sconosciuto carica come corsa»).
+        assertThat(PainAdaptation.loadedBy(SportType.OTHER)).isEqualTo(PainAdaptation.loadedBy(SportType.RUNNING));
         assertThat(PainAdaptation.loadedBy(SportType.HYROX)).containsExactlyInAnyOrder(BodyArea.values());
     }
 
@@ -191,7 +192,6 @@ class PainAdaptationTest {
     void whatCannotBeMeasuredIsSaid() {
         PainAdaptation.Planned bareHyrox = other(SportType.HYROX, MON.plusDays(3), null, null);
         PainAdaptation.Planned course = other(SportType.TRAINING, MON.plusDays(2), null, 50);
-        PainAdaptation.Planned other = other(SportType.OTHER, MON.plusDays(1), null, 30);
         PainAdaptation.Planned easy = run(MON.plusDays(1), SessionKind.EASY_RUN, "8");
         PainAdaptation.Planned swim = other(SportType.SWIMMING, MON.plusDays(4), "2", null);
         PainAdaptation.Planned nextWeek = other(SportType.TRAINING, MON.plusDays(7), null, 50);
@@ -202,7 +202,7 @@ class PainAdaptationTest {
         PainAdaptation.Race farAway = new PainAdaptation.Race(MON.plusDays(9), "Maratona", SportType.RUNNING);
 
         PainAdaptation.Week seen = PainAdaptation.week(BodyArea.KNEE, 4, MON,
-                List.of(bareHyrox, course, other, easy, swim, nextWeek), java.util.Map.of(),
+                List.of(bareHyrox, course, easy, swim, nextWeek), java.util.Map.of(),
                 List.of(half, unnamed, lifting, swimRace, farAway));
 
         assertThat(seen.rows()).extracting(row -> row.session().id()).containsExactly(easy.id());
@@ -210,13 +210,12 @@ class PainAdaptationTest {
                 .containsExactly(half);
         assertThat(seen.unclear()).as("in ordine di giorno; il nuoto e la corsa con i km non mancano di niente")
                 .extracting(PainAdaptation.Unclear::day, PainAdaptation.Unclear::missing).containsExactly(
-                        org.assertj.core.groups.Tuple.tuple(MON.plusDays(1), PainAdaptation.Missing.LOAD),
                         org.assertj.core.groups.Tuple.tuple(MON.plusDays(2), PainAdaptation.Missing.LOAD),
                         org.assertj.core.groups.Tuple.tuple(MON.plusDays(3), PainAdaptation.Missing.MEASURE),
                         org.assertj.core.groups.Tuple.tuple(MON.plusDays(4), PainAdaptation.Missing.LOAD),
                         org.assertj.core.groups.Tuple.tuple(MON.plusDays(5), PainAdaptation.Missing.SPORT));
-        assertThat(seen.unclear().get(3).race()).isEqualTo(lifting);
-        assertThat(seen.unclear().get(2).session()).isEqualTo(bareHyrox);
+        assertThat(seen.unclear().get(2).race()).isEqualTo(lifting);
+        assertThat(seen.unclear().get(1).session()).isEqualTo(bareHyrox);
     }
 
     /**
