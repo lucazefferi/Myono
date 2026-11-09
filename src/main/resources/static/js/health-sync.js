@@ -286,6 +286,23 @@
   var lastAttempt = 0;
   var awake = null;
   root.document.addEventListener('visibilitychange', function () { if (awake) awake(); });
+  // E gli altri modi in cui l'app torna davanti (09/11, Luca: «La home non è aggiornata [...] continua ad esserci un ritardo
+  // sull'aggiornamento rispetto a salute»): il «resume» che il contenitore nativo manda al documento, la pagina ritrovata
+  // dalla cronologia e il fuoco della finestra. Non tutti i WebView mandano visibilitychange al ritorno dall'app; la
+  // lettura resta una sola, perche' maybeAuto tiene il minuto fra un tentativo e l'altro.
+  root.document.addEventListener('resume', function () { if (awake) awake(); });
+  if (typeof root.addEventListener === 'function') {
+    root.addEventListener('pageshow', function () { if (awake) awake(); });
+    root.addEventListener('focus', function () { if (awake) awake(); });
+  }
+  // E con la Home aperta davanti, ogni cinque minuti: senza, una Home lasciata aperta non rileggeva mai, e i passi fatti
+  // nel frattempo arrivavano solo riaprendo l'app. La lettura breve non rilegge gli allenamenti (FULL_EVERY_MS).
+  var POLL_MS = 5 * 60 * 1000;
+  if (typeof root.setInterval === 'function') root.setInterval(function () { if (awake) awake(); }, POLL_MS);
+  // Quando gli allenamenti sono stati letti l'ultima volta: trenta giorni di allenamenti sono la lettura lunga (fino a 190
+  // secondi), e fra un'apertura e l'altra bastano i passi e il sonno. Ogni mezz'ora, e a ogni lettura chiesta col bottone.
+  var FULL_EVERY_MS = 30 * 60 * 1000;
+  var lastFull = 0;
   root.hybrxHealthSync = start;
   start();
 
@@ -556,11 +573,22 @@
           nights = slept.length;
         } catch (error) { /* Il sonno non blocca il resto: e' la lettura piu' facoltativa. */ }
       }
+      // I passi e il sonno sono gia' sul server: la pagina li mostra adesso, senza aspettare gli allenamenti (09/11). Prima
+      // la Home si ridisegnava solo alla fine, dopo la lettura di trenta giorni di allenamenti, e i passi restavano quelli
+      // di prima per minuti - o per sempre, se quella lettura falliva.
+      var drawn = false;
+      if (automatic && (days.length || nights) && typeof root.hybrxRidisegnaQui === 'function') {
+        root.hybrxRidisegnaQui();
+        drawn = true;
+      }
+      var quick = automatic && Date.now() - lastFull < FULL_EVERY_MS;
       var workouts = 0;
       var unfinished = 0;
       var failed = null;
       if (!wanted.workouts) {
         // Spenti: niente da chiedere, e la riga dice «spento» invece di uno zero (detail).
+      } else if (quick) {
+        // La lettura breve: gli allenamenti li ha letti l'apertura di poco fa (FULL_EVERY_MS).
       } else if (!context.workoutWindow) {
         // Il server non ha mandato la finestra: sarebbe un difetto nostro, e va distinto dal
         // contenitore vecchio - altrimenti si manda l'atleta ad aggiornare un'app che va bene.
@@ -585,6 +613,7 @@
             }, 60000);
           }
           workouts = read.length;
+          lastFull = Date.now();
         } catch (error) { failed = codeOf(error); }
       }
       await refreshRead();
@@ -593,7 +622,7 @@
       // adesso bisogna [...] refreshare l'app per vedere i dati aggiornati»). Il bottone di Connessioni no: li' il blocco
       // di quello che e' stato letto lo riscrive gia' refreshRead. La pagina ridisegnata ha l'ultima lettura di adesso,
       // quindi non rilegge.
-      if (automatic && (days.length || nights || workouts) && typeof root.hybrxRidisegnaQui === 'function') {
+      if (automatic && (workouts || (!drawn && (days.length || nights))) && typeof root.hybrxRidisegnaQui === 'function') {
         root.hybrxRidisegnaQui();
       }
       detail(days.length, nights, workouts, failed, unfinished);

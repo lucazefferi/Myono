@@ -174,6 +174,20 @@ public record AthleteEventView(UUID id, LocalDate eventOn, EventKind kind, Strin
         return end != null && moment != null && !end.isAfter(moment);
     }
 
+    /**
+     * Il giorno della settimana, in minuscolo come lo scrivono le carte delle sedute («giovedì»): in «In programma» un test o
+     * una gara della settimana dicono «oggi», «domani» o il giorno, come la seduta accanto (09/11, Luca: «una diceva tra 1
+     * giorni e l'altra domani, non va bene»).
+     */
+    public String dayName(java.util.Locale locale) {
+        return eventOn.getDayOfWeek().getDisplayName(java.time.format.TextStyle.FULL, locale);
+    }
+
+    /** Entro la settimana: si dice con il giorno, non con «fra N giorni». */
+    public boolean isThisWeek() {
+        return daysAway >= 0 && daysAway < 7;
+    }
+
     /** Quanti giorni, sempre positivi: il verso lo dice la chiave scelta, non il numero. */
     public long days() {
         return Math.abs(daysAway);

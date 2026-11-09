@@ -34,18 +34,19 @@ class PullToRefreshTest {
     }
 
     @Test
-    @DisplayName("il cerchio sta nel layout solo con la barra in alto e dentro l'app, e non si legge ad alta voce")
+    @DisplayName("il cerchio sta nel layout solo con la barra in alto, e non si legge ad alta voce")
     void onlyWhereTheBarIs() throws IOException {
         String layout = Files.readString(LAYOUT, StandardCharsets.UTF_8);
-        // Nel browser il cerchio non arrivava a niente: lo spegneva lo script (revisione del 22/10).
-        assertThat(layout).contains("<div class=\"pull-refresh\" th:if=\"${chrome == true and nativeApp == true}\" aria-hidden=\"true\">");
+        // Dal 09/11 anche fuori dall'app: la webapp installata non ha il «tira per aggiornare» del browser. Lo accende lo script.
+        assertThat(layout).contains("<div class=\"pull-refresh\" th:if=\"${chrome == true}\" aria-hidden=\"true\">");
     }
 
     @Test
-    @DisplayName("solo nell'app, ascolti passivi, e fermo quando un foglio è aperto")
+    @DisplayName("solo nell'app e nella webapp installata, ascolti passivi, e fermo quando un foglio è aperto")
     void onlyInTheAppAndNeverBlocking() throws IOException {
         String module = module();
-        assertThat(module).contains("isNativePlatform()").contains("dialog[open]")
+        assertThat(module).contains("isNativePlatform()").contains("(display-mode: standalone)")
+                .contains("navigator.standalone === true").contains("dialog[open]")
                 .contains("touchAction").contains("window.scrollY > 0");
         assertThat(module.split("addEventListener\\('touch", -1).length - 1).as("quattro ascolti del tocco").isEqualTo(4);
         assertThat(module.split("\\{ passive: true \\}", -1).length - 1).as("tutti passivi").isEqualTo(4);

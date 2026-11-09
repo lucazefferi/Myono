@@ -22,18 +22,6 @@ import jakarta.validation.Valid;
 @Controller
 public class DailyCheckInController {
 
-    /**
-     * Chi sa se il coach ha una domanda su una nota (09/11, {@code NoteFollowUp}). Per setter e facoltativo, e non nel
-     * costruttore: le prove costruiscono questo controller a mano in molti posti, e senza la domanda la pagina è quella di
-     * prima.
-     */
-    private app.hybrx.service.NoteFollowUp noteFollowUp;
-
-    @org.springframework.beans.factory.annotation.Autowired(required = false)
-    void setNoteFollowUp(app.hybrx.service.NoteFollowUp noteFollowUp) {
-        this.noteFollowUp = noteFollowUp;
-    }
-
     private static final String INVALID_MESSAGE_KEY = "checkin.error.invalid";
     private static final String TOO_FAST_MESSAGE_KEY = "checkin.error.tooFast";
 
@@ -100,10 +88,6 @@ public class DailyCheckInController {
         model.addAttribute("dailyCheckIn", today);
         // «Come stai oggi?» (03/11): i giri di oggi, in cima al foglio.
         model.addAttribute("checkUpThread", CheckUpTalkController.turnsOf(session, userId, checkIns.day(userId)));
-        // La domanda del coach su una nota da ricontrollare (09/11), in cima al foglio con le sue due risposte.
-        if (noteFollowUp != null) {
-            noteFollowUp.pending(userId).ifPresent(question -> model.addAttribute("noteQuestion", question));
-        }
         model.addAttribute("checkInHistory", checkIns.history(userId, historyRange(requestedRange)));
         model.addAttribute("standaloneCheckUp", true);
         // Il flash e' gia' nel modello quando l'handler parte: un salvataggio rifiutato torna aperto.

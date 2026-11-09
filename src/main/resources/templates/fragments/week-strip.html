@@ -266,22 +266,27 @@
             <span class="next-planned-eyebrow"><span class="race-card-flag"
                   th:insert="~{fragments/icons :: icon('race-flag')}"></span><th:block
                   th:text="#{race.card.eyebrow}">Race</th:block></span>
+            <!--/* Le parole delle sedute (09/11): «oggi», «domani», il giorno della settimana; «fra N giorni» solo oltre. */-->
             <span class="next-planned-when">
                 <span th:if="${raceCard.isToday()}" th:text="#{event.away.today}">today</span>
-                <span th:unless="${raceCard.isToday()}" th:text="#{event.away.ahead(${raceCard.days()})}">in 1 day</span>
+                <span th:if="${raceCard.days() == 1 and !raceCard.isPast()}" th:text="#{planned.tomorrow}">tomorrow</span>
+                <span th:if="${raceCard.days() > 1 and raceCard.isThisWeek()}" th:text="${raceCard.dayName(#locale)}">thursday</span>
+                <span th:unless="${raceCard.isThisWeek()}" th:text="#{event.away.ahead(${raceCard.days()})}">in 9 days</span>
             </span>
         </span>
         <!--/* «GARA CORSA», «GARA HYROX» GRANDE, E IL NOME SOTTO (09/11, Luca: «per i test e per le gare metti "test corsa" "test
              forza" "test nuoto" "gara corsa" "gara Hyrox"», in minuscolo con l'iniziale maiuscola): come la disciplina di una
              seduta, si legge in un video girato in mano. Una frase intera per disciplina (race.card.name.*), perche' in
              inglese l'ordine cambia («Running race»). Il nome della gara scende dove la seduta ha la sua scheda. */-->
-        <h3 class="next-planned-title is-big"
-            th:text="${raceCard.sportSuffix() != null} ? #{'race.card.name.' + ${raceCard.sportSuffix()}} : #{race.card.name}">Gara corsa</h3>
+        <!--/* La casella del giorno davanti al nome, grande come la sagoma della disciplina in una seduta (09/11, Luca: «bastava
+             farla grande come l'icona dello sport nella card»): il contenuto parte dal bordo, e il giorno resta un segno. */-->
+        <h3 class="next-planned-title is-big"><span class="race-card-day" aria-hidden="true"><b th:text="${raceCard.dayNumber()}">4</b><span
+                  th:text="${raceCard.monthLabel(#locale)}">OTT</span></span><span
+            th:text="${raceCard.sportSuffix() != null} ? #{'race.card.name.' + ${raceCard.sportSuffix()}} : #{race.card.name}">Gara corsa</span></h3>
         <span class="race-card-name" th:text="${raceCard.title()}">10k Sestri Levante</span>
         <!--/* Ora e durata prevista: quello che c'e', separati dal punto che scrive il foglio di stile. La disciplina e' nel
-             titolo dal 09/11. Il giorno per primo, dal 09/11, al posto della casella a sinistra. */-->
+             titolo dal 09/11. */-->
         <span class="race-card-facts">
-            <span th:text="${raceCard.dayNumber()} + ' ' + ${raceCard.monthLabel(#locale)}">4 OTT</span>
             <span th:if="${raceCard.startsAt() != null}"
                   th:text="#{next.planned.at(${raceCard.startsAtLabel()})}">at 9:30</span>
             <span th:if="${raceCard.expectedMinutes() != null}"
@@ -313,17 +318,20 @@
             <span class="next-planned-eyebrow"><span class="race-card-flag"
                   th:insert="~{fragments/icons :: icon('clock')}"></span><th:block
                   th:text="#{event.kind.test}">Test</th:block></span>
+            <!--/* Le parole delle sedute (09/11): «oggi», «domani», il giorno della settimana; «fra N giorni» solo oltre. */-->
             <span class="next-planned-when">
                 <span th:if="${testCard.isToday()}" th:text="#{event.away.today}">today</span>
-                <span th:unless="${testCard.isToday()}" th:text="#{event.away.ahead(${testCard.days()})}">in 1 day</span>
+                <span th:if="${testCard.days() == 1 and !testCard.isPast()}" th:text="#{planned.tomorrow}">tomorrow</span>
+                <span th:if="${testCard.days() > 1 and testCard.isThisWeek()}" th:text="${testCard.dayName(#locale)}">thursday</span>
+                <span th:unless="${testCard.isThisWeek()}" th:text="#{event.away.ahead(${testCard.days()})}">in 9 days</span>
             </span>
         </span>
         <!--/* «Test corsa», «Test forza», «Test nuoto» grande, e il nome del test sotto (09/11, come la gara qui sopra). */-->
-        <h3 class="next-planned-title is-big"
-            th:text="${testCard.sportSuffix() != null} ? #{'test.card.name.' + ${testCard.sportSuffix()}} : #{test.card.name}">Test corsa</h3>
+        <h3 class="next-planned-title is-big"><span class="race-card-day" aria-hidden="true"><b th:text="${testCard.dayNumber()}">3</b><span
+                  th:text="${testCard.monthLabel(#locale)}">NOV</span></span><span
+            th:text="${testCard.sportSuffix() != null} ? #{'test.card.name.' + ${testCard.sportSuffix()}} : #{test.card.name}">Test corsa</span></h3>
         <span class="race-card-name" th:text="${testCard.title()}">5 km test</span>
         <span class="race-card-facts">
-            <span th:text="${testCard.dayNumber()} + ' ' + ${testCard.monthLabel(#locale)}">3 NOV</span>
             <span th:if="${testCard.startsAt() != null}"
                   th:text="#{next.planned.at(${testCard.startsAtLabel()})}">at 18:30</span>
         </span>
@@ -383,9 +391,16 @@
                 <span th:unless="${race.daysAgo() == 0}" th:text="#{event.away.past(${race.daysAgo()})}">1 day ago</span>
             </span>
         </span>
-        <h3 class="next-planned-title" th:text="${race.title()}">10k Chiavari</h3>
-        <span class="race-card-facts"><span th:text="${race.dayNumber()} + ' ' + ${race.monthLabel(#locale)}">1 NOV</span><span
-              th:text="#{result.open.sub}">Time, distance, heart rate</span></span>
+        <h3 class="next-planned-title"><span class="race-card-day" aria-hidden="true"><b th:text="${race.dayNumber()}">1</b><span
+                  th:text="${race.monthLabel(#locale)}">NOV</span></span><span th:text="${race.title()}">10k Chiavari</span></h3>
+        <!--/* Che cosa era, in piccolo sotto il nome (09/11): «Test corsa», «Gara corsa», come il titolo della carta prima. */-->
+        <span class="race-card-name" th:if="${race.isTest()}"
+              th:text="${race.sportSuffix() != null} ? #{'test.card.name.' + ${race.sportSuffix()}} : #{test.card.name}">Test
+            corsa</span>
+        <span class="race-card-name" th:unless="${race.isTest()}"
+              th:text="${race.sportSuffix() != null} ? #{'race.card.name.' + ${race.sportSuffix()}} : #{race.card.name}">Gara
+            corsa</span>
+        <span class="race-card-facts"><span th:text="#{result.open.sub}">Time, distance, heart rate</span></span>
         <a class="next-planned-edit result-card-go" th:href="@{/programma(risultato=${race.eventId()})} + '#gare'"
            th:text="#{result.card.go}">Write how it went</a>
     </div>

@@ -29,9 +29,26 @@ public record ResultPrompt(UUID eventId, String title, java.time.LocalDate event
         return kind == app.hybrx.model.EventKind.TEST;
     }
 
-    /** Le medaglie per una gara (01/11); per un test la foto della sua disciplina, come la sua carta (03/11). */
+    /**
+     * La foto della disciplina, come la carta prima del giorno (09/11, Luca: «Risultato aggiungere sotto "test corsa" "gara
+     * corsa" ecc in piccolo con foto della disciplina»): per un test la sua disciplina (03/11), per una gara di corsa la pista,
+     * per un'altra gara la foto della sua disciplina; le medaglie solo per una gara senza disciplina. Fino al 09/11 ogni gara
+     * aveva le medaglie.
+     */
     public String cardPhoto() {
-        return isTest() ? PlannedSessionView.photoOf(sport) : "race";
+        if (isTest()) {
+            return PlannedSessionView.photoOf(sport);
+        }
+        if (sport == null) {
+            return "race";
+        }
+        String photo = sport == app.hybrx.model.SportType.RUNNING ? "race-run" : PlannedSessionView.photoOf(sport);
+        return photo == null ? "race" : photo;
+    }
+
+    /** La disciplina nel nome dei messaggi, «running»: «Test corsa», «Gara corsa» sotto il nome (09/11). */
+    public String sportSuffix() {
+        return sport == null ? null : sport.name().toLowerCase(java.util.Locale.ROOT);
     }
 
     /** La gara, e quanti giorni fa e' stata rispetto a oggi: 0 oggi, 1 ieri. */

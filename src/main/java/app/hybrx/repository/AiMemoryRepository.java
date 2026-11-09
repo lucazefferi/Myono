@@ -460,7 +460,7 @@ public class AiMemoryRepository {
         return found;
     }
 
-    /** La domanda fatta su una nota aperta dell'atleta: si mostra nel check-up finché non ha risposta. */
+    /** La domanda fatta su una nota aperta dell'atleta, e il giorno: per un mese non se ne fa un'altra su di lei. */
     public boolean ask(UUID id, UUID userId, String question) {
         return jdbc.update("""
                 UPDATE ai_memory SET follow_up_question = ?, follow_up_at = now()
@@ -469,8 +469,8 @@ public class AiMemoryRepository {
     }
 
     /**
-     * La domanda in attesa più recente, fatta dopo {@code since}, su una nota ancora aperta: quella che il check-up
-     * mostra.
+     * La domanda più recente fatta dopo {@code since} su una nota ancora aperta: il buongiorno che si riprova usa quella di
+     * stamattina invece di farne un'altra.
      */
     public Optional<PendingQuestion> pendingQuestion(UUID userId, java.time.Instant since) {
         return jdbc.query("""
@@ -485,28 +485,6 @@ public class AiMemoryRepository {
 
     /** Una domanda in attesa: la nota e le parole. */
     public record PendingQuestion(UUID noteId, String question) {
-    }
-
-    /**
-     * «Fa ancora male»: la nota resta aperta, controllata adesso, e la domanda esce dal check-up. Solo una nota
-     * dell'atleta con una domanda in attesa.
-     */
-    public boolean confirm(UUID id, UUID userId) {
-        return jdbc.update("""
-                UPDATE ai_memory SET follow_up_question = NULL, follow_up_at = now()
-                WHERE id = ? AND user_id = ? AND habit_key IS NULL AND resolved_at IS NULL
-                  AND follow_up_question IS NOT NULL
-                """, id, userId) > 0;
-    }
-
-    /** «È passato»: la nota si chiude con il perché, e la domanda esce dal check-up. */
-    @Transactional
-    public boolean closeAsked(UUID id, UUID userId, String because) {
-        return jdbc.update("""
-                UPDATE ai_memory SET resolved_at = now(), resolved_because = ?, follow_up_question = NULL
-                WHERE id = ? AND user_id = ? AND habit_key IS NULL AND resolved_at IS NULL
-                  AND follow_up_question IS NOT NULL
-                """, because, id, userId) > 0;
     }
 
     /**
