@@ -888,6 +888,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-11-08 (8) — «Altro sport»: lo sport che l'app non ha si scrive col suo nome, si programma, si avvia a tempo e il coach lo legge
 - 2026-11-09 (1) — La carta dell'alimentazione si aggiorna sul posto: dopo un pasto mandato o tolto le pieghe restano aperte e la pagina ferma
 - 2026-11-09 (3) — Da Hybrx a Myono: il nome che si legge, il marchio, le icone, una favicon per tavolozza e l'accordo da rifirmare
+- 2026-11-09 (5) — Il manifest con l'impronta nel nome: l'app installata dal browser prende il nome e le icone nuove
 
 ### Mobile e integrazioni
 
@@ -42131,6 +42132,32 @@ test (gare, interventi, altro).
 Provato, viste rosse: `TheWeekRequestIsReadInAClosedListTest.aTestIsMovedToo` e `TheReplanSheetRendersTest.aTestMoves`
 (rosse senza la lettura dei test e senza il campo nascosto). Sul banco, con il modello finto che risponde «T1 a sabato»: il
 test di giovedì passa a sabato nell'anteprima, «Applica» scrive sabato 7 nel database, e la carta del test in Home dice «7 NOV».
+## 2026-11-09 (5) — Il manifest con l'impronta nel nome: l'app installata dal browser prende il nome e le icone nuove
+
+Luca, 09/11, dopo il rilascio del rebranding: *«aggiorna nome e favicon della web app perché pare ancora Hybrx e favicon
+vecchia e logo app vecchio»*.
+
+**La causa.** `/manifest.json` - il nome e le icone di chi installa il sito sul telefono - aveva un nome fisso e, come ogni
+file statico, un anno di cache (`cachecontrol.max-age=365d`). Le icone nuove hanno nomi nuovi, ma chi aveva già il manifest
+non lo richiedeva: restava «Hybrx», con le icone dell'anello. Ora il manifest è fra i file con l'impronta del contenuto
+(`spring.web.resources.chain.strategy.content.paths`, `/manifest*.json`): la pagina lo nomina `/manifest-<hash>.json`, e un
+contenuto nuovo è un indirizzo nuovo. Aperto a chi non è entrato (`SecurityConfig.PUBLIC_PAGES`) e al cancello
+dell'ingresso (`OnboardingGate`, che fino a oggi rimandava anche `/manifest.json` di chi aveva una card del test da
+accettare).
+
+**Il modello ha l'asterisco per un motivo**: Spring cerca la regola dell'impronta anche sul nome chiesto, quello con
+l'impronta. Con `/manifest.json` la pagina scriveva il collegamento con l'impronta, e quell'indirizzo rispondeva 404.
+
+**Cosa non si aggiorna da qui.** L'app nativa prende nome e icona da una build nuova (il workflow «Mobile validation»,
+lanciato lo stesso giorno). Un sito messo nella schermata Home di iPhone tiene il nome e l'icona di quando è stato aggiunto:
+iOS non rilegge né il manifest né l'icona, e va tolto e rimesso (`OPERAZIONI.md` §12bis). La scheda del browser prende la
+favicon nuova dal suo nome nuovo (`favicon-myono-<tavolozza>-32.png`); `/favicon.ico`, che il browser chiede da solo solo
+dove una pagina non ne nomina una, resta con il nome fisso.
+
+Provato: `WebSecurityIT.theManifestCarriesItsFingerprint` (la pagina resa nomina `/manifest-<32 cifre>.json`, e
+quell'indirizzo risponde, senza accesso, con «Myono»), rossa con il 404 prima dell'asterisco; `OnboardingGateTest` e
+`PublicPathsTest`; sul banco, `/manifest-<hash>.json` 200.
+
 ## 2026-11-09 (3) — Da Hybrx a Myono: il nome che si legge, il marchio, le icone, una favicon per tavolozza e l'accordo da rifirmare
 
 Luca, 09/11: *«Adesso parte il rebranding, Miono è il nuovo nome dell'app e deve essere il nuovo logo dappertutto [...]

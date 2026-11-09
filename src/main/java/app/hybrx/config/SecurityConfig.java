@@ -174,7 +174,7 @@ public class SecurityConfig {
     public static final List<String> PUBLIC_PAGES = List.of(
             "/", "/login", "/login/throttled", "/register", "/privacy-policy", "/terms",
             "/css/**", "/js/**", "/vendor/**", "/fonts/**", "/img/**",
-            "/manifest.json", "/favicon.ico", "/error/**",
+            "/manifest*.json", "/favicon.ico", "/error/**",
             "/healthz");
 
     /** {@link #PUBLIC_PAGES} as a matcher, for {@link StaleVisit}. */
@@ -220,8 +220,9 @@ public class SecurityConfig {
                         // password non e' un consenso informato - le condizioni lette solo dopo essersi
                         // registrati sono condizioni accettate alla cieca. Da non confondere con "/privacy",
                         // i dati dell'atleta, che resta autenticata.
-                        // "/manifest.json" e' cio' che rende il sito installabile: il browser lo chiede senza
-                        // credenziali, e dietro l'accesso tornerebbe la pagina di accesso al posto del JSON.
+                        // "/manifest*.json" e' cio' che rende il sito installabile: il browser lo chiede senza
+                        // credenziali, e dietro l'accesso tornerebbe la pagina di accesso al posto del JSON. Con
+                        // l'asterisco dal 09/11: la pagina lo nomina con l'impronta, /manifest-<hash>.json.
                         // "/favicon.ico" lo chiede il browser da solo, senza credenziali: dietro l'accesso tornerebbe
                         // l'HTML della pagina di accesso al posto di un'immagine (com'era successo a "/favicon.svg",
                         // tolta il 22/10 con le favicon sotto /img).
