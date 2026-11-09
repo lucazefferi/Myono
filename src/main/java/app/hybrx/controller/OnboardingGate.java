@@ -177,9 +177,16 @@ public class OnboardingGate implements HandlerInterceptor {
     }
 
     private static boolean isAlwaysOpen(String path) {
-        return ALWAYS_OPEN.stream()
+        return MANIFEST.matcher(path).matches() || ALWAYS_OPEN.stream()
                 .anyMatch(open -> path.equals(open) || path.startsWith(open + "/"));
     }
+
+    /**
+     * Il manifest, con o senza l'impronta nel nome (09/11, {@code /manifest-<hash>.json}): il browser lo chiede da solo, e
+     * rimandato alla configurazione o al test riceverebbe una pagina al posto del JSON - l'app installata resterebbe con il
+     * nome e le icone di prima.
+     */
+    private static final java.util.regex.Pattern MANIFEST = java.util.regex.Pattern.compile("/manifest(-[0-9a-f]+)?\\.json");
 
     /**
      * Back to the question, and it has to answer an HTMX request in HTMX's own terms.

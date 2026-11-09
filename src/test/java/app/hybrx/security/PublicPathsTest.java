@@ -67,7 +67,7 @@ class PublicPathsTest {
             "/", "/login", "/login/throttled", "/register", "/privacy-policy",
             "/terms",
             "/css/**", "/js/**", "/vendor/**", "/fonts/**", "/img/**",
-            "/manifest.json", "/favicon.ico", "/error/**",
+            "/manifest*.json", "/favicon.ico", "/error/**",
             "/healthz");
 
     /**

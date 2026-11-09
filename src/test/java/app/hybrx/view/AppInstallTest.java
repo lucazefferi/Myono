@@ -175,7 +175,7 @@ class AppInstallTest {
     void nothingTheBrowserNeedsIsBehindAPassword() throws IOException {
         String security = read(SECURITY);
 
-        assertThat(security).contains("\"/manifest.json\"");
+        assertThat(security).contains("\"/manifest*.json\"");
         assertThat(security)
                 .as("the icons live in /img, which was already public")
                 .contains("\"/img/**\"");

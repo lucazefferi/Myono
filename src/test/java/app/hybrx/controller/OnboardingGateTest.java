@@ -114,6 +114,10 @@ class OnboardingGateTest {
         assertThat(allowed("/fonts/jost-400.woff2")).isTrue();
         assertThat(allowed("/img/logo.svg")).isTrue();
         assertThat(allowed("/favicon.ico")).isTrue();
+        // Il manifest con l'impronta (09/11): rimandato altrove, l'app installata non legge mai il nome nuovo.
+        assertThat(allowed("/manifest.json")).isTrue();
+        assertThat(allowed("/manifest-0f3a9c2b7d1e4f5a6b7c8d9e0f1a2b3c.json")).isTrue();
+        assertThat(allowed("/manifest-x/../dashboard.json")).as("solo il manifest, non un percorso qualunque").isFalse();
     }
 
     /**

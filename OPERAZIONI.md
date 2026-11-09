@@ -2791,6 +2791,10 @@ primo accesso dopo il deploy ogni pagina porta alla card dell'accordo, con nome,
 finché non la accetta. È voluto. Chi chiede perché: lo dice il paragrafo in cima all'accordo. Le accettazioni stanno in
 `agreements` (la versione 1 e la 2 di ciascuno), e chi ha firmato la 2 ha `users.tester_terms_version = 'v2'`.
 
+**Dal 09/11 il manifest ha l'impronta nel nome** (`/manifest-<hash>.json`, DECISIONI 2026-11-09 (5)): un manifest cambiato
+è un indirizzo nuovo, e Chrome su Android aggiorna nome e icone dell'app installata da solo, nei giorni dopo. Prima aveva
+un anno di cache, e restava quello vecchio.
+
 **Chi ha gia' l'applicazione sulla schermata Home continuera' a vedere l'icona vecchia.** Non e' un
 guasto del deploy: il sistema operativo copia l'icona al momento dell'installazione e non torna a
 chiederla. Android la rinfresca da solo dopo qualche giorno, iOS di solito no. L'unico modo certo

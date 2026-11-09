@@ -230,6 +230,26 @@ class WebSecurityIT extends DatabaseIntegrationTestBase {
     }
 
     /**
+     * Il manifest arriva con l'impronta nel nome, e chi non è entrato lo legge (09/11).
+     *
+     * <p>Dopo il rebranding Luca vedeva ancora «Hybrx» e le icone di prima: {@code /manifest.json} aveva un nome fisso e un
+     * anno di cache, e chi l'aveva già non lo richiedeva più. Con l'impronta un contenuto nuovo è un indirizzo nuovo. Lo si
+     * guarda sulla pagina resa, perché è il filtro delle risorse di Spring a scriverlo, non il template.
+     */
+    @Test
+    @DisplayName("la pagina nomina il manifest con l'impronta, e il manifest si legge senza accesso")
+    void theManifestCarriesItsFingerprint() throws Exception {
+        String page = mockMvc.perform(get("/")).andExpect(status().isOk()).andReturn().getResponse().getContentAsString();
+        java.util.regex.Matcher link = java.util.regex.Pattern
+                .compile("<link rel=\"manifest\" href=\"(/manifest-[0-9a-f]{32}\\.json)\">").matcher(page);
+        org.assertj.core.api.Assertions.assertThat(link.find()).as("il manifest con l'impronta nel nome").isTrue();
+
+        String manifest = mockMvc.perform(get(link.group(1))).andExpect(status().isOk())
+                .andReturn().getResponse().getContentAsString();
+        org.assertj.core.api.Assertions.assertThat(manifest).contains("\"name\": \"Myono\"");
+    }
+
+    /**
      * Una registrazione con il gettone scaduto torna alla registrazione, con quello che si era scritto
      * (taglio 10, D1, 27/09).
      *
