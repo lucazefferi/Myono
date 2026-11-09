@@ -12,7 +12,10 @@ Le regole valgono per ogni contenuto:
 - **I dati di un tester si mostrano solo con il suo consenso scritto**, anche in una schermata.
 - **La musica** solo dalla libreria commerciale della piattaforma o con i diritti: un account aziendale non può usare
   qualunque brano.
-- **Il nome**: finché il cambio di nome non è deciso (sotto, «Da decidere»), i testi dicono **[nome]**.
+- **Il nome è Myono** dal 09/11 ([`REBRANDING.md`](REBRANDING.md)): nelle frasi con la maiuscola, nel logo il disegno minuscolo.
+  Fino ad allora i testi dicevano **[nome]**, e i copioni qui sotto lo dicono ancora.
+- **Un carosello nuovo parte da quello del lancio** ([`carosello-lancio/`](carosello-lancio/README.md), 09/11): le 16 slide
+  approvate, i titoli che fanno una storia sola e le regole del disegno.
 
 ---
 
