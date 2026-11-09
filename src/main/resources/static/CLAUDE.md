@@ -245,6 +245,11 @@ avrebbe acceso `has-save-float` sulla chat al primo tasto premuto. **E uno scrip
 caricare una volta sola (`story.js`), e se si aggancia a un elemento della pagina rifarsi su quello nuovo (`health-sync.js`,
 `window.hybrxHealthSync`, che lo scambio richiama), o la sua pagina si carica intera (`TheBarPagesArriveWithoutReloadingTest`).
 Fino al 04/11 la Home dell'app si caricava intera così, e ogni tocco della barra era una pagina nera (DECISIONI 2026-11-04 (28)).
+**Dal 09/11 le tre arrivano così da ogni pagina con la barra**, non solo fra loro (Alimentazione→Home era una pagina intera), e
+**i moduli partono dopo il primo disegno** (`dopoIlDisegno`): un modulo non può contare di girare prima che la pagina nuova si veda,
+e non deve far vedere niente di sbagliato nel fotogramma prima di lui. La pagina pronta è già letta a telefono fermo, e finché si
+tocca lo schermo resta fresca (`rinfresca`). Misurato con il dito, telefono simulato: Home→Calendario da 517 a 187 ms al primo
+fotogramma (DECISIONI 2026-11-09 (10)).
 **E quello che le richieste leggono dalla testata viaggia con la pagina nuova**: il gettone dei moduli (`meta[name="_csrf"]`) lo
 scambio lo copia, perché la pagina nuova può arrivare con un'altra sessione. Il 06/10, dopo un rilascio, la testata mandava il
 gettone della sessione di prima e ogni messaggio della chat era un 403 (DECISIONI 2026-10-06 (8)). Una riga nuova nella testata
@@ -295,7 +300,8 @@ scorrendo** (Luca, 02/11), l'unica eccezione al «solo `transform` e `opacity`»
 `transform` sulla barra fissa la fa arrancare (2026-11-02 (16)). Il primo uso: la seduta
 trascinata nell'agenda, il cerchio a 1,6 volte (`TheMotionHasOneVocabularyTest`). Il secondo, le transizioni:
 fra Home, Calendario e Chat la pagina entra dal lato dell'icona (`data-arrive-from`, 2026-10-02 (9)), **già piena e mai da
-opacità zero** (05/11: il fondo scuro fra le due pagine sembrava un ricaricamento), e un foglio sale dal fondo. **E un'animazione
+opacità zero** (05/11: il fondo scuro fra le due pagine sembrava un ricaricamento), **in `--motion-in` e non più `--motion-big`**
+(09/11: con la pagina al primo fotogramma, lo scatto da 420 ms la faceva sembrare ancora in arrivo), e un foglio sale dal fondo. **E un'animazione
 fatta in JavaScript conta il tempo un fotogramma alla volta, con un tetto** (`FOTOGRAMMA_MAX`): un blocco del cambio di pagina la
 ferma per un attimo invece di farla saltare avanti. **Su una cosa attaccata a un bordo il rimbalzo si scrive in punti nei passi, non con `--ease-snap`**:
 in percentuale la curva va oltre di un decimo della corsa, e un foglio alto 580 si staccava di 58 punti dal fondo.

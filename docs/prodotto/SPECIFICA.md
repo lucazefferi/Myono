@@ -714,6 +714,10 @@ informativo senza vendor lock-in.
 > **[v4.427] (2026-11-04)** **«Riorganizza la settimana» sposta anche i test segnati** che la richiesta nomina («test corsa
 > sabato»): l'anteprima li mostra con l'orologio dei test, e «Applica» sposta la data, con la seduta del test se c'è. Fino ad
 > allora si spostavano solo le sedute, e il test restava dov'era in Home e nel calendario (`docs/DECISIONI.md`, 2026-11-04 (29)).
+> **[v4.521] (2026-11-09)** **La barra in basso cambia pagina più in fretta**: Home, Calendario e Chat arrivano senza
+> ricaricare da ogni pagina che ha la barra (prima solo fra loro: da Alimentazione o dallo Storico la Home si ricaricava
+> intera), la pagina preparata è già pronta da disegnare, resta fresca finché si usa l'app, e l'entrata di lato dura 240 ms invece
+> di 420. Sul telefono simulato Home→Calendario va da circa mezzo secondo a meno di due decimi (`docs/DECISIONI.md`, 2026-11-09 (10)).
 > **[v4.520] (2026-11-09)** **L'app si chiama Myono** (era Hybrx): il nome che si legge nelle pagine, nei messaggi, nei
 > testi dei permessi dell'app e nei prompt del coach, con la maiuscola; il marchio in barra (la parola minuscola, nei colori
 > della tavolozza), le icone dell'app e del sito e una favicon per tavolozza; informativa 1.27 e termini 1.2; **l'accordo dei

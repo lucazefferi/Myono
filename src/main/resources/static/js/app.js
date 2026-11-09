@@ -9201,9 +9201,26 @@ document.addEventListener('toggle', function (event) {
    * segna niente come visto: lo dice al server l'intestazione X-Hybrx-Ahead, e solo quando la si mostra lo
    * script manda /chat/vista (06/11). Con il risparmio dati del telefono acceso la preparazione a telefono
    * fermo non parte.
+   *
+   * E PRONTA VUOL DIRE GIA' LETTA (09/11, Luca: «il passaggio alle altre schede da barra rapida è lento, deve essere il più
+   * possibile immediato»). Misurato di nuovo, stesso telefono simulato: la pagina pronta c'era da secondi, eppure dal dito
+   * alzato al contenuto nuovo passavano 350-625 ms, tutti di lavoro - leggere l'HTML, copiarlo nel documento, avviare htmx e
+   * i moduli - prima del primo disegno; e una pagina pronta da piu' di trenta secondi tornava a 975 ms, perche' nessuno la
+   * richiedeva. Quindi l'HTML si legge a telefono fermo, appena arriva (`una.doc`); finche' si tocca lo schermo le pagine
+   * scadute si richiedono, al piu' una volta ogni VALIDITA (`rinfresca`); e lo scambio disegna prima e avvia dopo (sotto).
    */
   var VALIDITA = 30000;
   var pronte = {};
+  var ultimoGiro = 0;
+
+  function leggi(testo) {
+    return new DOMParser().parseFromString(testo, 'text/html');
+  }
+
+  function aTelefonoFermo(fa) {
+    if (window.requestIdleCallback) window.requestIdleCallback(fa, { timeout: 1000 });
+    else window.setTimeout(fa, 50);
+  }
 
   // Una pagina preparata in sottofondo lo dice al server (06/11): la chat chiesta cosi' non segna i messaggi del coach come
   // visti, o il pallino del fumetto si spegneva pochi secondi dopo l'apertura della Home senza che nessuno avesse guardato.
@@ -9222,7 +9239,7 @@ document.addEventListener('toggle', function (event) {
 
   function pronta(percorso) {
     var una = pronte[percorso];
-    if (una && Date.now() - una.at < VALIDITA) return una.testo;
+    if (una && Date.now() - una.at < VALIDITA) return una;
     delete pronte[percorso];
     return null;
   }
@@ -9231,8 +9248,13 @@ document.addEventListener('toggle', function (event) {
     var dove = new URL(href, window.location.href);
     if (!suaPagina(dove.pathname) || dove.pathname === window.location.pathname || pronta(dove.pathname)) return;
     var testo = chiedi(dove.href, true);
-    testo.catch(function () { if (pronte[dove.pathname] && pronte[dove.pathname].testo === testo) delete pronte[dove.pathname]; });
-    pronte[dove.pathname] = { testo: testo, at: Date.now() };
+    var una = { testo: testo, at: Date.now(), doc: null };
+    pronte[dove.pathname] = una;
+    testo.then(function (arrivato) {
+      aTelefonoFermo(function () { if (pronte[dove.pathname] === una && !una.doc) una.doc = leggi(arrivato); });
+    }, function () {
+      if (pronte[dove.pathname] === una) delete pronte[dove.pathname];
+    });
   }
 
   function dimentica() {
@@ -9252,6 +9274,7 @@ document.addEventListener('toggle', function (event) {
   function preparaLeAltre() {
     var conn = navigator.connection;
     if ((conn && conn.saveData) || !qui()) return;
+    ultimoGiro = Date.now();
     var fa = function () {
       bar.querySelectorAll('.bar-icon[href]').forEach(function (icona) { prepara(icona.getAttribute('href')); });
     };
@@ -9300,6 +9323,19 @@ document.addEventListener('toggle', function (event) {
 
   function interaPagina(url) {
     window.location.href = url;
+  }
+
+  // Dopo il prossimo disegno: il fotogramma parte, e il lavoro subito dietro. Una pagina nascosta non disegna, e lo
+  // stesso lavoro parte dopo un decimo di secondo; una volta sola.
+  function dopoIlDisegno(fa) {
+    var fatto = false;
+    var una = function () {
+      if (fatto) return;
+      fatto = true;
+      fa();
+    };
+    window.requestAnimationFrame(function () { window.setTimeout(una, 0); });
+    window.setTimeout(una, 100);
   }
 
   /**
@@ -9358,7 +9394,14 @@ document.addEventListener('toggle', function (event) {
       tag.remove();
     });
 
-    var arrivato = document.importNode(nuovo, true);
+    // Il pie' di pagina nascosto lo dice la pagina («Scegli la scheda», footerHidden): da li' alla Home tornava visibile solo
+    // ricaricando, ora che si arriva senza ricaricare da ogni pagina con la barra (09/11).
+    var piede = document.querySelector('footer.site-footer');
+    var piedeNuovo = doc.querySelector('footer.site-footer');
+    if (piede && piedeNuovo) piede.className = piedeNuovo.className;
+
+    // Spostato e non copiato (09/11): il documento letto si butta, e copiare la Home intera costava 60 ms al tocco.
+    var arrivato = document.adoptNode(nuovo);
     var dovEra = window.scrollY;
     if (!fermo) {
       arrivato.classList.add('is-arriving');
@@ -9371,22 +9414,33 @@ document.addEventListener('toggle', function (event) {
     if (conStoria) window.history.pushState({ hybrx: true }, '', url);
     mostrato = new URL(url, window.location.href).pathname;
     window.scrollTo({ top: fermo ? dovEra : 0, left: 0, behavior: 'instant' });
-    if (window.htmx) window.htmx.process(arrivato);
 
-    window.hybrxPagina.avvia(arrivato);
-    ['htmx:afterSwap', 'htmx:afterSettle', 'htmx:load'].forEach(function (nome) {
-      arrivato.dispatchEvent(new CustomEvent(nome, { bubbles: true, detail: { elt: arrivato, target: arrivato } }));
-    });
-    // Uno script gia' caricato non riparte da solo: la lettura della salute si richiama sulla Home nuova (una caricata
-    // adesso, sotto, si avvia da se'; tutte e due si agganciano una volta per contenitore).
-    if (typeof window.hybrxHealthSync === 'function') window.hybrxHealthSync();
-    daCaricare.forEach(function (src) {
-      var tag = document.createElement('script');
-      tag.src = src;
-      tag.setAttribute('data-hybrx-src', percorsoDi(src));
-      document.body.appendChild(tag);
-    });
-    if (fermo) return;
+    // PRIMA IL DISEGNO, POI L'AVVIO (09/11). htmx e i moduli della pagina costavano 150 ms sul telefono simulato, e
+    // partivano prima del primo disegno: il contenuto nuovo aspettava loro. Ora il contenuto e' sullo schermo al primo
+    // fotogramma, e loro partono subito dopo; un altro tocco arrivato nel frattempo ha gia' tolto questo contenuto, e
+    // allora non parte niente. Il ridisegno sul posto (fermo) resta tutto insieme: non c'e' un tocco che aspetta.
+    var avvia = function () {
+      if (!arrivato.isConnected) return;
+      if (window.htmx) window.htmx.process(arrivato);
+      window.hybrxPagina.avvia(arrivato);
+      ['htmx:afterSwap', 'htmx:afterSettle', 'htmx:load'].forEach(function (nome) {
+        arrivato.dispatchEvent(new CustomEvent(nome, { bubbles: true, detail: { elt: arrivato, target: arrivato } }));
+      });
+      // Uno script gia' caricato non riparte da solo: la lettura della salute si richiama sulla Home nuova (una caricata
+      // adesso, sotto, si avvia da se'; tutte e due si agganciano una volta per contenitore).
+      if (typeof window.hybrxHealthSync === 'function') window.hybrxHealthSync();
+      daCaricare.forEach(function (src) {
+        var tag = document.createElement('script');
+        tag.src = src;
+        tag.setAttribute('data-hybrx-src', percorsoDi(src));
+        document.body.appendChild(tag);
+      });
+    };
+    if (fermo) {
+      avvia();
+      return;
+    }
+    dopoIlDisegno(avvia);
     // Tolta a fine animazione, e comunque dopo mezzo secondo (con «riduci movimento» l'animazione non c'e').
     var allaFine = function (e) { if (e.target === arrivato) finita(); };
     var finita = function () {
@@ -9406,12 +9460,14 @@ document.addEventListener('toggle', function (event) {
     // Quella pronta se c'e' (anche ancora per strada: si aspetta lei, non se ne chiede un'altra), e poi
     // si consuma: la prossima volta si richiede.
     var preparata = pronta(destinazione.pathname);
-    var testo = preparata || chiedi(destinazione.href);
+    // Gia' letta a telefono fermo, se c'e' stato il tempo (09/11); se no si legge adesso.
+    var letta = preparata
+      ? (preparata.doc ? Promise.resolve(preparata.doc) : preparata.testo.then(leggi))
+      : chiedi(destinazione.href).then(leggi);
     delete pronte[destinazione.pathname];
-    testo
-      .then(function (testo) {
+    letta
+      .then(function (doc) {
         if (inCorso !== mia) return; // un altro tocco e' arrivato dopo: vince lui
-        var doc = new DOMParser().parseFromString(testo, 'text/html');
         var nuovo = doc.querySelector('main.app-shell');
         var ignoti = nuovo ? Array.prototype.filter.call(nuovo.querySelectorAll('script'), function (tag) {
           return !tag.getAttribute('src') || !noto(tag.getAttribute('src'));
@@ -9541,11 +9597,29 @@ document.addEventListener('toggle', function (event) {
     return true;
   };
 
+  // Ogni pagina con il guscio (09/11): da Alimentazione, dallo Storico o da un piano, l'icona della barra portava a una pagina
+  // intera - un megabyte di foglio di stile da rileggere, mezzo secondo sul telefono simulato. Ora Home, Calendario e Chat
+  // arrivano senza ricaricare da ovunque ci sia la barra, come la chat dal microfono (hybrxVersoLaChat): gli script della
+  // pagina di partenza restano caricati, e «indietro» la ricarica intera (popstate, sotto).
+  function conGuscio() {
+    return !!document.querySelector('main.app-shell');
+  }
+
+  // Finche' si tocca lo schermo le pagine pronte restano fresche (09/11): scadute, si richiedono, al piu' una volta ogni
+  // VALIDITA. Senza un tocco non parte niente: un telefono appoggiato con la Home aperta non chiede pagine al server.
+  function rinfresca() {
+    if (Date.now() - ultimoGiro >= VALIDITA) preparaLeAltre();
+  }
+
   // Al primo contatto del dito: la richiesta parte mentre il dito e' ancora giu'.
   document.addEventListener('pointerdown', function (event) {
     var link = event.target.closest && event.target.closest('.bottom-bar a[href]');
-    if (link && qui()) prepara(link.getAttribute('href'));
+    if (link && conGuscio()) prepara(link.getAttribute('href'));
+    else rinfresca();
   }, { passive: true });
+  document.addEventListener('visibilitychange', function () {
+    if (!document.hidden) rinfresca();
+  });
   // Ogni invio puo' aver cambiato le pagine preparate: si buttano. Non quelli che partono da soli, senza un
   // gesto (`hx-trigger="load"`, il polling: htmx non ha un evento da dare): i pareri della Home ne mandano
   // uno per casella appena la pagina arriva, e buttavano le pagine appena preparate - il Calendario
@@ -9575,7 +9649,7 @@ document.addEventListener('toggle', function (event) {
       window.scrollTo({ top: 0, left: 0, behavior: 'smooth' });
       return;
     }
-    if (!qui()) return;
+    if (!conGuscio()) return;
     if (destinazione.origin !== window.location.origin || !suaPagina(destinazione.pathname)) return;
     event.preventDefault();
     vai(destinazione.href, true);
