@@ -5848,10 +5848,13 @@ input[type="file"]:hover { border-color: var(--accent-line); }
    resta un passo piccolo dal basso. Solo transform, e il <main> e basta: la barra non si muove.
    GIA' PIENA, MAI TRASPARENTE (Luca, 05/11: «La barra stuttera e ricarica sempre la pagina con una schermata nera in mezzo»,
    nella webapp e nell'app). Il contenuto vecchio se ne va di colpo, e il nuovo partiva da opacita' zero: per un quarto di
-   secondo, su un telefono, si vedeva il fondo scuro e sembrava una pagina ricaricata. Ora entra di lato gia' disegnato. */
+   secondo, su un telefono, si vedeva il fondo scuro e sembrava una pagina ricaricata. Ora entra di lato gia' disegnato.
+   IN 240 MS E NON 420 (09/11, Luca: «deve essere il più possibile immediato»): la pagina e' sullo schermo al primo
+   fotogramma, e lo scatto lungo la faceva sembrare ancora in arrivo per quasi mezzo secondo. Lo scatto resta, con la durata
+   di un elemento che entra. */
 main.app-shell.is-arriving { animation: page-arrive var(--motion-in) ease-out; }
-main.app-shell.is-arriving[data-arrive-from="right"] { animation: page-arrive-right var(--motion-big) var(--ease-snap); }
-main.app-shell.is-arriving[data-arrive-from="left"] { animation: page-arrive-left var(--motion-big) var(--ease-snap); }
+main.app-shell.is-arriving[data-arrive-from="right"] { animation: page-arrive-right var(--motion-in) var(--ease-snap); }
+main.app-shell.is-arriving[data-arrive-from="left"] { animation: page-arrive-left var(--motion-in) var(--ease-snap); }
 @keyframes page-arrive {
   from { transform: translateY(8px); }
   to { transform: none; }

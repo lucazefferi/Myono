@@ -896,6 +896,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-11-09 (7) — «Vedi proposta» al posto della freccia in «Riorganizza la settimana», e il microfono anche sotto la proposta del piano
 - 2026-11-09 (10) — L'accesso sempre in magenta e ciano come la vetrina, e sulla vetrina il bagliore solo ai bottoni pieni
 - 2026-11-09 (11) — «Altro» è l'omino che corre in ogni elenco di sagome, non la parola «ALTRO»
+- 2026-11-09 (12) — La barra in basso cambia pagina in meno di due decimi: la pagina pronta già letta, il disegno prima dell'avvio, da ogni pagina
 
 ### Mobile e integrazioni
 
@@ -42140,6 +42141,65 @@ test (gare, interventi, altro).
 Provato, viste rosse: `TheWeekRequestIsReadInAClosedListTest.aTestIsMovedToo` e `TheReplanSheetRendersTest.aTestMoves`
 (rosse senza la lettura dei test e senza il campo nascosto). Sul banco, con il modello finto che risponde «T1 a sabato»: il
 test di giovedì passa a sabato nell'anteprima, «Applica» scrive sabato 7 nel database, e la carta del test in Home dice «7 NOV».
+
+## 2026-11-09 (12) — La barra in basso cambia pagina in meno di due decimi: la pagina pronta già letta, il disegno prima dell'avvio, da ogni pagina
+
+Luca, 09/11: *«Il passaggio alle altre schede da barra rapida è lento, deve essere il più possibile immediato»*. Misurato prima
+di toccare niente, sul banco: telefono simulato (processore quattro volte più lento, 150 ms di rete), dito vero via CDP, dal dito
+alzato al contenuto nuovo.
+
+| Passaggio | Prima | Dopo (primo fotogramma) |
+|---|---|---|
+| Home→Calendario, pagina pronta | 517 ms | 187 ms |
+| Calendario→Chat, pagina pronta | 101 ms | 75 ms |
+| Una pagina pronta da più di 30 s, con un tocco sulla pagina in mezzo | 975 ms | 266 ms |
+| Alimentazione→Home, Storico→Calendario | pagina intera (primo disegno 400-620 ms dall'inizio, poi il resto) | 380-510 ms, senza ricaricare |
+
+Le cause, dal profilo della CPU, non erano la rete: la pagina preparata c'era da secondi. Erano:
+
+- **Il lavoro fatto al tocco, tutto prima del primo disegno.** Si leggeva l'HTML (60 ms) e lo si copiava nel documento (60).
+  `scrollTo` forzava lo stile (110). Poi partivano htmx (61) e i moduli della pagina (85, più 69 di un modulo che leggeva
+  `scrollY` e forzava di nuovo l'impaginazione).
+- **Le pagine pronte scadevano dopo 30 secondi** e nessuno le richiedeva: chi leggeva la Home per un minuto aspettava il server
+  al tocco.
+- **Da ogni pagina fuori dalle tre l'icona caricava una pagina intera**, cioè un megabyte di foglio di stile e mezzo di script da
+  rileggere.
+
+Ora (`app.js`, «Le pagine pronte prima del tocco»):
+
+- **L'HTML preparato si legge a telefono fermo**, appena arriva, e al tocco il `<main>` si sposta invece di essere copiato
+  (`adoptNode`).
+- **Lo scambio disegna prima e avvia dopo.** Al tocco va al suo posto solo il contenuto. htmx, i moduli e gli eventi partono
+  subito dopo il primo fotogramma (`dopoIlDisegno`, con un decimo di secondo di riserva a pagina nascosta). Se un altro tocco
+  è arrivato nel frattempo, non parte niente. Il ridisegno sul posto (`restaQui`, la lettura della salute) resta tutto
+  insieme: lì nessun tocco aspetta.
+- **Finché si tocca lo schermo le pagine pronte restano fresche.** Un tocco fuori dalla barra, o il ritorno sull'app, richiede
+  quelle scadute, al più una volta ogni 30 secondi. Senza tocchi non parte niente: un telefono appoggiato con la Home aperta non
+  chiede pagine al server.
+- **Home, Calendario e Chat arrivano senza ricaricare da ogni pagina con la barra**, come la chat dal microfono
+  (`hybrxVersoLaChat`, 02/11). «Indietro» ricarica intera la pagina di partenza. Gli script della pagina di partenza restano
+  caricati. Il piè di pagina nascosto da «Scegli la scheda» si rimette com'è sulla pagina nuova.
+- **L'entrata di lato dura `--motion-in` (240 ms) e non `--motion-big` (420).** Con la pagina sullo schermo al primo
+  fotogramma, lo scatto lungo la faceva sembrare ancora in arrivo. Lo scatto resta.
+
+Provato sul banco, col dito e il jar nuovo:
+
+- da Alimentazione alla Home senza ricaricare, con le richieste htmx della Home partite;
+- «indietro» torna ad Alimentazione intera;
+- da «Scegli la scheda» alla Home il piè di pagina torna visibile;
+- Chat e Calendario vivi;
+- nessun errore nella pagina.
+
+Nella suite, `TheBarPagesArriveWithoutReloadingTest.theBarSwitchIsImmediate` tiene i quattro pezzi, che si tolgono senza
+che niente si veda (rossa senza le modifiche). `TheMotionHasOneVocabularyTest` tiene la durata nuova.
+
+**Deliberatamente non fatto.**
+
+- **Le pagine fuori dalle tre non preparano niente a telefono fermo.** Chiedono la pagina solo al primo contatto del dito,
+  quindi da Alimentazione la Home arriva in 380-510 ms e non in 190. Prepararle anche lì vorrebbe dire due richieste in più
+  al server per ogni pagina aperta, e quella della Home è la più pesante: la scelta è di Luca.
+- **I tocchi nello spazio fra due icone della barra restano senza effetto**, come prima: è il gesto della barra, e non si cambia
+  senza mock.
 
 ## 2026-11-09 (11) — «Altro» è l'omino che corre in ogni elenco di sagome, non la parola «ALTRO»
 

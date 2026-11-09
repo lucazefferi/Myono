@@ -195,8 +195,47 @@ class TheBarPagesArriveWithoutReloadingTest {
         int handler = js.indexOf("var link = event.target.closest && event.target.closest('.bottom-bar a[href]');\n    if (!link) return;");
         assertThat(handler).as("il click sulla barra").isNotNegative();
         int top = js.indexOf("window.scrollTo({ top: 0, left: 0, behavior: 'smooth' });", handler);
-        int here = js.indexOf("if (!qui()) return;", handler);
+        int here = js.indexOf("if (!conGuscio()) return;", handler);
         assertThat(top).isNotNegative();
-        assertThat(here).as("e la condizione delle tre pagine viene dopo").isGreaterThan(top);
+        assertThat(here).as("e la condizione del guscio viene dopo").isGreaterThan(top);
+    }
+
+    /**
+     * <b>Il cambio dalla barra il più immediato possibile</b> (09/11, Luca: «Il passaggio alle altre schede da barra rapida
+     * è lento, deve essere il più possibile immediato»). Misurato sul banco, telefono simulato (processore quattro volte più
+     * lento, 150 ms di rete), dito vero via CDP, dal dito alzato al primo fotogramma con il contenuto nuovo:
+     * Home→Calendario con la pagina pronta da 517 a 187 ms; dopo 35 secondi e un tocco sulla pagina da 975 a 266; da
+     * Alimentazione e dallo Storico niente più pagina intera, 380-510 ms. Il comportamento l'ha visto il browser; qui i
+     * quattro pezzi che lo fanno, che si tolgono senza che niente vada rosso: la pagina pronta già letta, lo scambio che
+     * disegna prima di avviare, le pagine pronte rinfrescate dal tocco, e la barra che scambia da ogni pagina con il guscio.
+     */
+    @Test
+    @DisplayName("la pagina pronta e' gia' letta, si disegna prima di avviare, resta fresca col tocco e arriva da ogni pagina")
+    void theBarSwitchIsImmediate() throws IOException {
+        String js = withoutCodeComments(read(JS));
+        assertThat(js).as("l'HTML preparato si legge a telefono fermo, e il tocco usa quello letto")
+                .contains("una.doc = leggi(arrivato);")
+                .contains("preparata.doc ? Promise.resolve(preparata.doc) : preparata.testo.then(leggi)");
+        int scambia = js.indexOf("function scambia(");
+        int sostituito = js.indexOf("vecchio.replaceWith(arrivato);", scambia);
+        int avvio = js.indexOf("var avvia = function () {", scambia);
+        int process = js.indexOf("window.htmx.process(arrivato);", scambia);
+        int moduli = js.indexOf("window.hybrxPagina.avvia(arrivato);", scambia);
+        int dopo = js.indexOf("dopoIlDisegno(avvia);", scambia);
+        assertThat(sostituito).as("il contenuto nuovo al suo posto").isPositive();
+        assertThat(avvio).as("htmx e i moduli in una funzione che parte dopo").isGreaterThan(sostituito);
+        assertThat(process).isGreaterThan(avvio).isLessThan(dopo);
+        assertThat(moduli).isGreaterThan(avvio).isLessThan(dopo);
+        assertThat(js.substring(scambia, dopo)).as("spostato, non copiato")
+                .contains("var arrivato = document.adoptNode(nuovo);")
+                .doesNotContain("document.importNode(nuovo, true)");
+        assertThat(js).as("dopo il disegno, e anche a pagina nascosta")
+                .contains("window.requestAnimationFrame(function () { window.setTimeout(una, 0); });")
+                .contains("window.setTimeout(una, 100);");
+        assertThat(js).as("un tocco fuori dalla barra rinfresca le pagine scadute, al piu' una volta ogni VALIDITA")
+                .containsPattern("if \\(link && conGuscio\\(\\)\\) prepara\\(link\\.getAttribute\\('href'\\)\\);\\s*else rinfresca\\(\\);")
+                .contains("if (Date.now() - ultimoGiro >= VALIDITA) preparaLeAltre();");
+        assertThat(js).as("e la barra scambia da ogni pagina con il guscio, non solo dalle tre")
+                .contains("return !!document.querySelector('main.app-shell');");
     }
 }

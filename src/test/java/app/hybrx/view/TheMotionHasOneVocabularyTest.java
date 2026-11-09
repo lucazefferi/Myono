@@ -54,8 +54,8 @@ class TheMotionHasOneVocabularyTest {
     void thePagesAndTheSheetsMoveWithTheSystem() throws IOException {
         String css = css();
         assertThat(css)
-                .contains("main.app-shell.is-arriving[data-arrive-from=\"right\"] { animation: page-arrive-right var(--motion-big) var(--ease-snap); }")
-                .contains("main.app-shell.is-arriving[data-arrive-from=\"left\"] { animation: page-arrive-left var(--motion-big) var(--ease-snap); }")
+                .contains("main.app-shell.is-arriving[data-arrive-from=\"right\"] { animation: page-arrive-right var(--motion-in) var(--ease-snap); }")
+                .contains("main.app-shell.is-arriving[data-arrive-from=\"left\"] { animation: page-arrive-left var(--motion-in) var(--ease-snap); }")
                 .containsPattern("(?s)@keyframes page-arrive-right \\{\\s*from \\{ transform: translateX\\(24px\\); \\}")
                 .containsPattern("prefers-reduced-motion: reduce\\)\\s*\\{\\s*main\\.app-shell\\.is-arriving,\\s*main\\.app-shell\\.is-arriving\\[data-arrive-from\\] \\{ animation: none; \\}");
         String sheets = Files.readString(Path.of("src/main/resources/static/css/checkin.css"), StandardCharsets.UTF_8)
