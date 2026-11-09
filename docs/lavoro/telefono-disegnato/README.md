@@ -11,6 +11,6 @@ già del telefono, tienila da parte per poterla riutilizzare se servisse»*.
   `lp-compare`, `lp-giorno`, `lp-carta`, `lp-scrive`, `lp-luce`, `lp-galleggia`), copiati come sono, con le variabili
   della tavolozza rosa scritte per esteso.
 
-**Dall'08/11 è l'unica copia.** La landing nuova è nel codice sul ramo `ccr-e5fa2578-qp56a9` (DECISIONI 2026-11-08 (8)), e
+**Dall'08/11 è l'unica copia.** La landing nuova è nel codice sul ramo `rebranding-myono`, comune con il rebranding dell'app (DECISIONI 2026-11-08 (9)), e
 `landing.html` e `landing.css` lì non hanno più il disegno; su `main`, e quindi in produzione, il disegno resta finché il ramo
 non viene unito, insieme al nome nuovo. Per rimetterlo, si riparte da qui: la copia è quella del 07/11.

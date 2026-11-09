@@ -42201,6 +42201,15 @@ spingiamo tutte e due contemporaneamente»*. La prima versione del ramo diceva H
 risposta alle catture è stata *«Ma sei idiota? Se ancora Hybrx!»* e *«Tutti i loghi devono essere myono»*: la domanda diceva
 «la landing nuova dice myono», e «aspetto il rebranding» voleva dire uscire insieme, non tornare al nome di prima.
 
+**Dal 09/11 la landing è sul ramo del rebranding**, `rebranding-myono` (Luca: *«metti la favicon sul ramo comune alle sessioni e
+spingi landing nuova che stiamo facendo rebranding dell'app»*): il nome nuovo dell'app e la landing escono dallo stesso ramo, come
+deciso. Il ramo l'ha aperto su GitHub questa sessione, sopra `main` del 09/11, perché la sessione del rebranding non l'aveva
+ancora spinto; lei ci arriva con un merge o un rebase, mai con un push forzato. **La favicon c'è già, in due copie dello stesso
+disegno**: quella della landing (`myono-favicon-rosa-32.png`, identica a `docs/lavoro/logo-myono/ufficiale/favicon-rosa-32.png`)
+e quelle che il rebranding genera per l'app dalla stessa favicon ufficiale (`favicon-myono-32.png`, `icon-myono-192.png`,
+`/favicon.ico`). Quando si incontrano sul ramo, la landing punta a quelle dell'app e i suoi `myono-favicon-*` escono: due file
+uguali con due nomi sono un doppione (`docs/lavoro/REBRANDING.md`).
+
 **Adesso**, sul ramo, `landing.html` è il mock approvato (l'artifact della landing, versione 37):
 - **l'apertura con il telefono vero**: dodici catture dell'app in `static/img/landing/` (la home, «In programma», «Riorganizza
   la settimana», l'alimentazione, due volte la chat, la palestra e il trend dei carichi, le ripetute dal vivo e finite, la scheda
