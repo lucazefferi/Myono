@@ -33,6 +33,22 @@ public class CoachNudgeRepository {
                 """, userId, kind, subject) == 1;
     }
 
+    /**
+     * Lascia il motivo preso, perché il messaggio non è stato scritto (09/11, l'apertura e la chiusura della giornata): il
+     * modello non ha risposto o il tetto era pieno, e il giro dopo deve poter riprovare.
+     */
+    public void release(UUID userId, String kind, String subject) {
+        jdbc.update("DELETE FROM coach_nudges WHERE user_id = ? AND kind = ? AND subject = ?", userId, kind, subject);
+    }
+
+    /** Se il motivo è già stato preso per questo atleta e questo soggetto. */
+    public boolean taken(UUID userId, String kind, String subject) {
+        Integer found = jdbc.queryForObject("""
+                SELECT count(*) FROM coach_nudges WHERE user_id = ? AND kind = ? AND subject = ?
+                """, Integer.class, userId, kind, subject);
+        return found != null && found > 0;
+    }
+
     /** Una fetta delle righe scritte prima di {@code before}, per il lavoro notturno. */
     public int deleteOlderThan(Instant before, int limit) {
         return jdbc.update("""

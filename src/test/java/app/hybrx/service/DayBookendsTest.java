@@ -1,0 +1,213 @@
+package app.hybrx.service;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
+
+import java.time.LocalDate;
+import java.time.LocalTime;
+import java.time.ZoneId;
+import java.util.List;
+import java.util.Optional;
+import java.util.UUID;
+
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
+
+import app.hybrx.dto.AthleteNow;
+import app.hybrx.dto.CoachTones;
+import app.hybrx.dto.DailyCheckInView;
+import app.hybrx.model.CoachTone;
+import app.hybrx.repository.CoachNudgeRepository;
+import app.hybrx.repository.UserActivitySummaryRepository;
+import app.hybrx.service.DayBookends.Moment;
+
+/**
+ * L'apertura e la chiusura della giornata in chat, scritte dal modello (09/11, Luca: «Mess mattino deve arrivare alle 8 e
+ * quello della sera alle 20», «il tono deve adattarsi al tono del coach scelto»): l'ora decide quale, una volta per giorno,
+ * e un modello che non risponde non lascia il giorno segnato come scritto.
+ */
+class DayBookendsTest {
+
+    private static final UUID ATHLETE = UUID.randomUUID();
+    private static final LocalDate MONDAY = LocalDate.of(2026, 11, 9);
+    private static final ZoneId ROME = ZoneId.of("Europe/Rome");
+
+    private AthleteClock clock;
+    private CoachNudgeRepository claims;
+    private OneShotCoach coach;
+    private ChatService chat;
+    private UserService users;
+    private DailyCheckInService checkIns;
+    private DayBookends bookends;
+
+    @BeforeEach
+    void setUp() {
+        clock = mock(AthleteClock.class);
+        claims = mock(CoachNudgeRepository.class);
+        coach = mock(OneShotCoach.class);
+        chat = mock(ChatService.class);
+        users = mock(UserService.class);
+        checkIns = mock(DailyCheckInService.class);
+        when(users.getCoachTones(ATHLETE)).thenReturn(new CoachTones(CoachTone.STRICT, CoachTone.EASY));
+        when(checkIns.today(ATHLETE)).thenReturn(Optional.empty());
+        when(chat.measuredFactsFor(eq(ATHLETE), any())).thenReturn("WEIGHT TREND: steady\n");
+        when(chat.athleteDataFor(eq(ATHLETE), any(), any())).thenReturn("OPEN PAINS: knee, right, 4/10\n");
+        bookends = new DayBookends(mock(UserActivitySummaryRepository.class), clock, claims, coach, chat, users, checkIns,
+                true);
+    }
+
+    private void at(int hour, int minute) {
+        when(clock.now(ATHLETE)).thenReturn(new AthleteNow(ROME, MONDAY, LocalTime.of(hour, minute)));
+    }
+
+    @Test
+    @DisplayName("dalle 8 a mezzogiorno l'apertura, dalle 20 la chiusura, in mezzo niente")
+    void theHourDecides() {
+        assertThat(DayBookends.momentAt(LocalTime.of(7, 59))).isNull();
+        assertThat(DayBookends.momentAt(LocalTime.of(8, 0))).isEqualTo(Moment.OPENING);
+        assertThat(DayBookends.momentAt(LocalTime.of(11, 59))).isEqualTo(Moment.OPENING);
+        assertThat(DayBookends.momentAt(LocalTime.of(12, 0))).isNull();
+        assertThat(DayBookends.momentAt(LocalTime.of(19, 59))).isNull();
+        assertThat(DayBookends.momentAt(LocalTime.of(20, 0))).isEqualTo(Moment.CLOSING);
+        assertThat(DayBookends.momentAt(LocalTime.of(23, 59))).isEqualTo(Moment.CLOSING);
+    }
+
+    @Test
+    @DisplayName("scritto in chat una volta: il giorno preso resta preso, e un giorno già preso non chiama il modello")
+    void onceADay() {
+        at(8, 5);
+        when(claims.claim(ATHLETE, "DAY_OPEN", "2026-11-09")).thenReturn(true, false);
+        when(coach.writeForTheChat(eq(ATHLETE), eq("day-open"), anyString(), anyString()))
+                .thenReturn(Optional.of("  Buongiorno! ☀️ Visto che il ginocchio è ancora a 4…  "));
+
+        assertThat(bookends.writeDueFor(ATHLETE)).isTrue();
+        assertThat(bookends.writeDueFor(ATHLETE)).isFalse();
+
+        verify(chat).fromTheCoach(ATHLETE, "Buongiorno! ☀️ Visto che il ginocchio è ancora a 4…", List.of(), null);
+        verify(coach, org.mockito.Mockito.times(1)).writeForTheChat(any(), anyString(), anyString(), anyString());
+        verify(claims, never()).release(any(), anyString(), anyString());
+    }
+
+    @Test
+    @DisplayName("il modello che non risponde lascia libero il giorno, e il giro dopo riprova")
+    void noAnswerLetsItGo() {
+        at(20, 10);
+        when(claims.claim(ATHLETE, "DAY_CLOSE", "2026-11-09")).thenReturn(true);
+        when(coach.writeForTheChat(eq(ATHLETE), eq("day-close"), anyString(), anyString())).thenReturn(Optional.empty());
+
+        assertThat(bookends.writeDueFor(ATHLETE)).isFalse();
+
+        verify(claims).release(ATHLETE, "DAY_CLOSE", "2026-11-09");
+        verify(chat, never()).fromTheCoach(any(), anyString(), any(), any());
+    }
+
+    @Test
+    @DisplayName("un errore del modello lascia libero il giorno anche lui")
+    void aFailureLetsItGo() {
+        at(9, 0);
+        when(claims.claim(ATHLETE, "DAY_OPEN", "2026-11-09")).thenReturn(true);
+        when(coach.writeForTheChat(any(), anyString(), anyString(), anyString())).thenThrow(new IllegalStateException("x"));
+
+        try {
+            bookends.writeDueFor(ATHLETE);
+        } catch (IllegalStateException expected) {
+            // il giro di tutti lo prende e passa al prossimo atleta
+        }
+
+        verify(claims).release(ATHLETE, "DAY_OPEN", "2026-11-09");
+    }
+
+    @Test
+    @DisplayName("fra mezzogiorno e le 20 non si scrive niente, e non si chiede niente")
+    void theAfternoonIsQuiet() {
+        at(15, 0);
+
+        assertThat(bookends.writeDueFor(ATHLETE)).isFalse();
+
+        verify(claims, never()).claim(any(), anyString(), anyString());
+        verify(coach, never()).writeForTheChat(any(), anyString(), anyString(), anyString());
+    }
+
+    @Test
+    @DisplayName("il check-up dopo l'apertura ha la sua risposta; senza apertura, o dopo le 20, no")
+    void theCheckUpReply() {
+        DailyCheckInService.DailyCheckInSaved saved = new DailyCheckInService.DailyCheckInSaved(ATHLETE);
+        when(claims.claim(ATHLETE, "CHECKUP_REPLY", "2026-11-09")).thenReturn(true);
+        when(coach.writeForTheChat(eq(ATHLETE), eq("day-checkup"), anyString(), anyString()))
+                .thenReturn(Optional.of("Dato che hai dormito poco, oggi le ripetute a ritmo medio."));
+
+        at(7, 30);
+        bookends.onCheckUp(saved);
+        verify(coach, never()).writeForTheChat(any(), anyString(), anyString(), anyString());
+
+        at(9, 30);
+        when(claims.taken(ATHLETE, "DAY_OPEN", "2026-11-09")).thenReturn(true);
+        bookends.onCheckUp(saved);
+        verify(chat).fromTheCoach(ATHLETE, "Dato che hai dormito poco, oggi le ripetute a ritmo medio.", List.of(), null);
+
+        at(20, 30);
+        bookends.onCheckUp(saved);
+        verify(coach, org.mockito.Mockito.times(1)).writeForTheChat(any(), anyString(), anyString(), anyString());
+    }
+
+    @Test
+    @DisplayName("spento dalla configurazione, non scrive niente")
+    void switchedOff() {
+        DayBookends off = new DayBookends(mock(UserActivitySummaryRepository.class), clock, claims, coach, chat, users,
+                checkIns, false);
+        at(9, 0);
+        when(claims.taken(ATHLETE, "DAY_OPEN", "2026-11-09")).thenReturn(true);
+        off.writeDue();
+        off.onCheckUp(new DailyCheckInService.DailyCheckInSaved(ATHLETE));
+        verify(claims, never()).claim(any(), anyString(), anyString());
+    }
+
+    @Test
+    @DisplayName("le regole portano il tono del coach e quello dell'alimentazione scelti dall'atleta")
+    void theToneIsTheAthletes() {
+        String rules = bookends.rulesFor(ATHLETE, Moment.CLOSING);
+
+        assertThat(rules).contains(CoachTone.STRICT.instruction()).contains(CoachTone.EASY.instruction())
+                .contains("\"assunto\"").contains("never \"mangiato\"").contains("Exactly one emoji")
+                .doesNotContain(CoachTone.BALANCED.instruction());
+    }
+
+    @Test
+    @DisplayName("il contesto dice l'ora, se il check-up c'è, e quello che il coach della chat sa dell'atleta")
+    void theContext() {
+        AthleteNow now = new AthleteNow(ROME, MONDAY, LocalTime.of(8, 0));
+        String without = bookends.contextFor(ATHLETE, now);
+        assertThat(without).startsWith("NOW: Monday 2026-11-09, 08:00").contains("CHECK-UP TODAY: no")
+                .contains("WEIGHT TREND: steady").contains("OPEN PAINS: knee, right, 4/10");
+
+        when(checkIns.today(ATHLETE)).thenReturn(Optional.of(mock(DailyCheckInView.class)));
+        assertThat(bookends.contextFor(ATHLETE, now)).contains("CHECK-UP TODAY: yes");
+    }
+
+    @Test
+    @DisplayName("ogni momento ha il suo motivo e il suo nome nel registro")
+    void everyMomentHasItsKind() {
+        assertThat(Moment.OPENING.kind).isEqualTo(CoachNudges.Kind.DAY_OPEN);
+        assertThat(Moment.CLOSING.kind).isEqualTo(CoachNudges.Kind.DAY_CLOSE);
+        assertThat(Moment.CHECKUP.kind).isEqualTo(CoachNudges.Kind.CHECKUP_REPLY);
+        assertThat(List.of(Moment.values())).extracting(m -> m.feature)
+                .containsExactly("day-open", "day-close", "day-checkup");
+    }
+
+    /** La pagina dei tetti ha ogni nome del registro (la regola di {@code TheLimitsPageIsCurrentTest}, che qui non lo vede). */
+    @Test
+    @DisplayName("ogni messaggio è in docs/prodotto/LIMITI.md con il suo nome nel registro")
+    void everyMomentIsOnTheLimitsPage() throws java.io.IOException {
+        String page = java.nio.file.Files.readString(java.nio.file.Path.of("docs/prodotto/LIMITI.md"));
+        for (Moment moment : Moment.values()) {
+            assertThat(page).contains("`service:" + moment.feature + "`");
+        }
+    }
+}

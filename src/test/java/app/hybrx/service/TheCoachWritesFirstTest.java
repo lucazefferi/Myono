@@ -406,6 +406,41 @@ class TheCoachWritesFirstTest {
     }
 
     /**
+     * Con l'apertura della giornata già scritta dal modello (09/11, {@link DayBookends}), il cibo del mattino non arriva una
+     * seconda volta con la frase di Java: l'apertura parla già della seduta di oggi e di cosa assumere.
+     */
+    @Test
+    @DisplayName("aperta la giornata, il messaggio del mattino di Java non si ripete")
+    void theOpeningSaysTheMorning() {
+        CoachNudgeRepository claims = mock(CoachNudgeRepository.class);
+        ChatService chat = mock(ChatService.class);
+        AthleteClock clock = mock(AthleteClock.class);
+        PainFollowUp pains = mock(PainFollowUp.class);
+        HealthSleepService sleep = mock(HealthSleepService.class);
+        DailyCheckInService checkIns = mock(DailyCheckInService.class);
+        PlannedSessionRepository sessions = mock(PlannedSessionRepository.class);
+        AthleteNow now = new AthleteNow(ROME, THURSDAY, LocalTime.of(8, 30));
+        when(clock.now(ATHLETE)).thenReturn(now);
+        when(clock.dayOfEating(ROME)).thenReturn(THURSDAY);
+        when(pains.addedFor(eq(ATHLETE), any(), eq(now), any())).thenReturn(Optional.empty());
+        when(pains.domsLine(eq(ATHLETE), eq(now), any())).thenReturn(Optional.empty());
+        when(sleep.nightForTheCondition(ATHLETE, THURSDAY)).thenReturn(Optional.empty());
+        when(checkIns.today(ATHLETE)).thenReturn(Optional.empty());
+        PlannedSession intervals = new PlannedSession(ATHLETE);
+        intervals.describe(SportType.RUNNING, THURSDAY, null, null, null, null, "Ripetute · 6 × 800 m");
+        when(sessions.between(ATHLETE, THURSDAY, THURSDAY.plusDays(1))).thenReturn(List.of(intervals));
+        when(claims.claim(eq(ATHLETE), anyString(), anyString())).thenReturn(true);
+        when(claims.taken(ATHLETE, "DAY_OPEN", "2026-11-05")).thenReturn(true);
+        CoachNudges nudges = new CoachNudges(claims, chat, clock, pains, mock(RacesWaitingForAResult.class), sleep,
+                checkIns, mock(NutritionEntryRepository.class), sessions, words(),
+                mock(app.hybrx.repository.UserAccountRepository.class), mock(ChatTurnContexts.class));
+
+        assertThat(nudges.catchUp(ATHLETE, Locale.ITALIAN)).isZero();
+        verify(claims, never()).claim(ATHLETE, "FUEL_FOR_TODAY", "2026-11-05");
+        verify(chat, never()).fromTheCoach(any(), anyString(), any(), any());
+    }
+
+    /**
      * Le richieste della Home anche in chat (08/11, Luca: «Ti ho detto che tutti i messaggi che appaiono in home devono allo
      * stesso tempo inviare un messaggio e una notifica in chat»): «Pesati oggi» e «Sistema la settimana» comparivano solo in
      * Home. Le stesse condizioni delle due carte, una volta per giorno e per settimana.

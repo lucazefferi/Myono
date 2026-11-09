@@ -1,0 +1,230 @@
+package app.hybrx.service;
+
+import java.time.Duration;
+import java.time.Instant;
+import java.time.LocalTime;
+import java.time.format.TextStyle;
+import java.util.List;
+import java.util.Locale;
+import java.util.Optional;
+import java.util.UUID;
+
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.scheduling.annotation.Async;
+import org.springframework.scheduling.annotation.Scheduled;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.event.TransactionalEventListener;
+
+import app.hybrx.dto.AthleteNow;
+import app.hybrx.repository.CoachNudgeRepository;
+import app.hybrx.repository.UserActivitySummaryRepository;
+
+/**
+ * L'apertura e la chiusura della giornata, in chat, scritte dal modello (09/11).
+ *
+ * <p>Chiesto da Luca con la cattura di un'altra app («Apre e chiude la tua giornata»): <i>«Dobbiamo farlo anche noi»</i>, e poi
+ * <i>«Non devono essere tre messaggi prestampati ma il mood e il tono e il contenuto dei messaggi deve sempre adattarsi agli
+ * allenamenti precedenti e alla condizione attuale e note e dolori e impegni futuri dell'utente. Mi raccomando. Mess mattino
+ * deve arrivare alle 8 e quello della sera alle 20»</i>; <i>«i dati non devono semplicemente essere riassunti ma devono venire
+ * usati dal coach per consigliare e al tempo stesso deve farlo capire»</i>; <i>«il tono deve adattarsi al tono del coach
+ * scelto»</i>; e, sui pasti, <i>«assunto calorie, non mangiato»</i>.
+ *
+ * <p>Tre messaggi, uno per giorno ciascuno: l'apertura dalle 8 ({@link Moment#OPENING}), la chiusura dalle 20
+ * ({@link Moment#CLOSING}), e la risposta al check-up fatto dopo l'apertura ({@link Moment#CHECKUP}). Li scrive il modello,
+ * con lo stesso contesto della chat ({@link ChatService#athleteDataFor}, {@link ChatService#measuredFactsFor}) e il tono
+ * che l'atleta ha scelto ({@code CoachTone}); il giro è quello di ogni commento del coach, con il confine sulla salute e il
+ * controllo del server ({@link OneShotCoach#writeForTheChat}). È l'eccezione scritta alla regola «quello che il coach scrive
+ * da solo in chat è di Java» ({@link CoachNudges}): un consiglio che lega fra loro i dati di una giornata, e cambia tono con
+ * lei, Java non lo sa scrivere senza diventare un modulo prestampato.
+ *
+ * <p>Solo per chi è attivo negli ultimi sette giorni ({@link UserActivitySummaryRepository#findEngagedSince}): le notifiche
+ * non ci sono ancora (DA-FARE §75), quindi il messaggio lo trova chi apre l'app, e chi non la apre più non costa due chiamate
+ * al giorno. Una riga di {@code coach_nudges} per atleta e giorno lo tiene scritto una volta sola; se il modello non risponde
+ * la riga si toglie, e il giro dopo riprova, fino alla fine della finestra, dentro i tentativi del servizio
+ * ({@link AiBudgetGuard#SERVICE_CALLS_PER_DAY}).
+ */
+@Service
+public class DayBookends {
+
+    private static final Logger log = LoggerFactory.getLogger(DayBookends.class);
+
+    /** Dalle 8: «Mess mattino deve arrivare alle 8». Fino a mezzogiorno si recupera un giro saltato; dopo non è più un buongiorno. */
+    static final LocalTime OPENS_AT = LocalTime.of(8, 0);
+    static final LocalTime OPENING_UNTIL = LocalTime.of(12, 0);
+    /** Dalle 20: «quello della sera alle 20». Fino a mezzanotte. */
+    static final LocalTime CLOSES_AT = LocalTime.of(20, 0);
+    /** Chi è attivo: un allenamento, una pesata, un check-up o un pasto in questi giorni, come per il lavoro di notte. */
+    static final Duration ACTIVE_WINDOW = Duration.ofDays(7);
+
+    private final UserActivitySummaryRepository active;
+    private final AthleteClock clock;
+    private final CoachNudgeRepository claims;
+    private final OneShotCoach coach;
+    private final ChatService chat;
+    private final UserService users;
+    private final DailyCheckInService checkIns;
+    private final boolean enabled;
+
+    public DayBookends(UserActivitySummaryRepository active, AthleteClock clock, CoachNudgeRepository claims,
+            OneShotCoach coach, ChatService chat, UserService users, DailyCheckInService checkIns,
+            @Value("${app.day-bookends.enabled:true}") boolean enabled) {
+        this.active = active;
+        this.clock = clock;
+        this.claims = claims;
+        this.coach = coach;
+        this.chat = chat;
+        this.users = users;
+        this.checkIns = checkIns;
+        this.enabled = enabled;
+    }
+
+    /** Quale dei tre messaggi, con il suo motivo in {@code coach_nudges}, il nome nel registro e le sue regole. */
+    enum Moment {
+        OPENING(CoachNudges.Kind.DAY_OPEN, "day-open", """
+                You are the athlete's coach, writing them the good-morning message in the chat, on your own, at eight in the
+                morning: nobody asked. One message of 60 to 120 words, in flowing prose - no lists, no headings, no bold.
+                Begin with a short greeting and exactly one emoji that fits the morning they are having; no other emoji.
+                Use the athlete data below to ADVISE, and make it plain where each piece of advice comes from ("visto che",
+                "per questo", "dato che"): what they have to do today and what it loads; how their last sessions went;
+                today's check-up if they did it - sleep, soreness, pain, mood, their own words; their open pains, injuries
+                and notes; what is coming in the next days - tests, races, hard sessions. Pick the two or three things that
+                matter most today. Never recite the data, and never give a number without what to do with it.
+                If CHECK-UP TODAY says no, ask them to do it - or to tell you here how they slept and how their legs and any
+                pain feel - and say why it matters for what they have today.
+                Let the mood follow their situation: gentler after a bad night, with pain or after a heavy stretch; more of
+                a push before a key session when they are fresh. Never invent a fact, a session, a feeling or a number."""),
+        CLOSING(CoachNudges.Kind.DAY_CLOSE, "day-close", """
+                You are the athlete's coach, writing them the closing message of the day in the chat, on your own, at eight
+                in the evening: nobody asked. One message of 60 to 120 words, in flowing prose - no lists, no headings, no
+                bold. Exactly one emoji, the one that fits how the day went; no other emoji.
+                Use the athlete data below to ADVISE for tonight and tomorrow, and make it plain where the advice comes from
+                ("visto che", "per questo", "dato che"): what they took in today against their targets - in Italian say
+                "assunto" or "assunte" for food, never "mangiato" - and what that means for tonight given tomorrow; what
+                they trained today, or skipped, and how it went; their steps; their pains and notes; and what is coming
+                tomorrow and in the next days - sessions, tests, races. Pick the two or three things that matter most. Never
+                recite the data, and never give a number without what to do with it. Never name foods or meals: speak of
+                calories, protein, carbohydrates.
+                Let the mood follow the day they had: warm after a good one, plain and constructive after a hard or missed
+                one. Never invent a fact, a session, a feeling or a number."""),
+        CHECKUP(CoachNudges.Kind.CHECKUP_REPLY, "day-checkup", """
+                You are the athlete's coach. This morning you already wrote them good morning in the chat; they have just
+                sent today's check-up. Write a short message of 40 to 90 words, in flowing prose - no greeting, no lists, no
+                bold, at most one emoji. Answer what they reported - sleep, fatigue, soreness and where, pain, stress,
+                motivation, their own words - and adapt today's advice to it, saying that it is because of what they wrote.
+                If they reported soreness or pain where today's session loads, say how to be careful with it; never a
+                diagnosis. Never invent a fact, a session, a feeling or a number.""");
+
+        final CoachNudges.Kind kind;
+        final String feature;
+        final String rules;
+
+        Moment(CoachNudges.Kind kind, String feature, String rules) {
+            this.kind = kind;
+            this.feature = feature;
+            this.rules = rules;
+        }
+    }
+
+    /** Il messaggio di quest'ora, o null: dalle 8 a mezzogiorno l'apertura, dalle 20 a mezzanotte la chiusura. */
+    static Moment momentAt(LocalTime time) {
+        if (!time.isBefore(OPENS_AT) && time.isBefore(OPENING_UNTIL)) {
+            return Moment.OPENING;
+        }
+        if (!time.isBefore(CLOSES_AT)) {
+            return Moment.CLOSING;
+        }
+        return null;
+    }
+
+    /**
+     * Ogni pochi minuti, per ogni atleta attivo, il messaggio della sua ora se non c'è ancora. Ogni atleta ha il suo fuso
+     * ({@link AthleteClock#now}): le 8 di Roma non sono le 8 di chi si allena a New York. Un atleta che fallisce non ferma gli
+     * altri.
+     */
+    @Scheduled(fixedDelayString = "${app.day-bookends.every:PT5M}", initialDelayString = "${app.day-bookends.first:PT2M}")
+    public void writeDue() {
+        if (!enabled) {
+            return;
+        }
+        Instant now = Instant.now();
+        List<UUID> athletes = active.findEngagedSince(now.minus(ACTIVE_WINDOW),
+                java.time.LocalDate.now(java.time.ZoneOffset.UTC).minusDays(ACTIVE_WINDOW.toDays() + 1));
+        for (UUID athlete : athletes) {
+            try {
+                writeDueFor(athlete);
+            } catch (RuntimeException failed) {
+                log.warn("The day message for one athlete failed: {}", failed.toString());
+            }
+        }
+    }
+
+    /** Il messaggio di quest'ora per un atleta, se c'è e non è ancora scritto; se l'ha scritto. */
+    boolean writeDueFor(UUID userId) {
+        AthleteNow now = clock.now(userId);
+        Moment moment = momentAt(now.time());
+        return moment != null && write(userId, now, moment);
+    }
+
+    /**
+     * Il check-up arrivato dopo l'apertura: il coach risponde con quello che ci ha letto («Se ha fatto il check-up, risponde anche
+     * in base a quello»). Prima delle 8 l'apertura lo legge da sé; dopo le 20 lo legge la chiusura.
+     */
+    @Async
+    @TransactionalEventListener(fallbackExecution = true)
+    public void onCheckUp(DailyCheckInService.DailyCheckInSaved saved) {
+        if (!enabled || saved == null || saved.userId() == null) {
+            return;
+        }
+        UUID userId = saved.userId();
+        AthleteNow now = clock.now(userId);
+        if (!now.time().isBefore(CLOSES_AT)
+                || !claims.taken(userId, CoachNudges.Kind.DAY_OPEN.name(), now.today().toString())) {
+            return;
+        }
+        write(userId, now, Moment.CHECKUP);
+    }
+
+    /** Scrive il messaggio una volta per giorno: prende il motivo, chiede il testo, e se il testo non c'è lascia il motivo. */
+    boolean write(UUID userId, AthleteNow now, Moment moment) {
+        String day = now.today().toString();
+        if (!claims.claim(userId, moment.kind.name(), day)) {
+            return false;
+        }
+        boolean written = false;
+        try {
+            Optional<String> text = coach.writeForTheChat(userId, moment.feature, rulesFor(userId, moment),
+                    contextFor(userId, now));
+            if (text.isPresent() && !text.get().isBlank()) {
+                chat.fromTheCoach(userId, text.get().strip(), List.of(), null);
+                written = true;
+            }
+        } finally {
+            if (!written) {
+                claims.release(userId, moment.kind.name(), day);
+            }
+        }
+        return written;
+    }
+
+    /**
+     * Le regole del messaggio e il tono scelto dall'atleta (09/11, Luca: «il tono deve adattarsi al tono del coach scelto»):
+     * quello del coach per tutto, e quello dell'alimentazione dove si parla di cibo, come nei riquadri della home.
+     */
+    String rulesFor(UUID userId, Moment moment) {
+        var tones = users.getCoachTones(userId);
+        return moment.rules + "\n\n" + tones.coach().instruction()
+                + "\nWhen you speak about food and intake, use this tone instead:\n" + tones.nutrition().instruction() + "\n";
+    }
+
+    /** Il momento, se il check-up di oggi c'è, e quello che il coach della chat sa dell'atleta. */
+    String contextFor(UUID userId, AthleteNow now) {
+        String weekday = now.today().getDayOfWeek().getDisplayName(TextStyle.FULL, Locale.ENGLISH);
+        boolean checkedIn = checkIns.today(userId).isPresent();
+        return "NOW: " + weekday + " " + now.today() + ", " + now.time() + "\n"
+                + "CHECK-UP TODAY: " + (checkedIn ? "yes" : "no") + "\n\n"
+                + chat.measuredFactsFor(userId, now) + "\n"
+                + chat.athleteDataFor(userId, now, chat.summaryFor(userId));
+    }
+}
