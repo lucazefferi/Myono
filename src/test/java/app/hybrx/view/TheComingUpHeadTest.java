@@ -208,7 +208,7 @@ class TheComingUpHeadTest {
     }
 
     @Test
-    @DisplayName("le carte sotto la testata: 16 per lato, il nome a 0,92 em; la testata col titolo a 24")
+    @DisplayName("le carte sotto la testata: 16 per lato, il nome a 28 per tutte; la testata col titolo a 24")
     void theCardsBelowAreALittleSmaller() throws IOException {
         Cascade css = Cascade.app();
         for (List<Cascade.El> chain : List.of(card("a.card.next-planned.week-plan.checkup-card"),
@@ -222,7 +222,9 @@ class TheComingUpHeadTest {
             List<Cascade.El> title = new java.util.ArrayList<>(chain);
             title.add(Cascade.El.of("div.card-head"));
             title.add(Cascade.El.of("h3.next-planned-title"));
-            assertThat(css.winner(title, "font-size", Cascade.Context.PHONE).value()).isEqualTo(".92em");
+            // Era 0,92 em, «un pelino più piccole» (02/11); dal 09/11 la stessa misura per tutte, grande (Luca: «stesse dimensioni
+            // del font per il titolo di tutte le card»). La misura per tipo di carta la tiene TheDisciplineIsBigTest.
+            assertThat(css.winner(title, "font-size", Cascade.Context.PHONE).value()).isEqualTo("28px");
         }
         List<Cascade.El> head = Cascade.chain("html", "body", "main.app-shell", BOX,
                 "div.card.next-planned.week-plan.coming-up", "div.card-head", "h2.next-planned-title");

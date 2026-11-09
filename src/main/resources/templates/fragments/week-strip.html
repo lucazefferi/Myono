@@ -275,12 +275,16 @@
                 <span th:unless="${raceCard.isToday()}" th:text="#{event.away.ahead(${raceCard.days()})}">in 1 day</span>
             </span>
         </span>
-        <h3 class="next-planned-title" th:text="${raceCard.title()}">10k Sestri Levante</h3>
-        <!--/* Disciplina, ora, durata prevista: quello che c'e', separati dal punto che scrive il foglio di stile. La disciplina
-             col nome corto (03/10): «Trail running» e «Gare a ostacoli (OCR)» tagliavano la durata a 390. */-->
+        <!--/* «GARA CORSA», «GARA HYROX» GRANDE, E IL NOME SOTTO (09/11, Luca: «per i test e per le gare metti "test corsa" "test
+             forza" "test nuoto" "gara corsa" "gara Hyrox"», in minuscolo con l'iniziale maiuscola): come la disciplina di una
+             seduta, si legge in un video girato in mano. Una frase intera per disciplina (race.card.name.*), perche' in
+             inglese l'ordine cambia («Running race»). Il nome della gara scende dove la seduta ha la sua scheda. */-->
+        <h3 class="next-planned-title is-big"
+            th:text="${raceCard.sportSuffix() != null} ? #{'race.card.name.' + ${raceCard.sportSuffix()}} : #{race.card.name}">Gara corsa</h3>
+        <span class="race-card-name" th:text="${raceCard.title()}">10k Sestri Levante</span>
+        <!--/* Ora e durata prevista: quello che c'e', separati dal punto che scrive il foglio di stile. La disciplina e' nel
+             titolo dal 09/11. */-->
         <span class="race-card-facts">
-            <span th:if="${raceCard.sportSuffix() != null}"
-                  th:text="#{'sport.short.' + ${raceCard.sportSuffix()}}">Running</span>
             <span th:if="${raceCard.startsAt() != null}"
                   th:text="#{next.planned.at(${raceCard.startsAtLabel()})}">at 9:30</span>
             <span th:if="${raceCard.expectedMinutes() != null}"
@@ -321,10 +325,11 @@
                 <span th:unless="${testCard.isToday()}" th:text="#{event.away.ahead(${testCard.days()})}">in 1 day</span>
             </span>
         </span>
-        <h3 class="next-planned-title" th:text="${testCard.title()}">5 km test</h3>
+        <!--/* «Test corsa», «Test forza», «Test nuoto» grande, e il nome del test sotto (09/11, come la gara qui sopra). */-->
+        <h3 class="next-planned-title is-big"
+            th:text="${testCard.sportSuffix() != null} ? #{'test.card.name.' + ${testCard.sportSuffix()}} : #{test.card.name}">Test corsa</h3>
+        <span class="race-card-name" th:text="${testCard.title()}">5 km test</span>
         <span class="race-card-facts">
-            <span th:if="${testCard.sportSuffix() != null}"
-                  th:text="#{'sport.short.' + ${testCard.sportSuffix()}}">Running</span>
             <span th:if="${testCard.startsAt() != null}"
                   th:text="#{next.planned.at(${testCard.startsAtLabel()})}">at 18:30</span>
         </span>
@@ -532,10 +537,19 @@
                               th:text="${lead} ? ${plan.dayName(#locale)} : ${plan.dayName(#locale)} + ' ' + ${plan.dayLabel()}">Thursday 14/08</span>
                     </span>
                 </span>
-                <!--/* Il nome: la disciplina e, se il programma ne ha scritto uno, il tipo («Corsa · Lungo»). */-->
-                <h3 class="next-planned-title"><span
+                <!--/* Il nome: la disciplina e, se il programma ne ha scritto uno, il tipo («Corsa · Lungo»).
+                     IN «IN PROGRAMMA» LA DISCIPLINA E' GRANDE, CON LA SUA SAGOMA (09/11, Luca, scegliendo il mock B: «voglio che la
+                     disciplina degli allenamenti in programma sia scritta bella grande, devi girare POV e si deve vedere bene [...]
+                     immediatamente comprensibile», e poi «in minuscolo con iniziale maiuscola»). Il tipo scende nella riga
+                     sotto, perche' il nome resti uno solo e grande; sotto la settimana la carta resta com'era. */-->
+                <h3 class="next-planned-title" th:classappend="${lead} ? 'is-big'"><th:block th:if="${lead}"
+                    th:with="sagoma=${booked.sportSuffix() == 'training' ? 'session' : 'sport-' + booked.sportSuffix()}"><span
+                    class="next-planned-sport" aria-hidden="true"
+                    th:insert="~{fragments/icons :: icon(${sagoma})}"></span></th:block><span
                     th:text="(${booked.ownName()} ?: #{'sport.' + ${booked.sportSuffix()}})">Running</span><th:block
-                    th:if="${booked.kindKey() != null}"> · <span th:text="#{${booked.kindKey()}}">Ripetute</span></th:block></h3>
+                    th:if="${!lead and booked.kindKey() != null}"> · <span th:text="#{${booked.kindKey()}}">Ripetute</span></th:block></h3>
+                <span class="next-planned-kind" th:if="${lead and booked.kindKey() != null}"
+                      th:text="#{${booked.kindKey()}}">Ripetute</span>
                 <!--/* LA SCHEDA, SOTTO IL TITOLO E FUORI DALLA PIEGA (Luca, 06/10, sul mock: «voglio vedere che scheda ho
                      oggi»): si legge a carta chiusa e porta alla scheda. Dal 12/10 col nome del suo sport: «Scheda», «WOD», «Circuito»,
                      «Attività» (SportType.planNoun). Il conto degli esercizi quando la home ha letto le

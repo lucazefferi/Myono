@@ -714,6 +714,10 @@ informativo senza vendor lock-in.
 > **[v4.427] (2026-11-04)** **«Riorganizza la settimana» sposta anche i test segnati** che la richiesta nomina («test corsa
 > sabato»): l'anteprima li mostra con l'orologio dei test, e «Applica» sposta la data, con la seduta del test se c'è. Fino ad
 > allora si spostavano solo le sedute, e il test restava dov'era in Home e nel calendario (`docs/DECISIONI.md`, 2026-11-04 (29)).
+> **[v4.522] (2026-11-09)** **In «In programma» la disciplina si legge da lontano**: il nome della seduta è grande, con la
+> sagoma della disciplina davanti, e il tipo sotto; le carte di test e gara dicono in grande «Test corsa», «Test forza», «Gara
+> Hyrox», con il nome del test o della gara nella riga sotto; e tutte le carte, check-up e risultato compresi, hanno il titolo
+> della stessa misura (`docs/DECISIONI.md`, 2026-11-09 (13)).
 > **[v4.521] (2026-11-09)** **La barra in basso cambia pagina più in fretta**: Home, Calendario e Chat arrivano senza
 > ricaricare da ogni pagina che ha la barra (prima solo fra loro: da Alimentazione o dallo Storico la Home si ricaricava
 > intera), la pagina preparata è già pronta da disegnare, resta fresca finché si usa l'app, e l'entrata di lato dura 240 ms invece
