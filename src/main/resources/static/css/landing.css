@@ -144,22 +144,6 @@ section[id] { scroll-margin-top: 88px; }
 }
 .lp-head--center .lp-lead { margin-inline: auto; }
 
-/* Il titolo con il suo disegno accanto, a destra: il calendario del problema. Niente alone attorno
-   al disegno (28/10, «elimina tutti gli effetti glow»): il tratto nell'accento basta. */
-.lp-title-row {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 24px;
-}
-.lp-title-row h2 { margin: 0; }
-.lp-title-icon {
-  flex: none;
-  width: clamp(64px, 9vw, 96px);
-  height: auto;
-  color: var(--accent);
-}
-
 /* ---------- i bottoni ---------- */
 /*
   In grassetto e con un alone neon (Luca, 08/11: «Cta grassettate con alone neon»): sono le due eccezioni della vetrina
@@ -413,9 +397,10 @@ p.lp-signout {
 /* Il marchio dell'hero: un'immagine, quindi si da' l'altezza e la larghezza segue da se'. */
 .lp-hero__brand { margin: 0; }
 .lp-hero__brand .logo-mark { height: clamp(46px, 8.2vw, 78px); }
-/* La riga sotto: le stesse maiuscole spaziate dell'artwork, ma testo, quindi traducibile. */
+/* La riga sotto: le stesse maiuscole spaziate dell'artwork, ma testo, quindi traducibile. Attaccata al marchio, come la sua
+   firma (Luca, 09/11: «Troppa distanza qua»; erano 24 punti sul telefono e 16 sul computer). */
 .lp-hero__tagline {
-  margin-top: 16px;
+  margin-top: 8px;
   font-family: var(--cond);
   font-size: clamp(11px, 1.5vw, 13px);
   letter-spacing: 3px;
@@ -719,7 +704,6 @@ html.lp-js .lp-device { --sw: min(300px, calc((100svh - 150px) / 2.24)); }
     padding-bottom: 32px;
   }
   .lp-film__copy .lp-badge { align-self: flex-start; margin-bottom: 32px; }
-  .lp-film__copy .lp-hero__tagline { margin-top: 24px; }
   .lp-film__copy .lp-hero__title { margin-top: 32px; }
   .lp-film__copy .lp-hero__actions { margin-top: 40px; }
   .lp-film__copy .lp-hero__note { margin-top: 24px; }
@@ -734,7 +718,6 @@ html.lp-js .lp-device { --sw: min(300px, calc((100svh - 150px) / 2.24)); }
   .lp-film__copy { min-height: calc(100vh - 88px); min-height: calc(100svh - 88px); padding-bottom: 16px; }
   .lp-film__copy .lp-badge { margin-bottom: 16px; }
   .lp-hero__brand .logo-mark { height: 40px; }
-  .lp-film__copy .lp-hero__tagline { margin-top: 16px; }
   .lp-film__copy .lp-hero__title { margin-top: 16px; font-size: 28px; }
   .lp-film__copy .lp-hero__sub { margin-top: 8px; font-size: 16px; }
   .lp-film__copy .lp-hero__actions { margin-top: 24px; gap: 8px; }
