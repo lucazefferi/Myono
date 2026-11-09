@@ -345,6 +345,11 @@ for (const platform of platforms) {
     await replace('android/app/src/main/AndroidManifest.xml', 'android:allowBackup="true"', 'android:allowBackup="false" android:usesCleartextTraffic="false"');
     await configureAndroidDataExtraction('android/app/src/main/AndroidManifest.xml');
     await configureAndroidMainActivity();
+    // Sempre in verticale (Luca, 09/11: «Blocca verticale non attivare rotazione schermo»): le pagine sono disegnate per il
+    // telefono in piedi, e girato la barra in basso, i fogli e la corsa dal vivo si stringevano in una striscia. Su un
+    // telefono vale sempre; da Android 16 i tablet (600 dp e oltre) possono ignorarlo, e li' va bene che girino.
+    await replace('android/app/src/main/AndroidManifest.xml', 'android:name=".MainActivity"',
+      'android:name=".MainActivity"\n            android:screenOrientation="portrait"');
     await configureAndroidIcon();
     await configureAndroidRelease('android/app/build.gradle', process.env);
   } else {
@@ -379,6 +384,9 @@ for (const platform of platforms) {
     // l'app dichiarava solo l'inglese. Con l'italiano, su un telefono in italiano i menu e le finestre di sistema sono in
     // italiano; le frasi dei permessi qui sopra lo sono da it.lproj (configureIosItalian).
     info.CFBundleLocalizations = ['en', 'it'];
+    // Sempre in verticale sull'iPhone, come su Android (09/11). L'iPad resta libero di girare: un'app per iPad che non gira
+    // deve chiedere lo schermo intero (UIRequiresFullScreen) e rinunciare alle finestre affiancate, e non e' stato chiesto.
+    info.UISupportedInterfaceOrientations = ['UIInterfaceOrientationPortrait'];
     await writeFile(plistPath, plist.build(info) + '\n');
     await configureIosItalian();
     const entitlements = { 'com.apple.developer.healthkit': true };
