@@ -31,7 +31,7 @@ import app.hybrx.repository.ChatRepository;
  * chiudere fermava ogni proposta nuova per 24 ore.
  *
  * <p>Quindi: una proposta dopo la quale il coach ha già scritto altro lascia il posto alla nuova. Due proposte nello
- * stesso giro del modello no: lì la prima non è ancora stata detta, e un «sì» deve valere per una cosa sola.
+ * stesso giro del modello, invece, vanno insieme in un pacchetto con un sì solo: {@code TwoActionsTogetherTest}.
  */
 class AnOldProposalDoesNotBlockTheNextTest {
 
@@ -79,19 +79,6 @@ class AnOldProposalDoesNotBlockTheNextTest {
 
         CoachPendingActions.Proposed proposed = pending.propose(athlete, conversationId, "EVENT_REMOVE", "{\"b\":2}", NEW,
                 proposedAt.plusSeconds(900));
-
-        assertThat(proposed.stored()).isFalse();
-        assertThat(proposed.pending().summary()).isEqualTo(OLD);
-    }
-
-    @Test
-    @DisplayName("due proposte nello stesso giro del modello: la seconda non sostituisce la prima, non ancora detta")
-    void twoInOneTurnKeepTheFirst() {
-        // L'ultima del coach è del giro di prima: la proposta di adesso non è ancora stata scritta da nessuna parte.
-        openWith(coach("Come stai oggi?", proposedAt.minusSeconds(300)));
-
-        CoachPendingActions.Proposed proposed = pending.propose(athlete, conversationId, "EVENT_REMOVE", "{\"b\":2}", NEW,
-                proposedAt.plusSeconds(2));
 
         assertThat(proposed.stored()).isFalse();
         assertThat(proposed.pending().summary()).isEqualTo(OLD);

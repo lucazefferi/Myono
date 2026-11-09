@@ -66,6 +66,8 @@ class CoachOperationsTest {
     private CoachGestures gestures;
 
     @SuppressWarnings("unchecked")
+    private app.hybrx.repository.ChatMessageRepository chatMessages;
+
     @BeforeEach
     void setUp() {
         conversations = mock(ChatRepository.class);
@@ -99,7 +101,8 @@ class CoachOperationsTest {
         when(conversations.findByIdAndUserId(conversationId, athlete))
                 .thenReturn(java.util.Optional.of(conversation));
 
-        CoachPendingActions pending = new CoachPendingActions(conversations, org.mockito.Mockito.mock(app.hybrx.repository.ChatMessageRepository.class));
+        chatMessages = org.mockito.Mockito.mock(app.hybrx.repository.ChatMessageRepository.class);
+        CoachPendingActions pending = new CoachPendingActions(conversations, chatMessages);
         operations = new CoachOperations(
                 conversations,
                 pending,
@@ -275,6 +278,13 @@ class CoachOperationsTest {
                 List.of("MARATHON"), null, null,
                 context("Imposta la maratona come obiettivo."));
         String firstSummary = (String) first.get("summary");
+        // Fra i due turni il server ha scritto la domanda della proposta: è lei l'ultima cosa detta, e aspetta il sì.
+        app.hybrx.model.ChatMessage asked = new app.hybrx.model.ChatMessage(java.util.UUID.randomUUID(), conversationId,
+                athlete, app.hybrx.model.ChatMessage.Role.ASSISTANT, "Riepilogo:\n\n" + firstSummary + "\n\nConfermi?");
+        org.springframework.test.util.ReflectionTestUtils.setField(asked, "createdAt",
+                conversation.getPendingActionCreatedAt().plusSeconds(1));
+        when(chatMessages.findByConversationIdAndUserIdOrderByCreatedAtDesc(eq(conversationId), eq(athlete), any()))
+                .thenReturn(List.of(asked));
 
         Map<String, Object> second = operations.proposeGoalChanges(
                 List.of("RUN_5K"), null, null,
@@ -343,6 +353,56 @@ class CoachOperationsTest {
         assertThat(applied).containsEntry("status", "applied").containsEntry("action", "session_cancelled");
         verify(planned).skip(athlete, gym);
         verify(planned, never()).remove(any(), any());
+    }
+
+    /**
+     * Due azioni chieste insieme, con un sì (09/11, Luca: «Deve poter eseguire doppie azioni assieme»): le due proposte dello
+     * stesso giro vanno in un pacchetto, e il sì le applica tutte e due; il pacchetto si chiude.
+     */
+    @Test
+    @DisplayName("due sedute tolte nello stesso giro: un pacchetto, e il sì le toglie tutte e due")
+    void twoActionsTogetherWithOneYes() {
+        java.util.UUID gym = java.util.UUID.randomUUID();
+        java.util.UUID run = java.util.UUID.randomUUID();
+        when(planned.plannedBetween(athlete, MON, NEXT_SUN)).thenReturn(List.of(
+                weekSession(gym, SportType.STRENGTH, TODAY), weekSession(run, SportType.RUNNING, TODAY.plusDays(1))));
+
+        operations.proposePlannedSessionChange("CANCEL", gym.toString(), null, null, null,
+                context("Togli la palestra di oggi e la corsa di domani"));
+        Map<String, Object> second = operations.proposePlannedSessionChange("CANCEL", run.toString(), null, null, null,
+                context("Togli la palestra di oggi e la corsa di domani"));
+
+        assertThat(second).containsEntry("status", "confirmation_required");
+        assertThat(conversation.getPendingActionType()).isEqualTo(CoachPendingActions.TOGETHER);
+        assertThat(conversation.getPendingActionSummary()).startsWith("1. ").contains("\n2. ");
+        verify(planned, never()).skip(any(), any());
+
+        Map<String, Object> applied = operations.confirmPendingChange(context("Sì"));
+
+        assertThat(applied).containsEntry("status", "applied").containsEntry("action", "actions_together")
+                .containsEntry("count", 2);
+        verify(planned).skip(athlete, gym);
+        verify(planned).skip(athlete, run);
+        assertThat(conversation.getPendingActionType()).as("il pacchetto è chiuso").isNull();
+    }
+
+    /** E se una delle due non si può più fare, non si applica niente, e la risposta dice quale. */
+    @Test
+    @DisplayName("una delle due non si può più fare: niente applicato, e la risposta la nomina")
+    void oneThatCannotBeDoneStopsThemAll() {
+        java.util.UUID gym = java.util.UUID.randomUUID();
+        java.util.UUID run = java.util.UUID.randomUUID();
+        when(planned.plannedBetween(athlete, MON, NEXT_SUN)).thenReturn(List.of(
+                weekSession(gym, SportType.STRENGTH, TODAY), weekSession(run, SportType.RUNNING, TODAY.plusDays(1))));
+        operations.proposePlannedSessionChange("CANCEL", gym.toString(), null, null, null, context("Togli tutte e due"));
+        operations.proposePlannedSessionChange("CANCEL", run.toString(), null, null, null, context("Togli tutte e due"));
+        // Fra la proposta e il sì la corsa è sparita (tolta da un'altra pagina).
+        when(planned.plannedBetween(athlete, MON, NEXT_SUN)).thenReturn(List.of(weekSession(gym, SportType.STRENGTH, TODAY)));
+
+        Map<String, Object> refused = operations.confirmPendingChange(context("Sì"));
+
+        assertThat(refused.get("status")).isNotEqualTo("applied");
+        assertThat(refused.get("step").toString()).as("quale delle due l'ha fermato").contains("2").isNotBlank();
     }
 
     @Test

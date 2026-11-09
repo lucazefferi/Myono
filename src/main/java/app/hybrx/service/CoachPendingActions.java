@@ -2,7 +2,10 @@ package app.hybrx.service;
 
 import java.time.Duration;
 import java.time.Instant;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Optional;
+import java.util.Set;
 import java.util.UUID;
 
 import org.springframework.data.domain.PageRequest;
@@ -13,6 +16,8 @@ import app.hybrx.model.ChatConversation;
 import app.hybrx.model.ChatMessage;
 import app.hybrx.repository.ChatMessageRepository;
 import app.hybrx.repository.ChatRepository;
+import tools.jackson.core.type.TypeReference;
+import tools.jackson.databind.ObjectMapper;
 
 /**
  * Durable proposal state for operational coach tools.
@@ -22,11 +27,36 @@ import app.hybrx.repository.ChatRepository;
  * first. <b>Una proposta che il coach ha lasciato indietro invece cede il posto</b> (09/11, {@link #passedOver}): dopo
  * un'altra risposta del coach la chat non le mette più i bottoni, e lasciata viva fermava ogni proposta nuova per 24 ore
  * - «risulta ancora in sospeso una proposta precedente», su una proposta che Luca non vedeva e non poteva chiudere.
+ *
+ * <p><b>E più proposte dello stesso giro del modello sono un pacchetto</b> (09/11, Luca: <i>«Deve poter eseguire doppie
+ * azioni assieme»</i>): {@link #TOGETHER}, con i riepiloghi numerati e un sì solo, che le applica tutte o nessuna
+ * ({@code CoachOperations.confirmPendingChange}). Il sì vale ancora per una cosa sola: il pacchetto.
  */
 @Service
 public class CoachPendingActions {
 
     static final Duration LIFETIME = Duration.ofHours(24);
+
+    /** Il tipo di un pacchetto di proposte dello stesso giro, confermate con un sì (09/11). */
+    public static final String TOGETHER = "ACTIONS_TOGETHER";
+
+    /** Quante proposte al più in un pacchetto: oltre, un riepilogo non si legge più prima di dire sì. */
+    static final int MOST_TOGETHER = 5;
+
+    /**
+     * Le proposte che non entrano in un pacchetto, né come prima né come seconda: quelle che chiedono una risposta loro
+     * (il numero di un dolore, le due strade, l'allenamento di una foto e la sua lettura), la settimana riorganizzata, che
+     * si disegna con le sue frecce e ha il suo annulla, e la nota riscritta, che scrive dopo il commit.
+     */
+    private static final Set<String> ALONE = Set.of(CoachOperations.PAIN_RATE, CoachOperations.PAIN_CHOICE,
+            CoachOperations.WORKOUT_PHOTO, CoachOperations.WORKOUT_PHOTO_CHOICE, CoachOperations.WEEK_REARRANGE,
+            CoachOperations.NOTE_REWRITE);
+
+    private static final ObjectMapper JSON = new ObjectMapper();
+
+    /** Una proposta dentro a un pacchetto: il suo tipo, il suo contenuto e il suo riepilogo, come se fosse sola. */
+    public record Part(String type, String payload, String summary) {
+    }
 
     private final ChatRepository conversations;
     private final ChatMessageRepository messages;
@@ -70,13 +100,30 @@ public class CoachPendingActions {
         if (proposal == null || proposal.summary() == null || proposal.summary().isBlank() || proposal.createdAt() == null) {
             return false;
         }
-        return messages.findByConversationIdAndUserIdOrderByCreatedAtDesc(conversationId, userId,
-                        PageRequest.of(0, LOOK_BACK)).stream()
-                .filter(said -> said.getRole() == ChatMessage.Role.ASSISTANT)
-                .findFirst()
+        return lastCoachWord(userId, conversationId)
                 .map(last -> last.getCreatedAt() != null && last.getCreatedAt().isAfter(proposal.createdAt())
                         && (last.getContent() == null || !last.getContent().contains(proposal.summary())))
                 .orElse(false);
+    }
+
+    /**
+     * Se la proposta non è ancora stata detta: il coach non ha scritto niente dopo di lei. È il giro del modello in cui è
+     * nata - o la domanda del server che arriva subito dopo - e una proposta nuova in questo momento le si aggiunge.
+     */
+    boolean unsaid(UUID userId, UUID conversationId, Pending proposal) {
+        if (proposal == null || proposal.createdAt() == null) {
+            return false;
+        }
+        return lastCoachWord(userId, conversationId)
+                .map(last -> last.getCreatedAt() == null || !last.getCreatedAt().isAfter(proposal.createdAt()))
+                .orElse(true);
+    }
+
+    private Optional<ChatMessage> lastCoachWord(UUID userId, UUID conversationId) {
+        return messages.findByConversationIdAndUserIdOrderByCreatedAtDesc(conversationId, userId,
+                        PageRequest.of(0, LOOK_BACK)).stream()
+                .filter(said -> said.getRole() == ChatMessage.Role.ASSISTANT)
+                .findFirst();
     }
 
     /** Quanti messaggi si leggono per trovare l'ultimo del coach: il suo, e la domanda dell'atleta prima. */
@@ -103,6 +150,9 @@ public class CoachPendingActions {
                         "Coach action executed outside its athlete conversation"));
         if (conversation.hasActivePendingAction(now, LIFETIME)) {
             Pending live = Pending.of(conversation);
+            if (unsaid(userId, conversationId, live) && !ALONE.contains(live.type()) && !ALONE.contains(type)) {
+                return together(conversation, live, new Part(type, payload, summary));
+            }
             if (!passedOver(userId, conversationId, live)) {
                 return new Proposed(false, live);
             }
@@ -110,6 +160,43 @@ public class CoachPendingActions {
         conversation.clearPendingAction();
         conversation.proposeAction(type, payload, summary, now);
         return new Proposed(true, Pending.of(conversation));
+    }
+
+    /**
+     * La proposta nuova aggiunta a quella non ancora detta: un pacchetto, con i riepiloghi numerati e il momento della
+     * prima. La stessa proposta chiamata due volte resta una; oltre {@link #MOST_TOGETHER} la nuova aspetta.
+     */
+    private Proposed together(ChatConversation conversation, Pending live, Part added) {
+        List<Part> parts = new ArrayList<>(partsOf(live));
+        boolean again = parts.stream().anyMatch(part -> part.type().equals(added.type())
+                && part.payload().equals(added.payload()));
+        if (again) {
+            return new Proposed(true, live);
+        }
+        if (parts.size() >= MOST_TOGETHER) {
+            return new Proposed(false, live);
+        }
+        parts.add(added);
+        StringBuilder summary = new StringBuilder();
+        for (int i = 0; i < parts.size(); i++) {
+            summary.append(i == 0 ? "" : "\n").append(i + 1).append(". ").append(parts.get(i).summary());
+        }
+        conversation.clearPendingAction();
+        conversation.proposeAction(TOGETHER, JSON.writeValueAsString(parts), summary.toString(), live.createdAt());
+        return new Proposed(true, Pending.of(conversation));
+    }
+
+    /** Le proposte di un pacchetto, nell'ordine in cui sono nate; una proposta sola è un pacchetto di una. */
+    public static List<Part> partsOf(Pending proposal) {
+        if (!TOGETHER.equals(proposal.type())) {
+            return List.of(new Part(proposal.type(), proposal.payload(), proposal.summary()));
+        }
+        return partsOf(proposal.payload());
+    }
+
+    /** Le proposte scritte nel contenuto di un pacchetto. */
+    static List<Part> partsOf(String payload) {
+        return JSON.readValue(payload, new TypeReference<List<Part>>() { });
     }
 
     /**

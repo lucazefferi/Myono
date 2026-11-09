@@ -349,12 +349,19 @@ public class CoachActionTurns {
             // Un dispositivo è arrivato fra la domanda e il «sì»: vince lui (10/10), e lo si dice.
             return new ResolvedAction(message(userId, "chat.action.workoutAlreadyRecorded"), List.of(AppSection.HISTORY));
         }
+        if (!"applied".equals(status) && result.get("step") != null) {
+            // Un pacchetto (09/11): non si è applicato niente, e si dice quale proposta l'ha fermato.
+            return new ResolvedAction(message(userId, "chat.action.togetherNotApplied", result.get("step")), List.of());
+        }
         if (!"applied".equals(status)) {
             return new ResolvedAction(message(userId, "chat.action.notApplied"), List.of());
         }
 
         String action = String.valueOf(result.get("action"));
         return switch (action) {
+            // Più azioni con un sì (09/11): «Fatto, tutte e 2:» e i riepiloghi.
+            case "actions_together" -> new ResolvedAction(message(userId, "chat.action.togetherApplied",
+                    result.get("count"), result.get("summary")), List.of());
             case "goals_updated" -> new ResolvedAction(
                     message(userId, "chat.action.goalsApplied"), List.of(AppSection.GOALS));
             case "gym_plans_created" -> new ResolvedAction(

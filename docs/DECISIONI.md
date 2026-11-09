@@ -184,6 +184,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-11-07 (29) — Un dolore detto passato chiude le note su di lui: dal check-up, dalla X, dal coach, da un infortunio guarito e dalle parole in chat
 - 2026-11-08 (1) — Le note già superate si riuniscono di notte, una volta per atleta, comprese quelle chieste dall'atleta
 - 2026-11-09 (4) — Una proposta del coach lasciata indietro cede il posto alla prossima, invece di fermarla per 24 ore
+- 2026-11-09 (6) — Più azioni del coach con un sì solo: un pacchetto, applicato tutto o niente
 
 ### Allenamenti, schede, programmi, calendario e percorso dell'atleta
 
@@ -42134,6 +42135,37 @@ test (gare, interventi, altro).
 Provato, viste rosse: `TheWeekRequestIsReadInAClosedListTest.aTestIsMovedToo` e `TheReplanSheetRendersTest.aTestMoves`
 (rosse senza la lettura dei test e senza il campo nascosto). Sul banco, con il modello finto che risponde «T1 a sabato»: il
 test di giovedì passa a sabato nell'anteprima, «Applica» scrive sabato 7 nel database, e la carta del test in Home dice «7 NOV».
+## 2026-11-09 (6) — Più azioni del coach con un sì solo: un pacchetto, applicato tutto o niente
+
+Luca, 09/11, dopo la proposta bloccata (2026-11-09 (4)): *«Deve poter eseguire doppie azioni assieme»*. Togliere il test di
+domani e spostare la palestra, chiesti in una frase, erano due proposte: la seconda dello stesso giro del modello tornava
+indietro (`pending_proposal_exists`), perché una conversazione ha una proposta sola e un «sì» deve valere per una cosa sola.
+
+**Il pacchetto.** Le proposte nate nello stesso giro del modello - prima che il coach abbia scritto qualcosa dopo la
+prima (`CoachPendingActions.unsaid`) - vanno insieme in `ACTIONS_TOGETHER`: il contenuto è l'elenco delle proposte, ognuna
+con il suo tipo, il suo contenuto e il suo riepilogo, e il riepilogo è la loro lista numerata. Il sì vale ancora per una
+cosa sola, il pacchetto, con i bottoni di sempre. Al più cinque (`MOST_TOGETHER`): oltre, un riepilogo non si legge più
+prima di dire sì. La stessa proposta chiamata due volte resta una. Il prompt della chat lo dice al modello: una chiamata
+per ogni modifica, nello stesso giro, mai una alla volta.
+
+**Tutto o niente.** `CoachOperations.confirmPendingChange` applica le proposte del pacchetto nell'ordine in cui sono nate,
+ognuna con la sua strada di sempre e i suoi controlli (`applyOne`, lo stesso `switch` di prima); la prima che non si può
+applicare segna la transazione da annullare, e torna indietro anche quello che le altre avevano scritto. La risposta dice
+quale l'ha fermato («Non ho applicato niente: questa non si può più fare…»), e se tutte passano «Fatto, tutte e N:» con la
+lista.
+
+**Deliberatamente fuori dal pacchetto** (`CoachPendingActions.ALONE`): le proposte che chiedono una risposta loro (il numero
+di un dolore, le due strade di un dolore forte, l'allenamento di una foto e la sua lettura), la settimana riorganizzata, che
+si disegna con le sue frecce e ha il suo annulla, e la nota riscritta, che scrive dopo il commit. Con una di queste, la
+seconda proposta aspetta come prima. E una proposta già detta, che aspetta il sì, non cresce: una cosa chiesta dopo è una
+proposta nuova, e quella vecchia lasciata indietro cede il posto (2026-11-09 (4)). La risposta dopo il sì non porta i
+bottoni delle pagine che una proposta sola porterebbe (il foglio di una data, la pagina dello storico): dice la lista.
+
+Provato: `TwoActionsTogetherTest` e `CoachOperationsTest.twoActionsTogetherWithOneYes` /
+`oneThatCannotBeDoneStopsThemAll`, rosse senza il pacchetto; `TwoActionsAreAllOrNothingIT` sul bottone «Sì» e su
+PostgreSQL: due gare segnate tutte e due, e con la seconda impossibile nessuna - rossa togliendo l'annullamento della
+transazione, con la prima gara rimasta scritta.
+
 ## 2026-11-09 (5) — Il manifest con l'impronta nel nome: l'app installata dal browser prende il nome e le icone nuove
 
 Luca, 09/11, dopo il rilascio del rebranding: *«aggiorna nome e favicon della web app perché pare ancora Hybrx e favicon

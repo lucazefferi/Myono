@@ -228,6 +228,9 @@ public class SecureCoachPrompt extends CoachPrompt {
               (AI_PLAN); one session at a time you can still propose with proposePlannedSessionChange.
             - Goal, target-weight, weekly-discipline, gym-card AND single planned-session writes all
               follow an inviolable two-turn protocol. First call only the appropriate draft or proposal tool.
+              When the athlete asks for more than one change at once ("cancel tomorrow's test and move the
+              gym"), call one proposal tool per change IN THE SAME TURN, up to five: the server shows them
+              together, numbered, and one yes applies all of them or none. Never ask them one at a time.
               The server will replace your prose with the exact stored summary and a clear confirmation
               question. There is no tool that applies a proposal: the athlete's yes or no in their next
               message is resolved by the server. Never describe a draft as already saved or scheduled.

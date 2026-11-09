@@ -108,7 +108,7 @@ public class CoachOperations {
     /** Un dolore che l'atleta dice passato: la X di «Dolori e infortuni», che rimette le sedute ({@link #forgetPain}). */
     private static final String PAIN_GONE = "PAIN_GONE";
     /** Una nota riscritta, con quello che resta vero: «Modifica la nota» della pagina delle note. */
-    private static final String NOTE_REWRITE = "NOTE_REWRITE";
+    static final String NOTE_REWRITE = "NOTE_REWRITE";
     /** Il risultato di una gara corsa, o la sua correzione: il foglio del risultato. */
     private static final String RACE_RESULT = "RACE_RESULT";
     /** La pesata di oggi: «Pesati» della pagina del peso. */
@@ -744,31 +744,10 @@ public class CoachOperations {
         String summary = conversation.getPendingActionSummary();
         Map<String, Object> result;
         try {
-            result = switch (conversation.getPendingActionType()) {
-                case GOALS_UPDATE -> applyGoals(userId, conversation.getPendingActionPayload());
-                case GYM_PLAN_CREATE -> applyGymPlans(userId, conversation.getPendingActionPayload());
-                case WEEK_SESSION_EDIT ->
-                    applyWeekSessionEdit(userId, conversation.getPendingActionPayload());
-                case EVENT_CREATE ->
-                    applyAthleteEvent(userId, conversation.getPendingActionPayload());
-                case INJURY_CREATE -> applyInjury(userId, conversation.getPendingActionPayload());
-                case NOTE_CLOSE -> applyNoteClose(userId, conversation.getPendingActionPayload());
-                case LOAD_CHANGE -> applyLoadChange(userId, conversation.getPendingActionPayload());
-                case INJURY_HEAL -> applyInjuryHeal(userId, conversation.getPendingActionPayload());
-                case PAIN_GONE -> applyPainGone(userId, conversation.getPendingActionPayload());
-                case NOTE_REWRITE -> checkNoteRewrite(userId, conversation.getPendingActionPayload());
-                case RACE_RESULT -> applyRaceResult(userId, conversation.getPendingActionPayload());
-                case WEIGH_IN -> applyWeighIn(userId, conversation.getPendingActionPayload());
-                case WORKOUT_PHOTO -> applyWorkoutPhoto(userId,
-                        json.readValue(conversation.getPendingActionPayload(), WorkoutPhotoPayload.class));
-                case WEEK_REARRANGE ->
-                    applyRearrangement(userId, conversation, conversation.getPendingActionPayload(),
-                            now);
-                // Il secondo giro (04/11): date, sedute, piani, allenamenti scritti, esercizi di una scheda.
-                case String type when CoachGestures.TYPES.contains(type) ->
-                    gestures.getObject().apply(type, userId, conversation.getPendingActionPayload());
-                default -> Map.of("status", "not_applied", "reason", "unknown_action");
-            };
+            result = CoachPendingActions.TOGETHER.equals(conversation.getPendingActionType())
+                    ? applyTogether(userId, conversation, conversation.getPendingActionPayload(), now)
+                    : applyOne(conversation.getPendingActionType(), userId, conversation,
+                            conversation.getPendingActionPayload(), now);
         } catch (JacksonException corrupt) {
             result = Map.of("status", "not_applied", "reason", "invalid_stored_proposal");
         }
@@ -779,6 +758,60 @@ public class CoachOperations {
         Map<String, Object> answer = new LinkedHashMap<>(result);
         answer.put("summary", summary);
         return answer;
+    }
+
+    /** Una proposta, applicata con il suo tipo: la strada di sempre, da sola o dentro a un pacchetto. */
+    private Map<String, Object> applyOne(String type, UUID userId, ChatConversation conversation, String payload,
+            Instant now) throws JacksonException {
+        return switch (type) {
+            case GOALS_UPDATE -> applyGoals(userId, payload);
+            case GYM_PLAN_CREATE -> applyGymPlans(userId, payload);
+            case WEEK_SESSION_EDIT ->
+                applyWeekSessionEdit(userId, payload);
+            case EVENT_CREATE ->
+                applyAthleteEvent(userId, payload);
+            case INJURY_CREATE -> applyInjury(userId, payload);
+            case NOTE_CLOSE -> applyNoteClose(userId, payload);
+            case LOAD_CHANGE -> applyLoadChange(userId, payload);
+            case INJURY_HEAL -> applyInjuryHeal(userId, payload);
+            case PAIN_GONE -> applyPainGone(userId, payload);
+            case NOTE_REWRITE -> checkNoteRewrite(userId, payload);
+            case RACE_RESULT -> applyRaceResult(userId, payload);
+            case WEIGH_IN -> applyWeighIn(userId, payload);
+            case WORKOUT_PHOTO -> applyWorkoutPhoto(userId,
+                    json.readValue(payload, WorkoutPhotoPayload.class));
+            case WEEK_REARRANGE ->
+                applyRearrangement(userId, conversation, payload,
+                        now);
+            // Il secondo giro (04/11): date, sedute, piani, allenamenti scritti, esercizi di una scheda.
+            case String gesture when CoachGestures.TYPES.contains(gesture) ->
+                gestures.getObject().apply(gesture, userId, payload);
+            default -> Map.of("status", "not_applied", "reason", "unknown_action");
+        };
+    }
+
+    /**
+     * Un pacchetto di proposte dette insieme (09/11, {@link CoachPendingActions#TOGETHER}): tutte, nell'ordine in cui sono
+     * nate, o nessuna. Ognuna si ricontrolla come da sola; la prima che non si può applicare fa tornare indietro la
+     * transazione intera - anche quello che le altre avevano già scritto - e la risposta la nomina. Luca: «Deve poter
+     * eseguire doppie azioni assieme».
+     */
+    private Map<String, Object> applyTogether(UUID userId, ChatConversation conversation, String payload, Instant now)
+            throws JacksonException {
+        List<CoachPendingActions.Part> parts = CoachPendingActions.partsOf(payload);
+        for (CoachPendingActions.Part part : parts) {
+            Map<String, Object> one = applyOne(part.type(), userId, conversation, part.payload(), now);
+            if (!"applied".equals(one.get("status"))) {
+                if (org.springframework.transaction.support.TransactionSynchronizationManager.isActualTransactionActive()) {
+                    org.springframework.transaction.interceptor.TransactionAspectSupport.currentTransactionStatus()
+                            .setRollbackOnly();
+                }
+                Map<String, Object> refused = new LinkedHashMap<>(one);
+                refused.put("step", part.summary());
+                return refused;
+            }
+        }
+        return Map.of("status", "applied", "action", "actions_together", "count", parts.size());
     }
 
     /** Cancels only when the athlete's current message is an explicit refusal. */
