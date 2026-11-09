@@ -20,11 +20,11 @@
       goes under the keyboard with the bar (T7-D3, T7-D13). Not brought: the three suggested questions
       (Nuovo, T7-D10) and the summary of a proposal in a frame (the server's text as it is, T7-D12).
     */-->
+    <!--/* Piccolo, in alto a destra, e senza la riga sotto (09/11, Luca: «Elimina queste scritte così recuperiamo spazio per le
+         chat [...] Chiedi a Myono mettilo più piccolo in alto a destra»): lo spazio va alla conversazione, che app.js misura
+         da quello che resta (--chat-box-h). */-->
     <header class="page-top chat-top">
         <h1 class="page-title" th:text="#{chat.heading}">Ask Myono</h1>
-        <p class="muted">
-            <span th:text="#{chat.sub}">About your training, your data, your week.</span>
-        </p>
     </header>
 
     <div class="chat-page">
@@ -170,10 +170,6 @@
             <!--/* Una foto che non arriva lo dice qui, sotto alla casella dove la domanda e la foto tornano
                  (app.js, «Una foto parte piccola», 05/10). Vuoto non occupa posto. */-->
             <div class="chat-photo-error" id="chat-photo-error" data-photo-lost-here></div>
-            <p class="muted chat-photo-hint" th:if="${canSendPhotos}"
-               th:text="#{chat.photo.hint}">
-                You can write a message with the photo.
-            </p>
         </form>
 
     </div>

@@ -55,7 +55,8 @@ class TheRaceHasItsCardTest {
 
         assertThat(card).as("una gara di corsa ha la pista (03/11; dal 01/11 le medaglie per ogni gara)")
                 .containsPattern("class=\"card next-planned week-plan race-card\"\\s+data-photo=\"race-run\"")
-                .contains("class=\"race-card-day\"").contains("<b>4</b>").contains(">OTT<")
+                .as("il giorno nella riga piccola, e nessuna casella a sinistra (09/11: «allineato a sx per tutte»)")
+                .doesNotContain("race-card-day").containsPattern("class=\"race-card-facts\">\\s*<span>4 OTT</span>")
                 .contains("race-card-flag").contains(">Gara<").contains("fra 1 giorno")
                 .containsPattern("class=\"next-planned-title is-big\"\\s*>Gara corsa<")
                 .contains("<span class=\"race-card-name\">10k Sestri Levante</span>").contains("alle 9:30").contains("~55 min")

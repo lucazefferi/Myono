@@ -30,7 +30,8 @@ class TheChatPageReadsLikeTheMockTest {
         String top = TemplatePages.element(main, "class=\"page-top");
 
         assertThat(TheCheckUpPageReadsLikeTheMockTest.count(main, "<h1")).isEqualTo(1);
-        assertThat(top).contains("Chiedi a Myono").contains("Sui tuoi allenamenti, i dati, la settimana.")
+        // Il sottotitolo non c'e' piu' dal 09/11 (Luca: «Elimina queste scritte così recuperiamo spazio per le chat»).
+        assertThat(top).contains("Chiedi a Myono").doesNotContain("Sui tuoi allenamenti")
                 .doesNotContain("nuova=true").doesNotContain("page-top-sign").doesNotContain("#conversazioni");
         assertThat(main).as("una conversazione sola: nessun elenco in fondo").doesNotContain("id=\"conversazioni\"");
     }

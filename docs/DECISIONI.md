@@ -901,6 +901,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-11-09 (11) — «Altro» è l'omino che corre in ogni elenco di sagome, non la parola «ALTRO»
 - 2026-11-09 (12) — La barra in basso cambia pagina in meno di due decimi: la pagina pronta già letta, il disegno prima dell'avvio, da ogni pagina
 - 2026-11-09 (13) — In «In programma» la disciplina è grande: «Palestra» con la sua sagoma, «Test corsa», «Gara Hyrox»
+- 2026-11-09 (17) — La chat dà lo spazio ai messaggi, e in «In programma» ogni carta parte dal bordo sinistro
 
 ### Mobile e integrazioni
 
@@ -42145,6 +42146,32 @@ test (gare, interventi, altro).
 Provato, viste rosse: `TheWeekRequestIsReadInAClosedListTest.aTestIsMovedToo` e `TheReplanSheetRendersTest.aTestMoves`
 (rosse senza la lettura dei test e senza il campo nascosto). Sul banco, con il modello finto che risponde «T1 a sabato»: il
 test di giovedì passa a sabato nell'anteprima, «Applica» scrive sabato 7 nel database, e la carta del test in Home dice «7 NOV».
+
+## 2026-11-09 (17) — La chat dà lo spazio ai messaggi, e in «In programma» ogni carta parte dal bordo sinistro
+
+Due richieste di Luca del 09/11 sera, con le catture.
+
+**La chat** (22:55): *«Elimina queste scritte così recuperiamo spazio per le chat abbassando box testuale e alzando al
+fonesyta delle chat. Chiedi a Myono mettilo più piccolo in alto a destra»*, cerchiati il sottotitolo «Sui tuoi allenamenti, i
+dati, la settimana.» e la frase sotto la casella «Puoi scrivere un messaggio insieme alla foto: di' cosa vuoi che ti dica.».
+Tolte tutte e due, con le loro chiavi; «Chiedi a Myono» è una riga piccola in alto a destra (13 punti, maiuscoletto grigio)
+invece del titolo da 31. La finestra dei messaggi la misura già app.js da quello che resta (`--chat-box-h`), quindi cresce da
+sola di quello che le scritte occupavano.
+
+**Le carte di test, gara e risultato** (22:58): *«il contenuto della card voglio che sia sempre allineato a sx per tutte»*, con
+una riga viola sul bordo sinistro del contenuto della Palestra. Le tre carte avevano a sinistra la casella del giorno («10 NOV»),
+e il testo partiva 72 punti più in là. La casella non c'è più: il giorno è il primo pezzo della riga piccola sotto il nome («10
+NOV · ALLE 18:30»), e occhiello, titolo e nome partono dal bordo come in ogni carta (misurato sul banco: tutte le testate a 50
+punti dal bordo dello schermo).
+
+**E la domanda, «perché sta sopra alla card dell'allenamento»**: la fila di «In programma» (`ComingUp.order`, 2026-11-07) mette
+in cima il giorno più vicino con sedute o test; quando il test e le sedute cadono nello stesso giorno ed è il giorno in cima, il
+test va per primo (la sua carta viene prima del blocco delle sedute nel template), mentre se lo stesso giorno è il secondo
+della fila le sedute vengono prima e il test dopo. Lunedì sera, finita la giornata, il giorno in cima era martedì: «Test corsa»
+sopra «Palestra». Non cambiato qui: l'ordine dentro lo stesso giorno lo decide Luca.
+
+Provato: `ChatPhotoTest` (la frase non c'è più), `TheRaceHasItsCardTest` e `TheTestHasItsCardTest` (nessuna casella, il giorno
+nella riga piccola), viste rosse sul codice di prima; catture del banco a 390.
 
 ## 2026-11-09 (16) — Una nota parla di una cosa sola e tiene la sua data; dopo un mese il coach chiede se vale ancora
 

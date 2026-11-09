@@ -85,7 +85,7 @@ class HomeTodayTest {
                 List.of(new ResultPrompt(race, "10k Chiavari", TODAY, 0))));
 
         assertThat(html).contains("result-card").contains("data-photo=\"race\"")
-                .contains(">Risultati<").contains(">oggi<").contains("10k Chiavari").contains(">26<").contains(">SET<")
+                .contains(">Risultati<").contains(">oggi<").contains("10k Chiavari").contains(">26 SET<")
                 .contains("href=\"/programma?risultato=" + race + "#gare\"").contains("Scrivi com&#39;è andata");
         assertThat(render("fragments/week-strip", "resultCards", context -> context.setVariable("racesWaiting",
                 List.of(new ResultPrompt(race, "10k Chiavari", TODAY.minusDays(1), 1))))).contains(">1 giorno fa<");

@@ -61,7 +61,7 @@ class TheTestHasItsCardTest {
         String card = TemplatePages.view("fragments/week-strip :: testCard", model);
 
         assertThat(card).containsPattern("class=\"card next-planned week-plan race-card test-card\"\\s+data-photo=\"run\"")
-                .contains("class=\"race-card-day\"").contains("<b>3</b>").contains(">NOV<")
+                .doesNotContain("race-card-day").containsPattern("class=\"race-card-facts\">\\s*<span>3 NOV</span>")
                 .contains(">Test<").contains("oggi")
                 .as("la disciplina grande, il nome del test sotto (09/11)")
                 .containsPattern("class=\"next-planned-title is-big\"\\s*>Test corsa<")
