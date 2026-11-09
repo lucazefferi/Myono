@@ -78,13 +78,9 @@
 
   Chi le ospita mette la lista attorno: sono <li> e non altro, cosi' la vetrina puo' scriverle
   larghe e il menu strette senza che questo frammento sappia niente di nessuna delle due.
-
-  Il nome che Chrome scrive nella voce «Installa …» arriva da fuori, se chi chiama lo da'
-  (steps(installAs='Myono')): la vetrina nuova va online con il nome nuovo, il menu dell'app dice il suo
-  (install.appName) finche' il rebranding non li porta allo stesso (08/11).
 */-->
 <th:block th:fragment="steps">
-    <li th:with="installName=${installAs} ?: #{install.appName}" th:text="#{install.chrome(${installName})}">Chrome on a computer.</li>
+    <li th:text="#{install.chrome}">Chrome on a computer.</li>
     <li th:text="#{install.android}">Chrome on Android.</li>
     <li th:text="#{install.safari}">Safari on iPhone.</li>
 </th:block>

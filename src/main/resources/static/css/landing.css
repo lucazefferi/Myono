@@ -230,16 +230,9 @@ section[id] { scroll-margin-top: 88px; }
   justify-content: space-between;
   gap: 24px;
 }
-/* Il marchio nuovo (fragments/brand :: myono): il logo ufficiale, la parola intera nel file, nella tavolozza base.
-   Prende il posto delle due maschere del marchio di prima (app.css, .logo-mark::before e ::after), e la sua
-   proporzione. Con il rebranding passa in app.css, per tutta l'app. */
-.logo-mark--myono { aspect-ratio: 930.5 / 191; }
-.logo-mark--myono::after { display: none; }
-.logo-mark--myono::before {
-  -webkit-mask: none;
-  mask: none;
-  background: url("/img/myono-logo-rosa.svg") center / 100% 100% no-repeat;
-}
+/* Il marchio nella barra e nel piede: quello dell'app (fragments/brand :: mark, la parola ritagliata al suo inchiostro). Alto
+   come la parola era nel file intero della landing dell'08/11 (22 punti con il margine del file, 17 di inchiostro). */
+.lp-logo .logo-mark { height: 17px; }
 .lp-logo {
   display: inline-flex;
   align-items: center;
@@ -396,11 +389,13 @@ p.lp-signout {
 
 /* Il marchio dell'hero: un'immagine, quindi si da' l'altezza e la larghezza segue da se'. */
 .lp-hero__brand { margin: 0; }
-.lp-hero__brand .logo-mark { height: clamp(46px, 8.2vw, 78px); }
+/* Le misure sono quelle dell'08/11 sul file intero, ridotte al solo inchiostro (151 su 191): il marchio resta grande uguale. */
+.lp-hero__brand .logo-mark { height: clamp(36px, 6.5vw, 62px); }
 /* La riga sotto: le stesse maiuscole spaziate dell'artwork, ma testo, quindi traducibile. Attaccata al marchio, come la sua
-   firma (Luca, 09/11: «Troppa distanza qua»; erano 24 punti sul telefono e 16 sul computer). */
+   firma (Luca, 09/11: «Troppa distanza qua»; erano 24 punti sul telefono e 16 sul computer). I 16 di adesso sono gli 8 di
+   allora piu' il margine che il file del logo aveva sotto la parola, e che il marchio dell'app non ha. */
 .lp-hero__tagline {
-  margin-top: 8px;
+  margin-top: 16px;
   font-family: var(--cond);
   font-size: clamp(11px, 1.5vw, 13px);
   letter-spacing: 3px;
@@ -724,7 +719,7 @@ html.lp-js .lp-device { --sw: min(300px, calc((100svh - 150px) / 2.24)); }
   .lp-film__pin { padding-top: 88px; }
   .lp-film__copy { min-height: calc(100vh - 88px); min-height: calc(100svh - 88px); padding-bottom: 16px; }
   .lp-film__copy .lp-badge { margin-bottom: 16px; }
-  .lp-hero__brand .logo-mark { height: 40px; }
+  .lp-hero__brand .logo-mark { height: 32px; }
   .lp-film__copy .lp-hero__title { margin-top: 16px; font-size: 28px; }
   .lp-film__copy .lp-hero__sub { margin-top: 8px; font-size: 16px; }
   .lp-film__copy .lp-hero__actions { margin-top: 24px; gap: 8px; }

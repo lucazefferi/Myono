@@ -72,10 +72,9 @@ class LandingPageTest {
         String page = read(PAGE);
 
         assertThat(page).doesNotContain("~{layout ::");
-        // Il marchio viene dal frammento del marchio, come ovunque; la vetrina porta gia' quello nuovo, myono, perche' va
-        // online insieme all'app rinominata (Luca, 08/11: «Questa deve essere la landing già con il rebranding»). Con il
-        // rebranding `mark` diventa myono, e la vetrina torna a `mark`.
-        assertThat(page).contains("~{fragments/brand :: myono}").doesNotContain("~{fragments/brand :: mark}");
+        // Il marchio viene dal frammento del marchio, come ovunque: dal rebranding (09/11) `mark` e' la parola Myono, e la
+        // vetrina, che aveva un suo frammento con il logo nuovo, e' tornata a lui.
+        assertThat(page).contains("~{fragments/brand :: mark}").doesNotContain("~{fragments/brand :: myono}");
         assertThat(page)
                 .as("the product's own palette and type, then the page's own layout on top")
                 .contains("@{/css/app.css}")

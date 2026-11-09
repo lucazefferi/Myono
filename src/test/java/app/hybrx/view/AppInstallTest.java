@@ -336,13 +336,8 @@ class AppInstallTest {
         assertThat(steps.split("<li", -1).length - 1)
                 .as("one line per browser that can install this")
                 .isEqualTo(3);
-        // Il nome che Chrome scrive nella voce «Installa …»: quello dell'app nel menu, quello nuovo sulla vetrina, che va
-        // online insieme al cambio di nome (08/11). E l'apostrofo della frase sopravvive al parametro (MessageFormat).
-        assertThat(steps).contains("«Installa Hybrx»").contains("l&#39;icona di installazione");
-        assertThat(engine.process(
-                "<ul><th:block th:replace=\"~{fragments/app-install :: steps(installAs='Myono')}\"></th:block></ul>", context))
-                .contains("«Installa Myono»")
-                .doesNotContain("Hybrx");
+        // Il nome che Chrome scrive nella voce «Installa …», lo stesso nel menu dell'app e sulla vetrina dal rebranding (09/11).
+        assertThat(steps).contains("«Installa Myono»").contains("l&#39;icona di installazione").doesNotContain("Hybrx");
     }
 
     /**
@@ -363,8 +358,8 @@ class AppInstallTest {
                 .as("the button is the summary that opens the instructions")
                 .contains("<details class=\"lp-install__how\">");
         assertThat(page)
-                .as("said once, in the fragment the drawer reads too - with the new name, since this page goes out with it")
-                .contains("~{fragments/app-install :: steps(installAs='Myono')}");
+                .as("said once, in the fragment the drawer reads too")
+                .contains("~{fragments/app-install :: steps}");
         int section = page.indexOf("id=\"app\"");
         assertThat(page.substring(section, page.indexOf("</section>", section)))
                 .as("the install section opens and closes without a script")

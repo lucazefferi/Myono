@@ -886,7 +886,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-11-08 (6) — «Scegli la scheda»: «Nuova scheda» in cima, poi le schede dell'atleta e quelle scritte da Hybrx
 - 2026-11-08 (7) — Il giorno di una seduta, di un test o di una gara, il coach lo dice in chat
 - 2026-11-08 (8) — «Altro sport»: lo sport che l'app non ha si scrive col suo nome, si programma, si avvia a tempo e il coach lo legge
-- 2026-11-08 (9) — La landing nuova nel codice, su un ramo e già con il nome myono: il telefono con le schermate vere, in italiano e in inglese
+- 2026-11-08 (9) — La landing nuova nel codice, unita al rebranding Myono: il telefono con le schermate vere, in italiano e in inglese
 - 2026-11-09 (1) — La carta dell'alimentazione si aggiorna sul posto: dopo un pasto mandato o tolto le pieghe restano aperte e la pagina ferma
 - 2026-11-09 (3) — Da Hybrx a Myono: il nome che si legge, il marchio, le icone, una favicon per tavolozza e l'accordo da rifirmare
 
@@ -42280,7 +42280,7 @@ senza il gesto azzerato. Nel browser, a 390: «Dettagli alimentazione» aperta e
 prima e dopo; con anche la piega del pasto aperta, aperte tutte e due, ferma a 4097. Il pasto mandato con il modello finto
 finisce rifiutato (non sa stimare), quindi la sua strada riuscita l'ha vista solo lo scambio del pasto tolto, che è lo stesso.
 
-## 2026-11-08 (9) — La landing nuova nel codice, su un ramo e già con il nome myono: il telefono con le schermate vere, in italiano e in inglese
+## 2026-11-08 (9) — La landing nuova nel codice, unita al rebranding Myono: il telefono con le schermate vere, in italiano e in inglese
 
 Luca, 08/11: *«Spingi la nuova landing page che abbiamo creato al posto dell'attuale»*. Alle tre domande: la pubblicazione
 aspetta il rebranding, l'inglese lo scrive Claude, e prima del merge le catture della versione vera. Quindi la landing è nel
@@ -42290,14 +42290,15 @@ spingiamo tutte e due contemporaneamente»*. La prima versione del ramo diceva H
 risposta alle catture è stata *«Ma sei idiota? Se ancora Hybrx!»* e *«Tutti i loghi devono essere myono»*: la domanda diceva
 «la landing nuova dice myono», e «aspetto il rebranding» voleva dire uscire insieme, non tornare al nome di prima.
 
-**Dal 09/11 la landing è sul ramo del rebranding**, `rebranding-myono` (Luca: *«metti la favicon sul ramo comune alle sessioni e
-spingi landing nuova che stiamo facendo rebranding dell'app»*): il nome nuovo dell'app e la landing escono dallo stesso ramo, come
-deciso. Il ramo l'ha aperto su GitHub questa sessione, sopra `main` del 09/11, perché la sessione del rebranding non l'aveva
-ancora spinto; lei ci arriva con un merge o un rebase, mai con un push forzato. **La favicon c'è già, in due copie dello stesso
-disegno**: quella della landing (`myono-favicon-rosa-32.png`, identica a `docs/lavoro/logo-myono/ufficiale/favicon-rosa-32.png`)
-e quelle che il rebranding genera per l'app dalla stessa favicon ufficiale (`favicon-myono-32.png`, `icon-myono-192.png`,
-`/favicon.ico`). Quando si incontrano sul ramo, la landing punta a quelle dell'app e i suoi `myono-favicon-*` escono: due file
-uguali con due nomi sono un doppione (`docs/lavoro/REBRANDING.md`).
+**Il 09/11 la landing si è unita al rebranding** (Luca: *«metti la favicon sul ramo comune alle sessioni e spingi landing nuova
+che stiamo facendo rebranding dell'app»*, poi *«Spingi rebranding ora»*). Il rebranding dell'app è arrivato su `main` per primo
+(2026-11-09 (3)); la landing è stata riapplicata sopra, e quello che aveva fatto da sé per il nome nuovo ha lasciato il posto ai
+pezzi dell'app, perché due file uguali con due nomi sono un doppione: il marchio è `fragments/brand :: mark` (la parola Myono,
+nei colori della tavolozza base), la favicon è `favicon-myono-pink-32.png` e l'icona `icon-myono-192.png`, il passo di Chrome è
+«Installa Myono» dal frammento comune e il piede usa `footer.copyright`. Sono usciti `myono-logo-rosa.svg`,
+`myono-favicon-rosa-32.png`, `myono-icona-rosa-192.png`, il frammento `brand :: myono`, `.logo-mark--myono`, `install.appName` e
+`landing.footer.copyright`. Le misure del marchio sono state ridotte al solo inchiostro (il file intero aveva un margine di 20 su
+191), così resta grande come nelle catture approvate.
 
 **Adesso**, sul ramo, `landing.html` è il mock approvato (l'artifact della landing, versione 37):
 - **l'apertura con il telefono vero**: dodici catture dell'app in `static/img/landing/` (la home, «In programma», «Riorganizza
@@ -42377,13 +42378,9 @@ scanner sui due bottoni (il mock l'aveva spenta), il vetro sfocato della barra (
 scattare la pagina sull'iPhone, 07/11).
 
 **Deliberatamente così.**
-- **Il nome, myono, solo nella landing.** Il marchio è `fragments/brand :: myono` (il logo ufficiale,
-  `img/myono-logo-rosa.svg`, disegnato da `.logo-mark--myono` in landing.css), nella barra, nell'apertura e nel piede; l'icona
-  dell'installazione è `img/myono-icona-rosa.svg`, le favicon `myono-favicon-rosa-32.png` e `myono-icona-rosa-192.png`; i testi
-  `landing.title`, `landing.description`, `landing.homeLabel`, `landing.footer.copyright` e i quattro `install.*` della sezione
-  (che usa solo la landing) dicono myono. Il passo di Chrome («Installa …») è condiviso con il menu dell'app: il nome gli
-  arriva da fuori, `steps(installAs='Myono')` sulla landing e `install.appName` (Hybrx) nel menu. Il resto dell'app, il
-  manifest e `/favicon.ico` restano Hybrx: li cambia il rebranding (`docs/lavoro/REBRANDING.md`).
+- **Il nome, dal 09/11, è quello dell'app.** Fino all'unione con il rebranding la landing aveva un marchio, delle favicon e un
+  passo di Chrome suoi, con il nome nuovo, mentre l'app diceva ancora Hybrx; ora usa i pezzi dell'app (sopra). Resta suo solo
+  il disegno dell'icona nella sezione dell'installazione, `img/myono-icona-rosa.svg`, che a 112 punti si disegna in vettoriale.
 - **I pesi.** Le pastiglie delle schermate e l'invito sopra il telefono sono titoli, a 500: Jost ha due pesi
   (`TwoWeightsPerFontTest`), e il 700 del mock era un grassetto finto del browser. Le parole evidenziate («tocca e *scorri*»),
   i nomi delle piattaforme e il prezzo all'anno sono senza grassetto (2026-10-31, il grassetto solo ai titoli). Il calendario

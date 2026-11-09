@@ -5,11 +5,11 @@ per il rebranding, non spingere niente su codice ma mettile in modo che altre se
 processo di rebranding cosa comporterà, dove dovremo intervenire, dove dovremo modificare il nome»*.
 
 **Stato al 09/11: avviato** (Luca: *«Adesso parte il rebranding, Miono è il nuovo nome dell'app e deve essere il nuovo logo
-dappertutto»*). Fatto, sul ramo `rebranding-myono` (DECISIONI 2026-11-09 (3)): il nome che si legge, «Myono» con la maiuscola (§3.1:
+dappertutto»*). Fatto, su `main` dal 09/11 (DECISIONI 2026-11-09 (3)): il nome che si legge, «Myono» con la maiuscola (§3.1:
 messaggi, template, prompt, manifest, nome e permessi dell'app mobile, informative 1.27 e termini 1.2), il marchio in barra
 nei colori della tavolozza, le icone del sito e dell'app, una favicon per tavolozza, la cartolina, l'accordo dei tester alla
 versione 2 da rifirmare. Restano: i nomi interni (§3.2, voluti), il dominio e le email (§4, li sistemano Luca e Davide), la
-vetrina (rosa e ciano fissi, un'altra sessione), una «myono» a pennello per la cartolina (poi), una nuova build dell'app
+vetrina (rosa e ciano fissi: la landing nuova, unita al rebranding il 09/11, DECISIONI 2026-11-08 (9)), una «myono» a pennello per la cartolina (poi), una nuova build dell'app
 nativa.
 Quello che segue è il piano com'era scritto il 04/11, e serve per i passi che mancano. Il perché del cambio: Hybrx ha problemi di SEO e tanti progetti simili (Luca, 03/11), e assomiglia al marchio HYROX
 (`COMUNICAZIONE.md`, «Da decidere: il nome»). I conteggi della §3 sono del 04/11: chi riprende il lavoro li rifà con `git grep -i hybrx`.
@@ -56,12 +56,12 @@ pacchetto Java `app.hybrx`, che l'atleta non vede mai. Quello che conta si divid
 ### 3.1 Quello che l'atleta vede: si cambia
 
 **Nelle frasi il nome si scrive «Myono», con la maiuscola** (Luca, 09/11: *«Myono m maiuscola nelle scritte di testo»*); il logo
-resta il disegno minuscolo. La landing lo fa già.
+resta il disegno minuscolo.
 
 | Dove | Cosa | Note |
 |---|---|---|
 | `messages.properties`, `messages_it.properties` | circa 155 righe per lingua | il coach si chiama «Hybrx»: «Chiedi a Hybrx», «Hybrx sta scrivendo…», «Hybrx ti suggerisce…». Va deciso se il coach prende il nome nuovo o diventa «il coach» |
-| 52 template in `templates/` | titoli delle pagine, `aria-label`, landing, onboarding, `fragments/brand.html` (il marchio della barra) | la landing nuova è sul ramo di questo rebranding, `rebranding-myono`, dal 09/11 (era sul ramo `ccr-e5fa2578-qp56a9` dall'08/11), **già con il nome myono**, e va in produzione insieme a lui (DECISIONI 2026-11-08 (9)). Il rebranding lì deve solo riunire: `fragments/brand :: mark` diventa il logo myono e la landing torna a `mark` (via il frammento `myono` e `.logo-mark--myono` da landing.css); `install.appName` diventa myono e `steps(installAs='myono')` torna `steps`; `landing.footer.copyright` può tornare `footer.copyright`. Le favicon e l'icona myono della landing sono già in `static/img` (`myono-favicon-rosa-32.png`, `myono-icona-rosa-192.png`, `myono-icona-rosa.svg`): quando ci sono quelle dell'app (`favicon-myono-32.png`, `icon-myono-192.png`), la landing punta a quelle e le sue escono, perché sono la stessa favicon ufficiale |
+| 52 template in `templates/` | titoli delle pagine, `aria-label`, landing, onboarding, `fragments/brand.html` (il marchio della barra) | la landing nuova è unita al rebranding dal 09/11 (DECISIONI 2026-11-08 (9)): usa i pezzi dell'app, `brand :: mark`, la favicon rosa `favicon-myono-pink-32.png`, `icon-myono-192.png`, il passo «Installa Myono» del frammento comune e `footer.copyright`; i suoi doppioni (il logo, le due favicon, `brand :: myono`, `install.appName`, `landing.footer.copyright`) sono usciti |
 | Informative e termini | `templates/legal/privacy-policy-it.html` e `-en`, `terms-it.html` e `-en` | il nome del servizio compare nel testo. Chi cambia il testo alza `UserAccount.POLICY_VERSION` (oggi 1.25). Chi ha già accettato non deve riaccettare: la versione si registra, non si richiede di nuovo. Ma un avviso agli iscritti va mandato (§4 passo 6). I segnaposto del titolare restano |
 | I prompt del modello | `CoachPrompt`, `DashboardCommentService`, `GymCoachPrompt`, `MorningCheck`, `SecureCoachPrompt` | dicono *«You are Hybrx»*. `SecureCoachPrompt` decide chi dice di essere il modello quando gli si chiede. I blocchi hanno un'impronta e delle prove (`src/main/java/app/hybrx/service/CLAUDE.md`) |
 | Il marchio grafico | `static/img/`: `hybrx-logo.svg`, `hybrx-mark-*.png`, `hybrx-story-*.png`, `icon-anello-192/512/maskable-512.png`, `favicon-anello-32.png`, `apple-touch-icon-anello.png`; `static/favicon.ico`; `static/manifest.json` (`name`, `short_name`) | le storie da condividere hanno in fondo `hybrx.it` (`story.foot.brand`, `story.js`) |
