@@ -18,6 +18,8 @@ test('generated iOS project contains root-level read consent and entitlements fo
     assert.match(info.NSHealthUpdateUsageDescription, /never writes/);
     // Sempre in verticale sull'iPhone (09/11); l'iPad gira, o perderebbe le finestre affiancate.
     assert.deepEqual(info.UISupportedInterfaceOrientations, ['UIInterfaceOrientationPortrait']);
+    // E l'iPad resta libero (Luca, 09/11: «iPad e desktop ovviamente no»): la sua riga, quella del modello di Capacitor, gira.
+    assert.ok((info['UISupportedInterfaceOrientations~ipad'] || []).includes('UIInterfaceOrientationLandscapeLeft'));
     // Lo schema hybrx:// e i link verificati servivano solo al ritorno da Strava, uscito il 19/10: un'app non apre un
     // indirizzo che nessuno le manda.
     assert.equal(info.CFBundleURLTypes, undefined);
