@@ -339,8 +339,8 @@ class AppInstallTest {
         // online insieme al cambio di nome (08/11). E l'apostrofo della frase sopravvive al parametro (MessageFormat).
         assertThat(steps).contains("«Installa Hybrx»").contains("l&#39;icona di installazione");
         assertThat(engine.process(
-                "<ul><th:block th:replace=\"~{fragments/app-install :: steps(installAs='myono')}\"></th:block></ul>", context))
-                .contains("«Installa myono»")
+                "<ul><th:block th:replace=\"~{fragments/app-install :: steps(installAs='Myono')}\"></th:block></ul>", context))
+                .contains("«Installa Myono»")
                 .doesNotContain("Hybrx");
     }
 
@@ -363,7 +363,7 @@ class AppInstallTest {
                 .contains("<details class=\"lp-install__how\">");
         assertThat(page)
                 .as("said once, in the fragment the drawer reads too - with the new name, since this page goes out with it")
-                .contains("~{fragments/app-install :: steps(installAs='myono')}");
+                .contains("~{fragments/app-install :: steps(installAs='Myono')}");
         int section = page.indexOf("id=\"app\"");
         assertThat(page.substring(section, page.indexOf("</section>", section)))
                 .as("the install section opens and closes without a script")

@@ -42293,7 +42293,7 @@ scattare la pagina sull'iPhone, 07/11).
   dell'installazione è `img/myono-icona-rosa.svg`, le favicon `myono-favicon-rosa-32.png` e `myono-icona-rosa-192.png`; i testi
   `landing.title`, `landing.description`, `landing.homeLabel`, `landing.footer.copyright` e i quattro `install.*` della sezione
   (che usa solo la landing) dicono myono. Il passo di Chrome («Installa …») è condiviso con il menu dell'app: il nome gli
-  arriva da fuori, `steps(installAs='myono')` sulla landing e `install.appName` (Hybrx) nel menu. Il resto dell'app, il
+  arriva da fuori, `steps(installAs='Myono')` sulla landing e `install.appName` (Hybrx) nel menu. Il resto dell'app, il
   manifest e `/favicon.ico` restano Hybrx: li cambia il rebranding (`docs/lavoro/REBRANDING.md`).
 - **I pesi.** Le pastiglie delle schermate e l'invito sopra il telefono sono titoli, a 500: Jost ha due pesi
   (`TwoWeightsPerFontTest`), e il 700 del mock era un grassetto finto del browser. Le parole evidenziate («tocca e *scorri*»),
@@ -42320,6 +42320,10 @@ classe dello script, se lo schermo scorre e se l'avviso c'è - rossa togliendo `
 393 e a 1280, in italiano e in inglese; un dito vero (`Input.dispatchTouchEvent`) sul mock e sul ramo, con la stessa sequenza
 di schermate e lo stesso fermo; tre collegamenti (il menu e «Scopri come funziona», a 1280 e a 393) che con lo script del
 mock si fermavano sul telefono e con questo arrivano alla loro sezione.
+
+**Il nome nei testi si scrive «Myono», con la maiuscola** (Luca, 09/11: *«Myono m maiuscola nelle scritte di testo»*): il titolo
+della pagina, la descrizione, la sezione dell'installazione («Installa Myono»), il piede. Il logo resta il disegno con le lettere
+minuscole: la maiuscola è delle frasi, non del marchio.
 
 **La revisione prima del push (09/11)**, tutto il diff della landing con occhi avversari, ha trovato tre difetti, corretti prima
 di spingere:
