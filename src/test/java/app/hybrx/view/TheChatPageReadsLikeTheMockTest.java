@@ -30,7 +30,7 @@ class TheChatPageReadsLikeTheMockTest {
         String top = TemplatePages.element(main, "class=\"page-top");
 
         assertThat(TheCheckUpPageReadsLikeTheMockTest.count(main, "<h1")).isEqualTo(1);
-        assertThat(top).contains("Chiedi a Hybrx").contains("Sui tuoi allenamenti, i dati, la settimana.")
+        assertThat(top).contains("Chiedi a myono").contains("Sui tuoi allenamenti, i dati, la settimana.")
                 .doesNotContain("nuova=true").doesNotContain("page-top-sign").doesNotContain("#conversazioni");
         assertThat(main).as("una conversazione sola: nessun elenco in fondo").doesNotContain("id=\"conversazioni\"");
     }

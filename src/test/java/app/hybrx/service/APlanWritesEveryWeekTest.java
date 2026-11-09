@@ -292,7 +292,7 @@ class APlanWritesEveryWeekTest {
     }
 
     @Test
-    @DisplayName("uno sport che non e' di Hybrx: la famiglia dallo sport scritto, e al piu' quattro sedute di sostegno")
+    @DisplayName("uno sport che non e' di myono: la famiglia dallo sport scritto, e al piu' quattro sedute di sostegno")
     void anotherSportIsSupported() {
         assertThat(PlanWriter.Family.of("Padel")).isEqualTo(PlanWriter.Family.RACKET);
         assertThat(PlanWriter.Family.of("calcetto con gli amici")).isEqualTo(PlanWriter.Family.TEAM);

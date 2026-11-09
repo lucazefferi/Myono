@@ -40,7 +40,7 @@ class TheEntranceSaysWhatIsTrueTest {
     void theHealthConsentSentenceIsTrue() {
         ResourceBundleMessageSource messages = messages();
         assertThat(messages.getMessage("validation.healthConsent.required", null, java.util.Locale.ITALIAN))
-                .isEqualTo("Senza questo consenso non possiamo aprire l'account: Hybrx lavora con dati di salute.");
+                .isEqualTo("Senza questo consenso non possiamo aprire l'account: myono lavora con dati di salute.");
         assertThat(messages.getMessage("validation.healthConsent.required", null, java.util.Locale.ENGLISH))
                 .contains("open the account").doesNotContain("coach");
     }
@@ -57,7 +57,7 @@ class TheEntranceSaysWhatIsTrueTest {
         OnboardingPages pages = new OnboardingPages();
         org.mockito.Mockito.when(pages.reader.isAvailable()).thenReturn(false);
         String done = LayoutPages.main(pages.page(OnboardingStep.DONE));
-        assertThat(done).contains("Da qui Hybrx parte dai tuoi numeri").doesNotContain("risponder");
+        assertThat(done).contains("Da qui myono parte dai tuoi numeri").doesNotContain("risponder");
         assertThat(done).doesNotContain("Nel tuo profilo").contains(">Dal profilo</button>")
                 .contains(">dagli obiettivi</button>");
         String welcome = LayoutPages.main(new OnboardingPages().page(OnboardingStep.WELCOME));

@@ -256,7 +256,7 @@ class AScheduleOfEverySportTest {
      * una scheda, me la scrive Hybrx a breve»</i>.
      */
     @Test
-    @DisplayName("il passo «Come» della corsa: la scrivo io e la foto, Hybrx «A breve» e senza radio")
+    @DisplayName("il passo «Come» della corsa: la scrivo io e la foto, myono «A breve» e senza radio")
     void aBlockSportHasTwoWaysAndOneSoon() {
         Map<String, Object> runModel = new HashMap<>();
         assertThat(new GymPages.Server().newPlan("RUNNING", runModel)).isEqualTo("plan/new");
@@ -265,7 +265,7 @@ class AScheduleOfEverySportTest {
         assertThat(form).contains("action=\"/plans/new/blocks\"").contains("method=\"post\"")
                 .contains("<input type=\"hidden\" name=\"sport\" value=\"RUNNING\">")
                 .contains("value=\"own\"").contains("value=\"photo\"").doesNotContain("value=\"hybrx\"")
-                .contains("Me la scrive Hybrx").contains("A breve").contains("aria-disabled=\"true\"")
+                .contains("Me la scrive myono").contains("A breve").contains("aria-disabled=\"true\"")
                 .contains("href=\"/allenamento?sport=RUNNING\"");
         assertThat(TemplatePages.element(run, "id=\"foto\"")).contains("action=\"/plans/import/blocks\"")
                 .contains("<input type=\"hidden\" name=\"sport\" value=\"RUNNING\">");
@@ -291,7 +291,7 @@ class AScheduleOfEverySportTest {
         String form = TemplatePages.element(run, "class=\"plan-create-wizard\"");
         String step = TemplatePages.element(form, "id=\"blocchi\"");
         assertThat(step).contains("data-plan-create-step=\"2\"").contains("Nome e blocchi")
-                .contains("name=\"name\"").contains("Parti da un modello di Hybrx")
+                .contains("name=\"name\"").contains("Parti da un modello di myono")
                 .as("una carta della palestra per blocco, aperta la prima")
                 .containsPattern("<details class=\"plan-create-exercise-card\" data-plan-create-block-row\\s+open")
                 .contains("name=\"blocks[0].kind\"").contains("name=\"blocks[0].sets[0].amount\"")
@@ -324,7 +324,7 @@ class AScheduleOfEverySportTest {
     }
 
     @Test
-    @DisplayName("«Nuova scheda» di corsa offre i modelli di Hybrx, e uno scelto riempie la pagina senza salvare")
+    @DisplayName("«Nuova scheda» di corsa offre i modelli di myono, e uno scelto riempie la pagina senza salvare")
     void aTemplateFillsThePage() {
         GymPages.Server server = new GymPages.Server();
         Map<String, Object> plain = new HashMap<>();

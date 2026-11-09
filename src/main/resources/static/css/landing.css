@@ -377,7 +377,7 @@ p.lp-signout {
 /* Il marchio dell'hero: un'immagine, quindi si da' l'altezza e la larghezza segue da se'.
    Alta come prima era la parola - il file consegnato ha anello e lettere gia' in proporzione. */
 .lp-hero__brand { margin: 0; }
-.lp-hero__brand .logo-mark { height: clamp(46px, 8.2vw, 78px); }
+.lp-hero__brand .logo-mark { height: clamp(34px, 6vw, 58px); }
 /* La riga sotto: le stesse maiuscole spaziate dell'artwork, ma testo, quindi traducibile e leggibile
    anche in tema chiaro. Le barre le colora l'accento, come nel disegno. */
 .lp-hero__tagline {

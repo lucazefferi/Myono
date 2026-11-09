@@ -88,7 +88,7 @@ class ThePainsAreOnTheInjuriesPageTest {
      * ha bisogno della sua. In cima Hybrx dice, in prima persona, che li segna lui.
      */
     @Test
-    @DisplayName("Hybrx in cima, poi un comando solo, che apre dal basso «Cosa vuoi segnare?» con le due strade")
+    @DisplayName("myono in cima, poi un comando solo, che apre dal basso «Cosa vuoi segnare?» con le due strade")
     void oneCommandOpensTheChoice() {
         HistoryPages.Storico storico = new HistoryPages.Storico();
         storico.injury("Tendinite achillea destra", 13, null);

@@ -198,7 +198,7 @@ class AWrittenNameLinksToTheCatalogueTest {
     }
 
     @Test
-    @DisplayName("la foto di una scheda e Hybrx collegano solo con i sinonimi")
+    @DisplayName("la foto di una scheda e myono collegano solo con i sinonimi")
     void aPhotoAndHybrxLinkBySynonyms() {
         TrainingPlanRepository plans = mock(TrainingPlanRepository.class);
         List<ScannedExercise> read = List.of(

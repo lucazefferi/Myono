@@ -88,7 +88,7 @@ class ThePlansPagesRenderTest {
         assertThat(html).doesNotContain("??").endsWith("</main>");
         assertThat(html).as("una strada sola (02/11): «Crea un piano» va dritto a «Nuovo piano», senza il foglio delle due strade")
                 .contains("<a class=\"btn btn-primary programme-add\" href=\"/piani/nuovo\">Crea un piano di allenamento</a>")
-                .contains("Lo scrive Hybrx dal tuo obiettivo. Se fai palestra, può usare le tue schede.")
+                .contains("Lo scrive myono dal tuo obiettivo. Se fai palestra, può usare le tue schede.")
                 .doesNotContain("id=\"crea\"").doesNotContain("Come lo vuoi costruire").doesNotContain("/piani/schede/nuovo");
         assertThat(html)
                 .contains("href=\"/piani/nuovo\"")
@@ -244,7 +244,7 @@ class ThePlansPagesRenderTest {
         assertThat(gym)
                 .contains("Vuoi usare le tue schede o crearne di nuove?")
                 .contains("name=\"schede\" value=\"mie\" data-plan-gym-source checked")
-                .contains(">Nuove, me le scrive Hybrx<")
+                .contains(">Nuove, me le scrive myono<")
                 .as("le prime due spuntate: due palestre, quante la pastiglia ne propone")
                 .containsPattern("value=\"" + legs + "\"\\s+checked")
                 .containsPattern("value=\"" + arms + "\"\\s+checked")
@@ -422,7 +422,7 @@ class ThePlansPagesRenderTest {
         String card = rows.substring(rows.lastIndexOf("<li", rows.indexOf("ven 16")), rows.indexOf("</li>", rows.indexOf("ven 16")));
         assertThat(card).contains("class=\"record-tile plan-session-row has-card\"")
                 .contains("<a class=\"record-open\" href=\"/plans/" + HYBRX_CARD + "\">")
-                .contains("<span class=\"plan-session-tag\"> · Scritta da Hybrx</span>")
+                .contains("<span class=\"plan-session-tag\"> · Scritta da myono</span>")
                 .contains("Military press, Squat a corpo libero e altri 4 esercizi.")
                 .contains("record-go");
         assertThat(card.indexOf("Total body B")).as("il nome dentro al collegamento")
@@ -447,7 +447,7 @@ class ThePlansPagesRenderTest {
                 .contains("Collegare una data dice al piano cosa sta preparando: la vedi in «Le date del piano»")
                 .contains("Due piani collegati diventano uno");
         assertThat(html).as("lo scheletro detto in cima alla carta, sopra la settimana (Luca, 31/10)")
-                .contains("Queste sono le attività previste dal programma. Ogni settimana Hybrx le smista sui tuoi giorni,"
+                .contains("Queste sono le attività previste dal programma. Ogni settimana myono le smista sui tuoi giorni,"
                         + " secondo la tua condizione e le tue abitudini");
         assertThat(html.indexOf("plan-skeleton-note")).isLessThan(html.indexOf("card-head"));
         int sheet = html.indexOf("<dialog class=\"checkin-dialog\" id=\"collega\"");

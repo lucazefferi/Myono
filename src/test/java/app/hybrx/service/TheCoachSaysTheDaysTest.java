@@ -47,7 +47,7 @@ class TheCoachSaysTheDaysTest {
                 CoachLanguages.speaking(SupportedLanguage.ITALIAN), new CoachTopicPolicy(), SecondChecks.off(),
                 SecondChecks.noRewrite(), clock);
 
-        GymCoachReply reply = oneShot.askForAdvice(ATHLETE, "box-week", "You are Hybrx.\n", "La settimana.",
+        GymCoachReply reply = oneShot.askForAdvice(ATHLETE, "box-week", "You are myono.\n", "La settimana.",
                 OneShotCoach.ErrorKeys.under("dashboard.comment"));
 
         assertThat(reply.safeHtml()).contains("Il trail di lunedì e la Spinta di ieri sono fatti; la forza di domani resta.")

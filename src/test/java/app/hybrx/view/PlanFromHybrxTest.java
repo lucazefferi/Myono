@@ -158,9 +158,9 @@ class PlanFromHybrxTest {
     @DisplayName("la proposta dice che si puo' cambiare, il modulo vuoto no")
     void theCopyChangesWithTheDraft() {
         assertThat(render(proposal()))
-                .contains("Questa è la proposta di Hybrx");
+                .contains("Questa è la proposta di myono");
         assertThat(render(PlanDraftView.blank()))
-                .doesNotContain("Questa è la proposta di Hybrx");
+                .doesNotContain("Questa è la proposta di myono");
     }
 
     /** Il primo esercizio aperto, gli altri chiusi: l'accordione ne mostra uno per volta. */

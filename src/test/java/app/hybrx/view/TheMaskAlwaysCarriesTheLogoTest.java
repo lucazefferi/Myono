@@ -43,19 +43,13 @@ class TheMaskAlwaysCarriesTheLogoTest {
             Path.of("src/main/resources/templates/fragments/story.html");
     private static final Path SCRIPT = Path.of("src/main/resources/static/js/story.js");
     private static final Path MARCHIO =
-            Path.of("src/main/resources/static/img/hybrx-story-logo.png");
-
-    /** I pixel del marchio approvato, RGBA, in SHA-256. */
-    private static final String IMPRONTA = "deb5e181604976b9335de0eb24b40e39";
+            Path.of("src/main/resources/static/img/myono-story.png");
 
     /**
-     * Il marchio a pennello: <i>«se cambio stile di font deve cambiare anche il logo, e usare
-     * questo»</i>, con il file allegato. Stesse regole dell'altro — trasparente, ritagliato, e
-     * un'impronta che ferma il disegno — perché è lo stesso nome, scritto con un altro gesto.
+     * I pixel del marchio approvato, RGBA, in SHA-256. Dal 09/11 e' la parola «myono» ufficiale (tools/render-myono.mjs):
+     * Luca, mandando il rebranding, <i>«Anche nella maschera della condivisione»</i>.
      */
-    private static final Path PENNELLO =
-            Path.of("src/main/resources/static/img/hybrx-story-logo-brush.png");
-    private static final String IMPRONTA_PENNELLO = "e407c0f4812f7390dca61a0da8a47c65";
+    private static final String IMPRONTA = "8a42d757aa5d3ba69f60c029440423a3";
 
     @Test
     @DisplayName("il foglio punta al marchio della cartolina, non all'SVG del sito")
@@ -63,11 +57,10 @@ class TheMaskAlwaysCarriesTheLogoTest {
         String html = Files.readString(FOGLIO, StandardCharsets.UTF_8)
                 .replaceAll("(?s)<!--.*?-->", "");
 
-        assertThat(html).contains("th:data-logo=\"@{/img/hybrx-story-logo.png}\"");
+        assertThat(html).contains("th:data-logo=\"@{/img/myono-story.png}\"");
         assertThat(html)
-                .as("l'SVG del sito e' un altro marchio: margine attorno e alone suo")
-                .doesNotContain("hybrx-logo.svg")
-                .doesNotContain("hybrx-mark.png");
+                .as("il marchio della barra e' un'altra cosa: una maschera, senza colori suoi")
+                .doesNotContain("myono-mark.svg");
     }
 
     @Test
@@ -112,22 +105,22 @@ class TheMaskAlwaysCarriesTheLogoTest {
                 .isLessThan(script.indexOf("ctx.clearRect"));
     }
 
+    /**
+     * Il pennello non ha ancora una sua «myono» (09/11): con Hybrx aveva il marchio scritto a pennello (<i>«se cambio
+     * stile di font deve cambiare anche il logo, e usare questo»</i>), e quel marchio diceva Hybrx. Intanto il carattere a
+     * pennello e la sola parola portano il marchio ufficiale, lo stesso file: un marchio a pennello nuovo e' un file nuovo
+     * in questi tre posti, e questa prova si riscrive con lui.
+     */
     @Test
-    @DisplayName("anche il marchio a pennello: il foglio lo nomina, ed e' quello approvato")
-    void theBrushMarkIsTheApprovedOne() throws Exception {
+    @DisplayName("finche' non c'e' una «myono» a pennello, ogni marchio della cartolina e' quello ufficiale")
+    void everyMarkIsTheOfficialOne() throws Exception {
         String html = Files.readString(FOGLIO, StandardCharsets.UTF_8)
                 .replaceAll("(?s)<!--.*?-->", "");
-        assertThat(html).contains("th:data-logo-brush=\"@{/img/hybrx-story-logo-brush.png}\"");
-
-        assertThat(PENNELLO).exists();
-        BufferedImage marchio = ImageIO.read(PENNELLO.toFile());
-        assertThat(marchio.getColorModel().hasAlpha())
-                .as("e' luce su nero: estratto con la sua trasparenza, o su una foto e' un rettangolo nero")
-                .isTrue();
-        assertThat(trasparenteAgliAngoli(marchio)).as("ritagliato al suo inchiostro").isTrue();
-        assertThat(impronta(marchio))
-                .as("e' un altro marchio: sostituirlo e' una decisione, non un ritocco")
-                .isEqualTo(IMPRONTA_PENNELLO);
+        assertThat(html)
+                .contains("th:data-logo-brush=\"@{/img/myono-story.png}\"")
+                .contains("th:data-wordmark=\"@{/img/myono-story.png}\"")
+                .contains("th:data-wordmark-brush=\"@{/img/myono-story.png}\"")
+                .doesNotContain("hybrx-story");
     }
 
     /**

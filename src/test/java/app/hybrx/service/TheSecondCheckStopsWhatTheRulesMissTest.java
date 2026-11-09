@@ -137,7 +137,7 @@ class TheSecondCheckStopsWhatTheRulesMissTest {
         AthleteLanguage language = mock(AthleteLanguage.class);
         when(language.of(athlete)).thenReturn(SupportedLanguage.ITALIAN);
         CoachPrompt prompt = mock(CoachPrompt.class);
-        when(prompt.systemPrompt(any())).thenReturn("You are Hybrx.\n");
+        when(prompt.systemPrompt(any())).thenReturn("You are myono.\n");
         when(prompt.recentTraining(any(), any(), any(), any())).thenReturn("");
         CoachReplyRenderer renderer = mock(CoachReplyRenderer.class);
         when(renderer.toSafeHtml(any())).thenAnswer(call -> call.getArgument(0));

@@ -30,7 +30,7 @@ class HowIsItGoingOnTheHomeTest {
             "Ginocchio, lato destro", "Sabato 03/10", 5, false, "martedì 29/09");
 
     @Test
-    @DisplayName("la carta: in «Oggi» al posto di «Hybrx dice», la zona nell'accento, l'ultimo numero segnato, verso /chat/pain")
+    @DisplayName("la carta: in «Oggi» al posto di «myono dice», la zona nell'accento, l'ultimo numero segnato, verso /chat/pain")
     void theCardAsks() throws Exception {
         HomePages home = new HomePages();
         when(home.painFollowUp.dueFor(any(), any(), any())).thenReturn(Optional.of(KNEE));
@@ -51,7 +51,7 @@ class HowIsItGoingOnTheHomeTest {
                 .isGreaterThan(page.indexOf("id=\"sezione-oggi\"")).isLessThan(page.indexOf("coming-up-box"));
         // Nella carta di «Oggi»: le altre carte della home hanno il loro «Hybrx dice», e restano.
         String today = TemplatePages.element(page, "<section class=\"card home-section\" id=\"sezione-oggi\"");
-        assertThat(today).as("al posto di «Hybrx dice» (o della sua frase fissa), che non si chiede nemmeno")
+        assertThat(today).as("al posto di «myono dice» (o della sua frase fissa), che non si chiede nemmeno")
                 .contains("home-pain-ask").doesNotContain("readiness-note").doesNotContain("box-comment");
 
         when(home.painFollowUp.dueFor(any(), any(), any())).thenReturn(Optional.empty());
@@ -85,7 +85,7 @@ class HowIsItGoingOnTheHomeTest {
     }
 
     @Test
-    @DisplayName("i DOMS sulla home: una riga di «Hybrx propone», in «Oggi» con il posto del mattino, che va in chat")
+    @DisplayName("i DOMS sulla home: una riga di «myono propone», in «Oggi» con il posto del mattino, che va in chat")
     void theDomsLine() throws Exception {
         HomePages home = new HomePages();
         when(home.painFollowUp.domsLine(any(), any(), any()))
@@ -94,7 +94,7 @@ class HowIsItGoingOnTheHomeTest {
         String page = home.render(Map.of());
         // F5 (31/10): le proposte in una carta sola, il mattino dentro come prima proposta e le altre in righe.
         String card = TemplatePages.element(page, "<section class=\"card proposals\"");
-        assertThat(card).contains("id=\"mattino\"").contains(">Hybrx propone<").contains(">Le altre<")
+        assertThat(card).contains("id=\"mattino\"").contains(">myono propone<").contains(">Le altre<")
                 .contains("action=\"/chat/doms\"").contains(">DOMS: più leggere<")
                 .contains("aria-label=\"Nel check-up di martedì 06/10 hai segnato DOMS 4 su 5 (gambe).\"");
         assertThat(page.indexOf("class=\"card proposals\"")).isLessThan(page.indexOf("class=\"card coming-up-box\""));
@@ -107,7 +107,7 @@ class HowIsItGoingOnTheHomeTest {
     }
 
     @Test
-    @DisplayName("le sedute aggiunte dopo un dolore: una riga di «Hybrx propone» verso /chat/pain/added; una zona"
+    @DisplayName("le sedute aggiunte dopo un dolore: una riga di «myono propone» verso /chat/pain/added; una zona"
             + " scritta a mano non arriva al servizio")
     void theAddedLine() throws Exception {
         HomePages home = new HomePages();

@@ -58,7 +58,7 @@ class EveryCoachKeepsTheHealthBoundaryTest {
                 .contains("Neither tone relaxes any rule above");
         // «Il modello deve identificarsi come Hybrx»: il nome, nello stesso prompt.
         assertThat(prompt.systemPrompt(null)).contains(SecureCoachPrompt.IDENTITY)
-                .contains("You are Hybrx").doesNotContain("You are \"Coach\"");
+                .contains("You are myono").doesNotContain("You are \"Coach\"");
     }
 
     /**
@@ -208,7 +208,7 @@ class EveryCoachKeepsTheHealthBoundaryTest {
             java.util.regex.Pattern.compile("SecureCoachPrompt\\.HOW_HYBRX_DECIDES\\s*\\+\\s*SecureCoachPrompt\\.HEALTH_BOUNDARY");
 
     @Test
-    @DisplayName("ogni superficie che consiglia tiene per sé le regole di Hybrx, la chat compresa")
+    @DisplayName("ogni superficie che consiglia tiene per sé le regole di myono, la chat compresa")
     void everyAdviserKeepsTheRulesInside() throws IOException {
         // La chat dal vivo: le sue regole, prima del confine.
         assertThat(new SecureCoachPrompt().rules())

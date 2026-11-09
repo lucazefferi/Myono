@@ -12,7 +12,7 @@
 
 <div th:fragment="card" id="carichi-test" class="morning-slot" th:classappend="${testLoads != null} ? 'has-proposal'">
     <section class="card morning-card" th:if="${testLoads != null}" aria-labelledby="carichi-test-titolo">
-        <p class="card-eyebrow" th:text="#{testLoads.eyebrow}">Hybrx suggests · from the strength test</p>
+        <p class="card-eyebrow" th:text="#{testLoads.eyebrow}">myono suggests · from the strength test</p>
         <h3 class="morning-h" id="carichi-test-titolo" th:text="#{testLoads.heading(${testLoads.planName()})}">New loads</h3>
         <ul class="morning-changes">
             <li class="morning-change" th:each="row : ${testLoads.rows()}">

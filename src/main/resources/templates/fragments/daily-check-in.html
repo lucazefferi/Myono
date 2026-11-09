@@ -395,7 +395,7 @@
         <div class="bubble-text" th:text="${turn.said()}">My right knee hurts going down the stairs.</div>
     </div>
     <div class="bubble bubble-coach" th:classappend="${turn.asks()} ? 'is-asking'">
-        <span class="bubble-who" th:text="#{chat.coach}">Hybrx</span>
+        <span class="bubble-who" th:text="#{chat.coach}">myono</span>
         <th:block th:each="pain : ${turn.pains()}">
             <th:block th:if="${pain.answer() == null}">
                 <p class="checkin-say-line"><span class="checkin-say-zone" th:text="${pain.label()}">Knee, right side</span>

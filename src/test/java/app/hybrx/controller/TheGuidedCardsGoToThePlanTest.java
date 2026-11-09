@@ -76,7 +76,7 @@ class TheGuidedCardsGoToThePlanTest {
     }
 
     @Test
-    @DisplayName("le schede nuove prendono le palestre del piano con la palestra, al posto delle sue, scritte da Hybrx")
+    @DisplayName("le schede nuove prendono le palestre del piano con la palestra, al posto delle sue, scritte da myono")
     void theCardsTakeTheGymDaysOfThePlan() {
         MacroCycle running = plan("Corsa", SportType.RUNNING, TODAY.minusWeeks(3));
         MacroCycle older = plan("Forza di prima", SportType.STRENGTH, TODAY.minusWeeks(6));

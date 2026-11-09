@@ -139,11 +139,11 @@ public class CoachTopicPolicy {
      * questions are few and a sentence in a prompt is not a guarantee.
      */
     static final String ITALIAN_IDENTITY_REPLY =
-            "Sono Hybrx, il coach dentro l'app Hybrx: leggo i tuoi allenamenti, i tuoi dati e le tue "
+            "Sono myono, il coach dentro l'app myono: leggo i tuoi allenamenti, i tuoi dati e le tue "
             + "note per aiutarti ad allenarti meglio. Su cosa lavoriamo oggi?";
 
     static final String ENGLISH_IDENTITY_REPLY =
-            "I am Hybrx, the coach inside the Hybrx app: I read your workouts, your data and your "
+            "I am myono, the coach inside the myono app: I read your workouts, your data and your "
             + "notes to help you train better. What shall we work on today?";
 
     /**

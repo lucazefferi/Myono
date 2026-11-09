@@ -2777,12 +2777,14 @@ These are intentionally explicit so they are treated as work rather than surpris
 
 ## 12bis. Il marchio: cosa non si aggiorna da solo
 
-Le icone sono l'anello consegnato da Luca il 22/10 (DECISIONI 2026-10-22 (3)): `/img/icon-anello-192.png`,
-`/img/icon-anello-512.png`, `/img/icon-anello-maskable-512.png`, `/img/apple-touch-icon-anello.png`,
-`/img/favicon-anello-32.png`, `/favicon.ico`, l'icona dell'app su iPhone (`mobile/assets/AppIcon-1024.png`) e quelle di
-Android (`mobile/assets/android-icons/`). Si rifanno tutte con `python3 tools/build-icons.py` (serve Pillow), dall'originale
-in `tools/art/hybrx-anello.jpg`: se il marchio cambia, si cambia quel file, e le immagini sotto `/img` prendono un nome
-nuovo (restano in cache un anno). L'app nativa prende le sue alla prossima build (`npm run native:prepare`).
+Dal 09/11 le icone sono quelle di myono (DECISIONI 2026-11-09 (3)), dai disegni ufficiali in
+`docs/lavoro/logo-myono/ufficiale/`: `/img/icon-myono-192.png`, `/img/icon-myono-512.png`, `/img/icon-myono-maskable-512.png`,
+`/img/apple-touch-icon-myono.png`, una favicon per tavolozza (`/img/favicon-myono-<tavolozza>-32.png`), `/favicon.ico`,
+l'icona dell'app su iPhone (`mobile/assets/AppIcon-1024.png`) e quelle di Android (`mobile/assets/android-icons/`); e il
+marchio della cartolina, `/img/myono-story.png`. Si rifanno tutte con `node tools/render-myono.mjs && python3
+tools/build-icons.py` (servono Playwright e Pillow): se il marchio cambia, si cambiano i file ufficiali, e le immagini sotto
+`/img` prendono un nome nuovo (restano in cache un anno). L'app nativa prende le sue, e il nome «myono» sotto l'icona, alla
+prossima build (`npm run native:prepare`): fino ad allora i telefoni dei tester hanno l'app Hybrx con l'icona dell'anello.
 
 **Chi ha gia' l'applicazione sulla schermata Home continuera' a vedere l'icona vecchia.** Non e' un
 guasto del deploy: il sistema operativo copia l'icona al momento dell'installazione e non torna a

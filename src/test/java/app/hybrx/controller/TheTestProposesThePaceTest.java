@@ -72,11 +72,11 @@ class TheTestProposesThePaceTest {
     void theCardSaysWhatItProposes() {
         TestCalibration.Proposal proposal = up();
         String html = render(proposal);
-        assertThat(html).contains("Hybrx propone · dal test").contains("Test dei 5 km").contains("Ripetute")
+        assertThat(html).contains("myono propone · dal test").contains("Test dei 5 km").contains("Ripetute")
                 .contains("4:40").contains("4:35").contains("Lento").contains(">Applica<").contains(">Lascia com")
                 .contains("action=\"/proposte/test/" + proposal.resultId() + "/applica\"")
                 .contains("action=\"/proposte/test/" + proposal.resultId() + "/lascia\"");
-        assertThat(render(null)).doesNotContain("Hybrx propone");
+        assertThat(render(null)).doesNotContain("myono propone");
     }
 
     @Test

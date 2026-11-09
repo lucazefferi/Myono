@@ -119,7 +119,7 @@ class TheTesterMessageTest {
 
         acceptedFirst(3);
         String share = page(controller("", "@hybrx"), null);
-        assertThat(share).contains("4 di 4").contains("taggando @hybrx con #betatester").contains("Il team di Hybrx")
+        assertThat(share).contains("4 di 4").contains("taggando @hybrx con #betatester").contains("Il team di myono")
                 .contains("id=\"tester-accept\"").contains("Accetto le condizioni").contains(">Accetta ed entra<")
                 .doesNotContain("Il test dura fino").doesNotContain("offerta riservata").doesNotContain("Luca e Davide");
         assertThat(page(controller("", ""), null)).as("senza l'account la riga di Instagram non c'è")
@@ -143,7 +143,7 @@ class TheTesterMessageTest {
         assertThat(nda).as("si comincia dall'NDA, sola").contains("1 di 4").contains("Accordo di riservatezza")
                 .doesNotContain("Ogni giorno, 2 minuti").doesNotContain("Accetta e continua")
                 .contains("Accettato da Davide Rossi, data di nascita 03/02/1991.")
-                .contains("href=\"/il-test?card=daily\"").doesNotContain(">Torna a Hybrx<");
+                .contains("href=\"/il-test?card=daily\"").doesNotContain(">Torna a myono<");
         assertThat(nda.split("Accettata il 7 \\S+ 2026 alle 10:42", -1)).as("la sua data").hasSize(2);
         assertThat(nda).as("ogni card comincia dall'alto ed entra da destra, anche dopo l'invio allo stesso indirizzo")
                 .contains("data-starts-at-top").contains("tester-card tester-card-enter");
@@ -153,7 +153,7 @@ class TheTesterMessageTest {
         String last = page(controller, "share");
         assertThat(last).contains("4 di 4").contains("Da sapere").doesNotContain("Accordo di riservatezza")
                 .containsPattern("Hai accettato tutto il 7 \\S+ 2026 alle 10:42, versione v1\\.")
-                .contains(">Torna a Hybrx<").contains("href=\"/il-test?card=report\"");
+                .contains(">Torna a myono<").contains("href=\"/il-test?card=report\"");
     }
 
     @Test

@@ -38,7 +38,7 @@
       nella pagina resterebbe scritto anche dopo il tentativo andato bene.
     */-->
     <div class="alert alert-error" th:if="${draftError}" th:text="#{${draftError}}">
-        Hybrx could not write it.
+        myono could not write it.
     </div>
     <!--/* Le schede scritte dalle regole senza il modello (spento, interazioni finite, risposta illeggibile): gli
          esercizi sono quelli giusti, il perché è quello fisso, e l'atleta lo sa (GymPlanFromCatalog, passo F). */-->
@@ -108,7 +108,7 @@
         </p>
         <p class="plan-create-step-copy" th:if="${draft.isProposed()}"
            th:text="#{plan.createWizard.proposedCopy}">
-            This is what Hybrx proposes. Change anything before you create it.
+            This is what myono proposes. Change anything before you create it.
         </p>
 
         <div class="plan-create-exercise-list" data-plan-create-exercise-list>
@@ -393,7 +393,7 @@
         <legend class="plan-create-step-title"
                 th:text="#{plan.brief.proposalTitle(${#lists.size(proposal)})}">Your 3 cards</legend>
         <p class="plan-create-step-copy" th:text="#{plan.brief.proposalCopy}">
-            Hybrx's proposal. They are created together; you change each one afterwards, like any card.</p>
+            myono's proposal. They are created together; you change each one afterwards, like any card.</p>
 
         <div class="gym-tabs">
             <label class="gym-tab" th:each="card, row : ${proposal}">

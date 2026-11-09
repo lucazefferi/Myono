@@ -29,7 +29,7 @@ export function configuration(env) {
   const appId = env.HYBRX_APP_ID || 'app.hybrx.mobile';
   if (!/^[a-z][a-z0-9]*(\.[a-z][a-z0-9]*){2,}$/.test(appId)) throw new Error('Invalid HYBRX_APP_ID');
   return {
-    appId, appName: 'Hybrx', webDir: 'www', loggingBehavior: 'none',
+    appId, appName: 'myono', webDir: 'www', loggingBehavior: 'none',
     includePlugins: ['@hybrx/health'],
     server: { url: url.origin, cleartext: false, allowNavigation: [], errorPath: 'offline.html' },
     // How the server knows it is drawing for the container. The same pages are served to both, and
@@ -54,8 +54,8 @@ export async function configure(env = process.env) {
   const html = `<!doctype html>
 <html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; base-uri 'none'; form-action 'none'">
-<title>Hybrx</title><link rel="stylesheet" href="offline.css"></head>
-<body><main><h1>Hybrx</h1><p>Connessione non disponibile. Controlla la rete e riprova.</p>
+<title>myono</title><link rel="stylesheet" href="offline.css"></head>
+<body><main><h1>myono</h1><p>Connessione non disponibile. Controlla la rete e riprova.</p>
 <p>Se la rete funziona, aggiorna il telefono (su Android: «Android System WebView» dal Play Store).</p>
 <p lang="en">Connection unavailable. Check your network and try again.</p>
 <p lang="en">If the network works, update your phone (on Android: "Android System WebView" from the Play Store).</p>

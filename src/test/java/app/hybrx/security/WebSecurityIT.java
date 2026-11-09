@@ -225,8 +225,8 @@ class WebSecurityIT extends DatabaseIntegrationTestBase {
     @Test
     @DisplayName("le immagini del telaio sono pubbliche, cosi' non diventano la pagina su cui si atterra")
     void frameImagesArePublic() throws Exception {
-        mockMvc.perform(get("/img/hybrx-mark-principale.png")).andExpect(status().isOk());
-        mockMvc.perform(get("/img/hybrx-logo.svg")).andExpect(status().isOk());
+        mockMvc.perform(get("/img/myono-mark.svg")).andExpect(status().isOk());
+        mockMvc.perform(get("/img/favicon-myono-pink-32.png")).andExpect(status().isOk());
     }
 
     /**

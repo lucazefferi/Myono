@@ -46,7 +46,7 @@
         <div class="alert alert-notice" role="status" th:if="${planNoteKey != null}" th:text="#{${planNoteKey}}">
             What you wrote could not be read.</div>
         <p class="muted" th:if="${hybrxCards > 0}"
-           th:text="#{trainingPlan.proposal.hybrxCards(${hybrxCards})}">The gym sessions become cards written by Hybrx.</p>
+           th:text="#{trainingPlan.proposal.hybrxCards(${hybrxCards})}">The gym sessions become cards written by myono.</p>
         <!--/* Le palestre di fila, dette (06/11, Davide: «Anche palestre di fila deve essere segnalato»): con «Quando approvo io»
              il piano le evita dove può, e quelle che restano si approvano con il sì, o si tolgono con le parole. */-->
         <div class="plan-proposal-alike" th:unless="${proposal.gymsInARow().isEmpty()}">

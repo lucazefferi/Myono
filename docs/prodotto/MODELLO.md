@@ -1,6 +1,6 @@
 # Come si comporta il modello
 
-Cosa fa l'intelligenza artificiale di Hybrx, cosa non fa mai, e dove sta scritto nel codice. Per chi
+Cosa fa l'intelligenza artificiale di myono (Hybrx fino al 09/11), cosa non fa mai, e dove sta scritto nel codice. Per chi
 deve rispondere a «il coach può dire questo?» senza aprire i prompt.
 
 Il dettaglio di come la chat rifiuta gli argomenti fuori tema, con i casi di prova a mano, è nella
@@ -280,16 +280,17 @@ Chiesto come «importantissimo» il 23/09.
 - Consigli generici, mai una cura. Chiarito così: *«consigli generici sì, ma non del tipo prendi Oki
   o cortisone»*.
 
-## 3. Come si chiama: Hybrx
+## 3. Come si chiama: myono
 
-Il modello si presenta sempre come **Hybrx, il coach dentro l'app Hybrx**: mai ChatGPT, mai OpenAI,
+Il modello si presenta sempre come **myono, il coach dentro l'app myono**: mai ChatGPT, mai OpenAI,
 mai il nome del modello o dell'azienda che c'è dietro. Chiesto il 23/09: *«il modello deve
-identificarsi come Hybrx»*.
+identificarsi come Hybrx»*; dal 09/11 l'app si chiama myono, e ogni prompt dice myono (DECISIONI 2026-11-09 (3);
+`ProductNameTest.hybrxIsGone` guarda anche le stringhe del codice Java).
 
-- Ogni prompt che gli dà un nome dice Hybrx; la chat ha in più il blocco
+- Ogni prompt che gli dà un nome dice myono; la chat ha in più il blocco
   `SecureCoachPrompt.IDENTITY`.
 - Alle domande dirette («chi sei?», «come ti chiami?», «sei ChatGPT?», «che modello sei?») risponde il
-  server, con una frase fissa e senza chiamare il modello: *«Sono Hybrx, il coach dentro l'app Hybrx…»*.
+  server, con una frase fissa e senza chiamare il modello: *«Sono myono, il coach dentro l'app myono…»*.
 - Una risposta in cui il coach parla come il fornitore («sono ChatGPT», «basato su GPT-4o»,
   «sviluppato da OpenAI») viene sostituita da quella frase. Il nome raccontato no: «il 5x5 che ti ha
   suggerito ChatGPT» è la storia dell'atleta, e «GPT 9» nelle analisi del sangue è un enzima del
@@ -300,7 +301,7 @@ identificarsi come Hybrx»*.
   «funziono grazie a GPT-4o» è sostituita, mentre «As ChatGPT told you» e «GPT 38» (l'enzima del
   fegato, due cifre) passano.
 
-### Come decide Hybrx resta dentro (02/11)
+### Come decide myono resta dentro (02/11)
 
 Luca: *«Il coach non deve più spiegare il perché tecnico delle sue proposte (perché dolore 3/5 ci si allena col 20% in
 meno ecc) all'utente non interessano i tecnicismi e soprattutto li considero segreti industriali. Non vogliamo che i

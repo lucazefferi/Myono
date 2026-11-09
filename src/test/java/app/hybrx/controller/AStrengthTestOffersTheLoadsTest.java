@@ -50,7 +50,7 @@ class AStrengthTestOffersTheLoadsTest {
         LocaleContextHolder.setLocale(Locale.ITALIAN);
         String html = TheGymCardAlwaysHasFourTilesTest.process("fragments/test-loads", "card",
                 context -> context.setVariable("testLoads", proposal));
-        assertThat(html).contains("Hybrx propone · dal test di forza").contains("Carichi nuovi per Spinta")
+        assertThat(html).contains("myono propone · dal test di forza").contains("Carichi nuovi per Spinta")
                 .contains("Panca piana · 4×6").contains("60 kg").contains("67,5 kg").contains(">Applica<")
                 .contains("action=\"/sessions/" + session + "/carichi-test/applica\"")
                 .contains("action=\"/sessions/" + session + "/carichi-test/lascia\"");

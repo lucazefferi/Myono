@@ -29,7 +29,7 @@ class TheWelcomePromisesOnlyItsStepsTest {
                 .contains("<span>Quando</span>").contains("<span>Piano</span>").doesNotContain("<span>Scheda</span>")
                 .doesNotContain("<span>Settimana</span>")
                 .doesNotContain("ti propone la tua prima settimana")
-                .contains("Alla fine Hybrx ti risponde con i tuoi numeri")
+                .contains("Alla fine myono ti risponde con i tuoi numeri")
                 .contains("«Tu» e «Allenamento»");
     }
 

@@ -36,7 +36,7 @@ import app.hybrx.view.TemplatePages;
  */
 class ALighterLoadIsProposedWhereTheRaiseIsTest {
 
-    private static final String WHY = "Hybrx consiglia 50 kg invece di 62,5. Perché: questo esercizio carica una zona"
+    private static final String WHY = "myono consiglia 50 kg invece di 62,5. Perché: questo esercizio carica una zona"
             + " allenata ieri (gambe: gara «Corsa dei Santi»), e la stanchezza di una zona allenata da poco vale come un"
             + " dolore da 3 a 5: si carica il 20% in meno.";
 

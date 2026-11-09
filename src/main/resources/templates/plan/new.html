@@ -77,7 +77,7 @@
                         <span class="plan-create-choice-ico" aria-hidden="true"><span th:replace="~{fragments/icons :: icon('ai')}"></span></span>
                         <span class="plan-create-choice-body">
                             <span class="plan-create-choice-head">
-                                <span class="plan-create-choice-title" th:text="#{${'plan.noun.hybrx.' + noun}}">Hybrx writes it</span>
+                                <span class="plan-create-choice-title" th:text="#{${'plan.noun.hybrx.' + noun}}">myono writes it</span>
                                 <span class="soon-card-chip" th:text="#{plan.createWizard.how.soon}">Soon</span>
                             </span>
                             <span class="plan-create-choice-copy" th:text="#{plan.createWizard.how.hybrx.soon}">
@@ -131,7 +131,7 @@
                 </p>
                 <!--/* I modelli di Hybrx (L6): riempiono il passo con i passi dell'atleta, e non salvano niente. */-->
                 <th:block th:if="${!#lists.isEmpty(scheduleTemplates)}">
-                    <p class="plan-field-label plan-create-templates-label" th:text="#{plan.template.heading}">Start from a Hybrx template</p>
+                    <p class="plan-field-label plan-create-templates-label" th:text="#{plan.template.heading}">Start from a myono template</p>
                     <nav class="plan-filter plan-templates" th:attr="aria-label=#{plan.template.heading}">
                         <a class="programme-pill" th:each="template : ${scheduleTemplates}"
                            th:href="@{/plans/new(sport=${scheduleSport.id()}, modello=${template.id()})}"
@@ -223,7 +223,7 @@
                 <p class="plan-create-step-copy"
                    th:text="${writeAvailable} ? (${scanAvailable} ? #{plan.createWizard.howCopy} : #{plan.createWizard.howCopy.hybrx})
                                               : (${scanAvailable} ? #{plan.createWizard.howCopy.photo} : #{plan.createWizard.howCopy.own})">
-                    Write it yourself, have Hybrx propose one, or photograph one you already have.
+                    Write it yourself, have myono propose one, or photograph one you already have.
                 </p>
 
                 <!--/*
@@ -262,7 +262,7 @@
                         <span class="plan-create-choice-ico" aria-hidden="true"><span th:replace="~{fragments/icons :: icon('ai')}"></span></span>
                         <span class="plan-create-choice-body">
                             <span class="plan-create-choice-title"
-                                  th:text="#{plan.createWizard.how.hybrx}">Hybrx writes it</span>
+                                  th:text="#{plan.createWizard.how.hybrx}">myono writes it</span>
                             <span class="plan-create-choice-copy"
                                   th:text="#{plan.createWizard.how.hybrx.copy}">
                                 It proposes one from your goals. You change it in the next step.
@@ -313,7 +313,7 @@
                       th:if="${writeAvailable and gymPage != null}">
                 <legend class="plan-create-step-title" th:text="#{plan.brief.daysTitle}">How many times a week are you in
                     the gym?</legend>
-                <p class="plan-create-step-copy" th:text="#{plan.brief.daysCopy}">Hybrx picks the days.</p>
+                <p class="plan-create-step-copy" th:text="#{plan.brief.daysCopy}">myono picks the days.</p>
 
                 <div class="gym-group">
                     <label class="gym-q gym-label" for="plan-new-times" th:text="#{plan.brief.times}">Times a week</label>
@@ -359,11 +359,11 @@
                         <label class="programme-pill" th:each="choice : ${gymSplits}">
                             <input type="radio" name="gymSplit" th:value="${choice.id()}"
                                    th:checked="${(gymForm.gymSplit ?: 'coach_decides') == choice.id()}">
-                            <span th:text="#{${'gym.split.short.' + choice.id()}}">Hybrx</span>
+                            <span th:text="#{${'gym.split.short.' + choice.id()}}">myono</span>
                         </label>
                     </div>
                     <p class="gym-what" th:each="choice : ${gymSplits}" th:attr="data-what=${choice.id()}"
-                       th:text="#{${'gym.split.what.' + choice.id()}}">Hybrx chooses.</p>
+                       th:text="#{${'gym.split.what.' + choice.id()}}">myono chooses.</p>
                 </div>
 
                 <div class="gym-group">
@@ -409,11 +409,11 @@
                         <label class="programme-pill" th:each="choice : ${gymFocuses}">
                             <input type="radio" name="gymFocus" th:value="${choice.id()}"
                                    th:checked="${(gymForm.gymFocus ?: 'coach_decides') == choice.id()}">
-                            <span th:text="#{${'gym.focus.short.' + choice.id()}}">Hybrx</span>
+                            <span th:text="#{${'gym.focus.short.' + choice.id()}}">myono</span>
                         </label>
                     </div>
                     <p class="gym-what" th:each="choice : ${gymFocuses}" th:attr="data-what=${choice.id()}"
-                       th:text="#{${'gym.focus.what.' + choice.id()}}">Hybrx chooses from your goals.</p>
+                       th:text="#{${'gym.focus.what.' + choice.id()}}">myono chooses from your goals.</p>
                 </div>
 
                 <div class="gym-group">
@@ -426,7 +426,7 @@
                         </label>
                     </div>
                     <p class="gym-what" th:each="choice : ${gymExperiences}" th:attr="data-what=${choice.id()}"
-                       th:text="#{${'gym.experience.what.' + choice.id()}}">Hybrx decides.</p>
+                       th:text="#{${'gym.experience.what.' + choice.id()}}">myono decides.</p>
                 </div>
 
                 <div class="gym-group">
@@ -457,7 +457,7 @@
                      di spendere l'interazione. Chiuso: aperto allungava il passo di sei righe su un telefono. */-->
                 <details class="gym-knows" th:with="facts=${gymPage.facts()}">
                     <summary>
-                        <span><span th:text="#{plan.brief.knows}">What Hybrx already knows</span>
+                        <span><span th:text="#{plan.brief.knows}">What myono already knows</span>
                             <small th:text="#{plan.brief.knows.copy}">Profile, goals, hours, sports, injuries, cards</small></span>
                         <b th:text="#{plan.brief.knows.open}">Look</b>
                     </summary>

@@ -4,8 +4,13 @@ Scritto il 04/11/2026 su richiesta di Luca: *«Metti versione C dell'app e favic
 per il rebranding, non spingere niente su codice ma mettile in modo che altre sessioni possano vederle. Voglio anche sapere il
 processo di rebranding cosa comporterà, dove dovremo intervenire, dove dovremo modificare il nome»*.
 
-**È un piano, non è fatto niente.** Nel codice e nell'app il nome è ancora «Hybrx», e le versioni scelte qui sotto sono solo in
-`docs/`. Il perché del cambio: Hybrx ha problemi di SEO e tanti progetti simili (Luca, 03/11), e assomiglia al marchio HYROX
+**Stato al 09/11: avviato** (Luca: *«Adesso parte il rebranding, Miono è il nuovo nome dell'app e deve essere il nuovo logo
+dappertutto»*). Fatto, sul ramo `rebranding-myono` (DECISIONI 2026-11-09 (3)): il nome che si legge (§3.1: messaggi, template,
+prompt, manifest, nome e permessi dell'app mobile, informative 1.27 e termini 1.2), il marchio in barra nei colori della
+tavolozza, le icone del sito e dell'app, una favicon per tavolozza, la cartolina. Restano: i nomi interni (§3.2, voluti), il
+dominio e le email (§4, aspettano il dominio), l'accordo dei tester (firmato, versione 1: una v2 la decide Luca), la vetrina
+(rosa e ciano fissi, un'altra sessione), una «myono» a pennello per la cartolina, una nuova build dell'app nativa.
+Quello che segue è il piano com'era scritto il 04/11, e serve per i passi che mancano. Il perché del cambio: Hybrx ha problemi di SEO e tanti progetti simili (Luca, 03/11), e assomiglia al marchio HYROX
 (`COMUNICAZIONE.md`, «Da decidere: il nome»). I conteggi della §3 sono del 04/11: chi riprende il lavoro li rifà con `git grep -i hybrx`.
 
 ---
@@ -22,7 +27,8 @@ Per vederle: `logo-myono/icona/tavola-grande.jpg`, `tavola-misure.jpg` (60, 40, 
 `tavola-home-scura.jpg`, `tavola-home-chiara.jpg`, e `anteprima.jpg` (con la favicon nella scheda del browser);
 `logo-myono/angoli/confronto.jpg` per la parola.
 
-**Cosa manca ancora, prima di metterle nell'app** (lo preparo io quando si parte, §4 passo 3):
+**Cosa mancava, prima di metterle nell'app** (fatto il 09/11, tranne la versione bianca: `tools/render-myono.mjs` e
+`tools/build-icons.py`):
 - l'icona nei formati degli store: il quadrato pieno da 1024 senza angoli (li taglia il telefono), le icone adattive di Android
   (primo piano e sfondo separati), quelle della webapp (192, 512, *maskable*) e l'`apple-touch-icon` da 180;
 - la favicon in `favicon.ico` (16, 32 e 48 in un file solo);

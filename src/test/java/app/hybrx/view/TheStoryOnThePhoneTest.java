@@ -20,7 +20,7 @@ import org.junit.jupiter.api.Test;
  *
  * <p>Guardato in Chromium col dito vero (CDP) a 390: le cifre portate su di 200 punti stavano a 208 sotto al dito, grandi il
  * 4% in più, e lasciate scendevano di 8; ora 200 e 200, presa e lasciata. «Salva» con il navigatore di un iPhone apre il
- * foglio di condivisione con «hybrx.jpg», sul computer e su Android nel browser scarica (DECISIONI 2026-11-01 (4)). Qui le forme
+ * foglio di condivisione con «myono.jpg» («hybrx.jpg» fino al 09/11), sul computer e su Android nel browser scarica (DECISIONI 2026-11-01 (4)). Qui le forme
  * su cui poggia, perché le prove non hanno un motore JavaScript; la misura della tela dalla cascata.
  */
 class TheStoryOnThePhoneTest {
@@ -60,7 +60,7 @@ class TheStoryOnThePhoneTest {
     void savingReachesThePhotos() throws IOException {
         String script = script();
         assertThat(function(script, "salva")).contains("if (salvaDalFoglio())").contains("condividiNativo()")
-                .contains("a.download = \"hybrx.jpg\"");
+                .contains("a.download = \"myono.jpg\"");
         assertThat(function(script, "salvaDalFoglio")).contains("iPhone|iPad|iPod").contains("isNativePlatform")
                 .contains("navigator.canShare");
     }

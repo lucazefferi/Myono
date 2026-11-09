@@ -333,7 +333,7 @@ test('the CI that runs on every push also runs these tests', () => {
 });
 
 /**
- * L'icona dell'app su iPhone è la nostra (19/10, Luca: «recupera tu l'icona»; dal 22/10 l'anello, tools/build-icons.py): il modello di
+ * L'icona dell'app su iPhone è la nostra (19/10, Luca: «recupera tu l'icona»; dal 22/10 l'anello, dal 09/11 quella di myono, tools/build-icons.py): il modello di
  * Capacitor ha la sua, che TestFlight prende e la revisione dell'App Store no. Apple la vuole 1024×1024 e senza
  * trasparenza; i byte si leggono dall'intestazione del PNG, non dal nome del file.
  */
@@ -445,7 +445,7 @@ test('iOS declares Italian, and every permission sentence has its Italian one', 
   const translated = [...italian.matchAll(/^\s+(NS\w+UsageDescription): '/gm)].map(m => m[1]).sort();
   assert.ok(english.length >= 6, 'le frasi inglesi lette');
   assert.deepEqual(translated, english, 'una traduzione per ogni frase, e nessuna in più');
-  assert.doesNotMatch(italian, /Hybrx (uses|reads|turns|never writes)/, 'in italiano, non copiata');
+  assert.doesNotMatch(italian, /myono (uses|reads|turns|never writes)/, 'in italiano, non copiata');
   if (existsSync('ios/App/App.xcodeproj/project.pbxproj')) {
     const project = readFileSync('ios/App/App.xcodeproj/project.pbxproj', 'utf8');
     assert.match(project, /path = "it\.lproj\/InfoPlist\.strings"/);

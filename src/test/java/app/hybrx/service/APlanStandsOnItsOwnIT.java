@@ -84,7 +84,7 @@ class APlanStandsOnItsOwnIT extends DatabaseIntegrationTestBase {
         assertThat(jdbc.queryForObject("SELECT purposes FROM macro_cycles WHERE id = ?", String.class, swim.planId()))
                 .isEqualTo("IMPROVE_SPORT");
         assertThat(jdbc.queryForObject("SELECT discipline FROM macro_cycles WHERE id = ?", String.class, swim.planId()))
-                .as("migliorare in uno sport che e' una disciplina di Hybrx: la disciplina, non un nome scritto")
+                .as("migliorare in uno sport che e' una disciplina di myono: la disciplina, non un nome scritto")
                 .isEqualTo("SWIMMING");
         assertThat(jdbc.queryForObject(PLAN_DATES, Integer.class, swim.planId()))
                 .as("nessuna data: un piano non ha bisogno di una gara").isZero();

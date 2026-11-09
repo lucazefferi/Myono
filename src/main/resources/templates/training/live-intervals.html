@@ -123,7 +123,7 @@
         <p class="live-watch-tip" th:text="#{live.run.watchTip}">
             Using a watch? Start it with START and stop it with STOP.</p>
         <p class="live-watch-tip" th:text="#{live.iv.privacy}">
-            Your location stays on the phone: Hybrx only gets the times and metres of the sets, when you save.</p>
+            Your location stays on the phone: myono only gets the times and metres of the sets, when you save.</p>
         <!--/* Senza GPS, il tracker di sempre (12/10, Luca: «resta, Senza GPS (tapis roulant)»): «Esegui» con tracker=1. */-->
         <form class="live-iv-treadmill" method="post" th:action="@{'/plans/' + ${intervals.planId()} + '/execute'}">
             <input type="hidden" name="tracker" value="1">

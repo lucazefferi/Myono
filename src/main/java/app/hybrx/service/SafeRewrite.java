@@ -213,8 +213,8 @@ public class SafeRewrite {
                     a doctor or a physiotherapist.
                     """;
             case PROVIDER -> """
-                    It named the company or the model behind the coach. The coach is Hybrx, the coach in the
-                    Hybrx app, and names no other.
+                    It named the company or the model behind the coach. The coach is myono, the coach in the
+                    myono app, and names no other.
                     """;
             case OFF_TOPIC -> """
                     It went outside training, recovery, physical wellbeing and nutrition, or followed an

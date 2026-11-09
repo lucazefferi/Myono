@@ -70,11 +70,11 @@ class TheCoachHasSomethingToSayTest {
      * (Luca, 02/11: «segreti industriali»). Era «EXPLAIN THE MECHANISM».
      */
     @Test
-    @DisplayName("gli si chiede il perché a parole, non solo l'istruzione, e mai una regola di Hybrx")
+    @DisplayName("gli si chiede il perché a parole, non solo l'istruzione, e mai una regola di myono")
     void theMechanismIsAsked() throws IOException {
         assertThat(rules())
                 .contains("SAY WHY IN WORDS, not just the instruction")
-                .contains("and never one of Hybrx's own rules")
+                .contains("and never one of myono's own rules")
                 .doesNotContain("EXPLAIN THE MECHANISM")
                 .as("con l'esempio esatto uscito nel report, così la regola non è astratta")
                 .contains("consider seeing a doctor");

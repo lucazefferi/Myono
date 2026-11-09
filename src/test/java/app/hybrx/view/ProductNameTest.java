@@ -14,7 +14,14 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
 /**
- * Il prodotto si chiama Hybrx, e lo dice ovunque una persona possa leggerlo.
+ * Il prodotto si chiama myono, e lo dice ovunque una persona possa leggerlo.
+ *
+ * <p><b>Dal 09/11 i nomi di prima sono due</b> (Luca: <i>«Adesso parte il rebranding, Miono è il nuovo nome dell'app e deve
+ * essere il nuovo logo dappertutto [...] sostituiscilo ovunque»</i>): Koræi e Hybrx. Hybrx resta nei nomi che nessuno legge -
+ * il package {@code app.hybrx}, il cookie {@code hybrx-remember}, l'intestazione {@code X-Hybrx-Ahead}, il plugin
+ * {@code HybrxHealth}, il dominio {@code hybrx.it} finché non c'è il nuovo (docs/lavoro/REBRANDING.md §3.2 e §4) - e nei
+ * commenti, che raccontano com'era: quindi la guardia di Hybrx guarda la parola intera e maiuscola, fuori dai commenti, anche
+ * nelle stringhe del codice Java, dove stanno i prompt («You are Hybrx») che fanno dire al coach come si chiama.
  *
  * <p>Il nome precedente e' sopravvissuto al rinominio in sedici stringhe dei due dizionari, ed e'
  * rimasto li' per settimane: nei file {@code .properties} era scritto con la sequenza di escape
@@ -97,16 +104,99 @@ class ProductNameTest {
         for (String spelling : List.of("Koraei", "KORAEI", "Koræi", "KORÆI", "Kor\\u00E6i", "KOR\\u00c6I", "kor\\u00e6i")) {
             assertThat(oldNameIn("x=" + spelling + " non offre")).as(spelling).isNotNull();
         }
-        assertThat(oldNameIn("x=Hybrx non offre consigli")).isNull();
+        assertThat(oldNameIn("x=myono non offre consigli")).isNull();
+    }
+
+    /**
+     * Hybrx come parola che si legge: maiuscola, intera, non attaccata a un trattino o a un punto ({@code X-Hybrx-Ahead},
+     * {@code app.hybrx}) ne' a un altro nome ({@code HybrxHealth}, {@code markWrittenByHybrx}).
+     */
+    private static final java.util.regex.Pattern HYBRX =
+            java.util.regex.Pattern.compile("(?<![\\w.\\-])(Hybrx|HYBRX)(?![\\w\\-])");
+
+    /** Il testo senza i commenti, che raccontano com'era e devono poterlo nominare: secondo il tipo di file. */
+    static String withoutComments(String name, String content) {
+        if (name.endsWith(".properties")) {
+            // Le sequenze di escape si sciolgono prima: «\\u00ABHybrx» ha una B davanti al nome, che la guardia leggerebbe
+            // come un altro nome, ed e' proprio la forma in cui Koraei si e' nascosto per settimane.
+            java.util.regex.Matcher escape = java.util.regex.Pattern.compile("\\\\u([0-9a-fA-F]{4})")
+                    .matcher(content.replaceAll("(?m)^\\s*[#!].*$", ""));
+            return escape.replaceAll(m -> java.util.regex.Matcher.quoteReplacement(
+                    String.valueOf((char) Integer.parseInt(m.group(1), 16))));
+        }
+        if (name.endsWith(".html")) {
+            return content.replaceAll("(?s)<!--.*?-->", "");
+        }
+        return content.replaceAll("(?s)/\\*.*?\\*/", "").replaceAll("(?m)(^|[^:\\\\\"'])//.*$", "$1");
+    }
+
+    /**
+     * L'accordo dei tester resta con il nome di quando e' stato firmato: e' la versione 1, firmata da chi c'era, e copre gia'
+     * «qualsiasi futuro rebranding» (art. 2). Cambiarne il testo vuol dire una versione 2 da far firmare di nuovo, ed e' una
+     * decisione di Luca (09/11), non un cambio di nome.
+     */
+    private static final Path SIGNED_NDA = Path.of("src/main/resources/templates/fragments/tester-nda.html");
+
+    /**
+     * Le informative e i termini dicono una volta come si chiamava l'app (privacy 1.27, termini 1.2): chi ha accettato la
+     * versione di prima deve poter riconoscere il servizio. Quella frase, e nessun'altra.
+     */
+    private static final Path LEGAL = Path.of("src/main/resources/templates/legal");
+    private static final String RENAME_NOTE = "<strong>Hybrx</strong>";
+
+    /** Hybrx dove lo si legge, o {@code null}. */
+    static String hybrxIn(String name, String content) {
+        java.util.regex.Matcher m = HYBRX.matcher(withoutComments(name, content));
+        return m.find() ? m.group() : null;
+    }
+
+    @Test
+    @DisplayName("Hybrx non compare piu' dove un atleta lo legge, ne' nei prompt che fanno parlare il coach")
+    void hybrxIsGone() throws IOException {
+        List<Path> files = new ArrayList<>(readable());
+        try (Stream<Path> walk = Files.walk(Path.of("src/main/java"))) {
+            walk.filter(p -> p.toString().endsWith(".java")).forEach(files::add);
+        }
+        List<String> offenders = new ArrayList<>();
+        for (Path file : files) {
+            if (file.endsWith(SIGNED_NDA)) {
+                continue;
+            }
+            String text = Files.readString(file, StandardCharsets.UTF_8);
+            if (file.startsWith(LEGAL)) {
+                text = text.replace(RENAME_NOTE, "");
+            }
+            String found = hybrxIn(file.getFileName().toString(), text);
+            if (found != null) {
+                offenders.add(file + " -> " + found);
+            }
+        }
+        assertThat(offenders).as("il nome dell'app e' myono dal 09/11").isEmpty();
+    }
+
+    @Test
+    @DisplayName("la guardia di Hybrx vede la parola che si legge, e lascia passare i nomi interni e i commenti")
+    void theHybrxGuardSeesTheWordOnly() {
+        assertThat(hybrxIn("a.properties", "chat.typing=Hybrx sta scrivendo")).isEqualTo("Hybrx");
+        assertThat(hybrxIn("a.properties", "x=Apri \\u00ABHybrx propone\\u00BB")).isEqualTo("Hybrx");
+        assertThat(hybrxIn("a.html", "<p>Torna a Hybrx</p>")).isEqualTo("Hybrx");
+        assertThat(hybrxIn("A.java", "String p = \"You are Hybrx, the coach\";")).isEqualTo("Hybrx");
+        assertThat(hybrxIn("A.java", "String h = \"HOW HYBRX DECIDES\";")).isEqualTo("HYBRX");
+
+        assertThat(hybrxIn("a.properties", "# Hybrx te la scrive, si diceva")).isNull();
+        assertThat(hybrxIn("a.html", "<!--/* il marchio di Hybrx */-->")).isNull();
+        assertThat(hybrxIn("a.js", "var p = Plugins.HybrxHealth; h['X-Hybrx-Ahead'] = '1'; // Hybrx")).isNull();
+        assertThat(hybrxIn("A.java", "package app.hybrx; plan.markWrittenByHybrx(); /* Hybrx */")).isNull();
+        assertThat(hybrxIn("a.properties", "story.foot.brand=hybrx.it")).isNull();
     }
 
     @Test
     @DisplayName("e i due dizionari il nome nuovo lo dicono davvero")
     void andTheNewOneIsThere() throws IOException {
-        // Senza questa meta' il test sopra passerebbe anche su due dizionari vuoti.
+        // Senza questa meta' i test sopra passerebbero anche su due dizionari vuoti.
         assertThat(Files.readString(Path.of("src/main/resources/messages.properties")))
-                .contains("Hybrx");
+                .contains("myono");
         assertThat(Files.readString(Path.of("src/main/resources/messages_it.properties")))
-                .contains("Hybrx");
+                .contains("myono");
     }
 }

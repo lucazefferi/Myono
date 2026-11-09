@@ -41,7 +41,7 @@ class TheNotesAreRowsTest {
         // non c'è più (Luca: «sta tutto nei riassunti sopra»).
         assertThat(TheCheckUpPageReadsLikeTheMockTest.count(list, "class=\"record-tile memory-row has-edit\"")).isEqualTo(2);
         assertThat(TheCheckUpPageReadsLikeTheMockTest.count(list, "class=\"record-tile memory-row is-habit\"")).isEqualTo(1);
-        assertThat(list).contains("Abitudini che Hybrx ha capito di te").contains("Corre al mattino").contains("Non è così")
+        assertThat(list).contains("Abitudini che myono ha capito di te").contains("Corre al mattino").contains("Non è così")
                 .doesNotContain("Cosa gli hai detto");
         String row = TemplatePages.element(list, "id=\"nota-" + MINE + "\"");
         assertThat(row).contains("class=\"record-ico\"").contains(LONG)
@@ -111,7 +111,7 @@ class TheNotesAreRowsTest {
         String summaries = TemplatePages.element(list, "class=\"memory-summaries\"");
         assertThat(summaries).contains("Riassunti chat")
                 .as("la spiegazione per chi usa l'app, senza i 100 messaggi né il controllo del server (Luca, 11/10)")
-                .contains("Quello che Hybrx ricorda delle tue chat e dei tuoi check-up").doesNotContain("100 messaggi")
+                .contains("Quello che myono ricorda delle tue chat e dei tuoi check-up").doesNotContain("100 messaggi")
                 .contains("id=\"nota-" + summary + "\"").contains("id=\"nota-" + MINE + "\"")
                 .contains("Riassunto").contains("Hai scritto");
         assertThat(list).doesNotContain("Cosa gli hai detto");

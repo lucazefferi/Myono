@@ -88,38 +88,36 @@ class BrandLookTest {
                 .as("il file, con le sue misure per non far saltare quello che gli sta sotto")
                 .contains("class=\"logo-mark\"");
         assertThat(read(CSS))
-                .as("i due strati del file, ciascuno nel colore della tavolozza")
-                .contains("/img/hybrx-mark-principale.png")
-                .contains("/img/hybrx-mark-dettaglio.png")
-                .contains("background: var(--accent-text)")
-                .contains("background: var(--accent-2-text)");
+                .as("la sagoma della parola ufficiale, con sotto il gradiente del file nei colori della tavolozza")
+                .contains("url('/img/myono-mark.svg')")
+                .contains("background: linear-gradient(90deg, var(--accent-text) 49.38%, var(--accent-2-text) 72.94%);");
         assertThat(layout.replaceAll("(?s)<!--.*?-->", ""))
                 .as("nessun anello e nessuna parola ridisegnati: e' il difetto a cui si torna")
                 .doesNotContain("<svg")
-                .doesNotContain("logo-word");
-        assertThat(Path.of("src/main/resources/static/img/hybrx-mark-principale.png"))
+                .doesNotContain("logo-word")
+                .contains("aria-label=\"myono\"");
+        assertThat(Path.of("src/main/resources/static/img/myono-mark.svg"))
                 .as("e il file c'e' davvero")
                 .exists();
-        assertThat(Path.of("src/main/resources/static/img/hybrx-mark-dettaglio.png")).exists();
     }
 
     /**
-     * Fuori dalla pagina il marchio tiene i suoi colori scritti, e li' deve tenerli.
+     * La favicon ha i colori della tavolozza dell'atleta, e c'e' per ognuna.
      *
-     * <p>Fino al 22/10 lo diceva anche della favicon SVG; dal 22/10 le favicon sono PNG ricavate dall'anello consegnato
-     * ({@code tools/build-icons.py}), con i colori dentro ai pixel, e la SVG non c'è più.
+     * <p>Luca, 09/11, all'avvio di myono: <i>«E fai anche le varianti di colore per le varie palette ovviamente»</i>. La
+     * scheda del browser sceglie {@code favicon-myono-<tavolozza>-32.png} dall'id della tavolozza ({@code layout.html}): una
+     * tavolozza nuova senza il suo file sarebbe una scheda senza icona, e niente lo direbbe. Fino al 22/10 qui si
+     * guardava la favicon SVG, poi il logo SVG di Hybrx, che dal 09/11 non c'e' piu'.
      */
-    @Test
-    @DisplayName("nei file il marchio ha i colori scritti, che e' l'unico modo che hanno di averne")
-    void theFilesKeepTheirOwnColours() throws IOException {
-        String file = read(Path.of("src/main/resources/static/img/hybrx-logo.svg"));
-        for (String colour : new String[] {"#ff2d95", "#6ea8ff"}) {
-            assertThat(file).as("the vector file uses %s", colour).contains(colour);
-        }
-        assertThat(file)
-                .as("and the word is outlines, so the file needs no font installed")
-                .contains("<path d=")
-                .doesNotContain("<text");
+    @ParameterizedTest
+    @EnumSource(Accent.class)
+    @DisplayName("una favicon per ogni tavolozza, e la pagina sceglie quella dell'atleta")
+    void everyPaletteHasItsFavicon(Accent accent) throws IOException {
+        assertThat(Path.of("src/main/resources/static/img/favicon-myono-" + accent.id() + "-32.png"))
+                .as("la favicon di %s", accent.id())
+                .exists();
+        assertThat(read(Path.of("src/main/resources/templates/layout.html")))
+                .contains("th:href=\"@{/img/favicon-myono-{a}-32.png(a=${accent} ?: 'pink')}\"");
     }
 
     /**

@@ -80,7 +80,7 @@ class TheChatReasonsThroughTheResponsesApiTest {
     private ChatResponse ask(ChatClient client, int cap) {
         return client.prompt()
                 .options(ChatOptions.builder().maxTokens(cap))
-                .system("You are Hybrx.")
+                .system("You are myono.")
                 .user("Com'è andata la corsa di ieri?")
                 .toolContext(Map.of(CoachTools.USER_ID_KEY, ATHLETE, CoachTools.TURN_KEY, UUID.randomUUID()))
                 .call().chatResponse();

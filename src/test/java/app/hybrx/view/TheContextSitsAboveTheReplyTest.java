@@ -42,13 +42,13 @@ class TheContextSitsAboveTheReplyTest {
     @DisplayName("la piega sta sopra il testo, chiusa, con i dati, le cifre, gli strumenti, le regole e la storia")
     void theFoldIsAboveTheText() throws Exception {
         String reply = chatWith(new ChatTurnContext("--- BEGIN ATHLETE DATA ---\nnota: <b>ginocchio</b>",
-                "WEIGHT TREND 78.4 kg", "You are Hybrx.", 20,
+                "WEIGHT TREND 78.4 kg", "You are myono.", 20,
                 List.of(new ChatTurnContext.ToolUse("getRecentWorkouts", "{\"limit\":5}", "{\"workouts\":[]}"))));
 
         assertThat(reply).contains("<details class=\"turn-context\">").contains("Contesto usato")
                 .contains("Dati dell&#39;atleta, come li ha letti il modello").contains("Cifre del server")
                 .contains("Strumenti chiamati (1)").contains("getRecentWorkouts")
-                .contains("Regole e messaggio di sistema").contains("You are Hybrx.")
+                .contains("Regole e messaggio di sistema").contains("You are myono.")
                 .contains("Sono andati con lei i 20 messaggi prima di questo");
         assertThat(reply.indexOf("turn-context")).as("sopra il testo della risposta")
                 .isLessThan(reply.indexOf("158 bpm"));
@@ -66,7 +66,7 @@ class TheContextSitsAboveTheReplyTest {
     @Test
     @DisplayName("senza strumenti e senza cifre, i loro pezzi non ci sono")
     void onlyWhatThereIs() throws Exception {
-        String reply = chatWith(new ChatTurnContext("--- BEGIN ATHLETE DATA ---", null, "You are Hybrx.", 1, List.of()));
+        String reply = chatWith(new ChatTurnContext("--- BEGIN ATHLETE DATA ---", null, "You are myono.", 1, List.of()));
 
         assertThat(reply).contains("Dati dell&#39;atleta").doesNotContain("Cifre del server")
                 .doesNotContain("Strumenti chiamati").contains("È andato con lei il messaggio prima di questo");

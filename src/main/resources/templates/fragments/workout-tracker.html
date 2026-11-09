@@ -571,7 +571,7 @@
             <h3 th:text="#{session.summary.heading}">Coach's summary</h3>
             <div class="ai-feedback-body" th:if="${workout.aiSummary() != null}"
                  th:utext="${workout.aiSummary()}">Overall analysis.</div>
-            <p class="muted" th:if="${asking}" th:text="#{session.summary.writing}">Hybrx is writing the summary…</p>
+            <p class="muted" th:if="${asking}" th:text="#{session.summary.writing}">myono is writing the summary…</p>
             <!--/* Una frase sola per il coach che non c'e': il perche' quando e' appena successo (errorAt 'summary'),
                  altrimenti che il commento non c'e'. */-->
             <p class="muted" th:if="${workout.aiSummary() == null and !asking}"
@@ -1099,7 +1099,7 @@
         <th:block th:with="painHere=${painAdvice != null ? painAdvice.get(exercise.id()) : null}">
         <div class="coach-raise-ask pain-advice" th:if="${painHere != null}">
             <p class="coach-raise-ask-text" th:text="${painHere.text()}">
-                Hybrx consiglia 50 kg invece di 62,5: questo esercizio carica una zona che ti fa male (spalla, lato destro).
+                myono consiglia 50 kg invece di 62,5: questo esercizio carica una zona che ti fa male (spalla, lato destro).
             </p>
             <div class="coach-raise-ask-buttons">
                 <form method="post" th:each="button : ${painHere.buttons()}"

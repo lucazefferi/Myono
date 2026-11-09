@@ -35,7 +35,7 @@ class TheSubscriptionDoesNotLookLikeItWorksTest {
             org.mockito.Mockito.when(privacy.users.planOf(AccountPages.ATHLETE)).thenReturn(plan);
             String card = TemplatePages.element(privacy.page(Map.of()), "class=\"card soon-card\"");
 
-            assertThat(card).as("la carta c'è").contains("In arrivo").contains("Oggi Hybrx non si paga");
+            assertThat(card).as("la carta c'è").contains("In arrivo").contains("Oggi myono non si paga");
             assertThat(card).as("%s: il piano, con la sua parola", plan).contains("Il tuo piano")
                     .contains(it.getProperty("privacy.plan." + plan.id()));
             assertThat(card).doesNotContain("<form", "<button", "<a ", "<input");

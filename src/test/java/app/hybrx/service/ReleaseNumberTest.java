@@ -44,7 +44,7 @@ class ReleaseNumberTest {
         release.register();
 
         assertThat(release.label()).isEqualTo("v1.8.9");
-        assertThat(ReleaseNumber.isMajor("Hybrx 2\n\nVersione: maggiore\n")).isTrue();
+        assertThat(ReleaseNumber.isMajor("myono 2\n\nVersione: maggiore\n")).isTrue();
         assertThat(ReleaseNumber.isMajor("Nuova pagina\n\nVersione: grande\n")).isFalse();
         assertThat(ReleaseNumber.isBig("Nuova pagina\n\nVersione: grande\nCo-Authored-By: x")).isTrue();
         assertThat(ReleaseNumber.isBig("Una correzione, non grande")).as("solo la riga apposta").isFalse();

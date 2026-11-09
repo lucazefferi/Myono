@@ -67,13 +67,13 @@ class TheCoachSaysWhatIsNewTest {
             model.setVariable("coachUnread", true);
             model.setVariable("currentPath", "/dashboard");
         });
-        assertThat(lit).contains("class=\"bar-dot\"").contains("aria-label=\"Hybrx, messaggi nuovi\"");
+        assertThat(lit).contains("class=\"bar-dot\"").contains("aria-label=\"myono, messaggi nuovi\"");
 
         String quiet = render("layout", Set.of("a[data-bar-chat]"), model -> {
             model.setVariable("coachUnread", false);
             model.setVariable("currentPath", "/dashboard");
         });
-        assertThat(quiet).doesNotContain("bar-dot").contains("aria-label=\"Hybrx\"");
+        assertThat(quiet).doesNotContain("bar-dot").contains("aria-label=\"myono\"");
     }
 
     @Test

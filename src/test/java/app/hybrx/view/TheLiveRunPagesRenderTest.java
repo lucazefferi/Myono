@@ -66,7 +66,7 @@ class TheLiveRunPagesRenderTest {
                 .contains("data-run-resume").contains("data-run-stop").contains(">00:00<");
         assertThat(page).as("la schermata della corsa e' pulita: la disciplina si sceglie prima (Luca, 11/10)")
                 .doesNotContain("live-run-sports").doesNotContain("programme-pill");
-        assertThat(page).as("una fascia cardio Hybrx non la unisce").contains("Usi un orologio?")
+        assertThat(page).as("una fascia cardio myono non la unisce").contains("Usi un orologio?")
                 .doesNotContain("fascia cardio");
         assertThat(page).as("una pagina con la posizione si apre e si chiude intera: nessun collegamento htmx")
                 .doesNotContain("hx-get").doesNotContain("hx-post").doesNotContain("hx-boost");

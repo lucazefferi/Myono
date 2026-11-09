@@ -1,8 +1,9 @@
 # Logo «myono» - la parola, versione del 30/10
 
-La parola «myono» (senza l'anello e senza la riga sotto) in sei varianti di colore, disegnata con Luca il 30/10/2026. **Non è
-nell'applicazione**: il nome dell'app resta «Hybrx» finché Luca non decide (`docs/lavoro/DA-FARE.md`), e questi file stanno qui perché le
-altre sessioni li possano vedere e partire da loro. Non sono serviti dal sito: non stanno in `static/`.
+La parola «myono» (senza l'anello e senza la riga sotto) in sei varianti di colore, disegnata con Luca il 30/10/2026. **Dal 09/11 è
+nell'applicazione** (DECISIONI 2026-11-09 (3)): i file di `ufficiale/` sono la sorgente, e `tools/render-myono.mjs` e
+`tools/build-icons.py` ne fanno il marchio in barra, la cartolina, le icone e le favicon sotto `static/`. Gli altri file di
+questa cartella sono le prove e le versioni scartate.
 
 Su altre versioni (con l'anello, con la riga «TRAIN / NUTRITION / HEALTH / AI», i nomi «myoto», «myoko», «monvo», «myondo») si è
 ragionato e sono state mostrate a Luca nella sessione, ma **non sono qui**: la scelta fatta è questa.

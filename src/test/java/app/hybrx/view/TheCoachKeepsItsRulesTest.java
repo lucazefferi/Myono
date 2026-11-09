@@ -93,7 +93,7 @@ class TheCoachKeepsItsRulesTest {
         Map<String, String> before = Map.of(
                 "pain.why.moderate", "con un dolore da 3 a 5 su 10 ci si allena, con il 20% in meno.",
                 "pain.gym.cause.pain", "una zona che ti fa male ({0}, {1} su 10)",
-                "pain.gym.advice", "Hybrx consiglia {0} kg invece di {1}. Perché: questo esercizio carica {2}, e {3}",
+                "pain.gym.advice", "myono consiglia {0} kg invece di {1}. Perché: questo esercizio carica {2}, e {3}",
                 "pain.gym.kept", "Hai tenuto {0} kg. Se durante una serie il dolore sale sopra 5, fermati.",
                 "condition.reason.SLEEP_UNDER_7", "sonno sotto le 7 ore (−5)",
                 "morning.badge.ease", "−20%",
@@ -104,7 +104,7 @@ class TheCoachKeepsItsRulesTest {
         before.forEach((key, value) -> assertThat(whatBreaks(key, value)).as(key + " = " + value).isNotNull());
 
         Map<String, String> now = Map.of(
-                "pain.gym.advice", "Hybrx consiglia {0} kg invece di {1}: {2}.",
+                "pain.gym.advice", "myono consiglia {0} kg invece di {1}: {2}.",
                 "pain.gym.cause.tiredYesterday", "le zone che hai allenato ieri ({0}: {1}) sono ancora stanche",
                 "pain.rate.ask", "{0}: quanto fa male adesso, da 1 a 10?",
                 "pain.summary.head", "Dolore {1}/10, {0}. Nei prossimi giorni queste sedute caricano la zona:",

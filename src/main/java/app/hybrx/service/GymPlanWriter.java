@@ -289,7 +289,7 @@ public class GymPlanWriter {
             exercises += plans.appendScanned(userId, target, day.exercises());
             stored++;
         }
-        log.info("Hybrx wrote {} gym schedule(s) with {} exercises for user {}",
+        log.info("myono wrote {} gym schedule(s) with {} exercises for user {}",
                 stored, exercises, userId);
         return new Written(stored, exercises, null);
     }

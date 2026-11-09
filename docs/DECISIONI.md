@@ -887,6 +887,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-11-08 (7) — Il giorno di una seduta, di un test o di una gara, il coach lo dice in chat
 - 2026-11-08 (8) — «Altro sport»: lo sport che l'app non ha si scrive col suo nome, si programma, si avvia a tempo e il coach lo legge
 - 2026-11-09 (1) — La carta dell'alimentazione si aggiorna sul posto: dopo un pasto mandato o tolto le pieghe restano aperte e la pagina ferma
+- 2026-11-09 (3) — Da Hybrx a myono: il nome che si legge, il marchio, le icone e una favicon per tavolozza
 
 ### Mobile e integrazioni
 
@@ -42130,6 +42131,78 @@ test (gare, interventi, altro).
 Provato, viste rosse: `TheWeekRequestIsReadInAClosedListTest.aTestIsMovedToo` e `TheReplanSheetRendersTest.aTestMoves`
 (rosse senza la lettura dei test e senza il campo nascosto). Sul banco, con il modello finto che risponde «T1 a sabato»: il
 test di giovedì passa a sabato nell'anteprima, «Applica» scrive sabato 7 nel database, e la carta del test in Home dice «7 NOV».
+## 2026-11-09 (3) — Da Hybrx a myono: il nome che si legge, il marchio, le icone e una favicon per tavolozza
+
+Luca, 09/11: *«Adesso parte il rebranding, Miono è il nuovo nome dell'app e deve essere il nuovo logo dappertutto [...]
+sostituiscilo ovunque [...] per la web app utilizza la favicon. Per l'app mobile utilizza il logo per l'app che abbiamo»*, e
+poi *«Anche nella maschera della condivisione»* e *«E fai anche le varianti di colore per le varie palette ovviamente»*. Il
+piano era in `docs/lavoro/REBRANDING.md`; i disegni sono quelli ufficiali del 07/11 in `docs/lavoro/logo-myono/ufficiale/`.
+
+**Il nome che si legge è «myono», minuscolo come nel marchio**: i due dizionari (le frasi, non le chiavi:
+`trainingPlan.weeks.byHybrx` resta), il testo dei template fuori dai commenti, il manifest, i testi dei permessi dell'app
+iOS (in italiano e in inglese) e il suo nome (`appName`), la pagina senza rete dell'app, il nome del file della cartolina
+salvata (`myono.jpg`), e **i prompt**: «You are myono, the coach in the myono app», «HOW MYONO DECIDES STAYS INSIDE», la
+risposta di `CoachTopicPolicy` a «chi sei?». «myono sta scrivendo…» è `chat.typing`.
+
+**Restano Hybrx i nomi che nessuno legge** (REBRANDING §3.2): il package `app.hybrx`, il cookie `hybrx-remember`, la chiave
+`hybrxSeen`, l'intestazione `X-Hybrx-Ahead`, il segno `HybrxApp/1`, il plugin `HybrxHealth`, l'id `app.hybrx.mobile`, le
+variabili `HYBRX_*`, il database e il servizio di Railway. Cambiarli vuol dire sessioni perse, un'app da ripubblicare con un
+altro id e variabili da riscrivere, per niente che si veda. **E il dominio e gli indirizzi** (`hybrx.it`, `info@hybrx.it`, il
+piede della cartolina, `@hybrx` per i tester): restano finché il dominio nuovo non è comprato (REBRANDING §4, Luca).
+
+**Il marchio in barra è una maschera sola** (`static/img/myono-mark.svg`, la parola ufficiale ritagliata al suo inchiostro)
+con sotto il gradiente del file nei colori della tavolozza: `--accent-text` fino al 49,38% della larghezza, `--accent-2-text`
+dal 72,94%. Con Hybrx erano due PNG, la sagoma e la parte celeste; il file nuovo ha un gradiente, e lo dice il CSS. È alta 22
+punti in barra (130 di larghezza), e le altre misure scendono con lei: myono è lunga e bassa (5,9 a 1, Hybrx con l'anello
+3,8), e alla stessa altezza era il doppio più larga. Così ogni tavolozza ha il suo myono, come aveva il suo Hybrx; per le
+quattro che hanno un file ufficiale (rosa, atomic, chrome, neon) i colori sono gli stessi del file.
+
+**La favicon è quella ufficiale, una per tavolozza**: `favicon-myono-<tavolozza>-32.png`, e `layout.html` e le pagine
+legali scelgono quella della tavolozza dell'atleta (`${accent}`, rosa per chi arriva senza). **La vetrina no**: avrà il
+rosa e ciano fisso, e la rifà un'altra sessione (Luca, 09/11: *«La landing avrà colore fisso ciano magenta ma se ne occuperà
+un'altra sessione»*), quindi qui ha solo la favicon rosa e il marchio nuovo. Tiffany non ha un file
+ufficiale: è la rosa con i colori di tiffany e l'alone a metà fra i due, come nelle altre (`tools/render-myono.mjs`).
+`/favicon.ico` è la rosa, a 16, 32 e 48 dai file ufficiali di ogni misura. `BrandLookTest.everyPaletteHasItsFavicon` chiede
+il file per ogni valore di `Accent`: una tavolozza nuova senza la sua favicon è rossa.
+
+**Le icone dell'app sono l'icona ufficiale a tutta tela.** `icona-rosa.svg` ha gli angoli già tondi e trasparenti, e iPhone
+e Android mettono la loro maschera: sotto, gli spigoli sarebbero neri (e Apple rifiuta un'icona con la trasparenza).
+`tools/render-myono.mjs` la rende con Chromium senza gli angoli e senza il filo di luce sul bordo, in due inquadrature (la
+«o» al 65% come nel file, e al 47% per la maskable del sito e il primo piano di Android, che tengono sicuro solo il cerchio
+centrale); `tools/build-icons.py` ne fa tutte le misure, con nomi nuovi sotto `/img` (`icon-myono-*`,
+`apple-touch-icon-myono.png`). L'icona dell'app sul telefono è una, la rosa: l'icona che cambia con la tavolozza è un'altra
+cosa (le icone alternative di iOS e gli alias di Android), e nessuno l'ha chiesta.
+
+**La cartolina porta la parola ufficiale** (`myono-story.png`, 1800 per 312, con due punti d'aria perché l'angolo retto
+della «m» toccherebbe il bordo). Era quattro file: il marchio con l'anello, la sola parola, e le due versioni a pennello.
+myono l'anello non ce l'ha, e una «myono» a pennello non c'è ancora: i quattro posti portano lo stesso file, e il pennello
+avrà il suo quando ci sarà il disegno. Il gradiente delle scritte è rimisurato sul file (`TheStoryTextWearsTheLogoColoursTest`),
+e il marchio è largo 360 invece di 300: alla stessa larghezza le lettere di myono erano alte due terzi di quelle di Hybrx.
+
+**Le informative cambiano versione**: privacy 1.27 (`UserAccount.POLICY_VERSION`), termini 1.2. Una frase in cima dice che
+fino alla versione di prima l'app si chiamava Hybrx e che è cambiato solo il nome: chi ha accettato la versione di prima
+deve poter riconoscere il servizio.
+
+**Deliberatamente non fatto.**
+- **L'accordo dei tester resta com'è** (`fragments/tester-nda.html`, versione 1, con «Hybrx»): è un testo firmato, e copre
+  già «qualsiasi futuro rebranding» (art. 2). Cambiarlo vuol dire una versione 2 da far firmare di nuovo a tutti: lo decide
+  Luca.
+- **Il dominio, gli indirizzi email e l'account Instagram** restano `hybrx` (sopra).
+- **I commenti e i documenti storici** non si riscrivono: dicono com'era quando sono stati scritti. Si correggono quelli che
+  descrivono il presente (il marchio, le icone, il nome dell'app).
+- **Il logo SVG di Hybrx** (`static/img/hybrx-logo.svg`) e il suo script (`tools/build-logo.py`) sono tolti: nessuna pagina
+  li nominava, ed erano l'ultimo marchio di Hybrx servito dal sito. I caratteri Manrope che lo script leggeva restano una
+  domanda dello scan (S-139).
+- **I consigli già scritti dal modello** hanno l'impronta del prompt di prima, e si riscrivono la prima volta che servono:
+  un giro di consigli in più, una volta sola.
+
+Provato: `ProductNameTest.hybrxIsGone` cerca «Hybrx» come parola che si legge nei dizionari (con le sequenze di escape
+sciolte: «\u00ABHybrx propone» c'era), nei template e negli script fuori dai commenti, e nelle stringhe del codice Java; vista
+rossa al primo giro, su sei file (le quattro pagine legali e l'accordo, che ora sono eccezioni dette, e il manifest, che era
+rimasto indietro). `theHybrxGuardSeesTheWordOnly` prova che vede ogni forma e lascia passare i nomi interni. Le prove che
+leggevano «Hybrx» nel testo reso leggono «myono»; le prove dell'app mobile sono verdi. Sul banco, a 360: la barra nelle cinque
+tavolozze, l'accesso, la vetrina, la cartolina.
+
 ## 2026-11-09 (2) — Uno sport sconosciuto carica come la corsa
 
 Luca, 09/11: *«Sport sconosciuto carica come corsa»*. Era la domanda lasciata aperta con «Altro sport» (2026-11-08 (8)): quanto

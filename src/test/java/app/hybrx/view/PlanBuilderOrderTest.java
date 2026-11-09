@@ -60,7 +60,7 @@ class PlanBuilderOrderTest {
         assertThat(markup)
                 .as("ne' la fotocamera")
                 .doesNotContain("id=\"magic-fill\"")
-                .as("ne' la scrittura di Hybrx")
+                .as("ne' la scrittura di myono")
                 .doesNotContain("id=\"magic-write\"")
                 .doesNotContain("magic-write-form")
                 .as("e nemmeno le tre domande, che vivono dove la scheda si chiede")
@@ -86,7 +86,7 @@ class PlanBuilderOrderTest {
      * gli serve.
      */
     @Test
-    @DisplayName("la scrittura di Hybrx e' il primo passo della creazione")
+    @DisplayName("la scrittura di myono e' il primo passo della creazione")
     void theWriterMovedToTheCreationWizard() throws IOException {
         String wizard = withoutComments(Files.readString(WIZARD, StandardCharsets.UTF_8));
 

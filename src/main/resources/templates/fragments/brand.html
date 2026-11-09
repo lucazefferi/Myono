@@ -1,23 +1,10 @@
 <!DOCTYPE html>
 <!--
-  The logo, in one place.
+  The logo, in one place: the word "myono" since 09/11 (it was "Hybrx" with a ring).
 
-  Ring plus word, as the official mark is drawn: a circle whose stroke runs from the accent at its foot
-  to the second brand colour at its head, and "Hybrx" beside it with the same run across the last two
-  letters. Mixed case - the mark is "Hybrx", and the application used to shout it.
-
-  ONE DEFINITION, TWO SIZES. It was drawn inline in the top bar and, separately, as a plain gradient
+  ONE DEFINITION, SEVERAL SIZES. It was drawn inline in the top bar and, separately, as a plain gradient
   word on the sign-in page: two logos for one brand, and the sign-in page - the first thing anybody
-  ever sees - had the one without the ring. Both now render this fragment and the stylesheet decides
-  how big it is.
-
-  An inline SVG rather than a bordered box, because a border cannot carry a gradient without a masking
-  trick that behaves differently in three browsers. The gradient's stops are coloured from the
-  stylesheet rather than from stop-color="var(--accent)": var() inside an SVG presentation attribute is
-  not honoured by every engine, and where it is not the stop falls back to black - a black ring on a
-  black page.
-
-  aria-hidden on the ring: it is the same name the word beside it already says.
+  ever sees - had the other one. Every page renders this fragment and the stylesheet decides how big it is.
 
   Usage: <span th:replace="~{fragments/brand :: mark}"></span>
 -->
@@ -26,16 +13,15 @@
 
 <th:block th:fragment="mark">
     <!--/*
-      ---------- il marchio e' il file consegnato, e prende i colori della tavolozza ----------
-      Il disegno e' quello consegnato - forma, tagli e carattere della parola: ricostruirlo a mano e' costato quattro segnalazioni («il
-      logo non e' ancora quello nuovo») - ma i colori li mette la tavolozza (Luca, 29/09: «il logo in alto deve prendere i colori delle
-      palette scelte»). Il PNG e' scomposto in due maschere bianche con il solo canale alfa: `hybrx-mark-principale.png` e' tutta la
-      sagoma, sotto, e `hybrx-mark-dettaglio.png` e' la sagoma per quanto e' vicina al celeste, sopra. Dipinte con il colore principale e con
-      il dettaglio (`.logo-mark::before` e `::after`), ridanno il marchio con il rosa e il celeste di sempre e, con un'altra tavolozza, le
-      sue due tinte: la corsa dall'una all'altra e' quella del file. Il PNG originale resta per le icone e le pagine senza foglio di stile.
-      `role="img"` e `aria-label` al posto dell'attributo `alt`: non e' piu' un'immagine, e la parola deve restare letta.
+      ---------- il marchio e' la parola ufficiale, e prende i colori della tavolozza ----------
+      Dal 09/11 e' «myono» (Luca: «Adesso parte il rebranding, Miono è il nuovo nome dell'app e deve essere il nuovo logo
+      dappertutto»): la parola di docs/lavoro/logo-myono/ufficiale, tracciata come forme. Il disegno e' quello consegnato -
+      ricostruirlo a mano e' costato quattro segnalazioni («il logo non e' ancora quello nuovo») - ma i colori li mette la tavolozza
+      (Luca, 29/09: «il logo in alto deve prendere i colori delle palette scelte»): `myono-mark.svg` e' la sagoma, una maschera, e
+      `.logo-mark::before` ci dipinge sotto il gradiente del file dal colore principale al dettaglio.
+      `role="img"` e `aria-label` al posto dell'attributo `alt`: non e' un'immagine, e la parola deve restare letta.
     */-->
-    <span class="logo-mark" role="img" aria-label="Hybrx"></span>
+    <span class="logo-mark" role="img" aria-label="myono"></span>
 </th:block>
 
 <!--/*

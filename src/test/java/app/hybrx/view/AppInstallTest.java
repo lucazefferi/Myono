@@ -77,12 +77,12 @@ class AppInstallTest {
      * ends up under the icon, and a launcher with room for eight characters shows the second one.
      */
     @Test
-    @DisplayName("it installs as Hybrx, and nobody is asked what to call it")
+    @DisplayName("it installs as myono, and nobody is asked what to call it")
     void theNameComesFromTheFileAndNotFromATextBox() throws IOException {
         JsonNode manifest = manifest();
 
-        assertThat(manifest.path("name").asString("")).isEqualTo("Hybrx");
-        assertThat(manifest.path("short_name").asString("")).isEqualTo("Hybrx");
+        assertThat(manifest.path("name").asString("")).isEqualTo("myono");
+        assertThat(manifest.path("short_name").asString("")).isEqualTo("myono");
     }
 
     /**
@@ -191,13 +191,14 @@ class AppInstallTest {
      * <p>Il 22/10 le icone sono cambiate tutte insieme (l'anello, {@code tools/build-icons.py}) e con il nome, perché sotto
      * {@code /img} un'immagine resta in cache un anno: un collegamento rimasto al nome vecchio è un file che non c'è più,
      * e la scheda del browser resta senza favicon senza un errore da nessuna parte. Le favicon delle due teste e l'icona
-     * di iOS, che il manifest non copre.
+     * di iOS, che il manifest non copre. Dal 09/11 la favicon e' quella della tavolozza ({@code th:href}): qui si guarda
+     * quella scritta per chi arriva senza (la rosa), e {@code BrandLookTest} che ce ne sia una per ogni tavolozza.
      */
     @Test
     @DisplayName("ogni favicon e l'icona di iOS che le pagine nominano esistono, e sono della misura detta")
     void everyLinkedIconIsOnDisk() throws IOException {
         java.util.regex.Pattern icon = java.util.regex.Pattern.compile(
-                "<link rel=\"icon\" href=\"(/[^\"]+)\" type=\"image/png\" sizes=\"(\\d+x\\d+)\">");
+                "<link rel=\"icon\" href=\"(/[^\"]+)\"(?: th:href=\"[^\"]*\")? type=\"image/png\" sizes=\"(\\d+x\\d+)\">");
         // Ogni testa che ne ha: il guscio, la vetrina, e le pagine legali, che hanno una testa loro.
         List<Path> heads;
         try (java.util.stream.Stream<Path> files = Files.walk(Path.of("src/main/resources/templates"))) {
@@ -262,7 +263,7 @@ class AppInstallTest {
                 // iOS reads none of the manifest: the home-screen icon and the name under it come
                 // from these two, and without the first it saves a screenshot of the page instead.
                 .contains("rel=\"apple-touch-icon\"")
-                .contains("name=\"apple-mobile-web-app-title\" content=\"Hybrx\"");
+                .contains("name=\"apple-mobile-web-app-title\" content=\"myono\"");
     }
 
     /**
@@ -320,7 +321,7 @@ class AppInstallTest {
                 .as("the manifest is the tag the whole feature hangs on")
                 .contains("rel=\"manifest\"")
                 .contains("rel=\"apple-touch-icon\"")
-                .contains("content=\"Hybrx\"");
+                .contains("content=\"myono\"");
 
         String steps = engine.process(
                 "<ul><th:block th:replace=\"~{fragments/app-install :: steps}\"></th:block></ul>",

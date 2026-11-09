@@ -32,7 +32,7 @@
     */-->
     <meta name="viewport"
           content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
-    <title th:text="#{landing.title}">Hybrx — the coach that has read every one of your workouts</title>
+    <title th:text="#{landing.title}">myono — the coach that has read every one of your workouts</title>
     <meta name="description" th:attr="content=#{landing.description}"
           content="An AI training coach that reads your real workouts.">
     <!--/*
@@ -46,8 +46,8 @@
           content="barrion-site-verification=a1b52ba6d39676ea32352c8a90332eb5">
     <!--/* L'anello del 22/10 (tools/build-icons.py). Nomi nuovi sotto /img: un'immagine resta in cache un anno, e con
          il nome di prima la scheda del browser terrebbe la favicon vecchia. /favicon.ico resta per chi la chiede da sé. */-->
-    <link rel="icon" href="/img/favicon-anello-32.png" type="image/png" sizes="32x32">
-    <link rel="icon" href="/img/icon-anello-192.png" type="image/png" sizes="192x192">
+    <link rel="icon" href="/img/favicon-myono-pink-32.png" type="image/png" sizes="32x32">
+    <link rel="icon" href="/img/icon-myono-192.png" type="image/png" sizes="192x192">
     <!--/* Cio' che rende il sito installabile. Sta anche qui e non solo nel guscio
          dell'applicazione perche' questa e' la pagina da cui si installa: senza il manifest in
          questa <head> Chrome, su questo indirizzo, offre solo "Crea scorciatoia". */-->
@@ -278,7 +278,7 @@
 
                     <!-- barra in alto: marchio e menu -->
                     <circle class="lp-phone__ring-mark" cx="34" cy="42" r="7"/>
-                    <text class="lp-phone__brand" x="47" y="46">Hybrx</text>
+                    <text class="lp-phone__brand" x="47" y="46">myono</text>
                     <rect class="lp-phone__line" x="176" y="38" width="14" height="2" rx="1"/>
                     <rect class="lp-phone__line" x="176" y="43" width="14" height="2" rx="1"/>
 
@@ -581,13 +581,13 @@
     */-->
     <section class="lp-section" id="app">
         <div class="lp-wrap lp-install">
-            <img class="lp-install__icon" th:src="@{/img/icon-anello-192.png}" width="112" height="112"
-                 th:attr="alt=#{install.iconAlt}" alt="The Hybrx icon on a home screen">
+            <img class="lp-install__icon" th:src="@{/img/icon-myono-192.png}" width="112" height="112"
+                 th:attr="alt=#{install.iconAlt}" alt="The myono icon on a home screen">
 
             <div class="lp-install__body">
                 <div class="lp-head">
                     <span class="lp-eyebrow" th:text="#{install.eyebrow}">On your phone</span>
-                    <h2 th:text="#{install.heading}">Hybrx installs from this page</h2>
+                    <h2 th:text="#{install.heading}">myono installs from this page</h2>
                     <p class="lp-lead" th:text="#{install.lead}">
                         No store to go through and nothing to download.
                     </p>
@@ -602,7 +602,7 @@
                 </details>
 
                 <p class="lp-install__note" th:text="#{install.note}">
-                    It installs as Hybrx, with the ring for an icon.
+                    It installs as myono, with the ring for an icon.
                 </p>
             </div>
         </div>
@@ -664,7 +664,7 @@
     </div>
 
     <div class="lp-wrap lp-footer__bottom">
-        <span th:text="#{footer.copyright(${#dates.year(#dates.createNow())})}">© 2026 Hybrx.</span>
+        <span th:text="#{footer.copyright(${#dates.year(#dates.createNow())})}">© 2026 myono.</span>
         <span th:text="#{footer.dataNotice}">Your training data stays yours.</span>
         <!--/* L'informativa nel piede, che e' il posto dove la si cerca - e sulla vetrina, che e' la
              pagina che si legge prima di consegnare qualcosa. */-->

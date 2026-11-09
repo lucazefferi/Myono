@@ -18,7 +18,7 @@
             <span th:replace="~{fragments/icons :: icon('info')}"></span>
             <span th:text="#{native.only.badge}">Available in the app</span>
         </p>
-        <p class="muted" th:text="#{native.only.why}">This reads what the phone keeps, so it works inside the Hybrx app.</p>
+        <p class="muted" th:text="#{native.only.why}">This reads what the phone keeps, so it works inside the myono app.</p>
         <!--/* Only when there is somewhere to send them. The pilot has no public listing yet, and a
                link to a page that does not exist is worse than no link. */-->
         <th:block th:if="${not #strings.isEmpty(nativeAppUrl)}">

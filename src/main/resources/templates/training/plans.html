@@ -33,7 +33,7 @@
          comando porta dritto a «Nuovo piano», che chiede le schede dell'atleta quando il piano ha la palestra. Fino al
          02/11 apriva il foglio «Come lo vuoi costruire?» con le due strade. */-->
     <a class="btn btn-primary programme-add" th:href="@{/piani/nuovo}" th:text="#{trainingPlan.new}">Create a training plan</a>
-    <p class="muted plans-new-help" th:text="#{trainingPlan.new.help}">Hybrx writes it from your goal.</p>
+    <p class="muted plans-new-help" th:text="#{trainingPlan.new.help}">myono writes it from your goal.</p>
     <p class="muted plans-cap" th:if="${openPlans.size() >= mostOpen}" th:text="#{trainingPlan.error.tooMany(${mostOpen})}">
         You already have six open plans.
     </p>

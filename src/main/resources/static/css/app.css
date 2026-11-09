@@ -908,7 +908,7 @@ nav.top button:hover { border-color: var(--accent-line); color: var(--accent-tex
   color: inherit;
   text-decoration: none;
 }
-.brand .logo-mark { height: clamp(34px, 9.5vw, 48px); }
+.brand .logo-mark { height: clamp(26px, 7vw, 36px); }
 /* La data di oggi, l'occhiello della testata della home: sopra il saluto, a sinistra (mock 01,
    26/09; stava sotto il saluto, centrata, dentro l'anello).
 
@@ -4969,7 +4969,7 @@ form.htmx-request button, button.htmx-request { animation: pending 1s ease-in-ou
 /* Il marchio nel pie' di pagina: lo stesso file di tutti gli altri, solo piu' piccolo. Le regole
    che lo scrivevano a mano - peso 800, colore dell'accento, gradiente ritagliato sul testo - se ne
    sono andate con la parola che vestivano. */
-.footer-brand .logo-mark { height: 19px; }
+.footer-brand .logo-mark { height: 14px; }
 .footer-tagline {
   font-family: var(--cond);
   font-size: 12.5px;
@@ -6257,34 +6257,27 @@ body.has-save-float .site-footer {
 
   Mixed case, not HYBRX. The official mark is "Hybrx", and the application was shouting it.
 */
-/* Il marchio in barra: il disegno consegnato, con i colori della tavolozza (fragments/brand). Si misura in altezza e la larghezza
-   segue dalle proporzioni del file (1800 x 475): `inline-block` con `aspect-ratio`, perche' un blocco con la larghezza automatica
-   riempirebbe la riga. Due strati, come il saluto: la sagoma nel colore principale, e sopra la parte celeste nel dettaglio - nel
-   testo leggibile di ciascuno (`--accent-text`, `--accent-2-text`), perche' su una tavolozza il testo puo' dover essere piu' chiaro dell'accento. */
+/* Il marchio in barra: la parola «myono» ufficiale (docs/lavoro/logo-myono/ufficiale/myono-rosa.svg), con i colori della tavolozza
+   (fragments/brand). Si misura in altezza e la larghezza segue dalle proporzioni della parola ritagliata al suo inchiostro (890,5 x
+   151): `inline-block` con `aspect-ratio`, perche' un blocco con la larghezza automatica riempirebbe la riga. Una maschera sola, la
+   sagoma, e sotto il gradiente del file ufficiale: «m» e «y» nel colore principale, dal bordo della prima «o» a meta' della «n» la
+   sfumatura, poi il dettaglio (49,38% e 72,94% della larghezza, dalle tappe del file). Nel testo leggibile di ciascuno
+   (`--accent-text`, `--accent-2-text`), perche' su una tavolozza il testo puo' dover essere piu' chiaro dell'accento. Con Hybrx erano
+   due maschere PNG, la sagoma e la parte celeste: il gradiente del file nuovo e' un gradiente, e lo dice il CSS. */
 .logo-mark {
   position: relative;
   display: inline-block;
   vertical-align: top;
-  height: 30px;
-  aspect-ratio: 1800 / 475;
+  height: 22px;
+  aspect-ratio: 890.5 / 151;
 }
-.logo-mark::before,
-.logo-mark::after {
+.logo-mark::before {
   content: "";
   position: absolute;
   inset: 0;
-  -webkit-mask: center / 100% 100% no-repeat;
-  mask: center / 100% 100% no-repeat;
-}
-.logo-mark::before {
-  background: var(--accent-text);
-  -webkit-mask-image: url('/img/hybrx-mark-principale.png');
-  mask-image: url('/img/hybrx-mark-principale.png');
-}
-.logo-mark::after {
-  background: var(--accent-2-text);
-  -webkit-mask-image: url('/img/hybrx-mark-dettaglio.png');
-  mask-image: url('/img/hybrx-mark-dettaglio.png');
+  background: linear-gradient(90deg, var(--accent-text) 49.38%, var(--accent-2-text) 72.94%);
+  -webkit-mask: url('/img/myono-mark.svg') center / 100% 100% no-repeat;
+  mask: url('/img/myono-mark.svg') center / 100% 100% no-repeat;
 }
 
 /* «Beta» a destra del marchio, nella barra e in cima alla vetrina (16/10, fragments/brand :: beta): una tessera piatta nel colore

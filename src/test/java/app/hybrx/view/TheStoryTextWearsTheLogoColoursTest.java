@@ -25,22 +25,25 @@ import org.junit.jupiter.api.Test;
  * passano per gli stessi.
  *
  * <p>Questa prova non si fida dei numeri in {@code story.js}: li <b>rimisura sui PNG</b> dei due
- * marchi con lo stesso metodo con cui sono stati presi — la mediana dei pixel pieni della parola,
- * senza l'anello (che ha una sfumatura sua) e senza il sottolineato del pennello, a cinque punti
- * della sua larghezza — e li confronta. Se un marchio cambia file, il gradiente delle scritte va
+ * marchi con lo stesso metodo con cui sono stati presi — la mediana dei pixel pieni della parola
+ * a cinque punti della sua larghezza — e li confronta. Se un marchio cambia file, il gradiente delle scritte va
  * rosso qui invece di restare quello del marchio di prima in silenzio.
  */
 class TheStoryTextWearsTheLogoColoursTest {
 
     private static final Path SCRIPT = Path.of("src/main/resources/static/js/story.js");
-    private static final Path PULITO = Path.of("src/main/resources/static/img/hybrx-story-logo.png");
-    private static final Path PENNELLO =
-            Path.of("src/main/resources/static/img/hybrx-story-logo-brush.png");
+    /**
+     * Dal 09/11 i marchi sono un file solo, la parola «myono» ufficiale, per il carattere pulito e per il pennello
+     * (TheMaskAlwaysCarriesTheLogoTest). Con Hybrx erano due, con l'anello davanti (il primo 30% della larghezza, fuori
+     * dalla misura) e il sottolineato del pennello sotto; myono non ha ne' l'uno ne' l'altro, e si misura tutta.
+     */
+    private static final Path PULITO = Path.of("src/main/resources/static/img/myono-story.png");
+    private static final Path PENNELLO = PULITO;
 
-    /** La parola comincia dopo l'anello: il primo 30% della larghezza è la "O". */
-    private static final double INIZIO_PAROLA = 0.30;
-    /** Il sottolineato del pennello sta sotto al 79% dell'altezza: fuori dalla misura. */
-    private static final double FINE_PAROLA_PENNELLO = 205.0 / 260.0;
+    /** La parola comincia dal bordo: myono non ha l'anello. */
+    private static final double INIZIO_PAROLA = 0.0;
+    /** E finisce in fondo: nessun sottolineato da lasciar fuori. */
+    private static final double FINE_PAROLA_PENNELLO = 1.0;
     /** Un colore arrotondato in due modi diversi può differire di uno: due di margine. */
     private static final int TOLLERANZA = 2;
 

@@ -275,11 +275,12 @@ At [developer.apple.com](https://developer.apple.com/account) and App Store Conn
 10. **On the server**, Luca's call: `app.health.enabled=true` in `application-prod.properties` opens the health import to
     the testers' phones (`OPERAZIONI.md` §6.3; done on 19/10).
 
-**The icon** is the ring Luca delivered on 22/10 (DECISIONI 2026-10-22 (3)), the same one the site puts on a home
-screen. `python3 tools/build-icons.py` writes it from `tools/art/hybrx-anello.jpg`: for iPhone `mobile/assets/AppIcon-1024.png`
+**The icon** is myono's official app icon since 09/11 (DECISIONI 2026-11-09 (3); the ring Luca delivered on 22/10 before
+that), the same one the site puts on a home screen, and the app is called «myono» (`appName`). `node tools/render-myono.mjs`
+renders it full-bleed from `docs/lavoro/logo-myono/ufficiale/icona-rosa.svg`, and `python3 tools/build-icons.py` writes: for iPhone `mobile/assets/AppIcon-1024.png`
 (1024×1024, no transparency), which `npm run native:prepare -- ios` puts in the asset catalog over Capacitor's logo; for
 Android `mobile/assets/android-icons/`, five densities of the square, the round and the adaptive foreground, which
-`npm run native:prepare -- android` copies over the template's, with the adaptive background set to the ring's dark
+`npm run native:prepare -- android` copies over the template's, with the adaptive background set to the tile's dark
 ground (`configureAndroidIcon`). Before 22/10 Android still had Capacitor's icon.
 
 ## No deep links

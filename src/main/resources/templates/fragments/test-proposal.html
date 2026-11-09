@@ -14,7 +14,7 @@
 
 <div th:fragment="card" id="proposta-test" class="morning-slot" th:classappend="${testProposal != null} ? 'has-proposal'">
     <section class="card morning-card" th:if="${testProposal != null}" aria-labelledby="proposta-test-titolo">
-        <p class="card-eyebrow" th:text="#{testProposal.eyebrow}">Hybrx suggests · from the test</p>
+        <p class="card-eyebrow" th:text="#{testProposal.eyebrow}">myono suggests · from the test</p>
         <h3 class="morning-h" id="proposta-test-titolo"
             th:text="#{'testProposal.heading.' + ${#strings.toLowerCase(testProposal.verdict().name())}}">New paces</h3>
         <div class="morning-why">

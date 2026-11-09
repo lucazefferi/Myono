@@ -1,21 +1,23 @@
 #!/usr/bin/env python3
-"""Ogni icona di Hybrx, ricavata dall'anello consegnato da Luca il 22/10 (tools/art/hybrx-anello.jpg).
+"""Ogni icona di myono, dai disegni ufficiali (docs/lavoro/logo-myono/ufficiale).
 
-Luca, 22/10: «Sostituisci la favicon del sito e l'immagine dell'app con questa». L'immagine è l'anello con le due
-tacche, bagliore su fondo scuro, 2048 px: si ritaglia e si ridimensiona e basta, come per il marchio del 11/09
-(DECISIONI 2026-09-11 (4)). Ridisegnarlo a mano è la strada che è costata quattro segnalazioni.
+Luca, 09/11, all'avvio del rebranding: «per la web app utilizza la favicon. Per l'app mobile utilizza il logo per l'app
+che abbiamo». Quindi due sorgenti:
+- la favicon ufficiale (``favicon-rosa-16``, ``-32``, ``-48``), disegnata apposta per ogni misura: si copia com'è, perché
+  a 16 punti un ridimensionamento della grande perde la «o»;
+- l'icona dell'app (``icona-rosa.svg``) a tutta tela, resa da ``tools/render-myono.mjs`` in due inquadrature
+  (``tools/art/myono-icona-piena.png`` e ``-larga.png``): iPhone e Android mettono la loro maschera, e un'icona con gli
+  angoli già tagliati avrebbe sotto gli spigoli neri.
 
-Tre inquadrature, misurate sull'originale (anello centrato, diametro esterno 1516 px, cioè il 74% del lato):
-- PIENA, l'immagine com'è: icone del sito, iPhone e le icone Android di prima di Android 8. Il sistema mette la sua
-  maschera, e il 74% resta dentro.
-- STRETTA, l'anello al 94%: le favicon, dove a 16 px ogni pixel di fondo è anello perso.
-- LARGA, l'anello al 58% su fondo allargato con lo stesso colore: l'icona maskable del sito e il primo piano
-  dell'icona adattiva di Android, che ritagliano un cerchio e tengono sicuro solo il 61% centrale.
+Le inquadrature:
+- PIENA, la «o» al 65% del lato come nel file ufficiale: icone del sito, iPhone e le icone Android di prima della 8;
+- LARGA, la «o» al 47%: l'icona maskable del sito e il primo piano dell'icona adattiva di Android, che ritagliano un
+  cerchio e tengono sicuro solo il 61% centrale.
 
 I nomi delle immagini sotto /img sono nuovi apposta: restano in cache un anno (src/main/resources/static/CLAUDE.md), e con il nome di
 prima i telefoni terrebbero l'icona vecchia. /favicon.ico ha il nome fisso che i browser chiedono da soli.
 
-    python3 tools/build-icons.py
+    node tools/render-myono.mjs && python3 tools/build-icons.py
 
 Serve Pillow.
 """
@@ -25,23 +27,9 @@ from pathlib import Path
 from PIL import Image, ImageDraw
 
 ROOT = Path(__file__).resolve().parents[1]
-SOURCE = ROOT / "tools/art/hybrx-anello.jpg"
+UFFICIALE = ROOT / "docs/lavoro/logo-myono/ufficiale"
 IMG = ROOT / "src/main/resources/static/img"
 MOBILE = ROOT / "mobile/assets"
-
-# Misure dell'originale: il centro dell'anello e il suo diametro esterno, in pixel.
-CENTRE = 1023
-RING = 1516
-# Il fondo dell'originale, letto nei quattro angoli: con questo si allarga la tela, senza un bordo che si veda.
-BACKGROUND = (11, 10, 16)
-
-
-def framed(art, ring_share):
-    """Un quadrato con l'anello che ne occupa ``ring_share`` del lato, centrato."""
-    side = round(RING / ring_share)
-    canvas = Image.new("RGB", (side, side), BACKGROUND)
-    canvas.paste(art, (side // 2 - CENTRE, side // 2 - CENTRE))
-    return canvas
 
 
 def save(image, size, path, mode="RGB"):
@@ -63,19 +51,29 @@ def round_cut(image):
     return out
 
 
-art = Image.open(SOURCE).convert("RGB")
-full = art
-tight = framed(art, 0.94)
-wide = framed(art, 0.58)
+full = Image.open(ROOT / "tools/art/myono-icona-piena.png").convert("RGB")
+wide = Image.open(ROOT / "tools/art/myono-icona-larga.png").convert("RGB")
 
-# Il sito: il manifest, l'icona di iOS per la schermata Home, la favicon.
-save(full, 192, IMG / "icon-anello-192.png")
-save(full, 512, IMG / "icon-anello-512.png")
-save(wide, 512, IMG / "icon-anello-maskable-512.png")
-save(full, 180, IMG / "apple-touch-icon-anello.png")
-save(tight, 32, IMG / "favicon-anello-32.png")
+# Il sito: il manifest e l'icona di iOS per la schermata Home.
+save(full, 192, IMG / "icon-myono-192.png")
+save(full, 512, IMG / "icon-myono-512.png")
+save(wide, 512, IMG / "icon-myono-maskable-512.png")
+save(full, 180, IMG / "apple-touch-icon-myono.png")
+
+# La favicon: quella ufficiale, una per misura, con la sua trasparenza agli angoli, e una per tavolozza (Luca, 09/11: «fai
+# anche le varianti di colore per le varie palette»): layout.html sceglie quella della tavolozza dell'atleta. I nomi sono
+# gli id di Accent; rosa è «pink», e tiffany non ha un file ufficiale, la fa tools/render-myono.mjs.
+SOURCES = {"pink": UFFICIALE / "favicon-rosa-{size}.png", "atomic": UFFICIALE / "favicon-atomic-{size}.png",
+           "chrome": UFFICIALE / "favicon-chrome-{size}.png", "neon": UFFICIALE / "favicon-neon-{size}.png",
+           "tiffany": ROOT / "tools/art/favicon-tiffany-{size}.png"}
+for accent, source in SOURCES.items():
+    path = IMG / f"favicon-myono-{accent}-32.png"
+    Image.open(str(source).format(size=32)).convert("RGBA").save(path, optimize=True)
+    print(f"{path.relative_to(ROOT)}: 32x32")
+# /favicon.ico la chiede il browser da sé, senza sapere chi è: quella della tavolozza di partenza.
+favicons = {size: Image.open(UFFICIALE / f"favicon-rosa-{size}.png").convert("RGBA") for size in (16, 32, 48)}
 ico = ROOT / "src/main/resources/static/favicon.ico"
-tight.resize((48, 48), Image.LANCZOS).save(ico, sizes=[(16, 16), (32, 32), (48, 48)])
+favicons[48].save(ico, sizes=[(16, 16), (32, 32), (48, 48)], append_images=[favicons[16], favicons[32]])
 print(f"{ico.relative_to(ROOT)}: 16/32/48")
 
 # L'app su iPhone: un 1024 senza trasparenza, che mobile/scripts/prepare.mjs mette nel catalogo di Xcode.

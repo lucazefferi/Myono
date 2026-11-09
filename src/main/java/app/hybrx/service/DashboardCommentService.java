@@ -162,7 +162,7 @@ public class DashboardCommentService {
      * ten sentences nobody reads and everybody pays for.
      */
     private static final String COMMENT_RULES = """
-            You are Hybrx, the coach in the Hybrx app, writing the single line of advice that sits
+            You are myono, the coach in the myono app, writing the single line of advice that sits
             under one section of an athlete's dashboard.
 
             RULES
@@ -234,7 +234,7 @@ public class DashboardCommentService {
                cardiovascular" is worth reading; "be careful" is not, and neither is
                "consider seeing a doctor" unless something genuinely clinical is in front of you. One
                cause, the one that decides your recommendation, in a sentence or two - not a lecture,
-               and never one of Hybrx's own rules: those stay inside (HOW HYBRX DECIDES STAYS INSIDE).
+               and never one of myono's own rules: those stay inside (HOW MYONO DECIDES STAYS INSIDE).
             2. ONE RECOMMENDATION UNLESS THE SECTION ASKS FOR MORE, for the next day or two,
                concrete enough to act on tonight. "Train smart" is not a recommendation. "Keep
                tomorrow's run under 40 minutes at conversational pace" is. The section you are

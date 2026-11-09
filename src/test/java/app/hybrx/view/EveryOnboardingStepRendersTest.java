@@ -89,7 +89,7 @@ class EveryOnboardingStepRendersTest {
                 // dentro. La prima voce è "decide il coach", che è anche il valore di partenza.
                 assertThat(main)
                         .as("le divisioni si disegnano, e la prima è quella che non sceglie")
-                        .contains("Decidi tu, Hybrx")
+                        .contains("Decidi tu, myono")
                         .contains("Spinta / trazione / gambe")
                         .contains("name=\"days\"")
                         .as("e che tipo di scheda vuole ottenere, che è un'altra domanda")
