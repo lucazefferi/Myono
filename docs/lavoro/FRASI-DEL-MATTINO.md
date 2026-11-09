@@ -2,7 +2,8 @@
 
 Cinquanta frasi su sport, fatica, costanza, salute ed equilibrio, una per mattina: nella notifica o sulla Home, da decidere
 (Luca, 09/11: *«In modo che ogni mattina possiamo inviare agli utenti una frase diversa nelle notifiche o mostrarla in home
-vediamo poi per quello»*). Nell'app non c'è ancora niente: questo è il testo.
+vediamo poi per quello»*). Nell'app non c'è ancora niente: questo è il testo, e la funzione è in lista
+([`DA-FARE.md`](DA-FARE.md), §88).
 
 Come sono state scelte:
 - **L'autore è controllato, frase per frase**, su Wikiquote (le sezioni con la fonte), Quote Investigator, il libro, il

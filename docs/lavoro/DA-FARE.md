@@ -4298,6 +4298,24 @@ casella o dalla chat. Una regola per tutte le settimane («la domenica mai pales
 corsa e palestra in giorni diversi, e diventa un'abitudine del riorganizzatore (`WeekRearranger.Habits`) e un giorno da evitare
 per un piano nuovo. **Da fare**: il mock, il via di Luca, poi il codice. Se non si fa: la regola si ridice ogni settimana.
 
+## 88. La frase del mattino, nella notifica o sulla Home — *in lista (09/11)*
+
+**Chiesto** (Luca, 09/11): *«ogni mattina possiamo inviare agli utenti una frase diversa nelle notifiche o mostrarla in home
+vediamo poi per quello»*, e poi *«Mettile in da fare in modo che altri le vedano»*. **Il testo c'è**: le cinquanta frasi di
+[`FRASI-DEL-MATTINO.md`](FRASI-DEL-MATTINO.md), ognuna con l'autore controllato e la fonte, e le frasi famose con l'autore
+sbagliato messe fuori.
+
+**Da decidere con Luca.**
+- Dove: la notifica del mattino aspetta le notifiche del telefono (§75, un pezzo nativo); una riga sulla Home si fa già nella
+  webapp.
+- Come gira: una al giorno, la stessa per tutti o una per atleta, da capo dopo la cinquantesima; se l'atleta la può spegnere.
+- L'inglese: l'app ha due lingue, e per le frasi nate in inglese la versione inglese è l'originale, nella tabella delle fonti.
+
+**Prima di mandarle a tutti.** Le frasi segnate «estratto» si controllano una volta sulla pagina della fonte (dalla rete di
+queste sessioni alcuni siti non si aprono); la 43, di Michael Pollan, è un consiglio di alimentazione, e la vede Davide.
+
+**Se non si fa.** Le frasi restano un file.
+
 ## 13. Promemoria — tutto quello che resta, in una tabella
 
 **Questa sezione sta in fondo e ci resta.** È la prima cosa da leggere aprendo il file e l'ultima
@@ -4352,6 +4370,7 @@ ragione va in `docs/DECISIONI.md`. Il dettaglio di ogni sessione è nella §6, s
 | **§85** | Togliere il riordino di notte delle note quando ha finito | quando il registro della notte non ha più atleti da riordinare: il lavoro, le query, la corsia `TIDY`; la colonna nel rilascio dopo | il registro di produzione | da fare (08/11) |
 | **§86** | Niente più ricaricamenti | fatto il nero fra due pagine; restano i moduli di Home, Calendario e Chat, poi le altre pagine una alla volta | — | in corso (08/11) |
 | **§87** | Una regola fissa per una disciplina in un giorno | «la domenica mai palestra» in «Organizza», per tutte le settimane | il mock, poi Luca | mock prima (08/11) |
+| **§88** | La frase del mattino | le cinquanta frasi di `FRASI-DEL-MATTINO.md`, una al giorno, nella notifica (dopo la §75) o sulla Home; le «estratto» da controllare sulla fonte, la 43 a Davide | Luca: dove e come gira | in lista (09/11) |
 | ~~**§50**~~ | Niente grassetto fuori dai titoli | fatta: i titoli a 500, tutto il resto a 400 (`NothingIsBoldButTitlesTest`) | — | fatta il 31/10 |
 | **§51** | Alleggerire il codice senza cambiare quello che fa | il CSS diviso e potato, le quattro classi più grandi spezzate, l'archivio delle decisioni | nessuno | deciso il 31/10, in lista |
 | **§52** | Rifinitura motore Ada | il banco delle settimane di Davide, gli errori dell'uso dentro il banco, il motore dove sbaglia, il criterio di uscita | Luca per gli errori e il criterio; Davide per le settimane | deciso il 31/10, in lista: condizione per l'uscita |
