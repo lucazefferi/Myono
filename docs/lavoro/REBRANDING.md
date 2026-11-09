@@ -55,6 +55,9 @@ pacchetto Java `app.hybrx`, che l'atleta non vede mai. Quello che conta si divid
 
 ### 3.1 Quello che l'atleta vede: si cambia
 
+**Nelle frasi il nome si scrive «Myono», con la maiuscola** (Luca, 09/11: *«Myono m maiuscola nelle scritte di testo»*); il logo
+resta il disegno minuscolo. La landing lo fa già.
+
 | Dove | Cosa | Note |
 |---|---|---|
 | `messages.properties`, `messages_it.properties` | circa 155 righe per lingua | il coach si chiama «Hybrx»: «Chiedi a Hybrx», «Hybrx sta scrivendo…», «Hybrx ti suggerisce…». Va deciso se il coach prende il nome nuovo o diventa «il coach» |

@@ -38,7 +38,7 @@
     */-->
     <meta name="viewport"
           content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
-    <title th:text="#{landing.title}">myono — training that adapts to you every morning</title>
+    <title th:text="#{landing.title}">Myono — training that adapts to you every morning</title>
     <meta name="description" th:attr="content=#{landing.description}"
           content="An AI training coach that reads your real workouts.">
     <!--/*
@@ -742,12 +742,12 @@
     <section class="lp-section" id="app">
         <div class="lp-wrap lp-install">
             <img class="lp-install__icon" th:src="@{/img/myono-icona-rosa.svg}" width="112" height="112"
-                 th:attr="alt=#{install.iconAlt}" alt="The myono icon on a home screen">
+                 th:attr="alt=#{install.iconAlt}" alt="The Myono icon on a home screen">
 
             <div class="lp-install__body">
                 <div class="lp-head">
                     <span class="lp-eyebrow" th:text="#{install.eyebrow}">On your phone</span>
-                    <h2 th:text="#{install.heading}">myono installs from this page</h2>
+                    <h2 th:text="#{install.heading}">Myono installs from this page</h2>
                     <p class="lp-lead" th:text="#{install.lead}">
                         No store to go through and nothing to download.
                     </p>
@@ -757,12 +757,12 @@
                     <summary class="lp-btn lp-btn--primary lp-btn--lg"
                              th:text="#{install.cta}">Download the app</summary>
                     <ul class="lp-install__steps">
-                        <th:block th:replace="~{fragments/app-install :: steps(installAs='myono')}"></th:block>
+                        <th:block th:replace="~{fragments/app-install :: steps(installAs='Myono')}"></th:block>
                     </ul>
                 </details>
 
                 <p class="lp-install__note" th:text="#{install.note}">
-                    It installs as myono, with its “o” as the icon.
+                    It installs as Myono, with its “o” as the icon.
                 </p>
                 <!--/* L'app per il telefono non c'e' ancora (Luca, 08/11): per ora myono e' una webapp, e l'app arriva ai tester appena
                      c'e'. In fondo alla pagina, in un riquadro suo, dopo le istruzioni per installare la webapp. */-->
@@ -807,7 +807,7 @@
     </div>
 
     <div class="lp-wrap lp-footer__bottom">
-        <span th:text="#{landing.footer.copyright(${#dates.year(#dates.createNow())})}">© 2026 myono.</span>
+        <span th:text="#{landing.footer.copyright(${#dates.year(#dates.createNow())})}">© 2026 Myono.</span>
         <span th:text="#{footer.dataNotice}">Your training data stays yours.</span>
         <!--/* L'informativa nel piede, che e' il posto dove la si cerca - e sulla vetrina, che e' la
              pagina che si legge prima di consegnare qualcosa. */-->
