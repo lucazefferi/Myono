@@ -652,6 +652,7 @@
                         <span th:case="'strength'"><span th:replace="~{fragments/icons :: icon('sport-strength')}"></span></span>
                         <span th:case="'hiking'"><span th:replace="~{fragments/icons :: icon('sport-hiking')}"></span></span>
                         <span th:case="'swimming'"><span th:replace="~{fragments/icons :: icon('sport-swimming')}"></span></span>
+                        <span th:case="'other'"><span th:replace="~{fragments/icons :: icon('sport-other')}"></span></span>
                         <span th:case="*"><span th:replace="~{fragments/icons :: icon('star')}"></span></span>
                     </span>
                 </span>
@@ -685,6 +686,7 @@
                                 <span th:case="'strength'"><span th:replace="~{fragments/icons :: icon('sport-strength')}"></span></span>
                                 <span th:case="'hiking'"><span th:replace="~{fragments/icons :: icon('sport-hiking')}"></span></span>
                                 <span th:case="'swimming'"><span th:replace="~{fragments/icons :: icon('sport-swimming')}"></span></span>
+                                <span th:case="'other'"><span th:replace="~{fragments/icons :: icon('sport-other')}"></span></span>
                                 <span th:case="*" class="agenda-disc-name"
                                       th:text="#{'sport.short.' + ${sport.name()}}">Corsa</span>
                             </span>
@@ -728,6 +730,7 @@
                             <span th:case="'strength'"><span th:replace="~{fragments/icons :: icon('sport-strength')}"></span></span>
                             <span th:case="'hiking'"><span th:replace="~{fragments/icons :: icon('sport-hiking')}"></span></span>
                             <span th:case="'swimming'"><span th:replace="~{fragments/icons :: icon('sport-swimming')}"></span></span>
+                            <span th:case="'other'"><span th:replace="~{fragments/icons :: icon('sport-other')}"></span></span>
                             <span th:case="*" class="agenda-disc-name"
                                   th:text="#{'sport.short.' + ${fatta.sport()}}">Corsa</span>
                         </span>
@@ -789,6 +792,7 @@
                             <span th:case="'strength'"><span th:replace="~{fragments/icons :: icon('sport-strength')}"></span></span>
                             <span th:case="'hiking'"><span th:replace="~{fragments/icons :: icon('sport-hiking')}"></span></span>
                             <span th:case="'swimming'"><span th:replace="~{fragments/icons :: icon('sport-swimming')}"></span></span>
+                            <span th:case="'other'"><span th:replace="~{fragments/icons :: icon('sport-other')}"></span></span>
                             <span th:case="*" class="agenda-disc-name"
                                   th:text="(${booked.ownName()} ?: #{'sport.short.' + ${booked.sportSuffix()}})">Corsa</span>
                         </span>
@@ -941,6 +945,7 @@
                         <th:block th:case="'hiking'"><span th:replace="~{fragments/icons :: icon('sport-hiking')}"></span></th:block>
                         <th:block th:case="'swimming'"><span th:replace="~{fragments/icons :: icon('sport-swimming')}"></span></th:block>
                         <th:block th:case="'cycling'"><span th:replace="~{fragments/icons :: icon('sport-cycling')}"></span></th:block>
+                        <th:block th:case="'other'"><span th:replace="~{fragments/icons :: icon('sport-other')}"></span></th:block>
                         <th:block th:case="*"><span th:replace="~{fragments/icons :: icon('session')}"></span></th:block>
                     </span>
                     <span class="record-head">
@@ -1356,6 +1361,7 @@
                 <span th:case="'hiking'"><span th:replace="~{fragments/icons :: icon('sport-hiking')}"></span></span>
                 <span th:case="'swimming'"><span th:replace="~{fragments/icons :: icon('sport-swimming')}"></span></span>
                 <span th:case="'cycling'"><span th:replace="~{fragments/icons :: icon('sport-cycling')}"></span></span>
+                <span th:case="'other'"><span th:replace="~{fragments/icons :: icon('sport-other')}"></span></span>
                 <span th:case="*"><span th:replace="~{fragments/icons :: icon('star')}"></span></span>
             </span>
         </span>

@@ -52,4 +52,20 @@ class EveryDayShowsItsDisciplineIconTest {
             }
         }
     }
+
+    /**
+     * «Altro» (un'attivita' con il nome scritto) e' l'omino che corre, come la riga «Aggiungi attivita'»: la pillola della
+     * domenica diceva «ALTRO» a lettere (09/11, Luca: <i>«Deve apparire logo omino che corre per le attivita' "altro"»</i>).
+     */
+    @Test
+    @DisplayName("«Altro» e' l'omino che corre, nel cerchio e nella riga sotto, non la parola")
+    void anotherSportIsTheRunningMan() {
+        String runningMan = TemplatePages.view("fragments/icons :: icon(name='add-activity')", new HashMap<>()).strip();
+        String alone = render(List.of(List.of(sport("other"))));
+        assertThat(alone).doesNotContain("week-disc-name")
+                .containsPattern("(?s)week-disc-icon[^>]*>\\s*<span>\\s*" + java.util.regex.Pattern.quote(runningMan));
+        String second = render(List.of(List.of(sport("running"), sport("other"))));
+        assertThat(second).doesNotContain("week-sport-name")
+                .containsPattern("(?s)week-sport-icon[^>]*>\\s*<span>\\s*" + java.util.regex.Pattern.quote(runningMan));
+    }
 }

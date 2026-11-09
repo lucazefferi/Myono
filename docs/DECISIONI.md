@@ -894,6 +894,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-11-09 (3) — Da Hybrx a Myono: il nome che si legge, il marchio, le icone, una favicon per tavolozza e l'accordo da rifirmare
 - 2026-11-09 (5) — Il manifest con l'impronta nel nome: l'app installata dal browser prende il nome e le icone nuove
 - 2026-11-09 (7) — «Vedi proposta» al posto della freccia in «Riorganizza la settimana», e il microfono anche sotto la proposta del piano
+- 2026-11-09 (9) — «Altro» è l'omino che corre in ogni elenco di sagome, non la parola «ALTRO»
 
 ### Mobile e integrazioni
 
@@ -42137,6 +42138,29 @@ test (gare, interventi, altro).
 Provato, viste rosse: `TheWeekRequestIsReadInAClosedListTest.aTestIsMovedToo` e `TheReplanSheetRendersTest.aTestMoves`
 (rosse senza la lettura dei test e senza il campo nascosto). Sul banco, con il modello finto che risponde «T1 a sabato»: il
 test di giovedì passa a sabato nell'anteprima, «Applica» scrive sabato 7 nel database, e la carta del test in Home dice «7 NOV».
+## 2026-11-09 (9) — «Altro» è l'omino che corre in ogni elenco di sagome, non la parola «ALTRO»
+
+Luca, 09/11, con la Home cerchiata: la pillola della domenica di «Questa settimana» diceva «ALTRO» a lettere - *«Deve
+apparire logo omino che corre per le attività "altro"»*. «Altro sport» (un'attività con il nome scritto, 08/11) ha la sua
+sagoma da allora, l'omino che corre di «Aggiungi attività» (`icon('sport-other')`), ma le sagome delle discipline nelle
+pillole e nel calendario si scrivono a mano, un `th:switch` con un ramo per sport, e in quei rami «Altro» non c'era: cadeva
+nel ramo di riserva, che scrive il nome corto (nelle pillole) o una stella (nelle date segnate).
+
+Ora ogni elenco ha il ramo `'other'`: il cerchio e la riga sotto delle pillole, il cerchio di un test senza sedute e le date
+segnate della striscia (`fragments/week-strip.html`), e i sei elenchi del calendario (`training/planned.html`: il mese, le
+sedute del giorno, quelle fatte, le prenotate, l'elenco delle fatte, le date segnate). Dieci posti in tutto.
+
+Provato, viste rosse: `EveryDayShowsItsDisciplineIconTest.anotherSportIsTheRunningMan` rende la striscia con «Altro» da sola
+e come seconda disciplina, e cerca la sagoma resa di `add-activity` dentro al cerchio (rossa senza i rami nella striscia);
+`EverySportListNamesTheOtherTest` legge ogni elenco di sagome dei template, senza commenti, e chiede il ramo `'other'` prima di
+quello di riserva (rossa senza la correzione, con i dieci elenchi), con il suo gemello che dà alla guardia un elenco con
+«Altro» solo in un commento e uno con «Altro» dopo il ramo di riserva. Sul banco a 390: domenica (Motocross) e sabato
+(Padel, seconda disciplina) hanno l'omino in Home e nel mese del calendario.
+
+**Deliberatamente non fatto.** Le sagome restano scritte a mano in ogni elenco: farne un frammento solo (lo sport → la sua
+sagoma) toglierebbe la copia, ma tocca venti posti con regole di colore diverse, e qui serviva l'omino. La guardia tiene in
+passo gli elenchi intanto.
+
 ## 2026-11-09 (8) — Una proposta a cui l'atleta non risponde si chiude al messaggio dopo, e il coach la ripropone se serve
 
 Luca, 09/11, con due catture della chat: alle 15:18 il coach chiede «Confermi?» per annullare la corsa di martedì; Luca,
