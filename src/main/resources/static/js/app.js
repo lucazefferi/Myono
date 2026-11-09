@@ -234,6 +234,29 @@ window.hybrxSchermoAcceso = (function () {
 })();
 
 /* ---------------------------------------------------------------------------
+ * Il tablet gira (09/11).
+ *
+ * La webapp installata sta in verticale (manifest.json, "orientation": "portrait"): sul telefono girata si stringeva in
+ * una striscia. Il manifest pero' non distingue il telefono dal tablet, e il tablet gira con il dispositivo, come l'iPad e
+ * l'app Android (Luca: «Tablet libero anche prima e orientamento in base [al] device»). Qui, nella webapp installata e su
+ * uno schermo con il lato corto da 600 punti in su (il confine dell'app Android), l'orientamento torna libero. Dove il
+ * browser non lo permette il tablet resta in verticale: e' il guasto meno grave, il telefono resta comunque bloccato. Nel
+ * browser normale non c'e' niente da liberare, e nell'app nativa sceglie l'app.
+ * ------------------------------------------------------------------------- */
+(function () {
+  "use strict";
+
+  var orientamento = window.screen && window.screen.orientation;
+  if (!orientamento || typeof orientamento.lock !== 'function') return;
+  if (!window.matchMedia || !window.matchMedia('(display-mode: standalone)').matches) return;
+  if (Math.min(window.screen.width, window.screen.height) < 600) return;
+  try {
+    var fatto = orientamento.lock('any');
+    if (fatto && typeof fatto.catch === 'function') fatto.catch(function () {});
+  } catch (nonSiPuo) { /* resta in verticale */ }
+})();
+
+/* ---------------------------------------------------------------------------
  * Un foglio che si apre dal basso, per qualunque cosa.
  *
  * Un record si tocca e si apre il suo foglio, con il salva in fondo: "se cliccata apre dal basso il

@@ -54,6 +54,7 @@ async function configureAndroidDataExtraction(manifestPath) {
 // method to call; the interface goes as soon as the bridge exists, before the first page commits.
 const MAIN_ACTIVITY = `package app.hybrx.mobile;
 
+import android.content.pm.ActivityInfo;
 import android.os.Bundle;
 import com.getcapacitor.BridgeActivity;
 import com.getcapacitor.Plugin;
@@ -71,6 +72,12 @@ public class MainActivity extends BridgeActivity {
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
+        // Il telefono sempre in verticale; il tablet (600 dp e oltre sul lato corto) gira con il dispositivo, come l'iPad, e
+        // rispetta il blocco della rotazione del sistema (Luca, 09/11: «Tablet libero anche prima e orientamento in base
+        // [al] device»). Qui e non nel manifest, che non distingue il telefono dal tablet.
+        setRequestedOrientation(getResources().getConfiguration().smallestScreenWidthDp >= 600
+                ? ActivityInfo.SCREEN_ORIENTATION_FULL_USER
+                : ActivityInfo.SCREEN_ORIENTATION_PORTRAIT);
         // Before super.onCreate, which is when the bridge reads this list.
         registerPlugin(NoCookies.class);
         registerPlugin(NoHttp.class);
@@ -344,12 +351,8 @@ for (const platform of platforms) {
     await replace('android/variables.gradle', 'minSdkVersion = 24', 'minSdkVersion = 28');
     await replace('android/app/src/main/AndroidManifest.xml', 'android:allowBackup="true"', 'android:allowBackup="false" android:usesCleartextTraffic="false"');
     await configureAndroidDataExtraction('android/app/src/main/AndroidManifest.xml');
+    // Il telefono in verticale e il tablet libero li sceglie l'attivita' all'avvio (MAIN_ACTIVITY), non il manifest.
     await configureAndroidMainActivity();
-    // Sempre in verticale (Luca, 09/11: «Blocca verticale non attivare rotazione schermo»): le pagine sono disegnate per il
-    // telefono in piedi, e girato la barra in basso, i fogli e la corsa dal vivo si stringevano in una striscia. Su un
-    // telefono vale sempre; da Android 16 i tablet (600 dp e oltre) possono ignorarlo, e li' va bene che girino.
-    await replace('android/app/src/main/AndroidManifest.xml', 'android:name=".MainActivity"',
-      'android:name=".MainActivity"\n            android:screenOrientation="portrait"');
     await configureAndroidIcon();
     await configureAndroidRelease('android/app/build.gradle', process.env);
   } else {

@@ -942,7 +942,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-11-04 (15) — iOS parla italiano: i menu di sistema e le frasi dei permessi
 - 2026-11-06 (29) — Nell'app su iPhone, dal bordo sinistro verso destra si torna indietro
 - 2026-11-07 (32) — Dopo la lettura di Salute all'apertura la Home si ridisegna da sola; la lettura ad app chiusa resta a Luca, Garmin diretto è scartato
-- 2026-11-09 (9) — Sempre in verticale: l'app su Android e su iPhone e la webapp installata non girano con il telefono
+- 2026-11-09 (9) — Il telefono sempre in verticale, il tablet gira con il dispositivo: l'app Android e iPhone e la webapp installata
 
 ### Sicurezza, dati e produzione
 
@@ -42139,33 +42139,45 @@ Provato, viste rosse: `TheWeekRequestIsReadInAClosedListTest.aTestIsMovedToo` e 
 (rosse senza la lettura dei test e senza il campo nascosto). Sul banco, con il modello finto che risponde «T1 a sabato»: il
 test di giovedì passa a sabato nell'anteprima, «Applica» scrive sabato 7 nel database, e la carta del test in Home dice «7 NOV».
 
-## 2026-11-09 (9) — Sempre in verticale: l'app su Android e su iPhone e la webapp installata non girano con il telefono
+## 2026-11-09 (9) — Il telefono sempre in verticale, il tablet gira con il dispositivo: l'app Android e iPhone e la webapp installata
 
-Luca, 09/11: *«Blocca verticale non attivare rotazione schermo»*, e poi *«Blocco verticale solo su mobile, iPad e desktop
-ovviamente no»*. Le pagine sono disegnate per il telefono in piedi: girato, la
-barra in basso, i fogli dal basso e la corsa dal vivo si stringevano in una striscia alta quanto il telefono è largo.
+Luca, 09/11: *«Blocca verticale non attivare rotazione schermo»*, poi *«Blocco verticale solo su mobile, iPad e desktop
+ovviamente no»*, e poi *«Tablet libero anche prima e orientamento in base a giroscopio intendo device»*. Le pagine sono
+disegnate per il telefono in piedi: girato, la barra in basso, i fogli dal basso e la corsa dal vivo si stringevano in una
+striscia alta quanto il telefono è largo. Su un tablet, girato, lo spazio c'è.
 
-**Ora**, in tre posti, uno per strada d'ingresso:
-- **l'app Android**: l'attività dell'app ha `android:screenOrientation="portrait"`, scritto da `mobile/scripts/prepare.mjs` nel
-  progetto che genera (la riga si aggancia a `android:name=".MainActivity"`, e se il modello di Capacitor cambia la preparazione
-  si ferma invece di saltarla);
-- **l'app iPhone**: `UISupportedInterfaceOrientations` ha il solo verticale, dalla stessa preparazione;
-- **la webapp installata** dal browser: `"orientation": "portrait"` nel manifest. Chrome su Android la tiene in verticale.
+**Ora**, una regola per strada d'ingresso:
+- **l'app Android**: la sceglie l'attività all'avvio, in `MainActivity` (scritta da `mobile/scripts/prepare.mjs`). Con il lato
+  corto da 600 dp in su, il confine di Android fra telefono e tablet, è `SCREEN_ORIENTATION_FULL_USER`: il tablet gira con il
+  sensore del dispositivo, e rispetta il blocco della rotazione che l'atleta ha messo nel sistema; sotto i 600 dp è
+  `SCREEN_ORIENTATION_PORTRAIT`. Non sta nel manifest, che non distingue il telefono dal tablet: un
+  `android:screenOrientation="portrait"` lì bloccava anche i tablet fino ad Android 15, e la prova ora controlla che non ci sia;
+- **l'app iPhone e iPad**: `UISupportedInterfaceOrientations` ha il solo verticale, dalla stessa preparazione; la riga
+  dell'iPad (`UISupportedInterfaceOrientations~ipad`, dal modello di Capacitor) resta con le quattro orientazioni, e la prova
+  lo controlla;
+- **la webapp installata** dal browser: `"orientation": "portrait"` nel manifest, che Chrome su Android rispetta. Lo stesso
+  confine dei 600 punti lo fa `app.js` (*Il tablet gira*): nella webapp installata, su un tablet, a ogni pagina caricata chiede
+  `screen.orientation.lock('any')`, e l'orientamento torna libero.
 
 **Deliberatamente così.**
-- **L'iPad gira**, come ha deciso Luca: il blocco tocca la riga dell'iPhone, e quella dell'iPad (`UISupportedInterfaceOrientations~ipad`,
-  dal modello di Capacitor) resta con le quattro orientazioni; la prova lo controlla. Bloccarlo vorrebbe dire chiedere lo
-  schermo intero (`UIRequiresFullScreen`) e rinunciare alle finestre affiancate.
-- **I tablet Android, invece, restano in verticale fino ad Android 15**: il blocco è dell'attività, e il manifest non distingue
-  il telefono dal tablet; da Android 16 un tablet (600 dp e oltre) lo ignora. Liberarli prima vorrebbe dire scegliere
-  l'orientamento nel codice dell'app all'avvio, e non è stato fatto: è da decidere con Luca.
+- **Dove il browser non lascia sbloccare, il tablet installato resta in verticale**: `lock` rifiutato si ignora in silenzio.
+  È il guasto meno grave dei due possibili, perché il telefono resta bloccato comunque.
+- **La scelta dell'app Android si fa all'avvio**: un pieghevole aperto dopo resta com'era fino al prossimo avvio (l'attività non
+  si ricrea quando cambia lo schermo), e da Android 16 il sistema lo libera comunque sullo schermo grande. Rifarla a ogni
+  cambio di schermo è codice in più per un caso raro.
+- **L'iPad non si blocca**: bloccarlo vorrebbe dire chiedere lo schermo intero (`UIRequiresFullScreen`) e rinunciare alle
+  finestre affiancate.
 - **Nel browser non si blocca niente.** Una pagina aperta in Safari o in Chrome, compresa la landing, gira con il telefono: il
   blocco dell'orientamento dal browser c'è solo a schermo intero, e Safari sull'iPhone non ce l'ha. Anche la webapp aggiunta alla
   schermata Home dell'iPhone gira, perché Safari non legge l'orientamento del manifest. Restano le app native.
+- **Ai telefoni e ai tablet arriva con le app nuove**: la scelta dell'orientamento sta nel progetto nativo, e serve una build
+  nuova (TestFlight e Android). La webapp la prende al deploy.
 
 Provato: `mobile/tests/native-projects.test.mjs` sul progetto Android preparato come nella CI (`npm run native:prepare --
-android`), rossa togliendo la riga dal manifest generato; la prova sull'`Info.plist` gira nella CI dell'iPhone, l'unica che lo
-genera.
+android`), rossa rimettendo la riga nel manifest e rossa cambiando la scelta nell'attività; l'attività generata compilata con
+`javac` contro le classi di Android e di Capacitor finte; la prova sull'`Info.plist` gira nella CI dell'iPhone, l'unica che lo
+genera. `app.js` su un banco con Chromium e `screen.orientation` finto: il tablet installato chiede `'any'`, il telefono
+installato e il tablet nel browser non chiedono niente; con l'`app.js` di prima nessuno dei tre chiedeva.
 
 ## 2026-11-09 (8) — Una proposta a cui l'atleta non risponde si chiude al messaggio dopo, e il coach la ripropone se serve
 

@@ -121,10 +121,12 @@ test('generated Android application cannot back up the session or allow cleartex
     const manifest = readFileSync('android/app/src/main/AndroidManifest.xml', 'utf8');
     assert.match(manifest, /android:allowBackup="false"/);
     assert.match(manifest, /android:usesCleartextTraffic="false"/);
-    // Sempre in verticale (09/11): l'attivita' dell'app, e quella sola, non gira con il telefono.
-    assert.match(manifest, /android:name="\.MainActivity"\s+android:screenOrientation="portrait"/);
+    // Il telefono in verticale, il tablet libero (09/11): lo sceglie l'attivita' all'avvio, dal lato corto dello schermo, e
+    // il manifest non blocca niente, o bloccherebbe anche i tablet fino ad Android 15.
+    assert.doesNotMatch(manifest, /screenOrientation/);
     // Scan S-035: the cookie-writing bridge Capacitor registers is taken off before any page loads.
     const activity = readFileSync('android/app/src/main/java/app/hybrx/mobile/MainActivity.java', 'utf8');
+    assert.match(activity, /smallestScreenWidthDp >= 600\s*\?\s*ActivityInfo\.SCREEN_ORIENTATION_FULL_USER\s*:\s*ActivityInfo\.SCREEN_ORIENTATION_PORTRAIT/);
     assert.match(activity, /removeJavascriptInterface\("CapacitorCookiesAndroidInterface"\)/);
     // And the two core plugins behind it, callable from the page even when disabled: a plugin
     // registered under the same name replaces each in the bridge's table, and has nothing to call.
