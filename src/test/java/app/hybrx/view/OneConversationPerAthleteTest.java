@@ -34,7 +34,7 @@ class OneConversationPerAthleteTest {
 
         assertThat(answer.status()).isEqualTo(200);
         assertThat(answer.model().get("conversationId")).as("nessun filo finche' nessuno scrive").isNull();
-        assertThat(main).contains("Chiedi a myono").contains("id=\"chat-input\"")
+        assertThat(main).contains("Chiedi a Myono").contains("id=\"chat-input\"")
                 .doesNotContain("nuova=true").doesNotContain("page-top-sign")
                 .doesNotContain("id=\"conversazioni\"").doesNotContain("name=\"conversationId\"");
     }

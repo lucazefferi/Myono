@@ -52,7 +52,7 @@ class OnlyTheListedSeeTheContextTest {
     }
 
     private static ChatTurnContext context() {
-        return new ChatTurnContext("--- BEGIN ATHLETE DATA ---", "WEIGHT TREND", "You are myono.", 20,
+        return new ChatTurnContext("--- BEGIN ATHLETE DATA ---", "WEIGHT TREND", "You are Myono.", 20,
                 List.of(new ChatTurnContext.ToolUse("getRecentWorkouts", "{\"limit\":5}", "{\"workouts\":[]}")));
     }
 
@@ -89,7 +89,7 @@ class OnlyTheListedSeeTheContextTest {
         ArgumentCaptor<ChatTurnContextRepository.Row> row = ArgumentCaptor.forClass(ChatTurnContextRepository.Row.class);
         verify(rows).save(eq(reply), eq(LISTED), row.capture());
         assertThat(row.getValue().athleteData()).isEqualTo("--- BEGIN ATHLETE DATA ---");
-        assertThat(row.getValue().rules()).isEqualTo("You are myono.");
+        assertThat(row.getValue().rules()).isEqualTo("You are Myono.");
         assertThat(row.getValue().tools()).contains("\"name\":\"getRecentWorkouts\"");
     }
 

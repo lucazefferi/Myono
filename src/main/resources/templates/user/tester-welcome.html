@@ -22,7 +22,7 @@
 </head>
 <body>
 <main class="app-shell tester-welcome" data-starts-at-top>
-    <h1 class="sr-only" th:text="#{tester.title}">The myono test</h1>
+    <h1 class="sr-only" th:text="#{tester.title}">The Myono test</h1>
 
     <!--/* La card che manca, o una già accettata da rileggere, con le frecce: nel percorso e nella rilettura. */-->
     <th:block th:if="${shown != null}">
@@ -50,7 +50,7 @@
                 <p class="muted tester-accepted" th:if="${finishedAt != null}"
                    th:text="#{tester.acceptedAll(${when.format(finishedAt, 'd MMMM yyyy')}, ${when.format(finishedAt, 'HH:mm')}, ${termsVersion})}">
                     You accepted everything.</p>
-                <a class="btn btn-primary tester-go" th:href="@{/dashboard}" th:text="#{tester.back}">Back to myono</a>
+                <a class="btn btn-primary tester-go" th:href="@{/dashboard}" th:text="#{tester.back}">Back to Myono</a>
             </th:block>
 
             <form class="tester-accept" th:unless="${shown.isAccepted()}" method="post" id="accetto"
@@ -107,16 +107,16 @@
         <p class="tester-read-hint" th:unless="${shown != null and shown.isAccepted()}" th:text="#{tester.nda.scroll}">Read the whole agreement and tick the boxes at the end to continue.</p>
         <p class="muted tester-intro" th:text="#{tester.nda.lead}">Read and accept.</p>
         <div class="tester-nda-box">
-            <div th:replace="~{fragments/tester-nda :: v1}"></div>
+            <div th:replace="~{fragments/tester-nda :: v2}"></div>
             <!--/* La fine del testo: le caselle si accendono quando passa sullo schermo (app.js, 07/11). */-->
             <span class="tester-nda-end" data-read-to-end aria-hidden="true"></span>
         </div>
     </th:block>
 
     <th:block th:if="${id == 'daily'}">
-        <p class="eyebrow" th:text="#{tester.eyebrow}">The myono test</p>
+        <p class="eyebrow" th:text="#{tester.eyebrow}">The Myono test</p>
         <h2 class="page-title tester-title" th:text="#{tester.heading}">Welcome to the test 👋</h2>
-        <p class="muted tester-intro" th:text="#{tester.intro}">Thank you for trying myono before anyone else.</p>
+        <p class="muted tester-intro" th:text="#{tester.intro}">Thank you for trying Myono before anyone else.</p>
         <h2 th:text="#{tester.daily}">Every day, 2 minutes</h2>
         <ol class="tester-steps">
             <li><b th:text="#{tester.daily.1}">Do the check-up</b><span th:text="#{tester.daily.1.how}">30 seconds.</span></li>
@@ -153,11 +153,11 @@
                     : #{tester.share.tagAndHash(${testerInstagram}, ${testerHashtag})}">Tag us.</p>
         <h2 th:text="#{tester.know}">Good to know</h2>
         <ul class="tester-list">
-            <li th:text="#{tester.know.doctor}">myono does not diagnose.</li>
+            <li th:text="#{tester.know.doctor}">Myono does not diagnose.</li>
             <li th:text="#{tester.know.data}">Your data stays yours.</li>
         </ul>
         <p class="tester-more" th:text="#{tester.bye}">Enjoy your training!</p>
-        <p class="tester-signed" th:text="${#strings.isEmpty(testerSigned)} ? #{tester.signed} : ${testerSigned}">The myono team</p>
+        <p class="tester-signed" th:text="${#strings.isEmpty(testerSigned)} ? #{tester.signed} : ${testerSigned}">The Myono team</p>
     </th:block>
 </th:block>
 </body>

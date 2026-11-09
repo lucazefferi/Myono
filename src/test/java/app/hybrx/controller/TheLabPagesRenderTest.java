@@ -122,7 +122,7 @@ class TheLabPagesRenderTest {
                 .contains("name=\"value\" inputmode=\"decimal\" value=\"14,2\"")
                 .containsPattern("name=\"drop\" value=\"1\"[^>]*checked")
                 .as("gli esami sensibili lasciati fuori, contati e non nominati")
-                .contains("7 esami li ho lasciati fuori: sostanze, infezioni, gravidanza, genetica e farmaci myono non li tiene.")
+                .contains("7 esami li ho lasciati fuori: sostanze, infezioni, gravidanza, genetica e farmaci Myono non li tiene.")
                 .as("la ferritina sotto al riferimento lo dice").contains("Fuori dal riferimento")
                 .contains("Salva le analisi").contains("action=\"/analisi\"");
     }

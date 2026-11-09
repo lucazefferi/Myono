@@ -59,7 +59,7 @@ class AHybrxCardIsLikeAnEditorCardTest {
     }
 
     @Test
-    @DisplayName("myono: i chili dell'ultima volta nelle serie vuote, una lettura per esercizio; il carico scritto resta")
+    @DisplayName("Myono: i chili dell'ultima volta nelle serie vuote, una lettura per esercizio; il carico scritto resta")
     void theLoadsOfLastTimeFillTheEmptySets() {
         when(history.lastLoads(eq(athlete), eq(ExerciseKey.ofLine(BENCH, "Panca piana con bilanciere"))))
                 .thenReturn(List.of(new BigDecimal("60"), new BigDecimal("65")));

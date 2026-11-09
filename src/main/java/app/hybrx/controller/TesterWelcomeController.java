@@ -30,7 +30,7 @@ import app.hybrx.service.TesterAgreements.Seen;
  *
  * <p>Le parti che cambiano con il test vengono dall'ambiente, e una riga senza il suo valore non si scrive: l'account
  * Instagram ({@code TESTER_INSTAGRAM}), l'hashtag ({@code TESTER_HASHTAG}, «#betatester» se vuoto), dove scrivere
- * ({@code TESTER_CONTACT}, «sul gruppo WhatsApp» se vuoto) e la firma ({@code TESTER_SIGNED}, «Il team di Hybrx» se vuoto).
+ * ({@code TESTER_CONTACT}, «sul gruppo WhatsApp» se vuoto) e la firma ({@code TESTER_SIGNED}, «Il team di Myono» se vuoto).
  */
 @Controller
 public class TesterWelcomeController {
@@ -96,10 +96,18 @@ public class TesterWelcomeController {
                         : who.birthDate().format(java.time.format.DateTimeFormatter.ofPattern("dd/MM/yyyy")));
             });
         }
-        // I dati dell'NDA: quelli scritti, se l'invio è tornato indietro (dal flash), o la data di nascita del profilo.
+        // I dati dell'NDA: quelli scritti, se l'invio è tornato indietro (dal flash); per chi rifirma una versione nuova
+        // (la 2 del 09/11) quelli della firma di prima, da rileggere e confermare; o la data di nascita del profilo.
         if (shown.card() == Card.NDA && !shown.isAccepted() && !model.containsAttribute("ndaBirth")) {
-            java.time.LocalDate born = profileBirthDate(userId);
-            model.addAttribute("ndaBirth", born == null ? "" : born.toString());
+            Optional<TesterAgreements.Identity> before = agreements.identity(userId);
+            if (before.isPresent()) {
+                model.addAttribute("ndaFirst", before.get().firstName());
+                model.addAttribute("ndaLast", before.get().lastName());
+                model.addAttribute("ndaBirth", before.get().birthDate() == null ? "" : before.get().birthDate().toString());
+            } else {
+                java.time.LocalDate born = profileBirthDate(userId);
+                model.addAttribute("ndaBirth", born == null ? "" : born.toString());
+            }
         }
         model.addAttribute("previous", shown.card().ordinal() == 0 ? null : Card.values()[shown.card().ordinal() - 1]);
         model.addAttribute("next", shown.isAccepted() && !shown.card().isLast()

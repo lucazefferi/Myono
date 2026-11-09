@@ -82,7 +82,7 @@ class TheCoachWritesFirstTest {
     }
 
     @Test
-    @DisplayName("il dolore e i DOMS rimandano a «myono propone», il test al risultato")
+    @DisplayName("il dolore e i DOMS rimandano a «Myono propone», il test al risultato")
     void theProposalsAndTheTest() {
         ResultPrompt test = new ResultPrompt(UUID.randomUUID(), "Test dei 5 km", THURSDAY.minusDays(1), 1, EventKind.TEST,
                 SportType.RUNNING);

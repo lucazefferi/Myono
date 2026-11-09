@@ -44,7 +44,7 @@ class ARefusalIsInViewTest {
                 .contains("data-missing-message=\"Devi accettare l&#39;informativa sulla privacy.\"");
         assertThat(OnboardingPages.field(page, "healthConsent")).contains("required")
                 .contains("data-missing-message=\"Senza questo consenso non possiamo aprire l&#39;account: "
-                        + "myono lavora con dati di salute.\"");
+                        + "Myono lavora con dati di salute.\"");
     }
 
     @Test

@@ -276,7 +276,7 @@ At [developer.apple.com](https://developer.apple.com/account) and App Store Conn
     the testers' phones (`OPERAZIONI.md` §6.3; done on 19/10).
 
 **The icon** is myono's official app icon since 09/11 (DECISIONI 2026-11-09 (3); the ring Luca delivered on 22/10 before
-that), the same one the site puts on a home screen, and the app is called «myono» (`appName`). `node tools/render-myono.mjs`
+that), the same one the site puts on a home screen, and the app is called «Myono» (`appName`). `node tools/render-myono.mjs`
 renders it full-bleed from `docs/lavoro/logo-myono/ufficiale/icona-rosa.svg`, and `python3 tools/build-icons.py` writes: for iPhone `mobile/assets/AppIcon-1024.png`
 (1024×1024, no transparency), which `npm run native:prepare -- ios` puts in the asset catalog over Capacitor's logo; for
 Android `mobile/assets/android-icons/`, five densities of the square, the round and the adaptive foreground, which

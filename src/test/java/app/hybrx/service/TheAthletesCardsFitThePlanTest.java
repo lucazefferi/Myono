@@ -95,7 +95,7 @@ class TheAthletesCardsFitThePlanTest {
         MixedWeeks.Card light = card(LIGHT_PUSH, false, 0, 40);
         assertThat(MixedWeeks.withCards(week, List.of(light, one), 2, 0).get(1).scheduleId())
                 .as("la pesante prima di una con più serie").isEqualTo(one.id());
-        assertThat(MixedWeeks.withCards(week, List.of(light), 2, 0)).as("una scheda sola: l'altra palestra resta di myono")
+        assertThat(MixedWeeks.withCards(week, List.of(light), 2, 0)).as("una scheda sola: l'altra palestra resta di Myono")
                 .filteredOn(session -> session.scheduleId() == null).hasSize(1);
     }
 

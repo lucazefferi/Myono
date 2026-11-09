@@ -211,12 +211,12 @@ async function configureIosPrivacyManifest() {
  * tengono l'app, e le due lingue non devono dire due cose diverse (native-projects.test.mjs le confronta per chiave).
  */
 const IOS_ITALIAN = {
-  NSHealthShareUsageDescription: 'myono legge i passi di ogni giorno e le calorie attive e a riposo, quanto hai dormito ogni notte e i riepiloghi degli allenamenti, come durata, distanza, frequenza cardiaca, potenza, cadenza, dislivello e calorie, e li manda al tuo account, dove il coach AI li usa per i suoi consigli. Dopo che l\'hai permesso nell\'app, li rilegge ogni volta che apri l\'app e quando lo chiedi; mai in sottofondo o ad app chiusa.',
-  NSHealthUpdateUsageDescription: 'myono non scrive mai niente in Salute: legge solo i dati descritti sopra, dopo che l\'hai permesso.',
-  NSCameraUsageDescription: 'myono usa la fotocamera solo quando scegli di scattare una foto: un pasto da stimare, una scheda di palestra o una dieta da trascrivere, o la tua foto del profilo. Le foto si leggono e si buttano; si tiene solo la foto del profilo.',
-  NSMicrophoneUsageDescription: 'myono usa il microfono solo mentre detti un messaggio al coach: da quando tocchi il microfono a quando tocchi invia.',
-  NSSpeechRecognitionUsageDescription: 'myono trasforma la tua voce in testo mentre detti un messaggio al coach.',
-  NSLocationWhenInUseUsageDescription: 'myono usa la tua posizione per misurare distanza e passo mentre corri: da quando tocchi Avvia a quando metti in pausa, fermi o salvi, anche a schermo bloccato o con un\'altra app aperta, e iOS mostra che è in uso. La posizione resta sul telefono e non viene mandata a myono né salvata; quando tocchi Salva si salvano solo i totali.'
+  NSHealthShareUsageDescription: 'Myono legge i passi di ogni giorno e le calorie attive e a riposo, quanto hai dormito ogni notte e i riepiloghi degli allenamenti, come durata, distanza, frequenza cardiaca, potenza, cadenza, dislivello e calorie, e li manda al tuo account, dove il coach AI li usa per i suoi consigli. Dopo che l\'hai permesso nell\'app, li rilegge ogni volta che apri l\'app e quando lo chiedi; mai in sottofondo o ad app chiusa.',
+  NSHealthUpdateUsageDescription: 'Myono non scrive mai niente in Salute: legge solo i dati descritti sopra, dopo che l\'hai permesso.',
+  NSCameraUsageDescription: 'Myono usa la fotocamera solo quando scegli di scattare una foto: un pasto da stimare, una scheda di palestra o una dieta da trascrivere, o la tua foto del profilo. Le foto si leggono e si buttano; si tiene solo la foto del profilo.',
+  NSMicrophoneUsageDescription: 'Myono usa il microfono solo mentre detti un messaggio al coach: da quando tocchi il microfono a quando tocchi invia.',
+  NSSpeechRecognitionUsageDescription: 'Myono trasforma la tua voce in testo mentre detti un messaggio al coach.',
+  NSLocationWhenInUseUsageDescription: 'Myono usa la tua posizione per misurare distanza e passo mentre corri: da quando tocchi Avvia a quando metti in pausa, fermi o salvi, anche a schermo bloccato o con un\'altra app aperta, e iOS mostra che è in uso. La posizione resta sul telefono e non viene mandata a Myono né salvata; quando tocchi Salva si salvano solo i totali.'
 };
 
 /**
@@ -354,21 +354,21 @@ for (const platform of platforms) {
     // the sentence both the athlete and App Review hold the app to. And when: it said "only after you
     // select the specific synchronisation action", and after the consent the app reads by itself
     // each time it is opened - the privacy notice says so, this did not (scan S-129).
-    info.NSHealthShareUsageDescription = 'myono reads daily steps and the active and resting calories of each day, how long you slept each night, and workout summaries such as duration, distance, heart rate, power, cadence, elevation and calories, and sends them to your account, where the AI coach uses them for its advice. Once you have allowed it in the app, it reads again every time you open the app and whenever you ask; never in the background or while the app is closed.';
+    info.NSHealthShareUsageDescription = 'Myono reads daily steps and the active and resting calories of each day, how long you slept each night, and workout summaries such as duration, distance, heart rate, power, cadence, elevation and calories, and sends them to your account, where the AI coach uses them for its advice. Once you have allowed it in the app, it reads again every time you open the app and whenever you ask; never in the background or while the app is closed.';
     // And the writing one, although the app never writes to Health: App Store Connect refuses an app with the HealthKit
     // entitlement without both sentences (409 on the first TestFlight upload, 19/10). It says what is true: nothing.
-    info.NSHealthUpdateUsageDescription = 'myono never writes anything to Apple Health: it only reads the data described above, after you allow it.';
+    info.NSHealthUpdateUsageDescription = 'Myono never writes anything to Apple Health: it only reads the data described above, after you allow it.';
     // Scan S-095: the pages offer "take a photo" for meals, schedules, the diet sheet and the
     // profile, and dictation on the bar. Without these iOS closes the app at the camera and refuses
     // the microphone on every tap - and App Review rejects the build.
-    info.NSCameraUsageDescription = 'myono uses the camera only when you choose to take a photo: a meal to estimate, a gym schedule or a diet sheet to transcribe, or your profile picture. Photos are read and discarded; only the profile picture is kept.';
-    info.NSMicrophoneUsageDescription = 'myono uses the microphone only while you dictate a message to the coach: from when you tap the microphone until you tap send.';
-    info.NSSpeechRecognitionUsageDescription = 'myono turns your voice into text while you dictate a message to the coach.';
+    info.NSCameraUsageDescription = 'Myono uses the camera only when you choose to take a photo: a meal to estimate, a gym schedule or a diet sheet to transcribe, or your profile picture. Photos are read and discarded; only the profile picture is kept.';
+    info.NSMicrophoneUsageDescription = 'Myono uses the microphone only while you dictate a message to the coach: from when you tap the microphone until you tap send.';
+    info.NSSpeechRecognitionUsageDescription = 'Myono turns your voice into text while you dictate a message to the coach.';
     // La corsa dal vivo (10/10): la posizione «mentre la usi», mai «sempre» - niente NSLocationAlways*
     // (mobile/tests/run-native.test.mjs). Dal lotto 5 (15/10) una corsa partita continua a schermo spento e con un'altra
     // app davanti: la modalita' in sottofondo `location`, e la sola (RunTracker, con la barra blu di iOS). Resta sul
     // telefono: la frase lo dice, perche' e' quella a cui l'atleta e App Review tengono l'app.
-    info.NSLocationWhenInUseUsageDescription = 'myono uses your location to measure distance and pace while you run: from when you tap Start until you pause, stop or save, also with the screen locked or another app open, and iOS shows that it is in use. Your location stays on your phone and is not sent to myono or stored; only the totals are saved when you tap Save.';
+    info.NSLocationWhenInUseUsageDescription = 'Myono uses your location to measure distance and pace while you run: from when you tap Start until you pause, stop or save, also with the screen locked or another app open, and iOS shows that it is in use. Your location stays on your phone and is not sent to Myono or stored; only the totals are saved when you tap Save.';
     info.UIBackgroundModes = ['location'];
     // No encryption of ours beyond HTTPS, stated once here so every upload is not met with the
     // export-compliance questionnaire and answered by hand - which is how the wrong answer gets

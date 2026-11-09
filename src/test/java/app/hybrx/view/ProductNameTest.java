@@ -104,7 +104,7 @@ class ProductNameTest {
         for (String spelling : List.of("Koraei", "KORAEI", "Koræi", "KORÆI", "Kor\\u00E6i", "KOR\\u00c6I", "kor\\u00e6i")) {
             assertThat(oldNameIn("x=" + spelling + " non offre")).as(spelling).isNotNull();
         }
-        assertThat(oldNameIn("x=myono non offre consigli")).isNull();
+        assertThat(oldNameIn("x=Myono non offre consigli")).isNull();
     }
 
     /**
@@ -131,9 +131,8 @@ class ProductNameTest {
     }
 
     /**
-     * L'accordo dei tester resta con il nome di quando e' stato firmato: e' la versione 1, firmata da chi c'era, e copre gia'
-     * «qualsiasi futuro rebranding» (art. 2). Cambiarne il testo vuol dire una versione 2 da far firmare di nuovo, ed e' una
-     * decisione di Luca (09/11), non un cambio di nome.
+     * L'accordo dei tester dice Hybrx apposta: la versione 1 e' il testo firmato da chi c'era fino al 09/11, e resta com'era;
+     * la 2, da rifirmare, dice in cima che e' per il rebranding e chiama l'app «Myono, gia' denominata Hybrx».
      */
     private static final Path SIGNED_NDA = Path.of("src/main/resources/templates/fragments/tester-nda.html");
 
@@ -171,7 +170,52 @@ class ProductNameTest {
                 offenders.add(file + " -> " + found);
             }
         }
-        assertThat(offenders).as("il nome dell'app e' myono dal 09/11").isEmpty();
+        assertThat(offenders).as("il nome dell'app e' Myono dal 09/11").isEmpty();
+    }
+
+    /**
+     * «Myono» nelle scritte si scrive con la maiuscola (Luca, 09/11: <i>«Myono maiuscolo nelle scritte»</i>); minuscolo resta
+     * il logo, che e' un disegno, e i nomi dei file ({@code myono-mark.svg}, {@code favicon-myono-pink-32.png},
+     * {@code myono.jpg}). Il primo giro l'aveva scritto minuscolo dappertutto, come nel logo.
+     */
+    private static final java.util.regex.Pattern LOWER =
+            java.util.regex.Pattern.compile("(?<![\\w./\\-@])myono(?![\\w\\-/@]|\\.[a-z])");
+
+    /** «myono» minuscolo dove lo si legge come parola, o {@code null}. */
+    static String lowerIn(String name, String content) {
+        java.util.regex.Matcher m = LOWER.matcher(withoutComments(name, content));
+        return m.find() ? m.group() : null;
+    }
+
+    @Test
+    @DisplayName("Myono si legge con la maiuscola, e i nomi dei file restano minuscoli")
+    void myonoIsCapitalised() throws IOException {
+        List<Path> files = new ArrayList<>(readable());
+        try (Stream<Path> walk = Files.walk(Path.of("src/main/java"))) {
+            walk.filter(p -> p.toString().endsWith(".java")).forEach(files::add);
+        }
+        List<String> offenders = new ArrayList<>();
+        for (Path file : files) {
+            String found = lowerIn(file.getFileName().toString(), Files.readString(file, StandardCharsets.UTF_8));
+            if (found != null) {
+                offenders.add(file + " -> " + found);
+            }
+        }
+        assertThat(offenders).as("«Myono maiuscolo nelle scritte»").isEmpty();
+    }
+
+    @Test
+    @DisplayName("la guardia della maiuscola vede la parola e lascia passare i file")
+    void theCapitalGuardSeesTheWordOnly() {
+        assertThat(lowerIn("a.properties", "chat.typing=myono sta scrivendo")).isEqualTo("myono");
+        assertThat(lowerIn("a.properties", "x=Apri \\u00ABmyono propone\\u00BB")).isEqualTo("myono");
+        assertThat(lowerIn("a.html", "<p>Torna a myono.</p>")).isEqualTo("myono");
+        assertThat(lowerIn("A.java", "String p = \"You are myono, the coach\";")).isEqualTo("myono");
+
+        assertThat(lowerIn("a.html", "<img src=\"/img/myono-story.png\"> <link href=\"/img/favicon-myono-pink-32.png\">")).isNull();
+        assertThat(lowerIn("a.js", "a.download = \"myono.jpg\";")).isNull();
+        assertThat(lowerIn("a.properties", "# myono, il logo")).isNull();
+        assertThat(lowerIn("a.properties", "chat.typing=Myono sta scrivendo")).isNull();
     }
 
     @Test
@@ -195,8 +239,8 @@ class ProductNameTest {
     void andTheNewOneIsThere() throws IOException {
         // Senza questa meta' i test sopra passerebbero anche su due dizionari vuoti.
         assertThat(Files.readString(Path.of("src/main/resources/messages.properties")))
-                .contains("myono");
+                .contains("Myono");
         assertThat(Files.readString(Path.of("src/main/resources/messages_it.properties")))
-                .contains("myono");
+                .contains("Myono");
     }
 }

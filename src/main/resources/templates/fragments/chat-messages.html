@@ -106,7 +106,7 @@
                 </details>
                 <details class="turn-context-part" th:if="${context.rules() != null}">
                     <summary th:text="#{chat.context.rules}">Rules and system message</summary>
-                    <pre th:text="${context.rules()}">You are myono.</pre>
+                    <pre th:text="${context.rules()}">You are Myono.</pre>
                 </details>
                 <p class="turn-context-history"
                    th:text="#{chat.context.history(${context.historyMessages()})}">With the 20 messages before this one.</p>

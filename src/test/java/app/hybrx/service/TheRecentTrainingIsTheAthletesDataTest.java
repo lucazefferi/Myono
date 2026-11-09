@@ -99,7 +99,7 @@ class TheRecentTrainingIsTheAthletesDataTest {
         WeightLogService weights = mock(WeightLogService.class);
         when(weights.trendFor(athlete)).thenReturn(WeightTrend.none());
         CoachPrompt prompt = mock(CoachPrompt.class);
-        when(prompt.systemPrompt(any())).thenReturn("You are myono.\n");
+        when(prompt.systemPrompt(any())).thenReturn("You are Myono.\n");
         when(prompt.recentTraining(any(), any(), any(), any())).thenReturn(MARKED);
         // La scheda di oggi letta per intero (31/10): le note sotto gli esercizi le ha scritte l'atleta.
         ScheduledSessions scheduled = mock(ScheduledSessions.class);

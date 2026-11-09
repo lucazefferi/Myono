@@ -714,11 +714,12 @@ informativo senza vendor lock-in.
 > **[v4.427] (2026-11-04)** **«Riorganizza la settimana» sposta anche i test segnati** che la richiesta nomina («test corsa
 > sabato»): l'anteprima li mostra con l'orologio dei test, e «Applica» sposta la data, con la seduta del test se c'è. Fino ad
 > allora si spostavano solo le sedute, e il test restava dov'era in Home e nel calendario (`docs/DECISIONI.md`, 2026-11-04 (29)).
-> **[v4.520] (2026-11-09)** **L'app si chiama myono** (era Hybrx): il nome che si legge nelle pagine, nei messaggi, nei
-> testi dei permessi dell'app e nei prompt del coach, il marchio in barra (nei colori della tavolozza), le icone dell'app e del
-> sito e una favicon per tavolozza; informativa 1.27 e termini 1.2. Dominio, indirizzi email e nomi interni restano `hybrx`
-> finché il dominio nuovo non c'è. Dove qui sotto si legge «Hybrx» come nome dell'app, oggi è myono. `docs/DECISIONI.md`,
-> 2026-11-09 (3).
+> **[v4.520] (2026-11-09)** **L'app si chiama Myono** (era Hybrx): il nome che si legge nelle pagine, nei messaggi, nei
+> testi dei permessi dell'app e nei prompt del coach, con la maiuscola; il marchio in barra (la parola minuscola, nei colori
+> della tavolozza), le icone dell'app e del sito e una favicon per tavolozza; informativa 1.27 e termini 1.2; **l'accordo dei
+> tester alla versione 2, da rifirmare per tutti** al primo accesso dopo il rilascio, con in cima il perché (il rebranding).
+> Dominio, indirizzi email e nomi interni restano `hybrx` finché il dominio nuovo non c'è. Dove qui sotto si legge «Hybrx»
+> come nome dell'app, oggi è Myono. `docs/DECISIONI.md`, 2026-11-09 (3).
 > **[v4.519] (2026-11-09)** **Dopo un pasto dalla Home la piega «Registra un pasto» si chiude** appena la stima arriva, e la
 > pagina sale alla carta «Alimentazione» intera, con i numeri nuovi (sostituisce la piega aperta della v4.517; «Dettagli
 > alimentazione» resta com'era). Vale per il pasto scritto e per quello in foto. `docs/DECISIONI.md`, 2026-11-09 (1).

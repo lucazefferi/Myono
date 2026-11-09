@@ -89,7 +89,7 @@ class NoDietLeavesTheChatTest {
 
     @ParameterizedTest
     @ValueSource(strings = {"Chi sei?", "Sei ChatGPT?"})
-    @DisplayName("chi chiede chi e' il coach legge che e' myono, e il modello non viene chiamato")
+    @DisplayName("chi chiede chi e' il coach legge che e' Myono, e il modello non viene chiamato")
     void theCoachSaysItIsHybrx(String question) {
         service().ask(athlete, conversationId, question, List.of(), null);
 

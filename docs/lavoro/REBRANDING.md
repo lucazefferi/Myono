@@ -5,11 +5,12 @@ per il rebranding, non spingere niente su codice ma mettile in modo che altre se
 processo di rebranding cosa comporterà, dove dovremo intervenire, dove dovremo modificare il nome»*.
 
 **Stato al 09/11: avviato** (Luca: *«Adesso parte il rebranding, Miono è il nuovo nome dell'app e deve essere il nuovo logo
-dappertutto»*). Fatto, sul ramo `rebranding-myono` (DECISIONI 2026-11-09 (3)): il nome che si legge (§3.1: messaggi, template,
-prompt, manifest, nome e permessi dell'app mobile, informative 1.27 e termini 1.2), il marchio in barra nei colori della
-tavolozza, le icone del sito e dell'app, una favicon per tavolozza, la cartolina. Restano: i nomi interni (§3.2, voluti), il
-dominio e le email (§4, aspettano il dominio), l'accordo dei tester (firmato, versione 1: una v2 la decide Luca), la vetrina
-(rosa e ciano fissi, un'altra sessione), una «myono» a pennello per la cartolina, una nuova build dell'app nativa.
+dappertutto»*). Fatto, sul ramo `rebranding-myono` (DECISIONI 2026-11-09 (3)): il nome che si legge, «Myono» con la maiuscola (§3.1:
+messaggi, template, prompt, manifest, nome e permessi dell'app mobile, informative 1.27 e termini 1.2), il marchio in barra
+nei colori della tavolozza, le icone del sito e dell'app, una favicon per tavolozza, la cartolina, l'accordo dei tester alla
+versione 2 da rifirmare. Restano: i nomi interni (§3.2, voluti), il dominio e le email (§4, li sistemano Luca e Davide), la
+vetrina (rosa e ciano fissi, un'altra sessione), una «myono» a pennello per la cartolina (poi), una nuova build dell'app
+nativa.
 Quello che segue è il piano com'era scritto il 04/11, e serve per i passi che mancano. Il perché del cambio: Hybrx ha problemi di SEO e tanti progetti simili (Luca, 03/11), e assomiglia al marchio HYROX
 (`COMUNICAZIONE.md`, «Da decidere: il nome»). I conteggi della §3 sono del 04/11: chi riprende il lavoro li rifà con `git grep -i hybrx`.
 

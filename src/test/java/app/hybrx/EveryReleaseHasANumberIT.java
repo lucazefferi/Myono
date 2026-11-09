@@ -34,7 +34,7 @@ class EveryReleaseHasANumberIT extends DatabaseIntegrationTestBase {
         ReleaseNumber again = release("it-commit-bbbbbbb", "Una correzione");
         ReleaseNumber smaller = release("it-commit-ccccccc", "Un'altra correzione");
         ReleaseNumber bigger = release("it-commit-ddddddd", "Un'altra cosa nuova\n\nversione: GRANDE");
-        ReleaseNumber biggest = release("it-commit-eeeeeee", "myono 2\n\nVersione: maggiore");
+        ReleaseNumber biggest = release("it-commit-eeeeeee", "Myono 2\n\nVersione: maggiore");
 
         String[] at = big.label().substring(1).split("\\.");
         int major = Integer.parseInt(at[0]);

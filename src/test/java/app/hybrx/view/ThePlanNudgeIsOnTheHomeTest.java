@@ -39,7 +39,7 @@ class ThePlanNudgeIsOnTheHomeTest {
         assertThat(tag).contains("method=\"post\"").contains("action=\"/dashboard/imposta-piano\"")
                 .containsPattern("class=\"[^\"]*\\bcard\\b[^\"]*\\bnudge-card\\b");
         assertThat(form.group(1)).contains("Imposta il tuo piano")
-                .contains("Non hai ancora impostato il piano di allenamento. Impostalo, così myono può aiutarti ad allenarti"
+                .contains("Non hai ancora impostato il piano di allenamento. Impostalo, così Myono può aiutarti ad allenarti"
                         + " e a gestire allenamento e carichi.")
                 .containsPattern("<button type=\"submit\" class=\"btn btn-primary nudge-card-go\" id=\"imposta-piano-go\">"
                         + "Imposta il piano</button>")

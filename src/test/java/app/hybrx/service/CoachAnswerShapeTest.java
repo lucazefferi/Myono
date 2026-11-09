@@ -48,9 +48,9 @@ class CoachAnswerShapeTest {
                 .contains("A bullet without one is an opinion.");
 
         assertThat(prompt)
-                .as("il perché è la causa dell'atleta, non una regola di myono, e i punti non chiedono percentuali né «la"
+                .as("il perché è la causa dell'atleta, non una regola di Myono, e i punti non chiedono percentuali né «la"
                         + " regola del 10%» (Luca, 02/11: «segreti industriali»)")
-                .contains("never one of myono's own rules or thresholds")
+                .contains("never one of Myono's own rules or thresholds")
                 .doesNotContain("EXPLAIN THE MECHANISM")
                 .doesNotContain("Regola del 10%")
                 .doesNotContain("a cadence, a percentage");

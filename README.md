@@ -1,6 +1,6 @@
-# myono — AI Personal Training Coach
+# Myono — AI Personal Training Coach
 
-myono (called Hybrx until 9 November 2026: the code, the package `app.hybrx`, the database and the domain still carry that name) is a server-rendered training application that imports workout data, combines it with the
+Myono (called Hybrx until 9 November 2026: the code, the package `app.hybrx`, the database and the domain still carry that name) is a server-rendered training application that imports workout data, combines it with the
 athlete's profile and goals, and uses that context for training analytics and an AI coach.
 
 Current stack: Java 21 · Spring Boot 4 · Thymeleaf · PostgreSQL 16 · TimescaleDB · pgvector.
@@ -16,13 +16,13 @@ gym planning and tracking, nutrition features, a tap-only daily check-in for sle
 stress and motivation, AI chat and memory, EN/IT localisation, security controls, metrics and
 production deployment configuration.
 
-Access is invite-only while myono is in closed beta: anyone of 16 or older can register, but a new account
+Access is invite-only while Myono is in closed beta: anyone of 16 or older can register, but a new account
 is created `PENDING` and cannot sign in until `users.account_status` is set to `ACTIVE`. The sign-up page
 says so before the form, not only after it (since 27/09), and a pending account that signs in with the right
 password is told it is waiting. See [`OPERAZIONI.md` §1.1](OPERAZIONI.md) for how that is done.
 
 Current production behaviour, including privacy/account controls, is documented in
-[`OPERAZIONI.md`](OPERAZIONI.md). myono does **not** expose a self-service synchronous ZIP export
+[`OPERAZIONI.md`](OPERAZIONI.md). Myono does **not** expose a self-service synchronous ZIP export
 endpoint. Account deletion and recorded-data reset remain self-service and password-confirmed;
 access/portability requests are handled through the contact channel described in the privacy notice.
 
@@ -69,7 +69,7 @@ imports it. Any other profile has to find the variables in the environment, and 
 start-up when it does not, rather than running against a database nobody chose.
 
 Open `http://localhost:8080` and register. **You will not be able to sign in yet** — every account is
-created `PENDING` while myono is in closed beta, locally as well. Let yourself in:
+created `PENDING` while Myono is in closed beta, locally as well. Let yourself in:
 
 ```sql
 UPDATE users SET account_status = 'ACTIVE' WHERE email = 'you@example.com';

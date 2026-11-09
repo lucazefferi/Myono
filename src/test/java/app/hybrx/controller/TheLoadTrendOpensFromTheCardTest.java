@@ -413,7 +413,7 @@ class TheLoadTrendOpensFromTheCardTest {
         assertThat(leggi("src/main/resources/messages_it.properties"))
                 .as("e dice che la responsabilita' non e' dell'applicazione")
                 .contains("session.raise.disclaimer=")
-                .contains("myono non risponde di infortuni");
+                .contains("Myono non risponde di infortuni");
     }
 
     private static String leggi(String percorso) {

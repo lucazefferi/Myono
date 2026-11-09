@@ -113,7 +113,7 @@
       attenuata (is-superseded) finche' la nuova non arriva. Questa riga c'e' solo quando sotto non c'e' niente.
     */-->
     <p class="muted box-comment-wait" th:if="${boxCommentPending and boxAdvice == null}"
-       th:text="#{dashboard.comment.thinking}">myono is looking at this…</p>
+       th:text="#{dashboard.comment.thinking}">Myono is looking at this…</p>
 
     <!--/* th:utext, and it is safe for one reason: every path that puts a value here has run it
          through CoachReplyRenderer, which is what turns model output into the small set of tags
@@ -121,7 +121,7 @@
     <div class="ai-feedback" th:if="${boxAdvice != null}"
          th:classappend="${boxAdvice.isLong() ? ' advice-fold' : ''}
                        + ${boxCommentPending and !settling ? ' is-superseded' : ''}">
-        <span class="set-label" th:text="#{dashboard.comment.heading}">myono says</span>
+        <span class="set-label" th:text="#{dashboard.comment.heading}">Myono says</span>
         <!--/*
           Three lines, then "Espandi".
 

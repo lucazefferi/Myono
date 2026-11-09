@@ -43,7 +43,7 @@ class TheTesterPathTest {
     private void accepted(Card... cards) {
         Map<String, Accepted> rows = new HashMap<>();
         for (Card card : cards) {
-            rows.put(card.name(), new Accepted(1, NOW));
+            rows.put(card.name(), new Accepted(card.version(), NOW));
         }
         when(repository.accepted(ATHLETE)).thenReturn(rows);
     }
@@ -58,7 +58,7 @@ class TheTesterPathTest {
         verify(repository, never()).accept(any(), anyString(), anyInt(), any(), any());
 
         assertThat(path.accept(ATHLETE, Card.NDA, true, true, DAVIDE, TODAY, NOW)).isEqualTo(Outcome.NEXT);
-        verify(repository).accept(ATHLETE, "NDA", 1, NOW,
+        verify(repository).accept(ATHLETE, "NDA", Card.NDA.version(), NOW,
                 new AgreementRepository.Identity("Davide", "Rossi", java.time.LocalDate.of(1991, 2, 3)));
     }
 
@@ -121,16 +121,44 @@ class TheTesterPathTest {
     @Test
     @DisplayName("un testo con una versione nuova è una nota, solo per chi l'aveva accettato in una di prima")
     void aChangedTextIsANote() {
-        Map<String, Accepted> rows = Map.of("NDA", new Accepted(1, NOW), "DAILY", new Accepted(1, NOW));
+        Map<String, Accepted> rows = Map.of("NDA", new Accepted(Card.NDA.version(), NOW), "DAILY", new Accepted(1, NOW));
         Map<Card, Integer> current = new EnumMap<>(Card.class);
         for (Card card : Card.values()) {
-            current.put(card, 1);
+            current.put(card, card.version());
         }
         assertThat(TesterAgreements.changedOf(rows, current)).isEmpty();
-        current.put(Card.NDA, 2);
+        current.put(Card.DAILY, 2);
         current.put(Card.SHARE, 2);
         assertThat(TesterAgreements.changedOf(rows, current)).as("la SHARE non l'aveva ancora accettata")
-                .containsExactly(Card.NDA);
+                .containsExactly(Card.DAILY);
+    }
+
+    /**
+     * L'NDA della versione 1 non vale più: si rifirma (Luca, 09/11: <i>«Accordi fai versione 2 da rifirmare per tutti e
+     * spiega all'inizio che è per il rebranding»</i>). Chi aveva accettato tutto torna all'NDA, non a una nota in Home, e
+     * firmata la 2 il percorso è finito di nuovo, nella versione di adesso.
+     */
+    @Test
+    @DisplayName("un'NDA firmata nella versione 1 si rifirma, e firmata la 2 il percorso è chiuso di nuovo")
+    void theOldNdaIsSignedAgain() {
+        Map<String, Accepted> before = new HashMap<>();
+        before.put("NDA", new Accepted(1, NOW));
+        before.put("DAILY", new Accepted(1, NOW));
+        before.put("REPORT", new Accepted(1, NOW));
+        before.put("SHARE", new Accepted(1, NOW));
+        Map<String, Accepted> after = new HashMap<>(before);
+        after.put("NDA", new Accepted(Card.NDA.version(), NOW));
+        when(repository.accepted(ATHLETE)).thenReturn(before, before, after);
+
+        assertThat(path.firstMissing(ATHLETE)).as("la versione 1 non basta più").contains(Card.NDA);
+        assertThat(TesterAgreements.changedOf(before, java.util.Arrays.stream(Card.values())
+                .collect(java.util.stream.Collectors.toMap(card -> card, Card::version, (a, b) -> a,
+                        () -> new EnumMap<>(Card.class)))))
+                .as("e non è una nota in Home: la chiede il cancello").isEmpty();
+        assertThat(path.accept(ATHLETE, Card.NDA, true, true, DAVIDE, TODAY, NOW)).isEqualTo(Outcome.DONE);
+        verify(repository).accept(ATHLETE, "NDA", 2, NOW,
+                new AgreementRepository.Identity("Davide", "Rossi", java.time.LocalDate.of(1991, 2, 3)));
+        verify(repository).finish(ATHLETE, TesterAgreements.VERSION, NOW);
     }
 
     @Test

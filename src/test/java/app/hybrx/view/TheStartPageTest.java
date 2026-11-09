@@ -74,7 +74,7 @@ class TheStartPageTest {
      * schede create dall'utente e le schede create da Hybrx»</i>. «Nuova scheda» era in fondo, e le schede tutte in una fila.
      */
     @Test
-    @DisplayName("«Nuova scheda» in cima, poi le schede dell'atleta, poi quelle scritte da myono, ognuna con il suo titolo")
+    @DisplayName("«Nuova scheda» in cima, poi le schede dell'atleta, poi quelle scritte da Myono, ognuna con il suo titolo")
     void newFirstThenMineThenHybrx() {
         TrainingPlanView shape = GymPages.forzaA();
         TrainingPlanView mine = gym("Spinta");
@@ -86,7 +86,7 @@ class TheStartPageTest {
         int nuova = gym.indexOf("href=\"/plans/new?sport=STRENGTH\"");
         int tue = gym.indexOf(">Le tue schede<");
         int spinta = gym.indexOf(">Spinta<");
-        int sue = gym.indexOf(">Scritte da myono<");
+        int sue = gym.indexOf(">Scritte da Myono<");
         int test = gym.indexOf(">Test di forza<");
         assertThat(nuova).as("«Nuova scheda» c'è").isPositive();
         assertThat(List.of(nuova, tue, spinta, sue, test)).as("in quest'ordine").isSorted().doesNotContain(-1);
@@ -158,7 +158,7 @@ class TheStartPageTest {
         // Luca, 24/10: «Migliora la schermata quando non ci sono ancora schede»: una carta con la sagoma, il titolo, le tre
         // strade e il comando pieno, al posto della riga grigia e del tratteggio.
         String empty = TemplatePages.element(swim, "class=\"card start-empty\"");
-        assertThat(empty).contains(">Ancora nessuna scheda<").contains("la scrivi tu, te la scrive myono o la fotografi")
+        assertThat(empty).contains(">Ancora nessuna scheda<").contains("la scrivi tu, te la scrive Myono o la fotografi")
                 .contains("class=\"btn btn-primary start-empty-go\"").contains("Nuova scheda di nuoto")
                 .contains("start-empty-ico");
         assertThat(swim).as("niente tratteggio sotto: il comando e' nella carta").doesNotContain("class=\"start-new\"")

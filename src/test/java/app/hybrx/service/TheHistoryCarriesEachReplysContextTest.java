@@ -48,7 +48,7 @@ class TheHistoryCarriesEachReplysContextTest {
                 .thenReturn(List.of(reply, question));
         ChatTurnContextRepository rows = mock(ChatTurnContextRepository.class);
         when(rows.forMessages(eq(athlete), anyCollection())).thenReturn(Map.of(reply.getId(),
-                new ChatTurnContextRepository.Row("--- BEGIN ATHLETE DATA ---", null, "You are myono.", 2, "[]")));
+                new ChatTurnContextRepository.Row("--- BEGIN ATHLETE DATA ---", null, "You are Myono.", 2, "[]")));
         UserAccountRepository accounts = mock(UserAccountRepository.class);
         when(accounts.findById(athlete)).thenReturn(Optional.of(
                 new UserAccount(athlete, "luca@example.com", "hash", "Luca", Instant.now())));

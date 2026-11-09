@@ -119,7 +119,7 @@ class TheAnswerSaysWhatItLookedAtTest {
         ArgumentCaptor<ChatTurnContextRepository.Row> row = ArgumentCaptor.forClass(ChatTurnContextRepository.Row.class);
         verify(rows).save(any(), any(), row.capture());
         assertThat(row.getValue().athleteData()).contains("--- BEGIN ATHLETE DATA ---").contains("--- END ATHLETE DATA ---");
-        assertThat(row.getValue().rules()).startsWith("You are myono.");
+        assertThat(row.getValue().rules()).startsWith("You are Myono.");
         assertThat(row.getValue().historyMessages()).isZero();
 
         ChatTurnContextRepository nobody = mock(ChatTurnContextRepository.class);
@@ -171,7 +171,7 @@ class TheAnswerSaysWhatItLookedAtTest {
         AthleteLanguage language = mock(AthleteLanguage.class);
         when(language.of(athlete)).thenReturn(SupportedLanguage.ITALIAN);
         CoachPrompt prompt = mock(CoachPrompt.class);
-        when(prompt.systemPrompt(any())).thenReturn("You are myono.\n");
+        when(prompt.systemPrompt(any())).thenReturn("You are Myono.\n");
         when(prompt.recentTraining(any(), any(), any(), any())).thenReturn("");
         CoachReplyRenderer renderer = mock(CoachReplyRenderer.class);
         when(renderer.toSafeHtml(any())).thenAnswer(call -> call.getArgument(0));

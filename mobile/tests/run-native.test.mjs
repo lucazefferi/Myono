@@ -30,7 +30,7 @@ test('Android asks for the location while in use, follows a run with a foregroun
 
 test('iOS says what the location is for, asks only while in use, and keeps a run going with the location mode alone', () => {
   assert.match(prepare, /info\.NSLocationWhenInUseUsageDescription = '[^']{60,}'/);
-  assert.match(prepare, /not sent to myono or stored/);
+  assert.match(prepare, /not sent to Myono or stored/);
   assert.match(prepare, /screen locked or another app open/);
   assert.doesNotMatch(prepare, /NSLocationAlways/);
   assert.match(prepare, /info\.UIBackgroundModes = \['location'\];/);

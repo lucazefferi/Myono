@@ -323,7 +323,7 @@ public class LabVisionService {
             9. Several photographs are ONE report: read all of them, and write a test photographed twice once.
             10. LEAVE OUT ENTIRELY, name and result, every test about: drugs, alcohol and toxicology; HIV, hepatitis
                 B and C, syphilis and every sexually transmitted infection; pregnancy (hCG); genetic tests; the level
-                of a medicine in the blood (lithium, valproate and the like). myono does not keep them.
+                of a medicine in the blood (lithium, valproate and the like). Myono does not keep them.
             11. DO NOT JUDGE. No flag, no comment, no diagnosis, no advice: the athlete's doctor reads the results.
             12. IF IT IS NOT A LAB REPORT - a prescription, an eating plan, a photograph of something else - reply
                 exactly {"values":[]}.

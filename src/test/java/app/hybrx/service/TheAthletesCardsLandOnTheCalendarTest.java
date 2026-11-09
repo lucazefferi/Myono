@@ -133,7 +133,7 @@ class TheAthletesCardsLandOnTheCalendarTest {
     }
 
     @Test
-    @DisplayName("la pagina del piano: la scheda con i suoi primi tre esercizi e quanti altri, senza «Scritta da myono»")
+    @DisplayName("la pagina del piano: la scheda con i suoi primi tre esercizi e quanti altri, senza «Scritta da Myono»")
     void theWeekNamesTheExercises() {
         MacroCycle plan = gymPlan();
         PlannedSession ours = new PlannedSession(ATHLETE);
@@ -160,7 +160,7 @@ class TheAthletesCardsLandOnTheCalendarTest {
      * parte.
      */
     @Test
-    @DisplayName("ogni seduta con una scheda dell'atleta porta la scheda, quella di myono con «Scritta da myono»; una non sua no")
+    @DisplayName("ogni seduta con una scheda dell'atleta porta la scheda, quella di Myono con «Scritta da Myono»; una non sua no")
     void everyRowWithACardCarriesIt() {
         MacroCycle plan = gymPlan();
         when(planCards.ofPlan(ATHLETE, plan.getId())).thenReturn(List.of(

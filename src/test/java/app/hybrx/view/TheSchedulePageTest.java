@@ -59,7 +59,7 @@ class TheSchedulePageTest {
     }
 
     @Test
-    @DisplayName("«Perché questa scheda» c'è solo su una scheda di myono, e nasce chiusa")
+    @DisplayName("«Perché questa scheda» c'è solo su una scheda di Myono, e nasce chiusa")
     void theWhyCardOnlyForHybrx() {
         String hybrx = page(GymPages.diHybrx());
         String card = TemplatePages.element(hybrx, "plan-why-card");

@@ -21,7 +21,7 @@
 
     <header class="page-top">
         <h1 class="page-title" th:text="#{labs.title}">Your lab results</h1>
-        <p class="muted" th:text="#{labs.intro}">Photograph the report: myono reads the values, you check them.</p>
+        <p class="muted" th:text="#{labs.intro}">Photograph the report: Myono reads the values, you check them.</p>
     </header>
 
     <div class="alert alert-success" role="status" th:if="${labDeleted}" th:text="#{labs.report.deleted}">
@@ -100,7 +100,7 @@
                 <div class="checkbox-row lab-consent" th:if="${overview.consent().isEmpty()}">
                     <input type="checkbox" id="lab-consent" name="consenso" value="true" required>
                     <label for="lab-consent">
-                        <th:block th:text="#{labs.consent.ask}">I agree that myono reads my lab reports.</th:block>
+                        <th:block th:text="#{labs.consent.ask}">I agree that Myono reads my lab reports.</th:block>
                         <a th:href="@{/privacy-policy}" th:text="#{labs.consent.policy}">Privacy notice</a>
                     </label>
                 </div>

@@ -88,7 +88,7 @@
     </section>
 
     <section class="card avail-card">
-        <h2 class="avail-step-h" th:text="#{organize.learned}">What myono has worked out</h2>
+        <h2 class="avail-step-h" th:text="#{organize.learned}">What Myono has worked out</h2>
         <p class="avail-hint" th:if="${habitsOftenLabel != null and !#strings.isEmpty(habitsOftenLabel)}"
            th:text="#{organize.nowOften(${habitsOftenLabel})}">You often skip Wednesday.</p>
         <a class="btn btn-secondary organize-go" th:href="@{/memory}" th:text="#{organize.learned.go}">AI observations</a>

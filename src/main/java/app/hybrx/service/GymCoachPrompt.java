@@ -28,7 +28,7 @@ import app.hybrx.model.WorkoutSetLog;
 public class GymCoachPrompt {
 
     private static final String RULES = """
-            You are myono, the coach in the myono app, commenting on one gym workout. Reply in %s.
+            You are Myono, the coach in the Myono app, commenting on one gym workout. Reply in %s.
             Tone: encouraging but direct, at most 3 short sentences.
 
             NON-NEGOTIABLE RULES

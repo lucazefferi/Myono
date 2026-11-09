@@ -11,7 +11,7 @@
 <html xmlns:th="http://www.thymeleaf.org"
       th:replace="~{layout :: page(~{::title}, ~{::main})}" lang="en">
 <head>
-    <title th:text="#{dashboard.title}">myono</title>
+    <title th:text="#{dashboard.title}">Myono</title>
 </head>
 <body>
 <main class="app-shell">
@@ -85,7 +85,7 @@
          suo. Finché c'è, «Imposta il tuo piano» qui sotto non si vede. */-->
     <form class="card plan-adapts welcome-card" id="benvenuto" th:if="${welcome != null}" th:action="@{/benvenuto}"
           method="post" aria-labelledby="benvenuto-h">
-        <p class="card-eyebrow" th:text="#{home.welcome.eyebrow}">Welcome to myono</p>
+        <p class="card-eyebrow" th:text="#{home.welcome.eyebrow}">Welcome to Myono</p>
         <h2 class="plan-adapts-h" id="benvenuto-h" th:text="#{home.welcome.title}">Where do you start?</h2>
         <p class="plan-adapts-p" th:text="#{home.welcome.text}">The coach learns from how you train and how you feel.</p>
         <div class="plan-adapts-ways welcome-one">
@@ -166,7 +166,7 @@
     <th:block th:if="${painAsk == null}"><div th:replace="~{fragments/test-proposal :: slot}"></div></th:block>
     <section class="card proposals" id="proposte" th:if="${domsLine != null or painAdded != null}" aria-labelledby="proposte-titolo">
         <th:block th:if="${painAsk == null}"><div th:replace="~{fragments/morning-card :: slot}"></div></th:block>
-        <p class="card-eyebrow proposals-head" id="proposte-titolo" th:text="#{home.proposals.eyebrow}">myono suggests</p>
+        <p class="card-eyebrow proposals-head" id="proposte-titolo" th:text="#{home.proposals.eyebrow}">Myono suggests</p>
         <p class="proposals-others" th:text="#{home.proposals.others}">The others</p>
         <!--/* I DOMS del check-up su corsa, bici, nuoto, Hyrox (lotto 3, 06/10): la proposta in chat. */-->
         <form class="proposal-form" th:if="${domsLine != null}" th:action="@{/chat/doms}" method="post">

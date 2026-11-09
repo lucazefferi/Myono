@@ -76,7 +76,7 @@
       markup di stili in linea non ce ne sono, quindi non c'era niente da riportare.
     */-->
     <meta name="htmx-config" content='{"includeIndicatorStyles":false,"allowEval":false,"historyCacheSize":0,"refreshOnHistoryMiss":true,"attributesToSettle":["class","width","height"]}'>
-    <title th:replace="${title}">myono</title>
+    <title th:replace="${title}">Myono</title>
     <!--/* La favicon di myono nella tavolozza dell'atleta (09/11, tools/build-icons.py). Nomi nuovi sotto /img: un'immagine resta in cache un anno, e con
          il nome di prima la scheda del browser terrebbe la favicon vecchia. /favicon.ico resta per chi la chiede da sé. */-->
     <link rel="icon" href="/img/favicon-myono-pink-32.png" th:href="@{/img/favicon-myono-{a}-32.png(a=${accent} ?: 'pink')}" type="image/png" sizes="32x32">
@@ -577,7 +577,7 @@
         <!--/* Anche dentro una conversazione, /chat/{id}, dove si sta di piu' (02/10, regole B5). */-->
         <a th:href="@{/chat}"
            th:attr="aria-current=${currentPath == '/chat' or (currentPath != null and #strings.startsWith(currentPath, '/chat/'))} ? 'page' : null"
-           th:text="#{menu.chat}">Talk to myono</a>
+           th:text="#{menu.chat}">Talk to Myono</a>
         <!--/* «Osservazioni AI», le abitudini che Hybrx ha capito dell'atleta: una voce sua dal 03/10
              (Luca: «metti una sezione ad hoc per raggiungerle»). */-->
         <a th:href="@{/memory}"
@@ -643,7 +643,7 @@
       stessa che il promemoria chiede di fare e' cio' che lo spegne.
     */-->
     <div class="menu-install">
-        <p class="menu-install-title" th:text="#{menu.install}">Put myono on your home screen</p>
+        <p class="menu-install-title" th:text="#{menu.install}">Put Myono on your home screen</p>
         <ul class="menu-install-steps">
             <th:block th:replace="~{fragments/app-install :: steps}"></th:block>
         </ul>
@@ -751,7 +751,7 @@
 
         <p class="footer-copy"
            th:text="#{footer.copyright(${#dates.year(#dates.createNow())})}">
-            © 2026 myono. All rights reserved.
+            © 2026 Myono. All rights reserved.
         </p>
     </div>
 </footer>

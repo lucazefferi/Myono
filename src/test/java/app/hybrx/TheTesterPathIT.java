@@ -42,7 +42,7 @@ class TheTesterPathIT extends DatabaseIntegrationTestBase {
 
         assertThat(path.firstMissing(athlete)).contains(Card.NDA);
         assertThat(path.accept(athlete, Card.NDA, true, true, WHO, TODAY, MORNING)).isEqualTo(Outcome.NEXT);
-        agreements.accept(athlete, "NDA", 1, MORNING.plusSeconds(60),
+        agreements.accept(athlete, "NDA", Card.NDA.version(), MORNING.plusSeconds(60),
                 new AgreementRepository.Identity("Davide", "Rossi", java.time.LocalDate.of(1991, 2, 3)));
         assertThat(jdbc.queryForObject("SELECT count(*) FROM agreements WHERE user_id = ?", Integer.class, athlete))
                 .as("il doppio tocco scrive una riga").isEqualTo(1);
@@ -54,14 +54,41 @@ class TheTesterPathIT extends DatabaseIntegrationTestBase {
         assertThat(path.finishedAt(athlete)).contains(MORNING);
         assertThat(jdbc.queryForObject("SELECT tester_terms_version FROM users WHERE id = ?", String.class, athlete))
                 .isEqualTo(TesterAgreements.VERSION);
-        agreements.finish(athlete, "v2", MORNING.plusSeconds(3600));
+        agreements.finish(athlete, "v9", MORNING.plusSeconds(3600));
         assertThat(path.finishedAt(athlete)).as("la prima volta resta").contains(MORNING);
 
-        agreements.accept(athlete, "NDA", 2, MORNING.plusSeconds(7200),
+        int next = Card.NDA.version() + 1;
+        agreements.accept(athlete, "NDA", next, MORNING.plusSeconds(7200),
                 new AgreementRepository.Identity("Davide", "Rossi", java.time.LocalDate.of(1991, 2, 3)));
-        assertThat(agreements.accepted(athlete).get("NDA").version()).as("l'ultima versione").isEqualTo(2);
+        assertThat(agreements.accepted(athlete).get("NDA").version()).as("l'ultima versione").isEqualTo(next);
         assertThat(path.firstMissing(other)).as("l'altro atleta non ha accettato niente").contains(Card.NDA);
         assertThat(path.identity(athlete)).get().extracting(TesterAgreements.Identity::lastName).isEqualTo("Rossi");
+    }
+
+    /**
+     * Chi aveva accettato tutto nella versione 1 rifirma l'NDA della 2 (09/11, il nome nuovo): il cancello lo riporta lì, e
+     * firmata il percorso è chiuso nella versione di adesso, con il momento della prima volta.
+     */
+    @Test
+    @DisplayName("tutto accettato nella versione 1: si rifirma l'NDA, e il percorso torna chiuso nella versione di adesso")
+    void theOldNdaIsSignedAgain() {
+        UUID athlete = ItUsers.insert(jdbc, "rifirma");
+        for (Card card : Card.values()) {
+            agreements.accept(athlete, card.name(), 1, MORNING,
+                    card == Card.NDA ? new AgreementRepository.Identity("Davide", "Rossi",
+                            java.time.LocalDate.of(1991, 2, 3)) : null);
+        }
+        agreements.finish(athlete, "v1", MORNING);
+
+        assertThat(path.firstMissing(athlete)).contains(Card.NDA);
+        assertThat(path.accept(athlete, Card.NDA, true, true, WHO, TODAY, MORNING.plusSeconds(86_400)))
+                .isEqualTo(Outcome.DONE);
+        assertThat(path.firstMissing(athlete)).isEmpty();
+        assertThat(jdbc.queryForObject("SELECT count(*) FROM agreements WHERE user_id = ? AND kind = 'NDA'", Integer.class,
+                athlete)).as("la versione 1 resta, accanto alla 2").isEqualTo(2);
+        assertThat(jdbc.queryForObject("SELECT tester_terms_version FROM users WHERE id = ?", String.class, athlete))
+                .isEqualTo(TesterAgreements.VERSION);
+        assertThat(path.finishedAt(athlete)).as("la prima volta resta").contains(MORNING);
     }
 
     @Test

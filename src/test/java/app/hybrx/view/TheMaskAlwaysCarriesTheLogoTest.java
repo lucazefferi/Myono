@@ -112,7 +112,7 @@ class TheMaskAlwaysCarriesTheLogoTest {
      * in questi tre posti, e questa prova si riscrive con lui.
      */
     @Test
-    @DisplayName("finche' non c'e' una «myono» a pennello, ogni marchio della cartolina e' quello ufficiale")
+    @DisplayName("finche' non c'e' una «Myono» a pennello, ogni marchio della cartolina e' quello ufficiale")
     void everyMarkIsTheOfficialOne() throws Exception {
         String html = Files.readString(FOGLIO, StandardCharsets.UTF_8)
                 .replaceAll("(?s)<!--.*?-->", "");

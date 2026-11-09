@@ -26,7 +26,7 @@ import app.hybrx.dto.WorkoutSessionView;
  */
 class TheCoachAtTheEndIsSaidOnceTest {
 
-    private static final String UNAVAILABLE = "myono non è disponibile al momento.";
+    private static final String UNAVAILABLE = "Myono non è disponibile al momento.";
     private static final String NO_COMMENT = "Nessun commento disponibile per questo allenamento.";
 
     private final TrackerPages pages = new TrackerPages();
@@ -47,7 +47,7 @@ class TheCoachAtTheEndIsSaidOnceTest {
         org.mockito.Mockito.verify(pages.sessions, org.mockito.Mockito.never()).summarise(any(), any());
         String box = app.hybrx.view.TemplatePages.element(html, "class=\"ai-feedback ai-summary\"");
         assertThat(box).contains("hx-post=\"/sessions/" + closed.id() + "/summary\"")
-                .contains("hx-trigger=\"load\"").contains("myono sta scrivendo il riepilogo");
+                .contains("hx-trigger=\"load\"").contains("Myono sta scrivendo il riepilogo");
         assertThat(count(html, NO_COMMENT)).as("non ancora: lo sta scrivendo").isZero();
     }
 

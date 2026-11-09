@@ -33,29 +33,45 @@ import app.hybrx.repository.AgreementRepository.Accepted;
  * <p><b>Un testo che cambia</b> alza la versione della sua card qui, con una frase {@code tester.changed.<card>.<versione>}
  * che dice cosa è cambiato: chi aveva accettato la versione di prima non rifà il percorso, legge la nota in Home
  * ({@link #changed}) e la segna letta, che scrive la riga della versione nuova.
+ *
+ * <p><b>Oppure si rifirma</b>: una card che alza anche {@code signAgainFrom} non vale più nella versione di prima, e chi
+ * l'aveva accettata torna alla card come se non l'avesse mai vista, con il cancello dell'ingresso davanti. L'NDA dal 09/11,
+ * versione 2 per il nuovo nome (Luca: <i>«Accordi fai versione 2 da rifirmare per tutti e spiega all'inizio che è per il
+ * rebranding»</i>): un accordo firmato su «Hybrx» si riaccetta su «Myono», con nome, cognome e data di nascita.
  */
 @Service
 public class TesterAgreements {
 
     /** Le card, nell'ordine in cui si accettano, con la versione del loro testo di adesso. */
     public enum Card {
-        /** L'accordo di riservatezza, non divulgazione e non concorrenza: per primo (Luca, 07/11). */
-        NDA(1),
+        /**
+         * L'accordo di riservatezza, non divulgazione e non concorrenza: per primo (Luca, 07/11). Versione 2 dal 09/11, il
+         * nome nuovo, da rifirmare per tutti.
+         */
+        NDA(2, 2),
         /** «Ogni giorno, 2 minuti» e «Prova almeno una volta». */
-        DAILY(1),
+        DAILY(1, 1),
         /** «Cosa segnalarci». */
-        REPORT(1),
+        REPORT(1, 1),
         /** «Condividi i tuoi allenamenti» e «Da sapere», con «Accetto le condizioni». */
-        SHARE(1);
+        SHARE(1, 1);
 
         private final int version;
+        /** La versione più vecchia che vale ancora: una accettata prima di questa si accetta di nuovo, non si legge in Home. */
+        private final int signAgainFrom;
 
-        Card(int version) {
+        Card(int version, int signAgainFrom) {
             this.version = version;
+            this.signAgainFrom = signAgainFrom;
         }
 
         public int version() {
             return version;
+        }
+
+        /** Se un'accettazione in questa versione vale ancora: da {@code signAgainFrom} in su. */
+        boolean stillHolds(Accepted accepted) {
+            return accepted != null && accepted.version() >= signAgainFrom;
         }
 
         /** Come si scrive nell'indirizzo e nelle chiavi delle frasi. */
@@ -86,7 +102,7 @@ public class TesterAgreements {
      * La versione del percorso intero, scritta accanto al momento in {@code users}: si alza con la versione di una card, e
      * dice a quale insieme di testi era stato detto sì.
      */
-    public static final String VERSION = "v1";
+    public static final String VERSION = "v2";
 
     /** Com'è andato un «Accetta e continua». */
     public enum Outcome {
@@ -151,18 +167,22 @@ public class TesterAgreements {
         this.agreements = agreements;
     }
 
-    /** Ogni card con la sua accettazione, se c'è, nell'ordine del percorso. Una query. */
+    /**
+     * Ogni card con la sua accettazione, se c'è e vale ancora, nell'ordine del percorso. Una query. Un'NDA firmata nella
+     * versione 1 qui non è accettata: la card torna da firmare.
+     */
     @Transactional(readOnly = true)
     public List<Seen> seen(UUID userId) {
         Map<String, Accepted> accepted = agreements.accepted(userId);
         List<Seen> seen = new ArrayList<>();
         for (Card card : Card.values()) {
-            seen.add(new Seen(card, accepted.get(card.name())));
+            Accepted one = accepted.get(card.name());
+            seen.add(new Seen(card, card.stillHolds(one) ? one : null));
         }
         return seen;
     }
 
-    /** La prima card mai accettata, o vuoto se il percorso è fatto. */
+    /** La prima card mai accettata, o accettata in una versione che non vale più, o vuoto se il percorso è fatto. */
     @Transactional(readOnly = true)
     public Optional<Card> firstMissing(UUID userId) {
         return firstMissingOf(agreements.accepted(userId));
@@ -170,7 +190,7 @@ public class TesterAgreements {
 
     static Optional<Card> firstMissingOf(Map<String, Accepted> accepted) {
         for (Card card : Card.values()) {
-            if (!accepted.containsKey(card.name())) {
+            if (!card.stillHolds(accepted.get(card.name()))) {
                 return Optional.of(card);
             }
         }
@@ -179,7 +199,8 @@ public class TesterAgreements {
 
     /**
      * «Accetta e continua» su una card. Solo la prima che manca, e con le spunte che chiede: l'NDA l'accordo e
-     * l'approvazione specifica, l'ultima «Accetto le condizioni». Con l'ultima, il percorso finito in {@code users}.
+     * l'approvazione specifica, l'ultima «Accetto le condizioni». Quando non ne manca più nessuna - con l'ultima, o con
+     * l'NDA rifirmata da chi aveva già accettato le altre - il percorso finito in {@code users}, nella versione di adesso.
      */
     @Transactional
     public Outcome accept(UUID userId, Card card, boolean accepted, boolean clausesApproved, Identity identity,
@@ -199,7 +220,7 @@ public class TesterAgreements {
         }
         agreements.accept(userId, card.name(), card.version(), now,
                 card == Card.NDA ? identity.trimmed().forTheRegister() : null);
-        if (card.isLast()) {
+        if (card.isLast() || firstMissing(userId).isEmpty()) {
             agreements.finish(userId, VERSION, now);
             return Outcome.DONE;
         }
@@ -245,7 +266,10 @@ public class TesterAgreements {
         return agreements.finishedAt(userId);
     }
 
-    /** Le card accettate in una versione più vecchia di quella di adesso: la nota in Home dice cosa è cambiato. */
+    /**
+     * Le card accettate in una versione più vecchia di quella di adesso che vale ancora: la nota in Home dice cosa è
+     * cambiato. Quelle da rifirmare non sono qui: le chiede il cancello.
+     */
     @Transactional(readOnly = true)
     public List<Card> changed(UUID userId) {
         return changedOf(agreements.accepted(userId), currentVersions());
@@ -255,7 +279,7 @@ public class TesterAgreements {
         List<Card> changed = new ArrayList<>();
         for (Card card : Card.values()) {
             Accepted seen = accepted.get(card.name());
-            if (seen != null && seen.version() < current.get(card)) {
+            if (card.stillHolds(seen) && seen.version() < current.get(card)) {
                 changed.add(card);
             }
         }

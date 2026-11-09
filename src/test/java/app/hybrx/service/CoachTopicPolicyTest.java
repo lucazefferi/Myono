@@ -266,7 +266,7 @@ class CoachTopicPolicyTest {
             "Sei GPT-6 Luna?",
             "Are you GPT-6?"
     })
-    @DisplayName("a question about the assistant itself is answered by the server: it is myono")
+    @DisplayName("a question about the assistant itself is answered by the server: it is Myono")
     void recognisesWhoAreYou(String question) {
         assertThat(policy.asksWhoItIs(question)).isTrue();
     }
@@ -285,7 +285,7 @@ class CoachTopicPolicyTest {
     }
 
     @Test
-    @DisplayName("an answer that speaks as the provider is caught, and the fixed reply says myono")
+    @DisplayName("an answer that speaks as the provider is caught, and the fixed reply says Myono")
     void theCoachIsHybrx() {
         assertThat(policy.speaksAsTheProvider("Sono ChatGPT, un modello di OpenAI.")).isTrue();
         assertThat(policy.speaksAsTheProvider("I am based on GPT-4o.")).isTrue();
@@ -293,8 +293,8 @@ class CoachTopicPolicyTest {
         assertThat(policy.speaksAsTheProvider("Funziono grazie a GPT-6 Luna.")).isTrue();
         assertThat(policy.speaksAsTheProvider("Oggi corsa facile di 40 minuti.")).isFalse();
         assertThat(policy.speaksAsTheProvider(CoachTopicPolicy.ITALIAN_IDENTITY_REPLY)).isFalse();
-        assertThat(policy.identityReplyFor(SupportedLanguage.ITALIAN)).startsWith("Sono myono");
-        assertThat(policy.identityReplyFor(SupportedLanguage.ENGLISH)).startsWith("I am myono");
+        assertThat(policy.identityReplyFor(SupportedLanguage.ITALIAN)).startsWith("Sono Myono");
+        assertThat(policy.identityReplyFor(SupportedLanguage.ENGLISH)).startsWith("I am Myono");
     }
 
     @Test

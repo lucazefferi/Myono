@@ -95,7 +95,7 @@ class BrandLookTest {
                 .as("nessun anello e nessuna parola ridisegnati: e' il difetto a cui si torna")
                 .doesNotContain("<svg")
                 .doesNotContain("logo-word")
-                .contains("aria-label=\"myono\"");
+                .contains("aria-label=\"Myono\"");
         assertThat(Path.of("src/main/resources/static/img/myono-mark.svg"))
                 .as("e il file c'e' davvero")
                 .exists();

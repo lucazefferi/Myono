@@ -445,7 +445,7 @@ test('iOS declares Italian, and every permission sentence has its Italian one', 
   const translated = [...italian.matchAll(/^\s+(NS\w+UsageDescription): '/gm)].map(m => m[1]).sort();
   assert.ok(english.length >= 6, 'le frasi inglesi lette');
   assert.deepEqual(translated, english, 'una traduzione per ogni frase, e nessuna in più');
-  assert.doesNotMatch(italian, /myono (uses|reads|turns|never writes)/, 'in italiano, non copiata');
+  assert.doesNotMatch(italian, /Myono (uses|reads|turns|never writes)/, 'in italiano, non copiata');
   if (existsSync('ios/App/App.xcodeproj/project.pbxproj')) {
     const project = readFileSync('ios/App/App.xcodeproj/project.pbxproj', 'utf8');
     assert.match(project, /path = "it\.lproj\/InfoPlist\.strings"/);

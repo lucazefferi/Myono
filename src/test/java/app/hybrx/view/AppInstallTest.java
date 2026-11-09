@@ -77,12 +77,12 @@ class AppInstallTest {
      * ends up under the icon, and a launcher with room for eight characters shows the second one.
      */
     @Test
-    @DisplayName("it installs as myono, and nobody is asked what to call it")
+    @DisplayName("it installs as Myono, and nobody is asked what to call it")
     void theNameComesFromTheFileAndNotFromATextBox() throws IOException {
         JsonNode manifest = manifest();
 
-        assertThat(manifest.path("name").asString("")).isEqualTo("myono");
-        assertThat(manifest.path("short_name").asString("")).isEqualTo("myono");
+        assertThat(manifest.path("name").asString("")).isEqualTo("Myono");
+        assertThat(manifest.path("short_name").asString("")).isEqualTo("Myono");
     }
 
     /**
@@ -263,7 +263,7 @@ class AppInstallTest {
                 // iOS reads none of the manifest: the home-screen icon and the name under it come
                 // from these two, and without the first it saves a screenshot of the page instead.
                 .contains("rel=\"apple-touch-icon\"")
-                .contains("name=\"apple-mobile-web-app-title\" content=\"myono\"");
+                .contains("name=\"apple-mobile-web-app-title\" content=\"Myono\"");
     }
 
     /**
@@ -321,7 +321,7 @@ class AppInstallTest {
                 .as("the manifest is the tag the whole feature hangs on")
                 .contains("rel=\"manifest\"")
                 .contains("rel=\"apple-touch-icon\"")
-                .contains("content=\"myono\"");
+                .contains("content=\"Myono\"");
 
         String steps = engine.process(
                 "<ul><th:block th:replace=\"~{fragments/app-install :: steps}\"></th:block></ul>",

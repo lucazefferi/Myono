@@ -205,7 +205,7 @@ class TheAthletesCardsInAPlanIT extends DatabaseIntegrationTestBase {
                 "SELECT catalog_id FROM training_plan_exercises WHERE plan_id = ? AND catalog_id IS NOT NULL",
                 String.class, written.get(0)).stream()
                 .map(id -> catalog.find(id).orElseThrow().pattern()).toList();
-        assertThat(patterns).as("myono scrive una parte alta").isNotEmpty()
+        assertThat(patterns).as("Myono scrive una parte alta").isNotEmpty()
                 .contains(CatalogExercise.Pattern.HORIZONTAL_PUSH, CatalogExercise.Pattern.HORIZONTAL_PULL)
                 .doesNotContain(CatalogExercise.Pattern.SQUAT, CatalogExercise.Pattern.HINGE,
                         CatalogExercise.Pattern.SINGLE_LEG, CatalogExercise.Pattern.KNEE_ISOLATION);
@@ -218,7 +218,7 @@ class TheAthletesCardsInAPlanIT extends DatabaseIntegrationTestBase {
      * che erano del generatore. La pagina del piano la dice «Scritta da Hybrx».
      */
     @Test
-    @DisplayName("una scheda per due palestre: myono scrive l'altra, vera, nella libreria e nel piano, «Scritta da myono»")
+    @DisplayName("una scheda per due palestre: Myono scrive l'altra, vera, nella libreria e nel piano, «Scritta da Myono»")
     void theMissingCardIsWrittenAndAttached() {
         UUID athlete = ItUsers.insert(jdbc, "plan-cards-missing");
         UUID legs = aGym(athlete, "Gambe");
@@ -269,7 +269,7 @@ class TheAthletesCardsInAPlanIT extends DatabaseIntegrationTestBase {
      * piano che la portano, e la riga della pagina del piano che la apre.
      */
     @Test
-    @DisplayName("la scheda di myono è vera: nella libreria, esercizi del catalogo con le serie, le sedute la portano, la riga la apre")
+    @DisplayName("la scheda di Myono è vera: nella libreria, esercizi del catalogo con le serie, le sedute la portano, la riga la apre")
     void theWrittenCardIsARealCard() {
         UUID athlete = ItUsers.insert(jdbc, "plan-cards-real");
         var outcome = book.create(athlete, runAndGym(List.of(), null));

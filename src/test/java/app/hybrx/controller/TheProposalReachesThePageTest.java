@@ -105,7 +105,7 @@ class TheProposalReachesThePageTest {
         assertThat(html)
                 .as("il blocco che HTMX rimpiazza")
                 .contains("id=\"plan-create-steps\"")
-                .as("il nome che myono ha proposto, gia' dentro al campo")
+                .as("il nome che Myono ha proposto, gia' dentro al campo")
                 .contains("Spinte verticali")
                 .as("e l'esercizio, con la sua serie")
                 .contains("Military press");

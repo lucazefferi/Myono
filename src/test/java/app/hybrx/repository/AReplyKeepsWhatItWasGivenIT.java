@@ -51,7 +51,7 @@ class AReplyKeepsWhatItWasGivenIT extends DatabaseIntegrationTestBase {
     }
 
     private static ChatTurnContextRepository.Row row(String data) {
-        return new ChatTurnContextRepository.Row(data, "WEIGHT TREND", "You are myono.", 20, "[]");
+        return new ChatTurnContextRepository.Row(data, "WEIGHT TREND", "You are Myono.", 20, "[]");
     }
 
     @Test

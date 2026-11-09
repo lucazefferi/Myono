@@ -71,7 +71,7 @@ class ANewPlanHasThreeWaysTest {
     }
 
     @Test
-    @DisplayName("tre carte, nell'ordine di prima: la scrivo io (scelta), myono, la foto")
+    @DisplayName("tre carte, nell'ordine di prima: la scrivo io (scelta), Myono, la foto")
     void threeWays() {
         String page = GymPages.newPage(new GymPages.Server().newPlan(null));
         assertThat(ways(page)).containsExactly("own", "hybrx", "photo");
@@ -80,12 +80,12 @@ class ANewPlanHasThreeWaysTest {
     }
 
     @Test
-    @DisplayName("myono c'è solo col modello, la foto solo con la lettura delle foto")
+    @DisplayName("Myono c'è solo col modello, la foto solo con la lettura delle foto")
     void aWayThatCannotWorkIsNotOffered() {
         String noModel = GymPages.newPage(new GymPages.Server(false, true).newPlan(null));
         assertThat(ways(noModel)).containsExactly("own", "photo");
 
-        assertThat(noModel).as("e nemmeno il pannello di myono, con «Scrivimela» che chiamerebbe il modello")
+        assertThat(noModel).as("e nemmeno il pannello di Myono, con «Scrivimela» che chiamerebbe il modello")
                 .doesNotContain("data-plan-create-hybrx");
 
         String noVision = GymPages.newPage(new GymPages.Server(true, false).newPlan(null));
@@ -100,11 +100,11 @@ class ANewPlanHasThreeWaysTest {
     @Test
     @DisplayName("la frase del primo passo nomina le carte disegnate, e nessun'altra")
     void theFirstStepSaysTheWaysThatAreThere() {
-        assertThat(copy(new GymPages.Server(true, true))).contains("myono").contains("fotografa");
-        assertThat(copy(new GymPages.Server(true, false))).contains("myono").doesNotContain("fotograf");
-        assertThat(copy(new GymPages.Server(false, true))).contains("fotograf").doesNotContain("myono")
+        assertThat(copy(new GymPages.Server(true, true))).contains("Myono").contains("fotografa");
+        assertThat(copy(new GymPages.Server(true, false))).contains("Myono").doesNotContain("fotograf");
+        assertThat(copy(new GymPages.Server(false, true))).contains("fotograf").doesNotContain("Myono")
                 .doesNotContain("propo");
-        assertThat(copy(new GymPages.Server(false, false))).doesNotContain("myono").doesNotContain("fotograf")
+        assertThat(copy(new GymPages.Server(false, false))).doesNotContain("Myono").doesNotContain("fotograf")
                 .doesNotContain("propo");
     }
 
@@ -136,7 +136,7 @@ class ANewPlanHasThreeWaysTest {
         assertThat(chosen(GymPages.newPage(server.newPlan("foto")))).isEqualTo("photo");
 
         assertThat(new GymPages.Server(false, true).newPlan("hybrx"))
-                .as("senza modello la carta di myono non c'è, e non si sceglie")
+                .as("senza modello la carta di Myono non c'è, e non si sceglie")
                 .containsEntry("how", "own");
         assertThat(new GymPages.Server(true, false).newPlan("foto"))
                 .as("senza lettura delle foto nemmeno la sua")
@@ -144,7 +144,7 @@ class ANewPlanHasThreeWaysTest {
     }
 
     @Test
-    @DisplayName("scegliere la strada di myono non chiama il modello: lo chiama «Scrivimela»")
+    @DisplayName("scegliere la strada di Myono non chiama il modello: lo chiama «Scrivimela»")
     void choosingTheWayCostsNothing() {
         GymPages.Server server = new GymPages.Server();
         server.newPlan("hybrx");
@@ -176,7 +176,7 @@ class ANewPlanHasThreeWaysTest {
     }
 
     @Test
-    @DisplayName("senza script il pannello di myono si vede: non nasce nascosto nel markup")
+    @DisplayName("senza script il pannello di Myono si vede: non nasce nascosto nel markup")
     void theHybrxPanelIsNotHiddenInTheMarkup() {
         String page = GymPages.newPage(new GymPages.Server().newPlan(null));
         Matcher open = Pattern.compile("<fieldset[^>]*data-plan-create-hybrx[^>]*>").matcher(page);
@@ -209,7 +209,7 @@ class ANewPlanHasThreeWaysTest {
      * prove, V3).
      */
     @Test
-    @DisplayName("senza script nessuna regola nasconde i pannelli di myono e della foto")
+    @DisplayName("senza script nessuna regola nasconde i pannelli di Myono e della foto")
     void theAntiFlickerRuleIsForScriptsOnly() throws IOException {
         String css = Files.readString(CSS, StandardCharsets.UTF_8).replaceAll("(?s)/\\*.*?\\*/", "");
         String enabled = blocks(css, "@media (scripting: enabled)");
@@ -355,7 +355,7 @@ class ANewPlanHasThreeWaysTest {
 
     /** Senza script «Scrivimela» rimanda la pagina intera: con le sue tre strade, e Hybrx scelta. */
     @Test
-    @DisplayName("la risposta senza script di «Scrivimela» ha le tre strade, e myono scelta")
+    @DisplayName("la risposta senza script di «Scrivimela» ha le tre strade, e Myono scelta")
     void theDraftWithoutAScriptKeepsTheThreeWays() {
         GymPages.Server server = new GymPages.Server();
         when(server.builder.propose(eq(GymPages.ATHLETE),

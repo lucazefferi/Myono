@@ -94,6 +94,26 @@ class TheTesterMessageTest {
         assertThat(page).as("nessuna freccia per tornare prima della prima").doesNotContain("href=\"/il-test?card=");
     }
 
+    /**
+     * Chi rifirma la versione 2 dell'accordo (09/11, il nome nuovo) ritrova nome, cognome e data di nascita della firma di
+     * prima: rilegge, controlla e spunta, invece di riscriverli.
+     */
+    @Test
+    @DisplayName("chi rifirma l'NDA ritrova i dati della firma di prima, e in cima il perché della versione 2")
+    void aResignerFindsTheirDetails() {
+        acceptedFirst(0);
+        when(agreements.identity(ATHLETE)).thenReturn(java.util.Optional.of(new TesterAgreements.Identity("Davide", "Rossi",
+                java.time.LocalDate.of(1991, 2, 3))));
+
+        String page = page(controller("", ""), null);
+
+        assertThat(page).contains("id=\"tester-nda-first\"").contains("value=\"Davide\"").contains("value=\"Rossi\"")
+                .contains("value=\"1991-02-03\"");
+        assertThat(page.indexOf("Perché questa versione")).as("il perché, in cima all'accordo")
+                .isPositive().isLessThan(page.indexOf("Le parti"));
+        assertThat(page).contains("piattaforma «Myono» · versione 2");
+    }
+
     @Test
     @DisplayName("la seconda: il benvenuto, la freccia per rileggere l'NDA, e la NDA riletta dice quando è stata accettata")
     void theArrowsReadAgain() {
@@ -119,7 +139,7 @@ class TheTesterMessageTest {
 
         acceptedFirst(3);
         String share = page(controller("", "@hybrx"), null);
-        assertThat(share).contains("4 di 4").contains("taggando @hybrx con #betatester").contains("Il team di myono")
+        assertThat(share).contains("4 di 4").contains("taggando @hybrx con #betatester").contains("Il team di Myono")
                 .contains("id=\"tester-accept\"").contains("Accetto le condizioni").contains(">Accetta ed entra<")
                 .doesNotContain("Il test dura fino").doesNotContain("offerta riservata").doesNotContain("Luca e Davide");
         assertThat(page(controller("", ""), null)).as("senza l'account la riga di Instagram non c'è")
@@ -143,7 +163,7 @@ class TheTesterMessageTest {
         assertThat(nda).as("si comincia dall'NDA, sola").contains("1 di 4").contains("Accordo di riservatezza")
                 .doesNotContain("Ogni giorno, 2 minuti").doesNotContain("Accetta e continua")
                 .contains("Accettato da Davide Rossi, data di nascita 03/02/1991.")
-                .contains("href=\"/il-test?card=daily\"").doesNotContain(">Torna a myono<");
+                .contains("href=\"/il-test?card=daily\"").doesNotContain(">Torna a Myono<");
         assertThat(nda.split("Accettata il 7 \\S+ 2026 alle 10:42", -1)).as("la sua data").hasSize(2);
         assertThat(nda).as("ogni card comincia dall'alto ed entra da destra, anche dopo l'invio allo stesso indirizzo")
                 .contains("data-starts-at-top").contains("tester-card tester-card-enter");
@@ -152,8 +172,8 @@ class TheTesterMessageTest {
 
         String last = page(controller, "share");
         assertThat(last).contains("4 di 4").contains("Da sapere").doesNotContain("Accordo di riservatezza")
-                .containsPattern("Hai accettato tutto il 7 \\S+ 2026 alle 10:42, versione v1\\.")
-                .contains(">Torna a myono<").contains("href=\"/il-test?card=report\"");
+                .containsPattern("Hai accettato tutto il 7 \\S+ 2026 alle 10:42, versione " + app.hybrx.service.TesterAgreements.VERSION + "\\.")
+                .contains(">Torna a Myono<").contains("href=\"/il-test?card=report\"");
     }
 
     @Test

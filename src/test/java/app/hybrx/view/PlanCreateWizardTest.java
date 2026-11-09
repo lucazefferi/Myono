@@ -338,7 +338,7 @@ class PlanCreateWizardTest {
                 .contains("@ModelAttribute PlanSaveForm form")
                 .contains("plans.createStarted(userId, form)");
         assertThat(service)
-                .as("le ripetizioni si salvano: sono la meta' utile di una proposta di myono")
+                .as("le ripetizioni si salvano: sono la meta' utile di una proposta di Myono")
                 .contains("clean(set.getReps(), null, TextLimits.SET_REPS)")
                 .contains("SetFields.weightKg(set.getWeightKg())")
                 .as("e il recupero, anche come intervallo «90/120» (01/11)")

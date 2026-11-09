@@ -104,7 +104,7 @@ class TheGymBuilderTest {
      * prima delle ripetute o del lungo, distanziati, dove ha scritto che può allenarsi.
      */
     @Test
-    @DisplayName("i giorni scelti da myono: liberi, distanziati, mai il giorno prima delle ripetute o del lungo")
+    @DisplayName("i giorni scelti da Myono: liberi, distanziati, mai il giorno prima delle ripetute o del lungo")
     void hybrxChoosesTheDays() {
         List<PlannedSessionView> week = List.of(
                 session(SportType.RUNNING, MONDAY.plusDays(1), SessionKind.EASY_RUN, "8"),
@@ -170,7 +170,7 @@ class TheGymBuilderTest {
 
         assertThat(GymBuilder.chooseDays(6, List.of(before, longRun), MONDAY,
                 Arrays.asList(null, null, null, null, null, null, null)))
-                .as("il sabato prima del lungo è l'ultimo che myono sceglie").doesNotContain(DayOfWeek.SATURDAY);
+                .as("il sabato prima del lungo è l'ultimo che Myono sceglie").doesNotContain(DayOfWeek.SATURDAY);
         assertThat(builder.needs(ATHLETE, TODAY, brief(false, DayOfWeek.SATURDAY)).lightLegsDays())
                 .containsExactly(DayOfWeek.SATURDAY);
     }

@@ -114,7 +114,7 @@ class APlanIsCalledByItsSportTest {
         assertThat(page).contains(">Nuovo circuito<").contains(">Crea il circuito<").contains(">Nome del circuito<")
                 .contains(">Fotografa un circuito<")
                 .as("il circuito e' maschile: l'articolo e i pronomi lo seguono")
-                .contains(">Come vuoi farlo?<").contains(">Lo scrivo io<").contains(">Me lo scrive myono<");
+                .contains(">Come vuoi farlo?<").contains(">Lo scrivo io<").contains(">Me lo scrive Myono<");
         assertThat(schedaIn(page)).as("«scheda» e' della palestra").isEmpty();
 
         Map<String, Object> gym = new HashMap<>();

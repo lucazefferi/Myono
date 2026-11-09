@@ -1,4 +1,4 @@
-# Working on myono (Hybrx until 09/11: the package, the database and the services keep that name)
+# Working on Myono (Hybrx until 09/11: the package, the database and the services keep that name)
 
 Java 21 · Spring Boot · Thymeleaf + HTMX · PostgreSQL (TimescaleDB + pgvector) · Flyway.
 No React, no build step for the front end: the stack is the stack.

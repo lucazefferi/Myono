@@ -65,7 +65,7 @@ class TheMissingCardsAreWrittenTest {
     }
 
     @Test
-    @DisplayName("«Nuove, me le scrive myono» con tre palestre: myono ne scrive tre, e si attaccano al piano")
+    @DisplayName("«Nuove, me le scrive Myono» con tre palestre: Myono ne scrive tre, e si attaccano al piano")
     void newOnesAreAllWritten() {
         List<UUID> written = List.of(UUID.randomUUID(), UUID.randomUUID(), UUID.randomUUID());
         when(builder.writeForAPlan(ATHLETE, 3, List.of())).thenReturn(written);
@@ -79,7 +79,7 @@ class TheMissingCardsAreWrittenTest {
     }
 
     @Test
-    @DisplayName("«Uso le mie» con una scheda per tre palestre: myono scrive le due che mancano, accanto a quella spuntata")
+    @DisplayName("«Uso le mie» con una scheda per tre palestre: Myono scrive le due che mancano, accanto a quella spuntata")
     void theMissingOnesAreWritten() {
         UUID legs = UUID.randomUUID();
         send("mie", List.of(legs.toString()));
@@ -89,7 +89,7 @@ class TheMissingCardsAreWrittenTest {
     }
 
     @Test
-    @DisplayName("tre schede per tre palestre, o un piano senza palestra: myono non scrive niente")
+    @DisplayName("tre schede per tre palestre, o un piano senza palestra: Myono non scrive niente")
     void nothingIsMissing() {
         send("mie", List.of(UUID.randomUUID().toString(), UUID.randomUUID().toString(), UUID.randomUUID().toString()));
         RedirectAttributesModelMap redirect = new RedirectAttributesModelMap();

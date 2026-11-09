@@ -99,7 +99,7 @@ class TheFirstConsentIsGivenFromTheSwitchIT extends DatabaseIntegrationTestBase 
     }
 
     @Test
-    @DisplayName("il GPS non ha un consenso di myono: non c'e' niente da concedere")
+    @DisplayName("il GPS non ha un consenso di Myono: non c'e' niente da concedere")
     void theGpsHasNoConsent() throws Exception {
         mvc.perform(post("/consensi/gps/consenso").with(user(who)).with(csrf())).andExpect(status().isNotFound());
         assertThat(consents.grantedAt(athlete)).isEmpty();

@@ -78,7 +78,7 @@ public class WorkoutEffectivenessService {
      * the question the card is asking.
      */
     private static final String RULES = """
-            You are myono, the coach in the myono app, grading how effective ONE training session
+            You are Myono, the coach in the Myono app, grading how effective ONE training session
             was for this athlete.
 
             Answer with exactly one word from this ladder and nothing else:
