@@ -145,21 +145,4 @@ class NoteFollowUpTest {
         assertThat(followUps.questionFor(ATHLETE, new AthleteNow(ROME, TODAY, LocalTime.of(8, 0)))).isEmpty();
         verify(memories, never()).ask(any(), any(), anyString());
     }
-
-    @Test
-    @DisplayName("«È passato» chiude la nota, «Fa ancora male» la tiene e la richiede fra un mese")
-    void theAnswers() {
-        AiMemoryRepository memories = mock(AiMemoryRepository.class);
-        NoteFollowUp followUps = new NoteFollowUp(memories, mock(PainReportRepository.class),
-                mock(AthleteInjuryRepository.class), mock(OneShotCoach.class));
-        UUID note = UUID.randomUUID();
-        when(memories.closeAsked(note, ATHLETE, MemoryService.PAIN_GONE)).thenReturn(true);
-        when(memories.confirm(note, ATHLETE)).thenReturn(true);
-
-        assertThat(followUps.answer(ATHLETE, note, true)).isTrue();
-        assertThat(followUps.answer(ATHLETE, note, false)).isTrue();
-        assertThat(followUps.answer(ATHLETE, null, true)).isFalse();
-        verify(memories).closeAsked(note, ATHLETE, MemoryService.PAIN_GONE);
-        verify(memories).confirm(note, ATHLETE);
-    }
 }

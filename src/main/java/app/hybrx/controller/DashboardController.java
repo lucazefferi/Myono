@@ -55,18 +55,6 @@ import app.hybrx.service.WorkoutSessionService;
 @Controller
 public class DashboardController {
 
-    /**
-     * Chi sa se il coach ha una domanda su una nota (09/11, {@code NoteFollowUp}). Per setter e facoltativo, e non nel
-     * costruttore: le prove costruiscono questo controller a mano in molti posti, e senza la domanda la pagina è quella di
-     * prima.
-     */
-    private app.hybrx.service.NoteFollowUp noteFollowUp;
-
-    @org.springframework.beans.factory.annotation.Autowired(required = false)
-    void setNoteFollowUp(app.hybrx.service.NoteFollowUp noteFollowUp) {
-        this.noteFollowUp = noteFollowUp;
-    }
-
     private final DashboardService dashboard;
     private final MemoryService memory;
     private final NutritionCardModel cardModel;
@@ -347,10 +335,6 @@ public class DashboardController {
         // «Come stai oggi?» (03/11): i giri di oggi, in cima al foglio che la home apre sul posto.
         model.addAttribute("checkUpThread", CheckUpTalkController.turnsOf(request.getSession(false), user.id(),
                 checkIns.day(user.id())));
-        // La domanda del coach su una nota da ricontrollare (09/11), in cima al foglio con le sue due risposte.
-        if (noteFollowUp != null) {
-            noteFollowUp.pending(user.id()).ifPresent(question -> model.addAttribute("noteQuestion", question));
-        }
         if (!model.containsAttribute("checkInForm")) {
             model.addAttribute("checkInForm", dailyCheckIn == null
                     ? new DailyCheckInForm()

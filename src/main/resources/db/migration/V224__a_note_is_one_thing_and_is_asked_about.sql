@@ -6,11 +6,10 @@ SET LOCAL lock_timeout = '5s';
 -- un osservazione deve chiedere in chat e nel check-up se è da considerarsi obsoleta o se tenerla aperta»).
 -- docs/DECISIONI.md 2026-11-09 (16).
 --
--- follow_up_question: la domanda che il coach ha fatto su questa nota, scritta dal modello con le parole della nota ma
--- senza citarla («Come va il gomito, fa ancora male dopo le partite?»); il check-up la mostra con «È passato» e «Fa
--- ancora male» finché non ha risposta, al più per tre giorni. Null quando non c'è una domanda in attesa.
--- follow_up_at: quando la nota è stata controllata l'ultima volta - chiesta, o confermata con «Fa ancora male». Da lì
--- passano trenta giorni prima della domanda dopo.
+-- follow_up_question: la domanda che il coach ha fatto su questa nota nel buongiorno della chat, scritta dal modello con le
+-- parole della nota ma senza citarla («Come va il gomito, fa ancora male dopo le partite?»); il buongiorno che si riprova
+-- usa quella invece di farne un'altra.
+-- follow_up_at: quando la nota è stata chiesta l'ultima volta. Da lì passano trenta giorni prima della domanda dopo.
 --
 -- E il riordino di notte delle note (NotesSaidTwice, V219) ripassa una volta su tutti, con la regola nuova: una nota per
 -- argomento, e una nota che ne mescola più d'uno si divide.

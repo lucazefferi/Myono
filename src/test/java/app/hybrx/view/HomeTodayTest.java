@@ -85,12 +85,34 @@ class HomeTodayTest {
                 List.of(new ResultPrompt(race, "10k Chiavari", TODAY, 0))));
 
         assertThat(html).contains("result-card").contains("data-photo=\"race\"")
-                .contains(">Risultati<").contains(">oggi<").contains("10k Chiavari").contains(">26 SET<")
+                .contains(">Risultati<").contains(">oggi<").contains("10k Chiavari").contains(">26<").contains(">SET<")
                 .contains("href=\"/programma?risultato=" + race + "#gare\"").contains("Scrivi com&#39;è andata");
         assertThat(render("fragments/week-strip", "resultCards", context -> context.setVariable("racesWaiting",
                 List.of(new ResultPrompt(race, "10k Chiavari", TODAY.minusDays(1), 1))))).contains(">1 giorno fa<");
         assertThat(render("fragments/week-strip", "resultCards", context -> context.setVariable("racesWaiting", List.of())))
                 .as("senza gare da raccontare, nessuna carta").doesNotContain("result-card");
+    }
+
+    /**
+     * Sotto il nome, in piccolo, che cosa era, e la foto della disciplina (09/11, Luca: «Risultato aggiungere sotto "test
+     * corsa" "gara corsa" ecc in piccolo con foto della disciplina»): fino ad allora ogni gara aveva le medaglie.
+     */
+    @Test
+    @DisplayName("il risultato dice «Test corsa» o «Gara corsa» sotto il nome, con la foto della disciplina")
+    void theResultSaysWhatItWas() {
+        UUID test = UUID.randomUUID();
+        UUID race = UUID.randomUUID();
+        String html = render("fragments/week-strip", "resultCards", context -> context.setVariable("racesWaiting", List.of(
+                new ResultPrompt(test, "Test dei 5 km", TODAY, 0, app.hybrx.model.EventKind.TEST,
+                        app.hybrx.model.SportType.RUNNING),
+                new ResultPrompt(race, "Hyrox Milano", TODAY, 0, app.hybrx.model.EventKind.RACE,
+                        app.hybrx.model.SportType.HYROX))));
+
+        assertThat(html).containsPattern("<span>Test dei 5 km</span></h3>\\s*<span class=\"race-card-name\">Test corsa</span>")
+                .containsPattern("<span>Hyrox Milano</span></h3>\\s*<span class=\"race-card-name\">Gara Hyrox</span>")
+                .contains("data-photo=\"run\"").contains("data-photo=\"hyrox\"");
+        assertThat(new ResultPrompt(race, "10k", TODAY, 0, app.hybrx.model.EventKind.RACE,
+                app.hybrx.model.SportType.RUNNING).cardPhoto()).isEqualTo("race-run");
     }
 
     @Test

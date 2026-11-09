@@ -46,7 +46,7 @@ class TheRaceHasItsCardTest {
     }
 
     @Test
-    @DisplayName("la carta B: la casella del giorno, la bandiera, «Gara · fra 1 giorno», il nome, ora e durata, «Modifica la gara»")
+    @DisplayName("la carta B: la casella del giorno, la bandiera, «Gara · domani», il nome, ora e durata, «Modifica la gara»")
     void theCardSaysIt() {
         AthleteEventView race = event(EventKind.RACE, 1);
         Map<String, Object> model = new HashMap<>();
@@ -55,10 +55,9 @@ class TheRaceHasItsCardTest {
 
         assertThat(card).as("una gara di corsa ha la pista (03/11; dal 01/11 le medaglie per ogni gara)")
                 .containsPattern("class=\"card next-planned week-plan race-card\"\\s+data-photo=\"race-run\"")
-                .as("il giorno nella riga piccola, e nessuna casella a sinistra (09/11: «allineato a sx per tutte»)")
-                .doesNotContain("race-card-day").containsPattern("class=\"race-card-facts\">\\s*<span>4 OTT</span>")
-                .contains("race-card-flag").contains(">Gara<").contains("fra 1 giorno")
-                .containsPattern("class=\"next-planned-title is-big\"\\s*>Gara corsa<")
+                .as("la casella del giorno davanti al nome, come la sagoma di una seduta (09/11)")
+                .containsPattern("class=\"next-planned-title is-big\"><span class=\"race-card-day\" aria-hidden=\"true\"><b>4</b><span>OTT</span></span><span>Gara corsa</span></h3>")
+                .contains("race-card-flag").contains(">Gara<").contains(">domani<").doesNotContain("fra 1 giorno")
                 .contains("<span class=\"race-card-name\">10k Sestri Levante</span>").contains("alle 9:30").contains("~55 min")
                 .contains("href=\"/events?edit=" + race.id() + "&amp;from=dashboard#evento\"").contains("Modifica la gara");
 

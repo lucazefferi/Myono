@@ -7829,10 +7829,16 @@ window.hybrxDito = (function () {
   var tiro = 0;
   var pronto = false;
 
-  /** Se la pagina e' aperta nell'app: il ponte di Capacitor lo dice. Nel browser il gesto e' del browser. */
+  /**
+   * Se il gesto e' nostro: nell'app (il ponte di Capacitor lo dice) o nella webapp installata sulla schermata Home, che non
+   * ha la barra del browser e nemmeno il suo «tira per aggiornare» (09/11, Luca: «Su webapp non va aggiornamento
+   * trascinando in basso»: la pagina scendeva e tornava su, senza ricaricare). Nel browser il gesto e' del browser.
+   */
   function nellApp() {
     var capacitor = window.Capacitor;
-    return !!(capacitor && typeof capacitor.isNativePlatform === 'function' && capacitor.isNativePlatform());
+    if (capacitor && typeof capacitor.isNativePlatform === 'function' && capacitor.isNativePlatform()) return true;
+    return window.navigator.standalone === true
+        || (typeof window.matchMedia === 'function' && window.matchMedia('(display-mode: standalone)').matches);
   }
 
   /**
@@ -9585,6 +9591,9 @@ document.addEventListener('toggle', function (event) {
   var RIDISEGNA_ENTRO_MS = 60000;
   window.hybrxRidisegnaQui = function () {
     var dal = Date.now();
+    // Le pagine preparate in sottofondo sono di prima della lettura (09/11): mostrate dalla barra, riportavano i passi vecchi
+    // per trenta secondi. Chi ridisegna perche' i dati sono cambiati le butta.
+    dimentica();
     var prova = function () {
       if (!qui()) return;
       var occupata = typeof window.hybrxLavoroInCorso === 'function' && window.hybrxLavoroInCorso();

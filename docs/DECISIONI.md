@@ -902,6 +902,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-11-09 (12) — La barra in basso cambia pagina in meno di due decimi: la pagina pronta già letta, il disegno prima dell'avvio, da ogni pagina
 - 2026-11-09 (13) — In «In programma» la disciplina è grande: «Palestra» con la sua sagoma, «Test corsa», «Gara Hyrox»
 - 2026-11-09 (17) — La chat dà lo spazio ai messaggi, e in «In programma» ogni carta parte dal bordo sinistro
+- 2026-11-09 (18) — I passi arrivano sulla Home senza riaprire l'app, e nella webapp installata si aggiorna trascinando in basso
 
 ### Mobile e integrazioni
 
@@ -42147,6 +42148,42 @@ Provato, viste rosse: `TheWeekRequestIsReadInAClosedListTest.aTestIsMovedToo` e 
 (rosse senza la lettura dei test e senza il campo nascosto). Sul banco, con il modello finto che risponde «T1 a sabato»: il
 test di giovedì passa a sabato nell'anteprima, «Applica» scrive sabato 7 nel database, e la carta del test in Home dice «7 NOV».
 
+## 2026-11-09 (18) — I passi arrivano sulla Home senza riaprire l'app, e nella webapp installata si aggiorna trascinando in basso
+
+Luca, 09/11 sera, con la Home e Apple Salute affiancate: *«La home non è aggiornata o comunque continua ad esserci un ritardo
+sull'aggiornamento rispetto a salute (e immagino sarà uguale con Android)»* - 7.167 passi in Home, 9.383 in Salute, l'ultimo
+campione delle 22:18. E con la webapp installata trascinata giù: *«Su webapp non va aggiornamento trascinando in basso»*.
+
+**Perché i passi restavano indietro**, letto nel codice (`health-sync.js`):
+- il telefono si leggeva solo aprendo la Home e quando la pagina tornava visibile: una Home lasciata aperta non rileggeva mai, e
+  non tutti i WebView dicono «visibile» tornando dall'app;
+- la Home si ridisegnava solo alla fine, dopo trenta giorni di allenamenti (fino a 190 secondi), e mai se quella lettura falliva;
+- una Home preparata in sottofondo (la barra, fino a 30 secondi) poteva mostrare i passi di prima della lettura.
+
+Il server teneva i passi giusti: ogni lettura riscrive il giorno intero, e la Home li legge senza cache. Android ha lo stesso
+codice, quindi lo stesso difetto e la stessa correzione.
+
+**Adesso:**
+- la Home si ridisegna appena passi e sonno sono salvati, prima degli allenamenti, e di nuovo alla fine solo se sono arrivati
+  allenamenti;
+- si rilegge anche al «resume» del contenitore, alla pagina ritrovata e al fuoco della finestra, e ogni cinque minuti con la
+  Home aperta davanti (`POLL_MS`), sempre con il minuto fra un tentativo e l'altro;
+- la lettura breve non rilegge gli allenamenti: quelli ogni mezz'ora (`FULL_EVERY_MS`) e a ogni tocco del bottone;
+- il ridisegno butta le pagine preparate prima (`dimentica()`).
+
+**Il trascina in basso**: il cerchio che si riempie (22/10) c'era solo nell'app, perché nel browser il gesto è del browser. La
+webapp installata sulla schermata Home non ha la barra del browser né il suo «tira per aggiornare», e la pagina scendeva e
+tornava su. Adesso il cerchio c'è anche lì (`display-mode: standalone`, o `navigator.standalone` su iPhone); nel browser resta
+il suo.
+
+**Deliberatamente non fatto.** La lettura con l'app chiusa (DA-FARE §82, la B del 07/11) resta da fare: senza, i passi arrivano
+quando l'app è davanti. E l'ora dell'ultima lettura sulla carta dei passi, che direbbe quando un numero è vecchio, è una proposta
+per Luca.
+
+Provato: `TheBarPagesArriveWithoutReloadingTest.theHomeShowsWhatHealthBrought` (il primo ridisegno prima degli allenamenti, la
+rilettura periodica e al ritorno, le pagine pronte buttate) e `PullToRefreshTest` (la webapp installata), viste rosse sul codice
+di prima. Sul telefono non provato: il banco non ha Salute, e il gesto nella webapp va visto sull'iPhone dopo il rilascio.
+
 ## 2026-11-09 (17) — La chat dà lo spazio ai messaggi, e in «In programma» ogni carta parte dal bordo sinistro
 
 Due richieste di Luca del 09/11 sera, con le catture.
@@ -42160,15 +42197,27 @@ sola di quello che le scritte occupavano.
 
 **Le carte di test, gara e risultato** (22:58): *«il contenuto della card voglio che sia sempre allineato a sx per tutte»*, con
 una riga viola sul bordo sinistro del contenuto della Palestra. Le tre carte avevano a sinistra la casella del giorno («10 NOV»),
-e il testo partiva 72 punti più in là. La casella non c'è più: il giorno è il primo pezzo della riga piccola sotto il nome («10
-NOV · ALLE 18:30»), e occhiello, titolo e nome partono dal bordo come in ogni carta (misurato sul banco: tutte le testate a 50
-punti dal bordo dello schermo).
+e il testo partiva 72 punti più in là. **La casella sta davanti al nome**, grande come la sagoma della disciplina davanti a
+«Palestra» (40 punti), e occhiello, titolo e nome partono dal bordo come in ogni carta (misurato sul banco: tutte le testate a
+50 punti dal bordo dello schermo). Per un giro la casella era stata tolta e il giorno messo nella riga piccola, e Luca: *«Hai
+tolto l'icona della data di test e gare che era bella, bastava farla grande come l'icona dello sport nella card!»*. Rimessa
+dove diceva.
+
+**«Fra 1 giorno» accanto a «Domani».** La seduta diceva «Domani», il test dello stesso giorno «Fra 1 giorno» (Luca: *«una
+diceva tra 1 giorni e l'altra domani, non va bene»*). Test e gara dicono ora le parole delle sedute: «oggi», «domani», il giorno
+della settimana; «fra N giorni» solo oltre la settimana (`AthleteEventView.dayName`, `isThisWeek`). L'ordine resta quello della
+fila, per giorno.
+
+**Il risultato dice che cosa era** (*«Risultato aggiungere sotto "test corsa" "gara corsa" ecc in piccolo con foto della
+disciplina»*): sotto il nome, in piccolo, «Test corsa», «Gara Hyrox» (le chiavi della carta prima del giorno), e la foto della
+disciplina - la pista per una gara di corsa, la foto della disciplina per le altre, le medaglie solo per una gara senza
+disciplina (`ResultPrompt.cardPhoto`). Fino ad allora ogni gara aveva le medaglie.
 
 **E la domanda, «perché sta sopra alla card dell'allenamento»**: la fila di «In programma» (`ComingUp.order`, 2026-11-07) mette
 in cima il giorno più vicino con sedute o test; quando il test e le sedute cadono nello stesso giorno ed è il giorno in cima, il
 test va per primo (la sua carta viene prima del blocco delle sedute nel template), mentre se lo stesso giorno è il secondo
 della fila le sedute vengono prima e il test dopo. Lunedì sera, finita la giornata, il giorno in cima era martedì: «Test corsa»
-sopra «Palestra». Non cambiato qui: l'ordine dentro lo stesso giorno lo decide Luca.
+sopra «Palestra». Luca: *«No va bene l'ordine cronologico»*: resta così.
 
 Provato: `ChatPhotoTest` (la frase non c'è più), `TheRaceHasItsCardTest` e `TheTestHasItsCardTest` (nessuna casella, il giorno
 nella riga piccola), viste rosse sul codice di prima; catture del banco a 390.
@@ -42213,9 +42262,10 @@ l'atleta ne parlava.
   domanda al giorno, la nota più vecchia prima. Il modello scrive la domanda, una riga di al più 18 parole con la parte del
   corpo e il momento in cui faceva male, senza citare la nota, senza date (`service:note-follow-up`); il server la tiene
   solo se finisce con «?».
-- **Dove**: il buongiorno delle 8 la fa con parole sue (2026-11-09 (15)), e il check-up la mostra in cima, nella bolla del
-  coach, con «È passato» (chiude la nota, `pain_gone`) e «Fa ancora male» (la tiene, e la domanda torna fra un mese), per tre
-  giorni. In chat la risposta a parole fa quello che faceva: «non mi fa più male» chiude la nota di quella zona.
+- **Dove**: il buongiorno delle 8 la fa con parole sue (2026-11-09 (15)). La risposta in chat fa quello che faceva: «non mi
+  fa più male» chiude la nota di quella zona; altrimenti la domanda torna fra un mese. **Nel check-up no**: per qualche ora
+  c'era, in cima, con «È passato» e «Fa ancora male», e Luca, vista la cattura: *«Togli la pastiglia dal check-up c'è già da
+  inserire il valore da 1 a 10 per i dolori registrati»*. Tolta con il suo controller e le sue frasi.
 - **La chat chiede da 30 giorni** (`NoteAgeing.WORTH_ASKING_DAYS = NoteFollowUp.ASK_AFTER_DAYS`, regola 2c), ed erano 56.
 
 **Deliberatamente non fatto.** La data giusta delle note già riunite stanotte non si ricostruisce: la riga non dice da quali
@@ -42227,7 +42277,7 @@ non passa.
 Provato, viste rosse togliendo la correzione: `NoteFollowUpTest` (quale nota, dopo un mese, due giorni senza dolore
 aperto, una volta al mese, la domanda e le risposte), `ANewNoteReplacesTheOldOnesTest.theNightKeepsTheDates` e
 `theNightSplitsAMixedNote`, `NoteMergerTest.onePieceASubject` e `aSplit`, e `ANoteIsAskedAboutIT` sul PostgreSQL del
-container (la data scritta, la domanda in attesa, le due risposte, la nota di un altro che non si tocca).
+container (la data scritta, la domanda segnata, la nota di un altro che non si tocca).
 
 ## 2026-11-09 (15) — Il coach apre e chiude la giornata in chat, alle 8 e alle 20: lo scrive il modello, con tutto quello che sa
 

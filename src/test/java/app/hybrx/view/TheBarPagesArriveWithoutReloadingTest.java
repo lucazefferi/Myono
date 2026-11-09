@@ -114,13 +114,20 @@ class TheBarPagesArriveWithoutReloadingTest {
     void theHomeShowsWhatHealthBrought() throws IOException {
         String salute = withoutCodeComments(read(HEALTH));
         assertThat(salute).as("solo la lettura automatica che ha portato qualcosa chiede di ridisegnare")
-                .containsPattern("if \\(automatic && \\(days\\.length \\|\\| nights \\|\\| workouts\\)"
+                .containsPattern("if \\(automatic && \\(days\\.length \\|\\| nights\\)"
                         + " && typeof root\\.hybrxRidisegnaQui === 'function'\\) \\{\\s*root\\.hybrxRidisegnaQui\\(\\);");
+        // I passi e il sonno ridisegnano la Home prima della lettura lunga degli allenamenti (09/11, «La home non è aggiornata»).
+        assertThat(salute.indexOf("root.hybrxRidisegnaQui();")).as("il primo ridisegno viene prima degli allenamenti")
+                .isLessThan(salute.indexOf("native.readWorkouts("));
+        assertThat(salute).as("e una Home aperta rilegge da sola, anche al ritorno dall'app")
+                .contains("root.setInterval(function () { if (awake) awake(); }, POLL_MS)")
+                .contains("addEventListener('resume'");
         String js = withoutCodeComments(read(JS));
         int da = js.indexOf("window.hybrxRidisegnaQui = function");
         assertThat(da).as("app.js sa ridisegnare la pagina dov'e'").isPositive();
         String ridisegna = js.substring(da, js.indexOf("prova();\n  };", da));
         assertThat(ridisegna).as("sul posto, senza animazione e con la vista dov'era").contains("scambia(doc, indirizzo, false, true);")
+                .as("e le pagine preparate prima della lettura si buttano").contains("dimentica();")
                 .as("mai sopra a un foglio, un campo o una richiesta in volo: lo stesso controllo del tiro per ricaricare")
                 .contains("window.hybrxLavoroInCorso()")
                 .as("e mai una pagina intera al posto di chi sta leggendo").doesNotContain("interaPagina(");

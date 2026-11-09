@@ -716,14 +716,18 @@ informativo senza vendor lock-in.
 > allora si spostavano solo le sedute, e il test restava dov'era in Home e nel calendario (`docs/DECISIONI.md`, 2026-11-04 (29)).
 > **[v4.525] (2026-11-09)** **La chat lascia lo spazio ai messaggi**: niente sottotitolo e niente frase sotto la casella,
 > e «Chiedi a Myono» è una riga piccola in alto a destra. **In «In programma» le carte di test, gara e risultato partono dal
-> bordo sinistro** come quelle delle sedute: il giorno è nella riga piccola sotto il nome, al posto della casella a sinistra
-> (`docs/DECISIONI.md`, 2026-11-09 (17)).
+> bordo sinistro** come quelle delle sedute: la casella del giorno sta davanti al nome, grande come la sagoma della disciplina;
+> test e gare dicono «oggi», «domani» o il giorno, come le sedute; e il risultato dice sotto il nome «Test corsa», «Gara
+> Hyrox», con la foto della disciplina (`docs/DECISIONI.md`, 2026-11-09 (17)).
+> **[v4.526] (2026-11-09)** **I passi arrivano sulla Home senza riaprire l'app**: la Home si ridisegna appena passi e sonno
+> sono letti, e si rilegge tornando nell'app e ogni cinque minuti con la Home aperta; **nella webapp installata si aggiorna
+> trascinando in basso**, come nell'app (`docs/DECISIONI.md`, 2026-11-09 (18)).
 > **[v4.524] (2026-11-09)** **Una nota parla di una cosa sola, e dopo un mese il coach chiede se vale ancora**: il riordino
 > delle note scrive una nota per argomento (una parte del corpo per nota, le preferenze a parte), ognuna con la data di quando
 > era stata detta, e divide le note che ne mescolano più d'una; una nota su un dolore o un infortunio, dopo un mese (o dopo due
 > giorni se in «Dolori e infortuni» quella parte del corpo non ha niente di aperto), fa chiedere al coach come va, con parole
-> sue - nel buongiorno in chat e nel check-up, con «È passato», che chiude la nota, e «Fa ancora male», che la tiene e la
-> richiede fra un mese (`docs/DECISIONI.md`, 2026-11-09 (16)).
+> sue, nel buongiorno in chat; detto passato, la nota si chiude, e altrimenti la domanda torna fra un mese (`docs/DECISIONI.md`,
+> 2026-11-09 (16)).
 > **[v4.523] (2026-11-09)** **Il coach apre e chiude la giornata in chat**: alle 8 un buongiorno e alle 20 una chiusura,
 > scritti per la giornata dell'atleta (le sedute fatte e quelle che vengono, dolori, DOMS, sonno, cibo assunto, gare e test),
 > con il consiglio e il suo perché, nel tono scelto e con un'emoji; senza check-up il buongiorno lo chiede, e un check-up

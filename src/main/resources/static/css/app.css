@@ -17470,8 +17470,34 @@ label.error-page-menu {
   border-color: color-mix(in srgb, var(--accent) 55%, transparent);
 }
 /* Il contenuto parte dal bordo sinistro, come nella carta di una seduta (09/11, Luca: «il contenuto della card voglio che sia
-   sempre allineato a sx per tutte»): la casella del giorno che stava a sinistra non c'e' piu', e il giorno e' il primo pezzo
-   della riga piccola sotto il nome («10 NOV · ALLE 18:30»). */
+   sempre allineato a sx per tutte»), e la casella del giorno sta davanti al nome, grande come la sagoma della disciplina
+   davanti a «Palestra» («bastava farla grande come l'icona dello sport nella card»): fino al 09/11 era una colonna sua, alta
+   60, e spingeva tutto il testo a destra. */
+.coming-up-box .race-card .next-planned-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.coming-up-box .race-card .next-planned-title > span:last-child { min-width: 0; }
+.race-card-day {
+  display: grid;
+  flex: none;
+  place-items: center;
+  align-content: center;
+  width: 40px;
+  height: 40px;
+  border: 1.5px solid color-mix(in srgb, var(--accent) 60%, transparent);
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--accent) 16%, transparent);
+  color: var(--ink);
+  font-size: 16px;
+  font-weight: 400;
+  letter-spacing: 0;
+  line-height: 1;
+  text-shadow: none;
+}
+.race-card-day b { font-weight: 400; }
+.race-card-day span { margin-top: 4px; font-family: var(--cond); font-size: 9px; letter-spacing: 1px; }
 /* Lo spazio per la V solo sul nome, che sta alla sua altezza: la riga sotto ha tutta la larghezza («~55 min» a 360). */
 .week-plan.race-card .next-planned-title { padding-right: 32px; }
 .race-card-flag { display: inline-flex; margin-right: 4px; vertical-align: -2px; }

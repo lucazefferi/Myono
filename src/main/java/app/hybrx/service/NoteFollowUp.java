@@ -35,17 +35,19 @@ import app.hybrx.repository.PainReportRepository;
  * <p>Una responsabilità che nessuna classe aveva: {@link NoteAgeing} segna l'età delle note nel prompt della chat, e la
  * domanda la faceva il modello solo se l'atleta parlava di quella cosa; {@link NotesAPainCloses} chiude una nota quando
  * l'atleta dice che il dolore è passato, ma nessuno glielo chiedeva. Qui Java sceglie <b>quale</b> nota e <b>quando</b>, il
- * modello scrive <b>come</b> chiederlo (una domanda di una riga, con le parole della nota e senza citarla), e la risposta la
- * dà l'atleta: nel buongiorno della chat ({@link DayBookends}), e nel check-up con «È passato» e «Fa ancora male».
+ * modello scrive <b>come</b> chiederlo (una domanda di una riga, con le parole della nota e senza citarla), e la fa il
+ * buongiorno della chat ({@link DayBookends}). Nel check-up no (09/11, Luca: «Togli la pastiglia dal check-up c'è già da
+ * inserire il valore da 1 a 10 per i dolori registrati»).
  *
  * <p><b>Quale nota.</b> Una nota detta dall'atleta o letta dalle sue parole, ancora aperta, su una parte del corpo sola e su
  * un dolore o un infortunio ({@link #zoneOf}). <b>Quando.</b> Trenta giorni dopo che è stata detta, o due giorni dopo se in
  * «Dolori e infortuni» quella parte del corpo non ha niente di aperto: lì Java sa già che qualcosa è cambiato (Luca: «non
  * c'è neanche nei dolori il soleo»). Mai due volte nello stesso mese: la domanda fatta, e «Fa ancora male», segnano la nota
- * controllata ({@code follow_up_at}, V224). Una domanda al giorno, la nota più vecchia per prima.
+ * controllata ({@code follow_up_at}, V224): il mese dopo si richiede, se la nota è ancora aperta. Una domanda al giorno, la
+ * nota più vecchia per prima.
  *
- * <p>L'età non è una diagnosi, come in {@link NoteAgeing}: non chiude niente da sola. Chiude la risposta dell'atleta - il
- * bottone, o le parole in chat che dicono passato ({@link MemoryService#closeNotesTheWordsSayPassed}).
+ * <p>L'età non è una diagnosi, come in {@link NoteAgeing}: non chiude niente da sola. Chiude la risposta dell'atleta: le
+ * parole in chat che dicono passato ({@link MemoryService#closeNotesTheWordsSayPassed}), la X sulla pagina delle note.
  */
 @Service
 public class NoteFollowUp {
@@ -55,12 +57,6 @@ public class NoteFollowUp {
 
     /** Dopo quanti giorni, se la parte del corpo non ha più niente di aperto in «Dolori e infortuni». */
     static final int ASK_SOONER_DAYS = 2;
-
-    /** Per quanto la domanda resta nel check-up senza risposta: poi si richiede il mese dopo. */
-    static final Duration WAITS_IN_THE_CHECK_UP = Duration.ofDays(3);
-
-    /** Il perché scritto sulla nota chiusa da «È passato»: lo stesso di un dolore passato, in «Non più vere». */
-    static final String SAID_PASSED = MemoryService.PAIN_GONE;
 
     /** Le parole di un dolore, e quelle di un infortunio che non è un intervento. */
     private static final Pattern ABOUT_A_PAIN = Pattern.compile(DurableNote.PAIN_WORDS
@@ -173,23 +169,5 @@ public class NoteFollowUp {
                 .filter(text -> !text.isEmpty() && text.length() <= MOST_QUESTION_CHARS && text.endsWith("?"));
         question.ifPresent(text -> memories.ask(note.get().id(), userId, text));
         return question;
-    }
-
-    /** La domanda che il check-up mostra: fatta da poco, senza risposta, su una nota ancora aperta. */
-    public Optional<AiMemoryRepository.PendingQuestion> pending(UUID userId) {
-        return memories.pendingQuestion(userId, Instant.now().minus(WAITS_IN_THE_CHECK_UP));
-    }
-
-    /**
-     * La risposta dal check-up: «È passato» chiude la nota, «Fa ancora male» la tiene aperta e la segna controllata, e la
-     * domanda dopo arriva fra un mese. Solo una nota dell'atleta con una domanda in attesa.
-     *
-     * @return se la risposta è stata scritta
-     */
-    public boolean answer(UUID userId, UUID noteId, boolean passed) {
-        if (userId == null || noteId == null) {
-            return false;
-        }
-        return passed ? memories.closeAsked(noteId, userId, SAID_PASSED) : memories.confirm(noteId, userId);
     }
 }

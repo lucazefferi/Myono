@@ -1260,8 +1260,8 @@ guardare**: nel registro della notte `Notes said twice: N athlete(s) tidied`; co
 mescolata (`service:note-merge`, `service:note-split`), una volta. Le note riunite e divise vanno in «Non più vere» (perché
 `superseded` e `split`), e si riaprono. Si annulla senza danni: un'immagine di prima non legge le colonne nuove, e il segno
 rimesso a null fa solo ripassare il riordino. In sola lettura: `SELECT count(*) FILTER (WHERE notes_tidied_at IS NULL) FROM
-users;` e `SELECT count(*) FROM ai_memory WHERE follow_up_question IS NOT NULL AND resolved_at IS NULL;` (le domande in
-attesa).
+users;` e `SELECT count(*) FROM ai_memory WHERE follow_up_question IS NOT NULL AND resolved_at IS NULL;` (le note chieste e
+ancora aperte).
 
 **V223: l'apertura e la chiusura della giornata** (09/11, DECISIONI 2026-11-09 (15)). Riscrive il `CHECK` di
 `coach_nudges.kind` con tre motivi nuovi, `DAY_OPEN`, `DAY_CLOSE` e `CHECKUP_REPLY`. Istantanea. Si annulla senza danni:
