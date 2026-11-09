@@ -8,6 +8,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 import java.util.TreeSet;
 import java.util.regex.Matcher;
@@ -47,10 +48,14 @@ class SpacingIsOnTheScaleTest {
             // e condividi che tiene il posto della X che manca (44).
             "padding-right: 52px", "padding-right: 36px", "padding-right: 44px",
             // La scatola del carico a 360: «102,5» ci sta solo con 2 per lato.
-            "padding-inline: 2px",
+            "padding-inline: 2px");
+
+    /** Le misure ricavate che valgono in un foglio solo: altrove lo stesso valore e' una scelta, e va sulla scala. */
+    private static final Map<Path, Set<String>> SOLO_IN = Map.of(
             // La cornice del telefono della vetrina (08/11): quella di un iPhone, in proporzione allo schermo. A 8 e' un filo,
-            // a 16 un telefono di dieci anni fa.
-            "padding: 12px");
+            // a 16 un telefono di dieci anni fa. Solo nella landing: il 12 e' il fuori scala piu' comune, e in app.css un
+            // 12 nuovo deve andare rosso (revisione del 09/11).
+            Path.of("src/main/resources/static/css/landing.css"), Set.of("padding: 12px"));
 
     private static final Pattern DECLARATION = Pattern.compile(
             "(?<![-\\w])((?:margin|padding)(?:-[a-z-]+)?|(?:row-|column-)?gap)\\s*:\\s*([^;{}]+?)\\s*(?:!important)?\\s*(?=[;}])");
@@ -61,7 +66,11 @@ class SpacingIsOnTheScaleTest {
     void everySpacingIsOnTheScale() throws IOException {
         Set<String> off = new TreeSet<>();
         for (Path sheet : SHEETS) {
-            off.addAll(offTheScale(Files.readString(sheet, StandardCharsets.UTF_8)));
+            List<String> here = new ArrayList<>(offTheScale(Files.readString(sheet, StandardCharsets.UTF_8)));
+            Set<String> own = SOLO_IN.getOrDefault(sheet, Set.of());
+            assertThat(here).as("una misura ricavata di %s che non c'e' piu' esce anche da qui", sheet).containsAll(own);
+            here.removeAll(own);
+            off.addAll(here);
         }
         assertThat(off).as("fuori dalla scala degli 8, e non fra le misure ricavate").isSubsetOf(RICAVATE);
         assertThat(RICAVATE).as("una misura ricavata che non c'e' piu' esce anche da qui").isSubsetOf(off);
