@@ -434,6 +434,9 @@ public class ChatService {
                 return storeResolvedAction(userId, conversationId, cleaned, action.get());
             }
         }
+        // Un messaggio che non risponde alla proposta aperta la lascia: si chiude, e il coach la ripropone se serve (09/11,
+        // CoachActionTurns.letGoOfTheIgnored). Prima di tutto il resto, e prima che il giro legga la proposta viva.
+        actionTurns.letGoOfTheIgnored(userId, conversationId);
 
         // A deterministic perimeter runs before budget checks and before provider lookup: an
         // explicitly forbidden subject or an attempt to rewrite the rules, a request for a diet

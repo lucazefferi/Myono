@@ -1065,6 +1065,11 @@ o nessuna, in una transazione; se una non si può più fare, la risposta la nomi
 un pacchetto le proposte con risposte loro (il numero di un dolore, le due strade, una foto), la settimana riorganizzata e la
 nota riscritta (`docs/DECISIONI.md`, 2026-11-09 (6)).
 
+**Una proposta a cui l'atleta non risponde si chiude al messaggio dopo (09/11).** Un messaggio che non è un sì, un no, un numero
+di un dolore o una delle strade chiude la proposta aperta prima del giro del modello (`CoachActionTurns.letGoOfTheIgnored`), e
+il prompt dice al modello di riproporla se il messaggio la chiede ancora, con le cose nuove; mai di chiedere di chiuderla prima
+(`docs/DECISIONI.md`, 2026-11-09 (8)).
+
 **Un dolore (05/10).** Quando l'atleta dice che qualcosa gli fa male, il modello fa una cosa sola: chiama
 `reportPain` con la zona e il lato, da un elenco chiuso (17 zone, 4 lati); una zona che non c'è si rifiuta con
 l'elenco. **[16/10] E risponde lo stesso a tutto il resto**: la sua risposta resta, e la domanda del numero viene

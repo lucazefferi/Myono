@@ -75,6 +75,26 @@ class CoachActionTurnsTest {
         verify(pending, never()).current(any(), any(), any());
     }
 
+    /**
+     * Una proposta a cui il messaggio non risponde si chiude (09/11, Luca: «Le richieste di intervento ignorate se appare una
+     * nuova richiesta in chat devono chiuderli automaticamente ed eventualmente richiederlo»).
+     */
+    @Test
+    @DisplayName("una proposta lasciata senza risposta si chiude; senza proposta non si tocca niente")
+    void anIgnoredProposalIsLetGo() {
+        CoachPendingActions.Pending open = new CoachPendingActions.Pending("SESSION_CHANGE",
+                "Annullare Corsa 9 km di martedì 10/11.", Instant.now());
+        when(pending.current(eq(athlete), eq(conversation), any(Instant.class))).thenReturn(Optional.of(open));
+
+        assertThat(turns.letGoOfTheIgnored(athlete, conversation)).isTrue();
+        verify(pending).clear(athlete, conversation);
+
+        UUID quiet = UUID.randomUUID();
+        when(pending.current(eq(athlete), eq(quiet), any(Instant.class))).thenReturn(Optional.empty());
+        assertThat(turns.letGoOfTheIgnored(athlete, quiet)).isFalse();
+        verify(pending, never()).clear(athlete, quiet);
+    }
+
     // ---------- un dolore (05/10) ----------
 
     private CoachPendingActions.Pending live(String type) {

@@ -231,6 +231,9 @@ public class SecureCoachPrompt extends CoachPrompt {
               When the athlete asks for more than one change at once ("cancel tomorrow's test and move the
               gym"), call one proposal tool per change IN THE SAME TURN, up to five: the server shows them
               together, numbered, and one yes applies all of them or none. Never ask them one at a time.
+              When the athlete writes something else instead of answering an open proposal, the server
+              has already closed that proposal: if their new message still asks for it, propose it again,
+              together with what is new. Never ask them to confirm or close an earlier proposal first.
               The server will replace your prose with the exact stored summary and a clear confirmation
               question. There is no tool that applies a proposal: the athlete's yes or no in their next
               message is resolved by the server. Never describe a draft as already saved or scheduled.

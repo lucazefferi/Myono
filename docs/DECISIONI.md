@@ -185,6 +185,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-11-08 (1) — Le note già superate si riuniscono di notte, una volta per atleta, comprese quelle chieste dall'atleta
 - 2026-11-09 (4) — Una proposta del coach lasciata indietro cede il posto alla prossima, invece di fermarla per 24 ore
 - 2026-11-09 (6) — Più azioni del coach con un sì solo: un pacchetto, applicato tutto o niente
+- 2026-11-09 (8) — Una proposta a cui l'atleta non risponde si chiude al messaggio dopo, e il coach la ripropone se serve
 
 ### Allenamenti, schede, programmi, calendario e percorso dell'atleta
 
@@ -42136,6 +42137,32 @@ test (gare, interventi, altro).
 Provato, viste rosse: `TheWeekRequestIsReadInAClosedListTest.aTestIsMovedToo` e `TheReplanSheetRendersTest.aTestMoves`
 (rosse senza la lettura dei test e senza il campo nascosto). Sul banco, con il modello finto che risponde «T1 a sabato»: il
 test di giovedì passa a sabato nell'anteprima, «Applica» scrive sabato 7 nel database, e la carta del test in Home dice «7 NOV».
+## 2026-11-09 (8) — Una proposta a cui l'atleta non risponde si chiude al messaggio dopo, e il coach la ripropone se serve
+
+Luca, 09/11, con due catture della chat: alle 15:18 il coach chiede «Confermi?» per annullare la corsa di martedì; Luca,
+invece di rispondere, scrive *«Sposta la palestra a domani e annulla corsa di domani»*, e il coach: *«Non ho potuto preparare
+la modifica: è ancora in sospeso la proposta di annullare la corsa di domani [...] Vuoi confermare prima l'annullamento della
+corsa?»*. E poi: *«Le richieste di intervento ignorate se appare una nuova richiesta in chat devono chiuderli automaticamente
+ed eventualmente richiederlo»*.
+
+**Perché il correttivo di prima non bastava.** La proposta lasciata indietro cedeva il posto (2026-11-09 (4)) solo se il coach
+aveva scritto altro dopo di lei. Qui l'ultima cosa del coach era proprio la sua domanda: la proposta era «visibile», e la
+richiesta nuova ci sbatteva contro.
+
+**La regola ora.** Ogni messaggio passa prima da `CoachActionTurns.resolve`, che prende i sì, i no, i numeri di un dolore e le
+strade: se il messaggio non è nessuna di queste, la proposta aperta è stata lasciata, e `letGoOfTheIgnored` la chiude, prima
+del perimetro, del tetto e del giro del modello (`ChatService.ask`). Il prompt della chat lo dice al modello: se il messaggio
+nuovo chiede ancora la cosa proposta, la propone di nuovo, insieme a quello che è nuovo (in un pacchetto, 2026-11-09 (6)), e
+non chiede mai di chiudere prima una proposta. Chiuderla prima del giro conta anche per un'altra ragione: il server scrive il
+riepilogo con la domanda solo nel giro in cui nasce la prima proposta viva, e una vecchia ancora aperta lo faceva saltare.
+
+**Deliberatamente non fatto.** Una proposta chiusa così non si annuncia: la risposta del coach dice quello che propone adesso.
+Anche la domanda del numero di un dolore si chiude se l'atleta scrive altro invece del numero; il coach la richiede se il
+dolore torna nel discorso.
+
+Provato: `ChatConfirmationFlowTest.aNewRequestLetsTheOpenProposalGo` (la proposta si chiude dopo `resolve` e prima del
+perimetro), rossa senza la chiamata; `CoachActionTurnsTest.anIgnoredProposalIsLetGo`.
+
 ## 2026-11-09 (7) — «Vedi proposta» al posto della freccia in «Riorganizza la settimana», e il microfono anche sotto la proposta del piano
 
 Luca, 09/11, con la cattura del foglio e la freccia cerchiata: *«Nelle chat dove scrivo le modifiche a una settimana deve

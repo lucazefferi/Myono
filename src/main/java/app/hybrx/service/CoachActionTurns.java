@@ -330,6 +330,27 @@ public class CoachActionTurns {
                 List.of());
     }
 
+    /**
+     * Chiude la proposta aperta a cui il messaggio di adesso non risponde (09/11). Luca, con la chat davanti: il coach
+     * chiedeva «Confermi?» per annullare la corsa di domani, lui ha scritto «Sposta la palestra a domani e annulla corsa di
+     * domani», e il coach ha risposto che non poteva preparare la modifica perché era «ancora in sospeso la proposta di
+     * annullare la corsa» - <i>«Le richieste di intervento ignorate se appare una nuova richiesta in chat devono chiuderli
+     * automaticamente ed eventualmente richiederlo»</i>. Un messaggio che arriva qui non era un sì, un no, un numero o una
+     * delle strade ({@link #resolve} l'avrebbe preso), quindi la proposta è stata lasciata: si chiude, e il modello, che ha
+     * davanti la conversazione, la propone di nuovo se il messaggio la chiede ancora - con le cose nuove, in un pacchetto.
+     * Si chiude prima del giro del modello: è nel giro in cui nasce la prima proposta che il server scrive il riepilogo con
+     * la domanda, e una proposta vecchia ancora viva lo farebbe saltare.
+     *
+     * @return se c'era una proposta da chiudere
+     */
+    public boolean letGoOfTheIgnored(UUID userId, UUID conversationId) {
+        if (conversationId == null || pending.current(userId, conversationId, Instant.now()).isEmpty()) {
+            return false;
+        }
+        pending.clear(userId, conversationId);
+        return true;
+    }
+
     /** Removes a proposal created by a provider turn whose output had to be rejected. */
     public void clear(UUID userId, UUID conversationId) {
         if (conversationId != null) {
