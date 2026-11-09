@@ -58,6 +58,11 @@ public final class AuthPages {
         return fetch("/register", Map.of(), accent);
     }
 
+    /** {@code /login} per chi porta già questa tavolozza, come {@link #registerWearing}. */
+    public String loginWearing(String accent) {
+        return fetch("/login", Map.of(), accent);
+    }
+
     private String get(String path, Map<String, ?> flash, String... params) {
         return fetch(path, flash, null, params);
     }
@@ -81,8 +86,9 @@ public final class AuthPages {
             model.putIfAbsent("accents", java.util.List.of(app.hybrx.model.Accent.values()));
             // E il percorso della pagina (ThemeAdvice.currentPath): il piè di pagina non ripete la lingua su /login.
             model.putIfAbsent("currentPath", path);
+            // Come ThemeAdvice: i @ModelAttribute vengono prima del gestore, quindi una tavolozza che il gestore scrive vince.
             if (accent != null) {
-                model.put("accent", accent);
+                model.putIfAbsent("accent", accent);
             }
             return LayoutPages.render(view.getViewName(), model, false, query);
         } catch (Exception broken) {

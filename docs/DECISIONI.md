@@ -893,6 +893,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-11-09 (3) — Da Hybrx a Myono: il nome che si legge, il marchio, le icone, una favicon per tavolozza e l'accordo da rifirmare
 - 2026-11-09 (5) — Il manifest con l'impronta nel nome: l'app installata dal browser prende il nome e le icone nuove
 - 2026-11-09 (7) — «Vedi proposta» al posto della freccia in «Riorganizza la settimana», e il microfono anche sotto la proposta del piano
+- 2026-11-09 (8) — L'accesso sempre in magenta e ciano come la vetrina, e sulla vetrina il bagliore solo ai bottoni pieni
 
 ### Mobile e integrazioni
 
@@ -42136,6 +42137,32 @@ test (gare, interventi, altro).
 Provato, viste rosse: `TheWeekRequestIsReadInAClosedListTest.aTestIsMovedToo` e `TheReplanSheetRendersTest.aTestMoves`
 (rosse senza la lettura dei test e senza il campo nascosto). Sul banco, con il modello finto che risponde «T1 a sabato»: il
 test di giovedì passa a sabato nell'anteprima, «Applica» scrive sabato 7 nel database, e la carta del test in Home dice «7 NOV».
+
+## 2026-11-09 (8) — L'accesso sempre in magenta e ciano come la vetrina, e sulla vetrina il bagliore solo ai bottoni pieni
+
+Luca, 09/11, con la cattura della pagina di accesso nei colori «tiffany»: *«Anche questa pagina deve avere colore vincolato
+magenta ciano»*. E sulla vetrina appena uscita: *«Rimetti bagliore sulle card cta»*, poi *«Bagliore solo a bottoni cta pieni»*.
+
+**Prima.** La pagina di accesso prendeva la tavolozza che il browser ricorda dall'ultima volta (il cookie dell'aspetto,
+`LookCookie`), per una richiesta di settembre: *«Quando faccio logout e quando vado nella pagina di login devo mantenere
+lo stesso tema che avevo selezionato»*. Chi aveva scelto «tiffany» trovava l'accesso verde acqua e corallo, sotto il logo Myono
+del marchio. Sulla vetrina l'alone neon era dei bottoni pieni e di quelli con il bordo nell'accento («Accedi»).
+
+**Ora.**
+- **L'accesso è sempre nella tavolozza del marchio**, rosa e ciano: `AuthController.loginPage` scrive la tavolozza predefinita
+  sopra a quella del cookie (i `@ModelAttribute` di `ThemeAdvice` vengono prima del gestore). La favicon, che segue la tavolozza,
+  è la rosa. La vetrina lo era già, nel suo foglio.
+- **Il bagliore della vetrina è solo dei bottoni pieni** («Crea un account», «Iscriviti gratis»): «Accedi», con il bordo
+  nell'accento, non ha più l'alone né la scritta luminosa, e «Scopri come funziona» resta com'era.
+
+**Deliberatamente così.** La **registrazione** tiene la tavolozza ricordata: lì i pallini del colore sono il campo del modulo,
+e partono da quella che il browser porta (2026-09-27, `ThePaletteChosenBeforeSigningUpIsKeptTest`). Il cookie resta, e la
+richiesta di settembre vale per lei.
+
+Provato: `ThePaletteChosenBeforeSigningUpIsKeptTest.theSignInIsAlwaysTheBrandsPalette` (l'accesso reso per chi porta ognuna delle
+cinque tavolozze dice `data-accent="pink"`; rossa senza la riga del controller) e `NoGlowTest` (rossa con un alone sul bottone
+con il bordo).
+
 ## 2026-11-09 (7) — «Vedi proposta» al posto della freccia in «Riorganizza la settimana», e il microfono anche sotto la proposta del piano
 
 Luca, 09/11, con la cattura del foglio e la freccia cerchiata: *«Nelle chat dove scrivo le modifiche a una settimana deve
@@ -42461,8 +42488,8 @@ non si sottolineano più dopo il tocco: `a:hover` di app.css batteva la loro reg
 
 **I bottoni in grassetto e con l'alone neon.** Luca, 08/11: *«Cta grassettate con alone neon»*. Sono due eccezioni, solo della
 vetrina, alle regole dell'app: il grassetto solo ai titoli (2026-10-31, che nominava anche i bottoni pieni) e niente aloni
-(2026-10-28). I bottoni sono a 500, il peso più pieno di Jost; l'alone è dei bottoni pieni e di quelli con il bordo nell'accento,
-non di «Scopri come funziona» (bordo grigio), che è l'invito secondario. Le due prove le nominano: `.lp-btn` fra i titoli di
+(2026-10-28). I bottoni sono a 500, il peso più pieno di Jost; l'alone è solo dei bottoni pieni (dal 2026-11-09 (8); prima anche
+di quelli con il bordo nell'accento), non di «Accedi» né di «Scopri come funziona». Le due prove le nominano: `.lp-btn` fra i titoli di
 `NothingIsBoldButTitlesTest`, e i tre strati dell'alone in `NoGlowTest`, che va rossa anche se un alone dell'elenco sparisce
 dal foglio. L'app resta senza aloni e con i bottoni a 400.
 

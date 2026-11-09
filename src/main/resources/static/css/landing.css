@@ -199,12 +199,10 @@ section[id] { scroll-margin-top: 88px; }
 .lp-btn:hover { text-decoration: none; }
 .lp-btn--primary:hover { transform: translateY(-2px); }
 .lp-btn--ghost:hover { border-color: var(--accent-line); color: var(--accent-text); }
+/* Il bordo nell'accento, senza alone: il bagliore e' solo dei bottoni pieni (Luca, 09/11). */
 .lp-btn--outline {
   border: 1.5px solid var(--accent);
   color: var(--accent-text);
-  box-shadow: 0 0 6px color-mix(in srgb, var(--accent) 70%, transparent), 0 0 20px color-mix(in srgb, var(--accent) 40%, transparent),
-              inset 0 0 10px color-mix(in srgb, var(--accent) 25%, transparent);
-  text-shadow: 0 0 8px color-mix(in srgb, var(--accent) 70%, transparent);
 }
 .lp-btn--outline:hover { background: var(--accent-soft); }
 @media (prefers-reduced-motion: reduce) {
