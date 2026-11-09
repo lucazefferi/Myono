@@ -42345,6 +42345,11 @@ della barra e le pastiglie dei titoli dentro il telefono il raggio piccolo (`--r
 e con 18 tornerebbero tondi, ed è il raggio a cui si vedono le carte dentro lo schermo del telefono. Le altre pillole (l'etichetta
 «Beta», le piattaforme, l'etichetta del Premium) restano tonde: non sono bottoni.
 
+**L'app per il telefono arriva ai tester.** Luca, 08/11: *«In fondo di' che la beta per la app arriverà a breve e per ora è solo
+webapp ma che appena sarà disponibile verrà data a tutti i tester»*. In fondo alla sezione dell'installazione, in un riquadro nel
+velo dell'accento (`landing.appSoon`): la beta dell'app per iPhone e Android arriva a breve, per ora myono è una webapp, e l'app
+andrà a tutti i tester appena c'è.
+
 **I collegamenti della pagina passano il fermo.** Nel mock il fermo del telefono prendeva anche i salti: chi toccava «Piani»
 nel menu, «Scopri come funziona» o un collegamento del piede restava sul telefono, a metà strada. Un clic su un'ancora della
 pagina (o un cambio di `#`) ora è un salto che il fermo lascia passare finché la pagina scorre: lo scorrimento è morbido
