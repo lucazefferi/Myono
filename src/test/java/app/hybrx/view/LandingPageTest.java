@@ -277,9 +277,9 @@ class LandingPageTest {
     /**
      * The rest of the landing moves too, and none of it costs a request.
      *
-     * <p>What is worth guarding is where each one is allowed to appear. The mark enters once and then
-     * stays still: a logo moving for ever in a fixed bar is movement that goes along with the whole
-     * page and says nothing. The scroll-driven reveals have to stay inside {@code @supports}, because
+     * <p>What is worth guarding is where each one is allowed to appear. The big mark of the hero enters
+     * once and then stays still, and the one in the bar does not move at all (09/11): a logo moving in a
+     * fixed bar is movement that goes along with the whole page and says nothing. The scroll-driven reveals have to stay inside {@code @supports}, because
      * Safari does not have that timeline yet and the rule that hides a block must never reach a browser
      * that cannot bring it back. And the paid plan is enlarged only where the cards sit side by side:
      * on a phone they stack, and a card wider than its column leaves the page instead of standing out.
@@ -296,11 +296,16 @@ class LandingPageTest {
         assertThat(page).doesNotContain("lp-btn--scan");
         assertThat(sheet).doesNotContain("lp-btn--scan").doesNotContain("lp-scanner");
 
-        int mark = sheet.indexOf(".lp-logo .logo-mark,");
-        assertThat(mark).as("il marchio della vetrina ha la sua comparsa").isGreaterThan(0);
-        assertThat(sheet.substring(mark, sheet.indexOf("}", mark)))
-                .as("entra una volta e si ferma")
-                .contains("animation: lp-entra")
+        // Il marchio grande dell'apertura entra una volta e si ferma; quello della barra non si muove (Luca, 09/11:
+        // «Questo non animarlo»). Chiesto alla cascata, sul marchio della barra e su quello dell'apertura.
+        Cascade css = Cascade.of(SHEET);
+        List<El> bar = Cascade.chain("html", "body.lp", "header.lp-nav", "div.lp-nav__inner", "a.lp-logo", "span.logo-mark");
+        assertThat(css.winner(bar, "animation", Context.PHONE)).as("il marchio della barra sta fermo").isNull();
+        List<El> hero = Cascade.chain("html", "body.lp", "main", "section.lp-hero", "div.lp-film", "div.lp-film__pin",
+                "div.lp-film__copy", "h1.lp-hero__brand", "span.logo-mark");
+        assertThat(css.winner(hero, "animation", Context.PHONE).value())
+                .as("quello dell'apertura entra una volta e si ferma")
+                .contains("lp-entra")
                 .contains("both")
                 .doesNotContain("infinite");
 
