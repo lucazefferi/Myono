@@ -12,6 +12,10 @@ import app.hybrx.model.Theme;
 /**
  * The look an athlete last chose, remembered by the browser so the pages before sign-in wear it too.
  *
+ * <p>Since 09/11 that means the sign-up form (its colour picker starts from it) and the pages rendered without the
+ * database; the sign-in page and the vetrina are always the brand's magenta and cyan
+ * ({@code AuthController.loginPage}).
+ *
  * <p>"Quando faccio logout e quando vado nella pagina di login devo mantenere lo stesso tema che
  * avevo selezionato, può essere utile farlo con un parametro in URL?" — a parameter survives exactly
  * one hop. It would have to be threaded onto every link that leaves the sign-in page (register, back

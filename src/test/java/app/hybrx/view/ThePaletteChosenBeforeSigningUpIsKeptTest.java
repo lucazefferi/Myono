@@ -53,6 +53,20 @@ class ThePaletteChosenBeforeSigningUpIsKeptTest {
         assertThat(OnboardingPages.field(form, "preferredAccent-pink")).doesNotContain("checked");
     }
 
+    /**
+     * L'accesso no (Luca, 09/11: <i>«Anche questa pagina deve avere colore vincolato magenta ciano»</i>): come la
+     * vetrina, e' sempre nella tavolozza del marchio, qualunque sia quella che il browser ricorda.
+     */
+    @Test
+    @DisplayName("l'accesso e' sempre magenta e ciano, anche per chi porta un'altra tavolozza")
+    void theSignInIsAlwaysTheBrandsPalette() {
+        for (Accent worn : Accent.values()) {
+            assertThat(new AuthPages().loginWearing(worn.id()))
+                    .as(worn.id())
+                    .contains("data-accent=\"" + Accent.DEFAULT.id() + "\"");
+        }
+    }
+
     @Test
     @DisplayName("l'account nato con una tavolozza ha il tema di quella tavolozza, non un tema suo")
     void theThemeIsThePalettes() {

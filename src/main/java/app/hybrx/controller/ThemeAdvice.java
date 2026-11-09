@@ -85,9 +85,11 @@ public class ThemeAdvice {
     /**
      * The theme: the athlete's, or — when nobody is signed in — the one this browser last wore.
      *
-     * <p>The fallback is what makes the sign-in form, the sign-up form and the vetrina keep the look
-     * somebody chose while they were signed in. Failing that, the default: a browser that has never
-     * been here gets the brand's own dark.
+     * <p>The fallback is what makes the sign-up form keep the look somebody chose while they were signed
+     * in. Failing that, the default: a browser that has never been here gets the brand's own dark. The
+     * sign-in page and the vetrina do not wear it: since 09/11 they are always magenta and cyan (Luca:
+     * «Anche questa pagina deve avere colore vincolato magenta ciano»), the sign-in page by writing the
+     * default accent over this one in {@code AuthController.loginPage}, the vetrina in its own sheet.
      */
     @ModelAttribute("theme")
     public String currentTheme(HttpServletRequest request) {
