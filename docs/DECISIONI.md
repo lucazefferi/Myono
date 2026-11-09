@@ -183,6 +183,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-11-07 (26) — Le note superate si chiudono: le copie delle date scritte prima del 03/10, e le note chieste dall'atleta che quello che dice dopo sostituisce
 - 2026-11-07 (29) — Un dolore detto passato chiude le note su di lui: dal check-up, dalla X, dal coach, da un infortunio guarito e dalle parole in chat
 - 2026-11-08 (1) — Le note già superate si riuniscono di notte, una volta per atleta, comprese quelle chieste dall'atleta
+- 2026-11-09 (4) — Una proposta del coach lasciata indietro cede il posto alla prossima, invece di fermarla per 24 ore
 
 ### Allenamenti, schede, programmi, calendario e percorso dell'atleta
 
@@ -42158,6 +42159,34 @@ dove una pagina non ne nomina una, resta con il nome fisso.
 Provato: `WebSecurityIT.theManifestCarriesItsFingerprint` (la pagina resa nomina `/manifest-<32 cifre>.json`, e
 quell'indirizzo risponde, senza accesso, con «Myono»), rossa con il 404 prima dell'asterisco; `OnboardingGateTest` e
 `PublicPathsTest`; sul banco, `/manifest-<hash>.json` 200.
+## 2026-11-09 (4) — Una proposta del coach lasciata indietro cede il posto alla prossima, invece di fermarla per 24 ore
+
+Luca, 09/11, con due catture della chat e un «Porcoddio»: il coach aveva proposto di togliere la palestra di oggi; poi si
+era parlato della corsa-test di domani, e a «Va bene fai così» la risposta era *«Non sono riuscito a preparare la
+cancellazione del test dei 5 km di domani: risulta ancora in sospeso una proposta precedente che toglierebbe la palestra
+di oggi, non il test [...] Vuoi prima chiudere quella proposta precedente?»*. Sotto non c'era niente da toccare.
+
+**La causa.** Una proposta resta viva 24 ore, e ce n'è una per conversazione: un «sì» deve valere per una cosa sola, e
+`CoachPendingActions.propose` rifiutava la nuova finché c'era la vecchia. Dal 13/10 (2026-10-13 (2)) però, appena il coach
+scrive altro dopo la proposta, la chat le toglie i bottoni, perché lì un sì risponderebbe all'ultima frase. Le due regole
+insieme facevano un vicolo cieco: la proposta vecchia non si vedeva, non si poteva chiudere, e fermava ogni proposta nuova,
+anche i tocchi della home che passano dalla chat, fino alla scadenza. Il modello, con lo stato `pending_proposal_exists`,
+poteva solo chiedere all'atleta di chiudere una cosa che l'atleta non aveva davanti.
+
+**La regola ora.** Una proposta che il coach ha lasciato indietro - un suo messaggio più recente della proposta, che non ne
+contiene il riepilogo (`CoachPendingActions.passedOver`) - cede il posto: la proposta nuova la sostituisce, e la chat mette
+i bottoni sotto la nuova. Una proposta che è ancora l'ultima cosa detta resta, e la nuova aspetta, come prima. E due
+proposte nello stesso giro del modello restano una: la prima non è ancora stata scritta da nessuna parte, l'ultima risposta
+del coach è del giro di prima e più vecchia di lei, e la seconda viene rifiutata come prima.
+
+**Deliberatamente non fatto.** La proposta sostituita non si annuncia: la nuova arriva con il suo riepilogo e la sua domanda,
+e la vecchia era già sparita dallo schermo. Se il «sì» scritto dopo un'altra risposta del coach debba applicare l'ultima
+proposta invece di ripeterla resta com'era (2026-10-13 (2)). La proposta rimasta appesa a Luca si scioglie da sola alla
+prima proposta nuova dopo il rilascio.
+
+Provato: `AnOldProposalDoesNotBlockTheNextTest`, rossa senza la correzione sul caso di Luca (la proposta nuova non si
+scriveva), verde con; e le due che non devono cambiare: la proposta ancora visibile resta, due proposte nello stesso giro
+restano una.
 
 ## 2026-11-09 (3) — Da Hybrx a Myono: il nome che si legge, il marchio, le icone, una favicon per tavolozza e l'accordo da rifirmare
 

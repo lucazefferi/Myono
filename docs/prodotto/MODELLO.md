@@ -1051,6 +1051,14 @@ no scritto, e i bottoni di una pagina rimasta aperta, non applicano e non annull
 sua domanda, senza il modello. I bottoni compaiono solo sotto la domanda della proposta (`docs/DECISIONI.md`,
 2026-10-13 (2)).
 
+**E una proposta che il coach ha lasciato indietro cede il posto alla prossima (09/11).** Senza bottoni non si poteva più
+né confermare né chiudere, e restava viva 24 ore: ogni proposta nuova, dalla chat o da un tocco della home, tornava
+indietro con «risulta ancora in sospeso una proposta precedente», su una proposta che l'atleta non vedeva più. Ora, se
+dopo la proposta il coach ha scritto altro (`CoachPendingActions.passedOver`: un suo messaggio più recente della proposta,
+che non ne contiene il riepilogo), la proposta nuova la sostituisce, e i bottoni vanno sotto quella nuova. Due proposte
+nello stesso giro del modello restano una sola: la prima non è ancora stata detta, e un «sì» vale per una cosa sola
+(`docs/DECISIONI.md`, 2026-11-09 (4)).
+
 **Un dolore (05/10).** Quando l'atleta dice che qualcosa gli fa male, il modello fa una cosa sola: chiama
 `reportPain` con la zona e il lato, da un elenco chiuso (17 zone, 4 lati); una zona che non c'è si rifiuta con
 l'elenco. **[16/10] E risponde lo stesso a tutto il resto**: la sua risposta resta, e la domanda del numero viene

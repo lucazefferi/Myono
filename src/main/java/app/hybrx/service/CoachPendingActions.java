@@ -18,7 +18,10 @@ import app.hybrx.repository.ChatRepository;
  * Durable proposal state for operational coach tools.
  *
  * <p>One pending action per conversation is intentional: "sì" can only refer to one exact thing.
- * Proposals are never silently replaced; the athlete confirms or cancels the visible one first.
+ * Proposals are never silently replaced while they are the visible question; the athlete confirms or cancels that one
+ * first. <b>Una proposta che il coach ha lasciato indietro invece cede il posto</b> (09/11, {@link #passedOver}): dopo
+ * un'altra risposta del coach la chat non le mette più i bottoni, e lasciata viva fermava ogni proposta nuova per 24 ore
+ * - «risulta ancora in sospeso una proposta precedente», su una proposta che Luca non vedeva e non poteva chiudere.
  */
 @Service
 public class CoachPendingActions {
@@ -56,6 +59,26 @@ public class CoachPendingActions {
                 .orElse(false);
     }
 
+    /**
+     * Se il coach ha lasciato indietro la proposta: ha scritto dopo di lei, e l'ultima cosa che ha scritto non la contiene
+     * (09/11). È {@link #spokenSince} con una condizione in più, il tempo: due proposte nello stesso giro del modello hanno
+     * dietro l'ultima risposta del giro prima, che non contiene nemmeno la prima - ma la prima non è stata ancora detta, e la
+     * seconda non deve prenderle il posto. Una proposta passata così non ha più i bottoni sotto, e non si può più né
+     * confermare né chiudere: la proposta nuova la sostituisce.
+     */
+    boolean passedOver(UUID userId, UUID conversationId, Pending proposal) {
+        if (proposal == null || proposal.summary() == null || proposal.summary().isBlank() || proposal.createdAt() == null) {
+            return false;
+        }
+        return messages.findByConversationIdAndUserIdOrderByCreatedAtDesc(conversationId, userId,
+                        PageRequest.of(0, LOOK_BACK)).stream()
+                .filter(said -> said.getRole() == ChatMessage.Role.ASSISTANT)
+                .findFirst()
+                .map(last -> last.getCreatedAt() != null && last.getCreatedAt().isAfter(proposal.createdAt())
+                        && (last.getContent() == null || !last.getContent().contains(proposal.summary())))
+                .orElse(false);
+    }
+
     /** Quanti messaggi si leggono per trovare l'ultimo del coach: il suo, e la domanda dell'atleta prima. */
     private static final int LOOK_BACK = 4;
 
@@ -67,7 +90,8 @@ public class CoachPendingActions {
     }
 
     /**
-     * Stores the proposal unless another live one is already visible in this thread.
+     * Stores the proposal unless another live one is already visible in this thread. One the coach has passed over
+     * ({@link #passedOver}) is not visible any more, and gives way.
      *
      * <p>The row lock closes the race between two tool calls in the same model turn.
      */
@@ -78,7 +102,10 @@ public class CoachPendingActions {
                 .orElseThrow(() -> new IllegalStateException(
                         "Coach action executed outside its athlete conversation"));
         if (conversation.hasActivePendingAction(now, LIFETIME)) {
-            return new Proposed(false, Pending.of(conversation));
+            Pending live = Pending.of(conversation);
+            if (!passedOver(userId, conversationId, live)) {
+                return new Proposed(false, live);
+            }
         }
         conversation.clearPendingAction();
         conversation.proposeAction(type, payload, summary, now);
