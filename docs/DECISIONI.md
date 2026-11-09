@@ -935,6 +935,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-11-04 (15) — iOS parla italiano: i menu di sistema e le frasi dei permessi
 - 2026-11-06 (29) — Nell'app su iPhone, dal bordo sinistro verso destra si torna indietro
 - 2026-11-07 (32) — Dopo la lettura di Salute all'apertura la Home si ridisegna da sola; la lettura ad app chiusa resta a Luca, Garmin diretto è scartato
+- 2026-11-09 (3) — Sempre in verticale: l'app su Android e su iPhone e la webapp installata non girano con il telefono
 
 ### Sicurezza, dati e produzione
 
@@ -42130,6 +42131,29 @@ test (gare, interventi, altro).
 Provato, viste rosse: `TheWeekRequestIsReadInAClosedListTest.aTestIsMovedToo` e `TheReplanSheetRendersTest.aTestMoves`
 (rosse senza la lettura dei test e senza il campo nascosto). Sul banco, con il modello finto che risponde «T1 a sabato»: il
 test di giovedì passa a sabato nell'anteprima, «Applica» scrive sabato 7 nel database, e la carta del test in Home dice «7 NOV».
+## 2026-11-09 (3) — Sempre in verticale: l'app su Android e su iPhone e la webapp installata non girano con il telefono
+
+Luca, 09/11: *«Blocca verticale non attivare rotazione schermo»*. Le pagine sono disegnate per il telefono in piedi: girato, la
+barra in basso, i fogli dal basso e la corsa dal vivo si stringevano in una striscia alta quanto il telefono è largo.
+
+**Ora**, in tre posti, uno per strada d'ingresso:
+- **l'app Android**: l'attività dell'app ha `android:screenOrientation="portrait"`, scritto da `mobile/scripts/prepare.mjs` nel
+  progetto che genera (la riga si aggancia a `android:name=".MainActivity"`, e se il modello di Capacitor cambia la preparazione
+  si ferma invece di saltarla);
+- **l'app iPhone**: `UISupportedInterfaceOrientations` ha il solo verticale, dalla stessa preparazione;
+- **la webapp installata** dal browser: `"orientation": "portrait"` nel manifest. Chrome su Android la tiene in verticale.
+
+**Deliberatamente così.**
+- **L'iPad gira ancora.** Un'app per iPad che non gira deve chiedere lo schermo intero (`UIRequiresFullScreen`) e rinunciare alle
+  finestre affiancate, e non è stato chiesto. Da Android 16 anche i tablet Android (600 dp e oltre) possono ignorare il blocco.
+- **Nel browser non si blocca niente.** Una pagina aperta in Safari o in Chrome, compresa la landing, gira con il telefono: il
+  blocco dell'orientamento dal browser c'è solo a schermo intero, e Safari sull'iPhone non ce l'ha. Anche la webapp aggiunta alla
+  schermata Home dell'iPhone gira, perché Safari non legge l'orientamento del manifest. Restano le app native.
+
+Provato: `mobile/tests/native-projects.test.mjs` sul progetto Android preparato come nella CI (`npm run native:prepare --
+android`), rossa togliendo la riga dal manifest generato; la prova sull'`Info.plist` gira nella CI dell'iPhone, l'unica che lo
+genera.
+
 ## 2026-11-09 (2) — Uno sport sconosciuto carica come la corsa
 
 Luca, 09/11: *«Sport sconosciuto carica come corsa»*. Era la domanda lasciata aperta con «Altro sport» (2026-11-08 (8)): quanto

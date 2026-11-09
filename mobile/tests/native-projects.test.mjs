@@ -16,6 +16,8 @@ test('generated iOS project contains root-level read consent and entitlements fo
     // HealthKit senza tutte e due le frasi (409, prima consegna a TestFlight, 19/10). Deve dire che non scrive.
     assert.equal(typeof info.NSHealthUpdateUsageDescription, 'string');
     assert.match(info.NSHealthUpdateUsageDescription, /never writes/);
+    // Sempre in verticale sull'iPhone (09/11); l'iPad gira, o perderebbe le finestre affiancate.
+    assert.deepEqual(info.UISupportedInterfaceOrientations, ['UIInterfaceOrientationPortrait']);
     // Lo schema hybrx:// e i link verificati servivano solo al ritorno da Strava, uscito il 19/10: un'app non apre un
     // indirizzo che nessuno le manda.
     assert.equal(info.CFBundleURLTypes, undefined);
@@ -117,6 +119,8 @@ test('generated Android application cannot back up the session or allow cleartex
     const manifest = readFileSync('android/app/src/main/AndroidManifest.xml', 'utf8');
     assert.match(manifest, /android:allowBackup="false"/);
     assert.match(manifest, /android:usesCleartextTraffic="false"/);
+    // Sempre in verticale (09/11): l'attivita' dell'app, e quella sola, non gira con il telefono.
+    assert.match(manifest, /android:name="\.MainActivity"\s+android:screenOrientation="portrait"/);
     // Scan S-035: the cookie-writing bridge Capacitor registers is taken off before any page loads.
     const activity = readFileSync('android/app/src/main/java/app/hybrx/mobile/MainActivity.java', 'utf8');
     assert.match(activity, /removeJavascriptInterface\("CapacitorCookiesAndroidInterface"\)/);

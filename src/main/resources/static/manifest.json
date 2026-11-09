@@ -8,6 +8,7 @@
   "start_url": "/dashboard",
   "scope": "/",
   "display": "standalone",
+  "orientation": "portrait",
   "background_color": "#08080b",
   "theme_color": "#0d0e15",
   "categories": ["health", "fitness", "sports"],
