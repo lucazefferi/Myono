@@ -42239,8 +42239,10 @@ nell'accento: sul magenta dei bottoni si confonderebbe con loro. La riga sotto i
 **Il problema dice da cosa si adatta l'app.** Luca, 09/11, sulle due carte del problema: la prima (*«check up, storico allenamenti
 e osservazioni su di te e storico infortuni»*) e la seconda (*«La settimana si sistema anche in base agli allenamenti che hai fatto
 prima, se hai dei dolori aperti, e le note e le osservazioni delle AI [...] sintetiche»*). La seduta del mattino parte da check-up,
-storico degli allenamenti, osservazioni e storico degli infortuni; la settimana si risistema tenendo conto degli allenamenti già
-fatti, dei dolori aperti e delle osservazioni dell'AI (`landing.problem.1.text`, `landing.problem.2.text`).
+storico degli allenamenti, osservazioni e storico degli infortuni; la settimana si riorganizza tenendo conto dei giorni di
+disponibilità, degli allenamenti già fatti, dei dolori aperti e delle osservazioni dell'AI (`landing.problem.1.text`,
+`landing.problem.2.text`). «Si riorganizza» e non «si sistema», anche nella carta «Riorganizza» del prodotto (Luca, 09/11: *«La
+settimana si riorganizza anche in base a giorni di disponibilità, non sistema»*).
 
 **Gli inviti nelle sezioni corte.** Luca, 08/11: *«Nelle sezioni più corte aggiungi delle call to action, iscriviti gratis,
 oppure le call to action tripla»*, sulle catture dello spazio vuoto sotto «Dove ci fermiamo» e «Le analisi». Misurato sul
