@@ -69,5 +69,9 @@ class TheProposalIsTheMonthTest {
                 .contains("No, cambio qualcosa")
                 .containsPattern("action=\"/piani/proposta/cambia\"")
                 .containsPattern("<textarea[^>]*name=\"parole\"[^>]*maxlength=\"400\"");
+        // Luca, 09/11: «anche icona microfono per dettare». Accanto alla casella, nello stesso contenitore: il microfono
+        // cerca il campo nel suo genitore (app.js, «Dettare in una casella»).
+        assertThat(page).containsPattern("(?s)<span class=\"replan-field plan-note-field\">\\s*<textarea id=\"plan-proposal-words\""
+                + ".*?</textarea>\\s*<button type=\"button\" class=\"replan-mic\" data-dictate hidden");
     }
 }

@@ -18647,17 +18647,31 @@ fieldset.effort-rating { display: block; border: 0; padding: 0; margin: 0; min-w
 .btn.week-replan { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; }
 .btn.week-replan .ico { width: 18px; height: 18px; }
 .replan-sheet textarea { min-height: 96px; }
-/* Il microfono e la freccia nell'angolo in basso a destra della casella (Luca, 04/11): la freccia sul bordo, il microfono
-   accanto. Il testo va a capo sopra di loro (il fondo della casella è loro) invece di passarci sotto; display: block toglie
-   lo spazio dei discendenti sotto alla casella in linea, che staccava i due bottoni dal bordo; la maniglia per allungarla non c'è,
-   perché il suo angolo è della freccia. La materia dei due viene dal microfono del pasto e dalla sua freccia, sopra. */
+/* Il microfono e «Vedi proposta» in fondo alla casella (Luca, 04/11: «deve esserci il tasto di invio del testo e anche il
+   microfono per parlare»; dal 09/11 l'invio è una pastiglia con la parola al posto della freccia - «deve avere un bottone
+   "vedi proposta" anziché la freccia» - a destra, e il microfono nell'angolo di sinistra, così una parola lunga non gli
+   finisce sopra in nessuna lingua). Il testo va a capo sopra di loro (il fondo della casella è loro) invece di passarci
+   sotto; display: block toglie lo spazio dei discendenti sotto alla casella in linea, che staccava i bottoni dal bordo; la
+   maniglia per allungarla non c'è. La materia dei due viene dal microfono del pasto e dalla sua freccia, sopra. */
 .replan-field { position: relative; display: block; }
 .replan-field textarea { display: block; padding-bottom: 56px; resize: none; }
-.replan-field .replan-send { position: absolute; right: 6px; bottom: 6px; }
-.replan-field .replan-mic { right: 54px; bottom: 6px; }
+.replan-field .replan-mic { left: 8px; right: auto; bottom: 8px; }
+.replan-field .replan-send {
+  position: absolute;
+  right: 8px;
+  bottom: 8px;
+  flex: none;
+  width: auto;
+  height: 40px;
+  padding: 0 16px;
+  border-radius: 999px;
+  font-family: var(--sans);
+  font-size: 15px;
+  white-space: nowrap;
+}
 /* Il riquadro di «Nuovo piano» (05/11): il microfono senza la freccia, quindi nell'angolo; si manda con «Crea il piano». */
 .plan-note-field textarea { padding-bottom: 48px; }
-.replan-field.plan-note-field .replan-mic { right: 4px; bottom: 4px; }
+.replan-field.plan-note-field .replan-mic { left: auto; right: 4px; bottom: 4px; }
 /* Questa settimana o la prossima (30/10): due pastiglie di scelta a mezza riga, quella scelta piena nell'accento, come le
    cifre della pagina del telefono. */
 .replan-weeks { display: flex; gap: 8px; margin: 0 0 16px; }

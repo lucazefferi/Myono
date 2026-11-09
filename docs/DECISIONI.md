@@ -892,6 +892,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-11-09 (1) — La carta dell'alimentazione si aggiorna sul posto: dopo un pasto mandato o tolto le pieghe restano aperte e la pagina ferma
 - 2026-11-09 (3) — Da Hybrx a Myono: il nome che si legge, il marchio, le icone, una favicon per tavolozza e l'accordo da rifirmare
 - 2026-11-09 (5) — Il manifest con l'impronta nel nome: l'app installata dal browser prende il nome e le icone nuove
+- 2026-11-09 (7) — «Vedi proposta» al posto della freccia in «Riorganizza la settimana», e il microfono anche sotto la proposta del piano
 
 ### Mobile e integrazioni
 
@@ -42135,6 +42136,26 @@ test (gare, interventi, altro).
 Provato, viste rosse: `TheWeekRequestIsReadInAClosedListTest.aTestIsMovedToo` e `TheReplanSheetRendersTest.aTestMoves`
 (rosse senza la lettura dei test e senza il campo nascosto). Sul banco, con il modello finto che risponde «T1 a sabato»: il
 test di giovedì passa a sabato nell'anteprima, «Applica» scrive sabato 7 nel database, e la carta del test in Home dice «7 NOV».
+## 2026-11-09 (7) — «Vedi proposta» al posto della freccia in «Riorganizza la settimana», e il microfono anche sotto la proposta del piano
+
+Luca, 09/11, con la cattura del foglio e la freccia cerchiata: *«Nelle chat dove scrivo le modifiche a una settimana deve
+avere un bottone "vedi proposta" anziché la freccia e anche icona microfono per dettare»*.
+
+- **«Vedi proposta»** (`replan.see`): una pastiglia con la parola, nell'angolo in basso a destra della casella, al posto
+  della freccia tonda. Manda le parole per la stessa strada di prima (lo stesso modulo, `data-sheet-save-proxy`). Una parola
+  dice che cosa arriva - l'anteprima della settimana - e una freccia no.
+- **Il microfono** del foglio c'era già (04/11), ma accanto alla freccia; ora sta nell'angolo di sinistra, così la parola
+  non gli finisce sopra in nessuna lingua. Si accende dove il telefono sa trascrivere (`app.js`, «Dettare in una casella»):
+  sul banco (Chromium) c'è; nella cattura di Luca no. La stessa condizione accende il microfono della chat, quindi dove la
+  chat ce l'ha ce l'ha anche il foglio. Il dubbio, da verificare sul telefono: la cattura era la web app «Hybrx» aggiunta da
+  Safari alla schermata Home, che non trascrive.
+- **Il riquadro «No, cambio qualcosa» della proposta del piano** ha il microfono anche lui, lo stesso di «Nuovo piano»; il
+  suo bottone era già una parola («Rifai la proposta»).
+
+Provato: `TheReplanSheetRendersTest.theBoxSpeaksAndSends` (la pastiglia con la parola e senza la freccia),
+`TheProposalIsTheMonthTest.theAnswerIsYesOrWords` (il microfono accanto alla casella); sul banco a 390, con «Domenica non
+posso correre né fare palestra perché farò motocross» nella casella.
+
 ## 2026-11-09 (6) — Più azioni del coach con un sì solo: un pacchetto, applicato tutto o niente
 
 Luca, 09/11, dopo la proposta bloccata (2026-11-09 (4)): *«Deve poter eseguire doppie azioni assieme»*. Togliere il test di

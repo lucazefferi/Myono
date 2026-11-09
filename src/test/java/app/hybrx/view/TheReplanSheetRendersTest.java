@@ -491,7 +491,7 @@ class TheReplanSheetRendersTest {
     }
 
     @Test
-    @DisplayName("la casella ha il microfono e la freccia nell'angolo in basso a destra (Luca, 04/11)")
+    @DisplayName("la casella ha il microfono e «Vedi proposta» al posto della freccia (Luca, 04/11 e 09/11)")
     void theBoxSpeaksAndSends() throws Exception {
         String sheet = sheet(Map.of());
         int form = sheet.indexOf("<form id=\"ripianifica-testo\"");
@@ -501,7 +501,10 @@ class TheReplanSheetRendersTest {
                 .containsPattern("(?s)<span class=\"replan-field\">\\s*<textarea id=\"ripianifica-parole\".*?</textarea>"
                         + "\\s*<button type=\"button\" class=\"replan-mic\" data-dictate hidden[^>]*aria-label=\"Detta cosa cambia\""
                         + "[^>]*data-listening-label=\"Smetti di dettare\".*?</button>"
-                        + "\\s*<button class=\"replan-send\" type=\"submit\" data-sheet-save-proxy aria-label=\"Riorganizza\"");
+                        + "\\s*<button class=\"replan-send\" type=\"submit\" data-sheet-save-proxy>Vedi proposta</button>");
+        // Luca, 09/11, cerchiando la freccia: «deve avere un bottone "vedi proposta" anziché la freccia».
+        String send = box.substring(box.indexOf("class=\"replan-send\""));
+        assertThat(send.substring(0, send.indexOf("</button>"))).as("una parola, non una freccia").doesNotContain("<svg");
         assertThat(sheet).as("il bottone colorato in fondo resta uno").containsOnlyOnce("checkin-submit");
 
         String css = java.nio.file.Files.readString(java.nio.file.Path.of("src/main/resources/static/css/app.css"));
