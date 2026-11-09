@@ -714,6 +714,9 @@ informativo senza vendor lock-in.
 > **[v4.427] (2026-11-04)** **«Riorganizza la settimana» sposta anche i test segnati** che la richiesta nomina («test corsa
 > sabato»): l'anteprima li mostra con l'orologio dei test, e «Applica» sposta la data, con la seduta del test se c'è. Fino ad
 > allora si spostavano solo le sedute, e il test restava dov'era in Home e nel calendario (`docs/DECISIONI.md`, 2026-11-04 (29)).
+> **[v4.522] (2026-11-09)** **In «In programma» la disciplina si legge da lontano**: il nome della seduta è grande, con la
+> sagoma della disciplina davanti, e il tipo sotto; le carte di test e gara dicono in grande «Test corsa», «Test forza», «Gara
+> Hyrox», con il nome del test o della gara nella riga sotto (`docs/DECISIONI.md`, 2026-11-09 (11)).
 > **[v4.520] (2026-11-09)** **L'app si chiama Myono** (era Hybrx): il nome che si legge nelle pagine, nei messaggi, nei
 > testi dei permessi dell'app e nei prompt del coach, con la maiuscola; il marchio in barra (la parola minuscola, nei colori
 > della tavolozza), le icone dell'app e del sito e una favicon per tavolozza; informativa 1.27 e termini 1.2; **l'accordo dei

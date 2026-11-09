@@ -894,6 +894,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-11-09 (3) — Da Hybrx a Myono: il nome che si legge, il marchio, le icone, una favicon per tavolozza e l'accordo da rifirmare
 - 2026-11-09 (5) — Il manifest con l'impronta nel nome: l'app installata dal browser prende il nome e le icone nuove
 - 2026-11-09 (7) — «Vedi proposta» al posto della freccia in «Riorganizza la settimana», e il microfono anche sotto la proposta del piano
+- 2026-11-09 (11) — In «In programma» la disciplina è grande: «Palestra» con la sua sagoma, «Test corsa», «Gara Hyrox»
 
 ### Mobile e integrazioni
 
@@ -42178,6 +42179,46 @@ android`), rossa rimettendo la riga nel manifest e rossa cambiando la scelta nel
 `javac` contro le classi di Android e di Capacitor finte; la prova sull'`Info.plist` gira nella CI dell'iPhone, l'unica che lo
 genera. `app.js` su un banco con Chromium e `screen.orientation` finto: il tablet installato chiede `'any'`, il telefono
 installato e il tablet nel browser non chiedono niente; con l'`app.js` di prima nessuno dei tre chiedeva.
+
+## 2026-11-09 (11) — In «In programma» la disciplina è grande: «Palestra» con la sua sagoma, «Test corsa», «Gara Hyrox»
+
+Luca, 09/11, con la Home cerchiata su «OGGI / Palestra»: *«voglio che la disciplina degli allenamenti in programma sia scritta
+bella grande, devi girare POV e si deve vedere bene inoltre deve essere immediatamente comprensibile da utente, fai mock di
+proposta e scelgo»*. Tre mock sul banco a 390:
+
+- **A**: il nome grande.
+- **B**: la sagoma della disciplina e il nome maiuscolo.
+- **C**: un bollino del giorno e il nome enorme.
+
+Ha scelto la B, poi *«però in minuscolo con iniziale maiuscola»*, e *«per i test e per le gare metti "test corsa" "test forza"
+"test nuoto" "gara corsa" "gara Hyrox" ecc»*. Il nome era a 19 punti, e «OGGI» era nell'accento schiarito sulla foto, quasi
+illeggibile nella tavolozza rosa.
+
+Ora, solo nelle carte di «In programma» (`week-strip :: dayCards` con `lead`, `testCard`, `raceCard`):
+
+- **La seduta**: il nome a 32 punti con la sagoma della disciplina davanti (`icon('sport-…')`, 40 punti, nel colore del testo
+  dell'accento), con un'ombra che lo stacca dalla foto. Il giorno sopra è bianco. Il tipo («Ripetute», «Lungo») scende in una
+  riga sua (`next-planned-kind`), perché il nome resti uno solo.
+- **Il test e la gara**: il titolo grande è «Test corsa», «Gara Hyrox» a 28 punti, accanto alla casella del giorno. Il nome
+  proprio («Test dei 5 km», «Hyrox Milano») scende nella riga sotto (`race-card-name`), dove la seduta ha la sua scheda. La
+  disciplina esce dalla riga piccola, che tiene l'ora e la durata.
+- **Una frase intera per disciplina** (`test.card.name.*`, `race.card.name.*`, e senza disciplina «Test» e «Gara»), non
+  «Test» più il nome: in inglese l'ordine cambia («Running test»). La palestra in un test è «Test forza», come l'ha detta
+  Luca, e non «Test palestra».
+- **Sotto la settimana** (le carte del giorno aperto nel calendario della Home) la carta resta com'era.
+
+Provato, viste rosse senza il template:
+
+- `TheDisciplineIsBigTest`: la sagoma resa davanti a «Palestra», il tipo sotto, e la carta sotto la settimana com'era.
+- `TheTestHasItsCardTest.theCardSaysIt` e `TheRaceHasItsCardTest.theCardSaysIt`: «Test corsa» e «Gara corsa» nel titolo, e il
+  nome nella riga sotto.
+
+Sul banco, a 390 e a 360, nella tavolozza dell'atleta di prova: Palestra con il manubrio, Test corsa, Gara Hyrox, nessun nome
+tagliato.
+
+**Deliberatamente non fatto.** La carta «Risultato» (il risultato di un test o di una gara da scrivere) resta com'era:
+Luca ha nominato test e gare in programma, e quella carta dice cosa scrivere, non cosa fare. Un nome lungo («Test
+camminata» a 360) va a capo invece di stringersi: è la cosa da leggere.
 
 ## 2026-11-09 (8) — Una proposta a cui l'atleta non risponde si chiude al messaggio dopo, e il coach la ripropone se serve
 

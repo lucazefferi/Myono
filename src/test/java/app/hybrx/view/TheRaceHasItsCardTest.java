@@ -57,7 +57,8 @@ class TheRaceHasItsCardTest {
                 .containsPattern("class=\"card next-planned week-plan race-card\"\\s+data-photo=\"race-run\"")
                 .contains("class=\"race-card-day\"").contains("<b>4</b>").contains(">OTT<")
                 .contains("race-card-flag").contains(">Gara<").contains("fra 1 giorno")
-                .contains(">10k Sestri Levante<").contains(">Corsa<").contains("alle 9:30").contains("~55 min")
+                .containsPattern("class=\"next-planned-title is-big\"\\s*>Gara corsa<")
+                .contains("<span class=\"race-card-name\">10k Sestri Levante</span>").contains("alle 9:30").contains("~55 min")
                 .contains("href=\"/events?edit=" + race.id() + "&amp;from=dashboard#evento\"").contains("Modifica la gara");
 
         model.put("raceCard", null);

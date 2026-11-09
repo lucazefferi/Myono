@@ -62,7 +62,10 @@ class TheTestHasItsCardTest {
 
         assertThat(card).containsPattern("class=\"card next-planned week-plan race-card test-card\"\\s+data-photo=\"run\"")
                 .contains("class=\"race-card-day\"").contains("<b>3</b>").contains(">NOV<")
-                .contains(">Test<").contains("oggi").contains(">Test dei 5 km<").contains(">Corsa<")
+                .contains(">Test<").contains("oggi")
+                .as("la disciplina grande, il nome del test sotto (09/11)")
+                .containsPattern("class=\"next-planned-title is-big\"\\s*>Test corsa<")
+                .contains("<span class=\"race-card-name\">Test dei 5 km</span>")
                 .contains("Test · 5 km cronometrati");
 
         model.put("testCard", null);

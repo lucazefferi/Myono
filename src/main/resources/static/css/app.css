@@ -17592,6 +17592,48 @@ a.card.week-plan.checkup-card { color: inherit; text-decoration: none; }
 .checkup-card .next-planned-title,
 .race-card .next-planned-title,
 .week-today .next-planned-title { font-size: .92em; }
+/* LA DISCIPLINA GRANDE (09/11, Luca, mock B: «voglio che la disciplina degli allenamenti in programma sia scritta bella grande,
+   devi girare POV e si deve vedere bene», «in minuscolo con iniziale maiuscola»). In «In programma» il nome della seduta e'
+   a 32 punti con la sagoma della disciplina davanti, nel colore del testo dell'accento; il giorno sopra e' bianco. Su test e
+   gara «Test corsa», «Gara Hyrox» a 28 (accanto c'e' la casella del giorno), e il loro nome nella riga sotto. L'ombra stacca
+   le lettere dalla foto, che sotto un nome grande arriva. Un nome lungo va a capo, non si taglia: e' la cosa da leggere. */
+.coming-up-box .week-today .next-planned-title.is-big {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 8px;
+  font-size: 32px;
+  line-height: 1.05;
+  letter-spacing: -.3px;
+  text-shadow: 0 2px 16px rgba(0, 0, 0, .75);
+}
+.coming-up-box .week-today .next-planned-title.is-big > span:last-child { min-width: 0; }
+.next-planned-title.is-big .next-planned-sport { flex: none; display: flex; color: var(--accent-text); }
+/* Nel colore dell'accento anche la sagoma generica della seduta («Altro allenamento»), che per conto suo (.ico-training) ha il
+   secondo accento. */
+.next-planned-title.is-big .next-planned-sport .ico { width: 40px; height: 40px; display: block; color: var(--accent-text); }
+.next-planned-kind { display: block; margin-top: 4px; font-size: 15.5px; color: var(--ink); }
+:root .coming-up-box .week-today .next-planned-head.is-day-only .next-planned-when {
+  color: var(--ink);
+  letter-spacing: .14em;
+  text-shadow: 0 1px 8px rgba(0, 0, 0, .8);
+}
+.coming-up-box .race-card .next-planned-title.is-big {
+  margin-top: 4px;
+  font-size: 28px;
+  line-height: 1.05;
+  letter-spacing: -.3px;
+  text-shadow: 0 2px 16px rgba(0, 0, 0, .75);
+}
+.race-card-name {
+  display: block;
+  margin-top: 4px;
+  overflow: hidden;
+  font-size: 16px;
+  color: var(--ink);
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
 /* IL TRIANGOLO NELL'ANGOLO (in basso a sinistra dal 02/11 sera, prima in alto a destra), del colore di cosa e' la carta (i
    gettoni --corner-*): «il triangolo pieno non copre il bordo esterno dell'angolo, cioe' deve rimanere un sottilissimo [filo]» - un punto dentro al bordo, con il raggio
    della carta meno due, cosi' il bordo e l'angolo tondo restano interi tutto intorno. Il `::after` e' libero: il `::before`
