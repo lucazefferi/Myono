@@ -4,6 +4,7 @@ package app.hybrx.controller;
 
 import app.hybrx.dto.RegistrationForm;
 import app.hybrx.dto.RegistrationResult;
+import app.hybrx.model.Accent;
 import app.hybrx.security.PasswordPolicy;
 import app.hybrx.service.RegistrationService;
 import app.hybrx.util.ClientIpResolver;
@@ -67,6 +68,10 @@ public class AuthController {
     @GetMapping("/login")
     public String loginPage(HttpServletRequest request, Model model) {
         chooseTheNotice(request, model);
+        // Sempre magenta e ciano, come la vetrina (Luca, 09/11: «Anche questa pagina deve avere colore vincolato magenta
+        // ciano»): la porta d'ingresso e' del marchio, non della tavolozza che il browser ricorda dall'ultima volta
+        // (ThemeAdvice.currentAccent, che qui e' scritta sopra: il gestore viene dopo i @ModelAttribute).
+        model.addAttribute("accent", Accent.DEFAULT.id());
         return "auth/login";
     }
 

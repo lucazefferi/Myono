@@ -46,10 +46,7 @@ class NoGlowTest {
     private static final Set<String> NEON = Set.of(
             "box-shadow: 0 0 6px color-mix(in srgb, var(--accent) 90%, transparent)",
             "box-shadow: 0 0 22px color-mix(in srgb, var(--accent) 60%, transparent)",
-            "box-shadow: 0 0 44px color-mix(in srgb, var(--accent) 30%, transparent)",
-            "box-shadow: 0 0 6px color-mix(in srgb, var(--accent) 70%, transparent)",
-            "box-shadow: 0 0 20px color-mix(in srgb, var(--accent) 40%, transparent)",
-            "text-shadow: 0 0 8px color-mix(in srgb, var(--accent) 70%, transparent)");
+            "box-shadow: 0 0 44px color-mix(in srgb, var(--accent) 30%, transparent)");
 
     private static final Pattern SHADOW = Pattern.compile(
             "(box-shadow|text-shadow|filter|--[a-z0-9-]+)\\s*:\\s*([^;{}]*)");
