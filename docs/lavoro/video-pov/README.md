@@ -26,7 +26,7 @@ vede l'app, né gli snodi della storia. Sotto il minuto si dovrebbe togliere un 
 qui. Va a 140 battiti esatti come la griglia dei tagli, e `canzone.sh` la mette sotto il montaggio.
 - **Parte dalla sua parte cantata**: la voce di «I got good loving for you» attacca a 54,5 s (Luca, 10/11), quattro decimi
   prima della battuta 32 (54,897 s), dove finisce la cassa dell'intro. La battuta 32 cade a 3,43 s, quando ci si alza dal
-  letto, e la canzone entra di netto a 3,03 s, subito dopo l'ultimo bip della sveglia. Sotto la sveglia nessuna musica. Prima la canzone
+  letto, e la canzone entra a 3,03 s con una sfumatura di 0,05 s, subito dopo l'ultimo bip della sveglia. Sotto la sveglia nessuna musica. Prima la canzone
   partiva dal drop, con dissolvenze di 4 battute («troppo forte», «troppo sfumata») e di un quarto di secondo, e poi aveva
   i bassi per tutto il reel (*«parte dopo il basso, quindi fa dinamicità al tutto anziché tutto il reel con basso che
   stanca»*). Provata anche la battuta 31 (53,18 s), con il drop su «Pronti a spingere»: *«non va bene, era giusto 54,9»*.
