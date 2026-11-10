@@ -25,9 +25,10 @@ vede l'app, né gli snodi della storia. Sotto il minuto si dovrebbe togliere un 
 **La canzone è «Good Love»** (Hannah Laing e RoRo, Extended Mix), comprata da Luca su Beatport il 10/11; il file non sta
 qui. Va a 140 battiti esatti come la griglia dei tagli, e `canzone.sh` la mette sotto il montaggio partendo dalla battuta
 46, così il primo drop cade a 3,43 s, quando ci si alza dal letto.
-- **Sotto la sveglia la canzone non c'è**: si apre con il drop, con una dissolvenza di un quarto di secondo (*«falla aprire
-  in concomitanza col drop, la parte prima sfumata toglila»*; prima erano 4 battute di dissolvenza, «troppo forte» e poi
-  «troppo sfumata»).
+- **La canzone entra di netto, senza dissolvenza, sulla frase «I got good loving for you»** (Luca, 10/11). La voce attacca
+  0,7 s prima del drop, nella battuta quasi muta (a 81,64 s della canzone: lo dicono le frequenze medie, quattro sillabe
+  prima che arrivino i bassi), quindi a 2,72 s del video, sulla fine della sveglia; 5 ms di raccordo contro il clic. Prima
+  c'erano dissolvenze di 4 battute («troppo forte», «troppo sfumata») e di un quarto di secondo.
 - **È 3 dB sotto**, perché è masterizzata fortissima e il limitatore la schiacciava.
 - **Poi la storia e la canzone vanno insieme**: il drop su colazione, viaggio e palestra, la pausa morbida sul ritorno a
   casa, la voce che risale sulla sera con gli investitori, la sfumatura sul cartello.
