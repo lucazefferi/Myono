@@ -406,6 +406,43 @@ class TheCoachWritesFirstTest {
     }
 
     /**
+     * Un test annullato con la sua seduta (10/11, Luca: «Test annullato coach sa e chiede perché in chat nel caso»): il coach
+     * chiede come mai, una volta, e solo se il motivo non è detto. Con lo stesso soggetto della domanda sul test saltato, che
+     * la sera non arriva anche lei.
+     */
+    @Test
+    @DisplayName("il test annullato senza motivo: «Hai annullato… come mai?», e non anche «era previsto…»")
+    void aTestCalledOffIsAskedAbout() {
+        ResultPrompt runTest = new ResultPrompt(UUID.randomUUID(), "Test dei 5 km", THURSDAY, 0, EventKind.TEST,
+                SportType.RUNNING);
+        PlannedSession run = new PlannedSession(ATHLETE);
+        run.describe(SportType.RUNNING, THURSDAY, null, null, null, null, "Test · 5 km");
+        run.skip();
+        PlannedSession gym = new PlannedSession(ATHLETE);
+        gym.describe(SportType.STRENGTH, THURSDAY, null, null, null, null, "Forza");
+
+        assertThat(CoachNudges.calledOff(List.of(runTest), List.of(run, gym))).containsExactly(runTest);
+        PlannedSession said = new PlannedSession(ATHLETE);
+        said.describe(SportType.RUNNING, THURSDAY, null, null, null, null, "Test · 5 km");
+        said.skip(app.myono.model.SkipReason.CHOSE_NOT_TO, "Ginocchio");
+        assertThat(CoachNudges.calledOff(List.of(runTest), List.of(said))).as("il motivo è detto: non si chiede").isEmpty();
+        PlannedSession open = new PlannedSession(ATHLETE);
+        open.describe(SportType.RUNNING, THURSDAY, null, null, null, null, "Test · 5 km");
+        assertThat(CoachNudges.calledOff(List.of(runTest), List.of(run, open))).as("una corsa ancora da fare").isEmpty();
+
+        CoachNudges.Facts facts = new CoachNudges.Facts(new AthleteNow(ROME, THURSDAY, LocalTime.of(19, 0)), null, null,
+                null, List.of(), null, null, List.of(), List.of(), 0, false, List.of(), null, List.of(runTest))
+                .withCalledOff(List.of(runTest));
+        List<CoachNudges.Nudge> due = CoachNudges.due(facts);
+        assertThat(due).extracting(CoachNudges.Nudge::kind).containsExactly(Kind.TEST_MISSED);
+        assertThat(due.get(0).key()).isEqualTo("nudge.testCalledOff.today");
+        assertThat(due.get(0).subject()).isEqualTo(runTest.eventId().toString());
+        assertThat(words().getMessage("nudge.testCalledOff.today", new Object[] {"Test dei 5 km"}, Locale.ITALIAN))
+                .isEqualTo("Hai annullato «Test dei 5 km» di oggi: come mai? Dimmelo qui, così lo riprogrammiamo nel momento"
+                        + " giusto.");
+    }
+
+    /**
      * Con l'apertura della giornata già scritta dal modello (09/11, {@link DayBookends}), il cibo del mattino non arriva una
      * seconda volta con la frase di Java: l'apertura parla già della seduta di oggi e di cosa assumere.
      */

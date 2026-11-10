@@ -126,11 +126,19 @@ public record DayPlan(LocalDate day, List<PlannedSessionView> sessions) {
         if (byDay == null || test == null) {
             return false;
         }
-        List<PlannedSessionView> itsSessions = byDay.getOrDefault(test.eventOn(), List.of()).stream()
-                .filter(session -> test.sport() == null || test.sport() == session.sport())
-                .toList();
-        return itsSessions.stream().anyMatch(PlannedSessionView::isSkipped)
-                && itsSessions.stream().noneMatch(PlannedSessionView::isOpen);
+        return calledOff(test.sport(), byDay.getOrDefault(test.eventOn(), List.of()), PlannedSessionView::sport,
+                PlannedSessionView::isSkipped, PlannedSessionView::isOpen);
+    }
+
+    /**
+     * La regola, una per la Home, i messaggi del coach e il suo contesto (10/11): fra le sedute del giorno del test, quelle
+     * della sua disciplina (tutte, per un test senza): almeno una saltata e nessuna da fare.
+     */
+    public static <T> boolean calledOff(app.myono.model.SportType sport, List<T> sessionsOfTheDay,
+            java.util.function.Function<T, app.myono.model.SportType> sportOf, java.util.function.Predicate<T> skipped,
+            java.util.function.Predicate<T> open) {
+        List<T> its = sessionsOfTheDay.stream().filter(one -> sport == null || sport == sportOf.apply(one)).toList();
+        return its.stream().anyMatch(skipped) && its.stream().noneMatch(open);
     }
 
     /**

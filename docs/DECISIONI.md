@@ -190,6 +190,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-11-10 (1) — Il test di forza si legge sulla sua scheda: la proposta per un dolore non dice più «non so cosa carica»
 - 2026-11-10 (2) — «Myono è occupato» non si legge più: una scrittura per riquadro alla volta, e il riquadro senza posto richiede da solo
 - 2026-11-10 (3) — Un test annullato con la sua seduta non ha più la carta in «In programma»
+- 2026-11-10 (4) — Un test annullato il coach lo sa, e chiede perché in chat se non lo sa
 - 2026-11-09 (15) — Il coach apre e chiude la giornata in chat, alle 8 e alle 20: lo scrive il modello, con tutto quello che sa
 - 2026-11-09 (16) — Una nota parla di una cosa sola e tiene la sua data; dopo un mese il coach chiede se vale ancora
 
@@ -42186,6 +42187,36 @@ al messaggio, niente senza un messaggio di oggi; l'apertura sul primo nuovo). Su
 chat si apre con il messaggio delle 9:15 a 8 punti dalla cima del riquadro e la freccia verso il fondo accesa; tutto visto, si
 apre in fondo, e la pastiglia porta il buongiorno in cima al riquadro.
 
+## 2026-11-10 (4) — Un test annullato il coach lo sa, e chiede perché in chat se non lo sa
+
+Luca, 10/11, subito dopo la carta tolta (2026-11-10 (3)): *«Test annullato coach sa e chiede perché in chat nel caso»*.
+
+**Perché.** Il coach leggeva il test dalle date segnate, e una data resta anche quando la sua seduta è annullata: per lui il
+test c'era ancora, e il giorno dopo poteva chiederne il risultato. La domanda del perché c'era solo per un test passato senza
+allenamento e senza risultato (2026-11-06 (1)), e arrivava il giorno dopo, come se l'atleta se ne fosse dimenticato.
+
+**Adesso.** La regola è quella della carta, una sola (`DayPlan.calledOff`, generica: le sedute della Home e le righe del
+calendario): la seduta della disciplina del test saltata, e nessun'altra da fare quel giorno.
+- **Il coach lo sa.** Nelle date segnate la riga del test finisce con *«— CALLED OFF: the athlete skipped its session that
+  day; it will not be done unless it is rescheduled. Do not ask for its result; if you do not know why it was called off, ask
+  once.»* (`MarkedDates.CALLED_OFF`, `AthleteEventService.forThePrompt`): una lettura delle sedute dei giorni dei test, e
+  solo se fra le date ce n'è uno.
+- **E chiede perché, una volta, con una frase di Java** (`CoachNudges`, `nudge.testCalledOff`, «Hai annullato «Test dei 5 km»
+  di oggi: come mai? Dimmelo qui, così lo riprogrammiamo nel momento giusto.»), per un test dei sette giorni passati o dei sei
+  che vengono (si può annullare anche la corsa di domani). **Solo se il motivo non è detto**: una seduta saltata con la scelta
+  del motivo o con due parole lo dice già, e il coach lo legge da lì. Il soggetto è quello della domanda sul test saltato
+  (`TEST_MISSED`, l'id della data): delle due domande ne arriva una sola, mai tutte e due.
+- **Annullato dal coach in chat, non si chiede.** L'annullo del coach non scrive un motivo, e il giorno dopo arrivava «come
+  mai?» su quello che l'atleta gli aveva appena detto: il «Sì» che toglie la seduta segna fatta la domanda sul test di quel
+  giorno e di quella disciplina (`AthleteEventService.calledOffInChat`, nel registro dei messaggi del coach).
+
+**Non ancora.** La proposta per un dolore legge ancora le date, e un test annullato lo può contare fra le cose della
+settimana; e la frase non propone un giorno nuovo, lo chiede: riprogrammare lo fa il coach se l'atleta risponde.
+
+Provato, viste rosse: `TheCoachWritesFirstTest.aTestCalledOffIsAskedAbout` (la regola, la domanda e la sua frase) e
+`TheCoachReadsTheRaceAndItsRunTest.aTestCalledOffSaysSo` (la riga, e un test con la seduta da fare che non la porta),
+`aTestCalledOffInChatIsNotAskedAbout` e `CoachOperationsTest.cancelSessionIsTwoTurnAndReversible` (l'annullo in chat).
+
 ## 2026-11-10 (3) — Un test annullato con la sua seduta non ha più la carta in «In programma»
 
 Luca, 10/11 alle 14:41, con la Home: *«Test corsa è stato annullato ma rimane la card in programma»* - nella striscia la corsa
@@ -42199,7 +42230,8 @@ sua riga nella testata (`DayPlan.testCalledOff`, dalle sedute del giorno con que
 in programma la seduta (entro i tre giorni), il test torna da solo. Un test senza nessuna seduta quel giorno resta: non c'è
 niente di annullato.
 
-**Non ancora.** Il coach e la proposta per un dolore leggono le date, e un test annullato così lo vedono ancora; il risultato
+**Non ancora.** Il coach e la proposta per un dolore leggono le date, e un test annullato così lo vedono ancora (il coach
+non più dal 2026-11-10 (4)); il risultato
 da scrivere il giorno dopo lo chiede il giro dei messaggi solo per un test con il suo allenamento (2026-11-06 (1)), quindi non
 arriva. Se serve che sparisca anche lì, la strada è la stessa regola letta da loro.
 

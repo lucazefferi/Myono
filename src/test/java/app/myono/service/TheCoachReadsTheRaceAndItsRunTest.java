@@ -6,6 +6,7 @@ import static org.mockito.ArgumentMatchers.anyList;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
@@ -24,8 +25,11 @@ import app.myono.dto.RaceRun;
 import app.myono.dto.ResultView;
 import app.myono.model.AthleteEvent;
 import app.myono.model.EventKind;
+import app.myono.model.PlannedSession;
 import app.myono.model.SportType;
 import app.myono.repository.AthleteEventRepository;
+import app.myono.repository.CoachNudgeRepository;
+import app.myono.repository.PlannedSessionRepository;
 
 /**
  * Il coach sa com'è andata una gara già corsa: il risultato scritto e la corsa che l'orologio ha registrato per
@@ -45,8 +49,10 @@ class TheCoachReadsTheRaceAndItsRunTest {
     private final AthleteClock clock = mock(AthleteClock.class);
     private final AthleteResultService results = mock(AthleteResultService.class);
     private final RaceRuns raceRuns = mock(RaceRuns.class);
+    private final PlannedSessionRepository sessions = mock(PlannedSessionRepository.class);
+    private final CoachNudgeRepository asked = mock(CoachNudgeRepository.class);
     private final AthleteEventService service =
-            new AthleteEventService(repository, clock, mock(DashboardService.class), results, raceRuns);
+            new AthleteEventService(repository, clock, mock(DashboardService.class), results, raceRuns, sessions, asked);
 
     private void marked(AthleteEvent... events) {
         when(repository.findByUserIdAndEventOnBetweenOrderByEventOnAsc(eq(ATHLETE), any(), any()))
@@ -61,6 +67,51 @@ class TheCoachReadsTheRaceAndItsRunTest {
     private static ActivitySummary theWatchsHalf(LocalDate on) {
         return new ActivitySummary(UUID.randomUUID(), on.atTime(9, 31).atZone(ROME).toInstant(), "RUNNING", null,
                 6_120, 21_100.0, 290.0, 158, 176, null, 86, 280, null, "STRAVA", null, null, 410, 120.0);
+    }
+
+    /**
+     * Un test annullato con la sua seduta il coach lo sa (10/11, Luca: «Test annullato coach sa e chiede perché in chat nel
+     * caso»): la riga della data lo dice, così non ne chiede il risultato e, se non sa il motivo, lo chiede una volta.
+     */
+    @Test
+    @DisplayName("un test annullato con la sua seduta lo dice al coach; uno con la seduta da fare no")
+    void aTestCalledOffSaysSo() {
+        AthleteEvent test = new AthleteEvent(ATHLETE, TODAY, EventKind.TEST, "Test dei 5 km", null, SportType.RUNNING);
+        AthleteEvent next = new AthleteEvent(ATHLETE, TODAY.plusDays(3), EventKind.TEST, "Test di forza", null,
+                SportType.STRENGTH);
+        marked(test, next);
+        when(results.byEvent(eq(ATHLETE), anyList())).thenReturn(Map.of());
+        when(raceRuns.forRaces(eq(ATHLETE), anyList())).thenReturn(Map.of());
+        PlannedSession run = new PlannedSession(ATHLETE);
+        run.describe(SportType.RUNNING, TODAY, null, null, null, null, "Test · 5 km");
+        run.skip();
+        PlannedSession gym = new PlannedSession(ATHLETE);
+        gym.describe(SportType.STRENGTH, TODAY.plusDays(3), null, null, null, null, "Test di forza");
+        when(sessions.between(ATHLETE, TODAY, TODAY.plusDays(3))).thenReturn(List.of(run, gym));
+
+        List<String> lines = service.forThePrompt(ATHLETE, TODAY, ROME).lines();
+
+        assertThat(lines.get(0)).contains("\"Test dei 5 km\"").contains(MarkedDates.CALLED_OFF);
+        assertThat(lines.get(1)).as("la seduta del test di forza è ancora da fare").doesNotContain("CALLED OFF");
+    }
+
+    /**
+     * Annullata dal coach in chat, la seduta del test non porta il «come mai?» il giorno dopo: il motivo è nella chat (10/11).
+     * La domanda si segna fatta per il test della stessa disciplina, e per uno di un'altra no.
+     */
+    @Test
+    @DisplayName("un test annullato in chat non si chiede: la domanda si segna fatta, solo per il test della disciplina")
+    void aTestCalledOffInChatIsNotAskedAbout() {
+        AthleteEvent run = new AthleteEvent(ATHLETE, TODAY, EventKind.TEST, "Test dei 5 km", null, SportType.RUNNING);
+        AthleteEvent swim = new AthleteEvent(ATHLETE, TODAY, EventKind.TEST, "Test dei 400", null, SportType.SWIMMING);
+        when(repository.findByUserIdAndEventOnBetweenOrderByEventOnAsc(ATHLETE, TODAY, TODAY))
+                .thenReturn(List.of(run, swim, race(TODAY, "Mezza")));
+
+        service.calledOffInChat(ATHLETE, SportType.RUNNING, TODAY);
+
+        verify(asked).claim(ATHLETE, CoachNudges.Kind.TEST_MISSED.name(), run.getId().toString());
+        verify(asked, never()).claim(eq(ATHLETE), any(), eq(swim.getId().toString()));
+        verify(asked, times(1)).claim(any(), any(), any());
     }
 
     @Test
