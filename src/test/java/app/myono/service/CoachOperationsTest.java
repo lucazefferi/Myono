@@ -353,6 +353,7 @@ class CoachOperationsTest {
         assertThat(applied).containsEntry("status", "applied").containsEntry("action", "session_cancelled");
         verify(planned).skip(athlete, gym);
         verify(planned, never()).remove(any(), any());
+        verify(events).calledOffInChat(athlete, SportType.STRENGTH, TODAY);
     }
 
     /**

@@ -55,6 +55,13 @@ final class MarkedDates {
             + " goals) was for this day and is settled by how it went; it is not a goal they still have. Speak of it in the"
             + " past tense.";
 
+    /**
+     * Un test annullato con la sua seduta (10/11, Luca: «Test annullato coach sa e chiede perché»): la data resta, e il coach
+     * deve sapere che non si fa, e non chiederne il risultato.
+     */
+    static final String CALLED_OFF = " — CALLED OFF: the athlete skipped its session that day; it will not be done unless it"
+            + " is rescheduled. Do not ask for its result; if you do not know why it was called off, ask once.";
+
     /** L'ultima riga del blocco, con la gara verso cui l'allenamento punta adesso: contata da Java, non cercata dal modello. */
     static final String NEXT_RACE = "- NEXT RACE AHEAD: ";
 

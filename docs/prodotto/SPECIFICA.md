@@ -717,6 +717,9 @@ informativo senza vendor lock-in.
 > **[v4.531] (2026-11-10)** **Il buongiorno e la buonanotte non si perdono nella chat**: una pastiglia accanto a «Chiedi a
 > Myono» porta all'ultimo messaggio della giornata di oggi, e con dei messaggi nuovi la chat si apre sul primo di loro invece
 > che in fondo (`docs/DECISIONI.md`, 2026-11-10 (5)).
+> **[v4.530] (2026-11-10)** **Un test annullato il coach lo sa**: lo legge accanto alla data, non ne chiede il risultato,
+> e se il motivo non è detto lo chiede una volta in chat («Hai annullato «…» di oggi: come mai?») (`docs/DECISIONI.md`,
+> 2026-11-10 (4)).
 > **[v4.529] (2026-11-10)** **Un test annullato con la sua seduta non ha più la carta in «In programma»**: la data resta in
 > calendario e torna con la seduta (`docs/DECISIONI.md`, 2026-11-10 (3)).
 > **[v4.528] (2026-11-10)** **I consigli della Home non dicono più «Myono è occupato»**: un riquadro si scrive una volta alla

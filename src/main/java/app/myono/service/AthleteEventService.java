@@ -7,9 +7,12 @@ import java.time.LocalDate;
 import java.time.ZoneId;
 import java.time.temporal.ChronoUnit;
 import java.util.List;
+import java.util.HashSet;
 import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
 
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -19,8 +22,11 @@ import app.myono.dto.RaceRun;
 import app.myono.dto.ResultView;
 import app.myono.model.AthleteEvent;
 import app.myono.model.EventKind;
+import app.myono.model.PlannedSession;
 import app.myono.model.SportType;
 import app.myono.repository.AthleteEventRepository;
+import app.myono.repository.CoachNudgeRepository;
+import app.myono.repository.PlannedSessionRepository;
 
 /**
  * Le date che l'atleta ha segnato, e cosa il coach deve saperne.
@@ -62,9 +68,25 @@ public class AthleteEventService {
     private final DashboardService dashboard;
     private final AthleteResultService results;
     private final RaceRuns raceRuns;
+    private final PlannedSessionRepository sessions;
+    private final CoachNudgeRepository asked;
 
+    /** Senza le sedute del calendario: per le prove che non guardano i test annullati. */
     public AthleteEventService(AthleteEventRepository events, AthleteClock clock,
             DashboardService dashboard, AthleteResultService results, RaceRuns raceRuns) {
+        this(events, clock, dashboard, results, raceRuns, null, null);
+    }
+
+    /**
+     * Con le sedute del calendario, per dire al coach quali test sono annullati con la loro seduta, e il registro dei suoi
+     * messaggi, per non chiedere perché di un test annullato in chat (10/11).
+     */
+    @Autowired
+    public AthleteEventService(AthleteEventRepository events, AthleteClock clock,
+            DashboardService dashboard, AthleteResultService results, RaceRuns raceRuns,
+            PlannedSessionRepository sessions, CoachNudgeRepository asked) {
+        this.sessions = sessions;
+        this.asked = asked;
         this.events = events;
         this.clock = clock;
         this.dashboard = dashboard;
@@ -408,12 +430,15 @@ public class AthleteEventService {
     public MarkedDates.Window forThePrompt(UUID userId, LocalDate today, ZoneId zone) {
         List<AthleteEvent> marked = events.findByUserIdAndEventOnBetweenOrderByEventOnAsc(
                 userId, today.minusDays(DAYS_BEHIND), today.plusDays(DAYS_AHEAD));
+        // I test annullati con la loro seduta (10/11, Luca: «Test annullato coach sa»): una lettura delle sedute dei giorni dei
+        // test, e solo se ce n'è uno.
+        Set<UUID> calledOff = calledOff(userId, marked);
         List<AthleteEvent> raced = marked.stream()
                 .filter(event -> event.getKind().canHaveAResult() && !event.getEventOn().isAfter(today))
                 .toList();
         Map<UUID, ResultView> resultOf = Map.of();
         Map<UUID, RaceRun> runOf = Map.of();
-        java.util.Set<UUID> run = java.util.Set.of();
+        Set<UUID> run = Set.of();
         if (!raced.isEmpty()) {
             resultOf = results.byEvent(userId, raced.stream().map(AthleteEvent::getId).toList());
             Map<UUID, ResultView> written = resultOf;
@@ -435,6 +460,8 @@ public class AthleteEventService {
             }
             if (run.contains(event.getId())) {
                 line.append(MarkedDates.SETTLED);
+            } else if (calledOff.contains(event.getId())) {
+                line.append(MarkedDates.CALLED_OFF);
             }
             lines.add(line.toString());
             if (event.getKind().canHaveAResult()) {
@@ -457,15 +484,15 @@ public class AthleteEventService {
      * quando fra le date non c'è una gara già arrivata.
      */
     @Transactional(readOnly = true)
-    public java.util.Set<UUID> racesRun(UUID userId, List<AthleteEventView> marked, LocalDate today) {
+    public Set<UUID> racesRun(UUID userId, List<AthleteEventView> marked, LocalDate today) {
         if (marked == null || marked.isEmpty()) {
-            return java.util.Set.of();
+            return Set.of();
         }
         List<AthleteEventView> arrived = marked.stream()
                 .filter(event -> event.kind() != null && event.kind().canHaveAResult() && !event.eventOn().isAfter(today))
                 .toList();
         if (arrived.isEmpty()) {
-            return java.util.Set.of();
+            return Set.of();
         }
         return raceRuns.forRaces(userId, arrived).entrySet().stream()
                 .filter(race -> race.getValue().linked() != null)
@@ -581,6 +608,41 @@ public class AthleteEventService {
     }
 
     /**
+     * La seduta annullata dal coach in chat era quella di un test (10/11): la domanda «come mai?» su quel test si segna come
+     * fatta, perché il motivo l'atleta l'ha appena detto al coach, o il coach gliel'ha chiesto lì
+     * ({@code CoachNudges}, il motivo {@code TEST_MISSED} con l'id della data per soggetto).
+     */
+    public void calledOffInChat(UUID userId, SportType sport, LocalDate day) {
+        if (asked == null || userId == null || day == null) {
+            return;
+        }
+        events.findByUserIdAndEventOnBetweenOrderByEventOnAsc(userId, day, day).stream()
+                .filter(event -> event.getKind() == EventKind.TEST)
+                .filter(event -> event.getSport() == null || event.getSport() == sport)
+                .forEach(test -> asked.claim(userId, CoachNudges.Kind.TEST_MISSED.name(), test.getId().toString()));
+    }
+
+    /** Dei test segnati, quelli annullati con la loro seduta ({@link app.myono.dto.DayPlan#calledOff DayPlan.calledOff}). */
+    private Set<UUID> calledOff(UUID userId, List<AthleteEvent> marked) {
+        List<AthleteEvent> tests = marked.stream().filter(event -> event.getKind() == EventKind.TEST).toList();
+        if (sessions == null || tests.isEmpty()) {
+            return Set.of();
+        }
+        LocalDate from = tests.get(0).getEventOn();
+        LocalDate to = tests.get(tests.size() - 1).getEventOn();
+        List<PlannedSession> rows = sessions.between(userId, from, to);
+        Set<UUID> off = new HashSet<>();
+        for (AthleteEvent test : tests) {
+            List<PlannedSession> ofTheDay = rows.stream()
+                    .filter(row -> test.getEventOn().equals(row.getPlannedOn())).toList();
+            if (CoachNudges.isCalledOff(test.getSport(), ofTheDay)) {
+                off.add(test.getId());
+            }
+        }
+        return off;
+    }
+
+    /**
      * I test che seguono le loro sedute (06/11, Davide: «va solo lo spostamento delle icone degli allenamenti che doppiano i test
      * e non quello dei test»): la seduta della disciplina di un test, spostata dall'agenda, è il test, e la data «Test» del suo
      * giorno va con lei. Solo la data: il nome, la nota e la disciplina restano. Un test di un'altra disciplina resta dov'è.
@@ -593,7 +655,7 @@ public class AthleteEventService {
             return 0;
         }
         int moved = 0;
-        java.util.Set<UUID> done = new java.util.HashSet<>();
+        Set<UUID> done = new HashSet<>();
         for (PlannedSessionService.Moved one : moves) {
             if (one.from() == null || one.to() == null || one.sport() == null) {
                 continue;
