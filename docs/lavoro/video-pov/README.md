@@ -25,7 +25,8 @@ vede l'app, né gli snodi della storia. Sotto il minuto si dovrebbe togliere un 
 **La canzone è «Good Love»** (Hannah Laing e RoRo, Extended Mix), comprata da Luca su Beatport il 10/11; il file non sta
 qui. Va a 140 battiti esatti come la griglia dei tagli, e `canzone.sh` la mette sotto il montaggio partendo dalla battuta
 46: il primo drop cade a 3,43 s, quando ci si alza dal letto, e la sveglia suona sulla battuta di quasi silenzio che lo
-precede. La canzone entra in dissolvenza quadratica da zero (al drop è piano, piena a 6,9 s: *«inizia troppo forte»*) ed è
+precede. La canzone entra in dissolvenza lineare da zero (al drop è a metà, piena a 6,9 s: *«inizia troppo forte»*, poi con la
+quadratica *«troppo sfumata»*) ed è
 3 dB sotto, perché è masterizzata fortissima e il limitatore la schiacciava. Poi la storia e la canzone vanno insieme: il drop su colazione, viaggio e palestra, la pausa morbida sul ritorno a
 casa, la voce che risale sulla sera con gli investitori, la sfumatura sul cartello. La sveglia si prende dal montaggio senza canzone: presa dal video con la musica generata, sotto «Good Love» finiva anche
 quella.
