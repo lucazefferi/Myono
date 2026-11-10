@@ -7,8 +7,7 @@ sessione si cancella. Qui ci sono lo script e la ricetta di ogni blocco, per rif
 
 ## A che punto è
 
-Il montaggio è finito (10/11): 1 minuto e 16 secondi, con la sola sveglia come audio; la canzone la mette Luca
-(*«metteremo quella che voglio io»*).
+Il montaggio è finito (10/11): 1 minuto e 16 secondi, con la sveglia e «Good Love» (sotto).
 
 | Blocco | Durata | Cosa c'è di particolare |
 |---|---|---|
@@ -23,9 +22,15 @@ clip per momento), una ripetizione di lat machine, il pranzo, «E ora…»; da 1
 vede l'app, né gli snodi della storia. Sotto il minuto si dovrebbe togliere un pezzo intero di giornata, e il gancio
 («tutto in un giorno») non reggerebbe più.
 
-**La musica generata** (`musica.py`: hard dance a 140 battiti in fa minore, sulla griglia dei tagli, senza diritti) è stata
-provata e scartata da Luca. `unisci.sh` unisce i blocchi e la mette sotto; per la versione senza musica basta tenere
-l'audio del montaggio (la sola sveglia).
+**La canzone è «Good Love»** (Hannah Laing e RoRo, Extended Mix), comprata da Luca su Beatport il 10/11; il file non sta
+qui. Va a 140 battiti esatti come la griglia dei tagli, e `canzone.sh` la mette sotto il montaggio partendo dalla battuta
+46: il primo drop cade a 3,43 s, quando ci si alza dal letto, e la sveglia suona sulla battuta di quasi silenzio che lo
+precede. Poi la storia e la canzone vanno insieme: il drop su colazione, viaggio e palestra, la pausa morbida sul ritorno a
+casa, la voce che risale sulla sera con gli investitori, la sfumatura sul cartello. Sotto la sveglia la canzone sta a -9 dB.
+Il limitatore di ffmpeg va usato con `level=false`: di serie rialza tutto a 0 dB, e il primo mix usciva saturo.
+
+**La musica generata** (`musica.py`: hard dance a 140 battiti in fa minore, senza diritti) è stata provata e scartata da
+Luca. `unisci.sh` unisce i blocchi e la mette sotto.
 
 **Le dissolvenze e il finale stanno già nei blocchi** (`opzioni.json`), e toccano solo l'immagine: le scritte restano sopra,
 nitide (Luca, 10/11: *«Alla prossima lascialo sopra la dissolvenza, idem il titolo della clip 1-01»*).

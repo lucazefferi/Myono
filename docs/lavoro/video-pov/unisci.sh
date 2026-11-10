@@ -18,7 +18,7 @@ echo "durate dei blocchi:$DURATE"
 ffmpeg -v error -y -f concat -safe 0 -i unico/elenco.txt -c copy -movflags +faststart "unico/Myono POV - montaggio senza canzone.mp4"
 python3 -I script/musica.py musica/musica.wav $DURATE $(cat musica/offset5.txt)
 ffmpeg -v error -y -i "unico/Myono POV - montaggio senza canzone.mp4" -vn -ac 1 -ar 48000 musica/sveglia.wav
-ffmpeg -v error -y -i musica/musica.wav -i musica/sveglia.wav -filter_complex "[0:a]volume=0.85[m];[1:a]volume=1.0[s];[m][s]amix=inputs=2:normalize=0:duration=first,alimiter=limit=0.89:attack=5:release=50[a]" -map "[a]" -ar 48000 musica/mix.wav
+ffmpeg -v error -y -i musica/musica.wav -i musica/sveglia.wav -filter_complex "[0:a]volume=0.85[m];[1:a]volume=1.0[s];[m][s]amix=inputs=2:normalize=0:duration=first,alimiter=limit=0.89:attack=5:release=50:level=false[a]" -map "[a]" -ar 48000 musica/mix.wav
 IN="unico/Myono POV - montaggio senza canzone.mp4"
 ffmpeg -v error -y -i "$IN" -vf fps=30 -c:v libx264 -b:v 2150k -preset slow -pass 1 -passlogfile unico/.p -an -f mp4 /dev/null
 ffmpeg -v error -y -i "$IN" -i musica/mix.wav -map 0:v -map 1:a -vf fps=30 -c:v libx264 -b:v 2150k -maxrate 3500k -bufsize 6000k -preset slow -pass 2 -passlogfile unico/.p -pix_fmt yuv420p -c:a aac -b:a 160k -shortest -movflags +faststart "unico/Myono POV - con musica (leggero).mp4"
