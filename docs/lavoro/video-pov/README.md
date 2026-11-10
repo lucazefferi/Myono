@@ -24,13 +24,13 @@ vede l'app, né gli snodi della storia. Sotto il minuto si dovrebbe togliere un 
 
 **La canzone è «Good Love»** (Hannah Laing e RoRo, Extended Mix), comprata da Luca su Beatport il 10/11; il file non sta
 qui. Va a 140 battiti esatti come la griglia dei tagli, e `canzone.sh` la mette sotto il montaggio.
-- **Parte dalla sua parte cantata**: «I got good loving for you» comincia alla battuta 31 (53,18 s; Luca: *«intorno a 53 e
-  qualcosa»*; nella versione di Spotify è a 0:00) ed entra di netto a 3,43 s, quando ci si alza dal letto. Sotto la sveglia
-  nessuna musica. Prima la canzone partiva dal drop, con dissolvenze di 4 battute («troppo forte», «troppo sfumata») e di un
-  quarto di secondo, e poi aveva i bassi per tutto il reel (*«parte dopo il basso, quindi fa dinamicità al tutto anziché
-  tutto il reel con basso che stanca»*).
-- **Il drop arriva in palestra**, 17 battute dopo, a 32,57 s, sul taglio di «Pronti a spingere». Per farlo coincidere, l'ultima
-  clip del blocco 2 (2-11) e la prima della palestra (3-01) sono più corte di un mezzo battito.
+- **Parte dalla sua parte cantata**: la battuta 32 (54,897 s), dove finisce la cassa dell'intro e comincia «I got good
+  loving for you», entra di netto a 3,43 s, quando ci si alza dal letto. Sotto la sveglia nessuna musica. Prima la canzone
+  partiva dal drop, con dissolvenze di 4 battute («troppo forte», «troppo sfumata») e di un quarto di secondo, e poi aveva
+  i bassi per tutto il reel (*«parte dopo il basso, quindi fa dinamicità al tutto anziché tutto il reel con basso che
+  stanca»*). Provata anche la battuta 31 (53,18 s), con il drop su «Pronti a spingere»: *«non va bene, era giusto 54,9»*.
+- **Il drop arriva in palestra**, 16 battute dopo, a 30,86 s, sul primo taglio del blocco 3. Per farlo coincidere, l'ultima
+  clip del blocco 2 (2-11) è più corta di un mezzo battito.
 - **È 3 dB sotto**, perché è masterizzata fortissima e il limitatore la schiacciava.
 - **Poi la storia e la canzone vanno insieme**: la parte cantata su risveglio, colazione e viaggio, il drop dalla palestra
   alla sera, e sul cartello comincia la pausa morbida, che sfuma.
