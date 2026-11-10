@@ -125,7 +125,27 @@ def rendi(base, righe, uscita, finale, inizi=None):
     for i, (f, d, n, g) in enumerate(righe):
         lento = max(1.0, g / d)
         da = inizi[i] if inizi else 0.0
-        catena = (f'[{i}:v]trim=start={da:.5f}:duration={d:.5f},setpts=PTS-STARTPTS,'
+        # Gli effetti di una clip (opzioni.json, «effetti»): «zoom» [cx, cy, volte] ingrandisce attorno a un punto
+        # (il telefono che mostra i macro, Luca 10/11), «nitido» ne alza la definizione, «ferma» tiene l'ultimo
+        # fotogramma per quei secondi, «lento» la rallenta (0,8 = all'80%).
+        eff = opzioni.get('effetti', {}).get(f.stem, {})
+        ferma = eff.get('ferma', 0)
+        lento_eff = eff.get('lento', 1)
+        sorgente = (d - ferma) * lento_eff          # quanti secondi della clip si prendono
+        extra = ''
+        if lento_eff != 1:
+            # Il rallentatore (Luca, 10/11: la palestra «troppo veloce e nevrotica»): le ripetizioni all'80%.
+            extra += f'setpts=PTS/{lento_eff},'
+        if eff.get('zoom'):
+            cx, cy, z = eff['zoom']
+            w, h = 1080 / z, 1920 / z
+            extra += f'crop={w:.0f}:{h:.0f}:{cx - w / 2:.0f}:{cy - h / 2:.0f},scale=1080:1920:flags=lanczos,'
+        if eff.get('nitido'):
+            # Piu' definizione solo su questa clip («aumenta la definizione solo per quell'istante», Luca 10/11).
+            extra += f'unsharp=7:7:{eff["nitido"]}:7:7:0.0,'
+        if ferma:
+            extra += f'tpad=stop_mode=clone:stop_duration={ferma:.5f},'
+        catena = (f'[{i}:v]trim=start={da:.5f}:duration={sorgente:.5f},setpts=PTS-STARTPTS,{extra}'
                   f'setpts={lento:.5f}*PTS,trim=duration={g:.5f},setpts=PTS-STARTPTS,fps=50,'
                   f'scale=1080:1920:force_original_aspect_ratio=increase,crop=1080:1920,setsar=1')
         if i == 0 and opzioni.get('nero_all_inizio'):
@@ -249,6 +269,8 @@ def sveglia(dove, totale, gruppi=4):
         w.setnchannels(1); w.setsampwidth(2); w.setframerate(sr)
         w.writeframes((np.clip(audio, -1, 1) * 32767).astype('<i2').tobytes())
 
+EFFETTI = {}
+
 def nome(base):
     """«Blocco 1 - colazione e programma»: il nome dei file che Luca riceve, che sul telefono arrivano tutti insieme."""
     f = base / 'nome.txt'
@@ -264,6 +286,9 @@ def main(cartella):
         voci = [n.strip() for n in ordine.read_text().split() if n.strip()]
     else:
         voci = [f.stem for f in sorted((base / 'clip').glob('*.mov'))]
+    global EFFETTI
+    EFFETTI = (json.loads((base / 'opzioni.json').read_text()).get('effetti', {})
+               if (base / 'opzioni.json').exists() else {})
     righe, inizi = [], []
     for v in voci:
         nome_clip, _, tratto = v.partition('@')
@@ -271,6 +296,8 @@ def main(cartella):
         tutta = durata(f)
         da, a = (float(x) for x in tratto.split('-')) if tratto else (0.0, tutta)
         d = min(a, tutta) - da
+        d /= EFFETTI.get(nome_clip, {}).get('lento', 1)      # il rallentatore allunga la clip
+        d += EFFETTI.get(nome_clip, {}).get('ferma', 0)      # e cosi' il fermo immagine
         n, g = griglia(d)
         righe.append((f, d, n, g))
         inizi.append(da)

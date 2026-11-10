@@ -7,13 +7,15 @@ sessione si cancella. Qui ci sono lo script e la ricetta di ogni blocco, per rif
 
 ## A che punto è
 
-| Blocco | Stato |
-|---|---|
-| 1 - colazione e programma | finito (18,9 s), apre dal nero con la sveglia |
-| 2 - vestiti e viaggio | finito (19,5 s) |
-| 3 - palestra | da girare (10/11) |
-| 4 - pranzo lavoro | finito (18,0 s) |
-| 5 - investitori e casa | finito (21,9 s), chiude nel nero con il cartello; le persone inquadrate hanno dato il consenso (Luca, 10/11) |
+I cinque blocchi sono finiti (10/11), in tutto 1 minuto e 33 secondi:
+
+| Blocco | Durata | Cosa c'è di particolare |
+|---|---|---|
+| 1 - colazione e programma | 20,4 s | apre dal nero con la sveglia; la foto al piatto (1-09) e il risultato dei macro (1-10) ingrandito 2,2 volte, più definito e fermo 0,8 s sull'ultimo fotogramma; il check-up rigirato (1-11) |
+| 2 - vestiti e viaggio | 17,6 s | l'armadio (2-04) accorciato a 2 s |
+| 3 - palestra | 16,7 s | girato il 10/11; le ripetizioni al rallentatore (lat machine e bicipiti all'80%, leg extension al 90%, il telefono e l'uscita all'85%) perché era «troppo veloce e nevrotico» |
+| 4 - pranzo lavoro | 18,0 s | la macchina accorciata |
+| 5 - investitori e casa | 21,9 s | chiude nel nero con il cartello; le persone inquadrate hanno dato il consenso (Luca, 10/11) |
 
 **Il montaggio finale** incolla i blocchi in ordine, 1-2-3-4-5, e mette sotto a tutto la canzone: «Good Love» di Hannah
 Laing e RoRo, la versione originale a 140 battiti.
@@ -65,6 +67,9 @@ Decise clip per clip con Luca:
   - Le emoji sono quelle a colori di Noto: sull'iPhone si vedono nel disegno di Apple.
   - Una scritta che vale per più clip resta ferma sul cambio di clip.
   - Una frase che continua la precedente comincia minuscola («e poi» / «pranzo proteico»).
+- **Gli effetti su una clip** (`opzioni.json`, «effetti»): «zoom» [cx, cy, volte] ingrandisce attorno a un punto, «nitido»
+  alza la definizione, «ferma» tiene l'ultimo fotogramma, «lento» rallenta (0,8 = all'80%). Servono a far leggere lo
+  schermo del telefono e a dare respiro alle ripetizioni.
 - **Le anteprime** (720p, con il numero della clip in alto a sinistra) e le copertine numerate si chiamano con il nome del
   blocco. Ogni volta si mandano tutte, non solo quella in corso (Luca: *«Manda sempre tutte le anteprime già fatte»*).
 - **Il blocco finito**, senza numeri, sta sotto i 28 MB: il limite dei file nell'app è 30 MB, e se la macchina si

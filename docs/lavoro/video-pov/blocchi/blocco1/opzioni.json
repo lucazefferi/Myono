@@ -1,1 +1,17 @@
-{"nero_all_inizio": 1.2857, "sveglia": {"gruppi": 4}}
+{
+ "nero_all_inizio": 1.2857,
+ "sveglia": {
+  "gruppi": 4
+ },
+ "effetti": {
+  "1-10": {
+   "zoom": [
+    525,
+    660,
+    2.2
+   ],
+   "nitido": 1.2,
+   "ferma": 0.8
+  }
+ }
+}
