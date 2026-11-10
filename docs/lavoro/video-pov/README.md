@@ -9,10 +9,10 @@ sessione si cancella. Qui ci sono lo script e la ricetta di ogni blocco, per rif
 
 | Blocco | Stato |
 |---|---|
-| 1 - colazione e programma | finito (23,1 s), apre dal nero |
+| 1 - colazione e programma | finito (18,9 s), apre dal nero con la sveglia |
 | 2 - vestiti e viaggio | finito (19,5 s) |
 | 3 - palestra | da girare (10/11) |
-| 4 - pranzo lavoro | finito (19,7 s) |
+| 4 - pranzo lavoro | finito (18,0 s) |
 | 5 - investitori e casa | finito (21,9 s), chiude nel nero con il cartello; le persone inquadrate hanno dato il consenso (Luca, 10/11) |
 
 **Il montaggio finale** incolla i blocchi in ordine, 1-2-3-4-5, e mette sotto a tutto la canzone: «Good Love» di Hannah
@@ -20,12 +20,13 @@ Laing e RoRo, la versione originale a 140 battiti.
 
 **La sveglia sta già nel blocco 1** (Luca, 10/11: *«suono della sveglia nella 1-01, contestuale alla dissolvenza»*): un
 «bip-bip-bip-bip» da comodino generato dallo script (niente diritti), quattro bip in un battito e un battito di pausa, per due
-battute dal primo fotogramma; picco a circa -6 dBFS. È l'unico audio dei blocchi: quello delle clip non entra mai.
+battute dal primo fotogramma; picco a circa -10 dBFS (Luca: *«abbassala un po', poi regoliamo tutto assieme alla
+canzone»*). È l'unico audio dei blocchi: quello delle clip non entra mai.
 
-**Le proposte di taglio (10/11), da approvare.** Luca: *«crea anteprime coi tagli che consigli [...] forse solo la macchina si
-può accorciare»*. Sono in `blocchi/blocco1t` e `blocchi/blocco4t`, accanto ai blocchi salvati, che restano com'erano:
-- **1-01:** da 9,6 a 5,1 s. Restano il letto con la sveglia (0-2,57 s) e il momento in cui ci si alza (7,15-9,72 s); salta
-  il buio in mezzo. Il gancio del POV resta a schermo più di 5 s.
+**I tagli (10/11), approvati.** Luca: *«crea anteprime coi tagli che consigli [...] forse solo la macchina si può
+accorciare»*, poi *«mi sembra vada tutto bene»*. Solo dove la durata non serviva al racconto:
+- **1-01:** da 9,6 a 5,4 s. Restano il letto con la sveglia (0-2,79 s, un mezzo battito in più perché il titolo è lungo) e il
+  momento in cui ci si alza (7,15-9,72 s); salta il buio in mezzo.
 - **La macchina nel blocco 4:** la 4-08 (la Lanterna) e la 4-09 (l'arrivo) da 2,6 a 1,7 s. La 4-06 e la 4-07 non si
   toccano: la loro scritta lunga ha bisogno di tutti e 4 i secondi.
 

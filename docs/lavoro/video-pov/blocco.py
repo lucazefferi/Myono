@@ -236,7 +236,7 @@ def sveglia(dove, totale, gruppi=4):
     t = np.arange(int(sr * 0.075)) / sr
     bip = np.sin(2 * np.pi * 2048 * t) + 0.3 * np.sin(2 * np.pi * 3 * 2048 * t) + 0.15 * np.sin(2 * np.pi * 5 * 2048 * t)
     rampa = np.minimum(1, np.minimum(t, t[::-1]) / 0.005)
-    bip = bip * rampa / 1.45 * 10 ** (-8 / 20)        # picco intorno a -6 dBFS: a -13 sul telefono si sentiva poco
+    bip = bip * rampa / 1.45 * 10 ** (-12 / 20)       # picco intorno a -11 dBFS (Luca: «abbassala un po'»); il resto con la canzone
     audio = np.zeros(int(sr * totale) + 1)
     for g in range(gruppi):
         for k in range(4):
