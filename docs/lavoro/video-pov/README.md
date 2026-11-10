@@ -82,3 +82,18 @@ INTER_DIR=<cartella package/files di @fontsource/inter 5.1.0> python3 -I blocco.
 Servono `ffmpeg`, Pillow e il carattere Noto Color Emoji; per il cartello, Jost (`@fontsource/jost` 5.1.0, la cartella
 in `JOST_DIR`) e il logo `../logo-myono/ufficiale/myono-rosa-4000.png` (in `LOGO`). Le clip devono stare sotto i 30 MB: dall'iPhone, il comando
 rapido «Codifica file multimediale» a 1920×1080 le riduce senza cambiarne la durata.
+
+## Lo spot «atleta ibrido» (10/11)
+
+Lo spot di 19 s girato prima del cambio di nome (576×1024, con il cartello finale di «Hybrx» e la data del 30 novembre), rifatto
+nel marchio con `spot.py`. Luca: *«una versione solo con dissolvenza a nero finale con logo e copy [...] del carosello, e
+una uguale con l'aggiunta delle scritte con colori e font e risoluzione migliore»*.
+- **Il girato** si porta a 1080×1920, con un filo di definizione e i colori ripresi, e si taglia a 13,2 s, dove lo spot
+  vecchio comincia ad andare verso il cartello Hybrx. La musica resta e sfuma alla fine.
+- **Il finale** (tutte e due le versioni): dissolvenza al nero e il cartello che entra da destra con le parole dell'ultima
+  slide del carosello: il logo, «— BETA PRIVATA LIMITATA (50 POSTI) —», «Scrivi “BETA” nei commenti.», «Ti invieremo il
+  link di accesso in DM.». In tutto 16,8 s.
+- **Le scritte** (versione B) sono le tre dello spot, rifatte a 1080 in Jost 600, bianche, con le parole chiave nella
+  sfumatura magenta-viola-ciano, e un velo scuro leggero dietro, come nel POV: «Sei un *atleta ibrido*.» in basso;
+  «ALLENAMENTO · ALIMENTAZIONE · RECUPERO» e «*Myono* è il tuo coach con AI integrata.» sul telefono; «Il piano costruito
+  *per te*.» sulla corsa. Il nome ora ha la maiuscola: nello spot vecchio era «myono».
