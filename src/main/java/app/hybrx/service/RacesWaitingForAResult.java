@@ -1,5 +1,6 @@
 package app.hybrx.service;
 
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.UUID;
@@ -9,6 +10,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import app.hybrx.dto.AthleteNow;
 import app.hybrx.dto.ResultPrompt;
+import app.hybrx.model.EventKind;
 import app.hybrx.repository.AthleteResultRepository;
 
 /**
@@ -79,7 +81,18 @@ public class RacesWaitingForAResult {
     @Transactional(readOnly = true)
     public List<ResultPrompt> todaysTests(UUID userId, AthleteNow now) {
         return results.finishedWithoutAResult(userId, now.today(), now.today()).stream()
-                .filter(event -> event.getKind() == app.hybrx.model.EventKind.TEST && now.today().equals(event.getEventOn()))
+                .filter(event -> event.getKind() == EventKind.TEST && now.today().equals(event.getEventOn()))
+                .map(event -> ResultPrompt.of(event, now.today())).toList();
+    }
+
+    /**
+     * I test senza risultato da {@code from} ai prossimi sei giorni (10/11): fra loro il coach cerca quelli annullati con la
+     * loro seduta, per chiedere perché ({@code CoachNudges.calledOff}). Una query.
+     */
+    @Transactional(readOnly = true)
+    public List<ResultPrompt> testsAround(UUID userId, AthleteNow now, LocalDate from) {
+        return results.finishedWithoutAResult(userId, from, now.today().plusDays(6)).stream()
+                .filter(event -> event.getKind() == EventKind.TEST)
                 .map(event -> ResultPrompt.of(event, now.today())).toList();
     }
 
@@ -93,7 +106,7 @@ public class RacesWaitingForAResult {
     public java.util.Set<UUID> testsWithTheirWorkout(UUID userId, AthleteNow now) {
         List<app.hybrx.dto.AthleteEventView> tests = results.finishedWithoutAResult(userId,
                 now.today().minusDays(DAYS_TO_ASK), now.today()).stream()
-                .filter(event -> event.getKind() == app.hybrx.model.EventKind.TEST)
+                .filter(event -> event.getKind() == EventKind.TEST)
                 .map(event -> app.hybrx.dto.AthleteEventView.of(event, now.today())).toList();
         if (tests.isEmpty()) {
             return java.util.Set.of();

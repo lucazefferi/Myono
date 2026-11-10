@@ -913,10 +913,15 @@ public class CoachOperations {
 
         switch (payload.op() == null ? "" : payload.op()) {
             case "CANCEL" -> {
-                if (payload.sessionId() == null || find(changeable, payload.sessionId()) == null) {
+                PlannedSessionView cancelled = payload.sessionId() == null ? null : find(changeable, payload.sessionId());
+                if (cancelled == null) {
                     return Map.of("status", "not_applied", "reason", "session_no_longer_available");
                 }
                 String refused = planned.skip(userId, payload.sessionId());
+                if (refused == null) {
+                    // Annullata in chat: del test di quel giorno il coach non chiede più «come mai?» (10/11).
+                    events.calledOffInChat(userId, cancelled.sport(), cancelled.plannedOn());
+                }
                 return refused == null ? Map.of("status", "applied", "action", "session_cancelled")
                         : Map.of("status", "not_applied", "reason", refused);
             }

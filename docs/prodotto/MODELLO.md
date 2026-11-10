@@ -51,7 +51,7 @@ tengono, e l'atleta legge solo la riga che ne scrive Java (`docs/DECISIONI.md`, 
 
 **Dal 05/11 il coach scrive anche da solo, ma non con il modello** (`CoachNudges`): la proposta di un dolore o dei DOMS che
 aspetta in «Hybrx propone», il risultato di un test fatto (con il suo allenamento), la domanda del perché per un test saltato
-(dal 06/11), una notte corta, il cibo del mattino di un giorno con una seduta, il pasto
+(dal 06/11) o annullato con la sua seduta senza un motivo detto e non in chat (dal 10/11, una domanda sola per test), una notte corta, il cibo del mattino di un giorno con una seduta, il pasto
 non registrato dopo le 13, dal 07/11 «Quanto hai spinto?» per un allenamento delle 48 ore che non lo dice, e fino al 30/11 l'annuncio che da oggi il coach scrive in chat, sono frasi di Java (`nudge.*`), scritte come righe del coach nella conversazione, una volta per
 motivo. Non costano niente e non passano dai controlli delle risposte, perché non le scrive il modello; se l'atleta risponde,
 la domanda va al modello come ogni altra, e quella riga è nella storia che legge (`docs/DECISIONI.md`, 2026-11-05 (14)).
@@ -844,6 +844,9 @@ home e chi scrive un piano - la riga di una gara o di un test già corsi (un gio
 finisce con *«— DONE: any target written for this race (in its note, in their notes or in their goals) was for this day and
 is settled by how it went; it is not a goal they still have. Speak of it in the past tense.»*, e l'ultima riga dice la prossima
 gara, contata da Java: *«- NEXT RACE AHEAD: RACE (RUNNING) "…" on …, in N day(s)»* o *«none marked in the next 180 days»*.
+**E un test annullato con la sua seduta lo dice (10/11)**: la riga finisce con *«— CALLED OFF: the athlete skipped its session
+that day; it will not be done unless it is rescheduled. Do not ask for its result; if you do not know why it was called off,
+ask once.»* (`MarkedDates.CALLED_OFF`, la regola della carta in Home; `docs/DECISIONI.md` 2026-11-10 (4)).
 **Gli obiettivi sono un blocco solo per i tre coach** (`GoalsAndRaces`, «THE ATHLETE'S GOALS»: erano tre copie, e la chat
 diceva «every recommendation must serve these»): accanto a un obiettivo di gara (5 km, 10 km, mezza, maratona, ultra, Hyrox,
 OCR) la prossima gara della sua disciplina, o l'ultima già corsa con il DONE e la frase che il suo obiettivo è chiuso, o che

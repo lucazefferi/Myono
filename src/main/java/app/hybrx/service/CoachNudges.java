@@ -21,10 +21,12 @@ import org.springframework.transaction.annotation.Transactional;
 
 import app.hybrx.dto.AthleteNow;
 import app.hybrx.dto.DailyCheckInView;
+import app.hybrx.dto.DayPlan;
 import app.hybrx.dto.ResultPrompt;
 import app.hybrx.model.AppSection;
 import app.hybrx.model.PlannedSession;
 import app.hybrx.model.PlannedStatus;
+import app.hybrx.model.SportType;
 import app.hybrx.repository.CoachNudgeRepository;
 import app.hybrx.repository.NutritionEntryRepository;
 import app.hybrx.repository.PlannedSessionRepository;
@@ -246,11 +248,27 @@ public class CoachNudges {
     public record Facts(AthleteNow now, String painLine, String painSubject, String domsLine, List<ResultPrompt> tests,
             Integer nightMinutes, Integer sleepQuality, List<String> today, List<String> tomorrow, long mealsToday,
             boolean logsMeals, List<String> announcements, String name, List<ResultPrompt> missedTests,
-            Map<UUID, String> liftsRead, EffortAsk.Card effort, Home home) {
+            Map<UUID, String> liftsRead, EffortAsk.Card effort, Home home, List<ResultPrompt> calledOff) {
 
         public Facts {
             liftsRead = liftsRead == null ? Map.of() : Map.copyOf(liftsRead);
             home = home == null ? Home.NONE : home;
+            calledOff = calledOff == null ? List.of() : List.copyOf(calledOff);
+        }
+
+        /** Senza test annullati (le prove di prima del 10/11). */
+        public Facts(AthleteNow now, String painLine, String painSubject, String domsLine, List<ResultPrompt> tests,
+                Integer nightMinutes, Integer sleepQuality, List<String> today, List<String> tomorrow, long mealsToday,
+                boolean logsMeals, List<String> announcements, String name, List<ResultPrompt> missedTests,
+                Map<UUID, String> liftsRead, EffortAsk.Card effort, Home home) {
+            this(now, painLine, painSubject, domsLine, tests, nightMinutes, sleepQuality, today, tomorrow, mealsToday,
+                    logsMeals, announcements, name, missedTests, liftsRead, effort, home, List.of());
+        }
+
+        /** Gli stessi fatti, con i test annullati con la loro seduta e senza un motivo (10/11). */
+        public Facts withCalledOff(List<ResultPrompt> tests) {
+            return new Facts(now, painLine, painSubject, domsLine, this.tests, nightMinutes, sleepQuality, today, tomorrow,
+                    mealsToday, logsMeals, announcements, name, missedTests, liftsRead, effort, home, tests);
         }
 
         /** Senza le carte della Home (le prove che non le guardano). */
@@ -265,7 +283,7 @@ public class CoachNudges {
         /** Gli stessi fatti, con le carte della Home. */
         public Facts withHome(Home cards) {
             return new Facts(now, painLine, painSubject, domsLine, tests, nightMinutes, sleepQuality, today, tomorrow,
-                    mealsToday, logsMeals, announcements, name, missedTests, liftsRead, effort, cards);
+                    mealsToday, logsMeals, announcements, name, missedTests, liftsRead, effort, cards, calledOff);
         }
 
         /** Senza alzate lette. */
@@ -385,7 +403,21 @@ public class CoachNudges {
                                 List.of(test.title(), lifts), List.of(), test.eventId()));
             }
         }
+        // Un test annullato con la sua seduta, e senza un motivo detto (10/11, Luca: «Test annullato coach sa e chiede perché
+        // in chat nel caso»): il coach chiede come mai, una volta. Lo stesso motivo e lo stesso soggetto del test saltato,
+        // così la sera non arriva anche quella domanda.
+        java.util.Set<UUID> askedWhy = new java.util.HashSet<>();
+        for (ResultPrompt test : facts.calledOff()) {
+            boolean ofToday = today.equals(test.eventOn());
+            askedWhy.add(test.eventId());
+            due.add(new Nudge(Kind.TEST_MISSED, test.eventId().toString(),
+                    ofToday ? "nudge.testCalledOff.today" : "nudge.testCalledOff",
+                    ofToday ? List.of(test.title()) : List.of(test.title(), test.eventOn()), List.of()));
+        }
         for (ResultPrompt test : facts.missedTests()) {
+            if (askedWhy.contains(test.eventId())) {
+                continue;
+            }
             // Se l'ha fatto senza registrarlo, il risultato si scrive da qui (06/11, Davide: «Collegamento e inserimento
             // risultati test»).
             boolean ofToday = today.equals(test.eventOn());
@@ -491,6 +523,34 @@ public class CoachNudges {
         return List.copyOf(missing.values());
     }
 
+    /**
+     * I test annullati con la loro seduta, di cui il coach chiede perché (10/11): quel giorno c'è una seduta della sua
+     * disciplina (di qualunque, per un test senza), nessuna ancora da fare, e quelle saltate non dicono il motivo - né la
+     * scelta né le parole. Con il motivo detto il coach lo sa già, e non chiede.
+     */
+    static List<ResultPrompt> calledOff(List<ResultPrompt> tests, List<PlannedSession> sessions) {
+        List<ResultPrompt> off = new ArrayList<>();
+        for (ResultPrompt test : tests) {
+            if (test.eventOn() == null) {
+                continue;
+            }
+            List<PlannedSession> ofTheDay = sessions.stream().filter(one -> test.eventOn().equals(one.getPlannedOn())).toList();
+            boolean said = ofTheDay.stream().anyMatch(one -> one.getStatus() == PlannedStatus.SKIPPED
+                    && (test.sport() == null || test.sport() == one.getSport())
+                    && (one.getSkipReason() != null || (one.getSkipNote() != null && !one.getSkipNote().isBlank())));
+            if (!said && isCalledOff(test.sport(), ofTheDay)) {
+                off.add(test);
+            }
+        }
+        return List.copyOf(off);
+    }
+
+    /** La regola di {@link DayPlan#calledOff}, sulle righe del calendario. */
+    static boolean isCalledOff(SportType sport, List<PlannedSession> ofTheDay) {
+        return DayPlan.calledOff(sport, ofTheDay, PlannedSession::getSport,
+                one -> one.getStatus() == PlannedStatus.SKIPPED, one -> one.getStatus() == PlannedStatus.PLANNED);
+    }
+
     /** Gli argomenti della frase: un giorno si dice con il giorno della settimana e del mese («mercoledì 4»). */
     private static Object[] wordsFor(List<Object> args, Locale locale) {
         return args.stream().map(arg -> arg instanceof LocalDate day
@@ -539,13 +599,21 @@ public class CoachNudges {
             announcements.add(ANNOUNCED_AGAIN_SUBJECT);
             announcements.add(DOT_TEST_SUBJECT);
         }
+        // I test annullati con la loro seduta (10/11): dei giorni passati senza risultato e della settimana. Una lettura delle
+        // sedute di quei giorni, e solo se c'è un test.
+        List<ResultPrompt> around = results.testsAround(userId, now, today.minusDays(7));
+        List<ResultPrompt> calledOff = around.isEmpty() ? List.of()
+                : calledOff(around, sessions.between(userId, around.stream().map(ResultPrompt::eventOn)
+                        .filter(java.util.Objects::nonNull).min(java.util.Comparator.naturalOrder()).orElse(today),
+                        around.stream().map(ResultPrompt::eventOn).filter(java.util.Objects::nonNull)
+                                .max(java.util.Comparator.naturalOrder()).orElse(today)));
         return new Facts(now, painAdded == null ? null : painAdded.line(),
                 painAdded == null ? null : painAdded.area().name() + ":" + painAdded.side().name(), doms, asked,
                 night, quality, titles(planned, today, locale), titles(planned, today.plusDays(1), locale), mealsToday,
                 logs, announcements, account == null ? null : account.getDisplayName(), missed,
                 liftsRead(userId, asked, locale),
                 efforts == null ? null : efforts.waiting(userId, now, List.of(), locale).orElse(null),
-                homeOf(userId, now).planning(plannedToday(userId, today, planned, locale)));
+                homeOf(userId, now).planning(plannedToday(userId, today, planned, locale))).withCalledOff(calledOff);
     }
 
     /** Pesata, orari e sedute del piano: le stesse letture della Home (08/11). Senza i servizi, nessuna carta. */

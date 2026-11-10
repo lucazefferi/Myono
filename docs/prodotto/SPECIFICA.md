@@ -714,6 +714,9 @@ informativo senza vendor lock-in.
 > **[v4.427] (2026-11-04)** **«Riorganizza la settimana» sposta anche i test segnati** che la richiesta nomina («test corsa
 > sabato»): l'anteprima li mostra con l'orologio dei test, e «Applica» sposta la data, con la seduta del test se c'è. Fino ad
 > allora si spostavano solo le sedute, e il test restava dov'era in Home e nel calendario (`docs/DECISIONI.md`, 2026-11-04 (29)).
+> **[v4.530] (2026-11-10)** **Un test annullato il coach lo sa**: lo legge accanto alla data, non ne chiede il risultato,
+> e se il motivo non è detto lo chiede una volta in chat («Hai annullato «…» di oggi: come mai?») (`docs/DECISIONI.md`,
+> 2026-11-10 (4)).
 > **[v4.529] (2026-11-10)** **Un test annullato con la sua seduta non ha più la carta in «In programma»**: la data resta in
 > calendario e torna con la seduta (`docs/DECISIONI.md`, 2026-11-10 (3)).
 > **[v4.528] (2026-11-10)** **I consigli della Home non dicono più «Myono è occupato»**: un riquadro si scrive una volta alla
