@@ -4159,6 +4159,70 @@ window.hybrxDito = (function () {
     showJump(false);
   }
 
+  /*
+    Dove si apre la chat (10/11, Luca: «con chat corta ogni nuovo messaggio lo manda indietro e si perdono anche io non li
+    avevo visti»): sul primo messaggio del coach che non si e' ancora visto («Nuovo», `is-new`), con il suo inizio in cima al
+    riquadro, e non in fondo, dove il buongiorno delle 8 era gia' tre messaggi sopra. Se tutti i nuovi stanno nel riquadro,
+    in fondo come prima. Senza nuovi, in fondo.
+  */
+  function firstNew() {
+    var t = thread();
+    return t ? t.querySelector('.bubble.is-new') : null;
+  }
+
+  function toStart() {
+    var el = scroller();
+    var first = firstNew();
+    if (!el || !first || !inRiquadro(el)) {
+      toBottom(false);
+      return;
+    }
+    el.scrollTo({ top: Math.max(0, Math.min(distanceFromTop(el, first) - 8, el.scrollHeight - el.clientHeight)),
+      behavior: 'instant' });
+    showJump(!endIsVisible());
+  }
+
+  /* Quanto sta un messaggio sotto la cima del contenuto del riquadro, misurato e non da offsetTop (che conta dal genitore). */
+  function distanceFromTop(el, node) {
+    return node.getBoundingClientRect().top - el.getBoundingClientRect().top + el.scrollTop;
+  }
+
+  /*
+    Il primo gesto ferma le correzioni: al 'load' la chat si rimette al primo nuovo (i caratteri e le foto la allungano), ma
+    non sotto a un dito che sta gia' leggendo.
+  */
+  var mossa = false;
+  ['pointerdown', 'wheel', 'keydown'].forEach(function (type) {
+    document.addEventListener(type, function () { mossa = true; }, { passive: true, capture: true });
+  });
+
+  /*
+    La pastiglia del messaggio della giornata, in cima (chat/index.html): un'ancora vera, che senza script porta da sola al
+    messaggio. Con lo script il riquadro scorre piano, e non la pagina, e il messaggio batte una volta quando arriva.
+  */
+  document.addEventListener('click', function (event) {
+    var mark = event.target.closest && event.target.closest('[data-chat-day-mark]');
+    if (!mark) {
+      return;
+    }
+    var anchor = document.getElementById('giornata');
+    var el = scroller();
+    if (!anchor || !inRiquadro(el)) {
+      return;
+    }
+    event.preventDefault();
+    var bubble = anchor.closest('.bubble');
+    var lento = window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth';
+    el.scrollTo({ top: Math.max(0, distanceFromTop(el, anchor) - 8), behavior: lento });
+    if (bubble) {
+      bubble.classList.remove('is-reached');
+      window.setTimeout(function () {
+        bubble.classList.add('is-reached');
+        bubble.addEventListener('animationend', function () { bubble.classList.remove('is-reached'); }, { once: true });
+      }, lento === 'smooth' ? 360 : 0);
+    }
+  });
+
   function showJump(visible) {
     var button = jumpButton();
     if (button) {
@@ -4209,15 +4273,17 @@ window.hybrxDito = (function () {
     was tried. The second pass at 'load' costs nothing and lands it exactly.
   */
   document.addEventListener('DOMContentLoaded', function () {
+    mossa = false;
     misura();
-    toBottom(false);
+    toStart();
     watch();
   });
-  // Arrivando alla chat senza ricaricare: in fondo anche li', come a un caricamento.
+  // Arrivando alla chat senza ricaricare: dallo stesso punto di un caricamento, il primo nuovo o il fondo.
   window.hybrxPagina.quando(function () {
     if (thread()) {
+      mossa = false;
       misura();
-      toBottom(false);
+      toStart();
       watch();
     } else {
       misura();
@@ -4226,6 +4292,12 @@ window.hybrxDito = (function () {
 
   window.addEventListener('load', function () {
     misura();
+    if (firstNew()) {
+      if (!mossa) {
+        toStart();
+      }
+      return;
+    }
     if (endIsVisible()) {
       return;
     }

@@ -18,6 +18,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.event.TransactionalEventListener;
 
 import app.hybrx.dto.AthleteNow;
+import app.hybrx.model.ChatMessage;
 import app.hybrx.repository.CoachNudgeRepository;
 import app.hybrx.repository.UserActivitySummaryRepository;
 
@@ -87,7 +88,7 @@ public class DayBookends {
 
     /** Quale dei tre messaggi, con il suo motivo in {@code coach_nudges}, il nome nel registro e le sue regole. */
     enum Moment {
-        OPENING(CoachNudges.Kind.DAY_OPEN, "day-open", """
+        OPENING(CoachNudges.Kind.DAY_OPEN, ChatMessage.OfTheDay.OPENING, "day-open", """
                 You are the athlete's coach, writing them the good-morning message in the chat, on your own, at eight in the
                 morning: nobody asked. One message of 60 to 120 words, in flowing prose - no lists, no headings, no bold.
                 Begin with a short greeting and exactly one emoji that fits the morning they are having; no other emoji.
@@ -102,7 +103,7 @@ public class DayBookends {
                 a push before a key session when they are fresh. Never invent a fact, a session, a feeling or a number.
                 If the context has QUESTION TO ASK TODAY, ask it once, in your own words, as part of the message: it is
                 about something they told you weeks ago. Never say it was a note, never when they said it."""),
-        CLOSING(CoachNudges.Kind.DAY_CLOSE, "day-close", """
+        CLOSING(CoachNudges.Kind.DAY_CLOSE, ChatMessage.OfTheDay.CLOSING, "day-close", """
                 You are the athlete's coach, writing them the closing message of the day in the chat, on your own, at eight
                 in the evening: nobody asked. One message of 60 to 120 words, in flowing prose - no lists, no headings, no
                 bold. Exactly one emoji, the one that fits how the day went; no other emoji.
@@ -115,7 +116,7 @@ public class DayBookends {
                 calories, protein, carbohydrates.
                 Let the mood follow the day they had: warm after a good one, plain and constructive after a hard or missed
                 one. Never invent a fact, a session, a feeling or a number."""),
-        CHECKUP(CoachNudges.Kind.CHECKUP_REPLY, "day-checkup", """
+        CHECKUP(CoachNudges.Kind.CHECKUP_REPLY, ChatMessage.OfTheDay.CHECKUP, "day-checkup", """
                 You are the athlete's coach. This morning you already wrote them good morning in the chat; they have just
                 sent today's check-up. Write a short message of 40 to 90 words, in flowing prose - no greeting, no lists, no
                 bold, at most one emoji. Answer what they reported - sleep, fatigue, soreness and where, pain, stress,
@@ -124,11 +125,14 @@ public class DayBookends {
                 diagnosis. Never invent a fact, a session, a feeling or a number.""");
 
         final CoachNudges.Kind kind;
+        /** Il segno sul messaggio, che la chat richiama in cima (10/11). */
+        final ChatMessage.OfTheDay mark;
         final String feature;
         final String rules;
 
-        Moment(CoachNudges.Kind kind, String feature, String rules) {
+        Moment(CoachNudges.Kind kind, ChatMessage.OfTheDay mark, String feature, String rules) {
             this.kind = kind;
+            this.mark = mark;
             this.feature = feature;
             this.rules = rules;
         }
@@ -207,7 +211,7 @@ public class DayBookends {
             }
             Optional<String> text = coach.writeForTheChat(userId, moment.feature, rulesFor(userId, moment), context);
             if (text.isPresent() && !text.get().isBlank()) {
-                chat.fromTheCoach(userId, text.get().strip(), List.of(), null);
+                chat.fromTheCoach(userId, text.get().strip(), List.of(), null, moment.mark);
                 written = true;
             }
         } finally {

@@ -157,6 +157,7 @@ public class ChatHistoryService {
                 fromCoach ? message.lookedAt() : null,
                 fromCoach ? context : null,
                 fromCoach ? message.eventToEdit() : null,
-                fromCoach ? message.resultFor() : null);
+                fromCoach ? message.resultFor() : null,
+                fromCoach ? message.ofTheDay() : null);
     }
 }

@@ -24,6 +24,17 @@
          chat [...] Chiedi a Myono mettilo più piccolo in alto a destra»): lo spazio va alla conversazione, che app.js misura
          da quello che resta (--chat-box-h). */-->
     <header class="page-top chat-top">
+        <!--/* Il messaggio della giornata, richiamato nello spazio a sinistra (10/11, Luca: «i messaggi buongiorno e buonanotte
+             sono buoni il problema è che con chat corta ogni nuovo messaggio lo manda indietro e si perdono»). Un'ancora vera:
+             senza script il riquadro scorre da solo al messaggio; con lo script scorre piano e il messaggio batte (app.js). */-->
+        <a class="chat-day-mark" th:if="${dayMessage != null}" href="#giornata" data-chat-day-mark
+           th:with="which=${dayMessage.ofTheDay()}"
+           th:attr="aria-label=#{${'chat.day.go.' + which.name()}(${when.format(dayMessage.createdAt(), 'HH:mm')})}">
+            <span th:replace="~{fragments/icons :: icon(${which.icon()})}"></span>
+            <span th:text="#{${'chat.day.' + which.name()}}">Buongiorno</span>
+            <time th:datetime="${dayMessage.createdAt()}"
+                  th:text="${when.format(dayMessage.createdAt(), 'HH:mm')}">08:00</time>
+        </a>
         <h1 class="page-title" th:text="#{chat.heading}">Ask Myono</h1>
     </header>
 

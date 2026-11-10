@@ -3981,8 +3981,9 @@ label.session-keep {
 .chat-shell { max-width: 860px; }
 /* «Chiedi a Myono» piccolo, in alto a destra (09/11, Luca): una riga di 15 punti invece del titolo da 31 e della riga sotto,
    e lo spazio va alla conversazione. */
-.page-top.chat-top { display: flex; justify-content: flex-end; margin: 0 0 8px; }
+.page-top.chat-top { display: flex; align-items: center; gap: 8px; margin: 0 0 8px; }
 .page-top.chat-top .page-title {
+  margin-left: auto;
   font-family: var(--cond);
   font-size: 13px;
   font-weight: 400;
@@ -3990,6 +3991,41 @@ label.session-keep {
   line-height: 1.2;
   text-transform: uppercase;
   color: var(--mut);
+}
+/* Il messaggio della giornata richiamato nello spazio a sinistra (10/11, Luca: «con chat corta ogni nuovo messaggio lo manda
+   indietro e si perdono»): una pastiglia nei colori del fumetto del coach, il segno e l'ora, che porta al messaggio. Disegnata
+   da 28, presa da 44 (il ::after), come ogni comando piccolo. */
+.chat-day-mark {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 28px;
+  padding: 0 8px;
+  border: 1px solid color-mix(in srgb, var(--accent) 26%, transparent);
+  border-radius: 999px;
+  background: var(--accent-soft);
+  color: var(--accent-text);
+  font-family: var(--cond);
+  font-size: 13px;
+  letter-spacing: 1.2px;
+  line-height: 1;
+  text-transform: uppercase;
+  text-decoration: none;
+  white-space: nowrap;
+}
+/* Una pastiglia e non una parola: niente sottolineatura al passaggio o dopo il tocco (a:hover la mette a ogni collegamento). */
+a.chat-day-mark:hover, a.chat-day-mark:focus { text-decoration: none; }
+.chat-day-mark::after { content: ""; position: absolute; inset: -8px -4px; }
+.chat-day-mark .ico { width: 16px; height: 16px; display: block; }
+.chat-day-mark time { color: var(--mut); }
+/* Dove porta: un punto in cima al messaggio, con l'aria sopra perché non arrivi appiccicato al bordo del riquadro. */
+.chat-day-anchor { display: block; height: 0; scroll-margin-top: 8px; }
+/* E il messaggio raggiunto batte una volta, come un tocco (app.js): solo scale, e con «riduci movimento» niente. */
+.bubble.is-reached { animation: bubble-reached var(--motion-big) var(--ease-snap); }
+@keyframes bubble-reached { 50% { scale: 1.03; } }
+@media (prefers-reduced-motion: reduce) {
+  .bubble.is-reached { animation: none; }
 }
 /* The bar has to move with it or the wordmark sits in the middle of the page above content that
    starts at the edge. :has on the body because nav.top is the layout's, outside this main. */

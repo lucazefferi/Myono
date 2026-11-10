@@ -140,6 +140,43 @@ public class ChatMessage {
         this.links = links == null || links.isBlank() ? mark : links + "," + mark;
     }
 
+    /**
+     * Quale messaggio della giornata è questo (10/11): il buongiorno, la buonanotte o la risposta al check-up, scritti dal
+     * coach da solo ({@code DayBookends}). La chat li richiama in cima, perché ogni messaggio nuovo li spinge in su (Luca: «con
+     * chat corta ogni nuovo messaggio lo manda indietro e si perdono»).
+     */
+    public enum OfTheDay {
+        OPENING("sun"), CLOSING("moon"), CHECKUP("check");
+
+        private final String icon;
+
+        OfTheDay(String icon) {
+            this.icon = icon;
+        }
+
+        /** La sagoma della pastiglia, da {@code fragments/icons}. */
+        public String icon() {
+            return icon;
+        }
+    }
+
+    /** Il segno del messaggio della giornata, accanto alle sezioni: lo scrive solo il server. */
+    private static final String DAY_LINK = "DAY:";
+
+    /** Segna questo messaggio come uno della giornata. */
+    public void markOfTheDay(OfTheDay which) {
+        if (which == null) {
+            return;
+        }
+        String mark = DAY_LINK + which.name();
+        this.links = links == null || links.isBlank() ? mark : links + "," + mark;
+    }
+
+    /** Quale messaggio della giornata è, o null. */
+    public OfTheDay ofTheDay() {
+        return markedAs(DAY_LINK, OfTheDay::valueOf);
+    }
+
     /** Il test di cui il bottone sotto questo messaggio apre il risultato, o null. */
     public UUID resultFor() {
         return marked(RESULT_LINK);
@@ -151,13 +188,18 @@ public class ChatMessage {
     }
 
     private UUID marked(String prefix) {
+        return markedAs(prefix, UUID::fromString);
+    }
+
+    /** Il primo segno del server con quel prefisso in {@link #links}, letto; null se non c'è o non si legge. */
+    private <T> T markedAs(String prefix, java.util.function.Function<String, T> read) {
         if (links == null) {
             return null;
         }
         return Arrays.stream(links.split(",")).map(String::strip).filter(part -> part.startsWith(prefix))
                 .map(part -> {
                     try {
-                        return UUID.fromString(part.substring(prefix.length()));
+                        return read.apply(part.substring(prefix.length()));
                     } catch (IllegalArgumentException unreadable) {
                         return null;
                     }

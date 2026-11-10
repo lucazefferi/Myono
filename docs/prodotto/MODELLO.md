@@ -69,6 +69,9 @@ di `OneShotCoach`: `HOW_HYBRX_DECIDES`, `HEALTH_BOUNDARY`, `CoachTopicPolicy.scr
 testo trattenuto non si scrive. Si paga nella corsia del servizio (`docs/prodotto/LIMITI.md`), solo per chi è attivo negli
 ultimi sette giorni. Con l'apertura scritta, i messaggi del mattino di Java che dice già (il programma di oggi, il cibo del
 mattino, la notte corta, la pesata) non arrivano; senza, arrivano come prima (`docs/DECISIONI.md`, 2026-11-09 (15)).
+Dal 10/11 il server segna ognuno dei tre messaggi sulla sua riga (`ChatMessage.OfTheDay`), e la chat richiama l'ultimo di oggi con
+una pastiglia in cima, perché i messaggi dopo lo spingevano fuori vista (`docs/DECISIONI.md` 2026-11-10 (5)): il testo resta
+quello del modello, il segno no.
 
 **Dal 01/11 i commenti dicono che una seduta da cambiare la ricalibra l'app, il giorno della seduta** (Luca: *«Deve SEMPRE
 ricordare all'utente che il giorno della scheda sarà l'app a dirgli come ricalibrare l'allenamento»*, dopo un «fai adattare il

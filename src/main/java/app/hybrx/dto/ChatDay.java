@@ -50,6 +50,24 @@ public record ChatDay(LocalDate date, List<ChatMessageView> messages) {
         return days;
     }
 
+    /**
+     * L'ultimo messaggio della giornata di oggi - il buongiorno, la buonanotte o la risposta al check-up -, o null (10/11). La
+     * chat lo richiama con una pastiglia in cima: ogni messaggio nuovo lo spinge in su, e si perdeva (Luca: «con chat corta
+     * ogni nuovo messaggio lo manda indietro e si perdono anche io non li avevo visti»).
+     */
+    public static ChatMessageView lastOfToday(List<ChatDay> days) {
+        if (days == null || days.isEmpty() || !days.get(days.size() - 1).isToday()) {
+            return null;
+        }
+        ChatMessageView last = null;
+        for (ChatMessageView message : days.get(days.size() - 1).messages()) {
+            if (message.fromCoach() && message.ofTheDay() != null) {
+                last = message;
+            }
+        }
+        return last;
+    }
+
     /** True when these messages are from today, which the separator says in words. */
     public boolean isToday() {
         return date.equals(LocalDate.now(ZONE));

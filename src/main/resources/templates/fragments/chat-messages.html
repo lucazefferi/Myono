@@ -62,6 +62,10 @@
              th:classappend="${newSince != null and message.fromCoach() and message.createdAt().isAfter(newSince)} ? 'is-new'"
              th:attr="id=${dayState.last and messageState.last} ? 'chat-ultimo' : null">
 
+            <!--/* Dove porta la pastiglia del messaggio della giornata, in cima alla chat (10/11). Un elemento suo, perché l'ultimo
+                 messaggio ha già l'id del ritorno senza script. */-->
+            <span class="chat-day-anchor" id="giornata" th:if="${dayMessage != null and message == dayMessage}"></span>
+
             <!--/* The time costs nothing to show: createdAt is already loaded, already in
                  memory and already used to group the thread by day. Only the hour and
                  minute - the day is on the separator above, repeating it in every

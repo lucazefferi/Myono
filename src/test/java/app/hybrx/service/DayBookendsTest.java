@@ -93,7 +93,8 @@ class DayBookendsTest {
         assertThat(bookends.writeDueFor(ATHLETE)).isTrue();
         assertThat(bookends.writeDueFor(ATHLETE)).isFalse();
 
-        verify(chat).fromTheCoach(ATHLETE, "Buongiorno! ☀️ Visto che il ginocchio è ancora a 4…", List.of(), null);
+        verify(chat).fromTheCoach(ATHLETE, "Buongiorno! ☀️ Visto che il ginocchio è ancora a 4…", List.of(), null,
+                app.hybrx.model.ChatMessage.OfTheDay.OPENING);
         verify(coach, org.mockito.Mockito.times(1)).writeForTheChat(any(), anyString(), anyString(), anyString());
         verify(claims, never()).release(any(), anyString(), anyString());
     }
@@ -108,7 +109,7 @@ class DayBookendsTest {
         assertThat(bookends.writeDueFor(ATHLETE)).isFalse();
 
         verify(claims).release(ATHLETE, "DAY_CLOSE", "2026-11-09");
-        verify(chat, never()).fromTheCoach(any(), anyString(), any(), any());
+        verify(chat, never()).fromTheCoach(any(), anyString(), any(), any(), any());
     }
 
     @Test
@@ -153,7 +154,8 @@ class DayBookendsTest {
         at(9, 30);
         when(claims.taken(ATHLETE, "DAY_OPEN", "2026-11-09")).thenReturn(true);
         bookends.onCheckUp(saved);
-        verify(chat).fromTheCoach(ATHLETE, "Dato che hai dormito poco, oggi le ripetute a ritmo medio.", List.of(), null);
+        verify(chat).fromTheCoach(ATHLETE, "Dato che hai dormito poco, oggi le ripetute a ritmo medio.", List.of(), null,
+                app.hybrx.model.ChatMessage.OfTheDay.CHECKUP);
 
         at(20, 30);
         bookends.onCheckUp(saved);

@@ -869,11 +869,18 @@ public class ChatService {
      * @param resultFor il test di cui il bottone sotto apre il foglio del risultato (06/11), o null
      */
     public void fromTheCoach(UUID userId, String text, List<app.hybrx.model.AppSection> links, UUID resultFor) {
+        fromTheCoach(userId, text, links, resultFor, null);
+    }
+
+    /** Lo stesso, per un messaggio della giornata ({@link DayBookends}): il segno lo fa richiamare in cima alla chat (10/11). */
+    public void fromTheCoach(UUID userId, String text, List<app.hybrx.model.AppSection> links, UUID resultFor,
+            ChatMessage.OfTheDay ofTheDay) {
         ChatConversation conversation = conversationOf(userId, null);
         ChatMessage message = new ChatMessage(idGenerator.newId(), conversation.getId(), userId,
                 ChatMessage.Role.ASSISTANT, text);
         message.offerSections(links);
         message.offerResultFor(resultFor);
+        message.markOfTheDay(ofTheDay);
         messages.save(message);
     }
 

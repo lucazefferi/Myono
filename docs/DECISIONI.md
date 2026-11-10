@@ -903,6 +903,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-11-09 (13) — In «In programma» la disciplina è grande: «Palestra» con la sua sagoma, «Test corsa», «Gara Hyrox»
 - 2026-11-09 (17) — La chat dà lo spazio ai messaggi, e in «In programma» ogni carta parte dal bordo sinistro
 - 2026-11-09 (18) — I passi arrivano sulla Home senza riaprire l'app, e nella webapp installata si aggiorna trascinando in basso
+- 2026-11-10 (5) — Il buongiorno e la buonanotte non si perdono: una pastiglia in cima alla chat, e la chat si apre sul primo messaggio nuovo
 
 ### Mobile e integrazioni
 
@@ -42147,6 +42148,37 @@ test (gare, interventi, altro).
 Provato, viste rosse: `TheWeekRequestIsReadInAClosedListTest.aTestIsMovedToo` e `TheReplanSheetRendersTest.aTestMoves`
 (rosse senza la lettura dei test e senza il campo nascosto). Sul banco, con il modello finto che risponde «T1 a sabato»: il
 test di giovedì passa a sabato nell'anteprima, «Applica» scrive sabato 7 nel database, e la carta del test in Home dice «7 NOV».
+
+## 2026-11-10 (5) — Il buongiorno e la buonanotte non si perdono: una pastiglia in cima alla chat, e la chat si apre sul primo messaggio nuovo
+
+Luca, 10/11, con la chat e lo spazio a sinistra di «Chiedi a Myono» cerchiato: *«I messaggi buongiorno e buonanotte sono buoni
+il problema è che con chat corta ogni nuovo messaggio lo manda indietro e si perdono anche io non li avevo visti ma non so come
+si potrebbe risolvere»*. Proposte tre strade (A la pastiglia, B l'apertura sul primo nuovo, C anche sulla Home): *«Fai a e b»*.
+
+**Perché.** La chat si apriva sempre in fondo. Il buongiorno delle 8, con due domande e due risposte dopo, era tre schermate
+sopra: chi apriva la chat a mezzogiorno vedeva l'ultima risposta e non sapeva che sopra c'era un messaggio del mattino.
+
+**Adesso.**
+- **A. La pastiglia.** Nello spazio a sinistra di «Chiedi a Myono», l'ultimo messaggio della giornata di oggi: «☀ Buongiorno
+  08:00», «☾ Buonanotte 20:00» o «✓ Check-up» con l'ora, nei colori del fumetto del coach. Toccata, il riquadro scorre a quel
+  messaggio e il messaggio batte una volta. È un'ancora vera (`#giornata`): senza script ci porta il browser. Solo per oggi:
+  il messaggio di ieri sera lo porta in vista la B.
+- **B. L'apertura sul primo nuovo.** Con dei messaggi del coach non ancora visti («Nuovo»), la chat si apre con il primo di
+  loro in cima al riquadro, e non in fondo; se ci stanno tutti, in fondo come prima. Lo stesso arrivando senza ricaricare. Al
+  `load` si rimette lì (i caratteri allungano il filo), ma non sotto a un dito che sta già scorrendo. Dopo una risposta, in
+  fondo come sempre.
+- **Il segno.** Quale messaggio è della giornata lo scrive il server, sulla riga del messaggio, nella colonna dei collegamenti
+  (`DAY:OPENING`, `DAY:CLOSING`, `DAY:CHECKUP`, come `EVENT:` e `RESULT:`): niente migrazione, e niente che il modello possa
+  scrivere. `DayBookends` lo mette quando scrive (`ChatMessage.OfTheDay`); i messaggi scritti prima di oggi non ce l'hanno, e
+  la pastiglia compare dal primo buongiorno dopo il rilascio.
+
+**Non fatto.** C, il messaggio anche sulla Home: Luca ha scelto A e B. E la pastiglia non dice se il messaggio è già stato letto:
+porta lì e basta.
+
+Provato, viste rosse: `TheDayMessageIsRecalledTest` (la pastiglia nella testata prima del titolo, l'ancora una volta dentro
+al messaggio, niente senza un messaggio di oggi; l'apertura sul primo nuovo). Sul banco, a 360 punti: visto fino alle 9:12, la
+chat si apre con il messaggio delle 9:15 a 8 punti dalla cima del riquadro e la freccia verso il fondo accesa; tutto visto, si
+apre in fondo, e la pastiglia porta il buongiorno in cima al riquadro.
 
 ## 2026-11-09 (18) — I passi arrivano sulla Home senza riaprire l'app, e nella webapp installata si aggiorna trascinando in basso
 

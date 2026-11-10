@@ -4,6 +4,7 @@ import java.time.Instant;
 import java.util.List;
 
 import app.hybrx.model.AppSection;
+import app.hybrx.model.ChatMessage;
 
 /**
  * One message as the page shows it.
@@ -20,20 +21,27 @@ import app.hybrx.model.AppSection;
  *                  for every athlete not in {@code AI_CONTEXT_ACCOUNTS}, and after fourteen days (04/10)
  * @param eventToEdit la data che il bottone «Correggi la data» apre, o null
  * @param resultFor   il test di cui il bottone «Scrivi il risultato» apre il foglio (06/11), o null
+ * @param ofTheDay    il buongiorno, la buonanotte o la risposta al check-up (10/11), o null
  */
 public record ChatMessageView(boolean fromCoach, String content, Instant createdAt,
         List<AppSection> links, String lookedAt, ChatTurnContext context, java.util.UUID eventToEdit,
-        java.util.UUID resultFor) {
+        java.util.UUID resultFor, ChatMessage.OfTheDay ofTheDay) {
+
+    /** Senza il segno della giornata: la forma di prima del 10/11. */
+    public ChatMessageView(boolean fromCoach, String content, Instant createdAt, List<AppSection> links,
+            String lookedAt, ChatTurnContext context, java.util.UUID eventToEdit, java.util.UUID resultFor) {
+        this(fromCoach, content, createdAt, links, lookedAt, context, eventToEdit, resultFor, null);
+    }
 
     /** Senza il test di cui scrivere il risultato: la forma di prima del 06/11. */
     public ChatMessageView(boolean fromCoach, String content, Instant createdAt, List<AppSection> links,
             String lookedAt, ChatTurnContext context, java.util.UUID eventToEdit) {
-        this(fromCoach, content, createdAt, links, lookedAt, context, eventToEdit, null);
+        this(fromCoach, content, createdAt, links, lookedAt, context, eventToEdit, null, null);
     }
 
     /** Senza la data da correggere: la forma di prima del 04/11. */
     public ChatMessageView(boolean fromCoach, String content, Instant createdAt, List<AppSection> links,
             String lookedAt, ChatTurnContext context) {
-        this(fromCoach, content, createdAt, links, lookedAt, context, null, null);
+        this(fromCoach, content, createdAt, links, lookedAt, context, null, null, null);
     }
 }
