@@ -266,16 +266,6 @@ public record AthleteEventView(UUID id, LocalDate eventOn, EventKind kind, Strin
     }
 
     /**
-     * Il test che ha la sua carta sulla home, o null: il primo test fra oggi e {@link #RACE_CARD_DAYS} giorni, come la gara
-     * (03/11, Luca: «crea una card apposita in "in programma" [...] e trattalo come fosse una gara»). Dalla stessa lista
-     * delle prossime, cosi' un test finito che chiede il risultato non ha piu' la carta: ha quella del risultato.
-     */
-    public static AthleteEventView testCardOf(List<AthleteEventView> ahead) {
-        List<AthleteEventView> all = testCardsOf(ahead);
-        return all.isEmpty() ? null : all.get(0);
-    }
-
-    /**
      * Ogni test dei prossimi sette giorni, ognuno con la sua carta (06/11, Luca: «Test di corsa domani sta nella settimana
      * rapida ma non nelle card delle prossime sedute, perché? Risolvere»): con il test di forza oggi, il test dei 5 km di
      * domani non aveva carta, e il suo giorno era tolto dalle sedute perché la carta del test è lui. Al più tre.

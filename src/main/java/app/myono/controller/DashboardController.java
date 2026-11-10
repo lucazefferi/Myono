@@ -434,12 +434,10 @@ public class DashboardController {
         // La gara della settimana ha la sua carta sopra «In programma», da sette giorni prima (Luca, 03/10).
         AthleteEventView raceCard = AthleteEventView.raceCardOf(ahead);
         model.addAttribute("raceCard", raceCard);
-        // E il test, come una gara (03/11, Luca: «crea una card apposita in "in programma" [...] e trattalo come fosse una gara»).
-        AthleteEventView testCard = AthleteEventView.testCardOf(ahead);
-        model.addAttribute("testCard", testCard);
-        // Ogni test della settimana con la sua carta (06/11): il test di corsa di domani, dopo quello di forza di oggi.
+        // E il test, come una gara (03/11, Luca: «crea una card apposita in "in programma" [...] e trattalo come fosse una gara»),
+        // ogni test della settimana con la sua carta (06/11): il test di corsa di domani, dopo quello di forza di oggi. Nel
+        // modello più giù, senza quelli annullati con la loro seduta (10/11), che si vedono solo con la settimana letta.
         List<AthleteEventView> testCards = AthleteEventView.testCardsOf(ahead);
-        model.addAttribute("testCards", testCards);
         /*
           La striscia, e le due settimane che le stanno accanto.
 
@@ -513,11 +511,18 @@ public class DashboardController {
                         .findFirst().map(app.myono.dto.DayPlan::day)
                         .orElseGet(() -> app.myono.dto.DayPlan.after(programmePlans, openDay));
         model.addAttribute("programmePlans", programmePlans);
+        // Un test con la sua seduta annullata non è più da fare (10/11, Luca: «Test corsa è stato annullato ma rimane la card
+        // in programma»): niente carta, né nella fila né nella riga della testata. La data resta, e torna con la seduta.
+        List<AthleteEventView> liveTests = testCards.stream()
+                .filter(test -> !app.myono.dto.DayPlan.testCalledOff(byDay, test)).toList();
+        model.addAttribute("testCards", liveTests);
+        AthleteEventView liveTest = liveTests.isEmpty() ? null : liveTests.get(0);
+        model.addAttribute("testCard", liveTest);
         // «Inizia il test» sulla carta del test (06/11): la seduta del test, quella che le giornate qui sopra non mostrano.
-        model.addAttribute("testSession", app.myono.dto.DayPlan.testSessionOf(weekPlans, testCard).orElse(null));
+        model.addAttribute("testSession", app.myono.dto.DayPlan.testSessionOf(weekPlans, liveTest).orElse(null));
         // E la seduta di ogni carta di test, per «Inizia il test» su ciascuna.
         java.util.Map<java.util.UUID, app.myono.dto.PlannedSessionView> testSessions = new java.util.HashMap<>();
-        testCards.forEach(test -> app.myono.dto.DayPlan.testSessionOf(weekPlans, test)
+        liveTests.forEach(test -> app.myono.dto.DayPlan.testSessionOf(weekPlans, test)
                 .ifPresent(session -> testSessions.put(test.id(), session)));
         model.addAttribute("testSessions", testSessions);
         /*
@@ -526,7 +531,7 @@ public class DashboardController {
           test o sedute, e sotto «Seduta successiva» quella dopo. Gli altri test non hanno una carta: fino a qui ce l'avevano
           tutti, e sotto la palestra e la corsa c'erano altri due test.
         */
-        app.myono.dto.ComingUp.Order queue = app.myono.dto.ComingUp.order(testCards, programmePlans, programmeDay);
+        app.myono.dto.ComingUp.Order queue = app.myono.dto.ComingUp.order(liveTests, programmePlans, programmeDay);
         model.addAttribute("queue", queue);
         model.addAttribute("programmeDay", queue.leadDay());
         model.addAttribute("nextDay", queue.nextDay());

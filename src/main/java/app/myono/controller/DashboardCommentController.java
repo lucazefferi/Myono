@@ -97,8 +97,21 @@ public class DashboardCommentController {
             model.addAttribute("boxCommentCapped", true);
             return render(model, section, storedAdvice(userId, section), null);
         }
+        if (DashboardCommentService.isBusy(reply)) {
+            // «Occupato» non si scrive (10/11, Luca: «Che cazzo vuol dire che è occupato??»): il riquadro resta in attesa, con il
+            // consiglio di prima se c'è, e richiede da solo fra poco.
+            model.addAttribute("box", section);
+            model.addAttribute("boxAdvice", storedAdvice(userId, section));
+            model.addAttribute("boxCommentError", null);
+            model.addAttribute("boxCommentPending", true);
+            model.addAttribute("boxQuietMs", ASK_AGAIN_AFTER.toMillis());
+            return "fragments/box-comment :: comment";
+        }
         return render(model, section, storedAdvice(userId, section), notice(reply));
     }
+
+    /** Fra quanto un riquadro rimasto senza posto richiede: abbastanza perché le chiamate in volo finiscano. */
+    static final java.time.Duration ASK_AGAIN_AFTER = java.time.Duration.ofSeconds(20);
 
     /**
      * What the box says when there is no advice: why it failed, so the athlete can try again - and nothing for
