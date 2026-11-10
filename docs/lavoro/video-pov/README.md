@@ -24,21 +24,21 @@ vede l'app, né gli snodi della storia. Sotto il minuto si dovrebbe togliere un 
 
 **La canzone è «Good Love»** (Hannah Laing e RoRo, Extended Mix), comprata da Luca su Beatport il 10/11; il file non sta
 qui. Va a 140 battiti esatti come la griglia dei tagli, e `canzone.sh` la mette sotto il montaggio.
-- **Usa la seconda parte cantata.** Sotto la sveglia c'è la pausa morbida delle battute 78-79. Quando ci si alza dal letto,
-  a 3,43 s, cade la battuta 80, dove rientrano cassa e basso con la voce. Poi viene la parte cantata che sale, con bassi
-  moderati, fino al secondo drop.
-- **La sveglia comincia nel silenzio**: la musica sale da 0,43 s a 3,43 s, piano all'inizio e in fretta verso la fine (Luca,
-  10/11: *«la sveglia inizi nel silenzio e poi salga gradualmente la musica fino al drop in cui mi alzo»*).
+- **Parte su «I got good loving for you»**: la voce attacca a 54,5 s della canzone, quattro decimi prima della battuta 32, ed
+  entra a 3,03 s del video con 0,05 s di sfumatura, subito dopo la sveglia, che suona nel silenzio.
+- **Senza il basso dell'intro**: in quei quattro decimi sotto la voce c'è ancora la cassa dell'intro, e si toglie con un
+  passa-alto a 200 Hz (Luca, 10/11: *«rimuovere il basso dall'intro e far partire con "I got good loving for you"»*). Dalla
+  battuta 32, quando ci si alza dal letto (3,43 s), la canzone torna intera, con 20 ms di raccordo.
 - **Scartate prima**:
   - il primo drop quando ci si alza, con dissolvenze lunghe o brevi: «troppo forte», «troppo sfumata», e poi i bassi per
     tutto il reel, *«che stanca»*;
-  - la prima parte cantata (battuta 32, 54,9 s; la voce a 54,5 s). Lì la cassa dell'intro sparisce proprio quando ci si
-    alza, e salendo da sotto la sveglia la musica si svuotava nel momento clou: «orribile».
-- **Il drop arriva in palestra**: il secondo, battuta 96, 16 battute dopo, a 30,86 s, sul primo taglio del blocco 3. Per farlo
+  - la canzone che sale da sotto la sveglia con la cassa dell'intro, che spariva proprio quando ci si alza: «orribile»;
+  - la seconda parte cantata (battute 78-96): «non mi piace».
+- **Il drop arriva in palestra**: battuta 48, 16 battute dopo la 32, a 30,86 s, sul primo taglio del blocco 3. Per farlo
   coincidere, l'ultima clip del blocco 2 (2-11) è più corta di un mezzo battito.
 - **È 3 dB sotto**, perché è masterizzata fortissima e il limitatore la schiacciava.
 - **Poi la storia e la canzone vanno insieme**: la parte cantata su risveglio, colazione e viaggio, il drop dalla palestra
-  alla sera, che sfuma sul cartello.
+  alla sera, e sul cartello comincia la pausa morbida, che sfuma.
 - **La sveglia si prende dal montaggio senza canzone**: presa dal video con la musica generata, sotto «Good Love» finiva
   anche quella.
 - **Il limitatore di ffmpeg va usato con `level=false`**: di serie rialza tutto a 0 dB, e il primo mix usciva saturo.
