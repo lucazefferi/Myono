@@ -23,15 +23,17 @@ vede l'app, né gli snodi della storia. Sotto il minuto si dovrebbe togliere un 
 («tutto in un giorno») non reggerebbe più.
 
 **La canzone è «Good Love»** (Hannah Laing e RoRo, Extended Mix), comprata da Luca su Beatport il 10/11; il file non sta
-qui. Va a 140 battiti esatti come la griglia dei tagli, e `canzone.sh` la mette sotto il montaggio partendo dalla battuta
-46, così il primo drop cade a 3,43 s, quando ci si alza dal letto.
-- **La canzone entra di netto, senza dissolvenza, sulla frase «I got good loving for you»** (Luca, 10/11). La voce attacca
-  0,7 s prima del drop, nella battuta quasi muta (a 81,64 s della canzone: lo dicono le frequenze medie, quattro sillabe
-  prima che arrivino i bassi), quindi a 2,72 s del video, sulla fine della sveglia; 5 ms di raccordo contro il clic. Prima
-  c'erano dissolvenze di 4 battute («troppo forte», «troppo sfumata») e di un quarto di secondo.
+qui. Va a 140 battiti esatti come la griglia dei tagli, e `canzone.sh` la mette sotto il montaggio.
+- **Parte dalla sua parte cantata**: «I got good loving for you» comincia alla battuta 31 (53,18 s; Luca: *«intorno a 53 e
+  qualcosa»*; nella versione di Spotify è a 0:00) ed entra di netto a 3,43 s, quando ci si alza dal letto. Sotto la sveglia
+  nessuna musica. Prima la canzone partiva dal drop, con dissolvenze di 4 battute («troppo forte», «troppo sfumata») e di un
+  quarto di secondo, e poi aveva i bassi per tutto il reel (*«parte dopo il basso, quindi fa dinamicità al tutto anziché
+  tutto il reel con basso che stanca»*).
+- **Il drop arriva in palestra**, 17 battute dopo, a 32,57 s, sul taglio di «Pronti a spingere». Per farlo coincidere, l'ultima
+  clip del blocco 2 (2-11) e la prima della palestra (3-01) sono più corte di un mezzo battito.
 - **È 3 dB sotto**, perché è masterizzata fortissima e il limitatore la schiacciava.
-- **Poi la storia e la canzone vanno insieme**: il drop su colazione, viaggio e palestra, la pausa morbida sul ritorno a
-  casa, la voce che risale sulla sera con gli investitori, la sfumatura sul cartello.
+- **Poi la storia e la canzone vanno insieme**: la parte cantata su risveglio, colazione e viaggio, il drop dalla palestra
+  alla sera, e sul cartello comincia la pausa morbida, che sfuma.
 - **La sveglia si prende dal montaggio senza canzone**: presa dal video con la musica generata, sotto «Good Love» finiva
   anche quella.
 - **Il limitatore di ffmpeg va usato con `level=false`**: di serie rialza tutto a 0 dB, e il primo mix usciva saturo.
