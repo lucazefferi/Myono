@@ -915,6 +915,56 @@ public class DashboardCommentService {
      * @return the sanitised HTML, or the reason there is none
      */
     public GymCoachReply generate(UUID userId, DashboardBox box, boolean automatic) {
+        // Una scrittura per riquadro alla volta (10/11, Luca sulla Home di Davide: «Che cazzo vuol dire che è occupato??»).
+        // La Home ridisegnata - dopo il check-up, dopo la lettura di Salute - chiedeva di nuovo i riquadri ancora in attesa
+        // mentre quelli di prima scrivevano (fino a un minuto, con le riscritture del controllo): in tre minuti quindici
+        // chiamate per cinque riquadri, gli otto posti dell'atleta pieni, e le altre «occupato». La seconda richiesta dello
+        // stesso riquadro aspetta la prima e ne prende la risposta: niente seconda chiamata pagata.
+        return once(userId + ":" + box.id(), () -> write(userId, box, automatic));
+    }
+
+    /**
+     * Il lavoro di una chiave una volta sola alla volta: chi arriva mentre è in corso aspetta quello e ne prende il
+     * risultato; chi aspetta troppo, o trova un errore, riceve «occupato».
+     */
+    GymCoachReply once(String key, Supplier<GymCoachReply> work) {
+        java.util.concurrent.CompletableFuture<GymCoachReply> mine = new java.util.concurrent.CompletableFuture<>();
+        java.util.concurrent.CompletableFuture<GymCoachReply> other = writing.putIfAbsent(key, mine);
+        if (other != null) {
+            try {
+                return other.get(WAIT_FOR_THE_WRITING.toSeconds(), java.util.concurrent.TimeUnit.SECONDS);
+            } catch (InterruptedException e) {
+                Thread.currentThread().interrupt();
+                return GymCoachReply.unavailable(ERRORS.busy());
+            } catch (java.util.concurrent.ExecutionException | java.util.concurrent.TimeoutException e) {
+                return GymCoachReply.unavailable(ERRORS.busy());
+            }
+        }
+        try {
+            GymCoachReply reply = work.get();
+            mine.complete(reply);
+            return reply;
+        } catch (RuntimeException e) {
+            mine.completeExceptionally(e);
+            throw e;
+        } finally {
+            writing.remove(key, mine);
+        }
+    }
+
+    /**
+     * Le scritture in corso, per atleta e riquadro: una voce vive quanto una chiamata e se ne va con lei, quindi non cresce
+     * con gli atleti ma con le richieste in volo (al più otto per atleta, {@code AiBudgetGuard.SLOTS_PER_ATHLETE}). Non è una
+     * cache: non tiene niente dopo la risposta.
+     */
+    private final java.util.concurrent.ConcurrentHashMap<String, java.util.concurrent.CompletableFuture<GymCoachReply>>
+            writing = new java.util.concurrent.ConcurrentHashMap<>();
+
+    /** Quanto aspetta la seconda richiesta: una chiamata con le sue riscritture sta sotto il minuto e mezzo. */
+    static final java.time.Duration WAIT_FOR_THE_WRITING = java.time.Duration.ofSeconds(120);
+
+    /** La scrittura vera, una alla volta per riquadro ({@link #generate}). */
+    private GymCoachReply write(UUID userId, DashboardBox box, boolean automatic) {
         // ---------- l'unica lettura dell'orologio di tutta la scrittura di un consiglio ----------
         //
         // Da qui in giu' nessuno chiede piu' che giorno e'. Prima lo chiedevano in venti punti, uno
@@ -972,6 +1022,14 @@ public class DashboardCommentService {
      */
     public static boolean isTheDailyCap(GymCoachReply reply) {
         return reply != null && ERRORS.dailyCap().equals(reply.messageKey());
+    }
+
+    /**
+     * Se una risposta è «occupato» (10/11): nessun posto libero per la chiamata, o la scrittura dello stesso riquadro non è
+     * finita in tempo. Il riquadro non lo dice: resta in attesa e richiede.
+     */
+    public static boolean isBusy(GymCoachReply reply) {
+        return reply != null && ERRORS.busy().equals(reply.messageKey());
     }
 
     /** What is on file, as a reply: the advice, or the reason there is none to show. */

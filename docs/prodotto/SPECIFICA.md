@@ -714,6 +714,10 @@ informativo senza vendor lock-in.
 > **[v4.427] (2026-11-04)** **«Riorganizza la settimana» sposta anche i test segnati** che la richiesta nomina («test corsa
 > sabato»): l'anteprima li mostra con l'orologio dei test, e «Applica» sposta la data, con la seduta del test se c'è. Fino ad
 > allora si spostavano solo le sedute, e il test restava dov'era in Home e nel calendario (`docs/DECISIONI.md`, 2026-11-04 (29)).
+> **[v4.529] (2026-11-10)** **Un test annullato con la sua seduta non ha più la carta in «In programma»**: la data resta in
+> calendario e torna con la seduta (`docs/DECISIONI.md`, 2026-11-10 (3)).
+> **[v4.528] (2026-11-10)** **I consigli della Home non dicono più «Myono è occupato»**: un riquadro si scrive una volta alla
+> volta, e senza posto resta in attesa e richiede da solo (`docs/DECISIONI.md`, 2026-11-10 (2)).
 > **[v4.527] (2026-11-10)** **Il test di forza si legge sulla scheda del test**: nella proposta per un dolore non compare più
 > come «non so cosa carica» quando la palestra del suo giorno ha la scheda (`docs/DECISIONI.md`, 2026-11-10 (1)).
 > **[v4.525] (2026-11-09)** **La chat lascia lo spazio ai messaggi**: niente sottotitolo e niente frase sotto la casella,

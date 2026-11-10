@@ -188,6 +188,8 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-11-09 (8) — Una proposta a cui l'atleta non risponde si chiude al messaggio dopo, e il coach la ripropone se serve
 - 2026-11-09 (14) — «Sposta la palestra a domani e annulla la corsa di domani»: un pacchetto, e la seduta fissata non si toglie in silenzio
 - 2026-11-10 (1) — Il test di forza si legge sulla sua scheda: la proposta per un dolore non dice più «non so cosa carica»
+- 2026-11-10 (2) — «Myono è occupato» non si legge più: una scrittura per riquadro alla volta, e il riquadro senza posto richiede da solo
+- 2026-11-10 (3) — Un test annullato con la sua seduta non ha più la carta in «In programma»
 - 2026-11-09 (15) — Il coach apre e chiude la giornata in chat, alle 8 e alle 20: lo scrive il modello, con tutto quello che sa
 - 2026-11-09 (16) — Una nota parla di una cosa sola e tiene la sua data; dopo un mese il coach chiede se vale ancora
 
@@ -42149,6 +42151,49 @@ Provato, viste rosse: `TheWeekRequestIsReadInAClosedListTest.aTestIsMovedToo` e 
 (rosse senza la lettura dei test e senza il campo nascosto). Sul banco, con il modello finto che risponde «T1 a sabato»: il
 test di giovedì passa a sabato nell'anteprima, «Applica» scrive sabato 7 nel database, e la carta del test in Home dice «7 NOV».
 
+## 2026-11-10 (3) — Un test annullato con la sua seduta non ha più la carta in «In programma»
+
+Luca, 10/11 alle 14:41, con la Home: *«Test corsa è stato annullato ma rimane la card in programma»* - nella striscia la corsa
+di martedì barrata, in «In programma» «Test · oggi · Test corsa».
+
+**Perché.** Annullare la seduta del test lasciava la data «Test» in calendario, di proposito (2026-11-09 (14), «le date segnate
+hanno i loro strumenti»), e la carta del test la legge dalle date: per la Home il test c'era ancora.
+
+**Adesso.** Un test con la seduta della sua disciplina saltata, e nessun'altra da fare quel giorno, non ha più la carta, né la
+sua riga nella testata (`DayPlan.testCalledOff`, dalle sedute del giorno con quelle saltate). La data non si cancella: rimessa
+in programma la seduta (entro i tre giorni), il test torna da solo. Un test senza nessuna seduta quel giorno resta: non c'è
+niente di annullato.
+
+**Non ancora.** Il coach e la proposta per un dolore leggono le date, e un test annullato così lo vedono ancora; il risultato
+da scrivere il giorno dopo lo chiede il giro dei messaggi solo per un test con il suo allenamento (2026-11-06 (1)), quindi non
+arriva. Se serve che sparisca anche lì, la strada è la stessa regola letta da loro.
+
+Provato: `TheTestHasItsCardTest.aTestCalledOffWithItsSession`, vista rossa senza la regola.
+
+## 2026-11-10 (2) — «Myono è occupato» non si legge più: una scrittura per riquadro alla volta, e il riquadro senza posto richiede da solo
+
+Luca, 10/11 alle 14:40, con la Home di Davide: nel riquadro del consiglio «Myono è occupato. Riprova fra un momento.» - *«Che
+cazzo vuol dire che è occupato??»*.
+
+**Perché, dal registro di produzione.** Fra le 14:39 e le 14:42 una quindicina di richieste dei consigli della Home per un
+atleta solo, ognuna da 14 a 57 secondi: ogni ridisegno della Home (il check-up salvato, la lettura di Salute che ridisegna
+dal 09/11) chiedeva di nuovo i riquadri ancora in attesa, mentre quelli di prima stavano scrivendo, e la scrittura era lunga
+perché il secondo controllo tratteneva la risposta (DIAGNOSIS) e la faceva riscrivere. Niente impediva due scritture dello
+stesso riquadro insieme: i posti dell'atleta (`AiBudgetGuard.SLOTS_PER_ATHLETE`, otto) si sono riempiti, e le richieste in più
+hanno avuto «occupato». E «occupato» il riquadro lo scriveva.
+
+**Adesso.**
+- **Una scrittura per riquadro alla volta** (`DashboardCommentService.once`): la seconda richiesta dello stesso riquadro
+  aspetta la prima, al più due minuti, e ne prende la risposta. Niente seconda chiamata pagata. Le voci vivono quanto la
+  chiamata.
+- **«Occupato» non si scrive**: il riquadro resta in attesa, con il consiglio di prima se c'è, e richiede da solo dopo 20
+  secondi (`DashboardCommentController.ASK_AGAIN_AFTER`).
+
+**Da guardare.** Le risposte trattenute per DIAGNOSIS sul consiglio di Davide (ginocchio dolente, test di forza): la causa delle
+scritture lunghe. Se continuano, sono le regole del consiglio o del controllo da rivedere, con i casi nei corpora.
+
+Provato: `OneWritingPerBoxTest` (due thread veri: una chiamata sola e la stessa risposta), vista rossa senza l'attesa.
+
 ## 2026-11-10 (1) — Il test di forza si legge sulla sua scheda: la proposta per un dolore non dice più «non so cosa carica»
 
 Luca, 10/11, con la proposta del coach per un dolore: sotto «Palestra di giovedì 12/11: la scheda non la cambio. Quando apri
@@ -42394,6 +42439,9 @@ Sul banco il modello è finto, quindi la scelta dello strumento la proverà la c
 **Deliberatamente non fatto.** Il riordino resta senza «annulla»: per una seduta da togliere c'è lo strumento della seduta, e
 due strade per la stessa cosa sono due regole da tenere in passo. E annullare la corsa del giorno del test lascia la data
 «Test» in calendario, come la stessa mossa fatta dalla pagina: le date segnate hanno i loro strumenti.
+
+> **10/11**: la data resta, ma la carta del test in «In programma» non c'è più quando la sua seduta è annullata (2026-11-10 (3)).
+
 
 ## 2026-11-09 (13) — In «In programma» la disciplina è grande: «Palestra» con la sua sagoma, «Test corsa», «Gara Hyrox»
 
