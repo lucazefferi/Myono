@@ -116,6 +116,24 @@ public record DayPlan(LocalDate day, List<PlannedSessionView> sessions) {
     }
 
     /**
+     * Un test annullato con la sua seduta (10/11, Luca: «Test corsa è stato annullato ma rimane la card in programma»): quel
+     * giorno c'è una seduta della sua disciplina (di qualunque, per un test senza) e nessuna da fare, e almeno una saltata.
+     * La data «Test» resta in calendario - rimessa la seduta, il test torna da solo - ma non è più una cosa da fare.
+     *
+     * @param byDay le sedute per giorno con quelle saltate, che un {@code DayPlan} non tiene
+     */
+    public static boolean testCalledOff(java.util.Map<LocalDate, List<PlannedSessionView>> byDay, AthleteEventView test) {
+        if (byDay == null || test == null) {
+            return false;
+        }
+        List<PlannedSessionView> itsSessions = byDay.getOrDefault(test.eventOn(), List.of()).stream()
+                .filter(session -> test.sport() == null || test.sport() == session.sport())
+                .toList();
+        return itsSessions.stream().anyMatch(PlannedSessionView::isSkipped)
+                && itsSessions.stream().noneMatch(PlannedSessionView::isOpen);
+    }
+
+    /**
      * Il giorno senza le sedute di test (03/11): in «In programma» la carta di un test è il test, e la seduta del piano che
      * lo porta non ha una carta sua accanto. Una seduta è il test quando quel giorno c'è una data «Test» della sua
      * disciplina, o di nessuna; le altre sedute del giorno restano.

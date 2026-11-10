@@ -38,10 +38,10 @@ class TheTestHasItsCardTest {
     @Test
     @DisplayName("la carta c'è da sette giorni prima fino al giorno stesso, e solo per un test")
     void fromSevenDaysBefore() {
-        assertThat(AthleteEventView.testCardOf(List.of(event(EventKind.TEST, 0, SportType.RUNNING)))).isNotNull();
-        assertThat(AthleteEventView.testCardOf(List.of(event(EventKind.TEST, 7, SportType.RUNNING)))).isNotNull();
-        assertThat(AthleteEventView.testCardOf(List.of(event(EventKind.TEST, 8, SportType.RUNNING)))).isNull();
-        assertThat(AthleteEventView.testCardOf(List.of(event(EventKind.RACE, 1, SportType.RUNNING)))).isNull();
+        assertThat(AthleteEventView.testCardsOf(List.of(event(EventKind.TEST, 0, SportType.RUNNING)))).isNotEmpty();
+        assertThat(AthleteEventView.testCardsOf(List.of(event(EventKind.TEST, 7, SportType.RUNNING)))).isNotEmpty();
+        assertThat(AthleteEventView.testCardsOf(List.of(event(EventKind.TEST, 8, SportType.RUNNING)))).isEmpty();
+        assertThat(AthleteEventView.testCardsOf(List.of(event(EventKind.RACE, 1, SportType.RUNNING)))).isEmpty();
     }
 
     @Test
@@ -85,5 +85,28 @@ class TheTestHasItsCardTest {
         assertThat(shown.sessions()).containsExactly(gym);
         assertThat(day.withoutTests(List.of(event(EventKind.RACE, 0, SportType.RUNNING))).sessions())
                 .as("una gara non toglie la corsa").containsExactly(run, gym);
+    }
+    /**
+     * Un test annullato con la sua seduta non ha più la carta (10/11, Luca: «Test corsa è stato annullato ma rimane la card in
+     * programma»). La data resta in calendario: rimessa la seduta, il test torna.
+     */
+    @Test
+    @DisplayName("la corsa del giorno del test saltata, e nessun'altra da fare: il test è annullato; la palestra non conta")
+    void aTestCalledOffWithItsSession() {
+        AthleteEventView runTest = event(EventKind.TEST, 0, SportType.RUNNING);
+        PlannedSessionView skippedRun = new PlannedSessionView(UUID.randomUUID(), SportType.RUNNING, TODAY, null,
+                new BigDecimal("5"), null, null, null, null, PlannedStatus.SKIPPED, null, null);
+        PlannedSessionView gymDone = new PlannedSessionView(UUID.randomUUID(), SportType.STRENGTH, TODAY, null, null,
+                (short) 60, null, null, null, PlannedStatus.DONE, null, null);
+        PlannedSessionView openRun = new PlannedSessionView(UUID.randomUUID(), SportType.RUNNING, TODAY, null,
+                new BigDecimal("5"), null, null, null, null, PlannedStatus.PLANNED, null, null);
+
+        assertThat(DayPlan.testCalledOff(Map.of(TODAY, List.of(skippedRun, gymDone)), runTest)).isTrue();
+        assertThat(DayPlan.testCalledOff(Map.of(TODAY, List.of(openRun, gymDone)), runTest))
+                .as("rimessa in programma: il test torna").isFalse();
+        assertThat(DayPlan.testCalledOff(Map.of(TODAY, List.of(gymDone)), runTest))
+                .as("senza una corsa quel giorno il test resta: non c'è niente di annullato").isFalse();
+        assertThat(DayPlan.testCalledOff(Map.of(TODAY, List.of(skippedRun, openRun)), runTest))
+                .as("un'altra corsa da fare quel giorno: il test c'è ancora").isFalse();
     }
 }
