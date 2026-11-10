@@ -7,12 +7,12 @@ sessione si cancella. Qui ci sono lo script e la ricetta di ogni blocco, per rif
 
 ## A che punto è
 
-Il montaggio è finito (10/11): 1 minuto e 16 secondi, con la sveglia e «Good Love» (sotto).
+Il montaggio è finito (10/11): 1 minuto e 17 secondi, con la sveglia e «Good Love» (sotto).
 
 | Blocco | Durata | Cosa c'è di particolare |
 |---|---|---|
 | 1 - colazione e programma | 16,7 s | apre dal nero con la sveglia; la foto al piatto (1-09) e il risultato dei macro (1-10) ingrandito 2,2 volte, più definito e rallentato all'80% (il fermo immagine sembrava un blocco); il check-up rigirato (1-11) |
-| 2 - vestiti e viaggio | 13,5 s | una clip per momento |
+| 2 - vestiti e viaggio | 14,4 s | una clip per momento; il vestito nuovo (2-05) resta dopo lo schiocco di dita della 2-04, che senza non aveva più senso |
 | 3 - palestra | 14,1 s | le ripetizioni al rallentatore perché era «troppo veloce e nevrotico»; 2 ripetizioni di lat machine, 3 di leg extension |
 | 4 - pranzo lavoro | 12,2 s | senza il pranzo: «Tempo di una doccia al volo e poi» / «a lavoro», e poi la battuta sul pranzo caricato su Myono |
 | 5 - investitori e casa | 19,1 s | chiude nel nero con il cartello; le persone inquadrate hanno dato il consenso (Luca, 10/11) |
@@ -25,8 +25,10 @@ vede l'app, né gli snodi della storia. Sotto il minuto si dovrebbe togliere un 
 **La canzone è «Good Love»** (Hannah Laing e RoRo, Extended Mix), comprata da Luca su Beatport il 10/11; il file non sta
 qui. Va a 140 battiti esatti come la griglia dei tagli, e `canzone.sh` la mette sotto il montaggio partendo dalla battuta
 46: il primo drop cade a 3,43 s, quando ci si alza dal letto, e la sveglia suona sulla battuta di quasi silenzio che lo
-precede. Poi la storia e la canzone vanno insieme: il drop su colazione, viaggio e palestra, la pausa morbida sul ritorno a
-casa, la voce che risale sulla sera con gli investitori, la sfumatura sul cartello. Sotto la sveglia la canzone sta a -9 dB.
+precede. La canzone entra in dissolvenza quadratica da zero (al drop è piano, piena a 6,9 s: *«inizia troppo forte»*) ed è
+3 dB sotto, perché è masterizzata fortissima e il limitatore la schiacciava. Poi la storia e la canzone vanno insieme: il drop su colazione, viaggio e palestra, la pausa morbida sul ritorno a
+casa, la voce che risale sulla sera con gli investitori, la sfumatura sul cartello. La sveglia si prende dal montaggio senza canzone: presa dal video con la musica generata, sotto «Good Love» finiva anche
+quella.
 Il limitatore di ffmpeg va usato con `level=false`: di serie rialza tutto a 0 dB, e il primo mix usciva saturo.
 
 **La musica generata** (`musica.py`: hard dance a 140 battiti in fa minore, senza diritti) è stata provata e scartata da
