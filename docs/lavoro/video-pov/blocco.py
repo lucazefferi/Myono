@@ -14,7 +14,9 @@ from PIL import Image, ImageDraw, ImageFilter, ImageFont
 INTER = os.environ.get('INTER_DIR', '/tmp/claude-0/-home-user-Koraei/aa0a1536-8e79-5a8a-9dea-04316a758af6/scratchpad/video/font/package/files') + '/inter-latin-{}-normal.woff2'
 # Gli stili delle scritte: il gancio del POV, l'ora, la voce. Tutte bianche, centrate, in alto.
 STILI = {'pov': (600, 54), 'ora': (800, 56), 'voce': (700, 64), 'nota': (600, 48)}
-ALTO = 100          # quasi al bordo, dove l'ha disegnato Luca (09/11): nel Reels la fascia in alto e' dei comandi di Instagram
+# 290: sotto la fascia alta che Instagram copre con i suoi comandi (Meta tiene liberi i primi 270 px, il 14%; il feed,
+# se mostra il Reel a 4:5, ne taglia 285). Era 100, dove l'aveva disegnato Luca il 09/11; spostato il 10/11.
+ALTO = 290
 LARGO = 920         # la colonna del testo, dentro i 1080
 EMOJI = '/usr/share/fonts/truetype/noto/NotoColorEmoji.ttf'
 import re
@@ -101,12 +103,13 @@ def scritta(gruppi, dove):
         nero = Image.new('RGBA', tela.size, (0, 0, 0, 255)); nero.putalpha(ombra)
         tela.alpha_composite(nero, (0, 2))
     tela.alpha_composite(testo)
-    # Sotto a tutto, una sfumatura scura dall'alto fin poco sotto l'ultima riga: sulle bottiglie bianche e sulle
-    # banane l'ombra delle lettere da sola non bastava.
+    # Sotto a tutto, una sfumatura scura che sale nei 160 px sopra la prima riga e scende nei 160 sotto l'ultima: sulle
+    # bottiglie bianche e sulle banane l'ombra delle lettere da sola non bastava. Fino al 10/11 partiva dal bordo, e con
+    # le scritte a 290 px avrebbe scurito mezzo schermo.
     fondo = Image.new('RGBA', tela.size, (0, 0, 0, 0))
-    fine = y + 160
-    for yy in range(0, fine):
-        a = 0.42 if yy < ALTO else 0.42 * max(0.0, 1 - (yy - ALTO) / (fine - ALTO))
+    inizio, fine = ALTO - 160, y + 160
+    for yy in range(max(0, inizio), fine):
+        a = 0.42 * (yy - inizio) / (ALTO - inizio) if yy < ALTO else 0.42 * max(0.0, 1 - (yy - ALTO) / (fine - ALTO))
         ImageDraw.Draw(fondo).line([(0, yy), (1080, yy)], fill=(0, 0, 0, int(255 * a)))
     fondo.alpha_composite(tela)
     fondo.save(dove)
@@ -227,7 +230,9 @@ def cartello(c, dove):
     logo = Image.open(LOGO).convert('RGBA')
     w = 620
     logo = logo.resize((w, round(w * logo.height / logo.width)), Image.LANCZOS)
-    y = 700
+    # Da 550 il cartello finisce a 1227 px, sopra la fascia bassa che Instagram copre con nome, didascalia e audio
+    # (gli ultimi 672 px, il 35%): da 700 «Accesso in DM.» e il sito ci finivano dentro.
+    y = 550
     tela.alpha_composite(logo, ((1080 - w) // 2, y))
     y += logo.height + 110
     # L'occhiello: maiuscolo, spaziato, magenta, con un trattino magenta per lato e un filo di bagliore.

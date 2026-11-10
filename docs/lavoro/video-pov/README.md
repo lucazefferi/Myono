@@ -44,7 +44,7 @@ qui. Va a 140 battiti esatti come la griglia dei tagli, e `canzone.sh` la mette 
 - **Il limitatore di ffmpeg va usato con `level=false`**: di serie rialza tutto a 0 dB, e il primo mix usciva saturo.
 
 **La musica generata** (`musica.py`: hard dance a 140 battiti in fa minore, senza diritti) è stata provata e scartata da
-Luca. `unisci.sh` unisce i blocchi e la mette sotto.
+Luca. Fino al 10/11 la metteva sotto `unisci.sh`, che adesso unisce solo i blocchi.
 
 **Le dissolvenze e il finale stanno già nei blocchi** (`opzioni.json`), e toccano solo l'immagine: le scritte restano sopra,
 nitide (Luca, 10/11: *«Alla prossima lascialo sopra la dissolvenza, idem il titolo della clip 1-01»*).
@@ -52,8 +52,9 @@ nitide (Luca, 10/11: *«Alla prossima lascialo sopra la dissolvenza, idem il tit
 - Il blocco 5 chiude nel nero in 3 battiti, poi 1,5 s di nero pieno. Mentre l'immagine sparisce entra da destra, in tre
   mezzi battiti, il cartello di marketing (*«dobbiamo fare marketing non content puro»*), come l'ultima slide del
   carosello: il logo magenta-ciano, l'occhiello «— BETA PRIVATA —», il titolo «Scrivi “BETA” nei commenti.», la riga
-  ciano «Accesso in DM.» e, piccolo e grigio, «www.myono.it», in Jost. Il sito il 10/11 non risponde ancora: Luca lo mette
-  online prima di pubblicare il Reel. Un indirizzo fisso su tutto il video no: in basso a destra lo coprono i comandi di
+  ciano «Accesso in DM.» e, piccolo e grigio, «www.myono.it», in Jost. Il cartello va da 550 a 1227 px, sopra la fascia
+  bassa delle zone sicure: da 700, com'era prima, le ultime due righe ci finivano dentro. Il sito il 10/11 non risponde
+  ancora: Luca lo mette online prima di pubblicare il Reel. Un indirizzo fisso su tutto il video no: in basso a destra lo coprono i comandi di
   Instagram, nel video non si clicca, e toglie al POV l'aria autentica; il link cliccabile va in bio e nella didascalia.
 
 Il file della canzone lo compra Luca, su Beatport o iTunes: da Spotify non esce. Metterla dentro al video è una scelta di
@@ -71,7 +72,15 @@ Decise clip per clip con Luca:
   clip per clip lo scarto si sommava, e al blocco 5 i tagli erano un terzo di battito fuori tempo.
 - **I numeri delle clip non cambiano mai:** blocco-numero, nell'ordine d'arrivo (`4-10` è arrivata dopo). L'ordine del
   montaggio sta in `ordine.txt`, e una clip tolta resta nella cartella.
-- **Le scritte** sono bianche, centrate, in alto: cominciano a 100 px dal bordo, dove le ha disegnate Luca.
+- **Le zone sicure del Reel**: niente scritte nei primi 270 px, negli ultimi 672 e nei 65 di ogni lato, dove Instagram
+  mette i suoi comandi, il nome, la didascalia e l'audio. Sono i numeri di Meta (14%, 35% e 6%), pubblicati per le
+  inserzioni: per i Reel normali non ce ne sono di ufficiali, e si prendono i più prudenti. Alcune guide dicono anche
+  che il feed mostra il Reel tagliato a 4:5, cioè senza i primi e gli ultimi 285 px; non è confermato.
+- **Le scritte** sono bianche, centrate, in alto: cominciano a 290 px dal bordo, sotto la fascia dei comandi. Fino al
+  10/11 erano a 100 px, dove le aveva disegnate Luca: quando sono state confrontate con le zone sicure, le prime righe ci
+  cadevano dentro (il gancio del blocco 1 andava da 113 a 482 px), e Luca le ha fatte spostare. Più in basso, in due
+  clip coprivano il logo Myono nell'intestazione dell'app, e lì si è spostata l'inquadratura: la 1-10 scende di 110 px
+  (lo zoom passa da [525, 660] a [525, 610]), e la 3-16 è ingrandita 1,3 volte con il centro in alto.
   - Il carattere è Inter, il pulito «da Instagram».
   - Le righe vanno a capo bilanciate, senza una parola sola in fondo.
   - Gli stili sono quattro:
@@ -79,7 +88,9 @@ Decise clip per clip con Luca:
     - l'ora, 800 a 56;
     - la voce, 700 a 64;
     - la nota fra parentesi, 600 a 48.
-  - Per leggerle anche sul tavolo chiaro hanno due ombre e una sfumatura scura dall'alto, solo dietro le scritte.
+  - Per leggerle anche sul tavolo chiaro hanno due ombre e una sfumatura scura solo dietro le scritte: sale nei 160 px
+    sopra la prima riga e scende nei 160 sotto l'ultima. Prima partiva dal bordo, e con le scritte più in basso avrebbe
+    scurito mezzo schermo.
   - Le emoji sono quelle a colori di Noto: sull'iPhone si vedono nel disegno di Apple.
   - Una scritta che vale per più clip resta ferma sul cambio di clip.
   - Una frase che continua la precedente comincia minuscola («e poi» / «pranzo proteico»).
@@ -103,6 +114,23 @@ INTER_DIR=<cartella package/files di @fontsource/inter 5.1.0> python3 -I blocco.
 Servono `ffmpeg`, Pillow e il carattere Noto Color Emoji; per il cartello, Jost (`@fontsource/jost` 5.1.0, la cartella
 in `JOST_DIR`) e il logo `../logo-myono/ufficiale/myono-rosa-4000.png` (in `LOGO`). Le clip devono stare sotto i 30 MB: dall'iPhone, il comando
 rapido «Codifica file multimediale» a 1920×1080 le riduce senza cambiarne la durata.
+
+Con i cinque blocchi finiti in `blocchi/`, dalla cartella di lavoro (quella con `blocchi/`, `unico/` e `musica/`):
+
+```
+bash unisci.sh                  # il montaggio a qualità piena, senza canzone
+bash canzone.sh <goodlove.mp3> "unico/Myono POV - montaggio senza canzone.mp4" \
+     "unico/Myono POV - montaggio senza canzone.mp4" "unico/Myono POV - Good Love (qualità piena).mp4"
+bash hevc.sh [media] [alta]     # le versioni HEVC, dal montaggio e dal mix che canzone.sh lascia in musica/
+```
+
+Le versioni da consegnare sono tre, tutte 1080×1920:
+- **la qualità piena**: H.264 a 50 fotogrammi, intorno agli 87 MB;
+- **l'HEVC media**: 30 fotogrammi, sotto i 28 MB, e Luca la salva anche dall'app;
+- **l'HEVC alta**: intorno ai 50 MB.
+
+Quella leggera in H.264 a 2,2 Mbit/s era «veramente pietosa» (Luca, 10/11). Dal PC i file grandi arrivano al telefono
+intatti con Telegram, mandati «come file»; su Instagram va attivato «Carica alla massima qualità».
 
 ## Lo spot «atleta ibrido» (10/11)
 

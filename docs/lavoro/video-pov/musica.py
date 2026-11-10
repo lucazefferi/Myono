@@ -24,7 +24,8 @@ DURATE = [float(x) for x in sys.argv[2:7]] if len(sys.argv) >= 7 else [20.357, 1
 INIZI = [sum(DURATE[:i]) for i in range(5)]
 BLOCCHI = INIZI[1:]                              # dove cominciano i blocchi 2, 3, 4, 5
 PALESTRA = (INIZI[2], INIZI[3])
-# Dentro il blocco 5: dove comincia «E ora…» (5-08) e dove entra il cartello; li calcola unisci.sh dalla ricetta.
+# Dentro il blocco 5: dove comincia «E ora…» (5-08) e dove entra il cartello; li calcolava unisci.sh dalla ricetta,
+# finche' la musica generata e' rimasta nel montaggio (Luca l'ha scartata il 10/11).
 EORA_IN_5 = float(sys.argv[7]) if len(sys.argv) >= 9 else 13.5
 CARTELLO_IN_5 = float(sys.argv[8]) if len(sys.argv) >= 9 else 19.0714
 _eora = round((INIZI[4] + EORA_IN_5) / BAR) * BAR
