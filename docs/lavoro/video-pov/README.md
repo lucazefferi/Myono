@@ -35,8 +35,10 @@ nitide (Luca, 10/11: *«Alla prossima lascialo sopra la dissolvenza, idem il tit
 - Il blocco 1 apre dal nero in 3 battiti (1,29 s).
 - Il blocco 5 chiude nel nero in 3 battiti, poi 1,5 s di nero pieno. Mentre l'immagine sparisce entra da destra, in tre
   mezzi battiti, il cartello di marketing (*«dobbiamo fare marketing non content puro»*), come l'ultima slide del
-  carosello: il logo magenta-ciano, l'occhiello «— BETA PRIVATA —», il titolo «Scrivi “BETA” nei commenti.» e la riga
-  ciano «Accesso in DM.», in Jost.
+  carosello: il logo magenta-ciano, l'occhiello «— BETA PRIVATA —», il titolo «Scrivi “BETA” nei commenti.», la riga
+  ciano «Accesso in DM.» e, piccolo e grigio, «www.myono.it», in Jost. Il sito il 10/11 non risponde ancora: Luca lo mette
+  online prima di pubblicare il Reel. Un indirizzo fisso su tutto il video no: in basso a destra lo coprono i comandi di
+  Instagram, nel video non si clicca, e toglie al POV l'aria autentica; il link cliccabile va in bio e nella didascalia.
 
 Il file della canzone lo compra Luca, su Beatport o iTunes: da Spotify non esce. Metterla dentro al video è una scelta di
 Luca per questo Reel (10/11: account piccolo, nessun introito). La regola di [`COMUNICAZIONE.md`](../COMUNICAZIONE.md) sulla

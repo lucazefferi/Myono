@@ -217,8 +217,11 @@ def cartello(c, dove):
     tela.alpha_composite(bagliore)
     y += 42 + 46
     # Il titolo, bianco, Jost 500; e sotto la riga ciano.
-    for testo, peso, corpo, colore, dopo in ((c['titolo'], 500, 76, (255, 255, 255, 255), 30),
-                                           (c['sotto'], 400, 54, CIANO, 0)):
+    # In fondo, se c'e', il sito: piccolo e grigio come la riga grigia del carosello (Luca, 10/11: «www.myono.it»).
+    righe_cartello = [(c['titolo'], 500, 76, (255, 255, 255, 255), 30), (c['sotto'], 400, 54, CIANO, 26)]
+    if c.get('sito'):
+        righe_cartello.append((c['sito'], 400, 40, (169, 173, 187, 255), 0))
+    for testo, peso, corpo, colore, dopo in righe_cartello:
         f = ImageFont.truetype(JOST.format(peso), corpo)
         for riga in a_capo(testo, f, 920):
             d.text(((1080 - f.getlength(riga)) / 2, y), riga, font=f, fill=colore)
