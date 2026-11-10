@@ -187,6 +187,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-11-09 (6) — Più azioni del coach con un sì solo: un pacchetto, applicato tutto o niente
 - 2026-11-09 (8) — Una proposta a cui l'atleta non risponde si chiude al messaggio dopo, e il coach la ripropone se serve
 - 2026-11-09 (14) — «Sposta la palestra a domani e annulla la corsa di domani»: un pacchetto, e la seduta fissata non si toglie in silenzio
+- 2026-11-10 (1) — Il test di forza si legge sulla sua scheda: la proposta per un dolore non dice più «non so cosa carica»
 - 2026-11-09 (15) — Il coach apre e chiude la giornata in chat, alle 8 e alle 20: lo scrive il modello, con tutto quello che sa
 - 2026-11-09 (16) — Una nota parla di una cosa sola e tiene la sua data; dopo un mese il coach chiede se vale ancora
 
@@ -42147,6 +42148,27 @@ test (gare, interventi, altro).
 Provato, viste rosse: `TheWeekRequestIsReadInAClosedListTest.aTestIsMovedToo` e `TheReplanSheetRendersTest.aTestMoves`
 (rosse senza la lettura dei test e senza il campo nascosto). Sul banco, con il modello finto che risponde «T1 a sabato»: il
 test di giovedì passa a sabato nell'anteprima, «Applica» scrive sabato 7 nel database, e la carta del test in Home dice «7 NOV».
+
+## 2026-11-10 (1) — Il test di forza si legge sulla sua scheda: la proposta per un dolore non dice più «non so cosa carica»
+
+Luca, 10/11, con la proposta del coach per un dolore: sotto «Palestra di giovedì 12/11: la scheda non la cambio. Quando apri
+l'allenamento, sopra ogni esercizio che carica la zona ti dico come alleggerirlo», fra le cose di cui mancano i dati, «Test di
+forza, giovedì 12/11: non so cosa carica». *«Perché ancora dice che il test di forza non sa cosa carica? Ti ho detto che deve
+sempre guardare il contenuto delle schede.»*
+
+**Perché.** Il test di forza stava nella proposta due volte: come la palestra del giorno, che ha la scheda del test
+(`PlanCalendar.giveTheTestItsCard`, 06/11) ed era guardata, e come data segnata «Test», che `PainAdaptation.week` giudica
+dalla sola disciplina. La forza da sola non dice quali zone carica (`loadedBy(STRENGTH)` è vuoto, di proposito: lo dice la
+scheda), quindi la data finiva fra le cose che non si sanno.
+
+**Adesso.** Una data di forza con la palestra del suo giorno che ha una scheda si legge su quella scheda, e non compare una
+seconda volta (`PainAdaptation.readOnItsCard`). Resta «non so cosa carica» per una gara o un test di forza senza una palestra
+con la scheda quel giorno: lì davvero non c'è niente da leggere.
+
+**Non toccato.** Un test di corsa resta fra le gare («una gara non la cambio io»): la sua seduta non si accorcia, perché
+cambiare la distanza di un test lo rende un altro test.
+
+Provato: `PainAdaptationTest.theStrengthTestIsReadOnItsCard`, vista rossa senza la correzione.
 
 ## 2026-11-09 (18) — I passi arrivano sulla Home senza riaprire l'app, e nella webapp installata si aggiorna trascinando in basso
 

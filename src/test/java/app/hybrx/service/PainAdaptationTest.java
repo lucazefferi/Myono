@@ -219,6 +219,28 @@ class PainAdaptationTest {
     }
 
     /**
+     * Il test di forza si legge sulla sua scheda (10/11, Luca, con la proposta che diceva «Test di forza, giovedì 12/11: non
+     * so cosa carica» sotto la palestra dello stesso giorno, con la scheda del test: «Ti ho detto che deve sempre guardare il
+     * contenuto delle schede»). La data «Test» dice solo «forza»; la palestra del giorno ha la scheda, e conta lei.
+     */
+    @Test
+    @DisplayName("ginocchio 5/10: il test di forza con la palestra del giorno e la sua scheda non è «non so cosa carica»")
+    void theStrengthTestIsReadOnItsCard() {
+        UUID testCard = UUID.randomUUID();
+        PainAdaptation.Planned testDay = gym(MON.plusDays(3), testCard);
+        PainAdaptation.Race strengthTest = new PainAdaptation.Race(MON.plusDays(3), "Test di forza", SportType.STRENGTH);
+        PainAdaptation.Race lifting = new PainAdaptation.Race(MON.plusDays(5), "Gara di stacco", SportType.STRENGTH);
+
+        PainAdaptation.Week seen = PainAdaptation.week(BodyArea.KNEE, 5, MON, List.of(testDay),
+                java.util.Map.of(testCard, true), List.of(strengthTest, lifting));
+
+        assertThat(seen.gymDays()).as("la scheda del test carica il ginocchio: il giorno di palestra si dice")
+                .containsExactly(MON.plusDays(3));
+        assertThat(seen.unclear()).as("solo la gara senza scheda resta da sapere")
+                .extracting(PainAdaptation.Unclear::race).containsExactly(lifting);
+    }
+
+    /**
      * Luca, 06/10, sulla seduta che carica la zona ma è troppo corta per ridurla: «dirlo». Non manca di dati - ha i km o
      * i minuti - e non ha una riga: il taglio non lascerebbe niente. Prima finiva fra quelle senza dati.
      */

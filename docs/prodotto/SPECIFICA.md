@@ -714,6 +714,8 @@ informativo senza vendor lock-in.
 > **[v4.427] (2026-11-04)** **«Riorganizza la settimana» sposta anche i test segnati** che la richiesta nomina («test corsa
 > sabato»): l'anteprima li mostra con l'orologio dei test, e «Applica» sposta la data, con la seduta del test se c'è. Fino ad
 > allora si spostavano solo le sedute, e il test restava dov'era in Home e nel calendario (`docs/DECISIONI.md`, 2026-11-04 (29)).
+> **[v4.527] (2026-11-10)** **Il test di forza si legge sulla scheda del test**: nella proposta per un dolore non compare più
+> come «non so cosa carica» quando la palestra del suo giorno ha la scheda (`docs/DECISIONI.md`, 2026-11-10 (1)).
 > **[v4.525] (2026-11-09)** **La chat lascia lo spazio ai messaggi**: niente sottotitolo e niente frase sotto la casella,
 > e «Chiedi a Myono» è una riga piccola in alto a destra. **In «In programma» le carte di test, gara e risultato partono dal
 > bordo sinistro** come quelle delle sedute: la casella del giorno sta davanti al nome, grande come la sagoma della disciplina;

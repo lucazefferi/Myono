@@ -395,7 +395,7 @@ final class PainAdaptation {
         }
         for (Race race : marked) {
             long inDays = ChronoUnit.DAYS.between(today, race.day());
-            if (inDays < 0 || inDays >= DAYS_AHEAD) {
+            if (inDays < 0 || inDays >= DAYS_AHEAD || readOnItsCard(race, planned)) {
                 continue;
             }
             if (race.sport() == null || loadedBy(race.sport()).isEmpty()) {
@@ -406,6 +406,19 @@ final class PainAdaptation {
         }
         unclear.sort(java.util.Comparator.comparing(Unclear::day));
         return new Week(rows, gymDays(today, planned, loads), races, unclear, tooShort, eased);
+    }
+
+    /**
+     * Un test o una gara di palestra con la palestra del suo giorno, che ha una scheda: la scheda dice cosa carica, ed è già
+     * guardata come seduta ({@link #gymDays}, o fra quelle di cui la scheda non si sa). Luca, 10/11, con la proposta per un
+     * dolore che diceva «Test di forza, giovedì 12/11: non so cosa carica» sotto «Palestra di giovedì 12/11: la scheda non la
+     * cambio»: <i>«Ti ho detto che deve sempre guardare il contenuto delle schede»</i>. La data «Test» di forza dice solo la
+     * disciplina, e la forza da sola non dice che zone carica; la scheda del test sì (la mette sulla seduta
+     * {@code PlanCalendar.giveTheTestItsCard}).
+     */
+    private static boolean readOnItsCard(Race race, List<Planned> planned) {
+        return race.sport() == SportType.STRENGTH && planned.stream().anyMatch(session -> session.day().equals(race.day())
+                && session.sport() == SportType.STRENGTH && session.planId() != null);
     }
 
     /** Cosa manca a una seduta per dire se, e quanto, il dolore la tocca; null quando non manca niente. */
