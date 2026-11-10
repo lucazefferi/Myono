@@ -7,30 +7,25 @@ sessione si cancella. Qui ci sono lo script e la ricetta di ogni blocco, per rif
 
 ## A che punto è
 
-I cinque blocchi sono finiti (10/11), in tutto 1 minuto e 33 secondi:
+Il montaggio è finito (10/11): 1 minuto e 16 secondi, con la sola sveglia come audio; la canzone la mette Luca
+(*«metteremo quella che voglio io»*).
 
 | Blocco | Durata | Cosa c'è di particolare |
 |---|---|---|
-| 1 - colazione e programma | 20,4 s | apre dal nero con la sveglia; la foto al piatto (1-09) e il risultato dei macro (1-10) ingrandito 2,2 volte, più definito e fermo 0,8 s sull'ultimo fotogramma; il check-up rigirato (1-11) |
-| 2 - vestiti e viaggio | 17,6 s | l'armadio (2-04) accorciato a 2 s |
-| 3 - palestra | 16,7 s | girato il 10/11; le ripetizioni al rallentatore (lat machine e bicipiti all'80%, leg extension al 90%, il telefono e l'uscita all'85%) perché era «troppo veloce e nevrotico» |
-| 4 - pranzo lavoro | 18,0 s | la macchina accorciata |
-| 5 - investitori e casa | 21,9 s | chiude nel nero con il cartello; le persone inquadrate hanno dato il consenso (Luca, 10/11) |
+| 1 - colazione e programma | 16,7 s | apre dal nero con la sveglia; la foto al piatto (1-09) e il risultato dei macro (1-10) ingrandito 2,2 volte, più definito e rallentato all'80% (il fermo immagine sembrava un blocco); il check-up rigirato (1-11) |
+| 2 - vestiti e viaggio | 13,5 s | una clip per momento |
+| 3 - palestra | 14,1 s | le ripetizioni al rallentatore perché era «troppo veloce e nevrotico»; 2 ripetizioni di lat machine, 3 di leg extension |
+| 4 - pranzo lavoro | 12,2 s | senza il pranzo: «Tempo di una doccia al volo e poi» / «a lavoro», e poi la battuta sul pranzo caricato su Myono |
+| 5 - investitori e casa | 19,1 s | chiude nel nero con il cartello; le persone inquadrate hanno dato il consenso (Luca, 10/11) |
 
-**Il montaggio finale** incolla i blocchi in ordine, 1-2-3-4-5, e mette sotto a tutto la canzone: «Good Love» di Hannah
-Laing e RoRo, la versione originale a 140 battiti.
+**I tagli per la durata (10/11)**, chiesti da Luca *«mantenendo storytelling e esposizione dell'app»*: via i doppioni (una
+clip per momento), una ripetizione di lat machine, il pranzo, «E ora…»; da 1:37 a 1:16. Non si tocca nessuna clip in cui si
+vede l'app, né gli snodi della storia. Sotto il minuto si dovrebbe togliere un pezzo intero di giornata, e il gancio
+(«tutto in un giorno») non reggerebbe più.
 
-**La sveglia sta già nel blocco 1** (Luca, 10/11: *«suono della sveglia nella 1-01, contestuale alla dissolvenza»*): un
-«bip-bip-bip-bip» da comodino generato dallo script (niente diritti), quattro bip in un battito e un battito di pausa, per due
-battute dal primo fotogramma; picco a circa -10 dBFS (Luca: *«abbassala un po', poi regoliamo tutto assieme alla
-canzone»*). È l'unico audio dei blocchi: quello delle clip non entra mai.
-
-**I tagli (10/11), approvati.** Luca: *«crea anteprime coi tagli che consigli [...] forse solo la macchina si può
-accorciare»*, poi *«mi sembra vada tutto bene»*. Solo dove la durata non serviva al racconto:
-- **1-01:** da 9,6 a 5,4 s. Restano il letto con la sveglia (0-2,79 s, un mezzo battito in più perché il titolo è lungo) e il
-  momento in cui ci si alza (7,15-9,72 s); salta il buio in mezzo.
-- **La macchina nel blocco 4:** la 4-08 (la Lanterna) e la 4-09 (l'arrivo) da 2,6 a 1,7 s. La 4-06 e la 4-07 non si
-  toccano: la loro scritta lunga ha bisogno di tutti e 4 i secondi.
+**La musica generata** (`musica.py`: hard dance a 140 battiti in fa minore, sulla griglia dei tagli, senza diritti) è stata
+provata e scartata da Luca. `unisci.sh` unisce i blocchi e la mette sotto; per la versione senza musica basta tenere
+l'audio del montaggio (la sola sveglia).
 
 **Le dissolvenze e il finale stanno già nei blocchi** (`opzioni.json`), e toccano solo l'immagine: le scritte restano sopra,
 nitide (Luca, 10/11: *«Alla prossima lascialo sopra la dissolvenza, idem il titolo della clip 1-01»*).
@@ -52,7 +47,9 @@ Decise clip per clip con Luca:
 - **Il formato è 1080×1920 a 50 fotogrammi.** Una clip più larga riempie il verticale tagliando i lati; una girata con il
   telefono ruotato si raddrizza da sola.
 - **Le durate sono quelle di Luca** (*«se le fai tutte di un secondo perde il senso»*). Ogni taglio va solo sul mezzo
-  battito più vicino della canzone, a 140 battiti: al più 0,107 s, tolti in coda o con la clip rallentata appena.
+  battito più vicino della canzone, a 140 battiti: al più 0,107 s, tolti in coda o con la clip rallentata appena. I
+  fotogrammi si arrotondano sul tempo cumulativo (un mezzo battito sono 10,7 fotogrammi a 50 al secondo): arrotondando
+  clip per clip lo scarto si sommava, e al blocco 5 i tagli erano un terzo di battito fuori tempo.
 - **I numeri delle clip non cambiano mai:** blocco-numero, nell'ordine d'arrivo (`4-10` è arrivata dopo). L'ordine del
   montaggio sta in `ordine.txt`, e una clip tolta resta nella cartella.
 - **Le scritte** sono bianche, centrate, in alto: cominciano a 100 px dal bordo, dove le ha disegnate Luca.

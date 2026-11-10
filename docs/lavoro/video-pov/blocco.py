@@ -122,6 +122,10 @@ def rendi(base, righe, uscita, finale, inizi=None):
     opzioni = json.loads((base / 'opzioni.json').read_text()) if (base / 'opzioni.json').exists() else {}
     ingressi = [x for f, *_ in righe for x in ('-i', str(f))]
     filtri = []
+    fine_cum, somma = [], 0.0
+    for *_, g in righe:
+        somma += g
+        fine_cum.append(somma)
     for i, (f, d, n, g) in enumerate(righe):
         lento = max(1.0, g / d)
         da = inizi[i] if inizi else 0.0
@@ -145,8 +149,12 @@ def rendi(base, righe, uscita, finale, inizi=None):
             extra += f'unsharp=7:7:{eff["nitido"]}:7:7:0.0,'
         if ferma:
             extra += f'tpad=stop_mode=clone:stop_duration={ferma:.5f},'
+        # Fotogrammi esatti, arrotondati sul tempo cumulativo: un mezzo battito sono 10,7 fotogrammi, e arrotondando
+        # clip per clip lo scarto si sommava (0,17 s al blocco 5, un terzo di battito fuori tempo sulla musica).
+        nf = round(fine_cum[i] * 50) - round((fine_cum[i - 1] if i else 0) * 50)
         catena = (f'[{i}:v]trim=start={da:.5f}:duration={sorgente:.5f},setpts=PTS-STARTPTS,{extra}'
-                  f'setpts={lento:.5f}*PTS,trim=duration={g:.5f},setpts=PTS-STARTPTS,fps=50,'
+                  f'setpts={lento:.5f}*PTS,trim=duration={g + 0.1:.5f},setpts=PTS-STARTPTS,fps=50,'
+                  f'tpad=stop_mode=clone:stop_duration=0.1,trim=end_frame={nf},setpts=PTS-STARTPTS,'
                   f'scale=1080:1920:force_original_aspect_ratio=increase,crop=1080:1920,setsar=1')
         if i == 0 and opzioni.get('nero_all_inizio'):
             catena += f',fade=t=in:st=0:d={min(opzioni["nero_all_inizio"], g):.5f}'
