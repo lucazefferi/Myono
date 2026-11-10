@@ -1,8 +1,62 @@
 {
-  "1-01": [["pov", "POV: vuoi fondare una startup mentre cerchi di conciliare allenamento e posto fisso"], ["ora", "9:03"], ["voce", "Sveglia"]],
-  "1-02": [["ora", "9:16"], ["voce", "Colazione"]],
-  "1-03": [["ora", "9:16"], ["voce", "Colazione"]],
-  "1-04": [["voce", "Foto su Myono per stimare i macro"]],
-  "1-08": [["ora", "9:22"], ["voce", "Check-up giornaliero"]],
-  "1-06": [["ora", "9:23"], ["voce", "Piano di allenamento di oggi: palestra"]]
+ "1-01": [
+  [
+   "pov",
+   "POV: stai creando una startup mentre concili allenamento e posto fisso"
+  ],
+  [
+   "ora",
+   "9:03"
+  ],
+  [
+   "voce",
+   "Sveglia"
+  ]
+ ],
+ "1-02": [
+  [
+   "ora",
+   "9:16"
+  ],
+  [
+   "voce",
+   "Colazione"
+  ]
+ ],
+ "1-03": [
+  [
+   "ora",
+   "9:16"
+  ],
+  [
+   "voce",
+   "Colazione"
+  ]
+ ],
+ "1-04": [
+  [
+   "voce",
+   "Foto su Myono per stimare i macro"
+  ]
+ ],
+ "1-08": [
+  [
+   "ora",
+   "9:22"
+  ],
+  [
+   "voce",
+   "Check-up giornaliero"
+  ]
+ ],
+ "1-06": [
+  [
+   "ora",
+   "9:23"
+  ],
+  [
+   "voce",
+   "Piano di allenamento di oggi: palestra"
+  ]
+ ]
 }
