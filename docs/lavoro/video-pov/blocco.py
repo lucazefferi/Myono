@@ -111,9 +111,10 @@ def scritta(gruppi, dove):
     fondo.alpha_composite(tela)
     fondo.save(dove)
 
-def rendi(base, righe, uscita, finale):
+def rendi(base, righe, uscita, finale, inizi=None):
     """L'anteprima (720x1280, con il numero della clip, leggera) o il blocco finito (1080x1920, senza numero, in
-    qualita' piena, da incollare agli altri). Mai audio: la sveglia e la canzone vanno nel montaggio finale."""
+    qualita' piena, da incollare agli altri). L'audio delle clip non entra mai; il blocco 1 ha la sveglia, la canzone
+    va nel montaggio finale."""
     testi = json.loads((base / 'testi.json').read_text()) if (base / 'testi.json').exists() else {}
     # Le opzioni del blocco: {"nero_all_inizio": s} apre dal nero (il blocco 1), {"nero_alla_fine": s} chiude nel
     # nero (il 5). La dissolvenza tocca solo l'immagine della prima o dell'ultima clip: la scritta va sopra dopo,
@@ -123,7 +124,9 @@ def rendi(base, righe, uscita, finale):
     filtri = []
     for i, (f, d, n, g) in enumerate(righe):
         lento = max(1.0, g / d)
-        catena = (f'[{i}:v]setpts={lento:.5f}*PTS,trim=duration={g:.5f},setpts=PTS-STARTPTS,fps=50,'
+        da = inizi[i] if inizi else 0.0
+        catena = (f'[{i}:v]trim=start={da:.5f}:duration={d:.5f},setpts=PTS-STARTPTS,'
+                  f'setpts={lento:.5f}*PTS,trim=duration={g:.5f},setpts=PTS-STARTPTS,fps=50,'
                   f'scale=1080:1920:force_original_aspect_ratio=increase,crop=1080:1920,setsar=1')
         if i == 0 and opzioni.get('nero_all_inizio'):
             catena += f',fade=t=in:st=0:d={min(opzioni["nero_all_inizio"], g):.5f}'
@@ -160,10 +163,17 @@ def rendi(base, righe, uscita, finale):
     filtri.append(''.join(f'[v{i}]' for i in range(len(righe))) + f'concat=n={len(righe)}:v=1:a=0[out]')
     # Il blocco finito resta sotto i 30 MB, il limite dei file nell'app: se la macchina si cancella, Luca lo rimanda.
     # Si parte da CRF 20 e si scende di un gradino finche' il file sta sotto i 28 MB (il blocco 4 era 30,4 MB).
+    audio = ['-an']
+    if opzioni.get('sveglia'):
+        totale = sum(g for *_, g in righe) + (opzioni.get('nero_pieno') or 0)
+        wav = base / '.sveglia.wav'
+        sveglia(wav, totale, opzioni['sveglia'].get('gruppi', 4))
+        ingressi += ['-i', str(wav)]
+        audio = ['-map', f'{len(ingressi) // 2 - 1}:a', '-c:a', 'aac', '-b:a', '192k', '-shortest']
     for crf in ((20, 22, 24, 26) if finale else (23,)):
         qualita = ['-crf', str(crf), '-preset', 'slow' if finale else 'medium']
         subprocess.run(['ffmpeg', '-v', 'error', '-y', *ingressi, '-filter_complex', ';'.join(filtri), '-map', '[out]',
-                        '-an', '-c:v', 'libx264', *qualita, '-pix_fmt', 'yuv420p', '-r', '50',
+                        *audio, '-c:v', 'libx264', *qualita, '-pix_fmt', 'yuv420p', '-r', '50',
                         '-movflags', '+faststart', str(uscita)], check=True)
         if not finale or uscita.stat().st_size < 28_000_000:
             break
@@ -216,6 +226,26 @@ def cartello(c, dove):
         y += dopo
     tela.save(dove)
 
+def sveglia(dove, totale, gruppi=4):
+    """La sveglia digitale (Luca, 10/11: «suono della sveglia nella 1-01, contestuale alla dissolvenza»): quattro bip in
+    un battito, poi un battito di pausa, a 140 battiti come la canzone; per `gruppi` volte dal primo fotogramma, poi
+    silenzio fino alla fine del blocco. Un'onda quasi quadra a 2 kHz, come le sveglie da comodino."""
+    import numpy as np, wave
+    sr = 48000
+    battito = 60 / 140
+    t = np.arange(int(sr * 0.075)) / sr
+    bip = np.sin(2 * np.pi * 2048 * t) + 0.3 * np.sin(2 * np.pi * 3 * 2048 * t) + 0.15 * np.sin(2 * np.pi * 5 * 2048 * t)
+    rampa = np.minimum(1, np.minimum(t, t[::-1]) / 0.005)
+    bip = bip * rampa / 1.45 * 10 ** (-8 / 20)        # picco intorno a -6 dBFS: a -13 sul telefono si sentiva poco
+    audio = np.zeros(int(sr * totale) + 1)
+    for g in range(gruppi):
+        for k in range(4):
+            a = int(sr * (g * 2 * battito + k * battito / 4))
+            audio[a:a + len(bip)] += bip
+    with wave.open(str(dove), 'wb') as w:
+        w.setnchannels(1); w.setsampwidth(2); w.setframerate(sr)
+        w.writeframes((np.clip(audio, -1, 1) * 32767).astype('<i2').tobytes())
+
 def nome(base):
     """«Blocco 1 - colazione e programma»: il nome dei file che Luca riceve, che sul telefono arrivano tutti insieme."""
     f = base / 'nome.txt'
@@ -225,15 +255,22 @@ def main(cartella):
     base = Path(cartella)
     # L'ordine del montaggio: ordine.txt se c'e' (i numeri delle clip restano quelli dell'arrivo), se no per nome.
     ordine = base / 'ordine.txt'
+    # Una voce puo' dire anche il tratto della clip, in secondi: «1-01@0-2.571» ne tiene i primi 2,571. La stessa
+    # clip puo' comparire due volte con due tratti (il risveglio senza il buio in mezzo); il numero resta il suo.
     if ordine.exists():
-        clip = [base / 'clip' / f'{n.strip()}.mov' for n in ordine.read_text().split() if n.strip()]
+        voci = [n.strip() for n in ordine.read_text().split() if n.strip()]
     else:
-        clip = sorted((base / 'clip').glob('*.mov'))
-    righe = []
-    for f in clip:
-        d = durata(f)
+        voci = [f.stem for f in sorted((base / 'clip').glob('*.mov'))]
+    righe, inizi = [], []
+    for v in voci:
+        nome_clip, _, tratto = v.partition('@')
+        f = base / 'clip' / f'{nome_clip}.mov'
+        tutta = durata(f)
+        da, a = (float(x) for x in tratto.split('-')) if tratto else (0.0, tutta)
+        d = min(a, tutta) - da
         n, g = griglia(d)
         righe.append((f, d, n, g))
+        inizi.append(da)
 
     # Il foglio: un fotogramma a meta' di ogni clip, quattro per riga, con il numero e la durata.
     w, h = 270, 480
@@ -243,7 +280,7 @@ def main(cartella):
     font = ImageFont.truetype(FONT, 26)
     for i, (f, d, n, g) in enumerate(righe):
         png = base / f'.{f.stem}.png'
-        subprocess.run(['ffmpeg', '-v', 'error', '-y', '-ss', f'{d / 2:.3f}', '-i', str(f), '-frames:v', '1',
+        subprocess.run(['ffmpeg', '-v', 'error', '-y', '-ss', f'{inizi[i] + d / 2:.3f}', '-i', str(f), '-frames:v', '1',
                         '-vf', f'scale={w}:{h}', str(png)], check=True)
         x = 12 + (i % cols) * (w + 12)
         y = 12 + (i // cols) * (h + 44 + 12)
@@ -252,9 +289,9 @@ def main(cartella):
         png.unlink()
     foglio.save(base / f'{nome(base)} - copertine.jpg', quality=90)
 
-    rendi(base, righe, base / f'{nome(base)} - anteprima.mp4', finale=False)
+    rendi(base, righe, base / f'{nome(base)} - anteprima.mp4', finale=False, inizi=inizi)
     if '--finale' in sys.argv:
-        rendi(base, righe, Path(sys.argv[sys.argv.index('--finale') + 1]), finale=True)
+        rendi(base, righe, Path(sys.argv[sys.argv.index('--finale') + 1]), finale=True, inizi=inizi)
 
     tot = sum(g for *_, g in righe)
     for f, d, n, g in righe:
