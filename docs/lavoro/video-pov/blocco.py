@@ -115,12 +115,23 @@ def rendi(base, righe, uscita, finale):
     """L'anteprima (720x1280, con il numero della clip, leggera) o il blocco finito (1080x1920, senza numero, in
     qualita' piena, da incollare agli altri). Mai audio: la sveglia e la canzone vanno nel montaggio finale."""
     testi = json.loads((base / 'testi.json').read_text()) if (base / 'testi.json').exists() else {}
+    # Le opzioni del blocco: {"nero_all_inizio": s} apre dal nero (il blocco 1), {"nero_alla_fine": s} chiude nel
+    # nero (il 5). La dissolvenza tocca solo l'immagine della prima o dell'ultima clip: la scritta va sopra dopo,
+    # e resta nitida (Luca, 10/11: «Alla prossima lascialo sopra la dissolvenza»).
+    opzioni = json.loads((base / 'opzioni.json').read_text()) if (base / 'opzioni.json').exists() else {}
     ingressi = [x for f, *_ in righe for x in ('-i', str(f))]
     filtri = []
     for i, (f, d, n, g) in enumerate(righe):
         lento = max(1.0, g / d)
         catena = (f'[{i}:v]setpts={lento:.5f}*PTS,trim=duration={g:.5f},setpts=PTS-STARTPTS,fps=50,'
                   f'scale=1080:1920:force_original_aspect_ratio=increase,crop=1080:1920,setsar=1')
+        if i == 0 and opzioni.get('nero_all_inizio'):
+            catena += f',fade=t=in:st=0:d={min(opzioni["nero_all_inizio"], g):.5f}'
+        if i == len(righe) - 1 and opzioni.get('nero_alla_fine'):
+            fine = min(opzioni['nero_alla_fine'], g)
+            catena += f',fade=t=out:st={g - fine:.5f}:d={fine:.5f}'
+            if opzioni.get('nero_pieno'):
+                catena += f',tpad=stop_mode=add:stop_duration={opzioni["nero_pieno"]:.5f}:color=black'
         if f.stem in testi:
             png = base / f'.scritta-{f.stem}.png'
             scritta(testi[f.stem], png)
@@ -130,6 +141,17 @@ def rendi(base, righe, uscita, finale):
             filtri.append(f'[c{i}][{k}:v]overlay=0:0')
         else:
             filtri.append(catena)
+        if i == len(righe) - 1 and opzioni.get('cartello'):
+            # Il cartello entra da destra mentre l'immagine va nel nero, e si ferma al centro: in primo piano,
+            # sopra a tutto. Rallenta arrivando (una cubica), in tre mezzi battiti.
+            png = base / '.cartello.png'
+            cartello(opzioni['cartello'], png)
+            k = len(ingressi) // 2
+            ingressi += ['-i', str(png)]
+            parte = g - min(opzioni.get('nero_alla_fine', 0), g)
+            dura = opzioni.get('entrata', 0.6429)
+            filtri[-1] += f'[t{i}]'
+            filtri.append(f"[t{i}][{k}:v]overlay=x='1080*pow(1-clip((t-{parte:.5f})/{dura:.5f}\\,0\\,1)\\,3)':y=0:eval=frame")
         if finale:
             filtri[-1] += f'[v{i}]'
         else:
@@ -145,6 +167,54 @@ def rendi(base, righe, uscita, finale):
                         '-movflags', '+faststart', str(uscita)], check=True)
         if not finale or uscita.stat().st_size < 28_000_000:
             break
+
+JOST = os.environ.get('JOST_DIR', '/tmp/claude-0/-home-user-Koraei/aa0a1536-8e79-5a8a-9dea-04316a758af6/scratchpad/video/font/jost/package/files') + '/jost-latin-{}-normal.woff2'
+LOGO = os.environ.get('LOGO', '/tmp/claude-0/-home-user-Koraei/aa0a1536-8e79-5a8a-9dea-04316a758af6/scratchpad/video/font/myono-rosa-4000.png')
+MAGENTA, CIANO = (255, 0, 159, 255), (57, 205, 254, 255)
+
+def spaziata(d, xy, testo, font, colore, passo):
+    """Una riga con le lettere distanziate (l'occhiello del carosello, maiuscolo e spaziato)."""
+    x, y = xy
+    for c in testo:
+        d.text((x, y), c, font=font, fill=colore)
+        x += font.getlength(c) + passo
+    return x - passo
+
+def cartello(c, dove):
+    """Il finale di marketing (Luca, 10/11: «dobbiamo fare marketing non content puro»): il logo magenta-ciano e,
+    sotto, le righe come l'ultima slide del carosello - l'occhiello magenta fra due trattini, il titolo bianco,
+    la riga ciano. Tutto in un PNG trasparente a 1080x1920, che poi entra da destra."""
+    tela = Image.new('RGBA', (1080, 1920), (0, 0, 0, 0))
+    d = ImageDraw.Draw(tela)
+    logo = Image.open(LOGO).convert('RGBA')
+    w = 620
+    logo = logo.resize((w, round(w * logo.height / logo.width)), Image.LANCZOS)
+    y = 700
+    tela.alpha_composite(logo, ((1080 - w) // 2, y))
+    y += logo.height + 110
+    # L'occhiello: maiuscolo, spaziato, magenta, con un trattino magenta per lato e un filo di bagliore.
+    f = ImageFont.truetype(JOST.format(600), 42)
+    passo = 42 * 0.32
+    largo = sum(f.getlength(ch) + passo for ch in c['occhiello']) - passo
+    x0 = (1080 - largo) / 2
+    bagliore = Image.new('RGBA', tela.size, (0, 0, 0, 0))
+    db = ImageDraw.Draw(bagliore)
+    for dd in (d, db):
+        spaziata(dd, (x0, y), c['occhiello'], f, MAGENTA, passo)
+        dd.line([(x0 - 34 - 64, y + 27), (x0 - 34, y + 27)], fill=MAGENTA, width=5)
+        dd.line([(x0 + largo + 34, y + 27), (x0 + largo + 34 + 64, y + 27)], fill=MAGENTA, width=5)
+    tela.alpha_composite(bagliore.filter(ImageFilter.GaussianBlur(9)))
+    tela.alpha_composite(bagliore)
+    y += 42 + 46
+    # Il titolo, bianco, Jost 500; e sotto la riga ciano.
+    for testo, peso, corpo, colore, dopo in ((c['titolo'], 500, 76, (255, 255, 255, 255), 30),
+                                           (c['sotto'], 400, 54, CIANO, 0)):
+        f = ImageFont.truetype(JOST.format(peso), corpo)
+        for riga in a_capo(testo, f, 920):
+            d.text(((1080 - f.getlength(riga)) / 2, y), riga, font=f, fill=colore)
+            y += round(corpo * 1.18)
+        y += dopo
+    tela.save(dove)
 
 def nome(base):
     """«Blocco 1 - colazione e programma»: il nome dei file che Luca riceve, che sul telefono arrivano tutti insieme."""

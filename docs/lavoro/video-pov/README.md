@@ -9,16 +9,23 @@ sessione si cancella. Qui ci sono lo script e la ricetta di ogni blocco, per rif
 
 | Blocco | Stato |
 |---|---|
-| 1 - colazione e programma | finito (23,1 s) |
+| 1 - colazione e programma | finito (23,1 s), apre dal nero |
 | 2 - vestiti e viaggio | finito (19,5 s) |
 | 3 - palestra | da girare (10/11) |
 | 4 - pranzo lavoro | finito (19,7 s) |
-| 5 - investitori e casa | finito (20,4 s); le persone inquadrate hanno dato il consenso (Luca, 10/11) |
+| 5 - investitori e casa | finito (21,9 s), chiude nel nero con il cartello; le persone inquadrate hanno dato il consenso (Luca, 10/11) |
 
-**Il montaggio finale** incolla i blocchi in ordine, 1-2-3-4-5, e aggiunge solo lì:
-- la sveglia all'inizio, con la dissolvenza dal nero;
-- la dissolvenza al nero alla fine;
+**Il montaggio finale** incolla i blocchi in ordine, 1-2-3-4-5, e aggiunge solo l'audio:
+- la sveglia all'inizio, sull'apertura dal nero del blocco 1;
 - la canzone sotto a tutto: «Good Love» di Hannah Laing e RoRo, la versione originale a 140 battiti.
+
+**Le dissolvenze e il finale stanno già nei blocchi** (`opzioni.json`), e toccano solo l'immagine: le scritte restano sopra,
+nitide (Luca, 10/11: *«Alla prossima lascialo sopra la dissolvenza, idem il titolo della clip 1-01»*).
+- Il blocco 1 apre dal nero in 3 battiti (1,29 s).
+- Il blocco 5 chiude nel nero in 3 battiti, poi 1,5 s di nero pieno. Mentre l'immagine sparisce entra da destra, in tre
+  mezzi battiti, il cartello di marketing (*«dobbiamo fare marketing non content puro»*), come l'ultima slide del
+  carosello: il logo magenta-ciano, l'occhiello «— BETA PRIVATA —», il titolo «Scrivi “BETA” nei commenti.» e la riga
+  ciano «Accesso in DM.», in Jost.
 
 Il file della canzone lo compra Luca, su Beatport o iTunes: da Spotify non esce. Metterla dentro al video è una scelta di
 Luca per questo Reel (10/11: account piccolo, nessun introito). La regola di [`COMUNICAZIONE.md`](../COMUNICAZIONE.md) sulla
@@ -59,5 +66,6 @@ quello d'arrivo, `ordine.txt`. Poi:
 INTER_DIR=<cartella package/files di @fontsource/inter 5.1.0> python3 -I blocco.py <cartella> [--finale "<file>.mp4"]
 ```
 
-Servono `ffmpeg`, Pillow e il carattere Noto Color Emoji. Le clip devono stare sotto i 30 MB: dall'iPhone, il comando
+Servono `ffmpeg`, Pillow e il carattere Noto Color Emoji; per il cartello, Jost (`@fontsource/jost` 5.1.0, la cartella
+in `JOST_DIR`) e il logo `../logo-myono/ufficiale/myono-rosa-4000.png` (in `LOGO`). Le clip devono stare sotto i 30 MB: dall'iPhone, il comando
 rapido «Codifica file multimediale» a 1920×1080 le riduce senza cambiarne la durata.
