@@ -19,14 +19,14 @@ Lo script è `short_content.py`, qui accanto: le impostazioni sono le costanti i
 | Formato | 1080×1920, 30 fps, H.264 `yuv420p`, `crf 16` | verticale per Instagram e TikTok |
 | Durata del loop | **2 secondi** (60 fotogrammi) | Davide: «il video breve dura 2 sec» (prima 3) |
 | Zoom | **nessuno** | Davide: «senza zoom su atleta» (c'era un 4% avanti e indietro) |
-| Movimento del fumo | scorre del 10% della larghezza in un giro, verso l'alto e un poco in fuori, più un ondeggiare del 2% | Davide: «dai un po' più di movimento, ora è impercettibile» (era il 3,5% in 3 s) |
+| Movimento del fumo | scorre del 7% della larghezza in un giro, verso l'alto e un poco in fuori, più un ondeggiare dell'1,4% | Davide: «dai un po' più di movimento, ora è impercettibile» (era il 3,5% in 3 s), poi con i 2 s «si muove troppo velocemente, rallentalo un pelo» (era il 10%) |
 | Atleta | fermo, con un margine morbido | il fumo si muove solo intorno |
 | Logo | myono rosa-ciano (`docs/lavoro/logo-myono/myono-rosa-ciano.svg`), largo il 56%, in alto al 7,5%, con un alone | come la foto in piedi con il logo approvata |
 | Glitch al secondo 0 | 0,4 s, «un pelo più marcato»: copia rossa e copia ciano separate, cinque strisce che scivolano, sfarfallio, bagliore forte | Davide |
-| Glitch al secondo 1 | 0,15 s, molto lieve: un tremolio appena, senza sfarfallio | Davide: «più lieve il secondo» |
+| Glitch al secondo 1 | 0,22 s, lieve: lo stesso glitch a meno di un quarto della forza | Davide: «più lieve il secondo», e provata una versione ancora più lieve, «va bene, non farlo più lieve» |
 
 Il loop è senza stacchi nel fumo; il logo salta di proposito al secondo zero (è il glitch). Lo script stampa il controllo:
-il passaggio dall'ultimo fotogramma al primo deve valere quanto un passo qualsiasi (sull'11/11: 0,66 contro 0,68).
+il passaggio dall'ultimo fotogramma al primo deve valere quanto un passo qualsiasi (sull'11/11 il passo vale circa mezzo punto, e il passaggio lo stesso).
 
 ## La procedura
 
@@ -53,7 +53,8 @@ il passaggio dall'ultimo fotogramma al primo deve valere quanto un passo qualsia
   ricostruito (lo script riempie l'atleta di fumo con `inpaint` e muove solo quello) i bordi dell'atleta finiscono nel
   fumo come fantasmi.
 - **Il loop viene da due copie sfasate di mezzo giro**: ognuna scorre e ricomincia quando pesa zero. Più scorrimento vuol
-  dire più sdoppiamento del fumo: oltre il 15% della larghezza per giro si vede.
+  dire più sdoppiamento del fumo: oltre il 15% della larghezza per giro si vede. E la velocità è scorrimento diviso
+  durata: accorciando il loop si accorcia anche lo scorrimento, o il fumo corre.
 - **Dietro un fumo trasparente c'è la foto.** Su una foto con edifici, auto o righe sotto un velo di fumo, deformare il
   fondo piega anche loro. Lì il fumo non si deforma: si aggiunge sopra uno strato di fumo dello stesso colore che scorre
   (procedura da scrivere qui la prima volta che serve).

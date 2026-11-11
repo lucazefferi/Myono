@@ -22,11 +22,11 @@ import numpy as np
 # ---------- le impostazioni decise (Davide, 11/11)
 OUT_W, OUT_H, FPS = 1080, 1920, 30      # verticale per i social
 T = 2.0                                 # il loop dura 2 secondi
-DIST = 0.10                             # quanto scorre il fumo in un giro, in frazioni della larghezza
-SWAY = 0.02                             # quanto ondeggiano le volute sul posto, in frazioni della larghezza
+DIST = 0.07                             # quanto scorre il fumo in un giro, in frazioni della larghezza (0,10 in 2 s: troppo veloce)
+SWAY = 0.014                            # quanto ondeggiano le volute sul posto, in frazioni della larghezza
 LOGO_W, LOGO_Y = 0.56, 0.075            # il logo: larghezza e distanza dall'alto, in frazioni
 GLITCH = [(0.0, 0.40, 1.35),            # (quando, quanto dura, quanto forte): al secondo zero un pelo marcato
-          (1.0, 0.15, 0.12)]            # al secondo 1 molto lieve
+          (1.0, 0.22, 0.30)]            # al secondo 1 lieve (Davide: «va bene, non farlo più lieve»)
 ZOOM = 1.0                              # niente zoom: si muove solo il fumo
 
 ap = argparse.ArgumentParser()
@@ -146,7 +146,7 @@ def put_logo(frame, t):
         dx = int(rng.integers(-28, 29) * k)
         main[y0:y1] = np.roll(main[y0:y1], dx, axis=1); mA[y0:y1] = np.roll(mA[y0:y1], dx, axis=1)
         ghost[y0:y1] = np.roll(ghost[y0:y1], dx, axis=1)
-    flicker = 0.3 if (power > 1 and rng.random() < 0.3 * k) else 1.0
+    flicker = 0.3 if rng.random() < 0.3 * k else 1.0
     out = 1 - (1 - out) * (1 - ghost * min(0.95, 0.9 * k))
     return np.clip(out * (1 - (mA * flicker)[..., None]) + main * flicker, 0, 1)
 
