@@ -1,7 +1,7 @@
 """Short content setting: il video in loop di 3 secondi per i social, da una foto.
 
 Il fumo della foto scorre lentamente e torna identico alla fine (loop senza stacchi), l'atleta resta fermo, il logo
-myono e' in alto con un glitch marcato al secondo zero e uno uguale a 1,5 secondi. Le scelte, con il perche', sono
+myono e' in alto con un glitch marcato al secondo zero e uno uguale a 1,4 secondi. Le scelte, con il perche', sono
 in SKILL.md accanto a questo file.
 
 Uso:
@@ -27,7 +27,7 @@ DIST = 0.135                            # quanto scorre il fumo in un giro, in f
 SWAY = 0.018                            # quanto ondeggiano le volute sul posto, in frazioni della larghezza (0,02 - 10%)
 LOGO_W, LOGO_Y = 0.56, 0.075            # il logo: larghezza e distanza dall'alto, in frazioni
 GLITCH = [(0.0, 0.35, 1.0),             # (quando, quanto dura, quanto forte): al secondo zero
-          (1.5, 0.35, 1.0)]             # e uguale a meta' giro: il video «perfetto» dell'11/11
+          (1.4, 0.35, 1.0)]             # e uguale a 1,4 s, sempre (Davide); nel video «perfetto» era a 1,5
 ZOOM = 1.0                              # niente zoom: si muove solo il fumo
 
 ap = argparse.ArgumentParser()

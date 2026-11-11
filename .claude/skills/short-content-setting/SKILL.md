@@ -1,6 +1,6 @@
 ---
 name: short-content-setting
-description: Il video breve per i social da una foto myono - 3 secondi in loop senza stacchi, il fumo della foto che scorre lento e torna identico, l'atleta fermo, il logo myono in alto con un glitch al secondo zero e uno uguale a 1,5 secondi. Da usare quando Davide chiede lo «short content» o «lo stesso video» su un'altra foto.
+description: Il video breve per i social da una foto myono - 3 secondi in loop senza stacchi, il fumo della foto che scorre lento e torna identico, l'atleta fermo, il logo myono in alto con un glitch al secondo zero e uno uguale a 1,4 secondi. Da usare quando Davide chiede lo «short content» o «lo stesso video» su un'altra foto.
 ---
 
 # Short content setting
@@ -22,7 +22,7 @@ Lo script è `short_content.py`, qui accanto: le impostazioni sono le costanti i
 | Movimento del fumo | scorre del 13,5% della larghezza in un giro, verso l'alto e un poco in fuori, più un ondeggiare dell'1,8% | Davide, sul video di 3 s con il 15% e il 2%: «questo era perfetto, forse abbassa di un 10% animazione del fumo» |
 | Atleta | fermo, con un margine morbido | il fumo si muove solo intorno |
 | Logo | myono rosa-ciano (`docs/lavoro/logo-myono/myono-rosa-ciano.svg`), largo il 56%, in alto al 7,5%, con un alone | come la foto in piedi con il logo approvata |
-| Glitch | **due uguali, al secondo zero e a 1,5 secondi**, 0,35 s ciascuno: copia rossa e copia ciano separate, cinque strisce che scivolano, sfarfallio, bagliore forte che poi resta un alone | il video «perfetto»; provati e scartati un primo più marcato con un secondo lieve (a 1 s e a 1,35 s) e un loop di 2 s |
+| Glitch | **due uguali, al secondo zero e a 1,4 secondi**, 0,35 s ciascuno: copia rossa e copia ciano separate, cinque strisce che scivolano, sfarfallio, bagliore forte che poi resta un alone | il video «perfetto» (lì il secondo era a 1,5 s; Davide: «il secondo glitch tienilo sempre a 1,4 sec»); provati e scartati un primo più marcato con un secondo lieve (a 1 s e a 1,35 s) e un loop di 2 s |
 
 `video-perfetto-11-11.mp4` qui accanto non c'è di proposito (un video nel repository pesa): il riferimento è questa
 tabella, e lo script con i valori di sopra rifà quel video con il fumo al -10%.
@@ -46,7 +46,7 @@ il passaggio dall'ultimo fotogramma al primo deve valere quanto un passo qualsia
 4. **Il video**: `venv/bin/python .claude/skills/short-content-setting/short_content.py FOTO LAVORO --modello
    selfie_multiclass.tflite --logo LAVORO/logo.png --sagoma sagoma.json`. Escono `short-loop-3s.mp4` (quello da
    caricare), `short-loop-prova-12s.mp4` (quattro giri di fila, solo per vedere che il loop non si nota) e `maschera.png`.
-5. **Guardarlo** prima di mandarlo: tre fotogrammi del fumo (0, 45, 89) e il logo nei fotogrammi 0, 3, 45 e 48. Un doppione
+5. **Guardarlo** prima di mandarlo: tre fotogrammi del fumo (0, 45, 89) e il logo nei fotogrammi 0, 3, 42 e 45. Un doppione
    vicino all'atleta vuol dire una sagoma troppo stretta.
 
 ## Le trappole già pagate
