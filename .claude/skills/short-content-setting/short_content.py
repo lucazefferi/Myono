@@ -1,7 +1,7 @@
 """Short content setting: il video in loop di 3 secondi per i social, da una foto.
 
 Il fumo della foto scorre lentamente e torna identico alla fine (loop senza stacchi), l'atleta resta fermo, il logo
-myono e' in alto con un glitch marcato al secondo zero e uno lieve a 1,35 secondi. Le scelte, con il perche', sono
+myono e' in alto con un glitch marcato al secondo zero e uno uguale a 1,5 secondi. Le scelte, con il perche', sono
 in SKILL.md accanto a questo file.
 
 Uso:
@@ -22,12 +22,12 @@ import numpy as np
 # ---------- le impostazioni decise (Davide, 11/11)
 OUT_W, OUT_H, FPS = 1080, 1920, 30      # verticale per i social
 T = 3.0                                 # il loop dura 3 secondi (Davide; per qualche ora 2)
-DIST = 0.105                            # quanto scorre il fumo in un giro, in frazioni della larghezza: la velocita'
-                                        # approvata, 0,035 al secondo (0,05 al secondo: «troppo velocemente»)
-SWAY = 0.014                            # quanto ondeggiano le volute sul posto, in frazioni della larghezza
+DIST = 0.135                            # quanto scorre il fumo in un giro, in frazioni della larghezza: il video
+                                        # «perfetto» dell'11/11 aveva 0,15, «abbassa di un 10%»
+SWAY = 0.018                            # quanto ondeggiano le volute sul posto, in frazioni della larghezza (0,02 - 10%)
 LOGO_W, LOGO_Y = 0.56, 0.075            # il logo: larghezza e distanza dall'alto, in frazioni
-GLITCH = [(0.0, 0.40, 1.35),            # (quando, quanto dura, quanto forte): al secondo zero un pelo marcato
-          (1.35, 0.22, 0.30)]           # a 1,35 s lieve (Davide: «va bene, non farlo più lieve»)
+GLITCH = [(0.0, 0.35, 1.0),             # (quando, quanto dura, quanto forte): al secondo zero
+          (1.5, 0.35, 1.0)]             # e uguale a meta' giro: il video «perfetto» dell'11/11
 ZOOM = 1.0                              # niente zoom: si muove solo il fumo
 
 ap = argparse.ArgumentParser()
@@ -147,7 +147,7 @@ def put_logo(frame, t):
         dx = int(rng.integers(-28, 29) * k)
         main[y0:y1] = np.roll(main[y0:y1], dx, axis=1); mA[y0:y1] = np.roll(mA[y0:y1], dx, axis=1)
         ghost[y0:y1] = np.roll(ghost[y0:y1], dx, axis=1)
-    flicker = 0.3 if rng.random() < 0.3 * k else 1.0
+    flicker = 0.35 if rng.random() < 0.3 * k else 1.0
     out = 1 - (1 - out) * (1 - ghost * min(0.95, 0.9 * k))
     return np.clip(out * (1 - (mA * flicker)[..., None]) + main * flicker, 0, 1)
 
