@@ -1,6 +1,6 @@
 ---
 name: short-content-setting
-description: Il video breve per i social da una foto myono - 2 secondi in loop senza stacchi, il fumo della foto che scorre lento e torna identico, l'atleta fermo, il logo myono in alto con un glitch marcato al secondo zero e uno molto lieve al secondo 1. Da usare quando Davide chiede lo «short content» o «lo stesso video» su un'altra foto.
+description: Il video breve per i social da una foto myono - 3 secondi in loop senza stacchi, il fumo della foto che scorre lento e torna identico, l'atleta fermo, il logo myono in alto con un glitch marcato al secondo zero e uno lieve a 1,35 secondi. Da usare quando Davide chiede lo «short content» o «lo stesso video» su un'altra foto.
 ---
 
 # Short content setting
@@ -17,13 +17,13 @@ Lo script è `short_content.py`, qui accanto: le impostazioni sono le costanti i
 | Cosa | Valore | Perché / chi |
 |---|---|---|
 | Formato | 1080×1920, 30 fps, H.264 `yuv420p`, `crf 16` | verticale per Instagram e TikTok |
-| Durata del loop | **2 secondi** (60 fotogrammi) | Davide: «il video breve dura 2 sec» (prima 3) |
+| Durata del loop | **3 secondi** (90 fotogrammi) | Davide: «riportalo a 3 secondi» (per qualche ora erano 2) |
 | Zoom | **nessuno** | Davide: «senza zoom su atleta» (c'era un 4% avanti e indietro) |
-| Movimento del fumo | scorre del 7% della larghezza in un giro, verso l'alto e un poco in fuori, più un ondeggiare dell'1,4% | Davide: «dai un po' più di movimento, ora è impercettibile» (era il 3,5% in 3 s), poi con i 2 s «si muove troppo velocemente, rallentalo un pelo» (era il 10%) |
+| Movimento del fumo | scorre del 10,5% della larghezza in un giro (3,5% al secondo), verso l'alto e un poco in fuori, più un ondeggiare dell'1,4% | Davide: «dai un po' più di movimento, ora è impercettibile» (era il 3,5% in 3 s), poi con i 2 s «si muove troppo velocemente, rallentalo un pelo» (era il 5% al secondo): la velocità resta questa anche tornando a 3 s |
 | Atleta | fermo, con un margine morbido | il fumo si muove solo intorno |
 | Logo | myono rosa-ciano (`docs/lavoro/logo-myono/myono-rosa-ciano.svg`), largo il 56%, in alto al 7,5%, con un alone | come la foto in piedi con il logo approvata |
 | Glitch al secondo 0 | 0,4 s, «un pelo più marcato»: copia rossa e copia ciano separate, cinque strisce che scivolano, sfarfallio, bagliore forte | Davide |
-| Glitch al secondo 1 | 0,22 s, lieve: lo stesso glitch a meno di un quarto della forza | Davide: «più lieve il secondo», e provata una versione ancora più lieve, «va bene, non farlo più lieve» |
+| Glitch a 1,35 secondi | 0,22 s, lieve: lo stesso glitch a meno di un quarto della forza | Davide: «più lieve il secondo», e provata una versione ancora più lieve, «va bene, non farlo più lieve» |
 
 Il loop è senza stacchi nel fumo; il logo salta di proposito al secondo zero (è il glitch). Lo script stampa il controllo:
 il passaggio dall'ultimo fotogramma al primo deve valere quanto un passo qualsiasi (sull'11/11 il passo vale circa mezzo punto, e il passaggio lo stesso).
@@ -42,9 +42,9 @@ il passaggio dall'ultimo fotogramma al primo deve valere quanto un passo qualsia
    (`sagoma-esempio-chinato.json` è quella della foto dell'11/11). Il fumo che passa davanti al corpo, dentro la sagoma,
    resta fermo con lui: è il compromesso.
 4. **Il video**: `venv/bin/python .claude/skills/short-content-setting/short_content.py FOTO LAVORO --modello
-   selfie_multiclass.tflite --logo LAVORO/logo.png --sagoma sagoma.json`. Escono `short-loop-2s.mp4` (quello da
-   caricare), `short-loop-prova-12s.mp4` (sei giri di fila, solo per vedere che il loop non si nota) e `maschera.png`.
-5. **Guardarlo** prima di mandarlo: tre fotogrammi del fumo (0, 15, 30) e il logo nei fotogrammi 0, 3 e 30. Un doppione
+   selfie_multiclass.tflite --logo LAVORO/logo.png --sagoma sagoma.json`. Escono `short-loop-3s.mp4` (quello da
+   caricare), `short-loop-prova-12s.mp4` (quattro giri di fila, solo per vedere che il loop non si nota) e `maschera.png`.
+5. **Guardarlo** prima di mandarlo: tre fotogrammi del fumo (0, 45, 89) e il logo nei fotogrammi 0, 3, 40 e 41. Un doppione
    vicino all'atleta vuol dire una sagoma troppo stretta.
 
 ## Le trappole già pagate

@@ -1,7 +1,7 @@
-"""Short content setting: il video in loop di 2 secondi per i social, da una foto.
+"""Short content setting: il video in loop di 3 secondi per i social, da una foto.
 
 Il fumo della foto scorre lentamente e torna identico alla fine (loop senza stacchi), l'atleta resta fermo, il logo
-myono e' in alto con un glitch marcato al secondo zero e uno molto lieve al secondo 1. Le scelte, con il perche', sono
+myono e' in alto con un glitch marcato al secondo zero e uno lieve a 1,35 secondi. Le scelte, con il perche', sono
 in SKILL.md accanto a questo file.
 
 Uso:
@@ -21,12 +21,13 @@ import numpy as np
 
 # ---------- le impostazioni decise (Davide, 11/11)
 OUT_W, OUT_H, FPS = 1080, 1920, 30      # verticale per i social
-T = 2.0                                 # il loop dura 2 secondi
-DIST = 0.07                             # quanto scorre il fumo in un giro, in frazioni della larghezza (0,10 in 2 s: troppo veloce)
+T = 3.0                                 # il loop dura 3 secondi (Davide; per qualche ora 2)
+DIST = 0.105                            # quanto scorre il fumo in un giro, in frazioni della larghezza: la velocita'
+                                        # approvata, 0,035 al secondo (0,05 al secondo: «troppo velocemente»)
 SWAY = 0.014                            # quanto ondeggiano le volute sul posto, in frazioni della larghezza
 LOGO_W, LOGO_Y = 0.56, 0.075            # il logo: larghezza e distanza dall'alto, in frazioni
 GLITCH = [(0.0, 0.40, 1.35),            # (quando, quanto dura, quanto forte): al secondo zero un pelo marcato
-          (1.0, 0.22, 0.30)]            # al secondo 1 lieve (Davide: «va bene, non farlo più lieve»)
+          (1.35, 0.22, 0.30)]           # a 1,35 s lieve (Davide: «va bene, non farlo più lieve»)
 ZOOM = 1.0                              # niente zoom: si muove solo il fumo
 
 ap = argparse.ArgumentParser()
@@ -178,10 +179,11 @@ step = np.abs(fr[0][band] - fr[1][band]).mean()
 wrap = np.abs(fr[1][band] - fr[2][band]).mean()
 print(f'passo normale {step:.2f}, passaggio ultimo->primo {wrap:.2f} (devono essere simili)')
 
-out = os.path.join(args.uscita, 'short-loop-2s.mp4')
+out = os.path.join(args.uscita, f'short-loop-{T:g}s.mp4')
 subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-framerate', str(FPS),
                 '-i', os.path.join(args.uscita, 'fotogrammi', 'f%03d.png'), '-c:v', 'libx264', '-pix_fmt', 'yuv420p',
                 '-crf', '16', '-preset', 'slow', '-movflags', '+faststart', out], check=True)
-subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-stream_loop', '5', '-i', out, '-c', 'copy',
+giri = int(round(12 / T))
+subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-stream_loop', str(giri - 1), '-i', out, '-c', 'copy',
                 os.path.join(args.uscita, 'short-loop-prova-12s.mp4')], check=True)
 print('fatto:', out)
