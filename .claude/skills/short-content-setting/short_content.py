@@ -83,11 +83,11 @@ check[..., 1] = np.maximum(check[..., 1], (keep * 150).astype(np.uint8))
 cv2.imwrite(os.path.join(args.uscita, 'maschera.png'), cv2.resize(check, (540, 960)))
 
 # ---------- il fondo senza l'atleta: il buco si riempie di fumo, cosi' la deformazione non trascina pezzi di lui
-hole = cv2.dilate(solid, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (61, 61)))
-small = cv2.resize(img, (w // 2, h // 2), interpolation=cv2.INTER_AREA)
-plate = cv2.inpaint(small, cv2.resize(hole, (w // 2, h // 2), interpolation=cv2.INTER_NEAREST), 21, cv2.INPAINT_TELEA)
-plate = cv2.resize(plate, (w, h), interpolation=cv2.INTER_CUBIC).astype(np.float32) / 255
-hb = cv2.GaussianBlur(hole.astype(np.float32), (0, 0), 6)[..., None]
+# a piena risoluzione e solo sotto l'atleta: a meta' risoluzione e con 30 pixel di margine il bordo intorno al corpo
+# perdeva tre quarti della nitidezza (misurato l'11/11)
+hole = cv2.dilate(solid, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (15, 15)))
+plate = cv2.inpaint(img, hole, 15, cv2.INPAINT_TELEA).astype(np.float32) / 255
+hb = cv2.GaussianBlur(hole.astype(np.float32), (0, 0), 2)[..., None]
 bgplate = f * (1 - hb) + plate * hb
 # si muove il fumo: le zone chiare o colorate; il nero e il pavimento poco
 lum = cv2.cvtColor(img, cv2.COLOR_BGR2GRAY).astype(np.float32) / 255
@@ -111,7 +111,7 @@ def flowed(phase, sx, sy):
     """Il fondo spostato lungo il flusso di phase (0..1) del tragitto, piu' l'ondeggiare del momento."""
     d = phase * DIST * w * moves
     return cv2.remap(bgplate, (xx - vx * d - sx).astype(np.float32), (yy - vy * d - sy).astype(np.float32),
-                     cv2.INTER_LINEAR, borderMode=cv2.BORDER_REFLECT)
+                     cv2.INTER_CUBIC, borderMode=cv2.BORDER_REFLECT)
 
 # ---------- il logo
 logo = cv2.imread(args.logo, cv2.IMREAD_UNCHANGED)
@@ -160,7 +160,10 @@ for i in range(N):
     sy = (sw2 * np.cos(ang) - sw1 * np.sin(ang)) * SWAY * w * moves
     # due copie del fondo sfasate di mezzo giro: ognuna ricomincia quando pesa zero, mentre l'altra e' piena
     a1, a2 = p % 1.0, (p + 0.5) % 1.0
-    w1 = 1 - abs(2 * a1 - 1)
+    # le due copie si mescolano solo nei passaggi: mescolate sempre, il fumo perdeva meta' dei dettagli
+    tri = 1 - abs(2 * a1 - 1)
+    w1 = np.clip((tri - 0.25) / 0.5, 0, 1)
+    w1 = w1 * w1 * (3 - 2 * w1)
     frame = flowed(a1, sx, sy) * w1 + flowed(a2, sx, sy) * (1 - w1)
     frame = frame * (1 - keep[..., None]) + f * keep[..., None]
     if ZOOM != 1.0:
@@ -182,7 +185,7 @@ print(f'passo normale {step:.2f}, passaggio ultimo->primo {wrap:.2f} (devono ess
 out = os.path.join(args.uscita, f'short-loop-{T:g}s.mp4')
 subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-framerate', str(FPS),
                 '-i', os.path.join(args.uscita, 'fotogrammi', 'f%03d.png'), '-c:v', 'libx264', '-pix_fmt', 'yuv420p',
-                '-crf', '16', '-preset', 'slow', '-movflags', '+faststart', out], check=True)
+                '-crf', '12', '-preset', 'slow', '-tune', 'film', '-movflags', '+faststart', out], check=True)
 giri = int(round(12 / T))
 subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-stream_loop', str(giri - 1), '-i', out, '-c', 'copy',
                 os.path.join(args.uscita, 'short-loop-prova-12s.mp4')], check=True)

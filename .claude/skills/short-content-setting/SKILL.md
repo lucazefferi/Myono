@@ -60,6 +60,12 @@ il passaggio dall'ultimo fotogramma al primo deve valere quanto un passo qualsia
 - **Dietro un fumo trasparente c'è la foto.** Su una foto con edifici, auto o righe sotto un velo di fumo, deformare il
   fondo piega anche loro. Lì il fumo non si deforma: si aggiunge sopra uno strato di fumo dello stesso colore che scorre
   (procedura da scrivere qui la prima volta che serve).
+- **La definizione si perde senza che si veda subito** (Davide, 11/11: *«mi sembra si stia sempre più abbassando la qualità
+  dell'immagine»*). Misurata con la varianza del laplaciano contro l'originale: il fumo lontano perdeva il 45% (le due copie
+  mescolate in ogni fotogramma), il bordo intorno all'atleta il 75% (il fondo ricostruito a metà risoluzione, con 30 pixel di
+  margine). Ora il fondo si ricostruisce a piena risoluzione e solo sotto l'atleta, le copie si mescolano solo nei passaggi,
+  l'interpolazione è bicubica e la codifica `crf 12`: fumo 25-31 contro 27, bordo 23-29 contro 25, atleta 46 contro 42. Chi
+  cambia lo script rifà la misura.
 - **Con NumPy 2 una mappa per `cv2.remap` va convertita in `float32`**: un `np.cos` scalare la porta a `float64`, e
   `remap` rifiuta.
 - **Il fumo generato da zero non regge il confronto con quello di un generatore di immagini** (l'11/11, cinque giri di
