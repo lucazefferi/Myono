@@ -130,7 +130,7 @@ class DeletingTheAccountForgetsEverythingTest {
                 mock(WeightLogService.class), mock(DailyCheckInService.class),
                 mock(NutritionService.class), mock(HealthSleepService.class), mock(HealthStepsService.class), mock(MemoryService.class), mock(CoachClient.class),
                 mock(ChatCompactionService.class), mock(AthleteLanguage.class),
-                mock(HabitSentences.class), mock(AiMetrics.class), mock(TrainingHistoryService.class),
+                mock(HabitSentences.class), mock(TrainingHistoryService.class),
                 mock(AthleteClock.class), mock(app.myono.repository.AiCallRepository.class), devices, mock(app.myono.repository.MorningCheckRepository.class), 30);
 
         Instant before = Instant.now();

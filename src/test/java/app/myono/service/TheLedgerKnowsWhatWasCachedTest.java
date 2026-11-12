@@ -28,7 +28,6 @@ import app.myono.repository.AiCallRepository;
 import app.myono.repository.UserAccountRepository;
 import app.myono.util.IdGenerator;
 import app.myono.util.RateLimiter;
-import io.micrometer.core.instrument.simple.SimpleMeterRegistry;
 
 /**
  * Quanto di ogni chiamata il fornitore aveva già in cache, e quindi ha fatto pagare la metà.
@@ -46,7 +45,7 @@ class TheLedgerKnowsWhatWasCachedTest {
     private final AiCallRepository calls = mock(AiCallRepository.class);
     private final AiBudgetGuard guard = new AiBudgetGuard(
             calls, new RateLimiter(), new IdGenerator(),
-            new AiMetrics(new SimpleMeterRegistry()), TestClocks.utc(), mock(UserAccountRepository.class),
+            TestClocks.utc(), mock(UserAccountRepository.class),
             "", 100, 10, 10, 10, 10, 10, 10, 1000, 20, 0, 30, 0);
     private final UUID call = UUID.randomUUID();
 

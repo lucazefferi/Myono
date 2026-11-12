@@ -42,7 +42,7 @@ class APhotoOfBlocksFillsThePageTest {
     void setUp() {
         CoachClient coach = mock(CoachClient.class);
         budget = mock(AiBudgetGuard.class);
-        service = new ScheduleVisionService(coach, budget, mock(AiMetrics.class), app.myono.TestJson.mapper(),
+        service = new ScheduleVisionService(coach, budget, app.myono.TestJson.mapper(),
                 new CoachTopicPolicy());
         when(coach.withoutTools()).thenReturn(Optional.of(mock(ChatClient.class)));
     }

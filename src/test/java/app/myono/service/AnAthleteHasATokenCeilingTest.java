@@ -24,8 +24,6 @@ import app.myono.repository.AiCallRepository;
 import app.myono.repository.UserAccountRepository;
 import app.myono.util.IdGenerator;
 import app.myono.util.RateLimiter;
-import io.micrometer.core.instrument.Counter;
-import io.micrometer.core.instrument.simple.SimpleMeterRegistry;
 
 /**
  * Un atleta ha un tetto anche in token, sopra ai contatori di ogni corsia (S-251; Luca, 23/10: *«Abbassa i token per
@@ -43,14 +41,14 @@ class AnAthleteHasATokenCeilingTest {
 
     private final AiCallRepository calls = mock(AiCallRepository.class);
     private final UserAccountRepository accounts = mock(UserAccountRepository.class);
-    private final SimpleMeterRegistry registry = new SimpleMeterRegistry();
+    @org.junit.jupiter.api.extension.RegisterExtension
+    final RefusalLines refusalLines = new RefusalLines();
     private final UUID athlete = UUID.randomUUID();
 
     // 10 al minuto, 25 domande, 16 commenti, 5 foto, 100 per la piattaforma, 20 insieme, nessun tetto
     // in token di piattaforma, 30 riletture, e il tetto in token dell'atleta.
     private AiBudgetGuard guard(String unlimited, long cap) {
-        return new AiBudgetGuard(calls, new RateLimiter(), new IdGenerator(), new AiMetrics(registry),
-                TestClocks.utc(), accounts, unlimited, 10, 25, 16, 5, 25, 16, 5, 100, 20, 0, 30, cap);
+        return new AiBudgetGuard(calls, new RateLimiter(), new IdGenerator(), TestClocks.utc(), accounts, unlimited, 10, 25, 16, 5, 25, 16, 5, 100, 20, 0, 30, cap);
     }
 
     private final TestLedger ledger = TestLedger.on(calls);
@@ -66,9 +64,8 @@ class AnAthleteHasATokenCeilingTest {
     /** Il secchio dei token tiene i tre ottavi del numero al giorno di fila (04/11, AllowanceBucket). */
     private static final long BUCKET = AllowanceBucket.daily(CAP).capacity();
 
-    private double refusals() {
-        Counter counter = registry.find("ai.refusals").tag("reason", "athlete_token_cap").counter();
-        return counter == null ? 0 : counter.count();
+    private long refusals() {
+        return refusalLines.of("athlete_token_cap");
     }
 
     @Test
@@ -101,7 +98,7 @@ class AnAthleteHasATokenCeilingTest {
         assertThat(guard.reserveNoteRead(athlete, "self-report").refused()).isTrue();
         assertThat(guard.reserveService(athlete, "insight").refused()).isTrue();
         verify(calls, never()).save(any(AiCall.class));
-        assertThat(refusals()).as("ogni rifiuto arriva al contatore").isEqualTo(8);
+        assertThat(refusals()).as("ogni rifiuto lascia la sua riga").isEqualTo(8);
     }
 
     @Test

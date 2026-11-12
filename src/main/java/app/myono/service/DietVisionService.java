@@ -62,7 +62,6 @@ public class DietVisionService {
 
     private final CoachClient coach;
     private final AiBudgetGuard budget;
-    private final AiMetrics metrics;
     private final AthleteLanguage language;
     private final DietPlanStore store;
     private final ObjectMapper json;
@@ -70,12 +69,10 @@ public class DietVisionService {
     /** What checks every answer before the athlete reads it (see CoachTopicPolicy#screen). */
     private final CoachTopicPolicy topicPolicy;
 
-    public DietVisionService(CoachClient coach, AiBudgetGuard budget, AiMetrics metrics,
-            AthleteLanguage language, DietPlanStore store, ObjectMapper json, CoachTopicPolicy topicPolicy) {
+    public DietVisionService(CoachClient coach, AiBudgetGuard budget, AthleteLanguage language, DietPlanStore store, ObjectMapper json, CoachTopicPolicy topicPolicy) {
         this.topicPolicy = topicPolicy;
         this.coach = coach;
         this.budget = budget;
-        this.metrics = metrics;
         this.language = language;
         this.store = store;
         this.json = json;
@@ -157,14 +154,10 @@ public class DietVisionService {
             var usage = response.getMetadata() == null ? null : response.getMetadata().getUsage();
 
             budget.recordSpend(callId, response);
-            metrics.recordChat(System.currentTimeMillis() - start, true,
-                    usage == null ? null : usage.getPromptTokens(),
-                    usage == null ? null : usage.getCompletionTokens());
             reply = response.getResult().getOutput().getText();
 
         } catch (RuntimeException e) {
             log.warn("Reading a diet sheet failed for user {}: {}", userId, e.toString());
-            metrics.recordChat(System.currentTimeMillis() - start, false, null, null);
             return "diet.error.providerDown";
         } finally {
             budget.releaseCallSlot(userId);

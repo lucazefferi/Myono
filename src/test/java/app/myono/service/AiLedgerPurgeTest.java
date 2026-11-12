@@ -45,8 +45,7 @@ class AiLedgerPurgeTest {
                 mock(DailyCheckInService.class), mock(NutritionService.class), mock(HealthSleepService.class), mock(HealthStepsService.class),
                 mock(MemoryService.class),
                 mock(CoachClient.class), mock(ChatCompactionService.class),
-                mock(AthleteLanguage.class), mock(HabitSentences.class), mock(AiMetrics.class),
-                mock(TrainingHistoryService.class), mock(AthleteClock.class), aiCalls,
+                mock(AthleteLanguage.class), mock(HabitSentences.class), mock(TrainingHistoryService.class), mock(AthleteClock.class), aiCalls,
                 mock(app.myono.repository.RememberedDeviceRepository.class), mock(app.myono.repository.MorningCheckRepository.class), 30);
     }
 

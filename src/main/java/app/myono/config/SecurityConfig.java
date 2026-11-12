@@ -7,7 +7,6 @@ import app.myono.security.LoginThrottleFilter;
 import java.util.Map;
 
 import org.springframework.beans.factory.annotation.Value;
-import org.springframework.boot.security.autoconfigure.actuate.web.servlet.EndpointRequest;
 import org.springframework.boot.web.servlet.FilterRegistrationBean;
 import java.time.Duration;
 import javax.sql.DataSource;
@@ -17,11 +16,9 @@ import org.springframework.security.web.authentication.rememberme.PersistentToke
 import org.springframework.security.web.authentication.rememberme.PersistentTokenRepository;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
-import org.springframework.core.annotation.Order;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
 import org.springframework.security.config.annotation.web.configurers.RequestCacheConfigurer;
-import org.springframework.security.config.http.SessionCreationPolicy;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.DelegatingPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -45,7 +42,6 @@ import org.springframework.security.web.access.AccessDeniedHandlerImpl;
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
 import org.springframework.security.web.header.writers.ReferrerPolicyHeaderWriter;
 import org.springframework.security.web.session.HttpSessionEventPublisher;
-import org.springframework.security.web.util.matcher.AndRequestMatcher;
 import org.springframework.security.web.util.matcher.RequestMatcher;
 
 /**
@@ -94,46 +90,6 @@ public class SecurityConfig {
                     + "frame-ancestors 'none'; base-uri 'self'; form-action 'self'";
 
     /**
-     * The management port, and only the management port.
-     *
-     * <p>Measured before this existed: every endpoint on 9091 answered <b>302 to /login</b>, because
-     * the chain below covers every request on every port and there is no athlete to sign in as on a
-     * port that serves no login page. Two consequences, both real. The container health check of the
-     * day — in {@code compose.yml}, deleted on 2026-09-17 along with the VPS path — fetched
-     * {@code /actuator/health} and grepped for UP; a redirect to a login page never contains UP, so
-     * the application container could never become healthy. And nothing
-     * could scrape the metrics — including {@code ai.refusals}, the number that says a spending
-     * limit is doing its job.
-     *
-     * <p>Scoped by {@code getLocalPort()} rather than by path alone. That is the whole safety
-     * argument: the permissive rule can only ever apply to traffic that arrived on the management
-     * port, which §7.11 keeps unpublished, so no proxy misconfiguration can turn this into a public
-     * metrics endpoint. Only four endpoints are exposed at all
-     * ({@code management.endpoints.web.exposure.include}) and each is a read; none carries personal
-     * data — counters, timers, and health status.
-     *
-     * <p>CSRF stays on and sessions are stateless, which together mean any state-changing request
-     * here is refused: no token can be supplied without a session, so a future endpoint exposed by
-     * accident is still not something a POST can operate.
-     */
-    @Bean
-    @Order(1)
-    SecurityFilterChain managementChain(
-            HttpSecurity http,
-            @Value("${management.server.port:-1}") int managementPort) throws Exception {
-
-        RequestMatcher arrivedOnManagementPort = request -> request.getLocalPort() == managementPort;
-        return http
-                .securityMatcher(new AndRequestMatcher(
-                        EndpointRequest.toAnyEndpoint(), arrivedOnManagementPort))
-                .authorizeHttpRequests(auth -> auth.anyRequest().permitAll())
-                .sessionManagement(session -> session
-                        .sessionCreationPolicy(SessionCreationPolicy.STATELESS))
-                .requestCache(RequestCacheConfigurer::disable)
-                .build();
-    }
-
-    /**
      * What to do with a refusal, decided by whether anybody is signed in.
      *
      * <p>Anonymous: {@link StaleVisit}, the same object that answers a cookie for a session the server no
@@ -175,7 +131,7 @@ public class SecurityConfig {
             "/", "/login", "/login/throttled", "/register", "/privacy-policy", "/terms",
             "/css/**", "/js/**", "/vendor/**", "/fonts/**", "/img/**",
             "/manifest*.json", "/favicon.ico", "/error/**",
-            "/healthz");
+            HealthPageThrottle.PAGE);
 
     /** {@link #PUBLIC_PAGES} as a matcher, for {@link StaleVisit}. */
     static RequestMatcher publicPages() {
@@ -226,8 +182,9 @@ public class SecurityConfig {
                         // "/favicon.ico" lo chiede il browser da solo, senza credenziali: dietro l'accesso tornerebbe
                         // l'HTML della pagina di accesso al posto di un'immagine (com'era successo a "/favicon.svg",
                         // tolta il 22/10 con le favicon sotto /img).
-                        // "/healthz": l'healthcheck del deploy (S-004), che Railway chiama senza credenziali e
-                        // che dice solo «ok» o «unavailable».
+                        // "/actuator/health": l'healthcheck del deploy (S-004), che Railway chiama senza credenziali e
+                        // che dice solo lo stato. Dal 12/11 e' la pagina di Actuator, la sola esposta, al posto di
+                        // "/healthz"; il percorso esatto, senza i sotto-percorsi, e con un tetto (HealthPageThrottle).
                         .requestMatchers(PUBLIC_PAGES.toArray(String[]::new))
                         .permitAll()
                         .anyRequest().authenticated())
@@ -461,6 +418,20 @@ public class SecurityConfig {
         FilterRegistrationBean<org.springframework.web.filter.ForwardedHeaderFilter> registration =
                 new FilterRegistrationBean<>(new org.springframework.web.filter.ForwardedHeaderFilter());
         registration.setOrder(org.springframework.core.Ordered.HIGHEST_PRECEDENCE + 1);
+        return registration;
+    }
+
+    /**
+     * Il tetto della pagina di salute, dopo i due filtri qui sopra: conta per rete, e prima di loro l'indirizzo
+     * sarebbe quello del proxy per tutti. Solo sul suo percorso.
+     */
+    @Bean
+    FilterRegistrationBean<HealthPageThrottle> healthPageThrottle(
+            app.myono.util.RateLimiter limiter, app.myono.util.ClientIpResolver clientIp) {
+        FilterRegistrationBean<HealthPageThrottle> registration =
+                new FilterRegistrationBean<>(new HealthPageThrottle(limiter, clientIp));
+        registration.addUrlPatterns(HealthPageThrottle.PAGE);
+        registration.setOrder(org.springframework.core.Ordered.HIGHEST_PRECEDENCE + 2);
         return registration;
     }
 

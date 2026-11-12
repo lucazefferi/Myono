@@ -27,7 +27,6 @@ import app.myono.repository.AiMemoryRepository;
 import app.myono.repository.UserAccountRepository;
 import app.myono.util.IdGenerator;
 import app.myono.util.RateLimiter;
-import io.micrometer.core.instrument.simple.SimpleMeterRegistry;
 
 /**
  * Una nota che nasce da un modulo ha un tetto al giorno, messo dove nasce l'embedding.
@@ -72,7 +71,7 @@ class TheNotesFromAFormHaveACeilingTest {
         // 10 al minuto, 25 domande, 16 consigli, 5 foto (tutti e due i piani), 2000 in tutto, 20
         // insieme, nessun tetto di token, 30 letture di note.
         AiBudgetGuard budget = new AiBudgetGuard(ledger(), new RateLimiter(), new IdGenerator(),
-                new AiMetrics(new SimpleMeterRegistry()), TestClocks.utc(),
+                TestClocks.utc(),
                 mock(UserAccountRepository.class), "", 10, 25, 16, 5, 25, 16, 5, 2000, 20, 0, 30, 0);
         MemoryService memory = new MemoryService(mock(AiMemoryRepository.class), provider, budget,
                 new IdGenerator(), 0.70, mock(ApplicationEventPublisher.class));

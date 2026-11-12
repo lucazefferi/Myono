@@ -37,7 +37,6 @@ public class ImportJobPoller {
     private final ImportJobQueue queue;
     private final FitImportService importService;
     private final ThreadPoolTaskExecutor executor;
-    private final ImportMetrics metrics;
     private final short maxAttempts;
     private final Set<UUID> activeJobs = ConcurrentHashMap.newKeySet();
 
@@ -45,12 +44,10 @@ public class ImportJobPoller {
             ImportJobQueue queue,
             FitImportService importService,
             @Qualifier(ImportExecutorConfig.FIT_EXECUTOR_BEAN) ThreadPoolTaskExecutor executor,
-            ImportMetrics metrics,
             @Value("${app.import.max-attempts:3}") short maxAttempts) {
         this.queue = queue;
         this.importService = importService;
         this.executor = executor;
-        this.metrics = metrics;
         this.maxAttempts = maxAttempts;
     }
 
@@ -94,18 +91,15 @@ public class ImportJobPoller {
             try {
                 UUID activityId = importService.importJob(job);
                 if (queue.transition(claim, j -> j.markCompleted(activityId))) {
-                    metrics.recordJob(elapsedSince(startedAt), "COMPLETED");
                     importService.forgetTheFile(job);
                 }
             } catch (FitParsingException e) {
                 log.info("Job {} rejected: {}", claim.jobId(), e.getMessage());
                 if (queue.transition(claim, j -> j.markFailed(whyItFailed(e)))) {
-                    metrics.recordJob(elapsedSince(startedAt), "FAILED");
                     importService.forgetTheFile(job);
                 }
             } catch (RuntimeException e) {
                 handleTransientFailure(claim, job, e);
-                metrics.recordJob(elapsedSince(startedAt), "RETRY");
             }
         } finally {
             activeJobs.remove(claim.jobId());

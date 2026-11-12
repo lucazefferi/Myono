@@ -22,7 +22,7 @@ import app.myono.model.SupportedLanguage;
  * <p>Extracted because the second such feature was about to copy forty lines of it. What is shared
  * is everything that keeps a call to an external provider safe, and it is exactly the part nobody
  * should be reimplementing: the {@link AiBudgetGuard} allowance, the ledger entry, the concurrency
- * slot with its release in a finally block, the metrics, and the sanitising step before a word of
+ * slot with its release in a finally block, and the sanitising step before a word of
  * model output reaches a page (spec §7.8, §9.9, §9.10).
  *
  * <p>Nothing here throws. No provider, budget exhausted, the call itself failing — the caller gets
@@ -41,7 +41,6 @@ public class OneShotCoach {
 
     private final CoachClient coach;
     private final AiBudgetGuard budget;
-    private final AiMetrics metrics;
     private final CoachReplyRenderer renderer;
     private final AthleteLanguage language;
 
@@ -53,8 +52,7 @@ public class OneShotCoach {
     /** Il giorno dell'atleta, per le date rimaste in numeri nella risposta ({@link DaysInWords}). */
     private final AthleteClock clock;
 
-    public OneShotCoach(CoachClient coach, AiBudgetGuard budget, AiMetrics metrics,
-            CoachReplyRenderer renderer, AthleteLanguage language, CoachTopicPolicy topicPolicy,
+    public OneShotCoach(CoachClient coach, AiBudgetGuard budget, CoachReplyRenderer renderer, AthleteLanguage language, CoachTopicPolicy topicPolicy,
             SecondCheck secondCheck, SafeRewrite safeRewrite, AthleteClock clock) {
         this.clock = clock;
         this.topicPolicy = topicPolicy;
@@ -62,7 +60,6 @@ public class OneShotCoach {
         this.safeRewrite = safeRewrite;
         this.coach = coach;
         this.budget = budget;
-        this.metrics = metrics;
         this.renderer = renderer;
         this.language = language;
     }
@@ -231,9 +228,6 @@ public class OneShotCoach {
             String answer = response.getResult().getOutput().getText();
             var usage = response.getMetadata() == null ? null : response.getMetadata().getUsage();
             budget.recordSpend(callId, response);
-            metrics.recordChat(System.currentTimeMillis() - start, true,
-                    usage == null ? null : usage.getPromptTokens(),
-                    usage == null ? null : usage.getCompletionTokens());
 
             // Paid for and counted above, and not shown as it is: see CoachTopicPolicy#screen. Written again
             // without what crossed, and checked again (SafeRewrite: 02/10 for food, 06/10 for the rest).
@@ -256,7 +250,6 @@ public class OneShotCoach {
 
         } catch (RuntimeException e) {
             log.warn("One-shot coach reply failed for user {}: {}", userId, e.toString());
-            metrics.recordChat(System.currentTimeMillis() - start, false, null, null);
             return Written.failed(errorKeys.providerDown());
         } finally {
             budget.releaseCallSlot(userId);

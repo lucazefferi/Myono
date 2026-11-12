@@ -43,7 +43,6 @@ public class FitImportService {
     private final TelemetryIntake intake;
     private final TrainingLoadCalculator trainingLoad;
     private final UserService users;
-    private final ImportMetrics metrics;
     private final ApplicationEventPublisher events;
     private final ActivityLapRepository laps;
     private final ImportJobRepository jobs;
@@ -55,7 +54,6 @@ public class FitImportService {
             TelemetryIntake intake,
             TrainingLoadCalculator trainingLoad,
             UserService users,
-            ImportMetrics metrics,
             ApplicationEventPublisher events,
             ActivityLapRepository laps,
             ImportJobRepository jobs) {
@@ -65,7 +63,6 @@ public class FitImportService {
         this.intake = intake;
         this.trainingLoad = trainingLoad;
         this.users = users;
-        this.metrics = metrics;
         this.events = events;
         this.laps = laps;
         this.jobs = jobs;
@@ -116,7 +113,6 @@ public class FitImportService {
         // any other source, and nothing written over a series another source already brought.
         int written = intake.accept(job.getUserId(), activityId, parsed.startTime(),
                 parsed.durationSeconds(), parsed.samples()).written();
-        metrics.recordSamplesInserted(written);
         // And its laps, the watch's own table («Hybrx non mostra i lap», 25/09). The first source
         // wins here too: a workout that came from the phone with its laps keeps them.
         laps.writeIfNone(job.getUserId(), activityId, Activity.SOURCE_FIT_UPLOAD, parsed.laps());

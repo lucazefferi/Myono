@@ -53,7 +53,7 @@ class GymPlanWriterTest {
     void setUp() {
         users = mock(UserService.class);
         writer = new GymPlanWriter(mock(CoachClient.class), mock(AiBudgetGuard.class),
-                mock(AiMetrics.class), mock(AthleteLanguage.class), users,
+                mock(AthleteLanguage.class), users,
                 mock(TrainingPlanService.class), app.myono.TestJson.mapper(), mock(AthleteClock.class),
                 new CoachTopicPolicy(), SecondChecks.off(), mock(AthletePortrait.class));
     }
@@ -226,8 +226,7 @@ class GymPlanWriterTest {
         CoachClient coach = mock(CoachClient.class);
         AiBudgetGuard budget = mock(AiBudgetGuard.class);
         when(coach.withoutTools()).thenReturn(Optional.empty());
-        GymPlanWriter offline = new GymPlanWriter(coach, budget, mock(AiMetrics.class),
-                mock(AthleteLanguage.class), users, mock(TrainingPlanService.class),
+        GymPlanWriter offline = new GymPlanWriter(coach, budget, mock(AthleteLanguage.class), users, mock(TrainingPlanService.class),
                 app.myono.TestJson.mapper(), mock(AthleteClock.class),
                 new CoachTopicPolicy(), SecondChecks.off(), mock(AthletePortrait.class));
 

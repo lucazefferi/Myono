@@ -7,7 +7,6 @@ import app.myono.repository.AiCallRepository;
 import app.myono.repository.UserAccountRepository;
 import app.myono.util.IdGenerator;
 import app.myono.util.RateLimiter;
-import io.micrometer.core.instrument.simple.SimpleMeterRegistry;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
@@ -34,7 +33,7 @@ class AiBatchSlotTest {
     private AiBudgetGuard guardWith(int sharedSlots) {
         return new AiBudgetGuard(
                 mock(AiCallRepository.class), new RateLimiter(), mock(IdGenerator.class),
-                new AiMetrics(new SimpleMeterRegistry()), TestClocks.utc(),
+                TestClocks.utc(),
                 mock(UserAccountRepository.class), "", 10, 100, 10, 5, 100, 10, 5, 0, sharedSlots, 0, 30, 0);
     }
 

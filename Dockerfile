@@ -105,7 +105,8 @@ ENV SPRING_PROFILES_ACTIVE=prod
 # 48 MB perche' ci stia (S-241) - vedi OPERAZIONI.md. Audit di sicurezza di settembre 2026, M-6.
 ENV UPLOAD_TMP_DIR=/dev/shm/myono-uploads
 
-# 8080 = application, 9091 = management/actuator (never published by the proxy).
-EXPOSE 8080 9091
+# 8080 = the application, and the one health page with it (/actuator/health). There was a second port for the
+# actuator, 9091, until 12/11.
+EXPOSE 8080
 
 ENTRYPOINT ["java", "-Xmx1536m", "-XX:+UseG1GC", "-XX:G1PeriodicGCInterval=300000", "-XX:MinHeapFreeRatio=10", "-XX:MaxHeapFreeRatio=25", "-XX:+ExitOnOutOfMemoryError", "org.springframework.boot.loader.launch.JarLauncher"]

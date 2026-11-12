@@ -78,7 +78,6 @@ public class AiBudgetGuard {
     private final AiCallRepository calls;
     private final RateLimiter rateLimiter;
     private final IdGenerator ids;
-    private final AiMetrics metrics;
     private final AthleteClock clock;
     private final UserAccountRepository accounts;
     private final Set<String> unlimitedEmails;
@@ -140,7 +139,6 @@ public class AiBudgetGuard {
             AiCallRepository calls,
             RateLimiter rateLimiter,
             IdGenerator ids,
-            AiMetrics metrics,
             AthleteClock clock,
             UserAccountRepository accounts,
             @Value("${app.ai.unlimited-accounts:}") String unlimitedAccounts,
@@ -165,7 +163,6 @@ public class AiBudgetGuard {
         this.calls = calls;
         this.rateLimiter = rateLimiter;
         this.ids = ids;
-        this.metrics = metrics;
         this.clock = clock;
         this.accounts = accounts;
         this.unlimitedEmails = parseEmails(unlimitedAccounts);
@@ -340,7 +337,7 @@ public class AiBudgetGuard {
     public Refusal checkAllowance(UUID userId) {
         if (!rateLimiter.tryConsumeFor(userId, "ai-minute", callsPerMinute, Duration.ofMinutes(1))) {
             securityLog.info("AI rate limit hit userId={}", userId);
-            metrics.recordRefusal("too_fast");
+            refused("too_fast");
             return Refusal.TOO_FAST;
         }
         return dailyCap(userId);
@@ -378,7 +375,7 @@ public class AiBudgetGuard {
         AllowanceBucket questions = AllowanceBucket.daily(capsFor(userId).calls());
         if (questions.level(lane(moments, null), one -> 1, Instant.now()) < 1) {
             securityLog.info("AI question bucket empty userId={}", userId);
-            metrics.recordRefusal("daily_cap");
+            refused("daily_cap");
             return Refusal.DAILY_CAP_REACHED;
         }
 
@@ -412,7 +409,7 @@ public class AiBudgetGuard {
             if (platformToday >= platformCallsPerDay) {
                 securityLog.warn("AI platform daily cap reached: {} calls in 24h, limit {}",
                         platformToday, platformCallsPerDay);
-                metrics.recordRefusal("platform_cap");
+                refused("platform_cap");
                 return Refusal.DAILY_CAP_REACHED;
             }
         }
@@ -425,7 +422,7 @@ public class AiBudgetGuard {
             if (tokensToday >= platformTokensPerDay) {
                 securityLog.warn("AI platform daily token cap reached: {} tokens in 24h, limit {}",
                         tokensToday, platformTokensPerDay);
-                metrics.recordRefusal("platform_token_cap");
+                refused("platform_token_cap");
                 return Refusal.DAILY_CAP_REACHED;
             }
         }
@@ -605,7 +602,7 @@ public class AiBudgetGuard {
         // mezzanotte era appena passata, i sedici consigli diventavano 384 (S-051), e un secchio non ha mezzanotte.
         List<AiCallMoment> moments = momentsOf(userId);
         if (!roomIn(capsFor(userId).advice(), moments, ADVICE_PREFIX)) {
-            metrics.recordRefusal("advice_cap");
+            refused("advice_cap");
             return Refusal.DAILY_CAP_REACHED;
         }
         return athleteThenPlatform(userId, moments);
@@ -629,7 +626,7 @@ public class AiBudgetGuard {
     public Refusal photoAllowance(UUID userId) {
         if (!rateLimiter.tryConsumeFor(userId, "ai-minute", callsPerMinute, Duration.ofMinutes(1))) {
             securityLog.info("AI rate limit hit userId={}", userId);
-            metrics.recordRefusal("too_fast");
+            refused("too_fast");
             return Refusal.TOO_FAST;
         }
         if (isUnlimited(userId)) {
@@ -638,7 +635,7 @@ public class AiBudgetGuard {
         List<AiCallMoment> moments = momentsOf(userId);
         if (!roomIn(capsFor(userId).photos(), moments, PHOTO_PREFIX)) {
             securityLog.info("AI photo bucket empty userId={}", userId);
-            metrics.recordRefusal("photo_cap");
+            refused("photo_cap");
             return Refusal.PHOTO_CAP_REACHED;
         }
         return athleteThenPlatform(userId, moments);
@@ -685,7 +682,7 @@ public class AiBudgetGuard {
     private Reservation ledgerUnavailable(UUID userId, RuntimeException cause) {
         log.warn("AI ledger unavailable for user {}, refusing the call: {}", userId,
                 cause.getClass().getSimpleName());
-        metrics.recordRefusal("ledger_unavailable");
+        refused("ledger_unavailable");
         return new Reservation(Refusal.SYSTEM_BUSY, null);
     }
 
@@ -843,7 +840,7 @@ public class AiBudgetGuard {
                     Instant.now().minus(Duration.ofDays(1)), SERVICE_PREFIX + "%");
             if (serviceToday * 100 >= platformCallsPerDay * SERVICE_SHARE_PERCENT) {
                 log.info("AI service lane at its share of the platform ceiling: {} calls in 24h", serviceToday);
-                metrics.recordRefusal("service_share");
+                refused("service_share");
                 return Refusal.DAILY_CAP_REACHED;
             }
         }
@@ -851,13 +848,28 @@ public class AiBudgetGuard {
     }
 
     /**
-     * A lane at its own ceiling: counted, then refused. Every lane's refusal reaches the counter -
+     * A lane at its own ceiling: written down, then refused. Every lane's refusal leaves its line -
      * the note lane's did not, so from the thirty-first reading of the day the notes stopped being
-     * written and {@code ai.refusals} said nothing (scan S-115).
+     * written and nothing said so (scan S-115).
      */
     private Refusal laneFull(String reason, Refusal refusal) {
-        metrics.recordRefusal(reason);
+        refused(reason);
         return refusal;
+    }
+
+    /**
+     * Every refusal leaves one line in the log, with its reason and nothing else: no athlete, no text.
+     *
+     * <p>Until 12/11 this was a counter, {@code ai.refusals}, on an actuator page nobody could reach: the
+     * metrics lived on a port that was never published, in memory, and started from zero at every deploy.
+     * When Actuator was reduced to its health page the counters went with it (Luca: <i>«togli AiMetrics e
+     * ImportMetrics se non vengono usate»</i>), and the rule they stood for stays - a limit that refuses
+     * without a trace is a belief - in the one place that is actually read, the deploy's log. A handful of
+     * lines is normal use meeting a cap; a run of {@code system_busy} is a capacity problem, and a run of
+     * {@code too_fast} is a script.
+     */
+    private static void refused(String reason) {
+        log.info("AI request refused: {}", reason);
     }
 
     /**
@@ -1143,7 +1155,7 @@ public class AiBudgetGuard {
             // Counted here rather than at each caller: this is the one place the answer is "no",
             // and every SYSTEM_BUSY refusal in the application starts with it. The athlete's own
             // share apart, because it says something else: one person, not the whole process.
-            metrics.recordRefusal(theirShare[0] ? "athlete_busy" : "system_busy");
+            refused(theirShare[0] ? "athlete_busy" : "system_busy");
         }
         return taken[0];
     }
@@ -1200,12 +1212,12 @@ public class AiBudgetGuard {
      */
     public boolean tryAcquireBatchSlot() {
         if (!batchCalls.tryAcquire()) {
-            metrics.recordRefusal("batch_busy");
+            refused("batch_busy");
             return false;
         }
         if (!concurrentCalls.tryAcquire()) {
             batchCalls.release();
-            metrics.recordRefusal("system_busy");
+            refused("system_busy");
             return false;
         }
         return true;

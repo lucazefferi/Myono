@@ -49,7 +49,7 @@ class TheWeekRequestIsReadInAClosedListTest {
             new WeekRequestReader.TestSlot("T1", FIVE_K, TODAY, SportType.RUNNING));
 
     private static WeekRequestReader reader(CoachClient coach, AiBudgetGuard budget) {
-        return new WeekRequestReader(coach, budget, mock(AiMetrics.class), app.myono.TestJson.mapper());
+        return new WeekRequestReader(coach, budget, app.myono.TestJson.mapper());
     }
 
     private static final WeekRequestReader PARSER = reader(mock(CoachClient.class), mock(AiBudgetGuard.class));

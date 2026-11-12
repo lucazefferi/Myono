@@ -21,8 +21,6 @@ import app.myono.repository.AiCallRepository;
 import app.myono.repository.UserAccountRepository;
 import app.myono.util.IdGenerator;
 import app.myono.util.RateLimiter;
-import io.micrometer.core.instrument.Counter;
-import io.micrometer.core.instrument.simple.SimpleMeterRegistry;
 
 /**
  * Il lavoro che l'atleta non ha chiesto ha una corsia sua, e la notte non spende il giorno.
@@ -36,18 +34,17 @@ import io.micrometer.core.instrument.simple.SimpleMeterRegistry;
 class UnaskedWorkHasALaneOfItsOwnTest {
 
     private final AiCallRepository calls = mock(AiCallRepository.class);
-    private final SimpleMeterRegistry registry = new SimpleMeterRegistry();
+    @org.junit.jupiter.api.extension.RegisterExtension
+    final RefusalLines refusalLines = new RefusalLines();
     private final UUID athlete = UUID.randomUUID();
     // 10 a minute, 25 questions, 16 advice, 5 photos (both plans), 100 platform, 20 at once,
     // no token cap, 30 note readings.
     private final AiBudgetGuard guard = new AiBudgetGuard(
-            calls, new RateLimiter(), new IdGenerator(), new AiMetrics(registry),
-            TestClocks.utc(), mock(UserAccountRepository.class), "",
+            calls, new RateLimiter(), new IdGenerator(), TestClocks.utc(), mock(UserAccountRepository.class), "",
             10, 25, 16, 5, 25, 16, 5, 100, 20, 0, 30, 0);
 
-    private double refusals(String reason) {
-        Counter counter = registry.find("ai.refusals").tag("reason", reason).counter();
-        return counter == null ? 0 : counter.count();
+    private long refusals(String reason) {
+        return refusalLines.of(reason);
     }
 
     @Test

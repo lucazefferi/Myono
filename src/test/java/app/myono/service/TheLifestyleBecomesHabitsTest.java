@@ -101,8 +101,7 @@ class TheLifestyleBecomesHabitsTest {
 
         new NightlyJobs(active, dashboard, mock(PlannedSessionService.class), mock(WeightLogService.class),
                 mock(DailyCheckInService.class), mock(NutritionService.class), sleep, steps, memory,
-                mock(CoachClient.class), mock(ChatCompactionService.class), language, sentences, mock(AiMetrics.class),
-                mock(TrainingHistoryService.class), clock, mock(AiCallRepository.class),
+                mock(CoachClient.class), mock(ChatCompactionService.class), language, sentences, mock(TrainingHistoryService.class), clock, mock(AiCallRepository.class),
                 mock(RememberedDeviceRepository.class), mock(app.myono.repository.MorningCheckRepository.class), 30).generateHabitInsights();
 
         @SuppressWarnings("unchecked")

@@ -3715,9 +3715,9 @@ PostgreSQL sulla stessa macchina o su istanza gestita entry-level.
 |---|---|---|---|
 | NFR-P1 | Latenza pagine SSR (dashboard, liste) p95 | < 300 ms (cache calda), < 800 ms (fredda) | Micrometer `http.server.requests` |
 | NFR-P2 | Risposta upload (accettazione job) | < 500 ms per 20 file | Timer dedicato |
-| NFR-P3 | Elaborazione 1 file .FIT (~4.000 sample) | < 5 s end-to-end | `import.job.duration` |
+| NFR-P3 | Elaborazione 1 file .FIT (~4.000 sample) | < 5 s end-to-end | ~~`import.job.duration`~~ (metrica tolta il 12/11, §12.1) |
 | NFR-P4 | Throughput insert telemetria | ≥ 20.000 righe/s | Test di carico §13.7 |
-| NFR-P5 | Prima risposta chat AI p95 (con 1 tool call) | < 8 s; feedback UI immediato | `ai.chat.duration` |
+| NFR-P5 | Prima risposta chat AI p95 (con 1 tool call) | < 8 s; feedback UI immediato | ~~`ai.chat.duration`~~ (metrica tolta il 12/11, §12.1) |
 | NFR-P6 | Endpoint telemetria per grafici | < 400 ms p95, payload < 150 KB | Metrica + test |
 
 ## 3.3 Disponibilità e continuità
@@ -4168,7 +4168,7 @@ insider infrastrutturale.
   > stessi tre attributi: il `SameSite` era dichiarato nel javadoc e non impostato, e il test che
   > portava quel nome leggeva il sorgente senza cercarlo (audit di settembre 2026, M-1).
   > `CookieFlagsTest` adesso scrive il cookie e rilegge l'attributo.
-  > **[v1.12] (2026-11-12)** Il cookie si chiama `myono-remember`, e quello del tema `myono_look`: i nomi di prima
+  > **[v4.532] (2026-11-12)** Il cookie si chiama `myono-remember`, e quello del tema `myono_look`: i nomi di prima
   > (`hybrx-remember`, `hybrx_look`) si leggono ancora quando il nuovo manca e si sostituiscono al primo passaggio, così
   > il cambio di nome non fa uscire nessuno (DECISIONI 2026-11-12 (1)).
 - Session fixation protection: nuova sessione al login, esplicitata in configurazione.
@@ -4444,8 +4444,16 @@ Interagisce solo con tool Java tipizzati.
 
 ## 7.11 Actuator
 
-Esposti solo `health`, `info`, `metrics`, `prometheus` su **porta di management separata
-(9091)** non pubblicata dal reverse proxy.
+Esposta solo la pagina `health`, sulla porta dell'applicazione e senza accesso: risponde `{"status":"UP"}` e
+nient'altro, senza indice `/actuator`, senza interrogare il database, e con un tetto di trenta chiamate al minuto per
+rete (`HealthPageThrottle`).
+
+> **[v4.533] (2026-11-12)** Diceva: «Esposti solo `health`, `info`, `metrics`, `prometheus` su porta di management
+> separata (9091) non pubblicata dal reverse proxy». La porta separata non c'è più, e con lei `ManagementPortGuard`
+> e la nota [v1.5] qui sotto, che resta come storia: Luca ha scelto una pagina sola e pubblica al posto di quattro
+> dietro una porta chiusa, e `/actuator/health` al posto di `/healthz` come controllo del deploy (DECISIONI
+> 2026-11-12 (3)). La sicurezza sta ora nell'elenco di quello che si espone (`OnlyTheHealthPageIsExposedTest`) e in
+> quello che la pagina dice (`TheHealthPageSaysOnlyUpIT`, su un server acceso).
 
 > **[v1.5] (2026-09-20)** La separazione reggeva su una sola variabile d'ambiente:
 > `MANAGEMENT_SERVER_PORT=${PORT}` avrebbe reso l'actuator pubblico senza che niente andasse in
@@ -5564,6 +5572,13 @@ pubblicazione per client esterni si adotterà il prefisso `/api/v1`.
 
 ## 12.1 Metriche (Micrometer → Prometheus)
 
+> **[v4.534] (2026-11-12)** Questa sezione descrive metriche che non si espongono più. Le pagine `metrics` e
+> `prometheus` di Actuator sono state tolte, e con loro i contatori scritti dall'applicazione (`import.*`, `ai.*`):
+> stavano su una porta mai pubblicata, in memoria, e ripartivano da zero a ogni deploy, quindi nessuno li ha mai
+> letti. Quello che contavano resta dove si legge davvero: i costi e i token nel registro `ai_calls`; ogni rifiuto di
+> un tetto in una riga del log (`AI request refused: <motivo>`); ogni risposta trattenuta in una riga a WARN; gli
+> import nello stato dei loro lavori. La tabella resta com'era, come storia (DECISIONI 2026-11-12 (3)).
+
 | Metrica | Tipo | Uso |
 |---|---|---|
 | `http.server.requests` | timer | Latenze p95/p99 per route, error rate |
@@ -5594,7 +5609,8 @@ pubblicazione per client esterni si adotterà il prefisso `/api/v1`.
 
 ## 12.3 Health e alerting minimo
 
-`/actuator/health` (management port): probe DB + spazio disco. Alert essenziali: app
+`/actuator/health`, sulla porta dell'applicazione: dice solo `UP` *([v4.535] 2026-11-12: era «(management port):
+probe DB + spazio disco»; il database non lo interroga più, §7.11)*. Alert essenziali: app
 down > 2 min; error rate 5xx > 2% su 5 min; p95 > 1 s su 15 min; job FAILED > 20% su
 1 h; disco > 80%; `ai.tokens` oltre soglia; picco di `auth.login{result=failure}`.
 
@@ -5696,7 +5712,7 @@ container-aware. Vedi [`Dockerfile`](../../Dockerfile).
 ## 14.3 Topologia di deploy (Railway)
 
 Due servizi: l'applicazione, costruita dal [`Dockerfile`](../../Dockerfile), e un PostgreSQL con
-TimescaleDB e pgvector. TLS e dominio li termina la piattaforma; la porta di management 9091 non è
+TimescaleDB e pgvector. TLS e dominio li termina la piattaforma; la porta di management 9091 (tolta il 12/11, §7.11) non è
 mai pubblicata. Vedi [`OPERAZIONI.md §6`](../../OPERAZIONI.md).
 
 > **L'immagine del database.** `timescaledb-ha` è quella raccomandata da Timescale e include
@@ -5762,8 +5778,8 @@ Rilascio: push su `main` → CI → Railway ricostruisce l'immagine e la sostitu
 |---|---|---|
 | App down | health check, `docker logs` | Restart automatico; se loop: rollback tag precedente |
 | Import bloccati | job RUNNING vecchi, metrica import | Il watchdog li riporta PENDING; verificare spazio disco e log parser |
-| LLM down / lento | `ai.chat.duration{outcome=error}` | Nessuna azione: degradazione prevista |
-| Costi AI anomali | metrica `ai.tokens`, alert budget | Kill-switch già attivo; individuare l'utente dai contatori |
+| LLM down / lento | una riga a WARN nel log per ogni chiamata fallita (la metrica `ai.chat.duration` è stata tolta il 12/11) | Nessuna azione: degradazione prevista |
+| Costi AI anomali | il registro `ai_calls` (la metrica `ai.tokens` è stata tolta il 12/11), alert budget | Kill-switch già attivo; individuare l'utente dai contatori |
 | Disco > 80% | alert | Verificare compressione chunk, pulizia export, estendere volume |
 | Restore | — | Stop app → restore dump → riavvio → smoke test |
 | Rotazione `OPENAI_API_KEY` | — | Nuova key → aggiornare `.env` → `up -d` |
@@ -5918,7 +5934,7 @@ La configurazione autoritativa è
 [`src/main/resources/application.properties`](../../src/main/resources/application.properties), con i
 profili `application-local.properties` e `application-prod.properties`. Punti chiave: virtual thread
 attivi, pool Hikari a 10 connessioni con `reWriteBatchedInserts`, `ddl-auto=validate`,
-limiti multipart 25/120 MB, sessione 30 min, cache Caffeine, porta di management 9091,
+limiti multipart 25/120 MB, sessione 30 min, cache Caffeine, ~~porta di management 9091~~ (tolta il 12/11, §7.11),
 `app.import.*` e `app.ratelimit.*`.
 
 # Appendice C — SecurityConfig di riferimento

@@ -16,7 +16,6 @@ import app.myono.repository.AiCallRepository;
 import app.myono.repository.UserAccountRepository;
 import app.myono.util.IdGenerator;
 import app.myono.util.RateLimiter;
-import io.micrometer.core.instrument.simple.SimpleMeterRegistry;
 
 /**
  * S-049: un errore del database mentre si prenota una chiamata non si porta via un posto.
@@ -40,7 +39,7 @@ class ADatabaseHiccupDoesNotLeakASlotTest {
         when(calls.momentsFor(any(), any())).thenThrow(down);
         when(calls.countWithPrefixFor(any(), any(), anyString())).thenThrow(down);
         AiBudgetGuard guard = new AiBudgetGuard(calls, new RateLimiter(), mock(IdGenerator.class),
-                new AiMetrics(new SimpleMeterRegistry()), TestClocks.utc(),
+                TestClocks.utc(),
                 mock(UserAccountRepository.class), "", 10, 100, 10, 5, 100, 10, 5, 0, SLOTS, 0, 30, 0);
         UUID athlete = UUID.randomUUID();
 

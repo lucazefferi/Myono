@@ -37,7 +37,6 @@ class ScheduleVisionServiceTest {
 
     private CoachClient coach;
     private AiBudgetGuard budget;
-    private AiMetrics metrics;
     private ScheduleVisionService service;
 
     private final UUID athlete = UUID.randomUUID();
@@ -46,8 +45,7 @@ class ScheduleVisionServiceTest {
     void setUp() {
         coach = mock(CoachClient.class);
         budget = mock(AiBudgetGuard.class);
-        metrics = mock(AiMetrics.class);
-        service = new ScheduleVisionService(coach, budget, metrics, app.myono.TestJson.mapper(), new CoachTopicPolicy());
+        service = new ScheduleVisionService(coach, budget, app.myono.TestJson.mapper(), new CoachTopicPolicy());
         when(coach.withoutTools()).thenReturn(Optional.of(mock(ChatClient.class)));
     }
 

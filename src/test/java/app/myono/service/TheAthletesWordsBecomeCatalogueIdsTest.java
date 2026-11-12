@@ -46,7 +46,7 @@ class TheAthletesWordsBecomeCatalogueIdsTest {
     private static final UUID ATHLETE = UUID.randomUUID();
 
     private static GymWordsReader reader(CoachClient coach, AiBudgetGuard budget) {
-        return new GymWordsReader(coach, budget, mock(AiMetrics.class), CATALOG, app.myono.TestJson.mapper());
+        return new GymWordsReader(coach, budget, CATALOG, app.myono.TestJson.mapper());
     }
 
     private static final GymWordsReader PARSER = reader(mock(CoachClient.class), mock(AiBudgetGuard.class));

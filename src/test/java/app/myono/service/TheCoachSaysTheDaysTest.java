@@ -43,7 +43,7 @@ class TheCoachSaysTheDaysTest {
         when(budget.reserveAdvice(any(), anyString())).thenReturn(new AiBudgetGuard.Reservation(null, UUID.randomUUID()));
         AthleteClock clock = mock(AthleteClock.class);
         when(clock.today(ATHLETE)).thenReturn(LocalDate.of(2026, 10, 28));
-        OneShotCoach oneShot = new OneShotCoach(coach, budget, mock(AiMetrics.class), new CoachReplyRenderer(),
+        OneShotCoach oneShot = new OneShotCoach(coach, budget, new CoachReplyRenderer(),
                 CoachLanguages.speaking(SupportedLanguage.ITALIAN), new CoachTopicPolicy(), SecondChecks.off(),
                 SecondChecks.noRewrite(), clock);
 

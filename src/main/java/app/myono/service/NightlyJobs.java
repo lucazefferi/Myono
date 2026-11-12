@@ -113,7 +113,6 @@ public class NightlyJobs {
     private final ChatCompactionService compaction;
     private final AthleteLanguage language;
     private final HabitSentences sentences;
-    private final AiMetrics metrics;
     private final TrainingHistoryService history;
     private final AthleteClock clock;
     private final AiCallRepository aiCalls;
@@ -136,7 +135,6 @@ public class NightlyJobs {
             ChatCompactionService compaction,
             AthleteLanguage language,
             HabitSentences sentences,
-            AiMetrics metrics,
             TrainingHistoryService history,
             AthleteClock clock,
             AiCallRepository aiCalls,
@@ -157,7 +155,6 @@ public class NightlyJobs {
         this.compaction = compaction;
         this.language = language;
         this.sentences = sentences;
-        this.metrics = metrics;
         this.history = history;
         this.clock = clock;
         this.aiCalls = aiCalls;
@@ -338,7 +335,6 @@ public class NightlyJobs {
                 log.warn("Could not rewrite the habits of athlete {}: {}", athlete, e.toString());
             }
         }
-        metrics.recordHabits(written, dropped);
         log.info("Habits complete: {} athlete(s) with habits, {} written or changed, {} dropped",
                 withHabits, written, dropped);
     }

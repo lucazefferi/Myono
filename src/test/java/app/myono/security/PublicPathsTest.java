@@ -59,16 +59,17 @@ class PublicPathsTest {
      * <p>Until 19/10 there were three more: the Strava webhook, and the two files Android and iOS read to let
      * the installed app open the Strava authorization's return. They went with Strava (DECISIONI 2026-10-19 (9)).
      *
-     * <p>And the deploy's healthcheck, {@code /healthz} (S-004): Railway calls it without
-     * credentials to decide whether a new deploy may take traffic. It answers «ok» or «unavailable»
-     * and nothing else.
+     * <p>And the deploy's healthcheck (S-004): Railway calls it without credentials to decide whether a
+     * new deploy may take traffic. Since 12/11 it is Actuator's {@code /actuator/health}, the exact path
+     * and nothing under it, in place of our own {@code /healthz}; it answers the status and nothing else
+     * ({@code TheHealthPageSaysOnlyUpIT}).
      */
     private static final List<String> EXPECTED = List.of(
             "/", "/login", "/login/throttled", "/register", "/privacy-policy",
             "/terms",
             "/css/**", "/js/**", "/vendor/**", "/fonts/**", "/img/**",
             "/manifest*.json", "/favicon.ico", "/error/**",
-            "/healthz");
+            "/actuator/health");
 
     /**
      * The list is a constant since taglio 10 (27/09): {@code StaleVisit} reads it too, to send a visit with a

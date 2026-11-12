@@ -84,7 +84,6 @@ public class GymPlanWriter {
 
     private final CoachClient coach;
     private final AiBudgetGuard budget;
-    private final AiMetrics metrics;
     private final AthleteLanguage language;
     private final UserService users;
     private final TrainingPlanService plans;
@@ -97,8 +96,7 @@ public class GymPlanWriter {
     private final CoachTopicPolicy topicPolicy;
     private final SecondCheck secondCheck;
 
-    public GymPlanWriter(CoachClient coach, AiBudgetGuard budget, AiMetrics metrics,
-            AthleteLanguage language, UserService users, TrainingPlanService plans,
+    public GymPlanWriter(CoachClient coach, AiBudgetGuard budget, AthleteLanguage language, UserService users, TrainingPlanService plans,
             ObjectMapper json, AthleteClock clock, CoachTopicPolicy topicPolicy,
             SecondCheck secondCheck, AthletePortrait portrait) {
         this.topicPolicy = topicPolicy;
@@ -107,7 +105,6 @@ public class GymPlanWriter {
         this.clock = clock;
         this.coach = coach;
         this.budget = budget;
-        this.metrics = metrics;
         this.language = language;
         this.users = users;
         this.plans = plans;
@@ -218,14 +215,10 @@ public class GymPlanWriter {
             var usage = response.getMetadata() == null ? null : response.getMetadata().getUsage();
 
             budget.recordSpend(callId, response);
-            metrics.recordChat(System.currentTimeMillis() - start, true,
-                    usage == null ? null : usage.getPromptTokens(),
-                    usage == null ? null : usage.getCompletionTokens());
             reply = response.getResult().getOutput().getText();
 
         } catch (RuntimeException e) {
             log.warn("Writing a gym schedule failed for user {}: {}", userId, e.toString());
-            metrics.recordChat(System.currentTimeMillis() - start, false, null, null);
             return Draft.problem("plan.write.error.providerDown");
         } finally {
             budget.releaseCallSlot(userId);

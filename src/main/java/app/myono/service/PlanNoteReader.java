@@ -48,13 +48,11 @@ public class PlanNoteReader {
 
     private final CoachClient coach;
     private final AiBudgetGuard budget;
-    private final AiMetrics metrics;
     private final ObjectMapper json;
 
-    public PlanNoteReader(CoachClient coach, AiBudgetGuard budget, AiMetrics metrics, ObjectMapper json) {
+    public PlanNoteReader(CoachClient coach, AiBudgetGuard budget, ObjectMapper json) {
         this.coach = coach;
         this.budget = budget;
-        this.metrics = metrics;
         this.json = json;
     }
 
@@ -102,13 +100,9 @@ public class PlanNoteReader {
                     .chatResponse();
             var usage = response.getMetadata() == null ? null : response.getMetadata().getUsage();
             budget.recordSpend(reservation.callId(), response);
-            metrics.recordChat(System.currentTimeMillis() - start, true,
-                    usage == null ? null : usage.getPromptTokens(),
-                    usage == null ? null : usage.getCompletionTokens());
             reply = response.getResult().getOutput().getText();
         } catch (RuntimeException e) {
             log.warn("Reading the plan note failed for user {}: {}", userId, e.toString());
-            metrics.recordChat(System.currentTimeMillis() - start, false, null, null);
             return Read.problem("trainingPlan.note.unread");
         } finally {
             budget.releaseCallSlot(userId);

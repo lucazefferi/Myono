@@ -180,7 +180,6 @@ public class MealEstimateService {
 
     private final CoachClient coach;
     private final AiBudgetGuard budget;
-    private final AiMetrics metrics;
     private final ObjectMapper json;
     private final AthleteLanguage language;
 
@@ -194,14 +193,14 @@ public class MealEstimateService {
 
     /** Senza il blocco del profilo: le prove che costruiscono il servizio a mano. */
     public MealEstimateService(
-            CoachClient coach, AiBudgetGuard budget, AiMetrics metrics, ObjectMapper json,
+            CoachClient coach, AiBudgetGuard budget, ObjectMapper json,
             AthleteLanguage language, CoachTopicPolicy topicPolicy, SafeRewrite safeRewrite) {
-        this(coach, budget, metrics, json, language, topicPolicy, safeRewrite, null, null);
+        this(coach, budget, json, language, topicPolicy, safeRewrite, null, null);
     }
 
     @org.springframework.beans.factory.annotation.Autowired
     public MealEstimateService(
-            CoachClient coach, AiBudgetGuard budget, AiMetrics metrics, ObjectMapper json,
+            CoachClient coach, AiBudgetGuard budget, ObjectMapper json,
             AthleteLanguage language, CoachTopicPolicy topicPolicy, SafeRewrite safeRewrite, AthleteBasics basics,
             AthleteClock clock) {
         this.basics = basics;
@@ -210,7 +209,6 @@ public class MealEstimateService {
         this.safeRewrite = safeRewrite;
         this.coach = coach;
         this.budget = budget;
-        this.metrics = metrics;
         this.json = json;
         this.language = language;
     }
@@ -317,9 +315,6 @@ public class MealEstimateService {
             var usage = response.getMetadata() == null ? null : response.getMetadata().getUsage();
 
             budget.recordSpend(callId, response);
-            metrics.recordChat(System.currentTimeMillis() - start, true,
-                    usage == null ? null : usage.getPromptTokens(),
-                    usage == null ? null : usage.getCompletionTokens());
 
             String answer = response.getResult().getOutput().getText();
             MealEstimate estimate = parse(answer);
@@ -350,7 +345,6 @@ public class MealEstimateService {
 
         } catch (RuntimeException e) {
             log.warn("Meal estimate failed for user {}: {}", userId, e.toString());
-            metrics.recordChat(System.currentTimeMillis() - start, false, null, null);
             return MealEstimate.unavailable("nutrition.error.providerDown");
         } finally {
             budget.releaseCallSlot(userId);

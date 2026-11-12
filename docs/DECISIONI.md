@@ -1007,6 +1007,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-10-25 (9) — Un rifiuto con il suo stato non è più un 500, e due prove d'integrazione non cadono più a caso
 - 2026-11-07 (11) — Il percorso del test a card: l'NDA per prima, poi le tre card del messaggio, ognuna accettata e salvata con versione e momento
 - 2026-11-07 (24) — Il cancello delle card del test è spento nelle prove d'integrazione
+- 2026-11-12 (3) — Una pagina di salute sola, `/actuator/health`, pubblica e con un tetto; via `/healthz`, la porta 9091 e le metriche che nessuno leggeva
 
 ### Dalla specifica (agosto): le deviazioni e le decisioni di allora
 
@@ -47077,3 +47078,59 @@ theRowsLeftOnARetiredIdAreCounted`.
 
 **Deliberatamente non fatto.** I 35 id di prima non si tolgono, né ora né dopo: è la regola. La colonna `hybrx_wrote`
 resta (voce (1)). Il nome della sorgente dei ritirati resta `hybrx`: dice da dove venivano.
+
+## 2026-11-12 (3) — Una pagina di salute sola, `/actuator/health`, pubblica e con un tetto; via `/healthz`, la porta 9091 e le metriche che nessuno leggeva
+
+Luca, 12/11, incollando tre righe di configurazione: *«Noi abbiamo questa impostazione?»*, poi *«Voglio migrare e togliere
+il vecchio codice»*, e alla domanda su cosa farne: *«Toglierei healthz e userei /actuator/health con la config che ti ho
+detto e con un rate limit, togli AiMetrics e ImportMetrics se non vengono usate, c'è altro che mantiene i tetti? Sistema
+Railway»*.
+
+**Com'era.** Actuator stava su una porta a parte, la 9091, che nessuno pubblicava, con quattro pagine: salute, info,
+metriche, prometheus. Una classe, `ManagementPortGuard`, fermava l'avvio se quella porta finiva su quella pubblica
+(audit di settembre, M-13). Il deploy chiedeva «sei pronto?» a una pagina nostra, `/healthz`, che interrogava il
+database al più una volta al secondo (S-004, S-098). E il codice contava - chiamate al modello, rifiuti dei tetti,
+risposte trattenute, import - in due classi, `AiMetrics` e `ImportMetrics`, usate in diciotto punti.
+
+**Com'è.** Le tre righe di Luca: di Actuator si espone solo `health`, senza indice `/actuator` e senza interrogare il
+database. La pagina sta sulla porta del sito, `/actuator/health`, aperta a tutti, e risponde `{"status":"UP"}` e
+nient'altro. È il controllo che Railway fa a ogni deploy, al posto di `/healthz`.
+
+- **Una quarta riga, le sonde spente.** Con Spring Boot 4 sono accese da sole, e la pagina rispondeva
+  `{"groups":["liveness","readiness"],"status":"UP"}`: l'ha visto la prova sul server vero, non il file.
+- **Il tetto**: trenta chiamate al minuto per rete, poi `429` senza corpo (`HealthPageThrottle`, sul limitatore di
+  casa, dopo i filtri delle intestazioni inoltrate). Non ferma il deploy: le chiamate di Railway fatte prima che
+  l'applicazione ascolti non arrivano fin lì.
+- **Tolti**: `/healthz` e `ReadinessController`, `ManagementPortGuard`, la regola di `SecurityConfig` che apriva
+  Actuator sulla sola porta di gestione, la porta 9091 dal `Dockerfile`, la libreria di prometheus, `AiMetrics` e
+  `ImportMetrics` con i loro usi.
+
+**«C'è altro che mantiene i tetti?»** Sì, e le metriche non li hanno mai mantenuti. I tetti li decide `AiBudgetGuard`,
+contando le chiamate nel registro sul database (`ai_calls`) e con il limitatore di frequenza; le metriche guardavano e
+basta. Nessun codice le leggeva, e nessuna persona poteva: stavano in memoria, su una porta mai pubblicata, e ripartivano
+da zero a ogni deploy.
+
+**Quello che contavano resta dove si legge.** La regola di casa - un tetto che rifiuta senza lasciare traccia è una
+convinzione - non se ne va con il contatore: ogni rifiuto scrive una riga nel registro del deploy, `AI request refused:
+<motivo>`, senza atleta e senza testo (`AiBudgetGuard.refused`). Le risposte trattenute, le chiamate fallite, la notte
+delle abitudini e gli import una riga la scrivevano già. I token e i costi sono nel registro `ai_calls`.
+
+**Cosa si perde, detto.**
+- **Il controllo del deploy non chiede più al database.** Regge lo stesso: Flyway gira prima che l'applicazione
+  ascolti, quindi una che risponde il database l'ha raggiunto, e una che non può non passa. Resta fuori un database
+  che se ne va nei secondi fra l'avvio e il primo controllo.
+- **Si passa da «tutto dietro una porta chiusa» a «una pagina innocua aperta».** La protezione non è più la rete: è
+  l'elenco di quello che si espone, tenuto da `OnlyTheHealthPageIsExposedTest` sul file, e quello che la pagina dice,
+  tenuto da `TheHealthPageSaysOnlyUpIT` su un server acceso (solo lo stato; niente indice, metriche, prometheus, info,
+  env, sotto-percorsi; la pagina di prima non c'è; la trentunesima chiamata è un 429).
+- **Un rollback a un'immagine di prima del 12/11** chiede di rimettere prima il percorso del controllo a `/healthz`
+  su Railway (`OPERAZIONI.md` §6.4).
+
+**Prove spostate, non cancellate.** Le tre che chiedevano il numero dei rifiuti a un contatore lo chiedono alle righe
+del registro (`RefusalLines`); quella della notte delle abitudini alla riga «Habits complete». Cancellate con il loro
+codice: le due di `/healthz` e quella di `ManagementPortGuard`, la cui regola sulle proprietà è passata nella prova
+nuova.
+
+**L'ordine su Railway.** Il percorso del controllo si cambia prima del push: vale dal deploy dopo, e quel deploy è
+quello del codice che risponde al percorso nuovo. Al contrario, il deploy nuovo sarebbe stato interrogato su
+`/healthz`, che non ha più, e non sarebbe passato.

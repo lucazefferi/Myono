@@ -17,7 +17,6 @@ import app.myono.repository.AiCallRepository;
 import app.myono.repository.UserAccountRepository;
 import app.myono.util.IdGenerator;
 import app.myono.util.RateLimiter;
-import io.micrometer.core.instrument.simple.SimpleMeterRegistry;
 
 /**
  * Cambiare fuso non azzera niente, e la barra conta come il tetto.
@@ -39,7 +38,7 @@ class ChangingTheZoneResetsNothingTest {
         when(clock.allowanceWindowStart(any(UUID.class))).thenReturn(midnightJustPassed);
         // 5 al giorno, 4 consigli, 50 in piattaforma: i numeri di AiBudgetGuardTest.
         return new AiBudgetGuard(calls, new RateLimiter(), new IdGenerator(),
-                new AiMetrics(new SimpleMeterRegistry()), clock, mock(UserAccountRepository.class),
+                clock, mock(UserAccountRepository.class),
                 "", 3, 5, 4, 5, 5, 4, 5, 50, 2, 0, 30, 0);
     }
 

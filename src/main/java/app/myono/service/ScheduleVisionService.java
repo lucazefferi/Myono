@@ -149,18 +149,16 @@ public class ScheduleVisionService {
 
     private final CoachClient coach;
     private final AiBudgetGuard budget;
-    private final AiMetrics metrics;
     private final ObjectMapper json;
 
     /** What checks every answer before the athlete reads it (see CoachTopicPolicy#screen). */
     private final CoachTopicPolicy topicPolicy;
 
     public ScheduleVisionService(
-            CoachClient coach, AiBudgetGuard budget, AiMetrics metrics, ObjectMapper json, CoachTopicPolicy topicPolicy) {
+            CoachClient coach, AiBudgetGuard budget, ObjectMapper json, CoachTopicPolicy topicPolicy) {
         this.topicPolicy = topicPolicy;
         this.coach = coach;
         this.budget = budget;
-        this.metrics = metrics;
         this.json = json;
     }
 
@@ -290,9 +288,6 @@ public class ScheduleVisionService {
             var usage = response.getMetadata() == null ? null : response.getMetadata().getUsage();
 
             budget.recordSpend(callId, response);
-            metrics.recordChat(System.currentTimeMillis() - start, true,
-                    usage == null ? null : usage.getPromptTokens(),
-                    usage == null ? null : usage.getCompletionTokens());
 
             String text = response.getResult().getOutput().getText();
             if (!topicPolicy.transcriptPasses(text, "schedule scan")) {
@@ -302,7 +297,6 @@ public class ScheduleVisionService {
 
         } catch (RuntimeException e) {
             log.warn("Schedule scan failed for user {}: {}", userId, e.toString());
-            metrics.recordChat(System.currentTimeMillis() - start, false, null, null);
             return new Reply(null, "plan.scan.error.providerDown");
         } finally {
             budget.releaseCallSlot(userId);

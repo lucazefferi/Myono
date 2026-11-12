@@ -43,7 +43,6 @@ class GymCoachServiceTest {
 
     private CoachClient coach;
     private AiBudgetGuard budget;
-    private AiMetrics metrics;
     private UserService users;
     private GymCoachService service;
 
@@ -53,13 +52,12 @@ class GymCoachServiceTest {
     void setUp() {
         coach = mock(CoachClient.class);
         budget = mock(AiBudgetGuard.class);
-        metrics = mock(AiMetrics.class);
         users = mock(UserService.class);
-        // A real OneShotCoach around the mocked collaborators: the budget, the client and the
-        // metrics are exactly the things these tests are about, and mocking the class that uses
+        // A real OneShotCoach around the mocked collaborators: the budget and the client
+        // are exactly the things these tests are about, and mocking the class that uses
         // them would test nothing.
         service = new GymCoachService(
-                new OneShotCoach(coach, budget, metrics, new CoachReplyRenderer(), CoachLanguages.englishSpeaker(), new CoachTopicPolicy(), SecondChecks.off(), SecondChecks.noRewrite(), mock(AthleteClock.class)),
+                new OneShotCoach(coach, budget, new CoachReplyRenderer(), CoachLanguages.englishSpeaker(), new CoachTopicPolicy(), SecondChecks.off(), SecondChecks.noRewrite(), mock(AthleteClock.class)),
                 new GymCoachPrompt(), users, new OpenInjuries(mock(HistoryAndRecordsService.class), org.mockito.Mockito.mock(app.myono.repository.PainReportRepository.class)), mock(AthleteClock.class),
                 new AthleteNotes(mock(MemoryService.class)), mock(app.myono.repository.WorkoutSessionRepository.class), mock(EatingFigures.class), org.mockito.Mockito.mock(WeightLogService.class, ignored -> app.myono.dto.WeightTrend.none()));
 

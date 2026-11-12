@@ -83,7 +83,6 @@ public class GymPlanFromCatalog {
 
     private final CoachClient coach;
     private final AiBudgetGuard budget;
-    private final AiMetrics metrics;
     private final AthleteLanguage language;
     private final UserService users;
     private final HistoryAndRecordsService history;
@@ -96,13 +95,12 @@ public class GymPlanFromCatalog {
     private final GymWordsReader words;
     private final MessageSource messages;
 
-    public GymPlanFromCatalog(CoachClient coach, AiBudgetGuard budget, AiMetrics metrics, AthleteLanguage language,
+    public GymPlanFromCatalog(CoachClient coach, AiBudgetGuard budget, AthleteLanguage language,
             UserService users, HistoryAndRecordsService history, ObjectMapper json, AthleteClock clock,
             CoachTopicPolicy topicPolicy, SecondCheck secondCheck, AthletePortrait portrait, GymCandidates candidates,
             GymWordsReader words, MessageSource messages) {
         this.coach = coach;
         this.budget = budget;
-        this.metrics = metrics;
         this.language = language;
         this.users = users;
         this.history = history;
@@ -210,13 +208,9 @@ public class GymPlanFromCatalog {
                     .chatResponse();
             var usage = response.getMetadata() == null ? null : response.getMetadata().getUsage();
             budget.recordSpend(reservation.callId(), response);
-            metrics.recordChat(System.currentTimeMillis() - start, true,
-                    usage == null ? null : usage.getPromptTokens(),
-                    usage == null ? null : usage.getCompletionTokens());
             reply = response.getResult().getOutput().getText();
         } catch (RuntimeException e) {
             log.warn("Choosing the gym exercises failed for user {}: {}", userId, e.toString());
-            metrics.recordChat(System.currentTimeMillis() - start, false, null, null);
             return List.of();
         } finally {
             budget.releaseCallSlot(userId);

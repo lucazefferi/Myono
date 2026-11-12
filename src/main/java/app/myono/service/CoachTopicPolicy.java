@@ -13,7 +13,6 @@ import java.util.regex.Pattern;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import app.myono.model.SupportedLanguage;
@@ -85,18 +84,6 @@ public class CoachTopicPolicy {
         DIAGNOSIS,
         /** The second check could not give a verdict, and an answer nobody checked is not shown. */
         UNCHECKED
-    }
-
-    /** Where a withheld answer is counted; absent where a test builds the policy by hand. */
-    private final AiMetrics metrics;
-
-    public CoachTopicPolicy() {
-        this(null);
-    }
-
-    @Autowired
-    public CoachTopicPolicy(AiMetrics metrics) {
-        this.metrics = metrics;
     }
 
     static final String ITALIAN_REFUSAL =
@@ -1722,12 +1709,9 @@ public class CoachTopicPolicy {
         return false;
     }
 
-    /** Logs and counts a chat answer replaced because it said it had no data ({@link #claimsNoData}). */
+    /** Logs a chat answer replaced because it said it had no data ({@link #claimsNoData}). */
     public void recordNoData(String surface) {
         log.warn("Model answer on {} replaced: it said it had no training data", surface);
-        if (metrics != null) {
-            metrics.recordWithheld(surface, "NO_DATA");
-        }
     }
 
     /**
@@ -1850,13 +1834,10 @@ public class CoachTopicPolicy {
         return false;
     }
 
-    /** Logs and counts an answer withheld on a surface, for callers that replace it themselves. */
+    /** Logs an answer withheld on a surface, for callers that replace it themselves. */
     public void recordWithheld(Crossing crossing, String surface) {
         // Never the text: it is the athlete's context rephrased by the model.
         log.warn("Model answer on {} withheld: {}", surface, crossing);
-        if (metrics != null) {
-            metrics.recordWithheld(surface, crossing.name());
-        }
     }
 
     // ---------------------------------------------------------------- reading the text

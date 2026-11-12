@@ -77,15 +77,12 @@ public class GoalTextReader {
 
     private final CoachClient coach;
     private final AiBudgetGuard budget;
-    private final AiMetrics metrics;
     private final MemoryService memory;
     private final ObjectMapper json;
 
-    public GoalTextReader(CoachClient coach, AiBudgetGuard budget, AiMetrics metrics,
-            MemoryService memory, ObjectMapper json) {
+    public GoalTextReader(CoachClient coach, AiBudgetGuard budget, MemoryService memory, ObjectMapper json) {
         this.coach = coach;
         this.budget = budget;
-        this.metrics = metrics;
         this.memory = memory;
         this.json = json;
     }
@@ -152,14 +149,10 @@ public class GoalTextReader {
             var usage = response.getMetadata() == null ? null : response.getMetadata().getUsage();
 
             budget.recordSpend(callId, response);
-            metrics.recordChat(System.currentTimeMillis() - start, true,
-                    usage == null ? null : usage.getPromptTokens(),
-                    usage == null ? null : usage.getCompletionTokens());
             reply = response.getResult().getOutput().getText();
 
         } catch (RuntimeException e) {
             log.warn("Reading the goal text failed for user {}: {}", userId, e.toString());
-            metrics.recordChat(System.currentTimeMillis() - start, false, null, null);
             return Reading.problem("onboarding.goals.error.providerDown");
         } finally {
             budget.releaseCallSlot(userId);

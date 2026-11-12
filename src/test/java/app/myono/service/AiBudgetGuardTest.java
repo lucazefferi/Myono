@@ -9,8 +9,6 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 
-import io.micrometer.core.instrument.Counter;
-import io.micrometer.core.instrument.simple.SimpleMeterRegistry;
 import java.time.Instant;
 import java.util.Optional;
 import java.util.UUID;
@@ -42,18 +40,17 @@ class AiBudgetGuardTest {
     private AiBudgetGuard guard;
     /** Le chiamate degli atleti come le leggono i secchi (04/11). */
     private TestLedger ledger;
-    private SimpleMeterRegistry registry;
+    @org.junit.jupiter.api.extension.RegisterExtension
+    final RefusalLines refusalLines = new RefusalLines();
     private final UUID athlete = UUID.randomUUID();
 
     @BeforeEach
     void setUp() {
         calls = Mockito.mock(AiCallRepository.class);
         ledger = TestLedger.on(calls);
-        registry = new SimpleMeterRegistry();
         // 3 a minute, 5 a day each, 50 across the platform, 2 at once.
         guard = new AiBudgetGuard(
-                calls, new RateLimiter(), new IdGenerator(), new AiMetrics(registry),
-                TestClocks.utc(), accounts, "", 3, 5, 4, 5, 5, 4, 5, 50, 2, 0, 30, 0);
+                calls, new RateLimiter(), new IdGenerator(), TestClocks.utc(), accounts, "", 3, 5, 4, 5, 5, 4, 5, 50, 2, 0, 30, 0);
     }
 
     @Test
@@ -132,10 +129,12 @@ class AiBudgetGuardTest {
     }
 
     /**
-     * The counter has to exist for the limits to be observable, and it did not: {@code ai.refusals}
-     * was declared in {@code AiMetrics} and never incremented by anybody, so the one number that
-     * says "the cap is biting" read zero forever. Each reason is checked separately because they
-     * mean different things operationally — a script, a full day, a busy process.
+     * A refusal has to leave a trace for the limits to be observable, and it did not: a counter,
+     * {@code ai.refusals}, was declared and never incremented by anybody, so the one number that
+     * says "the cap is biting" read zero forever. Since 12/11 the trace is a line in the log, one per
+     * refusal, with its reason (the counters went with the actuator pages nobody could read). Each
+     * reason is checked separately because they mean different things operationally — a script, a
+     * full day, a busy process.
      */
     @Test
     @DisplayName("every refusal is counted, by reason")
@@ -158,10 +157,9 @@ class AiBudgetGuardTest {
         assertThat(counter("system_busy")).isEqualTo(1);
     }
 
-    /** How many refusals the registry has recorded for one reason; 0 when the counter is absent. */
-    private double counter(String reason) {
-        Counter counter = registry.find("ai.refusals").tag("reason", reason).counter();
-        return counter == null ? 0 : counter.count();
+    /** How many refusals the log has for one reason. */
+    private long counter(String reason) {
+        return refusalLines.of(reason);
     }
 
     /**
@@ -225,8 +223,7 @@ class AiBudgetGuardTest {
         when(account.getEmail()).thenReturn("Founder@Example.com");
         when(accounts.findById(founder)).thenReturn(Optional.of(account));
         AiBudgetGuard esente = new AiBudgetGuard(
-                calls, new RateLimiter(), new IdGenerator(), new AiMetrics(registry),
-                TestClocks.utc(), accounts, "founder@example.com", 3, 5, 4, 5, 5, 4, 5, 50, 2, 0, 30, 0);
+                calls, new RateLimiter(), new IdGenerator(), TestClocks.utc(), accounts, "founder@example.com", 3, 5, 4, 5, 5, 4, 5, 50, 2, 0, 30, 0);
 
         AiBudgetGuard.Allowance left = esente.allowance(founder);
         assertThat(left.unlimited()).isTrue();
@@ -314,7 +311,7 @@ class AiBudgetGuardTest {
         ledger.called(founder, "chat", 50);
 
         var exempt = new AiBudgetGuard(calls, new RateLimiter(), new IdGenerator(),
-                new AiMetrics(new SimpleMeterRegistry()), TestClocks.utc(), accounts,
+                TestClocks.utc(), accounts,
                 " founder@example.com , tester@example.com ", 3, 5, 4, 5, 5, 4, 5, 0, 2, 0, 30, 0);
 
         assertThat(exempt.checkAllowance(founder))
@@ -332,7 +329,7 @@ class AiBudgetGuardTest {
         ledger.called(other, "chat", 50);
 
         var exempt = new AiBudgetGuard(calls, new RateLimiter(), new IdGenerator(),
-                new AiMetrics(new SimpleMeterRegistry()), TestClocks.utc(), accounts,
+                TestClocks.utc(), accounts,
                 "founder@example.com", 3, 5, 4, 5, 5, 4, 5, 0, 2, 0, 30, 0);
 
         assertThat(exempt.checkAllowance(other)).isEqualTo(AiBudgetGuard.Refusal.DAILY_CAP_REACHED);
@@ -361,7 +358,7 @@ class AiBudgetGuardTest {
         when(calls.countCappedAcrossAllUsers(any(Instant.class), anyString(), anyString())).thenReturn(50L);
 
         var exempt = new AiBudgetGuard(calls, new RateLimiter(), new IdGenerator(),
-                new AiMetrics(new SimpleMeterRegistry()), TestClocks.utc(), accounts,
+                TestClocks.utc(), accounts,
                 "founder@example.com", 3, 5, 4, 5, 5, 4, 5, 50, 2, 0, 30, 0);
 
         // Exemption used to return early and skip the ceiling with it, so the one limit that bounds
@@ -378,7 +375,7 @@ class AiBudgetGuardTest {
     @DisplayName("a platform cap of zero means no platform cap")
     void zeroDisablesThePlatformCap() {
         var unlimited = new AiBudgetGuard(calls, new RateLimiter(), new IdGenerator(),
-                new AiMetrics(new SimpleMeterRegistry()), TestClocks.utc(), accounts, "", 3, 5, 4, 5, 5, 4, 5, 0, 2, 0, 30, 0);
+                TestClocks.utc(), accounts, "", 3, 5, 4, 5, 5, 4, 5, 0, 2, 0, 30, 0);
         when(calls.countCappedAcrossAllUsers(any(Instant.class), anyString(), anyString())).thenReturn(999_999L);
 
         assertThat(unlimited.checkAllowance(athlete)).isNull();
@@ -402,7 +399,7 @@ class AiBudgetGuardTest {
         when(calls.sumTokensSince(any(Instant.class))).thenReturn(400_000L);
 
         var capped = new AiBudgetGuard(calls, new RateLimiter(), new IdGenerator(),
-                new AiMetrics(registry), TestClocks.utc(), accounts, "",
+                TestClocks.utc(), accounts, "",
                 3, 5, 4, 5, 5, 4, 5, 50, 2, 400_000, 30, 0);
 
         assertThat(capped.checkAllowance(athlete))

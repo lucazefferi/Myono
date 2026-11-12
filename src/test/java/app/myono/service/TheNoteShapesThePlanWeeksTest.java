@@ -117,7 +117,7 @@ class TheNoteShapesThePlanWeeksTest {
     @DisplayName("la risposta del modello resta nel vocabolario: giorni veri, discipline del piano, un giorno «no» vince")
     void theReplyStaysInsideTheList() {
         PlanNoteReader reader = new PlanNoteReader(mock(CoachClient.class), mock(AiBudgetGuard.class),
-                mock(AiMetrics.class), TestJson.mapper());
+                TestJson.mapper());
 
         PlanWishes read = reader.parse("""
                 {"off":["wednesday","someday"],
@@ -136,7 +136,7 @@ class TheNoteShapesThePlanWeeksTest {
     @DisplayName("«mai due sedute uguali di fila» e «parto dalla prossima settimana» si leggono anche loro")
     void apartAndNextWeekAreRead() {
         PlanNoteReader reader = new PlanNoteReader(mock(CoachClient.class), mock(AiBudgetGuard.class),
-                mock(AiMetrics.class), TestJson.mapper());
+                TestJson.mapper());
 
         PlanWishes read = reader.parse("""
                 {"off":[],"sports":[],"easy":[],"apart":true,"nextWeek":true}""", List.of(SportType.RUNNING));

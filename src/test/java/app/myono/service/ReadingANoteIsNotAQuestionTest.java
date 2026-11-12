@@ -21,7 +21,6 @@ import app.myono.repository.AiCallRepository;
 import app.myono.repository.UserAccountRepository;
 import app.myono.util.IdGenerator;
 import app.myono.util.RateLimiter;
-import io.micrometer.core.instrument.simple.SimpleMeterRegistry;
 
 /**
  * Scan S-053: reading a message for a note is not one of the athlete's questions.
@@ -38,8 +37,7 @@ class ReadingANoteIsNotAQuestionTest {
     // 10 a minute, 25 questions, 16 advice, 5 photos (both plans), 2000 platform, 20 at once,
     // no token cap, 30 note readings.
     private final AiBudgetGuard guard = new AiBudgetGuard(
-            calls, new RateLimiter(), new IdGenerator(), new AiMetrics(new SimpleMeterRegistry()),
-            TestClocks.utc(), mock(UserAccountRepository.class), "",
+            calls, new RateLimiter(), new IdGenerator(), TestClocks.utc(), mock(UserAccountRepository.class), "",
             10, 25, 16, 5, 25, 16, 5, 2000, 20, 0, 30, 0);
 
     /**

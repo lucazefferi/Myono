@@ -51,7 +51,7 @@ description: Portare un cambiamento di Hybrx dal codice alla produzione - suite 
 6. **Il deploy**: Railway **non aspetta la CI** - «Wait for CI» è spento, e Luca il 05/10 ha deciso di tenerlo
    così (`OPERAZIONI.md`, S-002) - quindi un deploy `SUCCESS` non dice niente della CI: si guardano tutte e due. Il
    05/10 un commit è andato in produzione con la CI rossa (una prova d'integrazione, non il codice), e la risposta
-   aveva detto «deploy riuscito, quindi CI verde». Railway costruisce il `Dockerfile`, avvia, aspetta che `/healthz` risponda (fino a 300 secondi) e gli
+   aveva detto «deploy riuscito, quindi CI verde». Railway costruisce il `Dockerfile`, avvia, aspetta che `/actuator/health` risponda (fino a 300 secondi; `/healthz` fino al 12/11) e gli
    passa il traffico; il vecchio chiude le richieste in corso in 45 secondi. Si controlla, in sola
    lettura, che l'ultimo deploy del servizio `Myono` (progetto `Myono`; `Hybrx` fino al 12/11) sia `SUCCESS`. Un commit di soli documenti fa
    partire lo stesso CI e deploy.

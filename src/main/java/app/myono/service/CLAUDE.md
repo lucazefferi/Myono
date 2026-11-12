@@ -49,8 +49,11 @@ deployment. Four, and not one, so that no single mistake removes them all.
   della sua casella.
 - **Ogni tetto è in `docs/prodotto/LIMITI.md`**, con la corsia di ogni funzione: un tetto nuovo, o una funzione nuova
   che chiama il modello, va scritta lì nello stesso commit (`TheLimitsPageIsCurrentTest`).
-- **`AiMetrics` is how any of this is known to be true.** A limit with no counter behind it is a
-  belief. A counter nothing ever increments is worse — somebody will read the zero and believe it.
+- **A refusal leaves a line in the log, and that is how any of this is known to be true** (`AI request refused:
+  <reason>`, `AiBudgetGuard.refused`). A limit that refuses without a trace is a belief. Until 12/11 the trace was a
+  counter in `AiMetrics`, on an actuator page nobody could reach, and the counters went with those pages (DECISIONI
+  2026-11-12 (3)): a number nobody can read is worse than none — somebody will assume it is being watched. A limit
+  added to `AiBudgetGuard` refuses through `refused(reason)` or `laneFull`, never with a bare `return`.
 - **I parametri che il modello accetta li scrive `ModelParameters`, per tutte le superfici.** Una superficie scrive
   `maxTokens` e la temperatura come sempre; per gpt-6-luna escono come `max_completion_tokens` con il ragionamento
   `none`, e dal 16/10 una chiamata da almeno 400 token va invece alla Responses API con il ragionamento acceso

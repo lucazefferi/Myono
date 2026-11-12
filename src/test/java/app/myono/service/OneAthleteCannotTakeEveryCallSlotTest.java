@@ -12,7 +12,6 @@ import app.myono.repository.AiCallRepository;
 import app.myono.repository.UserAccountRepository;
 import app.myono.util.IdGenerator;
 import app.myono.util.RateLimiter;
-import io.micrometer.core.instrument.simple.SimpleMeterRegistry;
 
 /**
  * Un atleta solo non prende tutti i posti delle chiamate al modello.
@@ -27,8 +26,7 @@ import io.micrometer.core.instrument.simple.SimpleMeterRegistry;
 class OneAthleteCannotTakeEveryCallSlotTest {
 
     private final AiBudgetGuard guard = new AiBudgetGuard(Mockito.mock(AiCallRepository.class),
-            new RateLimiter(), new IdGenerator(), new AiMetrics(new SimpleMeterRegistry()),
-            TestClocks.utc(), Mockito.mock(UserAccountRepository.class), "",
+            new RateLimiter(), new IdGenerator(), TestClocks.utc(), Mockito.mock(UserAccountRepository.class), "",
             3, 5, 4, 5, 5, 4, 5, 50, 20, 0, 30, 0);
 
     @Test

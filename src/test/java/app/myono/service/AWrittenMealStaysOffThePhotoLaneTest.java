@@ -49,7 +49,7 @@ class AWrittenMealStaysOffThePhotoLaneTest {
         when(budget.tryAcquireCallSlot(any())).thenReturn(true);
         when(budget.reserve(any(), anyString())).thenReturn(busy);
         when(budget.reservePhoto(any(), anyString())).thenReturn(busy);
-        return new MealEstimateService(coach, budget, mock(AiMetrics.class), app.myono.TestJson.mapper(),
+        return new MealEstimateService(coach, budget, app.myono.TestJson.mapper(),
                 mock(AthleteLanguage.class), new CoachTopicPolicy(), SecondChecks.noRewrite());
     }
 

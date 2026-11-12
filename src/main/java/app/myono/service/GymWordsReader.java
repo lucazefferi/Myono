@@ -61,15 +61,13 @@ public class GymWordsReader {
 
     private final CoachClient coach;
     private final AiBudgetGuard budget;
-    private final AiMetrics metrics;
     private final ExerciseCatalog catalog;
     private final ObjectMapper json;
 
-    public GymWordsReader(CoachClient coach, AiBudgetGuard budget, AiMetrics metrics, ExerciseCatalog catalog,
+    public GymWordsReader(CoachClient coach, AiBudgetGuard budget, ExerciseCatalog catalog,
             ObjectMapper json) {
         this.coach = coach;
         this.budget = budget;
-        this.metrics = metrics;
         this.catalog = catalog;
         this.json = json;
     }
@@ -196,13 +194,9 @@ public class GymWordsReader {
                     .chatResponse();
             var usage = response.getMetadata() == null ? null : response.getMetadata().getUsage();
             budget.recordSpend(reservation.callId(), response);
-            metrics.recordChat(System.currentTimeMillis() - start, true,
-                    usage == null ? null : usage.getPromptTokens(),
-                    usage == null ? null : usage.getCompletionTokens());
             reply = response.getResult().getOutput().getText();
         } catch (RuntimeException e) {
             log.warn("Reading the gym words failed for user {}: {}", userId, e.toString());
-            metrics.recordChat(System.currentTimeMillis() - start, false, null, null);
             return Read.problem("plan.brief.error.wordsUnread");
         } finally {
             budget.releaseCallSlot(userId);

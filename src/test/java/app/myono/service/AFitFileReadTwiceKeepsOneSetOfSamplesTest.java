@@ -69,7 +69,7 @@ class AFitFileReadTwiceKeepsOneSetOfSamplesTest {
                 .thenReturn(new TelemetryIntake.Result(TelemetryIntake.Outcome.WRITTEN, 2));
         events = mock(ApplicationEventPublisher.class);
         importer = new FitImportService(parser, storage, activities, samples,
-                mock(TrainingLoadCalculator.class), users, mock(ImportMetrics.class), events,
+                mock(TrainingLoadCalculator.class), users, events,
                 mock(app.myono.repository.ActivityLapRepository.class), jobs);
         when(jobs.holdForImport(any(), any())).thenReturn(1L);
     }

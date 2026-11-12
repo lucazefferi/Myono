@@ -55,7 +55,7 @@ class GoalTextReaderTest {
         coach = mock(CoachClient.class);
         budget = mock(AiBudgetGuard.class);
         memory = mock(MemoryService.class);
-        reader = new GoalTextReader(coach, budget, mock(AiMetrics.class), memory, app.myono.TestJson.mapper());
+        reader = new GoalTextReader(coach, budget, memory, app.myono.TestJson.mapper());
     }
 
     @Test

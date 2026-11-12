@@ -67,17 +67,15 @@ public class LabVisionService {
 
     private final CoachClient coach;
     private final AiBudgetGuard budget;
-    private final AiMetrics metrics;
     private final AthleteLanguage language;
     private final ObjectMapper json;
     private final CoachTopicPolicy topicPolicy;
     private final UserAccountRepository users;
 
-    public LabVisionService(CoachClient coach, AiBudgetGuard budget, AiMetrics metrics, AthleteLanguage language,
+    public LabVisionService(CoachClient coach, AiBudgetGuard budget, AthleteLanguage language,
             ObjectMapper json, CoachTopicPolicy topicPolicy, UserAccountRepository users) {
         this.coach = coach;
         this.budget = budget;
-        this.metrics = metrics;
         this.language = language;
         this.json = json;
         this.topicPolicy = topicPolicy;
@@ -150,13 +148,9 @@ public class LabVisionService {
                     .chatResponse();
             var usage = response.getMetadata() == null ? null : response.getMetadata().getUsage();
             budget.recordSpend(reservation.callId(), response);
-            metrics.recordChat(System.currentTimeMillis() - start, true,
-                    usage == null ? null : usage.getPromptTokens(),
-                    usage == null ? null : usage.getCompletionTokens());
             reply = response.getResult().getOutput().getText();
         } catch (RuntimeException e) {
             log.warn("Reading a lab report failed for user {}: {}", userId, e.toString());
-            metrics.recordChat(System.currentTimeMillis() - start, false, null, null);
             return Read.refused("labs.error.providerDown");
         } finally {
             budget.releaseCallSlot(userId);

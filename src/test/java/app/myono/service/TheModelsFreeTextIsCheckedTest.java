@@ -109,7 +109,7 @@ class TheModelsFreeTextIsCheckedTest {
         CoachTopicPolicy policy = new CoachTopicPolicy();
         SafeRewrite rewrite = model.rewritten == null ? SecondChecks.noRewrite()
                 : new SafeRewrite(coach, budget, policy, SecondChecks.off());
-        return new MealEstimateService(coach, budget, mock(AiMetrics.class), app.myono.TestJson.mapper(),
+        return new MealEstimateService(coach, budget, app.myono.TestJson.mapper(),
                 mock(AthleteLanguage.class), policy, rewrite)
                 .estimate(ATHLETE, typed, List.of());
     }

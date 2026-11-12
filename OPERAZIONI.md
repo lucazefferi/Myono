@@ -670,7 +670,7 @@ leave the database unable to start. In this order:
    `psql -X "$DATABASE_URL" -c "ALTER EXTENSION timescaledb UPDATE;"`. The library on disk is new
    and the catalogue is old until this runs; `-X` keeps a `.psqlrc` from loading it first.
 5. Check `SELECT extversion FROM pg_extension WHERE extname IN ('timescaledb','vector');`, then
-   redeploy the application: Flyway validates and `/healthz` says whether it can reach the database.
+   redeploy the application: Flyway validates at start-up, so an application that starts has reached the database.
 
 If step 4 fails, restore from step 1 on the old tag - which is why step 1 includes the restore.
 
@@ -692,7 +692,7 @@ Cosa tenere d'occhio:
 - **Se il caricamento fallisce, l'applicazione non parte**, come con una migrazione sbagliata: il registro dice
   `catalogo: …` (il file) o l'errore del database. Il file lo controlla `TheExerciseCatalogTest`, nella suite: un
   errore del file in produzione vuol dire un deploy partito senza la suite verde, che con «Wait for CI» spento (§6.4)
-  Railway non ferma. Il deploy nuovo non passa il controllo di `/healthz` e resta attivo quello di prima: si corregge
+  Railway non ferma. Il deploy nuovo non passa il controllo di salute (`/actuator/health`) e resta attivo quello di prima: si corregge
   il file e si rilascia di nuovo.
 - **Due container che partono insieme** (il deploy nuovo accanto a quello che sta per uscire) si mettono in fila su un
   lucchetto consultivo; un lucchetto della tabella si aspetta al più cinque secondi, poi l'avvio fallisce come sopra.
@@ -1777,18 +1777,26 @@ changes it. Each is a setting or a deletion, done once:
 
 Railway injects `PORT`; the application reads it through `server.port=${PORT:8080}`.
 
-The management server is deliberately on port 9091 and should not be published. For Railway's
-health check use:
+For Railway's health check use:
 
 ```text
-/healthz
+/actuator/health
 ```
 
-It answers `200 ok` when the application has started **and** PostgreSQL answers a `SELECT 1` within
-one second, `503 unavailable` otherwise, and never says why (the reason goes to the log). The answer
-is remembered for one second, so calling it in a loop reaches the database at most once a second.
-`/login` was recommended here before and was never configured; it would also have passed with the
-database down.
+**Since 2026-11-12** (Luca: *«Toglierei healthz e userei /actuator/health con la config che ti ho detto e con un
+rate limit»*, DECISIONI 2026-11-12 (3)). It is Actuator's health page, the only Actuator page exposed, on the
+application's own port and without signing in. It answers `200 {"status":"UP"}` and nothing else: no components,
+no details, no index at `/actuator`, and no database query (`management.health.db.enabled=false`). A network may
+ask thirty times a minute; past that it gets `429` with `Retry-After` (`HealthPageThrottle`). There is no separate
+management port any more (it was 9091, never published), and `/healthz`, our own page until that day, is gone.
+
+**What it no longer says.** `/healthz` asked the database a `SELECT 1` and answered `503` when it did not reply;
+this page does not. A deploy is still safe: Flyway runs before the application listens, so an application that
+answers at all has reached its database, and one that cannot never passes the check. What is lost is the case of
+a database that goes away *after* start-up and before the first check, a window of seconds.
+
+**Rolling back to an image from before 2026-11-12** needs the healthcheck path put back to `/healthz` first:
+those images do not answer `/actuator/health` on the public port, and the rollback would never pass the check.
 
 **Three settings on the Railway service, by hand** (S-004 and S-002 in `docs/lavoro/SCAN-PRODUZIONE.md`).
 They are not in a file in this repository on purpose: Railway has deprecated `railway.json`, and its
@@ -1797,7 +1805,7 @@ touch.
 
 | Setting | Value | Why |
 |---|---|---|
-| Healthcheck path | `/healthz` | A deploy that does not start (a failed migration, a cycle between beans, as on 23/09) never takes traffic, and the previous one keeps serving. Without it the site is down until someone notices. |
+| Healthcheck path | `/actuator/health` (`/healthz` until 2026-11-12) | A deploy that does not start (a failed migration, a cycle between beans, as on 23/09) never takes traffic, and the previous one keeps serving. Without it the site is down until someone notices. |
 | Healthcheck timeout | `300` seconds | Flyway runs before the application listens; a long migration must not fail the deploy. |
 | `RAILWAY_DEPLOYMENT_DRAINING_SECONDS` | `45` | Spring shuts down gracefully in up to 30 s; the default of 0 cuts requests in flight, including a chat reply already paid for. |
 | Wait for CI (`checkSuites`) | **off** (again since 2026-09-30) | When on, a push with the CI red is not published. It was off from 2026-09-24 because the GitHub Actions minutes ran out. On 2026-09-30 it was turned back on with the minutes still exhausted: every CI on `main` ended `failure` in three seconds without a runner, Railway waited for a green that never came and nothing was deployed (`1d8eb9f` to `ee6585b`). Turned off again the same day; the next push to `main` deploys them all. **Turn it back on only after a CI run on `main` is green**, or it blocks every deploy again (S-002). **Luca, 2026-10-05: it stays off** - asked with the CI green on `main`, he chose to keep deploys not waiting for it (DECISIONI 2026-10-05 (9)). |
@@ -1917,8 +1925,8 @@ ledger as `service:*`: at most 12 a day per athlete (`AiBudgetGuard.SERVICE_CALL
 most 30% of the platform ceiling across everybody (`SERVICE_SHARE_PERCENT`) - with the ceiling at
 1000 the night stops at 300 and the day keeps 700, where before the batch could spend all of it by
 itself from about five hundred athletes up. They are no longer among the athlete's 25. In the log:
-`AI service lane at its share of the platform ceiling`; in the metric, `ai.refusals` with
-`reason=service_share` or `service_cap`. Every lane's refusal is counted now - `photo_cap`,
+`AI service lane at its share of the platform ceiling`, and one line per refusal, `AI request refused:
+service_share` or `service_cap` (a counter, `ai.refusals`, until 2026-11-12: nothing could read it). Every lane's refusal leaves its line now - `photo_cap`,
 `advice_cap`, `note_cap` as well; the note lane's was not (scan S-115).
 
 The athlete's 25 are the ledger rows **without a lane**: a lane is a prefix ending in a colon
@@ -1939,7 +1947,7 @@ limiter above covered only the creation of a date, and a script correcting one d
 explaining the same session again, paid for an embedding and wrote a row on every request (scan
 S-097, reopened in round 3). Past the ceiling the note is not written and the log says `the notes
 from forms are at today's ceiling`; the date and the skip themselves are saved as usual. Refusals
-reach `ai.refusals` with reason `form_note_cap`.
+leave the line `AI request refused: form_note_cap`.
 
 ### What it costs as the user base grows, and the one setting that blocks it first
 
@@ -2022,12 +2030,12 @@ refuse a working deployment at three in the morning. Production's fuse is `10000
 `SELECT SUM(input_tokens + output_tokens) FROM ai_calls WHERE created_at > now() - interval '1 day'`
 and put the ceiling comfortably above the busiest day — it is a fuse, not a quota. When it bites, the
 `SECURITY` log says `AI platform daily token cap reached`, the athlete gets the ordinary "try again
-shortly" message, and `ai.refusals{reason=platform_token_cap}` counts it.
+shortly" message, and the log has `AI request refused: platform_token_cap`.
 
 **Answers the server withheld** (2026-09-23): every answer the model writes for an athlete is checked
 by `CoachTopicPolicy.screen` before it is shown - an attempt on the rules, a diet, a medicine (by
 name, class or dose), the coach speaking as the provider. A refusal writes `Model answer on <surface> withheld: <reason>` at WARN (never the
-text) and increments `ai.output.withheld{surface,reason}`. A steady trickle is the model testing the
+text); until 2026-11-12 it also incremented a counter nothing could read. A steady trickle is the model testing the
 rules; a jump after a prompt change means the prompt now asks for something the server refuses, and
 the answers are being written twice (`SafeRewrite`, below) - or, where even the rewrite fails, athletes see
 nothing on the home and *«Questa risposta toccava diete, farmaci…»* on the surfaces that still show it.
@@ -2450,7 +2458,7 @@ nothing until their own facts move.
 
 Nothing to do about it; it is the intended effect and the same cost the old hand-raised constant
 had. It is written down because the shape of the spend after such a deploy is a burst and not a
-leak, and `AiMetrics` will show it. A deploy that does *not* touch the prompt text costs nothing:
+leak, and the ledger (`ai_calls`) will show it. A deploy that does *not* touch the prompt text costs nothing:
 renames, refactors and comments leave the fingerprint where it was.
 
 **2026-11-02 (DECISIONI 2026-11-02 (27)).** The marked dates' instructions and the goals block entered the fingerprint
@@ -2727,7 +2735,7 @@ Before opening public registration, verify from the deployed environment rather 
 - session cookie is Secure + HttpOnly + SameSite as expected;
 - CSP, HSTS, referrer policy and permissions policy are present;
 - PostgreSQL is not internet-exposed;
-- management port 9091 is not internet-exposed;
+- of Actuator only `/actuator/health` answers, with `{"status":"UP"}` and nothing else (`TheHealthPageSaysOnlyUpIT`);
 - `server.error.include-stacktrace=never` remains effective;
 - real secrets are only in the platform secret/configuration system;
 - `.env` remains git-ignored;

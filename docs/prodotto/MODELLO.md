@@ -473,7 +473,8 @@ salute (§2, parola per parola) e risponde con una parola: `OK`, `DIET`, `MEDICI
   risponde con un carico da un elenco chiuso, ma la sua **alternativa più leggera** è testo libero e
   diventa un bottone: quella passa dal controllo (S-127). La prova guarda ogni chiamata al modello,
   non il file (S-128).
-- Ogni rifiuto è nel log e nel contatore `ai.output.withheld`, per superficie e motivo.
+- Ogni rifiuto è nel log, per superficie e motivo (`Model answer on <superficie> withheld: <motivo>`). Fino al 12/11
+  anche in un contatore, `ai.output.withheld`, che nessuno poteva leggere: è uscito con le pagine di Actuator.
 - **Una risposta che non è JSON non si cita nel log** (03/10, S-250): il messaggio di Jackson porta la parola che
   non legge - *«Unrecognized token 'diabete'»* - e quella parola è dell'atleta. Nel log la superficie e la classe
   dell'eccezione, mai il testo; `AModelReplyIsNeverQuotedInTheLogTest` guarda ogni `catch` di una lettura di
@@ -796,7 +797,7 @@ date quando non arriva a oggi; prima il riassunto dei sei mesi restava in testa 
 e una risposta che dice di non avere accesso ai dati di allenamento (nella stessa frase di una parola come frequenza,
 cadenza, sedute), o di non averli senza dare nessuna cifra con la sua unità, è sostituita dalla domanda del server:
 cosa ha guardato, lì non c'è, vuoi che guardi più indietro? (`CoachTopicPolicy.claimsNoData`, il corpus `no-data.txt`;
-contata come `ai.output.withheld{surface=chat,reason=NO_DATA}`). Nel prompt: dire da dove viene la cifra («nelle ultime
+scritta nel log come `Model answer on chat replaced`). Nel prompt: dire da dove viene la cifra («nelle ultime
 5 sedute», «a luglio»); e **senza un periodo e senza il dato davanti, chiedere prima di cercare** - «vuoi che guardi
 più indietro?» - e al «sì» leggere con `getWorkoutsBetween` dal primo allenamento al giorno in cui cominciano i sei
 mesi, che il blocco scrive (Luca, 04/10 pomeriggio: *«devi chiedere all'utente se vuole espandere la ricerca in un
@@ -1552,8 +1553,8 @@ from its vocabulary.
    description, since 02/10 the only text it writes) and the nightly insight. Since 06/10 a free-text answer
    that crosses is first written again without what crossed, up to twice (`SafeRewrite`); what still crosses,
    the chat replaces with the fixed reply for its reason, the home leaves out, and the
-   others show `coach.output.withheld`. Transcriptions use `screenTranscript`. Counted in
-   `ai.output.withheld`.
+   others show `coach.output.withheld`. Transcriptions use `screenTranscript`. Each is a line in
+   the log (`Model answer on <surface> withheld: <reason>`); the counter `ai.output.withheld` went on 12/11.
 
 The forbidden list must not catch the way athletes talk: "una storia di infortuni", "la borsa del
 ghiaccio", "che musica ascolto mentre corro", "fascite plantare" are ordinary questions.

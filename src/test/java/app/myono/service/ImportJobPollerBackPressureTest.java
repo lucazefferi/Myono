@@ -35,7 +35,7 @@ class ImportJobPollerBackPressureTest {
         when(executor.getActiveCount()).thenReturn(2);
 
         ImportJobPoller poller = new ImportJobPoller(
-                queue, mock(FitImportService.class), executor, mock(ImportMetrics.class), (short) 3);
+                queue, mock(FitImportService.class), executor, (short) 3);
 
         poller.pollQueue();
 
@@ -52,7 +52,7 @@ class ImportJobPollerBackPressureTest {
         when(queue.claim(1)).thenReturn(List.of(claim));
 
         ImportJobPoller poller = new ImportJobPoller(
-                queue, mock(FitImportService.class), executor, mock(ImportMetrics.class), (short) 3);
+                queue, mock(FitImportService.class), executor, (short) 3);
 
         poller.pollQueue();
 
@@ -71,7 +71,7 @@ class ImportJobPollerBackPressureTest {
         doThrow(new TaskRejectedException("busy")).when(executor).execute(any(Runnable.class));
 
         ImportJobPoller poller = new ImportJobPoller(
-                queue, mock(FitImportService.class), executor, mock(ImportMetrics.class), (short) 3);
+                queue, mock(FitImportService.class), executor, (short) 3);
 
         poller.pollQueue();
 
@@ -103,7 +103,7 @@ class ImportJobPollerBackPressureTest {
         // Mockito's executor does not run the Runnable, so the claim remains in the poller's
         // active set exactly like a long-running worker would.
         ImportJobPoller poller = new ImportJobPoller(
-                queue, mock(FitImportService.class), executor, mock(ImportMetrics.class), (short) 3);
+                queue, mock(FitImportService.class), executor, (short) 3);
         poller.pollQueue();
         poller.failAbandonedJobs();
 
@@ -123,7 +123,7 @@ class ImportJobPollerBackPressureTest {
                 "/data/fit/x.fit", "sha");
         when(queue.failAbandoned(any(), any())).thenReturn(List.of(abandoned));
         ImportJobPoller poller = new ImportJobPoller(
-                queue, imports, mock(ThreadPoolTaskExecutor.class), mock(ImportMetrics.class), (short) 3);
+                queue, imports, mock(ThreadPoolTaskExecutor.class), (short) 3);
 
         poller.failAbandonedJobs();
 

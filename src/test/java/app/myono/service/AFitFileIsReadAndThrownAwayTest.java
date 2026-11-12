@@ -54,7 +54,7 @@ class AFitFileIsReadAndThrownAwayTest {
             change.accept(job);
             return true;
         });
-        new ImportJobPoller(queue, importService, executor, mock(ImportMetrics.class), (short) 3)
+        new ImportJobPoller(queue, importService, executor, (short) 3)
                 .pollQueue();
     }
 

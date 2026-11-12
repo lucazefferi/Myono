@@ -8,8 +8,6 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.tomcat.TomcatWebServer;
 import org.springframework.boot.web.server.servlet.context.ServletWebServerApplicationContext;
-import org.springframework.test.context.DynamicPropertyRegistry;
-import org.springframework.test.context.DynamicPropertySource;
 
 import app.myono.DatabaseIntegrationTestBase;
 import app.myono.RequiresDocker;
@@ -28,15 +26,6 @@ class AFormHasASizeIT extends DatabaseIntegrationTestBase {
 
     @Autowired
     private ServletWebServerApplicationContext context;
-
-    /** Il server vero vuole la porta di management, e ManagementPortGuard non accetta lo 0. */
-    @DynamicPropertySource
-    static void managementPort(DynamicPropertyRegistry registry) throws java.io.IOException {
-        try (var socket = new java.net.ServerSocket(0)) {
-            int free = socket.getLocalPort();
-            registry.add("management.server.port", () -> free);
-        }
-    }
 
     @Test
     @DisplayName("il connettore legge al massimo 256 KB di un modulo")

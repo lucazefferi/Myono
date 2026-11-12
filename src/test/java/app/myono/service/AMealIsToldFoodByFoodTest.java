@@ -24,7 +24,7 @@ class AMealIsToldFoodByFoodTest {
 
     private static MealEstimateService parser() {
         // Solo parse(), che non tocca i collaboratori: null e non mock, come in AMealIsCountedNotCommentedTest.
-        return new MealEstimateService(null, null, null, app.myono.TestJson.mapper(), null, new CoachTopicPolicy(), null);
+        return new MealEstimateService(null, null, app.myono.TestJson.mapper(), null, new CoachTopicPolicy(), null);
     }
 
     /** Il pasto del mock B: 1180 kcal in quattro alimenti. */

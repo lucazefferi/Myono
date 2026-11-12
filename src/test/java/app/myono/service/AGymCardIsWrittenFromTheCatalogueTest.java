@@ -67,7 +67,7 @@ class AGymCardIsWrittenFromTheCatalogueTest {
     private final CoachTopicPolicy topicPolicy = mock(CoachTopicPolicy.class);
     private final SecondCheck secondCheck = mock(SecondCheck.class);
     private final GymWordsReader words = mock(GymWordsReader.class);
-    private final GymPlanFromCatalog writer = new GymPlanFromCatalog(coach, budget, mock(AiMetrics.class), language,
+    private final GymPlanFromCatalog writer = new GymPlanFromCatalog(coach, budget, language,
             users, history, app.myono.TestJson.mapper(), clock, topicPolicy, secondCheck, mock(AthletePortrait.class),
             CANDIDATES, words, messages());
 

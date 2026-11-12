@@ -77,13 +77,13 @@ class TheNightWritesEveryHabitTest {
                 .thenAnswer(call -> "Frase per " + ((HabitFact) call.getArgument(0)).key());
         when(sentences.detailOf(any(), eq(SupportedLanguage.ITALIAN)))
                 .thenAnswer(call -> "Numeri per " + ((HabitFact) call.getArgument(0)).key());
-        AiMetrics metrics = mock(AiMetrics.class);
+        var said = whatTheNightSays();
 
         NightlyJobs jobs = new NightlyJobs(active, dashboard, planned,
                 mock(WeightLogService.class),
                 mock(DailyCheckInService.class),
                 mock(NutritionService.class), mock(HealthSleepService.class), mock(HealthStepsService.class),
-                memory, coach, mock(ChatCompactionService.class), language, sentences, metrics,
+                memory, coach, mock(ChatCompactionService.class), language, sentences,
                 mock(TrainingHistoryService.class), clock(), mock(AiCallRepository.class),
                 mock(RememberedDeviceRepository.class), mock(app.myono.repository.MorningCheckRepository.class), 30);
 
@@ -99,7 +99,8 @@ class TheNightWritesEveryHabitTest {
                         "Frase per adherence.strength.missed", "Numeri per adherence.strength.missed"))
                 .hasSize(2);
         verifyNoInteractions(coach);
-        verify(metrics).recordHabits(2, 1);
+        assertThat(said.get()).as("quante scritte e quante tolte, nella riga della notte")
+                .contains("Habits complete: 1 athlete(s) with habits, 2 written or changed, 1 dropped");
     }
 
     @Test
@@ -122,7 +123,7 @@ class TheNightWritesEveryHabitTest {
                 mock(DailyCheckInService.class),
                 mock(NutritionService.class), mock(HealthSleepService.class), mock(HealthStepsService.class),
                 memory, mock(CoachClient.class), mock(ChatCompactionService.class), language, sentences,
-                mock(AiMetrics.class), mock(TrainingHistoryService.class), clock(), mock(AiCallRepository.class),
+                mock(TrainingHistoryService.class), clock(), mock(AiCallRepository.class),
                 mock(RememberedDeviceRepository.class), mock(app.myono.repository.MorningCheckRepository.class), 30);
 
         jobs.generateHabitInsights();
@@ -147,20 +148,21 @@ class TheNightWritesEveryHabitTest {
         when(memory.replaceHabits(eq(other), any())).thenReturn(new MemoryService.HabitsWritten(0, 1));
         AthleteLanguage language = mock(AthleteLanguage.class);
         when(language.of(any())).thenReturn(SupportedLanguage.ENGLISH);
-        AiMetrics metrics = mock(AiMetrics.class);
+        var said = whatTheNightSays();
 
         NightlyJobs jobs = new NightlyJobs(active, dashboard, mock(PlannedSessionService.class),
                 mock(WeightLogService.class),
                 mock(DailyCheckInService.class),
                 mock(NutritionService.class), mock(HealthSleepService.class), mock(HealthStepsService.class),
                 memory, mock(CoachClient.class), mock(ChatCompactionService.class), language,
-                mock(HabitSentences.class), metrics, mock(TrainingHistoryService.class), clock(),
+                mock(HabitSentences.class), mock(TrainingHistoryService.class), clock(),
                 mock(AiCallRepository.class), mock(RememberedDeviceRepository.class), mock(app.myono.repository.MorningCheckRepository.class), 30);
 
         jobs.generateHabitInsights();
 
         verify(memory).replaceHabits(other, Map.of());
-        verify(metrics).recordHabits(0, 1);
+        assertThat(said.get()).as("una notte che toglie e non scrive lo dice")
+                .anyMatch(line -> line.endsWith("0 written or changed, 1 dropped"));
     }
 
     /**
@@ -189,5 +191,21 @@ class TheNightWritesEveryHabitTest {
         assertThat(Files.readString(
                         Path.of("src/main/resources/application.properties"), StandardCharsets.UTF_8))
                 .contains("app.ai.insight-cron=0 0 3 * * *");
+    }
+
+    /**
+     * Le righe che la notte scrive nel registro, da adesso in poi. Fino al 12/11 i due numeri - scritte e tolte -
+     * andavano anche a un contatore, tolto con le pagine di Actuator che nessuno poteva leggere: restano nella riga
+     * «Habits complete», ed è lì che una notte che non scrive niente e una che toglie tutto si distinguono (03/10).
+     */
+    private static java.util.function.Supplier<java.util.List<String>> whatTheNightSays() {
+        var logger = (ch.qos.logback.classic.Logger) org.slf4j.LoggerFactory.getLogger(NightlyJobs.class);
+        var lines = new ch.qos.logback.core.read.ListAppender<ch.qos.logback.classic.spi.ILoggingEvent>();
+        lines.start();
+        logger.addAppender(lines);
+        return () -> {
+            logger.detachAppender(lines);
+            return lines.list.stream().map(ch.qos.logback.classic.spi.ILoggingEvent::getFormattedMessage).toList();
+        };
     }
 }

@@ -20,7 +20,6 @@ import app.myono.repository.AiCallRepository;
 import app.myono.repository.UserAccountRepository;
 import app.myono.util.IdGenerator;
 import app.myono.util.RateLimiter;
-import io.micrometer.core.instrument.simple.SimpleMeterRegistry;
 
 /**
  * Who is paying, and what that is allowed to change.
@@ -42,7 +41,7 @@ class AthletePlanCapsTest {
     private AiBudgetGuard guardWhereFreeGets(long free) {
         return new AiBudgetGuard(
                 calls, new RateLimiter(), new IdGenerator(),
-                new AiMetrics(new SimpleMeterRegistry()), TestClocks.utc(), accounts, "",
+                TestClocks.utc(), accounts, "",
                 100, 10, 10, 10, free, free, free, 1000, 20, 0, 30, 0);
     }
 
@@ -150,7 +149,7 @@ class AthletePlanCapsTest {
     void noSeparationNoLookup() {
         AiBudgetGuard guard = new AiBudgetGuard(
                 calls, new RateLimiter(), new IdGenerator(),
-                new AiMetrics(new SimpleMeterRegistry()), TestClocks.utc(), accounts, "",
+                TestClocks.utc(), accounts, "",
                 100, 10, 10, 10, 10, 10, 10, 1000, 20, 0, 30, 0);
         alreadySpent(0);
 
