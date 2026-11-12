@@ -46955,7 +46955,15 @@ prima.
   cookie e memoria valgono per dominio. **L'ordine conta**: prima questo commit in produzione e `www.myono.it` provato a
   mano, poi la build.
 
-**Deliberatamente non fatto, per ora.** `www.hybrx.it` non reindirizza a `www.myono.it`, e non esce dall'elenco: lo
+- **Su Railway il progetto e il servizio si chiamano «Myono»**: li ha rinominati Luca il 12/11 dalla dashboard, dopo il
+  deploy (riletti da Railway la stessa sera). Gli indirizzi interni non dipendono dal nome e non sono cambiati: `koraei`
+  per l'applicazione, `timescaledb` per il database, il cui servizio si chiama ancora «Postgress + Timescale».
+  `OPERAZIONI.md` e la skill `rilascio` dicono il nome nuovo; le note datate di `OPERAZIONI.md` che dicono «`Hybrx`
+  service» restano, e parlano dello stesso servizio.
+
+**Deliberatamente non fatto, per ora.** Il nome del database dentro Postgres resta com'è (Luca, 12/11: *«nome del db vedi
+tu»*): rinominarlo chiede di fermare l'applicazione e cambiare la variabile di connessione, e non lo vede nessuno; si fa
+per ultimo, da solo, con un backup prima. `www.hybrx.it` non reindirizza a `www.myono.it`, e non esce dall'elenco: lo
 fa quando non ci sono più build di prima. L'indirizzo `info@hybrx.it` e l'account Instagram restano quelli finché Luca e
 Davide non aprono i nuovi. I nomi `HYBRX_*` dei segreti su GitHub restano fino al cambio del bundle id (Luca, 12/11;
 `DA-FARE.md` §89). Il resto è in `docs/lavoro/REBRANDING.md` §3.2 con il suo stato, una riga per nome:

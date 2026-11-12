@@ -1544,7 +1544,7 @@ fare su Railway. Quante righe ha spostato, in sola lettura:
 deleted as soon as the import job ends. No volume is needed, and none should be mounted just in case:
 a volume would keep nothing, because nothing is left to keep.
 
-> **Today the `Hybrx` service has no volume mounted** (scan S-005, read from Railway on 2026-09-23), so
+> **Today the `Myono` service (`Hybrx` until 2026-11-12) has no volume mounted** (scan S-005, read from Railway on 2026-09-23 and again on 2026-11-12), so
 > the originals are lost at every deploy. Nothing re-reads an original after the import, and since
 > 2026-09-23 an import that failed - for instance because its file was lost during a deploy - no
 > longer blocks uploading the same file again. **Decided on 2026-09-23: no volume.** Each file is
@@ -1561,7 +1561,9 @@ model and the switches were Railway variables overriding the code: `docs/prodott
 1000 in production», and the value in force was known only by opening Railway. A change is now a commit and a deploy;
 a variable restarted the service just the same, so the only thing given up is the second place.
 
-**On Railway** (service `Hybrx`, Variables tab), the keys, the database and the emails:
+**On Railway** (project `Myono`, service `Myono`, Variables tab; both were called `Hybrx` until Luca renamed them on
+2026-11-12, and the older notes below still say `Hybrx`: it is the same service. The private addresses did not change:
+`koraei` for the application, `timescaledb` for the database), the keys, the database and the emails:
 
 | Variable | Value / purpose |
 | --- | --- |
