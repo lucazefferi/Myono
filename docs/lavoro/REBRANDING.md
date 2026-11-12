@@ -17,8 +17,8 @@ testflight»*, e *«una build la possiamo anche fare basta che non devo rifare i
 di lasciarli: da oggi vale la sua colonna «Stato», e resta com'è solo il *bundle id* `app.hybrx.mobile`, perché cambiarlo
 vuol dire un'app nuova e certificati nuovi (DECISIONI 2026-11-12 (1)). Fatti il 12/11: il pacchetto Java (`app.myono`,
 `MyonoApplication`, `pom.xml`) e la notifica Android della corsa, che diceva ancora «Hybrx · Corsa in corso». Il dominio
-`www.myono.it` è già agganciato al servizio su Railway accanto a `www.hybrx.it` (letto da Railway il 12/11); nel codice
-l'indirizzo pubblico è ancora `www.hybrx.it`.
+`www.myono.it` è già agganciato al servizio su Railway accanto a `www.hybrx.it` (letto da Railway il 12/11); dal 12/11 il
+server li accetta tutti e due e la build nuova dell'app apre `www.myono.it`.
 Quello che segue è il piano com'era scritto il 04/11, e serve per i passi che mancano. Il perché del cambio: Hybrx ha problemi di SEO e tanti progetti simili (Luca, 03/11), e assomiglia al marchio HYROX
 (`COMUNICAZIONE.md`, «Da decidere: il nome»). I conteggi della §3 sono del 04/11: chi riprende il lavoro li rifà con `git grep -i hybrx`.
 
@@ -88,12 +88,13 @@ resta il disegno minuscolo.
 > | Nome | Stato al 12/11 |
 > |---|---|
 > | pacchetto Java, `HybrxApplication`, `pom.xml` | **fatto**: `app.myono`, `MyonoApplication`, `app.myono:myono` |
+> | l'indirizzo `www.hybrx.it` nel server, nell'app e nelle storie | **fatto**: il server accetta `www.myono.it` e `www.hybrx.it`, la build nuova apre `www.myono.it`; il vecchio resta finché ci sono build di prima |
 > | nomi di classi, metodi, chiavi dei testi, funzioni JavaScript con «hybrx» | da fare |
 > | la colonna `hybrx_wrote`, gli slug `hybrx_*` del catalogo esercizi | da fare, con una migrazione: sono dati |
 > | cookie `hybrx-remember`, chiavi del browser | da fare, accettando anche il nome vecchio |
 > | marcatore `HybrxApp/1`, plugin `HybrxHealth` | da fare, accettando anche il nome vecchio; chiede una build nuova |
 > | *namespace* `app.hybrx.health`, `@hybrx/health` | da fare; chiede una build nuova |
-> | variabili `HYBRX_*` dei workflow | da fare; i segreti li ricrea Luca con gli stessi file, GitHub non li rinomina |
+> | variabili e segreti `HYBRX_*` dei workflow | **restano** fino al cambio del bundle id (Luca, 12/11): GitHub non rinomina un segreto, va ricreato (`DA-FARE.md` §89) |
 > | progetto e servizio Railway «Hybrx», nome del database | da fare, con il via di Luca voce per voce |
 > | *bundle id* e `applicationId` `app.hybrx.mobile` | **resta** |
 

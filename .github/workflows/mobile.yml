@@ -42,7 +42,7 @@ jobs:
         working-directory: mobile
     env:
       # Pinned origin for the installable pilot artifact; CI does not log in or read health data.
-      HYBRX_APP_URL: https://www.hybrx.it
+      HYBRX_APP_URL: https://www.myono.it
       # A pilot that updates the one already installed needs a version code that only goes up.
       HYBRX_VERSION_CODE: ${{ github.run_number }}
       HYBRX_VERSION_NAME: 0.1.${{ github.run_number }}

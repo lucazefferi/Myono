@@ -28,7 +28,8 @@ import jakarta.servlet.http.HttpServletResponse;
  *   <li>{@code X-Forwarded-For} is reduced to its last element - the hop the edge proxy appended,
  *       the only one that can be vouched for. Anything before it was already in the request when it
  *       reached the edge;</li>
- *   <li>{@code X-Forwarded-Host} stays only when it names the public host, and
+ *   <li>{@code X-Forwarded-Host} stays only when it names a public host (two since 12/11, the new
+ *       domain and the one the apps installed before the change of name still open), and
  *       {@code X-Forwarded-Port} never does (scan S-111). Both went through as they came, and the
  *       request decided the host of every absolute redirect. The host is not simply hidden because
  *       Railway sets it, with the original host (docs.railway.com, "Specs &amp; Limits"), and no
@@ -53,17 +54,21 @@ public class ForwardedHeaderHygieneFilter extends OncePerRequestFilter {
     static final String X_FORWARDED_HOST = "X-Forwarded-Host";
     static final String X_FORWARDED_PORT = "X-Forwarded-Port";
 
-    /** The host of {@code app.public-base-url}, lower case; empty when none is configured. */
-    private final String publicHost;
+    /** The hosts of {@code app.public-base-url}, lower case; empty when none is configured. */
+    private final java.util.Set<String> publicHosts;
 
     /** With no public host: no {@code X-Forwarded-Host} is ever believed. */
     public ForwardedHeaderHygieneFilter() {
         this("");
     }
 
-    /** @param publicBaseUrl {@code app.public-base-url}, the origin the world reaches this through */
+    /** @param publicBaseUrl {@code app.public-base-url}: the address the world reaches this through, or several separated by commas */
     public ForwardedHeaderHygieneFilter(String publicBaseUrl) {
-        this.publicHost = hostOf(publicBaseUrl);
+        this.publicHosts = publicBaseUrl == null ? java.util.Set.of()
+                : Arrays.stream(publicBaseUrl.split(","))
+                        .map(ForwardedHeaderHygieneFilter::hostOf)
+                        .filter(host -> !host.isEmpty())
+                        .collect(java.util.stream.Collectors.toUnmodifiableSet());
     }
 
     /** The host of a configured URL, or empty when there is none or it cannot be read. */
@@ -82,7 +87,7 @@ public class ForwardedHeaderHygieneFilter extends OncePerRequestFilter {
     @Override
     protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response,
             FilterChain chain) throws ServletException, IOException {
-        chain.doFilter(new Cleaned(request, publicHost), response);
+        chain.doFilter(new Cleaned(request, publicHosts), response);
     }
 
     /** The last hop of a comma-separated forwarded list, or null when there is none. */
@@ -99,24 +104,24 @@ public class ForwardedHeaderHygieneFilter extends OncePerRequestFilter {
 
         private final boolean hostVouchedFor;
 
-        Cleaned(HttpServletRequest request, String publicHost) {
+        Cleaned(HttpServletRequest request, java.util.Set<String> publicHosts) {
             super(request);
-            this.hostVouchedFor = namesOnly(publicHost, Collections.list(request.getHeaders(X_FORWARDED_HOST)));
+            this.hostVouchedFor = namesOnly(publicHosts, Collections.list(request.getHeaders(X_FORWARDED_HOST)));
         }
 
         /**
-         * Whether every value of the header, on every line, is the public host. A list with a
+         * Whether every value of the header, on every line, is one of the public hosts. A list with a
          * stranger in it is not vouched for: Spring takes the first value, and which one the edge
          * appended is not something to guess.
          */
-        private static boolean namesOnly(String publicHost, List<String> lines) {
-            if (publicHost.isEmpty() || lines.isEmpty()) {
+        private static boolean namesOnly(java.util.Set<String> publicHosts, List<String> lines) {
+            if (publicHosts.isEmpty() || lines.isEmpty()) {
                 return false;
             }
             return lines.stream()
                     .flatMap(line -> Arrays.stream(line.split(",")))
                     .map(value -> value.strip().toLowerCase(Locale.ROOT))
-                    .allMatch(publicHost::equals);
+                    .allMatch(publicHosts::contains);
         }
 
         @Override

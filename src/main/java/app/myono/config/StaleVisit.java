@@ -80,17 +80,19 @@ public final class StaleVisit implements InvalidSessionStrategy {
 
     private final FlashMapManager flashMaps;
     private final RequestMatcher publicPages;
-    private final String publicOrigin;
+    /** The origins of {@code app.public-base-url}, lower case: the new address and, while old apps open it, the old. */
+    private final java.util.Set<String> publicOrigins;
 
     /**
      * @param flashMaps     the DispatcherServlet's flash maps ({@link BoundedFlashMaps})
      * @param publicPages   the pages anybody may open, the list {@code SecurityConfig} opens
-     * @param publicBaseUrl {@code app.public-base-url}, whose origin a same-site form carries; empty is none
+     * @param publicBaseUrl {@code app.public-base-url}, one address or several separated by commas: a same-site form
+     *                      carries the origin of one of them; empty is none
      */
     public StaleVisit(FlashMapManager flashMaps, RequestMatcher publicPages, String publicBaseUrl) {
         this.flashMaps = flashMaps;
         this.publicPages = publicPages;
-        this.publicOrigin = originOf(publicBaseUrl);
+        this.publicOrigins = originsOf(publicBaseUrl);
     }
 
     @Override
@@ -169,7 +171,7 @@ public final class StaleVisit implements InvalidSessionStrategy {
     /**
      * Whether the refused form says it was sent by another site: {@code Sec-Fetch-Site} {@code cross-site} or
      * {@code same-site} ({@code none} is the person's own gesture, never a page), or - from a browser that does not
-     * send it - an {@code Origin} that is not {@code app.public-base-url}. A request that says neither (a script, a
+     * send it - an {@code Origin} that is none of {@code app.public-base-url}. A request that says neither (a script, a
      * test) is not called foreign: it has no athlete's cookie to replace, and since S-238 no answer to it opens a
      * session.
      */
@@ -179,7 +181,7 @@ public final class StaleVisit implements InvalidSessionStrategy {
             return "cross-site".equals(site) || "same-site".equals(site);
         }
         String origin = request.getHeader("Origin");
-        return origin != null && !publicOrigin.isEmpty() && !publicOrigin.equalsIgnoreCase(origin.strip());
+        return origin != null && !publicOrigins.isEmpty() && !isOurs(origin);
     }
 
     /**
@@ -191,7 +193,11 @@ public final class StaleVisit implements InvalidSessionStrategy {
             return true;
         }
         String origin = request.getHeader("Origin");
-        return !publicOrigin.isEmpty() && origin != null && publicOrigin.equalsIgnoreCase(origin.strip());
+        return origin != null && isOurs(origin);
+    }
+
+    private boolean isOurs(String origin) {
+        return publicOrigins.contains(origin.strip().toLowerCase(java.util.Locale.ROOT));
     }
 
     /** What comes back into the form, each value cut to its field; never a password, never a consent. */
@@ -209,6 +215,20 @@ public final class StaleVisit implements InvalidSessionStrategy {
         if (value != null && !value.isBlank()) {
             kept.put(name, value.length() > most ? value.substring(0, most) : value);
         }
+    }
+
+    /**
+     * The origin of every address in the list, without the ones that cannot be read. Two since 12/11: the app
+     * became Myono on a new domain, and the builds installed before that still open the old one.
+     */
+    static java.util.Set<String> originsOf(String baseUrls) {
+        if (baseUrls == null) {
+            return java.util.Set.of();
+        }
+        return java.util.Arrays.stream(baseUrls.split(","))
+                .map(StaleVisit::originOf)
+                .filter(origin -> !origin.isEmpty())
+                .collect(java.util.stream.Collectors.toUnmodifiableSet());
     }
 
     /** {@code https://host[:port]} of a base URL, lower case, without a path; empty when there is none. */

@@ -92,6 +92,26 @@ class TheHostIsTheOneWeServeTest {
         assertThat(redirectFrom(PUBLIC, request)).isEqualTo("https://www.hybrx.it/dashboard");
     }
 
+    /**
+     * Dal 12/11 gli indirizzi sono due: {@code www.myono.it}, e {@code www.hybrx.it} che le app installate prima
+     * del cambio di nome aprono ancora. Con uno solo configurato, i redirect dell'altro tornavano ad appoggiarsi
+     * sull'header {@code Host}, che è quello che S-111 aveva tolto.
+     */
+    @Test
+    @DisplayName("con due indirizzi pubblici vale l'X-Forwarded-Host di ognuno dei due, e ognuno resta sul suo")
+    void bothPublicHostsCount() throws Exception {
+        String both = "https://www.myono.it, https://www.hybrx.it";
+
+        assertThat(redirectFrom(both, fromTheEdge("10.0.0.9", "www.myono.it")))
+                .isEqualTo("https://www.myono.it/dashboard");
+        assertThat(redirectFrom(both, fromTheEdge("10.0.0.9", "www.hybrx.it")))
+                .isEqualTo("https://www.hybrx.it/dashboard");
+        assertThat(redirectFrom(both, fromTheEdge("10.0.0.9", "evil.example")))
+                .isEqualTo("https://10.0.0.9/dashboard");
+        assertThat(redirectFrom(both, fromTheEdge("10.0.0.9", "evil.example, www.myono.it")))
+                .isEqualTo("https://10.0.0.9/dashboard");
+    }
+
     @Test
     @DisplayName("senza un host pubblico configurato, nessun X-Forwarded-Host vale")
     void withoutAPublicHostNoneCounts() throws Exception {

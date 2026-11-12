@@ -904,7 +904,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-11-09 (17) — La chat dà lo spazio ai messaggi, e in «In programma» ogni carta parte dal bordo sinistro
 - 2026-11-09 (18) — I passi arrivano sulla Home senza riaprire l'app, e nella webapp installata si aggiorna trascinando in basso
 - 2026-11-10 (5) — Il buongiorno e la buonanotte non si perdono: una pastiglia in cima alla chat, e la chat si apre sul primo messaggio nuovo
-- 2026-11-12 (1) — Da Hybrx a Myono anche nei nomi interni: il pacchetto Java è `app.myono`, e resta solo il bundle id
+- 2026-11-12 (1) — Da Hybrx a Myono anche nei nomi interni: il pacchetto Java è `app.myono`, due indirizzi pubblici, e resta solo il bundle id
 
 ### Mobile e integrazioni
 
@@ -46915,7 +46915,7 @@ abbassando anche l'annuale (69 € e 99 €), con meno incasso per atleta e l'of
   `AiBudgetGuard` sono ancora uguali, e il Premium nel codice non esiste (`AthletePlan` ha `FREE` e `PAID`).
 - **Le funzioni per piano** (Salute nel Pro, i piani gara nel Premium) sono scritte nel copy, non nel codice: oggi le ha chiunque.
 
-## 2026-11-12 (1) — Da Hybrx a Myono anche nei nomi interni: il pacchetto Java è `app.myono`, e resta solo il bundle id
+## 2026-11-12 (1) — Da Hybrx a Myono anche nei nomi interni: il pacchetto Java è `app.myono`, due indirizzi pubblici, e resta solo il bundle id
 
 Luca, 12/11: *«Ma vedo che ovunque nel codice c'è ancora Hybrx anche nel capacitor, nei testi nei pck, per ora lascerei solo
 il bundle id per non dover rifare subito TestFlight»*, e poi *«voglio cambiare tutto quello che non intacca la build su
@@ -46939,7 +46939,26 @@ prima.
   plugin, e `ProductNameTest` guarda i testi del server. La prova nuova è in `mobile/tests/run-native.test.mjs`, vista rossa
   sul testo di prima; legge le stringhe e non i nomi delle classi, che cambiano più avanti.
 
-**Deliberatamente non fatto, per ora.** Il resto è in `docs/lavoro/REBRANDING.md` §3.2 con il suo stato, una riga per nome:
+- **Il server risponde su due indirizzi, e l'app nuova apre `www.myono.it`** (Luca, 12/11: *«Ma nel capacitor non puoi
+  puntare a myono?»*, e sì al server con due indirizzi come passo successivo). `app.public-base-url` era un indirizzo solo,
+  `www.hybrx.it`, e due controlli lo leggono: `ForwardedHeaderHygieneFilter` crede a un `X-Forwarded-Host` solo se nomina
+  quell'host (S-111), `StaleVisit` riconosce un modulo come «da qui» solo da quell'origine. Su `www.myono.it`, già
+  agganciato al servizio su Railway, i redirect tornavano ad appoggiarsi sull'header `Host`, cioè a quello che S-111 aveva
+  tolto, e un modulo scaduto mandato da un browser senza `Sec-Fetch-Site` era trattato come quello di un altro sito. Ora
+  la proprietà è un elenco separato da virgole e ogni indirizzo vale allo stesso modo: in produzione
+  `https://www.myono.it,https://www.hybrx.it`. Ognuno resta sul suo: chi apre il vecchio non viene mandato al nuovo,
+  perché le app installate prima aprono quello e lì hanno il loro accesso. Prove: `TheHostIsTheOneWeServeTest.
+  bothPublicHostsCount` e `AStaleVisitAnswersByItsRulesTest.eitherPublicOriginIsOurs`, rosse con un indirizzo solo.
+  I workflow `ci` e `mobile` passano `https://www.myono.it` alla build, e il piede delle storie condivise dice `myono.it`.
+  **Cosa vede un tester con la build nuova**: è un aggiornamento della stessa app, i permessi di Salute restano; rifà
+  l'accesso una volta e il telefono dimentica quello che ricordava il browser (il tema, gli avvisi già visti), perché
+  cookie e memoria valgono per dominio. **L'ordine conta**: prima questo commit in produzione e `www.myono.it` provato a
+  mano, poi la build.
+
+**Deliberatamente non fatto, per ora.** `www.hybrx.it` non reindirizza a `www.myono.it`, e non esce dall'elenco: lo
+fa quando non ci sono più build di prima. L'indirizzo `info@hybrx.it` e l'account Instagram restano quelli finché Luca e
+Davide non aprono i nuovi. I nomi `HYBRX_*` dei segreti su GitHub restano fino al cambio del bundle id (Luca, 12/11;
+`DA-FARE.md` §89). Il resto è in `docs/lavoro/REBRANDING.md` §3.2 con il suo stato, una riga per nome:
 gli identificatori con «hybrx» dentro, la colonna `hybrx_wrote` e gli slug `hybrx_*` del catalogo (sono dati: chiedono una
 migrazione), il cookie e le chiavi del browser, il marcatore e il plugin, le variabili dei workflow, Railway. Le migrazioni
 già applicate non si toccano: Flyway ne confronta l'impronta e l'applicazione non partirebbe. Le voci vecchie di questo

@@ -71,7 +71,7 @@ class TheProductionFileHoldsNothingSecretTest {
         assertThat(refusals("""
                 # A value read from ${A_VARIABLE} is explained in a comment, and that is fine.
                 app.ai.daily-platform-token-cap=10000000
-                app.public-base-url=https://www.hybrx.it
+                app.public-base-url=https://www.myono.it,https://www.hybrx.it
                 app.storage.path=/data/fit
                 app.ai.insight-cron=0 0 3 * * *
                 """)).isEmpty();

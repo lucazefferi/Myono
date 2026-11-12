@@ -167,7 +167,7 @@ and only Apple issues the certificate. That is a policy wall, not a technical on
 two ways around it.
 
 **The free one, for everything except Apple Health: add the site to the Home screen.** Safari →
-`www.hybrx.it` → Share → *Add to Home Screen*. The manifest declares `display: standalone` and the
+`www.myono.it` → Share → *Add to Home Screen*. The manifest declares `display: standalone` and the
 three `apple-mobile-web-app-*` meta tags are on every page, so it opens full screen with its own
 icon and starts at `/dashboard`. Everything works except the health bridge, which does not exist in
 Safari — and the card says *available in the app* rather than leaving a dead button. **For most

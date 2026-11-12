@@ -44,6 +44,27 @@ class AStaleVisitAnswersByItsRulesTest {
         assertThat(answer(ours).kept).containsEntry("email", "giulia@example.com");
     }
 
+    /**
+     * Dal 12/11 gli indirizzi pubblici sono due, e le app installate prima del cambio di nome aprono ancora il
+     * vecchio: un modulo mandato da uno dei due è «da qui», e non «da un altro sito».
+     */
+    @Test
+    @DisplayName("con due indirizzi pubblici l'Origin di ognuno dei due vale «da qui», e un terzo no")
+    void eitherPublicOriginIsOurs() {
+        StaleVisit two = new StaleVisit(flashMaps, SecurityConfig.publicPages(),
+                "https://www.myono.example, https://www.hybrx.example/");
+        for (String ours : new String[] {"https://www.myono.example", "https://www.hybrx.example"}) {
+            MockHttpServletRequest request = signUp();
+            request.addHeader("Origin", ours);
+            assertThat(two.fromHere(request)).as(ours).isTrue();
+            assertThat(two.fromElsewhere(request)).as(ours).isFalse();
+        }
+        MockHttpServletRequest foreign = signUp();
+        foreign.addHeader("Origin", "https://attacker.example");
+        assertThat(two.fromHere(foreign)).isFalse();
+        assertThat(two.fromElsewhere(foreign)).isTrue();
+    }
+
     /** V2, V6: ogni valore al suo campo (S-087), e il flash dice la sua pagina (E3). */
     @Test
     @DisplayName("ogni valore tenuto è tagliato al suo campo, e il flash è della registrazione")
