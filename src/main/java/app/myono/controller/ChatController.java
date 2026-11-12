@@ -128,14 +128,15 @@ public class ChatController {
      */
     @GetMapping("/chat")
     public String chatPage(Model model,
-            @RequestHeader(value = PREPARED_AHEAD, required = false) String ahead) {
+            @RequestHeader(value = PREPARED_AHEAD, required = false) String ahead,
+            @RequestHeader(value = PREPARED_AHEAD_BEFORE, required = false) String aheadBefore) {
         CurrentUser user = currentUserProvider.get();
         // I messaggi che il coach scrive da solo (05/11, CoachNudges), prima di leggere la conversazione: possono crearla.
         if (nudges != null) {
             nudges.catchUp(user.id(), org.springframework.context.i18n.LocaleContextHolder.getLocale());
         }
         UUID theirs = history.mostRecentConversationId(user.id()).orElse(null);
-        return renderThread(model, user.id(), theirs, ahead != null);
+        return renderThread(model, user.id(), theirs, ahead != null || aheadBefore != null);
     }
 
     /**
@@ -145,6 +146,13 @@ public class ChatController {
      * 06/11: «Manca ancora pallino delle notifiche».
      */
     static final String PREPARED_AHEAD = "X-Myono-Ahead";
+
+    /**
+     * Il nome che l'intestazione aveva fino al cambio di nome del 12/11. Una pagina aperta prima di quel rilascio la
+     * manda ancora - nell'app la pagina resta viva per ore, e fra Home, Calendario e Chat non si ricarica - e letta
+     * come una chat guardata avrebbe spento di nuovo il pallino. Esce quando quelle pagine non ci sono piu'.
+     */
+    static final String PREPARED_AHEAD_BEFORE = "X-Hybrx-Ahead";
 
     /**
      * La chat preparata è stata mostrata: adesso è vista (06/11). Lo manda lo script dopo averla messa al posto della pagina,

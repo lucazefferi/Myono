@@ -97,7 +97,7 @@ della casa; le decisioni sono in `docs/DECISIONI.md` 2026-10-10 (11). I lotti do
   su sei secondi (`doppler`); dove il telefono non la dà, la media degli ultimi quindici secondi di punti. Fermi da più di
   45 secondi non c'è. Era sempre la media dei punti, e a istanti irregolari: Luca, 13/10, con il Garmin al polso, «a volte
   è molto più veloce, a volte è troppo lento» (`docs/DECISIONI.md`, 2026-10-13 (7)).
-- **La copia sul telefono** (`localStorage`, `hybrx.corsa`): solo numeri e stato, e un'impronta dell'atleta (SHA-256 di
+- **La copia sul telefono** (`localStorage`, `myono.corsa`; `hybrx.corsa` fino al 12/11, che si legge ancora quando la nuova manca): solo numeri e stato, e un'impronta dell'atleta (SHA-256 di
   una costante e dell'id, tagliato a 128 bit, scritta dal server sulla pagina). Si aggiorna ogni cinque secondi; si
   cancella a «Salva», a «Elimina», all'uscita dall'account (Clear-Site-Data), e quando ha più di 48 ore la prima volta che
   si riapre la corsa o la scelta (solo quelle due pagine la cancellano; la home, dal lotto 1b, la legge e non la tocca). Una copia di un altro atleta si
@@ -290,7 +290,7 @@ il passo arancione e la distanza azzurra); le decisioni in `docs/DECISIONI.md` 2
   velocità resta il filtro di prima (la precisione del punto).
 - **Lo script** è `intervals.js`, sopra il nucleo di `run.js` (`window.myonoRunCore`: il filtro del GPS, la finestra del
   passo, la cifra di 10 in 10, lo schermo acceso, il gettone), una copia sola di ognuno. Le fasi sono funzioni pure, provate
-  da `mobile/tests/intervals.test.mjs`. La copia sul telefono sta in `hybrx.ripetute`, con l'impronta della scheda; una copia
+  da `mobile/tests/intervals.test.mjs`. La copia sul telefono sta in `myono.ripetute` (`hybrx.ripetute` fino al 12/11, che si legge ancora quando la nuova manca), con l'impronta della scheda; una copia
   ferma da più di un minuto si chiude dove il telefono l'ha vista l'ultima volta (le ripetute non hanno pausa), e una copia
   di un'altra scheda riapre quella.
 - **Il salvataggio** è `POST /api/allenamento/ripetute` (`LiveWorkoutController.saveIntervals`): il lettore severo della

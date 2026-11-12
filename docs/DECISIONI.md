@@ -47002,12 +47002,19 @@ prima.
   cambia mai (`CatalogExercise`, `TheExerciseCatalogTest.thePublishedIdsOnlyGrow`). In un rilascio solo, durante il
   deploy, l'istanza di prima scriverebbe id che la tabella non ha più: un errore sul salvataggio di una scheda o di
   una seduta. Farlo senza danni sono due rilasci e i 35 vecchi tenuti come ritirati. L'atleta non li vede mai.
-- **La squadra di revisione** (Luca: *«usa degli agenti e un team per revisionare»*): tre agenti indipendenti, in
+- **Una pagina aperta prima del rilascio continua a funzionare.** Nell'app la pagina resta viva per ore, e fra Home,
+  Calendario e Chat non si ricarica: per un po' una pagina di prima parla con il server nuovo. L'intestazione della
+  chat preparata in sottofondo si accetta con tutti e due i nomi (`ChatController.PREPARED_AHEAD_BEFORE`): letta come
+  una chat guardata avrebbe spento il pallino dei messaggi nuovi, il difetto del 06/11. E i due script che si caricano
+  una volta sola (`story.js`, `run.js`) riconoscono anche il segno lasciato dalla loro versione di prima.
+- **La squadra di revisione** (Luca: *«usa degli agenti e un team per revisionare»*): quattro agenti indipendenti, in
   sola lettura. Uno ha confrontato i cookie con il codice vero di Spring Security (ogni punto in cui scrive o cancella
   il cookie passa dai tre metodi ridefiniti; percorso e dominio della cancellazione combaciano): nessun difetto, una
   prova resa più stretta. Uno ha letto la parte nativa contro i sorgenti di Capacitor (nome del pacchetto Swift,
   classi, manifest): nessun errore di build trovato alla lettura, e la migrazione delle preferenze Android ora
-  cancella il file vecchio solo dopo aver scritto il nuovo. Uno ha mappato i dati, ed è la fonte dei due punti sopra.
+  cancella il file vecchio solo dopo aver scritto il nuovo. Uno ha mappato i dati, ed è la fonte dei due punti sulla
+  colonna e sugli id. Un quarto ha riletto il rinomina degli identificatori: nessun riferimento rimasto a metà, e i due
+  casi della pagina aperta prima del rilascio, qui sopra.
 - **Su Railway il progetto e il servizio si chiamano «Myono»**: li ha rinominati Luca il 12/11 dalla dashboard, dopo il
   deploy (riletti da Railway la stessa sera). Gli indirizzi interni non dipendono dal nome e non sono cambiati: `koraei`
   per l'applicazione, `timescaledb` per il database, il cui servizio si chiama ancora «Postgress + Timescale».

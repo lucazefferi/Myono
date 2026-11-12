@@ -1637,7 +1637,7 @@ found in the wrong place on the day it is needed (scan S-036); `EveryVariableIsD
 | `PLAN_GENERATOR_ENABLED` | `true` by default. Set to `false` to switch the goal-first plan generator off. |
 | `MOBILE_DOWNLOAD_URL` | Optional. Where the "available in the app" panel sends somebody who opened a phone-only section in a browser. Empty shows no link, which is the honest answer while there is no listing. |
 | `APP_FLYWAY_REPAIR_ON_BOOT` | `false` by default, and it should stay unset. **Emergency only**: `true` runs `flyway repair` before migrating, which removes a failed entry from the history - the one case it is for - but also silently accepts an edited or renamed migration that was already applied. Set it for the one deploy that needs it, then remove it. Scan S-029. |
-| `UPLOAD_TMP_DIR` | Where Tomcat spools an uploaded file before the controller sees it. The image sets `/dev/shm/hybrx-uploads` (memory); empty means the system temp directory, i.e. the disk. See *Uploads never touch the disk* below. |
+| `UPLOAD_TMP_DIR` | Where Tomcat spools an uploaded file before the controller sees it. The image sets `/dev/shm/myono-uploads` (memory); empty means the system temp directory, i.e. the disk. See *Uploads never touch the disk* below. |
 | `APP_RATELIMIT_REGISTRATIONS_PER_HOUR` | `50`: sign-ups per hour across the whole platform, counted in the database before the password is hashed. Past it the form says to try again in an hour, and the security log says `Registration refused: the platform's hourly ceiling`. Raise it for the hour of a wave of invitations (scan round 3, GDPR-2). **It can also be filled from outside**: at three an hour per network, seventeen networks fill fifty, and every real sign-up then reads «try again in an hour» for as long as that lasts (scan round 4). If the security log shows the ceiling hour after hour with no invitations out, it is an attack: raising the ceiling only raises what the attacker must fill - block the networks, and look at the `PENDING` rows it left (`created_at` in that window). |
 | `PORT` | Injected by Railway; `8080` locally (§6.4). |
 
@@ -1652,7 +1652,7 @@ Every multipart upload — a meal, a body, a referto — used to be written by T
 `java.io.tmpdir` before any code of ours ran, because Boot's in-memory threshold defaults to zero
 bytes. The rule of the house and the privacy notice both say photographs are read and thrown away,
 and that was true of the database and false of the filesystem (security audit of September 2026,
-M-6). The image now points `spring.servlet.multipart.location` at `/dev/shm/hybrx-uploads` through
+M-6). The image now points `spring.servlet.multipart.location` at `/dev/shm/myono-uploads` through
 `UPLOAD_TMP_DIR`, and `UploadHygieneConfig` creates the directory at start-up — a tmpfs is empty at
 every start, so a `mkdir` in the Dockerfile would do nothing. It also switches off ImageIO's disk
 cache, which copied the original photograph — EXIF and GPS included — into a temporary file before
@@ -1679,7 +1679,7 @@ if it does not, lower `max-request-size` (environment variable
 line reports.
 
 **The start-up log says which case you are in** (scan S-117), so the check no longer needs a shell
-on the running container. `Multipart uploads spool to /dev/shm/hybrx-uploads (tmpfs, … MB free)` is
+on the running container. `Multipart uploads spool to /dev/shm/myono-uploads (tmpfs, … MB free)` is
 the healthy line. An **ERROR** saying the spool *is not memory* means every photograph is written to
 the container's disk before it is read - the platform's `/dev/shm` is not a tmpfs, or
 `UPLOAD_TMP_DIR` points elsewhere; a **WARN** says the tmpfs has less room than **one** of the

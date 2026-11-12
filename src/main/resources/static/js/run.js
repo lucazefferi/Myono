@@ -981,7 +981,8 @@
   }
 
   // Una volta per documento: la home arriva anche senza ricaricare (app.js, SCRIPT_NOTI), e questo file con lei.
-  if (!root.myonoUnsavedRuns) {
+  // hybrxUnsavedRuns: il segno di questo stesso file caricato da una pagina aperta prima del cambio di nome del 12/11.
+  if (!root.myonoUnsavedRuns && !root.hybrxUnsavedRuns) {
     root.myonoUnsavedRuns = true;
     doc.addEventListener('htmx:afterSwap', function () { showUnsavedRuns(doc); });
     root.addEventListener('pageshow', function (event) {

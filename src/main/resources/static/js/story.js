@@ -24,7 +24,8 @@
   // Una volta sola per documento. Dal 01/10 la Home arriva anche senza ricaricare (app.js, myonoPagina), e
   // questo file arriva con lei: caricato due volte, aggancerebbe due volte il foglio. Il contenitore si
   // riprende a ogni apertura, perche' quello della prima Home non c'e' piu'.
-  if (!slot || window.myonoStoria) {
+  // hybrxStoria: il segno di questo stesso file caricato da una pagina aperta prima del cambio di nome del 12/11.
+  if (!slot || window.myonoStoria || window.hybrxStoria) {
     return;
   }
   window.myonoStoria = true;

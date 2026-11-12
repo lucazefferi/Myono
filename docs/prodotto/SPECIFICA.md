@@ -1742,7 +1742,7 @@ informativo senza vendor lock-in.
   a metà.
   > **[v4.25] (2026-09-26)** Il primo passo sceglie fra **tre** strade: scriverla, farsela proporre,
   > fotografarla. Quella di Hybrx c'è solo con il modello configurato, quella della foto solo con la
-  > lettura delle foto; `?strada=hybrx` e `?strada=foto` arrivano con la strada scelta. Senza script il
+  > lettura delle foto; `?strada=coach` (`?strada=hybrx` fino al 12/11, che vale ancora) e `?strada=foto` arrivano con la strada scelta. Senza script il
   > passo 2 si vede subito e la scheda si crea con l'esercizio e la serie che ci sono: il resto si
   > aggiunge dalla scheda.
   > **[v4.104] (2026-10-04)** **La strada di Hybrx è un builder di quattro passi**: come, **giorni**, **scopo**,
