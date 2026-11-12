@@ -420,6 +420,40 @@ class SharingAWorkoutTest {
     }
 
     /**
+     * <b>Le scelte stanno in «Modifica la card», chiusa, e la cartolina parte già fatta</b> (12/11, Luca: <i>«voglio che la
+     * card di condivisione presenti queste come impostazioni di default, e che le impostazioni siano chiuse dentro un comando
+     * "modifica la card" con bottone con stessi raggi e gli spigoli del resto dell'app. Espandibile e richiudibile»</i>).
+     * Le sei scelte dentro una piega che arriva chiusa, aperta da un sommario che è un bottone della casa; i pallini accesi
+     * sono quelli della sua cattura: pulito, logo chiaro a destra, scritte chiare, in riga, al centro.
+     */
+    @Test
+    @DisplayName("le scelte stanno in «Modifica la card», chiusa, con le impostazioni di partenza della cattura di Luca")
+    void theChoicesAreFoldedAwayWithTheirDefaults() {
+        String sheet = render();
+        int open = sheet.indexOf("<details class=\"story-edit\"");
+        int close = sheet.indexOf("</details>", open);
+        assertThat(open).as("la piega c'è, e arriva chiusa").isPositive();
+        assertThat(sheet.substring(open, sheet.indexOf('>', open))).doesNotContain("open");
+        String fold = sheet.substring(open, close);
+        assertThat(fold).containsPattern("<summary class=\"btn btn-secondary story-edit-toggle\"")
+                .contains("Modifica la card");
+        for (String gruppo : List.of("story-font", "story-logo-ink", "story-mask", "story-ink", "story-layout",
+                "story-align")) {
+            assertThat(fold).as("la scelta " + gruppo + " sta nella piega").contains("name=\"" + gruppo + "\"");
+            assertThat(sheet.substring(0, open)).doesNotContain("name=\"" + gruppo + "\"");
+        }
+        assertThat(sheet).as("il nome dell'allenamento resta fuori, sopra").containsPattern("data-story-name")
+                .matches(java.util.regex.Pattern.compile(".*data-story-name.*<details class=\"story-edit\".*",
+                        java.util.regex.Pattern.DOTALL));
+        for (String[] acceso : List.of(new String[] {"story-font", "pulito"}, new String[] {"story-logo-ink", "bianco"},
+                new String[] {"story-mask", "destra"}, new String[] {"story-ink", "bianco"},
+                new String[] {"story-layout", "orizzontali"}, new String[] {"story-align", "centro"})) {
+            assertThat(sheet).as(acceso[0] + " parte da " + acceso[1])
+                    .containsPattern("name=\"" + acceso[0] + "\"[^>]*value=\"" + acceso[1] + "\"[^>]*checked");
+        }
+    }
+
+    /**
      * <b>I testi si allineano a sinistra, al centro o a destra</b> (07/11 sera, Luca: <i>«per la scheda di condivisione voglio
      * che ci sia anche la possibilità di scegliere come centrare i testi, cioè come allinearli. Allineate a sinistra, al centro
      * o a destra»</i>). Una scelta sola, dopo «Le informazioni»: in colonna sposta il blocco al margine o al centro, in riga

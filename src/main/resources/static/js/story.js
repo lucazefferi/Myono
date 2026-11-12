@@ -259,10 +259,11 @@
   var inchiostro = "bianco";
   /*
    * E il colore del marchio, separato da quello delle scritte: "sdoppia la selezione del colore,
-   * una sceglie il colore delle scritte, l'altra il colore del logo". Parte dal gradiente, che e' il
-   * marchio com'e'; bianco e nero sono tinte fatte qui, per tutti e due i marchi.
+   * una sceglie il colore delle scritte, l'altra il colore del logo". Parte da Chiaro (12/11, Luca: le
+   * impostazioni di partenza della sua cattura; era il gradiente); bianco e nero sono tinte fatte qui, per
+   * tutti e due i marchi. Il valore vero lo dice il pallino acceso nel foglio (apri).
    */
-  var inchiostroMarchio = "gradiente";
+  var inchiostroMarchio = "bianco";
   /*
    * E come stanno le informazioni (07/11, Luca: «informazioni orizzontali o verticali [...] una maschera stile Strava con le
    * informazioni elencate verticalmente»): «orizzontali», le colonne di sempre in fondo; «verticali», una sotto l'altra sul
@@ -309,7 +310,7 @@
     var tinta = sheet.querySelector("[data-story-ink]:checked");
     inchiostro = tinta ? tinta.value : "bianco";
     var tintaMarchio = sheet.querySelector("[data-story-logo-ink]:checked");
-    inchiostroMarchio = tintaMarchio ? tintaMarchio.value : "gradiente";
+    inchiostroMarchio = tintaMarchio ? tintaMarchio.value : "bianco";
     var comeStanno = sheet.querySelector("[data-story-layout]:checked");
     disposizione = comeStanno ? comeStanno.value : "orizzontali";
     var daCheParte = sheet.querySelector("[data-story-align]:checked");

@@ -15337,6 +15337,26 @@ button.plan-create-remove-exercise.badge-delete {
 /* Vomer Green: il verde e il blu del tema neon della home, gli stessi due codici (Luca, 01/10). */
 .story-ink-verde { background: linear-gradient(90deg, #39ff14, #2d7bff); }
 
+/* «Modifica la card» (12/11, Luca): le scelte chiuse in una piega, aperta da un bottone della casa a tutta larghezza, con la
+   freccia che gira quando è aperta. Il sommario è un .btn: la faccia, il bordino, lo spessore e il raggio sono quelli di ogni
+   bottone; qui solo il segno della piega tolto e la freccia accanto alla parola. */
+.story-edit { margin-top: 16px; }
+.story-edit > summary.story-edit-toggle {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  list-style: none;
+  cursor: pointer;
+}
+.story-edit > summary.story-edit-toggle::-webkit-details-marker { display: none; }
+.story-edit-chev { display: block; width: 18px; height: 18px; transition: rotate var(--motion-in) var(--ease-snap); }
+.story-edit[open] .story-edit-chev { rotate: 180deg; }
+.story-edit-body { margin-top: 16px; }
+@media (prefers-reduced-motion: reduce) {
+  .story-edit-chev { transition: none; }
+}
 .story-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
 .story-actions .btn { flex: 1 1 auto; }
 /* Il selettore di file e' una <label> travestita da bottone: il campo vero e' nascosto, perche'

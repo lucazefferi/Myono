@@ -819,6 +819,9 @@ informativo senza vendor lock-in.
 > mesi del piano (al più tre) come il calendario di «Attività programmate», e in fondo «Sì, metti a calendario» o «No, cambio
 > qualcosa», con un riquadro: le parole rifanno la proposta, che torna lì, e niente va nel calendario finché non arriva il sì.
 > Sostituisce la lista delle settimane del 06/11 (`docs/DECISIONI.md`, 2026-11-07 (25)).
+> **[v4.537] (2026-11-12)** **La cartolina parte già fatta, e le scelte si aprono da «Modifica la card»**: pulito, logo
+> chiaro a destra, scritte chiare, in riga, al centro; le sei righe di scelte in una piega che si apre e si richiude con un
+> bottone (`docs/DECISIONI.md`, 2026-11-12 (5)).
 > **[v4.501] (2026-11-07)** **La cartolina allinea le informazioni a scelta**: «Allineamento», Sinistra / Centro / Destra. In
 > colonna sposta il blocco; in riga allinea l'etichetta al numero di ogni colonna. Il nome dell'allenamento resta un pezzo a
 > sé, che si sposta col dito; al centro di partenza (`docs/DECISIONI.md`, 2026-11-07 (22)).
