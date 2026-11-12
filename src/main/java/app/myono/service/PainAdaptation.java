@@ -177,13 +177,22 @@ final class PainAdaptation {
      * @param kmBefore  i km prima del primo alleggerimento, quando la seduta è già stata alleggerita ed è ancora com'era
      *                  dopo ({@code planned_session_eases}, V146), o null: il taglio si conta da qui
      * @param minBefore lo stesso per i minuti
+     * @param name      il nome con cui l'atleta la conosce, o null: lo sport scritto di una seduta «Altro» («Padel»), il
+     *                  nome di un test («Test di forza»). La proposta nomina quello (12/11, Luca: un allenamento si
+     *                  legge, e «Altro» non dice niente)
      */
     record Planned(UUID id, SportType sport, SessionKind kind, LocalDate day, BigDecimal km, Short minutes,
-            UUID planId, BigDecimal kmBefore, Short minBefore) {
+            UUID planId, BigDecimal kmBefore, Short minBefore, String name) {
+
+        /** Senza il nome dello sport scritto: la forma di prima del 12/11. */
+        Planned(UUID id, SportType sport, SessionKind kind, LocalDate day, BigDecimal km, Short minutes, UUID planId,
+                BigDecimal kmBefore, Short minBefore) {
+            this(id, sport, kind, day, km, minutes, planId, kmBefore, minBefore, null);
+        }
 
         /** Una seduta mai alleggerita. */
         Planned(UUID id, SportType sport, SessionKind kind, LocalDate day, BigDecimal km, Short minutes, UUID planId) {
-            this(id, sport, kind, day, km, minutes, planId, null, null);
+            this(id, sport, kind, day, km, minutes, planId, null, null, null);
         }
 
         /** Già alleggerita, e ancora com'era dopo: c'è un «prima» da cui contare. */
@@ -226,8 +235,38 @@ final class PainAdaptation {
         }
     }
 
-    /** Una gara o un test segnati in calendario: il giorno, il nome, e la disciplina se l'atleta l'ha detta. */
-    record Race(LocalDate day, String title, SportType sport) {
+    /**
+     * Una gara o un test segnati in calendario: il giorno, il nome, la disciplina se l'atleta l'ha detta, e se è un test.
+     */
+    record Race(LocalDate day, String title, SportType sport, boolean test) {
+
+        /** Una gara: la forma di prima del 12/11. */
+        Race(LocalDate day, String title, SportType sport) {
+            this(day, title, sport, false);
+        }
+    }
+
+    /**
+     * Il test di forza si legge dalla sua scheda, sempre (12/11, Luca: <i>«continua a dire che non sa cosa c'è nel test forza
+     * [...] OGNI VOLTA che deve commentare o analizzare un allenamento deve cercarlo aprirlo leggerlo e interpretarlo»</i>).
+     * Con la palestra del suo giorno che ha una scheda la legge lei ({@link #readOnItsCard}); senza, la scheda del test
+     * dell'atleta diventa la seduta di quel giorno, e la settimana la guarda esercizio per esercizio come ogni palestra.
+     *
+     * @param testCard la scheda del test di forza dell'atleta, o null se non l'ha ancora
+     */
+    static List<Planned> withTheTestCard(List<Planned> planned, List<Race> marked, UUID testCard) {
+        if (testCard == null) {
+            return planned;
+        }
+        List<Planned> out = new ArrayList<>(planned);
+        for (Race race : marked) {
+            if (race.test() && race.sport() == SportType.STRENGTH && !readOnItsCard(race, out)) {
+                out.add(new Planned(UUID.nameUUIDFromBytes(("strength-test:" + race.day()).getBytes(
+                        java.nio.charset.StandardCharsets.UTF_8)), SportType.STRENGTH, SessionKind.STRENGTH, race.day(),
+                        null, null, testCard, null, null, race.title()));
+            }
+        }
+        return out;
     }
 
     /**

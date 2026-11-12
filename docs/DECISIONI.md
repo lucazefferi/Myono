@@ -191,6 +191,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-11-10 (2) — «Myono è occupato» non si legge più: una scrittura per riquadro alla volta, e il riquadro senza posto richiede da solo
 - 2026-11-10 (3) — Un test annullato con la sua seduta non ha più la carta in «In programma»
 - 2026-11-10 (4) — Un test annullato il coach lo sa, e chiede perché in chat se non lo sa
+- 2026-11-12 (4) — Ogni allenamento si apre prima di commentarlo: il test di forza dalla sua scheda, e la proposta per un dolore in prosa
 - 2026-11-09 (15) — Il coach apre e chiude la giornata in chat, alle 8 e alle 20: lo scrive il modello, con tutto quello che sa
 - 2026-11-09 (16) — Una nota parla di una cosa sola e tiene la sua data; dopo un mese il coach chiede se vale ancora
 
@@ -47180,6 +47181,44 @@ theRowsLeftOnARetiredIdAreCounted`.
 
 **Deliberatamente non fatto.** I 35 id di prima non si tolgono, né ora né dopo: è la regola. La colonna `hybrx_wrote`
 resta (voce (1)). Il nome della sorgente dei ritirati resta `hybrx`: dice da dove venivano.
+
+## 2026-11-12 (4) — Ogni allenamento si apre prima di commentarlo: il test di forza dalla sua scheda, e la proposta per un dolore in prosa
+
+Luca, 12/11 alle 11:10, con la proposta per il ginocchio destro in chat (v1.12.8): *«Troppo elenco puntato, troppi numeri,
+continua a dire che non sa cosa c'è nel test forza porcoddio, nuova regola: OGNI VOLTA che deve commentare o analizzare un
+allenamento deve cercarlo aprirlo leggerlo e interpretarlo»*. Nella cattura: «Il quadro dei dolori di oggi», «Segnato:
+ginocchio, lato destro, 3/10», «Riepilogo:», «Dolore 3/10, ginocchio, lato destro», un elenco puntato con le date, «Test di
+forza, giovedì 12/11: non so cosa carica» e «Altro, domenica 15/11: carica la zona, ma non ha km né minuti».
+
+**Perché.** La correzione del 10/11 (2026-11-10 (1)) era sul ramo `test-di-forza`, mai entrato in main: in produzione il test
+di forza si leggeva ancora come «forza» e basta. E anche con quella, un test di forza senza la palestra del suo giorno non
+apriva la scheda del test. La seduta «Altro» aveva il nome scritto dall'atleta, ma la proposta non lo leggeva. Il testo era
+fatto di pezzi messi in fila: il dolore detto tre volte, una riga per seduta con la data, «Riepilogo:» davanti.
+
+**Adesso.**
+- **La regola.** Ogni volta che il coach commenta o analizza un allenamento - fatto o in programma, scheda, test o gara - lo
+  cerca, lo apre, lo legge e lo interpreta. In Java: la scheda della palestra del giorno, e per un test di forza senza
+  palestra la scheda del test dell'atleta, che diventa la seduta di quel giorno e si legge esercizio per esercizio
+  (`PainAdaptation.withTheTestCard`); il nome scritto di una seduta «Altro» (`Planned.name`). Nel prompt della chat: «OPEN IT
+  FIRST», con gli strumenti che aprono un allenamento (getWorkoutAnalysis, getPlannedTraining e getSchedule, getGymPlans).
+  Scritta in `src/main/java/app/myono/service/CLAUDE.md`: il `CLAUDE.md` in radice è al suo tetto di 250 righe, e la sua
+  prova chiede che una regola di una cartella stia lì.
+- **La proposta in prosa.** «Per il dolore (ginocchio, lato destro) cambio così: Fondo lento di mercoledì a 5 km.», poi un
+  paragrafo con il resto («La palestra di giovedì resta com'è: quando apri l'allenamento ti dico come alleggerire gli
+  esercizi che caricano la zona. «Padel» di domenica: la seduta carica anche questa zona e non ha una durata da accorciare;
+  prendila con calma, o saltala se fa male.»), poi «Confermi?». Niente elenchi, niente «Riepilogo:», il giorno della
+  settimana (oggi, domani, sabato) e non la data, i km solo dove cambiano. Dal quadro dei dolori della Home il dolore con la
+  proposta non ha più la sua riga «Segnato»: lo nomina la proposta, una volta. Quello che non si sa si dice per seduta, e la
+  richiesta di scriverlo in chat una volta sola in fondo. Lo stesso per i DOMS e per le sedute aggiunte dopo un dolore.
+
+**Non fatto.** «Altro» con un nome non dice ancora cosa carica quello sport (il padel e il nuoto non caricano le stesse zone):
+vale la regola del 09/11, come la corsa. E la regola nel prompt si prova sul testo e sui nomi degli strumenti, non su una
+risposta del modello.
+
+Provato, viste rosse: `PainAdaptationTest.theStrengthTestOpensItsOwnCard` (senza la scheda del test, il test tornava fra
+quelli che non si sanno) e `AWorkoutIsOpenedBeforeItIsJudgedTest` (senza la regola nel prompt); le prove della proposta
+(`CoachOperationsTest`, `TheWeekIsRearrangedAsAWholeTest`) riscritte sul testo nuovo, con l'elenco, le date e «Riepilogo»
+che non ci devono essere.
 
 ## 2026-11-12 (3) — Una pagina di salute sola, `/actuator/health`, pubblica e con un tetto; via `/healthz`, la porta 9091 e le metriche che nessuno leggeva
 
