@@ -106,4 +106,45 @@ class TheCatalogueReachesTheDatabaseIT extends DatabaseIntegrationTestBase {
             jdbc.update("DELETE FROM exercise_catalog WHERE id = ?", id);
         }
     }
+
+    /**
+     * Quante righe degli atleti citano un esercizio ritirato: l'avvio lo scrive nel registro, perché è il solo posto
+     * da cui si legge senza aprire il database (Luca, 12/11, sul conto dopo V225: <i>«Fallo tu»</i>). Una scheda e una
+     * seduta su un id ritirato sono una e una; le stesse su un id in uso non contano.
+     */
+    @Test
+    @DisplayName("l'avvio conta le righe di schede e sedute rimaste su un id ritirato, e solo quelle")
+    void theRowsLeftOnARetiredIdAreCounted() {
+        String gone = "own_it_retired_count";
+        java.util.UUID athlete = app.myono.ItUsers.insert(jdbc, "retired-count");
+        java.util.UUID card = java.util.UUID.randomUUID();
+        try {
+            ExerciseCatalogLoader.LeftBehind before = loader.leftOnARetiredId();
+            jdbc.update("INSERT INTO exercise_catalog (id, name_it, name_en, retired) VALUES (?, 'Prova', 'Test', TRUE)",
+                    gone);
+            jdbc.update("INSERT INTO training_plans (id, user_id, name) VALUES (?, ?, 'Spinta')", card, athlete);
+            java.util.UUID line = java.util.UUID.randomUUID();
+            jdbc.update("""
+                    INSERT INTO training_plan_exercises (id, plan_id, position, name, catalog_id, catalog_linked_by)
+                    VALUES (?, ?, 1, 'Prova', ?, 'CHOICE'), (?, ?, 2, 'Squat', 'Barbell_Squat', 'CHOICE')
+                    """, line, card, gone, java.util.UUID.randomUUID(), card);
+            java.util.UUID session = java.util.UUID.randomUUID();
+            jdbc.update("""
+                    INSERT INTO workout_sessions (id, user_id, plan_name, started_at, finished_at)
+                    VALUES (?, ?, 'Spinta', now() - interval '2 hours', now() - interval '1 hour')
+                    """, session, athlete);
+            jdbc.update("""
+                    INSERT INTO workout_exercise_notes (id, session_id, position, exercise_name, plan_exercise_id, catalog_id)
+                    VALUES (?, ?, 1, 'Prova', ?, ?)
+                    """, java.util.UUID.randomUUID(), session, line, gone);
+
+            ExerciseCatalogLoader.LeftBehind after = loader.leftOnARetiredId();
+            assertThat(after.cards() - before.cards()).isEqualTo(1);
+            assertThat(after.sessions() - before.sessions()).isEqualTo(1);
+        } finally {
+            jdbc.update("DELETE FROM workout_sessions WHERE user_id = ?", athlete);
+            jdbc.update("DELETE FROM training_plans WHERE id = ?", card);
+            jdbc.update("DELETE FROM exercise_catalog WHERE id = ?", gone);
+        }
+    }
 }

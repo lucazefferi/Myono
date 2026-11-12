@@ -72,6 +72,39 @@ public class ExerciseCatalogLoader implements InitializingBean {
     public void afterPropertiesSet() {
         int written = write();
         log.info("Exercise catalogue: {} exercises, {} rows written", catalog.all().size(), written);
+        try {
+            LeftBehind left = leftOnARetiredId();
+            log.info("Exercise catalogue: {} card rows and {} session rows still name a retired exercise",
+                    left.cards(), left.sessions());
+        } catch (org.springframework.dao.DataAccessException unread) {
+            // Il conto e' un'informazione per chi guarda il registro, non una condizione per partire.
+            log.warn("Exercise catalogue: the rows on a retired exercise could not be counted");
+        }
+    }
+
+    /** Quante righe di schede e quante di sedute citano un esercizio ritirato. */
+    record LeftBehind(long cards, long sessions) {
+    }
+
+    /**
+     * Le righe degli atleti che citano ancora un esercizio ritirato, contate (12/11).
+     *
+     * <p><b>Perché.</b> Il 12/11 i 35 esercizi di casa hanno cambiato id e V225 ha spostato le righe che li citavano;
+     * quelle scritte dall'istanza di prima nel minuto del rilascio restano sull'id ritirato finché una migrazione
+     * non le sposta ({@code docs/lavoro/DA-FARE.md} §90). Il conto serviva a mano, con due {@code SELECT} sul
+     * database di produzione; scritto nel registro a ogni avvio lo legge chiunque veda il deploy. Solo due numeri:
+     * nessun id, nessun atleta.
+     *
+     * <p><b>Quanto costa.</b> Gli esercizi ritirati sono qualche decina, e le due tabelle hanno un indice su
+     * {@code catalog_id} (V139): una ricerca per id ritirato, una volta per avvio.
+     */
+    LeftBehind leftOnARetiredId() {
+        return jdbc.queryForObject("""
+                SELECT (SELECT count(*) FROM training_plan_exercises e
+                         WHERE e.catalog_id IN (SELECT id FROM exercise_catalog WHERE retired)),
+                       (SELECT count(*) FROM workout_exercise_notes n
+                         WHERE n.catalog_id IN (SELECT id FROM exercise_catalog WHERE retired))
+                """, (row, n) -> new LeftBehind(row.getLong(1), row.getLong(2)));
     }
 
     /** Le righe nuove o cambiate, scritte; quante sono. Zero quando il file è quello dell'avvio prima. */

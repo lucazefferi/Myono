@@ -47068,5 +47068,12 @@ senza ancora la gemella, una scheda e una seduta che la citano - e riesegue la m
 dalla migrazione lo spostamento delle sedute. `TheExerciseCatalogTest.theHouseExercisesChangedIdAndKeptTheirName`: ognuno
 dei 35 ha l'id nuovo, il nome di prima, e il vecchio si trova ancora, ritirato.
 
+**Il conto delle righe rimaste lo scrive l'avvio.** Luca, sul conto da fare a mano dopo il deploy: *«Fallo tu»*. Da
+una sessione di lavoro il database di produzione non si raggiunge, e nessuno strumento di Railway esegue una query:
+quindi `ExerciseCatalogLoader`, che gira a ogni avvio dopo le migrazioni, scrive nel registro quante righe di schede e
+quante di sedute citano un esercizio ritirato - due numeri, nessun id e nessun atleta - e si legge dai log del deploy.
+Se il conto non riesce l'applicazione parte lo stesso. Prova: `TheCatalogueReachesTheDatabaseIT.
+theRowsLeftOnARetiredIdAreCounted`.
+
 **Deliberatamente non fatto.** I 35 id di prima non si tolgono, né ora né dopo: è la regola. La colonna `hybrx_wrote`
 resta (voce (1)). Il nome della sorgente dei ritirati resta `hybrx`: dice da dove venivano.

@@ -4348,8 +4348,9 @@ e la migrazione V225 ha spostato le righe degli atleti. Nel minuto del rilascio 
 di prima, può averne scritte altre: una scheda salvata o una seduta chiusa in quel minuto.
 
 **Cosa si fa.** Nella prossima migrazione, qualunque sia, le due `UPDATE` di V225 un'altra volta (`catalog_id` in
-`training_plan_exercises` e in `workout_exercise_notes`, da `hybrx_…` a `own_…`). Prima si conta: `OPERAZIONI.md`, alla
-voce V225, ha le due `SELECT`. Se il conto è zero la voce si chiude senza migrazione.
+`training_plan_exercises` e in `workout_exercise_notes`, da `hybrx_…` a `own_…`). Prima si conta: il conto è nel registro di ogni avvio (`Exercise catalogue: N card rows and M
+session rows still name a retired exercise`, `OPERAZIONI.md` alla voce V225). Se all'avvio dopo quello del rilascio dice
+zero e zero, la voce si chiude senza migrazione.
 
 **Se non si fa.** Niente di rotto: un id ritirato si legge ancora. Ma quelle righe tengono uno storico a parte - il
 massimale di un thruster fatto in quel minuto non si somma a quello degli altri giorni - e resta scritto il nome vecchio.
