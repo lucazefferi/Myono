@@ -52,7 +52,8 @@ cambia l'altro, o l'effetto sonoro cade fuori dal glitch del logo.
    - **l'atmosfera** (*«modifica un po' per rendere più evocativo»*): un filo di contrasto, una vignetta, una foschia del
      colore degli accenti che sale dal basso, e lo stesso colore **anche sul soggetto** (*«il gradiente deve prendere anche
      sul soggetto»*): la foschia schiarisce solo il fumo, sul corpo scuro non si vede; `colora` tiene la luminosità di ogni
-     pixel e gli dà il colore, sempre di più verso il basso (lì dal 35% dell'altezza, forza 0,6).
+     pixel e gli dà il colore, sempre di più verso un lato (`verso`: basso, alto, destra, sinistra). Sulla pressa dal basso
+     non andava: *«deve prendere lato dx»*; lì entra da destra, dal 35% della larghezza, forza 0,65.
    Poi si guarda `pronta.png` intera, prima di animarla.
 5. **La sagoma dell'atleta.** Prima senza `--sagoma`, poi si guarda `maschera.png` (l'atleta in verde). Su una foto
    stilizzata - fumo davanti al corpo, colori forzati - il modello trova solo pezzi: l'11/11 mezzo cappellino, un braccio e

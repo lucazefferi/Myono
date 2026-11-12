@@ -12,8 +12,9 @@ Il JSON, in pixel della foto originale:
                                   i pixel di quella tinta (HSV di OpenCV, 0-180) negli oggetti prendono tinta, saturazione
                                   e luminosita' mediana del riferimento; le ombre restano ombre
   "atmosfera": {"vignetta": 0..1, "contrasto": 1.x, "foschia": [B, G, R], "foschia_forza": 0..1,
-                "colora": {"colore": [B, G, R], "da": 0..1, "forza": 0..1}}
-                                  colora: il colore anche sul soggetto, da quell'altezza in giu', luminosita' tenuta
+                "colora": {"colore": [B, G, R], "verso": "basso", "da": 0..1, "forza": 0..1}}
+                                  colora: il colore anche sul soggetto, dal lato «verso» (basso, alto, destra, sinistra)
+                                  a partire da «da»; luminosita' tenuta
 """
 import json
 import sys
@@ -118,13 +119,16 @@ if 'foschia' in at:
 if 'colora' in at:
     # il colore anche sul soggetto (12/11: «il gradiente deve prendere anche sul soggetto»): la foschia schiarisce solo il
     # fumo, sul corpo scuro non si vede. Qui ogni pixel tiene la sua luminosita' e prende il colore, sempre di piu' verso
-    # il basso: una luce colorata che sale, su fumo, panca e atleta insieme
+    # il lato scelto: una luce colorata che entra da li', su fumo, panca e atleta insieme
     cl = at['colora']
     col = np.array(cl['colore'], np.float32) / 255
     lum_col = 0.114 * col[0] + 0.587 * col[1] + 0.299 * col[2]
     L = (0.114 * f[..., 0] + 0.587 * f[..., 1] + 0.299 * f[..., 2])[..., None]
     tinted = np.clip(L * col / lum_col, 0, 1)
-    g = np.clip((yy / 1920 - cl.get('da', 0.4)) / (1 - cl.get('da', 0.4)), 0, 1) ** 1.2 * cl.get('forza', 0.5)
+    # da dove entra il colore: «basso» (sale), «destra» o «sinistra» (dal lato), «alto» (scende). Sulla pressa, dopo averlo
+    # visto dal basso: «deve prendere lato dx» (12/11)
+    pos = {'basso': yy / 1920, 'alto': 1 - yy / 1920, 'destra': xx / 1080, 'sinistra': 1 - xx / 1080}[cl.get('verso', 'basso')]
+    g = np.clip((pos - cl.get('da', 0.4)) / (1 - cl.get('da', 0.4)), 0, 1) ** 1.2 * cl.get('forza', 0.5)
     f = f * (1 - g[..., None]) + tinted * g[..., None]
 cv2.imwrite(uscita, np.clip(f * 255, 0, 255).astype(np.uint8))
 print('fatto:', uscita)
