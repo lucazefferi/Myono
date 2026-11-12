@@ -4444,9 +4444,10 @@ Interagisce solo con tool Java tipizzati.
 
 ## 7.11 Actuator
 
-Esposta solo la pagina `health`, sulla porta dell'applicazione e senza accesso: risponde `{"status":"UP"}` e
-nient'altro, senza indice `/actuator`, senza interrogare il database, e con un tetto di trenta chiamate al minuto per
-rete (`HealthPageThrottle`).
+Esposto solo `health`, sulla porta dell'applicazione e senza accesso, con le stesse tre righe di configurazione di
+Fedelix. Le pagine sono tre: `/actuator/health`, `/actuator/health/liveness` e `/actuator/health/readiness`, che
+Railway chiama a ogni deploy. Dicono solo lo stato, senza indice `/actuator`, senza interrogare il database, e con un
+tetto di trenta chiamate al minuto per rete (`HealthPageThrottle`).
 
 > **[v4.533] (2026-11-12)** Diceva: «Esposti solo `health`, `info`, `metrics`, `prometheus` su porta di management
 > separata (9091) non pubblicata dal reverse proxy». La porta separata non c'è più, e con lei `ManagementPortGuard`
@@ -5609,7 +5610,7 @@ pubblicazione per client esterni si adotterà il prefisso `/api/v1`.
 
 ## 12.3 Health e alerting minimo
 
-`/actuator/health`, sulla porta dell'applicazione: dice solo `UP` *([v4.535] 2026-11-12: era «(management port):
+`/actuator/health` e le sue due sonde, sulla porta dell'applicazione: dicono solo lo stato *([v4.535] 2026-11-12: era «(management port):
 probe DB + spazio disco»; il database non lo interroga più, §7.11)*. Alert essenziali: app
 down > 2 min; error rate 5xx > 2% su 5 min; p95 > 1 s su 15 min; job FAILED > 20% su
 1 h; disco > 80%; `ai.tokens` oltre soglia; picco di `auth.login{result=failure}`.

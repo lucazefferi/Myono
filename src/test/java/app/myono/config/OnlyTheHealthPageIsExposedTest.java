@@ -30,6 +30,20 @@ class OnlyTheHealthPageIsExposedTest {
         return properties;
     }
 
+    /**
+     * Le righe {@code management.*} sono quelle di Fedelix e nessun'altra (Luca, 12/11: <i>«devi usare quelle»</i>): tre.
+     * Una quarta, messa il 12/11 senza che nessuno l'avesse chiesta, spegneva le sonde e allontanava le due
+     * applicazioni; se ne serve un'altra, la si decide prima in tutte e due.
+     */
+    @Test
+    @DisplayName("le righe di Actuator sono le tre di Fedelix, senza aggiunte")
+    void theLinesAreTheThreeAndNoOther() throws IOException {
+        assertThat(committed("application.properties").stringPropertyNames())
+                .filteredOn(name -> name.startsWith("management."))
+                .containsExactlyInAnyOrder("management.endpoints.web.exposure.include",
+                        "management.endpoints.web.discovery.enabled", "management.health.db.enabled");
+    }
+
     @Test
     @DisplayName("si espone solo health, senza indice e senza interrogare il database")
     void onlyHealthWithoutIndexOrDatabase() throws IOException {
@@ -41,8 +55,6 @@ class OnlyTheHealthPageIsExposedTest {
         assertThat(properties.getProperty("management.endpoints.web.discovery.enabled")).isEqualTo("false");
         assertThat(properties.getProperty("management.health.db.enabled"))
                 .as("una pagina aperta a tutti non fa una query per chiamata").isEqualTo("false");
-        assertThat(properties.getProperty("management.endpoint.health.probes.enabled"))
-                .as("accese, la pagina elenca i gruppi liveness e readiness accanto allo stato").isEqualTo("false");
     }
 
     @Test
@@ -54,6 +66,8 @@ class OnlyTheHealthPageIsExposedTest {
             assertThat(properties.stringPropertyNames()).as(file)
                     .doesNotContain("management.endpoint.health.show-details",
                             "management.endpoint.health.show-components",
+                            // Le sonde restano accese, come in Fedelix: Railway chiama /actuator/health/readiness.
+                            "management.endpoint.health.probes.enabled",
                             // Con una porta a parte SecurityConfig non aprirebbe la pagina, e il deploy non passerebbe.
                             "management.server.port",
                             // Railway la chiama a /actuator/health: spostarla la toglie da sotto al deploy.

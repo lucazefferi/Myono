@@ -110,7 +110,7 @@ I valori delle corsie:
 | Accessi al minuto per rete | | `app.ratelimit.login-per-minute-per-ip = 30` | 30 |
 | Accessi per account in 15 minuti | | `LoginThrottleFilter.PER_ACCOUNT = 20` | 20 |
 | Pagine di accesso e registrazione al minuto per rete | | `LoginThrottleFilter.PAGE_VIEWS_PER_MINUTE = 30` | 30 |
-| Pagina di salute al minuto per rete | `/actuator/health`, aperta a tutti: dice solo `UP`, e la chiama Railway a ogni deploy (dal 12/11) | `HealthPageThrottle.PER_MINUTE = 30` | 30 |
+| Pagine di salute al minuto per rete | `/actuator/health` e le sue due sonde, aperte a tutti e contate insieme: dicono solo lo stato, e Railway chiama `/actuator/health/readiness` a ogni deploy (dal 12/11) | `HealthPageThrottle.PER_MINUTE = 30` | 30 |
 | Password richiesta di nuovo al minuto, per atleta | cancellazioni e reset | `PasswordAttempts.PER_MINUTE = 5` | 5 |
 | Messaggi in chat al giorno, per atleta | anche le risposte al giro del dolore e il numero di un dolore scritto nel check-up | `app.ratelimit.chat-messages-per-day = 300` | 300 |
 | Check-up all'ora, per atleta | anche ogni frase di «Come stai oggi?» (03/11), che può far leggere le note | `app.ratelimit.check-ins-per-hour = 12` | 12 |

@@ -11,15 +11,16 @@ import java.time.Duration;
 import org.springframework.web.filter.OncePerRequestFilter;
 
 /**
- * Quante volte al minuto una rete può chiedere la pagina di salute, {@code /actuator/health}.
+ * Quante volte al minuto una rete può chiedere le pagine di salute: {@code /actuator/health} e le sue due sonde,
+ * con un secchio solo per le tre.
  *
- * <p><b>Perché.</b> Dal 12/11 la pagina di salute è quella di Actuator, sulla porta del sito e senza accesso (Luca:
+ * <p><b>Perché.</b> Dal 12/11 le pagine di salute sono quelle di Actuator, sulla porta del sito e senza accesso (Luca:
  * <i>«Toglierei healthz e userei /actuator/health con la config che ti ho detto e con un rate limit»</i>). Quella di
  * prima, {@code /healthz}, si difendeva ricordando la risposta per un secondo, perché interrogava il database; questa
  * il database non lo interroga, ma è pur sempre una pagina che chiunque può chiamare in un ciclo, e ogni chiamata
  * attraversa i filtri e occupa un thread. Un tetto per rete la rende una pagina che non vale la pena di martellare.
  *
- * <p><b>Il tetto non ferma il deploy.</b> Railway la chiama finché non risponde, e le chiamate fatte prima che
+ * <p><b>Il tetto non ferma il deploy.</b> Railway chiama {@code /actuator/health/readiness} finché non risponde, e le chiamate fatte prima che
  * l'applicazione ascolti non arrivano fin qui: la prima che arriva trova il secchio pieno.
  *
  * <p><b>Per rete e non per indirizzo</b> ({@link ClientIpResolver#networkOf}), come ogni conto fatto su sconosciuti:
@@ -29,10 +30,14 @@ import org.springframework.web.filter.OncePerRequestFilter;
  */
 public class HealthPageThrottle extends OncePerRequestFilter {
 
-    /** Il percorso, uno solo: i sotto-percorsi ({@code /actuator/health/db}) non sono aperti. */
-    public static final String PAGE = "/actuator/health";
+    /**
+     * Le tre pagine di salute, le stesse che apre Fedelix: lo stato, e le due sonde. Railway chiama l'ultima a ogni
+     * deploy. Gli altri sotto-percorsi ({@code /actuator/health/db}) non sono aperti.
+     */
+    public static final java.util.List<String> PAGES =
+            java.util.List.of("/actuator/health", "/actuator/health/liveness", "/actuator/health/readiness");
 
-    /** Trenta al minuto: un controllo esterno ogni pochi secondi ci sta largo, un ciclo no. */
+    /** Trenta al minuto fra le tre pagine: un controllo esterno ogni pochi secondi ci sta largo, un ciclo no. */
     static final int PER_MINUTE = 30;
 
     private static final Duration WINDOW = Duration.ofMinutes(1);

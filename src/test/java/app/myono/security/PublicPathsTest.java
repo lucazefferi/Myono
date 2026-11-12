@@ -60,16 +60,17 @@ class PublicPathsTest {
      * the installed app open the Strava authorization's return. They went with Strava (DECISIONI 2026-10-19 (9)).
      *
      * <p>And the deploy's healthcheck (S-004): Railway calls it without credentials to decide whether a
-     * new deploy may take traffic. Since 12/11 it is Actuator's {@code /actuator/health}, the exact path
-     * and nothing under it, in place of our own {@code /healthz}; it answers the status and nothing else
-     * ({@code TheHealthPageSaysOnlyUpIT}).
+     * new deploy may take traffic. Since 12/11 it is Actuator's {@code /actuator/health/readiness}, in
+     * place of our own {@code /healthz}; with it {@code /actuator/health} and {@code /actuator/health/liveness},
+     * the three pages Fedelix opens too. Each answers the status and nothing else, and nothing else under
+     * {@code /actuator} is open ({@code TheHealthPageSaysOnlyUpIT}).
      */
     private static final List<String> EXPECTED = List.of(
             "/", "/login", "/login/throttled", "/register", "/privacy-policy",
             "/terms",
             "/css/**", "/js/**", "/vendor/**", "/fonts/**", "/img/**",
             "/manifest*.json", "/favicon.ico", "/error/**",
-            "/actuator/health");
+            "/actuator/health", "/actuator/health/liveness", "/actuator/health/readiness");
 
     /**
      * The list is a constant since taglio 10 (27/09): {@code StaleVisit} reads it too, to send a visit with a

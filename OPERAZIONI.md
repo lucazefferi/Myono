@@ -692,7 +692,7 @@ Cosa tenere d'occhio:
 - **Se il caricamento fallisce, l'applicazione non parte**, come con una migrazione sbagliata: il registro dice
   `catalogo: …` (il file) o l'errore del database. Il file lo controlla `TheExerciseCatalogTest`, nella suite: un
   errore del file in produzione vuol dire un deploy partito senza la suite verde, che con «Wait for CI» spento (§6.4)
-  Railway non ferma. Il deploy nuovo non passa il controllo di salute (`/actuator/health`) e resta attivo quello di prima: si corregge
+  Railway non ferma. Il deploy nuovo non passa il controllo di salute (`/actuator/health/readiness`) e resta attivo quello di prima: si corregge
   il file e si rilascia di nuovo.
 - **Due container che partono insieme** (il deploy nuovo accanto a quello che sta per uscire) si mettono in fila su un
   lucchetto consultivo; un lucchetto della tabella si aspetta al più cinque secondi, poi l'avvio fallisce come sopra.
@@ -1593,7 +1593,7 @@ a variable restarted the service just the same, so the only thing given up is th
 | `SUPPORT_EMAIL` | Reachable support address, set by Luca on 2026-10-03 (scan S-243). An email, so on Railway and not in the repository. |
 | `AI_UNLIMITED_ACCOUNTS` | Optional comma-separated developer/test accounts, exempt from the per-athlete caps (§8). |
 | `AI_CONTEXT_ACCOUNTS` | Empty by default, which is the feature off (04/10/2026, Luca: *«crea una nuova var, solo le email li vedranno il contesto»*). Comma-separated emails, read like `AI_UNLIMITED_ACCOUNTS` but **separate from it**: the accounts that see, in a fold above every chat reply, the context the model was given - their data as the model read it, the server's figures, the tools it called and what they returned, and the whole system message, which is the model's security perimeter. For nobody else is anything kept. **The same accounts see, in the menu under «Uso di oggi», what the model has spent** - tokens and an estimate in euros, theirs and the whole app's, today and this month (04/10, `AiSpendMeter`; see *What a call costs, in the menu* below). Kept fourteen days in `chat_turn_contexts` (V136), removed at 03:55 by `ChatTurnContexts.purgeOld` in slices, and with its reply or the account before that; 45-60 KB per reply. Taking an email off the list hides its contexts at once; the rows leave with the night. **Set in production on 2026-10-04 with two accounts, Luca's and Davide's** (set without a redeploy: it took effect with the deploy that brought the feature). |
-| `RAILWAY_*` | Injected by Railway; `RAILWAY_DEPLOYMENT_DRAINING_SECONDS=45` is set by hand (§6.4). |
+| `RAILWAY_*` | Injected by Railway. None is set by hand since 2026-11-12: the draining time is a setting of the service (§6.4). |
 
 `SPRING_PROFILES_ACTIVE=prod` is not a Railway variable: the image sets it (`Dockerfile`), and with it Spring reads
 `application-prod.properties`.
@@ -1781,15 +1781,18 @@ Railway injects `PORT`; the application reads it through `server.port=${PORT:808
 For Railway's health check use:
 
 ```text
-/actuator/health
+/actuator/health/readiness
 ```
 
-**Since 2026-11-12** (Luca: *«Toglierei healthz e userei /actuator/health con la config che ti ho detto e con un
-rate limit»*, DECISIONI 2026-11-12 (3)). It is Actuator's health page, the only Actuator page exposed, on the
-application's own port and without signing in. It answers `200 {"status":"UP"}` and nothing else: no components,
-no details, no index at `/actuator`, and no database query (`management.health.db.enabled=false`). A network may
-ask thirty times a minute; past that it gets `429` with `Retry-After` (`HealthPageThrottle`). There is no separate
-management port any more (it was 9091, never published), and `/healthz`, our own page until that day, is gone.
+**Since 2026-11-12**, the same as Fedelix (Luca: *«Toglierei healthz e userei /actuator/health con la config che ti
+ho detto e con un rate limit»*, then *«devi usare quelle e allineare il comportamento anche su Railway»*; DECISIONI
+2026-11-12 (3)). Actuator exposes its health pages and nothing else, on the application's own port and without
+signing in. There are three, the three Fedelix opens: `/actuator/health` answers
+`{"groups":["liveness","readiness"],"status":"UP"}`, and `/actuator/health/liveness` and
+`/actuator/health/readiness` answer `{"status":"UP"}`. No components, no details, no index at `/actuator`, and no
+database query (`management.health.db.enabled=false`). A network may ask thirty times a minute across the three;
+past that it gets `429` with `Retry-After` (`HealthPageThrottle`). There is no separate management port any more
+(it was 9091, never published), and `/healthz`, our own page until that day, is gone.
 
 **What it no longer says.** `/healthz` asked the database a `SELECT 1` and answered `503` when it did not reply;
 this page does not. A deploy is still safe: Flyway runs before the application listens, so an application that
@@ -1797,7 +1800,8 @@ answers at all has reached its database, and one that cannot never passes the ch
 a database that goes away *after* start-up and before the first check, a window of seconds.
 
 **Rolling back to an image from before 2026-11-12** needs the healthcheck path put back to `/healthz` first:
-those images do not answer `/actuator/health` on the public port, and the rollback would never pass the check.
+those images do not answer `/actuator/health/readiness` on the public port, and the rollback would never pass the
+check.
 
 **Three settings on the Railway service, by hand** (S-004 and S-002 in `docs/lavoro/SCAN-PRODUZIONE.md`).
 They are not in a file in this repository on purpose: Railway has deprecated `railway.json`, and its
@@ -1806,9 +1810,9 @@ touch.
 
 | Setting | Value | Why |
 |---|---|---|
-| Healthcheck path | `/actuator/health` (`/healthz` until 2026-11-12) | A deploy that does not start (a failed migration, a cycle between beans, as on 23/09) never takes traffic, and the previous one keeps serving. Without it the site is down until someone notices. |
+| Healthcheck path | `/actuator/health/readiness`, as in Fedelix (`/healthz` until 2026-11-12) | A deploy that does not start (a failed migration, a cycle between beans, as on 23/09) never takes traffic, and the previous one keeps serving. Without it the site is down until someone notices. |
 | Healthcheck timeout | `300` seconds | Flyway runs before the application listens; a long migration must not fail the deploy. |
-| `RAILWAY_DEPLOYMENT_DRAINING_SECONDS` | `45` | Spring shuts down gracefully in up to 30 s; the default of 0 cuts requests in flight, including a chat reply already paid for. |
+| Teardown → draining seconds (`drainingSeconds`) | `40`, as in Fedelix | Spring shuts down gracefully in up to 30 s; the default of 0 cuts requests in flight, including a chat reply already paid for. **A setting of the service since 2026-11-12**, the way Fedelix does it; until then it was a variable set by hand, `RAILWAY_DEPLOYMENT_DRAINING_SECONDS=45`, removed that day. |
 | Wait for CI (`checkSuites`) | **off** (again since 2026-09-30) | When on, a push with the CI red is not published. It was off from 2026-09-24 because the GitHub Actions minutes ran out. On 2026-09-30 it was turned back on with the minutes still exhausted: every CI on `main` ended `failure` in three seconds without a runner, Railway waited for a green that never came and nothing was deployed (`1d8eb9f` to `ee6585b`). Turned off again the same day; the next push to `main` deploys them all. **Turn it back on only after a CI run on `main` is green**, or it blocks every deploy again (S-002). **Luca, 2026-10-05: it stays off** - asked with the CI green on `main`, he chose to keep deploys not waiting for it (DECISIONI 2026-10-05 (9)). |
 
 Do not move the actuator endpoints onto the public application port simply to satisfy the platform
@@ -2736,7 +2740,7 @@ Before opening public registration, verify from the deployed environment rather 
 - session cookie is Secure + HttpOnly + SameSite as expected;
 - CSP, HSTS, referrer policy and permissions policy are present;
 - PostgreSQL is not internet-exposed;
-- of Actuator only `/actuator/health` answers, with `{"status":"UP"}` and nothing else (`TheHealthPageSaysOnlyUpIT`);
+- of Actuator only the three health pages answer, with the status and nothing else (`TheHealthPageSaysOnlyUpIT`);
 - `server.error.include-stacktrace=never` remains effective;
 - real secrets are only in the platform secret/configuration system;
 - `.env` remains git-ignored;

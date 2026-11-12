@@ -47099,9 +47099,18 @@ risposte trattenute, import - in due classi, `AiMetrics` e `ImportMetrics`, usat
 database. La pagina sta sulla porta del sito, `/actuator/health`, aperta a tutti, e risponde `{"status":"UP"}` e
 nient'altro. È il controllo che Railway fa a ogni deploy, al posto di `/healthz`.
 
-- **Una quarta riga, le sonde spente.** Con Spring Boot 4 sono accese da sole, e la pagina rispondeva
-  `{"groups":["liveness","readiness"],"status":"UP"}`: l'ha visto la prova sul server vero, non il file.
-- **Il tetto**: trenta chiamate al minuto per rete, poi `429` senza corpo (`HealthPageThrottle`, sul limitatore di
+- **Le righe sono le tre di Fedelix, senza aggiunte, e le pagine sono le sue tre.** `/actuator/health` risponde
+  `{"groups":["liveness","readiness"],"status":"UP"}`, e le due sonde, `/actuator/health/liveness` e
+  `/actuator/health/readiness`, `{"status":"UP"}`; Railway chiama la seconda, come lì. **Per qualche ora, il 12/11,
+  c'era una quarta riga che spegneva le sonde**: l'aveva aggiunta Claude di sua iniziativa, perché i due nomi
+  comparivano accanto a «UP», e nessuno l'aveva chiesta. Non chiudeva nessun rischio - sono due nomi uguali per ogni
+  applicazione Spring Boot - e allontanava Myono da Fedelix. Luca: *«devi usare quelle e allineare il comportamento
+  anche su Railway»*. Tolta la stessa mattina; `OnlyTheHealthPageIsExposedTest` ora chiede che le righe
+  `management.*` siano quelle tre e nessun'altra.
+- **Lo spegnimento del vecchio deploy è un'impostazione del servizio su Railway**, quaranta secondi come in Fedelix
+  (Luca: *«togli RAILWAY_DEPLOYMENT_DRAINING_SECONDS=45, devi usare la funzione di Railway come su Fedelix»*). Era
+  una variabile messa a mano; il perché è lo stesso: Spring si spegne con ordine in al più trenta secondi.
+- **Il tetto**: trenta chiamate al minuto per rete fra le tre pagine, poi `429` senza corpo (`HealthPageThrottle`, sul limitatore di
   casa, dopo i filtri delle intestazioni inoltrate). Non ferma il deploy: le chiamate di Railway fatte prima che
   l'applicazione ascolti non arrivano fin lì.
 - **Tolti**: `/healthz` e `ReadinessController`, `ManagementPortGuard`, la regola di `SecurityConfig` che apriva
@@ -47124,8 +47133,9 @@ delle abitudini e gli import una riga la scrivevano già. I token e i costi sono
   che se ne va nei secondi fra l'avvio e il primo controllo.
 - **Si passa da «tutto dietro una porta chiusa» a «una pagina innocua aperta».** La protezione non è più la rete: è
   l'elenco di quello che si espone, tenuto da `OnlyTheHealthPageIsExposedTest` sul file, e quello che la pagina dice,
-  tenuto da `TheHealthPageSaysOnlyUpIT` su un server acceso (solo lo stato; niente indice, metriche, prometheus, info,
-  env, sotto-percorsi; la pagina di prima non c'è; la trentunesima chiamata è un 429).
+  tenuto da `TheHealthPageSaysOnlyUpIT` su un server acceso (solo lo stato e i nomi delle due sonde; niente indice,
+  metriche, prometheus, info, env, altri sotto-percorsi; la pagina di prima non c'è; la trentunesima chiamata è un
+  429).
 - **Un rollback a un'immagine di prima del 12/11** chiede di rimettere prima il percorso del controllo a `/healthz`
   su Railway (`OPERAZIONI.md` §6.4).
 

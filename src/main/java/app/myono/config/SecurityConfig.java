@@ -131,7 +131,7 @@ public class SecurityConfig {
             "/", "/login", "/login/throttled", "/register", "/privacy-policy", "/terms",
             "/css/**", "/js/**", "/vendor/**", "/fonts/**", "/img/**",
             "/manifest*.json", "/favicon.ico", "/error/**",
-            HealthPageThrottle.PAGE);
+            "/actuator/health", "/actuator/health/liveness", "/actuator/health/readiness");
 
     /** {@link #PUBLIC_PAGES} as a matcher, for {@link StaleVisit}. */
     static RequestMatcher publicPages() {
@@ -182,9 +182,10 @@ public class SecurityConfig {
                         // "/favicon.ico" lo chiede il browser da solo, senza credenziali: dietro l'accesso tornerebbe
                         // l'HTML della pagina di accesso al posto di un'immagine (com'era successo a "/favicon.svg",
                         // tolta il 22/10 con le favicon sotto /img).
-                        // "/actuator/health": l'healthcheck del deploy (S-004), che Railway chiama senza credenziali e
-                        // che dice solo lo stato. Dal 12/11 e' la pagina di Actuator, la sola esposta, al posto di
-                        // "/healthz"; il percorso esatto, senza i sotto-percorsi, e con un tetto (HealthPageThrottle).
+                        // "/actuator/health" e le sue due sonde: le tre pagine di salute, le stesse di Fedelix. Railway
+                        // chiama "/actuator/health/readiness" a ogni deploy (S-004), senza credenziali; dicono solo lo
+                        // stato. Dal 12/11 al posto di "/healthz". I tre percorsi esatti, non tutto quello che sta
+                        // sotto, e con un tetto (HealthPageThrottle).
                         .requestMatchers(PUBLIC_PAGES.toArray(String[]::new))
                         .permitAll()
                         .anyRequest().authenticated())
@@ -422,15 +423,15 @@ public class SecurityConfig {
     }
 
     /**
-     * Il tetto della pagina di salute, dopo i due filtri qui sopra: conta per rete, e prima di loro l'indirizzo
-     * sarebbe quello del proxy per tutti. Solo sul suo percorso.
+     * Il tetto delle pagine di salute, dopo i due filtri qui sopra: conta per rete, e prima di loro l'indirizzo
+     * sarebbe quello del proxy per tutti. Solo sui loro tre percorsi.
      */
     @Bean
     FilterRegistrationBean<HealthPageThrottle> healthPageThrottle(
             app.myono.util.RateLimiter limiter, app.myono.util.ClientIpResolver clientIp) {
         FilterRegistrationBean<HealthPageThrottle> registration =
                 new FilterRegistrationBean<>(new HealthPageThrottle(limiter, clientIp));
-        registration.addUrlPatterns(HealthPageThrottle.PAGE);
+        registration.addUrlPatterns(HealthPageThrottle.PAGES.toArray(String[]::new));
         registration.setOrder(org.springframework.core.Ordered.HIGHEST_PRECEDENCE + 2);
         return registration;
     }
