@@ -53,12 +53,12 @@ public class GymCandidates {
      * carico, che il protocollo per il dolore subacromiale toglie nella prima fase. Il burpee no: le braccia salgono solo
      * nel salto, senza carico.
      */
-    static final Set<String> OVERHEAD = Set.of("Kettlebell_Thruster", "Clean_and_Press", "hybrx_wall_ball",
-            "Kettlebell_Turkish_Get-Up_Squat_style", "Hanging_Leg_Raise", "hybrx_dead_hang", "hybrx_skierg",
+    static final Set<String> OVERHEAD = Set.of("Kettlebell_Thruster", "Clean_and_Press", "own_wall_ball",
+            "Kettlebell_Turkish_Get-Up_Squat_style", "Hanging_Leg_Raise", "own_dead_hang", "own_skierg",
             "Push_Press", "Clean_and_Jerk", "Snatch", "Power_Snatch", "Hang_Snatch", "Overhead_Squat",
-            "Snatch_Balance", "hybrx_thruster", "hybrx_devil_press", "hybrx_dumbbell_snatch",
-            "hybrx_dumbbell_clean_to_overhead", "hybrx_american_swing", "hybrx_overhead_walking_lunge",
-            "hybrx_toes_to_bar", "Cable_Rope_Overhead_Triceps_Extension", "Standing_Dumbbell_Triceps_Extension",
+            "Snatch_Balance", "own_thruster", "own_devil_press", "own_dumbbell_snatch",
+            "own_dumbbell_clean_to_overhead", "own_american_swing", "own_overhead_walking_lunge",
+            "own_toes_to_bar", "Cable_Rope_Overhead_Triceps_Extension", "Standing_Dumbbell_Triceps_Extension",
             "One-Arm_Medicine_Ball_Slam");
 
     /**

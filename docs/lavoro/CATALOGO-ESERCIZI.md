@@ -120,8 +120,8 @@ L'unica sorgente, rivista da Davide in un diff. Per ogni esercizio:
 
 | Campo | Cosa | Lotto |
 |---|---|---|
-| `id` | l'id della sorgente (`Barbell_Squat`), o `hybrx_…` per i nostri; `[A-Za-z0-9_-]{1,80}` | 1 |
-| `source` | `free-exercise-db` o `hybrx` | 1 |
+| `id` | l'id della sorgente (`Barbell_Squat`), o `own_…` per i nostri (`hybrx_…` fino al 12/11: quelli restano nel file, ritirati, DECISIONI 2026-11-12 (2)); `[A-Za-z0-9_-]{1,80}` | 1 |
+| `source` | `free-exercise-db` o `own` (`hybrx` sui 35 ritirati) | 1 |
 | `nameIt`, `nameEn` | il nome nelle due lingue, tutti e due obbligatori, al più 120 caratteri | 1 |
 | `aliases` | **i sinonimi univoci**, nelle due lingue: collegano un nome scritto a mano a questo esercizio («panca piana», «bench press flat»). Unici in tutto il catalogo | 1 |
 | `searchWords` | **le parole di ricerca**: suggeriscono soltanto, non collegano mai («panca», «curl», «rematore» stanno su più esercizi) | 1 |

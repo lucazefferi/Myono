@@ -905,6 +905,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-11-09 (18) — I passi arrivano sulla Home senza riaprire l'app, e nella webapp installata si aggiorna trascinando in basso
 - 2026-11-10 (5) — Il buongiorno e la buonanotte non si perdono: una pastiglia in cima alla chat, e la chat si apre sul primo messaggio nuovo
 - 2026-11-12 (1) — Da Hybrx a Myono anche nei nomi interni: il pacchetto Java è `app.myono`, due indirizzi pubblici, e resta solo il bundle id
+- 2026-11-12 (2) — I 35 esercizi di casa cambiano id nel catalogo: da `hybrx_…` a `own_…`, con il nome di prima
 
 ### Mobile e integrazioni
 
@@ -46997,7 +46998,9 @@ prima.
   colonna scritto in `@Column`. Rinominare la colonna in un rilascio solo darebbe errore all'istanza di prima per
   tutto il deploy, perché Hibernate la nomina in ogni lettura di una scheda; farlo bene sono tre rilasci (colonna
   nuova tenuta in pari, codice spostato, colonna vecchia tolta), per un nome che non vede nessuno.
-- **Gli id `hybrx_*` del catalogo esercizi non si rinominano, salvo decisione di Luca.** Sono 35, salvati nelle
+- **Gli id `hybrx_*` del catalogo esercizi**: scritto qui come «non si rinominano, salvo decisione di Luca», e Luca
+  ha deciso lo stesso giorno di rinominarli: è la voce 2026-11-12 (2). Quello che segue è il perché costava.
+  **In origine:** Sono 35, salvati nelle
   schede e nelle note degli atleti con una chiave esterna, e due regole scritte dicono che un id pubblicato non
   cambia mai (`CatalogExercise`, `TheExerciseCatalogTest.thePublishedIdsOnlyGrow`). In un rilascio solo, durante il
   deploy, l'istanza di prima scriverebbe id che la tabella non ha più: un errore sul salvataggio di una scheda o di
@@ -47032,3 +47035,38 @@ migrazione), il cookie e le chiavi del browser, il marcatore e il plugin, le var
 già applicate non si toccano: Flyway ne confronta l'impronta e l'applicazione non partirebbe. Le voci vecchie di questo
 registro e i documenti in archivio non si riscrivono: i percorsi `app/hybrx/...` che citano erano veri quando sono stati
 scritti.
+
+## 2026-11-12 (2) — I 35 esercizi di casa cambiano id nel catalogo: da `hybrx_…` a `own_…`, con il nome di prima
+
+Luca, 12/11, alla domanda se lasciare i 35 id che cominciavano con il nome vecchio dell'app: *«Rinomina con un nome che
+non contiene myono»*, *«Ovviamente mantieni il nome esercizio»*; proposto `casa_`, *«Non casa»*, *«Usa altro termine»*,
+*«Inglese»*, e fra quattro ha scelto **`own_`**. Sono gli esercizi che il catalogo aggiunge di suo alla raccolta pubblica
+(nordic curl, thruster, wall ball, SkiErg…): l'atleta ne legge il nome, mai l'id, ma l'id è salvato nelle sue schede e
+nelle sue sedute. La voce (1) spiega perché cambiarlo in un colpo solo faceva danno; questa dice come è stato fatto.
+
+**Un id pubblicato non sparisce, quindi i vecchi restano, ritirati.** È la regola del catalogo (V138,
+`TheExerciseCatalogTest.thePublishedIdsOnlyGrow`), e non è stata toccata: nel file `catalogo/esercizi.json` i 35 esercizi
+hanno l'id `own_…` e la sorgente `own`, al loro posto di prima, e in fondo ci sono i 35 di prima con `retired`, gli stessi
+nomi e gli stessi dati. Un esercizio ritirato non si propone e non si collega più, ma si trova ancora per id: una riga
+rimasta con l'id di prima si legge come prima. Una cosa nel codice è cambiata per questo: **un ritirato non tiene per
+sé i suoi nomi** (`ExerciseCatalog`), perché il ritirato e chi ne ha preso il posto hanno gli stessi, e il file non si
+sarebbe più letto («un sinonimo porta a un esercizio solo»).
+
+**La migrazione V225 sposta le righe degli atleti**, così lo storico di un esercizio resta uno: crea le 35 righe nuove
+in `exercise_catalog` copiando i nomi da quelle di prima (il caricamento del file gira dopo Flyway, e le due `UPDATE`
+hanno una chiave esterna), sposta `training_plan_exercises.catalog_id` e `workout_exercise_notes.catalog_id`, e segna
+ritirate le righe di prima. Tocca solo le righe con uno di quei 35 id, trovate dai due indici parziali di V139.
+
+**Durante il rilascio**, per circa un minuto, l'istanza di prima serve ancora le pagine e conosce solo gli id di prima.
+Può scriverne ancora, e la chiave esterna regge perché le righe di prima restano; una riga già spostata la legge senza
+zone e senza foto finché non si spegne. Niente errori, e niente che resti sbagliato dopo. Le righe scritte in quel
+minuto con l'id di prima il codice nuovo le legge lo stesso, ma tengono uno storico a parte finché non si spostano:
+lo fa la prossima migrazione, con la stessa `UPDATE` (`docs/lavoro/DA-FARE.md` §90).
+
+**Prove.** `TheHouseExercisesChangeTheirIdIT` rimette su PostgreSQL le righe com'erano in produzione - una del catalogo
+senza ancora la gemella, una scheda e una seduta che la citano - e riesegue la migrazione letta dal file: rossa togliendo
+dalla migrazione lo spostamento delle sedute. `TheExerciseCatalogTest.theHouseExercisesChangedIdAndKeptTheirName`: ognuno
+dei 35 ha l'id nuovo, il nome di prima, e il vecchio si trova ancora, ritirato.
+
+**Deliberatamente non fatto.** I 35 id di prima non si tolgono, né ora né dopo: è la regola. La colonna `hybrx_wrote`
+resta (voce (1)). Il nome della sorgente dei ritirati resta `hybrx`: dice da dove venivano.

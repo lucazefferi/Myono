@@ -94,7 +94,9 @@ public class ExerciseCatalog {
             own.add(normalize(exercise.nameIt()));
             own.add(normalize(exercise.nameEn()));
             List<String> aliases = exercise.aliases().stream().map(ExerciseCatalog::normalize).toList();
-            for (String key : concat(own, aliases)) {
+            // Un esercizio ritirato non tiene per se' i suoi nomi: non si propone e non si collega piu' (named), e
+            // dal 12/11 il ritirato e chi ne ha preso il posto hanno gli stessi - i 35 di casa, che hanno cambiato id.
+            for (String key : exercise.retired() ? List.<String>of() : concat(own, aliases)) {
                 CatalogExercise other = names.putIfAbsent(key, exercise);
                 if (other != null && other != exercise) {
                     throw new IllegalStateException("catalogo: «" + key + "» porta a " + other.id() + " e a "

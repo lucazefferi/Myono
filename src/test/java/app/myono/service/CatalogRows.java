@@ -14,7 +14,7 @@ public final class CatalogRows {
 
     public static CatalogExercise row(String id, String it, String en, List<String> aliases, List<String> words,
             boolean retired) {
-        return new CatalogExercise(id, "hybrx", it, en, aliases, words, CatalogExercise.Pattern.CORE,
+        return new CatalogExercise(id, "own", it, en, aliases, words, CatalogExercise.Pattern.CORE,
                 CatalogExercise.Equipment.BODY_ONLY, CatalogExercise.Level.BEGINNER, CatalogExercise.Role.ACCESSORY, 1,
                 false, ExerciseLoad.CORE, GymPlace.BODYWEIGHT, List.of(), CatalogExercise.Dose.REPS, "Come si fa.",
                 "How it is done.", List.of(CatalogExercise.Muscle.ABDOMINALS), List.of(), retired);

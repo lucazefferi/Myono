@@ -1252,6 +1252,16 @@ la variabile ogni versione è piccola. Con più commit in un push conta quello i
 lettura: `SELECT major, minor, build_key, created_at FROM app_releases ORDER BY number DESC LIMIT 3;`. Si annulla senza danni:
 un'immagine di prima legge solo `number`, e il logo torna «v19».
 
+**V225: gli esercizi di casa cambiano id** (12/11, DECISIONI 2026-11-12 (2)). Nessuna colonna nuova: tre scritture sui
+dati. Crea in `exercise_catalog` le 35 righe `own_…` copiandole da quelle `hybrx_…`, sposta `catalog_id` in
+`training_plan_exercises` e in `workout_exercise_notes`, e segna ritirate le 35 di prima, che restano. Tocca solo le
+righe con uno di quei 35 id (indici parziali di V139); su un database vuoto non fa niente. **Da guardare dopo il deploy**,
+una volta: `SELECT count(*) FROM training_plan_exercises WHERE catalog_id LIKE 'hybrx\_%'` e lo stesso su
+`workout_exercise_notes`. Un numero piccolo sopra zero sono le righe scritte dall'istanza di prima nel minuto del
+rilascio: si leggono lo stesso, e le sposta la prossima migrazione (`docs/lavoro/DA-FARE.md` §90). **Un rollback
+all'immagine di prima** non rompe niente: le righe `hybrx_…` ci sono ancora, e quell'immagine le rimette non ritirate
+all'avvio; le righe già spostate le leggerebbe senza zone e senza foto.
+
 **V224: una nota per argomento, e la domanda dopo un mese** (09/11, DECISIONI 2026-11-09 (16)). Due colonne nullabili su
 `ai_memory` (`follow_up_question`, `follow_up_at`), istantanee, e `UPDATE users SET notes_tidied_at = NULL`, una riga per
 account: il riordino delle note delle 03:40 (`NotesSaidTwice`, V219) ripassa una volta su tutti, al più 40 atleti per notte,

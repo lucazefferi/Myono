@@ -225,3 +225,4 @@ V221__the_day_of_a_session_in_the_chat.sql -1113548056
 V222__a_sport_with_its_own_name.sql -1285543654
 V223__the_day_opens_and_closes.sql -2022278526
 V224__a_note_is_one_thing_and_is_asked_about.sql 742281730
+V225__the_house_exercises_change_their_id.sql 1766719602

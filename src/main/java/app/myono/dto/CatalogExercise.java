@@ -13,8 +13,9 @@ import app.myono.model.SportType;
  * Un esercizio del catalogo (04/10, `docs/lavoro/CATALOGO-ESERCIZI.md`): una riga di
  * {@code src/main/resources/catalogo/esercizi.json}, l'unica sorgente.
  *
- * @param id          l'id della sorgente ({@code Barbell_Squat}), o {@code hybrx_…} per i nostri; non cambia mai
- * @param source      {@code free-exercise-db} o {@code hybrx}
+ * @param id          l'id della sorgente ({@code Barbell_Squat}), o {@code own_…} per i nostri ({@code hybrx_…} fino al
+ *                    12/11: quelli restano nel file, ritirati); non cambia mai
+ * @param source      {@code free-exercise-db} o {@code own}
  * @param nameIt      il nome in italiano
  * @param nameEn      il nome in inglese
  * @param aliases     i sinonimi univoci, nelle due lingue: collegano un nome scritto a mano a questo esercizio

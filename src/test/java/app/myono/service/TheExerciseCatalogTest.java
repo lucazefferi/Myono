@@ -73,6 +73,28 @@ class TheExerciseCatalogTest {
         assertThat(fresh).as("id nuovi da aggiungere a " + PUBLISHED).isEmpty();
     }
 
+    /**
+     * I 35 esercizi di casa hanno cambiato id il 12/11, da {@code hybrx_…} a {@code own_…} (Luca: <i>«Rinomina con un
+     * nome che non contiene myono»</i>, <i>«ovviamente mantieni il nome esercizio»</i>). Un id pubblicato non sparisce:
+     * quelli di prima restano nel file, ritirati, con lo stesso nome di chi ne ha preso il posto - e un ritirato non
+     * tiene per sé i suoi nomi, o il file non si leggerebbe più.
+     */
+    @Test
+    @DisplayName("gli esercizi di casa hanno l'id nuovo e il nome di prima; l'id di prima resta, ritirato, e si trova ancora")
+    void theHouseExercisesChangedIdAndKeptTheirName() {
+        List<CatalogExercise> before = CATALOG.all().stream().filter(e -> e.id().startsWith("hybrx_")).toList();
+        assertThat(before).hasSize(35).allMatch(CatalogExercise::retired);
+        for (CatalogExercise old : before) {
+            CatalogExercise now = CATALOG.find("own_" + old.id().substring("hybrx_".length())).orElseThrow();
+            assertThat(now.retired()).as(now.id()).isFalse();
+            assertThat(now.nameIt()).isEqualTo(old.nameIt());
+            assertThat(now.nameEn()).isEqualTo(old.nameEn());
+            assertThat(CATALOG.named(old.nameIt())).as("il nome porta a quello di oggi").contains(now);
+            assertThat(CATALOG.find(old.id())).as("una riga rimasta con l'id di prima si legge ancora").contains(old);
+        }
+        assertThat(CATALOG.all()).filteredOn(e -> !e.retired()).noneMatch(e -> e.id().startsWith("hybrx_"));
+    }
+
     @Test
     @DisplayName("un sinonimo porta a un esercizio solo, in tutte e due le lingue insieme")
     void anAliasLeadsToOneExercise() {
@@ -116,7 +138,10 @@ class TheExerciseCatalogTest {
         List<String> missed = new ArrayList<>();
         for (CatalogExercise exercise : CATALOG.all()) {
             for (String name : List.of(exercise.nameIt(), exercise.nameEn())) {
-                if (!CATALOG.search(name, 6).contains(exercise)) {
+                // Un ritirato non si propone: dal 12/11 il file ne ha (i 35 id di prima), e la ricerca non li da'.
+                if (exercise.retired()) {
+                    assertThat(CATALOG.search(name, 6)).as(exercise.id()).doesNotContain(exercise);
+                } else if (!CATALOG.search(name, 6).contains(exercise)) {
                     missed.add(exercise.id() + " con «" + name + "»");
                 }
             }

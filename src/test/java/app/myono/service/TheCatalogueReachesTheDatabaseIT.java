@@ -55,7 +55,7 @@ class TheCatalogueReachesTheDatabaseIT extends DatabaseIntegrationTestBase {
     @Test
     @DisplayName("tre esercizi nuovi sono tre righe scritte, due nomi corretti sono due")
     void theCountIsTheRowsWritten() {
-        List<String> ids = List.of("hybrx_it_count_a", "hybrx_it_count_b", "hybrx_it_count_c");
+        List<String> ids = List.of("own_it_count_a", "own_it_count_b", "own_it_count_c");
         try {
             ExerciseCatalogLoader three = new ExerciseCatalogLoader(ExerciseCatalog.of(List.of(
                     row(ids.get(0), "Uno", "One", false), row(ids.get(1), "Due", "Two", false),
@@ -79,7 +79,7 @@ class TheCatalogueReachesTheDatabaseIT extends DatabaseIntegrationTestBase {
     @Test
     @DisplayName("un nome cambiato si riscrive, un id che manca dal file non si ritira")
     void aRenameIsWrittenAndAMissingIdStays() {
-        String id = "hybrx_it_catalogue";
+        String id = "own_it_catalogue";
         try {
             ExerciseCatalogLoader first = new ExerciseCatalogLoader(ExerciseCatalog.of(List.of(
                     row(id, "Prova", "Test", false))), jdbc, transactions);

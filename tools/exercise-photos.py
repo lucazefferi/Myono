@@ -10,7 +10,7 @@ fissato e ne scrive due misure in WebP:
 - src/main/resources/static/img/esercizi/<id>-<n>.webp, larga 480: il foglio che si apre toccando la miniatura;
 - src/main/resources/static/img/esercizi/mini/<id>-<n>.webp, larga 256: la miniatura da 56 punti, a tre pixel per punto.
 
-Gli esercizi nostri (`hybrx_…`) non hanno foto e restano senza. Chi aggiunge al catalogo un esercizio della sorgente
+Gli esercizi nostri (`own_…`) non hanno foto e restano senza. Chi aggiunge al catalogo un esercizio della sorgente
 rilancia questo strumento: `EveryCatalogPhotoIsThereTest` è rossa finché le quattro foto non ci sono. Un file già
 scritto non si riscrive: le immagini restano in cache un anno (src/main/resources/static/CLAUDE.md), e una foto
 cambiata prende un nome nuovo.

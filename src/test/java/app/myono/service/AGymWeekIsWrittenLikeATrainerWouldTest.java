@@ -256,9 +256,9 @@ class AGymWeekIsWrittenLikeATrainerWouldTest {
                         || exercise.pattern() == Pattern.VERTICAL_PULL
                         || GymCandidates.OVERHEAD.contains(exercise.id()))
                 .noneMatch(exercise -> List.of("Snatch", "Power_Snatch", "Hang_Snatch", "Clean_and_Jerk",
-                        "Overhead_Squat", "Snatch_Balance", "hybrx_thruster", "hybrx_devil_press",
-                        "hybrx_dumbbell_snatch", "hybrx_dumbbell_clean_to_overhead", "hybrx_american_swing",
-                        "hybrx_overhead_walking_lunge", "hybrx_toes_to_bar").contains(exercise.id()));
+                        "Overhead_Squat", "Snatch_Balance", "own_thruster", "own_devil_press",
+                        "own_dumbbell_snatch", "own_dumbbell_clean_to_overhead", "own_american_swing",
+                        "own_overhead_walking_lunge", "own_toes_to_bar").contains(exercise.id()));
     }
 
     /**
@@ -286,7 +286,7 @@ class AGymWeekIsWrittenLikeATrainerWouldTest {
                 Set.of(), false, false, Set.of(), true, Set.of(), Set.of());
         assertThat(CANDIDATES.forSlot(new GymSkeleton.Slot(Pattern.CONDITIONING, CatalogExercise.Role.ACCESSORY, null, 3,
                 "10-12", 60, false), atHome, Set.of())).extracting(CatalogExercise::id)
-                .as("il burpee resta, anche con la spalla da proteggere").contains("hybrx_burpee");
+                .as("il burpee resta, anche con la spalla da proteggere").contains("own_burpee");
     }
 
     /** Le regole della settimana: lo stesso esercizio non torna in due giorni, e ogni schema principale due volte. */

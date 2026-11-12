@@ -1003,8 +1003,8 @@
    "dose": "REPS"
   },
   {
-   "id": "hybrx_nordic_curl",
-   "source": "hybrx",
+   "id": "own_nordic_curl",
+   "source": "own",
    "nameIt": "Nordic curl",
    "nameEn": "Nordic hamstring curl",
    "aliases": [
@@ -1424,8 +1424,8 @@
    "dose": "METRES"
   },
   {
-   "id": "hybrx_bulgarian_split_squat",
-   "source": "hybrx",
+   "id": "own_bulgarian_split_squat",
+   "source": "own",
    "nameIt": "Bulgarian split squat",
    "nameEn": "Bulgarian split squat",
    "aliases": [
@@ -1466,8 +1466,8 @@
    "dose": "REPS"
   },
   {
-   "id": "hybrx_sandbag_lunge",
-   "source": "hybrx",
+   "id": "own_sandbag_lunge",
+   "source": "own",
    "nameIt": "Affondi con sandbag",
    "nameEn": "Sandbag lunge",
    "aliases": [
@@ -1506,8 +1506,8 @@
    "dose": "REPS"
   },
   {
-   "id": "hybrx_lateral_lunge",
-   "source": "hybrx",
+   "id": "own_lateral_lunge",
+   "source": "own",
    "nameIt": "Affondo laterale",
    "nameEn": "Lateral lunge",
    "aliases": [
@@ -1546,8 +1546,8 @@
    "dose": "REPS"
   },
   {
-   "id": "hybrx_step_down",
-   "source": "hybrx",
+   "id": "own_step_down",
+   "source": "own",
    "nameIt": "Step-down",
    "nameEn": "Step-down",
    "aliases": [
@@ -1583,8 +1583,8 @@
    "dose": "REPS"
   },
   {
-   "id": "hybrx_pistol_squat",
-   "source": "hybrx",
+   "id": "own_pistol_squat",
+   "source": "own",
    "nameIt": "Pistol squat",
    "nameEn": "Pistol squat",
    "aliases": [
@@ -1623,8 +1623,8 @@
    "dose": "REPS"
   },
   {
-   "id": "hybrx_overhead_walking_lunge",
-   "source": "hybrx",
+   "id": "own_overhead_walking_lunge",
+   "source": "own",
    "nameIt": "Affondi camminati con peso sopra la testa",
    "nameEn": "Overhead walking lunge",
    "aliases": [
@@ -1975,8 +1975,8 @@
    "dose": "REPS"
   },
   {
-   "id": "hybrx_tibialis_raise",
-   "source": "hybrx",
+   "id": "own_tibialis_raise",
+   "source": "own",
    "nameIt": "Tibial raise",
    "nameEn": "Tibialis raise",
    "aliases": [
@@ -2993,8 +2993,8 @@
    "dose": "REPS"
   },
   {
-   "id": "hybrx_pike_push_up",
-   "source": "hybrx",
+   "id": "own_pike_push_up",
+   "source": "own",
    "nameIt": "Piegamenti a V",
    "nameEn": "Pike push-up",
    "aliases": [
@@ -3111,8 +3111,8 @@
    "dose": "REPS"
   },
   {
-   "id": "hybrx_wall_walk",
-   "source": "hybrx",
+   "id": "own_wall_walk",
+   "source": "own",
    "nameIt": "Wall walk",
    "nameEn": "Wall walk",
    "aliases": [
@@ -3148,8 +3148,8 @@
    "dose": "REPS"
   },
   {
-   "id": "hybrx_handstand_walk",
-   "source": "hybrx",
+   "id": "own_handstand_walk",
+   "source": "own",
    "nameIt": "Camminata in verticale",
    "nameEn": "Handstand walk",
    "aliases": [
@@ -3650,8 +3650,8 @@
    "dose": "REPS"
   },
   {
-   "id": "hybrx_prone_ytw",
-   "source": "hybrx",
+   "id": "own_prone_ytw",
+   "source": "own",
    "nameIt": "Y-T-W a terra",
    "nameEn": "Prone Y-T-W raise",
    "aliases": [
@@ -4413,8 +4413,8 @@
    "dose": "REPS"
   },
   {
-   "id": "hybrx_kipping_pull_up",
-   "source": "hybrx",
+   "id": "own_kipping_pull_up",
+   "source": "own",
    "nameIt": "Trazioni kipping",
    "nameEn": "Kipping pull-up",
    "aliases": [
@@ -4452,8 +4452,8 @@
    "dose": "REPS"
   },
   {
-   "id": "hybrx_chest_to_bar",
-   "source": "hybrx",
+   "id": "own_chest_to_bar",
+   "source": "own",
    "nameIt": "Trazioni petto alla sbarra",
    "nameEn": "Chest-to-bar pull-up",
    "aliases": [
@@ -4490,8 +4490,8 @@
    "dose": "REPS"
   },
   {
-   "id": "hybrx_bar_muscle_up",
-   "source": "hybrx",
+   "id": "own_bar_muscle_up",
+   "source": "own",
    "nameIt": "Muscle-up alla sbarra",
    "nameEn": "Bar muscle-up",
    "aliases": [
@@ -5532,8 +5532,8 @@
    "dose": "REPS"
   },
   {
-   "id": "hybrx_side_plank",
-   "source": "hybrx",
+   "id": "own_side_plank",
+   "source": "own",
    "nameIt": "Plank laterale",
    "nameEn": "Side plank",
    "aliases": [
@@ -5574,8 +5574,8 @@
    "dose": "SECONDS"
   },
   {
-   "id": "hybrx_hollow_hold",
-   "source": "hybrx",
+   "id": "own_hollow_hold",
+   "source": "own",
    "nameIt": "Hollow hold",
    "nameEn": "Hollow body hold",
    "aliases": [
@@ -5607,8 +5607,8 @@
    "dose": "SECONDS"
   },
   {
-   "id": "hybrx_copenhagen_plank",
-   "source": "hybrx",
+   "id": "own_copenhagen_plank",
+   "source": "own",
    "nameIt": "Copenhagen plank",
    "nameEn": "Copenhagen plank",
    "aliases": [
@@ -5643,8 +5643,8 @@
    "dose": "SECONDS"
   },
   {
-   "id": "hybrx_bird_dog",
-   "source": "hybrx",
+   "id": "own_bird_dog",
+   "source": "own",
    "nameIt": "Bird dog",
    "nameEn": "Bird dog",
    "aliases": [
@@ -5715,8 +5715,8 @@
    "dose": "REPS"
   },
   {
-   "id": "hybrx_toes_to_bar",
-   "source": "hybrx",
+   "id": "own_toes_to_bar",
+   "source": "own",
    "nameIt": "Toes to bar",
    "nameEn": "Toes to bar",
    "aliases": [
@@ -5753,8 +5753,8 @@
    "dose": "REPS"
   },
   {
-   "id": "hybrx_ghd_sit_up",
-   "source": "hybrx",
+   "id": "own_ghd_sit_up",
+   "source": "own",
    "nameIt": "Sit-up alla GHD",
    "nameEn": "GHD sit-up",
    "aliases": [
@@ -5876,8 +5876,8 @@
    "dose": "REPS"
   },
   {
-   "id": "hybrx_dead_hang",
-   "source": "hybrx",
+   "id": "own_dead_hang",
+   "source": "own",
    "nameIt": "Sospensione alla sbarra",
    "nameEn": "Dead hang",
    "aliases": [
@@ -6339,8 +6339,8 @@
    "dose": "REPS"
   },
   {
-   "id": "hybrx_sandbag_shouldering",
-   "source": "hybrx",
+   "id": "own_sandbag_shouldering",
+   "source": "own",
    "nameIt": "Sandbag alla spalla",
    "nameEn": "Sandbag to shoulder",
    "aliases": [
@@ -6707,8 +6707,8 @@
    "dose": "REPS"
   },
   {
-   "id": "hybrx_thruster",
-   "source": "hybrx",
+   "id": "own_thruster",
+   "source": "own",
    "nameIt": "Thruster con bilanciere",
    "nameEn": "Barbell thruster",
    "aliases": [
@@ -6747,8 +6747,8 @@
    "dose": "REPS"
   },
   {
-   "id": "hybrx_sumo_deadlift_high_pull",
-   "source": "hybrx",
+   "id": "own_sumo_deadlift_high_pull",
+   "source": "own",
    "nameIt": "Stacco sumo con tirata alta",
    "nameEn": "Sumo deadlift high pull",
    "aliases": [
@@ -6787,8 +6787,8 @@
    "dose": "REPS"
   },
   {
-   "id": "hybrx_devil_press",
-   "source": "hybrx",
+   "id": "own_devil_press",
+   "source": "own",
    "nameIt": "Devil press",
    "nameEn": "Devil press",
    "aliases": [
@@ -6827,8 +6827,8 @@
    "dose": "REPS"
   },
   {
-   "id": "hybrx_dumbbell_snatch",
-   "source": "hybrx",
+   "id": "own_dumbbell_snatch",
+   "source": "own",
    "nameIt": "Strappo con manubrio",
    "nameEn": "Dumbbell snatch",
    "aliases": [
@@ -6867,8 +6867,8 @@
    "dose": "REPS"
   },
   {
-   "id": "hybrx_dumbbell_clean_to_overhead",
-   "source": "hybrx",
+   "id": "own_dumbbell_clean_to_overhead",
+   "source": "own",
    "nameIt": "Girata e spinta con manubrio",
    "nameEn": "Dumbbell clean to overhead",
    "aliases": [
@@ -6907,8 +6907,8 @@
    "dose": "REPS"
   },
   {
-   "id": "hybrx_american_swing",
-   "source": "hybrx",
+   "id": "own_american_swing",
+   "source": "own",
    "nameIt": "Swing americano",
    "nameEn": "American kettlebell swing",
    "aliases": [
@@ -7214,8 +7214,8 @@
    "dose": "SECONDS"
   },
   {
-   "id": "hybrx_wall_ball",
-   "source": "hybrx",
+   "id": "own_wall_ball",
+   "source": "own",
    "nameIt": "Wall ball",
    "nameEn": "Wall ball",
    "aliases": [
@@ -7252,8 +7252,8 @@
    "dose": "REPS"
   },
   {
-   "id": "hybrx_burpee",
-   "source": "hybrx",
+   "id": "own_burpee",
+   "source": "own",
    "nameIt": "Burpee",
    "nameEn": "Burpee",
    "aliases": [
@@ -7294,8 +7294,8 @@
    "dose": "REPS"
   },
   {
-   "id": "hybrx_burpee_broad_jump",
-   "source": "hybrx",
+   "id": "own_burpee_broad_jump",
+   "source": "own",
    "nameIt": "Burpee con salto in lungo",
    "nameEn": "Burpee broad jump",
    "aliases": [
@@ -7332,8 +7332,8 @@
    "dose": "REPS"
   },
   {
-   "id": "hybrx_skierg",
-   "source": "hybrx",
+   "id": "own_skierg",
+   "source": "own",
    "nameIt": "SkiErg",
    "nameEn": "SkiErg",
    "aliases": [
@@ -7371,8 +7371,8 @@
    "dose": "SECONDS"
   },
   {
-   "id": "hybrx_sled_pull",
-   "source": "hybrx",
+   "id": "own_sled_pull",
+   "source": "own",
    "nameIt": "Traino della slitta con la fune",
    "nameEn": "Sled pull (rope)",
    "aliases": [
@@ -7488,6 +7488,1396 @@
    "dose": "SECONDS"
   },
   {
+   "id": "own_double_under",
+   "source": "own",
+   "nameIt": "Double under",
+   "nameEn": "Double under",
+   "aliases": [
+    "double unders",
+    "doppio salto della corda",
+    "doppi con la corda"
+   ],
+   "searchWords": [
+    "corda",
+    "cardio",
+    "crossfit"
+   ],
+   "pattern": "CONDITIONING",
+   "equipment": "OTHER",
+   "level": "INTERMEDIATE",
+   "role": "ACCESSORY",
+   "technique": 2,
+   "unilateral": false,
+   "load": "CONDITIONING",
+   "minPlace": "BASIC_GYM",
+   "serves": [
+    "CROSSFIT"
+   ],
+   "primaryMuscles": [
+    "CALVES"
+   ],
+   "secondaryMuscles": [
+    "QUADRICEPS",
+    "SHOULDERS",
+    "FOREARMS"
+   ],
+   "cueIt": "Un salto un po' più alto del solito e polsi veloci: la corda passa due volte sotto i piedi a ogni salto.",
+   "cueEn": "Jump a little higher than usual with fast wrists: the rope passes under your feet twice on every jump.",
+   "dose": "REPS"
+  },
+  {
+   "id": "hybrx_nordic_curl",
+   "source": "hybrx",
+   "nameIt": "Nordic curl",
+   "nameEn": "Nordic hamstring curl",
+   "aliases": [
+    "nordic hamstring",
+    "nordic hamstring curls"
+   ],
+   "searchWords": [
+    "femorali",
+    "corpo libero"
+   ],
+   "pattern": "HINGE",
+   "equipment": "BODY_ONLY",
+   "level": "INTERMEDIATE",
+   "role": "ACCESSORY",
+   "technique": 3,
+   "unilateral": false,
+   "load": "LIGHT_LEGS",
+   "minPlace": "BODYWEIGHT",
+   "serves": [
+    "RUNNING",
+    "TRAIL",
+    "OCR"
+   ],
+   "primaryMuscles": [
+    "HAMSTRINGS"
+   ],
+   "secondaryMuscles": [
+    "GLUTES",
+    "CALVES"
+   ],
+   "cueIt": "In ginocchio con i talloni bloccati, scendi in avanti il più lentamente possibile con il busto dritto, poi aiutati con le mani per tornare.",
+   "cueEn": "Kneeling with your heels anchored, lower forward as slowly as you can with a straight body, then push back up with your hands.",
+   "dose": "REPS",
+   "retired": true
+  },
+  {
+   "id": "hybrx_bulgarian_split_squat",
+   "source": "hybrx",
+   "nameIt": "Bulgarian split squat",
+   "nameEn": "Bulgarian split squat",
+   "aliases": [
+    "bulgarian",
+    "squat bulgaro",
+    "affondi bulgari",
+    "rear foot elevated split squat"
+   ],
+   "searchWords": [
+    "split",
+    "affondi"
+   ],
+   "pattern": "SINGLE_LEG",
+   "equipment": "DUMBBELL",
+   "level": "BEGINNER",
+   "role": "ASSISTANCE",
+   "technique": 2,
+   "unilateral": true,
+   "load": "HEAVY_LEGS",
+   "minPlace": "HOME_DUMBBELLS",
+   "serves": [
+    "RUNNING",
+    "TRAIL",
+    "CYCLING",
+    "HYROX",
+    "OCR"
+   ],
+   "primaryMuscles": [
+    "QUADRICEPS"
+   ],
+   "secondaryMuscles": [
+    "GLUTES",
+    "HAMSTRINGS",
+    "CALVES"
+   ],
+   "cueIt": "Piede dietro sulla panca: scendi in verticale sulla gamba davanti e risali spingendo con il tallone.",
+   "cueEn": "Back foot on the bench: lower straight down on the front leg and drive up through the heel.",
+   "dose": "REPS",
+   "retired": true
+  },
+  {
+   "id": "hybrx_sandbag_lunge",
+   "source": "hybrx",
+   "nameIt": "Affondi con sandbag",
+   "nameEn": "Sandbag lunge",
+   "aliases": [
+    "sandbag lunges",
+    "affondi sandbag"
+   ],
+   "searchWords": [
+    "affondi",
+    "hyrox",
+    "sandbag"
+   ],
+   "pattern": "SINGLE_LEG",
+   "equipment": "OTHER",
+   "level": "BEGINNER",
+   "role": "ASSISTANCE",
+   "technique": 1,
+   "unilateral": true,
+   "load": "HEAVY_LEGS",
+   "minPlace": "FULL_GYM",
+   "serves": [
+    "HYROX",
+    "OCR"
+   ],
+   "primaryMuscles": [
+    "QUADRICEPS"
+   ],
+   "secondaryMuscles": [
+    "GLUTES",
+    "HAMSTRINGS",
+    "CALVES",
+    "ABDOMINALS",
+    "TRAPS"
+   ],
+   "cueIt": "Sandbag sulle spalle, affondo dopo affondo con il ginocchio dietro che sfiora il pavimento e il busto dritto.",
+   "cueEn": "Sandbag on your shoulders, lunge after lunge with the back knee brushing the floor and your torso upright.",
+   "dose": "REPS",
+   "retired": true
+  },
+  {
+   "id": "hybrx_lateral_lunge",
+   "source": "hybrx",
+   "nameIt": "Affondo laterale",
+   "nameEn": "Lateral lunge",
+   "aliases": [
+    "affondi laterali",
+    "side lunge"
+   ],
+   "searchWords": [
+    "affondi",
+    "corpo libero"
+   ],
+   "pattern": "SINGLE_LEG",
+   "equipment": "BODY_ONLY",
+   "level": "BEGINNER",
+   "role": "ASSISTANCE",
+   "technique": 1,
+   "unilateral": true,
+   "load": "LIGHT_LEGS",
+   "minPlace": "BODYWEIGHT",
+   "serves": [
+    "RUNNING",
+    "TRAIL",
+    "WALKING",
+    "HIKING",
+    "OCR"
+   ],
+   "primaryMuscles": [
+    "QUADRICEPS",
+    "ADDUCTORS"
+   ],
+   "secondaryMuscles": [
+    "GLUTES",
+    "HAMSTRINGS"
+   ],
+   "cueIt": "Passo laterale ampio, scendi sulla gamba piegata tenendo l'altra tesa, poi torna al centro spingendo.",
+   "cueEn": "Take a wide step to the side, sit down on the bent leg with the other straight, then push back to the middle.",
+   "dose": "REPS",
+   "retired": true
+  },
+  {
+   "id": "hybrx_step_down",
+   "source": "hybrx",
+   "nameIt": "Step-down",
+   "nameEn": "Step-down",
+   "aliases": [
+    "step down",
+    "discesa dal gradino"
+   ],
+   "searchWords": [
+    "gradino",
+    "ginocchio",
+    "una gamba"
+   ],
+   "pattern": "SINGLE_LEG",
+   "equipment": "BODY_ONLY",
+   "level": "BEGINNER",
+   "role": "ACCESSORY",
+   "technique": 1,
+   "unilateral": true,
+   "load": "LIGHT_LEGS",
+   "minPlace": "BODYWEIGHT",
+   "serves": [
+    "HYROX",
+    "RUNNING",
+    "TRAIL"
+   ],
+   "primaryMuscles": [
+    "QUADRICEPS"
+   ],
+   "secondaryMuscles": [
+    "GLUTES"
+   ],
+   "cueIt": "In piedi su un gradino, scendi lentamente con una gamba fino a sfiorare terra col tallone, ginocchio in linea col piede, e risali.",
+   "cueEn": "Stand on a step and slowly lower one leg until the heel brushes the floor, knee in line with the foot, then stand back up.",
+   "dose": "REPS",
+   "retired": true
+  },
+  {
+   "id": "hybrx_pistol_squat",
+   "source": "hybrx",
+   "nameIt": "Pistol squat",
+   "nameEn": "Pistol squat",
+   "aliases": [
+    "pistol",
+    "squat a una gamba",
+    "squat monopodalico"
+   ],
+   "searchWords": [
+    "squat",
+    "una gamba",
+    "crossfit"
+   ],
+   "pattern": "SINGLE_LEG",
+   "equipment": "BODY_ONLY",
+   "level": "EXPERT",
+   "role": "ASSISTANCE",
+   "technique": 3,
+   "unilateral": true,
+   "load": "HEAVY_LEGS",
+   "minPlace": "BODYWEIGHT",
+   "serves": [
+    "CROSSFIT",
+    "OCR"
+   ],
+   "primaryMuscles": [
+    "QUADRICEPS"
+   ],
+   "secondaryMuscles": [
+    "GLUTES",
+    "HAMSTRINGS",
+    "CALVES",
+    "ABDOMINALS"
+   ],
+   "cueIt": "Su una gamba, l'altra tesa in avanti: scendi in squat completo col tallone a terra e risali senza appoggiare l'altra gamba.",
+   "cueEn": "On one leg, the other straight in front: squat all the way down with your heel down and stand up without touching the other foot down.",
+   "dose": "REPS",
+   "retired": true
+  },
+  {
+   "id": "hybrx_overhead_walking_lunge",
+   "source": "hybrx",
+   "nameIt": "Affondi camminati con peso sopra la testa",
+   "nameEn": "Overhead walking lunge",
+   "aliases": [
+    "overhead walking lunge",
+    "overhead lunge",
+    "affondi overhead"
+   ],
+   "searchWords": [
+    "affondi",
+    "spalle",
+    "crossfit"
+   ],
+   "pattern": "SINGLE_LEG",
+   "equipment": "OTHER",
+   "level": "INTERMEDIATE",
+   "role": "ASSISTANCE",
+   "technique": 2,
+   "unilateral": true,
+   "load": "HEAVY_LEGS",
+   "minPlace": "BASIC_GYM",
+   "serves": [
+    "CROSSFIT"
+   ],
+   "primaryMuscles": [
+    "QUADRICEPS"
+   ],
+   "secondaryMuscles": [
+    "GLUTES",
+    "HAMSTRINGS",
+    "SHOULDERS",
+    "ABDOMINALS",
+    "TRICEPS"
+   ],
+   "cueIt": "Disco, manubrio o bilanciere a braccia tese sopra la testa: affondi camminando, ginocchio dietro a sfiorare terra, busto dritto.",
+   "cueEn": "Plate, dumbbell or bar locked out overhead: walking lunges, back knee brushing the floor, torso upright.",
+   "dose": "REPS",
+   "retired": true
+  },
+  {
+   "id": "hybrx_tibialis_raise",
+   "source": "hybrx",
+   "nameIt": "Tibial raise",
+   "nameEn": "Tibialis raise",
+   "aliases": [
+    "tibialis raise",
+    "tibiali",
+    "sollevamento delle punte"
+   ],
+   "searchWords": [
+    "tibiali",
+    "corsa"
+   ],
+   "pattern": "CALVES",
+   "equipment": "BODY_ONLY",
+   "level": "BEGINNER",
+   "role": "ACCESSORY",
+   "technique": 1,
+   "unilateral": false,
+   "load": "LIGHT_LEGS",
+   "minPlace": "BODYWEIGHT",
+   "serves": [
+    "RUNNING",
+    "TRAIL",
+    "HIKING"
+   ],
+   "primaryMuscles": [
+    "TIBIALIS"
+   ],
+   "secondaryMuscles": [],
+   "cueIt": "Schiena al muro e talloni avanti: solleva le punte dei piedi il più possibile e scendi piano.",
+   "cueEn": "Back against a wall, heels forward: lift your toes as high as you can and lower slowly.",
+   "dose": "REPS",
+   "retired": true
+  },
+  {
+   "id": "hybrx_pike_push_up",
+   "source": "hybrx",
+   "nameIt": "Piegamenti a V",
+   "nameEn": "Pike push-up",
+   "aliases": [
+    "pike push up",
+    "pike pushup",
+    "piegamenti pike"
+   ],
+   "searchWords": [
+    "spalle",
+    "piegamenti",
+    "corpo libero"
+   ],
+   "pattern": "VERTICAL_PUSH",
+   "equipment": "BODY_ONLY",
+   "level": "BEGINNER",
+   "role": "ASSISTANCE",
+   "technique": 2,
+   "unilateral": false,
+   "load": "UPPER",
+   "minPlace": "BODYWEIGHT",
+   "serves": [
+    "SWIMMING",
+    "OCR",
+    "CROSSFIT"
+   ],
+   "primaryMuscles": [
+    "SHOULDERS"
+   ],
+   "secondaryMuscles": [
+    "TRICEPS",
+    "CHEST"
+   ],
+   "cueIt": "Bacino alto e corpo a V rovesciata: piega i gomiti portando la testa verso il pavimento davanti alle mani, poi spingi su.",
+   "cueEn": "Hips high in an upside-down V: bend your elbows bringing your head towards the floor in front of your hands, then push up.",
+   "dose": "REPS",
+   "retired": true
+  },
+  {
+   "id": "hybrx_wall_walk",
+   "source": "hybrx",
+   "nameIt": "Wall walk",
+   "nameEn": "Wall walk",
+   "aliases": [
+    "wall walks",
+    "camminata al muro"
+   ],
+   "searchWords": [
+    "verticale",
+    "spalle",
+    "crossfit"
+   ],
+   "pattern": "VERTICAL_PUSH",
+   "equipment": "BODY_ONLY",
+   "level": "INTERMEDIATE",
+   "role": "ACCESSORY",
+   "technique": 2,
+   "unilateral": false,
+   "load": "UPPER",
+   "minPlace": "BODYWEIGHT",
+   "serves": [
+    "CROSSFIT"
+   ],
+   "primaryMuscles": [
+    "SHOULDERS"
+   ],
+   "secondaryMuscles": [
+    "TRICEPS",
+    "ABDOMINALS",
+    "CHEST"
+   ],
+   "cueIt": "Prono con i piedi al muro, sali con i piedi sul muro e avvicina le mani finché il naso lo sfiora; torna giù allo stesso modo.",
+   "cueEn": "Face down with your feet at the wall, walk your feet up and your hands in until your nose nearly touches it; walk back down.",
+   "dose": "REPS",
+   "retired": true
+  },
+  {
+   "id": "hybrx_handstand_walk",
+   "source": "hybrx",
+   "nameIt": "Camminata in verticale",
+   "nameEn": "Handstand walk",
+   "aliases": [
+    "handstand walk",
+    "hsw",
+    "camminata sulle mani"
+   ],
+   "searchWords": [
+    "verticale",
+    "ginnastica",
+    "crossfit"
+   ],
+   "pattern": "VERTICAL_PUSH",
+   "equipment": "BODY_ONLY",
+   "level": "EXPERT",
+   "role": "ACCESSORY",
+   "technique": 3,
+   "unilateral": false,
+   "load": "UPPER",
+   "minPlace": "BODYWEIGHT",
+   "serves": [
+    "CROSSFIT"
+   ],
+   "primaryMuscles": [
+    "SHOULDERS"
+   ],
+   "secondaryMuscles": [
+    "TRICEPS",
+    "ABDOMINALS",
+    "TRAPS",
+    "FOREARMS"
+   ],
+   "cueIt": "In verticale libera, corpo contratto e spalle aperte: avanza a piccoli passi di mano mantenendo il bacino sopra le spalle.",
+   "cueEn": "In a free handstand, body tight and shoulders open: move forward in small hand steps keeping your hips over your shoulders.",
+   "dose": "METRES",
+   "retired": true
+  },
+  {
+   "id": "hybrx_prone_ytw",
+   "source": "hybrx",
+   "nameIt": "Y-T-W a terra",
+   "nameEn": "Prone Y-T-W raise",
+   "aliases": [
+    "ytw",
+    "y t w",
+    "alzate y t w"
+   ],
+   "searchWords": [
+    "spalle",
+    "scapole",
+    "dorso",
+    "corpo libero"
+   ],
+   "pattern": "SHOULDER_ISOLATION",
+   "equipment": "BODY_ONLY",
+   "level": "BEGINNER",
+   "role": "ACCESSORY",
+   "technique": 1,
+   "unilateral": false,
+   "load": "UPPER",
+   "minPlace": "BODYWEIGHT",
+   "serves": [
+    "SWIMMING",
+    "RUNNING",
+    "TRAIL"
+   ],
+   "primaryMuscles": [
+    "SHOULDERS"
+   ],
+   "secondaryMuscles": [
+    "MIDDLE_BACK",
+    "TRAPS"
+   ],
+   "cueIt": "A pancia in giù, solleva le braccia tese a Y, poi a T, poi a W stringendo le scapole, senza alzare il petto.",
+   "cueEn": "Face down, lift your straight arms into a Y, then a T, then a W, squeezing your shoulder blades without lifting your chest.",
+   "dose": "REPS",
+   "retired": true
+  },
+  {
+   "id": "hybrx_kipping_pull_up",
+   "source": "hybrx",
+   "nameIt": "Trazioni kipping",
+   "nameEn": "Kipping pull-up",
+   "aliases": [
+    "kipping pull up",
+    "butterfly pull up",
+    "trazioni butterfly"
+   ],
+   "searchWords": [
+    "trazioni",
+    "sbarra",
+    "crossfit"
+   ],
+   "pattern": "VERTICAL_PULL",
+   "equipment": "BODY_ONLY",
+   "level": "INTERMEDIATE",
+   "role": "ASSISTANCE",
+   "technique": 3,
+   "unilateral": false,
+   "load": "UPPER",
+   "minPlace": "BASIC_GYM",
+   "serves": [
+    "CROSSFIT"
+   ],
+   "primaryMuscles": [
+    "LATS"
+   ],
+   "secondaryMuscles": [
+    "BICEPS",
+    "MIDDLE_BACK",
+    "ABDOMINALS",
+    "SHOULDERS"
+   ],
+   "cueIt": "Dondola alla sbarra alternando arco e posizione raccolta, e usa la spinta dell'anca per portare il mento sopra la sbarra.",
+   "cueEn": "Swing on the bar between arch and hollow, and use the hip drive to bring your chin over the bar.",
+   "dose": "REPS",
+   "retired": true
+  },
+  {
+   "id": "hybrx_chest_to_bar",
+   "source": "hybrx",
+   "nameIt": "Trazioni petto alla sbarra",
+   "nameEn": "Chest-to-bar pull-up",
+   "aliases": [
+    "chest to bar",
+    "c2b",
+    "ctb"
+   ],
+   "searchWords": [
+    "trazioni",
+    "sbarra",
+    "crossfit"
+   ],
+   "pattern": "VERTICAL_PULL",
+   "equipment": "BODY_ONLY",
+   "level": "INTERMEDIATE",
+   "role": "ASSISTANCE",
+   "technique": 3,
+   "unilateral": false,
+   "load": "UPPER",
+   "minPlace": "BASIC_GYM",
+   "serves": [
+    "CROSSFIT"
+   ],
+   "primaryMuscles": [
+    "LATS"
+   ],
+   "secondaryMuscles": [
+    "BICEPS",
+    "MIDDLE_BACK",
+    "SHOULDERS"
+   ],
+   "cueIt": "Trazione completa, con o senza kipping, finché il petto tocca la sbarra sotto la clavicola; torna giù a braccia tese.",
+   "cueEn": "A full pull-up, strict or kipping, until your chest touches the bar below the collarbone; return to straight arms.",
+   "dose": "REPS",
+   "retired": true
+  },
+  {
+   "id": "hybrx_bar_muscle_up",
+   "source": "hybrx",
+   "nameIt": "Muscle-up alla sbarra",
+   "nameEn": "Bar muscle-up",
+   "aliases": [
+    "bar muscle up",
+    "bmu",
+    "muscle up sbarra"
+   ],
+   "searchWords": [
+    "sbarra",
+    "ginnastica",
+    "crossfit"
+   ],
+   "pattern": "VERTICAL_PULL",
+   "equipment": "BODY_ONLY",
+   "level": "EXPERT",
+   "role": "ASSISTANCE",
+   "technique": 3,
+   "unilateral": false,
+   "load": "UPPER",
+   "minPlace": "BASIC_GYM",
+   "serves": [
+    "CROSSFIT"
+   ],
+   "primaryMuscles": [
+    "LATS"
+   ],
+   "secondaryMuscles": [
+    "TRICEPS",
+    "CHEST",
+    "SHOULDERS",
+    "BICEPS",
+    "ABDOMINALS"
+   ],
+   "cueIt": "Dal dondolo alla sbarra tira con forza verso l'anca, porta il busto sopra la sbarra e spingi fino a braccia tese.",
+   "cueEn": "From a swing on the bar, pull hard towards your hips, bring your torso over the bar and press to straight arms.",
+   "dose": "REPS",
+   "retired": true
+  },
+  {
+   "id": "hybrx_side_plank",
+   "source": "hybrx",
+   "nameIt": "Plank laterale",
+   "nameEn": "Side plank",
+   "aliases": [
+    "plank sul fianco"
+   ],
+   "searchWords": [
+    "core",
+    "plank",
+    "obliqui",
+    "corpo libero"
+   ],
+   "pattern": "CORE",
+   "equipment": "BODY_ONLY",
+   "level": "BEGINNER",
+   "role": "ACCESSORY",
+   "technique": 1,
+   "unilateral": true,
+   "load": "CORE",
+   "minPlace": "BODYWEIGHT",
+   "serves": [
+    "RUNNING",
+    "TRAIL",
+    "SWIMMING",
+    "WALKING",
+    "HIKING",
+    "HYROX",
+    "OCR"
+   ],
+   "primaryMuscles": [
+    "ABDOMINALS"
+   ],
+   "secondaryMuscles": [
+    "ABDUCTORS",
+    "GLUTES"
+   ],
+   "cueIt": "Sul fianco su un avambraccio, corpo dritto e bacino alto: tieni senza farlo cadere, poi cambia lato.",
+   "cueEn": "On your side on one forearm, body straight and hips up: hold without sagging, then switch sides.",
+   "dose": "SECONDS",
+   "retired": true
+  },
+  {
+   "id": "hybrx_hollow_hold",
+   "source": "hybrx",
+   "nameIt": "Hollow hold",
+   "nameEn": "Hollow body hold",
+   "aliases": [
+    "hollow body",
+    "tenuta a barchetta"
+   ],
+   "searchWords": [
+    "core",
+    "corpo libero"
+   ],
+   "pattern": "CORE",
+   "equipment": "BODY_ONLY",
+   "level": "BEGINNER",
+   "role": "ACCESSORY",
+   "technique": 2,
+   "unilateral": false,
+   "load": "CORE",
+   "minPlace": "BODYWEIGHT",
+   "serves": [
+    "SWIMMING",
+    "CROSSFIT"
+   ],
+   "primaryMuscles": [
+    "ABDOMINALS"
+   ],
+   "secondaryMuscles": [],
+   "cueIt": "A pancia in su, schiena bassa a terra, braccia e gambe tese sollevate: tieni la posizione respirando.",
+   "cueEn": "On your back, lower back pressed down, arms and legs straight and lifted: hold while breathing.",
+   "dose": "SECONDS",
+   "retired": true
+  },
+  {
+   "id": "hybrx_copenhagen_plank",
+   "source": "hybrx",
+   "nameIt": "Copenhagen plank",
+   "nameEn": "Copenhagen plank",
+   "aliases": [
+    "copenhagen",
+    "plank adduttori"
+   ],
+   "searchWords": [
+    "core",
+    "adduttori"
+   ],
+   "pattern": "CORE",
+   "equipment": "BODY_ONLY",
+   "level": "INTERMEDIATE",
+   "role": "ACCESSORY",
+   "technique": 2,
+   "unilateral": true,
+   "load": "CORE",
+   "minPlace": "BODYWEIGHT",
+   "serves": [
+    "RUNNING",
+    "TRAIL",
+    "OCR"
+   ],
+   "primaryMuscles": [
+    "ADDUCTORS"
+   ],
+   "secondaryMuscles": [
+    "ABDOMINALS"
+   ],
+   "cueIt": "Plank laterale con il piede di sopra sulla panca e l'altra gamba sotto: tieni il bacino alto, poi cambia lato.",
+   "cueEn": "Side plank with your top foot on the bench and the other leg underneath: keep your hips up, then switch sides.",
+   "dose": "SECONDS",
+   "retired": true
+  },
+  {
+   "id": "hybrx_bird_dog",
+   "source": "hybrx",
+   "nameIt": "Bird dog",
+   "nameEn": "Bird dog",
+   "aliases": [
+    "quadrupedia alternata"
+   ],
+   "searchWords": [
+    "core",
+    "corpo libero"
+   ],
+   "pattern": "CORE",
+   "equipment": "BODY_ONLY",
+   "level": "BEGINNER",
+   "role": "ACCESSORY",
+   "technique": 1,
+   "unilateral": true,
+   "load": "CORE",
+   "minPlace": "BODYWEIGHT",
+   "serves": [
+    "RUNNING",
+    "TRAIL",
+    "SWIMMING",
+    "WALKING",
+    "HIKING"
+   ],
+   "primaryMuscles": [
+    "LOWER_BACK"
+   ],
+   "secondaryMuscles": [
+    "ABDOMINALS",
+    "GLUTES"
+   ],
+   "cueIt": "A quattro zampe, allunga un braccio e la gamba opposta senza ruotare il bacino, poi cambia lato.",
+   "cueEn": "On all fours, reach one arm and the opposite leg out without rotating your hips, then switch sides.",
+   "dose": "REPS",
+   "retired": true
+  },
+  {
+   "id": "hybrx_toes_to_bar",
+   "source": "hybrx",
+   "nameIt": "Toes to bar",
+   "nameEn": "Toes to bar",
+   "aliases": [
+    "t2b",
+    "ttb",
+    "piedi alla sbarra"
+   ],
+   "searchWords": [
+    "addome",
+    "sbarra",
+    "crossfit"
+   ],
+   "pattern": "CORE",
+   "equipment": "BODY_ONLY",
+   "level": "INTERMEDIATE",
+   "role": "ACCESSORY",
+   "technique": 2,
+   "unilateral": false,
+   "load": "CORE",
+   "minPlace": "BASIC_GYM",
+   "serves": [
+    "CROSSFIT",
+    "OCR"
+   ],
+   "primaryMuscles": [
+    "ABDOMINALS"
+   ],
+   "secondaryMuscles": [
+    "LATS",
+    "FOREARMS"
+   ],
+   "cueIt": "Appeso alla sbarra, spingi indietro con le braccia tese e porta le punte dei piedi a toccare la sbarra; scendi senza perdere il controllo.",
+   "cueEn": "Hanging from the bar, press back with straight arms and bring your toes to touch the bar; come down under control.",
+   "dose": "REPS",
+   "retired": true
+  },
+  {
+   "id": "hybrx_ghd_sit_up",
+   "source": "hybrx",
+   "nameIt": "Sit-up alla GHD",
+   "nameEn": "GHD sit-up",
+   "aliases": [
+    "ghd sit up",
+    "ghd situp"
+   ],
+   "searchWords": [
+    "addome",
+    "ghd",
+    "crossfit"
+   ],
+   "pattern": "CORE",
+   "equipment": "MACHINE",
+   "level": "INTERMEDIATE",
+   "role": "ACCESSORY",
+   "technique": 2,
+   "unilateral": false,
+   "load": "CORE",
+   "minPlace": "FULL_GYM",
+   "serves": [
+    "CROSSFIT"
+   ],
+   "primaryMuscles": [
+    "ABDOMINALS"
+   ],
+   "secondaryMuscles": [
+    "QUADRICEPS"
+   ],
+   "cueIt": "Seduto sulla GHD con i piedi bloccati, scendi indietro fino a toccare terra con le mani e risali con forza toccando i piedi.",
+   "cueEn": "Seated on the GHD with your feet locked, lean back until your hands touch the floor, then sit up hard to touch your feet.",
+   "dose": "REPS",
+   "retired": true
+  },
+  {
+   "id": "hybrx_dead_hang",
+   "source": "hybrx",
+   "nameIt": "Sospensione alla sbarra",
+   "nameEn": "Dead hang",
+   "aliases": [
+    "dead hang",
+    "appeso alla sbarra"
+   ],
+   "searchWords": [
+    "presa",
+    "sbarra",
+    "ocr"
+   ],
+   "pattern": "CARRY",
+   "equipment": "OTHER",
+   "level": "BEGINNER",
+   "role": "ACCESSORY",
+   "technique": 1,
+   "unilateral": false,
+   "load": "OTHER",
+   "minPlace": "BASIC_GYM",
+   "serves": [
+    "OCR",
+    "SWIMMING"
+   ],
+   "primaryMuscles": [
+    "FOREARMS"
+   ],
+   "secondaryMuscles": [
+    "LATS",
+    "SHOULDERS"
+   ],
+   "cueIt": "Appeso alla sbarra a braccia tese e spalle attive, tieni il più a lungo possibile senza oscillare.",
+   "cueEn": "Hang from the bar with straight arms and active shoulders, hold as long as you can without swinging.",
+   "dose": "SECONDS",
+   "retired": true
+  },
+  {
+   "id": "hybrx_sandbag_shouldering",
+   "source": "hybrx",
+   "nameIt": "Sandbag alla spalla",
+   "nameEn": "Sandbag to shoulder",
+   "aliases": [
+    "sandbag shouldering",
+    "sandbag on shoulder",
+    "caricamento sandbag in spalla"
+   ],
+   "searchWords": [
+    "sandbag",
+    "hyrox",
+    "crossfit"
+   ],
+   "pattern": "POWER",
+   "equipment": "OTHER",
+   "level": "INTERMEDIATE",
+   "role": "ASSISTANCE",
+   "technique": 2,
+   "unilateral": false,
+   "load": "HEAVY_LEGS",
+   "minPlace": "FULL_GYM",
+   "serves": [
+    "HYROX",
+    "OCR",
+    "CROSSFIT"
+   ],
+   "primaryMuscles": [
+    "GLUTES"
+   ],
+   "secondaryMuscles": [
+    "HAMSTRINGS",
+    "LOWER_BACK",
+    "QUADRICEPS",
+    "TRAPS",
+    "BICEPS"
+   ],
+   "cueIt": "Abbraccia il sandbag a terra, schiena neutra, e portalo al petto estendendo l'anca; poi spingilo su una spalla e alterna il lato.",
+   "cueEn": "Hug the sandbag on the floor with a neutral back, bring it to your chest by driving your hips, then pop it onto one shoulder; alternate sides.",
+   "dose": "REPS",
+   "retired": true
+  },
+  {
+   "id": "hybrx_thruster",
+   "source": "hybrx",
+   "nameIt": "Thruster con bilanciere",
+   "nameEn": "Barbell thruster",
+   "aliases": [
+    "thruster",
+    "thrusters",
+    "thruster bilanciere"
+   ],
+   "searchWords": [
+    "squat",
+    "spinta",
+    "crossfit"
+   ],
+   "pattern": "POWER",
+   "equipment": "BARBELL",
+   "level": "INTERMEDIATE",
+   "role": "ASSISTANCE",
+   "technique": 2,
+   "unilateral": false,
+   "load": "HEAVY_LEGS",
+   "minPlace": "BASIC_GYM",
+   "serves": [
+    "CROSSFIT",
+    "HYROX"
+   ],
+   "primaryMuscles": [
+    "QUADRICEPS",
+    "SHOULDERS"
+   ],
+   "secondaryMuscles": [
+    "GLUTES",
+    "TRICEPS",
+    "HAMSTRINGS"
+   ],
+   "cueIt": "Bilanciere sulle spalle, front squat completo e, risalendo senza fermarti, spingilo a braccia tese sopra la testa.",
+   "cueEn": "Bar on your shoulders, full front squat and, standing up without stopping, drive it to locked arms overhead.",
+   "dose": "REPS",
+   "retired": true
+  },
+  {
+   "id": "hybrx_sumo_deadlift_high_pull",
+   "source": "hybrx",
+   "nameIt": "Stacco sumo con tirata alta",
+   "nameEn": "Sumo deadlift high pull",
+   "aliases": [
+    "sdhp",
+    "sumo deadlift high pull",
+    "tirata alta sumo"
+   ],
+   "searchWords": [
+    "stacco",
+    "tirata",
+    "crossfit"
+   ],
+   "pattern": "POWER",
+   "equipment": "BARBELL",
+   "level": "INTERMEDIATE",
+   "role": "ASSISTANCE",
+   "technique": 2,
+   "unilateral": false,
+   "load": "HEAVY_LEGS",
+   "minPlace": "BASIC_GYM",
+   "serves": [
+    "CROSSFIT"
+   ],
+   "primaryMuscles": [
+    "GLUTES",
+    "TRAPS"
+   ],
+   "secondaryMuscles": [
+    "HAMSTRINGS",
+    "QUADRICEPS",
+    "SHOULDERS",
+    "LOWER_BACK"
+   ],
+   "cueIt": "Piedi larghi e presa stretta, stacca il bilanciere e senza fermarti tiralo fino al mento con i gomiti alti; riabbassa controllando.",
+   "cueEn": "Wide stance and narrow grip, deadlift the bar and keep going to pull it to your chin with high elbows; lower under control.",
+   "dose": "REPS",
+   "retired": true
+  },
+  {
+   "id": "hybrx_devil_press",
+   "source": "hybrx",
+   "nameIt": "Devil press",
+   "nameEn": "Devil press",
+   "aliases": [
+    "devils press"
+   ],
+   "searchWords": [
+    "manubri",
+    "burpee",
+    "crossfit"
+   ],
+   "pattern": "POWER",
+   "equipment": "DUMBBELL",
+   "level": "INTERMEDIATE",
+   "role": "ASSISTANCE",
+   "technique": 2,
+   "unilateral": false,
+   "load": "CONDITIONING",
+   "minPlace": "HOME_DUMBBELLS",
+   "serves": [
+    "CROSSFIT",
+    "HYROX"
+   ],
+   "primaryMuscles": [
+    "GLUTES",
+    "SHOULDERS"
+   ],
+   "secondaryMuscles": [
+    "HAMSTRINGS",
+    "QUADRICEPS",
+    "CHEST",
+    "TRICEPS",
+    "LOWER_BACK"
+   ],
+   "cueIt": "Burpee con le mani sui manubri; risalendo, con un solo movimento d'anca porta i manubri da terra sopra la testa a braccia tese.",
+   "cueEn": "A burpee with your hands on the dumbbells; coming up, swing them from the floor to locked arms overhead in one hip-driven move.",
+   "dose": "REPS",
+   "retired": true
+  },
+  {
+   "id": "hybrx_dumbbell_snatch",
+   "source": "hybrx",
+   "nameIt": "Strappo con manubrio",
+   "nameEn": "Dumbbell snatch",
+   "aliases": [
+    "dumbbell snatch",
+    "db snatch",
+    "strappo manubrio"
+   ],
+   "searchWords": [
+    "manubri",
+    "strappo",
+    "crossfit"
+   ],
+   "pattern": "POWER",
+   "equipment": "DUMBBELL",
+   "level": "INTERMEDIATE",
+   "role": "ASSISTANCE",
+   "technique": 2,
+   "unilateral": true,
+   "load": "CONDITIONING",
+   "minPlace": "HOME_DUMBBELLS",
+   "serves": [
+    "CROSSFIT"
+   ],
+   "primaryMuscles": [
+    "GLUTES",
+    "QUADRICEPS",
+    "HAMSTRINGS"
+   ],
+   "secondaryMuscles": [
+    "SHOULDERS",
+    "TRAPS",
+    "LOWER_BACK"
+   ],
+   "cueIt": "Manubrio a terra fra i piedi, una mano: estendi con forza l'anca e portalo in un solo movimento a braccio teso sopra la testa.",
+   "cueEn": "Dumbbell on the floor between your feet, one hand: drive your hips hard and take it to a locked arm overhead in one move.",
+   "dose": "REPS",
+   "retired": true
+  },
+  {
+   "id": "hybrx_dumbbell_clean_to_overhead",
+   "source": "hybrx",
+   "nameIt": "Girata e spinta con manubrio",
+   "nameEn": "Dumbbell clean to overhead",
+   "aliases": [
+    "dumbbell clean to overhead",
+    "db clean to overhead",
+    "hang clean to overhead manubrio"
+   ],
+   "searchWords": [
+    "manubri",
+    "girata",
+    "crossfit"
+   ],
+   "pattern": "POWER",
+   "equipment": "DUMBBELL",
+   "level": "INTERMEDIATE",
+   "role": "ASSISTANCE",
+   "technique": 2,
+   "unilateral": true,
+   "load": "HEAVY_LEGS",
+   "minPlace": "HOME_DUMBBELLS",
+   "serves": [
+    "CROSSFIT"
+   ],
+   "primaryMuscles": [
+    "GLUTES",
+    "SHOULDERS"
+   ],
+   "secondaryMuscles": [
+    "HAMSTRINGS",
+    "QUADRICEPS",
+    "TRAPS",
+    "TRICEPS"
+   ],
+   "cueIt": "Girata del manubrio alla spalla con una spinta d'anca, poi spingilo sopra la testa a braccio teso, con o senza aiuto delle gambe.",
+   "cueEn": "Clean the dumbbell to your shoulder with a hip drive, then get it to a locked arm overhead, with or without leg drive.",
+   "dose": "REPS",
+   "retired": true
+  },
+  {
+   "id": "hybrx_american_swing",
+   "source": "hybrx",
+   "nameIt": "Swing americano",
+   "nameEn": "American kettlebell swing",
+   "aliases": [
+    "american swing",
+    "american kettlebell swing",
+    "swing sopra la testa"
+   ],
+   "searchWords": [
+    "kettlebell",
+    "esplosivo",
+    "crossfit"
+   ],
+   "pattern": "POWER",
+   "equipment": "KETTLEBELL",
+   "level": "INTERMEDIATE",
+   "role": "ASSISTANCE",
+   "technique": 2,
+   "unilateral": false,
+   "load": "CONDITIONING",
+   "minPlace": "BASIC_GYM",
+   "serves": [
+    "CROSSFIT",
+    "HYROX"
+   ],
+   "primaryMuscles": [
+    "GLUTES"
+   ],
+   "secondaryMuscles": [
+    "HAMSTRINGS",
+    "LOWER_BACK",
+    "SHOULDERS",
+    "ABDOMINALS"
+   ],
+   "cueIt": "Kettlebell a due mani, slancia con la spinta dell'anca fino sopra la testa a braccia tese, schiena neutra e glutei contratti.",
+   "cueEn": "Kettlebell in both hands, swing it with a hip drive all the way overhead with straight arms, neutral back and squeezed glutes.",
+   "dose": "REPS",
+   "retired": true
+  },
+  {
+   "id": "hybrx_wall_ball",
+   "source": "hybrx",
+   "nameIt": "Wall ball",
+   "nameEn": "Wall ball",
+   "aliases": [
+    "wall balls",
+    "tiri al muro"
+   ],
+   "searchWords": [
+    "hyrox",
+    "palla medica"
+   ],
+   "pattern": "CONDITIONING",
+   "equipment": "MEDICINE_BALL",
+   "level": "BEGINNER",
+   "role": "ASSISTANCE",
+   "technique": 1,
+   "unilateral": false,
+   "load": "HEAVY_LEGS",
+   "minPlace": "BASIC_GYM",
+   "serves": [
+    "HYROX",
+    "CROSSFIT"
+   ],
+   "primaryMuscles": [
+    "QUADRICEPS"
+   ],
+   "secondaryMuscles": [
+    "GLUTES",
+    "SHOULDERS",
+    "TRICEPS",
+    "CALVES"
+   ],
+   "cueIt": "Palla medica al petto, scendi in squat e risalendo lanciala al bersaglio sul muro; riprendila e riparti.",
+   "cueEn": "Ball at your chest, squat and throw it to the target on the wall as you stand; catch it and go again.",
+   "dose": "REPS",
+   "retired": true
+  },
+  {
+   "id": "hybrx_burpee",
+   "source": "hybrx",
+   "nameIt": "Burpee",
+   "nameEn": "Burpee",
+   "aliases": [
+    "burpees",
+    "bar facing burpee",
+    "burpee over the bar",
+    "lateral burpee"
+   ],
+   "searchWords": [
+    "cardio",
+    "corpo libero"
+   ],
+   "pattern": "CONDITIONING",
+   "equipment": "BODY_ONLY",
+   "level": "BEGINNER",
+   "role": "ACCESSORY",
+   "technique": 1,
+   "unilateral": false,
+   "load": "CONDITIONING",
+   "minPlace": "BODYWEIGHT",
+   "serves": [
+    "HYROX",
+    "OCR",
+    "CROSSFIT"
+   ],
+   "primaryMuscles": [
+    "QUADRICEPS",
+    "CHEST"
+   ],
+   "secondaryMuscles": [
+    "SHOULDERS",
+    "TRICEPS",
+    "ABDOMINALS",
+    "CALVES"
+   ],
+   "cueIt": "Scendi con il petto a terra, torna in piedi e salta con le mani sopra la testa.",
+   "cueEn": "Drop your chest to the floor, get back up and jump with your hands overhead.",
+   "dose": "REPS",
+   "retired": true
+  },
+  {
+   "id": "hybrx_burpee_broad_jump",
+   "source": "hybrx",
+   "nameIt": "Burpee con salto in lungo",
+   "nameEn": "Burpee broad jump",
+   "aliases": [
+    "burpee salto in lungo"
+   ],
+   "searchWords": [
+    "hyrox",
+    "burpee"
+   ],
+   "pattern": "CONDITIONING",
+   "equipment": "BODY_ONLY",
+   "level": "INTERMEDIATE",
+   "role": "ASSISTANCE",
+   "technique": 2,
+   "unilateral": false,
+   "load": "HEAVY_LEGS",
+   "minPlace": "BODYWEIGHT",
+   "serves": [
+    "HYROX",
+    "OCR"
+   ],
+   "primaryMuscles": [
+    "QUADRICEPS"
+   ],
+   "secondaryMuscles": [
+    "GLUTES",
+    "HAMSTRINGS",
+    "CALVES",
+    "CHEST",
+    "SHOULDERS"
+   ],
+   "cueIt": "Burpee con il petto a terra, poi un salto in lungo a piedi uniti atterrando morbido.",
+   "cueEn": "A chest-to-floor burpee, then a two-footed broad jump with a soft landing.",
+   "dose": "REPS",
+   "retired": true
+  },
+  {
+   "id": "hybrx_skierg",
+   "source": "hybrx",
+   "nameIt": "SkiErg",
+   "nameEn": "SkiErg",
+   "aliases": [
+    "ski erg"
+   ],
+   "searchWords": [
+    "hyrox",
+    "cardio",
+    "ski"
+   ],
+   "pattern": "CONDITIONING",
+   "equipment": "MACHINE",
+   "level": "BEGINNER",
+   "role": "ACCESSORY",
+   "technique": 1,
+   "unilateral": false,
+   "load": "CONDITIONING",
+   "minPlace": "FULL_GYM",
+   "serves": [
+    "HYROX",
+    "SWIMMING",
+    "CROSSFIT"
+   ],
+   "primaryMuscles": [
+    "LATS"
+   ],
+   "secondaryMuscles": [
+    "TRICEPS",
+    "ABDOMINALS",
+    "SHOULDERS",
+    "GLUTES"
+   ],
+   "cueIt": "Braccia in alto, tira le maniglie in basso piegando anca e ginocchia, poi torna su allungandoti.",
+   "cueEn": "Arms up, pull the handles down by hinging at the hips and bending your knees, then reach back up.",
+   "dose": "SECONDS",
+   "retired": true
+  },
+  {
+   "id": "hybrx_sled_pull",
+   "source": "hybrx",
+   "nameIt": "Traino della slitta con la fune",
+   "nameEn": "Sled pull (rope)",
+   "aliases": [
+    "sled pull",
+    "traino slitta fune"
+   ],
+   "searchWords": [
+    "hyrox",
+    "slitta"
+   ],
+   "pattern": "CONDITIONING",
+   "equipment": "OTHER",
+   "level": "BEGINNER",
+   "role": "ASSISTANCE",
+   "technique": 1,
+   "unilateral": false,
+   "load": "UPPER",
+   "minPlace": "FULL_GYM",
+   "serves": [
+    "HYROX"
+   ],
+   "primaryMuscles": [
+    "LATS"
+   ],
+   "secondaryMuscles": [
+    "BICEPS",
+    "FOREARMS",
+    "MIDDLE_BACK",
+    "QUADRICEPS"
+   ],
+   "cueIt": "Corda alla slitta, tira mano dopo mano con le gambe piegate e il busto fermo, raccogliendo la corda dietro di te.",
+   "cueEn": "Rope tied to the sled, pull hand over hand with bent knees and a still torso, gathering the rope behind you.",
+   "dose": "METRES",
+   "retired": true
+  },
+  {
    "id": "hybrx_double_under",
    "source": "hybrx",
    "nameIt": "Double under",
@@ -7523,7 +8913,8 @@
    ],
    "cueIt": "Un salto un po' più alto del solito e polsi veloci: la corda passa due volte sotto i piedi a ogni salto.",
    "cueEn": "Jump a little higher than usual with fast wrists: the rope passes under your feet twice on every jump.",
-   "dose": "REPS"
+   "dose": "REPS",
+   "retired": true
   }
  ]
 }

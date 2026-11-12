@@ -177,8 +177,8 @@ class OnlyTheChangedExerciseIsReadTest {
         UUID devil = UUID.randomUUID();
         UUID clean = UUID.randomUUID();
         when(store.pending(ATHLETE)).thenReturn(List.of(
-                new ExerciseReadingStore.Pending(toes, "Piedi alla sbarra", "hybrx_toes_to_bar"),
-                new ExerciseReadingStore.Pending(devil, "Devil press", "hybrx_devil_press"),
+                new ExerciseReadingStore.Pending(toes, "Piedi alla sbarra", "own_toes_to_bar"),
+                new ExerciseReadingStore.Pending(devil, "Devil press", "own_devil_press"),
                 new ExerciseReadingStore.Pending(clean, "Girata completa", "Clean")));
 
         reader.readPending(ATHLETE);

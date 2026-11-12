@@ -4341,6 +4341,19 @@ nuova.
 **Se non si fa.** Niente che un atleta veda: il bundle id si legge solo su App Store Connect e nelle impostazioni di firma.
 Resta l'ultimo posto dove c'è scritto Hybrx.
 
+## 90. Spostare le righe scritte con un id `hybrx_…` durante il rilascio del 12/11 — *da fare alla prossima migrazione (12/11)*
+
+**Cos'è.** Il 12/11 i 35 esercizi di casa del catalogo hanno cambiato id, da `hybrx_…` a `own_…` (DECISIONI 2026-11-12 (2)),
+e la migrazione V225 ha spostato le righe degli atleti. Nel minuto del rilascio l'istanza di prima, che conosce solo gli id
+di prima, può averne scritte altre: una scheda salvata o una seduta chiusa in quel minuto.
+
+**Cosa si fa.** Nella prossima migrazione, qualunque sia, le due `UPDATE` di V225 un'altra volta (`catalog_id` in
+`training_plan_exercises` e in `workout_exercise_notes`, da `hybrx_…` a `own_…`). Prima si conta: `OPERAZIONI.md`, alla
+voce V225, ha le due `SELECT`. Se il conto è zero la voce si chiude senza migrazione.
+
+**Se non si fa.** Niente di rotto: un id ritirato si legge ancora. Ma quelle righe tengono uno storico a parte - il
+massimale di un thruster fatto in quel minuto non si somma a quello degli altri giorni - e resta scritto il nome vecchio.
+
 ## 13. Promemoria — tutto quello che resta, in una tabella
 
 **Questa sezione sta in fondo e ci resta.** È la prima cosa da leggere aprendo il file e l'ultima
