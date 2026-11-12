@@ -1260,7 +1260,8 @@ righe con uno di quei 35 id (indici parziali di V139); su un database vuoto non 
 su Railway, senza aprire il database. All'avvio del rilascio di V225 dice quello che la migrazione ha lasciato (zero,
 se è andata); **le righe scritte dall'istanza di prima nel minuto del rilascio le dice l'avvio dopo**. A mano, le
 stesse due cifre: `SELECT count(*) FROM training_plan_exercises WHERE catalog_id LIKE 'hybrx\_%'` e lo stesso su
-`workout_exercise_notes`. Un numero piccolo sopra zero sono quelle righe: si leggono lo stesso, e le sposta la prossima migrazione (`docs/lavoro/DA-FARE.md` §90). **Un rollback
+`workout_exercise_notes`. Un numero piccolo sopra zero sono quelle righe: si leggono lo stesso, e le sposterebbe una migrazione con le stesse due `UPDATE`. **Il 12/11 non ce ne sono state**:
+gli avvii della v1.12.7 e della v1.12.8 dicono zero e zero. **Un rollback
 all'immagine di prima** non rompe niente: le righe `hybrx_…` ci sono ancora, e quell'immagine le rimette non ritirate
 all'avvio; le righe già spostate le leggerebbe senza zone e senza foto.
 

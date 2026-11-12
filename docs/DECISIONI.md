@@ -47062,7 +47062,10 @@ ritirate le righe di prima. Tocca solo le righe con uno di quei 35 id, trovate d
 Può scriverne ancora, e la chiave esterna regge perché le righe di prima restano; una riga già spostata la legge senza
 zone e senza foto finché non si spegne. Niente errori, e niente che resti sbagliato dopo. Le righe scritte in quel
 minuto con l'id di prima il codice nuovo le legge lo stesso, ma tengono uno storico a parte finché non si spostano:
-lo fa la prossima migrazione, con la stessa `UPDATE` (`docs/lavoro/DA-FARE.md` §90).
+lo avrebbe fatto la migrazione dopo, con la stessa `UPDATE` (era `docs/lavoro/DA-FARE.md` §90). **Non è servita**:
+l'avvio del rilascio di V225 (v1.12.7, 08:33) e quello del rilascio dopo (v1.12.8, 09:45) hanno scritto tutti e due
+`0 card rows and 0 session rows still name a retired exercise`. Nel minuto del rilascio nessuno ha salvato uno di
+quei 35 esercizi, e la voce è chiusa il 12/11 senza migrazione.
 
 **Prove.** `TheHouseExercisesChangeTheirIdIT` rimette su PostgreSQL le righe com'erano in produzione - una del catalogo
 senza ancora la gemella, una scheda e una seduta che la citano - e riesegue la migrazione letta dal file: rossa togliendo
@@ -47130,6 +47133,9 @@ delle abitudini e gli import una riga la scrivevano già. I token e i costi sono
 del registro (`RefusalLines`); quella della notte delle abitudini alla riga «Habits complete». Cancellate con il loro
 codice: le due di `/healthz` e quella di `ManagementPortGuard`, la cui regola sulle proprietà è passata nella prova
 nuova.
+
+**In produzione dal 12/11, v1.12.8.** Il deploy è passato sul percorso nuovo, e Luca ha aperto la pagina da fuori:
+*«https://www.myono.it/actuator/health risponde up»*.
 
 **L'ordine su Railway.** Il percorso del controllo si cambia prima del push: vale dal deploy dopo, e quel deploy è
 quello del codice che risponde al percorso nuovo. Al contrario, il deploy nuovo sarebbe stato interrogato su

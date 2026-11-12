@@ -91,7 +91,7 @@ public class ExerciseCatalogLoader implements InitializingBean {
      *
      * <p><b>Perché.</b> Il 12/11 i 35 esercizi di casa hanno cambiato id e V225 ha spostato le righe che li citavano;
      * quelle scritte dall'istanza di prima nel minuto del rilascio restano sull'id ritirato finché una migrazione
-     * non le sposta ({@code docs/lavoro/DA-FARE.md} §90). Il conto serviva a mano, con due {@code SELECT} sul
+     * non le sposta (il 12/11 non ce ne sono state: DECISIONI 2026-11-12 (2)). Il conto serviva a mano, con due {@code SELECT} sul
      * database di produzione; scritto nel registro a ogni avvio lo legge chiunque veda il deploy. Solo due numeri:
      * nessun id, nessun atleta.
      *
