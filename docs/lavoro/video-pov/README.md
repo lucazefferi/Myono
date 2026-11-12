@@ -19,7 +19,7 @@ Il montaggio è finito (10/11): 1 minuto e 17 secondi, con la sveglia e «Good L
 |---|---|---|
 | 1 - colazione e programma | 16,7 s | apre dal nero con la sveglia; la foto al piatto (1-09) e il risultato dei macro (1-10) ingrandito 2,2 volte, più definito e rallentato all'80% (il fermo immagine sembrava un blocco); il check-up rigirato (1-11) |
 | 2 - vestiti e viaggio | 14,4 s | una clip per momento; il vestito nuovo (2-05) resta dopo lo schiocco di dita della 2-04, che senza non aveva più senso |
-| 3 - palestra | 14,1 s | le ripetizioni al rallentatore perché era «troppo veloce e nevrotico»; 2 ripetizioni di lat machine, 3 di leg extension |
+| 3 - palestra | 14,1 s | le ripetizioni al rallentatore perché era «troppo veloce e nevrotico»; 2 ripetizioni di lat machine, 3 di leg extension; «10:04 Prepariamoci» resta anche sulle cuffie (3-04), senza la sua scritta (Luca, 12/11) |
 | 4 - pranzo lavoro | 12,2 s | senza il pranzo: «Tempo di una doccia al volo e poi» / «a lavoro», e poi la battuta sul pranzo caricato su Myono |
 | 5 - investitori e casa | 19,1 s | chiude nel nero con il cartello; le persone inquadrate hanno dato il consenso (Luca, 10/11) |
 
