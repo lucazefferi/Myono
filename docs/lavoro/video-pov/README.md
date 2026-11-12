@@ -31,7 +31,9 @@ vede l'app, né gli snodi della storia. Sotto il minuto si dovrebbe togliere un 
 **La canzone è «Good Love»** (Hannah Laing e RoRo, Extended Mix), comprata da Luca su Beatport il 10/11; il file non sta
 qui. Va a 140 battiti esatti come la griglia dei tagli, e `canzone.sh` la mette sotto il montaggio.
 - **Parte su «I got good loving for you»**: la voce attacca a 54,5 s della canzone, quattro decimi prima della battuta 32, ed
-  entra a 3,03 s del video con 0,05 s di sfumatura, subito dopo la sveglia, che suona nel silenzio.
+  entra a 3,03 s del video, subito dopo la sveglia, che suona nel silenzio. Sale in 1,24 s, in linea retta, fino a due
+  battiti dopo che ci si alza (4,27 s). Con 0,05 s di sfumatura l'ingresso era *«un pugno in un occhio»* (Luca, 12/11);
+  in linea retta la voce si sente già dalla prima parola, mentre con la curva a S «I got» spariva.
 - **Senza il basso dell'intro**: in quei quattro decimi sotto la voce c'è ancora la cassa dell'intro, e si toglie con un
   passa-alto a 200 Hz (Luca, 10/11: *«rimuovere il basso dall'intro e far partire con "I got good loving for you"»*). Dalla
   battuta 32, quando ci si alza dal letto (3,43 s), la canzone torna intera, con 20 ms di raccordo.
