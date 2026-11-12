@@ -96,7 +96,7 @@ resta il disegno minuscolo.
 > | *namespace* `app.hybrx.health`, `@hybrx/health` | da fare; chiede una build nuova |
 > | variabili e segreti `HYBRX_*` dei workflow | **restano** fino al cambio del bundle id (Luca, 12/11): GitHub non rinomina un segreto, va ricreato (`DA-FARE.md` §89) |
 > | progetto e servizio Railway «Hybrx» | **fatto** da Luca il 12/11: tutti e due «Myono». Gli indirizzi interni (`koraei`, `timescaledb`) non sono cambiati |
-> | nome del database dentro Postgres | per ultimo, da solo: chiede di fermare l'app e cambiare la variabile di connessione |
+> | nome del database dentro Postgres | **resta** (Luca, 12/11: *«Nome del db è ok»*): non si rinomina |
 > | *bundle id* e `applicationId` `app.hybrx.mobile` | **resta** |
 
 | Cosa | Perché lasciarlo |
