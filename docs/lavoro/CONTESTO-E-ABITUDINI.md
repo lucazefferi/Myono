@@ -36,7 +36,7 @@ Tutti i numeri di riga sono del 03/10/2026, `main` a `3ff3d551`. Chi implementa 
 E il criterio che tiene insieme tutto: **lo scopo è consumare meno token.** Il dettaglio grezzo entra solo
 per il periodo breve, il lungo entra come aggregato calcolato da Java, il resto si prende con uno strumento
 quando la domanda lo chiede. Ogni riga che si aggiunge al blocco fisso la pagano tutti a ogni domanda; uno
-strumento lo paga solo chi lo chiama. Niente di nuovo: è la regola di `src/main/java/app/hybrx/service/CLAUDE.md`
+strumento lo paga solo chi lo chiama. Niente di nuovo: è la regola di `src/main/java/app/myono/service/CLAUDE.md`
 (*«Send the smallest prompt that answers the question»*), applicata fino in fondo.
 
 Il principio di fondo è lo stesso della bozza «AI adattiva» del 03/10 (§25 e §26 di `DA-FARE.md`): **decide il
@@ -391,7 +391,7 @@ al posto di 60; le abitudini le scrive Java; «le note vecchie si ricontrollano�
 abitudini derivate dai dati», con le tre frasi di Luca, cosa si toglie, e la nota che rovescia la scelta sulla
 gara nelle note; `src/main/resources/db/CLAUDE.md` («cosa tiene il database e per quanto»: `ai_memory` ha
 abitudini che vivono finché i dati le reggono, e note che vivono finché l'atleta non le chiude o cancella);
-`src/main/java/app/hybrx/service/CLAUDE.md`: una regola nuova, *«un'abitudine ha una chiave, una nota ha delle
+`src/main/java/app/myono/service/CLAUDE.md`: una regola nuova, *«un'abitudine ha una chiave, una nota ha delle
 parole: chi scrive in `ai_memory` un fatto che una tabella già tiene sta copiando»*; `OPERAZIONI.md`: V129 e
 la prima notte; `README.md` solo se cambia il nome della pagina nel menu.
 
@@ -718,11 +718,11 @@ codice).
 
 Da scrivere nel commit del lotto che le rende vere, non prima:
 
-- `src/main/java/app/hybrx/service/CLAUDE.md`: **«Un'abitudine ha una chiave, una nota ha delle parole.»** Chi scrive
+- `src/main/java/app/myono/service/CLAUDE.md`: **«Un'abitudine ha una chiave, una nota ha delle parole.»** Chi scrive
   in `ai_memory` un fatto che una tabella già tiene sta copiando, e la copia invecchia mentendo (la gara nelle
   note, 03/10). Un fatto derivato lo scrive Java da una `*Evidence` con una chiave, senza numeri nella frase,
   così la cache dei riquadri non si muove per niente.
-- `src/main/java/app/hybrx/repository/CLAUDE.md`: **«Una finestra di giorni è una query per data, mai una pagina
+- `src/main/java/app/myono/repository/CLAUDE.md`: **«Una finestra di giorni è una query per data, mai una pagina
   filtrata.»** `page(userId, 0)` filtrato per data dava «4 settimane» su dieci righe (03/10).
 - `src/main/resources/db/CLAUDE.md`: `ai_memory` tiene due cose con due vite: le abitudini finché i dati le
   reggono (una notte le toglie), le note finché l'atleta non le chiude, le dimentica o cancella l'account

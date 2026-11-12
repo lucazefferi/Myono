@@ -904,6 +904,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-11-09 (17) — La chat dà lo spazio ai messaggi, e in «In programma» ogni carta parte dal bordo sinistro
 - 2026-11-09 (18) — I passi arrivano sulla Home senza riaprire l'app, e nella webapp installata si aggiorna trascinando in basso
 - 2026-11-10 (5) — Il buongiorno e la buonanotte non si perdono: una pastiglia in cima alla chat, e la chat si apre sul primo messaggio nuovo
+- 2026-11-12 (1) — Da Hybrx a Myono anche nei nomi interni: il pacchetto Java è `app.myono`, e resta solo il bundle id
 
 ### Mobile e integrazioni
 
@@ -46913,3 +46914,34 @@ abbassando anche l'annuale (69 € e 99 €), con meno incasso per atleta e l'of
 - **I tetti dei piani** (15 domande e 3 foto al giorno nel Pro, 50 e 15 nel Premium) non sono configurati: le due terne di
   `AiBudgetGuard` sono ancora uguali, e il Premium nel codice non esiste (`AthletePlan` ha `FREE` e `PAID`).
 - **Le funzioni per piano** (Salute nel Pro, i piani gara nel Premium) sono scritte nel copy, non nel codice: oggi le ha chiunque.
+
+## 2026-11-12 (1) — Da Hybrx a Myono anche nei nomi interni: il pacchetto Java è `app.myono`, e resta solo il bundle id
+
+Luca, 12/11: *«Ma vedo che ovunque nel codice c'è ancora Hybrx anche nel capacitor, nei testi nei pck, per ora lascerei solo
+il bundle id per non dover rifare subito TestFlight»*, e poi *«voglio cambiare tutto quello che non intacca la build su
+testflight»*, *«una build la possiamo anche fare basta che non devo rifare i certificati per ora»*. Il 09/11 era cambiato il
+nome che si legge (2026-11-09 (3)); i nomi interni erano rimasti per scelta (`docs/lavoro/REBRANDING.md` §3.2, «consiglio di
+lasciarlo»). Quella scelta è rovesciata: si rinomina tutto, tranne quello che chiede un'app nuova su App Store Connect.
+
+**Cosa lega davvero la build.** Una cosa sola in modo che non si annulla: il *bundle id* `app.hybrx.mobile`, con il profilo
+di firma fatto per lui. Cambiarlo è un'app nuova, tester da reinvitare e certificati da rifare: resta. Una build nuova della
+stessa app invece non costa niente di tutto questo. Tre nomi però la build **già installata** li porta scritti dentro:
+l'indirizzo `www.hybrx.it`, il marcatore `HybrxApp/1` nello *user agent*, il nome del plugin `HybrxHealth` che il JavaScript
+mandato dal server cerca. Si rinominano accettando anche il vecchio, e il vecchio si toglie quando non ci sono più build di
+prima.
+
+**Fatto in questo giro.**
+- **Il pacchetto Java è `app.myono`**, la classe d'avvio `MyonoApplication`, il `pom.xml` `app.myono:myono`. Circa 1.970
+  file spostati e riscritti a macchina, più i 161 punti dei template che nominano una classe per intero
+  (`T(app.myono.dto.TextLimits)`), `spring.factories`, il livello dei log in locale e le esclusioni della copertura. Nessun
+  nome di classe è salvato nel database o in una sessione, quindi per chi usa l'app non cambia niente.
+- **La notifica Android della corsa dice «Myono · Corsa in corso»**. Diceva ancora «Hybrx»: il testo sta nel Kotlin del
+  plugin, e `ProductNameTest` guarda i testi del server. La prova nuova è in `mobile/tests/run-native.test.mjs`, vista rossa
+  sul testo di prima; legge le stringhe e non i nomi delle classi, che cambiano più avanti.
+
+**Deliberatamente non fatto, per ora.** Il resto è in `docs/lavoro/REBRANDING.md` §3.2 con il suo stato, una riga per nome:
+gli identificatori con «hybrx» dentro, la colonna `hybrx_wrote` e gli slug `hybrx_*` del catalogo (sono dati: chiedono una
+migrazione), il cookie e le chiavi del browser, il marcatore e il plugin, le variabili dei workflow, Railway. Le migrazioni
+già applicate non si toccano: Flyway ne confronta l'impronta e l'applicazione non partirebbe. Le voci vecchie di questo
+registro e i documenti in archivio non si riscrivono: i percorsi `app/hybrx/...` che citano erano veri quando sono stati
+scritti.

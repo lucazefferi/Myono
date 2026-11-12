@@ -52,13 +52,13 @@
                 <th:block th:unless="${adds}">
                 <label class="lab-review-title"><span th:text="#{labs.check.reportName}">Name</span>
                     <input type="text" name="reportName" required th:value="${labSheet.name()}"
-                           th:maxlength="${T(app.hybrx.dto.TextLimits).LAB_REPORT_NAME}"></label>
+                           th:maxlength="${T(app.myono.dto.TextLimits).LAB_REPORT_NAME}"></label>
                 <div class="lab-review-meta">
                     <label><span th:text="#{labs.check.date}">Date of the sample</span>
                         <input type="date" name="takenOn" required th:value="${labSheet.takenOn()}" th:max="${labToday}"></label>
                     <label><span th:text="#{labs.check.lab}">Laboratory</span>
                         <input type="text" name="lab" th:value="${labSheet.lab()}"
-                               th:maxlength="${T(app.hybrx.dto.TextLimits).LAB_PLACE}"></label>
+                               th:maxlength="${T(app.myono.dto.TextLimits).LAB_PLACE}"></label>
                 </div>
                 <!--/* Da dove viene la data (25/10): letta, si controlla; non letta, si sceglie - mai oggi di nascosto. */-->
                 <p class="lab-review-date" th:classappend="${labSheet.takenOn().isEmpty()} ? 'is-missing'"
@@ -72,13 +72,13 @@
                     <input type="hidden" name="read" th:value="${row.read()}">
                     <label class="lab-review-name"><span th:text="#{labs.check.name}">Test</span>
                         <input type="text" name="name" th:value="${row.name()}"
-                               th:maxlength="${T(app.hybrx.dto.TextLimits).LAB_NAME}"></label>
+                               th:maxlength="${T(app.myono.dto.TextLimits).LAB_NAME}"></label>
                     <label><span th:text="#{labs.check.value}">Value</span>
                         <input type="text" name="value" inputmode="decimal" th:value="${row.value()}"
-                               th:maxlength="${T(app.hybrx.dto.TextLimits).LAB_NUMBER}"></label>
+                               th:maxlength="${T(app.myono.dto.TextLimits).LAB_NUMBER}"></label>
                     <label><span th:text="#{labs.check.unit}">Unit</span>
                         <input type="text" name="unit" th:value="${row.unit()}"
-                               th:maxlength="${T(app.hybrx.dto.TextLimits).LAB_UNIT}"></label>
+                               th:maxlength="${T(app.myono.dto.TextLimits).LAB_UNIT}"></label>
                     <label class="orb-x lab-drop" th:title="#{labs.check.drop}">
                         <input type="checkbox" name="drop" th:value="${at.index}" th:checked="${row.dropped()}"
                                th:attr="aria-label=#{labs.check.drop}">
@@ -87,10 +87,10 @@
                     <!--/* Il riferimento in due campi, come lo scrive il referto: tutti e due, uno solo («< 200»), o nessuno. */-->
                     <label class="lab-review-range"><span th:text="#{labs.check.low}">Range from</span>
                         <input type="text" name="low" inputmode="decimal" th:value="${row.low()}"
-                               th:maxlength="${T(app.hybrx.dto.TextLimits).LAB_NUMBER}"></label>
+                               th:maxlength="${T(app.myono.dto.TextLimits).LAB_NUMBER}"></label>
                     <label class="lab-review-range"><span th:text="#{labs.check.high}">to</span>
                         <input type="text" name="high" inputmode="decimal" th:value="${row.high()}"
-                               th:maxlength="${T(app.hybrx.dto.TextLimits).LAB_NUMBER}"></label>
+                               th:maxlength="${T(app.myono.dto.TextLimits).LAB_NUMBER}"></label>
                     <p class="lab-review-ref" th:if="${flag.out()}" th:text="#{labs.check.out}">Outside the range</p>
                     <!--/* th:if prima di th:with sullo stesso elemento: la voce si guarda solo quando c'è. */-->
                     <th:block th:if="${adds}" th:with="was=${report.existing(row.resolvedKey())}">

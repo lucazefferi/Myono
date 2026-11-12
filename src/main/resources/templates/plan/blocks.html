@@ -56,7 +56,7 @@
             <p class="eyebrow" th:text="#{${'plan.noun.eyebrow.' + noun}(${#strings.toLowerCase(sportName)}, ${sportName})}">Attività di corsa</p>
             <h1 class="page-title plan-title">
                 <textarea class="plan-title-input" name="name" rows="1" required data-plan-autogrow
-                          th:maxlength="${T(app.hybrx.dto.TextLimits).PLAN_NAME}"
+                          th:maxlength="${T(app.myono.dto.TextLimits).PLAN_NAME}"
                           th:attr="aria-label=#{${'plan.noun.name.' + noun}}"
                           th:placeholder="#{plan.new.blocks.placeholder}"
                           th:text="${blocksTyped.name}">Ripetute 6×1000</textarea>

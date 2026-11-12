@@ -1,0 +1,247 @@
+package app.myono.dto;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.UUID;
+
+/**
+ * Il modulo di una scheda a blocchi: il nome e tutti i blocchi, mandati insieme dal salva in fondo (V149, DA-FARE §37
+ * L1).
+ *
+ * <p>Ogni numero arriva come testo, come nel modulo della palestra ({@code PlanSaveForm}): un decimale scritto a meta'
+ * non diventa un errore di binding che butta la richiesta, e la forma la guarda il server ({@link BlockFields}).
+ *
+ * <p><b>Ogni riga porta l'id del suo blocco</b>, e il servizio scrive per id, mai per posizione: un blocco aggiunto da
+ * un'altra scheda aperta fra la resa e l'invio non sposta i numeri sul blocco accanto. Un id che la scheda non ha si
+ * ignora. Le serie di un blocco invece si scrivono per posizione (V157): sono tutte nella sua carta, e la carta le manda
+ * tutte.
+ */
+public class PlanBlocksForm {
+
+    /**
+     * Dove il server ha rifiutato i blocchi, o null (19/10): il blocco, la sessione e quello che c'era scritto, sotto la frase.
+     * Non è un campo del modulo - niente setter, quindi nessuna richiesta lo scrive - ma lo mette il servizio che rifiuta.
+     */
+    private BlockFields.Where refusedAt;
+
+    public BlockFields.Where getRefusedAt() {
+        return refusedAt;
+    }
+
+    /** Il servizio segna dove ha rifiutato; null lascia com'era. */
+    public void refuse(BlockFields.Where where) {
+        if (where != null) {
+            this.refusedAt = where;
+        }
+    }
+
+    private String name;
+    private String sport;
+    private List<BlockRow> blocks = new ArrayList<>();
+    private List<UUID> picked = new ArrayList<>();
+
+    /**
+     * I blocchi spuntati sulla scheda salvata, per «Duplica» (26/10): gli id, che il servizio cerca nella scheda. Senza il
+     * comando non dicono niente: la spunta parte con ogni salvataggio, e non si salva.
+     */
+    public List<UUID> getPicked() {
+        return picked;
+    }
+
+    public void setPicked(List<UUID> picked) {
+        this.picked = picked;
+    }
+
+    /** L'id dello sport scelto fra le pastiglie in cima ({@code RUNNING}); null quando la pagina non lo manda. */
+    public String getSport() {
+        return sport;
+    }
+
+    public void setSport(String sport) {
+        this.sport = sport;
+    }
+
+    public String getName() {
+        return name;
+    }
+
+    public void setName(String name) {
+        this.name = name;
+    }
+
+    public List<BlockRow> getBlocks() {
+        return blocks;
+    }
+
+    public void setBlocks(List<BlockRow> blocks) {
+        this.blocks = blocks;
+    }
+
+    /**
+     * Un blocco come e' scritto nei campi: il tipo, la misura delle serie («Distanza | Tempo»), la stazione di Hyrox, la
+     * misura dei recuperi («Il recupero si misura a», V179) e le serie, una riga per serie (V157) con la sua riga di
+     * recupero sotto.
+     */
+    public static class BlockRow {
+        private UUID id;
+        private String kind;
+        private String measure;
+        private String station;
+        private String recoveryMeasure;
+        private List<SetRow> sets = new ArrayList<>();
+
+        /**
+         * Un blocco tutto uguale, scritto come lo scriverebbe l'atleta: {@code repeats} serie della stessa misura, con il
+         * recupero fra l'una e l'altra (sull'ultima no, se sono piu' di una). Lo usano i modelli di Hybrx e la lettura di
+         * una foto, che dicono un blocco cosi': «6 × 1000 m a 4:30/km, recupero 1:30».
+         *
+         * @param metres  i metri di ogni serie, o null per un blocco a tempo
+         * @param seconds il tempo di ogni serie, se il blocco non ha metri
+         */
+        public static BlockRow uniform(app.myono.model.TrainingPlanBlock.Kind kind, int repeats, Integer metres,
+                Integer seconds, String target, Integer recoveryS, String station) {
+            BlockRow row = new BlockRow();
+            row.setKind(kind.name());
+            row.setMeasure(metres == null && seconds != null ? "TIME" : "DISTANCE");
+            row.setStation(station);
+            int count = Math.max(1, repeats);
+            for (int n = 1; n <= count; n++) {
+                SetRow set = new SetRow();
+                set.setAmount(metres != null ? String.valueOf(metres) : BlockFields.clock(seconds));
+                set.setTarget(target);
+                set.setRecovery(n < count || count == 1 ? BlockFields.clock(recoveryS) : "");
+                row.getSets().add(set);
+            }
+            return row;
+        }
+
+        public UUID getId() {
+            return id;
+        }
+
+        public void setId(UUID id) {
+            this.id = id;
+        }
+
+        public String getKind() {
+            return kind;
+        }
+
+        public void setKind(String kind) {
+            this.kind = kind;
+        }
+
+        /** {@code DISTANCE} o {@code TIME}, la pastiglia scelta; un altro valore e' la distanza. */
+        public String getMeasure() {
+            return measure;
+        }
+
+        public void setMeasure(String measure) {
+            this.measure = measure;
+        }
+
+        /** Se le serie si misurano a tempo: la colonna «Tempo» al posto di «Metri». */
+        public boolean byTime() {
+            return "TIME".equals(measure);
+        }
+
+        /**
+         * In cosa si misurano i recuperi delle serie (V179): {@code DISTANCE} o {@code TIME}, la pastiglia scelta; un altro
+         * valore, o nessuno, e' il tempo, come i recuperi di prima.
+         */
+        public String getRecoveryMeasure() {
+            return recoveryMeasure;
+        }
+
+        public void setRecoveryMeasure(String recoveryMeasure) {
+            this.recoveryMeasure = recoveryMeasure;
+        }
+
+        /** Se i recuperi si misurano a distanza: la riga «REC» dice metri e non tempo. */
+        public boolean recoversByDistance() {
+            return "DISTANCE".equals(recoveryMeasure);
+        }
+
+        public String getStation() {
+            return station;
+        }
+
+        public void setStation(String station) {
+            this.station = station;
+        }
+
+        /** Le serie con qualcosa di scritto, per il «da scrivere» del sommario della creazione. */
+        public long filled() {
+            return sets.stream().filter(set -> set != null && !set.isEmpty()).count();
+        }
+
+        /** Se le serie dicono tutte la stessa misura e lo stesso passo: il sommario dice «6 × 1000 m» e non «6 serie». */
+        public boolean uniform() {
+            SetRow first = sets.isEmpty() ? null : sets.get(0);
+            return first == null || sets.stream().allMatch(set -> set != null
+                    && java.util.Objects.equals(blank(set.getAmount()), blank(first.getAmount()))
+                    && java.util.Objects.equals(blank(set.getTarget()), blank(first.getTarget())));
+        }
+
+        private static String blank(String value) {
+            return value == null ? "" : value.strip();
+        }
+
+        public List<SetRow> getSets() {
+            return sets;
+        }
+
+        public void setSets(List<SetRow> sets) {
+            this.sets = sets;
+        }
+    }
+
+    /**
+     * Una serie come e' scritta: la misura (metri o tempo, secondo il blocco), il passo, e nella riga sotto il recupero
+     * (secondi o metri, secondo il blocco) e come si fa (V179: STANDING, WALKING, JOGGING, o vuoto per «non detto»).
+     */
+    public static class SetRow {
+        private String amount;
+        private String target;
+        private String recovery;
+        private String recoveryMode;
+
+        public String getAmount() {
+            return amount;
+        }
+
+        public void setAmount(String amount) {
+            this.amount = amount;
+        }
+
+        public String getTarget() {
+            return target;
+        }
+
+        public void setTarget(String target) {
+            this.target = target;
+        }
+
+        public String getRecovery() {
+            return recovery;
+        }
+
+        public void setRecovery(String recovery) {
+            this.recovery = recovery;
+        }
+
+        public String getRecoveryMode() {
+            return recoveryMode;
+        }
+
+        public void setRecoveryMode(String recoveryMode) {
+            this.recoveryMode = recoveryMode;
+        }
+
+        /** Una riga senza niente scritto: il modo da solo non conta, senza un recupero non dice niente. */
+        public boolean isEmpty() {
+            return (amount == null || amount.isBlank()) && (target == null || target.isBlank())
+                    && (recovery == null || recovery.isBlank());
+        }
+    }
+}

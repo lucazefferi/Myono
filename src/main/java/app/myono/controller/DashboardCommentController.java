@@ -1,0 +1,128 @@
+package app.myono.controller;
+
+import java.util.UUID;
+
+import org.springframework.stereotype.Controller;
+import org.springframework.ui.Model;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+
+import app.myono.dto.BoxAdvice;
+import app.myono.dto.GymCoachReply;
+import app.myono.model.DashboardBox;
+import app.myono.security.CurrentUserProvider;
+import app.myono.service.AthleteClock;
+import app.myono.service.CoachTopicPolicy;
+import app.myono.service.DashboardCommentService;
+import app.myono.service.PainFollowUp;
+
+/**
+ * The coach's advice under one dashboard section.
+ *
+ * <p>A POST, and the page fetches it itself once it has painted — the athlete asked for advice
+ * waiting under every box, and the way to have that without a five-completion page render is to
+ * write it when the facts under it move and read it thereafter. The service decides whether they
+ * moved, so a page reloaded ten times with nothing new costs one call; this controller only
+ * routes.
+ *
+ * <p>There used to be a second endpoint here, /dashboard/ask/{box}, answering a question typed into
+ * a fold under each card. Those folds are gone: the home had five separate ways to talk to the
+ * coach and now has one, which goes to the chat. Nothing could reach this endpoint any more, and an
+ * unreachable POST that can spend a completion is worse than no endpoint at all.
+ *
+ * <p>The section is named in the path and resolved against a closed set. An unrecognised name is
+ * refused rather than defaulted — unlike a colour or a tone there is no harmless section to fall
+ * back to, and defaulting would mean paying for a completion about something nobody asked about.
+ */
+@Controller
+public class DashboardCommentController {
+
+    private final DashboardCommentService comments;
+    private final CurrentUserProvider currentUser;
+    private final PainFollowUp pains;
+    private final AthleteClock clock;
+    private final app.myono.service.AthleteTouches touches;
+
+    public DashboardCommentController(DashboardCommentService comments,
+            CurrentUserProvider currentUser, PainFollowUp pains, AthleteClock clock,
+            app.myono.service.AthleteTouches touches) {
+        this.comments = comments;
+        this.currentUser = currentUser;
+        this.pains = pains;
+        this.clock = clock;
+        this.touches = touches;
+    }
+
+    /** Today's advice for one section, generated if it does not exist yet. */
+    @PostMapping("/dashboard/comment/{box}")
+    public String comment(@PathVariable String box,
+            @RequestParam(value = "auto", defaultValue = "false") boolean automatic, Model model) {
+        DashboardBox section = DashboardBox.fromId(box).orElse(null);
+        if (section == null) {
+            // A name nobody wrote. Send them back to the page rather than explain.
+            return "redirect:/dashboard";
+        }
+
+        UUID userId = currentUser.get().id();
+        // Finché «Come va?» aspetta il numero di un dolore, la home non fa scrivere consigli (Luca, 14/10: «evitiamo il
+        // doppio calcolo»): la pagina non li chiede (DashboardController), e una pagina rimasta aperta da prima che li
+        // chieda non li fa scrivere lo stesso. Solo quelli che partono da soli, e non il cibo: /diet scrive il suo
+        // consiglio come sempre, e un dolore non lo cambia.
+        if (automatic && section != DashboardBox.NUTRITION && pains.askDue(userId, clock.now(userId))) {
+            return render(model, section, storedAdvice(userId, section), null);
+        }
+        // Finché l'atleta tocca, il consiglio che c'è resta (Luca, 04/11: «aspettare che smetti di toccare, lo porterei a 5
+        // minuti»): il riquadro torna a chiedere quando sono passati cinque minuti dall'ultimo gesto che ha salvato qualcosa,
+        // e la riscrittura paga i fatti di quel momento una volta sola. Solo con un consiglio di oggi da mostrare: uno che
+        // non c'è, o di un altro giorno, si scrive subito. Non il cibo, che ha il suo bottone e le sue regole.
+        if (automatic && section != DashboardBox.NUTRITION) {
+            BoxAdvice shown = storedAdvice(userId, section);
+            java.time.Duration wait = touches.stillTouching(userId, java.time.Instant.now());
+            if (shown != null && !wait.isZero()) {
+                model.addAttribute("box", section);
+                model.addAttribute("boxAdvice", shown);
+                model.addAttribute("boxCommentError", null);
+                model.addAttribute("boxCommentPending", true);
+                model.addAttribute("boxQuietMs", wait.toMillis());
+                return "fragments/box-comment :: comment";
+            }
+        }
+        GymCoachReply reply = comments.generate(userId, section, automatic);
+        // Re-read rather than trusting the reply: the row carries the time it was written, which
+        // the page prints under the advice, and a stored answer returned unchanged has an older
+        // one than now.
+        if (DashboardCommentService.isTheDailyCap(reply)) {
+            // Il tetto del giorno (04/11): l'ultimo consiglio resta com'è, con la riga del tetto in fondo, e niente di rosso.
+            model.addAttribute("boxCommentCapped", true);
+            return render(model, section, storedAdvice(userId, section), null);
+        }
+        return render(model, section, storedAdvice(userId, section), notice(reply));
+    }
+
+    /**
+     * What the box says when there is no advice: why it failed, so the athlete can try again - and nothing for
+     * an answer the checks withheld even after it was written again (SafeRewrite). Luca, 06/10, over Davide's
+     * home at 07:43 saying «Questa risposta toccava diete, farmaci…»: «MAI un messaggio del genere». The box
+     * stays empty, as it does at the next visit, which drops the withheld mark ({@code stored}).
+     */
+    private static String notice(GymCoachReply reply) {
+        return reply.isAnswered() || CoachTopicPolicy.WITHHELD_KEY.equals(reply.messageKey())
+                ? null : reply.messageKey();
+    }
+
+    /** The advice already on file, so a failed rewrite does not erase what is there. */
+    private BoxAdvice storedAdvice(UUID userId, DashboardBox section) {
+        return comments.stored(userId).get(section);
+    }
+
+    private String render(Model model, DashboardBox section, BoxAdvice advice, String errorKey) {
+        model.addAttribute("box", section);
+        model.addAttribute("boxAdvice", advice);
+        model.addAttribute("boxCommentError", errorKey);
+        // Already resolved, so the fragment must not ask for it again on load — that is what would
+        // turn one call into a loop.
+        model.addAttribute("boxCommentPending", false);
+        return "fragments/box-comment :: comment";
+    }
+}

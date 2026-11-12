@@ -168,9 +168,9 @@
                                  il testo scritto. */-->
                             <input type="text" inputmode="decimal" autocomplete="off" id="targetWeightKg"
                                    name="targetWeightKg"
-                                   th:maxlength="${T(app.hybrx.dto.TextLimits).BODY_WEIGHT}"
+                                   th:maxlength="${T(app.myono.dto.TextLimits).BODY_WEIGHT}"
                                    th:value="${goalsTyped.get('targetWeightKg') != null ? goalsTyped.get('targetWeightKg')
-                                           : T(app.hybrx.dto.BodyWeightField).forInput(goalsForm.targetWeightKg, #locale)}">
+                                           : T(app.myono.dto.BodyWeightField).forInput(goalsForm.targetWeightKg, #locale)}">
                             <p class="field-error" data-arrive-here
                                th:if="${goalsErrors.get('targetWeightKg') != null}"
                                th:text="#{${goalsErrors.get('targetWeightKg')}}">Write a weight.</p>
@@ -195,7 +195,7 @@
                     <label for="goalText" th:text="#{onboarding.goals.textLabel}">
                         Or write it in your own words
                     </label>
-                    <textarea th:maxlength="${T(app.hybrx.dto.TextLimits).GOAL_TEXT}" id="goalText" name="goalText" rows="3"
+                    <textarea th:maxlength="${T(app.myono.dto.TextLimits).GOAL_TEXT}" id="goalText" name="goalText" rows="3"
                               th:attr="maxlength=${goalTextMax},
                                        placeholder=#{onboarding.goals.textPlaceholder}"
                               th:text="${goalText}"></textarea>

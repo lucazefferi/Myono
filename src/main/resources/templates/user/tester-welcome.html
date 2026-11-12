@@ -64,10 +64,10 @@
                         <legend th:text="#{tester.nda.who}">Your details for the agreement</legend>
                         <label for="tester-nda-first" th:text="#{tester.nda.first}">First name</label>
                         <input type="text" id="tester-nda-first" name="nome" autocomplete="given-name" data-needed
-                               th:maxlength="${T(app.hybrx.dto.TextLimits).PERSON_NAME}" th:value="${ndaFirst}">
+                               th:maxlength="${T(app.myono.dto.TextLimits).PERSON_NAME}" th:value="${ndaFirst}">
                         <label for="tester-nda-last" th:text="#{tester.nda.last}">Last name</label>
                         <input type="text" id="tester-nda-last" name="cognome" autocomplete="family-name" data-needed
-                               th:maxlength="${T(app.hybrx.dto.TextLimits).PERSON_NAME}" th:value="${ndaLast}">
+                               th:maxlength="${T(app.myono.dto.TextLimits).PERSON_NAME}" th:value="${ndaLast}">
                         <label for="tester-nda-birth" th:text="#{tester.nda.birth}">Date of birth</label>
                         <input type="date" id="tester-nda-birth" name="nascita" autocomplete="bday" data-needed
                                th:value="${ndaBirth}">

@@ -96,7 +96,7 @@
         <!--/* Le tre che chiedono di scrivere. Il testo diventa una nota dell'atleta, dove il coach
              le legge gia' e dove invecchiano come le altre - non un'etichetta su una riga di
              calendario, che fra un mese non vorrebbe dire piu' niente. */-->
-        <th:block th:each="why : ${T(app.hybrx.model.SkipReason).values()}">
+        <th:block th:each="why : ${T(app.myono.model.SkipReason).values()}">
             <details class="skip-option" th:if="${why.asksWhy()}">
                 <summary th:text="#{'skipbox.why.' + ${why.messageSuffix()}}">I got injured</summary>
                 <form th:action="@{'/planned/' + ${skipAsk.id()} + '/explain'}" method="post"
@@ -106,7 +106,7 @@
                     <label class="microlbl" th:for="'skip-note-' + ${why.messageSuffix()}"
                            th:text="#{'skipbox.ask.' + ${why.messageSuffix()}}">What happened?</label>
                     <textarea th:id="'skip-note-' + ${why.messageSuffix()}" name="note"
-                              rows="3" th:maxlength="${T(app.hybrx.dto.TextLimits).PLANNED_NOTE}"></textarea>
+                              rows="3" th:maxlength="${T(app.myono.dto.TextLimits).PLANNED_NOTE}"></textarea>
                     <p class="muted skip-hint" th:text="#{skipbox.ask.hint}">Goes into your notes.</p>
                     <button class="btn btn-secondary" type="submit"
                             th:text="#{skipbox.save}">Save</button>

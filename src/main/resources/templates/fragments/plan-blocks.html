@@ -116,11 +116,11 @@
                    th:attr="name=${setBase == null} ? null : ${setBase + 'amount'},
                             aria-label=${byTime} ? #{plan.blocks.col.time} : #{plan.blocks.col.metres}"
                    th:value="${set == null} ? null : ${set.amount}"
-                   th:maxlength="${T(app.hybrx.dto.TextLimits).BLOCK_DISTANCE}">
+                   th:maxlength="${T(app.myono.dto.TextLimits).BLOCK_DISTANCE}">
             <input class="session-box" type="text" autocomplete="off" data-set-field="target"
                    th:attr="name=${setBase == null} ? null : ${setBase + 'target'}, aria-label=#{plan.blocks.col.pace}"
                    th:value="${set == null} ? null : ${set.target}"
-                   th:maxlength="${T(app.hybrx.dto.TextLimits).BLOCK_TARGET}">
+                   th:maxlength="${T(app.myono.dto.TextLimits).BLOCK_TARGET}">
             <button class="orb-x plan-set-x" th:if="${saved}" type="submit" name="command" formnovalidate
                     th:value="'removeSet:' + ${row.id} + ':' + ${setIt.count}" th:disabled="${setIt.size == 1}"
                     th:attr="aria-label=#{plan.blocks.removeSet(${setIt.count})}">
@@ -138,12 +138,12 @@
                             aria-label=#{plan.blocks.col.recoveryLong},
                             placeholder=${recByMetres} ? #{plan.blocks.rec.metres} : #{plan.blocks.rec.time}"
                    th:value="${set == null} ? null : ${set.recovery}"
-                   th:maxlength="${T(app.hybrx.dto.TextLimits).BLOCK_RECOVERY}">
+                   th:maxlength="${T(app.myono.dto.TextLimits).BLOCK_RECOVERY}">
             <select class="plan-rec-mode plan-block-recovery" data-set-field="recoveryMode"
                     th:attr="name=${setBase == null} ? null : ${setBase + 'recoveryMode'},
                              aria-label=#{plan.blocks.field.recovery}">
                 <option value="" th:text="#{plan.blocks.recovery.none}">Not said</option>
-                <option th:each="mode : ${T(app.hybrx.model.TrainingPlanBlock.Recovery).values()}" th:value="${mode.name()}"
+                <option th:each="mode : ${T(app.myono.model.TrainingPlanBlock.Recovery).values()}" th:value="${mode.name()}"
                         th:selected="${set != null and mode.name() == set.recoveryMode}"
                         th:text="#{'plan.blocks.recovery.' + ${mode.name()}}">Walking</option>
             </select>

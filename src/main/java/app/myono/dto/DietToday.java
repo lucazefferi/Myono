@@ -1,0 +1,94 @@
+package app.myono.dto;
+
+import java.time.DayOfWeek;
+import java.time.LocalTime;
+import java.time.format.DateTimeParseException;
+import java.util.List;
+
+/**
+ * What the athlete's plan says to eat today, and which meal is the next one.
+ *
+ * <p>The weekday is selected on the server using the athlete's own timezone. A weekly plan is
+ * filtered before this DTO reaches Thymeleaf, so the view cannot append Tuesday's breakfast below
+ * Monday's dinner. A legacy or EVERY_DAY plan has no weekday tags and still applies every day.
+ */
+public record DietToday(List<Meal> meals) {
+
+    /** Nothing to show: no plan, or no meals for the selected weekday. */
+    public boolean isEmpty() {
+        return meals == null || meals.isEmpty();
+    }
+
+    public record Meal(String name, String at, String dishes, boolean next) {
+
+        public boolean hasTime() {
+            return at != null && !at.isBlank();
+        }
+    }
+
+    /**
+     * Reads the stored plan against the athlete's local weekday and clock.
+     *
+     * @param plan the plan on file, or null
+     * @param day  the weekday where the athlete is
+     * @param now  the local time where the athlete is
+     */
+    public static DietToday of(WrittenDiet plan, DayOfWeek day, LocalTime now) {
+        if (plan == null || !plan.exists()) {
+            return new DietToday(List.of());
+        }
+        List<WrittenDiet.Meal> mealsForToday = plan.mealsFor(day);
+        if (mealsForToday.isEmpty()) {
+            return new DietToday(List.of());
+        }
+        int nextIndex = nextIndexIn(mealsForToday, now);
+
+        List<Meal> meals = new java.util.ArrayList<>();
+        for (int i = 0; i < mealsForToday.size(); i++) {
+            WrittenDiet.Meal meal = mealsForToday.get(i);
+            meals.add(new Meal(meal.name(), meal.at(), dishesOf(meal), i == nextIndex));
+        }
+        return new DietToday(List.copyOf(meals));
+    }
+
+    /** The first meal whose time has not passed, or -1 when the day's meals are all behind us. */
+    private static int nextIndexIn(List<WrittenDiet.Meal> meals, LocalTime now) {
+        int nextIndex = -1;
+        LocalTime soonest = null;
+        for (int i = 0; i < meals.size(); i++) {
+            LocalTime at = timeOf(meals.get(i).at());
+            if (at == null || at.isBefore(now)) {
+                continue;
+            }
+            if (soonest == null || at.isBefore(soonest)) {
+                soonest = at;
+                nextIndex = i;
+            }
+        }
+        return nextIndex;
+    }
+
+    /** "08:00" as a time, or null for anything that is not one. */
+    private static LocalTime timeOf(String at) {
+        if (at == null || at.isBlank()) {
+            return null;
+        }
+        try {
+            return LocalTime.parse(at.strip());
+        } catch (DateTimeParseException notATime) {
+            return null;
+        }
+    }
+
+    /** The dishes on one line; the complete plan below keeps the full list. */
+    private static String dishesOf(WrittenDiet.Meal meal) {
+        if (meal.dishes() == null || meal.dishes().isEmpty()) {
+            return "";
+        }
+        return meal.dishes().stream()
+                .map(dish -> dish.hasAmount() ? dish.food() + " " + dish.amount() : dish.food())
+                .filter(java.util.Objects::nonNull)
+                .reduce((a, b) -> a + ", " + b)
+                .orElse("");
+    }
+}

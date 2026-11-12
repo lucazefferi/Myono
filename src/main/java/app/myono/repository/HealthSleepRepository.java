@@ -1,0 +1,140 @@
+package app.myono.repository;
+
+import app.myono.dto.HealthSleepUpload;
+import app.myono.dto.HealthSleepView;
+import app.myono.dto.SleepAverage;
+import java.sql.Timestamp;
+import java.time.Instant;
+import java.time.LocalDate;
+import java.util.List;
+import java.util.UUID;
+import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.stereotype.Repository;
+
+/** Ogni query nomina l'atleta, e una lettura costa un batch JDBC limitato. Come per i passi. */
+@Repository
+public class HealthSleepRepository {
+    private final JdbcTemplate jdbc;
+
+    public HealthSleepRepository(JdbcTemplate jdbc) { this.jdbc = jdbc; }
+
+    /**
+     * Le notti lette, una per giorno e per provider: la lettura più recente vince.
+     *
+     * <p>La finestra della notte non si scrive: serve a controllare che la notte sia una di quelle
+     * chieste, e nessuno la rileggeva (scan S-164).
+     */
+    public void save(UUID userId, String provider, String zone, Instant observedAt,
+            List<HealthSleepUpload.Night> nights) {
+        jdbc.batchUpdate("""
+                INSERT INTO health_sleep_nights
+                    (user_id, provider, day, time_zone, minutes_asleep, observed_at)
+                VALUES (?, ?, ?, ?, ?, ?)
+                ON CONFLICT (user_id, provider, day) DO UPDATE SET
+                    time_zone = EXCLUDED.time_zone, minutes_asleep = EXCLUDED.minutes_asleep,
+                    observed_at = EXCLUDED.observed_at
+                WHERE health_sleep_nights.observed_at < EXCLUDED.observed_at
+                """, nights, 7, (statement, night) -> {
+                    statement.setObject(1, userId);
+                    statement.setString(2, provider);
+                    statement.setObject(3, night.date());
+                    statement.setString(4, zone);
+                    statement.setInt(5, night.minutes());
+                    statement.setTimestamp(6, Timestamp.from(observedAt));
+                });
+    }
+
+    public List<HealthSleepView> recent(UUID userId) {
+        return jdbc.query("""
+                SELECT provider, day, time_zone, minutes_asleep
+                FROM health_sleep_nights WHERE user_id = ?
+                ORDER BY day DESC, provider LIMIT 14
+                """, HealthSleepRepository::read, userId);
+    }
+
+    /**
+     * Le stesse letture per il coach: solo se l'atleta ha detto sì al testo che dice che ci vanno.
+     *
+     * <p>Il blocco del coach arriva al fornitore del modello, e fino al 24/09 la domanda del
+     * consenso diceva che il sonno non ci entrava (S-130). Il consenso è nella stessa query: un
+     * atleta che non ha ancora risposto al testo nuovo ha le sue letture sulla pagina e niente nel
+     * prompt, senza un secondo viaggio al database a ogni domanda.
+     */
+    public List<HealthSleepView> forTheCoach(UUID userId) {
+        return jdbc.query("""
+                SELECT provider, day, time_zone, minutes_asleep
+                FROM health_sleep_nights r WHERE r.user_id = ?
+                  AND EXISTS (SELECT 1 FROM health_consents c WHERE c.user_id = r.user_id
+                              AND c.scope = ? AND c.text_version >= ?)
+                ORDER BY day DESC, provider LIMIT 14
+                """, HealthSleepRepository::read, userId, HealthConsentRepository.SLEEP,
+                HealthConsentRepository.STILL_VALID_FROM);
+    }
+
+    /** L'ultima notte, per la home: una riga sull'indice con cui la tabella e' nata. */
+    public java.util.Optional<HealthSleepView> latest(UUID userId) {
+        return jdbc.query("""
+                SELECT provider, day, time_zone, minutes_asleep
+                FROM health_sleep_nights WHERE user_id = ?
+                ORDER BY day DESC, observed_at DESC LIMIT 1
+                """, HealthSleepRepository::read, userId).stream().findFirst();
+    }
+
+    public void deleteForUser(UUID userId) {
+        jdbc.update("DELETE FROM health_sleep_nights WHERE user_id = ?", userId);
+    }
+
+    /**
+     * Removes at most {@code limit} nights older than {@code oldestKept}, whoever they belong to. A
+     * slice: the caller loops ({@code SlicedPurge}). S-188: sleep is kept twelve months.
+     */
+    public int deleteBefore(LocalDate oldestKept, int limit) {
+        return jdbc.update("""
+                DELETE FROM health_sleep_nights WHERE ctid IN (
+                    SELECT ctid FROM health_sleep_nights WHERE day < ? LIMIT ?)
+                """, oldestKept, limit);
+    }
+
+    /**
+     * The average night since {@code since}, empty when there is none.
+     *
+     * <p>One reading per night, the latest: an athlete whose two phones both read Tuesday night
+     * would otherwise have that night counted twice. On the index the table was born with.
+     */
+    public java.util.Optional<SleepAverage> averageSince(UUID userId, LocalDate since) {
+        return jdbc.query("""
+                SELECT COUNT(*)::int AS nights, ROUND(AVG(minutes_asleep))::int AS minutes
+                FROM (SELECT DISTINCT ON (day) minutes_asleep
+                        FROM health_sleep_nights
+                       WHERE user_id = ? AND day >= ?
+                       ORDER BY day, observed_at DESC) night
+                """, (row, index) -> row.getInt("nights") == 0 ? null
+                        : new SleepAverage(row.getInt("minutes"), row.getInt("nights")),
+                userId, since).stream().filter(java.util.Objects::nonNull).findFirst();
+    }
+
+    /**
+     * La notte media fra {@code from} e il giorno prima di {@code until}, per le abitudini della notte: solo con il consenso
+     * che dice che il sonno arriva al coach, nella stessa query, come {@link #forTheCoach}. L'abitudine sta nelle note che
+     * il coach legge, e senza consenso non ci deve arrivare nemmeno come media (22/10).
+     */
+    public java.util.Optional<SleepAverage> averageForTheCoach(UUID userId, LocalDate from, LocalDate until) {
+        return jdbc.query("""
+                SELECT COUNT(*)::int AS nights, ROUND(AVG(minutes_asleep))::int AS minutes
+                FROM (SELECT DISTINCT ON (day) minutes_asleep
+                        FROM health_sleep_nights r
+                       WHERE r.user_id = ? AND r.day >= ? AND r.day < ?
+                         AND EXISTS (SELECT 1 FROM health_consents c WHERE c.user_id = r.user_id
+                                     AND c.scope = ? AND c.text_version >= ?)
+                       ORDER BY day, observed_at DESC) night
+                """, (row, index) -> row.getInt("nights") == 0 ? null
+                        : new SleepAverage(row.getInt("minutes"), row.getInt("nights")),
+                userId, from, until, HealthConsentRepository.SLEEP, HealthConsentRepository.STILL_VALID_FROM)
+                .stream().filter(java.util.Objects::nonNull).findFirst();
+    }
+
+    private static HealthSleepView read(java.sql.ResultSet row, int index) throws java.sql.SQLException {
+        return new HealthSleepView(row.getString("provider"), row.getObject("day", LocalDate.class),
+                row.getString("time_zone"), row.getInt("minutes_asleep"));
+    }
+}

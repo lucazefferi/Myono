@@ -1,0 +1,209 @@
+package app.myono.service;
+
+import java.math.BigDecimal;
+import java.time.Instant;
+import java.time.LocalDate;
+import java.util.ArrayList;
+import java.util.EnumMap;
+import java.util.List;
+import java.util.Locale;
+import java.util.Map;
+import java.util.Optional;
+import java.util.Set;
+import java.util.UUID;
+import java.util.stream.Collectors;
+
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import app.myono.dto.DashboardSummary;
+import app.myono.dto.WorkoutCost;
+import app.myono.model.AthleteResult;
+import app.myono.model.SportType;
+import app.myono.repository.AthleteResultRepository;
+import app.myono.repository.EffortRepository;
+import app.myono.repository.EffortRepository.DoneSet;
+import app.myono.repository.EffortRepository.Recent;
+
+/**
+ * Quanto è costato alla condizione ogni allenamento degli ultimi giorni (07/11, la condizione nuova; {@link WorkoutCost}).
+ *
+ * <p>Luca: <i>«Utenti usano app anche senza orologio o monitor di FC»</i>, <i>«Le legge tutte, evidenzia carichi,
+ * ripetizioni, riposi e stima [...] la pesantezza»</i>, <i>«I coefficienti si basano sui risultati dei test a inizio piano e
+ * periodici, sono lì apposta»</i>, e <i>«può basarsi anche sui record dell'utente»</i>. Quindi, per ogni allenamento, dal
+ * più fidato:
+ * <ol>
+ *   <li><b>lo sforzo detto</b> («Quanto hai spinto?», V213) sulla durata;</li>
+ *   <li><b>il carico del cardiofrequenzimetro</b> (TRIMP), che contiene già la durata;</li>
+ *   <li><b>il contenuto</b>: in palestra le serie spuntate - il carico e le ripetizioni contro il massimale stimato del test
+ *   di forza (Brzycki, {@link StrengthTestLoads#oneRepMax}) per squat, panca e stacco, il ritmo delle serie per gli altri,
+ *   e i riposi -; nella corsa il passo contro il passo migliore dei test e delle gare degli ultimi sei mesi;</li>
+ *   <li><b>la durata</b>, con l'intensità tipica dello sport.</li>
+ * </ol>
+ * Tre letture per atleta (gli allenamenti, le serie, i test), sulla home in cache: niente per riga.
+ *
+ * <p>I numeri sono una proposta, da far rivedere a Davide: stanno qui e in {@link WorkoutCost}, uno per riga.
+ */
+@Service
+public class WorkoutCosts {
+
+    /** Il passo di riferimento si cerca in sei mesi di test e gare, come il coach legge i test ({@link LongMemory#DAYS}). */
+    static final int REFERENCE_DAYS = LongMemory.DAYS;
+
+    /** Una corsa più corta di così non dà un passo di riferimento: tre chilometri. */
+    static final double SHORTEST_REFERENCE_M = 3000;
+
+    /**
+     * Il passo e l'intensità: al passo di riferimento un'ora è dura (1), e l'intensità scende col cubo del rapporto, come la
+     * fatica sale molto più in fretta della velocità. Un lento al 78% del passo di gara pesa la metà.
+     */
+    static final double PACE_EXPONENT = 3;
+
+    /**
+     * Il carico e l'intensità, in palestra: una serie all'85% del massimale stimato è dura (1), al 65% moderata (0,6), al
+     * 50% leggera (0,3).
+     */
+    static final double SHARE_EASY = 0.5;
+    static final double INTENSITY_AT_EASY = 0.3;
+    static final double INTENSITY_PER_SHARE = 2.0;
+
+    /** Il ritmo delle serie senza un massimale: ventiquattro serie in un'ora sono una seduta dura (1). */
+    static final double HARD_SETS_PER_HOUR = 24;
+
+    /** I riposi: sotto il minuto la seduta pesa di più, oltre i tre minuti un po' meno. */
+    static final int SHORT_REST_S = 60;
+    static final int LONG_REST_S = 180;
+    static final double SHORT_REST_FACTOR = 1.15;
+    static final double LONG_REST_FACTOR = 0.9;
+
+    /** Il contenuto non va oltre questi limiti: una lettura sbagliata non fa più danni di una seduta qualunque. */
+    static final double LEAST_INTENSITY = 0.3;
+    static final double MOST_INTENSITY = 1.4;
+
+    /** Le serie con un massimale che servono per leggere il carico: due. */
+    static final int SETS_ENOUGH = 2;
+
+    private final EffortRepository efforts;
+    private final AthleteResultRepository results;
+    private final AthleteClock clock;
+
+    public WorkoutCosts(EffortRepository efforts, AthleteResultRepository results, AthleteClock clock) {
+        this.efforts = efforts;
+        this.results = results;
+        this.clock = clock;
+    }
+
+    /** I costi degli allenamenti che la condizione conta adesso ({@link DashboardSummary#COUNTED}). */
+    @Transactional(readOnly = true)
+    public List<WorkoutCost> recent(UUID userId, Instant now) {
+        List<Recent> workouts = efforts.recentSince(userId, now.minus(DashboardSummary.COUNTED));
+        if (workouts.isEmpty()) {
+            return List.of();
+        }
+        boolean needsContent = workouts.stream().anyMatch(one -> one.effort() == null && one.trimp() == null);
+        if (!needsContent) {
+            return workouts.stream().map(one -> costOf(one, List.of(), Map.of(), null)).toList();
+        }
+        LocalDate today = clock.today(userId);
+        Set<UUID> sessions = workouts.stream().filter(one -> one.effort() == null && one.trimp() == null)
+                .map(Recent::session).filter(java.util.Objects::nonNull).collect(Collectors.toSet());
+        Map<UUID, List<DoneSet>> sets = efforts.doneSets(userId, sessions).stream()
+                .collect(Collectors.groupingBy(DoneSet::session));
+        Map<StrengthTestLoads.Lift, BigDecimal> maxes = maxesOf(results.testsSince(userId,
+                today.minusDays(REFERENCE_DAYS)));
+        Double referencePace = referencePace(results.timedRunsSince(userId, today.minusDays(REFERENCE_DAYS)));
+        List<WorkoutCost> costs = new ArrayList<>();
+        for (Recent one : workouts) {
+            costs.add(costOf(one, one.session() == null ? List.of() : sets.getOrDefault(one.session(), List.of()),
+                    maxes, referencePace));
+        }
+        return costs;
+    }
+
+    /** Il costo di un allenamento, dal dato più fidato che ha. */
+    static WorkoutCost costOf(Recent one, List<DoneSet> sets, Map<StrengthTestLoads.Lift, BigDecimal> maxes,
+            Double referencePace) {
+        if (one.effort() != null) {
+            return WorkoutCost.ofEffort(one.activityId(), one.end(), one.seconds(), one.effort());
+        }
+        if (one.trimp() != null) {
+            return WorkoutCost.ofHeartRate(one.activityId(), one.end(), one.trimp());
+        }
+        Optional<Double> content = sets.isEmpty() ? runIntensity(one, referencePace) : gymIntensity(sets, maxes,
+                one.seconds());
+        return content.map(intensity -> WorkoutCost.ofContent(one.activityId(), one.end(), one.seconds(), intensity))
+                .orElseGet(() -> WorkoutCost.ofDuration(one.activityId(), one.end(), one.seconds(), one.sportType()));
+    }
+
+    /**
+     * Quanto è stata dura una seduta di palestra dalle sue serie: con almeno {@link #SETS_ENOUGH} serie delle tre alzate del
+     * test, la quota media del massimale stimato; altrimenti il ritmo delle serie. E i riposi, in tutti e due i casi.
+     */
+    static Optional<Double> gymIntensity(List<DoneSet> sets, Map<StrengthTestLoads.Lift, BigDecimal> maxes,
+            int seconds) {
+        double shares = 0;
+        int measured = 0;
+        for (DoneSet set : sets) {
+            StrengthTestLoads.Lift lift = StrengthTestLoads.liftOf(set.exercise());
+            Integer reps = StrengthTestLoads.repsOf(set.reps());
+            BigDecimal max = lift == null ? null : maxes.get(lift);
+            if (max == null || reps == null || reps < 1 || reps > 12 || set.kg() == null || set.kg().signum() <= 0) {
+                continue;
+            }
+            shares += StrengthTestLoads.oneRepMax(set.kg(), reps.shortValue()).doubleValue() / max.doubleValue();
+            measured++;
+        }
+        double intensity;
+        if (measured >= SETS_ENOUGH) {
+            intensity = INTENSITY_AT_EASY + (shares / measured - SHARE_EASY) * INTENSITY_PER_SHARE;
+        } else if (seconds > 0) {
+            intensity = sets.size() / (seconds / 3600.0) / HARD_SETS_PER_HOUR;
+        } else {
+            return Optional.empty();
+        }
+        double rest = sets.stream().map(DoneSet::restSeconds).filter(java.util.Objects::nonNull)
+                .mapToInt(Integer::intValue).average().orElse(Double.NaN);
+        if (!Double.isNaN(rest)) {
+            intensity *= rest < SHORT_REST_S ? SHORT_REST_FACTOR : rest > LONG_REST_S ? LONG_REST_FACTOR : 1;
+        }
+        return Optional.of(bounded(intensity));
+    }
+
+    /** Quanto è stata dura una corsa dal passo, contro il passo di riferimento; vuoto senza l'uno o l'altro. */
+    static Optional<Double> runIntensity(Recent one, Double referencePace) {
+        String sport = one.sportType() == null ? "" : one.sportType().toUpperCase(Locale.ROOT);
+        boolean run = sport.equals(SportType.RUNNING.name()) || sport.equals(SportType.TRAIL.name());
+        if (!run || referencePace == null || one.distanceMeters() == null || one.distanceMeters() < 500
+                || one.seconds() <= 0) {
+            return Optional.empty();
+        }
+        double pace = one.seconds() / (one.distanceMeters() / 1000.0);
+        return Optional.of(bounded(Math.pow(referencePace / pace, PACE_EXPONENT)));
+    }
+
+    /** Il passo migliore, in secondi al chilometro, fra i test e le gare di corsa da almeno tre chilometri; o null. */
+    static Double referencePace(List<AthleteResult> runs) {
+        return runs.stream()
+                .filter(run -> run.getDistanceMetres().doubleValue() >= SHORTEST_REFERENCE_M && run.getDurationSeconds() > 0)
+                .mapToDouble(run -> run.getDurationSeconds() / (run.getDistanceMetres().doubleValue() / 1000.0))
+                .min().stream().boxed().findFirst().orElse(null);
+    }
+
+    /** Il massimale stimato più recente di ogni alzata, dai test di forza (il più recente per primo). */
+    static Map<StrengthTestLoads.Lift, BigDecimal> maxesOf(List<AthleteResult> newestFirst) {
+        Map<StrengthTestLoads.Lift, BigDecimal> maxes = new EnumMap<>(StrengthTestLoads.Lift.class);
+        for (AthleteResult test : newestFirst) {
+            for (StrengthTestLoads.Lift lift : StrengthTestLoads.Lift.values()) {
+                BigDecimal max = StrengthTestLoads.maxOf(test, lift);
+                if (max != null && max.signum() > 0) {
+                    maxes.putIfAbsent(lift, max);
+                }
+            }
+        }
+        return maxes;
+    }
+
+    private static double bounded(double intensity) {
+        return Math.max(LEAST_INTENSITY, Math.min(MOST_INTENSITY, intensity));
+    }
+}

@@ -78,7 +78,7 @@
                     <span class="avail-l" th:text="${#strings.toUpperCase(when.formatDate(date, 'EEEEE'))}">L</span>
                     <span class="avail-n" th:text="${date.dayOfMonth}">2</span>
                     <span class="avail-box" aria-hidden="true" th:text="${d.trains()} ? '✓' : ''">&#10003;</span>
-                    <span class="avail-t" th:text="${d.trains()} ? ${T(app.hybrx.dto.DayAvailability).shortLabel(d.minutes())} : '—'">2h</span>
+                    <span class="avail-t" th:text="${d.trains()} ? ${T(app.myono.dto.DayAvailability).shortLabel(d.minutes())} : '—'">2h</span>
                 </button>
             </th:block>
         </div>
@@ -130,7 +130,7 @@
 
         <p class="avail-total" th:if="${week.isSet()}">
             <span th:text="${week.trainingDays() == 0} ? #{availability.total.none}
-                          : #{availability.total(${week.trainingDays()}, ${T(app.hybrx.dto.DayAvailability).longLabel(week.totalMinutes())})}">
+                          : #{availability.total(${week.trainingDays()}, ${T(app.myono.dto.DayAvailability).longLabel(week.totalMinutes())})}">
                 5 days · 8 h 30′</span><th:block th:each="race : ${weekRaces}"> · <span
                 th:with="raceKey=${'availability.total.' + race.kind().name()}, raceDay=${when.formatDate(race.eventOn(), 'EEEE d')}"
                 th:text="#{${raceKey}(${race.title()}, ${raceDay})}">race: 10k Sunday 9</span></th:block>
@@ -163,7 +163,7 @@
         <form th:action="@{/settimana/mostra}" method="post" data-send-once>
             <input type="hidden" name="settimana" value="1" th:if="${setupWeek == 1}">
             <label for="setup-parole" th:text="#{setup.say}">Anything to add?</label>
-            <textarea id="setup-parole" name="testo" rows="3" th:maxlength="${T(app.hybrx.dto.TextLimits).WEEK_REQUEST}"
+            <textarea id="setup-parole" name="testo" rows="3" th:maxlength="${T(app.myono.dto.TextLimits).WEEK_REQUEST}"
                       th:attr="placeholder=#{setup.placeholder}"></textarea>
             <button type="submit" class="btn btn-primary setup-show" th:text="#{setup.show}">Show the week</button>
         </form>
@@ -191,10 +191,10 @@
         <p class="eyebrow" th:text="#{availability.list}">The week</p>
         <ul class="avail-rows">
             <li class="avail-row" th:each="d : ${week.days()}" th:if="${d.trains()}"
-                th:with="icon=${T(app.hybrx.model.SportType).iconFor(d.sport() == null ? null : d.sport().name())}">
+                th:with="icon=${T(app.myono.model.SportType).iconFor(d.sport() == null ? null : d.sport().name())}">
                 <span class="avail-row-ico" aria-hidden="true"><span th:replace="~{fragments/icons :: icon(${icon})}"></span></span>
                 <span class="avail-row-name" th:text="${#strings.capitalize(when.formatDate(monday.plusDays(d.day().value - 1), 'EEEE'))}">Monday</span>
-                <span class="avail-row-sub" th:text="${T(app.hybrx.dto.DayAvailability).longLabel(d.minutes())}">1 h 30′</span>
+                <span class="avail-row-sub" th:text="${T(app.myono.dto.DayAvailability).longLabel(d.minutes())}">1 h 30′</span>
             </li>
         </ul>
     </section>

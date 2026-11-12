@@ -89,7 +89,7 @@
                             <span th:text="#{field.displayName}">Display name</span>
                             <span class="field-req" th:attr="title=#{onboarding.required.mark}">*</span>
                         </label>
-                        <input th:maxlength="${T(app.hybrx.dto.TextLimits).DISPLAY_NAME}" type="text" id="displayName"
+                        <input th:maxlength="${T(app.myono.dto.TextLimits).DISPLAY_NAME}" type="text" id="displayName"
                                name="displayName" th:value="${bodyTyped['displayName']}">
                         <p class="field-error" data-arrive-here th:if="${bodyErrors['displayName']}"
                            th:text="#{${bodyErrors['displayName']}}">Write your name.</p>
@@ -99,7 +99,7 @@
                             <span class="field-req" th:attr="title=#{onboarding.required.mark}">*</span>
                         </label>
                         <input type="text" id="birthDate" name="birthDate" autocomplete="bday"
-                               th:maxlength="${T(app.hybrx.dto.TextLimits).TYPED_DATE}"
+                               th:maxlength="${T(app.myono.dto.TextLimits).TYPED_DATE}"
                                th:with="typed=${bodyTyped['birthDate']}"
                                th:placeholder="#{onboarding.body.birthDate.placeholder}"
                                th:value="${#maps.isEmpty(bodyErrors) and typed != null and typed matches '[0-9]{4}-[0-9]{2}-[0-9]{2}'}
@@ -127,8 +127,8 @@
                 </label>
                 <div class="onboarding-big">
                     <input type="text" inputmode="decimal" autocomplete="off" id="weightKg" name="weightKg"
-                           th:pattern="${T(app.hybrx.dto.BodyWeightField).PATTERN}"
-                           th:maxlength="${T(app.hybrx.dto.TextLimits).BODY_WEIGHT}"
+                           th:pattern="${T(app.myono.dto.BodyWeightField).PATTERN}"
+                           th:maxlength="${T(app.myono.dto.TextLimits).BODY_WEIGHT}"
                            th:title="#{profile.error.unreadable}" th:value="${bodyTyped['weightKg']}" required>
                     <span class="onboarding-big-unit" aria-hidden="true">kg</span>
                 </div>
@@ -141,8 +141,8 @@
                 </label>
                 <div class="onboarding-big">
                     <input type="text" inputmode="decimal" autocomplete="off" id="heightCm" name="heightCm"
-                           th:pattern="${T(app.hybrx.dto.BodyMeasureField).HEIGHT}"
-                           th:maxlength="${T(app.hybrx.dto.TextLimits).BODY_MEASURE}"
+                           th:pattern="${T(app.myono.dto.BodyMeasureField).HEIGHT}"
+                           th:maxlength="${T(app.myono.dto.TextLimits).BODY_MEASURE}"
                            th:title="#{profile.error.unreadable.height}" th:value="${bodyTyped['heightCm']}" required>
                     <span class="onboarding-big-unit" aria-hidden="true">cm</span>
                 </div>

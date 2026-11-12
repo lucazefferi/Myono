@@ -134,7 +134,7 @@
                             <span class="discipline-target"
                                   th:with="typedYears=${goalsTyped.get(row.sport + '.yearsTraining')}">
                                 <input type="text" inputmode="numeric" autocomplete="off"
-                                       th:maxlength="${T(app.hybrx.dto.TextLimits).WHOLE_COUNT}"
+                                       th:maxlength="${T(app.myono.dto.TextLimits).WHOLE_COUNT}"
                                        th:id="${'disciplines' + i.index + '.yearsTraining'}"
                                        th:name="${'disciplines[' + i.index + '].yearsTraining'}"
                                        th:value="${typedYears != null ? typedYears : row.yearsTraining}"
@@ -146,14 +146,14 @@
 
                             <th:block th:if="${row.paceAsked}">
                                 <span class="discipline-target">
-                                    <input type="text" inputmode="numeric" th:maxlength="${T(app.hybrx.dto.TextLimits).DISCIPLINE_NUMBER}"
+                                    <input type="text" inputmode="numeric" th:maxlength="${T(app.myono.dto.TextLimits).DISCIPLINE_NUMBER}"
                                            th:field="*{disciplines[__${i.index}__].paceOneKm}"
                                            th:attr="placeholder=#{field.pace.placeholder}, aria-label=#{field.paceOneKm}">
                                     <label class="discipline-unit" th:for="${'disciplines' + i.index + '.paceOneKm'}"
                                            th:text="#{field.paceOneKm}">Pace over 1 km</label>
                                 </span>
                                 <span class="discipline-target">
-                                    <input type="text" inputmode="numeric" th:maxlength="${T(app.hybrx.dto.TextLimits).DISCIPLINE_NUMBER}"
+                                    <input type="text" inputmode="numeric" th:maxlength="${T(app.myono.dto.TextLimits).DISCIPLINE_NUMBER}"
                                            th:field="*{disciplines[__${i.index}__].paceFiveKm}"
                                            th:attr="placeholder=#{field.pace.placeholder}, aria-label=#{field.paceFiveKm}">
                                     <label class="discipline-unit" th:for="${'disciplines' + i.index + '.paceFiveKm'}"
@@ -164,17 +164,17 @@
                             <span class="discipline-target" th:if="${row.kmAsked}"
                                   th:with="typedKm=${goalsTyped.get(row.sport + '.weeklyKm')}">
                                 <input type="text" inputmode="decimal" autocomplete="off"
-                                       th:maxlength="${T(app.hybrx.dto.TextLimits).WEEKLY_KM}"
+                                       th:maxlength="${T(app.myono.dto.TextLimits).WEEKLY_KM}"
                                        th:id="${'disciplines' + i.index + '.weeklyKm'}"
                                        th:name="${'disciplines[' + i.index + '].weeklyKm'}"
-                                       th:value="${typedKm != null ? typedKm : T(app.hybrx.dto.DisciplineChoice).kmForInput(row.weeklyKm, #locale)}"
+                                       th:value="${typedKm != null ? typedKm : T(app.myono.dto.DisciplineChoice).kmForInput(row.weeklyKm, #locale)}"
                                        th:attr="aria-label=#{field.weeklyKmAverage}">
                                 <label class="discipline-unit" th:for="${'disciplines' + i.index + '.weeklyKm'}"
                                        th:text="#{field.weeklyKmAverage}">Average km a week</label>
                             </span>
 
                             <span class="discipline-target" th:if="${row.swimPaceAsked}">
-                                <input type="text" inputmode="numeric" th:maxlength="${T(app.hybrx.dto.TextLimits).DISCIPLINE_NUMBER}"
+                                <input type="text" inputmode="numeric" th:maxlength="${T(app.myono.dto.TextLimits).DISCIPLINE_NUMBER}"
                                        th:field="*{disciplines[__${i.index}__].paceHundredM}"
                                        th:attr="placeholder=#{field.paceHundredM.placeholder}, aria-label=#{field.paceHundredM}">
                                 <label class="discipline-unit" th:for="${'disciplines' + i.index + '.paceHundredM'}"
@@ -183,14 +183,14 @@
 
                             <th:block th:if="${row.maximalsAsked}">
                                 <span class="discipline-target">
-                                    <input type="text" inputmode="decimal" th:maxlength="${T(app.hybrx.dto.TextLimits).DISCIPLINE_NUMBER}"
+                                    <input type="text" inputmode="decimal" th:maxlength="${T(app.myono.dto.TextLimits).DISCIPLINE_NUMBER}"
                                            th:field="*{disciplines[__${i.index}__].bestSquatKg}"
                                            th:attr="aria-label=#{field.bestSquat}">
                                     <label class="discipline-unit" th:for="${'disciplines' + i.index + '.bestSquatKg'}"
                                            th:text="#{field.bestSquat}">Best squat</label>
                                 </span>
                                 <span class="discipline-target">
-                                    <input type="text" inputmode="decimal" th:maxlength="${T(app.hybrx.dto.TextLimits).DISCIPLINE_NUMBER}"
+                                    <input type="text" inputmode="decimal" th:maxlength="${T(app.myono.dto.TextLimits).DISCIPLINE_NUMBER}"
                                            th:field="*{disciplines[__${i.index}__].bestBenchKg}"
                                            th:attr="aria-label=#{field.bestBench}">
                                     <label class="discipline-unit" th:for="${'disciplines' + i.index + '.bestBenchKg'}"
@@ -200,14 +200,14 @@
 
                             <th:block th:if="${row.hyroxTimesAsked}">
                                 <span class="discipline-target">
-                                    <input type="text" class="discipline-time" inputmode="numeric" th:maxlength="${T(app.hybrx.dto.TextLimits).RACE_TIME}"
+                                    <input type="text" class="discipline-time" inputmode="numeric" th:maxlength="${T(app.myono.dto.TextLimits).RACE_TIME}"
                                            th:field="*{disciplines[__${i.index}__].hyroxFull}"
                                            th:attr="placeholder=#{field.hyroxFull.placeholder}, aria-label=#{field.hyroxFull}">
                                     <label class="discipline-unit" th:for="${'disciplines' + i.index + '.hyroxFull'}"
                                            th:text="#{field.hyroxFull}">Best HYROX time</label>
                                 </span>
                                 <span class="discipline-target">
-                                    <input type="text" class="discipline-time" inputmode="numeric" th:maxlength="${T(app.hybrx.dto.TextLimits).RACE_TIME}"
+                                    <input type="text" class="discipline-time" inputmode="numeric" th:maxlength="${T(app.myono.dto.TextLimits).RACE_TIME}"
                                            th:field="*{disciplines[__${i.index}__].hyroxHalf}"
                                            th:attr="placeholder=#{field.hyroxHalf.placeholder}, aria-label=#{field.hyroxHalf}">
                                     <label class="discipline-unit" th:for="${'disciplines' + i.index + '.hyroxHalf'}"
@@ -219,7 +219,7 @@
                                 <select th:field="*{disciplines[__${i.index}__].skillLevel}"
                                         th:attr="aria-label=#{field.skillLevel}">
                                     <option value="" th:text="#{skill.unset}">I don't know</option>
-                                    <option th:each="skill : ${T(app.hybrx.model.SkillLevel).values()}"
+                                    <option th:each="skill : ${T(app.myono.model.SkillLevel).values()}"
                                             th:value="${skill.name()}" th:text="#{'skill.' + ${skill.name()}}">Beginner</option>
                                 </select>
                                 <label class="discipline-unit" th:for="${'disciplines' + i.index + '.skillLevel'}"

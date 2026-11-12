@@ -47,7 +47,7 @@ Dalla conversazione del 04/10, sera, dopo il rilascio del builder delle schede (
    se non lo trova con match esatto deve dirlo e proporre il record con il nome esercizio simile. Prima meglio
    farlo in Java: il modello deve entrare solo se con Java non è possibile fare qualcosa o è troppo complesso e il
    modello può essere d'aiuto; delle volte invece approccio ibrido, se Java non basta, e viceversa»* (§4.5). La
-   seconda metà è una regola di tutto il progetto, scritta anche in `src/main/java/app/hybrx/service/CLAUDE.md`.
+   seconda metà è una regola di tutto il progetto, scritta anche in `src/main/java/app/myono/service/CLAUDE.md`.
 
 **Chi decide cosa.** Le tabelle della §5 (serie, ripetizioni, recuperi, volume, le regole per chi corre) sono
 **regole di allenamento**: le decide Davide (`CLAUDE.md`, «Chi decide»). Questo piano le propone con le fonti

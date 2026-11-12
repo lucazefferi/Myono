@@ -270,7 +270,7 @@
             <div class="record-sheet-body">
                 <label class="field-label" for="displayName" th:text="#{field.displayName}">Name</label>
                 <input type="text" id="displayName" name="displayName" autocomplete="name" required
-                       th:maxlength="${T(app.hybrx.dto.TextLimits).DISPLAY_NAME}"
+                       th:maxlength="${T(app.myono.dto.TextLimits).DISPLAY_NAME}"
                        th:value="${profileTyped['displayName']}">
                 <p class="field-error" data-arrive-here th:if="${profileErrors?.get('displayName')}"
                    th:text="#{${profileErrors['displayName']}}">Write a name.</p>
@@ -311,8 +311,8 @@
                 <div class="weight-sheet-row">
                     <input type="text" class="weight-sheet-field" inputmode="decimal" autocomplete="off"
                            id="weightKg" name="weightKg"
-                           th:pattern="${T(app.hybrx.dto.BodyWeightField).PATTERN}"
-                           th:maxlength="${T(app.hybrx.dto.TextLimits).BODY_WEIGHT}"
+                           th:pattern="${T(app.myono.dto.BodyWeightField).PATTERN}"
+                           th:maxlength="${T(app.myono.dto.TextLimits).BODY_WEIGHT}"
                            th:title="#{profile.error.unreadable}"
                            th:value="${profileTyped['weightKg']}">
                     <span class="weight-sheet-unit">kg</span>
@@ -328,8 +328,8 @@
                 <div class="weight-sheet-row">
                     <input type="text" class="weight-sheet-field" inputmode="decimal" autocomplete="off"
                            id="heightCm" name="heightCm"
-                           th:pattern="${T(app.hybrx.dto.BodyMeasureField).HEIGHT}"
-                           th:maxlength="${T(app.hybrx.dto.TextLimits).BODY_MEASURE}"
+                           th:pattern="${T(app.myono.dto.BodyMeasureField).HEIGHT}"
+                           th:maxlength="${T(app.myono.dto.TextLimits).BODY_MEASURE}"
                            th:title="#{profile.error.unreadable.height}"
                            th:value="${profileTyped['heightCm']}">
                     <span class="weight-sheet-unit">cm</span>
@@ -410,8 +410,8 @@
                 <div class="weight-sheet-row">
                     <input type="text" class="weight-sheet-field" inputmode="numeric" autocomplete="off"
                            id="maxHr" name="maxHr"
-                           th:maxlength="${T(app.hybrx.dto.TextLimits).HEART_RATE}"
-                           th:pattern="${T(app.hybrx.controller.ProfileController).MAX_HR_PATTERN}"
+                           th:maxlength="${T(app.myono.dto.TextLimits).HEART_RATE}"
+                           th:pattern="${T(app.myono.controller.ProfileController).MAX_HR_PATTERN}"
                            th:title="#{profile.error.wholeNumber}"
                            th:value="${profileTyped['maxHr']}">
                     <span class="weight-sheet-unit">bpm</span>
@@ -455,8 +455,8 @@
                     <div class="weight-sheet-row">
                         <input type="text" class="weight-sheet-field" inputmode="decimal" autocomplete="off"
                                th:id="${measure}" th:name="${measure}"
-                               th:pattern="${T(app.hybrx.dto.BodyMeasureField).CIRCUMFERENCE}"
-                               th:maxlength="${T(app.hybrx.dto.TextLimits).BODY_MEASURE}"
+                               th:pattern="${T(app.myono.dto.BodyMeasureField).CIRCUMFERENCE}"
+                               th:maxlength="${T(app.myono.dto.TextLimits).BODY_MEASURE}"
                                th:title="#{profile.error.unreadable.measure}"
                                th:value="${profileTyped.get(measure)}">
                         <span class="weight-sheet-unit">cm</span>
@@ -697,16 +697,16 @@
                     Could not change the password.
                 </p>
                 <label class="field-label" for="currentPassword" th:text="#{field.currentPassword}">Current password</label>
-                <input th:maxlength="${T(app.hybrx.dto.TextLimits).PASSWORD}" type="password" id="currentPassword"
+                <input th:maxlength="${T(app.myono.dto.TextLimits).PASSWORD}" type="password" id="currentPassword"
                        name="currentPassword" autocomplete="current-password" required>
 
                 <label class="field-label" for="newPassword" th:text="#{field.newPassword}">New password</label>
-                <input th:minlength="${T(app.hybrx.dto.TextLimits).PASSWORD_MIN}" th:maxlength="${T(app.hybrx.dto.TextLimits).PASSWORD}"
+                <input th:minlength="${T(app.myono.dto.TextLimits).PASSWORD_MIN}" th:maxlength="${T(app.myono.dto.TextLimits).PASSWORD}"
                        type="password" id="newPassword" name="newPassword" autocomplete="new-password" required>
                 <p class="muted profile-sheet-note" th:text="#{register.passwordHint(${passwordMinLength})}">At least 10 characters.</p>
 
                 <label class="field-label" for="confirmPassword" th:text="#{field.confirmPassword}">Confirm new password</label>
-                <input th:minlength="${T(app.hybrx.dto.TextLimits).PASSWORD_MIN}" th:maxlength="${T(app.hybrx.dto.TextLimits).PASSWORD}"
+                <input th:minlength="${T(app.myono.dto.TextLimits).PASSWORD_MIN}" th:maxlength="${T(app.myono.dto.TextLimits).PASSWORD}"
                        type="password" id="confirmPassword" name="confirmPassword" autocomplete="new-password" required>
             </div>
             <div class="checkin-save-row">
@@ -752,7 +752,7 @@
                     This cannot be undone and there is no copy.
                 </p>
                 <label class="field-label" for="resetPassword" th:text="#{reset.password}">Confirm your password</label>
-                <input th:maxlength="${T(app.hybrx.dto.TextLimits).PASSWORD}" type="password" id="resetPassword"
+                <input th:maxlength="${T(app.myono.dto.TextLimits).PASSWORD}" type="password" id="resetPassword"
                        name="password" required autocomplete="current-password">
                 <!--/* Sotto al campo, non in cima: la frase portata in vista porta con se' il campo da riscrivere. In
                      cima, a 360x780, il campo restava dietro la fila del bottone (verifiche del taglio 9). */-->

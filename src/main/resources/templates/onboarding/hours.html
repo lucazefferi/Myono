@@ -35,7 +35,7 @@
                         <select th:name="${'minuti_' + day.day().name()}" th:attr="aria-label=#{onboarding.hours.time(${name})}">
                             <option th:each="minutes : ${hourChoices}" th:value="${minutes}"
                                     th:selected="${day.trains() ? minutes == day.minutes() : minutes == 60}"
-                                    th:text="${T(app.hybrx.dto.DayAvailability).longLabel(minutes)}">1 h</option>
+                                    th:text="${T(app.myono.dto.DayAvailability).longLabel(minutes)}">1 h</option>
                         </select>
                     </li>
                 </ul>

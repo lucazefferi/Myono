@@ -177,7 +177,7 @@
                 <div class="live-typed" data-run-typed hidden>
                     <label class="live-typed-label" for="live-typed-km" th:text="#{live.run.typed.label}">Km done</label>
                     <input class="live-typed-field" id="live-typed-km" type="text" inputmode="decimal" autocomplete="off"
-                           th:maxlength="${T(app.hybrx.dto.TextLimits).TYPED_KM}" data-run-typed-km>
+                           th:maxlength="${T(app.myono.dto.TextLimits).TYPED_KM}" data-run-typed-km>
                     <p class="muted live-typed-hint"
                        th:text="${bike} ? #{live.run.typed.hintBike} : #{live.run.typed.hint}">From the treadmill: without
                         GPS I only measured the time.</p>

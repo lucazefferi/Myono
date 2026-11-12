@@ -105,7 +105,7 @@
                             <span class="record-sub injury-sub">
                                 <span class="injury-tag is-pain" th:text="#{injuries.tag.pain}">Pain</span>
                                 <span class="injury-when"
-                                      th:text="#{injuries.since(${T(app.hybrx.dto.Days).shortLabel(pain.startedOn(), today, #locale)})}">da 3 OTT</span>
+                                      th:text="#{injuries.since(${T(app.myono.dto.Days).shortLabel(pain.startedOn(), today, #locale)})}">da 3 OTT</span>
                             </span>
                         </span>
                         <span class="record-time pain-number"><th:block th:text="${pain.intensity()}">5</th:block><small
@@ -141,7 +141,7 @@
                             </header>
                             <div class="record-sheet-body">
                                 <p class="record-note">
-                                    <span th:text="#{injuries.since(${T(app.hybrx.dto.Days).label(pain.startedOn(), #locale)})}">da 3 OTT</span>
+                                    <span th:text="#{injuries.since(${T(app.myono.dto.Days).label(pain.startedOn(), #locale)})}">da 3 OTT</span>
                                     <span class="record-declared pain-band"><th:block
                                             th:text="#{'pain.band.' + ${pain.band()}}">medio</th:block> · <th:block
                                             th:text="#{pain.sheet.ofTen(${pain.intensity()})}">5 su 10</th:block></span>
@@ -175,7 +175,7 @@
                 th:classappend="${hurt.isResolved()} ? 'injury-healed' : 'injury-open-row'"
                 th:with="foglio='inj-' + ${hurt.getId()}, apre=${openSheet == 'inj-' + hurt.getId()},
                          typed=${injuryTyped != null and injuryTyped.isFor(hurt.getId())} ? ${injuryTyped} : null,
-                         dal=${T(app.hybrx.dto.Days).shortLabel(hurt.getStartedOn(), today, #locale)}">
+                         dal=${T(app.myono.dto.Days).shortLabel(hurt.getStartedOn(), today, #locale)}">
 
                 <!--/* Il bersaglio e' la riga intera: il margine interno sta sul collegamento. Un
                      collegamento e non un bottone (taglio 8, D3): senza script il server manda aperto
@@ -197,7 +197,7 @@
                             <!--/* Un guarito dice il giorno in cui e' guarito, «→ 17 LUG» (26/10): con l'etichetta, «28 MAG → 17 LUG» a 360
                                  finiva nei puntini, e quanto e' durato lo dice la cifra a destra. */-->
                             <span class="injury-when" th:if="${hurt.isResolved()}"
-                                  th:with="al=${T(app.hybrx.dto.Days).shortLabel(hurt.getResolvedOn(), today, #locale)}"
+                                  th:with="al=${T(app.myono.dto.Days).shortLabel(hurt.getResolvedOn(), today, #locale)}"
                                   th:text="#{injuries.until(${al})}">→ 17 LUG</span>
                         </span>
                     </span>
@@ -265,13 +265,13 @@
                                    th:value="${typed != null} ? ${typed.day()} : ${hurt.getResolvedOn()}">
 
                             <p class="record-note">
-                                <span th:text="#{injuries.since(${T(app.hybrx.dto.Days)
+                                <span th:text="#{injuries.since(${T(app.myono.dto.Days)
                                                .label(hurt.getStartedOn(), #locale)})}">da 4 MAG</span>
                                 <span class="record-declared injury-open"
                                       th:unless="${hurt.isResolved()}"
                                       th:text="#{injuries.stillOpen}">still open</span>
                                 <span class="record-declared" th:if="${hurt.isResolved()}"
-                                      th:text="#{injuries.healedOn(${T(app.hybrx.dto.Days)
+                                      th:text="#{injuries.healedOn(${T(app.myono.dto.Days)
                                                 .label(hurt.getResolvedOn(), #locale)})}">healed</span>
                             </p>
 
@@ -378,7 +378,7 @@
                 <label for="pain-add-area" th:text="#{injuries.pains.field.area}">Where</label>
                 <select id="pain-add-area" name="area" required>
                     <option value="" th:text="#{injuries.pains.field.area.pick}">Pick the area</option>
-                    <option th:each="zone : ${T(app.hybrx.model.BodyArea).values()}" th:value="${zone.name()}"
+                    <option th:each="zone : ${T(app.myono.model.BodyArea).values()}" th:value="${zone.name()}"
                             th:text="${#strings.capitalize(#messages.msg(zone.messageKey()))}">Knee</option>
                 </select>
                 <label for="pain-add-side" th:text="#{injuries.pains.field.side}">Side</label>
@@ -429,8 +429,8 @@
                 </p>
 
                 <label for="inj-name" th:text="#{injuries.field.name}">What</label>
-                <input id="inj-name" name="name" type="text" th:maxlength="${T(app.hybrx.dto.TextLimits).INJURY_NAME}" required
-                       th:pattern="${T(app.hybrx.dto.RecordForm).NAME_PATTERN}" th:title="#{field.notBlank}"
+                <input id="inj-name" name="name" type="text" th:maxlength="${T(app.myono.dto.TextLimits).INJURY_NAME}" required
+                       th:pattern="${T(app.myono.dto.RecordForm).NAME_PATTERN}" th:title="#{field.notBlank}"
                        th:value="${typed != null} ? ${typed.name()} : null"
                        autocomplete="off" th:attr="placeholder=#{injuries.field.name.hint}">
 
@@ -439,7 +439,7 @@
                        th:value="${typed != null} ? ${typed.day()} : null">
 
                 <label for="inj-note" th:text="#{injuries.field.note}">Anything to add?</label>
-                <textarea id="inj-note" name="note" rows="2" th:maxlength="${T(app.hybrx.dto.TextLimits).INJURY_NOTE}"
+                <textarea id="inj-note" name="note" rows="2" th:maxlength="${T(app.myono.dto.TextLimits).INJURY_NOTE}"
                           th:text="${typed != null} ? ${typed.note()} : null"></textarea>
             </div>
 

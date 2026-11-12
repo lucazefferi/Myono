@@ -248,7 +248,7 @@
          parola sotto, tutte in vista a 360 senza scorrere; erano tre pastiglie e due sotto. */-->
     <fieldset class="programme-kinds event-kinds">
         <legend th:text="#{event.field.kind}">What is it</legend>
-        <label class="programme-pill" th:each="k : ${T(app.hybrx.model.EventKind).values()}">
+        <label class="programme-pill" th:each="k : ${T(app.myono.model.EventKind).values()}">
             <input type="radio" name="kind" required data-event-kind th:value="${k.name()}"
                    th:checked="${event != null ? (event.kind() != null and event.kind().name() == k.name()) : k.name() == 'RACE'}">
             <span th:replace="~{fragments/icons :: icon(${k.icon()})}"></span>
@@ -283,8 +283,8 @@
         <label th:for="${idPrefix} + 'title'" th:text="#{event.field.title}">What do you call it</label>
         <span class="event-field">
             <span th:replace="~{fragments/icons :: icon('race-flag')}"></span>
-            <input th:id="${idPrefix} + 'title'" name="title" th:value="${event != null ? event.title() : null}" type="text" th:maxlength="${T(app.hybrx.dto.TextLimits).EVENT_TITLE}" required
-                   th:pattern="${T(app.hybrx.dto.RecordForm).NAME_PATTERN}" th:title="#{field.notBlank}"
+            <input th:id="${idPrefix} + 'title'" name="title" th:value="${event != null ? event.title() : null}" type="text" th:maxlength="${T(app.myono.dto.TextLimits).EVENT_TITLE}" required
+                   th:pattern="${T(app.myono.dto.RecordForm).NAME_PATTERN}" th:title="#{field.notBlank}"
                    autocomplete="off" th:attr="placeholder=#{event.field.title.hint}">
         </span>
     </fieldset>
@@ -326,7 +326,7 @@
             <label th:for="${idPrefix} + 'sport'" th:text="#{event.field.sport}">Which one</label>
             <select name="sport" th:id="${idPrefix} + 'sport'" th:attr="data-missing-message=#{event.error.sport}">
                 <option value="" th:text="#{event.sport.none}">Not one in particular</option>
-                <option th:each="s : ${T(app.hybrx.model.SportType).declarable()}"
+                <option th:each="s : ${T(app.myono.model.SportType).declarable()}"
                         th:value="${s.name()}"
                         th:selected="${chosenSport != null and chosenSport.name() == s.name()}"
                         th:text="#{'sport.' + ${#strings.toLowerCase(s.name())}}">Running</option>
@@ -358,10 +358,10 @@
             <input th:id="${idPrefix} + 'start'" name="startsAt" type="time" th:value="${event != null ? event.startsAt() : null}">
 
             <label th:for="${idPrefix} + 'minutes'" th:text="#{event.field.expectedMinutes}">How long</label>
-            <div class="record-hms" th:with="hoursMax=${T(app.hybrx.dto.TextLimits).TIME_BOX},
-                    minutesMax=${T(app.hybrx.dto.TextLimits).EVENT_MINUTES},
-                    hoursForm=${T(app.hybrx.dto.EffectiveTimeForm).HOURS_PATTERN},
-                    minutesForm=${T(app.hybrx.dto.EventDuration).MINUTES_PATTERN},
+            <div class="record-hms" th:with="hoursMax=${T(app.myono.dto.TextLimits).TIME_BOX},
+                    minutesMax=${T(app.myono.dto.TextLimits).EVENT_MINUTES},
+                    hoursForm=${T(app.myono.dto.EffectiveTimeForm).HOURS_PATTERN},
+                    minutesForm=${T(app.myono.dto.EventDuration).MINUTES_PATTERN},
                     boxSays=#{event.duration.boxes}">
                 <span th:replace="~{fragments/time-box :: formBox('expectedHours', ${idPrefix} + 'hours', #{unit.hours}, ${hoursPart}, #{records.field.hours}, ${hoursMax}, ${hoursForm}, ${boxSays})}"></span>
                 <span th:replace="~{fragments/time-box :: formBox('expectedMinutes', ${idPrefix} + 'minutes', #{unit.minutes}, ${minutesPart}, #{records.field.minutes}, ${minutesMax}, ${minutesForm}, ${boxSays})}"></span>
@@ -369,7 +369,7 @@
         </div>
 
         <label th:for="${idPrefix} + 'note'" th:text="#{event.field.note}">Anything to add? Optional.</label>
-        <textarea th:id="${idPrefix} + 'note'" name="note" rows="2" th:maxlength="${T(app.hybrx.dto.TextLimits).EVENT_NOTE}"
+        <textarea th:id="${idPrefix} + 'note'" name="note" rows="2" th:maxlength="${T(app.myono.dto.TextLimits).EVENT_NOTE}"
       th:text="${event != null ? event.note() : null}"></textarea>
     </details>
 </th:block>
@@ -617,39 +617,39 @@
     */-->
     <!--/* IL TEST DI FORZA (03/11, la tabella dei test di Luca): la serie migliore di squat, panca e stacco, chili e ripetizioni;
          il massimale lo stima il server. Niente tempo, distanza, frequenza né corsa dell'orologio. */-->
-    <th:block th:if="${gymTest}" th:with="kgForm=${T(app.hybrx.dto.TestResultForm).KG_PATTERN},
-                     repsForm=${T(app.hybrx.dto.TestResultForm).REPS_PATTERN}">
+    <th:block th:if="${gymTest}" th:with="kgForm=${T(app.myono.dto.TestResultForm).KG_PATTERN},
+                     repsForm=${T(app.myono.dto.TestResultForm).REPS_PATTERN}">
         <p class="muted" th:text="#{result.test.lifts.hint}">The weight and the reps of your best set.</p>
         <label th:for="'res-squat-' + ${event.id()}" th:text="#{result.test.lift.squat}">squat</label>
         <div class="record-hms">
             <input type="text" name="squatKg" th:id="'res-squat-' + ${event.id()}" inputmode="decimal"
-                   th:maxlength="${T(app.hybrx.dto.TextLimits).RESULT_LIFT}" th:pattern="${kgForm}"
+                   th:maxlength="${T(app.myono.dto.TextLimits).RESULT_LIFT}" th:pattern="${kgForm}"
                    th:attr="aria-label=#{result.test.kg}" th:placeholder="#{result.test.kg}"
-                   th:value="${shownTest != null} ? ${T(app.hybrx.dto.ResultView.Test).kg(shownTest.squatKg(), #locale)} : null">
+                   th:value="${shownTest != null} ? ${T(app.myono.dto.ResultView.Test).kg(shownTest.squatKg(), #locale)} : null">
             <input type="text" name="squatReps" inputmode="numeric"
-                   th:maxlength="${T(app.hybrx.dto.TextLimits).RESULT_LIFT}" th:pattern="${repsForm}"
+                   th:maxlength="${T(app.myono.dto.TextLimits).RESULT_LIFT}" th:pattern="${repsForm}"
                    th:attr="aria-label=#{result.test.reps}" th:placeholder="#{result.test.reps}"
                    th:value="${shownTest != null} ? ${shownTest.squatReps()} : null">
         </div>
         <label th:for="'res-bench-' + ${event.id()}" th:text="#{result.test.lift.bench}">bench</label>
         <div class="record-hms">
             <input type="text" name="benchKg" th:id="'res-bench-' + ${event.id()}" inputmode="decimal"
-                   th:maxlength="${T(app.hybrx.dto.TextLimits).RESULT_LIFT}" th:pattern="${kgForm}"
+                   th:maxlength="${T(app.myono.dto.TextLimits).RESULT_LIFT}" th:pattern="${kgForm}"
                    th:attr="aria-label=#{result.test.kg}" th:placeholder="#{result.test.kg}"
-                   th:value="${shownTest != null} ? ${T(app.hybrx.dto.ResultView.Test).kg(shownTest.benchKg(), #locale)} : null">
+                   th:value="${shownTest != null} ? ${T(app.myono.dto.ResultView.Test).kg(shownTest.benchKg(), #locale)} : null">
             <input type="text" name="benchReps" inputmode="numeric"
-                   th:maxlength="${T(app.hybrx.dto.TextLimits).RESULT_LIFT}" th:pattern="${repsForm}"
+                   th:maxlength="${T(app.myono.dto.TextLimits).RESULT_LIFT}" th:pattern="${repsForm}"
                    th:attr="aria-label=#{result.test.reps}" th:placeholder="#{result.test.reps}"
                    th:value="${shownTest != null} ? ${shownTest.benchReps()} : null">
         </div>
         <label th:for="'res-deadlift-' + ${event.id()}" th:text="#{result.test.lift.deadlift}">deadlift</label>
         <div class="record-hms">
             <input type="text" name="deadliftKg" th:id="'res-deadlift-' + ${event.id()}" inputmode="decimal"
-                   th:maxlength="${T(app.hybrx.dto.TextLimits).RESULT_LIFT}" th:pattern="${kgForm}"
+                   th:maxlength="${T(app.myono.dto.TextLimits).RESULT_LIFT}" th:pattern="${kgForm}"
                    th:attr="aria-label=#{result.test.kg}" th:placeholder="#{result.test.kg}"
-                   th:value="${shownTest != null} ? ${T(app.hybrx.dto.ResultView.Test).kg(shownTest.deadliftKg(), #locale)} : null">
+                   th:value="${shownTest != null} ? ${T(app.myono.dto.ResultView.Test).kg(shownTest.deadliftKg(), #locale)} : null">
             <input type="text" name="deadliftReps" inputmode="numeric"
-                   th:maxlength="${T(app.hybrx.dto.TextLimits).RESULT_LIFT}" th:pattern="${repsForm}"
+                   th:maxlength="${T(app.myono.dto.TextLimits).RESULT_LIFT}" th:pattern="${repsForm}"
                    th:attr="aria-label=#{result.test.reps}" th:placeholder="#{result.test.reps}"
                    th:value="${shownTest != null} ? ${shownTest.deadliftReps()} : null">
         </div>
@@ -675,9 +675,9 @@
          testo con la forma del tempo effettivo: in una numerica «5.0» passava il browser, e 1:47
          diventava 0:47:00 (D7). */-->
     <label th:for="'res-h-' + ${event.id()}" th:text="${swimTest} ? #{result.test.swim.first} : #{result.field.duration}">Time</label>
-    <th:block th:with="boxMax=${T(app.hybrx.dto.TextLimits).TIME_BOX},
-                       hoursForm=${T(app.hybrx.dto.EffectiveTimeForm).HOURS_PATTERN},
-                       sixtyForm=${T(app.hybrx.dto.EffectiveTimeForm).SIXTY_PATTERN},
+    <th:block th:with="boxMax=${T(app.myono.dto.TextLimits).TIME_BOX},
+                       hoursForm=${T(app.myono.dto.EffectiveTimeForm).HOURS_PATTERN},
+                       sixtyForm=${T(app.myono.dto.EffectiveTimeForm).SIXTY_PATTERN},
                        boxSays=#{activity.time.boxes}">
     <div class="record-hms">
         <span th:replace="~{fragments/time-box :: formBox('hours', 'res-h-' + ${event.id()}, #{unit.hours}, ${typed != null} ? ${typed.hours()} : (${shown != null} ? ${shown.hours()} : null), #{records.field.hours}, ${boxMax}, ${hoursForm}, ${boxSays})}"></span>
@@ -696,15 +696,15 @@
 
     <th:block th:unless="${swimTest}">
     <label th:for="'res-km-' + ${event.id()}" th:text="#{result.field.distance}">Distance</label>
-    <input type="text" name="distanceKm" th:maxlength="${T(app.hybrx.dto.TextLimits).RESULT_DISTANCE_KM}" inputmode="decimal"
-           th:pattern="${T(app.hybrx.dto.RaceResultForm).DISTANCE_PATTERN}" th:title="#{result.field.distance.shape}"
+    <input type="text" name="distanceKm" th:maxlength="${T(app.myono.dto.TextLimits).RESULT_DISTANCE_KM}" inputmode="decimal"
+           th:pattern="${T(app.myono.dto.RaceResultForm).DISTANCE_PATTERN}" th:title="#{result.field.distance.shape}"
            th:id="'res-km-' + ${event.id()}"
            th:value="${typed != null} ? ${typed.distanceKm()} : (${shown != null} ? ${shown.distanceAsWritten(#locale)} : null)">
     </th:block>
 
     <label th:for="'res-hr-' + ${event.id()}" th:text="#{result.field.heartRate}">Average HR</label>
-    <input type="text" name="heartRate" th:maxlength="${T(app.hybrx.dto.TextLimits).RESULT_HEART_RATE}" inputmode="numeric"
-           th:pattern="${T(app.hybrx.dto.RaceResultForm).HEART_RATE_PATTERN}" th:title="#{result.field.heartRate.shape}"
+    <input type="text" name="heartRate" th:maxlength="${T(app.myono.dto.TextLimits).RESULT_HEART_RATE}" inputmode="numeric"
+           th:pattern="${T(app.myono.dto.RaceResultForm).HEART_RATE_PATTERN}" th:title="#{result.field.heartRate.shape}"
            th:id="'res-hr-' + ${event.id()}"
            th:value="${typed != null} ? ${typed.heartRate()} : (${shown != null} ? ${shown.averageHeartRate()} : null)">
 
@@ -713,8 +713,8 @@
          dito del taglio 8, 27/09) - sulla tastiera delle sole cifre la virgola non si scrive. */-->
     <th:block th:if="${!swimTest and (event.sport() == null or event.sport().isDistanceBased())}">
         <label th:for="'res-up-' + ${event.id()}" th:text="#{result.field.elevation}">Climb</label>
-        <input type="text" name="elevation" th:maxlength="${T(app.hybrx.dto.TextLimits).RESULT_ELEVATION}" inputmode="decimal"
-               th:pattern="${T(app.hybrx.dto.RaceResultForm).ELEVATION_PATTERN}" th:title="#{result.field.elevation.shape}"
+        <input type="text" name="elevation" th:maxlength="${T(app.myono.dto.TextLimits).RESULT_ELEVATION}" inputmode="decimal"
+               th:pattern="${T(app.myono.dto.RaceResultForm).ELEVATION_PATTERN}" th:title="#{result.field.elevation.shape}"
                th:id="'res-up-' + ${event.id()}"
                th:value="${typed != null} ? ${typed.elevation()} : (${shown != null} ? ${shown.elevationAsWritten(#locale)} : null)">
     </th:block>
@@ -722,7 +722,7 @@
 
     <!--/* Il tetto da TextLimits, passato con un th:with: negli argomenti di un frammento Thymeleaf
          3.1 non lascia usare T(...). */-->
-    <th:block th:with="takeMost=${T(app.hybrx.dto.TextLimits).RESULT_NOTE}">
+    <th:block th:with="takeMost=${T(app.myono.dto.TextLimits).RESULT_NOTE}">
         <div th:replace="~{fragments/your-take :: take(
                 ${noteName}, ${typed != null} ? ${typed.note()} : (${shown != null} ? ${shown.note()} : null), ${takeMost},
                 'res-note-' + ${event.id()})}">Your take.</div>

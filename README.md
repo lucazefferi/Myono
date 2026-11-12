@@ -1,6 +1,6 @@
 # Myono — AI Personal Training Coach
 
-Myono (called Hybrx until 9 November 2026: the code, the package `app.hybrx`, the database and the domain still carry that name) is a server-rendered training application that imports workout data, combines it with the
+Myono (called Hybrx until 9 November 2026: the Java package is `app.myono` since 12 November; the database, the Railway services, the mobile bundle id `app.hybrx.mobile` and several internal names still carry the old one, see `docs/lavoro/REBRANDING.md`) is a server-rendered training application that imports workout data, combines it with the
 athlete's profile and goals, and uses that context for training analytics and an AI coach.
 
 Current stack: Java 21 · Spring Boot 4 · Thymeleaf · PostgreSQL 16 · TimescaleDB · pgvector.
@@ -99,7 +99,7 @@ Never commit real credentials. `.env.example` contains names and generation guid
 
 ## Code organisation
 
-The Java code uses a conventional layered package structure under `app.hybrx`:
+The Java code uses a conventional layered package structure under `app.myono`:
 
 ```text
 config/       application and security configuration

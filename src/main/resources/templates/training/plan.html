@@ -104,7 +104,7 @@
                         <span class="avail-l" th:text="${#strings.toUpperCase(when.formatDate(date, 'EEEEE'))}">L</span>
                         <span class="avail-n" th:text="${date.dayOfMonth}">2</span>
                         <span class="avail-box" th:text="${d.trains()} ? '✓' : ''">&#10003;</span>
-                        <span class="avail-t" th:text="${d.trains()} ? ${T(app.hybrx.dto.DayAvailability).shortLabel(d.minutes())} : '—'">2h</span>
+                        <span class="avail-t" th:text="${d.trains()} ? ${T(app.myono.dto.DayAvailability).shortLabel(d.minutes())} : '—'">2h</span>
                     </span>
                     <a class="avail-day" th:unless="${date.isBefore(adaptsToday)}" th:classappend="${d.trains()} ? 'is-set'"
                        th:href="@{/orari(settimana=${adaptsMonday},giorno=${name})} + '#orari-giorni'"
@@ -112,7 +112,7 @@
                         <span class="avail-l" th:text="${#strings.toUpperCase(when.formatDate(date, 'EEEEE'))}">L</span>
                         <span class="avail-n" th:text="${date.dayOfMonth}">2</span>
                         <span class="avail-box" aria-hidden="true" th:text="${d.trains()} ? '✓' : ''">&#10003;</span>
-                        <span class="avail-t" th:text="${d.trains()} ? ${T(app.hybrx.dto.DayAvailability).shortLabel(d.minutes())} : '—'">2h</span>
+                        <span class="avail-t" th:text="${d.trains()} ? ${T(app.myono.dto.DayAvailability).shortLabel(d.minutes())} : '—'">2h</span>
                     </a>
                 </th:block>
             </div>

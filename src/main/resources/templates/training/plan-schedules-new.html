@@ -47,7 +47,7 @@
             <p class="eyebrow" th:text="#{schedulePlan.edit.title}">Edit the plan</p>
             <h1 class="page-title plan-title">
                 <textarea class="plan-title-input" name="titolo" rows="1" data-plan-autogrow
-                          th:maxlength="${T(app.hybrx.dto.TextLimits).TRAINING_PLAN_TITLE}"
+                          th:maxlength="${T(app.myono.dto.TextLimits).TRAINING_PLAN_TITLE}"
                           th:attr="aria-label=#{schedulePlan.new.name}"
                           th:placeholder="#{schedulePlan.new.name.hint}"
                           th:text="${draft.title()}">Verso Hyrox Milano</textarea>

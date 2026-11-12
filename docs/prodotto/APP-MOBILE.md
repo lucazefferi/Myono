@@ -630,7 +630,7 @@ GPS while the screen is on and sends the server only totals. Inside the app two 
   corse deve funzionare in background anche quando telefono bloccato o altre app avviate come la musica»). From START to
   PAUSE, STOP, Save or Delete the page hands the GPS to the app: `HybrxHealth.startRunTracking({key})`,
   `stopRunTracking({key, forget})`, `runFixes({key, after, peek})`. Android runs `RunTrackingService`, a foreground service
-  of type `location` (`FOREGROUND_SERVICE_LOCATION`) with the «Hybrx · Corsa in corso» notification, framework APIs only;
+  of type `location` (`FOREGROUND_SERVICE_LOCATION`) with the «Myono · Corsa in corso» notification, framework APIs only;
   iOS runs `RunTracker` with `UIBackgroundModes = [location]`, `allowsBackgroundLocationUpdates`, the blue indicator and,
   from iOS 17, a `CLBackgroundActivitySession`. Both keep the points in memory, numbered (`RunTrack`, `RunTracker`): at
   most 50,000, never on disk or on the network, gone with Delete/Save or with the app, and the GPS stops by itself after

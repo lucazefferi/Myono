@@ -53,7 +53,7 @@
   section. Wrapping is the fix, and having it in one place means it is right in one place.
 */-->
 <th:block th:fragment="forBox(boxName)"
-          th:with="box=${T(app.hybrx.model.DashboardBox).valueOf(boxName)},
+          th:with="box=${T(app.myono.model.DashboardBox).valueOf(boxName)},
                    boxAdvice=${boxComments == null ? null : boxComments.get(box)},
                    boxCommentPending=${boxPending != null and boxPending.contains(box)}">
     <div th:replace="~{fragments/box-comment :: comment}"></div>
@@ -245,7 +245,7 @@
              su, quello della barra in basso è coperto. È il microfono del pasto - «Dettare in una casella» di app.js detta
              nel campo che ha accanto, e lo accende solo dove il browser sa trascrivere -, e la risposta parte con la freccia. */-->
         <span class="box-chat-field">
-            <input class="box-chat-ask-input" type="text" name="ask" th:maxlength="${T(app.hybrx.dto.TextLimits).QUICK_QUESTION}"
+            <input class="box-chat-ask-input" type="text" name="ask" th:maxlength="${T(app.myono.dto.TextLimits).QUICK_QUESTION}"
                    th:attr="aria-label=#{chat.ask.placeholder},placeholder=#{chat.ask.placeholder}">
             <button type="button" class="box-chat-mic" data-dictate hidden
                     th:attr="aria-label=#{chat.dictate},data-listening-label=#{chat.dictateStop}">
@@ -264,7 +264,7 @@
 </div>
 
 <!--/* Il bottone del parere del cibo, fuori dalla sua carta (vedi il commento dentro). */-->
-<th:block th:fragment="ask" th:with="box=${T(app.hybrx.model.DashboardBox).NUTRITION}">
+<th:block th:fragment="ask" th:with="box=${T(app.myono.model.DashboardBox).NUTRITION}">
     <!--/*
       The eating card's button: "how am I doing so far".
 

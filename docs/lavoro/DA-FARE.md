@@ -3578,7 +3578,7 @@ conflitto fra i due giorni (`ScheduledSessions`, DECISIONI 2026-10-31 (10)). I c
 ancora le sedute della settimana con il nome della scheda.
 
 **Cosa serve.** Lo stesso blocco nel prompt dei riquadri, come vuole la regola «un blocco del prompt in una classe sua, e una
-prova che ogni coach lo chiama» (`src/main/java/app/hybrx/service/CLAUDE.md`), con il suo peso in token misurato e la chiave
+prova che ogni coach lo chiama» (`src/main/java/app/myono/service/CLAUDE.md`), con il suo peso in token misurato e la chiave
 della cache che cambia quando cambiano la scheda o le sue note. **Se non si fa:** la home può consigliare le ripetute di
 domani senza sapere che la scheda di oggi è di gambe pesanti, mentre la chat lo sa.
 
@@ -4315,6 +4315,31 @@ sbagliato messe fuori.
 queste sessioni alcuni siti non si aprono); la 43, di Michael Pollan, è un consiglio di alimentazione, e la vede Davide.
 
 **Se non si fa.** Le frasi restano un file.
+
+## 89. Il bundle id da `app.hybrx.mobile` a Myono: un'app nuova, il profilo di firma e i segreti — *per Luca (12/11)*
+
+**Chiesto** (Luca, 12/11): *«Ok quindi poi dovrò rifare i certificati, fare una nuova app su TestFlight e rinominare i
+segreti»*, *«mettilo in da fare per Luca»*. Il 12/11 è cominciato il cambio dei nomi interni da Hybrx a Myono (DECISIONI
+2026-11-12 (1), stato nome per nome in [`REBRANDING.md`](REBRANDING.md) §3.2); l'unico nome lasciato apposta è il *bundle
+id* dell'app, `app.hybrx.mobile`, e su Android l'`applicationId` uguale, perché cambiarlo non è una build nuova: è un'app
+nuova.
+
+**Cosa c'è da fare, quando Luca decide di cambiarlo.** Sono passi suoi, su account che ha solo lui:
+- **Apple.** Un App ID nuovo su developer.apple.com con HealthKit, un **profilo** App Store nuovo fatto per lui, e un'app
+  nuova su App Store Connect. Il **certificato** di distribuzione è della squadra, non dell'app: se quello di oggi non è
+  scaduto (dura un anno) si riusa, e si rifà solo il profilo. I tester si invitano di nuovo, e il telefono chiede di nuovo
+  i permessi di Salute, perché per iOS è un'altra app. I passi sono quelli di `docs/prodotto/APP-MOBILE.md`, «TestFlight».
+- **Android.** Un'app nuova su Google Play con l'`applicationId` nuovo; la chiave di firma può restare la stessa.
+- **I segreti su GitHub.** GitHub non rinomina un segreto e non ne mostra il valore: quelli con il nome `HYBRX_*`
+  (`HYBRX_IOS_CERT_P12_BASE64`, `HYBRX_IOS_CERT_PASSWORD`, `HYBRX_IOS_PROFILE_BASE64`, `HYBRX_ASC_*`, `HYBRX_KEYSTORE_*`, e
+  la variabile `HYBRX_IOS_TEAM_ID`) si ricreano con il nome nuovo incollando di nuovo i file. Quel giorno il profilo è
+  comunque nuovo, quindi è il momento giusto per farlo una volta sola. Claude cambia i nomi nel workflow `mobile` nello
+  stesso momento, e il valore di `HYBRX_APP_ID`.
+- **Il server.** Deve riconoscere per un periodo tutte e due le app; chi ha la vecchia la disinstalla a mano, perché un
+  bundle id nuovo non arriva come aggiornamento.
+
+**Se non si fa.** Niente che un atleta veda: il bundle id si legge solo su App Store Connect e nelle impostazioni di firma.
+Resta l'ultimo posto dove c'è scritto Hybrx.
 
 ## 13. Promemoria — tutto quello che resta, in una tabella
 

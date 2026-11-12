@@ -128,7 +128,7 @@
                         <span class="discipline-target">
                             <span class="discipline-unit" th:text="#{field.weeklySessions}">Sessions a week</span>
                             <input type="number" step="1" min="0" inputmode="numeric"
-                                   th:max="${T(app.hybrx.dto.DisciplineChoice).MAX_WEEKLY_SESSIONS}"
+                                   th:max="${T(app.myono.dto.DisciplineChoice).MAX_WEEKLY_SESSIONS}"
                                    th:field="*{disciplines[__${i.index}__].weeklySessions}"
                                    th:attr="aria-label=#{field.weeklySessions}">
                         </span>
@@ -149,10 +149,10 @@
                             <input type="text" inputmode="decimal" autocomplete="off"
                                    th:name="|disciplines[${i.index}].weeklyKm|"
                                    th:id="|disciplines${i.index}.weeklyKm|"
-                                   th:maxlength="${T(app.hybrx.dto.TextLimits).WEEKLY_KM}"
+                                   th:maxlength="${T(app.myono.dto.TextLimits).WEEKLY_KM}"
                                    th:value="${goalsTyped != null and goalsTyped.containsKey(row.sport)
                                              ? goalsTyped.get(row.sport)
-                                             : T(app.hybrx.dto.DisciplineChoice).kmForInput(row.weeklyKm, #locale)}"
+                                             : T(app.myono.dto.DisciplineChoice).kmForInput(row.weeklyKm, #locale)}"
                                    th:attr="aria-label=#{field.weeklyKm}">
                         </span>
 
@@ -250,12 +250,12 @@
                 <span class="goal-step-value">
                 <input type="text" id="targetWeightKg" name="targetWeightKg" inputmode="decimal"
                        autocomplete="off"
-                       th:pattern="${T(app.hybrx.dto.BodyWeightField).PATTERN}"
-                       th:maxlength="${T(app.hybrx.dto.TextLimits).BODY_WEIGHT}"
+                       th:pattern="${T(app.myono.dto.BodyWeightField).PATTERN}"
+                       th:maxlength="${T(app.myono.dto.TextLimits).BODY_WEIGHT}"
                        th:title="#{goals.error.targetWeightInvalid}"
                        th:value="${goalsTyped != null and goalsTyped.containsKey('targetWeightKg')
                                  ? goalsTyped.get('targetWeightKg')
-                                 : T(app.hybrx.dto.BodyWeightField).forInput(form.targetWeightKg, #locale)}"
+                                 : T(app.myono.dto.BodyWeightField).forInput(form.targetWeightKg, #locale)}"
                        th:attr="placeholder=#{goals.targetWeight.placeholder}">
                 <span class="goal-unit">kg</span>
                 </span>

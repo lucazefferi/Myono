@@ -49,11 +49,11 @@
          tocco spendeva due posti su tre (taglio 10, critica della pagina E16). */-->
     <form class="auth-form" th:action="@{/register}" th:object="${form}" method="post" data-send-once>
         <label for="displayName" th:text="#{field.displayName}">Display name</label>
-        <input th:maxlength="${T(app.hybrx.dto.TextLimits).DISPLAY_NAME}" type="text" id="displayName" th:field="*{displayName}" autocomplete="nickname" required>
+        <input th:maxlength="${T(app.myono.dto.TextLimits).DISPLAY_NAME}" type="text" id="displayName" th:field="*{displayName}" autocomplete="nickname" required>
         <div class="field-error" th:if="${#fields.hasErrors('displayName')}" th:errors="*{displayName}" data-arrive-here></div>
 
         <label for="email" th:text="#{field.email}">Email</label>
-        <input th:maxlength="${T(app.hybrx.dto.TextLimits).EMAIL}" type="email" id="email" th:field="*{email}" autocomplete="email" required>
+        <input th:maxlength="${T(app.myono.dto.TextLimits).EMAIL}" type="email" id="email" th:field="*{email}" autocomplete="email" required>
         <div class="field-error" th:if="${#fields.hasErrors('email')}" th:errors="*{email}" data-arrive-here></div>
 
         <!--/* La data di nascita, chiesta qui e non dopo. Serve per due cose diverse: sotto i sedici anni non si
@@ -72,11 +72,11 @@
         <div class="field-error" th:if="${#fields.hasErrors('birthDate')}" th:errors="*{birthDate}" data-arrive-here></div>
 
         <label for="password" th:text="#{field.password}">Password</label>
-        <input th:minlength="${T(app.hybrx.dto.TextLimits).PASSWORD_MIN}" th:maxlength="${T(app.hybrx.dto.TextLimits).PASSWORD}" type="password" id="password" th:field="*{password}" autocomplete="new-password" required>
+        <input th:minlength="${T(app.myono.dto.TextLimits).PASSWORD_MIN}" th:maxlength="${T(app.myono.dto.TextLimits).PASSWORD}" type="password" id="password" th:field="*{password}" autocomplete="new-password" required>
         <div class="field-error" th:if="${#fields.hasErrors('password')}" th:errors="*{password}" data-arrive-here></div>
 
         <label for="confirmPassword" th:text="#{field.confirmPassword}">Confirm password</label>
-        <input th:minlength="${T(app.hybrx.dto.TextLimits).PASSWORD_MIN}" th:maxlength="${T(app.hybrx.dto.TextLimits).PASSWORD}" type="password" id="confirmPassword" th:field="*{confirmPassword}" autocomplete="new-password" required>
+        <input th:minlength="${T(app.myono.dto.TextLimits).PASSWORD_MIN}" th:maxlength="${T(app.myono.dto.TextLimits).PASSWORD}" type="password" id="confirmPassword" th:field="*{confirmPassword}" autocomplete="new-password" required>
         <p class="muted" th:text="#{register.passwordHint(${passwordMinLength})}">
             At least 10 characters.
         </p>

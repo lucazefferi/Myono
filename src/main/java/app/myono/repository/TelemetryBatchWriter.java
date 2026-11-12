@@ -1,0 +1,138 @@
+package app.myono.repository;
+
+
+
+import app.myono.dto.ParsedSample;
+
+import java.sql.PreparedStatement;
+import java.sql.SQLException;
+import java.sql.Timestamp;
+import java.sql.Types;
+import java.util.List;
+import java.util.UUID;
+
+import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.stereotype.Component;
+
+
+/**
+ * Bulk-inserts telemetry samples with plain JDBC.
+ *
+ * <p>Deliberately not JPA. Hibernate earns its keep on entities with a life cycle — users,
+ * activities, jobs — but telemetry is write-once data that is never updated or deleted
+ * individually. Running millions of such rows through a persistence context means paying for dirty
+ * checking and identity management that will never be used (spec §5.2). There is no JPA entity for
+ * this table at all; reads happen through projections.
+ *
+ * <p>Two things make this fast enough to hit the 20,000 rows/second target: batches of 1,000, and
+ * {@code reWriteBatchedInserts=true} on the datasource, which lets the PostgreSQL driver collapse a
+ * batch into a single multi-VALUES statement (spec §8.3).
+ */
+@Component
+public class TelemetryBatchWriter {
+
+    /**
+     * Rows per batch. Large enough to amortise round trips, small enough that a single statement
+     * stays a reasonable size.
+     */
+    private static final int BATCH_SIZE = 1_000;
+
+    private static final String INSERT_SQL =
+            """
+            INSERT INTO telemetry_samples
+                (time, activity_id, user_id, hr, pace_s_km, speed_m_s, power_w, cadence, altitude_m, distance_m,
+                 vertical_oscillation_mm, vertical_ratio, ground_contact_ms)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+            """;
+
+    private final JdbcTemplate jdbcTemplate;
+
+    public TelemetryBatchWriter(JdbcTemplate jdbcTemplate) {
+        this.jdbcTemplate = jdbcTemplate;
+    }
+
+    /**
+     * Holds the series of one workout for the rest of the transaction: one writer at a time.
+     *
+     * <p>A transaction-scoped advisory lock, keyed on the workout: released by the commit or the
+     * rollback, never by hand. What it serialises is {@code TelemetryIntake}'s "has it a series
+     * already?" followed by the write - two sources at the same moment would otherwise both hear no.
+     * Two workouts that happen to fold onto the same key only wait for each other.
+     */
+    public void lock(UUID activityId) {
+        jdbcTemplate.query("SELECT pg_advisory_xact_lock(?)", resultSet -> null,
+                activityId.getMostSignificantBits() ^ activityId.getLeastSignificantBits());
+    }
+
+    /** Says whether the series now on this workout is an estimate from a screenshot. */
+    public void markEstimate(UUID activityId, UUID userId, boolean estimate) {
+        jdbcTemplate.update("UPDATE activities SET series_from_photo = ? WHERE id = ? AND user_id = ?",
+                estimate, activityId, userId);
+    }
+
+    /**
+     * Drops the series of one workout, to write a better one in its place: only ever an estimate from a screenshot
+     * ({@code TelemetryIntake}). TimescaleDB 2.13 deletes from a compressed chunk too.
+     */
+    public int forget(UUID activityId, UUID userId) {
+        return jdbcTemplate.update("DELETE FROM telemetry_samples WHERE activity_id = ? AND user_id = ?",
+                activityId, userId);
+    }
+
+    /**
+     * Writes every sample of one activity.
+     *
+     * <p>Runs in the caller's transaction, so telemetry and the activity row commit together: a
+     * half-imported workout is never visible (spec §8.2).
+     *
+     * @param userId     denormalized onto each row so tenant filtering needs no join (spec §6.1)
+     * @return how many rows were written
+     */
+    public int write(UUID activityId, UUID userId, List<ParsedSample> samples) {
+        if (samples.isEmpty()) {
+            return 0;
+        }
+
+        jdbcTemplate.batchUpdate(INSERT_SQL, samples, BATCH_SIZE, (ps, sample) -> {
+            ps.setTimestamp(1, Timestamp.from(sample.time()));
+            ps.setObject(2, activityId);
+            ps.setObject(3, userId);
+            setShort(ps, 4, sample.heartRate());
+            setFloat(ps, 5, sample.paceSecKm());
+            setFloat(ps, 6, sample.speedMs());
+            setShort(ps, 7, sample.powerWatts());
+            setShort(ps, 8, sample.cadence());
+            setFloat(ps, 9, sample.altitudeM());
+            setFloat(ps, 10, sample.distanceM());
+            setFloat(ps, 11, sample.verticalOscillationMm());
+            setFloat(ps, 12, sample.verticalRatio());
+            setShort(ps, 13, sample.groundContactMs());
+        });
+
+        return samples.size();
+    }
+
+    /**
+     * Binds a nullable integer as SMALLINT.
+     *
+     * <p>Missing readings are normal — a watch without a power meter reports none — so null has to
+     * be bound explicitly rather than defaulted to zero, which would look like real data.
+     */
+    private void setShort(PreparedStatement ps, int index, Integer value) throws SQLException {
+        if (value == null) {
+            ps.setNull(index, Types.SMALLINT);
+        } else {
+            // Clamp rather than fail: one implausible spike from a device should not lose the
+            // entire session.
+            ps.setShort(index, (short) Math.max(Short.MIN_VALUE, Math.min(Short.MAX_VALUE, value)));
+        }
+    }
+
+    private void setFloat(PreparedStatement ps, int index, Float value) throws SQLException {
+        if (value == null) {
+            ps.setNull(index, Types.REAL);
+        } else {
+            ps.setFloat(index, value);
+        }
+    }
+}

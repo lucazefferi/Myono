@@ -636,7 +636,7 @@ imperativi che conosce si allunga di una riga quando ne serve uno nuovo, ed e' i
 controllo che non ha opinioni.
 
 **Un campo di testo ha un limite, uno solo, in `TextLimits`.** La pagina lo legge con
-`th:maxlength="${T(app.hybrx.dto.TextLimits).X}"` e il server applica la stessa costante: *«tutti i
+`th:maxlength="${T(app.myono.dto.TextLimits).X}"` e il server applica la stessa costante: *«tutti i
 controlli devono essere speculari sia be che fe»*. Un numero scritto a mano nel template è un numero
 che il server non conosce, e dove il server non ne aveva nessuno la colonna `VARCHAR` diventava un
 500. Il server taglia il testo libero e rifiuta un numero troppo lungo, che tagliato sarebbe un altro

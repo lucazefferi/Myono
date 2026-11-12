@@ -36,7 +36,7 @@
                  la decima le righe tornano qui, nella casella, con la frase (D10, dal flash di un redirect). */-->
             <form th:action="@{/welcome/notes}" method="post" data-send-once>
                 <label for="notes" th:text="#{onboarding.notes.label}">One thing per line</label>
-                <textarea th:maxlength="${T(app.hybrx.dto.TextLimits).ONBOARDING_NOTES}" id="notes" name="notes" rows="5"
+                <textarea th:maxlength="${T(app.myono.dto.TextLimits).ONBOARDING_NOTES}" id="notes" name="notes" rows="5"
                           th:attr="placeholder=#{onboarding.notes.placeholder}"
                           th:text="${notesText}"></textarea>
                 <p class="muted" th:text="#{onboarding.notes.hint}">

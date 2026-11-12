@@ -1,4 +1,4 @@
-# Working on Myono (Hybrx until 09/11: the package, the database and the services keep that name)
+# Working on Myono (Hybrx until 09/11: the Java package is `app.myono` since 12/11; the bundle id and the names in `docs/lavoro/REBRANDING.md` §3.2 keep the old one)
 
 Java 21 · Spring Boot · Thymeleaf + HTMX · PostgreSQL (TimescaleDB + pgvector) · Flyway.
 No React, no build step for the front end: the stack is the stack.
@@ -187,14 +187,14 @@ a rewrite.
 Ogni domanda ha le sue regole per intero nella cartella dove morde:
 
 - **Regge con mille atleti?** Una query per riga è il difetto di partenza, il lavoro va al database, e
-  ogni cache ha un tetto e una scadenza: `src/main/java/app/hybrx/repository/CLAUDE.md` e
+  ogni cache ha un tetto e una scadenza: `src/main/java/app/myono/repository/CLAUDE.md` e
   `src/main/java/CLAUDE.md`.
 - **Cosa tiene, e per quanto?** Chi cancella da qui, e quando: `src/main/resources/db/CLAUDE.md`.
 - **Quanto costa quando c'è di mezzo il modello?** I tetti in `AiBudgetGuard`, un registro solo:
-  `src/main/java/app/hybrx/service/CLAUDE.md`.
+  `src/main/java/app/myono/service/CLAUDE.md`.
 - **Cosa apre?** Negato per default, ogni input verificato dal server, niente di personale nei log:
   `src/main/java/CLAUDE.md`; e ogni risposta del modello controllata dal server, su ogni superficie:
-  `src/main/java/app/hybrx/service/CLAUDE.md`.
+  `src/main/java/app/myono/service/CLAUDE.md`.
 
 ### And the boring half of production-ready
 
@@ -216,8 +216,8 @@ Dal 24/09 stanno nel `CLAUDE.md` della cartella dove mordono, e Claude Code li c
 | File | Cosa c'è |
 |---|---|
 | `src/main/java/CLAUDE.md` | Java: SOLID con buon senso, cache, cosa apre (sicurezza), metodo morto e javadoc, due gesti sulla stessa riga (`@DynamicUpdate`), `List.of(...).contains(null)`, cicli fra bean |
-| `src/main/java/app/hybrx/service/CLAUDE.md` | il modello e il dominio: costi e tetti, i controlli del server sulle risposte, `AthleteNow`, i blocchi del prompt e la sua impronta, la settimana in Java, gli esercizi letti una volta, le righe scritte due volte, cancellare una scheda |
-| `src/main/java/app/hybrx/repository/CLAUDE.md` | SQL su PostgreSQL: dialetto, `NUMERIC`, `Instant`, `GROUP BY`, una query per riga, il lavoro al database |
+| `src/main/java/app/myono/service/CLAUDE.md` | il modello e il dominio: costi e tetti, i controlli del server sulle risposte, `AthleteNow`, i blocchi del prompt e la sua impronta, la settimana in Java, gli esercizi letti una volta, le righe scritte due volte, cancellare una scheda |
+| `src/main/java/app/myono/repository/CLAUDE.md` | SQL su PostgreSQL: dialetto, `NUMERIC`, `Instant`, `GROUP BY`, una query per riga, il lavoro al database |
 | `src/main/resources/CLAUDE.md` | l'interfaccia: la tessera domino, i bottoni, le righe di elenco, il foglio dal basso, il salva, i tre segni, la barra, gli elenchi a pagine, la schermata vuota, i limiti dei campi, le chiavi che contano |
 | `src/main/resources/templates/CLAUDE.md` | Thymeleaf e HTMX |
 | `src/main/resources/static/CLAUDE.md` | CSS e JavaScript |

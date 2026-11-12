@@ -379,7 +379,7 @@
                 <label for="programme-note" th:text="#{programme.feedback.note}">
                     Anything else?
                 </label>
-                <textarea id="programme-note" name="note" rows="3" th:maxlength="${T(app.hybrx.dto.TextLimits).PROGRAMME_FEEDBACK}"
+                <textarea id="programme-note" name="note" rows="3" th:maxlength="${T(app.myono.dto.TextLimits).PROGRAMME_FEEDBACK}"
                           th:placeholder="#{programme.feedback.note.hint}"></textarea>
                 <button type="submit" name="adjustment" value="NOTE_ONLY" class="btn btn-primary"
                         th:text="#{programme.feedback.send}">Send</button>

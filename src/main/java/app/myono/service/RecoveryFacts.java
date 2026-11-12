@@ -1,0 +1,160 @@
+package app.myono.service;
+
+import java.time.LocalDate;
+import java.util.List;
+import java.util.Map;
+import java.util.TreeMap;
+
+import app.myono.dto.HealthSleepView;
+import app.myono.dto.HealthStepsView;
+
+/**
+ * Quanto ha dormito e quanto ha camminato, detto al coach in una volta sola.
+ *
+ * <p><b>Perché esiste.</b> Sonno e passi erano <i>mostrati e basta</i>: una tabella in Connessioni,
+ * una casella sulla home, e niente che li portasse davanti a chi scrive i consigli. Era una
+ * decisione aperta e scritta, non una dimenticanza — e la ragione per chiuderla è che sono i due
+ * fatti che il coach non poteva dedurre da nessun'altra parte. <i>«Hai dormito 5h40 per tre
+ * notti»</i> cambia cosa dire su una settimana carica, e nessun altro blocco del prompt lo sa.
+ *
+ * <p><b>È una classe e non un metodo privato</b>, per la regola che questo progetto ha già pagato:
+ * un blocco scritto dentro a un servizio raggiunge quella superficie e nessun'altra — è così che le
+ * caselle della dashboard hanno avuto le date segnate e la chat no. Qui le due superfici sono la
+ * dashboard e la chat, e un test tiene che ci arrivino tutte e due.
+ *
+ * <p><b>I conti si fanno qui.</b> Medie, differenze e conversioni da minuti a ore non si lasciano al
+ * modello: è la regola di {@code AthleteMoment}, e una media sbagliata detta con sicurezza è peggio
+ * di un dato assente.
+ */
+final class RecoveryFacts {
+
+    /** Quanti giorni indietro si guarda. Sette: una settimana è l'unità con cui si allena. */
+    private static final int WINDOW_DAYS = 7;
+
+    private RecoveryFacts() {
+    }
+
+    /**
+     * Il blocco, o niente.
+     *
+     * <p>Niente e non «nessun dato»: a pilota spento, o per chi non ha mai sincronizzato, una riga
+     * che dice «non so quanto dormi» è una riga che l'atleta paga a ogni chiamata per sapere una
+     * cosa che non può cambiare da dentro il coach. Il blocco compare quando c'è qualcosa da dire.
+     */
+    static void appendTo(StringBuilder text, List<HealthSleepView> nights,
+            List<HealthStepsView> days, LocalDate today) {
+        String sleep = sleepLine(nights, today);
+        String steps = stepsLine(days, today);
+        if (sleep == null && steps == null) {
+            return;
+        }
+        text.append("\nMEASURED RECOVERY (from the athlete's phone, not from what they told you)\n");
+        if (sleep != null) {
+            text.append(sleep);
+        }
+        if (steps != null) {
+            text.append(steps);
+        }
+        text.append(INSTRUCTIONS);
+    }
+
+    /**
+     * La riga che impedisce di confondere due risposte alla stessa domanda.
+     *
+     * <p>Il check-up chiede «come hai dormito» e riceve un giudizio; qui c'è un numero misurato da
+     * un dispositivo, e i due possono divergere onestamente — una notte di sette ore vissuta male è
+     * un dato, non una contraddizione da correggere.
+     *
+     * <p><b>Una costante con un nome</b> perché è un'istruzione, non un fatto, e le istruzioni
+     * entrano nell'impronta che decide quando un consiglio in archivio va riscritto. Vedi
+     * {@code DashboardCommentService.PROMPT_FINGERPRINT}: riscritta questa frase, le frasi scritte
+     * contro quella vecchia si ritirano da sole, senza che nessuno debba ricordarsene.
+     */
+    static final String INSTRUCTIONS =
+            "  - These are measurements. Where a daily check-up also reports how the athlete FELT"
+            + " they slept, the two answer different questions: say what the measurement shows and"
+            + " take the feeling as its own fact, never as an error to be corrected.\n";
+
+    /**
+     * La notte più recente e la media della settimana.
+     *
+     * <p>La media dice <b>su quante notti</b> è calcolata. Senza, una media su due notti si legge
+     * come una media su sette, ed è la differenza fra «dorme poco» e «ha dormito poco due volte».
+     */
+    private static String sleepLine(List<HealthSleepView> nights, LocalDate today) {
+        Map<LocalDate, Integer> perDay = bestPerDay(nights, HealthSleepView::date,
+                HealthSleepView::minutes, today);
+        if (perDay.isEmpty()) {
+            return null;
+        }
+        LocalDate last = perDay.keySet().stream().max(LocalDate::compareTo).orElseThrow();
+        StringBuilder line = new StringBuilder("- Sleep, ")
+                .append(last.equals(today) ? "last night" : "night ending " + last)
+                .append(": ").append(asHours(perDay.get(last)));
+        if (perDay.size() > 1) {
+            int average = perDay.values().stream().mapToInt(Integer::intValue).sum()
+                    / perDay.size();
+            line.append("; average ").append(asHours(average)).append(" over ")
+                    .append(perDay.size()).append(" of the last ").append(WINDOW_DAYS)
+                    .append(" nights");
+        }
+        return line.append('\n').toString();
+    }
+
+    /**
+     * I passi dell'ultimo giorno <b>finito</b>, e la media.
+     *
+     * <p>Oggi non si conta e non e' pignoleria: alle nove del mattino sono tremila, e un coach che
+     * ci costruisce sopra un consiglio sta leggendo un giorno a un terzo. Il giorno in corso lo
+     * vede l'atleta sulla home, dove e' un numero che cresce e non una conclusione.
+     */
+    private static String stepsLine(List<HealthStepsView> days, LocalDate today) {
+        Map<LocalDate, Integer> perDay = bestPerDay(days, HealthStepsView::date,
+                HealthStepsView::steps, today.minusDays(1));
+        if (perDay.isEmpty()) {
+            return null;
+        }
+        LocalDate last = perDay.keySet().stream().max(LocalDate::compareTo).orElseThrow();
+        StringBuilder line = new StringBuilder("- Steps on ").append(last).append(": ")
+                .append(perDay.get(last));
+        if (perDay.size() > 1) {
+            int average = perDay.values().stream().mapToInt(Integer::intValue).sum()
+                    / perDay.size();
+            line.append("; average ").append(average).append(" over ").append(perDay.size())
+                    .append(" of the last ").append(WINDOW_DAYS).append(" full days");
+        }
+        return line.append('\n').toString();
+    }
+
+    /**
+     * Un valore per giorno, dentro alla finestra, prendendo il più alto.
+     *
+     * <p><b>Il più alto e non la somma.</b> La tabella tiene una riga per atleta, <i>provider</i> e
+     * giorno: un telefono e un orologio che scrivono la stessa giornata sono due righe, e sommarle
+     * darebbe ventimila passi a chi ne ha fatti diecimila. È lo stesso ragionamento per cui il
+     * lettore nativo unisce gli intervalli di sonno sovrapposti invece di sommarli.
+     */
+    private static <T> Map<LocalDate, Integer> bestPerDay(List<T> rows,
+            java.util.function.Function<T, LocalDate> day,
+            java.util.function.ToIntFunction<T> value, LocalDate newest) {
+        Map<LocalDate, Integer> perDay = new TreeMap<>();
+        LocalDate oldest = newest.minusDays(WINDOW_DAYS - 1L);
+        for (T row : rows) {
+            LocalDate on = day.apply(row);
+            if (on == null || on.isAfter(newest) || on.isBefore(oldest)) {
+                continue;
+            }
+            int now = value.applyAsInt(row);
+            Integer held = perDay.get(on);
+            if (held == null || now > held) {
+                perDay.put(on, now);
+            }
+        }
+        return perDay;
+    }
+
+    /** «6h40», non 400 minuti: l'unita' in cui si pensa al sonno. */
+    private static String asHours(int minutes) {
+        return minutes / 60 + "h" + String.format("%02d", minutes % 60);
+    }
+}

@@ -323,7 +323,7 @@
     </th:block>
 
     <th:block th:if="${painAsk == null}"
-              th:with="loadBox=${T(app.hybrx.model.DashboardBox).LOAD},
+              th:with="loadBox=${T(app.myono.model.DashboardBox).LOAD},
                        hasLoadAdvice=${boxComments != null and boxComments.get(loadBox) != null},
                        loadAdvicePending=${boxPending != null and boxPending.contains(loadBox)}">
         <th:block th:if="${hasLoadAdvice or loadAdvicePending}">
@@ -724,7 +724,7 @@
             <!--/* Il sonno non conta (Luca, 28/09: «solo le cifre che variano durante la giornata»): e' la
                  lettura di una notte, non cambia fino alla prossima. I passi, il carico, le calorie e il
                  punteggio si muovono con la giornata, e quelli contano. */-->
-            <b th:text="${behind} ? ${T(app.hybrx.dto.HealthSleepView).NOT_YET} : ${lastNight.asHoursAndMinutes()}">7h 20m</b>
+            <b th:text="${behind} ? ${T(app.myono.dto.HealthSleepView).NOT_YET} : ${lastNight.asHoursAndMinutes()}">7h 20m</b>
         </span>
         <span class="tile-foot">
             <span class="tile-hint" th:if="${behind}" th:text="#{dashboard.sleep.behind}">refresh your apps</span>

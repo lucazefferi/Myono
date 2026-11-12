@@ -58,12 +58,12 @@
         <label for="username" th:text="#{field.email}">Email</label>
         <!--/* Dopo un accesso sbagliato l'indirizzo torna nel campo (taglio 10, D2), e il fuoco va sulla
              password: e' il campo da riscrivere. Scelto dal server, non da uno script. */-->
-        <input th:maxlength="${T(app.hybrx.dto.TextLimits).EMAIL}" type="email" id="username" name="username"
+        <input th:maxlength="${T(app.myono.dto.TextLimits).EMAIL}" type="email" id="username" name="username"
                autocomplete="username" required th:value="${signInEmail}"
                th:attr="autofocus=${signInEmail == null} ? 'autofocus' : null">
 
         <label for="password" th:text="#{field.password}">Password</label>
-        <input th:maxlength="${T(app.hybrx.dto.TextLimits).PASSWORD}" type="password" id="password" name="password"
+        <input th:maxlength="${T(app.myono.dto.TextLimits).PASSWORD}" type="password" id="password" name="password"
                autocomplete="current-password" required
                th:attr="autofocus=${signInEmail != null} ? 'autofocus' : null">
 

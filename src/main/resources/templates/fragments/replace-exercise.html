@@ -86,24 +86,24 @@
     <label class="replace-figure">
         <span class="plan-field-label" th:text="#{session.swap.sets}">Serie</span>
         <input type="text" name="sets" inputmode="numeric" autocomplete="off" pattern="[0-9]{1,2}"
-               th:maxlength="${T(app.hybrx.dto.TextLimits).SET_COUNT}" th:value="${swap.sets() > 0} ? ${swap.sets()} : ''">
+               th:maxlength="${T(app.myono.dto.TextLimits).SET_COUNT}" th:value="${swap.sets() > 0} ? ${swap.sets()} : ''">
     </label>
     <label class="replace-figure">
         <span class="plan-field-label" th:text="#{session.swap.reps}">Rip</span>
         <input type="text" name="reps" autocomplete="off"
-               th:maxlength="${T(app.hybrx.dto.TextLimits).SET_REPS}" th:value="${swap.reps()}">
+               th:maxlength="${T(app.myono.dto.TextLimits).SET_REPS}" th:value="${swap.reps()}">
     </label>
     <label class="replace-figure">
         <span class="plan-field-label" th:text="#{session.swap.kg}">Kg</span>
         <input type="text" name="kg" inputmode="decimal" autocomplete="off"
-               th:pattern="${T(app.hybrx.dto.SetFields).WEIGHT_PATTERN}"
-               th:maxlength="${T(app.hybrx.dto.TextLimits).SET_WEIGHT}">
+               th:pattern="${T(app.myono.dto.SetFields).WEIGHT_PATTERN}"
+               th:maxlength="${T(app.myono.dto.TextLimits).SET_WEIGHT}">
     </label>
     <label class="replace-figure">
         <span class="plan-field-label" th:text="#{session.swap.rest}">Sec</span>
         <input type="text" name="rest" inputmode="numeric" autocomplete="off"
-               th:pattern="${T(app.hybrx.dto.SetFields).REST_PATTERN}"
-               th:maxlength="${T(app.hybrx.dto.TextLimits).SET_REST}" th:value="${swap.restSeconds()}">
+               th:pattern="${T(app.myono.dto.SetFields).REST_PATTERN}"
+               th:maxlength="${T(app.myono.dto.TextLimits).SET_REST}" th:value="${swap.restSeconds()}">
     </label>
     <p class="muted replace-figures-note" th:text="#{session.swap.figuresNote}">Solo per oggi.</p>
 </div>
@@ -155,12 +155,12 @@
         */-->
         <label class="plan-create-choice-card replace-other" th:unless="${#lists.isEmpty(todaySwap.swap().options())}">
             <input type="radio" name="catalogId" required
-                   th:value="${T(app.hybrx.controller.WorkoutSessionController).SWAP_OTHER}" data-swap-other-choice>
+                   th:value="${T(app.myono.controller.WorkoutSessionController).SWAP_OTHER}" data-swap-other-choice>
             <th:block th:replace="~{fragments/exercise-photo :: thumb(null)}"></th:block>
             <span class="plan-create-choice-body">
                 <span class="plan-create-choice-title" th:text="#{session.swap.other}">Un altro esercizio</span>
                 <input type="text" name="name" autocomplete="off" data-swap-other class="replace-other-name"
-                       th:maxlength="${T(app.hybrx.dto.TextLimits).EXERCISE_NAME}" data-catalog-field
+                       th:maxlength="${T(app.myono.dto.TextLimits).EXERCISE_NAME}" data-catalog-field
                        th:attr="placeholder=#{plan.add.exercisePlaceholder},
                                 data-catalog-suggest=#{exercise.catalog.suggest}">
                 <input type="hidden" name="pickedId" data-catalog-id value="">
@@ -195,7 +195,7 @@
         <label class="replace-custom-field">
             <span class="plan-field-label" th:text="#{session.swap.custom.label}">Il tuo esercizio</span>
             <input type="text" name="name" required autocomplete="off"
-                   th:maxlength="${T(app.hybrx.dto.TextLimits).EXERCISE_NAME}" data-catalog-field
+                   th:maxlength="${T(app.myono.dto.TextLimits).EXERCISE_NAME}" data-catalog-field
                    th:attr="placeholder=#{plan.add.exercisePlaceholder},
                             data-catalog-suggest=#{exercise.catalog.suggest}">
             <input type="hidden" name="pickedId" data-catalog-id value="">

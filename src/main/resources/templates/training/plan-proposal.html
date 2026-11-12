@@ -81,7 +81,7 @@
                      riquadro di «Nuovo piano»: si accende dove il telefono sa trascrivere, e detta nella casella accanto. */-->
                 <span class="replan-field plan-note-field">
                     <textarea id="plan-proposal-words" name="parole" rows="4" required
-                              th:maxlength="${T(app.hybrx.dto.TextLimits).PLAN_NOTE}"
+                              th:maxlength="${T(app.myono.dto.TextLimits).PLAN_NOTE}"
                               th:placeholder="#{trainingPlan.proposal.change.placeholder}"></textarea>
                     <button type="button" class="replan-mic" data-dictate hidden
                             th:attr="aria-label=#{replan.dictate},data-listening-label=#{replan.dictateStop}">

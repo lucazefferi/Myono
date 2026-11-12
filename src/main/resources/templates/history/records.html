@@ -222,9 +222,9 @@
                                 </th:block>
                                 <th:block th:if="${row.measure().name() == 'LOAD'}">
                                     <label th:for="${foglio} + '-v'" th:text="#{records.field.load}">The load</label>
-                                    <input type="text" name="load" th:maxlength="${T(app.hybrx.dto.TextLimits).RECORD_VALUE}"
+                                    <input type="text" name="load" th:maxlength="${T(app.myono.dto.TextLimits).RECORD_VALUE}"
                                            inputmode="decimal" th:id="${foglio} + '-v'"
-                                           th:pattern="${T(app.hybrx.dto.RecordForm).LOAD_PATTERN}"
+                                           th:pattern="${T(app.myono.dto.RecordForm).LOAD_PATTERN}"
                                            th:title="#{records.field.load.shape}"
                                            th:value="${typed != null} ? ${typed.form().load()}
                                                      : (${row.hasMine()} ? ${row.mine().typedFor(#locale)} : null)">
@@ -232,8 +232,8 @@
                                 <th:block th:if="${row.isLongest()}">
                                     <label th:for="${foglio} + '-km'" th:text="#{records.field.longest}">How far</label>
                                     <div class="record-km">
-                                        <input type="text" name="km" inputmode="numeric" th:maxlength="${T(app.hybrx.dto.TextLimits).RECORD_KM}" th:id="${foglio} + '-km'"
-                                               th:pattern="${T(app.hybrx.dto.RecordForm).KM_PATTERN}"
+                                        <input type="text" name="km" inputmode="numeric" th:maxlength="${T(app.myono.dto.TextLimits).RECORD_KM}" th:id="${foglio} + '-km'"
+                                               th:pattern="${T(app.myono.dto.RecordForm).KM_PATTERN}"
                                                th:title="#{records.field.km.shape}" th:value="${row.longestKm()}"
                                                th:attr="placeholder=#{unit.km}">
                                         <select name="hundreds" th:attr="aria-label=#{records.field.hundreds}">
@@ -246,9 +246,9 @@
                                 </th:block>
                                 <th:block th:if="${row.measure().name() == 'DISTANCE' and !row.isLongest()}">
                                     <label th:for="${foglio} + '-v'" th:text="#{records.field.distance}">The distance</label>
-                                    <input type="text" name="metres" th:maxlength="${T(app.hybrx.dto.TextLimits).RECORD_VALUE}"
+                                    <input type="text" name="metres" th:maxlength="${T(app.myono.dto.TextLimits).RECORD_VALUE}"
                                            inputmode="decimal" th:id="${foglio} + '-v'"
-                                           th:pattern="${T(app.hybrx.dto.RecordForm).METRES_PATTERN}"
+                                           th:pattern="${T(app.myono.dto.RecordForm).METRES_PATTERN}"
                                            th:title="#{records.field.distance.shape}"
                                            th:value="${typed != null} ? ${typed.form().metres()}
                                                      : (${row.hasMine()} ? ${row.mine().typedFor(#locale)} : null)">
@@ -403,7 +403,7 @@
                     <label for="rec-distance"
                            th:text="#{records.field.distance.which}">Which one</label>
                     <select id="rec-distance" name="distance">
-                        <option th:each="d : ${T(app.hybrx.model.RunDistance).values()}"
+                        <option th:each="d : ${T(app.myono.model.RunDistance).values()}"
                                 th:value="${d.id()}"
                                 th:selected="${typed != null and typed.distance() == d.id()}"
                                 th:text="#{'records.' + ${d.id()}}">10 km</option>
@@ -415,9 +415,9 @@
                     <!--/* In palestra il nome è un esercizio, e lo script accende qui il menu a tendina del catalogo
                          (data-catalog sull'opzione dell'area, 05/10): scelto dalla lista, il record si accoppia con
                          quello spuntato in palestra per esercizio. Il server lo riconosce dal nome, nessun id. */-->
-                    <input id="rec-label" name="label" type="text" th:maxlength="${T(app.hybrx.dto.TextLimits).RECORD_LABEL}"
+                    <input id="rec-label" name="label" type="text" th:maxlength="${T(app.myono.dto.TextLimits).RECORD_LABEL}"
                            autocomplete="off" th:value="${typed != null} ? ${typed.label()} : null"
-                           th:pattern="${T(app.hybrx.dto.RecordForm).NAME_PATTERN}" th:title="#{field.notBlank}"
+                           th:pattern="${T(app.myono.dto.RecordForm).NAME_PATTERN}" th:title="#{field.notBlank}"
                            data-record-label
                            th:attr="placeholder=#{records.field.label.hint},
                                     data-catalog-suggest=#{exercise.catalog.suggest}">
@@ -457,8 +457,8 @@
 
                 <div data-record-measure="load">
                     <label for="rec-load" th:text="#{records.field.load}">The load</label>
-                    <input id="rec-load" name="load" type="text" th:maxlength="${T(app.hybrx.dto.TextLimits).RECORD_VALUE}"
-                           inputmode="decimal" th:pattern="${T(app.hybrx.dto.RecordForm).LOAD_PATTERN}"
+                    <input id="rec-load" name="load" type="text" th:maxlength="${T(app.myono.dto.TextLimits).RECORD_VALUE}"
+                           inputmode="decimal" th:pattern="${T(app.myono.dto.RecordForm).LOAD_PATTERN}"
                            th:title="#{records.field.load.shape}"
                            th:value="${typed != null} ? ${typed.load()} : null"
                            th:attr="placeholder=#{records.field.load.hint}">
@@ -466,8 +466,8 @@
 
                 <div data-record-measure="distance">
                     <label for="rec-dist" th:text="#{records.field.distance}">The distance</label>
-                    <input id="rec-dist" name="metres" type="text" th:maxlength="${T(app.hybrx.dto.TextLimits).RECORD_VALUE}"
-                           inputmode="decimal" th:pattern="${T(app.hybrx.dto.RecordForm).METRES_PATTERN}"
+                    <input id="rec-dist" name="metres" type="text" th:maxlength="${T(app.myono.dto.TextLimits).RECORD_VALUE}"
+                           inputmode="decimal" th:pattern="${T(app.myono.dto.RecordForm).METRES_PATTERN}"
                            th:title="#{records.field.distance.shape}"
                            th:value="${typed != null} ? ${typed.metres()} : null"
                            th:attr="placeholder=#{records.field.distance.hint}">
@@ -479,8 +479,8 @@
                 <div data-record-measure="longest">
                     <label for="rec-km" th:text="#{records.field.longest}">How far</label>
                     <div class="record-km">
-                        <input id="rec-km" name="km" type="text" inputmode="numeric" th:maxlength="${T(app.hybrx.dto.TextLimits).RECORD_KM}"
-                               th:pattern="${T(app.hybrx.dto.RecordForm).KM_PATTERN}" th:title="#{records.field.km.shape}"
+                        <input id="rec-km" name="km" type="text" inputmode="numeric" th:maxlength="${T(app.myono.dto.TextLimits).RECORD_KM}"
+                               th:pattern="${T(app.myono.dto.RecordForm).KM_PATTERN}" th:title="#{records.field.km.shape}"
                                th:attr="placeholder=#{unit.km}">
                         <select name="hundreds" th:attr="aria-label=#{records.field.hundreds}">
                             <option value="" th:text="#{unit.metres}">m</option>
@@ -519,9 +519,9 @@
      nel title. Dopo </main>: un frammento con parametri dentro al <main> della pagina si renderebbe
      li' con i parametri nudi, e la pagina si troncherebbe (src/main/resources/templates/CLAUDE.md). */-->
 <th:block th:fragment="timeBoxes(firstId, hours, minutes, seconds)"
-          th:with="boxMax=${T(app.hybrx.dto.TextLimits).TIME_BOX},
-                   hoursForm=${T(app.hybrx.dto.EffectiveTimeForm).HOURS_PATTERN},
-                   sixtyForm=${T(app.hybrx.dto.EffectiveTimeForm).SIXTY_PATTERN},
+          th:with="boxMax=${T(app.myono.dto.TextLimits).TIME_BOX},
+                   hoursForm=${T(app.myono.dto.EffectiveTimeForm).HOURS_PATTERN},
+                   sixtyForm=${T(app.myono.dto.EffectiveTimeForm).SIXTY_PATTERN},
                    boxSays=#{activity.time.boxes}">
     <span th:replace="~{fragments/time-box :: formBox('hours', ${firstId}, #{unit.hours}, ${hours}, #{records.field.hours}, ${boxMax}, ${hoursForm}, ${boxSays})}"></span>
     <span th:replace="~{fragments/time-box :: formBox('minutes', null, #{unit.minutes}, ${minutes}, #{records.field.minutes}, ${boxMax}, ${sixtyForm}, ${boxSays})}"></span>

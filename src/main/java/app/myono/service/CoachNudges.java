@@ -1,0 +1,685 @@
+package app.myono.service;
+
+import java.time.Instant;
+import java.time.LocalDate;
+import java.time.LocalTime;
+import java.time.temporal.ChronoUnit;
+import java.util.ArrayList;
+import java.util.EnumSet;
+import java.util.List;
+import java.util.Locale;
+import java.util.Map;
+import java.util.Set;
+import java.util.UUID;
+
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.context.MessageSource;
+import org.springframework.scheduling.annotation.Scheduled;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import app.myono.dto.AthleteNow;
+import app.myono.dto.DailyCheckInView;
+import app.myono.dto.ResultPrompt;
+import app.myono.model.AppSection;
+import app.myono.model.PlannedSession;
+import app.myono.model.PlannedStatus;
+import app.myono.repository.CoachNudgeRepository;
+import app.myono.repository.NutritionEntryRepository;
+import app.myono.repository.PlannedSessionRepository;
+import app.myono.repository.UserAccountRepository;
+import app.myono.util.SlicedPurge;
+
+/**
+ * <b>I messaggi che il coach scrive in chat da solo, con le parole di Java</b> (05/11, Luca: <i>«Implementa subito i
+ * messaggi in chat. [...] L'importante è che siano messaggi sempre gestiti da Java, quindi che non costano calcolo. E poi,
+ * se l'utente risponde con un testo a quei messaggi, allora lì deve subentrare il modello che risponde nel merito, con
+ * logica»</i>). Nati dalla carta «Hybrx propone» della home che consigliava di alleggerire per un dolore: <i>«una buona
+ * occasione per far mandare [...] un messaggio in chat all'utente che glielo ricordi, glielo faccia notare e ce lo
+ * rimandi»</i>. Le notifiche del telefono verranno dopo, sugli stessi motivi.
+ *
+ * <p><b>Ogni motivo parla una volta</b>: per il suo soggetto - il giorno, la zona del dolore, il test - lo prende
+ * {@link CoachNudgeRepository#claim} (V206), e solo chi lo prende scrive. Le frasi sono chiavi {@code nudge.*}, nella lingua
+ * dell'atleta, e non dicono soglie (la regola di {@code SecureCoachPrompt.HOW_HYBRX_DECIDES}): dicono cosa e perché.
+ *
+ * <p><b>Quando.</b> All'apertura della home e della chat, prima di disegnarle ({@link #catchUp}): senza le notifiche del
+ * telefono un messaggio esiste per essere letto quando l'atleta apre l'app, e un giro per atleta all'apertura non cammina
+ * sulla lista di tutti. Prima di disegnare, e non in sottofondo, perché la home accenda il pallino del fumetto per quello che
+ * ha appena scritto (06/11, Davide: «non è apparso il pallino delle notifiche»): in sottofondo si accendeva alla pagina dopo,
+ * e se la pagina dopo era la chat non si vedeva mai. La home fa il giro al più una volta ogni {@link #HOME_EVERY} per atleta
+ * ({@link #homeMayCatchUp}). Le regole stanno in {@link #due}, che non legge niente.
+ */
+@Service
+public class CoachNudges {
+
+    private static final Logger log = LoggerFactory.getLogger(CoachNudges.class);
+
+    /** I motivi, come li tiene la colonna {@code coach_nudges.kind}. */
+    public enum Kind {
+        /** Sedute nuove che caricano un dolore: la proposta di alleggerirle aspetta in «Hybrx propone». */
+        PAIN_PROPOSAL,
+        /** I DOMS del check-up su una seduta di oggi o di domani: la proposta aspetta in «Hybrx propone». */
+        DOMS_PROPOSAL,
+        /** Un test fatto, con l'allenamento della sua disciplina, senza il risultato. */
+        TEST_RESULT,
+        /** Una notte corta o dormita male. */
+        SHORT_NIGHT,
+        /** Il mattino di un giorno con una seduta: il cibo che la sostiene. */
+        FUEL_FOR_TODAY,
+        /** Le 13 passate senza un pasto registrato, per chi i pasti li registra. */
+        NO_MEAL_YET,
+        /**
+         * L'annuncio (05/11, Davide: «Manda un messaggio in chat a tutti gli utenti, così triggeriamo e testiamo pallino»): da
+         * oggi il coach scrive in chat. Una volta per atleta, agli account che c'erano, fino a {@link #ANNOUNCED_UNTIL}; e di
+         * nuovo, una volta, agli account che vedono il contesto, fino a {@link #ANNOUNCED_AGAIN_UNTIL}.
+         */
+        ANNOUNCEMENT,
+        /**
+         * Un test passato senza l'allenamento della sua disciplina (06/11, Davide: «i test vanno trattati come allenamenti, se
+         * non entra nessun allenamento di stessa disciplina deve contare come non fatto e chiedere perché e imparare dalle sue
+         * risposte»): non «Hai fatto», ma perché è saltato. La risposta va al modello come ogni altra, e la lettura delle note
+         * la impara.
+         */
+        TEST_MISSED,
+        /**
+         * Un allenamento delle ultime 48 ore senza lo sforzo (07/11, Luca: «Le richieste oltre alla home devono anche mandare
+         * notifiche in chat»): «Quanto hai spinto?», con il collegamento alla barra della Home ({@link EffortAsk}). Una volta
+         * per allenamento.
+         */
+        EFFORT,
+        /**
+         * «Pesati oggi» della Home, anche in chat (08/11, Luca: «tutti i messaggi che appaiono in home devono allo stesso tempo
+         * inviare un messaggio e una notifica in chat»): un giorno scelto per il peso, senza la pesata. Una volta al giorno.
+         */
+        WEIGH_TODAY,
+        /**
+         * «Sistema la settimana» della Home (e la carta degli orari, senza un piano), anche in chat (08/11): la domenica la
+         * settimana dopo, il lunedì questa, finché non è impostata. Una volta per settimana.
+         */
+        WEEK_SETUP,
+        /**
+         * Il giorno di una seduta, di un test o di una gara (08/11, Luca: «ogni giorno in cui è prevista una seduta di
+         * allenamento, di test o di gara, il coach ti manda una notifica in chat, solo in chat, senza messaggio in dashboard»):
+         * «Ciao Luca, oggi hai in programma … Mi raccomando, dacci dentro!», con «Vai al tuo programma» che porta alle carte di
+         * «In programma» della Home. Una volta al giorno, dal mattino.
+         */
+        TODAY_PLAN,
+        /**
+         * L'apertura della giornata, alle 8 (09/11, Luca: «il mood e il tono e il contenuto dei messaggi deve sempre adattarsi
+         * agli allenamenti precedenti e alla condizione attuale e note e dolori e impegni futuri»). La scrive il modello, non
+         * questa classe ({@link DayBookends}): qui c'è il motivo, perché la tabella e il suo {@code CHECK} sono gli stessi.
+         */
+        DAY_OPEN,
+        /** La chiusura della giornata, alle 20, scritta dal modello ({@link DayBookends}). */
+        DAY_CLOSE,
+        /** La risposta al check-up fatto dopo l'apertura, scritta dal modello ({@link DayBookends}). */
+        CHECKUP_REPLY
+    }
+
+    /**
+     * I messaggi del mattino che l'apertura della giornata dice già (09/11): con l'apertura scritta, non arrivano anche loro.
+     * Senza apertura (il modello non ha risposto, l'atleta non è fra gli attivi) arrivano come prima.
+     */
+    static final Set<Kind> SAID_BY_THE_OPENING = EnumSet.of(Kind.TODAY_PLAN, Kind.FUEL_FOR_TODAY, Kind.SHORT_NIGHT,
+            Kind.WEIGH_TODAY);
+
+    /**
+     * Le carte della Home che chiedono qualcosa, con le stesse condizioni della Home (08/11): la chat scrive quello che la Home
+     * mostra, letto dagli stessi metodi, così non possono separarsi.
+     *
+     * @param weighToday      «Pesati oggi» ({@code WeightLogService.reminderDue})
+     * @param weekToSet       il lunedì della settimana da impostare ({@code WeekAvailabilityService.toAskOnTheHome}), o null
+     * @param weekToSetIsNext se è la settimana dopo (la domenica) e non questa (il lunedì)
+     * @param weekSessions    le sedute del piano in quella settimana ({@code AdaptedWeekService.plannedOf}); zero senza un piano
+     * @param weekKey         quante di quelle sono chiave
+     * @param plannedToday    quello che oggi è in programma, già detto a parole nella lingua dell'atleta («la gara Milano
+     *                        Marathon e un allenamento di palestra»: la gara con il suo nome, il test della sua disciplina, un
+     *                        allenamento per disciplina), o null senza niente
+     */
+    public record Home(boolean weighToday, LocalDate weekToSet, boolean weekToSetIsNext, int weekSessions, int weekKey,
+            String plannedToday) {
+
+        /** Senza quello che è in programma oggi: come fino al 08/11. */
+        public Home(boolean weighToday, LocalDate weekToSet, boolean weekToSetIsNext, int weekSessions, int weekKey) {
+            this(weighToday, weekToSet, weekToSetIsNext, weekSessions, weekKey, null);
+        }
+
+        /** Nessuna carta: la Home non chiede niente. */
+        public static final Home NONE = new Home(false, null, false, 0, 0);
+
+        /** Le stesse carte, con quello che è in programma oggi. */
+        public Home planning(String today) {
+            return new Home(weighToday, weekToSet, weekToSetIsNext, weekSessions, weekKey, today);
+        }
+    }
+
+    /** Dal mattino: il promemoria del cibo non parte di notte (Luca: «Al mattino gli ricorda: oggi hai previsto una seduta»). */
+    static final LocalTime MORNING = LocalTime.of(5, 0);
+
+    /** Il pasto da registrare (Luca: «se entro le 13 utente non ha registrato nessun pasto ricordargli di farlo»). */
+    static final LocalTime MEAL_BY = LocalTime.of(13, 0);
+
+    /** Dopo le nove di sera il promemoria del pasto non serve più: la giornata è finita. */
+    static final LocalTime MEAL_UNTIL = LocalTime.of(21, 0);
+
+    /** Una notte corta: sotto le sei ore, la soglia che la condizione dell'anello conta per dieci punti ({@link Condition}). */
+    static final int SHORT_NIGHT_MINUTES = 6 * 60;
+
+    /** Dormito male: la qualità del sonno del check-up a 2 su 5 o meno, come la conta la condizione. */
+    static final int POOR_SLEEP = 2;
+
+    /**
+     * Chi registra i pasti: almeno uno nei sette giorni prima. Chi non li registra mai non riceve ogni giorno un promemoria
+     * di una cosa che non fa: la condizione, per lo stesso motivo, non punisce un diario vuoto.
+     */
+    static final int MEAL_HABIT_DAYS = 7;
+
+    /** Per quanti giorni si tiene il segno di un motivo già scritto (V206). */
+    static final int KEEP_FOR_DAYS = 30;
+
+    /** Il soggetto dell'annuncio: uno solo per atleta, non per giorno. */
+    static final String ANNOUNCEMENT_SUBJECT = "2026-11-05:chat";
+    /** L'annuncio va agli account nati prima di questo istante, la mezzanotte dopo il rilascio a Roma. */
+    static final Instant ANNOUNCED_TO_BEFORE = Instant.parse("2026-11-05T23:00:00Z");
+    /**
+     * L'ultimo giorno in cui l'annuncio si scrive, per chi apre l'app tardi. Meno di {@link #KEEP_FOR_DAYS} giorni dopo il
+     * rilascio, e non è un caso: il segno che l'annuncio è stato scritto se ne va con la pulizia dopo trenta giorni, e una
+     * regola ancora accesa lo riscriverebbe.
+     */
+    static final LocalDate ANNOUNCED_UNTIL = LocalDate.of(2026, 11, 30);
+
+    /**
+     * L'annuncio di nuovo (06/11, Davide: «rimanda messaggio solo a me per permettermi di testare il pallino», e poi «rimanda a
+     * entrambi va bene»): agli account di {@code AI_CONTEXT_ACCOUNTS}, che in produzione sono Davide e Luca, letti da
+     * {@link ChatTurnContexts#shownTo}. Il nome di nessuno nel codice.
+     */
+    static final String ANNOUNCED_AGAIN_SUBJECT = "2026-11-06:prova";
+    /** Fin quando l'annuncio di nuovo si scrive: il tempo di provarlo. */
+    static final LocalDate ANNOUNCED_AGAIN_UNTIL = LocalDate.of(2026, 11, 8);
+
+    /**
+     * Un messaggio di prova del pallino, agli stessi account e fino allo stesso giorno (06/11, Davide con la v17.10: «ancora
+     * non vedo pallini»): l'annuncio di nuovo era arrivato con la versione di prima, e la chat preparata in sottofondo l'aveva
+     * segnato visto, così il pallino aveva di nuovo niente da dire. Una frase sua, non un terzo annuncio.
+     */
+    static final String DOT_TEST_SUBJECT = "2026-11-06:prova-pallino";
+
+    /**
+     * Ogni quanto la home fa il giro: ogni apertura rileggerebbe i fatti, una decina di query, e i motivi cambiano con le ore,
+     * non con i minuti. La chat lo fa sempre.
+     */
+    static final java.time.Duration HOME_EVERY = java.time.Duration.ofMinutes(10);
+
+    /**
+     * Un messaggio da scrivere: il motivo, il soggetto, la chiave della frase con i suoi argomenti, i bottoni sotto, e il test
+     * di cui il bottone «Scrivi il risultato» apre il foglio (06/11), o null.
+     */
+    public record Nudge(Kind kind, String subject, String key, List<Object> args, List<AppSection> links, UUID result) {
+
+        /** Senza un test sotto. */
+        public Nudge(Kind kind, String subject, String key, List<Object> args, List<AppSection> links) {
+            this(kind, subject, key, args, links, null);
+        }
+    }
+
+    /**
+     * Quello che serve alle regole, già letto.
+     *
+     * @param painLine     la riga della home sulle sedute nuove di un dolore, o null; con la zona in {@code painSubject}
+     * @param domsLine     la riga della home sui DOMS, o null
+     * @param tests        i test finiti con il loro allenamento e senza un risultato
+     * @param nightMinutes la notte appena passata dal telefono, o null
+     * @param sleepQuality la qualità del sonno del check-up di oggi, o null
+     * @param today        i titoli delle sedute ancora da fare oggi
+     * @param tomorrow     i titoli delle sedute di domani
+     * @param mealsToday   i pasti registrati nel giorno del cibo di oggi
+     * @param logsMeals    se nei sette giorni prima ha registrato un pasto
+     * @param announcements i soggetti degli annunci da scrivere a questo atleta ({@link #announces},
+     *                     {@link #announcesAgain})
+     * @param name         il nome dell'account, come lo saluta la Home, o null
+     * @param missedTests  i test senza l'attività della loro disciplina: dei giorni passati, e dalla sera di oggi
+     * @param liftsRead    per test di forza, le alzate lette dalle sedute del suo giorno, in una riga (07/11): il messaggio le
+     *                     dice e chiede di confermarle, invece di chiedere di scriverle
+     * @param effort       l'ultimo allenamento delle 48 ore senza lo sforzo, o null (07/11)
+     */
+    public record Facts(AthleteNow now, String painLine, String painSubject, String domsLine, List<ResultPrompt> tests,
+            Integer nightMinutes, Integer sleepQuality, List<String> today, List<String> tomorrow, long mealsToday,
+            boolean logsMeals, List<String> announcements, String name, List<ResultPrompt> missedTests,
+            Map<UUID, String> liftsRead, EffortAsk.Card effort, Home home) {
+
+        public Facts {
+            liftsRead = liftsRead == null ? Map.of() : Map.copyOf(liftsRead);
+            home = home == null ? Home.NONE : home;
+        }
+
+        /** Senza le carte della Home (le prove che non le guardano). */
+        public Facts(AthleteNow now, String painLine, String painSubject, String domsLine, List<ResultPrompt> tests,
+                Integer nightMinutes, Integer sleepQuality, List<String> today, List<String> tomorrow, long mealsToday,
+                boolean logsMeals, List<String> announcements, String name, List<ResultPrompt> missedTests,
+                Map<UUID, String> liftsRead, EffortAsk.Card effort) {
+            this(now, painLine, painSubject, domsLine, tests, nightMinutes, sleepQuality, today, tomorrow, mealsToday,
+                    logsMeals, announcements, name, missedTests, liftsRead, effort, Home.NONE);
+        }
+
+        /** Gli stessi fatti, con le carte della Home. */
+        public Facts withHome(Home cards) {
+            return new Facts(now, painLine, painSubject, domsLine, tests, nightMinutes, sleepQuality, today, tomorrow,
+                    mealsToday, logsMeals, announcements, name, missedTests, liftsRead, effort, cards);
+        }
+
+        /** Senza alzate lette. */
+        public Facts(AthleteNow now, String painLine, String painSubject, String domsLine, List<ResultPrompt> tests,
+                Integer nightMinutes, Integer sleepQuality, List<String> today, List<String> tomorrow, long mealsToday,
+                boolean logsMeals, List<String> announcements, String name, List<ResultPrompt> missedTests) {
+            this(now, painLine, painSubject, domsLine, tests, nightMinutes, sleepQuality, today, tomorrow, mealsToday,
+                    logsMeals, announcements, name, missedTests, Map.of(), null);
+        }
+
+        /** Senza un allenamento che aspetta lo sforzo. */
+        public Facts(AthleteNow now, String painLine, String painSubject, String domsLine, List<ResultPrompt> tests,
+                Integer nightMinutes, Integer sleepQuality, List<String> today, List<String> tomorrow, long mealsToday,
+                boolean logsMeals, List<String> announcements, String name, List<ResultPrompt> missedTests,
+                Map<UUID, String> liftsRead) {
+            this(now, painLine, painSubject, domsLine, tests, nightMinutes, sleepQuality, today, tomorrow, mealsToday,
+                    logsMeals, announcements, name, missedTests, liftsRead, null);
+        }
+    }
+
+    private final CoachNudgeRepository claims;
+    private final ChatService chat;
+    private final AthleteClock clock;
+    private final PainFollowUp pains;
+    private final RacesWaitingForAResult results;
+    private final HealthSleepService sleep;
+    private final DailyCheckInService checkIns;
+    private final NutritionEntryRepository meals;
+    private final PlannedSessionRepository sessions;
+    private final MessageSource messages;
+    private final UserAccountRepository accounts;
+    private final ChatTurnContexts contexts;
+    /** Le alzate del test di forza lette dalle sedute del giorno (07/11): un provider, perché il messaggio viene dopo la chat. */
+    private final org.springframework.beans.factory.ObjectProvider<StrengthTestCard> strengthTest;
+    /** L'allenamento che aspetta «Quanto hai spinto?» (07/11), o null nelle prove che costruiscono la classe a mano. */
+    private final EffortAsk efforts;
+    /** Gli atleti per cui la home ha fatto il giro negli ultimi {@link #HOME_EVERY}: un tetto e una scadenza, come ogni cache. */
+    private final com.github.benmanes.caffeine.cache.Cache<UUID, Boolean> homeCaughtUp =
+            com.github.benmanes.caffeine.cache.Caffeine.newBuilder().maximumSize(10_000).expireAfterWrite(HOME_EVERY).build();
+
+    public CoachNudges(CoachNudgeRepository claims, ChatService chat, AthleteClock clock, PainFollowUp pains,
+            RacesWaitingForAResult results, HealthSleepService sleep, DailyCheckInService checkIns,
+            NutritionEntryRepository meals, PlannedSessionRepository sessions, MessageSource messages,
+            UserAccountRepository accounts, ChatTurnContexts contexts) {
+        this(claims, chat, clock, pains, results, sleep, checkIns, meals, sessions, messages, accounts, contexts, null);
+    }
+
+    public CoachNudges(CoachNudgeRepository claims, ChatService chat, AthleteClock clock, PainFollowUp pains,
+            RacesWaitingForAResult results, HealthSleepService sleep, DailyCheckInService checkIns,
+            NutritionEntryRepository meals, PlannedSessionRepository sessions, MessageSource messages,
+            UserAccountRepository accounts, ChatTurnContexts contexts,
+            org.springframework.beans.factory.ObjectProvider<StrengthTestCard> strengthTest) {
+        this(claims, chat, clock, pains, results, sleep, checkIns, meals, sessions, messages, accounts, contexts,
+                strengthTest, null);
+    }
+
+    @org.springframework.beans.factory.annotation.Autowired
+    public CoachNudges(CoachNudgeRepository claims, ChatService chat, AthleteClock clock, PainFollowUp pains,
+            RacesWaitingForAResult results, HealthSleepService sleep, DailyCheckInService checkIns,
+            NutritionEntryRepository meals, PlannedSessionRepository sessions, MessageSource messages,
+            UserAccountRepository accounts, ChatTurnContexts contexts,
+            org.springframework.beans.factory.ObjectProvider<StrengthTestCard> strengthTest, EffortAsk efforts) {
+        this.efforts = efforts;
+        this.strengthTest = strengthTest;
+        this.accounts = accounts;
+        this.contexts = contexts;
+        this.claims = claims;
+        this.chat = chat;
+        this.clock = clock;
+        this.pains = pains;
+        this.results = results;
+        this.sleep = sleep;
+        this.checkIns = checkIns;
+        this.meals = meals;
+        this.sessions = sessions;
+        this.messages = messages;
+    }
+
+    /**
+     * I messaggi dovuti adesso, dai fatti: le regole una per riga, in quest'ordine - prima quello che aspetta una risposta
+     * (una proposta, un risultato), poi la giornata.
+     */
+    static List<Nudge> due(Facts facts) {
+        List<Nudge> due = new ArrayList<>();
+        LocalDate today = facts.now().today();
+        LocalTime time = facts.now().time();
+        String day = today.toString();
+        // Prima di tutto l'annuncio, che dice perché da oggi arrivano gli altri.
+        String name = facts.name() == null ? "" : facts.name().strip();
+        for (String subject : facts.announcements()) {
+            if (DOT_TEST_SUBJECT.equals(subject)) {
+                due.add(new Nudge(Kind.ANNOUNCEMENT, subject, "nudge.dotTest", List.of(), List.of()));
+                continue;
+            }
+            due.add(name.isEmpty()
+                    ? new Nudge(Kind.ANNOUNCEMENT, subject, "nudge.announcement.noName", List.of(), List.of())
+                    : new Nudge(Kind.ANNOUNCEMENT, subject, "nudge.announcement", List.of(name), List.of()));
+        }
+        if (facts.painLine() != null) {
+            due.add(new Nudge(Kind.PAIN_PROPOSAL, day + ":" + facts.painSubject(), "nudge.pain",
+                    List.of(facts.painLine()), List.of(AppSection.PROPOSALS)));
+        }
+        if (facts.domsLine() != null) {
+            due.add(new Nudge(Kind.DOMS_PROPOSAL, day, "nudge.doms", List.of(facts.domsLine()),
+                    List.of(AppSection.PROPOSALS)));
+        }
+        for (ResultPrompt test : facts.tests()) {
+            if (test.isTest()) {
+                // Il foglio del risultato di quel test, non la pagina delle gare (06/11). Con le alzate lette dalle sedute del
+                // giorno il coach le dice e chiede di confermarle (07/11, Luca: «Correzione 2 ok»): il foglio arriva già
+                // riempito con quelle.
+                String lifts = facts.liftsRead().get(test.eventId());
+                due.add(lifts == null
+                        ? new Nudge(Kind.TEST_RESULT, test.eventId().toString(), "nudge.testResult",
+                                List.of(test.title()), List.of(), test.eventId())
+                        : new Nudge(Kind.TEST_RESULT, test.eventId().toString(), "nudge.testResult.read",
+                                List.of(test.title(), lifts), List.of(), test.eventId()));
+            }
+        }
+        for (ResultPrompt test : facts.missedTests()) {
+            // Se l'ha fatto senza registrarlo, il risultato si scrive da qui (06/11, Davide: «Collegamento e inserimento
+            // risultati test»).
+            boolean ofToday = today.equals(test.eventOn());
+            due.add(new Nudge(Kind.TEST_MISSED, test.eventId().toString(),
+                    ofToday ? "nudge.testMissed.today" : "nudge.testMissed",
+                    ofToday ? List.of(test.title()) : List.of(test.title(), test.eventOn()), List.of(), test.eventId()));
+        }
+        // Le richieste della Home anche in chat (08/11): «Pesati oggi», e la settimana da impostare con il suo collegamento.
+        if (facts.home().weighToday()) {
+            due.add(new Nudge(Kind.WEIGH_TODAY, day, "nudge.weighToday", List.of(), List.of(AppSection.WEIGH_IN)));
+        }
+        if (facts.home().weekToSet() != null) {
+            String which = facts.home().weekToSetIsNext() ? "next" : "this";
+            boolean plan = facts.home().weekSessions() > 0;
+            due.add(new Nudge(Kind.WEEK_SETUP, facts.home().weekToSet().toString(),
+                    plan ? "nudge.weekSetup." + which : "nudge.weekSetup.noPlan." + which,
+                    plan ? List.of(facts.home().weekSessions(), facts.home().weekKey()) : List.of(),
+                    List.of(AppSection.HOURS)));
+        }
+        // Il giorno di una seduta, di un test o di una gara (08/11): solo in chat, una volta al giorno, dal mattino.
+        if (facts.home().plannedToday() != null && !time.isBefore(MORNING)) {
+            due.add(name.isEmpty()
+                    ? new Nudge(Kind.TODAY_PLAN, day, "nudge.today.noName", List.of(facts.home().plannedToday()),
+                            List.of(AppSection.TODAY))
+                    : new Nudge(Kind.TODAY_PLAN, day, "nudge.today", List.of(name, facts.home().plannedToday()),
+                            List.of(AppSection.TODAY)));
+        }
+        if (facts.effort() != null) {
+            // «Quanto hai spinto?» anche in chat (07/11): il nome dell'allenamento e il giorno, e la barra sulla Home.
+            due.add(new Nudge(Kind.EFFORT, facts.effort().activityId().toString(), "nudge.effort",
+                    List.of(facts.effort().title(), facts.effort().when()), List.of(AppSection.EFFORT)));
+        }
+        boolean shortNight = facts.nightMinutes() != null && facts.nightMinutes() > 0
+                && facts.nightMinutes() < SHORT_NIGHT_MINUTES;
+        boolean poorNight = facts.sleepQuality() != null && facts.sleepQuality() <= POOR_SLEEP;
+        if (shortNight || poorNight) {
+            String how = shortNight ? "short" : "poor";
+            List<Object> args = shortNight ? List.of(facts.nightMinutes() / 60, facts.nightMinutes() % 60)
+                    : List.of(0, 0);
+            if (!facts.tomorrow().isEmpty()) {
+                List<Object> withTomorrow = new ArrayList<>(args);
+                withTomorrow.add(String.join(", ", facts.tomorrow()));
+                due.add(new Nudge(Kind.SHORT_NIGHT, day, "nudge.night." + how + ".tomorrow", withTomorrow, List.of()));
+            } else {
+                // La notte dormita male non ha numeri: senza argomenti, come la scrive il bundle (06/11, l'apostrofo doppio).
+                due.add(new Nudge(Kind.SHORT_NIGHT, day, "nudge.night." + how, shortNight ? args : List.of(), List.of()));
+            }
+        }
+        if (!facts.today().isEmpty() && !time.isBefore(MORNING)) {
+            due.add(new Nudge(Kind.FUEL_FOR_TODAY, day, "nudge.fuel", List.of(String.join(", ", facts.today())),
+                    List.of(AppSection.DIET)));
+        }
+        if (facts.logsMeals() && facts.mealsToday() == 0 && !time.isBefore(MEAL_BY) && time.isBefore(MEAL_UNTIL)) {
+            due.add(new Nudge(Kind.NO_MEAL_YET, day, "nudge.noMeal", List.of(), List.of(AppSection.MEAL_LOG)));
+        }
+        return due;
+    }
+
+    /**
+     * Scrive in chat i messaggi dovuti adesso che nessuno ha ancora scritto. Una lettura per fonte, nessuna chiamata al
+     * modello.
+     *
+     * @return quanti ne ha scritti
+     */
+    @Transactional
+    public int catchUp(UUID userId, Locale locale) {
+        if (userId == null) {
+            return 0;
+        }
+        int written = 0;
+        AthleteNow now = clock.now(userId);
+        boolean opened = claims.taken(userId, Kind.DAY_OPEN.name(), now.today().toString());
+        for (Nudge nudge : due(factsOf(userId, now, locale))) {
+            if (opened && SAID_BY_THE_OPENING.contains(nudge.kind())) {
+                continue;
+            }
+            if (claims.claim(userId, nudge.kind().name(), nudge.subject())) {
+                chat.fromTheCoach(userId, messages.getMessage(nudge.key(), wordsFor(nudge.args(), locale), nudge.key(),
+                        locale), nudge.links(), nudge.result());
+                written++;
+            }
+        }
+        return written;
+    }
+
+    /**
+     * Se la home deve fare il giro adesso: al più una volta ogni {@link #HOME_EVERY} per atleta. Chi lo chiede lo segna.
+     */
+    public boolean homeMayCatchUp(UUID userId) {
+        return userId != null && homeCaughtUp.asMap().putIfAbsent(userId, Boolean.TRUE) == null;
+    }
+
+    /**
+     * I test senza l'attività della loro disciplina, di cui il coach chiede (06/11): quelli dei giorni passati ancora senza
+     * risultato, e quelli di oggi che la sera ({@code tonight}) non hanno ancora la loro attività. Uno per test.
+     */
+    static List<ResultPrompt> missed(List<ResultPrompt> waiting, List<ResultPrompt> tonight, java.util.Set<UUID> run,
+            LocalDate today) {
+        java.util.Map<UUID, ResultPrompt> missing = new java.util.LinkedHashMap<>();
+        waiting.stream().filter(one -> one.isTest() && !run.contains(one.eventId())
+                && one.eventOn() != null && one.eventOn().isBefore(today)).forEach(one -> missing.put(one.eventId(), one));
+        tonight.stream().filter(one -> !run.contains(one.eventId())).forEach(one -> missing.putIfAbsent(one.eventId(), one));
+        return List.copyOf(missing.values());
+    }
+
+    /** Gli argomenti della frase: un giorno si dice con il giorno della settimana e del mese («mercoledì 4»). */
+    private static Object[] wordsFor(List<Object> args, Locale locale) {
+        return args.stream().map(arg -> arg instanceof LocalDate day
+                ? java.time.format.DateTimeFormatter.ofPattern("EEEE d", locale).format(day) : arg).toArray();
+    }
+
+    /** Se l'annuncio di nuovo si scrive ancora, oggi. */
+    static boolean announcesAgain(LocalDate today) {
+        return !today.isAfter(ANNOUNCED_AGAIN_UNTIL);
+    }
+
+    /** Se l'annuncio va a un account nato in {@code createdAt}, oggi. */
+    static boolean announces(Instant createdAt, LocalDate today) {
+        return createdAt != null && createdAt.isBefore(ANNOUNCED_TO_BEFORE) && !today.isAfter(ANNOUNCED_UNTIL);
+    }
+
+    /** I fatti di adesso, una lettura per fonte. */
+    private Facts factsOf(UUID userId, AthleteNow now, Locale locale) {
+        LocalDate today = now.today();
+        var painAdded = pains.addedFor(userId, pains.open(userId), now, locale).orElse(null);
+        String doms = pains.domsLine(userId, now, locale).orElse(null);
+        List<ResultPrompt> waiting = results.waitingFor(userId, now);
+        // Un test vale come un allenamento: «Hai fatto» solo con l'allenamento della sua disciplina, e senza la sua attività
+        // il coach chiede di registrarla o di riprogrammarlo (06/11, Davide: «oggi era previsto un test, registra o importa
+        // l'attività se l'hai fatta e inserisci il risultato, se non l'hai fatta scrivimelo qua e la riprogrammiamo»): il giorno
+        // stesso dalla sera (TrainingWeekPosition.EVENING_BEGINS: prima l'orologio può ancora arrivare), o un giorno dopo.
+        List<ResultPrompt> tonight = now.time().getHour() >= TrainingWeekPosition.EVENING_BEGINS
+                ? results.todaysTests(userId, now) : List.of();
+        java.util.Set<UUID> run = waiting.stream().anyMatch(ResultPrompt::isTest) || !tonight.isEmpty()
+                ? results.testsWithTheirWorkout(userId, now) : java.util.Set.of();
+        List<ResultPrompt> asked = waiting.stream().filter(one -> !one.isTest() || run.contains(one.eventId())).toList();
+        List<ResultPrompt> missed = missed(waiting, tonight, run, today);
+        Integer night = sleep.nightForTheCondition(userId, today).orElse(null);
+        Integer quality = checkIns.today(userId).map(DailyCheckInView::sleepQuality).orElse(null);
+        List<PlannedSession> planned = sessions.between(userId, today, today.plusDays(1));
+        LocalDate eating = clock.dayOfEating(now.zone());
+        long mealsToday = meals.countByUserIdAndLoggedOn(userId, eating);
+        boolean logs = mealsToday > 0 || !meals.findByUserIdAndLoggedOnBetweenOrderByLoggedOnDesc(userId,
+                eating.minusDays(MEAL_HABIT_DAYS), eating.minusDays(1)).isEmpty();
+        var account = accounts.findById(userId).orElse(null);
+        List<String> announcements = new ArrayList<>();
+        if (account != null && announces(account.getCreatedAt(), today)) {
+            announcements.add(ANNOUNCEMENT_SUBJECT);
+        }
+        if (account != null && announcesAgain(today) && contexts.shownTo(userId)) {
+            announcements.add(ANNOUNCED_AGAIN_SUBJECT);
+            announcements.add(DOT_TEST_SUBJECT);
+        }
+        return new Facts(now, painAdded == null ? null : painAdded.line(),
+                painAdded == null ? null : painAdded.area().name() + ":" + painAdded.side().name(), doms, asked,
+                night, quality, titles(planned, today, locale), titles(planned, today.plusDays(1), locale), mealsToday,
+                logs, announcements, account == null ? null : account.getDisplayName(), missed,
+                liftsRead(userId, asked, locale),
+                efforts == null ? null : efforts.waiting(userId, now, List.of(), locale).orElse(null),
+                homeOf(userId, now).planning(plannedToday(userId, today, planned, locale)));
+    }
+
+    /** Pesata, orari e sedute del piano: le stesse letture della Home (08/11). Senza i servizi, nessuna carta. */
+    private org.springframework.beans.factory.ObjectProvider<WeightLogService> weights;
+    private org.springframework.beans.factory.ObjectProvider<WeekAvailabilityService> weeks;
+    private org.springframework.beans.factory.ObjectProvider<AdaptedWeekService> adaptedWeeks;
+
+    /** Da dove leggere le carte della Home (08/11): provider, perché questi servizi stanno accanto alla chat e non sotto. */
+    @org.springframework.beans.factory.annotation.Autowired(required = false)
+    public void setHomeCards(org.springframework.beans.factory.ObjectProvider<WeightLogService> weights,
+            org.springframework.beans.factory.ObjectProvider<WeekAvailabilityService> weeks,
+            org.springframework.beans.factory.ObjectProvider<AdaptedWeekService> adaptedWeeks) {
+        this.weights = weights;
+        this.weeks = weeks;
+        this.adaptedWeeks = adaptedWeeks;
+    }
+
+    /** Le carte della Home di adesso, con le sue condizioni. Una lettura per carta; la settimana solo domenica e lunedì. */
+    private Home homeOf(UUID userId, AthleteNow now) {
+        WeightLogService weight = weights == null ? null : weights.getIfAvailable();
+        WeekAvailabilityService week = weeks == null ? null : weeks.getIfAvailable();
+        AdaptedWeekService adapted = adaptedWeeks == null ? null : adaptedWeeks.getIfAvailable();
+        boolean weigh = weight != null && weight.reminderDue(userId);
+        LocalDate today = now.today();
+        var toSet = week == null ? java.util.Optional.<app.myono.dto.AvailableWeek>empty() : week.toAskOnTheHome(userId, today);
+        if (toSet.isEmpty()) {
+            return new Home(weigh, null, false, 0, 0);
+        }
+        LocalDate monday = toSet.get().monday();
+        AdaptedWeekService.PlannedWeek planned = adapted == null ? new AdaptedWeekService.PlannedWeek(0, 0)
+                : adapted.plannedOf(userId, monday);
+        return new Home(weigh, monday, monday.isAfter(today), planned.sessions(), planned.key());
+    }
+
+    /** Le date segnate di oggi (08/11), per il messaggio del giorno; senza, solo le sedute. */
+    private org.springframework.beans.factory.ObjectProvider<app.myono.repository.AthleteEventRepository> events;
+
+    @org.springframework.beans.factory.annotation.Autowired(required = false)
+    public void setEvents(org.springframework.beans.factory.ObjectProvider<app.myono.repository.AthleteEventRepository> events) {
+        this.events = events;
+    }
+
+    /**
+     * Quello che oggi è in programma, a parole (08/11): prima la gara con il suo nome, poi il test della sua disciplina, poi un
+     * allenamento per ogni disciplina con una seduta ancora da fare - tranne quella che oggi ha già il suo test, che vale come
+     * l'allenamento (05/11). Null senza niente. Le parole sono del bundle ({@code nudge.today.*}), mai del modello.
+     */
+    String plannedToday(UUID userId, LocalDate today, List<PlannedSession> planned, Locale locale) {
+        var repository = events == null ? null : events.getIfAvailable();
+        List<app.myono.model.AthleteEvent> marked = repository == null ? List.of()
+                : repository.findByUserIdAndEventOnBetweenOrderByEventOnAsc(userId, today, today);
+        List<String> parts = new ArrayList<>();
+        java.util.Set<app.myono.model.SportType> tested = java.util.EnumSet.noneOf(app.myono.model.SportType.class);
+        for (app.myono.model.AthleteEvent race : marked) {
+            if (race.getKind() == app.myono.model.EventKind.RACE) {
+                String title = race.getTitle() == null ? "" : race.getTitle().strip();
+                parts.add(title.isEmpty() ? say("nudge.today.race.any", locale) : say("nudge.today.race", locale, title));
+            }
+        }
+        for (app.myono.model.AthleteEvent test : marked) {
+            if (test.getKind() == app.myono.model.EventKind.TEST) {
+                app.myono.model.SportType sport = test.getSport();
+                if (sport != null) {
+                    tested.add(sport);
+                }
+                parts.add(sport == null ? say("nudge.today.test.any", locale)
+                        : sport == app.myono.model.SportType.STRENGTH ? say("nudge.today.test.strength", locale)
+                        : say("nudge.today.test", locale, sportWord(sport, locale)));
+            }
+        }
+        planned.stream()
+                .filter(one -> today.equals(one.getPlannedOn()) && one.getStatus() == PlannedStatus.PLANNED
+                        && one.getSport() != null && !tested.contains(one.getSport()))
+                .map(PlannedSession::getSport).distinct()
+                .forEach(sport -> parts.add(say("nudge.today.session", locale, sportWord(sport, locale))));
+        if (parts.isEmpty()) {
+            return null;
+        }
+        if (parts.size() == 1) {
+            return parts.get(0);
+        }
+        return String.join(", ", parts.subList(0, parts.size() - 1)) + " " + say("nudge.today.and", locale) + " "
+                + parts.get(parts.size() - 1);
+    }
+
+    /** Il nome di una disciplina nella frase: minuscolo, come si dice in mezzo a una frase («un allenamento di corsa»). */
+    private String sportWord(app.myono.model.SportType sport, Locale locale) {
+        String key = "sport." + sport.name().toLowerCase(Locale.ROOT);
+        return messages.getMessage(key, null, key, locale).toLowerCase(locale);
+    }
+
+    private String say(String key, Locale locale, Object... args) {
+        return messages.getMessage(key, args, key, locale);
+    }
+
+    /** Le alzate lette dei test di forza che aspettano il risultato, in una riga per test (07/11); nessuna lettura senza. */
+    private Map<UUID, String> liftsRead(UUID userId, List<ResultPrompt> asked, Locale locale) {
+        StrengthTestCard card = strengthTest == null ? null : strengthTest.getIfAvailable();
+        Map<UUID, LocalDate> strength = new java.util.LinkedHashMap<>();
+        asked.stream().filter(one -> one.isTest() && one.sport() == app.myono.model.SportType.STRENGTH
+                && one.eventOn() != null).forEach(one -> strength.put(one.eventId(), one.eventOn()));
+        if (card == null || strength.isEmpty()) {
+            return Map.of();
+        }
+        Map<UUID, String> said = new java.util.HashMap<>();
+        card.liftsOn(userId, strength).forEach((id, lifts) -> said.put(id, card.said(lifts, locale)));
+        return said;
+    }
+
+    /** I titoli delle sedute da fare di un giorno, come li dice la riga del piano: la nota fino al primo « · ». */
+    private List<String> titles(List<PlannedSession> planned, LocalDate day, Locale locale) {
+        return planned.stream()
+                .filter(one -> day.equals(one.getPlannedOn()) && one.getStatus() == PlannedStatus.PLANNED)
+                .map(one -> titleOf(one, locale)).distinct().toList();
+    }
+
+    private String titleOf(PlannedSession one, Locale locale) {
+        String note = one.getNote() == null ? "" : one.getNote().strip();
+        int cut = note.indexOf(" · ");
+        String title = cut > 0 ? note.substring(0, cut) : note;
+        if (!title.isBlank() && title.length() <= 60) {
+            return title;
+        }
+        String sport = one.getSport() == null ? "training" : one.getSport().name().toLowerCase(Locale.ROOT);
+        return messages.getMessage("sport." + sport, null, sport, locale);
+    }
+
+    /** Toglie i segni più vecchi di {@link #KEEP_FOR_DAYS} giorni, a fette, di notte. */
+    @Scheduled(cron = "${app.coach-nudges.purge-cron:0 35 3 * * *}", zone = "Europe/Rome")
+    public void purgeOld() {
+        Instant before = Instant.now().minus(KEEP_FOR_DAYS, ChronoUnit.DAYS);
+        SlicedPurge.Outcome outcome = SlicedPurge.run(limit -> claims.deleteOlderThan(before, limit));
+        if (outcome.removed() > 0) {
+            log.info("Purged {} coach nudges older than {} days", outcome.removed(), KEEP_FOR_DAYS);
+        }
+    }
+}

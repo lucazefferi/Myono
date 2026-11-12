@@ -137,7 +137,7 @@
             <select id="manual-sport" name="sport" data-manual-sport required>
                 <!--/* Ogni disciplina dichiarabile, nell'ordine della pagina degli obiettivi (03/10: erano corsa,
                      camminata e palestra scritte a mano, e mancavano nuoto e trekking). */-->
-                <option th:each="choice : ${T(app.hybrx.model.SportType).declarable()}"
+                <option th:each="choice : ${T(app.myono.model.SportType).declarable()}"
                         th:value="${choice.name()}" th:text="#{'sport.' + ${choice.name().toLowerCase()}}"
                         th:selected="${manualTyped != null and manualTyped.sport() == choice.name()}">Running</option>
                 <option value="OTHER" th:text="#{manual.sport.other}"
@@ -187,7 +187,7 @@
             <!--/* Altro: che cosa era. La stima delle calorie parte da queste parole. */-->
             <div class="manual-field" data-manual-for="OTHER">
                 <label for="manual-what" th:text="#{manual.field.description}">What did you do?</label>
-                <input id="manual-what" name="description" type="text" th:maxlength="${T(app.hybrx.dto.TextLimits).MANUAL_ACTIVITY_DESCRIPTION}"
+                <input id="manual-what" name="description" type="text" th:maxlength="${T(app.myono.dto.TextLimits).MANUAL_ACTIVITY_DESCRIPTION}"
                        th:value="${manualTyped?.description()}"
                        autocomplete="off" th:attr="placeholder=#{manual.field.description.hint}">
             </div>
@@ -201,7 +201,7 @@
                 <p class="manual-field-label" th:text="#{manual.field.areas}">Which muscle groups?</p>
                 <div class="checkin-area-chips">
                     <label class="checkin-area-chip"
-                           th:each="area : ${T(app.hybrx.model.SorenessArea).values()}">
+                           th:each="area : ${T(app.myono.model.SorenessArea).values()}">
                         <input type="checkbox" name="areas" th:value="${area.name()}"
                                th:checked="${manualTyped != null and manualTyped.ticked(area.name())}">
                         <span th:text="${#messages.msg(area.messageKey())}">Legs</span>

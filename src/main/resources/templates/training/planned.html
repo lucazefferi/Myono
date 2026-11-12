@@ -158,7 +158,7 @@
                         <div class="asked-field" data-asked-by="OTHER">
                             <label for="new-session-sport-name" th:text="#{planned.field.sportName}">Which sport is it?</label>
                             <input type="text" id="new-session-sport-name" name="sportName"
-                                   th:maxlength="${T(app.hybrx.dto.TextLimits).OTHER_SPORT_NAME}"
+                                   th:maxlength="${T(app.myono.dto.TextLimits).OTHER_SPORT_NAME}"
                                    th:value="${scritto?.sportName()}" th:placeholder="#{planned.field.sportName.example}">
                             <p class="muted planned-sport-name-hint" th:text="#{planned.field.sportName.hint}">The coach reads the name too.</p>
                         </div>
@@ -222,15 +222,15 @@
                              (data-asked-by, da SportType.askedBy: la regola sta li'), e app.js («I campi della
                              disciplina») mostra e accende solo quelli della disciplina scelta. Senza script si vedono
                              tutti, e il server butta quello che la disciplina non chiede. */-->
-                        <div class="asked-field" th:with="askedBy=${T(app.hybrx.model.SportType).askedBy('distance')}" th:attr="data-asked-by=${askedBy}">
+                        <div class="asked-field" th:with="askedBy=${T(app.myono.model.SportType).askedBy('distance')}" th:attr="data-asked-by=${askedBy}">
                             <label for="new-session-distance" th:text="#{planned.field.distance}">Kilometres</label>
                             <input type="text" id="new-session-distance" name="distanceKm" inputmode="decimal"
-                                   th:maxlength="${T(app.hybrx.dto.TextLimits).PLANNED_DISTANCE_KM}"
+                                   th:maxlength="${T(app.myono.dto.TextLimits).PLANNED_DISTANCE_KM}"
                                    th:value="${scritto != null} ? ${scritto.distanceKm()} : null"
                                    th:attr="placeholder=#{planned.field.distancePlaceholder}">
                         </div>
 
-                        <div class="asked-field" th:with="askedBy=${T(app.hybrx.model.SportType).askedBy('stations')}" th:attr="data-asked-by=${askedBy}">
+                        <div class="asked-field" th:with="askedBy=${T(app.myono.model.SportType).askedBy('stations')}" th:attr="data-asked-by=${askedBy}">
                             <label for="new-session-stations" th:text="#{planned.field.stations}">Stations</label>
                             <select id="new-session-stations" name="stations">
                                 <option value="" th:text="#{planned.field.stationsAny}">Not set</option>
@@ -241,7 +241,7 @@
 
                         <label for="new-session-duration" th:text="#{planned.field.duration}">Minutes</label>
                         <!--/* Il tetto calcolato qui: T(...) negli argomenti di un frammento e' vietato. */-->
-                        <th:block th:with="durationMax=${T(app.hybrx.dto.TextLimits).PLANNED_DURATION_MIN},
+                        <th:block th:with="durationMax=${T(app.myono.dto.TextLimits).PLANNED_DURATION_MIN},
                                            minuti=${scritto != null} ? ${scritto.durationMin()} : null">
                             <span th:replace="~{fragments/time-box :: textBox('durationMin', 'new-session-duration',
                                     #{unit.minutes}, ${minuti}, ${durationMax})}"></span>
@@ -263,7 +263,7 @@
 
                         <label for="new-session-note" th:text="#{planned.field.note}">Note</label>
                         <input type="text" id="new-session-note" name="note"
-                               th:maxlength="${T(app.hybrx.dto.TextLimits).PLANNED_NOTE}"
+                               th:maxlength="${T(app.myono.dto.TextLimits).PLANNED_NOTE}"
                                th:value="${scritto != null} ? ${scritto.note()} : null"
                                th:attr="placeholder=#{planned.field.notePlaceholder}">
                     </fieldset>
@@ -1106,7 +1106,7 @@
                                 <span class="avail-l" th:text="${#strings.toUpperCase(when.formatDate(date, 'EEEEE'))}">L</span>
                                 <span class="avail-n" th:text="${date.dayOfMonth}">2</span>
                                 <span class="avail-box" aria-hidden="true" th:text="${g.trains()} ? '✓' : ''">&#10003;</span>
-                                <span class="avail-t" th:text="${g.trains()} ? ${T(app.hybrx.dto.DayAvailability).shortLabel(g.minutes())} : '—'">2h</span>
+                                <span class="avail-t" th:text="${g.trains()} ? ${T(app.myono.dto.DayAvailability).shortLabel(g.minutes())} : '—'">2h</span>
                             </button>
                         </th:block>
                     </div>
@@ -1150,7 +1150,7 @@
                          casella, perché il microfono cerca il campo nel suo genitore. */-->
                     <span class="replan-field">
                         <textarea id="ripianifica-parole" name="testo" rows="3"
-                                  th:maxlength="${T(app.hybrx.dto.TextLimits).WEEK_REQUEST}"
+                                  th:maxlength="${T(app.myono.dto.TextLimits).WEEK_REQUEST}"
                                   th:attr="placeholder=#{replan.placeholder}" th:text="${replanText}"></textarea>
                         <button type="button" class="replan-mic" data-dictate hidden
                                 th:attr="aria-label=#{replan.dictate},data-listening-label=#{replan.dictateStop}">

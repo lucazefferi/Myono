@@ -70,7 +70,7 @@
                    th:if="${memoryError != null}" th:text="#{${memoryError}}">Too long.</p>
                 <label class="sr-only" for="memory-edit-content" th:text="#{memory.edit.sheet}">Edit the note</label>
                 <textarea id="memory-edit-content" name="content" rows="5" required
-                          th:maxlength="${T(app.hybrx.dto.TextLimits).MEMORY_NOTE}"
+                          th:maxlength="${T(app.myono.dto.TextLimits).MEMORY_NOTE}"
                           th:text="${memoryDraft != null} ? ${memoryDraft} : ${editing.content()}"></textarea>
             </div>
             <div class="checkin-save-row">

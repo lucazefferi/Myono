@@ -181,7 +181,7 @@
                                 <span th:text="#{${read.messageKey()}}">Steps</span>
                             </li>
                         </ul>
-                        <p class="health-syncs-more" th:if="${phoneSyncs.size() < T(app.hybrx.model.PhoneRead).CONSENTED.size()}">
+                        <p class="health-syncs-more" th:if="${phoneSyncs.size() < T(app.myono.model.PhoneRead).CONSENTED.size()}">
                             <span th:text="#{health.syncs.more}">To sync something else, switch its consent on</span>
                             <a th:href="@{/consensi}" th:text="#{health.syncs.here}">here</a>
                         </p>

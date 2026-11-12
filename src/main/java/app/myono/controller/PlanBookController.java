@@ -1,0 +1,938 @@
+package app.myono.controller;
+
+import java.io.Serializable;
+import java.time.Duration;
+import java.time.LocalDate;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
+import java.util.Locale;
+import java.util.Set;
+import java.util.UUID;
+
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.stereotype.Controller;
+import org.springframework.ui.Model;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.servlet.mvc.support.RedirectAttributes;
+
+import app.myono.dto.AthleteEventView;
+import app.myono.dto.Pages;
+import app.myono.dto.TextLimits;
+import app.myono.dto.WeekdayChoice;
+import app.myono.model.EventKind;
+import app.myono.model.PlanPurpose;
+import app.myono.model.RaceGoal;
+import app.myono.dto.DisciplineMix;
+import app.myono.model.SportType;
+import app.myono.security.CurrentUserProvider;
+import app.myono.service.AthleteEventService;
+import app.myono.service.HistoryAndRecordsService;
+import app.myono.service.PlanBookService;
+import app.myono.service.UserService;
+import app.myono.service.PlanCalendar;
+import app.myono.service.PlannedSessionService;
+import app.myono.service.ProgrammeService;
+
+/**
+ * «Piani di allenamento»: l'elenco, il piano nuovo, il piano, e la domanda «li colleghi?».
+ *
+ * <p><b>Chiesto cosi'</b> (Luca, 03/10): <i>«aggiungi nella voce I miei piani nel menu laterale una
+ * voce che si chiama piani di allenamento che rimanda a tutti i piani creati»</i>, e poi: un piano
+ * si crea da solo, un evento si crea da solo, e dopo ognuno dei due si chiede se collegarli. Il mock
+ * approvato e' «Hybrx, eventi e piani» (03/10).
+ *
+ * <p><b>Nessuna chiamata al modello da qui.</b> Un piano verso una gara apre il blocco che il
+ * generatore conta in Java; gli altri si riempiono una settimana alla volta con «Proponi la
+ * settimana», che ha i suoi tetti in {@code AiBudgetGuard}. Le scritture contano nel secchio di
+ * {@code /events}: segnano date e aprono piani, e un secchio solo per tutte le porte e' il limite
+ * vero (S-097).
+ *
+ * <p>Ogni id che arriva dalla pagina - un piano, una data - vale solo se e' dell'atleta: lo decide la
+ * query del servizio, che lo cerca con l'atleta dentro.
+ */
+@Controller
+public class PlanBookController {
+
+    private final PlanBookService book;
+
+    /** La carta di benvenuto della home (07/11): un piano creato la spegne. Null nelle prove che non la guardano. */
+    private app.myono.service.Welcome welcome;
+
+    @org.springframework.beans.factory.annotation.Autowired(required = false)
+    public void setWelcome(app.myono.service.Welcome welcome) {
+        this.welcome = welcome;
+    }
+    private final ProgrammeService programme;
+    private final AthleteEventService events;
+    private final PlannedSessionService planned;
+    private final CurrentUserProvider currentUser;
+    private final CurrentAthlete athlete;
+    private final app.myono.util.RateLimiter rateLimiter;
+    private final long eventsPerHour;
+
+    /** La configurazione: un piano creato mentre è aperta torna alla sua sezione del piano (31/10). */
+    private final app.myono.service.OnboardingService onboarding;
+
+    /** Le schede che mancano a un piano con la palestra (02/11): le scrive il builder, fuori dalla transazione del piano. */
+    private final app.myono.service.GymBuilder gymBuilder;
+
+    /** I giorni degli orari di questa settimana, nella carta del piano appena nato da questa settimana (04/11). */
+    private final app.myono.service.WeekAvailabilityService orari;
+    /** Il riquadro di «Nuovo piano» (05/11), letto una volta alla creazione; null nelle prove che non lo guardano. */
+    private final app.myono.service.PlanNoteReader noteReader;
+    /**
+     * La proposta prima della conferma (06/11, Davide: «"visiona proposta del piano" [...] "conferma e metti a calendario"»);
+     * null nelle prove che costruiscono il controller a mano, e lì il modulo crea subito come prima.
+     */
+    private final app.myono.service.PlanProposals proposals;
+
+    /** La proposta in attesa di «Conferma», nella sessione dell'atleta: una alla volta, l'ultima vince. */
+    static final String PENDING = "hybrx.planProposal";
+
+    /**
+     * Quello che la conferma scrive: la richiesta già letta - il riquadro compreso, così il modello non lo legge due volte -,
+     * il modulo com'era scritto per «Modifica», e chi l'ha chiesta.
+     */
+    record PendingPlan(UUID userId, PlanBookService.Request request, PlanDraft draft,
+            app.myono.service.PlanNoteReader.Read note, List<UUID> cards, UUID fromEvent, List<SportType> sports)
+            implements Serializable {
+    }
+
+    /** Senza la lettura del riquadro di «Nuovo piano»: le prove che non la guardano, e il piano nasce senza. */
+    public PlanBookController(PlanBookService book, ProgrammeService programme,
+            AthleteEventService events, PlannedSessionService planned,
+            CurrentUserProvider currentUser, CurrentAthlete athlete,
+            app.myono.util.RateLimiter rateLimiter, long eventsPerHour,
+            app.myono.service.OnboardingService onboarding, app.myono.service.GymBuilder gymBuilder,
+            app.myono.service.WeekAvailabilityService orari) {
+        this(book, programme, events, planned, currentUser, athlete, rateLimiter, eventsPerHour, onboarding, gymBuilder,
+                orari, null);
+    }
+
+    /** Senza la proposta: il modulo crea subito, come prima del 06/11 (le prove che non la guardano). */
+    public PlanBookController(PlanBookService book, ProgrammeService programme,
+            AthleteEventService events, PlannedSessionService planned,
+            CurrentUserProvider currentUser, CurrentAthlete athlete,
+            app.myono.util.RateLimiter rateLimiter, long eventsPerHour,
+            app.myono.service.OnboardingService onboarding, app.myono.service.GymBuilder gymBuilder,
+            app.myono.service.WeekAvailabilityService orari, app.myono.service.PlanNoteReader noteReader) {
+        this(book, programme, events, planned, currentUser, athlete, rateLimiter, eventsPerHour, onboarding, gymBuilder,
+                orari, noteReader, null);
+    }
+
+    @org.springframework.beans.factory.annotation.Autowired
+    public PlanBookController(PlanBookService book, ProgrammeService programme,
+            AthleteEventService events, PlannedSessionService planned,
+            CurrentUserProvider currentUser, CurrentAthlete athlete,
+            app.myono.util.RateLimiter rateLimiter,
+            @Value("${app.ratelimit.events-per-hour:30}") long eventsPerHour,
+            app.myono.service.OnboardingService onboarding, app.myono.service.GymBuilder gymBuilder,
+            app.myono.service.WeekAvailabilityService orari, app.myono.service.PlanNoteReader noteReader,
+            app.myono.service.PlanProposals proposals) {
+        this.proposals = proposals;
+        this.noteReader = noteReader;
+        this.orari = orari;
+        this.onboarding = onboarding;
+        this.gymBuilder = gymBuilder;
+        this.book = book;
+        this.programme = programme;
+        this.events = events;
+        this.planned = planned;
+        this.currentUser = currentUser;
+        this.athlete = athlete;
+        this.rateLimiter = rateLimiter;
+        this.eventsPerHour = eventsPerHour;
+    }
+
+    /** L'elenco: gli aperti in cima, i chiusi sotto a pagine di dieci. */
+    @GetMapping("/piani")
+    public String list(@RequestParam(required = false) String pagina, Locale locale, Model model) {
+        int page = Pages.within(Pages.read(pagina));
+        var mine = book.book(currentUser.get().id(), page, locale);
+        model.addAttribute("openPlans", mine.open());
+        model.addAttribute("closedPlans", mine.closed());
+        model.addAttribute("closedPage", page);
+        model.addAttribute("closedCount", mine.closedCount());
+        model.addAttribute("closedHasNext",
+                (long) (page + 1) * HistoryAndRecordsService.A_PAGE < mine.closedCount());
+        model.addAttribute("mostOpen", PlanBookService.MOST_OPEN);
+        // Le schede in calendario senza un piano, dalla creazione guidata di prima del 31/10: una carta per toglierle.
+        model.addAttribute("looseCards", planned.looseCards(currentUser.get().id()));
+        return "training/plans";
+    }
+
+    /** «Modifica» dalla proposta (06/11): il modulo torna com'era scritto, poi è il modulo di sempre. */
+    @GetMapping(value = "/piani/nuovo", params = "riprendi")
+    public String resume(jakarta.servlet.http.HttpSession session, Locale locale, Model model) {
+        PendingPlan back = pendingOf(session, currentUser.get().id());
+        if (back != null && !model.containsAttribute("draft")) {
+            model.addAttribute("draft", back.draft());
+        }
+        return create(back == null ? null : back.fromEvent(), null, null, locale, model);
+    }
+
+    /**
+     * Il modulo «Nuovo piano».
+     *
+     * <p>Con {@code ?evento=} ci si arriva da «Crea un piano per questa gara»: la data e' gia' scelta,
+     * e una gara o un test sono la fine del piano. Un id che non e' dell'atleta, o di una data gia'
+     * passata, vale come nessuno.
+     *
+     * <p>Con {@code ?scheda=} (ripetuto) e {@code ?sedute=} ci si arriva dalla creazione guidata, con «Mettila anche in
+     * calendario» e nessun piano con la palestra (03/11, {@link #newPlanWith}): la palestra, le volte a settimana dei passi
+     * di prima e le schede appena create gia' spuntate sotto «Uso le mie». Solo le schede di palestra dell'atleta: un id che
+     * non e' suo non si spunta.
+     */
+    @GetMapping("/piani/nuovo")
+    public String create(@RequestParam(required = false) UUID evento,
+            @RequestParam(required = false) List<String> scheda, @RequestParam(required = false) String sedute,
+            Locale locale, Model model) {
+        var user = currentUser.get();
+        LocalDate today = athlete.now().today();
+        var fromEvent = events.view(user.id(), evento, today).filter(found -> !found.isPast());
+        fromEvent.ifPresent(found -> model.addAttribute("fromEvent", found));
+        var gymCards = book.gymCards(user.id(), locale);
+        if (!model.containsAttribute("draft")) {
+            Set<String> mine = gymCards.stream().map(card -> card.id().toString())
+                    .collect(java.util.stream.Collectors.toSet());
+            List<String> chosen = scheda == null ? List.of()
+                    : uuids(scheda).stream().map(UUID::toString).filter(mine::contains).distinct().toList();
+            model.addAttribute("draft", chosen.isEmpty() || fromEvent.isPresent()
+                    ? PlanDraft.fresh(fromEvent.map(AthleteEventView::kind).orElse(null))
+                    : PlanDraft.forTheCards(chosen, whole(sedute, TextLimits.WHOLE_COUNT)));
+        }
+        model.addAttribute("purposes", PlanPurpose.values());
+        model.addAttribute("disciplines", SportType.declarable());
+        model.addAttribute("goals", RaceGoal.values());
+        model.addAttribute("generatorOn", programme.isAvailable());
+        // I giorni in cui non puoi allenarti, tornati il 03/11: nella lingua della richiesta, non quella del server - con
+        // Locale.getDefault() uscivano «MON, TUE» su una pagina in italiano (verifica del 03/10).
+        model.addAttribute("weekdays", WeekdayChoice.week(locale));
+        model.addAttribute("weekAlreadyPlanned", !planned.thisWeek(user.id()).isEmpty());
+        model.addAttribute("mostWeeks", PlanBookService.MOST_WEEKS);
+        // Le gare e i test davanti, per «Quale gara»: le piu' vicine, quante ne offre il foglio.
+        model.addAttribute("races", events.between(user.id(), today.plusDays(1), today.plusDays(731))
+                .stream().filter(race -> race.kind().deservesAPlan())
+                .limit(PlanBookService.MOST_CANDIDATES).toList());
+        // Con la palestra (02/11, DA-FARE §65): le schede di palestra dell'atleta con che scheda è, e la risposta di prima a
+        // «Due attività uguali di fila», che il modulo chiede di nuovo.
+        model.addAttribute("gymCards", gymCards);
+        model.addAttribute("alikeAnswer", book.alikeChoice(user.id()));
+        return "training/plan-new";
+    }
+
+    /**
+     * Crea il piano e porta alla sua pagina, con il foglio «lo colleghi?» aperto se c'e' qualcosa da
+     * collegare.
+     *
+     * <p>Un rifiuto torna nel modulo com'era scritto, con la frase. Un secondo blocco verso una gara
+     * torna nel modulo con la domanda «collegali o sostituisci?» ({@code conflict}), e i due bottoni
+     * rimandano lo stesso modulo con la risposta.
+     */
+    @PostMapping("/piani")
+    public String save(
+            @RequestParam(required = false) String scopo,
+            @RequestParam(required = false) String titolo,
+            @RequestParam(required = false) String disciplina,
+            @RequestParam(required = false) String sport,
+            @RequestParam(required = false) String durata,
+            @RequestParam(required = false) String settimane,
+            @RequestParam(required = false) String fine,
+            @RequestParam(required = false) String evento,
+            @RequestParam(required = false) String gara,
+            @RequestParam(required = false) String nomeGara,
+            @RequestParam(required = false) String giornoGara,
+            @RequestParam(required = false) String goal,
+            @RequestParam(required = false) Short daysPerWeek,
+            @RequestParam(required = false) String baselineKm,
+            @RequestParam(required = false) String paceMin,
+            @RequestParam(required = false) String paceSec,
+            @RequestParam(required = false) String start,
+            @RequestParam(required = false) String conflitto,
+            @RequestParam(required = false) List<String> altra,
+            @RequestParam(required = false) String schede,
+            @RequestParam(required = false) List<String> scheda,
+            @RequestParam(required = false) String giorniDiFila,
+            @RequestParam(required = false) List<String> off,
+            @RequestParam(required = false) String nota,
+            @RequestParam Map<String, String> all,
+            Locale locale, RedirectAttributes redirect) {
+        UUID userId = currentUser.get().id();
+        // Le schede di palestra spuntate valgono con «Uso le mie»: senza script le righe si vedono anche con «Nuove».
+        List<UUID> cards = "nuove".equals(schede) ? List.of() : uuids(scheda);
+        String alike = java.util.List.of(UserService.ALIKE_YES, UserService.ALIKE_NEVER, UserService.ALIKE_ASK)
+                .contains(giorniDiFila == null ? "" : giorniDiFila) ? giorniDiFila : null;
+        // Le altre discipline del piano (01/11, Luca: «per quale sport deve esserci un più»): un menu per ognuna sotto
+        // «Quale sport», e per ognuna i giorni a settimana, «volte_RUNNING». Un menu lasciato su «Scegli» non conta.
+        List<String> others = altra == null ? List.of() : altra.stream().filter(one -> one != null && !one.isBlank())
+                .limit(DisciplineMix.MIXABLE.size()).map(PlanBookController::shortField).toList();
+        List<String> mixed = others.isEmpty() ? List.of()
+                : java.util.stream.Stream.concat(java.util.stream.Stream.of(shortField(disciplina)), others.stream())
+                        .toList();
+        Map<String, String> times = new java.util.HashMap<>();
+        for (String chosen : mixed) {
+            String written = chosen == null ? null : shortField(all.get("volte_" + chosen));
+            if (written != null) {
+                times.put(chosen, written);
+            }
+        }
+        // Tutto quello che torna nel modulo viaggia nella sessione: ogni campo tagliato alla sua misura.
+        PlanDraft draft = new PlanDraft(shortField(scopo),
+                TextLimits.clip(titolo, TextLimits.TRAINING_PLAN_TITLE), shortField(disciplina),
+                TextLimits.clip(sport, TextLimits.TRAINING_PLAN_SPORT), shortField(durata),
+                shortField(settimane), shortField(fine), shortField(evento), shortField(gara),
+                TextLimits.clip(nomeGara, TextLimits.EVENT_TITLE), shortField(giornoGara),
+                shortField(goal), daysPerWeek, shortField(baselineKm), shortField(paceMin), shortField(paceSec), shortField(start), others,
+                Map.copyOf(times), shortField(schede), cards.stream().map(UUID::toString).toList(), shortField(giorniDiFila),
+                off == null ? List.of() : off.stream().limit(7).map(PlanBookController::shortField).toList(),
+                TextLimits.clip(nota, TextLimits.PLAN_NOTE));
+
+        if (!rateLimiter.tryConsumeFor(userId, "events", eventsPerHour, Duration.ofHours(1))) {
+            return refused("event.error.tooFast", draft, redirect);
+        }
+        UUID fromEvent = uuid(evento);
+        // Un menu a tendina, quindi un valore: due ripetuti Spring li unisce con la virgola, e «RACE,X» non e'
+        // uno scopo - il servizio rifiuta con la frase.
+        Set<PlanPurpose> purposes = PlanPurpose.parse(scopo == null ? List.of() : List.of(scopo));
+        boolean forARace = purposes.contains(PlanPurpose.RACE);
+        // «Quale gara» vale solo con lo scopo «Gara»: senza script la domanda si vede sempre, e una
+        // scelta rimasta li' da prima non deve legare un piano di rientro a una gara.
+        UUID chosenRace = fromEvent != null ? fromEvent : forARace ? uuid(gara) : null;
+        LocalDate raceOn = forARace ? date(giornoGara) : null;
+        boolean byDate = "data".equals(durata);
+        LocalDate until = byDate ? date(fine) : null;
+        Integer weeks = byDate ? null : whole(settimane, TextLimits.WHOLE_COUNT);
+        if (!byDate && settimane != null && !settimane.isBlank() && weeks == null) {
+            return refused("trainingPlan.error.duration", draft, redirect);
+        }
+
+        RaceGoal raceGoal = forARace ? RaceGoal.fromId(goal).orElse(null) : null;
+        // Più discipline (dal 31/10; dal 01/11 la prima è quella di «Quale sport» e le altre dai menu sotto): con le loro
+        // volte, e la somma come sedute a settimana. Non per maratona, mezza e Hyrox, che la disciplina ce l'hanno: lì la
+        // parte non si vede, e senza script il server la ignora.
+        DisciplineMix chosenMix = DisciplineMix.NONE;
+        SportType discipline = AthleteEventController.discipline(disciplina);
+        Short perWeek = daysPerWeek;
+        if (!others.isEmpty() && raceGoal == null) {
+            chosenMix = DisciplineMix.fromForm(mixed, one -> times.get(one.name()));
+            if (chosenMix == null || !chosenMix.isMixed()) {
+                return refused("trainingPlan.error.mix", draft, redirect);
+            }
+            discipline = chosenMix.parts().get(0).sport();
+            perWeek = (short) chosenMix.total();
+        }
+        // Il riquadro (05/11, Luca: «deve essere proprio solo un riquadro in cui l'utente può scrivere cose e la creazione del
+        // piano le tiene in considerazione»): le parole lette una volta in un elenco chiuso, per le discipline del piano. I
+        // giorni «no» vanno con quelli spuntati; il resto lo tiene il piano. Senza lettura il piano nasce lo stesso, e lo dice.
+        List<SportType> planSports = chosenMix.isMixed()
+                ? chosenMix.parts().stream().map(DisciplineMix.Part::sport).toList()
+                // Un blocco verso una gara corre e fa palestra, e l'Hyrox ha le sue stazioni (05/11: il riquadro per ogni disciplina).
+                : raceGoal == RaceGoal.HYROX ? List.of(SportType.RUNNING, SportType.STRENGTH, SportType.HYROX)
+                : raceGoal != null ? List.of(SportType.RUNNING, SportType.STRENGTH)
+                : discipline == null ? List.of() : List.of(discipline);
+        app.myono.service.PlanNoteReader.Read note = noteReader == null || draft.note() == null || draft.note().isBlank()
+                ? new app.myono.service.PlanNoteReader.Read(app.myono.dto.PlanWishes.NONE, null)
+                : noteReader.read(userId, planSports, draft.note());
+        java.util.Set<java.time.DayOfWeek> allOff = java.util.EnumSet.noneOf(java.time.DayOfWeek.class);
+        allOff.addAll(daysOff(off));
+        allOff.addAll(note.wishes().off());
+        PlanBookService.Request request = new PlanBookService.Request(
+                purposes, titolo, discipline,
+                sport, weeks, until, chosenRace, nomeGara, raceOn,
+                RaceGoal.fromId(goal).orElse(null), perWeek, ProgrammeController.number(baselineKm),
+                ProgrammeController.pace(whole(paceMin, TextLimits.TIME_BOX),
+                        whole(paceSec, TextLimits.TIME_BOX)),
+                // «Parto dalla prossima settimana» detto nel riquadro vale come «Inizia lunedì» (07/11).
+                "next".equals(start) || note.wishes().nextWeek(), java.util.Set.copyOf(allOff),
+                PlanBookService.Choice.from(conflitto), chosenMix, new PlanBookService.Gym(cards, alike), note.wishes());
+        if (proposals == null) {
+            return createNow(userId, request, draft, note, cards, fromEvent, locale, redirect);
+        }
+        // La proposta prima della conferma (06/11): la creazione si prova e si annulla, e un rifiuto o la domanda sul piano
+        // aperto tornano al modulo come prima.
+        var outcome = proposals.propose(userId, request, locale).outcome();
+        if (outcome.asks()) {
+            redirect.addFlashAttribute("draft", draft);
+            redirect.addFlashAttribute("conflict", outcome.conflict());
+            return fromEvent != null ? "redirect:/piani/nuovo?evento=" + fromEvent
+                    : "redirect:/piani/nuovo#conflitto";
+        }
+        if (!outcome.created()) {
+            if (fromEvent != null) {
+                redirect.addAttribute("evento", fromEvent);
+            }
+            return refused(outcome.error(), draft, redirect);
+        }
+        // La sessione dalla richiesta, non dalla firma: le prove chiamano questo metodo a mano, e senza proposta non serve.
+        ((org.springframework.web.context.request.ServletRequestAttributes) org.springframework.web.context.request
+                .RequestContextHolder.currentRequestAttributes()).getRequest().getSession()
+                .setAttribute(PENDING, new PendingPlan(userId, request, draft, note, List.copyOf(cards), fromEvent,
+                        List.copyOf(planSports)));
+        return "redirect:/piani/proposta";
+    }
+
+    /**
+     * La proposta del piano (06/11, Davide: «"visiona proposta del piano" [...] "conferma e metti a calendario"»): le sue
+     * settimane come le scriverebbe la conferma, e niente nel calendario. Si ricalcola a ogni apertura, gratis; senza una
+     * proposta in attesa si torna al modulo.
+     */
+    @GetMapping("/piani/proposta")
+    public String proposal(jakarta.servlet.http.HttpSession session, Locale locale, Model model,
+            RedirectAttributes redirect) {
+        UUID userId = currentUser.get().id();
+        PendingPlan pending = proposals == null ? null : pendingOf(session, userId);
+        if (pending == null) {
+            return "redirect:/piani/nuovo";
+        }
+        var proposal = proposals.propose(userId, pending.request(), locale);
+        if (!proposal.created()) {
+            session.removeAttribute(PENDING);
+            return refused(proposal.outcome().error() == null ? "trainingPlan.error.gone" : proposal.outcome().error(),
+                    pending.draft(), redirect);
+        }
+        int gymDays = PlanBookService.gymDaysOf(pending.request());
+        model.addAttribute("proposal", proposal);
+        model.addAttribute("hybrxCards", programme.isAvailable()
+                ? Math.max(0, gymDays - Math.min(pending.cards().size(), gymDays)) : 0);
+        model.addAttribute("generatorOn", programme.isAvailable());
+        return "training/plan-proposal";
+    }
+
+    /** «Conferma e metti a calendario»: la richiesta della proposta, scritta davvero (06/11). */
+    @PostMapping("/piani/conferma")
+    public String confirm(jakarta.servlet.http.HttpSession session, Locale locale, RedirectAttributes redirect) {
+        UUID userId = currentUser.get().id();
+        PendingPlan pending = pendingOf(session, userId);
+        if (pending == null) {
+            return "redirect:/piani/nuovo";
+        }
+        session.removeAttribute(PENDING);
+        return createNow(userId, pending.request(), pending.draft(), pending.note(), pending.cards(), pending.fromEvent(),
+                locale, redirect);
+    }
+
+    /**
+     * «No, cambio qualcosa» (07/11, Luca: «ti va bene? Sì, l'utente lo approva, no, scrivi delle modifiche»): le parole si
+     * aggiungono a quelle del riquadro di «Nuovo piano» e si leggono insieme, con lo stesso elenco chiuso (giorni liberi, una
+     * disciplina in un giorno, giorni leggeri, mai due uguali di fila, la prossima settimana); la proposta si rifà e torna lì.
+     * Niente si scrive finché non arriva il sì. Parole che non si leggono lasciano la proposta com'era, e lo dicono.
+     */
+    @PostMapping("/piani/proposta/cambia")
+    public String change(@RequestParam(name = "parole", required = false) String parole,
+            jakarta.servlet.http.HttpSession session, Locale locale, RedirectAttributes redirect) {
+        UUID userId = currentUser.get().id();
+        PendingPlan pending = proposals == null ? null : pendingOf(session, userId);
+        if (pending == null) {
+            return "redirect:/piani/nuovo";
+        }
+        String words = parole == null ? "" : parole.strip();
+        if (words.isEmpty() || noteReader == null) {
+            return "redirect:/piani/proposta";
+        }
+        String before = pending.draft().note() == null ? "" : pending.draft().note().strip();
+        String together = before.isEmpty() ? words : before + "\n" + words;
+        if (together.length() > TextLimits.PLAN_NOTE) {
+            together = together.substring(together.length() - TextLimits.PLAN_NOTE);
+        }
+        var read = noteReader.read(userId, pending.sports(), together);
+        if (read.failed()) {
+            redirect.addFlashAttribute("planNoteKey", read.errorKey());
+            return "redirect:/piani/proposta";
+        }
+        PlanBookService.Request remade = pending.request().withWishes(read.wishes());
+        PlanDraft draft = pending.draft().withNote(together);
+        var outcome = proposals.propose(userId, remade, locale).outcome();
+        if (!outcome.created()) {
+            session.removeAttribute(PENDING);
+            return refused(outcome.error() == null ? "trainingPlan.error.gone" : outcome.error(), draft, redirect);
+        }
+        session.setAttribute(PENDING, new PendingPlan(userId, remade, draft, read, pending.cards(), pending.fromEvent(),
+                pending.sports()));
+        redirect.addFlashAttribute("planNoteSaid", PlanNoteSaid.of(read.wishes(), locale));
+        return "redirect:/piani/proposta";
+    }
+
+    /** La proposta in attesa di questo atleta, o null: una della sessione di un altro non vale. */
+    private static PendingPlan pendingOf(jakarta.servlet.http.HttpSession session, UUID userId) {
+        Object found = session == null ? null : session.getAttribute(PENDING);
+        return found instanceof PendingPlan pending && pending.userId().equals(userId) ? pending : null;
+    }
+
+    /**
+     * Il piano scritto: la creazione, le schede che Hybrx scrive per le palestre che mancano, e la pagina del piano con le sue
+     * frasi. La strada di «Conferma e metti a calendario» (06/11), e del modulo quando la proposta non c'è.
+     */
+    private String createNow(UUID userId, PlanBookService.Request request, PlanDraft draft,
+            app.myono.service.PlanNoteReader.Read note, List<UUID> cards, UUID fromEvent, Locale locale,
+            RedirectAttributes redirect) {
+        var outcome = book.create(userId, request);
+
+        if (outcome.asks()) {
+            redirect.addFlashAttribute("draft", draft);
+            redirect.addFlashAttribute("conflict", outcome.conflict());
+            return fromEvent != null ? "redirect:/piani/nuovo?evento=" + fromEvent
+                    : "redirect:/piani/nuovo#conflitto";
+        }
+        if (!outcome.created()) {
+            if (fromEvent != null) {
+                redirect.addAttribute("evento", fromEvent);
+            }
+            return refused(outcome.error(), draft, redirect);
+        }
+        redirect.addFlashAttribute("successKey", "trainingPlan.created");
+        if (welcome != null) {
+            welcome.done(userId);
+        }
+        // Cosa il piano ha preso dal riquadro, detto sotto la frase: o che non l'ha potuto leggere (05/11).
+        if (note.failed()) {
+            redirect.addFlashAttribute("planNoteKey", note.errorKey());
+        } else if (!note.wishes().isEmpty()) {
+            redirect.addFlashAttribute("planNoteSaid", PlanNoteSaid.of(note.wishes(), locale));
+        } else if (draft.note() != null && !draft.note().isBlank()) {
+            redirect.addFlashAttribute("planNoteKey", "trainingPlan.note.nothingForTheDays");
+        }
+        // Le schede di palestra che mancano le scrive Hybrx come schede vere (02/11, DA-FARE §65 passo 4): «Nuove», o meno
+        // schede spuntate che palestre a settimana. Dopo il piano e fuori dalla sua transazione, perché chiamano il modello
+        // (il ripiego di Java senza): se non si scrivono, le palestre restano quelle del generatore.
+        PlanCalendar.Written written = new PlanCalendar.Written(outcome.written(), outcome.dropped(), outcome.counted());
+        int gymDays = PlanBookService.gymDaysOf(request);
+        int missing = gymDays - Math.min(cards.size(), gymDays);
+        if (missing > 0 && programme.isAvailable()) {
+            // Accanto alle schede spuntate, quelle che le completano (03/11: «hai Gambe → scrive una parte alta»).
+            written = book.attachHybrxCards(userId, outcome.planId(), gymBuilder.writeForAPlan(userId, missing, cards))
+                    .orElse(written);
+        }
+        // Dalla configurazione ancora aperta (31/10, la sezione «Il tuo allenamento»): il piano nasce e si torna lì, a
+        // finirla. Senza, l'atleta restava sulla pagina del piano con la configurazione aperta alle spalle.
+        if (onboarding.isOpen(userId)) {
+            return "redirect:/welcome/" + app.myono.model.OnboardingStep.PLAN.id() + "#piano";
+        }
+        // Quante sedute sono entrate nel calendario, e quante no: a generatore spento non ne entra nessuna
+        // per scelta, e la frase «i giorni erano di un altro piano» direbbe il falso.
+        if (programme.isAvailable()) {
+            redirect.addFlashAttribute("writtenCount", written.written());
+            redirect.addFlashAttribute("droppedCount", written.dropped());
+            redirect.addFlashAttribute("countedCount", written.counted());
+        }
+        // La carta grande «Il tuo piano si adatta a te» (04/11, Luca: «Quando creo un nuovo piano deve essere scritto bello
+        // grande che si riadatterà ogni volta alle mie disponibilità»), e con il piano che parte da questa settimana anche i
+        // giorni di questa settimana: le sedute sono già nei giorni senza sapere i suoi, e da adesso si sistemano (mock B).
+        redirect.addFlashAttribute("planAdapts", true);
+        redirect.addFlashAttribute("planThisWeek", !request.fromNextWeek());
+        return "redirect:/piani/" + outcome.planId() + "?collega=true";
+    }
+
+    /**
+     * «Nuovo piano» con le schede della creazione guidata gia' spuntate e le volte a settimana dei suoi passi (03/11): dove
+     * porta «Mettila anche in calendario» quando l'atleta non ha un piano con la palestra ({@link #create}).
+     */
+    public static String newPlanWith(List<UUID> cards, int times) {
+        StringBuilder url = new StringBuilder("/piani/nuovo?sedute=").append(times);
+        cards.forEach(card -> url.append("&scheda=").append(card));
+        return url.toString();
+    }
+
+    /** Il piano: le sue date, la sua durata, le sue settimane una alla volta, e quello che si puo' fare. */
+    @GetMapping("/piani/{planId}")
+    public String plan(@PathVariable UUID planId, @RequestParam(required = false) String collega,
+            @RequestParam(required = false) String elimina,
+            @RequestParam(required = false) Integer settimana, @RequestParam(required = false) Integer mese,
+            Locale locale, Model model, RedirectAttributes redirect) {
+        UUID userId = currentUser.get().id();
+        var card = book.card(userId, planId, locale);
+        if (card.isEmpty()) {
+            redirect.addFlashAttribute("planError", "trainingPlan.error.gone");
+            return "redirect:/piani";
+        }
+        if (card.get().ofSchedules()) {
+            // Un piano fatto di schede ha la sua pagina (mock 4 dell'08/10): la settimana e lo stato di ogni seduta.
+            // Inoltrato e non rimandato: lo stesso indirizzo, e il flash di «Metti in calendario» arriva con lui.
+            return "forward:/piani/" + planId + "/schede";
+        }
+        model.addAttribute("plan", card.get());
+        // Il piano appena nato da questa settimana: i giorni degli orari di questa settimana nella carta grande, da oggi.
+        if (Boolean.TRUE.equals(model.getAttribute("planAdapts")) && Boolean.TRUE.equals(model.getAttribute("planThisWeek"))) {
+            java.time.LocalDate today = athlete.now().today();
+            java.time.LocalDate monday = today.with(java.time.DayOfWeek.MONDAY);
+            model.addAttribute("adaptsWeek", orari.week(userId, monday));
+            model.addAttribute("adaptsMonday", monday);
+            model.addAttribute("adaptsToday", today);
+        }
+        var candidates = book.candidatesFor(userId, planId, locale);
+        model.addAttribute("candidates", candidates);
+        // Il foglio si apre da solo dopo «Crea il piano», e solo se c'e' qualcosa da collegare: un
+        // foglio con zero scelte e un bottone «No» e' una domanda a cui si risponde per forza di no.
+        model.addAttribute("linkOpen", collega != null && card.get().open() && !candidates.isEmpty());
+        // Le date che se ne andrebbero con il piano (05/11): con almeno una, il cestino apre il foglio «Eliminare il piano?» che
+        // chiede se toglierle o tenerle; senza, chiede come sempre. Con ?elimina il foglio arriva aperto, anche senza script.
+        var going = events.goingWithThePlan(userId, planId);
+        model.addAttribute("eraseEvents", going);
+        model.addAttribute("eraseOpen", elimina != null && !going.isEmpty());
+        // Le settimane scritte nel calendario, una alla volta (?settimana=N): una pagina con cinquantadue
+        // settimane aperte e' una pagina che non si legge. A generatore spento resta «Proponi la settimana».
+        model.addAttribute("generatorOn", programme.isAvailable());
+        book.week(userId, planId, settimana, locale).ifPresent(week -> model.addAttribute("planWeek", week));
+        // Il calendario del mese, quello delle attività (03/11, Luca: «Dopo aver confermato un piano di allenamento, la
+        // schermata che si apre deve mostrarmi anche il calendario del mese»): lo stesso mese, con le date segnate sopra, e
+        // senza ?mese quello di oggi, come il calendario.
+        int centre = PlannedSessionController.centreMonth(mese);
+        var month = planned.month(userId, centre);
+        var marked = events.between(userId, month.cells().get(0).day(), month.cells().get(month.cells().size() - 1).day());
+        model.addAttribute("month", month.withEvents(marked));
+        model.addAttribute("monthOffset", centre);
+        model.addAttribute("agendaWeekOffset", 0);
+        // Le frecce del mese restano sul piano e sulla sua settimana.
+        model.addAttribute("monthBase", "/piani/" + planId);
+        model.addAttribute("monthWeek", model.getAttribute("planWeek") instanceof app.myono.dto.PlanWeekView week
+                ? week.number() : 1);
+        return "training/plan";
+    }
+
+    /** «Collega»: le date e i piani spuntati. Due piani collegati diventano uno. */
+    @PostMapping("/piani/{planId}/collega")
+    public String link(@PathVariable UUID planId,
+            @RequestParam(required = false) List<String> eventi,
+            @RequestParam(required = false) List<String> piani,
+            RedirectAttributes redirect) {
+        var survivor = book.link(currentUser.get().id(), planId, uuids(eventi), uuids(piani));
+        if (survivor.isEmpty()) {
+            redirect.addFlashAttribute("planError", "trainingPlan.error.gone");
+            return "redirect:/piani";
+        }
+        redirect.addFlashAttribute("successKey",
+                piani != null && !piani.isEmpty() ? "trainingPlan.merged" : "trainingPlan.linked");
+        return "redirect:/piani/" + survivor.get();
+    }
+
+    /** Toglie una data dal piano: la data resta sul calendario. */
+    @PostMapping("/piani/{planId}/scollega")
+    public String unlink(@PathVariable UUID planId, @RequestParam(required = false) String evento,
+            RedirectAttributes redirect) {
+        book.unlink(currentUser.get().id(), planId, uuid(evento));
+        redirect.addFlashAttribute("successKey", "trainingPlan.unlinked");
+        return "redirect:/piani/" + planId;
+    }
+
+    /** Chiude il piano: le sedute che doveva ancora fare escono dal calendario ({@code PlanBookService.close}). */
+    @PostMapping("/piani/{planId}/chiudi")
+    public String close(@PathVariable UUID planId, RedirectAttributes redirect) {
+        boolean closed = book.close(currentUser.get().id(), planId);
+        redirect.addFlashAttribute(closed ? "successKey" : "planError",
+                closed ? "trainingPlan.closed" : "trainingPlan.error.gone");
+        return "redirect:/piani";
+    }
+
+    /**
+     * «Togli dal calendario» delle schede senza un piano (31/10): le sedute ancora da fare se ne vanno, le altre restano.
+     * Luca, con le palestre in calendario e nessun piano da chiudere: *«Il piano palestra non appare quindi non posso
+     * cancellarlo»*.
+     */
+    @PostMapping("/piani/schede-sciolte/togli")
+    public String forgetLooseCards(RedirectAttributes redirect) {
+        planned.forgetLooseCards(currentUser.get().id());
+        redirect.addFlashAttribute("successKey", "trainingPlan.loose.done");
+        return "redirect:/piani";
+    }
+
+    /**
+     * Elimina il piano e le sedute che aveva scritto, tranne quelle fatte: la regola di
+     * {@link ProgrammeService#deletePlan}, che fino al 03/10 era la X della carta dei piani su «Gare, eventi e
+     * obiettivi».
+     *
+     * <p>E le date collegate che l'atleta spunta (05/11, Luca: «eliminando un piano si deve chiedere se eliminare anche gli eventi
+     * correlati o tenerli per integrarli in piani futuri», e poi: «deve sempre chiedere di selezionare eventi del piano da
+     * eliminare. Diversamente devono rimanere»): gli {@code evento} spuntati se ne vanno prima ({@link
+     * AthleteEventService#forgetWithThePlan}), perché i legami se ne vanno con il piano; quelli non spuntati, e tutti senza una
+     * spunta, restano. Un valore che non è un id si ignora.
+     */
+    @PostMapping("/piani/{planId}/elimina")
+    public String delete(@PathVariable UUID planId, @RequestParam(required = false) List<String> evento,
+            RedirectAttributes redirect) {
+        UUID userId = currentUser.get().id();
+        List<UUID> chosen = evento == null ? List.of() : evento.stream().map(PlanBookController::uuid)
+                .filter(java.util.Objects::nonNull).distinct().toList();
+        int forgotten = chosen.isEmpty() ? 0 : events.forgetWithThePlan(userId, planId, chosen);
+        int removed = programme.deletePlan(userId, planId);
+        redirect.addFlashAttribute(removed < 0 ? "planError" : "successKey", removed < 0 ? "trainingPlan.error.gone"
+                : forgotten > 0 ? "programme.plans.deletedWithEvents" : "programme.plans.deleted");
+        return "redirect:/piani";
+    }
+
+    /**
+     * La risposta al foglio «colleghi questa gara a un piano?» dopo una data nuova.
+     *
+     * <p>Tre risposte: un piano aperto (il suo id), {@code nuovo} - il modulo «Nuovo piano» con la data
+     * gia' scelta - o {@code no}, che non scrive niente.
+     */
+    @PostMapping("/piani/collega-evento")
+    public String linkEvent(@RequestParam(required = false) String evento,
+            @RequestParam(required = false) String scelta, RedirectAttributes redirect) {
+        UUID eventId = uuid(evento);
+        if (eventId == null || scelta == null || "no".equals(scelta)) {
+            return "redirect:/programma#gare";
+        }
+        if ("nuovo".equals(scelta)) {
+            return "redirect:/piani/nuovo?evento=" + eventId;
+        }
+        UUID planId = uuid(scelta);
+        var survivor = planId == null ? java.util.Optional.<UUID>empty()
+                : book.link(currentUser.get().id(), planId, List.of(eventId), List.of());
+        if (survivor.isEmpty()) {
+            redirect.addFlashAttribute("planError", "trainingPlan.error.gone");
+            return "redirect:/piani";
+        }
+        redirect.addFlashAttribute("successKey", "trainingPlan.linked");
+        return "redirect:/piani/" + survivor.get();
+    }
+
+    // ---------- lettura dei campi ----------
+
+    private static String refused(String why, PlanDraft draft, RedirectAttributes redirect) {
+        redirect.addFlashAttribute("planError", why);
+        // Il tetto dei piani aperti dice il numero: senza, la frase usciva «Hai già {0} piani aperti» (04/11).
+        if ("trainingPlan.error.tooMany".equals(why)) {
+            redirect.addFlashAttribute("planErrorArg", PlanBookService.MOST_OPEN);
+        }
+        redirect.addFlashAttribute("draft", draft);
+        return "redirect:/piani/nuovo";
+    }
+
+    private static UUID uuid(String raw) {
+        if (raw == null || raw.isBlank()) {
+            return null;
+        }
+        try {
+            return UUID.fromString(raw.strip());
+        } catch (IllegalArgumentException notAnId) {
+            return null;
+        }
+    }
+
+    /**
+     * I giorni spuntati in «I giorni in cui non puoi allenarti», quelli che si riconoscono (tornati il 03/11; fino al 01/11 stava in
+     * ProgrammeController). Un valore manomesso si ignora: una casella sbagliata non ferma il piano.
+     */
+    static Set<java.time.DayOfWeek> daysOff(List<String> off) {
+        if (off == null) {
+            return Set.of();
+        }
+        Set<java.time.DayOfWeek> days = java.util.EnumSet.noneOf(java.time.DayOfWeek.class);
+        for (String one : off) {
+            if (one == null || one.isBlank()) {
+                continue;
+            }
+            try {
+                days.add(java.time.DayOfWeek.valueOf(one.trim().toUpperCase(Locale.ROOT)));
+            } catch (IllegalArgumentException notADay) {
+                // ignorato
+            }
+        }
+        return Set.copyOf(days);
+    }
+
+    /** Gli id riconosciuti, al piu' quanti il foglio ne offre: una richiesta scritta a mano non gonfia niente. */
+    private static List<UUID> uuids(List<String> raw) {
+        if (raw == null) {
+            return List.of();
+        }
+        List<UUID> found = new ArrayList<>();
+        for (String one : raw) {
+            UUID id = uuid(one);
+            if (id != null && !found.contains(id)) {
+                found.add(id);
+            }
+            if (found.size() >= PlanBookService.MOST_CANDIDATES + PlanBookService.MOST_OPEN) {
+                break;
+            }
+        }
+        return found;
+    }
+
+    /**
+     * Un giorno del modulo: dal 03/10 il calendario del telefono manda {@code 2026-11-16}, e una richiesta
+     * scritta a mano o una pagina aperta prima del rilascio puo' mandare «16/11/2026». La lettura e' quella
+     * del profilo, che li legge tutti e due; illeggibile vale come non detto.
+     */
+    private static LocalDate date(String raw) {
+        if (raw == null || raw.isBlank()) {
+            return null;
+        }
+        try {
+            return ProfileController.readDate(raw.strip());
+        } catch (java.time.format.DateTimeParseException notADate) {
+            return null;
+        }
+    }
+
+    /**
+     * Un numero intero scritto con il tastierino - le settimane, i minuti e i secondi del passo: niente
+     * segni, niente virgole, al piu' le cifre che la pagina lascia scrivere ({@code TextLimits}, la stessa
+     * costante del campo). Illeggibile vale come non detto, e chi chiama decide se e' un rifiuto (le
+     * settimane) o il ripiego del generatore (il passo, come era in {@code /programma}).
+     */
+    private static Integer whole(String raw, int most) {
+        if (raw == null || raw.isBlank()) {
+            return null;
+        }
+        String trimmed = raw.strip();
+        if (!trimmed.matches("[0-9]{1," + most + "}")) {
+            return null;
+        }
+        return Integer.valueOf(trimmed);
+    }
+
+    /**
+     * Un campo corto rimandato nel modulo - un numero, un giorno, un id, una scelta: tagliato a
+     * quaranta caratteri, che ne tengono uno qualunque, perche' viaggia nella sessione.
+     */
+    private static String shortField(String raw) {
+        return raw == null ? null : TextLimits.clip(raw, 40);
+    }
+
+    /**
+     * Una regola che il piano ha preso dal riquadro di «Nuovo piano» (05/11), come la frase sotto «Piano creato» la dice: la
+     * chiave ({@code trainingPlan.note.rule.*}), il giorno già scritto nella lingua dell'atleta, e la chiave della
+     * disciplina quando c'è. Nel flash, quindi serializzabile.
+     */
+    public record PlanNoteSaid(String key, String day, String sportKey) implements Serializable {
+
+        /** Le regole nell'ordine dei giorni: i giorni «no», poi le discipline, poi i giorni senza sedute dure. */
+        static List<PlanNoteSaid> of(app.myono.dto.PlanWishes wishes, Locale locale) {
+            List<PlanNoteSaid> said = new ArrayList<>();
+            for (java.time.DayOfWeek day : java.time.DayOfWeek.values()) {
+                if (wishes.off().contains(day)) {
+                    said.add(new PlanNoteSaid("trainingPlan.note.rule.off", dayName(day, locale), null));
+                }
+                if (wishes.sports().containsKey(day)) {
+                    said.add(new PlanNoteSaid("trainingPlan.note.rule.sport", dayName(day, locale),
+                            "sport." + wishes.sports().get(day).name().toLowerCase(Locale.ROOT)));
+                }
+                if (wishes.easy().contains(day)) {
+                    said.add(new PlanNoteSaid("trainingPlan.note.rule.easy", dayName(day, locale), null));
+                }
+            }
+            return List.copyOf(said);
+        }
+
+        private static String dayName(java.time.DayOfWeek day, Locale locale) {
+            String name = day.getDisplayName(java.time.format.TextStyle.FULL, locale == null ? Locale.ITALIAN : locale);
+            return name.isEmpty() ? name : name.substring(0, 1).toUpperCase(locale == null ? Locale.ITALIAN : locale)
+                    + name.substring(1);
+        }
+    }
+
+    /**
+     * Il modulo com'era scritto, per rimetterlo nei campi dopo un rifiuto o la domanda «collegali o
+     * sostituisci?». Testi gia' tagliati alla loro misura: sta nella sessione fino alla pagina dopo.
+     */
+    public record PlanDraft(String purpose, String title, String discipline, String sport,
+            String mode, String weeks, String until, String event, String race, String raceName,
+            String raceOn, String goal, Short daysPerWeek, String baselineKm, String paceMin,
+            String paceSec, String start, List<String> others, Map<String, String> times, String gymSource,
+            List<String> cards, String alike, List<String> off, String note) implements Serializable {
+
+        /** Senza il riquadro di «Nuovo piano»: com'era il modulo fino al 05/11. */
+        public PlanDraft(String purpose, String title, String discipline, String sport, String mode, String weeks,
+                String until, String event, String race, String raceName, String raceOn, String goal, Short daysPerWeek,
+                String baselineKm, String paceMin, String paceSec, String start, List<String> others,
+                Map<String, String> times, String gymSource, List<String> cards, String alike, List<String> off) {
+            this(purpose, title, discipline, sport, mode, weeks, until, event, race, raceName, raceOn, goal, daysPerWeek,
+                    baselineKm, paceMin, paceSec, start, others, times, gymSource, cards, alike, off, null);
+        }
+
+        /** Senza le altre discipline e senza la palestra: com'era il modulo fino al 31/10. */
+        public PlanDraft(String purpose, String title, String discipline, String sport, String mode, String weeks,
+                String until, String event, String race, String raceName, String raceOn, String goal, Short daysPerWeek,
+                String baselineKm, String paceMin, String paceSec, String start) {
+            this(purpose, title, discipline, sport, mode, weeks, until, event, race, raceName, raceOn, goal, daysPerWeek,
+                    baselineKm, paceMin, paceSec, start, List.of(), Map.of(), null, null, null, List.of());
+        }
+
+        /** Lo stesso modulo con un altro testo nel riquadro: le parole di «No, cambio qualcosa» aggiunte (07/11). */
+        PlanDraft withNote(String words) {
+            return new PlanDraft(purpose, title, discipline, sport, mode, weeks, until, event, race, raceName, raceOn, goal,
+                    daysPerWeek, baselineKm, paceMin, paceSec, start, others, times, gymSource, cards, alike, off, words);
+        }
+
+        /** Se il giorno ({@code MONDAY}...) è fra quelli in cui l'atleta non può allenarsi: com'era spuntato. */
+        public boolean isOff(String day) {
+            return off != null && off.contains(day);
+        }
+
+        /** «Nuove, me le scrive Hybrx» scelto: le righe delle schede si spengono. Il modulo nuovo parte da «Uso le mie». */
+        public boolean newCards() {
+            return "nuove".equals(gymSource);
+        }
+
+        /**
+         * Se la scheda in posizione {@code index} è spuntata: com'era scritto dopo un rifiuto, e nel modulo nuovo le prime,
+         * quante le palestre a settimana che il modulo propone (lo script le rispunta quando cambiano).
+         */
+        public boolean ticked(java.util.UUID id, int index) {
+            if (cards != null) {
+                return cards.contains(id.toString());
+            }
+            return index < Integer.parseInt(timesOf(SportType.STRENGTH.name()));
+        }
+
+        /** La risposta a «Due attività uguali di fila»: quella scritta, o quella di prima ({@code si}, {@code mai}, {@code chiedi} o null). */
+        public String alikeOr(String before) {
+            return alike != null ? alike : before;
+        }
+
+        /**
+         * I menu delle altre discipline da rimettere nel modulo: quelle scelte, o un menu vuoto. Il vuoto serve a chi non
+         * ha lo script, che senza il «+» non potrebbe aggiungerne nessuna; con lo script si toglie.
+         */
+        public List<String> otherMenus() {
+            return others == null || others.isEmpty() ? java.util.Collections.singletonList("") : others;
+        }
+
+        /** I giorni a settimana scelti per una disciplina; due quando non c'è niente, la pastiglia accesa all'inizio. */
+        public String timesOf(String sport) {
+            String written = times == null ? null : times.get(sport);
+            return written == null || written.isBlank() ? "2" : written;
+        }
+
+        /**
+         * Il modulo vuoto, con lo scopo che la data da cui si arriva suggerisce: una gara o un test
+         * sono «Gara», un rientro un rientro, un intervento il rientro da un infortunio; un'altra data
+         * nessuno, e il menu dice «Scegli». Si cambia in un tocco; vuoto, chi arriva da «Crea un piano per questo rientro» dovrebbe dire due volte la
+         * stessa cosa.
+         */
+        static PlanDraft fresh(EventKind from) {
+            String purpose = from == null ? null : switch (from) {
+                case RACE, TEST -> PlanPurpose.RACE.name();
+                case RETURN -> PlanPurpose.ACTIVITY_RETURN.name();
+                case SURGERY -> PlanPurpose.INJURY_RETURN.name();
+                case OTHER -> null;
+            };
+            return new PlanDraft(purpose, null, null, null, "settimane", "8", null, null, null, null,
+                    null, null, (short) 5, null, null, null, null);
+        }
+
+        /**
+         * Il modulo per le schede appena create dalla creazione guidata (03/11): la palestra, migliorare nello sport, le volte
+         * a settimana dei passi di prima (da 2 a 7 come le pastiglie) e le schede spuntate sotto «Uso le mie».
+         */
+        public static PlanDraft forTheCards(List<String> cards, Integer times) {
+            int perWeek = times == null ? PlanBookService.MOST_CARDS_PER_GYM_DAY : Math.max(2, Math.min(7, times));
+            return new PlanDraft(PlanPurpose.IMPROVE_SPORT.name(), null, SportType.STRENGTH.name(), null, "settimane", "8",
+                    null, null, null, null, null, null, (short) perWeek, null, null, null, null, List.of(),
+                    Map.of(SportType.STRENGTH.name(), Integer.toString(Math.min(perWeek,
+                            app.myono.dto.DisciplineMix.MOST_PER_DISCIPLINE))), "mie", List.copyOf(cards), null, List.of());
+        }
+
+        public boolean is(String wanted) {
+            return wanted.equals(purpose);
+        }
+
+        public boolean byDate() {
+            return "data".equals(mode);
+        }
+    }
+}

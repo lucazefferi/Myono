@@ -30,7 +30,7 @@
     <div class="avail-week avail-week-mini">
         <a class="avail-day" th:each="d : ${weekToSet.days()}"
            th:with="date=${monday.plusDays(d.day().value - 1)},
-                    icon=${T(app.hybrx.model.SportType).iconFor(d.sport() == null ? null : d.sport().name())}"
+                    icon=${T(app.myono.model.SportType).iconFor(d.sport() == null ? null : d.sport().name())}"
            th:classappend="${d.trains()} ? 'is-set'"
            th:href="@{/orari(settimana=${monday},giorno=${d.day().name()})} + '#orari-giorni'"
            th:attr="aria-label=${when.formatDate(date, 'EEEE d')}">
@@ -39,7 +39,7 @@
                 <th:block th:if="${d.trains()}"><span th:replace="~{fragments/icons :: icon(${icon})}"></span></th:block>
                 <span class="avail-off" th:unless="${d.trains()}" th:text="#{availability.rest}">rest</span>
             </span>
-            <span class="avail-t" th:text="${d.trains()} ? ${T(app.hybrx.dto.DayAvailability).shortLabel(d.minutes())} : ''">1h30</span>
+            <span class="avail-t" th:text="${d.trains()} ? ${T(app.myono.dto.DayAvailability).shortLabel(d.minutes())} : ''">1h30</span>
         </a>
     </div>
     <a class="btn btn-primary avail-confirm" th:href="@{/orari(settimana=${monday})}" th:text="#{availability.home.go}">Set the week</a>

@@ -87,7 +87,7 @@
              piccola: e' un suggerimento su cosa scriverci, non l'argomento della pagina. */-->
         <label class="plan-create-field plan-create-name">
             <span class="plan-field-label" th:text="#{plan.field.name}">Name</span>
-            <input type="text" name="name" th:maxlength="${T(app.hybrx.dto.TextLimits).PLAN_NAME}" required autocomplete="off"
+            <input type="text" name="name" th:maxlength="${T(app.myono.dto.TextLimits).PLAN_NAME}" required autocomplete="off"
                    th:value="${draft.name()}"
                    th:attr="placeholder=#{plan.createWizard.namePlaceholder},
                             aria-label=#{plan.field.name}">
@@ -145,7 +145,7 @@
                 <div class="plan-create-exercise-body">
                     <label class="plan-create-field plan-create-exercise-name">
                         <span class="plan-field-label" th:text="#{plan.field.exercise}">Exercise</span>
-                        <input type="text" th:maxlength="${T(app.hybrx.dto.TextLimits).EXERCISE_NAME}" required autocomplete="off"
+                        <input type="text" th:maxlength="${T(app.myono.dto.TextLimits).EXERCISE_NAME}" required autocomplete="off"
                                th:name="'exercises[' + ${exRow.index} + '].name'"
                                th:value="${ex.name()}" data-catalog-field
                                th:attr="placeholder=#{plan.add.exercisePlaceholder},
@@ -173,7 +173,7 @@
                               th:text="#{plan.createWizard.exerciseNotes}">Exercise notes</span>
                         <!--/* th:text e non th:value: un textarea tiene il suo contenuto fra i
                              tag, e th:value su un textarea non scrive niente senza dare errore. */-->
-                        <textarea th:maxlength="${T(app.hybrx.dto.TextLimits).EXERCISE_NOTES}" rows="4"
+                        <textarea th:maxlength="${T(app.myono.dto.TextLimits).EXERCISE_NOTES}" rows="4"
                                   th:name="'exercises[' + ${exRow.index} + '].notes'"
                                   th:text="${ex.notes()}"
                                   th:attr="placeholder=#{plan.createWizard.notesPlaceholder},
@@ -273,7 +273,7 @@
                 <div class="plan-create-exercise-body">
                     <label class="plan-create-field plan-create-exercise-name">
                         <span class="plan-field-label" th:text="#{plan.field.exercise}">Exercise</span>
-                        <input type="text" th:maxlength="${T(app.hybrx.dto.TextLimits).EXERCISE_NAME}" required autocomplete="off"
+                        <input type="text" th:maxlength="${T(app.myono.dto.TextLimits).EXERCISE_NAME}" required autocomplete="off"
                                data-catalog-field
                                th:attr="placeholder=#{plan.add.exercisePlaceholder},
                                         aria-label=#{plan.field.exercise},
@@ -293,7 +293,7 @@
                     <label class="plan-create-field plan-create-exercise-notes">
                         <span class="plan-field-label"
                               th:text="#{plan.createWizard.exerciseNotes}">Exercise notes</span>
-                        <textarea th:maxlength="${T(app.hybrx.dto.TextLimits).EXERCISE_NOTES}" rows="4"
+                        <textarea th:maxlength="${T(app.myono.dto.TextLimits).EXERCISE_NOTES}" rows="4"
                                   th:attr="placeholder=#{plan.createWizard.notesPlaceholder},
                                            aria-label=#{plan.createWizard.exerciseNotes}"></textarea>
                     </label>
@@ -476,21 +476,21 @@
          scritta - i carichi non li da' per scelta. Con la tastiera intera, come nella scheda salvata: si
          scrivono come sul foglio, «8/10», e il tastierino delle cifre di iPhone la barra non ce l'ha (01/11,
          TheRepsTakeASlashTest). */-->
-    <input class="session-box" type="text" th:maxlength="${T(app.hybrx.dto.TextLimits).SET_REPS}"
+    <input class="session-box" type="text" th:maxlength="${T(app.myono.dto.TextLimits).SET_REPS}"
            autocomplete="off" data-plan-create-field="reps"
            th:attr="name=${prefix} != null ? ${prefix} + 'reps' : null, aria-label=#{plan.field.reps}"
            th:value="${set?.reps()}">
     <input class="session-box" type="text" inputmode="decimal" autocomplete="off"
-           th:pattern="${T(app.hybrx.dto.SetFields).WEIGHT_PATTERN}"
-           th:maxlength="${T(app.hybrx.dto.TextLimits).SET_WEIGHT}"
+           th:pattern="${T(app.myono.dto.SetFields).WEIGHT_PATTERN}"
+           th:maxlength="${T(app.myono.dto.TextLimits).SET_WEIGHT}"
            th:title="#{plan.field.weightFormat}" data-plan-create-field="weight"
            th:attr="name=${prefix} != null ? ${prefix} + 'weightKg' : null, aria-label=#{plan.field.weight}"
            th:value="${set?.weightForInput(#locale)}">
     <!--/* Il recupero, anche come intervallo letto dalla foto o scritto, «90/120» (01/11): tastiera intera, come le
          ripetizioni. */-->
     <input class="session-box" type="text" autocomplete="off" list="recuperi"
-           th:pattern="${T(app.hybrx.dto.SetFields).PLAN_REST_PATTERN}"
-           th:maxlength="${T(app.hybrx.dto.TextLimits).PLAN_SET_REST}"
+           th:pattern="${T(app.myono.dto.SetFields).PLAN_REST_PATTERN}"
+           th:maxlength="${T(app.myono.dto.TextLimits).PLAN_SET_REST}"
            th:title="#{plan.field.planRestFormat}" data-plan-create-field="rest"
            th:attr="name=${prefix} != null ? ${prefix} + 'restSeconds' : null, aria-label=#{plan.field.rest}"
            th:value="${set?.restForInput()}">

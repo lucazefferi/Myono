@@ -25,7 +25,7 @@
   applica a quel campo (EveryTextFieldIsBoundOnBothSidesTest). Con un th:with intorno, perche' negli
   argomenti di un frammento Thymeleaf 3.1 non permette T(...):
 
-  Usage: <th:block th:with="takeMost=${T(app.hybrx.dto.TextLimits).CHECKIN_FEEDBACK}">
+  Usage: <th:block th:with="takeMost=${T(app.myono.dto.TextLimits).CHECKIN_FEEDBACK}">
              <div th:replace="~{fragments/your-take :: take('feedback', ${valore}, ${takeMost},
                   'id-unico')}"></div>
          </th:block>

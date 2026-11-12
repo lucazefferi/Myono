@@ -3514,7 +3514,7 @@ in `src/test/CLAUDE.md` (una proprietà che si vede eseguendo si prova eseguendo
 ### S-221 — Frasi false del giro 6
 **BASSO · VERIFICATO (giro 6, 24/09: codice e documenti letti, ogni frase contro il codice) · CORRETTO (lotto 27)**
 
-- `MODELLO.md` §2, `SecureCoachPrompt` e `src/main/java/app/hybrx/service/CLAUDE.md`: dopo il blocco della salute non vengono
+- `MODELLO.md` §2, `SecureCoachPrompt` e `src/main/java/app/myono/service/CLAUDE.md`: dopo il blocco della salute non vengono
   «solo dati»: vengono il registro (istruzioni di stile), la lingua e, in chat, i dati.
 - SPECIFICA: «cinque frammenti» con `th:utext` (sono tre, con quattro espressioni); il divieto di
   toccare `ai_memory` fuori da `MemoryService` fra le prove ArchUnit (nessuna prova lo controlla, e il
@@ -3600,7 +3600,7 @@ in `src/test/CLAUDE.md` (una proprietà che si vede eseguendo si prova eseguendo
 - «Una risposta è tagliata a 700 token» (DECISIONI (32), S-222): 700 è il valore di partenza, la
   chat arriva a 1.400 e la scheda della palestra a 4.200.
 - Il blocco della salute «e dopo niente sulla salute» (MODELLO §2, `SecureCoachPrompt`,
-  `src/main/java/app/hybrx/service/CLAUDE.md`): in chat i blocchi dei dati hanno le loro istruzioni di lettura.
+  `src/main/java/app/myono/service/CLAUDE.md`): in chat i blocchi dei dati hanno le loro istruzioni di lettura.
 - MODELLO §10 diceva ancora che «ogni giorno», «devo mangiare» e un protocollo per nome sono
   richieste; e che con i grammi il cibo intorno all'allenamento è una prescrizione.
 - I conteggi del lotto 28 (111 casi con `V6-`: sono 108 nelle prove e 65 con l'etichetta; «dieci
@@ -4072,7 +4072,7 @@ in `src/test/CLAUDE.md` (una proprietà che si vede eseguendo si prova eseguendo
 - **Verifica**: VERIFICATO, `t2_plan.py`: dopo 6 s **20 controlli in volo senza posto**; con le 6 domande **30 in volo**
   (massimo misurato dal fornitore finto), un'atleta sola **12** contro il suo tetto di 8 (S-216). Registro: 20 `training-plan`,
   20 `check:plan proposal`.
-- **Impatto**: il «20 contemporanee» di `AiBudgetGuard` e di `src/main/java/app/hybrx/service/CLAUDE.md` non è vero; il controllo costa 5 token in
+- **Impatto**: il «20 contemporanee» di `AiBudgetGuard` e di `src/main/java/app/myono/service/CLAUDE.md` non è vero; il controllo costa 5 token in
   uscita, quindi pochi centesimi, ma un fornitore bloccato tiene 60 s richieste che nessun tetto conta.
 - **Correzione**: spostare il controllo dentro al `try` prima del `finally` (come in `OneShotCoach`), o farlo prendere un
   posto suo. **Sforzo**: S.
@@ -4112,7 +4112,7 @@ in `src/test/CLAUDE.md` (una proprietà che si vede eseguendo si prova eseguendo
   testo del modello non arriva alla pagina (commento a riga 205).
 - **Impatto**: una chiamata in più (~1,1k token, ~0,00017 $) per ogni seduta valutata; più il prompt di 1.500 token/0,6 di
   temperatura pensati per un commento, per un'etichetta. Soldi piccoli, ma è il «si paga solo quello che serve» di
-  `src/main/java/app/hybrx/service/CLAUDE.md`. VERIFICATO sul codice. **Correzione**: un `OneShotCoach` per etichette senza secondo controllo (e
+  `src/main/java/app/myono/service/CLAUDE.md`. VERIFICATO sul codice. **Correzione**: un `OneShotCoach` per etichette senza secondo controllo (e
   esente con il perché in `EveryCoachKeepsTheHealthBoundaryTest`). **Sforzo**: S.
 
 ### S-256 — `EveryCoachKeepsTheHealthBoundaryTest` riconosce una chiamata al modello solo dal testo `.system(`

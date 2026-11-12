@@ -28,6 +28,14 @@ test('Android asks for the location while in use, follows a run with a foregroun
   assert.match(pluginManifest, /android:name="android\.hardware\.location\.gps" android:required="false"/);
 });
 
+// «Hybrx · Corsa in corso» e' rimasto sulla notifica dopo il cambio di nome del 09/11: il testo sta nel Kotlin, e
+// ProductNameTest, che guarda i testi del server, non lo vede. Si leggono le stringhe, non i nomi delle classi.
+test('the notification of a run carries the name of the app, not the old one', () => {
+  const said = [...service.matchAll(/"([^"]*)"/g)].map(m => m[1]);
+  assert.ok(said.includes('Myono · Corsa in corso'));
+  assert.deepEqual(said.filter(text => /\bHybrx\b/.test(text)), []);
+});
+
 test('iOS says what the location is for, asks only while in use, and keeps a run going with the location mode alone', () => {
   assert.match(prepare, /info\.NSLocationWhenInUseUsageDescription = '[^']{60,}'/);
   assert.match(prepare, /not sent to Myono or stored/);

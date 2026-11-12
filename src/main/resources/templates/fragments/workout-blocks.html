@@ -71,7 +71,7 @@
         <th:block th:if="${block.target() != null}"><b th:text="${block.target()}">4:30/km</b></th:block>
         <th:block th:if="${block.target() != null and saysRecovery}"> · </th:block>
         <th:block th:if="${saysRecovery}"><span th:text="#{session.blocks.recoveryWord}">recupero</span>
-            <b th:if="${block.recoveryS() != null}" th:text="${T(app.hybrx.dto.BlockFields).clock(block.recoveryS())}">1:30</b><b
+            <b th:if="${block.recoveryS() != null}" th:text="${T(app.myono.dto.BlockFields).clock(block.recoveryS())}">1:30</b><b
                th:if="${block.recoveryS() == null and block.recoveryM() != null}" th:text="${block.recoveryM() + ' m'}">200 m</b></th:block>
         <th:block th:if="${block.recovery() != null}"
                   th:with="how=#{'plan.blocks.recovery.' + ${block.recovery().name()}}"><th:block
@@ -114,11 +114,11 @@
                     <!--/* Il passo si calcola: una casella da leggere, fuori dal modulo (niente nome) e fuori dal giro
                          del tab. */-->
                     <input class="session-box" type="text" th:if="${cell.derived()}" readonly tabindex="-1"
-                           th:maxlength="${T(app.hybrx.dto.TextLimits).BLOCK_DURATION}"
+                           th:maxlength="${T(app.myono.dto.TextLimits).BLOCK_DURATION}"
                            th:value="${cell.value()}" th:attr="aria-label=#{${block.paceHeaderKey()}}">
                     <!--/* Una casella per campo, ognuna con il limite che il server applica (BlockFields, TextLimits). */-->
                     <input class="session-box" type="text" th:if="${cell.field() == 'time'}"
-                           th:maxlength="${T(app.hybrx.dto.TextLimits).BLOCK_DURATION}"
+                           th:maxlength="${T(app.myono.dto.TextLimits).BLOCK_DURATION}"
                            th:name="'time-' + ${row.rep().id()}"
                            th:value="${cell.value()}" autocomplete="off" inputmode="numeric"
                            th:readonly="${finished}"
@@ -128,7 +128,7 @@
                            th:hx-trigger="${finished} ? null : 'blur changed'" hx-swap="none" hx-disabled-elt="unset"
                            hx-include="closest form">
                     <input class="session-box" type="text" th:if="${cell.field() == 'dist'}"
-                           th:maxlength="${T(app.hybrx.dto.TextLimits).BLOCK_DISTANCE}"
+                           th:maxlength="${T(app.myono.dto.TextLimits).BLOCK_DISTANCE}"
                            th:name="'dist-' + ${row.rep().id()}"
                            th:value="${cell.value()}" autocomplete="off" inputmode="decimal"
                            th:readonly="${finished}"
@@ -138,7 +138,7 @@
                            th:hx-trigger="${finished} ? null : 'blur changed'" hx-swap="none" hx-disabled-elt="unset"
                            hx-include="closest form">
                     <input class="session-box" type="text" th:if="${cell.field() == 'rec'}"
-                           th:maxlength="${T(app.hybrx.dto.TextLimits).BLOCK_RECOVERY}"
+                           th:maxlength="${T(app.myono.dto.TextLimits).BLOCK_RECOVERY}"
                            th:name="'rec-' + ${row.rep().id()}"
                            th:value="${cell.value()}" autocomplete="off" inputmode="numeric"
                            th:readonly="${finished}"
@@ -165,7 +165,7 @@
            th:text="#{${gymError}}">A figure of this block cannot be saved.</p>
 
         <button class="session-add-set" type="submit" name="addRep" value="1"
-                th:if="${!finished and block.reps().size() < T(app.hybrx.model.WorkoutBlockLog).MOST_REPS}">
+                th:if="${!finished and block.reps().size() < T(app.myono.model.WorkoutBlockLog).MOST_REPS}">
             <span aria-hidden="true">+</span>
             <span th:text="#{session.blocks.addRep}">Add a repeat</span>
         </button>
@@ -191,7 +191,7 @@
           method="post" hx-swap="none" hx-disabled-elt="unset">
         <label th:for="'block-note-' + ${block.id()}" th:text="#{session.exercise.noteLabel}">Note</label>
         <textarea th:id="'block-note-' + ${block.id()}" name="note" rows="2"
-                  th:maxlength="${T(app.hybrx.dto.TextLimits).EXERCISE_NOTE}"
+                  th:maxlength="${T(app.myono.dto.TextLimits).EXERCISE_NOTE}"
                   th:hx-post="@{'/sessions/' + ${workout.id()} + '/blocks/' + ${block.id()} + '/note'}"
                   hx-trigger="blur changed"
                   th:attr="placeholder=#{session.exercise.notePlaceholder}"
@@ -235,7 +235,7 @@
               th:unless="${watch.over().isEmpty()}" th:text="#{watch.card.over(${watch.overList()})}">; above: 4 (+9″).</span>
     </p>
     <p class="muted watch-card-rule" th:if="${watch.measured() > 0}"
-       th:text="#{watch.card.rule(${T(app.hybrx.service.WatchLaps).ON_PACE_SECONDS_PER_KM})}">On pace: up to 5 seconds per km
+       th:text="#{watch.card.rule(${T(app.myono.service.WatchLaps).ON_PACE_SECONDS_PER_KM})}">On pace: up to 5 seconds per km
         above the target.</p>
 </section>
 

@@ -60,7 +60,7 @@
         <ul class="weight-changes" th:if="${trend.hasTrend()}">
             <th:block th:each="span : ${ {'week', 'month'} }"
                       th:with="change=${span == 'week' ? trend.overWeek() : trend.overMonth()},
-                               way=${T(app.hybrx.dto.WeightTrend).directionOf(change)}">
+                               way=${T(app.myono.dto.WeightTrend).directionOf(change)}">
                 <li class="weight-change" th:if="${change != null}"
                     th:classappend="${way == 'steady'} ? 'weight-change-steady'">
                     <th:block th:if="${way == 'down'}"><span th:replace="~{fragments/icons :: icon('trend-down')}"></span></th:block>
@@ -68,7 +68,7 @@
                     <span class="sr-only" th:if="${way == 'down' or way == 'up'}"
                           th:text="#{'weight.trend.' + ${way}}">down by</span>
                     <b th:if="${way == 'down' or way == 'up'}"
-                       th:text="${#numbers.formatDecimal(T(app.hybrx.dto.WeightTrend).sizeOf(change), 1, 1)} + ' kg'">1,2 kg</b>
+                       th:text="${#numbers.formatDecimal(T(app.myono.dto.WeightTrend).sizeOf(change), 1, 1)} + ' kg'">1,2 kg</b>
                     <b th:if="${way == 'steady'}" th:text="#{weight.trend.steady}">steady</b>
                     <span th:text="#{'weight.trend.in.' + ${span}}">in 7 days</span>
                 </li>
@@ -266,11 +266,11 @@
                     */-->
                     <input type="text" class="weight-sheet-field" id="weightKg" name="weightKg" inputmode="decimal"
                            autocomplete="off" required
-                           th:pattern="${T(app.hybrx.dto.BodyWeightField).PATTERN}"
-                           th:maxlength="${T(app.hybrx.dto.TextLimits).BODY_WEIGHT}"
+                           th:pattern="${T(app.myono.dto.BodyWeightField).PATTERN}"
+                           th:maxlength="${T(app.myono.dto.TextLimits).BODY_WEIGHT}"
                            th:title="#{weight.error.unreadable}"
                            th:value="${weightTyped != null ? weightTyped
-                                     : (trend.exists() ? T(app.hybrx.dto.BodyWeightField).forInput(trend.weightKg(), #locale) : null)}"
+                                     : (trend.exists() ? T(app.myono.dto.BodyWeightField).forInput(trend.weightKg(), #locale) : null)}"
                            th:attr="aria-label=#{weight.log.label}">
                     <span class="weight-sheet-unit">kg</span>
                 </div>

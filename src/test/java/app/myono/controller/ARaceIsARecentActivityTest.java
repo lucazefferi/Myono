@@ -1,0 +1,160 @@
+package app.myono.controller;
+
+import static org.assertj.core.api.Assertions.assertThat;
+
+import java.math.BigDecimal;
+import java.time.Instant;
+import java.time.LocalDate;
+import java.time.LocalTime;
+import java.util.List;
+import java.util.Locale;
+import java.util.UUID;
+
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
+import org.springframework.context.i18n.LocaleContextHolder;
+
+import app.myono.dto.ActivitySummary;
+import app.myono.dto.AthleteEventView;
+import app.myono.dto.FinishedRace;
+import app.myono.dto.LastSessionCard;
+import app.myono.dto.ResultView;
+import app.myono.dto.TrainingDay;
+import app.myono.dto.WorkoutRating;
+import app.myono.model.EventKind;
+import app.myono.model.SportType;
+
+/**
+ * Una gara finita è una riga delle attività recenti della home.
+ *
+ * <p>Chiesto il 04/10: <i>«le gare completate devono apparire in allenamenti (rinominare in attività
+ * recenti)»</i>. La riga è quella di un allenamento - la sagoma, il nome, l'ora e il tipo - e sotto le
+ * caselle del risultato; tutta la riga porta al foglio del risultato, e non ha comandi in coda: una X
+ * qui cancellerebbe dalla home una data segnata.
+ */
+class ARaceIsARecentActivityTest {
+
+    private static final LocalDate SUNDAY = LocalDate.of(2026, 9, 27);
+
+    @AfterEach
+    void resetLocale() {
+        LocaleContextHolder.resetLocaleContext();
+    }
+
+    private static AthleteEventView half(EventKind kind, LocalTime startsAt) {
+        return new AthleteEventView(UUID.randomUUID(), SUNDAY, kind, "Mezza di Verona", null, SportType.RUNNING,
+                -1, startsAt, (short) 120, null, false);
+    }
+
+    private static FinishedRace withResult(AthleteEventView event) {
+        return new FinishedRace(event, new ResultView("1:42:07", new BigDecimal("21.1"), (short) 168, null, null), 4, null);
+    }
+
+    private static LastSessionCard run(String start) {
+        return new LastSessionCard(new ActivitySummary(UUID.randomUUID(), Instant.parse(start),
+                SportType.RUNNING.id(), null, 1739, 6010.0, 289.3, 158, 171, 62.0, 89, 400, 540,
+                "STRAVA", null, null, null, null), 4, WorkoutRating.none(), null);
+    }
+
+    /** The race block alone: from its opening tag to the next block or the end of the card. */
+    private static String raceBlock(String card) {
+        int start = card.indexOf("last-session-race");
+        assertThat(start).as("la gara ha il suo blocco").isPositive();
+        int next = card.indexOf("class=\"last-session-block", start + 1);
+        return card.substring(start, next < 0 ? card.length() : next);
+    }
+
+    private static String text(String html) {
+        return html.replaceAll("(?s)<[^>]+>", " ").replace("&#39;", "'").replaceAll("\\s+", " ").strip();
+    }
+
+    @Test
+    @DisplayName("la gara con il suo risultato: il nome, l'ora e il tipo, le caselle, e la riga porta al risultato")
+    void aRaceWithItsResult() {
+        LocaleContextHolder.setLocale(Locale.ITALIAN);
+        AthleteEventView event = half(EventKind.RACE, LocalTime.of(9, 30));
+
+        String card = TheGymCardAlwaysHasFourTilesTest.renderCard(
+                List.of(new TrainingDay(SUNDAY, List.of(), List.of(withResult(event)))));
+        String race = raceBlock(card);
+
+        assertThat(race).contains("href=\"/programma?risultato=" + event.id() + "#gare\"");
+        assertThat(text(race))
+                .contains("Mezza di Verona 09:30 Gara")
+                .contains("Distanza 21,1 km")
+                .contains("Tempo 1:42:07")
+                .contains("Passo medio 4:50/km")
+                .contains("Zona FC Zona 4 · 168 bpm");
+        assertThat(race).as("nessun comando in coda: né condividi, né grafici, né la X")
+                .doesNotContain("session-share").doesNotContain("last-session-charts")
+                .doesNotContain("session-delete");
+    }
+
+    /** Senza risultato, una casella dice che manca: la riga ha la stessa forma, e porta al foglio. */
+    @Test
+    @DisplayName("la gara senza risultato ha una casella che dice che manca")
+    void aRaceWithoutAResult() {
+        LocaleContextHolder.setLocale(Locale.ITALIAN);
+        AthleteEventView event = half(EventKind.TEST, null);
+
+        String card = TheGymCardAlwaysHasFourTilesTest.renderCard(
+                List.of(new TrainingDay(SUNDAY, List.of(), List.of(new FinishedRace(event, null, null, null)))));
+
+        assertThat(text(raceBlock(card)))
+                .as("senza ora il tipo è il primo pezzo, senza il punto davanti")
+                .contains("Mezza di Verona Test")
+                .contains("Com'è andata? Da scrivere");
+    }
+
+    /**
+     * Il giorno della gara e della corsa: la gara prima, poi la corsa; e nella piega il giorno prima conta
+     * le attività, gara compresa, con la data corta sulla riga della gara.
+     */
+    @Test
+    @DisplayName("la gara viene prima della corsa del suo giorno, e la piega conta le attività")
+    void theRaceComesFirstAndTheFoldCountsIt() {
+        LocaleContextHolder.setLocale(Locale.ITALIAN);
+        AthleteEventView event = half(EventKind.RACE, LocalTime.of(9, 30));
+
+        String card = TheGymCardAlwaysHasFourTilesTest.renderCard(List.of(
+                new TrainingDay(SUNDAY.plusDays(2), List.of(run("2026-09-29T16:00:00Z")), List.of()),
+                new TrainingDay(SUNDAY, List.of(run("2026-09-27T07:31:00Z")), List.of(withResult(event)))));
+
+        String fold = card.substring(card.indexOf("<details class=\"last-session-more\""));
+        assertThat(text(fold)).contains("Domenica 27 settembre 2 attività");
+        assertThat(fold.indexOf("last-session-race"))
+                .as("la gara prima della corsa dello stesso giorno")
+                .isLessThan(fold.indexOf("session-delete"));
+        assertThat(text(raceBlock(fold))).contains("Mezza di Verona 27 set 09:30 Gara");
+    }
+
+    /**
+     * La gara e la sua corsa sono una riga (04/10: «bisogna che siano collegate»): condividi e grafici della
+     * corsa, la riga piccola dice da dove vengono le cifre, e le caselle che l'atleta non ha scritto le
+     * riempie l'orologio. La X no: la riga è una data segnata.
+     */
+    @Test
+    @DisplayName("la gara con la sua corsa: una riga, condividi e grafici della corsa, le cifre dell'orologio")
+    void aRaceWithItsRun() {
+        LocaleContextHolder.setLocale(Locale.ITALIAN);
+        AthleteEventView event = half(EventKind.RACE, LocalTime.of(9, 30));
+        LastSessionCard watch = run("2026-09-27T07:31:00Z");
+
+        String race = raceBlock(TheGymCardAlwaysHasFourTilesTest.renderCard(List.of(
+                new TrainingDay(SUNDAY, List.of(), List.of(new FinishedRace(event, null, 4, watch))))));
+
+        assertThat(race)
+                .contains("hx-get=\"/story/" + watch.activity().id() + "\"")
+                .contains("href=\"/activities/" + watch.activity().id() + "\"")
+                .contains("href=\"/programma?risultato=" + event.id() + "#gare\"")
+                .doesNotContain("session-delete");
+        assertThat(text(race))
+                .contains("Mezza di Verona 09:30 Gara Strava")
+                .contains("Distanza 6,0 km")
+                .contains("Tempo 28:59")
+                .contains("Passo medio 4:49/km")
+                .contains("Zona FC Zona 4 · 158 bpm")
+                .doesNotContain("Da scrivere");
+    }
+}

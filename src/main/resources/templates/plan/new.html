@@ -122,7 +122,7 @@
                    th:text="#{${'plan.noun.scanned.' + noun}}">Read from the photo: check the blocks and create it.</p>
                 <label class="plan-create-field plan-create-name">
                     <span class="plan-field-label" th:text="#{${'plan.noun.name.' + noun}}">Name</span>
-                    <input type="text" name="name" th:maxlength="${T(app.hybrx.dto.TextLimits).PLAN_NAME}" required
+                    <input type="text" name="name" th:maxlength="${T(app.myono.dto.TextLimits).PLAN_NAME}" required
                            autocomplete="off" th:value="${blocksTyped.name}"
                            th:attr="placeholder=#{plan.new.blocks.placeholder}, aria-label=#{${'plan.noun.name.' + noun}}">
                 </label>
@@ -319,7 +319,7 @@
                     <label class="gym-q gym-label" for="plan-new-times" th:text="#{plan.brief.times}">Times a week</label>
                     <select id="plan-new-times" name="gymTimes"
                             th:with="picked=${gymForm.gymTimes ?: '' + gymPage.times()}">
-                        <option th:each="times : ${#numbers.sequence(1, T(app.hybrx.dto.GymBrief).MOST_DAYS)}"
+                        <option th:each="times : ${#numbers.sequence(1, T(app.myono.dto.GymBrief).MOST_DAYS)}"
                                 th:value="${times}" th:selected="${'' + times == picked}"
                                 th:text="#{plan.brief.times.value(${times})}">3 volte</option>
                     </select>
@@ -446,7 +446,7 @@
                     <label class="gym-q gym-label" for="plan-new-preferences" th:text="#{plan.brief.preferences}">
                         Exercises you want or do not want</label>
                     <textarea id="plan-new-preferences" name="gymPreferences" rows="2"
-                              th:maxlength="${T(app.hybrx.dto.TextLimits).GYM_PREFERENCES}"
+                              th:maxlength="${T(app.myono.dto.TextLimits).GYM_PREFERENCES}"
                               th:placeholder="#{plan.brief.preferences.hint}"
                               th:text="${gymForm.gymPreferences}"></textarea>
                 </div>

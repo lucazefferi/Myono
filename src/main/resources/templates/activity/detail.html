@@ -154,9 +154,9 @@
 
                  Caselle di testo con la forma del server (EffectiveTimeForm): in una casella numerica
                  «5.0» passava il browser, e il server rispondeva 404. */-->
-            <th:block th:with="boxMax=${T(app.hybrx.dto.TextLimits).TIME_BOX},
-                               hoursForm=${T(app.hybrx.dto.EffectiveTimeForm).HOURS_PATTERN},
-                               sixtyForm=${T(app.hybrx.dto.EffectiveTimeForm).SIXTY_PATTERN},
+            <th:block th:with="boxMax=${T(app.myono.dto.TextLimits).TIME_BOX},
+                               hoursForm=${T(app.myono.dto.EffectiveTimeForm).HOURS_PATTERN},
+                               sixtyForm=${T(app.myono.dto.EffectiveTimeForm).SIXTY_PATTERN},
                                boxSays=#{activity.time.boxes}">
             <div class="record-hms">
                 <span th:replace="~{fragments/time-box :: formBox('hours', 'activity-time-h', #{unit.hours}, ${timeTyped != null} ? ${timeTyped.hours()} : ${activity.hoursPart()}, #{records.field.hours}, ${boxMax}, ${hoursForm}, ${boxSays})}"></span>

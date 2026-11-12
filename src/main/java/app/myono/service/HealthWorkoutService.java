@@ -1,0 +1,251 @@
+package app.myono.service;
+
+import app.myono.dto.ActivityLap;
+import app.myono.dto.AthleteProfile;
+import app.myono.dto.Cadence;
+import app.myono.dto.HealthWorkoutUpload;
+import app.myono.dto.HealthWorkoutWindow;
+import app.myono.dto.NewActivity;
+import app.myono.event.ActivityChangedEvent;
+import app.myono.repository.ActivityLapRepository;
+import app.myono.repository.HealthConsentRepository;
+import app.myono.event.ActivityImportedEvent;
+import app.myono.service.ActivityService.WriteDisposition;
+import app.myono.model.SportType;
+import java.time.Duration;
+import java.util.ArrayList;
+import java.util.HashSet;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import java.util.Set;
+import java.util.UUID;
+import org.springframework.context.ApplicationEventPublisher;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+/** Maps Apple/Google summaries onto the same provider-neutral contract used by FIT files. */
+@Service
+public class HealthWorkoutService {
+
+    /**
+     * Most summaries one athlete may keep from one phone provider.
+     *
+     * <p>Five thousand is about seven years of training twice a day: no athlete reaches it and no
+     * honest client can, because the read window is thirty days. It exists for the one that is not
+     * the app - the request limits bound a burst and say nothing about a history, and rows here are
+     * rows on the history page, in the dashboard's queries and in the coach's prompt.
+     */
+    static final long MAX_STORED_PER_PROVIDER = 5000;
+
+    /** Refusal an athlete can act on, rather than a validation failure that says "invalid data". */
+    public static class TooManyStored extends RuntimeException {
+        TooManyStored() {
+            super("Stored native workouts per provider exceeded");
+        }
+    }
+    private final ActivityService activities;
+    private final TrainingLoadCalculator trainingLoad;
+    private final UserService users;
+    private final ApplicationEventPublisher events;
+    private final HealthConsentRepository consents;
+    private final ActivityLapRepository laps;
+
+    public HealthWorkoutService(ActivityService activities, TrainingLoadCalculator trainingLoad,
+            UserService users, ApplicationEventPublisher events, HealthConsentRepository consents,
+            ActivityLapRepository laps) {
+        this.activities = activities;
+        this.trainingLoad = trainingLoad;
+        this.users = users;
+        this.events = events;
+        this.consents = consents;
+        this.laps = laps;
+    }
+
+    @Transactional
+    public int save(UUID userId, HealthWorkoutUpload upload, HealthWorkoutWindow window) {
+        var seen = new HashSet<String>();
+        for (var workout : upload.workouts()) {
+            validate(workout, window, seen);
+        }
+        // Spenti dalla pagina «I tuoi consensi» (23/10): niente si scrive, come per i passi.
+        if (consents.isOff(userId, app.myono.model.PhoneRead.WORKOUTS)) {
+            return 0;
+        }
+        // See HealthStepsService: the consent is the gate, taken before the provider's lock (D6). An
+        // erasure takes only the consent, first, and waits there for this upload to finish: it never holds
+        // anything this upload needs next, so the two cannot wait on each other.
+        if (!consents.readUnderConsent(userId, HealthConsentRepository.WORKOUTS,
+                java.time.Instant.now())) {
+            throw new NoHealthConsent();
+        }
+        activities.lockSource(userId, upload.provider());
+        if (activities.countFromSource(userId, upload.provider()) + upload.workouts().size()
+                > MAX_STORED_PER_PROVIDER) {
+            throw new TooManyStored();
+        }
+        var known = activities.alreadyObserved(userId, upload.provider(), seen);
+        AthleteProfile profile = users.getProfile(userId);
+        Map<UUID, List<ActivityLap>> lapsByWorkout = new LinkedHashMap<>();
+        for (var workout : upload.workouts()) {
+            NewActivity normalized = normalize(upload.provider(), workout, profile);
+            var before = known.get(workout.externalId());
+            if (before != null) {
+                // Gia' arrivato: il telefono rilegge sempre gli ultimi trenta giorni. Quello che porta
+                // di nuovo - la potenza letta con un permesso dato dopo - riempie i buchi, e il resto
+                // non si tocca (ActivityService.fillGaps).
+                if (activities.fillGaps(userId, before, normalized)) {
+                    events.publishEvent(new ActivityChangedEvent(userId, before.activityId()));
+                }
+                lapsOf(workout).ifPresent(laps -> lapsByWorkout.putIfAbsent(before.activityId(), laps));
+                continue;
+            }
+            var written = activities.createKnownNewWithResult(userId, normalized, workout.title());
+            if (written.disposition() == WriteDisposition.CREATED) {
+                events.publishEvent(new ActivityImportedEvent(userId, written.activityId()));
+            } else if (written.disposition() == WriteDisposition.MERGED) {
+                events.publishEvent(new ActivityChangedEvent(userId, written.activityId()));
+            }
+            // Anche per una seconda app dello stesso telefono, riunita all'allenamento: se lui non ne
+            // ha, i suoi lap sono quelli che ci sono (vince la prima fonte, e nel lotto la prima app).
+            lapsOf(workout).ifPresent(laps -> lapsByWorkout.putIfAbsent(written.activityId(), laps));
+        }
+        writeLaps(userId, upload.provider(), lapsByWorkout);
+        return upload.workouts().size();
+    }
+
+    /**
+     * I lap che il telefono ha mandato, sugli allenamenti che non ne hanno ancora.
+     *
+     * <p>Luca, 25/09: <i>«I lap servono assolutamente anche con healthkit e connect»</i>. Vince la
+     * prima fonte, come per il {@code .FIT}; e il telefono rilegge trenta giorni a ogni
+     * sincronizzazione, quindi chi li ha già si trova con una query sola per tutto il lotto, e non si
+     * prende un lucchetto per ognuno. Nessun totale della settimana li conta; l'evento dei giri lo ascolta solo chi riempie
+     * una seduta a blocchi unita all'allenamento ({@code WatchLaps}, 09/10).
+     */
+    private void writeLaps(UUID userId, String provider, Map<UUID, List<ActivityLap>> lapsByWorkout) {
+        if (lapsByWorkout.isEmpty()) {
+            return;
+        }
+        Set<UUID> already = laps.withLaps(userId, lapsByWorkout.keySet());
+        lapsByWorkout.forEach((activityId, workoutLaps) -> {
+            if (!already.contains(activityId) && laps.writeIfNone(userId, activityId, provider, workoutLaps) > 0) {
+                // Una seduta a blocchi unita a questo allenamento aspetta i suoi giri (WatchLaps, 09/10).
+                events.publishEvent(new app.myono.event.ActivityLapsWritten(userId, activityId));
+            }
+        });
+    }
+
+    private static Optional<List<ActivityLap>> lapsOf(HealthWorkoutUpload.Workout workout) {
+        if (workout.laps() == null || workout.laps().isEmpty()) {
+            return Optional.empty();
+        }
+        List<ActivityLap> laps = new ArrayList<>();
+        for (var lap : workout.laps()) {
+            // La validazione del corpo li esclude già; il tempo è un double, e un null qui sarebbe un 500.
+            if (lap != null && lap.elapsedSeconds() != null) {
+                laps.add(new ActivityLap(laps.size() + 1, lap.elapsedSeconds(), lap.distanceMeters()));
+            }
+        }
+        return Optional.of(laps);
+    }
+
+    /**
+     * Ogni osservazione arrivata da un telefono, di qualunque dei due provider.
+     *
+     * <p>Per provider non si poteva piu' chiedere: il comando e' uno solo, e il provider lo sa il
+     * ponte nativo - cioe' proprio quello che da un browser non c'e'. Chi apriva la pagina dal sito
+     * non aveva modo di cancellare niente, che e' il contrario di *"ritirare il consenso dev'essere
+     * facile quanto darlo"*. Nominarli tutti e due e' anche la risposta giusta a chi cambia
+     * telefono: le importazioni non sono la stessa cosa del telefono da cui sono venute.
+     *
+     * <p>Il consenso lo ritira {@link PhoneImports#eraseAll}, per primo e per tutti e tre gli ambiti, nella
+     * stessa transazione.
+     */
+    @Transactional
+    public void deleteAll(UUID userId) {
+        activities.deleteAllFromSource(userId, "HEALTHKIT");
+        activities.deleteAllFromSource(userId, "HEALTH_CONNECT");
+    }
+
+    private void validate(HealthWorkoutUpload.Workout workout, HealthWorkoutWindow window,
+            HashSet<String> seen) {
+        // Cominciato e finito dentro la finestra: *"devo prendere tutti gli allenamenti passati,
+        // ovviamente finiti. Quelli in corso verranno presi dopo"*.
+        //
+        // Quindi la fine dev'essere passata, e non e' una restrizione da togliere: un allenamento
+        // ancora in corso importato adesso entrerebbe con durata e distanza di meta' lavoro, e
+        // quella meta' andrebbe poi corretta. Arriva alla sincronizzazione successiva, intero. Il
+        // limite superiore sull'inizio e' esplicito perche' la regola si legga per intero qui,
+        // invece di dipendere dal fatto che una fine passata implica un inizio passato.
+        if (!seen.add(workout.externalId())
+                || workout.startTime().isBefore(window.start())
+                || workout.startTime().isAfter(window.end())
+                || workout.endTime().isAfter(window.end())
+                || !workout.endTime().isAfter(workout.startTime())) {
+            throw new IllegalArgumentException("Invalid health workout window");
+        }
+        long elapsed = Duration.between(workout.startTime(), workout.endTime()).toSeconds();
+        if (elapsed < 1 || elapsed > 604800
+                || workout.movingTimeSeconds() != null && workout.movingTimeSeconds() > elapsed
+                || workout.averageHeartRate() != null && workout.maxHeartRate() != null
+                        && workout.averageHeartRate() > workout.maxHeartRate()
+                || workout.averagePowerWatts() != null && workout.maxPowerWatts() != null
+                        && workout.averagePowerWatts() > workout.maxPowerWatts()
+                || lapSeconds(workout) > elapsed + 1) {
+            throw new IllegalArgumentException("Contradictory health workout metrics");
+        }
+    }
+
+    /**
+     * Quanto durano i lap, tutti insieme: non più dell'allenamento, con un secondo per gli
+     * arrotondamenti. La pagina toglie i lap che non tornano prima di mandarli ({@code health-sync.js}).
+     */
+    private static double lapSeconds(HealthWorkoutUpload.Workout workout) {
+        return workout.laps() == null ? 0 : workout.laps().stream()
+                .filter(lap -> lap != null && lap.elapsedSeconds() != null)
+                .mapToDouble(HealthWorkoutUpload.Lap::elapsedSeconds).sum();
+    }
+
+    private NewActivity normalize(String provider, HealthWorkoutUpload.Workout workout,
+            AthleteProfile profile) {
+        SportType sport = SportType.normalize(workout.sportType());
+        int elapsed = Math.toIntExact(
+                Duration.between(workout.startTime(), workout.endTime()).toSeconds());
+        int durationForPace = workout.movingTimeSeconds() == null
+                ? elapsed : workout.movingTimeSeconds();
+        Double pace = workout.distanceMeters() == null ? null
+                : durationForPace / (workout.distanceMeters() / 1000d);
+        // Il telefono conta i passi di tutti e due i piedi; la colonna, come Strava e i file, per gamba.
+        Double perLeg = Cadence.asStored(sport, workout.averageCadenceSpm());
+        Integer cadence = perLeg == null ? null : (int) Math.round(perLeg);
+        Integer maxHr = profile.effectiveMaxHr();
+        if (maxHr == null || workout.maxHeartRate() != null && workout.maxHeartRate() > maxHr) {
+            maxHr = workout.maxHeartRate();
+        }
+        int loadDuration = workout.movingTimeSeconds() == null
+                ? elapsed : workout.movingTimeSeconds();
+        Double load = trainingLoad.calculate(
+                loadDuration, workout.averageHeartRate(), maxHr, null);
+        return new NewActivity(workout.startTime(), sport.id(), elapsed,
+                workout.movingTimeSeconds(), workout.distanceMeters(), workout.averageHeartRate(),
+                workout.maxHeartRate(), pace, workout.averagePowerWatts(), workout.maxPowerWatts(),
+                cadence, workout.elevationGainMeters(), totalKcal(workout, elapsed, profile), load,
+                workout.externalId(), provider);
+    }
+
+    /**
+     * Le calorie del telefono come le salva questa applicazione: totali.
+     *
+     * <p>Tutti e due i telefoni mandano calorie ATTIVE - Health Connect le legge da
+     * {@code ActiveCaloriesBurnedRecord}, HealthKit dal {@code totalEnergyBurned} dell'allenamento,
+     * che per Apple e' energia attiva. La colonna vuol dire totale, attive piu' il riposo dei minuti,
+     * come la scrive un orologio e come la scrive una seduta fatta qui (RestingMetabolism); salvate
+     * come arrivavano, il monitor ne toglieva il riposo una seconda volta. Scan S-070.
+     */
+    private static Integer totalKcal(HealthWorkoutUpload.Workout workout, int elapsedSeconds,
+            AthleteProfile profile) {
+        return RestingMetabolism.totalKcal(workout.calories(), elapsedSeconds, profile);
+    }
+}

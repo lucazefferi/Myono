@@ -89,7 +89,7 @@
               vedono; con lo script il menu vuoto si toglie e il «+» ne aggiunge uno dallo stampo.
             */-->
             <div class="plan-part plan-mix" data-plan-mix
-                 th:with="mixable=${T(app.hybrx.dto.DisciplineMix).MIXABLE}">
+                 th:with="mixable=${T(app.myono.dto.DisciplineMix).MIXABLE}">
                 <div class="plan-mix-other" th:each="other : ${draft.otherMenus()}" data-mix-other>
                     <select name="altra" data-mix-sport th:attr="aria-label=#{trainingPlan.form.mix.other}">
                         <option value="" th:text="#{trainingPlan.form.choose}">Choose</option>
@@ -123,7 +123,7 @@
             <div class="plan-part" data-plan-other-sport>
                 <label for="plan-sport" th:text="#{trainingPlan.form.sport.name}">Which other sport</label>
                 <input type="text" id="plan-sport" name="sport" th:value="${draft.sport()}"
-                       th:maxlength="${T(app.hybrx.dto.TextLimits).TRAINING_PLAN_SPORT}"
+                       th:maxlength="${T(app.myono.dto.TextLimits).TRAINING_PLAN_SPORT}"
                        th:placeholder="#{trainingPlan.form.sport.hint}">
             </div>
         </div>
@@ -151,7 +151,7 @@
             <th:block th:unless="${raceFixed}">
                 <label for="plan-race-name" th:text="#{trainingPlan.form.raceName}">Race name</label>
                 <input type="text" id="plan-race-name" name="nomeGara" th:value="${draft.raceName()}"
-                       th:maxlength="${T(app.hybrx.dto.TextLimits).EVENT_TITLE}"
+                       th:maxlength="${T(app.myono.dto.TextLimits).EVENT_TITLE}"
                        th:placeholder="#{trainingPlan.form.raceName.hint}">
             </th:block>
         </div>
@@ -165,7 +165,7 @@
         */-->
         <label for="plan-title" th:text="#{trainingPlan.form.title}">Plan name (optional)</label>
         <input type="text" id="plan-title" name="titolo" th:value="${draft.title()}"
-               th:maxlength="${T(app.hybrx.dto.TextLimits).TRAINING_PLAN_TITLE}"
+               th:maxlength="${T(app.myono.dto.TextLimits).TRAINING_PLAN_TITLE}"
                th:placeholder="#{trainingPlan.form.title.hint}">
         <p class="programme-help" data-plan-for="RACE" th:text="#{trainingPlan.form.title.help.race}">
             The name the plan takes, independent of the race name.
@@ -222,7 +222,7 @@
             </fieldset>
             <label for="plan-weeks" th:text="#{trainingPlan.form.weeks(${mostWeeks})}">Weeks (1 to 52)</label>
             <input type="text" id="plan-weeks" name="settimane" inputmode="numeric"
-                   th:maxlength="${T(app.hybrx.dto.TextLimits).WHOLE_COUNT}"
+                   th:maxlength="${T(app.myono.dto.TextLimits).WHOLE_COUNT}"
                    th:value="${draft.weeks()}">
             <label for="plan-until" th:text="#{trainingPlan.form.until}">Until</label>
             <input type="date" id="plan-until" name="fine" th:value="${draft.until()}">
@@ -254,9 +254,9 @@
               quelle delle discipline scelte.
             */-->
             <div class="plan-mix-days" data-mix-days
-                 th:with="mixable=${T(app.hybrx.dto.DisciplineMix).MIXABLE},
-                          most=${T(app.hybrx.dto.DisciplineMix).MOST_PER_DISCIPLINE},
-                          mostInAWeek=${T(app.hybrx.dto.DisciplineMix).MOST_IN_A_WEEK}">
+                 th:with="mixable=${T(app.myono.dto.DisciplineMix).MIXABLE},
+                          most=${T(app.myono.dto.DisciplineMix).MOST_PER_DISCIPLINE},
+                          mostInAWeek=${T(app.myono.dto.DisciplineMix).MOST_IN_A_WEEK}">
                 <fieldset class="programme-days-choice" th:each="one : ${mixable}" th:attr="data-mix-row=${one.name()}"
                           th:with="sportName=${#messages.msg('sport.' + one.name().toLowerCase())}">
                     <legend th:text="#{trainingPlan.form.mix.days(${sportName})}">Running, how many days a week?</legend>
@@ -369,7 +369,7 @@
             <label for="plan-note" th:text="#{trainingPlan.form.note}">Anything else for the plan? (optional)</label>
             <span class="replan-field plan-note-field">
                 <textarea id="plan-note" name="nota" rows="3"
-                          th:maxlength="${T(app.hybrx.dto.TextLimits).PLAN_NOTE}"
+                          th:maxlength="${T(app.myono.dto.TextLimits).PLAN_NOTE}"
                           th:attr="placeholder=#{trainingPlan.form.note.placeholder}" th:text="${draft.note()}"></textarea>
                 <button type="button" class="replan-mic" data-dictate hidden
                         th:attr="aria-label=#{replan.dictate},data-listening-label=#{replan.dictateStop}">
@@ -397,11 +397,11 @@
                 <label for="plan-pace-min" th:text="#{programme.setup.pace}">Flat 1 km pace</label>
                 <div class="programme-pace">
                     <input type="text" id="plan-pace-min" name="paceMin" inputmode="numeric" placeholder="4"
-                           th:maxlength="${T(app.hybrx.dto.TextLimits).TIME_BOX}"
+                           th:maxlength="${T(app.myono.dto.TextLimits).TIME_BOX}"
                            th:value="${draft.paceMin()}" th:attr="aria-label=#{programme.setup.pace.min}">
                     <span class="programme-pace-sep" aria-hidden="true">:</span>
                     <input type="text" id="plan-pace-sec" name="paceSec" inputmode="numeric" placeholder="45"
-                           th:maxlength="${T(app.hybrx.dto.TextLimits).TIME_BOX}"
+                           th:maxlength="${T(app.myono.dto.TextLimits).TIME_BOX}"
                            th:value="${draft.paceSec()}" th:attr="aria-label=#{programme.setup.pace.sec}">
                 </div>
                 <p class="programme-help" th:text="#{programme.setup.pace.help}">What you can run one flat kilometre in.</p>
@@ -423,7 +423,7 @@
                 <p class="programme-help" th:text="#{programme.setup.baseline.help}">So week one is not a jump.</p>
                 <input type="text" id="plan-baseline" name="baselineKm" inputmode="decimal"
                        th:value="${draft.baselineKm()}"
-                       th:maxlength="${T(app.hybrx.dto.TextLimits).BASELINE_KM}"
+                       th:maxlength="${T(app.myono.dto.TextLimits).BASELINE_KM}"
                        th:placeholder="#{programme.setup.baseline.hint}">
             </div>
         </div>

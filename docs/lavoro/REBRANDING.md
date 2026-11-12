@@ -11,6 +11,14 @@ nei colori della tavolozza, le icone del sito e dell'app, una favicon per tavolo
 versione 2 da rifirmare. Restano: i nomi interni (§3.2, voluti), il dominio e le email (§4, li sistemano Luca e Davide), la
 vetrina (rosa e ciano fissi: la landing nuova, unita al rebranding il 09/11, DECISIONI 2026-11-08 (9)), una «myono» a pennello per la cartolina (poi), una nuova build dell'app
 nativa.
+
+**Stato al 12/11: si rinominano anche i nomi interni** (Luca: *«voglio cambiare tutto quello che non intacca la build su
+testflight»*, e *«una build la possiamo anche fare basta che non devo rifare i certificati per ora»*). La §3.2 consigliava
+di lasciarli: da oggi vale la sua colonna «Stato», e resta com'è solo il *bundle id* `app.hybrx.mobile`, perché cambiarlo
+vuol dire un'app nuova e certificati nuovi (DECISIONI 2026-11-12 (1)). Fatti il 12/11: il pacchetto Java (`app.myono`,
+`MyonoApplication`, `pom.xml`) e la notifica Android della corsa, che diceva ancora «Hybrx · Corsa in corso». Il dominio
+`www.myono.it` è già agganciato al servizio su Railway accanto a `www.hybrx.it` (letto da Railway il 12/11); nel codice
+l'indirizzo pubblico è ancora `www.hybrx.it`.
 Quello che segue è il piano com'era scritto il 04/11, e serve per i passi che mancano. Il perché del cambio: Hybrx ha problemi di SEO e tanti progetti simili (Luca, 03/11), e assomiglia al marchio HYROX
 (`COMUNICAZIONE.md`, «Da decidere: il nome»). I conteggi della §3 sono del 04/11: chi riprende il lavoro li rifà con `git grep -i hybrx`.
 
@@ -63,13 +71,31 @@ resta il disegno minuscolo.
 | `messages.properties`, `messages_it.properties` | circa 155 righe per lingua | il coach si chiama «Hybrx»: «Chiedi a Hybrx», «Hybrx sta scrivendo…», «Hybrx ti suggerisce…». Va deciso se il coach prende il nome nuovo o diventa «il coach» |
 | 52 template in `templates/` | titoli delle pagine, `aria-label`, landing, onboarding, `fragments/brand.html` (il marchio della barra) | la landing nuova è unita al rebranding dal 09/11 (DECISIONI 2026-11-08 (9)): usa i pezzi dell'app, `brand :: mark`, la favicon rosa `favicon-myono-pink-32.png`, `icon-myono-192.png`, il passo «Installa Myono» del frammento comune e `footer.copyright`; i suoi doppioni (il logo, le due favicon, `brand :: myono`, `install.appName`, `landing.footer.copyright`) sono usciti |
 | Informative e termini | `templates/legal/privacy-policy-it.html` e `-en`, `terms-it.html` e `-en` | il nome del servizio compare nel testo. Chi cambia il testo alza `UserAccount.POLICY_VERSION` (oggi 1.25). Chi ha già accettato non deve riaccettare: la versione si registra, non si richiede di nuovo. Ma un avviso agli iscritti va mandato (§4 passo 6). I segnaposto del titolare restano |
-| I prompt del modello | `CoachPrompt`, `DashboardCommentService`, `GymCoachPrompt`, `MorningCheck`, `SecureCoachPrompt` | dicono *«You are Hybrx»*. `SecureCoachPrompt` decide chi dice di essere il modello quando gli si chiede. I blocchi hanno un'impronta e delle prove (`src/main/java/app/hybrx/service/CLAUDE.md`) |
+| I prompt del modello | `CoachPrompt`, `DashboardCommentService`, `GymCoachPrompt`, `MorningCheck`, `SecureCoachPrompt` | dicono *«You are Hybrx»*. `SecureCoachPrompt` decide chi dice di essere il modello quando gli si chiede. I blocchi hanno un'impronta e delle prove (`src/main/java/app/myono/service/CLAUDE.md`) |
 | Il marchio grafico | `static/img/`: `hybrx-logo.svg`, `hybrx-mark-*.png`, `hybrx-story-*.png`, `icon-anello-192/512/maskable-512.png`, `favicon-anello-32.png`, `apple-touch-icon-anello.png`; `static/favicon.ico`; `static/manifest.json` (`name`, `short_name`) | le storie da condividere hanno in fondo `hybrx.it` (`story.foot.brand`, `story.js`) |
 | L'app iOS e Android | `mobile/capacitor.config.json` e `mobile/scripts/configure.mjs` (`appName`, la pagina offline); `mobile/scripts/prepare.mjs` (i testi dei permessi, in italiano e in inglese: Salute, fotocamera, microfono, dettatura, posizione); `mobile/assets/` (`AppIcon-1024.png`, `android-icons/`), costruite da `tools/build-icons.py` | i testi dei permessi li legge chi revisiona l'app su Apple: il nome deve essere quello dell'app |
 | Il dominio e gli indirizzi | `hybrx.it` in `application-prod.properties` (`app.public-base-url`), in `capacitor.config.json` (`server.url` e l'`origin` del plugin della salute), in `.github/workflows/ci.yml` e `mobile.yml` (`HYBRX_APP_URL`); `info@hybrx.it` in `SupportContactAdvice` e `application.properties` (`PRIVACY_EMAIL`) | §4 passo 3: il server risponde su tutti e due i domini finché le app vecchie esistono |
 | Le prove | le prove che controllano un testo con il nome | cambiano con il testo, nello stesso commit |
 
-### 3.2 Quello che non si vede: consiglio di lasciarlo
+### 3.2 Quello che non si vede: dal 12/11 si rinomina, tranne il bundle id
+
+> **[12/11]** Il titolo era «consiglio di lasciarlo». Luca ha deciso di rinominare tutto quello che non chiede un'app nuova
+> su TestFlight. La colonna di destra dice perché ogni nome era stato lasciato, cioè cosa costa cambiarlo: resta vera, ed è
+> il motivo per cui tre di questi nomi si cambiano accettando anche il vecchio. Tre cose la build già installata le porta
+> scritte dentro, e il server deve continuare a riconoscerle finché esistono build vecchie: l'indirizzo `www.hybrx.it`, il
+> marcatore `HybrxApp/1`, il nome del plugin `HybrxHealth`.
+>
+> | Nome | Stato al 12/11 |
+> |---|---|
+> | pacchetto Java, `HybrxApplication`, `pom.xml` | **fatto**: `app.myono`, `MyonoApplication`, `app.myono:myono` |
+> | nomi di classi, metodi, chiavi dei testi, funzioni JavaScript con «hybrx» | da fare |
+> | la colonna `hybrx_wrote`, gli slug `hybrx_*` del catalogo esercizi | da fare, con una migrazione: sono dati |
+> | cookie `hybrx-remember`, chiavi del browser | da fare, accettando anche il nome vecchio |
+> | marcatore `HybrxApp/1`, plugin `HybrxHealth` | da fare, accettando anche il nome vecchio; chiede una build nuova |
+> | *namespace* `app.hybrx.health`, `@hybrx/health` | da fare; chiede una build nuova |
+> | variabili `HYBRX_*` dei workflow | da fare; i segreti li ricrea Luca con gli stessi file, GitHub non li rinomina |
+> | progetto e servizio Railway «Hybrx», nome del database | da fare, con il via di Luca voce per voce |
+> | *bundle id* e `applicationId` `app.hybrx.mobile` | **resta** |
 
 | Cosa | Perché lasciarlo |
 |---|---|

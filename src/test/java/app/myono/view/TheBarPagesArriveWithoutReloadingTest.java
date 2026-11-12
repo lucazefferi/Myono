@@ -1,0 +1,248 @@
+package app.myono.view;
+
+import static org.assertj.core.api.Assertions.assertThat;
+
+import java.io.IOException;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
+
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
+
+/**
+ * Home, Calendario e Chat si passano dall'una all'altra senza ricaricare la pagina.
+ *
+ * <p><b>Chiesto così</b> (Luca, 01/10): <i>«quando si sposta ricarica la pagina, NO! Animazione fluida
+ * senza ricaricamenti della pagina»</i>. {@code app.js} chiede la pagina nuova intera e ne sostituisce
+ * il {@code <main>}; i moduli che preparano il contenuto si rifanno con {@code hybrxPagina}. Le cose
+ * che lo tengono in piedi stanno in tre file diversi, e si rompono senza che niente si veda: una pagina
+ * nuova nella barra che lo script non conosce torna a ricaricare, uno script nuovo dentro a una delle
+ * tre pagine si caricherebbe due volte, un modulo che usa {@code hybrxPagina} prima che esista ferma
+ * tutto il file. Questa prova le tiene in passo; il comportamento l'ha visto il browser (01/10, sulle
+ * pagine vere: zero caricamenti in due giri, trascinamento, condivisione e check-up funzionanti).
+ */
+class TheBarPagesArriveWithoutReloadingTest {
+
+    private static final Path JS = Path.of("src/main/resources/static/js/app.js");
+    private static final Path STORY = Path.of("src/main/resources/static/js/story.js");
+    private static final Path HEALTH = Path.of("src/main/resources/static/js/health-sync.js");
+    private static final Path LAYOUT = Path.of("src/main/resources/templates/layout.html");
+    private static final List<Path> PAGINE = List.of(
+            Path.of("src/main/resources/templates/dashboard/index.html"),
+            Path.of("src/main/resources/templates/training/planned.html"),
+            Path.of("src/main/resources/templates/chat/index.html"));
+
+    private static String read(Path path) throws IOException {
+        return Files.readString(path, StandardCharsets.UTF_8);
+    }
+
+    private static String withoutCodeComments(String source) {
+        return source
+                .replaceAll("(?s)/\\*.*?\\*/", "")
+                .replaceAll("(?m)^\\s*//[^\n]*", "");
+    }
+
+    private static String withoutMarkupComments(String template) {
+        return template.replaceAll("(?s)<!--.*?-->", "");
+    }
+
+    @Test
+    @DisplayName("le pagine che lo script passa senza ricaricare sono quelle delle icone della barra")
+    void theScriptKnowsTheBarsPages() throws IOException {
+        String js = withoutCodeComments(read(JS));
+        Matcher elenco = Pattern.compile("var PAGINE = \\[([^\\]]*)\\];").matcher(js);
+        assertThat(elenco.find()).as("l'elenco delle pagine e' scritto nello script").isTrue();
+
+        String barra = withoutMarkupComments(read(LAYOUT));
+        barra = barra.substring(barra.indexOf("<nav class=\"bottom-bar\""), barra.indexOf("</nav>",
+                barra.indexOf("<nav class=\"bottom-bar\"")));
+        Matcher icona = Pattern.compile("<a class=\"bar-icon\" th:href=\"@\\{([^}]+)\\}\"").matcher(barra);
+        List<String> icone = new ArrayList<>();
+        while (icona.find()) {
+            icone.add("'" + icona.group(1) + "'");
+        }
+        assertThat(icone).as("le icone della barra").isNotEmpty();
+        assertThat(elenco.group(1).split(",\\s*"))
+                .as("una pagina della barra che lo script non conosce torna a ricaricare")
+                .containsExactlyInAnyOrderElementsOf(icone);
+    }
+
+    @Test
+    @DisplayName("dentro alle tre pagine c'e' solo uno script che si sa caricare una volta, o la pagina intera")
+    void theScriptsInsideTheThreePagesAreKnown() throws IOException {
+        String js = withoutCodeComments(read(JS));
+        for (Path pagina : PAGINE) {
+            String html = withoutMarkupComments(read(pagina));
+            Matcher script = Pattern.compile("<script[^>]*th:src=\"@\\{([^}]+)\\}\"").matcher(html);
+            while (script.find()) {
+                String src = script.group(1);
+                assertThat(js)
+                        .as(pagina + " carica " + src + ": va in SCRIPT_NOTI, e deve sapersi caricare una volta"
+                                + " sola come story.js, o la pagina nuova lo caricherebbe due volte")
+                        .containsPattern("var SCRIPT_NOTI = \\[[^\\]]*'" + Pattern.quote(src) + "'");
+            }
+        }
+        // Nell'app la Home ha la lettura della salute, e fino al 04/11 la sua pagina si caricava intera: ogni tocco della
+        // barra da o verso la Home era una schermata nera (Luca: «ricarica sempre la pagina con una schermata nera in
+        // mezzo»). Ora si rifà sulla Home nuova: il cambio la richiama, e lei si aggancia una volta per contenitore.
+        assertThat(js).as("il cambio di pagina non esclude piu' la Home dell'app").doesNotContain("data-health-sync-root");
+        assertThat(js).as("e richiama la lettura sulla Home nuova").contains("window.hybrxHealthSync()");
+        String salute = withoutCodeComments(read(HEALTH));
+        assertThat(salute).as("health-sync.js si rifa' su un contenitore nuovo").contains("root.hybrxHealthSync = start;")
+                .contains("card.dataset.initialised = 'true';")
+                .as("un ascolto solo del ritorno in primo piano, per il contenitore di adesso")
+                .containsOnlyOnce("addEventListener('visibilitychange'");
+        assertThat(withoutCodeComments(read(STORY)))
+                .as("story.js si aggancia una volta sola per documento")
+                .contains("window.hybrxStoria")
+                .contains("slot = event.target;");
+    }
+
+    /**
+     * Dopo la lettura di Salute all'apertura la Home si ridisegna da sola (07/11, Luca: <i>«se no adesso bisogna [...]
+     * refreshare l'app per vedere i dati aggiornati»</i>): i passi arrivavano al server e la Home restava quella di prima.
+     * Il comportamento l'ha visto il browser, con un finto ponte di Salute (una sola apertura, la Home con i passi nuovi; e
+     * con un campo aperto aspetta che si chiuda); qui si tiene il legame fra i due file.
+     */
+    @Test
+    @DisplayName("la lettura all'apertura ridisegna la pagina dov'e', mai sopra a un lavoro e mai dal bottone")
+    void theHomeShowsWhatHealthBrought() throws IOException {
+        String salute = withoutCodeComments(read(HEALTH));
+        assertThat(salute).as("solo la lettura automatica che ha portato qualcosa chiede di ridisegnare")
+                .containsPattern("if \\(automatic && \\(days\\.length \\|\\| nights\\)"
+                        + " && typeof root\\.hybrxRidisegnaQui === 'function'\\) \\{\\s*root\\.hybrxRidisegnaQui\\(\\);");
+        // I passi e il sonno ridisegnano la Home prima della lettura lunga degli allenamenti (09/11, «La home non è aggiornata»).
+        assertThat(salute.indexOf("root.hybrxRidisegnaQui();")).as("il primo ridisegno viene prima degli allenamenti")
+                .isLessThan(salute.indexOf("native.readWorkouts("));
+        assertThat(salute).as("e una Home aperta rilegge da sola, anche al ritorno dall'app")
+                .contains("root.setInterval(function () { if (awake) awake(); }, POLL_MS)")
+                .contains("addEventListener('resume'");
+        String js = withoutCodeComments(read(JS));
+        int da = js.indexOf("window.hybrxRidisegnaQui = function");
+        assertThat(da).as("app.js sa ridisegnare la pagina dov'e'").isPositive();
+        String ridisegna = js.substring(da, js.indexOf("prova();\n  };", da));
+        assertThat(ridisegna).as("sul posto, senza animazione e con la vista dov'era").contains("scambia(doc, indirizzo, false, true);")
+                .as("e le pagine preparate prima della lettura si buttano").contains("dimentica();")
+                .as("mai sopra a un foglio, un campo o una richiesta in volo: lo stesso controllo del tiro per ricaricare")
+                .contains("window.hybrxLavoroInCorso()")
+                .as("e mai una pagina intera al posto di chi sta leggendo").doesNotContain("interaPagina(");
+        assertThat(js).contains("window.hybrxLavoroInCorso = lavoroInCorso;");
+    }
+
+    @Test
+    @DisplayName("hybrxPagina esiste prima che un modulo lo usi, e la barra e' fuori dallo scambio")
+    void thePageRegistryComesFirst() throws IOException {
+        String js = withoutCodeComments(read(JS));
+        int definito = js.indexOf("window.hybrxPagina = (function");
+        assertThat(definito).as("il registro delle pagine").isNotNegative();
+        int primoUso = js.indexOf("window.hybrxPagina.quando(");
+        assertThat(primoUso).as("qualcuno lo usa").isPositive();
+        assertThat(definito).as("definito prima del primo uso, o app.js si ferma li'").isLessThan(primoUso);
+        assertThat(js)
+                .as("si scambia il <main>, mai la barra")
+                .contains("var nuovo = doc.querySelector('main.app-shell');")
+                .doesNotContain("bar.replaceWith(")
+                .doesNotContain("bottom-bar').replaceWith(");
+        assertThat(js)
+                .as("un rinvio del server (la sessione scaduta) e ogni dubbio portano alla pagina intera")
+                .contains("risposta.redirected")
+                .contains("interaPagina(destinazione.href)");
+    }
+
+    /**
+     * Il gettone dei moduli viaggia con la pagina nuova (06/10).
+     *
+     * <p>HTMX manda il gettone nell'intestazione, letto dalle due righe {@code meta} della testata, e lo scambio
+     * sostituiva il {@code <main>} e non la testata. Dopo il rilascio delle 09:01 la prima richiesta della chat ha
+     * aperto una sessione nuova (il «ricordami») con il suo gettone, e la testata mandava ancora quello della sessione
+     * di prima: ogni invio un 403, e Luca: <i>«appare per un istante "Hybrx sta scrivendo" ma poi il mio messaggio non
+     * viene inviato»</i>. Sui due lati: le righe che il guscio scrive sono quelle che lo scambio copia. Il giro intero
+     * l'ha visto Chromium (la home con un gettone, la chat con un altro, l'invio con quello della chat; con lo script
+     * di prima partiva quello della home).
+     */
+    @Test
+    @DisplayName("lo scambio porta nella testata il gettone della pagina nuova, quello che HTMX manda")
+    void theFormTokenComesWithTheNewPage() throws IOException {
+        String layout = withoutMarkupComments(read(LAYOUT));
+        assertThat(layout)
+                .contains("<meta name=\"_csrf\" th:content=\"${_csrf?.token}\">")
+                .contains("<meta name=\"_csrf_header\" th:content=\"${_csrf?.headerName}\">");
+
+        String js = withoutCodeComments(read(JS));
+        int inizio = js.indexOf("function scambia(");
+        assertThat(inizio).as("lo scambio").isPositive();
+        String scambia = js.substring(inizio, js.indexOf("\n  function ", inizio + 1));
+        assertThat(scambia)
+                .as("le due righe della testata, dalla pagina nuova")
+                .contains("['_csrf', '_csrf_header'].forEach(")
+                .contains("doc.querySelector('meta[name=\"' + nome + '\"]')")
+                .as("sul posto: la scelta del colore tiene l'elemento")
+                .contains("mio.setAttribute('content',");
+        assertThat(js)
+                .as("ed e' da li' che HTMX lo legge")
+                .contains("document.querySelector('meta[name=\"_csrf\"]')");
+    }
+
+    /**
+     * <b>L'icona della pagina dove si è riporta in cima, anche nell'app</b> (04/11, Luca, con la Home cerchiata: «premendo
+     * tasto home deve riportare alla schermata iniziale di intestazione app»). Il ritorno in cima stava dopo {@code qui()}, che
+     * è falso dove c'è la lettura della salute - la Home dell'app: il tocco ricaricava la pagina e il modulo che la rimette
+     * dov'era la rimetteva allo stesso punto. Provato nel browser con l'elemento della salute: da 1600 a 0 senza ricaricare,
+     * e con lo script di prima ricaricata a 1751.
+     */
+    @Test
+    @DisplayName("la stessa pagina torna in cima prima di ogni condizione del cambio pagina")
+    void theSamePageGoesBackToTheTop() throws IOException {
+        String js = withoutCodeComments(read(JS));
+        int handler = js.indexOf("var link = event.target.closest && event.target.closest('.bottom-bar a[href]');\n    if (!link) return;");
+        assertThat(handler).as("il click sulla barra").isNotNegative();
+        int top = js.indexOf("window.scrollTo({ top: 0, left: 0, behavior: 'smooth' });", handler);
+        int here = js.indexOf("if (!conGuscio()) return;", handler);
+        assertThat(top).isNotNegative();
+        assertThat(here).as("e la condizione del guscio viene dopo").isGreaterThan(top);
+    }
+
+    /**
+     * <b>Il cambio dalla barra il più immediato possibile</b> (09/11, Luca: «Il passaggio alle altre schede da barra rapida
+     * è lento, deve essere il più possibile immediato»). Misurato sul banco, telefono simulato (processore quattro volte più
+     * lento, 150 ms di rete), dito vero via CDP, dal dito alzato al primo fotogramma con il contenuto nuovo:
+     * Home→Calendario con la pagina pronta da 517 a 187 ms; dopo 35 secondi e un tocco sulla pagina da 975 a 266; da
+     * Alimentazione e dallo Storico niente più pagina intera, 380-510 ms. Il comportamento l'ha visto il browser; qui i
+     * quattro pezzi che lo fanno, che si tolgono senza che niente vada rosso: la pagina pronta già letta, lo scambio che
+     * disegna prima di avviare, le pagine pronte rinfrescate dal tocco, e la barra che scambia da ogni pagina con il guscio.
+     */
+    @Test
+    @DisplayName("la pagina pronta e' gia' letta, si disegna prima di avviare, resta fresca col tocco e arriva da ogni pagina")
+    void theBarSwitchIsImmediate() throws IOException {
+        String js = withoutCodeComments(read(JS));
+        assertThat(js).as("l'HTML preparato si legge a telefono fermo, e il tocco usa quello letto")
+                .contains("una.doc = leggi(arrivato);")
+                .contains("preparata.doc ? Promise.resolve(preparata.doc) : preparata.testo.then(leggi)");
+        int scambia = js.indexOf("function scambia(");
+        int sostituito = js.indexOf("vecchio.replaceWith(arrivato);", scambia);
+        int avvio = js.indexOf("var avvia = function () {", scambia);
+        int process = js.indexOf("window.htmx.process(arrivato);", scambia);
+        int moduli = js.indexOf("window.hybrxPagina.avvia(arrivato);", scambia);
+        int dopo = js.indexOf("dopoIlDisegno(avvia);", scambia);
+        assertThat(sostituito).as("il contenuto nuovo al suo posto").isPositive();
+        assertThat(avvio).as("htmx e i moduli in una funzione che parte dopo").isGreaterThan(sostituito);
+        assertThat(process).isGreaterThan(avvio).isLessThan(dopo);
+        assertThat(moduli).isGreaterThan(avvio).isLessThan(dopo);
+        assertThat(js.substring(scambia, dopo)).as("spostato, non copiato")
+                .contains("var arrivato = document.adoptNode(nuovo);")
+                .doesNotContain("document.importNode(nuovo, true)");
+        assertThat(js).as("dopo il disegno, e anche a pagina nascosta")
+                .contains("window.requestAnimationFrame(function () { window.setTimeout(una, 0); });")
+                .contains("window.setTimeout(una, 100);");
+        assertThat(js).as("un tocco fuori dalla barra rinfresca le pagine scadute, al piu' una volta ogni VALIDITA")
+                .containsPattern("if \\(link && conGuscio\\(\\)\\) prepara\\(link\\.getAttribute\\('href'\\)\\);\\s*else rinfresca\\(\\);")
+                .contains("if (Date.now() - ultimoGiro >= VALIDITA) preparaLeAltre();");
+        assertThat(js).as("e la barra scambia da ogni pagina con il guscio, non solo dalle tre")
+                .contains("return !!document.querySelector('main.app-shell');");
+    }
+}

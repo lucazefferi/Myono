@@ -167,20 +167,20 @@
                     Write a name.</p>
                 <label class="lab-review-title"><span th:text="#{labs.check.reportName}">Name</span>
                     <input type="text" name="name" required th:value="${typed != null} ? ${typed[0]} : ${head.name()}"
-                           th:maxlength="${T(app.hybrx.dto.TextLimits).LAB_REPORT_NAME}"></label>
+                           th:maxlength="${T(app.myono.dto.TextLimits).LAB_REPORT_NAME}"></label>
                 <div class="lab-review-meta">
                     <label><span th:text="#{labs.check.date}">Date of the sample</span>
                         <input type="date" name="takenOn" required th:value="${day}" th:max="${labToday}"></label>
                     <label><span th:text="#{labs.check.lab}">Laboratory</span>
                         <input type="text" name="lab" th:value="${typed != null} ? ${typed[2]} : ${head.lab()}"
-                               th:maxlength="${T(app.hybrx.dto.TextLimits).LAB_PLACE}"></label>
+                               th:maxlength="${T(app.myono.dto.TextLimits).LAB_PLACE}"></label>
                 </div>
                 <p class="muted lab-edit-note" th:text="#{labs.report.edit.note}">The list is ordered by date.</p>
                 <!--/* Gli appunti (26/10, Luca: «Aggiungi box testuale qua per inserire considerazioni e appunti»): vanno a
                      capo, si leggono nella pagina sotto alla data, e non vanno al coach. */-->
                 <label class="lab-review-title lab-notes-field"><span th:text="#{labs.report.notes}">Notes</span>
                     <textarea name="notes" rows="4" th:placeholder="#{labs.report.notes.placeholder}"
-                              th:maxlength="${T(app.hybrx.dto.TextLimits).LAB_NOTES}"
+                              th:maxlength="${T(app.myono.dto.TextLimits).LAB_NOTES}"
                               th:text="${typed != null} ? ${typed[3]} : ${head.notes()}">After the marathon.</textarea></label>
             </div>
             <div class="checkin-save-row">
@@ -217,19 +217,19 @@
                 <div class="lab-review-row lab-value-sheet">
                     <label class="lab-review-name"><span th:text="#{labs.check.name}">Test</span>
                         <input type="text" name="name" required th:value="${row.name()}"
-                               th:maxlength="${T(app.hybrx.dto.TextLimits).LAB_NAME}"></label>
+                               th:maxlength="${T(app.myono.dto.TextLimits).LAB_NAME}"></label>
                     <label><span th:text="#{labs.check.value}">Value</span>
                         <input type="text" name="value" inputmode="decimal" required th:value="${row.value()}"
-                               th:maxlength="${T(app.hybrx.dto.TextLimits).LAB_NUMBER}"></label>
+                               th:maxlength="${T(app.myono.dto.TextLimits).LAB_NUMBER}"></label>
                     <label><span th:text="#{labs.check.unit}">Unit</span>
                         <input type="text" name="unit" th:value="${row.unit()}"
-                               th:maxlength="${T(app.hybrx.dto.TextLimits).LAB_UNIT}"></label>
+                               th:maxlength="${T(app.myono.dto.TextLimits).LAB_UNIT}"></label>
                     <label class="lab-review-range"><span th:text="#{labs.check.low}">Range from</span>
                         <input type="text" name="low" inputmode="decimal" th:value="${row.low()}"
-                               th:maxlength="${T(app.hybrx.dto.TextLimits).LAB_NUMBER}"></label>
+                               th:maxlength="${T(app.myono.dto.TextLimits).LAB_NUMBER}"></label>
                     <label class="lab-review-range"><span th:text="#{labs.check.high}">to</span>
                         <input type="text" name="high" inputmode="decimal" th:value="${row.high()}"
-                               th:maxlength="${T(app.hybrx.dto.TextLimits).LAB_NUMBER}"></label>
+                               th:maxlength="${T(app.myono.dto.TextLimits).LAB_NUMBER}"></label>
                 </div>
                 <p class="muted lab-edit-note" th:text="#{labs.value.note}">A result below the scale: write it with the sign.</p>
                 <button class="btn btn-secondary lab-value-erase" type="submit" form="valore-elimina"

@@ -303,7 +303,7 @@
                th:text="#{${sessionError}}">Something was wrong.</p>
             <label th:for="'note-' + ${entry.id()}" th:text="#{planned.field.note}">Note</label>
             <input type="text" th:id="'note-' + ${entry.id()}" name="note"
-                   th:maxlength="${T(app.hybrx.dto.TextLimits).PLANNED_NOTE}"
+                   th:maxlength="${T(app.myono.dto.TextLimits).PLANNED_NOTE}"
                    th:value="${scritto != null} ? ${scritto.note()} : ${entry.note()}">
             <th:block th:replace="~{fragments/planned-actions :: kept(${entry}, 'nota')}"></th:block>
         </div>
@@ -538,22 +538,22 @@
             <span class="planned-field asked-field" data-asked-by="OTHER">
                 <label th:for="'sport-name-' + ${entry.id()}" th:text="#{planned.field.sportName}">Which sport is it?</label>
                 <input type="text" th:id="'sport-name-' + ${entry.id()}" name="sportName"
-                       th:maxlength="${T(app.hybrx.dto.TextLimits).OTHER_SPORT_NAME}"
+                       th:maxlength="${T(app.myono.dto.TextLimits).OTHER_SPORT_NAME}"
                        th:value="${scritto != null} ? ${scritto.sportName()} : ${entry.sportName()}">
             </span>
             <span class="planned-field asked-field"
-                  th:with="askedBy=${T(app.hybrx.model.SportType).askedBy('distance')}" th:attr="data-asked-by=${askedBy}">
+                  th:with="askedBy=${T(app.myono.model.SportType).askedBy('distance')}" th:attr="data-asked-by=${askedBy}">
                 <label th:for="'km-' + ${entry.id()}"
                        th:text="#{planned.field.distance}">Kilometres</label>
                 <input type="text" th:id="'km-' + ${entry.id()}" name="distanceKm"
-                       inputmode="decimal" th:maxlength="${T(app.hybrx.dto.TextLimits).PLANNED_DISTANCE_KM}"
+                       inputmode="decimal" th:maxlength="${T(app.myono.dto.TextLimits).PLANNED_DISTANCE_KM}"
                        th:value="${scritto != null} ? ${scritto.distanceKm()} : ${entry.distanceLabel(#locale)}">
             </span>
             <span class="planned-field">
                 <label th:for="'min-' + ${entry.id()}"
                        th:text="#{planned.field.duration}">Minutes</label>
                 <!--/* Il tetto calcolato qui: T(...) negli argomenti di un frammento e' vietato. */-->
-                <th:block th:with="durationMax=${T(app.hybrx.dto.TextLimits).PLANNED_DURATION_MIN},
+                <th:block th:with="durationMax=${T(app.myono.dto.TextLimits).PLANNED_DURATION_MIN},
                                    minuti=${scritto != null} ? ${scritto.durationMin()} : ${entry.durationMin()}">
                     <span th:replace="~{fragments/time-box :: textBox('durationMin', 'min-' + ${entry.id()},
                             #{unit.minutes}, ${minuti}, ${durationMax})}"></span>
@@ -561,7 +561,7 @@
             </span>
         </div>
         <span class="planned-field asked-field"
-              th:with="askedBy=${T(app.hybrx.model.SportType).askedBy('stations')}" th:attr="data-asked-by=${askedBy}">
+              th:with="askedBy=${T(app.myono.model.SportType).askedBy('stations')}" th:attr="data-asked-by=${askedBy}">
             <label th:for="'stations-' + ${entry.id()}"
                    th:text="#{planned.field.stations}">Stations</label>
             <select th:id="'stations-' + ${entry.id()}" name="stations"

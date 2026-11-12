@@ -1,0 +1,807 @@
+package app.myono.view;
+
+import static org.assertj.core.api.Assertions.assertThat;
+
+import java.time.LocalDate;
+import java.util.List;
+import java.util.Locale;
+import java.util.Set;
+import java.util.UUID;
+import java.util.function.Consumer;
+
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
+import org.springframework.context.support.GenericApplicationContext;
+import org.springframework.context.support.ResourceBundleMessageSource;
+import org.springframework.mock.web.MockHttpServletRequest;
+import org.springframework.mock.web.MockHttpServletResponse;
+import org.springframework.mock.web.MockServletContext;
+import org.thymeleaf.TemplateEngine;
+import org.thymeleaf.context.WebContext;
+import org.thymeleaf.spring6.SpringTemplateEngine;
+import org.thymeleaf.spring6.expression.ThymeleafEvaluationContext;
+import org.thymeleaf.spring6.messageresolver.SpringMessageResolver;
+import org.thymeleaf.templatemode.TemplateMode;
+import org.thymeleaf.templateresolver.ClassLoaderTemplateResolver;
+import org.thymeleaf.web.IWebExchange;
+import org.thymeleaf.web.servlet.JakartaServletWebApplication;
+
+import app.myono.controller.PlanBookController;
+import app.myono.dto.AthleteEventView;
+import app.myono.dto.PlanCard;
+import app.myono.dto.PlanWeekView;
+import app.myono.dto.WeekdayChoice;
+import app.myono.model.EventKind;
+import app.myono.model.PlanPurpose;
+import app.myono.model.RaceGoal;
+import app.myono.model.SportType;
+import app.myono.service.PlanBookService;
+
+/**
+ * «Piani di allenamento», «Nuovo piano» e il piano, resi davvero fino a {@code </main>}.
+ *
+ * <p>Pagine nuove del 03/10, con chiavi composte a runtime (gli scopi, il titolo della domanda per tipo
+ * di data), un {@code choice} nella testata degli aperti, un pager con le parole risolte in un
+ * {@code th:with} e un frammento con parametro dopo {@code </main>}: tutte cose che un'occhiata al
+ * sorgente vede uguali scritte bene e scritte male, e che sbagliate fermano Thymeleaf a meta' pagina con
+ * stato 200 (src/main/resources/templates/CLAUDE.md).
+ */
+class ThePlansPagesRenderTest {
+
+    private static final UUID MARATHON = UUID.randomUUID();
+    private static final UUID SWIM = UUID.randomUUID();
+    private static final UUID RACE = UUID.randomUUID();
+    private static final LocalDate TODAY = LocalDate.of(2026, 10, 3);
+
+    private static AthleteEventView race() {
+        return new AthleteEventView(RACE, TODAY.plusDays(44), EventKind.RACE, "Mezza di Firenze", null,
+                SportType.RUNNING, 44, null, null, null, false);
+    }
+
+    private static PlanCard marathon() {
+        return new PlanCard(MARATHON, "Maratona di Roma", List.of("race"), null, null, "28 set 2026",
+                "21 mar 2027", true, true, false, false, 1, 25, List.of(race()));
+    }
+
+    private static PlanCard swim() {
+        return new PlanCard(SWIM, "Migliorare in uno sport · Nuoto", List.of("improve_sport"),
+                "swimming", null, "28 set 2026", "22 nov 2026", true, false, false, false, 1, 8, List.of());
+    }
+
+    @Test
+    @DisplayName("l'elenco: gli aperti con la loro settimana, i chiusi, il comando per crearne uno")
+    void theBookRenders() {
+        PlanCard closed = new PlanCard(UUID.randomUUID(), "10 km di Milano", List.of("race"), null, null,
+                "1 lug 2026", "14 set 2026", false, true, false, false, 11, 11, List.of());
+        String html = render("training/plans", model -> {
+            model.setVariable("openPlans", List.of(marathon(), swim(), new PlanCard(UUID.randomUUID(), "Le mie schede",
+                    List.of("improve_sport"), null, null, "12 ott 2026", "9 nov 2026", true, false, true, false, 3, 0,
+                    List.of()), new PlanCard(UUID.randomUUID(), "In pausa", List.of("improve_sport"), null, null,
+                    "12 ott 2026", "7 dic 2026", true, false, true, true, 2, 8, List.of())));
+            model.setVariable("closedPlans", List.of(closed));
+            model.setVariable("closedPage", 0);
+            model.setVariable("closedCount", 11);
+            model.setVariable("closedHasNext", true);
+            model.setVariable("mostOpen", PlanBookService.MOST_OPEN);
+        });
+
+        assertThat(html).doesNotContain("??").endsWith("</main>");
+        assertThat(html).as("una strada sola (02/11): «Crea un piano» va dritto a «Nuovo piano», senza il foglio delle due strade")
+                .contains("<a class=\"btn btn-primary programme-add\" href=\"/piani/nuovo\">Crea un piano di allenamento</a>")
+                .contains("Lo scrive Myono dal tuo obiettivo. Se fai palestra, può usare le tue schede.")
+                .doesNotContain("id=\"crea\"").doesNotContain("Come lo vuoi costruire").doesNotContain("/piani/schede/nuovo");
+        assertThat(html)
+                .contains("href=\"/piani/nuovo\"")
+                .contains("Aperti · 4")
+                .as("un piano in pausa lo dice al posto della settimana").contains(">In pausa<")
+                .doesNotContain("Settimana 2 di 8")
+                .as("un piano «Sempre» non ha un numero di settimane").contains(">Settimana 3<")
+                .doesNotContain("di 0")
+                .contains("href=\"/piani/" + MARATHON + "\"")
+                .contains("Settimana 1 di 25")
+                .contains(">21 mar 2027<")
+                .contains("Migliorare in uno sport · Nuoto")
+                .contains("10 km di Milano").contains(">chiuso<")
+                .as("il pager di casa, con le parole risolte")
+                .contains("11 piani chiusi").contains("href=\"/piani?pagina=1\"");
+        assertThat(html).as("senza schede in calendario fuori da un piano, niente carta").doesNotContain("schede-sciolte");
+    }
+
+    /**
+     * Le schede messe in calendario dalla creazione guidata prima del 31/10, senza un piano (Luca: «Il piano palestra non
+     * appare quindi non posso cancellarlo»): una carta con quante sono e «Togli dal calendario», con la conferma.
+     */
+    @Test
+    @DisplayName("le schede in calendario senza un piano: quante sono, e «Togli dal calendario» con la conferma")
+    void theLooseCardsCanBeTakenOff() {
+        String html = render("training/plans", model -> {
+            model.setVariable("openPlans", List.of());
+            model.setVariable("closedPlans", List.of());
+            model.setVariable("closedPage", 0);
+            model.setVariable("closedCount", 0);
+            model.setVariable("closedHasNext", false);
+            model.setVariable("mostOpen", PlanBookService.MOST_OPEN);
+            model.setVariable("looseCards", 7);
+        });
+
+        String card = TemplatePages.element(html, "id=\"schede-sciolte\"");
+        assertThat(card).contains("Schede in calendario senza piano")
+                .contains("7 sedute da fare, messe in calendario dalla creazione delle schede senza un piano.")
+                .contains("action=\"/piani/schede-sciolte/togli\"")
+                .contains("data-confirm=\"Tolgo dal calendario le 7 sedute da fare? Quelle fatte restano.\"")
+                .contains(">Togli dal calendario<");
+    }
+
+    @Test
+    @DisplayName("il modulo «Nuovo piano»: lo scopo in un menu, la gara, il nome del piano, la durata, le domande del programma")
+    void theNewPlanFormRenders() {
+        String html = render("training/plan-new", model -> {
+            model.setVariable("draft", new PlanBookController.PlanDraft("RACE", null, null, null,
+                    "settimane", "8", null, null, null, null, null, null, (short) 5, null, null,
+                    null, null));
+            model.setVariable("purposes", PlanPurpose.values());
+            model.setVariable("disciplines", SportType.declarable());
+            model.setVariable("goals", RaceGoal.values());
+            model.setVariable("generatorOn", true);
+            model.setVariable("weekdays", WeekdayChoice.week(Locale.ITALIAN));
+            model.setVariable("weekAlreadyPlanned", true);
+            model.setVariable("mostWeeks", PlanBookService.MOST_WEEKS);
+            model.setVariable("races", List.of(race()));
+        });
+
+        assertThat(html).doesNotContain("??").endsWith("</main>");
+        assertThat(html).as("più discipline (01/11): un menu per le altre e il «+», niente voce «MIX» nel menu dello sport")
+                .doesNotContain("value=\"MIX\"")
+                .containsPattern("<select name=\"altra\" data-mix-sport aria-label=\"Altra disciplina\">")
+                .contains("<option value=\"SWIMMING\">Nuoto</option>").contains("data-mix-add")
+                .contains(">Aggiungi un&#39;altra disciplina<").contains("data-mix-stencil")
+                .contains("data-plan-unless-mix");
+        String days = html.substring(html.indexOf("data-mix-days"));
+        assertThat(days).as("i giorni di ogni disciplina con le pastiglie, da uno a cinque, e non con − e +")
+                .contains("Palestra, quanti giorni a settimana?").contains("Corsa, quanti giorni a settimana?")
+                .contains("name=\"volte_STRENGTH\" value=\"5\"").doesNotContain("name=\"volte_STRENGTH\" value=\"6\"")
+                .contains("data-mix-total-text=\"Totale: %N% giorni a settimana.").contains("data-mix-most=\"7\"")
+                .doesNotContain("data-goal-step").doesNotContain("volte_CYCLING");
+        assertThat(html)
+                .contains("action=\"/piani\"")
+                .as("lo scopo e' un menu a tendina con quattro voci, una sola scelta (Luca, 03/10)")
+                .contains("<select id=\"plan-purpose\" name=\"scopo\" data-plan-purpose>")
+                .containsPattern("<option value=\"RACE\"\\s+selected=\"selected\">Gara</option>")
+                .contains(">Rientro da un infortunio<").contains(">Rientro a un")
+                .contains(">Migliorare in uno sport<")
+                .doesNotContain("type=\"checkbox\" name=\"scopo\"")
+                .doesNotContain("Allenamento generico").doesNotContain("Migliorare in una disciplina")
+                .as("lo sport da migliorare: le discipline, o un altro scritto")
+                .containsPattern("<option value=\"ALTRO\"\\s*>Un altro sport</option>")
+                .as("il giorno della gara e la fine sono il calendario del telefono")
+                .contains("<input type=\"date\" id=\"plan-race-day\" name=\"giornoGara\"")
+                .contains("<input type=\"date\" id=\"plan-until\" name=\"fine\"")
+                .contains("indipendente dal nome della gara")
+                .as("lo sport e la settimana valgono per ogni scopo: ogni piano scrive le sue sedute (03/10)")
+                .contains("data-plan-sport-part").contains("plan-week-part")
+                .as("i giorni in cui non puoi allenarti, di nuovo dal 03/11 (Luca: «rimetti selezione di giorni in cui non puoi"
+                        + " allenarti che non vengano messi nel piano»), in italiano")
+                .contains("I giorni in cui non puoi allenarti").contains("name=\"off\" value=\"MONDAY\"").contains(">lun<")
+                .contains("partono dai giorni liberi della tua settimana")
+                .as("il passo e la settimana piu' alta solo dove si corre, e lo decide lo script")
+                .contains("data-plan-running")
+                .contains("name=\"gara\" value=\"" + RACE + "\"")
+                .contains("name=\"giornoGara\"")
+                .contains("name=\"goal\" value=\"MARATHON\"")
+                .contains("name=\"daysPerWeek\" value=\"5\" checked")
+                .contains("name=\"paceMin\"").contains("name=\"paceSec\"")
+                .contains("Settimane, da 1 a 52")
+                .as("nessuna domanda «collegali o sostituisci?» se nessuno l'ha posta")
+                .doesNotContain("id=\"conflitto\"")
+                // 05/11, Luca: «deve essere proprio solo un riquadro in cui l'utente può scrivere cose e la creazione del
+                // piano le tiene in considerazione». Il riquadro con il suo tetto e il microfono di «Riorganizza».
+                .as("il riquadro di testo, con il microfono")
+                .contains("Qualcos’altro per il piano? (facoltativo)")
+                .containsPattern("<textarea id=\"plan-note\" name=\"nota\" rows=\"3\"\\s+maxlength=\"400\"")
+                .contains("domenica sempre corsa, lunedì sempre palestra, mai attività pesanti al giovedì");
+        String note = TemplatePages.element(html, "<span class=\"replan-field plan-note-field\"");
+        assertThat(note).contains("data-dictate").doesNotContain("type=\"submit\"");
+        assertThat(html.indexOf("id=\"plan-title\""))
+                .as("il nome del piano sotto il nome della gara, prima del giorno")
+                .isGreaterThan(html.indexOf("id=\"plan-race-name\""))
+                .isLessThan(html.indexOf("id=\"plan-race-day\""));
+        assertThat(html.indexOf("I chilometri della tua settimana più carica"))
+                .as("la spiegazione della settimana piu' alta sopra la sua casella, sotto il titolo")
+                .isGreaterThan(html.indexOf("La tua settimana più alta"))
+                .isLessThan(html.indexOf("id=\"plan-baseline\""));
+    }
+
+    /**
+     * «Vuoi usare le tue schede o crearne di nuove?» (02/11, DA-FARE §65 passo 3, mock «piano con le tue schede»): le schede
+     * di palestra con che scheda sono, le prime spuntate quante le palestre proposte, la riga dei non letti, i pezzi della
+     * riga del conto per lo script, e «Due attività uguali di fila» con la risposta di prima.
+     */
+    @Test
+    @DisplayName("la palestra nel modulo: le tue schede con che scheda sono, le prime spuntate, e la domanda dei giorni di fila")
+    void theGymQuestionRenders() {
+        UUID legs = UUID.randomUUID();
+        UUID arms = UUID.randomUUID();
+        UUID pull = UUID.randomUUID();
+        String html = render("training/plan-new", model -> {
+            model.setVariable("draft", new PlanBookController.PlanDraft("IMPROVE_SPORT", null, "STRENGTH", null,
+                    "settimane", "8", null, null, null, null, null, null, (short) 5, null, null, null, null));
+            model.setVariable("purposes", PlanPurpose.values());
+            model.setVariable("disciplines", SportType.declarable());
+            model.setVariable("goals", RaceGoal.values());
+            model.setVariable("generatorOn", true);
+            model.setVariable("weekAlreadyPlanned", false);
+            model.setVariable("mostWeeks", PlanBookService.MOST_WEEKS);
+            model.setVariable("races", List.of());
+            model.setVariable("gymCards", List.of(
+                    new app.myono.dto.PlanGymCard(legs, "Gambe", "Gambe · Forza", "6 esercizi", 3),
+                    new app.myono.dto.PlanGymCard(arms, "Braccia", "", "5 esercizi", 0),
+                    new app.myono.dto.PlanGymCard(pull, "Trazione", "Trazione · Massa", "6 esercizi", 0)));
+            model.setVariable("alikeAnswer", "mai");
+        });
+
+        assertThat(html).doesNotContain("??").endsWith("</main>");
+        String gym = html.substring(html.indexOf("data-plan-gym"), html.indexOf("data-plan-alike"));
+        assertThat(gym)
+                .contains("Vuoi usare le tue schede o crearne di nuove?")
+                .contains("name=\"schede\" value=\"mie\" data-plan-gym-source checked")
+                .contains(">Nuove, me le scrive Myono<")
+                .as("le prime due spuntate: due palestre, quante la pastiglia ne propone")
+                .containsPattern("value=\"" + legs + "\"\\s+checked")
+                .containsPattern("value=\"" + arms + "\"\\s+checked")
+                .doesNotContainPattern("value=\"" + pull + "\"\\s+checked")
+                .contains("<span class=\"plan-gym-kind\">Gambe · Forza</span><span class=\"plan-gym-n\">6 esercizi</span>")
+                .as("senza forma e scopo, il conto da solo")
+                .contains("<span class=\"record-sub\"><span class=\"event-row-bits plan-gym-bits\"><span class=\"plan-gym-n\">5 esercizi")
+                .contains("data-plan-gym-unread=\"" + legs + "\"")
+                .contains("Gambe · 3 esercizi non ancora letti: per ora li considero pesanti.")
+                .contains("data-week-many=\"%N% palestre a settimana\"").contains("data-rotate-head=\"%K% schede per %G%\"")
+                .doesNotContain("data-toccate");
+        String alike = html.substring(html.indexOf("data-plan-alike"));
+        assertThat(alike).contains("Due attività uguali di fila")
+                .contains("name=\"giorniDiFila\" value=\"mai\" checked")
+                .doesNotContain("name=\"giorniDiFila\" value=\"si\" checked")
+                .as("Luca, 05/11: «Aggiungi qua un bottone quando approvo io»")
+                .contains("name=\"giorniDiFila\" value=\"chiedi\"").contains(">Quando approvo io<");
+    }
+
+    /**
+     * Dalla creazione guidata con «Mettila anche in calendario» e nessun piano con la palestra (03/11): «Nuovo piano» dice
+     * perché è lì, in un avviso che resta, e ha la palestra e le schede appena create già spuntate (e solo loro).
+     */
+    @Test
+    @DisplayName("«Nuovo piano» dalla creazione guidata: la frase, la palestra, le schede nuove spuntate e solo loro")
+    void theNewPlanFormFromTheGuidedBuilder() {
+        UUID push = UUID.randomUUID();
+        UUID legs = UUID.randomUUID();
+        String html = render("training/plan-new", model -> {
+            model.setVariable("draft", PlanBookController.PlanDraft.forTheCards(List.of(push.toString()), 3));
+            model.setVariable("successKey", "saved.plan.toAPlan");
+            model.setVariable("purposes", PlanPurpose.values());
+            model.setVariable("disciplines", SportType.declarable());
+            model.setVariable("goals", RaceGoal.values());
+            model.setVariable("generatorOn", true);
+            model.setVariable("weekAlreadyPlanned", false);
+            model.setVariable("mostWeeks", PlanBookService.MOST_WEEKS);
+            model.setVariable("races", List.of());
+            model.setVariable("gymCards", List.of(
+                    new app.myono.dto.PlanGymCard(legs, "Gambe", "Gambe · Forza", "6 esercizi", 0),
+                    new app.myono.dto.PlanGymCard(push, "Spinta", "Spinta · Massa", "5 esercizi", 0)));
+        });
+
+        assertThat(html).doesNotContain("??").endsWith("</main>");
+        assertThat(TemplatePages.element(html, "class=\"alert alert-notice\"")).contains("role=\"status\"")
+                .contains("Scheda creata. Per metterla in calendario serve un piano: qui sotto la palestra e la scheda"
+                        + " nuova sono già scelte.");
+        assertThat(html).containsPattern("value=\"STRENGTH\"[^>]*selected");
+        String gym = html.substring(html.indexOf("data-plan-gym"), html.indexOf("data-plan-alike"));
+        assertThat(gym).contains("data-toccate=\"1\"").contains("name=\"schede\" value=\"mie\" data-plan-gym-source checked")
+                .containsPattern("value=\"" + push + "\"\\s+checked")
+                .doesNotContainPattern("value=\"" + legs + "\"\\s+checked");
+    }
+
+    @Test
+    @DisplayName("un secondo blocco verso una gara: il modulo torna con la domanda aperta")
+    void theConflictAsks() {
+        String html = render("training/plan-new", model -> {
+            model.setVariable("draft", new PlanBookController.PlanDraft("RACE", null, null, null,
+                    "settimane", "8", null, null, "nuova", "Mezza di Firenze", "16/11/2026", "HALF_MARATHON",
+                    (short) 5, null, null, null, null));
+            model.setVariable("conflict", marathon());
+            model.setVariable("purposes", PlanPurpose.values());
+            model.setVariable("disciplines", SportType.declarable());
+            model.setVariable("goals", RaceGoal.values());
+            model.setVariable("generatorOn", true);
+            model.setVariable("weekdays", WeekdayChoice.week(Locale.ITALIAN));
+            model.setVariable("weekAlreadyPlanned", false);
+            model.setVariable("mostWeeks", PlanBookService.MOST_WEEKS);
+            model.setVariable("races", List.of());
+        });
+
+        assertThat(html).doesNotContain("??").endsWith("</main>");
+        int dialog = html.indexOf("id=\"conflitto\"");
+        assertThat(dialog).isPositive();
+        assertThat(html.indexOf("</form>")).as("il foglio sta dentro al modulo: i bottoni lo rimandano intero")
+                .isGreaterThan(dialog);
+        assertThat(html)
+                .contains("«Maratona di Roma» ha già le sue settimane fino al 21 mar 2027")
+                .contains("name=\"conflitto\" value=\"unisci\"")
+                .contains("name=\"conflitto\" value=\"sostituisci\"")
+                .as("e il modulo com'era scritto")
+                .contains("value=\"Mezza di Firenze\"").contains("value=\"16/11/2026\"");
+    }
+
+    private static PlanWeekView week() {
+        return new PlanWeekView(2, 8, 1, "12 ott", "18 ott", List.of(
+                new PlanWeekView.Row(UUID.randomUUID(), "mar 13", "swimming", "sport-swimming", "Nuoto a ritmo",
+                        "10×100 m con 15\" di recupero · Lo stesso tempo su tutte le 100.", true, false, null, null),
+                new PlanWeekView.Row(UUID.randomUUID(), "gio 15", "strength", "sport-strength", "Rinforzo",
+                        "30' · Esercizi per la zona infortunata.", false, true, null, null),
+                new PlanWeekView.Row(UUID.randomUUID(), "ven 16", "strength", "sport-strength", "Total body B",
+                        "Stacco a gambe tese con manubri, Military press, Squat a corpo libero e altri 4 esercizi.", false,
+                        false, "trainingPlan.weeks.byHybrx", HYBRX_CARD),
+                new PlanWeekView.Row(UUID.randomUUID(), "sab 17", "swimming", "sport-swimming", "Nuoto al lago",
+                        "L'hai messa tu in calendario: il piano la conta fra le sue sedute, e resta tua.", false, false,
+                        "trainingPlan.weeks.byYou", null)));
+    }
+
+    /** La scheda che Hybrx ha scritto per il piano, nella settimana di {@link #week}. */
+    private static final UUID HYBRX_CARD = UUID.randomUUID();
+
+    @Test
+    @DisplayName("eliminando un piano con eventi collegati il cestino apre «Eliminare il piano?»; senza, la conferma di sempre")
+    void deletingAskAboutTheEvents() {
+        // Luca, 05/11, con il «Test di forza» rimasto da un piano eliminato: «eliminando un piano si deve chiedere se eliminare
+        // anche gli eventi correlati o tenerli per integrarli in piani futuri».
+        AthleteEventView test = new AthleteEventView(UUID.randomUUID(), TODAY, EventKind.TEST, "Test di forza", null,
+                SportType.STRENGTH, 0, null, null, null, false);
+        String asking = render("training/plan", model -> {
+            model.setVariable("plan", swim());
+            model.setVariable("candidates", new PlanBookService.Candidates(List.of(), List.of()));
+            model.setVariable("generatorOn", true);
+            model.setVariable("planWeek", week());
+            model.setVariable("eraseEvents", List.of(test));
+            model.setVariable("eraseOpen", false);
+        });
+        assertThat(asking).doesNotContain("??")
+                .containsPattern("<a class=\"orb-x plan-erase\"[^>]*data-sheet-open=\"elimina\"")
+                .contains("<dialog class=\"checkin-dialog\" id=\"elimina\"").contains(">Eliminare il piano?<")
+                .contains(">Test di forza<")
+                // 05/11, la seconda volta: «deve sempre chiedere di selezionare eventi del piano da eliminare. Diversamente
+                // devono rimanere, spiegare bene». Una casella per evento, nessuna spuntata, e la frase che dice cosa resta.
+                .contains("Questo evento è collegato solo a lui: spuntalo per eliminarlo con il piano.")
+                .contains("Quelli che non spunti restano nel calendario")
+                .containsPattern("<input type=\"checkbox\" name=\"evento\" value=\"" + test.id() + "\">")
+                .doesNotContain("name=\"eventi\" value=\"elimina\"")
+                .contains(">Elimina il piano<").contains(">Annulla<");
+        String signs = asking.substring(asking.indexOf("page-title-signs"), asking.indexOf("</header>", asking.indexOf("page-title-signs")));
+        assertThat(signs).as("niente conferma generica sopra al foglio").doesNotContain("data-confirm=");
+        // 05/11, Luca: «Spostalo e rendilo colore dettaglio come gli altri bottoni (metti X anziché cestino)»: nella riga del
+        // titolo, dopo il nome, e con la X.
+        String titleRow = asking.substring(asking.indexOf("page-title-row"), asking.indexOf("</header>"));
+        assertThat(titleRow).contains("class=\"page-title\"").contains("page-title-signs")
+                .contains("M5.8 5.8 18.2 18.2").doesNotContain("M4 7h16M10 11v6");
+
+        String plain = render("training/plan", model -> {
+            model.setVariable("plan", swim());
+            model.setVariable("candidates", new PlanBookService.Candidates(List.of(), List.of()));
+            model.setVariable("generatorOn", true);
+            model.setVariable("planWeek", week());
+            model.setVariable("eraseEvents", List.of());
+        });
+        String plainSigns = plain.substring(plain.indexOf("page-title-signs"), plain.indexOf("</header>", plain.indexOf("page-title-signs")));
+        assertThat(plain).doesNotContain("id=\"elimina\"");
+        assertThat(plainSigns).containsPattern("<button class=\"orb-x plan-erase\" type=\"submit\"").contains("data-confirm=");
+    }
+
+    @Test
+    @DisplayName("il piano: gli scopi, le date, le settimane una alla volta, e il foglio «lo colleghi?» aperto")
+    void thePlanRendersWithTheQuestion() {
+        String html = render("training/plan", model -> {
+            model.setVariable("plan", swim());
+            model.setVariable("candidates", new PlanBookService.Candidates(List.of(race()), List.of(marathon())));
+            model.setVariable("linkOpen", true);
+            model.setVariable("generatorOn", true);
+            model.setVariable("planWeek", week());
+            model.setVariable("successKey", "trainingPlan.created");
+            model.setVariable("writtenCount", 24);
+            model.setVariable("droppedCount", 2);
+            model.setVariable("countedCount", 1);
+        });
+
+        assertThat(html).doesNotContain("??").endsWith("</main>");
+        assertThat(html).as("una seduta scritta a mano che il piano conta: chi l'ha scritta al posto della disciplina (02/11)")
+                .contains("Una seduta che avevi scritto tu conta nel piano: quella settimana ne mette una in meno, e la tua"
+                        + " resta dov&#39;è.")
+                .contains("<span class=\"plan-session-tag\"> · Scritta da te</span>");
+        String byYou = html.substring(html.indexOf("sab 17"), html.indexOf("plan-session-how", html.indexOf("sab 17")));
+        assertThat(byYou).contains("Scritta da te").doesNotContain(" · Nuoto");
+        // La seduta con una scheda è la scheda (03/11, Luca: «hybrx deve creare delle vere e proprie schede con l'editor,
+        // eseguibili»): la riga intera apre /plans/{id}, con «Scritta da Hybrx» e gli esercizi; le altre restano senza.
+        String rows = html.substring(html.indexOf("<ul class=\"record-list\""),
+                html.indexOf("</ul>", html.indexOf("<ul class=\"record-list\"")));
+        String card = rows.substring(rows.lastIndexOf("<li", rows.indexOf("ven 16")), rows.indexOf("</li>", rows.indexOf("ven 16")));
+        assertThat(card).contains("class=\"record-tile plan-session-row has-card\"")
+                .contains("<a class=\"record-open\" href=\"/plans/" + HYBRX_CARD + "\">")
+                .contains("<span class=\"plan-session-tag\"> · Scritta da Myono</span>")
+                .contains("Military press, Squat a corpo libero e altri 4 esercizi.")
+                .contains("record-go");
+        assertThat(card.indexOf("Total body B")).as("il nome dentro al collegamento")
+                .isGreaterThan(card.indexOf("<a class=\"record-open\""));
+        assertThat(rows.split("<a class=\"record-open\"", -1)).as("un solo collegamento: le sedute senza scheda no")
+                .hasSize(2);
+        assertThat(html)
+                .contains("Migliorare in uno sport").contains("Nuoto")
+                .as("le settimane sono gia' scritte: niente «Proponi la settimana» (Luca, 03/10)")
+                .doesNotContain("Proponi la settimana")
+                .contains("Piano creato: 24 sedute nel calendario.")
+                .contains("2 sedute non ci stavano")
+                .contains("id=\"settimane\"")
+                .contains("Settimana 2 di 8 · 12 ott – 18 ott")
+                .contains("Nuoto a ritmo").contains("10×100 m con 15&quot; di recupero")
+                .contains(" · fatta").contains(" · saltata")
+                .contains("href=\"/piani/" + SWIM + "?settimana=1#settimane\"")
+                .contains("href=\"/piani/" + SWIM + "?settimana=3#settimane\"")
+                .contains("Nessuna data collegata")
+                .as("i «?» dicono a cosa serve «Collega» (Luca, 03/10): sulla carta delle date e nei due gruppi del foglio")
+                .contains("Collegare una data dice al piano cosa sta preparando: la vedi qui")
+                .contains("Collegare una data dice al piano cosa sta preparando: la vedi in «Le date del piano»")
+                .contains("Due piani collegati diventano uno");
+        assertThat(html).as("lo scheletro detto in cima alla carta, sopra la settimana (Luca, 31/10)")
+                .contains("Queste sono le attività previste dal programma. Ogni settimana Myono le smista sui tuoi giorni,"
+                        + " secondo la tua condizione e le tue abitudini");
+        assertThat(html.indexOf("plan-skeleton-note")).isLessThan(html.indexOf("card-head"));
+        int sheet = html.indexOf("<dialog class=\"checkin-dialog\" id=\"collega\"");
+        assertThat(sheet).isPositive();
+        String inside = html.substring(sheet, html.indexOf("</dialog>", sheet));
+        assertThat(inside)
+                .contains("data-sheet-autoopen=\"1\"")
+                .contains("action=\"/piani/" + SWIM + "/collega\"")
+                .contains("name=\"eventi\" value=\"" + RACE + "\"")
+                .contains("name=\"piani\" value=\"" + MARATHON + "\"")
+                .contains("No, tienilo da solo");
+        assertThat(html).contains("action=\"/piani/" + SWIM + "/elimina\"")
+                .contains("Sì, eliminalo");
+    }
+
+    /**
+     * Luca, 03/11, con la pagina del piano appena confermato e il calendario delle attività accanto: <i>«Dopo aver confermato un
+     * piano di allenamento, la schermata che si apre deve mostrarmi anche il calendario del mese»</i>. La stessa carta del
+     * calendario delle attività (un frammento solo), sopra le settimane, con le frecce che sfogliano il mese restando sul piano.
+     */
+    @Test
+    @DisplayName("il piano mostra il calendario del mese, quello delle attività, e le frecce restano sul piano")
+    void thePlanShowsTheMonth() {
+        var cell = new app.myono.service.PlannedSessionService.MonthCell(java.time.LocalDate.of(2026, 11, 9), true, false,
+                false, List.of("strength"), List.of());
+        String html = render("training/plan", model -> {
+            model.setVariable("plan", swim());
+            model.setVariable("candidates", new PlanBookService.Candidates(List.of(), List.of()));
+            model.setVariable("generatorOn", true);
+            model.setVariable("planWeek", week());
+            model.setVariable("month", new app.myono.service.PlannedSessionService.MonthGrid(java.time.YearMonth.of(2026, 11),
+                    List.of(cell)));
+            model.setVariable("monthOffset", 0);
+            model.setVariable("agendaWeekOffset", 0);
+            model.setVariable("monthBase", "/piani/" + SWIM);
+            model.setVariable("monthWeek", 2);
+        });
+        assertThat(html).doesNotContain("??").endsWith("</main>");
+        String month = TemplatePages.element(html, "class=\"card agenda-month-card\"");
+        assertThat(month).as("la carta del calendario delle attività").contains("novembre 2026").contains("agenda-month-grid")
+                .contains("data-sport=\"strength\"")
+                .as("le frecce sfogliano il piano, senza ancore come sull'agenda")
+                .contains("href=\"/piani/" + SWIM + "?mese=-1&amp;settimana=2\"")
+                .contains("href=\"/piani/" + SWIM + "?mese=1&amp;settimana=2\"");
+        assertThat(html.indexOf("agenda-month-card")).as("sopra le settimane").isLessThan(html.indexOf("id=\"settimane\""));
+    }
+
+    /**
+     * Il piano appena nato (04/11, Luca: «Quando creo un nuovo piano deve essere scritto bello grande che si riadatterà ogni
+     * volta alle mie disponibilità», e con la prima settimana inserita «deve sempre aprirmi anche il form di selezione della
+     * disponibilità»; mock B): la carta grande dopo «Crea il piano», e i giorni di questa settimana quando parte da questa.
+     */
+    @Test
+    @DisplayName("appena creato: la carta grande «si adatta a te»; da questa settimana anche i giorni, i passati spenti, e «Sistema da oggi»")
+    void aNewPlanSaysItAdapts() {
+        java.time.LocalDate monday = java.time.LocalDate.of(2026, 11, 2);
+        var week = new app.myono.dto.AvailableWeek(monday, java.util.Arrays.stream(java.time.DayOfWeek.values())
+                .map(day -> day == java.time.DayOfWeek.THURSDAY
+                        ? new app.myono.dto.DayAvailability(day, 90, null) : app.myono.dto.DayAvailability.rest(day))
+                .toList(), app.myono.dto.AvailableWeek.neverSet(monday).state(), null);
+        java.util.function.Consumer<WebContext> base = model -> {
+            model.setVariable("plan", swim());
+            model.setVariable("candidates", new PlanBookService.Candidates(List.of(), List.of()));
+            model.setVariable("generatorOn", false);
+        };
+        String thisWeek = render("training/plan", model -> {
+            base.accept(model);
+            model.setVariable("planAdapts", true);
+            model.setVariable("adaptsWeek", week);
+            model.setVariable("adaptsMonday", monday);
+            model.setVariable("adaptsToday", monday.plusDays(2));
+            model.setVariable("when", new AvailableInTheAppTest.Clock(java.time.ZoneId.of("Europe/Rome")));
+        });
+        assertThat(thisWeek).doesNotContain("??").endsWith("</main>");
+        String card = TemplatePages.element(thisWeek, "<section class=\"card plan-adapts\"");
+        assertThat(card).contains("Ogni settimana si risistema sui tuoi giorni").contains("href=\"/chat\"")
+                .contains("Quando puoi questa settimana, da oggi?")
+                .contains("Vale solo per questa settimana, non per sempre").contains("action=\"/settimana/mostra\"").contains("Sistema da oggi")
+                .as("lunedì e martedì passati: spenti, non collegamenti")
+                .contains("<span class=\"avail-day is-past\"").doesNotContain("giorno=MONDAY")
+                .contains("href=\"/orari?settimana=2026-11-02&amp;giorno=THURSDAY#orari-giorni\"");
+        assertThat(thisWeek.indexOf("plan-adapts")).as("in cima, sopra il riassunto del piano")
+                .isLessThan(thisWeek.indexOf("plan-summary"));
+
+        String nextWeek = render("training/plan", model -> {
+            base.accept(model);
+            model.setVariable("planAdapts", true);
+        });
+        assertThat(TemplatePages.element(nextWeek, "<section class=\"card plan-adapts\""))
+                .contains("Ogni settimana si risistema sui tuoi giorni").doesNotContain("Quando puoi, da oggi?");
+
+        String later = render("training/plan", base::accept);
+        assertThat(later).as("la carta solo dopo la creazione").doesNotContain("plan-adapts");
+
+        // Cosa il piano ha preso dal riquadro (05/11), detto in una riga sotto «Piano creato».
+        String kept = render("training/plan", model -> {
+            base.accept(model);
+            model.setVariable("planNoteSaid", List.of(
+                    new PlanBookController.PlanNoteSaid("trainingPlan.note.rule.easy", "Giovedì", null),
+                    new PlanBookController.PlanNoteSaid("trainingPlan.note.rule.sport", "Domenica", "sport.running")));
+        });
+        assertThat(TemplatePages.element(kept, "<div class=\"alert alert-success plan-note-said\""))
+                .contains("Dalle tue parole il piano tiene:").contains("Giovedì: niente di pesante ·")
+                .contains("Domenica: Corsa.");
+    }
+
+    @Test
+    @DisplayName("il rifiuto del tetto dei piani aperti dice il numero, non «{0}»")
+    void theCapRefusalSaysTheNumber() {
+        String html = render("training/plan-new", model -> {
+            model.setVariable("draft", new PlanBookController.PlanDraft("IMPROVE_SPORT", null, null, null,
+                    "settimane", "8", null, null, null, null, null, null, (short) 3, null, null, null, null));
+            model.setVariable("purposes", PlanPurpose.values());
+            model.setVariable("disciplines", SportType.declarable());
+            model.setVariable("goals", RaceGoal.values());
+            model.setVariable("generatorOn", true);
+            model.setVariable("weekdays", WeekdayChoice.week(Locale.ITALIAN));
+            model.setVariable("mostWeeks", PlanBookService.MOST_WEEKS);
+            model.setVariable("races", List.of());
+            model.setVariable("planError", "trainingPlan.error.tooMany");
+            model.setVariable("planErrorArg", 6);
+        });
+        assertThat(html).contains("Hai già 6 piani aperti").doesNotContain("{0}");
+    }
+
+    @Test
+    @DisplayName("a generatore spento le settimane non ci sono, e al loro posto niente (D4, 09/10)")
+    void withoutTheGeneratorThereAreNoWeeks() {
+        String html = render("training/plan", model -> {
+            model.setVariable("plan", swim());
+            model.setVariable("candidates", new PlanBookService.Candidates(List.of(), List.of()));
+            model.setVariable("linkOpen", false);
+            model.setVariable("generatorOn", false);
+        });
+
+        assertThat(html).doesNotContain("??").endsWith("</main>");
+        assertThat(html).doesNotContain("id=\"settimane\"")
+                .as("«Proponi la settimana» portava alla settimana proposta, tolta con L7: nessun comando al suo posto")
+                .doesNotContain("Proponi la settimana").doesNotContain("/programmazione");
+    }
+
+    @Test
+    @DisplayName("un blocco chiuso con le sue date: niente «Chiudi» né X per scollegare, ma «Elimina» sì")
+    void aClosedPlanOnlyReads() {
+        PlanCard closed = new PlanCard(MARATHON, "Maratona di Roma", List.of("race"), null, null, "1 lug 2026",
+                "14 set 2026", false, true, false, false, 11, 11, List.of(race()));
+        String html = render("training/plan", model -> {
+            model.setVariable("plan", closed);
+            model.setVariable("candidates", new PlanBookService.Candidates(List.of(), List.of()));
+            model.setVariable("linkOpen", false);
+        });
+
+        assertThat(html).doesNotContain("??").endsWith("</main>");
+        assertThat(html).contains("Questo piano è chiuso.").doesNotContain("plan-skeleton-note")
+                .doesNotContain("/scollega").doesNotContain("/chiudi").doesNotContain("id=\"collega\"");
+        assertThat(html).as("chiuso non toglieva le sue sedute, e senza «Elimina» restavano per sempre (11/10)")
+                .contains("/piani/" + MARATHON + "/elimina").contains("Elimina il piano");
+    }
+
+    private static final app.myono.dto.TrainingPlanView LEGS = new app.myono.dto.TrainingPlanView(UUID.randomUUID(),
+            "Gambe", null, List.of(), 0);
+    private static final app.myono.dto.TrainingPlanView INTERVALS = new app.myono.dto.TrainingPlanView(
+            UUID.randomUUID(), "Ripetute 6×1000", null, List.of(), 0, SportType.RUNNING, List.of(
+                    app.myono.dto.UniformBlocks.view(UUID.randomUUID(), app.myono.model.TrainingPlanBlock.Kind.WORK, 6,
+                            1000, null, "4:45/km", 90, null)));
+
+    @Test
+    @DisplayName("un piano con le schede (mock 3): la settimana, il foglio, le durate con le loro date, le gare")
+    void theSchedulePlanFormRenders() {
+        UUID race = UUID.randomUUID();
+        // Dal 02/11 la pagina è solo «Modifica il piano»: un piano di schede nuovo non si compone più (DA-FARE §65).
+        UUID editing = UUID.randomUUID();
+        String html = render("training/plan-schedules-new", model -> {
+            model.setVariable("draft", new app.myono.controller.SchedulePlanController.Draft("Verso Hyrox Milano",
+                    List.of("MONDAY:" + LEGS.id(), "TUESDAY:" + INTERVALS.id()), "8", race.toString(), true));
+            model.setVariable("composer", new app.myono.dto.SchedulePlanComposer(List.of(
+                    new app.myono.dto.SchedulePlanComposer.Entry(0, "lun", "MONDAY:" + LEGS.id(), LEGS),
+                    new app.myono.dto.SchedulePlanComposer.Entry(1, "mar", "TUESDAY:" + INTERVALS.id(), INTERVALS)),
+                    List.of(LEGS, INTERVALS),
+                    List.of(new app.myono.dto.SchedulePlanComposer.WeekOption(4, "12 ottobre", "8 novembre"),
+                            new app.myono.dto.SchedulePlanComposer.WeekOption(8, "12 ottobre", "6 dicembre"),
+                            new app.myono.dto.SchedulePlanComposer.WeekOption(12, "12 ottobre", "3 gennaio")),
+                    List.of(new app.myono.dto.SchedulePlanComposer.RaceOption(race, "Hyrox Milano", "sab 12 dicembre",
+                            "12 dicembre", List.of("16 novembre", "19 ottobre", "12 ottobre", "12 ottobre"))),
+                    "19 ottobre", "12 dicembre", "12 ottobre"));
+            model.setVariable("weekdays", WeekdayChoice.week(Locale.ITALIAN));
+            model.setVariable("mostEntries", 14);
+            model.setVariable("addOpen", false);
+            model.setVariable("editing", editing);
+            model.setVariable("formAction", "/piani/" + editing + "/modifica");
+            sheet(model, null, List.of(LEGS, INTERVALS));
+        });
+
+        assertThat(html).doesNotContain("??").endsWith("</main>");
+        assertThat(html)
+                .contains("action=\"/piani/" + editing + "/modifica\"").contains("value=\"sempre\"").contains(">Sempre<")
+                .contains("data-from-sempre=\"12 ottobre\"").contains("«Sempre»: finché non lo fermi.")
+                .contains("Modifica il piano").contains(">Verso Hyrox Milano<")
+                .contains("value=\"MONDAY:" + LEGS.id() + "\"").contains("value=\"togli-1\"")
+                .contains("Palestra · ").contains("Corsa · 6 km")
+                .contains("+ Aggiungi una scheda a un giorno").contains("data-sheet-open=\"aggiungi\"")
+                .contains("8 sett.").contains("Da 19 ottobre a 12 dicembre.")
+                .contains("data-span-template=\"Da {from} a {to}.\"")
+                .contains("sab 12 dicembre · il piano finisce lì").contains("data-from-8=\"19 ottobre\"")
+                .contains("Carico che cresce").contains("+7% a settimana, scarico ogni 4ª")
+                .contains("name=\"cresce\" value=\"on\" role=\"switch\" checked")
+                .contains("Salva il piano").doesNotContain("Metti in calendario")
+                .as("il foglio: i giorni e le schede appartengono al modulo per attributo")
+                .contains("name=\"giorno\" form=\"schedule-plan\"").contains("name=\"scheda\" form=\"schedule-plan\"")
+                .contains("value=\"aggiungi\"");
+        assertThat(html.indexOf("value=\"resta\"")).as("Invio nel titolo non riscrive il piano")
+                .isPositive().isLessThan(html.indexOf("value=\"salva\""));
+        assertThat(html).as("con le gare segnate, nessun «+ Segna una gara o un test»")
+                .doesNotContain("value=\"gara\"").doesNotContain("Segna una gara o un test");
+
+        String sheet = TemplatePages.element(html, "id=\"aggiungi\"");
+        assertThat(sheet).as("le discipline, come in «Scegli la scheda» (24/10): Palestra scelta, e non partono col modulo")
+                .containsPattern("<input type=\"radio\" name=\"disciplina-foglio\" data-plan-sheet-sport"
+                        + " value=\"STRENGTH\" checked")
+                .contains(">Palestra<").contains(">Corsa<")
+                .doesNotContain("name=\"disciplina-foglio\" form=");
+        assertThat(sheet).as("la carta di palestra si vede ed e' scelta, quella di corsa aspetta la sua pastiglia")
+                .containsPattern("class=\"schedule-plan-goal is-shown\" data-sport=\"STRENGTH\">\\s*"
+                        + "<input type=\"radio\" name=\"scheda\" form=\"schedule-plan\" value=\"" + LEGS.id() + "\" checked")
+                .containsPattern("class=\"schedule-plan-goal\" data-sport=\"RUNNING\">\\s*"
+                        + "<input type=\"radio\" name=\"scheda\" form=\"schedule-plan\" value=\"" + INTERVALS.id() + "\">");
+    }
+
+    /** Le pastiglie del foglio come le scrive {@code SchedulePlanController.page}: si apre sulla prima disciplina. */
+    private static void sheet(WebContext model, String eventFrom, List<app.myono.dto.TrainingPlanView> library) {
+        java.util.Map<SportType, Long> counts = new java.util.EnumMap<>(SportType.class);
+        library.forEach(one -> counts.merge(one.sport(), 1L, Long::sum));
+        List<app.myono.controller.HistoryFilter.Chip> chips = counts.entrySet().stream()
+                .map(one -> new app.myono.controller.HistoryFilter.Chip(one.getKey(), one.getValue())).toList();
+        model.setVariable("sheetFilter", new app.myono.controller.HistoryFilter(chips, null, library.size()));
+        model.setVariable("sheetSport", library.get(0).sport());
+        model.setVariable("sheetPick", library.get(0).id());
+        model.setVariable("eventFrom", eventFrom == null ? "piano" : eventFrom);
+        model.setVariable("eventSheetClose", "/piani/schede/nuovo?bozza=1");
+    }
+
+    @Test
+    @DisplayName("«Modifica il piano» (L4): la stessa pagina, con la durata e la gara, e «Salva il piano»")
+    void theEditPageRenders() {
+        UUID plan = UUID.randomUUID();
+        String html = render("training/plan-schedules-new", model -> {
+            model.setVariable("draft", new app.myono.controller.SchedulePlanController.Draft("Base",
+                    List.of("MONDAY:" + LEGS.id()), null, null, false));
+            model.setVariable("composer", new app.myono.dto.SchedulePlanComposer(List.of(
+                    new app.myono.dto.SchedulePlanComposer.Entry(0, "lun", "MONDAY:" + LEGS.id(), LEGS)),
+                    List.of(LEGS), List.of(new app.myono.dto.SchedulePlanComposer.WeekOption(4, "a", "b"),
+                            new app.myono.dto.SchedulePlanComposer.WeekOption(8, "a", "b"),
+                            new app.myono.dto.SchedulePlanComposer.WeekOption(12, "a", "b")),
+                    List.of(), "a", "b", "a"));
+            model.setVariable("weekdays", WeekdayChoice.week(Locale.ITALIAN));
+            model.setVariable("mostEntries", 14);
+            model.setVariable("addOpen", false);
+            model.setVariable("editing", plan);
+            model.setVariable("formAction", "/piani/" + plan + "/modifica");
+            sheet(model, "piano:" + plan, List.of(LEGS));
+            model.setVariable("eventSheetClose", "/piani/" + plan + "/modifica?bozza=1");
+        });
+
+        assertThat(html).doesNotContain("??").endsWith("</main>");
+        assertThat(html).contains("action=\"/piani/" + plan + "/modifica\"").contains("Modifica il piano")
+                .contains("value=\"salva\"").contains("Salva il piano").contains("href=\"/piani/" + plan + "\"")
+                .as("anche la durata e la gara (Luca, 09/10)").contains("Per quanto").contains("name=\"settimane\"");
+        assertThat(html).as("senza gare, il modo di segnarne una (24/10): un comando del modulo, non lo script")
+                .containsPattern("<button class=\"schedule-plan-add\" type=\"submit\" name=\"comando\" value=\"gara\""
+                        + " formnovalidate>\\+ Segna una gara o un test</button>");
+        String race = TemplatePages.element(html, "id=\"event-sheet\"");
+        assertThat(race).as("il foglio della gara, chiuso, che dice da dove parte e torna qui con la bozza")
+                .doesNotContain(" open=\"open\"").contains("name=\"from\" value=\"piano:" + plan + "\"")
+                .contains("href=\"/piani/" + plan + "/modifica?bozza=1\"");
+        assertThat(TemplatePages.element(html, "id=\"aggiungi\"")).as("una disciplina sola: niente pastiglie")
+                .doesNotContain("data-plan-sheet-sport");
+    }
+
+    @Test
+    @DisplayName("un piano «Sempre» in pausa: «In pausa», nessuna barra, «Riprendi»")
+    void aPausedForeverPlanRenders() {
+        UUID id = UUID.randomUUID();
+        var view = new app.myono.dto.SchedulePlanView(id, "Base", 0, 5, null, "lunedì 12 ottobre",
+                "domenica 15 novembre", true, List.of(), List.of(), null, true, true);
+        String html = render("training/plan-schedules", model -> model.setVariable("plan", view));
+
+        assertThat(html).doesNotContain("??").endsWith("</main>");
+        assertThat(html).contains("Piano · sempre").contains(">In pausa<").contains("/piani/" + id + "/riprendi")
+                .contains("Da lunedì 12 ottobre, finché non lo fermi.")
+                .doesNotContain("dash-progress").doesNotContain("/pausa\"");
+    }
+
+    @Test
+    @DisplayName("il piano di schede in corso (mock 4): la settimana, la barra a trattini, lo stato, i posti rimasti fuori")
+    void theSchedulePlanRenders() {
+        UUID id = UUID.randomUUID();
+        var view = new app.myono.dto.SchedulePlanView(id, "Verso Hyrox Milano", 8, 3, 39L, "19 ottobre",
+                "12 dicembre", true, List.of(
+                        new app.myono.dto.SchedulePlanView.Row(UUID.randomUUID(), "lun", "sport-strength", "Gambe",
+                                "strength", null, null, null, 6, app.myono.dto.SchedulePlanView.State.DONE, null),
+                        new app.myono.dto.SchedulePlanView.Row(UUID.randomUUID(), "sab", "sport-running", "Lungo lento",
+                                "running", new java.math.BigDecimal("17.0"), null, null, null,
+                                app.myono.dto.SchedulePlanView.State.TODO, "+1")),
+                List.of(new app.myono.dto.SchedulePlanView.Missing("gio", "Simulazione Hyrox", true)),
+                new app.myono.dto.SchedulePlanView.Growth(14, false, 4), false, false);
+        String html = render("training/plan-schedules", model -> {
+            model.setVariable("plan", view);
+            model.setVariable("writtenCount", 30);
+            model.setVariable("droppedCount", 2);
+        });
+
+        assertThat(html).doesNotContain("??").endsWith("</main>");
+        assertThat(html)
+                .contains("Piano · 8 settimane").contains("Settimana 3 di 8").contains("Fra 39 giorni")
+                .contains("class=\"dash-progress schedule-plan-bar\"")
+                .contains("Palestra · 6 esercizi").contains("Corsa · 17 km (+1)")
+                .contains("Questa settimana +14% sul carico della prima. La 4ª è di scarico.")
+                .contains(">Fatta<").contains(">Da fare<")
+                .contains("gio: «Simulazione Hyrox» non è entrata, il giorno era già occupato.")
+                .contains("Piano creato: 30 sedute nel calendario.")
+                .contains("/piani/" + id + "/chiudi").contains("/piani/" + id + "/elimina")
+                .as("i due comandi del mock 4").contains("/piani/" + id + "/pausa").contains("Metti in pausa")
+                .contains("href=\"/piani/" + id + "/modifica\"").contains("Modifica il piano");
+        assertThat(html.split("class=\"is-done\"", -1)).hasSize(3);
+    }
+
+    private static String render(String template, Consumer<WebContext> model) {
+        ClassLoaderTemplateResolver templates = new ClassLoaderTemplateResolver();
+        templates.setPrefix("templates/");
+        templates.setSuffix(".html");
+        templates.setTemplateMode(TemplateMode.HTML);
+        templates.setCharacterEncoding("UTF-8");
+
+        GenericApplicationContext spring = new GenericApplicationContext();
+        spring.refresh();
+
+        ResourceBundleMessageSource messages = new ResourceBundleMessageSource();
+        messages.setBasename("messages");
+        messages.setDefaultEncoding("UTF-8");
+        SpringMessageResolver resolver = new SpringMessageResolver();
+        resolver.setMessageSource(messages);
+
+        SpringTemplateEngine engine = new SpringTemplateEngine();
+        engine.addTemplateResolver(templates);
+        engine.setMessageResolver(resolver);
+
+        MockServletContext servletContext = new MockServletContext();
+        IWebExchange exchange = JakartaServletWebApplication.buildApplication(servletContext)
+                .buildExchange(new MockHttpServletRequest(servletContext), new MockHttpServletResponse());
+
+        WebContext context = new WebContext(exchange, Locale.ITALIAN);
+        context.setVariable(ThymeleafEvaluationContext.THYMELEAF_EVALUATION_CONTEXT_CONTEXT_VARIABLE_NAME,
+                new ThymeleafEvaluationContext(spring, null));
+        model.accept(context);
+        return ((TemplateEngine) engine).process(template, Set.of("main"), context).strip();
+    }
+}

@@ -125,7 +125,7 @@
                     <li th:text="#{privacy.delete.stays}">What remains: …</li>
                 </ul>
                 <label class="field-label" for="password" th:text="#{privacy.delete.password}">Confirm your password</label>
-                <input th:maxlength="${T(app.hybrx.dto.TextLimits).PASSWORD}" type="password" id="password"
+                <input th:maxlength="${T(app.myono.dto.TextLimits).PASSWORD}" type="password" id="password"
                        name="password" required autocomplete="current-password">
                 <p class="alert alert-error" data-arrive-here th:if="${errorKey}" th:text="#{${errorKey}}">Wrong password.</p>
             </div>

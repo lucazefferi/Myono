@@ -605,7 +605,7 @@
                 </svg>
             </label>
             <span class="meal-field">
-                <input type="text" name="meal" th:maxlength="${T(app.hybrx.dto.TextLimits).MEAL_TEXT}"
+                <input type="text" name="meal" th:maxlength="${T(app.myono.dto.TextLimits).MEAL_TEXT}"
                        autocomplete="off" data-chosen-name
                        th:value="${refused ? mealTyped : null}"
                        th:attr="placeholder=#{nutrition.log.placeholder},aria-label=#{nutrition.log.placeholder},data-many=#{photo.chosen.many}">
@@ -731,7 +731,7 @@
             </th:block>
             <label th:for="'meal-desc-' + ${entry.id()}"
                    th:text="#{nutrition.entry.description}">What it was</label>
-            <textarea name="description" th:maxlength="${T(app.hybrx.dto.TextLimits).MEAL_TEXT}" rows="3"
+            <textarea name="description" th:maxlength="${T(app.myono.dto.TextLimits).MEAL_TEXT}" rows="3"
                       th:id="'meal-desc-' + ${entry.id()}"
                       th:text="${refused ? fixTyped : entry.description()}">150 g pollo</textarea>
             <p class="muted meal-edit-hint" th:text="#{nutrition.entry.edit.hint}">
@@ -943,7 +943,7 @@
     </header>
     <div class="record-sheet-body nutrition-trend">
         <nav class="phone-figures" th:attr="aria-label=#{nutrition.trend.figures}">
-            <a th:each="f : ${T(app.hybrx.dto.NutritionTrendView.Figure).values()}" class="programme-pill phone-figure"
+            <a th:each="f : ${T(app.myono.dto.NutritionTrendView.Figure).values()}" class="programme-pill phone-figure"
                th:href="@{${foodPage}(settimana=true, vista=${t.range().code()}, grafico=${f.code()})}"
                hx-target="#storico" hx-swap="innerHTML"
                th:attr="hx-get=@{/diet/storico(da=${da}, vista=${t.range().code()}, grafico=${f.code()})},
@@ -959,7 +959,7 @@
                 <span class="trend-since" th:text="#{nutrition.trend.perDay}">kcal a day, on average</span>
             </p>
             <nav class="phone-ranges" th:attr="aria-label=#{phone.history.range}">
-                <a th:each="r : ${T(app.hybrx.dto.PhoneHistoryView.Range).values()}" class="phone-range"
+                <a th:each="r : ${T(app.myono.dto.PhoneHistoryView.Range).values()}" class="phone-range"
                    th:href="@{${foodPage}(settimana=true, vista=${r.code()}, grafico=${t.figure().code()})}"
                    hx-target="#storico" hx-swap="innerHTML"
                    th:attr="hx-get=@{/diet/storico(da=${da}, vista=${r.code()}, grafico=${t.figure().code()})},

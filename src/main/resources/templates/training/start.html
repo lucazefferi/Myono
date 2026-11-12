@@ -111,7 +111,7 @@
                       th:action="@{/allenamento/altro}">
                     <label for="start-other-name" th:text="#{live.choice.other.label}">Which sport is it?</label>
                     <input type="text" id="start-other-name" name="sportName" required autocomplete="off"
-                           th:maxlength="${T(app.hybrx.dto.TextLimits).OTHER_SPORT_NAME}"
+                           th:maxlength="${T(app.myono.dto.TextLimits).OTHER_SPORT_NAME}"
                            th:placeholder="#{live.choice.other.example}"
                            th:value="${todaySession != null} ? ${todaySession.ownName()} : null">
                     <p class="field-error" th:if="${otherError != null}" th:text="#{${otherError}}" role="alert" data-arrive-here>

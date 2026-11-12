@@ -106,7 +106,7 @@ class RunTrackingService : Service(), LocationListener {
             PendingIntent.getActivity(this, 0, it, PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
         }
         return Notification.Builder(this, CHANNEL)
-            .setContentTitle("Hybrx · Corsa in corso")
+            .setContentTitle("Myono · Corsa in corso")
             .setContentText("Il GPS segue la corsa anche a schermo spento.")
             .setSmallIcon(applicationInfo.icon)
             .setOngoing(true)

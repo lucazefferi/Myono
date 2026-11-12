@@ -1,0 +1,104 @@
+package app.myono.service;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyCollection;
+import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
+
+import java.math.BigDecimal;
+import java.time.LocalDate;
+import java.time.ZoneId;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import java.util.UUID;
+
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
+
+import app.myono.dto.ExerciseKey;
+import app.myono.dto.PlanExerciseView;
+import app.myono.dto.PlanSetView;
+import app.myono.dto.TrainingPlanView;
+import app.myono.model.PlannedSession;
+import app.myono.model.SessionKind;
+import app.myono.model.SportType;
+import app.myono.repository.PlannedSessionRepository;
+import app.myono.repository.WorkoutSessionRepository;
+
+/**
+ * Il difetto riferito il 31/10: <i>«a me spesso dice "non ho informazioni sulla scheda in programma oggi" perché ho schede
+ * create o scansionate da me»</i>. Al coach della seduta di oggi arrivavano il nome e l'id della scheda, e il contenuto
+ * stava solo fra le dieci schede più recenti. Ora la seduta di oggi e quella di domani portano la loro scheda letta per
+ * intero, chiunque l'abbia scritta, con i distretti, le note e l'andamento; e un conflitto fra le due si dice.
+ */
+class TheCoachReadsTheScheduleOfTodayTest {
+
+    private static final UUID ATHLETE = UUID.randomUUID();
+    private static final LocalDate TODAY = LocalDate.of(2026, 10, 31);
+    private static final ZoneId ROME = ZoneId.of("Europe/Rome");
+
+    private final PlannedSessionRepository planned = mock(PlannedSessionRepository.class);
+    private final TrainingPlanService plans = mock(TrainingPlanService.class);
+    private final SessionLoads loads = mock(SessionLoads.class);
+    private final ExerciseTrends trends = mock(ExerciseTrends.class);
+    private final WorkoutSessionRepository sessions = mock(WorkoutSessionRepository.class);
+    private final ScheduledSessions scheduled = new ScheduledSessions(planned, plans, loads, trends, sessions);
+
+    private static PlannedSession session(SportType sport, SessionKind kind, LocalDate day, UUID plan) {
+        PlannedSession session = new PlannedSession(ATHLETE);
+        session.describe(sport, day, null, sport == SportType.RUNNING ? new BigDecimal("8") : null, null, plan, null);
+        session.classify(kind);
+        return session;
+    }
+
+    @Test
+    @DisplayName("una scheda scansionata oggi e le ripetute domani: esercizi, note, andamento, distretti e il conflitto")
+    void todaysScheduleIsReadInFull() {
+        UUID scanned = UUID.randomUUID();
+        when(planned.between(ATHLETE, TODAY, TODAY.plusDays(1))).thenReturn(List.of(
+                session(SportType.STRENGTH, SessionKind.STRENGTH, TODAY, scanned),
+                session(SportType.RUNNING, SessionKind.QUALITY, TODAY.plusDays(1), null)));
+        when(plans.find(ATHLETE, scanned)).thenReturn(Optional.of(new TrainingPlanView(scanned, "Gambe dal foglio", null,
+                List.of(new PlanExerciseView(UUID.randomUUID(), "Squat al multipower", "piedi larghi", List.of(
+                        new PlanSetView(UUID.randomUUID(), (short) 1, "5", new BigDecimal("90"), (short) 150),
+                        new PlanSetView(UUID.randomUUID(), (short) 2, "5", new BigDecimal("90"), (short) 150),
+                        new PlanSetView(UUID.randomUUID(), (short) 3, "5", new BigDecimal("90"), (short) 150)), null)),
+                3)));
+        when(loads.ofPlans(eq(ATHLETE), anyCollection())).thenReturn(Map.of(scanned, new SessionLoads.Load(
+                Map.of(SessionLoads.Region.LOWER, SessionLoads.Intensity.HEAVY), Map.of(), List.of(), true)));
+        when(trends.of(eq(ATHLETE), anyCollection(), any())).thenReturn(Map.of(
+                ExerciseKey.ofLine(null, "Squat al multipower"), new ExerciseTrends.Trend("Squat al multipower",
+                        "Squat al multipower: 4 sessions, top set 85 kg x 5 -> 90 kg x 5, trend rising",
+                        List.of("2026-10-28: ginocchio ok"), "rising")));
+
+        StringBuilder text = new StringBuilder();
+        scheduled.appendTo(text, ATHLETE, TODAY, ROME);
+
+        assertThat(text.toString())
+                .contains("TODAY AND TOMORROW, IN DETAIL")
+                .contains("schedule \"Gambe dal foglio\"")
+                .contains("* Squat al multipower: 3 x 5 @ 90 kg, rest 150s; note in the schedule: piedi larghi")
+                .contains("trend: Squat al multipower: 4 sessions, top set 85 kg x 5 -> 90 kg x 5, trend rising")
+                .contains("written under it while training: 2026-10-28: ginocchio ok")
+                .contains("loads: legs heavy")
+                .contains("CLASH: tomorrow's session wants fresh legs");
+        verify(plans, never()).forCoach(any());
+    }
+
+    @Test
+    @DisplayName("una scheda qualunque per id, non solo le dieci più recenti; una che non è sua non c'è")
+    void anyScheduleById() {
+        UUID old = UUID.randomUUID();
+        when(plans.find(ATHLETE, old)).thenReturn(Optional.of(new TrainingPlanView(old, "La mia vecchia scheda", null,
+                List.of(), 0)));
+        when(loads.ofPlans(eq(ATHLETE), anyCollection())).thenReturn(Map.of());
+        assertThat(scheduled.schedule(ATHLETE, old, ROME)).get()
+                .satisfies(found -> assertThat(found).containsEntry("name", "La mia vecchia scheda"));
+        assertThat(scheduled.schedule(ATHLETE, UUID.randomUUID(), ROME)).isEmpty();
+    }
+}
