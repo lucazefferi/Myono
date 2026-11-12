@@ -326,13 +326,17 @@ test('TestFlight is signed and uploaded only by a job that runs Apple tools', ()
 });
 
 /**
- * Le prove di questa cartella girano a ogni push, non solo sulle pull request dell'app (scan
- * S-120): la produzione serve health-sync.js, e il flusso normale pubblica con un push su main,
- * dove mobile.yml non parte. Un fatto sul workflow, letto dal workflow.
+ * Le prove di questa cartella girano su ogni pull request verso main, non solo su quelle che toccano l'app (scan
+ * S-120): la produzione serve health-sync.js, e mobile.yml parte solo per i suoi percorsi. Fino al 12/11 la CI
+ * partiva a ogni push su main; da quel giorno, come in Fedelix, parte solo sulle pull request verso main, che sono
+ * l'unica strada per arrivarci - e non parte piu' a ogni push, o i minuti finiscono (24/09, 11/11). Un fatto sul
+ * workflow, letto dal workflow, senza i commenti.
  */
-test('the CI that runs on every push also runs these tests', () => {
-  const ci = readFileSync('../.github/workflows/ci.yml', 'utf8');
-  assert.match(ci, /push:\s*\n\s*branches: \["main"/);
+test('the CI runs on every pull request to main, never on a push, and it also runs these tests', () => {
+  const ci = readFileSync('../.github/workflows/ci.yml', 'utf8').replace(/^\s*#.*$/gm, '');
+  assert.match(ci, /\non:\s*\n\s*pull_request:\s*\n\s*branches: \[main\]\s*\n/);
+  assert.doesNotMatch(ci, /^\s*push:/m, 'a push must not start the CI: main is reached through a pull request');
+  assert.doesNotMatch(ci, /workflow_dispatch|schedule:/);
   const mobile = ci.split(/\n  (?=[a-z][a-z-]*:\n)/).find(job => /working-directory: mobile/.test(job));
   assert.ok(mobile, 'un job della CI lavora nella cartella mobile');
   assert.match(mobile, /npm ci --ignore-scripts/);

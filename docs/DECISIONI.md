@@ -61,6 +61,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-10-23 (1) — I limiti in una pagina sola, confrontata con il codice
 - 2026-10-23 (9) — Un tetto in token per atleta, sopra ai contatori: 500.000 per finestra
 - 2026-10-23 (10) — La home apre con 50 istruzioni: le schede e gli obiettivi letti una volta
+- 2026-11-12 (4) — La CI parte solo sulle pull request verso `main`, e su `main` si arriva solo da lì: verde, rivista, con l'ok di Luca
 
 ### Il coach e il modello
 
@@ -47319,3 +47320,38 @@ nuova.
 **L'ordine su Railway.** Il percorso del controllo si cambia prima del push: vale dal deploy dopo, e quel deploy è
 quello del codice che risponde al percorso nuovo. Al contrario, il deploy nuovo sarebbe stato interrogato su
 `/healthz`, che non ha più, e non sarebbe passato.
+
+## 2026-11-12 (4) — La CI parte solo sulle pull request verso `main`, e su `main` si arriva solo da lì: verde, rivista, con l'ok di Luca
+
+Luca, 12/11: *«Riesci a collegarti a Fedelix, mio repo GitHub? E copiare la logica di CI/CD? Lì la CI parte quando c'è
+una PR verso main e solo se è verde si mergia, altrimenti no o si chiede il permesso»*, e poi *«adesso sistema la CI
+come Fedelix, noi per ora abbiamo solo main, poi faremo anche develop in futuro»*.
+
+**Com'era.** La CI partiva a ogni push su `main` e sui rami `claude/**`, e sulle pull request. Su `main` si arrivava con
+un push diretto, dopo il rebase, quando Luca lo diceva; la CI girava dopo, su codice già in produzione, perché Railway
+non la aspetta. Due conseguenze, tutte e due viste: una CI rossa la si scopriva a deploy fatto (05/10), e 2.131
+esecuzioni hanno finito due volte i minuti di GitHub Actions - il 24/09 e l'11/11 - dopo di che i lavori muoiono in
+pochi secondi senza un log e la CI non prova più niente. Il 12/11 era così da almeno un giorno.
+
+**Com'è, come in Fedelix.**
+- **La CI parte solo sulle pull request verso `main`**, e a ogni push sul ramo di una PR aperta. Non parte sul merge:
+  GitHub ha già provato il ramo unito a `main`. I due controlli hanno un nome (`Test e prove d'integrazione`, `Prove
+  dell'app mobile`), girano su `ubuntu-24.04` e hanno venti e dieci minuti al massimo.
+- **Su `main` si arriva solo con una pull request.** Si unisce con la CI verde sull'ultimo commit, il ramo aggiornato a
+  `main`, la revisione indipendente (un agente che non ha scritto il codice, per le PR che cambiano codice) e l'ok di
+  Luca dopo un riepilogo.
+- **Rossa, o non partita: non si unisce, o si chiede il permesso.** «Non partita» è il caso dei minuti finiti: non
+  conta come verde. Si dice a Luca con l'esito della suite completa lanciata in locale, e decide lui.
+- **Railway non cambia**: pubblica `main` a ogni merge, con «Wait for CI» spento come in Fedelix.
+
+**Deliberatamente non fatto, per ora.**
+- **Il blocco automatico di un merge rosso.** È la protezione del branch su GitHub, che su un repository privato
+  chiede GitHub Pro: non c'è nemmeno in Fedelix, dove il suo documento dice «oggi la protezione non è attiva». Fino ad
+  allora il rosso lo ferma la regola di lavoro. I tre interruttori da accendere sono in `OPERAZIONI.md` §6.4b.
+- **I controlli di sicurezza di Fedelix** (Gitleaks su tutta la storia, Trivy sull'immagine, SpotBugs, Dependency-Check)
+  e **il ramo `develop` con l'ambiente di test**: `docs/lavoro/DA-FARE.md` §91. Aggiunti alla cieca, i quattro controlli
+  potevano uscire rossi alla prima corsa su cose che esistono già, e un controllo rosso ferma ogni PR; qui non si
+  sono potuti provare (la copia del repository è parziale, e Docker Hub rifiutava le immagini per troppe richieste).
+
+**Prova.** `mobile/tests/native-projects.test.mjs`: il workflow parte sulle pull request verso `main` e mai su un push,
+e porta ancora le prove dell'app; rossa con il workflow di prima.

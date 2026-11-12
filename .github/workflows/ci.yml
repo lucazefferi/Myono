@@ -1,17 +1,22 @@
-# Continuous integration (spec §14.8).
+# CI di Myono (spec §14.8). Come in Fedelix, dal 12/11/2026 (Luca: «la CI parte quando c'è una PR verso main e solo
+# se è verde si mergia, altrimenti no o si chiede il permesso»).
 #
-# Every validation below fails the workflow when red. Whether that check actually blocks a merge
-# is controlled separately by GitHub branch protection or repository rulesets.
-# Integration tests run against the real TimescaleDB image through Testcontainers, so migrations,
-# the hypertable and the HNSW index are exercised rather than mocked.
+# Parte SOLO sulle pull request verso main. Non parte più a ogni push: né su main, dove il codice è già passato dalla
+# sua PR, né sui rami di lavoro senza PR. Fino al 12/11 partiva a ogni push su main e sui rami claude/**: 2.131
+# esecuzioni, e per due volte (24/09 e 11/11) i minuti di GitHub Actions sono finiti e i lavori non partivano più.
+# GitHub prova il codice com'è DOPO il merge: prepara il ramo già unito a main, e la CI gira su quello.
+#
+# Ogni controllo rosso ferma il workflow. Che fermi anche il merge lo decide la protezione del branch su GitHub, che
+# su un repository privato chiede GitHub Pro: finché non c'è, il rosso lo fa rispettare la regola di lavoro
+# (OPERAZIONI.md, «La CI e il merge su main»; skill rilascio).
+# Le prove d'integrazione girano sull'immagine vera di TimescaleDB con Testcontainers: migrazioni, hypertable e indice
+# HNSW si provano, non si simulano.
 
 name: CI
 
 on:
-  push:
-    branches: ["main", "claude/**"]
   pull_request:
-    branches: ["main"]
+    branches: [main]
 
 # The token this workflow runs with can read the repository and nothing else. Without this block it
 # inherits the organisation default, which may be read-and-write - for the whole duration of a
@@ -19,15 +24,19 @@ on:
 permissions:
   contents: read
 
-# Cancel superseded runs on the same branch instead of paying for both.
+# Un push nuovo sulla stessa PR annulla la corsa di prima: conta l'ultimo commit, e non si pagano tutte e due.
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
+  # I nomi dei due lavori sono i controlli da rendere obbligatori nella protezione di main, il giorno che c'è.
   build:
-    runs-on: ubuntu-latest
-    timeout-minutes: 45
+    name: Test e prove d'integrazione
+    # Una versione scritta, non «latest»: l'immagine non cambia sotto ai piedi senza una PR che lo dica.
+    runs-on: ubuntu-24.04
+    # La suite intera dura circa otto minuti: oltre i venti qualcosa è bloccato, e non deve consumare ore di minuti.
+    timeout-minutes: 20
 
     steps:
       # Pinned by commit, not by tag: a tag can be moved to other code after it was reviewed, a commit
@@ -68,12 +77,14 @@ jobs:
           if-no-files-found: ignore
           retention-days: 7
 
-  # The container's own tests (scan S-120). They ran only in mobile.yml, which starts on a pull
-  # request or by hand - and a release is a push to main, so the checks on health-sync.js, which
-  # production serves, and the guards on the generated native projects never ran on what shipped.
-  # Seconds, and no Android SDK: the Android project is generated, not compiled.
+  # The container's own tests (scan S-120). They ran only in mobile.yml, which starts on a pull request that
+  # touches mobile/ or by hand, so the checks on health-sync.js, which production serves, and the guards on the
+  # generated native projects never ran on what shipped. Here they run on EVERY pull request to main, whatever it
+  # touches - and since 12/11 a pull request is the only way onto main. Seconds, and no Android SDK: the Android
+  # project is generated, not compiled.
   mobile:
-    runs-on: ubuntu-latest
+    name: Prove dell'app mobile
+    runs-on: ubuntu-24.04
     timeout-minutes: 10
     defaults:
       run:

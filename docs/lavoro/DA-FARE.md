@@ -4341,6 +4341,25 @@ nuova.
 **Se non si fa.** Niente che un atleta veda: il bundle id si legge solo su App Store Connect e nelle impostazioni di firma.
 Resta l'ultimo posto dove c'è scritto Hybrx.
 
+## 91. La CI come in Fedelix, il resto: i controlli di sicurezza, la protezione di `main`, il ramo `develop` — *in lista (12/11)*
+
+**Cos'è.** Il 12/11 la CI di Myono ha preso da Fedelix la logica: parte solo sulle pull request verso `main`, e su `main`
+si arriva solo da lì, con la CI verde, la revisione e l'ok di Luca (DECISIONI 2026-11-12 (4)). Tre pezzi di Fedelix non
+sono ancora qui. Luca: *«noi per ora abbiamo solo main, poi faremo anche develop in futuro»*.
+
+**Cosa resta.**
+- **I quattro controlli di sicurezza**, uno alla volta e ognuno provato su una PR sua prima di diventare obbligatorio:
+  Gitleaks su tutta la storia (i falsi allarmi in `.gitleaksignore`), Trivy sull'immagine costruita dal `Dockerfile`
+  (le eccezioni con scadenza in `.trivyignore.yaml`), SpotBugs con Find Security Bugs (un plugin nel `pom.xml`; sul
+  codice che c'è può trovare molto), Dependency-Check (chiede a Luca il segreto `NVD_API_KEY` su GitHub; qui era stato
+  tolto il 26/08, e rimetterlo rovescia quella decisione).
+- **La protezione di `main` su GitHub** (per Luca): chiede GitHub Pro. I tre interruttori sono in `OPERAZIONI.md` §6.4b.
+- **Il ramo `develop` con un ambiente di test su Railway**: le PR di lavoro verso `develop`, e una versione provata in
+  produzione con una PR da `develop` a `main`. Ha un costo su Railway, e chiede di decidere quali dati usa il test.
+
+**Se non si fa.** La CI prova che il codice funziona, non che sia sicuro: un segreto finito in un commit o una
+libreria con una vulnerabilità nota non li vede nessuno. E un merge rosso lo ferma solo la regola, non GitHub.
+
 ## 13. Promemoria — tutto quello che resta, in una tabella
 
 **Questa sezione sta in fondo e ci resta.** È la prima cosa da leggere aprendo il file e l'ultima
