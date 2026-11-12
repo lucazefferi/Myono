@@ -43,8 +43,11 @@ cambia l'altro, o l'effetto sonoro cade fuori dal glitch del logo.
    logo stampato, o va ritoccata. `venv/bin/python .claude/skills/short-content-setting/prepara.py FOTO impostazioni.json
    LAVORO/pronta.png`; le impostazioni di ogni foto in un JSON, in pixel dell'originale, spiegate in cima allo script
    (`pressa.json` è quello della pressa):
-   - **l'inquadratura**: le colonne tenute (lì: tutti e due i dischi interi) e l'altezza che manca generata sopra e sotto,
-     specchio del bordo sfocato e scurito, con la giunta sfumata;
+   - **l'inquadratura**: le colonne tenute e l'altezza che manca generata sopra e sotto, specchio del bordo sfocato e
+     scurito, con la giunta sfumata; oppure una `finestra` precisa sull'originale. Sulla pressa la prima, larga, teneva
+     interi i due dischi; Davide l'ha voluta stretta sul soggetto (*«taglia così»*, con una cattura): la finestra si
+     ricava dalla cattura con due punti fermi (le polsiere) e si prende sull'originale, non ingrandendo la foto già
+     preparata, che perderebbe definizione. Le sagome si ricalcolano con la stessa trasformazione, non a mano;
    - **il logo stampato** tolto: quello con i glitch lo rimette short_content.py. In due passi: l'alone è luce colorata sopra
      un fondo grigio, e il minimo dei tre canali lo toglie lasciando il fumo; le lettere, con l'alone chiaro vicino, si
      ricostruiscono dal fondo ormai scuro. Un inpaint largo e basta lasciava blocchi grigi e la sagoma delle lettere: nel
@@ -57,7 +60,8 @@ cambia l'altro, o l'effetto sonoro cade fuori dal glitch del logo.
      sul soggetto»*): la foschia schiarisce solo il fumo, sul corpo scuro non si vede; `colora` tiene la luminosità di ogni
      pixel e gli dà il colore, sempre di più verso un lato (`verso`: basso, alto, destra, sinistra). Sulla pressa dal basso
      non andava: *«deve prendere lato dx»*; lì entra da destra, dal 35% della larghezza, forza 0,65.
-   Poi si guarda `pronta.png` intera, prima di animarla.
+   Poi si guarda `pronta.png` intera, prima di animarla. **Il post** è la stessa foto preparata, senza logo, tagliata 3:4
+   (1080×1440, il formato della griglia del profilo) sul soggetto.
 5. **La sagoma dell'atleta.** Prima senza `--sagoma`, poi si guarda `maschera.png` (l'atleta in verde). Su una foto
    stilizzata - fumo davanti al corpo, colori forzati - il modello trova solo pezzi: l'11/11 mezzo cappellino, un braccio e
    la scarpa, e un pezzo di fumo magenta preso per persona; il fumo trascinava il bordo del cappellino in un doppione.

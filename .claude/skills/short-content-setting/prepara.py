@@ -6,6 +6,8 @@ Uso: python prepara.py FOTO IMPOSTAZIONI.json USCITA.png
 
 Il JSON, in pixel della foto originale:
   "ritaglio": [x0, x1]            le colonne tenute; l'altezza 9:16 manca o avanza
+  "finestra": [x0, y0, x1]        in alternativa, la finestra precisa (in alto a sinistra e bordo destro): l'altezza e'
+                                  il 9:16, quello che esce dalla foto si genera
   "sopra": px                     quanto della parte che manca si genera in alto (il resto in basso)
   "togli": [[x0, y0, x1, y1]]     zone con un logo stampato: i pixel colorati e il loro alone si ricostruiscono
   "ricolora": {"riferimento": [[x0, y0, x1, y1]], "oggetti": [[x0, y0, x1, y1]], "tinta": [min, max]}
@@ -86,12 +88,22 @@ if rc:
 
 # ---------- l'inquadratura: le colonne tenute, e l'altezza che manca per il 9:16 generata riflettendo il bordo e
 # sfocandolo, sempre piu' scura verso il margine (come foto-carta): su un fondo nero con il fumo non si vede come tale
-x0, x1 = imp['ritaglio']
-img = img[:, x0:x1]
-cw = x1 - x0
-need = int(round(cw * 16 / 9)) - H
-top = min(imp.get('sopra', need // 2), need) if need > 0 else 0
-bot = need - top if need > 0 else 0
+if 'finestra' in imp:
+    # una finestra precisa sulla foto, [x0, y0, x1] (12/11, la pressa stretta sul soggetto «taglia così»): l'altezza e'
+    # quella del 9:16; quello che esce sopra o sotto la foto si genera come sotto
+    x0, y0, x1 = imp['finestra']
+    cw = x1 - x0
+    y1 = y0 + int(round(cw * 16 / 9))
+    img = img[max(y0, 0):min(y1, H), x0:x1]
+    top, bot = max(0, -y0), max(0, y1 - H)
+    need = top + bot
+else:
+    x0, x1 = imp['ritaglio']
+    img = img[:, x0:x1]
+    cw = x1 - x0
+    need = int(round(cw * 16 / 9)) - H
+    top = min(imp.get('sopra', need // 2), need) if need > 0 else 0
+    bot = need - top if need > 0 else 0
 if need > 0:
     # la parte generata e' lo specchio del bordo, sfocata e sempre piu' scura verso il margine; e la giunta si sfuma per
     # 50 pixel dentro la foto, o si vede la riga (12/11, in basso)
