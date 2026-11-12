@@ -423,7 +423,7 @@ class SharingAWorkoutTest {
      * <b>Le scelte stanno in «Modifica la card», chiusa, e la cartolina parte già fatta</b> (12/11, Luca: <i>«voglio che la
      * card di condivisione presenti queste come impostazioni di default, e che le impostazioni siano chiuse dentro un comando
      * "modifica la card" con bottone con stessi raggi e gli spigoli del resto dell'app. Espandibile e richiudibile»</i>).
-     * Le sei scelte dentro una piega che arriva chiusa, aperta da un sommario che è un bottone della casa; i pallini accesi
+     * Le sei scelte, il nome e i «Rimetti» dentro una piega che arriva chiusa, aperta da un sommario che è un bottone della casa; i pallini accesi
      * sono quelli della sua cattura: pulito, logo chiaro a destra, scritte chiare, in riga, al centro.
      */
     @Test
@@ -442,9 +442,12 @@ class SharingAWorkoutTest {
             assertThat(fold).as("la scelta " + gruppo + " sta nella piega").contains("name=\"" + gruppo + "\"");
             assertThat(sheet.substring(0, open)).doesNotContain("name=\"" + gruppo + "\"");
         }
-        assertThat(sheet).as("il nome dell'allenamento resta fuori, sopra").containsPattern("data-story-name")
-                .matches(java.util.regex.Pattern.compile(".*data-story-name.*<details class=\"story-edit\".*",
-                        java.util.regex.Pattern.DOTALL));
+        // E dentro anche il nome e i «Rimetti» (12/11, Luca: «Nome e rimetti tutto dentro la piega»): sotto la cartolina,
+        // fuori dalla piega, resta solo il bottone.
+        assertThat(fold).as("il nome dell'allenamento e i «Rimetti» stanno nella piega, prima del carattere")
+                .contains("data-story-name").contains("data-story-trashed").contains("data-story-reset");
+        assertThat(fold.indexOf("data-story-name")).isLessThan(fold.indexOf("name=\"story-font\""));
+        assertThat(sheet.substring(0, open)).doesNotContain("data-story-name").doesNotContain("data-story-trashed");
         for (String[] acceso : List.of(new String[] {"story-font", "pulito"}, new String[] {"story-logo-ink", "bianco"},
                 new String[] {"story-mask", "destra"}, new String[] {"story-ink", "bianco"},
                 new String[] {"story-layout", "orizzontali"}, new String[] {"story-align", "centro"})) {

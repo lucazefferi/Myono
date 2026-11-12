@@ -113,30 +113,12 @@
       Stesso disegno per i tre gruppi - la stessa pastiglia con il pallino - perche' sono tre
       domande dello stesso tipo, e tre controlli diversi si imparerebbero tre volte.
     */-->
-    <!--/* Il nome dell'allenamento, sotto alla cartolina (Luca, 01/10): lo scrive l'atleta, e si disegna centrato sotto alle cifre.
-         Non lascia il telefono, come la foto: non ha un nome di campo e non sta in un modulo. */-->
-    <!--/* Il cestino ha il suo ritorno (Luca, 08/10: «comandi sotto per rigenerarla nel caso di eliminazione erronea»): un
-         «Rimetti» per ogni pezzo tolto, e «Rimetti tutto com'era» per le posizioni e le misure. La riga compare quando c'e'
-         qualcosa da rimettere. */-->
-    <div class="story-trashed" data-story-trashed hidden>
-        <th:block th:each="pezzo : ${ {'info', 'titolo'} }">
-            <button type="button" class="btn btn-secondary btn-sm story-restore" hidden
-                    th:attr="data-story-restore=${pezzo}"
-                    th:with="nome=#{'story.piece.' + ${pezzo}}"
-                    th:text="#{story.restore(${nome})}">Put back</button>
-        </th:block>
-        <button type="button" class="btn btn-secondary btn-sm story-reset" data-story-reset
-                th:text="#{story.reset}">Put everything back</button>
-    </div>
-    <input type="text" class="story-name" data-story-name autocomplete="off" enterkeyhint="done"
-           th:maxlength="${T(app.myono.dto.TextLimits).STORY_NAME}"
-           th:placeholder="#{story.name.placeholder}" th:attr="aria-label=#{story.name.label}">
-
     <!--/* LE SCELTE IN UNA PIEGA (12/11, Luca: «voglio che la card di condivisione presenti queste come impostazioni di
          default, e che le impostazioni siano chiuse dentro un comando "modifica la card" con bottone con stessi raggi e gli
          spigoli del resto dell'app. Espandibile e richiudibile»). La cartolina parte già fatta - pulito, logo chiaro a destra,
          scritte chiare, in riga, al centro - e le scelte si aprono e si chiudono con un bottone della casa. Senza script la
-         piega funziona lo stesso: è un <details>. */-->
+         piega funziona lo stesso: è un <details>. Dentro anche il nome dell'allenamento e i «Rimetti» (12/11, Luca: «Nome e
+         rimetti tutto dentro la piega»): sotto la cartolina resta solo il bottone. */-->
     <details class="story-edit">
         <summary class="btn btn-secondary story-edit-toggle">
             <span th:text="#{story.edit}">Edit the card</span>
@@ -144,6 +126,25 @@
                  stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>
         </summary>
         <div class="story-edit-body">
+        <!--/* Il nome dell'allenamento, sotto alla cartolina (Luca, 01/10): lo scrive l'atleta, e si disegna centrato sotto alle cifre.
+             Non lascia il telefono, come la foto: non ha un nome di campo e non sta in un modulo. */-->
+        <!--/* Il cestino ha il suo ritorno (Luca, 08/10: «comandi sotto per rigenerarla nel caso di eliminazione erronea»): un
+             «Rimetti» per ogni pezzo tolto, e «Rimetti tutto com'era» per le posizioni e le misure. La riga compare quando c'e'
+             qualcosa da rimettere. */-->
+        <div class="story-trashed" data-story-trashed hidden>
+            <th:block th:each="pezzo : ${ {'info', 'titolo'} }">
+                <button type="button" class="btn btn-secondary btn-sm story-restore" hidden
+                        th:attr="data-story-restore=${pezzo}"
+                        th:with="nome=#{'story.piece.' + ${pezzo}}"
+                        th:text="#{story.restore(${nome})}">Put back</button>
+            </th:block>
+            <button type="button" class="btn btn-secondary btn-sm story-reset" data-story-reset
+                    th:text="#{story.reset}">Put everything back</button>
+        </div>
+        <input type="text" class="story-name" data-story-name autocomplete="off" enterkeyhint="done"
+               th:maxlength="${T(app.myono.dto.TextLimits).STORY_NAME}"
+               th:placeholder="#{story.name.placeholder}" th:attr="aria-label=#{story.name.label}">
+
         <!--/* L'ORDINE DELLE SCELTE (07/11, Luca: «La scelta del carattere mettila per prima, poi colore e posizione del logo e
              delle informazioni sotto»): il carattere, che vale per tutte le scritte; poi il logo, colore e posto, che sta in
              cima alla cartolina; poi le scritte, colore e disposizione, che stanno in fondo. */-->
