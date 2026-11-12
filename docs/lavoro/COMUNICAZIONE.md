@@ -19,6 +19,105 @@ Le regole valgono per ogni contenuto:
 
 ---
 
+## Il piano del lancio della beta (dal 16/11)
+
+Scritto il 12/11 con quello che è già pronto (Luca: *«considera che è già pronto il video POV, un video da 13 secondi tipo
+spot e un video breve da sponsorizzare»*). Lo scopo è uno solo: riempire la beta privata, cioè far scrivere «BETA» a chi si
+allena e lavora, e portarlo in DM. I cinque video della settimana 1 (sotto) slittano alla settimana 3, dopo la sessione di
+riprese.
+
+### Cosa c'è già
+
+| Contenuto | Durata | Dove va | Invito finale |
+|---|---|---|---|
+| Il carosello del lancio, 16 slide ([`carosello-lancio/`](carosello-lancio/README.md)) | — | organico, fissato in alto | «Scrivi "BETA" nei commenti», 50 posti |
+| Il Reel POV *«Ti alleni con Myono mentre gestisci posto fisso e progetti personali»* (ramo `video-pov`) | 1:16 | organico, fissato in alto | «Scrivi "BETA" nei commenti», accesso in DM |
+| Lo spot *«Sei un atleta ibrido»*, versione B con le scritte | 17 s (13 di riprese e il cartello) | organico, fissato in alto | «Scrivi "BETA" nei commenti», 50 posti |
+| *«Myono traccia tutto»*, la grafica animata con le schermate | 13,5 s | Reel organico, poi sponsorizzato | «Beta privata. 30 posti. Info in DM.» |
+
+Le tre foto (il telefono in bianco e nero con la Home, il ritratto nel fumo con il logo, la spinta in palestra in ciano) non
+sono contenuti a sé (Luca, 12/11: *«non le considero content»*): fanno da fondo alle storie, da variante statica della
+sponsorizzata e da immagine del sito. Per le storie possono anche muoversi: lo «short content» di Davide (la skill
+`short-content-setting`, 3 secondi in loop con il fumo che scorre) si fa su ognuna.
+
+### Prima di partire
+
+- **Un numero solo di posti.** Il carosello e lo spot dicono 50, «traccia tutto» dice 30: chi li vede tutti e due non sa a
+  quale credere. Si sceglie e si corregge l'altro.
+- **La musica delle sponsorizzate.** In una sponsorizzata va solo musica con i diritti per la pubblicità, come quella della
+  libreria commerciale di Meta (la regola in cima a questo file). Quella di «traccia tutto» e dello spot va verificata.
+  «Good Love» non va mai in una sponsorizzata: sta nel POV organico per una scelta di Luca del 10/11, e non si estende.
+- **Il consenso scritto di Davide.** «Ciao, Davide» e la nota sul ginocchio destro nelle schermate sono i suoi dati.
+- **www.myono.it online**, e il link nel profilo.
+- **La bio**, una proposta: *«Il coach con AI per chi si allena e lavora. Beta privata: scrivi BETA 👇»*.
+- **Chi risponde ai «BETA»**: una persona sola, entro la giornata. Sotto il commento una risposta pubblica (*«Ti abbiamo
+  scritto in DM 👊»*), in DM il messaggio qui sotto. Un account nuovo resta in attesa finché non lo si attiva
+  ([`OPERAZIONI.md`](../../OPERAZIONI.md) §1.1), e il messaggio lo dice, così nessuno pensa che l'app non funzioni:
+
+> Ciao! Grazie di voler provare Myono 💪 Registrati da qui: [link]. Appena ti sei registrato ti attiviamo noi, di solito in
+> giornata, e ti scriviamo qui. Se ti alleni per qualcosa di preciso (una gara, Hyrox, un obiettivo), dimmelo: ci aiuta a
+> seguirti meglio.
+
+### Il calendario
+
+I Reel nei giorni feriali alle 19, quando chi lavora ha finito, e il sabato alle 10; le storie ogni giorno. Gli orari si
+correggono con le statistiche del profilo dopo due settimane. In alto restano fissati il carosello, il POV e lo spot.
+
+| Giorno | Il post | Le storie |
+|---|---|---|
+| Lun 16/11 | Il carosello del lancio (se non è già uscito) | Sondaggio: *«Ti alleni prima o dopo il lavoro?»* |
+| Mar 17/11 | — | La frase del mattino ([`FRASI-DEL-MATTINO.md`](FRASI-DEL-MATTINO.md)) su una delle tre foto |
+| Mer 18/11 | Il Reel POV | Il Reel ricondiviso, con «Scrivi BETA» |
+| Gio 19/11 | «Myono traccia tutto» come Reel, e da qui la sponsorizzata per 7 giorni | Dietro le quinte: lo schermo di una cosa a cui state lavorando |
+| Ven 20/11 | — | I posti rimasti, con il numero vero |
+| Sab 21/11 | Lo spot «Sei un atleta ibrido» | La frase del mattino |
+| Dom 22/11 | — | Box domande: *«Chiedi al coach»* |
+| Lun 23/11 | Un Reel corto dal POV: la foto al piatto e i macro in pochi secondi (10-15 s, dai blocchi già montati) | Sondaggio: *«Conti i macro?»* |
+| Mer 25/11 | Un Reel corto dal POV: in palestra, le serie spuntate e il timer | Le risposte del box domande |
+| Gio 26/11 | — (la sponsorizzata finisce: si leggono i numeri) | I posti rimasti |
+| Sab 28/11 | Il primo dei video con copione (sotto), se la sessione di riprese è fatta; se no, un terzo taglio del POV | La frase del mattino |
+
+### La sponsorizzata
+
+- **Il contenuto**: «Myono traccia tutto», pubblicato come Reel e sponsorizzato da lì, così i commenti e i like restano sul
+  post.
+- **L'obiettivo**: i messaggi su Instagram, perché l'invito finale è «Info in DM». Con un messaggio di benvenuto e una
+  risposta rapida, *«Voglio entrare nella beta»*.
+- **Il pubblico**: Italia, 20-45 anni, interessi palestra, corsa, Hyrox, CrossFit, triathlon e nutrizione sportiva. Da
+  confrontare con il pubblico automatico di Meta.
+- **Dove**: i Reel e le storie di Instagram.
+- **Il budget lo decide Luca.** Una proposta per partire: 10 € al giorno per 7 giorni, senza toccarla nei primi tre, quando
+  Meta sta ancora imparando a chi mostrarla.
+- **Una variante statica**: la foto del telefono in bianco e nero, con *«Beta privata. Scrivici in DM.»*. Dopo tre giorni si
+  tiene quella che costa meno per conversazione.
+- **Il testo**: *«Peso, corsa, salute e nutrizione: ognuna su un'app diversa. Myono le tiene insieme e ti organizza la
+  settimana. Beta privata, posti limitati: scrivici in DM.»*
+- **Cosa non si scrive**: nessuna promessa di salute (la regola in cima), e nessuna frase che dica qualcosa della salute di
+  chi guarda (*«Hai male al ginocchio?»*): le regole di Meta sulle sponsorizzate la vietano.
+
+### Le didascalie
+
+Al massimo cinque hashtag per post.
+
+- **Il carosello**: *«L'allenamento che ogni mattina si adatta a te. Scorri fino in fondo 👉 e scrivi BETA nei commenti per
+  entrare nella beta privata. #atletaibrido #allenamento #hyrox»*
+- **Il POV**: *«Sveglia alle 9, palestra alle 10, lavoro fino alle 20, e la sera i progetti personali. Myono tiene insieme
+  allenamento, alimentazione e recupero anche quando la giornata è piena. Beta privata: scrivi BETA nei commenti e ti
+  mandiamo l'accesso in DM. #atletaibrido #allenamento #palestra»*
+- **Lo spot**: *«Corri, sollevi, lavori. Myono costruisce il piano su di te e lo adatta ogni giorno. Beta privata, 50 posti:
+  scrivi BETA nei commenti. #atletaibrido #hybridtraining #corsa»*
+- **«Traccia tutto»**: *«Peso, corsa, salute e nutrizione su quattro app diverse? Myono traccia tutto in un posto solo e
+  organizza le tue giornate. Beta privata: scrivici in DM. #atletaibrido #allenamento»*
+
+### Cosa si guarda, ogni domenica
+
+- i «BETA» e i messaggi arrivati, e quanti account sono stati attivati;
+- per ogni Reel il tempo medio di visione, i salvataggi e le condivisioni;
+- i nuovi follower;
+- per la sponsorizzata, il costo per conversazione.
+
+---
+
 ## La settimana 1, in breve
 
 Cinque video, due caroselli, le storie di ogni giorno. Tutto si gira in **una sessione di 45-60 minuti** (la lista
