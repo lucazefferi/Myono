@@ -50,7 +50,9 @@ cambia l'altro, o l'effetto sonoro cade fuori dal glitch del logo.
      del riferimento, luminosità scalata (un disco in ombra resta più scuro); si ricolora solo il pezzo saturo più grande
      di ogni zona, o si schiarisce anche il fumo intorno;
    - **l'atmosfera** (*«modifica un po' per rendere più evocativo»*): un filo di contrasto, una vignetta, una foschia del
-     colore degli accenti che sale dal basso.
+     colore degli accenti che sale dal basso, e lo stesso colore **anche sul soggetto** (*«il gradiente deve prendere anche
+     sul soggetto»*): la foschia schiarisce solo il fumo, sul corpo scuro non si vede; `colora` tiene la luminosità di ogni
+     pixel e gli dà il colore, sempre di più verso il basso (lì dal 35% dell'altezza, forza 0,6).
    Poi si guarda `pronta.png` intera, prima di animarla.
 5. **La sagoma dell'atleta.** Prima senza `--sagoma`, poi si guarda `maschera.png` (l'atleta in verde). Su una foto
    stilizzata - fumo davanti al corpo, colori forzati - il modello trova solo pezzi: l'11/11 mezzo cappellino, un braccio e

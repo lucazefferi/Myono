@@ -11,7 +11,9 @@ Il JSON, in pixel della foto originale:
   "ricolora": {"riferimento": [[x0, y0, x1, y1]], "oggetti": [[x0, y0, x1, y1]], "tinta": [min, max]}
                                   i pixel di quella tinta (HSV di OpenCV, 0-180) negli oggetti prendono tinta, saturazione
                                   e luminosita' mediana del riferimento; le ombre restano ombre
-  "atmosfera": {"vignetta": 0..1, "contrasto": 1.x, "foschia": [B, G, R], "foschia_forza": 0..1}
+  "atmosfera": {"vignetta": 0..1, "contrasto": 1.x, "foschia": [B, G, R], "foschia_forza": 0..1,
+                "colora": {"colore": [B, G, R], "da": 0..1, "forza": 0..1}}
+                                  colora: il colore anche sul soggetto, da quell'altezza in giu', luminosita' tenuta
 """
 import json
 import sys
@@ -113,5 +115,16 @@ if 'foschia' in at:
     col = np.array(at['foschia'], np.float32) / 255
     g = np.clip((yy / 1920 - 0.55) / 0.45, 0, 1) ** 1.6 * at.get('foschia_forza', 0.3)
     f = 1 - (1 - f) * (1 - col * g[..., None])
+if 'colora' in at:
+    # il colore anche sul soggetto (12/11: «il gradiente deve prendere anche sul soggetto»): la foschia schiarisce solo il
+    # fumo, sul corpo scuro non si vede. Qui ogni pixel tiene la sua luminosita' e prende il colore, sempre di piu' verso
+    # il basso: una luce colorata che sale, su fumo, panca e atleta insieme
+    cl = at['colora']
+    col = np.array(cl['colore'], np.float32) / 255
+    lum_col = 0.114 * col[0] + 0.587 * col[1] + 0.299 * col[2]
+    L = (0.114 * f[..., 0] + 0.587 * f[..., 1] + 0.299 * f[..., 2])[..., None]
+    tinted = np.clip(L * col / lum_col, 0, 1)
+    g = np.clip((yy / 1920 - cl.get('da', 0.4)) / (1 - cl.get('da', 0.4)), 0, 1) ** 1.2 * cl.get('forza', 0.5)
+    f = f * (1 - g[..., None]) + tinted * g[..., None]
 cv2.imwrite(uscita, np.clip(f * 255, 0, 255).astype(np.uint8))
 print('fatto:', uscita)
