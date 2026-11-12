@@ -32,7 +32,8 @@ import app.myono.service.TesterAgreements.Seen;
  * Il percorso del test, una card alla volta (07/11, DA-FARE §67b): l'NDA per prima con le sue due spunte (Luca: «L'NDA va per
  * prima»), «1 di 4», «Accetta e continua» su ognuna, le frecce per rileggere quelle accettate, l'ultima con «Accetto le
  * condizioni» e «Accetta ed entra», e riletto dal menu tutte con la data e l'ora. Niente fine del test né offerta (Luca,
- * 07/11), WhatsApp quando non c'è un contatto, l'hashtag, e la firma «Il team di Hybrx».
+ * 07/11), WhatsApp quando non c'è un contatto, l'hashtag, e la firma «Il team di Myono». L'account da taggare è
+ * {@code @myono_app} dal 12/11 (Luca: «Fatto account IG myono_app»); fino ad allora era quello con il nome di prima.
  */
 class TheTesterMessageTest {
 
@@ -135,15 +136,26 @@ class TheTesterMessageTest {
     @DisplayName("«Cosa segnalarci» dice il gruppo WhatsApp; l'ultima ha Instagram con l'hashtag, la firma, e niente fine o offerta")
     void theWordsLucaChose() {
         acceptedFirst(2);
-        assertThat(page(controller("", "@hybrx"), null)).contains("Scrivici sul gruppo WhatsApp.");
+        assertThat(page(controller("", "@myono_app"), null)).contains("Scrivici sul gruppo WhatsApp.");
 
         acceptedFirst(3);
-        String share = page(controller("", "@hybrx"), null);
-        assertThat(share).contains("4 di 4").contains("taggando @hybrx con #betatester").contains("Il team di Myono")
+        String share = page(controller("", "@myono_app"), null);
+        assertThat(share).contains("4 di 4").contains("taggando @myono_app con #betatester").contains("Il team di Myono")
                 .contains("id=\"tester-accept\"").contains("Accetto le condizioni").contains(">Accetta ed entra<")
                 .doesNotContain("Il test dura fino").doesNotContain("offerta riservata").doesNotContain("Luca e Davide");
         assertThat(page(controller("", ""), null)).as("senza l'account la riga di Instagram non c'è")
                 .doesNotContain("Instagram taggando");
+    }
+
+    @Test
+    @DisplayName("senza TESTER_INSTAGRAM l'account da taggare è @myono_app: su Railway la variabile non c'è, quindi è quello che si legge")
+    void theAccountWhenNoVariableNamesOne() throws java.io.IOException {
+        java.util.Properties committed = new java.util.Properties();
+        try (java.io.Reader reader = java.nio.file.Files.newBufferedReader(
+                java.nio.file.Path.of("src/main/resources/application.properties"))) {
+            committed.load(reader);
+        }
+        assertThat(committed.getProperty("app.tester.instagram")).isEqualTo("${TESTER_INSTAGRAM:@myono_app}");
     }
 
     @Test
@@ -153,7 +165,7 @@ class TheTesterMessageTest {
         when(agreements.finishedAt(ATHLETE)).thenReturn(java.util.Optional.of(MORNING));
         when(agreements.identity(ATHLETE)).thenReturn(java.util.Optional.of(new TesterAgreements.Identity("Davide", "Rossi",
                 java.time.LocalDate.of(1991, 2, 3))));
-        TesterWelcomeController controller = controller("", "@hybrx");
+        TesterWelcomeController controller = controller("", "@myono_app");
         org.springframework.ui.ExtendedModelMap model = new org.springframework.ui.ExtendedModelMap();
         controller.page(null, model);
         assertThat(model.getAttribute("fullScreen")).as("con le barre").isEqualTo(false);

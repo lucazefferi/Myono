@@ -1670,7 +1670,7 @@
     ctx.restore();
   }
 
-  /** Due filetti e una riga: hybrx.it dello stesso colore del resto, senza sfumature colorate. */
+  /** Due filetti e una riga: il dominio (story.foot.brand) dello stesso colore del resto, senza sfumature colorate. */
   function piede() {
     // Lo spazio fra la frase e il marchio lo mette qui e non il file dei messaggi: uno spazio in
     // fondo a un valore di un .properties e' invisibile a chi legge il file e sopravvive solo

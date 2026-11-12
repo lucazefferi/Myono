@@ -175,6 +175,59 @@ class ProductNameTest {
     }
 
     /**
+     * Un indirizzo con il nome di prima: la casella {@code info@hybrx.it} e l'account Instagram {@code @hybrx}. Il 12/11
+     * Luca ha creato {@code info@myono.it} e l'account {@code @myono_app}, e della casella vecchia ha detto: <i>«Deve
+     * sparire da front end, poi sparirà anche da Aruba»</i>. Quindi nessuna pagina, nessuna frase e nessun valore di
+     * riserva della configurazione li nomina più; i commenti sì, perché raccontano com'era.
+     */
+    private static final java.util.regex.Pattern OLD_ADDRESS =
+            java.util.regex.Pattern.compile("@hybrx", java.util.regex.Pattern.CASE_INSENSITIVE);
+
+    /** I file della configurazione: un valore di riserva scritto qui è quello che la produzione mostra, se Railway non ne dà un altro. */
+    private static final List<Path> SETTINGS = List.of(
+            Path.of("src/main/resources/application.properties"),
+            Path.of("src/main/resources/application-prod.properties"),
+            Path.of("src/main/resources/application-local.properties"));
+
+    /** L'indirizzo di prima dove lo si legge, o {@code null}. */
+    static String oldAddressIn(String name, String content) {
+        java.util.regex.Matcher m = OLD_ADDRESS.matcher(withoutComments(name, content));
+        return m.find() ? m.group() : null;
+    }
+
+    @Test
+    @DisplayName("la casella e l'account Instagram di prima non si leggono piu': ne' nelle pagine, ne' nei valori della configurazione")
+    void theOldAddressesAreGone() throws IOException {
+        List<Path> files = new ArrayList<>(readable());
+        for (Path settings : SETTINGS) {
+            if (Files.isRegularFile(settings)) {
+                files.add(settings);
+            }
+        }
+        try (Stream<Path> walk = Files.walk(Path.of("src/main/java"))) {
+            walk.filter(p -> p.toString().endsWith(".java")).forEach(files::add);
+        }
+        List<String> offenders = new ArrayList<>();
+        for (Path file : files) {
+            String found = oldAddressIn(file.getFileName().toString(), Files.readString(file, StandardCharsets.UTF_8));
+            if (found != null) {
+                offenders.add(file + " -> " + found);
+            }
+        }
+        assertThat(offenders).as("dal 12/11 si scrive a info@myono.it e si tagga @myono_app").isEmpty();
+    }
+
+    @Test
+    @DisplayName("la guardia degli indirizzi vede la casella e l'account di prima, e lascia passare quelli nuovi e i commenti")
+    void theAddressGuardSeesBoth() {
+        assertThat(oldAddressIn("a.properties", "app.tester.instagram=${TESTER_INSTAGRAM:@hybrx}")).isNotNull();
+        assertThat(oldAddressIn("a.html", "<a href=\"mailto:info@Hybrx.it\">scrivici</a>")).isNotNull();
+        assertThat(oldAddressIn("a.properties", "# era @hybrx fino al 12/11\napp.tester.instagram=${TESTER_INSTAGRAM:@myono_app}"))
+                .isNull();
+        assertThat(oldAddressIn("a.html", "<a href=\"mailto:info@myono.it\">scrivici</a>")).isNull();
+    }
+
+    /**
      * «Myono» nelle scritte si scrive con la maiuscola (Luca, 09/11: <i>«Myono maiuscolo nelle scritte»</i>); minuscolo resta
      * il logo, che e' un disegno, e i nomi dei file ({@code myono-mark.svg}, {@code favicon-myono-pink-32.png},
      * {@code myono.jpg}). Il primo giro l'aveva scritto minuscolo dappertutto, come nel logo.

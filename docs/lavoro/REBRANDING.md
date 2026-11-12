@@ -53,7 +53,7 @@ Sono i controlli di `COMUNICAZIONE.md` («Da decidere: il nome»), e vanno fatti
 - **il marchio**: una ricerca su EUIPO e UIBM nelle classi del software (9) e dei servizi di allenamento (41, 44), e poi il deposito
   (le misure contro la copia sono in `DA-FARE.md` §69);
 - **gli store**: il nome libero su App Store Connect (due app non possono avere lo stesso nome) e su Google Play;
-- **i social**: `@myono` su Instagram e TikTok.
+- **i social**: `@myono` su Instagram e TikTok. *(12/11: su Instagram l'account è `@myono_app`, creato da Luca.)*
 
 ---
 
@@ -99,7 +99,8 @@ resta il disegno minuscolo.
 > | variabili e segreti `HYBRX_*` dei workflow | **restano** fino al cambio del bundle id (Luca, 12/11): GitHub non rinomina un segreto, va ricreato (`DA-FARE.md` §89) |
 > | progetto e servizio Railway «Hybrx» | **fatto** da Luca il 12/11: tutti e due «Myono». Gli indirizzi interni (`koraei`, `timescaledb`) non sono cambiati |
 > | nome del database dentro Postgres | **resta** (Luca, 12/11: *«Nome del db è ok»*): non si rinomina |
-> | l'indirizzo `info@hybrx.it` | **fatto** il 12/11: `info@myono.it`, la casella creata da Luca; informativa 1.28 e termini 1.3 (DECISIONI 2026-11-12 (7)) |
+> | l'indirizzo `info@hybrx.it` | **fatto** il 12/11: `info@myono.it`, la casella creata da Luca; informativa 1.28 e termini 1.3 (DECISIONI 2026-11-12 (7)). La casella vecchia non si legge più da nessuna parte dell'app, e Luca la chiude su Aruba (DECISIONI 2026-11-12 (8)) |
+> | l'account Instagram `@hybrx` dei tester | **fatto** il 12/11: `@myono_app`, l'account creato da Luca; è il valore di `TESTER_INSTAGRAM` quando la variabile non c'è (DECISIONI 2026-11-12 (8)) |
 > | *bundle id* e `applicationId` `app.hybrx.mobile` | **resta** |
 
 | Cosa | Perché lasciarlo |
