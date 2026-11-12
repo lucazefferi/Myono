@@ -1592,6 +1592,8 @@ informativo senza vendor lock-in.
   > un `.FIT` a metà finiscono prima e se ne vanno con il resto; il rifiuto e la conferma si vedono
   > all'arrivo. L'indirizzo dei diritti dell'informativa viene dalla configurazione (`PRIVACY_EMAIL`,
   > `info@hybrx.it` se non c'è).
+  > **[v4.539] (2026-11-12)** Senza la variabile l'indirizzo è `info@myono.it`: la casella nuova c'è dal 12/11, e
+  > l'informativa (1.28) e i termini (1.3) la nominano al posto di `info@hybrx.it` (DECISIONI 2026-11-12 (7)).
   > **[v4.43] (2026-09-27)** Taglio 9, dopo le verifiche. **La cancellazione dell'account toglie per primi i
   > due cancelli** (i consensi della salute e i lavori d'importazione), come il reset: cominciava da
   > `DELETE FROM users`, e con un `.FIT` in importazione o un caricamento dal telefono a metà era un deadlock -

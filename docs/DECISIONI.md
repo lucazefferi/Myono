@@ -1015,6 +1015,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-11-07 (11) — Il percorso del test a card: l'NDA per prima, poi le tre card del messaggio, ognuna accettata e salvata con versione e momento
 - 2026-11-07 (24) — Il cancello delle card del test è spento nelle prove d'integrazione
 - 2026-11-12 (3) — Una pagina di salute sola, `/actuator/health`, pubblica e con un tetto; via `/healthz`, la porta 9091 e le metriche che nessuno leggeva
+- 2026-11-12 (7) — L'indirizzo per scriverci è `info@myono.it`: informativa 1.28 e termini 1.3
 
 ### Dalla specifica (agosto): le deviazioni e le decisioni di allora
 
@@ -47370,3 +47371,33 @@ dello scan, due documenti di prodotto che dicevano ancora «push su `main`», e 
 
 **Prova.** `mobile/tests/native-projects.test.mjs`: il workflow parte sulle pull request verso `main` e mai su un push,
 e porta ancora le prove dell'app; rossa con il workflow di prima.
+
+## 2026-11-12 (7) — L'indirizzo per scriverci è `info@myono.it`: informativa 1.28 e termini 1.3
+
+Luca, 12/11: *«Ho creato info@myono.it, sostituisci la vecchia email Hybrx con questa»*. Era l'ultimo indirizzo email con il nome vecchio scritto nel repository: quello a cui si scrive per i termini e per i diritti dell'informativa
+(una copia dei dati, l'accesso, la cancellazione), scritto nelle due pagine legali e dietro la riga «Chiedi una copia
+dei dati» di `/privacy`. Il 09/11 era rimasto apposta, finché non c'erano il dominio e la casella nuovi (voce 2026-11-09 (3)).
+
+**Cosa cambia.** Il valore di riserva di `PRIVACY_EMAIL` è `info@myono.it` (`SupportContactAdvice.PRIVACY_DEFAULT`,
+`application.properties`): su Railway la variabile non c'è, quindi la produzione nomina quello. Le quattro pagine legali
+lo portano anche come testo di riserva.
+
+**L'informativa va alla versione 1.28 e i termini alla 1.3**, con la data del 12/11. L'indirizzo è parte di quello che
+dicono - chi è il titolare e come lo si raggiunge, art. 13 - e la regola è che chi cambia il testo alza la versione.
+Una frase dice cosa è cambiato; la 1.27 diceva «l'indirizzo per scriverci resta quello qui sotto», e non era più vero.
+Chi ha accettato una versione di prima non deve riaccettare: la versione si registra alla registrazione, non si richiede
+di nuovo.
+
+**Deliberatamente non fatto.**
+- **`SUPPORT_EMAIL` su Railway non è stata toccata.** È l'indirizzo dell'assistenza che compare nel piè di pagina e
+  nella pagina d'accesso, messo da Luca il 03/10: è una variabile sua, e il suo valore da una sessione di lavoro non si
+  legge senza leggere anche le password. Se è ancora un indirizzo `hybrx`, lo cambia lui.
+- **La casella `info@hybrx.it` deve restare viva**, o inoltrare alla nuova: chi ha una copia dell'informativa di prima
+  scrive ancora lì, e una richiesta sui propri dati persa non è un'email persa. È un passo di Luca, sul fornitore
+  della posta. I tre passi suoi - questa casella, `SUPPORT_EMAIL`, i contatti negli store - sono in `OPERAZIONI.md`
+  §6.3bis.
+- **L'account Instagram** resta `@hybrx`, finché non c'è quello nuovo.
+
+**Prova.** `PrivacyNoticeTest`: le due informative nominano `info@myono.it` e non hanno più un indirizzo `@hybrx.it`;
+rossa prima del cambio. `TheConsentNamesTheTextItWasGivenToTest` tiene uguali la versione delle pagine e quella che si
+registra con il consenso.

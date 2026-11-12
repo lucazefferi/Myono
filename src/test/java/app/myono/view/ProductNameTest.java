@@ -138,7 +138,7 @@ class ProductNameTest {
     private static final Path SIGNED_NDA = Path.of("src/main/resources/templates/fragments/tester-nda.html");
 
     /**
-     * Le informative e i termini dicono una volta come si chiamava l'app (privacy 1.27, termini 1.2): chi ha accettato la
+     * Le informative e i termini dicono una volta come si chiamava l'app (dalla privacy 1.27 e dai termini 1.2): chi ha accettato la
      * versione di prima deve poter riconoscere il servizio. Quella frase, e nessun'altra.
      */
     private static final Path LEGAL = Path.of("src/main/resources/templates/legal");
