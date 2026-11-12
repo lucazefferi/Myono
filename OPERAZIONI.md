@@ -1248,7 +1248,7 @@ come prima del punto. Da qui una versione **piccola** sale dopo il punto (v18.0 
 versione principali al giorno»*; la regola per chi scrive il commit è nella skill `rilascio`). Grande la fa la riga
 `Versione: grande` nel messaggio del commit che Railway mette in produzione: lo legge da
 `RAILWAY_GIT_COMMIT_MESSAGE`, che Railway scrive da sé a ogni deploy da GitHub, come il commit. Niente da fare su Railway; senza
-la variabile ogni versione è piccola. Con più commit in un push conta quello in cima, l'unico che Railway costruisce. In sola
+la variabile ogni versione è piccola. Con più commit in un merge conta quello in cima a `main`, l'unico che Railway costruisce: per questo una pull request si unisce con «Rebase and merge», che lascia in cima l'ultimo commit del ramo e non un «Merge pull request» (dal 12/11, §6.4b). In sola
 lettura: `SELECT major, minor, build_key, created_at FROM app_releases ORDER BY number DESC LIMIT 3;`. Si annulla senza danni:
 un'immagine di prima legge solo `number`, e il logo torna «v19».
 
@@ -1832,10 +1832,18 @@ un ambiente di test arriverà dopo (`docs/lavoro/DA-FARE.md` §91).
 - **Si unisce con quattro cose insieme**: i due controlli verdi sull'ultimo commit (`Test e prove d'integrazione`,
   `Prove dell'app mobile`), il ramo aggiornato a `main`, la revisione indipendente per le PR che cambiano codice, e
   l'ok di Luca dopo il riepilogo.
-- **CI rossa, o non partita: non si unisce**, a meno che Luca lo dica dopo averlo saputo. Non partita vuol dire i
+- **CI rossa, o non partita: non si unisce**, a meno che Luca lo dica dopo averlo saputo. Non partita ha due cause.
+  Una PR in conflitto con `main`: GitHub non riesce a preparare il ramo unito, e il rimedio è il rebase. Oppure i
   minuti di Actions finiti: i lavori muoiono in pochi secondi senza log (24/09 e 11/11). Il conto si vede in
   Settings → Billing and plans; fino al 12/11 la CI partiva a ogni push, 2.131 esecuzioni in tutto.
-- **Railway pubblica `main` a ogni merge e non aspetta la CI** (`checkSuites` spento, sotto): la CI è già passata.
+- **Il merge è «Rebase and merge»**: i commit del ramo arrivano su `main` in fila, e in cima resta l'ultimo. È il
+  commit che Railway costruisce e da cui legge la riga `Versione:` (sopra, alla voce della versione).
+- **Railway pubblica `main` a ogni merge e non aspetta la CI** (`checkSuites` spento, nella tabella qui sopra): la CI
+  è già passata nella PR. Con la CI che non gira più su `main`, «Wait for CI» non avrebbe niente da aspettare: la
+  condizione scritta per riaccenderlo («dopo una CI verde su `main`», S-002) non può più avverarsi così com'è, e la
+  voce S-002 dello scan porta una nota; se riaccenderlo o chiuderla lo decide Luca.
+- **Il `Dockerfile` non si costruisce in CI**: lo costruisce per primo Railway, dopo il merge. Fedelix lo costruisce
+  anche nella CI, per provarlo e per Trivy; qui arriva con i controlli di sicurezza (`DA-FARE.md` §91).
 
 **Da fare da Luca su GitHub, quando c'è GitHub Pro** (su un repository privato la protezione dei branch lo chiede;
 oggi non è attiva, quindi un controllo rosso si vede ma non blocca, e lo fa rispettare la regola qui sopra):

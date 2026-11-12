@@ -16,14 +16,14 @@ description: Portare un cambiamento di Myono dal codice alla produzione - suite 
 3. **Il commit**: un lotto per commit. Messaggio in italiano: la prima riga dice cosa cambia, il resto
    il perché e come è stato provato. In fondo le righe di attribuzione che l'ambiente indica. Niente
    dati personali, segreti o nomi di modelli. **Solo una funzionalità nuova vera, o un cambio grosso delle logiche, porta la
-   riga `Versione: grande`** prima delle attribuzioni, nel commit in cima al push: il numero accanto al logo sale la cifra in
+   riga `Versione: grande`** prima delle attribuzioni, nell'ultimo commit del ramo, quello che il merge porta in cima a `main`: il numero accanto al logo sale la cifra in
    mezzo (v1.8.9 → v1.9.0; tre cifre dal 07/11, V215). `Versione: maggiore` sale la prima (→ v2.0.0), e solo quando Luca lo
    dice. Tutto il resto è piccolo e sale l'ultima cifra (→ v1.8.10) - una correzione, una rifinitura, un'opzione in più a
    una scelta, un bottone spostato, una regola sistemata, un documento - e **nel dubbio è piccolo**. Luca, 05/11: *«I piccoli
    update e modifiche incrementano numero dopo . Non possiamo creare 4 versione principali al giorno. Il numero principale
    cresce solo quando si fanno grossi update su logiche o si aggiungono funzionalità nuove»*: quel giorno la riga l'avevano
-   avuta anche «Quando approvo io» e il riquadro di «Nuovo piano». Conta solo il commit in cima: è l'unico che Railway
-   costruisce.
+   avuta anche «Quando approvo io» e il riquadro di «Nuovo piano». Conta solo il commit in cima a `main`: è l'unico che Railway
+   costruisce, e per questo la PR si unisce con «Rebase and merge» (passo 4).
 3b. **La revisione prima del push** (Luca, 08/11: *«Prima di fare push fai sempre una code review della parte implementata,
    cerca bug, falle e problemi generali, se ci sono dubbi dimmelo»*). Su tutto il diff che si spinge, non solo sull'ultimo
    commit, con occhi avversari: i bug (un caso che il codice non prevede, un nullo, due righe dello stesso tipo nello stesso
@@ -49,17 +49,22 @@ description: Portare un cambiamento di Myono dal codice alla produzione - suite 
      un agente che non ha scritto quel codice rilegge il diff della PR e cerca errori di correttezza e di sicurezza. Ogni
      problema si corregge, o si spiega a Luca perché no. Una PR di soli documenti non la chiede. Non sostituisce il passo 3b.
    - **Il merge, solo con l'ok di Luca**: prima gli si mostra un riepilogo - cosa cambia, esito della revisione, esito
-     della CI sull'ultimo commit - e si unisce dopo il suo «ok», con la PR.
+     della CI sull'ultimo commit - e si unisce dopo il suo «ok», con la PR e con **«Rebase and merge»**: i commit del
+     ramo arrivano su `main` com'erano, in fila, e in cima resta l'ultimo con il suo messaggio. Un commit di merge
+     metterebbe in cima «Merge pull request #N», e la riga `Versione:` del passo 3 non la leggerebbe nessuno.
+   - **Una PR di Dependabot** segue le stesse quattro condizioni di ogni altra.
    - Se la rete cade, si riprova con attese crescenti (2, 4, 8, 16 secondi).
 5. **La CI**: il workflow `CI` parte **solo sulle pull request verso `main`**, e a ogni push sul ramo della PR; non parte sul
    merge, perché prova già il ramo unito a `main`. Due controlli: `Test e prove d'integrazione` (su PostgreSQL vero) e
    `Prove dell'app mobile`. Un push nuovo annulla la corsa di prima (`concurrency`): conta l'ultimo commit.
    - **Verde sull'ultimo commit, e ramo aggiornato a `main`**: si può chiedere l'ok.
    - **Rossa**: non si unisce. Si legge il passo rosso, si corregge sul ramo, la CI riparte da sola. Non si spegne mai una
-     prova o un controllo per farla diventare verde.
-   - **Non partita** (i minuti di Actions finiti: 24/09 e 11/11, i lavori muoiono in pochi secondi senza log): non è verde.
-     Si dice a Luca, con l'esito di `mvn clean verify` lanciato qui con Docker acceso e il conto delle IT girate, e si
-     unisce solo se lo dice lui.
+     prova o un controllo per farla diventare verde. Unirla lo stesso lo può decidere solo Luca, sapendo cos'è rosso.
+   - **Non partita perché la PR è in conflitto con `main`**: GitHub non riesce a preparare il ramo unito. Il rimedio è il
+     rebase, non un permesso.
+   - **Non partita perché i minuti di Actions sono finiti** (24/09 e 11/11: i lavori muoiono in pochi secondi senza log):
+     non è verde. Si dice a Luca, con l'esito di `mvn clean verify` lanciato qui con Docker acceso e il conto delle IT
+     girate, e si unisce solo se lo dice lui.
    - La protezione del branch su GitHub, che fermerebbe da sola un merge rosso, chiede GitHub Pro e oggi non c'è: questa
      regola è l'unica cosa che lo ferma (`OPERAZIONI.md`, «La CI e il merge su main»).
 6. **Il deploy**: Railway pubblica `main` a ogni merge e **non aspetta la CI** - «Wait for CI» è spento, come in Fedelix
@@ -77,4 +82,4 @@ description: Portare un cambiamento di Myono dal codice alla produzione - suite 
 8. **Dirlo** nella risposta: cosa è in produzione da adesso, cosa l'utente può provare, sul sito e nelle app, e **il numero
    della versione** che gli corrisponde (Luca, 07/11: *«Alla fine di ogni push devi dirmi che numero di versione
    corrisponde»*). Lo scrive `ReleaseNumber` nei log del deploy all'avvio, `Release v1.8.10 running`: si legge in sola lettura
-   dai log di Railway del deploy `SUCCESS`, e non si calcola a mente (un push con più commit sale una volta sola).
+   dai log di Railway del deploy `SUCCESS`, e non si calcola a mente (un merge con più commit sale una volta sola).

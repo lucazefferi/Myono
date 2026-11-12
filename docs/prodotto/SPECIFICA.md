@@ -5786,7 +5786,11 @@ del servizio.
 Flyway eseguito all'avvio; strategia **roll-forward**: mai modificare migrazioni
 pubblicate, i fix sono nuove versioni. Migrazioni distruttive in due passi (expand →
 contract) per consentire rollback dell'applicativo senza rollback dello schema.
-Rilascio: push su `main` → CI → Railway ricostruisce l'immagine e la sostituisce.
+Rilascio: pull request verso `main` → CI sulla PR → merge → Railway ricostruisce l'immagine e la sostituisce.
+
+> **[v4.536] (2026-11-12)** Diceva «push su `main` → CI → Railway»: la CI girava dopo, su codice già pubblicato. Ora
+> parte solo sulle pull request verso `main`, e si unisce con la CI verde, la revisione e l'ok di Luca (DECISIONI
+> 2026-11-12 (4), come in Fedelix).
 
 ## 14.7 Runbook essenziale
 

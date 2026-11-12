@@ -4348,6 +4348,7 @@ si arriva solo da lì, con la CI verde, la revisione e l'ok di Luca (DECISIONI 2
 sono ancora qui. Luca: *«noi per ora abbiamo solo main, poi faremo anche develop in futuro»*.
 
 **Cosa resta.**
+- **Il `docker build` nella CI**, come in Fedelix: oggi il `Dockerfile` lo costruisce per primo Railway, dopo il merge.
 - **I quattro controlli di sicurezza**, uno alla volta e ognuno provato su una PR sua prima di diventare obbligatorio:
   Gitleaks su tutta la storia (i falsi allarmi in `.gitleaksignore`), Trivy sull'immagine costruita dal `Dockerfile`
   (le eccezioni con scadenza in `.trivyignore.yaml`), SpotBugs con Find Security Bugs (un plugin nel `pom.xml`; sul
@@ -4415,6 +4416,8 @@ ragione va in `docs/DECISIONI.md`. Il dettaglio di ogni sessione è nella §6, s
 | **§86** | Niente più ricaricamenti | fatto il nero fra due pagine; restano i moduli di Home, Calendario e Chat, poi le altre pagine una alla volta | — | in corso (08/11) |
 | **§87** | Una regola fissa per una disciplina in un giorno | «la domenica mai palestra» in «Organizza», per tutte le settimane | il mock, poi Luca | mock prima (08/11) |
 | **§88** | La frase del mattino | le cinquanta frasi di `FRASI-DEL-MATTINO.md`, una al giorno, nella notifica (dopo la §75) o sulla Home; le «estratto» da controllare sulla fonte, la 43 a Davide | Luca: dove e come gira | in lista (09/11) |
+| **§89** | Il bundle id a Myono | app nuova su App Store Connect e Google Play, profilo di firma nuovo, segreti `HYBRX_*` ricreati con il nome nuovo | Luca | per Luca |
+| **§91** | La CI come in Fedelix, il resto | `docker build` e i quattro controlli di sicurezza nella CI; la protezione di `main` su GitHub (GitHub Pro); il ramo `develop` con l'ambiente di test | i minuti di Actions; GitHub Pro; il segreto `NVD_API_KEY` | in lista |
 | ~~**§50**~~ | Niente grassetto fuori dai titoli | fatta: i titoli a 500, tutto il resto a 400 (`NothingIsBoldButTitlesTest`) | — | fatta il 31/10 |
 | **§51** | Alleggerire il codice senza cambiare quello che fa | il CSS diviso e potato, le quattro classi più grandi spezzate, l'archivio delle decisioni | nessuno | deciso il 31/10, in lista |
 | **§52** | Rifinitura motore Ada | il banco delle settimane di Davide, gli errori dell'uso dentro il banco, il motore dove sbaglia, il criterio di uscita | Luca per gli errori e il criterio; Davide per le settimane | deciso il 31/10, in lista: condizione per l'uscita |

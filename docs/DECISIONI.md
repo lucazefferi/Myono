@@ -47342,7 +47342,17 @@ pochi secondi senza un log e la CI non prova più niente. Il 12/11 era così da 
   Luca dopo un riepilogo.
 - **Rossa, o non partita: non si unisce, o si chiede il permesso.** «Non partita» è il caso dei minuti finiti: non
   conta come verde. Si dice a Luca con l'esito della suite completa lanciata in locale, e decide lui.
+- **Il merge è «Rebase and merge»**: in cima a `main` resta l'ultimo commit del ramo, che è quello che Railway
+  costruisce e da cui si legge la riga `Versione:`. Un commit di merge l'avrebbe nascosta.
 - **Railway non cambia**: pubblica `main` a ogni merge, con «Wait for CI» spento come in Fedelix.
+- **Supera due regole di prima.** «Su `main` quando Luca lo dice», con un push dopo il rebase (08/10): resta il rebase,
+  il push diventa una pull request. E «Deploy senza aspettare CI» (Luca, 02/11): valeva quando la CI girava dopo il
+  push; ora gira prima, nella PR, e dopo il merge non c'è più una CI da aspettare.
+
+**Dove Myono non è Fedelix, detto.** Oltre a quello che è in lista qui sotto: il ramo di lavoro si riscrive con
+`--force-with-lease` a ogni rebase (regola dell'08/10; in Fedelix solo per togliere un falso allarme di gitleaks); la
+pull request si apre al via di Luca, non a ogni passo; le PR di Dependabot vanno verso `main` e seguono le stesse
+quattro condizioni; il `Dockerfile` non si costruisce in CI, lo prova per primo Railway dopo il merge.
 
 **Deliberatamente non fatto, per ora.**
 - **Il blocco automatico di un merge rosso.** È la protezione del branch su GitHub, che su un repository privato
@@ -47352,6 +47362,11 @@ pochi secondi senza un log e la CI non prova più niente. Il 12/11 era così da 
   e **il ramo `develop` con l'ambiente di test**: `docs/lavoro/DA-FARE.md` §91. Aggiunti alla cieca, i quattro controlli
   potevano uscire rossi alla prima corsa su cose che esistono già, e un controllo rosso ferma ogni PR; qui non si
   sono potuti provare (la copia del repository è parziale, e Docker Hub rifiutava le immagini per troppe richieste).
+
+**La revisione indipendente di questo cambiamento**, la prima fatta con la regola nuova: nessun difetto nel workflow
+(la corsa dura fra 330 e 515 secondi, quindi i venti minuti reggono; un push nuovo annulla la corsa della stessa PR e
+due PR non si toccano), e quattro punti nei documenti rimasti indietro, corretti: il metodo di merge, la voce S-002
+dello scan, due documenti di prodotto che dicevano ancora «push su `main`», e i due casi di una CI non partita.
 
 **Prova.** `mobile/tests/native-projects.test.mjs`: il workflow parte sulle pull request verso `main` e mai su un push,
 e porta ancora le prove dell'app; rossa con il workflow di prima.

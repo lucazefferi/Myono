@@ -336,7 +336,7 @@ test('the CI runs on every pull request to main, never on a push, and it also ru
   const ci = readFileSync('../.github/workflows/ci.yml', 'utf8').replace(/^\s*#.*$/gm, '');
   assert.match(ci, /\non:\s*\n\s*pull_request:\s*\n\s*branches: \[main\]\s*\n/);
   assert.doesNotMatch(ci, /^\s*push:/m, 'a push must not start the CI: main is reached through a pull request');
-  assert.doesNotMatch(ci, /workflow_dispatch|schedule:/);
+  assert.doesNotMatch(ci, /workflow_dispatch|schedule:|pull_request_target/);
   const mobile = ci.split(/\n  (?=[a-z][a-z-]*:\n)/).find(job => /working-directory: mobile/.test(job));
   assert.ok(mobile, 'un job della CI lavora nella cartella mobile');
   assert.match(mobile, /npm ci --ignore-scripts/);
