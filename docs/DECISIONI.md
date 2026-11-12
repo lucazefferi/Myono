@@ -47389,9 +47389,9 @@ Chi ha accettato una versione di prima non deve riaccettare: la versione si regi
 di nuovo.
 
 **Deliberatamente non fatto.**
-- **`SUPPORT_EMAIL` su Railway non è stata toccata.** È l'indirizzo dell'assistenza che compare nel piè di pagina e
-  nella pagina d'accesso, messo da Luca il 03/10: è una variabile sua, e il suo valore da una sessione di lavoro non si
-  legge senza leggere anche le password. Se è ancora un indirizzo `hybrx`, lo cambia lui.
+- **`SUPPORT_EMAIL` su Railway non era nel primo giro**, perché è una variabile di Luca: l'indirizzo dell'assistenza
+  nel piè di pagina e nella pagina d'accesso, messo da lui il 03/10. Alla domanda se controllarla: *«Cambia tu»*. È
+  `info@myono.it` dal 12/11, scritta senza leggere il valore di prima (leggerlo avrebbe mostrato anche le password).
 - **La casella `info@hybrx.it` deve restare viva**, o inoltrare alla nuova: chi ha una copia dell'informativa di prima
   scrive ancora lì, e una richiesta sui propri dati persa non è un'email persa. È un passo di Luca, sul fornitore
   della posta. I tre passi suoi - questa casella, `SUPPORT_EMAIL`, i contatti negli store - sono in `OPERAZIONI.md`
