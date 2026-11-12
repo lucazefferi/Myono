@@ -1,0 +1,117 @@
+"""Prepara una foto per short_content.py: l'inquadratura 9:16 a 1080x1920, il logo stampato tolto, gli oggetti
+ricolorati come un riferimento, e un po' di atmosfera. Le scelte di ogni foto stanno in un JSON (esempio:
+pressa.json, la foto della spinta al multipower del 12/11), cosi' la stessa foto si rifa' identica.
+
+Uso: python prepara.py FOTO IMPOSTAZIONI.json USCITA.png
+
+Il JSON, in pixel della foto originale:
+  "ritaglio": [x0, x1]            le colonne tenute; l'altezza 9:16 manca o avanza
+  "sopra": px                     quanto della parte che manca si genera in alto (il resto in basso)
+  "togli": [[x0, y0, x1, y1]]     zone con un logo stampato: i pixel colorati e il loro alone si ricostruiscono
+  "ricolora": {"riferimento": [[x0, y0, x1, y1]], "oggetti": [[x0, y0, x1, y1]], "tinta": [min, max]}
+                                  i pixel di quella tinta (HSV di OpenCV, 0-180) negli oggetti prendono tinta, saturazione
+                                  e luminosita' mediana del riferimento; le ombre restano ombre
+  "atmosfera": {"vignetta": 0..1, "contrasto": 1.x, "foschia": [B, G, R], "foschia_forza": 0..1}
+"""
+import json
+import sys
+
+import cv2
+import numpy as np
+
+foto, imp_path, uscita = sys.argv[1:4]
+with open(imp_path) as fh:
+    imp = json.load(fh)
+src = cv2.imread(foto)
+H, W = src.shape[:2]
+hsv = cv2.cvtColor(src, cv2.COLOR_BGR2HSV).astype(np.float32)
+
+# ---------- il logo stampato: i pixel colorati e l'alone, ricostruiti dal fumo intorno. Il logo nuovo, con i glitch, lo
+# mette short_content.py (Davide, 12/11: sulla foto della pressa il logo c'era gia', fermo)
+img = src.copy()
+for x0, y0, x1, y1 in imp.get('togli', []):
+    m = np.zeros((H, W), np.uint8)
+    r = hsv[y0:y1, x0:x1]
+    m[y0:y1, x0:x1] = ((r[..., 1] > 60) & (r[..., 2] > 40)).astype(np.uint8)
+    m = cv2.dilate(m, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (31, 31)))
+    img = cv2.inpaint(img, m, 15, cv2.INPAINT_TELEA)
+
+# ---------- ricolorare: gli oggetti prendono il colore del riferimento (12/11: «i dischi stesso gradiente ciano delle
+# polsiere»). La luminosita' si scala, non si copia: un disco in ombra resta piu' scuro di uno in luce
+rc = imp.get('ricolora')
+if rc:
+    lo, hi = rc['tinta']
+    def pixels(boxes):
+        out = []
+        for x0, y0, x1, y1 in boxes:
+            r = hsv[y0:y1, x0:x1].reshape(-1, 3)
+            out.append(r[(r[:, 1] > 70) & (r[:, 0] >= lo) & (r[:, 0] <= hi)])
+        return np.concatenate(out)
+    ref, obj = pixels(rc['riferimento']), pixels(rc['oggetti'])
+    hue, sat = np.median(ref[:, 0]), np.median(ref[:, 1])
+    k = np.median(ref[:, 2]) / max(np.median(obj[:, 2]), 1)
+    out = cv2.cvtColor(img, cv2.COLOR_BGR2HSV).astype(np.float32)
+    for x0, y0, x1, y1 in rc['oggetti']:
+        r = out[y0:y1, x0:x1]
+        # solo l'oggetto: il pezzo saturo piu' grande della zona, con i suoi buchi chiusi. Con la sola tinta si
+        # schiariva anche il fumo ciano intorno, e si vedeva il bordo del riquadro (12/11)
+        m = ((r[..., 1] > 120) & (r[..., 0] >= lo) & (r[..., 0] <= hi)).astype(np.uint8)
+        m = cv2.morphologyEx(m, cv2.MORPH_CLOSE, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (25, 25)))
+        n, lab, st, _ = cv2.connectedComponentsWithStats(m)
+        m = (lab == 1 + np.argmax(st[1:, cv2.CC_STAT_AREA])).astype(np.uint8)
+        cs, _ = cv2.findContours(m, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE)
+        m = cv2.drawContours(np.zeros_like(m), cs, -1, 1, -1)
+        m = cv2.GaussianBlur(cv2.erode(m, np.ones((3, 3), np.uint8)).astype(np.float32), (0, 0), 1.5)[..., None]
+        new = r.copy()
+        new[..., 0] = hue
+        new[..., 1] = np.minimum(r[..., 1], sat)
+        new[..., 2] = np.clip(r[..., 2] * k, 0, 255)
+        out[y0:y1, x0:x1] = r * (1 - m) + new * m
+    img = cv2.cvtColor(out.astype(np.uint8), cv2.COLOR_HSV2BGR)
+    print(f'ricolorati: tinta {hue:.0f}, saturazione {sat:.0f}, luminosita\' x{k:.2f}')
+
+# ---------- l'inquadratura: le colonne tenute, e l'altezza che manca per il 9:16 generata riflettendo il bordo e
+# sfocandolo, sempre piu' scura verso il margine (come foto-carta): su un fondo nero con il fumo non si vede come tale
+x0, x1 = imp['ritaglio']
+img = img[:, x0:x1]
+cw = x1 - x0
+need = int(round(cw * 16 / 9)) - H
+top = min(imp.get('sopra', need // 2), need) if need > 0 else 0
+bot = need - top if need > 0 else 0
+if need > 0:
+    # la parte generata e' lo specchio del bordo, sfocata e sempre piu' scura verso il margine; e la giunta si sfuma per
+    # 50 pixel dentro la foto, o si vede la riga (12/11, in basso)
+    st = np.vstack([img[:top][::-1], img, img[img.shape[0] - bot:][::-1]]).astype(np.float32)
+    bl = cv2.GaussianBlur(st, (0, 0), 9)
+    n_ = st.shape[0]; y = np.arange(n_, dtype=np.float32)
+    wgt = np.zeros(n_, np.float32)
+    if top:
+        wgt = np.maximum(wgt, np.clip((top + 50 - y) / 50, 0, 1))
+    if bot:
+        wgt = np.maximum(wgt, np.clip((y - (n_ - bot - 50)) / 50, 0, 1))
+    dark = np.ones(n_, np.float32)
+    if top:
+        dark[:top] = 0.35 + 0.65 * (y[:top] / top)
+    if bot:
+        dark[n_ - bot:] = 0.35 + 0.65 * ((n_ - 1 - y[n_ - bot:]) / bot)
+    img = ((st * (1 - wgt[:, None, None]) + bl * wgt[:, None, None]) * dark[:, None, None]).astype(np.uint8)
+elif need < 0:
+    cut = (-need) // 2
+    img = img[cut:cut + int(round(cw * 16 / 9))]
+img = cv2.resize(img, (1080, 1920), interpolation=cv2.INTER_AREA)
+
+# ---------- l'atmosfera: un po' di contrasto, una vignetta, una foschia colorata che sale dal basso (12/11: «modifica
+# un po' per rendere più evocativo»)
+at = imp.get('atmosfera', {})
+f = img.astype(np.float32) / 255
+c = at.get('contrasto', 1.0)
+f = np.clip((f - 0.5) * c + 0.5, 0, 1)
+yy, xx = np.mgrid[0:1920, 0:1080].astype(np.float32)
+d = np.sqrt(((xx - 540) / 540) ** 2 + ((yy - 900) / 1100) ** 2)
+f *= (1 - at.get('vignetta', 0.0) * np.clip(d - 0.55, 0, 1) ** 1.3)[..., None]
+if 'foschia' in at:
+    col = np.array(at['foschia'], np.float32) / 255
+    g = np.clip((yy / 1920 - 0.55) / 0.45, 0, 1) ** 1.6 * at.get('foschia_forza', 0.3)
+    f = 1 - (1 - f) * (1 - col * g[..., None])
+cv2.imwrite(uscita, np.clip(f * 255, 0, 255).astype(np.uint8))
+print('fatto:', uscita)

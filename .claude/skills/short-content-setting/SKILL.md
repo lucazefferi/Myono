@@ -11,8 +11,8 @@ applicare le varie funzioni a richiamo»*). Lo scopo, con le sue parole: *«inve
 secondi, un micro-movimento per catturare subito l'occhio nei primissimi millisecondi»*, e un fumo che *«torni alla
 stessa identica posizione iniziale, senza scatti, dando impressione di un video unico lungo, così aumentano le view»*.
 
-Due script, qui accanto, con le impostazioni nelle costanti in cima e il perché accanto:
-`short_content.py` fa il video, `musica.py` la musica. **I tempi dei glitch sono in tutti e due**: chi ne cambia uno
+Tre script, qui accanto, con le impostazioni nelle costanti in cima e il perché accanto:
+`short_content.py` fa il video, `musica.py` la musica, `prepara.py` sistema la foto prima, quando serve. **I tempi dei glitch sono in tutti e due**: chi ne cambia uno
 cambia l'altro, o l'effetto sonoro cade fuori dal glitch del logo.
 
 ## Le impostazioni decise
@@ -39,19 +39,35 @@ cambia l'altro, o l'effetto sonoro cade fuori dal glitch del logo.
 2. **Il logo in PNG**: `node .claude/skills/short-content-setting/logo.mjs LAVORO/logo.png` dalla radice del repository.
 3. **La musica**: `venv/bin/python .claude/skills/short-content-setting/musica.py LAVORO/musica.wav`. Stampa la differenza
    fra l'inizio di due giri: deve essere zero.
-4. **La sagoma dell'atleta.** Prima senza `--sagoma`, poi si guarda `maschera.png` (l'atleta in verde). Su una foto
+4. **Preparare la foto, se serve** (`prepara.py`, 12/11, la spinta al multipower): quando la foto non è 9:16, ha già un
+   logo stampato, o va ritoccata. `venv/bin/python .claude/skills/short-content-setting/prepara.py FOTO impostazioni.json
+   LAVORO/pronta.png`; le impostazioni di ogni foto in un JSON, in pixel dell'originale, spiegate in cima allo script
+   (`pressa.json` è quello della pressa):
+   - **l'inquadratura**: le colonne tenute (lì: tutti e due i dischi interi) e l'altezza che manca generata sopra e sotto,
+     specchio del bordo sfocato e scurito, con la giunta sfumata;
+   - **il logo stampato** tolto e ricostruito dal fumo: quello con i glitch lo rimette short_content.py;
+   - **ricolorare** un oggetto come un riferimento: *«i dischi stesso gradiente ciano delle polsiere»* - tinta e saturazione
+     del riferimento, luminosità scalata (un disco in ombra resta più scuro); si ricolora solo il pezzo saturo più grande
+     di ogni zona, o si schiarisce anche il fumo intorno;
+   - **l'atmosfera** (*«modifica un po' per rendere più evocativo»*): un filo di contrasto, una vignetta, una foschia del
+     colore degli accenti che sale dal basso.
+   Poi si guarda `pronta.png` intera, prima di animarla.
+5. **La sagoma dell'atleta.** Prima senza `--sagoma`, poi si guarda `maschera.png` (l'atleta in verde). Su una foto
    stilizzata - fumo davanti al corpo, colori forzati - il modello trova solo pezzi: l'11/11 mezzo cappellino, un braccio e
    la scarpa, e un pezzo di fumo magenta preso per persona; il fumo trascinava il bordo del cappellino in un doppione.
    Allora la sagoma si disegna a mano: una trentina di punti in frazioni del fotogramma 1080×1920, in un JSON
-   (`sagoma-esempio-chinato.json` è quella della foto dell'11/11).
-5. **Il video**: `venv/bin/python .claude/skills/short-content-setting/short_content.py FOTO LAVORO --modello
+   (`sagoma-esempio-chinato.json` è quella della foto dell'11/11). **Con un attrezzo dietro il fumo** (rack, bilanciere,
+   dischi, panca) il JSON è `{"fermi": [poligoni], "ondeggia": false}`: tutto quello che non deve piegarsi è fermo, il
+   fumo scorre solo sopra il nero, e non ondeggia sopra il corpo (`sagoma-pressa.json`, rettangoli per i montanti).
+6. **Il video**: `venv/bin/python .claude/skills/short-content-setting/short_content.py FOTO LAVORO --modello
    selfie_multiclass.tflite --logo LAVORO/logo.png --sagoma sagoma.json --musica LAVORO/musica.wav`. Escono
    `short-loop-4s.mp4` (quello da caricare, con la musica), `short-loop-prova-16s.mp4` (quattro giri di fila, solo per
    vedere e sentire che il loop non si nota), `maschera.png` e `corpo-mosso.png` (dove il fumo sopra il corpo ondeggia).
-6. **Guardarlo** prima di mandarlo: tre fotogrammi del fumo (0, 60, 113), il logo nei fotogrammi 0, 9, 90 e 92, il taglio nei
+7. **Guardarlo** prima di mandarlo: tre fotogrammi del fumo (0, 60, 113), il logo nei fotogrammi 0, 9, 90 e 92, il taglio nei
    fotogrammi 114-119 (il logo non deve toccare la testa dell'atleta), e
    un ritaglio a piena risoluzione della parte alta (sotto). Un doppione vicino all'atleta vuol dire una sagoma troppo
-   stretta.
+   stretta. **E la mappa del movimento**: la differenza fra due fotogrammi lontani (20 e 80), che deve essere nera
+   dappertutto tranne sul fumo; si confronta con `maschera.png`.
 
 ## Le trappole già pagate
 
@@ -72,9 +88,12 @@ cambia l'altro, o l'effetto sonoro cade fuori dal glitch del logo.
   che dall'inizio del giro) rompe tutto. I droni hanno frequenze con un numero intero di cicli nel giro.
 - **I BPM devono dividere la durata in fotogrammi interi**: 14400 / BPM intero (120 BPM: 4 s, 120 fotogrammi), o il
   battito e il glitch scivolano di un fotogramma a ogni giro.
-- **Dietro un fumo trasparente c'è la foto.** Su una foto con edifici, auto o righe sotto un velo di fumo, deformare il
-  fondo piega anche loro. Lì il fumo non si deforma: si aggiunge sopra uno strato di fumo dello stesso colore che scorre
-  (procedura da scrivere qui la prima volta che serve).
+- **Dietro un fumo trasparente c'è la foto.** Deformare il fondo piega quello che c'è sotto il fumo: il 12/11 il rack del
+  multipower. Lì tutto quello che ha una forma è nei poligoni fermi, e il fumo si muove solo dove sotto c'è il nero (i
+  lati, la parte alta); il fumo davanti all'atleta resta fermo con lui. Su una foto dove il fumo sta quasi tutto sopra
+  qualcosa (edifici, auto), andrebbe aggiunto sopra uno strato di fumo che scorre: da scrivere qui la prima volta che serve.
+- **`cv2.fillPoly` con più poligoni in una chiamata li riempie «pari e dispari»**: dove due si sovrappongono resta vuoto.
+  Il 12/11 dischi, atleta e panca risultavano mobili e il fumo li trascinava; si riempiono uno alla volta.
 - **La definizione si perde senza che si veda subito** (Davide, 11/11: *«mi sembra si stia sempre più abbassando la qualità
   dell'immagine»*). Misurata con la varianza del laplaciano contro l'originale: il bordo intorno all'atleta perdeva il 75%
   con il fondo ricostruito a metà risoluzione e 30 pixel di margine. Ora il fondo si ricostruisce a piena risoluzione e

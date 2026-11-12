@@ -62,11 +62,17 @@ h, w = img.shape[:2]
 f = img.astype(np.float32) / 255
 
 # ---------- l'atleta: resta fermo
+# --sagoma e' una lista di punti (l'atleta, 11/11) oppure {"fermi": [poligoni], "ondeggia": false}: piu' poligoni per
+# le foto con un attrezzo dietro il fumo (la pressa al multipower, 12/11: montanti, bilanciere e dischi non si piegano)
+ONDEGGIA = True
 if args.sagoma:
     with open(args.sagoma) as fh:
-        pts = json.load(fh)
+        sg = json.load(fh)
+    polys = sg['fermi'] if isinstance(sg, dict) else [sg]
+    ONDEGGIA = sg.get('ondeggia', True) if isinstance(sg, dict) else True
     solid = np.zeros((h, w), np.uint8)
-    cv2.fillPoly(solid, [np.int32([(x * w, y * h) for x, y in pts])], 1)
+    for pts in polys:                   # uno alla volta: in una sola chiamata fillPoly svuota dove i poligoni si sovrappongono
+        cv2.fillPoly(solid, [np.int32([(x * w, y * h) for x, y in pts])], 1)
 else:
     import mediapipe as mp
     from mediapipe.tasks import python as mpt
@@ -101,6 +107,8 @@ lg = cv2.GaussianBlur(cv2.cvtColor(img, cv2.COLOR_BGR2GRAY).astype(np.float32) /
 edge = np.sqrt(cv2.Sobel(lg, cv2.CV_32F, 1, 0, ksize=3) ** 2 + cv2.Sobel(lg, cv2.CV_32F, 0, 1, ksize=3) ** 2)
 calm = cv2.GaussianBlur(np.clip(1.6 - cv2.dilate(edge, np.ones((7, 7), np.uint8)) / 0.12, 0, 1), (0, 0), 4)
 body_w = cv2.GaussianBlur((cv2.erode(solid, np.ones((9, 9), np.uint8)) * smokeness * (~still) * calm).astype(np.float32), (0, 0), 15)
+if not ONDEGGIA:                                # sopra un attrezzo il fumo non ondeggia: piegherebbe le sbarre
+    body_w = np.zeros_like(body_w)
 check = img.copy()
 check[..., 1] = np.maximum(check[..., 1], (keep * 150).astype(np.uint8))
 cv2.imwrite(os.path.join(args.uscita, 'maschera.png'), cv2.resize(check, (540, 960)))
