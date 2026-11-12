@@ -61,7 +61,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-10-23 (1) — I limiti in una pagina sola, confrontata con il codice
 - 2026-10-23 (9) — Un tetto in token per atleta, sopra ai contatori: 500.000 per finestra
 - 2026-10-23 (10) — La home apre con 50 istruzioni: le schede e gli obiettivi letti una volta
-- 2026-11-12 (4) — La CI parte solo sulle pull request verso `main`, e su `main` si arriva solo da lì: verde, rivista, con l'ok di Luca
+- 2026-11-12 (6) — La CI parte solo sulle pull request verso `main`, e su `main` si arriva solo da lì: verde, rivista, con l'ok di Luca
 
 ### Il coach e il modello
 
@@ -47321,7 +47321,7 @@ nuova.
 quello del codice che risponde al percorso nuovo. Al contrario, il deploy nuovo sarebbe stato interrogato su
 `/healthz`, che non ha più, e non sarebbe passato.
 
-## 2026-11-12 (4) — La CI parte solo sulle pull request verso `main`, e su `main` si arriva solo da lì: verde, rivista, con l'ok di Luca
+## 2026-11-12 (6) — La CI parte solo sulle pull request verso `main`, e su `main` si arriva solo da lì: verde, rivista, con l'ok di Luca
 
 Luca, 12/11: *«Riesci a collegarti a Fedelix, mio repo GitHub? E copiare la logica di CI/CD? Lì la CI parte quando c'è
 una PR verso main e solo se è verde si mergia, altrimenti no o si chiede il permesso»*, e poi *«adesso sistema la CI

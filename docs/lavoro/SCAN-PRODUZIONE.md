@@ -245,7 +245,7 @@ di GitHub Actions (S-002) e il conto del fornitore del modello (S-239).
 **ALTO · VERIFICATO (GitHub Actions, configurazione Railway; giro 2: GitHub Actions; giro 10, 03/10: la CI è di nuovo viva dal 01/10 e verde dal 02/10 06:30) · IN SOSPESO (Luca: riaccendere «Wait for CI» su Railway, `checkSuites`; la condizione che la voce chiedeva - la CI di main verde - c'è dal 02/10) — la CI su `main` non parte più da `5493494` (23/09, 23:16 UTC): i job finiscono in 2–4 secondi senza un runner, senza passi e senza log. La causa più probabile sono i minuti di GitHub Actions finiti (PLAUSIBILE: l'API non la dice). L'ultima CI verde è `5560bff`, che è anche il deploy in produzione. «Wait for CI» Luca l'ha spento il 24/09 finché i minuti non tornano (sua parola; non riletto su Railway, il cui strumento oggi risponde in errore), quindi ogni push va in produzione senza CI, come prima di S-002. Da fare: minuti o limite di spesa di GitHub Actions, rilanciare la CI dell'ultimo commit, riaccendere «Wait for CI» (`OPERAZIONI.md` §6.4)**
 
 > **Nota del 12/11.** Dal 12/11 la CI parte solo sulle pull request verso `main` e non più sui push (DECISIONI
-> 2026-11-12 (4), come in Fedelix): su `main` non c'è più una CI da aspettare, quindi la condizione scritta qui per
+> 2026-11-12 (6), come in Fedelix): su `main` non c'è più una CI da aspettare, quindi la condizione scritta qui per
 > riaccendere «Wait for CI» - una CI verde su `main` - non può più avverarsi così com'è. La garanzia che la voce
 > chiedeva la dà ora la pull request: si unisce solo con la CI verde. Lo stato della voce non è cambiato: se
 > chiuderla o riscriverne la condizione lo decide Luca.
@@ -2174,7 +2174,7 @@ di GitHub Actions (S-002) e il conto del fornitore del modello (S-239).
 **BASSO · VERIFICATO (giro 2: workflow letti; su GitHub `mobile.yml` non ha esecuzioni da `push`) · CORRETTO (job mobile in ci.yml: npm ci, native:prepare android e npm test a ogni push; native-projects.test.mjs legge ci.yml, vista fallire)**
 
 > **Nota del 12/11.** «A ogni push» è diventato «a ogni pull request verso `main`»: dal 12/11 la CI non parte più sui
-> push, e su `main` si arriva solo con una pull request (DECISIONI 2026-11-12 (4)). Il lavoro `mobile` di `ci.yml`
+> push, e su `main` si arriva solo con una pull request (DECISIONI 2026-11-12 (6)). Il lavoro `mobile` di `ci.yml`
 > gira su ogni PR, qualunque cosa tocchi: la correzione regge.
 
 - **Dove**: `.github/workflows/mobile.yml:2-9` parte solo con `pull_request` e `workflow_dispatch`;

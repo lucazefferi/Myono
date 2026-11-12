@@ -4344,7 +4344,7 @@ Resta l'ultimo posto dove c'è scritto Hybrx.
 ## 91. La CI come in Fedelix, il resto: i controlli di sicurezza, la protezione di `main`, il ramo `develop` — *in lista (12/11)*
 
 **Cos'è.** Il 12/11 la CI di Myono ha preso da Fedelix la logica: parte solo sulle pull request verso `main`, e su `main`
-si arriva solo da lì, con la CI verde, la revisione e l'ok di Luca (DECISIONI 2026-11-12 (4)). Tre pezzi di Fedelix non
+si arriva solo da lì, con la CI verde, la revisione e l'ok di Luca (DECISIONI 2026-11-12 (6)). Tre pezzi di Fedelix non
 sono ancora qui. Luca: *«noi per ora abbiamo solo main, poi faremo anche develop in futuro»*.
 
 **Cosa resta.**
