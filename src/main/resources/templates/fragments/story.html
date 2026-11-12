@@ -132,122 +132,136 @@
            th:maxlength="${T(app.myono.dto.TextLimits).STORY_NAME}"
            th:placeholder="#{story.name.placeholder}" th:attr="aria-label=#{story.name.label}">
 
-    <!--/* L'ORDINE DELLE SCELTE (07/11, Luca: «La scelta del carattere mettila per prima, poi colore e posizione del logo e
-         delle informazioni sotto»): il carattere, che vale per tutte le scritte; poi il logo, colore e posto, che sta in
-         cima alla cartolina; poi le scritte, colore e disposizione, che stanno in fondo. */-->
-    <fieldset class="story-masks">
-        <legend class="story-legend" th:text="#{story.fonts}">Typeface</legend>
-        <!--/* Il nome scritto nel suo carattere: il campione e' la risposta alla domanda, e
-             "Pennello" scritto in Poppins costringerebbe a provarlo per sapere com'e'. */-->
-        <th:block th:each="font : ${ {'pulito', 'pennello'} }">
-            <label class="story-mask">
-                <input type="radio" name="story-font" data-story-font
-                       th:value="${font}" th:checked="${font == 'pulito'}">
-                <span th:class="'story-font-sample story-font-' + ${font}"
-                      th:text="#{'story.font.' + ${font}}">Clean</span>
-            </label>
-        </th:block>
-    </fieldset>
+    <!--/* LE SCELTE IN UNA PIEGA (12/11, Luca: «voglio che la card di condivisione presenti queste come impostazioni di
+         default, e che le impostazioni siano chiuse dentro un comando "modifica la card" con bottone con stessi raggi e gli
+         spigoli del resto dell'app. Espandibile e richiudibile»). La cartolina parte già fatta - pulito, logo chiaro a destra,
+         scritte chiare, in riga, al centro - e le scelte si aprono e si chiudono con un bottone della casa. Senza script la
+         piega funziona lo stesso: è un <details>. */-->
+    <details class="story-edit">
+        <summary class="btn btn-secondary story-edit-toggle">
+            <span th:text="#{story.edit}">Edit the card</span>
+            <svg class="story-edit-chev" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor"
+                 stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>
+        </summary>
+        <div class="story-edit-body">
+        <!--/* L'ORDINE DELLE SCELTE (07/11, Luca: «La scelta del carattere mettila per prima, poi colore e posizione del logo e
+             delle informazioni sotto»): il carattere, che vale per tutte le scritte; poi il logo, colore e posto, che sta in
+             cima alla cartolina; poi le scritte, colore e disposizione, che stanno in fondo. */-->
+        <fieldset class="story-masks">
+            <legend class="story-legend" th:text="#{story.fonts}">Typeface</legend>
+            <!--/* Il nome scritto nel suo carattere: il campione e' la risposta alla domanda, e
+                 "Pennello" scritto in Poppins costringerebbe a provarlo per sapere com'e'. */-->
+            <th:block th:each="font : ${ {'pulito', 'pennello'} }">
+                <label class="story-mask">
+                    <input type="radio" name="story-font" data-story-font
+                           th:value="${font}" th:checked="${font == 'pulito'}">
+                    <span th:class="'story-font-sample story-font-' + ${font}"
+                          th:text="#{'story.font.' + ${font}}">Clean</span>
+                </label>
+            </th:block>
+        </fieldset>
 
-    <!--/* Il colore del marchio, a parte da quello delle scritte: "una sceglie il colore delle
-         scritte, l'altra il colore del logo". Le stesse tre parole, gli stessi campioni e LO
-         STESSO ORDINE, perche' sono gli stessi tre colori: in ordine diverso, lo stesso posto nelle
-         due righe voleva dire due colori diversi ("stesso ordine dei colori tra sopra e sotto").
-         Parte dal gradiente, che e' il marchio com'e'.
+        <!--/* Il colore del marchio, a parte da quello delle scritte: "una sceglie il colore delle
+             scritte, l'altra il colore del logo". Le stesse tre parole, gli stessi campioni e LO
+             STESSO ORDINE, perche' sono gli stessi tre colori: in ordine diverso, lo stesso posto nelle
+             due righe voleva dire due colori diversi ("stesso ordine dei colori tra sopra e sotto").
+             Parte dal gradiente, che e' il marchio com'e'.
 
-         E sta SOPRA a quello delle scritte, come sulla cartolina: il marchio e' in cima e i numeri
-         in fondo, e le due righe si leggono nello stesso verso ("sopra il logo e sotto le info"). */-->
-    <fieldset class="story-masks">
-        <legend class="story-legend" th:text="#{story.logoInks}">Logo colour</legend>
-        <th:block th:each="tinta : ${ {'bianco', 'nero', 'gradiente', 'verde'} }">
-            <label class="story-mask">
-                <input type="radio" name="story-logo-ink" data-story-logo-ink
-                       th:value="${tinta}" th:checked="${tinta == 'gradiente'}">
-                <span th:class="'story-ink-swatch story-ink-' + ${tinta}" aria-hidden="true"></span>
-                <span th:text="#{'story.ink.' + ${tinta}}">Retro80</span>
-            </label>
-        </th:block>
-    </fieldset>
+             E sta SOPRA a quello delle scritte, come sulla cartolina: il marchio e' in cima e i numeri
+             in fondo, e le due righe si leggono nello stesso verso ("sopra il logo e sotto le info"). */-->
+        <fieldset class="story-masks">
+            <legend class="story-legend" th:text="#{story.logoInks}">Logo colour</legend>
+            <th:block th:each="tinta : ${ {'bianco', 'nero', 'gradiente', 'verde'} }">
+                <label class="story-mask">
+                    <input type="radio" name="story-logo-ink" data-story-logo-ink
+                           th:value="${tinta}" th:checked="${tinta == 'bianco'}">
+                    <span th:class="'story-ink-swatch story-ink-' + ${tinta}" aria-hidden="true"></span>
+                    <span th:text="#{'story.ink.' + ${tinta}}">Retro80</span>
+                </label>
+            </th:block>
+        </fieldset>
 
-    <fieldset class="story-masks">
-        <legend class="story-legend" th:text="#{story.masks}">Layout</legend>
-        <th:block th:each="posto, riga : ${ {'sinistra', 'centro', 'destra'} }">
-            <label class="story-mask">
-                <input type="radio" name="story-mask" data-story-mask
-                       th:value="${posto}" th:checked="${posto == 'destra'}">
-                <svg class="story-mask-glyph" viewBox="0 0 24 14" aria-hidden="true">
-                    <rect x="0.6" y="0.6" width="22.8" height="12.8" rx="2.2"
-                          fill="none" stroke="currentColor" stroke-width="1.2"/>
-                    <circle cy="4" r="1.8" fill="currentColor"
-                            th:attr="cx=${riga.index == 0 ? 5 : (riga.index == 1 ? 12 : 19)}"/>
-                </svg>
-                <span th:text="#{'story.mask.' + ${posto}}">Right</span>
-            </label>
-        </th:block>
-    </fieldset>
+        <fieldset class="story-masks">
+            <legend class="story-legend" th:text="#{story.masks}">Layout</legend>
+            <th:block th:each="posto, riga : ${ {'sinistra', 'centro', 'destra'} }">
+                <label class="story-mask">
+                    <input type="radio" name="story-mask" data-story-mask
+                           th:value="${posto}" th:checked="${posto == 'destra'}">
+                    <svg class="story-mask-glyph" viewBox="0 0 24 14" aria-hidden="true">
+                        <rect x="0.6" y="0.6" width="22.8" height="12.8" rx="2.2"
+                              fill="none" stroke="currentColor" stroke-width="1.2"/>
+                        <circle cy="4" r="1.8" fill="currentColor"
+                                th:attr="cx=${riga.index == 0 ? 5 : (riga.index == 1 ? 12 : 19)}"/>
+                    </svg>
+                    <span th:text="#{'story.mask.' + ${posto}}">Right</span>
+                </label>
+            </th:block>
+        </fieldset>
 
-    <fieldset class="story-masks">
-        <legend class="story-legend" th:text="#{story.inks}">Text colour</legend>
-        <th:block th:each="tinta : ${ {'bianco', 'nero', 'gradiente', 'verde'} }">
-            <label class="story-mask">
-                <input type="radio" name="story-ink" data-story-ink
-                       th:value="${tinta}" th:checked="${tinta == 'bianco'}">
-                <span th:class="'story-ink-swatch story-ink-' + ${tinta}" aria-hidden="true"></span>
-                <span th:text="#{'story.ink.' + ${tinta}}">Light</span>
-            </label>
-        </th:block>
-    </fieldset>
+        <fieldset class="story-masks">
+            <legend class="story-legend" th:text="#{story.inks}">Text colour</legend>
+            <th:block th:each="tinta : ${ {'bianco', 'nero', 'gradiente', 'verde'} }">
+                <label class="story-mask">
+                    <input type="radio" name="story-ink" data-story-ink
+                           th:value="${tinta}" th:checked="${tinta == 'bianco'}">
+                    <span th:class="'story-ink-swatch story-ink-' + ${tinta}" aria-hidden="true"></span>
+                    <span th:text="#{'story.ink.' + ${tinta}}">Light</span>
+                </label>
+            </th:block>
+        </fieldset>
 
-    <!--/* LE INFORMAZIONI IN RIGA O IN COLONNA (07/11, Luca: «aggiungi una voce, informazioni orizzontali o verticali e
-         implementa una maschera stile Strava con le informazioni elencate verticalmente»). In riga, le tre colonne di sempre in
-         fondo; in colonna, una sotto l'altra sul lato destro, l'etichetta sopra la cifra, come le schede di Strava. Si
-         trascinano come prima. */-->
-    <fieldset class="story-masks">
-        <legend class="story-legend" th:text="#{story.layouts}">Stats</legend>
-        <th:block th:each="disposizione : ${ {'orizzontali', 'verticali'} }">
-            <label class="story-mask">
-                <input type="radio" name="story-layout" data-story-layout
-                       th:value="${disposizione}" th:checked="${disposizione == 'orizzontali'}">
-                <svg class="story-mask-glyph" viewBox="0 0 24 14" aria-hidden="true">
-                    <rect x="0.6" y="0.6" width="22.8" height="12.8" rx="2.2"
-                          fill="none" stroke="currentColor" stroke-width="1.2"/>
-                    <th:block th:if="${disposizione == 'orizzontali'}">
-                        <rect x="4" y="9" width="4" height="2" rx="1" fill="currentColor"/>
-                        <rect x="10" y="9" width="4" height="2" rx="1" fill="currentColor"/>
-                        <rect x="16" y="9" width="4" height="2" rx="1" fill="currentColor"/>
-                    </th:block>
-                    <th:block th:if="${disposizione == 'verticali'}">
-                        <rect x="14" y="3" width="6" height="1.8" rx="0.9" fill="currentColor"/>
-                        <rect x="14" y="6.1" width="6" height="1.8" rx="0.9" fill="currentColor"/>
-                        <rect x="14" y="9.2" width="6" height="1.8" rx="0.9" fill="currentColor"/>
-                    </th:block>
-                </svg>
-                <span th:text="#{'story.layout.' + ${disposizione}}">Across</span>
-            </label>
-        </th:block>
-    </fieldset>
+        <!--/* LE INFORMAZIONI IN RIGA O IN COLONNA (07/11, Luca: «aggiungi una voce, informazioni orizzontali o verticali e
+             implementa una maschera stile Strava con le informazioni elencate verticalmente»). In riga, le tre colonne di sempre in
+             fondo; in colonna, una sotto l'altra sul lato destro, l'etichetta sopra la cifra, come le schede di Strava. Si
+             trascinano come prima. */-->
+        <fieldset class="story-masks">
+            <legend class="story-legend" th:text="#{story.layouts}">Stats</legend>
+            <th:block th:each="disposizione : ${ {'orizzontali', 'verticali'} }">
+                <label class="story-mask">
+                    <input type="radio" name="story-layout" data-story-layout
+                           th:value="${disposizione}" th:checked="${disposizione == 'orizzontali'}">
+                    <svg class="story-mask-glyph" viewBox="0 0 24 14" aria-hidden="true">
+                        <rect x="0.6" y="0.6" width="22.8" height="12.8" rx="2.2"
+                              fill="none" stroke="currentColor" stroke-width="1.2"/>
+                        <th:block th:if="${disposizione == 'orizzontali'}">
+                            <rect x="4" y="9" width="4" height="2" rx="1" fill="currentColor"/>
+                            <rect x="10" y="9" width="4" height="2" rx="1" fill="currentColor"/>
+                            <rect x="16" y="9" width="4" height="2" rx="1" fill="currentColor"/>
+                        </th:block>
+                        <th:block th:if="${disposizione == 'verticali'}">
+                            <rect x="14" y="3" width="6" height="1.8" rx="0.9" fill="currentColor"/>
+                            <rect x="14" y="6.1" width="6" height="1.8" rx="0.9" fill="currentColor"/>
+                            <rect x="14" y="9.2" width="6" height="1.8" rx="0.9" fill="currentColor"/>
+                        </th:block>
+                    </svg>
+                    <span th:text="#{'story.layout.' + ${disposizione}}">Across</span>
+                </label>
+            </th:block>
+        </fieldset>
 
-    <!--/* L'ALLINEAMENTO DEI TESTI (07/11 sera, Luca: «la possibilità di scegliere come centrare i testi, cioè come allinearli.
-         Allineate a sinistra, al centro o a destra»). In colonna sposta il blocco al margine o al centro; in riga allinea
-         l'etichetta al numero di ogni colonna («che non fa altro che allineare il titolo delle informazioni al numero
-         sotto»). Il nome dell'allenamento no: è un pezzo a sé, che si sposta col dito. Al centro, come sono sempre state. */-->
-    <fieldset class="story-masks">
-        <legend class="story-legend" th:text="#{story.aligns}">Alignment</legend>
-        <th:block th:each="lato, riga : ${ {'sinistra', 'centro', 'destra'} }">
-            <label class="story-mask">
-                <input type="radio" name="story-align" data-story-align
-                       th:value="${lato}" th:checked="${lato == 'centro'}">
-                <svg class="story-mask-glyph" viewBox="0 0 24 14" aria-hidden="true">
-                    <th:block th:with="corto=${riga.index == 0 ? 2 : (riga.index == 1 ? 6 : 10)}">
-                        <rect x="2" y="2" width="20" height="2" rx="1" fill="currentColor"/>
-                        <rect y="6" width="12" height="2" rx="1" fill="currentColor" th:attr="x=${corto}"/>
-                        <rect x="2" y="10" width="20" height="2" rx="1" fill="currentColor"/>
-                    </th:block>
-                </svg>
-                <span th:text="#{'story.align.' + ${lato}}">Centre</span>
-            </label>
-        </th:block>
-    </fieldset>
+        <!--/* L'ALLINEAMENTO DEI TESTI (07/11 sera, Luca: «la possibilità di scegliere come centrare i testi, cioè come allinearli.
+             Allineate a sinistra, al centro o a destra»). In colonna sposta il blocco al margine o al centro; in riga allinea
+             l'etichetta al numero di ogni colonna («che non fa altro che allineare il titolo delle informazioni al numero
+             sotto»). Il nome dell'allenamento no: è un pezzo a sé, che si sposta col dito. Al centro, come sono sempre state. */-->
+        <fieldset class="story-masks">
+            <legend class="story-legend" th:text="#{story.aligns}">Alignment</legend>
+            <th:block th:each="lato, riga : ${ {'sinistra', 'centro', 'destra'} }">
+                <label class="story-mask">
+                    <input type="radio" name="story-align" data-story-align
+                           th:value="${lato}" th:checked="${lato == 'centro'}">
+                    <svg class="story-mask-glyph" viewBox="0 0 24 14" aria-hidden="true">
+                        <th:block th:with="corto=${riga.index == 0 ? 2 : (riga.index == 1 ? 6 : 10)}">
+                            <rect x="2" y="2" width="20" height="2" rx="1" fill="currentColor"/>
+                            <rect y="6" width="12" height="2" rx="1" fill="currentColor" th:attr="x=${corto}"/>
+                            <rect x="2" y="10" width="20" height="2" rx="1" fill="currentColor"/>
+                        </th:block>
+                    </svg>
+                    <span th:text="#{'story.align.' + ${lato}}">Centre</span>
+                </label>
+            </th:block>
+        </fieldset>
+        </div>
+    </details>
 
     <div class="story-actions">
         <!--/*

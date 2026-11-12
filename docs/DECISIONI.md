@@ -880,6 +880,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-11-07 (20) — La casella che risponde al coach ha il microfono dentro
 - 2026-11-07 (21) — Il bordo della carta «Alimentazione» è quello delle altre carte
 - 2026-11-07 (22) — La cartolina: prima il carattere, le informazioni anche in colonna come le schede di Strava, e i testi allineati a scelta
+- 2026-11-12 (5) — La cartolina parte già fatta, e le scelte stanno in «Modifica la card», che si apre e si richiude
 - 2026-11-07 (23) — La campana della barra va al doppio della velocità
 - 2026-11-07 (28) — Via «Si aggiorna fra poco» e «Seduta successiva» dalla Home; quanto manca a un test è bianco
 - 2026-11-07 (30) — «Riorganizza la settimana» a schermo intero con la settimana dentro, e linee uguali tranne quelle che si incrociano
@@ -47078,6 +47079,29 @@ theRowsLeftOnARetiredIdAreCounted`.
 
 **Deliberatamente non fatto.** I 35 id di prima non si tolgono, né ora né dopo: è la regola. La colonna `hybrx_wrote`
 resta (voce (1)). Il nome della sorgente dei ritirati resta `hybrx`: dice da dove venivano.
+
+## 2026-11-12 (5) — La cartolina parte già fatta, e le scelte stanno in «Modifica la card», che si apre e si richiude
+
+Luca, 12/11, con il foglio della condivisione aperto (Pulito, logo Chiaro a Destra, scritte Chiare, Orizzontali, Centro):
+*«voglio che la card di condivisione presenti queste come impostazioni di default, e che le impostazioni siano chiuse dentro
+un comando "modifica la card" con bottone con stessi raggi e gli spigoli del resto dell'app. Espandibile e richiudibile»*.
+
+**Perché.** Le sei righe di scelte stavano sempre aperte fra la cartolina e «Condividi»: due schermate da scorrere per
+arrivare al bottone, anche per chi la condivide com'è. E il logo partiva da Retro80, non da Chiaro.
+
+**Adesso.** Le sei scelte (carattere, colore e posto del logo, colore delle scritte, informazioni, allineamento) stanno in un
+`<details>` sotto al nome dell'allenamento, chiuso all'apertura del foglio; il sommario è «Modifica la card», un `.btn
+btn-secondary` a tutta larghezza (la faccia, il bordino, lo spessore e il raggio di ogni bottone) con la freccia che gira
+quando è aperto, e si richiude con lo stesso tocco. Senza script la piega funziona da sola. Le scelte di partenza sono quelle
+della cattura: cambia solo il colore del logo, da Retro80 a Chiaro (nel foglio, e nel valore di riserva dello script). Il nome
+dell'allenamento, «Rimetti» e i bottoni in fondo restano fuori dalla piega.
+
+**Non fatto.** Le scelte non si ricordano da una cartolina all'altra: ogni foglio riparte da quelle di partenza, come prima.
+
+Provato, vista rossa: `SharingAWorkoutTest.theChoicesAreFoldedAwayWithTheirDefaults` (le sei scelte nella piega chiusa, il
+sommario bottone, i sei pallini di partenza; rossa con il logo di nuovo Retro80). Sul banco a 360 punti: chiusa, sotto al nome
+c'è solo «Modifica la card»; il bottone ha il raggio di «Cambia foto»; aperta mostra le sei righe con Chiaro acceso sul logo,
+e un secondo tocco la richiude.
 
 ## 2026-11-12 (3) — Una pagina di salute sola, `/actuator/health`, pubblica e con un tetto; via `/healthz`, la porta 9091 e le metriche che nessuno leggeva
 
