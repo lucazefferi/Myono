@@ -1017,6 +1017,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-11-07 (24) — Il cancello delle card del test è spento nelle prove d'integrazione
 - 2026-11-12 (3) — Una pagina di salute sola, `/actuator/health`, pubblica e con un tetto; via `/healthz`, la porta 9091 e le metriche che nessuno leggeva
 - 2026-11-12 (7) — L'indirizzo per scriverci è `info@myono.it`: informativa 1.28 e termini 1.3
+- 2026-11-12 (8) — L'account Instagram è `@myono_app`, e la casella `info@hybrx.it` esce dall'app prima di chiudersi su Aruba
 
 ### Dalla specifica (agosto): le deviazioni e le decisioni di allora
 
@@ -47400,12 +47401,45 @@ di nuovo.
 - **La casella `info@hybrx.it` deve restare viva**, o inoltrare alla nuova: chi ha una copia dell'informativa di prima
   scrive ancora lì, e una richiesta sui propri dati persa non è un'email persa. È un passo di Luca, sul fornitore
   della posta. I tre passi suoi - questa casella, `SUPPORT_EMAIL`, i contatti negli store - sono in `OPERAZIONI.md`
-  §6.3bis.
-- **L'account Instagram** resta `@hybrx`, finché non c'è quello nuovo.
+  §6.3bis. *(Superato la sera stessa: Luca ha deciso che la casella si chiude, voce (8).)*
+- **L'account Instagram** resta `@hybrx`, finché non c'è quello nuovo. *(Superato la sera stessa: l'account nuovo
+  c'è, voce (8).)*
 
 **Prova.** `PrivacyNoticeTest`: le due informative nominano `info@myono.it` e non hanno più un indirizzo `@hybrx.it`;
 rossa prima del cambio. `TheConsentNamesTheTextItWasGivenToTest` tiene uguali la versione delle pagine e quella che si
 registra con il consenso.
+
+## 2026-11-12 (8) — L'account Instagram è `@myono_app`, e la casella `info@hybrx.it` esce dall'app prima di chiudersi su Aruba
+
+Due risposte di Luca alle due cose rimaste aperte nella voce (7), la sera stessa.
+
+**L'account Instagram.** *«Fatto account IG myono_app»*. L'ultima card del percorso del test («Condividi i tuoi
+allenamenti») diceva «Pubblicala su Instagram taggando @hybrx con #betatester»: l'account con il nome di prima, scritto
+come valore di riserva di `TESTER_INSTAGRAM` il 07/11. Su Railway la variabile non c'è, quindi quel valore era quello
+che ogni tester leggeva. Ora il valore di riserva è `@myono_app` (`application.properties`), e la card dice
+«taggando @myono_app con #betatester».
+
+**La casella di prima.** Alla domanda se tenerla viva o inoltrarla alla nuova: *«Deve sparire da front end, poi
+sparirà anche da Aruba»*. La prima metà era già vera dalla voce (7) - nessuna pagina la nomina dall'informativa 1.28 - e
+ora c'è una prova che la tiene vera; la seconda è un passo di Luca, sul fornitore della posta (`OPERAZIONI.md` §6.3bis).
+
+**Deliberatamente non fatto.**
+- **La card «Condividi» resta alla versione 1**, quindi chi l'ha già accettata non trova in Home la nota «Abbiamo
+  aggiornato…». L'account viene dalla configurazione, come il contatto, l'hashtag e la firma: non è il testo
+  accettato, e il 09/11 la firma è passata da «Il team di Hybrx» a «Il team di Myono» allo stesso modo, senza alzare la
+  versione. Il costo: un tester che ha letto la card prima del 12/11 e non la riapre continua a taggare l'account di
+  prima, finché qualcuno non glielo dice (il gruppo WhatsApp). Se Luca vuole la nota in Home, è la versione 2 di
+  `TesterAgreements.Card.SHARE` con la sua frase.
+- **Nessun inoltro e nessuna risposta automatica dalla casella vecchia**: è la scelta di Luca. Quando la casella è
+  chiusa, un messaggio a `info@hybrx.it` di norma torna a chi l'ha scritto come non recapitabile, non si perde in silenzio, e
+  l'indirizzo nuovo è nell'app, in `/privacy` e nel piè di pagina. Resta il caso di chi ha solo una copia
+  dell'informativa fino alla 1.27 e non apre più l'app: è accettato.
+- **Gli indirizzi nelle prove** (`athlete@hybrx.app`, `hybrx.example.com`) restano: sono dati finti che non legge
+  nessuno, e nessuno dei due è una casella.
+
+**Prova.** `ProductNameTest`: nessuna pagina, frase, script, valore della configurazione o stringa del codice contiene
+un indirizzo `@hybrx` (la casella o l'account), fuori dai commenti; rossa con il valore di riserva di prima.
+`TheTesterMessageTest`: senza `TESTER_INSTAGRAM` l'account è `@myono_app`; rossa prima del cambio.
 
 ## 2026-11-13 (1) — Galassia: uno stile accanto alla tavolozza, con l'anello e «Myono dice» accesi; in tutti e due gli stili via le scintille, il check-up è una tessera e i bottoni hanno il raggio delle tessere
 
@@ -47470,4 +47504,3 @@ resta acceso al cambio di tavolozza, nessun errore di script.
 quello che riceve, il blocco del foglio sotto `data-style`), `NoGlowTest` (Galassia fuori dalla guardia, Bento dentro),
 `ReadinessRingDrawsAndBeatsTest` (era `ReadinessSparkTest`: il disegno e il battito restano, le scintille no),
 `EveryStoredEnumFitsItsCheckIT` (la colonna nuova e il suo CHECK).
-
