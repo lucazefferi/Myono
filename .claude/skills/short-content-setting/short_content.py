@@ -65,11 +65,13 @@ f = img.astype(np.float32) / 255
 # --sagoma e' una lista di punti (l'atleta, 11/11) oppure {"fermi": [poligoni], "ondeggia": false}: piu' poligoni per
 # le foto con un attrezzo dietro il fumo (la pressa al multipower, 12/11: montanti, bilanciere e dischi non si piegano)
 ONDEGGIA = True
+VELO = None
 if args.sagoma:
     with open(args.sagoma) as fh:
         sg = json.load(fh)
     polys = sg['fermi'] if isinstance(sg, dict) else [sg]
     ONDEGGIA = sg.get('ondeggia', True) if isinstance(sg, dict) else True
+    VELO = sg.get('velo') if isinstance(sg, dict) else None
     solid = np.zeros((h, w), np.uint8)
     for pts in polys:                   # uno alla volta: in una sola chiamata fillPoly svuota dove i poligoni si sovrappongono
         cv2.fillPoly(solid, [np.int32([(x * w, y * h) for x, y in pts])], 1)
@@ -140,6 +142,33 @@ yy, xx = np.mgrid[0:h, 0:w].astype(np.float32)
 vx = vx / m * 0.6 + np.tanh((xx - w * 0.55) / (w * 0.06)) * 0.25
 vy = vy / m * 0.6 - 0.55
 sw1, sw2 = (noise(w * 0.3) - 0.5) * 2, (noise(w * 0.3) - 0.5) * 2
+
+# ---------- il velo (12/11, la pressa: «velo di fumo davanti»): dove tutto e' fermo, un fumo che passa davanti. La trama e'
+# il fumo vero della foto (le zone chiare e poco sature fuori dalle sagome), ripetuta piu' in basso dove manca; si muove
+# con lo stesso flusso e lo stesso loop, ma senza zone ferme; prende il colore del fumo vicino; il viso resta libero
+if VELO:
+    hsv_v = cv2.cvtColor(img, cv2.COLOR_BGR2HSV).astype(np.float32) / 255
+    # il fumo e' chiaro e poco saturo; quello gia' colorato (il ciano della pressa) e' saturo a meta': si tiene anche lui
+    smoke = np.clip((hsv_v[..., 2] - 0.18) / 0.5, 0, 1) * np.clip(1.3 - hsv_v[..., 1] * 1.4, 0, 1) * (1 - keep)
+    tex = smoke.copy()
+    for dy, k in VELO.get('ripeti', [[550, 1.0], [1000, 0.8]]):
+        tex = np.maximum(tex, np.roll(smoke, int(dy), axis=0) * k * (yy0 >= dy))
+    tex = cv2.GaussianBlur(tex.astype(np.float32), (0, 0), 1.5)
+    smoke_col = cv2.GaussianBlur(f * smoke[..., None], (0, 0), 60) / (cv2.GaussianBlur(smoke, (0, 0), 60)[..., None] + 1e-3)
+    smoke_col = np.clip(smoke_col / (smoke_col.max(2, keepdims=True) + 1e-3) * 0.85, 0, 1)
+    free = np.zeros((h, w), np.uint8)
+    for pts in VELO.get('libera', []):
+        cv2.fillPoly(free, [np.int32([(x * w, y * h) for x, y in pts])], 1)
+    velo_w = cv2.GaussianBlur(keep * (1 - free), (0, 0), 25) * VELO.get('forza', 0.35)
+    cv2.imwrite(os.path.join(args.uscita, 'velo.png'), cv2.resize(np.hstack([tex, velo_w / max(velo_w.max(), 1e-3)]) * 255, (1080, 960)).astype(np.uint8))
+
+
+def veiled(phase):
+    """La trama del velo spostata lungo il flusso, dappertutto (le zone ferme qui non contano)."""
+    d = phase * DIST * w
+    return cv2.remap(tex, (xx - vx * d).astype(np.float32), (yy - vy * d).astype(np.float32), cv2.INTER_CUBIC,
+                     borderMode=cv2.BORDER_REFLECT)
+
 
 def flowed(phase, sx, sy):
     """Il fondo spostato lungo il flusso di phase (0..1) del tragitto, piu' l'ondeggiare del momento."""
@@ -229,6 +258,10 @@ for i in range(N):
         soft = cv2.GaussianBlur(frame, (0, 0), 1.6)
         frame = np.clip(frame + SHARP * (frame - soft) * moves[..., None], 0, 1)
     frame = frame * (1 - keep[..., None]) + body * keep[..., None]
+    if VELO:
+        v = veiled(a1) * w1 + veiled(a2) * (1 - w1)
+        al = (np.clip(v, 0, 1) * velo_w)[..., None]
+        frame = frame * (1 - al) + smoke_col * al
     if ZOOM != 1.0:
         z = 1 + (ZOOM - 1) * (1 - np.cos(ang)) / 2
         fx, fy = w * 0.55, h * 0.47

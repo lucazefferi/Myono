@@ -65,6 +65,11 @@ cambia l'altro, o l'effetto sonoro cade fuori dal glitch del logo.
    (`sagoma-esempio-chinato.json` è quella della foto dell'11/11). **Con un attrezzo dietro il fumo** (rack, bilanciere,
    dischi, panca) il JSON è `{"fermi": [poligoni], "ondeggia": false}`: tutto quello che non deve piegarsi è fermo, il
    fumo scorre solo sopra il nero, e non ondeggia sopra il corpo (`sagoma-pressa.json`, rettangoli per i montanti).
+   **Il velo** (12/11, *«velo di fumo davanti»*): con `"velo": {"forza", "ripeti", "libera"}` un fumo passa davanti a
+   quello che è fermo. La trama è il fumo vero della foto, ripetuto `ripeti` pixel più in basso dove manca; si muove con
+   lo stesso flusso e lo stesso loop; prende il colore del fumo vicino (grigio a sinistra, ciano a destra sulla pressa);
+   `libera` sono i poligoni senza velo, il viso (un velo davanti agli occhi spegne lo sguardo). Si controlla con
+   `velo.png` (la trama e dove pesa) e con la mappa del movimento.
 6. **Il video**: `venv/bin/python .claude/skills/short-content-setting/short_content.py FOTO LAVORO --modello
    selfie_multiclass.tflite --logo LAVORO/logo.png --sagoma sagoma.json --musica LAVORO/musica.wav`. Escono
    `short-loop-4s.mp4` (quello da caricare, con la musica), `short-loop-prova-16s.mp4` (quattro giri di fila, solo per
@@ -72,8 +77,10 @@ cambia l'altro, o l'effetto sonoro cade fuori dal glitch del logo.
 7. **Guardarlo** prima di mandarlo: tre fotogrammi del fumo (0, 60, 113), il logo nei fotogrammi 0, 9, 90 e 92, il taglio nei
    fotogrammi 114-119 (il logo non deve toccare la testa dell'atleta), e
    un ritaglio a piena risoluzione della parte alta (sotto). Un doppione vicino all'atleta vuol dire una sagoma troppo
-   stretta. **E la mappa del movimento**: la differenza fra due fotogrammi lontani (20 e 80), che deve essere nera
-   dappertutto tranne sul fumo; si confronta con `maschera.png`.
+   stretta. **E la mappa del movimento**: la differenza fra due fotogrammi a **un quarto di giro** (20 e 50), che deve
+   essere nera dappertutto tranne sul fumo; si confronta con `maschera.png`. Non a mezzo giro: con le due copie sfasate di
+   mezzo giro il fumo si ripete ogni mezzo giro (a parte l'ondeggiare), e due fotogrammi a mezzo giro sembrano fermi anche
+   quando si muovono (12/11: il velo sembrava fermo, era la misura).
 
 ## Le trappole già pagate
 
