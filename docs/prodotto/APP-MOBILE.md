@@ -97,8 +97,9 @@ without the token in `.git/config` and **without the signing key**, and hands it
 publishing jobs as artifacts, which they fetch with `gh`. A compromised build dependency finds
 neither a token that can push to `main` nor the key the athletes' app is signed with.
 
-**The container's own tests run on every push**, in `ci.yml` (scan S-120): `mobile.yml` starts only
-on a pull request or by hand, and a release is a push to `main`, so the checks on `health-sync.js` -
+**The container's own tests run on every pull request to `main`**, in `ci.yml` (scan S-120; on every push until
+2026-11-12, when the CI moved to pull requests only and a pull request became the only way onto `main`):
+`mobile.yml` starts only on a pull request that touches the app or by hand, so the checks on `health-sync.js` -
 which production serves - and on the generated native projects never ran on what shipped. The CI
 job generates the Android project and runs `npm test`; it needs no Android SDK.
 
