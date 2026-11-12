@@ -17,9 +17,10 @@ import org.junit.jupiter.api.Test;
  * Il prodotto si chiama myono, e lo dice ovunque una persona possa leggerlo.
  *
  * <p><b>Dal 09/11 i nomi di prima sono due</b> (Luca: <i>«Adesso parte il rebranding, Miono è il nuovo nome dell'app e deve
- * essere il nuovo logo dappertutto [...] sostituiscilo ovunque»</i>): Koræi e Hybrx. Hybrx resta nei nomi che nessuno legge -
- * il package {@code app.myono}, il cookie {@code hybrx-remember}, l'intestazione {@code X-Hybrx-Ahead}, il plugin
- * {@code HybrxHealth}, il dominio {@code hybrx.it} finché non c'è il nuovo (docs/lavoro/REBRANDING.md §3.2 e §4) - e nei
+ * essere il nuovo logo dappertutto [...] sostituiscilo ovunque»</i>): Koræi e Hybrx. Dal 12/11 Hybrx è uscito anche dai
+ * nomi interni (il package, i cookie, le funzioni, le chiavi); resta dove deve poter essere ancora riconosciuto - il cookie
+ * {@code hybrx-remember} e il plugin {@code HybrxHealth} di chi non ha aggiornato, il dominio {@code hybrx.it}, la colonna
+ * {@code hybrx_wrote} e gli id del catalogo (docs/lavoro/REBRANDING.md §3.2) - e nei
  * commenti, che raccontano com'era: quindi la guardia di Hybrx guarda la parola intera e maiuscola, fuori dai commenti, anche
  * nelle stringhe del codice Java, dove stanno i prompt («You are Hybrx») che fanno dire al coach come si chiama.
  *
@@ -109,7 +110,7 @@ class ProductNameTest {
 
     /**
      * Hybrx come parola che si legge: maiuscola, intera, non attaccata a un trattino o a un punto ({@code X-Hybrx-Ahead},
-     * {@code app.myono}) ne' a un altro nome ({@code HybrxHealth}, {@code markWrittenByHybrx}).
+     * {@code app.myono}) ne' a un altro nome ({@code HybrxHealth}, {@code HybrxApp}).
      */
     private static final java.util.regex.Pattern HYBRX =
             java.util.regex.Pattern.compile("(?<![\\w.\\-])(Hybrx|HYBRX)(?![\\w\\-])");
@@ -229,7 +230,7 @@ class ProductNameTest {
 
         assertThat(hybrxIn("a.properties", "# Hybrx te la scrive, si diceva")).isNull();
         assertThat(hybrxIn("a.html", "<!--/* il marchio di Hybrx */-->")).isNull();
-        assertThat(hybrxIn("a.js", "var p = Plugins.HybrxHealth; h['X-Hybrx-Ahead'] = '1'; // Hybrx")).isNull();
+        assertThat(hybrxIn("a.js", "var p = Plugins.HybrxHealth; h['X-Hybrx-Before'] = '1'; // Hybrx")).isNull();
         assertThat(hybrxIn("A.java", "package app.myono; plan.markWrittenByHybrx(); /* Hybrx */")).isNull();
         assertThat(hybrxIn("a.properties", "story.foot.brand=hybrx.it")).isNull();
     }

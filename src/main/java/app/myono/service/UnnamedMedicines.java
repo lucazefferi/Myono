@@ -29,7 +29,7 @@ import org.springframework.ai.chat.messages.UserMessage;
 public class UnnamedMedicines implements CallAdvisor {
 
     /** The advisor parameter that leaves one call's words as they were written. */
-    public static final String KEEP_THE_NAMES = "hybrx.keep-medicine-names";
+    public static final String KEEP_THE_NAMES = "myono.keep-medicine-names";
 
     @Override
     public ChatClientResponse adviseCall(ChatClientRequest request, CallAdvisorChain chain) {

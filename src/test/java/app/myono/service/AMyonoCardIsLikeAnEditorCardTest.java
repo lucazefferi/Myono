@@ -33,7 +33,7 @@ import app.myono.util.IdGenerator;
  * ({@link TrainingPlanService#createBuilderPlans}) - nascevano tutte vuote. Un carico scritto dall'atleta non si tocca, un
  * esercizio mai fatto resta da riempire, e la chat continua a non scriverne.
  */
-class AHybrxCardIsLikeAnEditorCardTest {
+class AMyonoCardIsLikeAnEditorCardTest {
 
     private static final ExerciseCatalog CATALOG = new ExerciseCatalog(app.myono.TestJson.mapper());
     private static final String BENCH = "Barbell_Bench_Press_-_Medium_Grip";

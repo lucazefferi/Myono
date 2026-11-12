@@ -51,7 +51,7 @@ import jakarta.servlet.http.HttpSession;
 public class PainRoundController {
 
     /** I numeri detti oggi sulla home, finché il giro non finisce. */
-    static final String ROUND = "hybrx.painRound";
+    static final String ROUND = "myono.painRound";
 
     /** Il giro: il giorno dell'atleta, e i numeri in ordine. */
     record Round(LocalDate day, List<CoachOperations.PainNumber> answers) implements Serializable {

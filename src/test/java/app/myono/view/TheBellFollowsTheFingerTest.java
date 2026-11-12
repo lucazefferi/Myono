@@ -23,7 +23,7 @@ class TheBellFollowsTheFingerTest {
     }
 
     private static String wave(String code) {
-        int from = code.indexOf("var CHIAVE = 'hybrxBarWave';");
+        int from = code.indexOf("var CHIAVE = 'myonoBarWave';");
         assertThat(from).as("il modulo della campana").isPositive();
         return code.substring(from, code.indexOf("})();", from));
     }
@@ -76,16 +76,16 @@ class TheBellFollowsTheFingerTest {
         String follow = ScriptSource.function(g, "segui");
         assertThat(follow).contains("campana(event, qui)");
         String bell = ScriptSource.function(g, "campana");
-        assertThat(bell).contains("window.hybrxOnda.dito(event.clientX, qui.icona || null)")
+        assertThat(bell).contains("window.myonoOnda.dito(event.clientX, qui.icona || null)")
                 // 05/11, Luca: «Quando scorro il dito sul + attivando icone secondarie la barra deve sempre centrarsi bene su
                 // icona +». Sul «+» e sulle tessere aperte la campana sta sotto il centro del «+», non sotto la x del dito.
                 .as("sul «+» e sulle tessere aperte, centrata sul «+»")
-                .contains("if (qui.piu || (casella.checked && (qui.tessera || qui.sopra))) {\n        window.hybrxOnda.sotto(piu);");
+                .contains("if (qui.piu || (casella.checked && (qui.tessera || qui.sopra))) {\n        window.myonoOnda.sotto(piu);");
         String w = wave(code());
         assertThat(w).contains("sotto: function (elemento)");
         assertThat(ScriptSource.function(w, "insegui")).as("il centro si rimisura mentre la barra si allarga")
                 .contains("if (a.sotto) {").contains("a.sotto.getBoundingClientRect()");
-        assertThat(ScriptSource.function(g, "fine")).contains("window.hybrxOnda.lascia()");
+        assertThat(ScriptSource.function(g, "fine")).contains("window.myonoOnda.lascia()");
         // La logica del «+» e delle tessere non cambia.
         assertThat(follow).contains("metti(true);").contains("(qui.icona || !qui.sopra)");
     }
@@ -139,7 +139,7 @@ class TheBellFollowsTheFingerTest {
         String g = gesture(code);
         assertThat(ScriptSource.function(g, "campana")).as("solo partito da un'icona e con le tessere chiuse")
                 .contains("!gesto.daPiu && !casella.checked").contains("fuoriDallaBarra(event)")
-                .contains("window.hybrxOnda.tira(event.clientX, event.clientY)");
+                .contains("window.myonoOnda.tira(event.clientX, event.clientY)");
     }
 
     /**

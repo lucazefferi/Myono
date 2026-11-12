@@ -421,7 +421,7 @@ public class PlanBookService {
      * @return le sedute riscritte, o niente quando non si attacca niente
      */
     @Transactional
-    public Optional<PlanCalendar.Written> attachHybrxCards(UUID userId, UUID planId, List<UUID> written) {
+    public Optional<PlanCalendar.Written> attachMyonoCards(UUID userId, UUID planId, List<UUID> written) {
         Optional<MacroCycle> plan = openPlan(userId, planId).filter(one -> !one.isOfSchedules() && !one.isRaceBlock());
         if (plan.isEmpty() || written == null || written.isEmpty()) {
             return Optional.empty();

@@ -103,7 +103,7 @@ ENV SPRING_PROFILES_ACTIVE=prod
 # tmpfs nasce vuoto a ogni partenza, quindi un mkdir qui non servirebbe a niente. Attenzione alla
 # misura: /dev/shm di default e' 64 MB (su Railway 61 liberi), e la richiesta piu' grande ammessa e'
 # 48 MB perche' ci stia (S-241) - vedi OPERAZIONI.md. Audit di sicurezza di settembre 2026, M-6.
-ENV UPLOAD_TMP_DIR=/dev/shm/hybrx-uploads
+ENV UPLOAD_TMP_DIR=/dev/shm/myono-uploads
 
 # 8080 = application, 9091 = management/actuator (never published by the proxy).
 EXPOSE 8080 9091

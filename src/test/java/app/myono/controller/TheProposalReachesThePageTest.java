@@ -51,7 +51,7 @@ import app.myono.dto.ScannedSchedule.ScannedSet;
  * qui dentro: nessun parametro, e i dati nel modello.
  *
  * <p><b>Questa classe rende la vista attraverso il RISOLUTORE</b>, non con il motore dei template,
- * e questa è metà del suo valore. {@code PlanFromHybrxTest} rende lo stesso frammento passandogli
+ * e questa è metà del suo valore. {@code PlanFromMyonoTest} rende lo stesso frammento passandogli
  * il parametro a mano, ed era verde mentre la pagina era rotta: il pezzo che si spezzava non era il
  * frammento, era il nome della vista, e l'unico modo di provarlo è farlo risolvere.
  */

@@ -98,7 +98,7 @@ class BottomBarTest {
         assertThat(script)
                 .as("the held press sends, by the same road as the send button")
                 .contains("dove.form.requestSubmit()")
-                .contains("window.hybrxMicrofono.manda();");
+                .contains("window.myonoMicrofono.manda();");
     }
 
     /**

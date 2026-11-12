@@ -23,7 +23,7 @@ import app.myono.dto.TrainingPlanView;
  * schede di Hybrx e chiusa, e i dischi e le icone nell'accento tenue.
  *
  * <p>Le prove che mancavano, trovate dalla verifica delle prove del taglio (26/09): la carta del
- * perché era ridisegnata e nessuna resa la leggeva ({@code GymPages.diHybrx()} scritto per lei e mai
+ * perché era ridisegnata e nessuna resa la leggeva ({@code GymPages.diMyono()} scritto per lei e mai
  * usato), il posto dei due comandi non lo diceva nessuno, e il disco del numero o l'icona delle tre
  * carte di {@code /plans/new} nell'accento pieno - quello che <i>«gridava»</i> - restavano verdi (V19,
  * V20).
@@ -60,9 +60,9 @@ class TheSchedulePageTest {
 
     @Test
     @DisplayName("«Perché questa scheda» c'è solo su una scheda di Myono, e nasce chiusa")
-    void theWhyCardOnlyForHybrx() {
-        String hybrx = page(GymPages.diHybrx());
-        String card = TemplatePages.element(hybrx, "plan-why-card");
+    void theWhyCardOnlyForMyono() {
+        String myono = page(GymPages.diMyono());
+        String card = TemplatePages.element(myono, "plan-why-card");
         assertThat(card).isNotEmpty().contains("Spinta e gambe, per la base dell")
                 .contains("class=\"record-ico\"");
         Matcher details = Pattern.compile("<details[^>]*class=\"plan-why\"[^>]*>").matcher(card);

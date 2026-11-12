@@ -176,7 +176,7 @@ class TheCoachSaysWhatIsNewTest {
     @DisplayName("lo script: la preparazione manda il suo segno, e la chat preparata e mostrata avvisa il server e butta le altre")
     void theScriptTellsWhenThePreparedChatIsShown() throws Exception {
         String js = Files.readString(Path.of("src/main/resources/static/js/app.js")).replace("\r\n", "\n");
-        assertThat(js).contains("if (preparata) testate['X-Hybrx-Ahead'] = '1';").contains("chiedi(dove.href, true)")
+        assertThat(js).contains("if (preparata) testate['X-Myono-Ahead'] = '1';").contains("chiedi(dove.href, true)")
                 .contains("fetch('/chat/vista', { method: 'POST'");
         String vai = js.substring(js.indexOf("  function vai(url, conStoria) {"), js.indexOf("  function vai(url, conStoria) {") + 1800);
         assertThat(vai).as("dopo lo scambio, se la chat mostrata era preparata").containsPattern("preparata[^;]*\\/chat");

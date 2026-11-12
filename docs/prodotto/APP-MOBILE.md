@@ -83,7 +83,7 @@ workflow **from `main`** (`workflow_dispatch`; never a pull request, never anoth
 S-122) builds the release APK *unsigned* in the build job and signs it in `publish-android` with
 `zipalign` and `apksigner` from the runner's Android SDK, then attaches it to the fixed prerelease
 `android-pilot` and removes the old `android-debug` one. The link is
-`https://github.com/<owner>/<repo>/releases/download/android-pilot/hybrx-pilot.apk` — on a private
+`https://github.com/<owner>/<repo>/releases/download/android-pilot/myono-pilot.apk` — on a private
 repository it still asks the browser to be signed in to GitHub. It needs four repository secrets,
 names only here: `HYBRX_KEYSTORE_BASE64` (the keystore, base64), `HYBRX_KEYSTORE_PASSWORD`,
 `HYBRX_KEY_ALIAS`, `HYBRX_KEY_PASSWORD`. Without them the publishing job stops and says so: the
@@ -391,9 +391,9 @@ fifteen minutes, and the minute is only the margin against two reads of the same
 requests a minute); it also re-checks on
 `visibilitychange`, which is what returning from the background looks like to a WebView. The manual
 button ignores the window. **And the Home shows what it read** (07/11, Luca: *«refreshare l'app per vedere i dati
-aggiornati»*): an automatic read that brought steps, sleep or workouts asks `window.hybrxRidisegnaQui()` (`app.js`) to
+aggiornati»*): an automatic read that brought steps, sleep or workouts asks `window.myonoRidisegnaQui()` (`app.js`) to
 fetch the page again and swap it in place, like a command that stays on the page - no animation, the scroll where it was,
-and never over a sheet, a field being typed in or a request in flight (`hybrxLavoroInCorso`, the pull-to-refresh check:
+and never over a sheet, a field being typed in or a request in flight (`myonoLavoroInCorso`, the pull-to-refresh check:
 it retries every two seconds for a minute). The redrawn Home carries the new last read, so it does not read again. **Nothing is read while the application is closed**: no `WorkManager`, no
 `BGTaskScheduler`, no silent notification, no polling.
 

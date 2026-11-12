@@ -311,7 +311,7 @@ class SaveFloatTest {
                 .contains("field.form ? field.form.id : null");
         assertThat(js)
                 .as("la barra generale resta in ascolto degli eventi del modulo")
-                // Attraverso hybrxPagina dal 01/10: lo stesso ascolto sul documento, tolto quando la
+                // Attraverso myonoPagina dal 01/10: lo stesso ascolto sul documento, tolto quando la
                 // pagina cambia senza ricaricare (o resterebbe a sorvegliare una barra buttata via).
                 .contains("pagina.ascolta(document, 'input', reveal, true)")
                 .contains("pagina.ascolta(document, 'change', reveal, true)");

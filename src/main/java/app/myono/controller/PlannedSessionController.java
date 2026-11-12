@@ -938,10 +938,10 @@ public class PlannedSessionController {
         return value instanceof Integer offset ? offset : null;
     }
 
-    private static final String AGENDA_WEEK = "hybrx.agenda.week";
-    private static final String AGENDA_MONTH = "hybrx.agenda.month";
+    private static final String AGENDA_WEEK = "myono.agenda.week";
+    private static final String AGENDA_MONTH = "myono.agenda.month";
     /** La pagina di «Fuori da questa settimana»: dopo un gesto sulla riga si torna a quella. */
-    private static final String AGENDA_PAGE = "hybrx.agenda.page";
+    private static final String AGENDA_PAGE = "myono.agenda.page";
 
     /**
      * Dove si torna dopo aver toccato la settimana.

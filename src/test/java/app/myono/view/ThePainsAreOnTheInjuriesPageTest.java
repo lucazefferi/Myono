@@ -95,7 +95,7 @@ class ThePainsAreOnTheInjuriesPageTest {
 
         String page = storico.render(storico.get("/storico/infortuni"));
 
-        int says = page.indexOf("class=\"card hybrx-says\"");
+        int says = page.indexOf("class=\"card myono-says\"");
         int add = page.indexOf(">Aggiungi dolore o infortunio<");
         assertThat(says).isPositive().isLessThan(add);
         assertThat(add).isLessThan(page.indexOf("Tendinite achillea destra"));

@@ -130,7 +130,7 @@ it was. The spinner runs, it stops, nothing moves, no error appears anywhere. Re
 l'animazione ma poi rimango sulla stessa pagina"*. Every other fragment a controller returns here is
 parameterless with the data in the model — do that.
 
-The second half of it is a lesson about tests. `PlanFromHybrxTest` renders that very fragment and
+The second half of it is a lesson about tests. `PlanFromMyonoTest` renders that very fragment and
 was green the whole time, because it hands the parameter over by hand. **Rendering a fragment does
 not prove a controller can return it**: the piece that broke was the view *name*, and only resolving
 it finds that. `TheProposalReachesThePageTest` goes through `ThymeleafViewResolver`, and also

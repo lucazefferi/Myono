@@ -28,7 +28,7 @@ import org.junit.jupiter.api.Test;
  * note delle sedute di un programma restano come sono, per sua scelta, e qui non ci sono. Dal 03/11 ci sono la settimana di
  * scarico con le schede dell'atleta, che il tracker applica da sé: nella nota della seduta e in cima al tracker, a parole.
  *
- * <p>Le frasi del modello le tiene la sua regola ({@code SecureCoachPrompt.HOW_HYBRX_DECIDES},
+ * <p>Le frasi del modello le tiene la sua regola ({@code SecureCoachPrompt.HOW_MYONO_DECIDES},
  * {@code EveryCoachKeepsTheHealthBoundaryTest}); queste sono le frasi che scrive Java.
  */
 class TheCoachKeepsItsRulesTest {

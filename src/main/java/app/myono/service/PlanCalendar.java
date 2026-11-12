@@ -821,16 +821,16 @@ public class PlanCalendar {
             // libreria e le righe del piano, solo quando la settimana ne ha una. La libreria è dell'atleta: una scheda che
             // non è sua non si trova, e la riga non porta da nessuna parte.
             Map<UUID, app.myono.dto.TrainingPlanView> cards = new java.util.HashMap<>();
-            Set<UUID> byHybrx = new java.util.HashSet<>();
+            Set<UUID> byMyono = new java.util.HashSet<>();
             if (mine.stream().anyMatch(one -> one.getPlanId() != null)) {
                 schedules.library(userId).forEach(view -> cards.put(view.id(), view));
-                planCards.ofPlan(userId, planId).stream().filter(MacroCycleCard::isHybrxWrote)
-                        .forEach(card -> byHybrx.add(card.getPlanId()));
+                planCards.ofPlan(userId, planId).stream().filter(MacroCycleCard::isMyonoWrote)
+                        .forEach(card -> byMyono.add(card.getPlanId()));
             }
             List<PlanWeekView.Row> rows = mine.stream()
                     .map(one -> rowOf(one, planId.equals(one.getMacroCycleId()),
                             one.getPlanId() == null ? null : cards.get(one.getPlanId()),
-                            one.getPlanId() != null && byHybrx.contains(one.getPlanId()), locale))
+                            one.getPlanId() != null && byMyono.contains(one.getPlanId()), locale))
                     .toList();
             DateTimeFormatter format = DateTimeFormatter.ofPattern("d MMM", locale);
             return new PlanWeekView(shown, total, current, format.format(monday), format.format(monday.plusDays(6)),
@@ -1267,7 +1267,7 @@ public class PlanCalendar {
      * piano, di Hybrx o messa a mano - porta la scheda, e la riga la apre (03/11).
      */
     private PlanWeekView.Row rowOf(PlannedSession one, boolean ours, app.myono.dto.TrainingPlanView card,
-            boolean byHybrx, Locale locale) {
+            boolean byMyono, Locale locale) {
         String note = one.getNote() == null ? "" : one.getNote();
         int cut = note.indexOf(" · ");
         String title = cut > 0 ? note.substring(0, cut) : note;
@@ -1283,7 +1283,7 @@ public class PlanCalendar {
                 title = say("sport." + sport, locale);
             }
         } else if (card != null) {
-            tag = byHybrx ? "trainingPlan.weeks.byHybrx" : null;
+            tag = byMyono ? "trainingPlan.weeks.byMyono" : null;
             String exercises = exercisesOf(card, locale);
             how = how.isEmpty() ? exercises : exercises + " " + how;
         }

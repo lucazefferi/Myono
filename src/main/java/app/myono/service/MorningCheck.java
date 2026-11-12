@@ -61,7 +61,7 @@ public class MorningCheck {
     /**
      * Cosa scrive il modello, e cosa no. Il perché come un allenatore, a parole, mai come una regola: la scelta di Luca del
      * 29/10 sul primo mock. Dal 02/11 il divieto di scrivere regole, soglie, fasce e percentuali non sta più qui: è quello di
-     * ogni superficie, {@link SecureCoachPrompt#HOW_HYBRX_DECIDES}, che {@link OneShotCoach} aggiunge a queste righe.
+     * ogni superficie, {@link SecureCoachPrompt#HOW_MYONO_DECIDES}, che {@link OneShotCoach} aggiunge a queste righe.
      */
     static final String RULES = """
             You are Myono, the coach in the Myono app. Every morning the app looks at today's planned sessions

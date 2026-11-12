@@ -338,14 +338,14 @@ class ThePlansPagesRenderTest {
                         "30' · Esercizi per la zona infortunata.", false, true, null, null),
                 new PlanWeekView.Row(UUID.randomUUID(), "ven 16", "strength", "sport-strength", "Total body B",
                         "Stacco a gambe tese con manubri, Military press, Squat a corpo libero e altri 4 esercizi.", false,
-                        false, "trainingPlan.weeks.byHybrx", HYBRX_CARD),
+                        false, "trainingPlan.weeks.byMyono", MYONO_CARD),
                 new PlanWeekView.Row(UUID.randomUUID(), "sab 17", "swimming", "sport-swimming", "Nuoto al lago",
                         "L'hai messa tu in calendario: il piano la conta fra le sue sedute, e resta tua.", false, false,
                         "trainingPlan.weeks.byYou", null)));
     }
 
     /** La scheda che Hybrx ha scritto per il piano, nella settimana di {@link #week}. */
-    private static final UUID HYBRX_CARD = UUID.randomUUID();
+    private static final UUID MYONO_CARD = UUID.randomUUID();
 
     @Test
     @DisplayName("eliminando un piano con eventi collegati il cestino apre «Eliminare il piano?»; senza, la conferma di sempre")
@@ -421,7 +421,7 @@ class ThePlansPagesRenderTest {
                 html.indexOf("</ul>", html.indexOf("<ul class=\"record-list\"")));
         String card = rows.substring(rows.lastIndexOf("<li", rows.indexOf("ven 16")), rows.indexOf("</li>", rows.indexOf("ven 16")));
         assertThat(card).contains("class=\"record-tile plan-session-row has-card\"")
-                .contains("<a class=\"record-open\" href=\"/plans/" + HYBRX_CARD + "\">")
+                .contains("<a class=\"record-open\" href=\"/plans/" + MYONO_CARD + "\">")
                 .contains("<span class=\"plan-session-tag\"> · Scritta da Myono</span>")
                 .contains("Military press, Squat a corpo libero e altri 4 esercizi.")
                 .contains("record-go");

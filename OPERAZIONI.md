@@ -1561,6 +1561,12 @@ model and the switches were Railway variables overriding the code: `docs/prodott
 1000 in production», and the value in force was known only by opening Railway. A change is now a commit and a deploy;
 a variable restarted the service just the same, so the only thing given up is the second place.
 
+> **Rolling back across the release of 2026-11-12 (the cookies changed name).** The release before it reads only
+> `hybrx-remember`. A browser that has already been given `myono-remember` is not recognised by the older code, so
+> after a rollback those athletes sign in once more. Nothing is deleted and it is not treated as a stolen cookie.
+> The same holds for the theme cookie (`myono_look`): the sign-in page goes back to the default palette until the
+> athlete signs in.
+
 **On Railway** (project `Myono`, service `Myono`, Variables tab; both were called `Hybrx` until Luca renamed them on
 2026-11-12, and the older notes below still say `Hybrx`: it is the same service. The private addresses did not change:
 `koraei` for the application, `timescaledb` for the database), the keys, the database and the emails:
@@ -1752,7 +1758,7 @@ changes it. Each is a setting or a deletion, done once:
 | S-009 | ~~Remove `hybrx-loadtest-runner`~~ (done 23/09). **Closed by the owner on 2026-09-24**: the load-test account and the `AI_UNLIMITED_ACCOUNTS` list stay as they are, by decision | nothing in production that was built to hit production |
 | S-117 | ~~After the next deploy, read the `Multipart uploads spool to …` line of the start-up log once~~ **read 2026-10-02**: `/dev/shm/hybrx-uploads (tmpfs)`, **61 MB free** - memory, and smaller than the 64 MB request limit of then; the limit is 48 MB since 2026-10-03 (S-241). Read the line again only if the platform or `max-request-size` changes: an ERROR or a WARN there means Railway's `/dev/shm` is not a tmpfs, or too small (§6.3, *Uploads never touch the disk*) | photographs are read in memory and never touch the container's disk |
 | S-094 | Turn on **Dependabot alerts** in the GitHub repository (Settings → Code security) | Dependabot proposes new versions; only the alerts say that a version already in production has an advisory |
-| S-030 | Create a release keystore and load it into the **GitHub repository secrets** (names only: `HYBRX_KEYSTORE_BASE64`, `HYBRX_KEYSTORE_PASSWORD`, `HYBRX_KEY_ALIAS`, `HYBRX_KEY_PASSWORD`), keep a copy wherever the other secrets live, then run the `mobile` workflow by hand **from `main`**. The pilot link becomes `…/releases/download/android-pilot/hybrx-pilot.apk`; tell the pilot athletes to **uninstall the debug pilot first** (different signature, Android refuses to install over it). Until the secrets exist the publishing job stops and no pilot is published (§9bis) | the athletes' phones stop running a debuggable build whose session can be read over ADB |
+| S-030 | Create a release keystore and load it into the **GitHub repository secrets** (names only: `HYBRX_KEYSTORE_BASE64`, `HYBRX_KEYSTORE_PASSWORD`, `HYBRX_KEY_ALIAS`, `HYBRX_KEY_PASSWORD`), keep a copy wherever the other secrets live, then run the `mobile` workflow by hand **from `main`**. The pilot link becomes `…/releases/download/android-pilot/myono-pilot.apk`; tell the pilot athletes to **uninstall the debug pilot first** (different signature, Android refuses to install over it). Until the secrets exist the publishing job stops and no pilot is published (§9bis) | the athletes' phones stop running a debuggable build whose session can be read over ADB |
 | — | **TestFlight (19/10):** on developer.apple.com and App Store Connect, the App ID `app.hybrx.mobile` with HealthKit only (no Associated Domains since 19/10: they served the Strava return), an Apple Distribution certificate, an App Store profile made after HealthKit, the app record and an App Store Connect key with the **App Manager** role; then the repository **variable** `HYBRX_IOS_TEAM_ID` and the **secrets** (names only) `HYBRX_IOS_CERT_P12_BASE64`, `HYBRX_IOS_CERT_PASSWORD`, `HYBRX_IOS_PROFILE_BASE64`, `HYBRX_ASC_KEY_ID`, `HYBRX_ASC_ISSUER_ID`, `HYBRX_ASC_KEY_P8_BASE64`, and run the `mobile` workflow from `main` with **testflight** ticked. Step by step in `docs/prodotto/APP-MOBILE.md`, «TestFlight». The certificate and the profile expire after a year | the iPhone app reaches testers signed, with Apple Health, without anybody owning a recent Mac |
 
 ### 6.4 Port and health check
@@ -2584,7 +2590,7 @@ sources".
 whose WebView storage - session cookie included - can be read over ADB). The workflow signs it only
 in its publishing job, with the four repository secrets listed in §6.3bis; **without them it stops
 and publishes nothing**, on purpose. It publishes only from `main` (scan S-122). The link moved from
-the `android-debug` release to `android-pilot/hybrx-pilot.apk`, the old release is deleted by the
+the `android-debug` release to `android-pilot/myono-pilot.apk`, the old release is deleted by the
 first run, and **whoever has the debug pilot uninstalls it before installing this one**: Android
 does not install an app over one signed with a different key. Full procedure in
 [docs/prodotto/APP-MOBILE.md](docs/prodotto/APP-MOBILE.md), "Release build and signing".

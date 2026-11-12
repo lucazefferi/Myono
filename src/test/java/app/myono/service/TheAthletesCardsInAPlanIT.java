@@ -228,7 +228,7 @@ class TheAthletesCardsInAPlanIT extends DatabaseIntegrationTestBase {
                 """, Long.class, outcome.planId())).as("prima, l'altra palestra è del generatore").isPositive();
 
         List<UUID> written = builder.writeForAPlan(athlete, 1, List.of(legs));
-        var again = book.attachHybrxCards(athlete, outcome.planId(), written);
+        var again = book.attachMyonoCards(athlete, outcome.planId(), written);
 
         assertThat(written).hasSize(1);
         assertThat(again).isPresent();
@@ -256,8 +256,8 @@ class TheAthletesCardsInAPlanIT extends DatabaseIntegrationTestBase {
                 jdbc.queryForObject("SELECT started_on FROM macro_cycles WHERE id = ?", LocalDate.class, outcome.planId())
                         .with(java.time.DayOfWeek.MONDAY), first.with(java.time.DayOfWeek.MONDAY)) + 1;
         assertThat(calendar.week(athlete, outcome.planId(), number, java.util.Locale.ITALIAN).orElseThrow().rows())
-                .filteredOn(row -> "trainingPlan.weeks.byHybrx".equals(row.tag())).isNotEmpty();
-        book.attachHybrxCards(athlete, outcome.planId(), List.of(legs));
+                .filteredOn(row -> "trainingPlan.weeks.byMyono".equals(row.tag())).isNotEmpty();
+        book.attachMyonoCards(athlete, outcome.planId(), List.of(legs));
         assertThat(planCards.ofPlan(athlete, outcome.planId())).as("una scheda già nel piano non entra due volte")
                 .hasSize(2);
     }
@@ -274,7 +274,7 @@ class TheAthletesCardsInAPlanIT extends DatabaseIntegrationTestBase {
         UUID athlete = ItUsers.insert(jdbc, "plan-cards-real");
         var outcome = book.create(athlete, runAndGym(List.of(), null));
         List<UUID> written = builder.writeForAPlan(athlete, 2, List.of());
-        book.attachHybrxCards(athlete, outcome.planId(), written);
+        book.attachMyonoCards(athlete, outcome.planId(), written);
         assertThat(written).hasSize(2);
         UUID card = written.get(0);
 
@@ -303,7 +303,7 @@ class TheAthletesCardsInAPlanIT extends DatabaseIntegrationTestBase {
                         .with(java.time.DayOfWeek.MONDAY), first.with(java.time.DayOfWeek.MONDAY)) + 1;
         assertThat(calendar.week(athlete, outcome.planId(), number, java.util.Locale.ITALIAN).orElseThrow().rows())
                 .filteredOn(row -> card.equals(row.card())).isNotEmpty()
-                .allSatisfy(row -> assertThat(row.tag()).isEqualTo("trainingPlan.weeks.byHybrx"));
+                .allSatisfy(row -> assertThat(row.tag()).isEqualTo("trainingPlan.weeks.byMyono"));
     }
 
     /**

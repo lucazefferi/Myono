@@ -149,9 +149,9 @@
                      dall'atleta, poi quelle di Hybrx, ognuna con il suo titolo (Luca, 08/11: «metti una separazione tra le schede
                      create dall'utente e le schede create da Hybrx»; V220). */-->
                 <th:block th:each="mine : ${ {true, false} }"
-                          th:with="group=${mine} ? ${discipline.mine()} : ${discipline.hybrx()}">
+                          th:with="group=${mine} ? ${discipline.mine()} : ${discipline.fromMyono()}">
                 <h3 class="start-group" th:unless="${#lists.isEmpty(group)}"
-                    th:text="${mine} ? #{live.choice.group.mine} : #{live.choice.group.hybrx}">Your schedules</h3>
+                    th:text="${mine} ? #{live.choice.group.mine} : #{live.choice.group.myono}">Your schedules</h3>
                 <a class="plan-create-choice-card start-card" th:each="option : ${group}"
                    th:href="@{/plans/{id}(id=${option.plan().id()})}">
                     <span class="start-card-body">

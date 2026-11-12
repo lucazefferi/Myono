@@ -118,7 +118,7 @@ class EveryTapIsFeltTest {
         String js = js();
         int click = js.indexOf("document.addEventListener('click'");
         assertThat(js.substring(click, js.indexOf("}, true);", click))).contains("el.closest('[data-haptic-own]')");
-        assertThat(js).contains("window.hybrxVibra = function (times)")
+        assertThat(js).contains("window.myonoVibra = function (times)")
                 .contains("var PATTERNS = { 1: [220], 2: [70, 120, 70], 3: [70, 100, 70, 100, 70] };")
                 .contains("app.haptic({ style: STYLES[times] })");
 
@@ -141,17 +141,17 @@ class EveryTapIsFeltTest {
     @DisplayName("nell'app il tic e i ritmi passano dal comando nativo, prima del browser; la fine del recupero anche")
     void inTheAppTheVibrationIsNative() throws IOException {
         String js = js();
-        String tick = js.substring(js.indexOf("function tick()"), js.indexOf("window.hybrxTic"));
+        String tick = js.substring(js.indexOf("function tick()"), js.indexOf("window.myonoTic"));
         assertThat(tick.indexOf("app.haptic({ style: 'tap' })")).as("prima il comando nativo").isPositive()
                 .isLessThan(tick.indexOf("browserTick()"));
-        String vibra = js.substring(js.indexOf("window.hybrxVibra = function (times)"));
+        String vibra = js.substring(js.indexOf("window.myonoVibra = function (times)"));
         vibra = vibra.substring(0, vibra.indexOf("document.addEventListener('click'"));
         assertThat(vibra.indexOf("app.haptic(")).isPositive().isLessThan(vibra.indexOf("navigator.vibrate(PATTERNS[times]);\n        return;"));
         // Senza i commenti di riga anche: quello accanto dice perche' navigator.vibrate non c'e' piu'.
         String all = ScriptSource.code(ScriptSource.APP);
         String rest = all.substring(all.indexOf("var pillola = document.querySelector('[data-rest-timer]');"));
         rest = rest.substring(0, rest.indexOf("function parti("));
-        assertThat(rest).contains("window.hybrxVibra(1);").doesNotContain("navigator.vibrate");
+        assertThat(rest).contains("window.myonoVibra(1);").doesNotContain("navigator.vibrate");
     }
 
     @Test

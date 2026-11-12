@@ -44,7 +44,7 @@ class TheProposalIsTheMonthTest {
         var proposal = new PlanProposals.Proposal(outcome, null, List.of(), List.of(), List.of(november()), 1);
         Map<String, Object> model = new HashMap<>();
         model.put("proposal", proposal);
-        model.put("hybrxCards", 0);
+        model.put("myonoCards", 0);
         model.put("generatorOn", true);
         return TemplatePages.main("training/plan-proposal", model);
     }

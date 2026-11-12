@@ -242,7 +242,7 @@ public class LoadProgression {
      * La settimana di scarico con le schede dell'atleta: i carichi della scheda al 70% (Luca, 02/11: <i>«lo scarico con le
      * tue schede si può fare in modo che la tua scheda con lo scarico si porta i carichi al 70%»</i>; 03/11: <i>«la scheda
      * in esecuzione deve mettere da sola i carichi al 70%»</i>). Resta dentro: all'atleta si dice «carichi più leggeri»,
-     * mai il numero ({@code SecureCoachPrompt.HOW_HYBRX_DECIDES}).
+     * mai il numero ({@code SecureCoachPrompt.HOW_MYONO_DECIDES}).
      */
     static final BigDecimal LIGHTER_WEEK = new BigDecimal("0.70");
 

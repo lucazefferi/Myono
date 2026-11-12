@@ -106,8 +106,10 @@ public class TrainingPlan {
      * nata da una bozza di Hybrx ({@code TrainingPlanService.createCoachPlans} e la creazione guidata «Me la scrive Hybrx»);
      * falso per quelle scritte a mano, fotografate o copiate.
      */
+    // La colonna tiene il nome di prima del cambio di nome (12/11), e il campo no: rinominarla vorrebbe dire tre
+    // rilasci, perche' durante un deploy l'istanza di prima la legge ancora in ogni SELECT (DECISIONI 2026-11-12 (1)).
     @Column(name = "hybrx_wrote", nullable = false)
-    private boolean hybrxWrote;
+    private boolean myonoWrote;
 
     /**
      * Cascade and orphan removal, so deleting a plan takes its exercises with it without a second
@@ -165,13 +167,13 @@ public class TrainingPlan {
     }
 
     /** Segna la scheda come scritta da Hybrx (V220). */
-    public void markWrittenByHybrx() {
-        this.hybrxWrote = true;
+    public void markWrittenByMyono() {
+        this.myonoWrote = true;
     }
 
     /** Se l'ha scritta Hybrx. */
-    public boolean isHybrxWrote() {
-        return hybrxWrote;
+    public boolean isMyonoWrote() {
+        return myonoWrote;
     }
 
     public TrainingPlan(UUID id, UUID userId, String name) {

@@ -29,7 +29,7 @@ class NoPageGoesBlackTest {
     void everyPageOptsIn() throws Exception {
         String css = css();
         assertThat(css).containsPattern("@view-transition\\s*\\{\\s*navigation:\\s*auto;\\s*\\}");
-        assertThat(css).containsPattern("nav\\.top\\s*\\{\\s*view-transition-name:\\s*hybrx-top;");
-        assertThat(css).containsPattern("\\.bottom-bar\\s*\\{\\s*view-transition-name:\\s*hybrx-bar;");
+        assertThat(css).containsPattern("nav\\.top\\s*\\{\\s*view-transition-name:\\s*myono-top;");
+        assertThat(css).containsPattern("\\.bottom-bar\\s*\\{\\s*view-transition-name:\\s*myono-bar;");
     }
 }

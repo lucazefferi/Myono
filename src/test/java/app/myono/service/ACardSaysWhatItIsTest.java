@@ -310,7 +310,7 @@ class ACardSaysWhatItIsTest {
 
     @Test
     @DisplayName("ogni scheda che scrive Myono si riconosce per quello che è")
-    void hybrxCardsReadBack() {
+    void myonoCardsReadBack() {
         Map<GymSkeleton.Kind, Shape> expected = Map.ofEntries(Map.entry(GymSkeleton.Kind.FULL_A, Shape.FULL),
                 Map.entry(GymSkeleton.Kind.FULL_B, Shape.FULL), Map.entry(GymSkeleton.Kind.FULL_C, Shape.FULL),
                 Map.entry(GymSkeleton.Kind.UPPER, Shape.UPPER), Map.entry(GymSkeleton.Kind.LOWER, Shape.LEGS),

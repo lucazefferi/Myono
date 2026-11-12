@@ -29,7 +29,7 @@ class AFormSentOnceStaysOnceTest {
         assertThat(submit).as("il gestore dei moduli da mandare una volta").isNotEmpty();
 
         int only = ScriptSource.at(submit, "!form\\.hasAttribute\\('data-send-once'\\)\\)\\s*\\{\\s*return;");
-        int refused = ScriptSource.at(submit, "if\\s*\\(window\\.hybrxRefuses\\(form, event\\.submitter\\)\\)\\s*\\{\\s*return;");
+        int refused = ScriptSource.at(submit, "if\\s*\\(window\\.myonoRefuses\\(form, event\\.submitter\\)\\)\\s*\\{\\s*return;");
         int stop = ScriptSource.at(submit, "if\\s*\\(form\\.dataset\\.sent === '1'\\)\\s*\\{\\s*event\\.preventDefault\\(\\);\\s*return;");
         int mark = submit.indexOf("form.dataset.sent = '1';");
         assertThat(only).as("solo i moduli che lo chiedono").isPositive();

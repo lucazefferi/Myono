@@ -63,10 +63,10 @@ public class OnboardingGate implements HandlerInterceptor {
     private static final Logger log = LoggerFactory.getLogger(OnboardingGate.class);
 
     /** Session key: the setup is over for this athlete, so stop asking the database. */
-    private static final String SETUP_FINISHED = "hybrx.setupFinished";
+    private static final String SETUP_FINISHED = "myono.setupFinished";
 
     /** Le card del test accettate tutte, ricordato per la sessione come l'onboarding finito (07/11). */
-    static final String TESTER_DONE = "hybrx.testerDone";
+    static final String TESTER_DONE = "myono.testerDone";
 
     /**
      * Il percorso del test, prima dell'onboarding e di ogni altra pagina (DA-FARE §67b; Luca, 04/11: «Prima dell'onboarding

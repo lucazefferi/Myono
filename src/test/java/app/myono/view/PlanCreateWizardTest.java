@@ -13,7 +13,7 @@ class PlanCreateWizardTest {
 
     private static final Path WIZARD = Path.of("src/main/resources/templates/plan/new.html");
     /* I due passi che possono arrivare gia' compilati vivono in un frammento: la pagina li include
-       vuoti, una proposta di Hybrx li rimpiazza pieni. Vedi PlanFromHybrxTest. */
+       vuoti, una proposta di Hybrx li rimpiazza pieni. Vedi PlanFromMyonoTest. */
     private static final Path STEPS =
             Path.of("src/main/resources/templates/fragments/plan-create.html");
     private static final Path JS = Path.of("src/main/resources/static/js/app.js");
@@ -156,7 +156,7 @@ class PlanCreateWizardTest {
 
         // I nomi li compone il ciclo, perche' gli esercizi possono essere quelli che Hybrx propone
         // e non piu' uno solo. Che poi escano davvero come exercises[0].sets[0].reps lo verifica
-        // PlanFromHybrxTest, rendendo: una stringa concatenata storta si vede solo disegnandola.
+        // PlanFromMyonoTest, rendendo: una stringa concatenata storta si vede solo disegnandola.
         assertThat(html)
                 .contains("'exercises[' + ${exRow.index} + '].name'")
                 .contains("'exercises[' + ${exRow.index} + '].notes'")
@@ -277,15 +277,15 @@ class PlanCreateWizardTest {
     void theGuardSeesTheTwoWayScript() {
         String before = String.join("\n",
                 "function showTheWay(form) {",
-                "    var hybrx = form.querySelector('[data-plan-create-hybrx]');",
+                "    var writerPanel = form.querySelector('[data-plan-create-myono]');",
                 "    var ownNav = form.querySelector('[data-plan-create-own-nav]');",
-                "    var wantsHybrx = chosenWay(form) === 'hybrx';",
-                "    if (hybrx) hybrx.hidden = !wantsHybrx;",
-                "    if (ownNav) ownNav.hidden = wantsHybrx;",
+                "    var wantsMyono = chosenWay(form) === 'coach';",
+                "    if (writerPanel) writerPanel.hidden = !wantsMyono;",
+                "    if (ownNav) ownNav.hidden = wantsMyono;",
                 "  }");
         assertThat(knowsThePhoto(before)).isFalse();
-        String inTheForm = before.replace("var wantsHybrx",
-                "var photo = form.querySelector('[data-plan-create-photo]'); if (photo) photo.hidden = chosenWay(form) !== 'photo';\n    var wantsHybrx");
+        String inTheForm = before.replace("var wantsMyono",
+                "var photo = form.querySelector('[data-plan-create-photo]'); if (photo) photo.hidden = chosenWay(form) !== 'photo';\n    var wantsMyono");
         assertThat(knowsThePhoto(inTheForm)).as("cercato nel modulo non lo trova").isFalse();
 
         String now = String.join("\n",

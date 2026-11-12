@@ -91,7 +91,7 @@ public class PlanBookController {
     private final app.myono.service.PlanProposals proposals;
 
     /** La proposta in attesa di «Conferma», nella sessione dell'atleta: una alla volta, l'ultima vince. */
-    static final String PENDING = "hybrx.planProposal";
+    static final String PENDING = "myono.planProposal";
 
     /**
      * Quello che la conferma scrive: la richiesta già letta - il riquadro compreso, così il modello non lo legge due volte -,
@@ -396,7 +396,7 @@ public class PlanBookController {
         }
         int gymDays = PlanBookService.gymDaysOf(pending.request());
         model.addAttribute("proposal", proposal);
-        model.addAttribute("hybrxCards", programme.isAvailable()
+        model.addAttribute("myonoCards", programme.isAvailable()
                 ? Math.max(0, gymDays - Math.min(pending.cards().size(), gymDays)) : 0);
         model.addAttribute("generatorOn", programme.isAvailable());
         return "training/plan-proposal";
@@ -503,7 +503,7 @@ public class PlanBookController {
         int missing = gymDays - Math.min(cards.size(), gymDays);
         if (missing > 0 && programme.isAvailable()) {
             // Accanto alle schede spuntate, quelle che le completano (03/11: «hai Gambe → scrive una parte alta»).
-            written = book.attachHybrxCards(userId, outcome.planId(), gymBuilder.writeForAPlan(userId, missing, cards))
+            written = book.attachMyonoCards(userId, outcome.planId(), gymBuilder.writeForAPlan(userId, missing, cards))
                     .orElse(written);
         }
         // Dalla configurazione ancora aperta (31/10, la sezione «Il tuo allenamento»): il piano nasce e si torna lì, a

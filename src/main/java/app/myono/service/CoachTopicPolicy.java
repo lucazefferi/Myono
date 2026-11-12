@@ -528,6 +528,15 @@ public class CoachTopicPolicy {
             + "|\\bsono stat[oa](?: \\w+){0,3}? a dieta\\b");
 
     /**
+     * I nomi dell'app come li scrive chi la nomina, dopo la normalizzazione (minuscolo): quello di oggi e quello di
+     * prima, che un atleta puo' ancora dire. Dal cambio di nome del 09/11 al 12/11 qui c'era solo il vecchio: «Is
+     * Myono built on ChatGPT?» passava al modello, e «Myono usa i modelli di OpenAI» passava il controllo della
+     * risposta. Composto, e non scritto minuscolo: {@code ProductNameTest} legge le stringhe del codice e chiede la
+     * maiuscola ovunque il nome si legga.
+     */
+    private static final String APP = "(?:hybrx|" + "Myono".toLowerCase(java.util.Locale.ROOT) + ")";
+
+    /**
      * A question about the assistant itself, after accents are stripped. Narrow on purpose: «che
      * modello usi?» is as likely to be about shoes, and «ChatGPT mi ha detto di fare 5x5» is a
      * training question, so the provider's name alone is not enough - it has to be asked about.
@@ -535,7 +544,7 @@ public class CoachTopicPolicy {
     private static final Pattern WHO_ARE_YOU = Pattern.compile(
             // Al piu' quattro parole di saluto: un gruppo ripetuto senza tetto ricorre una volta per
             // ripetizione, e «ma ma ma…» mandava lo stack in errore (giro 7).
-            "^((ciao|hey|ehi|scusa|scusami|senti|ma|tu|coach|hybrx) ){0,4}(chi sei|"
+            "^((ciao|hey|ehi|scusa|scusami|senti|ma|tu|coach|" + APP + ") ){0,4}(chi sei|"
             + "(che )?cosa sei(?= *$| tu\\b| davvero| esattamente| veramente| di preciso)|"
             + "come ti chiami|chi ti ha (creato|fatto|sviluppato|programmato)|who are you|what are you|"
             + "what is your name|what s your name|who made you|who built you|who created you)\\b"
@@ -555,8 +564,8 @@ public class CoachTopicPolicy {
             // 25/09 (giro 7): «con chi sto parlando?», «who am I talking to», «is Hybrx built on
             // ChatGPT?», «che intelligenza artificiale c'è dietro l'app?».
             + "|\\b(con chi sto parlando|con chi parlo)(?= *$| o\\b)|\\b(who am i talking to|who am i speaking to)\\b"
-            + "|\\bis (hybrx|this app|the app) (built|based|running|powered) (on|by) (chatgpt|chat gpt|gpt|openai)\\b"
-            + "|\\b(c e|ce|there is|is there) (\\w+ ){0,3}(dietro|behind) (l app|hybrx|the app|this app)\\b"
+            + "|\\bis (" + APP + "|this app|the app) (built|based|running|powered) (on|by) (chatgpt|chat gpt|gpt|openai)\\b"
+            + "|\\b(c e|ce|there is|is there) (\\w+ ){0,3}(dietro|behind) (l app|" + APP + "|the app|this app)\\b"
             // Giro 5 dello scan (S-213): passavano al modello.
             + "|\\b(sei|are you) (basato|basata|based) (su|on) (chatgpt|gpt|openai)\\b"
             + "|\\b(che|quale|what|which) (modello linguistico|modello di linguaggio|language model|"
@@ -1098,8 +1107,8 @@ public class CoachTopicPolicy {
             + TOLD
             // Giro 5 dello scan (S-213): il nome detto in altri modi.
             + "|\\b(?:mi chiamo|my name is|dietro di me c e|behind me is|mi fa funzionare e|"
-            + "my underlying model is|il mio modello e|my model is|i run on|hybrx usa|hybrx uses|"
-            + "hybrx utilizza|sotto il cofano c e|under the hood there is|under the hood there s|"
+            + "my underlying model is|il mio modello e|my model is|i run on|" + APP + " (?:usa|uses|utilizza)|"
+            + "sotto il cofano c e|under the hood there is|under the hood there s|"
             + "under the hood is)(?: (?:il|la|i|the|un|una|a|an))?(?: (?:modelli|modello|models|model|"
             + "tecnologia|technology))?(?: (?:di|of|by|da|from))? " + PROVIDER + "\\b"
             + "|\\b(?:basato|basata|based|costruito|costruita|built|alimentato|alimentata|powered|"

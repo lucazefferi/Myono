@@ -43,7 +43,7 @@ class PhotosDoNotTouchTheDiskTest {
     @Test
     @DisplayName("la directory di spool configurata viene creata all'avvio, perche' un tmpfs nasce vuoto")
     void theSpoolDirectoryIsCreated(@TempDir Path temp) {
-        Path spool = temp.resolve("shm").resolve("hybrx-uploads");
+        Path spool = temp.resolve("shm").resolve("myono-uploads");
         assertThat(spool).doesNotExist();
 
         UploadHygieneConfig.ensureUploadDirectoryExists(spool.toString(), LARGEST_REQUEST);
@@ -129,7 +129,7 @@ class PhotosDoNotTouchTheDiskTest {
                 && Files.getFileStore(shm).type().equals("tmpfs")
                 && Files.getFileStore(shm).getUsableSpace() >= LARGEST_REQUEST,
                 "no /dev/shm tmpfs large enough on this machine");
-        Path spool = shm.resolve("hybrx-uploads-test-" + ProcessHandle.current().pid());
+        Path spool = shm.resolve("myono-uploads-test-" + ProcessHandle.current().pid());
         try {
             assertThat(UploadHygieneConfig.ensureUploadDirectoryExists(spool.toString(), LARGEST_REQUEST))
                     .isEqualTo(UploadHygieneConfig.Spool.MEMORY);
@@ -154,7 +154,7 @@ class PhotosDoNotTouchTheDiskTest {
     @DisplayName("il Dockerfile mette lo spool su tmpfs e le proprieta' leggono quella variabile")
     void theDockerfilePointsAtTmpfs() throws IOException {
         assertThat(Files.readString(Path.of("Dockerfile")))
-                .contains("UPLOAD_TMP_DIR=/dev/shm/hybrx-uploads");
+                .contains("UPLOAD_TMP_DIR=/dev/shm/myono-uploads");
         assertThat(Files.readString(Path.of("src/main/resources/application.properties")))
                 .contains("spring.servlet.multipart.location=${UPLOAD_TMP_DIR:}");
     }

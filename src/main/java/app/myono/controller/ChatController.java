@@ -144,7 +144,7 @@ public class ChatController {
      * segnarla vista spegneva il pallino del fumetto pochi secondi dopo l'apertura della Home, e con lui i «Nuovo» - Davide,
      * 06/11: «Manca ancora pallino delle notifiche».
      */
-    static final String PREPARED_AHEAD = "X-Hybrx-Ahead";
+    static final String PREPARED_AHEAD = "X-Myono-Ahead";
 
     /**
      * La chat preparata è stata mostrata: adesso è vista (06/11). Lo manda lo script dopo averla messa al posto della pagina,

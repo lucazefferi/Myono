@@ -57,7 +57,7 @@ public class CoachOperations {
     /**
      * Cosa dice il modello quando la settimana non ha posto (02/11): le scelte dell'atleta che la chiudono, e non le regole
      * con cui Hybrx la calcola. Era «Say which rule stops it», e la riga delle regole che gli arriva ha anche quelle di
-     * Hybrx: le logiche del coach restano dentro (Luca, 02/11; {@link SecureCoachPrompt#HOW_HYBRX_DECIDES}).
+     * Hybrx: le logiche del coach restano dentro (Luca, 02/11; {@link SecureCoachPrompt#HOW_MYONO_DECIDES}).
      */
     static final String NO_ROOM = "Say that their week has no room for it with the choices they made in «Organizza»"
             + " (the days they keep free, running and gym apart, the same activity two days running), naming only those"
@@ -1128,7 +1128,7 @@ public class CoachOperations {
 
     /**
      * Cosa dire quando la proposta chiede prima delle attività uguali di fila: la domanda, e come richiamare. Nessuna regola
-     * del calcolo, come per ogni proposta ({@code SecureCoachPrompt.HOW_HYBRX_DECIDES}).
+     * del calcolo, come per ogni proposta ({@code SecureCoachPrompt.HOW_MYONO_DECIDES}).
      */
     static final String ALIKE_QUESTION = "In 'Organizza' they chose to approve two sessions of the same kind on consecutive"
             + " days themselves. Keeping them apart this week would drop sessions_it_would_keep session(s). Ask them, in"
@@ -1542,7 +1542,7 @@ public class CoachOperations {
     /**
      * Le sedute alleggerite per questo dolore che tornano com'erano, ora che è passato o sceso a 1 o 2 (03/11), e la frase
      * che lo dice, con un a capo davanti; vuota quando non torna niente. Senza la regola: il dolore che sta meglio, e le
-     * sedute come sono di nuovo ({@code SecureCoachPrompt.HOW_HYBRX_DECIDES}).
+     * sedute come sono di nuovo ({@code SecureCoachPrompt.HOW_MYONO_DECIDES}).
      */
     private String back(UUID userId, BodyArea area, BodyArea.Side side, int rating, LocalDate today, Locale locale) {
         return sessionsBack(userId, area, side, rating, today, locale, "pain.back.head")

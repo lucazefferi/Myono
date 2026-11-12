@@ -21,13 +21,13 @@
   "use strict";
 
   var slot = document.getElementById("story-slot");
-  // Una volta sola per documento. Dal 01/10 la Home arriva anche senza ricaricare (app.js, hybrxPagina), e
+  // Una volta sola per documento. Dal 01/10 la Home arriva anche senza ricaricare (app.js, myonoPagina), e
   // questo file arriva con lei: caricato due volte, aggancerebbe due volte il foglio. Il contenitore si
   // riprende a ogni apertura, perche' quello della prima Home non c'e' piu'.
-  if (!slot || window.hybrxStoria) {
+  if (!slot || window.myonoStoria) {
     return;
   }
-  window.hybrxStoria = true;
+  window.myonoStoria = true;
 
   /* ---- le misure, in un posto solo ---- */
   var G = {

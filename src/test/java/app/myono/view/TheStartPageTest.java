@@ -75,7 +75,7 @@ class TheStartPageTest {
      */
     @Test
     @DisplayName("«Nuova scheda» in cima, poi le schede dell'atleta, poi quelle scritte da Myono, ognuna con il suo titolo")
-    void newFirstThenMineThenHybrx() {
+    void newFirstThenMineThenMyono() {
         TrainingPlanView shape = GymPages.forzaA();
         TrainingPlanView mine = gym("Spinta");
         TrainingPlanView written = new TrainingPlanView(UUID.randomUUID(), "Test di forza", null, shape.exercises(),

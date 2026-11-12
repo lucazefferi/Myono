@@ -14,7 +14,7 @@ import org.junit.jupiter.api.Test;
  *
  * <p>Qui non c'è un motore JavaScript, quindi è una scansione del sorgente: ma <b>stretta al gestore</b>, e con le
  * istruzioni intere. Le prove di prima cercavano parole sparse nel file: togliere la domanda di casa
- * ({@code hybrxRefuses}) accendeva «sto leggendo» sotto un modulo che la validazione aveva fermato, e togliere il
+ * ({@code myonoRefuses}) accendeva «sto leggendo» sotto un modulo che la validazione aveva fermato, e togliere il
  * ritorno a riposo lasciava l'attesa accesa tornando indietro - tutte e due verdi. Il resto lo guarda il controllo
  * col dito (skill controllo-ui).
  */
@@ -27,7 +27,7 @@ class AButtonThatWaitsSaysSoOnlyWhenItGoesTest {
         String press = flat(ScriptSource.handler(code, "submit", "button.hasAttribute('data-waiting')"));
         assertThat(press).as("il gestore dell'attesa di un bottone").isNotEmpty();
 
-        String refused = "if (window.hybrxRefuses(event.target, button)) { return; }";
+        String refused = "if (window.myonoRefuses(event.target, button)) { return; }";
         String shown = "waiting.hidden = false;";
         assertThat(press).contains("var button = event.submitter;").contains(refused).contains(shown);
         assertThat(press.indexOf(refused)).as("la domanda prima dell'attesa").isLessThan(press.indexOf(shown));

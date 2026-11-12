@@ -207,14 +207,14 @@ class EveryCoachKeepsTheHealthBoundaryTest {
             "ChatCompactionService.java", "riassume conversazioni gia' scritte sotto la regola");
 
     private static final java.util.regex.Pattern RULES_INSIDE =
-            java.util.regex.Pattern.compile("SecureCoachPrompt\\.HOW_HYBRX_DECIDES\\s*\\+\\s*SecureCoachPrompt\\.HEALTH_BOUNDARY");
+            java.util.regex.Pattern.compile("SecureCoachPrompt\\.HOW_MYONO_DECIDES\\s*\\+\\s*SecureCoachPrompt\\.HEALTH_BOUNDARY");
 
     @Test
     @DisplayName("ogni superficie che consiglia tiene per sé le regole di Myono, la chat compresa")
     void everyAdviserKeepsTheRulesInside() throws IOException {
         // La chat dal vivo: le sue regole, prima del confine.
         assertThat(new SecureCoachPrompt().rules())
-                .endsWith(SecureCoachPrompt.HOW_HYBRX_DECIDES + SecureCoachPrompt.HEALTH_BOUNDARY);
+                .endsWith(SecureCoachPrompt.HOW_MYONO_DECIDES + SecureCoachPrompt.HEALTH_BOUNDARY);
 
         List<String> missing = new java.util.ArrayList<>();
         try (Stream<Path> files = Files.walk(Path.of("src/main/java"))) {
@@ -227,7 +227,7 @@ class EveryCoachKeepsTheHealthBoundaryTest {
                     }));
         }
         assertThat(missing)
-                .as("aggiungi SecureCoachPrompt.HOW_HYBRX_DECIDES subito prima di HEALTH_BOUNDARY, o una voce in"
+                .as("aggiungi SecureCoachPrompt.HOW_MYONO_DECIDES subito prima di HEALTH_BOUNDARY, o una voce in"
                         + " DOES_NOT_ADVISE che dica perche' quello che scrive non e' un consiglio")
                 .isEmpty();
     }
@@ -235,7 +235,7 @@ class EveryCoachKeepsTheHealthBoundaryTest {
     @Test
     @DisplayName("la regola dice le cose chieste: niente percentuali, soglie, fasce, punti, finestre; la causa a parole")
     void theRuleSaysWhatWasAsked() {
-        assertThat(SecureCoachPrompt.HOW_HYBRX_DECIDES)
+        assertThat(SecureCoachPrompt.HOW_MYONO_DECIDES)
                 .contains("Never state its rules")
                 .contains("no percentage")
                 .contains("no threshold or band")

@@ -35,26 +35,26 @@ public class MacroCycleCard {
 
     /** Vero per una scheda che Hybrx ha scritto per questo piano: la pagina del piano la dice «Scritta da Hybrx». */
     @Column(name = "hybrx_wrote", nullable = false, updatable = false)
-    private boolean hybrxWrote;
+    private boolean myonoWrote;
 
     protected MacroCycleCard() {
         // for JPA
     }
 
-    public MacroCycleCard(UUID userId, UUID cycleId, UUID planId, int position, boolean hybrxWrote) {
+    public MacroCycleCard(UUID userId, UUID cycleId, UUID planId, int position, boolean myonoWrote) {
         this.id = UUID.randomUUID();
         this.userId = userId;
         this.cycleId = cycleId;
         this.planId = planId;
         this.position = (short) position;
-        this.hybrxWrote = hybrxWrote;
+        this.myonoWrote = myonoWrote;
     }
 
     public UUID getPlanId() {
         return planId;
     }
 
-    public boolean isHybrxWrote() {
-        return hybrxWrote;
+    public boolean isMyonoWrote() {
+        return myonoWrote;
     }
 }

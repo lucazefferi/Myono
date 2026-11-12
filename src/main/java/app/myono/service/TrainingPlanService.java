@@ -693,7 +693,7 @@ public class TrainingPlanService {
         plan.setSummary(clean(form.getSummary(), null, 500));
         if (plan.getSummary() != null) {
             // Il perché c'è solo quando l'ha scritta Hybrx (la creazione guidata «Me la scrive Hybrx»): sua (V220).
-            plan.markWrittenByHybrx();
+            plan.markWrittenByMyono();
         }
         int addedExercises = 0;
         // I chili dell'ultima volta della scheda di Hybrx, letti una volta per esercizio (sotto).
@@ -872,7 +872,7 @@ public class TrainingPlanService {
             TrainingPlan plan =
                     new TrainingPlan(ids.newId(), userId, clean(draft.name(), "Scheda", TextLimits.PLAN_NAME));
             // Ogni bozza qui l'ha scritta Hybrx: l'ingresso, un piano, il test di forza, la chat (V220).
-            plan.markWrittenByHybrx();
+            plan.markWrittenByMyono();
             if (keepTheWords) {
                 plan.setSummary(clean(draft.summary(), null, 500));
             }
@@ -1416,7 +1416,7 @@ public class TrainingPlanService {
     private static TrainingPlanView toView(TrainingPlan plan) {
         return new TrainingPlanView(plan.getId(), plan.getName(), plan.getSummary(),
                 plan.getExercises().stream().map(TrainingPlanService::toView).toList(),
-                plan.totalSets(), plan.getSport(), List.of(), plan.isHybrxWrote());
+                plan.totalSets(), plan.getSport(), List.of(), plan.isMyonoWrote());
     }
 
     /** La scheda con i blocchi, quando e' fatta di blocchi: la pagina della scheda e la libreria. */
@@ -1429,7 +1429,7 @@ public class TrainingPlanService {
                         block.getMeasure(), block.getStation(), block.getSets().stream()
                                 .map(set -> new PlanBlockView.SetView(set.getDistanceM(), set.getDurationS(),
                                         set.getTarget(), set.getRecoveryS(), set.getRecoveryM(), set.getRecoveryMode()))
-                                .toList(), block.getRecoveryMeasure())).toList(), plan.isHybrxWrote());
+                                .toList(), block.getRecoveryMeasure())).toList(), plan.isMyonoWrote());
     }
 
     /**

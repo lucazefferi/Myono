@@ -103,7 +103,7 @@ class TheGuidedCardsGoToThePlanTest {
         verify(planCards, org.mockito.Mockito.times(2)).save(saved.capture());
         assertThat(saved.getAllValues()).extracting(MacroCycleCard::getPlanId)
                 .as("solo le sue schede di palestra, nell'ordine dei giorni").containsExactly(push.getId(), pull.getId());
-        assertThat(saved.getAllValues()).allMatch(MacroCycleCard::isHybrxWrote);
+        assertThat(saved.getAllValues()).allMatch(MacroCycleCard::isMyonoWrote);
         verify(calendar).write(eq(ATHLETE), eq(gym.getId()), any());
     }
 

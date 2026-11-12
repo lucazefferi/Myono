@@ -89,8 +89,9 @@ resta il disegno minuscolo.
 > |---|---|
 > | pacchetto Java, `HybrxApplication`, `pom.xml` | **fatto**: `app.myono`, `MyonoApplication`, `app.myono:myono` |
 > | l'indirizzo `www.hybrx.it` nel server, nell'app e nelle storie | **fatto**: il server accetta `www.myono.it` e `www.hybrx.it`, la build nuova apre `www.myono.it`; il vecchio resta finché ci sono build di prima |
-> | nomi di classi, metodi, chiavi dei testi, funzioni JavaScript con «hybrx» | da fare |
-> | la colonna `hybrx_wrote`, gli slug `hybrx_*` del catalogo esercizi | da fare, con una migrazione: sono dati |
+> | nomi di classi, metodi, chiavi dei testi, funzioni JavaScript con «hybrx» | **fatto**: circa 530 nomi; quello che il browser tiene salvato si legge anche con il nome di prima |
+> | la colonna `hybrx_wrote` | **resta** nel database (il campo Java è `myonoWrote`): rinominarla sono tre rilasci, per un nome che non vede nessuno |
+> | gli id `hybrx_*` del catalogo esercizi (35) | **restano, salvo decisione di Luca**: sono salvati nelle schede degli atleti, e due regole scritte dicono che un id pubblicato non cambia; farlo senza danni sono due rilasci |
 > | cookie `hybrx-remember` e `hybrx_look`, chiave `hybrxSeen` | **fatto**: `myono-remember`, `myono_look`, `myonoSeen`; i due cookie di prima si leggono ancora e si sostituiscono al primo passaggio |
 > | marcatore `HybrxApp/1`, plugin `HybrxHealth` | **fatto**: la build nuova dice `MyonoApp/1` e `MyonoHealth`; server e pagine accettano anche i nomi di prima finché ci sono build vecchie |
 > | *namespace* `app.hybrx.health`, `@hybrx/health` | **fatto**: `app.myono.health`, `@myono/health`; arriva sui telefoni con la build nuova. Non compilato qui: lo compila il workflow `mobile` |

@@ -5105,7 +5105,7 @@ body.no-chrome { padding-top: var(--safe-top); }
 html { scroll-padding-top: var(--safe-top); }
 nav.top {
   /* Ferma fra due pagine (la transizione fra documenti in cima al foglio, 08/11). */
-  view-transition-name: hybrx-top;
+  view-transition-name: myono-top;
   position: sticky;
   top: 0;
   padding-top: var(--safe-top);
@@ -5807,7 +5807,7 @@ input[type="file"]:hover { border-color: var(--accent-line); }
    delle icone e del tasto. La tinta viene dalla palette (l'accento e il celeste della tavolozza), non da un rosa scritto a mano. */
 .bottom-bar {
   /* Ferma fra due pagine (la transizione fra documenti in cima al foglio, 08/11). */
-  view-transition-name: hybrx-bar;
+  view-transition-name: myono-bar;
   position: fixed;
   left: 0;
   right: 0;
@@ -6079,7 +6079,7 @@ main.app-shell.is-arriving[data-arrive-from="left"] { animation: page-arrive-lef
   -webkit-user-select: none;
   user-select: none;
 }
-/* Il microfono si tiene premuto per parlare (02/11, app.js hybrxDito): il browser non si prende il dito per scorrere,
+/* Il microfono si tiene premuto per parlare (02/11, app.js myonoDito): il browser non si prende il dito per scorrere,
    o un dito che si muove di un pelo diventa uno scorrimento (pointercancel) e la dettatura tenuta si annulla. Il
    microfono della casella del pasto ha la stessa regola, accanto alla sua. */
 .actions-bar #mic-button { touch-action: none; }
@@ -8440,7 +8440,7 @@ input, select, textarea { color-scheme: inherit; }
   box-shadow: none;
   color: var(--accent-text);
   cursor: pointer;
-  /* Si tiene premuto per parlare, come il microfono della barra (hybrxDito): niente scorrimento, niente menu. */
+  /* Si tiene premuto per parlare, come il microfono della barra (myonoDito): niente scorrimento, niente menu. */
   touch-action: none;
   -webkit-touch-callout: none;
   -webkit-user-select: none;
@@ -14635,7 +14635,7 @@ button.orb-x.goal-step:hover {
 /* Le tre domande e il comando che chiede la proposta: con lo script compaiono solo scegliendo
    Hybrx, quindi stanno staccate dalle carte quanto basta a leggersi come la conseguenza della
    scelta. Senza script si vedono sempre (non nascono piu' hidden: 26/09). */
-.plan-create-hybrx { margin-top: 16px; }
+.plan-create-myono { margin-top: 16px; }
 /* La terza strada: il pannello della foto, sotto al modulo della creazione. */
 .plan-create-photo-title { margin: 0 0 8px; }
 /*
@@ -14647,7 +14647,7 @@ button.orb-x.goal-step:hover {
   della foto lampeggia e basta.
 */
 @media (scripting: enabled) {
-  .plan-create-wizard:not(.plan-create-wizard-ready) .plan-create-hybrx,
+  .plan-create-wizard:not(.plan-create-wizard-ready) .plan-create-myono,
   .plan-create-wizard:not(.plan-create-wizard-ready) [data-plan-create-only],
   .plan-create:has(> .plan-create-wizard:not(.plan-create-wizard-ready)) ~ .plan-create-photo { display: none; }
 }
@@ -14675,7 +14675,7 @@ button.orb-x.goal-step:hover {
      sotto scivolerebbero di una colonna (V157). */
   .plan-block-fields .plan-set-x[data-plan-create-remove-set] { display: block; visibility: hidden; }
 }
-.plan-create-hybrx .intake { margin-top: 0; }
+.plan-create-myono .intake { margin-top: 0; }
 .plan-create-write { width: 100%; margin-top: 4px; }
 /* L'attesa e' lunga - e' una chiamata al modello - e l'indicatore lo accende HTMX. Centrata sotto
    il bottone, come la lettura di una foto. */
@@ -14878,17 +14878,17 @@ button.plan-create-remove-exercise.badge-delete {
   filo e il fondo dei campi, non una faccia (src/main/resources/CLAUDE.md).
 */
 .gym-brief .gym-group,
-.plan-create-hybrx .intake-field { margin: 16px -9px 0; padding: 16px 8px 16px; border: 1px solid var(--line-soft);
+.plan-create-myono .intake-field { margin: 16px -9px 0; padding: 16px 8px 16px; border: 1px solid var(--line-soft);
   border-radius: 14px; background: var(--field-soft); }
 /* Il riquadro si allarga nel margine della carta (18) invece di stringere il contenuto: dentro resta la larghezza di
    prima, e «Dimagrire» o «Palestra piccola» non finiscono nei puntini a 360. Le tre domande, nel builder, sono già
    riquadri uno per uno: la loro scatola comune se ne va. */
-.plan-create-hybrx .intake { padding: 0; border: 0; background: none; }
+.plan-create-myono .intake { padding: 0; border: 0; background: none; }
 .gym-brief .gym-group > .gym-q:first-child,
-.plan-create-hybrx .intake-field > label:first-child { margin-top: 0; }
+.plan-create-myono .intake-field > label:first-child { margin-top: 0; }
 /* I titoletti bianchi (Luca, 14/10): il grigio delle etichette dentro a un riquadro col fondo dei campi si spegneva. */
 .gym-brief .gym-group > .gym-q,
-.plan-create-hybrx .intake-field > label:first-child { color: var(--ink); }
+.plan-create-myono .intake-field > label:first-child { color: var(--ink); }
 .gym-hint { margin: 4px 4px 0; font-size: 12.5px; line-height: 1.35; color: var(--mut); }
 
 #plan-create-days-error:empty { display: none; }
@@ -16512,13 +16512,13 @@ html.scambio-fermo { overflow-anchor: none; }
 /* Hybrx che parla in prima persona (06/10): una carta come le altre, con le stelle a sinistra nel colore dell'accento
    e la frase accanto, il nome in grassetto davanti. Le stelle brillano a turno - ognuna si accende e si spegne,
    sulla proprieta' scale e non transform, come il battito dei comandi - con un alone dell'accento. */
-.hybrx-says {
+.myono-says {
   display: flex;
   align-items: flex-start;
   gap: 16px;
   padding: 16px 16px;
 }
-.hybrx-says-magic {
+.myono-says-magic {
   flex: none;
   display: grid;
   place-items: center;
@@ -16528,9 +16528,9 @@ html.scambio-fermo { overflow-anchor: none; }
   background: var(--accent-soft);
   color: var(--accent-text);
 }
-.hybrx-says-magic .ico { width: 30px; height: 30px; overflow: visible; }
-.hybrx-says-text { margin: 0; font-size: 15px; line-height: 1.45; }
-.hybrx-says-who { display: block; margin-bottom: 4px; color: var(--accent-text); }
+.myono-says-magic .ico { width: 30px; height: 30px; overflow: visible; }
+.myono-says-text { margin: 0; font-size: 15px; line-height: 1.45; }
+.myono-says-who { display: block; margin-bottom: 4px; color: var(--accent-text); }
 .ico-magic path { transform-box: fill-box; transform-origin: center; animation: magic-twinkle 2.4s ease-in-out infinite; }
 .ico-magic .magic-2 { animation-delay: .6s; }
 .ico-magic .magic-3 { animation-delay: 1.2s; }

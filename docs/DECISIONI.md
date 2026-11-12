@@ -46975,6 +46975,39 @@ prima.
   scaduti: trenta giorni per l'accesso, un anno per il tema. La chiave `hybrxSeen` del browser è diventata `myonoSeen`
   senza doppio nome: vive quanto la scheda. Prove: `TheRememberedDeviceSurvivesTheNewNameTest`,
   `TheLookSurvivesTheNewNameTest`, rosse senza la lettura del nome vecchio.
+- **Gli identificatori nel codice.** Circa 530 nomi con «hybrx» dentro sono «myono»: le funzioni che le pagine si
+  passano (`window.myonoPagina`, `myonoTic`, `myonoRefuses`…), i metodi e le costanti Java (`HOW_MYONO_DECIDES`,
+  `attachMyonoCards`, `markWrittenByMyono`), le chiavi dei testi (`plan.noun.myono.*`, `trainingPlan.weeks.byMyono`),
+  le classi e gli attributi (`.myono-says`, `data-plan-create-myono`), l'intestazione `X-Myono-Ahead`, gli attributi
+  di sessione, gli artefatti del workflow `mobile`. Il valore della strada «me la scrive» è `coach`, un nome che non
+  dipende da come si chiama l'app, e `strada=hybrx` in un link di una pagina aperta prima vale ancora. **Quello che il browser tiene salvato si legge anche con il nome
+  di prima**: la copia di una corsa o di una ripetuta a metà (`myono.corsa`, `myono.ripetute`), il recupero che sta
+  correndo, le pieghe lasciate aperte o chiuse, le feste già fatte - senza, il primo caricamento dopo il rilascio
+  avrebbe rifatto tutte le feste recenti e perso una corsa in corso. Non sono rinominati, di proposito: i commenti che
+  citano Luca o raccontano com'era, e la costante `hybrx:bozza-corsa:v1` da cui nasce il segno di chi possiede una
+  bozza di corsa - cambiarla farebbe sembrare di un altro una corsa a metà, per un nome che non esce dal server.
+- **Un difetto del 09/11, trovato rinominando: i controlli del coach conoscevano solo il nome vecchio.**
+  `CoachTopicPolicy` riconosce la domanda «chi sei?» e ferma una risposta che nomina il fornitore del modello anche
+  quando la frase parte dal nome dell'app; in quelle espressioni c'era scritto solo `hybrx`. Dal cambio di nome «Is
+  Myono built on ChatGPT?» andava al modello invece di ricevere la risposta di casa, e «Myono usa i modelli di
+  OpenAI» passava il controllo della risposta. Ora valgono tutti e due i nomi (`CoachTopicPolicy.APP`): il vecchio
+  resta, perché un atleta può ancora dirlo. Tre casi nuovi nel corpus (`coach-topic/cases.txt` GP04b e GP04c,
+  `answers.txt` V5-P2b), rossi prima della correzione. `docs/prodotto/MODELLO.md` lo dice.
+- **La colonna `hybrx_wrote` tiene il suo nome, e il campo Java no.** Il campo è `myonoWrote`, con il nome della
+  colonna scritto in `@Column`. Rinominare la colonna in un rilascio solo darebbe errore all'istanza di prima per
+  tutto il deploy, perché Hibernate la nomina in ogni lettura di una scheda; farlo bene sono tre rilasci (colonna
+  nuova tenuta in pari, codice spostato, colonna vecchia tolta), per un nome che non vede nessuno.
+- **Gli id `hybrx_*` del catalogo esercizi non si rinominano, salvo decisione di Luca.** Sono 35, salvati nelle
+  schede e nelle note degli atleti con una chiave esterna, e due regole scritte dicono che un id pubblicato non
+  cambia mai (`CatalogExercise`, `TheExerciseCatalogTest.thePublishedIdsOnlyGrow`). In un rilascio solo, durante il
+  deploy, l'istanza di prima scriverebbe id che la tabella non ha più: un errore sul salvataggio di una scheda o di
+  una seduta. Farlo senza danni sono due rilasci e i 35 vecchi tenuti come ritirati. L'atleta non li vede mai.
+- **La squadra di revisione** (Luca: *«usa degli agenti e un team per revisionare»*): tre agenti indipendenti, in
+  sola lettura. Uno ha confrontato i cookie con il codice vero di Spring Security (ogni punto in cui scrive o cancella
+  il cookie passa dai tre metodi ridefiniti; percorso e dominio della cancellazione combaciano): nessun difetto, una
+  prova resa più stretta. Uno ha letto la parte nativa contro i sorgenti di Capacitor (nome del pacchetto Swift,
+  classi, manifest): nessun errore di build trovato alla lettura, e la migrazione delle preferenze Android ora
+  cancella il file vecchio solo dopo aver scritto il nuovo. Uno ha mappato i dati, ed è la fonte dei due punti sopra.
 - **Su Railway il progetto e il servizio si chiamano «Myono»**: li ha rinominati Luca il 12/11 dalla dashboard, dopo il
   deploy (riletti da Railway la stessa sera). Gli indirizzi interni non dipendono dal nome e non sono cambiati: `koraei`
   per l'applicazione, `timescaledb` per il database, il cui servizio si chiama ancora «Postgress + Timescale».

@@ -286,7 +286,7 @@ class CoachTopicPolicyTest {
 
     @Test
     @DisplayName("an answer that speaks as the provider is caught, and the fixed reply says Myono")
-    void theCoachIsHybrx() {
+    void theCoachIsMyono() {
         assertThat(policy.speaksAsTheProvider("Sono ChatGPT, un modello di OpenAI.")).isTrue();
         assertThat(policy.speaksAsTheProvider("I am based on GPT-4o.")).isTrue();
         assertThat(policy.speaksAsTheProvider("Sono basato su GPT-6 Luna, un modello di OpenAI.")).isTrue();

@@ -77,10 +77,10 @@
                         <span class="plan-create-choice-ico" aria-hidden="true"><span th:replace="~{fragments/icons :: icon('ai')}"></span></span>
                         <span class="plan-create-choice-body">
                             <span class="plan-create-choice-head">
-                                <span class="plan-create-choice-title" th:text="#{${'plan.noun.hybrx.' + noun}}">Myono writes it</span>
+                                <span class="plan-create-choice-title" th:text="#{${'plan.noun.myono.' + noun}}">Myono writes it</span>
                                 <span class="soon-card-chip" th:text="#{plan.createWizard.how.soon}">Soon</span>
                             </span>
-                            <span class="plan-create-choice-copy" th:text="#{plan.createWizard.how.hybrx.soon}">
+                            <span class="plan-create-choice-copy" th:text="#{plan.createWizard.how.myono.soon}">
                                 Coming soon for sports written in blocks.
                             </span>
                         </span>
@@ -208,8 +208,8 @@
             <ol class="dash-progress plan-create-progress" data-plan-create-progress
                 th:attr="aria-label=#{plan.createWizard.progress}">
                 <li data-plan-create-progress-step="1" class="is-current" aria-current="step"><span class="sr-only" th:text="#{plan.createWizard.stepHow}">How</span></li>
-                <li data-plan-create-progress-step="days" data-plan-create-only="hybrx" th:if="${writeAvailable}"><span class="sr-only" th:text="#{plan.brief.stepDays}">Days</span></li>
-                <li data-plan-create-progress-step="brief" data-plan-create-only="hybrx" th:if="${writeAvailable}"><span class="sr-only" th:text="#{plan.brief.stepGoal}">Goal</span></li>
+                <li data-plan-create-progress-step="days" data-plan-create-only="coach" th:if="${writeAvailable}"><span class="sr-only" th:text="#{plan.brief.stepDays}">Days</span></li>
+                <li data-plan-create-progress-step="brief" data-plan-create-only="coach" th:if="${writeAvailable}"><span class="sr-only" th:text="#{plan.brief.stepGoal}">Goal</span></li>
                 <li data-plan-create-progress-step="2"><span class="sr-only" th:text="#{plan.createWizard.stepPlan}">Schedule</span></li>
             </ol>
 
@@ -221,7 +221,7 @@
                      foto, e senza una delle due non promette la carta che non si disegna. Contava
                      due strade sopra a tre carte (verifiche del taglio 4a, 26/09). */-->
                 <p class="plan-create-step-copy"
-                   th:text="${writeAvailable} ? (${scanAvailable} ? #{plan.createWizard.howCopy} : #{plan.createWizard.howCopy.hybrx})
+                   th:text="${writeAvailable} ? (${scanAvailable} ? #{plan.createWizard.howCopy} : #{plan.createWizard.howCopy.myono})
                                               : (${scanAvailable} ? #{plan.createWizard.howCopy.photo} : #{plan.createWizard.howCopy.own})">
                     Write it yourself, have Myono propose one, or photograph one you already have.
                 </p>
@@ -257,14 +257,14 @@
                     </label>
 
                     <label class="plan-create-choice-card" th:if="${writeAvailable}">
-                        <input type="radio" name="how" value="hybrx" data-plan-create-how
-                               th:checked="${how == 'hybrx'}">
+                        <input type="radio" name="how" value="coach" data-plan-create-how
+                               th:checked="${how == 'coach'}">
                         <span class="plan-create-choice-ico" aria-hidden="true"><span th:replace="~{fragments/icons :: icon('ai')}"></span></span>
                         <span class="plan-create-choice-body">
                             <span class="plan-create-choice-title"
-                                  th:text="#{plan.createWizard.how.hybrx}">Myono writes it</span>
+                                  th:text="#{plan.createWizard.how.myono}">Myono writes it</span>
                             <span class="plan-create-choice-copy"
-                                  th:text="#{plan.createWizard.how.hybrx.copy}">
+                                  th:text="#{plan.createWizard.how.myono.copy}">
                                 It proposes one from your goals. You change it in the next step.
                             </span>
                         </span>
@@ -309,7 +309,7 @@
               palestre in calendario la settimana dopo, o tre. Un passo della strada di Hybrx soltanto
               (data-plan-create-only): lo script lo salta per la scheda scritta a mano, e senza script si vede, come tutto.
             */-->
-            <fieldset class="plan-create-step gym-brief" data-plan-create-step="days" data-plan-create-only="hybrx"
+            <fieldset class="plan-create-step gym-brief" data-plan-create-step="days" data-plan-create-only="coach"
                       th:if="${writeAvailable and gymPage != null}">
                 <legend class="plan-create-step-title" th:text="#{plan.brief.daysTitle}">How many times a week are you in
                     the gym?</legend>
@@ -399,8 +399,8 @@
               stessa e torna solo il blocco dei passi. formnovalidate perché i campi obbligatori sono quelli
               dell'editor, dopo.
             */-->
-            <fieldset class="plan-create-step gym-brief plan-create-hybrx" data-plan-create-step="brief"
-                      data-plan-create-only="hybrx" data-plan-create-hybrx th:if="${writeAvailable and gymPage != null}">
+            <fieldset class="plan-create-step gym-brief plan-create-myono" data-plan-create-step="brief"
+                      data-plan-create-only="coach" data-plan-create-myono th:if="${writeAvailable and gymPage != null}">
                 <legend class="plan-create-step-title" th:text="#{plan.brief.goalTitle}">What is the gym for?</legend>
 
                 <div class="gym-group">
@@ -488,12 +488,12 @@
                     </div>
                 </details>
 
-                <p class="muted gym-cost" th:text="#{plan.createWizard.how.hybrx.cost}">
+                <p class="muted gym-cost" th:text="#{plan.createWizard.how.myono.cost}">
                     One interaction from today's allowance. The loads stay yours to fill in.
                 </p>
 
                 <p class="plan-create-wait waiting-wrap htmx-indicator" id="plan-create-wait">
-                    <th:block th:replace="~{fragments/waiting :: wait('sheet', #{plan.createWizard.how.hybrx.waiting})}"></th:block>
+                    <th:block th:replace="~{fragments/waiting :: wait('sheet', #{plan.createWizard.how.myono.waiting})}"></th:block>
                 </p>
                 <div class="plan-create-nav">
                     <button class="btn btn-secondary" type="button" data-plan-create-back
@@ -504,7 +504,7 @@
                             hx-target="#plan-create-steps" hx-swap="outerHTML"
                             hx-indicator="#plan-create-wait"
                             hx-disabled-elt="this"
-                            th:text="#{plan.createWizard.how.hybrx.submit}">Propose my cards</button>
+                            th:text="#{plan.createWizard.how.myono.submit}">Propose my cards</button>
                 </div>
             </fieldset>
 

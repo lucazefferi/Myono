@@ -46,16 +46,16 @@ class LiftedRowStaysInItsListTest {
     void oneLiftForBothLists() throws IOException {
         String js = withoutComments(read(JS));
 
-        assertThat(js.split("window\\.hybrxLift = function", -1).length - 1)
+        assertThat(js.split("window\\.myonoLift = function", -1).length - 1)
                 .as("una sola definizione")
                 .isEqualTo(1);
-        assertThat(js.split("window\\.hybrxLift\\(", -1).length - 1)
+        assertThat(js.split("window\\.myonoLift\\(", -1).length - 1)
                 .as("«Riordina» della scheda (la libreria, l'altra, e' andata il 24/10). E' un pavimento, non un"
                         + " numero: una lista nuova che si riordina trascinando deve chiamarlo anche lei")
                 .isGreaterThanOrEqualTo(1);
         // Tolto il corpo dell'aiutante, che la trasformazione la scrive per mestiere: una verifica
         // di assenza va ristretta a cio' di cui parla, e qui parla dei due che lo chiamano.
-        int lift = js.indexOf("window.hybrxLift = function");
+        int lift = js.indexOf("window.myonoLift = function");
         String callers = js.substring(0, lift) + js.substring(js.indexOf("};", lift));
         assertThat(callers)
                 .as("nessuna si scrive la trasformazione per conto suo")
@@ -72,7 +72,7 @@ class LiftedRowStaysInItsListTest {
     void theRowCannotLeaveItsList() throws IOException {
         String js = read(JS);
 
-        int lift = js.indexOf("window.hybrxLift = function");
+        int lift = js.indexOf("window.myonoLift = function");
         String body = js.substring(lift, js.indexOf("};", lift));
         assertThat(body)
                 .as("sopra il bordo alto e sotto quello basso, non oltre")

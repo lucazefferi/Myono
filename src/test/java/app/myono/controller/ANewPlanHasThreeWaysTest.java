@@ -74,7 +74,7 @@ class ANewPlanHasThreeWaysTest {
     @DisplayName("tre carte, nell'ordine di prima: la scrivo io (scelta), Myono, la foto")
     void threeWays() {
         String page = GymPages.newPage(new GymPages.Server().newPlan(null));
-        assertThat(ways(page)).containsExactly("own", "hybrx", "photo");
+        assertThat(ways(page)).containsExactly("own", "coach", "photo");
         assertThat(chosen(page)).as("la scelta di partenza resta quella di oggi").isEqualTo("own");
         assertThat(page).as("il titolo della terza carta").contains("Fotografa una scheda");
     }
@@ -86,10 +86,10 @@ class ANewPlanHasThreeWaysTest {
         assertThat(ways(noModel)).containsExactly("own", "photo");
 
         assertThat(noModel).as("e nemmeno il pannello di Myono, con «Scrivimela» che chiamerebbe il modello")
-                .doesNotContain("data-plan-create-hybrx");
+                .doesNotContain("data-plan-create-myono");
 
         String noVision = GymPages.newPage(new GymPages.Server(true, false).newPlan(null));
-        assertThat(ways(noVision)).containsExactly("own", "hybrx");
+        assertThat(ways(noVision)).containsExactly("own", "coach");
         assertThat(noVision).as("e nemmeno il pannello della foto").doesNotContain("id=\"foto\"");
     }
 
@@ -119,23 +119,23 @@ class ANewPlanHasThreeWaysTest {
      * foto respinta. <b>Nullo, vuoto o sconosciuto è «la scrivo io»</b>, e un valore nullo non è un
      * 500: {@code List.of(...).contains(null)} e uno {@code switch} su una stringa nulla lanciano
      * ({@code src/main/java/CLAUDE.md}). E una strada che non può funzionare non si sceglie: senza
-     * modello {@code ?strada=hybrx} lascerebbe un radio scelto che non c'è, cioè nessuno.
+     * modello {@code ?strada=coach} lascerebbe un radio scelto che non c'è, cioè nessuno.
      */
     @Test
     @DisplayName("?strada sceglie la carta, e un valore nullo, vuoto o sconosciuto è la scrivo io")
     void theWayInTheAddressPicksTheCard() {
         GymPages.Server server = new GymPages.Server();
-        assertThat(server.newPlan("hybrx")).containsEntry("how", "hybrx");
+        assertThat(server.newPlan("coach")).containsEntry("how", "coach");
         assertThat(server.newPlan("foto")).containsEntry("how", "photo");
         assertThat(server.newPlan(null)).containsEntry("how", "own");
         assertThat(server.newPlan("")).containsEntry("how", "own");
         assertThat(server.newPlan("abc")).containsEntry("how", "own");
         assertThat(server.newPlan("MYONO")).containsEntry("how", "own");
 
-        assertThat(chosen(GymPages.newPage(server.newPlan("hybrx")))).isEqualTo("hybrx");
+        assertThat(chosen(GymPages.newPage(server.newPlan("coach")))).isEqualTo("coach");
         assertThat(chosen(GymPages.newPage(server.newPlan("foto")))).isEqualTo("photo");
 
-        assertThat(new GymPages.Server(false, true).newPlan("hybrx"))
+        assertThat(new GymPages.Server(false, true).newPlan("coach"))
                 .as("senza modello la carta di Myono non c'è, e non si sceglie")
                 .containsEntry("how", "own");
         assertThat(new GymPages.Server(true, false).newPlan("foto"))
@@ -147,7 +147,7 @@ class ANewPlanHasThreeWaysTest {
     @DisplayName("scegliere la strada di Myono non chiama il modello: lo chiama «Scrivimela»")
     void choosingTheWayCostsNothing() {
         GymPages.Server server = new GymPages.Server();
-        server.newPlan("hybrx");
+        server.newPlan("coach");
         verify(server.writer, never()).draft(any(), anyInt());
     }
 
@@ -177,16 +177,16 @@ class ANewPlanHasThreeWaysTest {
 
     @Test
     @DisplayName("senza script il pannello di Myono si vede: non nasce nascosto nel markup")
-    void theHybrxPanelIsNotHiddenInTheMarkup() {
+    void theMyonoPanelIsNotHiddenInTheMarkup() {
         String page = GymPages.newPage(new GymPages.Server().newPlan(null));
-        Matcher open = Pattern.compile("<fieldset[^>]*data-plan-create-hybrx[^>]*>").matcher(page);
+        Matcher open = Pattern.compile("<fieldset[^>]*data-plan-create-myono[^>]*>").matcher(page);
         assertThat(open.find()).as("il pannello c'è").isTrue();
         assertThat(open.group()).as("lo nasconde lo script, non il server")
                 .doesNotContainPattern("\\shidden(?=[\\s>=])")
                 .doesNotContain("style=");
         // E i due passi del builder (04/10), che sono della strada di Hybrx soltanto: senza script si
         // compilano di seguito, come tutto il resto.
-        Matcher only = Pattern.compile("<fieldset[^>]*data-plan-create-only=\"hybrx\"[^>]*>").matcher(page);
+        Matcher only = Pattern.compile("<fieldset[^>]*data-plan-create-only=\"coach\"[^>]*>").matcher(page);
         int builderSteps = 0;
         while (only.find()) {
             builderSteps++;
@@ -214,7 +214,7 @@ class ANewPlanHasThreeWaysTest {
         String css = Files.readString(CSS, StandardCharsets.UTF_8).replaceAll("(?s)/\\*.*?\\*/", "");
         String enabled = blocks(css, "@media (scripting: enabled)");
         assertThat(hiders(enabled)).as("la regola anti-sfarfallio c'è, con lo script")
-                .anyMatch(selector -> selector.contains(".plan-create-hybrx"))
+                .anyMatch(selector -> selector.contains(".plan-create-myono"))
                 .anyMatch(selector -> selector.contains("[data-plan-create-only]"))
                 .anyMatch(selector -> selector.contains(".plan-create-photo"));
         String rest = css;
@@ -222,8 +222,8 @@ class ANewPlanHasThreeWaysTest {
             rest = rest.replace(block, "");
         }
         assertThat(hiders(rest)).as("e fuori da lì nessuna").noneMatch(selector ->
-                selector.contains(".plan-create-hybrx") || selector.contains(".plan-create-photo")
-                        || selector.contains("[data-plan-create-hybrx]") || selector.contains("[data-plan-create-photo]")
+                selector.contains(".plan-create-myono") || selector.contains(".plan-create-photo")
+                        || selector.contains("[data-plan-create-myono]") || selector.contains("[data-plan-create-photo]")
                         || selector.contains("[data-plan-create-only"));
     }
 
@@ -365,10 +365,10 @@ class ANewPlanHasThreeWaysTest {
         ExtendedModelMap model = new ExtendedModelMap();
         assertThat(server.controller.draftPlan(new AthleteIntakeForm(), brief, null, model,
                 new MockHttpSession(), new MockHttpServletResponse())).isEqualTo("plan/new");
-        assertThat(model).containsEntry("scanAvailable", true).containsEntry("how", "hybrx");
+        assertThat(model).containsEntry("scanAvailable", true).containsEntry("how", "coach");
         String page = GymPages.newPage(new java.util.HashMap<>(model));
-        assertThat(ways(page)).containsExactly("own", "hybrx", "photo");
-        assertThat(chosen(page)).isEqualTo("hybrx");
+        assertThat(ways(page)).containsExactly("own", "coach", "photo");
+        assertThat(chosen(page)).isEqualTo("coach");
     }
 
     /** Il contenuto dei blocchi {@code @media (scripting: none)} del foglio. */

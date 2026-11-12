@@ -72,12 +72,15 @@ class TheRememberedDeviceSurvivesTheNewNameTest {
     void theNewNameWinsOverAStaleOldOne() {
         tokens.createNewToken(new PersistentRememberMeToken("atleta@b.c", "serie", "di-oggi", new Date()));
         tokens.createNewToken(new PersistentRememberMeToken("atleta@b.c", "telefono", "t", new Date()));
+        MockHttpServletResponse response = new MockHttpServletResponse();
 
         var entered = services.autoLogin(with(
                 remembered(GracefulRememberMeServices.COOKIE_BEFORE, "serie", "di-ieri"),
-                remembered(GracefulRememberMeServices.COOKIE, "serie", "di-oggi")), new MockHttpServletResponse());
+                remembered(GracefulRememberMeServices.COOKIE, "serie", "di-oggi")), response);
 
         assertThat(entered).isNotNull();
+        assertThat(response.getCookie(GracefulRememberMeServices.COOKIE_BEFORE).getMaxAge())
+                .as("il vecchio rimasto indietro si butta in questa stessa risposta").isZero();
         assertThat(tokens.getTokenForSeries("telefono")).as("gli altri dispositivi restano").isNotNull();
     }
 

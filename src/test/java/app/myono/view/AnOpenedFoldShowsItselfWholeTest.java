@@ -67,8 +67,8 @@ class AnOpenedFoldShowsItselfWholeTest {
     @DisplayName("aprire un blocco o un esercizio chiude quello sopra, e il sommario toccato resta sotto al dito")
     void theTappedSummaryStaysPut() throws IOException {
         String js = Files.readString(SCRIPT, StandardCharsets.UTF_8);
-        assertThat(js.substring(js.indexOf("window.hybrxTieniFermo = function"))).contains("behavior: 'instant'");
-        assertThat(js.split("window\\.hybrxTieniFermo\\(", -1)).as("i blocchi e gli esercizi della palestra").hasSize(3);
+        assertThat(js.substring(js.indexOf("window.myonoTieniFermo = function"))).contains("behavior: 'instant'");
+        assertThat(js.split("window\\.myonoTieniFermo\\(", -1)).as("i blocchi e gli esercizi della palestra").hasSize(3);
     }
 
     @Test

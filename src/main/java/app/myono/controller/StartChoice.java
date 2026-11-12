@@ -91,12 +91,12 @@ public record StartChoice(List<Discipline> disciplines, SportType open) {
          * separazione tra le schede create dall'utente e le schede create da Hybrx»).
          */
         public List<Option> mine() {
-            return plans.stream().filter(option -> !option.plan().hybrxWrote()).toList();
+            return plans.stream().filter(option -> !option.plan().myonoWrote()).toList();
         }
 
         /** Le schede scritte da Hybrx (V220), nell'ordine della libreria, sotto quelle dell'atleta. */
-        public List<Option> hybrx() {
-            return plans.stream().filter(option -> option.plan().hybrxWrote()).toList();
+        public List<Option> fromMyono() {
+            return plans.stream().filter(option -> option.plan().myonoWrote()).toList();
         }
     }
 

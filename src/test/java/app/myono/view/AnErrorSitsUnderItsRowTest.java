@@ -55,7 +55,7 @@ class AnErrorSitsUnderItsRowTest {
 
         assertThat(js)
                 .as("una domanda sola, che rispetta formnovalidate come il browser")
-                .contains("window.hybrxRefuses = function (form, submitter)")
+                .contains("window.myonoRefuses = function (form, submitter)")
                 .contains("!(submitter && submitter.formNoValidate)");
 
         // Ogni punto che accende is-saving, e la rotella di data-waiting, viene dopo la domanda.
@@ -68,7 +68,7 @@ class AnErrorSitsUnderItsRowTest {
             int ascoltatore = js.lastIndexOf("addEventListener('submit'", dove);
             assertThat(js.substring(ascoltatore, dove))
                     .as(acceso + ": un modulo che la validazione ferma non sta salvando niente")
-                    .contains("hybrxRefuses(form, ");
+                    .contains("myonoRefuses(form, ");
         }
     }
 

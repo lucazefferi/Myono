@@ -22,11 +22,11 @@ import app.myono.model.SportType;
  *
  * @param totalSets how many sets this schedule holds in total, for the library card
  * @param blocks    i blocchi in ordine, dove letti; vuoto per la palestra e dove non servono
- * @param hybrxWrote se l'ha scritta Hybrx (V220): «Scegli la scheda» la mette fra le sue
+ * @param myonoWrote se l'ha scritta Hybrx (V220): «Scegli la scheda» la mette fra le sue
  */
 public record TrainingPlanView(UUID id, String name, String summary,
         List<PlanExerciseView> exercises, long totalSets, SportType sport, List<PlanBlockView> blocks,
-        boolean hybrxWrote) {
+        boolean myonoWrote) {
 
     /** Senza sapere chi l'ha scritta: come fino al 08/11, una scheda dell'atleta. */
     public TrainingPlanView(UUID id, String name, String summary, List<PlanExerciseView> exercises, long totalSets,

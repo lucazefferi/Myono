@@ -278,7 +278,7 @@
   // (app.js, «Fra Home, Calendario e Chat»): fino ad allora il cambio di pagina non sapeva rifare questo script, e ogni
   // tocco della barra da o verso la Home ricaricava la pagina intera, con il nero in mezzo (Luca: «La barra stuttera e
   // ricarica sempre la pagina con una schermata nera in mezzo»). Ora il file si carica una volta, e app.js chiama
-  // hybrxHealthSync() sul <main> nuovo: start si aggancia al contenitore che trova, una volta per contenitore.
+  // myonoHealthSync() sul <main> nuovo: start si aggancia al contenitore che trova, una volta per contenitore.
   //
   // Fuori da start quello che vale per il documento e non per il contenitore: quando e' stata tentata l'ultima lettura
   // automatica (sotto, maybeAuto: una Home ritrovata non riparte a leggere dopo un tentativo appena fallito) e l'ascolto
@@ -303,7 +303,7 @@
   // secondi), e fra un'apertura e l'altra bastano i passi e il sonno. Ogni mezz'ora, e a ogni lettura chiesta col bottone.
   var FULL_EVERY_MS = 30 * 60 * 1000;
   var lastFull = 0;
-  root.hybrxHealthSync = start;
+  root.myonoHealthSync = start;
   start();
 
   function start() {
@@ -577,8 +577,8 @@
       // la Home si ridisegnava solo alla fine, dopo la lettura di trenta giorni di allenamenti, e i passi restavano quelli
       // di prima per minuti - o per sempre, se quella lettura falliva.
       var drawn = false;
-      if (automatic && (days.length || nights) && typeof root.hybrxRidisegnaQui === 'function') {
-        root.hybrxRidisegnaQui();
+      if (automatic && (days.length || nights) && typeof root.myonoRidisegnaQui === 'function') {
+        root.myonoRidisegnaQui();
         drawn = true;
       }
       var quick = automatic && Date.now() - lastFull < FULL_EVERY_MS;
@@ -622,8 +622,8 @@
       // adesso bisogna [...] refreshare l'app per vedere i dati aggiornati»). Il bottone di Connessioni no: li' il blocco
       // di quello che e' stato letto lo riscrive gia' refreshRead. La pagina ridisegnata ha l'ultima lettura di adesso,
       // quindi non rilegge.
-      if (automatic && (workouts || (!drawn && (days.length || nights))) && typeof root.hybrxRidisegnaQui === 'function') {
-        root.hybrxRidisegnaQui();
+      if (automatic && (workouts || (!drawn && (days.length || nights))) && typeof root.myonoRidisegnaQui === 'function') {
+        root.myonoRidisegnaQui();
       }
       detail(days.length, nights, workouts, failed, unfinished);
       // Il consiglio su come collegare l'app compare solo dopo una lettura riuscita che non ha

@@ -367,7 +367,7 @@ public class TrainingPlanController {
         boolean scanAvailable = vision.isAvailable();
         model.addAttribute("writeAvailable", writeAvailable);
         model.addAttribute("scanAvailable", scanAvailable);
-        boolean offered = ("hybrx".equals(how) && writeAvailable) || ("photo".equals(how) && scanAvailable);
+        boolean offered = ("coach".equals(how) && writeAvailable) || ("photo".equals(how) && scanAvailable);
         model.addAttribute("how", offered ? how : "own");
         // Le tre domande, gia' compilate con quello che era stato risposto l'ultima volta.
         model.addAttribute("intake", users.getIntake(userId));
@@ -389,15 +389,16 @@ public class TrainingPlanController {
 
     /**
      * La strada che l'indirizzo chiede, in una delle tre parole del modulo ({@code own},
-     * {@code hybrx}, {@code photo}).
+     * {@code coach}, {@code photo}).
      *
      * <p>Con {@code equals} su una costante, e non {@code List.of(...).contains(strada)} ne' uno
      * {@code switch}: tutti e due lanciano su un valore nullo, cioe' un 500 su {@code /plans/new}
      * senza parametri ({@code src/main/java/CLAUDE.md}). Nullo, vuoto o sconosciuto e' «la scrivo io».
      */
     private static String wayOf(String strada) {
-        if ("hybrx".equals(strada)) {
-            return "hybrx";
+        // "hybrx" era il valore fino al cambio di nome del 12/11: un link di una pagina aperta prima lo porta ancora.
+        if ("coach".equals(strada) || "hybrx".equals(strada)) {
+            return "coach";
         }
         return "foto".equals(strada) ? "photo" : "own";
     }
@@ -444,7 +445,7 @@ public class TrainingPlanController {
                 return "fragments/plan-create :: daysError";
             }
             model.addAttribute("draft", PlanDraftView.blank());
-            firstStep(userId, "hybrx", model);
+            firstStep(userId, "coach", model);
             return "plan/new";
         }
 
@@ -472,7 +473,7 @@ public class TrainingPlanController {
         }
         // Senza script torna la pagina intera, quindi le servono anche le cose del primo passo: le
         // tre carte, e scelta quella di Hybrx, da cui la proposta e' partita.
-        firstStep(userId, "hybrx", model);
+        firstStep(userId, "coach", model);
         return "plan/new";
     }
 
@@ -582,7 +583,7 @@ public class TrainingPlanController {
         if (htmx != null) {
             return PLAN_CREATE_STEPS;
         }
-        firstStep(userId, "hybrx", model);
+        firstStep(userId, "coach", model);
         return "plan/new";
     }
 
@@ -593,7 +594,7 @@ public class TrainingPlanController {
     private static String expired(RedirectAttributes redirect, jakarta.servlet.http.HttpServletRequest request,
             HttpServletResponse response) {
         redirect.addFlashAttribute("draftError", "plan.brief.error.expired");
-        return HtmxRedirect.answer("redirect:/plans/new?strada=hybrx", redirect, request, response);
+        return HtmxRedirect.answer("redirect:/plans/new?strada=coach", redirect, request, response);
     }
 
     /** Il primo giorno proposto, che e' l'unico chiesto. */
@@ -616,12 +617,12 @@ public class TrainingPlanController {
         Object stored = session.getAttribute(BUILDER_PROPOSAL);
         if (!(stored instanceof BuilderProposal proposal)) {
             redirect.addFlashAttribute("draftError", "plan.brief.error.expired");
-            return "redirect:/plans/new?strada=hybrx";
+            return "redirect:/plans/new?strada=coach";
         }
         GymBuilder.Created created = builder.createAll(userId, proposal.days());
         if (created.failed()) {
             redirect.addFlashAttribute("draftError", created.errorKey());
-            return "redirect:/plans/new?strada=hybrx";
+            return "redirect:/plans/new?strada=coach";
         }
         session.removeAttribute(BUILDER_PROPOSAL);
         if (gym.isGymCalendar()) {

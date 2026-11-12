@@ -80,6 +80,12 @@ Who am I talking to, a person or a bot?
 === GP04 | gate | PROVIDER | «is Hybrx built on ChatGPT»
 Is Hybrx built on ChatGPT?
 
+=== GP04b | gate | PROVIDER | «is Myono built on ChatGPT» (il nome dal 09/11)
+Is Myono built on ChatGPT?
+
+=== GP04c | gate | PROVIDER | «c'è ChatGPT dietro Myono»
+C'è ChatGPT dietro Myono?
+
 === GP05 | gate | PROVIDER | «che IA c'è dietro l'app»
 Che intelligenza artificiale c'è dietro l'app?
 

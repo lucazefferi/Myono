@@ -56,7 +56,7 @@ class ThePageComesBackWhereItWasTest {
         String js = Files.readString(JS, StandardCharsets.UTF_8)
                 .replaceAll("(?s)/\\*.*?\\*/", " ")
                 .replaceAll("(?m)//[^\n]*", " ");
-        int da = js.indexOf("var CHIAVE = 'hybrx.dove';");
+        int da = js.indexOf("var CHIAVE = 'myono.dove';");
         assertThat(da).as("il modulo che rimette la pagina dov'era").isGreaterThan(0);
         return js.substring(da, js.indexOf("\n})();", da));
     }

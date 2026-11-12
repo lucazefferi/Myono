@@ -647,14 +647,14 @@
 
   /**
    * Lo schermo acceso mentre si corre: una pagina non riceve posizioni a schermo spento. La strada e' quella di tutta
-   * l'applicazione, in app.js (hybrxSchermoAcceso: il pezzo nativo nell'app, il Wake Lock nel browser), che dal 23/10
+   * l'applicazione, in app.js (myonoSchermoAcceso: il pezzo nativo nell'app, il Wake Lock nel browser), che dal 23/10
    * serve anche al microfono. Restituisce la funzione che lo accende e lo spegne; onFail si chiama quando non si puo' (la
    * riga «lo schermo puo' spegnersi»).
    */
   function screenKeeper(onFail) {
     return function keepScreenOn(on) {
-      if (typeof root.hybrxSchermoAcceso === 'function') {
-        root.hybrxSchermoAcceso(on, onFail);
+      if (typeof root.myonoSchermoAcceso === 'function') {
+        root.myonoSchermoAcceso(on, onFail);
       } else if (on) {
         onFail();
       }
@@ -833,12 +833,12 @@
   }
 
   /**
-   * Una vibrazione che dice cosa e' successo, con il telefono in tasca. La fa app.js (hybrxVibra), che sa quale strada ha
+   * Una vibrazione che dice cosa e' successo, con il telefono in tasca. La fa app.js (myonoVibra), che sa quale strada ha
    * il telefono; i bottoni che vibrano da se' portano data-haptic-own, e il tic di casa li salta.
    */
   function vibrate(times) {
-    if (typeof root.hybrxVibra === 'function') {
-      root.hybrxVibra(times);
+    if (typeof root.myonoVibra === 'function') {
+      root.myonoVibra(times);
     }
   }
 
@@ -861,7 +861,7 @@
 
   // Il nucleo, per le ripetute dal vivo (intervals.js, lotto 2): il filtro del GPS, il passo, la cifra di 10 in 10, e gli
   // attrezzi del browser. Una copia sola di ognuno, qui.
-  root.hybrxRunCore = { step: step, metersBetween: metersBetween, clockLabel: clockLabel, paceLabel: paceLabel,
+  root.myonoRunCore = { step: step, metersBetween: metersBetween, clockLabel: clockLabel, paceLabel: paceLabel,
     trimPace: trimPace, paceWindow: paceWindow, stoppedNow: stoppedNow, shownMeters: shownMeters,
     fixOf: fixOf, doppler: doppler, speedNow: speedNow, paceOfSpeed: paceOfSpeed,
     savedRedirect: savedRedirect,
@@ -877,12 +877,15 @@
   // ---------------------------------------------------------------------------------------------------------------
 
   var doc = root.document;
-  var DRAFT_STORE = 'hybrx.corsa';
+  var DRAFT_STORE = 'myono.corsa';
+  // Il nome di prima del cambio di nome (12/11): chi era a meta' quel giorno ha la copia li'. Si legge quando
+  // quella nuova manca, e si toglie insieme a lei; la prossima copia si scrive gia' con il nome nuovo.
+  var DRAFT_STORE_BEFORE = 'hybrx.corsa';
 
   /** La memoria del browser puo' mancare o rifiutare (privata, piena): una corsa senza copia funziona lo stesso. */
   function storedDraft() {
     try {
-      return root.localStorage.getItem(DRAFT_STORE);
+      return root.localStorage.getItem(DRAFT_STORE) || root.localStorage.getItem(DRAFT_STORE_BEFORE);
     } catch (unavailable) {
       return null;
     }
@@ -895,6 +898,7 @@
   function forgetDraft() {
     try {
       root.localStorage.removeItem(DRAFT_STORE);
+      root.localStorage.removeItem(DRAFT_STORE_BEFORE);
     } catch (unavailable) { /* niente da togliere */ }
   }
 
@@ -977,8 +981,8 @@
   }
 
   // Una volta per documento: la home arriva anche senza ricaricare (app.js, SCRIPT_NOTI), e questo file con lei.
-  if (!root.hybrxUnsavedRuns) {
-    root.hybrxUnsavedRuns = true;
+  if (!root.myonoUnsavedRuns) {
+    root.myonoUnsavedRuns = true;
     doc.addEventListener('htmx:afterSwap', function () { showUnsavedRuns(doc); });
     root.addEventListener('pageshow', function (event) {
       if (event.persisted) {

@@ -251,7 +251,7 @@ class TheAgendaWeekIsBrowsableTest {
         assertThat(blocco)
                 .as("il pointerdown parte dalla griglia, il resto del gesto dal documento")
                 .contains("week.addEventListener('pointerdown'")
-                // Sul documento attraverso hybrxPagina (01/10), che li toglie quando la pagina cambia
+                // Sul documento attraverso myonoPagina (01/10), che li toglie quando la pagina cambia
                 // senza ricaricare: il documento resta, la griglia no.
                 .contains("pagina.ascolta(document, 'pointermove'")
                 .contains("pagina.ascolta(document, 'pointerup'")

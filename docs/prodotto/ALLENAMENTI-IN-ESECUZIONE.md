@@ -208,13 +208,13 @@ Deciso da Luca il 10/10, dopo lo scan del lotto 1, alle domande (`docs/DECISIONI
 
 ### Come funziona
 
-- **La vibrazione** passa da `window.hybrxVibra(volte)` in `app.js`: nell'app, su iPhone e dal 02/11 anche su Android, il
+- **La vibrazione** passa da `window.myonoVibra(volte)` in `app.js`: nell'app, su iPhone e dal 02/11 anche su Android, il
   comando `haptic` del plugin di casa (stile da un elenco chiuso, solo per la pagina fidata; un'app di prima rifiuta, e
   Android ricade su `navigator.vibrate`); nel browser di Android `navigator.vibrate` con il suo ritmo (l'app dichiara
   `VIBRATE`), nel browser dell'iPhone il tic dell'interruttore, che scatta solo dentro a un gesto. PAUSA e RIPRENDI
   portano `data-haptic-own`, e il tic di casa li salta. Dal 02/11 vibra cosi' anche la fine del recupero della scheda.
 - **Lo schermo resta acceso per tutta la scheda in esecuzione** (02/11, Luca: *«deve rimanere acceso sempre durante la scheda
-  di esecuzione, non solo nel riposo»*): finche' la pagina ha la testata di una seduta che corre, `hybrxSchermoAcceso(true)`
+  di esecuzione, non solo nel riposo»*): finche' la pagina ha la testata di una seduta che corre, `myonoSchermoAcceso(true)`
   (nell'app il pezzo nativo, nel browser il Wake Lock, richiesto di nuovo quando la pagina torna davanti).
 - **La riga della home** la scrive `run.js`, caricato anche sulla home (una volta per documento, `SCRIPT_NOTI`; la parte
   che chiede la posizione parte solo sulla pagina della corsa). L'impronta dell'atleta sta dentro al contenuto della pagina,
@@ -288,7 +288,7 @@ il passo arancione e la distanza azzurra); le decisioni in `docs/DECISIONI.md` 2
 - **Da fermi niente metri** (12/10, anche nella corsa libera): quando la velocità che il telefono misura da sé (`coords.speed`)
   è sotto la soglia dello sport, il GPS non conta tratti, la cifra della distanza non avanza e il passo sparisce. Senza quella
   velocità resta il filtro di prima (la precisione del punto).
-- **Lo script** è `intervals.js`, sopra il nucleo di `run.js` (`window.hybrxRunCore`: il filtro del GPS, la finestra del
+- **Lo script** è `intervals.js`, sopra il nucleo di `run.js` (`window.myonoRunCore`: il filtro del GPS, la finestra del
   passo, la cifra di 10 in 10, lo schermo acceso, il gettone), una copia sola di ognuno. Le fasi sono funzioni pure, provate
   da `mobile/tests/intervals.test.mjs`. La copia sul telefono sta in `hybrx.ripetute`, con l'impronta della scheda; una copia
   ferma da più di un minuto si chiude dove il telefono l'ha vista l'ultima volta (le ripetute non hanno pausa), e una copia

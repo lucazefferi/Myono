@@ -244,7 +244,7 @@ class AScheduleOfEverySportTest {
         Map<String, Object> gymModel = new HashMap<>();
         assertThat(new GymPages.Server().newPlan("STRENGTH", gymModel)).isEqualTo("plan/new");
         String gym = TemplatePages.main("plan/new", gymModel);
-        assertThat(gym).contains("value=\"own\"").contains("value=\"hybrx\"").contains("value=\"photo\"")
+        assertThat(gym).contains("value=\"own\"").contains("value=\"coach\"").contains("value=\"photo\"")
                 .doesNotContain("is-soon").contains("action=\"/plans/import\"")
                 .as("«Indietro», in cima e in fondo al passo, torna alla scelta sulla palestra (24/10)")
                 .contains("class=\"back-link\" href=\"/allenamento?sport=STRENGTH\"")
@@ -264,7 +264,7 @@ class AScheduleOfEverySportTest {
         String form = TemplatePages.element(run, "class=\"plan-create-wizard\"");
         assertThat(form).contains("action=\"/plans/new/blocks\"").contains("method=\"post\"")
                 .contains("<input type=\"hidden\" name=\"sport\" value=\"RUNNING\">")
-                .contains("value=\"own\"").contains("value=\"photo\"").doesNotContain("value=\"hybrx\"")
+                .contains("value=\"own\"").contains("value=\"photo\"").doesNotContain("value=\"coach\"")
                 .contains("Me la scrive Myono").contains("A breve").contains("aria-disabled=\"true\"")
                 .contains("href=\"/allenamento?sport=RUNNING\"");
         assertThat(TemplatePages.element(run, "id=\"foto\"")).contains("action=\"/plans/import/blocks\"")

@@ -59,7 +59,7 @@ lo porta manda il modulo intero senza controllarlo: uscendo dalle ripetizioni de
 `hx-trigger` di un modulo che si valida lo porta. E quando la validazione ferma, htmx manda
 `htmx:validation:failed` **una volta per ogni campo sbagliato** e `htmx:validation:halted` **una volta**,
 sul campo che parte, con l'elenco: chi deve dire tutte le frasi ascolta il secondo
-(`hybrxShowEveryInvalid`), perché la frase di casa svuota il modulo a ogni chiamata.
+(`myonoShowEveryInvalid`), perché la frase di casa svuota il modulo a ogni chiamata.
 
 **L'uscita da un campo e il tocco sul bottone accanto partono insieme.** Il dito sulla spunta toglie il
 fuoco al campo: `blur` e `click` sono due richieste nello stesso millisecondo, e il server non sa quale e'
@@ -78,7 +78,7 @@ l'ha tenuta - in un posto vuoto, mai sopra a quello scritto dopo (`rimettiLaDoma
 **Uno `stopPropagation` in cattura non ferma gli altri ascolti dello stesso nodo.** La validazione ferma
 l'invio sul documento, in cattura; il recupero del tracker ascoltava lo stesso invio sullo stesso
 documento e partiva sopra a una spunta rifiutata (26/09). Chi reagisce a un invio chiede
-`window.hybrxRefuses(form, submitter)`, la domanda di casa, e non se lo ricalcola.
+`window.myonoRefuses(form, submitter)`, la domanda di casa, e non se lo ricalcola.
 
 **`hidden` perdeva contro qualunque `display` scritto in un foglio di stile.** L'attributo vale
 `display: none` dal foglio dell'user agent, quindi una classe con `display: flex` lo vinceva e
@@ -152,7 +152,7 @@ next confirmation, somewhere else entirely, asks about deleting an account and o
 Renders, so nothing goes red. `DeleteAPlanAsksFirstTest` guards the restore. **`data-confirm-go="true"`** makes the «sì»
 filled in the accent instead of red, for a confirmation that removes nothing («Inizia oggi», 06/11); the same branch puts the red
 back at every opening. **And it does not open on a form
-the validation stops**: it asks `window.hybrxRefuses` first. With the password empty it asked «Sei sicuro…? Non si
+the validation stops**: it asks `window.myonoRefuses` first. With the password empty it asked «Sei sicuro…? Non si
 può annullare» above «Compila questo campo.», and a «sì» sent nothing (taglio 9, `ConfirmDialogTest`).
 
 **`html { scroll-behavior: smooth }` turns every programmatic `scrollTo` into an animation.** A page
@@ -228,7 +228,7 @@ nuovo (`saluto-onda-pink-accesa.svg`) e il foglio di stile punta al nuovo; il ve
 
 **Una pagina preparata in sottofondo non deve fare niente che solo il guardarla fa** (06/11): lo script chiede le altre due pagine
 della barra a telefono fermo, e la chat chiesta così segnava visti i messaggi del coach, e il pallino del fumetto si spegneva pochi
-secondi dopo l'apertura della Home. La preparazione manda `X-Hybrx-Ahead`, e il server non fa lì quello che vale solo per chi
+secondi dopo l'apertura della Home. La preparazione manda `X-Myono-Ahead`, e il server non fa lì quello che vale solo per chi
 guarda; quando la pagina preparata si mostra, lo script lo dice (`/chat/vista`) e butta le altre pagine pronte.
 
 **Ogni pagina intera arriva con la transizione fra documenti** (08/11): `@view-transition { navigation: auto; }` in cima ad
@@ -238,12 +238,12 @@ transizione, senza un errore. Non toglie un ricaricamento: per quello c'è lo sc
 
 **Home, Calendario e Chat cambiano senza ricaricare la pagina (01/10), quindi un modulo di `app.js` non vede il caricamento una volta
 sola.** La pagina nuova sostituisce il `<main>` e basta. Un modulo che prepara il contenuto (cerca un elemento all'avvio, ci appende
-un ascolto sul documento, accende un intervallo) si registra in `hybrxPagina` - `quando(inizia)`, ascolti con `pagina.ascolta`,
+un ascolto sul documento, accende un intervallo) si registra in `myonoPagina` - `quando(inizia)`, ascolti con `pagina.ascolta`,
 intervalli con `pagina.ogni` - e si chiama da solo al caricamento; o cerca gli elementi quando gli servono, o si riaggancia a
 `htmx:afterSwap`, che arriva anche sul `<main>` nuovo. Altrimenti resta legato alla pagina di prima: la barra «Salva» del calendario
 avrebbe acceso `has-save-float` sulla chat al primo tasto premuto. **E uno script nuovo dentro a una delle tre pagine** va in `SCRIPT_NOTI` e deve sapersi
 caricare una volta sola (`story.js`), e se si aggancia a un elemento della pagina rifarsi su quello nuovo (`health-sync.js`,
-`window.hybrxHealthSync`, che lo scambio richiama), o la sua pagina si carica intera (`TheBarPagesArriveWithoutReloadingTest`).
+`window.myonoHealthSync`, che lo scambio richiama), o la sua pagina si carica intera (`TheBarPagesArriveWithoutReloadingTest`).
 Fino al 04/11 la Home dell'app si caricava intera così, e ogni tocco della barra era una pagina nera (DECISIONI 2026-11-04 (28)).
 **Dal 09/11 le tre arrivano così da ogni pagina con la barra**, non solo fra loro (Alimentazione→Home era una pagina intera), e
 **i moduli partono dopo il primo disegno** (`dopoIlDisegno`): un modulo non può contare di girare prima che la pagina nuova si veda,
@@ -369,7 +369,7 @@ nella pila e nella storia, e «Indietro» torna al padre comune.
 `data-countup="thousands"` («2.134», rimette il separatore che trova) o `data-countup="hm"` («5h 24m»). Senza la forma
 dichiarata un numero con le migliaia resta fermo: lo script non indovina la lingua che il server sa.
 
-**Lo schermo acceso passa da `window.hybrxSchermoAcceso(acceso, quandoNonSiPuo)`** (app.js, 23/10): nell'app `keepScreenOn`
+**Lo schermo acceso passa da `window.myonoSchermoAcceso(acceso, quandoNonSiPuo)`** (app.js, 23/10): nell'app `keepScreenOn`
 del pezzo nativo, nel browser il Wake Lock. La usano la corsa dal vivo (`run.js`) e il microfono mentre ascolta; una pagina
 nuova che non deve spegnersi la chiama, e la lascia quando ha finito (`TheMicTakesYouToTheChatTest`).
 
@@ -378,21 +378,21 @@ tiene il microfono, e su iPhone la musica delle altre app resta ferma - *«il mi
 dal tasto rapido delle cuffiette»*. Ogni modulo che detta ha una chiusura sola con `abort` (`smetti` per la chat, `chiudi` per la
 casella del pasto), e la chiamano il modulo della sua casella mandato (`submit` in cattura, prima di htmx), la pagina nascosta e
 la pagina che cambia. **Il secondo tocco e il microfono dimenticato** (cinque secondi senza un risultato nuovo,
-`window.hybrxSilenzio`, `SILENZIO_MS`; non col dito giù) passano invece da `ferma`, con `stop`: le ultime parole arrivano nella
+`window.myonoSilenzio`, `SILENZIO_MS`; non col dito giù) passano invece da `ferma`, con `stop`: le ultime parole arrivano nella
 casella, il microfono si libera, e **non parte niente** - aspetta la freccia. **Il dito sul microfono è una regola sola per i due**
-(`window.hybrxDito`, 02/11, (37): *«il microfono deve funzionare esattamente come funziona in questa chat»*): toccato ascolta e
+(`window.myonoDito`, 02/11, (37): *«il microfono deve funzionare esattamente come funziona in questa chat»*): toccato ascolta e
 continua da solo, tenuto più di `TIENI_MS` ascolta finché è giù e alzato manda, spostato via lascia perdere; il click dopo il dito si
 mangia. E un secondo giro **aggiunge** a quello che c'è nella casella, non lo scrive sopra. Un campo nuovo che si detta passa da lì,
 e il suo microfono ha `touch-action: none`, o un dito che si muove di un pelo annulla la dettatura tenuta. **E un ascolto
 comincia solo dentro a un tocco, nella pagina dove sta il dito**: nessuna pagina accende il microfono da sola quando
 arriva - la chat ricaricata con `?detta=1` lo faceva,
 e su iPhone il tocco fuori dalla Home *«annulla totalmente la cattura e la trascrizione audio»* (Luca, 02/11). La chat
-arriva senza ricaricare da ogni pagina con il guscio (`hybrxVersoLaChat`), così la sessione aperta dal tocco resta viva
+arriva senza ricaricare da ogni pagina con il guscio (`myonoVersoLaChat`), così la sessione aperta dal tocco resta viva
 (`EveryWayOutLetsGoOfTheMicTest`, DECISIONI 2026-11-02 (30), (33) e (37)).
 
 **Quello che si apre si fa vedere fino in fondo, e lo fa un modulo solo di `app.js`** (19/10, DECISIONI 2026-10-19 (2)): un
 `<details>` aperto o un elemento che perde `hidden` dopo un tocco, solo se il fondo esce da sotto, nella pagina o nel corpo di
 un foglio. Chi scopre qualcosa con `hidden` è coperto; **con una classe no**, e non va inseguito con uno `scrollIntoView` suo.
-Un ascolto che chiude le altre pieghe quando una si apre passa da `window.hybrxTieniFermo(aperta, chiudi)`, o il sommario
+Un ascolto che chiude le altre pieghe quando una si apre passa da `window.myonoTieniFermo(aperta, chiudi)`, o il sommario
 toccato scappa sotto al dito; e la carta intorno conta solo se ci sta tutta, perché una carta che contiene un modulo intero
 mandava la pagina alla sua cima.

@@ -8,14 +8,14 @@
  * caricamento.
  *
  * Un modulo che lavora sul contenuto di una pagina si registra qui con `quando(inizia)`, e chiama
- * `inizia(document, hybrxPagina)` da solo al caricamento come ha sempre fatto. Quando arriva una
+ * `inizia(document, myonoPagina)` da solo al caricamento come ha sempre fatto. Quando arriva una
  * pagina nuova, `avvia(radice)` toglie prima tutto quello che la pagina di prima aveva acceso con
  * `ascolta` e `ogni` - un ascoltatore sul documento che parla di un elemento ormai buttato via e' un
  * difetto che non si vede - e poi richiama ogni `inizia` sul contenuto nuovo. Un modulo che ascolta
  * solo sul documento e cerca gli elementi quando gli servono, o che si riaggancia gia' a
  * `htmx:afterSwap`, non ha bisogno di registrarsi.
  * ------------------------------------------------------------------------- */
-window.hybrxPagina = (function () {
+window.myonoPagina = (function () {
   "use strict";
 
   var inizi = [];
@@ -58,9 +58,9 @@ window.hybrxPagina = (function () {
  * il microfono: «se io parlo molto a lungo e non tocco il telefono, interviene il blocco schermo, il telefono si blocca e
  * si interrompe il messaggio». Nell'app il pezzo nativo (keepScreenOn: la WebView di Android non ha il Wake Lock, quella
  * di iPhone solo da iOS 18.4); nel browser il Wake Lock, che il browser toglie da solo quando la pagina va dietro.
- * hybrxSchermoAcceso(true|false, quandoNonSiPuo): quandoNonSiPuo si chiama se lo schermo puo' spegnersi lo stesso.
+ * myonoSchermoAcceso(true|false, quandoNonSiPuo): quandoNonSiPuo si chiama se lo schermo puo' spegnersi lo stesso.
  * ------------------------------------------------------------------------- */
-window.hybrxSchermoAcceso = (function () {
+window.myonoSchermoAcceso = (function () {
   "use strict";
   var blocco = null;
 
@@ -347,7 +347,7 @@ window.hybrxSchermoAcceso = (function () {
     apriQuelloMarcato();
   }
   // E su ogni pagina che arriva senza ricaricare: il foglio segnato e' nel contenuto nuovo.
-  window.hybrxPagina.quando(apriQuelloMarcato);
+  window.myonoPagina.quando(apriQuelloMarcato);
 
   /*
    * Le discipline del foglio «Aggiungi una scheda a un giorno» (24/10, come «Scegli la scheda»): la pastiglia toccata
@@ -388,7 +388,7 @@ window.hybrxSchermoAcceso = (function () {
     // non e' stato toccato e' peggio di non dire niente.
     var premuto = event.submitter;
     // Un modulo che la validazione sta per fermare non sta salvando niente.
-    if (window.hybrxRefuses && window.hybrxRefuses(form, premuto)) return;
+    if (window.myonoRefuses && window.myonoRefuses(form, premuto)) return;
     // Un bottone che manda lo stesso modulo del salva, senza esserlo (data-sheet-save-proxy: la freccia nella casella di
     // «Riorganizza la settimana», 04/11), fa cambiare parola al salva: il bottone colorato resta uno, e dice «Leggo…».
     if (premuto && premuto.matches && !premuto.matches('[data-sheet-save]')
@@ -608,7 +608,7 @@ window.hybrxSchermoAcceso = (function () {
 (function () {
   "use strict";
 
-  window.hybrxLift = function (element, dy, listBox, startBox) {
+  window.myonoLift = function (element, dy, listBox, startBox) {
     var lowest = listBox.top - startBox.top;
     var highest = listBox.bottom - startBox.bottom;
     element.style.transform =
@@ -1111,9 +1111,9 @@ window.hybrxSchermoAcceso = (function () {
  * non abort, cosi' le ultime parole arrivano ancora nella casella; il microfono del telefono si libera, e quello che si
  * e' capito resta li' e aspetta la freccia - non parte niente (Luca, 02/11: «dopo 5 secondi di silenzio totale [...] viene
  * trascritta e attende l'invio»). Non conta col dito giu' sul microfono: chi tiene premuto non ha dimenticato niente.
- * hybrxSilenzio(ferma) da' { ancora, basta }: ancora() riparte da capo, basta() non chiude piu'.
+ * myonoSilenzio(ferma) da' { ancora, basta }: ancora() riparte da capo, basta() non chiude piu'.
  * ------------------------------------------------------------------------- */
-window.hybrxSilenzio = (function () {
+window.myonoSilenzio = (function () {
   "use strict";
   var SILENZIO_MS = 5000;
   return function (chiudi) {
@@ -1142,7 +1142,7 @@ window.hybrxSilenzio = (function () {
  * automatico l'invio della trascrizione. Se io schiaccio una volta parte la cattura e dopo 5 secondi di silenzio totale
  * parte e viene trascritta e attende l'invio. Oppure nel momento che lo schiaccio di nuovo smette di ascoltare e devo
  * mandare io l'invio. Monitor nutrizionale deve funzionare allo stesso identico modo». Due microfoni, una regola:
- * hybrxDito(selettore, { giu, tocco, tenuto, via }), con il bottone che il dito ha premuto.
+ * myonoDito(selettore, { giu, tocco, tenuto, via }), con il bottone che il dito ha premuto.
  *
  * - giu: il dito si posa. Chi detta comincia ad ascoltare qui, dentro al gesto: chi tiene premuto parla dal primo istante,
  *   e non si sa ancora se sara' un tocco.
@@ -1157,7 +1157,7 @@ window.hybrxSilenzio = (function () {
  * il suo secondo prima di cominciare (MICROFONO_MS), perche' li' il dito passa sopra al microfono per arrivare alle altre
  * due tessere; qui il dito e' gia' sul microfono.
  * ------------------------------------------------------------------------- */
-window.hybrxDito = (function () {
+window.myonoDito = (function () {
   "use strict";
   var TIENI_MS = 500;
   var MANGIA_MS = 600;
@@ -1214,7 +1214,7 @@ window.hybrxDito = (function () {
  * Luca, sulla piega «Registra un pasto» con la tastiera aperta: «Manca la possibilità di inserimento vocale qua».
  * Un bottone [data-dictate] dentro al contenitore del campo: si accende solo dove il browser sa trascrivere (nasce
  * hidden, e senza Web Speech API resta cosi'), e detta nella casella accanto finche' non lo si preme di nuovo, o finche'
- * il pasto non parte, la pagina non va dietro (chiudi, sotto) o nessuno parla per cinque secondi (hybrxSilenzio). Non
+ * il pasto non parte, la pagina non va dietro (chiudi, sotto) o nessuno parla per cinque secondi (myonoSilenzio). Non
  * manda niente: il pasto parte con la sua freccia, dopo averlo riletto - un'interazione col modello e' un costo, e una
  * parola capita male si corregge prima. Come la chat: il riconoscimento sta nel browser, al server arriva il testo.
  * ------------------------------------------------------------------------ */
@@ -1234,7 +1234,7 @@ window.hybrxDito = (function () {
     });
   }
   accendi();
-  window.hybrxPagina.quando(accendi);
+  window.myonoPagina.quando(accendi);
   document.body.addEventListener('htmx:afterSwap', accendi);
 
   let ascolto = null;  // la sessione in corso, una sola per pagina
@@ -1244,7 +1244,7 @@ window.hybrxDito = (function () {
   let tenuto = false;  // il dito e' giu' sul microfono: il silenzio non conta
   let mandaAllaFine = false; // tenuto e alzato: il pasto parte quando arrivano le ultime parole
   let premutoInAscolto = false; // il dito si e' posato su un microfono che ascoltava gia': e' il secondo tocco
-  const silenzio = window.hybrxSilenzio(ferma); // dimenticato acceso, si ferma da solo
+  const silenzio = window.myonoSilenzio(ferma); // dimenticato acceso, si ferma da solo
 
   function spegni() {
     silenzio.basta();
@@ -1366,7 +1366,7 @@ window.hybrxDito = (function () {
     }
   }
 
-  window.hybrxDito('button[data-dictate]', {
+  window.myonoDito('button[data-dictate]', {
     giu: (bottone) => {
       premutoInAscolto = !!ascolto;
       if (!ascolto) {
@@ -1409,7 +1409,7 @@ window.hybrxDito = (function () {
     }
   });
   // Una pagina che cambia sotto chiude l'ascolto: la casella a cui scriveva non c'e' piu'.
-  window.hybrxPagina.quando(chiudi);
+  window.myonoPagina.quando(chiudi);
   /*
    * Il pasto mandato chiude l'ascolto (Luca, 02/11, dall'app su iPhone: «Se io schiaccio il tasto invia, viene inviata la
    * trascrizione di ciò che ho detto, ma il microfono rimane attivo e rimane l'icona di microfono attivo»). L'ascolto si
@@ -1456,11 +1456,11 @@ window.hybrxDito = (function () {
   // Il gesto sul «+» in corso (sotto): finche' il dito e' giu' la barra non si chiude da sola - la dettatura annullata
   // spostando il dito la chiudeva sotto al dito, e le altre due tessere non si potevano piu' scegliere (Luca, 02/11).
   let gesto = null;       // { id, inizio, eraAperta, scelta, mossa, attesa, parla }
-  // Ogni apertura e chiusura lo dice alla campana, che con la barra aperta sta sotto il «+» (06/11, hybrxOnda.barra): quelle
+  // Ogni apertura e chiusura lo dice alla campana, che con la barra aperta sta sotto il «+» (06/11, myonoOnda.barra): quelle
   // dello script passano da qui, il tocco sulla <label> dal `change`. Una casella cambiata dallo script non manda `change`.
   function avvisaLaCampana() {
-    if (window.hybrxOnda && window.hybrxOnda.barra) {
-      window.hybrxOnda.barra();
+    if (window.myonoOnda && window.myonoOnda.barra) {
+      window.myonoOnda.barra();
     }
   }
   function metti(aperta) {
@@ -1478,7 +1478,7 @@ window.hybrxDito = (function () {
     }
     metti(false);
   }
-  // Dal 02/11 il microfono comincia al dito giu' (hybrxDito), e la chat puo' arrivare prima del click: si guarda anche li'.
+  // Dal 02/11 il microfono comincia al dito giu' (myonoDito), e la chat puo' arrivare prima del click: si guarda anche li'.
   ['pointerdown', 'click'].forEach((tipo) => document.addEventListener(tipo, (event) => {
     if (event.target instanceof Element && event.target.closest('#mic-button')) {
       versoLaChat = true;
@@ -1499,7 +1499,7 @@ window.hybrxDito = (function () {
       chiudi();
     }
   });
-  window.hybrxPagina.quando(() => chiudi(true));
+  window.myonoPagina.quando(() => chiudi(true));
   // Finito di ascoltare (mandata la domanda, o fermato), la barra non serve piu'.
   const mic = microfono();
   if (mic && 'MutationObserver' in window) {
@@ -1531,10 +1531,10 @@ window.hybrxDito = (function () {
    * - Il dito sul «+» apre la seconda barra subito. Finche' resta giu' la pagina non scorre: il «+» ha touch-action: none
    *   (app.css), quindi il browser non prende il gesto per se', e il dito e' catturato dal «+» (setPointerCapture).
    * - Dove sta il dito lo dice elementFromPoint: la tessera sotto si ingrandisce (`is-chosen`, 1,5 in app.css) con un tic
-   *   (hybrxTic).
+   *   (myonoTic).
    * - Alzato su una tessera, la tessera si tocca (click). Il microfono no: si tiene premuto per parlare - comincia ad
    *   ascoltare dopo mezzo secondo di dito fermo (MICROFONO_MS: passandoci sopra partiva; un secondo fino al 06/11), alzato li' manda, spostato via
-   *   lascia perdere (hybrxMicrofono), e le altre due si possono ancora scegliere: finche' il dito e' giu' la barra non si
+   *   lascia perdere (myonoMicrofono), e le altre due si possono ancora scegliere: finche' il dito e' giu' la barra non si
    *   chiude da sola (chiudi guarda il gesto). Dove la dettatura non c'e' (Firefox), il microfono e' un collegamento alla
    *   chat come le altre tessere.
    * - Alzato altrove si chiude. Alzato sul «+» senza aver scelto niente e presto (TOCCO_MS) e' il tocco veloce di
@@ -1555,7 +1555,7 @@ window.hybrxDito = (function () {
   let mangiaClick = 0;    // fino a quando il click sulla <label> va mangiato
   if (piu && barra) {
     const tessere = () => barra.querySelectorAll(':scope > .mic-fab');
-    const dettatura = () => window.hybrxMicrofono && document.getElementById('mic-button');
+    const dettatura = () => window.myonoMicrofono && document.getElementById('mic-button');
 
     function scegli(tessera) {
       if (!gesto || gesto.scelta === tessera) {
@@ -1568,7 +1568,7 @@ window.hybrxDito = (function () {
           window.clearTimeout(gesto.attesa);
           if (gesto.parla) {
             gesto.parla = false;
-            window.hybrxMicrofono.lascia();
+            window.myonoMicrofono.lascia();
           }
         }
       }
@@ -1578,8 +1578,8 @@ window.hybrxDito = (function () {
       }
       gesto.mossa = true;
       tessera.classList.add('is-chosen');
-      if (typeof window.hybrxTic === 'function') {
-        window.hybrxTic();
+      if (typeof window.myonoTic === 'function') {
+        window.myonoTic();
       }
       if (mic && tessera === mic) {
         const questo = gesto;
@@ -1589,9 +1589,9 @@ window.hybrxDito = (function () {
           }
           questo.parla = true;
           versoLaChat = true;
-          window.hybrxMicrofono.parla();
-          if (typeof window.hybrxTic === 'function') {
-            window.hybrxTic();
+          window.myonoMicrofono.parla();
+          if (typeof window.myonoTic === 'function') {
+            window.myonoTic();
           }
         }, MICROFONO_MS);
       }
@@ -1631,8 +1631,8 @@ window.hybrxDito = (function () {
 
     /* Il tic del dito, dove il click che arriva non e' quello del dito (sintetico, o mangiato). */
     function tic() {
-      if (typeof window.hybrxTic === 'function') {
-        window.hybrxTic();
+      if (typeof window.myonoTic === 'function') {
+        window.myonoTic();
       }
     }
 
@@ -1646,39 +1646,39 @@ window.hybrxDito = (function () {
       gesto.icona = icona;
       if (icona) {
         icona.classList.add('is-chosen');
-        if (typeof window.hybrxTic === 'function') {
-          window.hybrxTic();
+        if (typeof window.myonoTic === 'function') {
+          window.myonoTic();
         }
       }
     }
 
     /*
-     * La campana segue il dito (04/11, il modulo «Il filo della barra in basso», hybrxOnda.dito): sotto il dito sulla barra,
+     * La campana segue il dito (04/11, il modulo «Il filo della barra in basso», myonoOnda.dito): sotto il dito sulla barra,
      * ferma e allargata sull'icona che il dito ha scelto. Sul «+», e salendo alle tessere che ha aperto, sta centrata sotto il
-     * «+» (hybrxOnda.sotto; non e' una pagina, non si allarga): fino al 05/11 seguiva la x del dito sul «+» e poi restava li',
+     * «+» (myonoOnda.sotto; non e' una pagina, non si allarga): fino al 05/11 seguiva la x del dito sul «+» e poi restava li',
      * fino a 22 punti fuori centro col dito vero - Luca: «la barra deve sempre centrarsi bene su icona +». Fuori dalla
-     * barra, partito da un'icona e con le tessere chiuse, fa l'elastico (hybrxOnda.tira); sopra la barra altrimenti resta dov'era.
+     * barra, partito da un'icona e con le tessere chiuse, fa l'elastico (myonoOnda.tira); sopra la barra altrimenti resta dov'era.
      */
     function campana(event, qui) {
-      if (!window.hybrxOnda || !window.hybrxOnda.dito) {
+      if (!window.myonoOnda || !window.myonoOnda.dito) {
         return;
       }
       // Sul «+», e salendo alle tessere che ha aperto: centrata sotto il «+» (05/11).
       if (qui.piu || (casella.checked && (qui.tessera || qui.sopra))) {
-        window.hybrxOnda.sotto(piu);
+        window.myonoOnda.sotto(piu);
         return;
       }
       // Fuori dalla barra, partito da un'icona e con le tre tessere chiuse: la campana resta alzata e la cima punta il dito
       // (la campana elastico, 04/11).
       if (!qui.tessera && !qui.icona && gesto && !gesto.daPiu && !casella.checked
-          && window.hybrxOnda.tira && fuoriDallaBarra(event)) {
-        window.hybrxOnda.tira(event.clientX, event.clientY);
+          && window.myonoOnda.tira && fuoriDallaBarra(event)) {
+        window.myonoOnda.tira(event.clientX, event.clientY);
         return;
       }
       if (qui.tessera || qui.sopra) {
         return;
       }
-      window.hybrxOnda.dito(event.clientX, qui.icona || null);
+      window.myonoOnda.dito(event.clientX, qui.icona || null);
     }
 
     function fuoriDallaBarra(event) {
@@ -1710,8 +1710,8 @@ window.hybrxDito = (function () {
         if (!casella.checked) {
           metti(true);
           gesto.aperta = true;
-          if (typeof window.hybrxTic === 'function') {
-            window.hybrxTic();
+          if (typeof window.myonoTic === 'function') {
+            window.myonoTic();
           }
         }
         gesto.suPiu = true;
@@ -1751,7 +1751,7 @@ window.hybrxDito = (function () {
         campana(event, { piu: true });
       } else {
         // Un'icona sale, e la campana con lei, solo col dito tenuto (TOCCO_MS): un tocco veloce la lascia ferma, e la pagina
-        // nuova arriva con la campana che scorre (hybrxOnda.vai).
+        // nuova arriva con la campana che scorre (myonoOnda.vai).
         gesto.alzata = false;
         const id = event.pointerId;
         const x = event.clientX;
@@ -1802,16 +1802,16 @@ window.hybrxDito = (function () {
       gesto = null;
       mangiaClick = Date.now() + MANGIA_MS;
       // La campana torna sotto la pagina in cui si e', o resta sotto il «+» se la barra resta aperta (metti); se il rilascio
-      // apre un'altra pagina, la porta li' hybrxOnda.vai.
-      if (window.hybrxOnda && window.hybrxOnda.lascia) {
-        window.hybrxOnda.lascia();
+      // apre un'altra pagina, la porta li' myonoOnda.vai.
+      if (window.myonoOnda && window.myonoOnda.lascia) {
+        window.myonoOnda.lascia();
       }
       tessere().forEach((t) => t.classList.remove('is-chosen'));
       icone().forEach((i) => i.classList.remove('is-chosen'));
       const mic = dettatura();
       if (tessera && mic && tessera === mic) {
         if (g.parla) {
-          window.hybrxMicrofono.manda();
+          window.myonoMicrofono.manda();
           return; // la barra si chiude da se' quando smette di ascoltare
         }
         // Alzato prima del secondo: non ha detto niente, e la barra si chiude.
@@ -1922,7 +1922,7 @@ window.hybrxDito = (function () {
    *
    * "Quando premo microfono deve iniziare a registrare e trascrivere in tempo reale, dopodiche'
    * l'icona del microfono deve diventare l'icona con la freccia dell'invio e premendo di nuovo deve
-   * inviare la domanda." La freccia e l'invio al secondo tocco non ci sono piu' dal 02/11 (hybrxDito):
+   * inviare la domanda." La freccia e l'invio al secondo tocco non ci sono piu' dal 02/11 (myonoDito):
    * ritoccato smette e aspetta la freccia della chat, e manda solo il dito tenuto e alzato.
    *
    * Erano tutte e due spente. Senza interimResults il testo compariva tutto insieme alla fine, che
@@ -1950,7 +1950,7 @@ window.hybrxDito = (function () {
   let riprese = 0;       // quante volte il browser ha chiuso da solo e siamo ripartiti
   let tenuto = false;    // il dito e' giu' (sul microfono, o sul «+» con parla): finche' e' giu', non e' dimenticato
   let premutoInAscolto = false; // il dito si e' posato su un microfono che ascoltava gia': e' il secondo tocco
-  const silenzio = window.hybrxSilenzio(ferma); // dimenticato acceso, si ferma da solo
+  const silenzio = window.myonoSilenzio(ferma); // dimenticato acceso, si ferma da solo
 
   // The upgrade, in three lines: it announces itself as a button, says "dictate" instead of
   // "ask the coach", and from here on the click dictates rather than following the href. The
@@ -1974,7 +1974,7 @@ window.hybrxDito = (function () {
     }
   }
   comando();
-  window.hybrxPagina.quando(function () {
+  window.myonoPagina.quando(function () {
     // Arrivati alla chat mentre si parla (il microfono premuto sulla home): si continua, e quello che si e' gia'
     // capito compare nel campo. Su qualunque altra pagina la dettatura si chiude.
     if (dettando && campo()) {
@@ -2006,7 +2006,7 @@ window.hybrxDito = (function () {
   }
 
   /*
-   * Smette di ascoltare e aspetta la freccia della chat: il secondo tocco e il silenzio (hybrxSilenzio). Luca, 02/11:
+   * Smette di ascoltare e aspetta la freccia della chat: il secondo tocco e il silenzio (myonoSilenzio). Luca, 02/11:
    * «nel momento che lo schiaccio di nuovo smette di ascoltare e devo mandare io l'invio». stop e non abort: le ultime
    * parole arrivano ancora nella casella, e "end" spegne il segno e lascia il microfono del telefono. Non manda niente.
    */
@@ -2043,8 +2043,8 @@ window.hybrxDito = (function () {
 
   /** Lo schermo acceso mentre si ascolta, e spento quando si smette (23/10). */
   function schermo(acceso) {
-    if (typeof window.hybrxSchermoAcceso === 'function') {
-      window.hybrxSchermoAcceso(acceso);
+    if (typeof window.myonoSchermoAcceso === 'function') {
+      window.myonoSchermoAcceso(acceso);
     }
   }
 
@@ -2121,7 +2121,7 @@ window.hybrxDito = (function () {
   function avvia(conIlDito) {
     if (campo()) {
       ascolta(campo(), conIlDito);
-    } else if (typeof window.hybrxVersoLaChat === 'function' && window.hybrxVersoLaChat()) {
+    } else if (typeof window.myonoVersoLaChat === 'function' && window.myonoVersoLaChat()) {
       ascolta(null, conIlDito);
     } else {
       window.location.href = button.getAttribute('href');
@@ -2129,11 +2129,11 @@ window.hybrxDito = (function () {
   }
 
   /*
-   * Il dito sul microfono (02/11, hybrxDito): toccato comincia e continua da solo, ritoccato smette e aspetta la freccia
+   * Il dito sul microfono (02/11, myonoDito): toccato comincia e continua da solo, ritoccato smette e aspetta la freccia
    * (ferma), dimenticato si ferma dopo cinque secondi zitti; tenuto premuto ascolta finche' e' giu', e alzato manda
    * (manda, come il gesto sul «+»); spostato via prima di alzarlo lascia perdere.
    */
-  window.hybrxDito('#mic-button', {
+  window.myonoDito('#mic-button', {
     giu: () => {
       premutoInAscolto = dettando;
       if (!dettando) {
@@ -2152,17 +2152,17 @@ window.hybrxDito = (function () {
       if (premutoInAscolto) {
         ferma();
       } else {
-        window.hybrxMicrofono.manda();
+        window.myonoMicrofono.manda();
       }
     },
     via: () => {
       if (!premutoInAscolto) {
-        window.hybrxMicrofono.lascia();
+        window.myonoMicrofono.lascia();
       }
     }
   });
 
-  // Il click senza dito (Invio, Spazio, uno screen reader): un tocco. Quello del dito l'ha gia' mangiato hybrxDito.
+  // Il click senza dito (Invio, Spazio, uno screen reader): un tocco. Quello del dito l'ha gia' mangiato myonoDito.
   button.addEventListener('click', (event) => {
     event.preventDefault();
     if (dettando) {
@@ -2177,9 +2177,9 @@ window.hybrxDito = (function () {
    * «+» arriva sul microfono comincia ad ascoltare, come il primo tocco e per la stessa strada verso la chat, da ogni
    * pagina; alzato li' manda; spostato via lascia perdere, senza mandare niente. Finche' il dito e' giu' il silenzio non
    * lo chiude (ascolta, conIlDito). Lo usano il gesto della barra delle azioni, qui sopra nel file, e il dito tenuto sul
-   * microfono stesso (hybrxDito, qui sopra).
+   * microfono stesso (myonoDito, qui sopra).
    */
-  window.hybrxMicrofono = {
+  window.myonoMicrofono = {
     parla: function () {
       if (!dettando) {
         avvia(true);
@@ -2415,7 +2415,7 @@ window.hybrxDito = (function () {
     // Un modulo che la validazione ferma non si conferma: con la password vuota si apriva «Sei
     // sicuro…? Non si può annullare» sopra a «Compila questo campo.», e il «sì» non mandava niente
     // (verifiche del taglio 9, 27/09). La domanda di casa, e la parola alla validazione qui sotto.
-    if (window.hybrxRefuses && window.hybrxRefuses(form, button)) {
+    if (window.myonoRefuses && window.myonoRefuses(form, button)) {
       return;
     }
     event.preventDefault();
@@ -2508,7 +2508,7 @@ window.hybrxDito = (function () {
    * `formnovalidate` on the pressed button is honoured, as the browser would: the plan builder
    * relies on it, because its fields sit in closed folds where a refusal cannot even be shown.
    */
-  window.hybrxRefuses = function (form, submitter) {
+  window.myonoRefuses = function (form, submitter) {
     return form.noValidate && !(submitter && submitter.formNoValidate) && !form.checkValidity();
   };
 
@@ -2517,7 +2517,7 @@ window.hybrxDito = (function () {
    * passi delle date controlla un passo alla volta, prima di mostrare il successivo. Senza, avrebbe
    * usato reportValidity - la nuvoletta del browser, che questo blocco esiste per non mostrare.
    */
-  window.hybrxShowInvalid = function (field) {
+  window.myonoShowInvalid = function (field) {
     clear(field.form);
     show(field, messageFor(field));
   };
@@ -2527,15 +2527,15 @@ window.hybrxDito = (function () {
    * foglio a passi le toglie cambiando passo; con una copia sua di clear() sarebbe rimasto indietro
    * il giorno in cui clear cambia.
    */
-  window.hybrxClearInvalid = clear;
+  window.myonoClearInvalid = clear;
 
   /*
    * Una frase per ogni campo sbagliato, per chi sa da se' quali sono: l'uscita da un campo del
    * tracker, che htmx ferma con l'elenco degli errori di tutto il modulo (htmx:validation:halted,
-   * nel blocco dell'autosalvataggio). Chiamare hybrxShowInvalid per ognuno ne lasciava una sola,
+   * nel blocco dell'autosalvataggio). Chiamare myonoShowInvalid per ognuno ne lasciava una sola,
    * perche' ogni chiamata comincia svuotando il modulo.
    */
-  window.hybrxShowEveryInvalid = function (form, fields) {
+  window.myonoShowEveryInvalid = function (form, fields) {
     clear(form);
     fields.forEach(function (field) {
       show(field, messageFor(field));
@@ -2548,7 +2548,7 @@ window.hybrxDito = (function () {
       return;
     }
     clear(form);
-    if (!window.hybrxRefuses(form, event.submitter)) {
+    if (!window.myonoRefuses(form, event.submitter)) {
       return;
     }
     event.preventDefault();
@@ -2596,7 +2596,7 @@ window.hybrxDito = (function () {
     }
     // Only once the browser is actually submitting: a form stopped by validation
     // above would otherwise be left showing a spinner for a request nobody sent.
-    if (window.hybrxRefuses(form, event.submitter)) {
+    if (window.myonoRefuses(form, event.submitter)) {
       return;
     }
     var waiting = document.getElementById(form.getAttribute('data-waiting'));
@@ -2616,7 +2616,7 @@ window.hybrxDito = (function () {
     if (!button || !button.hasAttribute || !button.hasAttribute('data-waiting')) {
       return;
     }
-    if (window.hybrxRefuses(event.target, button)) {
+    if (window.myonoRefuses(event.target, button)) {
       return;
     }
     var waiting = document.getElementById(button.getAttribute('data-waiting'));
@@ -2639,7 +2639,7 @@ window.hybrxDito = (function () {
     if (!(form instanceof HTMLFormElement) || !form.hasAttribute('data-send-once')) {
       return;
     }
-    if (window.hybrxRefuses(form, event.submitter)) {
+    if (window.myonoRefuses(form, event.submitter)) {
       return;
     }
     if (form.dataset.sent === '1') {
@@ -2849,7 +2849,7 @@ window.hybrxDito = (function () {
       return;
     }
     var errors = (event.detail && event.detail.errors) || [];
-    window.hybrxShowEveryInvalid(field.form, errors.map(function (error) { return error.elt; }));
+    window.myonoShowEveryInvalid(field.form, errors.map(function (error) { return error.elt; }));
   });
 
   /*
@@ -3256,7 +3256,7 @@ window.hybrxDito = (function () {
   window.addEventListener('submit', function (event) {
     var form = event.target;
     var lavoro = form instanceof HTMLFormElement ? inCorso.get(form) : null;
-    if (!lavoro || (window.hybrxRefuses && window.hybrxRefuses(form, event.submitter))) {
+    if (!lavoro || (window.myonoRefuses && window.myonoRefuses(form, event.submitter))) {
       return;
     }
     event.preventDefault();
@@ -3285,7 +3285,7 @@ window.hybrxDito = (function () {
   window.addEventListener('submit', function (event) {
     var form = event.target;
     if (!(form instanceof HTMLFormElement) || !form.hasAttribute('data-photo-one-by-one')
-        || (window.hybrxRefuses && window.hybrxRefuses(form, event.submitter))) {
+        || (window.myonoRefuses && window.myonoRefuses(form, event.submitter))) {
       return;
     }
     var campo = form.querySelector('input[type="file"][name]');
@@ -3662,7 +3662,7 @@ window.hybrxDito = (function () {
 (function () {
   'use strict';
 
-  var CHIAVE = 'hybrx.dove';
+  var CHIAVE = 'myono.dove';
   var qui = window.location.pathname;
 
   function leggi() {
@@ -3852,7 +3852,7 @@ window.hybrxDito = (function () {
   window.addEventListener('pagehide', scrivi);
   // Una pagina arrivata senza ricaricare e' un indirizzo nuovo: da qui la posizione si scrive sotto di
   // lui, e quella da rimettere della pagina di prima non vale piu'.
-  window.hybrxPagina.quando(function () {
+  window.myonoPagina.quando(function () {
     qui = window.location.pathname;
     meta = null;
   });
@@ -3889,9 +3889,10 @@ window.hybrxDito = (function () {
       return;
     }
     fold.dataset.rememberBound = '1';
-    var key = 'hybrx.fold.' + fold.getAttribute('data-remember');
+    var key = 'myono.fold.' + fold.getAttribute('data-remember');
     try {
-      var saved = localStorage.getItem(key);
+      // «hybrx.fold.» fino al cambio di nome del 12/11: la scelta fatta prima vale ancora, finche' non se ne fa un'altra.
+      var saved = localStorage.getItem(key) || localStorage.getItem('hybrx.fold.' + fold.getAttribute('data-remember'));
       // Unless the server asked for it open on this visit (data-remember-open-now): the agenda's
       // week arriving with a session's panel chosen inside it, from the home or after a refusal. A
       // closed fold over the panel the athlete asked for shows nothing (checks of 26/09). The saved
@@ -4279,7 +4280,7 @@ window.hybrxDito = (function () {
     watch();
   });
   // Arrivando alla chat senza ricaricare: dallo stesso punto di un caricamento, il primo nuovo o il fondo.
-  window.hybrxPagina.quando(function () {
+  window.myonoPagina.quando(function () {
     if (thread()) {
       mossa = false;
       misura();
@@ -4372,7 +4373,7 @@ window.hybrxDito = (function () {
  * where an event bubbling up the DOM never passes the form at all.
  * ------------------------------------------------------------------------- */
 (function () {
-  // Una pagina alla volta (vedi hybrxPagina in cima): le barre sono quelle del contenuto che c'e' adesso,
+  // Una pagina alla volta (vedi myonoPagina in cima): le barre sono quelle del contenuto che c'e' adesso,
   // e gli ascoltatori sul documento se ne vanno con la pagina che le aveva.
   function inizia(radice, pagina) {
   var bars = document.querySelectorAll('.save-float[data-watch]');
@@ -4447,8 +4448,8 @@ window.hybrxDito = (function () {
     }
   });
   }
-  inizia(document, window.hybrxPagina);
-  window.hybrxPagina.quando(inizia);
+  inizia(document, window.myonoPagina);
+  window.myonoPagina.quando(inizia);
 })();
 
 
@@ -4470,7 +4471,7 @@ window.hybrxDito = (function () {
  * e l'apertura - che e' la funzione - tornerebbe a dipendere da uno script.
  * ------------------------------------------------------------------------- */
 (function () {
-  // Una pagina alla volta (vedi hybrxPagina in cima): si rifa' sul contenuto che arriva senza ricaricare.
+  // Una pagina alla volta (vedi myonoPagina in cima): si rifa' sul contenuto che arriva senza ricaricare.
   function inizia(radice, pagina) {
     var plans = document.querySelector('.week-plans');
     if (!plans) {
@@ -4498,8 +4499,8 @@ window.hybrxDito = (function () {
     // giorno programmato sta gia' in alto, e qui sotto si apre quello toccato.)
     show();
   }
-  inizia(document, window.hybrxPagina);
-  window.hybrxPagina.quando(inizia);
+  inizia(document, window.myonoPagina);
+  window.myonoPagina.quando(inizia);
 })();
 
 /* ---------------------------------------------------------------------------
@@ -4529,7 +4530,7 @@ window.hybrxDito = (function () {
  * il cerchio della settimana restava acceso sotto un altro pannello.
  * ------------------------------------------------------------------------- */
 (function () {
-  // Una pagina alla volta (vedi hybrxPagina in cima): si rifa' sul contenuto che arriva senza ricaricare.
+  // Una pagina alla volta (vedi myonoPagina in cima): si rifa' sul contenuto che arriva senza ricaricare.
   function inizia(radice, pagina) {
     var panels = document.querySelector('.agenda-panels');
     var week = document.querySelector('.agenda-week');
@@ -4563,8 +4564,8 @@ window.hybrxDito = (function () {
     // senza questa riga il cerchio resterebbe spento sotto un pannello aperto.
     show();
   }
-  inizia(document, window.hybrxPagina);
-  window.hybrxPagina.quando(inizia);
+  inizia(document, window.myonoPagina);
+  window.myonoPagina.quando(inizia);
 })();
 
 /* ---------------------------------------------------------------------------
@@ -4590,7 +4591,7 @@ window.hybrxDito = (function () {
  * touch at all, and this application is used on a phone.
  * ------------------------------------------------------------------------- */
 (function () {
-  // Una pagina alla volta (vedi hybrxPagina in cima): si rifa' sul contenuto che arriva senza ricaricare.
+  // Una pagina alla volta (vedi myonoPagina in cima): si rifa' sul contenuto che arriva senza ricaricare.
   function inizia(radice, pagina) {
     var week = document.querySelector('.agenda-week');
     if (!week) {
@@ -4835,8 +4836,8 @@ window.hybrxDito = (function () {
     });
 
   }
-  inizia(document, window.hybrxPagina);
-  window.hybrxPagina.quando(inizia);
+  inizia(document, window.myonoPagina);
+  window.myonoPagina.quando(inizia);
 })();
 
 /* ---------------------------------------------------------------------------
@@ -4901,7 +4902,7 @@ window.hybrxDito = (function () {
  *
  * Luca, 05/10, sulla vista con le frecce: «Il riordina non mi piace deve avere il solito simbolo per
  * trascinare», e poi, sulla libreria: «stessa logica e stile che c'e' qui». La presa, lo stesso
- * sollevamento (hybrxLift), lo stesso rilascio - sopra la meta' del vicino va prima, sotto va dopo - e
+ * sollevamento (myonoLift), lo stesso rilascio - sopra la meta' del vicino va prima, sotto va dopo - e
  * lo stesso patto: il rilascio non spedisce niente. Scopre la barra «Salva modifiche» con un evento
  * input da uno dei campi dell'ordine, che e' come la barra sa di quale modulo e' (il suo modulo
  * fuori dall'elenco, per attributo form). I campi nascosti stanno nelle righe e le seguono nel
@@ -4970,7 +4971,7 @@ window.hybrxDito = (function () {
     if (!dragging || event.pointerId !== pointerId) {
       return;
     }
-    window.hybrxLift(dragging, event.clientY - startY, listBox, startBox);
+    window.myonoLift(dragging, event.clientY - startY, listBox, startBox);
     highlight(rowUnder(event.clientX, event.clientY));
   });
 
@@ -5762,7 +5763,7 @@ window.hybrxDito = (function () {
       adatta(casella);
     }
   });
-  window.hybrxAdattaCasella = adatta;
+  window.myonoAdattaCasella = adatta;
 
   // Alla prima apertura e dopo ogni scambio: la domanda che arriva dalla home e' gia' scritta
   // dentro, e deve stare su due righe subito se ci vuole.
@@ -5786,7 +5787,7 @@ window.hybrxDito = (function () {
 */
 (function () {
   'use strict';
-  // Una pagina alla volta (vedi hybrxPagina in cima): si rifa' sul contenuto che arriva senza ricaricare.
+  // Una pagina alla volta (vedi myonoPagina in cima): si rifa' sul contenuto che arriva senza ricaricare.
   function inizia(radice, pagina) {
     var blocchi = document.querySelectorAll('[data-manual-entry]');
     if (!blocchi.length) return;
@@ -5813,8 +5814,8 @@ window.hybrxDito = (function () {
       aggiorna();
     });
   }
-  inizia(document, window.hybrxPagina);
-  window.hybrxPagina.quando(inizia);
+  inizia(document, window.myonoPagina);
+  window.myonoPagina.quando(inizia);
 })();
 
 /*
@@ -5852,15 +5853,15 @@ window.hybrxDito = (function () {
     // Le voci tolte restano da parte sulla tendina, e tornano se la disciplina cambia. Una scheda scelta di un altro
     // sport torna a «Nessuna»; il server lo rifiuta comunque (planned.error.planSport).
     modulo.querySelectorAll('select[name="planId"]').forEach(function (tendina) {
-      if (!tendina.hybrxSchede) {
-        tendina.hybrxSchede = Array.prototype.slice.call(tendina.querySelectorAll('option[data-sport]'));
+      if (!tendina.myonoSchede) {
+        tendina.myonoSchede = Array.prototype.slice.call(tendina.querySelectorAll('option[data-sport]'));
       }
       var scelta = tendina.value;
-      tendina.hybrxSchede.forEach(function (voce) {
+      tendina.myonoSchede.forEach(function (voce) {
         if (voce.parentNode) voce.parentNode.removeChild(voce);
       });
       var resta = false;
-      tendina.hybrxSchede.forEach(function (voce) {
+      tendina.myonoSchede.forEach(function (voce) {
         if (voce.getAttribute('data-sport') !== sport) return;
         tendina.appendChild(voce);
         if (voce.value === scelta) resta = true;
@@ -5880,7 +5881,7 @@ window.hybrxDito = (function () {
     }
   });
   inizia();
-  window.hybrxPagina.quando(inizia);
+  window.myonoPagina.quando(inizia);
   document.body.addEventListener('htmx:afterSwap', inizia);
 })();
 
@@ -5923,14 +5924,14 @@ window.hybrxDito = (function () {
 
   // Nessun contatore in pagina, nessun intervallo: questo script sta in fondo a un file che ogni
   // schermata carica, e un timer al secondo su tutte le altre sarebbe lavoro per niente.
-  // Una pagina alla volta (vedi hybrxPagina in cima): l'intervallo se ne va con la pagina che lo aveva.
+  // Una pagina alla volta (vedi myonoPagina in cima): l'intervallo se ne va con la pagina che lo aveva.
   function inizia(radice, pagina) {
     if (!document.querySelector('.session-counter')) return;
     aggiorna();
     pagina.ogni(aggiorna, 1000);
   }
-  inizia(document, window.hybrxPagina);
-  window.hybrxPagina.quando(inizia);
+  inizia(document, window.myonoPagina);
+  window.myonoPagina.quando(inizia);
 })();
 
 /*
@@ -6197,7 +6198,7 @@ window.hybrxDito = (function () {
  * e qui c'erano le regole per sapere quali tipi li avevano e il riepilogo del passo 3. Un evento
  * adesso si salva da solo (il programma nasce da «Nuovo piano»), e sono andati con i passi.
  *
- * LA VALIDAZIONE E' UN PASSO ALLA VOLTA, e con la segnalazione di casa (hybrxShowInvalid): la frase
+ * LA VALIDAZIONE E' UN PASSO ALLA VOLTA, e con la segnalazione di casa (myonoShowInvalid): la frase
  * sotto il campo, non la nuvoletta del browser. I comandi che inviano portano formNoValidate, messo da
  * qui e non nel markup: senza script il browser valida da se' e un campo obbligatorio resta
  * obbligatorio. Un campo sbagliato dentro «Altri dettagli» apre la piega prima di dirlo: in una piega
@@ -6303,7 +6304,7 @@ window.hybrxDito = (function () {
       if (typeof campo.checkValidity === 'function' && !campo.checkValidity()) {
         var piega = campo.closest('details');
         if (piega) piega.open = true;
-        if (typeof window.hybrxShowInvalid === 'function') window.hybrxShowInvalid(campo);
+        if (typeof window.myonoShowInvalid === 'function') window.myonoShowInvalid(campo);
         campo.focus();
         return false;
       }
@@ -6345,14 +6346,14 @@ window.hybrxDito = (function () {
         c.avanti.addEventListener('click', function () {
           var n = Number(form.dataset.eventAt) || 1;
           if (valido(form, n)) {
-            window.hybrxClearInvalid(form);
+            window.myonoClearInvalid(form);
             mostra(form, n + 1);
           }
         });
       }
       if (c.indietro) {
         c.indietro.addEventListener('click', function () {
-          window.hybrxClearInvalid(form);
+          window.myonoClearInvalid(form);
           mostra(form, (Number(form.dataset.eventAt) || 1) - 1);
         });
       }
@@ -6398,7 +6399,7 @@ window.hybrxDito = (function () {
     var foglio = document.getElementById(apre.getAttribute('data-sheet-open'));
     var form = foglio && foglio.querySelector('form[data-event-steps]');
     if (!form || foglio.open) return;
-    window.hybrxClearInvalid(form);
+    window.myonoClearInvalid(form);
     mostra(form, 1);
   }, true);
 
@@ -6609,7 +6610,7 @@ window.hybrxDito = (function () {
     exercise.dataset.planCreateAccordionReady = '1';
     exercise.addEventListener('toggle', function () {
       if (!exercise.open) return;
-      window.hybrxTieniFermo(exercise, function () {
+      window.myonoTieniFermo(exercise, function () {
         exerciseRows(form).forEach(function (other) {
           if (other !== exercise) other.open = false;
         });
@@ -6738,7 +6739,7 @@ window.hybrxDito = (function () {
   // appena successo, perche' i passi erano due e adesso sono tre.
   //
   // E dal 04/10 i passi dipendono dalla strada: il builder di Hybrx ha i giorni e l'obiettivo, che la
-  // scheda scritta a mano non ha (data-plan-create-only="hybrx"). Quindi un passo e' la sua posizione fra
+  // scheda scritta a mano non ha (data-plan-create-only="coach"). Quindi un passo e' la sua posizione fra
   // quelli della strada scelta, nell'ordine del markup, e non il numero scritto sull'attributo.
   function onTheWay(element, way) {
     var only = element.getAttribute('data-plan-create-only');
@@ -6834,7 +6835,7 @@ window.hybrxDito = (function () {
   }
 
   function showTheWay(form) {
-    var hybrx = form.querySelector('[data-plan-create-hybrx]');
+    var writerPanel = form.querySelector('[data-plan-create-myono]');
     var ownNav = form.querySelector('[data-plan-create-own-nav]');
     var progress = form.querySelector('[data-plan-create-progress]');
     // Il pannello della foto sta FUORI dal modulo - un <form> dentro a un <form> il browser lo butta
@@ -6844,7 +6845,7 @@ window.hybrxDito = (function () {
 
     // Dal 04/10 il pannello di Hybrx e' un passo (l'obiettivo), e lo mostra go() quando tocca a lui;
     // qui resta da nascondere per le altre strade, che non lo raggiungono mai.
-    if (hybrx && way !== 'hybrx') hybrx.hidden = true;
+    if (writerPanel && way !== 'coach') writerPanel.hidden = true;
     // Avanti c'e' per la scheda scritta a mano e per Hybrx, che ha i suoi passi: non per la foto. Solo Avanti:
     // «Indietro», allo sport, resta (09/10).
     if (ownNav) ownNav.hidden = way === 'photo';
@@ -7108,7 +7109,7 @@ window.hybrxDito = (function () {
   document.addEventListener('toggle', function (event) {
     var row = event.target;
     if (!row.matches || !row.matches('[data-plan-create-block-row]') || !row.open) return;
-    window.hybrxTieniFermo(row, function () {
+    window.myonoTieniFermo(row, function () {
       rows(row.parentElement).forEach(function (other) {
         if (other !== row) other.open = false;
       });
@@ -7428,12 +7429,12 @@ window.hybrxDito = (function () {
  * palestra il telefono sta sul pavimento o sulla panca: a schermo spento non si vedono il recupero ne' la serie dopo.
  * Finche' la pagina ha la testata di una seduta che corre (`.session-top .session-counter[data-session-running]`, il
  * tracker: non la carta «in corso» della home, che porta lo stesso segno), lo schermo resta acceso per la strada di casa
- * (hybrxSchermoAcceso: nell'app il pezzo nativo, nel browser il Wake Lock); «Termina» rimpiazza il tracker con il
+ * (myonoSchermoAcceso: nell'app il pezzo nativo, nel browser il Wake Lock); «Termina» rimpiazza il tracker con il
  * riepilogo e lo lascia. Il browser toglie il Wake Lock quando la pagina va dietro: tornando, si richiede.
  * ------------------------------------------------------------------------- */
 (function () {
   "use strict";
-  if (typeof window.hybrxSchermoAcceso !== 'function') {
+  if (typeof window.myonoSchermoAcceso !== 'function') {
     return;
   }
   var acceso = false;
@@ -7441,15 +7442,15 @@ window.hybrxDito = (function () {
     var corre = !!document.querySelector('.session-top .session-counter[data-session-running]');
     if (corre !== acceso) {
       acceso = corre;
-      window.hybrxSchermoAcceso(corre);
+      window.myonoSchermoAcceso(corre);
     }
   }
   guarda();
   document.body.addEventListener('htmx:afterSwap', guarda);
-  window.hybrxPagina.quando(guarda);
+  window.myonoPagina.quando(guarda);
   document.addEventListener('visibilitychange', function () {
     if (document.visibilityState === 'visible' && acceso) {
-      window.hybrxSchermoAcceso(true);
+      window.myonoSchermoAcceso(true);
     }
   });
 })();
@@ -7513,7 +7514,10 @@ window.hybrxDito = (function () {
    * appartengono, e tornando sulla stessa seduta la pillola riparte da dove e' arrivato l'orologio: e' un istante, non un
    * contatore, quindi il tempo passato fuori conta. Si toglie quando la pillola se ne va (Salta, la fine, «Termina»).
    */
-  var CHIAVE = 'hybrxRecupero';
+  var CHIAVE = 'myonoRecupero';
+  // Il nome di prima del cambio di nome (12/11): chi era a meta' quel giorno ha la copia li'. Si legge quando
+  // quella nuova manca, e si toglie insieme a lei; la prossima copia si scrive gia' con il nome nuovo.
+  var CHIAVE_PRIMA = 'hybrxRecupero';
   function ricorda() {
     try {
       window.localStorage.setItem(CHIAVE, JSON.stringify({ seduta: window.location.pathname, fine: finisceA, totale: totale,
@@ -7523,6 +7527,7 @@ window.hybrxDito = (function () {
   function dimentica() {
     try {
       window.localStorage.removeItem(CHIAVE);
+      window.localStorage.removeItem(CHIAVE_PRIMA);
     } catch (e) { /* idem */ }
   }
 
@@ -7557,10 +7562,10 @@ window.hybrxDito = (function () {
         serie.textContent = finita;
       }
       // Una vibrazione dove c'e': in palestra il telefono sta sul pavimento e la pillola non la guarda
-      // nessuno. Dal 02/11 per la strada di casa (hybrxVibra), che nell'app passa dal pezzo nativo: con
+      // nessuno. Dal 02/11 per la strada di casa (myonoVibra), che nell'app passa dal pezzo nativo: con
       // navigator.vibrate nell'app su iPhone non vibrava niente. Dove non c'e' non succede niente.
-      if (typeof window.hybrxVibra === 'function') {
-        window.hybrxVibra(1);
+      if (typeof window.myonoVibra === 'function') {
+        window.myonoVibra(1);
       }
       // E poi se ne va da sola: una pillola ferma su "Vai" per il resto della seduta copre una riga
       // di serie senza piu' dire niente.
@@ -7610,7 +7615,7 @@ window.hybrxDito = (function () {
     // stesso nodo, in cattura, registrata prima: il suo stopPropagation non ferma gli ascolti dello
     // stesso nodo, e il recupero partiva sopra a una spunta rifiutata (26/09, J2). La domanda e'
     // quella di casa, la stessa del salva e dell'attesa.
-    if (window.hybrxRefuses && premuto.form && window.hybrxRefuses(premuto.form, premuto)) {
+    if (window.myonoRefuses && premuto.form && window.myonoRefuses(premuto.form, premuto)) {
       return;
     }
     // aria-pressed e' lo stato PRIMA della spunta: "false" vuol dire che la si sta accendendo. Chi
@@ -7696,7 +7701,7 @@ window.hybrxDito = (function () {
   (function riprendi() {
     var salvato = null;
     try {
-      salvato = JSON.parse(window.localStorage.getItem(CHIAVE) || 'null');
+      salvato = JSON.parse(window.localStorage.getItem(CHIAVE) || window.localStorage.getItem(CHIAVE_PRIMA) || 'null');
     } catch (e) { /* niente da riprendere */ }
     if (!salvato || salvato.seduta !== window.location.pathname || !(salvato.fine > 0) || !(salvato.totale > 0)
         || Date.now() >= salvato.fine
@@ -7926,7 +7931,7 @@ window.hybrxDito = (function () {
   }
 
   // Lo stesso controllo per chi ridisegna la pagina senza un dito (la lettura di Salute all'apertura, 07/11): una regola sola.
-  window.hybrxLavoroInCorso = lavoroInCorso;
+  window.myonoLavoroInCorso = lavoroInCorso;
 
   /**
    * Se il dito e' su qualcosa che il gesto non deve rubare: un campo, il menu, un contenitore che scorre e non e' in cima,
@@ -8045,7 +8050,7 @@ window.hybrxDito = (function () {
  *    Haptics di Capacitor non c'e': l'app nativa non lo include (`mobile/scripts/configure.mjs`). Va sul `click` e non sul
  *    `pointerdown`: uno script puo' far scattare l'interruttore solo dentro a un gesto dell'utente. Un'app installata
  *    prima del 02/11 non ha "tap" (o non ha `haptic`, su Android): rifiuta, e si ricade sulla strada del browser.
- *  - LE VIBRAZIONI CHE DICONO QUALCOSA (lotto 1b dei moduli in esecuzione, 10/10): `window.hybrxVibra(volte)`, una per
+ *  - LE VIBRAZIONI CHE DICONO QUALCOSA (lotto 1b dei moduli in esecuzione, 10/10): `window.myonoVibra(volte)`, una per
  *    PAUSA, due per RIPRENDI, tre per il bersaglio raggiunto della corsa dal vivo - Luca: «un tocco in tasca ferma il
  *    tempo in silenzio» - e una alla fine del recupero della scheda. Nell'app il comando `haptic` del plugin di casa, su
  *    iPhone e dal 02/11 anche su Android, con lo stile da un elenco chiuso; nel browser di Android `navigator.vibrate` con
@@ -8214,7 +8219,7 @@ window.hybrxDito = (function () {
   }
 
   /* Il tic leggero da chi lo vuole fuori da un tocco su un comando: una tessera scelta col dito nel gesto del «+». */
-  window.hybrxTic = function () {
+  window.myonoTic = function () {
     try {
       tick();
     } catch (ignored) {
@@ -8227,7 +8232,7 @@ window.hybrxDito = (function () {
   var PATTERNS = { 1: [220], 2: [70, 120, 70], 3: [70, 100, 70, 100, 70] };
   var STYLES = { 1: 'pause', 2: 'resume', 3: 'target' };
 
-  window.hybrxVibra = function (times) {
+  window.myonoVibra = function (times) {
     // Un elenco chiuso anche qui: un nome che ogni oggetto eredita non e' un ritmo (revisione di sicurezza del lotto 1b).
     if (!Object.prototype.hasOwnProperty.call(PATTERNS, times)) {
       return;
@@ -8350,7 +8355,7 @@ window.hybrxDito = (function () {
   "use strict";
 
   /* Una funzione per carta (02/11): il foglio «Riorganizza» ridisegna la sua anteprima senza ricaricare, e la carta nuova
-     si prepara qui come quella arrivata con la pagina (window.hybrxAnteprima). */
+     si prepara qui come quella arrivata con la pagina (window.myonoAnteprima). */
   function prepara(carta) {
     if (!carta || carta.classList.contains('has-script')) return;
     carta.classList.add('has-script');
@@ -8433,7 +8438,7 @@ window.hybrxDito = (function () {
     guarda.observe(carta);
   }
 
-  window.hybrxAnteprima = prepara;
+  window.myonoAnteprima = prepara;
   prepara(document.querySelector('[data-adapt]'));
 })();
 
@@ -8537,7 +8542,7 @@ window.hybrxDito = (function () {
     vecchio.replaceWith(qui);
     if (window.htmx && typeof window.htmx.process === 'function') window.htmx.process(qui);
     var anteprima = qui.querySelector('[data-adapt]');
-    if (anteprima && typeof window.hybrxAnteprima === 'function') window.hybrxAnteprima(anteprima);
+    if (anteprima && typeof window.myonoAnteprima === 'function') window.myonoAnteprima(anteprima);
     var corpo = qui.querySelector('.record-sheet-body');
     if (corpo) corpo.scrollTop = dovEra;
     var errore = qui.querySelector('[data-arrive-here]');
@@ -8572,7 +8577,7 @@ window.hybrxDito = (function () {
     if (!(modulo instanceof HTMLFormElement) || event.defaultPrevented) return;
     if ((modulo.id !== 'ripianifica-giorno' && modulo.id !== 'ripianifica-testo' && modulo.id !== 'ripianifica-tocco')
         || !modulo.closest('#ripianifica')) return;
-    if (typeof window.hybrxRefuses === 'function' && window.hybrxRefuses(modulo, event.submitter)) return;
+    if (typeof window.myonoRefuses === 'function' && window.myonoRefuses(modulo, event.submitter)) return;
     event.preventDefault();
     // I campi del modulo, anche quelli fuori che lo nominano con form= (la spunta del giorno), e il bottone premuto.
     var campi = new URLSearchParams();
@@ -8650,10 +8655,14 @@ window.hybrxDito = (function () {
   var DURATA = 1900;
 
   function chiave(segno) {
-    return 'hybrxFest:' + segno.getAttribute('data-fest-key');
+    return 'myonoFest:' + segno.getAttribute('data-fest-key');
   }
   function festeggiato(segno) {
-    try { return localStorage.getItem(chiave(segno)) === '1'; } catch (e) { return true; }
+    // «hybrxFest:» fino al cambio di nome del 12/11: una festa gia' fatta con quel nome non si rifa'.
+    try {
+      return localStorage.getItem(chiave(segno)) === '1'
+          || localStorage.getItem('hybrxFest:' + segno.getAttribute('data-fest-key')) === '1';
+    } catch (e) { return true; }
   }
   function segna(segno) {
     try { localStorage.setItem(chiave(segno), '1'); } catch (e) { /* senza memoria non si festeggia: vedi festeggiato */ }
@@ -8716,7 +8725,7 @@ window.hybrxDito = (function () {
   }
 
   inizia(document);
-  window.hybrxPagina.quando(inizia);
+  window.myonoPagina.quando(inizia);
 })();
 
 /* ---------------------------------------------------------------------------
@@ -8759,7 +8768,7 @@ window.hybrxDito = (function () {
  *
  * Un tracciato solo, rifatto da due numeri: dove sta la campana (cx) e quanto e' alta (h). I centri delle icone si misurano
  * sulla pagina, mai scritti qui. Fra Home, Calendario e Chat la pagina non si ricarica («Le tre pagine della barra», in
- * fondo al file) e la campana parte al tocco (hybrxOnda.vai); arrivando da un'altra pagina, che si carica intera, quella
+ * fondo al file) e la campana parte al tocco (myonoOnda.vai); arrivando da un'altra pagina, che si carica intera, quella
  * di prima lascia scritto dove stava la campana (sessionStorage) e la nuova la fa scorrere da li'. Nessun transform:
  * la barra e' fissa (vedi `.bottom-bar` in app.css), e qui cambia solo l'attributo `d` di un tracciato dentro di lei.
  * Con «riduci movimento» la campana e' gia' al suo posto.
@@ -8771,7 +8780,7 @@ window.hybrxDito = (function () {
   if (!bar || !document.createElementNS) return;
 
   var NS = 'http://www.w3.org/2000/svg';
-  var CHIAVE = 'hybrxBarWave';
+  var CHIAVE = 'myonoBarWave';
   var RAGGIO = 18;      // il border-radius della barra (`.bottom-bar::before`)
   var FILO = 2;         // lo spessore del filo (04/11: da 1,5 a 2, solo in basso e con il bagliore)
   // Il doppio della velocità dal 07/11 (Luca: «raddoppia la velocità delle animazioni della linea sulla barra, sia di rimbalzo
@@ -9117,7 +9126,7 @@ window.hybrxDito = (function () {
     requestAnimationFrame(insegui);
   }
 
-  window.hybrxOnda = {
+  window.myonoOnda = {
     vai: function (icona) {
       attiva = icona;
       meta_ = null;
@@ -9227,7 +9236,7 @@ window.hybrxDito = (function () {
       prima = adesso;
     });
   }, { passive: true });
-  window.hybrxPagina.quando(function () {
+  window.myonoPagina.quando(function () {
     barra.classList.remove('is-small');
     prima = window.scrollY;
   });
@@ -9264,14 +9273,14 @@ document.addEventListener('toggle', function (event) {
  * configurazione e il cassetto. La barra non si tocca mai.
  *
  * Il resto di app.js e' nato per pagine intere: i moduli che preparano il contenuto si rifanno con
- * hybrxPagina (in cima al file), e chi si riaggancia gia' a htmx:afterSwap riceve lo stesso evento sul
+ * myonoPagina (in cima al file), e chi si riaggancia gia' a htmx:afterSwap riceve lo stesso evento sul
  * <main> nuovo.
  *
  * Si passa alla pagina intera, come prima, ogni volta che non si e' sicuri: un tasto modificatore, una
  * pagina di partenza o d'arrivo che non e' una delle tre, un rinvio del server (la sessione scaduta porta
  * al login), una risposta senza <main>, uno script nel contenuto che questo file non conosce (oggi:
  * nessuno dal 04/11), o un errore di rete. La lettura della salute sul telefono, che nell'app sta sulla Home, si sa rifare
- * dal 04/11 (health-sync.js, hybrxHealthSync): fino ad allora la Home dell'app si caricava sempre intera, e ogni tocco della
+ * dal 04/11 (health-sync.js, myonoHealthSync): fino ad allora la Home dell'app si caricava sempre intera, e ogni tocco della
  * barra da o verso la Home era una pagina nera in mezzo e la barra che ripartiva (Luca: «La barra stuttera e ricarica
  * sempre la pagina con una schermata nera in mezzo. No, deve essere tutto fluido»).
  * E «indietro» rifa' lo stesso giro, all'indirizzo a cui si torna.
@@ -9299,7 +9308,7 @@ document.addEventListener('toggle', function (event) {
    * perche' potrebbe averle cambiate. Al massimo due alla volta: le pagine sono tre, e quella in cui si
    * e' non si prepara. Chiedere queste tre pagine non scrive niente (misurato sul database, 01/10) - tranne
    * i messaggi che il coach scrive da solo (dal 05/11, che restano da leggere) - e la chat preparata non
-   * segna niente come visto: lo dice al server l'intestazione X-Hybrx-Ahead, e solo quando la si mostra lo
+   * segna niente come visto: lo dice al server l'intestazione X-Myono-Ahead, e solo quando la si mostra lo
    * script manda /chat/vista (06/11). Con il risparmio dati del telefono acceso la preparazione a telefono
    * fermo non parte.
    *
@@ -9327,7 +9336,7 @@ document.addEventListener('toggle', function (event) {
   // visti, o il pallino del fumetto si spegneva pochi secondi dopo l'apertura della Home senza che nessuno avesse guardato.
   function chiedi(href, preparata) {
     var testate = { Accept: 'text/html' };
-    if (preparata) testate['X-Hybrx-Ahead'] = '1';
+    if (preparata) testate['X-Myono-Ahead'] = '1';
     return fetch(href, { credentials: 'same-origin', headers: testate })
       .then(function (risposta) {
         var finale = new URL(risposta.url || href);
@@ -9419,7 +9428,7 @@ document.addEventListener('toggle', function (event) {
         una.removeAttribute('aria-current');
       }
     });
-    if (window.hybrxOnda) window.hybrxOnda.vai(icona);
+    if (window.myonoOnda) window.myonoOnda.vai(icona);
   }
 
   function interaPagina(url) {
@@ -9486,7 +9495,7 @@ document.addEventListener('toggle', function (event) {
     var daCaricare = [];
     nuovo.querySelectorAll('script[src]').forEach(function (tag) {
       var src = tag.getAttribute('src');
-      if (!document.querySelector('script[data-hybrx-src="' + percorsoDi(src) + '"]')
+      if (!document.querySelector('script[data-myono-src="' + percorsoDi(src) + '"]')
           && !Array.prototype.some.call(document.scripts, function (s) {
             return s.src && percorsoDi(s.src) === percorsoDi(src);
           })) {
@@ -9512,7 +9521,7 @@ document.addEventListener('toggle', function (event) {
       if (da >= 0 && a >= 0 && da !== a) arrivato.setAttribute('data-arrive-from', a > da ? 'right' : 'left');
     }
     vecchio.replaceWith(arrivato);
-    if (conStoria) window.history.pushState({ hybrx: true }, '', url);
+    if (conStoria) window.history.pushState({ swapped: true }, '', url);
     mostrato = new URL(url, window.location.href).pathname;
     window.scrollTo({ top: fermo ? dovEra : 0, left: 0, behavior: 'instant' });
 
@@ -9523,17 +9532,17 @@ document.addEventListener('toggle', function (event) {
     var avvia = function () {
       if (!arrivato.isConnected) return;
       if (window.htmx) window.htmx.process(arrivato);
-      window.hybrxPagina.avvia(arrivato);
+      window.myonoPagina.avvia(arrivato);
       ['htmx:afterSwap', 'htmx:afterSettle', 'htmx:load'].forEach(function (nome) {
         arrivato.dispatchEvent(new CustomEvent(nome, { bubbles: true, detail: { elt: arrivato, target: arrivato } }));
       });
       // Uno script gia' caricato non riparte da solo: la lettura della salute si richiama sulla Home nuova (una caricata
       // adesso, sotto, si avvia da se'; tutte e due si agganciano una volta per contenitore).
-      if (typeof window.hybrxHealthSync === 'function') window.hybrxHealthSync();
+      if (typeof window.myonoHealthSync === 'function') window.myonoHealthSync();
       daCaricare.forEach(function (src) {
         var tag = document.createElement('script');
         tag.src = src;
-        tag.setAttribute('data-hybrx-src', percorsoDi(src));
+        tag.setAttribute('data-myono-src', percorsoDi(src));
         document.body.appendChild(tag);
       });
     };
@@ -9640,12 +9649,12 @@ document.addEventListener('toggle', function (event) {
   document.addEventListener('submit', function (event) {
     var form = event.target;
     if (event.defaultPrevented || !(form instanceof HTMLFormElement) || !form.hasAttribute('data-stay') || !qui()) return;
-    if (window.hybrxRefuses && window.hybrxRefuses(form, event.submitter)) return;
+    if (window.myonoRefuses && window.myonoRefuses(form, event.submitter)) return;
     event.preventDefault();
     restaQui(form, event.submitter);
   });
 
-  window.hybrxVersoLaChat = function () {
+  window.myonoVersoLaChat = function () {
     if (!document.querySelector('main.app-shell')) return false;
     vai(new URL('/chat', window.location.href).href, true);
     return true;
@@ -9661,14 +9670,14 @@ document.addEventListener('toggle', function (event) {
    */
   var RIDISEGNA_OGNI_MS = 2000;
   var RIDISEGNA_ENTRO_MS = 60000;
-  window.hybrxRidisegnaQui = function () {
+  window.myonoRidisegnaQui = function () {
     var dal = Date.now();
     // Le pagine preparate in sottofondo sono di prima della lettura (09/11): mostrate dalla barra, riportavano i passi vecchi
     // per trenta secondi. Chi ridisegna perche' i dati sono cambiati le butta.
     dimentica();
     var prova = function () {
       if (!qui()) return;
-      var occupata = typeof window.hybrxLavoroInCorso === 'function' && window.hybrxLavoroInCorso();
+      var occupata = typeof window.myonoLavoroInCorso === 'function' && window.myonoLavoroInCorso();
       if (occupata || document.hidden) {
         if (Date.now() - dal < RIDISEGNA_ENTRO_MS) window.setTimeout(prova, RIDISEGNA_OGNI_MS);
         return;
@@ -9677,7 +9686,7 @@ document.addEventListener('toggle', function (event) {
       chiedi(indirizzo).then(function (testo) {
         // Nel frattempo l'atleta e' andato altrove, o si e' messo a scrivere: la pagina richiesta non e' piu' quella.
         if (window.location.href !== indirizzo || !qui()) return;
-        if (typeof window.hybrxLavoroInCorso === 'function' && window.hybrxLavoroInCorso()) {
+        if (typeof window.myonoLavoroInCorso === 'function' && window.myonoLavoroInCorso()) {
           if (Date.now() - dal < RIDISEGNA_ENTRO_MS) window.setTimeout(prova, RIDISEGNA_OGNI_MS);
           return;
         }
@@ -9695,7 +9704,7 @@ document.addEventListener('toggle', function (event) {
   };
 
   // E la Home con un indirizzo suo (07/11, «Pasto» con la tastiera aperta): senza ricaricare, dalle tre pagine.
-  window.hybrxVersoLaHome = function (url) {
+  window.myonoVersoLaHome = function (url) {
     if (!qui()) return false;
     vai(new URL(url, window.location.href).href, true);
     return true;
@@ -9703,7 +9712,7 @@ document.addEventListener('toggle', function (event) {
 
   // Ogni pagina con il guscio (09/11): da Alimentazione, dallo Storico o da un piano, l'icona della barra portava a una pagina
   // intera - un megabyte di foglio di stile da rileggere, mezzo secondo sul telefono simulato. Ora Home, Calendario e Chat
-  // arrivano senza ricaricare da ovunque ci sia la barra, come la chat dal microfono (hybrxVersoLaChat): gli script della
+  // arrivano senza ricaricare da ovunque ci sia la barra, come la chat dal microfono (myonoVersoLaChat): gli script della
   // pagina di partenza restano caricati, e «indietro» la ricarica intera (popstate, sotto).
   function conGuscio() {
     return !!document.querySelector('main.app-shell');
@@ -9778,7 +9787,7 @@ document.addEventListener('toggle', function (event) {
  * Su iPhone la tastiera si apre solo per un fuoco dato dentro al tocco: una pagina che arriva dopo non la apre più. Quindi,
  * nel tocco: sulla Home la piega del pasto si apre e la casella prende il fuoco subito; dalle altre due pagine della barra il
  * fuoco va a una casella di passaggio fuori dallo schermo - la tastiera si apre - e la Home arriva senza ricaricare
- * (hybrxVersoLaHome), poi il fuoco passa alla casella del pasto. Da ogni altra pagina la Home si carica intera, e la casella
+ * (myonoVersoLaHome), poi il fuoco passa alla casella del pasto. Da ogni altra pagina la Home si carica intera, e la casella
  * prende il fuoco all'arrivo: su Android la tastiera si apre, su iPhone si tocca la casella.
  * ------------------------------------------------------------------------- */
 (function () {
@@ -9802,7 +9811,7 @@ document.addEventListener('toggle', function (event) {
     var barra = document.getElementById('actions-toggle');
     if (barra && barra.checked) {
       barra.checked = false;
-      if (window.hybrxOnda && window.hybrxOnda.barra) window.hybrxOnda.barra();
+      if (window.myonoOnda && window.myonoOnda.barra) window.myonoOnda.barra();
     }
   }
 
@@ -9817,7 +9826,7 @@ document.addEventListener('toggle', function (event) {
       apri(subito);
       return;
     }
-    if (typeof window.hybrxVersoLaHome !== 'function') return;
+    if (typeof window.myonoVersoLaHome !== 'function') return;
     var passaggio = document.createElement('input');
     passaggio.type = 'text';
     passaggio.setAttribute('aria-hidden', 'true');
@@ -9825,7 +9834,7 @@ document.addEventListener('toggle', function (event) {
     passaggio.className = 'keyboard-bridge';
     document.body.appendChild(passaggio);
     passaggio.focus({ preventScroll: true });
-    if (!window.hybrxVersoLaHome(tessera.getAttribute('href'))) {
+    if (!window.myonoVersoLaHome(tessera.getAttribute('href'))) {
       passaggio.remove();
       return;
     }
@@ -10104,7 +10113,7 @@ document.addEventListener('toggle', function (event) {
     } else if (mie === 0) {
       resto = riga.getAttribute('data-none');
     } else if (mie < volte) {
-      resto = pezzo('mine', mie) + ', ' + pezzo('hybrx', volte - mie);
+      resto = pezzo('mine', mie) + ', ' + pezzo('coach', volte - mie);
     } else if (mie === volte) {
       resto = riga.getAttribute('data-all');
     } else {
@@ -10119,10 +10128,10 @@ document.addEventListener('toggle', function (event) {
 
   /* Le voci di un menu meno quelle prese altrove, nell'ordine di sempre; la scelta resta se c'è ancora. */
   function lasciaLeLibere(menu, prese) {
-    if (!menu.hybrxVoci) menu.hybrxVoci = Array.prototype.slice.call(menu.options);
+    if (!menu.myonoVoci) menu.myonoVoci = Array.prototype.slice.call(menu.options);
     var scelta = menu.value;
-    menu.hybrxVoci.forEach(function (voce) { if (voce.parentNode) voce.parentNode.removeChild(voce); });
-    menu.hybrxVoci.forEach(function (voce) {
+    menu.myonoVoci.forEach(function (voce) { if (voce.parentNode) voce.parentNode.removeChild(voce); });
+    menu.myonoVoci.forEach(function (voce) {
       if (voce.value === '' || prese.indexOf(voce.value) < 0) menu.appendChild(voce);
     });
     menu.value = prese.indexOf(scelta) < 0 ? scelta : '';
@@ -10595,7 +10604,7 @@ document.addEventListener('toggle', function (event) {
    * quello aperto sopra, e senza questo il sommario appena toccato saliva di cinquecento punti (da 645 a 151, a 390).
    * Si misura la cima prima, si cambia, e la pagina scorre subito della differenza; il fondo lo inquadra poi la regola sotto.
    */
-  window.hybrxTieniFermo = function (el, cambia) {
+  window.myonoTieniFermo = function (el, cambia) {
     var prima = el.getBoundingClientRect().top;
     cambia();
     var scarto = el.getBoundingClientRect().top - prima;

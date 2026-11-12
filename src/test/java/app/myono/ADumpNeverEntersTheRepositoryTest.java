@@ -27,7 +27,7 @@ class ADumpNeverEntersTheRepositoryTest {
     void dumpsAndKeysAreIgnored() throws Exception {
         assumeTrue(gitWorks(), "git non c'è: la prova gira dove c'è il repository");
         for (String path : List.of("backup.dump", "hybrx-2026-09-24.dump", "dump.sql", "backup.sql.gz",
-                "backups/hybrx.dump", "java_pid1.hprof", "server.pem", "server.key", "keystore.p12",
+                "backups/myono.dump", "java_pid1.hprof", "server.pem", "server.key", "keystore.p12",
                 "release.jks", "upload.keystore")) {
             assertThat(ignored(path)).as(path + " deve essere ignorato").isTrue();
         }

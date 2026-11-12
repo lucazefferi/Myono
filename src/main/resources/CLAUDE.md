@@ -91,8 +91,8 @@ carta, del 4% (`is-tapped-card`). Le voci del menu laterale e il suo pannello no
 (`NEVER_MOVES`), e dal 04/11 nemmeno le icone della barra in basso (Luca: *«le icone devono rimanere immobili col tocco normale»*), che salgono solo col dito tenuto. Le classi le mette `app.js` al `pointerdown`. Dove il telefono lo sa fare c'e' una vibrazione: **nell'app, su iPhone e su Android,
 il comando `haptic` del plugin di casa con lo stile `tap`** (02/11: il tick dell'interruttore in WKWebView non vibra, e gli 8 ms di
 `navigator.vibrate` su molti Android non muovono il motore - *«ora non va»*); nel browser `navigator.vibrate` su Android e su iOS il tick di un
-`<input switch>`; non il plugin di Capacitor, che l'app nativa non porta. Il tic fuori da un tocco su un comando e' `window.hybrxTic()`. **Una vibrazione
-che dice qualcosa passa da `window.hybrxVibra(volte)`** (lotto 1b, 10/10: una a PAUSA, due a RIPRENDI, tre al bersaglio della corsa, e dal 02/11 una
+`<input switch>`; non il plugin di Capacitor, che l'app nativa non porta. Il tic fuori da un tocco su un comando e' `window.myonoTic()`. **Una vibrazione
+che dice qualcosa passa da `window.myonoVibra(volte)`** (lotto 1b, 10/10: una a PAUSA, due a RIPRENDI, tre al bersaglio della corsa, e dal 02/11 una
 alla fine del recupero), che sa quale strada ha il telefono - nell'app il comando `haptic` -, e il bottone che vibra da se' porta
 `data-haptic-own`, o il tic di casa si somma al suo. Un ascolto solo sul
 documento, mai un gancio per bottone: gli elementi che arrivano con uno scambio HTMX ce l'hanno gia'. Con «riduci movimento»
@@ -509,7 +509,7 @@ perche' cambiano con gli scopi scelti.
   nel flusso sotto al comando (`checkin.css`, `scripting: none`). Con lo script lo stesso foglio non
   si disegna finche' `app.js` non lo riapre modale: niente sfarfallio.
 - **Lo script mostra un passo e sceglie i comandi**; la validazione e' sul clic, un passo alla
-  volta, con `hybrxShowInvalid` (la frase sotto al campo, mai `reportValidity`), e `formNoValidate`
+  volta, con `myonoShowInvalid` (la frase sotto al campo, mai `reportValidity`), e `formNoValidate`
   sui bottoni che inviano lo mette lui: nel markup toglierebbe la validazione proprio a chi non ha lo
   script.
 - **Il server decide i passi**: quanti ce ne sono (`data-event-steps-all`) e su quale si riapre dopo un
@@ -586,13 +586,13 @@ sola, o una dettatura annullata la chiudeva sotto al dito. Il click che la
 di tutta la barra in basso**: il dito parte da qualunque icona e la barra lo cattura; l'icona sotto il dito si ingrandisce (il segno a
 1,5) e alzato la si tocca, fuori dalla barra niente; passando sul «+» si aprono le tre, uscendo dal «+» di lato si richiudono, salendo
 si scelgono. Un'icona nuova nella barra è una `.bar-icon` figlia della barra, e il gesto la prende da sé. **E la campana segue il dito**
-(04/11): il gesto la muove con `hybrxOnda.dito` e la rilascia con `hybrxOnda.lascia`, e sull'icona scelta si allarga
+(04/11): il gesto la muove con `myonoOnda.dito` e la rilascia con `myonoOnda.lascia`, e sull'icona scelta si allarga
 (`ALLARGATA`, 1,5); l'icona scelta sale sopra il dito (`--icona-alzata`) e la campana la segue fuori dalla barra; sul «+», e
-salendo verso le tessere, sta centrata sotto il «+» (`hybrxOnda.sotto`, 05/11: *«la barra deve sempre centrarsi bene su icona +»*),
+salendo verso le tessere, sta centrata sotto il «+» (`myonoOnda.sotto`, 05/11: *«la barra deve sempre centrarsi bene su icona +»*),
 e il centro si rimisura a ogni fotogramma, perché la barra ridotta si allarga sotto il dito. **E con le tessere aperte resta sotto il «+»** anche a dito alzato e aperte con un tocco (06/11, Davide): il
 bersaglio di riposo è il «+» finché la casella è spuntata, e il modulo della barra cambia la casella solo con `metti`, che lo
-dice alla campana (`hybrxOnda.barra`) - una casella cambiata dallo script non manda `change`. **E fuori dalla barra fa l'elastico**
-(04/11): partito da un'icona e con le tessere chiuse, il gesto chiama `hybrxOnda.tira` e la cima ruota verso il dito con la base
+dice alla campana (`myonoOnda.barra`) - una casella cambiata dallo script non manda `change`. **E fuori dalla barra fa l'elastico**
+(04/11): partito da un'icona e con le tessere chiuse, il gesto chiama `myonoOnda.tira` e la cima ruota verso il dito con la base
 ferma (`tracciato(cx, h, k, a)`, `ELASTICO_MAX`, una molla); tornando sulla barra e alzando il dito torna dritta. **Un'icona sale
 solo col dito tenuto** (`TOCCO_MS`, 04/11) o spostato su un'altra icona; **e da alzata la campana torna giù a gelatina**
 (`gelatina`, `GELATINA_MS`). Si apre con una casella

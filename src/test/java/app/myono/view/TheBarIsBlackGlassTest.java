@@ -45,7 +45,7 @@ class TheBarIsBlackGlassTest {
     void theLineRunsOnlyAlongTheBottom() throws IOException {
         String js = read("src/main/resources/static/js/app.js");
         String wave = js.substring(js.indexOf(" * Il filo della barra in basso, con la campana"));
-        wave = wave.substring(0, wave.indexOf("window.hybrxOnda"));
+        wave = wave.substring(0, wave.indexOf("window.myonoOnda"));
         String path = wave.substring(wave.indexOf("function tracciato("), wave.indexOf("function disegna("));
         assertThat(path).as("non chiude il contorno, e non sale sui lati").doesNotContain(" Z'").doesNotContain("' A'");
         assertThat(wave).as("i capi trasparenti").contains("[[0, 'a', 0], [0.14, 'a', 1], [0.86, 'b', 1], [1, 'b', 0]]");

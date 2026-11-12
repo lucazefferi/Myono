@@ -28,7 +28,7 @@ import org.junit.jupiter.api.Test;
  *       {@code stopPropagation} della validazione non ferma gli ascolti dello stesso nodo;</li>
  *   <li><b>J3</b> - l'uscita da un campo con il modulo non valido non salvava e non diceva niente; e
  *       htmx manda {@code validation:failed} una volta per campo sbagliato, e
- *       {@code hybrxShowInvalid} svuota il modulo a ogni chiamata: con due campi ne restava una;</li>
+ *       {@code myonoShowInvalid} svuota il modulo a ogni chiamata: con due campi ne restava una;</li>
  *   <li><b>E4</b> - la frase stava dentro alla scatola da 64 punti, alta 156, e spostava la spunta
  *       della riga di ottanta punti fra il tocco e il click.</li>
  * </ul>
@@ -104,8 +104,8 @@ class TheRestStopsWhenTheWorkoutEndsTest {
             return false;
         }
         String submit = block.substring(listener);
-        Matcher asks = Pattern.compile("if \\(window\\.hybrxRefuses && premuto\\.form && "
-                + "window\\.hybrxRefuses\\(premuto\\.form, premuto\\)\\) \\{\\s*return;\\s*\\}").matcher(submit);
+        Matcher asks = Pattern.compile("if \\(window\\.myonoRefuses && premuto\\.form && "
+                + "window\\.myonoRefuses\\(premuto\\.form, premuto\\)\\) \\{\\s*return;\\s*\\}").matcher(submit);
         int acts = submit.indexOf("premuto.getAttribute('aria-pressed')");
         return asks.find() && acts > asks.start();
     }
@@ -129,9 +129,9 @@ class TheRestStopsWhenTheWorkoutEndsTest {
         }
         String listener = js.substring(at, js.indexOf("});", at) + 3);
         return listener.contains("field.matches('form[data-autosave] [data-autosave-field]')")
-                && listener.contains("window.hybrxShowEveryInvalid(field.form, "
+                && listener.contains("window.myonoShowEveryInvalid(field.form, "
                         + "errors.map(function (error) { return error.elt; }));")
-                && Pattern.compile("window\\.hybrxShowEveryInvalid = function \\(form, fields\\) \\{\\s*"
+                && Pattern.compile("window\\.myonoShowEveryInvalid = function \\(form, fields\\) \\{\\s*"
                         + "clear\\(form\\);\\s*fields\\.forEach\\(function \\(field\\) \\{\\s*"
                         + "show\\(field, messageFor\\(field\\)\\);").matcher(js).find();
     }
@@ -220,29 +220,29 @@ class TheRestStopsWhenTheWorkoutEndsTest {
         assertThat(stopsWithTheWorkout(js.replace(block, block + "\n  document.addEventListener('click', function (event) {"
                 + " if (event.target.closest('form.session-actions-finish')) { spegni(); } });"))).isFalse();
         // J2 tolto.
-        assertThat(asksTheValidationFirst(js.replace("window.hybrxRefuses(premuto.form, premuto)", "false"))).isFalse();
+        assertThat(asksTheValidationFirst(js.replace("window.myonoRefuses(premuto.form, premuto)", "false"))).isFalse();
         assertThat(aRefusedTickStopsTheRest(js.replace("detail.xhr.status === 422 && detail.elt", "false && detail.elt")))
                 .isFalse();
         // J3 sull'evento sbagliato, o con la frase singola che svuota il modulo a ogni chiamata.
         assertThat(showsEveryHaltedField(js.replace("'htmx:validation:halted'", "'htmx:validation:failed'"))).isFalse();
-        assertThat(showsEveryHaltedField(js.replace("window.hybrxShowEveryInvalid(field.form, errors.map(",
-                "window.hybrxShowInvalid(field, errors.map("))).isFalse();
+        assertThat(showsEveryHaltedField(js.replace("window.myonoShowEveryInvalid(field.form, errors.map(",
+                "window.myonoShowInvalid(field, errors.map("))).isFalse();
         // E4: la frase di nuovo dopo il campo.
         assertThat(putsSentencesUnderTheGrid(js.replace("field.closest('[data-invalid-below]') || ", ""))).isFalse();
         // Le sei della verifica delle prove, V9-V14, che qui erano verdi.
         assertThat(stopsWithTheWorkout(js.replace(block, block
                 + "\n  document.addEventListener('submit', function (event) { if (event.target.matches('form[action$=\"/finish\"]')) { spegni(); } });")))
                 .as("V9").isFalse();
-        assertThat(asksTheValidationFirst(js.replace("window.hybrxRefuses && premuto.form && window.hybrxRefuses(",
-                "window.hybrxRefuses && !premuto.form && window.hybrxRefuses("))).as("V10").isFalse();
+        assertThat(asksTheValidationFirst(js.replace("window.myonoRefuses && premuto.form && window.myonoRefuses(",
+                "window.myonoRefuses && !premuto.form && window.myonoRefuses("))).as("V10").isFalse();
         assertThat(showsEveryHaltedField(js.replace("errors.map(function (error) { return error.elt; })",
                 "errors.map(function (error) { return field; })"))).as("V11").isFalse();
         assertThat(theRefusalIsSaidAndGoes(js.replace("frase.textContent = modulo.dataset.refused;",
                 "frase.textContent = '';"))).as("V12").isFalse();
         assertThat(theRefusalIsSaidAndGoes(js.replace("rifiuto.remove();", "rifiuto.hidden = false;")))
                 .as("V13").isFalse();
-        assertThat(showsEveryHaltedField(js.replace("window.hybrxShowEveryInvalid = function (form, fields) {\n    clear(form);",
-                "window.hybrxShowEveryInvalid = function (form, fields) {"))).as("V14").isFalse();
+        assertThat(showsEveryHaltedField(js.replace("window.myonoShowEveryInvalid = function (form, fields) {\n    clear(form);",
+                "window.myonoShowEveryInvalid = function (form, fields) {"))).as("V14").isFalse();
         // E le due righe nuove.
         assertThat(bringsTheTrackerSentenceIntoView(js.replace("if (!tracker || tracker === trackerVisto) {",
                 "if (!tracker) {"))).isFalse();

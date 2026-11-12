@@ -92,7 +92,7 @@ class PlanBuilderOrderTest {
 
         assertThat(wizard)
                 .contains("data-plan-create-step=\"1\"")
-                .contains("value=\"hybrx\"")
+                .contains("value=\"coach\"")
                 .as("con le tre domande, che alla scheda servono prima di scriverla")
                 .contains("~{fragments/intake :: questions('plan-new')}");
     }

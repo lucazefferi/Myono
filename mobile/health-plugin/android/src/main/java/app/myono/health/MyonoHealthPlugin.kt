@@ -452,8 +452,10 @@ class MyonoHealthPlugin : Plugin() {
     private val askedPrefs by lazy {
         val prefs = context.getSharedPreferences("myono-health", Context.MODE_PRIVATE)
         val before = context.getSharedPreferences("hybrx-health", Context.MODE_PRIVATE).getStringSet("asked", null)
-        if (before != null) {
-            prefs.edit().putStringSet("asked", prefs.getStringSet("asked", emptySet()).orEmpty() + before).apply()
+        // commit e non apply: il vecchio si cancella solo quando il nuovo e' scritto davvero, o un'app chiusa
+        // in mezzo perderebbe l'elenco e richiederebbe i permessi una volta di piu'.
+        if (before != null && prefs.edit()
+                .putStringSet("asked", prefs.getStringSet("asked", emptySet()).orEmpty() + before).commit()) {
             context.deleteSharedPreferences("hybrx-health")
         }
         prefs

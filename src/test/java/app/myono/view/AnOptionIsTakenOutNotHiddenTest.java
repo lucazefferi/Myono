@@ -50,7 +50,7 @@ class AnOptionIsTakenOutNotHiddenTest {
         assertThat(HIDDEN_OPTION.matcher("modulo.querySelectorAll('select[name=\"planId\"] option[data-sport]')"
                 + ".forEach(function (voce) {\n var sua = voce.getAttribute('data-sport') === sport;\n voce.hidden = !sua;")
                 .find()).isTrue();
-        assertThat(HIDDEN_OPTION.matcher("tendina.hybrxSchede = Array.prototype.slice.call(tendina.querySelectorAll("
+        assertThat(HIDDEN_OPTION.matcher("tendina.myonoSchede = Array.prototype.slice.call(tendina.querySelectorAll("
                 + "'option[data-sport]'));\n var scelta = tendina.value;").find()).isFalse();
     }
 }

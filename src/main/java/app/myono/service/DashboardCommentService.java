@@ -689,7 +689,7 @@ public class DashboardCommentService {
      * {@code JUDGE_BY_EXERCISES} è la regola che viaggia dentro al contesto; a queste si aggiungono
      * le istruzioni dei blocchi condivisi, che sono istruzioni a tutti gli effetti e stanno solo in
      * un altro file, il confine della salute e, dal 02/11, le regole che restano dentro
-     * ({@link SecureCoachPrompt#HOW_HYBRX_DECIDES}), e le tre frasi del 10/10 che viaggiano nella riga di una
+     * ({@link SecureCoachPrompt#HOW_MYONO_DECIDES}), e le tre frasi del 10/10 che viaggiano nella riga di una
      * seduta e nella forma del riquadro del carico; dal 02/11 le date segnate e gli obiettivi ({@link MarkedDates},
      * {@link GoalsAndRaces}). Il tono, che è dell'atleta e non del codice, resta fuori — come prima. Fuori resta
      * anche il testo di ogni sezione (il riquadro del carico, gli altri): riscriverlo non muove l'impronta.
@@ -712,7 +712,7 @@ public class DashboardCommentService {
                     // The health boundary travels with every box (OneShotCoach adds it); in the
                     // key too, so advice written before it is rewritten under it. The same for the
                     // rules that stay inside (02/11): a box written before them could still quote one.
-                    + SecureCoachPrompt.HOW_HYBRX_DECIDES + SecureCoachPrompt.HEALTH_BOUNDARY
+                    + SecureCoachPrompt.HOW_MYONO_DECIDES + SecureCoachPrompt.HEALTH_BOUNDARY
                     // Le istruzioni del 10/10 (sopra): riscriverle ritira i commenti scritti contro le vecchie.
                     + SPLIT_IS_THE_PLAN + NO_HEADING + TALK_ABOUT_WHAT_WAS_RUN
                     // Il trail accanto alle corse (16/10): un commento scritto prima lo giudicava al passo della strada.

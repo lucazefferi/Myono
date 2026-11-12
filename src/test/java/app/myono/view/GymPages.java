@@ -255,7 +255,7 @@ public final class GymPages {
     }
 
     /** La stessa scheda, scritta da Hybrx: con il perché. */
-    public static TrainingPlanView diHybrx() {
+    public static TrainingPlanView diMyono() {
         TrainingPlanView plan = daLeggere();
         return new TrainingPlanView(plan.id(), plan.name(), "Spinta e gambe, per la base dell'Hyrox.",
                 plan.exercises(), plan.totalSets());

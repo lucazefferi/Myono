@@ -167,7 +167,7 @@ class TheBuilderShowsEveryCardFirstTest {
         assertThat(TemplatePages.view(view, new HashMap<>(model))).isEqualTo("Scegli quante volte a settimana, da 1 a 7.");
         String target = response.getHeader("HX-Retarget");
         assertThat(target).isEqualTo("#plan-create-days-error");
-        assertThat(GymPages.newPage(server.newPlan("hybrx"))).contains("id=\"" + target.substring(1) + "\"");
+        assertThat(GymPages.newPage(server.newPlan("coach"))).contains("id=\"" + target.substring(1) + "\"");
     }
 
     @Test
@@ -258,7 +258,7 @@ class TheBuilderShowsEveryCardFirstTest {
         RedirectAttributesModelMap redirect = new RedirectAttributesModelMap();
 
         assertThat(server.controller.createProposed(new GymBriefForm(), new MockHttpSession(), redirect))
-                .isEqualTo("redirect:/plans/new?strada=hybrx");
+                .isEqualTo("redirect:/plans/new?strada=coach");
 
         verify(server.builder, never()).createAll(any(), any());
         assertThat(redirect.getFlashAttributes().get("draftError")).isEqualTo("plan.brief.error.expired");
@@ -295,7 +295,7 @@ class TheBuilderShowsEveryCardFirstTest {
     @Test
     @DisplayName("il passo delle volte: un menu da 1 a 7, già su tre, e niente giorni da spuntare")
     void theTimesStepIsDrawn() {
-        String page = GymPages.newPage(new GymPages.Server().newPlan("hybrx"));
+        String page = GymPages.newPage(new GymPages.Server().newPlan("coach"));
         String days = TemplatePages.element(page, "data-plan-create-step=\"days\"");
 
         assertThat(days).contains("name=\"gymTimes\"").doesNotContain("gymDays");
@@ -450,6 +450,6 @@ class TheBuilderShowsEveryCardFirstTest {
         assertThat(server.controller.editProposed(0, "true", new ExtendedModelMap(), new MockHttpSession(),
                 new RedirectAttributesModelMap(), htmx, response)).isNull();
         assertThat(response.getHeader("HX-Redirect")).as("a HTMX mai un redirect: seguito dentro ai passi")
-                .isEqualTo("/plans/new?strada=hybrx");
+                .isEqualTo("/plans/new?strada=coach");
     }
 }

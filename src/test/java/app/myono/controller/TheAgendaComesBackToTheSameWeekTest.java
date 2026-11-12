@@ -50,8 +50,8 @@ class TheAgendaComesBackToTheSameWeekTest {
     @DisplayName("tre settimane avanti e un mese avanti: si torna lì")
     void itComesBackWhereItWas() {
         MockHttpServletRequest request = aRequest();
-        request.getSession().setAttribute("hybrx.agenda.week", 3);
-        request.getSession().setAttribute("hybrx.agenda.month", 1);
+        request.getSession().setAttribute("myono.agenda.week", 3);
+        request.getSession().setAttribute("myono.agenda.month", 1);
 
         assertThat(PlannedSessionController.agendaWhereItWas()).isEqualTo("/planned?settimana=3&mese=1");
     }

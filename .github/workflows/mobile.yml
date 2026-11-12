@@ -80,7 +80,7 @@ jobs:
         if: matrix.platform == 'android' && github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
-          name: hybrx-android-release-unsigned
+          name: myono-android-release-unsigned
           path: mobile/android/app/build/outputs/apk/release/app-release-unsigned.apk
           if-no-files-found: error
           retention-days: 1
@@ -128,13 +128,13 @@ jobs:
           test -n "$app" || { echo "nessuna .app compilata"; exit 1; }
           rm -rf "$RUNNER_TEMP/Payload" && mkdir -p "$RUNNER_TEMP/Payload"
           cp -R "$app" "$RUNNER_TEMP/Payload/"
-          cd "$RUNNER_TEMP" && zip -qry hybrx-unsigned-needs-your-own-signature.ipa Payload
+          cd "$RUNNER_TEMP" && zip -qry myono-unsigned-needs-your-own-signature.ipa Payload
       - name: Keep the unsigned .ipa for the publishing job
         if: matrix.platform == 'ios' && github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
-          name: hybrx-ios-unsigned
-          path: ${{ runner.temp }}/hybrx-unsigned-needs-your-own-signature.ipa
+          name: myono-ios-unsigned
+          path: ${{ runner.temp }}/myono-unsigned-needs-your-own-signature.ipa
           if-no-files-found: error
           retention-days: 14
           compression-level: 0
@@ -179,20 +179,20 @@ jobs:
             echo "See docs/prodotto/APP-MOBILE.md, 'Release build and signing'."
             exit 1
           }
-          gh run download "$GITHUB_RUN_ID" -n hybrx-android-release-unsigned -D "$RUNNER_TEMP/apk"
+          gh run download "$GITHUB_RUN_ID" -n myono-android-release-unsigned -D "$RUNNER_TEMP/apk"
           echo "$HYBRX_KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/release.jks"
           tools=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
           "$tools/zipalign" -p -f 4 "$RUNNER_TEMP/apk/app-release-unsigned.apk" "$RUNNER_TEMP/aligned.apk"
           "$tools/apksigner" sign --ks "$RUNNER_TEMP/release.jks" \
             --ks-pass env:HYBRX_KEYSTORE_PASSWORD --ks-key-alias "$HYBRX_KEY_ALIAS" \
             --key-pass env:HYBRX_KEY_PASSWORD \
-            --out "$RUNNER_TEMP/hybrx-pilot.apk" "$RUNNER_TEMP/aligned.apk"
+            --out "$RUNNER_TEMP/myono-pilot.apk" "$RUNNER_TEMP/aligned.apk"
           rm -f "$RUNNER_TEMP/release.jks"
-          "$tools/apksigner" verify "$RUNNER_TEMP/hybrx-pilot.apk"
+          "$tools/apksigner" verify "$RUNNER_TEMP/myono-pilot.apk"
           gh release delete android-debug --cleanup-tag --yes || true
           gh release delete android-pilot --cleanup-tag --yes || true
           gh release create android-pilot \
-            "$RUNNER_TEMP/hybrx-pilot.apk" \
+            "$RUNNER_TEMP/myono-pilot.apk" \
             --target "$GITHUB_SHA" \
             --prerelease \
             --title "Pilota Android - $(echo "$GITHUB_SHA" | cut -c1-7)" \
@@ -259,10 +259,10 @@ jobs:
       # arriverebbe ai tester con la carta Salute che dice «non disponibile», senza un errore da nessuna parte.
       - name: Sign the build for the App Store
         run: |
-          keychain="$RUNNER_TEMP/hybrx-signing.keychain-db"
-          gh run download "$GITHUB_RUN_ID" -n hybrx-ios-unsigned -D "$RUNNER_TEMP/ipa"
+          keychain="$RUNNER_TEMP/myono-signing.keychain-db"
+          gh run download "$GITHUB_RUN_ID" -n myono-ios-unsigned -D "$RUNNER_TEMP/ipa"
           rm -rf "$RUNNER_TEMP/sign" && mkdir -p "$RUNNER_TEMP/sign"
-          ditto -x -k "$RUNNER_TEMP/ipa/hybrx-unsigned-needs-your-own-signature.ipa" "$RUNNER_TEMP/sign"
+          ditto -x -k "$RUNNER_TEMP/ipa/myono-unsigned-needs-your-own-signature.ipa" "$RUNNER_TEMP/sign"
           app=$(find "$RUNNER_TEMP/sign/Payload" -maxdepth 1 -name '*.app' | head -1)
           test -n "$app" || { echo "no .app in the unsigned build"; exit 1; }
           info() { /usr/libexec/PlistBuddy -c "Print :$1" "$app/Info.plist"; }
@@ -327,7 +327,7 @@ jobs:
           codesign -d --entitlements - --xml "$app" > "$RUNNER_TEMP/signed.plist"
           grep -q 'com.apple.developer.healthkit' "$RUNNER_TEMP/signed.plist" \
             || { echo "the signed app has no HealthKit"; exit 1; }
-          (cd "$RUNNER_TEMP/sign" && rm -f ../Hybrx.ipa && zip -qry ../Hybrx.ipa Payload)
+          (cd "$RUNNER_TEMP/sign" && rm -f ../Myono.ipa && zip -qry ../Myono.ipa Payload)
 
       - name: Publish to TestFlight
         run: |
@@ -335,9 +335,9 @@ jobs:
           mkdir -p "$key_dir"
           echo "$HYBRX_ASC_KEY_P8_BASE64" | base64 --decode > "$key_dir/AuthKey_$HYBRX_ASC_KEY_ID.p8"
           chmod 600 "$key_dir/AuthKey_$HYBRX_ASC_KEY_ID.p8"
-          xcrun altool --validate-app -f "$RUNNER_TEMP/Hybrx.ipa" -t ios \
+          xcrun altool --validate-app -f "$RUNNER_TEMP/Myono.ipa" -t ios \
             --apiKey "$HYBRX_ASC_KEY_ID" --apiIssuer "$HYBRX_ASC_ISSUER_ID"
-          xcrun altool --upload-app -f "$RUNNER_TEMP/Hybrx.ipa" -t ios \
+          xcrun altool --upload-app -f "$RUNNER_TEMP/Myono.ipa" -t ios \
             --apiKey "$HYBRX_ASC_KEY_ID" --apiIssuer "$HYBRX_ASC_ISSUER_ID"
           {
             echo "### Build $HYBRX_BUILD caricata su App Store Connect"
@@ -348,6 +348,6 @@ jobs:
       - name: Remove the keychain and the key from the runner
         if: always()
         run: |
-          security delete-keychain "$RUNNER_TEMP/hybrx-signing.keychain-db" 2> /dev/null || true
+          security delete-keychain "$RUNNER_TEMP/myono-signing.keychain-db" 2> /dev/null || true
           rm -rf "$HOME/.appstoreconnect/private_keys" "$RUNNER_TEMP/dist.p12" \
                  "$RUNNER_TEMP/profile.mobileprovision" "$RUNNER_TEMP/profile.plist"

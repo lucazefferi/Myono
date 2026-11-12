@@ -45,7 +45,7 @@ import jakarta.servlet.http.HttpSession;
 public class CheckUpTalkController {
 
     /** La chat del check-up di oggi, nella sessione. */
-    static final String THREAD = "hybrx.checkUpTalk";
+    static final String THREAD = "myono.checkUpTalk";
 
     /** Dove torna un invio senza script: il foglio aperto, all'ancora della chat. */
     private static final String BACK = "redirect:/check-up?compila=true#checkin-say";

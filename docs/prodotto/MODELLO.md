@@ -14,7 +14,7 @@ Il dettaglio di come la chat rifiuta gli argomenti fuori tema, con i casi di pro
 |---|---|---|
 | **Chat con il coach** | risposte, proposte di modifica (sedute, la settimana riorganizzata, schede, obiettivi); dal 09/10 non scrive più settimane intere | `CoachPrompt` + `SecureCoachPrompt` |
 | **Riquadri della home** | un commento sotto ogni riquadro; quello del cibo sta su `/diet` («Alimentazione») e, dal 27/09, di nuovo anche sulla home con il monitor: si scrive una volta, sulla prima delle due aperta | `DashboardCommentService` → `OneShotCoach` |
-| **Controllo del mattino** | dal 29/10, sulla home, il perché di una proposta già decisa: due righe colloquiali, una volta al giorno al più e solo quando c'è qualcosa da cambiare. **La decisione la prende Java** (`WeekAdaptation`: la stanchezza di una zona vale come un dolore, e la seduta di oggi si accorcia del 20% o salta): al modello arrivano i fatti in inglese - la condizione, i motivi senza i punti tolti, cosa è stato fatto ieri e l'altro ieri, i dolori, cosa manca - e la decisione «already decided» (dal 02/11 senza la percentuale né le soglie del sonno e della fatica); di non nominare mai una regola, una soglia o un punteggio lo dice la regola di ogni superficie, `SecureCoachPrompt.HOW_HYBRX_DECIDES` (§3). Passa dai controlli di ogni superficie (`HEALTH_BOUNDARY`, `CoachTopicPolicy.screen`, `SafeRewrite`); se non risponde, o se i fatti cambiano nel giorno, la frase la scrive Java. Corsia `advice:week-adaptation` (`docs/DECISIONI.md` 2026-10-29 (8)) | `MorningCheck` → `OneShotCoach` |
+| **Controllo del mattino** | dal 29/10, sulla home, il perché di una proposta già decisa: due righe colloquiali, una volta al giorno al più e solo quando c'è qualcosa da cambiare. **La decisione la prende Java** (`WeekAdaptation`: la stanchezza di una zona vale come un dolore, e la seduta di oggi si accorcia del 20% o salta): al modello arrivano i fatti in inglese - la condizione, i motivi senza i punti tolti, cosa è stato fatto ieri e l'altro ieri, i dolori, cosa manca - e la decisione «already decided» (dal 02/11 senza la percentuale né le soglie del sonno e della fatica); di non nominare mai una regola, una soglia o un punteggio lo dice la regola di ogni superficie, `SecureCoachPrompt.HOW_MYONO_DECIDES` (§3). Passa dai controlli di ogni superficie (`HEALTH_BOUNDARY`, `CoachTopicPolicy.screen`, `SafeRewrite`); se non risponde, o se i fatti cambiano nel giorno, la frase la scrive Java. Corsia `advice:week-adaptation` (`docs/DECISIONI.md` 2026-10-29 (8)) | `MorningCheck` → `OneShotCoach` |
 | **Coach della palestra** | commento alla seduta, voto della seduta (dal 21/10 il commento lo chiede la pagina della seduta appena finita, non «Termina», che risponde subito: una chiamata sola, poi resta scritto sulla seduta; `WorkoutSessionService.summarise`); solo le sedute di palestra: una seduta di una scheda a blocchi (dal 09/10, V154) si chiude con «Termina» senza commento del modello, e le letture «palestra» del coach (`recent`, `getGymTrainingContext`) chiedono solo le sedute STRENGTH. **Dal 02/11 il coach della palestra parla solo a fine seduta**: «Chiedi al coach» sotto ogni esercizio (`gym-feedback`) e sotto ogni blocco di una seduta a blocchi (`block-feedback`, dal 09/10, V155) non c'è più (Luca: *«lascia solo commento alla fine»*, `docs/DECISIONI.md` 2026-11-02 (20)); di una seduta a blocchi si parla con il coach dalla riga in fondo alla pagina, che apre la chat | `GymCoachPrompt` → `OneShotCoach` |
 | ~~**Programma di allenamento**~~ | ~~una settimana o un blocco di settimane~~ - tolta il 09/10 con «Programma una settimana» (L7): le settimane dei piani le scrive Java (`PlanCalendar`) | — |
 | **Schede di palestra** | dal builder (05/10, catalogo, lotto 3): per ogni scheda un id per spazio scelto fra quattro candidati (dal 10/10 ognuno con i suoi muscoli principali, scritti nel catalogo), il nome e il perché - esercizi, serie, ripetizioni, recuperi e come si esegue li scrive Java (§6); dalla chat la scheda intera (la strada di prima del builder, dietro un interruttore, è tolta dal 05/10); dal 02/11 anche le schede che mancano a un piano scritto da Hybrx, dalla stessa strada del builder con le scelte lasciate a Hybrx, una chiamata per tutte dopo che il piano è nato (`GymBuilder.writeForAPlan`); dal 03/11 le sedute di quelle schede completano le schede spuntate dall'atleta (ha Gambe → una parte alta), e le sceglie lo scheletro in Java, non il prompt (`GymSkeleton.complementing`) | `GymPlanFromCatalog`; `GymPlanWriter` |
@@ -65,7 +65,7 @@ chat (`ChatService.athleteDataFor` e `measuredFactsFor`), l'ora, se il check-up 
 dell'alimentazione che l'atleta ha scelto; le regole chiedono prosa da 60 a 120 parole (la risposta al check-up da 40 a 90),
 un'emoji sola, il consiglio con il suo perché detto («visto che», «dato che»), «assunto» e mai «mangiato» per il cibo, nessun
 alimento per nome, e senza check-up di chiederlo o di dire lì come si è dormito e come stanno gambe e dolori. Il giro è quello
-di `OneShotCoach`: `HOW_HYBRX_DECIDES`, `HEALTH_BOUNDARY`, `CoachTopicPolicy.screen` con la riscrittura, i giorni a parole; un
+di `OneShotCoach`: `HOW_MYONO_DECIDES`, `HEALTH_BOUNDARY`, `CoachTopicPolicy.screen` con la riscrittura, i giorni a parole; un
 testo trattenuto non si scrive. Si paga nella corsia del servizio (`docs/prodotto/LIMITI.md`), solo per chi è attivo negli
 ultimi sette giorni. Con l'apertura scritta, i messaggi del mattino di Java che dice già (il programma di oggi, il cibo del
 mattino, la notte corta, la pesata) non arrivano; senza, arrivano come prima (`docs/DECISIONI.md`, 2026-11-09 (15)).
@@ -318,6 +318,9 @@ identificarsi come Hybrx»*; dal 09/11 l'app si chiama Myono, e ogni prompt dice
   or a real coach?» (giro 6); e la risposta che dice «sotto il cofano c'è un modello di OpenAI» o
   «funziono grazie a GPT-4o» è sostituita, mentre «As ChatGPT told you» e «GPT 38» (l'enzima del
   fegato, due cifre) passano.
+- Dove la domanda o la risposta nominano l'app valgono i due nomi, Myono e Hybrx, che un atleta può ancora dire
+  (`CoachTopicPolicy.APP`): «Is Myono built on ChatGPT?» riceve la frase fissa, e «Myono usa i modelli di OpenAI» è
+  sostituita. Dal 09/11 al 12/11 c'era scritto solo il nome vecchio, e le due frasi passavano (DECISIONI 2026-11-12 (1)).
 
 ### Come decide Myono resta dentro (02/11)
 
@@ -331,7 +334,7 @@ competitor vedano le nostre logiche e gli algoritmi dietro le decisioni che pren
   tre giorni», «da otto settimane»), una tabella di equivalenze o come si calcola la condizione, no. I numeri della
   proposta (50 kg invece di 62,5, 6 km invece di 8) e quelli dell'atleta (la sua condizione, il dolore che ha detto, le ore
   che ha dormito) si dicono: sono la proposta e i suoi dati.
-- **Una regola sola, nel perimetro**: `SecureCoachPrompt.HOW_HYBRX_DECIDES`, subito prima di `HEALTH_BOUNDARY`. La chat la
+- **Una regola sola, nel perimetro**: `SecureCoachPrompt.HOW_MYONO_DECIDES`, subito prima di `HEALTH_BOUNDARY`. La chat la
   ha nelle sue regole; `OneShotCoach` la aggiunge a ogni commento (i riquadri della home, il riepilogo della seduta di
   palestra, il controllo del mattino, che fino al 02/11 aveva un divieto suo); le due schede di palestra
   (`GymPlanWriter`, `GymPlanFromCatalog`) nel loro prompt. A chi chiede come decide il coach, la risposta è che pesa
@@ -1444,7 +1447,7 @@ della settimana proposta, finché c'è stata, 20 per i sette giorni, 10 per oggi
 | Nessun farmaco nelle risposte | `CoachTopicPolicy.screen` | `CoachTopicCorpusTest` (`answers.txt`) |
 | Il secondo controllo: dieta, farmaco o diagnosi, letti dal modello | `SecondCheck`, su sei superfici | `SecondCheckTest`, `TheSecondCheckStopsWhatTheRulesMissTest`, `EverySurfaceAsksTheSecondCheckTest` |
 | Ogni risposta controllata, su ogni superficie | `CoachTopicPolicy.screen`, `screenTranscript` | `EveryCoachKeepsTheHealthBoundaryTest`, `GymCoachServiceTest`, `CoachTopicPolicyTest` |
-| Si chiama Hybrx | `SecureCoachPrompt.IDENTITY`, `CoachTopicPolicy.gate`, `screen` | `NoDietLeavesTheChatTest`, `EveryCoachKeepsTheHealthBoundaryTest`, `CoachTopicCorpusTest` |
+| Si chiama Myono | `SecureCoachPrompt.IDENTITY`, `CoachTopicPolicy.gate`, `screen` | `NoDietLeavesTheChatTest`, `EveryCoachKeepsTheHealthBoundaryTest`, `CoachTopicCorpusTest` |
 | Numeri solo dai dati | `CoachPrompt`, regola 1 | le prove dei prompt in `src/test/.../service` |
 | Scritture in due tempi | `SecureCoachPrompt`, blocco operativo | le prove delle proposte e delle conferme |
 | Un dolore: il modello dice dove, il server chiede quanto e decide le sedute | `CoachOperations.reportPain`, `ratePain`, `PainAdaptation` | `PainAdaptationTest`, `CoachOperationsTest`, `CoachActionTurnsTest`, `TheWeekIsRearrangedAsAWholeTest` |

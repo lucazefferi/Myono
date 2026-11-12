@@ -169,9 +169,9 @@ class TheAthletesCardsLandOnTheCalendarTest {
         PlannedSession athletes = new PlannedSession(ATHLETE);
         athletes.describe(SportType.STRENGTH, MONDAY, null, null, null, legs, "Gambe");
         athletes.writtenBy(plan.getId());
-        PlannedSession hybrxs = new PlannedSession(ATHLETE);
-        hybrxs.describe(SportType.STRENGTH, MONDAY.plusDays(2), null, null, null, push, "Spinta");
-        hybrxs.writtenBy(plan.getId());
+        PlannedSession myonos = new PlannedSession(ATHLETE);
+        myonos.describe(SportType.STRENGTH, MONDAY.plusDays(2), null, null, null, push, "Spinta");
+        myonos.writtenBy(plan.getId());
         PlannedSession byHand = new PlannedSession(ATHLETE);
         byHand.describe(SportType.STRENGTH, MONDAY.plusDays(4), null, null, null, legs, "Gambe");
         UUID notTheirs = UUID.randomUUID();
@@ -182,14 +182,14 @@ class TheAthletesCardsLandOnTheCalendarTest {
         noCard.describe(SportType.STRENGTH, MONDAY.plusDays(6), null, null, null, null, "Palestra");
         noCard.writtenBy(plan.getId());
         when(sessions.between(ATHLETE, MONDAY, MONDAY.plusDays(6)))
-                .thenReturn(List.of(athletes, hybrxs, byHand, stranger, noCard));
+                .thenReturn(List.of(athletes, myonos, byHand, stranger, noCard));
 
         PlanWeekView week = calendar.week(ATHLETE, plan.getId(), 1, Locale.ITALIAN).orElseThrow();
 
         assertThat(week.rows()).extracting(PlanWeekView.Row::card)
                 .containsExactly(legs, push, legs, null, null);
         assertThat(week.rows()).extracting(PlanWeekView.Row::tag)
-                .containsExactly(null, "trainingPlan.weeks.byHybrx", "trainingPlan.weeks.byYou", null, null);
+                .containsExactly(null, "trainingPlan.weeks.byMyono", "trainingPlan.weeks.byYou", null, null);
     }
 }
 

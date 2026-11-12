@@ -11,7 +11,7 @@ import org.junit.jupiter.api.Test;
  * <b>Durante la scheda in esecuzione lo schermo resta acceso</b> (02/11, Luca, con la cattura della scheda: <i>«Durante il
  * riposo l'app non deve mai andare in standby e il telefono non deve calare luminosità e bloccarsi autonomamente»</i>, poi
  * <i>«deve rimanere acceso sempre durante la scheda di esecuzione, non solo nel riposo»</i>). Finche' la pagina ha la testata
- * di una seduta che corre, per la strada di casa ({@code hybrxSchermoAcceso}: nell'app il pezzo nativo, nel browser il Wake
+ * di una seduta che corre, per la strada di casa ({@code myonoSchermoAcceso}: nell'app il pezzo nativo, nel browser il Wake
  * Lock); non la carta «in corso» della home, che porta lo stesso segno ma non e' la scheda.
  */
 class TheRestKeepsTheScreenOnTest {
@@ -25,10 +25,10 @@ class TheRestKeepsTheScreenOnTest {
         int at = code.indexOf("document.querySelector('" + RUNNING + "')");
         assertThat(at).as("il segno della scheda che corre").isPositive();
         String module = code.substring(code.lastIndexOf("(function ()", at), code.indexOf("})();", at));
-        assertThat(module).contains("window.hybrxSchermoAcceso(corre);")
+        assertThat(module).contains("window.myonoSchermoAcceso(corre);")
                 .contains("document.body.addEventListener('htmx:afterSwap', guarda);")
-                .contains("window.hybrxPagina.quando(guarda);")
-                .contains("window.hybrxSchermoAcceso(true);");
+                .contains("window.myonoPagina.quando(guarda);")
+                .contains("window.myonoSchermoAcceso(true);");
     }
 
     @Test

@@ -36,7 +36,7 @@ import org.junit.jupiter.api.Test;
  * dopo 5 secondi di silenzio totale parte e viene trascritta e attende l'invio. Oppure nel momento che lo schiaccio di
  * nuovo smette di ascoltare e devo mandare io l'invio. Monitor nutrizionale deve funzionare allo stesso identico modo»</i>.
  * Il secondo tocco mandava (la freccia del 23/10), e il microfono del pasto non si teneva premuto: una regola del dito per
- * i due microfoni ({@code hybrxDito}), e il silenzio e il secondo tocco fermano con {@code stop}, che tiene le ultime parole
+ * i due microfoni ({@code myonoDito}), e il silenzio e il secondo tocco fermano con {@code stop}, che tiene le ultime parole
  * e non manda (DECISIONI 2026-11-02 (37)).
  */
 class EveryWayOutLetsGoOfTheMicTest {
@@ -91,7 +91,7 @@ class EveryWayOutLetsGoOfTheMicTest {
                 .contains("document.visibilityState === 'hidden'");
         assertThat(ScriptSource.handler(casella(), "visibilitychange", "chiudi();"))
                 .contains("document.visibilityState === 'hidden'");
-        assertThat(casella()).contains("window.hybrxPagina.quando(chiudi);");
+        assertThat(casella()).contains("window.myonoPagina.quando(chiudi);");
     }
 
     @Test
@@ -102,9 +102,9 @@ class EveryWayOutLetsGoOfTheMicTest {
         int parla = modulo.indexOf("parla: function ()");
         assertThat(ScriptSource.block(modulo, modulo.indexOf('{', parla))).contains("avvia(true);");
         assertThat(ScriptSource.function(modulo, "avvia"))
-                .contains("window.hybrxVersoLaChat()").contains("ascolta(null, conIlDito);");
+                .contains("window.myonoVersoLaChat()").contains("ascolta(null, conIlDito);");
         String app = ScriptSource.code(ScriptSource.APP);
-        int strada = app.indexOf("window.hybrxVersoLaChat = function ()");
+        int strada = app.indexOf("window.myonoVersoLaChat = function ()");
         assertThat(ScriptSource.block(app, app.indexOf('{', strada)))
                 .as("da ogni pagina con il guscio, non solo da Home, Calendario e Chat")
                 .contains("vai(").doesNotContain("suaPagina(");
@@ -114,12 +114,12 @@ class EveryWayOutLetsGoOfTheMicTest {
     @DisplayName("un microfono dimenticato si ferma da solo dopo cinque secondi senza parole, con il testo e senza mandare")
     void aForgottenMicLetsGo() throws IOException {
         String app = ScriptSource.code(ScriptSource.APP);
-        int silenzio = app.indexOf("window.hybrxSilenzio = (function ()");
+        int silenzio = app.indexOf("window.myonoSilenzio = (function ()");
         assertThat(silenzio).as("una sola regola del silenzio, per i due moduli").isPositive();
         assertThat(ScriptSource.block(app, app.indexOf('{', silenzio))).contains("var SILENZIO_MS = 5000;");
 
         String casella = casella();
-        assertThat(casella).contains("window.hybrxSilenzio(ferma)");
+        assertThat(casella).contains("window.myonoSilenzio(ferma)");
         assertThat(ScriptSource.function(casella, "ferma"))
                 .as("stop e non abort: le ultime parole arrivano nella casella (02/11, (37))")
                 .contains("ascolto.stop();").doesNotContain("abort(").doesNotContain("requestSubmit");
@@ -130,7 +130,7 @@ class EveryWayOutLetsGoOfTheMicTest {
         assertThat(ScriptSource.function(casella, "spegni")).contains("silenzio.basta();");
 
         String modulo = chat();
-        assertThat(modulo).contains("window.hybrxSilenzio(ferma)");
+        assertThat(modulo).contains("window.myonoSilenzio(ferma)");
         assertThat(ScriptSource.function(modulo, "ferma"))
                 .contains("inviare = false;").contains("recognition.stop();").doesNotContain("abort(");
         assertThat(ScriptSource.handler(modulo, "result", "scrivi(provvisorio);"))
@@ -146,7 +146,7 @@ class EveryWayOutLetsGoOfTheMicTest {
     @DisplayName("i due microfoni: toccato ascolta, ritoccato smette senza mandare, tenuto e alzato manda, spostato via lascia")
     void aTapWaitsAHoldSends() throws IOException {
         String app = ScriptSource.code(ScriptSource.APP);
-        int dito = app.indexOf("window.hybrxDito = (function ()");
+        int dito = app.indexOf("window.myonoDito = (function ()");
         assertThat(dito).as("una sola regola del dito, per i due microfoni").isPositive();
         String regola = ScriptSource.block(app, app.indexOf('{', dito));
         assertThat(regola).contains("var TIENI_MS = 500;")
@@ -155,20 +155,20 @@ class EveryWayOutLetsGoOfTheMicTest {
                 .contains("evento.stopImmediatePropagation();").contains("mangia = 0;");
 
         String modulo = chat();
-        assertThat(modulo).contains("window.hybrxDito('#mic-button', {");
-        String voci = ScriptSource.block(modulo, modulo.indexOf('{', modulo.indexOf("window.hybrxDito('#mic-button'")));
+        assertThat(modulo).contains("window.myonoDito('#mic-button', {");
+        String voci = ScriptSource.block(modulo, modulo.indexOf('{', modulo.indexOf("window.myonoDito('#mic-button'")));
         assertThat(ScriptSource.block(voci, voci.indexOf('{', voci.indexOf("tocco: () =>"))))
                 .as("ritoccato smette e aspetta la freccia").contains("ferma();").doesNotContain("manda");
         assertThat(ScriptSource.block(voci, voci.indexOf('{', voci.indexOf("tenuto: () =>"))))
-                .as("tenuto e alzato manda").contains("window.hybrxMicrofono.manda();");
+                .as("tenuto e alzato manda").contains("window.myonoMicrofono.manda();");
         assertThat(ScriptSource.block(voci, voci.indexOf('{', voci.indexOf("via: () =>"))))
-                .contains("window.hybrxMicrofono.lascia();");
+                .contains("window.myonoMicrofono.lascia();");
         assertThat(ScriptSource.handler(modulo, "click", "avvia(false);"))
                 .as("il click senza dito e' un tocco: non manda").contains("ferma();").doesNotContain("inviare = true");
 
         String casella = casella();
-        assertThat(casella).contains("window.hybrxDito('button[data-dictate]', {");
-        String suo = ScriptSource.block(casella, casella.indexOf('{', casella.indexOf("window.hybrxDito('button[data-dictate]'")));
+        assertThat(casella).contains("window.myonoDito('button[data-dictate]', {");
+        String suo = ScriptSource.block(casella, casella.indexOf('{', casella.indexOf("window.myonoDito('button[data-dictate]'")));
         assertThat(ScriptSource.block(suo, suo.indexOf('{', suo.indexOf("tenuto: () =>"))))
                 .as("tenuto e alzato manda il pasto, quando arrivano le ultime parole").contains("mandaAllaFine = true;");
         assertThat(ScriptSource.block(casella, casella.indexOf('{', casella.indexOf("questo.onend = () =>"))))

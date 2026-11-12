@@ -37,7 +37,7 @@ import jakarta.servlet.http.HttpSession;
 public class EffortController {
 
     /** Gli allenamenti rimandati con «Dopo» in questa visita. */
-    static final String LATER = "hybrx.effortLater";
+    static final String LATER = "myono.effortLater";
 
     static final String HOME = "home";
 

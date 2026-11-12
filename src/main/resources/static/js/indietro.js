@@ -36,7 +36,7 @@
 (function () {
   "use strict";
 
-  var CHIAVE = 'hybrxIndietro';
+  var CHIAVE = 'myonoIndietro';
   /** Quante pagine si ricordano: abbastanza per tornare indietro a lungo, non tutte quelle di un pomeriggio. */
   var TETTO = 30;
   /** Quanto deve scorrere il dito, di lato, perche' sia un gesto e non un tocco. */
@@ -46,7 +46,7 @@
 
   /** L'indirizzo di una pagina come si ricorda: percorso e parametri, senza l'ancora e senza quelli dei fogli. */
   function chiave(href, togli) {
-    var url = new URL(href, 'https://hybrx.invalid');
+    var url = new URL(href, 'https://myono.invalid');
     (togli || []).forEach(function (nome) { url.searchParams.delete(nome); });
     return url.pathname + url.search;
   }
@@ -145,8 +145,8 @@
     registra();
   }
   // Home, Calendario e Chat cambiano senza ricaricare: anche quelle sono pagine del flusso.
-  if (window.hybrxPagina) {
-    window.hybrxPagina.quando(registra);
+  if (window.myonoPagina) {
+    window.myonoPagina.quando(registra);
   }
 
   // Un collegamento che sostituisce la pagina (l'esame prima e quello dopo): la pagina esce dalla pila prima di partire,
@@ -266,7 +266,7 @@
       if (Math.abs(dito.clientY - bordo.y) > 12) lasciaIlBordo();
       return;
     }
-    if (corsa >= 1 && bordo.corsa < 1 && typeof window.hybrxTic === 'function') window.hybrxTic();
+    if (corsa >= 1 && bordo.corsa < 1 && typeof window.myonoTic === 'function') window.myonoTic();
     bordo.corsa = corsa;
     segnoIndietro.classList.add('is-pulling');
     segnoIndietro.classList.toggle('is-ready', corsa >= 1);

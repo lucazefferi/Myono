@@ -51,7 +51,7 @@ import app.myono.dto.ScannedSchedule.ScannedSet;
  * esercizio e una serie è il ripiego, quindi il frammento non ha nessun ramo fra i due casi. Per
  * questo si rende due volte, con lo stesso frammento e due dati diversi.
  */
-class PlanFromHybrxTest {
+class PlanFromMyonoTest {
 
     private static final Path WIZARD = Path.of("src/main/resources/templates/plan/new.html");
     private static final Path CONTROLLER =

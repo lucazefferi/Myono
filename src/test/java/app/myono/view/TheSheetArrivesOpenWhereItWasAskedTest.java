@@ -226,7 +226,7 @@ class TheSheetArrivesOpenWhereItWasAskedTest {
     void theScriptHonoursWhatTheServerMarked() throws IOException {
         String js = Files.readString(Path.of("src/main/resources/static/js/app.js"), StandardCharsets.UTF_8)
                 .replaceAll("(?s)/\\*.*?\\*/", "").replaceAll("(?m)^\\s*//.*$", "");
-        String restore = js.substring(js.indexOf("var CHIAVE = 'hybrx.dove';"),
+        String restore = js.substring(js.indexOf("var CHIAVE = 'myono.dove';"),
                 js.indexOf("window.addEventListener('pagehide', scrivi);"));
         assertThat(restore).contains("document.querySelector('[data-arrive-here]')")
                 .containsPattern("scrollIntoView\\(\\{[^}]*block: 'center'")

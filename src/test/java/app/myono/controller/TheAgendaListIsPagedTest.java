@@ -191,9 +191,9 @@ class TheAgendaListIsPagedTest {
                 .as("la prima pagina e' l'indirizzo semplice").isEqualTo("/planned");
 
         arrive(null, null, 2);
-        RequestContextHolder.currentRequestAttributes().setAttribute("hybrx.agenda.week", 3,
+        RequestContextHolder.currentRequestAttributes().setAttribute("myono.agenda.week", 3,
                 org.springframework.web.context.request.RequestAttributes.SCOPE_SESSION);
-        RequestContextHolder.currentRequestAttributes().setAttribute("hybrx.agenda.month", 1,
+        RequestContextHolder.currentRequestAttributes().setAttribute("myono.agenda.month", 1,
                 org.springframework.web.context.request.RequestAttributes.SCOPE_SESSION);
         assertThat(PlannedSessionController.agendaWhereItWas()).isEqualTo("/planned?settimana=3&mese=1&pagina=2");
     }

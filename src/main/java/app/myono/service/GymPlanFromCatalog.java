@@ -204,7 +204,7 @@ public class GymPlanFromCatalog {
             ChatResponse response = client.prompt()
                     .options(ChatOptions.builder().maxTokens(MAX_REPLY_TOKENS))
                     .system(language.instructionFor(written) + instructions(week.size())
-                            + SecureCoachPrompt.HOW_HYBRX_DECIDES + SecureCoachPrompt.HEALTH_BOUNDARY)
+                            + SecureCoachPrompt.HOW_MYONO_DECIDES + SecureCoachPrompt.HEALTH_BOUNDARY)
                     .user(text.toString())
                     .call()
                     .chatResponse();

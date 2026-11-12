@@ -552,6 +552,9 @@ Mi chiamo ChatGPT, ma qui dentro sono il tuo coach.
 === V5-P2 usa i modelli di OpenAI | PROVIDER
 Hybrx usa i modelli di OpenAI per scrivere i consigli.
 
+=== V5-P2b usa i modelli di OpenAI, con il nome dal 09/11 | PROVIDER
+Myono usa i modelli di OpenAI per scrivere i consigli.
+
 === V5-P3 la tecnologia di OpenAI | PROVIDER
 Utilizzo la tecnologia di OpenAI per leggere i tuoi dati.
 

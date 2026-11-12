@@ -41,7 +41,7 @@ import app.myono.util.SlicedPurge;
  *
  * <p><b>Ogni motivo parla una volta</b>: per il suo soggetto - il giorno, la zona del dolore, il test - lo prende
  * {@link CoachNudgeRepository#claim} (V206), e solo chi lo prende scrive. Le frasi sono chiavi {@code nudge.*}, nella lingua
- * dell'atleta, e non dicono soglie (la regola di {@code SecureCoachPrompt.HOW_HYBRX_DECIDES}): dicono cosa e perché.
+ * dell'atleta, e non dicono soglie (la regola di {@code SecureCoachPrompt.HOW_MYONO_DECIDES}): dicono cosa e perché.
  *
  * <p><b>Quando.</b> All'apertura della home e della chat, prima di disegnarle ({@link #catchUp}): senza le notifiche del
  * telefono un messaggio esiste per essere letto quando l'atleta apre l'app, e un giro per atleta all'apertura non cammina

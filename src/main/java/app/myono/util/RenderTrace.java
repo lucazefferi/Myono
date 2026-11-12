@@ -62,7 +62,7 @@ public final class RenderTrace {
      * before a byte has reached the socket. {@code SlowRequestLog} measures the request end to end
      * and reads this to say which half of it the time was in. Alone, each answers half a question.
      */
-    public static final String ATTRIBUTE = "hybrx.renderTrace";
+    public static final String ATTRIBUTE = "myono.renderTrace";
 
     /** How long the traced part has taken so far. */
     public long elapsedMillis() {

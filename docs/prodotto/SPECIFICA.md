@@ -5472,12 +5472,12 @@ JPA (niente lazy loading in render, contratti espliciti, ArchUnit lo verifica).
   provvisorio viene sostituito a ogni correzione del riconoscitore, quello definitivo
   resta. Safari chiude comunque la sessione dopo qualche secondo di silenzio: la si
   riapre finché il microfono è acceso, e si smette quando lo spegne l'atleta, o dopo cinque secondi senza un risultato
-  nuovo contati dalla prima partenza e non dalle riaperture ([v4.364]: `hybrxSilenzio`, non col dito giù sul microfono;
+  nuovo contati dalla prima partenza e non dalle riaperture ([v4.364]: `myonoSilenzio`, non col dito giù sul microfono;
   dal [v4.367] si ferma con `stop`, che consegna ancora le ultime parole, e non manda).
 - **[v4.247]** Il riconoscimento parte dentro al tocco anche fuori dalla chat, e la chat arriva senza ricaricare la
   pagina, così la sessione resta viva; da ogni pagina con il guscio dal [v4.364] (prima solo da Home e Calendario, e
   dalle altre la chat ricaricata provava a cominciare da sola, senza un tocco). Mentre ascolta, lo schermo si tiene acceso con la strada della corsa dal vivo
-  (`hybrxSchermoAcceso`: `keepScreenOn` nell'app, il Wake Lock nel browser).
+  (`myonoSchermoAcceso`: `keepScreenOn` nell'app, il Wake Lock nel browser).
 
 ## 10.5 UX di base, accessibilità, i18n
 

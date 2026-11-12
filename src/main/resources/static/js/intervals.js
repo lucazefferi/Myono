@@ -2,7 +2,7 @@
  * Le ripetute dal vivo (lotto 2 dei moduli in esecuzione, 12/10; mock 2a-2f di Luca): un'attivita' di corsa o di trail a
  * blocchi, una serie alla volta, col GPS del telefono. docs/prodotto/ALLENAMENTI-IN-ESECUZIONE.md.
  *
- * IL NUCLEO E' QUELLO DELLA CORSA (run.js, caricato prima: window.hybrxRunCore): il filtro del GPS, il passo degli ultimi
+ * IL NUCLEO E' QUELLO DELLA CORSA (run.js, caricato prima: window.myonoRunCore): il filtro del GPS, il passo degli ultimi
  * secondi, la cifra di 10 in 10, lo schermo acceso, il gettone. Qui solo quello che le ripetute hanno in piu': le fasi.
  *
  * LE FASI: pronte; una serie in corso ('step'); il recupero dopo una serie ('recovery'); fra due serie senza recupero
@@ -24,7 +24,7 @@
 (function (root) {
   'use strict';
 
-  var core = typeof module === 'object' && module.exports ? require('./run.js') : root.hybrxRunCore;
+  var core = typeof module === 'object' && module.exports ? require('./run.js') : root.myonoRunCore;
 
   // ---------------------------------------------------------------------------------------------------------------
   // Le funzioni pure
@@ -317,7 +317,10 @@
   if (!page || !core) {
     return;
   }
-  var DRAFT_STORE = 'hybrx.ripetute';
+  var DRAFT_STORE = 'myono.ripetute';
+  // Il nome di prima del cambio di nome (12/11): chi era a meta' quel giorno ha la copia li'. Si legge quando
+  // quella nuova manca, e si toglie insieme a lei; la prossima copia si scrive gia' con il nome nuovo.
+  var DRAFT_STORE_BEFORE = 'hybrx.ripetute';
   var ARC = 628.32;
   var language = doc.documentElement.getAttribute('lang') || 'it';
 
@@ -413,7 +416,7 @@
 
   function storedDraft() {
     try {
-      return root.localStorage.getItem(DRAFT_STORE);
+      return root.localStorage.getItem(DRAFT_STORE) || root.localStorage.getItem(DRAFT_STORE_BEFORE);
     } catch (unavailable) {
       return null;
     }
@@ -438,6 +441,7 @@
   function forgetDraft() {
     try {
       root.localStorage.removeItem(DRAFT_STORE);
+      root.localStorage.removeItem(DRAFT_STORE_BEFORE);
     } catch (unavailable) { /* niente da togliere */ }
   }
   function saveDraft() {

@@ -19,10 +19,10 @@ import org.junit.jupiter.api.Test;
  *
  * <p><b>Chiesto così</b> (Luca, 01/10): <i>«quando si sposta ricarica la pagina, NO! Animazione fluida
  * senza ricaricamenti della pagina»</i>. {@code app.js} chiede la pagina nuova intera e ne sostituisce
- * il {@code <main>}; i moduli che preparano il contenuto si rifanno con {@code hybrxPagina}. Le cose
+ * il {@code <main>}; i moduli che preparano il contenuto si rifanno con {@code myonoPagina}. Le cose
  * che lo tengono in piedi stanno in tre file diversi, e si rompono senza che niente si veda: una pagina
  * nuova nella barra che lo script non conosce torna a ricaricare, uno script nuovo dentro a una delle
- * tre pagine si caricherebbe due volte, un modulo che usa {@code hybrxPagina} prima che esista ferma
+ * tre pagine si caricherebbe due volte, un modulo che usa {@code myonoPagina} prima che esista ferma
  * tutto il file. Questa prova le tiene in passo; il comportamento l'ha visto il browser (01/10, sulle
  * pagine vere: zero caricamenti in due giri, trascinamento, condivisione e check-up funzionanti).
  */
@@ -91,15 +91,15 @@ class TheBarPagesArriveWithoutReloadingTest {
         // barra da o verso la Home era una schermata nera (Luca: «ricarica sempre la pagina con una schermata nera in
         // mezzo»). Ora si rifà sulla Home nuova: il cambio la richiama, e lei si aggancia una volta per contenitore.
         assertThat(js).as("il cambio di pagina non esclude piu' la Home dell'app").doesNotContain("data-health-sync-root");
-        assertThat(js).as("e richiama la lettura sulla Home nuova").contains("window.hybrxHealthSync()");
+        assertThat(js).as("e richiama la lettura sulla Home nuova").contains("window.myonoHealthSync()");
         String salute = withoutCodeComments(read(HEALTH));
-        assertThat(salute).as("health-sync.js si rifa' su un contenitore nuovo").contains("root.hybrxHealthSync = start;")
+        assertThat(salute).as("health-sync.js si rifa' su un contenitore nuovo").contains("root.myonoHealthSync = start;")
                 .contains("card.dataset.initialised = 'true';")
                 .as("un ascolto solo del ritorno in primo piano, per il contenitore di adesso")
                 .containsOnlyOnce("addEventListener('visibilitychange'");
         assertThat(withoutCodeComments(read(STORY)))
                 .as("story.js si aggancia una volta sola per documento")
-                .contains("window.hybrxStoria")
+                .contains("window.myonoStoria")
                 .contains("slot = event.target;");
     }
 
@@ -115,32 +115,32 @@ class TheBarPagesArriveWithoutReloadingTest {
         String salute = withoutCodeComments(read(HEALTH));
         assertThat(salute).as("solo la lettura automatica che ha portato qualcosa chiede di ridisegnare")
                 .containsPattern("if \\(automatic && \\(days\\.length \\|\\| nights\\)"
-                        + " && typeof root\\.hybrxRidisegnaQui === 'function'\\) \\{\\s*root\\.hybrxRidisegnaQui\\(\\);");
+                        + " && typeof root\\.myonoRidisegnaQui === 'function'\\) \\{\\s*root\\.myonoRidisegnaQui\\(\\);");
         // I passi e il sonno ridisegnano la Home prima della lettura lunga degli allenamenti (09/11, «La home non è aggiornata»).
-        assertThat(salute.indexOf("root.hybrxRidisegnaQui();")).as("il primo ridisegno viene prima degli allenamenti")
+        assertThat(salute.indexOf("root.myonoRidisegnaQui();")).as("il primo ridisegno viene prima degli allenamenti")
                 .isLessThan(salute.indexOf("native.readWorkouts("));
         assertThat(salute).as("e una Home aperta rilegge da sola, anche al ritorno dall'app")
                 .contains("root.setInterval(function () { if (awake) awake(); }, POLL_MS)")
                 .contains("addEventListener('resume'");
         String js = withoutCodeComments(read(JS));
-        int da = js.indexOf("window.hybrxRidisegnaQui = function");
+        int da = js.indexOf("window.myonoRidisegnaQui = function");
         assertThat(da).as("app.js sa ridisegnare la pagina dov'e'").isPositive();
         String ridisegna = js.substring(da, js.indexOf("prova();\n  };", da));
         assertThat(ridisegna).as("sul posto, senza animazione e con la vista dov'era").contains("scambia(doc, indirizzo, false, true);")
                 .as("e le pagine preparate prima della lettura si buttano").contains("dimentica();")
                 .as("mai sopra a un foglio, un campo o una richiesta in volo: lo stesso controllo del tiro per ricaricare")
-                .contains("window.hybrxLavoroInCorso()")
+                .contains("window.myonoLavoroInCorso()")
                 .as("e mai una pagina intera al posto di chi sta leggendo").doesNotContain("interaPagina(");
-        assertThat(js).contains("window.hybrxLavoroInCorso = lavoroInCorso;");
+        assertThat(js).contains("window.myonoLavoroInCorso = lavoroInCorso;");
     }
 
     @Test
-    @DisplayName("hybrxPagina esiste prima che un modulo lo usi, e la barra e' fuori dallo scambio")
+    @DisplayName("myonoPagina esiste prima che un modulo lo usi, e la barra e' fuori dallo scambio")
     void thePageRegistryComesFirst() throws IOException {
         String js = withoutCodeComments(read(JS));
-        int definito = js.indexOf("window.hybrxPagina = (function");
+        int definito = js.indexOf("window.myonoPagina = (function");
         assertThat(definito).as("il registro delle pagine").isNotNegative();
-        int primoUso = js.indexOf("window.hybrxPagina.quando(");
+        int primoUso = js.indexOf("window.myonoPagina.quando(");
         assertThat(primoUso).as("qualcuno lo usa").isPositive();
         assertThat(definito).as("definito prima del primo uso, o app.js si ferma li'").isLessThan(primoUso);
         assertThat(js)
@@ -227,7 +227,7 @@ class TheBarPagesArriveWithoutReloadingTest {
         int sostituito = js.indexOf("vecchio.replaceWith(arrivato);", scambia);
         int avvio = js.indexOf("var avvia = function () {", scambia);
         int process = js.indexOf("window.htmx.process(arrivato);", scambia);
-        int moduli = js.indexOf("window.hybrxPagina.avvia(arrivato);", scambia);
+        int moduli = js.indexOf("window.myonoPagina.avvia(arrivato);", scambia);
         int dopo = js.indexOf("dopoIlDisegno(avvia);", scambia);
         assertThat(sostituito).as("il contenuto nuovo al suo posto").isPositive();
         assertThat(avvio).as("htmx e i moduli in una funzione che parte dopo").isGreaterThan(sostituito);

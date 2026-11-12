@@ -44,7 +44,7 @@ class TheHoldOnThePlusTest {
         assertThat(down).contains("metti(true);").contains("barraSotto.setPointerCapture(event.pointerId);");
         assertThat(ScriptSource.function(g, "dove")).contains("document.elementFromPoint(event.clientX, event.clientY)");
         assertThat(ScriptSource.function(g, "scegli")).contains("tessera.classList.add('is-chosen');")
-                .contains("window.hybrxTic();");
+                .contains("window.myonoTic();");
         // Il rilascio su una tessera la tocca; altrove chiude; il tocco veloce resta com'era.
         String end = ScriptSource.function(g, "fine");
         assertThat(end).contains("clicca(tessera);").contains("metti(!g.eraAperta);")
@@ -62,15 +62,15 @@ class TheHoldOnThePlusTest {
         // Passandoci sopra partiva: un secondo di dito fermo, poi ascolta; dal 06/11 mezzo secondo (Luca).
         int wait = choose.indexOf("window.setTimeout(");
         assertThat(wait).as("l'attesa prima di ascoltare").isPositive();
-        assertThat(choose.indexOf("window.hybrxMicrofono.parla();")).isGreaterThan(wait);
+        assertThat(choose.indexOf("window.myonoMicrofono.parla();")).isGreaterThan(wait);
         assertThat(choose.substring(wait)).contains("}, MICROFONO_MS);");
         assertThat(ScriptSource.code(ScriptSource.APP)).contains("const MICROFONO_MS = 500;");
-        assertThat(choose).contains("window.clearTimeout(gesto.attesa);").contains("window.hybrxMicrofono.lascia();");
+        assertThat(choose).contains("window.clearTimeout(gesto.attesa);").contains("window.myonoMicrofono.lascia();");
         String end = ScriptSource.function(g, "fine");
         assertThat(end).contains("window.clearTimeout(g.attesa);").contains("if (g.parla) {")
-                .contains("window.hybrxMicrofono.manda();");
+                .contains("window.myonoMicrofono.manda();");
         String code = ScriptSource.code(ScriptSource.APP);
-        assertThat(code).contains("window.hybrxMicrofono = {").contains("parla: function ()")
+        assertThat(code).contains("window.myonoMicrofono = {").contains("parla: function ()")
                 .contains("manda: function ()").contains("lascia: function ()");
     }
 
@@ -118,7 +118,7 @@ class TheHoldOnThePlusTest {
         assertThat(sheet).contains(".bottom-bar > .bar-icon.is-chosen > svg { scale: 1.5; translate: 0 calc(-1 * var(--icona-alzata)); }");
         String g = gesture();
         assertThat(ScriptSource.function(g, "puntaIcona")).contains("icona.classList.add('is-chosen');")
-                .contains("window.hybrxTic();");
+                .contains("window.myonoTic();");
         String follow = ScriptSource.function(g, "segui");
         assertThat(follow).contains("metti(true);").contains("metti(false);")
                 .contains("(qui.icona || !qui.sopra)");

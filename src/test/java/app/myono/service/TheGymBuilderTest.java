@@ -105,7 +105,7 @@ class TheGymBuilderTest {
      */
     @Test
     @DisplayName("i giorni scelti da Myono: liberi, distanziati, mai il giorno prima delle ripetute o del lungo")
-    void hybrxChoosesTheDays() {
+    void myonoChoosesTheDays() {
         List<PlannedSessionView> week = List.of(
                 session(SportType.RUNNING, MONDAY.plusDays(1), SessionKind.EASY_RUN, "8"),
                 session(SportType.RUNNING, MONDAY.plusDays(4), SessionKind.QUALITY, "10"),
@@ -192,7 +192,7 @@ class TheGymBuilderTest {
 
     @Test
     @DisplayName("il bisogno: sedute dai km, lo sport dell'obiettivo, la gara vicina, le gambe leggere, le abitudini")
-    void theNeedsComeFromWhatHybrxKnows() {
+    void theNeedsComeFromWhatMyonoKnows() {
         when(users.getDisciplines(ATHLETE)).thenReturn(List.of(
                 new app.myono.dto.AthleteDiscipline(SportType.RUNNING, new BigDecimal("40"), null),
                 new app.myono.dto.AthleteDiscipline(SportType.SWIMMING, null, 1),

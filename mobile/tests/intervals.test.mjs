@@ -210,7 +210,7 @@ test('the core run.js gives the browser has everything intervals.js reads from i
     documentElement: { getAttribute: () => 'it' } };
   const window = { document: doc, addEventListener: noop, setInterval: noop, localStorage: { getItem: () => null } };
   vm.runInNewContext(runSource, { window, globalThis: window });
-  const core = window.hybrxRunCore;
+  const core = window.myonoRunCore;
   assert.ok(core, 'run.js espone il nucleo nel browser');
   const used = new Set([...ivSource.matchAll(/core\.([A-Za-z_]+)/g)].map((m) => m[1]));
   const missing = [...used].filter((name) => !(name in core));

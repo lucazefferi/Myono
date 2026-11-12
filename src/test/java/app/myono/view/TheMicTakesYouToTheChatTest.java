@@ -58,12 +58,12 @@ class TheMicTakesYouToTheChatTest {
     @DisplayName("premuto fuori dalla chat, ascolta subito e porta alla chat")
     void aTapElsewhereListensAndGoesToTheChat() throws IOException {
         String modulo = ScriptSource.withoutComments(microfono());
-        // Dal 02/11 il dito sul microfono comincia in hybrxDito (giu'), e tutte le strade passano da avvia.
+        // Dal 02/11 il dito sul microfono comincia in myonoDito (giu'), e tutte le strade passano da avvia.
         String avvia = ScriptSource.function(modulo, "avvia");
 
         assertThat(avvia)
                 .as("dentro al gesto: un telefono accende il microfono solo cosi'")
-                .contains("window.hybrxVersoLaChat()")
+                .contains("window.myonoVersoLaChat()")
                 .contains("ascolta(null, conIlDito);")
                 .as("e mai una chat ricaricata che comincia da sola: su iPhone non partiva (02/11)")
                 .doesNotContain("detta=1");
@@ -78,7 +78,7 @@ class TheMicTakesYouToTheChatTest {
     @DisplayName("la chat arriva senza ricaricare anche dalla home con la lettura della salute")
     void theChatArrivesWithoutReloading() throws IOException {
         String app = app();
-        int da = app.indexOf("window.hybrxVersoLaChat = function ()");
+        int da = app.indexOf("window.myonoVersoLaChat = function ()");
         assertThat(da).as("la strada alla chat c'e'").isPositive();
         String corpo = app.substring(da, app.indexOf("};", da));
 
@@ -105,10 +105,10 @@ class TheMicTakesYouToTheChatTest {
         String run = Files.readString(RUN, StandardCharsets.UTF_8);
 
         assertThat(app.split("\\.keepScreenOn\\(\\{", -1))
-                .as("app.js chiama il pezzo nativo in un punto solo, hybrxSchermoAcceso")
+                .as("app.js chiama il pezzo nativo in un punto solo, myonoSchermoAcceso")
                 .hasSize(2);
         assertThat(run)
-                .contains("hybrxSchermoAcceso")
+                .contains("myonoSchermoAcceso")
                 .as("run.js chiede a lei, e non tocca ne' il pezzo nativo ne' il Wake Lock")
                 .doesNotContain(".keepScreenOn({")
                 .doesNotContain("wakeLock.request(");

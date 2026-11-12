@@ -4287,7 +4287,7 @@ quest'ordine:
    scambia al suo posto, con la vista dov'era, come `data-stay`; un rimando verso un'altra pagina la carica, senza perdere il
    messaggio (il flash);
 2. le altre pagine, una alla volta, nello scambio delle tre (`PAGINE` in `app.js`): ogni modulo di `app.js` che prepara una
-   pagina va rifatto con `hybrxPagina`, o dopo uno scambio non parte. Prima le più usate: le schede, la scheda in esecuzione,
+   pagina va rifatto con `myonoPagina`, o dopo uno scambio non parte. Prima le più usate: le schede, la scheda in esecuzione,
    il peso, l'alimentazione, il profilo.
 Se non si fa: la pagina non diventa nera, ma si ricarica, e la vista può tornare in cima.
 

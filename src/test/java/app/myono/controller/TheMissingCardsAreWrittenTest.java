@@ -69,12 +69,12 @@ class TheMissingCardsAreWrittenTest {
     void newOnesAreAllWritten() {
         List<UUID> written = List.of(UUID.randomUUID(), UUID.randomUUID(), UUID.randomUUID());
         when(builder.writeForAPlan(ATHLETE, 3, List.of())).thenReturn(written);
-        when(book.attachHybrxCards(ATHLETE, PLAN, written)).thenReturn(Optional.of(new PlanCalendar.Written(24, 0, 0)));
+        when(book.attachMyonoCards(ATHLETE, PLAN, written)).thenReturn(Optional.of(new PlanCalendar.Written(24, 0, 0)));
 
         RedirectAttributesModelMap redirect = send("nuove", List.of(UUID.randomUUID().toString()));
 
         verify(builder).writeForAPlan(ATHLETE, 3, List.of());
-        verify(book).attachHybrxCards(ATHLETE, PLAN, written);
+        verify(book).attachMyonoCards(ATHLETE, PLAN, written);
         assertThat(redirect.getFlashAttributes().get("writtenCount")).isEqualTo(24);
     }
 

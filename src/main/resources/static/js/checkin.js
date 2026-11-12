@@ -6,7 +6,7 @@
     else dialog.setAttribute('open', '');
     // Aperto, la casella di «Come stai oggi?» si misura: chiusa misurava zero.
     var box = dialog.querySelector('.checkin-say-form textarea');
-    if (box && window.hybrxAdattaCasella) window.hybrxAdattaCasella(box);
+    if (box && window.myonoAdattaCasella) window.myonoAdattaCasella(box);
   }
   function closeDialog(dialog) {
     if (typeof dialog.close === 'function') dialog.close();
@@ -117,7 +117,7 @@
     var box = document.querySelector('.checkin-say-form textarea');
     if (box && box.value.indexOf(sentWords) === 0) {
       box.value = box.value.slice(sentWords.length).replace(/^\s+/, '');
-      if (window.hybrxAdattaCasella) window.hybrxAdattaCasella(box);
+      if (window.myonoAdattaCasella) window.myonoAdattaCasella(box);
     }
     sentWords = null;
   });
@@ -177,6 +177,6 @@
     document.querySelectorAll('[data-checkin-trend-series]').forEach(initialiseTrendSeries);
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
-  // Anche sulla Home arrivata senza ricaricare (app.js, hybrxPagina): le carte del check-up sono nel contenuto nuovo.
-  if (window.hybrxPagina) window.hybrxPagina.quando(start);
+  // Anche sulla Home arrivata senza ricaricare (app.js, myonoPagina): le carte del check-up sono nel contenuto nuovo.
+  if (window.myonoPagina) window.myonoPagina.quando(start);
 })();

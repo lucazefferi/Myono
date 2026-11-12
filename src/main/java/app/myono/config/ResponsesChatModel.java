@@ -63,7 +63,7 @@ final class ResponsesChatModel implements ChatModel {
     private static final Logger log = LoggerFactory.getLogger(ResponsesChatModel.class);
 
     /** Dove il messaggio dell'assistente porta gli elementi di uscita del suo giro, da rimandare tali e quali. */
-    static final String OUTPUT_ITEMS = "hybrx.responses.output";
+    static final String OUTPUT_ITEMS = "myono.responses.output";
 
     /** La Responses API ha rifiutato la richiesta: si torna alla strada di prima. */
     static final class Refused extends RuntimeException {
