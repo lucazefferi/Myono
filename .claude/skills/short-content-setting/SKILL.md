@@ -1,72 +1,85 @@
 ---
 name: short-content-setting
-description: Il video breve per i social da una foto myono - 3 secondi in loop senza stacchi, il fumo della foto che scorre lento e torna identico, l'atleta fermo, il logo myono in alto con un glitch al secondo zero e uno uguale a 1,4 secondi. Da usare quando Davide chiede lo «short content» o «lo stesso video» su un'altra foto.
+description: Il video breve per i social da una foto myono - 4 secondi in loop senza stacchi, il fumo della foto che scorre lento e torna identico, l'atleta fermo, il logo myono in alto con un glitch lungo al secondo zero e uno cortissimo a 3 secondi, e sotto una musica synthwave scura a 120 BPM con l'effetto sonoro dei glitch. Da usare quando Davide chiede lo «short content» o «lo stesso video» su un'altra foto.
 ---
 
 # Short content setting
 
-Deciso con Davide l'11/11, sulla foto dell'atleta chinato nel fumo magenta e grigio. Lo scopo, con le sue parole:
-*«invece di lasciare l'immagine immobile per secondi, un micro-movimento per catturare subito l'occhio nei primissimi
-millisecondi»*, e un fumo che *«dopo [la durata] torni alla stessa identica posizione iniziale, senza scatti, dando
-impressione di un video unico lungo, così aumentano le view sui social»*.
+Deciso con Davide l'11/11, sulla foto dell'atleta chinato che si allaccia la scarpa nel fumo magenta e grigio; salvato
+com'è il 12/11 (*«salva le impostazioni del video, compreso il logo myono con i glitch e la durata, così possiamo
+applicare le varie funzioni a richiamo»*). Lo scopo, con le sue parole: *«invece di lasciare l'immagine immobile per
+secondi, un micro-movimento per catturare subito l'occhio nei primissimi millisecondi»*, e un fumo che *«torni alla
+stessa identica posizione iniziale, senza scatti, dando impressione di un video unico lungo, così aumentano le view»*.
 
-Lo script è `short_content.py`, qui accanto: le impostazioni sono le costanti in cima, con il perché.
+Due script, qui accanto, con le impostazioni nelle costanti in cima e il perché accanto:
+`short_content.py` fa il video, `musica.py` la musica. **I tempi dei glitch sono in tutti e due**: chi ne cambia uno
+cambia l'altro, o l'effetto sonoro cade fuori dal glitch del logo.
 
 ## Le impostazioni decise
 
 | Cosa | Valore | Perché / chi |
 |---|---|---|
-| Formato | 1080×1920, 30 fps, H.264 `yuv420p`, `crf 16` | verticale per Instagram e TikTok |
-| Durata del loop | **3 secondi** (90 fotogrammi) | Davide: «riportalo a 3 secondi» (per qualche ora erano 2) |
-| Zoom | **nessuno** | Davide: «senza zoom su atleta» (c'era un 4% avanti e indietro) |
-| Movimento del fumo | scorre del 13,5% della larghezza in un giro, verso l'alto e un poco in fuori, più un ondeggiare dell'1,8% | Davide, sul video di 3 s con il 15% e il 2%: «questo era perfetto, forse abbassa di un 10% animazione del fumo» |
-| Atleta | fermo, con un margine morbido | il fumo si muove solo intorno |
+| Formato | 1080×1920, 30 fps, H.264 `yuv420p`, `crf 12`; audio AAC 256k | verticale per Instagram e TikTok; `crf 12` per la definizione (sotto) |
+| Durata del loop | **4 secondi** (120 fotogrammi), due battute a 120 BPM | Davide: «abbassa ancora i bpm», con la durata adattata alla musica; prima 3 s, per qualche ora 2 |
+| Zoom | **nessuno** | Davide: «senza zoom su atleta» |
+| Movimento del fumo | scorre del 16% della larghezza in un giro, verso l'alto e in fuori dal centro, più un ondeggiare dell'1,8%; **morbido**, senza contrasto aggiunto | il movimento del video «perfetto» dell'11/11 (*«all'inizio era perfetto il loop del fumo»*); *«va bene morbido il fumo, anzi meglio»* |
+| Atleta | fermo, con un margine morbido; **il fumo sopra il corpo** (gamba, fianco) ondeggia sul posto di una dozzina di pixel, testa, cappellino, calza, scarpa e mani no | *«anima un pochino anche il fumo su gamba e fianco»* |
 | Logo | myono rosa-ciano (`docs/lavoro/logo-myono/myono-rosa-ciano.svg`), largo il 56%, in alto al 7,5%, con un alone | come la foto in piedi con il logo approvata |
-| Glitch | **due uguali, al secondo zero e a 1,4 secondi**, 0,35 s ciascuno: copia rossa e copia ciano separate, cinque strisce che scivolano, sfarfallio, bagliore forte che poi resta un alone | il video «perfetto» (lì il secondo era a 1,5 s; Davide: «il secondo glitch tienilo sempre a 1,4 sec»); provati e scartati un primo più marcato con un secondo lieve (a 1 s e a 1,35 s) e un loop di 2 s |
-
-`video-perfetto-11-11.mp4` qui accanto non c'è di proposito (un video nel repository pesa): il riferimento è questa
-tabella, e lo script con i valori di sopra rifà quel video con il fumo al -10%.
-
-Il loop è senza stacchi nel fumo; il logo salta di proposito al secondo zero (è il glitch). Lo script stampa il controllo:
-il passaggio dall'ultimo fotogramma al primo deve valere quanto un passo qualsiasi (sull'11/11 il passo vale circa mezzo punto, e il passaggio lo stesso).
+| Glitch | **il primo al secondo zero, lungo 0,6 s; il secondo a 3 s (75% del giro, sul rullante), cortissimo, 0,12 s**: copia rossa e copia ciano separate, strisce che scivolano, sfarfallio, bagliore | *«aumenta la durata del primo glitch»*; *«secondo glitch a 75%… in concomitanza con un battito»*; *«deve essere quasi un fastidio»* |
+| Musica | synthwave scura, **120 BPM**: Re minore, poi Mi bemolle e La; cassa, rullante con riverbero anni '80, basso distorto, sub, drone, pad un'ottava sotto, arpeggio con eco; intorno a -11 LUFS | *«musica molto più oscura e dark»*, *«meno bpm»*, *«ancora più oscura»* |
+| Suono dei glitch | statico e interferenza (una radio che perde il segnale, il ronzio di un telefono vicino alle casse), più acuto del basso perché non ci si confonda; il primo comincia 0,1 s prima del glitch e finisce 0,1 s dopo; il secondo è un colpo secco con una coda di echi che si scuriscono | *«effetto sonoro tipo statico o interferenza»*, *«più graffiante e che non si fonda col basso»*, *«un po' prima e un istante dopo, 1/10 sec»*, *«un po' di trascinamento post»* |
 
 ## La procedura
 
 1. **Il necessario** (una volta per container), in un ambiente Python a parte nella cartella di lavoro:
-   `python3 -m venv venv && venv/bin/pip install numpy opencv-python-headless mediapipe`; MediaPipe vuole
+   `python3 -m venv venv && venv/bin/pip install numpy scipy opencv-python-headless mediapipe`; MediaPipe vuole
    `apt-get install -y libegl1 libgles2`; `ffmpeg` c'è già. Il modello:
    `curl -o selfie_multiclass.tflite https://storage.googleapis.com/mediapipe-models/image_segmenter/selfie_multiclass_256x256/float32/latest/selfie_multiclass_256x256.tflite`.
 2. **Il logo in PNG**: `node .claude/skills/short-content-setting/logo.mjs LAVORO/logo.png` dalla radice del repository.
-3. **La sagoma dell'atleta.** Prima senza `--sagoma`, poi si guarda `maschera.png` (l'atleta in verde). Su una foto
+3. **La musica**: `venv/bin/python .claude/skills/short-content-setting/musica.py LAVORO/musica.wav`. Stampa la differenza
+   fra l'inizio di due giri: deve essere zero.
+4. **La sagoma dell'atleta.** Prima senza `--sagoma`, poi si guarda `maschera.png` (l'atleta in verde). Su una foto
    stilizzata - fumo davanti al corpo, colori forzati - il modello trova solo pezzi: l'11/11 mezzo cappellino, un braccio e
    la scarpa, e un pezzo di fumo magenta preso per persona; il fumo trascinava il bordo del cappellino in un doppione.
    Allora la sagoma si disegna a mano: una trentina di punti in frazioni del fotogramma 1080×1920, in un JSON
-   (`sagoma-esempio-chinato.json` è quella della foto dell'11/11). Il fumo che passa davanti al corpo, dentro la sagoma,
-   resta fermo con lui: è il compromesso.
-4. **Il video**: `venv/bin/python .claude/skills/short-content-setting/short_content.py FOTO LAVORO --modello
-   selfie_multiclass.tflite --logo LAVORO/logo.png --sagoma sagoma.json`. Escono `short-loop-3s.mp4` (quello da
-   caricare), `short-loop-prova-12s.mp4` (quattro giri di fila, solo per vedere che il loop non si nota) e `maschera.png`.
-5. **Guardarlo** prima di mandarlo: tre fotogrammi del fumo (0, 45, 89) e il logo nei fotogrammi 0, 3, 42 e 45. Un doppione
-   vicino all'atleta vuol dire una sagoma troppo stretta.
+   (`sagoma-esempio-chinato.json` è quella della foto dell'11/11).
+5. **Il video**: `venv/bin/python .claude/skills/short-content-setting/short_content.py FOTO LAVORO --modello
+   selfie_multiclass.tflite --logo LAVORO/logo.png --sagoma sagoma.json --musica LAVORO/musica.wav`. Escono
+   `short-loop-4s.mp4` (quello da caricare, con la musica), `short-loop-prova-16s.mp4` (quattro giri di fila, solo per
+   vedere e sentire che il loop non si nota), `maschera.png` e `corpo-mosso.png` (dove il fumo sopra il corpo ondeggia).
+6. **Guardarlo** prima di mandarlo: tre fotogrammi del fumo (0, 60, 119), il logo nei fotogrammi 0, 9, 90 e 92, e
+   un ritaglio a piena risoluzione della parte alta (sotto). Un doppione vicino all'atleta vuol dire una sagoma troppo
+   stretta.
 
 ## Le trappole già pagate
 
 - **La deformazione trascina quello che trova.** Il fumo si muove pescando i pixel lungo il flusso: senza il fondo
   ricostruito (lo script riempie l'atleta di fumo con `inpaint` e muove solo quello) i bordi dell'atleta finiscono nel
   fumo come fantasmi.
-- **Il loop viene da due copie sfasate di mezzo giro**: ognuna scorre e ricomincia quando pesa zero. Più scorrimento vuol
-  dire più sdoppiamento del fumo: oltre il 15% della larghezza per giro si vede. E la velocità è scorrimento diviso
-  durata: accorciando il loop si accorcia anche lo scorrimento, o il fumo corre.
+- **Il loop viene da due copie sfasate di mezzo giro**: ognuna scorre e ricomincia quando pesa zero, e il peso passa
+  dall'una all'altra in modo lineare e continuo. **Non si «accorcia» il passaggio**: il 12/11 mescolarle solo nei passaggi
+  (per tenere più dettaglio) ha fatto uno scatto verso la fine del giro (*«il fumo ora fa uno scatto verso la fine»*).
+  Più scorrimento vuol dire più sdoppiamento: oltre il 16% della larghezza per giro si vede. E la velocità è scorrimento
+  diviso durata: cambiando la durata si cambia anche lo scorrimento, o il fumo corre.
+- **Ogni cambio di verso del flusso dev'essere graduale.** La spinta «in fuori dal centro» cambiava verso di colpo al 55%
+  della larghezza (`np.sign`): lì il fumo si strappava in due e lasciava **una riga verticale** sotto il logo, che si è
+  vista solo nell'anteprima di Instagram (Davide, 12/11). Ora è `np.tanh` su una fascia del 6%. Il controllo:
+  un ritaglio a piena risoluzione della parte alta del fotogramma, a due o tre tempi diversi.
+- **Un loop dell'audio è periodico solo se lo è ogni pezzo.** Si suonano tre giri e si tiene quello in mezzo, che ha
+  già le code del giro prima; ma un oscillatore che dipende dal tempo assoluto (la fase del sub contata da zero invece
+  che dall'inizio del giro) rompe tutto. I droni hanno frequenze con un numero intero di cicli nel giro.
+- **I BPM devono dividere la durata in fotogrammi interi**: 14400 / BPM intero (120 BPM: 4 s, 120 fotogrammi), o il
+  battito e il glitch scivolano di un fotogramma a ogni giro.
 - **Dietro un fumo trasparente c'è la foto.** Su una foto con edifici, auto o righe sotto un velo di fumo, deformare il
   fondo piega anche loro. Lì il fumo non si deforma: si aggiunge sopra uno strato di fumo dello stesso colore che scorre
   (procedura da scrivere qui la prima volta che serve).
 - **La definizione si perde senza che si veda subito** (Davide, 11/11: *«mi sembra si stia sempre più abbassando la qualità
-  dell'immagine»*). Misurata con la varianza del laplaciano contro l'originale: il fumo lontano perdeva il 45% (le due copie
-  mescolate in ogni fotogramma), il bordo intorno all'atleta il 75% (il fondo ricostruito a metà risoluzione, con 30 pixel di
-  margine). Ora il fondo si ricostruisce a piena risoluzione e solo sotto l'atleta, le copie si mescolano solo nei passaggi,
-  l'interpolazione è bicubica e la codifica `crf 12`: fumo 25-31 contro 27, bordo 23-29 contro 25, atleta 46 contro 42. Chi
-  cambia lo script rifà la misura.
+  dell'immagine»*). Misurata con la varianza del laplaciano contro l'originale: il bordo intorno all'atleta perdeva il 75%
+  con il fondo ricostruito a metà risoluzione e 30 pixel di margine. Ora il fondo si ricostruisce a piena risoluzione e
+  solo sotto l'atleta, l'interpolazione è bicubica e la codifica `crf 12`. Chi cambia lo script rifà la misura.
 - **Con NumPy 2 una mappa per `cv2.remap` va convertita in `float32`**: un `np.cos` scalare la porta a `float64`, e
   `remap` rifiuta.
 - **Il fumo generato da zero non regge il confronto con quello di un generatore di immagini** (l'11/11, cinque giri di
   prova): il fumo sulla foto lo fa Gemini o una foto vera; questo script lo anima e basta.
+- **Il logo sta al 7,5% dall'alto, dove nel feed dei reel Instagram mette la scritta «Reels» e la fotocamera**: in parte
+  ci finisce sotto. Lasciato così finché Davide non chiede di abbassarlo.

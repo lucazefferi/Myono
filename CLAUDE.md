@@ -233,7 +233,7 @@ Le procedure sono skill in `.claude/skills/`: si caricano quando servono, o con 
 | `scan` | lo scan di produzione, per il giro 2 e i successivi |
 | `scan-voce` | una voce dello scan che cambia stato, e il memo che la segue |
 | `foto-carta` | una foto nuova per le carte della Home: inquadratura, filtro, nome nuovo |
-| `short-content-setting` | il video breve per i social da una foto: 3 secondi in loop, fumo che scorre, logo con glitch |
+| `short-content-setting` | il video breve per i social da una foto: 4 secondi in loop, fumo che scorre, logo con glitch, musica synthwave scura a 120 BPM |
 
 E un hook, in `.claude/settings.json`: prima di ogni `git commit` di Claude Code compila e lancia le
 prove veloci (documenti, struttura, migrazioni). Nato dal commit che ha lasciato rossa la prova del
