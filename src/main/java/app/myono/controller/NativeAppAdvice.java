@@ -36,8 +36,11 @@ public class NativeAppAdvice {
      * {@code contains} finds a name inside a longer name — the trap this codebase has already been
      * caught by — and because the day the bridge changes shape, the page has to be able to tell an
      * old container from a new one.
+     *
+     * <p>Two names since 12/11: the container says {@code MyonoApp}, and the builds installed before the
+     * change of name still say {@code HybrxApp}. The old one leaves this pattern when no such build is left.
      */
-    static final Pattern CONTAINER = Pattern.compile("\\bHybrxApp/(\\d+)\\b");
+    static final Pattern CONTAINER = Pattern.compile("\\b(?:MyonoApp|HybrxApp)/(\\d+)\\b");
 
     private final String downloadUrl;
 

@@ -506,6 +506,20 @@ class AvailableInTheAppTest {
         assertThat(insideTheApp(null)).isFalse();
     }
 
+    /**
+     * Dal 12/11 il contenitore dice {@code MyonoApp}; le build installate prima del cambio di nome dicono ancora
+     * {@code HybrxApp}, e chi non ha aggiornato deve continuare a trovare i bottoni di Salute.
+     */
+    @Test
+    @DisplayName("il contenitore si riconosce con il nome nuovo, e quello di prima del cambio di nome continua a valere")
+    void theContainerHasTwoNamesWhileOldBuildsAreAround() {
+        assertThat(insideTheApp("Mozilla/5.0 (iPhone; CPU iPhone OS 18_0) MyonoApp/1")).isTrue();
+        assertThat(insideTheApp("Mozilla/5.0 (iPhone; CPU iPhone OS 18_0) HybrxApp/1")).isTrue();
+        assertThat(insideTheApp("MyonoAppleFanSite/1")).isFalse();
+        assertThat(insideTheApp("NotMyonoApp/1")).isFalse();
+        assertThat(insideTheApp("MyonoApp/")).isFalse();
+    }
+
     /** Through the model attribute the pages actually read, not through an internal helper. */
     private static boolean insideTheApp(String userAgent) {
         MockHttpServletRequest request = new MockHttpServletRequest();

@@ -114,7 +114,7 @@ build:
   back every header, `Set-Cookie` included); and **a minimum Android System WebView of 120** (S-123):
   below it Capacitor falls back to injecting its bridge into the HTML stream, and the pages lose the
   server's CSP. An older WebView gets the offline page, which says to update it.
-- **iOS**: the same two replacement plugins, registered by `HybrxBridgeViewController` (appended to
+- **iOS**: the same two replacement plugins, registered by `MyonoBridgeViewController` (appended to
   the template's `AppDelegate.swift`, and made the root controller both in the template's
   `SceneDelegate.swift` - which builds the window itself and is the one that wins - and in the
   storyboard; until 2026-10-03 only the storyboard named it, and the stock controller opened
@@ -289,7 +289,7 @@ Until 2026-10-19 the app had verified links (Android App Links, iOS Associated D
 `hybrx://` scheme, with `@capacitor/app` and `@capacitor/browser`: they carried the Strava
 authorization back into the app. Strava left the application (`docs/DECISIONI.md`, 2026-10-19 (9)),
 and they went with it, together with `native-oauth.js` and the server's `/.well-known/assetlinks.json`
-and `/apple-app-site-association`. The only plugin the app carries is `@hybrx/health`; a new deep link
+and `/apple-app-site-association`. The only plugin the app carries is `@myono/health`; a new deep link
 needs its own decision.
 
 The new mobile workflow installs the locked npm tree, audits it, generates each platform, runs JS
@@ -628,7 +628,7 @@ GPS while the screen is on and sends the server only totals. Inside the app two 
   the native piece never asks.
 - **The GPS of a run with the screen locked or another app in front** (lot 5, 15/10; Luca: «il gps e il timer delle
   corse deve funzionare in background anche quando telefono bloccato o altre app avviate come la musica»). From START to
-  PAUSE, STOP, Save or Delete the page hands the GPS to the app: `HybrxHealth.startRunTracking({key})`,
+  PAUSE, STOP, Save or Delete the page hands the GPS to the app: `MyonoHealth.startRunTracking({key})`,
   `stopRunTracking({key, forget})`, `runFixes({key, after, peek})`. Android runs `RunTrackingService`, a foreground service
   of type `location` (`FOREGROUND_SERVICE_LOCATION`) with the «Myono · Corsa in corso» notification, framework APIs only;
   iOS runs `RunTracker` with `UIBackgroundModes = [location]`, `allowsBackgroundLocationUpdates`, the blue indicator and,
@@ -642,7 +642,7 @@ GPS while the screen is on and sends the server only totals. Inside the app two 
   page's GPS as before. `mobile/tests/run-native.test.mjs` and `run-background.test.mjs` hold the boundary and the
   behaviour; the Kotlin was compiled here against Android 14's classes, the Swift was not (no compiler): the `mobile`
   workflow compiles both before a release.
-- **Keeping the screen on** (`HybrxHealth.keepScreenOn({on})`): the Android WebView has no Screen Wake Lock and WKWebView
+- **Keeping the screen on** (`MyonoHealth.keepScreenOn({on})`): the Android WebView has no Screen Wake Lock and WKWebView
   only from iOS 18.4, and a page whose screen goes off stops with its GPS. `FLAG_KEEP_SCREEN_ON` on the window on
   Android, `isIdleTimerDisabled` on iOS; the trusted page only, and released on every navigation away. It is not a
   permission and keeps nothing running behind.
@@ -650,7 +650,7 @@ GPS while the screen is on and sends the server only totals. Inside the app two 
 - **Vibrating** (lotto 1b, 10/10: one buzz on PAUSE, two on RESUME, three when the session's target is reached, so a tap in
   a pocket is felt). Android declares `android.permission.VIBRATE` in the plugin's manifest: a normal permission, granted on
   install without asking, and without it the WebView silently ignored `navigator.vibrate` - no buzz at all in the app, not
-  even the tap tick. WKWebView has no `navigator.vibrate`, so iOS gets `HybrxHealth.haptic({style})`: the style comes from a
+  even the tap tick. WKWebView has no `navigator.vibrate`, so iOS gets `MyonoHealth.haptic({style})`: the style comes from a
   closed list (`pause`, `resume`, `target`), never a duration or a rhythm from the page, and only for the trusted page
   (`UIImpactFeedbackGenerator`). `mobile/tests/run-native.test.mjs` holds both.
 
@@ -681,7 +681,7 @@ that already has a job: an open sheet, the drawer, a field, a container scrolled
 
 - Keep the flag off until Java tests, native compilation/lint and the device checks below pass.
 - **Both CI legs must be green, not just the one you looked at.** The iOS leg was red from the day
-  it was added until 2026-09-21 — `HybrxHealthPlugin.swift` did not compile at all — while the
+  it was added until 2026-09-21 — `MyonoHealthPlugin.swift` did not compile at all — while the
   Android leg passed and the JavaScript tests passed. Nothing else in this repository can say
   whether the Swift half builds.
 - On signed iPhone and Android devices verify the live run: the location prompt on the first START page, a denial and
@@ -705,7 +705,7 @@ that already has a job: an open sheet, the drawer, a field, a container scrolled
   tracking, no advertising, deletable in the app.
 - **The same pages opened in an ordinary browser** show the phone-only sections as *available in the
   app* rather than hiding them or offering controls that reach no bridge. The server decides this
-  from the container's User-Agent marker (`HybrxApp/1`, set in `mobile/scripts/configure.mjs`), so
+  from the container's User-Agent marker (`MyonoApp/1`, set in `mobile/scripts/configure.mjs`), so
   it is right before the first paint and right with scripts blocked. If the marker is ever dropped
   from one platform, that platform's athletes are told to open the app they are already inside —
   `configuration.test.mjs` asserts it on both.

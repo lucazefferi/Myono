@@ -60,6 +60,6 @@ public class AiAutoConfigurationToggle implements EnvironmentPostProcessor {
         }
 
         // addFirst: these must win over anything in application.properties.
-        environment.getPropertySources().addFirst(new MapPropertySource("hybrx-ai-toggle", overrides));
+        environment.getPropertySources().addFirst(new MapPropertySource("myono-ai-toggle", overrides));
     }
 }

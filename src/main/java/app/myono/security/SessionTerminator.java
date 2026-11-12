@@ -45,7 +45,8 @@ public class SessionTerminator {
     public static final LogoutHandler FORGET_THE_SESSION = new CookieClearingLogoutHandler(SESSION_COOKIE);
 
     /**
-     * What a browser must not keep once the athlete is gone: the session and remember-me cookies,
+     * What a browser must not keep once the athlete is gone: the session and remember-me cookies (the
+     * remember-me one under both its names, the one of today and the one it had until 12/11),
      * and the site's storage ({@code Clear-Site-Data: "storage"}, for the pages htmx saved before
      * S-121; the header only goes out over HTTPS, which is every request behind the edge).
      *
@@ -54,7 +55,8 @@ public class SessionTerminator {
      * giro 3, S-178).
      */
     public static final LogoutHandler FORGET_THE_BROWSER = new CompositeLogoutHandler(
-            new CookieClearingLogoutHandler(SESSION_COOKIE, "hybrx-remember"),
+            new CookieClearingLogoutHandler(SESSION_COOKIE,
+                    GracefulRememberMeServices.COOKIE, GracefulRememberMeServices.COOKIE_BEFORE),
             new HeaderWriterLogoutHandler(new ClearSiteDataHeaderWriter(ClearSiteDataHeaderWriter.Directive.STORAGE)));
 
     /** How many accounts one query asks about: PostgreSQL takes at most 32,767 parameters. */

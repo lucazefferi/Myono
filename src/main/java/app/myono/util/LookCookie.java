@@ -37,7 +37,14 @@ import app.myono.model.Theme;
 public final class LookCookie {
 
     /** Not "theme": it carries the accent too, and a name that lies is a name somebody trusts. */
-    public static final String NAME = "hybrx_look";
+    public static final String NAME = "myono_look";
+
+    /**
+     * The name it had until the app changed its own, on 12/11. Read when the new one is missing - or the rename
+     * would have put everybody back on the default palette - and replaced the first time a signed-in athlete is
+     * seen with it ({@link #onlyUnderTheOldName}). A cookie of that day lasts a year: the name leaves the code after it.
+     */
+    static final String NAME_BEFORE = "hybrx_look";
 
     /** A year. It is a preference, not a session: a phone picked up in March should look the same. */
     private static final int A_YEAR = 365 * 24 * 60 * 60;
@@ -49,10 +56,11 @@ public final class LookCookie {
         if (request.getCookies() == null) {
             return Optional.empty();
         }
-        for (Cookie cookie : request.getCookies()) {
-            if (!NAME.equals(cookie.getName())) {
-                continue;
-            }
+        Cookie cookie = named(request, NAME);
+        if (cookie == null) {
+            cookie = named(request, NAME_BEFORE);
+        }
+        if (cookie != null) {
             String[] halves = String.valueOf(cookie.getValue()).split("\\.", 2);
             if (halves.length != 2) {
                 return Optional.empty();
@@ -65,6 +73,31 @@ public final class LookCookie {
                     : Optional.of(new Look(accent.theme(), accent));
         }
         return Optional.empty();
+    }
+
+    /** Whether the browser still carries the look under the name of before 12/11, and not under today's. */
+    public static boolean onlyUnderTheOldName(HttpServletRequest request) {
+        return request.getCookies() != null && named(request, NAME) == null && named(request, NAME_BEFORE) != null;
+    }
+
+    /** Tells the browser to drop the cookie with the old name: the look has just been written under the new one. */
+    public static void forgetTheOldName(HttpServletResponse response, boolean secure) {
+        Cookie gone = new Cookie(NAME_BEFORE, "");
+        gone.setPath("/");
+        gone.setMaxAge(0);
+        gone.setHttpOnly(true);
+        gone.setSecure(secure);
+        gone.setAttribute("SameSite", "Lax");
+        response.addCookie(gone);
+    }
+
+    private static Cookie named(HttpServletRequest request, String name) {
+        for (Cookie cookie : request.getCookies()) {
+            if (name.equals(cookie.getName())) {
+                return cookie;
+            }
+        }
+        return null;
     }
 
     /** Writes the look, replacing whatever was there. */

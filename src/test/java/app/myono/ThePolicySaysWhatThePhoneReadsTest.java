@@ -31,7 +31,7 @@ class ThePolicySaysWhatThePhoneReadsTest {
 
     private static int mostWorkoutsRead() throws IOException {
         Matcher max = Pattern.compile("const val MAX_WORKOUTS = (\\d+)").matcher(read(
-                "mobile/health-plugin/android/src/main/java/app/hybrx/health/HybrxHealthPlugin.kt"));
+                "mobile/health-plugin/android/src/main/java/app/myono/health/MyonoHealthPlugin.kt"));
         assertThat(max.find()).as("il tetto degli allenamenti letti esiste ancora").isTrue();
         return Integer.parseInt(max.group(1));
     }
@@ -45,7 +45,7 @@ class ThePolicySaysWhatThePhoneReadsTest {
                 .contains("fino a " + most + " riepiloghi allenamento");
         assertThat(read("src/main/resources/templates/legal/privacy-policy-en.html"))
                 .contains("up to " + most + " summaries of finished workouts");
-        assertThat(read("mobile/health-plugin/ios/Sources/HybrxHealth/HybrxHealthPlugin.swift"))
+        assertThat(read("mobile/health-plugin/ios/Sources/MyonoHealth/MyonoHealthPlugin.swift"))
                 .as("iOS legge lo stesso numero, piu' uno per sapere se ce n'erano altri")
                 .contains("limit: " + (most + 1));
     }

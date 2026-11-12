@@ -3,7 +3,7 @@ import { fileURLToPath } from 'node:url';
 import { resolve } from 'node:path';
 
 /** The token appended to the WebView's User-Agent; the server reads it (NativeAppAdvice). */
-export const NATIVE_MARKER = 'HybrxApp/1';
+export const NATIVE_MARKER = 'MyonoApp/1';
 
 /**
  * The oldest Android System WebView the container opens our origin in (scan S-123).
@@ -30,7 +30,7 @@ export function configuration(env) {
   if (!/^[a-z][a-z0-9]*(\.[a-z][a-z0-9]*){2,}$/.test(appId)) throw new Error('Invalid HYBRX_APP_ID');
   return {
     appId, appName: 'Myono', webDir: 'www', loggingBehavior: 'none',
-    includePlugins: ['@hybrx/health'],
+    includePlugins: ['@myono/health'],
     server: { url: url.origin, cleartext: false, allowNavigation: [], errorPath: 'offline.html' },
     // How the server knows it is drawing for the container. The same pages are served to both, and
     // the sections that need the phone's health store say "available in the app" to a browser
@@ -43,7 +43,7 @@ export function configuration(env) {
       appendUserAgent: NATIVE_MARKER, minWebViewVersion: MIN_WEBVIEW_VERSION },
     ios: { webContentsDebuggingEnabled: false, preferredContentMode: 'mobile',
       appendUserAgent: NATIVE_MARKER },
-    plugins: { HybrxHealth: { origin: url.origin }, CapacitorHttp: { enabled: false } }
+    plugins: { MyonoHealth: { origin: url.origin }, CapacitorHttp: { enabled: false } }
   };
 }
 

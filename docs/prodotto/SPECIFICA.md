@@ -4168,6 +4168,9 @@ insider infrastrutturale.
   > stessi tre attributi: il `SameSite` era dichiarato nel javadoc e non impostato, e il test che
   > portava quel nome leggeva il sorgente senza cercarlo (audit di settembre 2026, M-1).
   > `CookieFlagsTest` adesso scrive il cookie e rilegge l'attributo.
+  > **[v1.12] (2026-11-12)** Il cookie si chiama `myono-remember`, e quello del tema `myono_look`: i nomi di prima
+  > (`hybrx-remember`, `hybrx_look`) si leggono ancora quando il nuovo manca e si sostituiscono al primo passaggio, così
+  > il cambio di nome non fa uscire nessuno (DECISIONI 2026-11-12 (1)).
 - Session fixation protection: nuova sessione al login, esplicitata in configurazione.
 - Timeout di inattività 30 minuti; massimo 3 sessioni concorrenti per utente.
   > **[v4.43] (2026-09-27)** Una sessione chiusa dal registro - la quarta, il cambio della password, l'account
@@ -5891,7 +5894,7 @@ internamente lo stesso schema MVC.
 
 ```
 src/main/java/app/myono/
-  HybrxApplication.java
+  MyonoApplication.java
   config/        configurazione Spring: security, locale, executor, filtri
   controller/    endpoint MVC e REST - sottili: bind, chiamata al service, vista
   service/       logica di business; unico layer che tocca i repository

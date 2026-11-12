@@ -1,4 +1,4 @@
-package app.hybrx.health
+package app.myono.health
 
 import android.app.Activity
 import android.content.Intent
@@ -12,7 +12,7 @@ class HealthPrivacyActivity : Activity() {
         super.onCreate(savedInstanceState)
         try {
             val config = assets.open("capacitor.config.json").bufferedReader().use { JSONObject(it.readText()) }
-            val origin = config.getJSONObject("plugins").getJSONObject("HybrxHealth").getString("origin")
+            val origin = config.getJSONObject("plugins").getJSONObject("MyonoHealth").getString("origin")
             val uri = Uri.parse(origin)
             if (uri.scheme == "https" && uri.host != null && uri.userInfo == null) {
                 startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("$origin/privacy-policy")))

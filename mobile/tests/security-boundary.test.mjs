@@ -2,8 +2,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 
-const androidPath = new URL('../health-plugin/android/src/main/java/app/hybrx/health/HybrxHealthPlugin.kt', import.meta.url);
-const iosPath = new URL('../health-plugin/ios/Sources/HybrxHealth/HybrxHealthPlugin.swift', import.meta.url);
+const androidPath = new URL('../health-plugin/android/src/main/java/app/myono/health/MyonoHealthPlugin.kt', import.meta.url);
+const iosPath = new URL('../health-plugin/ios/Sources/MyonoHealth/MyonoHealthPlugin.swift', import.meta.url);
 
 /*
  * I permessi si chiedono con i popup di sistema, una volta, e solo per quello che non e' mai stato chiesto (20/10, Davide

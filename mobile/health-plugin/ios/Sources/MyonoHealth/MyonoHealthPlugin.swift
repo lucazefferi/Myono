@@ -6,10 +6,10 @@ import WebKit
 /// Foreground summaries only. No write, route or raw-sample health API crosses the bridge. The one thing that runs in
 /// the background is the GPS of a run the athlete started (lotto 5, 15/10: RunTracker), and its points go to the run
 /// page only - never to the network from here.
-@objc(HybrxHealthPlugin)
-public class HybrxHealthPlugin: CAPPlugin, CAPBridgedPlugin {
-    public let identifier = "HybrxHealthPlugin"
-    public let jsName = "HybrxHealth"
+@objc(MyonoHealthPlugin)
+public class MyonoHealthPlugin: CAPPlugin, CAPBridgedPlugin {
+    public let identifier = "MyonoHealthPlugin"
+    public let jsName = "MyonoHealth"
     public let pluginMethods: [CAPPluginMethod] = [
         CAPPluginMethod(name: "status", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "readSteps", returnType: CAPPluginReturnPromise),

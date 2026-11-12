@@ -1,5 +1,5 @@
 {
-  "name": "hybrx-mobile",
+  "name": "myono-mobile",
   "version": "0.1.0",
   "private": true,
   "engines": {"node": ">=22"},
@@ -14,6 +14,6 @@
     "@capacitor/android": "8.5.2",
     "@capacitor/core": "8.5.2",
     "@capacitor/ios": "8.5.2",
-    "@hybrx/health": "file:health-plugin"
+    "@myono/health": "file:health-plugin"
   }
 }

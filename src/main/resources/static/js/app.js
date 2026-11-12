@@ -66,7 +66,7 @@ window.hybrxSchermoAcceso = (function () {
 
   function nativo() {
     var capacitor = window.Capacitor;
-    var plugin = capacitor && capacitor.Plugins && capacitor.Plugins.HybrxHealth;
+    var plugin = capacitor && capacitor.Plugins && (capacitor.Plugins.MyonoHealth || capacitor.Plugins.HybrxHealth);
     return plugin && typeof plugin.keepScreenOn === 'function' ? plugin : null;
   }
 
@@ -5304,12 +5304,12 @@ window.hybrxDito = (function () {
   function giaVisto(element) {
     var chiave = element.getAttribute('data-seen-once');
     if (!chiave) return false;
-    try { return sessionStorage.getItem('hybrxSeen:' + chiave) === '1'; } catch (e) { return false; }
+    try { return sessionStorage.getItem('myonoSeen:' + chiave) === '1'; } catch (e) { return false; }
   }
   function ricordaVisto(element) {
     var chiave = element.getAttribute('data-seen-once');
     if (!chiave) return;
-    try { sessionStorage.setItem('hybrxSeen:' + chiave, '1'); } catch (e) { /* si animera' di nuovo, e basta */ }
+    try { sessionStorage.setItem('myonoSeen:' + chiave, '1'); } catch (e) { /* si animera' di nuovo, e basta */ }
   }
 
   // Le misure tutte insieme, le cifre e le figure, e le scritture dopo: la stessa ragione di guarda().
@@ -8190,7 +8190,7 @@ window.hybrxDito = (function () {
      l'app c'e': un'app vecchia rifiuta, e chi chiama ricade sulla strada del browser. */
   function nativo() {
     var capacitor = window.Capacitor;
-    var plugin = capacitor && capacitor.Plugins && capacitor.Plugins.HybrxHealth;
+    var plugin = capacitor && capacitor.Plugins && (capacitor.Plugins.MyonoHealth || capacitor.Plugins.HybrxHealth);
     return plugin && typeof plugin.haptic === 'function' ? plugin : null;
   }
 
@@ -10887,7 +10887,7 @@ document.addEventListener('toggle', function (event) {
   });
 
   var capacitor = window.Capacitor;
-  var plugin = capacitor && capacitor.Plugins && capacitor.Plugins.HybrxHealth;
+  var plugin = capacitor && capacitor.Plugins && (capacitor.Plugins.MyonoHealth || capacitor.Plugins.HybrxHealth);
   var row = document.querySelector('[data-phone-settings-row]');
   if (!row || !plugin || typeof plugin.openHealthSettings !== 'function') return;
   row.hidden = false;

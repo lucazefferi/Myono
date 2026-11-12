@@ -9,7 +9,7 @@ apply plugin: 'com.android.library'
 apply plugin: 'org.jetbrains.kotlin.android'
 
 android {
-    namespace 'app.hybrx.health'
+    namespace 'app.myono.health'
     compileSdk 36
     defaultConfig { minSdk 28 }
     compileOptions {

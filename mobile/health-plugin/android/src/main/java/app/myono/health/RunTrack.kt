@@ -1,4 +1,4 @@
-package app.hybrx.health
+package app.myono.health
 
 /**
  * I punti GPS di un'attivita' che corre, tenuti nel telefono finche' la pagina non li prende (lotto 5, 15/10).

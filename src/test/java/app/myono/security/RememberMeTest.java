@@ -94,7 +94,7 @@ class RememberMeTest {
                 .contains("app.security.cookie-secure=${COOKIE_SECURE:true}");
         assertThat(config)
                 .as("the cookie carries a name of ours, and logout clears that same name")
-                .contains("services.setCookieName(\"hybrx-remember\")")
+                .contains("services.setCookieName(GracefulRememberMeServices.COOKIE)")
                 .contains(".addLogoutHandler(app.myono.security.SessionTerminator.FORGET_THE_BROWSER)");
         // Il gestore e' uno per il logout e per la cancellazione dell'account (S-178); che tolga
         // davvero i due cookie lo esegue ADeletedAccountLeavesNothingInTheBrowserTest.
@@ -102,7 +102,8 @@ class RememberMeTest {
         // pagina pubblica aperta con un cookie morto (verifica del server del taglio 10, F2).
         assertThat(read(Path.of("src/main/java/app/myono/security/SessionTerminator.java")))
                 .contains("SESSION_COOKIE = \"JSESSIONID\";")
-                .contains("new CookieClearingLogoutHandler(SESSION_COOKIE, \"hybrx-remember\")");
+                .contains("new CookieClearingLogoutHandler(SESSION_COOKIE,")
+                .contains("GracefulRememberMeServices.COOKIE, GracefulRememberMeServices.COOKIE_BEFORE)");
     }
 
     /**

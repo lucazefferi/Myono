@@ -110,7 +110,7 @@ class CookieFlagsTest {
                 org.springframework.security.authentication.UsernamePasswordAuthenticationToken
                         .authenticated(athlete, null, athlete.getAuthorities()));
 
-        var cookie = response.getCookie("hybrx-remember");
+        var cookie = response.getCookie("myono-remember");
         assertThat(cookie).as("il cookie e' stato scritto").isNotNull();
         assertThat(cookie.isHttpOnly()).isTrue();
         assertThat(cookie.getSecure()).isTrue();

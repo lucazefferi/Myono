@@ -407,8 +407,9 @@ public class SecurityConfig {
      * response and reading the attribute back.
      *
      * <p><b>A name of our own.</b> The default is "remember-me", which says what it is to anybody
-     * reading a cookie jar; "hybrx-remember" says whose it is, and the logout handler above clears
-     * the same name.
+     * reading a cookie jar; "myono-remember" says whose it is, and the logout handler above clears
+     * the same name. It was "hybrx-remember" until 12/11: {@code GracefulRememberMeServices} still reads that
+     * one when the new one is missing, and replaces it, so that the rename signs nobody out.
      */
     @Bean
     PersistentTokenBasedRememberMeServices rememberMeServices(
@@ -431,7 +432,7 @@ public class SecurityConfig {
         PersistentTokenBasedRememberMeServices services =
                 new GracefulRememberMeServices(key, users, tokens);
         services.setParameter("remember-me");
-        services.setCookieName("hybrx-remember");
+        services.setCookieName(GracefulRememberMeServices.COOKIE);
         services.setTokenValiditySeconds((int) Duration.ofDays(days).toSeconds());
         services.setUseSecureCookie(secure);
         // Spring sets HttpOnly and Secure itself; SameSite is the one attribute it leaves to us.

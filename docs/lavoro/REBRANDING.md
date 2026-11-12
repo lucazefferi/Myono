@@ -91,9 +91,9 @@ resta il disegno minuscolo.
 > | l'indirizzo `www.hybrx.it` nel server, nell'app e nelle storie | **fatto**: il server accetta `www.myono.it` e `www.hybrx.it`, la build nuova apre `www.myono.it`; il vecchio resta finché ci sono build di prima |
 > | nomi di classi, metodi, chiavi dei testi, funzioni JavaScript con «hybrx» | da fare |
 > | la colonna `hybrx_wrote`, gli slug `hybrx_*` del catalogo esercizi | da fare, con una migrazione: sono dati |
-> | cookie `hybrx-remember`, chiavi del browser | da fare, accettando anche il nome vecchio |
-> | marcatore `HybrxApp/1`, plugin `HybrxHealth` | da fare, accettando anche il nome vecchio; chiede una build nuova |
-> | *namespace* `app.hybrx.health`, `@hybrx/health` | da fare; chiede una build nuova |
+> | cookie `hybrx-remember` e `hybrx_look`, chiave `hybrxSeen` | **fatto**: `myono-remember`, `myono_look`, `myonoSeen`; i due cookie di prima si leggono ancora e si sostituiscono al primo passaggio |
+> | marcatore `HybrxApp/1`, plugin `HybrxHealth` | **fatto**: la build nuova dice `MyonoApp/1` e `MyonoHealth`; server e pagine accettano anche i nomi di prima finché ci sono build vecchie |
+> | *namespace* `app.hybrx.health`, `@hybrx/health` | **fatto**: `app.myono.health`, `@myono/health`; arriva sui telefoni con la build nuova. Non compilato qui: lo compila il workflow `mobile` |
 > | variabili e segreti `HYBRX_*` dei workflow | **restano** fino al cambio del bundle id (Luca, 12/11): GitHub non rinomina un segreto, va ricreato (`DA-FARE.md` §89) |
 > | progetto e servizio Railway «Hybrx» | **fatto** da Luca il 12/11: tutti e due «Myono». Gli indirizzi interni (`koraei`, `timescaledb`) non sono cambiati |
 > | nome del database dentro Postgres | **resta** (Luca, 12/11: *«Nome del db è ok»*): non si rinomina |

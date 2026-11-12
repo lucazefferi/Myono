@@ -134,7 +134,7 @@ class AnErrorPageWearsTheAthletesLookTest {
     void theServerErrorAsksNothingOfTheDatabase() throws Exception {
         CurrentAthlete athlete = mock(CurrentAthlete.class);
         MvcResult result = get(LayoutModels.of(athlete, GIULIA), "/si-rompe",
-                new Cookie("hybrx_look", "dark.neon"));
+                new Cookie("myono_look", "dark.neon"));
 
         assertThat(result.getResponse().getStatus()).isEqualTo(500);
         verify(athlete, never()).profile();

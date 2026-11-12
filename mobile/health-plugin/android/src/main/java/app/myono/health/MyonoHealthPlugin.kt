@@ -1,4 +1,4 @@
-package app.hybrx.health
+package app.myono.health
 
 import android.content.Context
 import android.content.Intent
@@ -41,8 +41,8 @@ import java.time.LocalDate
  * background is the GPS of a run the athlete started (lotto 5, 15/10: [RunTrackingService]), and its points go to the
  * run page only - never to the network from here.
  */
-@CapacitorPlugin(name = "HybrxHealth")
-class HybrxHealthPlugin : Plugin() {
+@CapacitorPlugin(name = "MyonoHealth")
+class MyonoHealthPlugin : Plugin() {
     private companion object {
         const val MAX_WORKOUTS = 500
         /** Come ActivityLap.MOST_LAPS sul server: un maratoneta in lap automatici ne fa 43. */
@@ -444,7 +444,20 @@ class HybrxHealthPlugin : Plugin() {
         }
     }
 
-    private val askedPrefs by lazy { context.getSharedPreferences("hybrx-health", Context.MODE_PRIVATE) }
+    /**
+     * Il file si chiamava "hybrx-health" fino al cambio di nome del 12/11. Chi aggiorna l'app porta con se' quello
+     * vecchio: i permessi gia' chiesti passano nel nuovo e il vecchio si cancella, altrimenti l'app li chiederebbe
+     * da capo a chi aveva gia' risposto.
+     */
+    private val askedPrefs by lazy {
+        val prefs = context.getSharedPreferences("myono-health", Context.MODE_PRIVATE)
+        val before = context.getSharedPreferences("hybrx-health", Context.MODE_PRIVATE).getStringSet("asked", null)
+        if (before != null) {
+            prefs.edit().putStringSet("asked", prefs.getStringSet("asked", emptySet()).orEmpty() + before).apply()
+            context.deleteSharedPreferences("hybrx-health")
+        }
+        prefs
+    }
 
     /** I permessi che questa app non ha mai chiesto: solo nomi di permesso, niente dati di salute. */
     private fun notYetAsked(missing: Set<String>): Set<String> =

@@ -50,7 +50,7 @@ function source(...args) {
 function withPhone(phone, body) {
   const before = globalThis.Capacitor;
   const geolocation = globalThis.navigator && globalThis.navigator.geolocation;
-  globalThis.Capacitor = phone ? { Plugins: { HybrxHealth: phone } } : undefined;
+  globalThis.Capacitor = phone ? { Plugins: { MyonoHealth: phone } } : undefined;
   let watched = 0;
   Object.defineProperty(globalThis, 'navigator', { configurable: true, value: {
     geolocation: { watchPosition: () => { watched += 1; return 7; }, clearWatch: () => {} } } });
@@ -65,7 +65,7 @@ test('the points kept by the phone arrive in order, once, with their own time, a
   withPhone(null, async () => {
     const points = [point(1, 0, 1000), point(2, 10, 4000), point(3, 20, 7000), point(4, 30, 10000), point(5, 40, 13000)];
     const { phone } = fakePhone(points);
-    globalThis.Capacitor = { Plugins: { HybrxHealth: phone } };
+    globalThis.Capacitor = { Plugins: { MyonoHealth: phone } };
     const seen = [];
     let remembered = 0;
     const gps = source((position, quiet) => seen.push([position.timestamp, position.coords.accuracy, quiet]),
@@ -86,7 +86,7 @@ test('a page reopened goes on from the last point it counted; a recording starte
   withPhone(null, async () => {
     const points = [point(1, 0, 1000), point(2, 10, 4000), point(3, 20, 7000)];
     const { phone } = fakePhone(points);
-    globalThis.Capacitor = { Plugins: { HybrxHealth: phone } };
+    globalThis.Capacitor = { Plugins: { MyonoHealth: phone } };
     const seen = [];
     let gps = source(position => seen.push(position.timestamp), () => {}, () => {});
     gps.run(KEY, 2);
@@ -112,7 +112,7 @@ test('without the native piece, or when it refuses, it is the page GPS as before
 
     const { phone } = fakePhone([]);
     phone.refuseStart = true;
-    globalThis.Capacitor = { Plugins: { HybrxHealth: phone } };
+    globalThis.Capacitor = { Plugins: { MyonoHealth: phone } };
     gps = source(() => {}, () => {}, () => {});
     assert.equal(gps.run(KEY, 0), 'phone');
     await settle();
@@ -123,7 +123,7 @@ test('without the native piece, or when it refuses, it is the page GPS as before
 test('before start it is always the page GPS, which asks for the permission', () =>
   withPhone(null, async (watched) => {
     const { phone, asked } = fakePhone([]);
-    globalThis.Capacitor = { Plugins: { HybrxHealth: phone } };
+    globalThis.Capacitor = { Plugins: { MyonoHealth: phone } };
     const gps = source(() => {}, () => {}, () => {});
     assert.equal(gps.ready(), true);
     assert.equal(watched(), 1);
@@ -134,7 +134,7 @@ test('before start it is always the page GPS, which asks for the permission', ()
 test('leaving the page keeps the phone going; stop forgets only when the run is over', () =>
   withPhone(null, async () => {
     const { phone, asked } = fakePhone([]);
-    globalThis.Capacitor = { Plugins: { HybrxHealth: phone } };
+    globalThis.Capacitor = { Plugins: { MyonoHealth: phone } };
     const gps = source(() => {}, () => {}, () => {});
     gps.run(KEY, 0);
     await settle();
@@ -149,7 +149,7 @@ test('leaving the page keeps the phone going; stop forgets only when the run is 
 test('a closed page asks whether the phone still follows its run', () =>
   withPhone(null, async () => {
     const { phone } = fakePhone([]);
-    globalThis.Capacitor = { Plugins: { HybrxHealth: phone } };
+    globalThis.Capacitor = { Plugins: { MyonoHealth: phone } };
     const gps = source(() => {}, () => {}, () => {});
     const answers = [];
     gps.following(KEY, yes => answers.push(yes));
@@ -162,6 +162,19 @@ test('a closed page asks whether the phone still follows its run', () =>
     assert.deepEqual(answers, [true, false, false], 'without the native piece: no');
   }));
 
+// Il plugin si chiamava HybrxHealth fino al cambio di nome del 12/11, e le build installate prima lo espongono ancora
+// con quel nome: la pagina, che arriva dal server ed e' la stessa per tutte, lo cerca con il nuovo e poi con il vecchio.
+test('a build from before the change of name still follows a run, under the old name of the native piece', () =>
+  withPhone(null, async () => {
+    const { phone } = fakePhone([]);
+    globalThis.Capacitor = { Plugins: { HybrxHealth: phone } };
+    const gps = source(() => {}, () => {}, () => {});
+    const answers = [];
+    gps.following(KEY, yes => answers.push(yes));
+    await settle();
+    assert.deepEqual(answers, [true]);
+  }));
+
 test('the copy on the phone keeps the last point counted, never a position', () => {
   assert.equal(run.DRAFT_KEYS.includes('phoneSeq'), true);
   assert.equal(run.DRAFT_KEYS.some(key => /lat|lon|coord|position/i.test(key)), false);
@@ -172,7 +185,7 @@ test('the copy on the phone keeps the last point counted, never a position', () 
 test('a GPS switched off in the consents page asks neither the page nor the phone for a position', () =>
   withPhone(null, async (watched) => {
     const { phone, asked } = fakePhone([point(1, 0, 1000)]);
-    globalThis.Capacitor = { Plugins: { HybrxHealth: phone } };
+    globalThis.Capacitor = { Plugins: { MyonoHealth: phone } };
     const document = globalThis.document;
     globalThis.document = { querySelector: (selector) => selector === '[data-gps-off]' ? {} : null };
     try {

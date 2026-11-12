@@ -46955,6 +46955,26 @@ prima.
   cookie e memoria valgono per dominio. **L'ordine conta**: prima questo commit in produzione e `www.myono.it` provato a
   mano, poi la build.
 
+- **Il marcatore e il plugin dell'app hanno due nomi, finché ci sono build di prima.** La build nuova dice `MyonoApp/1`
+  nello *user agent* ed espone il plugin `MyonoHealth` (`@myono/health`, *namespace* `app.myono.health`); quelle
+  installate dicono ancora `HybrxApp/1` e `HybrxHealth`. Il server riconosce tutti e due i marcatori
+  (`NativeAppAdvice.CONTAINER`) e le pagine cercano il plugin con il nome nuovo e poi con il vecchio (`app.js`, `run.js`,
+  `health-sync.js`): chi non aggiorna continua a trovare i bottoni di Salute e la corsa in sottofondo. Sul telefono
+  Android i permessi già chiesti passano dal file `hybrx-health` a `myono-health`, e il canale delle notifiche
+  `hybrx-run` si cancella quando nasce `myono-run`. Il codice nativo non chiama nessuna funzione della pagina per nome:
+  per questo il resto si può rinominare senza toccare la build installata. Prove: `AvailableInTheAppTest.
+  theContainerHasTwoNamesWhileOldBuildsAreAround` e, in `mobile/tests/run-background.test.mjs`, la build di prima che
+  segue ancora una corsa; viste rosse con un nome solo. **Il Kotlin e lo Swift rinominati non sono stati compilati**:
+  qui non c'è l'SDK di Android né Xcode, e li compila il workflow `mobile`.
+- **I cookie hanno il nome nuovo, e nessuno esce.** «Mantieni l'accesso» è `myono-remember`, il tema `myono_look`. Il
+  nome di prima si legge quando il nuovo manca. Per «mantieni l'accesso» conta anche buttare il vecchio al primo
+  passaggio: il token ruota a ogni ingresso, e un cookie vecchio rimasto nel browser con il valore di quel giorno, letto
+  quando il nuovo scade, sarebbe un token riusato, che è l'aspetto di un furto - e a un furto il server risponde
+  cancellando l'accesso su tutti i dispositivi (`GracefulRememberMeServices.forgetTheOldName`). L'uscita e la
+  cancellazione dell'account tolgono tutti e due i nomi. I nomi di prima escono dal codice quando quei cookie sono
+  scaduti: trenta giorni per l'accesso, un anno per il tema. La chiave `hybrxSeen` del browser è diventata `myonoSeen`
+  senza doppio nome: vive quanto la scheda. Prove: `TheRememberedDeviceSurvivesTheNewNameTest`,
+  `TheLookSurvivesTheNewNameTest`, rosse senza la lettura del nome vecchio.
 - **Su Railway il progetto e il servizio si chiamano «Myono»**: li ha rinominati Luca il 12/11 dalla dashboard, dopo il
   deploy (riletti da Railway la stessa sera). Gli indirizzi interni non dipendono dal nome e non sono cambiati: `koraei`
   per l'applicazione, `timescaledb` per il database, il cui servizio si chiama ancora «Postgress + Timescale».

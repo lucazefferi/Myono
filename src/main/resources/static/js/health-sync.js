@@ -336,7 +336,7 @@
   function canRead(what, method) {
     return reads ? reads.indexOf(what) >= 0 : typeof native[method] === 'function';
   }
-  var native = root.Capacitor && root.Capacitor.Plugins && root.Capacitor.Plugins.HybrxHealth;
+  var native = root.Capacitor && root.Capacitor.Plugins && (root.Capacitor.Plugins.MyonoHealth || root.Capacitor.Plugins.HybrxHealth);
   var provider;
   var busy = false;
   // Il consenso e' quello registrato sul server, uno per lettura, dato dagli interruttori di «I tuoi consensi» (25/10):

@@ -12,11 +12,11 @@ import { readFileSync } from 'node:fs';
 const pluginManifest = readFileSync('health-plugin/android/src/main/AndroidManifest.xml', 'utf8')
   .replace(/<!--[\s\S]*?-->/g, '');
 const prepare = readFileSync('scripts/prepare.mjs', 'utf8').replace(/^\s*\/\/.*$/gm, '');
-const kotlin = readFileSync('health-plugin/android/src/main/java/app/hybrx/health/HybrxHealthPlugin.kt', 'utf8');
-const swift = readFileSync('health-plugin/ios/Sources/HybrxHealth/HybrxHealthPlugin.swift', 'utf8');
-const track = readFileSync('health-plugin/android/src/main/java/app/hybrx/health/RunTrack.kt', 'utf8');
-const service = readFileSync('health-plugin/android/src/main/java/app/hybrx/health/RunTrackingService.kt', 'utf8');
-const tracker = readFileSync('health-plugin/ios/Sources/HybrxHealth/RunTracker.swift', 'utf8');
+const kotlin = readFileSync('health-plugin/android/src/main/java/app/myono/health/MyonoHealthPlugin.kt', 'utf8');
+const swift = readFileSync('health-plugin/ios/Sources/MyonoHealth/MyonoHealthPlugin.swift', 'utf8');
+const track = readFileSync('health-plugin/android/src/main/java/app/myono/health/RunTrack.kt', 'utf8');
+const service = readFileSync('health-plugin/android/src/main/java/app/myono/health/RunTrackingService.kt', 'utf8');
+const tracker = readFileSync('health-plugin/ios/Sources/MyonoHealth/RunTracker.swift', 'utf8');
 
 test('Android asks for the location while in use, follows a run with a foreground service, and does not need a GPS', () => {
   assert.match(pluginManifest, /android:name="android\.permission\.ACCESS_FINE_LOCATION"/);
@@ -24,7 +24,7 @@ test('Android asks for the location while in use, follows a run with a foregroun
   assert.doesNotMatch(pluginManifest, /ACCESS_BACKGROUND_LOCATION/);
   assert.match(pluginManifest, /android:name="android\.permission\.FOREGROUND_SERVICE_LOCATION"/);
   assert.match(pluginManifest,
-    /<service android:name="app\.hybrx\.health\.RunTrackingService" android:exported="false"\s+android:foregroundServiceType="location"/);
+    /<service android:name="app\.myono\.health\.RunTrackingService" android:exported="false"\s+android:foregroundServiceType="location"/);
   assert.match(pluginManifest, /android:name="android\.hardware\.location\.gps" android:required="false"/);
 });
 
@@ -130,7 +130,7 @@ test('iOS vibrates through haptic, for the trusted page only, with a closed list
  * stili dell'iPhone, solo per la pagina fidata e senza una durata dalla pagina.
  */
 test('Android vibrates through haptic too, for the trusted page only, with the same closed list of styles', () => {
-  const kotlin = readFileSync(new URL('../health-plugin/android/src/main/java/app/hybrx/health/HybrxHealthPlugin.kt',
+  const kotlin = readFileSync(new URL('../health-plugin/android/src/main/java/app/myono/health/MyonoHealthPlugin.kt',
       import.meta.url), 'utf8');
   const body = kotlin.split('fun haptic(call: PluginCall)')[1].split('@PluginMethod')[0];
   assert.match(body, /trustedPage\(\)/);

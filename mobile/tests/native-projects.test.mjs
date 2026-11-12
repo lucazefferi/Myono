@@ -54,10 +54,10 @@ test('generated iOS project contains root-level read consent and entitlements fo
     // those names with nothing to call; the storyboard names it, and the test below checks that the
     // SceneDelegate - the one that really creates the root controller - does too.
     const storyboard = readFileSync('ios/App/App/Base.lproj/Main.storyboard', 'utf8');
-    assert.match(storyboard, /customClass="HybrxBridgeViewController" customModuleProvider="target"/);
+    assert.match(storyboard, /customClass="MyonoBridgeViewController" customModuleProvider="target"/);
     assert.doesNotMatch(storyboard, /customClass="CAPBridgeViewController"/);
     const delegate = readFileSync('ios/App/App/AppDelegate.swift', 'utf8');
-    assert.match(delegate, /class HybrxBridgeViewController: CAPBridgeViewController/);
+    assert.match(delegate, /class MyonoBridgeViewController: CAPBridgeViewController/);
     for (const name of ['CapacitorCookies', 'CapacitorHttp'])
       assert.match(delegate, new RegExp(`let jsName = "${name}"`), `${name} is replaced`);
     assert.match(delegate, /registerPluginInstance\(NoCookies\(\)\)/);
@@ -93,7 +93,7 @@ test('generated iOS project contains root-level read consent and entitlements fo
  * radice, e che nessun file Swift del progetto costruisca il controller di serie - così un modello
  * nuovo che lo crea da un'altra parte è rosso qui, prima della build.
  */
-test('il controller radice su iOS è HybrxBridgeViewController, chiunque lo crei',
+test('il controller radice su iOS è MyonoBridgeViewController, chiunque lo crei',
   { skip: !existsSync('ios/App/App/SceneDelegate.swift') }, () => {
     const info = plist.parse(readFileSync('ios/App/App/Info.plist', 'utf8'));
     const scenes = info.UIApplicationSceneManifest.UISceneConfigurations
@@ -102,7 +102,7 @@ test('il controller radice su iOS è HybrxBridgeViewController, chiunque lo crei
       'la scena è affidata al SceneDelegate che si legge qui sotto');
 
     const scene = readFileSync('ios/App/App/SceneDelegate.swift', 'utf8');
-    assert.match(scene, /window\?\.rootViewController = HybrxBridgeViewController\(\)/,
+    assert.match(scene, /window\?\.rootViewController = MyonoBridgeViewController\(\)/,
       'il SceneDelegate mette come radice il controller nostro');
 
     const swift = readdirSync('ios/App/App').filter(f => f.endsWith('.swift'));
@@ -112,7 +112,7 @@ test('il controller radice su iOS è HybrxBridgeViewController, chiunque lo crei
       assert.doesNotMatch(source, /CAPBridgeViewController\s*\(/,
         `${file} costruisce il controller di serie, che non registra i plugin muti`);
       for (const [assignment] of source.matchAll(/rootViewController\s*=[^\n]*/g))
-        assert.match(assignment, /HybrxBridgeViewController\(\)/, `${file}: ${assignment}`);
+        assert.match(assignment, /MyonoBridgeViewController\(\)/, `${file}: ${assignment}`);
     }
   });
 
@@ -161,7 +161,7 @@ test('generated Android application cannot back up the session or allow cleartex
     assert.match(gradle, /storeFile file\(store\)/);
     assert.doesNotMatch(gradle, /versionName "1\.0"/);
     const plugins = JSON.parse(readFileSync('android/app/src/main/assets/capacitor.plugins.json', 'utf8'));
-    assert.deepEqual(plugins.map(p => p.classpath), ['app.hybrx.health.HybrxHealthPlugin']);
+    assert.deepEqual(plugins.map(p => p.classpath), ['app.myono.health.MyonoHealthPlugin']);
   });
 
 /**
@@ -179,7 +179,7 @@ test('generated Android application cannot back up the session or allow cleartex
  */
 test('every read permission the plugin asks for is declared in its manifest', () => {
   const plugin = readFileSync(
-    'health-plugin/android/src/main/java/app/hybrx/health/HybrxHealthPlugin.kt', 'utf8');
+    'health-plugin/android/src/main/java/app/myono/health/MyonoHealthPlugin.kt', 'utf8');
   const manifest = readFileSync('health-plugin/android/src/main/AndroidManifest.xml', 'utf8');
 
   // `SleepSessionRecord` è `READ_SLEEP` e `ExerciseSessionRecord` è `READ_EXERCISE`: la parola
@@ -387,8 +387,8 @@ test('the Android icon is ours: five densities, three shapes, the dark backgroun
  */
 test('iPhone and Android send the same calories: the day, and the workout total', () => {
   const code = text => text.replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '');
-  const swift = code(readFileSync('health-plugin/ios/Sources/HybrxHealth/HybrxHealthPlugin.swift', 'utf8'));
-  const kotlin = code(readFileSync('health-plugin/android/src/main/java/app/hybrx/health/HybrxHealthPlugin.kt', 'utf8'));
+  const swift = code(readFileSync('health-plugin/ios/Sources/MyonoHealth/MyonoHealthPlugin.swift', 'utf8'));
+  const kotlin = code(readFileSync('health-plugin/android/src/main/java/app/myono/health/MyonoHealthPlugin.kt', 'utf8'));
   for (const key of ['activeKcal', 'basalKcal']) {
     assert.match(swift, new RegExp(`"${key}"`), `iPhone manda ${key}`);
     assert.match(kotlin, new RegExp(`"${key}"`), `Android manda ${key}`);
@@ -409,8 +409,8 @@ test('iPhone and Android send the same calories: the day, and the workout total'
  */
 test('the calories have their own read and their own system permission, on both phones', () => {
   const code = text => text.replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '');
-  const swift = code(readFileSync('health-plugin/ios/Sources/HybrxHealth/HybrxHealthPlugin.swift', 'utf8'));
-  const kotlin = code(readFileSync('health-plugin/android/src/main/java/app/hybrx/health/HybrxHealthPlugin.kt', 'utf8'));
+  const swift = code(readFileSync('health-plugin/ios/Sources/MyonoHealth/MyonoHealthPlugin.swift', 'utf8'));
+  const kotlin = code(readFileSync('health-plugin/android/src/main/java/app/myono/health/MyonoHealthPlugin.kt', 'utf8'));
   assert.match(swift, /CAPPluginMethod\(name: "readEnergy"/);
   assert.match(swift, /"reads": \["steps", "energy", "sleep", "workouts"\]/);
   const energyRead = swift.slice(swift.indexOf('func startEnergyRead'), swift.indexOf('func readNextEnergy'));
