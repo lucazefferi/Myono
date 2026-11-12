@@ -47093,13 +47093,17 @@ arrivare al bottone, anche per chi la condivide com'è. E il logo partiva da Ret
 `<details>` sotto al nome dell'allenamento, chiuso all'apertura del foglio; il sommario è «Modifica la card», un `.btn
 btn-secondary` a tutta larghezza (la faccia, il bordino, lo spessore e il raggio di ogni bottone) con la freccia che gira
 quando è aperto, e si richiude con lo stesso tocco. Senza script la piega funziona da sola. Le scelte di partenza sono quelle
-della cattura: cambia solo il colore del logo, da Retro80 a Chiaro (nel foglio, e nel valore di riserva dello script). Il nome
-dell'allenamento, «Rimetti» e i bottoni in fondo restano fuori dalla piega.
+della cattura: cambia solo il colore del logo, da Retro80 a Chiaro (nel foglio, e nel valore di riserva dello script). Lo
+stesso giorno, sulle catture: *«Nome e rimetti tutto dentro la piega»* - in cima alla piega, prima del carattere, ci sono
+anche il nome dell'allenamento e la riga dei «Rimetti»; sotto la cartolina, fuori dalla piega, resta solo «Modifica la card»,
+poi «Cambia foto», «Salva l'immagine» e «Condividi».
 
 **Non fatto.** Le scelte non si ricordano da una cartolina all'altra: ogni foglio riparte da quelle di partenza, come prima.
+E un pezzo buttato nel cestino non apre la piega da solo: i suoi «Rimetti» si trovano aprendo «Modifica la card».
 
-Provato, vista rossa: `SharingAWorkoutTest.theChoicesAreFoldedAwayWithTheirDefaults` (le sei scelte nella piega chiusa, il
-sommario bottone, i sei pallini di partenza; rossa con il logo di nuovo Retro80). Sul banco a 360 punti: chiusa, sotto al nome
+Provato, vista rossa: `SharingAWorkoutTest.theChoicesAreFoldedAwayWithTheirDefaults` (le sei scelte, il nome e i «Rimetti»
+nella piega chiusa, il sommario bottone, i sei pallini di partenza; rossa con il logo di nuovo Retro80, e con il nome fuori
+dalla piega). Sul banco a 360 punti: chiusa, sotto al nome
 c'è solo «Modifica la card»; il bottone ha il raggio di «Cambia foto»; aperta mostra le sei righe con Chiaro acceso sul logo,
 e un secondo tocco la richiude.
 

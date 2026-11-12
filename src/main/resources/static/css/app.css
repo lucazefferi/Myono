@@ -15354,6 +15354,8 @@ button.plan-create-remove-exercise.badge-delete {
 .story-edit-chev { display: block; width: 18px; height: 18px; transition: rotate var(--motion-in) var(--ease-snap); }
 .story-edit[open] .story-edit-chev { rotate: 180deg; }
 .story-edit-body { margin-top: 16px; }
+/* Dentro la piega i «Rimetti» non stanno più attaccati alla cartolina: niente margine negativo in cima. */
+.story-edit-body .story-trashed { margin-top: 0; }
 @media (prefers-reduced-motion: reduce) {
   .story-edit-chev { transition: none; }
 }
