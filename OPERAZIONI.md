@@ -1818,7 +1818,7 @@ touch.
 ### 6.4b La CI e il merge su `main`
 
 **Dal 2026-11-12, come in Fedelix** (Luca: *«la CI parte quando c'è una PR verso main e solo se è verde si mergia,
-altrimenti no o si chiede il permesso»*; DECISIONI 2026-11-12 (4)). Per ora c'è solo `main`; un ramo `develop` con
+altrimenti no o si chiede il permesso»*; DECISIONI 2026-11-12 (6)). Per ora c'è solo `main`; un ramo `develop` con
 un ambiente di test arriverà dopo (`docs/lavoro/DA-FARE.md` §91).
 
 | Situazione | La CI parte? |

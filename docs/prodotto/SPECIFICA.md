@@ -5790,7 +5790,7 @@ Rilascio: pull request verso `main` → CI sulla PR → merge → Railway ricost
 
 > **[v4.536] (2026-11-12)** Diceva «push su `main` → CI → Railway»: la CI girava dopo, su codice già pubblicato. Ora
 > parte solo sulle pull request verso `main`, e si unisce con la CI verde, la revisione e l'ok di Luca (DECISIONI
-> 2026-11-12 (4), come in Fedelix).
+> 2026-11-12 (6), come in Fedelix).
 
 ## 14.7 Runbook essenziale
 
