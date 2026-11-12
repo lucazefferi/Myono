@@ -45,7 +45,10 @@ cambia l'altro, o l'effetto sonoro cade fuori dal glitch del logo.
    (`pressa.json` è quello della pressa):
    - **l'inquadratura**: le colonne tenute (lì: tutti e due i dischi interi) e l'altezza che manca generata sopra e sotto,
      specchio del bordo sfocato e scurito, con la giunta sfumata;
-   - **il logo stampato** tolto e ricostruito dal fumo: quello con i glitch lo rimette short_content.py;
+   - **il logo stampato** tolto: quello con i glitch lo rimette short_content.py. In due passi: l'alone è luce colorata sopra
+     un fondo grigio, e il minimo dei tre canali lo toglie lasciando il fumo; le lettere, con l'alone chiaro vicino, si
+     ricostruiscono dal fondo ormai scuro. Un inpaint largo e basta lasciava blocchi grigi e la sagoma delle lettere: nel
+     video li copre il logo animato, nella foto statica (12/11, *«mandamela anche statica e senza logo»*) no;
    - **ricolorare** un oggetto come un riferimento: *«i dischi stesso gradiente ciano delle polsiere»* - tinta e saturazione
      del riferimento, luminosità scalata (un disco in ombra resta più scuro); si ricolora solo il pezzo saturo più grande
      di ogni zona, o si schiarisce anche il fumo intorno;

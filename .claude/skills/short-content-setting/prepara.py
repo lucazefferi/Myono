@@ -31,13 +31,24 @@ hsv = cv2.cvtColor(src, cv2.COLOR_BGR2HSV).astype(np.float32)
 
 # ---------- il logo stampato: i pixel colorati e l'alone, ricostruiti dal fumo intorno. Il logo nuovo, con i glitch, lo
 # mette short_content.py (Davide, 12/11: sulla foto della pressa il logo c'era gia', fermo)
+# Due passi (12/11: la prima versione, un inpaint largo, lasciava blocchi grigi e una macchia, coperti nel video dal logo
+# animato ma visibili nella foto statica): l'alone e' luce colorata sommata a un fondo grigio, quindi il minimo dei tre
+# canali lo toglie e lascia il fumo che c'era sotto; le lettere piene si ricostruiscono dal fondo, ormai scuro e grigio.
 img = src.copy()
 for x0, y0, x1, y1 in imp.get('togli', []):
-    m = np.zeros((H, W), np.uint8)
-    r = hsv[y0:y1, x0:x1]
-    m[y0:y1, x0:x1] = ((r[..., 1] > 60) & (r[..., 2] > 40)).astype(np.uint8)
-    m = cv2.dilate(m, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (31, 31)))
-    img = cv2.inpaint(img, m, 15, cv2.INPAINT_TELEA)
+    r = img[y0:y1, x0:x1].astype(np.float32)
+    rh = hsv[y0:y1, x0:x1]
+    glow = cv2.GaussianBlur(np.clip((rh[..., 1] - 25) / 60, 0, 1), (0, 0), 2)[..., None]
+    grey = np.repeat(r.min(2, keepdims=True), 3, axis=2)
+    r = r * (1 - glow) + grey * glow
+    letters = ((rh[..., 1] > 110) & (rh[..., 2] > 110)).astype(np.uint8)
+    # l'alone vicino alle lettere e' quasi bianco, e il minimo dei canali lo lascia chiaro: con le lettere si ricostruisce
+    # anche lui, o la loro sagoma resta disegnata in scuro dentro un bordo chiaro
+    letters = cv2.dilate(letters, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (27, 27)))
+    filled = cv2.inpaint(np.clip(r, 0, 255).astype(np.uint8), letters, 15, cv2.INPAINT_TELEA).astype(np.float32)
+    soft = cv2.GaussianBlur(letters.astype(np.float32), (0, 0), 6)[..., None]
+    smooth = cv2.GaussianBlur(filled, (0, 0), 5)                 # dentro, liscio come il nero intorno
+    img[y0:y1, x0:x1] = np.clip(r * (1 - soft) + smooth * soft, 0, 255).astype(np.uint8)
 
 # ---------- ricolorare: gli oggetti prendono il colore del riferimento (12/11: «i dischi stesso gradiente ciano delle
 # polsiere»). La luminosita' si scala, non si copia: un disco in ombra resta piu' scuro di uno in luce
