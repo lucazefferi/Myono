@@ -628,8 +628,8 @@ mvn verify
 `SchemaMigrationIT` and `ActivityIsolationIT` to one per query that needs a real PostgreSQL - which
 start the TimescaleDB image through Testcontainers. **Without a running
 daemon they skip themselves silently**, and what goes with them is the only check that the migrations
-apply and that an athlete cannot read another athlete's rows. CI runs `mvn -B verify` on every push,
-so the cover is not lost, only moved to after the push. With `ddl-auto=validate`, a migration that is
+apply and that an athlete cannot read another athlete's rows. CI runs `mvn -B verify` on every pull request
+to `main` (since 2026-11-12; on every push until then), so the cover is not lost, only moved to the pull request. With `ddl-auto=validate`, a migration that is
 wrong is not a red test — it is an application that will not boot.
 
 **The test reports are uploaded only when the build fails** (since 2026-10-10), kept seven days, and the
@@ -1815,8 +1815,34 @@ touch.
 | Teardown → draining seconds (`drainingSeconds`) | `40`, as in Fedelix | Spring shuts down gracefully in up to 30 s; the default of 0 cuts requests in flight, including a chat reply already paid for. **A setting of the service since 2026-11-12**, the way Fedelix does it; until then it was a variable set by hand, `RAILWAY_DEPLOYMENT_DRAINING_SECONDS=45`, removed that day. |
 | Wait for CI (`checkSuites`) | **off** (again since 2026-09-30) | When on, a push with the CI red is not published. It was off from 2026-09-24 because the GitHub Actions minutes ran out. On 2026-09-30 it was turned back on with the minutes still exhausted: every CI on `main` ended `failure` in three seconds without a runner, Railway waited for a green that never came and nothing was deployed (`1d8eb9f` to `ee6585b`). Turned off again the same day; the next push to `main` deploys them all. **Turn it back on only after a CI run on `main` is green**, or it blocks every deploy again (S-002). **Luca, 2026-10-05: it stays off** - asked with the CI green on `main`, he chose to keep deploys not waiting for it (DECISIONI 2026-10-05 (9)). |
 
-Do not move the actuator endpoints onto the public application port simply to satisfy the platform
-health check.
+### 6.4b La CI e il merge su `main`
+
+**Dal 2026-11-12, come in Fedelix** (Luca: *«la CI parte quando c'è una PR verso main e solo se è verde si mergia,
+altrimenti no o si chiede il permesso»*; DECISIONI 2026-11-12 (4)). Per ora c'è solo `main`; un ramo `develop` con
+un ambiente di test arriverà dopo (`docs/lavoro/DA-FARE.md` §91).
+
+| Situazione | La CI parte? |
+|---|---|
+| Si apre una pull request verso `main` | sì |
+| Nuovo push sul ramo di una PR aperta | sì, ogni volta, e annulla la corsa di prima |
+| Push su un ramo senza PR | no |
+| Merge su `main` | no: GitHub ha già provato il ramo unito a `main` nella PR |
+
+- **Su `main` si arriva solo con una pull request.** Nessun push diretto, nemmeno per un documento.
+- **Si unisce con quattro cose insieme**: i due controlli verdi sull'ultimo commit (`Test e prove d'integrazione`,
+  `Prove dell'app mobile`), il ramo aggiornato a `main`, la revisione indipendente per le PR che cambiano codice, e
+  l'ok di Luca dopo il riepilogo.
+- **CI rossa, o non partita: non si unisce**, a meno che Luca lo dica dopo averlo saputo. Non partita vuol dire i
+  minuti di Actions finiti: i lavori muoiono in pochi secondi senza log (24/09 e 11/11). Il conto si vede in
+  Settings → Billing and plans; fino al 12/11 la CI partiva a ogni push, 2.131 esecuzioni in tutto.
+- **Railway pubblica `main` a ogni merge e non aspetta la CI** (`checkSuites` spento, sotto): la CI è già passata.
+
+**Da fare da Luca su GitHub, quando c'è GitHub Pro** (su un repository privato la protezione dei branch lo chiede;
+oggi non è attiva, quindi un controllo rosso si vede ma non blocca, e lo fa rispettare la regola qui sopra):
+Settings → Branches → `main`:
+- «Require a pull request before merging»;
+- «Require status checks to pass before merging», con i due controlli obbligatori scritti qui sopra;
+- «Require branches to be up to date before merging».
 
 ### 6.5 Verify a Railway deploy
 

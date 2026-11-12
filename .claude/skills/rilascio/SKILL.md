@@ -1,6 +1,6 @@
 ---
 name: rilascio
-description: Portare un cambiamento di Hybrx dal codice alla produzione - suite verde da pulito, documenti nello stesso commit, commit su un ramo, rebase e merge su main, CI verde su GitHub, deploy SUCCESS su Railway. Da usare per ogni commit che va pubblicato.
+description: Portare un cambiamento di Myono dal codice alla produzione - suite verde da pulito, documenti nello stesso commit, commit su un ramo, pull request verso main con la CI verde, la revisione indipendente e l'ok di Luca, deploy SUCCESS su Railway. Da usare per ogni commit che va pubblicato.
 ---
 
 # Il rilascio
@@ -32,32 +32,41 @@ description: Portare un cambiamento di Hybrx dal codice alla produzione - suite 
    documenti e javadoc che non dicono più il vero). Quello che è un difetto si corregge prima del push; **quello che è un
    dubbio si dice a Luca nella risposta, prima di spingere**, una riga per dubbio, e si aspetta. Il 08/11 «Altro sport» è
    andato su `main` senza questo passo.
-4. **Il ramo, il rebase e il merge** (Luca, 08/10: *«ogni nuovo sviluppo deve essere fatto su un branch nuovo, prima di
-   fare merge fare rebase partendo da main, risolvere conflitti in locale e poi merge in main»*).
+4. **Il ramo, la pull request e il merge** (Luca, 08/10: *«ogni nuovo sviluppo deve essere fatto su un branch nuovo, prima di
+   fare merge fare rebase partendo da main»*; e 12/11, sulla CI di Fedelix: *«la CI parte quando c'è una PR verso main e solo
+   se è verde si mergia, altrimenti no o si chiede il permesso»*).
    - **Uno sviluppo nuovo nasce su un ramo nuovo da `main` aggiornato**: `git fetch origin main` e
      `git checkout -b <ramo> origin/main`. Una richiesta semplice, o legata alle modifiche del ramo in corso, resta su
      quel ramo.
-   - **Il lavoro va sul ramo**: `git push -u origin <ramo>`. Su `main` solo quando Luca lo dice.
-   - **Prima del merge, il rebase**: `git fetch origin main` e `git rebase origin/main`. I conflitti si risolvono in
+   - **Il lavoro va sul ramo**: `git push -u origin <ramo>`. **Nessun push diretto su `main`, mai**: nemmeno per un
+     documento, nemmeno per una riga.
+   - **Il ramo è aggiornato a `main`**: `git fetch origin main` e `git rebase origin/main`. I conflitti si risolvono in
      locale, e dopo il rebase la suite si rilancia da pulito (passo 1): un rebase senza conflitti può comunque rompere.
      Il ramo riscritto si ripubblica con `git push --force-with-lease`, e solo su un ramo nostro.
-   - **Il merge**: `git checkout main`, `git merge --ff-only origin/main` e `git merge --ff-only <ramo>`, poi
-     `git push origin main`. Dopo il rebase il merge è un avanzamento: se `--ff-only` rifiuta, `main` è andato avanti
-     intanto, e si rifà il rebase.
+   - **La pull request verso `main`** si apre quando Luca la chiede o dà il via al rilascio: dice cosa cambia per chi usa
+     l'app, i documenti toccati e come è stato provato.
+   - **La revisione indipendente**, per ogni PR che cambia del codice (applicazione, SQL, JavaScript, CSS, app mobile, workflow):
+     un agente che non ha scritto quel codice rilegge il diff della PR e cerca errori di correttezza e di sicurezza. Ogni
+     problema si corregge, o si spiega a Luca perché no. Una PR di soli documenti non la chiede. Non sostituisce il passo 3b.
+   - **Il merge, solo con l'ok di Luca**: prima gli si mostra un riepilogo - cosa cambia, esito della revisione, esito
+     della CI sull'ultimo commit - e si unisce dopo il suo «ok», con la PR.
    - Se la rete cade, si riprova con attese crescenti (2, 4, 8, 16 secondi).
-5. **La CI**: il workflow `CI` di GitHub Actions sul commit, con le prove unitarie e quelle
-   d'integrazione su PostgreSQL vero. Un push nuovo annulla la CI di quello prima (`concurrency`):
-   conta l'ultimo commit. Rossa vuol dire correggere subito: un `main` rosso non aspetta.
-6. **Il deploy**: Railway **non aspetta la CI** - «Wait for CI» è spento, e Luca il 05/10 ha deciso di tenerlo
-   così (`OPERAZIONI.md`, S-002) - quindi un deploy `SUCCESS` non dice niente della CI: si guardano tutte e due. Il
-   05/10 un commit è andato in produzione con la CI rossa (una prova d'integrazione, non il codice), e la risposta
-   aveva detto «deploy riuscito, quindi CI verde». Railway costruisce il `Dockerfile`, avvia, aspetta che `/actuator/health/readiness` risponda (fino a 300 secondi; `/healthz` fino al 12/11) e gli
-   passa il traffico; il vecchio chiude le richieste in corso in 45 secondi. Si controlla, in sola
-   lettura, che l'ultimo deploy del servizio `Myono` (progetto `Myono`; `Hybrx` fino al 12/11) sia `SUCCESS`. Un commit di soli documenti fa
-   partire lo stesso CI e deploy.
-   **Non si aspetta la CI per rispondere** (Luca, 02/11: *«Deploy senza aspettare ci»*): deploy `SUCCESS`, e si dice che è in
-   produzione e che la CI sta girando. La CI si guarda al giro dopo - o alla risposta dopo - e rossa resta da correggere subito,
-   come al passo 5; la frase giusta è «deploy riuscito, CI ancora in corso», mai «CI verde» prima di averla vista.
+5. **La CI**: il workflow `CI` parte **solo sulle pull request verso `main`**, e a ogni push sul ramo della PR; non parte sul
+   merge, perché prova già il ramo unito a `main`. Due controlli: `Test e prove d'integrazione` (su PostgreSQL vero) e
+   `Prove dell'app mobile`. Un push nuovo annulla la corsa di prima (`concurrency`): conta l'ultimo commit.
+   - **Verde sull'ultimo commit, e ramo aggiornato a `main`**: si può chiedere l'ok.
+   - **Rossa**: non si unisce. Si legge il passo rosso, si corregge sul ramo, la CI riparte da sola. Non si spegne mai una
+     prova o un controllo per farla diventare verde.
+   - **Non partita** (i minuti di Actions finiti: 24/09 e 11/11, i lavori muoiono in pochi secondi senza log): non è verde.
+     Si dice a Luca, con l'esito di `mvn clean verify` lanciato qui con Docker acceso e il conto delle IT girate, e si
+     unisce solo se lo dice lui.
+   - La protezione del branch su GitHub, che fermerebbe da sola un merge rosso, chiede GitHub Pro e oggi non c'è: questa
+     regola è l'unica cosa che lo ferma (`OPERAZIONI.md`, «La CI e il merge su main»).
+6. **Il deploy**: Railway pubblica `main` a ogni merge e **non aspetta la CI** - «Wait for CI» è spento, come in Fedelix
+   (`OPERAZIONI.md`, S-002): la CI è già passata nella PR. Railway costruisce il `Dockerfile`, avvia, aspetta che
+   `/actuator/health/readiness` risponda (fino a 300 secondi; `/healthz` fino al 12/11) e gli passa il traffico; il
+   vecchio chiude le richieste in corso in 40 secondi. Si controlla, in sola lettura, che l'ultimo deploy del servizio
+   `Myono` (progetto `Myono`; `Hybrx` fino al 12/11) sia `SUCCESS`. Anche un merge di soli documenti fa partire un deploy.
 7. **Tutte le build: webapp, iOS e Android** (Luca, 02/11: *«Le modifiche che facciamo qua devono andare su tutte le build,
    iOS Android e webapp TASSATIVAMENTE»*). Le app iOS e Android caricano il sito dal server (`server.url` in
    `mobile/scripts/configure.mjs`): il deploy su Railway arriva a tutte e tre, senza una build nuova delle app. Una modifica in
