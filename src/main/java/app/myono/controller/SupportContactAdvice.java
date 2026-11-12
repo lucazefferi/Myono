@@ -22,8 +22,13 @@ import org.springframework.web.bind.annotation.ModelAttribute;
 @ControllerAdvice(annotations = Controller.class)
 public class SupportContactAdvice {
 
-    /** The address the privacy notice has always named, for a deployment that names no other. */
-    static final String PRIVACY_DEFAULT = "info@hybrx.it";
+    /**
+     * The address the privacy notice names, for a deployment that names no other. It was {@code info@hybrx.it}
+     * until 12/11, when the app had already changed its name and the new mailbox existed (Luca: <i>«Ho creato
+     * info@myono.it, sostituisci la vecchia email Hybrx con questa»</i>). The notice went to version 1.28 and the
+     * terms to 1.3 with it: the address is part of what they say.
+     */
+    static final String PRIVACY_DEFAULT = "info@myono.it";
 
     private final String supportEmail;
     private final String privacyEmail;
@@ -47,8 +52,8 @@ public class SupportContactAdvice {
      *
      * <p>It was written by hand four times in the legal pages, and a page asking for a copy of the data
      * would have been a fifth, or would have used the support address above - two addresses for the
-     * same right (critica al piano). From configuration, with the address of always as the default, so
-     * a deployment that sets nothing says what it said.
+     * same right (critica al piano). From configuration, with {@link #PRIVACY_DEFAULT} as the default, so
+     * a deployment that sets nothing names the address the notice names.
      */
     @ModelAttribute("privacyEmail")
     public String privacyEmail() {

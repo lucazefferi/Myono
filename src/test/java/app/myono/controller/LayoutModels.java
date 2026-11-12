@@ -48,7 +48,7 @@ public final class LayoutModels {
         return new LayoutModel(new ThemeAdvice(athlete, clock, false),
                 new ProfileSetupAdvice(athlete, messages()), new AiAllowanceAdvice(current, budget,
                         mock(app.myono.service.AiSpendMeter.class), athlete),
-                new NativeAppAdvice(""), new SupportContactAdvice("", "info@hybrx.it"), current);
+                new NativeAppAdvice(""), new SupportContactAdvice("", "info@myono.it"), current);
     }
 
     /** I due pacchetti veri, come li legge l'applicazione. */

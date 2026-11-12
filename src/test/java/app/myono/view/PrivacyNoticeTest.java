@@ -130,12 +130,21 @@ class PrivacyNoticeTest {
                 .as("privacy-policy-it: who the controller is, art. 13(1)(a)")
                 .contains("un team di persone")
                 .as("privacy-policy-it: and a way to reach them, art. 13(1)(b)")
-                .contains("info@hybrx.it");
+                .contains("info@myono.it")
+                .as("the address of before the change of name is gone from the page (Luca, 12/11)")
+                .doesNotContain("@hybrx.it");
         assertThat(read(EN))
                 .as("privacy-policy-en: who the controller is, art. 13(1)(a)")
                 .contains("a team of people")
                 .as("privacy-policy-en: and a way to reach them, art. 13(1)(b)")
-                .contains("info@hybrx.it");
+                .contains("info@myono.it")
+                .as("privacy-policy-en: the address of before the change of name is gone")
+                .doesNotContain("@hybrx.it");
+        // I termini nominano lo stesso indirizzo, e non avevano una guardia loro.
+        for (String terms : new String[] {"terms-it.html", "terms-en.html"}) {
+            assertThat(Files.readString(Path.of("src/main/resources/templates/legal", terms), StandardCharsets.UTF_8))
+                    .as(terms).contains("info@myono.it").doesNotContain("@hybrx.it");
+        }
     }
 
     /**
