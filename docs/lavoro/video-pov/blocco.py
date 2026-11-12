@@ -83,7 +83,8 @@ def scritta(gruppi, dove):
         font = ImageFont.truetype(INTER.format(peso), corpo)
         if precedente is not None:
             y += 34 if (precedente == 'pov') else 6
-        for riga in a_capo(frase, font, LARGO):
+        # Un «\n» nel testo va a capo li' (Luca, 12/11: «POV:» da solo sulla prima riga); il resto a capo bilanciato.
+        for riga in [r for parte in frase.split('\n') for r in a_capo(parte, font, LARGO)]:
             x = (1080 - misura(riga, font, corpo)) / 2
             for p in pezzi(riga):
                 if UNA_EMOJI.fullmatch(p):

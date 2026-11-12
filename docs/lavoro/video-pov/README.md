@@ -1,7 +1,10 @@
-# Il video POV di una giornata (09-10/11)
+# Il video POV di una giornata (09-12/11)
 
-Un Reel POV per Instagram: *«POV: vuoi fondare una startup mentre cerchi di conciliare allenamento e posto fisso»*, una
-giornata di Luca dalla sveglia alla sera, montata a blocchi. Luca gira e taglia le clip, sceglie l'ordine e scrive le
+Un Reel POV per Instagram per chi si allena sul serio e intanto lavora: una giornata di Luca dalla sveglia alla sera,
+montata a blocchi. L'attacco, dal 12/11, è *«POV: / Sei un atleta ibrido, / con posto fisso e progetti personali»*.
+Prima era *«POV: stai creando una startup mentre concili allenamento e posto fisso»*, e Luca l'ha cambiato: *«troppo
+focus su startup piuttosto che allenamento e lavoro. Noi vogliamo che guardi chi gestisce allenamento e lavoro
+principalmente»*. La startup resta nella storia, la sera, con il CTO e gli investitori. Luca gira e taglia le clip, sceglie l'ordine e scrive le
 scritte; Claude monta. I video non stanno qui, perché sono troppo pesanti: i blocchi finiti li ha Luca, e la cartella della
 sessione si cancella. Qui ci sono lo script e la ricetta di ogni blocco, per rifarlo o ripartire.
 
@@ -82,7 +85,9 @@ Decise clip per clip con Luca:
   clip coprivano il logo Myono nell'intestazione dell'app, e lì si è spostata l'inquadratura: la 1-10 scende di 110 px
   (lo zoom passa da [525, 660] a [525, 610]), e la 3-16 è ingrandita 1,3 volte con il centro in alto.
   - Il carattere è Inter, il pulito «da Instagram».
-  - Le righe vanno a capo bilanciate, senza una parola sola in fondo.
+  - Le righe vanno a capo bilanciate, senza una parola sola in fondo. Un «\n» nel testo va a capo lì: l'attacco ha
+    «POV:» da solo sulla prima riga, come l'ha scritto Luca, e va a capo dopo la virgola, perché il bilanciamento
+    spezzava «posto / fisso».
   - Gli stili sono quattro:
     - il gancio del POV, 600 a 54 px;
     - l'ora, 800 a 56;
