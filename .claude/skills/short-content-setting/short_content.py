@@ -26,11 +26,15 @@ T = 8 * 60 / 120                        # 4 s: due battute a 120 BPM, come music
 DIST = 0.16                            # quanto scorre il fumo in un giro, in frazioni della larghezza: il video
                                         # «perfetto» dell'11/11 aveva 0,15, «abbassa di un 10%»
 SWAY = 0.018                            # quanto ondeggiano le volute sul posto, in frazioni della larghezza (0,02 - 10%)
-LOGO_W, LOGO_Y = 0.56, 0.075            # il logo: larghezza e distanza dall'alto, in frazioni
+LOGO_W, LOGO_Y = 0.56, 0.13             # il logo: larghezza e distanza dall'alto, in frazioni. Al 7,5% la scritta «Reels»
+                                        # e la barra in alto di Instagram lo coprivano (Davide, 12/11, dal reel pubblicato)
 GLITCH = [(0.0, 0.60, 1.0),             # (quando, quanto dura, quanto forte): al secondo zero, lungo
           (6 * 60 / 120, 0.12, 1.0)]    # al 75% del giro (3 s), sul rullante della musica, cortissimo: «quasi un fastidio»
                                         # (Davide). Musica.py ha gli stessi due tempi: chi cambia qui cambia anche li'
 ZOOM = 1.0                              # niente zoom: si muove solo il fumo
+CUT = 0.18                              # il taglio finale: negli ultimi 0,18 s l'immagine e la musica si rompono. Instagram
+                                        # a ogni ripartenza si ferma ~190 ms (audio muto, immagine ferma): cosi' la pausa cade
+                                        # dentro un taglio voluto e non a meta' del suono (Davide, 12/11: «si sente stacco»)
 
 ap = argparse.ArgumentParser()
 ap.add_argument('foto')
@@ -158,7 +162,11 @@ def put_logo(frame, t):
     out = 1 - (1 - frame) * (1 - glowcol * halo * (0.35 + 0.65 * min(power, 1.0) * np.exp(-t / 0.35)))
     if t >= dur:
         return out * (1 - A[..., None]) + full
-    k = (1 - t / dur) * power
+    return logo_glitch(out, (1 - t / dur) * power)
+
+
+def logo_glitch(out, k):
+    """Il logo rotto con forza k (0..1) sopra il fotogramma out."""
     s_ = max(1, int(16 * k))
     red = np.roll(full, -s_, axis=1) * np.array([0, 0, 1], np.float32)   # una copia rossa a sinistra
     cyan = np.roll(full, s_, axis=1) * np.array([1, 1, 0], np.float32)   # una ciano a destra, sommate come luce
@@ -173,7 +181,26 @@ def put_logo(frame, t):
     out = 1 - (1 - out) * (1 - ghost * min(0.95, 0.9 * k))
     return np.clip(out * (1 - (mA * flicker)[..., None]) + main * flicker, 0, 1)
 
+def cut(frame, t):
+    """Gli ultimi CUT secondi del giro: tutta l'immagine si spezza (rosso e blu che si separano, strisce che scivolano,
+    un po' di buio) e il logo e' gia' nel glitch che continua al secondo zero. Instagram si ferma su uno di questi
+    fotogrammi: la pausa sembra parte del glitch."""
+    u = (t - (T - CUT)) / CUT
+    k = 0.6 + 0.4 * u
+    f = frame.copy()
+    s_ = int(6 + 10 * u)
+    f[..., 2] = np.roll(frame[..., 2], -s_, axis=1)
+    f[..., 0] = np.roll(frame[..., 0], s_, axis=1)
+    for _ in range(7):
+        y0 = int(rng.integers(0, h - 20)); y1 = min(h, y0 + int(rng.integers(10, 90)))
+        f[y0:y1] = np.roll(f[y0:y1], int(rng.integers(-40, 41) * k), axis=1)
+    f *= 1 - 0.25 * u
+    out = 1 - (1 - f) * (1 - glowcol * halo * (0.35 + 0.65 * k))
+    return logo_glitch(out, k)
+
+
 # ---------- i fotogrammi: tutto e' periodico su T, quindi il fotogramma dopo l'ultimo e' il primo
+smoke = {}
 for i in range(N):
     t = i / FPS
     p = t / T
@@ -199,13 +226,16 @@ for i in range(N):
         fx, fy = w * 0.55, h * 0.47
         frame = cv2.warpAffine(frame, np.float32([[z, 0, fx * (1 - z)], [0, z, fy * (1 - z)]]), (w, h),
                                borderMode=cv2.BORDER_REFLECT)
-    frame = put_logo(frame, t)
+    if i in (N - 2, N - 1, 0):
+        smoke[i] = frame.copy()                       # il fumo prima del logo e del taglio, per il controllo del loop
+    frame = cut(frame, t) if t >= T - CUT else put_logo(frame, t)
     cv2.imwrite(os.path.join(args.uscita, 'fotogrammi', f'f{i:03d}.png'),
                 np.clip(frame * 255, 0, 255).astype(np.uint8))
 
-# ---------- il controllo del loop: il passaggio dall'ultimo al primo deve valere quanto un passo qualsiasi
-fr = [cv2.imread(os.path.join(args.uscita, 'fotogrammi', f'f{i:03d}.png')).astype(int) for i in (N - 2, N - 1, 0)]
-band = slice(int(h * 0.2), h)                                          # sotto il logo, che al secondo zero salta
+# ---------- il controllo del loop: il passaggio dall'ultimo al primo deve valere quanto un passo qualsiasi. Si misura
+# sul fumo prima del logo e del taglio finale, che saltano di proposito
+fr = [smoke[i] * 255 for i in (N - 2, N - 1, 0)]
+band = slice(int(h * 0.25), h)
 step = np.abs(fr[0][band] - fr[1][band]).mean()
 wrap = np.abs(fr[1][band] - fr[2][band]).mean()
 print(f'passo normale {step:.2f}, passaggio ultimo->primo {wrap:.2f} (devono essere simili)')

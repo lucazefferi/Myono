@@ -24,9 +24,10 @@ cambia l'altro, o l'effetto sonoro cade fuori dal glitch del logo.
 | Zoom | **nessuno** | Davide: «senza zoom su atleta» |
 | Movimento del fumo | scorre del 16% della larghezza in un giro, verso l'alto e in fuori dal centro, più un ondeggiare dell'1,8%; **morbido**, senza contrasto aggiunto | il movimento del video «perfetto» dell'11/11 (*«all'inizio era perfetto il loop del fumo»*); *«va bene morbido il fumo, anzi meglio»* |
 | Atleta | fermo, con un margine morbido; **il fumo sopra il corpo** (gamba, fianco) ondeggia sul posto di una dozzina di pixel, testa, cappellino, calza, scarpa e mani no | *«anima un pochino anche il fumo su gamba e fianco»* |
-| Logo | myono rosa-ciano (`docs/lavoro/logo-myono/myono-rosa-ciano.svg`), largo il 56%, in alto al 7,5%, con un alone | come la foto in piedi con il logo approvata |
+| Logo | myono rosa-ciano (`docs/lavoro/logo-myono/myono-rosa-ciano.svg`), largo il 56%, **al 13% dall'alto**, con un alone | come la foto in piedi con il logo approvata; al 7,5% la barra in alto dei reel lo copriva (12/11, dal reel pubblicato) |
 | Glitch | **il primo al secondo zero, lungo 0,6 s; il secondo a 3 s (75% del giro, sul rullante), cortissimo, 0,12 s**: copia rossa e copia ciano separate, strisce che scivolano, sfarfallio, bagliore | *«aumenta la durata del primo glitch»*; *«secondo glitch a 75%… in concomitanza con un battito»*; *«deve essere quasi un fastidio»* |
 | Musica | synthwave scura, **120 BPM**: Re minore, poi Mi bemolle e La; cassa, rullante con riverbero anni '80, basso distorto, sub, drone, pad un'ottava sotto, arpeggio con eco; intorno a -11 LUFS | *«musica molto più oscura e dark»*, *«meno bpm»*, *«ancora più oscura»* |
+| Taglio finale | negli ultimi **0,18 s** l'immagine si spezza (rosso e blu separati, strisce che scivolano, il logo già nel glitch) e la musica rallenta come un nastro che si ferma, poi tace | Instagram a ogni ripartenza si ferma ~190 ms: così la pausa cade dentro un taglio voluto (12/11: *«si sente stacco audio»*) |
 | Suono dei glitch | statico e interferenza (una radio che perde il segnale, il ronzio di un telefono vicino alle casse), più acuto del basso perché non ci si confonda; il primo comincia 0,1 s prima del glitch e finisce 0,1 s dopo; il secondo è un colpo secco con una coda di echi che si scuriscono | *«effetto sonoro tipo statico o interferenza»*, *«più graffiante e che non si fonda col basso»*, *«un po' prima e un istante dopo, 1/10 sec»*, *«un po' di trascinamento post»* |
 
 ## La procedura
@@ -47,7 +48,8 @@ cambia l'altro, o l'effetto sonoro cade fuori dal glitch del logo.
    selfie_multiclass.tflite --logo LAVORO/logo.png --sagoma sagoma.json --musica LAVORO/musica.wav`. Escono
    `short-loop-4s.mp4` (quello da caricare, con la musica), `short-loop-prova-16s.mp4` (quattro giri di fila, solo per
    vedere e sentire che il loop non si nota), `maschera.png` e `corpo-mosso.png` (dove il fumo sopra il corpo ondeggia).
-6. **Guardarlo** prima di mandarlo: tre fotogrammi del fumo (0, 60, 119), il logo nei fotogrammi 0, 9, 90 e 92, e
+6. **Guardarlo** prima di mandarlo: tre fotogrammi del fumo (0, 60, 113), il logo nei fotogrammi 0, 9, 90 e 92, il taglio nei
+   fotogrammi 114-119 (il logo non deve toccare la testa dell'atleta), e
    un ritaglio a piena risoluzione della parte alta (sotto). Un doppione vicino all'atleta vuol dire una sagoma troppo
    stretta.
 
@@ -81,5 +83,10 @@ cambia l'altro, o l'effetto sonoro cade fuori dal glitch del logo.
   `remap` rifiuta.
 - **Il fumo generato da zero non regge il confronto con quello di un generatore di immagini** (l'11/11, cinque giri di
   prova): il fumo sulla foto lo fa Gemini o una foto vera; questo script lo anima e basta.
-- **Il logo sta al 7,5% dall'alto, dove nel feed dei reel Instagram mette la scritta «Reels» e la fotocamera**: in parte
-  ci finisce sotto. Lasciato così finché Davide non chiede di abbassarlo.
+- **Instagram non ripete il reel senza cuciture.** Misurato il 12/11 su una registrazione del reel pubblicato: a ogni
+  ripartenza circa 190 ms di silenzio totale e l'immagine ferma sull'ultimo fotogramma. Il file era perfetto (4,000 s di
+  audio e di video), ma l'effetto del glitch cominciava un decimo prima della fine e il buco lo tagliava a metà: *«si sente
+  stacco»*. Non si toglie; si nasconde con il taglio finale (CUT in tutti e due gli script), che mette un silenzio voluto
+  e un'immagine rotta proprio dove Instagram si ferma. Il controllo del loop si fa sul fumo prima del logo e del taglio.
+- **In alto, fino a circa l'11% dell'altezza, Instagram mette la scritta «Reels», la barra «Amici» e la fotocamera**: il
+  logo al 7,5% ci finiva sotto. Al 13% è libero e non tocca il cappellino; su un'altra foto si guarda che non tocchi la testa.

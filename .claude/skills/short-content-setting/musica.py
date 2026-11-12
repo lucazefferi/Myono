@@ -294,6 +294,23 @@ nn = max(len(gl2), len(gr2))
 gl2, gr2 = np.pad(gl2, (0, nn - len(gl2))), np.pad(gr2, (0, nn - len(gr2)))
 place_st(gl2, gr2, G2 - G2_PRE, 0.6)
 
+# ---------- il taglio finale, a tempo con quello del video (short_content.py, CUT): Instagram a ogni ripartenza tace per
+# ~190 ms, e a meta' di un suono quel buco si sente (Davide, 12/11: «si sente stacco audio»). Negli ultimi 0,18 s la
+# musica rallenta come un nastro che si ferma e poi tace: la pausa di Instagram si somma a un silenzio voluto, e il giro
+# riparte con il colpo e il glitch.
+CUT, SIL = 0.18, 0.04
+for k in range(3):
+    s0 = int(round((k * LOOP + LOOP - CUT) * SR)); s1 = int(round((k * LOOP + LOOP - SIL) * SR))
+    e0 = int(round((k + 1) * LOOP * SR))
+    n = s1 - s0; u = np.arange(n) / n
+    pos = s0 + np.cumsum((1 - u) ** 1.5)                 # il nastro rallenta fino a fermarsi
+    fade = (1 - u) ** 0.6
+    for ch in (mixL, mixR):
+        slow = np.interp(pos, np.arange(len(ch)), ch) * fade
+        ch[s0:s1] = slow
+        ch[s1:e0] = 0.0
+        ch[s1 - int(0.005 * SR):s1] *= np.linspace(1, 0, int(0.005 * SR))
+
 # ---------- il giro di mezzo, saturazione leggera, volume
 seg = np.stack([mixL[N:2 * N], mixR[N:2 * N]], axis=1)
 seg = np.tanh(seg * 1.3) / np.tanh(1.3)
