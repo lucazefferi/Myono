@@ -18,7 +18,8 @@ di lasciarli: da oggi vale la sua colonna «Stato», e resta com'è solo il *bun
 vuol dire un'app nuova e certificati nuovi (DECISIONI 2026-11-12 (1)). Fatti il 12/11: il pacchetto Java (`app.myono`,
 `MyonoApplication`, `pom.xml`) e la notifica Android della corsa, che diceva ancora «Hybrx · Corsa in corso». Il dominio
 `www.myono.it` è già agganciato al servizio su Railway accanto a `www.hybrx.it` (letto da Railway il 12/11); dal 12/11 il
-server li accetta tutti e due e la build nuova dell'app apre `www.myono.it`.
+server li accetta tutti e due e la build nuova dell'app apre `www.myono.it`. **Provato da Luca il 12/11, con la v1.12.7 in
+produzione: su `www.myono.it` si accede.** Resta la build dell'app dal workflow `mobile`.
 Quello che segue è il piano com'era scritto il 04/11, e serve per i passi che mancano. Il perché del cambio: Hybrx ha problemi di SEO e tanti progetti simili (Luca, 03/11), e assomiglia al marchio HYROX
 (`COMUNICAZIONE.md`, «Da decidere: il nome»). I conteggi della §3 sono del 04/11: chi riprende il lavoro li rifà con `git grep -i hybrx`.
 
