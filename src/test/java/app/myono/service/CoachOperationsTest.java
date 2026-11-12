@@ -845,10 +845,11 @@ class CoachOperationsTest {
         assertThat(rated).containsEntry("status", "rated");
         // Luca, 02/11: la regola («con un dolore da 3 a 5 su 10 ci si allena, con il 20% in meno») non si scrive più; resta
         // quello che si propone, e per le ripetute anche il ritmo.
-        assertThat(rated.get("reply").toString()).contains("Dolore 4/10, polpaccio, lato destro.")
-                .contains("venerdì 28/08: 5,5 km, e a ritmo facile finché fa male.\n")
-                .contains("10 km, sabato 29/08: 8 km.\n")
-                .doesNotContain("Perché").doesNotContain("%").endsWith("Confermi?");
+        // E dal 12/11 in una frase, senza elenco né date (Luca: «Troppo elenco puntato, troppi numeri»).
+        assertThat(rated.get("reply").toString()).startsWith("Per il dolore (polpaccio, lato destro) cambio così: ")
+                .contains("Ripetute di venerdì a 5,5 km, a ritmo facile finché fa male; Fondo lento di sabato a 8 km.")
+                .doesNotContain("Perché").doesNotContain("%").doesNotContain("\n- ").doesNotContain("/08")
+                .doesNotContain("Riepilogo").endsWith("Confermi?");
         verify(pains).save(athlete, app.myono.model.BodyArea.CALF, app.myono.model.BodyArea.Side.RIGHT, 4, PAIN_DAY);
         assertThat(conversation.getPendingActionType()).isEqualTo("WEEK_REARRANGE");
         verify(rearrangements, never()).apply(any(), any());
@@ -879,7 +880,7 @@ class CoachOperationsTest {
         Map<String, Object> again = operations.ratePain(athlete, conversationId, 4);
 
         assertThat(again.get("reply").toString()).startsWith("Segnato: polpaccio, lato destro, 4/10.")
-                .contains("sabato 29/08: la seduta è già alleggerita, e la lascio com'è.")
+                .contains("Fondo lento di sabato: la seduta è già alleggerita e resta così.")
                 .doesNotContain("Confermi?");
         assertThat(conversation.getPendingActionType()).isNull();
 
@@ -900,7 +901,7 @@ class CoachOperationsTest {
 
         Map<String, Object> rated = operations.ratePain(athlete, conversationId, 6);
 
-        assertThat(rated.get("reply").toString()).contains("giovedì 27/08: da togliere, o da fare di 4,5 km.")
+        assertThat(rated.get("reply").toString()).contains("Fondo lento di domani da togliere, o da fare a 4,5 km.")
                 .doesNotContain("Perché").doesNotContain("sopra 5").endsWith("Le tolgo, le riduco, o lascio tutto com'è?");
         assertThat(conversation.getPendingActionType()).isEqualTo(CoachOperations.PAIN_CHOICE);
         assertThat(operations.sessionsProposedFor(CoachPendingActions.Pending.of(conversation),
@@ -960,8 +961,8 @@ class CoachOperationsTest {
         String reply = operations.ratePain(athlete, conversationId, 5).get("reply").toString();
 
         assertThat(reply).startsWith("Segnato: quadricipite, lato destro, 5/10.")
-                .contains("Palestra di giovedì 27/08: la scheda non la cambio. Quando apri l'allenamento, sopra ogni"
-                        + " esercizio che carica la zona ti dico come alleggerirlo.")
+                .contains("La palestra di domani resta com'è: quando apri l'allenamento ti dico come alleggerire gli"
+                        + " esercizi che caricano la zona.")
                 .doesNotContain("nessuna seduta in programma carica questa zona");
     }
 
@@ -987,13 +988,12 @@ class CoachOperationsTest {
         String reply = operations.ratePain(athlete, conversationId, 4).get("reply").toString();
 
         assertThat(reply).startsWith("Segnato: ginocchio, 4/10.")
-                .contains("Mezza di Bergamo, domenica 30/08: carica questa zona, e una gara non la cambio io.")
-                .contains("Non ho i dati che mi servono per capire se e quanto il dolore tocca:\n"
-                        + "- Hyrox, giovedì 27/08: carica la zona, ma non ha km né minuti che posso ridurre.\n"
-                        + "- Altro allenamento, venerdì 28/08: non so cosa carica.\n"
-                        + "- Gara del paese, lunedì 31/08: non so di che disciplina è.\n"
-                        + "Ti consiglio comunque di stare attento. Se mi scrivi qui cosa fai e quanto dura, ti dico come"
-                        + " adattarti.")
+                .contains("Mezza di Bergamo di domenica resta com'è: se a ridosso fa ancora male, ne parliamo qui. "
+                        + "Hyrox di domani: la seduta carica anche questa zona e non ha una durata da accorciare; prendila"
+                        + " con calma, o saltala se fa male. "
+                        + "Altro allenamento di venerdì: non so cosa carica. "
+                        + "Gara del paese di lunedì: non so di che disciplina è. "
+                        + "Se mi scrivi qui cosa fai, ti dico come adattarti.")
                 .doesNotContain("nessuna seduta in programma carica questa zona");
         assertThat(conversation.getPendingActionType()).as("niente da confermare: nessuna seduta si cambia").isNull();
     }
@@ -1029,9 +1029,10 @@ class CoachOperationsTest {
 
         String reply = operations.ratePain(athlete, conversationId, 4).get("reply").toString();
 
-        assertThat(reply).contains("- Palestra, giovedì 27/08: non so cosa caricano Burpee e Rematore con elastico.\n")
-                .contains("- Palestra, venerdì 28/08: non so cosa carica Pressa a modo mio.\n")
-                .contains("- Palestra, sabato 29/08: non so cosa caricano A, B, C, D e altri 2.\n");
+        assertThat(reply).contains("Palestra di domani: non so cosa caricano Burpee e Rematore con elastico. ")
+                .contains("Palestra di venerdì: non so cosa carica Pressa a modo mio. ")
+                .contains("Palestra di sabato: non so cosa caricano A, B, C, D e altri 2. ")
+                .as("la richiesta di scrivere, una volta sola").containsOnlyOnce("Se mi scrivi qui");
     }
 
     /** Luca, 06/10: una seduta che carica la zona ma è troppo corta per ridurla, «dirlo», e non fra quelle senza dati. */
@@ -1048,8 +1049,8 @@ class CoachOperationsTest {
         String reply = operations.ratePain(athlete, conversationId, 4).get("reply").toString();
 
         assertThat(reply).startsWith("Segnato: ginocchio, 4/10.")
-                .contains("giovedì 27/08: la seduta è già corta e la lascio com'è. Se fa male, valuta di saltarla.")
-                .doesNotContain("Non ho i dati").doesNotContain("nessuna seduta in programma carica questa zona");
+                .contains("Fondo lento di domani: la seduta è già corta e resta così. Se fa male, valuta di saltarla.")
+                .doesNotContain("Se mi scrivi qui").doesNotContain("nessuna seduta in programma carica questa zona");
         assertThat(conversation.getPendingActionType()).as("niente da confermare").isNull();
     }
 
@@ -1066,9 +1067,9 @@ class CoachOperationsTest {
 
         String reply = operations.ratePain(athlete, conversationId, 4).get("reply").toString();
 
-        assertThat(reply).contains("Fondo lento 10 km, sabato 29/08: 8 km")
-                .contains("- Palestra, giovedì 27/08: non ha una scheda da cui capire cosa carica.");
-        assertThat(conversation.getPendingActionSummary()).contains("non ha una scheda da cui capire cosa carica");
+        assertThat(reply).contains("Fondo lento di sabato a 8 km.")
+                .contains("Palestra di domani: non ha una scheda. Se mi scrivi qui cosa fai, ti dico come adattarti.");
+        assertThat(conversation.getPendingActionSummary()).contains("Palestra di domani: non ha una scheda.");
         assertThat(conversation.getPendingActionType()).isEqualTo("WEEK_REARRANGE");
     }
 
@@ -1154,7 +1155,8 @@ class CoachOperationsTest {
                 new CoachOperations.PainNumber("KNEE", "RIGHT", 3), new CoachOperations.PainNumber("CALF", "RIGHT", 4)));
 
         assertThat(turn.answered()).contains("Segnato: ginocchio, lato destro, 3/10.")
-                .contains("Fondo lento 10 km, sabato 29/08: 8 km");
+                .contains("Fondo lento di sabato a 8 km")
+                .as("il polpaccio è detto dalla proposta, una volta").containsOnlyOnce("polpaccio");
         assertThat(conversation.getPendingActionType()).isEqualTo("WEEK_REARRANGE");
         assertThat(conversation.getPendingActionSummary()).as("la proposta del polpaccio, il più forte")
                 .contains("olpaccio, lato destro").doesNotContain("inocchio");

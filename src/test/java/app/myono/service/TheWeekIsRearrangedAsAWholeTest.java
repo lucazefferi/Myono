@@ -416,11 +416,11 @@ class TheWeekIsRearrangedAsAWholeTest {
         Map<String, Object> rated = operations.ratePain(ATHLETE, CONVERSATION, 4);
 
         String reply = rated.get("reply").toString();
-        String proposal = reply.substring(0, reply.indexOf("Non ho i dati"));
-        assertThat(proposal).contains("mercoledì 23/09: 6 km").contains("venerdì 25/09: 4,5 km")
-                .contains("domenica 27/09: 11 km").as("la palestra non si riduce dalla chat").doesNotContain("Forza");
+        String proposal = reply.substring(0, reply.indexOf("\n\n"));
+        assertThat(proposal).contains("di oggi a 6 km").contains("di venerdì a 4,5 km")
+                .contains("di domenica a 11 km").as("la palestra non si riduce dalla chat").doesNotContain("Forza");
         assertThat(reply).as("una palestra senza scheda: mancano i dati, e si dice (06/10)")
-                .contains("- Forza, giovedì 24/09: non ha una scheda da cui capire cosa carica.");
+                .contains("Forza di domani: non ha una scheda.");
         assertThat(quality.getDistanceKm()).as("niente prima del sì").isEqualByComparingTo("8");
 
         assertThat(operations.confirmPendingChange(context("Sì"))).containsEntry("status", "applied");
@@ -469,7 +469,7 @@ class TheWeekIsRearrangedAsAWholeTest {
 
         operations.reportPain("SHOULDER", "LEFT", false, null, context("mi fa male la spalla sinistra"));
         assertThat(operations.ratePain(ATHLETE, CONVERSATION, 5).get("reply").toString())
-                .contains("giovedì 24/09: 45 minuti");
+                .contains("di domani a 45 minuti");
         assertThat(operations.confirmPendingChange(context("Sì"))).containsEntry("status", "applied");
         assertThat(hyrox.getDurationMin()).isEqualTo((short) 45);
         // Com'era prima del primo alleggerimento, e com'è dopo (V146): il prossimo dolore conta da 60.
@@ -516,8 +516,8 @@ class TheWeekIsRearrangedAsAWholeTest {
                 .containsExactly(new WeekRearrangementService.Added(knee, 1));
         String answered = operations.proposeAddedSessions(ATHLETE, CONVERSATION, app.myono.model.BodyArea.KNEE,
                 app.myono.model.BodyArea.Side.RIGHT).orElseThrow().answered();
-        assertThat(answered).contains("Queste sedute le hai aggiunte da quando l'hai segnato")
-                .contains("sabato 26/09: 8 km").doesNotContain("domenica 27/09").doesNotContain("venerdì 25/09");
+        assertThat(answered).contains("Le sedute che hai aggiunto da quando hai segnato il dolore")
+                .contains("di sabato a 8 km").doesNotContain("domenica").doesNotContain("venerdì");
         // Proposta: la riga della home non la ripropone, nemmeno dopo un No (V147).
         org.mockito.Mockito.verify(pains).addedProposed(eq(ATHLETE), eq(app.myono.model.BodyArea.KNEE),
                 eq(app.myono.model.BodyArea.Side.RIGHT), any());
@@ -652,7 +652,7 @@ class TheWeekIsRearrangedAsAWholeTest {
         conversation.clearPendingAction();
         operations.reportPain("KNEE", "RIGHT", false, null, context("anche l'altro ginocchio"));
         assertThat(operations.ratePain(ATHLETE, CONVERSATION, 4).get("reply").toString())
-                .contains("Palestra di giovedì 24/09");
+                .contains("La palestra di domani resta com'è");
     }
 
     /**
@@ -678,10 +678,10 @@ class TheWeekIsRearrangedAsAWholeTest {
         operations.reportPain("KNEE", "LEFT", false, null, context("mi fa male il ginocchio"));
         String reply = operations.ratePain(ATHLETE, CONVERSATION, 4).get("reply").toString();
 
-        assertThat(reply).contains("10 km del parco, sabato 26/09: carica questa zona")
-                .contains("Metcon, giovedì 24/09: 35 minuti")
+        assertThat(reply).contains("10 km del parco di sabato resta com'è")
+                .contains("Metcon di domani a 35 minuti")
                 .as("scritto a mano, con il suo nome: non è un metcon")
-                .contains("- Altro allenamento, venerdì 25/09: non so cosa carica.")
+                .contains("Altro allenamento di venerdì: non so cosa carica.")
                 .doesNotContain("Rientro").doesNotContain("nessuna seduta in programma carica questa zona");
     }
 
@@ -707,9 +707,9 @@ class TheWeekIsRearrangedAsAWholeTest {
         CoachOperations.HomeTurn turn = operations.proposeDoms(ATHLETE, CONVERSATION).orElseThrow();
 
         assertThat(turn.said()).isEqualTo("DOMS (gambe): proponimi le sedute più leggere.");
-        assertThat(turn.answered()).contains("Nel check-up di mercoledì 23/09 hai segnato i muscoli indolenziti (gambe).")
-                .contains("mercoledì 23/09: 6 km.\n").doesNotContain("Perché").doesNotContain("48 ore")
-                .contains("giovedì 24/09: la seduta è già corta e la lascio com'è. Se fa male, valuta di saltarla.")
+        assertThat(turn.answered()).contains("Nel check-up di oggi hai segnato i muscoli indolenziti (gambe)")
+                .contains("di oggi a 6 km.").doesNotContain("Perché").doesNotContain("48 ore")
+                .contains("di domani: la seduta è già corta e resta così. Se fa male, valuta di saltarla.")
                 .doesNotContain("Forza").endsWith("Confermi?");
         assertThat(operations.confirmPendingChange(context("Sì"))).containsEntry("status", "applied");
         assertThat(quality.getDistanceKm()).isEqualByComparingTo("6");
@@ -771,7 +771,7 @@ class TheWeekIsRearrangedAsAWholeTest {
         List<PlannedSession> week = kneeWeek();
         operations.reportPain("KNEE", "RIGHT", false, null, context("mi fa male il ginocchio destro"));
         assertThat(operations.ratePain(ATHLETE, CONVERSATION, 3).get("reply").toString())
-                .contains("venerdì 25/09: 7 km").contains("domenica 27/09: 7 km");
+                .contains("di venerdì a 7 km").contains("di domenica a 7 km");
         assertThat(operations.confirmPendingChange(context("Sì"))).containsEntry("status", "applied");
         assertThat(week).extracting(PlannedSession::getDistanceKm).usingElementComparator(BigDecimal::compareTo)
                 .containsExactly(new BigDecimal("7"), new BigDecimal("7"));

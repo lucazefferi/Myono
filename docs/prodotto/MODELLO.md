@@ -1105,6 +1105,13 @@ di un dolore o una delle strade chiude la proposta aperta prima del giro del mod
 il prompt dice al modello di riproporla se il messaggio la chiede ancora, con le cose nuove; mai di chiedere di chiuderla prima
 (`docs/DECISIONI.md`, 2026-11-09 (8)).
 
+**Un allenamento si apre prima di commentarlo (12/11).** Il prompt della chat lo chiede in una regola sua, «EVERY TIME YOU
+COMMENT ON OR ANALYSE A WORKOUT, OPEN IT FIRST»: un allenamento fatto si apre con getWorkoutAnalysis, una seduta in programma
+con getPlannedTraining e poi getSchedule per id, le schede con getGymPlans; si legge tutto (esercizi, blocchi, il nome e la
+nota dell'atleta) e si interpreta, e «non so cosa contiene» si dice solo dopo averlo aperto, nominando cosa non è chiaro.
+Luca: *«OGNI VOLTA che deve commentare o analizzare un allenamento deve cercarlo aprirlo leggerlo e interpretarlo»*
+(`docs/DECISIONI.md` 2026-11-12 (4), `AWorkoutIsOpenedBeforeItIsJudgedTest`).
+
 **Un dolore (05/10).** Quando l'atleta dice che qualcosa gli fa male, il modello fa una cosa sola: chiama
 `reportPain` con la zona e il lato, da un elenco chiuso (17 zone, 4 lati); una zona che non c'è si rifiuta con
 l'elenco. **[16/10] E risponde lo stesso a tutto il resto**: la sua risposta resta, e la domanda del numero viene
@@ -1117,8 +1124,10 @@ gonfio; e la domanda con cui il coach chiude non è sul dolore, ma su cosa l'atl
 (4)). Il resto lo fa il server, senza il modello:
 - la domanda «quanto fa male adesso, da 1 a 10?», con la riga del medico e undici bottoni (1-10 e «È passato»);
 - il numero, toccato o scritto («6», «6/10», «passato»);
-- la proposta per le sedute dei prossimi 7 giorni che caricano la zona, una riga per seduta con quanto (fino al 02/11
-  anche con il suo «Perché: …» e la regola: §3, «Come decide Hybrx resta dentro»), calcolata da `PainAdaptation`;
+- la proposta per le sedute dei prossimi 7 giorni che caricano la zona, calcolata da `PainAdaptation`: dal 12/11 in prosa,
+  una frase per cosa cambia («Per il dolore (ginocchio, lato destro) cambio così: Fondo lento di mercoledì a 5 km.») e un
+  paragrafo per il resto, con il giorno della settimana e non la data (fino al 12/11 una riga per seduta, e fino al 02/11
+  anche con il suo «Perché: …» e la regola: §3, «Come decide Hybrx resta dentro»; `docs/DECISIONI.md` 2026-11-12 (4));
 - la conferma: «Sì» e «No», o con 6/10 «Toglile», «Riducile» e «No»;
 - (06/10) quello che non può misurare, detto invece di taciuto: la gara che carica la zona («una gara non la cambio
   io»), e le sedute e le gare a cui mancano i dati - senza km né minuti, un corso o «altro», una palestra senza

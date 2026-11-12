@@ -279,6 +279,16 @@ ne va e le sedute restano alleggerite, perché l'infortunio governa; tornano qua
 più. Una proposta nuova per un dolore che passa da
 `applySteps` senza il dolore lascia sedute che non tornano più da sole, senza che niente diventi rosso a schermo.
 
+**Un allenamento si apre prima di commentarlo** (12/11, Luca: *«continua a dire che non sa cosa c'è nel test forza [...]
+OGNI VOLTA che deve commentare o analizzare un allenamento deve cercarlo aprirlo leggerlo e interpretarlo»*). Per Java: chi
+dice cosa carica una seduta la legge da dentro - la scheda della palestra del giorno, e per il test di forza senza palestra
+la scheda del test (`PainAdaptation.withTheTestCard`), il nome scritto di una seduta «Altro» (`Planned.name`) - e una seduta
+finisce fra quelle che non si sanno solo dopo, con quello che non si è capito (gli esercizi per nome). Per il modello: la
+regola «OPEN IT FIRST» del prompt della chat, con gli strumenti che aprono un allenamento (`AWorkoutIsOpenedBeforeItIsJudgedTest`
+tiene i loro nomi legati al catalogo). **E una proposta si dice in prosa** (stesso giorno: *«Troppo elenco puntato, troppi
+numeri»*): una frase per cosa cambia, un paragrafo per il resto, il giorno della settimana e non la data, il dolore detto una
+volta.
+
 **Un esercizio si legge una volta, e quello fatto al suo posto non è lui.** Ogni esercizio di una
 scheda sa cosa carica (`muscle_load`), letto per il nome che aveva (`read_name`): si rilegge solo
 quando il nome cambia, e chi aggiunge una strada nuova per scrivere esercizi pubblica

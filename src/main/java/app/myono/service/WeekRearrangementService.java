@@ -70,6 +70,7 @@ public class WeekRearrangementService {
 
     /** I dolori aperti (07/11): una seduta tolta oggi torna in «Riorganizza» solo se nessuno di loro la carica ancora. */
     private final PainReportRepository pains;
+    private final app.myono.repository.TrainingPlanRepository testCards;
 
     public WeekRearrangementService(PlannedSessionRepository sessions, UserService users,
             AthleteClock clock, PlannedSessionService planned, HeavyLegs heavyLegs, MemoryService memory,
@@ -79,12 +80,24 @@ public class WeekRearrangementService {
         this(sessions, users, clock, planned, heavyLegs, memory, gymPain, events, checkIns, eases, availability, null);
     }
 
-    @org.springframework.beans.factory.annotation.Autowired
     public WeekRearrangementService(PlannedSessionRepository sessions, UserService users,
             AthleteClock clock, PlannedSessionService planned, HeavyLegs heavyLegs, MemoryService memory,
             GymPain gymPain, app.myono.repository.AthleteEventRepository events,
             app.myono.repository.DailyCheckInRepository checkIns,
             PlannedSessionEaseRepository eases, WeekAvailabilityService availability, PainReportRepository pains) {
+        this(sessions, users, clock, planned, heavyLegs, memory, gymPain, events, checkIns, eases, availability, pains,
+                null);
+    }
+
+    /** Con le schede, per aprire quella del test di forza quando un dolore chiede cosa carica la settimana (12/11). */
+    @org.springframework.beans.factory.annotation.Autowired
+    public WeekRearrangementService(PlannedSessionRepository sessions, UserService users,
+            AthleteClock clock, PlannedSessionService planned, HeavyLegs heavyLegs, MemoryService memory,
+            GymPain gymPain, app.myono.repository.AthleteEventRepository events,
+            app.myono.repository.DailyCheckInRepository checkIns,
+            PlannedSessionEaseRepository eases, WeekAvailabilityService availability, PainReportRepository pains,
+            app.myono.repository.TrainingPlanRepository testCards) {
+        this.testCards = testCards;
         this.pains = pains;
         this.availability = availability;
         this.eases = eases;
@@ -813,17 +826,24 @@ public class WeekRearrangementService {
         List<PlannedSession> rows = sessions.between(userId, today, lastDay)
                 .stream().filter(s -> s.getStatus() == PlannedStatus.PLANNED)
                 .filter(s -> after == null || s.getCreatedAt().isAfter(after)).toList();
-        List<PainAdaptation.Planned> planned = plannedFrom(userId, rows);
-        // Le schede della palestra di questi giorni, lette una volta: un giorno di petto non c'entra con il ginocchio.
-        // E quali esercizi non si sanno collocare (04/11): la frase li nomina invece di dire «non so cosa carica».
-        GymPain.Cards cards = gymPain.plansLoading(userId, rows.stream()
-                .filter(s -> s.getSport() == SportType.STRENGTH).map(PlannedSession::getPlanId)
-                .filter(Objects::nonNull).collect(Collectors.toSet()), area);
         List<PainAdaptation.Race> races = after != null ? List.of()
                 : events.findByUserIdAndEventOnBetweenOrderByEventOnAsc(userId, today, lastDay).stream().filter(event -> event.getKind() == app.myono.model.EventKind.RACE
                         || event.getKind() == app.myono.model.EventKind.TEST)
-                .map(event -> new PainAdaptation.Race(event.getEventOn(), event.getTitle(), event.getSport()))
+                .map(event -> new PainAdaptation.Race(event.getEventOn(), event.getTitle(), event.getSport(),
+                        event.getKind() == app.myono.model.EventKind.TEST))
                 .toList();
+        // Il test di forza si apre e si legge (12/11): senza la palestra del suo giorno con una scheda, la scheda del test.
+        boolean strengthTest = races.stream().anyMatch(race -> race.test() && race.sport() == SportType.STRENGTH);
+        UUID testCard = strengthTest && testCards != null
+                ? testCards.findFirstByUserIdAndStrengthTestTrue(userId).map(app.myono.model.TrainingPlan::getId)
+                        .orElse(null)
+                : null;
+        List<PainAdaptation.Planned> planned = PainAdaptation.withTheTestCard(plannedFrom(userId, rows), races, testCard);
+        // Le schede della palestra di questi giorni, lette una volta: un giorno di petto non c'entra con il ginocchio.
+        // E quali esercizi non si sanno collocare (04/11): la frase li nomina invece di dire «non so cosa carica».
+        GymPain.Cards cards = gymPain.plansLoading(userId, planned.stream()
+                .filter(s -> s.sport() == SportType.STRENGTH).map(PainAdaptation.Planned::planId)
+                .filter(Objects::nonNull).collect(Collectors.toSet()), area);
         return PainAdaptation.week(area, intensity, today, planned, cards.loads(), cards.unplaced(), races);
     }
 
@@ -910,7 +930,7 @@ public class WeekRearrangementService {
             boolean holds = ease != null && ease.holdsFor(row.getDistanceKm(), row.getDurationMin());
             planned.add(new PainAdaptation.Planned(session.id(), session.sport(), kind, session.day(),
                     session.km(), row.getDurationMin(), row.getPlanId(), holds ? ease.kmBefore() : null,
-                    holds ? ease.minBefore() : null));
+                    holds ? ease.minBefore() : null, row.getSportName()));
         }
         return planned;
     }

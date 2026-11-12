@@ -1344,15 +1344,16 @@ public class CoachOperations {
             return java.util.Optional.empty();
         }
         String areas = PainAdaptation.soreLabel(messages, week.sore(), locale);
-        String summary = message(locale, "pain.doms.head", dayLabel(week.sore().day(), locale), areas)
-                + rowsText(week.rows(), locale) + tooShortText(week.tooShort(), locale)
-                + easedText(week.eased(), locale);
+        LocalDate today = clock.today(userId);
+        List<String> left = leftAsTheyAre(week.tooShort(), week.eased(), today, locale);
+        String summary = message(locale, "pain.doms.head", dayWord(week.sore().day(), today, locale), areas,
+                rowsText(week.rows(), today, locale)) + (left.isEmpty() ? "" : "\n\n" + String.join(" ", left));
         List<WeekRearrangementService.Step> steps = week.rows().stream().map(PainAdaptation.Row::reduce).toList();
         String answered;
         try {
             answered = proposedFromHome(userId, conversationId, WEEK_REARRANGE,
                     json.writeValueAsString(new RearrangePayload(false, steps)), summary,
-                    message(locale, "chat.action.confirmation", summary), locale).answered();
+                    message(locale, "pain.confirm", summary), locale).answered();
         } catch (JacksonException impossible) {
             return java.util.Optional.empty();
         }
@@ -1384,8 +1385,9 @@ public class CoachOperations {
         String where = painLabel(area, side, locale);
         String doctor = PainAdaptation.seeSomeone(pain.intensity(), false) ? "\n\n" + message(locale, "pain.seeSomeone")
                 : "";
-        String summary = message(locale, "pain.added.head", where, pain.intensity()) + rowsText(week.rows(), locale)
-                + aroundThePain(week, locale) + doctor;
+        LocalDate today = clock.today(userId);
+        String summary = message(locale, "pain.added.head", where, rowsText(week.rows(), today, locale))
+                + aroundThePain(week, today, locale) + doctor;
         PainProposal proposal;
         try {
             proposal = painProposal(week.rows(), summary, new ForPain(area, side), locale);
@@ -1487,14 +1489,14 @@ public class CoachOperations {
         }
         PainAdaptation.Week week = rearrangements.forPain(userId, area, rating, today);
         List<PainAdaptation.Row> rows = week.rows();
-        String around = aroundThePain(week, locale);
+        String around = aroundThePain(week, today, locale);
         if (rows.isEmpty()) {
             // «Nessuna seduta carica questa zona» solo quando è vero: non con una gara, una palestra o un corso.
             return rated(message(locale, around.isEmpty() ? "pain.nothingLoads" : "pain.noted", where, rating)
                     + around + doctor);
         }
 
-        String summary = painSummary(where, rating, rows, locale) + around + doctor;
+        String summary = painSummary(where, rows, today, locale) + around + doctor;
         try {
             PainProposal proposal = painProposal(rows, summary, new ForPain(area, side), locale);
             conversation.proposeAction(proposal.type(), proposal.payload(), summary, now);
@@ -1651,6 +1653,7 @@ public class CoachOperations {
         LocalDate today = clock.today(userId);
         StringBuilder said = new StringBuilder();
         List<String> lines = new ArrayList<>();
+        java.util.Map<PainNumber, Integer> lineOf = new java.util.HashMap<>();
         // I dolori da 1 a 2 in una frase sola: due volte «ci si allena come previsto» non dice niente di più.
         List<String> mild = new ArrayList<>();
         int mildAt = -1;
@@ -1689,7 +1692,9 @@ public class CoachOperations {
                 strongest = answer;
                 strongestWeek = week;
             }
-            String around = aroundThePain(week, locale);
+            String around = aroundThePain(week, today, locale);
+            // Il dolore con la proposta non ha una riga sua: la proposta lo nomina (12/11, era detto tre volte).
+            lineOf.put(answer, lines.size());
             lines.add(message(locale, week.rows().isEmpty() && around.isEmpty() ? "pain.nothingLoads" : "pain.noted",
                     where, answer.rating()) + (week.rows().isEmpty() ? around : "") + doctor);
         }
@@ -1701,19 +1706,33 @@ public class CoachOperations {
                             BodyArea.Side.valueOf(first.side()), locale), first.rating())
                     : message(locale, "pain.round.mild", String.join("; ", mild))) + backs);
         }
-        String answered = message(locale, "pain.round.head") + "\n\n" + String.join("\n\n", lines);
+        String doctorOfTheStrongest = "";
+        if (strongest != null) {
+            // La sua riga se ne va: la proposta dice il dolore e le sedute; resta solo il consiglio del medico, se c'era.
+            int at = lineOf.get(strongest);
+            doctorOfTheStrongest = PainAdaptation.seeSomeone(strongest.rating(), false)
+                    ? "\n\n" + message(locale, "pain.seeSomeone") : "";
+            lines.set(at, null);
+        }
+        List<String> kept = lines.stream().filter(Objects::nonNull).toList();
+        String answered = kept.isEmpty() ? ""
+                : message(locale, "pain.round.head") + "\n\n" + String.join("\n\n", kept);
         if (strongest != null) {
             BodyArea area = BodyArea.valueOf(strongest.area());
             String where = painLabel(area, BodyArea.Side.valueOf(strongest.side()), locale);
-            String summary = painSummary(where, strongest.rating(), strongestWeek.rows(), locale)
-                    + aroundThePain(strongestWeek, locale);
+            String summary = painSummary(where, strongestWeek.rows(), today, locale)
+                    + aroundThePain(strongestWeek, today, locale) + doctorOfTheStrongest;
             try {
                 PainProposal proposal = painProposal(strongestWeek.rows(), summary,
                         new ForPain(area, BodyArea.Side.valueOf(strongest.side())), locale);
-                answered += "\n\n" + proposedFromHome(userId, conversationId, proposal.type(), proposal.payload(),
+                String proposed = proposedFromHome(userId, conversationId, proposal.type(), proposal.payload(),
                         summary, proposal.question(), locale).answered();
+                answered = answered.isEmpty() ? proposed : answered + "\n\n" + proposed;
             } catch (JacksonException impossible) {
-                // Il quadro resta: la proposta si chiede di nuovo al coach.
+                // Il quadro resta, con la riga del dolore più forte: la proposta si chiede di nuovo al coach.
+                String noted = message(locale, "pain.noted", where, strongest.rating()) + doctorOfTheStrongest;
+                answered = answered.isEmpty() ? message(locale, "pain.round.head") + "\n\n" + noted
+                        : answered + "\n\n" + noted;
             }
         }
         return new HomeTurn(said.toString(), answered);
@@ -1739,7 +1758,7 @@ public class CoachOperations {
                     message(locale, "pain.choice.question", summary));
         }
         return new PainProposal(WEEK_REARRANGE, json.writeValueAsString(new RearrangePayload(false, dropWay, pain)),
-                message(locale, "chat.action.confirmation", summary));
+                message(locale, "pain.confirm", summary));
     }
 
     /**
@@ -1932,64 +1951,98 @@ public class CoachOperations {
         return Map.of("status", "rated", "reply", reply);
     }
 
-    /** La proposta di un dolore: la testa, poi una riga per seduta. */
-    private String painSummary(String where, int rating, List<PainAdaptation.Row> rows, Locale locale) {
-        return message(locale, "pain.summary.head", where, rating) + rowsText(rows, locale);
+    /**
+     * La proposta di un dolore in una frase: per quale dolore, e come cambiano le sedute (12/11, Luca, sulla proposta fatta
+     * di testa, elenco, «Riepilogo:» e dolore ripetuto tre volte: <i>«Troppo elenco puntato, troppi numeri»</i>).
+     */
+    private String painSummary(String where, List<PainAdaptation.Row> rows, LocalDate today, Locale locale) {
+        return message(locale, "pain.summary.head", where, rowsText(rows, today, locale));
     }
 
     /**
-     * Una riga per seduta, con quanto: per il dolore e per i DOMS. Fino al 02/11 ogni riga finiva con «Perché:» e la regola
-     * («con un dolore da 3 a 5 su 10 ci si allena, con il 20% in meno»); Luca: <i>«all'utente non interessano i
-     * tecnicismi e soprattutto li considero segreti industriali»</i>. La causa la dice la testa (il dolore, i DOMS), la
-     * proposta la riga; la regola resta qui dentro.
+     * Come cambiano le sedute, in una riga: «Fondo lento di mercoledì a 5 km; Ripetute di venerdì da togliere». Per il
+     * dolore e per i DOMS. Fino al 02/11 ogni riga finiva con «Perché:» e la regola; Luca: <i>«all'utente non interessano
+     * i tecnicismi e soprattutto li considero segreti industriali»</i>. Dal 12/11 niente elenco e niente data: il giorno
+     * della settimana basta, la proposta guarda sette giorni.
      */
-    private String rowsText(List<PainAdaptation.Row> rows, Locale locale) {
-        StringBuilder text = new StringBuilder();
+    private String rowsText(List<PainAdaptation.Row> rows, LocalDate today, Locale locale) {
+        List<String> parts = new ArrayList<>();
         for (PainAdaptation.Row row : rows) {
             PainAdaptation.Planned session = row.session();
-            String what = sessionLabel(session, locale);
-            String day = dayLabel(session.day(), locale);
+            String what = proseLabel(session, locale);
+            String day = dayWord(session.day(), today, locale);
             String smaller = row.reduce() == null ? null : row.reduce().km() != null
                     ? message(locale, "pain.summary.km", kmText(row.reduce().km(), locale))
                     : message(locale, "pain.summary.minutes", row.reduce().min());
-            String change = row.drop() == null ? smaller
-                    : smaller == null ? message(locale, "pain.summary.drop")
-                    : message(locale, "pain.summary.dropOrReduce", smaller);
-            text.append("\n- ").append(message(locale, row.easy() ? "pain.summary.rowEasy" : "pain.summary.row",
-                    what, day, change));
+            parts.add(row.drop() == null
+                    ? message(locale, row.easy() ? "pain.summary.rowEasy" : "pain.summary.row", what, day, smaller)
+                    : smaller == null ? message(locale, "pain.summary.drop", what, day)
+                    : message(locale, "pain.summary.dropOrReduce", what, day, smaller));
         }
-        return text.toString();
+        return String.join("; ", parts);
     }
 
     /**
-     * Quello che la proposta non cambia, detto invece di taciuto (06/10): la palestra la cui scheda carica la zona, le
-     * gare che la caricano, e le sedute e le gare di cui mancano i dati, con il consiglio di stare attento e di
-     * scrivere qui com'è fatta. Vuoto quando non c'è niente di tutto questo.
+     * Quello che la proposta non cambia, detto invece di taciuto (06/10), in un paragrafo solo (12/11): la palestra la cui
+     * scheda carica la zona, le gare e i test che la caricano, le sedute già corte o già alleggerite, e quelle di cui non si
+     * sa abbastanza, ognuna con quello che si è letto - il nome scritto, gli esercizi che non si sono saputi collocare.
+     * Vuoto quando non c'è niente di tutto questo.
      */
-    private String aroundThePain(PainAdaptation.Week week, Locale locale) {
-        StringBuilder text = new StringBuilder();
+    private String aroundThePain(PainAdaptation.Week week, LocalDate today, Locale locale) {
+        List<String> said = new ArrayList<>();
         if (!week.gymDays().isEmpty()) {
-            text.append("\n\n").append(message(locale, "pain.summary.gym", week.gymDays().stream()
-                    .map(day -> dayLabel(day, locale)).collect(java.util.stream.Collectors.joining(", "))));
+            said.add(message(locale, "pain.around.gym", week.gymDays().size(), joined(week.gymDays().stream()
+                    .map(day -> dayWord(day, today, locale)).toList(), locale)));
         }
         for (PainAdaptation.Race race : week.races()) {
-            text.append("\n\n").append(message(locale, "pain.summary.race", race.title(),
-                    dayLabel(race.day(), locale)));
+            said.add(message(locale, "pain.around.race", race.title(), dayWord(race.day(), today, locale)));
         }
-        text.append(tooShortText(week.tooShort(), locale)).append(easedText(week.eased(), locale));
-        if (!week.unclear().isEmpty()) {
-            text.append("\n\n").append(message(locale, "pain.unclear.head"));
-            for (PainAdaptation.Unclear unclear : week.unclear()) {
-                String what = unclear.race() != null ? unclear.race().title()
-                        : sessionLabel(unclear.session(), locale);
-                String why = unclear.exercises().isEmpty() ? message(locale, unclear.missing().messageKey())
-                        : unplacedText(unclear.exercises(), locale);
-                text.append("\n- ").append(message(locale, "pain.unclear.row", what, dayLabel(unclear.day(), locale),
-                        why));
-            }
-            text.append("\n").append(message(locale, "pain.unclear.tail"));
+        said.addAll(leftAsTheyAre(week.tooShort(), week.eased(), today, locale));
+        boolean askHow = false;
+        for (PainAdaptation.Unclear unclear : week.unclear()) {
+            String what = unclear.race() != null ? unclear.race().title() : proseLabel(unclear.session(), locale);
+            String day = dayWord(unclear.day(), today, locale);
+            said.add(unclear.exercises().isEmpty() ? message(locale, unclear.missing().messageKey(), what, day)
+                    : message(locale, "pain.around.unplaced", what, day, unplacedText(unclear.exercises(), locale)));
+            // Senza misura ha già il suo consiglio; per quello che non si è capito si chiede, una volta sola in fondo.
+            askHow |= unclear.missing() != PainAdaptation.Missing.MEASURE || !unclear.exercises().isEmpty();
         }
-        return text.toString();
+        if (askHow) {
+            said.add(message(locale, "pain.around.tail"));
+        }
+        return said.isEmpty() ? "" : "\n\n" + String.join(" ", said);
+    }
+
+    /**
+     * Le sedute che caricano la zona e restano com'è: troppo corte per ridurle (Luca, 06/10: «dirlo»), o già alleggerite
+     * per quanto chiede questa fascia (V146), perché «nessuna seduta carica questa zona» sarebbe falso. Per il dolore e
+     * per i DOMS.
+     */
+    private List<String> leftAsTheyAre(List<PainAdaptation.Planned> tooShort, List<PainAdaptation.Planned> eased,
+            LocalDate today, Locale locale) {
+        List<String> said = new ArrayList<>();
+        if (!tooShort.isEmpty()) {
+            said.add(message(locale, "pain.around.short", tooShort.size(), named(tooShort, today, locale)));
+        }
+        if (!eased.isEmpty()) {
+            said.add(message(locale, "pain.around.eased", eased.size(), named(eased, today, locale)));
+        }
+        return said;
+    }
+
+    /** «Lungo di sabato e Ripetute di lunedì». */
+    private String named(List<PainAdaptation.Planned> sessions, LocalDate today, Locale locale) {
+        return joined(sessions.stream().map(session -> message(locale, "pain.around.session", proseLabel(session, locale),
+                dayWord(session.day(), today, locale))).toList(), locale);
+    }
+
+    /** «a, b e c». */
+    private String joined(List<String> parts, Locale locale) {
+        if (parts.size() < 2) {
+            return parts.isEmpty() ? "" : parts.get(0);
+        }
+        return String.join(", ", parts.subList(0, parts.size() - 1)) + message(locale, "pain.around.and")
+                + parts.get(parts.size() - 1);
     }
 
     /** Quanti esercizi che non si sanno collocare la frase nomina al più; gli altri li conta. */
@@ -2011,35 +2064,26 @@ public class CoachOperations {
     }
 
     /**
-     * Le sedute che caricano la zona ma sono troppo corte per ridurle: restano com'è, e se fa male si saltano (Luca,
-     * 06/10: «dirlo»). Per il dolore e per i DOMS.
+     * «oggi», «domani», «mercoledì»: un giorno dei sette della proposta, senza la data (12/11, Luca: <i>«troppi numeri»</i>).
+     * Nei sette giorni il nome del giorno non è ambiguo; oltre, la data.
      */
-    private String tooShortText(List<PainAdaptation.Planned> sessions, Locale locale) {
-        StringBuilder text = new StringBuilder();
-        for (PainAdaptation.Planned session : sessions) {
-            text.append("\n\n").append(message(locale, "pain.short", sessionLabel(session, locale),
-                    dayLabel(session.day(), locale)));
-        }
-        return text.toString();
+    private String dayWord(LocalDate day, LocalDate today, Locale locale) {
+        long inDays = java.time.temporal.ChronoUnit.DAYS.between(today, day);
+        return inDays == 0 ? message(locale, "pain.day.today") : inDays == 1 ? message(locale, "pain.day.tomorrow")
+                : inDays > 1 && inDays < 7 ? day.getDayOfWeek().getDisplayName(java.time.format.TextStyle.FULL, locale)
+                : dayLabel(day, locale);
     }
 
     /**
-     * Le sedute che caricano la zona ma sono già alleggerite per quanto chiede questa fascia (V146, 06/10): restano
-     * com'è, e si nominano, perché «nessuna seduta carica questa zona» sarebbe falso.
+     * Una seduta come la nomina una frase: il nome che l'atleta le ha dato se ce l'ha («Padel», «Test di forza»), se no
+     * il tipo («Fondo lento», «Palestra»), senza i km - li dice la proposta quando cambiano.
      */
-    private String easedText(List<PainAdaptation.Planned> sessions, Locale locale) {
-        StringBuilder text = new StringBuilder();
-        for (PainAdaptation.Planned session : sessions) {
-            text.append("\n\n").append(message(locale, "pain.eased", sessionLabel(session, locale),
-                    dayLabel(session.day(), locale)));
+    private String proseLabel(PainAdaptation.Planned session, Locale locale) {
+        if (session.name() != null && !session.name().isBlank()) {
+            return message(locale, "pain.around.named", session.name().strip());
         }
-        return text.toString();
-    }
-
-    /** «Lungo 14 km», «Hyrox», «Metcon»: una seduta come la nomina una proposta. */
-    private String sessionLabel(PainAdaptation.Planned session, Locale locale) {
         return changeLabel(new WeekRearranger.Session(session.id(), session.sport(), session.kind(), session.day(),
-                session.km(), true), locale);
+                null, true), locale);
     }
 
     /** «Polpaccio, lato destro» in testa a una frase. */

@@ -241,6 +241,32 @@ class PainAdaptationTest {
     }
 
     /**
+     * E senza la palestra del giorno, la scheda del test (12/11, Luca: «continua a dire che non sa cosa c'è nel test forza
+     * [...] OGNI VOLTA che deve commentare o analizzare un allenamento deve cercarlo aprirlo leggerlo e interpretarlo»): la
+     * scheda del test diventa la seduta di quel giorno e si legge esercizio per esercizio. Una gara di stacco non è un test:
+     * la scheda del test non è la sua.
+     */
+    @Test
+    @DisplayName("ginocchio 5/10: il test di forza senza palestra quel giorno si legge dalla scheda del test")
+    void theStrengthTestOpensItsOwnCard() {
+        UUID testCard = UUID.randomUUID();
+        PainAdaptation.Race strengthTest = new PainAdaptation.Race(MON.plusDays(3), "Test di forza", SportType.STRENGTH,
+                true);
+        PainAdaptation.Race lifting = new PainAdaptation.Race(MON.plusDays(5), "Gara di stacco", SportType.STRENGTH);
+
+        List<PainAdaptation.Planned> planned = PainAdaptation.withTheTestCard(List.of(), List.of(strengthTest, lifting),
+                testCard);
+        PainAdaptation.Week seen = PainAdaptation.week(BodyArea.KNEE, 5, MON, planned, java.util.Map.of(testCard, true),
+                List.of(strengthTest, lifting));
+
+        assertThat(planned).extracting(PainAdaptation.Planned::planId).containsExactly(testCard);
+        assertThat(seen.gymDays()).as("la scheda del test carica il ginocchio").containsExactly(MON.plusDays(3));
+        assertThat(seen.unclear()).extracting(PainAdaptation.Unclear::race).containsExactly(lifting);
+        assertThat(PainAdaptation.withTheTestCard(List.of(gym(MON.plusDays(3), UUID.randomUUID())), List.of(strengthTest),
+                testCard)).as("con la palestra del giorno e la sua scheda, conta quella").hasSize(1);
+    }
+
+    /**
      * Luca, 06/10, sulla seduta che carica la zona ma è troppo corta per ridurla: «dirlo». Non manca di dati - ha i km o
      * i minuti - e non ha una riga: il taglio non lascerebbe niente. Prima finiva fra quelle senza dati.
      */
