@@ -30,7 +30,7 @@ class NutritionTargetsTest {
         return new AthleteProfile("Luca", "luca@example.com", birthDate,
                 weightKg == null ? null : new BigDecimal(weightKg),
                 heightCm == null ? null : new BigDecimal(heightCm),
-                null, SupportedLanguage.ITALIAN, Theme.DARK, Accent.ATOMIC, null, null, null, null, null, null, null, false);
+                null, SupportedLanguage.ITALIAN, Theme.DARK, Accent.ATOMIC, null, null, null, null, null, null, null, false, app.myono.model.LookStyle.BENTO);
     }
 
     @Test

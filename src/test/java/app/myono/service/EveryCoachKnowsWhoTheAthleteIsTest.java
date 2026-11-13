@@ -48,7 +48,7 @@ class EveryCoachKnowsWhoTheAthleteIsTest {
     private static AthleteProfile davide() {
         return new AthleteProfile("Davide", "d@example.com", LocalDate.of(1991, 2, 3), new BigDecimal("78.5"),
                 new BigDecimal("181"), null, SupportedLanguage.ITALIAN, Theme.DARK, Accent.ATOMIC, Sex.MALE,
-                Lifestyle.ATHLETE, null, null, null, null, null, false);
+                Lifestyle.ATHLETE, null, null, null, null, null, false, app.myono.model.LookStyle.BENTO);
     }
 
     @Test

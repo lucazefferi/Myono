@@ -7,6 +7,7 @@ import org.springframework.stereotype.Component;
 import org.springframework.web.servlet.ModelAndView;
 
 import app.myono.model.Accent;
+import app.myono.model.LookStyle;
 import app.myono.model.Theme;
 import app.myono.security.CurrentUser;
 import app.myono.security.CurrentUserProvider;
@@ -68,6 +69,7 @@ public class LayoutModel {
         try {
             page.addObject("theme", theme.currentTheme(request));
             page.addObject("accent", theme.currentAccent(request));
+            page.addObject("style", theme.currentStyle());
             page.addObject("timeZone", theme.timeZone());
             page.addObject("when", theme.when());
             page.addObject("today", theme.today());
@@ -90,6 +92,8 @@ public class LayoutModel {
         page.addObject("theme", look.map(it -> it.theme().id()).orElseGet(Theme.DEFAULT::id));
         page.addObject("accent", look.map(it -> it.accent().id()).orElseGet(Accent.DEFAULT::id));
         page.addObject("accents", theme.accents());
+        page.addObject("style", LookStyle.DEFAULT.id());
+        page.addObject("styles", theme.styles());
         page.addObject("currentPath", theme.currentPath(request));
         page.addObject("nativeApp", nativeApp.insideTheApp(request));
         page.addObject("nativeAppUrl", nativeApp.downloadUrl());

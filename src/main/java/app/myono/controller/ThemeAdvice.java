@@ -10,6 +10,7 @@ import org.springframework.web.bind.annotation.ControllerAdvice;
 import org.springframework.web.bind.annotation.ModelAttribute;
 
 import app.myono.model.Accent;
+import app.myono.model.LookStyle;
 import app.myono.model.Theme;
 import app.myono.service.AthleteClock;
 import app.myono.util.LookCookie;
@@ -121,6 +122,25 @@ public class ThemeAdvice {
                 .orElseGet(Accent.DEFAULT::id);
     }
 
+    /**
+     * Bento or Galassia, written into {@code <html data-style="…">} beside the accent: two axes, two attributes.
+     *
+     * <p>Only from the profile. The pages before sign-in are drawn in Bento: the sign-in page and the vetrina wear the
+     * brand's fixed colours anyway, and the cookie that carries the palette there (LookCookie) stays two ids - a third
+     * would change a format that browsers already hold for a year, for pages that show no ring and no coach.
+     */
+    @ModelAttribute("style")
+    public String currentStyle() {
+        return athlete.profile()
+                .map(profile -> profile.preferredStyle().id())
+                .orElseGet(LookStyle.DEFAULT::id);
+    }
+
+    /** The two styles the selector offers, in declaration order. */
+    @ModelAttribute("styles")
+    public LookStyle[] styles() {
+        return LookStyle.values();
+    }
 
     /**
      * The zone this page's dates were computed in.

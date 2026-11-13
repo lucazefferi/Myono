@@ -170,7 +170,7 @@ class TheDrawerRendersTest {
                 "Luca Rossi", "atleta@example.com", LocalDate.of(1990, 5, 14),
                 new BigDecimal("78.5"), new BigDecimal("181"), (short) 190,
                 SupportedLanguage.ITALIAN, Theme.DARK, Accent.ATOMIC, Sex.MALE, Lifestyle.ACTIVE, tipo,
-                new BigDecimal("82"), new BigDecimal("38"), null, "Europe/Rome", false);
+                new BigDecimal("82"), new BigDecimal("38"), null, "Europe/Rome", false, app.myono.model.LookStyle.BENTO);
         Map<String, Object> model = new HashMap<>();
         model.put("athlete", profile);
         model.put("currentPath", currentPath);

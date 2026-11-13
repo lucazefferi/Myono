@@ -216,7 +216,8 @@ pochi fps» (29/09, `docs/DECISIONI.md`). Il fondo quasi pieno fa il lavoro da s
 `NothingBlursWhatIsBehindItTest` tiene la proprieta' fuori dai fogli. **E un SVG che anima il
 tratteggio si ridipinge tutto, filtri compresi**: l'arco dell'anello con i suoi `drop-shadow` erano
 due sfocature per fotogramma per due secondi e mezzo. Dal 28/10 l'alone non c'e' piu' (`NoGlowTest`), e
-l'arco che si disegna non ha filtri (`TheRingRunsFromAccentToDetailTest`). **E la misura giusta**: `Paint` sul thread
+l'arco che si disegna non ha filtri (`TheRingRunsFromAccentToDetailTest`); in Galassia (13/11) la luce dell'anello e' una tela disegnata
+una volta, di cui si animano solo opacita' e scala. **E la misura giusta**: `Paint` sul thread
 principale non vede la GPU; una sfocatura di sfondo si vede solo con le categorie `cc,viz,gpu` e il
 tempo di `Display::DrawAndSwap` per fotogramma. La prima traccia diceva «nessuna differenza».
 

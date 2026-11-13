@@ -3089,6 +3089,14 @@ informativo senza vendor lock-in.
 > la gara e i due comandi, poi il cibo (`docs/DECISIONI.md`, 2026-10-05 (20)).
 > **[v4.65] (2026-09-29)** Le tavolozze sono cinque e tutte scure: rosa/ciano (default), Atomic, Chrome, Neon e Tiffany; Lime e Blueberry (chiare) sono tolte
 > (`docs/DECISIONI.md`, 2026-09-29 (12)).
+> **[v4.540] (2026-11-13)** **Accanto alla tavolozza si sceglie lo stile, Bento o Galassia**: un secondo selettore nella testata
+> (il pallino pieno, il pallino con l'alone), salvato sull'account (`users.preferred_style`, V226; Bento per tutti finché non si
+> sceglie). Galassia accende l'anello della condizione (un filo sottile che si assottiglia ai capi, con l'alone nei due colori,
+> più stretto: 146 punti), «Myono dice» (scuro, testo bianco, il bordo che sfuma dall'accento al dettaglio), i pallini della
+> settimana, il check-up da fare e l'onda del saluto; Bento è l'aspetto di prima. In tutti e due gli stili l'anello non ha più
+> le scintille (resta il battito), la porta del check-up è una tessera («Check-up» e sotto «Da fare» o «Fatto»), i bottoni con
+> una parola e quelli d'invio hanno il raggio delle tessere (16 punti) e la versione sta sotto «Beta». Le pagine prima
+> dell'accesso restano Bento (`docs/DECISIONI.md`, 2026-11-13 (1)).
 > **[v4.81] (2026-10-03)** **Il tema chiaro non c'è più neanche nel codice**: nessuna tavolozza lo accendeva dal 29/09, e le sue
 > regole di stile, i suoi rami nelle pagine e il parametro `theme` che `/appearance` accettava e ignorava sono tolti. Dove questa
 > specifica dice ancora «anche nel tema chiaro» o «si leggono nel tema chiaro» (le cifre del cibo, la carta con la foto, l'icona

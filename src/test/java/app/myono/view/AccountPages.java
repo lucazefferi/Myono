@@ -149,7 +149,7 @@ public final class AccountPages {
                     new java.math.BigDecimal("168.00"), null, app.myono.model.SupportedLanguage.ITALIAN,
                     app.myono.model.Theme.DARK, app.myono.model.Accent.CHROME, app.myono.model.Sex.FEMALE,
                     app.myono.model.Lifestyle.ACTIVE, app.myono.model.AthleteType.HYBRID,
-                    null, null, null, "Europe/Rome", false);
+                    null, null, null, "Europe/Rome", false, app.myono.model.LookStyle.BENTO);
         }
 
         /** Un invio, con i campi a coppie come li manda il browser. */

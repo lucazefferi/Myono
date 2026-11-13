@@ -1,6 +1,7 @@
 package app.myono.controller;
 
 import app.myono.model.Accent;
+import app.myono.model.LookStyle;
 import app.myono.security.CurrentUserProvider;
 import app.myono.service.UserService;
 import org.springframework.stereotype.Controller;
@@ -8,7 +9,7 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 
 /**
- * The appearance selector in the top bar: which palette.
+ * The two appearance selectors in the top bar: which palette, and which style (Bento or Galassia, since 12/11).
  *
  * <p>Validated against a closed enum before anything is stored, and written into an attribute on the
  * {@code <html>} element. That is the reason for the enum rather than a free string: an unrecognised
@@ -38,14 +39,17 @@ public class AppearanceController {
      *
      * @param accent one of the {@link Accent} ids, or absent to leave the accent alone; a {@code theme} that an old page
      *               still posts is not read (the ground belongs to the palette since 29/09)
+     * @param style  one of the {@link LookStyle} ids, or absent to leave the style alone: each selector posts its own
      * @param from   the path to go back to, so changing colour does not also change page
      */
     @PostMapping("/appearance")
     public String choose(
             @RequestParam(required = false) String accent,
+            @RequestParam(required = false) String style,
             @RequestParam(required = false) String from) {
 
-        users.updateAppearance(currentUser.get().id(), accent == null ? null : Accent.fromIdOrDefault(accent));
+        users.updateAppearance(currentUser.get().id(), accent == null ? null : Accent.fromIdOrDefault(accent),
+                style == null ? null : LookStyle.fromIdOrDefault(style));
 
         return "redirect:" + safeReturnPath(from);
     }

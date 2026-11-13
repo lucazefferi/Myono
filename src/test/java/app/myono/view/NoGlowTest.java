@@ -25,8 +25,11 @@ import org.junit.jupiter.api.Test;
  * velo dell'accento dall'angolo in alto a sinistra sulla faccia: tolta il 28/10 con gli aloni e rimessa il 29/10 (Luca:
  * <i>«Le luci delle card e le ombre rimettile come erano»</i>). E' un fondo, non un'ombra, e questa prova non la guarda.
  *
- * <p>Un'eccezione sola, scritta qui sotto una per una: l'alone neon dei bottoni della vetrina (Luca, 08/11: <i>«Cta
- * grassettate con alone neon»</i>), che va solo in landing.css. Un alone che non c'e' piu' esce anche dall'elenco.
+ * <p>Due eccezioni. L'alone neon dei bottoni della vetrina (Luca, 08/11: <i>«Cta grassettate con alone neon»</i>), che va solo
+ * in landing.css, scritto qui sotto strato per strato: un alone che non c'e' piu' esce anche dall'elenco. E Galassia (13/11), il
+ * secondo stile che l'atleta sceglie: le regole il cui selettore nomina Galassia in ogni sua parte ({@code data-style="galassia"},
+ * o il pallino {@code style-dot-galassia} del selettore) stanno fuori dalla guardia; una regola che ne nomina anche un'altra no, e
+ * Bento - tutto il resto - resta senza aloni.
  *
  * <p>Una scansione del sorgente, perche' il fatto e' del sorgente - una forma di valore che non deve esserci - e
  * senza commenti, che sono il posto dove la parola deve comparire per dire perche' manca.
@@ -53,10 +56,10 @@ class NoGlowTest {
     private static final Pattern LENGTH = Pattern.compile("(?:^|\\s)(-?[\\d.]+)(?:px)?(?=\\s|$)");
 
     @Test
-    @DisplayName("nessuna regola dei fogli ha un'ombra colorata e sfocata")
+    @DisplayName("nessuna regola dei fogli ha un'ombra colorata e sfocata, fuori da Galassia")
     void noRuleGlows() throws IOException {
         for (Path sheet : SHEETS) {
-            String css = Files.readString(sheet, StandardCharsets.UTF_8).replaceAll("(?s)/\\*.*?\\*/", "");
+            String css = withoutGalassia(Files.readString(sheet, StandardCharsets.UTF_8).replaceAll("(?s)/\\*.*?\\*/", ""));
             List<String> found = glows(css);
             if (sheet.equals(LANDING)) {
                 assertThat(found).as("l'alone neon dei bottoni della vetrina c'e' ancora, strato per strato").containsAll(NEON);
@@ -83,6 +86,28 @@ class NoGlowTest {
         assertThat(glows(".a { --solid: var(--accent); }")).isEmpty();
         assertThat(glows(":root { --face: linear-gradient(180deg, rgb(255 255 255 / .07), rgb(255 255 255 / 0) 34%) padding-box; }"))
                 .isEmpty();
+    }
+
+    /** Galassia fuori, e solo Galassia: un gruppo che nomina anche un altro selettore resta dentro. */
+    @Test
+    @DisplayName("Galassia esce dalla guardia, e solo lei")
+    void onlyGalassiaIsLeftOut() {
+        String galassia = ":root[data-style=\"galassia\"] .a { box-shadow: 0 0 8px var(--accent); }\n"
+                + ".style-dot-galassia { box-shadow: 0 0 6px 1px var(--accent); }";
+        assertThat(glows(withoutGalassia(galassia))).isEmpty();
+        assertThat(glows(withoutGalassia(":root[data-style=\"galassia\"] .a, .b { box-shadow: 0 0 8px var(--accent); }")))
+                .as("un gruppo con un selettore di Bento resta guardato").hasSize(1);
+        assertThat(glows(withoutGalassia("@media (min-width: 1px) { .b { box-shadow: 0 0 8px var(--accent); } }")))
+                .as("anche dentro a un @media").hasSize(1);
+    }
+
+    /** Il foglio senza le regole di Galassia: quelle il cui selettore la nomina in ogni sua parte. */
+    private static String withoutGalassia(String css) {
+        return Pattern.compile("([^{}]+)\\{([^{}]*)\\}").matcher(css).replaceAll(rule -> {
+            boolean galassia = java.util.Arrays.stream(rule.group(1).split(","))
+                    .allMatch(selector -> selector.contains("galassia"));
+            return galassia ? "" : Matcher.quoteReplacement(rule.group());
+        });
     }
 
     private static List<String> glows(String css) {

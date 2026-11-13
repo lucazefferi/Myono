@@ -196,6 +196,13 @@ public class UserAccount {
     private String preferredAccent = Accent.DEFAULT.id();
 
     /**
+     * Preferred interface style, Bento or Galassia (V226), stored as its id like the accent: the CHECK in the migration
+     * and {@link LookStyle} hold the same two values.
+     */
+    @Column(name = "preferred_style", nullable = false, length = 16)
+    private String preferredStyle = LookStyle.DEFAULT.id();
+
+    /**
      * When the guided setup was finished or waved away; null while it is still open.
      *
      * <p>A date rather than a step number: see V40 and {@code OnboardingService} for why the step
@@ -534,6 +541,15 @@ public class UserAccount {
 
     public void setPreferredAccent(Accent accent) {
         this.preferredAccent = accent.id();
+    }
+
+    public LookStyle getPreferredStyle() {
+        // Parsed defensively, like the accent: an unexpected value in the column falls back to Bento.
+        return LookStyle.fromIdOrDefault(preferredStyle);
+    }
+
+    public void setPreferredStyle(LookStyle style) {
+        this.preferredStyle = style.id();
     }
 
     public Instant getOnboardingDoneAt() {

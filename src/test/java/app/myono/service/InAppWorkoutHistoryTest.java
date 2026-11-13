@@ -59,7 +59,7 @@ class InAppWorkoutHistoryTest {
         return new AthleteProfile("Athlete", "a@b.c", LocalDate.of(1990, 5, 1),
                 weightKg == null ? null : new BigDecimal(weightKg), new BigDecimal("180"),
                 null, SupportedLanguage.ENGLISH, Theme.DARK, Accent.ATOMIC,
-                Sex.MALE, Lifestyle.ACTIVE, null, null, null, null, null, false);
+                Sex.MALE, Lifestyle.ACTIVE, null, null, null, null, null, false, app.myono.model.LookStyle.BENTO);
     }
 
     private WorkoutSession finishedSession() {

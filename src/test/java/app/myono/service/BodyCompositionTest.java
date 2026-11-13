@@ -36,7 +36,7 @@ class BodyCompositionTest {
                 Lifestyle.ACTIVE, null,
                 waistCm == null ? null : new BigDecimal(waistCm),
                 neckCm == null ? null : new BigDecimal(neckCm),
-                hipCm == null ? null : new BigDecimal(hipCm), null, false);
+                hipCm == null ? null : new BigDecimal(hipCm), null, false, app.myono.model.LookStyle.BENTO);
     }
 
     @Test

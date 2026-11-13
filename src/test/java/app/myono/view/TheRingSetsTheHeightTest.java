@@ -97,7 +97,7 @@ class TheRingSetsTheHeightTest {
     }
 
     @Test
-    @DisplayName("il check-up fatto lascia la pastiglia, verde, verso /check-up; da fare apre il foglio")
+    @DisplayName("il check-up fatto lascia la tessera verso /check-up; da fare apre il foglio")
     void theCheckUpDoorStays() {
         Map<String, Object> model = new HashMap<>();
         model.put("checkInForm", new DailyCheckInForm());
@@ -109,7 +109,9 @@ class TheRingSetsTheHeightTest {
                 Instant.parse("2026-09-30T07:00:00Z")));
         String done = TemplatePages.view("fragments/daily-check-in :: door", model);
         assertThat(done).contains("class=\"checkin-door\"").contains("class=\"checkin-state is-done\"")
-                .contains("href=\"/check-up\"").contains("Check-up fatto")
+                .contains("href=\"/check-up\"")
+                .as("dal 12/11 una tessera: «Check-up» sopra e lo stato sotto")
+                .containsPattern("checkin-door-label\"[^>]*>Check-up<").containsPattern("checkin-door-word\"[^>]*>Fatto<")
                 .as("fatto, niente foglio e niente aggancio per lo script").doesNotContain("checkin-dialog")
                 .doesNotContain("data-checkin-open");
     }

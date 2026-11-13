@@ -119,7 +119,7 @@ class ManualActivityTest {
         org.mockito.Mockito.doReturn(new app.myono.dto.AthleteProfile(
                 "Davide", "davide@example.com", java.time.LocalDate.of(1990, 4, 2),
                 new BigDecimal("78"), new BigDecimal("182"), null, null, null, null,
-                app.myono.model.Sex.MALE, null, null, null, null, null, null, false))
+                app.myono.model.Sex.MALE, null, null, null, null, null, null, false, app.myono.model.LookStyle.BENTO))
                 .when(users).getProfile(athlete);
     }
 

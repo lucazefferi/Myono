@@ -14,6 +14,7 @@ import app.myono.dto.CoachTones;
 import app.myono.dto.ProfileForm;
 import app.myono.exception.NotFoundException;
 import app.myono.model.Accent;
+import app.myono.model.LookStyle;
 import app.myono.model.CoachTone;
 import app.myono.model.Lifestyle;
 import app.myono.model.Sex;
@@ -477,20 +478,26 @@ public class UserService {
     }
 
     /**
-     * Saves the palette chosen from the top bar, and with it the ground it is drawn on.
+     * Saves the palette chosen from the top bar, and with it the ground it is drawn on; and the style, Bento or Galassia,
+     * chosen from the selector beside it (12/11).
      *
-     * <p>Null means "leave it as it is". The theme is not a separate choice any more (29/09: each palette
+     * <p>Null means "leave it as it is", for each of the two: each selector posts only its own. The theme is not a separate choice any more (29/09: each palette
      * carries its own ground and the light/dark switch is off), so the stored theme follows the palette:
      * a column that said "light" next to a dark palette would only be a lie waiting to be read.
      */
     @Transactional
-    public void updateAppearance(UUID userId, Accent accent) {
-        if (accent == null) {
+    public void updateAppearance(UUID userId, Accent accent, LookStyle style) {
+        if (accent == null && style == null) {
             return;
         }
         UserAccount account = require(userId);
-        account.setPreferredAccent(accent);
-        account.setPreferredTheme(accent.theme());
+        if (accent != null) {
+            account.setPreferredAccent(accent);
+            account.setPreferredTheme(accent.theme());
+        }
+        if (style != null) {
+            account.setPreferredStyle(style);
+        }
     }
 
     /** How direct this athlete has asked the coach to be, on training and on eating. */
