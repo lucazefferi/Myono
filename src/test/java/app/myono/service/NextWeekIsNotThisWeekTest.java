@@ -94,7 +94,7 @@ class NextWeekIsNotThisWeekTest {
         StringBuilder text = new StringBuilder();
         service.appendPlannedAhead(text,
                 ATHLETE, new app.myono.dto.AthleteNow(
-                        java.time.ZoneId.of("Europe/Rome"), SUNDAY, java.time.LocalTime.NOON));
+                        java.time.ZoneId.of("Europe/Rome"), SUNDAY, java.time.LocalTime.NOON), java.util.List.of());
         return text.toString();
     }
 

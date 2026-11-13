@@ -79,7 +79,9 @@ class ThePromptDecidesItsOwnGenerationTest {
                 // Chi è l'atleta, e di farlo sentire (07/11): in AthleteBasics.
                 + AthleteBasics.INSTRUCTIONS
                 // Le sedute di oggi e di domani lette per intero (13/11, DA-FARE §58): in ScheduledSessions.
-                + ScheduledSessions.HEADER + ScheduledSessions.CLASH);
+                + ScheduledSessions.HEADER + ScheduledSessions.CLASH
+                // La seduta che è il test del suo giorno (13/11): in MarkedDates.
+                + MarkedDates.THE_TEST);
 
         assertThat(read("PROMPT_FINGERPRINT"))
                 .as("l'impronta deve venire dalle istruzioni, altrimenti è di nuovo un numero"

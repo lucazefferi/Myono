@@ -37,7 +37,7 @@ class TheHomeReadsTodaysScheduleTest {
         ScheduledSessions scheduled = mock(ScheduledSessions.class);
         doAnswer(call -> ((StringBuilder) call.getArgument(0)).append(ScheduledSessions.HEADER)
                 .append("- 2026-11-13 (today) strength, planned\n  loads: legs heavy\n"))
-                .when(scheduled).appendTo(any(StringBuilder.class), eq(ATHLETE), eq(NOW.today()), eq(NOW.zone()));
+                .when(scheduled).appendTo(any(StringBuilder.class), eq(ATHLETE), eq(NOW.today()), eq(NOW.zone()), any());
         DashboardService dashboard = mock(DashboardService.class);
         org.mockito.Mockito.when(dashboard.summaryFor(any())).thenReturn(mock(app.myono.dto.DashboardSummary.class));
         DashboardCommentService service = new DashboardCommentService(mock(DashboardCommentRepository.class),

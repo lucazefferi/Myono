@@ -52,7 +52,7 @@ class OneCoachMindTest {
     void thefactsAreShared() throws IOException {
         String source = source();
 
-        assertThat(source).contains("appendThisWeek(text, userId, now)");
+        assertThat(source).contains("appendThisWeek(text, userId, now, MarkedDates.racesOf(marked))");
         assertThat(source).contains("THE LAST 7 DAYS");
         assertThat(source)
                 .as("gym and imported activities together: an athlete who lifts and runs is one athlete")
@@ -68,7 +68,7 @@ class OneCoachMindTest {
     void itIsInTheSharedPreamble() throws IOException {
         String source = source();
 
-        int shared = source.indexOf("appendThisWeek(text, userId, now)");
+        int shared = source.indexOf("appendThisWeek(text, userId, now, MarkedDates.racesOf(marked))");
         int perBoxSwitch = source.indexOf("switch (box) {");
 
         assertThat(shared).isNotNegative();

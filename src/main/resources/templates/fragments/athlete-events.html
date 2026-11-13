@@ -428,8 +428,11 @@
                 <p class="eyebrow" th:text="#{event.edit}">Change</p>
                 <h2 th:text="${event.title()}">Mezza di Verona</h2>
             </div>
-            <a class="orb-x" data-sheet-close th:href="@{/programma} + '#gare'"
-               th:attr="aria-label=#{records.edit.close}">
+            <!--/* Aperto dal calendario del mese, la X torna al calendario (13/11): data-sheet-leaves dice allo script di
+                 seguire il collegamento invece di chiudere il foglio sulla pagina delle gare. */-->
+            <a class="orb-x" data-sheet-close
+               th:href="${eventReturnTo != null} ? @{${eventReturnTo}} : @{/programma} + '#gare'"
+               th:attr="aria-label=#{records.edit.close}, data-sheet-leaves=${eventReturnTo != null} ? '1' : null">
                 <span th:replace="~{fragments/icons :: icon('remove')}"></span>
             </a>
         </header>

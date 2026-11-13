@@ -78,7 +78,7 @@ class TheCoachReadsTheScheduleOfTodayTest {
                         List.of("2026-10-28: ginocchio ok"), "rising")));
 
         StringBuilder text = new StringBuilder();
-        scheduled.appendTo(text, ATHLETE, TODAY, ROME);
+        scheduled.appendTo(text, ATHLETE, TODAY, ROME, List.of());
 
         assertThat(text.toString())
                 .contains("TODAY AND TOMORROW, IN DETAIL")
