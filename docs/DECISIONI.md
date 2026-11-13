@@ -47513,6 +47513,12 @@ che a consiglio aperto mancavano fra il riquadro e la casella, e il contenitore 
 suoi bottoni più i quattro punti che li separano dal bordo. Riprovato sul banco: i pannelli si aprono uno alla volta, l'alone
 resta acceso al cambio di tavolozza, nessun errore di script.
 
+**Lo stesso giorno, dopo il rilascio (v1.13.0): l'anello più spesso e con più alone** (Luca: *«Anello, condizioni, più spessore e
+più glow»*). Il filo della tela da 2,4 a 4 punti del disegno e quello bianco da 0,9 a 1,4; e, viste le catture, *«più luminoso con più
+alone»*: la sorgente dell'alone da 5 a 9, le sfocature da 26/12/4 a 48/24/10 piene, la più larga passata due volte, e le passate
+si sommano (`lighter`) invece di velarsi; la tela sporge del 45% per lato e non del 30%, o l'alone più largo restava tagliato. L'arco che si disegna all'apertura e il solco da 3,5 e 3 a 5,5 e 5, per non
+cambiare spessore quando lascia il posto alla tela. Sempre una tela disegnata una volta: il costo è all'arrivo, non per fotogramma.
+
 **Prove.** `GalassiaTest` (lo stile scritto nel tag dal profilo, il selettore con le due scelte, il controller che salva solo
 quello che riceve, il blocco del foglio sotto `data-style`), `NoGlowTest` (Galassia fuori dalla guardia, Bento dentro),
 `ReadinessRingDrawsAndBeatsTest` (era `ReadinessSparkTest`: il disegno e il battito restano, le scintille no),
