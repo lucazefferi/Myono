@@ -1,143 +1,224 @@
 package app.myono.security;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.mockingDetails;
 
 import java.io.IOException;
+import java.lang.reflect.Array;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.sql.Timestamp;
+import java.time.Instant;
+import java.time.LocalDate;
 import java.util.ArrayList;
-import java.util.LinkedHashSet;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
+import java.util.UUID;
+import java.util.function.Function;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+import org.mockito.invocation.Invocation;
+import org.springframework.jdbc.core.JdbcTemplate;
+
+import app.myono.dto.PhoneHistoryView.Unit;
+import app.myono.model.PhoneFigure;
+import app.myono.model.TelemetryMetric;
+import app.myono.repository.AccountResetRepository;
+import app.myono.repository.NutritionHistoryRepository;
+import app.myono.repository.PhoneHistoryRepository;
+import app.myono.repository.TelemetryQueryRepository;
+import app.myono.repository.TrainingHistoryRepository;
 
 /**
  * Un'eccezione di SpotBugs per una query costruita vale solo se i dati passano come segnaposto (13/11). Luca, alla
  * domanda sulle nove query rimaste dopo il lotto della sicurezza: <i>«Approva le solo se usiamo dei segnaposto non
  * dobbiamo mai scatenare direttamente i dati dell'utente o input»</i>.
  *
- * <p>Quindi in un metodo che ha l'eccezione nessun parametro di testo ({@code String}, {@code CharSequence},
- * {@code Object}, una collezione) compare accanto a un {@code +}: quello che il metodo incolla nella query sono testi
- * del codice, scelti da un {@code boolean} o da un enum, e tutto quello che arriva passa come {@code ?}. È una
- * guardia sul sorgente, e lo dice: la proprietà vera è «nessun valore arrivato è nel testo», e la parte che si può
- * provare qui è che un parametro di testo non ci finisce incollato (src/test/CLAUDE.md). E l'elenco delle eccezioni è
- * scritto due volte, qui e in {@code spotbugs-exclude.xml}, apposta: chi ne aggiunge una deve passare anche da qui.
+ * <p>Si prova sul comportamento, non sul sorgente: ogni metodo con l'eccezione si chiama con un {@code JdbcTemplate}
+ * finto e valori riconoscibili (un id, una disciplina scritta come una sentinella, date e numeri che nessuna query
+ * contiene), per ogni valore degli enum che sceglie i pezzi del testo; e nessuno di quei valori compare nel testo SQL,
+ * mentre ognuno arriva fra i parametri. La prima versione cercava nel sorgente un parametro accanto a un «+»: la
+ * revisione l'ha lasciata verde con quattro iniezioni vere (un {@code .formatted}, un {@code append}, un metodo di aiuto,
+ * un array). Gli overload nuovi li vede SpotBugs, perché ogni eccezione porta la firma intera.
+ *
+ * <p>E l'elenco è scritto due volte, qui e in {@code spotbugs-exclude.xml}, apposta: ogni eccezione sulle iniezioni,
+ * in qualunque forma, deve essere una di queste, così una nuova passa da qui prima di valere.
  */
 class TheExceptedQueriesGlueNoTextTest {
 
     private static final Path EXCLUDE = Path.of("spotbugs-exclude.xml");
-    private static final Path REPOSITORIES = Path.of("src/main/java/app/myono/repository");
 
-    /** I metodi con l'eccezione, con la classe: gli stessi di {@code spotbugs-exclude.xml}. */
-    private static final Set<String> EXCEPTED = Set.of(
-            "AccountResetRepository.takeTheGates",
-            "AccountResetRepository.deleteRecordedDataOf",
-            "TrainingHistoryRepository.findPage",
-            "TrainingHistoryRepository.findSince",
-            "PhoneHistoryRepository.averages",
-            "PhoneHistoryRepository.points",
-            "NutritionHistoryRepository.points",
-            "TelemetryQueryRepository.readSeries");
+    private static final UUID ATHLETE = UUID.fromString("5e471e11-a000-4000-8000-00000000a7e1");
+    private static final UUID ACTIVITY = UUID.fromString("5e471e11-b000-4000-8000-0000000000b2");
+    private static final String SPORT = "SENTINELLA_SPORT";
+    private static final LocalDate SINCE = LocalDate.of(2031, 3, 17);
+    private static final LocalDate UNTIL = LocalDate.of(2031, 4, 19);
+    private static final LocalDate WEEK = LocalDate.of(2031, 4, 12);
+    private static final LocalDate MONTH = LocalDate.of(2031, 3, 22);
+    private static final Instant FROM = Instant.parse("2031-03-17T05:43:21Z");
+    private static final int LIMIT = 987_651;
+    private static final int OFFSET = 123_457;
 
-    private static final Pattern MATCH = Pattern.compile(
-            "<Bug pattern=\"SQL_INJECTION_SPRING_JDBC\"/>\\s*<Class name=\"app\\.myono\\.repository\\.(\\w+)\"/>"
-                    + "\\s*<Method name=\"(\\w+)\"/>");
+    /** Una chiamata: il metodo, come il filtro lo nomina, e i valori che gli si danno. */
+    private record Call(String method, Function<JdbcTemplate, Object> run, List<Object> values) {
+    }
 
-    /** I tipi di parametro che possono portare un testo arrivato da fuori. */
-    private static final Pattern TEXT_PARAMETER = Pattern.compile(
-            "(?:String|CharSequence|Object|(?:java\\.util\\.)?(?:Collection|List|Set)<[^>]*>)\\s+(\\w+)\\s*[,)]");
-
-    @Test
-    @DisplayName("le eccezioni per le query costruite sono quelle scritte qui, né una di più né una di meno")
-    void theListIsTheSameInBothPlaces() throws IOException {
-        String filter = Files.readString(EXCLUDE, StandardCharsets.UTF_8).replaceAll("(?s)<!--.*?-->", "");
-        Set<String> written = new LinkedHashSet<>();
-        Matcher match = MATCH.matcher(filter);
-        while (match.find()) {
-            written.add(match.group(1) + "." + match.group(2));
+    /** Ogni metodo con l'eccezione, con ogni valore degli enum che scelgono il testo. */
+    private static List<Call> calls() {
+        List<Call> calls = new ArrayList<>();
+        calls.add(new Call("AccountResetRepository.takeTheGates(java.util.UUID)",
+                jdbc -> new AccountResetRepository(jdbc).takeTheGates(ATHLETE), List.of(ATHLETE)));
+        calls.add(new Call("AccountResetRepository.deleteRecordedDataOf(java.util.UUID)",
+                jdbc -> new AccountResetRepository(jdbc).deleteRecordedDataOf(ATHLETE), List.of(ATHLETE)));
+        calls.add(new Call("TrainingHistoryRepository.findPage(java.util.UUID,int,int)",
+                jdbc -> new TrainingHistoryRepository(jdbc).findPage(ATHLETE, LIMIT, OFFSET),
+                List.of(ATHLETE, LIMIT, OFFSET)));
+        calls.add(new Call("TrainingHistoryRepository.findPage(java.util.UUID,java.lang.String,int,int)",
+                jdbc -> new TrainingHistoryRepository(jdbc).findPage(ATHLETE, SPORT, LIMIT, OFFSET),
+                List.of(ATHLETE, SPORT, LIMIT, OFFSET)));
+        calls.add(new Call("TrainingHistoryRepository.findSince(java.util.UUID,java.time.Instant,int)",
+                jdbc -> new TrainingHistoryRepository(jdbc).findSince(ATHLETE, FROM, LIMIT),
+                List.of(ATHLETE, FROM, LIMIT)));
+        for (PhoneFigure figure : PhoneFigure.values()) {
+            calls.add(new Call("PhoneHistoryRepository.averages(java.util.UUID,app.myono.model.PhoneFigure,"
+                    + "java.time.LocalDate,java.time.LocalDate,java.time.LocalDate,java.time.LocalDate)",
+                    jdbc -> new PhoneHistoryRepository(jdbc).averages(ATHLETE, figure, SINCE, UNTIL, WEEK, MONTH),
+                    List.of(ATHLETE, SINCE, UNTIL, WEEK, MONTH)));
+            for (Unit unit : Unit.values()) {
+                calls.add(new Call("PhoneHistoryRepository.points(java.util.UUID,app.myono.model.PhoneFigure,"
+                        + "java.time.LocalDate,java.time.LocalDate,app.myono.dto.PhoneHistoryView$Unit)",
+                        jdbc -> new PhoneHistoryRepository(jdbc).points(ATHLETE, figure, SINCE, UNTIL, unit),
+                        List.of(ATHLETE, SINCE, UNTIL)));
+            }
         }
-        assertThat(written).as("un'eccezione nuova si scrive anche qui, dopo aver guardato il metodo")
-                .containsExactlyInAnyOrderElementsOf(EXCEPTED);
+        for (Unit unit : Unit.values()) {
+            calls.add(new Call("NutritionHistoryRepository.points(java.util.UUID,java.time.LocalDate,"
+                    + "java.time.LocalDate,app.myono.dto.PhoneHistoryView$Unit)",
+                    jdbc -> new NutritionHistoryRepository(jdbc).points(ATHLETE, SINCE, UNTIL, unit),
+                    List.of(ATHLETE, SINCE, UNTIL)));
+        }
+        for (TelemetryMetric metric : TelemetryMetric.values()) {
+            calls.add(new Call("TelemetryQueryRepository.readSeries(java.util.UUID,java.util.UUID,"
+                    + "app.myono.model.TelemetryMetric)",
+                    jdbc -> new TelemetryQueryRepository(jdbc).readSeries(ACTIVITY, ATHLETE, metric),
+                    List.of(ACTIVITY, ATHLETE)));
+        }
+        return calls;
     }
 
     @Test
-    @DisplayName("in un metodo con l'eccezione nessun parametro di testo è incollato nella query")
-    void noTextParameterIsGlued() throws IOException {
-        List<String> glued = new ArrayList<>();
-        for (String excepted : EXCEPTED) {
-            String type = excepted.substring(0, excepted.indexOf('.'));
-            String method = excepted.substring(excepted.indexOf('.') + 1);
-            String source = withoutComments(Files.readString(REPOSITORIES.resolve(type + ".java"),
-                    StandardCharsets.UTF_8));
-            List<String> bodies = bodiesOf(source, method);
-            assertThat(bodies).as("%s esiste", excepted).isNotEmpty();
-            for (String body : bodies) {
-                for (String parameter : textParameters(body)) {
-                    if (Pattern.compile("\\+\\s*" + parameter + "\\b|\\b" + parameter + "\\s*\\+").matcher(
-                            body.substring(body.indexOf('{'))).find()) {
-                        glued.add(excepted + " incolla " + parameter);
+    @DisplayName("ogni valore dato ai metodi con l'eccezione arriva come parametro, e nessuno è scritto nel testo SQL")
+    void everyValueIsAPlaceholder() {
+        List<String> problems = new ArrayList<>();
+        for (Call call : calls()) {
+            JdbcTemplate jdbc = mock(JdbcTemplate.class);
+            try {
+                call.run().apply(jdbc);
+            } catch (RuntimeException ignored) {
+                // il finto risponde null: conta quello che il metodo gli ha chiesto, non cosa ne fa dopo
+            }
+            List<String> texts = new ArrayList<>();
+            List<Object> parameters = new ArrayList<>();
+            for (Invocation invocation : mockingDetails(jdbc).getInvocations()) {
+                boolean first = true;
+                for (Object argument : invocation.getRawArguments()) {
+                    if (first && argument instanceof String sql) {
+                        texts.add(sql);
+                    } else {
+                        flatten(argument, parameters);
                     }
+                    first = false;
+                }
+            }
+            if (texts.isEmpty()) {
+                problems.add(call.method() + ": nessuna query arrivata al JdbcTemplate");
+            }
+            for (Object value : call.values()) {
+                for (String text : texts) {
+                    if (text.contains(String.valueOf(value))) {
+                        problems.add(call.method() + ": " + value + " è scritto nel testo");
+                    }
+                }
+                if (parameters.stream().noneMatch(parameter -> same(parameter, value))) {
+                    problems.add(call.method() + ": " + value + " non è fra i parametri");
                 }
             }
         }
-        assertThat(glued).as("un valore arrivato va nella query come «?», non nel testo").isEmpty();
+        assertThat(problems).as("un valore arrivato va nella query come «?», non nel testo").isEmpty();
     }
 
     @Test
-    @DisplayName("la guardia vede un parametro di testo incollato, e lascia passare un segnaposto")
-    void theGuardSeesTheGlue() {
-        String glued = "public List<Row> findPage(UUID userId, String sport, int limit) {"
-                + " return jdbc.query(\"SELECT * FROM x WHERE sport = '\" + sport + \"'\", MAPPER); }";
-        String placeholder = "public List<Row> findPage(UUID userId, String sport, int limit) {"
-                + " return jdbc.query(SQL, MAPPER, userId, sport, limit); }";
-        assertThat(textParameters(glued)).containsExactly("sport");
-        assertThat(Pattern.compile("\\+\\s*sport\\b|\\bsport\\s*\\+").matcher(glued).find()).isTrue();
-        assertThat(Pattern.compile("\\+\\s*sport\\b|\\bsport\\s*\\+").matcher(placeholder).find()).isFalse();
-        assertThat(withoutComments("    /** sport + */\n    String q = \" /* \" + sport + \" */\";"))
-                .as("un /* dentro una stringa resta").contains("+ sport +").doesNotContain("/**");
-    }
-
-    /** I parametri di testo nella firma del metodo, cioè prima della prima graffa. */
-    private static List<String> textParameters(String body) {
-        String signature = body.substring(0, body.indexOf('{'));
-        List<String> names = new ArrayList<>();
-        Matcher parameter = TEXT_PARAMETER.matcher(signature);
-        while (parameter.find()) {
-            names.add(parameter.group(1));
+    @DisplayName("le eccezioni sulle iniezioni in spotbugs-exclude.xml sono queste, con la firma, né una di più né una di meno")
+    void theListIsTheSameInBothPlaces() throws IOException {
+        String filter = Files.readString(EXCLUDE, StandardCharsets.UTF_8).replaceAll("(?s)<!--.*?-->", "");
+        Matcher match = Pattern.compile("(?s)<Match>(.*?)</Match>").matcher(filter);
+        Pattern recognised = Pattern.compile("(?s)\\s*<Bug pattern=\"SQL_INJECTION_SPRING_JDBC\"/>"
+                + "\\s*<Class name=\"app\\.myono\\.repository\\.(\\w+)\"/>"
+                + "\\s*<Method name=\"(\\w+)\" params=\"([^\"]+)\" returns=\"[^\"]+\"/>\\s*");
+        List<String> written = new ArrayList<>();
+        List<String> unrecognised = new ArrayList<>();
+        while (match.find()) {
+            String body = match.group(1);
+            boolean aboutInjection = body.toUpperCase(java.util.Locale.ROOT).contains("SQL")
+                    || body.contains("SECURITY") || body.contains("INJECTION");
+            if (!aboutInjection) {
+                continue;
+            }
+            Matcher form = recognised.matcher(body);
+            if (form.matches()) {
+                written.add(form.group(1) + "." + form.group(2) + "(" + form.group(3) + ")");
+            } else {
+                unrecognised.add(body.strip());
+            }
         }
-        return names;
+        assertThat(unrecognised).as("un'eccezione sulle iniezioni ha una classe, un metodo e la sua firma intera")
+                .isEmpty();
+        Set<String> called = new java.util.TreeSet<>();
+        calls().forEach(call -> called.add(call.method()));
+        assertThat(written).as("un'eccezione nuova si chiama anche qui, con i suoi valori").doesNotHaveDuplicates()
+                .containsExactlyInAnyOrderElementsOf(called);
     }
 
-    /** Ogni metodo con quel nome (anche più d'uno, come i due findPage), dalla firma alla graffa che lo chiude. */
-    private static List<String> bodiesOf(String source, String method) {
-        List<String> bodies = new ArrayList<>();
-        Matcher start = Pattern.compile("\\n    (?:public |private |protected |static |final )*[\\w<>.,? \\[\\]]+\\s"
-                + method + "\\(").matcher(source);
-        while (start.find()) {
-            int open = source.indexOf('{', start.end());
-            int depth = 0;
-            int at = open;
-            do {
-                char c = source.charAt(at);
-                depth += c == '{' ? 1 : c == '}' ? -1 : 0;
-                at++;
-            } while (depth > 0);
-            bodies.add(source.substring(start.start(), at));
+    @Test
+    @DisplayName("la prova vede un valore scritto nel testo, e lascia passare un segnaposto")
+    void theCheckSeesTheGlue() {
+        JdbcTemplate glued = mock(JdbcTemplate.class);
+        glued.queryForList("SELECT * FROM x WHERE sport = '" + SPORT + "'");
+        JdbcTemplate placeholder = mock(JdbcTemplate.class);
+        placeholder.queryForList("SELECT * FROM x WHERE sport = ?", SPORT);
+
+        Map<String, JdbcTemplate> both = new LinkedHashMap<>();
+        both.put("incollato", glued);
+        both.put("segnaposto", placeholder);
+        Map<String, Boolean> inText = new LinkedHashMap<>();
+        both.forEach((name, jdbc) -> inText.put(name, mockingDetails(jdbc).getInvocations().stream()
+                .anyMatch(invocation -> String.valueOf(invocation.getRawArguments()[0]).contains(SPORT))));
+        assertThat(inText).containsEntry("incollato", true).containsEntry("segnaposto", false);
+    }
+
+    /** Un parametro, o gli elementi di un array di parametri (i varargs di JdbcTemplate). */
+    private static void flatten(Object argument, List<Object> into) {
+        if (argument != null && argument.getClass().isArray()) {
+            for (int i = 0; i < Array.getLength(argument); i++) {
+                flatten(Array.get(argument, i), into);
+            }
+        } else {
+            into.add(argument);
         }
-        return bodies;
     }
 
-    /**
-     * Il sorgente senza i commenti, che spiegano e possono nominare un parametro accanto a un «+». Solo quelli che
-     * cominciano la riga: un {@code /*} dentro una stringa non è un commento, e toglierlo nasconderebbe proprio quello
-     * che si cerca ({@code " /* " + sport} spariva, e la guardia restava verde: vista il 13/11).
-     */
-    private static String withoutComments(String source) {
-        return source.replaceAll("(?ms)^[ \\t]*/\\*.*?\\*/", "").replaceAll("(?m)^[ \\t]*//.*$", "");
+    /** Lo stesso valore, anche quando il metodo l'ha convertito per il driver (un Instant diventa un Timestamp). */
+    private static boolean same(Object parameter, Object value) {
+        if (value instanceof Instant instant && parameter instanceof Timestamp timestamp) {
+            return timestamp.toInstant().equals(instant);
+        }
+        return value.equals(parameter);
     }
 }
