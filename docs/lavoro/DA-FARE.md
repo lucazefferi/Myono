@@ -4378,8 +4378,9 @@ niente diventi rosso; un merge rosso lo ferma solo la regola, non GitHub.
 **Da Luca, perché la CI giri** (13/11): il conto di GitHub (le corse dicono *«recent account payments have failed or
 your spending limit needs to be increased»*); il segreto `NVD_API_KEY` anche fra quelli di **Dependabot**. Fatti il
 13/11: le tre righe di `.gitleaksignore` (*«Sì, aggiungile»*) e le PR di Dependabot raggruppate (*«Sì, raggruppale»*).
-Lasciato per ora (*«No, per ora no»*): un lavoro su `main` che tenga calda la cache del database NVD, che GitHub non
-passa da una PR all'altra (ogni PR nuova, senza, lo riscarica in 4-7 minuti).
+Lasciato (*«No, per ora no»*; *«Ma la ci deve partire solo su pr verso main...»*): un lavoro su `main` che tenga calda
+la cache del database NVD, che GitHub non passa da una PR all'altra (ogni PR nuova, senza, lo riscarica in 4-7
+minuti). Sarebbe una corsa fuori dalle PR verso `main`, e la regola è che la CI parte solo lì.
 
 ## 13. Promemoria — tutto quello che resta, in una tabella
 
