@@ -1832,9 +1832,16 @@ un ambiente di test arriverà dopo (`docs/lavoro/DA-FARE.md` §91).
 | Merge su `main` | no: GitHub ha già provato il ramo unito a `main` nella PR |
 
 - **Su `main` si arriva solo con una pull request.** Nessun push diretto, nemmeno per un documento.
-- **Si unisce con quattro cose insieme**: i due controlli verdi sull'ultimo commit (`Test e prove d'integrazione`,
-  `Prove dell'app mobile`), il ramo aggiornato a `main`, la revisione indipendente per le PR che cambiano codice, e
-  l'ok di Luca dopo il riepilogo.
+- **I controlli, dal 13/11 quelli di Fedelix** (DECISIONI 2026-11-13 (3)): `Test, SpotBugs, immagine e Trivy`,
+  `Dependency-Check`, `Gitleaks (tutta la storia)`, `Prove dell'app mobile`. SpotBugs per ora scrive le segnalazioni
+  nel log e non blocca (pom.xml, `failOnError`): si chiudono a lotti, poi diventa bloccante.
+- **Le eccezioni**, ognuna con il motivo e l'ok di Luca: `.trivyignore.yaml` (anche con una scadenza: dopo, Trivy torna
+  rosso), `.gitleaksignore` (un falso allarme per riga), `spotbugs-exclude.xml`.
+- **Il segreto `NVD_API_KEY`** (Settings → Secrets and variables → Actions): la chiave del database NVD per
+  Dependency-Check, lo stesso valore di Fedelix, aggiunto da Luca il 13/11. Senza, il lavoro scaricherebbe il database
+  senza chiave, ci metterebbe ore, e andrebbe rosso a venti minuti.
+- **Si unisce con quattro cose insieme**: i quattro controlli verdi sull'ultimo commit, il ramo aggiornato a `main`, la
+  revisione indipendente per le PR che cambiano codice, e l'ok di Luca dopo il riepilogo.
 - **CI rossa, o non partita: non si unisce**, a meno che Luca lo dica dopo averlo saputo. Non partita ha due cause.
   Una PR in conflitto con `main`: GitHub non riesce a preparare il ramo unito, e il rimedio è il rebase. Oppure i
   minuti di Actions finiti: i lavori muoiono in pochi secondi senza log (24/09 e 11/11). Il conto si vede in
@@ -1845,14 +1852,14 @@ un ambiente di test arriverà dopo (`docs/lavoro/DA-FARE.md` §91).
   è già passata nella PR. Con la CI che non gira più su `main`, «Wait for CI» non avrebbe niente da aspettare: la
   condizione scritta per riaccenderlo («dopo una CI verde su `main`», S-002) non può più avverarsi così com'è, e la
   voce S-002 dello scan porta una nota; se riaccenderlo o chiuderla lo decide Luca.
-- **Il `Dockerfile` non si costruisce in CI**: lo costruisce per primo Railway, dopo il merge. Fedelix lo costruisce
-  anche nella CI, per provarlo e per Trivy; qui arriva con i controlli di sicurezza (`DA-FARE.md` §91).
+- **Il `Dockerfile` si costruisce anche in CI** (dal 13/11), come in Fedelix, e Trivy legge quell'immagine: prima la
+  costruiva per primo Railway, dopo il merge.
 
 **Da fare da Luca su GitHub, quando c'è GitHub Pro** (su un repository privato la protezione dei branch lo chiede;
 oggi non è attiva, quindi un controllo rosso si vede ma non blocca, e lo fa rispettare la regola qui sopra):
 Settings → Branches → `main`:
 - «Require a pull request before merging»;
-- «Require status checks to pass before merging», con i due controlli obbligatori scritti qui sopra;
+- «Require status checks to pass before merging», con i quattro controlli scritti qui sopra;
 - «Require branches to be up to date before merging».
 
 ### 6.5 Verify a Railway deploy

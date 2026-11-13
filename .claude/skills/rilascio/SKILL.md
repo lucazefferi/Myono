@@ -55,8 +55,11 @@ description: Portare un cambiamento di Myono dal codice alla produzione - suite 
    - **Una PR di Dependabot** segue le stesse quattro condizioni di ogni altra.
    - Se la rete cade, si riprova con attese crescenti (2, 4, 8, 16 secondi).
 5. **La CI**: il workflow `CI` parte **solo sulle pull request verso `main`**, e a ogni push sul ramo della PR; non parte sul
-   merge, perché prova già il ramo unito a `main`. Due controlli: `Test e prove d'integrazione` (su PostgreSQL vero) e
-   `Prove dell'app mobile`. Un push nuovo annulla la corsa di prima (`concurrency`): conta l'ultimo commit.
+   merge, perché prova già il ramo unito a `main`. Dal 13/11 quattro controlli, quelli di Fedelix: `Test, SpotBugs,
+   immagine e Trivy` (le prove su TimescaleDB vera, poi l'immagine dal `Dockerfile` e Trivy), `Dependency-Check`,
+   `Gitleaks (tutta la storia)` e `Prove dell'app mobile`. SpotBugs per ora scrive e non blocca. Un'eccezione nuova in
+   `.trivyignore.yaml`, `.gitleaksignore` o `spotbugs-exclude.xml` si scrive con il motivo e solo con l'ok di Luca.
+   Un push nuovo annulla la corsa di prima (`concurrency`): conta l'ultimo commit.
    - **Verde sull'ultimo commit, e ramo aggiornato a `main`**: si può chiedere l'ok.
    - **Rossa**: non si unisce. Si legge il passo rosso, si corregge sul ramo, la CI riparte da sola. Non si spegne mai una
      prova o un controllo per farla diventare verde. Unirla lo stesso lo può decidere solo Luca, sapendo cos'è rosso.

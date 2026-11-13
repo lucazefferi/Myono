@@ -1,16 +1,25 @@
-# CI di Myono (spec §14.8). Come in Fedelix, dal 12/11/2026 (Luca: «la CI parte quando c'è una PR verso main e solo
-# se è verde si mergia, altrimenti no o si chiede il permesso»).
+# CI di Myono (spec §14.8): dal 13/11/2026 è quella di Fedelix, copiata con i riferimenti nostri (Luca: «Copia il file
+# anche nel nostro repo, ovviamente cambiando i dovuti riferimenti»). Dal 12/11 parte solo sulle pull request verso
+# main (Luca: «la CI parte quando c'è una PR verso main e solo se è verde si mergia, altrimenti no o si chiede il
+# permesso»). Action e immagini bloccate per SHA/digest.
 #
-# Parte SOLO sulle pull request verso main. Non parte più a ogni push: né su main, dove il codice è già passato dalla
-# sua PR, né sui rami di lavoro senza PR. Fino al 12/11 partiva a ogni push su main e sui rami claude/**: 2.131
-# esecuzioni, e per due volte (24/09 e 11/11) i minuti di GitHub Actions sono finiti e i lavori non partivano più.
-# GitHub prova il codice com'è DOPO il merge: prepara il ramo già unito a main, e la CI gira su quello.
+# Cosa cambia rispetto a Fedelix, e perché:
+# - solo main, non anche develop: per ora develop non c'è (Luca, 12/11; docs/lavoro/DA-FARE.md §91);
+# - mvn invece di ./mvnw: qui il wrapper non c'è, e Maven è già sul runner;
+# - le prove d'integrazione girano su TimescaleDB (con pgvector), non su PostgreSQL 18 nudo;
+# - SpotBugs, per ora, scrive le segnalazioni senza bloccare (Luca, 13/11: «Prima solo rapporto, poi obbligatorio»):
+#   sul codice che c'era ne ha trovate 1.067, e si chiudono a lotti (pom.xml, alla voce del plugin);
+# - in più c'è il lavoro delle prove dell'app mobile (scan S-120), che Fedelix non ha;
+# - in più un push nuovo sulla stessa PR annulla la corsa di prima (concurrency), per i minuti.
 #
-# Ogni controllo rosso ferma il workflow. Che fermi anche il merge lo decide la protezione del branch su GitHub, che
+# Non parte a ogni push: né su main, dove il codice è già passato dalla sua PR, né sui rami di lavoro senza PR. Fino
+# al 12/11 partiva a ogni push su main e sui rami claude/**: 2.131 esecuzioni, e per due volte (24/09 e 11/11) i minuti
+# di GitHub Actions sono finiti e i lavori non partivano più. GitHub prova il codice com'è DOPO il merge: prepara il ramo
+# già unito a main, e la CI gira su quello.
+#
+# Ogni controllo rosso ferma il suo lavoro. Che fermi anche il merge lo decide la protezione del branch su GitHub, che
 # su un repository privato chiede GitHub Pro: finché non c'è, il rosso lo fa rispettare la regola di lavoro
-# (OPERAZIONI.md, «La CI e il merge su main»; skill rilascio).
-# Le prove d'integrazione girano sull'immagine vera di TimescaleDB con Testcontainers: migrazioni, hypertable e indice
-# HNSW si provano, non si simulano.
+# (OPERAZIONI.md §6.4b; skill rilascio).
 
 name: CI
 
@@ -30,12 +39,12 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  # I nomi dei due lavori sono i controlli da rendere obbligatori nella protezione di main, il giorno che c'è.
+  # I nomi dei lavori sono i controlli da rendere obbligatori nella protezione di main, il giorno che c'è.
   build:
-    name: Test e prove d'integrazione
+    name: Test, SpotBugs, immagine e Trivy
     # Una versione scritta, non «latest»: l'immagine non cambia sotto ai piedi senza una PR che lo dica.
     runs-on: ubuntu-24.04
-    # La suite intera dura circa otto minuti: oltre i venti qualcosa è bloccato, e non deve consumare ore di minuti.
+    # La suite intera dura circa otto minuti, l'immagine e Trivy quattro o cinque: oltre i venti qualcosa è bloccato.
     timeout-minutes: 20
 
     steps:
@@ -54,6 +63,8 @@ jobs:
           distribution: temurin
           cache: maven
 
+      # Test con la TimescaleDB vera (Testcontainers), le migrazioni, ArchUnit, JaCoCo, SpotBugs con Find Security Bugs
+      # (per ora solo rapporto) e l'SBOM di CycloneDX dentro il jar.
       - name: Build and test
         run: |
           set -o pipefail
@@ -76,6 +87,70 @@ jobs:
             target/build.log
           if-no-files-found: ignore
           retention-days: 7
+
+      # L'immagine dal Dockerfile, come la costruisce Railway: fino al 13/11 la costruiva per primo Railway, dopo il merge.
+      - run: docker build -t myono:ci .
+
+      # Trivy: prima il rapporto completo (non blocca), poi il blocco solo per le CVE alte con correzione. La prima
+      # lettura, il 13/11, ha trovato quattro CVE critiche in Tomcat e cinque alte nell'immagine di base, già in
+      # produzione (DECISIONI 2026-11-13 (2)).
+      - name: Trivy (rapporto)
+        run: >-
+          docker run --rm -v /var/run/docker.sock:/var/run/docker.sock
+          ghcr.io/aquasecurity/trivy:0.76.2@sha256:8f6bb947dbc528902e11f2f5be52f7b519f6a39d5d148f41166f2040499768fb
+          image --severity HIGH,CRITICAL --exit-code 0 myono:ci
+      # Le eccezioni (con motivo, ok di Luca e scadenza) stanno in .trivyignore.yaml
+      - name: Trivy (blocco)
+        run: >-
+          docker run --rm -v /var/run/docker.sock:/var/run/docker.sock -v "$PWD:/repo:ro"
+          ghcr.io/aquasecurity/trivy:0.76.2@sha256:8f6bb947dbc528902e11f2f5be52f7b519f6a39d5d148f41166f2040499768fb
+          image --severity HIGH,CRITICAL --ignore-unfixed --ignorefile /repo/.trivyignore.yaml --exit-code 1 myono:ci
+
+  # Le librerie del pom contro il database delle vulnerabilità NVD: rosso da un punteggio 7 in su (failBuildOnCVSS nel
+  # pom). Qui era stato tolto il 26/08, perché senza chiave sincronizzare il database durava ore; con la chiave
+  # NVD_API_KEY (un segreto del repository, lo stesso valore di Fedelix) e la cache sono pochi minuti.
+  dependency-check:
+    name: Dependency-Check
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          persist-credentials: false
+
+      - name: Set up JDK 21
+        uses: actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961 # v5
+        with:
+          java-version: "21"
+          distribution: temurin
+
+      # Il database delle vulnerabilità (NVD) sta in ~/.m2: si conserva tra le corse della stessa PR
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.m2/repository
+          key: dependency-check-${{ github.run_id }}
+          restore-keys: dependency-check-
+
+      - run: mvn -B dependency-check:check
+        env:
+          NVD_API_KEY: ${{ secrets.NVD_API_KEY }}
+
+  # Un segreto finito in un commit resta nella storia anche quando il file è corretto: per questo tutta la storia, e
+  # non solo il diff della PR. I falsi allarmi, con il motivo e l'ok di Luca, in .gitleaksignore.
+  gitleaks:
+    name: Gitleaks (tutta la storia)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - run: >-
+          docker run --rm -v "$PWD:/repo"
+          zricethezav/gitleaks:v8.30.1@sha256:c00b6bd0aeb3071cbcb79009cb16a60dd9e0a7c60e2be9ab65d25e6bc8abbb7f
+          git --redact --no-banner --gitleaks-ignore-path /repo/.gitleaksignore /repo
 
   # The container's own tests (scan S-120). They ran only in mobile.yml, which starts on a pull request that
   # touches mobile/ or by hand, so the checks on health-sync.js, which production serves, and the guards on the

@@ -5821,6 +5821,12 @@ Rilascio: pull request verso `main` → CI sulla PR → merge → Railway ricost
 2. **Tag**: build immagine, scan Trivy, push registry, deploy su staging; promozione
    manuale a prod.
 
+> **[v4.541] (2026-11-13)** Il punto 2 non c'è mai stato così: niente tag, niente registro, niente staging. Dal 13/11 la
+> CI è quella di Fedelix, tutta sulla pull request verso `main`: le prove, SpotBugs con Find Security Bugs (per ora solo
+> rapporto, finché le segnalazioni del codice di prima non sono a zero), l'immagine costruita dal `Dockerfile` e passata
+> da Trivy, Dependency-Check e Gitleaks su tutta la storia. Railway costruisce e pubblica `main` dopo il merge
+> (DECISIONI 2026-11-13 (3); `OPERAZIONI.md` §6.4b).
+
 ---
 
 # 15. Roadmap implementativa
