@@ -86,7 +86,7 @@ class AWithheldReadingIsNotAskedAgainTest {
         when(users.getCoachTones(ATHLETE))
                 .thenReturn(new CoachTones(CoachTone.BALANCED, CoachTone.BALANCED));
         when(users.getProfile(ATHLETE)).thenThrow(new IllegalStateException("no profile yet"));
-        when(planned.fingerprint(ATHLETE)).thenReturn("planned");
+        when(planned.agenda(ATHLETE)).thenReturn(new app.myono.service.PlannedSessionService.Agenda("planned", java.util.List.of()));
         when(dashboard.summaryFor(ATHLETE)).thenReturn(mock(DashboardSummary.class));
         service = new DashboardCommentService(comments, oneShot, dashboard,
                 mock(NutritionService.class), mock(DailyEnergyService.class),
@@ -134,7 +134,7 @@ class AWithheldReadingIsNotAskedAgainTest {
         theModelsReadingIsWithheld();
         visit();
 
-        when(planned.fingerprint(ATHLETE)).thenReturn("a session moved");
+        when(planned.agenda(ATHLETE)).thenReturn(new app.myono.service.PlannedSessionService.Agenda("a session moved", java.util.List.of()));
         visit();
 
         verify(oneShot, times(2))

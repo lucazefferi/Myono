@@ -300,7 +300,7 @@ class PlannedSessionTest {
 
         assertThat(comments)
                 .as("read once for the page, before the loop over the boxes")
-                .contains("String plannedFacts = shortDigest(planned.fingerprint(userId));")
+                .contains("String plannedFacts = shortDigest(agenda.fingerprint());")
                 .as("and folded into the shared half, before the per-box branch, so no box "
                         + "can be left out of it")
                 .contains("+ \"-\" + summaryFacts + \"-\" + plannedFacts")

@@ -571,10 +571,12 @@ public class DashboardCommentService {
         // cannot have changed between one iteration and the next. Four identical reads is not only
         // three too many: it is four chances for the page to straddle a change mid-render and give
         // two boxes different opinions about the same week.
-        String plannedFacts = shortDigest(planned.fingerprint(userId));
+        PlannedSessionService.Agenda agenda = planned.agenda(userId);
+        String plannedFacts = shortDigest(agenda.fingerprint());
         // E per la stessa ragione le note e gli infortuni: erano dentro factsFor, quindi dentro il
         // ciclo, e si leggevano quattro volte per pagina (scan S-042, otto istruzioni su 53).
-        Shared shared = sharedFacts(userId, now, summaryFacts, plannedFacts, summary.checkUpMark());
+        Shared shared = sharedFacts(userId, now, summaryFacts, plannedFacts, agenda.todayAndTomorrow(),
+                summary.checkUpMark());
         Set<DashboardBox> pending = EnumSet.noneOf(DashboardBox.class);
         for (DashboardBox box : DashboardBox.values()) {
             if (!box.writesUnprompted()) {
@@ -760,7 +762,8 @@ public class DashboardCommentService {
      * factsFor, e quindi dentro il ciclo sui riquadri: quattro letture delle note e quattro degli
      * infortuni per ogni apertura della home, identiche (scan S-042).
      */
-    private Shared sharedFacts(UUID userId, AthleteNow now, String summaryFacts, String plannedFacts, String checkUp) {
+    private Shared sharedFacts(UUID userId, AthleteNow now, String summaryFacts, String plannedFacts,
+            List<app.myono.model.PlannedSession> todayAndTomorrow, String checkUp) {
         // The dated sessions are in EVERY box's fingerprint, unlike the schedules (factsFor, the PLANS
         // box only), and the difference is that every box is told about them. They are shared context: what to do now,
         // what today's eating has to cover, whether the gym routine is due. So planning Thursday,
@@ -804,7 +807,7 @@ public class DashboardCommentService {
         // LA SCHEDA DI OGGI E DI DOMANI (13/11, DA-FARE §58): i riquadri la leggono come la chat, e una scheda modificata o
         // una seduta cambiata li riscrive. Insieme alle ore: l'ultima sessione non la legge, e non la porta nell'impronta.
         // Vuota senza sedute oggi e domani, e allora l'impronta resta quella di prima.
-        String schedule = scheduled == null ? "" : scheduled.fingerprint(userId, now.today());
+        String schedule = scheduled == null ? "" : scheduled.fingerprint(userId, todayAndTomorrow);
         String withHours = "-" + shortDigest(hours.fingerprint(userId, now.today()))
                 + (schedule.isEmpty() ? "" : "-" + shortDigest(schedule));
         return new Shared(before + withHours + after, before + after,
@@ -1008,8 +1011,9 @@ public class DashboardCommentService {
         AthleteNow now = clock.now(userId);
         LocalDate day = daysFor(now).of(box);
         DashboardSummary summary = dashboard.summaryFor(userId);
+        PlannedSessionService.Agenda agenda = planned.agenda(userId);
         String facts = factsFor(box, sharedFacts(userId, now, summary.factsFingerprint(),
-                shortDigest(planned.fingerprint(userId)), summary.checkUpMark()), () -> plans.all(userId));
+                shortDigest(agenda.fingerprint()), agenda.todayAndTomorrow(), summary.checkUpMark()), () -> plans.all(userId));
         BoxAdvice existing = comments.advice(userId).get(box);
 
         // Nothing to say that has not been said. The page asks for every pending box as it paints,

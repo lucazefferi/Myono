@@ -105,24 +105,27 @@ class TheCoachReadsTheScheduleOfTodayTest {
 
     /**
      * L'impronta per i riquadri della Home (13/11, DA-FARE §58): vuota senza sedute, e cambia quando la scheda di oggi è stata
-     * modificata, senza leggere il blocco intero.
+     * modificata o i suoi esercizi letti, dalle sedute che la Home ha già letto e senza leggere il blocco intero.
      */
     @Test
-    @DisplayName("l'impronta: vuota senza sedute, diversa quando la scheda di oggi è stata modificata")
+    @DisplayName("l'impronta: vuota senza sedute, diversa quando la scheda di oggi è modificata o i suoi esercizi letti")
     void theFingerprintFollowsTheSchedule() {
-        when(planned.between(ATHLETE, TODAY, TODAY.plusDays(1))).thenReturn(List.of());
-        assertThat(scheduled.fingerprint(ATHLETE, TODAY)).isEmpty();
+        assertThat(scheduled.fingerprint(ATHLETE, List.of())).isEmpty();
 
         UUID plan = UUID.randomUUID();
-        when(planned.between(ATHLETE, TODAY, TODAY.plusDays(1))).thenReturn(List.of(
-                session(SportType.STRENGTH, SessionKind.STRENGTH, TODAY, plan)));
-        app.myono.model.TrainingPlan row = mock(app.myono.model.TrainingPlan.class);
-        when(row.getId()).thenReturn(plan);
-        when(row.getUpdatedAt()).thenReturn(java.time.Instant.parse("2026-10-31T08:00:00Z"));
-        when(planRows.findByUserIdAndIdIn(eq(ATHLETE), anyCollection())).thenReturn(List.of(row));
-        String before = scheduled.fingerprint(ATHLETE, TODAY);
-        when(row.getUpdatedAt()).thenReturn(java.time.Instant.parse("2026-10-31T09:30:00Z"));
-        assertThat(scheduled.fingerprint(ATHLETE, TODAY)).isNotEmpty().isNotEqualTo(before);
+        List<PlannedSession> today = List.of(session(SportType.STRENGTH, SessionKind.STRENGTH, TODAY, plan));
+        when(planRows.editionsOf(eq(ATHLETE), anyCollection())).thenReturn(List.<Object[]>of(
+                new Object[] {plan, java.time.Instant.parse("2026-10-31T08:00:00Z"), 6L, 0L}));
+        String before = scheduled.fingerprint(ATHLETE, today);
+        assertThat(before).isNotEmpty();
+        when(planRows.editionsOf(eq(ATHLETE), anyCollection())).thenReturn(List.<Object[]>of(
+                new Object[] {plan, java.time.Instant.parse("2026-10-31T08:00:00Z"), 6L, 6L}));
+        String read = scheduled.fingerprint(ATHLETE, today);
+        assertThat(read).as("gli esercizi letti dopo il salvataggio").isNotEqualTo(before);
+        when(planRows.editionsOf(eq(ATHLETE), anyCollection())).thenReturn(List.<Object[]>of(
+                new Object[] {plan, java.time.Instant.parse("2026-10-31T09:30:00Z"), 6L, 6L}));
+        assertThat(scheduled.fingerprint(ATHLETE, today)).as("la scheda modificata").isNotEqualTo(read);
+        verify(planned, never()).between(any(), any(), any());
         verify(plans, never()).find(any(), any());
     }
 }

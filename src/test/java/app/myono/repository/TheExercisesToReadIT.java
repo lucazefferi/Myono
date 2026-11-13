@@ -106,4 +106,31 @@ class TheExercisesToReadIT extends DatabaseIntegrationTestBase {
         assertThat(ownedByOther).isEmpty();
         assertThat(seenByAthlete).hasSize(1);
     }
+
+    /**
+     * L'impronta della scheda del giorno sui riquadri della Home (13/11, DA-FARE §58): per ogni scheda l'ultima modifica, quanti
+     * esercizi e quanti già letti, contati dal database. Una scheda senza esercizi c'è lo stesso, con zero e zero; quella di un
+     * altro atleta no, anche con il suo id.
+     */
+    @Test
+    @DisplayName("le edizioni delle schede: esercizi e letti contati dal database, solo dell'atleta")
+    void theEditionsAreCountedByTheDatabase() {
+        TrainingPlan plan = new TrainingPlan(UUID.randomUUID(), athlete, "Gambe A");
+        TrainingPlanExercise squat = plan.addExercise(UUID.randomUUID(), "Squat", null);
+        plan.addExercise(UUID.randomUUID(), "Affondi", null);
+        squat.read("Squat", ExerciseLoad.HEAVY_LEGS, null, java.util.Set.of());
+        plans.save(plan);
+        TrainingPlan empty = plans.save(new TrainingPlan(UUID.randomUUID(), athlete, "Vuota"));
+        TrainingPlan elsewhere = new TrainingPlan(UUID.randomUUID(), other, "Altro");
+        elsewhere.addExercise(UUID.randomUUID(), "Panca", null);
+        plans.save(elsewhere);
+
+        java.util.Map<UUID, List<Object>> byId = new java.util.HashMap<>();
+        for (Object[] row : plans.editionsOf(athlete, List.of(plan.getId(), empty.getId(), elsewhere.getId()))) {
+            byId.put((UUID) row[0], List.of(row[2], row[3]));
+        }
+        assertThat(byId).containsOnlyKeys(plan.getId(), empty.getId());
+        assertThat(byId.get(plan.getId())).containsExactly(2L, 1L);
+        assertThat(byId.get(empty.getId())).containsExactly(0L, 0L);
+    }
 }
