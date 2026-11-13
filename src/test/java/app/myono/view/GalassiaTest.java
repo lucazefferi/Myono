@@ -150,4 +150,26 @@ class GalassiaTest {
             }
         }
     }
+
+    /**
+     * Luca, 13/11: <i>«Myono dice il testo deve essere bianco»</i>. Bianco pieno, non {@code --ink} (#f4f4fa, che tira
+     * all'azzurro): chiesto alla cascata, per il testo del consiglio e per il comando che lo apre.
+     */
+    @Test
+    @DisplayName("in Galassia il testo di «Myono dice» è bianco pieno, e «Leggi tutto» pure")
+    void myonoSaysIsWhite() throws IOException {
+        Cascade css = Cascade.app();
+        Cascade.Context phone = new Cascade.Context(390, true, false);
+        java.util.List<Cascade.El> box = Cascade.chain("html[data-style=galassia]", "body", "main.app-shell", "section.card",
+                "div.box-comment", "div.ai-feedback", "div.ai-feedback-box");
+        assertThat(css.winner(box, "color", phone).value()).isEqualTo("#fff");
+        java.util.List<Cascade.El> more = new java.util.ArrayList<>(box);
+        more.add(Cascade.El.of("details.advice-more"));
+        more.add(Cascade.El.of("summary"));
+        assertThat(css.winner(more, "color", phone).value()).isEqualTo("#fff");
+        // In Bento il riquadro resta pieno nell'accento, con il suo inchiostro.
+        java.util.List<Cascade.El> bento = new java.util.ArrayList<>(box);
+        bento.set(0, Cascade.El.of("html[data-style=bento]"));
+        assertThat(css.winner(bento, "color", phone).value()).isEqualTo("var(--on-accent)");
+    }
 }

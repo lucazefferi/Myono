@@ -47513,10 +47513,17 @@ alone»*: la sorgente dell'alone da 5 a 9, le sfocature da 26/12/4 a 48/24/10 pi
 si sommano (`lighter`) invece di velarsi; la tela sporge del 45% per lato e non del 30%, o l'alone più largo restava tagliato. L'arco che si disegna all'apertura e il solco da 3,5 e 3 a 5,5 e 5, per non
 cambiare spessore quando lascia il posto alla tela. Sempre una tela disegnata una volta: il costo è all'arrivo, non per fotogramma.
 
+**E il testo di «Myono dice» è bianco pieno** (Luca, stesso giorno: *«Myono dice il testo deve essere bianco»*). Era `--ink`,
+#f4f4fa, che sul fondo scuro del riquadro tirava all'azzurro; ora il testo, «Leggi tutto» e i collegamenti sono `#fff`, l'ora il
+62% del bianco. Solo in Galassia: in Bento il riquadro è pieno nell'accento e il suo inchiostro resta `--on-accent`. Per provarlo
+alla cascata `Cascade` ha imparato il valore di un attributo (`html[data-style=galassia]`): prima lo saltava, e avrebbe detto il
+colore di Bento anche per Galassia.
+
 **Prove.** `GalassiaTest` (lo stile scritto nel tag dal profilo, il selettore con le due scelte, il controller che salva solo
 quello che riceve, il blocco del foglio sotto `data-style`), `NoGlowTest` (Galassia fuori dalla guardia, Bento dentro),
 `ReadinessRingDrawsAndBeatsTest` (era `ReadinessSparkTest`: il disegno e il battito restano, le scintille no),
-`EveryStoredEnumFitsItsCheckIT` (la colonna nuova e il suo CHECK).
+`EveryStoredEnumFitsItsCheckIT` (la colonna nuova e il suo CHECK); `GalassiaTest.myonoSaysIsWhite`, alla cascata, il testo bianco
+in Galassia e l'inchiostro dell'accento in Bento.
 
 ## 2026-11-13 (2) — Spring Boot 4.1.2 e l'immagine di base aggiornata: le quattro CVE critiche di Tomcat che Trivy ha trovato in produzione
 
