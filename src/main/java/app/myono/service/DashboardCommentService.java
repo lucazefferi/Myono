@@ -410,7 +410,13 @@ public class DashboardCommentService {
     private final PlannedSessionService planned;
     /** I lap delle sedute di oggi, per la carta dell'ultima seduta ({@link LapsForTheCoach}). */
     private final ActivityQueryService activityQueries;
+    /**
+     * Le sedute di oggi e di domani con la loro scheda letta per intero, come le legge la chat (13/11, DA-FARE §58), o null
+     * nelle prove che costruiscono il servizio senza.
+     */
+    private final ScheduledSessions scheduled;
 
+    /** Senza il blocco delle sedute: per le prove che costruiscono il servizio a mano e non lo guardano. */
     public DashboardCommentService(DashboardCommentRepository comments, OneShotCoach oneShot,
             DashboardService dashboard, NutritionService nutrition, DailyEnergyService energy,
             TrainingPlanService plans, WorkoutSessionService workouts, UserGoalRepository goals,
@@ -420,6 +426,22 @@ public class DashboardCommentService {
             AthleteEventService athleteEvents, OpenInjuries injuries, CoachTopicPolicy topicPolicy,
             ActivityQueryService activityQueries,
             LifestyleHours hours) {
+        this(comments, oneShot, dashboard, nutrition, energy, plans, workouts, goals, memory, clock, users, history,
+                nextWorkout, planned, weights, sleepReadings, stepReadings, athleteEvents, injuries, topicPolicy,
+                activityQueries, hours, null);
+    }
+
+    @org.springframework.beans.factory.annotation.Autowired
+    public DashboardCommentService(DashboardCommentRepository comments, OneShotCoach oneShot,
+            DashboardService dashboard, NutritionService nutrition, DailyEnergyService energy,
+            TrainingPlanService plans, WorkoutSessionService workouts, UserGoalRepository goals,
+            MemoryService memory, AthleteClock clock, UserService users,
+            TrainingHistoryService history, NextWorkoutService nextWorkout,
+            PlannedSessionService planned, WeightLogService weights, HealthSleepService sleepReadings, HealthStepsService stepReadings,
+            AthleteEventService athleteEvents, OpenInjuries injuries, CoachTopicPolicy topicPolicy,
+            ActivityQueryService activityQueries,
+            LifestyleHours hours, ScheduledSessions scheduled) {
+        this.scheduled = scheduled;
         this.comments = comments;
         this.hours = hours;
         this.activityQueries = activityQueries;
@@ -725,7 +747,10 @@ public class DashboardCommentService {
                     + MarkedDates.HEADER + MarkedDates.RULES + MarkedDates.SETTLED + MarkedDates.NO_RACE_AHEAD
                     + GoalsAndRaces.HEADER + GoalsAndRaces.INSTRUCTIONS + GoalsAndRaces.SETTLED
                     // Chi è, e di farlo sentire (07/11): un commento scritto prima non lo faceva.
-                    + AthleteBasics.INSTRUCTIONS);
+                    + AthleteBasics.INSTRUCTIONS
+                    // Le sedute di oggi e di domani lette per intero (13/11, DA-FARE §58): un commento scritto prima non
+                    // sapeva cosa c'era nella scheda.
+                    + ScheduledSessions.HEADER + ScheduledSessions.CLASH);
 
     /**
      * I fatti che entrano nell'impronta di ogni riquadro: il riepilogo, le sedute datate, le note, gli
@@ -775,13 +800,20 @@ public class DashboardCommentService {
                 + "-" + AthleteMoment.stretchOfDay(now.time());
         // IL CHECK-UP (04/11), solo per il consiglio in testa: ogni check-up salvato lo fa riscrivere subito
         // (DashboardSummary.checkUpMark). Vuoto senza un check-up recente, e allora l'impronta è quella di prima.
-        return new Shared(before + "-" + shortDigest(hours.fingerprint(userId, now.today())) + after, before + after,
+        //
+        // LA SCHEDA DI OGGI E DI DOMANI (13/11, DA-FARE §58): i riquadri la leggono come la chat, e una scheda modificata o
+        // una seduta cambiata li riscrive. Insieme alle ore: l'ultima sessione non la legge, e non la porta nell'impronta.
+        // Vuota senza sedute oggi e domani, e allora l'impronta resta quella di prima.
+        String schedule = scheduled == null ? "" : scheduled.fingerprint(userId, now.today());
+        String withHours = "-" + shortDigest(hours.fingerprint(userId, now.today()))
+                + (schedule.isEmpty() ? "" : "-" + shortDigest(schedule));
+        return new Shared(before + withHours + after, before + after,
                 checkUp == null || checkUp.isEmpty() ? "" : "-" + checkUp);
     }
 
     /**
-     * I fatti di tutti i riquadri, letti una volta: con le ore dell'atleta, e senza per il riquadro che non le legge
-     * ({@link DashboardBox#LAST_SESSION}).
+     * I fatti di tutti i riquadri, letti una volta: con le ore dell'atleta e le sedute di oggi e di domani (13/11), e senza
+     * per il riquadro che non le legge ({@link DashboardBox#LAST_SESSION}).
      */
     private record Shared(String withHours, String withoutHours, String checkUp) {
 
@@ -1064,7 +1096,7 @@ public class DashboardCommentService {
     // che il coach riceve contenga davvero cio' che crediamo. Due correzioni di fila sono andate in
     // produzione senza correggere niente perche' i test leggevano il sorgente invece di eseguirlo -
     // un controllo che passa se la riga c'e', e la riga c'era ed era sbagliata.
-    private String contextFor(UUID userId, AthleteNow now, DashboardBox box) {
+    String contextFor(UUID userId, AthleteNow now, DashboardBox box) {
         StringBuilder text = new StringBuilder();
         // Prima di tutto il resto, e prima si legge meglio: l'ora locale stava in mezzo al blocco
         // sulla settimana, venti righe piu' sotto, mentre ogni "oggi" scritto sopra di essa non
@@ -1090,6 +1122,12 @@ public class DashboardCommentService {
         appendWhatWasTrained(text, userId, now);
         appendExerciseNotes(text, userId, now);
         appendThisWeek(text, userId, now);
+        // Le sedute di oggi e di domani con la loro scheda letta per intero, come in chat (13/11, DA-FARE §58: «la home può
+        // consigliare le ripetute di domani senza sapere che la scheda di oggi è di gambe pesanti, mentre la chat lo sa»).
+        // Non sotto l'ultima sessione: parla dell'allenamento fatto, e la sua impronta non lo porta.
+        if (scheduled != null && box != DashboardBox.LAST_SESSION) {
+            scheduled.appendTo(text, userId, now.today(), now.zone());
+        }
         appendOtherBoxes(text, userId, now, box);
         appendPreviousAdvice(text, userId, now, box);
         text.append('\n');
