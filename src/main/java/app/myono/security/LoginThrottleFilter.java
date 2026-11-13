@@ -117,11 +117,7 @@ public class LoginThrottleFilter extends OncePerRequestFilter {
      * A salt generated once per process, so the pseudonym below cannot be reversed by hashing a
      * guessed address - not by us, not by whoever reads the log.
      */
-    private static final byte[] LOG_SALT = new byte[16];
-
-    static {
-        new java.security.SecureRandom().nextBytes(LOG_SALT);
-    }
+    private static final byte[] LOG_SALT = Randomness.bytes(16);
 
     /**
      * The address as it may appear in a log line, and as the limiter's buckets name it: a salted

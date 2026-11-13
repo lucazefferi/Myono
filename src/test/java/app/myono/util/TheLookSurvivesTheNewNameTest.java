@@ -46,10 +46,11 @@ class TheLookSurvivesTheNewNameTest {
     void theOldNameIsDroppedWhereItWasWritten() {
         MockHttpServletResponse response = new MockHttpServletResponse();
 
-        LookCookie.forgetTheOldName(response, true);
+        LookCookie.forgetTheOldName(response);
 
         Cookie gone = response.getCookie("hybrx_look");
         assertThat(gone.getMaxAge()).isZero();
         assertThat(gone.getPath()).isEqualTo("/");
+        assertThat(gone.getSecure()).as("un cookie che cancella è Secure sempre: non costa niente (13/11, SpotBugs)").isTrue();
     }
 }

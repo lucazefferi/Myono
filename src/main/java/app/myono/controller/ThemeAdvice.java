@@ -85,7 +85,7 @@ public class ThemeAdvice {
                         secureCookies);
             }
             if (oldName) {
-                LookCookie.forgetTheOldName(response, secureCookies);
+                LookCookie.forgetTheOldName(response);
             }
         });
     }

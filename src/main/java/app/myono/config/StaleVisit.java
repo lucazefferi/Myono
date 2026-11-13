@@ -142,7 +142,7 @@ public final class StaleVisit implements InvalidSessionStrategy {
         // an hour, on pages S-202 does not count. The request that follows comes without the cookie, so there is
         // no loop; the sign-in form opens the session for its token when it is drawn, under S-202.
         forgetADeadCookie(request, response);
-        if (reading && publicPages.matches(request) && !"/login".equals(path)) {
+        if (reading && publicPages.matches(request) && !"/login".equals(path) && onThisSite(path)) {
             String query = request.getQueryString();
             response.sendRedirect(context + path + (query == null ? "" : "?" + query));
             return;
@@ -154,6 +154,16 @@ public final class StaleVisit implements InvalidSessionStrategy {
             return;
         }
         response.sendRedirect(signIn);
+    }
+
+    /**
+     * Whether a path, copied into a redirect, stays on this site (13/11, SpotBugs UNVALIDATED_REDIRECT): {@code //host}
+     * and {@code /\\host} are read by a browser as another host. Spring Security's firewall refuses such a path before it
+     * gets here; the check is also where the redirect is written, because a protection kept somewhere else is the one
+     * that gets lost.
+     */
+    static boolean onThisSite(String path) {
+        return path.startsWith("/") && !path.startsWith("//") && !path.startsWith("/\\");
     }
 
     /**

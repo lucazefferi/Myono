@@ -107,4 +107,17 @@ class TheRememberedDeviceSurvivesTheNewNameTest {
         assertThat(entered).isNull();
         assertThat(response.getCookie(GracefulRememberMeServices.COOKIE_BEFORE).getMaxAge()).isZero();
     }
+
+    @Test
+    @DisplayName("l'ordine di buttare il nome vecchio è Secure anche su una richiesta che non lo è (13/11, SpotBugs)")
+    void theOldNameIsDroppedSecurely() {
+        MockHttpServletRequest plain = with(remembered(GracefulRememberMeServices.COOKIE_BEFORE, "serie-che-non-esiste", "x"));
+        plain.setSecure(false);
+        MockHttpServletResponse response = new MockHttpServletResponse();
+
+        services.autoLogin(plain, response);
+
+        assertThat(response.getCookie(GracefulRememberMeServices.COOKIE_BEFORE).getSecure())
+                .as("prendeva request.isSecure(), unico fra i cookie: gli altri seguono la configurazione").isTrue();
+    }
 }

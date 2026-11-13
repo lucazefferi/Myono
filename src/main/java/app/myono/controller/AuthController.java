@@ -22,6 +22,7 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestMethod;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
@@ -119,15 +120,29 @@ public class AuthController {
      * survive a bookmark and a reload, and show somebody a warning about a minute that passed long
      * ago.
      */
-    @RequestMapping("/login/throttled")
+    // Due gestori, non uno che accetta tutto (13/11, SpotBugs SPRING_CSRF_UNRESTRICTED_REQUEST_MAPPING): GET e HEAD per
+    // chi la apre, POST per l'accesso rifiutato dal limite, che LoginThrottleFilter inoltra qui. Nessun altro metodo.
+    @RequestMapping(value = "/login/throttled", method = {RequestMethod.GET, RequestMethod.HEAD})
     public String throttledLoginPage(@RequestParam(name = "username", required = false) String username,
             @RequestParam(name = "remember-me", required = false) String remember, HttpServletRequest request,
             Model model) {
+        return throttled(username, remember, request, model);
+    }
+
+    /** The refused sign-in, forwarded here as the POST it was. */
+    @PostMapping("/login/throttled")
+    public String throttledLoginForward(@RequestParam(name = "username", required = false) String username,
+            @RequestParam(name = "remember-me", required = false) String remember, HttpServletRequest request,
+            Model model) {
+        return throttled(username, remember, request, model);
+    }
+
+    private String throttled(String username, String remember, HttpServletRequest request, Model model) {
         model.addAttribute("throttled", true);
         chooseTheNotice(request, model);
         // The forward is the refused POST itself, so what was typed is still in it: the address goes back
         // into its field, cut where the field stops, and never anything from the password (D2). Only from the
-        // forward: the mapping takes any request, and /login/throttled?username=… opened by hand - a link anybody
+        // forward: the page opens with a GET too, and /login/throttled?username=… opened by hand - a link anybody
         // can prepare - showed «Troppi tentativi» with an address already written (verifica del server, F5).
         if (request.getDispatcherType() == jakarta.servlet.DispatcherType.FORWARD) {
             model.addAttribute("signInEmail", app.myono.dto.TextLimits.clip(username, app.myono.dto.TextLimits.EMAIL));

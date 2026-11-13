@@ -323,9 +323,7 @@ public class SecurityConfig {
      * changes nothing is still one more thing somebody has to read about before deploying.
      */
     private static String rememberMeKey() {
-        byte[] random = new byte[32];
-        new java.security.SecureRandom().nextBytes(random);
-        return java.util.Base64.getEncoder().encodeToString(random);
+        return java.util.Base64.getEncoder().encodeToString(app.myono.security.Randomness.bytes(32));
     }
 
     /**
