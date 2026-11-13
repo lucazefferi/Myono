@@ -82,8 +82,9 @@ public final class LookCookie {
 
     /**
      * Tells the browser to drop the cookie with the old name: the look has just been written under the new one. Secure
-     * always, not from the configuration: a cookie that only deletes carries nothing, and Secure costs it nothing (13/11,
-     * SpotBugs INSECURE_COOKIE).
+     * always, not from the configuration (13/11, SpotBugs INSECURE_COOKIE): a cookie that only deletes carries nothing.
+     * On a plain-http origin other than localhost the browser drops a Secure cookie, so there the old name stays; the
+     * new one wins anyway when the look is read.
      */
     public static void forgetTheOldName(HttpServletResponse response) {
         Cookie gone = new Cookie(NAME_BEFORE, "");

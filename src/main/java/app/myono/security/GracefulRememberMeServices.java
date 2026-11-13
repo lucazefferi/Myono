@@ -142,7 +142,8 @@ public class GracefulRememberMeServices extends PersistentTokenBasedRememberMeSe
         gone.setPath(context == null || context.isEmpty() ? "/" : context);
         gone.setHttpOnly(true);
         // Secure sempre (13/11, SpotBugs): prendeva request.isSecure(), unico fra i cookie di questa classe, e un
-        // cookie che cancella non porta niente, quindi Secure non gli costa niente.
+        // cookie che cancella non porta niente. Su un'origine http che non sia localhost il browser lo scarta, e il nome
+        // vecchio resta: il nuovo vince comunque in lettura (extractRememberMeCookie).
         gone.setSecure(true);
         gone.setAttribute("SameSite", "Lax");
         response.addCookie(gone);

@@ -1025,7 +1025,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-11-12 (8) — L'account Instagram è `@myono_app`, e la casella `info@hybrx.it` esce dall'app prima di chiudersi su Aruba
 - 2026-11-13 (2) — Spring Boot 4.1.2 e l'immagine di base aggiornata: le quattro CVE critiche di Tomcat che Trivy ha trovato in produzione
 - 2026-11-13 (4) — SpotBugs, la sicurezza: 22 query su 31 diventano una costante, e le liste di id un array; 9 restano costruite, con i dati sempre come segnaposto
-- 2026-11-13 (9) — SpotBugs, il resto della sicurezza: sei corrette, diciotto false lasciate com'erano
+- 2026-11-13 (9) — SpotBugs, il resto della sicurezza: sei corrette e un rimando rinforzato; le altre false, lasciate com'erano
 
 ### Dalla specifica (agosto): le deviazioni e le decisioni di allora
 
@@ -47867,26 +47867,35 @@ Provato: `TheHomeReadsTodaysScheduleTest` (il prompt reso di ogni riquadro: vist
 `TheExercisesToReadIT.theEditionsAreCountedByTheDatabase` (la query su PostgreSQL), `TheHomeCountsItsQueriesIT`,
 `ThePromptDecidesItsOwnGenerationTest`.
 
-## 2026-11-13 (9) — SpotBugs, il resto della sicurezza: sei corrette, diciotto false lasciate com'erano
+## 2026-11-13 (9) — SpotBugs, il resto della sicurezza: sei corrette e un rimando rinforzato; le altre false, lasciate com'erano
 
 Il secondo lotto di SpotBugs, il resto della sicurezza (Luca: *«Il resto della sicurezza»*): 24 segnalazioni, guardate
-una per una. **Sei erano da correggere**, e sono corrette:
+una per una. **Sei segnalazioni erano da correggere**, e sono corrette; e un rimando, che resta segnalato, è
+rinforzato:
 - **i due cookie che cancellano il nome di prima** (il tema e il «ricordami») prendevano `Secure` da una variabile, e
   quello del «ricordami» da `request.isSecure()`, unico fra i suoi cookie. Ora `Secure` sempre: un cookie che cancella
-  non porta niente, e `Secure` non gli costa niente;
-- **le due pagine che ricevono un forward** (`/login/throttled`, `/error/403`) accettavano ogni metodo HTTP, `TRACE`
-  compreso, con un gestore solo che leggeva e scriveva. Ora due gestori ciascuna, uno per GET/HEAD e uno per i metodi
-  che scrivono, con lo stesso corpo; `TheForwardTargetsNameTheirMethodsTest`;
-- **il rimando alla stessa pagina pubblica** di `StaleVisit` copiava il percorso della richiesta: un `//altro-sito`
-  sarebbe stato un rimando a un altro sito. Non ci arrivava, perché il firewall di Spring Security rifiuta un
-  indirizzo così; ora il controllo è anche dove si scrive il rimando (`StaleVisit.onThisSite`), con la sua prova;
+  non porta niente. Su un'origine http che non sia localhost (un avvio con `COOKIE_SECURE=false` aperto dal telefono
+  di casa) il browser scarta un cookie `Secure`, quindi lì il nome vecchio non si cancella più; il nome nuovo vince
+  comunque in lettura, e i nomi vecchi esistono solo nei cookie di prima del 12/11 (l'ha notato la revisione);
+- **le due pagine che ricevono un forward** (`/login/throttled`, `/error/403`) avevano un gestore solo che leggeva e
+  scriveva, per ogni metodo. Ora due gestori ciascuna con lo stesso corpo: GET e HEAD (e OPTIONS, per il 403) per chi
+  le apre, i metodi che scrivono per i forward; `TheForwardTargetsNameTheirMethodsTest`. Provato dalla revisione su
+  Tomcat vero, prima e dopo: il forward del sesto accesso arriva al gestore POST, POST/PUT/PATCH/DELETE da un altro sito
+  arrivano al 403 con la pagina, HEAD risponde senza sessione. Una sola differenza: `OPTIONS /error/403` rispondeva 200
+  con l'`Allow` automatico di Spring, ora risponde 403 con la pagina, innocuo. `TRACE` non arrivava nemmeno prima:
+  Tomcat risponde 405, prima e dopo;
 - **i due `SecureRandom` creati per un valore solo** (la chiave del «ricordami», il sale dei log): ora uno per tutta
-  l'applicazione, `Randomness`.
+  l'applicazione, `Randomness`;
+- **e il rimando alla stessa pagina pubblica** di `StaleVisit`, che copia il percorso e la query della richiesta: un
+  `//altro-sito` sarebbe stato un rimando a un altro sito. Non ci arrivava, perché il firewall di Spring Security
+  rifiuta un indirizzo così; ora il controllo è anche dove si scrive il rimando (`StaleVisit.onThisSite`), con la sua
+  prova. Resta nel rapporto, perché SpotBugs non riconosce il controllo.
 
-**Diciotto erano false**, e restano com'erano. Luca, alla domanda sulle eccezioni: *«Correggi tutte quelle che vale la
+**Le altre diciotto erano false**, e restano com'erano. Luca, alla domanda sulle eccezioni: *«Correggi tutte quelle che vale la
 pena correggere che sono errori»*, e per le ultime *«Correggile se vale la pena correggerle e non portano rischi di
 sicurezza o performance altrimenti lasciarle così»*. Nessuna era un errore:
-- sei redirect verso pagine nostre, il contesto del server più un testo fisso;
+- sei redirect verso pagine nostre: cinque sono il contesto del server più un testo fisso (o l'id di un enum, o un
+  motivo da un insieme chiuso), il sesto è quello di `StaleVisit` qui sopra, ora controllato;
 - quattro espressioni regolari lineari: misurate su testi da 100.000 caratteri costruiti per farle tornare indietro,
   il caso peggiore fra 8 e 34 millisecondi, e i testi veri sono corti;
 - tre log che scrivono solo id `UUID` e chiavi fisse;

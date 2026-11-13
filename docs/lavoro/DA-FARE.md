@@ -4404,14 +4404,15 @@ pom.
   costante e le liste di id un array. Le 9 che restano hanno un'eccezione ciascuna, approvata da Luca a una
   condizione (*«solo se usiamo dei segnaposto»*): verificata, scritta con la firma intera del metodo, e provata sul
   comportamento da `TheExceptedQueriesGlueNoTextTest`.
-- **Il resto della sicurezza, fatto il 13/11** (DECISIONI 2026-11-13 (9)): sei corrette, diciotto false lasciate
-  com'erano, senza eccezioni (Luca: *«Correggi tutte quelle che vale la pena correggere che sono errori»*). Il rapporto è
+- **Il resto della sicurezza, fatto il 13/11** (DECISIONI 2026-11-13 (9)): sei corrette e un rimando rinforzato,
+  diciotto segnalazioni false lasciate com'erano, senza eccezioni (Luca: *«Correggi tutte quelle che vale la pena correggere che sono errori»*). Il rapporto è
   a 561.
 - **Da decidere, per Luca: come SpotBugs diventa bloccante** se i falsi restano nel rapporto e lo zero non arriva. Le
   strade: le eccezioni per i falsi rimasti, alla fine dei lotti; o un tetto al numero (`maxAllowedViolations`) che
   ferma solo le segnalazioni nuove.
-- **I lotti li unisce Claude** (Luca, 13/11: *«Unisci da solo i lotti»*), dopo la revisione indipendente e la suite verde,
-  finché la CI non parte; solo i lotti di SpotBugs, per il resto vale la regola del 12/11.
+- **I lotti li unisce Claude** (Luca, 13/11, alla domanda «finché il conto di GitHub non è sistemato la CI non parte:
+  per i prossimi lotti di SpotBugs posso unire ogni PR da solo dopo la revisione indipendente e la suite verde in locale?»:
+  *«Unisci da solo i lotti»*); solo i lotti di SpotBugs, per il resto vale la regola del 12/11.
 - **La protezione di `main` su GitHub** (per Luca): chiede GitHub Pro. I tre interruttori sono in `OPERAZIONI.md` §6.4b.
 - **Il ramo `develop` con un ambiente di test su Railway**: le PR di lavoro verso `develop`, e una versione provata in
   produzione con una PR da `develop` a `main`. Ha un costo su Railway, e chiede di decidere quali dati usa il test.
