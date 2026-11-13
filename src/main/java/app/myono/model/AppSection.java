@@ -38,7 +38,12 @@ public enum AppSection {
     EFFORT("/dashboard#sforzo", "chat.link.effort"),
     // Il messaggio del giorno di una seduta, di un test o di una gara (08/11, CoachNudges.Kind.TODAY_PLAN): le carte di «In
     // programma» della Home.
-    TODAY("/dashboard#in-programma", "chat.link.today");
+    TODAY("/dashboard#in-programma", "chat.link.today"),
+    // Dopo un «sì» che cambia il calendario (13/11, Luca: «quando un utente approva una modifica deve fornirgli il link alla
+    // sezione della settimana e quello a riorganizzazione così vede utente e nel caso modifica»): la settimana della Home, e il
+    // foglio «Riorganizza la settimana», lo stesso del suo bottone (week-strip, week-replan).
+    THIS_WEEK("/dashboard#sezione-programma", "chat.link.thisWeek"),
+    REPLAN("/planned?ripianifica=#settimana", "chat.link.replan");
 
     private final String path;
     private final String labelKey;
