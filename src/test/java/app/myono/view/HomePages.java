@@ -78,6 +78,7 @@ final class HomePages {
     final TrainingPlanService plans = mock(TrainingPlanService.class);
     /** «Imposta il tuo piano»: spenta, come per chi ha un piano, finché una prova non la accende. */
     final app.myono.service.PlanNudge planNudge = mock(app.myono.service.PlanNudge.class);
+    final RacesWaitingForAResult racesWaiting = mock(RacesWaitingForAResult.class);
     final DashboardController controller;
 
     HomePages() {
@@ -113,7 +114,7 @@ final class HomePages {
                 mock(HealthSleepService.class), mock(DailyCheckInService.class), mock(LastSessionsService.class),
                 comments, weights, users, plans, workouts,
                 currentUser, athlete,
-                mock(RacesWaitingForAResult.class), mock(AthleteEventService.class), mock(MacroCycleService.class),
+                racesWaiting, mock(AthleteEventService.class), mock(MacroCycleService.class),
                 mock(HeavyLegs.class), painFollowUp, mock(app.myono.service.SchedulePlanService.class), org.mockito.Mockito.mock(app.myono.service.WeekAvailabilityService.class), mock(app.myono.service.AdaptedWeekService.class),
                 planNudge,
                 app.myono.view.TheHomeRendersWholeTest.comingUpLine(), nudges, efforts, agreements);

@@ -137,14 +137,20 @@
 
     <!--/* «Come sarà la tua settimana?», la domenica e il lunedì finché non è confermata (29/10, il mock): sopra a «Oggi». */-->
     <th:block th:replace="~{fragments/week-availability :: homeCard}"></th:block>
+    <!--/* «Non hai fatto questo allenamento» in cima, prima di ogni carta (13/11, Luca: «Questo messaggio deve stare in alto in
+         home prima della card così se utente inserisce di non averlo fatto sparisce la card dei risultati»). Stava in fondo a
+         «Piano di allenamento», sotto la carta «Risultato» del test che la sua risposta toglie (RacesWaitingForAResult).
+         Il giorno dopo una seduta non fatta, e solo allora: la condizione sta dentro il frammento su un th:block, non qui sullo
+         stesso tag del th:replace, che ha precedenza 100 contro i 300 di th:if (FragmentPrecedenceTest). */-->
+    <div th:replace="~{fragments/skip-box :: skipBox}"></div>
 
     <!--/*
       ---------- le sezioni della home: una carta per argomento (Luca, 29/09) ----------
       «Voglio che una scheda unica racchiuda tutte le schede che si riferiscono a una determinata sezione, come accade con "ultimo
       allenamento". Altrimenti sono troppe schede buttate alla rinfusa ed è difficile fare ordine logico», e la regola: **le uniche carte
       che non stanno dentro un'altra sono quelle delle discipline previste per il giorno («In programma · oggi») e la scheda palestra.**
-      Tre carte-sezione qui: «Oggi» (condizione, numeri, lettura del coach, check-up), «Programma» (la settimana, la gara, i due comandi,
-      «perché l'hai saltato?») e «Attività recenti» (l'ultima sessione, con le gare finite dal 04/10, e gli ultimi sette giorni;
+      Tre carte-sezione qui: «Oggi» (condizione, numeri, lettura del coach, check-up), «Programma» (la settimana, la gara, i due comandi;
+      «perché l'hai saltato?» dal 13/11 sta in cima, prima di «Oggi») e «Attività recenti» (l'ultima sessione, con le gare finite dal 04/10, e gli ultimi sette giorni;
       era «Allenamenti»); l'alimentazione e' gia' una carta sola.
       La classe `home-section` e' una carta con il titolo della sezione in cima; quello che c'e' dentro tiene le sue carte, che il foglio
       schiarisce di un gradino come ogni carta dentro una carta.
@@ -202,7 +208,8 @@
                     il coach                  «com'e' andata?» della gara (home-today)
         in programma  cosa devo fare ora      le carte di oggi con la foto, una sopra l'altra: si toccano per partire
         Programma   cosa tiene la settimana   i giorni a pillola, il giorno toccato, la gara in avvicinamento, i due
-                                              comandi, «perche' l'hai saltato?» (sopra al cibo dal 05/10)
+                                              comandi (sopra al cibo dal 05/10); «perche' l'hai saltato?» e' in
+                                              cima alla pagina dal 13/11
         alimentazione cosa ho mangiato        il monitor intero: e' l'azione ripetuta piu' spesso nella giornata
         Attività    cosa ho fatto             l'ultima seduta, le gare finite e gli ultimi sette giorni: la revisione
         recenti                               della sera («Allenamenti» fino al 04/10)
@@ -336,7 +343,6 @@
     <section class="card home-section" id="sezione-programma" aria-labelledby="sezione-programma-titolo">
     <h2 class="home-section-title" id="sezione-programma-titolo" th:text="#{home.heading.plan}">Piano di allenamento</h2>
     <div th:replace="~{fragments/next-workout :: nextWorkout}"></div>
-    <div th:replace="~{fragments/skip-box :: skipBox}"></div>
     </section>
     <!--/*
       Always here, for everybody. It used to be switched on by the weight goals or by the athlete
@@ -362,11 +368,6 @@
     <div th:replace="~{fragments/nutrition-card :: nutritionCard}"></div>
 
 
-
-    <!--/* "Perche' hai saltato?" - il giorno dopo una seduta non fatta, e solo allora. La condizione
-         sta dentro il frammento su un th:block, non qui sullo stesso tag del th:replace: th:replace
-         ha precedenza 100 e th:if 300, quindi sulla stessa etichetta l'inclusione avviene comunque
-         e la condizione non decide niente. Vedi FragmentPrecedenceTest. */-->
 
     <!--/*
       ---------- i due comandi manuali sono entrati nella carta della settimana ----------
