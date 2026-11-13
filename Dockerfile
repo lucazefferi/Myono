@@ -7,9 +7,13 @@
 
 # Both base images are pinned by digest, not only by tag (scan S-020): a tag can be moved to other
 # content after it was reviewed, a digest cannot. The tag stays for whoever reads the line; Docker
-# pulls by the digest. Dependabot (docker ecosystem) proposes the next digest when the tag moves.
-# Read on 2026-09-23 from two independent mirrors of the official images (public.ecr.aws and
-# mirror.gcr.io), which gave the same digest - Docker Hub itself was rate-limiting.
+# pulls by the digest. Dependabot (docker ecosystem) is meant to propose the next digest when the tag
+# moves, but it does not do it reliably: its only proposal for the runtime image, PR #69, was closed by
+# Dependabot itself on 2026-10-19 ("up-to-date now"), and none came in the seven weeks after, while the
+# tag moved and the image collected high CVEs. Trivy in the CI is what sees it now.
+# The build image was read on 2026-09-23 from two independent mirrors of the official images
+# (public.ecr.aws and mirror.gcr.io), which gave the same digest - Docker Hub was rate-limiting;
+# the runtime image on 2026-11-13, the same way.
 
 # ---------- build stage ----------
 FROM maven:3.9-eclipse-temurin-21@sha256:c2a2c58516d160f43b50f12baa427ca86989e0bc942609e04aff61da5d9a7d74 AS build
@@ -26,8 +30,9 @@ RUN mvn -q -B -C package -DskipTests \
     && java -Djarmode=tools -jar target/*.jar extract --layers --launcher --destination extracted
 
 # ---------- runtime stage ----------
-# Digest refreshed on 2026-11-13 (image of 2026-11-11): the one before carried five high CVEs with a fix, in apt,
-# brotli and openssl (Trivy, the same check Fedelix's CI runs); this one has none.
+# Digest refreshed on 2026-11-13 (image of 2026-11-11, Java 21.0.13+9; the one before was of 2026-09-09, 21.0.12+8):
+# the one before carried five high CVEs with a fix, in apt, brotli and openssl (Trivy, the same check Fedelix's CI
+# runs); this one had none on 2026-11-13.
 FROM eclipse-temurin:21-jre-jammy@sha256:dff6eb46527bd293a3c06bbbe9e64e8c9f91f01905b5abbdad31761c03059d2c
 
 # Non-root user: a compromised process should not own the filesystem.

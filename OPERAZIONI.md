@@ -1875,6 +1875,11 @@ Verify in this order:
 > risponda con i dati (gli strumenti girano nel client nuovo); e che `ai_calls` continui a scrivere token e cache.
 > Tornare indietro è un revert del commit: lo schema non è cambiato.
 
+> **[13/11] Spring Boot 4.1.2 e l'immagine di base nuova** (`docs/DECISIONI.md` 2026-11-13 (2)). Nessuna variabile e
+> nessuna migrazione. È la prima build con il digest dell'11/11, e con Java 21.0.13 al posto di 21.0.12; Hibernate sale
+> di otto versioni di correzione, e valida lo schema all'avvio. Da guardare: che il deploy arrivi a `SUCCESS` e che il
+> registro d'avvio dica `Release v… running`. Tornare indietro è un revert del commit.
+
 ---
 
 ## 7. Authentication/session production settings

@@ -37,8 +37,9 @@ class DependabotSeesEveryPinTest {
     @DisplayName("ogni pin di sicurezza del pom è usato dal nostro dependencyManagement")
     void everySecurityPinIsNamedWhereDependabotLooks() throws IOException {
         String pom = Files.readString(Path.of("pom.xml"), StandardCharsets.UTF_8);
-        // The block of pins starts at its own comment, which says why they are pinned. Since Boot 4.1.1 (18/10) it
-        // is empty: the rule stays for the next fix the parent does not carry yet.
+        // The block of pins starts at its own comment, which says why they are pinned. Empty since Boot 4.1.2 (13/11),
+        // when the last one, Jackson 2, became the parent's own value: the rule stays for the next fix the parent
+        // does not carry yet.
         int block = pom.indexOf("SECURITY PINS");
         assertThat(block).as("il blocco dei pin di sicurezza, anche vuoto, sta nelle proprietà").isPositive();
         String pins = COMMENT.matcher(pom.substring(block, pom.indexOf("</properties>"))).replaceAll("");
