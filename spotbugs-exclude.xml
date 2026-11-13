@@ -49,4 +49,56 @@
     <Method name="&lt;init&gt;"/>
     <Field name="tokens"/>
   </Match>
+  <!--
+    SQL_INJECTION_SPRING_JDBC su nove query costruite per motivo (13/11). Le altre 22 di 31 sono state riscritte come
+    costanti (DECISIONI 2026-11-13 (4)); queste no, perché il testo cambia con un elenco chiuso del codice e scriverle
+    costanti vorrebbe dire ripeterle: i nomi delle tabelle da svuotare (GATES e TABLES, due array del file), il modello
+    unico della cronologia (tre costanti dallo stesso testo, con pezzi fissi scelti da due boolean), la sottoquery del
+    dato del telefono e l'unità di tempo (due enum), l'unità della nutrizione (un enum), la colonna della telemetria
+    (dalla definizione dell'enum, mai dal testo arrivato con la richiesta).
+    La condizione di Luca, 13/11: «Approva le solo se usiamo dei segnaposto non dobbiamo mai scatenare direttamente i
+    dati dell'utente o input». Verificata metodo per metodo: ogni valore dell'atleta o della richiesta passa come «?».
+    TheExceptedQueriesGlueNoTextTest la tiene: in questi metodi nessun parametro di testo è incollato nella query, e
+    un metodo nuovo in questo elenco va scritto anche lì.
+  -->
+  <Match>
+    <Bug pattern="SQL_INJECTION_SPRING_JDBC"/>
+    <Class name="app.myono.repository.AccountResetRepository"/>
+    <Method name="takeTheGates"/>
+  </Match>
+  <Match>
+    <Bug pattern="SQL_INJECTION_SPRING_JDBC"/>
+    <Class name="app.myono.repository.AccountResetRepository"/>
+    <Method name="deleteRecordedDataOf"/>
+  </Match>
+  <Match>
+    <Bug pattern="SQL_INJECTION_SPRING_JDBC"/>
+    <Class name="app.myono.repository.TrainingHistoryRepository"/>
+    <Method name="findPage"/>
+  </Match>
+  <Match>
+    <Bug pattern="SQL_INJECTION_SPRING_JDBC"/>
+    <Class name="app.myono.repository.TrainingHistoryRepository"/>
+    <Method name="findSince"/>
+  </Match>
+  <Match>
+    <Bug pattern="SQL_INJECTION_SPRING_JDBC"/>
+    <Class name="app.myono.repository.PhoneHistoryRepository"/>
+    <Method name="averages"/>
+  </Match>
+  <Match>
+    <Bug pattern="SQL_INJECTION_SPRING_JDBC"/>
+    <Class name="app.myono.repository.PhoneHistoryRepository"/>
+    <Method name="points"/>
+  </Match>
+  <Match>
+    <Bug pattern="SQL_INJECTION_SPRING_JDBC"/>
+    <Class name="app.myono.repository.NutritionHistoryRepository"/>
+    <Method name="points"/>
+  </Match>
+  <Match>
+    <Bug pattern="SQL_INJECTION_SPRING_JDBC"/>
+    <Class name="app.myono.repository.TelemetryQueryRepository"/>
+    <Method name="readSeries"/>
+  </Match>
 </FindBugsFilter>
