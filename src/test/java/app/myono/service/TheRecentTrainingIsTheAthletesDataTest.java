@@ -105,7 +105,7 @@ class TheRecentTrainingIsTheAthletesDataTest {
         ScheduledSessions scheduled = mock(ScheduledSessions.class);
         org.mockito.Mockito.doAnswer(call -> ((StringBuilder) call.getArgument(0))
                 .append("TODAY AND TOMORROW, IN DETAIL - schedule \"Gambe dal foglio\"\n"))
-                .when(scheduled).appendTo(any(StringBuilder.class), eq(athlete), eq(today), any());
+                .when(scheduled).appendTo(any(StringBuilder.class), eq(athlete), eq(today), any(), any());
 
         new ChatService(coach, conversations, messages, mock(MemoryService.class), prompt,
                 mock(CoachReplyRenderer.class), budget, users, nutrition,

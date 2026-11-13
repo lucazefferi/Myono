@@ -97,7 +97,7 @@ class TheSundayNightWeekTest {
                 mock(ActivityQueryService.class), new LifestyleHours(new app.myono.service.WeekAvailabilityService(mock(app.myono.repository.WeekAvailabilityRepository.class))));
 
         StringBuilder text = new StringBuilder();
-        service.appendPlannedAhead(text, ATHLETE, new AthleteNow(ROME, SUNDAY, hour));
+        service.appendPlannedAhead(text, ATHLETE, new AthleteNow(ROME, SUNDAY, hour), java.util.List.of());
         return text.toString();
     }
 

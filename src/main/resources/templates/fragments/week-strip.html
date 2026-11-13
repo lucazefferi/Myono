@@ -843,7 +843,8 @@
       condizione non deciderebbe niente. E' la prima trappola scritta in CLAUDE.md.
     */-->
     <th:block th:if="${editing}">
-        <th:block th:replace="~{fragments/athlete-events :: eventEditSheet(${event}, ${from}, ${done}, ${asksForAResult})}"></th:block>
+        <!--/* Aperto dal calendario del mese, il foglio torna lì (eventReturn, AthleteEventController.rememberTheCalendar). */-->
+        <th:block th:replace="~{fragments/athlete-events :: eventEditSheet(${event}, ${eventReturn != null ? eventReturn : from}, ${done}, ${asksForAResult})}"></th:block>
     </th:block>
 
     <!--/*

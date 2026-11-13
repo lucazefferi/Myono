@@ -294,6 +294,14 @@ window.myonoSchermoAcceso = (function () {
 
     var chiude = event.target.closest('[data-sheet-close]');
     if (chiude) {
+      // Una X che porta altrove (data-sheet-leaves): il foglio di una data aperto dal calendario del mese torna li' (13/11,
+      // Luca: «se torno indietro mi deve riportare al calendario»). Al posto della pagina delle gare, non dopo: il tasto
+      // indietro del telefono poi torna dove si era prima del calendario, non al foglio chiuso.
+      if (chiude.hasAttribute('data-sheet-leaves') && chiude.href) {
+        event.preventDefault();
+        window.location.replace(chiude.href);
+        return;
+      }
       var suo = chiude.closest('dialog');
       if (!suo) return;
       event.preventDefault();

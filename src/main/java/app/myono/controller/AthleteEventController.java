@@ -240,9 +240,10 @@ public class AthleteEventController {
             redirect.addFlashAttribute("resultTyped",
                     new RaceResultForm.Refused(eventId, "result.error.shape", result.forTheFlash()));
             redirect.addFlashAttribute("eventEditing", eventId);
+            rememberTheCalendar(from, redirect);
             // Dallo storico il foglio di quella gara, che dal 26/10 manda anche il risultato da qui.
             return "storico".equals(from) ? "redirect:" + raceSheet(eventId, page)
-                    : backTo("dashboard".equals(from) ? "programma" : from, page);
+                    : backTo("dashboard".equals(from) || calendarMonth(from) != null ? "programma" : from, page);
         }
         UUID userId = currentUser.get().id();
         var changed = events.change(userId, eventId, eventOn,
@@ -283,7 +284,11 @@ public class AthleteEventController {
         if ("storico".equals(from)) {
             return "redirect:" + raceSheet(eventId, page);
         }
-        // La home non ha il foglio che corregge: il rifiuto torna dove il foglio c'e'.
+        // La home e il calendario non hanno il foglio che corregge: il rifiuto torna dove il foglio c'e', con il ritorno.
+        if (calendarMonth(from) != null) {
+            rememberTheCalendar(from, redirect);
+            return backTo("programma", page);
+        }
         return backTo("dashboard".equals(from) ? "programma" : from, page);
     }
 
@@ -374,6 +379,7 @@ public class AthleteEventController {
             case UNREADABLE -> {
                 redirect.addFlashAttribute("resultTyped",
                         new RaceResultForm.Refused(eventId, "result.error.shape", typed.forTheFlash()));
+                rememberTheCalendar(from, redirect);
                 yield "storico".equals(from)
                         ? "redirect:" + raceSheet(eventId, page)
                         : "redirect:/programma?risultato=" + eventId + "#gare";
@@ -421,9 +427,14 @@ public class AthleteEventController {
      * <p>In un posto solo perché lo chiedono in quattro — la X che toglie la data, la correzione, il
      * risultato e «Modifica» che apre il modulo — e due elenchi di pagine conosciute divergono al primo
      * che se ne tocca uno: «storico» aggiunto a una delle due liste vorrebbe dire una X che torna e una
-     * matita che porta altrove. Sullo storico con la sua pagina e l'ancora dell'elenco (taglio 8, E5).
+     * matita che porta altrove. Sullo storico con la sua pagina e l'ancora dell'elenco (taglio 8, E5). Dal calendario del
+     * mese ({@code calendario:N}, 13/11) al calendario, sul mese da cui si era partiti ({@link #calendarMonth}).
      */
     private static String backTo(String from, int page) {
+        Integer month = calendarMonth(from);
+        if (month != null) {
+            return "redirect:" + calendar(month);
+        }
         if ("dashboard".equals(from)) {
             return "redirect:/dashboard#date-segnate";
         }
@@ -431,6 +442,47 @@ public class AthleteEventController {
             return "redirect:/storico/gare" + (page > 0 ? "?p=" + page : "") + "#elenco";
         }
         return "redirect:/programma#gare";
+    }
+
+    /** Il valore di {@code from} di una data toccata nel calendario del mese, seguito dal mese: {@code calendario:2}. */
+    static final String CALENDAR = "calendario";
+
+    /**
+     * Il mese del calendario da cui si è toccata una data, o {@code null} se non si viene dal calendario (13/11, Luca: <i>«cliccando
+     * in test dal calendario mensile se torno indietro mi deve riportare al calendario non a quella schermata delle gare»</i>).
+     * Il foglio che corregge la data sta su «Gare, eventi e obiettivi», e da lì si tornava sempre alle gare. Un valore noto
+     * e non un indirizzo, come gli altri: un numero, e dentro il limite del calendario; uno illeggibile è il mese di oggi.
+     */
+    static Integer calendarMonth(String from) {
+        if (from == null || !(from.equals(CALENDAR) || from.startsWith(CALENDAR + ":"))) {
+            return null;
+        }
+        if (from.length() == CALENDAR.length()) {
+            return 0;
+        }
+        try {
+            int month = Integer.parseInt(from.substring(CALENDAR.length() + 1));
+            return Math.max(-PlannedSessionController.FURTHEST_MONTH, Math.min(PlannedSessionController.FURTHEST_MONTH, month));
+        } catch (NumberFormatException unreadable) {
+            return 0;
+        }
+    }
+
+    /** Il calendario del mese, sul mese da cui si era partiti. */
+    static String calendar(int month) {
+        return "/planned" + (month == 0 ? "" : "?mese=" + month) + "#mese";
+    }
+
+    /**
+     * Il foglio della data che si riapre su «Gare, eventi e obiettivi» - aperto dal calendario, o rifiutato - porta con sé
+     * il ritorno al calendario: la X e il salvataggio tornano lì (fragments/athlete-events :: eventEditSheet).
+     */
+    private static void rememberTheCalendar(String from, RedirectAttributes redirect) {
+        Integer month = calendarMonth(from);
+        if (month != null) {
+            redirect.addFlashAttribute("eventReturn", CALENDAR + ":" + month);
+            redirect.addFlashAttribute("eventReturnTo", calendar(month));
+        }
     }
 
     /**
@@ -478,6 +530,11 @@ public class AthleteEventController {
             @RequestParam(required = false) String from, RedirectAttributes redirect) {
         if (edit != null) {
             redirect.addFlashAttribute("eventEditing", edit);
+        }
+        // Dal calendario il foglio si apre qui, dove c'è, e si ricorda da dove si era partiti.
+        if (calendarMonth(from) != null) {
+            rememberTheCalendar(from, redirect);
+            return backTo("programma", 0);
         }
         return "dashboard".equals(from) ? backTo("programma", 0) : backTo(from, 0);
     }

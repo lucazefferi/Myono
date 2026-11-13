@@ -198,6 +198,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-11-09 (16) — Una nota parla di una cosa sola e tiene la sua data; dopo un mese il coach chiede se vale ancora
 - 2026-11-13 (6) — Il buongiorno e la buonanotte a paragrafi, uno per giorno, con una riga vuota in mezzo
 - 2026-11-13 (8) — I riquadri della Home leggono la scheda di oggi e di domani come la chat (DA-FARE §58); il §56 è chiuso
+- 2026-11-13 (13) — Il giorno di un test il modello vede il test, come la Home; e un test aperto dal calendario del mese torna al calendario
 
 ### Allenamenti, schede, programmi, calendario e percorso dell'atleta
 
@@ -48401,3 +48402,41 @@ Dependency-Check cambiato (controllo e database aggiornato), htmx cambiato (cont
 
 **Non provato qui**: i workflow non girano finché il conto di GitHub Actions non è sistemato, e il giro notturno parte da
 solo solo da quando il file è su `main`. Sono letti come YAML validi; la prima corsa vera si guarda.
+
+## 2026-11-13 (13) — Il giorno di un test il modello vede il test, come la Home; e un test aperto dal calendario del mese torna al calendario
+
+Luca, 13/11, con quattro catture. Sul riquadro «Myono dice» della Home: *«Non trasformare il test e il lungo di domani in un
+doppio carico… Nel piano di domani compaiono sia il test dei 5 km sia il lungo da 7 km»*, e lui: *«Vorrei capire da dove prende
+anche il lungo domani che non risulta da nessuna altra parte»*. E dal calendario del mese: *«cliccando in test dal calendario
+mensile se torno indietro mi deve riportare al calendario non a quella schermata delle gare»*.
+
+**Da dove veniva il lungo.** Sabato 14 il piano ha una seduta di corsa, un «lungo da 7 km», e lo stesso giorno c'è la data
+«Test dei 5 km». Da come il test sia finito su quel giorno - spostato a mano, o il lungo messo dopo - non si vede dal codice; i
+dati di produzione non li ho letti. La Home mostra la carta del test al posto delle sedute della sua disciplina
+(`DayPlan.withoutTests`, dal 05/11: *«non esiste che nel calendario lui mi metta allo stesso giorno un allenamento e un test»*), e il
+lungo non si vede da nessuna parte. Il modello invece le leggeva tutte e due: dal 13/11 (8) i riquadri hanno la scheda di oggi e di
+domani seduta per seduta, e le righe della settimana c'erano già. Due viste dello stesso sabato che non dicevano la stessa cosa.
+
+**Cosa si fa.** Una seduta che è il test del suo giorno si dice come il test, con la regola della Home (`MarkedDates.testOn`: un
+test della stessa disciplina, o senza disciplina, quel giorno): «THIS SESSION IS THE TEST "Test dei 5 km"… it is not a second
+session: whatever the plan wrote for it is not what they will do» (`MarkedDates.THE_TEST`). Nella scheda di oggi e di domani
+(`ScheduledSessions.appendTo`, per i riquadri e per la chat) carica come una seduta dura, e se ha una scheda - il test di forza - la
+scheda resta; nelle righe della settimana dei riquadri (`appendPlannedOrTest`) è una riga sola. La frase è nell'impronta del
+prompt: i riquadri scritti prima, compreso quello delle catture, si riscrivono al primo giro.
+
+**Il ritorno al calendario.** Il calendario del mese apriva il test con `/events?edit=…` e basta: il foglio si apre su «Gare,
+eventi e obiettivi», e la X, «Salva le modifiche» ed «Elimina il test» tornavano lì. Ora il collegamento dice da dove viene,
+`from=calendario:<mese>` - un valore noto, il mese dentro il limite del calendario (`PlannedSessionController.FURTHEST_MONTH`),
+mai un indirizzo - e tutti e tre tornano a `/planned?mese=N#mese`. La X, con lo script, segue il collegamento invece di chiudere il
+foglio sulle gare (`data-sheet-leaves`, e `location.replace`, così il tasto indietro del telefono non ritrova il foglio chiuso). Un
+rifiuto riapre il foglio sulle gare, e il ritorno se lo ricorda (`eventReturn`).
+
+**Cosa non si fa.** Il calendario dentro la pagina del piano (`monthBase`) resta com'era: da lì il foglio torna alle gare, perché il
+piano ha il suo indirizzo e Luca ha segnalato `/planned`. La chat ha anche le righe della settimana di `CoachPrompt`, che non dicono
+ancora il test al posto della seduta: la scheda di oggi e domani sì. L'impronta dei riquadri non contiene le date segnate: spostare
+solo una data «Test» non riscrive i riquadri fino al cambio successivo; c'era già prima, e non è di questo giro.
+
+Provato: `TheTestTakesItsSessionsPlaceTest` (il lungo di sabato è il test, la palestra resta; e la regola del modello è quella della
+Home, seduta per seduta, per un test di corsa, di palestra e senza disciplina) e `ATestOpenedFromTheCalendarGoesBackToItTest`
+(il foglio si apre ricordando il mese, eliminato si torna al calendario, un mese illeggibile o lontano, un rifiuto), viste rosse
+senza le due correzioni; nel banco il giro calendario → test → X e → salva torna a `/planned` sullo stesso mese.

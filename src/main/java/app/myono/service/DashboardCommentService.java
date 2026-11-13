@@ -752,7 +752,10 @@ public class DashboardCommentService {
                     + AthleteBasics.INSTRUCTIONS
                     // Le sedute di oggi e di domani lette per intero (13/11, DA-FARE §58): un commento scritto prima non
                     // sapeva cosa c'era nella scheda.
-                    + ScheduledSessions.HEADER + ScheduledSessions.CLASH);
+                    + ScheduledSessions.HEADER + ScheduledSessions.CLASH
+                    // La seduta che è il test del suo giorno (13/11): il commento scritto prima metteva il test e il lungo
+                    // di sabato uno accanto all'altro, e senza questa frase nell'impronta restava lì fino al test.
+                    + MarkedDates.THE_TEST);
 
     /**
      * I fatti che entrano nell'impronta di ogni riquadro: il riepilogo, le sedute datate, le note, gli
@@ -1125,12 +1128,12 @@ public class DashboardCommentService {
         appendNotes(text, userId, now, box);
         appendWhatWasTrained(text, userId, now);
         appendExerciseNotes(text, userId, now);
-        appendThisWeek(text, userId, now);
+        appendThisWeek(text, userId, now, MarkedDates.racesOf(marked));
         // Le sedute di oggi e di domani con la loro scheda letta per intero, come in chat (13/11, DA-FARE §58: «la home può
         // consigliare le ripetute di domani senza sapere che la scheda di oggi è di gambe pesanti, mentre la chat lo sa»).
         // Non sotto l'ultima sessione: parla dell'allenamento fatto, e la sua impronta non lo porta.
         if (scheduled != null && box != DashboardBox.LAST_SESSION) {
-            scheduled.appendTo(text, userId, now.today(), now.zone());
+            scheduled.appendTo(text, userId, now.today(), now.zone(), MarkedDates.racesOf(marked));
         }
         appendOtherBoxes(text, userId, now, box);
         appendPreviousAdvice(text, userId, now, box);
@@ -1983,7 +1986,7 @@ public class DashboardCommentService {
      * <p>Costs nothing extra against the athlete's daily allowance: it is a database read that
      * happens while a prompt is being assembled, not another call to the provider.
      */
-    void appendThisWeek(StringBuilder text, UUID userId, AthleteNow now) {
+    void appendThisWeek(StringBuilder text, UUID userId, AthleteNow now, List<MarkedDates.Race> tests) {
         LocalDate today = now.today();
         LocalDate from = today.minusDays(6);
         LocalDate monday = today.with(java.time.DayOfWeek.MONDAY);
@@ -2043,7 +2046,7 @@ public class DashboardCommentService {
             text.append('\n');
         }
         appendWeekTotalsNotToBeRecomputed(text, userId);
-        appendPlannedAhead(text, userId, now);
+        appendPlannedAhead(text, userId, now, tests);
     }
 
     /**
@@ -2145,7 +2148,7 @@ public class DashboardCommentService {
      *
      * <p>Free: two reads of a small table, no completion.
      */
-    void appendPlannedAhead(StringBuilder text, UUID userId, AthleteNow now) {
+    void appendPlannedAhead(StringBuilder text, UUID userId, AthleteNow now, List<MarkedDates.Race> tests) {
         LocalDate today = now.today();
         appendWeekTable(text, userId, now);
 
@@ -2175,7 +2178,7 @@ public class DashboardCommentService {
                     .append(" never write that they missed today's session, and never name a")
                     .append(" discipline as \"today's\" when the athlete did not put it there.\n");
         } else {
-            todays.forEach(session -> appendPlannedLine(text, session, today, contents));
+            todays.forEach(session -> appendPlannedOrTest(text, session, today, contents, tests));
             text.append("- That is today's plan, and nothing else is. Do not name another discipline")
                     .append(" as today's session.\n");
             /*
@@ -2247,7 +2250,7 @@ public class DashboardCommentService {
                     .append(" and never say they must be covered \"by today\" or \"to complete the")
                     .append(" week\". They are next week's plan, and the athlete made it on purpose.")
                     .append(" Mention them only to say the week ahead is already taken care of.\n");
-            aheadNextWeek.forEach(session -> appendPlannedLine(text, session, today, contents));
+            aheadNextWeek.forEach(session -> appendPlannedOrTest(text, session, today, contents, tests));
         }
 
         if (!aheadThisWeek.isEmpty()) {
@@ -2255,7 +2258,7 @@ public class DashboardCommentService {
                     .append(" Sunday ").append(sunday).append(". These are dated")
                     .append(" by them, so you MAY name the day - and the hour only where one is")
                     .append(" given:\n");
-            aheadThisWeek.forEach(session -> appendPlannedLine(text, session, today, contents));
+            aheadThisWeek.forEach(session -> appendPlannedOrTest(text, session, today, contents, tests));
             text.append("- THESE ARE FUTURE SESSIONS, NOT ARREARS. A session dated tomorrow or later")
                     .append(" cannot be behind schedule, and a weekly target with sessions still")
                     .append(" booked to meet it is a target on track. Only the list below, if there")
@@ -2724,6 +2727,24 @@ public class DashboardCommentService {
                 .limit(MAX_EXERCISES_IN_PROMPT)
                 .map(PlanExerciseView::name)
                 .collect(Collectors.joining(", "));
+    }
+
+    /**
+     * La riga di una seduta, o il test che la Home mostra al suo posto (13/11, {@link MarkedDates#THE_TEST}): un «lungo da 7 km»
+     * il giorno del «Test dei 5 km» non è una seconda corsa, e scritto per intero il modello li metteva uno accanto all'altro.
+     */
+    private void appendPlannedOrTest(StringBuilder text, PlannedSessionView session, LocalDate today,
+            Map<UUID, ScheduleText> contents, List<MarkedDates.Race> tests) {
+        java.util.Optional<MarkedDates.Race> test = MarkedDates.testOn(tests, session.plannedOn(), session.sport());
+        if (test.isEmpty()) {
+            appendPlannedLine(text, session, today, contents);
+            return;
+        }
+        text.append("- ").append(session.plannedOn().equals(today) ? "TODAY" : session.plannedOn())
+                .append(" (").append(session.plannedOn().getDayOfWeek().name().toLowerCase(Locale.ROOT)).append("): ")
+                .append(session.sport().name().toLowerCase(Locale.ROOT))
+                .append(session.isDone() ? ", ALREADY DONE" : "")
+                .append(String.format(Locale.ROOT, MarkedDates.THE_TEST, test.get().title()));
     }
 
     /**

@@ -56,9 +56,10 @@ public class PlannedSessionController {
      *
      * <p>Non e' una difesa dal carico - sono tre conteggi per pagina - ed e' il motivo per cui il
      * numero e' piccolo: un calendario sfogliabile all'infinito e' un calendario in cui ci si perde,
-     * e tornare a oggi diventa un problema da risolvere invece di un gesto.
+     * e tornare a oggi diventa un problema da risolvere invece di un gesto. Lo legge anche il ritorno al calendario dal foglio
+     * di una data ({@code AthleteEventController#calendarMonth}, 13/11).
      */
-    private static final int FURTHEST_MONTH = 12;
+    static final int FURTHEST_MONTH = 12;
 
     private final app.myono.service.AdaptedWeekService adaptedWeeks;
     /** Gli orari della settimana del foglio «Riorganizza»: i giorni e le ore, con cui si riorganizza (02/11). */
