@@ -61,7 +61,8 @@ class TheNewPlanReadsWhatTheAthleteWroteTest {
     private RedirectAttributesModelMap send(String words) {
         RedirectAttributesModelMap redirect = new RedirectAttributesModelMap();
         controller.save("IMPROVE_SPORT", null, "RUNNING", null, "settimane", "8", null, null, null, null, null, null,
-                (short) 4, null, null, null, null, null, List.of("STRENGTH"), "nuove", null, null, List.of("SATURDAY"),
+                (short) 4, null, null, null, null, null, List.of("STRENGTH"), "nuove", null, null,
+                List.of("", "MONDAY", "TUESDAY", "WEDNESDAY", "THURSDAY", "FRIDAY", "SUNDAY"),
                 words, Map.of("volte_STRENGTH", "2", "volte_RUNNING", "2"), Locale.ITALIAN, redirect);
         return redirect;
     }

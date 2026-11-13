@@ -546,6 +546,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-11-09 (2) — Uno sport sconosciuto carica come la corsa
 - 2026-11-13 (5) — «Non hai fatto questo allenamento» sotto «Oggi», prima delle carte, e un test segnato «non fatto» non chiede più il risultato
 - 2026-11-13 (25) — Via gli orari: un giorno è sì o no, lo dicono i giorni «no» del piano e un tocco in «Riorganizza» per quella settimana; «Stile di vita e orari» non c'è più
+- 2026-11-13 (26) — «Scegli i giorni in cui puoi allenarti»: il modulo del piano chiede i giorni sì, e i riposi sono quelli tolti
 
 ### Nutrizione, peso, check-up e salute
 
@@ -48648,3 +48649,28 @@ senza un piano), `TheProgrammeLandsOnTheCalendarTest` (lo scheletro sui giorni �
 PostgreSQL. Viste rosse togliendo una correzione alla volta: i giorni «no» dei piani nella settimana, il tocco che torna ai piani,
 le ore nel foglio, la carta verso gli orari, il messaggio senza un piano, l'istruzione fuori dall'impronta, la settimana dopo, il
 filtro su `trains`.
+
+## 2026-11-13 (26) — «Scegli i giorni in cui puoi allenarti»: il modulo del piano chiede i giorni sì, e i riposi sono quelli tolti
+
+Luca, 13/11, guardando «Nuovo piano» dopo che gli orari se n'erano andati: *«Io cambierei, anziché i giorni no, gli direi
+scegli i giorni in cui puoi allenarti»*. Dal 03/11 il modulo chiedeva «I giorni in cui non puoi allenarti»: si spuntava il
+riposo, cioè la domanda al contrario di quella che ci si fa organizzando la settimana.
+
+**Ora** il riquadro si chiama «Scegli i giorni in cui puoi allenarti», e i sette giorni partono tutti spuntati: chi non tocca
+niente ha il piano di prima, senza riposi obbligati. I riposi del piano sono i giorni tolti (`PlanBookController.daysOff`, che
+riceve i giorni spuntati nel campo `giorni`); il resto - la colonna dei giorni non disponibili, «Riorganizza la settimana» che li
+tiene di riposo, il riquadro delle parole che ne aggiunge - non cambia. La frase sotto dice «Le sedute del piano vanno solo nei
+giorni che scegli qui sopra».
+
+**Tutte le caselle tolte**: il modulo manda sempre anche un valore vuoto, quindi il server distingue «nessun giorno» da «campo
+assente», e risponde «Scegli almeno un giorno in cui puoi allenarti.» invece di creare un piano con le sedute su giorni che
+l'atleta ha appena detto di non avere. Senza il campo (una richiesta che non viene dal modulo) non c'è nessun riposo, come prima.
+
+**Fuori, di proposito**: meno giorni spuntati che allenamenti a settimana non è un rifiuto - il piano fa quello che faceva con
+troppi giorni «no». Una pagina aperta prima del rilascio manda ancora `off`, che il server non legge più: quel piano nasce senza
+i riposi spuntati, e si sistemano in «Riorganizza la settimana».
+
+Prove: `AMixedPlanIsReadFromTheFormTest` (i giorni non spuntati arrivano come riposi, una casella manomessa si ignora; nessun
+giorno spuntato rifiuta, senza il campo nessun riposo), `TheNewPlanReadsWhatTheAthleteWroteTest`, `ThePlansPagesRenderTest` (il
+titolo, le caselle spuntate in partenza, il valore vuoto), `AFormSendsWhatItsHandlerReadsTest` (il campo `giorni`). Viste rosse
+con la lettura di prima e senza il rifiuto.

@@ -384,12 +384,16 @@
             <!--/* I GIORNI IN CUI NON PUOI ALLENARTI, tornati il 03/11 (Luca: «rimetti selezione di giorni in cui non puoi
                  allenarti che non vengano messi nel piano»): dal 01/11 (F2b) li diceva solo la settimana di «Stile di vita e
                  orari». Dal 13/11 sono la regola (Luca: «le regole sui giorni in cui non mettere allenamenti li prende dalla
-                 fase di creazione allenamenti»): un giorno spuntato qui non ha sedute del piano, e «Riorganizza la settimana» lo
-                 tiene di riposo finché l'atleta non lo tocca per una settimana (WeekAvailabilityService). */-->
+                 fase di creazione allenamenti»): un giorno di riposo detto qui non ha sedute del piano, e «Riorganizza la settimana» lo
+                 tiene di riposo finché l'atleta non lo tocca per una settimana (WeekAvailabilityService).
+                 Dal 13/11 si spuntano i giorni in cui PUOI (Luca: «anziché i giorni no, gli direi scegli i giorni in cui puoi
+                 allenarti»), tutti spuntati in partenza: i riposi sono quelli tolti. Il valore vuoto arriva sempre, anche con
+                 tutte le caselle tolte, e il server lo dice invece di fare un piano senza giorni. */-->
             <fieldset class="programme-days-off">
-                <legend th:text="#{programme.days.heading}">Days you cannot train</legend>
+                <legend th:text="#{programme.days.heading}">Choose the days you can train</legend>
+                <input type="hidden" name="giorni" value="">
                 <label th:each="d : ${weekdays}" class="programme-pill">
-                    <input type="checkbox" name="off" th:value="${d.id()}" th:checked="${draft.isOff(d.id())}">
+                    <input type="checkbox" name="giorni" th:value="${d.id()}" th:checked="${!draft.isOff(d.id())}">
                     <span th:text="${d.label()}">Mon</span>
                 </label>
             </fieldset>

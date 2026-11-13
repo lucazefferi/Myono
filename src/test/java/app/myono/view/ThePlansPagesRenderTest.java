@@ -179,10 +179,13 @@ class ThePlansPagesRenderTest {
                 .contains("indipendente dal nome della gara")
                 .as("lo sport e la settimana valgono per ogni scopo: ogni piano scrive le sue sedute (03/10)")
                 .contains("data-plan-sport-part").contains("plan-week-part")
-                .as("i giorni in cui non puoi allenarti, di nuovo dal 03/11 (Luca: «rimetti selezione di giorni in cui non puoi"
-                        + " allenarti che non vengano messi nel piano»), in italiano")
-                .contains("I giorni in cui non puoi allenarti").contains("name=\"off\" value=\"MONDAY\"").contains(">lun<")
-                .contains("non vanno mai nei giorni che segni qui sopra").doesNotContain("Stile di vita e orari")
+                .as("i giorni in cui puoi allenarti, tutti spuntati in partenza (13/11, Luca: «anziché i giorni no, gli direi"
+                        + " scegli i giorni in cui puoi allenarti»), in italiano, e il valore vuoto che arriva sempre")
+                .contains("Scegli i giorni in cui puoi allenarti").doesNotContain("I giorni in cui non puoi allenarti")
+                .containsPattern("name=\"giorni\" value=\"MONDAY\" checked")
+                .containsPattern("name=\"giorni\" value=\"SUNDAY\" checked")
+                .contains("<input type=\"hidden\" name=\"giorni\" value=\"\">").contains(">lun<")
+                .contains("vanno solo nei giorni che scegli qui sopra").doesNotContain("Stile di vita e orari")
                 .as("il passo e la settimana piu' alta solo dove si corre, e lo decide lo script")
                 .contains("data-plan-running")
                 .contains("name=\"gara\" value=\"" + RACE + "\"")

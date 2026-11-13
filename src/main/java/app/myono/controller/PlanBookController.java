@@ -209,7 +209,7 @@ public class PlanBookController {
         model.addAttribute("disciplines", SportType.declarable());
         model.addAttribute("goals", RaceGoal.values());
         model.addAttribute("generatorOn", programme.isAvailable());
-        // I giorni in cui non puoi allenarti, tornati il 03/11: nella lingua della richiesta, non quella del server - con
+        // I giorni in cui puoi allenarti (dal 03/11 erano quelli in cui non puoi): nella lingua della richiesta, non quella del server - con
         // Locale.getDefault() uscivano «MON, TUE» su una pagina in italiano (verifica del 03/10).
         model.addAttribute("weekdays", WeekdayChoice.week(locale));
         model.addAttribute("weekAlreadyPlanned", !planned.thisWeek(user.id()).isEmpty());
@@ -257,7 +257,7 @@ public class PlanBookController {
             @RequestParam(required = false) String schede,
             @RequestParam(required = false) List<String> scheda,
             @RequestParam(required = false) String giorniDiFila,
-            @RequestParam(required = false) List<String> off,
+            @RequestParam(required = false) List<String> giorni,
             @RequestParam(required = false) String nota,
             @RequestParam Map<String, String> all,
             Locale locale, RedirectAttributes redirect) {
@@ -280,6 +280,9 @@ public class PlanBookController {
                 times.put(chosen, written);
             }
         }
+        // I giorni in cui puoi allenarti (13/11, Luca: «anziché i giorni no, gli direi scegli i giorni in cui puoi allenarti»):
+        // il piano tiene i riposi, cioè quelli non spuntati. La bozza li tiene così, e il modulo li rispunta al contrario.
+        Set<java.time.DayOfWeek> off = daysOff(giorni);
         // Tutto quello che torna nel modulo viaggia nella sessione: ogni campo tagliato alla sua misura.
         PlanDraft draft = new PlanDraft(shortField(scopo),
                 TextLimits.clip(titolo, TextLimits.TRAINING_PLAN_TITLE), shortField(disciplina),
@@ -288,8 +291,13 @@ public class PlanBookController {
                 TextLimits.clip(nomeGara, TextLimits.EVENT_TITLE), shortField(giornoGara),
                 shortField(goal), daysPerWeek, shortField(baselineKm), shortField(paceMin), shortField(paceSec), shortField(start), others,
                 Map.copyOf(times), shortField(schede), cards.stream().map(UUID::toString).toList(), shortField(giorniDiFila),
-                off == null ? List.of() : off.stream().limit(7).map(PlanBookController::shortField).toList(),
+                off.stream().sorted().map(java.time.DayOfWeek::name).toList(),
                 TextLimits.clip(nota, TextLimits.PLAN_NOTE));
+        // Nessun giorno spuntato: un piano senza un giorno per allenarsi non è un piano, e senza questa riga nasceva con le
+        // sedute buttate su giorni che l'atleta ha appena detto di non avere.
+        if (off.size() == java.time.DayOfWeek.values().length) {
+            return refused("trainingPlan.error.noDays", draft, redirect);
+        }
 
         if (!rateLimiter.tryConsumeFor(userId, "events", eventsPerHour, Duration.ofHours(1))) {
             return refused("event.error.tooFast", draft, redirect);
@@ -338,7 +346,7 @@ public class PlanBookController {
                 ? new app.myono.service.PlanNoteReader.Read(app.myono.dto.PlanWishes.NONE, null)
                 : noteReader.read(userId, planSports, draft.note());
         java.util.Set<java.time.DayOfWeek> allOff = java.util.EnumSet.noneOf(java.time.DayOfWeek.class);
-        allOff.addAll(daysOff(off));
+        allOff.addAll(off);
         allOff.addAll(note.wishes().off());
         PlanBookService.Request request = new PlanBookService.Request(
                 purposes, titolo, discipline,
@@ -713,20 +721,22 @@ public class PlanBookController {
     }
 
     /**
-     * I giorni spuntati in «I giorni in cui non puoi allenarti», quelli che si riconoscono (tornati il 03/11; fino al 01/11 stava in
-     * ProgrammeController). Un valore manomesso si ignora: una casella sbagliata non ferma il piano.
+     * I giorni di riposo, dai giorni spuntati in «Scegli i giorni in cui puoi allenarti» (dal 13/11; dal 03/11 il modulo
+     * chiedeva il contrario, «I giorni in cui non puoi allenarti»): quelli della settimana che non sono spuntati. Il modulo
+     * manda sempre anche un valore vuoto, che c'è con tutte le caselle tolte; senza il campo (una richiesta che non viene
+     * dal modulo) non c'è nessun riposo. Un valore manomesso si ignora: una casella sbagliata non ferma il piano.
      */
-    static Set<java.time.DayOfWeek> daysOff(List<String> off) {
-        if (off == null) {
+    static Set<java.time.DayOfWeek> daysOff(List<String> on) {
+        if (on == null) {
             return Set.of();
         }
-        Set<java.time.DayOfWeek> days = java.util.EnumSet.noneOf(java.time.DayOfWeek.class);
-        for (String one : off) {
+        Set<java.time.DayOfWeek> days = java.util.EnumSet.allOf(java.time.DayOfWeek.class);
+        for (String one : on) {
             if (one == null || one.isBlank()) {
                 continue;
             }
             try {
-                days.add(java.time.DayOfWeek.valueOf(one.trim().toUpperCase(Locale.ROOT)));
+                days.remove(java.time.DayOfWeek.valueOf(one.trim().toUpperCase(Locale.ROOT)));
             } catch (IllegalArgumentException notADay) {
                 // ignorato
             }
@@ -869,7 +879,7 @@ public class PlanBookController {
                     daysPerWeek, baselineKm, paceMin, paceSec, start, others, times, gymSource, cards, alike, off, words);
         }
 
-        /** Se il giorno ({@code MONDAY}...) è fra quelli in cui l'atleta non può allenarsi: com'era spuntato. */
+        /** Se il giorno ({@code MONDAY}...) è un riposo, cioè non spuntato in «Scegli i giorni in cui puoi allenarti». */
         public boolean isOff(String day) {
             return off != null && off.contains(day);
         }
