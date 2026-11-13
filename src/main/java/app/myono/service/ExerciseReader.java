@@ -278,8 +278,7 @@ public class ExerciseReader {
                     .call()
                     .chatResponse();
             budget.recordSpend(reservation.callId(), response);
-            String reply = response == null || response.getResult() == null
-                    ? null : response.getResult().getOutput().getText();
+            String reply = ModelReply.textOrNull(response);
             return parse(reply, unknown);
         } catch (RuntimeException e) {
             log.warn("Reading exercise loads failed for user {}: {}", userId, e.toString());

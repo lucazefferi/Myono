@@ -157,12 +157,13 @@ public class SecondCheck {
                     .call()
                     .chatResponse();
             budget.recordSpend(callId, response);
-            String answer = response.getResult().getOutput().getText();
+            String answer = ModelReply.text(response);
             CoachTopicPolicy.Crossing verdict = verdictIn(answer);
             if (verdict == CoachTopicPolicy.Crossing.UNCHECKED) {
                 // Perché non c'era un verdetto, senza il testo: il motivo della fine e quanto era lunga. Il 06/10 il
                 // registro diceva solo UNCHECKED, e la causa si è dovuta indovinare.
-                var metadata = response.getResult().getMetadata();
+                var result = response.getResult();
+                var metadata = result == null ? null : result.getMetadata();
                 log.warn("Second check on {} gave no verdict: finish {}, {} characters", surface,
                         metadata == null ? null : metadata.getFinishReason(), answer == null ? 0 : answer.length());
             }

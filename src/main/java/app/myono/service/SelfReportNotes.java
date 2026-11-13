@@ -189,8 +189,7 @@ public class SelfReportNotes {
                     .call()
                     .chatResponse();
             budget.recordSpend(callId, response);
-            String note = response == null || response.getResult() == null
-                    ? null : response.getResult().getOutput().getText();
+            String note = ModelReply.textOrNull(response);
 
             if (note == null || note.isBlank() || note.strip().equals("NOTHING")) {
                 log.debug("Nothing worth keeping in the {} of user {}", where, userId);

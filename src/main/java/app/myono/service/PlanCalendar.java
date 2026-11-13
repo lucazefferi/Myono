@@ -1232,8 +1232,9 @@ public class PlanCalendar {
                 words.add(arg);
             }
         }
-        String note = messages.getMessage("planWorkout." + workout.messageSuffix(), words.toArray(),
-                workout.messageSuffix(), locale);
+        // Con un default Spring non risponde null; requireNonNullElse lo dice anche a chi legge il tipo (13/11, SpotBugs).
+        String note = java.util.Objects.requireNonNullElse(messages.getMessage("planWorkout." + workout.messageSuffix(),
+                words.toArray(), workout.messageSuffix(), locale), workout.messageSuffix());
         return note.length() > MOST_NOTE ? note.substring(0, MOST_NOTE - 1) + "…" : note;
     }
 

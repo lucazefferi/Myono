@@ -206,9 +206,8 @@ public class GymPlanFromCatalog {
                     .user(text.toString())
                     .call()
                     .chatResponse();
-            var usage = response.getMetadata() == null ? null : response.getMetadata().getUsage();
             budget.recordSpend(reservation.callId(), response);
-            reply = response.getResult().getOutput().getText();
+            reply = ModelReply.text(response);
         } catch (RuntimeException e) {
             log.warn("Choosing the gym exercises failed for user {}: {}", userId, e.toString());
             return List.of();

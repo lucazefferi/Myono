@@ -85,10 +85,15 @@ public record DisciplineMix(List<Part> parts) {
         List<Part> parts = new ArrayList<>();
         Set<SportType> seen = EnumSet.noneOf(SportType.class);
         for (String name : sports == null ? List.<String>of() : sports) {
+            if (name == null) {
+                // Un nome mancante si dice, non si prende come NullPointerException (13/11, SpotBugs): un catch così
+                // avrebbe nascosto anche un errore vero.
+                return null;
+            }
             SportType sport;
             try {
                 sport = SportType.valueOf(name);
-            } catch (IllegalArgumentException | NullPointerException unknown) {
+            } catch (IllegalArgumentException unknown) {
                 return null;
             }
             if (!MIXABLE.contains(sport) || !seen.add(sport)) {

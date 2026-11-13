@@ -702,7 +702,8 @@ public class CoachNudges {
     /** Il nome di una disciplina nella frase: minuscolo, come si dice in mezzo a una frase («un allenamento di corsa»). */
     private String sportWord(app.myono.model.SportType sport, Locale locale) {
         String key = "sport." + sport.name().toLowerCase(Locale.ROOT);
-        return messages.getMessage(key, null, key, locale).toLowerCase(locale);
+        // Con un default Spring non risponde null; requireNonNullElse lo dice anche a chi legge il tipo (13/11, SpotBugs).
+        return java.util.Objects.requireNonNullElse(messages.getMessage(key, null, key, locale), key).toLowerCase(locale);
     }
 
     private String say(String key, Locale locale, Object... args) {

@@ -151,10 +151,8 @@ public class DietVisionService {
                     .call()
                     .chatResponse();
 
-            var usage = response.getMetadata() == null ? null : response.getMetadata().getUsage();
-
             budget.recordSpend(callId, response);
-            reply = response.getResult().getOutput().getText();
+            reply = ModelReply.text(response);
 
         } catch (RuntimeException e) {
             log.warn("Reading a diet sheet failed for user {}: {}", userId, e.toString());

@@ -181,7 +181,7 @@ public class SafeRewrite {
                     .call()
                     .chatResponse();
             budget.recordSpend(callId, response);
-            return response.getResult().getOutput().getText();
+            return ModelReply.text(response);
         } catch (RuntimeException failed) {
             log.warn("Rewrite on {} failed, answer withheld: {}", surface, failed.toString());
             return null;

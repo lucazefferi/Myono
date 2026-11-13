@@ -146,10 +146,8 @@ public class GoalTextReader {
                     .call()
                     .chatResponse();
 
-            var usage = response.getMetadata() == null ? null : response.getMetadata().getUsage();
-
             budget.recordSpend(callId, response);
-            reply = response.getResult().getOutput().getText();
+            reply = ModelReply.text(response);
 
         } catch (RuntimeException e) {
             log.warn("Reading the goal text failed for user {}: {}", userId, e.toString());

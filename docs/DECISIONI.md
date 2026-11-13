@@ -1028,6 +1028,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-11-13 (4) — SpotBugs, la sicurezza: 22 query su 31 diventano una costante, e le liste di id un array; 9 restano costruite, con i dati sempre come segnaposto
 - 2026-11-13 (9) — SpotBugs, il resto della sicurezza: sei corrette e un rimando rinforzato; le altre false, lasciate com'erano
 - 2026-11-13 (10) — SpotBugs, i record condivisi: chi esce dalla richiesta tiene una copia delle sue collezioni
+- 2026-11-13 (12) — SpotBugs, i null: le risposte del modello lette in un posto solo, e niente più NullPointerException presi
 
 ### Dalla specifica (agosto): le deviazioni e le decisioni di allora
 
@@ -47994,3 +47995,35 @@ registrati e gli obiettivi di calorie e macro restano: sono dell'atleta, non del
 
 Provato: `AnEatingPlanCanBeDeletedTest` (la carta resa con il modulo e la conferma, il controller vero che toglie il piano
 dell'atleta della sessione), vista rossa senza il modulo e senza l'indirizzo.
+
+## 2026-11-13 (12) — SpotBugs, i null: le risposte del modello lette in un posto solo, e niente più NullPointerException presi
+
+Il quarto lotto di SpotBugs (Luca: *«vai avanti con i null»*): 44 `NP_NULL_ON_SOME_PATH_FROM_RETURN_VALUE`, e
+undici della stessa famiglia. Nessuno era un errore che si vedeva; quasi tutti erano un comportamento giusto per caso.
+
+**Le risposte del modello (22, più 11 letture morte).** Ventidue superfici leggevano
+`response.getResult().getOutput().getText()`, e per Spring AI `getResult()` può essere nullo. Una risposta vuota
+diventava un `NullPointerException`, che il `catch (RuntimeException)` di ogni superficie trasformava già in «il
+servizio non risponde»: giusto, ma con un errore senza nome nel registro. Ora le legge un posto solo, `ModelReply`:
+`text` solleva `ModelReply.EmptyReply` (un `IllegalStateException`, quindi lo stesso `catch` e la stessa frase
+all'atleta), `textOrNull` per le quattro superfici che già trattavano una risposta vuota come «niente da dire», `output`
+per gli strumenti. In undici di quelle superfici c'era anche una riga `var usage = response.getMetadata() …` che nessuno
+leggeva: codice morto, tolto.
+
+**Gli altri.** L'id di una seduta in programma si confronta con `Objects.equals` (quattro punti; una seduta letta dal
+database l'id ce l'ha sempre, ma così non dipende da questo); due frasi del dizionario con un default passano da
+`requireNonNullElse`; due letture fatte due volte (`getText`, `getToolContext`) una volta sola; il conto degli
+esercizi delle schede sulla Home (`exerciseCount`) e `SingletonSupplier.obtain()` al posto di `get()`.
+
+**I due `catch` di `NullPointerException`** (`DisciplineMix.fromForm`, `CoachOperations.ratePain`) prendevano il NPE
+di `valueOf(null)`, cioè un nome mancante: un `catch` così avrebbe nascosto anche un errore vero del blocco. Ora il nome
+mancante si controlla prima, e si prende solo l'eccezione prevista.
+
+**Lasciati com'erano**, con il criterio del lotto della sicurezza (*«Correggi tutte quelle che vale la pena
+correggere che sono errori»*): sei controlli di null su un valore che oggi non è mai nullo, l'annotazione `@Nullable`
+del risolutore della lingua, il `Boolean` a tre valori di `WeightEvidence.directionOf`, voluto e scritto.
+
+**Prova.** `AnEmptyModelReplySaysSoTest` (una risposta senza risultato è `EmptyReply`; rossa senza i controlli). Per i
+due `catch` (`AMixedPlanFormRefusesWhatItCannotReadTest`, e in `CoachOperationsTest` una proposta del dolore salvata
+senza il lato) le prove sono verdi anche sul codice di prima, apposta: il comportamento non cambia, cambia il modo, e
+le prove lo tengono fermo. Il rapporto va da 522 a 473.
