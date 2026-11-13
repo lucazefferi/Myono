@@ -199,6 +199,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-11-13 (6) — Il buongiorno e la buonanotte a paragrafi, uno per giorno, con una riga vuota in mezzo
 - 2026-11-13 (8) — I riquadri della Home leggono la scheda di oggi e di domani come la chat (DA-FARE §58); il §56 è chiuso
 - 2026-11-13 (13) — Il giorno di un test il modello vede il test, come la Home; e un test aperto dal calendario del mese torna al calendario
+- 2026-11-13 (14) — Un test spostato sul giorno di una seduta della sua disciplina ne prende il posto; e sotto ogni «sì» della chat la settimana e «Riorganizza»
 
 ### Allenamenti, schede, programmi, calendario e percorso dell'atleta
 
@@ -48447,3 +48448,38 @@ diceva «only the ones marked NOT DONE YET are still ahead» senza nessuna riga 
 annullato, si diceva ancora «il test», mentre la Home non la mostra; e la riga di un test di forza perdeva l'ora e la scheda.
 Ora il test ha l'ora e lo stato come ogni riga, una saltata resta la riga che era, e una seduta con la sua scheda resta intera
 con il test detto sotto (`THE_TEST`: «only a schedule attached to it, if there is one, is the test's own»).
+
+## 2026-11-13 (14) — Un test spostato sul giorno di una seduta della sua disciplina ne prende il posto; e sotto ogni «sì» della chat la settimana e «Riorganizza»
+
+Luca, 13/11, dopo il «lungo da 7 km» del giorno del test (2026-11-13 (13)): *«Un test spostato nel giorno in cui c'è già una
+seduta della stessa disciplina deve sostituirla e eliminare quella seduta se non viene automaticamente spostata. Tutto deve
+essere anche fattibile in chat e quando un utente approva una modifica deve fornirgli il link alla sezione della settimana e
+quello a riorganizzazione così vede utente e nel caso modifica»*.
+
+**Cosa si fa.** Quando la data di un test cambia giorno (`AthleteEventService.change`, la strada del foglio «Correggi la data»
+e della chat):
+- la sua seduta va con lui: la prima da fare della sua disciplina nel giorno di prima, quella che la Home mostrava come il test;
+- nel giorno nuovo le sedute da fare della stessa disciplina si tolgono (`takeTheDay`): il test è la seduta di quel giorno. Un
+  test senza disciplina toglie ogni seduta da fare del giorno, come la Home le nasconde.
+
+Lo stesso quando è la seduta del test a spostarsi e il test la segue (`testsFollow`: trascinamento, «Inizia», «Ho deciso di farlo
+un altro giorno»). Restano le sedute fatte e saltate, che sono storia, e quelle spostate nello stesso gesto: la frase «se non viene
+automaticamente spostata» è questa, una seduta che la riorganizzazione o l'atleta portano altrove nello stesso momento non si
+tocca.
+
+**In chat** la domanda prima del «sì» lo dice: *«Il test prende il posto della seduta di corsa di sabato 14 novembre, che si toglie
+dal calendario»* (`AthleteEventService.wouldReplace`, la stessa regola dello spostamento). **Sotto ogni «sì» che cambia il
+calendario** - una data segnata, cambiata o tolta, i test sostituiti, una seduta spostata, tolta, aggiunta, alleggerita, riaperta o
+cambiata, un piano messo in pausa, ripreso o chiuso - la risposta porta due collegamenti: «La settimana» (la carta della Home,
+`/dashboard#sezione-programma`) e «Riorganizza la settimana» (il foglio, lo stesso del bottone della carta). Sono `AppSection`
+(`THIS_WEEK`, `REPLAN`): indirizzi del server, mai del modello. Un «sì» che non tocca il calendario, come il peso, non li porta.
+
+**Cosa non si fa.** Il foglio «Correggi la data» toglie la seduta senza dirlo prima: la conferma della data è quella di sempre, e
+la seduta tolta si vede nella settimana. Se serve una frase anche lì, è un passo dopo. Le sedute già scritte due volte nello stesso
+giorno prima di oggi (il sabato del 14/11) non si sistemano da sole: lo fa il prossimo spostamento, e intanto il modello vede il
+test (2026-11-13 (13)).
+
+Provato: `ATestTakesItsDaysPlaceIT` sul database vero (la data spostata porta la sua seduta e toglie la corsa del giorno nuovo, la
+palestra resta; la seduta trascinata porta il test e lo stesso; `wouldReplace` nomina prima la corsa che se ne va), vista rossa
+senza la sostituzione; `CoachActionTurnsTest.aChangeToTheWeekLinksTheWeek` (ogni «sì» al calendario porta i due collegamenti, il
+peso no), vista rossa senza.

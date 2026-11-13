@@ -405,20 +405,23 @@ public class CoachActionTurns {
             // Una data segnata o cambiata (04/11): sotto «Fatto» il bottone che apre il suo foglio, con ogni campo da
             // correggere; una tolta porta a «Gare, eventi e obiettivi».
             case "event_created", "event_changed" -> new ResolvedAction(message(userId, "event_created".equals(action)
-                    ? "chat.action.eventCreated" : "chat.action.eventChanged"), List.of(),
+                    ? "chat.action.eventCreated" : "chat.action.eventChanged"), THE_WEEK,
                     result.get("eventId") instanceof UUID id ? id : null);
             case "event_removed" -> new ResolvedAction(
-                    message(userId, "chat.action.eventRemoved"), List.of(AppSection.DATES));
+                    message(userId, "chat.action.eventRemoved"), withTheWeek(AppSection.DATES));
             // Dei test sostituiti con le sedute normali (07/11): il calendario, dove si vedono.
             case "tests_replaced" -> new ResolvedAction(
-                    message(userId, "chat.action.testsReplaced"), List.of(AppSection.SCHEDULED));
+                    message(userId, "chat.action.testsReplaced"), withTheWeek(AppSection.SCHEDULED));
             case "session_reopened" -> new ResolvedAction(
-                    message(userId, "chat.action.sessionReopened"), List.of(AppSection.SCHEDULED));
+                    message(userId, "chat.action.sessionReopened"), withTheWeek(AppSection.SCHEDULED));
             case "session_updated" -> new ResolvedAction(
-                    message(userId, "chat.action.sessionUpdated"), List.of(AppSection.SCHEDULED));
-            case "plan_pause" -> new ResolvedAction(message(userId, "chat.action.planPaused"), List.of());
-            case "plan_resume" -> new ResolvedAction(message(userId, "chat.action.planResumed"), List.of());
-            case "plan_close" -> new ResolvedAction(message(userId, "chat.action.planClosed"), List.of());
+                    message(userId, "chat.action.sessionUpdated"), withTheWeek(AppSection.SCHEDULED));
+            // Le sedute spostate, tolte, aggiunte o alleggerite (13/11): «Fatto», e la settimana dove vederle.
+            case "session_moved", "session_cancelled", "session_added", "load_changed" -> new ResolvedAction(
+                    message(userId, "chat.action.applied"), THE_WEEK);
+            case "plan_pause" -> new ResolvedAction(message(userId, "chat.action.planPaused"), THE_WEEK);
+            case "plan_resume" -> new ResolvedAction(message(userId, "chat.action.planResumed"), THE_WEEK);
+            case "plan_close" -> new ResolvedAction(message(userId, "chat.action.planClosed"), THE_WEEK);
             case "manual_workout_saved" -> new ResolvedAction(
                     message(userId, "chat.action.manualWorkoutSaved"), List.of(AppSection.HISTORY));
             case "exercise_added", "exercise_replaced", "exercise_removed" -> new ResolvedAction(
@@ -426,6 +429,18 @@ public class CoachActionTurns {
             default -> new ResolvedAction(
                     message(userId, "chat.action.applied"), List.of());
         };
+    }
+
+    /**
+     * Sotto ogni «sì» che cambia il calendario, la settimana della Home e «Riorganizza la settimana» (13/11, Luca: «quando un
+     * utente approva una modifica deve fornirgli il link alla sezione della settimana e quello a riorganizzazione così vede
+     * utente e nel caso modifica»).
+     */
+    private static final List<AppSection> THE_WEEK = List.of(AppSection.THIS_WEEK, AppSection.REPLAN);
+
+    /** Una pagina della risposta, e poi la settimana e «Riorganizza». */
+    private static List<AppSection> withTheWeek(AppSection first) {
+        return List.of(first, AppSection.THIS_WEEK, AppSection.REPLAN);
     }
 
     private String message(UUID userId, String key, Object... arguments) {

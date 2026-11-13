@@ -366,7 +366,12 @@ public class AthleteEventService {
             }
             String name = trimmed(title, TextLimits.EVENT_TITLE);
             String extra = note == null || note.isBlank() ? null : trimmed(note, TextLimits.EVENT_NOTE);
+            LocalDate before = event.getEventOn();
             event.correct(when, kind, name, extra, kept);
+            // Un test spostato su un altro giorno porta con sé la sua seduta e prende il posto di quelle del giorno nuovo.
+            if (kind == EventKind.TEST && !when.equals(before)) {
+                moveTheTestSession(userId, kept, before, when);
+            }
             event.planTiming(startsAt, minutesWithin(expectedMinutes));
                 dashboard.invalidate(userId);
             return Change.CHANGED;
@@ -663,11 +668,82 @@ public class AthleteEventService {
             for (AthleteEvent test : events.findByUserIdAndEventOnBetweenOrderByEventOnAsc(userId, one.from(), one.from())) {
                 if (test.getKind() == EventKind.TEST && test.getSport() == one.sport() && done.add(test.getId())) {
                     test.correct(one.to(), test.getKind(), test.getTitle(), test.getNote(), test.getSport());
+                    // E prende il posto delle sedute della sua disciplina del giorno nuovo, tranne quelle spostate nello
+                    // stesso gesto: quelle le ha messe lì l'atleta, o la riorganizzazione (13/11).
+                    takeTheDay(userId, test.getSport(), one.to(),
+                            moves.stream().map(PlannedSessionService.Moved::id).collect(java.util.stream.Collectors.toSet()));
                     moved++;
                     break;
                 }
             }
         }
+        if (moved > 0) {
+            dashboard.invalidate(userId);
+        }
         return moved;
+    }
+
+    /**
+     * La seduta di un test spostato va con lui: la prima da fare della sua disciplina nel giorno di prima, quella che la Home
+     * mostra come il test (DayPlan#testSessionOf); e nel giorno nuovo il test prende il posto delle altre ({@link #takeTheDay}).
+     */
+    private void moveTheTestSession(UUID userId, SportType sport, LocalDate from, LocalDate to) {
+        if (sessions == null) {
+            return;
+        }
+        PlannedSession own = ownSession(userId, sport, from);
+        if (own != null) {
+            own.moveTo(to);
+        }
+        takeTheDay(userId, sport, to, own == null ? Set.of() : Set.of(own.getId()));
+    }
+
+    /** La seduta di un test nel suo giorno: la prima da fare della sua disciplina, come sulla Home (DayPlan#testSessionOf). */
+    private PlannedSession ownSession(UUID userId, SportType sport, LocalDate day) {
+        return sessions.between(userId, day, day).stream().filter(session -> isOpenOf(session, sport)).findFirst()
+                .orElse(null);
+    }
+
+    /**
+     * Le sedute che un test spostato da {@code from} a {@code to} toglierebbe ({@link #takeTheDay}): per dirlo nella domanda
+     * della chat prima del «sì» (13/11), e non scoprirlo dopo. Le stesse che toglie lo spostamento, con la stessa regola.
+     */
+    @Transactional(readOnly = true)
+    public List<PlannedSession> wouldReplace(UUID userId, SportType sport, LocalDate from, LocalDate to) {
+        if (sessions == null || from == null || to == null || from.equals(to)) {
+            return List.of();
+        }
+        PlannedSession own = ownSession(userId, sport, from);
+        return sessions.between(userId, to, to).stream()
+                .filter(session -> isOpenOf(session, sport) && (own == null || !own.getId().equals(session.getId())))
+                .toList();
+    }
+
+    /**
+     * Un test spostato sul giorno di una seduta della sua disciplina ne prende il posto (13/11, Luca: <i>«Un test spostato nel
+     * giorno in cui c'è già una seduta della stessa disciplina deve sostituirla e eliminare quella seduta se non viene
+     * automaticamente spostata»</i>): le sedute da fare della sua disciplina in quel giorno si tolgono - il test è la seduta di
+     * quel giorno, e la Home le nascondeva già dietro alla sua carta (DayPlan#withoutTests), mentre il modello le leggeva
+     * (il «lungo da 7 km» il giorno del «Test dei 5 km»). Un test senza disciplina, ogni seduta del giorno, come sulla Home.
+     * Le fatte e le saltate restano: sono storia. Restano anche quelle in {@code keep}: la seduta del test, e quelle spostate
+     * nello stesso gesto.
+     *
+     * @return quante ne ha tolte
+     */
+    private int takeTheDay(UUID userId, SportType sport, LocalDate day, Set<UUID> keep) {
+        if (sessions == null) {
+            return 0;
+        }
+        List<PlannedSession> replaced = sessions.between(userId, day, day).stream()
+                .filter(session -> isOpenOf(session, sport) && !keep.contains(session.getId())).toList();
+        if (!replaced.isEmpty()) {
+            sessions.deleteAll(replaced);
+        }
+        return replaced.size();
+    }
+
+    /** Una seduta ancora da fare della disciplina di un test: di qualunque, per un test senza. */
+    private static boolean isOpenOf(PlannedSession session, SportType sport) {
+        return session.getStatus() == app.myono.model.PlannedStatus.PLANNED && (sport == null || sport == session.getSport());
     }
 }
