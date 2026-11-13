@@ -47,7 +47,8 @@ class TheCoachReadsTheScheduleOfTodayTest {
     private final SessionLoads loads = mock(SessionLoads.class);
     private final ExerciseTrends trends = mock(ExerciseTrends.class);
     private final WorkoutSessionRepository sessions = mock(WorkoutSessionRepository.class);
-    private final ScheduledSessions scheduled = new ScheduledSessions(planned, plans, loads, trends, sessions);
+    private final app.myono.repository.TrainingPlanRepository planRows = mock(app.myono.repository.TrainingPlanRepository.class);
+    private final ScheduledSessions scheduled = new ScheduledSessions(planned, plans, loads, trends, sessions, planRows);
 
     private static PlannedSession session(SportType sport, SessionKind kind, LocalDate day, UUID plan) {
         PlannedSession session = new PlannedSession(ATHLETE);
@@ -100,5 +101,28 @@ class TheCoachReadsTheScheduleOfTodayTest {
         assertThat(scheduled.schedule(ATHLETE, old, ROME)).get()
                 .satisfies(found -> assertThat(found).containsEntry("name", "La mia vecchia scheda"));
         assertThat(scheduled.schedule(ATHLETE, UUID.randomUUID(), ROME)).isEmpty();
+    }
+
+    /**
+     * L'impronta per i riquadri della Home (13/11, DA-FARE §58): vuota senza sedute, e cambia quando la scheda di oggi è stata
+     * modificata, senza leggere il blocco intero.
+     */
+    @Test
+    @DisplayName("l'impronta: vuota senza sedute, diversa quando la scheda di oggi è stata modificata")
+    void theFingerprintFollowsTheSchedule() {
+        when(planned.between(ATHLETE, TODAY, TODAY.plusDays(1))).thenReturn(List.of());
+        assertThat(scheduled.fingerprint(ATHLETE, TODAY)).isEmpty();
+
+        UUID plan = UUID.randomUUID();
+        when(planned.between(ATHLETE, TODAY, TODAY.plusDays(1))).thenReturn(List.of(
+                session(SportType.STRENGTH, SessionKind.STRENGTH, TODAY, plan)));
+        app.myono.model.TrainingPlan row = mock(app.myono.model.TrainingPlan.class);
+        when(row.getId()).thenReturn(plan);
+        when(row.getUpdatedAt()).thenReturn(java.time.Instant.parse("2026-10-31T08:00:00Z"));
+        when(planRows.findByUserIdAndIdIn(eq(ATHLETE), anyCollection())).thenReturn(List.of(row));
+        String before = scheduled.fingerprint(ATHLETE, TODAY);
+        when(row.getUpdatedAt()).thenReturn(java.time.Instant.parse("2026-10-31T09:30:00Z"));
+        assertThat(scheduled.fingerprint(ATHLETE, TODAY)).isNotEmpty().isNotEqualTo(before);
+        verify(plans, never()).find(any(), any());
     }
 }
