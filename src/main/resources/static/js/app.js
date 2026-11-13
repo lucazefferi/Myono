@@ -9856,6 +9856,25 @@ document.addEventListener('toggle', function (event) {
     var caselle = document.getElementById('macro-oggi');
     if (caselle) caselle.scrollIntoView({ block: 'start', behavior: 'instant' });
     campo.focus({ preventScroll: true });
+    sopraFino = Date.now() + 1500;
+    sopraLaTastiera();
+  }
+
+  /*
+   * E LA CASELLA SOPRA LA TASTIERA (13/11, Luca con due catture dall'iPhone: «il comando rapido di inserimento pasto apre la
+   * foto a dx invece deve aprire la schermata a sx»). Le caselle andavano in cima e il fuoco non scorreva (preventScroll): la
+   * tastiera, aprendosi, copriva la riga del pasto. Mentre la tastiera si apre (la vista visibile si accorcia) la riga - la foto,
+   * la casella, la freccia - sale appena sopra di lei; le caselle in cima restano quanto ci stanno. Solo se la riga è coperta:
+   * su un telefono alto non si muove niente.
+   */
+  var sopraFino = 0;
+  function sopraLaTastiera() {
+    var campo = casella();
+    if (!campo || document.activeElement !== campo || !window.visualViewport) return;
+    var riga = campo.closest('.meal-row-fields') || campo;
+    var vista = window.visualViewport;
+    var coperta = riga.getBoundingClientRect().bottom - (vista.offsetTop + vista.height - 12);
+    if (coperta > 0) window.scrollBy({ top: coperta, left: 0, behavior: 'instant' });
   }
 
   function chiudiLaBarra() {
@@ -9919,9 +9938,11 @@ document.addEventListener('toggle', function (event) {
   /*
    * Mandato il pasto dalla piega della Home (Luca, 08/11 e 09/11, con il video e lo screenshot della carta intera). Mentre stima,
    * la vista resta quella di «Pasto»: all'invio la tastiera si chiude - su iPhone la pagina restava scorsa dove l'aveva portata
-   * la tastiera - e i numeri tornano in cima. Appena la stima arriva, la piega del pasto si chiude e la pagina sale alla carta
-   * intera, «Alimentazione» in testa con i numeri nuovi e i due comandi: «appena finisce di stimarlo deve chiudersi tutto e
-   * riportarmi alla schermata come nello screenshot». Un rifiuto non scambia la carta: la frase resta nella piega, aperta.
+   * la tastiera - e i numeri tornano in cima. Appena la stima arriva, la piega del pasto si chiude e la vista RESTA FERMA sui
+   * numeri, che cambiano sul posto (13/11, Luca: «A fine upload del pasto la pagina si ricarica e fa uno scatto con scorrimento
+   * della schermata. No!»): fino al 13/11 la pagina saliva alla carta intera, 245 punti con lo scorrimento morbido, misurati nel
+   * banco, e sopra alla carta ridisegnata sembrava una pagina che si ricarica. Le caselle stanno dove stavano prima dello
+   * scambio, al punto. Un rifiuto non scambia la carta: la frase resta nella piega, aperta.
    */
   var inquadraFino = 0;
   var allaCarta = false;
@@ -9945,6 +9966,7 @@ document.addEventListener('toggle', function (event) {
   if (window.visualViewport) {
     window.visualViewport.addEventListener('resize', function () {
       if (Date.now() < inquadraFino) inquadra();
+      else if (Date.now() < sopraFino) sopraLaTastiera();
     });
   }
 
@@ -9962,6 +9984,7 @@ document.addEventListener('toggle', function (event) {
   }
 
   var fermaFinoA = false;
+  var caselleA = null;
   document.addEventListener('htmx:beforeSwap', function (event) {
     var dettagli = event.detail || {};
     var vecchia = dettagli.target;
@@ -9974,6 +9997,8 @@ document.addEventListener('toggle', function (event) {
     fermaFinoA = true;
     var pasto = dalPasto(dettagli.requestConfig && dettagli.requestConfig.elt);
     allaCarta = pasto;
+    var caselle = pasto ? document.getElementById('macro-oggi') : null;
+    caselleA = caselle ? caselle.getBoundingClientRect().top : null;
     var aperte = Array.prototype.map.call(vecchia.querySelectorAll('details[open]'), chiave)
       .filter(function (k) { return !!k && !(pasto && k === '#pasto'); });
     if (!aperte.length) return;
@@ -10001,8 +10026,13 @@ document.addEventListener('toggle', function (event) {
     if (!nuova || nuova.id !== 'nutrition' || !allaCarta) return;
     allaCarta = false;
     inquadraFino = 0;
-    var piano = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    nuova.scrollIntoView({ block: 'start', behavior: piano ? 'instant' : 'smooth' });
+    // Le caselle nuove dove stavano le vecchie: nessuno scorrimento che si veda.
+    var caselle = document.getElementById('macro-oggi');
+    if (caselle && caselleA !== null) {
+      var spostate = caselle.getBoundingClientRect().top - caselleA;
+      if (spostate) window.scrollBy({ top: spostate, left: 0, behavior: 'instant' });
+    }
+    caselleA = null;
   });
 })();
 
