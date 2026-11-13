@@ -963,6 +963,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-11-06 (29) — Nell'app su iPhone, dal bordo sinistro verso destra si torna indietro
 - 2026-11-07 (32) — Dopo la lettura di Salute all'apertura la Home si ridisegna da sola; la lettura ad app chiusa resta a Luca, Garmin diretto è scartato
 - 2026-11-09 (9) — Il telefono sempre in verticale, il tablet gira con il dispositivo: l'app Android e iPhone e la webapp installata
+- 2026-11-13 (5) — Nell'app nativa «Mantieni l'accesso» parte spuntato; la password salvata aspetta il collegamento app-sito
 
 ### Sicurezza, dati e produzione
 
@@ -47548,3 +47549,24 @@ qui sul jar costruito e sull'immagine di base; il `docker build` completo non si
 build non raggiunge Central da questo ambiente), lo fa Railway al deploy. La revisione indipendente ha avviato il jar
 nell'immagine nuova con l'`ENTRYPOINT` vero e il profilo `prod`: Java 21.0.13, Tomcat 11.0.27, fermo solo all'indirizzo
 del database che lì non c'è; e ha confrontato i valori di default del connettore di Tomcat fra le due versioni: uguali.
+
+## 2026-11-13 (5) — Nell'app nativa «Mantieni l'accesso» parte spuntato; la password salvata aspetta il collegamento app-sito
+
+Luca, 13/11: *«Sarebbe mettere ricordami e la memorizzazione della password anche per l'app nativa»*. La notte prima, subito
+dopo il deploy della v1.13, l'app nativa di Davide era finita sulla pagina d'accesso (registro di Railway: `/login` con il segno
+del contenitore alle 00:48Z).
+
+**Cosa non andava.** La casella «Mantieni l'accesso» c'è anche nell'app, ma partiva spenta come sul web (T10-D9: accesa, un
+telefono prestato resterebbe dentro trenta giorni). Chi entrava senza spuntarla aveva solo la sessione, e la sessione vive in
+memoria: ogni rilascio la cancella.
+
+**Cosa si fa.** Nell'app (`nativeApp`, lo user agent con il segno del contenitore, `NativeAppAdvice`) la casella parte spuntata:
+il telefono è dell'atleta. Si può togliere, e dopo un accesso rifiutato torna come l'atleta l'aveva lasciata
+(`signInRemember`, che `FailedLoginHandler` scrive anche quando è falso). Sul web resta spenta. Il dispositivo ricordato è
+quello di sempre: il gettone che ruota a ogni uso, V49.
+
+**Cosa non si fa, per ora.** La password salvata dal portachiavi: il campo è già `autocomplete="current-password"`, ma iOS la
+propone dentro un'app solo con la capacità Associated Domains nel profilo di firma, che si accende sul portale Apple. È
+DA-FARE §92, con i passi di Luca e quelli di Claude; Android segue con le chiavi del §64.
+
+Provato: `TheSignInReadsLikeTheMockTest.inTheAppItStartsTicked` (vista rossa con la casella di prima).

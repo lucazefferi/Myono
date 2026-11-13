@@ -69,9 +69,11 @@
 
         <!--/*
           «Mantieni l'accesso», la riga del mock: l'etichetta E' la riga - il nome e il perche' - e la casella sta
-          a destra; si spunta toccando qualunque punto della riga. Spenta di default (T10-D9): accesa, un
+          a destra; si spunta toccando qualunque punto della riga. Spenta di default sul web (T10-D9): accesa, un
           telefono prestato resterebbe dentro trenta giorni. Nessun interruttore nell'applicazione: la casella di
-          sempre.
+          sempre. NELL'APP NATIVA PARTE SPUNTATA (13/11, Luca: «mettere ricordami [...] anche per l'app nativa»): il
+          telefono e' dell'atleta, e spenta lo faceva uscire a ogni rilascio. Dopo un accesso rifiutato vale la scelta
+          fatta (signInRemember), anche nell'app.
 
           Il servizio dietro e' quello persistente e non quello a hash: il cookie porta una serie e un gettone,
           il gettone ruota a ogni uso, e uno rubato si vede e si revoca (V49). Qui vale piu' della comodita':
@@ -83,7 +85,7 @@
                 <span class="auth-remember-what" th:text="#{login.rememberMe}">Keep me signed in</span>
                 <span class="auth-remember-why" th:text="#{login.rememberMe.why}">You stay in even after an update</span>
             </span>
-            <input type="checkbox" id="remember-me" name="remember-me" th:checked="${signInRemember == true}">
+            <input type="checkbox" id="remember-me" name="remember-me" th:checked="${signInRemember != null ? signInRemember : nativeApp == true}">
         </label>
 
         <button class="btn btn-primary auth-go" type="submit" th:text="#{login.submit}">Sign in</button>

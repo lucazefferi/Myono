@@ -45,6 +45,22 @@ class TheSignInReadsLikeTheMockTest {
         assertThat(OnboardingPages.field(main, "remember-me")).doesNotContain("checked");
     }
 
+    /**
+     * Luca, 13/11: <i>«mettere ricordami [...] anche per l'app nativa»</i>. Nell'app il telefono è dell'atleta, e la casella
+     * spenta lo faceva uscire a ogni rilascio (la notte del 13/11, dopo la v1.13): nell'app parte spuntata. Sul web resta
+     * spenta (T10-D9, il telefono prestato), e un accesso rifiutato torna con la scelta che l'atleta aveva fatto.
+     */
+    @Test
+    @DisplayName("nell'app «Mantieni l'accesso» parte spuntato; sul web spento; dopo un rifiuto com'era scelto")
+    void inTheAppItStartsTicked() {
+        assertThat(OnboardingPages.field(LayoutPages.main(new AuthPages().loginInTheApp(Map.of())), "remember-me"))
+                .contains("checked");
+        assertThat(OnboardingPages.field(LayoutPages.main(new AuthPages().login(Map.of())), "remember-me"))
+                .doesNotContain("checked");
+        assertThat(OnboardingPages.field(LayoutPages.main(new AuthPages().loginInTheApp(Map.of("signInRemember", false))),
+                "remember-me")).as("tolta la spunta e sbagliata la password, resta tolta").doesNotContain("checked");
+    }
+
     @Test
     @DisplayName("un avviso solo, anche con due parametri; la lingua in uso è detta e non si preme, una volta")
     void oneNoticeAndTheLanguage() {
