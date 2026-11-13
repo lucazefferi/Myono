@@ -47523,6 +47523,13 @@ alone»*: la sorgente dell'alone da 5 a 9, le sfocature da 26/12/4 a 48/24/10 pi
 si sommano (`lighter`) invece di velarsi; la tela sporge del 45% per lato e non del 30%, o l'alone più largo restava tagliato. L'arco che si disegna all'apertura e il solco da 3,5 e 3 a 5,5 e 5, per non
 cambiare spessore quando lascia il posto alla tela. Sempre una tela disegnata una volta: il costo è all'arrivo, non per fotogramma.
 
+**E l'alone c'è anche su iPhone** (Luca, stesso giorno, dall'app: *«Anello non ha proprio nessun alone»*, e *«È così complesso
+mettere lo stesso alone dei pallini e della scheda Myono dice?»*). L'alone era sfocato con il `filter` della tela, che Safari non
+ha: il modulo lo saltava, come diceva il suo commento («resta il filo senza alone»), e nel banco con Chromium si vedeva. Era un
+buco scritto, ed era il telefono di tutti quelli con un iPhone. Ora l'alone è l'ombra della tela (`shadowBlur`, che c'è in ogni
+browser), con il colore di ogni pezzo dell'arco: l'arco si disegna fuori dalla tela e ne resta l'ombra, una tela per passata, e le
+passate si sommano come prima. Il banco ora disegna quello che disegna il telefono (`GalassiaTest.theHaloWorksOnSafari`).
+
 **E il testo di «Myono dice» è bianco pieno** (Luca, stesso giorno: *«Myono dice il testo deve essere bianco»*). Era `--ink`,
 #f4f4fa, che sul fondo scuro del riquadro tirava all'azzurro; ora il testo, «Leggi tutto» e i collegamenti sono `#fff`, l'ora il
 62% del bianco. Solo in Galassia: in Bento il riquadro è pieno nell'accento e il suo inchiostro resta `--on-accent`. Per provarlo

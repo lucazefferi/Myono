@@ -172,4 +172,22 @@ class GalassiaTest {
         bento.set(0, Cascade.El.of("html[data-style=bento]"));
         assertThat(css.winner(bento, "color", phone).value()).isEqualTo("var(--on-accent)");
     }
+
+    /**
+     * L'alone dell'anello si disegna anche su iPhone (13/11, Luca dall'app: <i>«Anello non ha proprio nessun alone»</i>). Era
+     * fatto con il {@code filter} della tela, che Safari non ha: lì il modulo saltava l'alone, e nel banco con Chromium si
+     * vedeva. Ora è l'ombra della tela ({@code shadowBlur}), che c'è in ogni browser. Il fatto è del sorgente - una
+     * proprietà che non deve comparire - e la ricerca sta dentro al modulo dell'anello, senza i commenti.
+     */
+    @Test
+    @DisplayName("l'alone dell'anello è l'ombra della tela, che Safari ha, e non il filter, che Safari non ha")
+    void theHaloWorksOnSafari() throws IOException {
+        String js = Files.readString(Path.of("src/main/resources/static/js/app.js"), StandardCharsets.UTF_8);
+        int start = js.indexOf("L'anello di Galassia: la luce disegnata una volta.");
+        assertThat(start).as("il modulo dell'anello").isPositive();
+        String module = js.substring(start, js.indexOf("window.myonoAnello", start));
+        String code = module.replaceAll("(?m)//.*$", "").replaceAll("(?s)/\\*.*?\\*/", "");
+        assertThat(code).doesNotContainPattern("\\.filter\\s*=").doesNotContain("'filter' in")
+                .contains("shadowBlur").contains("shadowColor");
+    }
 }

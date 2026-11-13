@@ -11085,7 +11085,8 @@ document.addEventListener('toggle', function (event) {
 
   // L'arco a pezzi, dall'alto in senso orario fino al valore: colore dall'accento al dettaglio, spessore e opacita' che
   // seguono assottiglia(). `largo` e' lo spessore pieno, in punti del disegno.
-  function arco(c, cx, cy, r, valore, da, a, largo, colore) {
+  // Con `ombra` (13/11) ogni pezzo da' anche il suo colore all'ombra della tela: l'alone e' quell'ombra.
+  function arco(c, cx, cy, r, valore, da, a, largo, colore, ombra) {
     var inizio = -Math.PI / 2, giro = valore * 2 * Math.PI;
     c.lineCap = 'round';
     for (var i = 0; i < PEZZI; i++) {
@@ -11094,6 +11095,7 @@ document.addEventListener('toggle', function (event) {
       c.beginPath();
       c.arc(cx, cy, r, inizio + t0 * giro, inizio + t1 * giro);
       c.strokeStyle = 'rgba(' + col.join(',') + ',' + ((colore ? 0.6 : 0.3 + 0.7 * pieno) * (colore ? pieno : 1)) + ')';
+      if (ombra) c.shadowColor = c.strokeStyle;
       c.lineWidth = largo * (0.18 + 0.82 * pieno);
       c.stroke();
     }
@@ -11122,27 +11124,31 @@ document.addEventListener('toggle', function (event) {
     c.scale(dpr, dpr);
     var centro = misura / 2, r = lato * RAGGIO;
 
-    // L'alone: lo stesso arco, piu' largo, sfocato tre volte su una tela a parte. Piu' spesso e piu' largo dal 13/11 (Luca, dopo
-    // il rilascio: «Anello, condizioni, più spessore e più glow», e poi «più luminoso con più alone»): la sorgente da 5 a 9, le
-    // sfocature da 26/12/4 a 48/24/10, piene, e la piu' larga passata due volte. Senza `filter` sulla tela (un WebKit di
-    // prima di iOS 18) resta il filo senza alone, che e' comunque l'anello.
-    if ('filter' in c) {
+    // L'alone: lo stesso arco, piu' largo, sfocato quattro volte. Piu' spesso e piu' largo dal 13/11 (Luca, dopo il rilascio:
+    // «Anello, condizioni, più spessore e più glow», e poi «più luminoso con più alone»): la sorgente da 5 a 9, le sfocature da
+    // 26/12/4 a 48/24/10, piene, la piu' larga passata due volte, e le passate si sommano (`lighter`) invece di velarsi.
+    // CON L'OMBRA DELLA TELA, NON CON `filter` (13/11, Luca dall'iPhone: «Anello non ha proprio nessun alone»): Safari il
+    // `filter` sulla tela non ce l'ha, e l'alone su iPhone non si disegnava affatto - nel banco con Chromium si vedeva. L'ombra
+    // (`shadowBlur`) c'e' ovunque, quindi il banco mostra quello che vede il telefono. L'arco si disegna fuori dalla tela, e ne
+    // resta solo l'ombra, spostata al suo posto; l'ombra e' in punti del dispositivo e non segue la scala, e il suo `shadowBlur`
+    // e' il doppio della deviazione di un `blur()`. Ogni passata su una tela sua, dove le ombre dei pezzi si coprono come un
+    // disegno: sommate pezzo per pezzo con `lighter` riempivano il cerchio. Poi la passata intera si somma all'anello.
+    var fuori = misura * 2;
+    [[48, 1], [48, 1], [24, 1], [10, 1]].forEach(function (passo) {
       var luce = document.createElement('canvas');
       luce.width = luce.height = tela.width;
       var l = luce.getContext('2d');
       l.scale(dpr, dpr);
-      arco(l, centro, centro, r, valore, da, a, 9 * k);
-      [[48, 1], [48, 1], [24, 1], [10, 1]].forEach(function (passo) {
-        c.save();
-        c.setTransform(1, 0, 0, 1, 0, 0);
-        c.filter = 'blur(' + (passo[0] * k * dpr) + 'px)';
-        c.globalAlpha = passo[1];
-        // Le passate si sommano (13/11, «più glow»): l'alone si accende dove si sovrappone invece di velarsi.
-        c.globalCompositeOperation = 'lighter';
-        c.drawImage(luce, 0, 0);
-        c.restore();
-      });
-    }
+      l.shadowBlur = 2 * passo[0] * k * dpr;
+      l.shadowOffsetX = fuori * dpr;
+      arco(l, centro - fuori, centro, r, valore, da, a, 9 * k, null, true);
+      c.save();
+      c.setTransform(1, 0, 0, 1, 0, 0);
+      c.globalAlpha = passo[1];
+      c.globalCompositeOperation = 'lighter';
+      c.drawImage(luce, 0, 0);
+      c.restore();
+    });
     // Il filo, e dentro il filo bianco dove la luce e' piena (da 2,4 e 0,9 a 4 e 1,4 il 13/11).
     arco(c, centro, centro, r, valore, da, a, 4 * k);
     arco(c, centro, centro, r, valore, da, a, 1.4 * k, [255, 255, 255]);
