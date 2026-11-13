@@ -48385,5 +48385,19 @@ Railway costruisce), il `dependabot.yml` (le PR di Fedelix vanno verso `develop`
 con npm e Gradle dell'app), le versioni delle Action (le nostre sono fissate per commit e le aggiorna Dependabot), i file
 delle eccezioni (sono di Fedelix), il pom (i tre plugin ci sono già, uguali, e SpotBugs blocca come lì dal 13/11 (20)).
 
+**Revisione indipendente**: nessun difetto bloccante; ha controllato le cache di GitHub (una corsa notturna su `main`
+salva dove le PR verso `main` leggono), le sotto-azioni `restore` e `save` dello stesso commit di `actions/cache`, il
+percorso del database del plugin, il passo che decide. Tre punti presi, due dei quali Fedelix li ha ancora:
+- una PR che cambia la versione di Dependency-Check avrebbe riusato la copia fatta con la versione di prima, che il
+  plugin nuovo può non saper leggere, e sarebbe stata rossa per sempre (la notte usa la versione di `main`): ora quella PR
+  aggiorna il database da sé;
+- Dependency-Check legge anche htmx e Chart.js copiati in `static/vendor`: una PR che li cambia ora fa partire il
+  controllo, invece di aspettare la notte dopo il rilascio;
+- GitHub butta la copia dopo sette giorni senza che nessuno la legga, non senza giri notturni: una copia che la notte non
+  rinnova resta, e le PR controllano con dati vecchi senza avvisare. Scritto in `docs/ci.md` e in `OPERAZIONI.md`, con
+  chi guarda un giro notturno rosso.
+Il passo che decide è stato provato qui sul ramo vero e su due casi costruiti: niente da controllare, il pom con
+Dependency-Check cambiato (controllo e database aggiornato), htmx cambiato (controllo con la copia).
+
 **Non provato qui**: i workflow non girano finché il conto di GitHub Actions non è sistemato, e il giro notturno parte da
 solo solo da quando il file è su `main`. Sono letti come YAML validi; la prima corsa vera si guarda.

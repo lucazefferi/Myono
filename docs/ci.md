@@ -39,7 +39,8 @@ Tutte le macchine hanno solo il permesso di **leggere** il repository (`permissi
 
 ### 1. «Test, SpotBugs, immagine e Trivy»
 
-1. **Scarica il codice** e **installa Java 21 Temurin**, con le librerie Maven della volta prima.
+1. **Scarica il codice** e **installa Java 21 Temurin**, con le librerie Maven della corsa di prima della stessa PR (una
+   PR nuova parte a freddo).
 2. **`mvn -B -C verify`**, lo stesso comando che si lancia sul computer:
    - compila l'app ed esegue tutte le prove, anche quelle d'integrazione su una **TimescaleDB vera** avviata da
      Testcontainers dentro Docker, con le migrazioni di Flyway;
@@ -69,13 +70,19 @@ Tutte le macchine hanno solo il permesso di **leggere** il repository (`permissi
 
 Come in Fedelix dal 13/11: gira solo quando serve.
 
-1. Scarica il codice e decide se serve: solo se la PR cambia le librerie (`pom.xml`). Altrimenti il lavoro resta verde e
-   il log dice «controllo saltato».
+1. Scarica il codice e decide se serve: solo se la PR cambia le librerie, cioè il `pom.xml` o, in più di Fedelix, htmx e
+   Chart.js copiati in `static/vendor` (con il loro elenco in `tools/vendor`), che Dependency-Check legge anche loro.
+   Altrimenti il lavoro resta verde e il log dice «controllo saltato».
 2. Installa Java 21 e riprende la copia del database delle vulnerabilità NVD salvata dal giro notturno. Le PR non la
    salvano mai.
 3. **`mvn -B -C org.owasp:dependency-check-maven:check`** controlla ogni libreria del `pom.xml`, con la copia della
-   notte e senza scaricare niente (un guasto di NVD non blocca la PR); se una copia non c'è, scarica tutto il database
-   con la chiave `NVD_API_KEY`. È **rosso** se una libreria ha una CVE con punteggio **7 o più** (`failBuildOnCVSS`).
+   notte e senza scaricare niente (un guasto di NVD non blocca la PR); se una copia non c'è, o se la PR cambia la versione
+   di Dependency-Check stesso (la copia della notte è fatta con quella di prima), aggiorna il database con la chiave
+   `NVD_API_KEY`. È **rosso** se una libreria ha una CVE con punteggio **7 o più** (`failBuildOnCVSS`).
+
+   GitHub butta la copia dopo sette giorni in cui nessuno l'ha letta né salvata; ma ogni PR la legge, quindi una copia
+   che la notte non rinnova più resta, e le PR controllano con dati vecchi senza avvisare. Per questo un giro notturno
+   rosso si guarda subito (`OPERAZIONI.md` §6.4b).
 
 **Il giro notturno** (`.github/workflows/vulnerabilities.yml`, alle 2:17 UTC, e a mano da Actions → «Vulnerabilità» →
 «Run workflow»): aggiorna una volta il database NVD e lo salva subito, poi controlla `main`. È rosso se trova una
