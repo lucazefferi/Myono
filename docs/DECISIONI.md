@@ -1020,7 +1020,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-11-12 (7) — L'indirizzo per scriverci è `info@myono.it`: informativa 1.28 e termini 1.3
 - 2026-11-12 (8) — L'account Instagram è `@myono_app`, e la casella `info@hybrx.it` esce dall'app prima di chiudersi su Aruba
 - 2026-11-13 (2) — Spring Boot 4.1.2 e l'immagine di base aggiornata: le quattro CVE critiche di Tomcat che Trivy ha trovato in produzione
-- 2026-11-13 (4) — SpotBugs, la sicurezza: 22 query su 31 diventano una costante, e le liste di id un array; 9 restano costruite per motivo
+- 2026-11-13 (4) — SpotBugs, la sicurezza: 22 query su 31 diventano una costante, e le liste di id un array; 9 restano costruite, con i dati sempre come segnaposto
 
 ### Dalla specifica (agosto): le deviazioni e le decisioni di allora
 
@@ -47666,7 +47666,7 @@ sul blocco di Trivy, `continue-on-error` su Dependency-Check, permessi in scritt
 workflow è un YAML valido, Trivy legge `.trivyignore.yaml`, e Gitleaks accetta `.gitleaksignore` (provati sulle immagini
 vere). **Revisione** in tre parti (il workflow, il pom e il filtro, i documenti): le correzioni sono in questa voce.
 
-## 2026-11-13 (4) — SpotBugs, la sicurezza: 22 query su 31 diventano una costante, e le liste di id un array; 9 restano costruite per motivo
+## 2026-11-13 (4) — SpotBugs, la sicurezza: 22 query su 31 diventano una costante, e le liste di id un array; 9 restano costruite, con i dati sempre come segnaposto
 
 Il primo lotto di SpotBugs, nell'ordine di Luca (*«Prima la sicurezza»*). Le 31 `SQL_INJECTION_SPRING_JDBC` erano tutte
 false nel merito: nessuna query prendeva un valore da fuori. Ma SpotBugs non poteva saperlo, perché il testo si
@@ -47691,14 +47691,25 @@ di estraneo, e il giorno che qualcuno incolla un valore lo segnala.
   aggiunti sono testi fissi. E 12 `VA_FORMAT_STRING_USES_NEWLINE` (un a capo in una stringa di `formatted`) sono
   sparite con i `formatted`. Il rapporto va da 607 a 573.
 
-**Le 9 che restano** sono costruite per motivo, da elenchi chiusi del codice, e aspettano un'eccezione con l'ok di
-Luca: i nomi delle tabelle da svuotare (`AccountResetRepository`, 2), il modello unico della cronologia usato per tre
-costanti (`TrainingHistoryRepository`, 3; scriverla tre volte sarebbe un doppione), il dato del telefono e l'unità di
-tempo (`PhoneHistoryRepository`, 2), l'unità di tempo della nutrizione (`NutritionHistoryRepository`, 1), la colonna
-del grafico (`TelemetryQueryRepository`, 1).
+**Le 9 che restano** sono costruite per motivo, da elenchi chiusi del codice: i nomi delle tabelle da svuotare
+(`AccountResetRepository`, 2), il modello unico della cronologia usato per tre costanti (`TrainingHistoryRepository`, 3;
+scriverla tre volte sarebbe un doppione), il dato del telefono e l'unità di tempo (`PhoneHistoryRepository`, 2),
+l'unità di tempo della nutrizione (`NutritionHistoryRepository`, 1), la colonna del grafico (`TelemetryQueryRepository`,
+1). Alla domanda se approvare un'eccezione per ciascuna, Luca: *«Approva le solo se usiamo dei segnaposto non dobbiamo
+mai scatenare direttamente i dati dell'utente o input»*. Verificato metodo per metodo prima di scriverle: quello che si
+incolla sono testi del codice scelti da un `boolean` o da un enum (anche la colonna della telemetria viene dalla
+definizione dell'enum, non dal testo arrivato con la richiesta), e ogni valore dell'atleta o della richiesta passa come
+`?`. Le eccezioni sono una per metodo in `spotbugs-exclude.xml`, con la condizione scritta; il rapporto scende a 564.
+**`TheExceptedQueriesGlueNoTextTest` tiene la condizione**: in un metodo con l'eccezione nessun parametro di testo
+(`String`, una collezione, `Object`) sta accanto a un `+`, e l'elenco dei metodi è scritto due volte, lì e nel filtro,
+perché un'eccezione nuova passi anche da quella prova. Vista rossa incollando la disciplina nella query della
+cronologia; la prima volta non lo era, perché la prova toglieva i «commenti» e un `" /* " + sport + " */"` dentro una
+stringa sembrava uno: ora toglie solo quelli che cominciano la riga.
 
 **Prova.** `AListReachesTheQueryAsAnArrayIT`, sul PostgreSQL vero: le due query con l'array che nessuna IT toccava
 (`findObserved`, `markStale`), con due atleti; le altre tre sono già sotto le loro IT. E `OnlyThisAthleteReachesTheCoachTest`
 legge ora una query spezzata in più blocchi come una sola: leggeva i blocchi uno per uno, e il primo pezzo di una query
 riscritta («SELECT start_time, …») sembrava una lettura senza atleta; vista rossa togliendo davvero il filtro da una di
-quelle query. La suite intera verde.
+quelle query. La revisione indipendente ha rifatto il confronto su 29 query, token per token, ha eseguito le 25 IT
+dei metodi cambiati e confrontato i piani con `EXPLAIN` su 200.000 righe (`= ANY` usa gli stessi indici di `IN`):
+nessun difetto, due commenti rimasti indietro, corretti. La suite intera verde.

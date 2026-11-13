@@ -22,7 +22,7 @@ import org.springframework.jdbc.core.JdbcTemplate;
  * <p>Davide, 25/09: «ho stoppato il timer nei riposi tra ripetute. Garmin legge effettivi 28 min ma
  * app prende il tempo totale». La ripetuta qui è la sua: 6 km, 36:23 trascorsi, 28:59 in movimento.
  * La card da condividere, l'elenco dei recenti che alimenta home e prompt, lo storico, la falcata, e
- * i record per distanza leggevano {@code duration_s}; leggono {@code ActivityTime.sql}.
+ * i record per distanza leggevano {@code duration_s}; leggono {@code ActivityTime.SQL} o {@code ActivityTime.SQL_A}.
  */
 @SpringBootTest
 @RequiresDocker

@@ -39,6 +39,13 @@ class OnlyThisAthleteReachesTheCoachTest {
     private static final Path RULES =
             Path.of("src/main/java/app/myono/service/DashboardCommentService.java");
 
+    /**
+     * Una query: un blocco di testo, e quelli che lo seguono uniti con {@code +} attraverso costanti o stringhe brevi.
+     */
+    private static final Pattern QUERY = Pattern.compile(
+            "\"\"\".*?\"\"\"(?:(?:\\s*\\+\\s*(?:\"[^\"\\n]*\"|[\\w.]+))*\\s*\\+\\s*\"\"\".*?\"\"\")*",
+            Pattern.DOTALL);
+
     /** Il divieto è scritto, e non per allusione. */
     @Test
     @DisplayName("la regola dice cosa NON è conoscenza pubblica, per esteso")
@@ -67,13 +74,6 @@ class OnlyThisAthleteReachesTheCoachTest {
      * — e si chiede che ognuna nomini {@code user_id}. Una query senza quel filtro non è un rischio
      * teorico: è il prompt di un atleta con dentro i numeri di un altro.
      */
-    /**
-     * Una query: un blocco di testo, e quelli che lo seguono uniti con {@code +} attraverso costanti o stringhe brevi.
-     */
-    private static final Pattern QUERY = Pattern.compile(
-            "\"\"\".*?\"\"\"(?:(?:\\s*\\+\\s*(?:\"[^\"\\n]*\"|[\\w.]+))*\\s*\\+\\s*\"\"\".*?\"\"\")*",
-            Pattern.DOTALL);
-
     @Test
     @DisplayName("ogni query che alimenta il coach filtra sull'atleta")
     void everyQueryIsScopedToOneAthlete() throws IOException {
@@ -90,7 +90,9 @@ class OnlyThisAthleteReachesTheCoachTest {
                 continue;
             }
             if (!sql.contains("user_id")) {
-                unscoped.add(sql.replace("\"\"\"", "").strip().lines().findFirst().orElse("?"));
+                int line = source.substring(0, queries.start()).split("\n", -1).length;
+                unscoped.add("riga " + line + ": "
+                        + sql.replace("\"\"\"", "").strip().lines().findFirst().orElse("?"));
             }
         }
 
