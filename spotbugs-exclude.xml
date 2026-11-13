@@ -11,17 +11,21 @@
     una classe di Spring, di Jackson (il mapper condiviso) o di JPA (l'EntityManager). Luca, prima: «Alla fine devi
     analizzare se sono davvero falsi bloccanti mi sembra strano siano così tanti»; e dopo l'analisi: «Sì, solo per
     quei 460».
-    Come è scritta, perché il filtro non sa fare di meglio: SpotBugs non legge le annotazioni della classe, e sul tipo
-    del campo accetta solo un nome esatto. Quindi: una classe di primo livello di quei pacchetti (le classi interne, dove
-    stanno quasi tutti i record, restano fuori), e un campo che NON è una lista, una mappa, un insieme, una collezione,
-    una data o un array. Provato il 13/11 contro i 460: li prende tutti, e nessun altro.
-    Il limite, scritto perché non sorprenda: passa ogni campo di un tipo che non è fra i dodici elencati, in qualunque
-    classe di primo livello di quei pacchetti - un nostro oggetto del modello, ma anche un ArrayList, un HashMap, un
-    Optional, un char[] o un array di un nostro tipo. Il 13/11 non ce n'è nessuno.
+    Come è scritta: solo un costruttore (<init>, non un setter), solo una classe con un'annotazione di bean di Spring
+    (@Service, @Component, @Repository, @Controller, @RestController, @ControllerAdvice, @Configuration), e un campo che
+    NON è una lista, una mappa, un insieme, una collezione, una data o un array: una List di bean iniettata sarebbe
+    iniezione anche lei, ma è fuori dai 460 approvati. In più, con un Match suo, il PersistentTokenRepository di
+    GracefulRememberMeServices, che non ha l'annotazione perché è un @Bean dichiarato in SecurityConfig.
+    Provata il 13/11 contro i 460 uno per uno: li prende tutti, e nessun altro; il rapporto passa da 1.067 a 607.
+    La prima versione andava per pacchetto e prendeva anche i setter e le classi senza annotazione, perché qui si credeva
+    che il filtro non leggesse le annotazioni: la revisione ha trovato l'elemento <Annotation>.
+    Il limite, scritto perché non sorprenda: un bean il cui costruttore si chiamasse a mano, con new, passandogli un
+    oggetto mutabile di un tipo che non è fra i dodici. Il 13/11 non ce n'è nessuno.
   -->
   <Match>
     <Bug pattern="EI_EXPOSE_REP2"/>
-    <Class name="~app\.myono\.(config|controller|repository|security|service)\.[A-Za-z0-9]+"/>
+    <Method name="&lt;init&gt;"/>
+    <Annotation name="~org\.springframework\.(stereotype\.(Service|Component|Repository|Controller)|web\.bind\.annotation\.(RestController|ControllerAdvice)|context\.annotation\.Configuration)"/>
     <Not>
       <Or>
         <Field type="java.util.List"/>
@@ -38,5 +42,11 @@
         <Field type="java.lang.Object[]"/>
       </Or>
     </Not>
+  </Match>
+  <Match>
+    <Bug pattern="EI_EXPOSE_REP2"/>
+    <Class name="app.myono.security.GracefulRememberMeServices"/>
+    <Method name="&lt;init&gt;"/>
+    <Field name="tokens"/>
   </Match>
 </FindBugsFilter>

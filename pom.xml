@@ -418,18 +418,24 @@
                     </execution>
                 </executions>
             </plugin>
-
-            <!-- Come in Fedelix (13/11): Dependency-Check lo lancia la CI con mvn dependency-check:check, non verify. -->
-            <plugin>
-                <groupId>org.owasp</groupId>
-                <artifactId>dependency-check-maven</artifactId>
-                <version>13.0.0</version>
-                <configuration>
-                    <failBuildOnCVSS>7</failBuildOnCVSS>
-                    <nvdApiKeyEnvironmentVariable>NVD_API_KEY</nvdApiKeyEnvironmentVariable>
-                </configuration>
-            </plugin>
         </plugins>
+        <pluginManagement>
+            <plugins>
+                <!-- Come in Fedelix (13/11): Dependency-Check lo lancia la CI con mvn dependency-check:check, non verify.
+                     Qui e non fra i plugin della build, a differenza di Fedelix: il Dockerfile fa dependency:go-offline,
+                     che scarica ogni plugin della build, e su Railway avrebbe scaricato anche questo, che il package non
+                     usa (revisione del 13/11). Con la versione scritta qui, mvn dependency-check:check lo trova lo stesso. -->
+                <plugin>
+                    <groupId>org.owasp</groupId>
+                    <artifactId>dependency-check-maven</artifactId>
+                    <version>13.0.0</version>
+                    <configuration>
+                        <failBuildOnCVSS>7</failBuildOnCVSS>
+                        <nvdApiKeyEnvironmentVariable>NVD_API_KEY</nvdApiKeyEnvironmentVariable>
+                    </configuration>
+                </plugin>
+            </plugins>
+        </pluginManagement>
     </build>
 
 </project>
