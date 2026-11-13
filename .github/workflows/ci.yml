@@ -133,18 +133,27 @@ jobs:
           # Tutta la storia, per confrontare la PR con main.
           fetch-depth: 0
 
-      # Se il confronto fallisce, il passo fallisce: mai un controllo saltato per errore.
+      # Se il confronto fallisce, il passo fallisce: mai un controllo saltato per errore. Le librerie sono il pom e, in più
+      # di Fedelix, htmx e Chart.js copiati in static/vendor (con il loro elenco in tools/vendor): Dependency-Check legge
+      # anche quelli (revisione del 13/11). E una PR che cambia la versione di Dependency-Check stesso non riusa la copia
+      # della notte, fatta con la versione di prima, che il plugin nuovo potrebbe non saper leggere: aggiorna da sé.
       - name: Serve il controllo?
         id: need
         env:
           BASE: ${{ github.base_ref }}
         run: |
           changed=$(git diff --name-only "origin/$BASE...HEAD")
-          if printf '%s\n' "$changed" | grep -qE '^(pom\.xml|\.mvn/)'; then
+          if printf '%s\n' "$changed" | grep -qE '^(pom\.xml|\.mvn/|src/main/resources/static/vendor/|tools/vendor/)'; then
             echo "run=true" >> "$GITHUB_OUTPUT"
           else
             echo "Nessuna libreria cambiata: controllo saltato (lo fa il giro notturno, vulnerabilities.yml)."
             echo "run=false" >> "$GITHUB_OUTPUT"
+          fi
+          pom=$(git diff "origin/$BASE...HEAD" -- pom.xml)
+          if printf '%s\n' "$pom" | grep -q 'dependency-check'; then
+            echo "fresh=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "fresh=false" >> "$GITHUB_OUTPUT"
           fi
 
       - if: steps.need.outputs.run == 'true'
@@ -164,8 +173,9 @@ jobs:
           key: dependency-check-nvd-${{ github.run_id }}
           restore-keys: dependency-check-nvd-
 
-      # Con la copia della notte il controllo non scarica niente; senza (la prima volta, o dopo sette giorni senza giri
-      # notturni, quando GitHub butta la cache) la scarica tutta con la chiave. Senza la chiave il database si
+      # Con la copia della notte il controllo non scarica niente; senza (la prima volta, o dopo sette giorni in cui nessuno
+      # l'ha letta né salvata, quando GitHub la butta) la scarica tutta con la chiave. Una copia che le PR continuano a
+      # leggere resta, anche se la notte non la rinnova più: per questo un giro notturno rosso si guarda (OPERAZIONI §6.4b). Senza la chiave il database si
       # scaricherebbe per ore: si ferma subito, e dice perché. -C come ogni download (audit di settembre, B-12). Il nome
       # intero del plugin, perché sta in pluginManagement (pom.xml).
       - if: steps.need.outputs.run == 'true'
@@ -173,9 +183,10 @@ jobs:
         env:
           NVD_API_KEY: ${{ secrets.NVD_API_KEY }}
           RESTORED: ${{ steps.nvd.outputs.cache-matched-key }}
+          FRESH: ${{ steps.need.outputs.fresh }}
         run: |
           test -n "$NVD_API_KEY" || { echo "::error::manca il segreto NVD_API_KEY (Actions, o Dependabot per le sue PR)"; exit 1; }
-          if [ -n "$RESTORED" ]; then
+          if [ -n "$RESTORED" ] && [ "$FRESH" != "true" ]; then
             mvn -B -C org.owasp:dependency-check-maven:check -DautoUpdate=false
           else
             mvn -B -C org.owasp:dependency-check-maven:check

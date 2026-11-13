@@ -1845,7 +1845,10 @@ un ambiente di test arriverà dopo (`docs/lavoro/DA-FARE.md` §91).
 - **Dependency-Check solo quando la PR cambia il `pom.xml`, e ogni notte** (dal 13/11, come in Fedelix): il giro
   notturno `vulnerabilities.yml` (2:17 UTC, o a mano da Actions → «Vulnerabilità» → «Run workflow») aggiorna il
   database NVD, lo salva e controlla `main`; le PR riprendono la sua copia. Un giro notturno rosso vuol dire una
-  vulnerabilità da 7 in su in una libreria già in produzione: si legge il log, e si aggiorna la libreria con una PR.
+  vulnerabilità da 7 in su in una libreria già in produzione, o un aggiornamento del database fallito: si legge il log,
+  e si aggiorna la libreria con una PR. Va guardato subito anche per un altro motivo: finché la notte non rinnova la
+  copia, le PR controllano con quella vecchia, senza avvisare. GitHub manda l'avviso di un giro rosso a chi ha cambiato
+  per ultimo la riga del `cron`; chi guarda davvero è Luca, da Actions → «Vulnerabilità».
 - **Il segreto `NVD_API_KEY`, in due posti**: Settings → Secrets and variables → **Actions** e → **Dependabot**, perché
   le PR di Dependabot vedono solo i secondi (tutti e due aggiunti da Luca il 13/11). È la chiave del database NVD per
   Dependency-Check; senza, il lavoro si ferma al primo passo con «manca il segreto NVD_API_KEY».
