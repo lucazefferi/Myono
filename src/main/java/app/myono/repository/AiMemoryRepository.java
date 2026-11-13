@@ -411,6 +411,16 @@ public class AiMemoryRepository {
      * riordino l'ha riscritta. Null vuol dire adesso.
      */
     public record DatedNote(UUID id, String content, float[] embedding, MemorySource source, java.time.Instant said) {
+
+        /** Il vettore copiato, all'entrata e all'uscita: 1.536 numeri, poco da copiare (13/11, SpotBugs EI_EXPOSE_REP). */
+        public DatedNote {
+            embedding = embedding == null ? null : embedding.clone();
+        }
+
+        @Override
+        public float[] embedding() {
+            return embedding == null ? null : embedding.clone();
+        }
     }
 
     /**

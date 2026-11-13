@@ -49,7 +49,8 @@ public class PlanBlocksForm {
     }
 
     public void setPicked(List<UUID> picked) {
-        this.picked = picked;
+        // A copy, still a list that grows: Spring and the page add rows to it (13/11, SpotBugs EI_EXPOSE_REP2).
+        this.picked = picked == null ? null : new java.util.ArrayList<>(picked);
     }
 
     /** L'id dello sport scelto fra le pastiglie in cima ({@code RUNNING}); null quando la pagina non lo manda. */
@@ -74,7 +75,8 @@ public class PlanBlocksForm {
     }
 
     public void setBlocks(List<BlockRow> blocks) {
-        this.blocks = blocks;
+        // A copy, still a list that grows: Spring and the page add rows to it (13/11, SpotBugs EI_EXPOSE_REP2).
+        this.blocks = blocks == null ? null : new java.util.ArrayList<>(blocks);
     }
 
     /**
@@ -192,7 +194,8 @@ public class PlanBlocksForm {
         }
 
         public void setSets(List<SetRow> sets) {
-            this.sets = sets;
+            // A copy, still a list that grows: Spring and the page add rows to it (13/11, SpotBugs EI_EXPOSE_REP2).
+            this.sets = sets == null ? null : new java.util.ArrayList<>(sets);
         }
     }
 

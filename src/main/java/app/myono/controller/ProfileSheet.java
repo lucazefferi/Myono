@@ -41,8 +41,9 @@ public enum ProfileSheet {
 
     ProfileSheet(String id, List<String> fields, List<String> validated, boolean required) {
         this.id = id;
-        this.fields = fields;
-        this.validated = validated;
+        // Copies that do not change (13/11, SpotBugs EI_EXPOSE_REP): the page and the form read them, nobody writes them.
+        this.fields = java.util.Collections.unmodifiableList(new java.util.ArrayList<>(fields));
+        this.validated = java.util.Collections.unmodifiableList(new java.util.ArrayList<>(validated));
         this.required = required;
     }
 

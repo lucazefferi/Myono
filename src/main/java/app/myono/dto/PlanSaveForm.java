@@ -68,7 +68,8 @@ public class PlanSaveForm {
     }
 
     public void setExercises(List<ExerciseRow> exercises) {
-        this.exercises = exercises;
+        // A copy, still a list that grows: Spring and the page add rows to it (13/11, SpotBugs EI_EXPOSE_REP2).
+        this.exercises = exercises == null ? null : new java.util.ArrayList<>(exercises);
     }
 
     /** One exercise: what it is called, its note, and the sets under it. */
@@ -118,7 +119,8 @@ public class PlanSaveForm {
         }
 
         public void setSets(List<SetRow> sets) {
-            this.sets = sets;
+            // A copy, still a list that grows: Spring and the page add rows to it (13/11, SpotBugs EI_EXPOSE_REP2).
+            this.sets = sets == null ? null : new java.util.ArrayList<>(sets);
         }
     }
 

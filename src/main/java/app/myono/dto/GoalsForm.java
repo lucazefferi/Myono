@@ -97,7 +97,8 @@ public class GoalsForm {
     }
 
     public void setDisciplines(List<DisciplineChoice> disciplines) {
-        this.disciplines = disciplines;
+        // A copy, still a list that grows: Spring and the page add rows to it (13/11, SpotBugs EI_EXPOSE_REP2).
+        this.disciplines = disciplines == null ? null : new java.util.ArrayList<>(disciplines);
     }
 
     /**
@@ -195,7 +196,8 @@ public class GoalsForm {
     }
 
     public void setGoals(List<Row> goals) {
-        this.goals = goals;
+        // A copy, still a list that grows: Spring and the page add rows to it (13/11, SpotBugs EI_EXPOSE_REP2).
+        this.goals = goals == null ? null : new java.util.ArrayList<>(goals);
     }
 
     public BigDecimal getTargetWeightKg() {
