@@ -4342,6 +4342,28 @@ nuova.
 **Se non si fa.** Niente che un atleta veda: il bundle id si legge solo su App Store Connect e nelle impostazioni di firma.
 Resta l'ultimo posto dove c'è scritto Hybrx.
 
+## 92. La password salvata nell'app nativa: il collegamento fra l'app e il sito — *per Luca (13/11)*
+
+**Chiesto** (Luca, 13/11): *«Sarebbe mettere ricordami e la memorizzazione della password anche per l'app nativa»*. Il
+«ricordami» è fatto: nell'app «Mantieni l'accesso» parte spuntato (DECISIONI 2026-11-13 (5)). La password no, e non dipende
+dalla pagina: il campo è già `autocomplete="current-password"`. iOS propone di salvare e di riempire una password dentro
+un'app solo se l'app e il sito si dichiarano a vicenda; Android lo stesso, per usare quella già salvata in Chrome.
+
+**Cosa c'è da fare.**
+- **Apple, un passo di Luca.** Sull'App ID `app.hybrx.mobile` (developer.apple.com, Identifiers) si accende la capacità
+  **Associated Domains**, e si rigenera il profilo App Store; il profilo nuovo va nel segreto `HYBRX_IOS_PROFILE_BASE64`.
+  Senza la capacità nel profilo la firma fallisce: per questo il resto non parte prima.
+- **Claude, dopo.** L'entitlement `com.apple.developer.associated-domains` con `webcredentials:www.myono.it` in
+  `mobile/scripts/prepare.mjs` e nel `codesign` del workflow `mobile`; il server pubblica
+  `/.well-known/apple-app-site-association` con `TEAMID.app.hybrx.mobile` (il Team ID è già nella variabile
+  `HYBRX_IOS_TEAM_ID`), pubblico e senza accesso.
+- **Android, con il §64.** `/.well-known/assetlinks.json` con l'impronta SHA-256 della chiave di firma, che arriva con le
+  chiavi Android.
+- Da fare insieme al §89 se il bundle id cambia: l'App ID nuovo nasce già con la capacità.
+
+**Se non si fa.** Nell'app si scrive la password a mano ogni volta che si esce; con «Mantieni l'accesso» spuntato succede di
+rado (cambio password, un altro telefono, trenta giorni senza aprire l'app).
+
 ## 91. La CI come in Fedelix, il resto: SpotBugs a zero, la protezione di `main`, il ramo `develop` — *in lista (12/11); i controlli fatti il 13/11*
 
 **Cos'è.** Il 12/11 la CI di Myono ha preso da Fedelix la logica: parte solo sulle pull request verso `main`, e su `main`
