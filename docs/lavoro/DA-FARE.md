@@ -4429,8 +4429,8 @@ Lasciato (*«No, per ora no»*; *«Ma la ci deve partire solo su pr verso main..
 la cache del database NVD, che GitHub non passa da una PR all'altra (ogni PR nuova, senza, lo riscarica in 4-7
 minuti). Sarebbe una corsa fuori dalle PR verso `main`, e la regola è che la CI parte solo lì.
 
-**Promemoria per Luca** (13/11: *«dopo ricordami di vedere il file ci.md di Fedelix»*): rileggere insieme `docs/ci.md`
-di Fedelix, la guida alla sua CI, e decidere se ne serve una uguale qui. Oggi la CI di Myono è spiegata in
+**Promemoria per Luca** (13/11: *«dopo ricordami di vedere il file [la guida alla CI] di Fedelix»*): rileggere insieme
+la guida alla CI che Fedelix tiene fra i suoi documenti, e decidere se ne serve una uguale qui. Oggi la CI di Myono è spiegata in
 `OPERAZIONI.md` §6.4b e nei commenti di `.github/workflows/ci.yml`.
 
 ## 13. Promemoria — tutto quello che resta, in una tabella
