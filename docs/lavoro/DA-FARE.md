@@ -4354,11 +4354,12 @@ pom.
 
 **Cosa resta.**
 - **SpotBugs a zero, poi bloccante** (Luca, 13/11: *«Prima solo rapporto, poi obbligatorio [...] Ok poi in modo
-  ricorsivo correggi tutto»*): 1.067 segnalazioni sul codice di prima, a lotti, ogni lotto una pull request. 889 sono
-  `EI_EXPOSE_REP`/`EI_EXPOSE_REP2`: nessuna eccezione in blocco (Luca: *«Alla fine devi analizzare se sono davvero falsi,
-  mi sembra strano siano così tanti»*), si dividono per quello che il codice conserva o restituisce e si guardano. Le
-  altre circa 180, a lotti per tipo: le query JDBC segnalate come SQL injection (31), i possibili `null` (44), i
-  redirect, i cookie, le espressioni regolari, i log, il resto. A zero, via `failOnError` dal pom.
+  ricorsivo correggi tutto»*): 1.067 segnalazioni sul codice di prima, **607 dopo l'eccezione per i 460 falsi allarmi
+  dell'iniezione di Spring** (Luca, 13/11: *«Sì, solo per quei 460»*). A lotti, ogni lotto una pull request, nell'ordine
+  di Luca (*«Prima la sicurezza»*): le query JDBC segnalate come SQL injection (31), i redirect, i cookie, le
+  espressioni regolari lente e i log; poi i 390 record che tengono una lista di altri (la copia nel costruttore), i 44
+  possibili `null`, le 10 entità e i 4 record con un nostro oggetto; da proporre come eccezioni a Luca i 17 moduli che
+  Spring riempie e le 8 foto e file in `byte[]`. A zero, via `failOnError` dal pom.
 - **La protezione di `main` su GitHub** (per Luca): chiede GitHub Pro. I tre interruttori sono in `OPERAZIONI.md` §6.4b.
 - **Il ramo `develop` con un ambiente di test su Railway**: le PR di lavoro verso `develop`, e una versione provata in
   produzione con una PR da `develop` a `main`. Ha un costo su Railway, e chiede di decidere quali dati usa il test.

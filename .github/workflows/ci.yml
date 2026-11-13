@@ -8,7 +8,8 @@
 # - mvn invece di ./mvnw: qui il wrapper non c'è, e Maven è già sul runner;
 # - le prove d'integrazione girano su TimescaleDB (con pgvector), non su PostgreSQL 18 nudo;
 # - SpotBugs, per ora, scrive le segnalazioni senza bloccare (Luca, 13/11: «Prima solo rapporto, poi obbligatorio»):
-#   sul codice che c'era ne ha trovate 1.067, e si chiudono a lotti (pom.xml, alla voce del plugin);
+#   sul codice che c'era ne ha trovate 1.067, 607 dopo l'eccezione per i falsi allarmi dell'iniezione di Spring
+#   (spotbugs-exclude.xml), e si chiudono a lotti (pom.xml, alla voce del plugin);
 # - in più c'è il lavoro delle prove dell'app mobile (scan S-120), che Fedelix non ha;
 # - in più un push nuovo sulla stessa PR annulla la corsa di prima (concurrency), per i minuti.
 #

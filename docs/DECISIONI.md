@@ -47575,9 +47575,14 @@ cambiando i dovuti riferimenti»*. Il 12/11 era arrivata la logica (voce (6)); r
   Si chiudono a lotti, ogni lotto una pull request, e quando il rapporto è vuoto la riga se ne va. Di 1.067, 889 sono
   `EI_EXPOSE_REP`/`EI_EXPOSE_REP2`, che di solito è un bean Spring che conserva quello che riceve nel costruttore. Per
   quelle era stata proposta un'eccezione unica; Luca no: *«Alla fine devi analizzare se sono davvero falsi, mi sembra
-  strano siano così tanti»*. Quindi nessuna eccezione in blocco: si guardano anche quelle, divise per quello che il
-  codice conserva o restituisce, e dove una lista o un array di qualcun altro si tiene o si dà fuori così com'è, si
-  corregge;
+  strano siano così tanti»*. Aveva ragione a dubitarne: divise per quello che il codice conserva o restituisce, **460 sono davvero
+  l'iniezione delle dipendenze** (un bean che tiene un servizio, un repository, il mapper), **390 sono record che tengono
+  una lista ricevuta da fuori così com'è** (un difetto vero: chi l'ha passata la può cambiare dopo), 17 moduli che
+  Spring riempie, 8 foto e file in `byte[]`, 10 entità e 4 record con un nostro oggetto. Alla domanda se fare
+  un'eccezione solo per i 460: *«Sì, solo per quei 460»*. È in `spotbugs-exclude.xml`, con il perché e il suo limite
+  (il filtro non legge le annotazioni, quindi la regola è «classe di primo livello dei pacchetti dei bean, campo che non
+  è una collezione, una data o un array»), provata contro i 460 uno per uno: il rapporto scende da 1.067 a 607. Il resto
+  si corregge a lotti, cominciando dalla sicurezza (Luca: *«Prima la sicurezza»*);
 - in più il lavoro delle prove mobile (scan S-120) e l'annullamento della corsa di prima a un push nuovo (i minuti).
 
 **Dependency-Check torna, e rovescia la voce del 26/08** («NVD dependency scanning is removed from CI»): allora,

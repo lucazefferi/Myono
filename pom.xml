@@ -391,7 +391,8 @@
 
             <!-- Come in Fedelix (13/11): SpotBugs con Find Security Bugs durante verify, alla soglia di default (confidenza media).
                  Le eccezioni stanno in spotbugs-exclude.xml, ognuna con il motivo e l'ok di Luca.
-                 PER ORA SOLO RAPPORTO (failOnError false): sul codice che c'era ha trovato 1.067 segnalazioni, e Luca ha
+                 PER ORA SOLO RAPPORTO (failOnError false): sul codice che c'era ha trovato 1.067 segnalazioni (607 dopo
+                 l'eccezione per i falsi allarmi dell'iniezione di Spring), e Luca ha
                  scelto di chiuderle a lotti prima di farlo bloccare (13/11: «Prima solo rapporto, poi obbligatorio»). Il
                  giorno che il rapporto è vuoto la riga se ne va, come in Fedelix, e il primo bug nuovo ferma la build. -->
             <plugin>
