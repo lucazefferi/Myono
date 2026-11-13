@@ -8,6 +8,11 @@
 # Scan S-094: what Dependabot cannot see it never proposes, and nothing says so. The pins are
 # named in pom.xml's <dependencyManagement>, the native plugin's Gradle file and the two vendored
 # browser libraries have an entry here, and DependabotSeesEveryPinTest keeps it that way.
+#
+# One pull request per ecosystem and week, not one per library (Luca, 13/11: «Sì, raggruppale»): since that day a
+# pull request runs Fedelix's CI, four machines and 20-30 billed minutes, and sixteen were open at once. A grouped
+# pull request that is red for one library holds back the others of its group: the fix is to drop that one from the
+# branch, or to ignore it here with the reason. Security updates are not grouped and still arrive one by one.
 version: 2
 updates:
   - package-ecosystem: maven
@@ -15,6 +20,9 @@ updates:
     schedule:
       interval: weekly
     open-pull-requests-limit: 5
+    groups:
+      maven:
+        patterns: ["*"]
     ignore:
       # A new minor or major line of these libraries comes with a Spring Boot parent, not with a weekly
       # pull request: the parent is what is tested together (since 18/10 Boot 4.1; scan S-093). A patch
@@ -33,10 +41,16 @@ updates:
     directory: /
     schedule:
       interval: weekly
+    groups:
+      actions:
+        patterns: ["*"]
   - package-ecosystem: docker
     directory: /
     schedule:
       interval: weekly
+    groups:
+      docker:
+        patterns: ["*"]
     ignore:
       # Java 21 is the platform (pom.xml, CLAUDE.md): a new Java is a migration, not an update. The
       # image digests still move, which is where the operating system's fixes arrive.
@@ -56,12 +70,18 @@ updates:
     groups:
       capacitor:
         patterns: ["@capacitor/*"]
+      # The rest of mobile/: a dependency goes to the first group that matches, so Capacitor stays on its own.
+      mobile:
+        patterns: ["*"]
   # The native health plugin's own Android libraries (Health Connect, AppCompat, coroutines), which
   # are compiled into the APK and appear in no other manifest (S-094).
   - package-ecosystem: gradle
     directory: /mobile/health-plugin/android
     schedule:
       interval: weekly
+    groups:
+      gradle:
+        patterns: ["*"]
     ignore:
       # The build tools follow the Android project Capacitor generates, which loads them first: a
       # different version in the plugin alone is a build that does not start.
@@ -74,3 +94,6 @@ updates:
     directory: /tools/vendor
     schedule:
       interval: weekly
+    groups:
+      vendor:
+        patterns: ["*"]

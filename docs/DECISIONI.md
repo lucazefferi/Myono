@@ -47610,8 +47610,8 @@ Tomcat e cinque alte di Jackson nel jar e cinque alte nell'immagine di base, in 
 perché non aspettasse questa). E Gitleaks, lanciato dalla revisione con il comando e l'immagine della CI su una copia
 della storia (qui, a chi scriveva, la scansione dei segreti era stata fermata dai permessi dell'ambiente): quattro
 segnalazioni in tre righe di prove vecchie, tutte valori finti (la chiave di una corsa in un JSON di prova, le password
-di una prova del cambio password). Vanno in `.gitleaksignore`, una riga per falso allarme, con l'ok di Luca; finché non
-ci sono Gitleaks è rosso.
+di una prova del cambio password). Sono in `.gitleaksignore`, una riga per impronta, con il motivo: Luca, *«Sì,
+aggiungile»*. Con quelle righe, sulla stessa copia, Gitleaks dice «no leaks found».
 
 **È unita senza che la CI abbia mai girato.** I lavori su GitHub non partono dal 12/11: *«The job was not started
 because recent account payments have failed or your spending limit needs to be increased»*. Alla domanda, Luca:
@@ -47639,14 +47639,20 @@ non sulla PR.
   controllo diventa bloccante e fa da tetto lui.
 - **La cache di Dependency-Check è quella di Fedelix**, con la chiave della corsa: ogni corsa ne salva una nuova, e nel
   tetto di 10 GB del repository può scacciare quelle di Maven e di npm. Una chiave fissa per PR la renderebbe più
-  piccola; resta com'è in Fedelix finché non si misura.
+  piccola; resta com'è in Fedelix finché non si misura. E vale per una PR sola: GitHub dà a una PR la sua cache e
+  quella del ramo di destinazione, non quella di un'altra PR, e su `main` la CI non gira; quindi la PR 2 riscarica il
+  database anche se la PR 1 l'ha appena aggiornato. Alla domanda se aggiungere un lavoro su `main` che la tenga calda,
+  Luca: *«No, per ora no»*.
 - **Le immagini di Trivy e Gitleaks Dependabot non le vede** (sono `docker run` dentro il workflow): si aggiornano a
   mano, come in Fedelix (`OPERAZIONI.md` §6.4b).
 - **La protezione di `main` e il ramo `develop`** restano in §91: la prima chiede GitHub Pro, il secondo un ambiente di
   test su Railway.
 - **Il costo in minuti**: per PR da circa 7-10 minuti fatturati a circa 20-30, quattro macchine invece di due; un giro
-  di Dependabot sulle sue PR aperte ne costerebbe centinaia. Raggruppare le PR di Dependabot (`groups`) è una scelta di
-  Luca, in §91.
+  di Dependabot sulle sedici PR aperte ne sarebbe costate centinaia. Per questo le PR di Dependabot ora sono **una per
+  ecosistema** (`groups` in `.github/dependabot.yml`; Luca: *«Sì, raggruppale»*): Maven, le action, le immagini Docker,
+  Gradle, le librerie del browser, e per `mobile/` Capacitor da solo come prima e il resto insieme. Il prezzo: una PR
+  raggruppata rossa per una libreria ferma le altre del suo gruppo. Gli aggiornamenti di sicurezza restano uno per
+  uno.
 
 **Prova.** `mobile/tests/native-projects.test.mjs`, due prove: la CI costruisce l'immagine e la passa da Trivy con un
 passo che blocca, ha Dependency-Check con il segreto, Gitleaks su tutta la storia, i tre file delle eccezioni, e il pom

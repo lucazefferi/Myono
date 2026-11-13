@@ -4376,10 +4376,10 @@ pom.
 niente diventi rosso; un merge rosso lo ferma solo la regola, non GitHub.
 
 **Da Luca, perché la CI giri** (13/11): il conto di GitHub (le corse dicono *«recent account payments have failed or
-your spending limit needs to be increased»*); il segreto `NVD_API_KEY` anche fra quelli di **Dependabot**; l'ok alle
-tre righe di `.gitleaksignore` per i falsi allarmi delle prove vecchie (DECISIONI 2026-11-13 (3)); e, se vuole, i
-`groups` di Dependabot per avere meno PR, cioè meno corse da 20-30 minuti, e un lavoro su `main` a orario che tenga
-calda la cache del database NVD (ogni PR nuova, senza, lo riscarica in 4-7 minuti).
+your spending limit needs to be increased»*); il segreto `NVD_API_KEY` anche fra quelli di **Dependabot**. Fatti il
+13/11: le tre righe di `.gitleaksignore` (*«Sì, aggiungile»*) e le PR di Dependabot raggruppate (*«Sì, raggruppale»*).
+Lasciato per ora (*«No, per ora no»*): un lavoro su `main` che tenga calda la cache del database NVD, che GitHub non
+passa da una PR all'altra (ogni PR nuova, senza, lo riscarica in 4-7 minuti).
 
 ## 13. Promemoria — tutto quello che resta, in una tabella
 
