@@ -46,7 +46,7 @@ public class GymCoachPrompt {
 
     /** The fixed rules, in the athlete's language. */
     public String systemPrompt(SupportedLanguage language) {
-        return RULES.formatted(language == SupportedLanguage.ITALIAN ? "Italian" : "English");
+        return app.myono.util.TextTemplate.fill(RULES, language == SupportedLanguage.ITALIAN ? "Italian" : "English");
     }
 
     /**

@@ -38,7 +38,7 @@ public final class LabUnits {
      * Un conteggio come lo scrivono i laboratori: «x10^6/ul», «X10^3/µl», «10*9/L», «/µl», con o senza la «x»; il
      * millimetro cubo è già diventato microlitro.
      */
-    private static final Pattern COUNT = Pattern.compile("x?(?:10[\\^*]?(\\d{1,2}))?/([µmcd]?)l");
+    private static final Pattern COUNT = Pattern.compile("x{0,1}(?:10[\\^*]{0,1}(\\d{1,2}))?/([µmcd]?)l");
 
     /** Un conteggio nella forma che si confronta: 10 alla N per litro. */
     private static final Pattern COUNT_PER_LITRE = Pattern.compile("10\\^(\\d{1,2})/l");

@@ -39,7 +39,7 @@ class ThePaletteChosenBeforeSigningUpIsKeptTest {
     void theSignUpStartsFromThePaletteWorn() {
         CurrentAthlete nobody = mock(CurrentAthlete.class);
         when(nobody.profile()).thenReturn(Optional.empty());
-        ThemeAdvice advice = new ThemeAdvice(nobody, mock(AthleteClock.class), false);
+        ThemeAdvice advice = new ThemeAdvice(nobody, mock(AthleteClock.class));
         MockHttpServletRequest request = new MockHttpServletRequest();
         request.setCookies(new jakarta.servlet.http.Cookie(LookCookie.NAME, "dark.chrome"));
         assertThat(advice.currentAccent(request)).isEqualTo("chrome");

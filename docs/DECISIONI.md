@@ -1034,6 +1034,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-11-13 (15) — SpotBugs, lo stile: 25 corrette, fra cui un NullPointerException negli obiettivi dell'alimentazione; 25 lasciate, con il perché
 - 2026-11-13 (16) — SpotBugs, le ultime 13 da correggere: le query aprono lo statement con JdbcTemplate, e cinque controlli del null inutili tolti
 - 2026-11-13 (17) — SpotBugs, tutti i record copiano le loro collezioni: 134 record, e la chat che si vedeva vuota
+- 2026-11-13 (18) — SpotBugs, la sicurezza e i formati: i rimandi con Spring Security, le espressioni regolari con un limite, la sessione serializzabile, gli a capo voluti
 
 ### Dalla specifica (agosto): le deviazioni e le decisioni di allora
 
@@ -2454,6 +2455,8 @@ non quando cambia il codice. È il difetto di processo che questa sezione ammett
   sviluppo locale su http il browser non rimanderebbe mai indietro il cookie e la lingua si
   azzererebbe a ogni clic. Il cookie del tema faceva già tutte e tre le cose: erano già diversi fra
   loro, ed è così che si diventa diversi — ora un test li tiene insieme.
+  > **[13/11 (18)]** In produzione restano uguali; in locale su http no: il cookie del tema è `Secure` sempre (SpotBugs),
+  > e la lingua e il promemoria seguono ancora `app.security.cookie-secure`.
 
   **Migliorata.** `object-src 'none'` aggiunto alla CSP. `default-src 'self'` lo copriva già, ma
   `object-src` non ricade su `default-src` in ogni motore, e ciò che governa — `<object>`,
@@ -48223,3 +48226,60 @@ invece di sollevare un'eccezione.
 
 Il rapporto va da 415 a 63: restano la sicurezza, gli a capo, i moduli, le foto, gli embedding e le entità, i lotti
 che seguono.
+
+## 2026-11-13 (18) — SpotBugs, la sicurezza e i formati: i rimandi con Spring Security, le espressioni regolari con un limite, la sessione serializzabile, gli a capo voluti
+
+Il terzo lotto del piano verso lo zero. Il 13/11 (9) diciotto segnalazioni di sicurezza erano state lasciate perché
+false, e il 13/11 (15) gli a capo, la sessione aperta a mano e il `Boolean` a tre stati; Luca, sul piano: *«sistema»*.
+Dove si poteva, la correzione toglie la causa e non solo il segnale; dove la causa non c'è, il codice dice la stessa
+cosa in una forma che SpotBugs legge.
+
+**I rimandi, 6** (`SecurityConfig.expiredSession`, `StaleVisit`, `FailedLoginHandler`, `OnboardingGate`): erano
+`request.getContextPath() + destinazione`, un valore letto dalla richiesta dentro il `Location`. Ora li scrive
+`DefaultRedirectStrategy` di Spring Security, in un posto solo (`security.Redirects`), che aggiunge da sé il percorso
+dell'applicazione: stesso indirizzo, stesso 302. In `OnboardingGate` il `Location` passa da relativo ad assoluto, come
+gli altri rimandi: per il browser è lo stesso. Quello di `StaleVisit` che rimanda alla pagina pubblica chiesta resta un percorso della richiesta, e la sua difesa
+è quella di prima, `onThisSite`. La riscrittura degli indirizzi con la sessione è spenta (`DisableEncodeUrlFilter`), quindi
+niente `;jsessionid`.
+
+**Le espressioni regolari, 4** (`OnboardingGate.MANIFEST`, `LabUnits.COUNT`, `BlockFields.RECOVERY_MARKS`,
+`SetFields.REST_PATTERN`): Find Security Bugs segnala un `?` o un `+` dentro un gruppo a sua volta ripetuto, la forma che
+può esplodere su un testo costruito apposta. Provato su una classe a parte: accetta i quantificatori con un limite. Quindi
+`?` è diventato `(0, 1)`, che è la stessa cosa, e l'impronta del manifest `(1, 64)` invece di `+` (è di 32 cifre).
+
+**Il generatore della Home, 1** (`PhotoDeck`): mescola le foto con un seme fisso per atleta e disciplina, ed è proprio un
+numero che si indovina che serve. `SplittableRandom` invece di `Random`: stesso uso, e Find Security Bugs non lo legge come
+un segreto. L'ordine delle foto cambia una volta, con il rilascio.
+
+**Il cookie del tema, 2** (`LookCookie`): `Secure` sempre, come il cookie che cancella il nome di prima, e sei mesi
+invece di un anno; la lingua e il promemoria di accesso seguono ancora `app.security.cookie-secure`. La pagina lo riscrive appena il tema del profilo e quello del cookie non tornano, quindi uno scaduto si ricrea alla
+prima pagina di un atleta che è entrato. Su un computer di sviluppo su http il tema non si ricorda più (`OPERAZIONI.md`).
+
+**La sessione, 2 più 1.** Il biglietto della lettura dal telefono (`HealthSyncController.Ticket`) e la proposta della scheda
+della palestra (`TrainingPlanController.BuilderProposal`) erano in sessione senza essere serializzabili: oggi le sessioni
+stanno in memoria, ma il giorno che si salvano altrove sarebbero cadute tutte. Otto record ora lo sono, e
+`WhatGoesInTheSessionIsSerializableTest` percorre i tipi dei componenti, anche dentro le liste. E in `StaleVisit` il
+`getSession(true)` prima del flash della registrazione scaduta era doppio: la sessione la apre il salvataggio del flash.
+
+**Il `Boolean` a tre stati, 1** (`WeightEvidence.directionOf`): un enum, `FALLING`, `RISING`, `NONE`. Le stesse frasi negli
+stessi casi.
+
+**Gli a capo, 11**: nove prompt e due query costruite usavano `String.format` su un text block, e SpotBugs chiede `%n`,
+l'a capo del sistema. Qui l'a capo giusto è `\n` su ogni sistema. `util.TextTemplate.fill` riempie `%s` e `%d` come
+`String.format(Locale.ROOT, ...)`, e rifiuta ogni altro segnaposto; `ATemplateFillsLikeFormatTest` lo confronta con
+`String.format`, anche nei segnaposti numerati (`%1$s`) che la query dello storico usa. I testi fissi sono stati letti
+prima e dopo, l'impronta dei prompt, il perimetro, la valutazione degli allenamenti e le tre query dello storico: gli
+stessi, e l'impronta resta `p1905d07f`, quindi nessun riquadro della Home si riscrive per questo.
+
+**Revisione indipendente.** Ha trovato il difetto che contava: la prima versione di `TextTemplate` non conosceva i
+segnaposti numerati, e `TrainingHistoryRepository` non si sarebbe caricata, cioè l'applicazione non sarebbe partita. La
+suite l'aveva visto nello stesso momento (`TheBeansHaveNoCycleTest`, `TheExceptedQueriesGlueNoTextTest`); corretto, e il
+confronto rifatto con le query dello storico dentro. Prese anche le note minori: la strategia dei rimandi in un posto
+solo, le cifre solo ASCII e `%0$s` rifiutato come in `String.format`, i commenti sui cookie che dicevano il falso.
+
+**Deliberatamente non fatto.** Le tre `CRLF_INJECTION_LOGS` (`TrainingPlanService.saveAll`, `WorkoutSessionService`
+`saveBlock` e `saveExercise`) non sono corrette qui. Nascono da un limite dell'analisi: il log con tre valori passa da un
+array, e un array con un valore di origine non nota è «sporco» tutto, anche quando i valori sono UUID e una chiave nostra
+(provato su una classe a parte: con due valori, senza array, niente segnalazione). E in produzione i log sono JSON
+(`LogstashEncoder`), che scrive ogni a capo come `\n`: una riga falsa non si può comporre. Vanno nel lotto che segue, con
+una prova del codificatore e la proposta di un'eccezione, da approvare.

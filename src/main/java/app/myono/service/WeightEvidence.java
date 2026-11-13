@@ -101,16 +101,16 @@ final class WeightEvidence {
         }
 
         List<HabitFact> facts = new ArrayList<>();
-        Boolean falling = directionOf(weekly);
-        if (falling != null) {
+        Direction direction = directionOf(weekly);
+        if (direction != Direction.NONE) {
             BigDecimal moved = weekly.get(weekly.size() - 1).subtract(weekly.get(0)).abs()
                     .setScale(1, RoundingMode.HALF_UP);
-            facts.add((falling
+            facts.add((direction == Direction.FALLING
                     ? HabitFact.of("weight.falling", "habit.weight.falling")
                     : HabitFact.of("weight.rising", "habit.weight.rising"))
                     .withDetail("habit.detail.weight.trend", moved, MIN_WEEKS));
         }
-        HabitFact target = targetFact(latest.getWeightKg(), targetKg, falling);
+        HabitFact target = targetFact(latest.getWeightKg(), targetKg, direction);
         if (target != null) {
             facts.add(target);
         }
@@ -118,15 +118,20 @@ final class WeightEvidence {
     }
 
     /**
-     * Which way the weekly averages have gone, or null when they have not gone one way.
+     * Which way the weekly averages have gone. Three answers, so an enum: until 13/11 a {@code Boolean} with null for
+     * the third (SpotBugs NP_BOOLEAN_RETURN_NULL), which every caller had to remember to check.
+     */
+    enum Direction { FALLING, RISING, NONE }
+
+    /**
+     * Which way the weekly averages have gone, or {@link Direction#NONE} when they have not gone one way.
      *
      * <p>Every step in the same direction <em>and</em> enough movement end to end, both conditions,
      * for the reason the running trend needs both: three weeks that creep down by a hundred grammes
      * each are monotonic and mean nothing.
      *
-     * @return true when falling, false when rising, null when there is no direction
      */
-    private static Boolean directionOf(List<BigDecimal> weekly) {
+    private static Direction directionOf(List<BigDecimal> weekly) {
         boolean rising = true;
         boolean falling = true;
         for (int i = 1; i < weekly.size(); i++) {
@@ -135,9 +140,9 @@ final class WeightEvidence {
         }
         BigDecimal moved = weekly.get(weekly.size() - 1).subtract(weekly.get(0)).abs();
         if (moved.compareTo(MIN_MOVE_KG) < 0) {
-            return null;
+            return Direction.NONE;
         }
-        return rising ? Boolean.FALSE : falling ? Boolean.TRUE : null;
+        return rising ? Direction.RISING : falling ? Direction.FALLING : Direction.NONE;
     }
 
     /**
@@ -148,7 +153,7 @@ final class WeightEvidence {
      * way they said they wanted. That still reads properly in May; the gap itself travels beside the
      * fact as its detail, recounted every night (03/10).
      */
-    private static HabitFact targetFact(BigDecimal now, BigDecimal targetKg, Boolean falling) {
+    private static HabitFact targetFact(BigDecimal now, BigDecimal targetKg, Direction direction) {
         if (targetKg == null) {
             return null;
         }
@@ -159,11 +164,11 @@ final class WeightEvidence {
             return HabitFact.of("weight.at-target", "habit.weight.atTarget")
                     .withDetail("habit.detail.weight.target", away, target);
         }
-        if (falling == null) {
+        if (direction == Direction.NONE) {
             return null;
         }
         boolean wantsToLose = gap.signum() > 0;
-        return (wantsToLose == falling
+        return (wantsToLose == (direction == Direction.FALLING)
                 ? HabitFact.of("weight.towards-target", "habit.weight.towards")
                 : HabitFact.of("weight.away-from-target", "habit.weight.away"))
                 .withDetail("habit.detail.weight.target", away, target);

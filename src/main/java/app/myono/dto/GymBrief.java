@@ -25,7 +25,7 @@ import app.myono.model.GymSplit;
  * @param preferences gli esercizi che vuole o non vuole, con le sue parole, o null
  */
 public record GymBrief(List<DayOfWeek> days, boolean oneCard, GymSplit split, int minutes, GymFocus focus,
-        GymExperience experience, GymPlace place, String preferences) {
+        GymExperience experience, GymPlace place, String preferences) implements java.io.Serializable {
 
     /**
      * Le volte a settimana che si possono chiedere: sette, tutti i giorni (Luca, 14/10, «valori da 1 a 7»). Erano sei,

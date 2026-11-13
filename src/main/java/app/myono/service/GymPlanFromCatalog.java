@@ -227,7 +227,7 @@ public class GymPlanFromCatalog {
      * gli id dei candidati.
      */
     private static String instructions(int cards) {
-        return """
+        return app.myono.util.TextTemplate.fill("""
                 You are the athlete's coach. The application has already built their gym cards from a personal
                 trainer's rules: the split, the slots of each card in order, the sets, reps and rests. For each slot
                 it lists the candidate exercises that fit this athlete, the most suitable first. You choose one
@@ -257,7 +257,7 @@ public class GymPlanFromCatalog {
                 5. You do not write sets, reps, rests, weights or how to perform the exercises: the application
                    writes them.
                 6. Write the names and the summaries in the athlete's language.
-                """.formatted(cards);
+                """, cards);
     }
 
     /**

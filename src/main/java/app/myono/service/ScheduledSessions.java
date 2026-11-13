@@ -162,7 +162,7 @@ public class ScheduledSessions {
         LocalDate tomorrow = today.plusDays(1);
         for (SessionLoads.Region region : freshOn.getOrDefault(tomorrow, Set.of())) {
             if (loadedOn.getOrDefault(today, List.of()).stream().anyMatch(load -> load.heavy(region))) {
-                text.append(String.format(Locale.ROOT, CLASH, regionName(region)));
+                text.append(app.myono.util.TextTemplate.fill(CLASH, regionName(region)));
             }
         }
     }

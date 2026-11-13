@@ -87,10 +87,10 @@ class GalassiaTest {
 
         CurrentAthlete nobody = mock(CurrentAthlete.class);
         when(nobody.profile()).thenReturn(Optional.empty());
-        assertThat(new ThemeAdvice(nobody, mock(AthleteClock.class), true).currentStyle()).isEqualTo("bento");
+        assertThat(new ThemeAdvice(nobody, mock(AthleteClock.class)).currentStyle()).isEqualTo("bento");
         CurrentAthlete luca = mock(CurrentAthlete.class);
         when(luca.profile()).thenReturn(Optional.of(profile(LookStyle.GALASSIA)));
-        assertThat(new ThemeAdvice(luca, mock(AthleteClock.class), true).currentStyle()).isEqualTo("galassia");
+        assertThat(new ThemeAdvice(luca, mock(AthleteClock.class)).currentStyle()).isEqualTo("galassia");
     }
 
     @Test

@@ -77,7 +77,7 @@ public class WorkoutEffectivenessService {
      * framing grades it against runners in general and answers POOR, which is the wrong answer to
      * the question the card is asking.
      */
-    private static final String RULES = """
+    private static final String RULES = app.myono.util.TextTemplate.fill("""
             You are Myono, the coach in the Myono app, grading how effective ONE training session
             was for this athlete.
 
@@ -93,7 +93,7 @@ public class WorkoutEffectivenessService {
             - A session in line with a rising trend is worth more than the same session in a
               stalling one.
             - Do not explain, do not add punctuation, do not write a sentence. One word.
-            """.formatted(WorkoutEffectiveness.ladder()) + TrailReading.INSTRUCTIONS;
+            """, WorkoutEffectiveness.ladder()) + TrailReading.INSTRUCTIONS;
 
     private final ActivityRepository activities;
     private final ActivityQueryRepository history;

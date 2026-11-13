@@ -123,9 +123,10 @@ public final class StaleVisit implements InvalidSessionStrategy {
             // The one answer that opens a session: the flash of what was typed lives in it, and the form we send
             // back to carries a fresh token and a cookie the server knows, so the round trip is not repeated. Only
             // when there is something to keep: a request that does not say it comes from here gets the empty form,
-            // and the session the form opens when it is drawn, counted under S-202.
+            // and the session the form opens when it is drawn, counted under S-202. The session is opened by saving the
+            // flash (SessionFlashMapManager takes its lock on request.getSession()); until 13/11 a getSession(true)
+            // here said it twice, and SpotBugs read it as a call whose answer is thrown away.
             if (fromHere(request)) {
-                request.getSession(true);
                 FlashMap kept = new FlashMap();
                 kept.put(KEPT, typedFields(request));
                 kept.setTargetRequestPath(context + SIGN_UP);
@@ -133,7 +134,7 @@ public final class StaleVisit implements InvalidSessionStrategy {
             } else {
                 forgetADeadCookie(request, response);
             }
-            response.sendRedirect(context + SIGN_UP + "?scaduta");
+            app.myono.security.Redirects.TO_THIS_SITE.sendRedirect(request, response, SIGN_UP + "?scaduta");
             return;
         }
         // Everywhere else the dead cookie is cleared rather than replaced by a session (verifica del server del
@@ -144,7 +145,8 @@ public final class StaleVisit implements InvalidSessionStrategy {
         forgetADeadCookie(request, response);
         if (reading && publicPages.matches(request) && !"/login".equals(path) && onThisSite(path)) {
             String query = request.getQueryString();
-            response.sendRedirect(context + path + (query == null ? "" : "?" + query));
+            // The path is this site's (onThisSite, above): the strategy only adds the application's in front.
+            app.myono.security.Redirects.TO_THIS_SITE.sendRedirect(request, response, path + (query == null ? "" : "?" + query));
             return;
         }
         String signIn = context + "/login?expired";
@@ -153,7 +155,7 @@ public final class StaleVisit implements InvalidSessionStrategy {
             response.setHeader("HX-Redirect", signIn);
             return;
         }
-        response.sendRedirect(signIn);
+        app.myono.security.Redirects.TO_THIS_SITE.sendRedirect(request, response, "/login?expired");
     }
 
     /**
