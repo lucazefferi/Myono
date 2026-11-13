@@ -506,12 +506,13 @@ public class ActivityQueryRepository {
      */
     public List<RunningForm> recentRunningForm(UUID userId, int sessions) {
         return jdbc.query("""
-                SELECT start_time, avg_cadence, distance_m, %s AS duration_s
+                SELECT start_time, avg_cadence, distance_m, """ + " " + ActivityTime.SQL + " " + """
+                 AS duration_s
                 FROM activities
                 WHERE user_id = ? AND sport_type = ? AND avg_cadence IS NOT NULL AND avg_cadence > 0
                 ORDER BY start_time DESC
                 LIMIT ?
-                """.formatted(ActivityTime.sql(null)),
+                """,
                 (rs, row) -> new RunningForm(
                         rs.getTimestamp("start_time").toInstant(),
                         rs.getInt("avg_cadence"),
@@ -654,7 +655,8 @@ public class ActivityQueryRepository {
         Map<UUID, String> bests = new LinkedHashMap<>();
         jdbc.query("""
                 WITH bucketed AS (
-                    SELECT a.id, a.sport_type, %1$s AS duration_s,
+                    SELECT a.id, a.sport_type, """ + " " + ActivityTime.SQL_A + " " + """
+                     AS duration_s,
                            CASE WHEN a.distance_m BETWEEN 4950  AND 5500  THEN '5k'
                                 WHEN a.distance_m BETWEEN 9900  AND 10900 THEN '10k'
                                 WHEN a.distance_m BETWEEN 20890 AND 22000 THEN 'half'
@@ -663,7 +665,8 @@ public class ActivityQueryRepository {
                       FROM activities a
                      WHERE a.user_id = ?
                        AND a.distance_m IS NOT NULL
-                       AND %1$s > 0
+                       AND """ + " " + ActivityTime.SQL_A + " " + """
+                        > 0
                 ), ranked AS (
                     SELECT id, bucket,
                            row_number() OVER (
@@ -673,7 +676,7 @@ public class ActivityQueryRepository {
                      WHERE bucket IS NOT NULL
                 )
                 SELECT id, bucket FROM ranked WHERE place = 1 AND attempts >= 2
-                """.formatted(ActivityTime.sql("a")),
+                """,
                 rs -> {
                     bests.put(rs.getObject("id", UUID.class), rs.getString("bucket"));
                 },
@@ -751,7 +754,8 @@ public class ActivityQueryRepository {
                                     SELECT 1 FROM workout_sessions typed
                                      WHERE typed.user_id = a.user_id AND typed.distance_typed
                                        AND typed.distance_m = a.distance_m
-                                       AND typed.id::text = %1$s)
+                                       AND typed.id::text = """ + " " + ActivitySourceRepository.SESSION_BEHIND_A + " " + """
+                                       )
                                 THEN ? ELSE ? END AS origin
                       FROM activities a
                      WHERE a.user_id = ?
@@ -787,7 +791,7 @@ public class ActivityQueryRepository {
                   FROM ranked WHERE place = 1
                  ORDER BY CASE bucket WHEN '1k' THEN 1 WHEN '5k' THEN 2 WHEN '10k' THEN 3
                                       WHEN 'half' THEN 4 ELSE 5 END
-                """.formatted(ActivitySourceRepository.SESSION_BEHIND_A),
+                """,
                 (rs, row) -> new app.myono.dto.PersonalRecord(
                         rs.getString("bucket"),
                         rs.getInt("duration_s"),
@@ -842,11 +846,13 @@ public class ActivityQueryRepository {
         List<app.myono.dto.DistanceProgress> rows = new ArrayList<>();
         jdbc.query("""
                 WITH every_effort AS (
-                    SELECT a.sport_type, %1$s AS duration_s, a.start_time, a.id, a.distance_m
+                    SELECT a.sport_type, """ + " " + ActivityTime.SQL_A + " " + """
+                     AS duration_s, a.start_time, a.id, a.distance_m
                       FROM activities a
                      WHERE a.user_id = ?
                        AND a.distance_m IS NOT NULL
-                       AND %1$s > 0
+                       AND """ + " " + ActivityTime.SQL_A + " " + """
+                        > 0
                     UNION ALL
                     -- I tempi di gara dichiarati, come in records(): solo una corsa, o una gara
                     -- senza disciplina (S-144). Il giorno diventa la mezzanotte dell'atleta, cosi'
@@ -878,7 +884,7 @@ public class ActivityQueryRepository {
                   FROM bucketed
                  WHERE bucket IS NOT NULL
                  GROUP BY sport_type, bucket
-                """.formatted(ActivityTime.sql("a")),
+                """,
                 (java.sql.ResultSet rs) -> {
                     rows.add(new app.myono.dto.DistanceProgress(
                             rs.getString("bucket"),
@@ -968,7 +974,7 @@ public class ActivityQueryRepository {
      * second one impossible rather than merely unlikely.
      */
     private static final String SUMMARY_COLUMNS = """
-            id, start_time, sport_type, title, """ + ActivityTime.sql(null) + """
+            id, start_time, sport_type, title, """ + ActivityTime.SQL + """
              AS duration_s, distance_m,
             avg_pace_s_km, avg_hr, max_hr, training_load, avg_cadence, avg_power_w,
             calories, source, effectiveness, max_power_w, elevation_gain_m,

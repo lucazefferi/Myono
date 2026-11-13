@@ -38,13 +38,15 @@ public final class ActivityTime {
     }
 
     /**
-     * The same rule as an SQL expression over the {@code activities} columns.
+     * The same rule as an SQL expression over the {@code activities} columns, unqualified.
      *
-     * @param alias the table's alias in the query, or null when the columns are unqualified
+     * <p>Two constants and not a method that takes the alias (13/11): a query built from constants only is one
+     * constant for the compiler, and SpotBugs can see that nothing from outside reaches it; with a method call in the
+     * middle it could not, and every query that read the working time was a «possible SQL injection». The two are
+     * kept in step by {@code ActivityTimeTest}.
      */
-    public static String sql(String alias) {
-        String prefix = alias == null ? "" : alias + ".";
-        return "COALESCE(" + prefix + "effective_time_s, NULLIF(" + prefix + "moving_time_s, 0), "
-                + prefix + "duration_s)";
-    }
+    public static final String SQL = "COALESCE(effective_time_s, NULLIF(moving_time_s, 0), duration_s)";
+
+    /** The same, over the columns of the {@code activities} table under the alias {@code a}. */
+    public static final String SQL_A = "COALESCE(a.effective_time_s, NULLIF(a.moving_time_s, 0), a.duration_s)";
 }

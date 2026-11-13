@@ -75,20 +75,13 @@ public class PlannedSessionEaseRepository {
         if (sessionIds == null || sessionIds.isEmpty()) {
             return found;
         }
-        String marks = String.join(", ", java.util.Collections.nCopies(sessionIds.size(), "?"));
-        Object[] arguments = new Object[sessionIds.size() + 1];
-        arguments[0] = userId;
-        int at = 1;
-        for (UUID id : sessionIds) {
-            arguments[at++] = id;
-        }
         jdbc.query("""
                 SELECT e.session_id, e.km_before, e.min_before, e.km_after, e.min_after, e.pain_area, e.pain_side
                 FROM planned_session_eases e JOIN planned_sessions s ON s.id = e.session_id
-                WHERE s.user_id = ? AND e.session_id IN (%s)
-                """.formatted(marks), rs -> {
+                WHERE s.user_id = ? AND e.session_id = ANY(CAST(? AS uuid[]))
+                """, rs -> {
             found.put(rs.getObject(1, UUID.class), ease(rs));
-        }, arguments);
+        }, userId, SqlArrays.uuids(sessionIds));
         return found;
     }
 

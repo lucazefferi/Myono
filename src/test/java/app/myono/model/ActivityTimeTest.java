@@ -40,11 +40,11 @@ class ActivityTimeTest {
     }
 
     @Test
-    @DisplayName("and the same rule in SQL, for the queries")
+    @DisplayName("and the same rule in SQL, for the queries: the same expression with and without the alias")
     void theSameRuleInSql() {
-        assertThat(ActivityTime.sql("a"))
-                .isEqualTo("COALESCE(a.effective_time_s, NULLIF(a.moving_time_s, 0), a.duration_s)");
-        assertThat(ActivityTime.sql(null))
+        assertThat(ActivityTime.SQL)
                 .isEqualTo("COALESCE(effective_time_s, NULLIF(moving_time_s, 0), duration_s)");
+        assertThat(ActivityTime.SQL_A).as("la stessa espressione, con le colonne di «a»")
+                .isEqualTo(ActivityTime.SQL.replaceAll("\\b(effective_time_s|moving_time_s|duration_s)\\b", "a.$1"));
     }
 }

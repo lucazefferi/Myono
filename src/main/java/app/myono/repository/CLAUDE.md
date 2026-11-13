@@ -61,6 +61,16 @@ giorni, e il piano saliva di carico senza saperlo. La finestra è un predicato s
 è una difesa contro un importatore impazzito, scritto come tale, e non la finestra.
 `TheWindowIsByDateNotByPageTest` tiene fuori dai servizi la forma vecchia.
 
+**Una query è una costante** (13/11, SpotBugs). Il testo SQL si scrive tutto con costanti, che il compilatore fonde
+in una stringa sola, e i valori passano come parametri: allora Find Security Bugs vede che dentro non c'è niente di
+estraneo, e segnala il giorno che qualcuno incolla un valore. Quindi niente `.formatted(...)` e niente metodo che
+restituisce un pezzo di SQL (`ActivityTime.SQL_A` è una costante, non più `sql("a")`); una lista di valori è un array
+solo, `= ANY(CAST(? AS uuid[]))` con `SqlArrays.uuids`, mai un `?` incollato per elemento; due varianti sono due
+istruzioni intere scelte da un `if`. Unendo un text block con una costante gli spazi si mettono a mano
+(`+ " " + X + " " +`): il text block toglie quello in fondo alla riga. Una query che deve restare costruita (un elenco
+di tabelle, un modello usato per più costanti) ha un'eccezione sua in `spotbugs-exclude.xml`, con il motivo e l'ok di
+Luca.
+
 **Il conto di un `batchUpdate` qui non conta niente.** Con `reWriteBatchedInserts=true`
 (`application.properties`) il driver fonde un lotto di `INSERT` in istruzioni da più righe e risponde
 `SUCCESS_NO_INFO` (-2): il caricamento del catalogo diceva «1 rows written» per 167 righe, e uno zero

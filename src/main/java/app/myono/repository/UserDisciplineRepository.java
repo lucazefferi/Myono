@@ -30,9 +30,11 @@ public class UserDisciplineRepository {
      * @return quante righe ha cambiato: 0 se l'atleta non ha quella disciplina
      */
     public int setPace(UUID userId, app.myono.model.SportType sport, int seconds) {
-        String column = sport == app.myono.model.SportType.SWIMMING ? "pace_100m_s" : "pace_1k_s_km";
-        return jdbc.update("UPDATE user_disciplines SET " + column + " = ? WHERE user_id = ? AND discipline = ?",
-                seconds, userId, sport.name());
+        // Due istruzioni intere, non una colonna incollata: il testo resta una costante (13/11, SpotBugs).
+        String sql = sport == app.myono.model.SportType.SWIMMING
+                ? "UPDATE user_disciplines SET pace_100m_s = ? WHERE user_id = ? AND discipline = ?"
+                : "UPDATE user_disciplines SET pace_1k_s_km = ? WHERE user_id = ? AND discipline = ?";
+        return jdbc.update(sql, seconds, userId, sport.name());
     }
 
     /**

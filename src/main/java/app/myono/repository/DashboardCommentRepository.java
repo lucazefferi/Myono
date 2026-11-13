@@ -5,7 +5,6 @@ import java.util.Collection;
 import java.util.EnumMap;
 import java.util.Map;
 import java.util.UUID;
-import java.util.stream.Collectors;
 
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Repository;
@@ -109,15 +108,8 @@ public class DashboardCommentRepository {
         if (boxes.isEmpty()) {
             return;
         }
-        String ids = boxes.stream().map(DashboardBox::id)
-                .map(id -> "?").collect(Collectors.joining(", "));
-        Object[] params = new Object[boxes.size() + 1];
-        params[0] = userId;
-        int i = 1;
-        for (DashboardBox box : boxes) {
-            params[i++] = box.id();
-        }
-        jdbc.update("UPDATE dashboard_comments SET stale = true WHERE user_id = ? AND box IN ("
-                + ids + ")", params);
+        String[] ids = boxes.stream().map(DashboardBox::id).toArray(String[]::new);
+        jdbc.update("UPDATE dashboard_comments SET stale = true WHERE user_id = ? AND box = ANY(CAST(? AS text[]))",
+                userId, ids);
     }
 }

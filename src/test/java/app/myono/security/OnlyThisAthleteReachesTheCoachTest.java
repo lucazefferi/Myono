@@ -67,21 +67,30 @@ class OnlyThisAthleteReachesTheCoachTest {
      * — e si chiede che ognuna nomini {@code user_id}. Una query senza quel filtro non è un rischio
      * teorico: è il prompt di un atleta con dentro i numeri di un altro.
      */
+    /**
+     * Una query: un blocco di testo, e quelli che lo seguono uniti con {@code +} attraverso costanti o stringhe brevi.
+     */
+    private static final Pattern QUERY = Pattern.compile(
+            "\"\"\".*?\"\"\"(?:(?:\\s*\\+\\s*(?:\"[^\"\\n]*\"|[\\w.]+))*\\s*\\+\\s*\"\"\".*?\"\"\")*",
+            Pattern.DOTALL);
+
     @Test
     @DisplayName("ogni query che alimenta il coach filtra sull'atleta")
     void everyQueryIsScopedToOneAthlete() throws IOException {
         String source = Files.readString(ACTIVITIES, StandardCharsets.UTF_8);
 
-        // I blocchi di testo, che è come questa classe scrive le sue query.
-        Matcher blocks = Pattern.compile("\"\"\"(.*?)\"\"\"", Pattern.DOTALL).matcher(source);
+        // I blocchi di testo, che è come questa classe scrive le sue query. Una query sola può essere più blocchi uniti da
+        // costanti («\"\"\" + " " + ActivityTime.SQL_A + " " + \"\"\"», dal 13/11, perché SpotBugs veda una costante):
+        // si legge intera, o il primo pezzo, che non arriva al WHERE, sembrerebbe una lettura senza atleta.
+        Matcher queries = QUERY.matcher(source);
         List<String> unscoped = new ArrayList<>();
-        while (blocks.find()) {
-            String sql = blocks.group(1);
+        while (queries.find()) {
+            String sql = queries.group();
             if (!sql.toUpperCase(java.util.Locale.ROOT).contains("SELECT")) {
                 continue;
             }
             if (!sql.contains("user_id")) {
-                unscoped.add(sql.strip().lines().findFirst().orElse("?"));
+                unscoped.add(sql.replace("\"\"\"", "").strip().lines().findFirst().orElse("?"));
             }
         }
 
