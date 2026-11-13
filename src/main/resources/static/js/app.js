@@ -11133,8 +11133,9 @@ document.addEventListener('toggle', function (event) {
     // resta solo l'ombra, spostata al suo posto; l'ombra e' in punti del dispositivo e non segue la scala, e il suo `shadowBlur`
     // e' il doppio della deviazione di un `blur()`. Ogni passata su una tela sua, dove le ombre dei pezzi si coprono come un
     // disegno: sommate pezzo per pezzo con `lighter` riempivano il cerchio. Poi la passata intera si somma all'anello.
+    // Ogni passata a meta' (13/11, Luca sulle catture: «Troppo forte l'alone, dimezzalo almeno al 50%»).
     var fuori = misura * 2;
-    [[48, 1], [48, 1], [24, 1], [10, 1]].forEach(function (passo) {
+    [[48, 0.5], [48, 0.5], [24, 0.5], [10, 0.5]].forEach(function (passo) {
       var luce = document.createElement('canvas');
       luce.width = luce.height = tela.width;
       var l = luce.getContext('2d');
