@@ -92,10 +92,31 @@ class ATestAsksForItsResultTest {
         when(sessions.between(ATHLETE, yesterday, yesterday)).thenReturn(List.of(gym, session(SportType.STRENGTH, yesterday)));
         assertThat(waiting.waitingFor(ATHLETE, morning)).as("un'altra palestra ancora da fare").hasSize(1);
 
+        // Annullato la mattina e fatto la sera: con l'allenamento arrivato, il test c'è stato (revisione del 13/11).
+        RaceRuns runs = mock(RaceRuns.class);
+        when(runs.forRaces(eq(ATHLETE), anyList())).thenReturn(Map.of(test.getId(),
+                new app.myono.dto.RaceRun(List.of(), mock(app.myono.dto.ActivitySummary.class))));
+        when(sessions.between(ATHLETE, yesterday, yesterday)).thenReturn(List.of(gym));
+        assertThat(new RacesWaitingForAResult(results, runs, sessions).waitingFor(ATHLETE, morning))
+                .as("la palestra registrata lo stesso").hasSize(1);
+
         app.myono.model.PlannedSession run = session(SportType.RUNNING, yesterday);
         run.skip(app.myono.model.SkipReason.CHOSE_NOT_TO);
         when(sessions.between(ATHLETE, yesterday, yesterday)).thenReturn(List.of(run));
         assertThat(waiting.waitingFor(ATHLETE, morning)).as("saltata la corsa, il test di forza resta").hasSize(1);
+    }
+
+    @Test
+    @DisplayName("senza un test fra quelli da chiedere, le sedute non si leggono")
+    void aRaceReadsNoSession() {
+        AthleteEvent race = new AthleteEvent(ATHLETE, TODAY.minusDays(1), EventKind.RACE, "Maratona", null, SportType.RUNNING);
+        AthleteResultRepository results = mock(AthleteResultRepository.class);
+        when(results.finishedWithoutAResult(any(), any(), any())).thenReturn(List.of(race));
+        app.myono.repository.PlannedSessionRepository sessions = mock(app.myono.repository.PlannedSessionRepository.class);
+
+        assertThat(new RacesWaitingForAResult(results, mock(RaceRuns.class), sessions)
+                .waitingFor(ATHLETE, new AthleteNow(ROME, TODAY, LocalTime.of(10, 0)))).hasSize(1);
+        org.mockito.Mockito.verifyNoInteractions(sessions);
     }
 
     private static app.myono.model.PlannedSession session(SportType sport, LocalDate on) {
