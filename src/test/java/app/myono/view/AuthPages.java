@@ -45,6 +45,14 @@ public final class AuthPages {
         return get("/login", flash, params);
     }
 
+    /**
+     * {@code /login} dentro l'app nativa: il modello porta {@code nativeApp}, come lo mette {@code NativeAppAdvice} quando lo user
+     * agent ha il segno del contenitore.
+     */
+    public String loginInTheApp(Map<String, ?> flash) {
+        return fetch("/login", flash, null, java.util.Map.of("nativeApp", true));
+    }
+
     /** {@code /register}, lo stesso. */
     public String register(Map<String, ?> flash, String... params) {
         return get("/register", flash, params);
@@ -55,19 +63,19 @@ public final class AuthPages {
      * modello di chi non ha fatto l'accesso, letta dal cookie dell'aspetto.
      */
     public String registerWearing(String accent) {
-        return fetch("/register", Map.of(), accent);
+        return fetch("/register", Map.of(), accent, Map.of());
     }
 
     /** {@code /login} per chi porta già questa tavolozza, come {@link #registerWearing}. */
     public String loginWearing(String accent) {
-        return fetch("/login", Map.of(), accent);
+        return fetch("/login", Map.of(), accent, Map.of());
     }
 
     private String get(String path, Map<String, ?> flash, String... params) {
-        return fetch(path, flash, null, params);
+        return fetch(path, flash, null, Map.of(), params);
     }
 
-    private String fetch(String path, Map<String, ?> flash, String accent, String... params) {
+    private String fetch(String path, Map<String, ?> flash, String accent, Map<String, Object> advice, String... params) {
         AbstractMockHttpServletRequestBuilder<?> get = MockMvcRequestBuilders.get(path).locale(java.util.Locale.ITALIAN);
         for (int i = 0; i + 1 < params.length; i += 2) {
             get = get.param(params[i], params[i + 1]);
@@ -90,6 +98,7 @@ public final class AuthPages {
             if (accent != null) {
                 model.putIfAbsent("accent", accent);
             }
+            advice.forEach(model::putIfAbsent);
             return LayoutPages.render(view.getViewName(), model, false, query);
         } catch (Exception broken) {
             throw new IllegalStateException(path + " non risponde", broken);

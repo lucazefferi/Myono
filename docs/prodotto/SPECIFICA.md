@@ -3103,6 +3103,9 @@ informativo senza vendor lock-in.
 > giorno» porta con sé la data «Test» (`docs/DECISIONI.md`, 2026-11-13 (3)).
 > **[v4.542] (2026-11-13)** **Il buongiorno e la buonanotte sono a paragrafi, uno per giorno**, con una riga vuota in mezzo, e in
 > chat i paragrafi di ogni messaggio del coach sono staccati di una riga intera (`docs/DECISIONI.md`, 2026-11-13 (4)).
+> **[v4.543] (2026-11-13)** **Nell'app nativa «Mantieni l'accesso» parte spuntato** (sul web resta spento): chi entra
+> dall'app resta dentro anche dopo un aggiornamento. La password salvata nell'app aspetta il collegamento fra app e sito
+> (`docs/DECISIONI.md`, 2026-11-13 (5); DA-FARE §92).
 > **[v4.81] (2026-10-03)** **Il tema chiaro non c'è più neanche nel codice**: nessuna tavolozza lo accendeva dal 29/09, e le sue
 > regole di stile, i suoi rami nelle pagine e il parametro `theme` che `/appearance` accettava e ignorava sono tolti. Dove questa
 > specifica dice ancora «anche nel tema chiaro» o «si leggono nel tema chiaro» (le cifre del cibo, la carta con la foto, l'icona
