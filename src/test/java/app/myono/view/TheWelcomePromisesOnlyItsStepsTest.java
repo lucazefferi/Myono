@@ -25,8 +25,8 @@ class TheWelcomePromisesOnlyItsStepsTest {
     void everyStepHasItsRow() {
         String main = LayoutPages.main(new OnboardingPages().page(OnboardingStep.WELCOME));
         assertThat(main.split("class=\"record-tile body-row\"", -1).length - 1).isEqualTo(3);
-        assertThat(main).contains("Chi sei, cosa alleni e quando").contains("Cosa vuoi ottenere").contains("Il resto, se vuoi")
-                .contains("<span>Quando</span>").contains("<span>Piano</span>").doesNotContain("<span>Scheda</span>")
+        assertThat(main).contains("Chi sei e cosa alleni").contains("Cosa vuoi ottenere").contains("Il resto, se vuoi")
+                .contains("<span>Piano</span>").doesNotContain("<span>Quando</span>").doesNotContain("<span>Scheda</span>")
                 .doesNotContain("<span>Settimana</span>")
                 .doesNotContain("ti propone la tua prima settimana")
                 .contains("Alla fine Myono ti risponde con i tuoi numeri")

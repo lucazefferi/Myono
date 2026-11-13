@@ -309,14 +309,14 @@ public class DashboardController {
                 .readable(org.springframework.context.i18n.LocaleContextHolder.getLocale()));
         DashboardSummary summary = dashboard.summaryFor(user.id());
         model.addAttribute("summary", summary);
-        // «Come sarà la tua settimana?»: la domenica la prossima, il lunedì questa, finché non è confermata (Luca, 29/10). Una
-        // lettura, e solo in quei due giorni.
+        // «Sistema la settimana»: la domenica la prossima, il lunedì questa, finché non è sistemata in «Riorganizza» (Luca,
+        // 29/10; dal 13/11 la carta porta lì, e senza un piano non compare). Una lettura, e solo in quei due giorni.
         java.time.LocalDate dayOfTheCard = athlete.now().today();
         weekAvailability.toAskOnTheHome(user.id(), dayOfTheCard).ifPresent(toSet -> {
             model.addAttribute("weekToSet", toSet);
-            model.addAttribute("weekToSetIsNext", toSet.monday().isAfter(dayOfTheCard));
-            // «Sistema la settimana» (31/10, F4): quante sedute del piano e quante chiave, prima di chiedere gli orari.
-            model.addAttribute("weekToSetPlan", adaptedWeeks.plannedOf(user.id(), toSet.monday()));
+            model.addAttribute("weekToSetIsNext", toSet.isAfter(dayOfTheCard));
+            // Quante sedute del piano e quante chiave (31/10, F4): con nessuna, la carta non compare.
+            model.addAttribute("weekToSetPlan", adaptedWeeks.plannedOf(user.id(), toSet));
         });
         trace.mark("summary");
         // A selected local weekday produces one top-level reminder until the weight row itself was

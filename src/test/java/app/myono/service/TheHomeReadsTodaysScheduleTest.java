@@ -52,7 +52,7 @@ class TheHomeReadsTodaysScheduleTest {
                 mock(AthleteEventService.class, RETURNS_DEEP_STUBS),
                 new OpenInjuries(mock(HistoryAndRecordsService.class), mock(app.myono.repository.PainReportRepository.class)),
                 new CoachTopicPolicy(), mock(ActivityQueryService.class),
-                new LifestyleHours(new WeekAvailabilityService(mock(app.myono.repository.WeekAvailabilityRepository.class))),
+                new DaysOff(new WeekAvailabilityService(mock(app.myono.repository.WeekAvailabilityRepository.class))),
                 scheduled);
 
         for (DashboardBox box : DashboardBox.values()) {

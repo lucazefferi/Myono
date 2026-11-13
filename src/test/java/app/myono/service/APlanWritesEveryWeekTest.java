@@ -321,7 +321,7 @@ class APlanWritesEveryWeekTest {
         PlanCalendar calendar = new PlanCalendar(mock(MacroCycleRepository.class), mock(MacroCycleService.class),
                 mock(PlannedSessionRepository.class), mock(PlannedSessionService.class),
                 mock(UserDisciplineRepository.class), mock(app.myono.repository.MacroCycleDayRepository.class),
-                mock(TrainingPlanService.class), new WeekAvailabilityService(mock(app.myono.repository.WeekAvailabilityRepository.class)),
+                mock(TrainingPlanService.class),
                 mock(AthleteClock.class), words, mock(SessionLoads.class), mock(app.myono.repository.UserAccountRepository.class),
                 mock(app.myono.repository.MacroCycleCardRepository.class), mock(PlanTests.class));
         Set<Workout> seen = EnumSet.noneOf(Workout.class);

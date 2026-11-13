@@ -65,7 +65,7 @@ class DeletingAPlanClearsItsSessionsTest {
         when(clock.now(ATHLETE)).thenReturn(
                 new AthleteNow(ZoneId.of("Europe/Rome"), TODAY, LocalTime.of(9, 0)));
         return new ProgrammeService(new MacroCycleService(cycles, clock, true), cycles, notes,
-                agenda, sessions, clock, new WeekAvailabilityService(mock(app.myono.repository.WeekAvailabilityRepository.class)));
+                agenda, sessions, clock);
     }
 
     private MacroCycle plan(CycleStatus status) {
@@ -234,7 +234,7 @@ class DeletingAPlanClearsItsSessionsTest {
                 .thenReturn(List.of(new PlanSessionCount(cycle.getId(), 4, 4, 0)));
         when(agenda.findByUserIdAndMacroCycleId(ATHLETE, cycle.getId())).thenReturn(List.of());
         var off = new ProgrammeService(new MacroCycleService(cycles, clock, false), cycles, notes,
-                agenda, sessions, clock, new WeekAvailabilityService(mock(app.myono.repository.WeekAvailabilityRepository.class)));
+                agenda, sessions, clock);
 
         assertThat(off.plans(ATHLETE, Locale.ITALIAN)).hasSize(1);
         assertThat(off.deletePlan(ATHLETE, cycle.getId())).isZero();

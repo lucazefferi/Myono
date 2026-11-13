@@ -32,7 +32,7 @@ class AProposalThatMovesIsDrawnTest {
 
     private final PlannedSessionRepository sessions = mock(PlannedSessionRepository.class);
     private final AdaptedWeekService service = new AdaptedWeekService(mock(WeekRearrangementService.class),
-            mock(WeekAvailabilityService.class), mock(PlanCalendar.class), AStaleYesNeverReachesTheModelTest.bundle(),
+            mock(PlanCalendar.class), AStaleYesNeverReachesTheModelTest.bundle(),
             sessions);
     private final PlannedSession quality = row(SportType.RUNNING, SessionKind.QUALITY, MONDAY.plusDays(1), "8");
     private final PlannedSession gym = row(SportType.STRENGTH, null, MONDAY.plusDays(2), null);

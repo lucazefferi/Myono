@@ -141,7 +141,8 @@ class TheWholePageRendersTest {
 
         assertThat(main.trim()).endsWith("</main>");
         assertThat(main).contains("Corsa e palestra in giorni diversi: è quello che fai da otto settimane")
-                .contains("Salti spesso di mercoledì").contains("href=\"/orari\"").contains("href=\"/memory\"")
+                .contains("Salti spesso di mercoledì").contains("href=\"/planned?ripianifica=#settimana\"")
+                .doesNotContain("/orari").contains("href=\"/memory\"")
                 .contains("data-avail-autosave").contains("La vigilia di una gara");
         assertThat(main).containsPattern("<input[^>]*id=\"apart-unset\"[^>]*checked")
                 .containsPattern("<input[^>]*id=\"alike-mai\"[^>]*checked")

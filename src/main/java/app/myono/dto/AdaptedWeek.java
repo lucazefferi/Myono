@@ -8,9 +8,10 @@ import java.util.Locale;
 import app.myono.model.SportType;
 
 /**
- * Una settimana del piano a lungo termine e la stessa messa nei giorni e nei minuti di «Stile di vita e orari», per la pagina
- * degli orari (Luca, 29/10: «La settimana deve di default [essere] caricata con le attività previste dal piano a lungo
- * termine, modificata in base alle disponibilità dell'utente [...] Deve essere evidente all'utente l'adattività dei piani»).
+ * Una settimana del piano a lungo termine e la stessa messa nei giorni dell'atleta, per l'anteprima di «Riorganizza la
+ * settimana» e per la chat (Luca, 29/10: «La settimana deve di default [essere] caricata con le attività previste dal piano a
+ * lungo termine, modificata in base alle disponibilità dell'utente [...] Deve essere evidente all'utente l'adattività dei
+ * piani»). Nata sotto la pagina «Stile di vita e orari», che se n'è andata il 13/11.
  *
  * <p>Due file, come il mock B approvato lo stesso giorno: il piano sopra, la settimana adattata sotto, e un collegamento per
  * ogni seduta spostata. Ogni spostamento ha un aspetto suo ({@link #LOOKS}: una tinta dell'accento dalla più chiara alla più
@@ -38,6 +39,17 @@ public record AdaptedWeek(LocalDate monday, List<Day> plan, List<Day> adapted, L
     /** Senza il riquadro: la settimana che il piano tiene intera. */
     public AdaptedWeek(LocalDate monday, List<Day> plan, List<Day> adapted, List<Change> changes, String fingerprint) {
         this(monday, plan, adapted, changes, fingerprint, null);
+    }
+
+    /**
+     * Una durata nelle frasi dell'anteprima: «1 h 30′», e sotto l'ora i minuti soli («45′»), perché un giorno stretto a parole
+     * lo è («giovedì ho mezz'ora»). Stava sui giorni degli orari fino al 13/11, quando le ore erano le loro.
+     */
+    public static String longLabel(int minutes) {
+        if (minutes < 60) {
+            return minutes + "′";
+        }
+        return minutes / 60 + " h" + (minutes % 60 == 0 ? "" : " " + minutes % 60 + "′");
     }
 
     /**
@@ -139,7 +151,8 @@ public record AdaptedWeek(LocalDate monday, List<Day> plan, List<Day> adapted, L
                 return PlannedSessionView.kilometres(km, locale) + " km";
             }
             if (minutes != null && minutes > 0) {
-                return minutes < 60 ? minutes + "′" : DayAvailability.shortLabel(minutes);
+                return minutes < 60 ? minutes + "′"
+                        : minutes / 60 + "h" + (minutes % 60 == 0 ? "" : String.valueOf(minutes % 60));
             }
             return "";
         }
@@ -152,9 +165,9 @@ public record AdaptedWeek(LocalDate monday, List<Day> plan, List<Day> adapted, L
      * @param items   le sedute, al più due
      * @param look    la tinta del bordo: quella dello spostamento che parte (nel piano) o arriva (nella settimana adattata)
      * @param touches i cambiamenti che il tocco su questo giorno accende, separati da spazi; vuoto se nessuno
-     * @param rest    un giorno in cui non si allena (un riposo degli orari, o un giorno che l'atleta ha detto di non poter
-     *                usare): solo lui, vuoto, si scrive «riposo». Fino al 30/10 lo diceva ogni giorno vuoto, anche il
-     *                lunedì con un'ora e mezza
+     * @param rest    un giorno in cui non si allena (un giorno «no» di un piano, uno tolto in «Riorganizza», o uno che
+     *                l'atleta ha detto a parole di non poter usare): solo lui, vuoto, si scrive «riposo». Fino al 30/10 lo
+     *                diceva ogni giorno vuoto
      * @param race    una gara segnata quel giorno
      * @param test    un test segnato quel giorno (04/11): come la gara, una data e non una seduta, e si disegna in tutte e
      *                due le file; spostato da una richiesta, nel piano resta dov'era e nella settimana arriva dove va

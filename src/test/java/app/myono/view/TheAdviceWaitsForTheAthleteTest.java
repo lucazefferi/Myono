@@ -117,7 +117,7 @@ class TheAdviceWaitsForTheAthleteTest {
         interceptor.preHandle(new MockHttpServletRequest("GET", "/planned"), new MockHttpServletResponse(), null);
         assertThat(touches.stillTouching(athlete, Instant.now())).isZero();
 
-        interceptor.preHandle(new MockHttpServletRequest("POST", "/orari/giorno"), new MockHttpServletResponse(), null);
+        interceptor.preHandle(new MockHttpServletRequest("POST", "/planned/ripianifica/giorno"), new MockHttpServletResponse(), null);
         assertThat(touches.stillTouching(athlete, Instant.now())).isGreaterThan(Duration.ofMinutes(4));
     }
 
@@ -130,7 +130,7 @@ class TheAdviceWaitsForTheAthleteTest {
     void aCheckUpEndsTheWait() throws Exception {
         TouchInterceptor interceptor = new TouchInterceptor(touches, currentUser);
         for (String door : new String[] {"/check-in", "/check-up"}) {
-            interceptor.preHandle(new MockHttpServletRequest("POST", "/orari/giorno"), new MockHttpServletResponse(), null);
+            interceptor.preHandle(new MockHttpServletRequest("POST", "/planned/ripianifica/giorno"), new MockHttpServletResponse(), null);
             assertThat(touches.stillTouching(athlete, Instant.now())).isPositive();
             interceptor.preHandle(new MockHttpServletRequest("POST", door), new MockHttpServletResponse(), null);
             assertThat(touches.stillTouching(athlete, Instant.now())).as(door).isZero();

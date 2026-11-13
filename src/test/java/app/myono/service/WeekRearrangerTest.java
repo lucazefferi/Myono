@@ -115,7 +115,7 @@ class WeekRearrangerTest {
     }
 
     @Test
-    @DisplayName("una seduta da 90′ non va su un giorno da 60′ (i minuti di «Stile di vita e orari»)")
+    @DisplayName("una seduta da 90′ non va su un giorno da 60′ (i minuti detti a parole; fino al 13/11 anche quelli degli orari)")
     void aSessionGoesWhereItFits() {
         // Mercoledì non può; la palestra del giovedì dura 90 minuti, e giovedì ne ha 60, venerdì 120.
         Session gym = new Session(UUID.randomUUID(), SportType.STRENGTH, SessionKind.STRENGTH, THU, null, true, null, 90);

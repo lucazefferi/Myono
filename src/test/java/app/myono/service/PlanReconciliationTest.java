@@ -172,7 +172,7 @@ class PlanReconciliationTest {
     }
 
     @Test
-    @DisplayName("sugli orari, il lungo che non sta in nessun giorno: accorciato quanto ci sta nel giorno libero con più tempo")
+    @DisplayName("con il tempo dei giorni, il lungo che non sta in nessun giorno: accorciato quanto ci sta nel giorno libero con più tempo")
     void shorterWhereItFits() {
         Session longRun = run(SessionKind.LONG_RUN, 6, "18", 110);
         Map<LocalDate, Integer> minutes = Map.of(MON.plusDays(2), 60, MON.plusDays(4), 75, MON.plusDays(6), 0);

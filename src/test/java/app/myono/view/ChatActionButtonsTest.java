@@ -90,7 +90,7 @@ class ChatActionButtonsTest {
         model.put("pendingOffersTwoWays", false);
         model.put("pendingOffersAWorkoutChoice", false);
         model.put("conversationId", java.util.UUID.randomUUID());
-        model.put("pendingWeek", TheLifestylePageRendersTest.movedToMonday());
+        model.put("pendingWeek", movedToMonday());
         model.put("pendingIsWeek", true);
         model.put("when", new AvailableInTheAppTest.Clock(java.time.ZoneId.of("Europe/Rome")));
 
@@ -107,5 +107,28 @@ class ChatActionButtonsTest {
         model.put("pendingIsWeek", false);
         String said = TemplatePages.view("fragments/chat-messages :: thread", model);
         assertThat(said).doesNotContain("chat-week").contains(">Sì<").contains(">No<");
+    }
+
+    /**
+     * Le ripetute da martedì a lunedì, la palestra ferma il mercoledì. Stava in {@code TheLifestylePageRendersTest} fino al
+     * 13/11, quando la pagina degli orari se n'è andata: la proposta della chat la disegna con lo stesso frammento.
+     */
+    static app.myono.dto.AdaptedWeek movedToMonday() {
+        java.time.LocalDate monday = java.time.LocalDate.of(2026, 11, 2);
+        var quality = new app.myono.dto.AdaptedWeek.Item(app.myono.model.SportType.RUNNING, new java.math.BigDecimal("8"),
+                50, "c0", false, false);
+        var gym = new app.myono.dto.AdaptedWeek.Item(app.myono.model.SportType.STRENGTH, null, 60, null, false, false);
+        java.util.List<app.myono.dto.AdaptedWeek.Day> plan = new java.util.ArrayList<>();
+        java.util.List<app.myono.dto.AdaptedWeek.Day> adapted = new java.util.ArrayList<>();
+        for (int col = 0; col < 7; col++) {
+            java.time.LocalDate date = monday.plusDays(col);
+            plan.add(new app.myono.dto.AdaptedWeek.Day(col, date, col == 1 ? java.util.List.of(quality)
+                    : col == 2 ? java.util.List.of(gym) : java.util.List.of(), col == 1 ? "c0" : null, col == 1 ? "0" : ""));
+            adapted.add(new app.myono.dto.AdaptedWeek.Day(col, date, col == 0 ? java.util.List.of(quality)
+                    : col == 2 ? java.util.List.of(gym) : java.util.List.of(), col == 0 ? "c0" : null, col <= 1 ? "0" : ""));
+        }
+        return new app.myono.dto.AdaptedWeek(monday, plan, adapted, java.util.List.of(new app.myono.dto.AdaptedWeek.Change(0,
+                app.myono.dto.AdaptedWeek.Op.MOVE, 1, 0, "c0", "Le ripetute · 8 km",
+                "Da martedì a lunedì. Martedì non ti alleni.")), "abc123");
     }
 }

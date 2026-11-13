@@ -528,8 +528,8 @@ public class UserService {
      *
      * <p>Quello che lo storico dice al posto suo quando non l'ha detto sta in {@code WeekHabits}, e
      * non qui: questo e' cio' che ha scelto, e le due cose si mostrano diverse. I giorni in cui non si
-     * allena non sono piu' qui dal 29/10: li sceglie in «Stile di vita e orari», settimana per settimana
-     * ({@code AvailableWeek.restDays}).
+     * allena non sono piu' qui dal 29/10: dal 13/11 sono i giorni «no» dei suoi piani, e un tocco in «Riorganizza la
+     * settimana» per una settimana ({@code AvailableWeek.restDays}).
      */
     @Transactional(readOnly = true)
     public WeekPreferences getWeekPreferences(UUID userId) {

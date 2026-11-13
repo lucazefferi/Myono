@@ -172,7 +172,7 @@ faccia o ombre e' una seconda copia (quella di «Vedi dettagli attivita'» e' st
 **Una proposta che cambia la settimana si risponde con due verbi, «Applica» e «Lascia com'è»** (`week.apply`, `week.keep`;
 F5, 31/10): il mattino, «Riorganizza» e in chat ogni proposta di settimana. Erano quattro modi di dire sì («Approva», «Va
 bene così», «Applica», «Sì»); resta fuori «Conferma la settimana» di «Sistema la settimana», il sì del rituale (F4). Dal
-01/11 anche l'anteprima sotto gli orari (F5b: era «Va bene così / Tieni il piano com'era»). E **una proposta che sposta sedute si disegna con le due file e le
+01/11 anche l'anteprima sotto gli orari (F5b: era «Va bene così / Tieni il piano com'era»; la pagina se n'è andata il 13/11). E **una proposta che sposta sedute si disegna con le due file e le
 frecce** di `fragments/adapted-week :: rows`, ovunque compaia (F6): in chat dai passi salvati (`AdaptedWeekService.ofSteps`).
 In home le proposte stanno nella carta «Hybrx propone» della sezione «Oggi»; una proposta nuova è una riga lì, non un avviso
 suo.

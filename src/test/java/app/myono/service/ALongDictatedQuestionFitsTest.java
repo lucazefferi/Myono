@@ -47,7 +47,7 @@ class ALongDictatedQuestionFitsTest {
                 new BoundedToolRounds(mock(org.springframework.ai.model.tool.ToolCallingManager.class), 5),
                 new OpenInjuries(mock(HistoryAndRecordsService.class),
                         mock(app.myono.repository.PainReportRepository.class)),
-                SecondChecks.off(), SecondChecks.noRewrite(), mock(LifestyleHours.class), mock(SixMonths.class),
+                SecondChecks.off(), SecondChecks.noRewrite(), mock(DaysOff.class), mock(SixMonths.class),
                 mock(LookedAt.class), ChatTurnContexts.off(), new LabFacts(org.mockito.Mockito.mock(app.myono.repository.LabRepository.class)), org.mockito.Mockito.mock(ScheduledSessions.class));
     }
 

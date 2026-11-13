@@ -325,9 +325,9 @@ public class CoachOperations {
         if (!learned.oftenSkipped().isEmpty()) {
             habits.put("oftenSkipped", learned.oftenSkipped().stream().sorted()
                     .map(day -> day.name().toLowerCase(Locale.ROOT)).toList());
-            // I giorni senza allenamento stanno negli orari dal 29/10, settimana per settimana: li legge già LifestyleHours.
+            // I giorni senza allenamento sono i «no» dei piani e i tocchi di «Riorganizza» (13/11): li legge già DaysOff.
             habits.put("offerThem", "They missed at least 3 of the last 6 sessions on those days."
-                    + " Offer, once, to mark them as rest days in their hours, on the Lifestyle and hours page"
+                    + " Offer, once, to mark them as rest days for this week in Rearrange the week"
                     + " (suggestSections HOURS) - and do not plan anything new on them.");
         }
         habits.put("toRearrange", "to move a session onto a day that already has one, or when they"

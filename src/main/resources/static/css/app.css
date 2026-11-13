@@ -5068,11 +5068,10 @@ html { scroll-behavior: smooth; }
    l'occhiello, il titolo e la X finivano dietro la barra, 16 casi su 16 col dito a 360 e 390 (verifica
    del browser del taglio 6, D1, 26/09). E le frasi dove un rifiuto senza script riporta (taglio 7): quella
    del check-up era a 736 punti su 800, sotto la barra in basso; quella della chat e delle note, e l'ultimo
-   messaggio dopo una risposta. E i sette giorni degli orari, dove torna un tocco su un giorno (04/11: finivano sotto la
-   barra, Luca con la cattura). */
+   messaggio dopo una risposta. E i sette giorni degli orari, dove tornava un tocco su un giorno (04/11: finivano sotto la
+   barra, Luca con la cattura; la pagina se n'è andata il 13/11). */
 section[id],
 dialog[id],
-#orari-giorni,
 #nutrition,
 details#pasto,
 #macro-oggi,
@@ -15785,11 +15784,6 @@ button.plan-create-remove-exercise.badge-delete {
 /* Le tre frasi su da dove viene la regola, in cima al foglio delle abitudini: sopra ai campi che la
    cambiano. */
 .agenda-habits-now { margin: 0 0 8px; font-size: 14px; line-height: 1.5; color: var(--ink-2); }
-/* I giorni senza allenamento stanno negli orari dal 29/10: la riga che ci porta, sotto la scelta su corsa e palestra. */
-.agenda-habits-hours { margin: 16px 0 0; font-size: 14px; line-height: 1.5; color: var(--ink-2); }
-/* Su una riga sua e alta 44: in mezzo alla frase a 360 il bersaglio era alto 20. */
-.agenda-habits-hours a { display: block; box-sizing: border-box; min-height: 44px; padding: 8px 0; line-height: 28px;
-  color: var(--accent-text); }
 
 /* ---------- lo storico, l'attivita' e l'importazione (taglio 5, mock 09, 12, 13 e 26, 26/09) ----------
 
@@ -17583,7 +17577,7 @@ a.card.week-plan.checkup-card { color: inherit; text-decoration: none; }
 .week-plan.checkup-card .next-planned-title { padding-right: 0; }
 
 /* LA CARTA GRANDE DEL PIANO APPENA NATO (04/11, mock B): il titolo grande, la spiegazione, i due modi di cambiarlo, e con il piano
-   partito da questa settimana i giorni degli orari (le regole `.availability` della pagina «Orari») e «Sistema da oggi». Un
+   partito da questa settimana i giorni della settimana (le regole `.availability`) e «Sistema da oggi». Un
    giorno passato e' spento: non si cambia. */
 .plan-adapts .plan-adapts-h { margin: 8px 0 8px; font-size: 26px; line-height: 1.15; font-weight: 500; }
 .plan-adapts .plan-adapts-p { margin: 0; font-size: 15px; line-height: 1.5; color: var(--ink); }
@@ -18617,25 +18611,15 @@ fieldset.effort-rating { display: block; border: 0; padding: 0; margin: 0; min-w
 .effort-later { display: flex; justify-content: flex-end; margin: 16px 0 0; }
 .effort-done { margin: 16px 0 0; color: var(--ink-2); }
 
-/* ---------- «Stile di vita e orari», a sette giorni (29/10, docs/lavoro/SETTIMANA-ADATTIVA.md §4) ----------
+/* ---------- I giorni della settimana, a sette caselle (29/10, docs/lavoro/SETTIMANA-ADATTIVA.md §4) ----------
 
-   Il mock approvato da Luca: la settimana in una fila di sette caselle piatte con il filo (non bottoni di metallo: sono i giorni
-   di una settimana da toccare, come le colonne della home), accese nell'accento dove c'è del tempo; sotto il totale e «Conferma e
-   riformula la settimana». Nel foglio di un giorno la disciplina sta in un riquadro tratteggiato con «facoltativo»: non è un
-   vincolo, e si deve vedere. I momenti sono caselle in una piega, con la faccia di un campo come la tendina sopra. Fino al 29/10
-   qui c'era la griglia a fasce di due ore. */
+   Il mock degli orari approvato da Luca: la settimana in una fila di sette caselle piatte con il filo (non bottoni di metallo: sono
+   i giorni di una settimana da toccare, come le colonne della home), accese nell'accento dove si allena. Le usano il foglio
+   «Riorganizza la settimana» e la carta del piano appena nato, e le caselle a un tocco «Organizza». Fino al 13/11 erano la pagina
+   «Stile di vita e orari», con le ore di ogni giorno. */
 .availability .avail-card { margin-top: 16px; }
 .availability .avail-h { margin: 4px 0 8px; font-size: 24px; }
 .availability .avail-sub { margin: 0 0 16px; color: var(--mut); font-size: 15px; }
-.availability .avail-weeknav { display: grid; grid-template-columns: 44px minmax(0, 1fr) 44px; align-items: center; gap: 8px;
-  margin: 8px 0 16px; }
-.availability .avail-arrow { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 12px;
-  border: 1px solid var(--line); color: var(--accent-text); font-size: 24px; text-decoration: none; }
-.availability .avail-arrow.is-off { visibility: hidden; }
-.availability .avail-weekname { display: grid; justify-items: center; gap: 4px; text-align: center; }
-.availability .avail-weekname strong { font-size: 17px; }
-.availability .avail-state { font-size: 12.5px; color: var(--warn); }
-.availability .avail-state.is-confirmed { color: var(--accent-text); }
 .availability .avail-week { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; }
 .availability .avail-day { box-sizing: border-box; display: grid; justify-items: center; align-content: start; gap: 4px;
   min-height: 92px; padding: 8px 0; border: 1px solid var(--line); border-radius: 12px; background: var(--field);
@@ -18643,40 +18627,20 @@ fieldset.effort-rating { display: block; border: 0; padding: 0; margin: 0; min-w
 .availability .avail-day.is-set { border-color: var(--accent-line); }
 .availability .avail-l { font-size: 13px; letter-spacing: 1px; color: var(--mut); }
 .availability .avail-day.is-set .avail-l { color: var(--accent-text); }
-.availability .avail-ico { display: grid; place-items: center; height: 28px; color: var(--ink); }
-.availability .avail-ico .ico { width: 24px; height: 24px; }
-.availability .avail-off { font-size: 11px; color: var(--mut2); }
-.availability .avail-t { font-size: 12px; font-weight: 400; color: var(--ink); }
-.availability .avail-total { margin: 16px 0 0; font-size: 14px; color: var(--mut); }
 .availability .avail-confirm { width: 100%; margin-top: 16px; }
-.availability .avail-rows { list-style: none; margin: 8px 0 0; padding: 0; display: grid; gap: 8px; }
-.availability .avail-row { display: grid; grid-template-columns: 40px minmax(0, 1fr); grid-template-rows: auto auto; column-gap: 16px;
-  align-items: center; padding: 8px; border: 1px solid var(--line-soft); border-radius: 12px; }
-.availability .avail-row-ico { grid-row: 1 / 3; display: grid; place-items: center; width: 40px; height: 40px; border-radius: 10px;
-  background: var(--accent-soft); color: var(--accent-text); }
-.availability .avail-row-ico .ico { width: 22px; height: 22px; }
-.availability .avail-row-name { font-weight: 400; }
-.availability .avail-row-sub { font-size: 13px; color: var(--mut); }
-.availability .avail-opt-tag { display: inline-block; margin-left: 4px; padding: 0 8px; border-radius: 999px; border: 1px solid var(--line);
-  font-size: 11px; letter-spacing: 1px; color: var(--mut); }
-/* Gli orari a un tocco (30/10, il mock approvato): il giorno toccato si accende nel colore dettaglio, la casella sotto dice
-   «mi alleno»; sotto, le ore e i momenti sono caselle da toccare, non tendine. Una riga resta spenta finché quella sopra non
-   ha una scelta; senza script si possono toccare tutte, e salva il bottone in fondo. */
+/* A un tocco (30/10, il mock approvato): il giorno toccato si accende nel colore dettaglio, la casella sotto dice «mi alleno»;
+   le scelte di «Organizza» sono caselle da toccare, non tendine. */
 .availability .avail-n { font-size: 16px; font-weight: 400; }
 .availability .avail-box { display: grid; place-items: center; width: 22px; height: 22px; box-sizing: border-box;
   border: 2px solid var(--line); border-radius: 6px; font-size: 13px; font-weight: 400; line-height: 1; color: var(--accent-text); }
 .availability .avail-day.is-set .avail-box { border-color: var(--accent-line); }
-/* Il giorno scelto è un <label> (la sua casella è la spunta): la regola delle etichette dei moduli lo farebbe maiuscolo e
-   spaziato, e lo abbasserebbe col suo margine. */
-.availability label.avail-day { margin: 0; font-size: inherit; letter-spacing: 0; text-transform: none; }
 .availability .avail-day.is-on { border-color: var(--accent-2);
   box-shadow: 0 0 0 1px var(--accent-2); cursor: pointer; }
 .availability .avail-day.is-on .avail-l, .availability .avail-day.is-on .avail-n { color: var(--accent-2); }
-.availability .avail-box-input, .availability .avail-input { position: absolute; width: 1px; height: 1px; margin: 0; opacity: 0; }
+.availability .avail-input { position: absolute; width: 1px; height: 1px; margin: 0; opacity: 0; }
 .availability .avail-day.is-on .avail-box { color: transparent; border-color: var(--accent-2); }
-.availability .avail-box-input:checked + .avail-box { background: var(--accent-2); color: var(--bg); }
 /* Nel foglio «Riorganizza» il giorno è un bottone dal 04/11 (Luca: «Tocco, seleziona, lo ritocco, lo deseleziono»): un tocco
-   salva. Non prende la materia dei bottoni - è una casella della settimana, come la colonna degli orari - quindi la regola
+   salva. Non prende la materia dei bottoni - è una casella della settimana, come le colonne della home - quindi la regola
    ha la settimana davanti, per pesare più di button[class] anche alla pressione. Acceso (l'ultimo toccato) e selezionato, la
    casella è piena nel colore dettaglio, come la spunta. */
 .availability .avail-week > button.avail-day,
@@ -18684,11 +18648,9 @@ fieldset.effort-rating { display: block; border: 0; padding: 0; margin: 0; min-w
   box-shadow: none; cursor: pointer; }
 .availability .avail-week > button.avail-day.is-on { box-shadow: 0 0 0 1px var(--accent-2); }
 .availability .avail-day.is-on.is-set .avail-box { background: var(--accent-2); border-color: var(--accent-2); color: var(--bg); }
-.availability .avail-panel { position: relative; }
 .availability .avail-step { min-width: 0; margin: 24px 0 0; padding: 0; border: 0; }
 .availability .avail-step-h { display: flex; align-items: center; gap: 8px; margin: 0 0 8px; padding: 0; font-family: var(--cond);
   font-size: 13px; letter-spacing: 1.5px; text-transform: uppercase; color: var(--mut); }
-.availability .avail-hours { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px; }
 .availability .avail-moments { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
 .availability .avail-chip { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0;
   box-sizing: border-box; min-height: 48px; margin: 0; padding: 8px; border: 1px solid var(--line-soft); border-radius: 12px;
@@ -18700,25 +18662,16 @@ fieldset.effort-rating { display: block; border: 0; padding: 0; margin: 0; min-w
 .availability .avail-input:checked + .avail-chip { border-color: var(--accent-2); box-shadow: 0 0 0 1px var(--accent-2); color: var(--accent-2); }
 .availability .avail-input:checked + .avail-chip small { color: var(--accent-2); }
 .availability .avail-input:focus-visible + .avail-chip { outline: 2px solid var(--accent-2); outline-offset: 2px; }
-.availability .avail-step.is-off { opacity: .35; filter: grayscale(1); }
 .availability .avail-hint { margin: 8px 0 0; font-size: 13.5px; color: var(--mut); }
-/* «Organizza» (30/10): le caselle degli orari, tre in fila per corsa e palestra; le regole fisse in un elenco. */
+/* «Organizza» (30/10): le caselle a un tocco, tre in fila per corsa e palestra; le regole fisse in un elenco. */
 .availability .organize-three { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .availability .organize-three .avail-chip { padding: 8px; text-align: center; }
 .availability .organize-rules { margin: 8px 0 0; padding-left: 16px; font-size: 14.5px; line-height: 1.5; }
 .availability .organize-rules li + li { margin-top: 8px; }
 .availability .organize-go { display: block; margin-top: 16px; text-align: center; }
 .availability .organize-save { width: 100%; margin-top: 24px; }
-.availability .avail-panel select { width: 100%; }
-.availability .avail-save { width: 100%; margin-top: 16px; }
-@media (scripting: enabled) {
-  .availability .avail-step.is-off { pointer-events: none; }
-  .availability .avail-save { display: none; }
-}
-/* La carta della home, la domenica e il lunedì: le stesse caselle, più basse. */
+/* «Sistema la settimana», la carta della home della domenica e del lunedì: dal 13/11 il conto e il bottone, senza caselle. */
 .avail-home { margin-top: 16px; }
-.avail-home .avail-home-h { margin: 4px 0 8px; font-size: 21px; }
-.availability .avail-week-mini .avail-day { min-height: 76px; }
 .avail-home .avail-confirm { display: block; text-align: center; }
 
 /* ---------- «Imposta il tuo piano» sulla home (02/11, mock A di Luca), e gli avvisi in cima alle pagine ----------
@@ -18778,8 +18731,8 @@ fieldset.effort-rating { display: block; border: 0; padding: 0; margin: 0; min-w
 .morning-text { color: var(--mut); }
 /* «Ripianifica la settimana» (30/10): il comando sulla home, fra le colonne e la gara, e il foglio di Attività programmate.
    Il comando e' il secondario della carta, a tutta larghezza, con il calendario davanti. Nel foglio la casella, una riga
-   piccola che dice cosa legge e, con un'anteprima, «Riorganizza»; poi l'anteprima (la carta delle due file, la stessa degli
-   orari) e in fondo «Applica». */
+   piccola che dice cosa legge e, con un'anteprima, «Riorganizza»; poi l'anteprima (la carta delle due file, la stessa della
+   chat) e in fondo «Applica». */
 .btn.week-replan { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; }
 .btn.week-replan .ico { width: 18px; height: 18px; }
 .replan-sheet textarea { min-height: 96px; }
@@ -18847,7 +18800,7 @@ fieldset.effort-rating { display: block; border: 0; padding: 0; margin: 0; min-w
 .replan-foot > .btn-secondary { flex: 0 0 auto; width: auto; }
 .replan-foot > .checkin-submit { flex: 1 1 auto; width: auto; }
 /* «Il piano non torna» (fase B2, il mock della carta del mattino del 29/10): tratteggiato nell'ambra, sulla carta del mattino e
-   sotto la settimana degli orari. Le scelte sono <label> con il radio dentro, e la regola delle etichette dei moduli le
+   nell'anteprima di «Riorganizza». Le scelte sono <label> con il radio dentro, e la regola delle etichette dei moduli le
    farebbe maiuscole e spaziate: la riga le rimette come testo. Tutta la riga prende il dito. */
 .plan-conflict { margin-top: 24px; padding: 16px; border: 1.5px dashed var(--warn); border-radius: 16px; }
 .plan-conflict-h { margin: 0 0 8px; font-size: 13px; letter-spacing: 1px; text-transform: uppercase; color: var(--warn); }
@@ -18860,7 +18813,7 @@ label.plan-conflict-option { display: flex; align-items: center; gap: 16px; min-
 .morning-actions { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px; margin-top: 24px; }
 .morning-actions .btn { width: 100%; }
 
-/* ---------- Il piano a lungo termine messo nei giorni degli orari (29/10, fase B2; il mock B scelto da Luca) ----------
+/* ---------- Il piano a lungo termine messo nei giorni (29/10, fase B2; il mock B scelto da Luca) ----------
 
    Il piano sopra, in caselle piccole; la tua settimana sotto, con le caselle dei giorni; in mezzo una banda con un collegamento
    per ogni seduta spostata. Ogni spostamento ha una tinta dell'accento e un tratto suo (pieno, tratteggiato, a punti, tratto e
@@ -18874,18 +18827,7 @@ label.plan-conflict-option { display: flex; align-items: center; gap: 16px; min-
 .card.adapt-card .is-c1 { --arc: var(--accent-2); }
 .card.adapt-card .is-c2 { --arc: color-mix(in oklab, var(--accent-2) 72%, black); }
 .card.adapt-card .is-c3 { --arc: color-mix(in oklab, var(--accent-2) 52%, black); }
-/* «Sistema la settimana» (31/10, F4 di DA-FARE §49): il passo detto in alto, la frase sotto gli orari, e i comandi del passo 2
-   in una riga, «Indietro» stretto quanto la sua parola e il sì che prende il resto (come i fogli a passi). */
-.setup-step { margin: 0 0 8px; font-family: var(--cond); font-size: 12px; letter-spacing: 1.4px; text-transform: uppercase;
-  color: var(--accent-text); }
-.setup-say textarea { width: 100%; box-sizing: border-box; }
 .setup-home-count { margin: 8px 0 0; color: var(--ink); font-size: 17px; line-height: 1.4; }
-.setup-say .btn.setup-show { width: 100%; margin: 16px 0 0; }
-.week-setup .replan-preview { margin-top: 0; }
-.setup-foot { display: flex; gap: 8px; margin: 16px 0 0; }
-.setup-foot > .btn { margin: 0; }
-.setup-foot > .setup-back { flex: 0 0 auto; width: auto; }
-.setup-foot > .btn-primary { flex: 1 1 auto; min-width: 0; }
 
 .adapt-card .adapt-row-name { margin: 8px 0 8px; font-size: 12px; letter-spacing: 1px; text-transform: uppercase; color: var(--mut); }
 .adapt-card .adapt-week { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; }
@@ -18947,14 +18889,11 @@ label.plan-conflict-option { display: flex; align-items: center; gap: 16px; min-
 .replan-doubles { padding: 16px; border: 1px solid color-mix(in srgb, var(--warn) 70%, var(--line)); border-left-width: 4px; border-left-color: var(--warn); border-radius: 12px; background: color-mix(in srgb, var(--warn) 14%, transparent); color: var(--ink); font-size: 15px; line-height: 1.45; }
 .adapt-card .adapt-compromises li, .replan-doubles p { font-weight: 500; }
 .replan-doubles { margin-top: 16px; }
-/* I tuoi giorni nel foglio «Riorganizza» (02/11): sopra le parole, con le regole di «Stile di vita e orari» (.availability). */
+/* I tuoi giorni nel foglio «Riorganizza» (02/11): sopra le parole, con le regole delle caselle dei giorni (.availability). */
 .replan-days { margin: 0 0 24px; }
 .replan-days-h { margin: 0 0 8px; font-size: 12px; letter-spacing: .14em; text-transform: uppercase; color: var(--mut); }
-.replan-days .avail-panel { margin-top: 16px; }
 .replan-doubles p { margin: 0; }
 .replan-doubles-actions { display: grid; gap: 8px; margin-top: 16px; }
-.adapt-card .adapt-actions { display: grid; gap: 8px; margin-top: 16px; }
-.adapt-card .adapt-actions .btn { width: 100%; }
 /* Con lo script: i perche' si leggono al tocco, uno per volta, e il giorno toccato tiene i suoi collegamenti. */
 .card.adapt-card.has-script .adapt-why { display: none; }
 .card.adapt-card.has-script .adapt-why.is-on { display: block; }

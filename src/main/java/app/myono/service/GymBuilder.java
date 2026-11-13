@@ -71,7 +71,7 @@ public class GymBuilder {
     private final GymPlanFromCatalog fromCatalog;
     private final TrainingPlanService plans;
     private final PlannedSessionService planned;
-    private final LifestyleHours hours;
+    private final DaysOff daysOff;
     private final UserService users;
     private final HistoryAndRecordsService history;
     private final AthleteEventService events;
@@ -81,14 +81,14 @@ public class GymBuilder {
     private final SessionLoads loads;
 
     public GymBuilder(GymPlanFromCatalog fromCatalog, TrainingPlanService plans, PlannedSessionService planned,
-            LifestyleHours hours, UserService users, HistoryAndRecordsService history, AthleteEventService events,
+            DaysOff daysOff, UserService users, HistoryAndRecordsService history, AthleteEventService events,
             MemoryService memory, AthleteClock clock, SessionLoads loads) {
         this.loads = loads;
         this.clock = clock;
         this.fromCatalog = fromCatalog;
         this.plans = plans;
         this.planned = planned;
-        this.hours = hours;
+        this.daysOff = daysOff;
         this.users = users;
         this.history = history;
         this.events = events;
@@ -131,12 +131,11 @@ public class GymBuilder {
 
     GymBuilderPage page(UUID userId, LocalDate today, Locale locale) {
         TrainingWeek next = TrainingWeek.containing(today).next();
-        List<String> windows = hours.trainingWindows(userId, next.monday());
         long gymDays = openBetween(userId, next.monday(), next.sunday()).stream()
                 .filter(session -> session.sport() == SportType.STRENGTH)
                 .map(PlannedSessionView::plannedOn).distinct().count();
         int times = gymDays > 0 ? (int) Math.min(GymBrief.MOST_DAYS, gymDays) : DEFAULT_TIMES;
-        return new GymBuilderPage(times, facts(userId, today, windows));
+        return new GymBuilderPage(times, facts(userId, today));
     }
 
     /** Le volte a settimana proposte a chi non ha palestre in calendario: tre, la frequenza più comune. */
@@ -148,12 +147,13 @@ public class GymBuilder {
      * Quanto costa un giorno di palestra, e una settimana di giorni (14/10, Luca: «togli selezione dei giorni e lascia solo
      * quante volte a settimana»). I giorni li sceglie Hybrx come li sceglieva l'atleta guardando le caselle: liberi dalle
      * altre sedute, mai il giorno prima delle ripetute o del lungo (la regola dell'avviso che c'era sotto i giorni,
-     * WeekRearranger.GYM_BEFORE_HARD), dove ha scritto che può allenarsi, uno dei giorni con una palestra già in
+     * WeekRearranger.GYM_BEFORE_HARD), non in un suo giorno di riposo (i «no» dei piani e i tocchi di «Riorganizza»: fino al
+     * 13/11 i giorni senza ore di «Stile di vita e orari»), uno dei giorni con una palestra già in
      * calendario, e distanziati: due giorni di fila costano. Proposte da confermare con Davide, come le altre.
      */
     static final int COST_OTHER_SESSION = 3;
     static final int COST_BEFORE_HARD = 4;
-    static final int COST_NO_WINDOW = 2;
+    static final int COST_REST_DAY = 2;
     static final int COST_BACK_TO_BACK = 2;
     static final int GAIN_GYM_ALREADY = 1;
 
@@ -165,12 +165,11 @@ public class GymBuilder {
         LocalDate today = clock.today(userId);
         TrainingWeek next = TrainingWeek.containing(today).next();
         List<PlannedSessionView> week = openBetween(userId, next.monday().minusDays(1), next.sunday().plusDays(1));
-        return chooseDays(count, week, next.monday(), hours.trainingWindows(userId, next.monday()));
+        return chooseDays(count, week, next.monday(), daysOff.restDays(userId, next.monday()));
     }
 
-    static List<DayOfWeek> chooseDays(int count, List<PlannedSessionView> week, LocalDate monday, List<String> windows) {
+    static List<DayOfWeek> chooseDays(int count, List<PlannedSessionView> week, LocalDate monday, Set<DayOfWeek> rest) {
         int wanted = Math.max(1, Math.min(GymBrief.MOST_DAYS, count));
-        boolean anyWindow = windows != null && windows.stream().anyMatch(window -> window != null);
         int[] cost = new int[7];
         for (int index = 0; index < 7; index++) {
             LocalDate date = monday.plusDays(index);
@@ -179,7 +178,7 @@ public class GymBuilder {
             boolean gym = week.stream().anyMatch(session -> session.plannedOn().equals(date)
                     && session.sport() == SportType.STRENGTH);
             cost[index] = (other ? COST_OTHER_SESSION : 0) + (hardOn(week, date.plusDays(1)) != null ? COST_BEFORE_HARD : 0)
-                    + (anyWindow && windows.get(index) == null ? COST_NO_WINDOW : 0) - (gym ? GAIN_GYM_ALREADY : 0);
+                    + (rest.contains(date.getDayOfWeek()) ? COST_REST_DAY : 0) - (gym ? GAIN_GYM_ALREADY : 0);
         }
         // Le combinazioni in ordine (lun-mar-mer, lun-mar-gio, ...): vince la prima che costa meno, cioè fra due che
         // costano uguale quella che comincia prima.
@@ -256,7 +255,7 @@ public class GymBuilder {
                 .max(BigDecimal::compareTo).orElse(null);
     }
 
-    private GymBuilderPage.Facts facts(UUID userId, LocalDate today, List<String> windows) {
+    private GymBuilderPage.Facts facts(UUID userId, LocalDate today) {
         AthleteProfile profile = users.getProfile(userId);
         Integer age = profile.birthDate() == null ? null
                 : Period.between(profile.birthDate(), today).getYears();
@@ -264,9 +263,8 @@ public class GymBuilder {
                 .map(AthleteDiscipline::sport)
                 .filter(sport -> sport != SportType.STRENGTH)
                 .distinct().toList();
-        boolean filled = windows.stream().anyMatch(window -> window != null);
         return new GymBuilderPage.Facts(age, profile.weightKg(),
-                users.getGoals(userId).size(), filled, others, history.openInjuries(userId).size(),
+                users.getGoals(userId).size(), others, history.openInjuries(userId).size(),
                 plans.gym(userId).size());
     }
 

@@ -84,7 +84,7 @@ public class AthletePortrait {
      * cerchio, e l'applicazione non parte ({@code TheBeansHaveNoCycleTest}).
      */
     private final ObjectProvider<WorkoutSessionService> workouts;
-    private final LifestyleHours hours;
+    private final DaysOff daysOff;
     /** Sei mesi mese per mese, ogni disciplina, infortuni e record del periodo (03/10). */
     private final SixMonths sixMonths;
     private final LabFacts labs;
@@ -95,7 +95,7 @@ public class AthletePortrait {
             HistoryAndRecordsService history, AthleteEventService events, TrainingHistoryService training,
             DashboardService dashboard, WeightLogService weights, HealthSleepService sleep,
             HealthStepsService steps, DailyCheckInService checkIns, TrainingPlanService plans,
-            ObjectProvider<WorkoutSessionService> workouts, LifestyleHours hours,
+            ObjectProvider<WorkoutSessionService> workouts, DaysOff daysOff,
             SixMonths sixMonths, LabFacts labs, TestFacts tests) {
         this.tests = tests;
         this.users = users;
@@ -112,7 +112,7 @@ public class AthletePortrait {
         this.checkIns = checkIns;
         this.plans = plans;
         this.workouts = workouts;
-        this.hours = hours;
+        this.daysOff = daysOff;
         this.sixMonths = sixMonths;
         this.labs = labs;
     }
@@ -135,9 +135,9 @@ public class AthletePortrait {
         MarkedDates.Window marked = events.forThePrompt(userId, today, zone);
         GoalsAndRaces.appendTo(text, users.getDetailedGoals(userId), users.getGoalsForm(userId).getTargetWeightKg(),
                 marked);
-        // When they can train and when they work: a card or a week written over a shift is a card
+        // The days they do not train (13/11: no hours any more): a card or a week written over a rest day is a card
         // nobody follows (Luca, 03/10).
-        hours.appendTo(text, userId, today);
+        daysOff.appendTo(text, userId, today);
 
         // 2. What the coach has learned, and what they said.
         notes.appendTo(text, userId, today, zone);

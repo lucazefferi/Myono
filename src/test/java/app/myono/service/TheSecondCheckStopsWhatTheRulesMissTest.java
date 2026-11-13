@@ -155,7 +155,7 @@ class TheSecondCheckStopsWhatTheRulesMissTest {
                 new OpenInjuries(mock(HistoryAndRecordsService.class), org.mockito.Mockito.mock(app.myono.repository.PainReportRepository.class)),
                 new SecondCheck(coach, budget, policy, true),
                 rewrite ? new SafeRewrite(coach, budget, policy, new SecondCheck(coach, budget, policy, true))
-                        : SecondChecks.noRewrite(), mock(LifestyleHours.class), mock(SixMonths.class), mock(LookedAt.class), ChatTurnContexts.off(), new LabFacts(org.mockito.Mockito.mock(app.myono.repository.LabRepository.class)), org.mockito.Mockito.mock(ScheduledSessions.class))
+                        : SecondChecks.noRewrite(), mock(DaysOff.class), mock(SixMonths.class), mock(LookedAt.class), ChatTurnContexts.off(), new LabFacts(org.mockito.Mockito.mock(app.myono.repository.LabRepository.class)), org.mockito.Mockito.mock(ScheduledSessions.class))
                 .ask(athlete, conversationId, "Quante calorie per dimagrire?", List.of(), null);
 
         assertThat(model.coachPrompt).as("il coach ha risposto").isNotNull();

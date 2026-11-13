@@ -4050,29 +4050,23 @@ non si ricarica, quindi il pallino segue lo scambio (`src/main/resources/static/
 i primi messaggi che il pallino accenderebbe.
 
 **Se non si fa.** Quello che il coach scrive da solo si vede solo entrando in chat, e chi non ci entra non lo legge.
-## 71. «La tua settimana tipo» al posto di «Stile di vita e orari» — *decisa il 04/11, mock prima*
 
-**Cos'è.** Luca, 04/11, con la cattura della pagina degli orari: *«Questa schermata è diventata superflua o comunque
-ridondante, stile di vita e orari diventa "la tua settimana tipo" e spiega che i piani verranno adattati alla settimana tipo
-dell'utente che successivamente potrà ogni volta riadattarla domenica e lunedì sotto consiglio del coach e in ogni momento
-tramite opzione "riorganizza". Questa schermata non parlerà più di questa settimana o della prossima ma solo della base per
-la settimana tipo dell'utente. Se cambiata e in conflitto col piano, il piano viene automaticamente risistemato mostrando
-anteprima e chiedendo conferma a utente»*.
+## 71. ~~«La tua settimana tipo» al posto di «Stile di vita e orari»~~ — *superata il 13/11: la pagina se n'è andata; resta il rilascio dopo, che toglie le colonne delle ore*
 
-**Come.**
-1. La pagina diventa **«La tua settimana tipo»**: i sette giorni, le ore e la disciplina preferita, senza frecce fra le
-   settimane, senza «Da confermare», senza «Passo 1 di 2». In cima una frase: i piani si adattano a questa settimana; la
-   domenica e il lunedì il coach propone gli aggiustamenti, e in ogni momento c'è «Riorganizza».
-2. I giorni salvati qui sono la **base** (la settimana tipo che `WeekAvailabilityRepository` già legge come ripiego); le
-   settimane singole si cambiano solo da «Riorganizza» e dal rituale della domenica e del lunedì.
-3. **Un cambio in conflitto con un piano** (una seduta su un giorno tolto, o più lunga delle ore) apre l'anteprima della
-   settimana risistemata (le due file e le frecce, `fragments/adapted-week :: rows`) con «Applica» e «Lascia com'è».
-4. Il nome nel menu e nei collegamenti (home, «Organizza») cambia insieme.
+**Cos'era.** Luca, 04/11: la pagina degli orari doveva diventare «La tua settimana tipo», la base dei piani. Il 13/11 ha deciso
+l'opposto: *«Togliamo la gestione degli orari [...] Stile di vita e orari è una copia di riorganizza settimana: non ha più senso
+di esistere se l'utente può fare tutto tramite la funzione riorganizza la settimana»*. Fatto lo stesso giorno
+(`docs/DECISIONI.md`, 2026-11-13 (25)): un giorno è sì o no, dai giorni «no» del piano e da un tocco in «Riorganizza» per quella
+settimana; la pagina, il passo 2 di «Sistema la settimana» e il passo delle ore dell'ingresso non ci sono più.
 
-**Prima il mock** (regola del 30/09), a 390, con il testo in cima e l'anteprima di un conflitto; poi il via di Luca.
+**Cosa resta: il rilascio dopo** (`OPERAZIONI.md`, V227), quando questo è in produzione con il deploy `SUCCESS` e Luca dà il via:
+1. una migrazione che toglie `athlete_week_days.minutes`, `moments`, `sport` e `kept_minutes` con i loro `CHECK`, toglie le righe
+   con `trains` nullo e rende `trains` `NOT NULL`; e `users.never_train_days` con il suo `CHECK` (V106);
+2. fuori l'alias `POST /orari/giorno` (`WeekRequestController.touchDayFromBefore`) e la voce `athlete_week_days.sport` di
+   `EveryStoredEnumFitsItsCheckIT`.
 
-**Se non si fa.** Due pagine dicono la stessa cosa in due modi («Stile di vita e orari» e «Riorganizza»), e l'atleta non sa
-quale delle due cambia la settimana.
+**Se non si fa.** Quattro colonne e un alias che nessuno usa restano nel database e nel codice, e chi legge lo schema crede che
+le ore esistano ancora.
 
 **13/11, Luca: togliere la pagina invece di trasformarla** (*«occupati di eliminare la sezione "stile di vita e orari"… verificando
 che la rimozione non rompa nessuna logica altrimenti suggerisci come rimuoverlo»*). L'inventario: la pagina si toglie, i dati no
@@ -4497,7 +4491,7 @@ ragione va in `docs/DECISIONI.md`. Il dettaglio di ogni sessione è nella §6, s
 | **§69** | Le misure contro chi copia | il marchio registrato, la PEC a se stessi con i materiali, il segreto commerciale protetto, l'accordo con i coach, il tentativo di copia da un avvocato | Luca, e un avvocato | decise (03/11), da fare |
 | **§64** | La firma di Android | mancano su GitHub i quattro segreti della chiave (`HYBRX_KEYSTORE_BASE64`, `HYBRX_KEYSTORE_PASSWORD`, `HYBRX_KEY_ALIAS`, `HYBRX_KEY_PASSWORD`); poi si rilancia il workflow `mobile` | Luca, per i segreti | in lista (04/11) |
 | ~~**§70**~~ | ~~Il pallino sul fumetto di Hybrx quando il coach ha scritto~~ | fatta: ogni messaggio del coach non visto, anche di Java, con il rimbalzo ogni dieci secondi; si spegne aprendo la chat, dove i messaggi nuovi portano «Nuovo» (V207) | — | **fatta (05/11)** |
-| **§71** | «La tua settimana tipo» | la pagina degli orari diventa la base della settimana, con l'anteprima quando un cambio urta il piano | il mock, poi Luca | decisa (04/11), mock prima |
+| **§71** | ~~«La tua settimana tipo»~~, poi il rilascio dopo «Via gli orari» | la pagina degli orari se n'è andata il 13/11 (DECISIONI 2026-11-13 (25)); restano il `DROP` delle colonne delle ore e di `users.never_train_days`, e l'alias `POST /orari/giorno` | il via di Luca, dopo il deploy `SUCCESS` | superata (13/11), resta il rilascio dopo |
 | **§72** | I «?» che restano, e «Modifica» su un piano generato | sessanta frasi da accorciare; cosa vuol dire modificare un piano generato | Luca per la modifica | decisi (04/11), da fare |
 | **§73** | Due tavolozze rosa, «Synth chiaro» e «Synth scuro» | `#DE58A7` con l'inchiostro scuro e `#C0416B` con quello bianco, fondo e secondo colore come la rosa | Luca: se logo e saluto seguono l'accento | mock (05/11), in lista |
 | ~~**§74**~~ | ~~Il numero di versione conta solo l'ultimo commit~~ | non si corregge: basta che cambi e abbia la cifra dopo il punto (Luca, 05/11) | — | chiusa (05/11) |

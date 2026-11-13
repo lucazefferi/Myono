@@ -522,17 +522,15 @@
     </details>
 
     <!--/* «Organizza» (30/10, Luca: «Nel menu laterale non è ancora presente la voce "organizza" con le voci per gestire
-         organizzazione settimanale, preferenze nei piani e negli stili di allenamento»): gli orari, che erano in «Account», e
-         le regole con cui si riorganizza la settimana, che erano un foglio del calendario. */-->
+         organizzazione settimanale, preferenze nei piani e negli stili di allenamento»): le regole con cui si riorganizza la
+         settimana, che erano un foglio del calendario, e «Riorganizza la settimana». Fino al 13/11 anche «Stile di vita e
+         orari», che erano in «Account»: la pagina se n'è andata (Luca: «non ha più senso di esistere»). */-->
     <details class="menu-group"
-             th:attr="open=${currentPath == '/orari' or currentPath == '/organizza'} ? 'open' : null">
+             th:attr="open=${currentPath == '/organizza'} ? 'open' : null">
         <summary class="menu-top">
             <span th:replace="~{fragments/icons :: icon('clock')}"></span>
             <span class="menu-label" th:text="#{menu.group.organize}">Organise</span>
         </summary>
-        <a th:href="@{/orari}"
-           th:attr="aria-current=${currentPath == '/orari'} ? 'page' : null"
-           th:text="#{menu.lifestyle}">Lifestyle and hours</a>
         <a th:href="@{/organizza}"
            th:attr="aria-current=${currentPath == '/organizza'} ? 'page' : null"
            th:text="#{menu.organize.rules}">Rules of the week</a>
@@ -637,8 +635,8 @@
            th:text="#{menu.import}">Upload .FIT files</a>
     </details>
 
-    <!--/* Chi e' l'atleta: il profilo con i suoi dati (anche /privacy, che gli e' fusa dentro dal 30/09). Gli orari sono in
-         «Organizza» dal 30/10. */-->
+    <!--/* Chi e' l'atleta: il profilo con i suoi dati (anche /privacy, che gli e' fusa dentro dal 30/09). Gli orari erano in
+         «Organizza» dal 30/10, fino al 13/11. */-->
     <details class="menu-group"
              th:attr="open=${currentPath == '/profile' or currentPath == '/privacy' or currentPath == '/consensi'} ? 'open' : null">
         <summary class="menu-top">

@@ -193,7 +193,7 @@ class TheWeekIsRearrangedAsAWholeTest {
     static ObjectProvider<AdaptedWeekService> adapted(WeekRearrangementService rearrangements,
             WeekAvailabilityService availability, org.springframework.context.MessageSource messages) {
         ObjectProvider<AdaptedWeekService> provider = mock(ObjectProvider.class);
-        when(provider.getObject()).thenReturn(new AdaptedWeekService(rearrangements, availability,
+        when(provider.getObject()).thenReturn(new AdaptedWeekService(rearrangements,
                 mock(PlanCalendar.class), messages, mock(app.myono.repository.PlannedSessionRepository.class)));
         return provider;
     }

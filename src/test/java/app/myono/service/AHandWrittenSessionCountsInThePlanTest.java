@@ -53,7 +53,7 @@ class AHandWrittenSessionCountsInThePlanTest {
     private final PlanCalendar calendar = new PlanCalendar(plans, new MacroCycleService(plans, clock, true), sessions,
             agenda, mock(UserDisciplineRepository.class),
             mock(app.myono.repository.MacroCycleDayRepository.class), mock(TrainingPlanService.class),
-            new WeekAvailabilityService(mock(app.myono.repository.WeekAvailabilityRepository.class)), clock, words,
+            clock, words,
             mock(SessionLoads.class), mock(app.myono.repository.UserAccountRepository.class),
                 mock(app.myono.repository.MacroCycleCardRepository.class), mock(PlanTests.class));
 

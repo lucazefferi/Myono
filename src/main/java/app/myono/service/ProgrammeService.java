@@ -50,8 +50,6 @@ public class ProgrammeService {
     /** Per dire che l'agenda e' cambiata: la regola su cosa comporta sta scritta li', non qui. */
     private final PlannedSessionService agenda;
     private final AthleteClock clock;
-    /** I riposi della settimana tipo, i giorni di partenza dello scheletro: gli stessi di {@link PlanCalendar}. */
-    private final WeekAvailabilityService orari;
 
     /**
      * Quando l'atleta non ha detto quanti giorni ha.
@@ -71,14 +69,13 @@ public class ProgrammeService {
 
     public ProgrammeService(MacroCycleService cycles, MacroCycleRepository repository,
             ProgrammeFeedbackRepository feedback, PlannedSessionRepository sessions,
-            PlannedSessionService agenda, AthleteClock clock, WeekAvailabilityService orari) {
+            PlannedSessionService agenda, AthleteClock clock) {
         this.cycles = cycles;
         this.repository = repository;
         this.feedback = feedback;
         this.sessions = sessions;
         this.agenda = agenda;
         this.clock = clock;
-        this.orari = orari;
     }
 
     /**
@@ -219,22 +216,16 @@ public class ProgrammeService {
     }
 
     /**
-     * Tutte le settimane del programma, sui giorni di partenza che usa il calendario ({@link
-     * WeekAvailabilityService#restForThePlan}). Vuoto se non c'è un blocco aperto o se è spento.
+     * Tutte le settimane del programma, sui giorni «no» del piano come le scrive il calendario ({@link PlanCalendar}): dal
+     * 13/11 la regola sono loro soli, senza i riposi della settimana tipo degli orari. Vuoto se non c'è un blocco aperto o se
+     * è spento.
      */
     @Transactional(readOnly = true)
     public List<WeekProgramme> programme(UUID userId) {
         return cycles.current(userId)
                 .map(cycle -> ProgrammeWriter.write(cycle.getGoal(), cycles.blockFor(userId),
-                        cycle.getRaceOn(), setupFor(userId, cycle), cycle.wishes()))
+                        cycle.getRaceOn(), setupOf(cycle), cycle.wishes()))
                 .orElse(List.of());
-    }
-
-    /** I numeri del ciclo, con i riposi della settimana tipo al posto dei giorni detti alla nascita quando ci sono. */
-    private ProgrammeSetup setupFor(UUID userId, MacroCycle cycle) {
-        ProgrammeSetup setup = setupOf(cycle);
-        return setup.withUnavailable(orari.restForThePlan(userId, clock.now(userId).today(), setup.daysPerWeek(),
-                setup.unavailable()));
     }
 
     /** La settimana in cui si è oggi, che è quella su cui la pagina si apre. */

@@ -56,7 +56,7 @@ class ARaceBlockMovesAroundTheEasyDaysTest {
     private final PlanCalendar calendar = new PlanCalendar(cycles, new MacroCycleService(cycles, clock, true), agenda,
             mock(PlannedSessionService.class), mock(UserDisciplineRepository.class),
             mock(app.myono.repository.MacroCycleDayRepository.class), mock(TrainingPlanService.class),
-            new WeekAvailabilityService(mock(app.myono.repository.WeekAvailabilityRepository.class)), clock, words,
+            clock, words,
             mock(SessionLoads.class), mock(app.myono.repository.UserAccountRepository.class),
             mock(app.myono.repository.MacroCycleCardRepository.class), mock(PlanTests.class));
 

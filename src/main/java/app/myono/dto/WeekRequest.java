@@ -16,7 +16,7 @@ import app.myono.model.SportType;
  * @param cannot  i giorni in cui non si allena
  * @param moves   le sedute da mettere in un giorno preciso, ognuna con il suo giorno (Luca, 30/10: «Ripianifica deve
  *                spostare anche più sedute alla volta»; fino ad allora una sola)
- * @param minutes i giorni con meno tempo di quello degli orari, in minuti
+ * @param minutes i giorni con meno tempo, detti a parole («venerdì ho mezz'ora»), in minuti
  * @param handMoved la risposta a «Hai spostato manualmente delle sedute» (Luca, 30/10): null finché non è stata chiesta, vero
  *                  per «Spostale», falso per «Lasciale così» - e allora le sedute spostate a mano restano ferme, tranne
  *                  quelle che la richiesta nomina
@@ -39,7 +39,7 @@ public record WeekRequest(Set<LocalDate> cannot, Map<UUID, LocalDate> moves, Map
     /** Pochi minuti non fanno un allenamento: sotto, il giorno vale come uno in cui non si può. */
     public static final int LEAST_MINUTES = 15;
 
-    /** Un giorno intero, al più: lo stesso tetto dei sette giorni degli orari. */
+    /** Un giorno intero, al più: il tetto che avevano i sette giorni degli orari fino al 13/11. */
     public static final int MOST_MINUTES = 600;
 
     public WeekRequest {

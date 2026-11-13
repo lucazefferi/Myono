@@ -200,7 +200,7 @@ class TheCoachReadsTheLapsTest {
                 mock(NextWorkoutService.class), mock(PlannedSessionService.class),
                 mock(WeightLogService.class), mock(HealthSleepService.class), mock(HealthStepsService.class),
                 mock(AthleteEventService.class), new OpenInjuries(mock(HistoryAndRecordsService.class), org.mockito.Mockito.mock(app.myono.repository.PainReportRepository.class)),
-                new CoachTopicPolicy(), activities, new LifestyleHours(new app.myono.service.WeekAvailabilityService(mock(app.myono.repository.WeekAvailabilityRepository.class))));
+                new CoachTopicPolicy(), activities, new DaysOff(new app.myono.service.WeekAvailabilityService(mock(app.myono.repository.WeekAvailabilityRepository.class))));
     }
 
     @Test

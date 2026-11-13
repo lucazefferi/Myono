@@ -504,7 +504,7 @@ class TheCoachWritesFirstTest {
                 Kind.WEEK_SETUP);
         assertThat(CoachNudges.due(quiet(LocalTime.of(9, 0)).withHome(new CoachNudges.Home(false, nextMonday, false, 0, 0)))
                 .stream().filter(n -> n.kind() == Kind.WEEK_SETUP).map(CoachNudges.Nudge::key))
-                .as("senza un piano: la settimana da dire, come la carta degli orari").containsExactly("nudge.weekSetup.noPlan.this");
+                .as("senza un piano non c'è niente da smistare: niente messaggio, come niente carta (13/11)").isEmpty();
     }
 
     /** Ogni chiave dei messaggi nuovi c'è nelle due lingue, e si scrive. */
@@ -516,8 +516,7 @@ class TheCoachWritesFirstTest {
         bundle.setDefaultEncoding("UTF-8");
         bundle.setFallbackToSystemLocale(false);
         for (Locale locale : List.of(Locale.ITALIAN, Locale.ENGLISH)) {
-            for (String key : List.of("nudge.weighToday", "nudge.weekSetup.next", "nudge.weekSetup.this",
-                    "nudge.weekSetup.noPlan.next", "nudge.weekSetup.noPlan.this")) {
+            for (String key : List.of("nudge.weighToday", "nudge.weekSetup.next", "nudge.weekSetup.this")) {
                 assertThat(bundle.getMessage(key, new Object[] {5, 2}, locale)).as(key + " " + locale).doesNotContain("{");
             }
         }

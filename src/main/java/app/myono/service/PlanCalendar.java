@@ -91,7 +91,6 @@ public class PlanCalendar {
     private final UserDisciplineRepository disciplines;
     private final MacroCycleDayRepository days;
     private final TrainingPlanService schedules;
-    private final WeekAvailabilityService orari;
     private final AthleteClock clock;
     private final MessageSource messages;
     private final SessionLoads loads;
@@ -104,16 +103,16 @@ public class PlanCalendar {
 
     public PlanCalendar(MacroCycleRepository plans, MacroCycleService cycles, PlannedSessionRepository sessions,
             PlannedSessionService agenda, UserDisciplineRepository disciplines, MacroCycleDayRepository days,
-            TrainingPlanService schedules, WeekAvailabilityService orari, AthleteClock clock, MessageSource messages,
+            TrainingPlanService schedules, AthleteClock clock, MessageSource messages,
             SessionLoads loads, UserAccountRepository users, MacroCycleCardRepository planCards, PlanTests tests) {
-        this(plans, cycles, sessions, agenda, disciplines, days, schedules, orari, clock, messages, loads, users, planCards,
+        this(plans, cycles, sessions, agenda, disciplines, days, schedules, clock, messages, loads, users, planCards,
                 tests, null);
     }
 
     @org.springframework.beans.factory.annotation.Autowired
     public PlanCalendar(MacroCycleRepository plans, MacroCycleService cycles, PlannedSessionRepository sessions,
             PlannedSessionService agenda, UserDisciplineRepository disciplines, MacroCycleDayRepository days,
-            TrainingPlanService schedules, WeekAvailabilityService orari, AthleteClock clock, MessageSource messages,
+            TrainingPlanService schedules, AthleteClock clock, MessageSource messages,
             SessionLoads loads, UserAccountRepository users, MacroCycleCardRepository planCards, PlanTests tests,
             StrengthTestCard strengthTestCard) {
         this.strengthTestCard = strengthTestCard;
@@ -128,7 +127,6 @@ public class PlanCalendar {
         this.disciplines = disciplines;
         this.days = days;
         this.schedules = schedules;
-        this.orari = orari;
         this.clock = clock;
         this.messages = messages;
     }
@@ -850,9 +848,10 @@ public class PlanCalendar {
     private int raceBlock(UUID userId, MacroCycle plan, LocalDate today, Set<LocalDate> taken,
             Map<SportType, Set<LocalDate>> tested, List<PlanTests.Marked> marked, Locale locale, List<PlannedSession> rows,
             List<PlanTests.Test> testDays) {
-        var planned = ProgrammeService.setupOf(plan);
-        var setup = planned.withUnavailable(
-                orari.restForThePlan(userId, today, planned.daysPerWeek(), planned.unavailable()));
+        // I giorni «no» del piano sono la regola dello scheletro, per tutte le sue settimane (13/11): fino ad allora vi si
+        // aggiungevano i riposi della settimana tipo di «Stile di vita e orari». Un giorno tolto in «Riorganizza» vale per la
+        // sua settimana sola, e lo sistema «Riorganizza», non lo scheletro.
+        var setup = ProgrammeService.setupOf(plan);
         var weeks = ProgrammeWriter.write(plan.getGoal(),
                 Periodisation.of(plan.getGoal(), plan.periodisedFrom(), plan.getRaceOn()), plan.getRaceOn(), setup,
                 plan.wishes());
@@ -1153,7 +1152,8 @@ public class PlanCalendar {
         return new PlanWriter.Spec(purpose, discipline, family, plan.periodisedFrom(),
                 plan.getStartedOn().isAfter(today) ? plan.getStartedOn() : today, plan.getRaceOn(),
                 purpose == PlanPurpose.RACE ? plan.getRaceOn() : null, sessions,
-                orari.restForThePlan(userId, today, sessions, ProgrammeService.readDays(plan.getUnavailableDays())),
+                // I giorni «no» del piano, e solo loro (13/11): la regola di raceBlock.
+                ProgrammeService.readDays(plan.getUnavailableDays()),
                 taken, weeklyKm,
                 pace == null ? 300 : pace, novice);
     }

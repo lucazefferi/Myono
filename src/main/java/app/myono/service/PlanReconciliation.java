@@ -97,7 +97,7 @@ final class PlanReconciliation {
      *
      * @param after   la settimana com'è dopo i cambiamenti: le sedute che restano, nei loro giorni nuovi
      * @param movable gli id che si possono toccare: le sedute di un piano ancora da fare, da oggi in poi, non già cambiate
-     * @param minutes i minuti di ogni giorno degli orari; un giorno che non c'è non ha limite
+     * @param minutes i minuti detti a parole per un giorno; un giorno che non c'è non ha limite
      */
     static List<Extension> recover(BigDecimal lost, List<Session> after, Set<UUID> movable,
             Map<LocalDate, Integer> minutes, Set<LocalDate> races) {
@@ -145,7 +145,7 @@ final class PlanReconciliation {
          * «Organizza» (05/11, Luca: «La domanda, sì, di fila deve arrivare anche dal controllo del mattino»).
          */
         MOVE_IN_A_ROW,
-        /** Più corta: oggi la metà (il mattino), o quanto ci sta nel giorno con più tempo (gli orari). */
+        /** Più corta: oggi la metà (il mattino), o quanto ci sta nel giorno con più tempo (un giorno stretto a parole). */
         SHORTEN,
         /** La settimana più leggera, e il piano va avanti com'è. */
         ACCEPT,
@@ -184,7 +184,7 @@ final class PlanReconciliation {
      *
      * @param key        la seduta, com'era prima di saltare
      * @param after      la settimana senza di lei
-     * @param minutes    i minuti di ogni giorno degli orari; 0 è un riposo, un giorno che non c'è non ha limite
+     * @param minutes    0 per un riposo, e i minuti detti a parole per un giorno; un giorno che non c'è non ha limite
      * @param firstDay   il primo giorno dove può andare
      * @param lastDay    l'ultimo, la domenica della settimana
      * @param halfToday  il mattino: accorciarla vuol dire farla oggi a metà, non cercarle un giorno
@@ -199,7 +199,7 @@ final class PlanReconciliation {
 
     /**
      * Come l'atleta ha risposto a «Due attività uguali di fila» in «Organizza», per il giorno dove spostare la seduta chiave.
-     * Il mattino lo guarda dal 05/11; l'anteprima di «Riorganizza» e gli orari ancora no ({@link #FREE}), perché lì la regola
+     * Il mattino lo guarda dal 05/11; l'anteprima di «Riorganizza» ancora no ({@link #FREE}), perché lì la regola
      * la tiene il riorganizzatore e la domanda è la loro.
      */
     enum Alike {
@@ -321,7 +321,7 @@ final class PlanReconciliation {
         List<app.myono.dto.PlanConflict.Option> options = new ArrayList<>();
         for (Solution solution : solutions) {
             String room = solution.room() == null ? ""
-                    : messages.getMessage("conflict.room", new Object[] {app.myono.dto.DayAvailability.longLabel(solution.room())},
+                    : messages.getMessage("conflict.room", new Object[] {app.myono.dto.AdaptedWeek.longLabel(solution.room())},
                             locale);
             String text = switch (solution.kind()) {
                 case MOVE -> messages.getMessage("conflict." + (skipped.isEmpty() ? "move." : "redo.") + kind,

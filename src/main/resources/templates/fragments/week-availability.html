@@ -1,48 +1,25 @@
 <!DOCTYPE html>
 <!--/*
-  La carta della home che chiede la settimana (Luca, 29/10: «la settimana l'utente deve stabilirla settimana per settimana, la
-  domenica o il lunedì»; il mock approvato lo stesso giorno). Solo la domenica, per la settimana dopo, e il lunedì, per
-  questa, finché non è confermata (WeekAvailabilityService.toAskOnTheHome): weekToSet c'è solo allora.
+  «Sistema la settimana», la carta della home (31/10, F4 di DA-FARE §49; mock approvato da Luca). Solo la domenica, per la
+  settimana dopo, e il lunedì, per questa, finché non è sistemata in «Riorganizza la settimana»
+  (WeekAvailabilityService.toAskOnTheHome): weekToSet, il lunedì, c'è solo allora. Dice quante sedute di un piano ha la
+  settimana e quante chiave, e porta al foglio «Riorganizza la settimana» di quella settimana.
 
-  Le caselle sono quelle di «Stile di vita e orari», un po' più basse; ognuna porta alla pagina con il foglio del suo giorno
-  aperto, e «Imposta la settimana» alla pagina. Le classi sono quelle della pagina, sotto .availability.
+  DAL 13/11 SOLO CON UN PIANO, E VERSO «RIORGANIZZA» (Luca: «la riorganizzazione settimanale passa solo dalla pagina
+  riorganizza»). Fino ad allora portava agli orari di quella settimana, e senza un piano c'era una seconda carta con le caselle
+  delle ore dei sette giorni: senza sedute di un piano non c'è niente da smistare, e le ore non le chiede più nessuno.
 */-->
 <html xmlns:th="http://www.thymeleaf.org" lang="en">
 <body>
 <th:block th:fragment="homeCard">
-<!--/* «Sistema la settimana» (31/10, F4 di DA-FARE §49; mock approvato da Luca): con le sedute di un piano la carta dice
-     quante sono e quante chiave, e porta al passo 1, gli orari di quella settimana con «Qualcosa da dire?». Senza un piano
-     resta la carta degli orari qui sotto: non c'è niente da smistare. */-->
 <section class="card avail-home setup-home"
-         th:if="${weekToSet != null and weekToSetPlan != null and weekToSetPlan.any()}"
-         th:with="monday=${weekToSet.monday()}">
+         th:if="${weekToSet != null and weekToSetPlan != null and weekToSetPlan.any()}">
     <p class="eyebrow" th:text="${weekToSetIsNext} ? #{availability.home.eyebrow.SUNDAY} : #{availability.home.eyebrow.MONDAY}">Sunday · next week</p>
     <p class="setup-home-count" th:text="#{setup.home.count(${weekToSetPlan.sessions()}, ${weekToSetPlan.key()})}">5 sessions planned, 2 key.</p>
     <p class="avail-sub" th:text="#{setup.home.lead}">Tell me when you can.</p>
-    <a class="btn btn-primary avail-confirm" th:href="@{/orari(settimana=${monday})}" th:text="#{setup.title}">Sort out the week</a>
-</section>
-<section class="card availability avail-home"
-         th:if="${weekToSet != null and (weekToSetPlan == null or !weekToSetPlan.any())}"
-         th:with="monday=${weekToSet.monday()}">
-    <p class="eyebrow" th:text="${weekToSetIsNext} ? #{availability.home.eyebrow.SUNDAY} : #{availability.home.eyebrow.MONDAY}">Sunday · next week</p>
-    <h2 class="avail-home-h" th:text="#{availability.home.heading}">What will your week look like?</h2>
-    <p class="avail-sub" th:text="#{availability.home.text}">Commitments, time to train, when.</p>
-    <div class="avail-week avail-week-mini">
-        <a class="avail-day" th:each="d : ${weekToSet.days()}"
-           th:with="date=${monday.plusDays(d.day().value - 1)},
-                    icon=${T(app.myono.model.SportType).iconFor(d.sport() == null ? null : d.sport().name())}"
-           th:classappend="${d.trains()} ? 'is-set'"
-           th:href="@{/orari(settimana=${monday},giorno=${d.day().name()})} + '#orari-giorni'"
-           th:attr="aria-label=${when.formatDate(date, 'EEEE d')}">
-            <span class="avail-l" th:text="${#strings.toUpperCase(when.formatDate(date, 'EEEEE'))}">L</span>
-            <span class="avail-ico">
-                <th:block th:if="${d.trains()}"><span th:replace="~{fragments/icons :: icon(${icon})}"></span></th:block>
-                <span class="avail-off" th:unless="${d.trains()}" th:text="#{availability.rest}">rest</span>
-            </span>
-            <span class="avail-t" th:text="${d.trains()} ? ${T(app.myono.dto.DayAvailability).shortLabel(d.minutes())} : ''">1h30</span>
-        </a>
-    </div>
-    <a class="btn btn-primary avail-confirm" th:href="@{/orari(settimana=${monday})}" th:text="#{availability.home.go}">Set the week</a>
+    <a class="btn btn-primary avail-confirm"
+       th:href="${weekToSetIsNext} ? @{/planned(ripianifica='', settimana=1)} + '#settimana' : @{/planned(ripianifica='')} + '#settimana'"
+       th:text="#{setup.title}">Sort out the week</a>
 </section>
 </th:block>
 </body>

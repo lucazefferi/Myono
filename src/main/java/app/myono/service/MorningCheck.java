@@ -227,7 +227,7 @@ public class MorningCheck {
     /**
      * «Il piano non torna», quando una decisione di oggi fa saltare il lungo o le ripetute di un piano: spostarli a un giorno
      * della settimana con il tempo, farli oggi a metà, accettare la settimana più leggera, o ripianificare il blocco. La
-     * settimana la legge {@link WeekRearrangementService#forTheWeek}, la stessa della pagina degli orari: i minuti, i riposi,
+     * settimana la legge {@link WeekRearrangementService#forTheWeek}, la stessa di «Riorganizza la settimana»: i riposi,
      * le sedute intorno. Solo in quel caso: una giornata senza una seduta chiave che salta non legge la settimana.
      */
     private Optional<Conflict> conflictOf(UUID userId, Facts facts) {

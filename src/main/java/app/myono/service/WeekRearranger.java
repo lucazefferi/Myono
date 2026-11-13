@@ -404,8 +404,8 @@ public final class WeekRearranger {
      * @param unavailable i giorni in cui non può («oggi non riesco»)
      * @param pins        le sedute che ha chiesto di mettere in un giorno preciso, ognuna con il suo giorno (dal 30/10 più
      *                    d'una: «Ripianifica deve spostare anche più sedute alla volta»)
-     * @param minutes     i minuti che ogni giorno ha per allenarsi, da «Stile di vita e orari» (29/10): una seduta più
-     *                    lunga non ci va. Un giorno che non c'è non ha limiti
+     * @param minutes     i minuti che un giorno ha per allenarsi, detti a parole in una richiesta (fino al 13/11 anche dalle
+     *                    ore degli orari): una seduta più lunga non ci va. Un giorno che non c'è non ha limiti
      * @param races       le gare segnate, ognuna con il suo sport (null quando non si sa: vale la corsa), dalla domenica
      *                    prima al lunedì dopo (30/10). Nessuna seduta ci arriva da un altro giorno, nemmeno quella chiesta in un giorno: la
      *                    gara è una data segnata e non una seduta, e senza questo la palestra di sabato finiva sulla domenica

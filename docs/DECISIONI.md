@@ -545,6 +545,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-11-07 (10) — Ogni coach che consiglia sa chi è l'atleta - età, sesso, taglia, quanto si allena - e lo fa sentire
 - 2026-11-09 (2) — Uno sport sconosciuto carica come la corsa
 - 2026-11-13 (5) — «Non hai fatto questo allenamento» sotto «Oggi», prima delle carte, e un test segnato «non fatto» non chiede più il risultato
+- 2026-11-13 (25) — Via gli orari: un giorno è sì o no, lo dicono i giorni «no» del piano e un tocco in «Riorganizza» per quella settimana; «Stile di vita e orari» non c'è più
 
 ### Nutrizione, peso, check-up e salute
 
@@ -38743,6 +38744,9 @@ sull'anello senza la sottrazione; `TheConditionSaysWhatItTakesTest` (la «?» re
 
 ## 2026-10-29 (4) — «Stile di vita e orari» è una settimana di sette giorni: minuti, momenti a scelta multipla, disciplina facoltativa; la settimana si copia e si conferma
 
+> **Superata il 2026-11-13 (25).** «Stile di vita e orari» non c'è più: un giorno è sì o no, dai giorni «no» del piano e da un
+> tocco in «Riorganizza la settimana» per quella settimana sola.
+
 Luca, 29/10: *«Elimina la griglia degli orari e metti una griglia con i giorni settimanali in alto (L m m g v s d) e quando
 utente tocca un giorno si apre un form in cui può selezionare da menu a tendina quanto tempo ha per allenarsi (da 60 a 600
 min), se mattino, tarda mattinata, primo pomeriggio, pomeriggio o sera. Inoltre deve avere una selezione "che disciplina
@@ -39540,6 +39544,9 @@ totale è a 400 e a 8,5 unità dell'anello invece di 10.
 
 ## 2026-10-31 (3) — «Sistema la settimana»: il piano è lo scheletro, la settimana si smista ogni volta, con le frecce di «Riorganizza» e un sì solo
 
+> **Superata in parte il 2026-11-13 (25).** Il passo 1 negli orari e il passo 2 su `/settimana` non ci sono più: la carta della
+> Home porta a «Riorganizza la settimana», e «Applica» sistema la settimana.
+
 Luca, alla spiegazione di F2 (DA-FARE §49): *«L'idea è che il piano crei lo scheletro a lungo termine e ogni settimana l'utente
 in base ai suoi impegni e disponibilità (che non può sapere con settimane di anticipo) faccia smistare gli allenamenti nel modo
 più efficace possibile»*. Ai mock di F4: *«C'è già la schermata con le frecce che mostra come viene smistata la settimana,
@@ -39575,6 +39582,8 @@ settimana» e «Conferma la settimana», viste rosse togliendo il passo 1 e la c
 di prova: passo 1, passo 2 con le due file, «Conferma la settimana» al calendario e la settimana confermata.
 
 ## 2026-10-31 (4) — Lo scheletro del piano parte dai riposi della settimana tipo, non dai giorni «no» detti alla sua nascita
+
+> **Superata il 2026-11-13 (25).** La settimana tipo non c'è più: lo scheletro sta sui giorni «no» del piano, e solo su loro.
 
 F2 ridotto (DA-FARE §49), dopo l'idea di Luca: *«il piano crei lo scheletro a lungo termine e ogni settimana l'utente in base ai
 suoi impegni e disponibilità (che non può sapere con settimane di anticipo) faccia smistare gli allenamenti»*.
@@ -40317,6 +40326,9 @@ Provato: `WeekColumnsTest` (l'esempio del mock: due fatte, oggi, una mancata, ne
 (la casella resa con le colonnine e senza il carico totale; rossa con la casella di prima). Nel browser a 360 punti.
 
 ## 2026-11-02 (7) — «Riorganizza» parte dagli orari: i giorni e le ore nel foglio, l'anteprima sempre, e gli orari valgono per ogni seduta
+
+> **Superata il 2026-11-13 (25).** Il foglio non ha più le ore, e i suoi tocchi valgono per quella settimana sola, non per la
+> settimana tipo degli orari, che non c'è più; i riposi vengono dai giorni «no» del piano.
 
 Luca, 02/11, con l'agenda (sedute martedì, mercoledì e giovedì), gli orari confermati (martedì-giovedì riposo) e il foglio
 che rispondeva «Non ho capito cosa cambiare» a «In base alle disponibilità che ho inserito»: *«Riorganizza la settimana deve
@@ -48535,3 +48547,73 @@ piatto, con l'inchiostro della piega un po' spento: si legge, e non sembra premi
 Provato: `TheMealArrivesAndWaitsInTheOpenTest` (la riga sopra la tastiera, le caselle che tornano al loro punto, nessuno
 scorrimento verso la carta), vista rossa con il codice di prima; nel banco l'invio di «60g orzo, 150g pollo»: i numeri cambiano,
 la piega si chiude, la vista non si muove.
+## 2026-11-13 (25) — Via gli orari: un giorno è sì o no, lo dicono i giorni «no» del piano e un tocco in «Riorganizza» per quella settimana; «Stile di vita e orari» non c'è più
+
+Luca, 13/11: *«Togliamo la gestione degli orari sia dalla programmazione che dalla riorganizzazione (togli la selezione delle ore
+disponibili da riorganizza la settimana) e dalle schede delle attività in programma. Dopodiché la riorganizzazione settimanale
+passa solo dalla pagina riorganizza e le regole sui giorni in cui non mettere allenamenti li prende dalla fase di creazione
+allenamenti. Stile di vita e orari è una copia di riorganizza settimana: non ha più senso di esistere se l'utente può fare tutto
+tramite la funzione riorganizza la settimana.»*
+
+**Cosa non andava.** I giorni in cui allenarsi si dicevano in tre posti: i giorni «no» di «Nuovo piano»
+(`macro_cycles.unavailable_days`), la settimana tipo di «Stile di vita e orari» con le ore di ogni giorno (V180, 2026-10-29 (4)),
+copiata in avanti di settimana in settimana, e il foglio «Riorganizza la settimana», che scriveva nella stessa settimana tipo
+(2026-11-02 (7)). Lo scheletro del piano sommava i primi due (2026-10-31 (4) e (7)), il riorganizzatore e la chat leggevano solo il
+secondo, con le ore come tetto di ogni seduta. Una pagina e un foglio facevano la stessa cosa, e un giorno tolto per una settimana
+restava tolto anche nelle successive.
+
+**Cosa si fa.**
+
+- **Un giorno è sì o no, e lo decide nell'ordine:** il tocco in «Riorganizza la settimana», che vale per quella settimana sola;
+  poi i giorni «no» di tutti i piani in corso in quella settimana (`WeekAvailabilityService.week`). Senza piani e senza tocchi,
+  nessun riposo. Il riorganizzatore, la chat, il mattino e i riquadri leggono questi giorni (`WeekRearrangementService.limitsOf`,
+  `DaysOff`); nessun minuto viene più dai giorni. Restano i minuti detti a parole in una richiesta («giovedì ho mezz'ora»), che il
+  modello legge come prima.
+- **Lo scheletro del piano sta sui giorni «no» del piano, e basta** (`PlanCalendar`, `ProgrammeService.programme`):
+  `WeekAvailabilityService.restForThePlan` se n'è andato. Un tocco vale per una settimana, e la sistema «Riorganizza», non lo
+  scheletro.
+- **Il tocco si salva da `WeekRequestController`** (`POST /planned/ripianifica/giorno`): un giorno che si allena diventa riposo e
+  il contrario; un tocco che riporta il giorno a quello che dicono i piani si dimentica (la riga se ne va), così i piani tornano
+  a decidere. Solo questa settimana e la prossima, le due del foglio. Un tocco toglie la conferma della settimana, e «Applica»
+  la rimette: la carta «Sistema la settimana» della Home sparisce quando la settimana è sistemata in «Riorganizza».
+- **Il database** (V227): `athlete_week_days.trains`, il giorno toccato; una riga c'è solo per un giorno toccato. Dalle settimane
+  di prima passano solo i riposi, ognuno nella sua settimana (un giorno con le ore «mi alleno» passato sopra un giorno «no» del
+  piano riporterebbe la domenica che Luca aveva escluso il 31/10). `minutes`, `moments`, `sport` e `kept_minutes` non si leggono
+  né si scrivono più, come `users.never_train_days` da V182.
+- **Via la pagina**: `LifestyleController` (`/orari`, `/orari/conferma`, `/orari/adatta`), `user/lifestyle.html`,
+  `AdaptedWeekService.of` e `confirm`, la voce del cassetto e la carta di «Organizza» (al suo posto «I giorni in cui ti alleni»
+  con «Riorganizza la settimana»), il passo 2 di «Sistema la settimana» (`training/week-setup.html`, `POST /settimana/mostra`:
+  `GET /settimana` porta al foglio) e il passo delle ore dell'ingresso (`/welcome/hours`, `OnboardingStep.HOURS`: le discipline
+  portano all'obiettivo, e i passi sono sei).
+- **Il foglio «Riorganizza»** ha i sette giorni con la spunta, senza le ore sotto e senza il pannello delle ore. La carta del piano
+  appena nato mostra i giorni di questa settimana senza ore, e «Sistema da oggi» porta al foglio. La carta «Sistema la settimana»
+  della Home porta al foglio della sua settimana, e senza le sedute di un piano non compare (prima c'era la carta degli orari con
+  le ore dei sette giorni); la nota `WEEK_SETUP` in chat lo stesso. `AppSection.HOURS` resta come nome, perché i messaggi già
+  salvati lo nominano, e porta a «Riorganizza la settimana».
+- **I prompt**: `LifestyleHours` è diventato `DaysOff`, e dice per questa settimana e la prossima i giorni di riposo, quelli
+  toccati a parte, e che le ore non le sa. La sua istruzione entra nell'impronta dei riquadri (`DaysOff.HEADER` in
+  `PROMPT_FINGERPRINT`): un consiglio scritto sulle ore si riscrive. Il builder delle schede sceglie i giorni fuori dai riposi
+  (`GymBuilder.COST_REST_DAY`) e «Cosa sa già Myono» non ha più la riga degli orari.
+
+**Cosa non si fa, apposta.**
+
+- **I minuti detti a parole restano.** «Venerdì ho solo mezz'ora» è una richiesta di quella settimana, non la gestione degli orari:
+  il modello la legge in un elenco chiuso e il riorganizzatore la rispetta, e la frase «Venerdì hai solo 30′, me l'hai detto.»
+  resta. Toglierla vorrebbe dire cambiare il lettore delle parole: se Luca la vuole fuori, è un passo suo.
+- **Nessun DROP in questo rilascio**: le colonne delle ore le legge ancora il codice di prima nel minuto del rilascio. Si tolgono
+  nel rilascio dopo (OPERAZIONI.md, DA-FARE §71).
+- **`POST /orari/giorno` resta per un rilascio**, stretto: solo il tocco del foglio aperto prima del deploy, verso il foglio; le
+  ore di un modulo di prima non si leggono. Si toglie con le colonne.
+- **Un piano riscritto dopo un tocco** non guarda i tocchi della settimana: lo scheletro è a lungo termine, e la settimana toccata
+  la risistema «Riorganizza».
+
+Provato: `ADayIsSetInOneTapTest` (il tocco dal foglio, la settimana dopo, il rifiuto, l'indirizzo di prima, e nel servizio i
+giorni «no» dei piani prima e il tocco che vince, il tocco che torna ai piani, le due settimane),
+`TheReplanSheetRendersTest.theDaysComeFirst` (il foglio senza ore), `TheWeekIsSortedOutPagesTest` (la carta della Home verso il
+foglio, e niente carta senza un piano), `EveryCoachKnowsTheDaysOffTest` (il blocco senza ore, l'impronta),
+`ThePromptDecidesItsOwnGenerationTest` (l'istruzione nell'impronta dei riquadri), `TheCoachWritesFirstTest` (niente messaggio
+senza un piano), `TheProgrammeLandsOnTheCalendarTest` (lo scheletro sui giorni «no»), `ThePlanFitsTheDaysTest` (era
+`ThePlanFitsTheHoursTest`: la riconciliazione con i riposi del piano e il tempo detto a parole), `WeekAvailabilityRepositoryIT` su
+PostgreSQL. Viste rosse togliendo una correzione alla volta: i giorni «no» dei piani nella settimana, il tocco che torna ai piani,
+le ore nel foglio, la carta verso gli orari, il messaggio senza un piano, l'istruzione fuori dall'impronta, la settimana dopo, il
+filtro su `trains`.

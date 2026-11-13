@@ -59,9 +59,6 @@ public class OnboardingService {
     private final UserGoalRepository goals;
     private final TrainingHistoryService history;
     private final TrainingPlanService plans;
-    /** Gli orari: il passo «Quando puoi allenarti» (31/10) è fatto quando la settimana da impostare ha i suoi giorni. */
-    private final WeekAvailabilityService weeks;
-    private final AthleteClock clock;
     private final MemoryService memory;
     /** I piani aperti: il passo «Il tuo allenamento» (31/10) è fatto con un piano o una scheda. */
     private final MacroCycleRepository macroCycles;
@@ -72,15 +69,12 @@ public class OnboardingService {
      */
     public OnboardingService(UserAccountRepository users, UserDisciplineRepository disciplines,
             UserGoalRepository goals, TrainingHistoryService history, TrainingPlanService plans,
-            WeekAvailabilityService weeks, AthleteClock clock,
             MemoryService memory, MacroCycleRepository macroCycles) {
         this.users = users;
         this.disciplines = disciplines;
         this.goals = goals;
         this.history = history;
         this.plans = plans;
-        this.weeks = weeks;
-        this.clock = clock;
         this.memory = memory;
         this.macroCycles = macroCycles;
     }
@@ -165,7 +159,6 @@ public class OnboardingService {
             // A plan in the book, or a schedule: either is training the setup has seen made.
             case PLAN -> plans.count(userId) > 0
                     || macroCycles.countByUserIdAndStatus(userId, app.myono.model.CycleStatus.ACTIVE) > 0;
-            case HOURS -> weeks.week(userId, WeekAvailabilityService.weekToSet(clock.today(userId))).isSet();
             // Answered when something the athlete said is on file: since 03/10 what is typed here is
             // read for durable facts rather than stored as it is (no hand-written notes), so the row
             // that says "answered" is a SELF_REPORT - or a CHAT_NOTE from before. Not the goals

@@ -62,7 +62,7 @@ public class PlannedSessionController {
     static final int FURTHEST_MONTH = 12;
 
     private final app.myono.service.AdaptedWeekService adaptedWeeks;
-    /** Gli orari della settimana del foglio «Riorganizza»: i giorni e le ore, con cui si riorganizza (02/11). */
+    /** I giorni della settimana del foglio «Riorganizza», con cui si riorganizza (02/11; senza le ore dal 13/11). */
     private final app.myono.service.WeekAvailabilityService availability;
     private final CurrentAthlete athlete;
 
@@ -409,9 +409,10 @@ public class PlannedSessionController {
      * in flash da {@link WeekRequestController}: il modello ha letto le parole una volta sola, e ricaricare la pagina non lo
      * richiama. Luca, 02/11: «deve sempre offrire menù settimana con giorni da selezionare e
      * ore disponibili oltre al campo di testo [...] utente deve percepire che app riceve le sue disponibilità e adatta settimana
-     * in base a quello (mostrare sempre grafico con linee di sedute spostate)». Quindi i sette giorni degli orari di quella
-     * settimana, con il giorno toccato ({@code giorno}) e le sue ore, e l'anteprima sempre: dalle parole lette, se ci sono, o
-     * dagli orari soli.
+     * in base a quello (mostrare sempre grafico con linee di sedute spostate)». Quindi i sette giorni di quella settimana, con
+     * il giorno appena toccato ({@code giorno}) acceso, e l'anteprima sempre: dalle parole lette, se ci sono, o dai giorni soli.
+     * Dal 13/11 senza le ore (Luca: <i>«togli la selezione delle ore disponibili da riorganizza la settimana»</i>): un giorno
+     * è sì o no, deciso qui per quella settimana o dai giorni «no» dei piani.
      *
      * <p><b>Ma solo dopo «Riorganizza»</b> (Luca, 04/11: <i>«Nella schermata deve apparire solo, prima, solo riorganizza nel
      * box, nel bottone colorato. Dopo che ho fatto riorganizza mi deve mostrare sempre l'anteprima, a quel punto diventa
@@ -425,14 +426,10 @@ public class PlannedSessionController {
         java.time.LocalDate monday = WeekRequestController.mondayFor(athlete.now().today(), settimana);
         model.addAttribute("replanMonday", monday);
         model.addAttribute("replanNext", WeekRequestController.isNext(settimana));
-        app.myono.dto.AvailableWeek days = availability.week(userId, monday);
-        model.addAttribute("replanDays", days);
+        model.addAttribute("replanDays", availability.week(userId, monday));
         model.addAttribute("replanWeek", planned.week(userId, monday));
         java.time.DayOfWeek open = dayOf(giorno);
         model.addAttribute("replanOpenDay", open == null ? null : open.name());
-        model.addAttribute("replanChosenDay", open == null ? null
-                : days.days().stream().filter(d -> d.day() == open).findFirst().orElse(null));
-        model.addAttribute("minuteChoices", app.myono.dto.DayAvailability.choices());
         app.myono.dto.WeekRequest request = model.getAttribute("replanRequest") instanceof app.myono.dto.WeekRequest asked
                 ? asked : WeekRequestController.NOTHING_ASKED;
         boolean pressed = shown || model.getAttribute("replanRequest") instanceof app.myono.dto.WeekRequest;

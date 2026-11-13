@@ -6,8 +6,9 @@ import java.util.Optional;
 public enum AppSection {
     GOALS("/goals", "chat.link.goals"),
     SCHEDULED("/planned", "chat.link.week"),
-    // «Stile di vita e orari»: dal 29/10 è lì che si segna un giorno in cui non ci si allena (prima su /planned).
-    HOURS("/orari", "chat.link.hours"),
+    // «Riorganizza la settimana» (13/11): un giorno in cui non ci si allena si segna lì, per quella settimana. Portava a
+    // /orari, «Stile di vita e orari», che non c'è più; il nome resta, perché i messaggi già salvati lo nominano.
+    HOURS("/planned?ripianifica=#settimana", "chat.link.hours"),
     // "Piano di allenamento AI": dal 09/10 (L7) un piano si chiede da «Nuovo piano», e la settimana proposta
     // dal coach non c'e' piu'. Portava a /programmazione#propose; il nome resta, perche' i collegamenti gia'
     // salvati nei messaggi della chat (chat_messages.links) lo nominano e devono continuare a portare da qualche parte.

@@ -5,7 +5,7 @@ import java.util.List;
 /**
  * «Il piano non torna»: una seduta chiave della settimana salta, e la pagina dice di quanto la settimana resta sotto il piano e
  * cosa si può fare (fase B2 della settimana adattiva, docs/lavoro/SETTIMANA-ADATTIVA.md §3.8; il riquadro del mock della
- * carta del mattino approvato da Luca il 29/10). Lo stesso riquadro sulla carta del mattino e sotto la settimana degli orari.
+ * carta del mattino approvato da Luca il 29/10). Lo stesso riquadro sulla carta del mattino e nell'anteprima di «Riorganizza».
  *
  * @param why     il motivo, a parole e con i numeri della settimana: «Il lungo è la seduta chiave della settimana: senza,
  *                arrivi a 24 km dei 42 che chiede il piano.»

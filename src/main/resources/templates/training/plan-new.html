@@ -383,8 +383,9 @@
             <p class="programme-help" th:text="#{trainingPlan.form.note.help}">The plan keeps to the days you name.</p>
             <!--/* I GIORNI IN CUI NON PUOI ALLENARTI, tornati il 03/11 (Luca: «rimetti selezione di giorni in cui non puoi
                  allenarti che non vengano messi nel piano»): dal 01/11 (F2b) li diceva solo la settimana di «Stile di vita e
-                 orari». Il piano li somma ai riposi degli orari (WeekAvailabilityService.restForThePlan), e un giorno spuntato
-                 qui non ha sedute del piano. */-->
+                 orari». Dal 13/11 sono la regola (Luca: «le regole sui giorni in cui non mettere allenamenti li prende dalla
+                 fase di creazione allenamenti»): un giorno spuntato qui non ha sedute del piano, e «Riorganizza la settimana» lo
+                 tiene di riposo finché l'atleta non lo tocca per una settimana (WeekAvailabilityService). */-->
             <fieldset class="programme-days-off">
                 <legend th:text="#{programme.days.heading}">Days you cannot train</legend>
                 <label th:each="d : ${weekdays}" class="programme-pill">

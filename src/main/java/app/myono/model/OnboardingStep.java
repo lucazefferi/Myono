@@ -12,8 +12,8 @@ import java.util.Optional;
  * cost of that landed on the first screen after login — a dashboard with no readiness, no load, no
  * activities and no explanation — and the banners that patched it are a list of chores, not a welcome.
  *
- * <p>So: seven questions, in the order in which the answers become useful - who they are and what they train, then
- * when they can, then what they want, then what the week does not need, and last the plan itself.
+ * <p>So: six questions, in the order in which the answers become useful - who they are and what they train, then
+ * what they want, then what the week does not need, and last the plan itself.
  *
  * <ul>
  *   <li>{@link #BODY} — the figures every estimate needs. Without a weight there are no calories, and
@@ -22,7 +22,6 @@ import java.util.Optional;
  *       disciplines are the only answers the setup will not walk past;
  *   <li>{@link #SPORTS} — what they train, and for the gym the maximals. This is the denominator of every
  *       percentage the application prints, so it is required too;
- *   <li>{@link #HOURS} — when they can train, day by day: the typical week every plan starts from;
  *   <li>{@link #GOALS} — a weight goal, which is what the food figures read. Written in their own words if they
  *       prefer, and read back as ticks to confirm;
  *   <li>{@link #NOTES} — anything else the coach should know: an injury, an allergy, a shift pattern;
@@ -42,7 +41,8 @@ import java.util.Optional;
  * <p><b>31/10, the analysis of the whole setup</b> (Luca: «Fai tutte le selezioni che hai proposto»): the measures and the
  * photo left the setup for the profile - one is the body-fat estimate, the other changes nothing Hybrx computes -,
  * the weekly sessions and kilometres left the disciplines (a plan asks how many times), the goals kept the weight only
- * (a plan asks what it is for), and {@link #HOURS} came in, before the goals.
+ * (a plan asks what it is for), and a step for the hours came in, before the goals. It left on 13/11 with the hours
+ * themselves (Luca: «Togliamo la gestione degli orari»): the days a plan does not use are asked when the plan is made.
  *
  * <p>The id is the URL segment and the message-key suffix, which are the same string by design.
  */
@@ -56,12 +56,6 @@ public enum OnboardingStep {
 
     /** The disciplines, and for the gym the maximals if they know them. */
     SPORTS("sports", true),
-
-    /**
-     * When they can train, day by day: the typical week of «Stile di vita e orari» (31/10), on which every plan's
-     * skeleton starts and every week is sorted out.
-     */
-    HOURS("hours", false),
 
     /** A weight goal, in ticks or in their own words (31/10: the other areas are a plan's purpose). */
     GOALS("goals", false),
@@ -111,7 +105,7 @@ public enum OnboardingStep {
      */
     public int welcomeRow() {
         return switch (this) {
-            case BODY, SPORTS, HOURS -> 1;
+            case BODY, SPORTS -> 1;
             case GOALS -> 2;
             case NOTES, SYNC, PLAN -> 3;
             case WELCOME, DONE -> 0;

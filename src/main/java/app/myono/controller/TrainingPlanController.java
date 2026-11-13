@@ -371,7 +371,7 @@ public class TrainingPlanController {
         model.addAttribute("how", offered ? how : "own");
         // Le tre domande, gia' compilate con quello che era stato risposto l'ultima volta.
         model.addAttribute("intake", users.getIntake(userId));
-        // Il builder (04/10): i giorni della settimana dopo con le finestre di «Stile di vita e orari» e
+        // Il builder (04/10): i giorni della settimana dopo con i suoi riposi (fino al 13/11 le ore degli orari) e
         // le altre sedute, gli avvisi, cosa sa gia' Hybrx, e le scelte. Solo dove la strada di Hybrx
         // c'e': senza modello sono letture per una carta che non si disegna.
         if (writeAvailable) {

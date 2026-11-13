@@ -2371,8 +2371,20 @@ informativo senza vendor lock-in.
   definitiva: le sue caselle si leggono, non si salta, non si rimette e non si sposta, e una frase lo dice; si elimina
   ancora, come una gara passata. [v4.416]
 - «Ripianifica la settimana» [v4.305]: un foglio dell'agenda, aperto da «Ripianifica la settimana» sotto la settimana della
-  home, dove si scrive perché e come cambia la settimana; mostra l'anteprima con le due file e le frecce di «Stile di vita e
-  orari», e «Applica».
+  home, dove si scrive perché e come cambia la settimana; mostra l'anteprima con le due file e le frecce, e «Applica». È la sola
+  strada per riorganizzare la settimana [v4.549]: in cima i sette giorni con la spunta, che un tocco cambia per quella settimana
+  sola; senza un tocco un giorno è di riposo se è un giorno «no» di un piano in corso. Niente ore: il tempo di un giorno si dice
+  a parole, nella casella.
+
+> **[v4.549] (2026-11-13)** **Via gli orari** (Luca: *«Togliamo la gestione degli orari [...] Stile di vita e orari è una copia di
+> riorganizza settimana: non ha più senso di esistere»*). «Stile di vita e orari» (`/orari`), il passo 2 di «Sistema la
+> settimana» (`/settimana`, che ora porta al foglio) e il passo «Quando puoi allenarti» dell'ingresso non ci sono più. Un giorno
+> è sì o no: lo decide un tocco in «Riorganizza la settimana» per quella settimana (`POST /planned/ripianifica/giorno`), poi i
+> giorni «no» dei piani; lo scheletro del piano sta sui soli giorni «no». Il foglio non ha più le ore sotto i giorni né il loro
+> pannello; la carta del piano nuovo mostra i giorni senza ore e porta al foglio; la carta «Sistema la settimana» della Home
+> porta al foglio, e senza le sedute di un piano non c'è; «Applica» sistema la settimana che la carta chiede. Sostituisce, dove
+> parlano degli orari, il [v4.300], il [v4.301], il [v4.302], il [v4.314], il [v4.318], il [v4.321], il [v4.331], il [v4.337] e il
+> [v4.350]. `docs/DECISIONI.md`, 2026-11-13 (25).
 
 > **[v4.305] (2026-10-30)** **«Ripianifica la settimana».** Sulla home, fra le colonne della settimana e la gara, il comando
 > «Ripianifica la settimana» apre in Attività programmate un foglio con una casella: si scrive perché e come («Sabato sono via
@@ -4746,9 +4758,9 @@ tool, riceve risultati calcolati dal backend e sintetizza la risposta.
 
 Ogni turno assembla, nell'ordine: (1) system prompt fisso (App. E); (2) profilo
 sintetico dell'atleta (età, obiettivi, FC max — mai nome, email o ID; il nome è uscito dal prompt
-il 20/09, **[v4.6]**) e **quando può allenarsi e quando lavora** (la pagina «Stile di vita e orari»,
-questa settimana e la prossima a fasce di due ore, `LifestyleHours`, **[v4.86]**; dal 29/10 i sette giorni, con i minuti, i
-momenti (fino al 02/11, **[v4.350]**) e la disciplina preferita, **[v4.300]**; e **sei mesi mese per mese, per ogni disciplina, con infortuni e record del periodo**, `SixMonths`, contati una volta ogni sei ore, **[v4.86]**, 2026-10-03 (39), con le medie mensili di passo, frequenza, cadenza, potenza e il dislivello di ogni disciplina e **il primo allenamento registrato di ognuna**, **[v4.90]**, 2026-10-04 (3); e **gli ultimi quattro allenamenti con una frequenza, una cadenza, una potenza o un dislivello**, una riga ciascuno con tutte le cifre, **[v4.91]**, 2026-10-04 (4)); (3) sezione
+il 20/09, **[v4.6]**) e **i giorni in cui non si allena** (`DaysOff`: questa settimana e la prossima, i giorni «no» dei piani e
+quelli toccati in «Riorganizza la settimana», senza ore, **[v4.549]**; fino al 13/11 era `LifestyleHours`, la pagina «Stile di vita
+e orari» a fasce di due ore, **[v4.86]**, poi i sette giorni con i minuti e la disciplina preferita, **[v4.300]**); e **sei mesi mese per mese, per ogni disciplina, con infortuni e record del periodo**, `SixMonths`, contati una volta ogni sei ore, **[v4.86]**, 2026-10-03 (39), con le medie mensili di passo, frequenza, cadenza, potenza e il dislivello di ogni disciplina e **il primo allenamento registrato di ognuna**, **[v4.90]**, 2026-10-04 (3); e **gli ultimi quattro allenamenti con una frequenza, una cadenza, una potenza o un dislivello**, una riga ciascuno con tutte le cifre, **[v4.91]**, 2026-10-04 (4)); (3) sezione
 "Memoria dell'atleta": le abitudini contate dal server (fino a 20, senza data) e tutte le note aperte,
 con la data e i giorni contati in Java (`AthleteNotes`, fino a 30 e il conto di quelle oltre); (4)
 cronologia recente (ultime 10 coppie); (5) messaggio utente corrente. Budget: input troncato a

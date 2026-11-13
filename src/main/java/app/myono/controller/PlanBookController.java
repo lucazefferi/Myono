@@ -80,8 +80,8 @@ public class PlanBookController {
     /** Le schede che mancano a un piano con la palestra (02/11): le scrive il builder, fuori dalla transazione del piano. */
     private final app.myono.service.GymBuilder gymBuilder;
 
-    /** I giorni degli orari di questa settimana, nella carta del piano appena nato da questa settimana (04/11). */
-    private final app.myono.service.WeekAvailabilityService orari;
+    /** I giorni di questa settimana, nella carta del piano appena nato da questa settimana (04/11; senza le ore dal 13/11). */
+    private final app.myono.service.WeekAvailabilityService weekDays;
     /** Il riquadro di «Nuovo piano» (05/11), letto una volta alla creazione; null nelle prove che non lo guardano. */
     private final app.myono.service.PlanNoteReader noteReader;
     /**
@@ -108,9 +108,9 @@ public class PlanBookController {
             CurrentUserProvider currentUser, CurrentAthlete athlete,
             app.myono.util.RateLimiter rateLimiter, long eventsPerHour,
             app.myono.service.OnboardingService onboarding, app.myono.service.GymBuilder gymBuilder,
-            app.myono.service.WeekAvailabilityService orari) {
+            app.myono.service.WeekAvailabilityService weekDays) {
         this(book, programme, events, planned, currentUser, athlete, rateLimiter, eventsPerHour, onboarding, gymBuilder,
-                orari, null);
+                weekDays, null);
     }
 
     /** Senza la proposta: il modulo crea subito, come prima del 06/11 (le prove che non la guardano). */
@@ -119,9 +119,9 @@ public class PlanBookController {
             CurrentUserProvider currentUser, CurrentAthlete athlete,
             app.myono.util.RateLimiter rateLimiter, long eventsPerHour,
             app.myono.service.OnboardingService onboarding, app.myono.service.GymBuilder gymBuilder,
-            app.myono.service.WeekAvailabilityService orari, app.myono.service.PlanNoteReader noteReader) {
+            app.myono.service.WeekAvailabilityService weekDays, app.myono.service.PlanNoteReader noteReader) {
         this(book, programme, events, planned, currentUser, athlete, rateLimiter, eventsPerHour, onboarding, gymBuilder,
-                orari, noteReader, null);
+                weekDays, noteReader, null);
     }
 
     @org.springframework.beans.factory.annotation.Autowired
@@ -131,11 +131,11 @@ public class PlanBookController {
             app.myono.util.RateLimiter rateLimiter,
             @Value("${app.ratelimit.events-per-hour:30}") long eventsPerHour,
             app.myono.service.OnboardingService onboarding, app.myono.service.GymBuilder gymBuilder,
-            app.myono.service.WeekAvailabilityService orari, app.myono.service.PlanNoteReader noteReader,
+            app.myono.service.WeekAvailabilityService weekDays, app.myono.service.PlanNoteReader noteReader,
             app.myono.service.PlanProposals proposals) {
         this.proposals = proposals;
         this.noteReader = noteReader;
-        this.orari = orari;
+        this.weekDays = weekDays;
         this.onboarding = onboarding;
         this.gymBuilder = gymBuilder;
         this.book = book;
@@ -554,11 +554,11 @@ public class PlanBookController {
             return "forward:/piani/" + planId + "/schede";
         }
         model.addAttribute("plan", card.get());
-        // Il piano appena nato da questa settimana: i giorni degli orari di questa settimana nella carta grande, da oggi.
+        // Il piano appena nato da questa settimana: i giorni di questa settimana nella carta grande, da oggi.
         if (Boolean.TRUE.equals(model.getAttribute("planAdapts")) && Boolean.TRUE.equals(model.getAttribute("planThisWeek"))) {
             java.time.LocalDate today = athlete.now().today();
             java.time.LocalDate monday = today.with(java.time.DayOfWeek.MONDAY);
-            model.addAttribute("adaptsWeek", orari.week(userId, monday));
+            model.addAttribute("adaptsWeek", weekDays.week(userId, monday));
             model.addAttribute("adaptsMonday", monday);
             model.addAttribute("adaptsToday", today);
         }
