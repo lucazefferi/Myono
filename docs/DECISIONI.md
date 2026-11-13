@@ -47529,6 +47529,8 @@ ha: il modulo lo saltava, come diceva il suo commento («resta il filo senza alo
 buco scritto, ed era il telefono di tutti quelli con un iPhone. Ora l'alone è l'ombra della tela (`shadowBlur`, che c'è in ogni
 browser), con il colore di ogni pezzo dell'arco: l'arco si disegna fuori dalla tela e ne resta l'ombra, una tela per passata, e le
 passate si sommano come prima. Il banco ora disegna quello che disegna il telefono (`GalassiaTest.theHaloWorksOnSafari`).
+Poi, sulle catture, a metà (Luca: *«Troppo forte l'alone, dimezzalo almeno al 50%»*, *«Solo anello»*): ogni passata dell'anello
+si somma al 50%; i pallini e il riquadro restano come sono.
 
 **E il testo di «Myono dice» è bianco pieno** (Luca, stesso giorno: *«Myono dice il testo deve essere bianco»*). Era `--ink`,
 #f4f4fa, che sul fondo scuro del riquadro tirava all'azzurro; ora il testo, «Leggi tutto» e i collegamenti sono `#fff`, l'ora il
