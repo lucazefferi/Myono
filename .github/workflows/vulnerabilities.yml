@@ -1,0 +1,58 @@
+# Il controllo delle vulnerabilità delle librerie (Dependency-Check), ogni notte e a mano: la logica di Fedelix, copiata
+# il 13/11 (Luca: «copia la logica ci di fedelix [...] ovviamente per il momento vale solo per main»). Aggiorna una volta
+# il database NVD e lo salva subito, anche se poi il controllo trova una vulnerabilità; poi controlla main. Le corse
+# notturne appartengono a main, il ramo principale, quindi la copia salvata la vedono tutte le PR, che la riprendono
+# senza scaricare niente (ci.yml, lavoro Dependency-Check). In Fedelix controlla anche develop, che qui non c'è.
+# Rosso se una libreria già in produzione ha una CVE con punteggio 7 o più (failBuildOnCVSS nel pom), anche senza PR.
+# A mano: GitHub → Actions → «Vulnerabilità» → «Run workflow» (da main). Parte da solo solo quando questo file è su main.
+name: Vulnerabilità
+
+on:
+  schedule:
+    - cron: "17 2 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  dependency-check:
+    name: Dependency-Check (main)
+    runs-on: ubuntu-24.04
+    # Più delle PR: la prima volta, senza copia, il database NVD si scarica tutto.
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          ref: main
+          persist-credentials: false
+
+      - name: Set up JDK 21
+        uses: actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961 # v5
+        with:
+          java-version: "21"
+          distribution: temurin
+
+      - uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.m2/repository/org/owasp/dependency-check-data
+          key: dependency-check-nvd-${{ github.run_id }}
+          restore-keys: dependency-check-nvd-
+
+      - name: Aggiorna il database NVD
+        id: update
+        env:
+          NVD_API_KEY: ${{ secrets.NVD_API_KEY }}
+        run: |
+          test -n "$NVD_API_KEY" || { echo "::error::manca il segreto NVD_API_KEY fra quelli di Actions"; exit 1; }
+          mvn -B -C org.owasp:dependency-check-maven:update-only
+
+      # Salvata solo se l'aggiornamento è riuscito: mai una copia a metà.
+      - if: steps.update.outcome == 'success'
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.m2/repository/org/owasp/dependency-check-data
+          key: dependency-check-nvd-${{ github.run_id }}
+
+      - name: Controllo di main
+        run: mvn -B -C org.owasp:dependency-check-maven:check -DautoUpdate=false

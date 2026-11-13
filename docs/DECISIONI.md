@@ -1037,6 +1037,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-11-13 (18) — SpotBugs, la sicurezza e i formati: i rimandi con Spring Security, le espressioni regolari con un limite, la sessione serializzabile, gli a capo voluti
 - 2026-11-13 (19) — SpotBugs, le ultime 12 da correggere: i setter dei moduli copiano, il vettore delle note pure; 23 restano, da approvare come eccezioni
 - 2026-11-13 (20) — SpotBugs a zero e bloccante: 22 eccezioni approvate, una per campo o per metodo
+- 2026-11-13 (21) — La CI di Fedelix per intero, per main: Dependency-Check solo quando cambia il pom, il giro notturno del database NVD, la guida
 
 ### Dalla specifica (agosto): le deviazioni e le decisioni di allora
 
@@ -48354,3 +48355,35 @@ segnalazioni, una per eccezione, e ha piantato un null: `BUILD FAILURE`. Prese l
 un'eccezione approvata prima, 22 eccezioni qui, e il resto, cioè più di 570, corretto nel codice, con due difetti veri
 trovati per strada (gli obiettivi dell'alimentazione e la chat che si vedeva vuota) e uno evitato dalla revisione (la
 cronologia che non si sarebbe caricata).
+
+## 2026-11-13 (21) — La CI di Fedelix per intero, per main: Dependency-Check solo quando cambia il pom, il giro notturno del database NVD, la guida
+
+Il 13/11 (3) la CI aveva preso da Fedelix i controlli; la sera Luca ha mandato la CI di Fedelix com'è oggi, presa da
+`develop`, con il giro notturno: *«copia la logica ci di fedelix, in allegato c'è tutto il necessario per noi ovviamente
+per il momento vale solo per main»*. La mattina, alla domanda su un lavoro che tenesse calda la copia del database NVD,
+aveva detto *«No, per ora no»*, perché la CI doveva partire solo sulle PR verso `main`: il giro notturno è la sua scelta
+nuova, ed è il pezzo che lo rende possibile senza far partire la CI altrove.
+
+**Cosa cambia.**
+- **Dependency-Check nelle PR parte solo se la PR cambia il `pom.xml`** (o `.mvn/`, se un giorno ci sarà): altrimenti il
+  lavoro resta verde e dice «controllo saltato». Se il confronto con `main` fallisce, il passo fallisce: mai un controllo
+  saltato per errore.
+- **Il database NVD lo aggiorna e lo salva solo il giro notturno** (`.github/workflows/vulnerabilities.yml`, alle 2:17
+  UTC, e a mano): una corsa che gira su `main`, il ramo principale, è l'unica la cui cache vedono tutte le PR. Le PR la
+  riprendono (`actions/cache/restore`) e controllano con `-DautoUpdate=false`: non scaricano niente, e un guasto di NVD
+  non le ferma. Prima ogni PR nuova riscaricava il database, da 4 a 7 minuti.
+- **Il giro notturno controlla `main`**, cioè le librerie in produzione: rosso se una ha una CVE da 7 in su, anche senza
+  PR aperte. In Fedelix controlla anche `develop`, che qui non c'è.
+- **Il `.dockerignore`** prende da Fedelix i file dei segreti in qualunque cartella, `src/` compresa, e `.claude`: oggi
+  nessun file dell'app ha quelle estensioni (cercato), e il contesto della build è stato letto dopo, con tutti i file di
+  `src/` dentro e `.claude`, `.git` e `docs` fuori.
+- **La guida** è `docs/ci.md`, la stessa di Fedelix adattata: solo `main`, TimescaleDB, `mvn`, il quarto lavoro delle
+  prove dell'app mobile.
+
+**Deliberatamente non preso da Fedelix**: il `Dockerfile` (il nostro ha gli strati e un utente fisso, ed è quello che
+Railway costruisce), il `dependabot.yml` (le PR di Fedelix vanno verso `develop`; le nostre verso `main`, raggruppate, e
+con npm e Gradle dell'app), le versioni delle Action (le nostre sono fissate per commit e le aggiorna Dependabot), i file
+delle eccezioni (sono di Fedelix), il pom (i tre plugin ci sono già, uguali, e SpotBugs blocca come lì dal 13/11 (20)).
+
+**Non provato qui**: i workflow non girano finché il conto di GitHub Actions non è sistemato, e il giro notturno parte da
+solo solo da quando il file è su `main`. Sono letti come YAML validi; la prima corsa vera si guarda.

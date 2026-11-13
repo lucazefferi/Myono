@@ -65,6 +65,12 @@ Due cose non stanno qui, perché sono istruzioni per chi lavora e non documenti 
 | [`telefono-disegnato/`](lavoro/telefono-disegnato/README.md) | il telefono disegnato e animato dell'apertura della landing, copiato il 07/11 in una pagina che si apre da sola, per riusarlo: la landing nuova (iPhone con le schermate vere), sul ramo dell'08/11, non lo ha più | si toglie se non serve più; dall'08/11 è l'unica copia fuori da `main` |
 | [`mock-mobile/`](lavoro/mock-mobile/README.md) | la proposta del 25/09 per un'applicazione più da telefono: le regole del disegno, cosa si tiene e cosa si cambia, e le schermate di tutte le pagine ([`SCHERMATE.md`](lavoro/mock-mobile/SCHERMATE.md)) e il piano di lavoro per portarle nel codice ([`PIANO.md`](lavoro/mock-mobile/PIANO.md)); dal 23/10 anche «Scegli la scheda», il modo di iniziare un allenamento ([`inizia/`](lavoro/mock-mobile/inizia/README.md)). Non è codice: è il mock della §23 di `DA-FARE.md` | quando la proposta cambia; quando una pagina passa nel codice, la sua riga di `SCHERMATE.md` lo dice |
 
+**La CI** — `docs/`, viva
+
+| File | Cosa c'è |
+|---|---|
+| [`ci.md`](ci.md) | come funziona la CI, presa da Fedelix il 13/11 e adattata a `main` solo: quando parte, i quattro lavori passo per passo, il giro notturno del database delle vulnerabilità, un esempio con Trivy, dove è scritto cosa, i segreti, i costi, cosa fare con un pallino rosso. Si aggiorna nel commit che cambia un workflow, il pom della CI o un file delle eccezioni |
+
 **Le decisioni** — registro
 
 | File | Cosa c'è |

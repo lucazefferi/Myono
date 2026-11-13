@@ -1820,6 +1820,8 @@ touch.
 
 ### 6.4b La CI e il merge su `main`
 
+La guida passo per passo è [`docs/ci.md`](docs/ci.md), presa da Fedelix il 13/11; qui le regole di chi gestisce.
+
 **Dal 2026-11-12, come in Fedelix** (Luca: *«la CI parte quando c'è una PR verso main e solo se è verde si mergia,
 altrimenti no o si chiede il permesso»*; DECISIONI 2026-11-12 (6)). Per ora c'è solo `main`; un ramo `develop` con
 un ambiente di test arriverà dopo (`docs/lavoro/DA-FARE.md` §91).
@@ -1840,6 +1842,10 @@ un ambiente di test arriverà dopo (`docs/lavoro/DA-FARE.md` §91).
   rosso), `.gitleaksignore` (un falso allarme per riga, nella forma `commit:file:regola:riga`), `spotbugs-exclude.xml`.
   Per Dependency-Check un file non c'è ancora, come in Fedelix: al primo falso allarme si aggiunge
   `dependency-check-suppressions.xml` con la stessa regola, e la riga `suppressionFile` nel pom.
+- **Dependency-Check solo quando la PR cambia il `pom.xml`, e ogni notte** (dal 13/11, come in Fedelix): il giro
+  notturno `vulnerabilities.yml` (2:17 UTC, o a mano da Actions → «Vulnerabilità» → «Run workflow») aggiorna il
+  database NVD, lo salva e controlla `main`; le PR riprendono la sua copia. Un giro notturno rosso vuol dire una
+  vulnerabilità da 7 in su in una libreria già in produzione: si legge il log, e si aggiorna la libreria con una PR.
 - **Il segreto `NVD_API_KEY`, in due posti**: Settings → Secrets and variables → **Actions** e → **Dependabot**, perché
   le PR di Dependabot vedono solo i secondi (tutti e due aggiunti da Luca il 13/11). È la chiave del database NVD per
   Dependency-Check; senza, il lavoro si ferma al primo passo con «manca il segreto NVD_API_KEY».
