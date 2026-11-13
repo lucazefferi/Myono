@@ -672,7 +672,11 @@ public class WorkoutExerciseLog {
         return note;
     }
 
+    /**
+     * Le serie, in sola lettura: la lista è mappata con {@code orphanRemoval}, e una riga tolta da fuori sarebbe una riga
+     * cancellata al commit. La cambiano solo i metodi di questa classe ({@code AChildListIsReadOnlyOutsideItsEntityTest}).
+     */
     public List<WorkoutSetLog> getSets() {
-        return sets;
+        return java.util.Collections.unmodifiableList(sets);
     }
 }

@@ -1029,6 +1029,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-11-13 (9) — SpotBugs, il resto della sicurezza: sei corrette e un rimando rinforzato; le altre false, lasciate com'erano
 - 2026-11-13 (10) — SpotBugs, i record condivisi: chi esce dalla richiesta tiene una copia delle sue collezioni
 - 2026-11-13 (12) — SpotBugs, i null: le risposte del modello lette in un posto solo, e niente più NullPointerException presi
+- 2026-11-13 (13) — SpotBugs, le entità: le liste figlie si leggono da fuori, ma le cambia solo l'entità
 
 ### Dalla specifica (agosto): le deviazioni e le decisioni di allora
 
@@ -48033,3 +48034,43 @@ le prove lo tengono fermo. Il rapporto va da 522 a 461: le 44 e i due `catch`, e
 loro righe. **Revisione indipendente**: nessun difetto; ha provato `SecondCheck` vero con una risposta vuota (stesso
 esito di prima, la spesa registrata, nel log solo il nome dell'eccezione) e otto proposte del dolore salvate rotte, tutte
 rifiutate come prima.
+
+## 2026-11-13 (13) — SpotBugs, le entità: le liste figlie si leggono da fuori, ma le cambia solo l'entità
+
+Il quinto lotto di SpotBugs: le entità e i record che tengono un nostro oggetto, 15 segnalazioni. Luca, sulle altre:
+*«Correggile se vale la pena correggerle e non portano rischi di sicurezza o performance altrimenti lasciarle così»*.
+
+**Corrette, 8: le liste figlie delle entità.** Gli esercizi e i blocchi di una scheda (`TrainingPlan`), le serie di un
+blocco e di un esercizio (`TrainingPlanBlock`, `TrainingPlanExercise`), le ripetizioni di un blocco fatto
+(`WorkoutBlockLog`), le serie di un esercizio fatto (`WorkoutExerciseLog`), gli esercizi e i blocchi di una seduta
+(`WorkoutSession`). Il getter dava la lista vera, e la lista è mappata con `orphanRemoval`: una riga tolta da fuori,
+anche per sbaglio, per ordinare o filtrare, è una riga cancellata dal database al commit. Ora il getter dà
+`Collections.unmodifiableList(...)`, una vista: si legge come prima, e una scrittura solleva un'eccezione invece di
+cancellare. Le liste le cambiano solo i metodi dell'entità (`reorderExercises`, `update`, `shapeSetsLike` e gli altri),
+che usano il campo.
+
+**Perché non c'è rischio.** Hibernate legge e scrive i campi, non i getter (le annotazioni sono sui campi), quindi la
+vista non tocca il caricamento pigro né il controllo delle modifiche, e la vista su una lista non ancora caricata non la
+carica. Nessun `Hibernate.initialize` riceve una di queste liste. Prima di cambiare, cercato chi scrive attraverso il
+getter, anche passando da una variabile o da `Collections.sort`: nessuno, nel codice e nelle prove (quelli che lo fanno
+sono i moduli, `PlanBlocksForm` e compagni, che non sono entità). Il costo è un oggetto piccolo per chiamata.
+
+**Lasciate com'erano, 7, false.** `getSession()` di `WorkoutBlockLog` e `WorkoutExerciseLog` è il genitore
+dell'associazione: un'entità che dà il suo genitore è quello che deve fare, e copiarlo non avrebbe senso. Lo stesso per
+`WorkoutFromPhoto.Found.activity`, un'entità dentro un record (due segnalazioni). `ScannedBlocks.form` (due) è il modulo
+letto dalla foto, che nasce e muore nella stessa richiesta e non è condiviso (la regola dei record del 13/11 (10)); nel
+flash va il modulo, non il record. `ManualActivityService.OFFERED` è già `Collections.unmodifiableSet`: SpotBugs non lo
+vede perché il campo lo riempie un metodo.
+
+**Deliberatamente non fatto.** Nessuna eccezione nel filtro per le 7: restano nel rapporto, come i falsi dei lotti di
+prima, finché Luca non decide come SpotBugs diventa bloccante.
+
+**Prova.** `AChildListIsReadOnlyOutsideItsEntityTest`: ogni campo `@OneToMany(orphanRemoval = true)` del pacchetto
+`model`, trovato per riflessione e non scritto a mano, ha un getter che dà una lista che non si cambia (`add` e `clear`
+sollevano), sull'entità vuota; e le liste trovate sono almeno le 8 di oggi, perché una ricerca che non trova niente
+passerebbe. Rossa su tutte e 8 senza la vista. Il rapporto va da 461 a 453.
+
+**Revisione indipendente**: nessun difetto. Ha cercato le scritture attraverso il getter anche per variabile, metodo
+di aiuto, `Collections.swap` e iteratore (tutte sui moduli o su copie), l'identità della lista, Jackson e le copie di
+proprietà, e l'accesso per campo in tutte e 6. Il suo suggerimento, preso: la prova trovava le liste da un elenco a
+mano, e una lista figlia nuova non sarebbe stata coperta.

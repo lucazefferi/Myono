@@ -365,8 +365,12 @@ public class TrainingPlanExercise {
         return notes;
     }
 
+    /**
+     * Le serie, in sola lettura: la lista è mappata con {@code orphanRemoval}, e una riga tolta da fuori sarebbe una riga
+     * cancellata al commit. La cambiano solo i metodi di questa classe ({@code AChildListIsReadOnlyOutsideItsEntityTest}).
+     */
     public List<TrainingPlanSet> getSets() {
-        return sets;
+        return java.util.Collections.unmodifiableList(sets);
     }
 
     /** The increment the coach will suggest next run, or null when no increase is due. */
