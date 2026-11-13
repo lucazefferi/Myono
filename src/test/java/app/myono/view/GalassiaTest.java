@@ -97,7 +97,7 @@ class GalassiaTest {
     @DisplayName("il selettore offre i due stili, segna quello in uso e lo dice chiuso con il suo pallino")
     void theSelectorOffersBoth() throws Exception {
         String page = page(LookStyle.GALASSIA);
-        Matcher selector = Pattern.compile("(?s)<details class=\"appearance appearance-style\">.*?</details>").matcher(page);
+        Matcher selector = Pattern.compile("(?s)<details class=\"appearance appearance-style\"[^>]*>.*?</details>").matcher(page);
         assertThat(selector.find()).as("il selettore dello stile, accanto a quello della tavolozza").isTrue();
         String html = selector.group();
 
@@ -109,6 +109,9 @@ class GalassiaTest {
         assertThat(html).containsPattern("value=\"galassia\"[^>]*class=\"style-choice is-current\"[^>]*aria-current=\"true\"");
         assertThat(html).doesNotContainPattern("value=\"bento\"[^>]*aria-current");
         assertThat(html).as("lo stesso modulo della tavolozza, verso /appearance").contains("action=\"/appearance\"");
+        // I due pannelli stanno nello stesso punto: con lo stesso nome si aprono uno alla volta (revisione del 13/11).
+        assertThat(page).contains("<details class=\"appearance\" name=\"appearance\">")
+                .contains("<details class=\"appearance appearance-style\" name=\"appearance\">");
     }
 
     @Test

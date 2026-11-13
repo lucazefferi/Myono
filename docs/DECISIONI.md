@@ -47455,6 +47455,17 @@ il foglio tranne le regole di Galassia, e il pallino di Galassia nel selettore (
 - **La misura su un Android vero** non c'è ancora: il disegno della tela costa una volta, all'arrivo della Home, e nessuna
   regola ridisegna a ogni fotogramma; si guarda sul telefono dopo il rilascio.
 
+**La revisione indipendente** (la PR #85) non ha trovato niente di grave - il CSRF del salvataggio in sottofondo, l'enum
+prima del database e prima della pagina, il ritorno con `safeReturnPath`, la migrazione su una tabella piena - e tre difetti
+piccoli, corretti: in Galassia, a consiglio aperto, l'anello del microfono che ascolta restava scuro su scuro; i due pannelli
+della testata si aprivano uno sopra l'altro (ora `name="appearance"` sui due `<details>`: uno alla volta); cambiando tavolozza
+in Galassia l'alone spariva per due secondi e mezzo e l'arco si ridisegnava da capo (ora la tela ridisegnata si accende
+subito, `is-relit`). Con loro i resti: la pastiglia del check-up sotto i 380 punti, la pillola della tavolozza sotto i 380, i
+commenti che dicevano «due controlli» e «pastiglia da 32», il colore al passaggio sulle righe dello stile, i quattro punti
+che a consiglio aperto mancavano fra il riquadro e la casella, e il contenitore di «Salva» (non un bottone), con il raggio dei
+suoi bottoni più i quattro punti che li separano dal bordo. Riprovato sul banco: i pannelli si aprono uno alla volta, l'alone
+resta acceso al cambio di tavolozza, nessun errore di script.
+
 **Prove.** `GalassiaTest` (lo stile scritto nel tag dal profilo, il selettore con le due scelte, il controller che salva solo
 quello che riceve, il blocco del foglio sotto `data-style`), `NoGlowTest` (Galassia fuori dalla guardia, Bento dentro),
 `ReadinessRingDrawsAndBeatsTest` (era `ReadinessSparkTest`: il disegno e il battito restano, le scintille no),
