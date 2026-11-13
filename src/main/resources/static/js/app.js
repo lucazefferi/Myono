@@ -11066,7 +11066,7 @@ document.addEventListener('toggle', function (event) {
 
   var GIRO = 389.6;          // la circonferenza dell'arco nel frammento (stroke-dasharray, raggio 62)
   var RAGGIO = 62 / 140;     // il raggio sul lato del disegno (viewBox 140)
-  var FUORI = 0.3;           // .gauge-lit sporge del 30% per lato: lo spazio dell'alone
+  var FUORI = 0.45;          // .gauge-lit sporge del 45% per lato: lo spazio dell'alone (30% fino al 13/11, con l'alone piu' corto)
   var PEZZI = 240;           // l'arco in pezzi, ognuno con il suo colore e il suo spessore
 
   function rgb(colore) {
@@ -11122,26 +11122,30 @@ document.addEventListener('toggle', function (event) {
     c.scale(dpr, dpr);
     var centro = misura / 2, r = lato * RAGGIO;
 
-    // L'alone: lo stesso arco, piu' largo, sfocato tre volte su una tela a parte. Senza `filter` sulla tela (un WebKit di
+    // L'alone: lo stesso arco, piu' largo, sfocato tre volte su una tela a parte. Piu' spesso e piu' largo dal 13/11 (Luca, dopo
+    // il rilascio: «Anello, condizioni, più spessore e più glow», e poi «più luminoso con più alone»): la sorgente da 5 a 9, le
+    // sfocature da 26/12/4 a 48/24/10, piene, e la piu' larga passata due volte. Senza `filter` sulla tela (un WebKit di
     // prima di iOS 18) resta il filo senza alone, che e' comunque l'anello.
     if ('filter' in c) {
       var luce = document.createElement('canvas');
       luce.width = luce.height = tela.width;
       var l = luce.getContext('2d');
       l.scale(dpr, dpr);
-      arco(l, centro, centro, r, valore, da, a, 5 * k);
-      [[26, 0.75], [12, 0.9], [4, 1]].forEach(function (passo) {
+      arco(l, centro, centro, r, valore, da, a, 9 * k);
+      [[48, 1], [48, 1], [24, 1], [10, 1]].forEach(function (passo) {
         c.save();
         c.setTransform(1, 0, 0, 1, 0, 0);
         c.filter = 'blur(' + (passo[0] * k * dpr) + 'px)';
         c.globalAlpha = passo[1];
+        // Le passate si sommano (13/11, «più glow»): l'alone si accende dove si sovrappone invece di velarsi.
+        c.globalCompositeOperation = 'lighter';
         c.drawImage(luce, 0, 0);
         c.restore();
       });
     }
-    // Il filo, e dentro il filo bianco dove la luce e' piena.
-    arco(c, centro, centro, r, valore, da, a, 2.4 * k);
-    arco(c, centro, centro, r, valore, da, a, 0.9 * k, [255, 255, 255]);
+    // Il filo, e dentro il filo bianco dove la luce e' piena (da 2,4 e 0,9 a 4 e 1,4 il 13/11).
+    arco(c, centro, centro, r, valore, da, a, 4 * k);
+    arco(c, centro, centro, r, valore, da, a, 1.4 * k, [255, 255, 255]);
 
     anello.insertBefore(tela, anello.firstChild);
     // Ridisegnata dal selettore, la tela si accende subito, senza rifare il disegno dell'arco (app.css, is-relit).

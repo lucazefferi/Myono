@@ -20090,8 +20090,9 @@ a.workout-load { display: flex; align-items: center; justify-content: center; ga
 /* L'anello, un pelo piu' stretto (12/11, «restringi un pelo l'anello»): 146 e non 156. */
 :root[data-style="galassia"] .gauge-hero { width: min(146px, 41vw); height: min(146px, 41vw); }
 /* Il filo: sottile, sul solco spento. La luce, gli estremi che si assottigliano e la foschia sono della tela. */
-:root[data-style="galassia"] .gauge-hero .gauge-track { stroke-width: 3; stroke: color-mix(in srgb, var(--ink) 6%, transparent); }
-:root[data-style="galassia"] .gauge-hero .gauge-arc { stroke-width: 3.5; }
+/* Piu' spesso dal 13/11 (Luca: «più spessore e più glow»): da 3 e 3,5 a 5 e 5,5, come il filo della tela. */
+:root[data-style="galassia"] .gauge-hero .gauge-track { stroke-width: 5; stroke: color-mix(in srgb, var(--ink) 6%, transparent); }
+:root[data-style="galassia"] .gauge-hero .gauge-arc { stroke-width: 5.5; }
 /* La foschia al centro, come nel mock: un velo scuro con un soffio dei due colori. Ferma, un fondo e non un'ombra. */
 :root[data-style="galassia"] .gauge-hero::before {
   content: "";
@@ -20101,7 +20102,8 @@ a.workout-load { display: flex; align-items: center; justify-content: center; ga
   background: radial-gradient(circle, color-mix(in srgb, var(--accent) 14%, transparent) 0, rgb(10 12 22 / .35) 70%, transparent 100%);
   pointer-events: none;
 }
-.gauge-lit { position: absolute; left: -30%; top: -30%; width: 160%; height: 160%; pointer-events: none; }
+/* Il 45% per lato e' lo spazio dell'alone (FUORI in app.js): i due numeri vanno insieme. */
+.gauge-lit { position: absolute; left: -45%; top: -45%; width: 190%; height: 190%; pointer-events: none; }
 /* Accesa la tela, l'arco del disegno lascia il posto: a riposo non si vede piu' (lo stato scritto qui e' quello finito). */
 :root[data-style="galassia"] .gauge-hero.is-lit .gauge-arc { opacity: 0; }
 /* Un anello a vuoto non si accende: lo script non disegna la tela, e il solco resta un filo. */
