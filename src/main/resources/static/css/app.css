@@ -20140,7 +20140,8 @@ a.workout-load { display: flex; align-items: center; justify-content: center; ga
     radial-gradient(70% 110% at 0% 100%, color-mix(in srgb, var(--accent-2) 30%, transparent), transparent 62%) padding-box,
     linear-gradient(160deg, color-mix(in srgb, var(--surface-2) 92%, transparent), color-mix(in srgb, var(--bg) 96%, transparent)) padding-box,
     linear-gradient(to top right, var(--accent-2), var(--accent)) border-box;
-  color: var(--ink);
+  /* Bianco pieno, non --ink (#f4f4fa, che tira all'azzurro): Luca, 13/11, «Myono dice il testo deve essere bianco». */
+  color: #fff;
   box-shadow:
     -8px 8px 22px -10px color-mix(in srgb, var(--accent-2) 55%, transparent),
     8px -8px 22px -10px color-mix(in srgb, var(--accent) 55%, transparent),
@@ -20148,8 +20149,8 @@ a.workout-load { display: flex; align-items: center; justify-content: center; ga
 }
 :root[data-style="galassia"] .ai-feedback-box .advice-more > summary,
 :root[data-style="galassia"] .ai-feedback-box .advice-more > summary:hover,
-:root[data-style="galassia"] .ai-feedback-box a { color: var(--ink); }
-:root[data-style="galassia"] .ai-feedback-box .box-advice-when { color: color-mix(in srgb, var(--ink) 62%, transparent); }
+:root[data-style="galassia"] .ai-feedback-box a { color: #fff; }
+:root[data-style="galassia"] .ai-feedback-box .box-advice-when { color: rgb(255 255 255 / .62); }
 /* Aperto il consiglio, in Bento la riga per rispondere entra nel riquadro pieno; qui il riquadro resta intero, con il suo bordo, e
    la riga resta sotto com'e' da chiuso. */
 :root[data-style="galassia"] .box-comment.is-advice-open .ai-feedback-box {
