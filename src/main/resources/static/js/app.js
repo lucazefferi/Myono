@@ -11086,6 +11086,9 @@ document.addEventListener('toggle', function (event) {
   // L'arco a pezzi, dall'alto in senso orario fino al valore: colore dall'accento al dettaglio, spessore e opacita' che
   // seguono assottiglia(). `largo` e' lo spessore pieno, in punti del disegno.
   // `piu` allarga ogni pezzo di tanti punti, come lo spread di un box-shadow (13/11, l'alone dei pallini).
+  // Il colore piu' denso dal 13/11 (Luca: «un po' più alone, l'anello un po' più denso di colore»): l'opacita' del filo da
+  // 0,3-1 a 0,6-1 lungo l'arco, e il filo da 4 a 5 punti. L'alone parte dal filo, quindi cresce con lui, con i numeri dei pallini.
+  var FILO = 5;
   function arco(c, cx, cy, r, valore, da, a, largo, colore, piu) {
     var inizio = -Math.PI / 2, giro = valore * 2 * Math.PI;
     c.lineCap = 'round';
@@ -11094,7 +11097,7 @@ document.addEventListener('toggle', function (event) {
       var col = colore || [0, 1, 2].map(function (k) { return Math.round(da[k] + (a[k] - da[k]) * tm); });
       c.beginPath();
       c.arc(cx, cy, r, inizio + t0 * giro, inizio + t1 * giro);
-      c.strokeStyle = 'rgba(' + col.join(',') + ',' + ((colore ? 0.6 : 0.3 + 0.7 * pieno) * (colore ? pieno : 1)) + ')';
+      c.strokeStyle = 'rgba(' + col.join(',') + ',' + ((colore ? 0.6 : 0.6 + 0.4 * pieno) * (colore ? pieno : 1)) + ')';
       c.lineWidth = largo * (0.18 + 0.82 * pieno) + (piu || 0);
       c.stroke();
     }
@@ -11220,7 +11223,7 @@ document.addEventListener('toggle', function (event) {
       var sorgente = document.createElement('canvas');
       sorgente.width = sorgente.height = punti;
       var l = sorgente.getContext('2d');
-      arco(l, centro, centro, r, valore, da, a, 4 * k, null, 2 * luce[1]);
+      arco(l, centro, centro, r, valore, da, a, FILO * k, null, 2 * luce[1]);
       var dati = l.getImageData(0, 0, punti, punti);
       sfoca(dati.data, punti, punti, luce[0] / 2);
       l.putImageData(dati, 0, 0);
@@ -11240,8 +11243,8 @@ document.addEventListener('toggle', function (event) {
     c.setTransform(1, 0, 0, 1, 0, 0);
     c.drawImage(alone, 0, 0);
     c.restore();
-    // Il filo, e dentro il filo bianco dove la luce e' piena (da 2,4 e 0,9 a 4 e 1,4 il 13/11).
-    arco(c, centro, centro, r, valore, da, a, 4 * k);
+    // Il filo, e dentro il filo bianco dove la luce e' piena (da 2,4 e 0,9 a 4 e 1,4 il 13/11, poi il filo a FILO).
+    arco(c, centro, centro, r, valore, da, a, FILO * k);
     arco(c, centro, centro, r, valore, da, a, 1.4 * k, [255, 255, 255]);
 
     anello.insertBefore(tela, anello.firstChild);

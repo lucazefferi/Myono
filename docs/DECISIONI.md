@@ -47542,6 +47542,9 @@ dei pallini: 16 punti allargata di 2 al 45%, sotto, e 6 punti all'85%, sopra. Du
 sua foto) a 12 punti dai lati dell'anello: lì l'alone si spegne nei 10 punti prima del bordo invece di finirci contro di
 netto (`sfuma()` in `app.js`), e ai lati è quindi un poco più corto di quello dei pallini. La luce di un filo sottile è più
 tenue di quella di un pallino pieno con lo stesso box-shadow: è lo stesso alone, su una forma più fine.
+Poi il filo più denso (Luca, sulle catture: *«Un po' più alone, l'anello un po' più denso di colore»*): l'opacità lungo
+l'arco da 0,3-1 a 0,6-1 e lo spessore da 4 a 5 punti (`FILO`). L'alone resta con i numeri dei pallini e cresce perché parte
+da un filo più pieno.
 
 **E il testo di «Myono dice» è bianco pieno** (Luca, stesso giorno: *«Myono dice il testo deve essere bianco»*). Era `--ink`,
 #f4f4fa, che sul fondo scuro del riquadro tirava all'azzurro; ora il testo, «Leggi tutto» e i collegamenti sono `#fff`, l'ora il
