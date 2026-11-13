@@ -3,9 +3,9 @@
 Uso: python3 -I spot.py <sorgente.mov> <uscita.mp4> [--scritte]
 
 Il girato (576x1024) si porta a 1080x1920, con un filo di definizione e i colori ripresi; il cartello vecchio («Hybrx»,
-dalla dissolvenza a 13,2 s in poi) si taglia. In fondo: dissolvenza al nero e il cartello di Myono con le parole del
-carosello, che entra da destra. Con --scritte, sopra al girato tornano le tre frasi dello spot, rifatte a 1080 in Jost:
-bianche, con le parole chiave nella sfumatura magenta-viola-ciano del marchio.
+dalla dissolvenza a 13,2 s in poi) si taglia. In fondo: dissolvenza al nero e il cartello di Myono, che entra da
+destra: la beta privata di 30 posti e l'invito al form del profilo. Con --scritte, sopra al girato tornano le tre
+frasi dello spot, rifatte a 1080 in Jost: bianche, con le parole chiave nella sfumatura magenta-viola-ciano del marchio.
 """
 import subprocess, sys
 from pathlib import Path
@@ -172,7 +172,7 @@ def frase(righe, dove, uscita):
 
 
 def cartello(uscita):
-    """L'ultima slide del carosello in un fotogramma: il logo e le sue tre righe, sul nero."""
+    """Il cartello finale in un fotogramma: il logo, l'occhiello con i posti e l'invito, sul nero."""
     tela = Image.new('RGBA', (1080, 1920), (0, 0, 0, 0))
     logo = Image.open(LOGO).convert('RGBA')
     w = 620
@@ -180,11 +180,10 @@ def cartello(uscita):
     y = 640
     tela.alpha_composite(logo, ((1080 - w) // 2, y))
     y += logo.height + 110
-    y = occhiello(tela, y, 'BETA PRIVATA LIMITATA (50 POSTI)', 36, 860, colore=MAGENTA, trattini=True) + 18
-    y = titolo(tela, y, 'Scrivi “BETA” nei commenti.', 80, largo=800) + 24
-    f = ImageFont.truetype(JOST.format(400), 52)
-    riga = 'Ti invieremo il link di accesso in DM.'
-    ImageDraw.Draw(tela).text(((1080 - f.getlength(riga)) / 2, y), riga, font=f, fill=CIANO + (255,))
+    y = occhiello(tela, y, 'BETA PRIVATA LIMITATA (30 POSTI)', 36, 860, colore=MAGENTA, trattini=True) + 18
+    # Dal 14/11 l'invito è il form del profilo e i posti sono 30 (Luca): «Scrivi BETA nei commenti» lasciava vedere a
+    # tutti quanti commenti c'erano, anche zero.
+    titolo(tela, y, 'Candidati dal link in bio.', 80, largo=920)
     tela.save(uscita)
 
 

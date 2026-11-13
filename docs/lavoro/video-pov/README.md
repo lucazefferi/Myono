@@ -62,11 +62,12 @@ nitide (Luca, 10/11: *«Alla prossima lascialo sopra la dissolvenza, idem il tit
 - Il blocco 1 apre dal nero in 3 battiti (1,29 s).
 - Il blocco 5 chiude nel nero in 3 battiti, poi 1,5 s di nero pieno. Mentre l'immagine sparisce entra da destra, in tre
   mezzi battiti, il cartello di marketing (*«dobbiamo fare marketing non content puro»*), come l'ultima slide del
-  carosello: il logo magenta-ciano, l'occhiello «— BETA PRIVATA —», il titolo «Scrivi “BETA” nei commenti.», la riga
-  ciano «Accesso in DM.» e, piccolo e grigio, «www.myono.it», in Jost. Il cartello va da 550 a 1227 px, sopra la fascia
-  bassa delle zone sicure: da 700, com'era prima, le ultime due righe ci finivano dentro. Il sito il 10/11 non risponde
-  ancora: Luca lo mette online prima di pubblicare il Reel. Un indirizzo fisso su tutto il video no: in basso a destra lo coprono i comandi di
-  Instagram, nel video non si clicca, e toglie al POV l'aria autentica; il link cliccabile va in bio e nella didascalia.
+  carosello: il logo magenta-ciano, l'occhiello «— BETA PRIVATA —», il titolo «Candidati dal link in bio.» e la riga
+  ciano «Posti limitati.», in Jost. Fino al 14/11 diceva «Scrivi “BETA” nei commenti.», «Accesso in DM.» e il sito:
+  Luca ha messo un form nel link del profilo, e non voleva un invito a commentare con i commenti vuoti sotto (*«è brutto
+  se vedi che nessuno commenta»*). Il cartello parte da 550 px, sopra la fascia bassa delle zone sicure: da 700, com'era
+  prima, le ultime righe ci finivano dentro. Un indirizzo fisso su tutto il video no: in basso a destra lo coprono i
+  comandi di Instagram, nel video non si clicca, e toglie al POV l'aria autentica; il link cliccabile va in bio.
 
 Il file della canzone lo compra Luca, su Beatport o iTunes: da Spotify non esce. Metterla dentro al video è una scelta di
 Luca per questo Reel (10/11: account piccolo, nessun introito). La regola di [`COMUNICAZIONE.md`](../COMUNICAZIONE.md) sulla
@@ -160,9 +161,10 @@ nel marchio con `spot.py`. Luca: *«una versione solo con dissolvenza a nero fin
 una uguale con l'aggiunta delle scritte con colori e font e risoluzione migliore»*.
 - **Il girato** si porta a 1080×1920, con un filo di definizione e i colori ripresi, e si taglia a 13,2 s, dove lo spot
   vecchio comincia ad andare verso il cartello Hybrx. La musica resta e sfuma alla fine.
-- **Il finale** (tutte e due le versioni): dissolvenza al nero e il cartello che entra da destra con le parole dell'ultima
-  slide del carosello: il logo, «— BETA PRIVATA LIMITATA (50 POSTI) —», «Scrivi “BETA” nei commenti.», «Ti invieremo il
-  link di accesso in DM.». In tutto 16,8 s.
+- **Il finale** (tutte e due le versioni): dissolvenza al nero e il cartello che entra da destra: il logo, «— BETA PRIVATA
+  LIMITATA (30 POSTI) —» e «Candidati dal link in bio.». In tutto 16,8 s. Fino al 14/11 erano le parole dell'ultima slide
+  del carosello, con 50 posti, «Scrivi “BETA” nei commenti.» e «Ti invieremo il link di accesso in DM.»: i posti sono
+  scesi a 30 e l'invito è passato al form, come nel POV.
 - **Le scritte** (versione B) sono le tre dello spot, rifatte a 1080 in Jost 600, bianche, con le parole chiave nella
   sfumatura magenta-viola-ciano, e un velo scuro leggero dietro, come nel POV: «Sei un *atleta ibrido*.» in basso;
   «ALLENAMENTO · ALIMENTAZIONE · RECUPERO» e «*Myono* è il tuo coach con AI integrata.» sul telefono; «Il piano costruito
