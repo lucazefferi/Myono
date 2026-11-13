@@ -285,11 +285,9 @@ public class ScheduleVisionService {
                     .call()
                     .chatResponse();
 
-            var usage = response.getMetadata() == null ? null : response.getMetadata().getUsage();
-
             budget.recordSpend(callId, response);
 
-            String text = response.getResult().getOutput().getText();
+            String text = ModelReply.text(response);
             if (!topicPolicy.transcriptPasses(text, "schedule scan")) {
                 return new Reply(null, CoachTopicPolicy.WITHHELD_KEY);
             }

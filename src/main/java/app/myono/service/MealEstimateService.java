@@ -312,11 +312,9 @@ public class MealEstimateService {
                     .call()
                     .chatResponse();
 
-            var usage = response.getMetadata() == null ? null : response.getMetadata().getUsage();
-
             budget.recordSpend(callId, response);
 
-            String answer = response.getResult().getOutput().getText();
+            String answer = ModelReply.text(response);
             MealEstimate estimate = parse(answer);
             // Prima se c'e' una stima, poi il controllo della sua descrizione (03/10). Al contrario, una risposta
             // senza descrizione - {"description":null}, prosa, JSON senza il campo - arrivava al controllo con un

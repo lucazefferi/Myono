@@ -98,9 +98,8 @@ public class PlanNoteReader {
                     .user(thePlan(sports) + "\nWHAT THEY WROTE: \"" + words.strip().replace('"', '\'') + "\"\n")
                     .call()
                     .chatResponse();
-            var usage = response.getMetadata() == null ? null : response.getMetadata().getUsage();
             budget.recordSpend(reservation.callId(), response);
-            reply = response.getResult().getOutput().getText();
+            reply = ModelReply.text(response);
         } catch (RuntimeException e) {
             log.warn("Reading the plan note failed for user {}: {}", userId, e.toString());
             return Read.problem("trainingPlan.note.unread");

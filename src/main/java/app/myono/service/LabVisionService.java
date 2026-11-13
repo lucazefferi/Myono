@@ -146,9 +146,8 @@ public class LabVisionService {
                     })
                     .call()
                     .chatResponse();
-            var usage = response.getMetadata() == null ? null : response.getMetadata().getUsage();
             budget.recordSpend(reservation.callId(), response);
-            reply = response.getResult().getOutput().getText();
+            reply = ModelReply.text(response);
         } catch (RuntimeException e) {
             log.warn("Reading a lab report failed for user {}: {}", userId, e.toString());
             return Read.refused("labs.error.providerDown");

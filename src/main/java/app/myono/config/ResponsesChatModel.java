@@ -201,8 +201,9 @@ final class ResponsesChatModel implements ChatModel {
         ObjectNode item = items.addObject();
         item.put("role", "user");
         ArrayNode content = item.putArray("content");
-        if (user.getText() != null && !user.getText().isEmpty()) {
-            content.addObject().put("type", "input_text").put("text", user.getText());
+        String text = user.getText();
+        if (text != null && !text.isEmpty()) {
+            content.addObject().put("type", "input_text").put("text", text);
         }
         for (Media media : user.getMedia()) {
             content.addObject().put("type", "input_image").put("image_url", imageUrl(media));

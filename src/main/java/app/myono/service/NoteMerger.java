@@ -135,7 +135,7 @@ public class NoteMerger {
                 .call()
                 .chatResponse();
         budget.recordSpend(reservation.callId(), response);
-        return response == null || response.getResult() == null ? null : response.getResult().getOutput().getText();
+        return ModelReply.textOrNull(response);
     }
 
     /** Un no del budget: «niente da unire» dove la nota nuova si salva comunque, {@link Refused} per le note già superate. */

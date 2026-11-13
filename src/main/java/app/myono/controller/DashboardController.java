@@ -743,10 +743,10 @@ public class DashboardController {
         if (sessionsToTouch || showPlan) {
             // Tutte le schede, con il loro sport: la tendina «Scheda» dei fogli mostra quelle della disciplina della
             // seduta (V149, 09/10). Il conto degli esercizi solo per la palestra: una scheda a blocchi non ne ha.
-            var all = allPlans.get();
+            var all = allPlans.obtain();
             model.addAttribute("plans", all);
             model.addAttribute("planSizes", all.stream().filter(plan -> !plan.usesBlocks()).collect(Collectors.toMap(
-                    app.myono.dto.TrainingPlanView::id, plan -> plan.exercises().size())));
+                    app.myono.dto.TrainingPlanView::id, DashboardController::exerciseCount)));
         }
         model.addAttribute("sports", app.myono.model.SportType.plannable());
         model.addAttribute("sheetsOnTheHome", true);
@@ -928,5 +928,11 @@ public class DashboardController {
                 .filter(session -> doneHere.stream().noneMatch(activity -> app.myono.model.SportType
                         .normalize(activity.sportType()).closes(session.sport())))
                 .toList();
+    }
+
+    /** Gli esercizi di una scheda, zero se non ne ha (13/11, SpotBugs: la lista di una vista può arrivare nulla). */
+    private static int exerciseCount(app.myono.dto.TrainingPlanView plan) {
+        java.util.List<?> exercises = plan.exercises();
+        return exercises == null ? 0 : exercises.size();
     }
 }

@@ -128,7 +128,7 @@ public class BoundedToolRounds implements ToolCallingManager {
             return remembered(turnId, response, answeredWith(prompt, response,
                     "Tool budget for this turn is spent. Answer with what you already have."));
         }
-        int asked = response.getResult().getOutput().getToolCalls().size();
+        int asked = ModelReply.output(response).getToolCalls().size();
         if (asked > MOST_CALLS_PER_ROUND) {
             log.info("Turn {} asked for {} tools in one round; none run", turnId, asked);
             return remembered(turnId, response, answeredWith(prompt, response, "Not run: ask for at most "
@@ -149,7 +149,7 @@ public class BoundedToolRounds implements ToolCallingManager {
             replies.getResponses().forEach(reply -> answers.put(reply.id(), reply.responseData()));
         }
         List<ChatTurnContext.ToolUse> turn = uses.get(turnId, id -> new java.util.ArrayList<>());
-        for (AssistantMessage.ToolCall call : response.getResult().getOutput().getToolCalls()) {
+        for (AssistantMessage.ToolCall call : ModelReply.output(response).getToolCalls()) {
             if (turn.size() >= ChatTurnContexts.MOST_TOOLS) {
                 break;
             }
@@ -215,11 +215,14 @@ public class BoundedToolRounds implements ToolCallingManager {
     }
 
     private static UUID turnOf(Prompt prompt) {
-        if (!(prompt.getOptions() instanceof ToolCallingChatOptions options)
-                || options.getToolContext() == null) {
+        if (!(prompt.getOptions() instanceof ToolCallingChatOptions options)) {
             return null;
         }
-        Object turn = options.getToolContext().get(CoachTools.TURN_KEY);
+        java.util.Map<String, Object> context = options.getToolContext();
+        if (context == null) {
+            return null;
+        }
+        Object turn = context.get(CoachTools.TURN_KEY);
         return turn instanceof UUID id ? id : null;
     }
 
@@ -228,7 +231,7 @@ public class BoundedToolRounds implements ToolCallingManager {
      * model's next round is an answer - or a smaller request - rather than the same one.
      */
     private static ToolExecutionResult answeredWith(Prompt prompt, ChatResponse response, String sentence) {
-        AssistantMessage request = response.getResult().getOutput();
+        AssistantMessage request = ModelReply.output(response);
         List<ToolResponseMessage.ToolResponse> replies = request.getToolCalls().stream()
                 .map(call -> new ToolResponseMessage.ToolResponse(call.id(), call.name(), sentence))
                 .toList();

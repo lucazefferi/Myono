@@ -225,8 +225,7 @@ public class OneShotCoach {
                     .call()
                     .chatResponse();
 
-            String answer = response.getResult().getOutput().getText();
-            var usage = response.getMetadata() == null ? null : response.getMetadata().getUsage();
+            String answer = ModelReply.text(response);
             budget.recordSpend(callId, response);
 
             // Paid for and counted above, and not shown as it is: see CoachTopicPolicy#screen. Written again

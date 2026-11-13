@@ -1462,10 +1462,16 @@ public class CoachOperations {
         BodyArea area;
         BodyArea.Side side;
         try {
-            asked = json.readValue(conversation.getPendingActionPayload(), PainRatePayload.class);
+            String payload = conversation.getPendingActionPayload();
+            asked = payload == null ? null : json.readValue(payload, PainRatePayload.class);
+            // Una proposta salvata a metà si dice, non si prende come NullPointerException (13/11, SpotBugs): un catch
+            // così avrebbe nascosto anche un errore vero di questo blocco.
+            if (asked == null || asked.area() == null || asked.side() == null) {
+                throw new IllegalArgumentException("incomplete stored proposal");
+            }
             area = BodyArea.valueOf(asked.area());
             side = BodyArea.Side.valueOf(asked.side());
-        } catch (JacksonException | IllegalArgumentException | NullPointerException corrupt) {
+        } catch (JacksonException | IllegalArgumentException corrupt) {
             conversation.clearPendingAction();
             return Map.of("status", "not_applied", "reason", "invalid_stored_proposal");
         }

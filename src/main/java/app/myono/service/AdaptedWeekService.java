@@ -467,7 +467,7 @@ public class AdaptedWeekService {
         }
         List<PlannedSession> rows = sessions.between(userId, monday, monday.plusDays(6)).stream()
                 .filter(row -> row.getStatus() == app.myono.model.PlannedStatus.PLANNED
-                        || steps.stream().anyMatch(step -> row.getId().equals(step.sessionId())))
+                        || steps.stream().anyMatch(step -> java.util.Objects.equals(row.getId(), step.sessionId())))
                 .toList();
         Map<UUID, PlannedSession> byId = new HashMap<>();
         rows.forEach(row -> byId.put(row.getId(), row));

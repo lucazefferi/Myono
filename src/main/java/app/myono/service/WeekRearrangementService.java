@@ -259,7 +259,7 @@ public class WeekRearrangementService {
                         && s.getStatus() == PlannedStatus.PLANNED)
                 .toList();
         if (pinned != null) {
-            PlannedSession row = theWeek.stream().filter(s -> s.getId().equals(pinned)).findFirst()
+            PlannedSession row = theWeek.stream().filter(s -> Objects.equals(s.getId(), pinned)).findFirst()
                     .orElse(null);
             if (row == null || row.getStatus() != PlannedStatus.PLANNED || row.getPlannedOn().isBefore(today)) {
                 return Proposal.refused("session_not_this_week_or_next");
@@ -423,12 +423,12 @@ public class WeekRearrangementService {
 
         /** Se la seduta è di un piano, cioè una che la riconciliazione può toccare. */
         public boolean ofAPlan(UUID id) {
-            return rows.stream().anyMatch(row -> row.getId().equals(id) && row.getMacroCycleId() != null);
+            return rows.stream().anyMatch(row -> Objects.equals(row.getId(), id) && row.getMacroCycleId() != null);
         }
 
         /** Il piano di una seduta, o null. */
         public UUID planOf(UUID id) {
-            return rows.stream().filter(row -> row.getId().equals(id)).map(PlannedSession::getMacroCycleId)
+            return rows.stream().filter(row -> Objects.equals(row.getId(), id)).map(PlannedSession::getMacroCycleId)
                     .filter(Objects::nonNull).findFirst().orElse(null);
         }
 

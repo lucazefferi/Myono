@@ -244,8 +244,7 @@ public class ChatCompactionService {
                             + SecureCoachPrompt.HEALTH_BOUNDARY)
                     .user(text).call().chatResponse();
             budget.recordSpend(callId, response);
-            String answer = response == null || response.getResult() == null
-                    ? null : response.getResult().getOutput().getText();
+            String answer = ModelReply.textOrNull(response);
             if (answer == null || answer.isBlank()) {
                 return null;
             }

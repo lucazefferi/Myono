@@ -552,7 +552,7 @@ public class ChatService {
             // What the rounds add is the first one's cached tokens, which the sum drops (V117).
             BoundedToolRounds.Spent rounds = toolRounds.spentBy(turnId);
             budget.recordSpend(callId, response, rounds.cachedTokens());
-            String answer = response.getResult().getOutput().getText();
+            String answer = ModelReply.text(response);
             // The system prompt is a strong instruction, not an authorization boundary: a forbidden
             // subject, a diet, a medicine or the provider's name in the answer is not persisted or
             // rendered, and the athlete reads the server's fixed reply instead.

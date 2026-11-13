@@ -199,9 +199,8 @@ public class GymWordsReader {
                     .user(words.text())
                     .call()
                     .chatResponse();
-            var usage = response.getMetadata() == null ? null : response.getMetadata().getUsage();
             budget.recordSpend(reservation.callId(), response);
-            reply = response.getResult().getOutput().getText();
+            reply = ModelReply.text(response);
         } catch (RuntimeException e) {
             log.warn("Reading the gym words failed for user {}: {}", userId, e.toString());
             return Read.problem("plan.brief.error.wordsUnread");

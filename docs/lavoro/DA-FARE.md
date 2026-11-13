@@ -4409,6 +4409,8 @@ pom.
   a 561.
 - **I record condivisi, fatti il 13/11** (DECISIONI 2026-11-13 (10)): 20 campi in 12 record, quelli in sessione e in
   cache, copiati (Luca: *«fai solo quelli condivisi»*); gli altri restano com'erano. Il rapporto è a 522.
+- **I null, fatti il 13/11** (DECISIONI 2026-11-13 (12)): i 44 possibili null e i due NullPointerException presi;
+  nove della stessa famiglia lasciati com'erano. Il rapporto è a 473.
 - **Da decidere, per Luca: come SpotBugs diventa bloccante** se i falsi restano nel rapporto e lo zero non arriva. Le
   strade: le eccezioni per i falsi rimasti, alla fine dei lotti; o un tetto al numero (`maxAllowedViolations`) che
   ferma solo le segnalazioni nuove.

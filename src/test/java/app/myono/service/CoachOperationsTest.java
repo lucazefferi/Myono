@@ -830,6 +830,18 @@ class CoachOperationsTest {
     }
 
     @Test
+    @DisplayName("una proposta del dolore salvata senza il lato è non valida, detta, non un NullPointerException preso")
+    void aHalfStoredPainProposalIsInvalid() {
+        operations.reportPain("CALF", "RIGHT", false, null, context("mi fa male il polpaccio destro"));
+        conversation.proposeAction(CoachOperations.PAIN_RATE, "{\"area\":\"CALF\"}", "Quanto fa male?",
+                java.time.Instant.now());
+
+        Map<String, Object> rated = operations.ratePain(athlete, conversationId, 4);
+
+        assertThat(rated).containsEntry("status", "not_applied").containsEntry("reason", "invalid_stored_proposal");
+    }
+
+    @Test
     @DisplayName("4/10 e un lento sabato: la proposta sulla riga, senza la regola, e niente scritto prima del sì")
     void aModeratePainIsProposedWithItsReason() {
         operations.reportPain("CALF", "RIGHT", false, null, context("mi fa male il polpaccio destro"));
