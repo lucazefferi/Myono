@@ -481,9 +481,10 @@ salute (§2, parola per parola) e risponde con una parola: `OK`, `DIET`, `MEDICI
   dell'eccezione, mai il testo; `AModelReplyIsNeverQuotedInTheLogTest` guarda ogni `catch` di una lettura di
   Jackson.
 - **Una risposta vuota ha un nome** (13/11): il testo di una risposta lo legge `ModelReply`, e una risposta senza
-  risultato è `ModelReply.EmptyReply` invece di un `NullPointerException`. Finisce nello stesso `catch` di ogni
-  superficie, quindi l'atleta legge la stessa frase di quando il fornitore non risponde; nel log c'è il nome giusto, e
-  nessun testo del modello (DECISIONI 2026-11-13 (11)).
+  risultato è `ModelReply.EmptyReply` invece di un `NullPointerException`. Dove la risposta si legge con `text`, finisce
+  nello stesso `catch` di prima, quindi l'atleta legge la stessa frase di quando il fornitore non risponde; dove si legge
+  con `textOrNull` (compattazione, esercizi, unione delle note, note dalle parole) è «niente da dire», come prima; nel log c'è il nome giusto, e
+  nessun testo del modello (DECISIONI 2026-11-13 (12)).
 - **Le prove.** Oltre ai file del corpus, `coach-topic/cases.txt` tiene i casi dei giri dello scan,
   per superficie, scritti da chi non vedeva il codice (344 al 25/09). **Quanto regge:** un banco nuovo
   scritto da zero ha trovato 35 casi sbagliati su 169 sul controllo appena corretto per il banco

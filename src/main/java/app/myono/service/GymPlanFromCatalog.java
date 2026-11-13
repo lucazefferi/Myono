@@ -192,7 +192,6 @@ public class GymPlanFromCatalog {
             budget.releaseCallSlot(userId);
             return List.of();
         }
-        long start = System.currentTimeMillis();
         String reply;
         try {
             StringBuilder text = new StringBuilder();

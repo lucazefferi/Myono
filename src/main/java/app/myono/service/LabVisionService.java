@@ -128,7 +128,6 @@ public class LabVisionService {
             return Read.refused("diet.error.busy");
         }
 
-        long start = System.currentTimeMillis();
         String reply;
         try {
             String question = media.size() > 1

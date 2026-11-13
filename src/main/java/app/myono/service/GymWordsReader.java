@@ -190,7 +190,6 @@ public class GymWordsReader {
             return Read.problem("plan.write.error.busy");
         }
 
-        long start = System.currentTimeMillis();
         String reply;
         try {
             ChatResponse response = client.prompt()
