@@ -142,6 +142,11 @@ Le versioni da consegnare sono tre, tutte 1080×1920:
 Quella leggera in H.264 a 2,2 Mbit/s era «veramente pietosa» (Luca, 10/11). Dal PC i file grandi arrivano al telefono
 intatti con Telegram, mandati «come file»; su Instagram va attivato «Carica alla massima qualità».
 
+**La copertina** (13/11) la fa `copertina.py`: il fotogramma della palestra con l'app in mano (3-09, al 30% della clip),
+scurito sopra, e l'attacco in Jost con «Myono» nella sfumatura del marchio. Il testo sta fra 300 e 690 px, dentro la
+fascia che la griglia del profilo a 3:4 non taglia. Si è scelta la palestra con l'app perché sul profilo il post con la
+schermata della Home ha fatto 875 visualizzazioni e la foto senza app 132.
+
 ## Lo spot «atleta ibrido» (10/11)
 
 Lo spot di 19 s girato prima del cambio di nome (576×1024, con il cartello finale di «Hybrx» e la data del 30 novembre), rifatto
