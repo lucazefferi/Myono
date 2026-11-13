@@ -619,7 +619,7 @@ modello. `CoachPromptTest.theCoachReadsTheDaysAround`.
   altra parte»*): la Home mostra la carta del test al posto delle sedute della sua disciplina, e una di loro - un «lungo da 7 km»
   il giorno del «Test dei 5 km» - arriva al modello come «THIS SESSION IS THE TEST», non come quello che il piano aveva scritto
   (`MarkedDates.THE_TEST`, nella scheda di oggi e domani e nelle righe della settimana dei riquadri; `docs/DECISIONI.md`,
-  2026-11-13 (13)).
+  2026-11-13 (22)).
 - **Uno sport che l'app non ha lo legge col nome che ha scritto l'atleta** (08/11, Luca: *«il coach però deve comunque leggere
   cosa c'è scritto»*). Una seduta di «Altro» arriva come `OTHER: "Motocross"` nel blocco di oggi e domani
   (`ScheduledSessions.ownSport`), con la consegna di giudicarla per lo sport che è - quanto carica, quanto è dura - con quello
