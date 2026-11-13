@@ -47,7 +47,7 @@ class TheProfilePageReadsLikeTheMockTest {
         var noWeight = new app.myono.dto.AthleteProfile(giulia.displayName(), giulia.email(), giulia.birthDate(),
                 null, giulia.heightCm(), giulia.declaredMaxHr(), giulia.preferredLanguage(),
                 giulia.preferredTheme(), giulia.preferredAccent(), giulia.sex(), giulia.lifestyle(), giulia.athleteType(), null, null, null,
-                giulia.timeZone(), false);
+                giulia.timeZone(), false, app.myono.model.LookStyle.BENTO);
         when(profile.users.getProfile(AccountPages.ATHLETE)).thenReturn(noWeight);
         stubAthlete(profile, noWeight);
 

@@ -64,7 +64,7 @@ class PowerAndCadenceReachTheWorkoutPageTest {
         when(users.getProfile(ATHLETE)).thenReturn(new AthleteProfile("Athlete", "a@b.c",
                 LocalDate.of(1990, 5, 1), new BigDecimal("80"), new BigDecimal("180"), (short) 190,
                 SupportedLanguage.ITALIAN, Theme.DARK, Accent.ATOMIC, Sex.MALE, Lifestyle.ACTIVE,
-                null, null, null, null, null, false));
+                null, null, null, null, null, false, app.myono.model.LookStyle.BENTO));
         return new ActivityQueryService(queries,
                 mock(TelemetryQueryRepository.class), activities, users,
                 mock(HeartRateZoneCalculator.class), mock(app.myono.repository.ActivityLapRepository.class))

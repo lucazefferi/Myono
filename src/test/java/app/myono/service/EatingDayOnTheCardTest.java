@@ -64,7 +64,7 @@ class EatingDayOnTheCardTest {
         AthleteProfile profile = new AthleteProfile("Davide", "d@e.f", LocalDate.of(1990, 4, 2),
                 new BigDecimal("78"), new BigDecimal("182"), null, SupportedLanguage.ITALIAN,
                 Theme.DARK, Accent.ATOMIC, Sex.MALE, Lifestyle.ACTIVE, null,
-                null, null, null, "Europe/Rome", false);
+                null, null, null, "Europe/Rome", false, app.myono.model.LookStyle.BENTO);
 
         when(users.getProfile(ATHLETE)).thenReturn(profile);
         when(users.getMacroTargets(ATHLETE)).thenReturn(new MacroTargetForm());

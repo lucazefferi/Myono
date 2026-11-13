@@ -123,14 +123,14 @@ public final class OnboardingPages {
     public static AthleteProfile giulia() {
         return new AthleteProfile("Giulia Rossi", "giulia@example.com", LocalDate.of(1993, 4, 12),
                 new BigDecimal("62.00"), new BigDecimal("168.00"), null, SupportedLanguage.ITALIAN,
-                Theme.DARK, Accent.TIFFANY, Sex.FEMALE, null, null, null, null, null, "Europe/Rome", false);
+                Theme.DARK, Accent.TIFFANY, Sex.FEMALE, null, null, null, null, null, "Europe/Rome", false, app.myono.model.LookStyle.BENTO);
     }
 
     /** Un'atleta appena iscritta: il nome e la data della registrazione, e nient'altro. */
     public static AthleteProfile newcomer() {
         return new AthleteProfile("Giulia Rossi", "giulia@example.com", LocalDate.of(1993, 4, 12),
                 null, null, null, SupportedLanguage.ITALIAN, Theme.DARK, Accent.TIFFANY, null,
-                Lifestyle.ACTIVE, null, null, null, null, "Europe/Rome", false);
+                Lifestyle.ACTIVE, null, null, null, null, "Europe/Rome", false, app.myono.model.LookStyle.BENTO);
     }
 
     private List<OnboardingService.StepState> progress(OnboardingStep current) {

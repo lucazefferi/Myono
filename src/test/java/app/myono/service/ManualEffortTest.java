@@ -33,7 +33,7 @@ class ManualEffortTest {
     private static AthleteProfile athlete(Sex sex, int birthYear) {
         return new AthleteProfile("Davide", "d@e.f", LocalDate.of(birthYear, 4, 2),
                 new BigDecimal("78"), new BigDecimal("182"), null, null, null, null,
-                sex, null, null, null, null, null, null, false);
+                sex, null, null, null, null, null, null, false, app.myono.model.LookStyle.BENTO);
     }
 
     private static BigDecimal metres(int value) {
@@ -109,7 +109,7 @@ class ManualEffortTest {
     void nothingIsInventedFromNothing() {
         AthleteProfile weightless = new AthleteProfile("Davide", "d@e.f", LocalDate.of(1990, 4, 2),
                 null, new BigDecimal("182"), null, null, null, null,
-                Sex.MALE, null, null, null, null, null, null, false);
+                Sex.MALE, null, null, null, null, null, null, false, app.myono.model.LookStyle.BENTO);
 
         assertThat(effort.of(SportType.RUNNING, metres(5_000), 30 * 60, weightless, null).kcal())
                 .isNull();

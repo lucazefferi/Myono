@@ -177,6 +177,17 @@ frecce** di `fragments/adapted-week :: rows`, ovunque compaia (F6): in chat dai 
 In home le proposte stanno nella carta «Hybrx propone» della sezione «Oggi»; una proposta nuova è una riga lì, non un avviso
 suo.
 
+**Il raggio di un bottone è quello delle tessere, 16 punti** (Luca, 12/11: *«tutti i bottoni in app devono avere stesso raggio di
+curvatura negli spigoli delle schede»*): `--r-button`, sui bottoni con una parola (`.btn` e famiglia) e su quelli d'invio. Erano
+pastiglie. Un bottone nuovo con una parola lo prende da `.btn`, o scrive `var(--r-button)`, mai `999px`. Restano tondi i segni a sola
+icona e le pastiglie di scelta, che non sono comandi.
+
+**Due stili, Bento e Galassia, accanto alla tavolozza** (13/11, `docs/DECISIONI.md` 2026-11-13 (1)): `<html data-style>`, dal profilo.
+Galassia è un blocco solo in fondo ad `app.css`, sotto `:root[data-style="galassia"]`, ed è l'unico posto dove un alone c'è
+(`NoGlowTest` guarda tutto il resto): fermo, mai su qualcosa che si ridisegna a ogni fotogramma. L'anello acceso è una tela disegnata
+una volta da `app.js` («L'anello di Galassia»). Una superficie nuova che in Galassia deve accendersi aggiunge le sue regole in quel
+blocco, non un alone suo altrove.
+
 **Spento non sembra premibile** (06/10): `.btn:disabled`, una regola sola dopo i pieni nell'accento - faccia grigia e
 piatta, niente taglio, fianco né bagliore, testo spento. «Avanti» dell'ingresso, spento mentre la foto parte, restava
 pieno nell'accento perché l'aspetto da spento l'aveva solo il salva dei fogli. Un bottone che si spegne non ha bisogno

@@ -74,7 +74,8 @@ class TheHomeKeepsItsCheckUpDoorsTest {
                 }
             }
         }
-        assertThat(classes).contains("checkin-state", "checkin-state-dot", "checkin-dialog");
+        // Dal 12/11 la porta della home e' una tessera, senza pallino: il pallino resta sulla carta della pagina del check-up.
+        assertThat(classes).contains("checkin-state", "checkin-door-label", "checkin-door-word", "checkin-dialog");
         classes.removeAll(NAMES_ONLY);
         for (String name : classes) {
             assertThat(Pattern.compile("\\." + Pattern.quote(name) + "(?![-\\w])").matcher(css).find())
@@ -145,9 +146,7 @@ class TheHomeKeepsItsCheckUpDoorsTest {
      * I nomi della home che non hanno una regola per scelta, tutti di prima del taglio 7: li prende lo
      * script ({@code week-plans}, e {@code meal-log-save}/{@code meal-analyse} per spegnere i bottoni del
      * pasto in volo), li cercano le prove per trovare una carta ({@code next-workout},
-     * {@code dashboard-empty}, disegnate da {@code .card}), o sono il gruppo e la prima delle stelle
-     * dell'anello ({@code gauge-stars}; {@code gauge-star--1} parte senza ritardo, le altre due lo
-     * hanno). Più il gruppo dei DOMS nel foglio ({@link #NAMES_ONLY}). E dal 27/09, con il monitor del cibo
+     * {@code dashboard-empty}, disegnate da {@code .card}). Più il gruppo dei DOMS nel foglio ({@link #NAMES_ONLY}). E dal 27/09, con il monitor del cibo
      * tornato sulla home, due nomi che su {@code /diet} erano già senza regola: {@code nutrition-today}, la carta
      * delle cifre, disegnata da {@code .card} e cercata dalle prove, e {@code delete-x}, la X di un pasto, che
      * prende l'aspetto da {@code .orb-x} e il nome che {@code OrbXStyleTest} cerca. E dal 03/10 {@code manual-field},
@@ -156,8 +155,7 @@ class TheHomeKeepsItsCheckUpDoorsTest {
      * ({@code [hidden]} vince già in cima al foglio, {@code src/main/resources/static/CLAUDE.md}).
      */
     private static final Set<String> HOME_NAMES_ONLY = Set.of("checkin-doms", "week-plans", "meal-log-save",
-            "meal-analyse", "next-workout", "dashboard-empty", "gauge-stars", "gauge-star--1",
-            "nutrition-today", "delete-x", "manual-field");
+            "meal-analyse", "next-workout", "dashboard-empty", "nutrition-today", "delete-x", "manual-field");
 
     /** La home come la vede Giulia, con una nota nuova e altre due. */
     private static String wholeHome() throws Exception {

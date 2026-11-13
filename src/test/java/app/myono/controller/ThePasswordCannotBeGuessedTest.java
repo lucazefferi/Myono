@@ -152,7 +152,7 @@ class ThePasswordCannotBeGuessedTest {
             when(users.getProfile(athlete)).thenReturn(new AthleteProfile("Athlete", "a@b.c",
                     LocalDate.of(1990, 5, 1), new BigDecimal("70"), new BigDecimal("180"), null,
                     SupportedLanguage.ITALIAN, Theme.DARK, Accent.ATOMIC, Sex.MALE, Lifestyle.ACTIVE,
-                    null, null, null, null, null, false));
+                    null, null, null, null, null, false, app.myono.model.LookStyle.BENTO));
             controller = new ProfileController(users, current, new PasswordPolicy(),
                     mock(LocaleResolver.class), mock(CurrentAthlete.class), mock(BodyComposition.class),
                     mock(ProfilePhotoService.class), gdpr, mock(OnboardingService.class),

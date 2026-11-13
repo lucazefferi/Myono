@@ -887,6 +887,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-11-07 (21) — Il bordo della carta «Alimentazione» è quello delle altre carte
 - 2026-11-07 (22) — La cartolina: prima il carattere, le informazioni anche in colonna come le schede di Strava, e i testi allineati a scelta
 - 2026-11-12 (5) — La cartolina parte già fatta, e le scelte stanno in «Modifica la card», che si apre e si richiude
+- 2026-11-13 (1) — Galassia: uno stile accanto alla tavolozza, con l'anello e «Myono dice» accesi; in tutti e due gli stili via le scintille, il check-up è una tessera e i bottoni hanno il raggio delle tessere
 - 2026-11-07 (23) — La campana della barra va al doppio della velocità
 - 2026-11-07 (28) — Via «Si aggiorna fra poco» e «Seduta successiva» dalla Home; quanto manca a un test è bianco
 - 2026-11-07 (30) — «Riorganizza la settimana» a schermo intero con la settimana dentro, e linee uguali tranne quelle che si incrociano
@@ -38525,6 +38526,10 @@ prima); le `*IT` sul banco con la V179, e le catture a 360 di corsa, Hyrox, nuot
 
 ## 2026-10-28 (3) — Niente aloni nell'app, l'anello della condizione in due colori pieni, e due pesi per il carattere
 
+> **Superata in parte il 2026-11-13 (1).** In Bento resta tutto com'è scritto qui. Galassia, il secondo stile che l'atleta
+> sceglie accanto alla tavolozza, ha i suoi aloni: fermi, o su una tela disegnata una volta, mai su qualcosa che si ridisegna
+> a ogni fotogramma - che era il difetto vero di quelli tolti qui.
+
 Luca, 28/10: *«Anello condizione solo colori accento e dettaglio, nessun gradiente, elimina tutti gli effetti glow
 dall'app. Diminuisci il grassetto […] Anzi per ora non toccare maiuscolo o minuscolo ma togli solo il grosso dei
 grassettati, massimo due pesi per font»*. Nello stesso messaggio le spaziature in multipli di 8, che vanno prima in un
@@ -47401,3 +47406,57 @@ di nuovo.
 **Prova.** `PrivacyNoticeTest`: le due informative nominano `info@myono.it` e non hanno più un indirizzo `@hybrx.it`;
 rossa prima del cambio. `TheConsentNamesTheTextItWasGivenToTest` tiene uguali la versione delle pagine e quella che si
 registra con il consenso.
+
+## 2026-11-13 (1) — Galassia: uno stile accanto alla tavolozza, con l'anello e «Myono dice» accesi; in tutti e due gli stili via le scintille, il check-up è una tessera e i bottoni hanno il raggio delle tessere
+
+Luca, 12/11, su una serie di mock dell'anello della condizione e del riquadro «Myono dice»: un filo sottile con un alone forte
+nei colori della tavolozza, che *«si assottiglia»* all'inizio e alla fine; il riquadro *«scuro effetto liquid con alone color
+accento»*, *«testo bianco»*, *«la luce in basso a sinistra [...] color dettaglio e quello in alto a destra eventualmente color
+accento»*, il bordo che *«sfuma»* nell'angolo; *«alone anche ai pallini»* della settimana; poi *«togli le scintille da tutte le
+versioni, dai un lieve effetto glow al box del check-up da fare, imposta un selettore affianco a quello delle palette che permette
+di passare dallo stile attuale (bento, un pallino color accento pieno) e uno per passare a questo (stile galassia, pallino con
+alone glow)»*, e l'onda del saluto accesa anche lei. Approvati i mock: *«approvo spingi su main»*.
+
+**Cosa c'è adesso.**
+- **Lo stile è una scelta dell'account**, come la tavolozza: `LookStyle` (`bento`, `galassia`), la colonna `users.preferred_style`
+  (V226, `bento` per tutti: nessuno cambia aspetto senza chiederlo), scritta da `/appearance` con il campo `style` e nel tag
+  `<html data-style="…">`. Il selettore sta nella testata accanto a quello della tavolozza: chiuso dice lo stile in uso, il
+  pallino pieno o il pallino con l'alone; aperto, «Bento – Tessere piene, colori pieni» e «Galassia – Luci e aloni nei tuoi
+  colori». Con lo script cambia subito, senza ricaricare, come la tavolozza.
+- **Galassia** è un blocco solo in fondo ad `app.css`, sotto `:root[data-style="galassia"]`: l'anello un pelo più stretto (146
+  punti e non 156) con il filo sottile; «Myono dice» scuro, con il testo bianco, l'alone del dettaglio in basso a sinistra e
+  dell'accento in alto a destra, il bordo che sfuma in diagonale (una sfumatura sola, senza giunture) e un alone contenuto
+  attorno; i pallini della settimana con l'alone del loro colore; il check-up da fare con un alone lieve; l'onda del saluto
+  con una copia sfocata dietro. Aperto il consiglio, il riquadro resta intero e la casella resta sotto, invece di entrarci.
+- **L'anello acceso è una tela disegnata una volta** (app.js, «L'anello di Galassia»): il filo che si assottiglia ai capi, il
+  bianco dentro, l'alone in tre passate. Il foglio di stile la tiene spenta mentre l'arco SVG si disegna, e quando l'arco si
+  ferma la accende e la fa battere con l'anello, muovendo solo opacità e scala. Un anello a vuoto non si accende. Cambiando
+  tavolozza o stile la tela si ridisegna; se il disegno fallisce resta l'arco di sempre.
+- **In tutti e due gli stili**: via le scintille dell'anello (resta il battito, *«col battito finale»*); la porta del check-up
+  sotto l'anello è una tessera con lo spessore del bento, «Check-up» sopra e lo stato grande sotto, «Da fare» nell'accento e
+  «Fatto» nel dettaglio; i bottoni con una parola e quelli d'invio hanno il raggio delle tessere, 16 punti (`--r-button`), al
+  posto della pastiglia; la versione del sito sta sotto «Beta», e la testata stringe gli spazi: a 360 punti, con tre bottoni
+  tondi, il profilo usciva dallo schermo.
+
+**Perché la regola del 28/10 regge lo stesso.** Il difetto di allora non era l'alone in sé: era un `drop-shadow` sull'arco che
+si disegna, due sfocature per fotogramma per due secondi e mezzo, e la Home che scattava su Android (2026-09-29 (7)). Qui le
+ombre sono ferme, e l'unica luce che si muove è una tela già disegnata, di cui il compositore muove opacità e scala. Niente
+sfocatura di quello che c'è dietro (`NothingBlursWhatIsBehindItTest`): il «liquido» sono gradienti. `NoGlowTest` guarda tutto
+il foglio tranne le regole di Galassia, e il pallino di Galassia nel selettore (l'anteprima di quello che si sceglie).
+
+**Deliberatamente non fatto.**
+- **Le pagine prima dell'accesso sono in Bento.** Il biscotto che porta la tavolozza fuori dall'account (`LookCookie`) resta
+  di due valori: un terzo cambierebbe un formato che i browser tengono per un anno, per pagine che non hanno né l'anello né il
+  coach. L'accesso e la vetrina hanno comunque i colori fissi del marchio.
+- **Restano tondi i bottoni a sola icona** (il profilo, i due selettori della testata, le X, il «+»), e le pastiglie di scelta,
+  che non sono comandi. I campi di testo restano pastiglie, tranne la casella che risponde al coach, accanto al suo bottone
+  d'invio quadrato. Chiesto a Luca se anche i tondi vanno cambiati; fino alla risposta restano come sono.
+- **Un WebKit di prima di iOS 18** non ha i filtri sulla tela: lì l'anello di Galassia è il filo che si assottiglia, senza alone.
+- **La misura su un Android vero** non c'è ancora: il disegno della tela costa una volta, all'arrivo della Home, e nessuna
+  regola ridisegna a ogni fotogramma; si guarda sul telefono dopo il rilascio.
+
+**Prove.** `GalassiaTest` (lo stile scritto nel tag dal profilo, il selettore con le due scelte, il controller che salva solo
+quello che riceve, il blocco del foglio sotto `data-style`), `NoGlowTest` (Galassia fuori dalla guardia, Bento dentro),
+`ReadinessRingDrawsAndBeatsTest` (era `ReadinessSparkTest`: il disegno e il battito restano, le scintille no),
+`EveryStoredEnumFitsItsCheckIT` (la colonna nuova e il suo CHECK).
+

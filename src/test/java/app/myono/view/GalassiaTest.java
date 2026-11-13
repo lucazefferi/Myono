@@ -1,0 +1,150 @@
+package app.myono.view;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
+
+import java.io.IOException;
+import java.io.InputStream;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.time.LocalDate;
+import java.util.HashMap;
+import java.util.Optional;
+import java.util.Properties;
+import java.util.UUID;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
+
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
+import org.springframework.stereotype.Controller;
+import org.springframework.test.web.servlet.MvcResult;
+import org.springframework.test.web.servlet.request.MockMvcRequestBuilders;
+import org.springframework.test.web.servlet.setup.MockMvcBuilders;
+import org.springframework.web.bind.annotation.GetMapping;
+
+import app.myono.controller.AppearanceController;
+import app.myono.controller.CurrentAthlete;
+import app.myono.controller.LayoutModels;
+import app.myono.controller.ThemeAdvice;
+import app.myono.dto.AthleteProfile;
+import app.myono.exception.GlobalMvcExceptionHandler;
+import app.myono.exception.NotFoundException;
+import app.myono.model.Accent;
+import app.myono.model.LookStyle;
+import app.myono.model.Role;
+import app.myono.model.SupportedLanguage;
+import app.myono.model.Theme;
+import app.myono.security.CurrentUser;
+import app.myono.security.CurrentUserProvider;
+import app.myono.service.AthleteClock;
+import app.myono.service.UserService;
+
+/**
+ * Lo stile, Bento o Galassia, accanto alla tavolozza (13/11).
+ *
+ * <p>Luca, 12/11: <i>«imposta un selettore affianco a quello delle palette che permette di passare dallo stile attuale
+ * (bento, un pallino color accento pieno) e uno per passare a questo (stile galassia, pallino con alone glow)»</i>. La
+ * scelta si salva sull'account, arriva nel tag {@code <html data-style>} di ogni pagina, e il foglio di stile accende
+ * Galassia da lì. Ogni pezzo si prova dove si vede: il tag e il selettore sulla pagina resa, il controller su quello che
+ * salva, il foglio sul blocco che lo stile accende.
+ */
+class GalassiaTest {
+
+    private static final CurrentUser LUCA = new CurrentUser(UUID.randomUUID(), "luca@example.com", "Luca", Role.USER);
+
+    /** Una pagina che non c'è: la pagina d'errore porta il layout intero, con gli stessi valori degli advice. */
+    @Controller
+    static class Nowhere {
+        @GetMapping("/non-c-e")
+        String nowhere() {
+            throw new NotFoundException("nothing here");
+        }
+    }
+
+    private static AthleteProfile profile(LookStyle style) {
+        return new AthleteProfile("Luca", "luca@example.com", LocalDate.of(1990, 5, 14), null, null, null,
+                SupportedLanguage.ITALIAN, Theme.DARK, Accent.PINK, null, null, null, null, null, null, "Europe/Rome",
+                false, style);
+    }
+
+    private static String page(LookStyle style) throws Exception {
+        MvcResult result = MockMvcBuilders.standaloneSetup(new Nowhere())
+                .setControllerAdvice(new GlobalMvcExceptionHandler(LayoutModels.of(profile(style), LUCA))).build()
+                .perform(MockMvcRequestBuilders.get("/non-c-e")).andReturn();
+        return LayoutPages.render(result.getModelAndView().getViewName(),
+                new HashMap<>(result.getModelAndView().getModel()), true);
+    }
+
+    @Test
+    @DisplayName("lo stile dell'atleta e' nel tag html, e chi non ha fatto l'accesso ha Bento")
+    void theStyleIsOnTheTag() throws Exception {
+        assertThat(page(LookStyle.GALASSIA)).containsPattern("<html[^>]*data-style=\"galassia\"");
+        assertThat(page(LookStyle.BENTO)).containsPattern("<html[^>]*data-style=\"bento\"");
+
+        CurrentAthlete nobody = mock(CurrentAthlete.class);
+        when(nobody.profile()).thenReturn(Optional.empty());
+        assertThat(new ThemeAdvice(nobody, mock(AthleteClock.class), true).currentStyle()).isEqualTo("bento");
+        CurrentAthlete luca = mock(CurrentAthlete.class);
+        when(luca.profile()).thenReturn(Optional.of(profile(LookStyle.GALASSIA)));
+        assertThat(new ThemeAdvice(luca, mock(AthleteClock.class), true).currentStyle()).isEqualTo("galassia");
+    }
+
+    @Test
+    @DisplayName("il selettore offre i due stili, segna quello in uso e lo dice chiuso con il suo pallino")
+    void theSelectorOffersBoth() throws Exception {
+        String page = page(LookStyle.GALASSIA);
+        Matcher selector = Pattern.compile("(?s)<details class=\"appearance appearance-style\">.*?</details>").matcher(page);
+        assertThat(selector.find()).as("il selettore dello stile, accanto a quello della tavolozza").isTrue();
+        String html = selector.group();
+
+        assertThat(html).contains("<span class=\"style-dot style-dot-galassia\" aria-hidden=\"true\"></span>");
+        for (LookStyle style : LookStyle.values()) {
+            assertThat(html).as(style.id()).containsPattern(
+                    "<button type=\"submit\" name=\"style\" value=\"" + style.id() + "\"[^>]*class=\"style-choice[^\"]*\"");
+        }
+        assertThat(html).containsPattern("value=\"galassia\"[^>]*class=\"style-choice is-current\"[^>]*aria-current=\"true\"");
+        assertThat(html).doesNotContainPattern("value=\"bento\"[^>]*aria-current");
+        assertThat(html).as("lo stesso modulo della tavolozza, verso /appearance").contains("action=\"/appearance\"");
+    }
+
+    @Test
+    @DisplayName("il controller salva lo stile che riceve, solo quello, e un valore sconosciuto e' Bento")
+    void theControllerSavesWhatItReceives() throws Exception {
+        UserService users = mock(UserService.class);
+        CurrentUserProvider current = mock(CurrentUserProvider.class);
+        when(current.get()).thenReturn(LUCA);
+        var mvc = MockMvcBuilders.standaloneSetup(new AppearanceController(users, current)).build();
+
+        mvc.perform(MockMvcRequestBuilders.post("/appearance").param("style", "galassia"));
+        verify(users).updateAppearance(LUCA.id(), null, LookStyle.GALASSIA);
+
+        mvc.perform(MockMvcRequestBuilders.post("/appearance").param("style", "<script>"));
+        verify(users).updateAppearance(LUCA.id(), null, LookStyle.BENTO);
+
+        mvc.perform(MockMvcRequestBuilders.post("/appearance").param("accent", "neon"));
+        verify(users).updateAppearance(LUCA.id(), Accent.NEON, null);
+    }
+
+    @Test
+    @DisplayName("ogni stile oltre Bento ha il suo blocco nel foglio, e il suo nome e la sua riga nelle due lingue")
+    void everyStyleHasItsSheetAndItsWords() throws IOException {
+        String css = Files.readString(Path.of("src/main/resources/static/css/app.css"), StandardCharsets.UTF_8);
+        for (LookStyle style : LookStyle.values()) {
+            if (style != LookStyle.DEFAULT) {
+                assertThat(css).as(style.id()).contains(":root[data-style=\"" + style.id() + "\"]");
+            }
+            for (String bundle : new String[] {"messages.properties", "messages_it.properties"}) {
+                Properties words = new Properties();
+                try (InputStream in = Files.newInputStream(Path.of("src/main/resources", bundle))) {
+                    words.load(in);
+                }
+                assertThat(words).as(bundle + " " + style.id())
+                        .containsKey("style." + style.id()).containsKey("style." + style.id() + ".hint");
+            }
+        }
+    }
+}

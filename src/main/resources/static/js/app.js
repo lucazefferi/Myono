@@ -3969,6 +3969,8 @@ window.myonoDito = (function () {
     root.setAttribute('data-accent', value);
     markCurrentAccent(value);
     panel.open = false;
+    // In Galassia la luce dell'anello e' una tela con i colori di prima: si ridisegna con quelli nuovi.
+    if (window.myonoAnello) window.myonoAnello.riaccendi();
 
     var body = new URLSearchParams();
     body.set(field, value);
@@ -3980,6 +3982,47 @@ window.myonoDito = (function () {
       method: 'POST', headers: headers, body: body.toString(), credentials: 'same-origin',
     }).catch(function () { /* offline: applied for this visit, not stored */ });
   });
+
+  /*
+   * Lo stile, Bento o Galassia (12/11), allo stesso modo: l'attributo subito e il salvataggio in sottofondo. Il selettore e'
+   * il secondo .appearance della testata, con il suo modulo; senza script resta il modulo vero, che manda e torna qui.
+   */
+  var stylePanel = document.querySelector('.appearance-style');
+  var styleForm = stylePanel ? stylePanel.querySelector('form.appearance-panel') : null;
+  if (styleForm) {
+    styleForm.addEventListener('click', function (event) {
+      var button = event.target.closest('button[name="style"]');
+      if (!button) {
+        return;
+      }
+      event.preventDefault();
+      var value = button.value;
+      root.setAttribute('data-style', value);
+      styleForm.querySelectorAll('button.style-choice').forEach(function (choice) {
+        var mine = choice === button;
+        choice.classList.toggle('is-current', mine);
+        if (mine) {
+          choice.setAttribute('aria-current', 'true');
+        } else {
+          choice.removeAttribute('aria-current');
+        }
+      });
+      var dot = stylePanel.querySelector('summary .style-dot');
+      if (dot) {
+        dot.className = 'style-dot style-dot-' + value;
+      }
+      stylePanel.open = false;
+      if (window.myonoAnello) window.myonoAnello.riaccendi();
+
+      var body = new URLSearchParams();
+      body.set('style', value);
+      var headers = { 'Content-Type': 'application/x-www-form-urlencoded' };
+      headers[header.content] = token.content;
+      fetch(styleForm.action, {
+        method: 'POST', headers: headers, body: body.toString(), credentials: 'same-origin',
+      }).catch(function () { /* offline: applied for this visit, not stored */ });
+    });
+  }
 
   /** Moves the ring, and repaints the dot in the closed pill. */
   function markCurrentAccent(accent) {
@@ -11003,4 +11046,133 @@ document.addEventListener('toggle', function (event) {
       card.classList.remove('is-leaving');
     }
   });
+})();
+
+/* ---------------------------------------------------------------------------
+ * L'anello di Galassia: la luce disegnata una volta.
+ *
+ * Luca, 12/11, sui mock: un filo sottile che «si assottiglia» all'inizio e alla fine, con un alone forte nei due colori
+ * della tavolozza. Un tratto SVG non si assottiglia, e un alone su un arco che si disegna e' una sfocatura per fotogramma
+ * (il 28/10 la Home scattava su Android per questo: NoGlowTest). Quindi l'arco SVG si disegna come sempre, sottile e senza
+ * filtri, e la luce e' una tela disegnata qui UNA volta, all'arrivo della pagina: il foglio di stile la tiene spenta finche'
+ * l'arco non si ferma, poi la accende e la fa battere con l'anello (gauge-light), muovendo solo opacita' e scala. Accesa la
+ * tela, l'anello porta is-lit e l'arco SVG si spegne; se qui qualcosa va storto la classe non arriva, e resta l'arco di sempre.
+ *
+ * Solo in Galassia (data-style sul tag html), solo con una lettura (un anello a vuoto non si accende), una volta per anello:
+ * sulla Home che arriva senza ricaricare, e su una carta scambiata da htmx, si rifa' sul contenuto nuovo.
+ * ------------------------------------------------------------------------- */
+(function () {
+  "use strict";
+
+  var GIRO = 389.6;          // la circonferenza dell'arco nel frammento (stroke-dasharray, raggio 62)
+  var RAGGIO = 62 / 140;     // il raggio sul lato del disegno (viewBox 140)
+  var FUORI = 0.3;           // .gauge-lit sporge del 30% per lato: lo spazio dell'alone
+  var PEZZI = 240;           // l'arco in pezzi, ognuno con il suo colore e il suo spessore
+
+  function rgb(colore) {
+    var tela = document.createElement('canvas');
+    tela.width = tela.height = 1;
+    var c = tela.getContext('2d');
+    c.fillStyle = '#000';
+    c.fillStyle = colore;
+    c.fillRect(0, 0, 1, 1);
+    var d = c.getImageData(0, 0, 1, 1).data;
+    return [d[0], d[1], d[2]];
+  }
+
+  // Pieno a meta' arco, a zero ai due capi.
+  function assottiglia(t) { return Math.pow(Math.sin(Math.PI * Math.min(1, Math.max(0, t))), 0.7); }
+
+  // L'arco a pezzi, dall'alto in senso orario fino al valore: colore dall'accento al dettaglio, spessore e opacita' che
+  // seguono assottiglia(). `largo` e' lo spessore pieno, in punti del disegno.
+  function arco(c, cx, cy, r, valore, da, a, largo, colore) {
+    var inizio = -Math.PI / 2, giro = valore * 2 * Math.PI;
+    c.lineCap = 'round';
+    for (var i = 0; i < PEZZI; i++) {
+      var t0 = i / PEZZI, t1 = Math.min(1, (i + 1.6) / PEZZI), tm = (t0 + t1) / 2, pieno = assottiglia(tm);
+      var col = colore || [0, 1, 2].map(function (k) { return Math.round(da[k] + (a[k] - da[k]) * tm); });
+      c.beginPath();
+      c.arc(cx, cy, r, inizio + t0 * giro, inizio + t1 * giro);
+      c.strokeStyle = 'rgba(' + col.join(',') + ',' + ((colore ? 0.6 : 0.3 + 0.7 * pieno) * (colore ? pieno : 1)) + ')';
+      c.lineWidth = largo * (0.18 + 0.82 * pieno);
+      c.stroke();
+    }
+  }
+
+  function accendi(anello) {
+    if (anello.querySelector('.gauge-lit') || anello.classList.contains('gauge-empty')) return;
+    var segno = anello.querySelector('.gauge-arc');
+    var lato = anello.offsetWidth;
+    if (!segno || !lato) return;
+    var valore = 1 - (parseFloat(segno.getAttribute('stroke-dashoffset')) || 0) / GIRO;
+    if (!(valore > 0.01)) return;
+    valore = Math.min(1, valore);
+
+    var radice = getComputedStyle(document.documentElement);
+    var da = rgb(radice.getPropertyValue('--accent').trim());
+    var a = rgb(radice.getPropertyValue('--accent-2').trim());
+    var dpr = Math.min(window.devicePixelRatio || 1, 3);
+    var misura = lato * (1 + 2 * FUORI), k = lato / 140;
+
+    var tela = document.createElement('canvas');
+    tela.className = 'gauge-lit';
+    tela.setAttribute('aria-hidden', 'true');
+    tela.width = tela.height = Math.round(misura * dpr);
+    var c = tela.getContext('2d');
+    c.scale(dpr, dpr);
+    var centro = misura / 2, r = lato * RAGGIO;
+
+    // L'alone: lo stesso arco, piu' largo, sfocato tre volte su una tela a parte. Senza `filter` sulla tela (un WebKit di
+    // prima di iOS 18) resta il filo senza alone, che e' comunque l'anello.
+    if ('filter' in c) {
+      var luce = document.createElement('canvas');
+      luce.width = luce.height = tela.width;
+      var l = luce.getContext('2d');
+      l.scale(dpr, dpr);
+      arco(l, centro, centro, r, valore, da, a, 5 * k);
+      [[26, 0.75], [12, 0.9], [4, 1]].forEach(function (passo) {
+        c.save();
+        c.setTransform(1, 0, 0, 1, 0, 0);
+        c.filter = 'blur(' + (passo[0] * k * dpr) + 'px)';
+        c.globalAlpha = passo[1];
+        c.drawImage(luce, 0, 0);
+        c.restore();
+      });
+    }
+    // Il filo, e dentro il filo bianco dove la luce e' piena.
+    arco(c, centro, centro, r, valore, da, a, 2.4 * k);
+    arco(c, centro, centro, r, valore, da, a, 0.9 * k, [255, 255, 255]);
+
+    anello.insertBefore(tela, anello.firstChild);
+    anello.classList.add('is-lit');
+  }
+
+  function inizia(radice) {
+    if (document.documentElement.getAttribute('data-style') !== 'galassia') return;
+    Array.prototype.forEach.call((radice || document).querySelectorAll('.gauge-hero'), function (anello) {
+      try {
+        accendi(anello);
+      } catch (e) {
+        // Resta l'arco di sempre: la luce e' un di piu'.
+        if (window.console) window.console.error(e);
+      }
+    });
+  }
+
+  inizia(document);
+  window.myonoPagina.quando(inizia);
+  document.addEventListener('htmx:afterSwap', function (evento) { inizia(evento.target); });
+
+  // Il selettore della testata cambia tavolozza e stile senza ricaricare (sopra, «The colour selector»): la tela ha i colori
+  // e lo stile di quando e' stata disegnata, quindi si butta e, se lo stile e' ancora Galassia, si ridisegna.
+  window.myonoAnello = {
+    riaccendi: function () {
+      Array.prototype.forEach.call(document.querySelectorAll('.gauge-hero'), function (anello) {
+        var tela = anello.querySelector('.gauge-lit');
+        if (tela) tela.remove();
+        anello.classList.remove('is-lit');
+      });
+      inizia(document);
+    },
+  };
 })();

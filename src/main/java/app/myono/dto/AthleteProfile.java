@@ -5,6 +5,7 @@ package app.myono.dto;
 import app.myono.model.Accent;
 import app.myono.model.AthleteType;
 import app.myono.model.Lifestyle;
+import app.myono.model.LookStyle;
 import app.myono.model.Sex;
 import app.myono.model.SupportedLanguage;
 import app.myono.model.Theme;
@@ -63,7 +64,13 @@ public record AthleteProfile(
          * lookup for one boolean would have undone the work that got a page render down to one read of
          * the users table.
          */
-        boolean onboardingPending) {
+        boolean onboardingPending,
+
+        /**
+         * Bento or Galassia (V226), the axis beside the palette: here for the same reason as the accent - every page writes it
+         * into {@code <html data-style="…">}, and the row is already read once per page.
+         */
+        LookStyle preferredStyle) {
 
     public static AthleteProfile from(UserAccount account) {
         return new AthleteProfile(
@@ -83,7 +90,8 @@ public record AthleteProfile(
                 account.getNeckCm(),
                 account.getHipCm(),
                 account.getTimeZone(),
-                account.getOnboardingDoneAt() == null);
+                account.getOnboardingDoneAt() == null,
+                account.getPreferredStyle());
     }
 
     /**

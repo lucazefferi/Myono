@@ -63,7 +63,7 @@ class GymCoachServiceTest {
 
         when(users.getProfile(any())).thenReturn(new AthleteProfile(
                 "Luca", "luca@example.com", null, null, null, null,
-                SupportedLanguage.ITALIAN, Theme.DARK, Accent.ATOMIC, null, null, null, null, null, null, null, false));
+                SupportedLanguage.ITALIAN, Theme.DARK, Accent.ATOMIC, null, null, null, null, null, null, null, false, app.myono.model.LookStyle.BENTO));
     }
 
     /** Una seduta con una serie fatta diversa dal piano: 6 × 42,5 invece di 8 × 40. */

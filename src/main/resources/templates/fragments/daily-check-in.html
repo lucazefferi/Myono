@@ -86,11 +86,14 @@
   collegamento e apre il foglio qui. Prima del 26/09 la carta della home si piegava e si apriva, ma
   il suo «Inizia il check-up» senza script restava fermo.
 */-->
+<!--/* Dal 12/11 la porta e' una tessera con lo spessore delle caselle accanto (Luca: «Check up da fare così non mi piace
+     rendilo una card con spessore»): sopra l'occhiello «Check-up», sotto lo stato grande, «Da fare» o «Fatto». Senza il
+     pallino: con due righe lo stato lo dice la parola. */-->
 <th:block th:fragment="door">
 <div class="checkin-door" id="daily-check-in" data-checkin-card th:if="${dailyCheckIn == null}">
     <a class="checkin-state" th:href="@{/check-up(compila=true)}" data-checkin-open>
-        <span class="checkin-state-dot" aria-hidden="true"></span>
-        <span th:text="#{checkin.door}">Check-up</span>
+        <span class="checkin-door-label" th:text="#{checkin.card.eyebrow}">Check-up</span>
+        <span class="checkin-door-word" th:text="#{checkin.door}">To do</span>
     </a>
     <th:block th:replace="~{fragments/daily-check-in :: dialog}"></th:block>
 </div>
@@ -99,8 +102,8 @@
      dentro e senza data-checkin-card: lo script non ha niente da agganciare. */-->
 <div class="checkin-door" th:if="${dailyCheckIn != null}">
     <a class="checkin-state is-done" th:href="@{/check-up}">
-        <span class="checkin-state-dot" aria-hidden="true"></span>
-        <span th:text="#{checkin.door.done}">Check-up done</span>
+        <span class="checkin-door-label" th:text="#{checkin.card.eyebrow}">Check-up</span>
+        <span class="checkin-door-word" th:text="#{checkin.door.done}">Done</span>
     </a>
 </div>
 </th:block>

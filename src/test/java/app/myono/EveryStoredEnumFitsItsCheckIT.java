@@ -97,6 +97,8 @@ class EveryStoredEnumFitsItsCheckIT extends DatabaseIntegrationTestBase {
             Map.entry("users.athlete_type", ids(AthleteType.values(), AthleteType::id)),
             Map.entry("users.preferred_language", ids(SupportedLanguage.values(), SupportedLanguage::tag)),
             Map.entry("users.preferred_theme", ids(Theme.values(), Theme::id)),
+            // Lo stile dell'interfaccia (V226): lo scrive UserAccount con id().
+            Map.entry("users.preferred_style", ids(app.myono.model.LookStyle.values(), app.myono.model.LookStyle::id)),
             Map.entry("users.preferred_accent", ids(Accent.values(), Accent::id)),
             Map.entry("users.coach_tone", ids(CoachTone.values(), CoachTone::id)),
             Map.entry("users.nutrition_tone", ids(CoachTone.values(), CoachTone::id)),

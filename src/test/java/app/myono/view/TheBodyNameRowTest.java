@@ -74,7 +74,7 @@ class TheBodyNameRowTest {
         OnboardingPages pages = new OnboardingPages(new app.myono.dto.AthleteProfile("Giulia Rossi",
                 "giulia@example.com", null, null, null, null, app.myono.model.SupportedLanguage.ITALIAN,
                 app.myono.model.Theme.DARK, app.myono.model.Accent.TIFFANY, null, null, null, null, null, null,
-                "Europe/Rome", false));
+                "Europe/Rome", false, app.myono.model.LookStyle.BENTO));
         String main = LayoutPages.main(pages.page(OnboardingStep.BODY));
         String open = main.substring(main.indexOf("<details class=\"onboarding-who\""));
         assertThat(open.substring(0, open.indexOf('>'))).contains("open");

@@ -51,7 +51,7 @@ class CoachPromptTest {
         return new AthleteProfile(
                 name, "athlete@example.com", birthDate, null, null,
                 maxHr == null ? null : maxHr.shortValue(),
-                SupportedLanguage.ENGLISH, Theme.DARK, Accent.ATOMIC, null, null, null, null, null, null, null, false);
+                SupportedLanguage.ENGLISH, Theme.DARK, Accent.ATOMIC, null, null, null, null, null, null, null, false, app.myono.model.LookStyle.BENTO);
     }
 
     @Test
@@ -222,7 +222,7 @@ class CoachPromptTest {
         AthleteProfile powerlifter = new AthleteProfile(
                 "Luca", "athlete@example.com", null, null, null, null,
                 SupportedLanguage.ENGLISH, Theme.DARK, Accent.ATOMIC, null, null,
-                app.myono.model.AthleteType.POWERLIFTER, null, null, null, null, false);
+                app.myono.model.AthleteType.POWERLIFTER, null, null, null, null, false, app.myono.model.LookStyle.BENTO);
 
         String context = prompt.athleteContext(powerlifter, List.of(), null, null);
 

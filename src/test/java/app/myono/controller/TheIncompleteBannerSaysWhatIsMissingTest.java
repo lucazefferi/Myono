@@ -51,7 +51,7 @@ class TheIncompleteBannerSaysWhatIsMissingTest {
         AthleteProfile missing = new AthleteProfile(giulia.displayName(), giulia.email(), giulia.birthDate(), null,
                 null, giulia.declaredMaxHr(), giulia.preferredLanguage(), giulia.preferredTheme(), giulia.preferredAccent(), giulia.sex(), null,
                 giulia.athleteType(), giulia.waistCm(), giulia.neckCm(), giulia.hipCm(), giulia.timeZone(),
-                giulia.onboardingPending());
+                giulia.onboardingPending(), app.myono.model.LookStyle.BENTO);
 
         assertThat(banner(missing, Locale.ITALIAN)).contains("Aggiungi il peso, l'altezza e quanto ti muovi.");
         assertThat(banner(missing, Locale.ENGLISH)).contains("Add your weight, your height and how active you are.");
@@ -95,7 +95,7 @@ class TheIncompleteBannerSaysWhatIsMissingTest {
             java.math.BigDecimal heightCm, Short maxHr, app.myono.model.Sex sex, app.myono.model.Lifestyle lifestyle) {
         return new AthleteProfile(p.displayName(), p.email(), birthDate, weightKg, heightCm, maxHr,
                 p.preferredLanguage(), p.preferredTheme(), p.preferredAccent(), sex, lifestyle, p.athleteType(), p.waistCm(),
-                p.neckCm(), p.hipCm(), p.timeZone(), p.onboardingPending());
+                p.neckCm(), p.hipCm(), p.timeZone(), p.onboardingPending(), app.myono.model.LookStyle.BENTO);
     }
 
     private static String banner(AthleteProfile profile, Locale locale) {
@@ -117,6 +117,6 @@ class TheIncompleteBannerSaysWhatIsMissingTest {
     private static AthleteProfile withoutLifestyle(AthleteProfile p) {
         return new AthleteProfile(p.displayName(), p.email(), p.birthDate(), p.weightKg(), p.heightCm(), p.declaredMaxHr(),
                 p.preferredLanguage(), p.preferredTheme(), p.preferredAccent(), p.sex(), null, p.athleteType(), p.waistCm(),
-                p.neckCm(), p.hipCm(), p.timeZone(), p.onboardingPending());
+                p.neckCm(), p.hipCm(), p.timeZone(), p.onboardingPending(), app.myono.model.LookStyle.BENTO);
     }
 }
