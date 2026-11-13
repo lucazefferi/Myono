@@ -55,9 +55,9 @@ description: Portare un cambiamento di Myono dal codice alla produzione - suite 
    - **Una PR di Dependabot** segue le stesse quattro condizioni di ogni altra.
    - Se la rete cade, si riprova con attese crescenti (2, 4, 8, 16 secondi).
 5. **La CI**: il workflow `CI` parte **solo sulle pull request verso `main`**, e a ogni push sul ramo della PR; non parte sul
-   merge, perché prova già il ramo unito a `main`. Dal 13/11 quattro controlli, quelli di Fedelix: `Test, SpotBugs,
-   immagine e Trivy` (le prove su TimescaleDB vera, poi l'immagine dal `Dockerfile` e Trivy), `Dependency-Check`,
-   `Gitleaks (tutta la storia)` e `Prove dell'app mobile`. SpotBugs per ora scrive e non blocca. Un'eccezione nuova in
+   merge, perché prova già il ramo unito a `main`. Dal 13/11 quattro controlli, i tre di Fedelix e il nostro: `Test,
+   SpotBugs, immagine e Trivy` (le prove su TimescaleDB vera, poi l'immagine dal `Dockerfile` e Trivy),
+   `Dependency-Check`, `Gitleaks (tutta la storia)` e `Prove dell'app mobile`. SpotBugs per ora scrive e non blocca. Un'eccezione nuova in
    `.trivyignore.yaml`, `.gitleaksignore` o `spotbugs-exclude.xml` si scrive con il motivo e solo con l'ok di Luca.
    Un push nuovo annulla la corsa di prima (`concurrency`): conta l'ultimo commit.
    - **Verde sull'ultimo commit, e ramo aggiornato a `main`**: si può chiedere l'ok.
@@ -67,7 +67,9 @@ description: Portare un cambiamento di Myono dal codice alla produzione - suite 
      rebase, non un permesso.
    - **Non partita perché i minuti di Actions sono finiti** (24/09 e 11/11: i lavori muoiono in pochi secondi senza log):
      non è verde. Si dice a Luca, con l'esito di `mvn clean verify` lanciato qui con Docker acceso e il conto delle IT
-     girate, e si unisce solo se lo dice lui.
+     girate, e quali controlli qui non girano: l'immagine e Trivy (a mano, se Docker e Trivy ci sono, come il 13/11),
+     Dependency-Check (il database NVD non si raggiunge), Gitleaks (fermato dai permessi dell'ambiente). Si unisce solo
+     se lo dice lui.
    - La protezione del branch su GitHub, che fermerebbe da sola un merge rosso, chiede GitHub Pro e oggi non c'è: questa
      regola è l'unica cosa che lo ferma (`OPERAZIONI.md`, «La CI e il merge su main»).
 6. **Il deploy**: Railway pubblica `main` a ogni merge e **non aspetta la CI** - «Wait for CI» è spento, come in Fedelix

@@ -62,7 +62,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-10-23 (9) — Un tetto in token per atleta, sopra ai contatori: 500.000 per finestra
 - 2026-10-23 (10) — La home apre con 50 istruzioni: le schede e gli obiettivi letti una volta
 - 2026-11-12 (6) — La CI parte solo sulle pull request verso `main`, e su `main` si arriva solo da lì: verde, rivista, con l'ok di Luca
-- 2026-11-13 (3) — La CI è quella di Fedelix: l'immagine passa da Trivy, Dependency-Check e Gitleaks, e SpotBugs per ora scrive senza bloccare
+- 2026-11-13 (3) — La CI è quella di Fedelix: l'immagine passa da Trivy, le librerie da Dependency-Check, la storia da Gitleaks, e SpotBugs per ora scrive senza bloccare
 
 ### Il coach e il modello
 
@@ -1164,7 +1164,7 @@ quietly disappears.
 | Item | Spec | Status |
 |------|------|--------|
 | Custom metrics (`import.job.duration`, `import.samples.inserted`, `ai.tokens`, …) | §12.1 | ✅ done in F5 |
-| JaCoCo coverage floor | §14.1, §14.8 | ✅ done in F5; the blocking NVD scan was removed from CI on 2026-08-26 because its cold synchronization made delivery impractically slow |
+| JaCoCo coverage floor | §14.1, §14.8 | ✅ done in F5; the blocking NVD scan was removed from CI on 2026-08-26 because its cold synchronization made delivery impractically slow, and is back since 2026-11-13 (DECISIONI 2026-11-13 (3)) |
 | Account deletion/reset | RF-12 | ✅ done; synchronous self-service export intentionally removed, access/portability handled on request |
 | Nightly insight batch | §9.8 | ✅ done in F5 |
 | Per-file parse timeout (60 s) | §7.7 | Open — the 500k sample cap is in place, the wall-clock timeout is not |
@@ -2715,6 +2715,10 @@ non quando cambia il codice. È il difetto di processo che questa sezione ammett
 **Why:** a wrist measurement must not be added ad hoc to a validated equation under the assumption that one more input makes it more precise. With no current feature or formula reading the value and no retention requirement, keeping sensitive data would only enlarge the privacy surface. V59 is separate because V58 has already been applied; deployed Flyway migrations are never rewritten after successful production application.
 
 ### NVD dependency scanning is removed from CI (2026-08-26)
+
+> **Superata il 2026-11-13 (3).** Dependency-Check è tornato nella CI, in un lavoro suo sulle pull request verso `main`,
+> con la chiave `NVD_API_KEY` e la cache: minuti, non ore. Il paragrafo «Enforcement boundary» qui sotto è superato
+> dalla 2026-11-12 (6).
 
 **Decision (supersedes the Dependency-Check setup added on 2026-08-25):** Maven owns the
 build contract and GitHub Actions orchestrates the same lifecycle used locally. CI runs:
@@ -47550,13 +47554,13 @@ build non raggiunge Central da questo ambiente), lo fa Railway al deploy. La rev
 nell'immagine nuova con l'`ENTRYPOINT` vero e il profilo `prod`: Java 21.0.13, Tomcat 11.0.27, fermo solo all'indirizzo
 del database che lì non c'è; e ha confrontato i valori di default del connettore di Tomcat fra le due versioni: uguali.
 
-## 2026-11-13 (3) — La CI è quella di Fedelix: l'immagine passa da Trivy, Dependency-Check e Gitleaks, e SpotBugs per ora scrive senza bloccare
+## 2026-11-13 (3) — La CI è quella di Fedelix: l'immagine passa da Trivy, le librerie da Dependency-Check, la storia da Gitleaks, e SpotBugs per ora scrive senza bloccare
 
-Luca, 13/11: *«Poi iniziamo a fare la CI come Fedelix»*, e poi *«Copia il file anche nel nostro repo, ovviamente
+Luca, 13/11: *«Poi iniziamo a fare la ci come fedelix»*, poi *«Copia il file anche nel nostro repo»* e *«Ovviamente
 cambiando i dovuti riferimenti»*. Il 12/11 era arrivata la logica (voce (6)); restavano i controlli, scritti in
 `docs/lavoro/DA-FARE.md` §91.
 
-**Cosa c'è ora**, lavoro per lavoro come in Fedelix (`.github/workflows/ci.yml`):
+**Cosa c'è ora** (`.github/workflows/ci.yml`): i tre lavori di Fedelix, e il quarto che era già nostro.
 - **Test, SpotBugs, immagine e Trivy**: `mvn -B -C verify` (le prove, quelle d'integrazione su TimescaleDB, SpotBugs con
   Find Security Bugs, l'SBOM di CycloneDX dentro il jar), poi `docker build` dal `Dockerfile` e Trivy sull'immagine:
   un rapporto che non blocca, e un blocco per le CVE alte e critiche che hanno una correzione. Le eccezioni in
@@ -47568,43 +47572,77 @@ cambiando i dovuti riferimenti»*. Il 12/11 era arrivata la logica (voce (6)); r
 
 **I riferimenti cambiati, e quello che resta diverso da Fedelix:**
 - solo `main`, non anche `develop`, che non c'è ancora; `mvn` invece di `./mvnw`, che qui non c'è; TimescaleDB invece di
-  PostgreSQL;
-- **SpotBugs per ora scrive e non blocca** (`failOnError` falso nel pom). Sul codice che c'era ha trovato 1.067
-  segnalazioni; Fedelix ne aveva tre, ognuna con un'eccezione approvata. Alla scelta fra «subito obbligatorio» e
-  «prima solo rapporto», Luca: *«Prima solo rapporto, poi obbligatorio [...] Ok poi in modo ricorsivo correggi tutto»*.
-  Si chiudono a lotti, ogni lotto una pull request, e quando il rapporto è vuoto la riga se ne va. Di 1.067, 889 sono
-  `EI_EXPOSE_REP`/`EI_EXPOSE_REP2`, che di solito è un bean Spring che conserva quello che riceve nel costruttore. Per
-  quelle era stata proposta un'eccezione unica; Luca no: *«Alla fine devi analizzare se sono davvero falsi, mi sembra
-  strano siano così tanti»*. Aveva ragione a dubitarne: divise per quello che il codice conserva o restituisce, **460 sono davvero
-  l'iniezione delle dipendenze** (un bean che tiene un servizio, un repository, il mapper), **390 sono record che tengono
-  una lista ricevuta da fuori così com'è** (un difetto vero: chi l'ha passata la può cambiare dopo), 17 moduli che
-  Spring riempie, 8 foto e file in `byte[]`, 10 entità e 4 record con un nostro oggetto. Alla domanda se fare
-  un'eccezione solo per i 460: *«Sì, solo per quei 460»*. È in `spotbugs-exclude.xml`, con il perché e il suo limite
-  (il filtro non legge le annotazioni, quindi la regola è «classe di primo livello dei pacchetti dei bean, campo che non
-  è una collezione, una data o un array»), provata contro i 460 uno per uno: il rapporto scende da 1.067 a 607. Il resto
-  si corregge a lotti, cominciando dalla sicurezza (Luca: *«Prima la sicurezza»*);
-- in più il lavoro delle prove mobile (scan S-120) e l'annullamento della corsa di prima a un push nuovo (i minuti).
+  PostgreSQL; le action alle versioni che il repository usava già;
+- **SpotBugs per ora scrive e non blocca** (`failOnError` falso nel pom): le segnalazioni escono nel log di `mvn verify`
+  come righe `[ERROR] Medium: …` sopra un `BUILD SUCCESS`. Sul codice che c'era ne ha trovate 1.067; Fedelix ne aveva
+  tre, ognuna con un'eccezione approvata. Alla scelta fra «subito obbligatorio» e «prima solo rapporto», Luca: *«Prima
+  solo rapporto, poi obbligatorio [...] Ok poi in modo ricorsivo correggi tutto»*. Si chiudono a lotti, ogni lotto una
+  pull request, e quando il rapporto è vuoto la riga se ne va. Di 1.067, 889 sono `EI_EXPOSE_REP`/`EI_EXPOSE_REP2`, che
+  di solito è un bean Spring che conserva quello che riceve nel costruttore. Per quelle era stata proposta un'eccezione
+  unica; Luca no: *«Alla fine devi analizzare se sono davvero falsi bloccanti mi sembra strano siano così tanti»*. Aveva
+  ragione a dubitarne: divise per quello che il codice conserva o restituisce, **460 sono davvero l'iniezione delle
+  dipendenze** (un bean che tiene un servizio, un repository, il mapper), **390 sono record che tengono una lista
+  ricevuta da fuori così com'è** (un difetto vero: chi l'ha passata la può cambiare dopo), 17 moduli che Spring
+  riempie, 6 foto e file in `byte[]` e 2 embedding in `float[]`, 10 entità e 4 record con un nostro oggetto. Alla
+  domanda se fare un'eccezione solo per i 460: *«Sì, solo per quei 460»*. È in `spotbugs-exclude.xml`, con il perché e
+  il suo limite: il filtro non legge le annotazioni e sul tipo accetta solo un nome esatto, quindi la regola è «classe
+  di primo livello dei pacchetti dei bean, campo che non è uno dei dodici tipi elencati (le collezioni, la data, gli
+  array)»; passerebbe anche un campo `ArrayList`, `Optional` o un nostro oggetto in una classe di primo livello di quei
+  pacchetti, e il 13/11 non ce n'è nessuno. Provata contro i 460 uno per uno, e riprovata dalla revisione: il rapporto
+  scende da 1.067 a 607. Il resto si corregge a lotti, cominciando dalla sicurezza (Luca: *«Prima la sicurezza»*);
+- in più il lavoro delle prove mobile (scan S-120), l'annullamento della corsa di prima a un push nuovo (i minuti), il
+  database di Trivy scaricato una volta per i due passi, il controllo della chiave NVD prima di Dependency-Check, `-C`
+  anche lì, e Gitleaks che legge il repository in sola lettura.
 
-**Dependency-Check torna, e rovescia la voce del 26/08** («NVD dependency scanning is removed from CI»): allora,
-senza una chiave, sincronizzare il database NVD durava ore. Con la chiave `NVD_API_KEY` e la cache di Fedelix sono pochi
-minuti. Luca, alla domanda se usare la chiave di Fedelix: è legata a chi l'ha chiesta, non al progetto, quindi sì; va
-aggiunta come segreto anche a questo repository (GitHub non li condivide fra repository), e Luca l'ha aggiunta il 13/11.
-Senza il segreto il lavoro supererebbe i venti minuti e andrebbe rosso.
+**Dependency-Check torna, e rovescia la voce del 26/08** («NVD dependency scanning is removed from CI», che ora ha la
+nota): allora, senza una chiave, sincronizzare il database NVD durava ore. Con la chiave `NVD_API_KEY` e la cache, come
+in Fedelix, sono pochi minuti. Alla domanda se usare la chiave di un altro progetto (una chiave NVD è di chi l'ha
+chiesta, non del progetto; GitHub però non condivide i segreti fra repository), Luca: *«Nvd chiave aggiunta»*. **Va
+anche fra i segreti di Dependabot**: GitHub passa ai workflow avviati da Dependabot solo quelli, e senza la chiave
+Dependency-Check andrebbe rosso su ogni sua PR (Fedelix lo scrive nella sua guida; l'ha notato la revisione). Senza
+chiave il lavoro ora si ferma al primo passo, e dice perché, invece di bruciare venti minuti.
 
-**La prima lettura ha già trovato qualcosa**: Trivy, quattro CVE critiche di Tomcat e cinque alte nell'immagine di base,
-in produzione (voce (2), corretta a parte perché non aspettasse questa).
+**La prima lettura ha già trovato qualcosa**, fatta a mano prima che i passi esistessero: Trivy, quattro CVE critiche di
+Tomcat e cinque alte di Jackson nel jar e cinque alte nell'immagine di base, in produzione (voce (2), corretta a parte
+perché non aspettasse questa). E Gitleaks, lanciato dalla revisione con il comando e l'immagine della CI su una copia
+della storia (qui, a chi scriveva, la scansione dei segreti era stata fermata dai permessi dell'ambiente): quattro
+segnalazioni in tre righe di prove vecchie, tutte valori finti (la chiave di una corsa in un JSON di prova, le password
+di una prova del cambio password). Vanno in `.gitleaksignore`, una riga per falso allarme, con l'ok di Luca; finché non
+ci sono Gitleaks è rosso.
+
+**È unita senza che la CI abbia mai girato.** I lavori su GitHub non partono dal 12/11: *«The job was not started
+because recent account payments have failed or your spending limit needs to be increased»*. Alla domanda, Luca:
+*«Unisci senza CI»*. Quindi nessuno dei quattro lavori è stato visto verde su GitHub, e Dependency-Check non ha girato
+da nessuna parte. La prima PR dopo che il conto è sistemato è la prima corsa vera, e può uscire rossa su cose che
+c'erano già (una CVE da 7 in su che Trivy non conta perché senza correzione, un falso allarme sul nome di una libreria),
+non sulla PR.
 
 **Deliberatamente non fatto.**
-- **Gitleaks non si è potuto leggere qui**: la scansione dei segreti della storia è stata fermata dai permessi di questo
-  ambiente. La prima lettura la fa la CI su GitHub; se trova falsi allarmi, vanno in `.gitleaksignore` con l'ok di Luca.
+- **Nessuna lettura periodica di `main`**: una CVE uscita dopo l'ultima PR la vede la PR dopo, o gli avvisi di
+  Dependabot (S-094). Fedelix fa lo stesso.
+- **Nessun file di eccezioni per Dependency-Check** (`suppressionFile`): Fedelix non l'ha. Il primo falso allarme
+  fermerà ogni PR finché non c'è; la strada è un `dependency-check-suppressions.xml` con la stessa regola degli altri tre
+  (motivo, ok di Luca, scadenza), e la riga nel pom.
 - **Un tetto al numero delle segnalazioni di SpotBugs** finché non blocca (perché il codice nuovo non ne aggiunga): non
-  c'è. Il lavoro dei lotti le porta a zero, e a zero il controllo diventa bloccante e fa da tetto lui.
+  c'è (il plugin avrebbe `maxAllowedViolations`, se Luca lo volesse). Il lavoro dei lotti le porta a zero, e a zero il
+  controllo diventa bloccante e fa da tetto lui.
+- **La cache di Dependency-Check è quella di Fedelix**, con la chiave della corsa: ogni corsa ne salva una nuova, e nel
+  tetto di 10 GB del repository può scacciare quelle di Maven e di npm. Una chiave fissa per PR la renderebbe più
+  piccola; resta com'è in Fedelix finché non si misura.
+- **Le immagini di Trivy e Gitleaks Dependabot non le vede** (sono `docker run` dentro il workflow): si aggiornano a
+  mano, come in Fedelix (`OPERAZIONI.md` §6.4b).
 - **La protezione di `main` e il ramo `develop`** restano in §91: la prima chiede GitHub Pro, il secondo un ambiente di
   test su Railway.
-- **I minuti di Actions**: i lavori diventano quattro per pull request invece di due, ognuno su una macchina sua. Con i
-  minuti finiti l'11/11, la CI resta non partita finché Luca non sistema il conto.
+- **Il costo in minuti**: per PR da circa 7-10 minuti fatturati a circa 20-30, quattro macchine invece di due; un giro
+  di Dependabot sulle sue PR aperte ne costerebbe centinaia. Raggruppare le PR di Dependabot (`groups`) è una scelta di
+  Luca, in §91.
 
-**Prova.** `mobile/tests/native-projects.test.mjs`: la CI costruisce l'immagine e la passa da Trivy con un passo che
-blocca, ha Dependency-Check con il segreto, Gitleaks su tutta la storia, i tre file delle eccezioni, e il pom ha
-SpotBugs, Find Security Bugs, Dependency-Check e CycloneDX; rossa con il workflow di prima. Il workflow è un YAML
-valido, e Trivy legge `.trivyignore.yaml` (provato qui sull'immagine di base).
+**Prova.** `mobile/tests/native-projects.test.mjs`, due prove: la CI costruisce l'immagine e la passa da Trivy con un
+passo che blocca, ha Dependency-Check con il segreto, Gitleaks su tutta la storia, i tre file delle eccezioni, e il pom
+ha SpotBugs, Find Security Bugs, Dependency-Check e CycloneDX; e nessun controllo si spegne senza che si veda (niente
+`continue-on-error`, `if:` o `|| true` nei passi che controllano, Gitleaks su `git` e senza `--log-opts`, il token che
+legge e basta, ogni checkout senza credenziali, la chiave NVD solo a Dependency-Check, `failBuildOnCVSS` non sopra 7 e
+mai `<skip>`). Rosse con il workflow di prima; la seconda vista rossa anche con quattro rotture fatte apposta (`|| true`
+sul blocco di Trivy, `continue-on-error` su Dependency-Check, permessi in scrittura, Gitleaks sulla cartella). Il
+workflow è un YAML valido, Trivy legge `.trivyignore.yaml`, e Gitleaks accetta `.gitleaksignore` (provati sulle immagini
+vere). **Revisione** in tre parti (il workflow, il pom e il filtro, i documenti): le correzioni sono in questa voce.

@@ -1,5 +1,5 @@
 # CI di Myono (spec §14.8): dal 13/11/2026 è quella di Fedelix, copiata con i riferimenti nostri (Luca: «Copia il file
-# anche nel nostro repo, ovviamente cambiando i dovuti riferimenti»). Dal 12/11 parte solo sulle pull request verso
+# anche nel nostro repo», «Ovviamente cambiando i dovuti riferimenti»). Dal 12/11 parte solo sulle pull request verso
 # main (Luca: «la CI parte quando c'è una PR verso main e solo se è verde si mergia, altrimenti no o si chiede il
 # permesso»). Action e immagini bloccate per SHA/digest.
 #
@@ -45,8 +45,10 @@ jobs:
     name: Test, SpotBugs, immagine e Trivy
     # Una versione scritta, non «latest»: l'immagine non cambia sotto ai piedi senza una PR che lo dica.
     runs-on: ubuntu-24.04
-    # La suite intera dura circa otto minuti, l'immagine e Trivy quattro o cinque: oltre i venti qualcosa è bloccato.
-    timeout-minutes: 20
+    # Trenta per le prime corse, poi si misura e si abbassa (revisione del 13/11): la suite dura da 5 a 8 minuti con la
+    # cache calda, ma ogni PR nuova parte a freddo (la CI non gira più su main, quindi nessuna cache da cui ripartire),
+    # e dopo vengono SpotBugs, il docker build che riscarica le dipendenze dentro l'immagine e Trivy, mai misurati qui.
+    timeout-minutes: 30
 
     steps:
       # Pinned by commit, not by tag: a tag can be moved to other code after it was reviewed, a commit
@@ -92,24 +94,29 @@ jobs:
       # L'immagine dal Dockerfile, come la costruisce Railway: fino al 13/11 la costruiva per primo Railway, dopo il merge.
       - run: docker build -t myono:ci .
 
-      # Trivy: prima il rapporto completo (non blocca), poi il blocco solo per le CVE alte con correzione. La prima
-      # lettura, il 13/11, ha trovato quattro CVE critiche in Tomcat e cinque alte nell'immagine di base, già in
-      # produzione (DECISIONI 2026-11-13 (2)).
+      # Trivy: prima il rapporto completo (non blocca), poi il blocco solo per le CVE alte e critiche con una correzione.
+      # La prima lettura, fatta a mano il 13/11 prima che questo passo esistesse, ha trovato quattro CVE critiche in
+      # Tomcat e cinque alte in Jackson nel jar, e cinque alte nell'immagine di base, già in produzione (DECISIONI
+      # 2026-11-13 (2)). I due passi dividono il database di Trivy (il volume trivy-cache): scaricato una volta, circa
+      # 1,1 GB, non due. Le immagini di Trivy e Gitleaks Dependabot non le vede: si aggiornano a mano (OPERAZIONI §6.4b).
       - name: Trivy (rapporto)
         run: >-
-          docker run --rm -v /var/run/docker.sock:/var/run/docker.sock
+          docker run --rm -v /var/run/docker.sock:/var/run/docker.sock -v trivy-cache:/root/.cache/trivy
           ghcr.io/aquasecurity/trivy:0.76.2@sha256:8f6bb947dbc528902e11f2f5be52f7b519f6a39d5d148f41166f2040499768fb
           image --severity HIGH,CRITICAL --exit-code 0 myono:ci
       # Le eccezioni (con motivo, ok di Luca e scadenza) stanno in .trivyignore.yaml
       - name: Trivy (blocco)
         run: >-
-          docker run --rm -v /var/run/docker.sock:/var/run/docker.sock -v "$PWD:/repo:ro"
+          docker run --rm -v /var/run/docker.sock:/var/run/docker.sock -v trivy-cache:/root/.cache/trivy
+          -v "$PWD:/repo:ro"
           ghcr.io/aquasecurity/trivy:0.76.2@sha256:8f6bb947dbc528902e11f2f5be52f7b519f6a39d5d148f41166f2040499768fb
-          image --severity HIGH,CRITICAL --ignore-unfixed --ignorefile /repo/.trivyignore.yaml --exit-code 1 myono:ci
+          image --skip-db-update --skip-java-db-update --severity HIGH,CRITICAL --ignore-unfixed
+          --ignorefile /repo/.trivyignore.yaml --exit-code 1 myono:ci
 
   # Le librerie del pom contro il database delle vulnerabilità NVD: rosso da un punteggio 7 in su (failBuildOnCVSS nel
   # pom). Qui era stato tolto il 26/08, perché senza chiave sincronizzare il database durava ore; con la chiave
-  # NVD_API_KEY (un segreto del repository, lo stesso valore di Fedelix) e la cache sono pochi minuti.
+  # NVD_API_KEY e la cache, come in Fedelix, sono pochi minuti. Il segreto sta due volte su GitHub: fra quelli di
+  # Actions e fra quelli di Dependabot, perché le PR di Dependabot vedono solo i secondi (OPERAZIONI §6.4b).
   dependency-check:
     name: Dependency-Check
     runs-on: ubuntu-24.04
@@ -132,7 +139,12 @@ jobs:
           key: dependency-check-${{ github.run_id }}
           restore-keys: dependency-check-
 
-      - run: mvn -B dependency-check:check
+      # Senza la chiave il database si scaricherebbe per ore e il lavoro andrebbe rosso a venti minuti: si ferma subito,
+      # e dice perché. -C come ogni download (audit di settembre, B-12).
+      - name: Dependency-Check
+        run: |
+          test -n "$NVD_API_KEY" || { echo "::error::manca il segreto NVD_API_KEY (Actions, o Dependabot per le sue PR)"; exit 1; }
+          mvn -B -C dependency-check:check
         env:
           NVD_API_KEY: ${{ secrets.NVD_API_KEY }}
 
@@ -148,8 +160,9 @@ jobs:
           fetch-depth: 0
           persist-credentials: false
 
+      # In sola lettura: Gitleaks legge la storia, non scrive niente.
       - run: >-
-          docker run --rm -v "$PWD:/repo"
+          docker run --rm -v "$PWD:/repo:ro"
           zricethezav/gitleaks:v8.30.1@sha256:c00b6bd0aeb3071cbcb79009cb16a60dd9e0a7c60e2be9ab65d25e6bc8abbb7f
           git --redact --no-banner --gitleaks-ignore-path /repo/.gitleaksignore /repo
 
