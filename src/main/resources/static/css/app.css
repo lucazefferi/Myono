@@ -16106,6 +16106,8 @@ button.plan-create-remove-exercise.badge-delete {
 
 /* «Elimina attività» in fondo alla pagina di un'attivita', fuori da una carta. */
 .activity-delete { margin: 4px 0 8px; }
+/* «Elimina il piano» in fondo alla carta del piano alimentare (13/11), staccato dalle note sopra. */
+.diet-plan-delete { margin-top: 16px; }
 
 /* Il record sotto il titolo di un'attivita': la corona con la parola e la frase intera, nell'accento
    da leggere (dopo le verifiche del 26/09: «si legge aprendo l'allenamento» era scritto in tre posti,

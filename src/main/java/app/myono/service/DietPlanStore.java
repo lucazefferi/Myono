@@ -91,6 +91,21 @@ public class DietPlanStore {
     }
 
     /**
+     * Toglie il piano alimentare dell'atleta, e basta (13/11, Luca: «Non è possibile eliminare un piano alimentare caricato.
+     * Aggiungi l'opzione per eliminare il piano alimentare caricato, così che io possa caricarne uno nuovo»). Fino ad allora
+     * un piano se ne andava solo sostituito da un altro. Tutte le righe dell'atleta, come {@link #replace}: la proprietà è
+     * nella query, e l'id viene dalla sessione.
+     *
+     * @return quante righe ha tolto: zero se non c'era niente
+     */
+    @Transactional
+    public long forget(UUID userId) {
+        long removed = plans.deleteAllByUserId(userId);
+        log.info("Removed {} eating plan row(s) for user {}", removed, userId);
+        return removed;
+    }
+
+    /**
      * Updates one meal in the authenticated athlete's current normalized plan.
      *
      * <p>The browser sends a canonical day and an ordinal within that day, never a database id.
