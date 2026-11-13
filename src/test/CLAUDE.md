@@ -70,7 +70,8 @@ collegamento passavano tutti e tre. `Cascade` (in `src/test/.../view`) calcola c
 vero - il tag, le classi, gli antenati, con e senza script - per importanza, specificità e posizione, anche
 dentro a un `@media`, e **fallisce su un selettore che nomina l'elemento e che non sa valutare** (un
 fratello, `:has()`), invece di saltarlo. `TheHistoryTakesAFingerTest` e `ShareIsAlwaysColouredTest` la usano. Uno stile si dice sulla radice con il suo
-valore, `html[data-style=galassia]` (13/11): un attributo con un valore che la catena non porta non si indovina, si ferma.
+valore, `html[data-style=galassia]` (13/11): senza il valore nella catena la regola di Galassia non vince, e la prova legge Bento
+senza dirlo (si ferma solo se la regola nomina anche una classe dell'elemento).
 **E la catena e' quella vera**: con `section.card` al posto di `section.card.weight-trend` una regola scritta
 dopo con l'antenato vero rimetteva l'accento nudo sulla linea del peso, e la prova restava verde (26/09).
 
