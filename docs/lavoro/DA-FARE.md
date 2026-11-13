@@ -4441,13 +4441,11 @@ niente diventi rosso; un merge rosso lo ferma solo la regola, non GitHub.
 **Da Luca, perché la CI giri** (13/11): il conto di GitHub (le corse dicono *«recent account payments have failed or
 your spending limit needs to be increased»*). Fatti il 13/11: il segreto `NVD_API_KEY` fra quelli di Actions e di
 Dependabot (Luca: *«chiavi aggiunte»*), le tre righe di `.gitleaksignore` (*«Sì, aggiungile»*) e le PR di Dependabot raggruppate (*«Sì, raggruppale»*).
-Lasciato (*«No, per ora no»*; *«Ma la ci deve partire solo su pr verso main...»*): un lavoro su `main` che tenga calda
-la cache del database NVD, che GitHub non passa da una PR all'altra (ogni PR nuova, senza, lo riscarica in 4-7
-minuti). Sarebbe una corsa fuori dalle PR verso `main`, e la regola è che la CI parte solo lì.
-
-**Promemoria per Luca** (13/11: *«dopo ricordami di vedere il file [la guida alla CI] di Fedelix»*): rileggere insieme
-la guida alla CI che Fedelix tiene fra i suoi documenti, e decidere se ne serve una uguale qui. Oggi la CI di Myono è spiegata in
-`OPERAZIONI.md` §6.4b e nei commenti di `.github/workflows/ci.yml`.
+**Il giro notturno e la guida, fatti il 13/11** (DECISIONI 2026-11-13 (21)). Lasciato la mattina (*«No, per ora no»*),
+il lavoro su `main` che tiene la copia del database NVD l'ha chiesto Luca la sera, con la CI di Fedelix in allegato:
+*«copia la logica ci di fedelix [...] ovviamente per il momento vale solo per main»*. Ora c'è `vulnerabilities.yml`, e
+Dependency-Check nelle PR parte solo se cambia il pom; la guida è `docs/ci.md` (il promemoria di rileggere quella di
+Fedelix è chiuso: è stata copiata).
 
 ## 13. Promemoria — tutto quello che resta, in una tabella
 

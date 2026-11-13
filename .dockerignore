@@ -10,3 +10,28 @@ data
 scratchpad
 docs
 *.md
+.claude
+
+# Secrets, in any folder - src/ included (13/11, from Fedelix: «copia la logica ci di fedelix»). Unlike .gitignore, a
+# pattern without **/ here matches the top folder only. Nothing under src/ or mobile/ matches any of these today.
+**/.env*
+**/*.p12
+**/*.pfx
+**/*.pem
+**/*.key
+**/*.p8
+**/*.jks
+**/*.pkpass
+**/secrets
+**/*credentials*.json
+**/*service-account*.json
+**/*.csr
+**/*.cer
+**/*.crt
+**/*.der
+**/*.keystore
+**/*.truststore
+**/*service_account*.json
+**/*-key.json
+**/*_key.json
+**/client_secret*.json
