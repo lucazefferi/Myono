@@ -49,11 +49,17 @@ import app.myono.repository.TrainingHistoryRepository;
  * un array). Gli overload nuovi li vede SpotBugs, perché ogni eccezione porta la firma intera.
  *
  * <p>E l'elenco è scritto due volte, qui e in {@code spotbugs-exclude.xml}, apposta: ogni eccezione sulle iniezioni,
- * in qualunque forma, deve essere una di queste, così una nuova passa da qui prima di valere.
+ * in qualunque forma, deve essere una di queste, così una nuova passa da qui prima di valere. Tranne le tre dei log
+ * (13/11), una classe e un metodo con la firma ciascuna, che hanno la loro prova.
  */
 class TheExceptedQueriesGlueNoTextTest {
 
     private static final Path EXCLUDE = Path.of("spotbugs-exclude.xml");
+
+    /** La sola forma di un'eccezione sui log che questa prova lascia passare. */
+    private static final Pattern LOG_EXCLUSION = Pattern.compile("(?s)\\s*<Bug pattern=\"CRLF_INJECTION_LOGS\"/>"
+            + "\\s*<Class name=\"app\\.myono\\.[\\w.$]+\"/>"
+            + "\\s*<Method name=\"\\w+\" params=\"[^\"]+\" returns=\"[^\"]+\"/>\\s*");
 
     private static final UUID ATHLETE = UUID.fromString("5e471e11-a000-4000-8000-00000000a7e1");
     private static final UUID ACTIVITY = UUID.fromString("5e471e11-b000-4000-8000-0000000000b2");
@@ -155,7 +161,7 @@ class TheExceptedQueriesGlueNoTextTest {
     }
 
     @Test
-    @DisplayName("le eccezioni sulle iniezioni in spotbugs-exclude.xml sono queste, con la firma, né una di più né una di meno")
+    @DisplayName("le eccezioni sulle iniezioni SQL in spotbugs-exclude.xml sono queste, con la firma, e nessun'altra iniezione passa")
     void theListIsTheSameInBothPlaces() throws IOException {
         String filter = Files.readString(EXCLUDE, StandardCharsets.UTF_8).replaceAll("(?s)<!--.*?-->", "");
         Matcher match = Pattern.compile("(?s)<Match>(.*?)</Match>").matcher(filter);
@@ -166,11 +172,14 @@ class TheExceptedQueriesGlueNoTextTest {
         List<String> unrecognised = new ArrayList<>();
         while (match.find()) {
             String body = match.group(1);
-            // Le eccezioni sulle query: SQL_INJECTION in ogni sua variante. Non le CRLF_INJECTION_LOGS dei log (13/11), che
-            // sono un'altra famiglia e hanno la loro prova, TheLogsCannotBeSplitTest.
+            // Le eccezioni dei log (CRLF_INJECTION_LOGS, 13/11) sono un'altra famiglia, con la loro prova
+            // (TheLogsCannotBeSplitTest): passa solo la loro forma esatta, una classe e un metodo con la firma intera.
+            // Tutto il resto che nomina un'iniezione - anche un CRLF senza classe, o dentro un <Or> - resta qui.
+            if (LOG_EXCLUSION.matcher(body).matches()) {
+                continue;
+            }
             boolean aboutInjection = body.toUpperCase(java.util.Locale.ROOT).contains("SQL")
-                    || body.contains("SECURITY")
-                    || (body.contains("INJECTION") && !body.contains("\"CRLF_INJECTION_LOGS\""));
+                    || body.contains("SECURITY") || body.contains("INJECTION");
             if (!aboutInjection) {
                 continue;
             }

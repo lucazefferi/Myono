@@ -86,8 +86,8 @@ through Testcontainers, and **those skip themselves silently when no daemon is r
 takes with them the only check that the migrations apply and that one athlete cannot read another's
 rows. A green `mvn verify` with Docker stopped is not the same green.
 
-`mvn verify` also runs SpotBugs with Find Security Bugs, and since 13/11 it blocks: a finding is an `[ERROR] Medium: …`
-line and a `BUILD FAILURE`. The 1,067 findings of the code before were closed that day (`docs/DECISIONI.md` 2026-11-13
+`mvn verify` also runs SpotBugs with Find Security Bugs, and since 13/11 it blocks: a finding is an `[ERROR] Medium: …` or
+`[ERROR] High: …` line and a `BUILD FAILURE`. The 1,067 findings of the code before were closed that day (`docs/DECISIONI.md` 2026-11-13
 (3)-(20)); a false alarm gets an exclusion in `spotbugs-exclude.xml` only with Luca's OK.
 
 ## Production deployment

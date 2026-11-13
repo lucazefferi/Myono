@@ -57,7 +57,7 @@ description: Portare un cambiamento di Myono dal codice alla produzione - suite 
 5. **La CI**: il workflow `CI` parte **solo sulle pull request verso `main`**, e a ogni push sul ramo della PR; non parte sul
    merge, perché prova già il ramo unito a `main`. Dal 13/11 quattro controlli, i tre di Fedelix e il nostro: `Test,
    SpotBugs, immagine e Trivy` (le prove su TimescaleDB vera, poi l'immagine dal `Dockerfile` e Trivy),
-   `Dependency-Check`, `Gitleaks (tutta la storia)` e `Prove dell'app mobile`. SpotBugs per ora scrive e non blocca. Un'eccezione nuova in
+   `Dependency-Check`, `Gitleaks (tutta la storia)` e `Prove dell'app mobile`. SpotBugs blocca dal 13/11, a zero segnalazioni. Un'eccezione nuova in
    `.trivyignore.yaml`, `.gitleaksignore` o `spotbugs-exclude.xml` si scrive con il motivo e solo con l'ok di Luca.
    Un push nuovo annulla la corsa di prima (`concurrency`): conta l'ultimo commit.
    - **Verde sull'ultimo commit, e ramo aggiornato a `main`**: si può chiedere l'ok.
@@ -70,9 +70,8 @@ description: Portare un cambiamento di Myono dal codice alla produzione - suite 
      girate, e quali controlli qui non girano: l'immagine e Trivy (a mano, se Docker e Trivy ci sono, come il 13/11),
      Dependency-Check (il database NVD non si raggiunge), Gitleaks (fermato dai permessi dell'ambiente). Si unisce solo
      se lo dice lui.
-   - **Una deroga, e una sola** (Luca, 13/11, alla domanda se unire da solo i lotti di SpotBugs mentre la CI non parte
-     per il conto di GitHub: *«Unisci da solo i lotti»*): le PR dei lotti di SpotBugs le unisce Claude, dopo la revisione
-     indipendente e la suite verde qui. Per ogni altra PR il riepilogo e l'ok di Luca restano (`OPERAZIONI.md` §6.4b).
+   - **La deroga dei lotti di SpotBugs è scaduta** (Luca, 13/11: *«Unisci da solo i lotti»*): valeva per le PR dei lotti,
+     e i lotti sono finiti il 13/11. Per ogni PR il riepilogo e l'ok di Luca restano (`OPERAZIONI.md` §6.4b).
    - La protezione del branch su GitHub, che fermerebbe da sola un merge rosso, chiede GitHub Pro e oggi non c'è: questa
      regola è l'unica cosa che lo ferma (`OPERAZIONI.md`, «La CI e il merge su main»).
 6. **Il deploy**: Railway pubblica `main` a ogni merge e **non aspetta la CI** - «Wait for CI» è spento, come in Fedelix
