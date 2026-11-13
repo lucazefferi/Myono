@@ -47699,12 +47699,20 @@ l'unità di tempo della nutrizione (`NutritionHistoryRepository`, 1), la colonna
 mai scatenare direttamente i dati dell'utente o input»*. Verificato metodo per metodo prima di scriverle: quello che si
 incolla sono testi del codice scelti da un `boolean` o da un enum (anche la colonna della telemetria viene dalla
 definizione dell'enum, non dal testo arrivato con la richiesta), e ogni valore dell'atleta o della richiesta passa come
-`?`. Le eccezioni sono una per metodo in `spotbugs-exclude.xml`, con la condizione scritta; il rapporto scende a 564.
-**`TheExceptedQueriesGlueNoTextTest` tiene la condizione**: in un metodo con l'eccezione nessun parametro di testo
-(`String`, una collezione, `Object`) sta accanto a un `+`, e l'elenco dei metodi è scritto due volte, lì e nel filtro,
-perché un'eccezione nuova passi anche da quella prova. Vista rossa incollando la disciplina nella query della
-cronologia; la prima volta non lo era, perché la prova toglieva i «commenti» e un `" /* " + sport + " */"` dentro una
-stringa sembrava uno: ora toglie solo quelli che cominciano la riga.
+`?`. Le eccezioni sono una per metodo in `spotbugs-exclude.xml`, con la condizione scritta; il rapporto scende a 564,
+nessuna iniezione segnalata.
+**La condizione è tenuta in due modi**, dopo una seconda revisione che ha rotto la prima versione con quattro
+iniezioni vere, tutte rimaste verdi:
+- **ogni eccezione porta la firma intera** (`params` e `returns`): un metodo nuovo con lo stesso nome torna segnalato
+  da SpotBugs (visto: una `readSeries` a quattro argomenti con un `.formatted(column)` è segnalata). Il tipo di
+  ritorno serve davvero: senza, SpotBugs confronta la firma come un'espressione regolare, e il `$` di
+  `PhoneHistoryView$Unit` vuol dire «fine riga», cioè le due eccezioni con l'unità non prendevano niente;
+- **`TheExceptedQueriesGlueNoTextTest` prova il comportamento**: chiama i nove metodi con un `JdbcTemplate` finto e
+  valori riconoscibili, per ogni valore degli enum che sceglie i pezzi, e chiede che nessun valore compaia nel testo
+  SQL e che ognuno arrivi fra i parametri. La prima versione guardava il sorgente, un parametro accanto a un `+`, e
+  non vedeva `.formatted`, `append`, un metodo di aiuto o un array. E ogni eccezione sulle iniezioni nel filtro, in
+  qualunque forma, deve essere una di quelle chiamate dalla prova: una nuova, o una su tutta una classe, la fa
+  diventare rossa. Viste rosse tutte e due le cose.
 
 **Prova.** `AListReachesTheQueryAsAnArrayIT`, sul PostgreSQL vero: le due query con l'array che nessuna IT toccava
 (`findObserved`, `markStale`), con due atleti; le altre tre sono già sotto le loro IT. E `OnlyThisAthleteReachesTheCoachTest`

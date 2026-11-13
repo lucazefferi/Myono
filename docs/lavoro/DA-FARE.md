@@ -4365,8 +4365,8 @@ pom.
   embedding in `float[]`. A zero, via `failOnError` dal pom.
 - **Le 31 query segnalate come SQL injection: 22 fatte il 13/11** (DECISIONI 2026-11-13 (4)): il testo è una
   costante e le liste di id un array. Le 9 che restano hanno un'eccezione ciascuna, approvata da Luca a una
-  condizione (*«solo se usiamo dei segnaposto»*), verificata e tenuta da `TheExceptedQueriesGlueNoTextTest`. Il
-  rapporto è a 564.
+  condizione (*«solo se usiamo dei segnaposto»*): verificata, scritta con la firma intera del metodo, e provata sul
+  comportamento da `TheExceptedQueriesGlueNoTextTest`. Il rapporto è a 564.
 - **La protezione di `main` su GitHub** (per Luca): chiede GitHub Pro. I tre interruttori sono in `OPERAZIONI.md` §6.4b.
 - **Il ramo `develop` con un ambiente di test su Railway**: le PR di lavoro verso `develop`, e una versione provata in
   produzione con una PR da `develop` a `main`. Ha un costo su Railway, e chiede di decidere quali dati usa il test.

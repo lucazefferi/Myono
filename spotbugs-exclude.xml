@@ -58,47 +58,57 @@
     (dalla definizione dell'enum, mai dal testo arrivato con la richiesta).
     La condizione di Luca, 13/11: «Approva le solo se usiamo dei segnaposto non dobbiamo mai scatenare direttamente i
     dati dell'utente o input». Verificata metodo per metodo: ogni valore dell'atleta o della richiesta passa come «?».
-    TheExceptedQueriesGlueNoTextTest la tiene: in questi metodi nessun parametro di testo è incollato nella query, e
-    un metodo nuovo in questo elenco va scritto anche lì.
+    Ogni eccezione ha la firma intera del metodo (params e returns): un overload nuovo, con lo stesso nome, torna
+    segnalato (la revisione ne ha scritti quattro con un'iniezione vera, e senza firma SpotBugs li taceva tutti). Il
+    tipo di ritorno non è un dettaglio: senza, SpotBugs confronta la firma come un'espressione regolare, e il $ di un
+    tipo annidato (PhoneHistoryView$Unit) vuol dire «fine riga», cioè non prende niente.
+    TheExceptedQueriesGlueNoTextTest prova la condizione sul comportamento: chiama i nove metodi con valori
+    riconoscibili, e nessuno compare nel testo SQL, ognuno arriva come parametro. E l'elenco è scritto anche lì: una
+    eccezione SQL nuova, in qualunque forma, la fa diventare rossa finché non la si guarda.
   -->
   <Match>
     <Bug pattern="SQL_INJECTION_SPRING_JDBC"/>
     <Class name="app.myono.repository.AccountResetRepository"/>
-    <Method name="takeTheGates"/>
+    <Method name="takeTheGates" params="java.util.UUID" returns="int"/>
   </Match>
   <Match>
     <Bug pattern="SQL_INJECTION_SPRING_JDBC"/>
     <Class name="app.myono.repository.AccountResetRepository"/>
-    <Method name="deleteRecordedDataOf"/>
+    <Method name="deleteRecordedDataOf" params="java.util.UUID" returns="int"/>
   </Match>
   <Match>
     <Bug pattern="SQL_INJECTION_SPRING_JDBC"/>
     <Class name="app.myono.repository.TrainingHistoryRepository"/>
-    <Method name="findPage"/>
+    <Method name="findPage" params="java.util.UUID,int,int" returns="java.util.List"/>
   </Match>
   <Match>
     <Bug pattern="SQL_INJECTION_SPRING_JDBC"/>
     <Class name="app.myono.repository.TrainingHistoryRepository"/>
-    <Method name="findSince"/>
+    <Method name="findPage" params="java.util.UUID,java.lang.String,int,int" returns="java.util.List"/>
+  </Match>
+  <Match>
+    <Bug pattern="SQL_INJECTION_SPRING_JDBC"/>
+    <Class name="app.myono.repository.TrainingHistoryRepository"/>
+    <Method name="findSince" params="java.util.UUID,java.time.Instant,int" returns="java.util.List"/>
   </Match>
   <Match>
     <Bug pattern="SQL_INJECTION_SPRING_JDBC"/>
     <Class name="app.myono.repository.PhoneHistoryRepository"/>
-    <Method name="averages"/>
+    <Method name="averages" params="java.util.UUID,app.myono.model.PhoneFigure,java.time.LocalDate,java.time.LocalDate,java.time.LocalDate,java.time.LocalDate" returns="java.util.Optional"/>
   </Match>
   <Match>
     <Bug pattern="SQL_INJECTION_SPRING_JDBC"/>
     <Class name="app.myono.repository.PhoneHistoryRepository"/>
-    <Method name="points"/>
+    <Method name="points" params="java.util.UUID,app.myono.model.PhoneFigure,java.time.LocalDate,java.time.LocalDate,app.myono.dto.PhoneHistoryView$Unit" returns="java.util.List"/>
   </Match>
   <Match>
     <Bug pattern="SQL_INJECTION_SPRING_JDBC"/>
     <Class name="app.myono.repository.NutritionHistoryRepository"/>
-    <Method name="points"/>
+    <Method name="points" params="java.util.UUID,java.time.LocalDate,java.time.LocalDate,app.myono.dto.PhoneHistoryView$Unit" returns="java.util.List"/>
   </Match>
   <Match>
     <Bug pattern="SQL_INJECTION_SPRING_JDBC"/>
     <Class name="app.myono.repository.TelemetryQueryRepository"/>
-    <Method name="readSeries"/>
+    <Method name="readSeries" params="java.util.UUID,java.util.UUID,app.myono.model.TelemetryMetric" returns="java.util.List"/>
   </Match>
 </FindBugsFilter>
