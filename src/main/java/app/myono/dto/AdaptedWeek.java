@@ -26,9 +26,18 @@ import app.myono.model.SportType;
  * @param conflict    «Il piano non torna», quando una seduta chiave salta (fase B2, seconda parte); null se no
  * @param compromises le regole che anche la settimana migliore non rispetta, come chiavi della frase (M5, 01/11): dette sotto i
  *                    perché, come in chat; vuoto quando le rispetta tutte
+ * @param advice      i consigli per un giorno con meno tempo di quanto chiede la palestra che ci resta, già a parole (13/11, Luca:
+ *                    «le schede che hai in programma sono più lunghe, fai solo gli esercizi principali»): la palestra non cambia
+ *                    nel calendario, quindi non è un cambiamento, ed è detta sotto i perché; vuoto senza minuti detti
  */
 public record AdaptedWeek(LocalDate monday, List<Day> plan, List<Day> adapted, List<Change> changes,
-        String fingerprint, PlanConflict conflict, List<String> compromises) {
+        String fingerprint, PlanConflict conflict, List<String> compromises, List<String> advice) {
+
+    /** Senza i consigli dei giorni con meno tempo: com'era fino al 13/11. */
+    public AdaptedWeek(LocalDate monday, List<Day> plan, List<Day> adapted, List<Change> changes, String fingerprint,
+            PlanConflict conflict, List<String> compromises) {
+        this(monday, plan, adapted, changes, fingerprint, conflict, compromises, List.of());
+    }
 
     /** Senza i compromessi: com'era fino al 01/11. */
     public AdaptedWeek(LocalDate monday, List<Day> plan, List<Day> adapted, List<Change> changes, String fingerprint,
@@ -104,6 +113,7 @@ public record AdaptedWeek(LocalDate monday, List<Day> plan, List<Day> adapted, L
         adapted = List.copyOf(adapted);
         changes = List.copyOf(changes);
         compromises = compromises == null ? List.of() : List.copyOf(compromises);
+        advice = advice == null ? List.of() : List.copyOf(advice);
     }
 
     /** Che cambiamento è. */

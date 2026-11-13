@@ -401,16 +401,15 @@ class ThePlanFitsTheDaysTest {
     }
 
     @Test
-    @DisplayName("«venerdì ho solo mezz'ora»: il lento da 40 minuti lascia venerdì; senza un giorno libero salta, e si chiede")
-    void aDayWithLessTime() {
+    @DisplayName("«venerdì non posso»: il lento senza un giorno libero salta, e si chiede se due in un giorno vanno bene")
+    void aDayWithoutAFreeOne() {
         rows.add(row(SportType.RUNNING, SessionKind.EASY_RUN, MON.plusDays(4), "6", 40, true));
-        app.myono.dto.WeekRequest request = new app.myono.dto.WeekRequest(Set.of(), java.util.Map.of(),
-                java.util.Map.of(MON.plusDays(4), 30));
+        app.myono.dto.WeekRequest request = cannot(MON.plusDays(4));
 
         AdaptedWeekService.Preview preview = adapted.ofRequest(ATHLETE, MON, request, Locale.ITALIAN).orElseThrow();
         AdaptedWeek week = preview.week();
 
-        assertThat(week.adapted().get(4).items()).as("venerdì non tiene un lento da 40").isEmpty();
+        assertThat(week.adapted().get(4).items()).as("venerdì resta vuoto").isEmpty();
         // Luca, 02/11: «non va bene mettere due sedute assieme nello stesso giorno, doveva sacrificarne una», e la domanda.
         assertThat(week.changes()).as("nessun giorno libero: salta, invece di finire accanto a un'altra seduta")
                 .anyMatch(c -> c.from() == 4 && c.op() == AdaptedWeek.Op.DROP);
@@ -420,7 +419,82 @@ class ThePlanFitsTheDaysTest {
                 .orElseThrow();
         assertThat(together.doublesWouldKeep()).as("risposto: non si chiede più").isZero();
         assertThat(together.week().changes()).filteredOn(c -> c.from() == 4 && c.op() == AdaptedWeek.Op.MOVE).singleElement()
-                .satisfies(move -> assertThat(move.why()).contains("Venerdì hai solo 30′, me l'hai detto."));
+                .satisfies(move -> assertThat(move.why()).contains("Venerdì non puoi, me l'hai detto."));
+    }
+
+    // ---------- un giorno con meno tempo (13/11) ----------
+
+    /**
+     * Luca, 13/11: <i>«Se ti dice venerdì ho mezz'ora, il coach deve dire: in mezz'ora posso metterti solo una corsa breve, o
+     * ti consiglio una scheda breve, oppure: le schede che hai in programma sono più lunghe, fai solo gli esercizi
+     * principali»</i>. Fino ad allora il lento da 40 minuti lasciava venerdì, o saltava: «Venerdì hai solo 30′».
+     */
+    private static app.myono.dto.WeekRequest only(LocalDate day, int minutes) {
+        return new app.myono.dto.WeekRequest(Set.of(), java.util.Map.of(), java.util.Map.of(day, minutes));
+    }
+
+    @Test
+    @DisplayName("«venerdì ho mezz'ora»: il lento da 40 minuti resta venerdì e diventa una corsa breve, e «Applica» la scrive")
+    void aShortDayMakesTheRunShort() {
+        PlannedSession easy = row(SportType.RUNNING, SessionKind.EASY_RUN, MON.plusDays(4), "6", 40, true);
+        rows.add(easy);
+
+        AdaptedWeek week = adapted.ofRequest(ATHLETE, MON, only(MON.plusDays(4), 30), Locale.ITALIAN).orElseThrow().week();
+
+        List<AdaptedWeek.Change> shortened = week.changes().stream().filter(c -> c.op() == AdaptedWeek.Op.SHORTEN).toList();
+        assertThat(shortened).hasSize(1);
+        AdaptedWeek.Change shorter = shortened.get(0);
+        assertThat(shorter.from()).isEqualTo(4);
+        assertThat(shorter.to()).as("resta venerdì").isEqualTo(4);
+        assertThat(shorter.title()).isEqualTo("Il lento · 6 km → 4 km");
+        assertThat(shorter.why()).isEqualTo("Venerdì hai mezz'ora: ci sta solo una corsa breve, e diventa quella.");
+        assertThat(week.moves()).as("non lascia il suo giorno").noneMatch(m -> m.from() == 4);
+        assertThat(week.adapted().get(4).isEased()).isTrue();
+        assertThat(week.advice()).as("la corsa ha la sua riga: niente consiglio in più").isEmpty();
+
+        assertThat(adapted.applyRequest(ATHLETE, MON, only(MON.plusDays(4), 30), week.fingerprint(), null, Locale.ITALIAN))
+                .isNull();
+        assertThat(easy.getPlannedOn()).isEqualTo(MON.plusDays(4));
+        assertThat(easy.getDistanceKm()).isEqualByComparingTo("4");
+        assertThat(easy.getDurationMin().intValue()).as("i minuti seguono i km, dentro la mezz'ora").isLessThanOrEqualTo(30);
+    }
+
+    @Test
+    @DisplayName("«mercoledì ho mezz'ora»: la palestra da un'ora resta, con gli esercizi principali o una scheda breve")
+    void aShortDayKeepsTheGymWithItsAdvice() {
+        AdaptedWeek week = adapted.ofRequest(ATHLETE, MON, only(MON.plusDays(2), 30), Locale.ITALIAN).orElseThrow().week();
+
+        assertThat(week.changes()).as("la palestra non lascia mercoledì").noneMatch(c -> c.from() == 2);
+        assertThat(week.adapted().get(2).items()).extracting(AdaptedWeek.Item::sport).containsExactly(SportType.STRENGTH);
+        assertThat(week.advice()).containsExactly("La scheda di mercoledì dura più di mezz'ora: fai solo gli esercizi "
+                + "principali, i primi della scheda. Oppure una scheda breve.");
+
+        // Una scheda di cui non si sa quanto dura: si dice con il «se».
+        PlannedSession gym = rows.get(1);
+        gym.describe(SportType.STRENGTH, MON.plusDays(2), null, null, null, null, null);
+        assertThat(adapted.ofRequest(ATHLETE, MON, only(MON.plusDays(2), 60), Locale.ITALIAN).orElseThrow().week().advice())
+                .containsExactly("Mercoledì hai un'ora: se la scheda è più lunga, fai solo gli esercizi principali, i primi "
+                        + "della scheda. Oppure una scheda breve.");
+
+        assertThat(adapted.ofRequest(ATHLETE, MON, only(MON.plusDays(2), 90), Locale.ITALIAN).orElseThrow().week().advice())
+                .as("non si sa, ma con un'ora e mezza si dice lo stesso").hasSize(1);
+        gym.describe(SportType.STRENGTH, MON.plusDays(2), null, null, (short) 60, null, null);
+        assertThat(adapted.ofRequest(ATHLETE, MON, only(MON.plusDays(2), 90), Locale.ITALIAN).orElseThrow().week().advice())
+                .as("una scheda da un'ora in un'ora e mezza ci sta: niente da dire").isEmpty();
+    }
+
+    @Test
+    @DisplayName("una richiesta senza minuti non dice niente del tempo")
+    void withoutMinutesNothingIsSaid() {
+        rows.add(row(SportType.RUNNING, SessionKind.EASY_RUN, MON.plusDays(4), "6", 40, true));
+        for (app.myono.dto.WeekRequest request : List.of(NOTHING, cannot(MON.plusDays(0)))) {
+            AdaptedWeek week = adapted.ofRequest(ATHLETE, MON, request, Locale.ITALIAN).orElseThrow().week();
+            assertThat(week.advice()).isEmpty();
+            assertThat(week.changes()).extracting(AdaptedWeek.Change::why)
+                    .noneMatch(why -> why.contains("breve") || why.contains(" hai "));
+            assertThat(week.adapted().get(4).items()).extracting(item -> item.label(Locale.ITALIAN))
+                    .as("il lento resta com'è").contains("6 km");
+        }
     }
 
     @Test

@@ -405,7 +405,9 @@ public final class WeekRearranger {
      * @param pins        le sedute che ha chiesto di mettere in un giorno preciso, ognuna con il suo giorno (dal 30/10 più
      *                    d'una: «Ripianifica deve spostare anche più sedute alla volta»)
      * @param minutes     i minuti che un giorno ha per allenarsi, detti a parole in una richiesta (fino al 13/11 anche dalle
-     *                    ore degli orari): una seduta più lunga non ci va. Un giorno che non c'è non ha limiti
+     *                    ore degli orari): una seduta più lunga non ci va, e quella che c'è già se ne va - tranne un lento, una
+     *                    bici o un nuoto, che restano brevi, e la palestra, che resta (dal 13/11, {@link Search#keepsItsDay}).
+     *                    Un giorno che non c'è non ha limiti
      * @param races       le gare segnate, ognuna con il suo sport (null quando non si sa: vale la corsa), dalla domenica
      *                    prima al lunedì dopo (30/10). Nessuna seduta ci arriva da un altro giorno, nemmeno quella chiesta in un giorno: la
      *                    gara è una data segnata e non una seduta, e senza questo la palestra di sabato finiva sulla domenica
@@ -549,7 +551,10 @@ public final class WeekRearranger {
     public enum Op {
         /** Un altro giorno della stessa settimana. */
         MOVE,
-        /** Più corta: un lento finito il giorno prima di ripetute o lungo. */
+        /**
+         * Più corta: un lento finito il giorno prima di ripetute o lungo, la sgambata della vigilia, o una seduta facile nel
+         * tempo che il suo giorno ha (13/11).
+         */
         SHORTEN,
         /** Salta, e si può rimettere. */
         DROP,
@@ -831,11 +836,40 @@ public final class WeekRearranger {
 
         /**
          * Se la seduta ci sta nel tempo del giorno (29/10): una seduta da 90 minuti non va su un giorno da 60. Senza la durata
-         * della seduta, o senza i minuti del giorno, ci sta.
+         * della seduta, o senza i minuti del giorno, ci sta. E nel suo giorno ci sta anche più lunga quando sa farsi più corta
+         * ({@link #keepsItsDay}, 13/11).
          */
         private boolean fits(Session session, LocalDate day) {
             Integer room = ask.minutes().get(day);
-            return session.minutes() == null || room == null || session.minutes() <= room;
+            return session.minutes() == null || room == null || session.minutes() <= room
+                    || (day.equals(session.day()) && keepsItsDay(session, room));
+        }
+
+        /**
+         * Se la seduta resta nel suo giorno anche quando il giorno ha meno minuti di lei (13/11, Luca: <i>«Se ti dice venerdì ho
+         * mezz'ora, il coach deve dire: in mezz'ora posso metterti solo una corsa breve, o ti consiglio una scheda breve,
+         * oppure: le schede che hai in programma sono più lunghe, fai solo gli esercizi principali»</i>). Un lento, una bici o
+         * un nuoto diventano brevi ({@link #shortFor}); la palestra resta com'è, e l'anteprima consiglia gli esercizi
+         * principali. Fino ad allora lasciavano il giorno, o saltavano. Il lungo e le ripetute no: vanno dove c'è il tempo, e
+         * se non c'è «Il piano non torna» chiede all'atleta, anche di accorciarli (PlanReconciliation).
+         */
+        private static boolean keepsItsDay(Session session, int room) {
+            return session.sport() == SportType.STRENGTH || shortFor(session, room) != null;
+        }
+
+        /**
+         * I chilometri di una seduta facile che stanno in {@code room} minuti, al suo passo e alle cifre della sua disciplina
+         * ({@link #EVE_SHAKEOUT}: la corsa a chilometri interi, il nuoto a un decimo); null quando non si accorcia - non è
+         * facile, non ha km o minuti, ci sta già, o non ne resterebbe niente.
+         */
+        static BigDecimal shortFor(Session session, int room) {
+            if (!canShakeOut(session) || session.minutes() == null || session.minutes() <= room || room <= 0
+                    || session.km().signum() <= 0) {
+                return null;
+            }
+            BigDecimal km = session.km().multiply(BigDecimal.valueOf(room)).divide(BigDecimal.valueOf(session.minutes()),
+                    EVE_SHAKEOUT.get(session.sport()).decimals(), RoundingMode.DOWN);
+            return km.signum() > 0 ? km : null;
         }
 
         void run(int index, double partial) {
@@ -892,11 +926,14 @@ public final class WeekRearranger {
             }
             // I minuti del giorno valgono per tutte le sue sedute insieme (29/10): un lento da 45 e una palestra da 60 non
             // stanno in un giorno da 90, anche se ognuno da solo ci starebbe. Una seduta di cui non si sa la durata non conta.
+            // Una seduta che resta nel suo giorno più corta (keepsItsDay, 13/11) ne prende tutto il tempo, e non di più.
             Integer room = ask.minutes().get(choice.day());
             if (room != null && session.minutes() != null) {
                 int used = sameDay.stream().map(Session::minutes).filter(java.util.Objects::nonNull)
                         .mapToInt(Integer::intValue).sum();
-                if (used + session.minutes() > room) {
+                int needs = choice.day().equals(session.day()) && session.minutes() > room && keepsItsDay(session, room)
+                        ? room : session.minutes();
+                if (used + needs > room) {
                     return false;
                 }
             }
@@ -1177,6 +1214,7 @@ public final class WeekRearranger {
                     changes.add(new Change(Op.MOVE, session, choice.day(), null));
                 }
             }
+            shortenToTheTime(changes);
             shortenTheEasyRunsBeforeAHardDay(changes);
             Set<UUID> shakeouts = shakeoutsOnTheEve(changes);
             return new Plan(List.copyOf(changes), compromises(), true, Set.copyOf(shakeouts));
@@ -1218,6 +1256,25 @@ public final class WeekRearranger {
                 shakeouts.add(session.id());
             }
             return shakeouts;
+        }
+
+        /**
+         * Una seduta facile rimasta in un giorno con meno minuti di lei diventa breve: i km che ci stanno ({@link #shortFor}, 13/11).
+         * Prima della sgambata della vigilia, che tiene la più corta delle due.
+         */
+        private void shortenToTheTime(List<Change> changes) {
+            for (int i = 0; i < best.length; i++) {
+                Session session = movable.get(i);
+                Choice choice = best[i];
+                Integer room = choice.day() == null ? null : ask.minutes().get(choice.day());
+                if (room == null || !choice.day().equals(session.day())) {
+                    continue;
+                }
+                BigDecimal km = shortFor(session, room);
+                if (km != null) {
+                    changes.add(new Change(Op.SHORTEN, session, null, km));
+                }
+            }
         }
 
         /**

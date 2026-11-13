@@ -275,6 +275,26 @@ class TheReplanSheetRendersTest {
     }
 
     @Test
+    @DisplayName("un giorno con meno tempo della palestra: il consiglio sotto i perché, anche quando niente cambia")
+    void theAdviceIsSaid() {
+        // 13/11, Luca: «le schede che hai in programma sono più lunghe, fai solo gli esercizi principali».
+        AdaptedWeek moved = longRunToSunday();
+        String line = "La scheda di venerdì dura più di mezz'ora: fai solo gli esercizi principali, i primi della scheda.";
+        AdaptedWeek still = new AdaptedWeek(MONDAY, moved.plan(), moved.plan(), List.of(), "abc123", null, List.of(),
+                List.of(line));
+        String sheet = sheet(Map.of("replanText", "Venerdì ho mezz'ora", "replanRequest",
+                new WeekRequest(Set.of(), Map.of(), Map.of(MONDAY.plusDays(4), 30)),
+                "replanPreview", new AdaptedWeekService.Preview(still, true)));
+
+        assertThat(sheet).contains("class=\"adapt-compromises adapt-advice\"")
+                .contains("La scheda di venerdì dura più di mezz&#39;ora: fai solo gli esercizi principali");
+        assertThat(sheet(Map.of("replanText", "Sabato sono via", "replanRequest",
+                new WeekRequest(Set.of(MONDAY.plusDays(5)), Map.of(), Map.of()),
+                "replanPreview", new AdaptedWeekService.Preview(moved, true))))
+                .as("nessun consiglio, nessun elenco").doesNotContain("adapt-advice");
+    }
+
+    @Test
     @DisplayName("due sedute nello stesso giorno ne salverebbero: la domanda, i due bottoni, e la risposta nel campo nascosto")
     void theDoublesQuestion() {
         WeekRequest request = new WeekRequest(Set.of(MONDAY.plusDays(5)), Map.of(), Map.of());

@@ -35,7 +35,8 @@ import app.myono.service.WeekRearranger.Op;
  * anche la pagina «Stile di vita e orari», con la sua conferma: la riorganizzazione passa solo da «Riorganizza».
  *
  * <p><b>Niente passa dal modello</b>: le frasi sono di Java, dai fatti che ha in mano (il riposo, i minuti detti a parole, le
- * abitudini). La pagina le paga zero, e una settimana che non cambia non costa niente.
+ * abitudini), e anche il consiglio di un giorno con meno tempo (13/11): la corsa breve, gli esercizi principali, la scheda
+ * breve. La pagina le paga zero, e una settimana che non cambia non costa niente.
  */
 @Service
 public class AdaptedWeekService {
@@ -665,7 +666,46 @@ public class AdaptedWeekService {
         // I compromessi (M5, 01/11): «Restano due corse vicine», detto nell'anteprima e non solo in chat. Le stesse frasi.
         List<String> compromises = week.plan().compromises().stream().map(WeekRearranger.Compromise::messageKey).toList();
         return new AdaptedWeek(monday, plan, adapted, drawn, fingerprint(reconciled.steps(), testTo), conflict,
-                compromises);
+                compromises, gymAdvice(week, request, dayOf, dropped, locale));
+    }
+
+    /**
+     * Il consiglio per ogni palestra da fare che finisce in un giorno con meno tempo di lei (13/11, Luca: <i>«le schede che
+     * hai in programma sono più lunghe, fai solo gli esercizi principali»</i>, o <i>«ti consiglio una scheda breve»</i>). Il
+     * riorganizzatore la lascia lì ({@code WeekRearranger.Search#keepsItsDay}) e una scheda non si accorcia da sola: lo dice
+     * la frase. I principali sono i primi della scheda, i multiarticolari che {@link GymSkeleton} mette in testa e non toglie
+     * mai quando i minuti non bastano. Senza la durata della scheda si dice con il «se», mai con una durata inventata.
+     */
+    private List<String> gymAdvice(WeekRearrangementService.ForTheWeek week, app.myono.dto.WeekRequest request,
+            Map<UUID, LocalDate> dayOf, java.util.Set<UUID> dropped, Locale locale) {
+        if (request == null || request.minutes().isEmpty()) {
+            return List.of();
+        }
+        List<String> advice = new ArrayList<>();
+        week.rows().stream()
+                .filter(row -> row.getSport() == app.myono.model.SportType.STRENGTH
+                        && row.getStatus() == app.myono.model.PlannedStatus.PLANNED
+                        && !dropped.contains(row.getId()) && !week.comesBack(row.getId()))
+                .sorted(Comparator.comparing((PlannedSession row) -> dayOf.getOrDefault(row.getId(), row.getPlannedOn())))
+                .forEach(row -> {
+                    LocalDate day = dayOf.getOrDefault(row.getId(), row.getPlannedOn());
+                    Integer room = request.minutes().get(day);
+                    if (room == null || day.isBefore(week.firstDay())) {
+                        return;
+                    }
+                    if (row.getDurationMin() == null) {
+                        advice.add(word("adapted.advice.gym.unknown", locale, capitalized(dayName(day, locale), locale),
+                                spoken(room, locale)));
+                    } else if (row.getDurationMin() > room) {
+                        advice.add(word("adapted.advice.gym.longer", locale, dayName(day, locale), spoken(room, locale)));
+                    }
+                });
+        return advice;
+    }
+
+    /** Il tempo detto a parole come si direbbe: «mezz'ora», «un'ora e mezza», «45 minuti» (13/11). */
+    private String spoken(int minutes, Locale locale) {
+        return word("adapted.minutes", locale, minutes);
     }
 
     private static AdaptedWeek.Item longer(PlannedSession row, PlanReconciliation.Extension extension) {
@@ -701,8 +741,12 @@ public class AdaptedWeekService {
         String why = switch (op) {
             case MOVE -> word("adapted.why.moved", locale, dayName(session.day(), locale), dayName(change.to(), locale))
                     + " " + leaving(session, week, request, locale);
-            case SHORTEN -> word(week.plan().eveShakeouts().contains(session.id()) ? "adapted.why.eve"
-                    : "adapted.why.shorter", locale);
+            case SHORTEN -> week.plan().eveShakeouts().contains(session.id()) ? word("adapted.why.eve", locale)
+                    : shortForTheTime(change, request) ? word("adapted.why.time.short", locale,
+                            capitalized(dayName(session.day(), locale), locale),
+                            spoken(request.minutes().get(session.day()), locale),
+                            word("adapted.short." + session.sport().name(), locale))
+                    : word("adapted.why.shorter", locale);
             case EXTEND -> word("adapted.why.longer", locale);
             case BACK -> word("adapted.why.back", locale, dayName(change.to() == null ? session.day() : change.to(), locale));
             case DROP -> word(session.minutes() != null && !fitsSomewhere(session, week)
@@ -710,6 +754,19 @@ public class AdaptedWeekService {
                     session.minutes() == null ? "" : AdaptedWeek.longLabel(session.minutes()));
         };
         return new AdaptedWeek.Change(k, op, from, to, look, title, why);
+    }
+
+    /**
+     * Se un accorciamento è il tempo detto di un giorno (13/11): la seduta resta nel suo giorno ({@code to} nullo: build lo
+     * mette solo a una seduta spostata), e il giorno ha meno minuti di lei. Il riorganizzatore accorcia nel suo giorno solo
+     * così e alla vigilia di una gara, che si guarda prima.
+     */
+    private static boolean shortForTheTime(Change change, app.myono.dto.WeekRequest request) {
+        WeekRearranger.Session session = change.session();
+        Integer room = request == null ? null : request.minutes().get(session.day());
+        // Solo le discipline che hanno la loro frase (adapted.short.*): sono quelle che il riorganizzatore sa accorciare.
+        return change.to() == null && room != null && session.minutes() != null && session.minutes() > room
+                && session.sport() != null && WeekRearranger.EVE_SHAKEOUT.containsKey(session.sport());
     }
 
     /**
@@ -732,7 +789,7 @@ public class AdaptedWeekService {
         }
         if (request != null && request.minutes().containsKey(day) && session.minutes() != null
                 && session.minutes() > request.minutes().get(day)) {
-            return word("adapted.why.asked.short", locale, name, AdaptedWeek.longLabel(request.minutes().get(day)));
+            return word("adapted.why.asked.short", locale, name, spoken(request.minutes().get(day), locale));
         }
         if (!week.days().day(day.getDayOfWeek()).trains()) {
             return word("adapted.why.rest", locale, name);
