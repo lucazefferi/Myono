@@ -274,7 +274,6 @@ public class ScheduleVisionService {
         }
         UUID callId = reservation.callId();
 
-        long start = System.currentTimeMillis();
         try {
             ChatResponse response = client.prompt()
                     .options(ChatOptions.builder().maxTokens(MAX_REPLY_TOKENS))

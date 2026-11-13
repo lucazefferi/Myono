@@ -136,7 +136,6 @@ public class GoalTextReader {
         }
         UUID callId = reservation.callId();
 
-        long start = System.currentTimeMillis();
         String reply;
         try {
             ChatResponse response = client.prompt()

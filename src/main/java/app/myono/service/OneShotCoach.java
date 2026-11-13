@@ -182,7 +182,6 @@ public class OneShotCoach {
             return Written.failed(errorKeys.busy());
         }
         UUID callId = reservation.callId();
-        long start = System.currentTimeMillis();
         try {
             // The language instruction is added here rather than by each caller, so no feature can
             // be written that forgets it. Nothing in a one-shot prompt is a conversation the model
@@ -225,8 +224,10 @@ public class OneShotCoach {
                     .call()
                     .chatResponse();
 
-            String answer = ModelReply.text(response);
+            // Prima il conto, poi la lettura (13/11, revisione): una risposta senza testo ma pagata entra nel conto,
+            // come nelle altre superfici.
             budget.recordSpend(callId, response);
+            String answer = ModelReply.text(response);
 
             // Paid for and counted above, and not shown as it is: see CoachTopicPolicy#screen. Written again
             // without what crossed, and checked again (SafeRewrite: 02/10 for food, 06/10 for the rest).

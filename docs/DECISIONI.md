@@ -48001,14 +48001,17 @@ dell'atleta della sessione), vista rossa senza il modulo e senza l'indirizzo.
 Il quarto lotto di SpotBugs (Luca: *«vai avanti con i null»*): 44 `NP_NULL_ON_SOME_PATH_FROM_RETURN_VALUE`, e
 undici della stessa famiglia. Nessuno era un errore che si vedeva; quasi tutti erano un comportamento giusto per caso.
 
-**Le risposte del modello (22, più 11 letture morte).** Ventidue superfici leggevano
-`response.getResult().getOutput().getText()`, e per Spring AI `getResult()` può essere nullo. Una risposta vuota
+**Le risposte del modello (22 letture in 19 superfici, più le letture morte).** Leggevano la risposta a catena
+(`response.getResult().getOutput().getText()`, o i suoi strumenti, o i suoi metadati), e per Spring AI `getResult()` può
+essere nullo. Una risposta vuota
 diventava un `NullPointerException`, che il `catch (RuntimeException)` di ogni superficie trasformava già in «il
 servizio non risponde»: giusto, ma con un errore senza nome nel registro. Ora le legge un posto solo, `ModelReply`:
 `text` solleva `ModelReply.EmptyReply` (un `IllegalStateException`, quindi lo stesso `catch` e la stessa frase
 all'atleta), `textOrNull` per le quattro superfici che già trattavano una risposta vuota come «niente da dire», `output`
 per gli strumenti. In undici di quelle superfici c'era anche una riga `var usage = response.getMetadata() …` che nessuno
-leggeva: codice morto, tolto.
+leggeva, e in dieci la sua gemella `long start = System.currentTimeMillis()`: avanzi di una misura tolta, codice
+morto, tolti. E `OneShotCoach` registra la spesa prima di leggere il testo, come le altre: una risposta senza testo ma
+pagata entrava nel conto solo lì (l'ha notato la revisione).
 
 **Gli altri.** L'id di una seduta in programma si confronta con `Objects.equals` (quattro punti; una seduta letta dal
 database l'id ce l'ha sempre, ma così non dipende da questo); due frasi del dizionario con un default passano da
@@ -48026,4 +48029,7 @@ del risolutore della lingua, il `Boolean` a tre valori di `WeightEvidence.direct
 **Prova.** `AnEmptyModelReplySaysSoTest` (una risposta senza risultato è `EmptyReply`; rossa senza i controlli). Per i
 due `catch` (`AMixedPlanFormRefusesWhatItCannotReadTest`, e in `CoachOperationsTest` una proposta del dolore salvata
 senza il lato) le prove sono verdi anche sul codice di prima, apposta: il comportamento non cambia, cambia il modo, e
-le prove lo tengono fermo. Il rapporto va da 522 a 473.
+le prove lo tengono fermo. Il rapporto va da 522 a 461: le 44 e i due `catch`, e le variabili mai lette tolte con le
+loro righe. **Revisione indipendente**: nessun difetto; ha provato `SecondCheck` vero con una risposta vuota (stesso
+esito di prima, la spesa registrata, nel log solo il nome dell'eccezione) e otto proposte del dolore salvate rotte, tutte
+rifiutate come prima.

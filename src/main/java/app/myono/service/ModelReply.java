@@ -8,7 +8,7 @@ import org.springframework.ai.chat.model.Generation;
  * Il testo di una risposta del modello, letto in un posto solo (13/11, SpotBugs NP_NULL_ON_SOME_PATH_FROM_RETURN_VALUE).
  *
  * <p>Spring AI dichiara che una risposta può arrivare senza risultato ({@code getResult()} è {@code @Nullable}), e
- * ventidue superfici scrivevano {@code response.getResult().getOutput().getText()}. Una risposta vuota diventava un
+ * diciannove superfici leggevano la risposta a catena ({@code response.getResult().getOutput().getText()}, in ventidue punti). Una risposta vuota diventava un
  * {@code NullPointerException}, che il {@code catch} di ogni superficie trasformava già in «il servizio non risponde»:
  * il comportamento era giusto per caso, e nel registro c'era un errore che non diceva niente. Ora una risposta vuota
  * è {@link EmptyReply}, con il suo nome, e finisce nello stesso {@code catch}.

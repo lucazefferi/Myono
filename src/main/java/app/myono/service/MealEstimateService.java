@@ -288,7 +288,6 @@ public class MealEstimateService {
         }
         UUID callId = reservation.callId();
 
-        long start = System.currentTimeMillis();
         try {
             // How many images were attached, said in the text. The rule above is worth little on
             // its own: a model handed several images and no count reads the first one and answers

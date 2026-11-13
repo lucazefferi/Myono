@@ -134,7 +134,6 @@ public class DietVisionService {
         }
         UUID callId = reservation.callId();
 
-        long start = System.currentTimeMillis();
         String reply;
         try {
             String question = media.size() > 1
