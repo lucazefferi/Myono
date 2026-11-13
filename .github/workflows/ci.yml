@@ -99,18 +99,22 @@ jobs:
       # Tomcat e cinque alte in Jackson nel jar, e cinque alte nell'immagine di base, già in produzione (DECISIONI
       # 2026-11-13 (2)). I due passi dividono il database di Trivy (il volume trivy-cache): scaricato una volta, circa
       # 1,1 GB, non due. Le immagini di Trivy e Gitleaks Dependabot non le vede: si aggiornano a mano (OPERAZIONI §6.4b).
+      # --skip-files: Trivy legge anche l'SBOM che CycloneDX mette nel jar, e conterebbe ogni libreria due volte, più
+      # spring-boot-devtools, che il file elenca e il jar no: una sua CVE farebbe rosso per una cosa che non gira.
       - name: Trivy (rapporto)
         run: >-
           docker run --rm -v /var/run/docker.sock:/var/run/docker.sock -v trivy-cache:/root/.cache/trivy
           ghcr.io/aquasecurity/trivy:0.76.2@sha256:8f6bb947dbc528902e11f2f5be52f7b519f6a39d5d148f41166f2040499768fb
-          image --severity HIGH,CRITICAL --exit-code 0 myono:ci
+          image --skip-files /app/BOOT-INF/classes/META-INF/sbom/application.cdx.json --severity HIGH,CRITICAL
+          --exit-code 0 myono:ci
       # Le eccezioni (con motivo, ok di Luca e scadenza) stanno in .trivyignore.yaml
       - name: Trivy (blocco)
         run: >-
           docker run --rm -v /var/run/docker.sock:/var/run/docker.sock -v trivy-cache:/root/.cache/trivy
           -v "$PWD:/repo:ro"
           ghcr.io/aquasecurity/trivy:0.76.2@sha256:8f6bb947dbc528902e11f2f5be52f7b519f6a39d5d148f41166f2040499768fb
-          image --skip-db-update --skip-java-db-update --severity HIGH,CRITICAL --ignore-unfixed
+          image --skip-db-update --skip-java-db-update
+          --skip-files /app/BOOT-INF/classes/META-INF/sbom/application.cdx.json --severity HIGH,CRITICAL --ignore-unfixed
           --ignorefile /repo/.trivyignore.yaml --exit-code 1 myono:ci
 
   # Le librerie del pom contro il database delle vulnerabilità NVD: rosso da un punteggio 7 in su (failBuildOnCVSS nel
@@ -140,11 +144,12 @@ jobs:
           restore-keys: dependency-check-
 
       # Senza la chiave il database si scaricherebbe per ore e il lavoro andrebbe rosso a venti minuti: si ferma subito,
-      # e dice perché. -C come ogni download (audit di settembre, B-12).
+      # e dice perché. -C come ogni download (audit di settembre, B-12). Il nome intero del plugin, perché sta in
+      # pluginManagement (pom.xml): su una macchina pulita non dipende dalla risoluzione del prefisso.
       - name: Dependency-Check
         run: |
           test -n "$NVD_API_KEY" || { echo "::error::manca il segreto NVD_API_KEY (Actions, o Dependabot per le sue PR)"; exit 1; }
-          mvn -B -C dependency-check:check
+          mvn -B -C org.owasp:dependency-check-maven:check
         env:
           NVD_API_KEY: ${{ secrets.NVD_API_KEY }}
 

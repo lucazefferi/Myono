@@ -47584,15 +47584,18 @@ cambiando i dovuti riferimenti»*. Il 12/11 era arrivata la logica (voce (6)); r
   dipendenze** (un bean che tiene un servizio, un repository, il mapper), **390 sono record che tengono una lista
   ricevuta da fuori così com'è** (un difetto vero: chi l'ha passata la può cambiare dopo), 17 moduli che Spring
   riempie, 6 foto e file in `byte[]` e 2 embedding in `float[]`, 10 entità e 4 record con un nostro oggetto. Alla
-  domanda se fare un'eccezione solo per i 460: *«Sì, solo per quei 460»*. È in `spotbugs-exclude.xml`, con il perché e
-  il suo limite: il filtro non legge le annotazioni e sul tipo accetta solo un nome esatto, quindi la regola è «classe
-  di primo livello dei pacchetti dei bean, campo che non è uno dei dodici tipi elencati (le collezioni, la data, gli
-  array)»; passerebbe anche un campo `ArrayList`, `Optional` o un nostro oggetto in una classe di primo livello di quei
-  pacchetti, e il 13/11 non ce n'è nessuno. Provata contro i 460 uno per uno, e riprovata dalla revisione: il rapporto
-  scende da 1.067 a 607. Il resto si corregge a lotti, cominciando dalla sicurezza (Luca: *«Prima la sicurezza»*);
+  domanda se fare un'eccezione solo per i 460: *«Sì, solo per quei 460»*. È in `spotbugs-exclude.xml`, con il perché:
+  un costruttore, di una classe con un'annotazione di bean di Spring, che tiene un campo che non è una collezione, una
+  data o un array; più il `PersistentTokenRepository` di `GracefulRememberMeServices`, un `@Bean` senza annotazione. La
+  prima versione andava per pacchetto, perché qui si credeva che il filtro non leggesse le annotazioni; la revisione
+  ha trovato l'elemento `<Annotation>`, e la regola stretta prende gli stessi 460, confrontati uno per uno. Il rapporto
+  scende da 1.067 a 607. Il limite che resta: un bean costruito a mano con `new` e un oggetto mutabile, nessuno il 13/11. Il resto si corregge a lotti, cominciando dalla sicurezza (Luca: *«Prima la sicurezza»*);
 - in più il lavoro delle prove mobile (scan S-120), l'annullamento della corsa di prima a un push nuovo (i minuti), il
-  database di Trivy scaricato una volta per i due passi, il controllo della chiave NVD prima di Dependency-Check, `-C`
-  anche lì, e Gitleaks che legge il repository in sola lettura.
+  database di Trivy scaricato una volta per i due passi, Trivy che salta l'SBOM dentro il jar (lo conterebbe due
+  volte, con `spring-boot-devtools` che il jar non porta), il controllo della chiave NVD prima di Dependency-Check, `-C`
+  anche lì, Gitleaks che legge il repository in sola lettura, e Dependency-Check in `pluginManagement` invece che fra i
+  plugin della build: il `dependency:go-offline` del `Dockerfile` l'avrebbe scaricato a ogni build di Railway, per
+  niente (la CI lo chiama con il nome intero, `org.owasp:dependency-check-maven:check`).
 
 **Dependency-Check torna, e rovescia la voce del 26/08** («NVD dependency scanning is removed from CI», che ora ha la
 nota): allora, senza una chiave, sincronizzare il database NVD durava ore. Con la chiave `NVD_API_KEY` e la cache, come
@@ -47621,8 +47624,16 @@ non sulla PR.
 - **Nessuna lettura periodica di `main`**: una CVE uscita dopo l'ultima PR la vede la PR dopo, o gli avvisi di
   Dependabot (S-094). Fedelix fa lo stesso.
 - **Nessun file di eccezioni per Dependency-Check** (`suppressionFile`): Fedelix non l'ha. Il primo falso allarme
-  fermerà ogni PR finché non c'è; la strada è un `dependency-check-suppressions.xml` con la stessa regola degli altri tre
-  (motivo, ok di Luca, scadenza), e la riga nel pom.
+  fermerà ogni PR finché non c'è (quello tolto il 26/08 ne aveva uno su Tomcat); la strada è un
+  `dependency-check-suppressions.xml` con la stessa regola degli altri tre (motivo, ok di Luca, scadenza), e la riga
+  nel pom. OSS Index, senza credenziali, si spegne da solo: restano NVD, Central, KEV e RetireJS.
+- **Nessuna cache NVD condivisa fra le PR**: la CI non gira su `main`, quindi ogni PR nuova scarica il database da capo
+  (in Fedelix da 4 a 7 minuti; 17 secondi quando la cache c'è, ma c'era in una corsa su cinque). Tenerla calda vorrebbe
+  un lavoro su `main`, a orario, che aggiorni solo il database (`dependency-check:update-only`): costa minuti anche lui,
+  e lo decide Luca.
+- **Il rapporto di SpotBugs è solo nel log**: in modalità rapporto, se SpotBugs si fermasse da solo la build passerebbe
+  senza dirlo, e le sue 607 righe stanno sopra l'errore vero quando la build è rossa per altro. Finisce quando diventa
+  bloccante.
 - **Un tetto al numero delle segnalazioni di SpotBugs** finché non blocca (perché il codice nuovo non ne aggiunga): non
   c'è (il plugin avrebbe `maxAllowedViolations`, se Luca lo volesse). Il lavoro dei lotti le porta a zero, e a zero il
   controllo diventa bloccante e fa da tetto lui.

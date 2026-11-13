@@ -366,7 +366,7 @@ test('the CI is Fedelix\'s: the image through Trivy, Dependency-Check, Gitleaks 
 
   const deps = job(/name: Dependency-Check/);
   assert.ok(deps, 'c\'è il lavoro di Dependency-Check');
-  assert.match(deps, /mvn -B -C dependency-check:check/);
+  assert.match(deps, /mvn -B -C org\.owasp:dependency-check-maven:check/);
   assert.match(deps, /NVD_API_KEY: \$\{\{ secrets\.NVD_API_KEY \}\}/);
 
   const leaks = job(/name: Gitleaks/);
@@ -412,6 +412,10 @@ test('the security checks of the CI cannot be switched off quietly', () => {
     assert.doesNotMatch(text, /^\s*if:|continue-on-error/m, 'il lavoro intero non si salta');
   }
 
+  for (const step of guarded.filter(step => /Trivy \(/.test(step))) {
+    assert.match(step, /--skip-files \/app\/BOOT-INF\/classes\/META-INF\/sbom\/application\.cdx\.json/,
+        'Trivy non legge l\'SBOM, che elenca anche quello che il jar non porta');
+  }
   const trivyBlock = guarded.find(step => /Trivy \(blocco\)/.test(step));
   assert.match(trivyBlock, /--exit-code 1/);
   assert.match(trivyBlock, /-v trivy-cache:\/root\/\.cache\/trivy/, 'il blocco riusa il database del rapporto');
@@ -431,7 +435,7 @@ test('the security checks of the CI cannot be switched off quietly', () => {
 
   assert.equal(ci.match(/secrets\.NVD_API_KEY/g).length, 1, 'la chiave NVD una volta sola');
   assert.match(job(/name: Dependency-Check/), /secrets\.NVD_API_KEY/);
-  assert.match(job(/name: Dependency-Check/), /mvn -B -C dependency-check:check/, '-C come ogni download (B-12)');
+  assert.match(job(/name: Dependency-Check/), /mvn -B -C org\.owasp:dependency-check-maven:check/, '-C come ogni download (B-12)');
   assert.match(job(/name: Dependency-Check/), /test -n "\$NVD_API_KEY"/, 'senza chiave si ferma subito, non a venti minuti');
 
   const pom = readFileSync('../pom.xml', 'utf8').replace(/<!--[\s\S]*?-->/g, '');
