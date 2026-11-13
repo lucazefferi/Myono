@@ -196,5 +196,5 @@ public class HealthSyncController {
 
     private record Ticket(String id, UUID userId, String zone, Instant issuedAt,
             List<HealthReadWindow> windows, List<HealthReadWindow> sleepWindows,
-            HealthWorkoutWindow workoutWindow) {}
+            HealthWorkoutWindow workoutWindow) implements java.io.Serializable {}
 }

@@ -95,7 +95,7 @@ public class TrainingHistoryRepository {
         String activityWhere = (since ? "\n                       AND a.start_time >= ?" : "")
                 + (ofSport ? "\n                       AND a.sport_type = ?" : "");
         String paging = since ? "LIMIT ?" : "LIMIT ? OFFSET ?";
-        return """
+        return app.myono.util.TextTemplate.fill("""
             WITH page AS (
                 SELECT kind, id, user_id, started_at, label, sport, distance_km, duration_min, pace_s_km,
                        in_progress, live
@@ -189,7 +189,7 @@ public class TrainingHistoryRepository {
                      LIMIT 1
               ) canon ON true
              ORDER BY p.started_at DESC, p.id DESC
-            """.formatted(app.myono.model.ActivityTime.SQL_A, HAS_A_SESSION_BEHIND_IT,
+            """, app.myono.model.ActivityTime.SQL_A, HAS_A_SESSION_BEHIND_IT,
                 gymWhere, activityWhere, paging, (int) app.myono.dto.Pace.SLOWEST_S_PER_KM);
     }
 

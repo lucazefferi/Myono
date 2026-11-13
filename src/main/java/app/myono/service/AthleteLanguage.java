@@ -135,7 +135,7 @@ public class AthleteLanguage {
      * su tante. Sostituisce la regola del 05/10, che voleva la data accanto al giorno («lunedì 12/10»).
      */
     public String answerInstructionFor(SupportedLanguage language) {
-        return languageLine(language) + SPOKEN_DAYS.formatted(prepositions(language), relativeWords(language),
+        return languageLine(language) + app.myono.util.TextTemplate.fill(SPOKEN_DAYS, prepositions(language), relativeWords(language),
                 spokenExamples(language));
     }
 

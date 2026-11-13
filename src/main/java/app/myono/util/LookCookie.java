@@ -46,8 +46,12 @@ public final class LookCookie {
      */
     static final String NAME_BEFORE = "hybrx_look";
 
-    /** A year. It is a preference, not a session: a phone picked up in March should look the same. */
-    private static final int A_YEAR = 365 * 24 * 60 * 60;
+    /**
+     * Half a year. It is a preference, not a session: a phone picked up after the summer should look the same. A year
+     * until 13/11, when SpotBugs (COOKIE_PERSISTENT) asked for less; the page writes it again whenever it disagrees with
+     * the profile, so one that has expired comes back on the next page a signed-in athlete opens.
+     */
+    private static final int HALF_A_YEAR = 180 * 24 * 60 * 60;
 
     private LookCookie() {}
 
@@ -66,7 +70,7 @@ public final class LookCookie {
                 return Optional.empty();
             }
             Accent accent = Accent.fromId(halves[1]).orElse(null);
-            // The theme half is still written (the cookie is a year long and the old ones have it) but no longer read: the
+            // The theme half is still written (the ones written before 13/11 are a year long, and have it) but no longer read: the
             // ground belongs to the palette, and a cookie from before 29/09 may still say «light», which is gone (03/10).
             return accent == null
                     ? Optional.empty()
@@ -107,12 +111,14 @@ public final class LookCookie {
 
     /** Writes the look, replacing whatever was there. */
     public static void write(
-            HttpServletResponse response, Theme theme, Accent accent, boolean secure) {
+            HttpServletResponse response, Theme theme, Accent accent) {
         Cookie cookie = new Cookie(NAME, theme.id() + "." + accent.id());
         cookie.setPath("/");
-        cookie.setMaxAge(A_YEAR);
+        cookie.setMaxAge(HALF_A_YEAR);
         cookie.setHttpOnly(true);
-        cookie.setSecure(secure);
+        // Secure always (13/11, SpotBugs INSECURE_COOKIE), like the cookie that forgets the old name: over plain http, on
+        // a computer of whoever develops, the look is just not remembered.
+        cookie.setSecure(true);
         cookie.setAttribute("SameSite", "Lax");
         response.addCookie(cookie);
     }

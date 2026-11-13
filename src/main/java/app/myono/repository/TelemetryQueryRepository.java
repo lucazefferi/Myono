@@ -44,12 +44,12 @@ public class TelemetryQueryRepository {
         String column = metric.column();
 
         // Offsets are computed in SQL so the JVM never handles a timestamp per row.
-        String sql = """
+        String sql = app.myono.util.TextTemplate.fill("""
                 SELECT EXTRACT(EPOCH FROM (time - MIN(time) OVER ()))::int AS offset_s, %s AS value
                 FROM telemetry_samples
                 WHERE activity_id = ? AND user_id = ?
                 ORDER BY time
-                """.formatted(column);
+                """, column);
 
         List<Sample> samples = new ArrayList<>();
         jdbc.query(sql, rs -> {

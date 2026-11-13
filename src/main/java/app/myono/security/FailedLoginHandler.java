@@ -58,7 +58,7 @@ public final class FailedLoginHandler implements AuthenticationFailureHandler {
         String reason = failure instanceof LockedException ? "suspended"
                 : failure instanceof DisabledException ? "pending" : "error";
         keepTheAddress(request, response);
-        response.sendRedirect(request.getContextPath() + "/login?" + reason);
+        Redirects.TO_THIS_SITE.sendRedirect(request, response, "/login?" + reason);
     }
 
     /** The flash of the sign-in page: the address, cut to its field, and the tick. Nothing else. */

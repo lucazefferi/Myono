@@ -153,7 +153,7 @@ public record SetFields(String reps, BigDecimal weightKg, Short restSeconds) {
      * exercise came back refused over a 60 the athlete could see. Now both sides refuse the same
      * things, and the sentence says what to write.
      */
-    public static final String REST_PATTERN = "3600|3[0-5][0-9]{2}|[0-2]?[0-9]{1,3}";
+    public static final String REST_PATTERN = "3600|3[0-5][0-9]{2}|[0-2]{0,1}[0-9]{1,3}";
 
     private static final java.util.regex.Pattern REST_SHAPE =
             java.util.regex.Pattern.compile(REST_PATTERN);

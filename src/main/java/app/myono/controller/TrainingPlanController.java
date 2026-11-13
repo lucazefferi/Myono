@@ -143,7 +143,7 @@ public class TrainingPlanController {
     static final String BUILDER_PROPOSAL = "gymBuilderProposal";
 
     /** Quello che sta in sessione: le schede proposte e il brief da cui sono nate. */
-    record BuilderProposal(List<GymPlanWriter.Day> days, GymBrief brief) {
+    record BuilderProposal(List<GymPlanWriter.Day> days, GymBrief brief) implements java.io.Serializable {
     }
 
     private final TrainingPlanService plans;

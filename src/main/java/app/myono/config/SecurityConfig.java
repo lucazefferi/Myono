@@ -464,7 +464,7 @@ public class SecurityConfig {
                 response.setStatus(HttpServletResponse.SC_NO_CONTENT);
                 response.setHeader("HX-Redirect", signIn);
             } else {
-                response.sendRedirect(signIn);
+                app.myono.security.Redirects.TO_THIS_SITE.sendRedirect(request, response, "/login?expired");
             }
         };
     }

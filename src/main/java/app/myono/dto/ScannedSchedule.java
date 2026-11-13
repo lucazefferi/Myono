@@ -49,7 +49,7 @@ public record ScannedSchedule(List<ScannedExercise> exercises, String messageKey
      *     una foto e il modello scrivono un nome, e il nome si collega da sé ({@code CatalogLink.byName}). Con
      *     l'id la scheda nasce collegata per scelta, non per somiglianza
      */
-    public record ScannedExercise(String name, List<ScannedSet> sets, String notes, String catalogId) {
+    public record ScannedExercise(String name, List<ScannedSet> sets, String notes, String catalogId) implements java.io.Serializable {
 
         /** Le collezioni copiate: vedi il commento dentro. */
         public ScannedExercise {
@@ -68,7 +68,7 @@ public record ScannedSchedule(List<ScannedExercise> exercises, String messageKey
      * says nothing about weight, and a bodyweight exercise never will. A rest can be a range, «90/120»
      * ({@code restUpToSeconds}, the longer end; 01/11).
      */
-    public record ScannedSet(String reps, BigDecimal weightKg, Short restSeconds, Short restUpToSeconds) {
+    public record ScannedSet(String reps, BigDecimal weightKg, Short restSeconds, Short restUpToSeconds) implements java.io.Serializable {
 
         /** A set with one rest, or none: the coach's writers and every set before 01/11. */
         public ScannedSet(String reps, BigDecimal weightKg, Short restSeconds) {

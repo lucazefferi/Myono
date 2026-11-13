@@ -286,7 +286,7 @@ public class GymPlanWriter {
 
     /** The contract. JSON, because the answer becomes rows in a table the tracker reads. */
     private static String instructions(int days) {
-        return """
+        return app.myono.util.TextTemplate.fill("""
                 You are the athlete's coach, writing them a GYM SCHEDULE they do not have yet. It goes
                 straight into the application as their training cards, so it has to be usable as it is.
 
@@ -324,7 +324,7 @@ public class GymPlanWriter {
                    first time they do these movements: an exercise name with nothing beside it
                    sends them to look it up somewhere this application does not control.
                11. Write everything - names, summary and notes - in the athlete's language.
-                """.formatted(days);
+                """, days);
     }
 
     /** What the coach needs to know about this athlete to write them a schedule. */
@@ -527,7 +527,7 @@ public class GymPlanWriter {
      *                  l'ha scritta: la pagina non mostra il blocco invece di mostrarlo vuoto
      * @param exercises in the order they should be done
      */
-    public record Day(String name, String summary, List<ScannedExercise> exercises) {
+    public record Day(String name, String summary, List<ScannedExercise> exercises) implements java.io.Serializable {
 
         /** Le collezioni copiate: vedi il commento dentro. */
         public Day {

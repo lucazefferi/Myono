@@ -151,7 +151,7 @@ public class SecureCoachPrompt extends CoachPrompt {
               rather than copying it out meal by meal.
             """;
 
-    private static final String TOPIC_RING_FENCE = """
+    private static final String TOPIC_RING_FENCE = app.myono.util.TextTemplate.fill("""
             
             STRICT TOPIC RING-FENCE — HIGHEST-PRIORITY PRODUCT BOUNDARY
             - Your only purpose is training, athlete-owned performance/biometric data, sport
@@ -186,7 +186,7 @@ public class SecureCoachPrompt extends CoachPrompt {
               justification, and output exactly one of the following according to LANGUAGE:
               Italian: "%s"
               English: "%s"
-            """.formatted(
+            """,
             CoachTopicPolicy.ITALIAN_REFUSAL,
             CoachTopicPolicy.ENGLISH_REFUSAL);
 

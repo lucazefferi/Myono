@@ -140,7 +140,7 @@ public class OnboardingGate implements HandlerInterceptor {
                     if (path.equals(TESTER_PAGE) || path.startsWith(TESTER_PAGE + "/")) {
                         return true;
                     }
-                    send(response, request, request.getContextPath() + TESTER_PAGE);
+                    send(response, request, TESTER_PAGE);
                     return false;
                 }
                 if (session == null) {
@@ -161,12 +161,12 @@ public class OnboardingGate implements HandlerInterceptor {
                 session.setAttribute(SETUP_FINISHED, Boolean.TRUE);
                 return true;
             }
-            return onboarding.firstMissingRequired(user.get().id())
-                    .map(step -> {
-                        redirect(response, request, step);
-                        return false;
-                    })
-                    .orElse(true);
+            java.util.Optional<OnboardingStep> missing = onboarding.firstMissingRequired(user.get().id());
+            if (missing.isPresent()) {
+                redirect(response, request, missing.get());
+                return false;
+            }
+            return true;
         } catch (RuntimeException e) {
             // An account that is not there any more - a remembered device whose account was deleted -
             // must not turn every page into an error page. Signing out is what fixes that state, and
@@ -186,7 +186,7 @@ public class OnboardingGate implements HandlerInterceptor {
      * rimandato alla configurazione o al test riceverebbe una pagina al posto del JSON - l'app installata resterebbe con il
      * nome e le icone di prima.
      */
-    private static final java.util.regex.Pattern MANIFEST = java.util.regex.Pattern.compile("/manifest(-[0-9a-f]+)?\\.json");
+    private static final java.util.regex.Pattern MANIFEST = java.util.regex.Pattern.compile("/manifest(?:-[0-9a-f]{1,64})?\\.json");
 
     /**
      * Back to the question, and it has to answer an HTMX request in HTMX's own terms.
@@ -197,17 +197,18 @@ public class OnboardingGate implements HandlerInterceptor {
      * one line.
      */
     private void redirect(HttpServletResponse response, HttpServletRequest request,
-            OnboardingStep step) {
-        send(response, request, request.getContextPath() + "/welcome/" + step.id());
+            OnboardingStep step) throws java.io.IOException {
+        send(response, request, "/welcome/" + step.id());
     }
 
-    private static void send(HttpServletResponse response, HttpServletRequest request, String target) {
+    /** To a page of this application: {@code target} is its path, without the application's in front. */
+    private static void send(HttpServletResponse response, HttpServletRequest request, String target)
+            throws java.io.IOException {
         if (request.getHeader("HX-Request") != null) {
-            response.setHeader("HX-Redirect", target);
+            response.setHeader("HX-Redirect", request.getContextPath() + target);
             response.setStatus(HttpServletResponse.SC_NO_CONTENT);
             return;
         }
-        response.setStatus(HttpServletResponse.SC_FOUND);
-        response.setHeader("Location", target);
+        app.myono.security.Redirects.TO_THIS_SITE.sendRedirect(request, response, target);
     }
 }

@@ -222,7 +222,7 @@ public class ScheduleVisionService {
                         .map(Enum::name).collect(java.util.stream.Collectors.joining(", "))
                         + " (the block's distance or repeats are the station's)."
                 : ".";
-        return BLOCK_INSTRUCTIONS.formatted(sport.name().toLowerCase(java.util.Locale.ROOT).replace('_', ' '),
+        return app.myono.util.TextTemplate.fill(BLOCK_INSTRUCTIONS, sport.name().toLowerCase(java.util.Locale.ROOT).replace('_', ' '),
                 stations);
     }
 

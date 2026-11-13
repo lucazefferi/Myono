@@ -7,7 +7,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
-import java.util.Random;
+import java.util.SplittableRandom;
 import java.util.Set;
 import java.util.UUID;
 import java.util.stream.IntStream;
@@ -109,7 +109,9 @@ public final class PhotoDeck {
         // Mescolate una volta per atleta e disciplina, sempre nello stesso modo: il giorno sposta il punto di partenza di uno
         // in quest'ordine, quindi la prima carta di domani non e' mai quella di oggi.
         List<Integer> shuffled = new ArrayList<>(pool);
-        Collections.shuffle(shuffled, new Random(Objects.hash(athlete, photo)));
+        // Un generatore per mescolare, non per un segreto: lo stesso seme dà lo stesso ordine (13/11, SpotBugs PREDICTABLE_RANDOM
+        // segnava java.util.Random come un numero che si indovina, ed è proprio quello che qui si vuole).
+        Collections.shuffle(shuffled, new SplittableRandom(Objects.hash(athlete, photo)));
         return shuffled;
     }
 

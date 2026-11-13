@@ -1914,7 +1914,8 @@ job at 03:55 Europe/Rome removes rows not used within `REMEMBER_ME_DAYS`, so the
 cookie agree on what thirty days means.
 
 `REMEMBER_ME_DAYS` controls remembered-device lifetime. `COOKIE_SECURE` should remain true in
-production.
+production. It sets `Secure` on the remember-me and language cookies; since 13/11 the theme cookie (`myono_look`, six
+months) is `Secure` whatever it says, and on a developer's computer over plain http the theme is simply not remembered.
 
 **What a session may hold, and how much** (scan rounds 4-5, and 10). Sessions live in the heap for thirty
 minutes, with no ceiling of their own, so **somebody who has not signed in opens one in two places only**

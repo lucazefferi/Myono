@@ -4,7 +4,6 @@ import java.util.Optional;
 
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.ControllerAdvice;
 import org.springframework.web.bind.annotation.ModelAttribute;
@@ -42,13 +41,10 @@ public class ThemeAdvice {
 
     private final CurrentAthlete athlete;
     private final AthleteClock clock;
-    private final boolean secureCookies;
 
-    public ThemeAdvice(CurrentAthlete athlete, AthleteClock clock,
-            @Value("${app.security.cookie-secure:true}") boolean secureCookies) {
+    public ThemeAdvice(CurrentAthlete athlete, AthleteClock clock) {
         this.athlete = athlete;
         this.clock = clock;
-        this.secureCookies = secureCookies;
     }
 
     /**
@@ -81,8 +77,7 @@ public class ThemeAdvice {
             // it gets the new cookie and the order to drop the old, once.
             boolean oldName = LookCookie.onlyUnderTheOldName(request);
             if (!agrees || oldName) {
-                LookCookie.write(response, profile.preferredTheme(), profile.preferredAccent(),
-                        secureCookies);
+                LookCookie.write(response, profile.preferredTheme(), profile.preferredAccent());
             }
             if (oldName) {
                 LookCookie.forgetTheOldName(response);

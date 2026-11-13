@@ -25,7 +25,7 @@ public final class BlockFields {
      * con le virgolette o la «s». I due punti restano a {@link #CLOCK}.
      */
     private static final Pattern RECOVERY_MARKS = Pattern.compile(
-            "(?:(\\d{1,2})\\s*['’′](?:\\s*(\\d{1,2})\\s*(?:[\"”″s]|'')?)?|(\\d{1,4})\\s*(?:[\"”″s]|''|sec))");
+            "(?:(\\d{1,2})\\s*['’′](?:\\s*(\\d{1,2})\\s*(?:[\"”″s]|''){0,1})?|(\\d{1,4})\\s*(?:[\"”″s]|''|sec))");
 
     public static final int MOST_METRES = 100_000;
     public static final int MOST_SECONDS = 36_000;

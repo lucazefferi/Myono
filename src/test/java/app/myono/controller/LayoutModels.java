@@ -45,7 +45,7 @@ public final class LayoutModels {
         CurrentUserProvider current = mock(CurrentUserProvider.class);
         when(current.find()).thenReturn(Optional.ofNullable(principal));
         AiBudgetGuard budget = mock(AiBudgetGuard.class);
-        return new LayoutModel(new ThemeAdvice(athlete, clock, false),
+        return new LayoutModel(new ThemeAdvice(athlete, clock),
                 new ProfileSetupAdvice(athlete, messages()), new AiAllowanceAdvice(current, budget,
                         mock(app.myono.service.AiSpendMeter.class), athlete),
                 new NativeAppAdvice(""), new SupportContactAdvice("", "info@myono.it"), current);

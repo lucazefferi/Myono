@@ -125,11 +125,13 @@ class CookieFlagsTest {
     @DisplayName("anche il tema esce con gli stessi tre attributi")
     void theLookCookieIsHardenedToo() {
         MockHttpServletResponse response = new MockHttpServletResponse();
-        LookCookie.write(response, Theme.DARK, Accent.CHROME, IN_PRODUCTION);
+        LookCookie.write(response, Theme.DARK, Accent.CHROME);
 
         var cookie = response.getCookie(LookCookie.NAME);
         assertThat(cookie.isHttpOnly()).isTrue();
         assertThat(cookie.getSecure()).isTrue();
         assertThat(cookie.getAttribute("SameSite")).isEqualTo("Lax");
+        // Sei mesi, non un anno (13/11, SpotBugs COOKIE_PERSISTENT): la pagina lo riscrive quando non torna con il profilo.
+        assertThat(cookie.getMaxAge()).isEqualTo((int) Duration.ofDays(180).toSeconds());
     }
 }
