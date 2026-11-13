@@ -7,7 +7,7 @@
     <parent>
         <groupId>org.springframework.boot</groupId>
         <artifactId>spring-boot-starter-parent</artifactId>
-        <version>4.1.1</version>
+        <version>4.1.2</version>
         <relativePath/>
     </parent>
 
@@ -26,11 +26,13 @@
         <!--
           SECURITY PINS. A fix published after the Boot release in the parent goes here as a version property,
           and the same property is named once more in <dependencyManagement> below, which is the only way
-          Dependabot sees it (scan S-094, DependabotSeesEveryPinTest). Boot 4.1.1 manages Tomcat, Log4j, Logback
-          and the PostgreSQL driver at or above the 3.5 line's pins; Jackson 2 it does not.
+          Dependabot sees it (scan S-094, DependabotSeesEveryPinTest). Boot 4.1.2 manages Tomcat, Log4j, Logback
+          and the PostgreSQL driver at or above the 3.5 line's pins. On 4.1.1 it did not: Trivy found four critical
+          CVEs in Tomcat 11.0.24 and five high ones in Jackson 3.1.5 (13/11); 4.1.2 brings 11.0.27 and 3.1.7.
         -->
         <!-- Jackson 2 is still on the classpath under Jackson 3: OpenAI's SDK, which Spring AI 2 calls, reads its JSON
-             with it. Boot 4.1.1 manages 2.21.5, below the 2.21.7 this pom already carried for its fixes. -->
+             with it. Boot 4.1.1 managed 2.21.5, below the 2.21.7 this pom already carried for its fixes; 4.1.2 manages
+             2.21.7 too, and the pin stays as the floor, so a later parent cannot take it back below. -->
         <jackson-2-bom.version>2.21.7</jackson-2-bom.version>
     </properties>
 

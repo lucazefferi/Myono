@@ -26,7 +26,9 @@ RUN mvn -q -B -C package -DskipTests \
     && java -Djarmode=tools -jar target/*.jar extract --layers --launcher --destination extracted
 
 # ---------- runtime stage ----------
-FROM eclipse-temurin:21-jre-jammy@sha256:61d6c7b34d36aee3f45d043101259f97f3c6d428dc2a6f75513789983c5e254f
+# Digest refreshed on 2026-11-13 (image of 2026-11-11): the one before carried five high CVEs with a fix, in apt,
+# brotli and openssl (Trivy, the same check Fedelix's CI runs); this one has none.
+FROM eclipse-temurin:21-jre-jammy@sha256:dff6eb46527bd293a3c06bbbe9e64e8c9f91f01905b5abbdad31761c03059d2c
 
 # Non-root user: a compromised process should not own the filesystem.
 RUN useradd -r -u 1001 -m appuser
