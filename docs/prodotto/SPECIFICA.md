@@ -3097,6 +3097,8 @@ informativo senza vendor lock-in.
 > le scintille (resta il battito), la porta del check-up è una tessera («Check-up» e sotto «Da fare» o «Fatto»), i bottoni con
 > una parola e quelli d'invio hanno il raggio delle tessere (16 punti) e la versione sta sotto «Beta». Le pagine prima
 > dell'accesso restano Bento (`docs/DECISIONI.md`, 2026-11-13 (1)).
+> **[v4.545] (2026-11-13)** **Il piano alimentare caricato si elimina**: «Elimina il piano» in fondo alla carta «La tua scheda»,
+> con la conferma; si torna a «Fotografa o carica il piano» (`docs/DECISIONI.md`, 2026-11-13 (8)).
 > **[v4.81] (2026-10-03)** **Il tema chiaro non c'è più neanche nel codice**: nessuna tavolozza lo accendeva dal 29/09, e le sue
 > regole di stile, i suoi rami nelle pagine e il parametro `theme` che `/appearance` accettava e ignorava sono tolti. Dove questa
 > specifica dice ancora «anche nel tema chiaro» o «si leggono nel tema chiaro» (le cifre del cibo, la carta con la foto, l'icona

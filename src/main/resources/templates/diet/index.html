@@ -215,6 +215,14 @@
             <p class="diet-notes" th:if="${diet.isScanned()}" th:text="#{diet.scan.transcribed}">
                 Transcribed from your sheet.
             </p>
+
+            <!--/* «Elimina il piano» in fondo alla carta (13/11, Luca: «Non è possibile eliminare un piano alimentare caricato»):
+                 quieto, come «Elimina attività», con la conferma di sempre (data-confirm). Un modulo suo, fratello dei moduli dei
+                 pasti e mai dentro uno di loro. */-->
+            <form class="diet-plan-delete" th:action="@{/diet/plan/delete}" method="post"
+                  th:attr="data-confirm=#{diet.plan.deleteConfirm}">
+                <button class="btn btn-quiet" type="submit" th:text="#{diet.plan.delete}">Delete the plan</button>
+            </form>
         </section>
     </th:block>
 
