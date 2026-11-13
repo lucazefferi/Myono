@@ -3542,7 +3542,15 @@ Cosa vuol dire farlo bene:
 Interfaccia: mock prima. Da decidere con Davide: le regole d'incastro e i loro pesi. **Se non si fa:** chi fa più sport
 crea un piano per sport, e i piani si evitano solo per giorno: la corsa veloce resta possibile il giorno dopo lo squat.
 
-## 56. Una nota per ogni dolore o infortunio, che si chiude da sola — *chiesto il 31/10, da fare (Davide, 06/11: in un'altra sessione)*
+## 56. Una nota per ogni dolore o infortunio, che si chiude da sola — *fatto, chiuso il 13/11*
+
+**Chiuso il 13/11** (Luca: *«deve proporre di chiuderla, sì»*). I quattro punti qui sotto ci sono tutti: una nota per parte del
+corpo (`NoteMerger.PROMPT`, DECISIONI 2026-11-09 (16)); la proposta di chiuderne una sola, che il coach fa con
+`proposeNoteClosed` e l'atleta conferma (il server rifiuta una nota di un'altra parte del corpo, o una che sta solo
+migliorando); le note di prima che ne contenevano due divise dal riordino (`NoteMerger.split`, V224); la prova
+(`ANewNoteReplacesTheOldOnesTest`, `CoachOperationsTest`). In più il coach chiede dopo un mese se una nota vale ancora
+(`NoteFollowUp`). Il testo sotto è la richiesta com'era.
+
 
 Luca, il 31/10, con la cattura della chat: *«Coach deve creare una nota diversa per ogni dolore o infortunio segnalato in
 modo da poterne poi chiudere una singolarmente e non tutti i dolori assieme»*. Nella cattura il ginocchio è passato e la
@@ -3571,7 +3579,13 @@ previsto, i recuperi, i tempi dei test. Oggi il coach ne legge i blocchi, non co
 e il coach legge una riga. **Se non si fa:** sulle ripetute il coach sa cosa c'era in programma ma non se l'atleta ci sta
 dentro.
 
-## 58. I riquadri della home leggono la scheda del giorno, come la chat — *seguito del 31/10, da fare (Davide, 06/11: in un'altra sessione)*
+## 58. I riquadri della home leggono la scheda del giorno, come la chat — *fatto il 13/11*
+
+**Fatto il 13/11** (DECISIONI 2026-11-13 (6)): il blocco «TODAY AND TOMORROW, IN DETAIL» di `ScheduledSessions` è nel prompt di
+ogni riquadro che consiglia (non sotto l'ultima sessione), le sue istruzioni nell'impronta del prompt, e una scheda modificata o
+una seduta di oggi o di domani cambiata riscrive i riquadri (`ScheduledSessions.fingerprint`, due letture). Il testo sotto è la
+richiesta com'era.
+
 
 Dal 31/10 la chat ha la seduta di oggi e di domani con la scheda letta per intero: esercizi, note, andamento, distretti, e il
 conflitto fra i due giorni (`ScheduledSessions`, DECISIONI 2026-10-31 (10)). I commenti dei riquadri della home no: hanno
@@ -4425,9 +4439,9 @@ ragione va in `docs/DECISIONI.md`. Il dettaglio di ogni sessione è nella §6, s
 | **§53** | La scheda in esecuzione: la percentuale fatta, e il recupero più grande | la percentuale nella testata della seduta, e il recupero più grande in vista | — | in lista (27/10) |
 | **§54** | Il coach fa tutto quello che può fare l'atleta | fatti il 04/11 i primi cinque strumenti (infortunio guarito, dolore passato, nota riscritta, risultato di una gara, pesata), i tre difetti e il secondo giro (data, seduta, piano, allenamento scritto, esercizi di una scheda); restano l'elenco intero dei gesti contro gli strumenti e la prova che lo tiene | cosa resta solo a mano: deciso il 04/11; togliere una data dalla chat: da decidere | dieci strumenti fatti (04/11), il resto in lista |
 | **§55** | I piani multidisciplinari | fatta: il modulo (dal 01/11 il «+» sotto «Quale sport» e i giorni con le pastiglie, DECISIONI 2026-11-01 (2)), l'incastro (`MixedWeeks`), il perché; dal 31/10 la palestra divisa gambe/busto e i pesi dalla letteratura (DECISIONI 2026-10-31 (10)) | Davide può rivederli | fatta il 31/10 |
-| **§56** | Una nota per ogni dolore | una nota per zona e lato, la chiusura di una sola, le note di prima che ne contengono due | Luca: cosa fare delle note di prima | chiesto il 31/10, in lista |
+| ~~**§56**~~ | Una nota per ogni dolore | fatta: una nota per zona e lato, la chiusura di una sola proposta dal coach, le note di prima divise | — | chiuso il 13/11 |
 | **§57** | L'andamento delle schede a blocchi | passi e tempi di corsa e nuoto contro il previsto, una riga per il coach come per la palestra | — | in lista (31/10) |
-| **§58** | I riquadri della home leggono la scheda del giorno | lo stesso blocco della chat (`ScheduledSessions`) nel prompt dei riquadri, con il suo peso e la chiave della cache | — | in lista (31/10) |
+| ~~**§58**~~ | I riquadri della home leggono la scheda del giorno | fatta: lo stesso blocco della chat nel prompt dei riquadri, nell'impronta e nella chiave della cache | — | fatta il 13/11 |
 | **§59** | Le rifiniture dell'ingresso | le righe del telefono per sistema (dentro all'app solo la sua), il benvenuto unito a «Tu» | Luca: il benvenuto | in lista (31/10) |
 | **§60** | I piani leggono il livello nuovo | nuoto dal passo sui 100 m, Hyrox dal tempo, CrossFit e OCR dal livello: costanti in `PlanWriter` | Davide: le regole | in lista (31/10) |
 | **§61** | ~~La CI di GitHub non parte~~ | ripartita: verde su ogni commit di `main` dal 01/11 | — | risolta |

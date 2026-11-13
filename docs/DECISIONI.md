@@ -195,6 +195,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-11-12 (4) — Ogni allenamento si apre prima di commentarlo: il test di forza dalla sua scheda, e la proposta per un dolore in prosa
 - 2026-11-09 (15) — Il coach apre e chiude la giornata in chat, alle 8 e alle 20: lo scrive il modello, con tutto quello che sa
 - 2026-11-09 (16) — Una nota parla di una cosa sola e tiene la sua data; dopo un mese il coach chiede se vale ancora
+- 2026-11-13 (6) — I riquadri della Home leggono la scheda di oggi e di domani come la chat (DA-FARE §58); il §56 è chiuso
 
 ### Allenamenti, schede, programmi, calendario e percorso dell'atleta
 
@@ -47548,3 +47549,37 @@ qui sul jar costruito e sull'immagine di base; il `docker build` completo non si
 build non raggiunge Central da questo ambiente), lo fa Railway al deploy. La revisione indipendente ha avviato il jar
 nell'immagine nuova con l'`ENTRYPOINT` vero e il profilo `prod`: Java 21.0.13, Tomcat 11.0.27, fermo solo all'indirizzo
 del database che lì non c'è; e ha confrontato i valori di default del connettore di Tomcat fra le due versioni: uguali.
+
+## 2026-11-13 (6) — I riquadri della Home leggono la scheda di oggi e di domani come la chat (DA-FARE §58); il §56 è chiuso
+
+Luca, 13/11, sul promemoria dei punti aperti: *«I ricordi della home presi dalla scheda fallo»* (il §58), e del §56 *«deve
+proporre di chiuderla, sì»*.
+
+**Cosa non andava (§58).** Dal 31/10 la chat ha la seduta di oggi e di domani con la scheda letta per intero: esercizi, serie,
+note, andamento, distretti, e il conflitto fra i due giorni (`ScheduledSessions`, 2026-10-31 (10)). I riquadri della Home avevano
+le sedute della settimana con il nome della scheda e basta: potevano consigliare le ripetute di domani senza sapere che la scheda
+di oggi era di gambe pesanti, mentre la chat lo sapeva.
+
+**Cosa si fa.**
+- Lo stesso blocco, della stessa classe, nel prompt di ogni riquadro che consiglia (`DashboardCommentService.contextFor`, dopo la
+  settimana). Non sotto l'ultima sessione: parla dell'allenamento fatto, come per le ore (2026-11-04).
+- Le sue istruzioni sono due costanti (`ScheduledSessions.HEADER`, `CLASH`) ed entrano in `PROMPT_FINGERPRINT`: riscritte,
+  ritirano i commenti scritti contro quelle di prima. Questo rilascio quindi riscrive una volta i riquadri di tutti.
+- Nell'impronta dei riquadri entra `ScheduledSessions.fingerprint`: le sedute di oggi e di domani (giorno, sport, tipo, stato,
+  scheda, nota) e il momento dell'ultima modifica di ogni scheda (`training_plans.updated_at`, che ogni salvataggio tocca). Due
+  letture, non il blocco intero: la Home la calcola a ogni visita, e il blocco legge l'andamento di ogni esercizio. L'andamento e
+  le note scritte allenandosi cambiano con un allenamento nuovo, che è già nell'impronta. Senza sedute l'impronta è vuota e resta
+  quella di prima.
+- Il peso: circa 120 token di istruzioni più le schede (una palestra di sei esercizi con l'andamento intorno ai 400), e solo
+  quando un riquadro si riscrive.
+
+**Il §56 è chiuso.** I suoi quattro punti erano già entrati: una nota per parte del corpo e le note miste divise (2026-11-09
+(16)), la chiusura di una sola proposta dal coach con `proposeNoteClosed` e confermata dall'atleta, la prova. In DA-FARE la voce
+dice dove sta ciascuno.
+
+**Cosa non si fa.** L'andamento delle schede a blocchi (corsa, nuoto) resta il §57: il blocco ne legge i blocchi, non il passo
+fatto contro quello previsto.
+
+Provato: `TheHomeReadsTodaysScheduleTest` (il prompt reso di ogni riquadro: vista rossa senza il blocco),
+`ScheduleFingerprintTest.todaysScheduleRewritesTheDay` (vista rossa senza la scheda nell'impronta),
+`TheCoachReadsTheScheduleOfTodayTest.theFingerprintFollowsTheSchedule`, `ThePromptDecidesItsOwnGenerationTest`.
