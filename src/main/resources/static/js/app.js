@@ -11099,7 +11099,7 @@ document.addEventListener('toggle', function (event) {
     }
   }
 
-  function accendi(anello) {
+  function accendi(anello, subito) {
     if (anello.querySelector('.gauge-lit') || anello.classList.contains('gauge-empty')) return;
     var segno = anello.querySelector('.gauge-arc');
     var lato = anello.offsetWidth;
@@ -11144,14 +11144,16 @@ document.addEventListener('toggle', function (event) {
     arco(c, centro, centro, r, valore, da, a, 0.9 * k, [255, 255, 255]);
 
     anello.insertBefore(tela, anello.firstChild);
+    // Ridisegnata dal selettore, la tela si accende subito, senza rifare il disegno dell'arco (app.css, is-relit).
+    anello.classList.toggle('is-relit', !!subito);
     anello.classList.add('is-lit');
   }
 
-  function inizia(radice) {
+  function inizia(radice, subito) {
     if (document.documentElement.getAttribute('data-style') !== 'galassia') return;
     Array.prototype.forEach.call((radice || document).querySelectorAll('.gauge-hero'), function (anello) {
       try {
-        accendi(anello);
+        accendi(anello, subito === true);
       } catch (e) {
         // Resta l'arco di sempre: la luce e' un di piu'.
         if (window.console) window.console.error(e);
@@ -11172,7 +11174,7 @@ document.addEventListener('toggle', function (event) {
         if (tela) tela.remove();
         anello.classList.remove('is-lit');
       });
-      inizia(document);
+      inizia(document, true);
     },
   };
 })();

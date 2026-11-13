@@ -5154,8 +5154,8 @@ nav.top button.rbtn:active {
   box-shadow: none;
 }
 
-/* Lo spazio si apre prima del tema, non prima del profilo: cosi' i due controlli stanno insieme a
-   destra e il marchio ha tutta la sinistra. Con l'auto sull'ultimo dei due la luna restava
+/* Lo spazio si apre prima della tavolozza, non prima del profilo: cosi' i controlli (dal 12/11 tre: la tavolozza, lo
+   stile e il profilo) stanno insieme a destra e il marchio ha tutta la sinistra. Con l'auto sull'ultimo dei due la luna restava
    appiccicata al logo, in mezzo al niente. */
 .top .appearance { margin-left: auto; }
 
@@ -5720,10 +5720,11 @@ input[type="file"]:hover { border-color: var(--accent-line); }
     0 0 16px 4px color-mix(in srgb, var(--accent) 45%, transparent);
 }
 /* Le due righe del pannello: bottoni d'invio, ma righe di scelta e non comandi della pagina - quindi senza la materia dei
-   bottoni (button[class] e il suo :active, e nav.top button con la pillola e il maiuscolo), che qui si toglie con un antenato
-   nel selettore (src/main/resources/static/CLAUDE.md). La scelta in uso ha il bordo nell'accento, come il pallino della tavolozza ha l'anello. */
-.appearance-panel button.style-choice,
-.appearance-panel button.style-choice:active {
+   bottoni (button[class] e il suo :active, e nav.top button con la pillola, il maiuscolo e il colore al passaggio), che qui si
+   toglie con un antenato nel selettore (src/main/resources/static/CLAUDE.md). La scelta in uso ha il bordo nell'accento, come il pallino della tavolozza ha l'anello. */
+nav.top .appearance-panel button.style-choice,
+nav.top .appearance-panel button.style-choice:active,
+nav.top .appearance-panel button.style-choice:hover {
   display: flex;
   align-items: center;
   gap: 16px;
@@ -5742,7 +5743,8 @@ input[type="file"]:hover { border-color: var(--accent-line); }
   text-transform: none;
   cursor: pointer;
 }
-.appearance-panel button.style-choice.is-current { border-color: var(--accent); }
+nav.top .appearance-panel button.style-choice:hover { border-color: var(--accent-line); }
+nav.top .appearance-panel button.style-choice.is-current { border-color: var(--accent); }
 .style-choice-words { display: flex; flex-direction: column; gap: 4px; line-height: 1.2; }
 .style-choice-hint { font-size: 12px; color: var(--mut); }
 
@@ -5817,7 +5819,6 @@ input[type="file"]:hover { border-color: var(--accent-line); }
 */
 
 @media (max-width: 380px) {
-  .appearance > summary { padding: 4px 8px; gap: 4px; }
   .appearance .swatch { width: 16px; height: 16px; }
 }
 
@@ -10258,7 +10259,9 @@ body.is-dragging-session * {
   box-sizing: border-box;
   margin: 0;
   padding: 4px;
-  border-radius: var(--r-button);
+  /* Il contenitore dei due bottoni: il loro raggio piu' i quattro punti che li separano dal bordo, cosi' le curve sono
+     parallele (12/11, con i bottoni al raggio delle tessere; era una pastiglia). */
+  border-radius: calc(var(--r-button) + 4px);
   background: var(--panel);
   border: 1px solid var(--line);
   box-shadow: var(--shadow-panel);
@@ -20111,6 +20114,10 @@ a.workout-load { display: flex; align-items: center; justify-content: center; ga
   }
   :root[data-style="galassia"] .gauge-hero.is-visible .gauge-lit { animation: gauge-light .6s cubic-bezier(.2, .8, .3, 1) 2.45s both; }
 }
+/* Una tela ridisegnata dopo l'arrivo - una tavolozza o uno stile cambiati dal selettore - si accende subito: con il ritardo di
+   sopra l'alone sparirebbe per due secondi e mezzo, e l'arco si rifarebbe da capo, sotto il dito che ha scelto un colore. */
+:root[data-style="galassia"] .gauge-hero.is-relit .gauge-lit,
+:root[data-style="galassia"] .gauge-hero.is-lit.is-relit.is-visible .gauge-arc { animation: none; }
 @keyframes gauge-arc-out { from { opacity: 1; } to { opacity: 0; } }
 @keyframes gauge-light {
   0% { opacity: 0; transform: scale(1); }
@@ -20148,6 +20155,7 @@ a.workout-load { display: flex; align-items: center; justify-content: center; ga
   border-radius: 14px;
   padding-bottom: 16px;
 }
+:root[data-style="galassia"] .box-comment.is-advice-open .ai-feedback { margin-bottom: 4px; }
 :root[data-style="galassia"] .box-comment.is-advice-open .box-chat-ask {
   margin: 16px 0 0;
   padding: 0;
@@ -20167,6 +20175,7 @@ a.workout-load { display: flex; align-items: center; justify-content: center; ga
 }
 :root[data-style="galassia"] .box-comment.is-advice-open .box-chat-ask-input::placeholder { color: var(--mut2); }
 :root[data-style="galassia"] .box-comment.is-advice-open .box-chat-field .box-chat-mic { color: var(--accent-text); }
+:root[data-style="galassia"] .box-comment.is-advice-open .box-chat-field .box-chat-mic.is-listening::after { border-color: var(--accent); }
 
 /* I pallini della settimana: dettaglio sui giorni passati, accento su oggi e sugli spicchi dei giorni in programma (12/11,
    «alone anche ai pallini, ognuno del colore corrispondente»). */

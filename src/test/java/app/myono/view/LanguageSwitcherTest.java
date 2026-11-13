@@ -120,9 +120,10 @@ class LanguageSwitcherTest {
     @DisplayName("the appearance control shows the palette in use, and the palettes live inside its panel")
     void theThemeControlIsOneThing() throws IOException {
         String layout = read(LAYOUT);
+        // Dal 13/11 il <details> ha anche name="appearance", come quello dello stile accanto: si aprono uno alla volta.
         String riassunto = layout.substring(
-                layout.indexOf("<details class=\"appearance\">"),
-                layout.indexOf("</summary>", layout.indexOf("<details class=\"appearance\">")));
+                layout.indexOf("<details class=\"appearance\" name=\"appearance\">"),
+                layout.indexOf("</summary>", layout.indexOf("<details class=\"appearance\" name=\"appearance\">")));
 
         assertThat(riassunto)
                 .as("the dot that says which palette is on - and no moon or sun: the light/dark switch is off (29/09)")

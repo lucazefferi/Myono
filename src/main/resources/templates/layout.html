@@ -191,7 +191,9 @@
       pallino dell'accento e' uscito dal riassunto: la scelta del colore e' dentro al pannello, e
       averla anche fuori faceva della barra tre cose invece di due.
     */-->
-    <details class="appearance">
+    <!--/* name="appearance" anche sullo stile, qui sotto: due <details> con lo stesso nome si aprono uno alla volta, e i due
+         pannelli stanno nello stesso punto (12/11, revisione: aperto lo stile, la tavolozza restava aperta sotto). */-->
+    <details class="appearance" name="appearance">
         <summary th:attr="aria-label=#{appearance.open},title=#{appearance.open}">
             <!--/* Il pallino dice quale colore e' in uso adesso, senza aprire niente. Chiesto
                  indietro dopo averlo tolto: da solo il controllo diceva "qui si cambia aspetto" ma
@@ -243,7 +245,7 @@
       d'invio dello stesso modulo verso /appearance, che legge solo il campo che riceve. Chiuso dice lo stile in uso: il
       pallino pieno di Bento, il pallino con l'alone di Galassia. Il valore viene da LookStyle, un elenco chiuso.
     */-->
-    <details class="appearance appearance-style">
+    <details class="appearance appearance-style" name="appearance">
         <summary th:attr="aria-label=#{appearance.style.open},title=#{appearance.style.open}">
             <span class="style-dot" aria-hidden="true" th:classappend="'style-dot-' + ${style}"></span>
         </summary>

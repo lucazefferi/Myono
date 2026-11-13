@@ -11,14 +11,11 @@
   scroll-margin-top: calc(var(--bar-h) + 16px);
 }
 
-/* La porta del check-up sulla home (26/09, mock 01): una pastiglia subito sotto la parola dello
-   stato, accanto all'anello. E' la stessa pastiglia «Da fare» che la carta della home portava nella
-   sua testata, ed e' un collegamento vero (a /check-up?compila=true, per chi non ha lo script):
-   niente sottolineatura. Il foglio e' dentro, chiuso non si disegna.
-
-   IL DISEGNO E' ALTO 32 PUNTI, IL BERSAGLIO 46: otto punti in piu' sopra e sotto il bordo interno
-   (sette oltre il bordo) con uno pseudo-elemento trasparente, che prende il dito senza cambiare la pastiglia ne' spostare quello che
-   le sta intorno (era 100 per 32, verifiche del 26/09). */
+/* La porta del check-up sulla home (26/09, mock 01), subito sotto la parola dello stato, accanto all'anello: un
+   collegamento vero (a /check-up?compila=true, per chi non ha lo script), niente sottolineatura. Il foglio e' dentro, chiuso
+   non si disegna. Dal 12/11 e' una tessera alta 56, «Check-up» e lo stato (app.css, «LA PORTA DEL CHECK-UP E' UNA
+   TESSERA»); fino ad allora una pastiglia da 32. Lo pseudo-elemento trasparente, otto punti sopra e sotto, e' nato per
+   dare a quella pastiglia un bersaglio da 46 senza spostare niente, e resta: alla tessera non toglie niente. */
 .checkin-door { margin-top: 4px; }
 .checkin-door > .checkin-state { position: relative; text-decoration: none; }
 .checkin-door > .checkin-state::after {
@@ -48,11 +45,8 @@
   box-sizing: border-box;
 }
 
-/* «Check-up da fare» e' piu' lungo di «Check-up» (08/10): a 360 punti la pastiglia usciva dal riquadro dell'anello, senza il filo a destra.
-   Piu' stretta sotto i 380, e mai oltre la colonna in cui sta. */
-@media (max-width: 380px) {
-  .checkin-door .checkin-state { font-size: 11px; letter-spacing: .7px; padding: 4px 8px; gap: 4px; }
-}
+/* Qui c'era la pastiglia stretta sotto i 380 punti (08/10: «Check-up da fare» usciva dal riquadro dell'anello): dal 12/11
+   la porta e' una tessera su due righe, larga quanto la colonna, e la regola non aveva piu' niente da stringere. */
 
 .checkin-state-dot {
   width: 7px;
