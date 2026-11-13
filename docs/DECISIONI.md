@@ -48339,6 +48339,17 @@ file, i 2 del genitore delle righe di una seduta, l'attività di `WorkoutFromPho
 locale e nella CI. Le righe che dicevano «per ora solo rapporto» sono corrette nel pom, nella CI, in `OPERAZIONI.md` e nel
 `README.md`.
 
+**Revisione indipendente**: nessun difetto nel codice. Ha tolto le 22 eccezioni in una copia e ritrovato esattamente 22
+segnalazioni, una per eccezione, e ha piantato un null: `BUILD FAILURE`. Prese le sue note:
+- la prova dei log provava la libreria, non la produzione: ora legge `logback-spring.xml` e controlla che il profilo `prod`
+  usi `LogstashEncoder` con le sole chiavi dell'MDC, e costruisce lo stesso codificatore (vista rossa con un codificatore a
+  pattern al suo posto);
+- la prova delle eccezioni SQL lasciava passare qualunque `<Match>` che nominava `CRLF_INJECTION_LOGS`, anche senza classe
+  o dentro un `<Or>`: ora lascia passare solo la forma esatta, classe e metodo con la firma (vista rossa con un CRLF senza
+  classe);
+- la skill `rilascio`, il §91 di `DA-FARE.md`, `OPERAZIONI.md` e il `README.md` dicevano ancora «non blocca», o «Medium»
+  soltanto; e la deroga «i lotti li unisce Claude» è scaduta con l'ultimo lotto.
+
 **Il conto del giorno**: 1.067 segnalazioni la mattina, zero la sera. 460 di iniezione di Spring e 9 query costruite con
 un'eccezione approvata prima, 22 eccezioni qui, e il resto, cioè più di 570, corretto nel codice, con due difetti veri
 trovati per strada (gli obiettivi dell'alimentazione e la chat che si vedeva vuota) e uno evitato dalla revisione (la

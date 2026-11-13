@@ -4390,7 +4390,7 @@ CI, Trivy sull'immagine, Dependency-Check, Gitleaks su tutta la storia, SpotBugs
 pom.
 
 **Cosa resta.**
-- **SpotBugs a zero, poi bloccante** (Luca, 13/11: *«Prima solo rapporto, poi obbligatorio [...] Ok poi in modo
+- **SpotBugs a zero e bloccante, fatto il 13/11** (Luca, 13/11: *«Prima solo rapporto, poi obbligatorio [...] Ok poi in modo
   ricorsivo correggi tutto»*): 1.067 segnalazioni sul codice di prima, **607 dopo l'eccezione per i 460 falsi allarmi
   dell'iniezione di Spring** (Luca, 13/11: *«Sì, solo per quei 460»*). A lotti, ogni lotto una pull request, nell'ordine
   di Luca (*«Prima la sicurezza»*): le query JDBC segnalate come SQL injection (31), i redirect, i cookie, le
@@ -4428,7 +4428,7 @@ pom.
   - a zero, `failOnError`: fatto, SpotBugs blocca.
 - **SpotBugs è bloccante, fatto il 13/11** (DECISIONI 2026-11-13 (20)): Luca ha scelto le eccezioni, una per ciascuna
   delle 22 rimaste (*«Sì, tutte e bloccante»*), e non un tetto al numero.
-- **I lotti li unisce Claude** (Luca, 13/11, alla domanda «finché il conto di GitHub non è sistemato la CI non parte:
+- **I lotti li univa Claude, deroga scaduta con l'ultimo lotto** (Luca, 13/11, alla domanda «finché il conto di GitHub non è sistemato la CI non parte:
   per i prossimi lotti di SpotBugs posso unire ogni PR da solo dopo la revisione indipendente e la suite verde in locale?»:
   *«Unisci da solo i lotti»*); solo i lotti di SpotBugs, per il resto vale la regola del 12/11.
 - **La protezione di `main` su GitHub** (per Luca): chiede GitHub Pro. I tre interruttori sono in `OPERAZIONI.md` §6.4b.
@@ -4505,7 +4505,7 @@ ragione va in `docs/DECISIONI.md`. Il dettaglio di ogni sessione è nella §6, s
 | **§87** | Una regola fissa per una disciplina in un giorno | «la domenica mai palestra» in «Organizza», per tutte le settimane | il mock, poi Luca | mock prima (08/11) |
 | **§88** | La frase del mattino | le cinquanta frasi di `FRASI-DEL-MATTINO.md`, una al giorno, nella notifica (dopo la §75) o sulla Home; le «estratto» da controllare sulla fonte, la 43 a Davide | Luca: dove e come gira | in lista (09/11) |
 | **§89** | Il bundle id a Myono | app nuova su App Store Connect e Google Play, profilo di firma nuovo, segreti `HYBRX_*` ricreati con il nome nuovo | Luca | per Luca |
-| **§91** | La CI come in Fedelix, il resto | SpotBugs a zero, poi bloccante; la protezione di `main` su GitHub (GitHub Pro); il ramo `develop` con l'ambiente di test | il conto di GitHub Actions; GitHub Pro | controlli fatti (13/11), il resto in lista |
+| **§91** | La CI come in Fedelix, il resto | la protezione di `main` su GitHub (GitHub Pro); il ramo `develop` con l'ambiente di test | il conto di GitHub Actions; GitHub Pro | controlli e SpotBugs bloccante fatti (13/11), il resto in lista |
 | ~~**§50**~~ | Niente grassetto fuori dai titoli | fatta: i titoli a 500, tutto il resto a 400 (`NothingIsBoldButTitlesTest`) | — | fatta il 31/10 |
 | **§51** | Alleggerire il codice senza cambiare quello che fa | il CSS diviso e potato, le quattro classi più grandi spezzate, l'archivio delle decisioni | nessuno | deciso il 31/10, in lista |
 | **§52** | Rifinitura motore Ada | il banco delle settimane di Davide, gli errori dell'uso dentro il banco, il motore dove sbaglia, il criterio di uscita | Luca per gli errori e il criterio; Davide per le settimane | deciso il 31/10, in lista: condizione per l'uscita |

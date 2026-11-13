@@ -1834,7 +1834,7 @@ un ambiente di test arriverà dopo (`docs/lavoro/DA-FARE.md` §91).
 - **Su `main` si arriva solo con una pull request.** Nessun push diretto, nemmeno per un documento.
 - **I controlli, dal 13/11** (DECISIONI 2026-11-13 (3)): i tre di Fedelix, `Test, SpotBugs, immagine e Trivy`,
   `Dependency-Check`, `Gitleaks (tutta la storia)`, e il nostro `Prove dell'app mobile`. SpotBugs blocca dal 13/11:
-  una segnalazione nuova esce nel log di `mvn verify` come riga `[ERROR] Medium: …` e la build finisce `BUILD FAILURE`, in
+  una segnalazione nuova esce nel log di `mvn verify` come riga `[ERROR] Medium: …` o `[ERROR] High: …` e la build finisce `BUILD FAILURE`, in
   locale e nella CI. Si corregge; un falso allarme ha un'eccezione in `spotbugs-exclude.xml` solo con l'ok di Luca.
 - **Le eccezioni**, ognuna con il motivo e l'ok di Luca: `.trivyignore.yaml` (anche con una scadenza: dopo, Trivy torna
   rosso), `.gitleaksignore` (un falso allarme per riga, nella forma `commit:file:regola:riga`), `spotbugs-exclude.xml`.
