@@ -1430,13 +1430,20 @@ public class PlannedSessionService {
      *
      * <p>Also the answer to "why is the advice still talking about a session I already did": the
      * status is in here, so fulfilling one moves the digest.
+     *
+     * <p>Dal 13/11 con le sedute di oggi e di domani, dalla stessa lettura: i riquadri della Home ne fanno l'impronta della
+     * scheda del giorno ({@link ScheduledSessions#fingerprint}) senza una seconda lettura del calendario a ogni visita.
      */
     @Transactional(readOnly = true)
-    public String fingerprint(UUID userId) {
+    public Agenda agenda(UUID userId) {
         LocalDate today = clock.today(userId);
         StringBuilder digest = new StringBuilder();
+        List<PlannedSession> todayAndTomorrow = new ArrayList<>();
         for (PlannedSession session : sessions.between(userId,
                 today.minusDays(AGENDA_DAYS_BEHIND), today.plusDays(AGENDA_DAYS_AHEAD))) {
+            if (!session.getPlannedOn().isBefore(today) && !session.getPlannedOn().isAfter(today.plusDays(1))) {
+                todayAndTomorrow.add(session);
+            }
             digest.append(session.getPlannedOn()).append('@').append(session.getPlannedAt())
                     .append(':').append(session.getSport())
                     .append(session.getSportName() == null ? "" : "=" + session.getSportName())
@@ -1445,7 +1452,14 @@ public class PlannedSessionService {
                     .append(':').append(session.getStatus())
                     .append('|');
         }
-        return digest.isEmpty() ? "none" : digest.toString();
+        return new Agenda(digest.isEmpty() ? "none" : digest.toString(), List.copyOf(todayAndTomorrow));
+    }
+
+    /**
+     * Il calendario intorno a oggi come lo legge la Home: l'impronta di tutte le sedute della finestra, e le sedute di oggi e
+     * di domani per intero.
+     */
+    public record Agenda(String fingerprint, List<PlannedSession> todayAndTomorrow) {
     }
 
     // ---------- writing ----------
@@ -1980,7 +1994,7 @@ public class PlannedSessionService {
      * <p>The standing rule for this application is that every piece of AI advice takes a change of
      * training into account. Planning Thursday is such a change, so the cached dashboard figures go —
      * the summary is what the freshness check reads — and the advice is then rewritten on the next
-     * page load because {@link #fingerprint} has moved. No completion is spent here; one is spent
+     * page load because the fingerprint of {@link #agenda} has moved. No completion is spent here; one is spent
      * when the athlete next looks at the page, which is the only time it can be read.
      */
     private void trainingChanged(UUID userId) {

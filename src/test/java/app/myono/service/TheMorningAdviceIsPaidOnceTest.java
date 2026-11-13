@@ -83,7 +83,7 @@ class TheMorningAdviceIsPaidOnceTest {
         when(users.getCoachTones(ATHLETE)).thenReturn(new CoachTones(CoachTone.BALANCED, CoachTone.BALANCED));
         when(users.getProfile(ATHLETE)).thenThrow(new IllegalStateException("no profile yet"));
         PlannedSessionService planned = mock(PlannedSessionService.class);
-        when(planned.fingerprint(ATHLETE)).thenReturn("planned");
+        when(planned.agenda(ATHLETE)).thenReturn(new app.myono.service.PlannedSessionService.Agenda("planned", java.util.List.of()));
         DashboardService dashboard = mock(DashboardService.class);
         when(dashboard.summaryFor(ATHLETE)).thenReturn(mock(DashboardSummary.class));
         NutritionService nutrition = mock(NutritionService.class, RETURNS_DEEP_STUBS);

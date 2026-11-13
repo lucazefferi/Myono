@@ -85,25 +85,31 @@ public class ScheduledSessions {
     }
 
     /**
-     * L'impronta del blocco, per la cache dei riquadri della Home (13/11, DA-FARE §58): cambia quando cambia una seduta di oggi
-     * o di domani - il giorno, lo sport, il tipo, lo stato, la scheda, la nota - o quando la sua scheda è stata modificata
-     * ({@code updated_at}, che ogni salvataggio della scheda tocca). L'andamento e le note scritte allenandosi cambiano con un
-     * allenamento nuovo, e quello è già nell'impronta dei riquadri. Due letture, non il blocco intero: la Home la calcola a
-     * ogni visita, e il blocco legge l'andamento di ogni esercizio.
+     * L'impronta del blocco, per la cache dei riquadri della Home (13/11, DA-FARE §58), dalle sedute di oggi e di domani che la
+     * Home ha già letto ({@code PlannedSessionService.agenda}): cambia quando cambia una di loro - il giorno, lo sport, il tipo,
+     * lo stato, la scheda, la nota - quando la sua scheda è stata modificata ({@code updated_at}, che ogni salvataggio tocca), o
+     * quando i suoi esercizi sono stati letti (la lettura di cosa carica arriva dopo il salvataggio e non tocca la scheda: senza,
+     * i riquadri scritti prima della lettura restavano senza «heavy» e senza il conflitto). L'andamento e le note scritte
+     * allenandosi cambiano con un allenamento nuovo, e quello è già nell'impronta dei riquadri. Una lettura, e solo quando una
+     * seduta ha una scheda.
      *
      * @return vuota quando oggi e domani non c'è niente: l'impronta dei riquadri resta quella di prima
      */
     @Transactional(readOnly = true)
-    public String fingerprint(UUID userId, LocalDate today) {
-        List<PlannedSession> rows = rowsOf(userId, today);
+    public String fingerprint(UUID userId, List<PlannedSession> todayAndTomorrow) {
+        List<PlannedSession> rows = todayAndTomorrow == null ? List.of() : todayAndTomorrow.stream()
+                .filter(row -> row.getStatus() != PlannedStatus.SKIPPED).toList();
         if (rows.isEmpty()) {
             return "";
         }
         Set<UUID> planIds = rows.stream().map(PlannedSession::getPlanId).filter(java.util.Objects::nonNull)
                 .collect(Collectors.toCollection(LinkedHashSet::new));
-        Map<UUID, java.time.Instant> edited = planIds.isEmpty() ? Map.of()
-                : planRows.findByUserIdAndIdIn(userId, planIds).stream().collect(Collectors.toMap(
-                        app.myono.model.TrainingPlan::getId, app.myono.model.TrainingPlan::getUpdatedAt, (a, b) -> a));
+        Map<UUID, String> edited = new java.util.HashMap<>();
+        if (!planIds.isEmpty()) {
+            for (Object[] plan : planRows.editionsOf(userId, planIds)) {
+                edited.put((UUID) plan[0], plan[1] + "/" + plan[2] + "/" + plan[3]);
+            }
+        }
         StringBuilder out = new StringBuilder();
         for (PlannedSession row : rows) {
             out.append(row.getPlannedOn()).append(':').append(row.getSport()).append(':').append(row.getSessionKind())

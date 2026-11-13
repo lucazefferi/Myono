@@ -81,7 +81,7 @@ class TheHomeAsksTheFoodPagesQuestionTest {
         UserService users = mock(UserService.class);
         when(users.getProfile(ATHLETE)).thenThrow(new IllegalStateException("no profile yet"));
         PlannedSessionService planned = mock(PlannedSessionService.class);
-        when(planned.fingerprint(ATHLETE)).thenReturn("planned");
+        when(planned.agenda(ATHLETE)).thenReturn(new app.myono.service.PlannedSessionService.Agenda("planned", java.util.List.of()));
         NutritionService nutritionService = mock(NutritionService.class, RETURNS_DEEP_STUBS);
         when(nutritionService.today(ATHLETE)).thenReturn(new NutritionDay(TODAY, List.of(),
                 new NutritionDay.Targets(2200, 280, 120, 65, false, false)));
