@@ -132,9 +132,19 @@ class RememberMeTest {
         assertThat(read(Path.of("OPERAZIONI.md")))
                 .as("and nothing left in the guide telling somebody to set one")
                 .doesNotContain("REMEMBER_ME_KEY");
-        assertThat(config)
-                .contains("private static String rememberMeKey()")
-                .contains("new java.security.SecureRandom().nextBytes(random)");
+        assertThat(config).contains("private static String rememberMeKey()");
+        // 32 byte casuali, nuovi a ogni avvio: provato chiamandola, non leggendo la riga (13/11: la riga è cambiata, da
+        // un SecureRandom creato per un valore solo a Randomness, e la proprietà è la stessa).
+        try {
+            java.lang.reflect.Method key = app.myono.config.SecurityConfig.class.getDeclaredMethod("rememberMeKey");
+            key.setAccessible(true);
+            String first = (String) key.invoke(null);
+            String second = (String) key.invoke(null);
+            assertThat(java.util.Base64.getDecoder().decode(first)).as("256 bit").hasSize(32);
+            assertThat(first).as("generata ogni volta, non scritta").isNotEqualTo(second);
+        } catch (ReflectiveOperationException unreachable) {
+            throw new AssertionError(unreachable);
+        }
         assertThat(config)
                 .as("the generated value is what the service is built with")
                 .contains("rememberMeServices(rememberMeKey(), days, secure, users, tokens)")
