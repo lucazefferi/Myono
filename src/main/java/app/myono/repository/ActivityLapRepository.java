@@ -87,14 +87,13 @@ public class ActivityLapRepository {
         if (activityIds.isEmpty()) {
             return Set.of();
         }
-        return new HashSet<>(jdbc.query(connection -> {
-            var statement = connection.prepareStatement("""
+        return new HashSet<>(jdbc.query("""
                     SELECT DISTINCT activity_id FROM activity_laps
                     WHERE user_id = ? AND activity_id = ANY (?)
-                    """);
+                    """, statement -> {
+            var connection = statement.getConnection();
             statement.setObject(1, userId);
             statement.setArray(2, connection.createArrayOf("uuid", activityIds.toArray()));
-            return statement;
         }, (rs, row) -> rs.getObject(1, UUID.class)));
     }
 
@@ -148,15 +147,14 @@ public class ActivityLapRepository {
             return Map.of();
         }
         Map<UUID, List<ActivityLap>> byWorkout = new LinkedHashMap<>();
-        jdbc.query(connection -> {
-            var statement = connection.prepareStatement("""
+        jdbc.query("""
                     SELECT activity_id, lap_index, elapsed_s, distance_m FROM activity_laps
                     WHERE user_id = ? AND activity_id = ANY (?)
                     ORDER BY activity_id, lap_index
-                    """);
+                    """, statement -> {
+            var connection = statement.getConnection();
             statement.setObject(1, userId);
             statement.setArray(2, connection.createArrayOf("uuid", activityIds.toArray()));
-            return statement;
         }, rs -> {
             BigDecimal distance = rs.getBigDecimal("distance_m");
             byWorkout.computeIfAbsent(rs.getObject("activity_id", UUID.class), id -> new java.util.ArrayList<>())

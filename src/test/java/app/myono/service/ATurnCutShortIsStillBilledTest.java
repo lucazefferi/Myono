@@ -62,7 +62,7 @@ class ATurnCutShortIsStillBilledTest {
 
         ChatService service = new ChatService(coach, conversations, messages,
                 mock(MemoryService.class), mock(CoachPrompt.class), mock(CoachReplyRenderer.class),
-                budget, users, mock(NutritionService.class), mock(DashboardService.class),
+                budget, users, mock(NutritionService.class), AnEmptyHome.dashboard(),
                 mock(BodyComposition.class), ids, mock(AthleteLanguage.class), topics,
                 mock(DailyEnergyService.class), mock(AthleteClock.class), mock(WeightLogService.class),
                 mock(HealthSleepService.class), mock(HealthStepsService.class),

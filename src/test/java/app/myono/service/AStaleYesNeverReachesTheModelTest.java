@@ -221,7 +221,7 @@ class AStaleYesNeverReachesTheModelTest {
         when(ids.newId()).thenAnswer(invocation -> UUID.randomUUID());
         return new ChatService(coach, conversations, messages, mock(MemoryService.class), mock(CoachPrompt.class),
                 mock(CoachReplyRenderer.class), budget, mock(UserService.class), mock(NutritionService.class),
-                mock(DashboardService.class), mock(BodyComposition.class), ids, language, topicPolicy,
+                AnEmptyHome.dashboard(), mock(BodyComposition.class), ids, language, topicPolicy,
                 mock(DailyEnergyService.class), mock(AthleteClock.class), mock(WeightLogService.class),
                 mock(HealthSleepService.class), mock(HealthStepsService.class), mock(DailyCheckInService.class),
                 turns, selfReports, mock(AthleteEventService.class), mock(PlannedSessionService.class),

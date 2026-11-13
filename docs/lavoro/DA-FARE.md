@@ -4418,6 +4418,12 @@ pom.
   eccezioni. Il rapporto resta a 453.
 - **Lo stile, fatto il 13/11** (DECISIONI 2026-11-13 (15)): 25 corrette, fra cui un NullPointerException negli
   obiettivi dell'alimentazione; 25 lasciate con il perché. Il rapporto è a 428.
+- **Verso lo zero, approvato da Luca il 13/11** (*«fallo»*, *«sistema»*): un lotto alla volta.
+  - le ultime 13 da correggere, fatte (DECISIONI 2026-11-13 (16)): il rapporto è a 415;
+  - i 352 record che non escono dalla richiesta;
+  - le 18 di sicurezza, gli 11 a capo, la sessione e il `Boolean` a tre stati;
+  - i moduli, le foto, gli embedding e le entità: si corregge quello che si può, il resto un'eccezione con il perché;
+  - a zero, `failOnError`.
 - **Da decidere, per Luca: come SpotBugs diventa bloccante** se i falsi restano nel rapporto e lo zero non arriva. Le
   strade: le eccezioni per i falsi rimasti, alla fine dei lotti; o un tetto al numero (`maxAllowedViolations`) che
   ferma solo le segnalazioni nuove.

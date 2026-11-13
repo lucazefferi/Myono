@@ -694,17 +694,16 @@ public class ActivityQueryRepository {
             return Map.of();
         }
         Map<UUID, app.myono.dto.RunningForm> forms = new HashMap<>();
-        jdbc.query(connection -> {
-            var statement = connection.prepareStatement("""
+        jdbc.query("""
                     SELECT id, avg_vertical_oscillation_mm, avg_vertical_ratio, avg_ground_contact_ms
                       FROM activities
                      WHERE user_id = ? AND id = ANY (?)
                        AND (avg_vertical_oscillation_mm IS NOT NULL OR avg_vertical_ratio IS NOT NULL
                             OR avg_ground_contact_ms IS NOT NULL)
-                    """);
+                    """, statement -> {
+            var connection = statement.getConnection();
             statement.setObject(1, userId);
             statement.setArray(2, connection.createArrayOf("uuid", activityIds.toArray()));
-            return statement;
         }, rs -> {
             forms.put(rs.getObject("id", UUID.class), new app.myono.dto.RunningForm(
                     rs.getBigDecimal("avg_vertical_oscillation_mm"), rs.getBigDecimal("avg_vertical_ratio"),

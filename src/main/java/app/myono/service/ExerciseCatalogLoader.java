@@ -117,8 +117,8 @@ public class ExerciseCatalogLoader implements InitializingBean {
         Integer written = transaction.execute(status -> {
             jdbc.execute("SET LOCAL lock_timeout = '5s'");
             jdbc.query("SELECT pg_advisory_xact_lock(?)", result -> null, LOCK);
-            return jdbc.update(connection -> {
-                var statement = connection.prepareStatement(UPSERT);
+            return jdbc.update(UPSERT, statement -> {
+                var connection = statement.getConnection();
                 statement.setArray(1, connection.createArrayOf("varchar",
                         rows.stream().map(CatalogExercise::id).toArray()));
                 statement.setArray(2, connection.createArrayOf("varchar",
@@ -127,7 +127,6 @@ public class ExerciseCatalogLoader implements InitializingBean {
                         rows.stream().map(CatalogExercise::nameEn).toArray()));
                 statement.setArray(4, connection.createArrayOf("boolean",
                         rows.stream().map(CatalogExercise::retired).toArray()));
-                return statement;
             });
         });
         return written == null ? 0 : written;

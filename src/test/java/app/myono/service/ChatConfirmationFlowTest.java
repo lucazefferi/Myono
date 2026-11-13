@@ -64,7 +64,7 @@ class ChatConfirmationFlowTest {
                 budget,
                 mock(UserService.class),
                 mock(NutritionService.class),
-                mock(DashboardService.class),
+                AnEmptyHome.dashboard(),
                 mock(BodyComposition.class),
                 ids,
                 mock(AthleteLanguage.class),
@@ -128,7 +128,7 @@ class ChatConfirmationFlowTest {
         ChatService service = new ChatService(
                 mock(CoachClient.class), conversations, messages, mock(MemoryService.class), mock(CoachPrompt.class),
                 renderer, mock(AiBudgetGuard.class), mock(UserService.class), mock(NutritionService.class),
-                mock(DashboardService.class), mock(BodyComposition.class), ids, mock(AthleteLanguage.class), topicPolicy,
+                AnEmptyHome.dashboard(), mock(BodyComposition.class), ids, mock(AthleteLanguage.class), topicPolicy,
                 mock(DailyEnergyService.class), mock(AthleteClock.class), mock(WeightLogService.class),
                 mock(HealthSleepService.class), mock(HealthStepsService.class), mock(DailyCheckInService.class), actionTurns,
                 mock(SelfReportNotes.class), mock(AthleteEventService.class), mock(PlannedSessionService.class),

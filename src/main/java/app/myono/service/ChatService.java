@@ -619,7 +619,7 @@ public class ChatService {
             String lookedAtLine = null;
             if (!serverWrote) {
                 SupportedLanguage speaks = language.of(userId);
-                List<ActivitySummary> lastSessions = summary == null ? List.of() : summary.recentActivities();
+                List<ActivitySummary> lastSessions = summary.recentActivities();
                 // Senza allenamenti non c'è niente più indietro: la risposta resta, con la riga che lo dice (05/10).
                 String instead = topicPolicy.claimsNoData(answer)
                         ? lookedAt.askToLookFurther(lastSessions, read, now.zone(), now.today(), speaks) : null;

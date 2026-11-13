@@ -314,16 +314,15 @@ public class ActivitySourceRepository {
         if (activityIds.isEmpty()) {
             return List.of();
         }
-        return jdbc.query(connection -> {
-            var statement = connection.prepareStatement("""
+        return jdbc.query("""
                     SELECT a.id FROM activities a
                      WHERE a.user_id = ? AND a.id = ANY(?)
                        AND NOT EXISTS (SELECT 1 FROM activity_sources s
                                         WHERE s.user_id = a.user_id AND s.activity_id = a.id)
-                    """);
+                    """, statement -> {
+            var connection = statement.getConnection();
             statement.setObject(1, userId);
             statement.setArray(2, connection.createArrayOf("uuid", activityIds.toArray()));
-            return statement;
         }, (rs, row) -> rs.getObject(1, UUID.class));
     }
 

@@ -64,6 +64,13 @@ class TheGymBuilderTest {
     private final GymBuilder builder = new GymBuilder(fromCatalog, plans, planned, hours, users,
             mock(HistoryAndRecordsService.class), events, memory, clock, mock(SessionLoads.class));
 
+    /** Un profilo c'è sempre, come in {@code UserService.getProfile}: qui senza età e senza peso. */
+    @org.junit.jupiter.api.BeforeEach
+    void aProfileWithNothingInIt() {
+        org.mockito.Mockito.when(users.getProfile(org.mockito.ArgumentMatchers.any()))
+                .thenReturn(mock(app.myono.dto.AthleteProfile.class));
+    }
+
     private static PlannedSessionView session(SportType sport, LocalDate on, SessionKind kind, String km) {
         return new PlannedSessionView(UUID.randomUUID(), sport, on, null, km == null ? null : new BigDecimal(km),
                 null, null, null, null, PlannedStatus.PLANNED, null, null, kind);
