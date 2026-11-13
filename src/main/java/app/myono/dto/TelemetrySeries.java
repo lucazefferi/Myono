@@ -20,9 +20,8 @@ public record TelemetrySeries(String metric, String unit, List<Integer> offsets,
     public TelemetrySeries {
         // Copiate (13/11, SpotBugs EI_EXPOSE_REP): questo record esce dalla richiesta che lo crea - in sessione o in
         // una cache - e chi gli ha passato una collezione non deve poterla cambiare sotto a chi la legge dopo. Un
-        // null resta null, e un elemento null resta: qui hanno un significato.
+        // null resta null e un elemento null resta: i null dei valori sono i buchi del grafico.
         offsets = offsets == null ? null : java.util.Collections.unmodifiableList(new java.util.ArrayList<>(offsets));
         values = values == null ? null : java.util.Collections.unmodifiableList(new java.util.ArrayList<>(values));
     }
-
 }

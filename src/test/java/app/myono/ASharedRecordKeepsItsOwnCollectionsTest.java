@@ -57,6 +57,13 @@ class ASharedRecordKeepsItsOwnCollectionsTest {
             }
         }
         assertThat(collections).as("%s ha almeno una collezione", name).isNotEmpty();
+        // Un elemento null prima di costruire: la copia lo deve tenere (PlanDraft.cards, i buchi di TelemetrySeries).
+        // Non dove il record lo rifiuta per scelta: gli scopi in un EnumSet, e i costi già copiati con List.copyOf.
+        for (int i : collections) {
+            if (!REFUSES_NULL.contains(type.getSimpleName() + "." + components[i].getName())) {
+                addNull(values[i]);
+            }
+        }
         Constructor<?> canonical = type.getDeclaredConstructor(types);
         canonical.setAccessible(true);
         Object record = canonical.newInstance(values);
@@ -64,6 +71,10 @@ class ASharedRecordKeepsItsOwnCollectionsTest {
         for (int i : collections) {
             components[i].getAccessor().setAccessible(true);
             Object held = components[i].getAccessor().invoke(record);
+            if (!REFUSES_NULL.contains(type.getSimpleName() + "." + components[i].getName())) {
+                assertThat(hasNull(held)).as("un elemento null resta: %s.%s", type.getSimpleName(),
+                        components[i].getName()).isTrue();
+            }
             int before = size(held);
             grow(values[i]);
             assertThat(size(held)).as("%s.%s non cambia quando chi l'ha passata la cambia", type.getSimpleName(),
@@ -81,6 +92,22 @@ class ASharedRecordKeepsItsOwnCollectionsTest {
             assertThat(components[i].getAccessor().invoke(withNulls)).as("un null resta null: %s.%s",
                     type.getSimpleName(), components[i].getName()).isNull();
         }
+    }
+
+    /** I campi che un null non lo accettano, per scelta: non c'entrano con la copia. */
+    private static final Set<String> REFUSES_NULL = Set.of("Request.purposes", "DashboardSummary.costs");
+
+    @SuppressWarnings("unchecked")
+    private static void addNull(Object collection) {
+        if (collection instanceof Map<?, ?> map) {
+            ((Map<Object, Object>) map).put(null, null);
+        } else {
+            ((Collection<Object>) collection).add(null);
+        }
+    }
+
+    private static boolean hasNull(Object collection) {
+        return collection instanceof Map<?, ?> map ? map.containsKey(null) : ((Collection<?>) collection).contains(null);
     }
 
     /** Una collezione modificabile e vuota, o il valore più semplice del tipo. */
