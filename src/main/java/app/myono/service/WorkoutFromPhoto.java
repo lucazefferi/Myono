@@ -87,8 +87,7 @@ public class WorkoutFromPhoto {
     public record Curve(String metric, List<Double> values) {
 
         public Curve {
-            values = values == null ? List.of() : java.util.Collections.unmodifiableList(new ArrayList<>(values));
-            values = values == null ? null : java.util.Collections.unmodifiableList(new java.util.ArrayList<>(values));
+            values = java.util.Collections.unmodifiableList(new ArrayList<>(values == null ? List.of() : values));
         }
     }
 

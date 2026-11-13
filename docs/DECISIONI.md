@@ -48212,5 +48212,14 @@ si crea quando è completo. Poi, per quello che le prove non coprono:
 
 **La regola** è in `src/main/java/CLAUDE.md`: un record si costruisce quando le sue collezioni sono complete.
 
+**Revisione indipendente**: nessun difetto. Ha guardato ogni `new Record(...)` contro tutto il metodo che lo contiene,
+anche nei cicli, nelle lambda e negli alias, le factory statiche, i metodi che modificano un loro parametro, i cast,
+Jackson e i record in sessione; l'unico caso vero era `ChatDay`. Ha visto che in sei record la copia è doppia, perché
+il costruttore ne aveva già una che SpotBugs non riconosceva: in `WorkoutFromPhoto.Curve` e in `WeekRearranger.Ask` le
+due sono ora una riga sola; in `DailyCheckInView`, `GymNeeds`, `DayPlan` e `PlanDraftView` restano due, perché la prima
+fa un lavoro suo (l'ordine dell'`EnumSet`, i null tolti, le sedute saltate tolte, le righe vuote) e la seconda è quella
+che SpotBugs vede. Un effetto in meglio: dove arrivava un `List.of` o un `Set.copyOf`, `contains(null)` risponde falso
+invece di sollevare un'eccezione.
+
 Il rapporto va da 415 a 63: restano la sicurezza, gli a capo, i moduli, le foto, gli embedding e le entità, i lotti
 che seguono.
