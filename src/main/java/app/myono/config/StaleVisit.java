@@ -158,7 +158,7 @@ public final class StaleVisit implements InvalidSessionStrategy {
 
     /**
      * Whether a path, copied into a redirect, stays on this site (13/11, SpotBugs UNVALIDATED_REDIRECT): {@code //host}
-     * and {@code /\\host} are read by a browser as another host. Spring Security's firewall refuses such a path before it
+     * and {@code /\host} are read by a browser as another host. Spring Security's firewall refuses such a path before it
      * gets here; the check is also where the redirect is written, because a protection kept somewhere else is the one
      * that gets lost.
      */

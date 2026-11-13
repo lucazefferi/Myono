@@ -112,16 +112,15 @@ public class AuthController {
     /**
      * The sign-in page, saying that too many attempts have been made.
      *
-     * <p>Only reached by a forward from {@link app.myono.security.LoginThrottleFilter}, which is why
-     * it is mapped for every method rather than for GET: the request being forwarded is the POST that
-     * was refused, and a dispatcher forward keeps the method.
+     * <p>Reached by a forward from {@link app.myono.security.LoginThrottleFilter}, which keeps the method: the request
+     * forwarded is the POST that was refused, and it lands on {@link #throttledLoginForward}. This one answers GET and
+     * HEAD, for the page opened by hand. Two handlers rather than one for every method (13/11, SpotBugs): one that
+     * reads, one that takes the refused POST.
      *
      * <p>The flag is a model attribute rather than a query parameter on purpose. A parameter would
      * survive a bookmark and a reload, and show somebody a warning about a minute that passed long
      * ago.
      */
-    // Due gestori, non uno che accetta tutto (13/11, SpotBugs SPRING_CSRF_UNRESTRICTED_REQUEST_MAPPING): GET e HEAD per
-    // chi la apre, POST per l'accesso rifiutato dal limite, che LoginThrottleFilter inoltra qui. Nessun altro metodo.
     @RequestMapping(value = "/login/throttled", method = {RequestMethod.GET, RequestMethod.HEAD})
     public String throttledLoginPage(@RequestParam(name = "username", required = false) String username,
             @RequestParam(name = "remember-me", required = false) String remember, HttpServletRequest request,

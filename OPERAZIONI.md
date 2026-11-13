@@ -1849,7 +1849,9 @@ un ambiente di test arriverà dopo (`docs/lavoro/DA-FARE.md` §91).
   rossa per una libreria: si toglie quella dal ramo, o la si ignora in `dependabot.yml` con il perché.
 - **Si unisce con quattro cose insieme**: i quattro controlli verdi sull'ultimo commit, il ramo aggiornato a `main`, la
   revisione indipendente per le PR che cambiano codice, e l'ok di Luca dopo il riepilogo.
-- **CI rossa, o non partita: non si unisce**, a meno che Luca lo dica dopo averlo saputo. Non partita ha due cause.
+- **CI rossa, o non partita: non si unisce**, a meno che Luca lo dica dopo averlo saputo. Un'eccezione sola, decisa da
+  lui il 13/11 mentre la CI non partiva: le PR dei lotti di SpotBugs le unisce Claude, dopo la revisione indipendente e
+  la suite verde in locale (skill `rilascio`, passo 5). Non partita ha due cause.
   Una PR in conflitto con `main`: GitHub non riesce a preparare il ramo unito, e il rimedio è il rebase. Oppure i
   minuti di Actions finiti, o un pagamento non riuscito: i lavori muoiono in pochi secondi (24/09 e 11/11), e la
   corsa dice *«The job was not started because recent account payments have failed or your spending limit needs to
