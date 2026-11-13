@@ -215,4 +215,21 @@ class DayBookendsTest {
             assertThat(page).contains("`service:" + moment.feature + "`");
         }
     }
+
+    /**
+     * Luca, 13/11, sul buongiorno in chat: <i>«Troppo blocco di testo metti una riga vuota tra ogni giorno»</i>. L'apertura e
+     * la chiusura chiedono un paragrafo per giorno con una riga vuota in mezzo, e una riga vuota nella chat è un paragrafo
+     * suo, staccato di una riga dal foglio di stile.
+     */
+    @Test
+    @DisplayName("apertura e chiusura: un paragrafo per giorno, e la riga vuota in chat è un paragrafo suo")
+    void oneParagraphADay() {
+        for (Moment moment : List.of(Moment.OPENING, Moment.CLOSING)) {
+            assertThat(moment.rules).as(moment.name())
+                    .contains("one short paragraph for each day")
+                    .contains("leave a blank line between two paragraphs");
+        }
+        String html = new CoachReplyRenderer().toSafeHtml("Buongiorno ☀️ Oggi palestra.\n\nDomani corsa lenta.\n\nSabato il test.");
+        assertThat(html.split("<p>", -1)).as(html).hasSize(4);
+    }
 }

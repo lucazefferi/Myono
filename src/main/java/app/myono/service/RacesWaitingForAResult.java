@@ -9,6 +9,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import app.myono.dto.AthleteNow;
+import app.myono.dto.DayPlan;
 import app.myono.dto.ResultPrompt;
 import app.myono.model.EventKind;
 import app.myono.repository.AthleteResultRepository;
@@ -40,10 +41,13 @@ public class RacesWaitingForAResult {
 
     private final AthleteResultRepository results;
     private final RaceRuns runs;
+    private final app.myono.repository.PlannedSessionRepository sessions;
 
-    public RacesWaitingForAResult(AthleteResultRepository results, RaceRuns runs) {
+    public RacesWaitingForAResult(AthleteResultRepository results, RaceRuns runs,
+            app.myono.repository.PlannedSessionRepository sessions) {
         this.results = results;
         this.runs = runs;
+        this.sessions = sessions;
     }
 
     /**
@@ -55,6 +59,9 @@ public class RacesWaitingForAResult {
      *
      * <p>Il giorno lo filtra il database — è quello che l'indice sa fare — e l'orario lo decide
      * qui, su al massimo quattro righe. Nessuna query per riga.
+     *
+     * <p>Senza i test annullati con la loro seduta (13/11): detto «non fatto», non c'è un risultato da chiedere. Le sedute si
+     * leggono una volta, e solo se fra quelli da chiedere c'è un test.
      */
     @Transactional(readOnly = true)
     public List<ResultPrompt> waitingFor(UUID userId, AthleteNow now) {
@@ -64,13 +71,36 @@ public class RacesWaitingForAResult {
         // Un test si chiede anche prima della sua fine, quando è arrivato il suo allenamento (03/11).
         java.util.Set<UUID> alreadyRun = runs.testsAlreadyRun(userId, found.stream()
                 .map(event -> app.myono.dto.AthleteEventView.of(event, now.today())).toList(), moment);
-        return found.stream()
+        List<ResultPrompt> waiting = found.stream()
                 .filter(event -> {
                     LocalDateTime ended = event.endsAt();
                     return alreadyRun.contains(event.getId()) || (ended != null && !ended.isAfter(moment));
                 })
                 .map(event -> ResultPrompt.of(event, now.today()))
                 .toList();
+        // Un test annullato con la sua seduta non ha un risultato da chiedere (13/11, Luca: «se utente inserisce di non
+        // averlo fatto sparisce la card dei risultati»). Annullato con la regola della Home e del coach (DayPlan.calledOff),
+        // e solo senza il suo allenamento: arrivato quello, il test c'è stato. Una lettura delle sedute, e solo con un test.
+        List<ResultPrompt> tests = waiting.stream()
+                .filter(one -> one.isTest() && one.eventOn() != null && !alreadyRun.contains(one.eventId())).toList();
+        if (tests.isEmpty()) {
+            return waiting;
+        }
+        LocalDate from = tests.stream().map(ResultPrompt::eventOn).min(java.util.Comparator.naturalOrder()).orElseThrow();
+        LocalDate to = tests.stream().map(ResultPrompt::eventOn).max(java.util.Comparator.naturalOrder()).orElseThrow();
+        List<app.myono.model.PlannedSession> ofTheDays = sessions.between(userId, from, to);
+        java.util.Set<UUID> off = tests.stream().filter(test -> calledOff(test, ofTheDays)).map(ResultPrompt::eventId)
+                .collect(java.util.stream.Collectors.toSet());
+        return off.isEmpty() ? waiting : waiting.stream().filter(one -> !off.contains(one.eventId())).toList();
+    }
+
+    /** Se il test è annullato con la sua seduta: la regola di {@link DayPlan#calledOff}, sulle sedute del suo giorno. */
+    static boolean calledOff(ResultPrompt test, List<app.myono.model.PlannedSession> sessions) {
+        List<app.myono.model.PlannedSession> ofTheDay = sessions.stream()
+                .filter(one -> test.eventOn().equals(one.getPlannedOn())).toList();
+        return DayPlan.calledOff(test.sport(), ofTheDay, app.myono.model.PlannedSession::getSport,
+                one -> one.getStatus() == app.myono.model.PlannedStatus.SKIPPED,
+                one -> one.getStatus() == app.myono.model.PlannedStatus.PLANNED);
     }
 
     /**

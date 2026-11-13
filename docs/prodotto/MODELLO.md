@@ -63,6 +63,7 @@ condizione attuale e note e dolori e impegni futuri dell'utente»*, e *«i dati 
 devono venire usati dal coach per consigliare e al tempo stesso deve farlo capire»*. Il modello riceve quello che riceve la
 chat (`ChatService.athleteDataFor` e `measuredFactsFor`), l'ora, se il check-up di oggi c'è, e il tono del coach e
 dell'alimentazione che l'atleta ha scelto; le regole chiedono prosa da 60 a 120 parole (la risposta al check-up da 40 a 90),
+dal 13/11 un paragrafo per giorno con una riga vuota in mezzo (*«Troppo blocco di testo»*),
 un'emoji sola, il consiglio con il suo perché detto («visto che», «dato che»), «assunto» e mai «mangiato» per il cibo, nessun
 alimento per nome, e senza check-up di chiederlo o di dire lì come si è dormito e come stanno gambe e dolori. Il giro è quello
 di `OneShotCoach`: `HOW_MYONO_DECIDES`, `HEALTH_BOUNDARY`, `CoachTopicPolicy.screen` con la riscrittura, i giorni a parole; un
