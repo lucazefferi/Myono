@@ -87,10 +87,55 @@ class ATestTakesItsDaysPlaceIT extends DatabaseIntegrationTestBase {
         UUID longRun = session(athlete, SportType.RUNNING, to, "Lungo 7 km");
         runTest(athlete, from);
 
-        events.testsFollow(athlete, planned.moveAll(athlete, Map.of(own, to)).moves());
+        var done = planned.moveAll(athlete, Map.of(own, to));
+        events.testsFollow(athlete, done.moves(), done.movedIds());
 
         assertThat(dayOf(own)).isEqualTo(to);
         assertThat(dayOf(longRun)).as("il test ha preso il posto della corsa").isNull();
+        jdbc.update("DELETE FROM users WHERE id = ?", athlete);
+    }
+
+    /**
+     * Dalla revisione del 13/11: una corsa trascinata sul giorno del test nello stesso gesto resta, anche quando il suo giorno di
+     * prima ha ancora un'altra corsa (non porta un test, e non era fra le mosse che portano un test).
+     */
+    @Test
+    @DisplayName("una corsa spostata nello stesso gesto sul giorno del test resta")
+    void aRunMovedTogetherStays() {
+        UUID athlete = app.myono.ItUsers.insert(jdbc, "test-together");
+        LocalDate tuesday = LocalDate.now().plusDays(15);
+        LocalDate wednesday = tuesday.plusDays(1);
+        LocalDate thursday = tuesday.plusDays(2);
+        UUID own = session(athlete, SportType.RUNNING, tuesday, "Test dei 5 km");
+        UUID wednesdayRun = session(athlete, SportType.RUNNING, wednesday, "Facile");
+        session(athlete, SportType.RUNNING, wednesday, "Ripetute");
+        runTest(athlete, tuesday);
+
+        var done = planned.moveAll(athlete, Map.of(own, thursday, wednesdayRun, thursday));
+        events.testsFollow(athlete, done.moves(), done.movedIds());
+
+        assertThat(dayOf(wednesdayRun)).as("spostata nello stesso gesto").isEqualTo(thursday);
+        jdbc.update("DELETE FROM users WHERE id = ?", athlete);
+    }
+
+    @Test
+    @DisplayName("un test senza disciplina non toglie niente, e un test non toglie mai la seduta di una gara")
+    void noSportAndRacesAreLeftAlone() {
+        UUID athlete = app.myono.ItUsers.insert(jdbc, "test-no-sport");
+        LocalDate from = LocalDate.now().plusDays(20);
+        LocalDate to = from.plusDays(1);
+        UUID gym = session(athlete, SportType.STRENGTH, to, "Busto");
+        UUID open = marked.save(new AthleteEvent(athlete, from, EventKind.TEST, "Test Cooper", null, null)).getId();
+        events.change(athlete, open, to, EventKind.TEST, "Test Cooper", null, null, null, null);
+        assertThat(dayOf(gym)).as("un test senza disciplina").isEqualTo(to);
+
+        PlannedSession race = new PlannedSession(athlete);
+        race.describe(SportType.RUNNING, to.plusDays(3), null, new java.math.BigDecimal("21"), null, null, "Mezza");
+        race.classify(app.myono.model.SessionKind.RACE);
+        UUID raceId = sessions.save(race).getId();
+        UUID test = runTest(athlete, to.plusDays(2));
+        events.change(athlete, test, to.plusDays(3), EventKind.TEST, "Test dei 5 km", null, SportType.RUNNING, null, null);
+        assertThat(dayOf(raceId)).as("la seduta di gara resta").isEqualTo(to.plusDays(3));
         jdbc.update("DELETE FROM users WHERE id = ?", athlete);
     }
 }
