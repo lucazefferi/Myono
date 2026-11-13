@@ -29,6 +29,27 @@ def pezzi(riga):
 def misura(riga, font, corpo):
     return sum(round(corpo * 1.15) if UNA_EMOJI.fullmatch(p) else font.getlength(p) for p in pezzi(riga))
 
+# «Myono» nelle scritte va nella sfumatura del marchio, dal magenta al viola al ciano come nel logo e nella copertina
+# (Luca, 13/11: «tutte le scritte Myono nel pov con lo stesso gradiente colorato»).
+MARCHIO = re.compile('(Myono)')
+SFUMATURA = ((255, 0, 159), (156, 102, 207), (57, 205, 254))
+
+def nel_marchio(tela, xy, parola, font):
+    """Scrive la parola su `tela` nella sfumatura del marchio, da sinistra a destra lungo la parola: una maschera con
+    le lettere, riempita dalla sfumatura. Va sullo stesso strato del bianco, cosi' prende le stesse ombre."""
+    x, y = xy
+    w = max(2, int(font.getlength(parola)) + 1)
+    riga = Image.new('RGBA', (w, 1))
+    for i in range(w):
+        q = i / (w - 1)
+        a, b, t = (SFUMATURA[0], SFUMATURA[1], q * 2) if q < 0.5 else (SFUMATURA[1], SFUMATURA[2], (q - 0.5) * 2)
+        riga.putpixel((i, 0), tuple(round(a[k] + (b[k] - a[k]) * t) for k in range(3)) + (255,))
+    pieno = Image.new('RGBA', tela.size, (0, 0, 0, 0))
+    pieno.paste(riga.resize((w, tela.height)), (round(x), 0))
+    maschera = Image.new('L', tela.size, 0)
+    ImageDraw.Draw(maschera).text((x, y), parola, font=font, fill=255)
+    tela.paste(pieno, (0, 0), maschera)
+
 def emoji(carattere, corpo):
     tela = Image.new('RGBA', (160, 160), (0, 0, 0, 0))
     ImageDraw.Draw(tela).text((10, 10), carattere, font=ImageFont.truetype(EMOJI, 109), embedded_color=True)
@@ -92,8 +113,12 @@ def scritta(gruppi, dove):
                     testo.alpha_composite(img, (round(x + corpo * 0.05), round(y + corpo * 0.12)))
                     x += round(corpo * 1.15)
                 else:
-                    d.text((x, y), p, font=font, fill=(255, 255, 255, 255))
-                    x += font.getlength(p)
+                    for parte in (t for t in MARCHIO.split(p) if t):
+                        if parte == 'Myono':
+                            nel_marchio(testo, (x, y), parte, font)
+                        else:
+                            d.text((x, y), parte, font=font, fill=(255, 255, 255, 255))
+                        x += font.getlength(parte)
             y += round(corpo * 1.22)
         precedente = stile
     # Due ombre: una larga e morbida che scurisce il fondo intorno, una stretta che stacca il bordo delle lettere.

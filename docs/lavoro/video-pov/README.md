@@ -90,6 +90,8 @@ Decise clip per clip con Luca:
   clip coprivano il logo Myono nell'intestazione dell'app, e lì si è spostata l'inquadratura: la 1-10 scende di 110 px
   (lo zoom passa da [525, 660] a [525, 610]), e la 3-16 è ingrandita 1,3 volte con il centro in alto.
   - Il carattere è Inter, il pulito «da Instagram».
+  - «Myono» è nella sfumatura del marchio, dal magenta al viola al ciano lungo la parola, come nel logo e nella
+    copertina (Luca, 13/11: *«tutte le scritte Myono nel pov con lo stesso gradiente colorato»*); il resto è bianco.
   - Le righe vanno a capo bilanciate, senza una parola sola in fondo. Un «\n» nel testo va a capo lì: l'attacco ha
     «POV:» da solo sulla prima riga, come l'ha scritto Luca, e va a capo dove lo dice il senso, perché il
     bilanciamento spezzava «posto / fisso».
