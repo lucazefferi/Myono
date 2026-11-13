@@ -1,2 +1,11 @@
 # Falsi allarmi di Gitleaks, come in Fedelix: una riga per ognuno, nella forma commit:file:regola:riga, con il motivo
-# scritto sopra e l'ok di Luca. Vuoto dal 13/11: la prima lettura di tutta la storia la fa la CI su GitHub.
+# scritto sopra e l'ok di Luca.
+#
+# Trovati il 13/11 dalla revisione della CI, con il comando e l'immagine della CI sulla storia intera: quattro
+# segnalazioni generic-api-key in tre righe di prove di quando il pacchetto era app.hybrx, tutte valori finti.
+# Ok di Luca del 13/11 («Sì, aggiungile»).
+# La chiave di idempotenza di una corsa in un JSON di prova (una stringa di prova, non una chiave di un servizio).
+070781bcba3d210c5759dbbf092410f2dd393060:src/test/java/app/hybrx/controller/AnActivityOfRunningRunsLiveTest.java:generic-api-key:116
+5a4ed0c15f8c2e8f77d044b744fd951d413838f9:src/test/java/app/hybrx/controller/ALiveRunSavesOnlyWhatThePageSendsTest.java:generic-api-key:37
+# Le password finte di una prova del cambio password: due valori sulla stessa riga, una sola impronta.
+88c324a32961dc075c4dac2f01317105f6751c8c:src/test/java/app/hybrx/view/TheProfileRefusalsAreInViewTest.java:generic-api-key:35

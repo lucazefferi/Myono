@@ -1845,6 +1845,8 @@ un ambiente di test arriverà dopo (`docs/lavoro/DA-FARE.md` §91).
   Dependency-Check; senza, il lavoro si ferma al primo passo con «manca il segreto NVD_API_KEY».
 - **Le immagini di Trivy e Gitleaks** sono fissate per digest dentro i `docker run` del workflow, dove Dependabot non
   guarda: si aggiornano a mano, come in Fedelix, leggendo il digest del tag nuovo da due mirror.
+- **Dependabot apre una PR per ecosistema** (`groups`, dal 13/11): ognuna fa girare tutta la CI. Una PR raggruppata
+  rossa per una libreria: si toglie quella dal ramo, o la si ignora in `dependabot.yml` con il perché.
 - **Si unisce con quattro cose insieme**: i quattro controlli verdi sull'ultimo commit, il ramo aggiornato a `main`, la
   revisione indipendente per le PR che cambiano codice, e l'ok di Luca dopo il riepilogo.
 - **CI rossa, o non partita: non si unisce**, a meno che Luca lo dica dopo averlo saputo. Non partita ha due cause.
