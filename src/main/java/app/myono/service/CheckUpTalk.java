@@ -59,6 +59,15 @@ public class CheckUpTalk {
     public record Turn(String id, String said, List<Pain> pains, boolean askWhere, Plans plans, String noted)
             implements Serializable {
 
+        /** Le collezioni copiate: vedi il commento dentro. */
+        public Turn {
+            // Copiate (13/11, SpotBugs EI_EXPOSE_REP): questo record esce dalla richiesta che lo crea - in sessione o in
+            // una cache - e chi gli ha passato una collezione non deve poterla cambiare sotto a chi la legge dopo. Un
+            // null resta null e un elemento null resta, come prima: c'è chi li usa (PlanDraft.cards nullo è «non
+            // risposto», i null di TelemetrySeries sono i buchi del grafico).
+            pains = pains == null ? null : java.util.Collections.unmodifiableList(new java.util.ArrayList<>(pains));
+        }
+
         /** Lo stesso giro, con la risposta a un dolore al posto della sua scala. */
         public Turn answered(Pain answer) {
             List<Pain> now = new ArrayList<>();

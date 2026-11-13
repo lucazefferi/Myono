@@ -835,6 +835,18 @@ public class PlanBookController {
             String paceSec, String start, List<String> others, Map<String, String> times, String gymSource,
             List<String> cards, String alike, List<String> off, String note) implements Serializable {
 
+        /** Le collezioni copiate: vedi il commento dentro. */
+        public PlanDraft {
+            // Copiate (13/11, SpotBugs EI_EXPOSE_REP): questo record esce dalla richiesta che lo crea - in sessione o in
+            // una cache - e chi gli ha passato una collezione non deve poterla cambiare sotto a chi la legge dopo. Un
+            // null resta null e un elemento null resta, come prima: c'è chi li usa (PlanDraft.cards nullo è «non
+            // risposto», i null di TelemetrySeries sono i buchi del grafico).
+            cards = cards == null ? null : java.util.Collections.unmodifiableList(new java.util.ArrayList<>(cards));
+            off = off == null ? null : java.util.Collections.unmodifiableList(new java.util.ArrayList<>(off));
+            others = others == null ? null : java.util.Collections.unmodifiableList(new java.util.ArrayList<>(others));
+            times = times == null ? null : java.util.Collections.unmodifiableMap(new java.util.LinkedHashMap<>(times));
+        }
+
         /** Senza il riquadro di «Nuovo piano»: com'era il modulo fino al 05/11. */
         public PlanDraft(String purpose, String title, String discipline, String sport, String mode, String weeks,
                 String until, String event, String race, String raceName, String raceOn, String goal, Short daysPerWeek,

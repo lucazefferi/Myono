@@ -138,6 +138,16 @@ public class GymWordsReader {
     public record Read(Set<String> excluded, boolean avoidOverhead, Set<String> preferred, GymWishes wishes,
             String errorKey) {
 
+        /** Le collezioni copiate: vedi il commento dentro. */
+        public Read {
+            // Copiate (13/11, SpotBugs EI_EXPOSE_REP): questo record esce dalla richiesta che lo crea - in sessione o in
+            // una cache - e chi gli ha passato una collezione non deve poterla cambiare sotto a chi la legge dopo. Un
+            // null resta null e un elemento null resta, come prima: c'è chi li usa (PlanDraft.cards nullo è «non
+            // risposto», i null di TelemetrySeries sono i buchi del grafico).
+            excluded = excluded == null ? null : java.util.Collections.unmodifiableSet(new java.util.LinkedHashSet<>(excluded));
+            preferred = preferred == null ? null : java.util.Collections.unmodifiableSet(new java.util.LinkedHashSet<>(preferred));
+        }
+
         static final Read NOTHING = new Read(Set.of(), false, Set.of(), GymWishes.NONE, null);
 
         static Read problem(String errorKey) {

@@ -15,4 +15,14 @@ import java.util.List;
  *                 which Chart.js renders as a gap instead of a line through zero
  */
 public record TelemetrySeries(String metric, String unit, List<Integer> offsets, List<Double> values) {
+
+    /** Le collezioni copiate: vedi il commento dentro. */
+    public TelemetrySeries {
+        // Copiate (13/11, SpotBugs EI_EXPOSE_REP): questo record esce dalla richiesta che lo crea - in sessione o in
+        // una cache - e chi gli ha passato una collezione non deve poterla cambiare sotto a chi la legge dopo. Un
+        // null resta null, e un elemento null resta: qui hanno un significato.
+        offsets = offsets == null ? null : java.util.Collections.unmodifiableList(new java.util.ArrayList<>(offsets));
+        values = values == null ? null : java.util.Collections.unmodifiableList(new java.util.ArrayList<>(values));
+    }
+
 }

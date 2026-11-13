@@ -158,6 +158,23 @@ public class PlanBookService {
             boolean fromNextWeek, Set<DayOfWeek> daysOff, Choice choice, app.myono.dto.DisciplineMix mix,
             Gym gym, app.myono.dto.PlanWishes wishes) {
 
+        /** Le collezioni copiate: vedi il commento dentro. */
+        public Request {
+            // Copiate (13/11, SpotBugs EI_EXPOSE_REP): questo record esce dalla richiesta che lo crea - in sessione o in
+            // una cache - e chi gli ha passato una collezione non deve poterla cambiare sotto a chi la legge dopo. Un
+            // null resta null e un elemento null resta, come prima: c'è chi li usa (PlanDraft.cards nullo è «non
+            // risposto», i null di TelemetrySeries sono i buchi del grafico).
+            daysOff = daysOff == null ? null : java.util.Collections.unmodifiableSet(new java.util.LinkedHashSet<>(daysOff));
+            if (purposes != null) {
+                // Copiati in un EnumSet, per tenere l'ordine dell'enum. Chi legge riceve una vista immutabile, che non è un
+                // EnumSet: EnumSet.copyOf(request.purposes()) su un insieme vuoto lancia un'eccezione, quindi lo si chiama
+                // solo dopo aver controllato che non sia vuoto (come fanno oggi create e titleOf).
+                java.util.EnumSet<app.myono.model.PlanPurpose> copy = java.util.EnumSet.noneOf(app.myono.model.PlanPurpose.class);
+                copy.addAll(purposes);
+                purposes = java.util.Collections.unmodifiableSet(copy);
+            }
+        }
+
         /**
          * La stessa richiesta con le parole lette di nuovo (07/11, «No, cambio qualcosa» sotto la proposta): i desideri al
          * posto di quelli di prima, i giorni «no» aggiunti a quelli spuntati, e «parto dalla prossima settimana» che si
@@ -227,7 +244,6 @@ public class PlanBookService {
         public Outcome(UUID planId, String error, PlanCard conflict) {
             this(planId, error, conflict, 0, 0, 0);
         }
-
 
         static Outcome refused(String key) {
             return new Outcome(null, key, null);
