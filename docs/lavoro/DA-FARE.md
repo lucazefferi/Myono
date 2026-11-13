@@ -4424,11 +4424,10 @@ pom.
   - la sicurezza, gli a capo, la sessione e il `Boolean` a tre stati, fatti (DECISIONI 2026-11-13 (18)), tranne le tre dei
     log, che passano al lotto dopo;
   - i moduli, le foto, gli embedding e le entità: le 12 correggibili fatte (DECISIONI 2026-11-13 (19)), il rapporto è a 23;
-  - le 23 che restano, un'eccezione ciascuna con il perché, **da approvare da Luca**;
-  - a zero, `failOnError`.
-- **Da decidere, per Luca: come SpotBugs diventa bloccante** se i falsi restano nel rapporto e lo zero non arriva. Le
-  strade: le eccezioni per i falsi rimasti, alla fine dei lotti; o un tetto al numero (`maxAllowedViolations`) che
-  ferma solo le segnalazioni nuove.
+  - le 22 che restano, un'eccezione ciascuna con il perché, approvate da Luca (DECISIONI 2026-11-13 (20));
+  - a zero, `failOnError`: fatto, SpotBugs blocca.
+- **SpotBugs è bloccante, fatto il 13/11** (DECISIONI 2026-11-13 (20)): Luca ha scelto le eccezioni, una per ciascuna
+  delle 22 rimaste (*«Sì, tutte e bloccante»*), e non un tetto al numero.
 - **I lotti li unisce Claude** (Luca, 13/11, alla domanda «finché il conto di GitHub non è sistemato la CI non parte:
   per i prossimi lotti di SpotBugs posso unire ogni PR da solo dopo la revisione indipendente e la suite verde in locale?»:
   *«Unisci da solo i lotti»*); solo i lotti di SpotBugs, per il resto vale la regola del 12/11.

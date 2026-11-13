@@ -111,4 +111,117 @@
     <Class name="app.myono.repository.TelemetryQueryRepository"/>
     <Method name="readSeries" params="java.util.UUID,java.util.UUID,app.myono.model.TelemetryMetric" returns="java.util.List"/>
   </Match>
+  <!--
+    Le ultime 22, approvate da Luca il 13/11 alla domanda «Approvi un'eccezione per ciascuna, con il motivo scritto
+    accanto, e subito dopo SpotBugs bloccante?»: «Sì, tutte e bloccante». Nessuna si corregge senza rompere qualcosa;
+    il perché, una per una, in DECISIONI 2026-11-13 (19) e (20). Una per campo o per metodo, così una segnalazione
+    nuova sulla stessa classe non passa.
+
+    I getter dei moduli che Spring riempie (EI_EXPOSE_REP, 7): devono dare la lista vera, perché Spring la allunga per
+    le righe annidate (blocks[0].sets[1]) e il controller ci aggiunge e toglie righe. I setter copiano.
+  -->
+  <Match>
+    <Bug pattern="EI_EXPOSE_REP"/>
+    <Class name="app.myono.dto.GoalsForm"/>
+    <Field name="disciplines"/>
+  </Match>
+  <Match>
+    <Bug pattern="EI_EXPOSE_REP"/>
+    <Class name="app.myono.dto.GoalsForm"/>
+    <Field name="goals"/>
+  </Match>
+  <Match>
+    <Bug pattern="EI_EXPOSE_REP"/>
+    <Class name="app.myono.dto.PlanBlocksForm"/>
+    <Field name="blocks"/>
+  </Match>
+  <Match>
+    <Bug pattern="EI_EXPOSE_REP"/>
+    <Class name="app.myono.dto.PlanBlocksForm"/>
+    <Field name="picked"/>
+  </Match>
+  <Match>
+    <Bug pattern="EI_EXPOSE_REP"/>
+    <Class name="app.myono.dto.PlanBlocksForm$BlockRow"/>
+    <Field name="sets"/>
+  </Match>
+  <Match>
+    <Bug pattern="EI_EXPOSE_REP"/>
+    <Class name="app.myono.dto.PlanSaveForm"/>
+    <Field name="exercises"/>
+  </Match>
+  <Match>
+    <Bug pattern="EI_EXPOSE_REP"/>
+    <Class name="app.myono.dto.PlanSaveForm$ExerciseRow"/>
+    <Field name="sets"/>
+  </Match>
+  <!--
+    I byte delle foto e dei file (EI_EXPOSE_REP e EI_EXPOSE_REP2, 6): una copia raddoppierebbe in memoria una foto fino a
+    25 MB a ogni passaggio, e nessuno scrive quei byte: si leggono, si mandano al modello o al browser, si buttano.
+  -->
+  <Match>
+    <Bug pattern="EI_EXPOSE_REP,EI_EXPOSE_REP2"/>
+    <Class name="app.myono.dto.UploadedImage"/>
+    <Field name="content"/>
+  </Match>
+  <Match>
+    <Bug pattern="EI_EXPOSE_REP,EI_EXPOSE_REP2"/>
+    <Class name="app.myono.dto.UploadedFile"/>
+    <Field name="content"/>
+  </Match>
+  <Match>
+    <Bug pattern="EI_EXPOSE_REP,EI_EXPOSE_REP2"/>
+    <Class name="app.myono.dto.ProfilePhoto"/>
+    <Field name="bytes"/>
+  </Match>
+  <!--
+    Il genitore di una riga della seduta (EI_EXPOSE_REP, 2): un'entità dà la seduta a cui appartiene, ed è
+    l'associazione di Hibernate; una copia non avrebbe senso.
+  -->
+  <Match>
+    <Bug pattern="EI_EXPOSE_REP"/>
+    <Class name="app.myono.model.WorkoutBlockLog"/>
+    <Field name="session"/>
+  </Match>
+  <Match>
+    <Bug pattern="EI_EXPOSE_REP"/>
+    <Class name="app.myono.model.WorkoutExerciseLog"/>
+    <Field name="session"/>
+  </Match>
+  <!--
+    Un'entità e un modulo che attraversano una richiesta sola (EI_EXPOSE_REP e EI_EXPOSE_REP2, 4): l'attività trovata
+    per una foto (WorkoutFromPhoto.Found), che il coach legge subito dopo, e il modulo dei blocchi letto da una foto
+    (ScannedBlocks), che il controller mette nel flash così com'è. Tenere l'id vorrebbe dire rileggere l'attività.
+  -->
+  <Match>
+    <Bug pattern="EI_EXPOSE_REP,EI_EXPOSE_REP2"/>
+    <Class name="app.myono.service.WorkoutFromPhoto$Found"/>
+    <Field name="activity"/>
+  </Match>
+  <Match>
+    <Bug pattern="EI_EXPOSE_REP,EI_EXPOSE_REP2"/>
+    <Class name="app.myono.dto.ScannedBlocks"/>
+    <Field name="form"/>
+  </Match>
+  <!--
+    Tre log (CRLF_INJECTION_LOGS, 3): falsi e innocui. Falsi, perché nascono dall'array dei parametri di un log con tre
+    valori, che l'analisi considera tutto «sporco» se uno solo ha un'origine che non conosce, anche quando sono UUID e una
+    chiave nostra (provato: con due valori, senza array, niente segnalazione). Innocui, perché in produzione i log sono
+    JSON (LogstashEncoder), che scrive ogni a capo come \n: TheLogsCannotBeSplitTest lo prova.
+  -->
+  <Match>
+    <Bug pattern="CRLF_INJECTION_LOGS"/>
+    <Class name="app.myono.service.TrainingPlanService"/>
+    <Method name="saveAll" params="java.util.UUID,java.util.UUID,app.myono.dto.PlanSaveForm" returns="java.util.Optional"/>
+  </Match>
+  <Match>
+    <Bug pattern="CRLF_INJECTION_LOGS"/>
+    <Class name="app.myono.service.WorkoutSessionService"/>
+    <Method name="saveBlock" params="java.util.UUID,java.util.UUID,java.util.UUID,java.util.Map,java.util.UUID,boolean" returns="java.util.Optional"/>
+  </Match>
+  <Match>
+    <Bug pattern="CRLF_INJECTION_LOGS"/>
+    <Class name="app.myono.service.WorkoutSessionService"/>
+    <Method name="saveExercise" params="java.util.UUID,java.util.UUID,java.util.UUID,java.util.Map,java.util.UUID,java.lang.String,java.lang.String" returns="app.myono.service.WorkoutSessionService$ExerciseSave"/>
+  </Match>
 </FindBugsFilter>

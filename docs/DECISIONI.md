@@ -1036,6 +1036,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-11-13 (17) — SpotBugs, tutti i record copiano le loro collezioni: 134 record, e la chat che si vedeva vuota
 - 2026-11-13 (18) — SpotBugs, la sicurezza e i formati: i rimandi con Spring Security, le espressioni regolari con un limite, la sessione serializzabile, gli a capo voluti
 - 2026-11-13 (19) — SpotBugs, le ultime 12 da correggere: i setter dei moduli copiano, il vettore delle note pure; 23 restano, da approvare come eccezioni
+- 2026-11-13 (20) — SpotBugs a zero e bloccante: 22 eccezioni approvate, una per campo o per metodo
 
 ### Dalla specifica (agosto): le deviazioni e le decisioni di allora
 
@@ -48317,3 +48318,28 @@ Per queste la proposta a Luca è un'eccezione ciascuna in `spotbugs-exclude.xml`
 SpotBugs bloccante subito dopo, a zero. Senza il suo ok non si scrive nessuna eccezione.
 
 Il rapporto va da 35 a 23.
+
+## 2026-11-13 (20) — SpotBugs a zero e bloccante: 22 eccezioni approvate, una per campo o per metodo
+
+L'ultimo lotto del piano. Alla domanda *«Approvi un'eccezione per ciascuna, con il motivo scritto accanto, e subito dopo
+SpotBugs bloccante?»*, Luca: *«Sì, tutte e bloccante»*. Non il tetto al numero (`maxAllowedViolations`), che lasciava il
+rapporto sporco e una segnalazione nuova vera confusa fra le vecchie.
+
+**Prima, un'altra corretta**: il getter di `DailyCheckInForm.sorenessAreas` dà una vista che non si cambia. Non ha righe
+annidate, il servizio e la pagina lo leggono, e un insieme nuovo arriva solo dal setter; quindi le eccezioni sono 22 e
+non 23.
+
+**Le 22**, in `spotbugs-exclude.xml`, ognuna con il perché accanto e scritta per campo o per metodo, così una
+segnalazione nuova sulla stessa classe non passa: i 7 getter dei moduli che Spring riempie, i 6 dei byte delle foto e dei
+file, i 2 del genitore delle righe di una seduta, l'attività di `WorkoutFromPhoto.Found` e il modulo di `ScannedBlocks`
+(4), i 3 log. I motivi sono quelli del 13/11 (19). Per i log c'è ora la prova del perché sono innocui:
+`TheLogsCannotBeSplitTest` passa un valore con un a capo dal codificatore JSON di produzione, e la riga resta una.
+
+**Bloccante.** `failOnError` tolto dal pom: `mvn verify` finisce in `BUILD FAILURE` alla prima segnalazione nuova, in
+locale e nella CI. Le righe che dicevano «per ora solo rapporto» sono corrette nel pom, nella CI, in `OPERAZIONI.md` e nel
+`README.md`.
+
+**Il conto del giorno**: 1.067 segnalazioni la mattina, zero la sera. 460 di iniezione di Spring e 9 query costruite con
+un'eccezione approvata prima, 22 eccezioni qui, e il resto, cioè più di 570, corretto nel codice, con due difetti veri
+trovati per strada (gli obiettivi dell'alimentazione e la chat che si vedeva vuota) e uno evitato dalla revisione (la
+cronologia che non si sarebbe caricata).

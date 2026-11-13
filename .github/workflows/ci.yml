@@ -7,9 +7,8 @@
 # - solo main, non anche develop: per ora develop non c'è (Luca, 12/11; docs/lavoro/DA-FARE.md §91);
 # - mvn invece di ./mvnw: qui il wrapper non c'è, e Maven è già sul runner;
 # - le prove d'integrazione girano su TimescaleDB (con pgvector), non su PostgreSQL 18 nudo;
-# - SpotBugs, per ora, scrive le segnalazioni senza bloccare (Luca, 13/11: «Prima solo rapporto, poi obbligatorio»):
-#   sul codice che c'era ne ha trovate 1.067, 607 dopo l'eccezione per i falsi allarmi dell'iniezione di Spring
-#   (spotbugs-exclude.xml), e si chiudono a lotti (pom.xml, alla voce del plugin);
+# - SpotBugs blocca dal 13/11: le 1.067 segnalazioni del codice di prima sono state chiuse a lotti, e le eccezioni
+#   stanno in spotbugs-exclude.xml, ognuna con il motivo e l'ok di Luca;
 # - in più c'è il lavoro delle prove dell'app mobile (scan S-120), che Fedelix non ha;
 # - in più un push nuovo sulla stessa PR annulla la corsa di prima (concurrency), per i minuti.
 #
@@ -67,7 +66,7 @@ jobs:
           cache: maven
 
       # Test con la TimescaleDB vera (Testcontainers), le migrazioni, ArchUnit, JaCoCo, SpotBugs con Find Security Bugs
-      # (per ora solo rapporto) e l'SBOM di CycloneDX dentro il jar.
+      # (bloccante) e l'SBOM di CycloneDX dentro il jar.
       - name: Build and test
         run: |
           set -o pipefail

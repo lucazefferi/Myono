@@ -113,7 +113,8 @@ public class DailyCheckInForm {
     }
 
     public Set<SorenessArea> getSorenessAreas() {
-        return sorenessAreas;
+        // A view: the service and the page read it, and the form takes a new set only through the setter (13/11, SpotBugs).
+        return java.util.Collections.unmodifiableSet(sorenessAreas);
     }
 
     public void setSorenessAreas(Set<SorenessArea> sorenessAreas) {
