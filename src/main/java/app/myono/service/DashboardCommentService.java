@@ -2732,19 +2732,28 @@ public class DashboardCommentService {
     /**
      * La riga di una seduta, o il test che la Home mostra al suo posto (13/11, {@link MarkedDates#THE_TEST}): un «lungo da 7 km»
      * il giorno del «Test dei 5 km» non è una seconda corsa, e scritto per intero il modello li metteva uno accanto all'altro.
+     * Con l'ora e lo stato, come ogni riga; una seduta saltata non è il test (la Home non la mostra, DayPlan), e una con la sua
+     * scheda - il test di forza - resta intera, con il test detto sotto: la scheda è quella del test.
      */
-    private void appendPlannedOrTest(StringBuilder text, PlannedSessionView session, LocalDate today,
+    void appendPlannedOrTest(StringBuilder text, PlannedSessionView session, LocalDate today,
             Map<UUID, ScheduleText> contents, List<MarkedDates.Race> tests) {
-        java.util.Optional<MarkedDates.Race> test = MarkedDates.testOn(tests, session.plannedOn(), session.sport());
-        if (test.isEmpty()) {
+        java.util.Optional<MarkedDates.Race> test = session.isSkipped() ? java.util.Optional.empty()
+                : MarkedDates.testOn(tests, session.plannedOn(), session.sport());
+        if (test.isEmpty() || session.hasPlan()) {
             appendPlannedLine(text, session, today, contents);
+            test.ifPresent(found -> text.append("  ").append(String.format(Locale.ROOT, MarkedDates.THE_TEST, found.title())));
             return;
         }
         text.append("- ").append(session.plannedOn().equals(today) ? "TODAY" : session.plannedOn())
-                .append(" (").append(session.plannedOn().getDayOfWeek().name().toLowerCase(Locale.ROOT)).append("): ")
-                .append(session.sport().name().toLowerCase(Locale.ROOT))
-                .append(session.isDone() ? ", ALREADY DONE" : "")
-                .append(String.format(Locale.ROOT, MarkedDates.THE_TEST, test.get().title()));
+                .append(" (").append(session.plannedOn().getDayOfWeek().name().toLowerCase(Locale.ROOT)).append(')');
+        if (session.hasTime()) {
+            text.append(" at ").append(session.timeLabel());
+        } else {
+            text.append(", no time set - do NOT invent one");
+        }
+        text.append(": ").append(session.sport().name().toLowerCase(Locale.ROOT));
+        appendWhatBecameOfIt(text, session);
+        text.append(' ').append(String.format(Locale.ROOT, MarkedDates.THE_TEST, test.get().title()));
     }
 
     /**
