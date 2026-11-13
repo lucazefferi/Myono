@@ -115,6 +115,24 @@ class AStaleVisitAnswersByItsRulesTest {
     }
 
     /**
+     * Il rimando alla stessa pagina pubblica copia il percorso della richiesta (13/11, SpotBugs, UNVALIDATED_REDIRECT):
+     * un percorso che comincia con {@code //} sarebbe un indirizzo di un altro sito. Oggi non arriva fin qui, perché il
+     * firewall di Spring Security rifiuta un indirizzo non normalizzato; il controllo è anche qui, dove si scrive il
+     * rimando, perché una protezione sola che sta da un'altra parte è quella che si perde. Con una lista di pagine
+     * pubbliche che prende tutto, così il caso arriva davvero al rimando.
+     */
+    @Test
+    @DisplayName("un percorso che comincia con // non diventa un rimando a un altro sito: va all'accesso")
+    void aDoubleSlashIsNotFollowed() throws Exception {
+        StaleVisit everythingPublic = new StaleVisit(flashMaps, request -> true, HERE + "/");
+        for (String path : new String[] {"//altro-sito.example/register", "/\\altro-sito.example/register"}) {
+            MockHttpServletResponse response = new MockHttpServletResponse();
+            everythingPublic.answer(dead(new MockHttpServletRequest("GET", path)), response);
+            assertThat(response.getRedirectedUrl()).as(path).isEqualTo("/login?expired");
+        }
+    }
+
+    /**
      * S-238, giro 10: un modulo che un altro sito invia dal browser dell'atleta è un 403 dov'è, senza sessione e
      * senza cookie - anche con il solo {@code Origin} - perché il cookie dell'atleta non è partito e qualunque
      * cookie scritto sotto quel nome sostituirebbe il suo. Un collegamento da un altro sito ({@code GET}) invece

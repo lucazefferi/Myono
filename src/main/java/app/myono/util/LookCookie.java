@@ -80,13 +80,17 @@ public final class LookCookie {
         return request.getCookies() != null && named(request, NAME) == null && named(request, NAME_BEFORE) != null;
     }
 
-    /** Tells the browser to drop the cookie with the old name: the look has just been written under the new one. */
-    public static void forgetTheOldName(HttpServletResponse response, boolean secure) {
+    /**
+     * Tells the browser to drop the cookie with the old name: the look has just been written under the new one. Secure
+     * always, not from the configuration: a cookie that only deletes carries nothing, and Secure costs it nothing (13/11,
+     * SpotBugs INSECURE_COOKIE).
+     */
+    public static void forgetTheOldName(HttpServletResponse response) {
         Cookie gone = new Cookie(NAME_BEFORE, "");
         gone.setPath("/");
         gone.setMaxAge(0);
         gone.setHttpOnly(true);
-        gone.setSecure(secure);
+        gone.setSecure(true);
         gone.setAttribute("SameSite", "Lax");
         response.addCookie(gone);
     }

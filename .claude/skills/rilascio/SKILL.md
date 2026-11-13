@@ -70,6 +70,9 @@ description: Portare un cambiamento di Myono dal codice alla produzione - suite 
      girate, e quali controlli qui non girano: l'immagine e Trivy (a mano, se Docker e Trivy ci sono, come il 13/11),
      Dependency-Check (il database NVD non si raggiunge), Gitleaks (fermato dai permessi dell'ambiente). Si unisce solo
      se lo dice lui.
+   - **Una deroga, e una sola** (Luca, 13/11: *«Unisci da solo i lotti»*): le PR dei lotti di SpotBugs le unisce Claude,
+     dopo la revisione indipendente e la suite verde qui, anche con la CI non partita. Per ogni altra PR il riepilogo e
+     l'ok di Luca restano.
    - La protezione del branch su GitHub, che fermerebbe da sola un merge rosso, chiede GitHub Pro e oggi non c'è: questa
      regola è l'unica cosa che lo ferma (`OPERAZIONI.md`, «La CI e il merge su main»).
 6. **Il deploy**: Railway pubblica `main` a ogni merge e **non aspetta la CI** - «Wait for CI» è spento, come in Fedelix
