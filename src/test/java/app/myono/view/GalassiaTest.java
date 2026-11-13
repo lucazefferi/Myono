@@ -173,46 +173,60 @@ class GalassiaTest {
         assertThat(css.winner(bento, "color", phone).value()).isEqualTo("var(--on-accent)");
     }
 
-    /**
-     * L'alone dell'anello si disegna anche su iPhone (13/11, Luca dall'app: <i>«Anello non ha proprio nessun alone»</i>). Era
-     * fatto con il {@code filter} della tela, che Safari non ha: lì il modulo saltava l'alone, e nel banco con Chromium si
-     * vedeva. Ora è l'ombra della tela ({@code shadowBlur}), che c'è in ogni browser. Il fatto è del sorgente - una
-     * proprietà che non deve comparire - e la ricerca sta dentro al modulo dell'anello, senza i commenti.
-     */
-    @Test
-    @DisplayName("l'alone dell'anello è l'ombra della tela, che Safari ha, e non il filter, che Safari non ha")
-    void theHaloWorksOnSafari() throws IOException {
+    /** Il modulo dell'anello in {@code app.js}, senza i commenti: quello che il browser esegue. */
+    private static String ringModule() throws IOException {
         String js = Files.readString(Path.of("src/main/resources/static/js/app.js"), StandardCharsets.UTF_8);
         int start = js.indexOf("L'anello di Galassia: la luce disegnata una volta.");
         assertThat(start).as("il modulo dell'anello").isPositive();
         String module = js.substring(start, js.indexOf("window.myonoAnello", start));
-        String code = module.replaceAll("(?m)//.*$", "").replaceAll("(?s)/\\*.*?\\*/", "");
-        assertThat(code).doesNotContainPattern("\\.filter\\s*=").doesNotContain("'filter' in")
-                .contains("shadowBlur").contains("shadowColor");
+        return module.replaceAll("(?m)//.*$", "").replaceAll("(?s)/\\*.*?\\*/", "");
+    }
+
+    /**
+     * L'alone dell'anello si disegna anche su iPhone (13/11, Luca dall'app: <i>«Anello non ha proprio nessun alone»</i>). Era
+     * fatto con il {@code filter} della tela, che Safari non ha: lì il modulo saltava l'alone, e nel banco con Chromium si
+     * vedeva. Ora la sfocatura è fatta a mano sui punti della tela ({@code getImageData}), che c'è in ogni browser; e non con
+     * l'ombra della tela ({@code shadowBlur}), che pezzo per pezzo si sommava e faceva l'alone più denso di quello dei pallini.
+     */
+    @Test
+    @DisplayName("l'alone dell'anello è sfocato a mano, che Safari sa fare, e non con il filter, che Safari non ha")
+    void theHaloWorksOnSafari() throws IOException {
+        assertThat(ringModule()).doesNotContainPattern("\\.filter\\s*=").doesNotContain("'filter' in")
+                .doesNotContain("shadowBlur").contains("getImageData").contains("putImageData");
     }
 
     /**
      * L'alone dell'anello non finisce tagliato dal bordo della tessera (13/11, Luca: <i>«Ancora meno alone, non deve risultare
      * tagliato dal bordo della scheda»</i>). La tessera della condizione ha {@code overflow: hidden}, e fra l'anello e i suoi
-     * lati ci sono 12 punti: una sfocatura di 48 ci finiva contro di netto. Ora l'alone si somma su una tela sua, che il modulo
-     * spegne prima del bordo del primo contenitore che taglia ({@code sfuma}, con {@code destination-in}); e nessuna passata
-     * sfoca più di 20 punti, l'alone «ancora meno» di quel giorno.
+     * lati ci sono 12 punti: l'alone ci finiva contro di netto. Ora si somma su una tela sua, che il modulo spegne prima del
+     * bordo del primo contenitore che taglia ({@code sfuma}, con {@code destination-in}).
      */
     @Test
-    @DisplayName("l'alone dell'anello si spegne prima del bordo della tessera, e nessuna passata sfoca più di 20")
+    @DisplayName("l'alone dell'anello si spegne prima del bordo della tessera")
     void theHaloFadesBeforeTheTileEdge() throws IOException {
-        String js = Files.readString(Path.of("src/main/resources/static/js/app.js"), StandardCharsets.UTF_8);
-        int start = js.indexOf("L'anello di Galassia: la luce disegnata una volta.");
-        String module = js.substring(start, js.indexOf("window.myonoAnello", start));
-        String code = module.replaceAll("(?m)//.*$", "").replaceAll("(?s)/\\*.*?\\*/", "");
-        assertThat(code).contains("destination-in").contains("riquadro(anello)").containsPattern("sfuma\\(m,");
+        assertThat(ringModule()).contains("destination-in").contains("riquadro(anello)").containsPattern("sfuma\\(m,");
+    }
 
-        java.util.regex.Matcher passes = java.util.regex.Pattern.compile("\\[(\\[\\d+, [\\d.]+\\](?:, \\[\\d+, [\\d.]+\\])*)\\]\\.forEach")
-                .matcher(code);
-        assertThat(passes.find()).as("le passate dell'alone").isTrue();
-        java.util.regex.Matcher blur = java.util.regex.Pattern.compile("\\[(\\d+),").matcher(passes.group(1));
-        while (blur.find()) {
-            assertThat(Integer.parseInt(blur.group(1))).as("la sfocatura di una passata").isLessThanOrEqualTo(20);
+    /**
+     * L'anello ha l'alone dei pallini della settimana (13/11, Luca: <i>«Dai stesso alone dei pallini, identico come estensione
+     * e densità»</i>). I numeri stanno in due posti - il box-shadow del pallino nel foglio, e {@code ALONE} nel modulo, che
+     * sfoca la tela a mano - e questa prova li tiene al passo: le due ombre del pallino, sfocatura, allargamento e opacità,
+     * sono le due luci dell'anello, dipinte nell'ordine del foglio (la prima ombra scritta sta sopra).
+     */
+    @Test
+    @DisplayName("l'alone dell'anello ha la sfocatura, l'allargamento e l'opacità dei pallini della settimana")
+    void theRingHasTheHaloOfTheDots() throws IOException {
+        String css = Files.readString(Path.of("src/main/resources/static/css/app.css"), StandardCharsets.UTF_8);
+        Matcher rule = Pattern.compile("\\.tile-week \\.week-col\\.is-past \\{\\s*box-shadow:([^;]*);").matcher(css);
+        assertThat(rule.find()).as("l'alone del pallino nel foglio").isTrue();
+        Matcher shadow = Pattern.compile("0 0 (\\d+)px (\\d+)(?:px)? color-mix\\(in srgb, var\\(--accent-2\\) (\\d+)%")
+                .matcher(rule.group(1));
+        java.util.List<String> dots = new java.util.ArrayList<>();
+        while (shadow.find()) {
+            dots.add(0, "[" + shadow.group(1) + ", " + shadow.group(2) + ", " + Double.parseDouble(shadow.group(3)) / 100 + "]");
         }
+        assertThat(dots).as("le ombre del pallino").hasSize(2);
+
+        assertThat(ringModule()).contains("var ALONE = [" + String.join(", ", dots) + "];");
     }
 }

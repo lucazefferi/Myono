@@ -11085,8 +11085,8 @@ document.addEventListener('toggle', function (event) {
 
   // L'arco a pezzi, dall'alto in senso orario fino al valore: colore dall'accento al dettaglio, spessore e opacita' che
   // seguono assottiglia(). `largo` e' lo spessore pieno, in punti del disegno.
-  // Con `ombra` (13/11) ogni pezzo da' anche il suo colore all'ombra della tela: l'alone e' quell'ombra.
-  function arco(c, cx, cy, r, valore, da, a, largo, colore, ombra) {
+  // `piu` allarga ogni pezzo di tanti punti, come lo spread di un box-shadow (13/11, l'alone dei pallini).
+  function arco(c, cx, cy, r, valore, da, a, largo, colore, piu) {
     var inizio = -Math.PI / 2, giro = valore * 2 * Math.PI;
     c.lineCap = 'round';
     for (var i = 0; i < PEZZI; i++) {
@@ -11095,9 +11095,62 @@ document.addEventListener('toggle', function (event) {
       c.beginPath();
       c.arc(cx, cy, r, inizio + t0 * giro, inizio + t1 * giro);
       c.strokeStyle = 'rgba(' + col.join(',') + ',' + ((colore ? 0.6 : 0.3 + 0.7 * pieno) * (colore ? pieno : 1)) + ')';
-      if (ombra) c.shadowColor = c.strokeStyle;
-      c.lineWidth = largo * (0.18 + 0.82 * pieno);
+      c.lineWidth = largo * (0.18 + 0.82 * pieno) + (piu || 0);
       c.stroke();
+    }
+  }
+
+  // L'alone dei pallini della settimana (app.css, «I pallini della settimana», .week-col.is-past): due box-shadow, qui
+  // nell'ordine in cui si dipingono - [sfocatura, allargamento, opacita'], in punti: 16 allargata di 2 al 45%, sotto, e 6 all'85%.
+  // GalassiaTest.theRingHasTheHaloOfTheDots tiene questi numeri al passo con il foglio.
+  var ALONE = [[16, 2, 0.45], [6, 0, 0.85]];
+
+  // Le tre medie mobili che insieme fanno una gaussiana di deviazione `sigma` (la sfocatura di un box-shadow e' il doppio
+  // della deviazione): i raggi delle tre.
+  function medie(sigma) {
+    var ideale = Math.sqrt(4 * sigma * sigma + 1), sotto = Math.floor(ideale);
+    if (sotto % 2 === 0) sotto--;
+    var quante = Math.round((12 * sigma * sigma - 3 * sotto * sotto - 12 * sotto - 9) / (-4 * sotto - 4));
+    return [0, 1, 2].map(function (i) { return ((i < quante ? sotto : sotto + 2) - 1) / 2; });
+  }
+
+  // Una media mobile di raggio `r` lungo le righe o lungo le colonne, da `da` ad `a`; fuori dalla tela e' trasparente.
+  function media(da, a, w, h, r, righe) {
+    var linee = righe ? h : w, lungo = righe ? w : h, passo = righe ? 4 : w * 4, k = 1 / (2 * r + 1);
+    for (var l = 0; l < linee; l++) {
+      var base = righe ? l * w * 4 : l * 4;
+      for (var ch = 0; ch < 4; ch++) {
+        var somma = 0, j;
+        for (j = 0; j <= r && j < lungo; j++) somma += da[base + j * passo + ch];
+        for (j = 0; j < lungo; j++) {
+          a[base + j * passo + ch] = somma * k;
+          if (j + r + 1 < lungo) somma += da[base + (j + r + 1) * passo + ch];
+          if (j - r >= 0) somma -= da[base + (j - r) * passo + ch];
+        }
+      }
+    }
+  }
+
+  // La sfocatura gaussiana di un box-shadow, fatta qui una volta per anello: Safari il `filter` della tela non ce l'ha, e
+  // l'ombra della tela, pezzo per pezzo, si sommava. Sui colori moltiplicati per l'opacita': se no il trasparente, che e' nero
+  // a opacita' zero, scurisce il bordo della luce.
+  function sfoca(dati, w, h, sigma) {
+    var n = w * h * 4, px = new Float32Array(n), tmp = new Float32Array(n), i;
+    for (i = 0; i < n; i += 4) {
+      var o = dati[i + 3] / 255;
+      px[i] = dati[i] * o; px[i + 1] = dati[i + 1] * o; px[i + 2] = dati[i + 2] * o; px[i + 3] = dati[i + 3];
+    }
+    medie(sigma).forEach(function (r) {
+      media(px, tmp, w, h, r, true);
+      media(tmp, px, w, h, r, false);
+    });
+    for (i = 0; i < n; i += 4) {
+      var al = px[i + 3];
+      dati[i + 3] = al;
+      if (al > 0) {
+        var f = 255 / al;
+        dati[i] = px[i] * f; dati[i + 1] = px[i + 1] * f; dati[i + 2] = px[i + 2] * f;
+      }
     }
   }
 
@@ -11151,35 +11204,31 @@ document.addEventListener('toggle', function (event) {
     c.scale(dpr, dpr);
     var centro = misura / 2, r = lato * RAGGIO;
 
-    // L'alone: lo stesso arco, piu' largo, sfocato quattro volte. Piu' spesso e piu' largo dal 13/11 (Luca, dopo il rilascio:
-    // «Anello, condizioni, più spessore e più glow», e poi «più luminoso con più alone»): la sorgente da 5 a 9, le sfocature da
-    // 26/12/4 a 48/24/10, piene, la piu' larga passata due volte, e le passate si sommano (`lighter`) invece di velarsi.
-    // CON L'OMBRA DELLA TELA, NON CON `filter` (13/11, Luca dall'iPhone: «Anello non ha proprio nessun alone»): Safari il
-    // `filter` sulla tela non ce l'ha, e l'alone su iPhone non si disegnava affatto - nel banco con Chromium si vedeva. L'ombra
-    // (`shadowBlur`) c'e' ovunque, quindi il banco mostra quello che vede il telefono. L'arco si disegna fuori dalla tela, e ne
-    // resta solo l'ombra, spostata al suo posto; l'ombra e' in punti del dispositivo e non segue la scala, e il suo `shadowBlur`
-    // e' il doppio della deviazione di un `blur()`. Ogni passata su una tela sua, dove le ombre dei pezzi si coprono come un
-    // disegno: sommate pezzo per pezzo con `lighter` riempivano il cerchio. Poi la passata intera si somma all'anello.
-    // Ogni passata a meta' (13/11, Luca sulle catture: «Troppo forte l'alone, dimezzalo almeno al 50%»). Poi piu' corto e
-    // piu' tenue, e spento prima del bordo (Luca, dopo il rilascio: «Ancora meno alone, non deve risultare tagliato dal bordo
-    // della scheda»): la tessera taglia a 12 punti dall'anello, e una sfocatura di 48 ci finiva contro di netto. Le passate da
-    // 48/48/24/10 a 20/10/4, e tutte si sommano su una tela loro, che sfuma a zero prima del bordo del riquadro (sfuma()).
-    var fuori = misura * 2;
+    // L'alone e' quello dei pallini della settimana, con i loro numeri (Luca, 13/11: «Dai stesso alone dei pallini, identico
+    // come estensione e densità»): ALONE qui sopra. Prima era il filo piu' largo con l'ombra della tela pezzo per pezzo, e dove
+    // le ombre di due pezzi si coprivano la luce si sommava: un alone piu' denso e piu' largo di quello dei pallini, per quanto
+    // lo si abbassasse. Ora il filo si disegna una volta, pieno nel suo colore e allargato come il box-shadow, e si sfoca tutto
+    // insieme (sfoca()): niente `filter`, che Safari sulla tela non ha (13/11, «Anello non ha proprio nessun alone»), e niente
+    // ombra, che si sommava. Le due luci si dipingono come quelle del foglio, la piu' larga sotto, e sulla loro tela si
+    // spengono prima del bordo del riquadro (Luca: «non deve risultare tagliato dal bordo della scheda»).
     var alone = document.createElement('canvas');
     alone.width = alone.height = tela.width;
     var m = alone.getContext('2d');
-    [[20, 0.4], [10, 0.4], [4, 0.4]].forEach(function (passo) {
-      var luce = document.createElement('canvas');
-      luce.width = luce.height = tela.width;
-      var l = luce.getContext('2d');
-      l.scale(dpr, dpr);
-      l.shadowBlur = 2 * passo[0] * k * dpr;
-      l.shadowOffsetX = fuori * dpr;
-      arco(l, centro - fuori, centro, r, valore, da, a, 9 * k, null, true);
-      m.globalAlpha = passo[1];
-      m.globalCompositeOperation = 'lighter';
-      m.drawImage(luce, 0, 0);
+    m.scale(dpr, dpr);
+    var punti = Math.ceil(misura);
+    ALONE.forEach(function (luce) {
+      var sorgente = document.createElement('canvas');
+      sorgente.width = sorgente.height = punti;
+      var l = sorgente.getContext('2d');
+      arco(l, centro, centro, r, valore, da, a, 4 * k, null, 2 * luce[1]);
+      var dati = l.getImageData(0, 0, punti, punti);
+      sfoca(dati.data, punti, punti, luce[0] / 2);
+      l.putImageData(dati, 0, 0);
+      m.globalAlpha = luce[2];
+      m.drawImage(sorgente, 0, 0, punti, punti);
     });
+    m.globalAlpha = 1;
+    m.setTransform(1, 0, 0, 1, 0, 0);
     var bordo = riquadro(anello);
     if (bordo) {
       var g = anello.getBoundingClientRect(), b = bordo.getBoundingClientRect(), su = g.width ? lato / g.width : 1;
