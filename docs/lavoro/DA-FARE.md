@@ -4416,6 +4416,8 @@ pom.
 - **I moduli, le foto e gli embedding, analizzati il 13/11** (DECISIONI 2026-11-13 (14)): 26 segnalazioni, nessuna
   da correggere (i moduli li riempie Spring dal getter, le foto copiate raddoppierebbero la memoria); lasciate senza
   eccezioni. Il rapporto resta a 453.
+- **Lo stile, fatto il 13/11** (DECISIONI 2026-11-13 (15)): 25 corrette, fra cui un NullPointerException negli
+  obiettivi dell'alimentazione; 25 lasciate con il perché. Il rapporto è a 428.
 - **Da decidere, per Luca: come SpotBugs diventa bloccante** se i falsi restano nel rapporto e lo zero non arriva. Le
   strade: le eccezioni per i falsi rimasti, alla fine dei lotti; o un tetto al numero (`maxAllowedViolations`) che
   ferma solo le segnalazioni nuove.

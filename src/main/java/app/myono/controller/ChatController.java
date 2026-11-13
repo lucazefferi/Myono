@@ -191,7 +191,6 @@ public class ChatController {
             @RequestParam(name = "box", required = false) String box,
             RedirectAttributes redirect) {
 
-        CurrentUser user = currentUserProvider.get();
         String question = ask == null ? "" : ask.strip();
         if (question.isEmpty()) {
             // An empty send is a slip, not a request. Open the chat and charge nothing for it.

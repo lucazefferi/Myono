@@ -407,7 +407,7 @@ public class SessionLoads {
     private static double median(List<Integer> values) {
         List<Integer> sorted = values.stream().sorted().toList();
         int half = sorted.size() / 2;
-        return sorted.size() % 2 == 1 ? sorted.get(half) : (sorted.get(half - 1) + sorted.get(half)) / 2.0;
+        return sorted.size() % 2 == 1 ? sorted.get(half).doubleValue() : (sorted.get(half - 1) + sorted.get(half)) / 2.0;
     }
 
     /** I muscoli di un esercizio: primari a 1, secondari a ½. Vuoto quando non è nel catalogo. */

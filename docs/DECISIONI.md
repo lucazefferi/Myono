@@ -1031,6 +1031,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-11-13 (12) — SpotBugs, i null: le risposte del modello lette in un posto solo, e niente più NullPointerException presi
 - 2026-11-13 (13) — SpotBugs, le entità: le liste figlie si leggono da fuori, ma le cambia solo l'entità
 - 2026-11-13 (14) — SpotBugs, i moduli, le foto e gli embedding: analizzati uno per uno, nessuno da correggere
+- 2026-11-13 (15) — SpotBugs, lo stile: 25 corrette, fra cui un NullPointerException negli obiettivi dell'alimentazione; 25 lasciate, con il perché
 
 ### Dalla specifica (agosto): le deviazioni e le decisioni di allora
 
@@ -48107,3 +48108,50 @@ moduli le scritture dal getter, che ci sono e sono il loro mestiere).
 
 **Deliberatamente non fatto.** Nessuna eccezione nel filtro: restano nel rapporto, che resta a 453, fino alla decisione
 di Luca su come SpotBugs diventa bloccante. Se la scelta sarà quella delle eccezioni, queste 26 sono già analizzate.
+
+## 2026-11-13 (15) — SpotBugs, lo stile: 25 corrette, fra cui un NullPointerException negli obiettivi dell'alimentazione; 25 lasciate, con il perché
+
+Il settimo lotto di SpotBugs: le segnalazioni di stile, cattive pratiche e prestazioni. Erano 82 quando i lotti sono
+cominciati, 50 al momento di questo: le altre le avevano già chiuse i lotti dei null e dei record. Luca: *«Correggile se
+vale la pena correggerle e non portano rischi di sicurezza o performance altrimenti lasciarle così»*, e prima un lotto
+finito, poi l'altro (*«finisci prima uno e poi fai l'altro»*).
+
+**Il difetto vero: `NutritionTargets.forAthlete`.** Le calorie di un obiettivo scritto a metà si prendevano dalla stima
+con un ternario che aveva un `int` da una parte: la stima, che senza peso non ha numeri, arrivava nulla, e la sua
+conversione in `int` era un `NullPointerException` per chi aveva scritto solo le proteine. Ora due istruzioni, e il
+null resta null. `NutritionTargetsTest.aHalfTargetWithoutAWeightKeepsWhatWasTyped`, vista rossa con l'eccezione.
+
+**Corrette, le altre 24, senza cambiare cosa fa il codice:**
+- tre variabili mai lette (`ChatController.askFromDashboard`, il tempo d'inizio in `ImportJobPoller`, con il metodo
+  privato che lo misurava e che nessuno chiamava, e quello rimasto in `PlanNoteReader`);
+- cinque conversioni inutili fra `int` e `Integer` (`DayAvailability`, `TelemetryQueryRepository.isEstimate`,
+  `ChatService.toInt`, `RaceRuns` con `comparingInt`, `WorkoutFromPhoto`) e una fra `Integer` e `double`
+  (`SessionLoads.median`);
+- `MixedWeeks.legsHeavy` e `upperHeavy` confrontavano un `Boolean` con `!=`: oggi giusto solo perché ogni `Boolean`
+  arriva dalle costanti dell'autoboxing; ora `Boolean.FALSE.equals`;
+- `PlanWriter.km` confrontava due `double` per sapere se un numero di chilometri è intero; ora lo dice il doppio,
+  intero;
+- i due lucchetti consultivi (`ActivitySourceRepository.lockProvider`, `AiMemoryRepository.replaceTheOne`) leggevano la
+  riga in un `if` vuoto: ora `rs -> null`, come `ExerciseCatalogLoader`, perché il lucchetto lo prende la query;
+- in `GymPlanWriter.store` un controllo del null che il metodo aveva già fatto in cima;
+- quattro classi con un costruttore che può sollevare diventano `final` (`ExerciseCatalogController`, `PasswordPolicy`,
+  `ExerciseCatalog`, `ReleaseNumber`): nessuna è estesa o avvolta da un proxy;
+- `CurrentUser`, che sta nel principal della sessione, è `Serializable`;
+- `SupportedLanguageLocaleResolver` usa il `@Nullable` di jspecify, quello di Spring 7, invece di quello vecchio di
+  Spring, che SpotBugs leggeva come un contratto diverso.
+
+**Lasciate, 25, con il perché:**
+- **11 a capo nei formati** (`VA_FORMAT_STRING_USES_NEWLINE`): sono prompt e SQL, dove il carattere giusto è `\n` su
+  ogni sistema; `%n` lo farebbe dipendere dal sistema, e per i prompt cambierebbe il testo da cui nasce l'impronta.
+- **7 statement forse non chiusi su un'eccezione** (`OBL_UNSATISFIED_OBLIGATION_EXCEPTION_EDGE`, la categoria
+  sperimentale): dentro ai `PreparedStatementCreator` di JdbcTemplate, se un `set` fallisse dopo `prepareStatement`. Lo
+  chiude comunque HikariCP quando la connessione torna al pool; riscrivere sette query per un caso che non succede è un
+  rischio senza guadagno.
+- **5 controlli del null che SpotBugs dice inutili** (`ChatService`, `EffortAsk`, `GymBuilder`, `GymPlanFromCatalog`,
+  `MorningCheck`): il valore viene da un altro servizio, che oggi non dà null; il controllo costa niente, e le prove che
+  sostituiscono quel servizio con un mock ricevono null, e contano su di lui.
+- **`StaleVisit`**: `getSession(true)` ignorato è voluto, il suo effetto è aprire la sessione.
+- **`WeightEvidence.directionOf`** dà un `Boolean` a tre stati, scritto nel javadoc (scende, sale, nessuna direzione).
+
+**Deliberatamente non fatto.** Nessuna eccezione nel filtro: il rapporto va da 453 a 428 e resta lì fino alla
+decisione di Luca su come SpotBugs diventa bloccante.

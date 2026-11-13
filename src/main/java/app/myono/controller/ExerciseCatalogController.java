@@ -41,7 +41,7 @@ import app.myono.service.ExerciseCatalog;
  * <p>Autenticato come ogni pagina (negato per default): non c'è niente di personale, ma non è nemmeno pubblico.
  */
 @RestController
-public class ExerciseCatalogController {
+public final class ExerciseCatalogController {
 
     /** Quanto il browser lo tiene prima di chiederlo di nuovo con l'impronta. */
     static final Duration KEPT = Duration.ofDays(1);

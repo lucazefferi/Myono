@@ -712,13 +712,13 @@ final class MixedWeeks {
     /** Pesa sulle gambe il giorno dopo: dal carico della scheda quando c'è, se no dal tipo di seduta. */
     static boolean legsHeavy(PlanWriter.Session one) {
         return one.load() == null ? HEAVY_LEGS.contains(one.workout())
-                : one.load().heavyOrUnknown(Region.LOWER) != Boolean.FALSE;
+                : !Boolean.FALSE.equals(one.load().heavyOrUnknown(Region.LOWER));
     }
 
     /** Pesa su spalle e braccia il giorno dopo: come {@link #legsHeavy}, per il busto. */
     static boolean upperHeavy(PlanWriter.Session one) {
         return one.load() == null ? HEAVY_UPPER.contains(one.workout())
-                : one.load().heavyOrUnknown(Region.UPPER) != Boolean.FALSE;
+                : !Boolean.FALSE.equals(one.load().heavyOrUnknown(Region.UPPER));
     }
 
     /** Una seduta dura: dal tipo, o per una palestra con il suo carico, pesante su un distretto. */

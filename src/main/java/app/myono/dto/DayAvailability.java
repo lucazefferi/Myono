@@ -38,7 +38,7 @@ public record DayAvailability(DayOfWeek day, Integer minutes, SportType sport, I
      */
     public DayAvailability touched(int otherwise) {
         return trains() ? new DayAvailability(day, null, null, minutes)
-                : new DayAvailability(day, kept == null ? otherwise : kept, null);
+                : new DayAvailability(day, kept == null ? Integer.valueOf(otherwise) : kept, null);
     }
 
     public static final int FEWEST = 60;

@@ -95,7 +95,7 @@ public class RaceRuns {
                 .toList();
         if (race.startsAt() == null) {
             return candidates.stream()
-                    .max(Comparator.comparing((ActivitySummary run) -> run.durationSeconds() == null ? 0 : run.durationSeconds())
+                    .max(Comparator.comparingInt((ActivitySummary run) -> run.durationSeconds() == null ? 0 : run.durationSeconds())
                             .thenComparing(ActivitySummary::startTime, Comparator.reverseOrder()))
                     .orElse(null);
         }

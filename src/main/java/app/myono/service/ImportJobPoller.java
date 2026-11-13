@@ -76,7 +76,6 @@ public class ImportJobPoller {
 
     /** Processes one claimed attempt through to a terminal or retry state. */
     private void process(ClaimedJob claim) {
-        long startedAt = System.nanoTime();
         try {
             ImportJob job = queue.find(claim.jobId()).orElse(null);
             if (job == null) {
@@ -117,10 +116,6 @@ public class ImportJobPoller {
         return e.getCause() instanceof NoSuchFileException
                 ? ImportJob.LOST
                 : ImportJob.DAMAGED;
-    }
-
-    private Duration elapsedSince(long startNanos) {
-        return Duration.ofNanos(System.nanoTime() - startNanos);
     }
 
     private void handleTransientFailure(ClaimedJob claim, ImportJob job, RuntimeException e) {

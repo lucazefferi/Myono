@@ -1260,7 +1260,7 @@ public class ChatService {
     }
 
     private Integer toInt(Integer value) {
-        return value == null ? 0 : value;
+        return value == null ? Integer.valueOf(0) : value;
     }
 
     private String messageKeyFor(AiBudgetGuard.Refusal refusal) {

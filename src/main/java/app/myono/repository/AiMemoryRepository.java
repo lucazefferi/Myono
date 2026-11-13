@@ -228,10 +228,8 @@ public class AiMemoryRepository {
      */
     @Transactional
     public void replaceTheOne(UUID id, UUID userId, String content, float[] embedding, MemorySource source) {
-        jdbc.query("SELECT pg_advisory_xact_lock(hashtextextended(?, 0))", rs -> {
-            if (rs.next()) { /* Acquiring the lock is the result. */ }
-            return null;
-        }, "ai-memory:" + userId + ":" + source.name());
+        // Acquiring the lock is the result: the query runs it, and there is nothing to read.
+        jdbc.query("SELECT pg_advisory_xact_lock(hashtextextended(?, 0))", rs -> null, "ai-memory:" + userId + ":" + source.name());
         jdbc.update("DELETE FROM ai_memory WHERE user_id = ? AND source = ?", userId, source.name());
         save(id, userId, content, embedding, source);
     }

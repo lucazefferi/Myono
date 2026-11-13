@@ -67,10 +67,8 @@ public class ActivitySourceRepository {
      */
     public void lockProvider(UUID userId, String provider) {
         String key = "activity-source:" + userId + ":" + provider(provider);
-        jdbc.query("SELECT pg_advisory_xact_lock(hashtextextended(?, 0))", rs -> {
-            if (rs.next()) { /* Acquiring the lock is the result. */ }
-            return null;
-        }, key);
+        // Acquiring the lock is the result: the query runs it, and there is nothing to read.
+        jdbc.query("SELECT pg_advisory_xact_lock(hashtextextended(?, 0))", rs -> null, key);
     }
 
     /** The gym session behind one activity, by {@link #SESSION_BEHIND_A}; empty when there is none. */

@@ -39,7 +39,7 @@ import org.springframework.stereotype.Component;
  * cui dipende la pagina.
  */
 @Component
-public class ReleaseNumber {
+public final class ReleaseNumber {
 
     private static final Logger log = LoggerFactory.getLogger(ReleaseNumber.class);
 
