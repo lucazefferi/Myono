@@ -45,6 +45,11 @@ public interface DietPlanRepository extends JpaRepository<DietPlan, UUID> {
     @Query("SELECT p FROM DietPlan p WHERE p.userId = :userId ORDER BY p.createdAt DESC")
     List<DietPlan> lockNewest(@Param("userId") UUID userId, Pageable first);
 
-    /** Permanent replacement on a new import, scoped to the authenticated tenant. */
-    void deleteAllByUserId(UUID userId);
+    /**
+     * Permanent replacement on a new import, and since 13/11 the removal of the plan ({@code DietPlanStore.forget}), scoped to
+     * the authenticated tenant.
+     *
+     * @return how many rows went
+     */
+    long deleteAllByUserId(UUID userId);
 }

@@ -604,6 +604,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-10-30 (8) — Le tre bilirubine, ognuna sulla sua curva: il modello non mette un esame su una voce che lo esclude
 - 2026-11-03 (8) — Il check-up si apre con «Come stai oggi?»: una chat in cima al foglio, che legge in Java dolori e cambi di programma
 - 2026-11-03 (18) — Gli alimenti di un pasto, ognuno con calorie e macro
+- 2026-11-13 (11) — Il piano alimentare caricato si elimina: «Elimina il piano» in fondo alla sua carta
 
 ### Interfaccia e marchio
 
@@ -47973,3 +47974,23 @@ segnalazione falsa, la copia nell'`EnumSet` c'è e SpotBugs non la riconosce.
 uguale, null compresi. Corretti i commenti (uno citava il metodo sbagliato, e un blocco di quattro righe era copiato in
 dieci record: ora una riga che rimanda qui, e il perché per esteso solo dove il null conta) e la prova, che non
 guardava gli elementi null.
+
+## 2026-11-13 (11) — Il piano alimentare caricato si elimina: «Elimina il piano» in fondo alla sua carta
+
+Luca, 13/11, con la cattura della carta «La tua scheda» su `/diet`: *«Non è possibile eliminare un piano alimentare caricato.
+Aggiungi l'opzione per eliminare il piano alimentare caricato, così che io possa caricarne uno nuovo»*.
+
+**Cosa non andava.** Un piano se ne andava solo sostituito da un altro: «Fotografa o carica il piano» cancella quello di prima
+(`DietPlanStore.replace`), ma non c'era modo di toglierlo e basta, per esempio quando il nutrizionista ne sta scrivendo uno nuovo
+o quello caricato era una prova.
+
+**Cosa si fa.** «Elimina il piano» in fondo alla carta, quieto come «Elimina attività», con la conferma di sempre (`data-confirm`:
+*«Il piano alimentare salvato verrà eliminato definitivamente. Vuoi continuare?»*). Il modulo va a `POST /diet/plan/delete`, che
+toglie tutte le righe dell'atleta della sessione (`DietPlanStore.forget`, la stessa cancellazione di `replace`: nessun id arriva
+dal modulo) e torna a «Fotografa o carica il piano» con *«Piano alimentare eliminato. Puoi caricarne uno nuovo quando vuoi»*.
+
+**Cosa non si fa.** Niente cestino né annulla: come la sostituzione, l'eliminazione è definitiva, e la conferma lo dice. I pasti
+registrati e gli obiettivi di calorie e macro restano: sono dell'atleta, non del piano.
+
+Provato: `AnEatingPlanCanBeDeletedTest` (la carta resa con il modulo e la conferma, il controller vero che toglie il piano
+dell'atleta della sessione), vista rossa senza il modulo e senza l'indirizzo.

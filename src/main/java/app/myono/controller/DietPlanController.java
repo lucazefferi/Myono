@@ -171,6 +171,19 @@ public class DietPlanController {
     }
 
     /**
+     * Toglie il piano alimentare caricato (13/11, Luca: «Non è possibile eliminare un piano alimentare caricato. Aggiungi
+     * l'opzione per eliminare il piano alimentare caricato, così che io possa caricarne uno nuovo»). Il piano è quello
+     * dell'atleta della sessione: nessun id arriva dal modulo. La conferma la chiede la pagina, e si torna a «Fotografa o
+     * carica il piano».
+     */
+    @PostMapping("/diet/plan/delete")
+    public String forget(RedirectAttributes redirect) {
+        store.forget(currentUser.get().id());
+        redirect.addFlashAttribute("dietSuccess", "diet.plan.deleted");
+        return "redirect:/diet#piano";
+    }
+
+    /**
      * Updates one meal of the current plan without accepting either a plan id or a user id from
      * the request. The day and the ordinal identify a row only inside the authenticated athlete's
      * latest plan; the store validates both again before writing the complete normalized document.
