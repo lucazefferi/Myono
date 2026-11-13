@@ -62,6 +62,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-10-23 (9) — Un tetto in token per atleta, sopra ai contatori: 500.000 per finestra
 - 2026-10-23 (10) — La home apre con 50 istruzioni: le schede e gli obiettivi letti una volta
 - 2026-11-12 (6) — La CI parte solo sulle pull request verso `main`, e su `main` si arriva solo da lì: verde, rivista, con l'ok di Luca
+- 2026-11-13 (3) — La CI è quella di Fedelix: l'immagine passa da Trivy, Dependency-Check e Gitleaks, e SpotBugs per ora scrive senza bloccare
 
 ### Il coach e il modello
 
@@ -47548,3 +47549,57 @@ qui sul jar costruito e sull'immagine di base; il `docker build` completo non si
 build non raggiunge Central da questo ambiente), lo fa Railway al deploy. La revisione indipendente ha avviato il jar
 nell'immagine nuova con l'`ENTRYPOINT` vero e il profilo `prod`: Java 21.0.13, Tomcat 11.0.27, fermo solo all'indirizzo
 del database che lì non c'è; e ha confrontato i valori di default del connettore di Tomcat fra le due versioni: uguali.
+
+## 2026-11-13 (3) — La CI è quella di Fedelix: l'immagine passa da Trivy, Dependency-Check e Gitleaks, e SpotBugs per ora scrive senza bloccare
+
+Luca, 13/11: *«Poi iniziamo a fare la CI come Fedelix»*, e poi *«Copia il file anche nel nostro repo, ovviamente
+cambiando i dovuti riferimenti»*. Il 12/11 era arrivata la logica (voce (6)); restavano i controlli, scritti in
+`docs/lavoro/DA-FARE.md` §91.
+
+**Cosa c'è ora**, lavoro per lavoro come in Fedelix (`.github/workflows/ci.yml`):
+- **Test, SpotBugs, immagine e Trivy**: `mvn -B -C verify` (le prove, quelle d'integrazione su TimescaleDB, SpotBugs con
+  Find Security Bugs, l'SBOM di CycloneDX dentro il jar), poi `docker build` dal `Dockerfile` e Trivy sull'immagine:
+  un rapporto che non blocca, e un blocco per le CVE alte e critiche che hanno una correzione. Le eccezioni in
+  `.trivyignore.yaml`, con il motivo, l'ok di Luca e una scadenza.
+- **Dependency-Check**: le librerie del pom contro il database NVD, rosso da un punteggio 7.
+- **Gitleaks (tutta la storia)**: un segreto finito in un commit resta nella storia anche quando il file è corretto. I
+  falsi allarmi in `.gitleaksignore`.
+- **Prove dell'app mobile**, come prima.
+
+**I riferimenti cambiati, e quello che resta diverso da Fedelix:**
+- solo `main`, non anche `develop`, che non c'è ancora; `mvn` invece di `./mvnw`, che qui non c'è; TimescaleDB invece di
+  PostgreSQL;
+- **SpotBugs per ora scrive e non blocca** (`failOnError` falso nel pom). Sul codice che c'era ha trovato 1.067
+  segnalazioni; Fedelix ne aveva tre, ognuna con un'eccezione approvata. Alla scelta fra «subito obbligatorio» e
+  «prima solo rapporto», Luca: *«Prima solo rapporto, poi obbligatorio [...] Ok poi in modo ricorsivo correggi tutto»*.
+  Si chiudono a lotti, ogni lotto una pull request, e quando il rapporto è vuoto la riga se ne va. Di 1.067, 889 sono
+  `EI_EXPOSE_REP`/`EI_EXPOSE_REP2`, che di solito è un bean Spring che conserva quello che riceve nel costruttore. Per
+  quelle era stata proposta un'eccezione unica; Luca no: *«Alla fine devi analizzare se sono davvero falsi, mi sembra
+  strano siano così tanti»*. Quindi nessuna eccezione in blocco: si guardano anche quelle, divise per quello che il
+  codice conserva o restituisce, e dove una lista o un array di qualcun altro si tiene o si dà fuori così com'è, si
+  corregge;
+- in più il lavoro delle prove mobile (scan S-120) e l'annullamento della corsa di prima a un push nuovo (i minuti).
+
+**Dependency-Check torna, e rovescia la voce del 26/08** («NVD dependency scanning is removed from CI»): allora,
+senza una chiave, sincronizzare il database NVD durava ore. Con la chiave `NVD_API_KEY` e la cache di Fedelix sono pochi
+minuti. Luca, alla domanda se usare la chiave di Fedelix: è legata a chi l'ha chiesta, non al progetto, quindi sì; va
+aggiunta come segreto anche a questo repository (GitHub non li condivide fra repository), e Luca l'ha aggiunta il 13/11.
+Senza il segreto il lavoro supererebbe i venti minuti e andrebbe rosso.
+
+**La prima lettura ha già trovato qualcosa**: Trivy, quattro CVE critiche di Tomcat e cinque alte nell'immagine di base,
+in produzione (voce (2), corretta a parte perché non aspettasse questa).
+
+**Deliberatamente non fatto.**
+- **Gitleaks non si è potuto leggere qui**: la scansione dei segreti della storia è stata fermata dai permessi di questo
+  ambiente. La prima lettura la fa la CI su GitHub; se trova falsi allarmi, vanno in `.gitleaksignore` con l'ok di Luca.
+- **Un tetto al numero delle segnalazioni di SpotBugs** finché non blocca (perché il codice nuovo non ne aggiunga): non
+  c'è. Il lavoro dei lotti le porta a zero, e a zero il controllo diventa bloccante e fa da tetto lui.
+- **La protezione di `main` e il ramo `develop`** restano in §91: la prima chiede GitHub Pro, il secondo un ambiente di
+  test su Railway.
+- **I minuti di Actions**: i lavori diventano quattro per pull request invece di due, ognuno su una macchina sua. Con i
+  minuti finiti l'11/11, la CI resta non partita finché Luca non sistema il conto.
+
+**Prova.** `mobile/tests/native-projects.test.mjs`: la CI costruisce l'immagine e la passa da Trivy con un passo che
+blocca, ha Dependency-Check con il segreto, Gitleaks su tutta la storia, i tre file delle eccezioni, e il pom ha
+SpotBugs, Find Security Bugs, Dependency-Check e CycloneDX; rossa con il workflow di prima. Il workflow è un YAML
+valido, e Trivy legge `.trivyignore.yaml` (provato qui sull'immagine di base).

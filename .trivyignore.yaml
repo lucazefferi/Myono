@@ -1,0 +1,4 @@
+# Eccezioni di Trivy, come in Fedelix: ognuna con il motivo, l'ok di Luca e una scadenza (dopo, la CI torna rossa).
+# Si toglie la riga quando la CVE sparisce dal rapporto di Trivy. Vuoto dal 13/11: con Spring Boot 4.1.2 e l'immagine di
+# base dell'11/11 non c'è niente da eccettuare (DECISIONI 2026-11-13 (2)).
+vulnerabilities: []

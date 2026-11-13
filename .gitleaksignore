@@ -1,0 +1,2 @@
+# Falsi allarmi di Gitleaks, come in Fedelix: una riga per ognuno, nella forma commit:file:regola:riga, con il motivo
+# scritto sopra e l'ok di Luca. Vuoto dal 13/11: la prima lettura di tutta la storia la fa la CI su GitHub.

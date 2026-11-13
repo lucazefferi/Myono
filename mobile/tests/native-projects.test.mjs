@@ -345,6 +345,47 @@ test('the CI runs on every pull request to main, never on a push, and it also ru
 });
 
 /**
+ * La CI è quella di Fedelix (13/11, Luca: «Copia il file anche nel nostro repo, ovviamente cambiando i dovuti
+ * riferimenti»): accanto ai test, l'immagine costruita dal Dockerfile e passata da Trivy, che blocca le CVE alte e
+ * critiche con una correzione; Dependency-Check sulle librerie, con la chiave NVD; Gitleaks su tutta la storia. E nel
+ * pom SpotBugs con Find Security Bugs, per ora solo rapporto (Luca: «Prima solo rapporto, poi obbligatorio»).
+ * Senza commenti, come la prova qui sopra: un controllo scritto solo in un commento non gira.
+ */
+test('the CI is Fedelix\'s: the image through Trivy, Dependency-Check, Gitleaks on the whole history, SpotBugs in the pom', () => {
+  const ci = readFileSync('../.github/workflows/ci.yml', 'utf8').replace(/^\s*#.*$/gm, '');
+  const jobs = ci.split(/\n  (?=[a-z][a-z-]*:\n)/);
+  const job = (pattern) => jobs.find(text => pattern.test(text));
+
+  const build = job(/name: Test, SpotBugs, immagine e Trivy/);
+  assert.ok(build, 'il lavoro dei test costruisce anche l\'immagine e la passa da Trivy');
+  assert.match(build, /mvn -B -C verify/);
+  assert.match(build, /docker build -t myono:ci \./);
+  assert.match(build, /trivy:[\d.]+@sha256:[0-9a-f]{64}/, 'Trivy fissato per digest');
+  assert.match(build, /--exit-code 1/, 'un passo di Trivy blocca');
+  assert.match(build, /--ignore-unfixed --ignorefile \/repo\/\.trivyignore\.yaml --exit-code 1 myono:ci/);
+
+  const deps = job(/name: Dependency-Check/);
+  assert.ok(deps, 'c\'è il lavoro di Dependency-Check');
+  assert.match(deps, /mvn -B dependency-check:check/);
+  assert.match(deps, /NVD_API_KEY: \$\{\{ secrets\.NVD_API_KEY \}\}/);
+
+  const leaks = job(/name: Gitleaks/);
+  assert.ok(leaks, 'c\'è il lavoro di Gitleaks');
+  assert.match(leaks, /fetch-depth: 0/, 'tutta la storia, non l\'ultimo commit');
+  assert.match(leaks, /gitleaks:v[\d.]+@sha256:[0-9a-f]{64}/, 'Gitleaks fissato per digest');
+  assert.match(leaks, /--gitleaks-ignore-path \/repo\/\.gitleaksignore/);
+
+  for (const file of ['../.trivyignore.yaml', '../.gitleaksignore', '../spotbugs-exclude.xml']) {
+    assert.ok(existsSync(file), `${file}: il file delle eccezioni c'è, anche vuoto`);
+  }
+  const pom = readFileSync('../pom.xml', 'utf8').replace(/<!--[\s\S]*?-->/g, '');
+  assert.match(pom, /<artifactId>spotbugs-maven-plugin<\/artifactId>/);
+  assert.match(pom, /<artifactId>findsecbugs-plugin<\/artifactId>/);
+  assert.match(pom, /<artifactId>dependency-check-maven<\/artifactId>/);
+  assert.match(pom, /<artifactId>cyclonedx-maven-plugin<\/artifactId>/);
+});
+
+/**
  * L'icona dell'app su iPhone è la nostra (19/10, Luca: «recupera tu l'icona»; dal 22/10 l'anello, dal 09/11 quella di myono, tools/build-icons.py): il modello di
  * Capacitor ha la sua, che TestFlight prende e la revisione dell'App Store no. Apple la vuole 1024×1024 e senza
  * trasparenza; i byte si leggono dall'intestazione del PNG, non dal nome del file.

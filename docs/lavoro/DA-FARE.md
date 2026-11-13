@@ -4342,19 +4342,23 @@ nuova.
 **Se non si fa.** Niente che un atleta veda: il bundle id si legge solo su App Store Connect e nelle impostazioni di firma.
 Resta l'ultimo posto dove c'è scritto Hybrx.
 
-## 91. La CI come in Fedelix, il resto: i controlli di sicurezza, la protezione di `main`, il ramo `develop` — *in lista (12/11)*
+## 91. La CI come in Fedelix, il resto: SpotBugs a zero, la protezione di `main`, il ramo `develop` — *in lista (12/11); i controlli fatti il 13/11*
 
 **Cos'è.** Il 12/11 la CI di Myono ha preso da Fedelix la logica: parte solo sulle pull request verso `main`, e su `main`
 si arriva solo da lì, con la CI verde, la revisione e l'ok di Luca (DECISIONI 2026-11-12 (6)). Tre pezzi di Fedelix non
 sono ancora qui. Luca: *«noi per ora abbiamo solo main, poi faremo anche develop in futuro»*.
 
+**Fatto il 13/11** (Luca: *«Copia il file anche nel nostro repo»*; DECISIONI 2026-11-13 (3)): il `docker build` nella
+CI, Trivy sull'immagine, Dependency-Check, Gitleaks su tutta la storia, SpotBugs con Find Security Bugs e CycloneDX nel
+pom.
+
 **Cosa resta.**
-- **Il `docker build` nella CI**, come in Fedelix: oggi il `Dockerfile` lo costruisce per primo Railway, dopo il merge.
-- **I quattro controlli di sicurezza**, uno alla volta e ognuno provato su una PR sua prima di diventare obbligatorio:
-  Gitleaks su tutta la storia (i falsi allarmi in `.gitleaksignore`), Trivy sull'immagine costruita dal `Dockerfile`
-  (le eccezioni con scadenza in `.trivyignore.yaml`), SpotBugs con Find Security Bugs (un plugin nel `pom.xml`; sul
-  codice che c'è può trovare molto), Dependency-Check (chiede a Luca il segreto `NVD_API_KEY` su GitHub; qui era stato
-  tolto il 26/08, e rimetterlo rovescia quella decisione).
+- **SpotBugs a zero, poi bloccante** (Luca, 13/11: *«Prima solo rapporto, poi obbligatorio [...] Ok poi in modo
+  ricorsivo correggi tutto»*): 1.067 segnalazioni sul codice di prima, a lotti, ogni lotto una pull request. 889 sono
+  `EI_EXPOSE_REP`/`EI_EXPOSE_REP2`: nessuna eccezione in blocco (Luca: *«Alla fine devi analizzare se sono davvero falsi,
+  mi sembra strano siano così tanti»*), si dividono per quello che il codice conserva o restituisce e si guardano. Le
+  altre circa 180, a lotti per tipo: le query JDBC segnalate come SQL injection (31), i possibili `null` (44), i
+  redirect, i cookie, le espressioni regolari, i log, il resto. A zero, via `failOnError` dal pom.
 - **La protezione di `main` su GitHub** (per Luca): chiede GitHub Pro. I tre interruttori sono in `OPERAZIONI.md` §6.4b.
 - **Il ramo `develop` con un ambiente di test su Railway**: le PR di lavoro verso `develop`, e una versione provata in
   produzione con una PR da `develop` a `main`. Ha un costo su Railway, e chiede di decidere quali dati usa il test.

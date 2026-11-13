@@ -382,6 +382,52 @@
                     </execution>
                 </executions>
             </plugin>
+
+            <!-- Come in Fedelix (13/11): l'elenco delle librerie (SBOM) dentro il jar; versione ed esecuzione dal parent di Boot. -->
+            <plugin>
+                <groupId>org.cyclonedx</groupId>
+                <artifactId>cyclonedx-maven-plugin</artifactId>
+            </plugin>
+
+            <!-- Come in Fedelix (13/11): SpotBugs con Find Security Bugs durante verify, alla soglia di default (confidenza media).
+                 Le eccezioni stanno in spotbugs-exclude.xml, ognuna con il motivo e l'ok di Luca.
+                 PER ORA SOLO RAPPORTO (failOnError false): sul codice che c'era ha trovato 1.067 segnalazioni, e Luca ha
+                 scelto di chiuderle a lotti prima di farlo bloccare (13/11: «Prima solo rapporto, poi obbligatorio»). Il
+                 giorno che il rapporto è vuoto la riga se ne va, come in Fedelix, e il primo bug nuovo ferma la build. -->
+            <plugin>
+                <groupId>com.github.spotbugs</groupId>
+                <artifactId>spotbugs-maven-plugin</artifactId>
+                <version>4.10.5.0</version>
+                <configuration>
+                    <failOnError>false</failOnError>
+                    <excludeFilterFile>spotbugs-exclude.xml</excludeFilterFile>
+                    <plugins>
+                        <plugin>
+                            <groupId>com.h3xstream.findsecbugs</groupId>
+                            <artifactId>findsecbugs-plugin</artifactId>
+                            <version>1.14.0</version>
+                        </plugin>
+                    </plugins>
+                </configuration>
+                <executions>
+                    <execution>
+                        <goals>
+                            <goal>check</goal>
+                        </goals>
+                    </execution>
+                </executions>
+            </plugin>
+
+            <!-- Come in Fedelix (13/11): Dependency-Check lo lancia la CI con mvn dependency-check:check, non verify. -->
+            <plugin>
+                <groupId>org.owasp</groupId>
+                <artifactId>dependency-check-maven</artifactId>
+                <version>13.0.0</version>
+                <configuration>
+                    <failBuildOnCVSS>7</failBuildOnCVSS>
+                    <nvdApiKeyEnvironmentVariable>NVD_API_KEY</nvdApiKeyEnvironmentVariable>
+                </configuration>
+            </plugin>
         </plugins>
     </build>
 

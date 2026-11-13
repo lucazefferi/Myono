@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Le eccezioni di SpotBugs, come in Fedelix: ognuna con il motivo scritto qui e l'ok di Luca.
+-->
+<FindBugsFilter>
+</FindBugsFilter>
