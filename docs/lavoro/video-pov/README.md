@@ -37,7 +37,7 @@ qui. Va a 140 battiti esatti come la griglia dei tagli, e `canzone.sh` la mette 
   un po' prima, gradualmente ma esponenzialmente»*). Prima la canzone taceva fino alla voce: con 0,05 s di sfumatura
   l'ingresso era *«un pugno in un occhio»* (12/11), e una prova ferma bassa fino alla voce e poi su di colpo saliva
   troppo tardi.
-- **Senza il basso dell'intro**: in quei quattro decimi sotto la voce c'è ancora la cassa dell'intro, e si toglie con un
+- **Senza il basso dell'intro**: sotto la sveglia e nei quattro decimi prima della battuta 32 c'è ancora la cassa dell'intro, e si toglie con un
   passa-alto a 200 Hz (Luca, 10/11: *«rimuovere il basso dall'intro e far partire con "I got good loving for you"»*). Dalla
   battuta 32, quando ci si alza dal letto (3,43 s), la canzone torna intera, con 20 ms di raccordo.
 - **Scartate prima**:
