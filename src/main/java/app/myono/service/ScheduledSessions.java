@@ -123,9 +123,15 @@ public class ScheduledSessions {
     /**
      * Il blocco della chat e, dal 13/11, dei riquadri della Home (DA-FARE §58): le sedute di oggi e di domani, ognuna con la sua scheda letta per intero, e il conflitto fra le
      * due quando la seduta di domani vuole freschi i distretti che oggi carica pesante. Niente quando non c'è niente.
+     *
+     * <p>Una seduta che è il test del suo giorno (13/11) si dice come il test, come la Home la mostra, e non come quello che il
+     * piano aveva scritto per lei ({@link MarkedDates#THE_TEST}): carica come una seduta dura, e la sua scheda, se ne ha una,
+     * è quella del test.
+     *
+     * @param marked le gare e i test segnati, dalla stessa lettura del resto del prompt ({@code AthleteEventService#forThePrompt})
      */
     @Transactional(readOnly = true)
-    public void appendTo(StringBuilder text, UUID userId, LocalDate today, ZoneId zone) {
+    public void appendTo(StringBuilder text, UUID userId, LocalDate today, ZoneId zone, List<MarkedDates.Race> marked) {
         List<PlannedSession> rows = rowsOf(userId, today);
         if (rows.isEmpty()) {
             return;
@@ -137,8 +143,9 @@ public class ScheduledSessions {
         Map<LocalDate, List<SessionLoads.Load>> loadedOn = new LinkedHashMap<>();
         Map<LocalDate, Set<SessionLoads.Region>> freshOn = new LinkedHashMap<>();
         for (PlannedSession row : rows) {
-            SessionKind kind = WeekRearranger.kindOf(row.getSessionKind(), row.getSport(), row.getNote(),
-                    row.getDistanceKm(), null);
+            Optional<MarkedDates.Race> test = MarkedDates.testOn(marked, row.getPlannedOn(), row.getSport());
+            SessionKind kind = test.isPresent() ? SessionKind.QUALITY : WeekRearranger.kindOf(row.getSessionKind(),
+                    row.getSport(), row.getNote(), row.getDistanceKm(), null);
             SessionLoads.Load load = row.getPlanId() != null && byPlan.containsKey(row.getPlanId())
                     ? byPlan.get(row.getPlanId()) : SessionLoads.ofSession(row.getSport(), kind);
             loadedOn.computeIfAbsent(row.getPlannedOn(), day -> new ArrayList<>()).add(load);
@@ -146,8 +153,16 @@ public class ScheduledSessions {
                     .addAll(SessionLoads.wantsFresh(row.getSport(), kind, load));
             text.append("- ").append(row.getPlannedOn()).append(row.getPlannedOn().equals(today) ? " (today) " : " (tomorrow) ")
                     .append(row.getSport() == null ? "" : row.getSport().id())
-                    .append(ownSport(row))
-                    .append(kind == null ? "" : " " + kind.name().toLowerCase(Locale.ROOT).replace('_', ' '))
+                    .append(ownSport(row));
+            if (test.isPresent()) {
+                text.append(String.format(Locale.ROOT, MarkedDates.THE_TEST, test.get().title()))
+                        .append("  loads: ").append(SessionLoads.describe(load)).append('\n');
+                if (row.getPlanId() != null) {
+                    plans.find(userId, row.getPlanId()).ifPresent(plan -> appendSchedule(text, userId, plan, zone, "  "));
+                }
+                continue;
+            }
+            text.append(kind == null ? "" : " " + kind.name().toLowerCase(Locale.ROOT).replace('_', ' '))
                     .append(", ").append(row.getStatus().name().toLowerCase(Locale.ROOT)).append('\n')
                     .append("  loads: ").append(SessionLoads.describe(load)).append('\n');
             if (row.getPlanId() == null) {

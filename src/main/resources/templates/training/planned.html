@@ -381,8 +381,12 @@
                       non si programma all'indietro - ma una gara di ieri si corregge eccome: e' il
                       caso in cui il nome o la data erano sbagliati.
                     */-->
+                    <!--/* E SI TORNA AL CALENDARIO (13/11, Luca: «cliccando in test dal calendario mensile se torno indietro mi
+                         deve riportare al calendario non a quella schermata delle gare»): from dice il mese, e la X e il
+                         salvataggio del foglio tornano qui (AthleteEventController.calendarMonth). Non dalla pagina del piano
+                         (monthBase), che ha il suo indirizzo: da lì il foglio torna alle gare come prima. */-->
                     <a th:if="${cell.hasEvent()}"
-                       th:href="@{/events(edit=${cell.eventId()})} + '#evento'"
+                       th:href="@{/events(edit=${cell.eventId()}, from=${monthBase == null ? 'calendario:' + monthOffset : null})} + '#evento'"
                        th:attr="aria-label=${cell.isoDay()} + ' - ' + ${cell.eventTitles()}">
                         <span class="agenda-month-num" th:text="${cell.number()}">22</span>
                         <th:block th:replace="~{training/planned :: monthSports(${cell})}"></th:block>

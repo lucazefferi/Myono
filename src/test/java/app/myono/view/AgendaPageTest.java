@@ -95,7 +95,7 @@ class AgendaPageTest {
         assertThat(page)
                 .as("una casella con un evento porta all'evento, anche nel passato")
                 .contains("th:if=\"${cell.hasEvent()}\"")
-                .contains("@{/events(edit=${cell.eventId()})}");
+                .contains("@{/events(edit=${cell.eventId()}, from=${monthBase == null ? 'calendario:' + monthOffset : null})}");
         // La casella apre il foglio «Nuova seduta» (dal 26/09 un foglio a due passi, sull'agenda dal 09/10),
         // e porta il giorno con se': una casella che aprisse un modulo vuoto sarebbe una casella che fa
         // battere di nuovo la data appena toccata. Resa, non letta: e' l'indirizzo che la pagina scrive a contare.

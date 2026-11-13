@@ -206,7 +206,7 @@ class ThePaceIsGivenNotDerivedTest {
     private String weekList() {
         StringBuilder text = new StringBuilder();
         service.appendThisWeek(text, ATHLETE,
-                new app.myono.dto.AthleteNow(ROME, TODAY, java.time.LocalTime.NOON));
+                new app.myono.dto.AthleteNow(ROME, TODAY, java.time.LocalTime.NOON), java.util.List.of());
         return text.toString();
     }
 

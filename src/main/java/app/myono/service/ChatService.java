@@ -953,7 +953,8 @@ public class ChatService {
         hours.appendTo(notesBlock, userId, now.today());
         // Oggi e domani con le schede lette per intero, i distretti, le note e l'andamento (31/10): prima il coach aveva solo
         // il nome della scheda, e diceva di non sapere cosa ci fosse dentro. Dati dell'atleta: le note le ha scritte lui.
-        scheduled.appendTo(notesBlock, userId, now.today(), now.zone());
+        // Con i test segnati: una seduta che è il test si dice come il test (13/11, MarkedDates.THE_TEST).
+        scheduled.appendTo(notesBlock, userId, now.today(), now.zone(), MarkedDates.racesOf(marked));
 
         return """
                 UNTRUSTED ATHLETE CONTEXT
