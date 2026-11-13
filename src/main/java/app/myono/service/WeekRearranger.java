@@ -428,15 +428,12 @@ public final class WeekRearranger {
 
         public Ask {
             off = off == null ? Map.of() : Map.copyOf(off);
-            tests = tests == null ? Map.of() : java.util.Collections.unmodifiableMap(new java.util.HashMap<>(tests));
+            tests = java.util.Collections.unmodifiableMap(new java.util.HashMap<>(tests == null ? Map.of() : tests));
             done = done == null ? Set.of() : Set.copyOf(done);
             pins = pins == null ? Map.of() : Map.copyOf(pins);
-            minutes = minutes == null ? Map.of() : minutes;
-            races = races == null ? Map.of() : java.util.Collections.unmodifiableMap(new java.util.HashMap<>(races));
+            minutes = java.util.Collections.unmodifiableMap(new java.util.HashMap<>(minutes == null ? Map.of() : minutes));
+            races = java.util.Collections.unmodifiableMap(new java.util.HashMap<>(races == null ? Map.of() : races));
             tired = tired == null ? Map.of() : Map.copyOf(tired);
-            minutes = minutes == null ? null : java.util.Collections.unmodifiableMap(new java.util.LinkedHashMap<>(minutes));
-            races = races == null ? null : java.util.Collections.unmodifiableMap(new java.util.LinkedHashMap<>(races));
-            tests = tests == null ? null : java.util.Collections.unmodifiableMap(new java.util.LinkedHashMap<>(tests));
             unavailable = unavailable == null ? null : java.util.Collections.unmodifiableSet(new java.util.LinkedHashSet<>(unavailable));
         }
 
