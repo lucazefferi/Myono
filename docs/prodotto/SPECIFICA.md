@@ -593,7 +593,7 @@ informativo senza vendor lock-in.
 > «Risultati» in «In programma», e «Oggi» non c'è più); il check-up da fare è una carta di «In programma» [v4.162]);
 > la settimana, con sotto la prossima data segnata (**[v4.494]** dal 07/11 la prima gara, se ce n'è una) e «+ altre N», e il giorno aperto; e poi, come
 > prima, ~~«Perché hai
-> saltato?»~~ (**[v4.541]** dal 13/11 subito sotto «Oggi», prima di «In programma»), le schede nei giorni di palestra, l'ultima seduta, la nutrizione, ~~i sette giorni~~ (**[v4.338]** dal 02/11 nello storico allenamenti), il
+> saltato?»~~ (**[v4.542]** dal 13/11 subito sotto «Oggi», prima di «In programma»), le schede nei giorni di palestra, l'ultima seduta, la nutrizione, ~~i sette giorni~~ (**[v4.338]** dal 02/11 nello storico allenamenti), il
 > volume, le note e le righe dei collegamenti. Le ultime 5 attività stanno nella carta dell'ultima
 > seduta e nello storico, non in un widget a sé. Il passaggio qui sopra («Widget: carico… ultime 5
 > attività, prossimo suggerimento del coach») è corretto di conseguenza.
@@ -3097,15 +3097,15 @@ informativo senza vendor lock-in.
 > le scintille (resta il battito), la porta del check-up è una tessera («Check-up» e sotto «Da fare» o «Fatto»), i bottoni con
 > una parola e quelli d'invio hanno il raggio delle tessere (16 punti) e la versione sta sotto «Beta». Le pagine prima
 > dell'accesso restano Bento (`docs/DECISIONI.md`, 2026-11-13 (1)).
-> **[v4.541] (2026-11-13)** **«Non hai fatto questo allenamento» sta subito sotto «Oggi»**, prima di «In programma» (era in fondo a
+> **[v4.542] (2026-11-13)** **«Non hai fatto questo allenamento» sta subito sotto «Oggi»**, prima di «In programma» (era in fondo a
 > «Piano di allenamento»), e **un test la cui seduta è segnata «non fatta» non chiede più il risultato**: la carta «Risultato»
 > se ne va con la risposta, e il coach non lo chiede; con l'allenamento arrivato lo stesso resta. «Ho deciso di farlo un altro
-> giorno» porta con sé la data «Test» (`docs/DECISIONI.md`, 2026-11-13 (3)).
-> **[v4.542] (2026-11-13)** **Il buongiorno e la buonanotte sono a paragrafi, uno per giorno**, con una riga vuota in mezzo, e in
-> chat i paragrafi di ogni messaggio del coach sono staccati di una riga intera (`docs/DECISIONI.md`, 2026-11-13 (4)).
-> **[v4.543] (2026-11-13)** **Nell'app nativa «Mantieni l'accesso» parte spuntato** (sul web resta spento): chi entra
+> giorno» porta con sé la data «Test» (`docs/DECISIONI.md`, 2026-11-13 (4)).
+> **[v4.543] (2026-11-13)** **Il buongiorno e la buonanotte sono a paragrafi, uno per giorno**, con una riga vuota in mezzo, e in
+> chat i paragrafi di ogni messaggio del coach sono staccati di una riga intera (`docs/DECISIONI.md`, 2026-11-13 (5)).
+> **[v4.544] (2026-11-13)** **Nell'app nativa «Mantieni l'accesso» parte spuntato** (sul web resta spento): chi entra
 > dall'app resta dentro anche dopo un aggiornamento. La password salvata nell'app aspetta il collegamento fra app e sito
-> (`docs/DECISIONI.md`, 2026-11-13 (5); DA-FARE §92).
+> (`docs/DECISIONI.md`, 2026-11-13 (6); DA-FARE §92).
 > **[v4.81] (2026-10-03)** **Il tema chiaro non c'è più neanche nel codice**: nessuna tavolozza lo accendeva dal 29/09, e le sue
 > regole di stile, i suoi rami nelle pagine e il parametro `theme` che `/appearance` accettava e ignorava sono tolti. Dove questa
 > specifica dice ancora «anche nel tema chiaro» o «si leggono nel tema chiaro» (le cifre del cibo, la carta con la foto, l'icona

@@ -196,8 +196,8 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-11-12 (4) — Ogni allenamento si apre prima di commentarlo: il test di forza dalla sua scheda, e la proposta per un dolore in prosa
 - 2026-11-09 (15) — Il coach apre e chiude la giornata in chat, alle 8 e alle 20: lo scrive il modello, con tutto quello che sa
 - 2026-11-09 (16) — Una nota parla di una cosa sola e tiene la sua data; dopo un mese il coach chiede se vale ancora
-- 2026-11-13 (4) — Il buongiorno e la buonanotte a paragrafi, uno per giorno, con una riga vuota in mezzo
-- 2026-11-13 (6) — I riquadri della Home leggono la scheda di oggi e di domani come la chat (DA-FARE §58); il §56 è chiuso
+- 2026-11-13 (5) — Il buongiorno e la buonanotte a paragrafi, uno per giorno, con una riga vuota in mezzo
+- 2026-11-13 (7) — I riquadri della Home leggono la scheda di oggi e di domani come la chat (DA-FARE §58); il §56 è chiuso
 
 ### Allenamenti, schede, programmi, calendario e percorso dell'atleta
 
@@ -542,7 +542,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-11-07 (9) — La condizione nuova: 100 a riposo, ogni allenamento toglie quello che è costato, il riposo lo rende al ritmo dell'atleta
 - 2026-11-07 (10) — Ogni coach che consiglia sa chi è l'atleta - età, sesso, taglia, quanto si allena - e lo fa sentire
 - 2026-11-09 (2) — Uno sport sconosciuto carica come la corsa
-- 2026-11-13 (3) — «Non hai fatto questo allenamento» sotto «Oggi», prima delle carte, e un test segnato «non fatto» non chiede più il risultato
+- 2026-11-13 (4) — «Non hai fatto questo allenamento» sotto «Oggi», prima delle carte, e un test segnato «non fatto» non chiede più il risultato
 
 ### Nutrizione, peso, check-up e salute
 
@@ -967,7 +967,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-11-06 (29) — Nell'app su iPhone, dal bordo sinistro verso destra si torna indietro
 - 2026-11-07 (32) — Dopo la lettura di Salute all'apertura la Home si ridisegna da sola; la lettura ad app chiusa resta a Luca, Garmin diretto è scartato
 - 2026-11-09 (9) — Il telefono sempre in verticale, il tablet gira con il dispositivo: l'app Android e iPhone e la webapp installata
-- 2026-11-13 (5) — Nell'app nativa «Mantieni l'accesso» parte spuntato; la password salvata aspetta il collegamento app-sito
+- 2026-11-13 (6) — Nell'app nativa «Mantieni l'accesso» parte spuntato; la password salvata aspetta il collegamento app-sito
 
 ### Sicurezza, dati e produzione
 
@@ -47682,7 +47682,7 @@ sul blocco di Trivy, `continue-on-error` su Dependency-Check, permessi in scritt
 workflow è un YAML valido, Trivy legge `.trivyignore.yaml`, e Gitleaks accetta `.gitleaksignore` (provati sulle immagini
 vere). **Revisione** in tre parti (il workflow, il pom e il filtro, i documenti): le correzioni sono in questa voce.
 
-## 2026-11-13 (3) — «Non hai fatto questo allenamento» sotto «Oggi», prima delle carte, e un test segnato «non fatto» non chiede più il risultato
+## 2026-11-13 (4) — «Non hai fatto questo allenamento» sotto «Oggi», prima delle carte, e un test segnato «non fatto» non chiede più il risultato
 
 Luca, 13/11, con la cattura della carta «Non hai fatto questo allenamento» (la palestra del 12/11) e della carta «RISULTATO ·
 Test di forza» sopra di lei: *«Questo messaggio deve stare in alto in home prima della card così se utente inserisce di non
@@ -47720,7 +47720,7 @@ Provato: `ATestAsksForItsResultTest.aCalledOffTestAsksNothing` (vista rossa senz
 la lettura dei collegati), `EveryPlannedSessionStartsTest.aSessionMovedFromTheHomeTakesItsTest` (vista rossa senza
 `testsFollow`) e `TheSkipBoxSitsUnderTodayTest`, sulla Home resa (vista rossa con la carta al posto di prima).
 
-## 2026-11-13 (4) — Il buongiorno e la buonanotte a paragrafi, uno per giorno, con una riga vuota in mezzo
+## 2026-11-13 (5) — Il buongiorno e la buonanotte a paragrafi, uno per giorno, con una riga vuota in mezzo
 
 Luca, 13/11, con la cattura del buongiorno in chat: *«Troppo blocco di testo metti una riga vuota tra ogni giorno»*. Il
 messaggio parlava di oggi, di domani e dei giorni dopo in un paragrafo solo.
@@ -47737,7 +47737,7 @@ La risposta al check-up resta un paragrafo: parla di oggi.
 
 Provato: `DayBookendsTest.oneParagraphADay` (vista rossa senza le istruzioni nuove).
 
-## 2026-11-13 (5) — Nell'app nativa «Mantieni l'accesso» parte spuntato; la password salvata aspetta il collegamento app-sito
+## 2026-11-13 (6) — Nell'app nativa «Mantieni l'accesso» parte spuntato; la password salvata aspetta il collegamento app-sito
 
 Luca, 13/11: *«Sarebbe mettere ricordami e la memorizzazione della password anche per l'app nativa»*. La notte prima, subito
 dopo il deploy della v1.13, l'app nativa di Davide era finita sulla pagina d'accesso (registro di Railway: `/login` con il segno
@@ -47758,7 +47758,7 @@ DA-FARE §92, con i passi di Luca e quelli di Claude; Android segue con le chiav
 
 Provato: `TheSignInReadsLikeTheMockTest.inTheAppItStartsTicked` (vista rossa con la casella di prima).
 
-## 2026-11-13 (6) — I riquadri della Home leggono la scheda di oggi e di domani come la chat (DA-FARE §58); il §56 è chiuso
+## 2026-11-13 (7) — I riquadri della Home leggono la scheda di oggi e di domani come la chat (DA-FARE §58); il §56 è chiuso
 
 Luca, 13/11, sul promemoria dei punti aperti: *«I ricordi della home presi dalla scheda fallo»* (il §58), e del §56 *«deve
 proporre di chiuderla, sì»*.
