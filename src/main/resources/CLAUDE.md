@@ -191,7 +191,9 @@ blocco, non un alone suo altrove.
 **Spento non sembra premibile** (06/10): `.btn:disabled`, una regola sola dopo i pieni nell'accento - faccia grigia e
 piatta, niente taglio, fianco né bagliore, testo spento. «Avanti» dell'ingresso, spento mentre la foto parte, restava
 pieno nell'accento perché l'aspetto da spento l'aveva solo il salva dei fogli. Un bottone che si spegne non ha bisogno
-di una regola sua (`ADisabledButtonDoesNotLookPressableTest`).
+di una regola sua (`ADisabledButtonDoesNotLookPressableTest`). **Tranne su una superficie piena nell'accento**: la faccia scura,
+sul rosa della piega «Registra un pasto», diventava un blocco viola illeggibile (13/11); lì lo spento è il velo del campo,
+con l'inchiostro della superficie.
 
 **Ogni icona che si preme poggia su una tessera da due pixel** (dal 27/09; bombata fino al 02/11, poi piatta come i bottoni). Luca, cerchiando
 condividi, grafici e X sulla carta dell'ultima sessione: *«Queste tre icone includile in riquadri e
