@@ -607,8 +607,8 @@ modello. `CoachPromptTest.theCoachReadsTheDaysAround`.
   **Dal 13/11 lo stesso blocco è nel prompt dei riquadri della Home** (DA-FARE §58), tranne quello dell'ultima sessione, che
   parla dell'allenamento fatto: la Home poteva consigliare le ripetute di domani senza sapere che la scheda di oggi era di gambe
   pesanti. Pesa circa 120 token di istruzioni più le righe delle schede (una palestra di sei esercizi con l'andamento sta
-  intorno ai 400), e si paga solo quando un riquadro si riscrive: la sua impronta (`ScheduledSessions.fingerprint`, due letture)
-  cambia quando cambia una seduta di oggi o di domani o la sua scheda viene modificata.
+  intorno ai 400), e si paga solo quando un riquadro si riscrive: la sua impronta (`ScheduledSessions.fingerprint`) cambia quando
+  cambia una seduta di oggi o di domani, quando la sua scheda viene modificata o quando i suoi esercizi vengono letti.
 - **Uno sport che l'app non ha lo legge col nome che ha scritto l'atleta** (08/11, Luca: *«il coach però deve comunque leggere
   cosa c'è scritto»*). Una seduta di «Altro» arriva come `OTHER: "Motocross"` nel blocco di oggi e domani
   (`ScheduledSessions.ownSport`), con la consegna di giudicarla per lo sport che è - quanto carica, quanto è dura - con quello

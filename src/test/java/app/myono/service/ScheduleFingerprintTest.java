@@ -81,7 +81,7 @@ class ScheduleFingerprintTest {
         // because a mock answers null for a String, and the fingerprint is hashed - a null there
         // fails inside the digest rather than where the test could explain it.
         PlannedSessionService planned = mock(PlannedSessionService.class);
-        when(planned.fingerprint(any(UUID.class))).thenReturn("none");
+        when(planned.agenda(any(UUID.class))).thenReturn(new app.myono.service.PlannedSessionService.Agenda("none", java.util.List.of()));
 
         service = new DashboardCommentService(
                 comments,
@@ -104,7 +104,7 @@ class ScheduleFingerprintTest {
                 mock(ActivityQueryService.class), new LifestyleHours(new app.myono.service.WeekAvailabilityService(mock(app.myono.repository.WeekAvailabilityRepository.class))),
                 scheduled);
         // Oggi e domani niente: l'impronta di prima, e le prove sotto restano quelle di sempre.
-        when(scheduled.fingerprint(any(UUID.class), any(LocalDate.class))).thenReturn("");
+        when(scheduled.fingerprint(any(UUID.class), org.mockito.ArgumentMatchers.anyList())).thenReturn("");
     }
 
     /** A schedule as the card lists it: a name and a size, which is all the prompt is given. */
@@ -246,8 +246,9 @@ class ScheduleFingerprintTest {
 
     /**
      * La scheda di oggi e di domani nei riquadri (13/11, DA-FARE §58): una scheda modificata o una seduta cambiata riscrive il
-     * consiglio della giornata, come le ore; l'ultima sessione no, perché non la legge. Senza sedute l'impronta resta quella
-     * di prima, e nessun riquadro si riscrive per il rilascio.
+     * consiglio della giornata, come le ore; l'ultima sessione no, perché non la legge. Senza sedute la parte della scheda
+     * manca, e l'impronta è quella delle altre prove (il rilascio riscrive comunque una volta tutti i riquadri: le istruzioni
+     * del blocco sono nell'impronta del prompt).
      */
     @Test
     @DisplayName("la scheda di oggi cambiata riscrive il consiglio della giornata, non quello dell'ultima sessione")
@@ -255,7 +256,8 @@ class ScheduleFingerprintTest {
         athleteHas();
         String hours = digest(new LifestyleHours(new WeekAvailabilityService(org.mockito.Mockito.mock(
                 app.myono.repository.WeekAvailabilityRepository.class))).fingerprint(UUID.randomUUID(), NOW.today()));
-        when(scheduled.fingerprint(ATHLETE, TODAY)).thenReturn("2026-08-09:STRENGTH:null:PLANNED:p@2026-08-09T08:00:00Z:0|");
+        when(scheduled.fingerprint(org.mockito.ArgumentMatchers.eq(ATHLETE), org.mockito.ArgumentMatchers.anyList()))
+                .thenReturn("2026-08-09:STRENGTH:null:PLANNED:p@2026-08-09T08:00:00Z:0|");
         String before = DashboardCommentService.storable(sharedFacts(hours + "-"
                 + digest("2026-08-09:STRENGTH:null:PLANNED:p@2026-08-09T08:00:00Z:0|"), true));
         when(comments.advice(ATHLETE)).thenReturn(Map.of(
@@ -264,7 +266,8 @@ class ScheduleFingerprintTest {
                         lastSessionFingerprint(""))));
         assertThat(service.needingAdvice(ATHLETE, summary)).as("la stessa scheda").doesNotContain(DashboardBox.LOAD);
 
-        when(scheduled.fingerprint(ATHLETE, TODAY)).thenReturn("2026-08-09:STRENGTH:null:PLANNED:p@2026-08-09T09:30:00Z:0|");
+        when(scheduled.fingerprint(org.mockito.ArgumentMatchers.eq(ATHLETE), org.mockito.ArgumentMatchers.anyList()))
+                .thenReturn("2026-08-09:STRENGTH:null:PLANNED:p@2026-08-09T09:30:00Z:0|");
         assertThat(service.needingAdvice(ATHLETE, summary)).as("la scheda modificata alle 9:30").contains(DashboardBox.LOAD)
                 .doesNotContain(DashboardBox.LAST_SESSION);
     }
