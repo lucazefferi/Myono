@@ -11107,6 +11107,9 @@ document.addEventListener('toggle', function (event) {
   // nell'ordine in cui si dipingono - [sfocatura, allargamento, opacita'], in punti: 16 allargata di 2 al 45%, sotto, e 6 all'85%.
   // GalassiaTest.theRingHasTheHaloOfTheDots tiene questi numeri al passo con il foglio.
   var ALONE = [[16, 2, 0.45], [6, 0, 0.85]];
+  // Quanto si allarga la tela quando batte (app.css, @keyframes gauge-light, scale(1.06)): la rampa sul bordo del riquadro
+  // si stringe di tanto verso il centro, se no al picco del battito l'alone tornerebbe tagliato di netto per mezzo secondo.
+  var BATTITO = 1.06;
 
   // Le tre medie mobili che insieme fanno una gaussiana di deviazione `sigma` (la sfocatura di un box-shadow e' il doppio
   // della deviazione): i raggi delle tre.
@@ -11158,10 +11161,13 @@ document.addEventListener('toggle', function (event) {
   }
 
   // Il contenitore che taglia la tela: il primo, salendo, che non lascia uscire niente (la tessera della condizione ha
-  // overflow: hidden per la sua foto). Senza, l'alone non ha un bordo da rispettare.
+  // overflow: hidden per la sua foto). Senza, l'alone non ha un bordo da rispettare. Solo hidden o clip: un contenitore che
+  // scorre (auto, scroll) ha per rettangolo la parte che si vede, e con l'anello fuori dalla vista l'alone sparirebbe tutto.
   function riquadro(anello) {
+    var taglia = function (v) { return v === 'hidden' || v === 'clip'; };
     for (var el = anello.parentElement; el && el !== document.body; el = el.parentElement) {
-      if (getComputedStyle(el).overflow !== 'visible') return el;
+      var stile = getComputedStyle(el);
+      if (taglia(stile.overflowX) || taglia(stile.overflowY)) return el;
     }
     return null;
   }
@@ -11210,10 +11216,11 @@ document.addEventListener('toggle', function (event) {
     // L'alone e' quello dei pallini della settimana, con i loro numeri (Luca, 13/11: «Dai stesso alone dei pallini, identico
     // come estensione e densità»): ALONE qui sopra. Prima era il filo piu' largo con l'ombra della tela pezzo per pezzo, e dove
     // le ombre di due pezzi si coprivano la luce si sommava: un alone piu' denso e piu' largo di quello dei pallini, per quanto
-    // lo si abbassasse. Ora il filo si disegna una volta, pieno nel suo colore e allargato come il box-shadow, e si sfoca tutto
+    // lo si abbassasse. Ora il filo si disegna una volta, nel suo colore e allargato come il box-shadow, e si sfoca tutto
     // insieme (sfoca()): niente `filter`, che Safari sulla tela non ha (13/11, «Anello non ha proprio nessun alone»), e niente
-    // ombra, che si sommava. Le due luci si dipingono come quelle del foglio, la piu' larga sotto, e sulla loro tela si
-    // spengono prima del bordo del riquadro (Luca: «non deve risultare tagliato dal bordo della scheda»).
+    // ombra, che si sommava (il filo della sorgente e' quello che si vede, con la sua opacita'). Le due luci si dipingono
+    // come quelle del foglio, la piu' larga sotto, e sulla loro tela si spengono prima del bordo del riquadro (Luca: «non
+    // deve risultare tagliato dal bordo della scheda»), anche quando la tela batte (BATTITO).
     var alone = document.createElement('canvas');
     alone.width = alone.height = tela.width;
     var m = alone.getContext('2d');
@@ -11222,7 +11229,8 @@ document.addEventListener('toggle', function (event) {
     ALONE.forEach(function (luce) {
       var sorgente = document.createElement('canvas');
       sorgente.width = sorgente.height = punti;
-      var l = sorgente.getContext('2d');
+      // Si legge una volta, punto per punto: willReadFrequently la tiene in memoria, senza scaricarla dalla grafica.
+      var l = sorgente.getContext('2d', { willReadFrequently: true });
       arco(l, centro, centro, r, valore, da, a, FILO * k, null, 2 * luce[1]);
       var dati = l.getImageData(0, 0, punti, punti);
       sfoca(dati.data, punti, punti, luce[0] / 2);
@@ -11235,8 +11243,9 @@ document.addEventListener('toggle', function (event) {
     var bordo = riquadro(anello);
     if (bordo) {
       var g = anello.getBoundingClientRect(), b = bordo.getBoundingClientRect(), su = g.width ? lato / g.width : 1;
-      var x = function (v) { return ((v - g.left) * su + lato * FUORI) * dpr; };
-      var y = function (v) { return ((v - g.top) * su + lato * FUORI) * dpr; };
+      var mezzo = tela.width / 2;
+      var x = function (v) { return mezzo + (((v - g.left) * su + lato * FUORI) * dpr - mezzo) / BATTITO; };
+      var y = function (v) { return mezzo + (((v - g.top) * su + lato * FUORI) * dpr - mezzo) / BATTITO; };
       sfuma(m, x(b.left), y(b.top), x(b.right), y(b.bottom), 10 * dpr);
     }
     c.save();
