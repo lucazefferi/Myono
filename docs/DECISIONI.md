@@ -47642,7 +47642,8 @@ non sulla PR.
   piccola; resta com'è in Fedelix finché non si misura. E vale per una PR sola: GitHub dà a una PR la sua cache e
   quella del ramo di destinazione, non quella di un'altra PR, e su `main` la CI non gira; quindi la PR 2 riscarica il
   database anche se la PR 1 l'ha appena aggiornato. Alla domanda se aggiungere un lavoro su `main` che la tenga calda,
-  Luca: *«No, per ora no»*.
+  Luca: *«No, per ora no»*, e poi *«Ma la ci deve partire solo su pr verso main...»*: un lavoro che gira su `main`
+  sarebbe fuori da quella regola.
 - **Le immagini di Trivy e Gitleaks Dependabot non le vede** (sono `docker run` dentro il workflow): si aggiornano a
   mano, come in Fedelix (`OPERAZIONI.md` §6.4b).
 - **La protezione di `main` e il ramo `develop`** restano in §91: la prima chiede GitHub Pro, il secondo un ambiente di
