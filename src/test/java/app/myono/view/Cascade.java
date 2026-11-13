@@ -40,9 +40,12 @@ final class Cascade {
     /** Un elemento: il tag, le classi, gli attributi che porta, e se è il primo o l'ultimo figlio. */
     record El(String tag, String id, Set<String> classes, Set<String> attributes, boolean first, boolean last) {
 
-        /** {@code "button.rbtn.orb-x"}, {@code "div#jobs"}, {@code "svg.ico[hidden]"}. */
+        /**
+         * {@code "button.rbtn.orb-x"}, {@code "div#jobs"}, {@code "svg.ico[hidden]"}, {@code "html[data-style=galassia]"}: un
+         * attributo con il valore si tiene come {@code nome} e {@code nome=valore} (13/11, lo stile di Galassia).
+         */
         static El of(String spec) {
-            Matcher m = Pattern.compile("^([a-z][\\w-]*)?(?:#([\\w-]+))?((?:\\.[\\w-]+)*)((?:\\[[\\w-]+\\])*)$").matcher(spec);
+            Matcher m = Pattern.compile("^([a-z][\\w-]*)?(?:#([\\w-]+))?((?:\\.[\\w-]+)*)((?:\\[[\\w-]+(?:=[\\w-]+)?\\])*)$").matcher(spec);
             if (!m.matches()) {
                 throw new IllegalArgumentException(spec);
             }
@@ -53,9 +56,12 @@ final class Cascade {
                 }
             }
             Set<String> attributes = new LinkedHashSet<>();
-            Matcher a = Pattern.compile("\\[([\\w-]+)\\]").matcher(m.group(4));
+            Matcher a = Pattern.compile("\\[([\\w-]+)(?:=([\\w-]+))?\\]").matcher(m.group(4));
             while (a.find()) {
                 attributes.add(a.group(1));
+                if (a.group(2) != null) {
+                    attributes.add(a.group(1) + "=" + a.group(2));
+                }
             }
             return new El(m.group(1) == null ? "div" : m.group(1), m.group(2), classes, attributes, true, true);
         }
@@ -427,8 +433,18 @@ final class Cascade {
                 if (!has) {
                     return false;
                 }
-                if (attr.group(2) != null) {
-                    // Un valore: questa classe non tiene i valori degli attributi.
+                if ("=".equals(attr.group(2))) {
+                    // Un valore esatto si confronta con quello che l'elemento porta (html[data-style=galassia]); senza un
+                    // valore dichiarato nella catena, l'elemento non dice quale ha, e la prova non lo indovina.
+                    boolean anyValue = el.attributes().stream().anyMatch(one -> one.startsWith(attr.group(1) + "="));
+                    if (!anyValue) {
+                        return unknown(piece, compound, chain, index, selector);
+                    }
+                    if (!el.attributes().contains(attr.group(1) + "=" + attr.group(3))) {
+                        return false;
+                    }
+                } else if (attr.group(2) != null) {
+                    // Gli altri operatori (~=, ^=, ...): questa classe non li valuta.
                     return unknown(piece, compound, chain, index, selector);
                 }
             } else if (piece.equals(":hover")) {
@@ -689,6 +705,15 @@ final class Cascade {
         assertThat(sheet.winner(chain("p.b"), "height", Context.PHONE).value()).isEqualTo("9px");
         assertThat(sheet.winner(chain("p.b"), "height", new Context(400, true, false))).isNull();
         assertThat(sheet.winner(chain("p.b"), "flex-basis", Context.PHONE).value()).isEqualTo("88px");
+        Cascade styled = ofText(":root[data-style=\"galassia\"] .b { color: #fff }");
+        assertThat(styled.winner(chain("html[data-style=galassia]", "p.b"), "color", Context.PHONE).value())
+                .as("il valore dell'attributo combacia").isEqualTo("#fff");
+        assertThat(styled.winner(chain("html[data-style=bento]", "p.b"), "color", Context.PHONE))
+                .as("un altro valore no").isNull();
+        org.assertj.core.api.Assertions.assertThatThrownBy(
+                () -> ofText("html[data-style=\"galassia\"].b { color: #fff }")
+                        .winner(chain("html.b[data-style]"), "color", Context.PHONE))
+                .as("un valore che la catena non dice non si indovina").isInstanceOf(AssertionError.class);
         Cascade sibling = ofText(".a + .b { width: 1px }");
         org.assertj.core.api.Assertions.assertThatThrownBy(
                 () -> sibling.winner(chain("p.a", "p.b"), "width", Context.PHONE))
