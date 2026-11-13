@@ -68,6 +68,33 @@ class EveryPlannedSessionStartsTest {
     }
 
     @Test
+    @DisplayName("«Ho deciso di farlo un altro giorno» sulla Home: la data «Test» del giorno di prima segue la seduta")
+    void aSessionMovedFromTheHomeTakesItsTest() {
+        UUID session = UUID.randomUUID();
+        PlannedSessionService.Moved move = new PlannedSessionService.Moved(session, SportType.STRENGTH, TODAY.minusDays(1),
+                TODAY.plusDays(1));
+        when(planned.asMove(ATHLETE, session, TODAY.plusDays(1))).thenReturn(Optional.of(move));
+        when(planned.explainSkip(ATHLETE, session, app.myono.model.SkipReason.MOVED, null, TODAY.plusDays(1))).thenReturn(true);
+
+        controller.explainSkip(session, "MOVED", null, TODAY.plusDays(1), new RedirectAttributesModelMap());
+
+        verify(events).testsFollow(ATHLETE, List.of(move));
+    }
+
+    @Test
+    @DisplayName("uno spostamento rifiutato non sposta il test, e un imprevisto nemmeno")
+    void aRefusedMoveLeavesTheTest() {
+        UUID session = UUID.randomUUID();
+        when(planned.asMove(any(), any(), any())).thenReturn(Optional.of(
+                new PlannedSessionService.Moved(session, SportType.STRENGTH, TODAY.minusDays(1), TODAY.minusDays(5))));
+
+        controller.explainSkip(session, "MOVED", null, TODAY.minusDays(5), new RedirectAttributesModelMap());
+        controller.explainSkip(session, "UNEXPECTED", null, null, new RedirectAttributesModelMap());
+
+        verify(events, never()).testsFollow(eq(ATHLETE), any());
+    }
+
+    @Test
     @DisplayName("con una scheda: la seduta passa a oggi, il test la segue, e si va all'«Esegui» della scheda")
     void aSessionWithItsPlanIsExecuted() {
         UUID session = UUID.randomUUID();

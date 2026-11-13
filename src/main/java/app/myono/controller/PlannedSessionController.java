@@ -767,8 +767,12 @@ public class PlannedSessionController {
             RedirectAttributes redirect) {
 
         UUID userId = currentUserProvider.get().id();
+        // Il giorno di prima si legge prima di spostare: la data «Test» di quel giorno segue la seduta (13/11).
+        java.util.Optional<PlannedSessionService.Moved> move = SkipReason.from(why) == SkipReason.MOVED && moveTo != null
+                ? planned.asMove(userId, sessionId, moveTo) : java.util.Optional.empty();
         boolean saved = planned.explainSkip(userId, sessionId, SkipReason.from(why), note, moveTo);
         if (saved && SkipReason.from(why) == SkipReason.MOVED) {
+            move.ifPresent(one -> events.testsFollow(userId, List.of(one)));
             // «Sposta a» rompe una regola (M2): si dice, sulla home, sotto la frase che conferma.
             List<String> broken = adaptedWeeks.brokenByHand(userId, List.of(sessionId));
             if (!broken.isEmpty()) {
