@@ -199,12 +199,21 @@ class GalassiaTest {
      * L'alone dell'anello non finisce tagliato dal bordo della tessera (13/11, Luca: <i>«Ancora meno alone, non deve risultare
      * tagliato dal bordo della scheda»</i>). La tessera della condizione ha {@code overflow: hidden}, e fra l'anello e i suoi
      * lati ci sono 12 punti: l'alone ci finiva contro di netto. Ora si somma su una tela sua, che il modulo spegne prima del
-     * bordo del primo contenitore che taglia ({@code sfuma}, con {@code destination-in}).
+     * bordo del primo contenitore che taglia ({@code sfuma}, con {@code destination-in}), stretta di quanto la tela si allarga
+     * quando batte ({@code gauge-light}): al picco, altrimenti, l'alone tornava tagliato per mezzo secondo.
      */
     @Test
     @DisplayName("l'alone dell'anello si spegne prima del bordo della tessera")
     void theHaloFadesBeforeTheTileEdge() throws IOException {
         assertThat(ringModule()).contains("destination-in").contains("riquadro(anello)").containsPattern("sfuma\\(m,");
+
+        // La tela batte (gauge-light) e si allarga: la rampa si stringe di tanto, e il numero è quello del foglio.
+        String css = Files.readString(Path.of("src/main/resources/static/css/app.css"), StandardCharsets.UTF_8);
+        int keyframes = css.indexOf("@keyframes gauge-light {");
+        assertThat(keyframes).as("il battito della tela nel foglio").isPositive();
+        Matcher beat = Pattern.compile("scale\\((1\\.\\d+)\\)").matcher(css.substring(keyframes, css.indexOf("\n}", keyframes)));
+        assertThat(beat.find()).as("il battito della tela nel foglio").isTrue();
+        assertThat(ringModule()).contains("var BATTITO = " + beat.group(1) + ";").contains("/ BATTITO");
     }
 
     /**

@@ -47545,6 +47545,12 @@ tenue di quella di un pallino pieno con lo stesso box-shadow: è lo stesso alone
 Poi il filo più denso (Luca, sulle catture: *«Un po' più alone, l'anello un po' più denso di colore»*): l'opacità lungo
 l'arco da 0,3-1 a 0,6-1 e lo spessore da 4 a 5 punti (`FILO`). L'alone resta con i numeri dei pallini e cresce perché parte
 da un filo più pieno.
+**Revisione indipendente** dell'alone: nessun difetto. Corretti tre dubbi: quando la tela batte (`gauge-light`, si allarga
+del 6%) la rampa sul bordo usciva con lei e per mezzo secondo l'alone tornava tagliato, ora si stringe di tanto (`BATTITO`,
+al passo con il foglio nella prova); il riquadro che taglia è solo `hidden` o `clip`, non un contenitore che scorre; la tela
+che si legge punto per punto la tiene in memoria il browser (`willReadFrequently`). La sfocatura costa una volta, all'arrivo:
+su un telefono lento qualche decina di millisecondi, mentre l'arco si disegna. **Non si fa**: la tela non si ridisegna se la
+finestra cambia larghezza o il telefono gira (non lo faceva neanche prima).
 
 **E il testo di «Myono dice» è bianco pieno** (Luca, stesso giorno: *«Myono dice il testo deve essere bianco»*). Era `--ink`,
 #f4f4fa, che sul fondo scuro del riquadro tirava all'azzurro; ora il testo, «Leggi tutto» e i collegamenti sono `#fff`, l'ora il
