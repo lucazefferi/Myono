@@ -198,8 +198,8 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-11-09 (16) — Una nota parla di una cosa sola e tiene la sua data; dopo un mese il coach chiede se vale ancora
 - 2026-11-13 (6) — Il buongiorno e la buonanotte a paragrafi, uno per giorno, con una riga vuota in mezzo
 - 2026-11-13 (8) — I riquadri della Home leggono la scheda di oggi e di domani come la chat (DA-FARE §58); il §56 è chiuso
-- 2026-11-13 (13) — Il giorno di un test il modello vede il test, come la Home; e un test aperto dal calendario del mese torna al calendario
-- 2026-11-13 (14) — Un test spostato sul giorno di una seduta della sua disciplina ne prende il posto; e sotto ogni «sì» della chat la settimana e «Riorganizza»
+- 2026-11-13 (22) — Il giorno di un test il modello vede il test, come la Home; e un test aperto dal calendario del mese torna al calendario
+- 2026-11-13 (23) — Un test spostato sul giorno di una seduta della sua disciplina ne prende il posto; e sotto ogni «sì» della chat la settimana e «Riorganizza»
 
 ### Allenamenti, schede, programmi, calendario e percorso dell'atleta
 
@@ -48404,7 +48404,7 @@ Dependency-Check cambiato (controllo e database aggiornato), htmx cambiato (cont
 **Non provato qui**: i workflow non girano finché il conto di GitHub Actions non è sistemato, e il giro notturno parte da
 solo solo da quando il file è su `main`. Sono letti come YAML validi; la prima corsa vera si guarda.
 
-## 2026-11-13 (13) — Il giorno di un test il modello vede il test, come la Home; e un test aperto dal calendario del mese torna al calendario
+## 2026-11-13 (22) — Il giorno di un test il modello vede il test, come la Home; e un test aperto dal calendario del mese torna al calendario
 
 Luca, 13/11, con quattro catture. Sul riquadro «Myono dice» della Home: *«Non trasformare il test e il lungo di domani in un
 doppio carico… Nel piano di domani compaiono sia il test dei 5 km sia il lungo da 7 km»*, e lui: *«Vorrei capire da dove prende
@@ -48449,9 +48449,9 @@ annullato, si diceva ancora «il test», mentre la Home non la mostra; e la riga
 Ora il test ha l'ora e lo stato come ogni riga, una saltata resta la riga che era, e una seduta con la sua scheda resta intera
 con il test detto sotto (`THE_TEST`: «only a schedule attached to it, if there is one, is the test's own»).
 
-## 2026-11-13 (14) — Un test spostato sul giorno di una seduta della sua disciplina ne prende il posto; e sotto ogni «sì» della chat la settimana e «Riorganizza»
+## 2026-11-13 (23) — Un test spostato sul giorno di una seduta della sua disciplina ne prende il posto; e sotto ogni «sì» della chat la settimana e «Riorganizza»
 
-Luca, 13/11, dopo il «lungo da 7 km» del giorno del test (2026-11-13 (13)): *«Un test spostato nel giorno in cui c'è già una
+Luca, 13/11, dopo il «lungo da 7 km» del giorno del test (2026-11-13 (22)): *«Un test spostato nel giorno in cui c'è già una
 seduta della stessa disciplina deve sostituirla e eliminare quella seduta se non viene automaticamente spostata. Tutto deve
 essere anche fattibile in chat e quando un utente approva una modifica deve fornirgli il link alla sezione della settimana e
 quello a riorganizzazione così vede utente e nel caso modifica»*.
@@ -48478,12 +48478,12 @@ cambiata, la settimana riorganizzata o rimessa com'era, un piano messo in pausa,
 quella di sempre, e la seduta tolta si vede nella settimana. **«Riorganizza» non passa di qui**: sposta i test con una sua regola
 (`WeekRearrangementService.moveTests`, `WeekRearranger.Ask.fitsTheTest`) che tiene sul giorno del test le sedute della sua
 disciplina, e portarla alla regola nuova vuol dire riscriverla; per ora il lungo accanto al test, da lì, resta (e il modello vede il
-test, 2026-11-13 (13)). Nemmeno una seduta spostata dalla chat (lo strumento delle sedute) porta il suo test o toglie la seduta del
+test, 2026-11-13 (22)). Nemmeno una seduta spostata dalla chat (lo strumento delle sedute) porta il suo test o toglie la seduta del
 giorno del test. Un pacchetto di più azioni con un sì («actions_together») non porta i due collegamenti: può non toccare il
 calendario. E un test portato a oggi toglie la corsa di oggi anche se l'atleta l'ha appena fatta e l'attività non è ancora
 arrivata: non esiste lo stato «iniziata». Se serve una frase anche lì, è un passo dopo. Le sedute già scritte due volte nello stesso
 giorno prima di oggi (il sabato del 14/11) non si sistemano da sole: lo fa il prossimo spostamento, e intanto il modello vede il
-test (2026-11-13 (13)).
+test (2026-11-13 (22)).
 
 Provato: `ATestTakesItsDaysPlaceIT` sul database vero (la data spostata porta la sua seduta e toglie la corsa del giorno nuovo, la
 palestra resta; la seduta trascinata porta il test e lo stesso; una corsa spostata nello stesso gesto resta; un test senza
