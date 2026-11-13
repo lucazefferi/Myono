@@ -4421,11 +4421,15 @@ pom.
 niente diventi rosso; un merge rosso lo ferma solo la regola, non GitHub.
 
 **Da Luca, perché la CI giri** (13/11): il conto di GitHub (le corse dicono *«recent account payments have failed or
-your spending limit needs to be increased»*); il segreto `NVD_API_KEY` anche fra quelli di **Dependabot**. Fatti il
-13/11: le tre righe di `.gitleaksignore` (*«Sì, aggiungile»*) e le PR di Dependabot raggruppate (*«Sì, raggruppale»*).
+your spending limit needs to be increased»*). Fatti il 13/11: il segreto `NVD_API_KEY` fra quelli di Actions e di
+Dependabot (Luca: *«chiavi aggiunte»*), le tre righe di `.gitleaksignore` (*«Sì, aggiungile»*) e le PR di Dependabot raggruppate (*«Sì, raggruppale»*).
 Lasciato (*«No, per ora no»*; *«Ma la ci deve partire solo su pr verso main...»*): un lavoro su `main` che tenga calda
 la cache del database NVD, che GitHub non passa da una PR all'altra (ogni PR nuova, senza, lo riscarica in 4-7
 minuti). Sarebbe una corsa fuori dalle PR verso `main`, e la regola è che la CI parte solo lì.
+
+**Promemoria per Luca** (13/11: *«dopo ricordami di vedere il file ci.md di Fedelix»*): rileggere insieme `docs/ci.md`
+di Fedelix, la guida alla sua CI, e decidere se ne serve una uguale qui. Oggi la CI di Myono è spiegata in
+`OPERAZIONI.md` §6.4b e nei commenti di `.github/workflows/ci.yml`.
 
 ## 13. Promemoria — tutto quello che resta, in una tabella
 
@@ -4483,7 +4487,7 @@ ragione va in `docs/DECISIONI.md`. Il dettaglio di ogni sessione è nella §6, s
 | **§87** | Una regola fissa per una disciplina in un giorno | «la domenica mai palestra» in «Organizza», per tutte le settimane | il mock, poi Luca | mock prima (08/11) |
 | **§88** | La frase del mattino | le cinquanta frasi di `FRASI-DEL-MATTINO.md`, una al giorno, nella notifica (dopo la §75) o sulla Home; le «estratto» da controllare sulla fonte, la 43 a Davide | Luca: dove e come gira | in lista (09/11) |
 | **§89** | Il bundle id a Myono | app nuova su App Store Connect e Google Play, profilo di firma nuovo, segreti `HYBRX_*` ricreati con il nome nuovo | Luca | per Luca |
-| **§91** | La CI come in Fedelix, il resto | SpotBugs a zero, poi bloccante; la protezione di `main` su GitHub (GitHub Pro); il ramo `develop` con l'ambiente di test | il conto di GitHub Actions; GitHub Pro; `NVD_API_KEY` anche per Dependabot | controlli fatti (13/11), il resto in lista |
+| **§91** | La CI come in Fedelix, il resto | SpotBugs a zero, poi bloccante; la protezione di `main` su GitHub (GitHub Pro); il ramo `develop` con l'ambiente di test | il conto di GitHub Actions; GitHub Pro | controlli fatti (13/11), il resto in lista |
 | ~~**§50**~~ | Niente grassetto fuori dai titoli | fatta: i titoli a 500, tutto il resto a 400 (`NothingIsBoldButTitlesTest`) | — | fatta il 31/10 |
 | **§51** | Alleggerire il codice senza cambiare quello che fa | il CSS diviso e potato, le quattro classi più grandi spezzate, l'archivio delle decisioni | nessuno | deciso il 31/10, in lista |
 | **§52** | Rifinitura motore Ada | il banco delle settimane di Davide, gli errori dell'uso dentro il banco, il motore dove sbaglia, il criterio di uscita | Luca per gli errori e il criterio; Davide per le settimane | deciso il 31/10, in lista: condizione per l'uscita |
