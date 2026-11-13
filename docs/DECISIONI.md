@@ -196,6 +196,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-11-12 (4) — Ogni allenamento si apre prima di commentarlo: il test di forza dalla sua scheda, e la proposta per un dolore in prosa
 - 2026-11-09 (15) — Il coach apre e chiude la giornata in chat, alle 8 e alle 20: lo scrive il modello, con tutto quello che sa
 - 2026-11-09 (16) — Una nota parla di una cosa sola e tiene la sua data; dopo un mese il coach chiede se vale ancora
+- 2026-11-13 (4) — Il buongiorno e la buonanotte a paragrafi, uno per giorno, con una riga vuota in mezzo
 
 ### Allenamenti, schede, programmi, calendario e percorso dell'atleta
 
@@ -540,6 +541,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-11-07 (9) — La condizione nuova: 100 a riposo, ogni allenamento toglie quello che è costato, il riposo lo rende al ritmo dell'atleta
 - 2026-11-07 (10) — Ogni coach che consiglia sa chi è l'atleta - età, sesso, taglia, quanto si allena - e lo fa sentire
 - 2026-11-09 (2) — Uno sport sconosciuto carica come la corsa
+- 2026-11-13 (3) — «Non hai fatto questo allenamento» è la prima carta della Home, e un test segnato «non fatto» non chiede più il risultato
 
 ### Nutrizione, peso, check-up e salute
 
@@ -47734,3 +47736,47 @@ riscritta («SELECT start_time, …») sembrava una lettura senza atleta; vista 
 quelle query. La revisione indipendente ha rifatto il confronto su 29 query, token per token, ha eseguito le 25 IT
 dei metodi cambiati e confrontato i piani con `EXPLAIN` su 200.000 righe (`= ANY` usa gli stessi indici di `IN`):
 nessun difetto, due commenti rimasti indietro, corretti. La suite intera verde.
+
+## 2026-11-13 (3) — «Non hai fatto questo allenamento» è la prima carta della Home, e un test segnato «non fatto» non chiede più il risultato
+
+Luca, 13/11, con la cattura della carta «Non hai fatto questo allenamento» (la palestra del 12/11) e della carta «RISULTATO ·
+Test di forza» sopra di lei: *«Questo messaggio deve stare in alto in home prima della card così se utente inserisce di non
+averlo fatto sparisce la card dei risultati»*.
+
+**Cosa non andava.** Due cose, e la seconda era il difetto vero.
+
+- La domanda stava in fondo a «Piano di allenamento», sotto «In programma» e sotto la carta del risultato: chi scorreva
+  vedeva prima il test da registrare, poi la domanda che diceva che quel test non c'era stato.
+- **E rispondere non toglieva niente.** `RacesWaitingForAResult.waitingFor` restituiva i test finiti senza risultato, anche
+  quelli con la seduta saltata: la regola del test annullato (`DayPlan.calledOff`, una seduta della sua disciplina saltata e
+  nessuna ancora da fare, 10/11) la usavano la Home per la carta del test e il coach per chiedere perché, ma non chi decide
+  quali risultati chiedere. Detto «non fatto», la carta «Risultato» restava lì fino alla fine dei tre giorni.
+
+**Cosa si fa.** La domanda (`fragments/skip-box :: skipBox`) è la prima carta della Home, prima di «Oggi», dopo gli avvisi e la
+carta degli orari. `waitingFor` toglie i test annullati con la stessa regola, sulle sedute del loro giorno: una lettura di
+`planned_sessions` in più, e solo quando fra quelli da chiedere c'è un test. Un test il cui allenamento è arrivato resta,
+anche con una seduta saltata: il test c'è stato. La risposta ridisegna già la pagina intera (`hx-target="body"`), quindi la
+carta se ne va con lei. Lo stesso vale per il coach, che legge da `waitingFor`: un test detto «non fatto» non lo chiede più
+come risultato né come «registra l'attività»; se il perché manca, lo chiede `CoachNudges.calledOff`, come dal 10/11.
+
+**Cosa non si fa.** Una gara non ha una seduta che la annulla: resta com'era, e si toglie dal suo foglio.
+
+Provato: `ATestAsksForItsResultTest.aCalledOffTestAsksNothing` (vista rossa senza il filtro) e `TheSkipBoxComesFirstTest`,
+sulla Home resa (vista rossa con la carta al posto di prima).
+
+## 2026-11-13 (4) — Il buongiorno e la buonanotte a paragrafi, uno per giorno, con una riga vuota in mezzo
+
+Luca, 13/11, con la cattura del buongiorno in chat: *«Troppo blocco di testo metti una riga vuota tra ogni giorno»*. Il
+messaggio parlava di oggi, di domani e dei giorni dopo in un paragrafo solo.
+
+**Cosa si fa.** Le regole dell'apertura e della chiusura (`DayBookends.Moment`) chiedono un paragrafo breve per ogni giorno di cui
+parlano - oggi (e stasera), poi domani, poi i giorni dopo - con una riga vuota fra due paragrafi; le parole restano 60-120. In chat
+una riga vuota è un paragrafo suo (`CoachReplyRenderer`), e i paragrafi del fumetto sono staccati di una riga intera (`1em`,
+erano 8 punti: si leggevano come un blocco anche separati). Lo stacco vale per ogni messaggio del coach, non solo per quelli del
+giorno: lo stesso blocco di testo lo facevano le risposte lunghe.
+
+**Cosa non si fa.** Il server non spezza il testo per giorni: il giorno di cui parla una frase lo sa il modello, e una regola che
+lo indovina dalle parole sbaglierebbe. I messaggi già scritti restano come sono; dal prossimo buongiorno arrivano a paragrafi.
+La risposta al check-up resta un paragrafo: parla di oggi.
+
+Provato: `DayBookendsTest.oneParagraphADay` (vista rossa senza le istruzioni nuove).

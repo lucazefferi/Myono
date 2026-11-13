@@ -64,12 +64,44 @@ class ATestAsksForItsResultTest {
         when(runs.testsAlreadyRun(eq(ATHLETE), anyList(), any())).thenReturn(Set.of(test.getId()));
         AthleteNow morning = new AthleteNow(ROME, TODAY, LocalTime.of(10, 0));
 
-        List<ResultPrompt> waiting = new RacesWaitingForAResult(results, runs).waitingFor(ATHLETE, morning);
+        List<ResultPrompt> waiting = new RacesWaitingForAResult(results, runs, mock(app.myono.repository.PlannedSessionRepository.class)).waitingFor(ATHLETE, morning);
 
         assertThat(waiting).extracting(ResultPrompt::eventId).containsExactly(test.getId());
         when(runs.testsAlreadyRun(eq(ATHLETE), anyList(), any())).thenReturn(Set.of());
-        assertThat(new RacesWaitingForAResult(results, runs).waitingFor(ATHLETE, morning))
+        assertThat(new RacesWaitingForAResult(results, runs, mock(app.myono.repository.PlannedSessionRepository.class)).waitingFor(ATHLETE, morning))
                 .as("senza l'allenamento, si aspetta la fine del giorno").isEmpty();
+    }
+
+    @Test
+    @DisplayName("un test annullato con la sua seduta non chiede il risultato; con la seduta ancora da fare, o d'altro, sì")
+    void aCalledOffTestAsksNothing() {
+        LocalDate yesterday = TODAY.minusDays(1);
+        AthleteEvent test = new AthleteEvent(ATHLETE, yesterday, EventKind.TEST, "Test di forza", null, SportType.STRENGTH);
+        AthleteResultRepository results = mock(AthleteResultRepository.class);
+        when(results.finishedWithoutAResult(any(), any(), any())).thenReturn(List.of(test));
+        app.myono.repository.PlannedSessionRepository sessions = mock(app.myono.repository.PlannedSessionRepository.class);
+        RacesWaitingForAResult waiting = new RacesWaitingForAResult(results, mock(RaceRuns.class), sessions);
+        AthleteNow morning = new AthleteNow(ROME, TODAY, LocalTime.of(10, 0));
+
+        // Luca, 13/11: «se utente inserisce di non averlo fatto sparisce la card dei risultati».
+        app.myono.model.PlannedSession gym = session(SportType.STRENGTH, yesterday);
+        gym.skip(app.myono.model.SkipReason.CHOSE_NOT_TO);
+        when(sessions.between(ATHLETE, yesterday, yesterday)).thenReturn(List.of(gym));
+        assertThat(waiting.waitingFor(ATHLETE, morning)).as("«non fatto»: la carta se ne va").isEmpty();
+
+        when(sessions.between(ATHLETE, yesterday, yesterday)).thenReturn(List.of(gym, session(SportType.STRENGTH, yesterday)));
+        assertThat(waiting.waitingFor(ATHLETE, morning)).as("un'altra palestra ancora da fare").hasSize(1);
+
+        app.myono.model.PlannedSession run = session(SportType.RUNNING, yesterday);
+        run.skip(app.myono.model.SkipReason.CHOSE_NOT_TO);
+        when(sessions.between(ATHLETE, yesterday, yesterday)).thenReturn(List.of(run));
+        assertThat(waiting.waitingFor(ATHLETE, morning)).as("saltata la corsa, il test di forza resta").hasSize(1);
+    }
+
+    private static app.myono.model.PlannedSession session(SportType sport, LocalDate on) {
+        app.myono.model.PlannedSession session = new app.myono.model.PlannedSession(ATHLETE);
+        session.describe(sport, on, null, null, null, null, "Seduta");
+        return session;
     }
 
     @Test

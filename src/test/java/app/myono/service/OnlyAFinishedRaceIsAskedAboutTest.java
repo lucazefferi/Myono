@@ -68,7 +68,8 @@ class OnlyAFinishedRaceIsAskedAboutTest {
         AthleteResultRepository results = mock(AthleteResultRepository.class);
         when(results.finishedWithoutAResult(any(), any(), any())).thenReturn(List.of());
 
-        new RacesWaitingForAResult(results, org.mockito.Mockito.mock(RaceRuns.class))
+        new RacesWaitingForAResult(results, org.mockito.Mockito.mock(RaceRuns.class),
+                org.mockito.Mockito.mock(app.myono.repository.PlannedSessionRepository.class))
                 .waitingFor(ATLETA, new AthleteNow(ROMA, DOMENICA, LocalTime.of(21, 0)));
 
         verify(results).finishedWithoutAResult(
@@ -82,7 +83,8 @@ class OnlyAFinishedRaceIsAskedAboutTest {
     private static RacesWaitingForAResult serviceReturning(AthleteEvent... events) {
         AthleteResultRepository results = mock(AthleteResultRepository.class);
         when(results.finishedWithoutAResult(any(), any(), any())).thenReturn(List.of(events));
-        return new RacesWaitingForAResult(results, org.mockito.Mockito.mock(RaceRuns.class));
+        return new RacesWaitingForAResult(results, org.mockito.Mockito.mock(RaceRuns.class),
+                org.mockito.Mockito.mock(app.myono.repository.PlannedSessionRepository.class));
     }
 
     private static AthleteEvent race() {
