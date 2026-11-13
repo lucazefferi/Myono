@@ -52,36 +52,82 @@ public class ScheduledSessions {
     private final SessionLoads loads;
     private final ExerciseTrends trends;
     private final WorkoutSessionRepository sessions;
+    private final app.myono.repository.TrainingPlanRepository planRows;
+
+    /**
+     * Le istruzioni del blocco, una costante perché i riquadri della Home le mettono nella loro impronta
+     * ({@code DashboardCommentService.PROMPT_FINGERPRINT}): riscritte, ritirano i commenti scritti contro quelle di prima.
+     */
+    public static final String HEADER = "\nTODAY AND TOMORROW, IN DETAIL - every planned session with what is in it and what"
+            + " it loads, read by the server from the athlete's own schedules, whoever wrote them (the coach, the athlete by"
+            + " hand, or a photo). Use this instead of saying you do not know the schedule. \"heavy\" means above the"
+            + " server's thresholds (legs: 6+ hard sets, or 3+ sets of 6 reps or fewer on a multi-joint lift; upper body: 8+"
+            + " sets). The trends are computed by the server: quote them, never recompute them:\n";
+
+    /** Come si dice il conflitto fra oggi e domani: anche questa nell'impronta dei riquadri. */
+    public static final String CLASH = "CLASH: tomorrow's session wants fresh %s, and today's training loads them heavy."
+            + " Say so if the athlete asks about either.\n";
 
     public ScheduledSessions(PlannedSessionRepository planned, TrainingPlanService plans, SessionLoads loads,
-            ExerciseTrends trends, WorkoutSessionRepository sessions) {
+            ExerciseTrends trends, WorkoutSessionRepository sessions, app.myono.repository.TrainingPlanRepository planRows) {
         this.planned = planned;
         this.plans = plans;
         this.loads = loads;
         this.trends = trends;
         this.sessions = sessions;
+        this.planRows = planRows;
+    }
+
+    /** Le sedute di oggi e di domani che il blocco legge: tutte tranne le saltate. */
+    private List<PlannedSession> rowsOf(UUID userId, LocalDate today) {
+        return planned.between(userId, today, today.plusDays(1)).stream()
+                .filter(row -> row.getStatus() != PlannedStatus.SKIPPED).toList();
     }
 
     /**
-     * Il blocco della chat: le sedute di oggi e di domani, ognuna con la sua scheda letta per intero, e il conflitto fra le
+     * L'impronta del blocco, per la cache dei riquadri della Home (13/11, DA-FARE §58): cambia quando cambia una seduta di oggi
+     * o di domani - il giorno, lo sport, il tipo, lo stato, la scheda, la nota - o quando la sua scheda è stata modificata
+     * ({@code updated_at}, che ogni salvataggio della scheda tocca). L'andamento e le note scritte allenandosi cambiano con un
+     * allenamento nuovo, e quello è già nell'impronta dei riquadri. Due letture, non il blocco intero: la Home la calcola a
+     * ogni visita, e il blocco legge l'andamento di ogni esercizio.
+     *
+     * @return vuota quando oggi e domani non c'è niente: l'impronta dei riquadri resta quella di prima
+     */
+    @Transactional(readOnly = true)
+    public String fingerprint(UUID userId, LocalDate today) {
+        List<PlannedSession> rows = rowsOf(userId, today);
+        if (rows.isEmpty()) {
+            return "";
+        }
+        Set<UUID> planIds = rows.stream().map(PlannedSession::getPlanId).filter(java.util.Objects::nonNull)
+                .collect(Collectors.toCollection(LinkedHashSet::new));
+        Map<UUID, java.time.Instant> edited = planIds.isEmpty() ? Map.of()
+                : planRows.findByUserIdAndIdIn(userId, planIds).stream().collect(Collectors.toMap(
+                        app.myono.model.TrainingPlan::getId, app.myono.model.TrainingPlan::getUpdatedAt, (a, b) -> a));
+        StringBuilder out = new StringBuilder();
+        for (PlannedSession row : rows) {
+            out.append(row.getPlannedOn()).append(':').append(row.getSport()).append(':').append(row.getSessionKind())
+                    .append(':').append(row.getStatus()).append(':').append(row.getPlanId())
+                    .append('@').append(row.getPlanId() == null ? "" : edited.get(row.getPlanId()))
+                    .append(':').append(java.util.Objects.hashCode(row.getNote())).append('|');
+        }
+        return out.toString();
+    }
+
+    /**
+     * Il blocco della chat e, dal 13/11, dei riquadri della Home (DA-FARE §58): le sedute di oggi e di domani, ognuna con la sua scheda letta per intero, e il conflitto fra le
      * due quando la seduta di domani vuole freschi i distretti che oggi carica pesante. Niente quando non c'è niente.
      */
     @Transactional(readOnly = true)
     public void appendTo(StringBuilder text, UUID userId, LocalDate today, ZoneId zone) {
-        List<PlannedSession> rows = planned.between(userId, today, today.plusDays(1)).stream()
-                .filter(row -> row.getStatus() != PlannedStatus.SKIPPED).toList();
+        List<PlannedSession> rows = rowsOf(userId, today);
         if (rows.isEmpty()) {
             return;
         }
         Set<UUID> planIds = rows.stream().map(PlannedSession::getPlanId).filter(java.util.Objects::nonNull)
                 .collect(Collectors.toCollection(LinkedHashSet::new));
         Map<UUID, SessionLoads.Load> byPlan = loads.ofPlans(userId, planIds);
-        text.append("\nTODAY AND TOMORROW, IN DETAIL - every planned session with what is in it and what it loads, read")
-                .append(" by the server from the athlete's own schedules, whoever wrote them (the coach, the athlete by")
-                .append(" hand, or a photo). Use this instead of saying you do not know the schedule. \"heavy\" means")
-                .append(" above the server's thresholds (legs: 6+ hard sets, or 3+ sets of 6 reps or fewer on a")
-                .append(" multi-joint lift; upper body: 8+ sets). The trends are computed by the server: quote them,")
-                .append(" never recompute them:\n");
+        text.append(HEADER);
         Map<LocalDate, List<SessionLoads.Load>> loadedOn = new LinkedHashMap<>();
         Map<LocalDate, Set<SessionLoads.Region>> freshOn = new LinkedHashMap<>();
         for (PlannedSession row : rows) {
@@ -110,8 +156,7 @@ public class ScheduledSessions {
         LocalDate tomorrow = today.plusDays(1);
         for (SessionLoads.Region region : freshOn.getOrDefault(tomorrow, Set.of())) {
             if (loadedOn.getOrDefault(today, List.of()).stream().anyMatch(load -> load.heavy(region))) {
-                text.append("CLASH: tomorrow's session wants fresh ").append(regionName(region))
-                        .append(", and today's training loads them heavy. Say so if the athlete asks about either.\n");
+                text.append(String.format(Locale.ROOT, CLASH, regionName(region)));
             }
         }
     }

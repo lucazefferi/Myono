@@ -55,6 +55,8 @@ class ScheduleFingerprintTest {
     /** The shared figures, handed to needingAdvice the way the dashboard hands it its own. */
     private DashboardSummary summary;
     private DashboardCommentService service;
+    /** Le sedute di oggi e di domani lette per intero (13/11): un finto, che la prova sul blocco accende. */
+    private final ScheduledSessions scheduled = mock(ScheduledSessions.class);
 
     @BeforeEach
     void setUp() {
@@ -99,7 +101,10 @@ class ScheduleFingerprintTest {
                 mock(HealthSleepService.class),
                 mock(HealthStepsService.class),
                 mock(AthleteEventService.class, RETURNS_DEEP_STUBS), new OpenInjuries(mock(HistoryAndRecordsService.class), org.mockito.Mockito.mock(app.myono.repository.PainReportRepository.class)), new CoachTopicPolicy(),
-                mock(ActivityQueryService.class), new LifestyleHours(new app.myono.service.WeekAvailabilityService(mock(app.myono.repository.WeekAvailabilityRepository.class))));
+                mock(ActivityQueryService.class), new LifestyleHours(new app.myono.service.WeekAvailabilityService(mock(app.myono.repository.WeekAvailabilityRepository.class))),
+                scheduled);
+        // Oggi e domani niente: l'impronta di prima, e le prove sotto restano quelle di sempre.
+        when(scheduled.fingerprint(any(UUID.class), any(LocalDate.class))).thenReturn("");
     }
 
     /** A schedule as the card lists it: a name and a size, which is all the prompt is given. */
@@ -237,6 +242,31 @@ class ScheduleFingerprintTest {
         when(comments.advice(ATHLETE)).thenReturn(Map.of(
                 DashboardBox.LOAD, new BoxAdvice("<p>Oggi facile.</p>", Instant.now(), TODAY, false, 1, after)));
         assertThat(service.needingAdvice(ATHLETE, summary)).as("scritto dopo quel check-up").doesNotContain(DashboardBox.LOAD);
+    }
+
+    /**
+     * La scheda di oggi e di domani nei riquadri (13/11, DA-FARE §58): una scheda modificata o una seduta cambiata riscrive il
+     * consiglio della giornata, come le ore; l'ultima sessione no, perché non la legge. Senza sedute l'impronta resta quella
+     * di prima, e nessun riquadro si riscrive per il rilascio.
+     */
+    @Test
+    @DisplayName("la scheda di oggi cambiata riscrive il consiglio della giornata, non quello dell'ultima sessione")
+    void todaysScheduleRewritesTheDay() {
+        athleteHas();
+        String hours = digest(new LifestyleHours(new WeekAvailabilityService(org.mockito.Mockito.mock(
+                app.myono.repository.WeekAvailabilityRepository.class))).fingerprint(UUID.randomUUID(), NOW.today()));
+        when(scheduled.fingerprint(ATHLETE, TODAY)).thenReturn("2026-08-09:STRENGTH:null:PLANNED:p@2026-08-09T08:00:00Z:0|");
+        String before = DashboardCommentService.storable(sharedFacts(hours + "-"
+                + digest("2026-08-09:STRENGTH:null:PLANNED:p@2026-08-09T08:00:00Z:0|"), true));
+        when(comments.advice(ATHLETE)).thenReturn(Map.of(
+                DashboardBox.LOAD, new BoxAdvice("<p>Oggi gambe.</p>", Instant.now(), TODAY, false, 1, before),
+                DashboardBox.LAST_SESSION, new BoxAdvice("<p>Bella corsa.</p>", Instant.now(), TODAY, false, 1,
+                        lastSessionFingerprint(""))));
+        assertThat(service.needingAdvice(ATHLETE, summary)).as("la stessa scheda").doesNotContain(DashboardBox.LOAD);
+
+        when(scheduled.fingerprint(ATHLETE, TODAY)).thenReturn("2026-08-09:STRENGTH:null:PLANNED:p@2026-08-09T09:30:00Z:0|");
+        assertThat(service.needingAdvice(ATHLETE, summary)).as("la scheda modificata alle 9:30").contains(DashboardBox.LOAD)
+                .doesNotContain(DashboardBox.LAST_SESSION);
     }
 
     /**
