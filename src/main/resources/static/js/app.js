@@ -296,7 +296,7 @@ window.myonoSchermoAcceso = (function () {
     if (chiude) {
       // Una X che porta altrove (data-sheet-leaves): il foglio di una data aperto dal calendario del mese torna li' (13/11,
       // Luca: «se torno indietro mi deve riportare al calendario»). Al posto della pagina delle gare, non dopo: il tasto
-      // indietro del telefono poi torna dove si era prima del calendario, non al foglio chiuso.
+      // indietro del telefono poi non ritrova la pagina delle gare con il foglio chiuso.
       if (chiude.hasAttribute('data-sheet-leaves') && chiude.href) {
         event.preventDefault();
         window.location.replace(chiude.href);

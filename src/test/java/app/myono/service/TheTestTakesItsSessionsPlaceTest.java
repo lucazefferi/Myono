@@ -66,7 +66,7 @@ class TheTestTakesItsSessionsPlaceTest {
         scheduled.appendTo(text, ATHLETE, TODAY, ROME, List.of(test(SportType.RUNNING)));
 
         assertThat(text.toString())
-                .contains("(tomorrow) RUNNING: THIS SESSION IS THE TEST \"Test dei 5 km\"")
+                .contains("(tomorrow) RUNNING, planned: THIS SESSION IS THE TEST \"Test dei 5 km\"")
                 .doesNotContain("long run, planned")
                 .doesNotContain("Lungo 7 km")
                 .contains("(tomorrow) STRENGTH strength, planned");
@@ -92,5 +92,42 @@ class TheTestTakesItsSessionsPlaceTest {
         }
         assertThat(MarkedDates.testOn(List.of(new MarkedDates.Race(EventKind.RACE, SportType.RUNNING, "Gara", SATURDAY,
                 false)), SATURDAY, SportType.RUNNING)).as("una gara non è un test").isEmpty();
+    }
+
+    /** Il servizio dei riquadri con tutto finto: qui serve solo la riga di una seduta. */
+    private static DashboardCommentService boxes() {
+        org.mockito.Answers deep = org.mockito.Answers.RETURNS_DEEP_STUBS;
+        return new DashboardCommentService(mock(app.myono.repository.DashboardCommentRepository.class),
+                mock(OneShotCoach.class), mock(DashboardService.class),
+                mock(NutritionService.class, deep), mock(DailyEnergyService.class, deep),
+                mock(TrainingPlanService.class, deep), mock(WorkoutSessionService.class, deep),
+                mock(app.myono.repository.UserGoalRepository.class), mock(MemoryService.class, deep),
+                mock(AthleteClock.class, deep), mock(UserService.class, deep),
+                mock(TrainingHistoryService.class, deep), mock(NextWorkoutService.class, deep),
+                mock(PlannedSessionService.class, deep), mock(WeightLogService.class, deep),
+                mock(HealthSleepService.class), mock(HealthStepsService.class),
+                mock(AthleteEventService.class, deep),
+                new OpenInjuries(mock(HistoryAndRecordsService.class), mock(app.myono.repository.PainReportRepository.class)),
+                new CoachTopicPolicy(), mock(ActivityQueryService.class),
+                new LifestyleHours(new WeekAvailabilityService(mock(app.myono.repository.WeekAvailabilityRepository.class))),
+                mock(ScheduledSessions.class));
+    }
+
+    @Test
+    @DisplayName("nelle righe della settimana: il test con l'ora e lo stato, e una seduta saltata non è il test")
+    void theWeekLineSaysTheTestWithItsState() {
+        PlannedSessionView open = new PlannedSessionView(UUID.randomUUID(), SportType.RUNNING, SATURDAY, null,
+                new BigDecimal("7"), null, null, null, "Lungo 7 km", PlannedStatus.PLANNED, null, null);
+        StringBuilder text = new StringBuilder();
+        boxes().appendPlannedOrTest(text, open, TODAY, Map.of(), List.of(test(SportType.RUNNING)));
+        assertThat(text.toString())
+                .contains("(saturday), no time set - do NOT invent one: running -> NOT DONE YET. THIS SESSION IS THE TEST")
+                .doesNotContain("Lungo 7 km");
+
+        PlannedSessionView skipped = new PlannedSessionView(UUID.randomUUID(), SportType.RUNNING, SATURDAY, null,
+                new BigDecimal("7"), null, null, null, "Lungo 7 km", PlannedStatus.SKIPPED, null, null);
+        StringBuilder off = new StringBuilder();
+        boxes().appendPlannedOrTest(off, skipped, TODAY, Map.of(), List.of(test(SportType.RUNNING)));
+        assertThat(off.toString()).as("un test annullato con la sua seduta").doesNotContain("THIS SESSION IS THE TEST");
     }
 }
