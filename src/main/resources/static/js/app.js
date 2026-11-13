@@ -11101,6 +11101,33 @@ document.addEventListener('toggle', function (event) {
     }
   }
 
+  // Il contenitore che taglia la tela: il primo, salendo, che non lascia uscire niente (la tessera della condizione ha
+  // overflow: hidden per la sua foto). Senza, l'alone non ha un bordo da rispettare.
+  function riquadro(anello) {
+    for (var el = anello.parentElement; el && el !== document.body; el = el.parentElement) {
+      if (getComputedStyle(el).overflow !== 'visible') return el;
+    }
+    return null;
+  }
+
+  // L'alone si spegne prima del bordo del riquadro, invece di finirci contro di netto: una rampa larga `f` su ogni lato,
+  // in orizzontale e poi in verticale, che moltiplica quello che c'e' gia' (destination-in). Coordinate in punti della tela.
+  function sfuma(m, x0, y0, x1, y1, f) {
+    m.save();
+    m.globalCompositeOperation = 'destination-in';
+    [[x0, x1, true], [y0, y1, false]].forEach(function (lato) {
+      var da = lato[0], a = lato[1], passo = Math.min(0.5, f / Math.max(1, a - da));
+      var g = lato[2] ? m.createLinearGradient(da, 0, a, 0) : m.createLinearGradient(0, da, 0, a);
+      g.addColorStop(0, 'rgba(0,0,0,0)');
+      g.addColorStop(passo, '#000');
+      g.addColorStop(1 - passo, '#000');
+      g.addColorStop(1, 'rgba(0,0,0,0)');
+      m.fillStyle = g;
+      m.fillRect(-1e4, -1e4, 2e4, 2e4);
+    });
+    m.restore();
+  }
+
   function accendi(anello, subito) {
     if (anello.querySelector('.gauge-lit') || anello.classList.contains('gauge-empty')) return;
     var segno = anello.querySelector('.gauge-arc');
@@ -11133,9 +11160,15 @@ document.addEventListener('toggle', function (event) {
     // resta solo l'ombra, spostata al suo posto; l'ombra e' in punti del dispositivo e non segue la scala, e il suo `shadowBlur`
     // e' il doppio della deviazione di un `blur()`. Ogni passata su una tela sua, dove le ombre dei pezzi si coprono come un
     // disegno: sommate pezzo per pezzo con `lighter` riempivano il cerchio. Poi la passata intera si somma all'anello.
-    // Ogni passata a meta' (13/11, Luca sulle catture: «Troppo forte l'alone, dimezzalo almeno al 50%»).
+    // Ogni passata a meta' (13/11, Luca sulle catture: «Troppo forte l'alone, dimezzalo almeno al 50%»). Poi piu' corto e
+    // piu' tenue, e spento prima del bordo (Luca, dopo il rilascio: «Ancora meno alone, non deve risultare tagliato dal bordo
+    // della scheda»): la tessera taglia a 12 punti dall'anello, e una sfocatura di 48 ci finiva contro di netto. Le passate da
+    // 48/48/24/10 a 20/10/4, e tutte si sommano su una tela loro, che sfuma a zero prima del bordo del riquadro (sfuma()).
     var fuori = misura * 2;
-    [[48, 0.5], [48, 0.5], [24, 0.5], [10, 0.5]].forEach(function (passo) {
+    var alone = document.createElement('canvas');
+    alone.width = alone.height = tela.width;
+    var m = alone.getContext('2d');
+    [[20, 0.4], [10, 0.4], [4, 0.4]].forEach(function (passo) {
       var luce = document.createElement('canvas');
       luce.width = luce.height = tela.width;
       var l = luce.getContext('2d');
@@ -11143,13 +11176,21 @@ document.addEventListener('toggle', function (event) {
       l.shadowBlur = 2 * passo[0] * k * dpr;
       l.shadowOffsetX = fuori * dpr;
       arco(l, centro - fuori, centro, r, valore, da, a, 9 * k, null, true);
-      c.save();
-      c.setTransform(1, 0, 0, 1, 0, 0);
-      c.globalAlpha = passo[1];
-      c.globalCompositeOperation = 'lighter';
-      c.drawImage(luce, 0, 0);
-      c.restore();
+      m.globalAlpha = passo[1];
+      m.globalCompositeOperation = 'lighter';
+      m.drawImage(luce, 0, 0);
     });
+    var bordo = riquadro(anello);
+    if (bordo) {
+      var g = anello.getBoundingClientRect(), b = bordo.getBoundingClientRect(), su = g.width ? lato / g.width : 1;
+      var x = function (v) { return ((v - g.left) * su + lato * FUORI) * dpr; };
+      var y = function (v) { return ((v - g.top) * su + lato * FUORI) * dpr; };
+      sfuma(m, x(b.left), y(b.top), x(b.right), y(b.bottom), 10 * dpr);
+    }
+    c.save();
+    c.setTransform(1, 0, 0, 1, 0, 0);
+    c.drawImage(alone, 0, 0);
+    c.restore();
     // Il filo, e dentro il filo bianco dove la luce e' piena (da 2,4 e 0,9 a 4 e 1,4 il 13/11).
     arco(c, centro, centro, r, valore, da, a, 4 * k);
     arco(c, centro, centro, r, valore, da, a, 1.4 * k, [255, 255, 255]);

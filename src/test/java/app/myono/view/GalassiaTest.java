@@ -190,4 +190,29 @@ class GalassiaTest {
         assertThat(code).doesNotContainPattern("\\.filter\\s*=").doesNotContain("'filter' in")
                 .contains("shadowBlur").contains("shadowColor");
     }
+
+    /**
+     * L'alone dell'anello non finisce tagliato dal bordo della tessera (13/11, Luca: <i>«Ancora meno alone, non deve risultare
+     * tagliato dal bordo della scheda»</i>). La tessera della condizione ha {@code overflow: hidden}, e fra l'anello e i suoi
+     * lati ci sono 12 punti: una sfocatura di 48 ci finiva contro di netto. Ora l'alone si somma su una tela sua, che il modulo
+     * spegne prima del bordo del primo contenitore che taglia ({@code sfuma}, con {@code destination-in}); e nessuna passata
+     * sfoca più di 20 punti, l'alone «ancora meno» di quel giorno.
+     */
+    @Test
+    @DisplayName("l'alone dell'anello si spegne prima del bordo della tessera, e nessuna passata sfoca più di 20")
+    void theHaloFadesBeforeTheTileEdge() throws IOException {
+        String js = Files.readString(Path.of("src/main/resources/static/js/app.js"), StandardCharsets.UTF_8);
+        int start = js.indexOf("L'anello di Galassia: la luce disegnata una volta.");
+        String module = js.substring(start, js.indexOf("window.myonoAnello", start));
+        String code = module.replaceAll("(?m)//.*$", "").replaceAll("(?s)/\\*.*?\\*/", "");
+        assertThat(code).contains("destination-in").contains("riquadro(anello)").containsPattern("sfuma\\(m,");
+
+        java.util.regex.Matcher passes = java.util.regex.Pattern.compile("\\[(\\[\\d+, [\\d.]+\\](?:, \\[\\d+, [\\d.]+\\])*)\\]\\.forEach")
+                .matcher(code);
+        assertThat(passes.find()).as("le passate dell'alone").isTrue();
+        java.util.regex.Matcher blur = java.util.regex.Pattern.compile("\\[(\\d+),").matcher(passes.group(1));
+        while (blur.find()) {
+            assertThat(Integer.parseInt(blur.group(1))).as("la sfocatura di una passata").isLessThanOrEqualTo(20);
+        }
+    }
 }
