@@ -67,30 +67,33 @@ public class StoryFactsRepository {
                    -- La palestra e' una seduta dietro E lo sport della palestra: una corsa dal vivo (10/10) o una scheda a
                    -- blocchi hanno la seduta dietro anche loro, e uscivano con tempo e calorie al posto di km e passo,
                    -- senza la corona (revisione dell'architetto del lotto 1).
-                   ((%1$s) IS NOT NULL AND a.sport_type = 'STRENGTH') AS gym,
+                   ((""" + " " + ActivitySourceRepository.SESSION_BEHIND_A + " " + """
+                   ) IS NOT NULL AND a.sport_type = 'STRENGTH') AS gym,
                    a.distance_m,
-                   %2$s AS duration_s,
+                   """ + " " + app.myono.model.ActivityTime.SQL_A + " " + """
+                    AS duration_s,
                    a.avg_pace_s_km,
                    a.calories,
                    (SELECT count(*) FROM workout_set_logs l
                       JOIN workout_exercise_notes n ON n.id = l.exercise_note_id
                       JOIN workout_sessions s ON s.id = n.session_id
                      WHERE s.user_id = a.user_id
-                       AND s.id::text = %1$s
+                       AND s.id::text = """ + " " + ActivitySourceRepository.SESSION_BEHIND_A + " " + """
                        AND l.completed)::int AS sets_done,
                    (SELECT COALESCE(round(SUM(CAST(substring(l.reps from '^[0-9]{1,4}') AS integer) * l.weight_kg)), 0)
                       FROM workout_set_logs l
                       JOIN workout_exercise_notes n ON n.id = l.exercise_note_id
                       JOIN workout_sessions s ON s.id = n.session_id
                      WHERE s.user_id = a.user_id
-                       AND s.id::text = %1$s
+                       AND s.id::text = """ + " " + ActivitySourceRepository.SESSION_BEHIND_A + " " + """
                        AND l.completed
                        AND l.weight_kg IS NOT NULL
                        AND l.reps ~ '^[0-9]{1,4}(-[0-9]{1,4})?$')::int AS volume_kg
               FROM activities a
              WHERE a.user_id = ?
-               AND (a.id = ? OR %1$s = ?)
-            """.formatted(ActivitySourceRepository.SESSION_BEHIND_A, app.myono.model.ActivityTime.sql("a"));
+               AND (a.id = ? OR """ + " " + ActivitySourceRepository.SESSION_BEHIND_A + " " + """
+                = ?)
+            """;
 
     private final JdbcTemplate jdbc;
 

@@ -1020,6 +1020,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-11-12 (7) — L'indirizzo per scriverci è `info@myono.it`: informativa 1.28 e termini 1.3
 - 2026-11-12 (8) — L'account Instagram è `@myono_app`, e la casella `info@hybrx.it` esce dall'app prima di chiudersi su Aruba
 - 2026-11-13 (2) — Spring Boot 4.1.2 e l'immagine di base aggiornata: le quattro CVE critiche di Tomcat che Trivy ha trovato in produzione
+- 2026-11-13 (4) — SpotBugs, la sicurezza: 22 query su 31 diventano una costante, e le liste di id un array; 9 restano costruite per motivo
 
 ### Dalla specifica (agosto): le deviazioni e le decisioni di allora
 
@@ -47664,3 +47665,40 @@ mai `<skip>`). Rosse con il workflow di prima; la seconda vista rossa anche con 
 sul blocco di Trivy, `continue-on-error` su Dependency-Check, permessi in scrittura, Gitleaks sulla cartella). Il
 workflow è un YAML valido, Trivy legge `.trivyignore.yaml`, e Gitleaks accetta `.gitleaksignore` (provati sulle immagini
 vere). **Revisione** in tre parti (il workflow, il pom e il filtro, i documenti): le correzioni sono in questa voce.
+
+## 2026-11-13 (4) — SpotBugs, la sicurezza: 22 query su 31 diventano una costante, e le liste di id un array; 9 restano costruite per motivo
+
+Il primo lotto di SpotBugs, nell'ordine di Luca (*«Prima la sicurezza»*). Le 31 `SQL_INJECTION_SPRING_JDBC` erano tutte
+false nel merito: nessuna query prendeva un valore da fuori. Ma SpotBugs non poteva saperlo, perché il testo si
+costruiva a ogni chiamata (un `.formatted(...)`, un metodo che restituiva un pezzo di SQL, un `?` incollato per ogni
+id), e una segnalazione falsa accanto a cento vere è una segnalazione che nessuno legge. La correzione è che il testo
+sia una **costante**, che il compilatore fonde in una stringa sola: allora SpotBugs vede che dentro non c'è niente
+di estraneo, e il giorno che qualcuno incolla un valore lo segnala.
+
+**Cosa cambia**, senza cambiare cosa chiedono le query:
+- `ActivityTime.sql(alias)` diventa due costanti, `ActivityTime.SQL` e `ActivityTime.SQL_A` (tutti i chiamanti usavano
+  `null` o `"a"`); `ActivityTimeTest` le tiene uguali.
+- Ogni text block con `%s` e `.formatted(COSTANTE)` diventa due text block uniti da `+ " " + COSTANTE + " " +`. Gli
+  spazi messi a mano intorno: un text block toglie lo spazio in fondo alla riga, e `AND` attaccato a `COALESCE(`
+  farebbe `ANDCOALESCE(`. Fatte da uno script, e **verificate a macchina**: il testo SQL di 13 query, registrato con un
+  `JdbcTemplate` finto prima e dopo, è identico a spazi normalizzati.
+- Le liste di id: `IN (?, ?, ?)` diventa `= ANY(CAST(? AS uuid[]))` con un array solo (`SqlArrays.uuids`), come già
+  facevano tre repository. Cinque query; per le abitudini del coach anche le due strade di `deleteHabitsNotIn`
+  diventano una, perché `= ANY` di un array vuoto è falso, cioè quello che il ramo a parte faceva.
+- La colonna del passo (`UserDisciplineRepository.setPace`): due istruzioni intere scelte da un `if`, non una colonna
+  incollata.
+- Con il testo costante, anche `findOnDays` e la ricerca con i filtri sono uscite: SpotBugs ora vede che i pezzi
+  aggiunti sono testi fissi. E 12 `VA_FORMAT_STRING_USES_NEWLINE` (un a capo in una stringa di `formatted`) sono
+  sparite con i `formatted`. Il rapporto va da 607 a 573.
+
+**Le 9 che restano** sono costruite per motivo, da elenchi chiusi del codice, e aspettano un'eccezione con l'ok di
+Luca: i nomi delle tabelle da svuotare (`AccountResetRepository`, 2), il modello unico della cronologia usato per tre
+costanti (`TrainingHistoryRepository`, 3; scriverla tre volte sarebbe un doppione), il dato del telefono e l'unità di
+tempo (`PhoneHistoryRepository`, 2), l'unità di tempo della nutrizione (`NutritionHistoryRepository`, 1), la colonna
+del grafico (`TelemetryQueryRepository`, 1).
+
+**Prova.** `AListReachesTheQueryAsAnArrayIT`, sul PostgreSQL vero: le due query con l'array che nessuna IT toccava
+(`findObserved`, `markStale`), con due atleti; le altre tre sono già sotto le loro IT. E `OnlyThisAthleteReachesTheCoachTest`
+legge ora una query spezzata in più blocchi come una sola: leggeva i blocchi uno per uno, e il primo pezzo di una query
+riscritta («SELECT start_time, …») sembrava una lettura senza atleta; vista rossa togliendo davvero il filtro da una di
+quelle query. La suite intera verde.

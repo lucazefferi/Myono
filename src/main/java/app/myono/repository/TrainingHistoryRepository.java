@@ -189,7 +189,7 @@ public class TrainingHistoryRepository {
                      LIMIT 1
               ) canon ON true
              ORDER BY p.started_at DESC, p.id DESC
-            """.formatted(app.myono.model.ActivityTime.sql("a"), HAS_A_SESSION_BEHIND_IT,
+            """.formatted(app.myono.model.ActivityTime.SQL_A, HAS_A_SESSION_BEHIND_IT,
                 gymWhere, activityWhere, paging, (int) app.myono.dto.Pace.SLOWEST_S_PER_KM);
     }
 
@@ -206,16 +206,18 @@ public class TrainingHistoryRepository {
                     UNION ALL
                     SELECT a.sport_type AS sport, count(*) AS n
                       FROM activities a
-                     WHERE a.user_id = ? AND NOT EXISTS (%s)
+                     WHERE a.user_id = ? AND NOT EXISTS (""" + " " + HAS_A_SESSION_BEHIND_IT + " " + """
+                     )
                      GROUP BY a.sport_type) by_sport
              GROUP BY sport
-            """.formatted(HAS_A_SESSION_BEHIND_IT);
+            """;
 
     private static final String COUNT = """
             SELECT (SELECT count(*) FROM workout_sessions WHERE user_id = ?)
                  + (SELECT count(*) FROM activities a
-                     WHERE a.user_id = ? AND NOT EXISTS (%s))
-            """.formatted(HAS_A_SESSION_BEHIND_IT);
+                     WHERE a.user_id = ? AND NOT EXISTS (""" + " " + HAS_A_SESSION_BEHIND_IT + " " + """
+                     ))
+            """;
 
     private final JdbcTemplate jdbc;
 

@@ -2,7 +2,6 @@ package app.myono.repository;
 
 import java.util.ArrayList;
 import java.util.Collection;
-import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -41,18 +40,14 @@ public class NutritionItemRepository {
         if (entryIds == null || entryIds.isEmpty()) {
             return found;
         }
-        String marks = String.join(", ", Collections.nCopies(entryIds.size(), "?"));
-        List<Object> arguments = new ArrayList<>();
-        arguments.add(userId);
-        arguments.addAll(entryIds);
         jdbc.query("SELECT entry_id, name, quantity, kcal, carbs_g, protein_g, fat_g FROM nutrition_entry_items"
-                        + " WHERE user_id = ? AND entry_id IN (" + marks + ") ORDER BY entry_id, position",
+                        + " WHERE user_id = ? AND entry_id = ANY(CAST(? AS uuid[])) ORDER BY entry_id, position",
                 rs -> {
                     found.computeIfAbsent(rs.getObject("entry_id", UUID.class), id -> new ArrayList<>())
                             .add(new MealItem(rs.getString("name"), rs.getString("quantity"), rs.getInt("kcal"),
                                     rs.getInt("carbs_g"), rs.getInt("protein_g"), rs.getInt("fat_g")));
                 },
-                arguments.toArray());
+                userId, SqlArrays.uuids(entryIds));
         return found;
     }
 

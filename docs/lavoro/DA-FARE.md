@@ -4363,11 +4363,10 @@ pom.
   prestazioni (22 `VA_FORMAT_STRING_USES_NEWLINE`, 18 `DLS_DEAD_LOCAL_STORE`, 7 `OBL`, 6 `CT_CONSTRUCTOR_THROW` e le
   altre); da proporre come eccezioni a Luca i 17 moduli che Spring riempie, le 6 foto e file in `byte[]` e i 2
   embedding in `float[]`. A zero, via `failOnError` dal pom.
-- **Le 31 query segnalate come SQL injection** (13/11, letta la prima metà): nessuna prende un valore da fuori, sono
-  pezzi fissi (`SUMMARY_COLUMNS`, `ActivityTime.sql("a")`, i nomi delle tabelle da una costante) e liste di `?`. Provato
-  quel giorno su una copia: SpotBugs accetta una query scritta per intero e scelta da un `if`, e `= ANY(?)` con un array
-  al posto di `IN (?, ?, ?)`; non accetta un pezzo calcolato in un `static final`. Quindi si correggono riscrivendole
-  così, con le prove d'integrazione che dicono che rispondono uguale.
+- **Le 31 query segnalate come SQL injection: 22 fatte il 13/11** (DECISIONI 2026-11-13 (4)): il testo è una
+  costante e le liste di id un array; il rapporto è a 573. **Le 9 che restano** aspettano l'ok di Luca a un'eccezione
+  ciascuna: le tabelle da svuotare (2), il modello della cronologia (3), il telefono (2), la nutrizione (1), la
+  telemetria (1).
 - **La protezione di `main` su GitHub** (per Luca): chiede GitHub Pro. I tre interruttori sono in `OPERAZIONI.md` §6.4b.
 - **Il ramo `develop` con un ambiente di test su Railway**: le PR di lavoro verso `develop`, e una versione provata in
   produzione con una PR da `develop` a `main`. Ha un costo su Railway, e chiede di decidere quali dati usa il test.

@@ -311,19 +311,19 @@ public class AiMemoryRepository {
                 DELETE FROM ai_memory
                 WHERE id IN (
                     SELECT id FROM ai_memory
-                    WHERE user_id = ? AND source IN (%s) AND habit_key IS NULL
+                    WHERE user_id = ? AND source = ANY(CAST(? AS text[])) AND habit_key IS NULL
                     ORDER BY created_at DESC
                     OFFSET ?
                 )
-                """.formatted(GENERATED), userId, keepAtMost);
+                """, userId, GENERATED, keepAtMost);
     }
 
     /** How many memories this athlete has that the application wrote for itself - habits apart, like the pruning. */
     public int countGeneratedFor(UUID userId) {
         Integer count = jdbc.queryForObject("""
                 SELECT count(*) FROM ai_memory
-                WHERE user_id = ? AND source IN (%s) AND habit_key IS NULL
-                """.formatted(GENERATED), Integer.class, userId);
+                WHERE user_id = ? AND source = ANY(CAST(? AS text[])) AND habit_key IS NULL
+                """, Integer.class, userId, GENERATED);
         return count == null ? 0 : count;
     }
 
@@ -331,13 +331,13 @@ public class AiMemoryRepository {
      * The sources the application wrote for itself, from {@link MemorySource#isGenerated()} and not
      * written out a second time: the two queries above listed INSIGHT and CHAT_SUMMARY while the enum
      * - and DECISIONI - also counted SELF_REPORT, so the notes read out of check-ups, marked dates and
-     * skipped sessions grew without a ceiling (scan, giro 3, S-186). Enum names, so nothing from
-     * outside ever reaches this string.
+     * skipped sessions grew without a ceiling (scan, giro 3, S-186). Enum names, passed as one array
+     * parameter since 13/11 rather than written into the query: the text stays a constant.
      */
-    private static final String GENERATED = java.util.Arrays.stream(MemorySource.values())
+    private static final String[] GENERATED = java.util.Arrays.stream(MemorySource.values())
             .filter(MemorySource::isGenerated)
-            .map(source -> "'" + source.name() + "'")
-            .collect(java.util.stream.Collectors.joining(", "));
+            .map(MemorySource::name)
+            .toArray(String[]::new);
 
     /**
      * Writes or rewrites one habit: one row per athlete and key, no vector.
@@ -373,21 +373,14 @@ public class AiMemoryRepository {
      * @return how many were deleted
      */
     public int deleteHabitsNotIn(UUID userId, java.util.Set<String> keys, int hiddenGraceDays) {
-        String stillHidden = " AND (hidden_at IS NULL OR hidden_at < now() - make_interval(days => ?))";
-        if (keys.isEmpty()) {
-            return jdbc.update("DELETE FROM ai_memory WHERE user_id = ? AND source = 'INSIGHT'" + stillHidden,
-                    userId, hiddenGraceDays);
-        }
-        String placeholders = String.join(", ", java.util.Collections.nCopies(keys.size(), "?"));
-        Object[] args = new Object[keys.size() + 2];
-        args[0] = userId;
-        args[1] = hiddenGraceDays;
-        int i = 2;
-        for (String key : keys) {
-            args[i++] = key;
-        }
-        return jdbc.update("DELETE FROM ai_memory WHERE user_id = ? AND source = 'INSIGHT'" + stillHidden
-                + " AND (habit_key IS NULL OR habit_key NOT IN (" + placeholders + "))", args);
+        // Le chiavi come array (13/11): il testo resta una costante, e una lista vuota non chiede più un ramo suo,
+        // perché «= ANY» di un array vuoto è falso, cioè nessuna chiave si salva - quello che il ramo faceva.
+        return jdbc.update("""
+                DELETE FROM ai_memory
+                 WHERE user_id = ? AND source = 'INSIGHT'
+                   AND (hidden_at IS NULL OR hidden_at < now() - make_interval(days => ?))
+                   AND (habit_key IS NULL OR NOT habit_key = ANY(CAST(? AS text[])))
+                """, userId, hiddenGraceDays, keys.toArray(String[]::new));
     }
 
     /** The keys of this athlete's habits that hold and are not hidden, for the rules written in Java. */

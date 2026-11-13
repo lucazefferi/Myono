@@ -92,13 +92,15 @@ public class EffortRepository {
      */
     public java.util.List<Recent> recentSince(UUID userId, Instant since) {
         return jdbc.query("""
-                SELECT a.id, a.start_time, %s AS seconds, a.sport_type, a.training_load, a.effort, a.distance_m,
-                       %s AS session
+                SELECT a.id, a.start_time, """ + " " + app.myono.model.ActivityTime.SQL_A + " " + """
+                 AS seconds, a.sport_type, a.training_load, a.effort, a.distance_m,
+                       """ + " " + ActivitySourceRepository.SESSION_BEHIND_A + " " + """
+                        AS session
                   FROM activities a
                  WHERE a.user_id = ? AND a.start_time >= ? AND a.start_time <= now()
                  ORDER BY a.start_time, a.id
                  LIMIT 50
-                """.formatted(app.myono.model.ActivityTime.sql("a"), ActivitySourceRepository.SESSION_BEHIND_A),
+                """,
                 (rs, row) -> new Recent(rs.getObject("id", UUID.class), rs.getTimestamp("start_time").toInstant(),
                         rs.getInt("seconds"), rs.getString("sport_type"), decimal(rs, "training_load"),
                         (Integer) rs.getObject("effort", Integer.class), decimal(rs, "distance_m"),
@@ -114,19 +116,15 @@ public class EffortRepository {
         if (sessions.isEmpty()) {
             return java.util.List.of();
         }
-        String marks = String.join(",", java.util.Collections.nCopies(sessions.size(), "?"));
-        java.util.List<Object> args = new java.util.ArrayList<>();
-        args.add(userId);
-        args.addAll(sessions);
         return jdbc.query("""
                 SELECT e.session_id, e.exercise_name, s.weight_kg, s.reps, s.rest_seconds
                   FROM workout_set_logs s
                   JOIN workout_exercise_notes e ON e.id = s.exercise_note_id
                   JOIN workout_sessions w ON w.id = e.session_id
-                 WHERE w.user_id = ? AND e.session_id IN (%s) AND s.completed AND NOT e.left_out
-                """.formatted(marks), (rs, row) -> new DoneSet(rs.getObject("session_id", UUID.class),
+                 WHERE w.user_id = ? AND e.session_id = ANY(CAST(? AS uuid[])) AND s.completed AND NOT e.left_out
+                """, (rs, row) -> new DoneSet(rs.getObject("session_id", UUID.class),
                         rs.getString("exercise_name"), rs.getBigDecimal("weight_kg"), rs.getString("reps"),
-                        (Integer) rs.getObject("rest_seconds", Integer.class)), args.toArray());
+                        (Integer) rs.getObject("rest_seconds", Integer.class)), userId, SqlArrays.uuids(sessions));
     }
 
     /** Un {@code NUMERIC} letto come numero, o null: il driver non lo converte in {@code Double} da sé. */

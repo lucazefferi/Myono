@@ -6,9 +6,7 @@ import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Timestamp;
 import java.time.Instant;
-import java.util.ArrayList;
 import java.util.Collection;
-import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
@@ -148,19 +146,15 @@ public class ActivitySourceRepository {
             Collection<String> externalIds) {
         if (externalIds == null || externalIds.isEmpty()) return Map.of();
         if (externalIds.size() > 100) throw new IllegalArgumentException("Too many provider ids");
-        String placeholders = String.join(",", Collections.nCopies(externalIds.size(), "?"));
-        var parameters = new ArrayList<Object>(externalIds.size() + 2);
-        parameters.add(userId);
-        parameters.add(provider(provider));
-        parameters.addAll(externalIds);
         Map<String, Observed> observed = new HashMap<>();
+        // Un array, non un «?» per id: il testo resta una costante (SqlArrays).
         jdbc.query("SELECT " + SELECT_COLUMNS + """
                 FROM activity_sources
-                WHERE user_id = ? AND provider = ? AND external_id IN (
-                """ + placeholders + ")", (ResultSet rs) -> {
+                WHERE user_id = ? AND provider = ? AND external_id = ANY(CAST(? AS text[]))
+                """, (ResultSet rs) -> {
             observed.put(rs.getString("external_id"), new Observed(
                     rs.getObject("activity_id", UUID.class), map(rs, 0).activity()));
-        }, parameters.toArray());
+        }, userId, provider(provider), externalIds.toArray(String[]::new));
         return observed;
     }
 
