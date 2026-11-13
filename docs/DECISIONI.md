@@ -48598,14 +48598,45 @@ restava tolto anche nelle successive.
 **Cosa non si fa, apposta.**
 
 - **I minuti detti a parole restano.** «Venerdì ho solo mezz'ora» è una richiesta di quella settimana, non la gestione degli orari:
-  il modello la legge in un elenco chiuso e il riorganizzatore la rispetta, e la frase «Venerdì hai solo 30′, me l'hai detto.»
-  resta. Toglierla vorrebbe dire cambiare il lettore delle parole: se Luca la vuole fuori, è un passo suo.
+  il modello la legge in un elenco chiuso e il riorganizzatore la rispetta. Luca lo ha confermato lo stesso giorno, e ha chiesto
+  che il coach li usi per consigliare (il paragrafo sotto).
 - **Nessun DROP in questo rilascio**: le colonne delle ore le legge ancora il codice di prima nel minuto del rilascio. Si tolgono
   nel rilascio dopo (OPERAZIONI.md, DA-FARE §71).
 - **`POST /orari/giorno` resta per un rilascio**, stretto: solo il tocco del foglio aperto prima del deploy, verso il foglio; le
   ore di un modulo di prima non si leggono. Si toglie con le colonne.
 - **Un piano riscritto dopo un tocco** non guarda i tocchi della settimana: lo scheletro è a lungo termine, e la settimana toccata
   la risistema «Riorganizza».
+
+**I minuti di un giorno diventano un consiglio** (Luca, 13/11, sui minuti detti nella casella del foglio: *«Se ti dice venerdì ho
+mezz'ora, il coach deve dire: in mezz'ora posso metterti solo una corsa breve, o ti consiglio una scheda breve, oppure: le schede
+che hai in programma sono più lunghe, fai solo gli esercizi principali, qualcosa così»*). Fino a qui una seduta più lunga del tempo
+detto lasciava il suo giorno, o saltava se non ne trovava un altro, e l'anteprima diceva solo «Venerdì hai solo 30′, me l'hai
+detto.». Ora, scelto in Java e mai dal modello:
+
+- **Un lento, una bici o un nuoto restano nel loro giorno e diventano brevi** (`WeekRearranger.Search#keepsItsDay` e `shortFor`):
+  i km che stanno nei minuti detti al passo della seduta, con le cifre della sgambata della vigilia (la corsa a km interi, il nuoto
+  a un decimo), e il perché è «Venerdì hai mezz'ora: ci sta solo una corsa breve, e diventa quella.». «Applica» scrive i km, e i
+  minuti seguono. La vigilia di una gara tiene la più corta delle due.
+- **La palestra resta nel suo giorno, con il consiglio** sotto i perché (`AdaptedWeek.advice`, `AdaptedWeekService.gymAdvice`):
+  «La scheda di venerdì dura più di mezz'ora: fai solo gli esercizi principali, i primi della scheda. Oppure una scheda breve.»; e
+  quando la durata della scheda non si sa, con il «se»: «Venerdì hai mezz'ora: se la scheda è più lunga, fai solo gli esercizi
+  principali [...]». I principali sono i primi della scheda: i multiarticolari che `GymSkeleton` mette in testa e non toglie mai
+  quando i minuti non bastano (`CatalogExercise.Role`). Nel calendario la palestra non cambia: una scheda non si accorcia da sola.
+- **I minuti si dicono a parole** (`adapted.minutes`): «mezz'ora», «un'ora», «un'ora e mezza», «due ore», gli altri in minuti.
+  Anche «Venerdì hai solo mezz'ora, me l'hai detto.», dove una seduta lascia il giorno (era «30′»).
+
+**E apposta no:** il lungo e le ripetute non si accorciano da soli: vanno dove c'è il tempo, e se non c'è «Il piano non torna» lo
+chiede, con «Accorciarlo» fra le soluzioni (2026-10-29 (9)); un circuito, un Hyrox o un CrossFit lasciano il giorno come prima. La
+chat non ci passa: lo strumento del coach non porta minuti (`proposeWeekRearrangement`), e i minuti arrivano solo dal foglio. Un
+lento, una bici o un nuoto senza la durata, e una palestra con una scheda che ci sta, non dicono niente. Le regole («il lento si
+accorcia, il lungo si sposta», i principali come primi della scheda) le ha proposte Claude: da far vedere a Davide.
+
+Provato anche: `ThePlanFitsTheDaysTest.aShortDayMakesTheRunShort` (la frase della corsa, e «Applica» che scrive 4 km venerdì),
+`aShortDayKeepsTheGymWithItsAdvice` (la scheda lunga, quella senza durata, quella che ci sta), `withoutMinutesNothingIsSaid`,
+`WeekRearrangerTest.aShortDayKeepsWhatCanBeShorter` (il lento breve, la palestra ferma, il lungo spostato; `aSessionGoesWhereItFits`
+ora prova un circuito), `TheReplanSheetRendersTest.theAdviceIsSaid` (il consiglio sotto i perché). Viste rosse togliendo
+`keepsItsDay`, la lista nel frammento e il controllo dei minuti del consiglio. `ThePlanFitsTheDaysTest.aDayWithLessTime` è diventata
+`aDayWithoutAFreeOne`: la domanda delle due sedute in un giorno, con un giorno in cui non si può.
 
 Provato: `ADayIsSetInOneTapTest` (il tocco dal foglio, la settimana dopo, il rifiuto, l'indirizzo di prima, e nel servizio i
 giorni «no» dei piani prima e il tocco che vince, il tocco che torna ai piani, le due settimane),

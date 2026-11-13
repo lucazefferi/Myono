@@ -106,6 +106,12 @@
         <ul class="adapt-compromises" th:unless="${#lists.isEmpty(adapted.compromises())}">
             <li th:each="key : ${adapted.compromises()}" th:text="#{${key}}">A compromise remains: two hard days close together.</li>
         </ul>
+        <!--/* Un giorno con meno tempo della palestra che ci resta (13/11, Luca: «fai solo gli esercizi principali»): la frase già
+             scritta da Java, con l'aspetto dei compromessi, perché nel calendario non cambia niente e non è un perché. Anche
+             quando la settimana non cambia. */-->
+        <ul class="adapt-compromises adapt-advice" th:unless="${#lists.isEmpty(adapted.advice())}">
+            <li th:each="line : ${adapted.advice()}" th:text="${line}">Friday you have half an hour: do only the main lifts.</li>
+        </ul>
 </th:block>
 
 </body>

@@ -2374,7 +2374,18 @@ informativo senza vendor lock-in.
   home, dove si scrive perché e come cambia la settimana; mostra l'anteprima con le due file e le frecce, e «Applica». È la sola
   strada per riorganizzare la settimana [v4.549]: in cima i sette giorni con la spunta, che un tocco cambia per quella settimana
   sola; senza un tocco un giorno è di riposo se è un giorno «no» di un piano in corso. Niente ore: il tempo di un giorno si dice
-  a parole, nella casella.
+  a parole, nella casella, e diventa un consiglio [v4.547]: il lento, la bici o il nuoto di quel giorno restano e diventano brevi,
+  la palestra resta con «fai solo gli esercizi principali, oppure una scheda breve».
+
+> **[v4.547] (2026-11-13)** **Un giorno con meno tempo diventa un consiglio** (Luca: *«Se ti dice venerdì ho mezz'ora, il coach
+> deve dire: in mezz'ora posso metterti solo una corsa breve, o ti consiglio una scheda breve, oppure: le schede che hai in
+> programma sono più lunghe, fai solo gli esercizi principali»*). Detto nella casella di «Riorganizza la settimana»: un lento, una
+> bici o un nuoto più lunghi restano nel loro giorno e diventano brevi, con i km che stanno nei minuti («Venerdì hai mezz'ora: ci sta
+> solo una corsa breve, e diventa quella.»), e «Applica» li scrive; la palestra resta, e sotto i perché l'anteprima dice «La scheda
+> di venerdì dura più di mezz'ora: fai solo gli esercizi principali, i primi della scheda. Oppure una scheda breve.» (con «se la
+> scheda è più lunga» quando la sua durata non si sa). Il lungo, le ripetute e i circuiti lasciano il giorno come prima; i minuti
+> si dicono a parole («Venerdì hai solo mezz'ora, me l'hai detto.», era «30′»). Fino ad allora una seduta più lunga del tempo detto
+> lasciava il suo giorno, o saltava. `docs/DECISIONI.md`, 2026-11-13 (16).
 
 > **[v4.549] (2026-11-13)** **Via gli orari** (Luca: *«Togliamo la gestione degli orari [...] Stile di vita e orari è una copia di
 > riorganizza settimana: non ha più senso di esistere»*). «Stile di vita e orari» (`/orari`), il passo 2 di «Sistema la

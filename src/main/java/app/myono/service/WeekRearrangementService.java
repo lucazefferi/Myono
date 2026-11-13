@@ -587,7 +587,8 @@ public class WeekRearrangementService {
                     && !(request != null && request.asksToMove(row.getId()));
             // I giorni di riposo valgono anche per le sedute scritte a mano (Luca, 02/11: «Ora sembra che le
             // disponibilità in stile di vita e orari non vengano considerate»): con una richiesta - «Riorganizza», «Sistema la
-            // settimana», la chat - una seduta su un giorno di riposo, o più lunga del tempo detto a parole, si sposta anche lei.
+            // settimana», la chat - una seduta su un giorno di riposo, o più lunga del tempo detto a parole, si sposta anche lei; o,
+            // dal 13/11, resta più corta se è un lento, una bici, un nuoto o una palestra (WeekRearranger.Search#keepsItsDay).
             boolean outOfTheHours = request != null && (limits.cannot().contains(session.day())
                     || (session.minutes() != null && limits.minutes().containsKey(session.day())
                             && session.minutes() > limits.minutes().get(session.day())));

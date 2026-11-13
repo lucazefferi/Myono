@@ -117,11 +117,12 @@ class WeekRearrangerTest {
     @Test
     @DisplayName("una seduta da 90′ non va su un giorno da 60′ (i minuti detti a parole; fino al 13/11 anche quelli degli orari)")
     void aSessionGoesWhereItFits() {
-        // Mercoledì non può; la palestra del giovedì dura 90 minuti, e giovedì ne ha 60, venerdì 120.
-        Session gym = new Session(UUID.randomUUID(), SportType.STRENGTH, SessionKind.STRENGTH, THU, null, true, null, 90);
+        // Mercoledì non può; il circuito del giovedì dura 90 minuti, e giovedì ne ha 60, venerdì 120. Fino al 13/11 era una
+        // palestra: dal 13/11 la palestra resta nel suo giorno, con il consiglio degli esercizi principali (sotto).
+        Session circuit = new Session(UUID.randomUUID(), SportType.HYROX, SessionKind.METCON, THU, null, true, null, 90);
         Session run = new Session(UUID.randomUUID(), SportType.RUNNING, SessionKind.EASY_RUN, WED, new BigDecimal("6"),
                 true, null, 45);
-        List<Session> week = List.of(run, gym);
+        List<Session> week = List.of(run, circuit);
 
         Plan plan = WeekRearranger.rearrange(week, List.of(), Habits.none(),
                 new Ask(WED, SUN, Set.of(WED), null, null, Map.of(THU, 60, FRI, 120, SAT, 60, SUN, 60)));
@@ -129,8 +130,31 @@ class WeekRearrangerTest {
         assertThat(plan.found()).isTrue();
         Map<LocalDate, List<Session>> after = after(week, plan);
         assertThat(after.getOrDefault(THU, List.of())).extracting(Session::id)
-                .as("90 minuti non stanno nei 60 di giovedì").doesNotContain(gym.id());
-        assertThat(after.getOrDefault(FRI, List.of())).extracting(Session::id).contains(gym.id());
+                .as("90 minuti non stanno nei 60 di giovedì").doesNotContain(circuit.id());
+        assertThat(after.getOrDefault(FRI, List.of())).extracting(Session::id).contains(circuit.id());
+    }
+
+    @Test
+    @DisplayName("nel suo giorno con meno tempo il lento diventa breve e la palestra resta; il lungo va dove c'è il tempo")
+    void aShortDayKeepsWhatCanBeShorter() {
+        // Luca, 13/11: «Se ti dice venerdì ho mezz'ora, il coach deve dire: in mezz'ora posso metterti solo una corsa breve [...]
+        // le schede che hai in programma sono più lunghe, fai solo gli esercizi principali».
+        Session easy = new Session(UUID.randomUUID(), SportType.RUNNING, SessionKind.EASY_RUN, THU, new BigDecimal("6"),
+                true, null, 40);
+        Session gym = new Session(UUID.randomUUID(), SportType.STRENGTH, SessionKind.STRENGTH, FRI, null, true, null, 60);
+        Session longRun = new Session(UUID.randomUUID(), SportType.RUNNING, SessionKind.LONG_RUN, SAT, new BigDecimal("18"),
+                true, null, 110);
+        List<Session> week = List.of(easy, gym, longRun);
+
+        Plan plan = WeekRearranger.rearrange(week, List.of(), Habits.none(),
+                new Ask(WED, SUN, Set.of(), null, null, Map.of(THU, 30, FRI, 30, SAT, 60)));
+
+        assertThat(plan.changes()).filteredOn(c -> c.session().id().equals(easy.id()))
+                .extracting(c -> c.op() + " " + c.to() + " " + c.km()).as("6 km in 40′ stanno in mezz'ora come 4")
+                .containsExactly("SHORTEN null 4");
+        assertThat(plan.changes()).as("la palestra non si tocca").noneMatch(c -> c.session().id().equals(gym.id()));
+        assertThat(plan.changes()).filteredOn(c -> c.session().id().equals(longRun.id())).extracting(Change::op)
+                .as("il lungo non si accorcia da solo").containsExactly(WeekRearranger.Op.MOVE);
     }
 
     @Test
