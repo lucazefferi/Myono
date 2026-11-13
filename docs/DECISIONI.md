@@ -47432,13 +47432,19 @@ ora c'è una prova che la tiene vera; la seconda è un passo di Luca, sul fornit
   `TesterAgreements.Card.SHARE` con la sua frase.
 - **Nessun inoltro e nessuna risposta automatica dalla casella vecchia**: è la scelta di Luca. Quando la casella è
   chiusa, un messaggio a `info@hybrx.it` di norma torna a chi l'ha scritto come non recapitabile, non si perde in silenzio, e
-  l'indirizzo nuovo è nell'app, in `/privacy` e nel piè di pagina. Resta il caso di chi ha solo una copia
+  l'indirizzo nuovo è scritto nell'informativa e nei termini, che si aprono da `/privacy` e dal piè di pagina, e i
+  collegamenti per scriverci («Chiedi una copia dei dati», «Assistenza») lo usano già. Resta il caso di chi ha solo una copia
   dell'informativa fino alla 1.27 e non apre più l'app: è accettato.
 - **Gli indirizzi nelle prove** (`athlete@hybrx.app`, `hybrx.example.com`) restano: sono dati finti che non legge
   nessuno, e nessuno dei due è una casella.
 
 **Prova.** `ProductNameTest`: nessuna pagina, frase, script, valore della configurazione o stringa del codice contiene
-un indirizzo `@hybrx` (la casella o l'account), fuori dai commenti; rossa con il valore di riserva di prima.
+un indirizzo `@hybrx` (la casella o l'account, anche scritto `&#64;`), fuori dai commenti, e così gli script dell'app
+nativa; rossa con il valore di riserva di prima. Non legge le icone `.svg`, e il filtro dei commenti, comune alle altre
+guardie della classe, può prendere per commento un `/*` dentro una stringa (`"/css/**"`): oggi lì non c'è niente da
+trovare, ed è segnato qui perché non sembri una copertura che non è.
+**Revisione indipendente**: nessun difetto nel codice; corrette due frasi dei documenti (dove si legge l'indirizzo
+nuovo, e cosa fa una variabile `TESTER_*` scritta vuota) e allargata la guardia agli script dell'app nativa.
 `TheTesterMessageTest`: senza `TESTER_INSTAGRAM` l'account è `@myono_app`; rossa prima del cambio.
 
 ## 2026-11-13 (1) — Galassia: uno stile accanto alla tavolozza, con l'anello e «Myono dice» accesi; in tutti e due gli stili via le scintille, il check-up è una tessera e i bottoni hanno il raggio delle tessere

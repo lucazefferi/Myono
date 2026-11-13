@@ -3885,7 +3885,8 @@ tutti i dettagli nel documento pronto da richiamare e implementare quando sarà�
 - il cancello in `OnboardingGate`: finito l'onboarding, finché manca l'accettazione, ogni pagina (anche htmx, con
   `HX-Redirect`) porta lì, e la porta aperta si ricorda in sessione solo dopo;
 - la colonna `users.tester_terms_accepted_at` (V203), i testi `tester.*` in italiano e inglese, i valori dall'ambiente
-  (`TESTER_CONTACT`, `TESTER_INSTAGRAM`, `TESTER_HASHTAG`, `TESTER_ENDS_ON`, `TESTER_SIGNED`: senza valore la riga non c'è);
+  (`TESTER_CONTACT`, `TESTER_INSTAGRAM`, `TESTER_HASHTAG`, `TESTER_SIGNED`; `TESTER_ENDS_ON` non c'è più dal 07/11, e i valori
+  quando la variabile manca sono in `OPERAZIONI.md`, V214);
 - la voce «Account» → «Il test» per rileggerlo; le prove `TheTesterMessageTest` e `OnboardingGateTest`.
 Si cambia quello, non si riscrive da capo. **Se il ramo non è ancora su `main`**, V203 non è mai partita in produzione e si
 può cambiare; se è già su `main`, la tabella sotto è una migrazione nuova e la colonna resta come «tutte accettate».
@@ -4465,7 +4466,7 @@ E fuori da ogni sessione, ferme per una ragione che non è il codice:
 | **13.5** | Tre margini del modello calorico (scan S-080) | **fatto** (25/09), confine alle 04:00 compreso | — |
 | **13.6** | Obiettivo calorico scritto a mano e macro (scan S-078) | **fatto** (25/09) | — |
 | **13.7** | Controllare ogni tanto quanto costa aprire la home (scan S-042) | **promemoria** (23/09): vedi §13.7 | a ogni crescita degli atleti, e quando la soglia va rossa |
-| **13.8** | Un'email a noi quando le chiamate al modello arrivano all'80% (scan S-007) | **da fare** (23/09): vedi §13.8 | l'account del fornitore email e il DNS di `hybrx.it` |
+| **13.8** | Un'email a noi quando le chiamate al modello arrivano all'80% (scan S-007) | **da fare** (23/09): vedi §13.8 | l'account del fornitore email e il DNS di `myono.it` (era `hybrx.it`; la casella di prima si chiude, 12/11) |
 | **13.9** | Chiudere l'accesso pubblico al database (scan S-003) | **rimandato** (23/09): vedi §13.9 | una decisione di Luca |
 | **13.10** | Un secondo controllo delle risposte, fatto dal modello | **fatto** (25/09): vedi §13.10 | — |
 | **13.11** | «L'ho fatta un altro giorno», un giorno già passato | **in sospeso per Davide** (24/09): vedi §13.11 | Davide decide se chiude la seduta |
@@ -4622,12 +4623,12 @@ esattamente il caso in cui l'avviso serve.
    permette l'SMTP in uscita solo dal piano Pro in su (documentazione Railway, *Outbound Networking →
    Email delivery*). Chiamato fuori dalla richiesta dell'atleta, e se fallisce non rompe niente.
 4. **Tre variabili**, impostate dall'operatore: `ALERT_EMAIL_API_KEY` (segreta), `ALERT_EMAIL_FROM`
-   (per esempio `avvisi@hybrx.it`, con il dominio autorizzato dal fornitore - due o tre righe DNS),
+   (per esempio `avvisi@myono.it` - era `avvisi@hybrx.it` fino al 12/11 -, con il dominio autorizzato dal fornitore - due o tre righe DNS),
    `ALERT_EMAIL_TO` (i nostri indirizzi, separati da virgola). Senza le variabili, solo la riga nel log.
 5. **Lo stesso canale servirà ad altri avvisi per noi**: il disco del database quasi pieno (S-008), un
    import che fallisce di continuo, il tetto dei token quando sarà acceso (S-006).
 
-**Cosa serve prima.** L'account sul fornitore e il DNS di `hybrx.it`; il codice si può scrivere e
+**Cosa serve prima.** L'account sul fornitore e il DNS di `myono.it`; il codice si può scrivere e
 pubblicare anche prima, perché senza variabili non spedisce niente.
 
 **Se non si fa.** Il tetto resta un fusibile muto: quando scatta, ce ne accorgiamo da un atleta che

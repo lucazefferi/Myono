@@ -181,13 +181,19 @@ class ProductNameTest {
      * riserva della configurazione li nomina più; i commenti sì, perché raccontano com'era.
      */
     private static final java.util.regex.Pattern OLD_ADDRESS =
-            java.util.regex.Pattern.compile("@hybrx", java.util.regex.Pattern.CASE_INSENSITIVE);
+            java.util.regex.Pattern.compile("(?:@|&#64;|&#x40;)hybrx", java.util.regex.Pattern.CASE_INSENSITIVE);
 
-    /** I file della configurazione: un valore di riserva scritto qui è quello che la produzione mostra, se Railway non ne dà un altro. */
+    /**
+     * Oltre alle pagine: i file della configurazione, perché un valore di riserva scritto qui è quello che la produzione
+     * mostra se Railway non ne dà un altro; e gli script dell'app nativa, che scrivono i testi dei permessi e la pagina
+     * offline (la revisione del 12/11 ha notato che la guardia non li leggeva).
+     */
     private static final List<Path> SETTINGS = List.of(
             Path.of("src/main/resources/application.properties"),
             Path.of("src/main/resources/application-prod.properties"),
-            Path.of("src/main/resources/application-local.properties"));
+            Path.of("src/main/resources/application-local.properties"),
+            Path.of("mobile/scripts/configure.mjs"),
+            Path.of("mobile/scripts/prepare.mjs"));
 
     /** L'indirizzo di prima dove lo si legge, o {@code null}. */
     static String oldAddressIn(String name, String content) {
@@ -222,6 +228,7 @@ class ProductNameTest {
     void theAddressGuardSeesBoth() {
         assertThat(oldAddressIn("a.properties", "app.tester.instagram=${TESTER_INSTAGRAM:@hybrx}")).isNotNull();
         assertThat(oldAddressIn("a.html", "<a href=\"mailto:info@Hybrx.it\">scrivici</a>")).isNotNull();
+        assertThat(oldAddressIn("a.html", "<p>info&#64;hybrx.it</p>")).as("scritto come entità HTML").isNotNull();
         assertThat(oldAddressIn("a.properties", "# era @hybrx fino al 12/11\napp.tester.instagram=${TESTER_INSTAGRAM:@myono_app}"))
                 .isNull();
         assertThat(oldAddressIn("a.html", "<a href=\"mailto:info@myono.it\">scrivici</a>")).isNull();
