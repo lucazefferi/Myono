@@ -3581,7 +3581,7 @@ dentro.
 
 ## 58. I riquadri della home leggono la scheda del giorno, come la chat — *fatto il 13/11*
 
-**Fatto il 13/11** (DECISIONI 2026-11-13 (6)): il blocco «TODAY AND TOMORROW, IN DETAIL» di `ScheduledSessions` è nel prompt di
+**Fatto il 13/11** (DECISIONI 2026-11-13 (8)): il blocco «TODAY AND TOMORROW, IN DETAIL» di `ScheduledSessions` è nel prompt di
 ogni riquadro che consiglia (non sotto l'ultima sessione), le sue istruzioni nell'impronta del prompt, e una scheda modificata o
 una seduta di oggi o di domani cambiata o gli esercizi letti riscrivono i riquadri (`ScheduledSessions.fingerprint`, senza
 query in più sulla Home). Il testo sotto è la
@@ -4360,7 +4360,7 @@ Resta l'ultimo posto dove c'è scritto Hybrx.
 ## 92. La password salvata nell'app nativa: il collegamento fra l'app e il sito — *per Luca (13/11)*
 
 **Chiesto** (Luca, 13/11): *«Sarebbe mettere ricordami e la memorizzazione della password anche per l'app nativa»*. Il
-«ricordami» è fatto: nell'app «Mantieni l'accesso» parte spuntato (DECISIONI 2026-11-13 (5)). La password no, e non dipende
+«ricordami» è fatto: nell'app «Mantieni l'accesso» parte spuntato (DECISIONI 2026-11-13 (7)). La password no, e non dipende
 dalla pagina: il campo è già `autocomplete="current-password"`. iOS propone di salvare e di riempire una password dentro
 un'app solo se l'app e il sito si dichiarano a vicenda; Android lo stesso, per usare quella già salvata in Chrome.
 
