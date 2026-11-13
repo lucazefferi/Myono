@@ -471,8 +471,12 @@ public class WorkoutSession {
         return pauses == null ? null : pauses.intValue();
     }
 
+    /**
+     * I blocchi, in sola lettura: la lista è mappata con {@code orphanRemoval}, e una riga tolta da fuori sarebbe una riga
+     * cancellata al commit. La cambiano solo i metodi di questa classe ({@code AChildListIsReadOnlyOutsideItsEntityTest}).
+     */
     public List<WorkoutBlockLog> getBlocks() {
-        return blocks;
+        return java.util.Collections.unmodifiableList(blocks);
     }
 
     public Instant getStartedAt() {
@@ -491,7 +495,11 @@ public class WorkoutSession {
         return aiSummary;
     }
 
+    /**
+     * Gli esercizi, in sola lettura: la lista è mappata con {@code orphanRemoval}, e una riga tolta da fuori sarebbe una riga
+     * cancellata al commit. La cambiano solo i metodi di questa classe ({@code AChildListIsReadOnlyOutsideItsEntityTest}).
+     */
     public List<WorkoutExerciseLog> getExercises() {
-        return exercises;
+        return java.util.Collections.unmodifiableList(exercises);
     }
 }

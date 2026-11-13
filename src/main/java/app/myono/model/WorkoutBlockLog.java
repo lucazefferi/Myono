@@ -204,7 +204,11 @@ public class WorkoutBlockLog {
         return note;
     }
 
+    /**
+     * Le ripetizioni, in sola lettura: la lista è mappata con {@code orphanRemoval}, e una riga tolta da fuori sarebbe una riga
+     * cancellata al commit. La cambiano solo i metodi di questa classe ({@code AChildListIsReadOnlyOutsideItsEntityTest}).
+     */
     public List<WorkoutBlockRep> getReps() {
-        return reps;
+        return java.util.Collections.unmodifiableList(reps);
     }
 }

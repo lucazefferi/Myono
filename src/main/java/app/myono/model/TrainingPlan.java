@@ -402,15 +402,23 @@ public class TrainingPlan {
         return updatedAt;
     }
 
+    /**
+     * Gli esercizi, in sola lettura: la lista è mappata con {@code orphanRemoval}, e una riga tolta da fuori sarebbe una riga
+     * cancellata al commit. La cambiano solo i metodi di questa classe ({@code AChildListIsReadOnlyOutsideItsEntityTest}).
+     */
     public List<TrainingPlanExercise> getExercises() {
-        return exercises;
+        return java.util.Collections.unmodifiableList(exercises);
     }
 
     public SportType getSport() {
         return sport;
     }
 
+    /**
+     * I blocchi, in sola lettura: la lista è mappata con {@code orphanRemoval}, e una riga tolta da fuori sarebbe una riga
+     * cancellata al commit. La cambiano solo i metodi di questa classe ({@code AChildListIsReadOnlyOutsideItsEntityTest}).
+     */
     public List<TrainingPlanBlock> getBlocks() {
-        return blocks;
+        return java.util.Collections.unmodifiableList(blocks);
     }
 }
