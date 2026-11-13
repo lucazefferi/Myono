@@ -762,6 +762,9 @@ informativo senza vendor lock-in.
 > tester alla versione 2, da rifirmare per tutti** al primo accesso dopo il rilascio, con in cima il perché (il rebranding).
 > Dominio, indirizzi email e nomi interni restano `hybrx` finché il dominio nuovo non c'è. Dove qui sotto si legge «Hybrx»
 > come nome dell'app, oggi è Myono. `docs/DECISIONI.md`, 2026-11-09 (3).
+> **[v4.548] (2026-11-13)** **«Registra un pasto» dal comando rapido**: la casella sale appena sopra la tastiera quando si apre,
+> e a fine stima la vista resta ferma sui numeri, che cambiano sul posto (sostituisce il ritorno alla carta intera della v4.519).
+> `docs/DECISIONI.md`, 2026-11-13 (21).
 > **[v4.519] (2026-11-09)** **Dopo un pasto dalla Home la piega «Registra un pasto» si chiude** appena la stima arriva, e la
 > pagina sale alla carta «Alimentazione» intera, con i numeri nuovi (sostituisce la piega aperta della v4.517; «Dettagli
 > alimentazione» resta com'era). Vale per il pasto scritto e per quello in foto. `docs/DECISIONI.md`, 2026-11-09 (1).

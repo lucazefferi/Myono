@@ -909,6 +909,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-11-08 (8) — «Altro sport»: lo sport che l'app non ha si scrive col suo nome, si programma, si avvia a tempo e il coach lo legge
 - 2026-11-08 (9) — La landing nuova nel codice, unita al rebranding Myono: il telefono con le schermate vere, in italiano e in inglese
 - 2026-11-09 (1) — La carta dell'alimentazione si aggiorna sul posto: dopo un pasto mandato o tolto le pieghe restano aperte e la pagina ferma
+- 2026-11-13 (21) — «Registra un pasto» dal comando rapido: la casella sopra la tastiera, e a fine stima la vista resta ferma sui numeri
 - 2026-11-09 (3) — Da Hybrx a Myono: il nome che si legge, il marchio, le icone, una favicon per tavolozza e l'accordo da rifirmare
 - 2026-11-09 (5) — Il manifest con l'impronta nel nome: l'app installata dal browser prende il nome e le icone nuove
 - 2026-11-09 (7) — «Vedi proposta» al posto della freccia in «Riorganizza la settimana», e il microfono anche sotto la proposta del piano
@@ -43003,7 +43004,8 @@ mandava giù di 1010 punti. Su iPhone, dopo un pasto, la tastiera scendeva e la 
 - per la regola che inquadra quello che si apre, la carta arrivata è una risposta e non un gesto: arrivata in meno di 700 ms da
   «Conferma», un suo elemento che si scopriva la faceva scorrere di 30 punti;
 - mandato il pasto dalla piega della Home, la tastiera si chiude e i numeri tornano in cima, come li mette «Pasto», mentre
-  la stima lavora. **Appena la stima arriva la piega del pasto si chiude e la pagina sale alla carta intera** - «Alimentazione»
+  la stima lavora. **Appena la stima arriva la piega del pasto si chiude e la pagina sale alla carta intera** (superata il
+  13/11: la vista resta ferma sui numeri, 2026-11-13 (21)) - «Alimentazione»
   in testa, i numeri nuovi, i due comandi (`#nutrition`, `scroll-margin-top: 112px`; con «riduci movimento» senza scorrere).
   Luca, la notte stessa, con un video e lo screenshot della carta: *«appena finisce di stimarlo deve chiudersi tutto e
   riportarmi alla schermata come nello screenshot. Invece ora rimane aperto il box per inserire»*; il giorno dopo registra dei
@@ -48497,3 +48499,32 @@ portavano i due collegamenti; un test senza disciplina spostava e toglieva sedut
 cambiata insieme al tipo o alla disciplina si spostava la seduta sbagliata (ora solo un test che resta un test della stessa
 disciplina); e una seduta di gara si poteva togliere (ora mai). «Riorganizza» e lo spostamento di una seduta dalla chat, che non
 passano di qui, sono scritti sopra fra le cose non fatte.
+
+## 2026-11-13 (21) — «Registra un pasto» dal comando rapido: la casella sopra la tastiera, e a fine stima la vista resta ferma sui numeri
+
+Luca, 13/11, con due catture dall'iPhone della piega «Registra un pasto» e la tastiera aperta: *«Ora il comando rapido di
+inserimento pasto apre la foto a dx invece deve aprire la schermata a sx. A fine upload del pasto la pagina si ricarica e fa uno
+scatto con scorrimento della schermata. No!»*. Nella cattura di destra le quattro caselle in cima e la casella del pasto sotto la
+tastiera; in quella di sinistra la casella appena sopra la tastiera.
+
+**Cosa non andava.** «Pasto» della barra delle azioni portava le caselle in cima (`#macro-oggi`) e dava il fuoco alla casella senza
+scorrere (`preventScroll`, 07/11): la tastiera, aprendosi, la copriva. E appena la stima arrivava la pagina saliva alla carta
+intera (09/11: *«riportarmi alla schermata come nello screenshot»*): nel banco 245 punti di scorrimento morbido sopra alla carta
+appena ridisegnata, che dal telefono si leggeva come una pagina che si ricarica e scatta. Nessuna risorsa si ricaricava davvero:
+la carta arriva con HTMX.
+
+**Cosa si fa.**
+- Mentre la tastiera si apre (la vista visibile si accorcia, `visualViewport`), la riga del pasto - la foto, la casella, la
+  freccia - sale appena sopra di lei, e solo se è coperta; le caselle in cima restano quanto ci stanno (`sopraLaTastiera` in
+  `app.js`). Nel banco, con la vista accorciata di 336 punti come la tastiera di un iPhone: la riga finisce a 12 punti dal bordo.
+- Appena la stima arriva la piega si chiude e **la vista resta dov'era**: le caselle nuove tornano al punto delle vecchie, al
+  punto e senza scorrimento (misurato: zero punti). Tolto il margine `#nutrition { scroll-margin-top }`, che serviva solo a
+  quello scorrimento.
+
+**Cosa non si fa.** La tastiera di iPhone non si prova nel banco: la si imita accorciando la finestra. La riga si sistema per un
+secondo e mezzo dopo il tocco: una tastiera che si apre più tardi la lascia a iOS, che di suo porta in vista la casella col
+fuoco. Il ritorno alla carta intera del 09/11 non c'è più: chi lo rivuole, lo chiede.
+
+Provato: `TheMealArrivesAndWaitsInTheOpenTest` (la riga sopra la tastiera, le caselle che tornano al loro punto, nessuno
+scorrimento verso la carta), vista rossa con il codice di prima; nel banco l'invio di «60g orzo, 150g pollo»: i numeri cambiano,
+la piega si chiude, la vista non si muove.
