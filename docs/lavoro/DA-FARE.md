@@ -4407,6 +4407,8 @@ pom.
 - **Il resto della sicurezza, fatto il 13/11** (DECISIONI 2026-11-13 (9)): sei corrette e un rimando rinforzato,
   diciotto segnalazioni false lasciate com'erano, senza eccezioni (Luca: *«Correggi tutte quelle che vale la pena correggere che sono errori»*). Il rapporto è
   a 561.
+- **I record condivisi, fatti il 13/11** (DECISIONI 2026-11-13 (10)): 20 campi in 12 record, quelli in sessione e in
+  cache, copiati (Luca: *«fai solo quelli condivisi»*); gli altri restano com'erano. Il rapporto è a 522.
 - **Da decidere, per Luca: come SpotBugs diventa bloccante** se i falsi restano nel rapporto e lo zero non arriva. Le
   strade: le eccezioni per i falsi rimasti, alla fine dei lotti; o un tetto al numero (`maxAllowedViolations`) che
   ferma solo le segnalazioni nuove.

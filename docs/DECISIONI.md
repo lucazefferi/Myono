@@ -1026,6 +1026,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-11-13 (2) — Spring Boot 4.1.2 e l'immagine di base aggiornata: le quattro CVE critiche di Tomcat che Trivy ha trovato in produzione
 - 2026-11-13 (4) — SpotBugs, la sicurezza: 22 query su 31 diventano una costante, e le liste di id un array; 9 restano costruite, con i dati sempre come segnaposto
 - 2026-11-13 (9) — SpotBugs, il resto della sicurezza: sei corrette e un rimando rinforzato; le altre false, lasciate com'erano
+- 2026-11-13 (10) — SpotBugs, i record condivisi: chi esce dalla richiesta tiene una copia delle sue collezioni
 
 ### Dalla specifica (agosto): le deviazioni e le decisioni di allora
 
@@ -47912,3 +47913,38 @@ Luca, in `docs/lavoro/DA-FARE.md` §91.
 
 **Prova.** Le quattro prove nuove o allargate (`TheLookSurvivesTheNewNameTest`, `TheRememberedDeviceSurvivesTheNewNameTest`,
 `AStaleVisitAnswersByItsRulesTest`, `TheForwardTargetsNameTheirMethodsTest`) viste rosse sul codice di prima.
+
+## 2026-11-13 (10) — SpotBugs, i record condivisi: chi esce dalla richiesta tiene una copia delle sue collezioni
+
+Il terzo lotto di SpotBugs: i record che tengono una collezione ricevuta da fuori, senza copiarla. Erano 390
+segnalazioni. Alla domanda se copiare in tutti, con la verifica, o solo in quelli condivisi, e dopo aver chiesto se era
+corretto farlo, Luca: *«fai solo quelli condivisi»*. Il difetto vero c'è solo lì: un record che esce dalla richiesta che
+lo crea - in sessione, o restituito da una cache - e che tiene la lista di chi l'ha creato, può cambiare sotto a una
+richiesta dopo. Negli altri il record nasce e muore nella stessa richiesta.
+
+**Quali sono, letti dai tipi veri e non dai nomi.** Le radici sono gli attributi di sessione (la proposta della scheda,
+la conversazione del check-up, la scheda in sospeso, la bozza della gara, il biglietto della salute, il giro del
+dolore) e i metodi `@Cacheable` (il riepilogo della Home, la telemetria, la lettura delle parole della palestra); da
+lì, i tipi di ogni campo, ricorsivamente: 37 classi. Di queste, 12 record hanno una collezione esposta, 20 campi in
+tutto.
+
+**Prima di copiare**, un agente ha guardato ogni punto in cui quei record nascono, nel codice e nelle prove: nessuno
+riempie la lista dopo aver creato il record, nessuno modifica una lista presa dal record. Tre cose da tenere:
+`PlanDraft.cards` nullo vuol dire «non ha risposto», e i null di `TelemetrySeries.values` sono i buchi del grafico,
+quindi la copia tiene il null e gli elementi nulli (niente `List.copyOf`); `DashboardSummary` aveva già un costruttore
+compatto, e le copie sono lì.
+
+**Come.** `x == null ? null : Collections.unmodifiableList(new ArrayList<>(x))`, e lo stesso con `LinkedHashSet` e
+`LinkedHashMap`; gli scopi del piano in un `EnumSet`, per tenere l'ordine dell'enum. Scritta nel costruttore e non in
+un metodo di aiuto: con l'aiuto SpotBugs vede la copia ma non sa che è immutabile, e la lettura resta segnalata
+(provato). Non `Collections.unmodifiableList(x)` da solo, che SpotBugs accetta ma è una vista, non una copia: chi ha
+passato la lista potrebbe ancora cambiarla. Un effetto in meglio: dove il campo era un `List.of` o un `Set.of`, un
+`contains(null)` ora risponde falso invece di sollevare un'eccezione.
+
+**Deliberatamente non fatto.** Gli altri record restano com'erano, come i falsi del lotto della sicurezza. E
+`EnumSet.copyOf(request.purposes())` su un insieme vuoto solleverebbe un'eccezione, perché la vista non è un `EnumSet`:
+oggi lo si chiama solo dopo il controllo del vuoto, e il commento nel costruttore lo dice.
+
+**Prova.** `ASharedRecordKeepsItsOwnCollectionsTest`: per ognuno dei 12 record, costruito per riflessione con
+collezioni modificabili, chi le ha passate le cambia e il record no; le sue collezioni non si modificano; un null resta
+null. Rossa su tutti e 12 senza le copie. Il rapporto va da 561 a 522.

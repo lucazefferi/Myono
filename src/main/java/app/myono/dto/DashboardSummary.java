@@ -40,6 +40,13 @@ public record DashboardSummary(
         RecoveryPace pace) {
 
     public DashboardSummary {
+        // Copiate (13/11, SpotBugs EI_EXPOSE_REP): questo record esce dalla richiesta che lo crea - in sessione o in
+        // una cache - e chi gli ha passato una collezione non deve poterla cambiare sotto a chi la legge dopo. Un
+        // null resta null e un elemento null resta, come prima: c'è chi li usa (PlanDraft.cards nullo è «non
+        // risposto», i null di TelemetrySeries sono i buchi del grafico).
+        lastSevenDays = lastSevenDays == null ? null : java.util.Collections.unmodifiableList(new java.util.ArrayList<>(lastSevenDays));
+        recentActivities = recentActivities == null ? null : java.util.Collections.unmodifiableList(new java.util.ArrayList<>(recentActivities));
+        weeklyVolumes = weeklyVolumes == null ? null : java.util.Collections.unmodifiableList(new java.util.ArrayList<>(weeklyVolumes));
         costs = costs == null ? null : List.copyOf(costs);
         pace = pace == null ? RecoveryPace.usual() : pace;
     }
@@ -270,6 +277,15 @@ public record DashboardSummary(
      * @param disciplines one row per sport with something to count, in the order shown
      */
     public record PlannedWeek(List<DisciplineProgress> disciplines, boolean pooled) {
+
+        /** Le collezioni copiate: vedi il commento dentro. */
+        public PlannedWeek {
+            // Copiate (13/11, SpotBugs EI_EXPOSE_REP): questo record esce dalla richiesta che lo crea - in sessione o in
+            // una cache - e chi gli ha passato una collezione non deve poterla cambiare sotto a chi la legge dopo. Un
+            // null resta null e un elemento null resta, come prima: c'è chi li usa (PlanDraft.cards nullo è «non
+            // risposto», i null di TelemetrySeries sono i buchi del grafico).
+            disciplines = disciplines == null ? null : java.util.Collections.unmodifiableList(new java.util.ArrayList<>(disciplines));
+        }
 
         /** The week of the athlete's targets: the mean of the per-discipline ratios. */
         public PlannedWeek(List<DisciplineProgress> disciplines) {
@@ -739,6 +755,15 @@ public record DashboardSummary(
      */
     public record DayPoint(LocalDate day, double percentOfMax, List<DayEntry> entries) {
 
+        /** Le collezioni copiate: vedi il commento dentro. */
+        public DayPoint {
+            // Copiate (13/11, SpotBugs EI_EXPOSE_REP): questo record esce dalla richiesta che lo crea - in sessione o in
+            // una cache - e chi gli ha passato una collezione non deve poterla cambiare sotto a chi la legge dopo. Un
+            // null resta null e un elemento null resta, come prima: c'è chi li usa (PlanDraft.cards nullo è «non
+            // risposto», i null di TelemetrySeries sono i buchi del grafico).
+            entries = entries == null ? null : java.util.Collections.unmodifiableList(new java.util.ArrayList<>(entries));
+        }
+
         /** Nothing trained. Said by the layout, and by the word "rest" beside it. */
         public boolean isRest() {
             return entries.isEmpty();
@@ -854,6 +879,15 @@ public record DashboardSummary(
      */
     public record WeeklyVolumePoint(
             String weekLabel, double distanceKm, int sessions, List<DisciplineBar> disciplines) {
+
+        /** Le collezioni copiate: vedi il commento dentro. */
+        public WeeklyVolumePoint {
+            // Copiate (13/11, SpotBugs EI_EXPOSE_REP): questo record esce dalla richiesta che lo crea - in sessione o in
+            // una cache - e chi gli ha passato una collezione non deve poterla cambiare sotto a chi la legge dopo. Un
+            // null resta null e un elemento null resta, come prima: c'è chi li usa (PlanDraft.cards nullo è «non
+            // risposto», i null di TelemetrySeries sono i buchi del grafico).
+            disciplines = disciplines == null ? null : java.util.Collections.unmodifiableList(new java.util.ArrayList<>(disciplines));
+        }
 
         /** Whether this week carries the athlete's disciplines, which is what the legend is made of. */
         public boolean isSplitByDiscipline() {
