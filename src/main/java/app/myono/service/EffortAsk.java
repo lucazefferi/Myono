@@ -75,9 +75,6 @@ public class EffortAsk {
             return Optional.empty();
         }
         AthleteNow now = clock.now(userId);
-        if (now == null) {
-            return Optional.empty();
-        }
         return efforts.unrated(userId, activityId, now.moment().toInstant().minus(WINDOW))
                 .map(one -> cardOf(userId, one, now, locale));
     }

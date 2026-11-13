@@ -145,7 +145,7 @@ class TheSecondCheckStopsWhatTheRulesMissTest {
 
         new ChatService(coach, conversations, messages, mock(MemoryService.class), prompt,
                 renderer, budget, users, nutrition,
-                mock(DashboardService.class), mock(BodyComposition.class), ids,
+                AnEmptyHome.dashboard(), mock(BodyComposition.class), ids,
                 language, policy, mock(DailyEnergyService.class),
                 clock, weights, mock(HealthSleepService.class), mock(HealthStepsService.class),
                 mock(DailyCheckInService.class), mock(CoachActionTurns.class),

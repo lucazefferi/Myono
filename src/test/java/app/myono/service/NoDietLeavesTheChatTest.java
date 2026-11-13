@@ -59,7 +59,7 @@ class NoDietLeavesTheChatTest {
         when(renderer.toSafeHtml(anyString())).thenAnswer(invocation -> invocation.getArgument(0));
         return new ChatService(coach, conversations, messages, mock(MemoryService.class),
                 mock(CoachPrompt.class), renderer, budget, mock(UserService.class),
-                mock(NutritionService.class), mock(DashboardService.class),
+                mock(NutritionService.class), AnEmptyHome.dashboard(),
                 mock(BodyComposition.class), ids, mock(AthleteLanguage.class),
                 new CoachTopicPolicy(), mock(DailyEnergyService.class), mock(AthleteClock.class),
                 mock(WeightLogService.class), mock(HealthSleepService.class),

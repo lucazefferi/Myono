@@ -255,8 +255,7 @@ public class MorningCheck {
         // con «Mai» la seduta chiave non va accanto a un'attività uguale, con «Quando approvo io» quel giorno è una scelta a
         // parte, «Sì, di fila».
         UserService.WeekPreferences stated = rearrangement.preferencesOf(userId);
-        PlanReconciliation.Alike alike = stated == null ? PlanReconciliation.Alike.FREE
-                : stated.asksForAlike() ? PlanReconciliation.Alike.ASKS
+        PlanReconciliation.Alike alike = stated.asksForAlike() ? PlanReconciliation.Alike.ASKS
                 : stated.neverAlikeBackToBack() ? PlanReconciliation.Alike.APART : PlanReconciliation.Alike.FREE;
         List<PlanReconciliation.Solution> solutions = PlanReconciliation.solutions(key, after, week.minutes(),
                 facts.today().plusDays(1), monday.plusDays(6), true, calendar.canReplan(userId, planId, monday),

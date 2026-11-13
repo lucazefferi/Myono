@@ -39,7 +39,7 @@ class ALongDictatedQuestionFitsTest {
         return new ChatService(mock(CoachClient.class), conversations, mock(ChatMessageRepository.class),
                 mock(MemoryService.class), mock(CoachPrompt.class), mock(CoachReplyRenderer.class),
                 mock(AiBudgetGuard.class), mock(UserService.class), mock(NutritionService.class),
-                mock(DashboardService.class), mock(BodyComposition.class), ids, mock(AthleteLanguage.class),
+                AnEmptyHome.dashboard(), mock(BodyComposition.class), ids, mock(AthleteLanguage.class),
                 new CoachTopicPolicy(), mock(DailyEnergyService.class), mock(AthleteClock.class),
                 mock(WeightLogService.class), mock(HealthSleepService.class), mock(HealthStepsService.class),
                 mock(DailyCheckInService.class), mock(CoachActionTurns.class), mock(SelfReportNotes.class),

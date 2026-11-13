@@ -53,17 +53,18 @@ public class ManualActivityService {
      * request this application did not draw. Erano quattro - corsa, camminata, palestra, altro - e un atleta che
      * aveva dichiarato il nuoto non poteva segnare una nuotata (03/10: <i>«aggiungi le discipline»</i>).
      */
-    private static final Set<SportType> OFFERED = offered();
+    private static final Set<SportType> OFFERED = java.util.Collections.unmodifiableSet(offered());
 
     /** Le discipline del foglio, anche per il coach che propone un allenamento scritto in chat ({@code CoachGestures}). */
     public static Set<SportType> recordable() {
         return OFFERED;
     }
 
+    /** Modificabile: la vista che non si cambia la fa chi lo mette nel campo, dove SpotBugs la vede (13/11). */
     private static Set<SportType> offered() {
         Set<SportType> all = java.util.EnumSet.copyOf(SportType.declarable());
         all.add(SportType.OTHER);
-        return java.util.Collections.unmodifiableSet(all);
+        return all;
     }
 
     /** Bounds a session may plausibly fall inside; past them it is a typo, not a workout. */

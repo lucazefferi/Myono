@@ -254,14 +254,14 @@ public class GymBuilder {
 
     private GymBuilderPage.Facts facts(UUID userId, LocalDate today, List<String> windows) {
         AthleteProfile profile = users.getProfile(userId);
-        Integer age = profile == null || profile.birthDate() == null ? null
+        Integer age = profile.birthDate() == null ? null
                 : Period.between(profile.birthDate(), today).getYears();
         List<SportType> others = users.getDisciplines(userId).stream()
                 .map(AthleteDiscipline::sport)
                 .filter(sport -> sport != SportType.STRENGTH)
                 .distinct().toList();
         boolean filled = windows.stream().anyMatch(window -> window != null);
-        return new GymBuilderPage.Facts(age, profile == null ? null : profile.weightKg(),
+        return new GymBuilderPage.Facts(age, profile.weightKg(),
                 users.getGoals(userId).size(), filled, others, history.openInjuries(userId).size(),
                 plans.gym(userId).size());
     }

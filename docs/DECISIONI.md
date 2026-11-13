@@ -1032,6 +1032,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-11-13 (13) — SpotBugs, le entità: le liste figlie si leggono da fuori, ma le cambia solo l'entità
 - 2026-11-13 (14) — SpotBugs, i moduli, le foto e gli embedding: analizzati uno per uno, nessuno da correggere
 - 2026-11-13 (15) — SpotBugs, lo stile: 25 corrette, fra cui un NullPointerException negli obiettivi dell'alimentazione; 25 lasciate, con il perché
+- 2026-11-13 (16) — SpotBugs, le ultime 13 da correggere: le query aprono lo statement con JdbcTemplate, e cinque controlli del null inutili tolti
 
 ### Dalla specifica (agosto): le deviazioni e le decisioni di allora
 
@@ -48155,3 +48156,32 @@ null resta null. `NutritionTargetsTest.aHalfTargetWithoutAWeightKeepsWhatWasType
 
 **Deliberatamente non fatto.** Nessuna eccezione nel filtro: il rapporto va da 453 a 428 e resta lì fino alla
 decisione di Luca su come SpotBugs diventa bloccante.
+
+## 2026-11-13 (16) — SpotBugs, le ultime 13 da correggere: le query aprono lo statement con JdbcTemplate, e cinque controlli del null inutili tolti
+
+Il primo lotto del piano per arrivare a zero e rendere SpotBugs bloccante, proposto da Claude e approvato da Luca: *«fallo»*
+per le 13 che si potevano correggere, e per il resto, alla domanda se i moduli e le foto si potessero sistemare, la
+risposta nel lotto che segue. Un lotto alla volta, fino al merge (Luca: *«finisci prima uno e poi fai l'altro»*).
+
+**Sette query** (`ActivityLapRepository.withLaps` e `findAll`, `ActivityQueryRepository.runningForms`,
+`ActivitySourceRepository.unobserved`, `LabRepository.append` e `insertValues`, `ExerciseCatalogLoader.write`) aprivano
+lo statement da sé, in un `PreparedStatementCreator`: se un `set` dopo `prepareStatement` falliva, lo statement restava
+aperto fino a quando la connessione tornava al pool. Ora il testo va a JdbcTemplate e i parametri in un
+`PreparedStatementSetter`, e lo statement lo apre e lo chiude JdbcTemplate; la connessione per gli array è quella dello
+statement, cioè la stessa della transazione. Il testo SQL non cambia. La regola è scritta in `repository/CLAUDE.md`.
+
+**Cinque controlli del null** su valori che non possono esserlo: il riepilogo della Home in `ChatService.ask`
+(`DashboardService.summaryFor` ne costruisce sempre uno), l'ora dell'atleta in `EffortAsk` (`AthleteClock.now`), il
+profilo in `GymBuilder`, le risposte del questionario in `GymPlanFromCatalog` e le preferenze della settimana in
+`MorningCheck` (`UserService`: l'account non c'è, ed è un'eccezione prima). Il 13/11 (15) li avevamo lasciati perché le
+prove con i mock contavano su di loro: ora le tre prove che lo facevano (`TheGymBuilderTest`, `TheMorningCheckTest`,
+`TheSecondCheckStopsWhatTheRulesMissTest`) danno al mock quello che dà il servizio vero, un profilo vuoto, nessuna
+preferenza, un riepilogo vuoto, e provano lo stesso caso di prima. La revisione indipendente ha visto che non bastava:
+altre prove della chat costruivano il servizio con un riepilogo nullo, e la loro risposta finiva nel `catch` restando
+verde sulla strada dell'errore (nel registro della suite, sette «Coach reply failed» contro zero prima). Le dodici
+prove della chat prendono ora il riepilogo da `AnEmptyHome`, e i «Coach reply failed» sono di nuovo zero.
+
+**L'elenco delle discipline** di `ManualActivityService` era già non modificabile, ma lo diventava in un metodo e
+SpotBugs non lo vedeva: ora la vista è nel campo.
+
+Il rapporto va da 428 a 415.

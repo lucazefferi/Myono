@@ -174,7 +174,7 @@ public class GymPlanFromCatalog {
                 break;
             }
         }
-        return new GymWordsReader.Words(brief.preferences(), intake == null ? null : intake.limitations(), injuries);
+        return new GymWordsReader.Words(brief.preferences(), intake.limitations(), injuries);
     }
 
     /**

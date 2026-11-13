@@ -115,7 +115,7 @@ class APhotoAloneIsNotReadForNotesTest {
         when(prompt.recentTraining(any(), any(), any(), any())).thenReturn("");
         return new ChatService(coach, conversations, messages, mock(MemoryService.class), prompt,
                 mock(CoachReplyRenderer.class), budget, users, nutrition,
-                mock(DashboardService.class), mock(BodyComposition.class), ids,
+                AnEmptyHome.dashboard(), mock(BodyComposition.class), ids,
                 language, new CoachTopicPolicy(), mock(DailyEnergyService.class),
                 clock, weights, mock(HealthSleepService.class), mock(HealthStepsService.class),
                 mock(DailyCheckInService.class), mock(CoachActionTurns.class),

@@ -63,6 +63,8 @@ class TheMorningCheckTest {
     @BeforeEach
     void setUp() {
         when(dashboard.summaryFor(ATHLETE)).thenReturn(summary);
+        // Le preferenze ci sono sempre, come in UserService: qui nessuna, cioè due attività uguali di fila vanno bene.
+        when(rearrangement.preferencesOf(ATHLETE)).thenReturn(new UserService.WeekPreferences(null, null, false));
         when(summary.readiness()).thenReturn(42);
         when(summary.condition()).thenReturn(new ConditionToday(List.of(ConditionToday.Reason.SLEEP_UNDER_6,
                 ConditionToday.Reason.FATIGUE_4), Set.of(ConditionToday.Source.STEPS)));

@@ -177,7 +177,7 @@ class TheAnswerSaysWhatItLookedAtTest {
         when(renderer.toSafeHtml(any())).thenAnswer(call -> call.getArgument(0));
         DashboardSummary summary = mock(DashboardSummary.class);
         when(summary.recentActivities()).thenReturn(List.of(runOn(TODAY.minusDays(1)), runOn(TODAY.minusDays(6))));
-        DashboardService dashboard = mock(DashboardService.class);
+        DashboardService dashboard = AnEmptyHome.dashboard();
         when(dashboard.summaryFor(athlete)).thenReturn(summary);
         ReloadableResourceBundleMessageSource bundle = new ReloadableResourceBundleMessageSource();
         bundle.setBasename("file:" + Path.of("src/main/resources/messages").toString().replace('\\', '/'));

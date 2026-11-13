@@ -69,7 +69,9 @@ solo, `= ANY(CAST(? AS uuid[]))` con `SqlArrays.uuids`, mai un `?` incollato per
 istruzioni intere scelte da un `if`. Unendo un text block con una costante gli spazi si mettono a mano
 (`+ " " + X + " " +`): il text block toglie quello in fondo alla riga. Una query che deve restare costruita (un elenco
 di tabelle, un modello usato per più costanti) ha un'eccezione sua in `spotbugs-exclude.xml`, con il motivo e l'ok di
-Luca.
+Luca. **E lo statement lo apre JdbcTemplate** (13/11): un array che non è di testo (`numeric[]`, `boolean[]`) si passa con
+`jdbc.query/update(SQL, statement -> {...})` e `statement.getConnection().createArrayOf(...)`, non con un
+`connection -> connection.prepareStatement(...)`, che lascia lo statement aperto se un `set` fallisce.
 
 **Il conto di un `batchUpdate` qui non conta niente.** Con `reWriteBatchedInserts=true`
 (`application.properties`) il driver fonde un lotto di `INSERT` in istruzioni da più righe e risponde

@@ -57,7 +57,7 @@ class HowIsItGoingFromTheHomeTest {
         when(ids.newId()).thenAnswer(invocation -> UUID.randomUUID());
         return new ChatService(coach, conversations, messages, mock(MemoryService.class), mock(CoachPrompt.class),
                 mock(CoachReplyRenderer.class), mock(AiBudgetGuard.class), mock(UserService.class),
-                mock(NutritionService.class), mock(DashboardService.class), mock(BodyComposition.class), ids, language,
+                mock(NutritionService.class), AnEmptyHome.dashboard(), mock(BodyComposition.class), ids, language,
                 mock(CoachTopicPolicy.class), mock(DailyEnergyService.class), mock(AthleteClock.class),
                 mock(WeightLogService.class), mock(HealthSleepService.class), mock(HealthStepsService.class),
                 mock(DailyCheckInService.class), turns, mock(SelfReportNotes.class), mock(AthleteEventService.class),

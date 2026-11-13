@@ -118,13 +118,11 @@ public class LabRepository {
         if (!mine) {
             return false;
         }
-        jdbc.update(con -> {
-            var statement = con.prepareStatement(
-                    "DELETE FROM lab_values WHERE user_id = ? AND report_id = ? AND analyte = ANY(?::varchar[])");
+        jdbc.update("DELETE FROM lab_values WHERE user_id = ? AND report_id = ? AND analyte = ANY(?::varchar[])", statement -> {
+            var con = statement.getConnection();
             statement.setObject(1, userId);
             statement.setObject(2, reportId);
             statement.setArray(3, con.createArrayOf("varchar", lines.stream().map(LabLine::key).toArray()));
-            return statement;
         });
         insertValues(reportId, userId, ids, lines);
         return true;
@@ -132,15 +130,15 @@ public class LabRepository {
 
     /** I valori di una voce, in un'istruzione sola con gli array. */
     private void insertValues(UUID reportId, UUID userId, List<UUID> ids, List<LabLine> lines) {
-        jdbc.update(con -> {
-            var statement = con.prepareStatement("""
+        jdbc.update("""
                     INSERT INTO lab_values (id, report_id, user_id, analyte, name, value, unit, ref_low, ref_high,
                                             qualifier)
                     SELECT v.id, ?, ?, v.analyte, v.name, v.value, v.unit, v.ref_low, v.ref_high, v.qualifier
                       FROM unnest(?::uuid[], ?::varchar[], ?::varchar[], ?::numeric[], ?::varchar[], ?::numeric[],
                                   ?::numeric[], ?::varchar[])
                            AS v(id, analyte, name, value, unit, ref_low, ref_high, qualifier)
-                    """);
+                    """, statement -> {
+            var con = statement.getConnection();
             statement.setObject(1, reportId);
             statement.setObject(2, userId);
             statement.setArray(3, con.createArrayOf("uuid", ids.toArray()));
@@ -151,7 +149,6 @@ public class LabRepository {
             statement.setArray(8, con.createArrayOf("numeric", lines.stream().map(LabLine::refLow).toArray()));
             statement.setArray(9, con.createArrayOf("numeric", lines.stream().map(LabLine::refHigh).toArray()));
             statement.setArray(10, con.createArrayOf("varchar", lines.stream().map(LabLine::qualifier).toArray()));
-            return statement;
         });
     }
 
