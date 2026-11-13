@@ -19,17 +19,18 @@ import app.myono.model.PlannedStatus;
 import app.myono.model.SportType;
 
 /**
- * «Non hai fatto questo allenamento» è la prima carta della Home (13/11).
+ * «Non hai fatto questo allenamento» sta subito sotto «Oggi», prima di «In programma» e della carta del risultato (13/11).
  *
  * <p>Luca, con la cattura della carta in fondo a «Piano di allenamento» e della carta «Risultato» del test di forza sopra:
  * <i>«Questo messaggio deve stare in alto in home prima della card così se utente inserisce di non averlo fatto sparisce la
- * card dei risultati»</i>. Prima la domanda, poi le carte che la sua risposta cambia; che la risposta tolga la carta lo prova
+ * card dei risultati»</i>, e viste le catture con la carta sopra «Oggi»: <i>«sotto la scheda home»</i>. Prima la domanda, poi
+ * le carte che la sua risposta cambia; che la risposta tolga la carta lo prova
  * {@code ATestAsksForItsResultTest.aCalledOffTestAsksNothing}.
  */
-class TheSkipBoxComesFirstTest {
+class TheSkipBoxSitsUnderTodayTest {
 
     @Test
-    @DisplayName("la domanda sulla seduta saltata viene prima di «Oggi» e della carta del risultato")
+    @DisplayName("la domanda sulla seduta saltata sta dopo «Oggi», prima di «In programma» e della carta del risultato")
     void theQuestionComesFirst() throws Exception {
         HomePages home = new HomePages();
         when(home.planned.missed(any())).thenReturn(List.of(new PlannedSessionView(UUID.randomUUID(), SportType.STRENGTH,
@@ -41,7 +42,11 @@ class TheSkipBoxComesFirstTest {
 
         int question = page.indexOf("class=\"card skip-box\"");
         assertThat(question).as("la domanda c'è").isPositive();
-        assertThat(page.indexOf("id=\"sezione-oggi\"")).as("«Oggi» viene dopo").isGreaterThan(question);
+        String today = TemplatePages.element(page, "id=\"sezione-oggi\"");
+        assertThat(today).as("non dentro «Oggi»").doesNotContain("skip-box");
+        assertThat(page.indexOf(today) + today.length()).as("«Oggi» viene prima").isLessThan(question);
+        int comingUp = page.indexOf("id=\"in-programma\"");
+        assertThat(comingUp < 0 || comingUp > question).as("«In programma» viene dopo").isTrue();
         int result = page.indexOf("result-card test-card");
         assertThat(result).as("la carta del risultato c'è").isPositive().isGreaterThan(question);
         assertThat(TemplatePages.element(page, "id=\"sezione-programma\"")).as("e non sta più in «Piano di allenamento»")

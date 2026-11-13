@@ -541,7 +541,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-11-07 (9) — La condizione nuova: 100 a riposo, ogni allenamento toglie quello che è costato, il riposo lo rende al ritmo dell'atleta
 - 2026-11-07 (10) — Ogni coach che consiglia sa chi è l'atleta - età, sesso, taglia, quanto si allena - e lo fa sentire
 - 2026-11-09 (2) — Uno sport sconosciuto carica come la corsa
-- 2026-11-13 (3) — «Non hai fatto questo allenamento» è la prima carta della Home, e un test segnato «non fatto» non chiede più il risultato
+- 2026-11-13 (3) — «Non hai fatto questo allenamento» sotto «Oggi», prima delle carte, e un test segnato «non fatto» non chiede più il risultato
 
 ### Nutrizione, peso, check-up e salute
 
@@ -47739,9 +47739,11 @@ nessun difetto, due commenti rimasti indietro, corretti. La suite intera verde.
 
 ## 2026-11-13 (3) — «Non hai fatto questo allenamento» è la prima carta della Home, e un test segnato «non fatto» non chiede più il risultato
 
+## 2026-11-13 (3) — «Non hai fatto questo allenamento» sotto «Oggi», prima delle carte, e un test segnato «non fatto» non chiede più il risultato
+
 Luca, 13/11, con la cattura della carta «Non hai fatto questo allenamento» (la palestra del 12/11) e della carta «RISULTATO ·
 Test di forza» sopra di lei: *«Questo messaggio deve stare in alto in home prima della card così se utente inserisce di non
-averlo fatto sparisce la card dei risultati»*.
+averlo fatto sparisce la card dei risultati»*. E viste le catture, con la carta in cima sopra «Oggi»: *«sotto la scheda home»*.
 
 **Cosa non andava.** Due cose, e la seconda era il difetto vero.
 
@@ -47752,17 +47754,28 @@ averlo fatto sparisce la card dei risultati»*.
   nessuna ancora da fare, 10/11) la usavano la Home per la carta del test e il coach per chiedere perché, ma non chi decide
   quali risultati chiedere. Detto «non fatto», la carta «Risultato» restava lì fino alla fine dei tre giorni.
 
-**Cosa si fa.** La domanda (`fragments/skip-box :: skipBox`) è la prima carta della Home, prima di «Oggi», dopo gli avvisi e la
-carta degli orari. `waitingFor` toglie i test annullati con la stessa regola, sulle sedute del loro giorno: una lettura di
+**Cosa si fa.** La domanda (`fragments/skip-box :: skipBox`) sta subito sotto la carta «Oggi», prima di «In programma» e della
+carta del risultato. `waitingFor` toglie i test annullati con la stessa regola, sulle sedute del loro giorno: una lettura di
 `planned_sessions` in più, e solo quando fra quelli da chiedere c'è un test. Un test il cui allenamento è arrivato resta,
-anche con una seduta saltata: il test c'è stato. La risposta ridisegna già la pagina intera (`hx-target="body"`), quindi la
-carta se ne va con lei. Lo stesso vale per il coach, che legge da `waitingFor`: un test detto «non fatto» non lo chiede più
-come risultato né come «registra l'attività»; se il perché manca, lo chiede `CoachNudges.calledOff`, come dal 10/11.
+anche con una seduta saltata: il test c'è stato (annullato la mattina in chat e fatto la sera). Quale allenamento è suo lo
+dice `RaceRuns.forRaces`, la regola del foglio del risultato, letta solo per i test che risultano annullati: la prima stesura
+guardava `testsAlreadyRun`, che vede solo i test di oggi non ancora finiti, e un test di ieri fatto lo stesso perdeva la carta
+e la domanda del coach (revisione indipendente). **E «Ho deciso di farlo un altro giorno» porta il test con sé**: la seduta si
+sposta, e la data «Test» del suo giorno la segue (`AthleteEventService.testsFollow`, come dall'agenda e da «Inizia»); senza,
+il test restava sul giorno passato senza una seduta, non risultava annullato, e la carta «Risultato» restava con il coach che
+chiedeva di registrarlo a chi aveva appena detto che lo rifà. La risposta ridisegna già la pagina intera (`hx-target="body"`), quindi la
+carta se ne va con lei. Lo stesso vale per il coach, che legge da `waitingFor`: un test di un giorno passato detto «non fatto»
+non lo chiede più come risultato né come «registra l'attività»; se il perché manca, lo chiede `CoachNudges.calledOff`, come dal
+10/11. La sera del test stesso la domanda viene da `todaysTests`, che non passa da qui: lì un test annullato lo coprono già
+`calledOff` e l'annullamento detto in chat.
 
-**Cosa non si fa.** Una gara non ha una seduta che la annulla: resta com'era, e si toglie dal suo foglio.
+**Cosa non si fa.** Una gara non ha una seduta che la annulla: resta com'era, e si toglie dal suo foglio. Un test senza
+disciplina si annulla con una seduta saltata qualunque del suo giorno: è la regola di `DayPlan.calledOff` per tutti, e ora toglie
+anche la carta del risultato; è raro (un test segnato a mano senza disciplina), e resta così.
 
-Provato: `ATestAsksForItsResultTest.aCalledOffTestAsksNothing` (vista rossa senza il filtro) e `TheSkipBoxComesFirstTest`,
-sulla Home resa (vista rossa con la carta al posto di prima).
+Provato: `ATestAsksForItsResultTest.aCalledOffTestAsksNothing` (vista rossa senza il filtro, e con l'allenamento arrivato senza
+la lettura dei collegati), `EveryPlannedSessionStartsTest.aSessionMovedFromTheHomeTakesItsTest` (vista rossa senza
+`testsFollow`) e `TheSkipBoxSitsUnderTodayTest`, sulla Home resa (vista rossa con la carta al posto di prima).
 
 ## 2026-11-13 (4) — Il buongiorno e la buonanotte a paragrafi, uno per giorno, con una riga vuota in mezzo
 
