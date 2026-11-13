@@ -3,4 +3,38 @@
   Le eccezioni di SpotBugs, come in Fedelix: ognuna con il motivo scritto qui e l'ok di Luca.
 -->
 <FindBugsFilter>
+  <!--
+    EI_EXPOSE_REP2 su un collaboratore iniettato. Un bean Spring (servizio, controller, repository, configurazione,
+    sicurezza) riceve nel costruttore gli altri bean di cui ha bisogno e li tiene in un campo final: è l'iniezione delle
+    dipendenze, non un oggetto di qualcun altro che si conserva per sbaglio.
+    Il 13/11 erano 460 su 1.067, contati uno per uno: il tipo del campo è un nostro servizio, repository o controller, o
+    una classe di Spring, di Jackson (il mapper condiviso) o di JPA (l'EntityManager). Luca, dopo l'analisi («Alla fine
+    devi analizzare se sono davvero falsi, mi sembra strano siano così tanti»): «Sì, solo per quei 460».
+    Come è scritta, perché il filtro non sa fare di meglio: SpotBugs non legge le annotazioni della classe, e sul tipo
+    del campo accetta solo un nome esatto. Quindi: una classe di primo livello di quei pacchetti (le classi interne, dove
+    stanno quasi tutti i record, restano fuori), e un campo che NON è una lista, una mappa, un insieme, una collezione,
+    una data o un array. Provato il 13/11 contro i 460: li prende tutti, e nessun altro.
+    Il limite, scritto perché non sorprenda: un record di primo livello in quei pacchetti che tenesse un nostro oggetto
+    del modello passerebbe anche lui. Il 13/11 non ce n'è nessuno.
+  -->
+  <Match>
+    <Bug pattern="EI_EXPOSE_REP2"/>
+    <Class name="~app\.myono\.(config|controller|repository|security|service)\.[A-Za-z0-9]+"/>
+    <Not>
+      <Or>
+        <Field type="java.util.List"/>
+        <Field type="java.util.Set"/>
+        <Field type="java.util.Map"/>
+        <Field type="java.util.Collection"/>
+        <Field type="java.util.Date"/>
+        <Field type="byte[]"/>
+        <Field type="int[]"/>
+        <Field type="long[]"/>
+        <Field type="float[]"/>
+        <Field type="double[]"/>
+        <Field type="java.lang.String[]"/>
+        <Field type="java.lang.Object[]"/>
+      </Or>
+    </Not>
+  </Match>
 </FindBugsFilter>
