@@ -607,6 +607,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-11-03 (8) — Il check-up si apre con «Come stai oggi?»: una chat in cima al foglio, che legge in Java dolori e cambi di programma
 - 2026-11-03 (18) — Gli alimenti di un pasto, ognuno con calorie e macro
 - 2026-11-13 (11) — Il piano alimentare caricato si elimina: «Elimina il piano» in fondo alla sua carta
+- 2026-11-13 (24) — «Registra un pasto» dal comando rapido: la casella sopra la tastiera, a fine stima la vista ferma sui numeri, e «Analizza foto» spento che si legge
 
 ### Interfaccia e marchio
 
@@ -909,7 +910,6 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-11-08 (8) — «Altro sport»: lo sport che l'app non ha si scrive col suo nome, si programma, si avvia a tempo e il coach lo legge
 - 2026-11-08 (9) — La landing nuova nel codice, unita al rebranding Myono: il telefono con le schermate vere, in italiano e in inglese
 - 2026-11-09 (1) — La carta dell'alimentazione si aggiorna sul posto: dopo un pasto mandato o tolto le pieghe restano aperte e la pagina ferma
-- 2026-11-13 (24) — «Registra un pasto» dal comando rapido: la casella sopra la tastiera, a fine stima la vista ferma sui numeri, e «Analizza foto» spento che si legge
 - 2026-11-09 (3) — Da Hybrx a Myono: il nome che si legge, il marchio, le icone, una favicon per tavolozza e l'accordo da rifirmare
 - 2026-11-09 (5) — Il manifest con l'impronta nel nome: l'app installata dal browser prende il nome e le icone nuove
 - 2026-11-09 (7) — «Vedi proposta» al posto della freccia in «Riorganizza la settimana», e il microfono anche sotto la proposta del piano
@@ -48518,8 +48518,10 @@ la carta arriva con HTMX.
   freccia - sale appena sopra di lei, e solo se è coperta; le caselle in cima restano quanto ci stanno (`sopraLaTastiera` in
   `app.js`). Nel banco, con la vista accorciata di 336 punti come la tastiera di un iPhone: la riga finisce a 12 punti dal bordo.
 - Appena la stima arriva la piega si chiude e **la vista resta dov'era**: le caselle nuove tornano al punto delle vecchie, al
-  punto e senza scorrimento (misurato: zero punti). Tolto il margine `#nutrition { scroll-margin-top }`, che serviva solo a
-  quello scorrimento.
+  punto e senza scorrimento (misurato: zero punti). Il margine di `#nutrition` resta, nel gruppo dei 90 punti: senza script il
+  pasto torna a `/dashboard#nutrition`, e la cima della carta non deve finire sotto la barra.
+- Con il fuoco nella piega del pasto l'ancora `#macro-oggi` non riporta più le caselle in cima (revisione: su Android la tastiera
+  si apre senza un tocco, e la carta del mattino, che arriva dopo, rimetteva la casella sotto la tastiera).
 
 **Cosa non si fa.** La tastiera di iPhone non si prova nel banco: la si imita accorciando la finestra. La riga si sistema per un
 secondo e mezzo dopo il tocco: una tastiera che si apre più tardi la lascia a iOS, che di suo porta in vista la casella col

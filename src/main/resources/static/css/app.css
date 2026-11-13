@@ -5073,6 +5073,7 @@ html { scroll-behavior: smooth; }
 section[id],
 dialog[id],
 #orari-giorni,
+#nutrition,
 details#pasto,
 #macro-oggi,
 #checkin-errore,

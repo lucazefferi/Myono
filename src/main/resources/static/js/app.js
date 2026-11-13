@@ -3792,7 +3792,10 @@ window.myonoDito = (function () {
     if (ancora && !ancora.hasAttribute('data-anchor-wins')) ancora = null;
   }
   function portaAllAncora() {
-    if (ancora && !suo && ancora.getClientRects().length) {
+    // Non con il fuoco nella piega del pasto (13/11, revisione): su Android la tastiera si apre senza un tocco, e una carta
+    // che arriva dopo (quella del mattino) riportava le caselle in cima, con la casella di nuovo sotto la tastiera.
+    var dentroAlPasto = document.activeElement && document.activeElement.closest && document.activeElement.closest('#pasto');
+    if (ancora && !suo && !dentroAlPasto && ancora.getClientRects().length) {
       ancora.scrollIntoView({ block: 'start', behavior: 'instant' });
     }
   }
@@ -9977,7 +9980,7 @@ document.addEventListener('toggle', function (event) {
    * della risposta, prima che entri. Riaperte dopo, la carta entrava piu' corta, il browser spostava la pagina per tenere ferma
    * quella sotto, e alla riapertura la vista scendeva di 700 punti (misurato: un pasto tolto con «Dettagli alimentazione»
    * aperto). Aperte da qui e non da un tocco dentro di loro, la regola che inquadra una piega aperta non le insegue.
-   * Tranne la piega del pasto dopo un pasto riuscito: quella si chiude, e la pagina torna alla carta (qui sopra).
+   * Tranne la piega del pasto dopo un pasto riuscito: quella si chiude, e la vista resta ferma sui numeri (qui sopra).
    */
   function chiave(piega) {
     return piega.id ? '#' + piega.id : (piega.classList.length ? '.' + piega.classList[0] : null);
