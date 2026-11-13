@@ -48459,27 +48459,41 @@ quello a riorganizzazione così vede utente e nel caso modifica»*.
 **Cosa si fa.** Quando la data di un test cambia giorno (`AthleteEventService.change`, la strada del foglio «Correggi la data»
 e della chat):
 - la sua seduta va con lui: la prima da fare della sua disciplina nel giorno di prima, quella che la Home mostrava come il test;
-- nel giorno nuovo le sedute da fare della stessa disciplina si tolgono (`takeTheDay`): il test è la seduta di quel giorno. Un
-  test senza disciplina toglie ogni seduta da fare del giorno, come la Home le nasconde.
+- nel giorno nuovo le sedute da fare della stessa disciplina si tolgono (`takeTheDay`): il test è la seduta di quel giorno.
+  Solo per un test che resta un test della stessa disciplina, e mai una seduta di gara.
 
 Lo stesso quando è la seduta del test a spostarsi e il test la segue (`testsFollow`: trascinamento, «Inizia», «Ho deciso di farlo
-un altro giorno»). Restano le sedute fatte e saltate, che sono storia, e quelle spostate nello stesso gesto: la frase «se non viene
-automaticamente spostata» è questa, una seduta che la riorganizzazione o l'atleta portano altrove nello stesso momento non si
-tocca.
+un altro giorno»). Restano le sedute fatte e saltate, che sono storia, e quelle spostate nello stesso gesto (tutte quelle del
+gesto, `Rearranged.movedIds`): la frase «se non viene automaticamente spostata» è questa, una seduta che l'atleta porta su quel
+giorno nello stesso momento non si tocca.
 
 **In chat** la domanda prima del «sì» lo dice: *«Il test prende il posto della seduta di corsa di sabato 14 novembre, che si toglie
 dal calendario»* (`AthleteEventService.wouldReplace`, la stessa regola dello spostamento). **Sotto ogni «sì» che cambia il
 calendario** - una data segnata, cambiata o tolta, i test sostituiti, una seduta spostata, tolta, aggiunta, alleggerita, riaperta o
-cambiata, un piano messo in pausa, ripreso o chiuso - la risposta porta due collegamenti: «La settimana» (la carta della Home,
+cambiata, la settimana riorganizzata o rimessa com'era, un piano messo in pausa, ripreso o chiuso - la risposta porta due collegamenti: «La settimana» (la carta della Home,
 `/dashboard#sezione-programma`) e «Riorganizza la settimana» (il foglio, lo stesso del bottone della carta). Sono `AppSection`
 (`THIS_WEEK`, `REPLAN`): indirizzi del server, mai del modello. Un «sì» che non tocca il calendario, come il peso, non li porta.
 
-**Cosa non si fa.** Il foglio «Correggi la data» toglie la seduta senza dirlo prima: la conferma della data è quella di sempre, e
-la seduta tolta si vede nella settimana. Se serve una frase anche lì, è un passo dopo. Le sedute già scritte due volte nello stesso
+**Cosa non si fa.** Il foglio «Correggi la data» e il trascinamento tolgono la seduta senza dirlo prima: la conferma della data è
+quella di sempre, e la seduta tolta si vede nella settimana. **«Riorganizza» non passa di qui**: sposta i test con una sua regola
+(`WeekRearrangementService.moveTests`, `WeekRearranger.Ask.fitsTheTest`) che tiene sul giorno del test le sedute della sua
+disciplina, e portarla alla regola nuova vuol dire riscriverla; per ora il lungo accanto al test, da lì, resta (e il modello vede il
+test, 2026-11-13 (13)). Nemmeno una seduta spostata dalla chat (lo strumento delle sedute) porta il suo test o toglie la seduta del
+giorno del test. Un pacchetto di più azioni con un sì («actions_together») non porta i due collegamenti: può non toccare il
+calendario. E un test portato a oggi toglie la corsa di oggi anche se l'atleta l'ha appena fatta e l'attività non è ancora
+arrivata: non esiste lo stato «iniziata». Se serve una frase anche lì, è un passo dopo. Le sedute già scritte due volte nello stesso
 giorno prima di oggi (il sabato del 14/11) non si sistemano da sole: lo fa il prossimo spostamento, e intanto il modello vede il
 test (2026-11-13 (13)).
 
 Provato: `ATestTakesItsDaysPlaceIT` sul database vero (la data spostata porta la sua seduta e toglie la corsa del giorno nuovo, la
-palestra resta; la seduta trascinata porta il test e lo stesso; `wouldReplace` nomina prima la corsa che se ne va), vista rossa
-senza la sostituzione; `CoachActionTurnsTest.aChangeToTheWeekLinksTheWeek` (ogni «sì» al calendario porta i due collegamenti, il
+palestra resta; la seduta trascinata porta il test e lo stesso; una corsa spostata nello stesso gesto resta; un test senza
+disciplina non toglie niente e la seduta di gara resta; `wouldReplace` nomina prima la corsa che se ne va), vista rossa senza la
+sostituzione e senza le correzioni della revisione; `CoachActionTurnsTest.aChangeToTheWeekLinksTheWeek` (ogni «sì» al calendario porta i due collegamenti, il
 peso no), vista rossa senza.
+
+**Revisione indipendente**: cinque difetti, corretti. Il trascinamento teneva solo le sedute che portano un test, e toglieva una
+corsa spostata insieme sul giorno del test (ora tutte quelle del gesto); i «sì» della settimana riorganizzata dalla chat non
+portavano i due collegamenti; un test senza disciplina spostava e toglieva sedute di ogni disciplina (ora niente); con la data
+cambiata insieme al tipo o alla disciplina si spostava la seduta sbagliata (ora solo un test che resta un test della stessa
+disciplina); e una seduta di gara si poteva togliere (ora mai). «Riorganizza» e lo spostamento di una seduta dalla chat, che non
+passano di qui, sono scritti sopra fra le cose non fatte.

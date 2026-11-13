@@ -417,7 +417,8 @@ public class CoachActionTurns {
             case "session_updated" -> new ResolvedAction(
                     message(userId, "chat.action.sessionUpdated"), withTheWeek(AppSection.SCHEDULED));
             // Le sedute spostate, tolte, aggiunte o alleggerite (13/11): «Fatto», e la settimana dove vederle.
-            case "session_moved", "session_cancelled", "session_added", "load_changed" -> new ResolvedAction(
+            case "session_moved", "session_cancelled", "session_added", "load_changed", "week_rearranged", "week_restored"
+                    -> new ResolvedAction(
                     message(userId, "chat.action.applied"), THE_WEEK);
             case "plan_pause" -> new ResolvedAction(message(userId, "chat.action.planPaused"), THE_WEEK);
             case "plan_resume" -> new ResolvedAction(message(userId, "chat.action.planResumed"), THE_WEEK);

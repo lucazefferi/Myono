@@ -353,7 +353,8 @@ class CoachActionTurnsTest {
         when(pending.current(eq(athlete), eq(conversation), any(Instant.class))).thenReturn(Optional.of(
                 new CoachPendingActions.Pending("EVENT_CHANGE", "Spostare il test.", Instant.now())));
         for (String action : List.of("event_created", "event_changed", "session_moved", "session_cancelled", "session_added",
-                "load_changed", "tests_replaced", "session_updated", "session_reopened", "plan_pause")) {
+                "load_changed", "tests_replaced", "session_updated", "session_reopened", "plan_pause", "week_rearranged",
+                "week_restored")) {
             when(operations.confirmPendingChange(any(ToolContext.class)))
                     .thenReturn(Map.of("status", "applied", "action", action));
             assertThat(turns.resolve(athlete, conversation, "Sì").orElseThrow().sections())

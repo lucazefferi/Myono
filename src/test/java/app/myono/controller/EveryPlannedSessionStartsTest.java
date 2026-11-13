@@ -78,7 +78,7 @@ class EveryPlannedSessionStartsTest {
 
         controller.explainSkip(session, "MOVED", null, TODAY.plusDays(1), new RedirectAttributesModelMap());
 
-        verify(events).testsFollow(ATHLETE, List.of(move));
+        verify(events).testsFollow(ATHLETE, List.of(move), List.of(session));
     }
 
     @Test
@@ -91,7 +91,7 @@ class EveryPlannedSessionStartsTest {
         controller.explainSkip(session, "MOVED", null, TODAY.minusDays(5), new RedirectAttributesModelMap());
         controller.explainSkip(session, "UNEXPECTED", null, null, new RedirectAttributesModelMap());
 
-        verify(events, never()).testsFollow(eq(ATHLETE), any());
+        verify(events, never()).testsFollow(eq(ATHLETE), any(), any());
     }
 
     @Test
@@ -106,7 +106,7 @@ class EveryPlannedSessionStartsTest {
 
         assertThat(controller.start(session, "home", new RedirectAttributesModelMap()))
                 .isEqualTo("forward:/plans/" + plan + "/execute");
-        verify(events).testsFollow(ATHLETE, moves);
+        verify(events).testsFollow(ATHLETE, moves, List.of(session));
     }
 
     @Test
@@ -148,6 +148,6 @@ class EveryPlannedSessionStartsTest {
         RedirectAttributesModelMap flash = new RedirectAttributesModelMap();
         assertThat(controller.start(refused, "home", flash)).isEqualTo("redirect:/dashboard");
         assertThat(flash.getFlashAttributes().get("plannedError")).isEqualTo("planned.move.locked");
-        verify(events, never()).testsFollow(eq(ATHLETE), any());
+        verify(events, never()).testsFollow(eq(ATHLETE), any(), any());
     }
 }
