@@ -27,11 +27,12 @@ def pezzi(riga):
     return [p for p in UNA_EMOJI.split(riga) if p]
 
 def misura(riga, font, corpo):
-    return sum(round(corpo * 1.15) if UNA_EMOJI.fullmatch(p) else font.getlength(p) for p in pezzi(riga))
+    return sum(round(corpo * 1.15) if UNA_EMOJI.fullmatch(p) else font.getlength(p.replace('*', '')) for p in pezzi(riga))
 
-# «Myono» nelle scritte va nella sfumatura del marchio, dal magenta al viola al ciano come nel logo e nella copertina
-# (Luca, 13/11: «tutte le scritte Myono nel pov con lo stesso gradiente colorato»).
-MARCHIO = re.compile('(Myono)')
+# Una parola fra asterischi (*Myono*) va nella sfumatura del marchio, dal magenta al viola al ciano come nel logo e nella
+# copertina. Luca il 13/11 l'ha voluta prima su ogni «Myono», poi solo nell'attacco: «lascia solo la prima slide con Myono
+# colorato, le altre lascialo bianco». Per questo la decide il testo, scritta per scritta, e non la parola.
+MARCHIO = re.compile(r'(\*[^*\n]+\*)')
 SFUMATURA = ((255, 0, 159), (156, 102, 207), (57, 205, 254))
 
 def nel_marchio(tela, xy, parola, font):
@@ -114,7 +115,8 @@ def scritta(gruppi, dove):
                     x += round(corpo * 1.15)
                 else:
                     for parte in (t for t in MARCHIO.split(p) if t):
-                        if parte == 'Myono':
+                        if MARCHIO.fullmatch(parte):
+                            parte = parte[1:-1]
                             nel_marchio(testo, (x, y), parte, font)
                         else:
                             d.text((x, y), parte, font=font, fill=(255, 255, 255, 255))
