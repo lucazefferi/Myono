@@ -65,7 +65,7 @@ class TheSessionStartsTodayIT extends DatabaseIntegrationTestBase {
         assertThat(sessionDay(ahead)).isEqualTo(today);
         assertThat(jdbc.queryForObject("SELECT moved_by_hand FROM planned_sessions WHERE id = ?", Boolean.class, ahead))
                 .as("spostata a mano, come dall'agenda").isTrue();
-        events.testsFollow(athlete, start.moved().moves());
+        events.testsFollow(athlete, start.moved().moves(), start.moved().movedIds());
         assertThat(jdbc.queryForObject("SELECT event_on FROM athlete_events WHERE id = ?", LocalDate.class, test))
                 .as("il test segue la sua seduta").isEqualTo(today);
 

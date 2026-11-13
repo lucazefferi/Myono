@@ -699,7 +699,7 @@ public class PlannedSessionController {
             redirect.addFlashAttribute("plannedError", start.moved().errorKey());
             return "redirect:" + back;
         }
-        events.testsFollow(userId, start.moved().moves());
+        events.testsFollow(userId, start.moved().moves(), start.moved().movedIds());
         if (start.planId() != null) {
             // Lo stesso «Esegui» della scheda, con la stessa richiesta (il «da» compreso): una regola sola su dove si va.
             return "forward:/plans/" + start.planId() + "/execute";
@@ -733,7 +733,7 @@ public class PlannedSessionController {
         PlannedSessionService.Rearranged done = planned.moveAll(userId, daysIn(fields));
         // Il test segue la sua seduta (06/11, Davide: «va solo lo spostamento delle icone degli allenamenti che doppiano i test
         // e non quello dei test»): la seduta della sua disciplina è il test, e la data «Test» si sposta con lei.
-        events.testsFollow(userId, done.moves());
+        events.testsFollow(userId, done.moves(), done.movedIds());
         // Le regole che lo spostamento rompe (M2, 01/11): si dicono sotto «Spostata», e le sedute restano dove sono.
         List<String> broken = adaptedWeeks.brokenByHand(userId, done.movedIds());
         if (!broken.isEmpty()) {
@@ -773,7 +773,7 @@ public class PlannedSessionController {
                 ? planned.asMove(userId, sessionId, moveTo) : java.util.Optional.empty();
         boolean saved = planned.explainSkip(userId, sessionId, SkipReason.from(why), note, moveTo);
         if (saved && SkipReason.from(why) == SkipReason.MOVED) {
-            move.ifPresent(one -> events.testsFollow(userId, List.of(one)));
+            move.ifPresent(one -> events.testsFollow(userId, List.of(one), List.of(sessionId)));
             // «Sposta a» rompe una regola (M2): si dice, sulla home, sotto la frase che conferma.
             List<String> broken = adaptedWeeks.brokenByHand(userId, List.of(sessionId));
             if (!broken.isEmpty()) {

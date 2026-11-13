@@ -62,7 +62,7 @@ class TheTestFollowsItsSessionIT extends DatabaseIntegrationTestBase {
         UUID gymTest = test(athlete, from, SportType.STRENGTH);
 
         var done = planned.moveAll(athlete, Map.of(session, to));
-        assertThat(events.testsFollow(athlete, done.moves())).isEqualTo(1);
+        assertThat(events.testsFollow(athlete, done.moves(), done.movedIds())).isEqualTo(1);
         assertThat(dayOf(runTest)).isEqualTo(to);
         assertThat(dayOf(gymTest)).as("un test di un'altra disciplina").isEqualTo(from);
 
@@ -70,7 +70,8 @@ class TheTestFollowsItsSessionIT extends DatabaseIntegrationTestBase {
         UUID first = run(athlete, later);
         run(athlete, later);
         UUID stays = test(athlete, later, SportType.RUNNING);
-        events.testsFollow(athlete, planned.moveAll(athlete, Map.of(first, later.plusDays(1))).moves());
+        var again = planned.moveAll(athlete, Map.of(first, later.plusDays(1)));
+        events.testsFollow(athlete, again.moves(), again.movedIds());
         assertThat(dayOf(stays)).as("l'altra corsa resta, e resta il test").isEqualTo(later);
         jdbc.update("DELETE FROM users WHERE id = ?", athlete);
     }
