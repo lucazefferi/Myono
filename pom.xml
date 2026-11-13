@@ -391,16 +391,14 @@
 
             <!-- Come in Fedelix (13/11): SpotBugs con Find Security Bugs durante verify, alla soglia di default (confidenza media).
                  Le eccezioni stanno in spotbugs-exclude.xml, ognuna con il motivo e l'ok di Luca.
-                 PER ORA SOLO RAPPORTO (failOnError false): sul codice che c'era ha trovato 1.067 segnalazioni (607 dopo
-                 l'eccezione per i falsi allarmi dell'iniezione di Spring), e Luca ha
-                 scelto di chiuderle a lotti prima di farlo bloccare (13/11: «Prima solo rapporto, poi obbligatorio»). Il
-                 giorno che il rapporto è vuoto la riga se ne va, come in Fedelix, e il primo bug nuovo ferma la build. -->
+                 BLOCCANTE dal 13/11: sul codice che c'era ha trovato 1.067 segnalazioni, chiuse a lotti lo stesso giorno
+                 (Luca: «Prima solo rapporto, poi obbligatorio»; DECISIONI 2026-11-13 (3)-(20)). A zero, il primo bug nuovo
+                 ferma la build, in locale con mvn verify e nella CI. -->
             <plugin>
                 <groupId>com.github.spotbugs</groupId>
                 <artifactId>spotbugs-maven-plugin</artifactId>
                 <version>4.10.5.0</version>
                 <configuration>
-                    <failOnError>false</failOnError>
                     <excludeFilterFile>spotbugs-exclude.xml</excludeFilterFile>
                     <plugins>
                         <plugin>

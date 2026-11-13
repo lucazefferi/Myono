@@ -166,8 +166,11 @@ class TheExceptedQueriesGlueNoTextTest {
         List<String> unrecognised = new ArrayList<>();
         while (match.find()) {
             String body = match.group(1);
+            // Le eccezioni sulle query: SQL_INJECTION in ogni sua variante. Non le CRLF_INJECTION_LOGS dei log (13/11), che
+            // sono un'altra famiglia e hanno la loro prova, TheLogsCannotBeSplitTest.
             boolean aboutInjection = body.toUpperCase(java.util.Locale.ROOT).contains("SQL")
-                    || body.contains("SECURITY") || body.contains("INJECTION");
+                    || body.contains("SECURITY")
+                    || (body.contains("INJECTION") && !body.contains("\"CRLF_INJECTION_LOGS\""));
             if (!aboutInjection) {
                 continue;
             }
