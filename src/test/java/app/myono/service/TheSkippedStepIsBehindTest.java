@@ -42,11 +42,8 @@ class TheSkippedStepIsBehindTest {
         when(goals.findFor(any())).thenReturn(List.of());
         MemoryService memory = mock(MemoryService.class);
         when(memory.listAll(any())).thenReturn(List.of());
-        WeekAvailabilityService weeks = mock(WeekAvailabilityService.class);
-        when(weeks.week(any(), any())).thenAnswer(ask -> app.myono.dto.AvailableWeek.neverSet(ask.getArgument(1)));
         OnboardingService onboarding = new OnboardingService(users, disciplines, goals,
-                mock(TrainingHistoryService.class), mock(TrainingPlanService.class), weeks,
-                AthleteClockForTests.rome(), memory,
+                mock(TrainingHistoryService.class), mock(TrainingPlanService.class), memory,
                 mock(app.myono.repository.MacroCycleRepository.class));
         when(users.findById(ATHLETE)).thenReturn(Optional.of(
                 new UserAccount(ATHLETE, "a@example.com", "hash", "Giulia", Instant.now())));

@@ -98,7 +98,7 @@ class TheMorningAdviceIsPaidOnceTest {
                 mock(WeightLogService.class), mock(HealthSleepService.class), mock(HealthStepsService.class),
                 mock(AthleteEventService.class, RETURNS_DEEP_STUBS),
                 new OpenInjuries(mock(HistoryAndRecordsService.class), org.mockito.Mockito.mock(app.myono.repository.PainReportRepository.class)), new CoachTopicPolicy(),
-                mock(ActivityQueryService.class), new LifestyleHours(new app.myono.service.WeekAvailabilityService(mock(app.myono.repository.WeekAvailabilityRepository.class))));
+                mock(ActivityQueryService.class), new DaysOff(new app.myono.service.WeekAvailabilityService(mock(app.myono.repository.WeekAvailabilityRepository.class))));
         when(oneShot.askForAdvice(any(), anyString(), anyString(), anyString(), any()))
                 .thenReturn(GymCoachReply.answered("<p>Colazione con le proteine, oggi.</p>"));
     }

@@ -182,7 +182,7 @@ class ThePlansPagesRenderTest {
                 .as("i giorni in cui non puoi allenarti, di nuovo dal 03/11 (Luca: «rimetti selezione di giorni in cui non puoi"
                         + " allenarti che non vengano messi nel piano»), in italiano")
                 .contains("I giorni in cui non puoi allenarti").contains("name=\"off\" value=\"MONDAY\"").contains(">lun<")
-                .contains("partono dai giorni liberi della tua settimana")
+                .contains("non vanno mai nei giorni che segni qui sopra").doesNotContain("Stile di vita e orari")
                 .as("il passo e la settimana piu' alta solo dove si corre, e lo decide lo script")
                 .contains("data-plan-running")
                 .contains("name=\"gara\" value=\"" + RACE + "\"")
@@ -505,9 +505,8 @@ class ThePlansPagesRenderTest {
     void aNewPlanSaysItAdapts() {
         java.time.LocalDate monday = java.time.LocalDate.of(2026, 11, 2);
         var week = new app.myono.dto.AvailableWeek(monday, java.util.Arrays.stream(java.time.DayOfWeek.values())
-                .map(day -> day == java.time.DayOfWeek.THURSDAY
-                        ? new app.myono.dto.DayAvailability(day, 90, null) : app.myono.dto.DayAvailability.rest(day))
-                .toList(), app.myono.dto.AvailableWeek.neverSet(monday).state(), null);
+                .map(day -> new app.myono.dto.DayAvailability(day, day == java.time.DayOfWeek.THURSDAY, false))
+                .toList(), false);
         java.util.function.Consumer<WebContext> base = model -> {
             model.setVariable("plan", swim());
             model.setVariable("candidates", new PlanBookService.Candidates(List.of(), List.of()));
@@ -524,11 +523,13 @@ class ThePlansPagesRenderTest {
         assertThat(thisWeek).doesNotContain("??").endsWith("</main>");
         String card = TemplatePages.element(thisWeek, "<section class=\"card plan-adapts\"");
         assertThat(card).contains("Ogni settimana si risistema sui tuoi giorni").contains("href=\"/chat\"")
-                .contains("Quando puoi questa settimana, da oggi?")
-                .contains("Vale solo per questa settimana, non per sempre").contains("action=\"/settimana/mostra\"").contains("Sistema da oggi")
-                .as("lunedì e martedì passati: spenti, non collegamenti")
-                .contains("<span class=\"avail-day is-past\"").doesNotContain("giorno=MONDAY")
-                .contains("href=\"/orari?settimana=2026-11-02&amp;giorno=THURSDAY#orari-giorni\"");
+                .contains("I tuoi giorni questa settimana, da oggi")
+                .contains("Vale solo per questa settimana").contains("Sistema da oggi")
+                .as("«Sistema da oggi» porta a «Riorganizza la settimana» (13/11: era «Mostra la settimana» degli orari)")
+                .contains("href=\"/planned?ripianifica=#settimana\"").doesNotContain("/settimana/mostra")
+                .as("lunedì e martedì passati: spenti; i giorni si guardano, senza ore e senza collegamenti")
+                .contains("<span class=\"avail-day is-past\"").contains("<span class=\"avail-day is-set\"")
+                .doesNotContain("/orari").doesNotContain("avail-t").doesNotContain("giorno=");
         assertThat(thisWeek.indexOf("plan-adapts")).as("in cima, sopra il riassunto del piano")
                 .isLessThan(thisWeek.indexOf("plan-summary"));
 
@@ -537,7 +538,7 @@ class ThePlansPagesRenderTest {
             model.setVariable("planAdapts", true);
         });
         assertThat(TemplatePages.element(nextWeek, "<section class=\"card plan-adapts\""))
-                .contains("Ogni settimana si risistema sui tuoi giorni").doesNotContain("Quando puoi, da oggi?");
+                .contains("Ogni settimana si risistema sui tuoi giorni").doesNotContain("da oggi");
 
         String later = render("training/plan", base::accept);
         assertThat(later).as("la carta solo dopo la creazione").doesNotContain("plan-adapts");

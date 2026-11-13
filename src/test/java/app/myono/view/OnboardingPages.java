@@ -63,7 +63,6 @@ public final class OnboardingPages {
     public final GoalTextReader reader = mock(GoalTextReader.class);
     public final GymPlanWriter gym = mock(GymPlanWriter.class);
     public final app.myono.service.TrainingPlanService plans = mock(app.myono.service.TrainingPlanService.class);
-    public final app.myono.service.WeekAvailabilityService weeks = mock(app.myono.service.WeekAvailabilityService.class);
     public final app.myono.service.PlanBookService book = mock(app.myono.service.PlanBookService.class);
     private final MockMvc mvc;
 
@@ -97,13 +96,12 @@ public final class OnboardingPages {
         when(onboarding.isSatisfied(any(), any())).thenAnswer(ask ->
                 satisfied.getOrDefault((OnboardingStep) ask.getArgument(1), false));
         when(reader.isAvailable()).thenReturn(true);
-        when(weeks.week(any(), any())).thenAnswer(ask -> app.myono.dto.AvailableWeek.neverSet(ask.getArgument(1)));
 
         CurrentAthlete athlete = mock(CurrentAthlete.class);
         when(athlete.profile()).thenReturn(Optional.of(profile));
         OnboardingController controller = new OnboardingController(onboarding, users, current,
                 mock(org.springframework.web.servlet.LocaleResolver.class), reader, plans, gym, selfReports,
-                weeks, AthleteClockForTests.rome(), book, validator(), new app.myono.service.WeightGuardrail());
+                book, validator(), new app.myono.service.WeightGuardrail());
 
         FormattingConversionService conversions = new org.springframework.format.support.DefaultFormattingConversionService();
         // Il convertitore di LocaleConfig, lo stesso di ogni modulo dell'applicazione.

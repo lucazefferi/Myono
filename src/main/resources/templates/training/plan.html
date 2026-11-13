@@ -81,8 +81,9 @@
          riadatterà ogni volta alle mie disponibilità, sia scritte in chat che tramite organizzazione», e: «la prima settimana se
          decido di [inserirla] [...] deve sempre aprirmi anche il form di selezione della disponibilità [...] e spiegare che il
          piano smista le attività preventivamente ma ogni volta si riadatterà»; mock B, tutto in una carta). Solo dopo «Crea il
-         piano» (un flash): i giorni di questa settimana solo se il piano parte da questa settimana. Un giorno passato e' spento;
-         gli altri aprono gli orari su quel giorno, e «Sistema da oggi» e' «Mostra la settimana» degli orari. */-->
+         piano» (un flash): i giorni di questa settimana solo se il piano parte da questa settimana, come li dicono i giorni
+         «no» del piano. Un giorno passato e' spento. Dal 13/11 i giorni si guardano e basta, senza le ore, e «Sistema da oggi»
+         porta a «Riorganizza la settimana», dove si toccano: fino ad allora aprivano gli orari su quel giorno. */-->
     <section class="card plan-adapts" th:if="${planAdapts == true}" aria-labelledby="plan-adapts-h">
         <p class="eyebrow" th:text="#{trainingPlan.adapts.eyebrow}">Your plan adapts to you</p>
         <h2 class="plan-adapts-h" id="plan-adapts-h" th:text="#{trainingPlan.adapts.title}">It rearranges itself on your days, every week</h2>
@@ -97,28 +98,19 @@
             <p class="plan-adapts-sub" th:text="#{trainingPlan.adapts.now.title}">When can you, from today?</p>
             <p class="plan-adapts-p" th:text="#{trainingPlan.adapts.now.body}">You started it this week.</p>
             <div class="avail-week">
-                <th:block th:each="d : ${adaptsWeek.days()}"
-                          th:with="date=${adaptsMonday.plusDays(d.day().value - 1)}, name=${d.day().name()}">
-                    <span class="avail-day is-past" th:if="${date.isBefore(adaptsToday)}"
-                          th:classappend="${d.trains()} ? 'is-set'" aria-hidden="true">
-                        <span class="avail-l" th:text="${#strings.toUpperCase(when.formatDate(date, 'EEEEE'))}">L</span>
-                        <span class="avail-n" th:text="${date.dayOfMonth}">2</span>
-                        <span class="avail-box" th:text="${d.trains()} ? '✓' : ''">&#10003;</span>
-                        <span class="avail-t" th:text="${d.trains()} ? ${T(app.myono.dto.DayAvailability).shortLabel(d.minutes())} : '—'">2h</span>
-                    </span>
-                    <a class="avail-day" th:unless="${date.isBefore(adaptsToday)}" th:classappend="${d.trains()} ? 'is-set'"
-                       th:href="@{/orari(settimana=${adaptsMonday},giorno=${name})} + '#orari-giorni'"
-                       th:attr="aria-label=${when.formatDate(date, 'EEEE d')}">
-                        <span class="avail-l" th:text="${#strings.toUpperCase(when.formatDate(date, 'EEEEE'))}">L</span>
-                        <span class="avail-n" th:text="${date.dayOfMonth}">2</span>
-                        <span class="avail-box" aria-hidden="true" th:text="${d.trains()} ? '✓' : ''">&#10003;</span>
-                        <span class="avail-t" th:text="${d.trains()} ? ${T(app.myono.dto.DayAvailability).shortLabel(d.minutes())} : '—'">2h</span>
-                    </a>
-                </th:block>
+                <span th:each="d : ${adaptsWeek.days()}"
+                      th:with="date=${adaptsMonday.plusDays(d.day().value - 1)}"
+                      th:class="${'avail-day' + (d.trains() ? ' is-set' : '') + (date.isBefore(adaptsToday) ? ' is-past' : '')}"
+                      th:attr="aria-label=${when.formatDate(date, 'EEEE d')}">
+                    <span class="avail-l" th:text="${#strings.toUpperCase(when.formatDate(date, 'EEEEE'))}">L</span>
+                    <span class="avail-n" th:text="${date.dayOfMonth}">2</span>
+                    <span class="avail-box" aria-hidden="true" th:text="${d.trains()} ? '✓' : ''">&#10003;</span>
+                </span>
             </div>
-            <form class="plan-adapts-ways" th:action="@{/settimana/mostra}" method="post" data-send-once>
-                <button type="submit" class="btn btn-primary" th:text="#{trainingPlan.adapts.now.go}">Sort it from today</button>
-            </form>
+            <div class="plan-adapts-ways">
+                <a class="btn btn-primary" th:href="@{/planned(ripianifica='')} + '#settimana'"
+                   th:text="#{trainingPlan.adapts.now.go}">Sort it from today</a>
+            </div>
         </div>
     </section>
 

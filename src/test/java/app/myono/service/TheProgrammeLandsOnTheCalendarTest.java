@@ -55,8 +55,6 @@ class TheProgrammeLandsOnTheCalendarTest {
     private final MacroCycleRepository cycles = mock(MacroCycleRepository.class);
     private final PlannedSessionRepository agenda = mock(PlannedSessionRepository.class);
     private final AthleteClock clock = mock(AthleteClock.class);
-    private final app.myono.repository.WeekAvailabilityRepository orari =
-            mock(app.myono.repository.WeekAvailabilityRepository.class);
     private final org.springframework.context.MessageSource words =
             mock(org.springframework.context.MessageSource.class);
 
@@ -86,7 +84,7 @@ class TheProgrammeLandsOnTheCalendarTest {
     private PlanCalendar calendar(boolean on, PlannedSessionService theAgenda) {
         return new PlanCalendar(cycles, new MacroCycleService(cycles, clock, on), agenda, theAgenda,
                 mock(UserDisciplineRepository.class), mock(app.myono.repository.MacroCycleDayRepository.class),
-                mock(TrainingPlanService.class), new WeekAvailabilityService(orari), clock, words, mock(SessionLoads.class), mock(app.myono.repository.UserAccountRepository.class),
+                mock(TrainingPlanService.class), clock, words, mock(SessionLoads.class), mock(app.myono.repository.UserAccountRepository.class),
                 mock(app.myono.repository.MacroCycleCardRepository.class), mock(PlanTests.class));
     }
 
@@ -138,46 +136,32 @@ class TheProgrammeLandsOnTheCalendarTest {
     }
 
     /**
-     * F2 (DA-FARE §49, 31/10): lo scheletro parte dai riposi della settimana tipo degli orari, e non dai giorni detti alla
-     * nascita del piano. Prima la carta degli orari spostava ogni lunedì le stesse sedute che il piano aveva appena scritto.
+     * Dal 13/11 lo scheletro sta sui giorni «no» del piano, e solo su loro (Luca: <i>«le regole sui giorni in cui non mettere
+     * allenamenti li prende dalla fase di creazione allenamenti»</i>). Dal 31/10 (F2, DA-FARE §49) vi si aggiungevano i riposi
+     * della settimana tipo di «Stile di vita e orari»: la settimana tipo non c'è più, e un giorno tolto in «Riorganizza» vale
+     * per la sua settimana sola. Il calendario non legge più i giorni toccati: non ha nemmeno chi glieli dia.
      */
     @Test
-    @DisplayName("con gli orari, lo scheletro sta sui giorni liberi della settimana tipo")
-    void theSkeletonStartsFromTheTypicalWeek() {
-        open();
-        restOn(java.time.DayOfWeek.MONDAY, java.time.DayOfWeek.FRIDAY);
+    @DisplayName("lo scheletro sta fuori dai giorni «no» del piano, in tutte le sue settimane")
+    void theSkeletonKeepsOffThePlansNoDays() {
+        open().setUnavailableDays("FRIDAY,MONDAY");
 
         service().writeTheBlock(ATHLETE, Locale.ITALIAN);
 
-        assertThat(written()).as("nessuna seduta il lunedì o il venerdì, i riposi degli orari").isNotEmpty()
+        assertThat(written()).as("nessuna seduta il lunedì o il venerdì, i giorni «no»").isNotEmpty()
                 .noneMatch(one -> one.getPlannedOn().getDayOfWeek() == java.time.DayOfWeek.MONDAY
                         || one.getPlannedOn().getDayOfWeek() == java.time.DayOfWeek.FRIDAY);
     }
 
     @Test
-    @DisplayName("anche un piano di PlanWriter parte dai riposi della settimana tipo")
-    void theOtherPlansStartFromTheTypicalWeekToo() {
+    @DisplayName("anche un piano di PlanWriter legge i giorni «no» del piano, e nient'altro")
+    void theOtherPlansReadThePlansNoDays() {
         MacroCycle plan = open();
-        restOn(java.time.DayOfWeek.MONDAY, java.time.DayOfWeek.FRIDAY);
+        assertThat(service().specOf(ATHLETE, plan, TODAY, java.util.Set.of()).unavailable()).isEmpty();
 
+        plan.setUnavailableDays("FRIDAY,MONDAY");
         assertThat(service().specOf(ATHLETE, plan, TODAY, java.util.Set.of()).unavailable())
                 .containsExactlyInAnyOrder(java.time.DayOfWeek.MONDAY, java.time.DayOfWeek.FRIDAY);
-    }
-
-    @Test
-    @DisplayName("orari con meno giorni liberi delle sedute del piano: lo scheletro tiene i suoi giorni")
-    void aShortWeekDoesNotShrinkTheSkeleton() {
-        open();
-        // Cinque sedute a settimana e tre giorni liberi: il piano non perde due sedute, la settimana stretta la sistema
-        // il rituale della domenica.
-        restOn(java.time.DayOfWeek.MONDAY, java.time.DayOfWeek.WEDNESDAY, java.time.DayOfWeek.FRIDAY,
-                java.time.DayOfWeek.SUNDAY);
-
-        service().writeTheBlock(ATHLETE, Locale.ITALIAN);
-
-        assertThat(written()).as("i giorni del piano: anche il lunedì, il mercoledì, il venerdì o la domenica")
-                .anyMatch(one -> java.util.Set.of(java.time.DayOfWeek.MONDAY, java.time.DayOfWeek.WEDNESDAY,
-                        java.time.DayOfWeek.FRIDAY, java.time.DayOfWeek.SUNDAY).contains(one.getPlannedOn().getDayOfWeek()));
     }
 
     /**
@@ -208,20 +192,6 @@ class TheProgrammeLandsOnTheCalendarTest {
         assertThat(sessions).filteredOn(one -> one.getNote().contains("[mixedPlan.why."))
                 .isNotEmpty()
                 .allSatisfy(one -> assertThat(one.getNote()).startsWith("[planWorkout."));
-    }
-
-    /** Una settimana degli orari con un'ora ogni giorno, tranne quelli dati. */
-    private void restOn(java.time.DayOfWeek... rest) {
-        java.util.Set<java.time.DayOfWeek> off = java.util.Set.of(rest);
-        List<app.myono.dto.DayAvailability> days = new ArrayList<>();
-        for (java.time.DayOfWeek day : java.time.DayOfWeek.values()) {
-            days.add(off.contains(day) ? app.myono.dto.DayAvailability.rest(day)
-                    : new app.myono.dto.DayAvailability(day, 60,
-                            null));
-        }
-        when(orari.inForce(eq(ATHLETE), any())).thenReturn(Optional.of(
-                new app.myono.repository.WeekAvailabilityRepository.Stored(TODAY.with(java.time.DayOfWeek.MONDAY), true,
-                        days)));
     }
 
     /**
@@ -412,7 +382,7 @@ class TheProgrammeLandsOnTheCalendarTest {
     private PlanCalendar withTests() {
         return new PlanCalendar(cycles, new MacroCycleService(cycles, clock, true), agenda, planned,
                 mock(UserDisciplineRepository.class), mock(app.myono.repository.MacroCycleDayRepository.class),
-                mock(TrainingPlanService.class), new WeekAvailabilityService(orari), clock, words, mock(SessionLoads.class),
+                mock(TrainingPlanService.class), clock, words, mock(SessionLoads.class),
                 mock(app.myono.repository.UserAccountRepository.class),
                 mock(app.myono.repository.MacroCycleCardRepository.class), tests);
     }

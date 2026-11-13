@@ -12,7 +12,6 @@ import java.math.BigDecimal;
 import java.time.DayOfWeek;
 import java.time.LocalDate;
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
@@ -43,7 +42,8 @@ import app.myono.repository.PlannedSessionRepository;
  * <b>Il builder delle schede</b> (04/10, Luca: <i>«Hybrx prima di creare la scheda deve raccogliere più
  * dati; il builder deve permettere di creare o una singola scheda o più schede in base ai giorni selezionati;
  * deve tener conto di stile di vita e orari e del profilo»</i>, e sul mock <i>«calendario sì, regole come
- * oggi»</i>): cosa la pagina mostra della settimana dopo, cosa arriva al modello, e cosa finisce in calendario.
+ * oggi»</i>; dal 13/11 i giorni di riposo al posto degli orari): cosa la pagina mostra della settimana dopo, cosa arriva al
+ * modello, e cosa finisce in calendario.
  */
 class TheGymBuilderTest {
 
@@ -55,13 +55,13 @@ class TheGymBuilderTest {
 
     private final TrainingPlanService plans = mock(TrainingPlanService.class);
     private final PlannedSessionService planned = mock(PlannedSessionService.class);
-    private final LifestyleHours hours = mock(LifestyleHours.class);
+    private final DaysOff daysOff = mock(DaysOff.class);
     private final UserService users = mock(UserService.class);
     private final AthleteClock clock = mock(AthleteClock.class);
     private final GymPlanFromCatalog fromCatalog = mock(GymPlanFromCatalog.class);
     private final AthleteEventService events = mock(AthleteEventService.class);
     private final MemoryService memory = mock(MemoryService.class);
-    private final GymBuilder builder = new GymBuilder(fromCatalog, plans, planned, hours, users,
+    private final GymBuilder builder = new GymBuilder(fromCatalog, plans, planned, daysOff, users,
             mock(HistoryAndRecordsService.class), events, memory, clock, mock(SessionLoads.class));
 
     /** Un profilo c'è sempre, come in {@code UserService.getProfile}: qui senza età e senza peso. */
@@ -91,15 +91,12 @@ class TheGymBuilderTest {
     @Test
     @DisplayName("la pagina propone tante volte quante palestre ci sono già la settimana dopo, o tre")
     void thePageProposesTheTimes() {
-        when(hours.trainingWindows(ATHLETE, MONDAY))
-                .thenReturn(Arrays.asList("19–21", null, null, null, null, null, null));
         when(planned.plannedBetween(ATHLETE, MONDAY, MONDAY.plusDays(6))).thenReturn(List.of(
                 session(SportType.RUNNING, MONDAY.plusDays(1), SessionKind.EASY_RUN, "8"),
                 session(SportType.STRENGTH, MONDAY.plusDays(2), null, null)));
 
         GymBuilderPage page = builder.page(ATHLETE, TODAY, Locale.ITALIAN);
         assertThat(page.times()).as("una palestra già in calendario").isEqualTo(1);
-        assertThat(page.facts().hours()).as("gli orari ci sono: una fascia basta").isTrue();
 
         when(planned.plannedBetween(ATHLETE, MONDAY, MONDAY.plusDays(6))).thenReturn(List.of());
         assertThat(builder.page(ATHLETE, TODAY, Locale.ITALIAN).times()).isEqualTo(GymBuilder.DEFAULT_TIMES);
@@ -108,7 +105,8 @@ class TheGymBuilderTest {
     /**
      * I giorni li sceglie Hybrx dalle volte a settimana (Luca, 14/10: «togli selezione dei giorni e lascia solo quante
      * volte a settimana»), come li sceglieva l'atleta guardando le caselle: liberi dalle altre sedute, mai il giorno
-     * prima delle ripetute o del lungo, distanziati, dove ha scritto che può allenarsi.
+     * prima delle ripetute o del lungo, distanziati, fuori dai suoi giorni di riposo (13/11: fino ad allora dove gli orari
+     * dicevano che può allenarsi).
      */
     @Test
     @DisplayName("i giorni scelti da Myono: liberi, distanziati, mai il giorno prima delle ripetute o del lungo")
@@ -117,16 +115,16 @@ class TheGymBuilderTest {
                 session(SportType.RUNNING, MONDAY.plusDays(1), SessionKind.EASY_RUN, "8"),
                 session(SportType.RUNNING, MONDAY.plusDays(4), SessionKind.QUALITY, "10"),
                 session(SportType.RUNNING, MONDAY.plusDays(6), SessionKind.LONG_RUN, "18"));
-        List<String> anyHour = Arrays.asList(null, null, null, null, null, null, null);
+        java.util.Set<DayOfWeek> anyHour = java.util.Set.of();
 
         assertThat(GymBuilder.chooseDays(3, week, MONDAY, anyHour)).as("liberi e distanziati")
                 .containsExactly(DayOfWeek.MONDAY, DayOfWeek.WEDNESDAY, DayOfWeek.FRIDAY);
         assertThat(GymBuilder.chooseDays(2, week, MONDAY, anyHour))
                 .as("mai il giovedì prima delle ripetute, né il sabato prima del lungo")
                 .doesNotContain(DayOfWeek.THURSDAY, DayOfWeek.SATURDAY);
-        assertThat(GymBuilder.chooseDays(2, List.of(), MONDAY,
-                Arrays.asList(null, "18–20", null, null, "18–20", null, null)))
-                .as("dove ha scritto che può allenarsi").containsExactly(DayOfWeek.TUESDAY, DayOfWeek.FRIDAY);
+        assertThat(GymBuilder.chooseDays(2, List.of(), MONDAY, java.util.EnumSet.of(DayOfWeek.MONDAY, DayOfWeek.WEDNESDAY,
+                DayOfWeek.THURSDAY, DayOfWeek.SATURDAY, DayOfWeek.SUNDAY)))
+                .as("fuori dai giorni di riposo").containsExactly(DayOfWeek.TUESDAY, DayOfWeek.FRIDAY);
         assertThat(GymBuilder.chooseDays(7, week, MONDAY, anyHour)).hasSize(7);
         assertThat(GymBuilder.chooseDays(1, List.of(), MONDAY, anyHour)).containsExactly(DayOfWeek.MONDAY);
     }
@@ -167,16 +165,13 @@ class TheGymBuilderTest {
     void theLongRunIsTheSameForTheWarningAndTheLegs() {
         PlannedSessionView longRun = session(SportType.RUNNING, MONDAY.plusDays(6), null, "16");
         PlannedSessionView before = session(SportType.RUNNING, MONDAY.minusDays(1), null, "18");
-        when(hours.trainingWindows(ATHLETE, MONDAY))
-                .thenReturn(Arrays.asList(null, null, null, null, null, null, null));
         when(planned.plannedBetween(ATHLETE, MONDAY, MONDAY.plusDays(6))).thenReturn(List.of(longRun));
         when(planned.plannedBetween(ATHLETE, MONDAY.minusDays(2), MONDAY.plusDays(8)))
                 .thenReturn(List.of(before, longRun));
         when(users.getDisciplines(ATHLETE)).thenReturn(List.of());
         when(users.getGoals(ATHLETE)).thenReturn(List.of());
 
-        assertThat(GymBuilder.chooseDays(6, List.of(before, longRun), MONDAY,
-                Arrays.asList(null, null, null, null, null, null, null)))
+        assertThat(GymBuilder.chooseDays(6, List.of(before, longRun), MONDAY, java.util.Set.of()))
                 .as("il sabato prima del lungo è l'ultimo che Myono sceglie").doesNotContain(DayOfWeek.SATURDAY);
         assertThat(builder.needs(ATHLETE, TODAY, brief(false, DayOfWeek.SATURDAY)).lightLegsDays())
                 .containsExactly(DayOfWeek.SATURDAY);

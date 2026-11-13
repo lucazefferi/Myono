@@ -101,7 +101,7 @@ class ScheduleFingerprintTest {
                 mock(HealthSleepService.class),
                 mock(HealthStepsService.class),
                 mock(AthleteEventService.class, RETURNS_DEEP_STUBS), new OpenInjuries(mock(HistoryAndRecordsService.class), org.mockito.Mockito.mock(app.myono.repository.PainReportRepository.class)), new CoachTopicPolicy(),
-                mock(ActivityQueryService.class), new LifestyleHours(new app.myono.service.WeekAvailabilityService(mock(app.myono.repository.WeekAvailabilityRepository.class))),
+                mock(ActivityQueryService.class), new DaysOff(new app.myono.service.WeekAvailabilityService(mock(app.myono.repository.WeekAvailabilityRepository.class))),
                 scheduled);
         // Oggi e domani niente: l'impronta di prima, e le prove sotto restano quelle di sempre.
         when(scheduled.fingerprint(any(UUID.class), org.mockito.ArgumentMatchers.anyList())).thenReturn("");
@@ -254,7 +254,7 @@ class ScheduleFingerprintTest {
     @DisplayName("la scheda di oggi cambiata riscrive il consiglio della giornata, non quello dell'ultima sessione")
     void todaysScheduleRewritesTheDay() {
         athleteHas();
-        String hours = digest(new LifestyleHours(new WeekAvailabilityService(org.mockito.Mockito.mock(
+        String hours = digest(new DaysOff(new WeekAvailabilityService(org.mockito.Mockito.mock(
                 app.myono.repository.WeekAvailabilityRepository.class))).fingerprint(UUID.randomUUID(), NOW.today()));
         when(scheduled.fingerprint(org.mockito.ArgumentMatchers.eq(ATHLETE), org.mockito.ArgumentMatchers.anyList()))
                 .thenReturn("2026-08-09:STRENGTH:null:PLANNED:p@2026-08-09T08:00:00Z:0|");
@@ -372,7 +372,7 @@ class ScheduleFingerprintTest {
      * quello che si rispecchia qui e' cosa entra nei fatti, che e' la parte che puo' divergere.
      */
     private String sharedFacts() {
-        return sharedFacts(digest(new LifestyleHours(new WeekAvailabilityService(org.mockito.Mockito.mock(
+        return sharedFacts(digest(new DaysOff(new WeekAvailabilityService(org.mockito.Mockito.mock(
                 app.myono.repository.WeekAvailabilityRepository.class))).fingerprint(java.util.UUID.randomUUID(),
                         NOW.today())), true);
     }

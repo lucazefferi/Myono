@@ -52,7 +52,7 @@ class EveryPlanWriterSeesTheWholePortraitTest {
         assertThat(portrait)
                 .contains("notes.appendTo(text, userId, today, zone)")
                 .contains("injuries.appendTo(text, userId, today)")
-                .contains("hours.appendTo(text, userId, today)")
+                .contains("daysOff.appendTo(text, userId, today)")
                 .contains("events.forThePrompt(userId, today, zone)")
                 .contains("dashboard.summaryFor(userId)")
                 .contains("WeightTrendPrompt.appendTo(text, weights.trendFor(userId))")

@@ -188,7 +188,7 @@ public final class GymPages {
      */
     public static GymBuilderPage builderPage() {
         return new GymBuilderPage(3,
-                new GymBuilderPage.Facts(34, new BigDecimal("78.4"), 2, true, List.of(SportType.RUNNING), 0, 3));
+                new GymBuilderPage.Facts(34, new BigDecimal("78.4"), 2, List.of(SportType.RUNNING), 0, 3));
     }
 
     /** I giorni che Hybrx sceglie per una, due o tre volte in questa settimana di prova. */

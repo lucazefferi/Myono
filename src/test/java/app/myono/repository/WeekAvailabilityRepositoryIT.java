@@ -1,31 +1,28 @@
 package app.myono.repository;
 
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
+import java.sql.Date;
 import java.time.DayOfWeek;
 import java.time.LocalDate;
-import java.util.List;
+import java.util.Map;
 import java.util.UUID;
 
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.jdbc.core.JdbcTemplate;
 
 import app.myono.DatabaseIntegrationTestBase;
 import app.myono.ItUsers;
 import app.myono.RequiresDocker;
-import app.myono.dto.AvailableWeek;
-import app.myono.dto.DayAvailability;
-import app.myono.model.SportType;
 import app.myono.service.WeekAvailabilityService;
 
 /**
- * I sette giorni di «Stile di vita e orari» (V180) su PostgreSQL: la settimana in vigore è l'ultima scritta fino a quel
- * lunedì, un atleta non vede quelle di un altro, e il database rifiuta quello che il server non manderebbe mai.
+ * I giorni di una settimana su PostgreSQL (V227, 13/11): un tocco di «Riorganizza la settimana» vale per la sua settimana sola,
+ * i giorni «no» dei piani in corso valgono per tutte, e un atleta non vede quelli di un altro. Fino al 13/11 qui si provava la
+ * settimana tipo di «Stile di vita e orari», con le ore, copiata in avanti: non c'è più.
  */
 @SpringBootTest
 @RequiresDocker
@@ -37,88 +34,83 @@ class WeekAvailabilityRepositoryIT extends DatabaseIntegrationTestBase {
     @Autowired private WeekAvailabilityRepository repository;
     @Autowired private WeekAvailabilityService service;
 
-    private static List<DayAvailability> eveningsAndRest() {
-        return java.util.Arrays.stream(DayOfWeek.values())
-                .map(day -> day == DayOfWeek.SUNDAY ? DayAvailability.rest(day)
-                        : new DayAvailability(day, 90,
-                                day == DayOfWeek.TUESDAY ? SportType.STRENGTH : null))
-                .toList();
-    }
-
-    /** V201 (04/11): un riposo toccato nel foglio «Riorganizza» ricorda le ore, e il database non le accetta su un giorno con le ore. */
-    @Test
-    @DisplayName("un giorno di riposo ricorda le ore che aveva, e solo un giorno di riposo")
-    void aRestDayKeepsItsHours() {
-        UUID athlete = ItUsers.insert(jdbc, "settimana-ricorda");
-        List<DayAvailability> week = java.util.Arrays.stream(DayOfWeek.values())
-                .map(day -> day == DayOfWeek.MONDAY ? new DayAvailability(day, 120, null).touched(60)
-                        : DayAvailability.rest(day))
-                .toList();
-        repository.save(athlete, MONDAY, week, false);
-
-        DayAvailability monday = repository.inForce(athlete, MONDAY).orElseThrow().days().get(0);
-        assertThat(monday.trains()).isFalse();
-        assertThat(monday.kept()).isEqualTo(120);
-        assertThat(monday.touched(60)).isEqualTo(new DayAvailability(DayOfWeek.MONDAY, 120, null));
-
-        org.assertj.core.api.Assertions.assertThatThrownBy(() -> jdbc.update(
-                "UPDATE athlete_week_days SET minutes = 60, moments = 31, kept_minutes = 120 WHERE user_id = ?", athlete))
-                .isInstanceOf(org.springframework.dao.DataIntegrityViolationException.class);
+    private void aPlan(UUID athlete, String status, String daysOff, LocalDate from, LocalDate to) {
+        jdbc.update("INSERT INTO macro_cycles (id, user_id, race_on, started_on, status, unavailable_days)"
+                + " VALUES (?, ?, ?, ?, ?, ?)", UUID.randomUUID(), athlete, Date.valueOf(to), Date.valueOf(from), status,
+                daysOff);
     }
 
     @Test
-    @DisplayName("la settimana scritta vale per sé e per le settimane dopo, non per quelle prima; un altro atleta non la vede")
-    void theWeekInForceIsTheLastWritten() {
-        UUID athlete = ItUsers.insert(jdbc, "settimana-vigore");
-        UUID other = ItUsers.insert(jdbc, "settimana-altro");
-        repository.save(athlete, MONDAY, eveningsAndRest(), false);
+    @DisplayName("un tocco vale per la sua settimana sola, torna a «decidono i piani» con null, e un altro atleta non lo vede")
+    void aTapIsForItsWeekOnly() {
+        UUID athlete = ItUsers.insert(jdbc, "giorni-tocco");
+        UUID other = ItUsers.insert(jdbc, "giorni-altro");
+        repository.setDay(athlete, MONDAY, DayOfWeek.WEDNESDAY, false);
+        repository.setDay(athlete, MONDAY, DayOfWeek.SUNDAY, true);
 
-        var same = repository.inForce(athlete, MONDAY).orElseThrow();
-        assertThat(same.monday()).isEqualTo(MONDAY);
-        assertThat(same.days()).isEqualTo(eveningsAndRest());
-        assertThat(repository.inForce(athlete, MONDAY.plusWeeks(3))).get()
-                .extracting(WeekAvailabilityRepository.Stored::monday).isEqualTo(MONDAY);
-        assertThat(repository.inForce(athlete, MONDAY.minusWeeks(1))).isEmpty();
-        assertThat(repository.inForce(other, MONDAY)).isEmpty();
+        assertThat(repository.read(athlete, MONDAY)).get().extracting(WeekAvailabilityRepository.Stored::touched)
+                .isEqualTo(Map.of(DayOfWeek.WEDNESDAY, false, DayOfWeek.SUNDAY, true));
+        assertThat(repository.read(athlete, MONDAY.plusWeeks(1))).as("la settimana dopo non lo eredita").isEmpty();
+        assertThat(repository.read(other, MONDAY)).isEmpty();
+
+        repository.setDay(athlete, MONDAY, DayOfWeek.WEDNESDAY, null);
+        assertThat(repository.read(athlete, MONDAY).orElseThrow().touched()).containsOnlyKeys(DayOfWeek.SUNDAY);
     }
 
     @Test
-    @DisplayName("una settimana non confermata vale come copiata; confermarla la fa sua; cambiare un giorno toglie la conferma")
-    void copiedOwnConfirmed() {
-        UUID athlete = ItUsers.insert(jdbc, "settimana-stati");
-        LocalDate today = LocalDate.now().with(DayOfWeek.MONDAY);
-        repository.save(athlete, today, eveningsAndRest(), true);
+    @DisplayName("«Applica» sistema la settimana; un tocco dopo la riapre")
+    void applyConfirmsAndATapReopens() {
+        UUID athlete = ItUsers.insert(jdbc, "giorni-conferma");
+        repository.confirm(athlete, MONDAY);
+        assertThat(repository.read(athlete, MONDAY).orElseThrow().confirmed()).isTrue();
 
-        AvailableWeek next = service.week(athlete, today.plusWeeks(1));
-        assertThat(next.state()).isEqualTo(AvailableWeek.State.COPIED);
-        assertThat(next.copiedFromLastWeek()).isTrue();
-        assertThat(next.days()).isEqualTo(eveningsAndRest());
-
-        assertThat(service.confirm(athlete, today, today.plusWeeks(1))).get()
-                .extracting(AvailableWeek::state).isEqualTo(AvailableWeek.State.CONFIRMED);
-        service.saveDay(athlete, today, today.plusWeeks(1), DayAvailability.rest(DayOfWeek.MONDAY));
-        AvailableWeek changed = service.week(athlete, today.plusWeeks(1));
-        assertThat(changed.state()).isEqualTo(AvailableWeek.State.OWN);
-        assertThat(changed.day(DayOfWeek.MONDAY).trains()).isFalse();
-        assertThat(service.week(athlete, today).day(DayOfWeek.MONDAY).trains())
-                .as("la settimana prima resta com'era").isTrue();
+        repository.setDay(athlete, MONDAY, DayOfWeek.FRIDAY, false);
+        assertThat(repository.read(athlete, MONDAY).orElseThrow().confirmed()).isFalse();
     }
 
     @Test
-    @DisplayName("il database rifiuta minuti fuori scala, un giorno con i minuti senza momenti, un riposo con la disciplina")
-    void theDatabaseRefusesWhatTheServerNeverSends() {
-        UUID athlete = ItUsers.insert(jdbc, "settimana-rifiuti");
-        jdbc.update("INSERT INTO athlete_weeks (user_id, week_start) VALUES (?, ?)", athlete, java.sql.Date.valueOf(MONDAY));
-        String day = "INSERT INTO athlete_week_days (user_id, week_start, weekday, minutes, moments, sport) VALUES (?, ?, 1, ?, ?, ?)";
-        assertThatThrownBy(() -> jdbc.update(day, athlete, java.sql.Date.valueOf(MONDAY), 45, 1, null))
-                .isInstanceOf(DataIntegrityViolationException.class);
-        assertThatThrownBy(() -> jdbc.update(day, athlete, java.sql.Date.valueOf(MONDAY), 95, 1, null))
-                .isInstanceOf(DataIntegrityViolationException.class);
-        assertThatThrownBy(() -> jdbc.update(day, athlete, java.sql.Date.valueOf(MONDAY), 90, 0, null))
-                .isInstanceOf(DataIntegrityViolationException.class);
-        assertThatThrownBy(() -> jdbc.update(day, athlete, java.sql.Date.valueOf(MONDAY), null, 0, "RUNNING"))
-                .isInstanceOf(DataIntegrityViolationException.class);
-        assertThatThrownBy(() -> jdbc.update("INSERT INTO athlete_weeks (user_id, week_start) VALUES (?, ?)", athlete,
-                java.sql.Date.valueOf(MONDAY.plusDays(1)))).isInstanceOf(DataIntegrityViolationException.class);
+    @DisplayName("i giorni «no» dei piani in corso in quella settimana, non di quelli chiusi, finiti prima o che partono dopo")
+    void thePlansDaysOff() {
+        UUID athlete = ItUsers.insert(jdbc, "giorni-piani");
+        aPlan(athlete, "ACTIVE", "SATURDAY,SUNDAY", MONDAY.minusWeeks(2), MONDAY.plusWeeks(4));
+        aPlan(athlete, "ACTIVE", "WEDNESDAY", MONDAY.plusDays(3), MONDAY.plusWeeks(6));
+        aPlan(athlete, "ABANDONED", "MONDAY", MONDAY.minusWeeks(2), MONDAY.plusWeeks(4));
+        aPlan(athlete, "ACTIVE", "TUESDAY", MONDAY.minusWeeks(6), MONDAY.minusDays(1));
+        aPlan(athlete, "ACTIVE", "THURSDAY", MONDAY.plusWeeks(1), MONDAY.plusWeeks(6));
+        aPlan(athlete, "ACTIVE", null, MONDAY.minusWeeks(2), MONDAY.plusWeeks(4));
+
+        assertThat(repository.planDaysOff(athlete, MONDAY)).containsExactlyInAnyOrder("SATURDAY,SUNDAY", "WEDNESDAY");
+        assertThat(repository.planDaysOff(ItUsers.insert(jdbc, "giorni-senza-piani"), MONDAY)).isEmpty();
+    }
+
+    @Test
+    @DisplayName("la settimana: prima i tocchi, poi i giorni «no» dei piani")
+    void touchesFirstThenThePlans() {
+        UUID athlete = ItUsers.insert(jdbc, "giorni-settimana");
+        aPlan(athlete, "ACTIVE", "SATURDAY,SUNDAY", MONDAY.minusWeeks(2), MONDAY.plusWeeks(4));
+        repository.setDay(athlete, MONDAY, DayOfWeek.SUNDAY, true);
+        repository.setDay(athlete, MONDAY, DayOfWeek.TUESDAY, false);
+
+        assertThat(service.week(athlete, MONDAY).restDays()).containsExactlyInAnyOrder(DayOfWeek.TUESDAY, DayOfWeek.SATURDAY);
+        assertThat(service.week(athlete, MONDAY.plusWeeks(1)).restDays())
+                .containsExactlyInAnyOrder(DayOfWeek.SATURDAY, DayOfWeek.SUNDAY);
+    }
+
+    @Test
+    @DisplayName("una riga di prima, con le ore e senza trains, non conta; una riga nuova regge i vincoli di V180 e V201")
+    void theRowsOfBeforeDoNotCount() {
+        UUID athlete = ItUsers.insert(jdbc, "giorni-prima");
+        jdbc.update("INSERT INTO athlete_weeks (user_id, week_start) VALUES (?, ?)", athlete, Date.valueOf(MONDAY));
+        jdbc.update("INSERT INTO athlete_week_days (user_id, week_start, weekday, minutes, moments) VALUES (?, ?, 1, 120, 31)",
+                athlete, Date.valueOf(MONDAY));
+        jdbc.update("INSERT INTO athlete_week_days (user_id, week_start, weekday) VALUES (?, ?, 2)", athlete,
+                Date.valueOf(MONDAY));
+
+        assertThat(repository.read(athlete, MONDAY).orElseThrow().touched()).isEmpty();
+
+        repository.setDay(athlete, MONDAY, DayOfWeek.WEDNESDAY, true);
+        repository.setDay(athlete, MONDAY, DayOfWeek.MONDAY, false);
+        assertThat(repository.read(athlete, MONDAY).orElseThrow().touched())
+                .isEqualTo(Map.of(DayOfWeek.WEDNESDAY, true, DayOfWeek.MONDAY, false));
     }
 }

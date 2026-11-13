@@ -93,9 +93,9 @@ class TheResetSaysWhatItErasesTest {
             "user_disciplines", List.of("discipline", "disciplines"),
             "user_goals", List.of("obiettivi", "goals"),
             "user_photos", List.of("foto", "photo"),
-            "athlete_weeks", List.of("orari", "hours"),
-            "athlete_week_days", List.of("orari", "hours"),
-            // Le letture spente da «I tuoi consensi» (V172): una scelta, come gli orari.
+            "athlete_weeks", List.of("Riorganizza la settimana", "Rearrange the week"),
+            "athlete_week_days", List.of("Riorganizza la settimana", "Rearrange the week"),
+            // Le letture spente da «I tuoi consensi» (V172): una scelta, come i giorni toccati in «Riorganizza».
             "phone_reads_off", List.of("letture spente", "readings switched off"),
             // Quello che ha accettato entrando (V214, 07/11): un accordo detto resta detto.
             "agreements", List.of("accordo del test", "test agreement"));

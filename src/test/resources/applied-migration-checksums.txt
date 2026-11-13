@@ -227,3 +227,4 @@ V223__the_day_opens_and_closes.sql -2022278526
 V224__a_note_is_one_thing_and_is_asked_about.sql 742281730
 V225__the_house_exercises_change_their_id.sql 1766719602
 V226__the_look_has_a_style.sql -1309834966
+V227__a_day_is_yes_or_no.sql 751042414

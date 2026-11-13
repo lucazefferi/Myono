@@ -2,7 +2,6 @@ package app.myono.service;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.ArgumentMatchers.anyBoolean;
 import static org.mockito.ArgumentMatchers.anyCollection;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.mock;
@@ -14,11 +13,9 @@ import java.math.BigDecimal;
 import java.time.DayOfWeek;
 import java.time.LocalDate;
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.EnumSet;
 import java.util.List;
 import java.util.Locale;
-import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
 
@@ -27,7 +24,6 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
 import app.myono.dto.AdaptedWeek;
-import app.myono.dto.DayAvailability;
 import app.myono.model.PlannedSession;
 import app.myono.model.SessionKind;
 import app.myono.model.SportType;
@@ -35,14 +31,18 @@ import app.myono.repository.PlannedSessionRepository;
 import app.myono.repository.WeekAvailabilityRepository;
 
 /**
- * La settimana del piano a lungo termine messa nei giorni degli orari (Luca, 29/10: «La settimana deve di default [essere]
- * caricata con le attività previste dal piano a lungo termine, modificata in base alle disponibilità dell'utente», con «Va
- * bene così»; docs/lavoro/SETTIMANA-ADATTIVA.md, fase B2).
+ * La settimana del piano a lungo termine messa nei giorni dell'atleta (Luca, 29/10: «La settimana deve di default [essere]
+ * caricata con le attività previste dal piano a lungo termine, modificata in base alle disponibilità dell'utente»;
+ * docs/lavoro/SETTIMANA-ADATTIVA.md, fase B2), in «Riorganizza la settimana».
  *
- * <p>Dal servizio della pagina giù fino a {@link WeekRearranger}, senza mock in mezzo: finti solo i repository, il profilo e
- * l'orologio, e le righe sono entità vere che la conferma sposta davvero.
+ * <p>Fino al 13/11 si chiamava {@code ThePlanFitsTheHoursTest} e passava dalla pagina «Stile di vita e orari», con le ore di ogni
+ * giorno. Le ore non ci sono più (Luca: <i>«Togliamo la gestione degli orari»</i>): i riposi sono i giorni «no» del piano, e il
+ * tempo di un giorno lo dice solo l'atleta a parole («sabato ho tre ore»).
+ *
+ * <p>Dal servizio del foglio giù fino a {@link WeekRearranger}, senza mock in mezzo: finti solo i repository, il profilo e
+ * l'orologio, e le righe sono entità vere che «Applica» sposta davvero.
  */
-class ThePlanFitsTheHoursTest {
+class ThePlanFitsTheDaysTest {
 
     private static final UUID ATHLETE = UUID.randomUUID();
     private static final UUID CYCLE = UUID.randomUUID();
@@ -51,7 +51,7 @@ class ThePlanFitsTheHoursTest {
     private static final LocalDate MON = LocalDate.of(2026, 11, 2);
 
     private final PlannedSessionRepository repository = mock(PlannedSessionRepository.class);
-    private final WeekAvailabilityRepository hours = mock(WeekAvailabilityRepository.class);
+    private final WeekAvailabilityRepository weekDays = mock(WeekAvailabilityRepository.class);
     private final List<PlannedSession> rows = new ArrayList<>();
     private final PlanCalendar calendar = mock(PlanCalendar.class);
     private final app.myono.repository.AthleteEventRepository events = mock(app.myono.repository.AthleteEventRepository.class);
@@ -75,15 +75,17 @@ class ThePlanFitsTheHoursTest {
         return session;
     }
 
-    /** Lunedì 90′ la sera, martedì no, mercoledì 2 h, giovedì no, venerdì 1 h, sabato 3 h il mattino, domenica no. */
-    private static List<DayAvailability> theHours() {
-        return Arrays.stream(DayOfWeek.values()).map(day -> switch (day) {
-            case MONDAY -> new DayAvailability(day, 90, null);
-            case WEDNESDAY -> new DayAvailability(day, 120, null);
-            case FRIDAY -> new DayAvailability(day, 60, null);
-            case SATURDAY -> new DayAvailability(day, 180, null);
-            default -> DayAvailability.rest(day);
-        }).toList();
+    /** «Riorganizza» senza parole: la settimana nei giorni del piano. */
+    private static final app.myono.dto.WeekRequest NOTHING = new app.myono.dto.WeekRequest(Set.of(), java.util.Map.of(),
+            java.util.Map.of(), null);
+
+    /**
+     * Il tempo dei giorni, detto a parole come fino al 13/11 lo dicevano gli orari: lunedì 90′, mercoledì 2 h, venerdì 1 h,
+     * sabato 3 h.
+     */
+    private static app.myono.dto.WeekRequest withTime() {
+        return new app.myono.dto.WeekRequest(Set.of(), java.util.Map.of(), java.util.Map.of(MON, 90, MON.plusDays(2), 120,
+                MON.plusDays(4), 60, MON.plusDays(5), 180));
     }
 
     @BeforeEach
@@ -91,7 +93,7 @@ class ThePlanFitsTheHoursTest {
         quality = row(SportType.RUNNING, SessionKind.QUALITY, MON.plusDays(1), "8", 50, true);
         PlannedSession gym = row(SportType.STRENGTH, SessionKind.STRENGTH, MON.plusDays(2), null, 60, true);
         PlannedSession longRun = row(SportType.RUNNING, SessionKind.LONG_RUN, MON.plusDays(5), "18", 110, true);
-        // Scritta a mano, su un giorno che gli orari dicono di riposo: è dell'atleta, e il motore ci gira intorno.
+        // Scritta a mano, su un giorno «no» del piano: con «Riorganizza» lascia il suo giorno anche lei (02/11).
         walk = row(SportType.WALKING, null, MON.plusDays(3), null, 30, false);
         rows.addAll(List.of(quality, gym, walk, longRun));
 
@@ -100,23 +102,22 @@ class ThePlanFitsTheHoursTest {
             java.util.Collection<UUID> ids = ask.getArgument(1);
             return rows.stream().filter(r -> ids.contains(r.getId())).toList();
         });
-        when(hours.inForce(eq(ATHLETE), any()))
-                .thenReturn(Optional.of(new WeekAvailabilityRepository.Stored(MON.minusWeeks(1), true, theHours())));
+        // Martedì, giovedì e domenica sono i giorni «no» del piano (13/11: fino ad allora i riposi degli orari).
+        when(weekDays.planDaysOff(eq(ATHLETE), any())).thenReturn(List.of("TUESDAY,THURSDAY,SUNDAY"));
         when(users.getWeekPreferences(ATHLETE))
                 .thenReturn(new UserService.WeekPreferences(false, null));
         AthleteClock clock = mock(AthleteClock.class);
         when(clock.today(ATHLETE)).thenReturn(TODAY);
-        WeekAvailabilityService availability = new WeekAvailabilityService(hours);
+        WeekAvailabilityService availability = new WeekAvailabilityService(weekDays);
         when(clock.zoneOf(ATHLETE)).thenReturn(java.time.ZoneId.of("Europe/Rome"));
         rearrangement = new WeekRearrangementService(repository, users, clock,
                 mock(PlannedSessionService.class), mock(HeavyLegs.class), mock(MemoryService.class), mock(GymPain.class),
                 events, mock(app.myono.repository.DailyCheckInRepository.class), eases, availability, pains);
-        adapted = new AdaptedWeekService(rearrangement, availability, calendar, AStaleYesNeverReachesTheModelTest.bundle(),
-                repository);
+        adapted = new AdaptedWeekService(rearrangement, calendar, AStaleYesNeverReachesTheModelTest.bundle(), repository);
     }
 
     private AdaptedWeek week() {
-        return adapted.of(ATHLETE, MON, Locale.ITALIAN).orElseThrow();
+        return adapted.ofRequest(ATHLETE, MON, NOTHING, Locale.ITALIAN).orElseThrow().week();
     }
 
     @Test
@@ -141,15 +142,6 @@ class ThePlanFitsTheHoursTest {
     }
 
     @Test
-    @DisplayName("il giorno d'arrivo dice il suo tempo: le ripetute a lunedì, «Lunedì hai 1 h 30′.» (il «quando» fino al 02/11)")
-    void theDayItLandsOnSaysItsTime() {
-        AdaptedWeek.Change move = week().moves().get(0);
-
-        assertThat(move.to()).as("il giorno più vicino con il tempo, e senza la palestra").isZero();
-        assertThat(move.why()).isEqualTo("Da martedì a lunedì. Martedì non ti alleni. Lunedì hai 1 h 30′.");
-    }
-
-    @Test
     @DisplayName("un lento chiesto il giorno prima del lungo si accorcia, e il perché sta sul giorno dove arriva")
     void aShorterRunSaysWhyWhereItLands() {
         // Il lento di giovedì (riposo) chiesto venerdì, il giorno prima del lungo: venerdì ha un'ora, la palestra di venerdì
@@ -171,50 +163,25 @@ class ThePlanFitsTheHoursTest {
     }
 
     @Test
-    @DisplayName("i giorni «Non mi alleno» degli orari sono i giorni in cui non si allena mai, anche per la chat")
+    @DisplayName("i giorni «no» del piano sono i giorni in cui non si allena, anche per la chat")
     void theRestDaysAreTheNeverDays() {
-        // Luca, 29/10: «unifica i giorni in cui non mi alleno». Una cosa sola, scelta negli orari settimana per settimana; la
-        // chat, sulla settimana di oggi, li dice nel riepilogo della proposta («niente di martedì, giovedì, domenica»).
+        // Luca, 29/10: «unifica i giorni in cui non mi alleno». Dal 13/11 i giorni «no» del piano, e i tocchi di «Riorganizza»
+        // per una settimana; la chat, sulla settimana di oggi, li dice nel riepilogo della proposta.
         assertThat(rearrangement.propose(ATHLETE, Set.of(), null, null).habits().never())
                 .containsExactlyInAnyOrder(DayOfWeek.TUESDAY, DayOfWeek.THURSDAY, DayOfWeek.SUNDAY);
     }
 
     @Test
-    @DisplayName("una seduta scritta a mano non si sposta, nemmeno su un giorno di riposo")
-    void aHandWrittenSessionStays() {
-        AdaptedWeek week = week();
-
-        assertThat(week.changes()).noneMatch(c -> c.from() == 3);
-        assertThat(week.adapted().get(3).items()).extracting(AdaptedWeek.Item::sport).containsExactly(SportType.WALKING);
-        assertThat(week.moves()).extracting(AdaptedWeek.Change::from).as("palestra, lungo e camminata restano")
-                .doesNotContain(2, 3, 5);
-    }
-
-    @Test
-    @DisplayName("orari mai impostati, o nessuna seduta di un piano: niente da adattare")
-    void nothingToFit() {
-        when(hours.inForce(eq(ATHLETE), any())).thenReturn(Optional.empty());
-        assertThat(adapted.of(ATHLETE, MON, Locale.ITALIAN)).isEmpty();
-
-        when(hours.inForce(eq(ATHLETE), any()))
-                .thenReturn(Optional.of(new WeekAvailabilityRepository.Stored(MON, false, theHours())));
-        rows.removeIf(r -> r.getMacroCycleId() != null);
-        assertThat(adapted.of(ATHLETE, MON, Locale.ITALIAN)).isEmpty();
-    }
-
-    @Test
-    @DisplayName("«Applica» sposta e conferma, ma solo se la settimana è quella che la pagina mostrava")
+    @DisplayName("«Applica» sposta, ma solo se la settimana è quella che il foglio mostrava")
     void itAppliesWhatWasSeen() {
         String seen = week().fingerprint();
 
-        assertThat(adapted.confirm(ATHLETE, TODAY, MON, true, "un'altra", null, Locale.ITALIAN)).isEqualTo("adapted.error.changed");
+        assertThat(adapted.applyRequest(ATHLETE, MON, NOTHING, "un'altra", null, Locale.ITALIAN)).isEqualTo("replan.error.changed");
         assertThat(quality.getPlannedOn()).isEqualTo(MON.plusDays(1));
-        verify(hours, never()).save(any(), any(), any(), anyBoolean());
 
-        assertThat(adapted.confirm(ATHLETE, TODAY, MON, true, seen, null, Locale.ITALIAN)).isNull();
+        assertThat(adapted.applyRequest(ATHLETE, MON, NOTHING, seen, null, Locale.ITALIAN)).isNull();
         assertThat(quality.getPlannedOn()).isNotEqualTo(MON.plusDays(1));
         assertThat(quality.isMoved()).isTrue();
-        verify(hours).save(eq(ATHLETE), eq(MON), any(), eq(true));
     }
 
     @Test
@@ -232,20 +199,11 @@ class ThePlanFitsTheHoursTest {
         assertThat(week.changes()).as("il lento di mercoledì si allunga").anyMatch(c -> c.op() == AdaptedWeek.Op.EXTEND
                 && c.from() == 2);
 
-        assertThat(adapted.confirm(ATHLETE, TODAY, MON, true, week.fingerprint(), null, Locale.ITALIAN)).isNull();
+        assertThat(adapted.applyRequest(ATHLETE, MON, NOTHING, week.fingerprint(), null, Locale.ITALIAN)).isNull();
         assertThat(wednesday.getDistanceKm()).isGreaterThan(new BigDecimal("6"));
         assertThat(skipped.isVolumeRecovered()).as("i km di lunedì sono ripresi").isTrue();
         assertThat(week().changes()).as("e non si riprendono una seconda volta")
                 .noneMatch(c -> c.op() == AdaptedWeek.Op.EXTEND);
-    }
-
-    @Test
-    @DisplayName("«Lascia com'è» conferma la settimana e non sposta niente")
-    void keepingThePlanMovesNothing() {
-        assertThat(adapted.confirm(ATHLETE, TODAY, MON, false, null, null, Locale.ITALIAN)).isNull();
-
-        assertThat(quality.getPlannedOn()).isEqualTo(MON.plusDays(1));
-        verify(hours).save(eq(ATHLETE), eq(MON), any(), eq(true));
     }
 
     /**
@@ -277,7 +235,7 @@ class ThePlanFitsTheHoursTest {
         assertThat(week.adapted().get(2).isLonger()).isTrue();
         assertThat(week.conflict()).as("un lento non è una seduta chiave").isNull();
 
-        assertThat(adapted.confirm(ATHLETE, TODAY, MON, true, week.fingerprint(), null, Locale.ITALIAN)).isNull();
+        assertThat(adapted.applyRequest(ATHLETE, MON, NOTHING, week.fingerprint(), null, Locale.ITALIAN)).isNull();
         assertThat(wednesday.getDistanceKm()).isEqualByComparingTo("9.5");
         assertThat(wednesday.getDurationMin()).isEqualTo((short) 57);
         assertThat(thursday.getStatus()).isEqualTo(app.myono.model.PlannedStatus.SKIPPED);
@@ -313,7 +271,7 @@ class ThePlanFitsTheHoursTest {
         assertThat(week.conflict().options().get(0).text()).startsWith("Rifarle ");
         assertThat(week.changes()).as("i loro km non vanno sui lenti").noneMatch(c -> c.op() == AdaptedWeek.Op.EXTEND);
 
-        assertThat(adapted.confirm(ATHLETE, TODAY, MON, true, week.fingerprint(), "move", Locale.ITALIAN)).isNull();
+        assertThat(adapted.applyRequest(ATHLETE, MON, NOTHING, week.fingerprint(), "move", Locale.ITALIAN)).isNull();
         assertThat(quality.getStatus()).isEqualTo(app.myono.model.PlannedStatus.PLANNED);
         assertThat(quality.getPlannedOn()).isNotEqualTo(MON.plusDays(1));
     }
@@ -370,35 +328,36 @@ class ThePlanFitsTheHoursTest {
         quality.skip(app.myono.model.SkipReason.CHOSE_NOT_TO);
         AdaptedWeek week = week();
 
-        assertThat(adapted.confirm(ATHLETE, TODAY, MON, true, week.fingerprint(), "accept", Locale.ITALIAN)).isNull();
+        assertThat(adapted.applyRequest(ATHLETE, MON, NOTHING, week.fingerprint(), "accept", Locale.ITALIAN)).isNull();
         assertThat(quality.getStatus()).isEqualTo(app.myono.model.PlannedStatus.SKIPPED);
         assertThat(quality.isVolumeRecovered()).isTrue();
         assertThat(week().conflict()).as("non si chiede una seconda volta").isNull();
     }
 
     @Test
-    @DisplayName("il lungo che non sta in nessun giorno: «Il piano non torna», con i km e le soluzioni che tengono le regole")
+    @DisplayName("il lungo che non sta nel tempo detto: «Il piano non torna», con i km e le soluzioni che tengono le regole")
     void theLongRunThatDoesNotFit() {
         rows.removeIf(r -> r.getSessionKind() == SessionKind.LONG_RUN);
         PlannedSession longRun = row(SportType.RUNNING, SessionKind.LONG_RUN, MON.plusDays(5), "18", 200, true);
         rows.add(longRun);
         when(calendar.canReplan(eq(ATHLETE), eq(CYCLE), eq(MON))).thenReturn(true);
-        AdaptedWeek week = week();
+        AdaptedWeek week = adapted.ofRequest(ATHLETE, MON, withTime(), Locale.ITALIAN)
+                .orElseThrow().week();
 
         assertThat(week.conflict()).isNotNull();
         assertThat(week.conflict().why())
                 .isEqualTo("Il lungo è la seduta chiave della settimana: senza, arrivi a 8 km, e il piano ne chiede 26.");
         assertThat(week.conflict().options()).extracting(app.myono.dto.PlanConflict.Option::code)
-                .as("nessun giorno ha 200 minuti: niente da spostare").containsExactly("shorten", "accept", "replan");
+                .as("nessun giorno detto ha 200 minuti: niente da spostare").containsExactly("shorten", "accept", "replan");
         assertThat(week.conflict().options().get(0).text()).isEqualTo("Accorciarlo a 16 km sabato, che ha 3 h");
 
-        assertThat(adapted.confirm(ATHLETE, TODAY, MON, true, week.fingerprint(), null, Locale.ITALIAN))
-                .as("senza una scelta non si applica niente").isEqualTo("adapted.error.changed");
-        assertThat(adapted.confirm(ATHLETE, TODAY, MON, true, week.fingerprint(), "move", Locale.ITALIAN))
-                .as("una soluzione che non c'è").isEqualTo("adapted.error.changed");
+        assertThat(adapted.applyRequest(ATHLETE, MON, withTime(), week.fingerprint(), null, Locale.ITALIAN))
+                .as("senza una scelta non si applica niente").isEqualTo("replan.error.changed");
+        assertThat(adapted.applyRequest(ATHLETE, MON, withTime(), week.fingerprint(), "move", Locale.ITALIAN))
+                .as("una soluzione che non c'è").isEqualTo("replan.error.changed");
         assertThat(longRun.getStatus()).isEqualTo(app.myono.model.PlannedStatus.PLANNED);
 
-        assertThat(adapted.confirm(ATHLETE, TODAY, MON, true, week.fingerprint(), "shorten", Locale.ITALIAN)).isNull();
+        assertThat(adapted.applyRequest(ATHLETE, MON, withTime(), week.fingerprint(), "shorten", Locale.ITALIAN)).isNull();
         assertThat(longRun.getDistanceKm()).isEqualByComparingTo("16");
         assertThat(longRun.getPlannedOn()).isEqualTo(MON.plusDays(5));
         verify(calendar, never()).replanFrom(any(), any(), any(), any());
@@ -412,7 +371,8 @@ class ThePlanFitsTheHoursTest {
         rows.add(longRun);
         when(calendar.canReplan(eq(ATHLETE), eq(CYCLE), eq(MON))).thenReturn(true);
 
-        assertThat(adapted.confirm(ATHLETE, TODAY, MON, true, week().fingerprint(), "replan", Locale.ITALIAN)).isNull();
+        assertThat(adapted.applyRequest(ATHLETE, MON, withTime(), adapted.ofRequest(ATHLETE, MON, withTime(), Locale.ITALIAN)
+                .orElseThrow().week().fingerprint(), "replan", Locale.ITALIAN)).isNull();
 
         assertThat(longRun.getStatus()).isEqualTo(app.myono.model.PlannedStatus.SKIPPED);
         verify(calendar).replanFrom(ATHLETE, CYCLE, MON.plusWeeks(1), Locale.ITALIAN);
@@ -464,19 +424,19 @@ class ThePlanFitsTheHoursTest {
     }
 
     @Test
-    @DisplayName("una seduta scritta a mano su un riposo degli orari lascia il suo giorno, anche se la richiesta non lo nomina")
+    @DisplayName("una seduta scritta a mano su un giorno «no» lascia il suo giorno, anche se la richiesta non lo nomina")
     void theHandWrittenFollowsTheHours() {
         // Fino al 02/11 restava, se la richiesta non nominava il suo giorno. Luca: «Ora sembra che le disponibilità in stile di
-        // vita e orari non vengano considerate»: con una richiesta - anche senza parole - gli orari valgono per tutte.
+        // vita e orari non vengano considerate»: con una richiesta - anche senza parole - i riposi valgono per tutte.
         assertThat(adapted.ofRequest(ATHLETE, MON, cannot(MON.plusDays(2)), Locale.ITALIAN).orElseThrow().week().changes())
-                .as("giovedì è un riposo degli orari: la camminata lo lascia").anyMatch(c -> c.from() == 3);
+                .as("giovedì è un giorno «no»: la camminata lo lascia").anyMatch(c -> c.from() == 3);
         assertThat(adapted.ofRequest(ATHLETE, MON, cannot(MON.plusDays(3)), Locale.ITALIAN).orElseThrow().week().changes())
                 .as("«giovedì non posso»: la camminata lascia giovedì - salta, la prima cosa che cede")
                 .anyMatch(c -> c.from() == 3 && c.op() == AdaptedWeek.Op.DROP);
     }
 
     @Test
-    @DisplayName("«Applica»: i passi dell'anteprima, solo con la sua impronta, e gli orari non si confermano")
+    @DisplayName("«Applica»: i passi dell'anteprima, solo con la sua impronta, e i giorni non si toccano")
     void applyWhatWasPreviewed() {
         PlannedSession gym = rows.get(1);
         app.myono.dto.WeekRequest request = cannot(MON.plusDays(2));
@@ -488,7 +448,7 @@ class ThePlanFitsTheHoursTest {
 
         assertThat(adapted.applyRequest(ATHLETE, MON, request, seen, null, Locale.ITALIAN)).isNull();
         assertThat(gym.getPlannedOn()).isNotEqualTo(MON.plusDays(2));
-        verify(hours, never()).save(any(), any(), any(), anyBoolean());
+        verify(weekDays, never()).setDay(any(), any(), any(), any());
     }
 
     /**
@@ -501,7 +461,7 @@ class ThePlanFitsTheHoursTest {
     void aWeekThatFitsIsApplied() {
         app.myono.dto.WeekRequest nothing = new app.myono.dto.WeekRequest(java.util.Set.of(), java.util.Map.of(),
                 java.util.Map.of());
-        // Prima la settimana si sistema sugli orari, come col primo «Applica»; poi «Riorganizza» non ha più niente da fare.
+        // Prima la settimana si sistema sui giorni, come col primo «Applica»; poi «Riorganizza» non ha più niente da fare.
         String first = adapted.ofRequest(ATHLETE, MON, nothing, Locale.ITALIAN).orElseThrow().week().fingerprint();
         assertThat(adapted.applyRequest(ATHLETE, MON, nothing, first, null, Locale.ITALIAN)).isNull();
         AdaptedWeek week = adapted.ofRequest(ATHLETE, MON, nothing, Locale.ITALIAN).orElseThrow().week();
@@ -538,7 +498,7 @@ class ThePlanFitsTheHoursTest {
     }
 
     @Test
-    @DisplayName("il lungo chiesto domenica, giorno di riposo degli orari: ci va, perché l'ha chiesto lui")
+    @DisplayName("il lungo chiesto domenica, giorno «no» del piano: ci va, perché l'ha chiesto lui")
     void aSessionOnTheDayAsked() {
         PlannedSession longRun = rows.get(3);
         app.myono.dto.WeekRequest request = new app.myono.dto.WeekRequest(Set.of(),
@@ -577,11 +537,8 @@ class ThePlanFitsTheHoursTest {
         when(race.getKind()).thenReturn(app.myono.model.EventKind.RACE);
         when(race.getEventOn()).thenReturn(MON.plusDays(6));
         when(events.findByUserIdAndEventOnBetweenOrderByEventOnAsc(eq(ATHLETE), any(), any())).thenReturn(List.of(race));
-        // Domenica ha due ore negli orari, come nella settimana di Luca: senza la gara il lungo di sabato ci andrebbe.
-        List<DayAvailability> withSunday = theHours().stream().map(day -> day.day() == DayOfWeek.SUNDAY
-                ? new DayAvailability(DayOfWeek.SUNDAY, 120, null) : day).toList();
-        when(hours.inForce(eq(ATHLETE), any()))
-                .thenReturn(Optional.of(new WeekAvailabilityRepository.Stored(MON.minusWeeks(1), true, withSunday)));
+        // Domenica non è un giorno «no», come nella settimana di Luca: senza la gara il lungo di sabato ci andrebbe.
+        when(weekDays.planDaysOff(eq(ATHLETE), any())).thenReturn(List.of("TUESDAY,THURSDAY"));
 
         AdaptedWeek week = adapted.ofRequest(ATHLETE, MON, cannot(MON.plusDays(5)), Locale.ITALIAN).orElseThrow().week();
 
@@ -618,10 +575,7 @@ class ThePlanFitsTheHoursTest {
             LocalDate from = read.getArgument(1);
             return from.isAfter(MON.minusDays(1)) ? List.of() : List.of(race);
         });
-        List<DayAvailability> everyDay = Arrays.stream(DayOfWeek.values())
-                .map(day -> new DayAvailability(day, 180, null)).toList();
-        when(hours.inForce(eq(ATHLETE), any()))
-                .thenReturn(Optional.of(new WeekAvailabilityRepository.Stored(MON.minusWeeks(1), true, everyDay)));
+        when(weekDays.planDaysOff(eq(ATHLETE), any())).thenReturn(List.of());
 
         AdaptedWeek week = adapted.ofRequest(ATHLETE, MON, cannot(MON.plusDays(1), MON.plusDays(2), MON.plusDays(3)),
                 Locale.ITALIAN).orElseThrow().week();
@@ -648,10 +602,7 @@ class ThePlanFitsTheHoursTest {
         rows.clear();
         rows.addAll(List.of(row(SportType.STRENGTH, SessionKind.STRENGTH, MON, null, 60, true),
                 row(SportType.STRENGTH, SessionKind.STRENGTH, MON.plusDays(3), null, 60, true)));
-        List<DayAvailability> everyDay = Arrays.stream(DayOfWeek.values())
-                .map(day -> new DayAvailability(day, 180, null)).toList();
-        when(hours.inForce(eq(ATHLETE), any()))
-                .thenReturn(Optional.of(new WeekAvailabilityRepository.Stored(MON.minusWeeks(1), true, everyDay)));
+        when(weekDays.planDaysOff(eq(ATHLETE), any())).thenReturn(List.of());
         // Liberi solo lunedì e martedì: la palestra di giovedì ha soltanto martedì, il giorno dopo l'altra.
         app.myono.dto.WeekRequest onlyMondayAndTuesday = cannot(MON.plusDays(2), MON.plusDays(3), MON.plusDays(4),
                 MON.plusDays(5), MON.plusDays(6));
@@ -680,10 +631,4 @@ class ThePlanFitsTheHoursTest {
                 .doesNotContain(walk.getId()).contains(quality.getId());
     }
 
-    @Test
-    @DisplayName("una settimana oltre il mese impostabile non si conferma")
-    void tooFarIsRefused() {
-        assertThat(adapted.confirm(ATHLETE, TODAY, MON.plusWeeks(8), true, "", null, Locale.ITALIAN)).isEqualTo("availability.error.confirm");
-        verify(hours, never()).save(any(), any(), any(), anyBoolean());
-    }
 }

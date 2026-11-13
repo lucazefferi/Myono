@@ -8375,12 +8375,9 @@ window.myonoDito = (function () {
 
 
 /* ---------------------------------------------------------------------------
- * «Stile di vita e orari», gli orari a un tocco (30/10, il mock approvato da Luca: «selezionare tutto al primo tocco senza
- * dover aprire menu a tendina»).
- *
- * Ogni scelta del giorno si salva da sola, e la pagina torna sullo stesso giorno. La spunta di un giorno e' un bottone
- * del server dal 04/11 (un tocco la mette o la toglie); le ore, scelte anche su un riposo, lo fanno tornare un giorno di
- * allenamento. Senza script salva il bottone in fondo.
+ * Le scelte a un tocco (30/10, il mock degli orari approvato da Luca: «selezionare tutto al primo tocco senza dover aprire
+ * menu a tendina»): un modulo con data-avail-autosave si salva a ogni scelta. Lo usa «Organizza»; gli orari, per cui era nato,
+ * non ci sono più dal 13/11. Senza script salva il bottone in fondo.
  * ------------------------------------------------------------------------- */
 (function () {
   "use strict";
@@ -8398,7 +8395,8 @@ window.myonoDito = (function () {
 })();
 
 /* ---------------------------------------------------------------------------
- * «Stile di vita e orari», il piano messo nei giorni degli orari (29/10, fase B2: il mock B «come dici te»).
+ * Il piano messo nei giorni, le due file con le frecce (29/10, fase B2: il mock B «come dici te»; nato sotto gli orari, oggi
+ * nell'anteprima di «Riorganizza» e in chat).
  *
  * Il tocco su un giorno - del piano o della tua settimana - accende i suoi cambiamenti, spegne gli altri collegamenti e fa
  * leggere sotto il perché; un secondo tocco sullo stesso giorno spegne. All'arrivo, quando la carta entra nello schermo, le
@@ -8571,10 +8569,10 @@ window.myonoDito = (function () {
  *
  * Luca: «Quando seleziono e deseleziono un giorno ricarica tutta la pagina, no deve rimanere la stessa schermata senza
  * ricaricare», e «Quando premo riorganizza deve mostrare la schermata coi grafici delle sedute spostate». Ogni tocco sui
- * giorni salvava con un invio normale (gli orari a un tocco, qui sopra), e il server rispondeva con la pagina intera: il
+ * giorni salvava con un invio normale, e il server rispondeva con la pagina intera: il
  * foglio si chiudeva, si riapriva e tornava in cima.
  *
- * Qui, dentro al foglio, il tocco su un giorno, le ore, la spunta, le due settimane e «Riorganizza» partono in sottofondo, e
+ * Qui, dentro al foglio, il tocco su un giorno, le due settimane e «Riorganizza» partono in sottofondo, e
  * della risposta - la stessa pagina che arriverebbe ricaricando - si prende il contenuto del foglio e si mette al posto di
  * quello di prima: il foglio resta aperto e il corpo resta dov'era. Dopo «Riorganizza» il corpo scorre fino all'anteprima,
  * con le frecce delle sedute spostate (o fino all'errore, se il server ne ha scritto uno). L'anteprima nuova si prepara come
@@ -8629,7 +8627,7 @@ window.myonoDito = (function () {
   document.addEventListener('submit', function (event) {
     var modulo = event.target;
     if (!(modulo instanceof HTMLFormElement) || event.defaultPrevented) return;
-    if ((modulo.id !== 'ripianifica-giorno' && modulo.id !== 'ripianifica-testo' && modulo.id !== 'ripianifica-tocco')
+    if ((modulo.id !== 'ripianifica-testo' && modulo.id !== 'ripianifica-tocco')
         || !modulo.closest('#ripianifica')) return;
     if (typeof window.myonoRefuses === 'function' && window.myonoRefuses(modulo, event.submitter)) return;
     event.preventDefault();

@@ -1018,8 +1018,8 @@
       «Un box di testo in attività programmate in cui utente scrive perché e come vuole ripianificare la settimana e app lo fa
       con anteprima cambio attività con frecce come abbiamo deciso». Lo apre «Ripianifica» sotto la settimana della home
       (?ripianifica). Due passi nello stesso foglio: le parole («Mostra l'anteprima»: le legge il modello, una volta, in un
-      elenco chiuso - WeekRequestReader); poi l'anteprima, la stessa carta delle due file con le frecce di «Stile di vita e
-      orari» (fragments/adapted-week), con «Il piano non torna» quando una seduta chiave salta, e «Applica». Le parole restano
+      elenco chiuso - WeekRequestReader); poi l'anteprima, la carta delle due file con le frecce, come in chat
+      (fragments/adapted-week), con «Il piano non torna» quando una seduta chiave salta, e «Applica». Le parole restano
       nella casella: «Riorganizza», sotto, le manda di nuovo, cambiate. Il server decide quale foglio arriva aperto (openSheet 'replan').
 
       «Applica» rimanda l'elenco nei campi nascosti: il server ricalcola tutto da lì, senza il modello, e applica solo se
@@ -1081,22 +1081,19 @@
                 <!--/*
                   I TUOI GIORNI, PRIMA DELLE PAROLE (Luca, 02/11: «deve sempre offrire menù settimana con giorni da selezionare e
                   ore disponibili oltre al campo di testo [...] Il campo di selezione dei giorni e delle ore disponibili deve sempre
-                  essere prioritario»). Gli stessi orari di «Stile di vita e orari» di questa settimana, con lo stesso disegno.
+                  essere prioritario»). DAL 13/11 SENZA LE ORE (Luca: «togli la selezione delle ore disponibili da riorganizza la
+                  settimana»): un giorno è sì o no. Senza un tocco lo dicono i giorni «no» dei piani; un tocco qui vale per questa
+                  settimana sola (WeekAvailabilityService).
 
-                  UN TOCCO SELEZIONA, UN ALTRO DESELEZIONA (Luca, 04/11: «Tocco, seleziona, lo ritocco, lo deseleziono»; prima erano
-                  quattro: un tocco apriva il giorno, uno sulla spunta). Ogni giorno è un bottone del modulo del tocco, che salva
-                  negli orari (LifestyleController, tocco): un giorno con le ore diventa riposo e le ricorda, un riposo torna con
-                  le ore di prima (V201). Sotto, le ore del giorno appena selezionato; la disciplina resta com'era, nel campo
-                  nascosto. Con lo script il foglio resta aperto (app.js, «Il foglio Riorganizza resta aperto»).
+                  UN TOCCO SELEZIONA, UN ALTRO DESELEZIONA (Luca, 04/11: «Tocco, seleziona, lo ritocco, lo deseleziono»). Ogni giorno
+                  è un bottone del modulo del tocco (WeekRequestController.touchDay), che torna qui con il giorno toccato acceso. Con
+                  lo script il foglio resta aperto (app.js, «Il foglio Riorganizza resta aperto»).
                 */-->
-                <!--/* «availability» porta le regole dei giorni di «Stile di vita e orari»: lo stesso disegno, non una copia. */-->
-                <section class="replan-days availability" id="ripianifica-giorni" th:if="${replanDays != null}"
-                         th:with="d=${replanChosenDay}">
+                <!--/* «availability» porta le regole dei giorni (avail-*): lo stesso disegno della carta del piano nuovo. */-->
+                <section class="replan-days availability" id="ripianifica-giorni" th:if="${replanDays != null}">
                     <p class="replan-days-h" th:text="#{replan.days}">Your days</p>
-                    <form id="ripianifica-tocco" th:action="@{/orari/giorno}" method="post">
-                        <input type="hidden" name="settimana" th:value="${replanMonday}">
-                        <input type="hidden" name="da" value="ripianifica">
-                        <input type="hidden" name="tocco" value="1">
+                    <form id="ripianifica-tocco" th:action="@{/planned/ripianifica/giorno}" method="post">
+                        <input type="hidden" name="settimana" value="1" th:if="${replanNext == true}">
                         <input type="hidden" name="anteprima" value="1" th:if="${replanShown == true}">
                     </form>
                     <div class="avail-week">
@@ -1110,36 +1107,11 @@
                                 <span class="avail-l" th:text="${#strings.toUpperCase(when.formatDate(date, 'EEEEE'))}">L</span>
                                 <span class="avail-n" th:text="${date.dayOfMonth}">2</span>
                                 <span class="avail-box" aria-hidden="true" th:text="${g.trains()} ? '✓' : ''">&#10003;</span>
-                                <span class="avail-t" th:text="${g.trains()} ? ${T(app.myono.dto.DayAvailability).shortLabel(g.minutes())} : '—'">2h</span>
                             </button>
                         </th:block>
                     </div>
-                    <form class="avail-panel" id="ripianifica-giorno" th:action="@{/orari/giorno}" method="post"
-                          data-avail-autosave th:if="${d != null and d.trains()}">
-                        <input type="hidden" name="settimana" th:value="${replanMonday}">
-                        <input type="hidden" name="giorno" th:value="${replanOpenDay}">
-                        <input type="hidden" name="spunta" value="1">
-                        <input type="hidden" name="allena" value="si">
-                        <input type="hidden" name="da" value="ripianifica">
-                        <input type="hidden" name="anteprima" value="1" th:if="${replanShown == true}">
-                        <input type="hidden" name="sport" th:if="${d.sport() != null}" th:value="${d.sport().name()}">
-                        <fieldset class="avail-step">
-                            <legend class="avail-step-h"
-                                    th:text="#{availability.hours.of(${#strings.capitalize(when.formatDate(replanMonday.plusDays(d.day().value - 1), 'EEE d'))})}">How many hours?</legend>
-                            <div class="avail-hours">
-                                <th:block th:each="m : ${minuteChoices}">
-                                    <input class="avail-input" type="radio" name="minuti" th:id="'rip-ore-' + ${m}" th:value="${m}"
-                                           th:checked="${d.minutes() == m}">
-                                    <label class="avail-chip" th:for="'rip-ore-' + ${m}">
-                                        <b th:text="${m / 60}">1</b><small th:text="#{availability.hours.unit(${m / 60})}">hour</small>
-                                    </label>
-                                </th:block>
-                            </div>
-                        </fieldset>
-                        <button class="btn btn-secondary avail-save" type="submit" th:text="#{availability.save}">Save</button>
-                    </form>
-                    <p class="replan-hint" th:text="#{replan.days.hint}">Select the days you can train and the hours you have: the
-                        days left unselected are rest days.</p>
+                    <p class="replan-hint" th:text="#{replan.days.hint}">Tick the days you can train: the others are rest
+                        days. It counts for this week only; your plans' days off stay the rule.</p>
                 </section>
 
                 <form id="ripianifica-testo" th:action="@{/planned/ripianifica}" method="post" data-send-once>
@@ -1174,7 +1146,7 @@
                 </form>
 
                 <th:block th:if="${anteprima != null}">
-                    <th:block th:replace="~{fragments/replan-preview :: preview(${anteprima}, ${replanRequest}, ${replanText}, ${replanNext == true}, 'agenda')}"></th:block>
+                    <th:block th:replace="~{fragments/replan-preview :: preview(${anteprima}, ${replanRequest}, ${replanText}, ${replanNext == true})}"></th:block>
                 </th:block>
             </div>
 

@@ -649,12 +649,14 @@ con la regola dei record: solo la corsa, o una gara senza disciplina. Prima legg
 allenamenti, e il coach commentava un migliore che nei record non era il migliore.
 
 **Cosa vede il coach della chat, e dove (25/09).** Nel prompt c'è un ritratto di adesso, con un tetto
-a ogni pezzo: il profilo, **quando può allenarsi e quando lavora** (la pagina «Stile di vita e orari»,
-questa settimana e la prossima a intervalli di due ore, dal 03/10; anche nei riquadri della home e nel
-ritratto di chi scrive un piano, `LifestyleHours`; **dal 29/10 i sette giorni**: per ogni giorno i minuti e la disciplina
-preferita (i momenti del giorno fino al 02/11, quando la pagina ha smesso di chiederli), o «rest», con lo stato della settimana - confermata, da confermare, copiata da quella del tal giorno - e
-due regole scritte nel blocco: un giorno senza tempo è un riposo e niente più lungo dei suoi minuti; la disciplina preferita è
-un desiderio, non una regola), gli obiettivi, le abitudini (al più 20) e le note aperte (al più 30; erano 60 in un blocco solo fino al 03/10), gli infortuni aperti (al più 12),
+a ogni pezzo: il profilo, **i giorni in cui non si allena** (`DaysOff`, anche nei riquadri della home e nel ritratto di chi
+scrive un piano: **dal 13/11 senza ore**, per questa settimana e la prossima i giorni di riposo - i giorni «no» dei piani in
+corso, e quelli toccati in «Riorganizza la settimana» per quella settimana, detti a parte («changed by them for this week only:
+Wed rest, Sun trains») - e se l'atleta l'ha già sistemata; l'istruzione dice che un riposo è un riposo e che le ore non si
+sanno: niente ora del giorno né durata presunte, si chiede. L'istruzione, `DaysOff.HEADER`, entra nell'impronta dei riquadri
+(`PROMPT_FINGERPRINT`). Fino al 13/11 era `LifestyleHours`, la pagina «Stile di vita e orari»: dal 03/10 a intervalli di due ore,
+dal 29/10 i sette giorni con i minuti e la disciplina preferita, lo stato della settimana e la regola «niente più lungo dei suoi
+minuti»; DECISIONI 2026-11-13 (25)), gli obiettivi, le abitudini (al più 20) e le note aperte (al più 30; erano 60 in un blocco solo fino al 03/10), gli infortuni aperti (al più 12),
 il check-up delle ultime 48 ore, il cibo di oggi, la tendenza del peso (con la distanza dall'obiettivo già calcolata
 dal server, dal 04/10: «2.0 kg to lose to reach it»), sonno e passi della settimana,
 le ultime cinque sedute (dal 04/10 con ogni cifra dei grafici: frequenza media e massima, passo, cadenza,

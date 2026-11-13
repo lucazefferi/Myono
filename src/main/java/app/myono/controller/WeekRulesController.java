@@ -23,7 +23,8 @@ import app.myono.service.WeekRearrangementService;
  * <p>Luca: <i>«Nel menu laterale non è ancora presente la voce "organizza" con le voci per gestire organizzazione
  * settimanale, preferenze nei piani e negli stili di allenamento»</i>. Fino al 30/10 la scelta su corsa e palestra era un
  * foglio di «Attività programmate» («Come organizzi»), e le regole fisse non le diceva nessuna pagina. Qui ci sono le due
- * scelte a un tocco, le regole che valgono per tutti e quello che lo storico ha capito, con la porta agli orari.
+ * scelte a un tocco, le regole che valgono per tutti e quello che lo storico ha capito, con la porta a «Riorganizza la
+ * settimana» (fino al 13/11 agli orari).
  */
 @Controller
 public class WeekRulesController {
@@ -67,7 +68,7 @@ public class WeekRulesController {
     }
 
     /**
-     * Le due scelte, salvate a ogni tocco (lo script di «Gli orari a un tocco» invia il modulo) o dal bottone senza script.
+     * Le due scelte, salvate a ogni tocco (lo script di «Le scelte a un tocco» invia il modulo) o dal bottone senza script.
      *
      * <p>Il modulo manda sempre tutte e due: un valore sconosciuto per corsa e palestra vale «non l'ho detto», e per le
      * attività uguali {@code mai} vale «mai», {@code chiedi} «Quando approvo io» (05/11), il resto «si può». Sono impostazioni, non testo libero, e il coach le legge come fatti.

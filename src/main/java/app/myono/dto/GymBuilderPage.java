@@ -24,12 +24,11 @@ public record GymBuilderPage(int times, Facts facts) {
      * @param age          gli anni, o null
      * @param weightKg     il peso del profilo, o null
      * @param goals        quanti obiettivi ha
-     * @param hours        se ha compilato «Stile di vita e orari»
      * @param otherSports  le altre discipline dichiarate
      * @param openInjuries quanti infortuni aperti
      * @param cards        quante schede ha già
      */
-    public record Facts(Integer age, BigDecimal weightKg, int goals, boolean hours, List<SportType> otherSports,
+    public record Facts(Integer age, BigDecimal weightKg, int goals, List<SportType> otherSports,
             int openInjuries, int cards) {
         /** Le collezioni ricevute, copiate: il record non cambia con chi le ha passate (DECISIONI 2026-11-13 (17)). */
         public Facts {

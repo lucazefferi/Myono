@@ -77,8 +77,9 @@ class TheDrawerHasTheMockGroupsTest {
         assertThat(groups.keySet()).containsExactly("singole-0", "Piano di allenamento", "Le tue schede", "Organizza",
                 "Corpo e nutrizione", "singole-4", "Obiettivi e gare", "Coach", "Dispositivi", "Account");
         assertThat(groups.get("singole-4")).containsExactly("/analisi");
-        assertThat(groups.get("Organizza")).as("gli orari e le regole della settimana, che era un foglio del calendario")
-                .containsExactly("/orari", "/organizza", "/planned?ripianifica=");
+        assertThat(groups.get("Organizza")).as("le regole della settimana, che era un foglio del calendario, e «Riorganizza»;"
+                + " gli orari se ne sono andati il 13/11")
+                .containsExactly("/organizza", "/planned?ripianifica=");
         assertThat(groups.get("singole-0")).containsExactly("/dashboard");
         // «Schede palestra» e «Altre discipline» sotto «Inizia un allenamento» (06/11, Davide: «Schede palestra: dedicato solo
         // alla palestra / Altre discipline: tutte le altre schede»).
@@ -97,7 +98,7 @@ class TheDrawerHasTheMockGroupsTest {
         assertThat(groups.get("Coach")).as("la chat anche qui, oltre che nella barra (Luca: «Sì, tienili»)")
                 .containsExactly("/chat", "/memory", "/coach");
         assertThat(groups.get("Dispositivi")).containsExactly("/connections", "/import");
-        assertThat(groups.get("Account")).as("gli orari sono in «Organizza» dal 30/10; il messaggio del test si rilegge qui (04/11)")
+        assertThat(groups.get("Account")).as("gli orari erano in «Organizza» dal 30/10 al 13/11; il messaggio del test si rilegge qui (04/11)")
                 .containsExactly("/profile", "/il-test");
         assertThat(drawer("/dashboard")).as("niente «Abbonamento»: i pagamenti sono un segnaposto")
                 .doesNotContainIgnoringCase("abbonamento");
@@ -128,7 +129,7 @@ class TheDrawerHasTheMockGroupsTest {
         assertThat(openGroup(drawer("/storico/infortuni"))).isEqualTo("Corpo e nutrizione");
         assertThat(openGroup(drawer("/memory"))).isEqualTo("Coach");
         assertThat(openGroup(drawer("/import"))).isEqualTo("Dispositivi");
-        assertThat(openGroup(drawer("/orari"))).isEqualTo("Organizza");
+        assertThat(openGroup(drawer("/orari"))).as("la pagina degli orari non c'è più (13/11)").isNull();
         assertThat(openGroup(drawer("/organizza"))).isEqualTo("Organizza");
         assertThat(openGroup(drawer("/privacy"))).as("i tuoi dati sono fusi nel profilo").isEqualTo("Account");
         assertThat(openGroup(drawer("/dashboard"))).as("sulla home nessuno").isNull();

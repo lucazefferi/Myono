@@ -52,7 +52,7 @@ class AGymCardDoesNotLandOnARunTest {
     private final AthleteClock clock = mock(AthleteClock.class);
     private final PlanCalendar calendar = new PlanCalendar(mock(MacroCycleRepository.class), mock(MacroCycleService.class),
             sessions, mock(PlannedSessionService.class), mock(UserDisciplineRepository.class), days, cards,
-            new WeekAvailabilityService(mock(app.myono.repository.WeekAvailabilityRepository.class)), clock,
+            clock,
             mock(org.springframework.context.MessageSource.class), mock(SessionLoads.class), mock(app.myono.repository.UserAccountRepository.class),
                 mock(app.myono.repository.MacroCycleCardRepository.class), mock(PlanTests.class));
 

@@ -96,8 +96,9 @@ public class CoachNudges {
          */
         WEIGH_TODAY,
         /**
-         * «Sistema la settimana» della Home (e la carta degli orari, senza un piano), anche in chat (08/11): la domenica la
-         * settimana dopo, il lunedì questa, finché non è impostata. Una volta per settimana.
+         * «Sistema la settimana» della Home, anche in chat (08/11): la domenica la settimana dopo, il lunedì questa, finché non
+         * è sistemata in «Riorganizza la settimana», e solo con le sedute di un piano (13/11: fino ad allora anche la carta degli
+         * orari, senza un piano). Una volta per settimana.
          */
         WEEK_SETUP,
         /**
@@ -439,13 +440,12 @@ public class CoachNudges {
         if (facts.home().weighToday()) {
             due.add(new Nudge(Kind.WEIGH_TODAY, day, "nudge.weighToday", List.of(), List.of(AppSection.WEIGH_IN)));
         }
-        if (facts.home().weekToSet() != null) {
+        // La settimana da sistemare, solo con le sedute di un piano (13/11): senza, in «Riorganizza» non c'è niente da smistare,
+        // e la carta degli orari che lo chiedeva lo stesso se n'è andata con la pagina.
+        if (facts.home().weekToSet() != null && facts.home().weekSessions() > 0) {
             String which = facts.home().weekToSetIsNext() ? "next" : "this";
-            boolean plan = facts.home().weekSessions() > 0;
-            due.add(new Nudge(Kind.WEEK_SETUP, facts.home().weekToSet().toString(),
-                    plan ? "nudge.weekSetup." + which : "nudge.weekSetup.noPlan." + which,
-                    plan ? List.of(facts.home().weekSessions(), facts.home().weekKey()) : List.of(),
-                    List.of(AppSection.HOURS)));
+            due.add(new Nudge(Kind.WEEK_SETUP, facts.home().weekToSet().toString(), "nudge.weekSetup." + which,
+                    List.of(facts.home().weekSessions(), facts.home().weekKey()), List.of(AppSection.HOURS)));
         }
         // Il giorno di una seduta, di un test o di una gara (08/11): solo in chat, una volta al giorno, dal mattino.
         if (facts.home().plannedToday() != null && !time.isBefore(MORNING)) {
@@ -626,7 +626,7 @@ public class CoachNudges {
                 homeOf(userId, now).planning(plannedToday(userId, today, planned, locale))).withCalledOff(calledOff);
     }
 
-    /** Pesata, orari e sedute del piano: le stesse letture della Home (08/11). Senza i servizi, nessuna carta. */
+    /** Pesata, settimana da sistemare e sedute del piano: le stesse letture della Home (08/11). Senza i servizi, nessuna carta. */
     private org.springframework.beans.factory.ObjectProvider<WeightLogService> weights;
     private org.springframework.beans.factory.ObjectProvider<WeekAvailabilityService> weeks;
     private org.springframework.beans.factory.ObjectProvider<AdaptedWeekService> adaptedWeeks;
@@ -648,11 +648,11 @@ public class CoachNudges {
         AdaptedWeekService adapted = adaptedWeeks == null ? null : adaptedWeeks.getIfAvailable();
         boolean weigh = weight != null && weight.reminderDue(userId);
         LocalDate today = now.today();
-        var toSet = week == null ? java.util.Optional.<app.myono.dto.AvailableWeek>empty() : week.toAskOnTheHome(userId, today);
+        var toSet = week == null ? java.util.Optional.<LocalDate>empty() : week.toAskOnTheHome(userId, today);
         if (toSet.isEmpty()) {
             return new Home(weigh, null, false, 0, 0);
         }
-        LocalDate monday = toSet.get().monday();
+        LocalDate monday = toSet.get();
         AdaptedWeekService.PlannedWeek planned = adapted == null ? new AdaptedWeekService.PlannedWeek(0, 0)
                 : adapted.plannedOf(userId, monday);
         return new Home(weigh, monday, monday.isAfter(today), planned.sessions(), planned.key());

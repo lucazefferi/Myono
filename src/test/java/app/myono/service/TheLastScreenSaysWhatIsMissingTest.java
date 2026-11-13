@@ -70,15 +70,8 @@ class TheLastScreenSaysWhatIsMissingTest {
         MemoryService memory = mock(MemoryService.class);
         when(memory.listAll(any())).thenReturn(List.of());
         return new OnboardingService(users, disciplines, goals,
-                mock(TrainingHistoryService.class), mock(TrainingPlanService.class), weeks(),
-                AthleteClockForTests.rome(), memory,
+                mock(TrainingHistoryService.class), mock(TrainingPlanService.class), memory,
                 mock(app.myono.repository.MacroCycleRepository.class));
-    }
-
-    private static WeekAvailabilityService weeks() {
-        WeekAvailabilityService weeks = mock(WeekAvailabilityService.class);
-        when(weeks.week(any(), any())).thenAnswer(ask -> app.myono.dto.AvailableWeek.neverSet(ask.getArgument(1)));
-        return weeks;
     }
 
     @Test

@@ -458,7 +458,7 @@
                 <details class="gym-knows" th:with="facts=${gymPage.facts()}">
                     <summary>
                         <span><span th:text="#{plan.brief.knows}">What Myono already knows</span>
-                            <small th:text="#{plan.brief.knows.copy}">Profile, goals, hours, sports, injuries, cards</small></span>
+                            <small th:text="#{plan.brief.knows.copy}">Profile, goals, sports, injuries, cards</small></span>
                         <b th:text="#{plan.brief.knows.open}">Look</b>
                     </summary>
                     <div class="card profile-rows">
@@ -471,10 +471,6 @@
                             <li class="record-tile body-row"><a class="record-open" th:href="@{/goals}">
                                 <span class="record-head"><span class="record-what" th:text="#{plan.brief.knows.goals}">Goals</span></span>
                                 <span class="record-state" th:text="#{plan.brief.knows.goals.value(${facts.goals()})}">2 goals</span></a></li>
-                            <li class="record-tile body-row"><a class="record-open" th:href="@{/orari}">
-                                <span class="record-head"><span class="record-what" th:text="#{plan.brief.knows.hours}">Hours</span></span>
-                                <span class="record-state" th:classappend="${!facts.hours()} ? 'is-missing'"
-                                      th:text="${facts.hours()} ? #{plan.brief.knows.hours.set} : #{plan.brief.knows.missing}">Set</span></a></li>
                             <li class="record-tile body-row"><a class="record-open" th:href="@{/goals}">
                                 <span class="record-head"><span class="record-what" th:text="#{plan.brief.knows.sports}">Other sports</span></span>
                                 <span class="record-state" th:text="#{plan.brief.knows.sports.value(${#lists.size(facts.otherSports())})}">1 sport</span></a></li>

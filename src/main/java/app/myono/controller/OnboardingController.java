@@ -54,7 +54,7 @@ import app.myono.service.UserService;
  * only decides what to show and where to go next. A wizard with its own copy of "how to save a
  * profile" is a second definition of the rules, and the two drift the first time one of them changes.
  * The same goes for everything the later steps touch: the schedule's photos go through the ordinary
- * {@code POST /plans/import} and its editor, the week through {@code WeekAvailabilityService}.
+ * {@code POST /plans/import} and its editor.
  *
  * <p>Both forms are seeded from what is already stored before the request binds over them. Without
  * that, a screen that asks for four of the profile's fifteen fields would write null over the other
@@ -102,9 +102,6 @@ public class OnboardingController {
     private final GymPlanWriter gymWriter;
     /** Legge le righe di «Altro che dovrei sapere?» per i fatti durevoli, come il check-up (03/10). */
     private final SelfReportNotes selfReports;
-    /** Gli orari: il passo «Quando puoi allenarti» (31/10). */
-    private final app.myono.service.WeekAvailabilityService weeks;
-    private final app.myono.service.AthleteClock clock;
     /** I piani aperti, sul passo «Il tuo allenamento» (31/10). */
     private final app.myono.service.PlanBookService book;
     /** The scales of {@link ProfileForm}, asked of the body's numbers after their shape was read (D6). */
@@ -115,7 +112,6 @@ public class OnboardingController {
             CurrentUserProvider currentUser,
             LocaleResolver locales, GoalTextReader goalReader, app.myono.service.TrainingPlanService plans,
             GymPlanWriter gymWriter, SelfReportNotes selfReports,
-            app.myono.service.WeekAvailabilityService weeks, app.myono.service.AthleteClock clock,
             app.myono.service.PlanBookService book,
             jakarta.validation.Validator validator, app.myono.service.WeightGuardrail guardrail) {
         this.onboarding = onboarding;
@@ -126,8 +122,6 @@ public class OnboardingController {
         this.plans = plans;
         this.gymWriter = gymWriter;
         this.selfReports = selfReports;
-        this.weeks = weeks;
-        this.clock = clock;
         this.book = book;
         this.validator = validator;
         this.guardrail = guardrail;
@@ -274,43 +268,6 @@ public class OnboardingController {
         }
         return saveGoalsForm(OnboardingStep.SPORTS, form, binding, typed, model);
     }
-
-    /**
-     * Quando puoi allenarti (31/10): i giorni spuntati con le loro ore, gli altri di riposo, nella settimana da impostare
-     * degli orari. Si legge tutto prima di scrivere: un giorno con le ore fuori dalla scala torna con la frase e non
-     * scrive niente. Nessun giorno spuntato e' un rifiuto, perche' una settimana tutta di riposo non e' una risposta: chi
-     * non lo sa ancora ha «Lo inserisco dopo».
-     */
-    @PostMapping("/welcome/hours")
-    public String saveHours(@RequestParam(required = false) List<String> giorno, @RequestParam Map<String, String> typed,
-            Model model) {
-        UUID userId = currentUser.get().id();
-        java.time.LocalDate today = clock.today(userId);
-        java.time.LocalDate monday = app.myono.service.WeekAvailabilityService.weekToSet(today);
-        Set<String> ticked = giorno == null ? Set.of() : Set.copyOf(giorno);
-        List<app.myono.dto.DayAvailability> days = new java.util.ArrayList<>();
-        for (java.time.DayOfWeek day : java.time.DayOfWeek.values()) {
-            String minutes = ticked.contains(day.name()) ? typed.get("minuti_" + day.name()) : null;
-            if (ticked.contains(day.name()) && (minutes == null || minutes.isBlank())) {
-                minutes = String.valueOf(app.myono.dto.DayAvailability.FEWEST);
-            }
-            var read = app.myono.dto.DayAvailability.read(day, minutes, null);
-            if (read.isEmpty()) {
-                model.addAttribute("errorKey", "onboarding.hours.error.time");
-                return render(OnboardingStep.HOURS, model);
-            }
-            days.add(read.get());
-        }
-        if (days.stream().noneMatch(app.myono.dto.DayAvailability::trains)) {
-            model.addAttribute("errorKey", "onboarding.hours.error.none");
-            return render(OnboardingStep.HOURS, model);
-        }
-        for (app.myono.dto.DayAvailability day : days) {
-            weeks.saveDay(userId, today, monday, day);
-        }
-        return forward(userId, OnboardingStep.HOURS);
-    }
-
     /** What they are training for, and a target weight if they have one. Same form, other half. */
     @PostMapping("/welcome/goals")
     public String saveGoals(@ModelAttribute("goalsForm") GoalsForm form, BindingResult binding,
@@ -779,11 +736,6 @@ public class OnboardingController {
             model.addAttribute("gymMostCards", GYM_MOST_CARDS);
             model.addAttribute("gymMissingDays", java.util.stream.IntStream.rangeClosed(cards.size() + 1, days)
                     .boxed().toList());
-        }
-        if (step == OnboardingStep.HOURS) {
-            java.time.LocalDate monday = app.myono.service.WeekAvailabilityService.weekToSet(clock.today(userId));
-            model.addAttribute("hoursWeek", weeks.week(userId, monday));
-            model.addAttribute("hourChoices", app.myono.dto.DayAvailability.choices());
         }
         if (step == OnboardingStep.GOALS) {
             model.addAttribute("openCategories", openCategories(model));

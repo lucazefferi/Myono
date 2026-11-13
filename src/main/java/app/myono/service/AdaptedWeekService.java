@@ -18,31 +18,29 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import app.myono.dto.AdaptedWeek;
-import app.myono.dto.AvailableWeek;
-import app.myono.dto.DayAvailability;
 import app.myono.model.PlannedSession;
 import app.myono.model.SessionKind;
 import app.myono.service.WeekRearranger.Change;
 import app.myono.service.WeekRearranger.Op;
 
 /**
- * La settimana del piano a lungo termine messa nei giorni e nei minuti di «Stile di vita e orari», e la sua conferma (Luca,
- * 29/10: «La settimana deve di default [essere] caricata con le attività previste dal piano a lungo termine, modificata in
- * base alle disponibilità dell'utente», con «Applica» sempre (era «Va bene così» fino al 01/11); docs/lavoro/SETTIMANA-ADATTIVA.md §3.8, fase B2).
+ * La settimana del piano a lungo termine messa nei giorni dell'atleta, e la sua applicazione (Luca, 29/10: «La settimana deve
+ * di default [essere] caricata con le attività previste dal piano a lungo termine, modificata in base alle disponibilità
+ * dell'utente», con «Applica» sempre (era «Va bene così» fino al 01/11); docs/lavoro/SETTIMANA-ADATTIVA.md §3.8, fase B2).
  *
- * <p>Una responsabilità che nessuna classe aveva: <b>dire alla pagina degli orari come il piano sta nei suoi giorni</b>. Il
- * calendario lo calcola {@link WeekRearranger} attraverso {@link WeekRearrangementService#forTheWeek}, con le regole di
- * sempre; qui si mettono in due file (il piano, la settimana adattata), si scrive il perché di ogni cambiamento a parole -
- * mai una soglia né una regola, la stessa scelta della carta del mattino (§5.3) - e si conferma.
+ * <p>Una responsabilità che nessuna classe aveva: <b>dire a «Riorganizza la settimana» e alla chat come il piano sta nei
+ * giorni</b>. Il calendario lo calcola {@link WeekRearranger} attraverso {@link WeekRearrangementService#forTheRequest}, con
+ * le regole di sempre; qui si mettono in due file (il piano, la settimana adattata), si scrive il perché di ogni cambiamento a
+ * parole - mai una soglia né una regola, la stessa scelta della carta del mattino (§5.3) - e si applica. Fino al 13/11 c'era
+ * anche la pagina «Stile di vita e orari», con la sua conferma: la riorganizzazione passa solo da «Riorganizza».
  *
- * <p><b>Niente passa dal modello</b>: le frasi sono di Java, dai fatti che ha in mano (il riposo, i minuti, le abitudini). La
- * pagina le paga zero, e una settimana che non cambia non costa niente.
+ * <p><b>Niente passa dal modello</b>: le frasi sono di Java, dai fatti che ha in mano (il riposo, i minuti detti a parole, le
+ * abitudini). La pagina le paga zero, e una settimana che non cambia non costa niente.
  */
 @Service
 public class AdaptedWeekService {
 
     private final WeekRearrangementService rearrangement;
-    private final WeekAvailabilityService availability;
     private final PlanCalendar calendar;
     private final MessageSource messages;
     private final app.myono.repository.PlannedSessionRepository sessions;
@@ -59,10 +57,9 @@ public class AdaptedWeekService {
         return broken.stream().map(rule -> "planned.broken." + rule.name()).toList();
     }
 
-    public AdaptedWeekService(WeekRearrangementService rearrangement, WeekAvailabilityService availability,
+    public AdaptedWeekService(WeekRearrangementService rearrangement,
             PlanCalendar calendar, MessageSource messages, app.myono.repository.PlannedSessionRepository sessions) {
         this.rearrangement = rearrangement;
-        this.availability = availability;
         this.calendar = calendar;
         this.messages = messages;
         this.sessions = sessions;
@@ -70,8 +67,8 @@ public class AdaptedWeekService {
 
     /**
      * Quante sedute di un piano ha la settimana del lunedì {@code monday}, e quante sono chiave (il lungo, le ripetute: {@link
-     * PlanReconciliation#isKey(app.myono.model.SessionKind)}): la carta «Sistema la settimana» in home (31/10, F4 di DA-FARE §49) lo dice prima di chiedere
-     * gli orari. Letta solo la domenica e il lunedì, quando la carta c'è.
+     * PlanReconciliation#isKey(app.myono.model.SessionKind)}): la carta «Sistema la settimana» in home (31/10, F4 di DA-FARE §49) lo dice prima di portare a
+     * «Riorganizza la settimana». Letta solo la domenica e il lunedì, quando la carta c'è.
      */
     @Transactional(readOnly = true)
     public PlannedWeek plannedOf(UUID userId, LocalDate monday) {
@@ -92,21 +89,8 @@ public class AdaptedWeekService {
     }
 
     /**
-     * Il piano della settimana del lunedì {@code monday} e la stessa adattata, o vuoto quando non c'è niente da adattare: gli
-     * orari mai impostati (nessun limite: «adattata ai tuoi orari» sarebbe falso), o nessuna seduta di un piano.
-     */
-    @Transactional(readOnly = true)
-    public Optional<AdaptedWeek> of(UUID userId, LocalDate monday, Locale locale) {
-        WeekRearrangementService.ForTheWeek week = rearrangement.forTheWeek(userId, monday);
-        if (!week.days().isSet() || week.rows().stream().noneMatch(row -> row.getMacroCycleId() != null)) {
-            return Optional.empty();
-        }
-        return Optional.of(build(monday, week, reconcile(userId, monday, week), null, locale));
-    }
-
-    /**
      * L'anteprima di «Ripianifica la settimana» (30/10): la settimana del lunedì {@code monday} con quello che l'atleta ha
-     * chiesto, nelle due file con le frecce come sotto gli orari. Vuota quando la settimana non ha sedute da qui alla
+     * chiesto, nelle due file con le frecce come in chat. Vuota quando la settimana non ha sedute da qui alla
      * domenica. Il riorganizzatore che non trova una settimana che tenga le regole lascia la settimana com'è: la pagina lo
      * dice ({@link Preview#possible}).
      */
@@ -177,8 +161,8 @@ public class AdaptedWeekService {
 
     /**
      * «Applica» sotto l'anteprima: i passi ricalcolati dalla stessa richiesta, tutti o nessuno, solo se sono quelli che
-     * l'anteprima mostrava ({@code seen}); con «Il piano non torna», la soluzione scelta. La settimana degli orari non si
-     * tocca: la richiesta vale per questa settimana, non per le prossime. Se i passi toccano una seduta spostata a mano e
+     * l'anteprima mostrava ({@code seen}); con «Il piano non torna», la soluzione scelta. Le parole non toccano i
+     * giorni dell'atleta: la richiesta vale per questa settimana, non per le prossime. Se i passi toccano una seduta spostata a mano e
      * l'atleta non ha ancora risposto, non si scrive niente e torna {@link #HAND_MOVED}: la pagina fa la domanda. Una
      * settimana che va già bene (nessun passo, la stessa impronta) è fatta senza scrivere niente (04/11).
      *
@@ -236,52 +220,6 @@ public class AdaptedWeekService {
         java.util.Set<UUID> byHand = week.rows().stream().filter(app.myono.model.PlannedSession::isMovedByHand)
                 .map(app.myono.model.PlannedSession::getId).collect(java.util.stream.Collectors.toSet());
         return steps.stream().anyMatch(step -> byHand.contains(step.sessionId()));
-    }
-
-    /**
-     * «Applica» ({@code adapt}) o «Lascia com'è»: la settimana degli orari diventa confermata, e con il primo
-     * i cambiamenti si applicano tutti o nessuno ({@link WeekRearrangementService#apply(UUID, List, LocalDate)}).
-     *
-     * <p>I passi non arrivano dalla pagina: si ricalcolano qui, e si applicano solo se sono quelli che la pagina mostrava
-     * ({@code seen}, l'impronta). Una settimana cambiata nel frattempo - un giorno degli orari salvato in un'altra scheda,
-     * una seduta spostata a mano - torna sulla pagina com'è adesso, invece di applicare qualcosa che l'atleta non ha visto.
-     *
-     * <p>Con «Il piano non torna» la soluzione scelta ({@code choice}, un codice dell'elenco chiuso) prende il posto del salto
-     * della seduta chiave; «Ripianificare il resto del blocco» riscrive le settimane del piano dal lunedì dopo, quando il
-     * resto è applicato. Una soluzione che non c'è più, o un riquadro senza scelta, non applica niente.
-     *
-     * @return la chiave del rifiuto, o null quando è fatto
-     */
-    @Transactional
-    public String confirm(UUID userId, LocalDate today, LocalDate monday, boolean adapt, String seen, String choice,
-            Locale locale) {
-        if (!WeekAvailabilityService.settable(monday, today)) {
-            return "availability.error.confirm";
-        }
-        if (adapt) {
-            WeekRearrangementService.ForTheWeek week = rearrangement.forTheWeek(userId, monday);
-            Reconciled reconciled = reconcile(userId, monday, week);
-            List<WeekRearrangementService.Step> steps = reconciled.steps();
-            if (!fingerprint(steps).equals(seen)) {
-                return "adapted.error.changed";
-            }
-            PlanReconciliation.Solution solution = null;
-            if (reconciled.key() != null) {
-                solution = PlanReconciliation.chosen(reconciled.solutions(), choice).orElse(null);
-                if (solution == null) {
-                    return "adapted.error.changed";
-                }
-                steps = reconciled.withSolution(solution);
-            }
-            if (!steps.isEmpty()
-                    && rearrangement.apply(userId, steps, TrainingWeek.containing(monday).sunday()).problem() != null) {
-                return "adapted.error.changed";
-            }
-            if (solution != null && solution.kind() == PlanReconciliation.Kind.REPLAN) {
-                calendar.replanFrom(userId, week.planOf(reconciled.key().id()), monday.plusWeeks(1), locale);
-            }
-        }
-        return availability.confirm(userId, today, monday).isPresent() ? null : "availability.error.confirm";
     }
 
     // ---------- il piano, riconciliato ----------
@@ -762,28 +700,27 @@ public class AdaptedWeekService {
         };
         String why = switch (op) {
             case MOVE -> word("adapted.why.moved", locale, dayName(session.day(), locale), dayName(change.to(), locale))
-                    + " " + leaving(session, week, request, locale) + arriving(change.to(), week.days(), locale);
+                    + " " + leaving(session, week, request, locale);
             case SHORTEN -> word(week.plan().eveShakeouts().contains(session.id()) ? "adapted.why.eve"
                     : "adapted.why.shorter", locale);
             case EXTEND -> word("adapted.why.longer", locale);
             case BACK -> word("adapted.why.back", locale, dayName(change.to() == null ? session.day() : change.to(), locale));
-            case DROP -> word(session.minutes() != null && !fitsSomewhere(session, week.days())
+            case DROP -> word(session.minutes() != null && !fitsSomewhere(session, week)
                     ? "adapted.why.drop.time" : "adapted.why.drop", locale,
-                    session.minutes() == null ? "" : DayAvailability.longLabel(session.minutes()));
+                    session.minutes() == null ? "" : AdaptedWeek.longLabel(session.minutes()));
         };
         return new AdaptedWeek.Change(k, op, from, to, look, title, why);
     }
 
     /**
-     * Perché lascia il suo giorno: il riposo, il tempo, o le altre sedute. Un giorno in cui non si allena mai è un riposo
-     * degli orari dal 29/10, e lo dice la prima frase.
+     * Perché lascia il suo giorno: quello che l'atleta ha chiesto, il riposo, o le altre sedute. Un riposo è un giorno «no» di
+     * un piano o uno tolto in «Riorganizza» (13/11); fino ad allora c'era anche «ci sta solo un'ora», dalle ore degli orari.
      */
     private String leaving(WeekRearranger.Session session, WeekRearrangementService.ForTheWeek week,
             app.myono.dto.WeekRequest request, Locale locale) {
         LocalDate day = session.day();
-        Integer room = week.days().minutesOn(day);
         String name = capitalized(dayName(day, locale), locale);
-        // Quello che l'atleta ha chiesto viene prima degli orari: è il motivo per cui la settimana cambia (30/10).
+        // Quello che l'atleta ha chiesto viene prima dei suoi giorni: è il motivo per cui la settimana cambia (30/10).
         if (request != null && request.asksToMove(session.id())) {
             return word("adapted.why.asked.move", locale);
         }
@@ -795,31 +732,27 @@ public class AdaptedWeekService {
         }
         if (request != null && request.minutes().containsKey(day) && session.minutes() != null
                 && session.minutes() > request.minutes().get(day)) {
-            return word("adapted.why.asked.short", locale, name, DayAvailability.longLabel(request.minutes().get(day)));
+            return word("adapted.why.asked.short", locale, name, AdaptedWeek.longLabel(request.minutes().get(day)));
         }
-        if (room != null && room == 0) {
+        if (!week.days().day(day.getDayOfWeek()).trains()) {
             return word("adapted.why.rest", locale, name);
-        }
-        if (room != null && session.minutes() != null && session.minutes() > room) {
-            return word("adapted.why.short", locale, name, DayAvailability.longLabel(room),
-                    DayAvailability.longLabel(session.minutes()));
         }
         return word("adapted.why.balance", locale);
     }
 
-    /** Il tempo del giorno d'arrivo, se la settimana degli orari lo dice (fino al 02/11 anche quando: i momenti). */
-    private String arriving(LocalDate day, AvailableWeek days, Locale locale) {
-        DayAvailability there = days.day(day.getDayOfWeek());
-        if (!there.trains()) {
-            return "";
+    /**
+     * Se c'è almeno un giorno della settimana, non di riposo, con il tempo che la seduta chiede: senza minuti detti a parole
+     * un giorno non ha limite.
+     */
+    private static boolean fitsSomewhere(WeekRearranger.Session session, WeekRearrangementService.ForTheWeek week) {
+        LocalDate monday = TrainingWeek.containing(week.firstDay()).monday();
+        for (LocalDate day = monday; !day.isAfter(monday.plusDays(6)); day = day.plusDays(1)) {
+            Integer room = week.minutes().get(day);
+            if (room == null || room >= session.minutes()) {
+                return true;
+            }
         }
-        return " " + word("adapted.why.there", locale, capitalized(dayName(day, locale), locale),
-                DayAvailability.longLabel(there.minutes()));
-    }
-
-    /** Se c'è almeno un giorno della settimana con il tempo che la seduta chiede. */
-    private static boolean fitsSomewhere(WeekRearranger.Session session, AvailableWeek days) {
-        return days.days().stream().anyMatch(day -> day.trains() && day.minutes() >= session.minutes());
+        return false;
     }
 
     /** «Il lungo», «Le ripetute», o il nome della disciplina quando il tipo non c'è. */

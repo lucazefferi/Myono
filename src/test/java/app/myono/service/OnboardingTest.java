@@ -75,7 +75,6 @@ class OnboardingTest {
     private UserGoalRepository goals;
     private TrainingHistoryService history;
     private TrainingPlanService plans;
-    private WeekAvailabilityService weeks;
     private MemoryService memory;
     private app.myono.repository.MacroCycleRepository macroCycles;
     private OnboardingService onboarding;
@@ -88,11 +87,9 @@ class OnboardingTest {
         goals = mock(UserGoalRepository.class);
         history = mock(TrainingHistoryService.class);
         plans = mock(TrainingPlanService.class);
-        weeks = mock(WeekAvailabilityService.class);
         memory = mock(MemoryService.class);
         macroCycles = mock(app.myono.repository.MacroCycleRepository.class);
-        onboarding = new OnboardingService(users, disciplines, goals, history, plans, weeks,
-                AthleteClockForTests.rome(), memory, macroCycles);
+        onboarding = new OnboardingService(users, disciplines, goals, history, plans, memory, macroCycles);
 
         account = new UserAccount(ATHLETE, "athlete@example.com", "hash", "Davide", Instant.now());
         when(users.findById(ATHLETE)).thenReturn(Optional.of(account));
@@ -100,7 +97,6 @@ class OnboardingTest {
         when(goals.findFor(any())).thenReturn(List.of());
         when(history.count(any())).thenReturn(0L);
         when(plans.count(any())).thenReturn(0L);
-        when(weeks.week(any(), any())).thenAnswer(ask -> app.myono.dto.AvailableWeek.neverSet(ask.getArgument(1)));
         when(memory.listAll(any())).thenReturn(List.of());
     }
 
@@ -139,11 +135,8 @@ class OnboardingTest {
         assertThat(onboarding.nextAfter(ATHLETE, OnboardingStep.WELCOME)).isEqualTo(OnboardingStep.SPORTS);
 
         declare(SportType.RUNNING, SportType.STRENGTH);
-        // After the disciplines, the typical week (31/10), then the weight goal; the plan is last.
-        assertThat(onboarding.nextAfter(ATHLETE, OnboardingStep.WELCOME)).isEqualTo(OnboardingStep.HOURS);
-
-        when(weeks.week(any(), any())).thenAnswer(ask -> new app.myono.dto.AvailableWeek(ask.getArgument(1),
-                app.myono.dto.AvailableWeek.neverSet(ask.getArgument(1)).days(), app.myono.dto.AvailableWeek.State.OWN, null));
+        // After the disciplines the weight goal: the hours of the typical week (31/10) left on 13/11, with the hours
+        // themselves. The plan is last.
         assertThat(onboarding.nextAfter(ATHLETE, OnboardingStep.WELCOME)).isEqualTo(OnboardingStep.GOALS);
 
         when(goals.findFor(ATHLETE)).thenReturn(List.of(AthleteGoal.values()[0]));
@@ -170,7 +163,7 @@ class OnboardingTest {
     @DisplayName("a question left blank still moves on rather than asking again")
     void aSkippedAnswerDoesNotLoop() {
         assertThat(onboarding.nextAfter(ATHLETE, OnboardingStep.BODY)).isEqualTo(OnboardingStep.SPORTS);
-        assertThat(onboarding.nextAfter(ATHLETE, OnboardingStep.HOURS)).isEqualTo(OnboardingStep.GOALS);
+        assertThat(onboarding.nextAfter(ATHLETE, OnboardingStep.SPORTS)).isEqualTo(OnboardingStep.GOALS);
         assertThat(onboarding.nextAfter(ATHLETE, OnboardingStep.SYNC)).isEqualTo(OnboardingStep.PLAN);
         assertThat(onboarding.nextAfter(ATHLETE, OnboardingStep.PLAN)).isEqualTo(OnboardingStep.DONE);
     }
@@ -198,17 +191,17 @@ class OnboardingTest {
     /**
      * The count does not change under the athlete (31/10): «Passo 1 di 7» became «Passo 3 di 8» the moment the
      * gym was ticked, because the schedule was a step of its own for gym athletes only. Now every athlete has the
-     * same seven, and the schedules sit inside the last one.
+     * same six (seven until the hours left, 13/11), and the schedules sit inside the last one.
      */
     @Test
-    @DisplayName("the count is the same seven before and after the disciplines, gym or not")
+    @DisplayName("the count is the same six before and after the disciplines, gym or not")
     void theCountDoesNotChangeWithTheDisciplines() {
         int before = onboarding.progress(ATHLETE, OnboardingStep.BODY).size();
         declare(SportType.RUNNING);
-        assertThat(onboarding.progress(ATHLETE, OnboardingStep.HOURS)).hasSize(before);
+        assertThat(onboarding.progress(ATHLETE, OnboardingStep.GOALS)).hasSize(before);
         declare(SportType.RUNNING, SportType.STRENGTH);
-        assertThat(onboarding.progress(ATHLETE, OnboardingStep.HOURS)).hasSize(before);
-        assertThat(before).as("tu, cosa alleni, quando, peso, note, sincronizza, piano").isEqualTo(7);
+        assertThat(onboarding.progress(ATHLETE, OnboardingStep.GOALS)).hasSize(before);
+        assertThat(before).as("tu, cosa alleni, peso, note, sincronizza, piano").isEqualTo(6);
     }
 
     /**
@@ -386,8 +379,8 @@ class OnboardingTest {
         declare(SportType.RUNNING);
         var progress = onboarding.progress(ATHLETE, OnboardingStep.SPORTS);
 
-        // All seven for everybody (31/10): the gym schedules are inside the plan section.
-        assertThat(progress).hasSize(7);
+        // All six for everybody (31/10; seven until the hours left on 13/11): the gym schedules are inside the plan section.
+        assertThat(progress).hasSize(6);
         assertThat(progress.stream().map(dot -> dot.step()))
                 .doesNotContain(OnboardingStep.WELCOME, OnboardingStep.DONE);
         assertThat(progress.get(0).satisfied()).as("the body figures are in").isTrue();
@@ -421,8 +414,7 @@ class OnboardingTest {
 
         assertThat(controller)
                 .contains("users.updateProfile(user.id(), form, BODY_FIELDS)")
-                .contains("users.updateGoals(userId, form, ")
-                .contains("weeks.saveDay(userId, today, monday, ");
+                .contains("users.updateGoals(userId, form, ");
         assertThat(controller)
                 .as("and the forms are seeded, or a four-field screen writes null over the rest")
                 .contains("@ModelAttribute(\"bodyForm\")")
@@ -575,14 +567,14 @@ class OnboardingTest {
 
     /**
      * The plan is last, after everything a plan reads (31/10, Luca: «Alla fine metti sezione per creare un piano di
-     * allenamento»): the disciplines lead to the week, and the sync to the plan.
+     * allenamento»): the disciplines lead to the weight goal (to the week of hours until 13/11), and the sync to the plan.
      */
     @Test
-    @DisplayName("the disciplines lead to the week, and the plan comes last")
+    @DisplayName("the disciplines lead to the goal, and the plan comes last")
     void thePlanComesLast() {
         fillTheProfile();
         declare(SportType.RUNNING, SportType.STRENGTH);
-        assertThat(onboarding.nextAfter(ATHLETE, OnboardingStep.SPORTS)).isEqualTo(OnboardingStep.HOURS);
+        assertThat(onboarding.nextAfter(ATHLETE, OnboardingStep.SPORTS)).isEqualTo(OnboardingStep.GOALS);
         assertThat(onboarding.nextAfter(ATHLETE, OnboardingStep.SYNC)).isEqualTo(OnboardingStep.PLAN);
         OnboardingStep[] all = OnboardingStep.values();
         assertThat(all[all.length - 2]).isEqualTo(OnboardingStep.PLAN);

@@ -26,51 +26,24 @@ import app.myono.model.OnboardingStep;
 
 /**
  * I due passi nuovi dell'ingresso (31/10, «Fai tutte le selezioni che hai proposto in tabella»): «Quando puoi
- * allenarti», che scrive la settimana tipo degli orari, e «La tua scheda palestra» divisa per giorni, con le foto di
- * ogni giorno lette dalla strada di «Nuova scheda».
+ * allenarti», che scriveva la settimana tipo degli orari (tolto il 13/11 con le ore), e «La tua scheda palestra» divisa per
+ * giorni, con le foto di ogni giorno lette dalla strada di «Nuova scheda».
  */
 class TheSetupAsksTheWeekAndTheDaysTest {
 
+    /**
+     * Il passo delle ore se n'è andato il 13/11 (Luca: <i>«Togliamo la gestione degli orari»</i>): «Quando puoi allenarti»
+     * scriveva la settimana tipo, con le ore di ogni giorno. Un indirizzo di prima torna all'ingresso, che riprende dal primo
+     * passo senza risposta, e le discipline portano all'obiettivo.
+     */
     @Test
-    @DisplayName("la settimana: sette righe, una per giorno, con le ore")
-    void theWeekHasSevenRows() {
-        String page = LayoutPages.main(new OnboardingPages().page(OnboardingStep.HOURS));
-        assertThat(page.split("class=\"onboarding-hours-row\"", -1).length - 1).isEqualTo(7);
-        assertThat(page).contains("name=\"giorno\" value=\"MONDAY\"").contains("name=\"minuti_SUNDAY\"")
-                .contains("Lunedì").contains("Domenica");
-    }
-
-    @Test
-    @DisplayName("la settimana: i giorni spuntati con le loro ore, gli altri di riposo, e il passo dopo")
-    void theTickedDaysAreWritten() {
+    @DisplayName("il passo delle ore non c'è più: l'indirizzo di prima torna all'ingresso, e non c'è un modulo dove mandarle")
+    void theHoursStepIsGone() {
         OnboardingPages pages = new OnboardingPages();
-        MvcResult result = pages.post("/welcome/hours", "giorno", "TUESDAY", "giorno", "THURSDAY",
-                "minuti_TUESDAY", "180", "minuti_THURSDAY", "60", "minuti_MONDAY", "120");
-
-        assertThat(result.getModelAndView().getViewName()).isEqualTo("redirect:/welcome/goals");
-        ArgumentCaptor<DayAvailability> days = ArgumentCaptor.forClass(DayAvailability.class);
-        verify(pages.weeks, times(7)).saveDay(eq(OnboardingPages.ATHLETE), any(), any(), days.capture());
-        Map<DayOfWeek, DayAvailability> written = days.getAllValues().stream()
-                .collect(Collectors.toMap(DayAvailability::day, day -> day));
-        assertThat(written.get(DayOfWeek.TUESDAY).minutes()).isEqualTo(180);
-        assertThat(written.get(DayOfWeek.THURSDAY).minutes()).isEqualTo(60);
-        assertThat(written.get(DayOfWeek.MONDAY).trains())
-                .as("le ore di un giorno non spuntato non contano: è di riposo").isFalse();
-        assertThat(written.get(DayOfWeek.SUNDAY).trains()).isFalse();
-    }
-
-    @Test
-    @DisplayName("la settimana: nessun giorno, o ore fuori scala, torna con la frase e non scrive")
-    void aWrongWeekIsRefused() {
-        OnboardingPages none = new OnboardingPages();
-        String page = OnboardingPages.render(none.post("/welcome/hours", "minuti_MONDAY", "60"));
-        assertThat(page).contains("Spunta almeno un giorno");
-        verify(none.weeks, never()).saveDay(any(), any(), any(), any());
-
-        OnboardingPages wrong = new OnboardingPages();
-        String refused = OnboardingPages.render(wrong.post("/welcome/hours", "giorno", "MONDAY", "minuti_MONDAY", "999"));
-        assertThat(refused).contains("Scegli quanto tempo hai");
-        verify(wrong.weeks, never()).saveDay(any(), any(), any(), any());
+        MvcResult result = pages.perform(MockMvcRequestBuilders.get("/welcome/hours").locale(java.util.Locale.ITALIAN));
+        assertThat(result.getModelAndView().getViewName()).isEqualTo("redirect:/welcome");
+        assertThat(OnboardingStep.fromId("hours")).isEmpty();
+        assertThat(java.util.Arrays.stream(OnboardingStep.values()).map(OnboardingStep::id)).doesNotContain("hours");
     }
 
     @Test

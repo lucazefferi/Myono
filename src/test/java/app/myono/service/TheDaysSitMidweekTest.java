@@ -53,23 +53,4 @@ class TheDaysSitMidweekTest {
             assertThat(five.get(i).getValue() - five.get(i - 2).getValue()).as(five.toString()).isGreaterThan(2);
         }
     }
-
-    @Test
-    @DisplayName("i giorni «no» del piano valgono anche con gli orari, e i riposi degli orari si aggiungono")
-    void theNoDaysStayWithTheHours() {
-        var repository = org.mockito.Mockito.mock(app.myono.repository.WeekAvailabilityRepository.class);
-        java.time.LocalDate monday = java.time.LocalDate.of(2026, 11, 2);
-        List<app.myono.dto.DayAvailability> days = new java.util.ArrayList<>();
-        for (DayOfWeek day : DayOfWeek.values()) {
-            days.add(day == TUE ? app.myono.dto.DayAvailability.rest(day)
-                    : new app.myono.dto.DayAvailability(day, 60, null));
-        }
-        org.mockito.Mockito.when(repository.inForce(org.mockito.ArgumentMatchers.any(), org.mockito.ArgumentMatchers.any()))
-                .thenReturn(java.util.Optional.of(new app.myono.repository.WeekAvailabilityRepository.Stored(monday, true,
-                        days)));
-        WeekAvailabilityService orari = new WeekAvailabilityService(repository);
-
-        assertThat(orari.restForThePlan(java.util.UUID.randomUUID(), monday, 3, EnumSet.of(SAT, SUN)))
-                .containsExactlyInAnyOrder(TUE, SAT, SUN);
-    }
 }

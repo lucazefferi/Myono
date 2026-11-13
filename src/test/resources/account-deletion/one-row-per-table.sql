@@ -93,7 +93,7 @@ INSERT INTO planned_session_eases (session_id, min_before, min_after) VALUES ('{
 INSERT INTO planned_session_drops (session_id, pain_area, pain_side) VALUES ('{ID20}', 'CALF', 'LEFT');
 INSERT INTO phone_reads_off (user_id, what, off_at) VALUES ('{A}', 'location', now());
 INSERT INTO athlete_weeks (user_id, week_start) VALUES ('{A}', date_trunc('week', now())::date);
-INSERT INTO athlete_week_days (user_id, week_start, weekday, minutes, moments) VALUES ('{A}', date_trunc('week', now())::date, 1, 90, 16);
+INSERT INTO athlete_week_days (user_id, week_start, weekday, trains) VALUES ('{A}', date_trunc('week', now())::date, 1, false);
 INSERT INTO lab_consents (user_id, granted_at, text_version) VALUES ('{A}', now(), 1);
 INSERT INTO lab_reports (id, user_id, name, taken_on, lab) VALUES ('{ID20}', '{A}', '{MARK} check-up', current_date, '{MARK} laboratorio');
 INSERT INTO lab_values (id, report_id, user_id, analyte, name, value, unit, ref_low, ref_high) VALUES

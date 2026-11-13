@@ -68,7 +68,7 @@ class AthletePortraitTest {
                 new OpenInjuries(history, org.mockito.Mockito.mock(app.myono.repository.PainReportRepository.class)), history, events, mock(TrainingHistoryService.class),
                 mock(DashboardService.class), weights, mock(HealthSleepService.class),
                 mock(HealthStepsService.class), checkIns, plans, byName,
-                new LifestyleHours(new app.myono.service.WeekAvailabilityService(mock(app.myono.repository.WeekAvailabilityRepository.class))), sixMonths,
+                new DaysOff(new app.myono.service.WeekAvailabilityService(mock(app.myono.repository.WeekAvailabilityRepository.class))), sixMonths,
                 new LabFacts(org.mockito.Mockito.mock(app.myono.repository.LabRepository.class)),
                 new TestFacts(org.mockito.Mockito.mock(app.myono.repository.AthleteResultRepository.class)));
     }

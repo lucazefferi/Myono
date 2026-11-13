@@ -4,43 +4,39 @@ import java.sql.Date;
 import java.time.DayOfWeek;
 import java.time.LocalDate;
 import java.util.ArrayList;
+import java.util.EnumMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
 
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Repository;
 
-import app.myono.dto.DayAvailability;
-import app.myono.model.SportType;
+import app.myono.model.CycleStatus;
 
 /**
- * Le settimane di «Stile di vita e orari» (V180): una riga per settimana scritta o confermata, e i suoi sette giorni. Ogni
+ * Quello che decide i giorni di una settimana (13/11): i giorni toccati in «Riorganizza la settimana» ({@code athlete_weeks},
+ * {@code athlete_week_days.trains}, V227) e i giorni «no» dei piani in corso ({@code macro_cycles.unavailable_days}). Ogni
  * istruzione filtra sull'atleta.
+ *
+ * <p>Le colonne delle ore - {@code minutes}, {@code moments}, {@code sport}, {@code kept_minutes} (V180, V201) - restano nel
+ * database per questo rilascio e non si leggono né si scrivono più: si tolgono nel rilascio dopo (OPERAZIONI.md,
+ * src/main/resources/db/CLAUDE.md). Una riga scritta dal codice di prima ha {@code trains} nullo, e qui non conta.
  */
 @Repository
 public class WeekAvailabilityRepository {
 
     /**
-     * La colonna {@code moments} (V180) resta, e con lei il suo vincolo: zero sul riposo, almeno un momento su un giorno con
-     * le ore. Dal 02/11 i momenti non si scelgono piu' (Luca: «Elimina selezione fascia, non la usiamo e non ci interessa
-     * per ora»): si scrivono tutti e cinque, che volevano dire «Indifferente», e non si leggono. Quelli scritti prima restano
-     * nel database finche' Luca non decide di toglierli con la colonna.
-     */
-    private static final int EVERY_MOMENT = 31;
-
-
-    /**
-     * L'ultima settimana scritta fino a un lunedì, con i suoi giorni.
+     * Una settimana che l'atleta ha toccato o confermato.
      *
-     * @param monday    il lunedì di quella settimana scritta: lo stesso chiesto, o uno prima (una settimana copiata)
-     * @param confirmed se l'atleta l'ha confermata
-     * @param days      i sette giorni, da lunedì
+     * @param confirmed se l'ha sistemata con «Applica»
+     * @param touched   i giorni che ha deciso lui per questa settimana: vero si allena, falso riposa
      */
-    public record Stored(LocalDate monday, boolean confirmed, List<DayAvailability> days) {
-        /** Le collezioni ricevute, copiate: il record non cambia con chi le ha passate (DECISIONI 2026-11-13 (17)). */
+    public record Stored(boolean confirmed, Map<DayOfWeek, Boolean> touched) {
+        /** La mappa ricevuta, copiata: il record non cambia con chi l'ha passata (DECISIONI 2026-11-13 (17)). */
         public Stored {
-            days = days == null ? null : java.util.Collections.unmodifiableList(new java.util.ArrayList<>(days));
+            touched = Map.copyOf(touched);
         }
     }
 
@@ -51,64 +47,70 @@ public class WeekAvailabilityRepository {
     }
 
     /**
-     * La settimana in vigore il {@code monday}: l'ultima scritta fino a quel lunedì. Una lettura sola, sulla chiave primaria.
-     * Un giorno che manca fra i sette (non dovrebbe: se ne scrivono sempre sette) è di riposo.
+     * La settimana del lunedì {@code monday}, se l'atleta l'ha toccata o confermata: quella e nessun'altra. Una lettura sola,
+     * sulla chiave primaria. Fino al 13/11 valeva l'ultima settimana scritta fino a quel lunedì, copiata in avanti.
      */
-    public Optional<Stored> inForce(UUID userId, LocalDate monday) {
+    public Optional<Stored> read(UUID userId, LocalDate monday) {
         List<Object[]> rows = new ArrayList<>();
         jdbc.query("""
-                SELECT w.week_start, w.confirmed_at IS NOT NULL AS confirmed, d.weekday, d.minutes, d.moments, d.sport,
-                       d.kept_minutes
+                SELECT w.confirmed_at IS NOT NULL AS confirmed, d.weekday, d.trains
                   FROM athlete_weeks w
                   LEFT JOIN athlete_week_days d ON d.user_id = w.user_id AND d.week_start = w.week_start
-                 WHERE w.user_id = ?
-                   AND w.week_start = (SELECT max(week_start) FROM athlete_weeks WHERE user_id = ? AND week_start <= ?)
+                                               AND d.trains IS NOT NULL
+                 WHERE w.user_id = ? AND w.week_start = ?
                 """, rs -> {
-            rows.add(new Object[] {rs.getDate(1).toLocalDate(), rs.getBoolean(2), rs.getObject(3, Integer.class),
-                    rs.getObject(4, Integer.class), rs.getInt(5), rs.getString(6), rs.getObject(7, Integer.class)});
-        }, userId, userId, Date.valueOf(monday));
+            rows.add(new Object[] {rs.getBoolean(1), rs.getObject(2, Integer.class), rs.getObject(3, Boolean.class)});
+        }, userId, Date.valueOf(monday));
         if (rows.isEmpty()) {
             return Optional.empty();
         }
-        DayAvailability[] days = new DayAvailability[7];
+        Map<DayOfWeek, Boolean> touched = new EnumMap<>(DayOfWeek.class);
         for (Object[] row : rows) {
-            if (row[2] == null) {
-                continue;
+            if (row[1] != null) {
+                touched.put(DayOfWeek.of((Integer) row[1]), (Boolean) row[2]);
             }
-            DayOfWeek day = DayOfWeek.of((Integer) row[2]);
-            days[day.getValue() - 1] = row[3] == null ? new DayAvailability(day, null, null, (Integer) row[6])
-                    : new DayAvailability(day, (Integer) row[3],
-                            row[5] == null ? null : SportType.valueOf((String) row[5]));
         }
-        List<DayAvailability> week = new ArrayList<>(7);
-        for (DayOfWeek day : DayOfWeek.values()) {
-            DayAvailability known = days[day.getValue() - 1];
-            week.add(known == null ? DayAvailability.rest(day) : known);
-        }
-        return Optional.of(new Stored((LocalDate) rows.get(0)[0], (Boolean) rows.get(0)[1], week));
+        return Optional.of(new Stored((Boolean) rows.get(0)[0], touched));
     }
 
     /**
-     * Scrive i sette giorni di una settimana, e se è confermata. Cambiare un giorno toglie la conferma: la settimana
-     * confermata era un'altra, e va riconfermata.
+     * I giorni «no» dei piani in corso in quella settimana, come li tiene la colonna (i nomi separati da virgole): li legge
+     * {@code ProgrammeService.readDays}, una lettura sola per la colonna. Un piano in pausa non scrive sedute, e non conta.
      */
-    public void save(UUID userId, LocalDate monday, List<DayAvailability> days, boolean confirmed) {
+    public List<String> planDaysOff(UUID userId, LocalDate monday) {
+        return jdbc.queryForList("""
+                SELECT unavailable_days FROM macro_cycles
+                 WHERE user_id = ? AND status = ? AND unavailable_days IS NOT NULL
+                   AND started_on <= ? AND race_on >= ?
+                """, String.class, userId, CycleStatus.ACTIVE.name(), Date.valueOf(monday.plusDays(6)),
+                Date.valueOf(monday));
+    }
+
+    /**
+     * Un giorno toccato in «Riorganizza»: {@code trains} vero o falso, o null per tornare a quello che dicono i piani. Cambiare
+     * un giorno toglie la conferma: la settimana sistemata era un'altra, e la carta della Home la richiede.
+     */
+    public void setDay(UUID userId, LocalDate monday, DayOfWeek day, Boolean trains) {
         jdbc.update("""
-                INSERT INTO athlete_weeks (user_id, week_start, confirmed_at) VALUES (?, ?, CASE WHEN ? THEN now() END)
-                ON CONFLICT (user_id, week_start) DO UPDATE SET confirmed_at = EXCLUDED.confirmed_at
-                """, userId, Date.valueOf(monday), confirmed);
-        jdbc.update("DELETE FROM athlete_week_days WHERE user_id = ? AND week_start = ?", userId, Date.valueOf(monday));
-        jdbc.batchUpdate("""
-                INSERT INTO athlete_week_days (user_id, week_start, weekday, minutes, moments, sport, kept_minutes)
-                VALUES (?, ?, ?, ?, ?, ?, ?)
-                """, days, 7, (statement, day) -> {
-                    statement.setObject(1, userId);
-                    statement.setDate(2, Date.valueOf(monday));
-                    statement.setInt(3, day.day().getValue());
-                    statement.setObject(4, day.minutes(), java.sql.Types.SMALLINT);
-                    statement.setInt(5, day.trains() ? EVERY_MOMENT : 0);
-                    statement.setString(6, day.sport() == null ? null : day.sport().name());
-                    statement.setObject(7, day.kept(), java.sql.Types.SMALLINT);
-                });
+                INSERT INTO athlete_weeks (user_id, week_start) VALUES (?, ?)
+                ON CONFLICT (user_id, week_start) DO UPDATE SET confirmed_at = NULL
+                """, userId, Date.valueOf(monday));
+        if (trains == null) {
+            jdbc.update("DELETE FROM athlete_week_days WHERE user_id = ? AND week_start = ? AND weekday = ?", userId,
+                    Date.valueOf(monday), day.getValue());
+            return;
+        }
+        jdbc.update("""
+                INSERT INTO athlete_week_days (user_id, week_start, weekday, trains) VALUES (?, ?, ?, ?)
+                ON CONFLICT (user_id, week_start, weekday) DO UPDATE SET trains = EXCLUDED.trains
+                """, userId, Date.valueOf(monday), day.getValue(), trains);
+    }
+
+    /** La settimana sistemata con «Applica»: i giorni restano com'erano. */
+    public void confirm(UUID userId, LocalDate monday) {
+        jdbc.update("""
+                INSERT INTO athlete_weeks (user_id, week_start, confirmed_at) VALUES (?, ?, now())
+                ON CONFLICT (user_id, week_start) DO UPDATE SET confirmed_at = now()
+                """, userId, Date.valueOf(monday));
     }
 }

@@ -112,8 +112,8 @@ public class DashboardCommentService {
      */
     private static final int MOST_ROWS_LAST_WEEK = 20;
     private static final int MOST_ROWS_TWO_DAYS = 10;
-    /** Quando puo' allenarsi e quando lavora, dalla pagina degli orari (03/10). */
-    private final LifestyleHours hours;
+    /** I giorni in cui non si allena: i «no» dei piani e i tocchi di «Riorganizza» (dal 13/11 senza le ore). */
+    private final DaysOff daysOff;
 
     /**
      * Quante schede diverse si aprono per dire cosa c'e' dentro a quelle programmate.
@@ -425,10 +425,10 @@ public class DashboardCommentService {
             PlannedSessionService planned, WeightLogService weights, HealthSleepService sleepReadings, HealthStepsService stepReadings,
             AthleteEventService athleteEvents, OpenInjuries injuries, CoachTopicPolicy topicPolicy,
             ActivityQueryService activityQueries,
-            LifestyleHours hours) {
+            DaysOff daysOff) {
         this(comments, oneShot, dashboard, nutrition, energy, plans, workouts, goals, memory, clock, users, history,
                 nextWorkout, planned, weights, sleepReadings, stepReadings, athleteEvents, injuries, topicPolicy,
-                activityQueries, hours, null);
+                activityQueries, daysOff, null);
     }
 
     @org.springframework.beans.factory.annotation.Autowired
@@ -440,10 +440,10 @@ public class DashboardCommentService {
             PlannedSessionService planned, WeightLogService weights, HealthSleepService sleepReadings, HealthStepsService stepReadings,
             AthleteEventService athleteEvents, OpenInjuries injuries, CoachTopicPolicy topicPolicy,
             ActivityQueryService activityQueries,
-            LifestyleHours hours, ScheduledSessions scheduled) {
+            DaysOff daysOff, ScheduledSessions scheduled) {
         this.scheduled = scheduled;
         this.comments = comments;
-        this.hours = hours;
+        this.daysOff = daysOff;
         this.activityQueries = activityQueries;
         this.injuries = injuries;
         this.topicPolicy = topicPolicy;
@@ -755,7 +755,9 @@ public class DashboardCommentService {
                     + ScheduledSessions.HEADER + ScheduledSessions.CLASH
                     // La seduta che è il test del suo giorno (13/11): il commento scritto prima metteva il test e il lungo
                     // di sabato uno accanto all'altro, e senza questa frase nell'impronta restava lì fino al test.
-                    + MarkedDates.THE_TEST);
+                    + MarkedDates.THE_TEST
+                    // I giorni di riposo senza le ore (13/11): un commento scritto prima parlava del tempo di un giorno.
+                    + DaysOff.HEADER);
 
     /**
      * I fatti che entrano nell'impronta di ogni riquadro: il riepilogo, le sedute datate, le note, gli
@@ -792,14 +794,13 @@ public class DashboardCommentService {
         // GLI INFORTUNI. Stessa ragione delle note: un infortunio segnato o chiuso cambia cosa si
         // puo' consigliare, e un consiglio scritto prima del ginocchio dolorante lo contraddice.
         //
-        // GLI ORARI (03/10). Una fascia cambiata nella pagina «Stile di vita e orari» e' un fatto
-        // cambiato: il consiglio che proponeva la corsa alle sette va riscritto quando alle sette
-        // c'e' il turno. L'impronta sono le fasce, senza le date del blocco: a settimana tipo immutata
-        // un lunedi' nuovo non riscrive niente (analisi del 03/10).
+        // I GIORNI DI RIPOSO (03/10; fino al 13/11 erano le ore di «Stile di vita e orari»). Un riposo cambiato e' un fatto
+        // cambiato: il consiglio che proponeva la corsa domani va riscritto quando domani e' diventato un riposo. L'impronta
+        // sono i giorni, senza le date: a giorni immutati un lunedi' nuovo non riscrive niente (analisi del 03/10).
         //
-        // MA NON PER L'ULTIMA SESSIONE (04/11). Il suo riquadro parla dell'allenamento fatto, e le ore che l'atleta ha per
-        // allenarsi non lo cambiano: il 04/11 quattro cambi delle ore in sei minuti l'hanno fatto riscrivere quattro volte,
-        // tre trattenute dal controllo. Le ore non entrano nel suo prompt (contextFor), e quindi nemmeno nella sua impronta.
+        // MA NON PER L'ULTIMA SESSIONE (04/11). Il suo riquadro parla dell'allenamento fatto, e i giorni in cui l'atleta si
+        // allena non lo cambiano: il 04/11 quattro cambi delle ore in sei minuti l'hanno fatto riscrivere quattro volte,
+        // tre trattenute dal controllo. I giorni non entrano nel suo prompt (contextFor), e quindi nemmeno nella sua impronta.
         String before = PROMPT_FINGERPRINT + "-" + summaryFacts + "-" + plannedFacts
                 + "-" + shortDigest(notesFingerprint(userId));
         String after = "-" + shortDigest(injuries.fingerprint(userId))
@@ -808,24 +809,24 @@ public class DashboardCommentService {
         // (DashboardSummary.checkUpMark). Vuoto senza un check-up recente, e allora l'impronta è quella di prima.
         //
         // LA SCHEDA DI OGGI E DI DOMANI (13/11, DA-FARE §58): i riquadri la leggono come la chat, e una scheda modificata o
-        // una seduta cambiata li riscrive. Insieme alle ore: l'ultima sessione non la legge, e non la porta nell'impronta.
+        // una seduta cambiata li riscrive. Insieme ai giorni: l'ultima sessione non la legge, e non la porta nell'impronta.
         // Vuota senza sedute oggi e domani, e allora l'impronta resta quella di prima.
         String schedule = scheduled == null ? "" : scheduled.fingerprint(userId, todayAndTomorrow);
-        String withHours = "-" + shortDigest(hours.fingerprint(userId, now.today()))
+        String withDays = "-" + shortDigest(daysOff.fingerprint(userId, now.today()))
                 + (schedule.isEmpty() ? "" : "-" + shortDigest(schedule));
-        return new Shared(before + withHours + after, before + after,
+        return new Shared(before + withDays + after, before + after,
                 checkUp == null || checkUp.isEmpty() ? "" : "-" + checkUp);
     }
 
     /**
-     * I fatti di tutti i riquadri, letti una volta: con le ore dell'atleta e le sedute di oggi e di domani (13/11), e senza
-     * per il riquadro che non le legge ({@link DashboardBox#LAST_SESSION}).
+     * I fatti di tutti i riquadri, letti una volta: con i giorni di riposo dell'atleta e le sedute di oggi e di domani
+     * (13/11), e senza per il riquadro che non li legge ({@link DashboardBox#LAST_SESSION}).
      */
-    private record Shared(String withHours, String withoutHours, String checkUp) {
+    private record Shared(String withDays, String withoutDays, String checkUp) {
 
         String of(DashboardBox box) {
-            return box == DashboardBox.LAST_SESSION ? withoutHours
-                    : box == DashboardBox.LOAD ? withHours + checkUp : withHours;
+            return box == DashboardBox.LAST_SESSION ? withoutDays
+                    : box == DashboardBox.LOAD ? withDays + checkUp : withDays;
         }
     }
 
@@ -1110,11 +1111,11 @@ public class DashboardCommentService {
         // aveva nulla a cui appoggiarsi. Riportato cosi': "alcuni parlano di ieri come fosse oggi".
         AthleteMoment.appendNow(text, now);
         appendAthlete(text, userId, now);
-        // Quando puo' allenarsi e quando lavora, come il profilo (Luca, 03/10): un consiglio per
-        // domani mattina a chi domani mattina e' in turno e' un consiglio sbagliato con i dati giusti.
-        // Non sotto l'ultima sessione (04/11): parla dell'allenamento fatto, e le ore non entrano nella sua impronta.
+        // I giorni in cui non si allena, come il profilo (Luca, 03/10; senza le ore dal 13/11): un consiglio per
+        // domani a chi domani riposa e' un consiglio sbagliato con i dati giusti.
+        // Non sotto l'ultima sessione (04/11): parla dell'allenamento fatto, e i riposi non entrano nella sua impronta.
         if (box != DashboardBox.LAST_SESSION) {
-            hours.appendTo(text, userId, now.today());
+            daysOff.appendTo(text, userId, now.today());
         }
         appendHowFarTheyHaveCome(text, userId, now);
         // Una lettura delle date per i due blocchi: gli obiettivi di gara dicono la gara che li serve, dalle stesse righe.

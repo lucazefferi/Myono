@@ -158,8 +158,8 @@ class TheReplanSheetRendersTest {
      * <b>Il grafico sempre</b> (04/11, Luca, sulla carta di produzione con la sola «La tua settimana»: <i>«nella
      * riorganizzazione si deve SEMPRE mostrare grafico con linee che spostano sedute, è una dell'informazione proposition
      * forte utente deve vederla»</i>). Una settimana che non cambia ha anche lei il piano sopra, con le lettere dei giorni, e
-     * la settimana sotto, e poi la frase; senza linee, che sono solo degli spostamenti. Sotto gli orari resta una fila sola
-     * ({@code TheLifestylePageRendersTest.aPlanThatAlreadyFits}).
+     * la settimana sotto, e poi la frase; senza linee, che sono solo degli spostamenti. Sotto gli orari restava una fila sola
+     * (fino al 13/11, quando la pagina se n'è andata).
      */
     @Test
     @DisplayName("una riorganizzazione che non sposta niente: le due file con le lettere, nessuna linea, poi «va già bene»")
@@ -311,37 +311,56 @@ class TheReplanSheetRendersTest {
     }
 
     @Test
-    @DisplayName("i tuoi giorni prima delle parole: un tocco sul giorno lo seleziona o deseleziona, e le ore del giorno selezionato")
+    @DisplayName("i tuoi giorni prima delle parole: un tocco sul giorno lo seleziona o deseleziona, e niente ore (13/11)")
     void theDaysComeFirst() {
-        // Luca, 02/11: «deve sempre offrire menù settimana con giorni da selezionare e ore disponibili oltre al campo di testo».
+        // Luca, 02/11: «deve sempre offrire menù settimana con giorni da selezionare»; 13/11: «togli la selezione delle ore
+        // disponibili da riorganizza la settimana». Sabato è un giorno «no» del piano, martedì l'ha tolto lui.
         java.util.List<app.myono.dto.DayAvailability> days = java.util.Arrays.stream(java.time.DayOfWeek.values())
-                .map(day -> day == java.time.DayOfWeek.MONDAY
-                        ? new app.myono.dto.DayAvailability(day, 120, null)
-                        : app.myono.dto.DayAvailability.rest(day))
+                .map(day -> new app.myono.dto.DayAvailability(day, day != java.time.DayOfWeek.SATURDAY
+                        && day != java.time.DayOfWeek.TUESDAY, day == java.time.DayOfWeek.TUESDAY))
                 .toList();
-        app.myono.dto.AvailableWeek week = new app.myono.dto.AvailableWeek(MONDAY, days,
-                app.myono.dto.AvailableWeek.State.CONFIRMED, null);
-        String sheet = sheet(Map.of("replanDays", week, "replanOpenDay", "MONDAY", "replanChosenDay", days.get(0),
-                "minuteChoices", app.myono.dto.DayAvailability.choices()));
+        app.myono.dto.AvailableWeek week = new app.myono.dto.AvailableWeek(MONDAY, days, false);
+        String sheet = sheet(Map.of("replanDays", week, "replanOpenDay", "MONDAY"));
 
         assertThat(sheet).contains("I tuoi giorni").contains("id=\"ripianifica-giorni\"")
-                .containsPattern("action=\"/orari/giorno\"[^>]*data-avail-autosave")
-                .contains("name=\"da\" value=\"ripianifica\"").doesNotContain("name=\"momento\"")
-                .doesNotContain("required");
+                .doesNotContain("required").doesNotContain("/orari");
         // Luca, 04/11: «Tocco, seleziona, lo ritocco, lo deseleziono». Ogni giorno è un bottone del modulo del tocco.
-        assertThat(sheet).containsPattern("<form id=\"ripianifica-tocco\" action=\"/orari/giorno\" method=\"post\">")
-                .contains("name=\"tocco\" value=\"1\"")
+        assertThat(sheet).containsPattern("<form id=\"ripianifica-tocco\" action=\"/planned/ripianifica/giorno\" method=\"post\">")
                 .containsPattern("<button class=\"avail-day\" type=\"submit\" form=\"ripianifica-tocco\" name=\"giorno\" value=\"TUESDAY\"")
+                .containsPattern("<button class=\"avail-day\" type=\"submit\" form=\"ripianifica-tocco\" name=\"giorno\" value=\"SATURDAY\"")
                 .contains("<button class=\"avail-day is-set is-on\" type=\"submit\" form=\"ripianifica-tocco\" name=\"giorno\" value=\"MONDAY\"")
-                .doesNotContain("?ripianifica=&amp;giorno=")
-                .as("le ore del giorno selezionato dicono che si allena").contains("name=\"allena\" value=\"si\"")
-                .contains("id=\"rip-ore-120\" value=\"120\" checked=\"checked\"");
+                .doesNotContain("name=\"settimana\" value=\"1\"").doesNotContain("name=\"anteprima\"");
+        String days7 = sheet.substring(sheet.indexOf("id=\"ripianifica-giorni\""), sheet.indexOf("</section>",
+                sheet.indexOf("id=\"ripianifica-giorni\"")));
+        assertThat(days7).as("niente ore: né le caselle sotto i giorni, né il pannello del giorno, né i minuti")
+                .doesNotContain("avail-t").doesNotContain("id=\"ripianifica-giorno\"").doesNotContain("name=\"minuti\"")
+                .doesNotContain("Quante ore").doesNotContain("data-avail-autosave").doesNotContainPattern(">\\d+h<");
         assertThat(sheet.indexOf("ripianifica-giorni")).as("prima delle parole").isLessThan(sheet.indexOf("ripianifica-parole"));
 
-        String resting = sheet(Map.of("replanDays", week, "replanOpenDay", "TUESDAY", "replanChosenDay", days.get(1),
-                "minuteChoices", app.myono.dto.DayAvailability.choices(), "replanShown", true));
-        assertThat(resting).as("un giorno appena messo a riposo non chiede le ore").doesNotContain("id=\"ripianifica-giorno\"")
-                .as("dopo «Riorganizza» il tocco tiene l'anteprima").contains("name=\"anteprima\" value=\"1\"");
+        String next = sheet(Map.of("replanDays", week, "replanNext", true, "replanShown", true));
+        String form = next.substring(next.indexOf("<form id=\"ripianifica-tocco\""), next.indexOf("</form>",
+                next.indexOf("<form id=\"ripianifica-tocco\"")));
+        assertThat(form).as("la settimana dopo, e dopo «Riorganizza» il tocco tiene l'anteprima")
+                .contains("name=\"settimana\" value=\"1\"").contains("name=\"anteprima\" value=\"1\"");
+    }
+
+    @Test
+    @DisplayName("un lento allungato per riprendere i km: la freccia in su, la riga «1 allungata»")
+    void aLongerRunShows() {
+        // Era provato sotto gli orari (TheLifestylePageRendersTest, tolta il 13/11 con la pagina): lo stesso frammento.
+        AdaptedWeek moved = longRunToSunday();
+        List<AdaptedWeek.Day> adapted = new ArrayList<>(moved.adapted());
+        adapted.set(2, new AdaptedWeek.Day(2, MONDAY.plusDays(2), List.of(new AdaptedWeek.Item(SportType.RUNNING,
+                new BigDecimal("9.5"), 57, null, false, false, true)), null, "1"));
+        AdaptedWeek week = new AdaptedWeek(MONDAY, moved.plan(), adapted, List.of(moved.changes().get(0),
+                new AdaptedWeek.Change(1, AdaptedWeek.Op.EXTEND, 2, 2, null, "Il lento · 8 km → 9,5 km", "Riprende…")),
+                "abc123");
+        String sheet = sheet(Map.of("replanText", "Sabato sono via",
+                "replanRequest", new WeekRequest(Set.of(MONDAY.plusDays(5)), Map.of(), Map.of()),
+                "replanPreview", new AdaptedWeekService.Preview(week, true)));
+
+        assertThat(sheet).contains("is-longer").contains("class=\"adapt-up\"").contains("1 allungata")
+                .contains("Il lento · 8 km → 9,5 km");
     }
 
     @Test

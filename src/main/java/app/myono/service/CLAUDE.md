@@ -160,7 +160,7 @@ take the moment, not the date, and the threshold lives in one constant
 `DashboardCommentService`, so the five dashboard boxes had them and the chat never did — which is how
 the chat came to offer to add a race that was already in the calendar. Anything a coach needs goes in
 its own class (see `MarkedDates`, `TrainingWeekPosition`, `WeightTrendPrompt`, `OpenInjuries`,
-`AthleteNotes`, `LifestyleHours`, `GoalsAndRaces` (02/11: three copies, one per coach), and `AthletePortrait` for whoever writes a plan or a card) and a test asserts that
+`AthleteNotes`, `DaysOff` (was `LifestyleHours` until 13/11), `GoalsAndRaces` (02/11: three copies, one per coach), and `AthletePortrait` for whoever writes a plan or a card) and a test asserts that
 every coach calls it. The notes went through this twice: the gym coach and the plan writer never had
 them, and *«le note AI sono usate? Mi sembra di no»* was right for exactly those two. And a third
 time, on 03/10: the card writer had no loads and no history, the week writer no records, weight or
@@ -246,7 +246,7 @@ modo nuovo va prima in `src/test/resources/lab-names/nomi-dei-laboratori.txt` (`
 **Una settimana la calcola Java, e si cambia tutta insieme.** Quando più di una seduta si muove -
 un giorno che salta, una seduta chiesta su un giorno occupato - il coach non concatena mosse
 singole: passa a `WeekRearranger` cosa è successo, e il calendario esce da lì, con le regole dello
-sport e quelle dell'atleta (`WeekHabits`: dette nella pagina della settimana o imparate dallo
+sport e quelle dell'atleta (`WeekHabits`: dette in «Organizza», i riposi della settimana, o imparate dallo
 storico). Chiesto così: *«dovrebbe sapere che io corro e faccio palestra in giorni diversi e
 riadattare tutta la settimana»*. Due cose che non si rompono: **i passi si applicano tutti o
 nessuno**, ognuno ricontrollato sul giorno e lo stato in cui la proposta l'aveva visto; e **l'inverso
@@ -336,10 +336,13 @@ ce l'ha. Le sedute fatte e quelle passate restano sempre.
 **Ogni piano scrive le sue settimane da `PlanCalendar`, e un giorno ha le sedute di un piano solo.** Le
 settimane le calcola Java - `ProgrammeWriter` per maratona, mezza e Hyrox, `PlanWriter` per tutto il resto -
 e le righe si scrivono in un punto solo, con la nota dal catalogo `planWorkout.*` e il piano che le ha
-scritte (`macro_cycle_id`): riscrivere sostituisce. **I giorni «no» del piano valgono sempre, e i riposi della
-settimana tipo degli orari si aggiungono** (31/10, `WeekAvailabilityService.restForThePlan`: per qualche ora li sostituivano, e
-il «no sabato e domenica» di Luca spariva): chi scrive o mostra lo scheletro passa da lì, o la pagina del programma e il
-calendario dicono due settimane diverse. **E i giorni li sceglie `ProgrammeWriter.chooseDays`, al centro della settimana con
+scritte (`macro_cycle_id`): riscrivere sostituisce. **I giorni «no» del piano valgono sempre, e dal 13/11 sono la sola regola
+dello scheletro** (31/10: per qualche ora i riposi della settimana tipo degli orari li sostituivano, e il «no sabato e domenica»
+di Luca spariva; fino al 13/11 vi si aggiungevano, con `WeekAvailabilityService.restForThePlan`, che non c'è più): chi scrive o
+mostra lo scheletro legge `ProgrammeService.setupOf` / `readDays`, o la pagina del programma e il calendario dicono due
+settimane diverse. **Un giorno di una settimana** - per il riorganizzatore, la chat, il mattino e i riquadri - lo decide
+`WeekAvailabilityService.week`: prima il tocco in «Riorganizza la settimana» per quella settimana, poi i giorni «no» dei piani in
+corso; nessun minuto viene dai giorni, solo dalle parole di una richiesta. **E i giorni li sceglie `ProgrammeWriter.chooseDays`, al centro della settimana con
 un giorno di riposo fra due sedute dove ci sta** (Luca, 31/10): una regola sola per tutti i piani. **Un piano di più
 discipline** (V189, `DisciplineMix`) prende le sedute di ognuna da `PlanWriter.writeFor` e le incastra in `MixedWeeks`: una
 regola di carico nuova fra discipline è un costo lì, con il perché e una chiave `mixedPlan.why.*` se va detta, e una riga in

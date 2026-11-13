@@ -106,7 +106,8 @@ class EveryStoredEnumFitsItsCheckIT extends DatabaseIntegrationTestBase {
             Map.entry("users.plan", ids(AthletePlan.values(), AthletePlan::id)),
             Map.entry("ai_memory.source", ids(MemorySource.values(), MemorySource::name)),
             Map.entry("dashboard_comments.box", ids(DashboardBox.values(), DashboardBox::id)),
-            // Da JDBC, con name(), e solo le discipline che si scelgono (WeekAvailabilityRepository, V180).
+            // Scritta da JDBC, con name(), con le discipline che si sceglievano fino al 13/11 (V180): da V227 non la scrive
+            // nessuno, e se ne va con il suo CHECK nel rilascio dopo (OPERAZIONI.md). Fino ad allora il CHECK sta in un elenco.
             Map.entry("athlete_week_days.sport", ids(app.myono.model.SportType.selectable().toArray(
                     new app.myono.model.SportType[0]), app.myono.model.SportType::name)),
             // Da JDBC, con name() (PainReportRepository).

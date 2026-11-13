@@ -137,8 +137,8 @@ public class ChatService {
     private final AthleteEventService athleteEvents;
     /** Gli infortuni aperti della pagina Infortuni: vedi {@link OpenInjuries}. */
     private final OpenInjuries injuries;
-    /** Quando puo' allenarsi e quando lavora, dalla pagina degli orari (03/10). */
-    private final LifestyleHours hours;
+    /** I giorni in cui non si allena: i «no» dei piani e i tocchi di «Riorganizza» (dal 13/11 senza le ore). */
+    private final DaysOff daysOff;
     /** Le sedute di oggi e di domani con le loro schede lette per intero (31/10): «non ho informazioni sulla scheda». */
     private final ScheduledSessions scheduled;
     /** Sei mesi mese per mese, ogni disciplina: il riassunto lungo di ogni coach (03/10). */
@@ -247,13 +247,13 @@ public class ChatService {
             OpenInjuries injuries,
             SecondCheck secondCheck,
             SafeRewrite safeRewrite,
-            LifestyleHours hours,
+            DaysOff daysOff,
             SixMonths sixMonths,
             LookedAt lookedAt,
             ChatTurnContexts turnContexts,
             LabFacts labFacts,
             ScheduledSessions scheduled) {
-        this(coach, conversations, messages, memory, prompt, renderer, budget, users, nutrition, dashboard, body, idGenerator, language, topicPolicy, energy, clock, weights, sleepReadings, stepReadings, checkIns, actionTurns, selfReports, athleteEvents, planned, toolRounds, injuries, secondCheck, safeRewrite, hours, sixMonths, lookedAt, turnContexts, labFacts, scheduled, null);
+        this(coach, conversations, messages, memory, prompt, renderer, budget, users, nutrition, dashboard, body, idGenerator, language, topicPolicy, energy, clock, weights, sleepReadings, stepReadings, checkIns, actionTurns, selfReports, athleteEvents, planned, toolRounds, injuries, secondCheck, safeRewrite, daysOff, sixMonths, lookedAt, turnContexts, labFacts, scheduled, null);
     }
 
     @org.springframework.beans.factory.annotation.Autowired
@@ -286,7 +286,7 @@ public class ChatService {
             OpenInjuries injuries,
             SecondCheck secondCheck,
             SafeRewrite safeRewrite,
-            LifestyleHours hours,
+            DaysOff daysOff,
             SixMonths sixMonths,
             LookedAt lookedAt,
             ChatTurnContexts turnContexts,
@@ -300,7 +300,7 @@ public class ChatService {
         this.turnContexts = turnContexts;
         this.labFacts = labFacts;
         this.injuries = injuries;
-        this.hours = hours;
+        this.daysOff = daysOff;
         this.sixMonths = sixMonths;
         this.secondCheck = secondCheck;
         this.safeRewrite = safeRewrite;
@@ -902,8 +902,8 @@ public class ChatService {
 
     /**
      * Quello che il coach sa dell'atleta, nel blocco dei dati dell'atleta (09/11: tirato fuori da {@code callModel}, perché
-     * anche l'apertura e la chiusura della giornata lo leggono, {@link DayBookends}). Il profilo, le note e le abitudini, gli
-     * orari, oggi e domani con le schede, gli obiettivi e il cibo del giorno, il check-up, dolori e infortuni, l'allenamento
+     * anche l'apertura e la chiusura della giornata lo leggono, {@link DayBookends}). Il profilo, le note e le abitudini, i
+     * giorni di riposo, oggi e domani con le schede, gli obiettivi e il cibo del giorno, il check-up, dolori e infortuni, l'allenamento
      * recente con le date segnate e sei mesi per disciplina. Una forma sola per chi parla all'atleta: una seconda copia di
      * questi blocchi in un'altra classe sarebbe un coach che sa cose diverse dalla chat.
      *
@@ -948,9 +948,9 @@ public class ChatService {
         // ai dati dell'atleta: le note le ha scritte lui, le abitudini le ha contate il server.
         StringBuilder notesBlock = new StringBuilder();
         AthleteNotes.appendTo(notesBlock, memory.listOpen(userId), now.today(), now.zone());
-        // Quando puo' allenarsi e quando lavora, come il profilo (Luca, 03/10): la pagina degli orari
+        // I giorni in cui non si allena, come il profilo (Luca, 03/10; dal 13/11 senza le ore): la pagina degli orari
         // c'era dal 30/09 e la chat non la leggeva. Dati suoi: dentro al blocco dell'atleta.
-        hours.appendTo(notesBlock, userId, now.today());
+        daysOff.appendTo(notesBlock, userId, now.today());
         // Oggi e domani con le schede lette per intero, i distretti, le note e l'andamento (31/10): prima il coach aveva solo
         // il nome della scheda, e diceva di non sapere cosa ci fosse dentro. Dati dell'atleta: le note le ha scritte lui.
         // Con i test segnati: una seduta che è il test si dice come il test (13/11, MarkedDates.THE_TEST).

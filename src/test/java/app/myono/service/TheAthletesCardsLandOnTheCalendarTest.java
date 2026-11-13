@@ -58,7 +58,7 @@ class TheAthletesCardsLandOnTheCalendarTest {
     private final PlanCalendar calendar = new PlanCalendar(plans, new MacroCycleService(plans, clock, true), sessions,
             mock(PlannedSessionService.class), mock(UserDisciplineRepository.class),
             mock(app.myono.repository.MacroCycleDayRepository.class), library,
-            new WeekAvailabilityService(mock(app.myono.repository.WeekAvailabilityRepository.class)), clock, words, loads,
+            clock, words, loads,
             mock(app.myono.repository.UserAccountRepository.class), planCards, mock(PlanTests.class));
 
     private final UUID legs = UUID.randomUUID();

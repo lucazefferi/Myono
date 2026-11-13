@@ -65,7 +65,7 @@ public class WeekRearrangementService {
     /** Il check-up, per i DOMS sulle sedute (lotto 3, 06/10): il repository, come in {@link GymPain}. */
     private final app.myono.repository.DailyCheckInRepository checkIns;
 
-    /** I sette giorni di «Stile di vita e orari»: i riposi e i minuti di ogni giorno (29/10). */
+    /** I giorni della settimana: i riposi toccati in «Riorganizza» e i giorni «no» dei piani (13/11; prima con le ore). */
     private final WeekAvailabilityService availability;
 
     /** I dolori aperti (07/11): una seduta tolta oggi torna in «Riorganizza» solo se nessuno di loro la carica ancora. */
@@ -320,9 +320,8 @@ public class WeekRearrangementService {
 
     /**
      * Le abitudini con cui si riorganizza: corsa e palestra e le attività uguali di fila come le ha scelte in «Organizza», i
-     * giorni in cui non si allena dagli orari di quella settimana ({@link app.myono.dto.AvailableWeek#restDays}, una cosa
-     * sola dal 29/10),
-     * quelle imparate dallo storico e quelle che la notte ha imparato dai dati - «dopo due corse di fila gli fa male il
+     * giorni in cui non si allena quella settimana ({@link app.myono.dto.AvailableWeek#restDays}: i tocchi di «Riorganizza»,
+     * poi i giorni «no» dei piani, dal 13/11), quelle imparate dallo storico e quelle che la notte ha imparato dai dati - «dopo due corse di fila gli fa male il
      * ginocchio» e' un costo qui, non solo una riga nel prompt (03/10, lotto B8).
      */
     private WeekRearranger.Habits habitsOf(UUID userId, List<PlannedSession> rows, LocalDate today,
@@ -332,42 +331,40 @@ public class WeekRearrangementService {
                 .alikeApart(stated.neverAlikeBackToBack());
     }
 
-    /** I giorni in cui non si può e i minuti degli altri, per una settimana. */
+    /** I giorni in cui non si può e i minuti detti a parole per gli altri, per una settimana. */
     private record Limits(Set<LocalDate> cannot, Map<LocalDate, Integer> minutes, app.myono.dto.AvailableWeek days) {
     }
 
     /**
-     * I sette giorni dell'atleta (29/10): un giorno di riposo è un giorno in cui non può, e una seduta più lunga dei minuti
-     * del suo giorno non ci va. La chat e la pagina degli orari propongono così la stessa settimana. Mai impostata: niente.
+     * I sette giorni dell'atleta: un giorno di riposo è un giorno in cui non può. La chat, il mattino e «Riorganizza»
+     * propongono così la stessa settimana. Dal 13/11 nessun limite di minuti viene dai giorni (Luca: <i>«Togliamo la
+     * gestione degli orari»</i>): fino ad allora una seduta più lunga delle ore del suo giorno di «Stile di vita e orari» non
+     * ci andava. I minuti restano solo quelli detti a parole in una richiesta («giovedì ho mezz'ora»), stretti da chi chiama.
      */
     private Limits limitsOf(UUID userId, TrainingWeek week, Set<LocalDate> unavailable) {
         app.myono.dto.AvailableWeek days = availability.week(userId, week.monday());
         Set<LocalDate> cannot = new java.util.HashSet<>(unavailable);
-        Map<LocalDate, Integer> minutes = new java.util.HashMap<>();
         for (LocalDate day = week.monday(); !day.isAfter(week.sunday()); day = day.plusDays(1)) {
-            Integer room = days.minutesOn(day);
-            if (room != null && room == 0) {
+            if (!days.day(day.getDayOfWeek()).trains()) {
                 cannot.add(day);
-            } else if (room != null) {
-                minutes.put(day, room);
             }
         }
-        return new Limits(Set.copyOf(cannot), Map.copyOf(minutes), days);
+        return new Limits(Set.copyOf(cannot), Map.of(), days);
     }
 
     /**
-     * Una settimana del piano messa nei giorni e nei minuti di «Stile di vita e orari», per la pagina degli orari (Luca, 29/10:
+     * Una settimana del piano messa nei giorni dell'atleta, per «Riorganizza la settimana», la chat e il mattino (Luca, 29/10:
      * «La settimana deve di default [essere] caricata con le attività previste dal piano a lungo termine, modificata in base
      * alle disponibilità dell'utente»; docs/lavoro/SETTIMANA-ADATTIVA.md §3.8).
      *
      * @param rows   le sedute della settimana, senza quelle saltate, in ordine di giorno
      * @param plan   cosa cambierebbe: si muovono solo le sedute di un piano ancora da fare, da oggi in poi; le altre restano
      *               ferme e contano per i giorni vicini
-     * @param days   la settimana degli orari in vigore
+     * @param days   i giorni della settimana: i tocchi di «Riorganizza», poi i giorni «no» dei piani
      * @param sessions le sedute come le legge il riorganizzatore, la domenica prima compresa (conta come vicina): per la
      *                 riconciliazione col piano ({@link PlanReconciliation}, fase B2)
      * @param firstDay il primo giorno che si può cambiare: oggi, o il lunedì di una settimana che viene
-     * @param minutes  i minuti di ogni giorno degli orari, con 0 per un riposo; un giorno che non c'è non ha limite
+     * @param minutes  0 per un riposo, e i minuti detti a parole per un giorno; un giorno che non c'è non ha limite
      * @param races    i giorni delle gare segnate fino a {@link PlanReconciliation#TAPER_DAYS} dopo la domenica: lo scarico
      * @param skipped  le corse di un piano saltate in questa settimana, i cui km nessuno ha ancora ripreso (M1, 30/10): la
      *                 riconciliazione li conta fra quelli persi, una volta sola ({@link PlannedSession#isVolumeRecovered})
@@ -470,14 +467,14 @@ public class WeekRearrangementService {
     }
 
     /**
-     * La settimana del lunedì {@code monday} riorganizzata con i giorni e i minuti degli orari, senza chiedere niente.
+     * La settimana del lunedì {@code monday} riorganizzata con i giorni dell'atleta, senza chiedere niente.
      *
      * <p>Diversa da {@link #propose} in tre cose. <b>Si muovono solo le sedute di un piano</b> ({@code macro_cycle_id}): quelle
      * scritte a mano le ha messe l'atleta, e il motore ci gira intorno (§3.3). Una seduta di un piano già spostata si muove
      * ancora, ma solo se deve: restare dov'è non costa niente, quindi una settimana approvata non si ripropone, e un giorno
      * diventato di riposo dopo l'approvazione la sposta di nuovo. <b>Niente alla settimana
      * dopo</b>: le ripetute che non stanno in nessun giorno saltano, e la pagina lo dice, invece di prendere il posto di un
-     * lento di una settimana che la pagina non mostra. E <b>ogni settimana impostabile</b>, fino a un mese avanti: la conferma
+     * lento di una settimana che la pagina non mostra. E <b>questa settimana o la prossima</b>, le due di «Riorganizza»: «Applica»
      * applica con {@link #apply(UUID, List, LocalDate)} fino alla sua domenica.
      */
     @Transactional(readOnly = true)
@@ -487,9 +484,9 @@ public class WeekRearrangementService {
 
     /**
      * La stessa settimana con quello che l'atleta ha chiesto a parole in «Ripianifica la settimana» (30/10): i giorni in cui
-     * non può si aggiungono ai riposi degli orari, i minuti di un giorno si stringono, e le sedute chieste in un giorno ci vanno.
+     * non può si aggiungono ai giorni di riposo della settimana, i minuti di un giorno si stringono, e le sedute chieste in un giorno ci vanno.
      * E <b>una seduta scritta a mano si muove quando la richiesta la tocca</b> - è sul giorno in cui non può o con meno tempo, o è
-     * una di quelle da mettere in un altro giorno - e solo allora: su un riposo degli orari l'atleta l'ha messa sapendolo, e una
+     * una di quelle da mettere in un altro giorno - e solo allora: su un giorno di riposo l'atleta l'ha messa sapendolo, e una
      * richiesta su sabato non la sposta da giovedì.
      */
     @Transactional(readOnly = true)
@@ -588,9 +585,9 @@ public class WeekRearrangementService {
             // sposta o salta solo se oggi è un giorno in cui non può, o se la richiesta la nomina.
             boolean todayStays = row.getPlannedOn().equals(today) && !limits.cannot().contains(today)
                     && !(request != null && request.asksToMove(row.getId()));
-            // Le disponibilità degli orari valgono anche per le sedute scritte a mano (Luca, 02/11: «Ora sembra che le
+            // I giorni di riposo valgono anche per le sedute scritte a mano (Luca, 02/11: «Ora sembra che le
             // disponibilità in stile di vita e orari non vengano considerate»): con una richiesta - «Riorganizza», «Sistema la
-            // settimana», la chat - una seduta su un giorno di riposo degli orari, o più lunga del suo tempo, si sposta anche lei.
+            // settimana», la chat - una seduta su un giorno di riposo, o più lunga del tempo detto a parole, si sposta anche lei.
             boolean outOfTheHours = request != null && (limits.cannot().contains(session.day())
                     || (session.minutes() != null && limits.minutes().containsKey(session.day())
                             && session.minutes() > limits.minutes().get(session.day())));
@@ -621,7 +618,7 @@ public class WeekRearrangementService {
         boolean together = request != null && request.allowsDoubles();
         WeekRearranger.Plan plan = WeekRearranger.rearrange(asked, List.of(), habits, ask.withDoubles(together));
         // La domanda dell'anteprima (Luca, 02/11): se saltano sedute che due nello stesso giorno terrebbero, si chiede. Solo a
-        // chi scrive una richiesta e non ha ancora risposto; la chat e gli orari sacrificano senza chiedere.
+        // chi scrive una richiesta e non ha ancora risposto; la chat e il mattino sacrificano senza chiedere.
         long doublesWouldKeep = 0;
         if (request != null && request.doubles() == null && dropsOf(plan) > 0) {
             doublesWouldKeep = dropsOf(plan)
@@ -998,8 +995,8 @@ public class WeekRearrangementService {
     }
 
     /**
-     * Gli stessi passi, con un ultimo giorno scelto da chi chiama: la pagina degli orari conferma una settimana fino a un
-     * mese avanti (29/10), e il suo ultimo giorno è la domenica di quella settimana, non quella che il coach può cambiare.
+     * Gli stessi passi, con un ultimo giorno scelto da chi chiama: «Riorganizza» applica anche la settimana dopo, e il suo
+     * ultimo giorno è la domenica di quella settimana, non quella che il coach può cambiare (fino al 13/11 anche gli orari).
      */
     @Transactional
     public Applied apply(UUID userId, List<Step> steps, LocalDate lastDay) {

@@ -1158,7 +1158,7 @@ impostata, copiata da una passata). Cosa è arrivato, in sola lettura:
 
 **Da fare nel rilascio dopo**: `users.never_train_days` (con il suo `CHECK`, V106) non la legge più nessuno, ma il codice di
 prima sì, durante il minuto del rilascio; si toglie con una migrazione sua quando questo è `SUCCESS`. Una scelta salvata dal
-codice di prima in quel minuto non passa negli orari.
+codice di prima in quel minuto non passa negli orari. **Dal 13/11 va con le colonne delle ore**, nel rilascio dopo V227 (qui sotto).
 
 **Annullare**: un'immagine di prima rilegge la colonna, che resta com'era; i giorni scritti negli orari dalla V182 restano, e
 il riorganizzatore di prima li rispetta già come riposi. Niente da fare su Railway.
@@ -1212,7 +1212,8 @@ vibra, su Android vibra la WebView.
 l'applicazione ci scrive 31 (tutte e cinque le fasce, cioè «Indifferente») su un giorno con le ore e 0 sul riposo, e non la
 legge più. Le fasce scritte prima restano nel database: toglierle, o togliere la colonna con una migrazione, lo decide Luca.
 Quante righe hanno ancora una fascia scelta, in sola lettura:
-`SELECT count(*) FROM athlete_week_days WHERE minutes IS NOT NULL AND moments <> 31;`.
+`SELECT count(*) FROM athlete_week_days WHERE minutes IS NOT NULL AND moments <> 31;`. **Dal 13/11 (V227) la colonna non la
+scrive né la legge più nessuno**, con le ore: si toglie nel rilascio dopo, vedi V227.
 
 **Sotto gli esercizi non c'è più «Chiedi al coach»** (02/11, DECISIONI 2026-11-02 (20)): `workout_exercise_notes.ai_feedback`
 (V12) e `workout_blocks.ai_feedback` (V155) restano, ma l'applicazione non le mappa più: non le scrive e non le legge, e i
@@ -1251,6 +1252,25 @@ versione principali al giorno»*; la regola per chi scrive il commit è nella sk
 la variabile ogni versione è piccola. Con più commit in un merge conta quello in cima a `main`, l'unico che Railway costruisce: per questo una pull request si unisce con «Rebase and merge», che lascia in cima l'ultimo commit del ramo e non un «Merge pull request» (dal 12/11, §6.4b). In sola
 lettura: `SELECT major, minor, build_key, created_at FROM app_releases ORDER BY number DESC LIMIT 3;`. Si annulla senza danni:
 un'immagine di prima legge solo `number`, e il logo torna «v19».
+
+**V227: un giorno è sì o no, e «Stile di vita e orari» se ne va** (13/11, DECISIONI 2026-11-13 (25)). Aggiunge
+`athlete_week_days.trains` (nullabile, senza default: non riscrive la tabella) e la scrive `false` sulle sole righe di riposo
+(`minutes IS NULL`): un giorno tolto negli orari resta tolto nella sua settimana, e da lì in avanti decidono i giorni «no» dei
+piani (`macro_cycles.unavailable_days`) e i tocchi di «Riorganizza la settimana». Le righe con le ore restano con `trains` nullo,
+e il codice nuovo non le conta. Pochi atleti, al più otto settimane l'uno: istantanea. Spariscono `/orari`, il passo 2 di
+«Sistema la settimana» (`/settimana` porta al foglio) e il passo delle ore dell'ingresso (`/welcome/hours` torna a `/welcome`).
+**Nel minuto del rilascio**: una pagina del foglio aperta prima del deploy tocca ancora `POST /orari/giorno`, che resta per
+questo rilascio e fa solo il tocco; un giorno salvato dal codice di prima in quel minuto non passa (come in V182). **Da guardare
+dopo il deploy**, in sola lettura: `SELECT count(*) FILTER (WHERE trains IS NOT NULL) AS toccati, count(*) AS righe FROM
+athlete_week_days;`. **Annullare**: un'immagine di prima legge ancora le colonne delle ore, intatte; i tocchi fatti dopo il deploy
+(`minutes` nullo) li leggerebbe come riposi.
+**Da fare nel rilascio dopo**, con il via di Luca e dopo il deploy `SUCCESS` di questo: una migrazione che toglie
+`athlete_week_days.minutes`, `moments`, `sport` e `kept_minutes` con i loro `CHECK` (`ck_athlete_week_days_rest`,
+`ck_athlete_week_days_kept`, quelli di `minutes`, `moments` e `sport`), toglie le righe con `trains` nullo e rende `trains`
+`NOT NULL`; e `users.never_train_days` con il suo `CHECK` (V106), che non legge nessuno da V182. Nello stesso rilascio esce
+l'alias `POST /orari/giorno` (`WeekRequestController.touchDayFromBefore`), e la voce `athlete_week_days.sport` di
+`EveryStoredEnumFitsItsCheckIT`. È in DA-FARE §71. **Toglie dati e non si annulla**: le ore scritte negli orari, che nessuna
+schermata mostra più.
 
 **V225: gli esercizi di casa cambiano id** (12/11, DECISIONI 2026-11-12 (2)). Nessuna colonna nuova: tre scritture sui
 dati. Crea in `exercise_catalog` le 35 righe `own_…` copiandole da quelle `hybrx_…`, sposta `catalog_id` in

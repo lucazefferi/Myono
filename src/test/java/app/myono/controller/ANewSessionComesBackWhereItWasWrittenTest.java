@@ -273,7 +273,7 @@ class ANewSessionComesBackWhereItWasWrittenTest {
      * «mostrare sempre grafico con linee di sedute spostate»).
      */
     @Test
-    @DisplayName("?ripianifica apre il foglio con l'anteprima degli orari; la richiesta letta in flash diventa la sua anteprima")
+    @DisplayName("?ripianifica apre il foglio con l'anteprima dei giorni; la richiesta letta in flash diventa la sua anteprima")
     void theReplanSheet() {
         ExtendedModelMap asked = new ExtendedModelMap();
         controller.agenda(null, null, null, null, null, null, null, "", null, null, java.util.Locale.ITALIAN, asked);

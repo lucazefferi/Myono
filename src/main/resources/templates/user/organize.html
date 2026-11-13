@@ -3,8 +3,8 @@
   «Organizza», le regole della settimana (30/10).
 
   Luca: «Nel menu laterale non è ancora presente la voce "organizza" con le voci per gestire organizzazione settimanale,
-  preferenze nei piani e negli stili di allenamento». Le due scelte sono caselle a un tocco come quelle degli orari, con lo
-  stesso stile e lo stesso salvataggio (app.js, «Gli orari a un tocco»: un modulo con data-avail-autosave si invia a ogni
+  preferenze nei piani e negli stili di allenamento». Le due scelte sono caselle a un tocco, con lo
+  stesso stile e lo stesso salvataggio (app.js, «Le scelte a un tocco»: un modulo con data-avail-autosave si invia a ogni
   scelta); senza script salva il bottone in fondo. Il modulo manda sempre tutte e due le scelte. Sotto, le regole che valgono
   per tutti, scritte e non scelte, e quello che lo storico ha capito: «dal tuo storico» non è «l'hai scelto tu».
 -->
@@ -67,9 +67,9 @@
     </section>
 
     <section class="card avail-card">
-        <h2 class="avail-step-h" th:text="#{organize.hours}">Hours and availability</h2>
-        <p class="avail-hint" th:text="#{organize.hours.hint}">How much time you have each day.</p>
-        <a class="btn btn-secondary organize-go" th:href="@{/orari}" th:text="#{menu.lifestyle}">Lifestyle and hours</a>
+        <h2 class="avail-step-h" th:text="#{organize.days}">The days you train</h2>
+        <p class="avail-hint" th:text="#{organize.days.hint}">Your plans' days off, and one week at a time in Rearrange the week.</p>
+        <a class="btn btn-secondary organize-go" th:href="@{/planned(ripianifica='')} + '#settimana'" th:text="#{menu.organize.replan}">Rearrange the week</a>
     </section>
 
     <section class="card avail-card">
