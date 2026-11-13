@@ -18141,6 +18141,16 @@ a.card.week-plan.checkup-card { color: inherit; text-decoration: none; }
 }
 :root:not([data-theme="light"]) .nutrition-actions > .meal-log[open] label.meal-photo { color: #f2f3f7; }
 .nutrition-actions > .meal-log[open] ::placeholder { color: color-mix(in srgb, var(--on-accent) 62%, transparent); opacity: 1; }
+/* Spento dentro alla piega aperta (13/11, Luca con la cattura di «Analizza foto» mentre stima: «il bottone si scurisce
+   così»). La faccia di .btn:disabled e' scura, pensata per il fondo della pagina: sul rosa diventava un blocco viola con la
+   scritta scura dentro, illeggibile. Qui lo spento e' il velo del campo, piatto, con l'inchiostro della piega un po' spento:
+   si legge, e non sembra premibile. */
+.nutrition-actions > .meal-log[open] .btn:disabled {
+  border-color: var(--line-soft);
+  background: var(--field);
+  color: var(--mut2);
+  opacity: 1;
+}
 
 /* ---------- IL TOCCO SI VEDE (Luca, 29/09) ----------
    Un piccolo battito, tipo contrazione, al posto di una rotazione: un'icona si stringe del 20% e torna intera, una scritta
