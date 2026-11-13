@@ -1729,6 +1729,11 @@ public class WorkoutSessionService {
      * @param own       quelli che l'atleta ha cambiato o tolto per conto suo, fuori dalle gambe pesanti
      */
     public record HeavyLegsBrief(String keySuffix, List<Row> rows, List<Row> own) {
+        /** Le collezioni ricevute, copiate: il record non cambia con chi le ha passate (DECISIONI 2026-11-13 (17)). */
+        public HeavyLegsBrief {
+            own = own == null ? null : java.util.Collections.unmodifiableList(new java.util.ArrayList<>(own));
+            rows = rows == null ? null : java.util.Collections.unmodifiableList(new java.util.ArrayList<>(rows));
+        }
 
         /** Un esercizio: com'è adesso, e l'alternativa della scheda quando ce n'è una. */
         public record Row(UUID exerciseLogId, String name, String lighter, boolean leftOut,
@@ -2006,6 +2011,10 @@ public class WorkoutSessionService {
      */
     public record TodaySwap(String exerciseName, String replacedFrom, int sets, String reps, Short restSeconds,
             List<app.myono.dto.CatalogExercise> options) {
+        /** Le collezioni ricevute, copiate: il record non cambia con chi le ha passate (DECISIONI 2026-11-13 (17)). */
+        public TodaySwap {
+            options = options == null ? null : java.util.Collections.unmodifiableList(new java.util.ArrayList<>(options));
+        }
     }
 
     /**

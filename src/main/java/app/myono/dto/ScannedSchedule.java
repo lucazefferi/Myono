@@ -19,6 +19,10 @@ import java.util.List;
  * @param messageKey i18n key explaining why there is nothing; null on success
  */
 public record ScannedSchedule(List<ScannedExercise> exercises, String messageKey) {
+    /** Le collezioni ricevute, copiate: il record non cambia con chi le ha passate (DECISIONI 2026-11-13 (17)). */
+    public ScannedSchedule {
+        exercises = exercises == null ? null : java.util.Collections.unmodifiableList(new java.util.ArrayList<>(exercises));
+    }
 
     public static ScannedSchedule read(List<ScannedExercise> exercises) {
         return new ScannedSchedule(List.copyOf(exercises), null);

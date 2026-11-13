@@ -159,6 +159,10 @@ public class WeekProgressRepository {
      *     days and not a sum: a Monday with a run and a trail is one day
      */
     public record WeekTotals(int days, double distanceMeters, Set<LocalDate> on) {
+        /** Le collezioni ricevute, copiate: il record non cambia con chi le ha passate (DECISIONI 2026-11-13 (17)). */
+        public WeekTotals {
+            on = on == null ? null : java.util.Collections.unmodifiableSet(new java.util.LinkedHashSet<>(on));
+        }
 
         /** Senza i giorni: chi conta soltanto, e le prove di prima. */
         public WeekTotals(int days, double distanceMeters) {

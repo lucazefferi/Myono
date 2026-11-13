@@ -18,6 +18,13 @@ import java.util.UUID;
  */
 public record SchedulePlanComposer(List<Entry> entries, List<TrainingPlanView> library, List<WeekOption> weeks,
         List<RaceOption> races, String from, String to, String foreverFrom) {
+    /** Le collezioni ricevute, copiate: il record non cambia con chi le ha passate (DECISIONI 2026-11-13 (17)). */
+    public SchedulePlanComposer {
+        entries = entries == null ? null : java.util.Collections.unmodifiableList(new java.util.ArrayList<>(entries));
+        library = library == null ? null : java.util.Collections.unmodifiableList(new java.util.ArrayList<>(library));
+        races = races == null ? null : java.util.Collections.unmodifiableList(new java.util.ArrayList<>(races));
+        weeks = weeks == null ? null : java.util.Collections.unmodifiableList(new java.util.ArrayList<>(weeks));
+    }
 
     /**
      * Una scheda in un giorno.
@@ -40,6 +47,10 @@ public record SchedulePlanComposer(List<Entry> entries, List<TrainingPlanView> l
      *                    scelto, o meno se la gara e' piu' vicina
      */
     public record RaceOption(UUID id, String title, String dayLabel, String to, List<String> fromByWeeks) {
+        /** Le collezioni ricevute, copiate: il record non cambia con chi le ha passate (DECISIONI 2026-11-13 (17)). */
+        public RaceOption {
+            fromByWeeks = fromByWeeks == null ? null : java.util.Collections.unmodifiableList(new java.util.ArrayList<>(fromByWeeks));
+        }
     }
 
     public boolean isEmpty() {

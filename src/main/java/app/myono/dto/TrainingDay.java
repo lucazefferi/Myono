@@ -25,6 +25,11 @@ import java.util.List;
  * @param races    the races and tests that ended that day, in the order they were marked
  */
 public record TrainingDay(LocalDate day, List<LastSessionCard> sessions, List<FinishedRace> races) {
+    /** Le collezioni ricevute, copiate: il record non cambia con chi le ha passate (DECISIONI 2026-11-13 (17)). */
+    public TrainingDay {
+        races = races == null ? null : java.util.Collections.unmodifiableList(new java.util.ArrayList<>(races));
+        sessions = sessions == null ? null : java.util.Collections.unmodifiableList(new java.util.ArrayList<>(sessions));
+    }
 
     /** How many activities the day holds, races included, for the control that says what it is hiding. */
     public int count() {

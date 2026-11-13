@@ -56,6 +56,12 @@ public class PlanProposals {
      */
     public record Proposal(PlanBookService.Outcome outcome, PlanCard plan, List<PlanWeekView> weeks,
             List<String> gymsInARow, List<PlannedSessionService.MonthGrid> months, int moreMonths) {
+        /** Le collezioni ricevute, copiate: il record non cambia con chi le ha passate (DECISIONI 2026-11-13 (17)). */
+        public Proposal {
+            gymsInARow = gymsInARow == null ? null : java.util.Collections.unmodifiableList(new java.util.ArrayList<>(gymsInARow));
+            months = months == null ? null : java.util.Collections.unmodifiableList(new java.util.ArrayList<>(months));
+            weeks = weeks == null ? null : java.util.Collections.unmodifiableList(new java.util.ArrayList<>(weeks));
+        }
 
         public Proposal(PlanBookService.Outcome outcome, PlanCard plan, List<PlanWeekView> weeks) {
             this(outcome, plan, weeks, List.of(), List.of(), 0);

@@ -11,6 +11,10 @@ import java.util.Locale;
  * totale diviso la distanza totale - 28:58.6 su 6,01 km fa 4:49, lo stesso numero di Garmin.
  */
 public record ActivityLaps(List<ActivityLap> laps) {
+    /** Le collezioni ricevute, copiate: il record non cambia con chi le ha passate (DECISIONI 2026-11-13 (17)). */
+    public ActivityLaps {
+        laps = laps == null ? null : java.util.Collections.unmodifiableList(new java.util.ArrayList<>(laps));
+    }
 
     public boolean isEmpty() {
         return laps.isEmpty();

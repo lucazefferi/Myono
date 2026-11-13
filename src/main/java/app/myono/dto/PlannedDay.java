@@ -52,6 +52,10 @@ public record PlannedDay(
          * sua stazione sono un allenamento di Hyrox, e la differenza sta tutta qui.
          */
         java.util.List<HyroxStation> stations) {
+    /** Le collezioni ricevute, copiate: il record non cambia con chi le ha passate (DECISIONI 2026-11-13 (17)). */
+    public PlannedDay {
+        stations = stations == null ? null : java.util.Collections.unmodifiableList(new java.util.ArrayList<>(stations));
+    }
 
     public static PlannedDay rest(LocalDate day) {
         return new PlannedDay(day, SessionKind.REST, null, null, null, null, null, null,

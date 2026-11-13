@@ -238,6 +238,10 @@ public class TrainingPlanService {
      * @param options      i simili, il più adatto prima
      */
     public record Swap(String exerciseName, List<app.myono.dto.CatalogExercise> options) {
+        /** Le collezioni ricevute, copiate: il record non cambia con chi le ha passate (DECISIONI 2026-11-13 (17)). */
+        public Swap {
+            options = options == null ? null : java.util.Collections.unmodifiableList(new java.util.ArrayList<>(options));
+        }
     }
 
     /** Gli esercizi del catalogo che l'atleta ha su una scheda con un carico: la continuità della scheda nuova. */
@@ -760,6 +764,10 @@ public class TrainingPlanService {
      * @param errorKey  null quando si legge, altrimenti perché no
      */
     public record EditedCard(String name, List<ScannedExercise> exercises, String errorKey) {
+        /** Le collezioni ricevute, copiate: il record non cambia con chi le ha passate (DECISIONI 2026-11-13 (17)). */
+        public EditedCard {
+            exercises = exercises == null ? null : java.util.Collections.unmodifiableList(new java.util.ArrayList<>(exercises));
+        }
 
         public boolean refused() {
             return errorKey != null;
@@ -1455,6 +1463,10 @@ public class TrainingPlanService {
      * @param summary «Perché questa scheda», kept only by {@link #createBuilderPlans}; null from the chat
      */
     public record CoachPlanDraft(String name, String summary, List<ScannedExercise> exercises) {
+        /** Le collezioni ricevute, copiate: il record non cambia con chi le ha passate (DECISIONI 2026-11-13 (17)). */
+        public CoachPlanDraft {
+            exercises = exercises == null ? null : java.util.Collections.unmodifiableList(new java.util.ArrayList<>(exercises));
+        }
 
         /** The chat's draft: no summary. */
         public CoachPlanDraft(String name, List<ScannedExercise> exercises) {
@@ -1468,6 +1480,10 @@ public class TrainingPlanService {
      * @param ids the new schedules, in the order of the drafts: the builder puts each on its day
      */
     public record CoachPlansWritten(int plans, int exercises, List<UUID> ids) {
+        /** Le collezioni ricevute, copiate: il record non cambia con chi le ha passate (DECISIONI 2026-11-13 (17)). */
+        public CoachPlansWritten {
+            ids = ids == null ? null : java.util.Collections.unmodifiableList(new java.util.ArrayList<>(ids));
+        }
     }
 
 }

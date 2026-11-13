@@ -25,6 +25,7 @@ public record DailyCheckInView(
                 ? Set.of()
                 : Collections.unmodifiableSet(EnumSet.copyOf(sorenessAreas));
         feedback = feedback == null || feedback.isBlank() ? null : feedback.strip();
+        sorenessAreas = sorenessAreas == null ? null : java.util.Collections.unmodifiableSet(new java.util.LinkedHashSet<>(sorenessAreas));
     }
 
     public boolean hasSorenessAreas() {

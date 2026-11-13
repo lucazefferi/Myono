@@ -119,6 +119,8 @@ public final class PlanWriter {
 
         public Spec {
             tested = tested == null ? Map.of() : Map.copyOf(tested);
+            taken = taken == null ? null : java.util.Collections.unmodifiableSet(new java.util.LinkedHashSet<>(taken));
+            unavailable = unavailable == null ? null : java.util.Collections.unmodifiableSet(new java.util.LinkedHashSet<>(unavailable));
         }
 
         /** Un piano che non ha ancora fatto nessun test. */
@@ -144,6 +146,10 @@ public final class PlanWriter {
 
     /** Una settimana scritta: il suo numero, che settimana e', e le sedute. */
     public record Week(int number, int total, Load load, List<Session> sessions) {
+        /** Le collezioni ricevute, copiate: il record non cambia con chi le ha passate (DECISIONI 2026-11-13 (17)). */
+        public Week {
+            sessions = sessions == null ? null : java.util.Collections.unmodifiableList(new java.util.ArrayList<>(sessions));
+        }
     }
 
     /**
@@ -156,6 +162,10 @@ public final class PlanWriter {
      */
     public record Session(LocalDate day, SportType sport, SessionKind kind, Workout workout,
             BigDecimal km, Integer minutes, List<Object> args, SessionLoads.Load load, java.util.UUID scheduleId) {
+        /** Le collezioni ricevute, copiate: il record non cambia con chi le ha passate (DECISIONI 2026-11-13 (17)). */
+        public Session {
+            args = args == null ? null : java.util.Collections.unmodifiableList(new java.util.ArrayList<>(args));
+        }
 
         /** Una seduta del generatore: niente carico letto, niente scheda. */
         public Session(LocalDate day, SportType sport, SessionKind kind, Workout workout, BigDecimal km, Integer minutes,

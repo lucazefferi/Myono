@@ -36,6 +36,11 @@ import java.util.Locale;
  * never reach a coordinate.
  */
 public record WeightChart(List<Dot> dots, String line, List<Grid> grid, String targetY) {
+    /** Le collezioni ricevute, copiate: il record non cambia con chi le ha passate (DECISIONI 2026-11-13 (17)). */
+    public WeightChart {
+        dots = dots == null ? null : java.util.Collections.unmodifiableList(new java.util.ArrayList<>(dots));
+        grid = grid == null ? null : java.util.Collections.unmodifiableList(new java.util.ArrayList<>(grid));
+    }
 
     private static final DateTimeFormatter DAY = DateTimeFormatter.ofPattern("dd/MM");
 

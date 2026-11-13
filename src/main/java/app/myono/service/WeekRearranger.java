@@ -365,6 +365,11 @@ public final class WeekRearranger {
      */
     public record Habits(boolean runAndGymApart, boolean preferApart, Set<DayOfWeek> never,
             Set<DayOfWeek> oftenSkipped, boolean runsNotBackToBack, boolean alikeApart) {
+        /** Le collezioni ricevute, copiate: il record non cambia con chi le ha passate (DECISIONI 2026-11-13 (17)). */
+        public Habits {
+            never = never == null ? null : java.util.Collections.unmodifiableSet(new java.util.LinkedHashSet<>(never));
+            oftenSkipped = oftenSkipped == null ? null : java.util.Collections.unmodifiableSet(new java.util.LinkedHashSet<>(oftenSkipped));
+        }
 
         /** Senza la scelta sulle attività uguali di fila: si possono. */
         public Habits(boolean runAndGymApart, boolean preferApart, Set<DayOfWeek> never,
@@ -429,6 +434,10 @@ public final class WeekRearranger {
             minutes = minutes == null ? Map.of() : minutes;
             races = races == null ? Map.of() : java.util.Collections.unmodifiableMap(new java.util.HashMap<>(races));
             tired = tired == null ? Map.of() : Map.copyOf(tired);
+            minutes = minutes == null ? null : java.util.Collections.unmodifiableMap(new java.util.LinkedHashMap<>(minutes));
+            races = races == null ? null : java.util.Collections.unmodifiableMap(new java.util.LinkedHashMap<>(races));
+            tests = tests == null ? null : java.util.Collections.unmodifiableMap(new java.util.LinkedHashMap<>(tests));
+            unavailable = unavailable == null ? null : java.util.Collections.unmodifiableSet(new java.util.LinkedHashSet<>(unavailable));
         }
 
         /** Senza giorni senza una disciplina: com'era fino al 08/11. */
@@ -582,6 +591,12 @@ public final class WeekRearranger {
      *     perché, e quei km non si riprendono sugli altri lenti della settimana della gara
      */
     public record Plan(List<Change> changes, Set<Compromise> compromises, boolean found, Set<UUID> eveShakeouts) {
+        /** Le collezioni ricevute, copiate: il record non cambia con chi le ha passate (DECISIONI 2026-11-13 (17)). */
+        public Plan {
+            changes = changes == null ? null : java.util.Collections.unmodifiableList(new java.util.ArrayList<>(changes));
+            compromises = compromises == null ? null : java.util.Collections.unmodifiableSet(new java.util.LinkedHashSet<>(compromises));
+            eveShakeouts = eveShakeouts == null ? null : java.util.Collections.unmodifiableSet(new java.util.LinkedHashSet<>(eveShakeouts));
+        }
 
         /** Senza sgambate della vigilia. */
         public Plan(List<Change> changes, Set<Compromise> compromises, boolean found) {

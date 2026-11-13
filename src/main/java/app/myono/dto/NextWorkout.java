@@ -37,6 +37,10 @@ import app.myono.model.SportType;
  *                    honest next session is none
  */
 public record NextWorkout(List<Gap> gaps, boolean hasTargets, PlanDue plan, boolean restAdvised) {
+    /** Le collezioni ricevute, copiate: il record non cambia con chi le ha passate (DECISIONI 2026-11-13 (17)). */
+    public NextWorkout {
+        gaps = gaps == null ? null : java.util.Collections.unmodifiableList(new java.util.ArrayList<>(gaps));
+    }
 
     /** Nothing to say: no targets set, everything already done, and no schedule waiting. */
     public boolean isEmpty() {

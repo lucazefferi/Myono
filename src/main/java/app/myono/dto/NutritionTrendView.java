@@ -31,6 +31,10 @@ import app.myono.util.SmoothPath;
  */
 public record NutritionTrendView(Figure figure, Range range, Unit unit, LocalDate slotFrom, LocalDate slotTo,
         List<Point> points) {
+    /** Le collezioni ricevute, copiate: il record non cambia con chi le ha passate (DECISIONI 2026-11-13 (17)). */
+    public NutritionTrendView {
+        points = points == null ? null : java.util.Collections.unmodifiableList(new java.util.ArrayList<>(points));
+    }
 
     private static final double LEFT = 36;
     private static final double RIGHT = 300;

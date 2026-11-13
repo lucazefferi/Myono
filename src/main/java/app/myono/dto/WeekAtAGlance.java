@@ -33,6 +33,10 @@ import java.util.Locale;
  * chi non sta preparando niente, che e' il caso normale e la pagina di sempre.
  */
 public record WeekAtAGlance(List<Day> days, CycleWeek cycle) {
+    /** Le collezioni ricevute, copiate: il record non cambia con chi le ha passate (DECISIONI 2026-11-13 (17)). */
+    public WeekAtAGlance {
+        days = days == null ? null : java.util.Collections.unmodifiableList(new java.util.ArrayList<>(days));
+    }
 
     /**
      * Sette colonne e nessun blocco, che e' come questa settimana e' nata e come resta per chi non
@@ -111,6 +115,13 @@ public record WeekAtAGlance(List<Day> days, CycleWeek cycle) {
      */
     public record Day(LocalDate day, List<Sport> sports, State state,
             List<AthleteEventView> events, List<String> skipNotes, java.util.Set<java.util.UUID> racesRun) {
+        /** Le collezioni ricevute, copiate: il record non cambia con chi le ha passate (DECISIONI 2026-11-13 (17)). */
+        public Day {
+            events = events == null ? null : java.util.Collections.unmodifiableList(new java.util.ArrayList<>(events));
+            racesRun = racesRun == null ? null : java.util.Collections.unmodifiableSet(new java.util.LinkedHashSet<>(racesRun));
+            skipNotes = skipNotes == null ? null : java.util.Collections.unmodifiableList(new java.util.ArrayList<>(skipNotes));
+            sports = sports == null ? null : java.util.Collections.unmodifiableList(new java.util.ArrayList<>(sports));
+        }
 
         /** Una colonna senza gare corse: la settimana prima che le date le attacchi {@link WeekAtAGlance#withEvents}. */
         public Day(LocalDate day, List<Sport> sports, State state, List<AthleteEventView> events, List<String> skipNotes) {

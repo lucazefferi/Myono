@@ -33,6 +33,10 @@ import app.myono.model.TrainingPlanBlock.Kind;
 public record WorkoutBlockLogView(UUID id, int number, Kind kind, Integer distanceM, Integer durationS, String target,
         Integer recoveryS, HyroxStation station, String note, boolean added, SportType sport,
         List<WorkoutBlockRepView> reps, app.myono.model.TrainingPlanBlock.Recovery recovery, Integer recoveryM) {
+    /** Le collezioni ricevute, copiate: il record non cambia con chi le ha passate (DECISIONI 2026-11-13 (17)). */
+    public WorkoutBlockLogView {
+        reps = reps == null ? null : java.util.Collections.unmodifiableList(new java.util.ArrayList<>(reps));
+    }
 
     /** Senza il modo del recupero (V178): un blocco di prima, o di una scheda che non lo dice. */
     public WorkoutBlockLogView(UUID id, int number, Kind kind, Integer distanceM, Integer durationS, String target,
@@ -81,6 +85,10 @@ public record WorkoutBlockLogView(UUID id, int number, Kind kind, Integer distan
      * altrimenti), e il recupero del piano, da cui parte il timer quando la casella e' vuota.
      */
     public record Row(WorkoutBlockRepView rep, List<Cell> cells, String measure, Integer restPlan) {
+        /** Le collezioni ricevute, copiate: il record non cambia con chi le ha passate (DECISIONI 2026-11-13 (17)). */
+        public Row {
+            cells = cells == null ? null : java.util.Collections.unmodifiableList(new java.util.ArrayList<>(cells));
+        }
     }
 
     /** La chiave del nome del blocco: la regola della scheda ({@link BlockFields#titleKey}), con le ripetute della seduta. */

@@ -134,6 +134,11 @@ public final class GymSkeleton {
      * @param slots gli spazi, nell'ordine in cui si fanno
      */
     public record Card(Kind kind, List<DayOfWeek> days, List<Slot> slots) {
+        /** Le collezioni ricevute, copiate: il record non cambia con chi le ha passate (DECISIONI 2026-11-13 (17)). */
+        public Card {
+            days = days == null ? null : java.util.Collections.unmodifiableList(new java.util.ArrayList<>(days));
+            slots = slots == null ? null : java.util.Collections.unmodifiableList(new java.util.ArrayList<>(slots));
+        }
     }
 
     /**

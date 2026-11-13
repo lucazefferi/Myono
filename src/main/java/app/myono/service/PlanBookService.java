@@ -769,6 +769,11 @@ public class PlanBookService {
 
     /** La pagina: i piani aperti, una pagina dei chiusi, e quanti chiusi in tutto per il pager. */
     public record Book(List<PlanCard> open, List<PlanCard> closed, int closedCount) {
+        /** Le collezioni ricevute, copiate: il record non cambia con chi le ha passate (DECISIONI 2026-11-13 (17)). */
+        public Book {
+            closed = closed == null ? null : java.util.Collections.unmodifiableList(new java.util.ArrayList<>(closed));
+            open = open == null ? null : java.util.Collections.unmodifiableList(new java.util.ArrayList<>(open));
+        }
     }
 
     /** Un piano, con le sue date. Vuoto se non e' dell'atleta, o se e' stato fuso in un altro. */
@@ -811,6 +816,11 @@ public class PlanBookService {
 
     /** Quello che il foglio offre. Vuoto tutti e due: il foglio non si apre. */
     public record Candidates(List<AthleteEventView> events, List<PlanCard> plans) {
+        /** Le collezioni ricevute, copiate: il record non cambia con chi le ha passate (DECISIONI 2026-11-13 (17)). */
+        public Candidates {
+            events = events == null ? null : java.util.Collections.unmodifiableList(new java.util.ArrayList<>(events));
+            plans = plans == null ? null : java.util.Collections.unmodifiableList(new java.util.ArrayList<>(plans));
+        }
 
         public boolean isEmpty() {
             return events.isEmpty() && plans.isEmpty();

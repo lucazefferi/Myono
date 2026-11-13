@@ -778,6 +778,10 @@ public class PlannedSessionService {
 
     /** The month as a calendar: the month it is, and its cells in whole weeks of seven. */
     public record MonthGrid(java.time.YearMonth month, List<MonthCell> cells) {
+        /** Le collezioni ricevute, copiate: il record non cambia con chi le ha passate (DECISIONI 2026-11-13 (17)). */
+        public MonthGrid {
+            cells = cells == null ? null : java.util.Collections.unmodifiableList(new java.util.ArrayList<>(cells));
+        }
 
         /** The month's name, for the heading over the grid. */
         public String label(java.util.Locale locale) {
@@ -840,6 +844,11 @@ public class PlannedSessionService {
      */
     public record MonthCell(LocalDate day, boolean inMonth, boolean isToday, boolean isPast,
             List<String> sports, List<app.myono.dto.AthleteEventView> events) {
+        /** Le collezioni ricevute, copiate: il record non cambia con chi le ha passate (DECISIONI 2026-11-13 (17)). */
+        public MonthCell {
+            events = events == null ? null : java.util.Collections.unmodifiableList(new java.util.ArrayList<>(events));
+            sports = sports == null ? null : java.util.Collections.unmodifiableList(new java.util.ArrayList<>(sports));
+        }
 
         /**
          * Una casella senza date segnate, che e' il caso normale.
@@ -1055,6 +1064,11 @@ public class PlannedSessionService {
      * @param errorKey the first refusal, or null when everything asked for was allowed
      */
     public record Rearranged(int moved, String errorKey, List<UUID> movedIds, List<Moved> moves) {
+        /** Le collezioni ricevute, copiate: il record non cambia con chi le ha passate (DECISIONI 2026-11-13 (17)). */
+        public Rearranged {
+            movedIds = movedIds == null ? null : java.util.Collections.unmodifiableList(new java.util.ArrayList<>(movedIds));
+            moves = moves == null ? null : java.util.Collections.unmodifiableList(new java.util.ArrayList<>(moves));
+        }
 
         /** Senza le sedute spostate: un rifiuto, o una prova scritta prima del 01/11. */
         public Rearranged(int moved, String errorKey) {
@@ -1159,6 +1173,13 @@ public class PlannedSessionService {
             List<app.myono.dto.AthleteEventView> events,
             List<WeekAtAGlance.Sport> recorded,
             List<RecordedActivity> activities) {
+        /** Le collezioni ricevute, copiate: il record non cambia con chi le ha passate (DECISIONI 2026-11-13 (17)). */
+        public AgendaDay {
+            activities = activities == null ? null : java.util.Collections.unmodifiableList(new java.util.ArrayList<>(activities));
+            events = events == null ? null : java.util.Collections.unmodifiableList(new java.util.ArrayList<>(events));
+            recorded = recorded == null ? null : java.util.Collections.unmodifiableList(new java.util.ArrayList<>(recorded));
+            sessions = sessions == null ? null : java.util.Collections.unmodifiableList(new java.util.ArrayList<>(sessions));
+        }
 
         /** Una colonna senza date segnate, che e' il caso normale. Le attacca {@link #withEvents}. */
         public AgendaDay(LocalDate day, List<PlannedSessionView> sessions) {
@@ -1460,6 +1481,10 @@ public class PlannedSessionService {
      * di domani per intero.
      */
     public record Agenda(String fingerprint, List<PlannedSession> todayAndTomorrow) {
+        /** Le collezioni ricevute, copiate: il record non cambia con chi le ha passate (DECISIONI 2026-11-13 (17)). */
+        public Agenda {
+            todayAndTomorrow = todayAndTomorrow == null ? null : java.util.Collections.unmodifiableList(new java.util.ArrayList<>(todayAndTomorrow));
+        }
     }
 
     // ---------- writing ----------

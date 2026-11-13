@@ -13,6 +13,10 @@ import java.util.List;
  * Monday's dinner. A legacy or EVERY_DAY plan has no weekday tags and still applies every day.
  */
 public record DietToday(List<Meal> meals) {
+    /** Le collezioni ricevute, copiate: il record non cambia con chi le ha passate (DECISIONI 2026-11-13 (17)). */
+    public DietToday {
+        meals = meals == null ? null : java.util.Collections.unmodifiableList(new java.util.ArrayList<>(meals));
+    }
 
     /** Nothing to show: no plan, or no meals for the selected weekday. */
     public boolean isEmpty() {

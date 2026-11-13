@@ -14,6 +14,10 @@ import app.myono.service.Durations;
  *     risultato «dalla serie da 5»), o null
  */
 public record RaceRun(List<ActivitySummary> candidates, ActivitySummary linked, ResultView.Test lifts) {
+    /** Le collezioni ricevute, copiate: il record non cambia con chi le ha passate (DECISIONI 2026-11-13 (17)). */
+    public RaceRun {
+        candidates = candidates == null ? null : java.util.Collections.unmodifiableList(new java.util.ArrayList<>(candidates));
+    }
 
     public RaceRun(List<ActivitySummary> candidates, ActivitySummary linked) {
         this(candidates, linked, null);

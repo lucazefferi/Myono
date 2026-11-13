@@ -39,6 +39,7 @@ public record DayPlan(LocalDate day, List<PlannedSessionView> sessions) {
     public DayPlan {
         sessions = sessions == null ? List.of()
                 : sessions.stream().filter(session -> !session.isSkipped()).toList();
+        sessions = sessions == null ? null : java.util.Collections.unmodifiableList(new java.util.ArrayList<>(sessions));
     }
 
     private static final DateTimeFormatter SHORT = DateTimeFormatter.ofPattern("dd/MM", Locale.ROOT);

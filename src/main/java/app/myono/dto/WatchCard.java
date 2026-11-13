@@ -21,6 +21,10 @@ import java.util.Locale;
  */
 public record WatchCard(String title, String source, BigDecimal km, int filled, int onPace, int measured,
         List<Over> over) {
+    /** Le collezioni ricevute, copiate: il record non cambia con chi le ha passate (DECISIONI 2026-11-13 (17)). */
+    public WatchCard {
+        over = over == null ? null : java.util.Collections.unmodifiableList(new java.util.ArrayList<>(over));
+    }
 
     /** Una ripetuta sopra il passo: il suo numero nel blocco, e di quanti secondi. */
     public record Over(int number, int seconds) {

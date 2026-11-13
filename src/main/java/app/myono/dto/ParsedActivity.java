@@ -49,6 +49,8 @@ public record ParsedActivity(
 
     public ParsedActivity {
         runningForm = runningForm == null ? RunningForm.NONE : runningForm;
+        laps = laps == null ? null : java.util.Collections.unmodifiableList(new java.util.ArrayList<>(laps));
+        samples = samples == null ? null : java.util.Collections.unmodifiableList(new java.util.ArrayList<>(samples));
     }
 
     /**

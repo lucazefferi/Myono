@@ -236,6 +236,10 @@ public class LoadProgression {
      *                coach, così la freccia del carico e la sua frase non si contraddicono
      */
     public record Exercise(List<Run> runs, Kit kit, boolean falling) {
+        /** Le collezioni ricevute, copiate: il record non cambia con chi le ha passate (DECISIONI 2026-11-13 (17)). */
+        public Exercise {
+            runs = runs == null ? null : java.util.Collections.unmodifiableList(new java.util.ArrayList<>(runs));
+        }
     }
 
     /**

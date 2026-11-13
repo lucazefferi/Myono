@@ -103,6 +103,10 @@ public class GymBuilder {
      * @param errorKey null quando è andata
      */
     public record Created(List<UUID> ids, String errorKey) {
+        /** Le collezioni ricevute, copiate: il record non cambia con chi le ha passate (DECISIONI 2026-11-13 (17)). */
+        public Created {
+            ids = ids == null ? null : java.util.Collections.unmodifiableList(new java.util.ArrayList<>(ids));
+        }
 
         static Created problem(String errorKey) {
             return new Created(List.of(), errorKey);

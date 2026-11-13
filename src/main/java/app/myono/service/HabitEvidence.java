@@ -35,6 +35,10 @@ import app.myono.model.SportType;
  * thresholds are arguable they are set high.
  */
 public record HabitEvidence(List<HabitFact> facts) {
+    /** Le collezioni ricevute, copiate: il record non cambia con chi le ha passate (DECISIONI 2026-11-13 (17)). */
+    public HabitEvidence {
+        facts = facts == null ? null : java.util.Collections.unmodifiableList(new java.util.ArrayList<>(facts));
+    }
 
     /**
      * Quante settimane intere guarda il conto delle sedute fatte e saltate, e quanti giorni (× 7) i

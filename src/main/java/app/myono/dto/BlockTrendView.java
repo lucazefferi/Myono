@@ -29,6 +29,10 @@ import app.myono.util.SmoothPath;
  * La geometria si calcola qui e non nel template, come per i carichi.
  */
 public record BlockTrendView(Metric metric, List<Session> sessions) {
+    /** Le collezioni ricevute, copiate: il record non cambia con chi le ha passate (DECISIONI 2026-11-13 (17)). */
+    public BlockTrendView {
+        sessions = sessions == null ? null : java.util.Collections.unmodifiableList(new java.util.ArrayList<>(sessions));
+    }
 
     /** Cosa misura il trend: il tempo di una ripetuta (meno e' meglio) o la distanza fatta (piu' e' meglio). */
     public enum Metric { TIME, DISTANCE }

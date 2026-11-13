@@ -26,6 +26,10 @@ import app.myono.model.ChatMessage;
 public record ChatMessageView(boolean fromCoach, String content, Instant createdAt,
         List<AppSection> links, String lookedAt, ChatTurnContext context, java.util.UUID eventToEdit,
         java.util.UUID resultFor, ChatMessage.OfTheDay ofTheDay) {
+    /** Le collezioni ricevute, copiate: il record non cambia con chi le ha passate (DECISIONI 2026-11-13 (17)). */
+    public ChatMessageView {
+        links = links == null ? null : java.util.Collections.unmodifiableList(new java.util.ArrayList<>(links));
+    }
 
     /** Senza il segno della giornata: la forma di prima del 10/11. */
     public ChatMessageView(boolean fromCoach, String content, Instant createdAt, List<AppSection> links,

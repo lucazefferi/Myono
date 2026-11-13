@@ -59,6 +59,10 @@ public final class WeekHabits {
      */
     public record Learned(Boolean apart, int runDays, int gymDays, int sharedDays,
             Set<DayOfWeek> oftenSkipped) {
+        /** Le collezioni ricevute, copiate: il record non cambia con chi le ha passate (DECISIONI 2026-11-13 (17)). */
+        public Learned {
+            oftenSkipped = oftenSkipped == null ? null : java.util.Collections.unmodifiableSet(new java.util.LinkedHashSet<>(oftenSkipped));
+        }
 
         public static Learned nothing() {
             return new Learned(null, 0, 0, 0, EnumSet.noneOf(DayOfWeek.class));

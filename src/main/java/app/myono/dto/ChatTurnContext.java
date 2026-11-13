@@ -17,6 +17,10 @@ import java.util.List;
  */
 public record ChatTurnContext(String athleteData, String serverFacts, String rules, int historyMessages,
         List<ToolUse> tools) {
+    /** Le collezioni ricevute, copiate: il record non cambia con chi le ha passate (DECISIONI 2026-11-13 (17)). */
+    public ChatTurnContext {
+        tools = tools == null ? null : java.util.Collections.unmodifiableList(new java.util.ArrayList<>(tools));
+    }
 
     /**
      * One tool the model called.

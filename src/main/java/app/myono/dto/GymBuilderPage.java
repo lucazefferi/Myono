@@ -31,5 +31,9 @@ public record GymBuilderPage(int times, Facts facts) {
      */
     public record Facts(Integer age, BigDecimal weightKg, int goals, boolean hours, List<SportType> otherSports,
             int openInjuries, int cards) {
+        /** Le collezioni ricevute, copiate: il record non cambia con chi le ha passate (DECISIONI 2026-11-13 (17)). */
+        public Facts {
+            otherSports = otherSports == null ? null : java.util.Collections.unmodifiableList(new java.util.ArrayList<>(otherSports));
+        }
     }
 }

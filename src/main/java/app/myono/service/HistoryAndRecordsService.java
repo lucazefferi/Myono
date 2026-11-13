@@ -202,6 +202,11 @@ public class HistoryAndRecordsService {
     /** Quello che la schermata dei record riceve: le righe da mostrare, quante sono, dove siamo. */
     public record RecordsOnScreen(Map<RecordArea, List<RecordRow>> rows,
             Map<RecordArea, Integer> total, int page) {
+        /** Le collezioni ricevute, copiate: il record non cambia con chi le ha passate (DECISIONI 2026-11-13 (17)). */
+        public RecordsOnScreen {
+            rows = rows == null ? null : java.util.Collections.unmodifiableMap(new java.util.LinkedHashMap<>(rows));
+            total = total == null ? null : java.util.Collections.unmodifiableMap(new java.util.LinkedHashMap<>(total));
+        }
     }
 
     /**

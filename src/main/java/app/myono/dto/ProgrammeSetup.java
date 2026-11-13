@@ -34,6 +34,10 @@ public record ProgrammeSetup(
 
         /** I giorni in cui l'atleta ha detto che non può. La seduta si sposta, non sparisce. */
         Set<DayOfWeek> unavailable) {
+    /** Le collezioni ricevute, copiate: il record non cambia con chi le ha passate (DECISIONI 2026-11-13 (17)). */
+    public ProgrammeSetup {
+        unavailable = unavailable == null ? null : java.util.Collections.unmodifiableSet(new java.util.LinkedHashSet<>(unavailable));
+    }
 
     /** Lo stesso, con altri giorni in cui non si può: quelli di riposo degli orari, per lo scheletro del piano. */
     public ProgrammeSetup withUnavailable(Set<DayOfWeek> days) {

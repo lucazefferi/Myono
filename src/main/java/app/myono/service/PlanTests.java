@@ -60,6 +60,10 @@ public class PlanTests {
      */
     public record Test(LocalDate day, SportType sport, PlanWriter.Workout workout, List<Object> args, String note,
             Integer minutes) {
+        /** Le collezioni ricevute, copiate: il record non cambia con chi le ha passate (DECISIONI 2026-11-13 (17)). */
+        public Test {
+            args = args == null ? null : java.util.Collections.unmodifiableList(new java.util.ArrayList<>(args));
+        }
 
         /** Se una seduta del generatore e' un test: le voci {@code *_TEST} di {@link PlanWriter.Workout}. */
         public static boolean is(PlanWriter.Workout workout) {

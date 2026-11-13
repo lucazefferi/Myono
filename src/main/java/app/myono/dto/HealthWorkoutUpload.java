@@ -26,6 +26,10 @@ public record HealthWorkoutUpload(
         @NotNull @AssertTrue Boolean consent,
         @NotBlank @Pattern(regexp = "HEALTHKIT|HEALTH_CONNECT") String provider,
         @NotNull @Size(min = 1, max = 100) List<@NotNull @Valid Workout> workouts) {
+    /** Le collezioni ricevute, copiate: il record non cambia con chi le ha passate (DECISIONI 2026-11-13 (17)). */
+    public HealthWorkoutUpload {
+        workouts = workouts == null ? null : java.util.Collections.unmodifiableList(new java.util.ArrayList<>(workouts));
+    }
 
     public record Workout(
             @NotBlank @Pattern(regexp = "[A-Za-z0-9._:-]{1,120}") String externalId,
@@ -53,7 +57,12 @@ public record HealthWorkoutUpload(
             Integer calories,
             // I lap come li ha scritti l'app nel telefono, in ordine (Luca, 25/09: «I lap servono
             // assolutamente anche con healthkit e connect»). Al più quanti ne tiene la tabella.
-            @Size(max = ActivityLap.MOST_LAPS) List<@NotNull @Valid Lap> laps) {}
+            @Size(max = ActivityLap.MOST_LAPS) List<@NotNull @Valid Lap> laps) {
+        /** Le collezioni ricevute, copiate: il record non cambia con chi le ha passate (DECISIONI 2026-11-13 (17)). */
+        public Workout {
+            laps = laps == null ? null : java.util.Collections.unmodifiableList(new java.util.ArrayList<>(laps));
+        }
+    }
 
     /**
      * Un lap: il suo tempo, pause comprese, e la sua distanza quando l'app l'ha scritta. Gli stessi

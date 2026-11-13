@@ -66,6 +66,10 @@ public class StrengthTestLoads {
 
     /** La proposta per una seduta. */
     public record Proposal(UUID sessionId, UUID resultId, UUID planId, String planName, List<Row> rows) {
+        /** Le collezioni ricevute, copiate: il record non cambia con chi le ha passate (DECISIONI 2026-11-13 (17)). */
+        public Proposal {
+            rows = rows == null ? null : java.util.Collections.unmodifiableList(new java.util.ArrayList<>(rows));
+        }
     }
 
     private final WorkoutSessionRepository sessions;

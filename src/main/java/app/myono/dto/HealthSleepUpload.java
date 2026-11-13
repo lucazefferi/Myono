@@ -19,6 +19,10 @@ public record HealthSleepUpload(
         @NotNull @AssertTrue Boolean consent,
         @NotBlank @Pattern(regexp = "HEALTHKIT|HEALTH_CONNECT") String provider,
         @NotNull @Size(min = 1, max = 7) List<@NotNull @Valid Night> nights) {
+    /** Le collezioni ricevute, copiate: il record non cambia con chi le ha passate (DECISIONI 2026-11-13 (17)). */
+    public HealthSleepUpload {
+        nights = nights == null ? null : java.util.Collections.unmodifiableList(new java.util.ArrayList<>(nights));
+    }
 
     /** {@code date} e' il giorno del risveglio: una notte appartiene alla mattina che la chiude. */
     public record Night(@NotNull LocalDate date,

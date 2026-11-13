@@ -234,6 +234,11 @@ public class MemoryService {
      * Una nota nuova che riunisce le vecchie sullo stesso argomento (22/10): il testo, e quali vecchie sostituisce.
      */
     public record Merge(List<Piece> pieces, List<UUID> replaces) {
+        /** Le collezioni ricevute, copiate: il record non cambia con chi le ha passate (DECISIONI 2026-11-13 (17)). */
+        public Merge {
+            pieces = pieces == null ? null : java.util.Collections.unmodifiableList(new java.util.ArrayList<>(pieces));
+            replaces = replaces == null ? null : java.util.Collections.unmodifiableList(new java.util.ArrayList<>(replaces));
+        }
 
         /** Una nota sola, che viene dalla nuova: la forma di prima del 09/11. */
         public Merge(String note, List<UUID> replaces) {
@@ -246,6 +251,10 @@ public class MemoryService {
      * e da quali vecchie. Da lì la sua data: la nuova vale adesso, una vecchia sola vale il giorno in cui era stata detta.
      */
     public record Piece(String note, boolean fromTheNew, List<UUID> fromOlder) {
+        /** Le collezioni ricevute, copiate: il record non cambia con chi le ha passate (DECISIONI 2026-11-13 (17)). */
+        public Piece {
+            fromOlder = fromOlder == null ? null : java.util.Collections.unmodifiableList(new java.util.ArrayList<>(fromOlder));
+        }
     }
 
     /**

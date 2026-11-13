@@ -33,6 +33,10 @@ import app.myono.util.SmoothPath;
  */
 public record PhoneHistoryView(PhoneFigure figure, Averages averages, List<Point> points, Range range, Unit unit,
         LocalDate slotFrom, LocalDate slotTo) {
+    /** Le collezioni ricevute, copiate: il record non cambia con chi le ha passate (DECISIONI 2026-11-13 (17)). */
+    public PhoneHistoryView {
+        points = points == null ? null : java.util.Collections.unmodifiableList(new java.util.ArrayList<>(points));
+    }
 
     /** Il riquadro del disegno, in coordinate SVG: gli stessi numeri del trend carichi e del template. */
     private static final double LEFT = 36;

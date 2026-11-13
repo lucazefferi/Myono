@@ -38,6 +38,10 @@ public class WeekAvailabilityRepository {
      * @param days      i sette giorni, da lunedì
      */
     public record Stored(LocalDate monday, boolean confirmed, List<DayAvailability> days) {
+        /** Le collezioni ricevute, copiate: il record non cambia con chi le ha passate (DECISIONI 2026-11-13 (17)). */
+        public Stored {
+            days = days == null ? null : java.util.Collections.unmodifiableList(new java.util.ArrayList<>(days));
+        }
     }
 
     private final JdbcTemplate jdbc;
