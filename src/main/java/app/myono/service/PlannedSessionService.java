@@ -1671,6 +1671,18 @@ public class PlannedSessionService {
     }
 
     /**
+     * La seduta come uno spostamento dal suo giorno a {@code to}, letta prima di spostarla (13/11): «Ho deciso di farlo un altro
+     * giorno» della domanda in Home sposta la seduta, e la data «Test» del suo giorno la segue come dall'agenda
+     * ({@link AthleteEventService#testsFollow}). Senza, il test restava sul giorno passato e chiedeva il risultato. Vuota per la
+     * seduta di un altro atleta.
+     */
+    @Transactional(readOnly = true)
+    public java.util.Optional<Moved> asMove(UUID userId, UUID sessionId, LocalDate to) {
+        return sessions.findByIdAndUserId(sessionId, userId)
+                .map(session -> new Moved(session.getId(), session.getSport(), session.getPlannedOn(), to));
+    }
+
+    /**
      * La risposta dell'atleta al "perche' hai saltato?".
      *
      * <p><b>Chiesto cosi':</b> <i>"quando si rileva la non esecuzione di un'attivita' pianificata,
