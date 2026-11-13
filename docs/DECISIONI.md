@@ -47533,6 +47533,10 @@ browser), con il colore di ogni pezzo dell'arco: l'arco si disegna fuori dalla t
 passate si sommano come prima. Il banco ora disegna quello che disegna il telefono (`GalassiaTest.theHaloWorksOnSafari`).
 Poi, sulle catture, a metà (Luca: *«Troppo forte l'alone, dimezzalo almeno al 50%»*, *«Solo anello»*): ogni passata dell'anello
 si somma al 50%; i pallini e il riquadro restano come sono.
+E poi ancora meno, e mai tagliato (Luca: *«Ancora meno alone, non deve risultare tagliato dal bordo della scheda»*): la
+tessera della condizione ha `overflow: hidden` per la sua foto, e fra l'anello e i suoi lati ci sono 12 punti; una sfocatura di
+48 ci finiva contro di netto. Le passate da 48/48/24/10 a 20/10/4 al 40%, sommate su una tela loro che si spegne in 10 punti
+prima del bordo del primo contenitore che taglia (`sfuma()` in `app.js`).
 
 **E il testo di «Myono dice» è bianco pieno** (Luca, stesso giorno: *«Myono dice il testo deve essere bianco»*). Era `--ink`,
 #f4f4fa, che sul fondo scuro del riquadro tirava all'azzurro; ora il testo, «Leggi tutto» e i collegamenti sono `#fff`, l'ora il
