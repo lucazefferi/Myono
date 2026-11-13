@@ -4343,7 +4343,9 @@ a.memory-card:hover .memory-more { color: var(--accent-text); }
 }
 .bubble-coach .bubble-who { color: var(--accent-text); }
 .bubble-text { font-size: 16.5px; color: var(--ink-2); }
-.bubble-text p { margin: 0 0 8px; }
+/* Un paragrafo è staccato di una riga intera (13/11, Luca sul buongiorno: «Troppo blocco di testo metti una riga vuota tra
+   ogni giorno»): con 8 punti i paragrafi di un giorno e del giorno dopo si leggevano come un blocco solo. */
+.bubble-text p { margin: 0 0 1em; }
 .bubble-text p:last-child { margin-bottom: 0; }
 .bubble-text ul, .bubble-text ol { margin: 4px 0; padding-left: 24px; }
 /*
