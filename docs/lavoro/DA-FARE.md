@@ -4074,6 +4074,16 @@ anteprima e chiedendo conferma a utente»*.
 **Se non si fa.** Due pagine dicono la stessa cosa in due modi («Stile di vita e orari» e «Riorganizza»), e l'atleta non sa
 quale delle due cambia la settimana.
 
+**13/11, Luca: togliere la pagina invece di trasformarla** (*«occupati di eliminare la sezione "stile di vita e orari"… verificando
+che la rimozione non rompa nessuna logica altrimenti suggerisci come rimuoverlo»*). L'inventario: la pagina si toglie, i dati no
+(`athlete_weeks`, `athlete_week_days`: li leggono «Riorganizza», il piano, la carta del mattino, i prompt, la Home e l'ingresso).
+Prima di toglierla vanno spostate tre cose: il salvataggio dei giorni del foglio «Riorganizza» (`POST /orari/giorno`), il passo 1
+di «Sistema la settimana», e la conferma della settimana per chi non ha un piano (l'unica è `POST /orari/conferma`). E tre
+decisioni di Luca: il passo 1 dentro `/settimana` o dentro «Riorganizza»; la conferma senza piano (un bottone su `/settimana`, o
+la carta che tace senza niente da smistare); la disciplina preferita (si toglie, o va nella pagina che resta). Poi due rilasci:
+il codice (e una migrazione che allenta il CHECK su `moments`), e dopo il deploy le colonne morte (`moments`,
+`users.never_train_days`). `AppSection.HOURS` resta come nome, con un altro indirizzo: i messaggi già salvati lo nominano.
+
 ## 72. I «?» che restano, e «Modifica» su un piano generato — *decisi il 04/11, da fare*
 
 - **I sessanta «?» fuori dalla home** dicono a cosa serve il riquadro, in una frase, come quelli della home (2026-11-04 (22);

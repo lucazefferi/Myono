@@ -9,6 +9,7 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 import java.time.Instant;
+import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
@@ -251,6 +252,12 @@ class CoachActionTurnsTest {
     private static StaticMessageSource messages() {
         StaticMessageSource source = new StaticMessageSource();
         source.addMessage("chat.action.applied", java.util.Locale.ITALIAN, "Fatto: ho applicato la modifica.");
+        for (String key : List.of("chat.action.eventChanged", "chat.action.testsReplaced", "chat.action.sessionUpdated",
+                "chat.action.sessionReopened", "chat.action.planPaused", "chat.action.weightApplied")) {
+            if (source.getMessage(key, null, null, java.util.Locale.ITALIAN) == null) {
+                source.addMessage(key, java.util.Locale.ITALIAN, "Fatto.");
+            }
+        }
         source.addMessage("pain.rate.needNumber", java.util.Locale.ITALIAN,
                 "Dimmi quanto fa male con un numero da 1 a 10.");
         source.addMessage("chat.action.goalsApplied", java.util.Locale.ITALIAN,
@@ -330,6 +337,31 @@ class CoachActionTurnsTest {
                 .thenReturn(Map.of("status", "applied", "action", "event_removed"));
         CoachActionTurns.ResolvedAction removed = turns.resolve(athlete, conversation, "Sì").orElseThrow();
         assertThat(removed.eventToEdit()).isNull();
-        assertThat(removed.sections()).containsExactly(AppSection.DATES);
+        assertThat(removed.sections()).containsExactly(AppSection.DATES, AppSection.THIS_WEEK, AppSection.REPLAN);
+    }
+
+    /**
+     * Sotto ogni «sì» che cambia il calendario, la settimana della Home e «Riorganizza la settimana» (13/11, Luca: «quando un
+     * utente approva una modifica deve fornirgli il link alla sezione della settimana e quello a riorganizzazione così vede
+     * utente e nel caso modifica»). Un sì che non tocca il calendario - il peso - non li porta.
+     */
+    @Test
+    @DisplayName("un sì che cambia il calendario porta la settimana e «Riorganizza»; il peso no")
+    void aChangeToTheWeekLinksTheWeek() {
+        when(language.of(athlete)).thenReturn(SupportedLanguage.ITALIAN);
+        when(operations.pendingDecision("Sì")).thenReturn(CoachOperations.PendingDecision.CONFIRM);
+        when(pending.current(eq(athlete), eq(conversation), any(Instant.class))).thenReturn(Optional.of(
+                new CoachPendingActions.Pending("EVENT_CHANGE", "Spostare il test.", Instant.now())));
+        for (String action : List.of("event_created", "event_changed", "session_moved", "session_cancelled", "session_added",
+                "load_changed", "tests_replaced", "session_updated", "session_reopened", "plan_pause")) {
+            when(operations.confirmPendingChange(any(ToolContext.class)))
+                    .thenReturn(Map.of("status", "applied", "action", action));
+            assertThat(turns.resolve(athlete, conversation, "Sì").orElseThrow().sections())
+                    .as(action).contains(AppSection.THIS_WEEK, AppSection.REPLAN);
+        }
+        when(operations.confirmPendingChange(any(ToolContext.class)))
+                .thenReturn(Map.of("status", "applied", "action", "weight_recorded"));
+        assertThat(turns.resolve(athlete, conversation, "Sì").orElseThrow().sections())
+                .doesNotContain(AppSection.THIS_WEEK, AppSection.REPLAN);
     }
 }

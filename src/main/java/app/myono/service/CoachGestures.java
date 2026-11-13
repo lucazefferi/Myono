@@ -174,6 +174,17 @@ public class CoachGestures {
         if (!day.equals(event.eventOn()) && !name.equals(event.title())) {
             summary += " " + message(locale, "chat.action.summary.eventRenameToo", name);
         }
+        // Un test spostato sul giorno di una seduta della sua disciplina ne prende il posto, e la seduta si toglie (13/11): lo
+        // dice la domanda, prima del «sì».
+        if (event.kind() == app.myono.model.EventKind.TEST) {
+            int replaced = events.wouldReplace(userId, event.sport(), event.eventOn(), day).size();
+            if (replaced > 0) {
+                String sport = event.sport() == null ? message(locale, "chat.action.summary.anySport")
+                        : message(locale, "sport." + event.sport().name().toLowerCase(Locale.ROOT));
+                summary += " " + message(locale, "chat.action.summary.testReplaces", replaced, sport.toLowerCase(locale),
+                        CoachOperations.fullDay(day, locale));
+            }
+        }
         return store(userId, context, EVENT_CHANGE, new EventPayload(id, day.toString(), name, seen(event), false),
                 summary);
     }
