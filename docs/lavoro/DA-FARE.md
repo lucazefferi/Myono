@@ -4413,6 +4413,9 @@ pom.
   nove della stessa famiglia lasciati com'erano. Il rapporto è a 461.
 - **Le entità, fatte il 13/11** (DECISIONI 2026-11-13 (13)): le 8 liste figlie delle entità si leggono da fuori ma
   non si cambiano; 7 segnalazioni false lasciate com'erano. Il rapporto è a 453.
+- **I moduli, le foto e gli embedding, analizzati il 13/11** (DECISIONI 2026-11-13 (14)): 26 segnalazioni, nessuna
+  da correggere (i moduli li riempie Spring dal getter, le foto copiate raddoppierebbero la memoria); lasciate senza
+  eccezioni. Il rapporto resta a 453.
 - **Da decidere, per Luca: come SpotBugs diventa bloccante** se i falsi restano nel rapporto e lo zero non arriva. Le
   strade: le eccezioni per i falsi rimasti, alla fine dei lotti; o un tetto al numero (`maxAllowedViolations`) che
   ferma solo le segnalazioni nuove.

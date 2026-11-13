@@ -1030,6 +1030,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-11-13 (10) — SpotBugs, i record condivisi: chi esce dalla richiesta tiene una copia delle sue collezioni
 - 2026-11-13 (12) — SpotBugs, i null: le risposte del modello lette in un posto solo, e niente più NullPointerException presi
 - 2026-11-13 (13) — SpotBugs, le entità: le liste figlie si leggono da fuori, ma le cambia solo l'entità
+- 2026-11-13 (14) — SpotBugs, i moduli, le foto e gli embedding: analizzati uno per uno, nessuno da correggere
 
 ### Dalla specifica (agosto): le deviazioni e le decisioni di allora
 
@@ -48074,3 +48075,35 @@ passerebbe. Rossa su tutte e 8 senza la vista. Il rapporto va da 461 a 453.
 di aiuto, `Collections.swap` e iteratore (tutte sui moduli o su copie), l'identità della lista, Jackson e le copie di
 proprietà, e l'accesso per campo in tutte e 6. Il suo suggerimento, preso: la prova trovava le liste da un elenco a
 mano, e una lista figlia nuova non sarebbe stata coperta.
+
+## 2026-11-13 (14) — SpotBugs, i moduli, le foto e gli embedding: analizzati uno per uno, nessuno da correggere
+
+Il sesto lotto di SpotBugs: le 26 segnalazioni di esposizione che il piano dei lotti metteva da parte da analizzare una
+per una (i moduli, le foto e i file, gli embedding). Luca: *«Correggile se vale la pena correggerle e non portano rischi
+di sicurezza o performance altrimenti lasciarle così»*. Nessuna è un errore, e nessuna si corregge.
+
+**I moduli, 15** (`GoalsForm`, `PlanSaveForm` con le sue righe, `PlanBlocksForm` con le sue righe, `DailyCheckInForm`):
+sono gli oggetti che Spring riempie dal modulo, con getter e setter. Per le righe annidate (`blocks[0].sets[1]`) Spring
+prende la lista dal getter e la allunga lui, e il controller aggiunge e toglie righe dal getter
+(`TrainingPlanController`: i blocchi ricostruiti dalla scheda, la serie tolta al salvataggio): una copia nel getter o nel setter romperebbe il salvataggio
+delle schede. Un modulo nasce e muore nella richiesta; quello che finisce nel flash (`blocksTyped`, il modulo letto
+dalla foto) ci finisce dopo l'ultima modifica, e nessuno lo cambia più.
+
+**Le foto e i file, 6** (`UploadedImage`, `UploadedFile`, `ProfilePhoto`, i byte del file): copiare vorrebbe dire
+raddoppiare in memoria una foto fino a 25 MB (`spring.servlet.multipart.max-file-size`), a ogni passaggio, per
+proteggere un array che nessuno scrive. È il rischio di prestazioni per cui Luca ha detto di lasciarle. Nessuno dei tre
+è in una cache o in sessione.
+
+**Gli embedding, 2** (`AiMemoryRepository.DatedNote`): 1.536 numeri letti dal database, usati in una chiamata sola, mai
+scritti.
+
+**Le altre 3 sono già decise**: `PlanBookService.Request.purposes` è il falso che resta dal lotto dei record (13/11
+(10)), e `SchedulePlanService.Request.entries` (due) è un record che non esce dalla richiesta, fuori dalla regola di
+Luca (*«fai solo quelli condivisi»*).
+
+**Come si è guardato.** Per ognuno: se l'oggetto esce dalla richiesta (gli attributi di sessione, i metodi
+`@Cacheable`), e se qualcuno scrive l'array o la lista dopo averli presi (`x.content()[i] =`, `Arrays.fill`, e per i
+moduli le scritture dal getter, che ci sono e sono il loro mestiere).
+
+**Deliberatamente non fatto.** Nessuna eccezione nel filtro: restano nel rapporto, che resta a 453, fino alla decisione
+di Luca su come SpotBugs diventa bloccante. Se la scelta sarà quella delle eccezioni, queste 26 sono già analizzate.
