@@ -89,7 +89,6 @@ public class PlanNoteReader {
             budget.releaseCallSlot(userId);
             return Read.problem("trainingPlan.note.unread");
         }
-        long start = System.currentTimeMillis();
         String reply;
         try {
             ChatResponse response = client.prompt()

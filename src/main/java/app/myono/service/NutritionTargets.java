@@ -208,10 +208,12 @@ public class NutritionTargets {
             fat = fat != null ? fat : estimate.fatG();
         }
         Integer kcal = own.getKcal();
-        if (kcal == null) {
-            kcal = protein != null && carbs != null && fat != null
-                    ? protein * KCAL_PER_G_PROTEIN + carbs * KCAL_PER_G_CARB + fat * KCAL_PER_G_FAT
-                    : estimate.kcal();
+        // Two statements, not a ternary: with an int on one side the estimate's calories, null without a weight,
+        // were unboxed and the half target someone typed was an exception (13/11, SpotBugs).
+        if (kcal == null && protein != null && carbs != null && fat != null) {
+            kcal = protein * KCAL_PER_G_PROTEIN + carbs * KCAL_PER_G_CARB + fat * KCAL_PER_G_FAT;
+        } else if (kcal == null) {
+            kcal = estimate.kcal();
         }
         return new Targets(kcal, carbs, protein, fat);
     }

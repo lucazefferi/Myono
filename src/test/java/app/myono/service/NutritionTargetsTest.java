@@ -317,4 +317,18 @@ class NutritionTargetsTest {
         assertThat(cutting.kcal())
                 .isGreaterThanOrEqualTo((int) Math.round(targets.restingKcal(athlete)));
     }
+
+    /**
+     * Senza peso la stima non ha numeri, e un obiettivo scritto a metà resta com'è (13/11, SpotBugs
+     * BX_UNBOXING_IMMEDIATELY_REBOXED): le calorie della stima, nulle, passavano per un {@code int}, e chi aveva
+     * scritto solo le proteine riceveva un NullPointerException invece dei suoi numeri.
+     */
+    @Test
+    @DisplayName("without a weight, a protein target alone stays alone: no calories invented, no error")
+    void aHalfTargetWithoutAWeightKeepsWhatWasTyped() {
+        var result = targets.forAthlete(profile(null, "178", LocalDate.of(1990, 1, 1)), List.of(),
+                new MacroTargetForm(null, 150, null, null));
+
+        assertThat(result).isEqualTo(new NutritionTargets.Targets(null, null, 150, null));
+    }
 }

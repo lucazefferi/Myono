@@ -927,8 +927,8 @@ public final class PlanWriter {
 
     /** Chilometri al mezzo chilometro, fra un minimo e un massimo: «8» e «8,5», mai «8,0». */
     private static BigDecimal km(double value, double least, double most) {
-        double halves = Math.round(Math.max(least, Math.min(most, value)) * 2) / 2d;
-        return BigDecimal.valueOf(halves).setScale(halves == Math.floor(halves) ? 0 : 1, RoundingMode.HALF_UP);
+        long twice = Math.round(Math.max(least, Math.min(most, value)) * 2);
+        return BigDecimal.valueOf(twice / 2d).setScale(twice % 2 == 0 ? 0 : 1, RoundingMode.HALF_UP);
     }
 
     /** Chilometri al centinaio di metri: il nuoto si conta in vasche. */

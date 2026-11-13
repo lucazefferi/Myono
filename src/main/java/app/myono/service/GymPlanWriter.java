@@ -267,7 +267,7 @@ public class GymPlanWriter {
         int stored = 0;
         for (int index = 0; index < days.size(); index++) {
             Day day = days.get(index);
-            UUID target = index == 0 && intoPlan != null
+            UUID target = index == 0
                     ? intoPlan
                     : plans.create(userId, day.name(), app.myono.model.SportType.STRENGTH).orElse(null);
             if (target == null) {

@@ -40,7 +40,7 @@ import app.myono.dto.CatalogExercise;
  * questo {@code TheExerciseCatalogTest} lo legge prima di ogni push.
  */
 @Component
-public class ExerciseCatalog {
+public final class ExerciseCatalog {
 
     /** Dove sta il catalogo, nel jar. */
     static final String RESOURCE = "/catalogo/esercizi.json";

@@ -32,7 +32,7 @@ import org.springframework.stereotype.Component;
  * They used to be {@code app.auth.password.*} with nobody setting them to anything else.
  */
 @Component
-public class PasswordPolicy {
+public final class PasswordPolicy {
 
     private static final String BLOCKLIST_RESOURCE = "security/common-passwords.txt";
 

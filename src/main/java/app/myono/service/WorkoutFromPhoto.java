@@ -550,7 +550,7 @@ public class WorkoutFromPhoto {
         Double meters = read.km() == null ? null : read.km().doubleValue() * 1000.0;
         Double pace = read.km() == null ? null : read.durationSeconds() / read.km().doubleValue();
         Integer cadence = read.cadence() == null ? null
-                : read.sport().cadencePerLeg() ? Math.round(read.cadence() / 2f) : read.cadence();
+                : read.sport().cadencePerLeg() ? Integer.valueOf(Math.round(read.cadence() / 2f)) : read.cadence();
         return new NewActivity(start, read.sport().id(), read.durationSeconds(), read.durationSeconds(), meters,
                 read.avgHr(), read.maxHr(), pace, read.avgWatts(), read.maxWatts(), cadence,
                 read.elevationM() == null ? null : read.elevationM().doubleValue(), read.kcal(),

@@ -70,7 +70,7 @@ public class TelemetryQueryRepository {
     public boolean isEstimate(UUID activityId, UUID userId) {
         Boolean estimate = jdbc.query(
                 "SELECT series_from_photo FROM activities WHERE id = ? AND user_id = ?",
-                resultSet -> resultSet.next() ? resultSet.getBoolean(1) : Boolean.FALSE, activityId, userId);
+                resultSet -> resultSet.next() ? Boolean.valueOf(resultSet.getBoolean(1)) : Boolean.FALSE, activityId, userId);
         return Boolean.TRUE.equals(estimate);
     }
 

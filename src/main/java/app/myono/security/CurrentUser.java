@@ -17,5 +17,5 @@ import java.util.UUID;
  * @param displayName name shown in the UI
  * @param role        application role
  */
-public record CurrentUser(UUID id, String email, String displayName, Role role) {
+public record CurrentUser(UUID id, String email, String displayName, Role role) implements java.io.Serializable {
 }
