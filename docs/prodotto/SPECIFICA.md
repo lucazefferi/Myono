@@ -4463,6 +4463,9 @@ Interagisce solo con tool Java tipizzati.
   > `static/vendor` (manifesto con versione e SHA-256 in `tools/vendor/package.json`), e Capacitor
   > arriva in una pull request sola (scan S-094). Quale delle versioni correnti abbia un'advisory
   > resta fuori dall'automatico: `OPERAZIONI.md` §12.
+  > **[v4.541] (2026-11-13)** Trivy c'è: legge l'immagine costruita a ogni pull request e blocca le CVE alte e
+  > critiche con una correzione; Dependency-Check legge il pom (rosso da CVSS 7), Gitleaks la storia. Le due note sopra
+  > valevano fino a quel giorno; resta fuori una CVE uscita dopo l'ultima pull request (`OPERAZIONI.md` §12).
 - Audit log applicativo (logger dedicato `SECURITY`): login riusciti/falliti, cambi
   password, cancellazioni account, export, superamenti di rate limit — con userId e IP,
   mai con payload.
@@ -4525,7 +4528,7 @@ messaggio neutro e `correlationId` per il supporto.
 | A03 Injection | JPA/JdbcTemplate solo con bind parameter; AI senza accesso SQL; escaping Thymeleaf + sanitizer HTML |
 | A04 Insecure Design | Threat model §7.1; idempotenza import; rate limiting; cap costi AI |
 | A05 Security Misconfiguration | CSP severa; Actuator segregato; error page pulite |
-| A06 Vulnerable Components | Versioni di sicurezza centralizzate nel POM; revisione manuale delle dipendenze; immagini minime |
+| A06 Vulnerable Components | Versioni di sicurezza centralizzate nel POM; Dependency-Check sulle librerie e Trivy sull'immagine a ogni pull request (*[v4.541]*, dal 13/11); immagini minime |
 | A07 Identification & Auth Failures | Password policy NIST; throttling; session fixation protection; messaggi generici |
 | A08 Software & Data Integrity | Build riproducibile in CI; immagini per digest; Flyway con checksum; nessun asset da CDN terze |
 | A09 Logging & Monitoring Failures | Audit log sicurezza; metriche+alert su login falliti e rate limit; correlationId |
@@ -5724,7 +5727,8 @@ o query analitiche.
 
 ## 14.1 Build
 
-Maven; plugin: JaCoCo e spring-boot (layered jar). *[v4.6] (2026-09-24) Diceva «Maven wrapper;
+Maven; plugin: JaCoCo, spring-boot (layered jar), e dal 13/11 CycloneDX (l'SBOM nel jar), SpotBugs con Find Security
+Bugs e Dependency-Check (*[v4.541]*, DECISIONI 2026-11-13 (3)). *[v4.6] (2026-09-24) Diceva «Maven wrapper;
 enforcer, Spotless»: non ci sono mai stati.* Un solo modulo Maven: la modularità è per package (§4.3).
 
 ## 14.2 Immagine Docker
@@ -5816,16 +5820,17 @@ Rilascio: pull request verso `main` → CI sulla PR → merge → Railway ricost
 
 ## 14.8 CI/CD (GitHub Actions)
 
-1. **PR**: build + unit/slice/integration (Testcontainers) + ArchUnit + JaCoCo.
-   Tutto bloccante.
-2. **Tag**: build immagine, scan Trivy, push registry, deploy su staging; promozione
-   manuale a prod.
+1. **PR verso `main`**: `mvn verify` (unit/slice/integration con Testcontainers su TimescaleDB, ArchUnit, JaCoCo,
+   SpotBugs con Find Security Bugs, SBOM CycloneDX nel jar), `docker build` e Trivy sull'immagine, Dependency-Check sulle
+   librerie, Gitleaks su tutta la storia, le prove dell'app mobile. Tutto bloccante tranne SpotBugs, per ora solo
+   rapporto.
+2. **Merge**: Railway costruisce e pubblica `main`.
 
-> **[v4.541] (2026-11-13)** Il punto 2 non c'è mai stato così: niente tag, niente registro, niente staging. Dal 13/11 la
-> CI è quella di Fedelix, tutta sulla pull request verso `main`: le prove, SpotBugs con Find Security Bugs (per ora solo
-> rapporto, finché le segnalazioni del codice di prima non sono a zero), l'immagine costruita dal `Dockerfile` e passata
-> da Trivy, Dependency-Check e Gitleaks su tutta la storia. Railway costruisce e pubblica `main` dopo il merge
-> (DECISIONI 2026-11-13 (3); `OPERAZIONI.md` §6.4b).
+> **[v4.541] (2026-11-13)** Diceva: «1. **PR**: build + unit/slice/integration (Testcontainers) + ArchUnit + JaCoCo.
+> Tutto bloccante. 2. **Tag**: build immagine, scan Trivy, push registry, deploy su staging; promozione manuale a prod.»
+> Il punto 2 non c'è mai stato così: niente tag, niente registro, niente staging. Dal 13/11 la CI è quella di Fedelix,
+> tutta sulla pull request verso `main`, e SpotBugs resta un rapporto finché le segnalazioni del codice di prima non
+> sono a zero (DECISIONI 2026-11-13 (3); `OPERAZIONI.md` §6.4b).
 
 ---
 

@@ -4357,15 +4357,28 @@ pom.
   ricorsivo correggi tutto»*): 1.067 segnalazioni sul codice di prima, **607 dopo l'eccezione per i 460 falsi allarmi
   dell'iniezione di Spring** (Luca, 13/11: *«Sì, solo per quei 460»*). A lotti, ogni lotto una pull request, nell'ordine
   di Luca (*«Prima la sicurezza»*): le query JDBC segnalate come SQL injection (31), i redirect, i cookie, le
-  espressioni regolari lente e i log; poi i 390 record che tengono una lista di altri (la copia nel costruttore), i 44
-  possibili `null`, le 10 entità e i 4 record con un nostro oggetto; da proporre come eccezioni a Luca i 17 moduli che
-  Spring riempie e le 8 foto e file in `byte[]`. A zero, via `failOnError` dal pom.
+  espressioni regolari lente, i log, le due mappature senza metodo (`SPRING_CSRF_UNRESTRICTED_REQUEST_MAPPING`) e il
+  `Random` prevedibile; poi i 390 record che tengono una lista di altri (la copia nel costruttore), i 44 possibili
+  `null`, le 10 entità e i 4 record con un nostro oggetto, l'`MS_EXPOSE_REP`; le 82 di stile, cattive pratiche e
+  prestazioni (22 `VA_FORMAT_STRING_USES_NEWLINE`, 18 `DLS_DEAD_LOCAL_STORE`, 7 `OBL`, 6 `CT_CONSTRUCTOR_THROW` e le
+  altre); da proporre come eccezioni a Luca i 17 moduli che Spring riempie, le 6 foto e file in `byte[]` e i 2
+  embedding in `float[]`. A zero, via `failOnError` dal pom.
+- **Le 31 query segnalate come SQL injection** (13/11, letta la prima metà): nessuna prende un valore da fuori, sono
+  pezzi fissi (`SUMMARY_COLUMNS`, `ActivityTime.sql("a")`, i nomi delle tabelle da una costante) e liste di `?`. Provato
+  quel giorno su una copia: SpotBugs accetta una query scritta per intero e scelta da un `if`, e `= ANY(?)` con un array
+  al posto di `IN (?, ?, ?)`; non accetta un pezzo calcolato in un `static final`. Quindi si correggono riscrivendole
+  così, con le prove d'integrazione che dicono che rispondono uguale.
 - **La protezione di `main` su GitHub** (per Luca): chiede GitHub Pro. I tre interruttori sono in `OPERAZIONI.md` §6.4b.
 - **Il ramo `develop` con un ambiente di test su Railway**: le PR di lavoro verso `develop`, e una versione provata in
   produzione con una PR da `develop` a `main`. Ha un costo su Railway, e chiede di decidere quali dati usa il test.
 
-**Se non si fa.** La CI prova che il codice funziona, non che sia sicuro: un segreto finito in un commit o una
-libreria con una vulnerabilità nota non li vede nessuno. E un merge rosso lo ferma solo la regola, non GitHub.
+**Se non si fa.** SpotBugs resta un rapporto che nessuno legge, e il codice nuovo aggiunge segnalazioni senza che
+niente diventi rosso; un merge rosso lo ferma solo la regola, non GitHub.
+
+**Da Luca, perché la CI giri** (13/11): il conto di GitHub (le corse dicono *«recent account payments have failed or
+your spending limit needs to be increased»*); il segreto `NVD_API_KEY` anche fra quelli di **Dependabot**; l'ok alle
+tre righe di `.gitleaksignore` per i falsi allarmi delle prove vecchie (DECISIONI 2026-11-13 (3)); e, se vuole, i
+`groups` di Dependabot per avere meno PR, cioè meno corse da 20-30 minuti.
 
 ## 13. Promemoria — tutto quello che resta, in una tabella
 
@@ -4423,7 +4436,7 @@ ragione va in `docs/DECISIONI.md`. Il dettaglio di ogni sessione è nella §6, s
 | **§87** | Una regola fissa per una disciplina in un giorno | «la domenica mai palestra» in «Organizza», per tutte le settimane | il mock, poi Luca | mock prima (08/11) |
 | **§88** | La frase del mattino | le cinquanta frasi di `FRASI-DEL-MATTINO.md`, una al giorno, nella notifica (dopo la §75) o sulla Home; le «estratto» da controllare sulla fonte, la 43 a Davide | Luca: dove e come gira | in lista (09/11) |
 | **§89** | Il bundle id a Myono | app nuova su App Store Connect e Google Play, profilo di firma nuovo, segreti `HYBRX_*` ricreati con il nome nuovo | Luca | per Luca |
-| **§91** | La CI come in Fedelix, il resto | `docker build` e i quattro controlli di sicurezza nella CI; la protezione di `main` su GitHub (GitHub Pro); il ramo `develop` con l'ambiente di test | i minuti di Actions; GitHub Pro; il segreto `NVD_API_KEY` | in lista |
+| **§91** | La CI come in Fedelix, il resto | SpotBugs a zero, poi bloccante; la protezione di `main` su GitHub (GitHub Pro); il ramo `develop` con l'ambiente di test | il conto di GitHub Actions; GitHub Pro; `NVD_API_KEY` anche per Dependabot | controlli fatti (13/11), il resto in lista |
 | ~~**§50**~~ | Niente grassetto fuori dai titoli | fatta: i titoli a 500, tutto il resto a 400 (`NothingIsBoldButTitlesTest`) | — | fatta il 31/10 |
 | **§51** | Alleggerire il codice senza cambiare quello che fa | il CSS diviso e potato, le quattro classi più grandi spezzate, l'archivio delle decisioni | nessuno | deciso il 31/10, in lista |
 | **§52** | Rifinitura motore Ada | il banco delle settimane di Davide, gli errori dell'uso dentro il banco, il motore dove sbaglia, il criterio di uscita | Luca per gli errori e il criterio; Davide per le settimane | deciso il 31/10, in lista: condizione per l'uscita |

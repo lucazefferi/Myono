@@ -1773,7 +1773,7 @@ changes it. Each is a setting or a deletion, done once:
 | — | **App Store Connect and Google Play (12/11):** the support and privacy contacts of the listing, when the app is published under the new name (`docs/lavoro/REBRANDING.md` §4) | the store page names an address the app no longer names |
 | S-009 | ~~Remove `hybrx-loadtest-runner`~~ (done 23/09). **Closed by the owner on 2026-09-24**: the load-test account and the `AI_UNLIMITED_ACCOUNTS` list stay as they are, by decision | nothing in production that was built to hit production |
 | S-117 | ~~After the next deploy, read the `Multipart uploads spool to …` line of the start-up log once~~ **read 2026-10-02**: `/dev/shm/hybrx-uploads (tmpfs)`, **61 MB free** - memory, and smaller than the 64 MB request limit of then; the limit is 48 MB since 2026-10-03 (S-241). Read the line again only if the platform or `max-request-size` changes: an ERROR or a WARN there means Railway's `/dev/shm` is not a tmpfs, or too small (§6.3, *Uploads never touch the disk*) | photographs are read in memory and never touch the container's disk |
-| S-094 | Turn on **Dependabot alerts** in the GitHub repository (Settings → Code security) | Dependabot proposes new versions; only the alerts say that a version already in production has an advisory |
+| S-094 | Turn on **Dependabot alerts** in the GitHub repository (Settings → Code security) | Dependabot proposes new versions; between one pull request and the next (where Dependency-Check and Trivy read them since 2026-11-13), only the alerts say that a version already in production has an advisory |
 | S-030 | Create a release keystore and load it into the **GitHub repository secrets** (names only: `HYBRX_KEYSTORE_BASE64`, `HYBRX_KEYSTORE_PASSWORD`, `HYBRX_KEY_ALIAS`, `HYBRX_KEY_PASSWORD`), keep a copy wherever the other secrets live, then run the `mobile` workflow by hand **from `main`**. The pilot link becomes `…/releases/download/android-pilot/myono-pilot.apk`; tell the pilot athletes to **uninstall the debug pilot first** (different signature, Android refuses to install over it). Until the secrets exist the publishing job stops and no pilot is published (§9bis) | the athletes' phones stop running a debuggable build whose session can be read over ADB |
 | — | **TestFlight (19/10):** on developer.apple.com and App Store Connect, the App ID `app.hybrx.mobile` with HealthKit only (no Associated Domains since 19/10: they served the Strava return), an Apple Distribution certificate, an App Store profile made after HealthKit, the app record and an App Store Connect key with the **App Manager** role; then the repository **variable** `HYBRX_IOS_TEAM_ID` and the **secrets** (names only) `HYBRX_IOS_CERT_P12_BASE64`, `HYBRX_IOS_CERT_PASSWORD`, `HYBRX_IOS_PROFILE_BASE64`, `HYBRX_ASC_KEY_ID`, `HYBRX_ASC_ISSUER_ID`, `HYBRX_ASC_KEY_P8_BASE64`, and run the `mobile` workflow from `main` with **testflight** ticked. Step by step in `docs/prodotto/APP-MOBILE.md`, «TestFlight». The certificate and the profile expire after a year | the iPhone app reaches testers signed, with Apple Health, without anybody owning a recent Mac |
 
@@ -1832,20 +1832,27 @@ un ambiente di test arriverà dopo (`docs/lavoro/DA-FARE.md` §91).
 | Merge su `main` | no: GitHub ha già provato il ramo unito a `main` nella PR |
 
 - **Su `main` si arriva solo con una pull request.** Nessun push diretto, nemmeno per un documento.
-- **I controlli, dal 13/11 quelli di Fedelix** (DECISIONI 2026-11-13 (3)): `Test, SpotBugs, immagine e Trivy`,
-  `Dependency-Check`, `Gitleaks (tutta la storia)`, `Prove dell'app mobile`. SpotBugs per ora scrive le segnalazioni
-  nel log e non blocca (pom.xml, `failOnError`): si chiudono a lotti, poi diventa bloccante.
+- **I controlli, dal 13/11** (DECISIONI 2026-11-13 (3)): i tre di Fedelix, `Test, SpotBugs, immagine e Trivy`,
+  `Dependency-Check`, `Gitleaks (tutta la storia)`, e il nostro `Prove dell'app mobile`. SpotBugs per ora non blocca
+  (pom.xml, `failOnError`): le segnalazioni escono nel log di `mvn verify` come righe `[ERROR] Medium: …` sopra un
+  `BUILD SUCCESS`, e si chiudono a lotti; a zero diventa bloccante.
 - **Le eccezioni**, ognuna con il motivo e l'ok di Luca: `.trivyignore.yaml` (anche con una scadenza: dopo, Trivy torna
-  rosso), `.gitleaksignore` (un falso allarme per riga), `spotbugs-exclude.xml`.
-- **Il segreto `NVD_API_KEY`** (Settings → Secrets and variables → Actions): la chiave del database NVD per
-  Dependency-Check, lo stesso valore di Fedelix, aggiunto da Luca il 13/11. Senza, il lavoro scaricherebbe il database
-  senza chiave, ci metterebbe ore, e andrebbe rosso a venti minuti.
+  rosso), `.gitleaksignore` (un falso allarme per riga, nella forma `commit:file:regola:riga`), `spotbugs-exclude.xml`.
+  Per Dependency-Check un file non c'è ancora, come in Fedelix: al primo falso allarme si aggiunge
+  `dependency-check-suppressions.xml` con la stessa regola, e la riga `suppressionFile` nel pom.
+- **Il segreto `NVD_API_KEY`, in due posti**: Settings → Secrets and variables → **Actions** (aggiunto da Luca il 13/11)
+  e → **Dependabot**, perché le PR di Dependabot vedono solo i secondi. È la chiave del database NVD per
+  Dependency-Check; senza, il lavoro si ferma al primo passo con «manca il segreto NVD_API_KEY».
+- **Le immagini di Trivy e Gitleaks** sono fissate per digest dentro i `docker run` del workflow, dove Dependabot non
+  guarda: si aggiornano a mano, come in Fedelix, leggendo il digest del tag nuovo da due mirror.
 - **Si unisce con quattro cose insieme**: i quattro controlli verdi sull'ultimo commit, il ramo aggiornato a `main`, la
   revisione indipendente per le PR che cambiano codice, e l'ok di Luca dopo il riepilogo.
 - **CI rossa, o non partita: non si unisce**, a meno che Luca lo dica dopo averlo saputo. Non partita ha due cause.
   Una PR in conflitto con `main`: GitHub non riesce a preparare il ramo unito, e il rimedio è il rebase. Oppure i
-  minuti di Actions finiti: i lavori muoiono in pochi secondi senza log (24/09 e 11/11). Il conto si vede in
-  Settings → Billing and plans; fino al 12/11 la CI partiva a ogni push, 2.131 esecuzioni in tutto.
+  minuti di Actions finiti, o un pagamento non riuscito: i lavori muoiono in pochi secondi (24/09 e 11/11), e la
+  corsa dice *«The job was not started because recent account payments have failed or your spending limit needs to
+  be increased»*. Il conto si vede in Settings → Billing and plans; fino al 12/11 la CI partiva a ogni push, 2.131
+  esecuzioni in tutto. Dal 13/11 una corsa costa circa 20-30 minuti fatturati (quattro macchine), non 7-10.
 - **Il merge è «Rebase and merge»**: i commit del ramo arrivano su `main` in fila, e in cima resta l'ultimo. È il
   commit che Railway costruisce e da cui legge la riga `Versione:` (sopra, alla voce della versione).
 - **Railway pubblica `main` a ogni merge e non aspetta la CI** (`checkSuites` spento, nella tabella qui sopra): la CI
@@ -2848,12 +2855,13 @@ These are intentionally explicit so they are treated as work rather than surpris
   under `from` out of the package's npm tarball, copy it to `file`, and write its SHA-256 in the
   manifest. htmx and Chart.js are updates to try in a browser before merging - every page runs on
   the first.
-- **What is still not automated: which of the current versions has a known advisory.** Dependabot
-  proposes new versions; it does not say that the one in production is vulnerable. The repository's
-  **Dependabot alerts** (Settings → Code security) cover what the dependency graph sees, the pins
-  included; `npm audit` in `mobile/` covers the container (clean on 2026-09-24, as were htmx 2.0.4
-  and Chart.js 4.4.7). A scan of the whole resolved Maven tree (OSV, or an SBOM) is still a
-  release-review step - it could not be run from where this was written.
+- **Which of the current versions has a known advisory is checked on every pull request** since
+  2026-11-13 (DECISIONI 2026-11-13 (3)): Dependency-Check reads the pom's libraries against NVD (red
+  from CVSS 7), Trivy the built image with the jar (red on HIGH/CRITICAL with a fix), and the jar
+  carries its SBOM (CycloneDX, `META-INF/sbom`). Still not automated: an advisory published after the
+  last pull request - nothing re-reads `main` on a schedule; it shows at the next pull request, or in
+  the **Dependabot alerts** (Settings → Code security, S-094) once on. `npm audit` in `mobile/` covers
+  the container (clean on 2026-09-24, as were htmx 2.0.4 and Chart.js 4.4.7).
 - **A second application instance needs a quota row in the database first.** The AI caps count and
   record under a lock held inside one process, which is exactly enough for the single instance this
   guide deploys and not enough for two: each would hand out the full daily allowance. Same shape as

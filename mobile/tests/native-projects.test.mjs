@@ -362,11 +362,11 @@ test('the CI is Fedelix\'s: the image through Trivy, Dependency-Check, Gitleaks 
   assert.match(build, /docker build -t myono:ci \./);
   assert.match(build, /trivy:[\d.]+@sha256:[0-9a-f]{64}/, 'Trivy fissato per digest');
   assert.match(build, /--exit-code 1/, 'un passo di Trivy blocca');
-  assert.match(build, /--ignore-unfixed --ignorefile \/repo\/\.trivyignore\.yaml --exit-code 1 myono:ci/);
+  assert.match(build, /--ignore-unfixed\s+--ignorefile \/repo\/\.trivyignore\.yaml --exit-code 1 myono:ci/);
 
   const deps = job(/name: Dependency-Check/);
   assert.ok(deps, 'c\'è il lavoro di Dependency-Check');
-  assert.match(deps, /mvn -B dependency-check:check/);
+  assert.match(deps, /mvn -B -C dependency-check:check/);
   assert.match(deps, /NVD_API_KEY: \$\{\{ secrets\.NVD_API_KEY \}\}/);
 
   const leaks = job(/name: Gitleaks/);
@@ -383,6 +383,62 @@ test('the CI is Fedelix\'s: the image through Trivy, Dependency-Check, Gitleaks 
   assert.match(pom, /<artifactId>findsecbugs-plugin<\/artifactId>/);
   assert.match(pom, /<artifactId>dependency-check-maven<\/artifactId>/);
   assert.match(pom, /<artifactId>cyclonedx-maven-plugin<\/artifactId>/);
+});
+
+/**
+ * E un controllo di sicurezza non si spegne senza che si veda (revisione del 13/11: la prova di sopra restava verde con
+ * quattordici modi di romperlo, da un «|| true» a «permissions: write-all»). Nei passi che controllano niente
+ * continue-on-error, niente if:, niente «|| true» né «--exit-code 0» sul blocco; Gitleaks legge la storia («git», senza
+ * --log-opts) e non ha un .gitleaks.toml suo che ne cambi le regole; il token legge e basta, ogni checkout lascia
+ * il token fuori da .git; la chiave NVD va solo a Dependency-Check; Dependency-Check rosso da 7, e mai saltato.
+ */
+test('the security checks of the CI cannot be switched off quietly', () => {
+  const raw = readFileSync('../.github/workflows/ci.yml', 'utf8');
+  const ci = raw.replace(/^\s*#.*$/gm, '');
+  const jobs = ci.split(/\n  (?=[a-z][a-z-]*:\n)/);
+  const job = (pattern) => jobs.find(text => pattern.test(text));
+  const steps = (text) => text.split(/\n      - /).slice(1);
+
+  const guarded = [
+    ...steps(job(/name: Test, SpotBugs, immagine e Trivy/)).filter(step => /trivy|docker build/.test(step)),
+    ...steps(job(/name: Dependency-Check/)),
+    ...steps(job(/name: Gitleaks/)),
+  ];
+  assert.ok(guarded.length >= 6, 'i passi di Trivy, Dependency-Check e Gitleaks');
+  for (const step of guarded) {
+    assert.doesNotMatch(step, /continue-on-error|^\s*if:|\|\| *true/m, step.split('\n')[0]);
+  }
+  for (const text of [job(/name: Dependency-Check/), job(/name: Gitleaks/)]) {
+    assert.doesNotMatch(text, /^\s*if:|continue-on-error/m, 'il lavoro intero non si salta');
+  }
+
+  const trivyBlock = guarded.find(step => /Trivy \(blocco\)/.test(step));
+  assert.match(trivyBlock, /--exit-code 1/);
+  assert.match(trivyBlock, /-v trivy-cache:\/root\/\.cache\/trivy/, 'il blocco riusa il database del rapporto');
+  assert.match(trivyBlock, /--skip-db-update --skip-java-db-update/);
+
+  const leaks = job(/name: Gitleaks/);
+  assert.match(leaks, / git --redact /, 'Gitleaks legge la storia di git, non la cartella');
+  assert.doesNotMatch(leaks, /--log-opts|--exit-code/);
+  assert.match(leaks, /-v "\$PWD:\/repo:ro"/, 'Gitleaks legge il repository e non lo scrive');
+  assert.ok(!existsSync('../.gitleaks.toml'), 'un .gitleaks.toml nella radice cambierebbe le regole di Gitleaks');
+
+  assert.match(ci, /\npermissions:\n  contents: read\n/);
+  assert.doesNotMatch(ci, /write-all|: write\b/);
+  const checkouts = ci.match(/actions\/checkout@/g).length;
+  const kept = ci.match(/persist-credentials: false/g).length;
+  assert.equal(kept, checkouts, 'ogni checkout lascia il token fuori da .git');
+
+  assert.equal(ci.match(/secrets\.NVD_API_KEY/g).length, 1, 'la chiave NVD una volta sola');
+  assert.match(job(/name: Dependency-Check/), /secrets\.NVD_API_KEY/);
+  assert.match(job(/name: Dependency-Check/), /mvn -B -C dependency-check:check/, '-C come ogni download (B-12)');
+  assert.match(job(/name: Dependency-Check/), /test -n "\$NVD_API_KEY"/, 'senza chiave si ferma subito, non a venti minuti');
+
+  const pom = readFileSync('../pom.xml', 'utf8').replace(/<!--[\s\S]*?-->/g, '');
+  const check = pom.slice(pom.indexOf('<artifactId>dependency-check-maven</artifactId>'));
+  const plugin = check.slice(0, check.indexOf('</plugin>'));
+  assert.ok(Number(plugin.match(/<failBuildOnCVSS>(\d+(?:\.\d+)?)<\/failBuildOnCVSS>/)[1]) <= 7, 'rosso da 7 in su');
+  assert.doesNotMatch(plugin, /<skip>/);
 });
 
 /**
