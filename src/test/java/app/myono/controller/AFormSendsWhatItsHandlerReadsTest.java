@@ -168,7 +168,7 @@ class AFormSendsWhatItsHandlerReadsTest {
         assertThat(sentIn(plan))
                 .as("le domande del programma le legge «Nuovo piano»")
                 .as("i giorni in cui non puoi allenarti tornano nel modulo il 03/11 (dal 01/11 non c'erano, F2b)")
-                .contains("scopo", "goal", "daysPerWeek", "off", "paceMin", "paceSec", "baselineKm")
+                .contains("scopo", "goal", "daysPerWeek", "giorni", "paceMin", "paceSec", "baselineKm")
                 .isSubsetOf(readBy(PlanBookController.class, "save"));
     }
 

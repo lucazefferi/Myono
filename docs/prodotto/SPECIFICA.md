@@ -1149,6 +1149,9 @@ informativo senza vendor lock-in.
 > volute, nel carattere delle altre tessere: il più apre «Che attività
 > aggiungi?», che ha tre righe - avvia, programma, registra - e non più «Fissa una gara o un evento» (sostituisce, nel [v4.384] e
 > nel [v4.339], la quarta riga); la data si fissa dalla tessera accanto a «Crea un piano» (`docs/DECISIONI.md`, 2026-11-03 (14)).
+> **[v4.551] (2026-11-13)** **«Nuovo piano» chiede i giorni in cui puoi allenarti**, tutti spuntati in partenza: i riposi del
+> piano sono quelli tolti, e senza un giorno spuntato il piano non nasce e lo dice (sostituisce, nel [v4.387], «chiede di nuovo i
+> giorni in cui non puoi allenarti»; `docs/DECISIONI.md`, 2026-11-13 (26)).
 > **[v4.387] (2026-11-03)** **Un piano nuovo conta gli allenamenti già fatti nella settimana in cui nasce**: una palestra fatta
 > lunedì, in un piano di tre palestre creato martedì, è una delle tre. **«Nuovo piano» chiede di nuovo i giorni in cui non puoi
 > allenarti** (sostituisce il [v4.332]), che il piano lascia sempre liberi insieme ai riposi degli orari. In «Sostituisci per oggi»

@@ -62,26 +62,49 @@ class AMixedPlanIsReadFromTheFormTest {
         return sent(sports, times, null, redirect);
     }
 
-    private String sent(List<String> sports, Map<String, String> times, List<String> off, RedirectAttributesModelMap redirect) {
+    private String sent(List<String> sports, Map<String, String> times, List<String> on, RedirectAttributesModelMap redirect) {
         return controller.save("IMPROVE_SPORT", "Tre sport", sports.get(0), null, "settimane", "4", null, null, null, null,
                 null, null, (short) 3, null, null, null, null, null,
-                sports.subList(1, sports.size()), null, null, null, off, null, times, Locale.ITALIAN, redirect);
+                sports.subList(1, sports.size()), null, null, null, on, null, times, Locale.ITALIAN, redirect);
     }
 
     /**
-     * Luca, 03/11: «Creazione rimetti selezione di giorni in cui non puoi allenarti che non vengano messi nel piano». Le caselle
-     * spuntate arrivano al piano come giorni «no» (che il generatore somma ai riposi degli orari); una manomessa si ignora.
+     * Luca, 03/11: «Creazione rimetti selezione di giorni in cui non puoi allenarti che non vengano messi nel piano»; e il 13/11:
+     * «anziché i giorni no, gli direi scegli i giorni in cui puoi allenarti». Si spuntano i giorni in cui può, e al piano
+     * arrivano come riposi quelli non spuntati; una casella manomessa si ignora.
      */
     @Test
-    @DisplayName("i giorni in cui non puoi allenarti arrivano al piano; una casella che non è un giorno si ignora")
+    @DisplayName("i giorni non spuntati fra quelli in cui puoi allenarti arrivano al piano come riposi; una casella che non è un giorno si ignora")
     void theDaysOffReachThePlan() {
         sent(List.of("STRENGTH", "RUNNING"), Map.of("volte_STRENGTH", "3", "volte_RUNNING", "3"),
-                List.of("SATURDAY", "sunday", "PIZZA"), new RedirectAttributesModelMap());
+                List.of("", "MONDAY", "tuesday", "WEDNESDAY", "THURSDAY", "FRIDAY", "PIZZA"), new RedirectAttributesModelMap());
         org.mockito.ArgumentCaptor<PlanBookService.Request> request =
                 org.mockito.ArgumentCaptor.forClass(PlanBookService.Request.class);
         org.mockito.Mockito.verify(book).create(any(), request.capture());
         assertThat(request.getValue().daysOff())
                 .containsExactlyInAnyOrder(java.time.DayOfWeek.SATURDAY, java.time.DayOfWeek.SUNDAY);
+    }
+
+    /**
+     * Tutte le caselle tolte (13/11): arriva solo il valore vuoto, e il piano non nasce - lo dice la frase, invece di buttare
+     * le sedute su giorni che l'atleta ha appena detto di non avere. Senza il campo (una richiesta che non viene dal modulo)
+     * non c'è nessun riposo.
+     */
+    @Test
+    @DisplayName("nessun giorno spuntato: il piano non nasce e lo dice; senza il campo nessun riposo")
+    void withoutADayThereIsNoPlan() {
+        RedirectAttributesModelMap none = new RedirectAttributesModelMap();
+        sent(List.of("STRENGTH", "RUNNING"), Map.of("volte_STRENGTH", "3", "volte_RUNNING", "3"), List.of(""), none);
+        org.mockito.Mockito.verify(book, org.mockito.Mockito.never()).create(any(), any());
+        assertThat(none.getFlashAttributes().get("planError")).as("la frase che chiede almeno un giorno")
+                .isEqualTo("trainingPlan.error.noDays");
+
+        sent(List.of("STRENGTH", "RUNNING"), Map.of("volte_STRENGTH", "3", "volte_RUNNING", "3"), null,
+                new RedirectAttributesModelMap());
+        org.mockito.ArgumentCaptor<PlanBookService.Request> request =
+                org.mockito.ArgumentCaptor.forClass(PlanBookService.Request.class);
+        org.mockito.Mockito.verify(book).create(any(), request.capture());
+        assertThat(request.getValue().daysOff()).isEmpty();
     }
 
     /**
