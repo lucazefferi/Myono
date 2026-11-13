@@ -534,13 +534,9 @@ public class GymPlanWriter {
 
         /** Le collezioni copiate: vedi il commento dentro. */
         public Day {
-            // Copiate (13/11, SpotBugs EI_EXPOSE_REP): questo record esce dalla richiesta che lo crea - in sessione o in
-            // una cache - e chi gli ha passato una collezione non deve poterla cambiare sotto a chi la legge dopo. Un
-            // null resta null e un elemento null resta, come prima: c'è chi li usa (PlanDraft.cards nullo è «non
-            // risposto», i null di TelemetrySeries sono i buchi del grafico).
+            // Copiate: questo record esce dalla richiesta (sessione o cache). Il perché in DECISIONI 2026-11-13 (10).
             exercises = exercises == null ? null : java.util.Collections.unmodifiableList(new java.util.ArrayList<>(exercises));
         }
-
     }
 
     /**

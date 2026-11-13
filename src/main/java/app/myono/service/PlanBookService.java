@@ -160,15 +160,13 @@ public class PlanBookService {
 
         /** Le collezioni copiate: vedi il commento dentro. */
         public Request {
-            // Copiate (13/11, SpotBugs EI_EXPOSE_REP): questo record esce dalla richiesta che lo crea - in sessione o in
-            // una cache - e chi gli ha passato una collezione non deve poterla cambiare sotto a chi la legge dopo. Un
-            // null resta null e un elemento null resta, come prima: c'è chi li usa (PlanDraft.cards nullo è «non
-            // risposto», i null di TelemetrySeries sono i buchi del grafico).
+            // Copiate: questo record esce dalla richiesta (sessione o cache). Il perché in DECISIONI 2026-11-13 (10).
+            // Gli scopi non ammettono un null: EnumSet.addAll lo rifiuta, e PlanPurpose.parse non ne mette.
             daysOff = daysOff == null ? null : java.util.Collections.unmodifiableSet(new java.util.LinkedHashSet<>(daysOff));
             if (purposes != null) {
                 // Copiati in un EnumSet, per tenere l'ordine dell'enum. Chi legge riceve una vista immutabile, che non è un
                 // EnumSet: EnumSet.copyOf(request.purposes()) su un insieme vuoto lancia un'eccezione, quindi lo si chiama
-                // solo dopo aver controllato che non sia vuoto (come fanno oggi create e titleOf).
+                // solo dopo aver controllato che non sia vuoto (come fanno oggi create e MacroCycle.describe).
                 java.util.EnumSet<app.myono.model.PlanPurpose> copy = java.util.EnumSet.noneOf(app.myono.model.PlanPurpose.class);
                 copy.addAll(purposes);
                 purposes = java.util.Collections.unmodifiableSet(copy);

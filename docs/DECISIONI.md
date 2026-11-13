@@ -47946,5 +47946,12 @@ passato la lista potrebbe ancora cambiarla. Un effetto in meglio: dove il campo 
 oggi lo si chiama solo dopo il controllo del vuoto, e il commento nel costruttore lo dice.
 
 **Prova.** `ASharedRecordKeepsItsOwnCollectionsTest`: per ognuno dei 12 record, costruito per riflessione con
-collezioni modificabili, chi le ha passate le cambia e il record no; le sue collezioni non si modificano; un null resta
-null. Rossa su tutti e 12 senza le copie. Il rapporto va da 561 a 522.
+collezioni modificabili e con un elemento null, chi le ha passate le cambia e il record no; le sue collezioni non si
+modificano; un null resta null, e un elemento null resta (vista rossa con `List.copyOf` sui valori della telemetria).
+Rossa su tutti e 12 senza le copie. Il rapporto va da 561 a 522: 39 e non 40, perché su `Request.purposes` resta una
+segnalazione falsa, la copia nell'`EnumSet` c'è e SpotBugs non la riconosce.
+
+**Revisione indipendente**: nessun difetto di correttezza; un giro scrivi e rileggi in sessione di tre record torna
+uguale, null compresi. Corretti i commenti (uno citava il metodo sbagliato, e un blocco di quattro righe era copiato in
+dieci record: ora una riga che rimanda qui, e il perché per esteso solo dove il null conta) e la prova, che non
+guardava gli elementi null.
