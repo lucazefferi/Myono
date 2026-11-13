@@ -1035,6 +1035,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-11-13 (16) — SpotBugs, le ultime 13 da correggere: le query aprono lo statement con JdbcTemplate, e cinque controlli del null inutili tolti
 - 2026-11-13 (17) — SpotBugs, tutti i record copiano le loro collezioni: 134 record, e la chat che si vedeva vuota
 - 2026-11-13 (18) — SpotBugs, la sicurezza e i formati: i rimandi con Spring Security, le espressioni regolari con un limite, la sessione serializzabile, gli a capo voluti
+- 2026-11-13 (19) — SpotBugs, le ultime 12 da correggere: i setter dei moduli copiano, il vettore delle note pure; 23 restano, da approvare come eccezioni
 
 ### Dalla specifica (agosto): le deviazioni e le decisioni di allora
 
@@ -48283,3 +48284,35 @@ array, e un array con un valore di origine non nota è «sporco» tutto, anche q
 (provato su una classe a parte: con due valori, senza array, niente segnalazione). E in produzione i log sono JSON
 (`LogstashEncoder`), che scrive ogni a capo come `\n`: una riga falsa non si può comporre. Vanno nel lotto che segue, con
 una prova del codificatore e la proposta di un'eccezione, da approvare.
+
+## 2026-11-13 (19) — SpotBugs, le ultime 12 da correggere: i setter dei moduli copiano, il vettore delle note pure; 23 restano, da approvare come eccezioni
+
+Il quarto lotto del piano verso lo zero. Alla domanda se i moduli, le foto, gli embedding e le entità si potessero
+sistemare, Luca: *«non si possono sistemare?»*. In parte sì, ed è questo lotto; il resto no, e il perché è qui sotto.
+
+**Corrette, 12:**
+- **i setter dei moduli, 7** (`GoalsForm`, `PlanBlocksForm` e le sue righe, `PlanSaveForm` e le sue righe): copiano la
+  lista che ricevono in una lista nuova, che resta modificabile, perché Spring e la pagina aggiungono e tolgono righe dal
+  getter. Chi chiama un setter (`BlocksJson`, `ScheduleTemplates`) gli passa una lista già completa;
+- **il vettore delle note, 2** (`AiMemoryRepository.DatedNote`): copiato all'entrata e all'uscita, 1.536 numeri;
+- **`ProfileSheet`, 2**: i nomi dei campi di ogni foglio del profilo, copiati in una lista che non si cambia;
+- **gli scopi del piano, 1** (`PlanBookService.Request.purposes`): la copia nell'`EnumSet` c'era dal 13/11 (10), dentro
+  un `if`, e SpotBugs non la vedeva; ora è in una riga. `AFormKeepsItsOwnRowsTest` prova i setter e il vettore.
+
+**Restano, 23, e non si correggono senza rompere qualcosa:**
+- **i getter dei moduli, 8**: devono dare la lista vera, perché Spring la allunga per le righe annidate
+  (`blocks[0].sets[1]`) e il controller ci aggiunge e toglie righe. Una copia romperebbe il salvataggio delle schede;
+- **le foto e i file, 6** (`UploadedImage`, `UploadedFile`, `ProfilePhoto`): una copia raddoppierebbe in memoria foto fino
+  a 25 MB a ogni passaggio, e nessuno scrive quei byte;
+- **il genitore delle righe di una seduta, 2** (`WorkoutBlockLog.getSession`, `WorkoutExerciseLog.getSession`): un'entità
+  dà il suo genitore, e Hibernate lo vuole così;
+- **un'attività dentro `WorkoutFromPhoto.Found`, 2**: un'entità che passa da un servizio all'altro nella stessa
+  richiesta; tenerne solo l'id vorrebbe dire rileggerla;
+- **il modulo dentro `ScannedBlocks`, 2**: il modulo letto dalla foto, che il controller mette nel flash così com'è;
+- **tre log, 3** (`CRLF_INJECTION_LOGS`, 13/11 (18)): falsi, perché nascono dall'array dei parametri, e innocui, perché i
+  log di produzione sono JSON.
+
+Per queste la proposta a Luca è un'eccezione ciascuna in `spotbugs-exclude.xml`, con il motivo scritto accanto, e
+SpotBugs bloccante subito dopo, a zero. Senza il suo ok non si scrive nessuna eccezione.
+
+Il rapporto va da 35 a 23.

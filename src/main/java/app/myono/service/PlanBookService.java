@@ -158,19 +158,23 @@ public class PlanBookService {
             boolean fromNextWeek, Set<DayOfWeek> daysOff, Choice choice, app.myono.dto.DisciplineMix mix,
             Gym gym, app.myono.dto.PlanWishes wishes) {
 
+        /** Gli scopi in un EnumSet nuovo, nell'ordine dell'enum. */
+        private static java.util.EnumSet<app.myono.model.PlanPurpose> inEnumOrder(Set<PlanPurpose> purposes) {
+            java.util.EnumSet<app.myono.model.PlanPurpose> copy = java.util.EnumSet.noneOf(app.myono.model.PlanPurpose.class);
+            copy.addAll(purposes);
+            return copy;
+        }
+
         /** Le collezioni copiate: vedi il commento dentro. */
         public Request {
             // Copiate: questo record esce dalla richiesta (sessione o cache). Il perché in DECISIONI 2026-11-13 (10).
             // Gli scopi non ammettono un null: EnumSet.addAll lo rifiuta, e PlanPurpose.parse non ne mette.
             daysOff = daysOff == null ? null : java.util.Collections.unmodifiableSet(new java.util.LinkedHashSet<>(daysOff));
-            if (purposes != null) {
-                // Copiati in un EnumSet, per tenere l'ordine dell'enum. Chi legge riceve una vista immutabile, che non è un
-                // EnumSet: EnumSet.copyOf(request.purposes()) su un insieme vuoto lancia un'eccezione, quindi lo si chiama
-                // solo dopo aver controllato che non sia vuoto (come fanno oggi create e MacroCycle.describe).
-                java.util.EnumSet<app.myono.model.PlanPurpose> copy = java.util.EnumSet.noneOf(app.myono.model.PlanPurpose.class);
-                copy.addAll(purposes);
-                purposes = java.util.Collections.unmodifiableSet(copy);
-            }
+            // Copiati in un EnumSet, per tenere l'ordine dell'enum. Chi legge riceve una vista immutabile, che non è un
+            // EnumSet: EnumSet.copyOf(request.purposes()) su un insieme vuoto lancia un'eccezione, quindi lo si chiama
+            // solo dopo aver controllato che non sia vuoto (come fanno oggi create e MacroCycle.describe). In una riga
+            // sola, non dentro un if: con un if SpotBugs non vedeva la copia (13/11).
+            purposes = purposes == null ? null : java.util.Collections.unmodifiableSet(inEnumOrder(purposes));
         }
 
         /**
