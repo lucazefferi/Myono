@@ -3583,7 +3583,8 @@ dentro.
 
 **Fatto il 13/11** (DECISIONI 2026-11-13 (6)): il blocco «TODAY AND TOMORROW, IN DETAIL» di `ScheduledSessions` è nel prompt di
 ogni riquadro che consiglia (non sotto l'ultima sessione), le sue istruzioni nell'impronta del prompt, e una scheda modificata o
-una seduta di oggi o di domani cambiata riscrive i riquadri (`ScheduledSessions.fingerprint`, due letture). Il testo sotto è la
+una seduta di oggi o di domani cambiata o gli esercizi letti riscrivono i riquadri (`ScheduledSessions.fingerprint`, senza
+query in più sulla Home). Il testo sotto è la
 richiesta com'era.
 
 

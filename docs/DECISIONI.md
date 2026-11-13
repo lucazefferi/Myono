@@ -47833,10 +47833,16 @@ di oggi era di gambe pesanti, mentre la chat lo sapeva.
 - Le sue istruzioni sono due costanti (`ScheduledSessions.HEADER`, `CLASH`) ed entrano in `PROMPT_FINGERPRINT`: riscritte,
   ritirano i commenti scritti contro quelle di prima. Questo rilascio quindi riscrive una volta i riquadri di tutti.
 - Nell'impronta dei riquadri entra `ScheduledSessions.fingerprint`: le sedute di oggi e di domani (giorno, sport, tipo, stato,
-  scheda, nota) e il momento dell'ultima modifica di ogni scheda (`training_plans.updated_at`, che ogni salvataggio tocca). Due
-  letture, non il blocco intero: la Home la calcola a ogni visita, e il blocco legge l'andamento di ogni esercizio. L'andamento e
-  le note scritte allenandosi cambiano con un allenamento nuovo, che è già nell'impronta. Senza sedute l'impronta è vuota e resta
-  quella di prima.
+  scheda, nota), l'ultima modifica di ogni loro scheda (`training_plans.updated_at`, che ogni salvataggio tocca) e quanti dei
+  suoi esercizi sono già stati letti. Le sedute vengono dalla lettura del calendario che la Home faceva già
+  (`PlannedSessionService.agenda`, che ha preso il posto di `fingerprint`), le schede da una query sola che conta gli esercizi
+  nel database (`TrainingPlanRepository.editionsOf`), e solo quando una seduta ha una scheda: la Home resta a 56 istruzioni alla
+  seconda apertura (`TheHomeCountsItsQueriesIT`, soglia 66). Non il blocco intero: legge l'andamento di ogni esercizio.
+- **La lettura degli esercizi conta.** Cosa carica un esercizio arriva dopo il salvataggio, dal lettore, e non tocca la scheda: con la
+  sola data, un riquadro scritto prima della lettura restava senza «heavy» e senza il conflitto (revisione indipendente). Toccare
+  `updated_at` alla lettura avrebbe riordinato la libreria delle schede, che è ordinata anche per quella data: si conta invece.
+- L'andamento e le note scritte allenandosi cambiano con un allenamento nuovo, che è già nell'impronta; una nota di fine seduta
+  corretta dopo su un allenamento passato no, ed è così anche in chat. Senza sedute la parte della scheda manca.
 - Il peso: circa 120 token di istruzioni più le schede (una palestra di sei esercizi con l'andamento intorno ai 400), e solo
   quando un riquadro si riscrive.
 
@@ -47849,4 +47855,6 @@ fatto contro quello previsto.
 
 Provato: `TheHomeReadsTodaysScheduleTest` (il prompt reso di ogni riquadro: vista rossa senza il blocco),
 `ScheduleFingerprintTest.todaysScheduleRewritesTheDay` (vista rossa senza la scheda nell'impronta),
-`TheCoachReadsTheScheduleOfTodayTest.theFingerprintFollowsTheSchedule`, `ThePromptDecidesItsOwnGenerationTest`.
+`TheCoachReadsTheScheduleOfTodayTest.theFingerprintFollowsTheSchedule` (la scheda modificata e gli esercizi letti),
+`TheExercisesToReadIT.theEditionsAreCountedByTheDatabase` (la query su PostgreSQL), `TheHomeCountsItsQueriesIT`,
+`ThePromptDecidesItsOwnGenerationTest`.

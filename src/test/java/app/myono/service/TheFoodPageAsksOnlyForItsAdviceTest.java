@@ -126,7 +126,7 @@ class TheFoodPageAsksOnlyForItsAdviceTest {
         service.nutritionAdviceDue(ATHLETE, MORNING);
 
         verify(dashboard, never()).summaryFor(any());
-        verify(planned, never()).fingerprint(any());
+        verify(planned, never()).agenda(any());
         verifyNoInteractions(memory, injuries, model);
     }
 

@@ -28,6 +28,19 @@ public interface TrainingPlanRepository extends JpaRepository<TrainingPlan, UUID
     List<TrainingPlan> findByUserIdAndIdIn(UUID userId, java.util.Collection<UUID> ids);
 
     /**
+     * Per ogni scheda dell'atleta fra queste: l'id, l'ultima modifica, quanti esercizi ha e quanti sono già stati letti (13/11,
+     * l'impronta della scheda del giorno sui riquadri della Home, {@code ScheduledSessions.fingerprint}). Una query, con il conto
+     * fatto dal database; una scheda senza esercizi c'è lo stesso, con zero e zero.
+     */
+    @Query("""
+            SELECT p.id, p.updatedAt, COUNT(e.id), COALESCE(SUM(CASE WHEN e.muscleLoad IS NULL THEN 0 ELSE 1 END), 0)
+            FROM TrainingPlan p LEFT JOIN p.exercises e
+            WHERE p.userId = :userId AND p.id IN :ids
+            GROUP BY p.id, p.updatedAt
+            """)
+    List<Object[]> editionsOf(@Param("userId") UUID userId, @Param("ids") java.util.Collection<UUID> ids);
+
+    /**
      * The athlete's library, in the order they put it in.
      *
      * <p>Position first and the last edit second, which is what makes an unplaced schedule - position
