@@ -47446,6 +47446,7 @@ che ogni tester leggeva. Ora il valore di riserva è `@myono_app` (`application.
 **La casella di prima.** Alla domanda se tenerla viva o inoltrarla alla nuova: *«Deve sparire da front end, poi
 sparirà anche da Aruba»*. La prima metà era già vera dalla voce (7) - nessuna pagina la nomina dall'informativa 1.28 - e
 ora c'è una prova che la tiene vera; la seconda è un passo di Luca, sul fornitore della posta (`OPERAZIONI.md` §6.3bis).
+> **[13/11]** La chiusura su Aruba esce dai passi aperti: Luca, *«dimentica»*. La prima metà resta, con la sua prova.
 
 **Deliberatamente non fatto.**
 - **La card «Condividi» resta alla versione 1**, quindi chi l'ha già accettata non trova in Home la nota «Abbiamo
