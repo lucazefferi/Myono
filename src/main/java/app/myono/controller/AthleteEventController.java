@@ -379,7 +379,6 @@ public class AthleteEventController {
             case UNREADABLE -> {
                 redirect.addFlashAttribute("resultTyped",
                         new RaceResultForm.Refused(eventId, "result.error.shape", typed.forTheFlash()));
-                rememberTheCalendar(from, redirect);
                 yield "storico".equals(from)
                         ? "redirect:" + raceSheet(eventId, page)
                         : "redirect:/programma?risultato=" + eventId + "#gare";

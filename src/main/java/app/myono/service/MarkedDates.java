@@ -60,11 +60,13 @@ final class MarkedDates {
      * lungo domani che non risulta da nessuna altra parte»</i>). Sabato c'erano un «lungo da 7 km» nel piano e la data «Test
      * dei 5 km»: la Home mostra la carta del test al posto delle sedute della sua disciplina ({@code DayPlan#withoutTests}),
      * e il lungo non si vede da nessuna parte; il modello le leggeva tutte e due e scriveva <i>«nel piano di domani compaiono
-     * sia il test dei 5 km sia il lungo da 7 km»</i>. In coda alla riga della seduta, al posto di quello che il piano diceva.
+     * sia il test dei 5 km sia il lungo da 7 km»</i>. In coda alla riga della seduta, al posto di quello che il piano diceva;
+     * una scheda attaccata - il test di forza - resta, ed è quella del test.
      */
-    static final String THE_TEST = ": THIS SESSION IS THE TEST \"%s\". The athlete's page shows only the test on this day, so"
+    static final String THE_TEST = "THIS SESSION IS THE TEST \"%s\". The athlete's page shows only the test on this day, so"
             + " it is not a second session: whatever the plan wrote for it (an easy run, a long run, its distance) is not what"
-            + " they will do. Never mention it next to the test, never add the two together.\n";
+            + " they will do, and only a schedule attached to it, if there is one, is the test's own. Never mention it next to"
+            + " the test, never add the two together.\n";
 
     /** Le gare e i test della finestra; nessuno senza finestra, come in {@code GoalsAndRaces}. */
     static List<Race> racesOf(Window marked) {

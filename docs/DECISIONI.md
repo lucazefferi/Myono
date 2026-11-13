@@ -48433,10 +48433,17 @@ rifiuto riapre il foglio sulle gare, e il ritorno se lo ricorda (`eventReturn`).
 
 **Cosa non si fa.** Il calendario dentro la pagina del piano (`monthBase`) resta com'era: da lì il foglio torna alle gare, perché il
 piano ha il suo indirizzo e Luca ha segnalato `/planned`. La chat ha anche le righe della settimana di `CoachPrompt`, che non dicono
-ancora il test al posto della seduta: la scheda di oggi e domani sì. L'impronta dei riquadri non contiene le date segnate: spostare
+ancora il test al posto della seduta: la scheda di oggi e domani sì. Nemmeno gli strumenti della chat che elencano le sedute programmate (`CoachOperations`): se il modello li chiama, vede il lungo; e la copertura della settimana (`appendPlanCoverage`) conta ancora i suoi chilometri. L'impronta dei riquadri non contiene le date segnate: spostare
 solo una data «Test» non riscrive i riquadri fino al cambio successivo; c'era già prima, e non è di questo giro.
 
 Provato: `TheTestTakesItsSessionsPlaceTest` (il lungo di sabato è il test, la palestra resta; e la regola del modello è quella della
 Home, seduta per seduta, per un test di corsa, di palestra e senza disciplina) e `ATestOpenedFromTheCalendarGoesBackToItTest`
 (il foglio si apre ricordando il mese, eliminato si torna al calendario, un mese illeggibile o lontano, un rifiuto), viste rosse
 senza le due correzioni; nel banco il giro calendario → test → X e → salva torna a `/planned` sullo stesso mese.
+
+**Revisione indipendente**: il ritorno al calendario senza difetti (nessun redirect aperto: `calendario:<numero>` e basta, dentro
+il limite). Nel modello tre difetti, corretti: la riga del test perdeva lo stato della seduta (fatta, da fare - e il prompt
+diceva «only the ones marked NOT DONE YET are still ahead» senza nessuna riga marcata); una seduta saltata, cioè un test
+annullato, si diceva ancora «il test», mentre la Home non la mostra; e la riga di un test di forza perdeva l'ora e la scheda.
+Ora il test ha l'ora e lo stato come ogni riga, una saltata resta la riga che era, e una seduta con la sua scheda resta intera
+con il test detto sotto (`THE_TEST`: «only a schedule attached to it, if there is one, is the test's own»).
