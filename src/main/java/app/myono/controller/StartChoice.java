@@ -37,6 +37,10 @@ import app.myono.service.LiveWorkoutService;
  * @param open        quella aperta all'arrivo
  */
 public record StartChoice(List<Discipline> disciplines, SportType open) {
+    /** Le collezioni ricevute, copiate: il record non cambia con chi le ha passate (DECISIONI 2026-11-13 (17)). */
+    public StartChoice {
+        disciplines = disciplines == null ? null : java.util.Collections.unmodifiableList(new java.util.ArrayList<>(disciplines));
+    }
 
     /**
      * L'ordine delle pastiglie: quello della libreria, con la bici dopo il trail (col GPS, senza schede), e in fondo «Altro
@@ -80,6 +84,10 @@ public record StartChoice(List<Discipline> disciplines, SportType open) {
      * @param schedulable  se ha schede, e quindi «+ Nuova scheda»: la bici no
      */
     public record Discipline(SportType sport, boolean gps, boolean schedulable, List<Option> plans) {
+        /** Le collezioni ricevute, copiate: il record non cambia con chi le ha passate (DECISIONI 2026-11-13 (17)). */
+        public Discipline {
+            plans = plans == null ? null : java.util.Collections.unmodifiableList(new java.util.ArrayList<>(plans));
+        }
 
         /** Niente da far partire: nessuna scheda, e niente GPS. Resta «+ Nuova scheda». */
         public boolean isEmpty() {

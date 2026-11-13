@@ -54,6 +54,10 @@ public record ActivityDetail(
         Integer calories,
         boolean caloriesMeasured,
         Double elevationGainMeters) {
+    /** Le collezioni ricevute, copiate: il record non cambia con chi le ha passate (DECISIONI 2026-11-13 (17)). */
+    public ActivityDetail {
+        heartRateZones = heartRateZones == null ? null : java.util.Collections.unmodifiableList(new java.util.ArrayList<>(heartRateZones));
+    }
 
     /**
      * How long the second-by-second samples are kept: thirteen months, then TimescaleDB drops them

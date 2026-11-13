@@ -94,6 +94,11 @@ public class GymPain {
      *                 cosa carica»: <i>«dovrebbe leggere la scheda e capire cosa tocca, analizza»</i>)
      */
     public record Cards(Map<UUID, Boolean> loads, Map<UUID, List<String>> unplaced) {
+        /** Le collezioni ricevute, copiate: il record non cambia con chi le ha passate (DECISIONI 2026-11-13 (17)). */
+        public Cards {
+            loads = loads == null ? null : java.util.Collections.unmodifiableMap(new java.util.LinkedHashMap<>(loads));
+            unplaced = unplaced == null ? null : java.util.Collections.unmodifiableMap(new java.util.LinkedHashMap<>(unplaced));
+        }
     }
 
     /**
@@ -248,6 +253,10 @@ public class GymPain {
      *                passa da «Sostituisci con un altro esercizio». Senza una lettura non se ne inventa una.
      */
     public record Advice(String text, List<Button> buttons, String lighter) {
+        /** Le collezioni ricevute, copiate: il record non cambia con chi le ha passate (DECISIONI 2026-11-13 (17)). */
+        public Advice {
+            buttons = buttons == null ? null : java.util.Collections.unmodifiableList(new java.util.ArrayList<>(buttons));
+        }
     }
 
     /**
@@ -407,6 +416,10 @@ public class GymPain {
      * caricano, nell'ordine della scheda.
      */
     public record PlanUnderPain(String where, List<String> exercises) {
+        /** Le collezioni ricevute, copiate: il record non cambia con chi le ha passate (DECISIONI 2026-11-13 (17)). */
+        public PlanUnderPain {
+            exercises = exercises == null ? null : java.util.Collections.unmodifiableList(new java.util.ArrayList<>(exercises));
+        }
 
         /** I primi nomi, per la riga della home: il resto lo mostra la scheda. */
         public String fewNames() {

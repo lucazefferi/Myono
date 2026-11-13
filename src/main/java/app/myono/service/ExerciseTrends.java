@@ -63,6 +63,10 @@ public class ExerciseTrends {
 
     /** L'andamento di un esercizio: la riga per il coach, e le note scritte sotto, con la data. */
     public record Trend(String exercise, String line, List<String> notes, String verdict) {
+        /** Le collezioni ricevute, copiate: il record non cambia con chi le ha passate (DECISIONI 2026-11-13 (17)). */
+        public Trend {
+            notes = notes == null ? null : java.util.Collections.unmodifiableList(new java.util.ArrayList<>(notes));
+        }
 
         /**
          * Se l'andamento è in calo: il carico più alto sceso del {@value ExerciseTrends#FALL_PERCENT}% o più, o due

@@ -33,6 +33,11 @@ public record PlanCard(
         int week,
         int weeks,
         List<AthleteEventView> events) {
+    /** Le collezioni ricevute, copiate: il record non cambia con chi le ha passate (DECISIONI 2026-11-13 (17)). */
+    public PlanCard {
+        events = events == null ? null : java.util.Collections.unmodifiableList(new java.util.ArrayList<>(events));
+        purposeKeys = purposeKeys == null ? null : java.util.Collections.unmodifiableList(new java.util.ArrayList<>(purposeKeys));
+    }
 
     /** Quanto del piano e' passato, in percentuale intera, per la barra della riga. */
     public int progress() {

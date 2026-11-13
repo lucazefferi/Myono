@@ -16,6 +16,10 @@ import java.util.List;
  * @param messages the messages of that day, oldest first
  */
 public record ChatDay(LocalDate date, List<ChatMessageView> messages) {
+    /** Le collezioni ricevute, copiate: il record non cambia con chi le ha passate (DECISIONI 2026-11-13 (17)). */
+    public ChatDay {
+        messages = messages == null ? null : java.util.Collections.unmodifiableList(new java.util.ArrayList<>(messages));
+    }
 
     /**
      * The zone the day boundary is drawn in.
@@ -36,16 +40,23 @@ public record ChatDay(LocalDate date, List<ChatMessageView> messages) {
     public static List<ChatDay> group(List<ChatMessageView> messages) {
         List<ChatDay> days = new ArrayList<>();
         LocalDate current = null;
-        List<ChatMessageView> bucket = null;
+        List<ChatMessageView> bucket = new ArrayList<>();
 
+        // The day is made when it is complete: the record keeps a copy of its list, so a list filled after it was made
+        // would be a day without messages (13/11).
         for (ChatMessageView message : messages) {
             LocalDate day = LocalDate.ofInstant(message.createdAt(), ZONE);
             if (!day.equals(current)) {
+                if (current != null) {
+                    days.add(new ChatDay(current, bucket));
+                }
                 current = day;
                 bucket = new ArrayList<>();
-                days.add(new ChatDay(day, bucket));
             }
             bucket.add(message);
+        }
+        if (current != null) {
+            days.add(new ChatDay(current, bucket));
         }
         return days;
     }

@@ -95,14 +95,28 @@ public class GymCandidates {
 
     /** Una scheda della settimana scritta. */
     public record ChosenCard(GymSkeleton.Kind kind, List<DayOfWeek> days, List<Chosen> exercises) {
+        /** Le collezioni ricevute, copiate: il record non cambia con chi le ha passate (DECISIONI 2026-11-13 (17)). */
+        public ChosenCard {
+            days = days == null ? null : java.util.Collections.unmodifiableList(new java.util.ArrayList<>(days));
+            exercises = exercises == null ? null : java.util.Collections.unmodifiableList(new java.util.ArrayList<>(exercises));
+        }
     }
 
     /** Uno spazio e i suoi candidati, il più adatto prima: mai vuoto. */
     public record SlotCandidates(GymSkeleton.Slot slot, List<CatalogExercise> candidates) {
+        /** Le collezioni ricevute, copiate: il record non cambia con chi le ha passate (DECISIONI 2026-11-13 (17)). */
+        public SlotCandidates {
+            candidates = candidates == null ? null : java.util.Collections.unmodifiableList(new java.util.ArrayList<>(candidates));
+        }
     }
 
     /** Una scheda dello scheletro con i candidati di ogni spazio: quello fra cui il modello sceglie (passo E). */
     public record CardCandidates(GymSkeleton.Kind kind, List<DayOfWeek> days, List<SlotCandidates> slots) {
+        /** Le collezioni ricevute, copiate: il record non cambia con chi le ha passate (DECISIONI 2026-11-13 (17)). */
+        public CardCandidates {
+            days = days == null ? null : java.util.Collections.unmodifiableList(new java.util.ArrayList<>(days));
+            slots = slots == null ? null : java.util.Collections.unmodifiableList(new java.util.ArrayList<>(slots));
+        }
     }
 
     /**

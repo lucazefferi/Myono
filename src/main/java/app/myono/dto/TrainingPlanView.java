@@ -27,6 +27,11 @@ import app.myono.model.SportType;
 public record TrainingPlanView(UUID id, String name, String summary,
         List<PlanExerciseView> exercises, long totalSets, SportType sport, List<PlanBlockView> blocks,
         boolean myonoWrote) {
+    /** Le collezioni ricevute, copiate: il record non cambia con chi le ha passate (DECISIONI 2026-11-13 (17)). */
+    public TrainingPlanView {
+        blocks = blocks == null ? null : java.util.Collections.unmodifiableList(new java.util.ArrayList<>(blocks));
+        exercises = exercises == null ? null : java.util.Collections.unmodifiableList(new java.util.ArrayList<>(exercises));
+    }
 
     /** Senza sapere chi l'ha scritta: come fino al 08/11, una scheda dell'atleta. */
     public TrainingPlanView(UUID id, String name, String summary, List<PlanExerciseView> exercises, long totalSets,

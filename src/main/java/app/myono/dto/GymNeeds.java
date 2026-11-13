@@ -71,6 +71,7 @@ public record GymNeeds(List<DayOfWeek> days, boolean oneCard, GymSplit split, in
         wishes = wishes == null ? GymWishes.NONE : wishes;
         alongside = alongside == null ? List.of()
                 : alongside.stream().filter(java.util.Objects::nonNull).toList();
+        alongside = alongside == null ? null : java.util.Collections.unmodifiableList(new java.util.ArrayList<>(alongside));
     }
 
     /** Senza schede dell'atleta accanto: il builder, e chi costruiva i bisogni prima del 03/11. */

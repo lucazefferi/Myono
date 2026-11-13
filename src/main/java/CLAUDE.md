@@ -30,6 +30,12 @@ altre»*. Quindi:
 one is a 500. **E ogni id che può mancare**: il `planExerciseId` di un esercizio aggiunto durante la seduta, cercato nel
 `Set.of` delle voci sotto un dolore, fermava «Termina» con un 500 (06/11, `AnExerciseEasedForAPainTest`).
 
+**Un record copia le collezioni che riceve, quindi si costruisce quando sono complete** (13/11, SpotBugs a zero).
+Ogni record con una `List`, un `Set` o una `Map` le copia nel costruttore compatto, in una vista che non si cambia e che
+tiene i null (`x == null ? null : Collections.unmodifiableList(new ArrayList<>(x))`): una lista riempita dopo aver
+creato il record non arriva al record. `ChatDay.group` lo faceva, e la chat si vedeva senza messaggi. Un record nuovo
+nasce con la copia: SpotBugs la chiede (`EI_EXPOSE_REP`).
+
 **Un campo ripetuto letto come `List<String>` si spezza sulla virgola quando arriva una volta sola.** Con un valore solo
 Spring converte la stringa in elenco dividendola alle virgole: «14,2» diventa «14» e «2», due righe (25/10, il foglio delle
 analisi, visto con `TheLabPagesRenderTest.theFormArrivesAsWritten`). Un modulo con campi ripetuti che possono portare una

@@ -30,6 +30,10 @@ import app.myono.util.SmoothPath;
  * li vede nessuno finché non si guarda il disegno.
  */
 public record LoadTrendView(String exerciseName, List<Session> sessions) {
+    /** Le collezioni ricevute, copiate: il record non cambia con chi le ha passate (DECISIONI 2026-11-13 (17)). */
+    public LoadTrendView {
+        sessions = sessions == null ? null : java.util.Collections.unmodifiableList(new java.util.ArrayList<>(sessions));
+    }
 
     /** Il riquadro del disegno, in coordinate SVG. Gli stessi numeri del template. */
     private static final double LEFT = 36;

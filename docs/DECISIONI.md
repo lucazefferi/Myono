@@ -1033,6 +1033,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-11-13 (14) — SpotBugs, i moduli, le foto e gli embedding: analizzati uno per uno, nessuno da correggere
 - 2026-11-13 (15) — SpotBugs, lo stile: 25 corrette, fra cui un NullPointerException negli obiettivi dell'alimentazione; 25 lasciate, con il perché
 - 2026-11-13 (16) — SpotBugs, le ultime 13 da correggere: le query aprono lo statement con JdbcTemplate, e cinque controlli del null inutili tolti
+- 2026-11-13 (17) — SpotBugs, tutti i record copiano le loro collezioni: 134 record, e la chat che si vedeva vuota
 
 ### Dalla specifica (agosto): le deviazioni e le decisioni di allora
 
@@ -47965,7 +47966,8 @@ un metodo di aiuto: con l'aiuto SpotBugs vede la copia ma non sa che è immutabi
 passato la lista potrebbe ancora cambiarla. Un effetto in meglio: dove il campo era un `List.of` o un `Set.of`, un
 `contains(null)` ora risponde falso invece di sollevare un'eccezione.
 
-**Deliberatamente non fatto.** Gli altri record restano com'erano, come i falsi del lotto della sicurezza. E
+**Deliberatamente non fatto.** Gli altri record restano com'erano, come i falsi del lotto della sicurezza.
+> **[13/11 (17)]** Anche gli altri, il giorno stesso: Luca, sulla strada verso lo zero, *«sistema»*. E
 `EnumSet.copyOf(request.purposes())` su un insieme vuoto solleverebbe un'eccezione, perché la vista non è un `EnumSet`:
 oggi lo si chiama solo dopo il controllo del vuoto, e il commento nel costruttore lo dice.
 
@@ -48185,3 +48187,30 @@ prove della chat prendono ora il riepilogo da `AnEmptyHome`, e i «Coach reply f
 SpotBugs non lo vedeva: ora la vista è nel campo.
 
 Il rapporto va da 428 a 415.
+
+## 2026-11-13 (17) — SpotBugs, tutti i record copiano le loro collezioni: 134 record, e la chat che si vedeva vuota
+
+Il secondo lotto del piano verso lo zero. Il 13/11 (10) Luca aveva detto *«fai solo quelli condivisi»*, e i record che
+nascono e muoiono nella stessa richiesta erano rimasti com'erano; sul piano per avere SpotBugs a zero e bloccante,
+alla voce «i 352 record non condivisi»: *«sistema»*.
+
+**Come.** Uno script ha letto dal rapporto i 134 record e i loro 180 campi `List`, `Set` e `Map`, e ha messo nel
+costruttore compatto la stessa copia dei record condivisi: `x == null ? null : Collections.unmodifiableList(new
+ArrayList<>(x))`, con `LinkedHashSet` e `LinkedHashMap`. Tiene i null e gli elementi nulli, e l'ordine. Dove il
+costruttore compatto c'era già, la copia è in fondo, dopo i controlli e i default; dove non c'era, è nuovo, con una riga
+che rimanda qui. Il nome completo (`java.util.Collections...`) e non un metodo di aiuto, perché con l'aiuto SpotBugs
+non riconosce la copia (13/11 (10)).
+
+**Il rischio, e il difetto che ha trovato.** Un record che copia non vede più quello che si aggiunge dopo alla lista
+che ha ricevuto. `ChatDay.group` faceva proprio così: creava il giorno con una lista vuota e la riempiva messaggio per
+messaggio, e con la copia la chat si vedeva senza messaggi. Dieci prove della chat sono diventate rosse; ora il giorno
+si crea quando è completo. Poi, per quello che le prove non coprono:
+- uno script ha cercato ogni `new Record(..., lista, ...)` seguito da una modifica di quella lista: 19 punti nel codice,
+  tutti falsi (un'uscita anticipata con una lista vuota, o la lista finita prima del record);
+- un secondo ha cercato le liste prese da un accessore e poi cambiate (in una variabile, o con `Collections.sort`):
+  nessuna; una lista così solleverebbe un'eccezione, non sparirebbe in silenzio.
+
+**La regola** è in `src/main/java/CLAUDE.md`: un record si costruisce quando le sue collezioni sono complete.
+
+Il rapporto va da 415 a 63: restano la sicurezza, gli a capo, i moduli, le foto, gli embedding e le entità, i lotti
+che seguono.

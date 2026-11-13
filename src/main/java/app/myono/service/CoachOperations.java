@@ -1607,6 +1607,10 @@ public class CoachOperations {
      * infortuni», quindi si serializza.
      */
     public record SessionsBack(String head, List<String> rows) implements java.io.Serializable {
+        /** Le collezioni ricevute, copiate: il record non cambia con chi le ha passate (DECISIONI 2026-11-13 (17)). */
+        public SessionsBack {
+            rows = rows == null ? null : java.util.Collections.unmodifiableList(new java.util.ArrayList<>(rows));
+        }
     }
 
     /**
@@ -2126,6 +2130,10 @@ public class CoachOperations {
      *             proposta conservata prima
      */
     public record RearrangePayload(boolean undo, List<WeekRearrangementService.Step> steps, ForPain pain) {
+        /** Le collezioni ricevute, copiate: il record non cambia con chi le ha passate (DECISIONI 2026-11-13 (17)). */
+        public RearrangePayload {
+            steps = steps == null ? null : java.util.Collections.unmodifiableList(new java.util.ArrayList<>(steps));
+        }
 
         /** Una proposta che non nasce da un dolore. */
         public RearrangePayload(boolean undo, List<WeekRearrangementService.Step> steps) {
@@ -2499,6 +2507,11 @@ public class CoachOperations {
     /** Immutable, serialisable snapshot applied after confirmation. */
     public record GoalPayload(List<SelectedGoal> goals, BigDecimal targetWeightKg,
             List<AthleteDiscipline> disciplines) {
+        /** Le collezioni ricevute, copiate: il record non cambia con chi le ha passate (DECISIONI 2026-11-13 (17)). */
+        public GoalPayload {
+            disciplines = disciplines == null ? null : java.util.Collections.unmodifiableList(new java.util.ArrayList<>(disciplines));
+            goals = goals == null ? null : java.util.Collections.unmodifiableList(new java.util.ArrayList<>(goals));
+        }
 
         GoalsForm toForm() {
             return GoalsForm.of(goals, targetWeightKg, disciplines);
@@ -2507,6 +2520,10 @@ public class CoachOperations {
 
     /** Exact generated cards, still inert while stored here. */
     public record GymDraftPayload(List<GymPlanWriter.Day> days) {
+        /** Le collezioni ricevute, copiate: il record non cambia con chi le ha passate (DECISIONI 2026-11-13 (17)). */
+        public GymDraftPayload {
+            days = days == null ? null : java.util.Collections.unmodifiableList(new java.util.ArrayList<>(days));
+        }
     }
 
     /**
@@ -2546,7 +2563,6 @@ public class CoachOperations {
             this(isoDay, kind, title, note, null);
         }
     }
-
 
     /** L'infortunio proposto, e quello da segnare guarito quando ne aveva già dieci aperti. */
     public record InjuryPayload(String name, String isoStartedOn, String note, UUID healInjuryId, String area,

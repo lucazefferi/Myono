@@ -26,6 +26,7 @@ public record PlanDraftView(String name, String summary, List<ScannedExercise> e
         exercises = exercises == null || exercises.isEmpty()
                 ? blankExercises()
                 : List.copyOf(exercises);
+        exercises = exercises == null ? null : java.util.Collections.unmodifiableList(new java.util.ArrayList<>(exercises));
     }
 
     /** Come nasceva la creazione guidata prima che Hybrx potesse riempirla: un esercizio, una serie. */

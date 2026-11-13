@@ -88,6 +88,10 @@ public final class CheckUpWords {
      * @param day   il giorno nominato, il primo della frase, o null
      */
     public record Read(Set<BodyArea> zones, BodyArea.Side side, boolean pain, boolean plans, LocalDate day) {
+        /** Le collezioni ricevute, copiate: il record non cambia con chi le ha passate (DECISIONI 2026-11-13 (17)). */
+        public Read {
+            zones = zones == null ? null : java.util.Collections.unmodifiableSet(new java.util.LinkedHashSet<>(zones));
+        }
 
         /** Un dolore senza una zona che l'elenco conosca: si chiede dove. */
         public boolean painWithoutZone() {

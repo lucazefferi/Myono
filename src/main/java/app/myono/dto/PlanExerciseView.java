@@ -14,4 +14,8 @@ import com.fasterxml.jackson.annotation.JsonIgnore;
  */
 public record PlanExerciseView(UUID id, String name, String notes, List<PlanSetView> sets,
         @JsonIgnore String catalogId) {
+    /** Le collezioni ricevute, copiate: il record non cambia con chi le ha passate (DECISIONI 2026-11-13 (17)). */
+    public PlanExerciseView {
+        sets = sets == null ? null : java.util.Collections.unmodifiableList(new java.util.ArrayList<>(sets));
+    }
 }

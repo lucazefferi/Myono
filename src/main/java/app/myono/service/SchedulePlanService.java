@@ -140,6 +140,10 @@ public class SchedulePlanService {
      */
     public record Request(String title, List<Entry> entries, Integer weeks, UUID eventId, boolean grows,
             boolean forever) {
+        /** Le collezioni ricevute, copiate: il record non cambia con chi le ha passate (DECISIONI 2026-11-13 (17)). */
+        public Request {
+            entries = entries == null ? null : java.util.Collections.unmodifiableList(new java.util.ArrayList<>(entries));
+        }
     }
 
     /**
@@ -381,6 +385,10 @@ public class SchedulePlanService {
      */
     public record Edit(String title, List<Entry> entries, boolean grows, Integer weeks, boolean forever,
             UUID eventId) {
+        /** Le collezioni ricevute, copiate: il record non cambia con chi le ha passate (DECISIONI 2026-11-13 (17)). */
+        public Edit {
+            entries = entries == null ? null : java.util.Collections.unmodifiableList(new java.util.ArrayList<>(entries));
+        }
     }
 
     /** Il piano com'e', per riempire «Modifica il piano»: vuoto se non e' dell'atleta o non e' aperto. */
@@ -409,6 +417,10 @@ public class SchedulePlanService {
      */
     public record Edited(String title, List<Entry> entries, boolean grows, Integer weeks, boolean forever,
             UUID eventId, LocalDate startedOn, int pausedWeeks) {
+        /** Le collezioni ricevute, copiate: il record non cambia con chi le ha passate (DECISIONI 2026-11-13 (17)). */
+        public Edited {
+            entries = entries == null ? null : java.util.Collections.unmodifiableList(new java.util.ArrayList<>(entries));
+        }
     }
 
     /**

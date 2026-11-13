@@ -87,6 +87,12 @@ public class HealthConsentRepository {
      * has to be able to say, rather than an impossible one.
      */
     public record State(Set<String> granted, Map<String, Instant> lastReads, Set<String> outdated) {
+        /** Le collezioni ricevute, copiate: il record non cambia con chi le ha passate (DECISIONI 2026-11-13 (17)). */
+        public State {
+            granted = granted == null ? null : java.util.Collections.unmodifiableSet(new java.util.LinkedHashSet<>(granted));
+            lastReads = lastReads == null ? null : java.util.Collections.unmodifiableMap(new java.util.LinkedHashMap<>(lastReads));
+            outdated = outdated == null ? null : java.util.Collections.unmodifiableSet(new java.util.LinkedHashSet<>(outdated));
+        }
 
         /** Nothing agreed to: what the pilot flag being off looks like, and a new account. */
         public static final State NONE = new State(Set.of(), Map.of(), Set.of());

@@ -172,6 +172,10 @@ public class WeekRearrangementService {
      * disfano, letti dalle sedute prima di toccarle.
      */
     public record Applied(String problem, List<Step> inverse) {
+        /** Le collezioni ricevute, copiate: il record non cambia con chi le ha passate (DECISIONI 2026-11-13 (17)). */
+        public Applied {
+            inverse = inverse == null ? null : java.util.Collections.unmodifiableList(new java.util.ArrayList<>(inverse));
+        }
     }
 
     // ---------- abitudini ----------
@@ -381,6 +385,11 @@ public class WeekRearrangementService {
         public ForTheWeek {
             tests = tests == null ? List.of() : List.copyOf(tests);
             back = back == null ? Set.of() : Set.copyOf(back);
+            minutes = minutes == null ? null : java.util.Collections.unmodifiableMap(new java.util.LinkedHashMap<>(minutes));
+            races = races == null ? null : java.util.Collections.unmodifiableSet(new java.util.LinkedHashSet<>(races));
+            rows = rows == null ? null : java.util.Collections.unmodifiableList(new java.util.ArrayList<>(rows));
+            sessions = sessions == null ? null : java.util.Collections.unmodifiableList(new java.util.ArrayList<>(sessions));
+            skipped = skipped == null ? null : java.util.Collections.unmodifiableList(new java.util.ArrayList<>(skipped));
         }
 
         /**
@@ -1207,6 +1216,11 @@ public class WeekRearrangementService {
      * nuovo in programma; tutte e due in ordine di giorno.
      */
     public record Restored(List<PainAdaptation.Planned> resized, List<PainAdaptation.Planned> reopened) {
+        /** Le collezioni ricevute, copiate: il record non cambia con chi le ha passate (DECISIONI 2026-11-13 (17)). */
+        public Restored {
+            reopened = reopened == null ? null : java.util.Collections.unmodifiableList(new java.util.ArrayList<>(reopened));
+            resized = resized == null ? null : java.util.Collections.unmodifiableList(new java.util.ArrayList<>(resized));
+        }
 
         static final Restored NOTHING = new Restored(List.of(), List.of());
 

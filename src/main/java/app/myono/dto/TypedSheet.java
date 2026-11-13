@@ -33,6 +33,10 @@ import java.util.stream.Collectors;
  * @param exercises gli esercizi nell'ordine della scheda
  */
 public record TypedSheet(String name, List<Exercise> exercises) {
+    /** Le collezioni ricevute, copiate: il record non cambia con chi le ha passate (DECISIONI 2026-11-13 (17)). */
+    public TypedSheet {
+        exercises = exercises == null ? null : java.util.Collections.unmodifiableList(new java.util.ArrayList<>(exercises));
+    }
 
     /**
      * Un esercizio della scheda, com'era scritto o com'è salvato.
@@ -41,6 +45,10 @@ public record TypedSheet(String name, List<Exercise> exercises) {
      *                  rifiutato non faccia perdere la scelta
      */
     public record Exercise(UUID id, String name, String notes, List<Row> sets, String catalogId) {
+        /** Le collezioni ricevute, copiate: il record non cambia con chi le ha passate (DECISIONI 2026-11-13 (17)). */
+        public Exercise {
+            sets = sets == null ? null : java.util.Collections.unmodifiableList(new java.util.ArrayList<>(sets));
+        }
     }
 
     /** Una serie com'era scritta: i tre valori come testo, senza leggerli. */

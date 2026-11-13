@@ -51,6 +51,11 @@ public final class WorkoutStretches {
     /** Le serie di un allenamento e quello che la pagina ne dice; ogni campo può mancare. */
     public record Inside(String sport, Integer seconds, List<HeartRateZone> zones, RunningForm form,
             boolean fromScreenshot, Map<TelemetryMetric, List<Sample>> series) {
+        /** Le collezioni ricevute, copiate: il record non cambia con chi le ha passate (DECISIONI 2026-11-13 (17)). */
+        public Inside {
+            series = series == null ? null : java.util.Collections.unmodifiableMap(new java.util.LinkedHashMap<>(series));
+            zones = zones == null ? null : java.util.Collections.unmodifiableList(new java.util.ArrayList<>(zones));
+        }
     }
 
     /** Le serie che servono ai tratti, in quest'ordine. */

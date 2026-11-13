@@ -253,6 +253,10 @@ public class CoachGestures {
 
     /** I test da sostituire, come restano mentre l'atleta decide. */
     public record TestReplacePayload(List<UUID> eventIds) {
+        /** Le collezioni ricevute, copiate: il record non cambia con chi le ha passate (DECISIONI 2026-11-13 (17)). */
+        public TestReplacePayload {
+            eventIds = eventIds == null ? null : java.util.Collections.unmodifiableList(new java.util.ArrayList<>(eventIds));
+        }
     }
 
     private Map<String, Object> applyTests(UUID userId, String document) throws JacksonException {

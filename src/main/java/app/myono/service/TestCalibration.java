@@ -77,6 +77,10 @@ public class TestCalibration {
      */
     public record Proposal(UUID resultId, String title, LocalDate day, SportType sport, Verdict verdict, int testPace,
             int before, int after, boolean perHundred, List<Row> rows) {
+        /** Le collezioni ricevute, copiate: il record non cambia con chi le ha passate (DECISIONI 2026-11-13 (17)). */
+        public Proposal {
+            rows = rows == null ? null : java.util.Collections.unmodifiableList(new java.util.ArrayList<>(rows));
+        }
 
         /** Il passo che il test dice, «4:18». */
         public String testLabel() {

@@ -19,6 +19,10 @@ import java.util.UUID;
  *                against a figure invented from nothing
  */
 public record NutritionDay(LocalDate day, List<Entry> entries, Targets targets) {
+    /** Le collezioni ricevute, copiate: il record non cambia con chi le ha passate (DECISIONI 2026-11-13 (17)). */
+    public NutritionDay {
+        entries = entries == null ? null : java.util.Collections.unmodifiableList(new java.util.ArrayList<>(entries));
+    }
 
     /**
      * One logged meal or drink.

@@ -15,6 +15,10 @@ import java.util.UUID;
  */
 public record PlanWeekView(int number, int total, int current, String fromLabel, String toLabel,
         List<Row> rows) {
+    /** Le collezioni ricevute, copiate: il record non cambia con chi le ha passate (DECISIONI 2026-11-13 (17)). */
+    public PlanWeekView {
+        rows = rows == null ? null : java.util.Collections.unmodifiableList(new java.util.ArrayList<>(rows));
+    }
 
     /**
      * Una seduta della settimana.

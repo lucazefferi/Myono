@@ -44,6 +44,10 @@ public class PhotoIntake {
      * @param errorKey the message to show instead, or null when everything passed
      */
     public record Taken(List<UploadedImage> images, String errorKey) {
+        /** Le collezioni ricevute, copiate: il record non cambia con chi le ha passate (DECISIONI 2026-11-13 (17)). */
+        public Taken {
+            images = images == null ? null : java.util.Collections.unmodifiableList(new java.util.ArrayList<>(images));
+        }
 
         public boolean refused() {
             return errorKey != null;

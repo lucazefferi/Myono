@@ -23,6 +23,10 @@ import java.util.List;
  */
 public record WrittenDiet(Instant writtenAt, Integer kcal, Short proteinG, Short carbsG, Short fatG,
         List<Meal> meals, String note, app.myono.model.DietPlanSource source) {
+    /** Le collezioni ricevute, copiate: il record non cambia con chi le ha passate (DECISIONI 2026-11-13 (17)). */
+    public WrittenDiet {
+        meals = meals == null ? null : java.util.Collections.unmodifiableList(new java.util.ArrayList<>(meals));
+    }
 
     /** Per-day limits keep one malformed model reply bounded without truncating the following day. */
     public static final int MAX_MEALS = 8;
@@ -98,6 +102,10 @@ public record WrittenDiet(Instant writtenAt, Integer kcal, Short proteinG, Short
 
     /** One visual weekday block in the complete plan. */
     public record PlanDay(DayOfWeek day, List<Meal> meals) {
+        /** Le collezioni ricevute, copiate: il record non cambia con chi le ha passate (DECISIONI 2026-11-13 (17)). */
+        public PlanDay {
+            meals = meals == null ? null : java.util.Collections.unmodifiableList(new java.util.ArrayList<>(meals));
+        }
 
         public boolean hasWeekday() {
             return day != null;
@@ -117,6 +125,10 @@ public record WrittenDiet(Instant writtenAt, Integer kcal, Short proteinG, Short
      */
     public record Meal(DayOfWeek day, String name, String at, List<Dish> dishes, Integer kcal,
             String alternative) {
+        /** Le collezioni ricevute, copiate: il record non cambia con chi le ha passate (DECISIONI 2026-11-13 (17)). */
+        public Meal {
+            dishes = dishes == null ? null : java.util.Collections.unmodifiableList(new java.util.ArrayList<>(dishes));
+        }
 
         public boolean hasTime() {
             return at != null && !at.isBlank();

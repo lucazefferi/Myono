@@ -21,6 +21,11 @@ public record HealthStepsUpload(
         @NotNull @AssertTrue Boolean consent,
         @NotBlank @Pattern(regexp = "HEALTHKIT|HEALTH_CONNECT") String provider,
         @NotNull @Size(min = 1, max = 7) List<@NotNull @Valid Day> days) {
+    /** Le collezioni ricevute, copiate: il record non cambia con chi le ha passate (DECISIONI 2026-11-13 (17)). */
+    public HealthStepsUpload {
+        days = days == null ? null : java.util.Collections.unmodifiableList(new java.util.ArrayList<>(days));
+    }
+
     /**
      * Un giorno: i passi, e dal 20/10 (V168) le calorie attive e quelle a riposo che il telefono ha sommato fino alla lettura.
      * Le calorie sono facoltative: un'app di prima non le manda, e un permesso negato le lascia fuori - null, non zero.

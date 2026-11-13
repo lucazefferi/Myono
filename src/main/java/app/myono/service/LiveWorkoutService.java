@@ -218,6 +218,10 @@ public class LiveWorkoutService {
      * pagina ({@link RunSteps#print}) e un numero per serie, nell'ordine dei passi.
      */
     public record IntervalsRun(LiveRun run, UUID planId, String planPrint, List<StepMeasure> steps) {
+        /** Le collezioni ricevute, copiate: il record non cambia con chi le ha passate (DECISIONI 2026-11-13 (17)). */
+        public IntervalsRun {
+            steps = steps == null ? null : java.util.Collections.unmodifiableList(new java.util.ArrayList<>(steps));
+        }
     }
 
     /**

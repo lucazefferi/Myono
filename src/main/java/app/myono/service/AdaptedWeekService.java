@@ -135,6 +135,11 @@ public class AdaptedWeekService {
     public record ForChat(WeekRearranger.Plan plan, List<WeekRearrangementService.Step> steps,
             List<PlanReconciliation.Extension> extensions, boolean planDoesNotFit, boolean handMoved,
             long alikeWouldKeep) {
+        /** Le collezioni ricevute, copiate: il record non cambia con chi le ha passate (DECISIONI 2026-11-13 (17)). */
+        public ForChat {
+            extensions = extensions == null ? null : java.util.Collections.unmodifiableList(new java.util.ArrayList<>(extensions));
+            steps = steps == null ? null : java.util.Collections.unmodifiableList(new java.util.ArrayList<>(steps));
+        }
 
         /** Senza la domanda delle attività uguali di fila. */
         public ForChat(WeekRearranger.Plan plan, List<WeekRearrangementService.Step> steps,

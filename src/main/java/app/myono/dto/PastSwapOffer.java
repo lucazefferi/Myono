@@ -18,6 +18,10 @@ import app.myono.model.WorkoutExerciseLog.SetFigures;
  * @param taken    l'esercizio ripreso, nel secondo momento; null nel primo
  */
 public record PastSwapOffer(String planName, List<Option> options, String taken) {
+    /** Le collezioni ricevute, copiate: il record non cambia con chi le ha passate (DECISIONI 2026-11-13 (17)). */
+    public PastSwapOffer {
+        options = options == null ? null : java.util.Collections.unmodifiableList(new java.util.ArrayList<>(options));
+    }
 
     public boolean isAsking() {
         return taken == null;
@@ -35,6 +39,10 @@ public record PastSwapOffer(String planName, List<Option> options, String taken)
      * @param sets le serie di allora: le spuntate, o tutte se nessuna lo era
      */
     public record Option(String key, String name, String catalogId, LocalDate when, List<SetFigures> sets) {
+        /** Le collezioni ricevute, copiate: il record non cambia con chi le ha passate (DECISIONI 2026-11-13 (17)). */
+        public Option {
+            sets = sets == null ? null : java.util.Collections.unmodifiableList(new java.util.ArrayList<>(sets));
+        }
 
         /** Il giorno di allora, «12/10»: è già nel fuso dell'atleta, e la pagina lo scrive così com'è. */
         public String whenText() {

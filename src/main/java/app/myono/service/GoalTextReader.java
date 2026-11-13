@@ -243,6 +243,10 @@ public class GoalTextReader {
      * @param errorKey null when goals were read, otherwise why none were
      */
     public record Reading(List<AthleteGoal> goals, String errorKey) {
+        /** Le collezioni ricevute, copiate: il record non cambia con chi le ha passate (DECISIONI 2026-11-13 (17)). */
+        public Reading {
+            goals = goals == null ? null : java.util.Collections.unmodifiableList(new java.util.ArrayList<>(goals));
+        }
 
         static Reading problem(String errorKey) {
             return new Reading(List.of(), errorKey);

@@ -63,6 +63,10 @@ public class HeavyLegs {
      */
     public record Warning(UUID planId, String planName, SessionKind run, boolean sameDay,
             List<Exercise> heavy) {
+        /** Le collezioni ricevute, copiate: il record non cambia con chi le ha passate (DECISIONI 2026-11-13 (17)). */
+        public Warning {
+            heavy = heavy == null ? null : java.util.Collections.unmodifiableList(new java.util.ArrayList<>(heavy));
+        }
 
         /** {@code tomorrow.quality}, {@code today.long_run}: il pezzo variabile della chiave. */
         public String keySuffix() {

@@ -24,6 +24,10 @@ public record WorkoutExerciseLogView(UUID id, String exerciseName, String note,
         List<WorkoutSetLogView> sets, boolean leftOut, String replacedFrom,
         boolean offersToKeep, boolean keepInPlan, String catalogId, UUID planExerciseId, Boolean painEased,
         boolean concluded) {
+    /** Le collezioni ricevute, copiate: il record non cambia con chi le ha passate (DECISIONI 2026-11-13 (17)). */
+    public WorkoutExerciseLogView {
+        sets = sets == null ? null : java.util.Collections.unmodifiableList(new java.util.ArrayList<>(sets));
+    }
 
     /** Non concluso: le viste costruite prima del 21/10, nelle prove. */
     public WorkoutExerciseLogView(UUID id, String exerciseName, String note,

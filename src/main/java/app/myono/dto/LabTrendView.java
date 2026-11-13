@@ -46,6 +46,11 @@ import app.myono.util.SmoothPath;
  * @param rows tutti i prelievi, dal più recente, ognuno con il suo posto
  */
 public record LabTrendView(String unit, List<Point> points, List<Row> rows) {
+    /** Le collezioni ricevute, copiate: il record non cambia con chi le ha passate (DECISIONI 2026-11-13 (17)). */
+    public LabTrendView {
+        points = points == null ? null : java.util.Collections.unmodifiableList(new java.util.ArrayList<>(points));
+        rows = rows == null ? null : java.util.Collections.unmodifiableList(new java.util.ArrayList<>(rows));
+    }
 
     /** Quante volte fuori dalla fascia (o dalla mediana) un valore smette di essere lo stesso esame. */
     public static final int DOES_NOT_FIT = 20;

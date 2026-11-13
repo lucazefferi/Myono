@@ -23,6 +23,11 @@ import java.util.UUID;
 public record SchedulePlanView(UUID id, String title, int weeks, int week, Long daysToRace, String startLabel,
         String endLabel, boolean open, List<Row> rows, List<Missing> missing, Growth growth, boolean openEnded,
         boolean paused) {
+    /** Le collezioni ricevute, copiate: il record non cambia con chi le ha passate (DECISIONI 2026-11-13 (17)). */
+    public SchedulePlanView {
+        missing = missing == null ? null : java.util.Collections.unmodifiableList(new java.util.ArrayList<>(missing));
+        rows = rows == null ? null : java.util.Collections.unmodifiableList(new java.util.ArrayList<>(rows));
+    }
 
     /**
      * Il carico di questa settimana sulla prima (DA-FARE §37 L3), per la riga della carta: «+14% sul carico della prima.

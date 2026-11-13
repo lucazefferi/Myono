@@ -16,6 +16,11 @@ import java.util.List;
  */
 public record DietMealTyped(String at, String name, List<String> foods, List<String> amounts,
         String alternative) implements java.io.Serializable {
+    /** Le collezioni ricevute, copiate: il record non cambia con chi le ha passate (DECISIONI 2026-11-13 (17)). */
+    public DietMealTyped {
+        amounts = amounts == null ? null : java.util.Collections.unmodifiableList(new java.util.ArrayList<>(amounts));
+        foods = foods == null ? null : java.util.Collections.unmodifiableList(new java.util.ArrayList<>(foods));
+    }
 
     /** Quello che è arrivato, tagliato. */
     public static DietMealTyped of(String at, String name, List<String> foods, List<String> amounts,

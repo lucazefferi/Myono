@@ -56,6 +56,10 @@ public class ExerciseLookup {
      * @param sayFirst la frase da dire prima, per i simili; null altrimenti
      */
     public record Found(Match match, List<String> names, String sayFirst) {
+        /** Le collezioni ricevute, copiate: il record non cambia con chi le ha passate (DECISIONI 2026-11-13 (17)). */
+        public Found {
+            names = names == null ? null : java.util.Collections.unmodifiableList(new java.util.ArrayList<>(names));
+        }
     }
 
     /** I simili: tre bastano a riconoscere quello giusto, di più è un elenco. */

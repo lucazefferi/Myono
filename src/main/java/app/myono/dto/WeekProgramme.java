@@ -15,6 +15,10 @@ import java.util.List;
  * calcola con un arrotondamento diverso.
  */
 public record WeekProgramme(CycleWeek week, BigDecimal totalKm, List<PlannedDay> days) {
+    /** Le collezioni ricevute, copiate: il record non cambia con chi le ha passate (DECISIONI 2026-11-13 (17)). */
+    public WeekProgramme {
+        days = days == null ? null : java.util.Collections.unmodifiableList(new java.util.ArrayList<>(days));
+    }
 
     /** Quante giornate hanno qualcosa dentro. Il resto è riposo, e il riposo si scrive. */
     public long sessions() {

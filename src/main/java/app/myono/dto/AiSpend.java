@@ -19,6 +19,10 @@ import java.util.List;
  */
 public record AiSpend(String model, Spent mine, Spent all, LocalDate pricesOf, BigDecimal usdPerEur,
         List<String> unpriced) {
+    /** Le collezioni ricevute, copiate: il record non cambia con chi le ha passate (DECISIONI 2026-11-13 (17)). */
+    public AiSpend {
+        unpriced = unpriced == null ? null : java.util.Collections.unmodifiableList(new java.util.ArrayList<>(unpriced));
+    }
 
     /** Oggi, dalla mezzanotte dell'atleta, e il mese, dal primo del mese. */
     public record Spent(Figure today, Figure month) {

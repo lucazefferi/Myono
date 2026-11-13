@@ -218,6 +218,11 @@ public class CoachNudges {
      * di cui il bottone «Scrivi il risultato» apre il foglio (06/11), o null.
      */
     public record Nudge(Kind kind, String subject, String key, List<Object> args, List<AppSection> links, UUID result) {
+        /** Le collezioni ricevute, copiate: il record non cambia con chi le ha passate (DECISIONI 2026-11-13 (17)). */
+        public Nudge {
+            args = args == null ? null : java.util.Collections.unmodifiableList(new java.util.ArrayList<>(args));
+            links = links == null ? null : java.util.Collections.unmodifiableList(new java.util.ArrayList<>(links));
+        }
 
         /** Senza un test sotto. */
         public Nudge(Kind kind, String subject, String key, List<Object> args, List<AppSection> links) {
@@ -254,6 +259,11 @@ public class CoachNudges {
             liftsRead = liftsRead == null ? Map.of() : Map.copyOf(liftsRead);
             home = home == null ? Home.NONE : home;
             calledOff = calledOff == null ? List.of() : List.copyOf(calledOff);
+            announcements = announcements == null ? null : java.util.Collections.unmodifiableList(new java.util.ArrayList<>(announcements));
+            missedTests = missedTests == null ? null : java.util.Collections.unmodifiableList(new java.util.ArrayList<>(missedTests));
+            tests = tests == null ? null : java.util.Collections.unmodifiableList(new java.util.ArrayList<>(tests));
+            today = today == null ? null : java.util.Collections.unmodifiableList(new java.util.ArrayList<>(today));
+            tomorrow = tomorrow == null ? null : java.util.Collections.unmodifiableList(new java.util.ArrayList<>(tomorrow));
         }
 
         /** Senza test annullati (le prove di prima del 10/11). */

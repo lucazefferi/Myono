@@ -106,6 +106,10 @@ public class LabService {
      */
     public record Sheet(String name, String takenOn, String lab, List<Row> rows, int read, UUID reportId)
             implements java.io.Serializable {
+        /** Le collezioni ricevute, copiate: il record non cambia con chi le ha passate (DECISIONI 2026-11-13 (17)). */
+        public Sheet {
+            rows = rows == null ? null : java.util.Collections.unmodifiableList(new java.util.ArrayList<>(rows));
+        }
 
         /** Quante righe al più nel foglio scritto a mano: quante ne tiene un referto. */
         public static final int MOST_ROWS = MAX_VALUES;
@@ -155,10 +159,18 @@ public class LabService {
 
     /** Un gruppo della pagina di un referto: il suo nome e i valori dei suoi esami. */
     public record Group(LabAnalyte.Category category, List<LabReading> readings) {
+        /** Le collezioni ricevute, copiate: il record non cambia con chi le ha passate (DECISIONI 2026-11-13 (17)). */
+        public Group {
+            readings = readings == null ? null : java.util.Collections.unmodifiableList(new java.util.ArrayList<>(readings));
+        }
     }
 
     /** La pagina «Le tue analisi»: le voci e il consenso. */
     public record Overview(List<LabReportRow> reports, Optional<LabRepository.Consent> consent) {
+        /** Le collezioni ricevute, copiate: il record non cambia con chi le ha passate (DECISIONI 2026-11-13 (17)). */
+        public Overview {
+            reports = reports == null ? null : java.util.Collections.unmodifiableList(new java.util.ArrayList<>(reports));
+        }
 
         public boolean isEmpty() {
             return reports.isEmpty();
@@ -184,6 +196,10 @@ public class LabService {
 
     /** La pagina di un referto: la sua testata e i suoi valori per gruppo. */
     public record Report(LabReportRow head, List<Group> groups) {
+        /** Le collezioni ricevute, copiate: il record non cambia con chi le ha passate (DECISIONI 2026-11-13 (17)). */
+        public Report {
+            groups = groups == null ? null : java.util.Collections.unmodifiableList(new java.util.ArrayList<>(groups));
+        }
 
         /**
          * Il valore che la voce ha già per questo esame, o nullo: il foglio di «+ Integra referto» dice sulla riga quale

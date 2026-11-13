@@ -17,6 +17,10 @@ import app.myono.model.SportType;
  * @param all    quanti allenamenti in tutto
  */
 public record HistoryFilter(List<Chip> chips, SportType chosen, long all) {
+    /** Le collezioni ricevute, copiate: il record non cambia con chi le ha passate (DECISIONI 2026-11-13 (17)). */
+    public HistoryFilter {
+        chips = chips == null ? null : java.util.Collections.unmodifiableList(new java.util.ArrayList<>(chips));
+    }
 
     /** Una pastiglia: la disciplina e quanti allenamenti ha. */
     public record Chip(SportType sport, long count) {

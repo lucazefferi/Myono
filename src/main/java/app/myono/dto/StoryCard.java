@@ -23,6 +23,10 @@ import java.util.List;
  * under the figures is now the name the athlete writes in the sheet.
  */
 public record StoryCard(List<Stat> stats, boolean personalBest) {
+    /** Le collezioni ricevute, copiate: il record non cambia con chi le ha passate (DECISIONI 2026-11-13 (17)). */
+    public StoryCard {
+        stats = stats == null ? null : java.util.Collections.unmodifiableList(new java.util.ArrayList<>(stats));
+    }
 
     /** One column: the small word above, the big figure below. */
     public record Stat(String label, String value) {

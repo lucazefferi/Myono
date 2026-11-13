@@ -28,6 +28,10 @@ import app.myono.model.TrainingPlanBlockSet;
  * @param print l'impronta della scheda: sedici cifre esadecimali dei passi
  */
 public record RunSteps(List<Step> steps, String print) {
+    /** Le collezioni ricevute, copiate: il record non cambia con chi le ha passate (DECISIONI 2026-11-13 (17)). */
+    public RunSteps {
+        steps = steps == null ? null : java.util.Collections.unmodifiableList(new java.util.ArrayList<>(steps));
+    }
 
     /**
      * Il massimo dei passi che la pagina dal vivo prende: duecento serie sono piu' di qualunque seduta di corsa, e tengono il

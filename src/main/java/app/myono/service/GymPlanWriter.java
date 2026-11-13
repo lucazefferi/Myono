@@ -544,6 +544,10 @@ public class GymPlanWriter {
      *                  quello fisso e non quello scritto per l'atleta
      */
     public record Draft(List<Day> days, String errorKey, String noticeKey) {
+        /** Le collezioni ricevute, copiate: il record non cambia con chi le ha passate (DECISIONI 2026-11-13 (17)). */
+        public Draft {
+            days = days == null ? null : java.util.Collections.unmodifiableList(new java.util.ArrayList<>(days));
+        }
 
         /** Una proposta senza niente da dire sopra: quella del modello, o un errore. */
         public Draft(List<Day> days, String errorKey) {

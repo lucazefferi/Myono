@@ -21,6 +21,11 @@ public record WorkoutSessionView(UUID id, String planName,
         Instant startedAt, Instant finishedAt, String notes, String aiSummary,
         List<WorkoutExerciseLogView> exercises, Integer statedMinutes, app.myono.model.SportType sport,
         List<WorkoutBlockLogView> blocks, LiveTotals live, boolean lighter) {
+    /** Le collezioni ricevute, copiate: il record non cambia con chi le ha passate (DECISIONI 2026-11-13 (17)). */
+    public WorkoutSessionView {
+        blocks = blocks == null ? null : java.util.Collections.unmodifiableList(new java.util.ArrayList<>(blocks));
+        exercises = exercises == null ? null : java.util.Collections.unmodifiableList(new java.util.ArrayList<>(exercises));
+    }
 
     /** Una seduta come tutte, senza lo scarico: le viste costruite prima del 03/11, nelle prove. */
     public WorkoutSessionView(UUID id, String planName, Instant startedAt, Instant finishedAt, String notes,
