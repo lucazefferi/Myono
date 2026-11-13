@@ -16,9 +16,9 @@ updates:
       interval: weekly
     open-pull-requests-limit: 5
     ignore:
-      # The security pins stay on the line Spring Boot 3.5 was built with: a fix arrives as a
-      # patch of that line, and a new line (Tomcat 11, Jackson 2.22, Logback 1.6) belongs to the
-      # Boot 4 migration (scan S-093), not to a weekly pull request.
+      # A new minor or major line of these libraries comes with a Spring Boot parent, not with a weekly
+      # pull request: the parent is what is tested together (since 18/10 Boot 4.1; scan S-093). A patch
+      # still arrives here.
       - dependency-name: "org.apache.tomcat.embed:tomcat-embed-core"
         update-types: ["version-update:semver-major", "version-update:semver-minor"]
       - dependency-name: "com.fasterxml.jackson:jackson-bom"

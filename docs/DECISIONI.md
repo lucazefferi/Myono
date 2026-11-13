@@ -47516,7 +47516,9 @@ quello che riceve, il blocco del foglio sotto `data-style`), `NoGlowTest` (Galas
 
 Trovato il 13/11 preparando la CI come quella di Fedelix (Luca: *«Copia il file anche nel nostro repo, ovviamente
 cambiando i dovuti riferimenti»*). Il workflow di Fedelix fa passare l'immagine da Trivy, e la prima corsa qui, sul jar e
-sull'immagine di base che vanno in produzione, ha trovato quello che nessuna prova poteva vedere:
+sull'immagine di base che vanno in produzione, ha trovato quello che nessuna prova vedeva, e che Dependabot avrebbe
+dovuto proporre e non ha proposto: la sua sola pull request per l'immagine di base (#69) l'ha chiusa lui stesso il 19/10
+(«up-to-date now»), e in sette settimane non ne è arrivata un'altra, mentre l'etichetta si spostava:
 
 - **nel jar, quattro CVE critiche in Tomcat 11.0.24**: fra le altre un aggiramento dell'autenticazione e uno dei vincoli
   di sicurezza; e **cinque alte in Jackson 3.1.5**. Tutte con la correzione già pubblicata;
@@ -47524,18 +47526,25 @@ sull'immagine di base che vanno in produzione, ha trovato quello che nessuna pro
   in apt, brotli e openssl.
 
 **Cosa cambia.** Il parent passa da Spring Boot 4.1.1 a **4.1.2**, la versione di Fedelix, che porta Tomcat 11.0.27 e
-Jackson 3.1.7; il `Dockerfile` prende il digest dell'immagine del 11/11. Riletti con Trivy 0.76.2 (la versione fissata
+Jackson 3.1.7; con loro salgono anche Hibernate (da 7.4.5 a 7.4.13: è lui che valida lo schema all'avvio), Spring
+Framework 7.0.10, Spring Security 7.1.2, Spring Data 2026.0.2 e il driver PostgreSQL 42.7.14, mentre Flyway, Thymeleaf,
+Logback e Log4j restano uguali. Il `Dockerfile` prende il digest dell'immagine dell'11/11, e con lei **cambia la Java
+che gira in produzione**: da 21.0.12 a 21.0.13, l'aggiornamento di ottobre. Riletti con Trivy 0.76.2 (la versione fissata
 da Fedelix), alla soglia che blocca la sua CI - alte e critiche, solo quelle con una correzione: **zero**, sul jar e
 sull'immagine.
 
 **Deliberatamente non fatto.**
-- **Una prova Java sulla versione di Tomcat**: sarebbe un doppione di Trivy, che la CI copiata da Fedelix fa girare su
-  ogni pull request, e che a differenza di una prova scritta oggi vede anche le CVE di domani.
+- **Una prova Java sulla versione di Tomcat**: sarebbe un doppione di Trivy, che la CI copiata da Fedelix farà girare
+  su ogni pull request (voce (3), la pull request che segue questa), e che a differenza di una prova scritta oggi vede
+  anche le CVE di domani. Fino ad allora la guardia è la lettura di oggi.
 - **L'immagine della fase di build** (`maven:3.9-eclipse-temurin-21`) resta: non va in produzione, e Trivy guarda
   l'immagine che gira.
-- **Il pin di Jackson 2 (2.21.7)** resta, anche se la 4.1.2 porta la stessa: fa da pavimento, perché un parent dopo non
-  la riporti sotto.
+- **Il pin di Jackson 2 (2.21.7) se ne va**, e il blocco dei pin di sicurezza resta vuoto: la 4.1.2 porta la stessa
+  versione, e un pin uguale al valore del parent non è un pavimento ma un numero fisso, che il parent dopo non
+  potrebbe alzare (lo ha notato la revisione). Le versioni risolte sono identiche prima e dopo.
 
 **Prova.** La suite intera verde su 4.1.2 (le prove d'integrazione comprese, sulla TimescaleDB vera) e Trivy a zero, letto
 qui sul jar costruito e sull'immagine di base; il `docker build` completo non si è potuto fare qui (Maven dentro la
-build non raggiunge Central da questo ambiente), lo fa Railway al deploy.
+build non raggiunge Central da questo ambiente), lo fa Railway al deploy. La revisione indipendente ha avviato il jar
+nell'immagine nuova con l'`ENTRYPOINT` vero e il profilo `prod`: Java 21.0.13, Tomcat 11.0.27, fermo solo all'indirizzo
+del database che lì non c'è; e ha confrontato i valori di default del connettore di Tomcat fra le due versioni: uguali.
