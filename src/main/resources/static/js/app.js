@@ -11239,6 +11239,44 @@ document.addEventListener('toggle', function (event) {
       m.drawImage(sorgente, 0, 0, punti, punti);
     });
     m.globalAlpha = 1;
+    // MOCK eclisse (13/11, non per main finche' Luca non sceglie): A corona tutto intorno, B falce con la luce da un lato.
+    var eclisse = window.myonoEclisse || null;
+    var spostaX = 0, spostaY = 0;
+    if (eclisse) {
+      if (eclisse === 'B') { spostaX = -0.07 * r; spostaY = -0.07 * r; }
+      var corona = document.createElement('canvas');
+      corona.width = corona.height = punti;
+      var cc = corona.getContext('2d', { willReadFrequently: true });
+      arco(cc, centro, centro, r, 1, da, a, 3 * k, null, 2);
+      var cd = cc.getImageData(0, 0, punti, punti);
+      sfoca(cd.data, punti, punti, 11);
+      cc.putImageData(cd, 0, 0);
+      m.globalAlpha = 0.9;
+      m.drawImage(corona, 0, 0, punti, punti);
+      m.globalAlpha = 1;
+      if (eclisse === 'B') {
+        // La luce viene da dietro, in basso a destra: di la' la corona e' piena, in alto a sinistra quasi spenta.
+        m.save();
+        m.globalCompositeOperation = 'destination-in';
+        var lato2 = m.createLinearGradient(centro - r, centro - r, centro + r, centro + r);
+        lato2.addColorStop(0, 'rgba(0,0,0,0.25)');
+        lato2.addColorStop(1, '#000');
+        m.fillStyle = lato2;
+        m.fillRect(-1e4, -1e4, 2e4, 2e4);
+        m.restore();
+      }
+      // Il pianeta copre la luce: dentro l'anello non passa niente.
+      m.save();
+      m.globalCompositeOperation = 'destination-out';
+      var buio = m.createRadialGradient(centro + spostaX, centro + spostaY, 0, centro + spostaX, centro + spostaY, r - 1.5 * k);
+      buio.addColorStop(0.9, '#000');
+      buio.addColorStop(1, 'rgba(0,0,0,0)');
+      m.fillStyle = buio;
+      m.beginPath();
+      m.arc(centro + spostaX, centro + spostaY, r - 1.5 * k, 0, 2 * Math.PI);
+      m.fill();
+      m.restore();
+    }
     m.setTransform(1, 0, 0, 1, 0, 0);
     var bordo = riquadro(anello);
     if (bordo) {
@@ -11248,6 +11286,18 @@ document.addEventListener('toggle', function (event) {
       var y = function (v) { return mezzo + (((v - g.top) * su + lato * FUORI) * dpr - mezzo) / BATTITO; };
       sfuma(m, x(b.left), y(b.top), x(b.right), y(b.bottom), 10 * dpr);
     }
+    if (eclisse) {
+      // Il pianeta: un disco scuro, con un filo di luce riflessa appena dentro il bordo.
+      var disco = c.createRadialGradient(centro + spostaX, centro + spostaY, 0, centro + spostaX, centro + spostaY, r);
+      disco.addColorStop(0, 'rgba(3,4,12,0.92)');
+      disco.addColorStop(0.86, 'rgba(5,7,18,0.88)');
+      disco.addColorStop(0.97, 'rgba(' + a.join(',') + ',0.22)');
+      disco.addColorStop(1, 'rgba(' + a.join(',') + ',0)');
+      c.fillStyle = disco;
+      c.beginPath();
+      c.arc(centro + spostaX, centro + spostaY, r, 0, 2 * Math.PI);
+      c.fill();
+    }
     c.save();
     c.setTransform(1, 0, 0, 1, 0, 0);
     c.drawImage(alone, 0, 0);
@@ -11255,6 +11305,36 @@ document.addEventListener('toggle', function (event) {
     // Il filo, e dentro il filo bianco dove la luce e' piena (da 2,4 e 0,9 a 4 e 1,4 il 13/11, poi il filo a FILO).
     arco(c, centro, centro, r, valore, da, a, FILO * k);
     arco(c, centro, centro, r, valore, da, a, 1.4 * k, [255, 255, 255]);
+    if (eclisse) {
+      // L'anello di diamante: il punto dove la luce scappa dal bordo del pianeta.
+      var dove = eclisse === 'B' ? Math.PI / 4 : -Math.PI / 2 + valore * 2 * Math.PI * 0.82;
+      var px = centro + r * Math.cos(dove), py = centro + r * Math.sin(dove);
+      var gemma = c.createRadialGradient(px, py, 0, px, py, 14 * k);
+      gemma.addColorStop(0, 'rgba(255,255,255,1)');
+      gemma.addColorStop(0.25, 'rgba(' + a.join(',') + ',0.75)');
+      gemma.addColorStop(1, 'rgba(' + a.join(',') + ',0)');
+      c.save();
+      c.globalCompositeOperation = 'lighter';
+      c.fillStyle = gemma;
+      c.beginPath();
+      c.arc(px, py, 14 * k, 0, 2 * Math.PI);
+      c.fill();
+      // Il riflesso: due raggi sottili che attraversano il punto.
+      [[1, 0, 26], [0, 1, 14]].forEach(function (raggio) {
+        var lungo = raggio[2] * k;
+        var g2 = c.createLinearGradient(px - raggio[0] * lungo, py - raggio[1] * lungo, px + raggio[0] * lungo, py + raggio[1] * lungo);
+        g2.addColorStop(0, 'rgba(255,255,255,0)');
+        g2.addColorStop(0.5, 'rgba(255,255,255,0.8)');
+        g2.addColorStop(1, 'rgba(255,255,255,0)');
+        c.strokeStyle = g2;
+        c.lineWidth = 1.2 * k;
+        c.beginPath();
+        c.moveTo(px - raggio[0] * lungo, py - raggio[1] * lungo);
+        c.lineTo(px + raggio[0] * lungo, py + raggio[1] * lungo);
+        c.stroke();
+      });
+      c.restore();
+    }
 
     anello.insertBefore(tela, anello.firstChild);
     // Ridisegnata dal selettore, la tela si accende subito, senza rifare il disegno dell'arco (app.css, is-relit).
