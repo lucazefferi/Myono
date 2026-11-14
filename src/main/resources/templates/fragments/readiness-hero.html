@@ -143,20 +143,24 @@
             <p class="gauge-caption" th:text="#{dashboard.readiness.label}">Condition</p>
 
             <!--/*
-              The state label and its "?" are the summary, exactly like the section
-              headings elsewhere. They were a flex row with the <details> as one item,
-              which sized the element to the width of the "?" - so the explanation
-              inside it had 20px to lay out in and spilled off both edges of the
-              screen when opened. As a summary, the <details> is a full-width block
-              and its body simply cannot overflow.
+              La parola dello stato, e la fascia su di lei (14/11): il foglio di stile ne fa il colore del puntino davanti,
+              fisso per fascia - verde, blu, giallo, arancio, rosso man mano che scende (Luca). Fino al 14/11 la parola e il
+              «?» erano il summary; dal 14/11 il «?» sta nell'angolo della tessera, ed e' lui il summary (sotto).
+            */-->
+            <p class="gauge-state" th:classappend="'is-' + ${summary.readinessLabel()}"
+               th:text="#{'dashboard.readiness.' + ${summary.readinessLabel()}}">Ready</p>
+
+            <!--/*
+              Il «?» nell'angolo in alto a destra, come nelle tessere accanto (14/11, mock A): il summary intero sta
+              nell'angolo, 44 per 44, come il «?» delle testate (`.page-top-explain`). Con il solo segno spostato
+              nell'angolo e il summary rimasto sotto la parola, il dito vero di Chromium mandava il click alla tessera e il
+              fumetto non si apriva (provato col tocco via CDP, 14/11). Il <details> resta un blocco largo quanto la
+              tessera, cosi' senza script la spiegazione si apre nel flusso e non deborda.
             */-->
             <details class="explain readiness-state">
                 <summary>
-                    <!--/* La fascia sulla parola (14/11): il foglio di stile ne fa il colore del puntino davanti, fisso per
-                         fascia - verde, blu, giallo, arancio, rosso man mano che scende (Luca). */-->
-                    <span class="gauge-state" th:classappend="'is-' + ${summary.readinessLabel()}"
-                          th:text="#{'dashboard.readiness.' + ${summary.readinessLabel()}}">Ready</span>
                     <span class="explain-mark" aria-hidden="true">?</span>
+                    <span class="sr-only" th:text="#{dashboard.readiness.label}">Physical condition</span>
                 </summary>
                 <!--/* E da cosa e' fatta oggi (29/10, la condizione completa), per prima: cosa pesa, e cosa manca invece di nasconderlo.
                      Dal 02/11 a parole, senza i punti, le soglie e le fasce (Luca: «segreti industriali»).
@@ -499,7 +503,7 @@
                             </linearGradient>
                             <!--/* L'alone di Galassia (14/11, Luca: «calorie spesso come condizione di ora, con alone»): gli
                                  archi sfocati nei loro colori sotto gli archi stessi. Lo usa solo il foglio di Galassia, e
-                                 solo a disegno finito (app.css, «L'anello delle calorie»). */-->
+                                 solo a disegno finito (app.css, «L'anello delle calorie, sottile e acceso»). */-->
                             <filter id="kcalAlone" x="-40%" y="-40%" width="180%" height="180%">
                                 <feGaussianBlur in="SourceGraphic" stdDeviation="2.2" result="largo"/>
                                 <feGaussianBlur in="SourceGraphic" stdDeviation="0.8" result="stretto"/>
@@ -519,6 +523,9 @@
                         <mask id="kcalReveal" maskUnits="userSpaceOnUse" x="-2" y="-2" width="40" height="40">
                             <circle class="kcal-reveal" cx="18" cy="18" r="15"/>
                         </mask>
+                        <!--/* L'alone di Galassia sta su un gruppo fuori dalla maschera: dentro, la maschera lo tagliava a 4 unita' dal
+                             filo, un bordo netto sul fondo (revisione del 14/11). */-->
+                        <g class="kcal-ring-glow">
                         <g class="kcal-ring-arcs" mask="url(#kcalReveal)">
                             <circle class="kcal-ring-basal" cx="18" cy="18" r="15"/>
                             <circle class="kcal-ring-active" cx="18" cy="18" r="15" th:if="${energy.activeIsWhole()}"/>
@@ -528,6 +535,7 @@
                                   th:attr="d=${energy.blendStart().path()}"/>
                             <path class="kcal-ring-blend" stroke="url(#kcalBlendEnd)" th:if="${energy.blendEnd() != null}"
                                   th:attr="d=${energy.blendEnd().path()}"/>
+                        </g>
                         </g>
                         <text class="kcal-ring-total" data-countup x="18" y="21" text-anchor="middle"
                               th:text="${energy.totalKcal()}">353</text>
