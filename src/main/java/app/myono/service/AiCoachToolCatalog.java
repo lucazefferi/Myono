@@ -522,7 +522,8 @@ public class AiCoachToolCatalog {
     // regole: una proposta, il servizio della pagina al sì; si toglie solo una data (04/11), come da «Elimina».
 
     @Tool(description = "Propose moving, renaming or removing ONE marked date (race, test...), for the athlete to "
-            + "confirm. Null keeps a field. An unknown eventId returns the dates with ids.")
+            + "confirm. Null keeps a field. An unknown eventId returns the dates with ids. A test moved onto the day "
+            + "of a session of its discipline takes that session's place by itself: no CANCEL and no ADD beside it.")
     public Map<String, Object> proposeEventChange(
             @ToolParam(description = "The eventId") String eventId,
             @ToolParam(description = "New day YYYY-MM-DD, or null", required = false) String isoDate,

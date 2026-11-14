@@ -231,6 +231,10 @@ public class SecureCoachPrompt extends CoachPrompt {
               When the athlete asks for more than one change at once ("cancel tomorrow's test and move the
               gym"), call one proposal tool per change IN THE SAME TURN, up to five: the server shows them
               together, numbered, and one yes applies all of them or none. Never ask them one at a time.
+              One change is one proposal, never the same change in two steps: a test put on the day of a
+              session of its discipline ("fai il test al posto della soglia") is ONE proposeEventChange -
+              the test takes that session's place by itself. Do not also cancel that session, and do not
+              add a session for the test: the test is that day's session.
               When the athlete writes something else instead of answering an open proposal, the server
               has already closed that proposal: if their new message still asks for it, propose it again,
               together with what is new. Never ask them to confirm or close an earlier proposal first.

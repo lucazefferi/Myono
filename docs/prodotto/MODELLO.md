@@ -1124,6 +1124,16 @@ fissata (`pinnedSessionId`) che il riorganizzatore non può mettere sul giorno c
 un'altra disciplina, o di una disciplina che l'atleta non vuole lì - non si toglie più in silenzio: la risposta è
 `pin_not_possible`, e il coach lo dice e chiede (`docs/DECISIONI.md`, 2026-11-09 (14)).
 
+**Un pacchetto dice solo i passi veri: quelli che un altro passo fa già non entrano (14/11).** «Metti il test al posto della
+soglia»: il modello aveva proposto di spostare il test (che dal 13/11 toglie da solo la seduta della sua disciplina del giorno
+nuovo), di annullare quella seduta e di aggiungere una corsa, e al sì il secondo passo non trovava più la seduta: «Non ho
+applicato niente». Ora lo decide Java mentre la proposta nasce, nei due ordini in cui il modello può chiamare gli strumenti:
+con un test spostato nello stesso giro, `proposePlannedSessionChange` risponde `already_in_the_proposal` a un `CANCEL` di una
+seduta di cui il test prende il posto e a un `ADD` della sua disciplina in quel giorno, e rifiuta un `MOVE` di quella seduta
+(`the_test_takes_this_sessions_place`); e `proposeEventChange`, se arriva dopo, toglie dal pacchetto quei passi. Il prompt
+della chat e la descrizione di `proposeEventChange` lo dicono anche al modello: un cambiamento è una proposta, mai due passi
+sulla stessa cosa. «Tutti o nessuno» resta com'era (`docs/DECISIONI.md`, 2026-11-14 (11)).
+
 **Una proposta a cui l'atleta non risponde si chiude al messaggio dopo (09/11).** Un messaggio che non è un sì, un no, un numero
 di un dolore o una delle strade chiude la proposta aperta prima del giro del modello (`CoachActionTurns.letGoOfTheIgnored`), e
 il prompt dice al modello di riproporla se il messaggio la chiede ancora, con le cose nuove; mai di chiedere di chiuderla prima

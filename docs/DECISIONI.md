@@ -200,6 +200,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-11-13 (8) — I riquadri della Home leggono la scheda di oggi e di domani come la chat (DA-FARE §58); il §56 è chiuso
 - 2026-11-13 (22) — Il giorno di un test il modello vede il test, come la Home; e un test aperto dal calendario del mese torna al calendario
 - 2026-11-13 (23) — Un test spostato sul giorno di una seduta della sua disciplina ne prende il posto; e sotto ogni «sì» della chat la settimana e «Riorganizza»
+- 2026-11-14 (11) — Il test spostato al posto di una seduta è un passo solo: i passi che fa già lui escono dalla proposta, e il «Sì» la applica
 
 ### Allenamenti, schede, programmi, calendario e percorso dell'atleta
 
@@ -49414,3 +49415,64 @@ stesso giorno («Motocross» e «Vela») chiudeva la prima seduta invece della s
 
 **Cosa non si fa.** Niente si recupera dal server: i tentativi falliti non hanno scritto niente, e l'allenamento è solo sul
 telefono finché non si salva.
+
+## 2026-11-14 (11) — Il test spostato al posto di una seduta è un passo solo: i passi che fa già lui escono dalla proposta, e il «Sì» la applica
+
+Luca, 14/11 sera, in chat. *«Nulla il test di corsa di oggi»*, poi *«Inseriscilo settimana prossima al posto di una seduta di
+corsa»*, e alla domanda su quale: *«La soglia»*. Il coach ha chiesto «Confermi?» su tre passi:
+
+1. spostare il «Test dei 5 km» da sabato 14 a lunedì 16 - *«Il test prende il posto della seduta di corsa di 16 novembre
+   2026, che si toglie dal calendario»*;
+2. annullare la corsa da 10,5 km di lunedì 16 (segnata come saltata);
+3. aggiungere una corsa da 5 km lunedì 16.
+
+Al *«Sì»*: *«Non ho applicato niente: questa non si può più fare, e le altre le ho lasciate com'erano. Annullare Corsa 10.5 km
+di lunedì 16/11»*. Luca: *«È così difficile?»*. Voleva una cosa sola: il test dei 5 km lunedì al posto della soglia.
+
+**Cosa non andava.** I tre passi erano la stessa richiesta scritta tre volte, e il primo bastava. Dal 13/11 (23) un test
+spostato sul giorno di una seduta della sua disciplina la toglie (`AthleteEventService.takeTheDay`). Al «Sì» i passi si
+applicano nell'ordine in cui sono nati (`CoachOperations.applyTogether`): il primo spostava il test e toglieva la soglia, il
+secondo cercava la soglia per segnarla saltata e non la trovava più (`session_no_longer_available`), e con «tutti o nessuno»
+tornava indietro anche il primo. Il «tutti o nessuno» ha fatto il suo lavoro; sbagliata era la proposta, che il server ha
+accettato e mostrato così: ogni strumento controllava il suo passo sul calendario di adesso, e nessuno guardava cosa avevano
+già chiesto gli altri passi dello stesso giro. Il terzo passo, se fosse arrivato, avrebbe messo una corsa da 5 km accanto al
+test, nascosta dietro alla sua carta. Riprodotto sul database vero con gli strumenti chiamati come li ha chiamati il modello:
+la risposta era quella che ha letto Luca.
+
+**Cosa si fa.**
+- **Una proposta dice solo i passi veri, e lo decide Java mentre nasce.** Un passo che annulla una seduta di cui un test
+  spostato nello stesso giro prende il posto, o che aggiunge quel giorno una seduta della disciplina del test, non entra nel
+  pacchetto: lo strumento risponde al modello `already_in_the_proposal`, con il riepilogo che l'atleta vedrà
+  (`CoachOperations.proposePlannedSessionChange`, che legge i test spostati dal giro con
+  `CoachGestures.testsMovedThisTurn`).
+- **Nei due ordini.** Il modello non promette un ordine: se annulla e aggiunge prima, e sposta il test dopo, è lo
+  spostamento del test a far uscire dal pacchetto i passi che rende superflui (`CoachGestures.madeNeedless`,
+  `CoachPendingActions.propose` con le parti superate). Un pacchetto rimasto con un passo solo è una proposta sola, senza
+  numeri. Le altre cose chieste insieme - la palestra di quel giorno annullata - restano.
+- **Il riepilogo dice una seduta tolta solo se si toglie.** Una seduta che lo stesso giro ha già chiesto di spostare su un
+  altro giorno non è contata fra quelle di cui il test prende il posto: al «Sì» non è più lì.
+- **Spostare dopo una seduta che il test toglie è rifiutato, con il perché** (`the_test_takes_this_sessions_place`): al «Sì»
+  il test l'avrebbe già tolta, e la mossa avrebbe fermato tutto come il passo 2 di Luca.
+- **Al modello è detto anche a parole**: nel prompt della chat (`SecureCoachPrompt`) e nella descrizione di
+  `proposeEventChange`, «un cambiamento è una proposta»: un test al posto di una seduta è un solo `proposeEventChange`,
+  senza annullare la seduta e senza aggiungerne una per il test. La regola che regge è quella di Java: il prompt da solo è
+  quello che c'era il 14/11.
+- `CoachOperations.cancelledThisTurn` legge le parti del giro dallo stesso punto (`CoachPendingActions.unsaidParts`).
+
+**Cosa non si fa.**
+- **«Tutti o nessuno» non si tocca.** Un passo che al «Sì» non si può più fare ferma ancora tutto il pacchetto e viene
+  nominato: è la garanzia contro una proposta scaduta davvero (una seduta cambiata altrove fra la domanda e il sì). Rendere
+  il secondo passo tollerante («la seduta non c'è più, va bene lo stesso») avrebbe fatto passare anche quei casi.
+- **Nessuno strumento nuovo «metti il test al posto di»**: lo spostamento della data lo fa già, e lo dice nel riepilogo.
+- **Solo i passi di `proposePlannedSessionChange` contro un test spostato.** Una seduta della stessa disciplina *spostata*
+  nello stesso giro sul giorno nuovo del test si applica e poi il test la toglie: non è stata chiesta e non è corretta qui.
+  Le altre sovrapposizioni possibili fra strumenti (una data tolta e poi rinominata, un piano chiuso e una sua seduta
+  cambiata) restano a «tutti o nessuno», che le rifiuta dicendo quale.
+- **Il test spostato resta senza una seduta sua quando la sua era già annullata** (il caso di Luca: la seduta di sabato è
+  saltata e resta sabato, storia): lunedì c'è la data «Test», con «Inizia il test» sulla carta, e nessuna riga in
+  `planned_sessions`. È com'era dal 13/11; se il test deve portarsi una seduta anche in questo caso lo decide Luca.
+- **Una proposta già detta non si ricompone**: l'atleta l'ha letta così. Le proposte a tre passi rimaste in attesa prima del
+  rilascio scadono come sempre, o cadono al primo messaggio.
+
+`ATestMovedOntoASessionIsOneStepIT` (i due ordini, sul database vero, con il «Sì»; vista rossa con la risposta di Luca prima
+della correzione), `TwoActionsTogetherTest` (le parti superate che escono dal pacchetto).

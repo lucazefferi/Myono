@@ -83,6 +83,40 @@ class TwoActionsTogetherTest {
         assertThat(again.pending().summary()).isEqualTo(TEST_OFF);
     }
 
+    /**
+     * 14/11, Luca: tre passi per «il test al posto della soglia», e al «Sì» niente applicato. Una proposta che fa già quello
+     * che un'altra chiedeva la fa uscire dal pacchetto mentre entra; rimasta sola, è una proposta sola, senza numeri.
+     */
+    @Test
+    @DisplayName("una proposta che ne rende superflua un'altra dello stesso giro le prende il posto, e da sola non ha numeri")
+    void aProposalThatCoversAnotherTakesItsPlace() {
+        aNewTurn();
+
+        pending.propose(athlete, conversationId, "SESSION_CHANGE", "{\"b\":2}", GYM_MOVED, turn);
+        CoachPendingActions.Proposed covering = pending.propose(athlete, conversationId, "EVENT_CHANGE", "{\"a\":1}",
+                TEST_OFF, turn.plusSeconds(2), part -> "SESSION_CHANGE".equals(part.type()));
+
+        assertThat(covering.stored()).isTrue();
+        assertThat(covering.pending().type()).isEqualTo("EVENT_CHANGE");
+        assertThat(covering.pending().summary()).isEqualTo(TEST_OFF);
+        assertThat(covering.pending().createdAt()).as("il momento resta quello della prima: è ancora il suo giro")
+                .isEqualTo(turn);
+    }
+
+    @Test
+    @DisplayName("le parti che la nuova non rende superflue restano, rinumerate")
+    void theOthersStayAndAreNumberedAgain() {
+        aNewTurn();
+
+        pending.propose(athlete, conversationId, "SESSION_CHANGE", "{\"b\":2}", GYM_MOVED, turn);
+        pending.propose(athlete, conversationId, "GOALS_UPDATE", "{\"c\":3}", "Cambiare gli obiettivi.", turn.plusSeconds(1));
+        CoachPendingActions.Proposed covering = pending.propose(athlete, conversationId, "EVENT_CHANGE", "{\"a\":1}",
+                TEST_OFF, turn.plusSeconds(2), part -> "SESSION_CHANGE".equals(part.type()));
+
+        assertThat(covering.pending().type()).isEqualTo(CoachPendingActions.TOGETHER);
+        assertThat(covering.pending().summary()).isEqualTo("1. Cambiare gli obiettivi.\n2. " + TEST_OFF);
+    }
+
     @Test
     @DisplayName("una proposta con risposte sue (il numero di un dolore) non entra in un pacchetto")
     void aQuestionWithItsOwnAnswersStaysAlone() {

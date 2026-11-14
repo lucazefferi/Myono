@@ -254,6 +254,14 @@ non è mai una proposta in attesa** (ha colonne sue sulla conversazione), perch�
 a qualunque altra domanda lo applicherebbe. Una regola nuova per la settimana è un costo in
 `WeekRearranger` con il perché accanto, non una frase nel prompt.
 
+**Un pacchetto dice solo i passi veri** (14/11, Luca: *«È così difficile?»*). Il modello aveva proposto di spostare il test sul
+giorno della soglia, di annullare la soglia e di aggiungere una corsa: il primo passo toglieva già la seduta
+(`AthleteEventService.takeTheDay`), al «Sì» il secondo non la trovava, e «tutti o nessuno» fermava tutto. Uno strumento di
+proposta che fa da solo una cosa che un altro strumento può chiedere guarda le parti dello stesso giro
+(`CoachPendingActions.unsaidParts`) e lo decide mentre la proposta nasce, nei due ordini: chi arriva dopo risponde
+`already_in_the_proposal`, chi arriva prima esce dal pacchetto (`propose` con le parti superate; `CoachGestures.madeNeedless`).
+Mai rendendo tollerante il passo al «Sì»: quel controllo è la garanzia contro una proposta scaduta.
+
 **Un dolore lo dice il modello, lo misura l'atleta, e le sedute le cambia Java** (05/10). `reportPain` prende solo
 dove (zona e lato, elenchi chiusi); il numero da 1 a 10 lo chiede il server con i bottoni, e la proposta la calcola
 `PainAdaptation` sui passi della settimana riorganizzata. Una regola nuova sul dolore è una costante lì, con la fonte
