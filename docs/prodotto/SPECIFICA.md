@@ -461,7 +461,7 @@ informativo senza vendor lock-in.
   >
   > **[v4.240] (2026-10-19)** **Il servizio esterno non porta più grafici**: è uscito dall'applicazione, e con lui la coda
   > che li scaricava e le due frasi che dicevano che i grafici stavano arrivando o che il servizio non li aveva. Le serie
-  > già scaricate restavano con il loro allenamento (**[v4.551]** fino al 13/11: ora se ne vanno con lui, tranne su un allenamento che resta perché visto anche da un'altra
+  > già scaricate restavano con il loro allenamento (**[v4.553]** fino al 13/11: ora se ne vanno con lui, tranne su un allenamento che resta perché visto anche da un'altra
   > fonte; nota a RF-19).
   > Senza grafici la carta dice una frase sola: arrivano da un file `.FIT` o
   > dagli screenshot dei grafici dell'orologio (`docs/DECISIONI.md`, 2026-10-19 (9)).
@@ -476,7 +476,7 @@ informativo senza vendor lock-in.
   > scorrendo teneva la sua etichetta (`docs/DECISIONI.md`, 2026-09-25 (20)).
 - **[v4.18] (2026-09-25) I lap**, come nella tabella di Garmin: Lap, Tempo (coi decimi quando la
   fonte li ha), Distanza, Passo medio, e il totale. Li ha segnati l'orologio - a mano o ogni
-  chilometro - e arrivano dal `.FIT` (**[v4.240]** fino al 19/10 anche dal servizio esterno collegato; **[v4.551]** quegli
+  chilometro - e arrivano dal `.FIT` (**[v4.240]** fino al 19/10 anche dal servizio esterno collegato; **[v4.553]** quegli
   allenamenti dal 13/11 non ci sono più). Senza lap la carta non c'è
   (`docs/DECISIONI.md`, 2026-09-25 (24)).
   > **[v4.19] (2026-09-25)** Arrivano anche dal telefono, Apple Salute e Health Connect, con l'app
@@ -3361,11 +3361,11 @@ informativo senza vendor lock-in.
   > `provider_events` e quella dell'iscrizione al webhook) e `activities.merged_external_id`. Gli allenamenti importati
   > prima restavano nello storico, con la loro targhetta. La strada per i dati di un orologio è il file `.FIT`, e il
   > telefono.
-  > **[v4.551] (2026-11-13)** Gli allenamenti importati dal servizio esterno non restano più: la versione del 13/11 li
+  > **[v4.553] (2026-11-13)** Gli allenamenti importati dal servizio esterno non restano più: la versione del 13/11 li
   > cancella all'avvio, con le loro fonti, i giri e i grafici. Uno che anche un'altra fonte aveva visto resta, ricostruito
   > da quella, con i grafici e i giri che aveva; uno in cui un `.FIT` o una seduta dell'app erano stati fusi prima del
   > 21/09 (V88) se ne va intero. Una seduta che chiudevano torna da fare. Nello storico la targhetta del servizio non c'è
-  > più (`docs/DECISIONI.md`, 2026-11-13 (26)).
+  > più (`docs/DECISIONI.md`, 2026-11-13 (27)).
 - Garmin: prevista, non implementata (vedi DECISIONS §2).
 - Apple HealthKit e Android Health Connect: pilota Capacitor che legge passi degli ultimi sette
   giorni e riepiloghi allenamento degli ultimi 30 **con un comando solo**, con sessione e CSRF,

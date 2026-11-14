@@ -2532,7 +2532,7 @@ both in §12.
 
 Il collegamento è uscito il 19/10 (DECISIONI 2026-10-19 (9); le sue tabelle le toglie V167, §6). **Dal 13/11 la versione
 cancella all'avvio gli allenamenti importati da quel servizio**, con le loro fonti, i giri e i grafici
-(DECISIONI 2026-11-13 (26)): uno che anche un'altra fonte aveva visto resta, ricostruito da quella e con i grafici che
+(DECISIONI 2026-11-13 (27)): uno che anche un'altra fonte aveva visto resta, ricostruito da quella e con i grafici che
 aveva; uno in cui un `.FIT` o una seduta dell'app erano stati fusi prima del 21/09 se ne va intero, e quel `.FIT` non si
 ricarica (l'app lo riconosce come già caricato). **Non si torna
 indietro**: prima del deploy si fa una copia del database (§4), l'unica strada per riavere quegli allenamenti. Lo fa
