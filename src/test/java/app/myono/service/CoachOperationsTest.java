@@ -1954,7 +1954,7 @@ class CoachOperationsTest {
     @Test
     @DisplayName("un allenamento detto in chat si scrive al sì; una durata che non ha scritto no")
     void aWorkoutToldInTheChatIsRecorded() {
-        when(manual.record(eq(athlete), any())).thenReturn(new ManualActivityService.Recorded(null, null));
+        when(manual.record(eq(athlete), any())).thenReturn(new ManualActivityService.Recorded(null, null, null));
 
         assertThat(gestures.proposeManualWorkout("RUNNING", "10", 3000, null, context("ho corso 10 km stamattina")))
                 .containsEntry("reason", "duration_not_in_their_message");

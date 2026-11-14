@@ -547,6 +547,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-11-13 (5) — «Non hai fatto questo allenamento» sotto «Oggi», prima delle carte, e un test segnato «non fatto» non chiede più il risultato
 - 2026-11-13 (25) — Via gli orari: un giorno è sì o no, lo dicono i giorni «no» del piano e un tocco in «Riorganizza» per quella settimana; «Stile di vita e orari» non c'è più
 - 2026-11-13 (26) — «Scegli i giorni in cui puoi allenarti»: il modulo del piano chiede i giorni sì, e i riposi sono quelli tolti
+- 2026-11-14 (4) — «Registra un allenamento» anche per ieri o fino a tre giorni fa: oggi è adesso, un giorno passato mezzogiorno, e la conferma dice la seduta segnata fatta
 
 ### Nutrizione, peso, check-up e salute
 
@@ -48928,3 +48929,50 @@ server prende sui due lati, il giorno che arriva al pasto, il rifiuto prima dell
 giorno dopo un rifiuto, il foglio di stile con e senza script e nei due stili alla cascata), `TheLastMealOfTheDayIT`
 (il pasto messo su ieri conta con l'ora in cui è stato scritto, tre giorni fa no). Viste rosse togliendo, una alla volta,
 la scrittura sul giorno, i due giorni del parere, i limiti, il rifiuto, il velo di Bento e l'apertura del foglio di stile.
+## 2026-11-14 (4) — «Registra un allenamento» anche per ieri o fino a tre giorni fa: oggi è adesso, un giorno passato mezzogiorno, e la conferma dice la seduta segnata fatta
+
+Un tester, il 14/11: *«non riesco a inserire l'allenamento nella giornata precedente, ad esempio ieri sera mi sono allenato e
+l'ho scritto sta mattina ma non capisco come inserirlo nella giornata di ieri»*. La causa: il foglio non aveva un giorno, e
+`ManualActivityService.record` scriveva l'allenamento con `Instant.now()`. La corsa di ieri sera, scritta stamattina, contava
+oggi: nella settimana, nella condizione, nell'energia e per il coach; e la seduta di corsa in programma ieri restava mancata,
+mentre quella di oggi si chiudeva per una corsa che oggi non c'era stata. Luca sulla forma: *«Oggi ieri altro giorno, senza
+ora: le ore abbiamo scelto di toglierle»* (il mock approvato aveva anche «Ora», che non c'è).
+
+**Ora**:
+- **Sotto «Disciplina», «Quando»**: tre pastiglie della casa (`.programme-pill`), «Oggi» (la scelta di partenza), «Ieri» e
+  «Altro giorno», che apre il calendario del telefono (`type="date"`) **da tre giorni fa a ieri**: oggi e ieri hanno la loro
+  pastiglia, e il calendario non ripete «oggi». Sotto, «Fino a tre giorni indietro.». Senza script il calendario si vede
+  sempre, senza `required`, e il server lo legge solo con «Altro giorno»; con lo script `app.js` lo mostra solo con quella
+  scelta e altrimenti lo **spegne** (`disabled`), la regola dei campi data nascosti di `templates/CLAUDE.md`.
+- **Il server decide il giorno** (`ManualActivityForm.dayIn`, i limiti in `ManualActivityService`): da oggi a tre giorni fa,
+  nel fuso dell'atleta (`AthleteClock`); fuori, senza data o con una pastiglia che il foglio non ha, «Scegli il giorno: oggi,
+  ieri o fino a tre giorni fa.», niente scritto e il foglio che torna com'era scelto (la pastiglia e la data nel flash).
+  **Tre** perché è il numero delle sedute passate che si cambiano ancora (2026-11-04 (19), `PlannedSession.DAYS_STILL_CHANGEABLE`):
+  `ManualActivityService.DAYS_BACK` è quella costante, e un allenamento scritto su un giorno la cui seduta è già definitiva
+  direbbe «fatto» a una seduta che resta mancata.
+- **L'istante**: **oggi resta adesso**, come prima; **un giorno passato è mezzogiorno nel fuso dell'atleta**
+  (`ManualActivityService.startOf`). Ogni lettura di «gli allenamenti di un giorno» - la seduta da chiudere
+  (`PlannedSessionService.onWorkoutRecorded`), la settimana, il carico e la condizione, l'energia, il coach - prende il giorno
+  dall'inizio nel fuso dell'atleta, e mezzogiorno è il punto più lontano dai due bordi: né un cambio d'ora né un fuso che si
+  sposta di qualche ora dopo un viaggio lo portano sul giorno accanto. È la scelta già fatta per una foto senza ora
+  (`WorkoutFromPhoto.startOf`). Verificato che basta la data: le letture vanno tutte per inizio dell'allenamento, e l'unica
+  cache per atleta che lo conta, quella della home, l'evento dell'import la toglie già (`ImportCacheInvalidator`); il blocco
+  dei sei mesi del coach si rinnova ogni sei ore come per un allenamento di oggi.
+- **La seduta in programma** si chiude come prima, perché la chiude l'evento dell'import sul giorno dell'allenamento: con
+  «Ieri» è quella di ieri. **La frase la dice la conferma, dopo il salvataggio, e non il foglio prima**: «Ieri c'era «Lento 6
+  km» in programma: è segnata fatta.» (oggi, ieri, o il giorno della settimana per due e tre giorni fa), con il nome come lo
+  dice la home - la scheda, il nome scritto di «Altro», o la disciplina. Il mock la diceva nel foglio, ma per dirla prima il
+  foglio avrebbe dovuto sapere le sedute dei quattro giorni e indovinare quale l'allenamento chiude: le regole sono in
+  `PlannedSessionService` (la disciplina, quello che una disciplina chiude, una seduta per allenamento, il nome di «Altro»), e
+  una frase scritta prima ne sarebbe una seconda copia. L'evento è sincrono, quindi dopo la seduta è già chiusa, e il servizio
+  legge quale (`ManualActivityService.tickedBy`): la frase dice quello che è successo.
+
+**Di proposito no**: l'ora (decisa); un'ora vera nello storico, che per un giorno passato mostra «12:00» - un'ora inventata,
+come quella di una foto senza ora; i giorni più vecchi di tre, per cui resta la foto o il `.FIT`; un alone di Galassia sulla
+pastiglia scelta, che nel mock c'era: le pastiglie di scelta non sono pieni, e non prendono il vetro (2026-11-14 (1)). Il coach
+che propone in chat un allenamento scritto a mano lo scrive ancora solo per oggi (`CoachGestures.proposeManualWorkout`).
+
+Prove: `ManualActivityTest` (ieri a mezzogiorno, oggi adesso, i limiti, la seduta nominata), `AManualActivityComesBackWhereItWasWrittenTest`
+(il giorno torna com'era scelto, la conferma sulla home e sullo storico, il flash che si serializza) e
+`AWorkoutWrittenForYesterdayClosesYesterdayIT` (sul database vero: l'allenamento ieri a mezzogiorno, la seduta di ieri chiusa e
+quella di oggi no, la conferma che la nomina), tutte viste rosse togliendo la correzione.

@@ -13282,6 +13282,25 @@ h3.session-exercise-name {
   line-height: 1.5;
   color: var(--ink-2);
 }
+/* «Quando» (14/11): tre pastiglie della casa a un terzo di riga (.programme-kinds), sotto la loro etichetta. Sono
+   <label>, e `.manual-entry-form label` qui sopra pesa piu' di `.programme-pill`: le avrebbe fatte blocchi in condensato
+   maiuscolo grigio, sedici punti piu' giu'. Le parole tornano quelle del modulo; la scelta prende l'accento come ogni
+   pastiglia, e lo deve dire di nuovo perche' questa regola pesa piu' di `.programme-pill:has(input:checked)`. */
+.manual-when { margin-top: 8px; }
+.manual-entry-form .manual-when > .programme-pill {
+  display: inline-flex;
+  margin: 0;
+  font: inherit;
+  letter-spacing: normal;
+  line-height: 1.2;
+  text-align: center;
+  text-transform: none;
+  color: var(--ink);
+}
+.manual-entry-form .manual-when > .programme-pill:has(input:checked) { color: var(--accent-text); }
+.manual-when-note { margin: 8px 0 0; font-size: 13px; color: var(--mut); }
+/* La seduta in programma segnata fatta, nella conferma: una frase intera, sotto le cifre. */
+.manual-result-ticked { font-size: 14px; line-height: 1.45; color: var(--ink-2); }
 
 /* ---------- le date segnate: una gara, un test, un rientro, un intervento ----------
    Stesso riquadro dell'inserimento manuale, subito sotto: i due fanno la stessa cosa - scrivere a

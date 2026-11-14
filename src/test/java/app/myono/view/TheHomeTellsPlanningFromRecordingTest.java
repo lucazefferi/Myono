@@ -113,7 +113,7 @@ class TheHomeTellsPlanningFromRecordingTest {
         UUID athlete = UUID.randomUUID();
         ManualActivityService manual = mock(ManualActivityService.class);
         when(manual.record(eq(athlete), any())).thenReturn(new ManualActivityService.Recorded(null,
-                new ManualEffort.Effort(new BigDecimal("351"), 368, 42.0)));
+                new ManualEffort.Effort(new BigDecimal("351"), 368, 42.0), null));
         CurrentUserProvider current = mock(CurrentUserProvider.class);
         when(current.get()).thenReturn(new CurrentUser(athlete, "a@b.c", "A", Role.USER));
         MockMvc mvc = MockMvcBuilders.standaloneSetup(new ManualActivityController(manual, current)).build();

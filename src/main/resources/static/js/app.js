@@ -5908,7 +5908,7 @@ window.myonoDito = (function () {
 })();
 
 /*
-  Inserimento manuale di un'attività: mostra i campi della sola disciplina scelta.
+  Inserimento manuale di un'attività: mostra i campi della sola disciplina scelta, e il calendario solo con «Altro giorno».
 
   Ogni gruppo di campi porta data-manual-for con le discipline a cui appartiene. Senza JavaScript
   restano visibili tutti e il modulo funziona lo stesso, perché il server ignora comunque i campi
@@ -5945,6 +5945,21 @@ window.myonoDito = (function () {
 
       tendina.addEventListener('change', aggiorna);
       aggiorna();
+
+      // «Quando» (14/11): il calendario si vede solo con «Altro giorno», e altrimenti si spegne - un type="date"
+      // scritto a meta' e nascosto fermerebbe «Salva» senza una parola (src/main/resources/templates/CLAUDE.md).
+      // Senza script resta visibile, e il server lo legge solo con quella scelta.
+      var giorno = blocco.querySelector('[data-manual-day]');
+      var quando = Array.prototype.slice.call(blocco.querySelectorAll('[data-manual-when]'));
+      if (giorno && quando.length) {
+        var aggiornaGiorno = function () {
+          var altro = quando.some(function (scelta) { return scelta.checked && scelta.value === 'OTHER'; });
+          giorno.hidden = !altro;
+          giorno.querySelectorAll('input').forEach(function (campo) { campo.disabled = !altro; });
+        };
+        quando.forEach(function (scelta) { scelta.addEventListener('change', aggiornaGiorno); });
+        aggiornaGiorno();
+      }
     });
   }
   inizia(document, window.myonoPagina);

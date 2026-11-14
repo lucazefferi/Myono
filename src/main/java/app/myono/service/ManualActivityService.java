@@ -6,13 +6,21 @@ import app.myono.dto.ManualActivityForm;
 import app.myono.event.ActivityImportedEvent;
 import app.myono.dto.NewActivity;
 import app.myono.model.Activity;
+import app.myono.model.PlannedSession;
 import app.myono.model.SorenessArea;
 import app.myono.model.SportType;
+import app.myono.model.TrainingPlan;
 import app.myono.repository.ActivityRepository;
+import app.myono.repository.PlannedSessionRepository;
+import app.myono.repository.TrainingPlanRepository;
 import app.myono.util.IdGenerator;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.time.Instant;
+import java.time.LocalDate;
+import java.time.LocalTime;
+import java.time.ZoneId;
+import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
 import java.util.LinkedHashSet;
 import java.util.List;
@@ -42,6 +50,13 @@ import org.springframework.transaction.annotation.Transactional;
  * distinguishable from something a device measured, and the same {@link ActivityImportedEvent} the
  * importers publish — which is what makes a manual entry tick off the planned session for the day,
  * refresh the dashboard and reach the coach, without any of them knowing this feature exists.
+ *
+ * <p><b>Su un giorno passato, fino a tre indietro</b> (14/11). Un tester: <i>«ieri sera mi sono allenato e l'ho scritto
+ * sta mattina ma non capisco come inserirlo nella giornata di ieri»</i>: l'allenamento nasceva adesso, e contava oggi.
+ * Ora il foglio dice «Oggi», «Ieri» o «Altro giorno» ({@link ManualActivityForm#dayIn}), e il giorno vale da oggi a
+ * {@link #DAYS_BACK} giorni fa, nel fuso dell'atleta: gli stessi tre giorni in cui una seduta passata si cambia ancora
+ * ({@link app.myono.model.PlannedSession#DAYS_STILL_CHANGEABLE}), quindi la seduta in programma di quel giorno si puo'
+ * ancora chiudere. Senza ora: oggi e' adesso, un giorno passato e' mezzogiorno ({@link #startOf}).
  */
 @Service
 public class ManualActivityService {
@@ -71,6 +86,13 @@ public class ManualActivityService {
     private static final int MAX_SECONDS = 12 * 60 * 60;
     private static final BigDecimal MAX_KM = new BigDecimal("300");
 
+    /**
+     * Quanti giorni indietro si scrive un allenamento: tre, come le sedute passate che si cambiano ancora. Un numero
+     * solo con quello delle sedute, perche' un allenamento scritto su un giorno la cui seduta e' gia' definitiva non la
+     * chiuderebbe, e il foglio direbbe «fatto» a una cosa che resta mancata.
+     */
+    public static final int DAYS_BACK = PlannedSession.DAYS_STILL_CHANGEABLE;
+
     /** As long as the column behind the title, so a description is cut rather than failing a write. */
     private static final int MAX_DESCRIPTION = TextLimits.MANUAL_ACTIVITY_DESCRIPTION;
 
@@ -82,11 +104,15 @@ public class ManualActivityService {
     private final org.springframework.context.MessageSource messages;
     private final ApplicationEventPublisher events;
     private final DuplicateWorkoutMerge merge;
+    private final AthleteClock clock;
+    private final PlannedSessionRepository sessions;
+    private final TrainingPlanRepository plans;
 
     public ManualActivityService(ActivityRepository activities, IdGenerator ids,
             ManualEffort effort, UserService users, AthleteLanguage language,
             org.springframework.context.MessageSource messages,
-            ApplicationEventPublisher events, DuplicateWorkoutMerge merge) {
+            ApplicationEventPublisher events, DuplicateWorkoutMerge merge, AthleteClock clock,
+            PlannedSessionRepository sessions, TrainingPlanRepository plans) {
         this.activities = activities;
         this.ids = ids;
         this.effort = effort;
@@ -95,18 +121,31 @@ public class ManualActivityService {
         this.messages = messages;
         this.events = events;
         this.merge = merge;
+        this.clock = clock;
+        this.sessions = sessions;
+        this.plans = plans;
     }
 
     /**
      * Records one session and hands back what it worked out about it.
      *
-     * @return a {@link Recorded} carrying the refusal to show, or the figures the session yielded
+     * @return a {@link Recorded} carrying the refusal to show, or the figures the session yielded and the planned
+     *         session it ticked off
      */
     @Transactional
     public Recorded record(UUID userId, ManualActivityForm form) {
         SportType sport = sportOf(form == null ? null : form.sport());
         if (sport == null) {
             return Recorded.refused("manual.error.sport");
+        }
+
+        // Il giorno, controllato qui e non dal calendario del telefono: min e max sul campo li scrive il browser, e una
+        // pagina aperta da ieri o una richiesta fatta a mano mandano quello che vogliono.
+        ZoneId zone = clock.zoneOf(userId);
+        LocalDate today = LocalDate.now(zone);
+        LocalDate day = form.dayIn(today);
+        if (day == null || day.isAfter(today) || day.isBefore(today.minusDays(DAYS_BACK))) {
+            return Recorded.refused("manual.error.day");
         }
 
         Integer durationSeconds = form.totalSeconds();
@@ -141,7 +180,7 @@ public class ManualActivityService {
                 : km.multiply(BigDecimal.valueOf(1000)).setScale(1, RoundingMode.HALF_UP);
 
         UUID activityId = ids.newId();
-        Activity activity = new Activity(activityId, userId, Instant.now(), sport.id());
+        Activity activity = new Activity(activityId, userId, startOf(day, today, zone), sport.id());
         activity.setSource(Activity.SOURCE_MANUAL);
         // An id of its own, so a merge has something to write down as "this recording is accounted
         // for". Every other source gets one from the provider; this row had none, and a row with no
@@ -184,10 +223,74 @@ public class ManualActivityService {
         if (merged == null) {
             activities.save(activity);
         }
-        events.publishEvent(new ActivityImportedEvent(userId, merged == null ? activityId : merged));
+        UUID kept = merged == null ? activityId : merged;
+        events.publishEvent(new ActivityImportedEvent(userId, kept));
         log.info("Recorded a manual {} activity for user {}{}", sport.id(), userId,
                 merged == null ? "" : " (merged into an activity already on file)");
-        return Recorded.saved(cost);
+        return Recorded.saved(cost, tickedBy(userId, kept, day, today));
+    }
+
+    /**
+     * Quando comincia l'allenamento, che il foglio non chiede: adesso per oggi, mezzogiorno nel fuso dell'atleta per un
+     * giorno passato.
+     *
+     * <p>Mezzogiorno perche' ogni lettura di «gli allenamenti di un giorno» - la seduta in programma da chiudere, la
+     * settimana, il carico, l'energia, il coach - prende il giorno dall'inizio nel fuso dell'atleta, e mezzogiorno e' il
+     * punto piu' lontano dai due bordi: nessun cambio d'ora lo porta sul giorno accanto, e nemmeno un fuso che cambia di
+     * qualche ora dopo un viaggio. E' la stessa scelta della lettura di una foto senza ora ({@code WorkoutFromPhoto}).
+     * Un'ora inventata, che lo storico mostra come «12:00»: il prezzo di un foglio senza ora.
+     */
+    static Instant startOf(LocalDate day, LocalDate today, ZoneId zone) {
+        return day.equals(today) ? Instant.now() : day.atTime(LocalTime.NOON).atZone(zone).toInstant();
+    }
+
+    /**
+     * La seduta in programma che l'allenamento ha appena chiuso, per dirlo nella conferma; null se non ne ha chiusa
+     * nessuna.
+     *
+     * <p>Dopo, e non prima. Il foglio poteva dirlo mentre si sceglie il giorno - «Ieri c'era «Lento 6 km» in programma: lo
+     * segno fatto» - ma avrebbe indovinato: a chiudere la seduta e' {@code PlannedSessionService.onWorkoutRecorded}, con
+     * le sue regole (la disciplina, quello che una disciplina chiude, una seduta per allenamento, il nome di «Altro»), e
+     * una frase scritta prima sarebbe una seconda copia di quelle regole, che un giorno dice il falso. L'evento e'
+     * sincrono, quindi qui la seduta e' gia' chiusa, e la frase dice quello che e' successo.
+     */
+    private Ticked tickedBy(UUID userId, UUID activityId, LocalDate day, LocalDate today) {
+        return sessions.findByUserIdAndDoneActivityId(userId, activityId).stream()
+                .filter(session -> day.equals(session.getPlannedOn()))
+                .findFirst()
+                .map(session -> new Ticked(nameOf(userId, session), (int) ChronoUnit.DAYS.between(day, today), day))
+                .orElse(null);
+    }
+
+    /** Come la home chiama la seduta: il nome della sua scheda, il nome scritto di «Altro», o la disciplina. */
+    private String nameOf(UUID userId, PlannedSession session) {
+        if (session.getPlanId() != null) {
+            String card = plans.findByIdAndUserId(session.getPlanId(), userId).map(TrainingPlan::getName).orElse(null);
+            if (card != null && !card.isBlank()) {
+                return card;
+            }
+        }
+        if (session.getSport() == SportType.OTHER && session.getSportName() != null
+                && !session.getSportName().isBlank()) {
+            return session.getSportName();
+        }
+        return messages.getMessage("sport." + session.getSport().id().toLowerCase(Locale.ROOT), null,
+                language.of(userId).toLocale());
+    }
+
+    /**
+     * La seduta in programma che l'allenamento scritto ha segnato fatta: il suo nome e il giorno, detti nella conferma.
+     * Viaggia nel flash, quindi si puo' serializzare.
+     *
+     * @param daysAgo 0 oggi, 1 ieri, fino a {@link #DAYS_BACK}
+     */
+    public record Ticked(String name, int daysAgo, LocalDate day) implements java.io.Serializable {
+
+        /** Il giorno della settimana con la maiuscola, «Mercoledì»: in tre giorni indietro non ce ne sono due uguali. */
+        public String dayName(Locale locale) {
+            String weekday = day.getDayOfWeek().getDisplayName(java.time.format.TextStyle.FULL, locale);
+            return weekday.substring(0, 1).toUpperCase(locale) + weekday.substring(1);
+        }
     }
 
     /**
@@ -225,15 +328,16 @@ public class ManualActivityService {
      *
      * @param errorKey the message to show and nothing written, or null
      * @param effort   what the session cost, when it was written
+     * @param ticked   la seduta in programma che ha segnato fatta, o null
      */
-    public record Recorded(String errorKey, ManualEffort.Effort effort) {
+    public record Recorded(String errorKey, ManualEffort.Effort effort, Ticked ticked) {
 
         static Recorded refused(String errorKey) {
-            return new Recorded(errorKey, null);
+            return new Recorded(errorKey, null, null);
         }
 
-        static Recorded saved(ManualEffort.Effort effort) {
-            return new Recorded(null, effort);
+        static Recorded saved(ManualEffort.Effort effort, Ticked ticked) {
+            return new Recorded(null, effort, ticked);
         }
 
         public boolean isSaved() {
