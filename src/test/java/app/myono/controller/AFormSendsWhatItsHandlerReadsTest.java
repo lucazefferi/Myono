@@ -77,6 +77,9 @@ class AFormSendsWhatItsHandlerReadsTest {
                 new Pair("history/records.html", null, HistoryController.class, "rewrite"),
                 new Pair("fragments/workout-tracker.html", "class=\"session-actions-finish\"",
                         WorkoutSessionController.class, "finish"),
+                // 14/11: il foglio «Fine allenamento» manda a «Termina» la scelta e il nome della scheda.
+                new Pair("fragments/workout-tracker.html", "class=\"checkin-dialog session-keep-sheet\"",
+                        WorkoutSessionController.class, "finish"),
                 new Pair("fragments/athlete-events.html", "th:action=\"@{'/events/' + ${event.id()}}\"",
                         AthleteEventController.class, "edit"),
                 new Pair("fragments/athlete-events.html", "id=\"event-sheet-form\"",
@@ -135,6 +138,11 @@ class AFormSendsWhatItsHandlerReadsTest {
         // sua assenza vuol dire «resta nella creazione della scheda», non cancella niente.
         if (pair.handler().equals("importPlan")) {
             read.removeAll(Set.of("ritorno", "giorni"));
+        }
+        // La scelta e il nome del foglio «Fine allenamento» (14/11) li manda solo il foglio: «Termina» non li ha, e la loro
+        // assenza vuol dire «chiedi», non cancella niente.
+        if (pair.handler().equals("finish") && !sent.contains("keep")) {
+            read.removeAll(Set.of("keep", "name"));
         }
         assertThat(read)
                 .as("%s: ogni parametro che legge è un campo del modulo", pair)

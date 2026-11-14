@@ -366,6 +366,51 @@ public class TrainingPlanService {
     }
 
     /**
+     * «Salva come scheda» alla fine di un allenamento (14/11): una scheda di palestra nuova dell'atleta con gli esercizi e le
+     * serie di oggi - le ripetizioni, i carichi e i recuperi fatti ({@link app.myono.dto.KeepOffer}). Da una «Palestra
+     * libera», o da una scheda cambiata in palestra che resta com'era (Luca: <i>«salvare la scheda con un nome diverso in modo
+     * che l'originale rimanga e ne crei una copia con gli esercizi che hai aggiunto»</i>).
+     *
+     * <p>Ogni esercizio passa da {@link #addNamed}, come ogni scrittura di un esercizio nuovo: il nome standard del catalogo e
+     * il collegamento della seduta, ricontrollato. I tetti sono quelli di una seduta, non quelli di una scheda scritta dal
+     * modello: la scheda è quello che l'atleta ha appena fatto, e il costruttore ne tiene altrettanti.
+     *
+     * @param name il nome scritto nel foglio; vuoto, «Scheda» come ogni scheda senza nome
+     * @return la scheda nuova e la voce di ogni riga della seduta; vuoto quando l'atleta ha già tutte le schede che può avere
+     */
+    @Transactional
+    public Optional<FromWorkout> createFromWorkout(UUID userId, String name, List<app.myono.dto.KeepOffer.Kept> exercises) {
+        if (plans.countByUserId(userId) >= MAX_PLANS_PER_USER) {
+            log.warn("User {} is at the schedule limit; the workout is not kept as a schedule", userId);
+            return Optional.empty();
+        }
+        TrainingPlan plan = new TrainingPlan(ids.newId(), userId, clean(name, "Scheda", TextLimits.PLAN_NAME),
+                SportType.STRENGTH);
+        java.util.Map<UUID, UUID> lines = new java.util.LinkedHashMap<>();
+        exercises.stream().limit(WorkoutSessionService.MAX_EXERCISES_PER_SESSION).forEach(kept -> {
+            TrainingPlanExercise added = addNamed(plan, userId, kept.name(), null, kept.catalogId());
+            kept.sets().stream().limit(WorkoutSessionService.MAX_SETS_PER_EXERCISE).forEach(set ->
+                    added.addSet(ids.newId(), clean(set.reps(), null, TextLimits.SET_REPS), set.weightKg(),
+                            set.restSeconds()));
+            lines.put(kept.exerciseLogId(), added.getId());
+        });
+        plans.save(plan);
+        exercisesWritten(userId);
+        log.info("Schedule {} written from a workout for user {} ({} exercises)", plan.getId(), userId, lines.size());
+        return Optional.of(new FromWorkout(plan.getId(), plan.getName(), lines));
+    }
+
+    /**
+     * La scheda scritta da un allenamento: il suo id, il suo nome com'è stato salvato, e per ogni riga della seduta la sua voce.
+     */
+    public record FromWorkout(UUID planId, String name, java.util.Map<UUID, UUID> lines) {
+        /** Le collezioni ricevute, copiate: il record non cambia con chi le ha passate (DECISIONI 2026-11-13 (17)). */
+        public FromWorkout {
+            lines = lines == null ? null : java.util.Collections.unmodifiableMap(new java.util.LinkedHashMap<>(lines));
+        }
+    }
+
+    /**
      * Una scheda a blocchi nuova, con i blocchi scritti sulla pagina «Nuova scheda» (mock B dell'08/10: lo sport, il nome
      * e la seduta a blocchi in una pagina sola). Le stesse regole del salvataggio ({@link #saveBlocks}): tutto o niente,
      * e un rifiuto non crea niente. Il comando premuto («+ Aggiungi un blocco») si applica dopo la nascita.

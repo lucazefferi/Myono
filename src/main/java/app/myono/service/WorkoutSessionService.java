@@ -24,6 +24,7 @@ import app.myono.dto.BlockFields;
 import app.myono.dto.BlockTrendView;
 import app.myono.dto.ForgottenWorkout;
 import app.myono.dto.GymCoachReply;
+import app.myono.dto.KeepOffer;
 import app.myono.dto.LoadTrendView;
 import app.myono.dto.RunningWorkout;
 import app.myono.dto.WorkoutStart;
@@ -328,6 +329,192 @@ public class WorkoutSessionService {
                 exerciseLog.suggestRaise(exercise.getCoachRaiseStepKg());
             }
         });
+    }
+
+    /**
+     * «Palestra libera» (14/11, da un tester: <i>«ogni tanto mi alleno con il coach, sarebbe bello avere la possibilità di
+     * scrivere l'allenamento mentre lo faccio, come quando scrivi le rep mentre esegui la scheda ma senza la scheda già
+     * impostata»</i>): una seduta di palestra senza scheda, vuota, che si riempie con «Aggiungi un esercizio» come quella di
+     * una scheda. A «Termina» chiede se tenerla come scheda ({@link #keepOffer}).
+     *
+     * <p>Nel modello è una seduta con {@code plan_id} nullo, che la colonna ammetteva già (una scheda cancellata lascia le sue
+     * sedute così, e la corsa dal vivo nasce così): nessuna migrazione. Le regole di «Esegui» valgono anche qui - un
+     * allenamento aperto per volta - e la seduta in programma oggi la chiude il suo allenamento di palestra, per giorno e
+     * disciplina come ogni altro ({@code PlannedSessionService.onWorkoutRecorded}).
+     *
+     * @param name il nome della seduta, nella lingua dell'atleta: lo scrive il controller, il servizio non ha le frasi
+     * @return la seduta nuova, o l'allenamento aperto che la ferma
+     */
+    @Transactional
+    public WorkoutStart startFree(UUID userId, String name) {
+        Optional<RunningWorkout> alreadyOpen = inProgress(userId);
+        if (alreadyOpen.isPresent()) {
+            return WorkoutStart.blockedBy(alreadyOpen.get());
+        }
+        String named = clean(name, TextLimits.PLAN_NAME);
+        WorkoutSession session = new WorkoutSession(ids.newId(), userId, null, named == null ? FREE_GYM : named);
+        sessions.save(session);
+        log.info("Free gym workout {} started for user {}", session.getId(), userId);
+        return WorkoutStart.started(session.getId());
+    }
+
+    /** Il nome di una «Palestra libera» quando il controller non ne dà uno: le prove che costruiscono il controller a mano. */
+    static final String FREE_GYM = "Palestra libera";
+
+    /**
+     * Il foglio «Fine allenamento» di una seduta aperta di palestra, o niente quando «Termina» la chiude come sempre (14/11,
+     * {@link KeepOffer}).
+     *
+     * <p>Una seduta libera lo ha appena ha un esercizio da tenere; una seduta di una scheda quando oggi ha un esercizio
+     * aggiunto e fatto - quello che «Aggiorna» porterebbe nella scheda, la stessa regola di «Memorizza per prossime sedute»
+     * ({@link #keepAddedExercises}: solo fatto) - o uno fatto al posto di quello della scheda. Non conta un esercizio messo
+     * dalle gambe pesanti, che è l'alternativa più leggera della voce per un giorno solo, né uno a cui l'atleta ha già detto
+     * «Solo oggi» sopra la carta: sono decisioni già prese per oggi.
+     */
+    @Transactional(readOnly = true)
+    public Optional<KeepOffer> keepOffer(UUID userId, UUID sessionId) {
+        return sessions.findByIdAndUserId(sessionId, userId)
+                .filter(session -> !session.isFinished() && !session.usesBlocks() && !session.isRecordedLive())
+                .flatMap(session -> {
+                    TrainingPlan plan = session.getPlanId() == null ? null
+                            : plans.findByIdAndUserId(session.getPlanId(), userId).orElse(null);
+                    List<KeepOffer.Kept> kept = new ArrayList<>();
+                    List<String> added = new ArrayList<>();
+                    List<KeepOffer.Replaced> replaced = new ArrayList<>();
+                    for (WorkoutExerciseLog exercise : session.getExercises()) {
+                        if (!worthKeeping(exercise)) {
+                            continue;
+                        }
+                        kept.add(new KeepOffer.Kept(exercise.getId(), exercise.getExerciseName(),
+                                exercise.getCatalogId(), setsToKeep(exercise)));
+                        if (keptByUpdate(exercise)) {
+                            added.add(exercise.getExerciseName());
+                        } else if (replacedForGood(plan, exercise)) {
+                            replaced.add(new KeepOffer.Replaced(exercise.getExerciseName(), exercise.getReplacedFrom()));
+                        }
+                    }
+                    boolean free = session.getPlanId() == null;
+                    if (kept.isEmpty() || !free && added.isEmpty() && replaced.isEmpty()) {
+                        return Optional.empty();
+                    }
+                    return Optional.of(new KeepOffer(free, session.getPlanName(), kept, added, replaced,
+                            proposedName(free, session.getPlanName(), kept, added, replaced)));
+                });
+    }
+
+    /**
+     * Se un esercizio di oggi entra in una scheda nuova: non uno tolto per oggi, non uno senza serie, e non la carta «Nuovo
+     * esercizio» aggiunta e lasciata com'era, senza nome e senza una serie fatta.
+     */
+    private static boolean worthKeeping(WorkoutExerciseLog exercise) {
+        if (exercise.isLeftOut() || exercise.getSets().isEmpty()) {
+            return false;
+        }
+        return exercise.getPlanExerciseId() != null
+                || !TrainingPlanService.NEW_EXERCISE_NAME.equals(exercise.getExerciseName())
+                || exercise.getSets().stream().anyMatch(WorkoutSetLog::isCompleted);
+    }
+
+    /** Le serie che una scheda nuova prende da un esercizio: le spuntate, o tutte quelle scritte se non ce n'è nessuna. */
+    private static List<WorkoutExerciseLog.SetFigures> setsToKeep(WorkoutExerciseLog exercise) {
+        List<WorkoutSetLog> done = exercise.getSets().stream().filter(WorkoutSetLog::isCompleted).toList();
+        return (done.isEmpty() ? exercise.getSets() : done).stream()
+                .map(set -> new WorkoutExerciseLog.SetFigures(set.getReps(), set.getWeightKg(), set.getRestSeconds()))
+                .toList();
+    }
+
+    /** Un esercizio aggiunto oggi a una scheda, e fatto: quello che «Aggiorna» e «Memorizza» portano nella scheda. */
+    private static boolean keptByUpdate(WorkoutExerciseLog exercise) {
+        return exercise.getSession().getPlanId() != null && exercise.getPlanExerciseId() == null
+                && exercise.isAddedDuringSession() && exercise.getReplacedFrom() == null && !exercise.isLeftOut()
+                && exercise.getSets().stream().anyMatch(WorkoutSetLog::isCompleted);
+    }
+
+    /**
+     * Un esercizio fatto oggi al posto di quello della scheda che «Aggiorna» mette nella scheda: non l'alternativa più leggera
+     * delle gambe pesanti (è la voce stessa a proporla, per un giorno), non uno a cui si è già risposto «Solo oggi».
+     */
+    private static boolean replacedForGood(TrainingPlan plan, WorkoutExerciseLog exercise) {
+        if (exercise.getPlanExerciseId() == null || exercise.getReplacedFrom() == null || exercise.isLeftOut()
+                || exercise.getPastSwapAnswer() == WorkoutExerciseLog.PastSwapAnswer.TODAY) {
+            return false;
+        }
+        String lighter = plan == null ? null : plan.exercise(exercise.getPlanExerciseId())
+                .map(app.myono.model.TrainingPlanExercise::getLighterAlternative).orElse(null);
+        return lighter == null || !lighter.strip().equalsIgnoreCase(exercise.getExerciseName());
+    }
+
+    /**
+     * Il nome proposto nel campo: per una seduta libera i primi due esercizi («Panca piana + Crunch»), per una scheda cambiata
+     * il suo nome e il primo esercizio nuovo («Giorno 1 + Crunch»). Un segno e non una parola, perché vale in ogni lingua.
+     */
+    private static String proposedName(boolean free, String planName, List<KeepOffer.Kept> kept, List<String> added,
+            List<KeepOffer.Replaced> replaced) {
+        String proposed = free
+                ? String.join(" + ", kept.stream().limit(2).map(KeepOffer.Kept::name).toList())
+                : planName + " + " + (added.isEmpty() ? replaced.get(0).now() : added.get(0));
+        return clean(proposed, TextLimits.PLAN_NAME);
+    }
+
+    /**
+     * «Salva come scheda» di una seduta libera (14/11): la seduta diventa la prima della scheda appena scritta da lei - il suo
+     * nome, e ogni riga collegata alla sua voce. Così «Scegli la scheda» dice «Ultima volta oggi», e a «Termina» la
+     * progressione prepara già il prossimo aumento sulla scheda nuova. Le serie non si riscrivono sulla scheda: sono tutte
+     * aggiunte in seduta e nessuna è segnata da tenere, quindi {@link #writeBackInto} non le aggiunge una seconda volta.
+     *
+     * @param lines la voce della scheda nuova per ogni riga della seduta che l'ha scritta
+     * @return false quando la seduta non è dell'atleta, è chiusa, ha già una scheda, o la scheda non è sua
+     */
+    @Transactional
+    public boolean becomesThePlan(UUID userId, UUID sessionId, UUID planId, String planName, Map<UUID, UUID> lines) {
+        if (planId == null || plans.findByIdAndUserId(planId, userId).isEmpty()) {
+            return false;
+        }
+        return sessions.findByIdAndUserId(sessionId, userId)
+                .filter(session -> session.becomesASessionOf(planId, planName))
+                .map(session -> {
+                    session.getExercises().forEach(exercise -> {
+                        UUID line = lines.get(exercise.getId());
+                        if (line != null) {
+                            exercise.linkToPlanExercise(line);
+                        }
+                    });
+                    log.info("Free gym workout {} became the first of schedule {}", sessionId, planId);
+                    return true;
+                }).orElse(false);
+    }
+
+    /**
+     * «Aggiorna «NOME»» (14/11): la scheda prende quello che oggi è cambiato, dalle due strade che c'erano già. Ogni esercizio
+     * aggiunto e fatto prende la spunta «Memorizza per prossime sedute», e «Termina» lo mette nella scheda
+     * ({@link #keepAddedExercises}); ogni esercizio fatto al posto di uno della scheda torna come «per sempre nella scheda»
+     * della sostituzione dell'ultima volta - la scheda la cambia {@code TrainingPlanService#replaceForGood}, poi
+     * {@link #keptInThePlan}, e a «Termina» i suoi chili vanno sulla voce.
+     *
+     * @return le voci da cambiare nella scheda, con la riga della seduta che le cambia; vuoto per una seduta libera, chiusa
+     *         o d'altri
+     */
+    @Transactional
+    public List<PlanChange> keepChangesInThePlan(UUID userId, UUID sessionId) {
+        return sessions.findByIdAndUserId(sessionId, userId)
+                .filter(session -> !session.isFinished() && session.getPlanId() != null && !session.usesBlocks())
+                .map(session -> {
+                    TrainingPlan plan = plans.findByIdAndUserId(session.getPlanId(), userId).orElse(null);
+                    List<PlanChange> forGood = new ArrayList<>();
+                    for (WorkoutExerciseLog exercise : session.getExercises()) {
+                        if (keptByUpdate(exercise)) {
+                            exercise.keepInPlan(true);
+                        } else if (replacedForGood(plan, exercise)) {
+                            forGood.add(new PlanChange(exercise.getId(), new ForGood(session.getPlanId(),
+                                    exercise.getPlanExerciseId(), exercise.getExerciseName(), exercise.getCatalogId())));
+                        }
+                    }
+                    return forGood;
+                }).orElse(List.of());
+    }
+
+    /** Una voce che «Aggiorna» cambia nella scheda ({@code good}), e la riga della seduta che la cambia. */
+    public record PlanChange(UUID exerciseLogId, ForGood good) {
     }
 
     /** Come scende il carico di una voce nella settimana di scarico: l'attrezzo e i carichi passati dell'esercizio. */
@@ -1991,11 +2178,18 @@ public class WorkoutSessionService {
     /**
      * La scheda ha preso l'esercizio: la riga non è più una sostituzione e conta per la voce ({@link
      * WorkoutExerciseLog#becomesThePlanEntry}), e la domanda è chiusa.
+     *
+     * <p>Da due strade (14/11): «per sempre nella scheda» sopra la carta, su una riga ripresa ({@link #pastSwapForGood} l'ha
+     * già controllato), e «Aggiorna» alla fine ({@link #keepChangesInThePlan}), su ogni riga sostituita - anche conclusa,
+     * perché a «Termina» le carte sono quasi sempre tutte spuntate. Su una seduta aperta, e su una riga che è davvero una
+     * sostituzione di una voce: un'altra riga non ha niente da diventare.
      */
     @Transactional
     public void keptInThePlan(UUID userId, UUID sessionId, UUID exerciseLogId) {
-        openExercise(userId, sessionId, exerciseLogId)
-                .filter(exercise -> exercise.getPastSwapAnswer() == WorkoutExerciseLog.PastSwapAnswer.TAKEN)
+        sessions.findByIdAndUserId(sessionId, userId)
+                .filter(session -> !session.isFinished())
+                .flatMap(session -> session.exercise(exerciseLogId))
+                .filter(exercise -> exercise.getReplacedFrom() != null && exercise.getPlanExerciseId() != null)
                 .ifPresent(exercise -> {
                     exercise.becomesThePlanEntry();
                     exercise.answerPastSwap(WorkoutExerciseLog.PastSwapAnswer.FOREVER);
@@ -2259,7 +2453,8 @@ public class WorkoutSessionService {
         return new WorkoutSessionView(session.getId(), session.getPlanName(),
                 session.getStartedAt(), session.getFinishedAt(), session.getNotes(), session.getAiSummary(),
                 session.getExercises().stream().map(WorkoutSessionService::toView).toList(), session.getStatedMinutes(),
-                session.getSport(), blocks, live, session.isLighter());
+                session.getSport(), blocks, live, session.isLighter(),
+                session.getPlanId() == null && !session.usesBlocks() && !session.isRecordedLive());
     }
 
     /** Un blocco come il tracker lo disegna; lo legge anche {@link WatchLaps}, che ci appoggia i giri. */

@@ -1732,6 +1732,24 @@ informativo senza vendor lock-in.
 ### RF-14 — Schede di palestra e tracker
 
 - Schede con esercizi, serie, ripetizioni, carichi e recuperi; una scheda è un piano, mai uno storico.
+- **«Palestra libera»: una seduta di palestra senza scheda.** In «Scegli la scheda», nella palestra, la prima carta («Senza
+  scheda · a esercizi», il ▶) apre il tracker vuoto; gli esercizi si aggiungono con «Aggiungi un esercizio» e le serie si
+  scrivono come in una scheda. Valgono le regole di «Esegui»: un allenamento aperto per volta, la chiusura da sola dopo due ore,
+  lo storico, il riepilogo del coach. La palestra in programma quel giorno la chiude l'allenamento finito, per giorno e
+  disciplina, come ogni allenamento di palestra.
+  > **[v4.557] (2026-11-14)** Nuova: fino al 14/11 il tracker partiva solo da una scheda. È una seduta con `plan_id` nullo, senza
+  > migrazione; nel tracker niente «Memorizza per prossime sedute» né il segno «Aggiunto» (`docs/DECISIONI.md`, 2026-11-14 (5)).
+- **«Fine allenamento»: la seduta diventa una scheda.** A «Termina», una palestra libera con almeno un esercizio da tenere
+  chiede *«Vuoi tenerla come scheda?»* (il nome, «Salva come scheda», «No, solo oggi»); una seduta di una scheda in cui oggi si
+  è aggiunto un esercizio fatto, o se n'è fatto uno al posto di uno della scheda, dice *«Hai cambiato «NOME»»* («Salva come
+  scheda nuova», «Aggiorna «NOME»», «Solo per oggi»). La scheda nuova è dell'atleta, in «Le tue schede», con gli esercizi di oggi
+  e le serie spuntate (o tutte quelle scritte, se non se n'è spuntata nessuna); una palestra libera ne diventa la prima seduta.
+  «Aggiorna» passa dalle strade che c'erano: «Memorizza per prossime sedute» per gli aggiunti, «per sempre nella scheda» per i
+  sostituiti. Una scheda non cambiata si chiude come sempre. Il foglio lo apre il server (`/sessions/{id}?fine`), con lo script
+  e senza.
+  > **[v4.558] (2026-11-14)** Nuova: fino al 14/11 una scheda cambiata in palestra si teneva solo con «Memorizza» esercizio per
+  > esercizio e «per sempre» sopra una sostituzione ripresa, e una copia con un altro nome non c'era (`docs/DECISIONI.md`,
+  > 2026-11-14 (6)).
 - **Una seduta finita si legge in «Cosa hai fatto»**: le carte degli esercizi come in esecuzione, tutte,
   chiuse e in sola lettura; in ogni carta il totale dei kg sollevati nelle serie spuntate, le serie (quelle
   non spuntate spente), la nota e la voce «Trend carichi» che apre il foglio dell'andamento, con già i
@@ -2665,8 +2683,9 @@ informativo senza vendor lock-in.
 > calorie e carico. Il `.FIT` di Garmin legge il trail dal sottotipo della corsa, e l'HIIT come allenamento. Quando lo sport cambia, la seduta in
 > programma che l'allenamento chiude si rifà. Una stazione Hyrox non prende un giro dell'orologio. Sotto «Esegui» (pagina
 > della scheda e seduta di oggi sulla home) l'avviso di avviare l'orologio con «Esegui» e fermarlo con «Termina», e la
-> conferma di «Termina» ricorda di fermarlo. Estende il [v4.182], che per la corsa a blocchi resta com'è
-> (`docs/DECISIONI.md`, 2026-10-10 (5)).
+> conferma di «Termina» ricorda di fermarlo (**[v4.558]** dal 14/11 solo dove «Termina» chiude subito: su una palestra libera
+> o una scheda cambiata «Termina» apre il foglio «Fine allenamento», che è già la domanda). Estende il [v4.182], che per la
+> corsa a blocchi resta com'è (`docs/DECISIONI.md`, 2026-10-10 (5)).
 > **[v4.193] (2026-10-10)** **Una seduta a blocchi o una corsa dal vivo e l'orologio della stessa corsa si uniscono se
 > hanno in comune metà della registrazione più corta**, oltre allo sport e ai venti minuti: solo quelli univano alla corsa
 > anche un riscaldamento registrato a parte sull'orologio, e i suoi 2 km prendevano il posto dei 10 del telefono. Della

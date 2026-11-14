@@ -16,15 +16,25 @@ import java.util.UUID;
  * @param live      i totali di una corsa registrata dal vivo (V158, 10/10); null su ogni altra seduta
  * @param lighter   partita nella settimana di scarico di un piano, con i carichi più leggeri (V195, 03/11): il tracker lo
  *                  dice una volta, in cima
+ * @param free      una «Palestra libera» (14/11): una seduta di palestra senza scheda. Il tracker non offre «Memorizza per
+ *                  prossime sedute», che non avrebbe una scheda dove tenere, e dice che alla fine chiede se tenerla
  */
 public record WorkoutSessionView(UUID id, String planName,
         Instant startedAt, Instant finishedAt, String notes, String aiSummary,
         List<WorkoutExerciseLogView> exercises, Integer statedMinutes, app.myono.model.SportType sport,
-        List<WorkoutBlockLogView> blocks, LiveTotals live, boolean lighter) {
+        List<WorkoutBlockLogView> blocks, LiveTotals live, boolean lighter, boolean free) {
     /** Le collezioni ricevute, copiate: il record non cambia con chi le ha passate (DECISIONI 2026-11-13 (17)). */
     public WorkoutSessionView {
         blocks = blocks == null ? null : java.util.Collections.unmodifiableList(new java.util.ArrayList<>(blocks));
         exercises = exercises == null ? null : java.util.Collections.unmodifiableList(new java.util.ArrayList<>(exercises));
+    }
+
+    /** Una seduta di una scheda, o comunque non libera: le viste costruite prima del 14/11, nelle prove. */
+    public WorkoutSessionView(UUID id, String planName, Instant startedAt, Instant finishedAt, String notes,
+            String aiSummary, List<WorkoutExerciseLogView> exercises, Integer statedMinutes,
+            app.myono.model.SportType sport, List<WorkoutBlockLogView> blocks, LiveTotals live, boolean lighter) {
+        this(id, planName, startedAt, finishedAt, notes, aiSummary, exercises, statedMinutes, sport, blocks, live, lighter,
+                false);
     }
 
     /** Una seduta come tutte, senza lo scarico: le viste costruite prima del 03/11, nelle prove. */

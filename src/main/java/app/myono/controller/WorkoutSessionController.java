@@ -99,6 +99,12 @@ public class WorkoutSessionController {
     /** Where the coach's refusal at «Termina» is said: in place of its summary (errorAt). */
     static final String SUMMARY = "summary";
 
+    /** Il foglio «Fine allenamento» (14/11): il suo id nella pagina, e il parametro che lo manda aperto ({@code ?fine}). */
+    static final String KEEP_SHEET = "session-keep";
+
+    /** «Salva come scheda» con tutte le schede che un atleta può avere: niente è scritto, e la seduta resta aperta. */
+    static final String KEEP_FULL = "session.keep.full";
+
     /** The pattern the date of «Quando si è svolto» is written in, by a datetime-local field. */
     private static final java.time.format.DateTimeFormatter DATE_TIME_INPUT =
             java.time.format.DateTimeFormatter.ofPattern("yyyy-MM-dd'T'HH:mm");
@@ -112,18 +118,22 @@ public class WorkoutSessionController {
     private final app.myono.service.ActivityService activities;
     /** «Quanto hai spinto?» a seduta finita (07/11). */
     private final app.myono.service.EffortAsk efforts;
+    /** Il nome di una «Palestra libera» nella lingua dell'atleta (14/11); nullo nelle prove, e il servizio ha il suo. */
+    private final org.springframework.context.MessageSource messages;
 
-    /** Senza la domanda dello sforzo: le prove che costruiscono il controller a mano. */
+    /** Senza la domanda dello sforzo e senza le frasi: le prove che costruiscono il controller a mano. */
     public WorkoutSessionController(WorkoutSessionService sessions, TrainingHistoryService history,
             CurrentUserProvider currentUser, WatchLaps watchLaps, app.myono.service.TrainingPlanService plans,
             app.myono.service.ActivityService activities) {
-        this(sessions, history, currentUser, watchLaps, plans, activities, null);
+        this(sessions, history, currentUser, watchLaps, plans, activities, null, null);
     }
 
     @org.springframework.beans.factory.annotation.Autowired
     public WorkoutSessionController(WorkoutSessionService sessions, TrainingHistoryService history,
             CurrentUserProvider currentUser, WatchLaps watchLaps, app.myono.service.TrainingPlanService plans,
-            app.myono.service.ActivityService activities, app.myono.service.EffortAsk efforts) {
+            app.myono.service.ActivityService activities, app.myono.service.EffortAsk efforts,
+            org.springframework.context.MessageSource messages) {
+        this.messages = messages;
         this.efforts = efforts;
         this.sessions = sessions;
         this.history = history;
@@ -220,12 +230,27 @@ public class WorkoutSessionController {
         model.addAttribute("pageSize", TrainingHistoryService.PAGE_SIZE);
     }
 
+    /**
+     * La pagina di una seduta: il tracker mentre è aperta, il riepilogo dopo.
+     *
+     * <p>{@code ?fine} manda aperto il foglio «Fine allenamento» (14/11), dove «Termina» porta una seduta che può diventare
+     * una scheda ({@link #finish}): con lo script e senza, perché il foglio lo scrive il server con la seduta com'è adesso.
+     * Su una seduta che non ne ha uno - chiusa, o tornata com'era - il parametro non apre niente.
+     */
     @GetMapping("/sessions/{sessionId}")
-    public String open(@PathVariable UUID sessionId, @RequestParam(required = false) String dati, Model model) {
+    public String open(@PathVariable UUID sessionId, @RequestParam(required = false) String dati,
+            @RequestParam(required = false) String fine, Model model) {
         UUID userId = currentUser.get().id();
         return sessions.find(userId, sessionId)
                 .map(workout -> {
                     model.addAttribute("workout", workout);
+                    if (!workout.isFinished() && !workout.usesBlocks()) {
+                        Optional<app.myono.dto.KeepOffer> offer = sessions.keepOffer(userId, sessionId);
+                        model.addAttribute("keepOffer", offer.orElse(null));
+                        if (fine != null && offer.isPresent()) {
+                            model.addAttribute("openSheet", KEEP_SHEET);
+                        }
+                    }
                     model.addAttribute("trends", sessions.loadTrends(userId, sessionId));
                     model.addAttribute("howTo", sessions.howTo(userId, sessionId));
                     addHeavyLegs(model, userId, sessionId);
@@ -873,12 +898,47 @@ public class WorkoutSessionController {
      * <p>No note here. The session note has a form of its own that saves on leaving the field, and
      * this one sits beside it: it used to read {@code notes} anyway, receive nothing, and write the
      * note back empty on every finished workout (scan S-146).
+     *
+     * <p><b>Il foglio «Fine allenamento»</b> (14/11, {@link app.myono.dto.KeepOffer}). Una «Palestra libera», o una seduta di
+     * una scheda in cui oggi si sono aggiunti o sostituiti esercizi, a «Termina» non si chiude: va a {@code ?fine}, dove il
+     * foglio arriva aperto ({@link #open}), e si chiude da lì con la scelta ({@code keep}). Lo decide il server con la seduta
+     * di adesso, e non la pagina: un esercizio sostituito per oggi cambia una carta sola, e un bottone disegnato prima
+     * direbbe la cosa sbagliata. Senza script è lo stesso giro, con un rimando; con lo script un {@code HX-Redirect}, e il
+     * foglio manda la scelta con htmx, così la pagina che arriva chiede il riepilogo da sé come sempre.
+     * <ul>
+     * <li>{@code new}: una scheda nuova con gli esercizi di oggi ({@code TrainingPlanService.createFromWorkout}), con il nome
+     * del campo o quello proposto; una seduta libera diventa la prima della scheda ({@code becomesThePlan}). Con tutte le
+     * schede che può avere non si scrive niente e la seduta resta aperta, con la frase.</li>
+     * <li>{@code update}, solo per una scheda: la scheda prende i cambi di oggi per le due strade che c'erano già -
+     * «Memorizza per prossime sedute» per gli esercizi aggiunti, «per sempre nella scheda» per quelli sostituiti
+     * ({@code keepChangesInThePlan}) - e «Termina» fa il resto, come sempre.</li>
+     * <li>{@code today}: «Termina» e basta, la scheda resta com'era.</li>
+     * </ul>
      */
     @PostMapping("/sessions/{sessionId}/finish")
     public String finish(@PathVariable UUID sessionId,
+            @RequestParam(name = "keep", required = false) String keep,
+            @RequestParam(name = "name", required = false) String name,
             @RequestHeader(value = "HX-Request", required = false) String htmx,
             Model model, RedirectAttributes redirect, HttpServletResponse response) {
         UUID userId = currentUser.get().id();
+        Optional<app.myono.dto.KeepOffer> offer = sessions.keepOffer(userId, sessionId);
+        if (offer.isPresent()) {
+            KeepChoice choice = KeepChoice.of(keep);
+            if (choice == null || choice == KeepChoice.UPDATE && offer.get().free()) {
+                return askToKeep(sessionId, htmx, response);
+            }
+            if (choice == KeepChoice.NEW && !keptAsANewPlan(userId, sessionId, offer.get(), name)) {
+                if (htmx != null) {
+                    return answer(sessionId, null, KEEP_FULL, WHILE_OPEN, htmx, model, redirect, response);
+                }
+                redirect.addFlashAttribute("gymError", KEEP_FULL);
+                return "redirect:/sessions/" + sessionId;
+            }
+            if (choice == KeepChoice.UPDATE) {
+                keepTheChanges(userId, sessionId);
+            }
+        }
         boolean closed = sessions.finish(userId, sessionId);
         if (htmx != null) {
             model.addAttribute("summaryPending", closed);
@@ -894,6 +954,84 @@ public class WorkoutSessionController {
             redirect.addFlashAttribute("errorAt", SUMMARY);
         }
         return answer(sessionId, null, null, ANY_STATE, null, model, redirect, response);
+    }
+
+    /** Le tre risposte del foglio «Fine allenamento», lette da un elenco chiuso: il valore arriva dal browser. */
+    enum KeepChoice {
+        NEW, UPDATE, TODAY;
+
+        static KeepChoice of(String raw) {
+            for (KeepChoice known : values()) {
+                if (known.name().equalsIgnoreCase(raw == null ? "" : raw.strip())) {
+                    return known;
+                }
+            }
+            return null;
+        }
+    }
+
+    /**
+     * Il foglio «Fine allenamento», aperto dal server: a {@code ?fine} con l'ancora sul foglio, un rimando a un invio normale
+     * e {@code HX-Redirect} a htmx (mai un {@code redirect:} a htmx).
+     */
+    private static String askToKeep(UUID sessionId, String htmx, HttpServletResponse response) {
+        String sheet = "/sessions/" + sessionId + "?fine#" + KEEP_SHEET;
+        if (htmx == null) {
+            return "redirect:" + sheet;
+        }
+        response.setHeader("HX-Redirect", sheet);
+        response.setStatus(HttpServletResponse.SC_NO_CONTENT);
+        return null;
+    }
+
+    /**
+     * «Salva come scheda»: la scheda nuova con gli esercizi di oggi, e una seduta libera che ne diventa la prima.
+     *
+     * @return false quando la scheda non è nata (l'atleta ha già tutte quelle che può avere)
+     */
+    private boolean keptAsANewPlan(UUID userId, UUID sessionId, app.myono.dto.KeepOffer offer, String name) {
+        String named = name == null || name.isBlank() ? offer.proposedName() : name;
+        Optional<app.myono.service.TrainingPlanService.FromWorkout> written =
+                plans.createFromWorkout(userId, named, offer.exercises());
+        if (written.isEmpty()) {
+            return false;
+        }
+        if (offer.free()) {
+            sessions.becomesThePlan(userId, sessionId, written.get().planId(), written.get().name(), written.get().lines());
+        }
+        return true;
+    }
+
+    /**
+     * «Aggiorna «NOME»»: gli esercizi aggiunti prendono «Memorizza», e ogni sostituito va nella scheda come «per sempre»
+     * sopra la carta ({@link #pastSwap}) - la scheda lo prende, poi la riga conta per la voce.
+     */
+    private void keepTheChanges(UUID userId, UUID sessionId) {
+        for (WorkoutSessionService.PlanChange change : sessions.keepChangesInThePlan(userId, sessionId)) {
+            WorkoutSessionService.ForGood good = change.good();
+            if (plans.replaceForGood(userId, good.planId(), good.planExerciseId(), good.name(), good.catalogId(),
+                    LocaleContextHolder.getLocale().getLanguage())) {
+                sessions.keptInThePlan(userId, sessionId, change.exerciseLogId());
+            }
+        }
+    }
+
+    /**
+     * «Palestra libera» in «Scegli la scheda» (14/11): una seduta di palestra senza scheda, e il tracker vuoto. Il rifiuto -
+     * un allenamento già aperto - torna alla palestra di «Scegli la scheda», che dice quale e porta dentro, come «Esegui».
+     */
+    @PostMapping("/allenamento/palestra-libera")
+    public String startFree(RedirectAttributes redirect) {
+        String name = messages == null ? null
+                : messages.getMessage("session.free.name", null, null, LocaleContextHolder.getLocale());
+        app.myono.dto.WorkoutStart start = sessions.startFree(currentUser.get().id(), name);
+        if (start.started()) {
+            return "redirect:/sessions/" + start.sessionId();
+        }
+        if (start.wasBlocked()) {
+            redirect.addFlashAttribute("workoutAlreadyRunning", start.blockedBy());
+        }
+        return "redirect:" + START_CHOICE + "?sport=" + app.myono.model.SportType.STRENGTH.id();
     }
 
     /**
@@ -1029,6 +1167,9 @@ public class WorkoutSessionController {
         UUID reader = currentUser.get().id();
         model.addAttribute("workout", workout);
         model.addAttribute("gymError", errorKey);
+        // «Termina» chiede o no di confermare a seconda del foglio «Fine allenamento» (14/11): viaggia con ogni risposta.
+        model.addAttribute("keepOffer", workout.isFinished() || workout.usesBlocks() ? null
+                : sessions.keepOffer(reader, workout.id()).orElse(null));
         // «Quanto hai spinto?» con lo scambio di «Termina» (07/11): la riga di activities la seduta la scrive lì.
         if (workout.isFinished()) {
             activities.activityOfSession(reader, workout.id())
