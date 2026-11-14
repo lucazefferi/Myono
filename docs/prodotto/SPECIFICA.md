@@ -565,7 +565,8 @@ informativo senza vendor lock-in.
 > condensato, ma in minuscolo a 15 punti, centrata, con davanti un puntino verde («Pronto a spingere»), blu («Buona
 > condizione»), giallo («Attenzione»), arancio («Consigliato il riposo»), rosso («Riposo assoluto») o grigio («Dati
 > assenti»), uguale in ogni tavolozza; in Galassia il puntino si accende. Il «?» sta nell'angolo in alto a destra della
-> tessera. E in Galassia l'anello della condizione è spesso e quello delle calorie sottile con l'alone (era il contrario).
+> tessera, ed è lui ad aprire la spiegazione: la parola non la apre più. E in Galassia l'anello della condizione è spesso e quello di «Bruciate in allenamento» sottile con l'alone (era il
+> contrario).
 > `docs/DECISIONI.md`, 2026-11-14 (7).
 
 > **[v4.71] (2026-10-03)** **Una gara ha la sua carta sulla home, dai sette giorni prima fino al giorno stesso**, sopra «In

@@ -49121,15 +49121,21 @@ SPINGERE») con il «?» appeso in fondo a destra.
   riposo», rosso «Riposo assoluto», grigio «Dati assenti». Colori fissi, i gettoni `--condition-*` in `:root`, uguali in ogni
   tavolozza come l'angolo delle carte: un codice che cambia con l'accento non è un codice. Il server mette la fascia sulla
   parola (`is-ready`…), il foglio di stile il colore. In Galassia il puntino ha l'alone del suo colore;
-- **il «?» nell'angolo in alto a destra della tessera**, come in «Questa settimana» e «Bruciate». Resta dentro al summary,
-  quindi il tocco sulla parola o sul segno apre lo stesso fumetto. A 360 punti il segno toccava la fine di «CONDIZIONE
+- **il «?» nell'angolo in alto a destra della tessera**, come in «Questa settimana» e «Bruciate». È il summary intero, 44
+  per 44, come il «?» delle testate (`.page-top-explain`), con il segno da 16 a otto punti dall'angolo; il fumetto si apre
+  sotto di lui. Spostare nell'angolo il solo segno, lasciando il summary sotto la parola, non bastava: col dito vero
+  (tocco via CDP) Chromium mandava il click alla tessera e il fumetto non si apriva. **La parola non apre più il fumetto**:
+  fino al 14/11 parola e «?» erano lo stesso summary; ora lo apre il «?», come nelle tessere accanto. A 360 punti il segno toccava la fine di «CONDIZIONE
   FISICA»: lì la scritta si stringe di un soffio, e restano sette punti d'aria (misurati).
 
 **E gli anelli, solo in Galassia.** La condizione da 5 a 8,5 punti del disegno (l'arco e la tela, `FILO` in `app.js`), circa
 9 punti sul telefono; le calorie da 2,3 a 1,15 (circa 2,4 punti) con l'alone nei colori dei loro archi, un filtro SVG nel
-frammento (`#kcalAlone`). L'alone arriva a disegno finito: su archi che la maschera scopre sarebbe una sfocatura per
-fotogramma per due secondi e mezzo, la cosa che `NoGlowTest` e il blocco di Galassia vietano. In Bento gli anelli restano
-com'erano: lì la condizione è già spessa (9 su 140), e un alone in Bento non c'è.
+frammento (`#kcalAlone`), su un gruppo fuori dalla maschera (dentro, la maschera tagliava l'alone a un bordo netto). L'anello
+è quello di «Bruciate in allenamento» accanto alla condizione, non quello del cibo, che l'alone ce l'ha dal 14/11 (1).
+L'alone arriva a disegno finito: su archi che la maschera scopre sarebbe una sfocatura per fotogramma per due secondi e
+mezzo, quello che il commento in testa al blocco di Galassia vieta (nessuna prova lo guarda: `NoGlowTest` esclude il blocco).
+Passando a Galassia dal selettore si accende subito, come la tela della condizione. In Bento gli anelli restano com'erano:
+lì la condizione è già spessa (9 su 140), e un alone in Bento non c'è.
 
 **Cosa non si fa.** L'anello della condizione non cambia colore con la fascia: il colore lo dice il puntino, l'arco resta nei
 due colori della tavolozza. `TheConditionWordHasItsDotTest`.

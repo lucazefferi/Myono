@@ -17173,7 +17173,6 @@ label.error-page-menu {
   white-space: nowrap;
 }
 .readiness-left .gauge-hero { margin: auto 0; }
-.readiness-left .readiness-state { margin-top: 4px; }
 .readiness-left .checkin-door { margin-top: 16px; align-self: stretch; }
 /* LA PORTA DEL CHECK-UP E' UNA TESSERA (Luca, 12/11: «Check up da fare così non mi piace rendilo una card con spessore»), con
    il materiale del bento delle caselle accanto (sopra, `.bento-tile`): l'occhiello «Check-up» e sotto lo stato grande, «Da
@@ -17213,9 +17212,12 @@ label.error-page-menu {
    bello e adatto alla home (sia tema galassia che bento, anche uguali)», mock A): la frase com'e' scritta, in minuscolo e
    centrata, con davanti un puntino nel colore della fascia (i gettoni --condition-*, sopra in :root). Le parole lunghe
    («Consigliato il riposo») vanno su due righe pari (balance). Il «?» va nell'angolo in alto a destra della tessera, come
-   nelle tessere accanto: e' dentro al summary, quindi il tocco apre il fumetto come prima. */
-.readiness-left .gauge-state { font-family: var(--sans); font-size: 15px; font-weight: 400; letter-spacing: 0; line-height: 1.2;
-  text-transform: none; text-align: center; text-wrap: balance; }
+   nelle tessere accanto: e' il summary intero, 44 per 44, come il «?» delle testate; il segno disegnato sta a 8 punti
+   dall'angolo, e il bersaglio si stende verso la tessera. */
+/* Alta quanto il summary che la portava fino al 14/11 (44, piu' i 4 sopra): con la parola fuori la tessera si accorciava di
+   venti punti, e con lei la fila, e l'anello delle calorie che ne prende l'altezza. */
+.readiness-left .gauge-state { margin-top: 4px; padding-top: 8px; min-height: 44px; font-family: var(--sans); font-size: 15px; font-weight: 400; letter-spacing: 0;
+  line-height: 1.2; text-transform: none; text-align: center; text-wrap: balance; }
 .readiness-left .gauge-state::before { content: ""; display: inline-block; vertical-align: .12em; width: 8px; height: 8px;
   margin-right: 8px; border-radius: 50%; }
 .readiness-left .gauge-state.is-ready::before { background: var(--condition-ready); }
@@ -17224,8 +17226,9 @@ label.error-page-menu {
 .readiness-left .gauge-state.is-easeOff::before { background: var(--condition-ease-off); }
 .readiness-left .gauge-state.is-rest::before { background: var(--condition-rest); }
 .readiness-left .gauge-state.is-unknown::before { background: var(--condition-unknown); }
-.readiness-left .readiness-state > summary { justify-content: center; }
-.readiness-left .readiness-state .explain-mark { position: absolute; top: 8px; right: 8px; width: 16px; height: 16px; font-size: 11px; }
+.readiness-left .readiness-state > summary { position: absolute; top: 0; right: 0; width: 44px; height: 44px; min-height: 44px;
+  margin: 0; padding: 8px; justify-content: flex-end; align-items: flex-start; }
+.readiness-left .readiness-state .explain-mark { width: 16px; height: 16px; font-size: 11px; }
 /* A 360 il «?» toccava la fine di «CONDIZIONE FISICA» (misurato: zero punti d'aria); la scritta si stringe di un soffio solo li',
    e restano sette punti. */
 @media (max-width: 374px) { .readiness-left .gauge-caption { letter-spacing: .4px; } }
@@ -20166,14 +20169,17 @@ a.workout-load { display: flex; align-items: center; justify-content: center; ga
 :root[data-style="galassia"] .gauge-hero .gauge-track { stroke-width: 8.5; stroke: color-mix(in srgb, var(--ink) 6%, transparent); }
 :root[data-style="galassia"] .gauge-hero .gauge-arc { stroke-width: 9; }
 /* L'anello delle calorie, sottile e acceso (14/11, lo scambio qui sopra): il tratto da 2,3 a 1,15, e l'alone nei colori dei suoi
-   archi, il filtro #kcalAlone del frammento. Il filtro arriva a disegno finito: sugli archi che la maschera scopre sarebbe una
-   sfocatura per fotogramma per due secondi e mezzo (NoGlowTest, «niente che si ridipinga»). A riposo, e senza animazioni, c'e'. */
+   archi, il filtro #kcalAlone del frammento, su un gruppo fuori dalla maschera. Il filtro arriva a disegno finito (2,5 secondi,
+   come kcal-draw): sugli archi che la maschera scopre sarebbe una sfocatura per fotogramma, quello che il commento in cima a
+   questo blocco vieta («niente che si ridipinga»). A riposo, e senza animazioni, c'e'. Ridisegnato dal selettore (Bento →
+   Galassia, is-relit da myonoAnello.riaccendi) si accende subito, come la tela della condizione. */
 :root[data-style="galassia"] .kcal-ring circle,
 :root[data-style="galassia"] .kcal-ring path { stroke-width: 1.15; }
 :root[data-style="galassia"] .kcal-ring .kcal-reveal { stroke-width: 8; }
-:root[data-style="galassia"] .kcal-ring-arcs { filter: url(#kcalAlone); }
+:root[data-style="galassia"] .kcal-ring-glow { filter: url(#kcalAlone); }
 @media (prefers-reduced-motion: no-preference) {
-  :root[data-style="galassia"] .tile-burn.is-visible .kcal-ring-arcs { animation: kcal-accende 2.45s step-end; }
+  :root[data-style="galassia"] .tile-burn.is-visible .kcal-ring-glow { animation: kcal-accende 2.5s step-end; }
+  :root[data-style="galassia"] .tile-burn.is-relit .kcal-ring-glow { animation: none; }
 }
 @keyframes kcal-accende { from { filter: none; } }
 /* Il puntino della condizione si accende nel suo colore. */

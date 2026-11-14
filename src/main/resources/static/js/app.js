@@ -11415,6 +11415,11 @@ document.addEventListener('toggle', function (event) {
         if (tela) tela.remove();
         anello.classList.remove('is-lit');
       });
+      // E l'alone delle calorie (app.css, «L'anello delle calorie, sottile e acceso»): passando a Galassia dal selettore si accende
+      // subito, non dopo i due secondi e mezzo del disegno che l'anello ha gia' fatto.
+      Array.prototype.forEach.call(document.querySelectorAll('.tile-burn'), function (tessera) {
+        tessera.classList.add('is-relit');
+      });
       inizia(document, true);
     },
   };
