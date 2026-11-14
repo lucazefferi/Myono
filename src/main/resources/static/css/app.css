@@ -16774,6 +16774,58 @@ input.weight-sheet-field {
 .meal-help { margin: 8px 0 0; font-size: 13px; }
 .meal-form .nutrition-cost { margin-top: 8px; }
 
+/* ---------- «Registra un pasto passato» (14/11) ----------
+   Luca, sui mock: «tienilo che sia un bottone, che si capisca che è un bottone interagibile». Il secondario della casa,
+   largo quanto la sua scritta, con il calendario davanti; toccato dice «Pasto di un altro giorno» e sotto si apre la scelta:
+   Ieri e Scegli la data in due pastiglie della stessa larghezza, il calendario del telefono quando serve, e la frase. Lo
+   stato aperto lo scrive app.js sul contenitore (`is-open`), il server dopo un rifiuto. Senza script il bottone non c'e' e
+   la scelta si vede sempre, con Oggi in piu' (nutrition-card :: mealForm). */
+.meal-past { margin: 16px 0 0; }
+.btn.meal-past-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  font-size: 15px;
+  letter-spacing: 0;
+  text-transform: none;
+}
+.meal-past-toggle .ico { display: block; flex: 0 0 auto; width: 18px; height: 18px; }
+.meal-past-other { display: none; }
+.meal-past.is-open .meal-past-ask { display: none; }
+.meal-past.is-open .meal-past-other { display: inline; }
+.meal-past-choice { min-width: 0; margin: 16px 0 0; padding: 0; border: 0; }
+.meal-past-legend {
+  padding: 0;
+  margin: 0 0 8px;
+  font-size: 13px;
+  color: var(--mut);
+}
+.meal-past-pills { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.meal-past-pills .programme-pill { padding: 8px 4px; font-size: 15px; letter-spacing: 0; text-align: center; text-transform: none; }
+input.meal-past-date { margin: 8px 0 0; }
+.meal-past-says { margin: 8px 0 0; font-size: 14px; color: var(--mut); }
+/* Con lo script il bottone dice gia' cos'e' la scelta: la legenda resta per chi legge con la voce, fuori dalla vista. */
+@media (scripting: enabled) {
+  .meal-past-choice,
+  label.meal-past-today,
+  input.meal-past-date { display: none; }
+  .meal-past.is-open .meal-past-choice { display: block; }
+  .meal-past.is-open input.meal-past-date.is-chosen { display: block; }
+  .meal-past-legend {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}
+@media (scripting: none) {
+  .btn.meal-past-toggle { display: none; }
+  .meal-past-pills { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+
 /* Il piano del nutrizionista: il comando della scansione a tutta larghezza sotto il messaggio. */
 .diet-professional .diet-scan-open {
   display: flex;
@@ -18145,6 +18197,24 @@ a.card.week-plan.checkup-card { color: inherit; text-decoration: none; }
   background: var(--field);
   color: var(--mut2);
   opacity: 1;
+}
+/* «Registra un pasto passato» sulla piega piena (14/11). La faccia scura dei bottoni, sul rosa, era un blocco illeggibile
+   nel mock di Bento: qui e' il velo chiaro del campo, la scritta nell'inchiostro della piega, il bordo dell'inchiostro a
+   meta', e un fianco corto dello stesso inchiostro. Le due pastiglie hanno lo stesso velo, e quella scelta e' piena
+   nell'inchiostro con la scritta nell'accento: due veli uguali non dicevano quale fosse scelta. */
+.nutrition-actions > .meal-log[open] .meal-past-toggle,
+.nutrition-actions > .meal-log[open] .meal-past-pills .programme-pill {
+  --solid: rgba(255, 255, 255, .3);
+  background: rgba(255, 255, 255, .3);
+  border: 1px solid color-mix(in srgb, var(--on-accent) 50%, transparent);
+  box-shadow: 0 2px 0 color-mix(in srgb, var(--on-accent) 35%, transparent);
+  color: var(--on-accent);
+}
+.nutrition-actions > .meal-log[open] .meal-past-pills .programme-pill:has(input:checked) {
+  --solid: var(--on-accent);
+  background: var(--on-accent);
+  border-color: var(--on-accent);
+  color: var(--accent);
 }
 
 /* ---------- IL TOCCO SI VEDE (Luca, 29/09) ----------
@@ -20243,6 +20313,30 @@ a.workout-load { display: flex; align-items: center; justify-content: center; ga
 :root[data-style="galassia"] .nutrition-actions > .meal-log[open] label.meal-photo { color: #fff; }
 :root[data-style="galassia"] .nutrition-actions > .meal-log[open] .meal-field input,
 :root[data-style="galassia"] .nutrition-actions > .meal-log[open] .meal-field textarea { border-color: var(--line-soft); }
+/* «Registra un pasto passato» (14/11): un secondario, quindi non il vetro acceso dei pieni ma vetro scuro, con il filo del
+   colore e la scritta chiara; le pastiglie il velo del campo, e quella scelta il vetro tinto con la scritta del colore. */
+:root[data-style="galassia"] .nutrition-actions > .meal-log[open] .meal-past-toggle {
+  --solid: rgb(12 13 24 / .72);
+  background:
+    linear-gradient(180deg, rgb(255 255 255 / .1), transparent 55%),
+    rgb(12 13 24 / .72);
+  border: 1px solid var(--line);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / .18), 0 2px 0 rgb(0 0 0 / .35);
+  color: #fff;
+}
+:root[data-style="galassia"] .nutrition-actions > .meal-log[open] .meal-past-pills .programme-pill {
+  --solid: var(--field);
+  background: var(--field);
+  border-color: var(--line);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / .12);
+  color: #fff;
+}
+:root[data-style="galassia"] .nutrition-actions > .meal-log[open] .meal-past-pills .programme-pill:has(input:checked) {
+  --solid: color-mix(in srgb, var(--vetro) 22%, transparent);
+  background: color-mix(in srgb, var(--vetro) 22%, transparent);
+  border-color: var(--vetro);
+  color: var(--accent-text);
+}
 
 /* ---------- L'ANELLO DELLE CALORIE (14/11) ----------
    Luca: «anello piccolo delle calorie in alto in home e nella scheda nutrizione, con aloni come anello condizione». Piu'

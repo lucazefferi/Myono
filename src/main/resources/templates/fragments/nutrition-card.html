@@ -653,6 +653,69 @@
              read as "now analyse this" (reported with a screenshot, before the taglio). */-->
         <button class="btn btn-primary meal-analyse" type="submit" hidden th:if="${folded}"
                 th:text="#{nutrition.log.analyse}">Analyse photo</button>
+        <!--/* REGISTRA UN PASTO PASSATO (Luca, 14/11, sulla segnalazione di un tester: «non riesco a inserire l'allenamento
+             nella giornata precedente [...] Stessa cosa con l'alimentazione»; poi sui mock: «metti un bottone solo
+             "registra pasto passato" che apre selezione ieri o data», «tienilo che sia un bottone»). Un bottone vero sotto
+             la casella; toccato dice «Pasto di un altro giorno» e sotto compaiono Ieri, già scelto, e il calendario del
+             telefono, da tre giorni fa a ieri. Il giorno lo verifica il server (NutritionService.dayOfMeal).
+
+             CHIUSO NON MANDA NIENTE DI DIVERSO DA OGGI. Con lo script la scelta non si vede finché il bottone non la apre
+             (`is-open`, il foglio di stile), e app.js la spegne (`disabled`) quando la richiude: un campo spento non parte
+             e non ferma l'invio, quindi il calendario può essere `type="date"` (src/main/resources/templates/CLAUDE.md). Chiusa e mai toccata
+             manda «Oggi», la scelta nascosta. Senza script il bottone non c'è e la scelta si vede sempre, con Oggi in
+             più: Oggi, Ieri, Scegli la data, il calendario, e la frase che non sa ancora il giorno. Un giorno scritto
+             nel calendario vince sulla scelta, perché senza script l'atleta può scriverlo senza toccare la pastiglia.
+             Dopo un rifiuto senza script la scelta torna com'era, aperta se non era oggi; autocomplete spento, o un
+             browser che rimette le scelte ricaricando manderebbe ieri da una scelta chiusa. */-->
+        <div class="meal-past" data-meal-past
+             th:with="oggi=${nutrition.day()}, indietro=${T(app.myono.service.NutritionService).DAYS_BACK},
+                      scelto=${refused ? mealWhen : null}, giorno=${refused ? mealDay : null},
+                      aperto=${scelto == 'yesterday' or scelto == 'date' or not #strings.isEmpty(giorno)}"
+             th:classappend="${aperto} ? 'is-open'">
+            <button type="button" class="btn btn-secondary btn-small meal-past-toggle" data-meal-past-toggle
+                    aria-controls="meal-past-choice" th:attr="aria-expanded=${aperto}">
+                <span th:replace="~{fragments/icons :: icon('calendar')}"></span>
+                <span class="meal-past-ask" th:text="#{nutrition.log.past}">Log a past meal</span>
+                <span class="meal-past-other" th:text="#{nutrition.log.past.other}">A meal from another day</span>
+            </button>
+            <fieldset class="meal-past-choice" id="meal-past-choice">
+                <legend class="meal-past-legend" th:text="#{nutrition.log.past.other}">A meal from another day</legend>
+                <div class="meal-past-pills">
+                    <label class="programme-pill meal-past-today">
+                        <input type="radio" name="when" value="today" autocomplete="off"
+                               th:checked="${scelto != 'yesterday' and scelto != 'date'}">
+                        <span th:text="#{nutrition.log.past.today}">Today</span>
+                    </label>
+                    <label class="programme-pill">
+                        <input type="radio" name="when" value="yesterday" autocomplete="off"
+                               th:checked="${scelto == 'yesterday'}">
+                        <span th:text="#{nutrition.log.past.yesterday}">Yesterday</span>
+                    </label>
+                    <label class="programme-pill">
+                        <input type="radio" name="when" value="date" autocomplete="off" th:checked="${scelto == 'date'}">
+                        <span th:text="#{nutrition.log.past.pick}">Pick the date</span>
+                    </label>
+                </div>
+                <input type="date" name="day" class="meal-past-date" autocomplete="off" data-meal-past-day
+                       th:classappend="${scelto == 'date'} ? 'is-chosen'"
+                       th:min="${oggi.minusDays(indietro)}" th:max="${oggi.minusDays(1)}" th:value="${giorno}"
+                       th:attr="aria-label=#{nutrition.log.past.day}">
+                <!--/* La frase con il giorno giusto: il server le scrive tutte e tre, una per giorno che il calendario offre,
+                     e lo script mostra quella del giorno scelto; senza script quella che non sa il giorno. */-->
+                <p class="meal-past-says"
+                   th:with="detto=${scelto == 'yesterday' ? oggi.minusDays(1).toString() : giorno},
+                            datato=${not #strings.isEmpty(detto) and detto >= oggi.minusDays(indietro).toString()
+                                     and detto <= oggi.minusDays(1).toString()}">
+                    <span data-meal-past-says="" th:hidden="${datato}" th:text="#{nutrition.log.past.saysAny}">Up to three days back.</span>
+                    <th:block th:each="passo : ${#numbers.sequence(1, indietro)}" th:with="quel=${oggi.minusDays(passo)}">
+                        <span th:hidden="${quel.toString() != detto}" th:attr="data-meal-past-says=${quel}"
+                              th:text="${passo == 1} ? #{nutrition.log.past.saysYesterday}
+                                                     : #{nutrition.log.past.saysDay(${when.formatDate(quel, 'EEEE d')})}">
+                            Up to three days back.</span>
+                    </th:block>
+                </p>
+            </fieldset>
+        </div>
         <p class="muted meal-help" th:text="#{nutrition.log.help}">With amounts, even by eye.</p>
         <!--/* What logging a meal costs, said where it is spent - with the two ways to spend less. */-->
         <p class="muted nutrition-cost" th:text="#{nutrition.log.cost}">

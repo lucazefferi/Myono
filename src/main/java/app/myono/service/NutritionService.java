@@ -83,13 +83,17 @@ public class NutritionService {
     }
 
     /**
-     * L'ora dell'ultimo pasto registrato nel giorno di alimentazione {@code day}, o null se non ce n'e'.
+     * L'ora in cui e' stato registrato l'ultimo pasto del giorno di alimentazione {@code day} o del giorno prima, o null
+     * se non ce n'e'.
      *
-     * <p>Per il parere del cibo sulla home: scritto prima di questo pasto non descrive piu' la giornata, e non si mostra
-     * (Luca, 03/10: «sparisce appena registri un pasto»).
+     * <p>Per il parere del cibo: scritto prima di questo pasto non descrive piu' la giornata, e non si mostra (Luca,
+     * 03/10: «sparisce appena registri un pasto»). <b>Anche il giorno prima</b> (14/11): il parere legge oggi e come si e'
+     * chiusa ieri (il blocco del cibo in {@code DashboardCommentService}), e da quando un pasto si registra su un giorno
+     * passato quello del mattino che diceva «ieri ti sei fermato a 1200 kcal» restava li' sopra al pasto di ieri appena
+     * aggiunto. I giorni piu' indietro il parere non li legge, e un pasto li' non lo tocca.
      */
     public java.time.Instant lastMealAt(UUID userId, LocalDate day) {
-        return entries.lastLoggedAt(userId, day);
+        return entries.lastLoggedBetween(userId, day.minusDays(1), day);
     }
 
     /**
@@ -204,17 +208,75 @@ public class NutritionService {
     }
 
     /**
-     * Estimates a meal and logs it.
+     * Fino a quanti giorni indietro si registra un pasto (Luca, 14/11, sulla segnalazione di un tester - «non riesco a
+     * inserire l'allenamento nella giornata precedente [...] Stessa cosa con l'alimentazione» - e sui mock: «Non può aver
+     * senso registrare un pasto anche quello per fino a 3 giorni passati»). Il calendario del modulo va da qui a ieri, e
+     * {@link #dayOfMeal} rifiuta il resto.
+     */
+    public static final int DAYS_BACK = 3;
+
+    /** Le tre scelte del modulo del pasto ({@code when}): oggi, ieri, e il giorno scritto nel calendario. */
+    static final String TODAY = "today";
+    static final String YESTERDAY = "yesterday";
+    static final String A_DATE = "date";
+
+    /**
+     * Il giorno di alimentazione su cui va un pasto, da quello che il modulo ha mandato; null quando non e' un giorno
+     * su cui un pasto puo' andare.
+     *
+     * <p>Il giorno dell'atleta, non del server: oggi e' il giorno di alimentazione ({@link AthleteClock#dayOfEating}),
+     * quello che la carta conta e su cui i pasti si sono sempre scritti, quindi fra mezzanotte e le 04:00 «ieri» e' il
+     * giorno prima della serata ancora in corso. Il modulo e' un suggerimento: il calendario del telefono ha i suoi
+     * limiti, e un giorno fuori da questi arriva lo stesso da una pagina rimasta aperta oltre le 04:00 o scritto a mano.
+     *
+     * @param when {@code today} o niente (il modulo con la scelta chiusa, che non la manda), {@code yesterday},
+     *             {@code date}; altro e' rifiutato
+     * @param day  il giorno del calendario, {@code 2026-11-13}: vince sulla scelta quando c'e', perche' senza script il
+     *             calendario si vede sempre e l'atleta che l'ha scritto ha detto quel giorno
+     */
+    public LocalDate dayOfMeal(UUID userId, String when, String day) {
+        return dayOfMeal(clock.dayOfEating(userId), when, day);
+    }
+
+    /** L'aritmetica di {@link #dayOfMeal(UUID, String, String)} su un oggi dato, cosi' che si provi a una data fissa. */
+    public static LocalDate dayOfMeal(LocalDate today, String when, String day) {
+        String chosen = when == null ? "" : when.strip();
+        String written = day == null ? "" : day.strip();
+        if (!chosen.isEmpty() && !List.of(TODAY, YESTERDAY, A_DATE).contains(chosen)) {
+            return null;
+        }
+        LocalDate on;
+        if (!written.isEmpty()) {
+            try {
+                on = LocalDate.parse(written);
+            } catch (java.time.format.DateTimeParseException e) {
+                return null;
+            }
+        } else if (A_DATE.equals(chosen)) {
+            // «Scegli la data» senza una data: non si indovina quale.
+            return null;
+        } else {
+            on = YESTERDAY.equals(chosen) ? today.minusDays(1) : today;
+        }
+        return on.isBefore(today.minusDays(DAYS_BACK)) || on.isAfter(today) ? null : on;
+    }
+
+    /**
+     * Estimates a meal and logs it, on the day the athlete said ({@link #dayOfMeal}): today, or up to
+     * {@link #DAYS_BACK} days back since 14/11.
      *
      * <p>The per-day ceiling is checked first, before the model is called: refusing after paying for
-     * an estimate would spend the athlete's allowance to tell them they had run out of room.
+     * an estimate would spend the athlete's allowance to tell them they had run out of room. It counts
+     * the day the meal goes on.
      *
      * @param text   what the athlete typed, such as "60g orzo, 150g pollo"; may be blank with photos
      * @param photos the plate, never stored — read on this request and gone when it ends
+     * @param day    the day of eating it goes on, from {@link #dayOfMeal}: read once at the start of the request, so a
+     *               meal sent at 03:59 stays on the evening it was sent from even when the estimate ends after 04:00
      * @return whether it was logged, or why not
      */
-    public MealLogged log(UUID userId, String text, List<UploadedImage> photos) {
-        if (countToday(userId) >= MAX_ENTRIES_PER_DAY) {
+    public MealLogged log(UUID userId, String text, List<UploadedImage> photos, LocalDate day) {
+        if (countOn(userId, day) >= MAX_ENTRIES_PER_DAY) {
             log.info("Nutrition log refused for user {}: at the daily entry ceiling", userId);
             return MealLogged.failed("nutrition.error.tooManyEntries");
         }
@@ -225,7 +287,7 @@ public class NutritionService {
         String key = reuseKey(text, photos);
         NutritionEntry known = key == null ? null : entries.lastMatching(userId, key).orElse(null);
         if (known != null) {
-            store(userId, new MealEstimate(known.getDescription(), known.getKcal(),
+            store(userId, day, new MealEstimate(known.getDescription(), known.getKcal(),
                     known.getCarbsG(), known.getProteinG(), known.getFatG(),
                     null, itemsOf(userId, known)), key, known.getSource(), true);
             log.info("Nutrition entry reused for user {}, no interaction spent", userId);
@@ -241,7 +303,7 @@ public class NutritionService {
 
         NutritionSource source = photos == null || photos.isEmpty()
                 ? NutritionSource.TEXT : NutritionSource.PHOTO;
-        store(userId, estimate, key, source, false);
+        store(userId, day, estimate, key, source, false);
         return MealLogged.ok();
     }
 
@@ -352,7 +414,7 @@ public class NutritionService {
      * while the estimate was in flight. Gone means gone — nothing is resurrected.
      *
      * <p>An explicit {@code save} and no {@code @Transactional}, for the reason written on
-     * {@link #countToday}: this is called from {@link #correct} in this same class, so the annotation
+     * {@link #countOn}: this is called from {@link #correct} in this same class, so the annotation
      * would never reach the proxy that applies it and the mutation would be made on an entity nobody
      * is going to flush. The save carries its own transaction and is the whole write.
      */
@@ -432,14 +494,14 @@ public class NutritionService {
      * the proxy that applies it — decoration, not a transaction. This codebase has shipped that bug
      * twice already. Neither needs one: a single repository call carries its own.
      */
-    private long countToday(UUID userId) {
-        return entries.countByUserIdAndLoggedOn(userId, clock.dayOfEating(userId));
+    private long countOn(UUID userId, LocalDate day) {
+        return entries.countByUserIdAndLoggedOn(userId, day);
     }
 
-    private void store(UUID userId, MealEstimate estimate, String key, NutritionSource source,
+    private void store(UUID userId, LocalDate day, MealEstimate estimate, String key, NutritionSource source,
             boolean reused) {
         UUID id = ids.newId();
-        entries.save(new NutritionEntry(id, userId, clock.dayOfEating(userId),
+        entries.save(new NutritionEntry(id, userId, day,
                 estimate.description(), key, estimate.kcal(), estimate.carbsG(),
                 estimate.proteinG(), estimate.fatG(), source, reused));
         if (!estimate.items().isEmpty()) {

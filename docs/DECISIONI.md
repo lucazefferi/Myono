@@ -610,6 +610,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-11-03 (18) — Gli alimenti di un pasto, ognuno con calorie e macro
 - 2026-11-13 (11) — Il piano alimentare caricato si elimina: «Elimina il piano» in fondo alla sua carta
 - 2026-11-13 (24) — «Registra un pasto» dal comando rapido: la casella sopra la tastiera, a fine stima la vista ferma sui numeri, e «Analizza foto» spento che si legge
+- 2026-11-14 (3) — Registra un pasto passato: un bottone sotto la casella, Ieri o il calendario fino a tre giorni indietro, e il parere del cibo che non resta a dire il falso
 
 ### Interfaccia e marchio
 
@@ -48857,3 +48858,73 @@ ho lette (la regola di non elencarle vale): se un valore dice ancora il nome di 
 e non ancora salvata, fino a 48 ore prima, si perde: la pagina la cancella in silenzio, e una pagina aperta prima del
 rilascio riceve 409 al salvataggio, con la frase di una corsa di un altro account. Vale anche per una corsa finita e non
 salvata per la rete. Per questo il rilascio si fa la sera tardi.
+
+## 2026-11-14 (3) — Registra un pasto passato: un bottone sotto la casella, Ieri o il calendario fino a tre giorni indietro, e il parere del cibo che non resta a dire il falso
+
+**Prima.** Un pasto finiva sempre nel giorno in cui lo si scriveva. La segnalazione di un tester, girata da Luca: *«non
+riesco a inserire l'allenamento nella giornata precedente [...] Stessa cosa con l'alimentazione»*. Sui mock Luca ha
+deciso il perimetro e la forma: *«Non può aver senso registrare un pasto anche quello per fino a 3 giorni passati»*,
+*«Registra pasto metti un bottone solo "registra pasto passato" che apre selezione ieri o data»*, *«tienilo che sia un
+bottone, che si capisca che è un bottone interagibile»*.
+
+**Cosa fa adesso.**
+- **Il modulo** (`nutrition-card :: mealForm`, lo stesso nella piega della Home e nel foglio di `/diet`): sotto la casella
+  un bottone secondario con il calendario, «Registra un pasto passato». Toccato dice «Pasto di un altro giorno» e sotto
+  compaiono Ieri, già scelto, e Scegli la data (il calendario del telefono, `type="date"`, da tre giorni fa a ieri), e una
+  frase con il giorno: «… Il pasto va nel totale di ieri», o «di giovedì 24». Le tre frasi le scrive il server, una per
+  giorno che il calendario offre; lo script mostra quella del giorno scelto. Toccato di nuovo si richiude, ed è oggi. Il
+  «+», il microfono e la foto restano com'erano, e la piega senza toccare il bottone è quella di prima più il bottone.
+- **Il server** (`NutritionService.dayOfMeal`) legge la scelta (`when`: `today`, `yesterday`, `date`) e il giorno
+  (`day`), e prende solo da tre giorni fa a oggi **nel giorno di alimentazione dell'atleta** (`AthleteClock.dayOfEating`,
+  che gira alle 04:00): «oggi» è il giorno che la carta conta e su cui i pasti si sono sempre scritti, quindi fra
+  mezzanotte e le 04:00 «ieri» è il giorno prima della serata ancora in corso. Fuori, o una scelta che il modulo non ha, è
+  un rifiuto come gli altri del pasto (`nutrition.error.dayOutOfReach`, `HX-Retarget` sul posto della frase, i valori
+  scritti restano; senza script la piega torna aperta con la scelta e il giorno), **prima** del tetto delle foto e della
+  lettura del file: un giorno sbagliato non spende niente. Il giorno si legge una volta all'inizio della richiesta e
+  passa a `log`, che scrive e conta il tetto dei 40 su quel giorno: un pasto mandato alle 03:59 con una foto che si stima
+  fino alle 04:00 resta sulla serata da cui è partito (prima andava sul giorno nuovo, perché il giorno si leggeva alla
+  scrittura). Totali, macro, i sette giorni e l'anello leggono già per giorno, e l'anello si ricalcola come per ogni pasto
+  (`DashboardService.invalidate`). Nessuna migrazione: il pasto ha già la sua data (`logged_on`).
+- **Senza script** il bottone non c'è e la scelta si vede sempre, con Oggi in più, già scelto: Oggi, Ieri, Scegli la data,
+  il calendario e la frase che non sa il giorno. Un giorno scritto nel calendario **vince sulla pastiglia**, perché senza
+  script l'atleta può scriverlo senza toccare «Scegli la data» e ha detto quel giorno. È l'alternativa che la casa usa per
+  le pieghe con dei campi («senza script una piega con dentro campi nasce aperta»).
+
+**Chiuso non manda niente di diverso da oggi, e il calendario non ferma l'invio.** Con lo script la scelta è nascosta dal
+foglio di stile finché il contenitore non è `is-open`, e chiusa e mai toccata manda la pastiglia nascosta, Oggi. Richiusa,
+`app.js` rimette Oggi e spegne il gruppo (`disabled`): un `type="date"` scritto a metà in una parte che non si vede
+fermerebbe l'invio senza una parola (`src/main/resources/templates/CLAUDE.md`), e un campo spento non parte e non ferma niente. Il
+calendario è acceso solo con «Scegli la data». `autocomplete="off"` sulle scelte: un browser che le rimette ricaricando
+avrebbe mandato ieri da una scelta chiusa. Dopo un rifiuto senza script il server riapre la scelta se non era oggi.
+
+**Il parere del cibo** (il riquadro della nutrizione, una riga sola per atleta, per il giorno di alimentazione in corso).
+Legge oggi e **come si è chiusa ieri** (`appendYesterdaysEating`), e dal 03/10 sparisce quando dopo di lui si registra un
+pasto della giornata (`DashboardCommentService.stored`, con `NutritionService.lastMealAt`): torna con «Come sto andando
+oggi?». Il pasto su ieri lo smentiva senza toccarlo: il parere del mattino diceva «ieri ti sei fermato a 1200 kcal» sopra
+alla cena di ieri appena aggiunta. **La regola più semplice che regge è la stessa allargata ai due giorni che il parere
+legge**: `lastMealAt` guarda l'ora di scrittura dei pasti di oggi e di ieri (`NutritionEntryRepository.lastLoggedBetween`,
+che sostituisce `lastLoggedAt`, sullo stesso indice), quindi un pasto messo su ieri dopo il parere lo toglie, come uno di
+oggi. Un pasto su due o tre giorni fa il parere non lo legge, e lo lascia. Scartato **riscriverlo da solo alla prossima
+apertura** (`markStale`): sarebbe una chiamata pagata per pasto passato, la strada che il 02/10 è stata chiusa per i pasti
+di oggi; e con le scritture del giorno finite il segno resterebbe e il parere falso pure. Le abitudini della notte e i
+sette giorni leggono il diario da capo, e non hanno niente da invalidare.
+
+**Lo stile.** Il bottone è il secondario della casa; sulla piega piena di Bento il velo chiaro del campo
+(`rgba(255,255,255,.3)`), la scritta `--on-accent` e il bordo dell'inchiostro a metà (nel mock la faccia scura dei
+bottoni era illeggibile sul rosa), e la pastiglia scelta piena nell'inchiostro con la scritta nell'accento, perché due
+veli uguali non dicevano quale fosse scelta. In Galassia vetro scuro con il filo del colore e la scritta chiara: è un
+secondario, non entra nel vetro acceso dei pieni.
+
+**Deliberatamente non fatto.** I pasti di un giorno passato non hanno la matita né la X (il foglio «Correggi il pasto» è
+solo dei pasti di oggi, come prima): si vedono nei sette giorni. Il tetto dei 40 al giorno dice ancora «Hai registrato
+molto oggi» anche per un giorno passato: a 40 pasti su un giorno di tre giorni fa la parola è sbagliata, e il caso non
+vale una seconda frase. La frase «il coach rilegge quella giornata» è quella del mock approvato: per ieri vuol dire il
+parere che sparisce e si richiede, per due o tre giorni fa la chat e le abitudini della notte, che leggono il diario.
+L'allenamento del giorno prima, l'altra metà della segnalazione, è un lavoro a parte.
+
+Prove: `AMealGoesOnTheDayItWasEatenTest` (il giorno letto e verificato a una data fissa, il pasto scritto e contato su
+quel giorno, il parere che guarda oggi e ieri), `APastMealTest` (il modulo sulla Home e su `/diet`, le scelte che il
+server prende sui due lati, il giorno che arriva al pasto, il rifiuto prima della foto con e senza script, la frase del
+giorno dopo un rifiuto, il foglio di stile con e senza script e nei due stili alla cascata), `TheLastMealOfTheDayIT`
+(il pasto messo su ieri conta con l'ora in cui è stato scritto, tre giorni fa no). Viste rosse togliendo, una alla volta,
+la scrittura sul giorno, i due giorni del parere, i limiti, il rifiuto, il velo di Bento e l'apertura del foglio di stile.

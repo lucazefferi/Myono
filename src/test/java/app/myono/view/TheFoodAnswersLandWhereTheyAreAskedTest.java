@@ -73,7 +73,7 @@ class TheFoodAnswersLandWhereTheyAreAskedTest {
     @DisplayName("il posto della frase di un rifiuto è nel foglio che l'ha mandato: pasto, correzione, obiettivi")
     void everyRetargetExists() throws Exception {
         BodyPages.Food food = new BodyPages.Food();
-        when(food.nutrition.log(eq(BodyPages.ATHLETE), any(), any())).thenReturn(MealLogged.failed("nutrition.error.providerDown"));
+        when(food.nutrition.log(eq(BodyPages.ATHLETE), any(), any(), any())).thenReturn(MealLogged.failed("nutrition.error.providerDown"));
         when(food.nutrition.correct(eq(BodyPages.ATHLETE), eq(BodyPages.Food.RISO), any()))
                 .thenReturn(MealLogged.failed("nutrition.error.providerDown"));
         when(food.users.updateMacroTargets(eq(BodyPages.ATHLETE), any())).thenReturn("nutrition.targets.error.range");
@@ -110,7 +110,7 @@ class TheFoodAnswersLandWhereTheyAreAskedTest {
         for (String[] refusal : new String[][] {{"nutrition.error.providerDown", "false"},
                 {"nutrition.error.notReadable", "true"}, {"photo.error.tooMany", "true"}}) {
             BodyPages.Food food = new BodyPages.Food();
-            when(food.nutrition.log(eq(BodyPages.ATHLETE), any(), any())).thenReturn(MealLogged.failed(refusal[0]));
+            when(food.nutrition.log(eq(BodyPages.ATHLETE), any(), any(), any())).thenReturn(MealLogged.failed(refusal[0]));
             when(food.photos.from(any())).thenReturn(new app.myono.controller.PhotoIntake.Taken(java.util.List.of(),
                     refusal[0].startsWith("photo.") ? refusal[0] : null));
 
@@ -126,7 +126,7 @@ class TheFoodAnswersLandWhereTheyAreAskedTest {
     @DisplayName("senza script ogni risposta torna dove l'atleta era: /diet, i suoi pasti, o la home")
     void withoutAScriptEveryAnswerGoesBack() {
         BodyPages.Food food = new BodyPages.Food();
-        when(food.nutrition.log(eq(BodyPages.ATHLETE), any(), any())).thenReturn(MealLogged.ok());
+        when(food.nutrition.log(eq(BodyPages.ATHLETE), any(), any(), any())).thenReturn(MealLogged.ok());
         when(food.users.updateMacroTargets(eq(BodyPages.ATHLETE), any())).thenReturn(null);
 
         assertThat(BodyPages.perform(food.mvc, MockMvcRequestBuilders.multipart("/nutrition").param("meal", "pasta"))
@@ -156,7 +156,7 @@ class TheFoodAnswersLandWhereTheyAreAskedTest {
                 .param("description", "riso").param("back", "/dashboard")).redirect())
                 .isEqualTo("/dashboard?correggi=" + BodyPages.Food.RISO + "#fix-" + BodyPages.Food.RISO);
 
-        when(food.nutrition.log(eq(BodyPages.ATHLETE), any(), any())).thenReturn(MealLogged.failed("nutrition.error.providerDown"));
+        when(food.nutrition.log(eq(BodyPages.ATHLETE), any(), any(), any())).thenReturn(MealLogged.failed("nutrition.error.providerDown"));
         assertThat(BodyPages.perform(food.mvc, MockMvcRequestBuilders.multipart("/nutrition").param("meal", "pasta")
                 .param("back", "/dashboard")).redirect()).as("un rifiuto dalla home riapre il foglio sulla home")
                 .isEqualTo("/dashboard?pasto=true#pasto");

@@ -334,7 +334,7 @@ class TheHomeHoldsTheMonitorTest {
     void aMealFromTheHomeSwapsTheMonitor() throws Exception {
         BodyPages.Food food = new BodyPages.Food();
         when(food.energy.today(any(), any())).thenReturn(new DailyEnergy(389, true));
-        when(food.nutrition.log(eq(BodyPages.ATHLETE), any(), any())).thenReturn(MealLogged.ok());
+        when(food.nutrition.log(eq(BodyPages.ATHLETE), any(), any(), any())).thenReturn(MealLogged.ok());
 
         MvcResult swap = food.mvc.perform(MockMvcRequestBuilders.multipart("/nutrition")
                 .param("meal", "pane e marmellata").param("back", "/dashboard").header("HX-Request", "true")).andReturn();

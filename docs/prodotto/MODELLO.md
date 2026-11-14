@@ -444,6 +444,11 @@ salute (§2, parola per parola) e risponde con una parola: `OK`, `DIET`, `MEDICI
   > dell'ultimo pasto della giornata non la descrive più («Fino ad ora non hai mangiato nulla» delle 04:17, ancora lì
   > alle 13:35 sopra 780 kcal). Non si riscrive da solo, che costerebbe una chiamata a pasto: torna con il bottone
   > (`DashboardCommentService.stored`).
+  > **[14/11]** **Anche un pasto registrato dopo su ieri lo fa sparire**: da quando un pasto si registra fino a tre giorni
+  > indietro («Registra un pasto passato»), il parere del mattino, che legge come si è chiusa ieri, restava sopra alla cena di
+  > ieri appena aggiunta a dire un totale che non c'era più. Conta l'ora in cui il pasto è stato scritto, per oggi e per ieri,
+  > i due giorni che il parere legge (`NutritionService.lastMealAt`); un pasto su due o tre giorni fa non lo tocca. Il prompt
+  > non cambia (`docs/DECISIONI.md`, 2026-11-14 (3)).
   > **[03/10]** **Una risposta della stima che non si legge è «non leggibile», non «fornitore giù»**, e il JSON con del
   > testo intorno si legge lo stesso (`MealEstimateService.theObjectIn`). Prima una risposta senza descrizione spezzava il
   > controllo della descrizione (*«cannot invoke String.split because text is null»*) e il pasto non si registrava, con il

@@ -3116,6 +3116,86 @@ window.myonoDito = (function () {
 })();
 
 /* ---------------------------------------------------------------------------
+ * «Registra un pasto passato» (14/11).
+ *
+ * Luca: «metti un bottone solo "registra pasto passato" che apre selezione ieri o data». Il bottone apre e chiude la
+ * scelta sotto la casella del pasto; aperta e' Ieri, chiusa e' Oggi. Tutto il resto lo scrive il server: la scelta, il
+ * calendario con i suoi limiti e le frasi, una per giorno.
+ *
+ * CHIUSA E' SPENTA. Il foglio di stile la nasconde finche' non e' `is-open`; chiudendola qui si rimette Oggi e si spegne
+ * il gruppo (`disabled`), cosi' una data scritta a meta' nel calendario non ferma l'invio di una piega che non la mostra
+ * (src/main/resources/templates/CLAUDE.md, «un type="date" e' un vincolo anche senza vincoli»), e niente parte di cio' che non si vede. Il
+ * calendario si accende solo con «Scegli la data». Ascolti sul documento: la carta arriva nuova a ogni pasto registrato.
+ * ------------------------------------------------------------------------- */
+(function () {
+  'use strict';
+
+  /** Il calendario acceso e visibile solo con «Scegli la data», e la frase del giorno che il pasto prende. */
+  function segui(past) {
+    var scelta = past.querySelector('input[name="when"]:checked');
+    var giorno = past.querySelector('[data-meal-past-day]');
+    var conData = !!scelta && scelta.value === 'date';
+    if (giorno) {
+      giorno.disabled = !conData;
+      giorno.classList.toggle('is-chosen', conData);
+    }
+    var quale = '';
+    if (scelta && scelta.value === 'yesterday') {
+      var ieri = past.querySelector('[data-meal-past-says]:not([data-meal-past-says=""])');
+      quale = ieri ? ieri.getAttribute('data-meal-past-says') : '';
+    } else if (conData && giorno) {
+      quale = giorno.value;
+    }
+    var frasi = past.querySelectorAll('[data-meal-past-says]');
+    var trovata = false;
+    frasi.forEach(function (frase) {
+      var sua = frase.getAttribute('data-meal-past-says');
+      var mostra = sua !== '' && sua === quale;
+      frase.hidden = !mostra;
+      trovata = trovata || mostra;
+    });
+    // Nessun giorno ancora scelto nel calendario: la frase che non lo sa.
+    frasi.forEach(function (frase) {
+      if (frase.getAttribute('data-meal-past-says') === '') frase.hidden = trovata;
+    });
+  }
+
+  function scegli(past, valore) {
+    var radio = past.querySelector('input[name="when"][value="' + valore + '"]');
+    if (radio) radio.checked = true;
+  }
+
+  document.addEventListener('click', function (event) {
+    var toggle = event.target.closest && event.target.closest('[data-meal-past-toggle]');
+    if (!toggle) return;
+    var past = toggle.closest('[data-meal-past]');
+    var choice = past && past.querySelector('.meal-past-choice');
+    if (!choice) return;
+    var apri = !past.classList.contains('is-open');
+    past.classList.toggle('is-open', apri);
+    toggle.setAttribute('aria-expanded', apri ? 'true' : 'false');
+    choice.disabled = !apri;
+    scegli(past, apri ? 'yesterday' : 'today');
+    segui(past);
+  });
+
+  document.addEventListener('change', function (event) {
+    var past = event.target.closest && event.target.closest('[data-meal-past]');
+    if (!past) return;
+    if (event.target.name === 'when') {
+      segui(past);
+      // Il calendario del telefono subito, dove il browser lo sa aprire da uno script; altrimenti il campo e' li', sotto.
+      var giorno = past.querySelector('[data-meal-past-day]');
+      if (event.target.value === 'date' && giorno && typeof giorno.showPicker === 'function') {
+        try { giorno.showPicker(); } catch (e) { giorno.focus(); }
+      }
+    } else if (event.target.matches('[data-meal-past-day]')) {
+      segui(past);
+    }
+  });
+})();
+
+/* ---------------------------------------------------------------------------
  * Una foto parte piccola, e la pagina dice cosa le sta succedendo (05/10).
  *
  * Luca, con il pasto fermo su «Sto stimando…»: «rimane all'infinito». Il registro diceva un'altra cosa:
