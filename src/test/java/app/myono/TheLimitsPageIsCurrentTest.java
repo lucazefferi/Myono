@@ -16,11 +16,7 @@ import java.util.stream.Stream;
 
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
-import org.springframework.boot.bootstrap.DefaultBootstrapContext;
-import org.springframework.boot.context.config.ConfigDataEnvironmentPostProcessor;
 import org.springframework.core.env.ConfigurableEnvironment;
-import org.springframework.core.env.StandardEnvironment;
-import org.springframework.core.io.DefaultResourceLoader;
 
 /**
  * {@code docs/prodotto/LIMITI.md} dice i limiti come sono nel codice, e li dice tutti.
@@ -146,7 +142,7 @@ class TheLimitsPageIsCurrentTest {
     @Test
     @DisplayName("la colonna «Produzione» dice i valori che la produzione legge")
     void theProductionColumnIsWhatProductionReads() throws IOException {
-        ConfigurableEnvironment production = production();
+        ConfigurableEnvironment production = ProductionSettings.environment();
         List<String> wrong = new ArrayList<>();
         int checked = 0;
         boolean underProduction = false;
@@ -184,20 +180,6 @@ class TheLimitsPageIsCurrentTest {
         }
         assertThat(checked).as("le righe con la colonna «Produzione» si trovano davvero").isGreaterThanOrEqualTo(30);
         assertThat(wrong).as("colonna «Produzione» di docs/prodotto/LIMITI.md da aggiornare").isEmpty();
-    }
-
-    /**
-     * L'ambiente della produzione: {@code application.properties} e {@code application-prod.properties} caricati da
-     * Spring Boot con il profilo {@code prod}, come nel {@code Dockerfile}. Senza le variabili e le proprietà di
-     * sistema di questa macchina: in produzione i limiti non vengono da lì.
-     */
-    private static ConfigurableEnvironment production() {
-        StandardEnvironment environment = new StandardEnvironment();
-        environment.getPropertySources().remove(StandardEnvironment.SYSTEM_ENVIRONMENT_PROPERTY_SOURCE_NAME);
-        environment.getPropertySources().remove(StandardEnvironment.SYSTEM_PROPERTIES_PROPERTY_SOURCE_NAME);
-        ConfigDataEnvironmentPostProcessor.applyTo(
-                environment, new DefaultResourceLoader(), new DefaultBootstrapContext(), "prod");
-        return environment;
     }
 
     /** Le proprieta' con il loro valore di riserva: {@code ${VARIABILE:valore}} da' il valore. */

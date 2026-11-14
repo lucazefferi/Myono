@@ -396,7 +396,8 @@ class AiBudgetGuardTest {
     @DisplayName("il tetto in token della piattaforma rifiuta chi è dentro la propria quota")
     void thePlatformTokenCeilingRefuses() {
         when(calls.countCappedAcrossAllUsers(any(Instant.class), anyString(), anyString())).thenReturn(0L);
-        when(calls.sumTokensSince(any(Instant.class))).thenReturn(400_000L);
+        when(calls.tokensByFeatureSince(any(Instant.class)))
+                .thenReturn(java.util.List.of(TestLedger.tokensOf("chat", 400_000, 0)));
 
         var capped = new AiBudgetGuard(calls, new RateLimiter(), new IdGenerator(),
                 TestClocks.utc(), accounts, "",
@@ -417,7 +418,7 @@ class AiBudgetGuardTest {
         when(calls.countCappedAcrossAllUsers(any(Instant.class), anyString(), anyString())).thenReturn(0L);
 
         assertThat(guard.checkAllowance(athlete)).isNull();
-        Mockito.verify(calls, Mockito.never()).sumTokensSince(any(Instant.class));
+        Mockito.verify(calls, Mockito.never()).tokensByFeatureSince(any(Instant.class));
     }
 
     /**

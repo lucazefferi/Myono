@@ -56,7 +56,8 @@ import tools.jackson.databind.node.ObjectNode;
  *
  * <p><b>Quello che non sa fare lo dice</b>: una richiesta rifiutata dalla Responses API (un 4xx che non sia la chiave o il
  * ritmo) diventa {@link Refused}, e {@link ModelParameters} rifà la stessa chiamata dalla strada di prima. Un errore del
- * fornitore (5xx, rete) si ritenta come ogni altra chiamata, e non si ritenta un'attesa scaduta ({@link AiConfig}).
+ * fornitore (5xx, rete) si ritenta come ogni altra chiamata, e non si ritenta un'attesa scaduta ({@link AiConfig}) né il
+ * credito del fornitore finito ({@link ProviderCredit}).
  */
 final class ResponsesChatModel implements ChatModel {
 
@@ -79,9 +80,10 @@ final class ResponsesChatModel implements ChatModel {
     private final String model;
     private final String effort;
     private final ChatOptions defaults;
+    private final ProviderCredit credit;
 
     ResponsesChatModel(RestClient http, RetryTemplate retries, ToolCallingManager tools, ObjectMapper json,
-            String model, String effort, ChatOptions defaults) {
+            String model, String effort, ChatOptions defaults, ProviderCredit credit) {
         this.http = http;
         this.retries = retries;
         this.tools = tools;
@@ -89,6 +91,7 @@ final class ResponsesChatModel implements ChatModel {
         this.model = model;
         this.effort = effort;
         this.defaults = defaults;
+        this.credit = credit;
     }
 
     @Override
@@ -117,6 +120,12 @@ final class ResponsesChatModel implements ChatModel {
                     String body = new String(reply.getBody().readAllBytes(), java.nio.charset.StandardCharsets.UTF_8);
                     // Il corpo dell'errore dice cosa non andava nella richiesta, mai un dato dell'atleta: si tiene corto.
                     String why = body.length() > 300 ? body.substring(0, 300) : body;
+                    if (ProviderCredit.exhausted(status, body)) {
+                        // Un 429 come il ritmo, ma non passa chiedendo di nuovo (14/11): non si ritenta e non si rifà
+                        // dalla strada di prima, che risponderebbe lo stesso.
+                        credit.noticed("the Responses API", status);
+                        throw new ProviderCredit.Exhausted("Responses API " + status + ": provider credit exhausted");
+                    }
                     if (status == 429 || status >= 500) {
                         throw new TransientAiException("Responses API " + status + ": " + why);
                     }

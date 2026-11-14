@@ -93,7 +93,7 @@ final class ModelParameters implements ChatModel {
         OpenAiChatOptions defaults = fit(openAi.getOptions());
         ResponsesChatModel responses = reasoning == null || !EFFORTS.contains(reasoning.effort()) ? null
                 : new ResponsesChatModel(reasoning.http(), reasoning.retries(), reasoning.tools(), reasoning.json(),
-                        defaults.getModel(), reasoning.effort(), defaults);
+                        defaults.getModel(), reasoning.effort(), defaults, ProviderCredit.SHARED);
         log.info("Model {}: reasoning {}", defaults.getModel(), responses == null ? REASONING
                 : reasoning.effort() + " through the Responses API, for calls of at least " + SHORTEST_THAT_REASONS
                         + " tokens");

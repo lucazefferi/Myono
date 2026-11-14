@@ -11,7 +11,8 @@ Come si legge la colonna «Fonte»: `chiave = valore` è il valore in `applicati
 non più su Railway, quindi ogni limite si cambia con un rilascio; la prova legge la colonna con Spring Boot e il profilo
 `prod`, come la legge la produzione.
 
-Verificata sul codice il 23/10/2026; la riga del pasto il 03/11/2026.
+Verificata sul codice il 23/10/2026; la riga del pasto il 03/11/2026; i token prenotati, gli account illimitati, gli
+allarmi e il fusibile in euro il 14/11/2026.
 
 ## 1. Le funzioni dell'atleta che usano il modello
 
@@ -44,10 +45,10 @@ corsie separate.
 | Divisione di una nota che parla di più cose, una per argomento (09/11): due parti del corpo, o una parte del corpo e un testo lungo | Note | `notes:note-split` | letture: nelle 30 | nessuno | — |
 | Note dai moduli (data segnata, seduta saltata) | Calendario, sedute | `embed:form` | `AiBudgetGuard.FORM_NOTES_PER_DAY = 30` | nessuno | — (un embedding) |
 | Domanda su una nota da ricontrollare (09/11, `NoteFollowUp`): una riga scritta dal modello, una al giorno al più, nel buongiorno | Chat, check-up | `service:note-follow-up` | servizio: nei 12 | nessuno | come i commenti |
-| Apertura e chiusura della giornata in chat, e la risposta al check-up fatto dopo l'apertura (09/11, `DayBookends`) | Chat, dalle 8 e dalle 20, solo per chi è attivo negli ultimi 7 giorni | `service:day-open`, `service:day-close`, `service:day-checkup` | servizio: nei `AiBudgetGuard.SERVICE_CALLS_PER_DAY = 12`; al più una riuscita per motivo e giorno (`coach_nudges`), e un tentativo non riuscito si riprova al giro dopo, ogni `app.day-bookends.every` (5 minuti), dentro i 12 | nessuno | come i commenti, `OneShotCoach.ROOM_TO_EXPLAIN = 1500` |
+| Apertura e chiusura della giornata in chat, e la risposta al check-up fatto dopo l'apertura (09/11, `DayBookends`) | Chat, dalle 8 e dalle 20, solo per chi è attivo negli ultimi 7 giorni | `service:day-open`, `service:day-close`, `service:day-checkup` | servizio: nei `AiBudgetGuard.SERVICE_CALLS_PER_DAY = 12`; al più una riuscita per motivo e giorno (`coach_nudges`), e un tentativo non riuscito si riprova al giro dopo (ogni `app.day-bookends.every`, 5 minuti), al più `DayBookends.ATTEMPTS_PER_DAY = 2` chiamate al giorno per motivo, contate dal registro (dal 14/11: prima ogni cinque minuti fino a mezzogiorno o mezzanotte) | nessuno | come i commenti, `OneShotCoach.ROOM_TO_EXPLAIN = 1500` |
 | Lavori notturni: riassunto della chat, carichi degli esercizi, unione delle note, riordino delle note già superate (dal 08/11, una volta per atleta) | Nessuna, di notte | `service:chat-compaction`, `service:exercise-load`, `service:note-merge`, `service:note-split` (dal 09/11, la divisione delle note miste) | servizio: `AiBudgetGuard.SERVICE_CALLS_PER_DAY = 12` | nessuno | `ExerciseReader.MAX_REPLY_TOKENS = 3000` (dal 04/11 la lettura dice anche le zone, V200) |
-| Ricerca e scrittura delle note (embedding) | Chat, coach | `embed:recall`, `embed:write` | senza tetto: circa 1/500 di una domanda | nessuno | — |
-| Seconda lettura e riscrittura delle risposte | Ogni risposta scritta per l'atleta | `check:…` | senza tetto: segue la risposta che controlla | nessuno | `SecondCheck.ROOM_FOR_A_VERDICT = 32` |
+| Ricerca e scrittura delle note (embedding) | Chat, coach | `embed:recall`, `embed:write` | senza tetto: circa 1/500 di una domanda; la riga c'è, i token no, e nessun tetto in token li conta | nessuno | — |
+| Seconda lettura e riscrittura delle risposte | Ogni risposta scritta per l'atleta | `check:…` | senza tetto: segue la risposta che controlla; una risposta fermata si riscrive al più `SafeRewrite.ATTEMPTS = 2` volte, quindi fino a tre chiamate grandi per una risposta (la risposta e due riscritture, `check:… rewrite`, ognuna da 3.000 token più il ragionamento), e un secondo controllo dopo ognuna | nessuno | `SecondCheck.ROOM_FOR_A_VERDICT = 32` |
 
 I valori delle corsie:
 
@@ -58,6 +59,7 @@ I valori delle corsie:
 | Foto al giorno | `app.ai.daily-photo-cap = 10` | 10 |
 | Riletture per le note al giorno | `app.ai.daily-note-read-cap = 30` | 30 |
 | Token al giorno, per atleta, tutte le corsie insieme | `app.ai.daily-athlete-token-cap = 500000` | 500.000 |
+| Token al giorno di un account di `AI_UNLIMITED_ACCOUNTS`, in volte quelli di un atleta | `AiBudgetGuard.UNLIMITED_TOKEN_MULTIPLE = 4` | 4 (2.000.000 al giorno) |
 | Riscritture al giorno del riquadro del cibo | `DashboardBox.ASKABLE_WRITES_PER_DAY = 6` | 6 |
 | Chiamate al minuto, per atleta | `app.ratelimit.ai-per-minute = 10` | 10 |
 | Chiamate contemporanee, per atleta | `AiBudgetGuard.SLOTS_PER_ATHLETE = 8` | 8 |
@@ -79,13 +81,26 @@ I valori delle corsie:
 - **I due piani** (`app.ai.paid.*`, `app.ai.free.*`) per ora ricadono sugli stessi valori: abbonati e non abbonati hanno
   gli stessi limiti.
 - **`AI_UNLIMITED_ACCOUNTS`** è esente dalle corsie per atleta (domande, commenti, foto, letture, note dai moduli,
-  servizio), non dal limite al minuto né da quelli dell'applicazione intera.
+  servizio), non dal limite al minuto né da quelli dell'applicazione intera, e dal 14/11 nemmeno dal tetto in token: il
+  suo è quattro volte quello di un atleta, 2.000.000 al giorno (750.000 di fila). Fino ad allora lo saltava, e un account
+  illimitato poteva spendere da solo il fusibile di tutti.
 - **Il tetto in token dell'atleta** (dal 23/10, S-251) sta sopra ai contatori: i contatori dicono quante volte, lui
-  quanto. Somma tutte le righe dell'atleta nella sua finestra, embedding e controlli compresi, e ferma ogni corsia che si
+  quanto. Somma tutte le righe dell'atleta nella sua finestra, i controlli compresi, e ferma ogni corsia che si
   prenota (domande, foto, commenti, riletture, lavori notturni) con il messaggio del tetto giornaliero; non ferma mai un
-  embedding, un controllo o una nota da un modulo. I token si scrivono a chiamata finita, quindi l'ultima può sforare di
-  una risposta. Al tetto «Uso di oggi» dice zero domande e zero commenti. Una giornata tipica è circa 230.000 token, una
-  domanda con gli strumenti 43.000-65.000.
+  embedding, un controllo o una nota da un modulo. **Gli embedding non ci sono**: la loro riga non scrive i token (fino al
+  14/11 questa pagina diceva il contrario). Al tetto «Uso di oggi» dice zero domande e zero commenti. Una giornata tipica
+  è circa 230.000 token, una domanda con gli strumenti 43.000-65.000.
+- **I token si prenotano prima della chiamata** (dal 14/11): la riga del registro nasce senza token, e finché non li ha
+  vale la stima della sua corsia - il tetto più alto della corsia, più gli 8.000 del ragionamento (acceso dal 16/10 per
+  ogni chiamata da almeno 400 token), più un'entrata tipica. Domande `AiBudgetGuard.QUESTION_ESTIMATE = 25_000`, foto
+  `AiBudgetGuard.PHOTO_ESTIMATE = 40_000`, commenti `AiBudgetGuard.ADVICE_ESTIMATE = 15_000`, riletture per le note
+  `AiBudgetGuard.NOTES_ESTIMATE = 12_000`, servizio `AiBudgetGuard.SERVICE_ESTIMATE = 20_000`, secondi controlli
+  `AiBudgetGuard.CHECK_ESTIMATE = 3_000`, riscritture `AiBudgetGuard.REWRITE_ESTIMATE = 15_000`, embedding zero. I due
+  tetti in token, dell'atleta e dell'applicazione, la vedono subito: otto chiamate in volo dello stesso atleta non passano
+  più tutte su un tetto che insieme sfondano, e l'ultima che passa sfora al più della sua stima. A chiamata finita i token
+  veri prendono il suo posto; una chiamata fallita o scaduta la tiene, perché non si sa quanto il fornitore abbia già fatto
+  pagare. Il prezzo: con il fornitore giù, otto domande fallite di fila svuotano il secchio dei token di un atleta, e da
+  lì ogni domanda aspetta circa un'ora e un quarto (25.000 token, a 347 al minuto).
 - **Le descrizioni degli strumenti della chat viaggiano in ogni chiamata**, a ogni giro: per questo si tengono corte. Il
   04/11 ne sono arrivati cinque (DA-FARE §54: l'infortunio guarito, il dolore passato, la nota riscritta, il risultato di una
   gara, la pesata), circa 1.500 caratteri in più, poco meno di 500 token per chiamata, quasi sempre nella parte in cache del
@@ -99,7 +114,7 @@ I valori delle corsie:
 | Contatore | Cosa conta | Fonte | Produzione |
 |---|---|---|---|
 | Chiamate al modello in 24 ore | tutte le corsie di tutti gli atleti, tranne embedding e controlli; 24 ore scorrevoli | `app.ai.daily-platform-call-cap = 2000` | **1000** (dal 23/09; confermato il 23/10) |
-| Token in 24 ore | tutti i token di tutte le righe del registro, embedding e controlli compresi | `app.ai.daily-platform-token-cap = 0` (spento) | **10.000.000** (dal 24/09; confermato il 23/10) |
+| Token in 24 ore | tutti i token delle righe del registro, controlli compresi, e alla stima della sua corsia una chiamata in volo o fallita (dal 14/11); non gli embedding, che non scrivono i token | `app.ai.daily-platform-token-cap = 0` (spento) | **10.000.000** (dal 24/09; confermato il 23/10) |
 | Chiamate contemporanee | in tutta l'applicazione | `app.ai.max-concurrent-calls = 20` | 20 |
 | Lavori notturni contemporanei | posti per il lavoro in blocco | `AiBudgetGuard.BATCH_SLOTS = 2` | 2 |
 | Quota notturna | parte del tetto delle chiamate usabile dalla corsia di servizio | `AiBudgetGuard.SERVICE_SHARE_PERCENT = 30` | 30% |
@@ -124,6 +139,18 @@ I valori delle corsie:
 | Richieste della Salute al minuto, per atleta | consenso, passi, sonno | `HealthRequestFilter.HEALTH_PER_MINUTE = 12` | 12 |
 | Lotti di allenamenti dal telefono al minuto, per atleta | | `HealthRequestFilter.WORKOUTS_PER_MINUTE = 6` | 6 |
 | Istruzioni al database per aprire la home | il tetto di una prova, non un blocco | `TheHomeCountsItsQueriesIT` | 50 |
+
+- **I due tetti dell'applicazione si annunciano** (dal 14/11): una riga `SECURITY` WARN quando le chiamate o i token
+  passano l'`AiBudgetGuard.ALARM_PERCENT = 80` per cento, e una quando arrivano al tetto, una volta per soglia ogni
+  ventiquattro ore (dopo un deploy al più una di nuovo). Fino ad allora c'era solo quella del tetto, una per ogni chiamata
+  rifiutata. **E il credito del fornitore finito** (`insufficient_quota`, o il limite di spesa del conto) non si ritenta
+  più e lascia una riga `SECURITY` WARN, «credito del fornitore finito», una volta ogni ventiquattro ore; l'atleta legge
+  «non disponibile», come per ogni altro errore del fornitore.
+- **Il fusibile in euro**: con il fusibile in token di produzione, il modello configurato e la tabella dei prezzi di
+  `AiSpendMeter`, il caso peggiore di una giornata è al più **5 €** al giorno: tutti i 10.000.000 di token al prezzo
+  dell'uscita di gpt-6-luna (0,50 $ al milione), più le 20 chiamate contemporanee alla stima delle foto, cioè 10.800.000
+  token, 5,40 $, circa 4,80 €. `TheFuseHasAPriceInEurosTest` rifà il conto e va rossa sopra questo numero, o con un
+  modello senza prezzo: alzare il fusibile o cambiare modello vuol dire decidere di nuovo questo tetto.
 
 **Senza un contatore** restano i salvataggi che non chiamano il modello: le serie del tracker, le schede, il peso, il
 profilo, gli allenamenti scritti a mano, lo storico, le preferenze. Non costano niente; li
