@@ -50,7 +50,7 @@ public class TrainingHistoryService {
      * Da quanto tempo questa applicazione vede allenarsi questo atleta, in giorni, o -1.
      *
      * <p>Osservata e non dichiarata, ed e' una distinzione che il prompt ripete: chi importa tre anni
-     * di Strava ne ha tre, chi comincia oggi ne ha zero anche se corre dal liceo.
+     * di storico ne ha tre, chi comincia oggi ne ha zero anche se corre dal liceo.
      */
     @Transactional(readOnly = true)
     public long observedTrainingDays(UUID userId, java.time.ZoneId zone, LocalDate today) {

@@ -60,7 +60,7 @@ public class ActivityQueryRepository {
 
     /**
      * The two orders a list of workouts is read in, whole: each ends on the id, because two workouts
-     * at the same instant (a watch and Strava, a manual entry) are a tie the database may break
+     * at the same instant (a watch and the phone, a manual entry) are a tie the database may break
      * differently on each query, and a limit falling between them keeps one or the other at random
      * (scan S-046).
      */
@@ -167,8 +167,8 @@ public class ActivityQueryRepository {
      * sometimes came from activities that were no longer today's at all. Both faults look identical
      * from the outside: a number that will not move.
      *
-     * <p>Rows rather than a {@code sum()}, because a null calorie figure is not a zero. Strava's
-     * bulk endpoint does not return calories at all, so summing in SQL counted a synced athlete's
+     * <p>Rows rather than a {@code sum()}, because a null calorie figure is not a zero. An imported
+     * workout can arrive with no calories at all, and summing in SQL counted such an athlete's
      * entire training week as costing nothing. The caller estimates what the provider left out —
      * see {@link app.myono.service.DailyEnergyService}. There are only ever a handful of rows in a
      * day, which is what makes reading them affordable.
@@ -524,7 +524,7 @@ public class ActivityQueryRepository {
     /**
      * One run's form, as the device stored it.
      *
-     * @param avgCadence <b>per leg</b>, which is how both Strava and a Garmin FIT session record it.
+     * @param avgCadence <b>per leg</b>, which is how a Garmin FIT session records it.
      *     Doubling it is {@code app.myono.service.RunningForm}'s job and must happen before any of
      *     this reaches a prompt, or the coach reads 88 where the athlete ran 176
      */
@@ -805,7 +805,7 @@ public class ActivityQueryRepository {
      *
      * <p>E' l'eta' di allenamento <em>osservabile</em>, ed e' bene che il nome lo dica: non e' da
      * quanto questa persona si allena, e' da quanto questa applicazione la vede. Chi importa tre
-     * anni di Strava ha un'eta' osservata di tre anni; chi comincia oggi ne ha zero anche se corre
+     * anni di storico ha un'eta' osservata di tre anni; chi comincia oggi ne ha zero anche se corre
      * dal liceo. La differenza conta, e il prompt la dichiara invece di lasciarla intendere.
      */
     public java.time.Instant firstTrainingDay(UUID userId) {

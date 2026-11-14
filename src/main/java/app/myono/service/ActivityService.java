@@ -156,7 +156,7 @@ public class ActivityService {
         }
         if (merged != null) {
             // DuplicateWorkoutMerge records the metrics as part of choosing the canonical row; this
-            // idempotent refresh attaches the title, which generic FIT/Strava inputs do not carry.
+            // idempotent refresh attaches the title, which generic FIT inputs do not carry.
             sources.record(userId, merged.activityId(), source, title);
             if (merged.sportChanged()) {
                 // Una scheda eseguita ha dato il suo sport all'orologio arrivato prima: la seduta in programma che
@@ -682,7 +682,7 @@ public class ActivityService {
         activity.setStartTime(named.startTime());
         activity.setSportType(named.sportType());
         // Per cleanTitle, come ogni titolo di un'attivita': la sorgente lo tiene com'era scritto, e un
-        // nome vuoto o di soli spazi (Strava lo permette) diventava il titolo vuoto della pagina, che
+        // nome vuoto o di soli spazi (una fonte lo può mandare) diventava il titolo vuoto della pagina, che
         // ripiega sulla disciplina solo per un null (verifica del server del taglio 5, B2).
         activity.setTitle(cleanTitle(identity.title()));
 
@@ -699,7 +699,7 @@ public class ActivityService {
         activity.setCalories(first(remaining, NewActivity::calories));
         activity.setTrainingLoad(scale(first(remaining, NewActivity::trainingLoad), 1));
         // Una scheda eseguita che resta decide lo sport, il nome e i numeri che decide quando si unisce: la stessa regola,
-        // o togliere Strava da un Hyrox gli ridava lo sport del telefono.
+        // o togliere una fonte da un Hyrox gli ridava lo sport del telefono.
         remaining.stream().filter(row -> DuplicateWorkoutMerge.fromTheApp(row.activity().source())).findFirst()
                 .ifPresent(scheda -> {
                     SportType discipline = SportType.normalize(scheda.activity().sportType());

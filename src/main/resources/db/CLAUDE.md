@@ -85,7 +85,7 @@ comments included.
 **Una tabella o una colonna che il codice in produzione legge si toglie nel rilascio DOPO quello che smette di
 leggerla.** La migrazione gira all'avvio della versione nuova, mentre quella di prima serve ancora le pagine: un `DROP`
 nello stesso rilascio le dà un 500 per il minuto dell'avvio, e per sempre se l'avvio nuovo cade dopo la migrazione.
-Una colonna che Hibernate mappa la legge ogni entità caricata. Visto preparando l'uscita di Strava (V167, 19/10, DECISIONI
+Una colonna che Hibernate mappa la legge ogni entità caricata. Visto preparando la V167 (19/10, DECISIONI
 2026-10-19 (9)): prima il codice, deploy `SUCCESS`, poi il `DROP` da solo.
 **Every migration has a line in `src/test/resources/applied-migration-checksums.txt`**: a new one
 adds its line (the test prints it), an applied one never changes it. `flyway repair` no longer runs

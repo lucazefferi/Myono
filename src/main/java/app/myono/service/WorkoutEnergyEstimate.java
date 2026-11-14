@@ -16,10 +16,10 @@ import app.myono.model.SportType;
  *
  * <ul>
  *   <li>A workout performed in the application. There is no device involved at all.
- *   <li>A workout that came with no calorie figure. Strava's summaries had none (its bulk endpoint
- *       returned no {@code calories} field), so a backfill of thirty days of running stored thirty
- *       activities without one, and the athlete's "energy out today" tile showed the resting base and
- *       nothing else, every day, no matter how much they trained. Those rows are still in the history.
+ *   <li>A workout that came with no calorie figure. An imported summary can have none, so a backfill
+ *       of thirty days of running stored thirty activities without one, and the athlete's "energy out
+ *       today" tile showed the resting base and nothing else, every day, no matter how much they
+ *       trained.
  * </ul>
  *
  * <p>Three estimates, one per kind of workout:

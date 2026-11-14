@@ -19,7 +19,7 @@ import app.myono.repository.TelemetryQueryRepository;
  * La porta da cui entrano le serie secondo per secondo di un allenamento, qualunque cosa le porti:
  * un file {@code .FIT}, gli screenshot dei grafici, e domani il telefono ({@code docs/lavoro/DA-FARE.md} §22).
  *
- * <p>Chiesto il 25/09: i grafici da Strava (uscito il 19/10), <i>«quanti più dati possibili»</i>, e <i>«predisponi il
+ * <p>Chiesto il 25/09: i grafici, <i>«quanti più dati possibili»</i>, e <i>«predisponi il
  * codice in modo che in futuro [...] importeremo quanti più dati possibili anche tramite Apple e
  * Google»</i>. Una porta sola perché le regole sono le stesse per tutte le fonti, e una seconda copia
  * è quella che se ne dimentica una ({@code EverySeriesComesThroughTheIntakeTest}):
@@ -32,7 +32,7 @@ import app.myono.repository.TelemetryQueryRepository;
  *   <li><b>un valore impossibile si toglie</b>, lui e non la lettura: 255 battiti è il segnaposto di
  *       una fascia che ha perso il contatto, non un battito;</li>
  *   <li><b>le serie di un allenamento si scrivono una volta</b>: vince la prima fonte arrivata. Un
- *       {@code .FIT} che arriva dopo Strava, o Strava dopo un {@code .FIT}, troverebbe i suoi secondi
+ *       {@code .FIT} che arriva dopo un'altra fonte, o un'altra fonte dopo un {@code .FIT}, troverebbe i suoi secondi
  *       già scritti, e ogni secondo conterebbe due volte nei grafici e nel tempo per zona - è
  *       successo il 24/09, con lo stesso file riletto. <b>Tranne una stima</b> (14/10): le serie che il
  *       server ricostruisce dai grafici di uno screenshot ({@link #acceptEstimate}) lasciano il posto alla

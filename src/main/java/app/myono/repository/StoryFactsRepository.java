@@ -42,7 +42,7 @@ public class StoryFactsRepository {
      *
      * <p>The <b>sets</b> are counted only for a companion row, joined the way the history page
      * joins them — {@code s.id::text = a.external_id}, comparing the id cast to text and never the
-     * column cast to uuid, because {@code external_id} also holds Strava ids like "en-3" and
+     * column cast to uuid, because {@code external_id} also holds ids like "en-3" and
      * casting those would fail the whole query.
      *
      * <p>Il <b>tonnellaggio</b> è contato qui come le serie, e con lo stesso giro di tabelle:
@@ -58,7 +58,7 @@ public class StoryFactsRepository {
      * that estimate existed simply has none, and the card shows two figures instead of three.
      *
      * <p>The session is {@link ActivitySourceRepository#SESSION_BEHIND_A}, compared as <b>text</b>
-     * and never cast: {@code external_id} also holds Strava ids like "en-3", and casting it to uuid
+     * and never cast: {@code external_id} also holds ids like "en-3", and casting it to uuid
      * would fail the whole query on the first athlete who has one. It finds the session inside a
      * watch's workout it was merged into, where the row itself says HEALTH_CONNECT (round 3, C-1).
      */

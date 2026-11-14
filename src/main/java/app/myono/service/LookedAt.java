@@ -87,7 +87,7 @@ public class LookedAt {
      * (la regola è nel prompt); fino al 04/10 pomeriggio chiedeva «per quale periodo?».
      *
      * <p>Senza allenamenti null: «non ho dati sui tuoi allenamenti» è vero, non c'è niente più indietro da guardare,
-     * e la risposta resta quella del modello, che dice il resto che sa. Fino al 05/10 qui c'era «collega Strava o
+     * e la risposta resta quella del modello, che dice il resto che sa. Fino al 05/10 qui c'era «collega un servizio o
      * carica un file .FIT» al posto di tutta la risposta, profilo compreso (Luca: <i>«doveva rispondere con i dati
      * che sapeva, ovvero profilo»</i>).
      *

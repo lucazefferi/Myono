@@ -594,7 +594,7 @@ public class AiCoachToolCatalog {
         return gestures.proposeCardExercise(planId, action, exerciseName, newName, sets, reps, context);
     }
 
-    @Tool(description = "The CURRENT message has a screenshot or photo of the athlete's OWN workout (a watch, Strava, "
+    @Tool(description = "The CURRENT message has a screenshot or photo of the athlete's OWN workout (a watch, Garmin, "
             + "Garmin, a treadmill display): pass the figures EXACTLY as the screen shows them, and only those you can "
             + "read clearly - never guess one, never compute one. With several screens of one workout (overview, laps, "
             + "charts) collect every figure from ALL of them into this one call: start time, max heart rate, calories, "

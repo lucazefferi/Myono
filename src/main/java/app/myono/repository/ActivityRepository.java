@@ -33,7 +33,7 @@ public interface ActivityRepository extends JpaRepository<Activity, UUID> {
      * Writes the coach's grade for one workout.
      *
      * <p>One column, by id and user. The alternative was loading the row, setting the field and
-     * saving it back, which for a detached entity writes every column — so a Strava re-sync that
+     * saving it back, which for a detached entity writes every column — so a provider re-sync that
      * corrected the distance a moment earlier would be quietly undone by a grade arriving late.
      *
      * <p>Transactional here rather than at the caller: the caller deliberately does not hold a

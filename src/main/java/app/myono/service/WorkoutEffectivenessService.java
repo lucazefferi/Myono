@@ -225,7 +225,7 @@ public class WorkoutEffectivenessService {
      * The athlete's earlier sessions in the same sport, newest first.
      *
      * <p>Strictly earlier by start time rather than "everything but this row". Workouts do not
-     * arrive in the order they happened — a Strava backfill lands a fortnight at once, and a file
+     * arrive in the order they happened — an imported history lands a fortnight at once, and a file
      * uploaded today can be last month's race — so "the rows above this one in the list" is not the
      * same set as "what this session came after", and only the second one is a trend.
      */

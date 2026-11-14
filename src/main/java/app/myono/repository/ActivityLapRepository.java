@@ -44,7 +44,7 @@ public class ActivityLapRepository {
      * una lettura nuova della stessa corsa, che l'atleta ha confermato.
      *
      * @param source la fonte che li ha portati, come la scrive {@code activity_sources}: {@code FIT_UPLOAD},
-     *        {@code STRAVA}, {@code HEALTH_CONNECT}, {@code HEALTHKIT}, {@code PHOTO}
+     *        {@code HEALTH_CONNECT}, {@code HEALTHKIT}, {@code PHOTO}
      * @return quanti ne ha scritti: zero se c'erano già, o se non ce n'era nessuno di buono
      */
     @Transactional

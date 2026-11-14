@@ -68,7 +68,7 @@ public class AiConfig {
     /**
      * Timeouts on the HTTP client the model is called through, which it had none of.
      *
-     * <p>Strava's client (gone since 19/10) had explicit connect and read timeouts from the start; the OpenAI one
+     * <p>The other HTTP clients here had explicit connect and read timeouts from the start; the OpenAI one
      * was built by Spring AI with none. Security audit of September 2026 (A-4): a connection that is
      * accepted and never answered - a blackhole, a middlebox, a degraded provider - blocks
      * {@code call()} for ever, and the {@code finally} that releases the concurrency permit is never

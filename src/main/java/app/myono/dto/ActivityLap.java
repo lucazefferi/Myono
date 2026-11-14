@@ -14,7 +14,7 @@ import java.util.Locale;
  *
  * @param index          da 1, nell'ordine in cui l'orologio li ha scritti
  * @param elapsedSeconds il tempo del lap, pause comprese, con i decimi quando la fonte li ha (il
- *                       {@code .FIT}: «5:17.7»; Strava li dà interi)
+ *                       {@code .FIT}: «5:17.7»; altre fonti li danno interi)
  * @param distanceMeters la distanza del lap, o null quando la fonte non la dà
  */
 public record ActivityLap(int index, double elapsedSeconds, Double distanceMeters) {

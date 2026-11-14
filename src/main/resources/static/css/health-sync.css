@@ -3,7 +3,7 @@
 
   Risponde a una domanda - «questa sorgente e' viva?»: stato in testa, fatti in grigio, comandi su una
   riga in fondo. Era un riquadro con dentro nome, data e bottone, cioe' una carta dentro una carta; la
-  grammatica l'aveva presa dalla carta di Strava, uscita il 19/10.
+  grammatica l'aveva presa da una carta di collegamento, tolta il 19/10.
 */
 .health-status .dot { width: 8px; height: 8px; border-radius: 50%; flex: 0 0 auto; }
 .health-status.is-ok { color: var(--ok); }

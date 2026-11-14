@@ -217,7 +217,7 @@ public class HealthWorkoutService {
                 ? elapsed : workout.movingTimeSeconds();
         Double pace = workout.distanceMeters() == null ? null
                 : durationForPace / (workout.distanceMeters() / 1000d);
-        // Il telefono conta i passi di tutti e due i piedi; la colonna, come Strava e i file, per gamba.
+        // Il telefono conta i passi di tutti e due i piedi; la colonna, come i file, per gamba.
         Double perLeg = Cadence.asStored(sport, workout.averageCadenceSpm());
         Integer cadence = perLeg == null ? null : (int) Math.round(perLeg);
         Integer maxHr = profile.effectiveMaxHr();

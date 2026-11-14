@@ -66,7 +66,7 @@ import app.myono.repository.ActivitySourceRepository;
  * session against the plan and two entries in the history. Which is what they are.
  *
  * <p><b>Un telefono è molte app.</b> Health Connect e HealthKit sono un archivio condiviso: Garmin
- * Connect e l'app di Strava vi scrivono la stessa corsa, e il telefono le consegna tutte e due, sotto
+ * Connect e un'altra app vi scrivono la stessa corsa, e il telefono le consegna tutte e due, sotto
  * la stessa fonte. Luca, 25/09: <i>«Va a prenderli tutti? Quindi poi duplica gli allenamenti?»</i> -
  * sì, perché qui una fonte non era mai il doppione di sé stessa. Per queste due fonti, e solo per
  * loro, due sessioni sono lo stesso allenamento se oltre a sport, inizio, durata e distanza si
@@ -100,7 +100,7 @@ public class DuplicateWorkoutMerge {
      * How far apart two starts can be and still be one workout.
      *
      * <p>Twenty minutes. A phone's clock, a watch's clock and a provider's idea of when a session
-     * began routinely differ by a few minutes, and Strava timestamps a gym session from when the
+     * began routinely differ by a few minutes, and a device timestamps a gym session from when the
      * recording started rather than when the athlete pressed start here. Twenty absorbs that.
      *
      * <p>It is also short enough to be safe in the other direction. Two genuinely different sessions
@@ -114,7 +114,7 @@ public class DuplicateWorkoutMerge {
      *
      * <p>Due app che registrano la stessa corsa partono e si fermano a qualche minuto l'una
      * dall'altra, e la più corta sta quasi tutta dentro alla più lunga: 99% nella prova di Garmin e
-     * Strava a due minuti. Due corse vere non si sovrappongono affatto. L'80% lascia fuori il caso
+     * il telefono a due minuti. Due corse vere non si sovrappongono affatto. L'80% lascia fuori il caso
      * ambiguo: venti minuti spostati di cinque ai due capi fanno il 75%, e restano due.
      */
     static final double SAME_RECORDING_OVERLAP = 0.8;
@@ -307,8 +307,8 @@ public class DuplicateWorkoutMerge {
      * non è palestra</b> (a blocchi, o dal vivo) e un dispositivo dello stesso sport: entro venti minuti, e con metà della
      * più corta in comune al posto del veto di durata e distanza ({@link #shareHalfOfTheShorter}).
      *
-     * <p>A record from a source that already saw this workout is not a merge candidate: two Strava
-     * activities twenty minutes apart are two activities Strava knows about separately, and their own
+     * <p>A record from a source that already saw this workout is not a merge candidate: two
+     * activities twenty minutes apart from one source are two activities it knows about separately, and their own
      * external ids already keep them apart. <b>Tranne un telefono</b>, che raccoglie molte app: lì due
      * sessioni sono la stessa se si sovrappongono per l'80% della più corta
      * ({@link #SAME_RECORDING_OVERLAP}), e la seconda si unisce senza un'osservazione sua.
@@ -548,7 +548,7 @@ public class DuplicateWorkoutMerge {
         }
     }
 
-    /** Un orologio, Strava, il telefono: non una riga scritta a mano, non una seduta fatta qui. */
+    /** Un orologio, un file, il telefono: non una riga scritta a mano, non una seduta fatta qui. */
     private static boolean measured(String source) {
         return !handWritten(source) && !fromTheApp(source);
     }
