@@ -13,7 +13,7 @@ import app.myono.repository.ActivitySourceRepository;
 
 /**
  * Cancella gli allenamenti importati da Strava, all'avvio (Luca, 13/11, alla domanda su cosa fare degli allenamenti
- * importati prima del 19/10: «Cancelliamoli»; docs/DECISIONI.md 2026-11-13 (26)). Il 19/10 erano rimasti apposta, come
+ * importati prima del 19/10: «Cancelliamoli»; docs/DECISIONI.md 2026-11-13 (27)). Il 19/10 erano rimasti apposta, come
  * storia degli atleti; ora se ne vanno, con i giri e i grafici, e una seduta che chiudevano torna da fare. È la strada di
  * ogni fonte tolta ({@link ActivityService#deleteAllFromSource}), la stessa del consenso ritirato: uno che anche un'altra
  * fonte ha visto resta, ricostruito da quella, con i grafici e i giri che aveva (Luca: lasciarli). Uno in cui un {@code .FIT}

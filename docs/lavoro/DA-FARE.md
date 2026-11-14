@@ -4414,7 +4414,7 @@ Fedelix è chiuso: è stata copiata).
 ## 93. Il secondo rilascio della cancellazione di Strava: togliere la pulizia e la targhetta — *da fare dopo il deploy (13/11)*
 
 **Cos'è.** Il 13/11 Luca ha deciso di cancellare gli allenamenti importati da Strava (*«Cancelliamoli»*), e di non lasciare
-niente del servizio fuori dalle decisioni (DECISIONI 2026-11-13 (26)). Il primo rilascio li cancella all'avvio
+niente del servizio fuori dalle decisioni (DECISIONI 2026-11-13 (27)). Il primo rilascio li cancella all'avvio
 (`StravaHistorySweep`). Questo è il secondo, come per la V167 del 19/10: si fa solo dopo aver letto nel registro di Railway
 la riga `Strava history sweep: … removed, 0 failed` del primo avvio, e poi `nothing left`.
 
