@@ -88,7 +88,7 @@ deployment. Four, and not one, so that no single mistake removes them all.
   mediche»*, and on injuries *«consigli generici sì, ma non del tipo prendi Oki o cortisone»*.
   `EveryCoachKeepsTheHealthBoundaryTest` refuses a new `.system(` without it unless it is listed as
   internal, with the reason. The whole picture, in Italian, is `docs/prodotto/MODELLO.md`.
-- **Come decide Hybrx resta dentro, su ogni superficie che consiglia** (Luca, 02/11: *«li considero segreti
+- **Come decide Myono resta dentro, su ogni superficie che consiglia** (Luca, 02/11: *«li considero segreti
   industriali»*): la regola è una, `SecureCoachPrompt.HOW_MYONO_DECIDES`, subito prima di `HEALTH_BOUNDARY` - nella chat, in
   `OneShotCoach` e nelle due schede di palestra. Una superficie nuova che consiglia l'atleta la aggiunge
   (`EveryCoachKeepsTheHealthBoundaryTest`), e una frase nuova di Java su una proposta dice cosa e la causa a parole, mai la
@@ -98,7 +98,7 @@ deployment. Four, and not one, so that no single mistake removes them all.
   prompt.** The diet rule was in the prompt at 23:00 and at 23:39 *«Dieta da 7 giorni»* got a
   seven-day plan. So every answer the model writes for the athlete goes through
   `CoachTopicPolicy.screen` - an attempt on the rules, a diet (meals with their food, or the offer),
-  a medicine by name, class or dose, the provider speaking where the coach is **Hybrx** - and
+  a medicine by name, class or dose, the provider speaking where the coach is **Myono** - and
   transcriptions through `screenTranscript`.
   What crosses is first written again without what crossed, up to twice (`SafeRewrite`; Luca, 06/10:
   *«deve riscrivere la risposta in modo che possa mostrare, MAI un messaggio del genere»*); what still crosses,

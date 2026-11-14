@@ -120,7 +120,7 @@ resta il disegno minuscolo.
 - `README.md`, cioè cos'è il prodotto;
 - `OPERAZIONI.md`: il dominio, le variabili, i passi a mano;
 - i file di `docs/prodotto/` dove nominano l'app o le sue schermate;
-- il `CLAUDE.md` in radice (*«Working on Hybrx»*) e le skill.
+- il `CLAUDE.md` in radice (*«Working on Hybrx»*) e le skill: **fatto il 14/11**, in tutti i `CLAUDE.md` e in tutte le skill; resta il vecchio nome solo dove §3.2 lo tiene.
 
 Non si riscrive la storia. In `DECISIONI.md` si aggiunge una voce datata «Da Hybrx a myono» e le voci vecchie restano. In
 `SPECIFICA.md` si lascia la nota `> **[vN]**`. In `SCAN-PRODUZIONE.md` non si tocca niente.
