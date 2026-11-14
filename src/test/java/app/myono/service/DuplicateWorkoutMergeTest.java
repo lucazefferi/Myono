@@ -26,7 +26,7 @@ import app.myono.repository.ActivitySourceRepository;
  * When two recordings are one workout, and — more importantly — when they are not.
  *
  * <p>The reported symptom was a gym session appearing twice, once from the application and once from
- * Strava. The cost was underneath it: the week's totals are {@code count(*)} and {@code sum(distance)}
+ * a watch. The cost was underneath it: the week's totals are {@code count(*)} and {@code sum(distance)}
  * over these rows, so a duplicate is two sessions and twice the distance in the figures the readiness
  * ring, the acute:chronic ratio and every coach prompt are built from.
  *
@@ -59,7 +59,7 @@ class DuplicateWorkoutMergeTest {
         Activity fromTheApp = inApp(EIGHT_AM);
         onFile(fromTheApp);
 
-        UUID survivor = merge.mergeInto(ATHLETE, fromStrava(EIGHT_AM.plusSeconds(7 * 60)));
+        UUID survivor = merge.mergeInto(ATHLETE, providerGym(EIGHT_AM.plusSeconds(7 * 60)));
 
         assertThat(survivor)
                 .as("the caller is handed the surviving row and stores nothing new")
@@ -80,7 +80,7 @@ class DuplicateWorkoutMergeTest {
         Activity fromTheApp = inApp(EIGHT_AM);
         onFile(fromTheApp);
 
-        merge.mergeInto(ATHLETE, fromStrava(EIGHT_AM));
+        merge.mergeInto(ATHLETE, providerGym(EIGHT_AM));
 
         assertThat(fromTheApp.getSource()).isEqualTo(Activity.SOURCE_IN_APP);
         assertThat(fromTheApp.getExternalId())
@@ -96,7 +96,7 @@ class DuplicateWorkoutMergeTest {
         fromTheApp.setCalories(300);
         onFile(fromTheApp);
 
-        merge.mergeInto(ATHLETE, fromStrava(EIGHT_AM));
+        merge.mergeInto(ATHLETE, providerGym(EIGHT_AM));
 
         assertThat(fromTheApp.getAvgHr()).as("no heart rate in the app; the strap had one").isEqualTo((short) 132);
         assertThat(fromTheApp.getAvgPowerWatts()).isEqualTo((short) 210);
@@ -147,7 +147,7 @@ class DuplicateWorkoutMergeTest {
         UUID survivor = merge.mergeInto(ATHLETE,
                 new NewActivity(EIGHT_AM.plusSeconds(300), SportType.RUNNING.id(), 1800, 1800,
                         5000.0, 150, 170, 300.0, null, null, null, 40.0, 400, 60.0,
-                        "strava-991", "strava"));
+                        "watch-991", "watch"));
 
         assertThat(survivor).isNull();
         verify(activities, never()).save(any());
@@ -159,7 +159,7 @@ class DuplicateWorkoutMergeTest {
         // Nothing inside the window, which is what the repository would return.
         when(activities.findByUserIdAndStartTimeBetweenOrderByStartTimeAsc(any(), any(), any())).thenReturn(List.of());
 
-        assertThat(merge.mergeInto(ATHLETE, fromStrava(EIGHT_AM.plusSeconds(3 * 3600)))).isNull();
+        assertThat(merge.mergeInto(ATHLETE, providerGym(EIGHT_AM.plusSeconds(3 * 3600)))).isNull();
     }
 
     /**
@@ -170,13 +170,13 @@ class DuplicateWorkoutMergeTest {
     @Test
     @DisplayName("two activities from the same source are never merged into each other")
     void theSameSourceIsNeverItsOwnDuplicate() {
-        Activity earlierStrava = new Activity(UUID.randomUUID(), ATHLETE, EIGHT_AM,
+        Activity earlierWatch = new Activity(UUID.randomUUID(), ATHLETE, EIGHT_AM,
                 SportType.STRENGTH.id());
-        earlierStrava.setSource("strava");
-        earlierStrava.setExternalId("strava-990");
-        onFile(earlierStrava);
+        earlierWatch.setSource("watch");
+        earlierWatch.setExternalId("watch-990");
+        onFile(earlierWatch);
 
-        assertThat(merge.mergeInto(ATHLETE, fromStrava(EIGHT_AM.plusSeconds(600)))).isNull();
+        assertThat(merge.mergeInto(ATHLETE, providerGym(EIGHT_AM.plusSeconds(600)))).isNull();
     }
 
     @Test
@@ -184,7 +184,7 @@ class DuplicateWorkoutMergeTest {
     void noStartTimeNoMerge() {
         assertThat(merge.mergeInto(ATHLETE,
                 new NewActivity(null, SportType.STRENGTH.id(), 3600, null, null, null, null, null,
-                        null, null, null, null, null, null, "strava-991", "strava")))
+                        null, null, null, null, null, null, "watch-991", "watch")))
                 .isNull();
         verify(activities, never())
                 .findByUserIdAndStartTimeBetweenOrderByStartTimeAsc(any(), any(), any());
@@ -208,7 +208,7 @@ class DuplicateWorkoutMergeTest {
     void twoRunsOnOneDayAreNeverFolded() {
         onFile(manual(Instant.parse("2026-09-01T10:28:00Z"), 2_200));
 
-        assertThat(merge.mergeInto(ATHLETE, stravaRun(Instant.parse("2026-09-01T19:20:00Z"), 5_000)))
+        assertThat(merge.mergeInto(ATHLETE, watchRun(Instant.parse("2026-09-01T19:20:00Z"), 5_000)))
                 .as("the evening run is a workout of its own and has to be stored")
                 .isNull();
     }
@@ -216,9 +216,9 @@ class DuplicateWorkoutMergeTest {
     @Test
     @DisplayName("contradictory distance prevents a time-only false merge")
     void contradictoryDistanceDoesNotMerge() {
-        onFile(strava(EIGHT_AM, 1_000));
+        onFile(watchRow(EIGHT_AM, 1_000));
 
-        assertThat(merge.mergeInto(ATHLETE, stravaRun(EIGHT_AM.plusSeconds(60), 10_000))).isNull();
+        assertThat(merge.mergeInto(ATHLETE, watchRun(EIGHT_AM.plusSeconds(60), 10_000))).isNull();
         verify(activities, never()).save(any());
     }
 
@@ -232,7 +232,7 @@ class DuplicateWorkoutMergeTest {
     @Test
     @DisplayName("typed-in calories never overwrite a measurement")
     void anEstimateDoesNotOverwriteAMeasurement() {
-        Activity recorded = strava(EIGHT_AM, 8_500);
+        Activity recorded = watchRow(EIGHT_AM, 8_500);
         recorded.setCalories(612);
         onFile(recorded);
 
@@ -246,9 +246,9 @@ class DuplicateWorkoutMergeTest {
     /**
      * Luca, 25/09: <i>«se la persona che usa Health Connect o Health Kit collega più applicazioni a
      * scrivere su quel database condiviso, quali dati va a prendere? Va a prenderli tutti? Quindi poi
-     * duplica gli allenamenti?»</i> Sì: Garmin Connect e l'app di Strava scrivono la stessa corsa in
+     * duplica gli allenamenti?»</i> Sì: Garmin Connect e l'app di un altro orologio scrivono la stessa corsa in
      * Health Connect, il telefono le consegna tutte e due, e la regola «la stessa fonte non è mai un
-     * doppione» - giusta per Strava - ne faceva due allenamenti.
+     * doppione» - giusta per una fonte esterna - ne faceva due allenamenti.
      */
     @Test
     @DisplayName("la stessa corsa scritta da due app in Health Connect e' un allenamento solo")
@@ -257,7 +257,7 @@ class DuplicateWorkoutMergeTest {
         onFile(garmin);
 
         UUID survivor = merge.mergeInto(ATHLETE,
-                phoneSession("HEALTH_CONNECT", "hc-strava", SEVEN_AM.plusSeconds(120), 2590, 7_950));
+                phoneSession("HEALTH_CONNECT", "hc-other-app", SEVEN_AM.plusSeconds(120), 2590, 7_950));
 
         assertThat(survivor).isEqualTo(garmin.getId());
         assertThat(garmin.getAvgPowerWatts()).as("la potenza che la prima non aveva").isEqualTo((short) 250);
@@ -270,24 +270,24 @@ class DuplicateWorkoutMergeTest {
         onFile(watch);
 
         assertThat(merge.mergeInto(ATHLETE,
-                phoneSession("HEALTHKIT", "hk-strava", SEVEN_AM.plusSeconds(120), 2590, 7_950)))
+                phoneSession("HEALTHKIT", "hk-other-app", SEVEN_AM.plusSeconds(120), 2590, 7_950)))
                 .isEqualTo(watch.getId());
     }
 
     /**
-     * Il caso vero di chi ha anche Strava collegato: la corsa di Strava ha gia' l'osservazione di
+     * Il caso vero di chi ha anche un orologio collegato: la sua corsa ha gia' l'osservazione di
      * Health Connect scritta da Garmin, e la seconda app di Health Connect trova quella corsa.
      */
     @Test
-    @DisplayName("una seconda app del telefono trova anche la corsa di Strava che il telefono aveva gia' visto")
-    void aSecondPhoneAppFindsTheStravaRunThePhoneAlreadySaw() {
-        Activity fromStrava = strava(SEVEN_AM, 8_000);
-        onFile(fromStrava);
-        when(sources.existsProvider(ATHLETE, fromStrava.getId(), "HEALTH_CONNECT")).thenReturn(true);
+    @DisplayName("una seconda app del telefono trova anche la corsa dell'orologio che il telefono aveva gia' visto")
+    void aSecondPhoneAppFindsTheWatchRunThePhoneAlreadySaw() {
+        Activity fromTheWatch = watchRow(SEVEN_AM, 8_000);
+        onFile(fromTheWatch);
+        when(sources.existsProvider(ATHLETE, fromTheWatch.getId(), "HEALTH_CONNECT")).thenReturn(true);
 
         assertThat(merge.mergeInto(ATHLETE,
                 phoneSession("HEALTH_CONNECT", "hc-second", SEVEN_AM.plusSeconds(60), 2650, 7_950)))
-                .isEqualTo(fromStrava.getId());
+                .isEqualTo(fromTheWatch.getId());
     }
 
     /**
@@ -331,7 +331,7 @@ class DuplicateWorkoutMergeTest {
         onFile(garmin);
 
         DuplicateWorkoutMerge.Merged merged = merge.merge(ATHLETE,
-                phoneSession("HEALTH_CONNECT", "hc-strava", SEVEN_AM.plusSeconds(120), 2590, 7_950), null);
+                phoneSession("HEALTH_CONNECT", "hc-other-app", SEVEN_AM.plusSeconds(120), 2590, 7_950), null);
 
         assertThat(merged.observed()).isFalse();
         assertThat(merged.changed()).as("ha portato la potenza").isTrue();
@@ -349,7 +349,7 @@ class DuplicateWorkoutMergeTest {
     void theSecondAppSentAgainWritesNothing() {
         Activity garmin = phoneRun("HEALTH_CONNECT", "hc-garmin", SEVEN_AM, 2700, 8_000);
         onFile(garmin);
-        NewActivity again = phoneSession("HEALTH_CONNECT", "hc-strava", SEVEN_AM.plusSeconds(120), 2590, 7_950);
+        NewActivity again = phoneSession("HEALTH_CONNECT", "hc-other-app", SEVEN_AM.plusSeconds(120), 2590, 7_950);
         merge.merge(ATHLETE, again, null);
         org.mockito.Mockito.clearInvocations(activities);
 
@@ -361,13 +361,13 @@ class DuplicateWorkoutMergeTest {
     }
 
     @Test
-    @DisplayName("due attivita' di Strava a dieci minuti restano due: per Strava non cambia niente")
-    void twoStravaRunsTenMinutesApartStayTwo() {
-        onFile(strava(SEVEN_AM, 8_000));
+    @DisplayName("due attivita' dell'orologio a dieci minuti restano due: per una fonte esterna non cambia niente")
+    void twoWatchRunsTenMinutesApartStayTwo() {
+        onFile(watchRow(SEVEN_AM, 8_000));
 
         assertThat(merge.mergeInto(ATHLETE,
                 new NewActivity(SEVEN_AM.plusSeconds(600), SportType.RUNNING.id(), 2700, 2650, 8_000.0,
-                        141, 167, null, null, null, null, null, 612, null, "strava-992", "strava")))
+                        141, 167, null, null, null, null, null, 612, null, "watch-992", "watch")))
                 .isNull();
     }
 
@@ -428,11 +428,11 @@ class DuplicateWorkoutMergeTest {
     void anOcrTakesTheTrailsMetres() {
         Activity ocr = schedaRow(SportType.OCR, EIGHT_AM, 5400, 5_000);
         onFile(ocr);
-        merge.mergeInto(ATHLETE, device("strava", SportType.TRAIL, EIGHT_AM.minusSeconds(5 * 60), 5700, 7_800.0));
+        merge.mergeInto(ATHLETE, device("watch", SportType.TRAIL, EIGHT_AM.minusSeconds(5 * 60), 5700, 7_800.0));
         assertThat(ocr.getDistanceMeters()).isEqualByComparingTo("7800");
         assertThat(ocr.getSportType()).isEqualTo(SportType.OCR.id());
 
-        Activity trail = deviceRow("strava", SportType.TRAIL, EIGHT_AM.minusSeconds(5 * 60), 5700, 7_800);
+        Activity trail = deviceRow("watch", SportType.TRAIL, EIGHT_AM.minusSeconds(5 * 60), 5700, 7_800);
         onFile(trail);
         merge.merge(ATHLETE, scheda(SportType.OCR, EIGHT_AM, 5400, 5_000), "Spartan Sprint");
         assertThat(trail.getDistanceMeters()).isEqualByComparingTo("7800");
@@ -451,7 +451,7 @@ class DuplicateWorkoutMergeTest {
         onFile(gym);
 
         UUID survivor = merge.mergeInto(ATHLETE,
-                device("strava", SportType.STRENGTH, EIGHT_AM.minusSeconds(20 * 60), 3900, null));
+                device("watch", SportType.STRENGTH, EIGHT_AM.minusSeconds(20 * 60), 3900, null));
 
         assertThat(survivor).isEqualTo(gym.getId());
         assertThat(gym.getDurationSeconds()).as("la palestra tiene la sua durata").isEqualTo(2700);
@@ -459,12 +459,12 @@ class DuplicateWorkoutMergeTest {
     }
 
     @Test
-    @DisplayName("la palestra e l'HIIT di Strava, che arriva come allenamento: uno, e resta palestra")
-    void theGymAndAStravaHiitAreOne() {
+    @DisplayName("la palestra e l'HIIT dell'orologio, che arriva come allenamento: uno, e resta palestra")
+    void theGymAndAWatchHiitAreOne() {
         Activity gym = schedaRow(SportType.STRENGTH, EIGHT_AM, 3600, 0);
         onFile(gym);
 
-        assertThat(merge.mergeInto(ATHLETE, device("strava", SportType.TRAINING, EIGHT_AM.plusSeconds(120), 3500, null)))
+        assertThat(merge.mergeInto(ATHLETE, device("watch", SportType.TRAINING, EIGHT_AM.plusSeconds(120), 3500, null)))
                 .isEqualTo(gym.getId());
         assertThat(gym.getSportType()).isEqualTo(SportType.STRENGTH.id());
     }
@@ -515,7 +515,7 @@ class DuplicateWorkoutMergeTest {
         onFile(schedaRow(SportType.HYROX, EIGHT_AM, 3600, 8_000));
 
         assertThat(merge.mergeInto(ATHLETE,
-                device("strava", SportType.RUNNING, EIGHT_AM.minusSeconds(10 * 60), 15 * 60, 2_500.0)))
+                device("watch", SportType.RUNNING, EIGHT_AM.minusSeconds(10 * 60), 15 * 60, 2_500.0)))
                 .isNull();
     }
 
@@ -526,7 +526,7 @@ class DuplicateWorkoutMergeTest {
         onFile(schedaRow(SportType.HYROX, EIGHT_AM, 80 * 60, 8_000));
 
         assertThat(merge.mergeInto(ATHLETE,
-                device("strava", SportType.RUNNING, EIGHT_AM.plusSeconds(60), 5 * 60, 1_000.0)))
+                device("watch", SportType.RUNNING, EIGHT_AM.plusSeconds(60), 5 * 60, 1_000.0)))
                 .isNull();
     }
 
@@ -536,15 +536,15 @@ class DuplicateWorkoutMergeTest {
         onFile(schedaRow(SportType.CROSSFIT, EIGHT_AM, 3600, 0));
 
         assertThat(merge.mergeInto(ATHLETE,
-                device("strava", SportType.RUNNING, EIGHT_AM.plusSeconds(60), 3500, 8_000.0)))
+                device("watch", SportType.RUNNING, EIGHT_AM.plusSeconds(60), 3500, 8_000.0)))
                 .isNull();
     }
 
     /** Due dispositivi fra loro restano a sport identico: nessuno dei due è una scheda. */
     @Test
-    @DisplayName("il CrossFit di Strava e la palestra del telefono, senza una scheda, restano due")
+    @DisplayName("il CrossFit dell'orologio e la palestra del telefono, senza una scheda, restano due")
     void twoDevicesOfDifferentSportsStayTwo() {
-        onFile(deviceRow("strava", SportType.CROSSFIT, EIGHT_AM, 3600, 0));
+        onFile(deviceRow("watch", SportType.CROSSFIT, EIGHT_AM, 3600, 0));
 
         assertThat(merge.mergeInto(ATHLETE,
                 device("HEALTH_CONNECT", SportType.STRENGTH, EIGHT_AM.plusSeconds(60), 3550, null)))
@@ -562,7 +562,7 @@ class DuplicateWorkoutMergeTest {
         onFile(live);
 
         assertThat(merge.mergeInto(ATHLETE,
-                device("strava", SportType.RUNNING, EIGHT_AM.minusSeconds(120), 53 * 60, 10_020.0)))
+                device("watch", SportType.RUNNING, EIGHT_AM.minusSeconds(120), 53 * 60, 10_020.0)))
                 .isEqualTo(live.getId());
         assertThat(live.getDistanceMeters().intValue()).isEqualTo(10_020);
     }
@@ -579,7 +579,7 @@ class DuplicateWorkoutMergeTest {
         onFile(live);
 
         assertThat(merge.mergeInto(ATHLETE,
-                device("strava", SportType.RUNNING, EIGHT_AM.minusSeconds(15 * 60), 12 * 60, 2_000.0)))
+                device("watch", SportType.RUNNING, EIGHT_AM.minusSeconds(15 * 60), 12 * 60, 2_000.0)))
                 .isNull();
         assertThat(live.getDistanceMeters().intValue()).isEqualTo(10_000);
     }
@@ -609,12 +609,12 @@ class DuplicateWorkoutMergeTest {
         assertThat(phone.getDistanceMeters().intValue()).isEqualTo(8_000);
     }
 
-    /** Due dispositivi fra loro restano a sport identico: il trail di Strava e la corsa del telefono non si cercano. */
+    /** Due dispositivi fra loro restano a sport identico: il trail dell'orologio e la corsa del telefono non si cercano. */
     @Test
-    @DisplayName("un trail di Strava e una corsa del telefono restano due")
+    @DisplayName("un trail dell'orologio e una corsa del telefono restano due")
     void twoDevicesStayAtTheSameSport() {
         Instant start = Instant.parse("2026-10-26T16:51:00Z");
-        onFile(deviceRow("strava", SportType.TRAIL, start, 46 * 60, 8_000));
+        onFile(deviceRow("watch", SportType.TRAIL, start, 46 * 60, 8_000));
         assertThat(merge.mergeInto(ATHLETE, device("HEALTHKIT", SportType.RUNNING, start, 46 * 60, 8_000.0))).isNull();
     }
 
@@ -631,7 +631,7 @@ class DuplicateWorkoutMergeTest {
         onFile(intervals);
 
         assertThat(merge.mergeInto(ATHLETE,
-                device("strava", SportType.RUNNING, EIGHT_AM.plusSeconds(60), 50 * 60, 9_100.0)))
+                device("watch", SportType.RUNNING, EIGHT_AM.plusSeconds(60), 50 * 60, 9_100.0)))
                 .isEqualTo(intervals.getId());
         assertThat(intervals.getDurationSeconds()).as("la durata dell'orologio").isEqualTo(50 * 60);
     }
@@ -647,8 +647,8 @@ class DuplicateWorkoutMergeTest {
     @DisplayName("a session finished here after the watch synced it joins the watch's row and keeps its calories")
     void anInAppSessionJoinsTheWatchRow() {
         Activity fromTheWatch = new Activity(UUID.randomUUID(), ATHLETE, EIGHT_AM, SportType.STRENGTH.id());
-        fromTheWatch.setSource("strava");
-        fromTheWatch.setExternalId("strava-991");
+        fromTheWatch.setSource("watch");
+        fromTheWatch.setExternalId("watch-991");
         fromTheWatch.setDurationSeconds(3600);
         fromTheWatch.setCalories(455);
         onFile(fromTheWatch);
@@ -669,12 +669,12 @@ class DuplicateWorkoutMergeTest {
      * orologio»</i>. Una corsa scritta a mano o letta da una foto, e poi l'orologio: i numeri sono i suoi, tutti.
      */
     @Test
-    @DisplayName("una corsa letta da una foto e poi Strava: vince Strava, ogni cifra")
+    @DisplayName("una corsa letta da una foto e poi l'orologio: vince l'orologio, ogni cifra")
     void theWatchBeatsThePhoto() {
         Activity read = photoRow(SEVEN_AM, 7_470);
         onFile(read);
 
-        merge.mergeInto(ATHLETE, stravaRun(SEVEN_AM.plusSeconds(60), 7_520));
+        merge.mergeInto(ATHLETE, watchRun(SEVEN_AM.plusSeconds(60), 7_520));
 
         assertThat(read.getDistanceMeters()).isEqualByComparingTo("7520.0");
         assertThat(read.getDurationSeconds()).isEqualTo(2700);
@@ -684,13 +684,13 @@ class DuplicateWorkoutMergeTest {
     }
 
     @Test
-    @DisplayName("una corsa scritta a mano e poi Strava: i numeri dell'orologio prendono il posto di quelli scritti")
+    @DisplayName("una corsa scritta a mano e poi l'orologio: i numeri dell'orologio prendono il posto di quelli scritti")
     void theWatchBeatsTheHand() {
         Activity typed = manual(SEVEN_AM, 8_000);
         typed.setDurationSeconds(2_400);
         onFile(typed);
 
-        merge.mergeInto(ATHLETE, stravaRun(SEVEN_AM.plusSeconds(60), 7_900));
+        merge.mergeInto(ATHLETE, watchRun(SEVEN_AM.plusSeconds(60), 7_900));
 
         assertThat(typed.getDistanceMeters()).isEqualByComparingTo("7900.0");
         assertThat(typed.getDurationSeconds()).isEqualTo(2700);
@@ -701,8 +701,8 @@ class DuplicateWorkoutMergeTest {
     @DisplayName("la foto vale più dello scritto a mano, e meno di un dispositivo: niente sostituisce l'orologio")
     void thePhotoRanksBetweenTheHandAndTheDevice() {
         assertThat(DuplicateWorkoutMerge.outranks(Activity.SOURCE_PHOTO, Activity.SOURCE_MANUAL)).isTrue();
-        assertThat(DuplicateWorkoutMerge.outranks("STRAVA", Activity.SOURCE_PHOTO)).isTrue();
-        assertThat(DuplicateWorkoutMerge.outranks(Activity.SOURCE_PHOTO, "STRAVA")).isFalse();
+        assertThat(DuplicateWorkoutMerge.outranks("WATCH", Activity.SOURCE_PHOTO)).isTrue();
+        assertThat(DuplicateWorkoutMerge.outranks(Activity.SOURCE_PHOTO, "WATCH")).isFalse();
         assertThat(DuplicateWorkoutMerge.outranks(Activity.SOURCE_MANUAL, Activity.SOURCE_PHOTO)).isFalse();
         assertThat(DuplicateWorkoutMerge.outranks(Activity.SOURCE_PHOTO, Activity.SOURCE_PHOTO)).isFalse();
         assertThat(DuplicateWorkoutMerge.outranks(Activity.SOURCE_IN_APP, Activity.SOURCE_MANUAL))
@@ -712,7 +712,7 @@ class DuplicateWorkoutMergeTest {
     @Test
     @DisplayName("una foto dopo l'orologio non tocca niente di quello che l'orologio ha misurato")
     void aPhotoAfterTheWatchOnlyFillsGaps() {
-        Activity watch = strava(SEVEN_AM, 7_520);
+        Activity watch = watchRow(SEVEN_AM, 7_520);
         watch.setAvgHr((short) 141);
         onFile(watch);
 
@@ -790,16 +790,16 @@ class DuplicateWorkoutMergeTest {
     }
 
     /** A gym session as a provider reports it: a heart rate and measured calories, no session id. */
-    private static NewActivity fromStrava(Instant start) {
+    private static NewActivity providerGym(Instant start) {
         return new NewActivity(start, SportType.STRENGTH.id(), 3600, 3400, null, 132, 158, null,
-                210, 480, 88, null, 455, null, "strava-991", "strava");
+                210, 480, 88, null, 455, null, "watch-991", "watch");
     }
 
     /** A run as a provider recorded it: a real clock, and a distance. */
-    private static Activity strava(Instant start, int metres) {
+    private static Activity watchRow(Instant start, int metres) {
         Activity activity = new Activity(UUID.randomUUID(), ATHLETE, start, SportType.RUNNING.id());
-        activity.setSource("strava");
-        activity.setExternalId("strava-991");
+        activity.setSource("watch");
+        activity.setExternalId("watch-991");
         activity.setDistanceMeters(new java.math.BigDecimal(metres));
         activity.setDurationSeconds(2700);
         return activity;
@@ -839,8 +839,8 @@ class DuplicateWorkoutMergeTest {
                 150, 172, null, 250, 480, null, null, 640, null, id, provider);
     }
 
-    private static NewActivity stravaRun(Instant start, int metres) {
+    private static NewActivity watchRun(Instant start, int metres) {
         return new NewActivity(start, SportType.RUNNING.id(), 2700, 2650, (double) metres,
-                141, 167, null, null, null, null, null, 612, null, "strava-991", "strava");
+                141, 167, null, null, null, null, null, 612, null, "watch-991", "watch");
     }
 }

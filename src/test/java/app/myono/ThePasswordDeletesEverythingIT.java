@@ -28,7 +28,7 @@ import app.myono.service.GdprService;
  * Qui c'è: una riga in ogni tabella per l'atleta A, qualcuna per lo spettatore B, la cancellazione
  * vera con la password vera, e poi due domande. Nessuna riga con lo {@code user_id} di A, in nessuna
  * tabella; e il marcatore di A in nessuna colonna di testo di nessuna tabella - che prende anche le
- * tabelle figlie senza {@code user_id}, i dispositivi ricordati per email e le ricevute di Strava.
+ * tabelle figlie senza {@code user_id} e i dispositivi ricordati per email.
  */
 @SpringBootTest
 @RequiresDocker

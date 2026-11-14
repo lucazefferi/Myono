@@ -145,15 +145,15 @@ class AWorkoutFromAPhotoGivesWayToTheWatchIT extends DatabaseIntegrationTestBase
     }
 
     @Test
-    @DisplayName("poi arriva Strava con la stessa corsa: vince Strava, numeri e giri")
+    @DisplayName("poi arriva l'orologio con la stessa corsa: vince l'orologio, numeri e giri")
     void theWatchArrivesLaterAndWins() {
         Instant ran = Instant.now().minus(3, ChronoUnit.HOURS).truncatedTo(ChronoUnit.MINUTES);
         UUID read = photos.create(athlete, theScreen(ran), Locale.ITALIAN);
         assertThat(laps.find(read, athlete)).hasSize(5);
 
         UUID merged = activities.createWithResult(athlete, new NewActivity(ran.plusSeconds(40), "RUNNING", 1325, 1310,
-                5010.0, 151, 170, 264.5, null, null, 87, 12.0, 380, 55.0, "strava-77", "STRAVA"), null).activityId();
-        int fromTheWatch = laps.writeIfNone(athlete, merged, "STRAVA", List.of(new ActivityLap(1, 268, 1000.0),
+                5010.0, 151, 170, 264.5, null, null, 87, 12.0, 380, 55.0, "watch-77", "WATCH"), null).activityId();
+        int fromTheWatch = laps.writeIfNone(athlete, merged, "WATCH", List.of(new ActivityLap(1, 268, 1000.0),
                 new ActivityLap(2, 266, 1000.0)));
 
         assertThat(merged).as("la stessa corsa, una riga").isEqualTo(read);
@@ -173,8 +173,8 @@ class AWorkoutFromAPhotoGivesWayToTheWatchIT extends DatabaseIntegrationTestBase
     void aPhotoNeverReplacesTheWatchsLaps() {
         Instant ran = Instant.now().minus(4, ChronoUnit.HOURS).truncatedTo(ChronoUnit.SECONDS);
         UUID watch = activities.createWithResult(athlete, new NewActivity(ran, "RUNNING", 1325, 1310, 5010.0, 151, 170,
-                264.5, null, null, 87, 12.0, 380, 55.0, "strava-78", "STRAVA"), null).activityId();
-        laps.writeIfNone(athlete, watch, "STRAVA", List.of(new ActivityLap(1, 268, 1000.0), new ActivityLap(2, 266, 1000.0)));
+                264.5, null, null, 87, 12.0, 380, 55.0, "watch-78", "WATCH"), null).activityId();
+        laps.writeIfNone(athlete, watch, "WATCH", List.of(new ActivityLap(1, 268, 1000.0), new ActivityLap(2, 266, 1000.0)));
 
         assertThat(laps.writeIfNone(athlete, watch, Activity.SOURCE_PHOTO, List.of(new ActivityLap(1, 270, 1000.0))))
                 .isZero();

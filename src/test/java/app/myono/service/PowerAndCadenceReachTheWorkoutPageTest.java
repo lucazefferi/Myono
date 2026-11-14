@@ -33,10 +33,10 @@ import app.myono.repository.TelemetryQueryRepository;
  * Potenza e cadenza arrivano sulla pagina dell'allenamento: nei numeri in alto e nei grafici.
  *
  * <p>Chiesto il 24/09: <i>«potenza e cadenza implementa»</i>. I valori c'erano già tutti - il file
- * {@code .FIT} li porta per ogni secondo, Strava e i due telefoni ne portano la media e il massimo, e
+ * {@code .FIT} li porta per ogni secondo, le altre fonti e i due telefoni ne portano la media e il massimo, e
  * la fusione dei doppioni li riempie quando arrivano dopo - ma la pagina mostrava la sola potenza
  * media, e i grafici chiedevano battito, passo e quota. La cadenza di corsa, camminata ed escursione
- * è salvata per gamba (Strava e Garmin la scrivono così: 88 è un corridore a 176 passi al minuto), e
+ * è salvata per gamba (Garmin la scrive così: 88 è un corridore a 176 passi al minuto), e
  * si mostra come la legge chi corre; quella della bici è già quella che sembra.
  */
 class PowerAndCadenceReachTheWorkoutPageTest {

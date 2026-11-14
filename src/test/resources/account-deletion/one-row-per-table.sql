@@ -5,7 +5,7 @@
 -- Una tabella nuova che porta dati di un atleta aggiunge qui la sua riga: la prova lo chiede.
 INSERT INTO activities (id, user_id, start_time, sport_type, title, source, external_id) VALUES
  ('{ID4}', '{A}', now(), 'RUN', '{MARK} corsa', 'FIT_UPLOAD', '{MARK}-sha'),
- ('{ID5}', '{A}', now()-interval '1 day', 'RUN', '{MARK} strava', 'STRAVA', '999'),
+ ('{ID5}', '{A}', now()-interval '1 day', 'RUN', '{MARK} orologio', 'WATCH', '999'),
  ('{ID6}', '{B}', now(), 'RUN', 'B corsa', 'FIT_UPLOAD', 'spettatore-{B}');
 INSERT INTO activity_sources (id, user_id, activity_id, provider, start_time, sport_type, data_quality, title) VALUES
  (gen_random_uuid(), '{A}', '{ID4}', 'FIT_UPLOAD', now(), 'RUN', 50, '{MARK} sorgente');

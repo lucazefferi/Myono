@@ -27,7 +27,7 @@ import app.myono.repository.TelemetryQueryRepository;
 /**
  * La porta da cui entrano le serie secondo per secondo, qualunque cosa le porti.
  *
- * <p>Chiesto il 25/09: i grafici da Strava, <i>«quanti più dati possibili»</i>, e <i>«predisponi il
+ * <p>Chiesto il 25/09: i grafici da una fonte esterna, <i>«quanti più dati possibili»</i>, e <i>«predisponi il
  * codice in modo che in futuro [...] importeremo quanti più dati possibili anche tramite Apple e
  * Google, dati esclusivamente relativi alla dinamica degli allenamenti»</i>. Le regole che il
  * {@code .FIT} aveva per conto suo valgono adesso per tutte le fonti, e una in più: le serie di un
@@ -78,7 +78,7 @@ class TelemetryIntakeTest {
         assertThat(result.outcome()).isEqualTo(TelemetryIntake.Outcome.WRITTEN);
         assertThat(result.written()).isEqualTo(1739);
         // Il lucchetto prima della domanda: due fonti nello stesso istante - il .FIT caricato mentre
-        // arrivano i flussi di Strava - vedrebbero tutte e due «nessuna serie», e scriverebbero tutte
+        // arrivano i flussi di un'altra fonte - vedrebbero tutte e due «nessuna serie», e scriverebbero tutte
         // e due.
         InOrder order = inOrder(writer, telemetry);
         order.verify(writer).lock(WORKOUT);

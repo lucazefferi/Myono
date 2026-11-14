@@ -70,7 +70,7 @@ class TrainingDayGroupingTest {
     private static ActivitySummary at(String localDateTime, String sport) {
         Instant when = LocalDateTime.parse(localDateTime).atZone(ROME).toInstant();
         return new ActivitySummary(UUID.randomUUID(), when, sport, null, 3600, 10_000.0,
-                null, null, null, null, null, null, null, "STRAVA", null, null, null, null);
+                null, null, null, null, null, null, null, "WATCH", null, null, null, null);
     }
 
     /**
@@ -263,7 +263,7 @@ class TrainingDayGroupingTest {
     @DisplayName("the watch's distance is rounded as the workout tiles round it")
     void theWatchDistanceMatchesTheTiles() {
         ActivitySummary watch = new ActivitySummary(UUID.randomUUID(), Instant.parse("2026-08-15T07:31:00Z"),
-                "RUNNING", null, 6127, 21_150.0, null, null, null, null, null, null, null, "STRAVA", null, null,
+                "RUNNING", null, 6127, 21_150.0, null, null, null, null, null, null, null, "WATCH", null, null,
                 null, null);
         FinishedRace race = new FinishedRace(marked(EventKind.RACE, "2026-08-15", "09:30", 120), null, null,
                 new app.myono.dto.LastSessionCard(watch, null, app.myono.dto.WorkoutRating.none(), null));

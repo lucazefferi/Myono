@@ -66,7 +66,7 @@ class TheCoachReadsTheRaceAndItsRunTest {
     /** La mezza dell'orologio: 21,1 km in 1:42, con frequenza, cadenza (per gamba, 86), potenza e dislivello. */
     private static ActivitySummary theWatchsHalf(LocalDate on) {
         return new ActivitySummary(UUID.randomUUID(), on.atTime(9, 31).atZone(ROME).toInstant(), "RUNNING", null,
-                6_120, 21_100.0, 290.0, 158, 176, null, 86, 280, null, "STRAVA", null, null, 410, 120.0);
+                6_120, 21_100.0, 290.0, 158, 176, null, 86, 280, null, "WATCH", null, null, 410, 120.0);
     }
 
     /**

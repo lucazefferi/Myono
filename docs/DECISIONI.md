@@ -48759,6 +48759,11 @@ negli esempi del coach e nella frase di Salute.
 - **il secondo** (`DA-FARE.md` §93), dopo aver letto nel registro che la pulizia ha finito: via la pulizia, la targhetta
   `source.strava` e le prove che usano ancora `STRAVA`. Allora il nome resterà solo qui, nel registro dello scan,
   nell'archivio e nei commenti delle migrazioni.
+  > **[14/11]** Fatto. Il registro di Railway del primo avvio (v1.13.26): *«Strava history sweep: 3 athlete(s), 43
+  > observation(s) removed, 0 failed»*; al secondo (v1.13.27) *«nothing left»*. Luca: *«Vai con il secondo rilascio»*. Escono
+  > `StravaHistorySweep`, `ActivitySourceRepository.athletesWith`, `TheStravaHistoryLeavesIT` e `source.strava`; le prove
+  > che usavano `STRAVA` come fonte di comodo usano `WATCH`, una fonte esterna finta senza trattamenti suoi, come era Strava.
+  > Il nome resta qui, nel registro dello scan, nell'archivio e nei commenti delle migrazioni.
 
 **Due scelte dopo la revisione indipendente**, chieste a Luca perché toccano dati che non tornano:
 - prima del 21/09 (V33-V88) un `.FIT` o una seduta di palestra fatta nell'app potevano finire fusi dentro un allenamento
@@ -48813,7 +48818,11 @@ browser lette per compatibilità, una regola del coach. Le domande fatte prima d
   file e il registro degli id pubblicati li perdono (l'eccezione a V138 è detta in V228 e in `TheExerciseCatalogTest`).
   V229 apre `myono_wrote` su `training_plans` e `macro_cycle_cards`, uguale alla colonna di prima, con un trigger che le tiene
   in pari: il codice nuovo scrive la nuova, l'istanza di prima nel minuto del rilascio scrive la vecchia, e ognuna legge il
-  vero. La colonna di prima si toglie nel rilascio dopo (`DA-FARE.md` §94), come vuole la regola delle migrazioni.
+  vero. La colonna di prima si toglie nel rilascio dopo, come vuole la regola delle migrazioni.
+  > **[14/11]** Fatto lo stesso giorno, con V229 in produzione `SUCCESS` (v1.13.27): V230 toglie i due trigger, la funzione e
+  > la colonna di prima (Luca: *«Vai con il secondo rilascio»*). `WhoWroteACardStaysInStepIT` se ne va con il trigger, e
+  > `ACardHasOneWriterColumnIT` chiede al catalogo del database che di colonne «…_wrote» ce ne sia una sola. Dopo V230 non si
+  > torna a una versione fino alla v1.13.26, che mappa ancora la colonna di prima.
   Il riempimento spegne per le sue due UPDATE il trigger di `updated_at` (V104, V193): senza, ogni scheda scritta da Myono
   avrebbe preso l'istante del rilascio e sarebbe salita in cima all'elenco (trovato dalla revisione).
   `TheRetiredHouseIdsLeaveIT` e `WhoWroteACardStaysInStepIT`, viste rosse senza il `DELETE` e senza la copia del trigger;

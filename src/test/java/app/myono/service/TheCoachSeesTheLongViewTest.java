@@ -111,7 +111,7 @@ class TheCoachSeesTheLongViewTest {
         // La corsa dell'orologio della gara (04/10: «il coach non usa il collegamento gara–corsa: sistema»).
         app.myono.dto.ActivitySummary run = new app.myono.dto.ActivitySummary(UUID.randomUUID(),
                 java.time.Instant.parse("2026-03-15T08:31:00Z"), "RUNNING", null, 6_130, 21_100.0, 290.0, 168, 181,
-                null, 86, 280, null, "STRAVA", null, null, 410, 120.0);
+                null, 86, 280, null, "WATCH", null, null, 410, 120.0);
         when(raceRuns.forRaces(eq(athlete), anyList())).thenReturn(Map.of(half,
                 new app.myono.dto.RaceRun(List.of(run), run)));
 

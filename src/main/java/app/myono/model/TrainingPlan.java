@@ -106,8 +106,8 @@ public class TrainingPlan {
      * nata da una bozza di Myono ({@code TrainingPlanService.createCoachPlans} e la creazione guidata «Me la scrive Myono»);
      * falso per quelle scritte a mano, fotografate o copiate.
      */
-    // La colonna e' myono_wrote dal 14/11 (V229): per un rilascio un trigger la tiene in pari con quella di prima, che
-    // l'istanza di prima legge ancora durante il deploy, e il rilascio dopo la toglie (DECISIONI 2026-11-14 (2), DA-FARE §94).
+    // La colonna e' myono_wrote dal 14/11 (V229; V230 ha tolto quella di prima e il trigger che le teneva in pari,
+    // DECISIONI 2026-11-14 (2)).
     @Column(name = "myono_wrote", nullable = false)
     private boolean myonoWrote;
 

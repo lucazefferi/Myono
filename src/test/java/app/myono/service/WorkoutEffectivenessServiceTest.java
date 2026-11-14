@@ -324,14 +324,14 @@ class WorkoutEffectivenessServiceTest {
      */
     private static ActivitySummary ungraded() {
         return new ActivitySummary(WORKOUT, WHEN, SportType.RUNNING.id(), null,
-                1800, 5000.0, 360.0, 155, 170, null, null, null, null, "STRAVA", null, null, null, null);
+                1800, 5000.0, 360.0, 155, 170, null, null, null, null, "WATCH", null, null, null, null);
     }
 
     /** One 5 km run, that many days before the session being graded. A negative number is after it. */
     private static ActivitySummary earlierRun(int daysBefore) {
         return new ActivitySummary(UUID.randomUUID(),
                 WHEN.minus(daysBefore, ChronoUnit.DAYS), SportType.RUNNING.id(), null,
-                1800, 5000.0, 360.0, 155, 170, null, null, null, null, "STRAVA", null, null, null, null);
+                1800, 5000.0, 360.0, 155, 170, null, null, null, null, "WATCH", null, null, null, null);
     }
 
     private void givenTheCoachAnswers(String answer) {

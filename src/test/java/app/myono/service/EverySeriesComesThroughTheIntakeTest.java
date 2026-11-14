@@ -17,7 +17,7 @@ import org.junit.jupiter.api.Test;
  *
  * <p>Le regole della porta - dentro all'allenamento, al più tremilaseicento punti, niente valori
  * impossibili, una serie sola per allenamento - valgono solo se nessuno scrive i campioni passando di
- * lato. Il 25/09 c'erano il {@code .FIT} e Strava; domani il telefono (<i>«predisponi il codice in modo
+ * lato. Il 25/09 c'erano il {@code .FIT} e una fonte esterna; domani il telefono (<i>«predisponi il codice in modo
  * che in futuro [...] importeremo quanti più dati possibili anche tramite Apple e Google»</i>), e la
  * strada più corta per chi lo scriverà è chiamare lo scrittore dei campioni direttamente. Questa prova
  * la chiude: {@code TelemetryBatchWriter} lo nomina solo la porta.

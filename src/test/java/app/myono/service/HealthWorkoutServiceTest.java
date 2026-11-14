@@ -65,7 +65,7 @@ class HealthWorkoutServiceTest {
     }
 
     @Test
-    void mapsTheStravaEquivalentSummaryAndNormalizesRunningCadence() {
+    void mapsTheFullSummaryAndNormalizesRunningCadence() {
         var upload = upload(List.of(workout("apple-1", NOW.minusSeconds(3600), NOW)));
 
         assertThat(service.save(USER, upload, window())).isEqualTo(1);
@@ -190,7 +190,7 @@ class HealthWorkoutServiceTest {
      * non c'e' piu' un parametro da rifiutare - il comando e' uno solo perche' lo e' anche la
      * lettura - quindi la garanzia da verificare e' cambiata: che tocchi tutte e due le sorgenti
      * del telefono (senza, chi cambia telefono si porta dietro le importazioni del precedente) e
-     * che non tocchi Strava o i file FIT, che non sono roba sua.
+     * che non tocchi le altre fonti o i file FIT, che non sono roba sua.
      */
     @Test
     void deletionCoversBothPhoneProvidersAndNothingElse() {

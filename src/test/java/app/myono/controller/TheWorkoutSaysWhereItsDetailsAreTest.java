@@ -122,7 +122,7 @@ class TheWorkoutSaysWhereItsDetailsAreTest {
         UUID id = UUID.randomUUID();
         ActivitySummary bare = new ActivitySummary(id, Instant.parse("2026-09-25T09:35:00Z"),
                 SportType.WALKING.id(), null, null, null, null, null, null, null, null, null, null,
-                "STRAVA", null, null, null, null);
+                "WATCH", null, null, null, null);
 
         String row = row(TheGymCardAlwaysHasFourTilesTest.render(
                 new LastSessionCard(bare, null, WorkoutRating.none(), null)));
@@ -189,8 +189,8 @@ class TheWorkoutSaysWhereItsDetailsAreTest {
         // Dentro, le righe del giorno prima dicono anche il giorno; quelle in cima no.
         String inside = card.substring(card.indexOf("</summary>"), card.indexOf("</details>"));
         String outside = card.substring(0, card.indexOf("<details"));
-        assertThat(text(element(inside, "span", "record-sub"))).isEqualTo("24 set 11:35 Strava");
-        assertThat(text(element(outside, "span", "record-sub"))).isEqualTo("11:35 Strava");
+        assertThat(text(element(inside, "span", "record-sub"))).isEqualTo("24 set 11:35 File .FIT");
+        assertThat(text(element(outside, "span", "record-sub"))).isEqualTo("11:35 File .FIT");
         assertThat(inside).as("e in fondo lo storico intero").contains("href=\"/sessions\"");
     }
 
@@ -251,6 +251,6 @@ class TheWorkoutSaysWhereItsDetailsAreTest {
     private static ActivitySummary run(UUID id, String start) {
         return new ActivitySummary(id, Instant.parse(start),
                 SportType.RUNNING.id(), null, 1739, 6010.0, 289.3, 158, 171, 62.0, 89, 400, 540,
-                "STRAVA", null, null, null, null);
+                "FIT_UPLOAD", null, null, null, null);
     }
 }

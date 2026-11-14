@@ -13,7 +13,7 @@ import org.junit.jupiter.api.Test;
 /**
  * Scan S-046: un ordinamento con {@code LIMIT} decide anche i pari merito.
  *
- * <p>Senza un secondo criterio unico, due righe con lo stesso istante (un orologio e Strava, una
+ * <p>Senza un secondo criterio unico, due righe con lo stesso istante (un orologio e una fonte esterna, una
  * seduta scritta a mano) sono un pareggio che PostgreSQL può rompere in modo diverso a ogni query:
  * al confine fra due pagine una riga compare due volte e l'altra mai, e il suggerimento della home
  * fra le schede mai usate cambia da una resa all'altra. Un fatto sul testo SQL, e leggere il testo è

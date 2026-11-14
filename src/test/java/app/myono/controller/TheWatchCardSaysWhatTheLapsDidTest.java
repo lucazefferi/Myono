@@ -53,7 +53,7 @@ class TheWatchCardSaysWhatTheLapsDidTest {
 
         WorkoutBlockLogView warmup = new WorkoutBlockLogView(UUID.randomUUID(), 1, Kind.WARMUP, 2000, null, "6:00/km",
                 null, null, null, false, SportType.RUNNING, List.of(rep(1, 721, 1)));
-        WatchCard both = WatchCard.of(null, "STRAVA", null, List.of(warmup, repeats()), 5);
+        WatchCard both = WatchCard.of(null, "WATCH", null, List.of(warmup, repeats()), 5);
         assertThat(both.filled()).as("il riscaldamento e' un tempo riempito").isEqualTo(5);
         assertThat(both.measured()).as("ma non una ripetuta nel passo").isEqualTo(6);
     }

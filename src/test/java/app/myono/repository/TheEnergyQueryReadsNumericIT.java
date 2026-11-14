@@ -36,7 +36,7 @@ class TheEnergyQueryReadsNumericIT extends DatabaseIntegrationTestBase {
         jdbc.update("""
                 INSERT INTO activities (id, user_id, source, external_id, start_time, sport_type,
                                         duration_s, distance_m, elevation_gain_m)
-                VALUES (?, ?, 'STRAVA', ?, now(), 'RUNNING', 3600, 10000.5, 150.0)
+                VALUES (?, ?, 'WATCH', ?, now(), 'RUNNING', 3600, 10000.5, 150.0)
                 """, UUID.randomUUID(), athlete, UUID.randomUUID().toString());
 
         var rows = activities.energySince(athlete, Instant.now().minusSeconds(86_400));

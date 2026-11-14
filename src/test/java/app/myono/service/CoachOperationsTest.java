@@ -1336,9 +1336,9 @@ class CoachOperationsTest {
     @Test
     @DisplayName("un allenamento che un dispositivo ha già, con tutto quello che lo screen porta: vince lui, niente da proporre")
     void theDeviceWinsBeforeTheQuestion() {
-        app.myono.model.Activity fromStrava = typedRun();
-        fromStrava.setSource("STRAVA");
-        theReadingSays(WorkoutFromPhoto.Where.ALREADY_RECORDED, fromStrava);
+        app.myono.model.Activity fromTheWatch = typedRun();
+        fromTheWatch.setSource("WATCH");
+        theReadingSays(WorkoutFromPhoto.Where.ALREADY_RECORDED, fromTheWatch);
         when(photos.missingFrom(eq(athlete), any(), any())).thenReturn(nothingMore());
 
         assertThat(proposeTheRun(withAPhoto("guarda"))).containsEntry("status", "already_recorded");

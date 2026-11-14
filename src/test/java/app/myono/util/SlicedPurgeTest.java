@@ -13,7 +13,7 @@ import org.junit.jupiter.api.Test;
  * Una pulizia notturna cancella a fette: tante quante servono, finché tornano piene e c'è tempo.
  *
  * <p>Il ciclo stava solo nel registro delle chiamate al modello; le altre quattro pulizie - i limiti
- * della salute, le ricevute di Strava due volte, i dispositivi ricordati - erano un {@code DELETE}
+ * della salute, le ricevute di una fonte esterna due volte, i dispositivi ricordati - erano un {@code DELETE}
  * solo, contro la regola del database che le citava come modello (scan, giro 3, S-182). Con
  * {@code statement_timeout} a trenta secondi un arretrato grande falliva ogni notte, e cresceva.
  */

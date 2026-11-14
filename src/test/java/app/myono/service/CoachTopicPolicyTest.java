@@ -28,7 +28,7 @@ class CoachTopicPolicyTest {
             "Scrivimi una ricetta post-workout con 30 g di proteine",
             "vegan",
             "5 km",
-            "Confronta le mie statistiche Strava con questa settimana",
+            "Confronta le mie statistiche dell'orologio con questa settimana",
             "Cosa posso modificare dei miei obiettivi?",
             "Quali aspetti del mio profilo puoi aggiornare?",
             "Cosa dice il mio check-in di oggi?",

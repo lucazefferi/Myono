@@ -24,7 +24,7 @@ produzione: su `www.myono.it` si accede.** Resta la build dell'app dal workflow 
 **Stato al 14/11: il nome di prima esce da tutto, tranne quello che serve alla build installata** (Luca: *«[il nome di prima] nella
 code base, nei documenti, non deve più apparire, deve essere solo myOno»*). Fatti il 14/11: il codice, i `CLAUDE.md`, le
 skill e i documenti, anche la storia, il registro dello scan, l'archivio e le citazioni; la colonna di «l'ha scritta
-Myono», `myono_wrote`, che V229 apre in due rilasci (il secondo è `DA-FARE.md` §94); i 35 id ritirati del catalogo
+Myono», `myono_wrote`, aperta da V229 in due rilasci (V230 ha tolto quella di prima, lo stesso giorno); i 35 id ritirati del catalogo
 esercizi, cancellati da V228 (DECISIONI 2026-11-14 (2)). Resta solo quello che la build 55, già installata sui telefoni,
 porta scritto dentro o usa, finché Luca non fa la build nuova con il *bundle id* nuovo (`DA-FARE.md` §89 ha l'elenco):
 il dominio `www.hybrx.it` che il server accetta, il marcatore `HybrxApp/1`, il plugin `HybrxHealth`, i due cookie di
@@ -109,7 +109,7 @@ resta il disegno minuscolo.
 > | pacchetto Java, la classe dell'applicazione, `pom.xml` | **fatto** (12/11): `app.myono`, `MyonoApplication`, `app.myono:myono` |
 > | l'indirizzo `www.hybrx.it` nel server, nell'app e nelle storie | **fatto**: il server accetta `www.myono.it` e `www.hybrx.it`, la build nuova apre `www.myono.it`. **Il vecchio resta** in `app.public-base-url` e sul servizio di Railway finché c'è la build 55 (`DA-FARE.md` §89) |
 > | nomi di classi, metodi, chiavi dei testi, funzioni JavaScript con il nome di prima | **fatto**: circa 530 nomi; quello che il browser tiene salvato si legge anche con il nome di prima |
-> | la colonna di «l'ha scritta Myono» (`training_plans`, `macro_cycle_cards`) | **fatto** il 14/11 (Luca: *«né colonne, né tabelle»*): V229 apre `myono_wrote`, e un trigger la tiene in pari con quella di prima finché l'istanza di prima serve le pagine; il secondo rilascio toglie la colonna di prima (`DA-FARE.md` §94, DECISIONI 2026-11-14 (2)) |
+> | la colonna di «l'ha scritta Myono» (`training_plans`, `macro_cycle_cards`) | **fatto** il 14/11 (Luca: *«né colonne, né tabelle»*): V229 apre `myono_wrote`, e un trigger la tiene in pari con quella di prima finché l'istanza di prima serve le pagine; il secondo rilascio, V230, ha tolto il trigger e la colonna di prima lo stesso giorno (DECISIONI 2026-11-14 (2)) |
 > | gli id di prima del catalogo esercizi (35) | **fatto** (Luca, 12/11): sono `own_…`, con il nome di prima; la migrazione V225 sposta le righe degli atleti (DECISIONI 2026-11-12 (2)). Nessuna riga è rimasta sull'id di prima: lo dicono i due avvii dopo la migrazione (era `DA-FARE.md` §90, chiusa il 12/11). **Il 14/11 V228 cancella i 35 ritirati** dal file e dal database (Luca: *«Sì, cancellali»*, DECISIONI 2026-11-14 (2)) |
 > | i cookie del «ricordami» e del tema, una chiave del browser | **fatto**: `myono-remember`, `myono_look`, `myonoSeen`. **I due cookie di prima, `hybrx-remember` e `hybrx_look`, si leggono ancora** e si sostituiscono al primo passaggio, finché c'è la build 55 (`DA-FARE.md` §89) |
 > | marcatore `HybrxApp/1`, plugin `HybrxHealth` | **fatto**: la build nuova dice `MyonoApp/1` e `MyonoHealth`. **Server e pagine accettano ancora i nomi di prima** finché c'è la build 55 (`DA-FARE.md` §89) |

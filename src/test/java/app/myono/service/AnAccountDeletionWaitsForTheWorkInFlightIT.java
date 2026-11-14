@@ -37,11 +37,11 @@ import app.myono.repository.ImportJobRepository;
  * ({@code FOR SHARE}, {@link ImportJobRepository#holdForImport}) o il consenso del caricamento
  * ({@link HealthConsentRepository#readUnderConsent}). Il lavoro, alla sua prima riga figlia di {@code users},
  * aspettava la riga dell'atleta: «deadlock detected». Tre volte su cinque PostgreSQL uccideva la cancellazione, e
- * l'atleta leggeva «Qualcosa è andato storto» con l'account ancora lì, dopo che Strava era stato scollegato e i
+ * l'atleta leggeva «Qualcosa è andato storto» con l'account ancora lì, dopo che la fonte esterna era stata scollegata e i
  * file cancellati dal disco.
  *
  * <p><b>Ora</b> la cancellazione toglie i due cancelli per primi, come il reset: aspetta il lavoro, che scrive e
- * chiude, e poi porta via l'account con quello che il lavoro ha scritto. I file e Strava dopo il commit.
+ * chiude, e poi porta via l'account con quello che il lavoro ha scritto. I file e la fonte esterna dopo il commit.
  *
  * <p>Costruita per non bloccarsi: ogni attesa ha un tetto, e il lavoro scrive quando la cancellazione aspetta sul
  * lucchetto ({@code pg_stat_activity}) o ha già finito. Il lavoro dell'importazione nasce {@code RUNNING}: un

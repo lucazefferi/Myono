@@ -325,7 +325,7 @@ class TheWholePageRendersTest {
     /**
      * Un'attività senza grafici dice perché non ci sono. <i>«L'attività è di oggi perché dice che i
      * grafici non sono disponibili?»</i> (25/09): diceva «i valori secondo per secondo di questa seduta
-     * non sono più conservati» anche a una corsa arrivata da Strava la mattina stessa, che il
+     * non sono più conservati» anche a una corsa arrivata da un orologio la mattina stessa, che il
      * dettaglio non l'aveva mai avuto. La frase nuova è di Luca, per tutte: <i>«sostituisci tutti con
      * la frase che ho scritto»</i>.
      */

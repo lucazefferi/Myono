@@ -49,7 +49,7 @@ class ADoneSessionIsCelebratedTest {
         model.put("openDay", TODAY);
         model.put("today", TODAY);
         model.put("completedToday", app.myono.controller.DashboardController.completedToday(List.of(run, gym),
-                List.of(activity("STRAVA", SportType.RUNNING)), ROME, TODAY));
+                List.of(activity("WATCH", SportType.RUNNING)), ROME, TODAY));
 
         String page = TemplatePages.view("fragments/week-strip :: today", model);
 
@@ -76,7 +76,7 @@ class ADoneSessionIsCelebratedTest {
         model.addAttribute("nativeApp", false);
         model.addAttribute("comingUp", null);
         model.addAttribute("completedToday", app.myono.controller.DashboardController.completedToday(List.of(run),
-                List.of(activity("STRAVA", SportType.RUNNING)), ROME, TODAY));
+                List.of(activity("WATCH", SportType.RUNNING)), ROME, TODAY));
 
         String main = TheHomeRendersWholeTest.renderMain("dashboard/index", model);
 

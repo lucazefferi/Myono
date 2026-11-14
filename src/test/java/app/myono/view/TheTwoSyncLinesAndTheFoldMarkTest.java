@@ -13,7 +13,7 @@ import org.junit.jupiter.api.Test;
 /**
  * Due richieste, una regola sola: <b>la stessa cosa si disegna nello stesso modo.</b>
  *
- * <p><i>«Metti lo stesso widget anche per health, stessa grafica sotto strava»</i> e <i>«l'icona che
+ * <p>Chiesto di mettere anche per la salute lo stesso widget, con la stessa grafica della riga di sopra, e <i>«l'icona che
  * espande il monitor nutrizionale deve essere come tutte le altre, ovvero a destra e con lo stesso
  * simbolo»</i>. Sono la stessa frase detta di due cose: un collegamento a un account collegato, e
  * una piega che si apre. Due disegni per la stessa azione sono due cose da imparare.
@@ -31,7 +31,7 @@ class TheTwoSyncLinesAndTheFoldMarkTest {
 
     /**
      * La riga della salute ha il disegno delle righe di collegamento: la pastiglia, il puntino acceso o spento,
-     * la freccina. Era la riga di Strava, con le stesse classi; Strava è uscito il 19/10 (DECISIONI 2026-10-19
+     * la freccina. Era la riga di una fonte esterna, con le stesse classi; quella è uscita il 19/10 (DECISIONI 2026-10-19
      * (9)) e la riga della salute è rimasta sola, con le stesse classi.
      */
     @Test

@@ -175,7 +175,7 @@ class WorkoutFromPhotoTest {
     @DisplayName("un dispositivo ha già la corsa, anche accanto a una scritta a mano: vince lui")
     void aDeviceWins() {
         thatDayHas(row(Activity.SOURCE_MANUAL, SportType.RUNNING, 7_500, 2280),
-                row("STRAVA", SportType.RUNNING, 7_480, 2290));
+                row("WATCH", SportType.RUNNING, 7_480, 2290));
         assertThat(photos.find(ATHLETE, theRun()).where()).isEqualTo(WorkoutFromPhoto.Where.ALREADY_RECORDED);
     }
 
@@ -194,7 +194,7 @@ class WorkoutFromPhotoTest {
     @Test
     @DisplayName("l'orologio con un'altra corsa quel giorno (15 km al mattino) non ferma la foto della sera")
     void anotherRunOnTheWatchIsAnotherRun() {
-        thatDayHas(row("STRAVA", SportType.RUNNING, 15_000, 4_800));
+        thatDayHas(row("WATCH", SportType.RUNNING, 15_000, 4_800));
         assertThat(photos.find(ATHLETE, theRun()).where()).isEqualTo(WorkoutFromPhoto.Where.NEW);
     }
 

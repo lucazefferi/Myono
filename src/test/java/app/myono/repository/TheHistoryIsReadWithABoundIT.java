@@ -50,7 +50,7 @@ class TheHistoryIsReadWithABoundIT extends DatabaseIntegrationTestBase {
         jdbc.update("""
                 INSERT INTO activities (id, user_id, source, external_id, start_time, sport_type,
                                         duration_s, distance_m)
-                VALUES (?, ?, 'STRAVA', ?, ?, 'RUNNING', 1800, ?)
+                VALUES (?, ?, 'WATCH', ?, ?, 'RUNNING', 1800, ?)
                 """, UUID.randomUUID(), who, UUID.randomUUID().toString(), Timestamp.from(when), metres);
     }
 

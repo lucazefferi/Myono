@@ -49,7 +49,7 @@ class TheWorkingTimeIsReadFromTheDatabaseIT extends DatabaseIntegrationTestBase 
         jdbc.update("""
                 INSERT INTO activities (id, user_id, source, external_id, start_time, sport_type,
                                         duration_s, moving_time_s, distance_m, avg_pace_s_km, avg_cadence)
-                VALUES (?, ?, 'STRAVA', ?, ?, 'RUNNING', ?, ?, ?, 289.8, 172)
+                VALUES (?, ?, 'WATCH', ?, ?, 'RUNNING', ?, ?, ?, 289.8, 172)
                 """, id, athlete, id.toString(), Timestamp.from(when), elapsed, moving, metres);
         return id;
     }

@@ -18,14 +18,14 @@ import org.junit.jupiter.params.provider.ValueSource;
  * The sport vocabulary, and the guarantee that every value in it can be shown to a person.
  *
  * <p>An athlete saw {@code ??SPORT.WEIGHTTRAINING_IT??} where the name of their workout should
- * have been: the importer stored Strava's own word, and the template built a message key from it
- * that nothing defined. Strava exposed it, but the same would have happened to a rowing session
+ * have been: an importer stored the provider's own word, and the template built a message key from it
+ * that nothing defined. That provider exposed it, but the same would have happened to a rowing session
  * from a Garmin watch — the format names about ninety sports and the bundle translated seven.
  */
 class SportTypeTest {
 
     @ParameterizedTest
-    @DisplayName("Strava's vocabulary lands on ours")
+    @DisplayName("a provider's CamelCase vocabulary lands on ours")
     @CsvSource({
         "Run,RUNNING", "TrailRun,TRAIL", "VirtualRun,RUNNING",
         "Ride,CYCLING", "VirtualRide,CYCLING", "GravelRide,CYCLING",
@@ -34,7 +34,7 @@ class SportTypeTest {
         "WeightTraining,STRENGTH", "Crossfit,CROSSFIT",
         "Workout,TRAINING", "Elliptical,OTHER", "AlpineSki,OTHER"
     })
-    void mapsStravaSportTypes(String raw, SportType expected) {
+    void mapsCamelCaseSportTypes(String raw, SportType expected) {
         assertThat(SportType.normalize(raw)).isEqualTo(expected);
     }
 
@@ -87,7 +87,7 @@ class SportTypeTest {
 
     /**
      * Con quali nomi un dispositivo registra una disciplina (10/10). Lo stesso HIIT arriva come palestra dal
-     * telefono, come allenamento da Strava e come «altro» dal {@code .FIT}: tutti e tre sono una scheda di palestra,
+     * telefono, come allenamento da un orologio e come «altro» dal {@code .FIT}: tutti e tre sono una scheda di palestra,
      * Hyrox, OCR o CrossFit. La corsa e' un Hyrox e un OCR, non un CrossFit e non la palestra; il trail solo un OCR.
      */
     @ParameterizedTest

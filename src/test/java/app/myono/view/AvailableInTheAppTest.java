@@ -578,9 +578,6 @@ class AvailableInTheAppTest {
                 ThymeleafEvaluationContext.THYMELEAF_EVALUATION_CONTEXT_CONTEXT_VARIABLE_NAME,
                 new ThymeleafEvaluationContext(spring, null));
         context.setVariable("nativeAppUrl", "");
-        context.setVariable("stravaEnabled", false);
-        context.setVariable("stravaConnection", null);
-        context.setVariable("stravaPushActive", false);
         // Nessun consenso ancora dato: e' quello che vede chi apre la pagina per la prima volta,
         // che e' anche l'unico stato in cui questo test ha qualcosa da dire.
         context.setVariable("healthConsent", app.myono.repository.HealthConsentRepository.State.NONE);

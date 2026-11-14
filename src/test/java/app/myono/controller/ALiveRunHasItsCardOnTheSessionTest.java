@@ -84,7 +84,7 @@ class ALiveRunHasItsCardOnTheSessionTest {
         WorkoutSessionView workout = run(SportType.RUNNING, 10_020);
         TrackerPages pages = new TrackerPages().with(workout);
         when(pages.watchLaps.card(any(), any())).thenReturn(Optional.of(
-                WatchCard.of("Corsa del mattino", "strava", new BigDecimal("10100"), List.of(), 5)));
+                WatchCard.of("Corsa del mattino", "watch", new BigDecimal("10100"), List.of(), 5)));
 
         String watch = app.myono.view.TemplatePages.element(pages.open(workout.id()).page(), "id=\"dall-orologio\"");
         assertThat(watch).as("due distanze sulla pagina, e la carta dice quale vale dove (scan del lotto 1)")

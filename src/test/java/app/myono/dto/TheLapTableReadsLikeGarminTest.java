@@ -42,12 +42,12 @@ class TheLapTableReadsLikeGarminTest {
     }
 
     @Test
-    @DisplayName("Strava dà i secondi interi: niente decimi; oltre l'ora le ore")
+    @DisplayName("una fonte esterna dà i secondi interi: niente decimi; oltre l'ora le ore")
     void wholeSecondsAndHours() {
-        ActivityLaps strava = new ActivityLaps(List.of(new ActivityLap(1, 317, 1000.0),
+        ActivityLaps whole = new ActivityLaps(List.of(new ActivityLap(1, 317, 1000.0),
                 new ActivityLap(2, 3725, 12000.0)));
-        assertThat(strava.time(strava.laps().get(0))).isEqualTo("5:17");
-        assertThat(strava.time(strava.laps().get(1))).isEqualTo("1:02:05");
+        assertThat(whole.time(whole.laps().get(0))).isEqualTo("5:17");
+        assertThat(whole.time(whole.laps().get(1))).isEqualTo("1:02:05");
     }
 
     @Test

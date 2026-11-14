@@ -34,7 +34,7 @@ import app.myono.util.IdGenerator;
  * <p>Il javadoc di {@code deleteAccount} diceva «every row that belongs to it», e una tabella non ha una
  * chiave esterna da cui ereditare la cancellazione: {@code persistent_logins}, che è di Spring ed è chiavata
  * sull'email come testo. Audit di sicurezza di settembre 2026, M-2. (La seconda era {@code provider_events},
- * chiavata sull'id Strava, M-3: è uscita con Strava, DECISIONI 2026-10-19 (9).)
+ * chiavata sull'id di una fonte esterna, M-3: è uscita con quella fonte, DECISIONI 2026-10-19 (9).)
  *
  * <p>Due conseguenze, e la seconda è la peggiore: l'email e le date di ultimo accesso restavano per
  * sempre dopo una cancellazione che l'informativa promette immediata; e un telefono con ancora il

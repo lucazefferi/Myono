@@ -149,7 +149,7 @@ class LayeredArchitectureTest {
         // thread-local that only exists while a controller is on the stack.
         //
         // Calling out to another system is the opposite direction and carries none of that: a
-        // service that talks to Strava works exactly the same from a scheduled job. The ban used
+        // service that talks to an outside API works exactly the same from a scheduled job. The ban used
         // to read "org.springframework.web..", which caught RestClient purely because Spring
         // files its HTTP client under a package whose name starts with "web" - a rule failing on
         // spelling rather than on substance. Listing the inbound packages keeps the protection

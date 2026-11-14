@@ -112,7 +112,7 @@ class ALiveRunIsInTheHistoryIT extends DatabaseIntegrationTestBase {
         tenKilometres(start);
 
         NewActivity watch = new NewActivity(start.minusSeconds(60), "RUNNING", 3700, 3050, 10_150.0, 158, 181,
-                300.5, null, null, null, null, 790, 140.0, "strava-" + UUID.randomUUID(), "strava");
+                300.5, null, null, null, null, 790, 140.0, "watch-" + UUID.randomUUID(), "watch");
         transactions.executeWithoutResult(status -> {
             UUID id = activities.createWithResult(athlete, watch, "Corsa del mattino").activityId();
             events.publishEvent(new ActivityImportedEvent(athlete, id));
@@ -176,7 +176,7 @@ class ALiveRunIsInTheHistoryIT extends DatabaseIntegrationTestBase {
     @DisplayName("la corsa dal vivo piu' veloce sui 10 km ha la corona, sulla riga della seduta")
     void aRecordRunCarriesTheCrown() {
         NewActivity slower = new NewActivity(Instant.now().minus(7, ChronoUnit.DAYS), "RUNNING", 3500, 3400, 10_000.0,
-                150, 170, 340.0, null, null, null, null, 700, 120.0, "strava-" + UUID.randomUUID(), "strava");
+                150, 170, 340.0, null, null, null, null, 700, 120.0, "watch-" + UUID.randomUUID(), "watch");
         transactions.executeWithoutResult(status -> activities.createWithResult(athlete, slower, "Lenta"));
         UUID session = tenKilometres(Instant.now().minus(65, ChronoUnit.MINUTES).truncatedTo(ChronoUnit.SECONDS));
 
@@ -224,7 +224,7 @@ class ALiveRunIsInTheHistoryIT extends DatabaseIntegrationTestBase {
                 .extracting(app.myono.dto.PersonalRecord::origin).containsExactly(app.myono.dto.PersonalRecord.MANUAL);
 
         NewActivity watch = new NewActivity(start.minusSeconds(30), "RUNNING", 1600, 1520, 5_040.0, 160, 178,
-                301.6, null, null, null, null, 420, 70.0, "strava-" + UUID.randomUUID(), "strava");
+                301.6, null, null, null, null, 420, 70.0, "watch-" + UUID.randomUUID(), "watch");
         transactions.executeWithoutResult(status -> {
             UUID id = activities.createWithResult(athlete, watch, "Tapis roulant").activityId();
             events.publishEvent(new ActivityImportedEvent(athlete, id));

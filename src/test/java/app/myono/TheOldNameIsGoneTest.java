@@ -32,8 +32,8 @@ import org.junit.jupiter.api.Test;
  * {@code HYBRX_…} in un SQL, o il dominio in un collegamento, sarebbero passati). Con loro il progetto {@code mobile/} e i
  * due workflow, che fanno la build e leggono i segreti di GitHub che solo Luca può ricreare; di {@code mobile/scripts}
  * si guarda comunque che non scriva un indirizzo di prima ({@link #OLD_ADDRESS}). Vanno via tutti insieme (DA-FARE §89);</li>
- * <li>{@link #HISTORY}: le migrazioni già eseguite, immutabili (<i>«lo storico può anche rimanere»</i>); le due nuove che
- * tolgono gli id e la colonna di prima, che devono nominarli; le versioni 1 e 2 dell'accordo dei tester, che sono i testi
+ * <li>{@link #HISTORY}: le migrazioni già eseguite, immutabili (<i>«lo storico può anche rimanere»</i>); le tre nuove che
+ * tolgono gli id e la colonna di prima (V228, V229, V230), che devono nominarli; le versioni 1 e 2 dell'accordo dei tester, che sono i testi
  * firmati (la pagina rende la 3); e le impronte di {@code .gitleaksignore}, che sono di commit vecchi e smettono di valere
  * se cambiano.</li>
  * </ul>
@@ -87,7 +87,7 @@ class TheOldNameIsGoneTest {
     /** Le cartelle e i file della build, dove il nome resta per intero fino a lei. */
     static final List<String> BUILD_FILES = List.of("mobile/", ".github/workflows/ci.yml", ".github/workflows/mobile.yml");
 
-    /** Lo storico che non si riscrive, e le due migrazioni che tolgono quello che nominano. */
+    /** Lo storico che non si riscrive, e le tre migrazioni che tolgono quello che nominano. */
     static final Set<String> HISTORY = Set.of(
             ".gitleaksignore",
             "src/main/resources/db/migration/V82__macro_cycles.sql",
@@ -102,6 +102,7 @@ class TheOldNameIsGoneTest {
             "src/main/resources/db/migration/V225__the_house_exercises_change_their_id.sql",
             "src/main/resources/db/migration/V228__the_retired_house_ids_leave.sql",
             "src/main/resources/db/migration/V229__who_wrote_a_card_says_myono.sql",
+            "src/main/resources/db/migration/V230__the_old_writer_column_leaves.sql",
             "src/main/resources/templates/fragments/tester-nda.html",
             "src/test/java/app/myono/TheOldNameIsGoneTest.java");
 

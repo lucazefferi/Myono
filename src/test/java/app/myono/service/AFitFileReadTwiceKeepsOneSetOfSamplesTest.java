@@ -35,7 +35,7 @@ import app.myono.service.fit.FitParser;
  * {@code external_id}), ma i campioni si scrivevano di nuovo sopra ai primi: ogni secondo due
  * volte, nei grafici e nel tempo per zona. Un allenamento che si FONDE con un altro invece li
  * porta all'ingresso delle serie ({@link TelemetryIntake}): è il caso del file che arriva dopo
- * Strava, e i grafici vanno sull'allenamento che resta - se non ha già una serie sua, perché dal
+ * un orologio, e i grafici vanno sull'allenamento che resta - se non ha già una serie sua, perché dal
  * 25/09 vince la prima arrivata.
  */
 class AFitFileReadTwiceKeepsOneSetOfSamplesTest {
@@ -91,7 +91,7 @@ class AFitFileReadTwiceKeepsOneSetOfSamplesTest {
     }
 
     @Test
-    @DisplayName("un file che si fonde con l'allenamento di Strava porta lì i suoi campioni")
+    @DisplayName("un file che si fonde con l'allenamento dell'orologio porta lì i suoi campioni")
     void aMergedFileBringsItsSamples() {
         theWorkoutIs(WriteDisposition.MERGED);
 

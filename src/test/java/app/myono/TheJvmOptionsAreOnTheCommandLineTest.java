@@ -17,7 +17,7 @@ import org.junit.jupiter.api.Test;
  * Scan S-242: le opzioni della JVM stanno nell'{@code ENTRYPOINT}, non in una variabile d'ambiente.
  *
  * <p>Con {@code ENV JAVA_TOOL_OPTIONS=…} la JVM scrive a ogni avvio «Picked up JAVA_TOOL_OPTIONS» su stderr, e
- * Railway segna stderr come {@code error}: in sette giorni 81 righe ERROR, una per avvio, e sei vere (Strava). Il
+ * Railway segna stderr come {@code error}: in sette giorni 81 righe ERROR, una per avvio, e sei vere. Il
  * pannello degli errori era rumore, e un errore vero ci affogava. {@code JDK_JAVA_OPTIONS} stampa anche lui una
  * riga, quindi nessuna delle due. Accanto a {@link TheImagesArePinnedByDigestTest}: un fatto sul {@code Dockerfile},
  * e leggere il file è il modo giusto di guardarlo.

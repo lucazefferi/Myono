@@ -28,7 +28,7 @@ class LastSessionCardTest {
         assertThat(card(inAppGym(3600), 2, 9480).isGym()).isTrue();
         ActivitySummary fromWatch = new ActivitySummary(UUID.randomUUID(), Instant.now(),
                 "WeightTraining", null, 3000, null, null, 120, 150, null, null, null, 380,
-                "STRAVA", null, null, null, null);
+                "WATCH", null, null, null, null);
         assertThat(card(fromWatch, null, null).isGym())
                 .as("i pesi registrati dall'orologio prendono la stessa griglia")
                 .isTrue();
@@ -135,6 +135,6 @@ class LastSessionCardTest {
     /** 6 km at 6:32/km, the run from the athlete's own screenshot. */
     private static ActivitySummary syncedRun() {
         return new ActivitySummary(UUID.randomUUID(), Instant.now(), SportType.RUNNING.id(), null,
-                2352, 6000.0, 392.0, 161, 174, null, null, null, null, "STRAVA", null, null, null, null);
+                2352, 6000.0, 392.0, 161, 174, null, null, null, null, "WATCH", null, null, null, null);
     }
 }

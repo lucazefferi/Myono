@@ -230,3 +230,4 @@ V226__the_look_has_a_style.sql -1309834966
 V227__a_day_is_yes_or_no.sql -1915121594
 V228__the_retired_house_ids_leave.sql -847881744
 V229__who_wrote_a_card_says_myono.sql -1004777722
+V230__the_old_writer_column_leaves.sql 1740278202

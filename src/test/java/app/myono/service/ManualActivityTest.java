@@ -81,8 +81,8 @@ class ManualActivityTest {
     void aManualEntryFoldsIntoTheWorkoutAlreadyOnFile() {
         Activity recorded = new Activity(UUID.randomUUID(), athlete,
                 java.time.Instant.now().minusSeconds(300), SportType.RUNNING.id());
-        recorded.setSource("strava");
-        recorded.setExternalId("strava-991");
+        recorded.setSource("watch");
+        recorded.setExternalId("watch-991");
         recorded.setDistanceMeters(new BigDecimal("8500"));
         when(activities.findByUserIdAndStartTimeBetweenOrderByStartTimeAsc(any(), any(), any()))
                 .thenReturn(List.of(recorded));
