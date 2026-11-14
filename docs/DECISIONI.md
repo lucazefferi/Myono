@@ -903,6 +903,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-11-12 (5) — La cartolina parte già fatta, e le scelte stanno in «Modifica la card», che si apre e si richiude
 - 2026-11-13 (1) — Galassia: uno stile accanto alla tavolozza, con l'anello e «Myono dice» accesi; in tutti e due gli stili via le scintille, il check-up è una tessera e i bottoni hanno il raggio delle tessere
 - 2026-11-14 (1) — Galassia, il vetro: ogni bottone pieno e i quadratini diventano vetro nel loro colore con l'alone di quel colore, e l'anello delle calorie si accende come quello della condizione
+- 2026-11-14 (7) — La parola sotto l'anello della condizione: frase normale con un puntino del colore della fascia, dal verde al rosso; e in Galassia la condizione spessa e le calorie sottili con l'alone
 - 2026-11-07 (23) — La campana della barra va al doppio della velocità
 - 2026-11-07 (28) — Via «Si aggiorna fra poco» e «Seduta successiva» dalla Home; quanto manca a un test è bianco
 - 2026-11-07 (30) — «Riorganizza la settimana» a schermo intero con la settimana dentro, e linee uguali tranne quelle che si incrociano
@@ -49103,3 +49104,32 @@ gambe pesanti, la riga conclusa, le serie doppie, la conferma, il passeggero, «
 - **«Memorizza» su una seduta libera** il tracker non la mostra, ma il server la prendeva: chiesta a mano, e poi «Salva come
   scheda», accodava le serie due volte. Ora `keepInPlan` vuole una seduta con la scheda (`aFreeGymKeepsNothingInAPlanItHasNot`).
 - Un commento del tracker diceva che il foglio lo include la pagina della seduta: lo include il tracker stesso.
+
+## 2026-11-14 (7) — La parola sotto l'anello della condizione: frase normale con un puntino del colore della fascia, dal verde al rosso; e in Galassia la condizione spessa e le calorie sottili con l'alone
+
+**Cosa non andava.** Luca, sulla Home di Davide in Galassia, con i due anelli cerchiati: *«Anello calorie è troppo spesso e
+condizione troppo poco, inverti lo spessore, condizione spesso come calorie e calorie spesso come condizione di ora, con
+alone»*, e sotto l'anello *«"PRONTO A Spingere" scritto così è brutto trova uno stile più bello e adatto alla home (sia tema
+galassia che bento, anche uguali)»*. La parola era in condensato maiuscolo a 13 punti, andava a capo a metà («PRONTO A /
+SPINGERE») con il «?» appeso in fondo a destra.
+
+**Cosa si fa.** Dai mock A e B (il C, la parola dentro l'anello, non ci stava con «Consigliato il riposo»), Luca ha scelto A:
+- **la frase com'è scritta**, in minuscolo, a 15 punti, centrata, e una parola lunga va su due righe pari (`text-wrap:
+  balance`); uguale in Bento e in Galassia;
+- **davanti un puntino del colore della fascia**: *«Pallino della condizione varia da verde blu giallo arancio rosso per
+  valore a decrescere»*. Verde «Pronto a spingere», blu «Buona condizione», giallo «Attenzione», arancio «Consigliato il
+  riposo», rosso «Riposo assoluto», grigio «Dati assenti». Colori fissi, i gettoni `--condition-*` in `:root`, uguali in ogni
+  tavolozza come l'angolo delle carte: un codice che cambia con l'accento non è un codice. Il server mette la fascia sulla
+  parola (`is-ready`…), il foglio di stile il colore. In Galassia il puntino ha l'alone del suo colore;
+- **il «?» nell'angolo in alto a destra della tessera**, come in «Questa settimana» e «Bruciate». Resta dentro al summary,
+  quindi il tocco sulla parola o sul segno apre lo stesso fumetto. A 360 punti il segno toccava la fine di «CONDIZIONE
+  FISICA»: lì la scritta si stringe di un soffio, e restano sette punti d'aria (misurati).
+
+**E gli anelli, solo in Galassia.** La condizione da 5 a 8,5 punti del disegno (l'arco e la tela, `FILO` in `app.js`), circa
+9 punti sul telefono; le calorie da 2,3 a 1,15 (circa 2,4 punti) con l'alone nei colori dei loro archi, un filtro SVG nel
+frammento (`#kcalAlone`). L'alone arriva a disegno finito: su archi che la maschera scopre sarebbe una sfocatura per
+fotogramma per due secondi e mezzo, la cosa che `NoGlowTest` e il blocco di Galassia vietano. In Bento gli anelli restano
+com'erano: lì la condizione è già spessa (9 su 140), e un alone in Bento non c'è.
+
+**Cosa non si fa.** L'anello della condizione non cambia colore con la fascia: il colore lo dice il puntino, l'arco resta nei
+due colori della tavolozza. `TheConditionWordHasItsDotTest`.

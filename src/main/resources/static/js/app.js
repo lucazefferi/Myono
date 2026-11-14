@@ -11215,7 +11215,8 @@ document.addEventListener('toggle', function (event) {
   // `piu` allarga ogni pezzo di tanti punti, come lo spread di un box-shadow (13/11, l'alone dei pallini).
   // Il colore piu' denso dal 13/11 (Luca: «un po' più alone, l'anello un po' più denso di colore»): l'opacita' del filo da
   // 0,3-1 a 0,6-1 lungo l'arco, e il filo da 4 a 5 punti. L'alone parte dal filo, quindi cresce con lui, con i numeri dei pallini.
-  var FILO = 5;
+  // E da 5 a 8,5 il 14/11 (Luca: «inverti lo spessore, condizione spesso come calorie»), con lo stroke-width dell'arco in app.css.
+  var FILO = 8.5;
   function arco(c, cx, cy, r, valore, da, a, largo, colore, piu) {
     var inizio = -Math.PI / 2, giro = valore * 2 * Math.PI;
     c.lineCap = 'round';

@@ -152,7 +152,9 @@
             */-->
             <details class="explain readiness-state">
                 <summary>
-                    <span class="gauge-state"
+                    <!--/* La fascia sulla parola (14/11): il foglio di stile ne fa il colore del puntino davanti, fisso per
+                         fascia - verde, blu, giallo, arancio, rosso man mano che scende (Luca). */-->
+                    <span class="gauge-state" th:classappend="'is-' + ${summary.readinessLabel()}"
                           th:text="#{'dashboard.readiness.' + ${summary.readinessLabel()}}">Ready</span>
                     <span class="explain-mark" aria-hidden="true">?</span>
                 </summary>
@@ -495,6 +497,19 @@
                                 <stop class="kcal-stop-active" offset="0"/>
                                 <stop class="kcal-stop-basal" offset="1"/>
                             </linearGradient>
+                            <!--/* L'alone di Galassia (14/11, Luca: «calorie spesso come condizione di ora, con alone»): gli
+                                 archi sfocati nei loro colori sotto gli archi stessi. Lo usa solo il foglio di Galassia, e
+                                 solo a disegno finito (app.css, «L'anello delle calorie»). */-->
+                            <filter id="kcalAlone" x="-40%" y="-40%" width="180%" height="180%">
+                                <feGaussianBlur in="SourceGraphic" stdDeviation="2.2" result="largo"/>
+                                <feGaussianBlur in="SourceGraphic" stdDeviation="0.8" result="stretto"/>
+                                <feMerge>
+                                    <feMergeNode in="largo"/>
+                                    <feMergeNode in="largo"/>
+                                    <feMergeNode in="stretto"/>
+                                    <feMergeNode in="SourceGraphic"/>
+                                </feMerge>
+                            </filter>
                         </defs>
                         <!--/* L'anello si disegna come quello grande (Luca, 28/09: «l'animazione del cerchio che si
                              carica ci sia anche nel cerchio piu' piccolo, senza scintille ne' battito»): una
