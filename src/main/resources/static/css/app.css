@@ -191,6 +191,14 @@
   --corner-checkup: #4fc3f7;
   /* Il test (03/11, Luca: «triangolo giallo»): fisso come gli altri, in ogni tavolozza. */
   --corner-test: #f5c518;
+  /* Il puntino della condizione (14/11, Luca: «Pallino della condizione varia da verde blu giallo arancio rosso per valore a
+     decrescere»): un colore per fascia, fisso in ogni tavolozza come l'angolo delle carte. Senza una lettura, grigio. */
+  --condition-ready: #2fd47a;
+  --condition-good: #3fa9ff;
+  --condition-caution: #f5c518;
+  --condition-ease-off: #ff8a1f;
+  --condition-rest: #ff4545;
+  --condition-unknown: var(--mut);
 
   /* ---------- il fondo scuro e' blu navy, per tutte le tavolozze ----------
 
@@ -17201,8 +17209,26 @@ label.error-page-menu {
 }
 .checkin-door-word { font-size: 19px; line-height: 1.1; color: var(--accent-text); }
 .checkin-state.is-done .checkin-door-word { color: var(--accent-2-text); }
-.readiness-left .gauge-state { font-size: 13px; }
+/* LA PAROLA DELLO STATO, DAL 14/11 (Luca, su «PRONTO A SPINGERE» in maiuscolo a capo: «scritto così è brutto trova uno stile più
+   bello e adatto alla home (sia tema galassia che bento, anche uguali)», mock A): la frase com'e' scritta, in minuscolo e
+   centrata, con davanti un puntino nel colore della fascia (i gettoni --condition-*, sopra in :root). Le parole lunghe
+   («Consigliato il riposo») vanno su due righe pari (balance). Il «?» va nell'angolo in alto a destra della tessera, come
+   nelle tessere accanto: e' dentro al summary, quindi il tocco apre il fumetto come prima. */
+.readiness-left .gauge-state { font-family: var(--sans); font-size: 15px; font-weight: 400; letter-spacing: 0; line-height: 1.2;
+  text-transform: none; text-align: center; text-wrap: balance; }
+.readiness-left .gauge-state::before { content: ""; display: inline-block; vertical-align: .12em; width: 8px; height: 8px;
+  margin-right: 8px; border-radius: 50%; }
+.readiness-left .gauge-state.is-ready::before { background: var(--condition-ready); }
+.readiness-left .gauge-state.is-good::before { background: var(--condition-good); }
+.readiness-left .gauge-state.is-caution::before { background: var(--condition-caution); }
+.readiness-left .gauge-state.is-easeOff::before { background: var(--condition-ease-off); }
+.readiness-left .gauge-state.is-rest::before { background: var(--condition-rest); }
+.readiness-left .gauge-state.is-unknown::before { background: var(--condition-unknown); }
 .readiness-left .readiness-state > summary { justify-content: center; }
+.readiness-left .readiness-state .explain-mark { position: absolute; top: 8px; right: 8px; width: 16px; height: 16px; font-size: 11px; }
+/* A 360 il «?» toccava la fine di «CONDIZIONE FISICA» (misurato: zero punti d'aria); la scritta si stringe di un soffio solo li',
+   e restano sette punti. */
+@media (max-width: 374px) { .readiness-left .gauge-caption { letter-spacing: .4px; } }
 
 /* I NUMERI, IN SCHEDE UNA SOPRA L'ALTRA: la colonna e' stretta (134 punti a 360), quindi niente
    griglia a colonne e niente subgrid - le righe condivise servivano ad allineare due schede
@@ -20135,8 +20161,29 @@ a.workout-load { display: flex; align-items: center; justify-content: center; ga
 :root[data-style="galassia"] .gauge-hero { width: min(146px, 41vw); height: min(146px, 41vw); }
 /* Il filo: sottile, sul solco spento. La luce, gli estremi che si assottigliano e la foschia sono della tela. */
 /* Piu' spesso dal 13/11 (Luca: «più spessore e più glow»): da 3 e 3,5 a 5 e 5,5, come il filo della tela. */
-:root[data-style="galassia"] .gauge-hero .gauge-track { stroke-width: 5; stroke: color-mix(in srgb, var(--ink) 6%, transparent); }
-:root[data-style="galassia"] .gauge-hero .gauge-arc { stroke-width: 5.5; }
+/* E dal 14/11 spesso quanto era l'anello delle calorie (Luca: «inverti lo spessore, condizione spesso come calorie e calorie spesso
+   come condizione di ora, con alone»): da 5 e 5,5 a 8,5 e 9, con FILO in app.js. */
+:root[data-style="galassia"] .gauge-hero .gauge-track { stroke-width: 8.5; stroke: color-mix(in srgb, var(--ink) 6%, transparent); }
+:root[data-style="galassia"] .gauge-hero .gauge-arc { stroke-width: 9; }
+/* L'anello delle calorie, sottile e acceso (14/11, lo scambio qui sopra): il tratto da 2,3 a 1,15, e l'alone nei colori dei suoi
+   archi, il filtro #kcalAlone del frammento. Il filtro arriva a disegno finito: sugli archi che la maschera scopre sarebbe una
+   sfocatura per fotogramma per due secondi e mezzo (NoGlowTest, «niente che si ridipinga»). A riposo, e senza animazioni, c'e'. */
+:root[data-style="galassia"] .kcal-ring circle,
+:root[data-style="galassia"] .kcal-ring path { stroke-width: 1.15; }
+:root[data-style="galassia"] .kcal-ring .kcal-reveal { stroke-width: 8; }
+:root[data-style="galassia"] .kcal-ring-arcs { filter: url(#kcalAlone); }
+@media (prefers-reduced-motion: no-preference) {
+  :root[data-style="galassia"] .tile-burn.is-visible .kcal-ring-arcs { animation: kcal-accende 2.45s step-end; }
+}
+@keyframes kcal-accende { from { filter: none; } }
+/* Il puntino della condizione si accende nel suo colore. */
+:root[data-style="galassia"] .readiness-left .gauge-state::before { box-shadow: 0 0 4px var(--dot), 0 0 10px var(--dot); }
+:root[data-style="galassia"] .readiness-left .gauge-state { --dot: var(--condition-unknown); }
+:root[data-style="galassia"] .readiness-left .gauge-state.is-ready { --dot: var(--condition-ready); }
+:root[data-style="galassia"] .readiness-left .gauge-state.is-good { --dot: var(--condition-good); }
+:root[data-style="galassia"] .readiness-left .gauge-state.is-caution { --dot: var(--condition-caution); }
+:root[data-style="galassia"] .readiness-left .gauge-state.is-easeOff { --dot: var(--condition-ease-off); }
+:root[data-style="galassia"] .readiness-left .gauge-state.is-rest { --dot: var(--condition-rest); }
 /* La foschia al centro, come nel mock: un velo scuro con un soffio dei due colori. Ferma, un fondo e non un'ombra. */
 :root[data-style="galassia"] .gauge-hero::before {
   content: "";

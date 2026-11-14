@@ -53,6 +53,11 @@ entra nella regola di quella misura. Solo in «In programma» (`TheDisciplineIsB
 (`ComingUp.order`): in cima la cosa più vicina, sotto quella dopo, test o sedute, e nient'altro - Luca: *«i
 test devono valere come un allenamento normale»*.
 
+**E il puntino della condizione** (14/11, Luca: *«Pallino della condizione varia da verde blu giallo arancio rosso per valore a
+decrescere»*): davanti alla parola sotto l'anello, un colore per fascia dai gettoni `--condition-*` di `:root`, fissi in ogni
+tavolozza; la fascia la scrive il server sulla parola (`is-ready`, `is-good`…). Una fascia nuova prende un gettone suo
+(`TheConditionWordHasItsDotTest`).
+
 **Una foto sfumata in una carta e' piena dal 60% della larghezza della carta** (Luca, 03/11: *«tutte le immagini sfumate nelle
 card dell'applicazione devono avere le sfumature che ricadono nello stesso punto orizzontalmente e, dove possibile, anche
 verticalmente»*): le carte delle sedute, del check-up, della gara e della testata «In programma» con `.week-plan[data-photo]::before`;
