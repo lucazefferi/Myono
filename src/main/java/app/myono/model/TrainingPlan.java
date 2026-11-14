@@ -106,8 +106,8 @@ public class TrainingPlan {
      * nata da una bozza di Myono ({@code TrainingPlanService.createCoachPlans} e la creazione guidata «Me la scrive Myono»);
      * falso per quelle scritte a mano, fotografate o copiate.
      */
-    // La colonna tiene il nome di prima del cambio di nome (12/11), e il campo no: rinominarla vorrebbe dire tre
-    // rilasci, perche' durante un deploy l'istanza di prima la legge ancora in ogni SELECT (DECISIONI 2026-11-12 (1)).
+    // La colonna e' myono_wrote dal 14/11 (V229): per un rilascio un trigger la tiene in pari con quella di prima, che
+    // l'istanza di prima legge ancora durante il deploy, e il rilascio dopo la toglie (DECISIONI 2026-11-14 (2), DA-FARE §94).
     @Column(name = "myono_wrote", nullable = false)
     private boolean myonoWrote;
 

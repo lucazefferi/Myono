@@ -57,7 +57,8 @@ class TheExerciseCatalogTest {
     /**
      * Gli id pubblicati possono solo crescere: un id può essere citato da una scheda, e il caricamento all'avvio non
      * ritira mai un id perché manca dal file (un rollback ritirerebbe gli id nuovi). Un esercizio tolto si segna
-     * {@code retired} nel file. Un id nuovo va aggiunto all'elenco: la prova lo stampa.
+     * {@code retired} nel file. Un id nuovo va aggiunto all'elenco: la prova lo stampa. L'unica eccezione è dei 35 id di
+     * prima degli esercizi di casa, usciti dal file e dall'elenco il 14/11 con V228 (Luca: <i>«Sì, cancellali»</i>).
      */
     @Test
     @DisplayName("un id pubblicato non sparisce mai dal file, e un id nuovo entra nell'elenco")

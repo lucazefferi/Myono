@@ -107,7 +107,7 @@
         <p class="tester-read-hint" th:unless="${shown != null and shown.isAccepted()}" th:text="#{tester.nda.scroll}">Read the whole agreement and tick the boxes at the end to continue.</p>
         <p class="muted tester-intro" th:text="#{tester.nda.lead}">Read and accept.</p>
         <div class="tester-nda-box">
-            <div th:replace="~{fragments/tester-nda :: v2}"></div>
+            <div th:replace="~{fragments/tester-nda-v3 :: v3}"></div>
             <!--/* La fine del testo: le caselle si accendono quando passa sullo schermo (app.js, 07/11). */-->
             <span class="tester-nda-end" data-read-to-end aria-hidden="true"></span>
         </div>

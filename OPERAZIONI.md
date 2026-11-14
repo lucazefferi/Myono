@@ -2967,7 +2967,8 @@ ricevono 409 al salvataggio, e la copia sul telefono non si riprende. Nello stes
 catalogo i 35 id di prima degli esercizi di casa (dopo averne spostato le righe), **V229** apre la colonna `myono_wrote` con
 un trigger che la tiene in pari con quella di prima. Niente da fare su Railway; il rilascio dopo toglie la colonna di prima
 (`docs/lavoro/DA-FARE.md` §94), solo con questo in produzione e `SUCCESS`. Il dominio di prima resta agganciato al servizio
-finché esiste la build 55 (§89).
+finché esiste la build 55 (§89). E i tester trovano in Home una nota sull'accordo, alla versione 3 (la 2 senza il nome
+di prima): si legge con «Ho letto», non si rifirma, e chi la legge ha in `agreements` la riga della versione 3.
 
 ---
 

@@ -100,7 +100,7 @@ class TheTesterMessageTest {
      * prima: rilegge, controlla e spunta, invece di riscriverli.
      */
     @Test
-    @DisplayName("chi rifirma l'NDA ritrova i dati della firma di prima, e in cima il perché della versione 2")
+    @DisplayName("chi rifirma l'NDA ritrova i dati della firma di prima, e in cima il perché della versione")
     void aResignerFindsTheirDetails() {
         acceptedFirst(0);
         when(agreements.identity(ATHLETE)).thenReturn(java.util.Optional.of(new TesterAgreements.Identity("Davide", "Rossi",
@@ -112,7 +112,7 @@ class TheTesterMessageTest {
                 .contains("value=\"1991-02-03\"");
         assertThat(page.indexOf("Perché questa versione")).as("il perché, in cima all'accordo")
                 .isPositive().isLessThan(page.indexOf("Le parti"));
-        assertThat(page).contains("piattaforma «Myono» · versione 2");
+        assertThat(page).contains("piattaforma «Myono» · versione 3");
     }
 
     @Test

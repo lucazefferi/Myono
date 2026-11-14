@@ -21,7 +21,7 @@ vuol dire un'app nuova e certificati nuovi (DECISIONI 2026-11-12 (1)). Fatti il 
 server li accetta tutti e due e la build nuova dell'app apre `www.myono.it`. **Provato da Luca il 12/11, con la v1.12.7 in
 produzione: su `www.myono.it` si accede.** Resta la build dell'app dal workflow `mobile`.
 
-**Stato al 14/11: il nome di prima esce da tutto, tranne quello che serve alla build installata** (Luca: *«Hybris nella
+**Stato al 14/11: il nome di prima esce da tutto, tranne quello che serve alla build installata** (Luca: *«[il nome di prima] nella
 code base, nei documenti, non deve più apparire, deve essere solo myOno»*). Fatti il 14/11: il codice, i `CLAUDE.md`, le
 skill e i documenti, anche la storia, il registro dello scan, l'archivio e le citazioni; la colonna di «l'ha scritta
 Myono», `myono_wrote`, che V229 apre in due rilasci (il secondo è `DA-FARE.md` §94); i 35 id ritirati del catalogo
@@ -100,7 +100,7 @@ resta il disegno minuscolo.
 > scritte dentro, e il server deve continuare a riconoscerle finché esistono build vecchie: l'indirizzo `www.hybrx.it`, il
 > marcatore `HybrxApp/1`, il nome del plugin `HybrxHealth`.
 >
-> **[14/11]** Luca: *«Hybris nella code base, nei documenti, non deve più apparire, deve essere solo myOno»*. La tabella
+> **[14/11]** Luca: *«[il nome di prima] nella code base, nei documenti, non deve più apparire, deve essere solo myOno»*. La tabella
 > dice lo stato al 14/11: tutto rinominato, tranne quello che la build 55 già installata usa ancora, che va via con la
 > build nuova e il *bundle id* nuovo, quando Luca la fa (l'elenco, riga per riga, è in `DA-FARE.md` §89).
 >
@@ -145,7 +145,7 @@ Il 04/11, 46 documenti nominavano il nome di prima. Si aggiornano quelli che des
 
 Il piano del 04/11 diceva di non riscrivere la storia: in `DECISIONI.md` una voce datata sul cambio di nome e le voci
 vecchie com'erano, in `SPECIFICA.md` la nota `> **[vN]**`, in `SCAN-PRODUZIONE.md` niente. **Dal 14/11 non vale più**
-(Luca: *«Hybris nella code base, nei documenti, non deve più apparire, deve essere solo myOno»*): il nome di prima esce
+(Luca: *«[il nome di prima] nella code base, nei documenti, non deve più apparire, deve essere solo myOno»*): il nome di prima esce
 anche dalla storia, dal registro dello scan, dall'archivio e dalle citazioni. Le note `> **[vN]**` restano, con il testo
 riscritto e i numeri com'erano.
 

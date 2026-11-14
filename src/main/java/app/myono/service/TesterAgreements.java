@@ -46,9 +46,9 @@ public class TesterAgreements {
     public enum Card {
         /**
          * L'accordo di riservatezza, non divulgazione e non concorrenza: per primo (Luca, 07/11). Versione 2 dal 09/11, il
-         * nome nuovo, da rifirmare per tutti.
+         * nome nuovo, da rifirmare per tutti; versione 3 dal 14/11, la 2 senza il nome di prima, da leggere e non da rifirmare.
          */
-        NDA(2, 2),
+        NDA(3, 2),
         /** «Ogni giorno, 2 minuti» e «Prova almeno una volta». */
         DAILY(1, 1),
         /** «Cosa segnalarci». */
@@ -102,7 +102,7 @@ public class TesterAgreements {
      * La versione del percorso intero, scritta accanto al momento in {@code users}: si alza con la versione di una card, e
      * dice a quale insieme di testi era stato detto sì.
      */
-    public static final String VERSION = "v2";
+    public static final String VERSION = "v3";
 
     /** Com'è andato un «Accetta e continua». */
     public enum Outcome {

@@ -1597,7 +1597,8 @@ informativo senza vendor lock-in.
   > **[v4.539] (2026-11-12)** Senza la variabile l'indirizzo è `info@myono.it`: la casella nuova c'è dal 12/11, e
   > l'informativa (1.28) e i termini (1.3) la nominano al posto della casella di prima (DECISIONI 2026-11-12 (7)).
   > **[v4.554] (2026-11-14)** L'informativa è alla 1.29 e i termini alla 1.4: dicono che l'app aveva un altro nome fino alla
-  > 1.26 (e alla 1.1), senza scriverlo, come l'accordo dei tester (DECISIONI 2026-11-14 (2)).
+  > 1.26 (e alla 1.1), senza scriverlo. L'accordo dei tester è alla versione 3, la 2 senza il nome di prima: si legge in
+  > Home e non si rifirma (DECISIONI 2026-11-14 (2)).
   > **[v4.43] (2026-09-27)** Taglio 9, dopo le verifiche. **La cancellazione dell'account toglie per primi i
   > due cancelli** (i consensi della salute e i lavori d'importazione), come il reset: cominciava da
   > `DELETE FROM users`, e con un `.FIT` in importazione o un caricamento dal telefono a metà era un deadlock -
