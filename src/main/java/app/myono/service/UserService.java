@@ -715,7 +715,9 @@ public class UserService {
      * ({@code BoundedPasswordEncoder}), and inside a transaction the wait held one of the ten connections of the
      * database. So the check and the new hash come first, and the write after, in a transaction of its own - which
      * writes only if the hash is still the one that was checked: a password changed meanwhile by another request is
-     * not overwritten by one checked against the password before it.
+     * not overwritten by one checked against the password before it. The comparison is the database's, in the
+     * {@code UPDATE} ({@link UserAccountRepository#replacePasswordHash}): read in Java it held for one request at a
+     * time, and two at once both wrote.
      *
      * @return {@code true} when the password was changed, {@code false} when the current password
      *     did not match
@@ -730,11 +732,10 @@ public class UserService {
 
         String replacement = passwordEncoder.encode(newPassword);
         boolean changed = Boolean.TRUE.equals(inOneTransaction.execute(status -> {
-            UserAccount account = require(userId);
-            if (!checked.equals(account.getPasswordHash())) {
+            if (users.replacePasswordHash(userId, checked, replacement) == 0) {
                 return false;
             }
-            account.setPasswordHash(replacement);
+            UserAccount account = require(userId);
             // Every remembered device, gone. Changing a password is how somebody responds to thinking
             // their account is not theirs alone any more, and a remember-me cookie that survived it
             // would be the intruder staying signed in while the owner believes they have shut the door.

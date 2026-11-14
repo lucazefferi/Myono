@@ -143,19 +143,22 @@ public interface AiCallRepository extends JpaRepository<AiCall, UUID> {
 
     /**
      * Tokens spent by everybody since the instant, per feature, for the platform's token ceiling; and, apart, how many rows
-     * have written none yet - a call in flight, or one that failed - which the ceiling counts at their lane's estimate
-     * ({@code AiBudgetGuard.estimateOf}, 14/11). It used to be one sum in which those rows were zero, so twenty calls in
+     * written after {@code inFlightSince} have none yet - a call that may still be in flight - which the ceiling counts at
+     * their lane's estimate ({@code AiBudgetGuard.estimateOf}, 14/11). An older row without tokens is a call that failed
+     * and weighs nothing: an hour of the provider down left a day of estimates and switched the coach off for everybody. It used to be one sum in which those rows were zero, so twenty calls in
      * flight weighed nothing. Grouped in the database: a few dozen features, never the rows. Like
      * {@link #countCappedAcrossAllUsers} it is not scoped to a tenant on purpose, and returns sums and nothing else.
      */
     @Query("""
             SELECT c.feature AS feature,
                    COALESCE(SUM(COALESCE(c.inputTokens, 0) + COALESCE(c.outputTokens, 0)), 0) AS spent,
-                   SUM(CASE WHEN c.inputTokens IS NULL AND c.outputTokens IS NULL THEN 1 ELSE 0 END) AS unanswered
+                   SUM(CASE WHEN c.inputTokens IS NULL AND c.outputTokens IS NULL AND c.createdAt > :inFlightSince
+                            THEN 1 ELSE 0 END) AS unanswered
             FROM AiCall c WHERE c.createdAt > :since
             GROUP BY c.feature
             """)
-    java.util.List<FeatureTokens> tokensByFeatureSince(@Param("since") Instant since);
+    java.util.List<FeatureTokens> tokensByFeatureSince(@Param("since") Instant since,
+            @Param("inFlightSince") Instant inFlightSince);
 
     /**
      * Drops ledger rows older than a cut-off, in bounded slices.

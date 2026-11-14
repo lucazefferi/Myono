@@ -1469,6 +1469,18 @@ per data (`TrainingHistoryService.since`), con un tetto che è una difesa e non 
 della settimana proposta, finché c'è stata, 20 per i sette giorni, 10 per oggi e ieri). `TheWindowIsByDateNotByPageTest` tiene fuori dai servizi la forma vecchia;
 `AWindowOfDaysIsReadByDateIT` legge la query su PostgreSQL. È il lotto A di `docs/lavoro/CONTESTO-E-ABITUDINI.md`.
 
+**I token si prenotano prima della chiamata (14/11).** Ogni chiamata al modello scrive la sua riga nel registro prima di
+partire, e da quel momento la riga pesa la stima della sua corsia sui due tetti in token, dell'atleta e dell'applicazione: il
+tetto più alto della corsia, più lo spazio del ragionamento, più un'entrata tipica. A risposta arrivata i token veri prendono
+il posto della stima. Una riga ancora senza token dopo cinque minuti (`AiBudgetGuard.IN_FLIGHT`, più del tempo massimo del
+client) è una chiamata fallita e non pesa più: un fornitore giù o il credito finito non devono spegnere il coach per un giorno
+con le stime di tentativi che nessuno ha pagato. Così
+otto chiamate insieme dello stesso atleta non passano più tutte su un tetto che insieme sfondano. Un account illimitato salta i
+contatori ma non i token: il suo tetto è quattro volte quello di un atleta. L'apertura e la chiusura della giornata chiedono
+il testo al modello al più due volte al giorno per messaggio, contate dal registro: una risposta trattenuta dal controllo del
+server, che è pagata lo stesso, non si richiede più ogni cinque minuti. Il credito del fornitore finito non si ritenta:
+l'atleta legge «non disponibile», e il registro lo dice una volta (DECISIONI 2026-11-14 (4)).
+
 ## 9. Dove sta nel codice, e cosa lo tiene
 
 | Regola | Dove | La prova che la tiene |

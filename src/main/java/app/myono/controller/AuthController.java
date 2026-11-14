@@ -276,7 +276,17 @@ public class AuthController {
             return "auth/register";
         }
 
-        RegistrationResult result = registrationService.register(form);
+        RegistrationResult result;
+        try {
+            result = registrationService.register(form);
+        } catch (app.myono.exception.ServerBusyException busy) {
+            // The password was never hashed: not a registration, and the network's three an hour are not spent on it
+            // (14/11, revisione del lotto B) - the sign-in gives its tokens back the same way (LoginThrottleFilter). The
+            // busy answer has a limit of its own, one hashing in line per network, so this opens nothing.
+            rateLimiter.giveBack("register:net:" + network, Duration.ofHours(1));
+            rateLimiter.giveBack("register:site:" + site, Duration.ofHours(1));
+            throw busy;
+        }
         if (!result.success()) {
             model.addAttribute("errorKey", result.messageKey());
             return "auth/register";

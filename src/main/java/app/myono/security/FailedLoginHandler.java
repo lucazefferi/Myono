@@ -70,6 +70,9 @@ public final class FailedLoginHandler implements AuthenticationFailureHandler {
         String notice = failure instanceof LockedException ? "login.suspended"
                 : failure instanceof DisabledException ? "login.pending" : "login.error";
         request.setAttribute(NOTICE, notice);
+        // 401, not the 200 of a page drawn on the POST: a password manager reads a 200 as a sign-in that worked, and
+        // offers to save what was typed (revisione del lotto B). The page is the same.
+        response.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
         request.getRequestDispatcher(REFUSED_VIEW).forward(request, response);
     }
 }

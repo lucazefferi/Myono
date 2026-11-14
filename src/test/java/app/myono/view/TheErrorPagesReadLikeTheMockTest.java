@@ -58,14 +58,17 @@ class TheErrorPagesReadLikeTheMockTest {
                 .contains("Riprova con meno foto").contains("Torna alla home");
     }
 
-    /** 14/11, UploadGate: lo spool pieno o un altro caricamento in corso dicono di rimandare, senza il numero. */
+    /**
+     * 14/11: il server occupato - il posto della password (BoundedPasswordEncoder) o lo spool dei caricamenti (UploadGate) -
+     * dice di riprovare fra poco, senza il numero. Una pagina sola per le due strade.
+     */
     @Test
-    @DisplayName("il 503 dei caricamenti dice di rimandare fra poco, senza il numero")
+    @DisplayName("il 503 dice di riprovare fra poco, senza il numero")
     void theUploadBusy() {
         String main = page("error/503", true);
 
         assertThat(main).doesNotContain("error-page-number").contains("Un momento")
-                .contains("Rimandale fra qualche secondo").contains("Torna alla home");
+                .contains("Riprova tra qualche secondo").contains("Torna alla home");
     }
 
     @Test

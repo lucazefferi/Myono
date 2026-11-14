@@ -63,7 +63,7 @@ class OnePasswordIsHashedAtATimeTest {
     }
 
     private BoundedPasswordEncoder bounded(Duration wait, Supplier<String> network) {
-        return new BoundedPasswordEncoder(slow, 1, wait, network, new RateLimiter());
+        return new BoundedPasswordEncoder(slow, new java.util.concurrent.Semaphore(1, true), wait, network, new RateLimiter());
     }
 
     @Test

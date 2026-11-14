@@ -66,14 +66,14 @@ public final class BoundedPasswordEncoder implements PasswordEncoder {
     static final int LINES_PER_MINUTE = 1;
 
     public BoundedPasswordEncoder(PasswordEncoder delegate, Supplier<String> network, RateLimiter lines) {
-        this(delegate, PERMITS, MAX_WAIT, network, lines);
+        this(delegate, new Semaphore(PERMITS, true), MAX_WAIT, network, lines);
     }
 
     /** Con il posto, l'attesa e la rete della prova. */
-    BoundedPasswordEncoder(PasswordEncoder delegate, int permits, Duration maxWait, Supplier<String> network,
+    BoundedPasswordEncoder(PasswordEncoder delegate, Semaphore permits, Duration maxWait, Supplier<String> network,
             RateLimiter lines) {
         this.delegate = delegate;
-        this.permits = new Semaphore(permits, true);
+        this.permits = permits;
         this.maxWait = maxWait;
         this.network = network;
         this.lines = lines;

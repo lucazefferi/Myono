@@ -320,11 +320,21 @@ public class AiBudgetGuard {
     // allora la riga del registro non pesava niente: otto chiamate dello stesso atleta in volo (SLOTS_PER_ATHLETE) e venti
     // in tutta l'applicazione passavano tutte su un tetto che insieme sfondavano, e una chiamata fallita non costava un
     // token. Ora una riga senza token vale la stima della sua corsia ({@link #estimateOf}): il tetto dell'atleta e quello
-    // della piattaforma la vedono appena la riga c'è, e recordSpend la sostituisce con i numeri veri. Una chiamata che
-    // fallisce o scade la tiene: non si sa quanto il fornitore abbia già fatto pagare, e si sbaglia dalla parte del conto.
+    // della piattaforma la vedono appena la riga c'è, e recordSpend la sostituisce con i numeri veri. La stima vale finché
+    // la chiamata può essere in volo (IN_FLIGHT); dopo, una riga senza token è una chiamata fallita e non pesa. Tenerla per
+    // tutto il giorno, come nella prima versione, sbagliava di molto dalla parte del conto: un'ora di fornitore giù o di
+    // credito finito lasciava le stime di ogni tentativo (i lavori di notte, cinque commenti a ogni visita alla Home) e
+    // spegneva il coach a tutti per un giorno (revisione del lotto B). Una lettura scaduta il fornitore può averla fatta
+    // pagare: dopo IN_FLIGHT non pesa, come prima del 14/11 non pesava nessuna riga senza token.
     // Ogni stima è il tetto più alto della corsia, più lo spazio del ragionamento (ModelParameters.REASONING_ROOM, 8.000:
     // a medium dal 16/10 ogni chiamata da almeno 400 token ragiona) più un'entrata tipica. Una stima più alta del vero
     // ferma prima chi ha tante chiamate in volo; una più bassa lascia sforare di meno di prima, mai di più.
+
+    /**
+     * Per quanto una riga senza token può essere una chiamata in volo: più dei 125 secondi del client del modello
+     * ({@code spring.ai.openai.timeout}) con i suoi tentativi. Dopo, è una chiamata fallita.
+     */
+    static final java.time.Duration IN_FLIGHT = java.time.Duration.ofMinutes(5);
 
     /** Una domanda: 4.200 della scheda scritta dal coach (la più lunga), 8.000 di ragionamento, ~12.800 di entrata. */
     static final long QUESTION_ESTIMATE = 25_000;
@@ -376,7 +386,10 @@ public class AiBudgetGuard {
 
     /** I token di una riga: quelli veri, o la stima della sua corsia finché la chiamata non li ha scritti. */
     static long tokensOf(AiCallMoment call) {
-        return call.tokens() != null ? call.tokens() : estimateOf(call.feature());
+        if (call.tokens() != null) {
+            return call.tokens();
+        }
+        return call.at().isAfter(Instant.now().minus(IN_FLIGHT)) ? estimateOf(call.feature()) : 0;
     }
 
     /** Why a request was refused, so the caller can show the right message. */
@@ -530,13 +543,13 @@ public class AiBudgetGuard {
     }
 
     /**
-     * I token di tutti dall'istante: quelli veri di ogni riga, e per una riga che non li ha ancora la stima della sua
-     * corsia. Una lettura sola, sommata per funzione nel database: qualche decina di righe, che qui si moltiplicano per la
-     * stima.
+     * I token di tutti dall'istante: quelli veri di ogni riga, e per una riga che non li ha ancora, e può essere in volo
+     * ({@link #IN_FLIGHT}), la stima della sua corsia. Una lettura sola, sommata per funzione nel database: qualche
+     * decina di righe, che qui si moltiplicano per la stima.
      */
     private long platformTokensSince(Instant since) {
         long total = 0;
-        for (AiCallRepository.FeatureTokens row : calls.tokensByFeatureSince(since)) {
+        for (AiCallRepository.FeatureTokens row : calls.tokensByFeatureSince(since, Instant.now().minus(IN_FLIGHT))) {
             total += valueOf(row.getSpent()) + valueOf(row.getUnanswered()) * estimateOf(row.getFeature());
         }
         return total;
@@ -987,7 +1000,8 @@ public class AiBudgetGuard {
      * and a bug that retries in a loop is exactly the case this cap exists to catch.
      *
      * <p>From the moment it is written the row weighs its lane's estimate on the token ceilings ({@link #estimateOf}):
-     * that is the reservation, and {@link #recordSpend} replaces it with what the call cost. Nothing to pass for it - the
+     * that is the reservation, and {@link #recordSpend} replaces it with what the call cost. A row still without tokens
+     * after {@link #IN_FLIGHT} is a call that failed, and weighs nothing. Nothing to pass for it - the
      * lane is in the tag, so the fifteen callers did not change.
      *
      * <p>A colon in the tag names a lane, and nothing else may have one: the athlete's allowance
@@ -1037,8 +1051,8 @@ public class AiBudgetGuard {
      *
      * <p>Best effort, deliberately: failing to record what something cost must never be the reason somebody does not get
      * their answer. The token ceilings read these columns, and until they are written the row counts at its lane's
-     * estimate ({@link #estimateOf}, 14/11): a response with no usage block, or an update that fails, leaves the estimate
-     * in place - the side of the bill, not of the athlete. Until then a null was a call the token ceiling did not see.
+     * estimate ({@link #estimateOf}, 14/11) for as long as the call may be in flight ({@link #IN_FLIGHT}): a response with
+     * no usage block, or an update that fails, leaves the estimate in place that long, and then nothing.
      *
      * @param callId what {@link #recordCall} returned, or null when the caller has no row to fill
      */

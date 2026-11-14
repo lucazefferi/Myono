@@ -1,5 +1,6 @@
 package app.myono.service;
 
+import java.util.List;
 import java.util.UUID;
 
 import org.slf4j.Logger;
@@ -120,17 +121,23 @@ public class SelfReportNotes {
     }
 
     /**
-     * Reads one line the athlete wrote on purpose, however short.
+     * Reads the lines the athlete wrote on purpose, each however short, one after the other.
      *
      * <p>The setup's «Altro che dovrei sapere?» asks for one thing per line and suggests «Celiaco»:
      * seven characters, and a fact for life. The floor of {@link #readAndRemember} is for the chat,
      * where a short message is «ok» or «grazie»; a line typed into that box is an answer, and until
      * 03/10 one shorter than twenty characters was thrown away without a word (analisi del 03/10). The
      * note-reading lane keeps its daily ceiling, and the screen its ten lines.
+     *
+     * <p>All the lines in one background job, not one job per line (14/11): the queue takes at most three jobs of a
+     * kind per athlete ({@code ImportExecutorConfig.ASYNC_QUEUED_PER_ATHLETE}), and ten lines sent as ten jobs lost every
+     * one past the third while the page said they had been kept (revisione del lotto B).
      */
     @Async
-    public void readEveryLine(UUID userId, String wrote, String where) {
-        read(userId, wrote, where, 0);
+    public void readEveryLine(UUID userId, List<String> lines, String where) {
+        for (String line : lines) {
+            read(userId, line, where, 0);
+        }
     }
 
     private void read(UUID userId, String wrote, String where, int shortest) {

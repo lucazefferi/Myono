@@ -29,15 +29,23 @@ import app.myono.security.CurrentUserPrincipal;
  *
  * <p>Il filtro vero con richieste finte: le proprietà che si vedono solo su un Tomcat vero - lo spool che resta vuoto, il
  * posto nella catena prima del {@code CsrfFilter} - le prova {@code AStrangerDoesNotFillTheSpoolIT}. Qui il resto: la
- * risposta di una sessione scaduta per chi non ha fatto l'accesso, 415 fuori dagli indirizzi dei file, 411 senza
- * lunghezza, un caricamento per atleta, il tetto dei KB in arrivo, e che quello che si libera si liberi.
+ * risposta di una sessione scaduta per chi non ha fatto l'accesso, il dispositivo ricordato che passa, 415 fuori dagli
+ * indirizzi dei file, la richiesta senza lunghezza contata per la più grande, un caricamento per atleta, il tetto dei KB
+ * in arrivo, e che quello che si libera si liberi.
  */
 class UploadGateTest {
 
     private static final long MB = 1024L * 1024L;
 
     private final SessionRegistryImpl registry = new SessionRegistryImpl();
-    private final UploadGate gate = new UploadGate(registry, SecurityConfig.expiredSession());
+    /** Il dispositivo che il registro dei dispositivi riconoscerebbe: il cookie {@code ricordato}, dell'atleta. */
+    private static final String REMEMBERED = "ricordato";
+
+    private final UploadGate gate = new UploadGate(registry, SecurityConfig.expiredSession(), request -> {
+        jakarta.servlet.http.Cookie[] cookies = request.getCookies();
+        return cookies != null && cookies.length > 0 && REMEMBERED.equals(cookies[0].getValue())
+                ? java.util.Optional.of("atleta@example.test") : java.util.Optional.empty();
+    });
     private final List<String> passed = new ArrayList<>();
 
     @AfterEach
@@ -100,6 +108,35 @@ class UploadGateTest {
         assertThat(passed).isEmpty();
     }
 
+    /**
+     * «Mantieni l'accesso» con la sessione scaduta (revisione del lotto B): il cancello gira prima del filtro che fa
+     * l'accesso dal cookie, e la foto finiva sulla pagina d'accesso. Il dispositivo che il registro riconosce passa; un
+     * cookie che non riconosce, no; e una sessione chiusa dal registro resta chiusa anche con il cookie.
+     */
+    @Test
+    @DisplayName("una sessione scaduta con il dispositivo ricordato manda il file; un cookie inventato no")
+    void aRememberedDeviceSends() throws Exception {
+        MockHttpServletRequest remembered = upload("/nutrition", MB);
+        remembered.setCookies(new jakarta.servlet.http.Cookie("myono-remember", REMEMBERED));
+        gate.doFilter(remembered, new MockHttpServletResponse(), recording("ricordato"));
+        assertThat(passed).containsExactly("ricordato");
+
+        MockHttpServletRequest forged = upload("/nutrition", MB);
+        forged.setCookies(new jakarta.servlet.http.Cookie("myono-remember", "inventato"));
+        MockHttpServletResponse refused = new MockHttpServletResponse();
+        gate.doFilter(forged, refused, recording("inventato"));
+        assertThat(refused.getRedirectedUrl()).isEqualTo("/login?expired");
+
+        MockHttpServletRequest closedButRemembered = signedIn(upload("/nutrition", MB), UUID.randomUUID());
+        closedButRemembered.setCookies(new jakarta.servlet.http.Cookie("myono-remember", REMEMBERED));
+        registry.getSessionInformation(closedButRemembered.getSession().getId()).expireNow();
+        MockHttpServletResponse closed = new MockHttpServletResponse();
+        gate.doFilter(closedButRemembered, closed, recording("chiusa"));
+        assertThat(closed.getRedirectedUrl()).as("la quarta sessione non rientra dal cookie").isEqualTo("/login?expired");
+
+        assertThat(passed).containsExactly("ricordato");
+    }
+
     @Test
     @DisplayName("una sessione chiusa dal registro non manda file")
     void aSessionTheRegistryClosedIsAStranger() throws Exception {
@@ -123,18 +160,34 @@ class UploadGateTest {
     }
 
     @Test
-    @DisplayName("un multipart fuori dagli indirizzi dei file: 415; senza lunghezza: 411; e niente avanti")
-    void theWrongPathAndNoLength() throws Exception {
-        UUID athlete = UUID.randomUUID();
+    @DisplayName("un multipart fuori dagli indirizzi dei file: 415, e niente avanti")
+    void theWrongPath() throws Exception {
         MockHttpServletResponse elsewhere = new MockHttpServletResponse();
-        gate.doFilter(signedIn(upload("/profile", MB), athlete), elsewhere, recording("altrove"));
+        gate.doFilter(signedIn(upload("/profile", MB), UUID.randomUUID()), elsewhere, recording("altrove"));
         assertThat(elsewhere.getStatus()).isEqualTo(415);
-
-        MockHttpServletResponse chunked = new MockHttpServletResponse();
-        gate.doFilter(signedIn(upload("/nutrition", -1), athlete), chunked, recording("a pezzi"));
-        assertThat(chunked.getStatus()).isEqualTo(411);
-
         assertThat(passed).isEmpty();
+    }
+
+    /**
+     * Senza {@code Content-Length} - un corpo a pezzi, come può mandarlo un proxy davanti - il caricamento passa e conta
+     * per la richiesta più grande: era un 411, e con un proxy così ogni caricamento si sarebbe fermato (revisione del
+     * lotto B).
+     */
+    @Test
+    @DisplayName("senza lunghezza: passa, e tiene i KB della richiesta più grande")
+    void noLengthCountsAsTheLargest() throws Exception {
+        MockHttpServletResponse tooMany = new MockHttpServletResponse();
+        gate.doFilter(signedIn(upload("/nutrition", -1), UUID.randomUUID()), new MockHttpServletResponse(),
+                (request, response) -> {
+                    passed.add("a pezzi");
+                    long left = (UploadGate.SPOOL_BUDGET_KB - UploadGate.UNKNOWN_LENGTH_KB) * 1024L;
+                    gate.doFilter(signedIn(upload("/nutrition", left + MB), UUID.randomUUID()), tooMany,
+                            recording("non ci sta"));
+                    gate.doFilter(signedIn(upload("/nutrition", left), UUID.randomUUID()), new MockHttpServletResponse(),
+                            recording("ci sta"));
+                });
+        assertThat(passed).containsExactly("a pezzi", "ci sta");
+        assertThat(tooMany.getForwardedUrl()).isEqualTo("/error/503");
     }
 
     @Test

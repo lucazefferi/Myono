@@ -55,7 +55,7 @@ class AnAthletesTokensAreTheirRowsIT extends DatabaseIntegrationTestBase {
     /**
      * La somma della piattaforma per funzione (14/11): i token scritti, e a parte le righe che non ne hanno, che il tetto
      * conta alla stima. I token veri prendono il posto della stima; una chiamata fallita, o una risposta senza l'uso, la
-     * tiene.
+     * tiene finché può essere in volo, e dopo non pesa più.
      */
     @Test
     @DisplayName("la somma della piattaforma separa i token scritti dalle righe che li aspettano, e i veri prendono il posto")
@@ -78,10 +78,16 @@ class AnAthletesTokensAreTheirRowsIT extends DatabaseIntegrationTestBase {
                 .containsExactly(1_250L, 2L);
         assertThat(calls.momentsFor(athlete, before)).extracting(AiCallMoment::tokens)
                 .containsExactlyInAnyOrder(1_250L, null, null);
+        assertThat(rowOf(feature, before, Instant.now().plusSeconds(1)))
+                .as("passato il tempo del volo, quelle senza token sono fallite e non aspettano più").containsExactly(1_250L, 0L);
     }
 
     private java.util.List<Long> rowOf(String feature, Instant since) {
-        return calls.tokensByFeatureSince(since).stream().filter(row -> feature.equals(row.getFeature()))
+        return rowOf(feature, since, since);
+    }
+
+    private java.util.List<Long> rowOf(String feature, Instant since, Instant inFlightSince) {
+        return calls.tokensByFeatureSince(since, inFlightSince).stream().filter(row -> feature.equals(row.getFeature()))
                 .map(row -> java.util.List.of(row.getSpent(), row.getUnanswered())).findFirst().orElseThrow();
     }
 

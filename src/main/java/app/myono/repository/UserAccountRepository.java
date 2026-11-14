@@ -58,6 +58,20 @@ public interface UserAccountRepository extends JpaRepository<UserAccount, UUID> 
     int openAllowanceWindow(@Param("id") UUID id, @Param("from") java.time.Instant from,
             @Param("until") java.time.Instant until, @Param("now") java.time.Instant now);
 
+    /**
+     * Writes the new password hash only over the one that was checked (14/11, revisione del lotto B), and says whether it
+     * did. The hashes are computed outside any transaction ({@code UserService.changePassword}); a read of the row and a
+     * comparison in Java, under READ COMMITTED, let two changes checked against the same old password both write, and
+     * the last one won. Here the second waits on the row, sees the hash the first wrote, and changes nothing.
+     *
+     * @return 1 when the hash was replaced, 0 when it was no longer the checked one
+     */
+    @Modifying(flushAutomatically = true, clearAutomatically = true)
+    @Query(value = "UPDATE users SET password_hash = :replacement WHERE id = :id AND password_hash = :checked",
+            nativeQuery = true)
+    int replacePasswordHash(@Param("id") UUID id, @Param("checked") String checked,
+            @Param("replacement") String replacement);
+
     /** Where the open window started, as the database holds it - not as a copy in memory remembers it. */
     @Query("SELECT u.aiAllowanceFrom FROM UserAccount u WHERE u.id = :id")
     Optional<java.time.Instant> findAllowanceFrom(@Param("id") UUID id);

@@ -58,6 +58,7 @@ class AFailedLoginLeavesALineTest {
                 .doesNotContain("mario.rossi")
                 .doesNotContain("tentativo"));
         assertThat(response.getForwardedUrl()).isEqualTo(FailedLoginHandler.REFUSED_VIEW);
+        assertThat(response.getStatus()).as("rifiutato, non un 200 che sembra riuscito").isEqualTo(401);
         assertThat(request.getAttribute(FailedLoginHandler.NOTICE)).isEqualTo("login.error");
     }
 

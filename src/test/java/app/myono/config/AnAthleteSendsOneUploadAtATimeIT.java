@@ -83,7 +83,7 @@ class AnAthleteSendsOneUploadAtATimeIT extends DatabaseIntegrationTestBase {
             assertThat(second.status()).as("il secondo caricamento dello stesso atleta").isEqualTo(503);
             assertThat(second.header("Retry-After")).isEqualTo(String.valueOf(UploadGate.RETRY_AFTER_SECONDS));
             assertThat(second.body()).as("la pagina di casa, disegnata intera")
-                    .containsAnyOf("Stiamo ricevendo altre foto", "We are receiving other photos")
+                    .containsAnyOf("Troppe richieste in questo momento", "Too many requests right now")
                     .contains("</html>");
 
             Answer huge;
@@ -103,7 +103,8 @@ class AnAthleteSendsOneUploadAtATimeIT extends DatabaseIntegrationTestBase {
             send(socket, "GET /login HTTP/1.1\r\nHost: localhost\r\nAccept-Language: it\r\nConnection: close\r\n\r\n");
             page = read(socket);
         }
-        String cookie = sessionCookie(page);
+        // Chi non è entrato non ha una sessione: il gettone sta nel cookie __Host-XSRF, e torna con il modulo.
+        String cookie = cookieNamed(page, "__Host-XSRF");
         Matcher token = Pattern.compile("name=\"_csrf\"\\s+(?:value|content)=\"([^\"]+)\"").matcher(page.body());
         assertThat(token.find()).as("il gettone del modulo di accesso").isTrue();
         String form = "username=" + URLEncoder.encode(email, StandardCharsets.UTF_8)
@@ -123,8 +124,14 @@ class AnAthleteSendsOneUploadAtATimeIT extends DatabaseIntegrationTestBase {
     }
 
     private static String sessionCookie(Answer answer) {
-        Matcher cookie = Pattern.compile("(?im)^Set-Cookie:\\s*(JSESSIONID=[^;\\s]+)").matcher(answer.head());
-        assertThat(cookie.find()).as("il cookie della sessione").isTrue();
+        return cookieNamed(answer, "JSESSIONID");
+    }
+
+    /** Il cookie {@code name=valore} che la risposta scrive, per rimandarlo nella richiesta dopo. */
+    private static String cookieNamed(Answer answer, String name) {
+        Matcher cookie = Pattern.compile("(?im)^Set-Cookie:\\s*(" + Pattern.quote(name) + "=[^;\\s]+)")
+                .matcher(answer.head());
+        assertThat(cookie.find()).as("il cookie " + name).isTrue();
         return cookie.group(1);
     }
 

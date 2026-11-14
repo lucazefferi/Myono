@@ -183,6 +183,11 @@ solo da `ClientIpResolver.resolve`, che le toglie. Letto altrove, ogni indirizzo
   suo. `StaleVisit` lo riconosce da `Sec-Fetch-Site` (o dall'`Origin`) e risponde 403 dov'è, e `FormTokens` con la
   stessa domanda non scrive il gettone. Si prova sul Tomcat vero, per HTTP (`ASessionOpensOnlyWhereItIsCountedIT`):
   MockMvc non scrive `Set-Cookie: JSESSIONID` e non esegue gli inoltri.
+- **Un filtro prima di quello di «Mantieni l'accesso» chiede di chi è il cookie, e non lo usa** (14/11): `UploadGate` sta
+  prima del controllo del gettone, quindi prima del rientro dal cookie, e un atleta ricordato con la sessione scaduta
+  perdeva la foto sulla pagina d'accesso. Si chiede con `GracefulRememberMeServices.rememberedUsername`, che legge e basta:
+  un secondo `autoLogin` sulla stessa richiesta ruota il token due volte, e la seconda rotazione è un furto (via i token
+  dell'atleta su ogni dispositivo).
 - **Il BCrypt è uno alla volta, e mai dentro una transazione** (14/11, `BoundedPasswordEncoder`): un posto, due secondi
   di attesa, poi `ServerBusyException` (503, `Retry-After: 5`, «Troppe richieste in questo momento»); e una rete ha al
   più un calcolo in fila. Un servizio nuovo che controlla o calcola una password lo fa fuori da `@Transactional` - due

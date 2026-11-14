@@ -95,7 +95,7 @@ class TokensAreReservedBeforeTheCallTest {
     }
 
     @Test
-    @DisplayName("i token veri prendono il posto della stima, e una chiamata fallita la tiene")
+    @DisplayName("i token veri prendono il posto della stima, e una chiamata fallita la tiene finché potrebbe essere in volo")
     void theRealSpendReplacesTheEstimate() {
         Instant now = Instant.now();
         assertThat(AiBudgetGuard.tokensOf(new AiCallMoment(now, "chat", 1_200L))).as("finita: i suoi token").isEqualTo(1_200);
@@ -107,6 +107,11 @@ class TokensAreReservedBeforeTheCallTest {
                 .isEqualTo(AiBudgetGuard.REWRITE_ESTIMATE);
         assertThat(AiBudgetGuard.tokensOf(new AiCallMoment(now, AiBudgetGuard.UNCAPPED_PREFIX + "recall", null)))
                 .as("un embedding non scrive mai i suoi token, e non pesa").isZero();
+        // Passato il tempo in cui una chiamata può essere in volo, una riga senza token è una chiamata fallita - un fornitore
+        // giù, il credito finito - che non ha fatto pagare niente: un'ora di guasto spegneva il coach a tutti per un giorno.
+        Instant stale = now.minus(AiBudgetGuard.IN_FLIGHT).minusSeconds(1);
+        assertThat(AiBudgetGuard.tokensOf(new AiCallMoment(stale, "chat", null))).as("vecchia e senza token").isZero();
+        assertThat(AiBudgetGuard.tokensOf(new AiCallMoment(stale, "chat", 900L))).as("vecchia e finita").isEqualTo(900);
 
         // Sul secchio: le stesse otto chiamate, finite con poco, lasciano passare quella dopo; fallite, no.
         ledger.called(athlete, AiBudgetGuard.ADVICE_PREFIX + "box-run", 8, java.time.Duration.ZERO, 2_000);
@@ -121,7 +126,7 @@ class TokensAreReservedBeforeTheCallTest {
     @Test
     @DisplayName("il tetto in token della piattaforma conta le chiamate in volo alla stima")
     void thePlatformCountsTheCallsInFlight() {
-        when(calls.tokensByFeatureSince(any(Instant.class))).thenReturn(List.of(
+        when(calls.tokensByFeatureSince(any(Instant.class), any(Instant.class))).thenReturn(List.of(
                 TestLedger.tokensOf("chat", 100_000, 12), TestLedger.tokensOf(AiBudgetGuard.UNCAPPED_PREFIX + "recall", 0, 500)));
 
         // 100.000 scritti e dodici domande in volo: 400.000, al tetto. Gli embedding non pesano.

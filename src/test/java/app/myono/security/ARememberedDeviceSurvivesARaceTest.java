@@ -90,6 +90,40 @@ class ARememberedDeviceSurvivesARaceTest {
     }
 
     /**
+     * Il cancello dei caricamenti chiede di chi è il dispositivo prima del filtro che fa l'accesso (14/11): la domanda
+     * legge e basta. Una rotazione qui e una nel filtro, sulla stessa richiesta, sarebbero un furto alla seconda; e un
+     * cookie sbagliato non deve cancellare i token dell'atleta, come fa l'accesso con un furto vero.
+     */
+    @Test
+    @DisplayName("di chi è il dispositivo: si legge senza ruotare, e un cookie sbagliato non cancella niente")
+    void whoseDeviceIsReadAndNotUsed() {
+        tokens.createNewToken(new PersistentRememberMeToken("atleta@b.c", shaped("serie"), shaped("attuale"), new Date()));
+        MockHttpServletResponse untouched = new MockHttpServletResponse();
+
+        assertThat(services.rememberedUsername(withCookie("serie", "attuale"))).contains("atleta@b.c");
+        assertThat(tokens.getTokenForSeries(shaped("serie")).getTokenValue()).as("nessuna rotazione")
+                .isEqualTo(shaped("attuale"));
+        assertThat(services.rememberedUsername(withCookie("serie", "rubato"))).isEmpty();
+        assertThat(tokens.getTokenForSeries(shaped("serie"))).as("un cookie sbagliato non è trattato da furto qui")
+                .isNotNull();
+        assertThat(services.rememberedUsername(withCookie("altra", "attuale"))).as("una serie che non c'è").isEmpty();
+        MockHttpServletRequest notOurs = new MockHttpServletRequest();
+        notOurs.setCookies(new Cookie("remember-me", "non-base64!"));
+        assertThat(services.rememberedUsername(notOurs)).isEmpty();
+        assertThat(services.rememberedUsername(new MockHttpServletRequest())).as("senza cookie").isEmpty();
+        assertThat(untouched.getCookies()).isEmpty();
+
+        // Scaduto: la data dell'ultimo uso più la durata del cookie (qui quella di Spring, due settimane) è passata.
+        tokens.createNewToken(new PersistentRememberMeToken("atleta@b.c", shaped("vecchia"), shaped("t"),
+                new Date(System.currentTimeMillis() - java.time.Duration.ofDays(60).toMillis())));
+        assertThat(services.rememberedUsername(withCookie("vecchia", "t"))).as("una serie scaduta").isEmpty();
+
+        // Il valore appena sostituito, dentro la grazia, è lo stesso dispositivo con una richiesta in volo.
+        assertThat(services.autoLogin(withCookie("serie", "attuale"), new MockHttpServletResponse())).isNotNull();
+        assertThat(services.rememberedUsername(withCookie("serie", "attuale"))).contains("atleta@b.c");
+    }
+
+    /**
      * Una parola nella forma dei cookie che l'applicazione scrive: il Base64 di sedici byte. Dal 14/11 un cookie di
      * un'altra forma si rifiuta prima di cercarne la serie ({@code GracefulRememberMeServices.couldBeOurs}).
      */

@@ -93,6 +93,8 @@ class AStrangerDoesNotFillTheSpoolIT extends DatabaseIntegrationTestBase {
     void theLargestRequestFitsTheBudget() {
         assertThat(multipart.getMaxRequestSize()).as("spring.servlet.multipart.max-request-size").isPositive();
         assertThat(UploadGate.SPOOL_BUDGET_KB * 1024L).isGreaterThanOrEqualTo(multipart.getMaxRequestSize());
+        assertThat(UploadGate.UNKNOWN_LENGTH_KB * 1024L).as("un caricamento senza lunghezza conta per il più grande")
+                .isEqualTo(multipart.getMaxRequestSize());
     }
 
     /** I file che Tomcat scrive per le parti di un multipart ({@code upload_…tmp}), in qualunque sotto-cartella. */

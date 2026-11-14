@@ -273,7 +273,8 @@ class OnboardingTest {
         assertThat(controller)
                 .contains("written.split(\"\\\\R\")")
                 .as("ogni riga, anche corta: la soglia della chat non e' per una riga scritta apposta (03/10)")
-                .contains("selfReports.readEveryLine(userId, line.strip(), \"onboarding\")")
+                .contains("read.add(line.strip())")
+                .contains("selfReports.readEveryLine(userId, read, \"onboarding\")")
                 .doesNotContain("addNote(");
         // Answered once something the athlete said is on file - read from their words - and not by
         // the goals sentence or a habit, which are the application's.

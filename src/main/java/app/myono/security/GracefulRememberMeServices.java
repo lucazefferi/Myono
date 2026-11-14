@@ -154,6 +154,50 @@ public class GracefulRememberMeServices extends PersistentTokenBasedRememberMeSe
         }
     }
 
+    /**
+     * Whose remembered device sent this request, read and not used: the cookie checked against the table as
+     * {@link #processAutoLoginCookie} would check it, and nothing rotated, written or cleared (14/11).
+     *
+     * <p>For {@code UploadGate}, which runs before the remember-me filter because the CSRF check that comes first reads
+     * the body of a multipart. An athlete whose session had expired, with «Mantieni l'accesso», sent a photo and lost it
+     * to the sign-in page - the page read «La sessione è scaduta» while the device was remembered (revisione del lotto
+     * B). Read only, because a second {@code autoLogin} on the same request would rotate the token twice, and the
+     * second rotation looks like a theft. The remember-me filter signs the athlete in after it, once.
+     *
+     * @return the username of the series, when the cookie is one of ours, its series exists and has not expired, and its
+     *     token is the current one or the one just replaced ({@link #GRACE}); empty otherwise, without an exception
+     */
+    public java.util.Optional<String> rememberedUsername(HttpServletRequest request) {
+        String cookie = extractRememberMeCookie(request);
+        if (cookie == null || cookie.isEmpty()) {
+            return java.util.Optional.empty();
+        }
+        String[] parts;
+        try {
+            parts = decodeCookie(cookie);
+        } catch (InvalidCookieException notOurs) {
+            return java.util.Optional.empty();
+        }
+        if (parts.length != 2 || !couldBeOurs(parts[0], DEFAULT_SERIES_LENGTH)
+                || !couldBeOurs(parts[1], DEFAULT_TOKEN_LENGTH)) {
+            return java.util.Optional.empty();
+        }
+        PersistentRememberMeToken current = tokens.getTokenForSeries(parts[0]);
+        if (current == null
+                || current.getDate().getTime() + getTokenValiditySeconds() * 1000L < System.currentTimeMillis()) {
+            return java.util.Optional.empty();
+        }
+        if (same(current.getTokenValue(), parts[1])) {
+            return java.util.Optional.of(current.getUsername());
+        }
+        Replaced replaced = justReplaced.getIfPresent(current.getSeries());
+        if (replaced != null && replaced.username().equals(current.getUsername())
+                && same(replaced.previousValue(), parts[1])) {
+            return java.util.Optional.of(current.getUsername());
+        }
+        return java.util.Optional.empty();
+    }
+
     /** The cookie under its name, or - for a browser that was last here before 12/11 - under the old one. */
     @Override
     protected String extractRememberMeCookie(HttpServletRequest request) {

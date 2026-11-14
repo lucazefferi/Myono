@@ -84,7 +84,7 @@ class ThePlatformCeilingWarnsOnceTest {
     @DisplayName("i token: chi arriva al tetto in un colpo ha la riga del 100% sola, una volta")
     void theTokensWarnOnceToo() {
         when(calls.countCappedAcrossAllUsers(any(Instant.class), anyString(), anyString())).thenReturn(0L);
-        when(calls.tokensByFeatureSince(any(Instant.class)))
+        when(calls.tokensByFeatureSince(any(Instant.class), any(Instant.class)))
                 .thenReturn(List.of(TestLedger.tokensOf("chat", 1_200_000, 0)));
         AiBudgetGuard guard = guard();
 

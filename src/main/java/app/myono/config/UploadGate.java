@@ -8,10 +8,11 @@ import java.util.Enumeration;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Optional;
 import java.util.Set;
-import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.Semaphore;
+import java.util.function.Function;
 
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ReadListener;
@@ -45,14 +46,20 @@ import app.myono.security.CurrentUserPrincipal;
  * grandi». Qui, per un multipart, e solo per lui:
  * <ol>
  *   <li><b>una sessione viva con un atleta</b> (il contesto che {@code SecurityContextHolderFilter} ha già caricato,
- *       una sessione che il registro non ha chiuso); altrimenti la risposta di una sessione scaduta,
+ *       una sessione che il registro non ha chiuso), <b>o un dispositivo ricordato</b>: una sessione scaduta da sola,
+ *       con il cookie di «Mantieni l'accesso» che il registro dei dispositivi riconosce
+ *       ({@code GracefulRememberMeServices.rememberedUsername}, letto e non usato: l'accesso lo fa dopo il suo filtro).
+ *       Senza, l'atleta ricordato che mandava una foto dopo mezz'ora la perdeva sulla pagina d'accesso. Altrimenti la
+ *       risposta di una sessione scaduta,
  *       {@code SecurityConfig.expiredSession}: un rimando all'accesso, {@code HX-Redirect} per htmx, il JSON di
  *       {@code /api}. Mai «file troppo grande» a uno sconosciuto: non deve sapere niente di quello che c'è dietro;</li>
  *   <li><b>uno degli indirizzi che prendono file</b> ({@link #PATHS}, un elenco chiuso:
  *       {@code EveryUploadIsBehindTheGateTest} lo confronta con ogni handler che prende un {@code MultipartFile});
  *       altrove 415, senza leggere;</li>
- *   <li><b>la lunghezza dichiarata</b>: senza ({@code Transfer-Encoding: chunked}) 411, perché il conto dei byte si fa
- *       sul {@code Content-Length}; oltre lo spool intero, la pagina delle foto troppo grandi;</li>
+ *   <li><b>la lunghezza dichiarata</b>: oltre lo spool intero, la pagina delle foto troppo grandi; senza
+ *       ({@code Transfer-Encoding: chunked}) il caricamento conta per la richiesta più grande che Tomcat accetta,
+ *       {@link #UNKNOWN_LENGTH_KB}. Era un 411, e un proxy davanti che manda il corpo a pezzi avrebbe fermato ogni
+ *       caricamento: le prove girano su un Tomcat senza proxy, e non l'avrebbero visto (revisione del lotto B);</li>
  *   <li><b>un caricamento alla volta per atleta</b>, e <b>al più {@link #SPOOL_BUDGET_KB} KB in arrivo</b> in tutto il
  *       processo; oltre, 503 con {@code Retry-After} e la frase di casa ({@code error/503}).</li>
  * </ol>
@@ -92,6 +99,13 @@ public final class UploadGate extends OncePerRequestFilter {
      */
     static final int SPOOL_BUDGET_KB = 57_344;
 
+    /**
+     * Quanti KB conta un caricamento senza {@code Content-Length}: la richiesta più grande che Tomcat legge,
+     * {@code spring.servlet.multipart.max-request-size} (48 MB), oltre la quale smette. Uno così passa da solo, o quasi;
+     * {@code AStrangerDoesNotFillTheSpoolIT} lo tiene uguale alla proprietà.
+     */
+    static final int UNKNOWN_LENGTH_KB = 49_152;
+
     /** Fra quanto riprovare, detto a chi il cancello rifiuta per il carico: un caricamento di foto dura qualche secondo. */
     static final int RETRY_AFTER_SECONDS = 10;
 
@@ -101,7 +115,7 @@ public final class UploadGate extends OncePerRequestFilter {
      * Gli atleti con un caricamento in corso. Un atleta esce dall'insieme con il suo caricamento, quindi non tiene mai
      * più voci dei caricamenti in arrivo (la stessa forma di {@code AiBudgetGuard.slotsHeld}).
      */
-    private final Set<UUID> sending = ConcurrentHashMap.newKeySet();
+    private final Set<String> sending = ConcurrentHashMap.newKeySet();
 
     private final RequestMatcher acceptingFiles = SecurityConfig.matching(PATHS);
     /**
@@ -110,18 +124,24 @@ public final class UploadGate extends OncePerRequestFilter {
      */
     private final java.util.function.Predicate<String> closed;
     private final SessionInformationExpiredStrategy expired;
+    /** Di chi è il dispositivo ricordato della richiesta, se lo è: {@code GracefulRememberMeServices.rememberedUsername}. */
+    private final Function<HttpServletRequest, Optional<String>> remembered;
 
     /**
      * @param sessions il registro delle sessioni: una sessione chiusa dal registro (la quarta, una password cambiata)
      *                 non manda file, come non apre pagine
      * @param expired  la risposta di una sessione scaduta, {@code SecurityConfig.expiredSession()}
+     * @param remembered di chi è il dispositivo ricordato della richiesta, senza usarlo:
+     *                 {@code GracefulRememberMeServices::rememberedUsername}
      */
-    public UploadGate(SessionRegistry sessions, SessionInformationExpiredStrategy expired) {
+    public UploadGate(SessionRegistry sessions, SessionInformationExpiredStrategy expired,
+            Function<HttpServletRequest, Optional<String>> remembered) {
         this.closed = id -> {
             SessionInformation information = sessions.getSessionInformation(id);
             return information != null && information.isExpired();
         };
         this.expired = expired;
+        this.remembered = remembered;
     }
 
     @Override
@@ -131,7 +151,7 @@ public final class UploadGate extends OncePerRequestFilter {
             chain.doFilter(request, response);
             return;
         }
-        UUID athlete = liveAthlete(request);
+        String athlete = sender(request);
         if (athlete == null) {
             expired.onExpiredSessionDetected(new SessionInformationExpiredEvent(
                     new SessionInformation("anonymous", "none", new Date(0)), request, response));
@@ -142,11 +162,7 @@ public final class UploadGate extends OncePerRequestFilter {
             return;
         }
         long length = request.getContentLengthLong();
-        if (length < 0) {
-            response.setStatus(HttpServletResponse.SC_LENGTH_REQUIRED);
-            return;
-        }
-        int kilobytes = (int) Math.min(Integer.MAX_VALUE, Math.ceilDiv(length, 1024L));
+        int kilobytes = length < 0 ? UNKNOWN_LENGTH_KB : (int) Math.min(Integer.MAX_VALUE, Math.ceilDiv(length, 1024L));
         if (kilobytes > SPOOL_BUDGET_KB) {
             show("/error/413", HttpServletResponse.SC_REQUEST_ENTITY_TOO_LARGE, request, response);
             return;
@@ -180,24 +196,25 @@ public final class UploadGate extends OncePerRequestFilter {
     }
 
     /**
-     * L'atleta della richiesta, se ha una sessione viva: il contesto caricato dalla sessione, una sessione che c'è, e che
-     * il registro non ha chiuso. Null per tutto il resto, «Mantieni l'accesso» compreso: quello entra dopo, con la pagina
-     * a cui la risposta di una sessione scaduta manda, e il file si rimanda da lì.
+     * Chi manda il file, come chiave del suo posto: l'atleta di una sessione viva (il contesto caricato dalla sessione,
+     * una sessione che c'è e che il registro non ha chiuso), o, senza sessione, il dispositivo ricordato che il registro
+     * dei dispositivi riconosce. Null per tutto il resto: uno sconosciuto, un cookie inventato, una sessione chiusa dal
+     * registro - la quarta, o una password cambiata, che ha tolto anche i dispositivi.
      */
-    private UUID liveAthlete(HttpServletRequest request) {
+    private String sender(HttpServletRequest request) {
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
-        if (authentication == null || !authentication.isAuthenticated()
-                || !(authentication.getPrincipal() instanceof CurrentUserPrincipal principal)) {
-            return null;
-        }
         HttpSession session = request.getSession(false);
-        if (session == null) {
+        if (session != null && closed.test(session.getId())) {
             return null;
         }
-        if (closed.test(session.getId())) {
+        if (session != null && authentication != null && authentication.isAuthenticated()
+                && authentication.getPrincipal() instanceof CurrentUserPrincipal principal) {
+            return "athlete:" + principal.userId();
+        }
+        if (session != null) {
             return null;
         }
-        return principal.userId();
+        return remembered.apply(request).map(username -> "remembered:" + username).orElse(null);
     }
 
     private static void busy(HttpServletRequest request, HttpServletResponse response)

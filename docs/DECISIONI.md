@@ -1046,6 +1046,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-11-13 (20) — SpotBugs a zero e bloccante: 22 eccezioni approvate, una per campo o per metodo
 - 2026-11-13 (21) — La CI di Fedelix per intero, per main: Dependency-Check solo quando cambia il pom, il giro notturno del database NVD, la guida
 - 2026-11-14 (3) — Il database NVD dai file statici per anno, come in Fedelix: la prima copia in pochi minuti, e la chiave non serve più
+- 2026-11-14 (4) — Le reti di sicurezza senza Cloudflare: chi non è entrato non occupa memoria, uno solo non satura il server né riempie il disco, la bolletta del modello si prenota e si annuncia
 - 2026-11-13 (27) — Strava se ne va del tutto: gli allenamenti importati si cancellano, e il nome resta solo nella storia
 
 ### Dalla specifica (agosto): le deviazioni e le decisioni di allora
@@ -48877,3 +48878,80 @@ rossa senza.
 **Non provato qui:** da questo container `nvd.nist.gov` non si raggiunge (il proxy rifiuta la connessione), e la CI non parte
 finché il conto di GitHub Actions non è sistemato. La prima corsa vera del giro notturno si guarda: se dice che non trova i
 file, la causa è l'indirizzo.
+
+## 2026-11-14 (4) — Le reti di sicurezza senza Cloudflare: chi non è entrato non occupa memoria, uno solo non satura il server né riempie il disco, la bolletta del modello si prenota e si annuncia
+
+Luca, 14/11: *«quali sono le reti di sicurezza che mettiamo in atto per evitare di essere mandati giù o avere una bolletta del
+server molto ampia o una bolletta del bot intelligenza artificiale molto alta?»*, e poi *«inizia con il lato B [...] sentiti
+con il team di revisione, cyber security analyst, developer senior, architect [...] controlla anche attraverso dei test che sia
+tutto bene chiuso [...] Deve essere comunque un'app di produzione»*. Un'analisi in tre parti (chi non è entrato, il modello,
+chi è entrato) ha trovato che la bolletta era quasi tutta coperta, e che far cadere il server era facile: da una macchina sola
+senza account (le sessioni aperte da `StaleVisit` senza conto riempivano l'heap), da sedici reti (il BCrypt dell'accesso
+saturava i due core), da un account solo (Esegui→Termina in ciclo riempiva il volume da 500 MB in minuti; due caricamenti
+riempivano lo spool di `/dev/shm`). La bozza del lotto B è passata dal team prima del codice, e ne è uscita cambiata: la
+riduzione delle foto c'era già; un tetto globale delle sessioni l'avrebbe riempito un attaccante, chiudendo l'accesso a tutti;
+il disco va contato in righe e dal database, non in richieste; servono semafori sulla CPU; i numeri per atleta vengono
+dall'uso misurato (la Home fa 9-10 richieste insieme, il tracker 150-300 a seduta).
+
+**Le decisioni di Luca.** Sul gettone dei moduli: *«Fedelix come fa»*, cioè il cookie. Sulla quota del coach per atleta:
+*«Lascia com'è»*.
+
+**Cosa è cambiato** (il dettaglio dei numeri in `docs/prodotto/LIMITI.md`, cosa guardare in `OPERAZIONI.md` §10bis e §8):
+- **Chi non è entrato non occupa memoria.** Il gettone CSRF sta nel cookie `__Host-XSRF` (HttpOnly, Secure, SameSite=Lax,
+  Path=/, `FormTokens` su `CookieCsrfTokenRepository`): nessuna sessione per una pagina pubblica, un accesso sbagliato, una
+  registrazione rifiutata o scaduta (ridisegnate dalla stessa richiesta, `/login/refused` e `/register/expired`), un invio
+  senza gettone. Un invio da un altro sito non riceve il cookie. Il gettone cambia all'accesso con la password e non al rientro
+  di «Mantieni l'accesso». `ASessionOpensOnlyWhereItIsCountedIT`, sul Tomcat vero, prova che nessuna strada anonima manda una
+  sessione. Le sezioni sulle sessioni anonime dei giri 4, 5 e 10 dello scan descrivono il deposito di prima.
+- **L'accesso non satura la CPU.** `BoundedPasswordEncoder`, come in Fedelix: un calcolo alla volta, 2 s di attesa, poi 503 con
+  `Retry-After: 5`, che non conta come tentativo; al più un calcolo in fila per rete; il calcolo fuori dalle transazioni.
+  L'accesso scende da 30 a 10 al minuto per rete, e nascono i secchi per IPv6 /48 accanto a quelli per /64. Il registro
+  `SECURITY` dei rifiuti scrive il primo per secchio e per finestra (`RateLimiter.Answer`).
+- **Uno solo non riempie lo spool né tiene la CPU.** `UploadGate`, prima del controllo del gettone (che altrimenti legge ogni
+  multipart nello spool, anche anonimo): sessione viva di un atleta, elenco chiuso degli indirizzi che prendono file (una prova
+  lo confronta per riflessione con i controller), un caricamento alla volta per atleta, 56 MB in arrivo in tutto; uno senza
+  `Content-Length` conta per il più grande, 48 MB. Due cose corrette dopo la revisione indipendente: il cancello gira prima
+  del filtro di «Mantieni l'accesso», e un atleta ricordato con la sessione scaduta che mandava una foto la perdeva sulla
+  pagina d'accesso - ora il cancello chiede al registro dei dispositivi di chi è il cookie, senza usarlo, e l'accesso lo fa il
+  filtro dopo, una volta sola (due rotazioni dello stesso cookie sulla stessa richiesta sono un furto alla seconda). E senza
+  lunghezza rispondeva 411: un proxy davanti che manda il corpo a pezzi avrebbe fermato ogni caricamento, e le prove girano
+  su un Tomcat senza proxy. Due decodifiche di foto alla volta, poi «riprova»; una ricerca intera della settimana alla volta, poi una
+  ricerca corta (le sue superfici non hanno una frase per «occupato»). Tomcat con 20 s di attesa del corpo e fra due
+  richieste, 30 parti, 8.192 connessioni (alto di proposito: dietro al proxy non si conta per rete). Un cookie di «Mantieni
+  l'accesso» inventato non costa più query sui file statici, e uno di forma sbagliata non arriva al database.
+- **Uno solo non riempie il disco né svuota le code.** `WorkoutStarts`: al più 20 sedute avviate e 3.000 righe copiate in 24
+  ore, dal database (la regola «una seduta alla volta» non fermava il giro, e il suo commento diceva il falso). `DiskSpace`:
+  sopra l'85% del volume (`APP_DB_VOLUME_BYTES`) si rifiutano le scritture che fanno crescere i dati, l'accesso e le letture
+  restano. I giri dal telefono al più 30.000 per atleta e telefono in 30 giorni. I `.FIT` contati sotto un lucchetto
+  dell'atleta, il conto prima di dimenticare un tentativo fallito, al più 40 in attesa. Una raccolta di foto prenota tutte le
+  sue foto alla prima, e una foto senza raccolta non si legge. Al più 3 lavori di sfondo in attesa per atleta e tipo. La
+  Salute guarda la memoria prima del database; i grafici al più 60 letture al minuto. V231 apre i due indici dei conti.
+- **La bolletta del modello si prenota e si annuncia.** Ogni chiamata pesa la stima della sua corsia sui tetti in token dal
+  momento in cui parte (le chiamate in volo prima non contavano), finché può essere in volo: cinque minuti (`IN_FLIGHT`), più
+  del tempo massimo del client. Dopo, una riga senza token è una chiamata fallita e non pesa: nella prima versione la stima
+  restava per tutto il giorno, e la revisione indipendente ha fatto il conto - un'ora di fornitore giù o di credito finito,
+  con i tentativi della notte e i commenti della Home, arrivava ai 10 milioni del fusibile e spegneva il coach a tutti per un
+  giorno dopo la ricarica. Una lettura scaduta che il fornitore ha fatto pagare, dopo cinque minuti non pesa più: come prima
+  del 14/11 per tutte. Gli account illimitati hanno un tetto
+  in token, quattro volte quello di un atleta. All'80% e al 100% del fusibile una riga `SECURITY` per soglia ogni 24 ore; il
+  credito del fornitore finito (`insufficient_quota`) non si ritenta e si dice una volta. `TheFuseHasAPriceInEurosTest` lega
+  il fusibile al prezzo: al più 5 € al giorno con il modello di oggi. L'apertura e la chiusura della giornata al più due
+  tentativi al giorno per messaggio.
+- **Dalla revisione indipendente, anche.** Le righe di «Altro che dovrei sapere?» si leggono in un lavoro di sfondo solo:
+  una per lavoro, il tetto di tre lavori per atleta e tipo perdeva dalla quarta in poi, e la pagina diceva di averle tenute.
+  Il cambio della password scrive solo sopra l'impronta controllata, nel database (`replacePasswordHash`): letta in Java, due
+  cambi insieme scrivevano tutti e due. Un 503 del calcolo della password non spende un posto dell'ora della registrazione,
+  come non lo spende all'accesso. L'accesso rifiutato risponde 401: un 200 sul `POST` un gestore di password lo legge come
+  riuscito.
+
+**Deliberatamente non fatto.** La quota per atleta sul fusibile del coach (Luca: *«Lascia com'è»*): 11 account molto attivi lo
+possono ancora esaurire per tutti, ed è scritto. Il tetto di richieste per atleta su tutte le pagine e i 429 che si vedono
+in htmx: sono interfaccia e numeri da misurare, in `DA-FARE.md` §96, con un mock. Cloudflare, `CF-Connecting-IP`, l'origine
+chiusa e Turnstile: lotto A, `DA-FARE.md` §95. Il tetto del disco sulla telemetria dei `.FIT` già in coda: un file già in
+coda perderebbe i grafici e non si potrebbe ricaricare. Il posto dell'atleta nel cancello resta preso per tutta la
+richiesta, chiamata al modello compresa: l'ultima foto di una raccolta in chat lo tiene una quarantina di secondi, e una
+foto del pasto mandata in quel momento da un'altra scheda prende il 503 «riprova» - raro, e liberarlo prima vorrebbe dire
+leggere le parti nel cancello. Una raccolta di foto in chat prenota tutte le sue foto alla prima, e se quella fallisce la
+prenotazione non torna: due tentativi da dieci possono vuotare l'ora, ed è scritto. Il conto dei token della piattaforma non
+ha un lucchetto: vicino al tetto possono passare insieme fino a venti chiamate, e `TheFuseHasAPriceInEurosTest` lo mette nel
+conto. Le prove sono state viste rosse togliendo ogni correzione; la verifica e i numeri sono nel commit che unisce i pezzi.

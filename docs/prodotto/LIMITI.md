@@ -177,7 +177,11 @@ quattro righe al minuto per chi insiste da una rete.
 
 **Senza un contatore** restano i salvataggi che non chiamano il modello: le serie del tracker, le schede, il peso, il
 profilo, gli allenamenti scritti a mano, lo storico, le preferenze. Non costano niente; li
-limitano l'accesso, il gettone CSRF, la proprietà nella query e la lunghezza dei campi (`TextLimits`).
+limitano l'accesso, il gettone CSRF, la proprietà nella query e la lunghezza dei campi (`TextLimits`). Dal 14/11 non le
+sedute nuove, che hanno il loro tetto al giorno contato dal database (`WorkoutStarts`), e nessuna scrittura che fa crescere i
+dati quando il disco è quasi pieno (`DiskSpace`). Un tetto delle scritture per atleta su tutte le richieste non c'è ancora:
+è in `docs/lavoro/DA-FARE.md` §96.
+
 ## 3. Il server: quanto prende uno solo, e quanto lavoro pesante insieme
 
 Dal 14/11: uno solo non riempie lo spool, non tiene le connessioni, non satura la CPU. Le richieste girano su thread
@@ -203,8 +207,10 @@ codice e ogni `server.tomcat.*`, e va rossa quando uno nasce senza la sua riga q
 | Connessione ferma fra due richieste | | `server.tomcat.keep-alive-timeout = 20s` | 20 s |
 
 - **Il cancello dei caricamenti** (`UploadGate`) sta prima del controllo del gettone, che altrimenti legge il corpo intero
-  nello spool anche per chi non ha fatto l'accesso. Un multipart passa solo con una sessione viva di un atleta (altrimenti
-  la risposta di una sessione scaduta, mai «file troppo grande»), solo verso gli indirizzi che prendono file (altrimenti
-  415; l'elenco lo tiene `EveryUploadIsBehindTheGateTest`), solo con il `Content-Length` (altrimenti 411).
+  nello spool anche per chi non ha fatto l'accesso. Un multipart passa solo con una sessione viva di un atleta, o con il
+  dispositivo ricordato di «Mantieni l'accesso» che il registro dei dispositivi riconosce (altrimenti la risposta di una
+  sessione scaduta, mai «file troppo grande»), e solo verso gli indirizzi che prendono file (altrimenti 415; l'elenco lo
+  tiene `EveryUploadIsBehindTheGateTest`). Uno senza `Content-Length` conta per la richiesta più grande, 48 MB
+  (`UploadGate.UNKNOWN_LENGTH_KB`).
 - **Il cookie di «Mantieni l'accesso» non si legge sui file statici**, e uno che non ha la forma dei nostri non arriva al
   database: un cookie inventato su un foglio di stile non costa una query (`AForgedRememberedDeviceCostsNoQueryIT`).

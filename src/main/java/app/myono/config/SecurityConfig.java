@@ -313,7 +313,7 @@ public class SecurityConfig {
                 .addFilterBefore(loginThrottleFilter, UsernamePasswordAuthenticationFilter.class)
                 // Who may send a file, and how many bytes of files arrive at once, before the CSRF check reads the body
                 // into the spool: UploadGate (14/11). Built here and not a bean, so it is registered once.
-                .addFilterBefore(new UploadGate(sessionRegistry, expiredSession()),
+                .addFilterBefore(new UploadGate(sessionRegistry, expiredSession(), rememberedBy(rememberMeServices)),
                         org.springframework.security.web.csrf.CsrfFilter.class)
                 .build();
     }
@@ -338,6 +338,18 @@ public class SecurityConfig {
                 rotate.onAuthentication(authentication, request, response);
             }
         };
+    }
+
+    /**
+     * Di chi è il dispositivo ricordato di una richiesta, letto e non usato, per {@link UploadGate}: il servizio è il
+     * nostro, e un altro - in una prova - non riconosce nessuno.
+     */
+    static java.util.function.Function<jakarta.servlet.http.HttpServletRequest, java.util.Optional<String>> rememberedBy(
+            PersistentTokenBasedRememberMeServices services) {
+        if (services instanceof GracefulRememberMeServices ours) {
+            return ours::rememberedUsername;
+        }
+        return request -> java.util.Optional.empty();
     }
 
     /**

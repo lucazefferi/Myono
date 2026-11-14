@@ -1666,6 +1666,7 @@ found in the wrong place on the day it is needed (scan S-036); `EveryVariableIsD
 | `APP_AI_REASONING` | Since 2026-10-16 (DA-FARE §34, DECISIONI 2026-10-16 (2)). The reasoning of every model call that asks for at least 400 tokens - the chat with its tools, the cards, the photos, the meal estimate, the gym cards - through the Responses API (`ResponsesChatModel`): `minimal`, `low`, `medium` (**the default**) or `high`. The short calls (the second check, the reading of a goal) stay on Chat Completions without reasoning. **`none` turns it off**: every call goes back to Chat Completions as until 2026-10-15, with no deploy - the switch to use if the chat gets slow or the bill grows. A call the Responses API refuses (a 400) is redone on Chat Completions and the log says `Responses API refused a call`: one now and then is a curiosity, many in a row mean a field to fix in `ResponsesChatModel`, and `none` meanwhile. Each reasoning call may take up to 120 seconds (`AiConfig.REASONING_READ_TIMEOUT`) and holds one of the twenty call permits for that long. The reasoning is billed as output: watch `ai_calls` the first days (§8). |
 | `PLAN_GENERATOR_ENABLED` | `true` by default. Set to `false` to switch the goal-first plan generator off. |
 | `MOBILE_DOWNLOAD_URL` | Optional. Where the "available in the app" panel sends somebody who opened a phone-only section in a browser. Empty shows no link, which is the honest answer while there is no listing. |
+| `APP_DB_VOLUME_BYTES` | `524288000` (500 MB) by default, since 2026-11-14: the size of the database volume on Railway. `DiskSpace` reads `pg_database_size` once a minute, and above 85% of this number the writes that make the data grow (a `.FIT`, the phone's workouts and laps, a new workout session, a chat message or photo) are refused with «Lo spazio per i dati è quasi pieno: riprova più tardi», while signing in, reading and small saves keep working; the log says `Database almost full: X MB of a Y MB volume` at most once an hour. **Change it the day the volume is enlarged**, or the block keeps starting at 425 MB on a bigger disk (S-008). |
 | `APP_FLYWAY_REPAIR_ON_BOOT` | `false` by default, and it should stay unset. **Emergency only**: `true` runs `flyway repair` before migrating, which removes a failed entry from the history - the one case it is for - but also silently accepts an edited or renamed migration that was already applied. Set it for the one deploy that needs it, then remove it. Scan S-029. |
 | `UPLOAD_TMP_DIR` | Where Tomcat spools an uploaded file before the controller sees it. The image sets `/dev/shm/myono-uploads` (memory); empty means the system temp directory, i.e. the disk. See *Uploads never touch the disk* below. |
 | `APP_RATELIMIT_REGISTRATIONS_PER_HOUR` | `50`: sign-ups per hour across the whole platform, counted in the database before the password is hashed. Past it the form says to try again in an hour, and the security log says `Registration refused: the platform's hourly ceiling`. Raise it for the hour of a wave of invitations (scan round 3, GDPR-2). **It can also be filled from outside**: at three an hour per network, seventeen networks fill fifty, and every real sign-up then reads «try again in an hour» for as long as that lasts (scan round 4). If the security log shows the ceiling hour after hour with no invitations out, it is an attack: raising the ceiling only raises what the attacker must fill - block the networks, and look at the `PENDING` rows it left (`created_at` in that window). |
@@ -1944,6 +1945,13 @@ cookie agree on what thirty days means.
 production. It sets `Secure` on the remember-me and language cookies; since 13/11 the theme cookie (`myono_look`, six
 months) is `Secure` whatever it says, and on a developer's computer over plain http the theme is simply not remembered.
 
+> **[2026-11-14]** Somebody who has not signed in **opens no session at all**: the CSRF token lives in the cookie
+> `__Host-XSRF` (HttpOnly, Secure, SameSite=Lax, Path=/), as in Fedelix, a refused sign-in or a registration whose token
+> is gone is drawn again from the same request (`/login/refused`, `/register/expired`), and a registration that worked
+> goes to `/login?registered`. The two openings described below no longer exist; `ASessionOpensOnlyWhereItIsCountedIT`
+> proves it on the real Tomcat. The first form sent after this release from a page opened before it says «scaduta» once,
+> as at every release (DECISIONI 2026-11-14 (4)).
+
 **What a session may hold, and how much** (scan rounds 4-5, and 10). Sessions live in the heap for thirty
 minutes, with no ceiling of their own, so **somebody who has not signed in opens one in two places only**
 (since 2026-10-03): the `GET` of the sign-in or registration page, which keeps the form's CSRF token (about
@@ -1979,6 +1987,22 @@ DELETE FROM persistent_logins;
 ---
 
 ## 8. AI budgets and operational limits
+
+> **[2026-11-14] What changed, in short** (DECISIONI 2026-11-14 (4)).
+> **The reasoning is on since 16/10, and it costs.** With `APP_AI_REASONING=medium` every call of at least 400 tokens goes
+> to the Responses API, and up to 8,000 reasoning tokens are added to its ceiling (`ModelParameters.REASONING_ROOM`), paid
+> as output: with gpt-6-luna 0.50 $ a million, ten times the input. A chat question that cost a few thousand output tokens
+> can now cost up to 11,000. The ledger counts them all, and since 14/11 **reserves them before the call** at the lane's
+> estimate (`docs/prodotto/LIMITI.md`); a call that fails keeps the estimate. Turning it off is one line
+> (`app.ai.reasoning=none`).
+> **«A day» is a bucket, not the V71 window**: since 04/11 each lane keeps three eighths of its daily number in a row and
+> gives one back every day divided by that number, from the last 24 hours of the ledger (`AllowanceBucket`); the window
+> described below survives only for the night work. **Photos: 10 a day, not 5** (`app.ai.daily-photo-cap`).
+> **What to read in the log**: `AI platform calls/tokens past 80% of the 24h ceiling` is the warning; `… at the 24h ceiling`
+> means the coach is off for everybody until the 24 hours roll; `AI credito del fornitore finito` means OpenAI refuses for
+> credit or spending limit, and it is not retried. The production token fuse is worth at most 5 € a day at today's price
+> (`TheFuseHasAPriceInEurosTest`): raising it or changing model means deciding that ceiling again. Unlimited accounts keep a
+> token ceiling, four times an athlete's. The day's opening and closing messages ask the model at most twice a day each.
 
 **The per-athlete daily allowance runs in a window that is written down, not recomputed.**
 `users.ai_allowance_from` / `ai_allowance_until` are set when a window opens and left alone
@@ -2274,9 +2298,10 @@ GROUP BY feature ORDER BY input DESC;
 
 The three token columns are **nullable and stay null when the call never answered**: the row is
 written before the provider is contacted, so a failed call has spent one of the athlete's attempts
-and no tokens, and those are different facts. The platform token cap reads them
-(`app.ai.daily-platform-token-cap`, when it is above zero: `AiCallRepository.sumTokensSince`); otherwise
-they are there for analysis.
+and no tokens, and those are different facts. The token caps read them
+(`app.ai.daily-platform-token-cap`, when it is above zero: `AiCallRepository.tokensByFeatureSince`), and a row
+without them weighs its lane's estimate for the first five minutes (`AiBudgetGuard.IN_FLIGHT`, a call that may
+still be in flight) and nothing after; otherwise they are there for analysis.
 
 Cost is not stored. Multiply the tokens by the price for the `model` on the row — that is why the
 model is on the row rather than only in configuration, so history stays calculable across a change
@@ -2841,6 +2866,39 @@ Before opening public registration, verify from the deployed environment rather 
 - upload validation and image re-encoding remain enabled.
 
 ---
+
+## 10bis. The safety nets of 2026-11-14 (lotto B): what to watch
+
+From the analysis of 14/11 (DECISIONI 2026-11-14 (4)), the limits that do not depend on Cloudflare. All of them are in
+`docs/prodotto/LIMITI.md`. Nothing to set on Railway except `APP_DB_VOLUME_BYTES` when the volume grows. What the log
+says, all without personal data:
+
+- `BCrypt slot refused a request` (at most one a minute): the one password-hashing slot is contended. Hashing runs one
+  at a time (`BoundedPasswordEncoder`, as in Fedelix), waits at most 2 s, and then the sign-in, the registration or the
+  password change answer 503 with `Retry-After: 5`; a network has at most one hashing waiting. Often means sign-ins in
+  parallel from many networks. **The sign-in limit per network is now 10 a minute** (`app.ratelimit.login-per-minute-per-ip`),
+  plus buckets per IPv6 /48: a Railway variable that raises it should be removed. `Login rate limit exceeded` lines are
+  one per bucket per window, not one per attempt.
+- `Upload refused: … KB already in flight`, `Upload refused: the athlete has another one in flight`: the upload gate
+  (`UploadGate`, before the CSRF check) keeps the spool on `/dev/shm` from filling. A multipart passes only with a live
+  session of an athlete or a remembered device that the token table recognises (read only: the remember-me filter signs
+  in after it), to the paths that take files, one per athlete, 56 MB in flight in all; a multipart without a
+  `Content-Length` (a body in chunks, which a proxy may send) counts as the largest, 48 MB, so it passes but alone
+  (`UploadGate.SPOOL_BUDGET_KB`, tied to the ~61 MB free that `UploadHygieneConfig` prints at start-up: if the spool or
+  `UPLOAD_TMP_DIR` changes, it changes too).
+- `Photo not read: the image decoders are busy`, `Week search shortened to 20000 nodes`: at most two photo decodings and
+  one full week search at a time; past the wait a photo says «riprova», a week search is made short instead of refused.
+- `Database almost full: X MB of a Y MB volume` (at most one an hour): the writes that grow the data are stopped
+  (`APP_DB_VOLUME_BYTES` above). Enlarge the volume and update the variable.
+- `AI platform calls/tokens past 80% of the 24h ceiling` and `… at the 24h ceiling … the coach is off for everybody`:
+  the coach's fuse, once per threshold every 24 hours. `AI credito del fornitore finito`: OpenAI refuses every call for
+  credit or spending limit; it does not pass by itself, the account is topped up.
+- Tomcat waits 20 s for the bytes of a request (`connection-timeout`) and 20 s between two requests (`keep-alive-timeout`):
+  a client still for 20 s in the middle of an upload loses the connection. 8192 connections, on purpose high.
+- **V231** creates two indexes, on `workout_sessions (user_id, created_at)` and `activity_laps (user_id, source,
+  created_at)`, for the counts that fill the disk: seconds, with its own `statement_timeout` of 10 minutes.
+- **After V230 and this release**, going back to a version up to v1.13.26 is not possible (they map the old column);
+  going back to v1.13.27 works, but the sessions of anonymous visitors and the CSRF token change shape again.
 
 ## 11. Privacy/legal launch checks
 
