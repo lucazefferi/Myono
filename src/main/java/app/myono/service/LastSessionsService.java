@@ -91,11 +91,12 @@ public class LastSessionsService {
     private final UserService users;
     private final AthleteResultService results;
     private final AthleteClock clock;
+    private final app.myono.repository.PlannedSessionRepository planned;
 
     public LastSessionsService(ActivityQueryRepository activities,
             WorkoutSessionRepository sessions, WorkoutEffectivenessService effectiveness,
             HeartRateZoneCalculator zones, UserService users, AthleteResultService results,
-            AthleteClock clock) {
+            AthleteClock clock, app.myono.repository.PlannedSessionRepository planned) {
         this.activities = activities;
         this.sessions = sessions;
         this.effectiveness = effectiveness;
@@ -103,6 +104,7 @@ public class LastSessionsService {
         this.users = users;
         this.results = results;
         this.clock = clock;
+        this.planned = planned;
     }
 
     /**
@@ -145,7 +147,7 @@ public class LastSessionsService {
 
         // The races and tests that have ended inside the same window, by their day.
         Map<LocalDate, List<AthleteEventView>> racesByDay = new LinkedHashMap<>();
-        for (AthleteEventView race : finishedRaces(marked, now)) {
+        for (AthleteEventView race : withoutCalledOffTests(userId, finishedRaces(marked, now), byDay, zone)) {
             racesByDay.computeIfAbsent(race.eventOn(), key -> new ArrayList<>()).add(race);
         }
 
@@ -201,6 +203,38 @@ public class LastSessionsService {
                 .filter(event -> event.eventOn() != null && !event.eventOn().isBefore(oldest))
                 .filter(event -> event.hasEndedBy(moment))
                 .toList();
+    }
+
+    /**
+     * Without the tests called off with their session (14/11, Luca: «Ho già risposto che il test di forza non l'ho fatto, perché
+     * rimane quello?»). Said «non l'ho fatto», the session of the test's day is skipped and the result card at the top goes away
+     * ({@link RacesWaitingForAResult#waitingFor}); this card kept the test as the last session, with «Com'è andata? Da
+     * scrivere». The rule is the Home's and the coach's ({@link CoachNudges#isCalledOff}), and a test whose own workout is on its
+     * day stays: then it was done, even with the session skipped (called off in the morning, done in the evening). And so does a
+     * test whose result the athlete has written: {@code waitingFor} only ever looks at tests without one, and a test done anyway
+     * and written by hand would have left the card with its result (independent review, 14/11). The sessions are read once, and
+     * only when there is a finished test; the results of the tests called off, once, and only when there is one.
+     */
+    private List<AthleteEventView> withoutCalledOffTests(UUID userId, List<AthleteEventView> finished,
+            Map<LocalDate, List<LastSessionCard>> byDay, ZoneId zone) {
+        List<AthleteEventView> tests = finished.stream()
+                .filter(event -> event.kind() == app.myono.model.EventKind.TEST).toList();
+        if (tests.isEmpty()) {
+            return finished;
+        }
+        LocalDate from = tests.stream().map(AthleteEventView::eventOn).min(Comparator.naturalOrder()).orElseThrow();
+        LocalDate to = tests.stream().map(AthleteEventView::eventOn).max(Comparator.naturalOrder()).orElseThrow();
+        List<app.myono.model.PlannedSession> ofTheDays = planned.between(userId, from, to);
+        List<UUID> off = tests.stream().filter(event -> CoachNudges.isCalledOff(event.sport(), ofTheDays.stream()
+                        .filter(one -> event.eventOn().equals(one.getPlannedOn())).toList()))
+                .filter(event -> RaceRuns.linkedFrom(event, byDay.getOrDefault(event.eventOn(), List.of()).stream()
+                        .map(LastSessionCard::activity).toList(), zone) == null)
+                .map(AthleteEventView::id).toList();
+        if (off.isEmpty()) {
+            return finished;
+        }
+        java.util.Set<UUID> withAResult = results.byEvent(userId, off).keySet();
+        return finished.stream().filter(event -> !off.contains(event.id()) || withAResult.contains(event.id())).toList();
     }
 
     /** One race as the card draws it: its result, its run, and the zone of the average it shows. */
