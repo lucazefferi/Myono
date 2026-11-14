@@ -546,7 +546,7 @@ Prima nessuna riga lo diceva, e una foto mandata senza testo aveva per risposta 
 visualizzare o analizzare immagini»* mentre il modello parlava di «questo pasto». Al posto del testo
 vuoto il server scrive *«Guarda questa foto e dimmi cosa ne pensi.»* (`chat.photo.sent`).
 
-**Lo screen di un allenamento (10/10).** Uno screen del proprio allenamento (un orologio, Strava, Garmin, un tapis
+**Lo screen di un allenamento (10/10).** Uno screen del proprio allenamento (un orologio, Garmin, un'app di fitness, un tapis
 roulant) il coach lo legge da tecnico - nomina le cifre che usa e cosa vogliono dire insieme - e ne passa i numeri, così
 come lo screen li mostra, a `proposeWorkoutFromPhoto`, che lo mette nell'app (§7). A un allenamento che ha solo distanza
 e tempo, scritto a mano, chiede lo screen. Luca: *«deve anche chiedere "mandami screen o foto dei dati" e analizzarli,
@@ -824,16 +824,16 @@ storia. `docs/DECISIONI.md` 2026-10-04 (8).
 
 > **[05/10]** **Senza nessun allenamento la risposta del modello resta.** «Non ho dati sui tuoi allenamenti» è vero, e
 > non c'è niente più indietro da guardare: il server non la sostituisce, e sotto c'è la riga «Risposta generata senza
-> allenamenti da guardare». Fino al 05/10 la sostituiva con «collega Strava o carica un file .FIT», profilo compreso:
+> allenamenti da guardare». Fino al 05/10 la sostituiva con l'invito a collegare il servizio esterno o a caricare un file .FIT, profilo compreso:
 > a «Cosa sai di me» Luca ha letto solo quello - *«doveva rispondere con i dati che sapeva, ovvero profilo»*. E il blocco
 > RECENT TRAINING vuoto dice al modello di dirlo solo dell'allenamento, e per il resto - chi è, profilo, obiettivi,
 > discipline, schede, check-up - di rispondere dal contesto. `docs/DECISIONI.md` 2026-10-05 (10).
 
-> **[19/10]** **Strava è uscito dall'applicazione**, e il modello non lo propone più. Senza allenamenti il blocco
-> RECENT TRAINING gli dice di suggerire un file `.FIT` dall'orologio o un allenamento registrato qui (era «collega
-> Strava o carica un file .FIT»), e lo strumento dei collegamenti descrive la pagina CONNECTIONS come «i dati di salute
-> del telefono e i caricamenti .FIT» (era «Strava e le altre sincronizzazioni»). Uno screen dell'app di Strava resta
-> uno screen come un altro. `docs/DECISIONI.md` 2026-10-19 (9).
+> **[19/10]** **Il collegamento al servizio esterno è uscito dall'applicazione**, e il modello non lo propone più. Senza
+> allenamenti il blocco RECENT TRAINING gli dice di suggerire un file `.FIT` dall'orologio o un allenamento registrato qui
+> (prima invitava a collegare il servizio o a caricare un file .FIT), e lo strumento dei collegamenti descrive la pagina
+> CONNECTIONS come «i dati di salute del telefono e i caricamenti .FIT» (prima nominava il servizio e le altre
+> sincronizzazioni). Uno screen di un'app di fitness resta uno screen come un altro. `docs/DECISIONI.md` 2026-10-19 (9).
 
 **Il coach della palestra vede la volta prima (03/10).** Per ogni esercizio della scheda, il carico
 più pesante della seduta più recente prima di questa, e la differenza con oggi fatta da Java: «LAST

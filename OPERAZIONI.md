@@ -965,7 +965,7 @@ senza default anche ai chunk compressi, come operazione sul catalogo. Il `lock_t
 lavoro di compressione tiene la tabella, la migrazione fallisce e il rilascio non parte - si rilancia. Niente da fare su
 Railway. **Durante il rilascio** il container vecchio non scrive le colonne nuove: un .FIT importato in quei minuti perde
 la sua dinamica, i grafici no. **Una cosa nuova da sapere**: le serie stimate da uno screenshot si **cancellano** quando
-arriva il .FIT dello stesso allenamento (fino al 19/10 anche Strava) - l'unico `DELETE` su `telemetry_samples` fuori dalla cancellazione di un
+arriva il .FIT dello stesso allenamento (fino al 19/10 anche il servizio esterno collegato) - l'unico `DELETE` su `telemetry_samples` fuori dalla cancellazione di un
 allenamento o di un account, anche su un chunk compresso (supportato da TimescaleDB 2.11). **Dopo il rilascio**, in sola
 lettura:
 
@@ -999,24 +999,21 @@ in un rilascio suo dopo quello in cui il reset ha smesso di svuotarla (`a94aa374
 scriveva era già tolto il 23/10. Nessuna entità la mappava, quindi un rollback del codice oltre questo punto parte lo
 stesso. Niente da fare su Railway.
 
-**V167: Strava esce** (19/10, DECISIONI 2026-10-19 (9)). `DROP TABLE` di `provider_events`, `provider_connections` e
-`strava_subscription`, e `DROP COLUMN activities.merged_external_id` con il suo indice. **In due rilasci, non in uno.** Il
-primo porta il codice senza Strava: le tabelle e la colonna restano, nessuno le legge più. Il secondo porta la sola V167, e
-parte **solo dopo che il primo è `SUCCESS`**. Il motivo: la migrazione gira all'avvio della versione nuova, mentre la vecchia
-serve ancora e legge quelle tabelle e quella colonna (la home, Connessioni, ogni `Activity` caricata da Hibernate) - nello
+**V167: toglie le tabelle del collegamento esterno** (19/10, DECISIONI 2026-10-19 (9)). `DROP TABLE` di `provider_events`,
+`provider_connections` e della tabella dell'iscrizione al webhook, e `DROP COLUMN activities.merged_external_id` con il suo
+indice. **In due rilasci, non in uno.** Il primo porta il codice senza il collegamento: le tabelle e la colonna restano,
+nessuno le legge più. Il secondo porta la sola V167, e parte **solo dopo che il primo è `SUCCESS`**. Il motivo: la
+migrazione gira all'avvio della versione nuova, mentre la vecchia serve ancora e legge quelle tabelle e quella colonna (la
+home, Connessioni, ogni `Activity` caricata da Hibernate) - nello
 stesso rilascio sarebbero 500 per il minuto dell'avvio, e per sempre se l'avvio nuovo fallisse. **La regola, per ogni
 rilascio**: una colonna o una tabella che il codice in produzione legge si toglie nel rilascio dopo quello che smette di
 leggerla. **Non si torna indietro**: i token cancellati non si ricostruiscono, e dopo la V167 un'immagine di prima non parte
 più (Hibernate valida lo schema e non trova la colonna): un rollback del codice oltre questo punto vuol dire ripristinare il
 database. Il `lock_timeout` di 5 secondi vale anche qui: `activities` è la tabella più letta, e se una lettura lunga la tiene
 la migrazione fallisce e il rilascio non parte - si rilancia. Togliere la colonna tocca solo il catalogo, niente riscrittura.
-Restano le attività importate da Strava, con le loro fonti, i giri e i campioni. **Su Railway**: le variabili `STRAVA_*` sono
-già state tolte da Luca il 19/10; restano da togliere a mano `MOBILE_ANDROID_PACKAGE`, `MOBILE_ANDROID_FINGERPRINTS` e
-`MOBILE_APPLE_APP_ID`, che dal primo rilascio nessuno legge più (lasciate, non fanno niente). **Dopo il secondo rilascio**, in
-sola lettura:
-
-      SELECT count(*) FROM information_schema.tables
-       WHERE table_name IN ('provider_events', 'provider_connections', 'strava_subscription');   -- 0
+Le attività importate restavano, con le loro fonti, i giri e i campioni, fino al 13/11 (§9). **Su Railway**: le variabili del
+collegamento sono già state tolte da Luca il 19/10; restano da togliere a mano `MOBILE_ANDROID_PACKAGE`, `MOBILE_ANDROID_FINGERPRINTS` e
+`MOBILE_APPLE_APP_ID`, che dal primo rilascio nessuno legge più (lasciate, non fanno niente).
 
 **V168: le calorie del giorno dal telefono** (20/10, DECISIONI 2026-10-20 (2)). Aggiunge a `health_daily_steps`
 `active_kcal` e `basal_kcal`, `INTEGER` nullable senza default (toccano solo il catalogo), con due `CHECK` (0-20000 e
@@ -1795,7 +1792,7 @@ changes it. Each is a setting or a deletion, done once:
 | S-117 | ~~After the next deploy, read the `Multipart uploads spool to …` line of the start-up log once~~ **read 2026-10-02**: `/dev/shm/hybrx-uploads (tmpfs)`, **61 MB free** - memory, and smaller than the 64 MB request limit of then; the limit is 48 MB since 2026-10-03 (S-241). Read the line again only if the platform or `max-request-size` changes: an ERROR or a WARN there means Railway's `/dev/shm` is not a tmpfs, or too small (§6.3, *Uploads never touch the disk*) | photographs are read in memory and never touch the container's disk |
 | S-094 | Turn on **Dependabot alerts** in the GitHub repository (Settings → Code security) | Dependabot proposes new versions; between one pull request and the next (where Dependency-Check and Trivy read them since 2026-11-13), only the alerts say that a version already in production has an advisory |
 | S-030 | Create a release keystore and load it into the **GitHub repository secrets** (names only: `HYBRX_KEYSTORE_BASE64`, `HYBRX_KEYSTORE_PASSWORD`, `HYBRX_KEY_ALIAS`, `HYBRX_KEY_PASSWORD`), keep a copy wherever the other secrets live, then run the `mobile` workflow by hand **from `main`**. The pilot link becomes `…/releases/download/android-pilot/myono-pilot.apk`; tell the pilot athletes to **uninstall the debug pilot first** (different signature, Android refuses to install over it). Until the secrets exist the publishing job stops and no pilot is published (§9bis) | the athletes' phones stop running a debuggable build whose session can be read over ADB |
-| — | **TestFlight (19/10):** on developer.apple.com and App Store Connect, the App ID `app.hybrx.mobile` with HealthKit only (no Associated Domains since 19/10: they served the Strava return), an Apple Distribution certificate, an App Store profile made after HealthKit, the app record and an App Store Connect key with the **App Manager** role; then the repository **variable** `HYBRX_IOS_TEAM_ID` and the **secrets** (names only) `HYBRX_IOS_CERT_P12_BASE64`, `HYBRX_IOS_CERT_PASSWORD`, `HYBRX_IOS_PROFILE_BASE64`, `HYBRX_ASC_KEY_ID`, `HYBRX_ASC_ISSUER_ID`, `HYBRX_ASC_KEY_P8_BASE64`, and run the `mobile` workflow from `main` with **testflight** ticked. Step by step in `docs/prodotto/APP-MOBILE.md`, «TestFlight». The certificate and the profile expire after a year | the iPhone app reaches testers signed, with Apple Health, without anybody owning a recent Mac |
+| — | **TestFlight (19/10):** on developer.apple.com and App Store Connect, the App ID `app.hybrx.mobile` with HealthKit only (no Associated Domains since 19/10: they served the return from the external connection, DECISIONI 2026-10-19 (9)), an Apple Distribution certificate, an App Store profile made after HealthKit, the app record and an App Store Connect key with the **App Manager** role; then the repository **variable** `HYBRX_IOS_TEAM_ID` and the **secrets** (names only) `HYBRX_IOS_CERT_P12_BASE64`, `HYBRX_IOS_CERT_PASSWORD`, `HYBRX_IOS_PROFILE_BASE64`, `HYBRX_ASC_KEY_ID`, `HYBRX_ASC_ISSUER_ID`, `HYBRX_ASC_KEY_P8_BASE64`, and run the `mobile` workflow from `main` with **testflight** ticked. Step by step in `docs/prodotto/APP-MOBILE.md`, «TestFlight». The certificate and the profile expire after a year | the iPhone app reaches testers signed, with Apple Health, without anybody owning a recent Mac |
 
 ### 6.4 Port and health check
 
@@ -2419,7 +2416,7 @@ Nothing to configure. Two things worth knowing when reading the data:
   phone's «Corsa», and the next sync either does not send it again or folds it into the trail.
 - **Except one phone, which is many apps** (since 2026-09-25). Two sessions from the same
   `HEALTH_CONNECT` or `HEALTHKIT` are one workout when they also overlap for 80% of the shorter one —
-  Garmin Connect and the Strava app writing the same run. The second gets no `activity_sources` row
+  Garmin Connect and another fitness app writing the same run. The second gets no `activity_sources` row
   (one per provider per workout, V89) and only fills gaps; it is logged as `Folded a second
   HEALTH_CONNECT recording into activity <id> for user <id>: one phone, two apps`, once, and then
   silently at every sync that brings nothing new. No migration, nothing to configure.
@@ -2434,8 +2431,8 @@ ones. An athlete who sees a week overstated has to delete the extra activity fro
 needs a read of the production database that the session writing this could not make (the Railway
 agent was out of calls, and the credentials do not go through a chat). The query below is read-only,
 returns one number per athlete and nothing else - no id, no date, no figure - and was checked on a
-test database: the second app's copy counts, two real runs on one day do not, a Strava activity does
-not.
+test database: the second app's copy counts, two real runs on one day do not, an activity imported from another
+service does not.
 
 ```sql
 BEGIN TRANSACTION READ ONLY;
@@ -2474,7 +2471,7 @@ to run**:
    `ActivityRemovedEvent`: the planned session it ticked off would stay `DONE`, and the dashboard
    cache would keep counting it. `ActivityService.delete` does both, and the gym session behind it.
 2. **Delete the duplicate, not the original**: the row the query returns (`b`, the later of two
-   phone rows, or the phone row beside a Strava one). What it alone knew - the power from the
+   phone rows, or the phone row beside one from another source). What it alone knew - the power from the
    second app - comes back by itself at the next sync, as long as the session is still inside the
    phone's thirty days: it is no longer "already seen", and the new rule folds it into the original.
 3. With a handful of athletes, the simplest path is telling them which days to delete from their
@@ -2531,13 +2528,21 @@ both in §12.
 
 ---
 
-## 9. Strava
+## 9. Gli allenamenti importati dal servizio esterno
 
-**Gone since 2026-10-19** (DECISIONI 2026-10-19 (9)): no connection, no sync, no webhook, no variables.
-Migration V167 drops `provider_connections`, `provider_events`, `strava_subscription` and
-`activities.merged_external_id`, in the release after the one that stopped reading them (§6, the V167 note). What stays is the history: the workouts imported before keep
-`source = 'STRAVA'`, their `activity_sources`, laps and per-second samples, and the «Strava» badge.
-The Strava API application can be deleted on strava.com; it was already inactive (scan S-240).
+Il collegamento è uscito il 19/10 (DECISIONI 2026-10-19 (9); le sue tabelle le toglie V167, §6). **Dal 13/11 la versione
+cancella all'avvio gli allenamenti importati da quel servizio**, con le loro fonti, i giri e i grafici
+(DECISIONI 2026-11-13 (26)): uno che anche un'altra fonte aveva visto resta, ricostruito da quella. **Non si torna
+indietro**: prima del deploy si fa una copia del database (§4), l'unica strada per riavere quegli allenamenti. Lo fa
+`StravaHistorySweep`, una classe di passaggio, prima che la versione riceva traffico; un atleta che non riesce non ferma
+l'avvio, si scrive nel log e si riprova al prossimo. **Nel log di Railway**, a ogni avvio, una riga sola: al primo
+
+      Strava history sweep: <n> athlete(s), <m> observation(s) removed, <k> failed
+
+e quando non resta niente `Strava history sweep: nothing left`. **Letto «nothing left», la classe si toglie** con il rilascio
+successivo (`docs/lavoro/DA-FARE.md` §93). Un `failed` diverso da zero si guarda nelle righe `WARN` sopra, che dicono
+l'atleta e l'errore; il prossimo avvio riprova. Niente da fare su Railway. L'applicazione registrata sul sito del servizio si
+può cancellare; era già inattiva (scan S-240).
 
 ---
 

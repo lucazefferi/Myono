@@ -67,8 +67,8 @@ appears only when the bridge has that method and hides itself if the screen cann
 written instructions underneath are always the floor. It exists because *"lo user medio non sa
 collegare Health a Health Connect"* — and the spelled-out route is four screens deep.
 
-The card was laid out like the Strava card that sat below it until 2026-10-19, when Strava left the
-application: both answered the same question — is this source alive? Heading inside an
+The card was laid out like the card of the external workout service that sat below it until 2026-10-19, when that
+connection left the application: both answered the same question — is this source alive? Heading inside an
 `explain` disclosure with the `?`, the state as a chip beside it (green when the last reading is
 from the athlete's own today, amber when older, unlit when there has never been one, decided with
 `AthleteTimeFormat.isOn` rather than by comparing formatted dates, because between midnight and
@@ -232,8 +232,8 @@ At [developer.apple.com](https://developer.apple.com/account) and App Store Conn
 
 1. **The Team ID**: *Membership details*, ten characters.
 2. **The App ID**: *Certificates, Identifiers & Profiles* → *Identifiers* → **+** → *App IDs* →
-   *App*, explicit Bundle ID `app.hybrx.mobile`, the **HealthKit** capability only. (Associated Domains served the Strava
-   return until 2026-10-19: not needed, and a profile with it still signs.)
+   *App*, explicit Bundle ID `app.hybrx.mobile`, the **HealthKit** capability only. (Associated Domains served the return
+   from the external connection until 2026-10-19: not needed, and a profile with it still signs.)
 3. **The distribution certificate.** The request (CSR) is made on any Mac, however old: *Keychain
    Access* → *Certificate Assistant* → *Request a Certificate From a Certificate Authority*, saved to
    disk. Or with `openssl`:
@@ -287,8 +287,8 @@ ground (`configureAndroidIcon`). Before 22/10 Android still had Capacitor's icon
 ## No deep links
 
 Until 2026-10-19 the app had verified links (Android App Links, iOS Associated Domains) and the
-`hybrx://` scheme, with `@capacitor/app` and `@capacitor/browser`: they carried the Strava
-authorization back into the app. Strava left the application (`docs/DECISIONI.md`, 2026-10-19 (9)),
+`hybrx://` scheme, with `@capacitor/app` and `@capacitor/browser`: they carried the external workout
+service's authorization back into the app. That connection left the application (`docs/DECISIONI.md`, 2026-10-19 (9)),
 and they went with it, together with `native-oauth.js` and the server's `/.well-known/assetlinks.json`
 and `/apple-app-site-association`. The only plugin the app carries is `@myono/health`; a new deep link
 needs its own decision.
@@ -518,7 +518,7 @@ again - see the consent paragraph above.
    was imported" (the tables went with taglio 9).
 
 6. **One phone is many apps, and one run written by two of them is one workout** (since
-   2026-09-25). Health Connect and HealthKit are shared stores: Garmin Connect and the Strava app can
+   2026-09-25). Health Connect and HealthKit are shared stores: Garmin Connect and another fitness app can
    both write the same run, and the reader hands over both, under the same provider. Asked as
    *«Va a prenderli tutti? Quindi poi duplica gli allenamenti?»* - it did: a source was never its own
    duplicate, which is right for two different services and wrong here. For these two providers only, two sessions

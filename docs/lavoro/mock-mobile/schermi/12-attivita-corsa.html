@@ -1,9 +1,9 @@
-<!-- Una corsa arrivata da Strava, dopo 9e5b2c4: il nome che le ha dato l'atleta, e sotto i numeri
+<!-- Una corsa arrivata da un file .FIT: il nome che le ha dato l'atleta, e sotto i numeri
      grandi - la distanza per prima, poi durata, passo e battito. Il tempo effettivo è una riga, con il
      tempo a destra, che apre il foglio (12b); «Elimina attività» sta nel ⋯. Poi, nell'ordine di
      activity/detail.html:
      - I GRAFICI, una carta con quattro .chart-box: battito, passo, cadenza, quota (la potenza solo se
-       c'è un misuratore; un grafico senza valori lo toglie lo script). Arrivano dal .FIT o da Strava;
+       c'è un misuratore; un grafico senza valori lo toglie lo script). Arrivano dal .FIT;
        quando mancano, al loro posto una riga dice perché (12c). Sono SVG fermi, ma non disegnati a
        mano: sono la geometria che il Chart.js vero (vendor/chart.min.js, con la configurazione di
        app.js, in una carta larga 320) ha dato a una serie verosimile - 50:00 a un campione ogni 10
@@ -14,14 +14,13 @@
        5:30-7:30 per una linea fra 6:02 e 6:39. Una sosta sarebbe un buco nella linea, non un
        picco; questa corsa non ne ha, perché i lap (tempo trascorso) sommano 50:00 come la durata.
        Il valore di un punto compare solo al tocco, uno alla volta: qui nessuno è aperto.
-     - LA CARTA «LAP» c'è solo quando l'orologio ha segnato dei lap - dal .FIT, da Strava o dal
-       telefono (Apple Salute, Health Connect) - con i decimi solo se la fonte li ha (Strava no). Un
+     - LA CARTA «LAP» c'è solo quando l'orologio ha segnato dei lap - dal .FIT o dal
+       telefono (Apple Salute, Health Connect) - con i decimi solo se la fonte li ha. Un
        lap senza distanza scrive «—» in Distanza e in Passo medio. È l'eccezione voluta alla regola 6:
        è la tabella di Garmin che Luca ha messo accanto alla richiesta (25/09), e non va fatta a
        righe.
      - LE ZONE, dalle stesse serie: le soglie vengono dalla FC massima (qui 187, stimata dall'età) al
-       50/60/70/80/90%, e la percentuale è il tempo passato in ognuna. La FC media 151 è in zona 4.
-     «Vedi su Strava» resta in fondo. -->
+       50/60/70/80/90%, e la percentuale è il tempo passato in ognuna. La FC media 151 è in zona 4. -->
 
 <style>
 .mm-s12-hero { padding: 18px 0 0; }
@@ -62,7 +61,7 @@
 <a class="mm-back" href="#">{{i:chev-left}}Allenamenti</a>
 <header class="mm-head" style="padding-top:4px"><div class="mm-head-text"><p class="mm-eyebrow">Corsa · gio 24 settembre, 09:10</p><h1 class="mm-h1">Corsa facile</h1></div>
 <div class="mm-actions"><span class="mm-round">{{i:share}}</span><span class="mm-round is-quiet">{{i:more}}</span></div></header>
-<div class="mm-facts"><span class="mm-chip"><span class="mm-dot" style="color:var(--sport-running)"></span>Corsa</span><span class="mm-chip">Da Strava</span></div>
+<div class="mm-facts"><span class="mm-chip"><span class="mm-dot" style="color:var(--sport-running)"></span>Corsa</span><span class="mm-chip">File .FIT</span></div>
 
 <section class="mm-sec"><div class="card mm-s12-hero">
   <div class="mm-s12-main"><p class="mm-caps">Distanza</p><p class="mm-big" style="margin:6px 0 0">8,0<small>km</small></p></div>
@@ -120,8 +119,5 @@
   </ul>
 </div></section>
 
-<section class="mm-sec"><div class="card mm-list">
-  <a class="mm-row is-tight" href="#"><span class="mm-ico is-plain">{{i:globe}}</span><div class="mm-txt"><p class="mm-t">Vedi su Strava</p><p class="mm-s">Powered by Strava</p></div><span class="mm-chev">{{i:chev-right}}</span></a>
-</div></section>
 {{bar}}
 </div>

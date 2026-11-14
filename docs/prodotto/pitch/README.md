@@ -29,7 +29,7 @@ Lo script cerca ogni `<img data-shot="nome">` del deck, ridimensiona `nome.png` 
 
 Segnato in giallo dentro il deck:
 
-- **slide 13** — le fonti da citare in calce ai numeri di mercato (ISTAT, Strava, federazioni);
+- **slide 13** — le fonti da citare in calce ai numeri di mercato (ISTAT, rapporti delle app di fitness, federazioni);
 - **slide 19** — patti parasociali, vesting e milestone, da chiudere prima della beta pubblica;
 - **slide 20** — l'importo del round;
 - **slide 01 e 20** — data, versione e contatti.

@@ -1,15 +1,15 @@
-<!-- La stessa corsa della 12 (24/09, 8,0 km, 50:00, 6:15), importata da Strava prima di 9e5b2c4 e
-     aperta adesso per la prima volta: la pagina chiede le serie a Strava (StravaCharts) e intanto lo
-     dice. Fino a «Tempo effettivo» è uguale alla 12; poi, al posto della carta dei grafici, una carta
-     con la frase intera, che va a capo: niente pastiglia «In arrivo», niente bottone, perché non c'è
-     niente da premere - si riapre la pagina.
-     - L'altro stato di Strava ha la stessa carta con «Strava non ha i valori secondo per secondo di
-       questa attività.» (activity.detail.strava.none).
-     - Il telefono, un'attività scritta a mano e un .FIT più vecchio di tredici mesi hanno invece la
+<!-- Uno stato che non c'è più: il collegamento al servizio esterno è uscito il 19/10 (DECISIONI 2026-10-19 (9)), e
+     con lui i grafici che arrivavano da lì; dal 13/11 anche gli allenamenti importati da lì sono cancellati. Era la
+     stessa corsa della 12 (24/09, 8,0 km, 50:00, 6:15), importata prima dei grafici e aperta per la prima volta: la
+     pagina chiedeva le serie al servizio e intanto lo diceva. Fino a «Tempo effettivo» era uguale alla 12; poi, al
+     posto della carta dei grafici, una carta con la frase intera, che va a capo: niente pastiglia «In arrivo», niente
+     bottone, perché non c'era niente da premere - si riapriva la pagina.
+     - L'altro stato aveva la stessa carta, con la frase che il servizio non aveva i valori secondo per secondo.
+     - Il telefono, un'attività scritta a mano e un .FIT più vecchio di tredici mesi avevano invece la
        frase della 13 (activity.detail.noTelemetry).
-     - Niente lap: per un'importazione vecchia si chiedono a Strava a questa visita (askForLaps) e
-       compaiono alla prossima, senza che la pagina lo dica. Con un'importazione nuova i lap ci sono
-       già mentre i grafici arrivano.
+     - Niente lap: per un'importazione vecchia si chiedevano al servizio a questa visita e
+       comparivano alla prossima, senza che la pagina lo dicesse. Con un'importazione nuova i lap c'erano
+       già mentre i grafici arrivavano.
      - Niente zone: si contano dalle serie, e senza serie non ci sono. -->
 <style>
 .mm-s12c-hero { padding: 18px 0 0; }
@@ -30,7 +30,7 @@
 <a class="mm-back" href="#">{{i:chev-left}}Allenamenti</a>
 <header class="mm-head" style="padding-top:4px"><div class="mm-head-text"><p class="mm-eyebrow">Corsa · gio 24 settembre, 09:10</p><h1 class="mm-h1">Corsa facile</h1></div>
 <div class="mm-actions"><span class="mm-round">{{i:share}}</span><span class="mm-round is-quiet">{{i:more}}</span></div></header>
-<div class="mm-facts"><span class="mm-chip"><span class="mm-dot" style="color:var(--sport-running)"></span>Corsa</span><span class="mm-chip">Da Strava</span></div>
+<div class="mm-facts"><span class="mm-chip"><span class="mm-dot" style="color:var(--sport-running)"></span>Corsa</span><span class="mm-chip">Importata</span></div>
 
 <section class="mm-sec"><div class="card mm-s12c-hero">
   <div class="mm-s12c-main"><p class="mm-caps">Distanza</p><p class="mm-big" style="margin:6px 0 0">8,0<small>km</small></p></div>
@@ -46,11 +46,8 @@
 </div></section>
 
 <section class="mm-sec"><div class="mm-sec-h"><h2>Grafici</h2></div>
-<div class="card mm-note mm-s12c-why"><span class="mm-ico is-plain"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 19h18"/><path d="m4 15 4-5 4 3 4-7 4 5"/></svg></span><p>I grafici stanno arrivando da Strava: riapri la pagina fra un minuto.</p></div>
+<div class="card mm-note mm-s12c-why"><span class="mm-ico is-plain"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 19h18"/><path d="m4 15 4-5 4 3 4-7 4 5"/></svg></span><p>I grafici stanno arrivando: riapri la pagina fra un minuto.</p></div>
 </section>
 
-<section class="mm-sec"><div class="card mm-list">
-  <a class="mm-row is-tight" href="#"><span class="mm-ico is-plain">{{i:globe}}</span><div class="mm-txt"><p class="mm-t">Vedi su Strava</p><p class="mm-s">Powered by Strava</p></div><span class="mm-chev">{{i:chev-right}}</span></a>
-</div></section>
 {{bar}}
 </div>
