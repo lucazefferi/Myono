@@ -548,6 +548,8 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-11-13 (25) — Via gli orari: un giorno è sì o no, lo dicono i giorni «no» del piano e un tocco in «Riorganizza» per quella settimana; «Stile di vita e orari» non c'è più
 - 2026-11-13 (26) — «Scegli i giorni in cui puoi allenarti»: il modulo del piano chiede i giorni sì, e i riposi sono quelli tolti
 - 2026-11-14 (4) — «Registra un allenamento» anche per ieri o fino a tre giorni fa: oggi è adesso, un giorno passato mezzogiorno, e la conferma dice la seduta segnata fatta
+- 2026-11-14 (5) — «Palestra libera»: una seduta di palestra senza scheda, scritta mentre la si fa, che chiude la palestra in programma oggi
+- 2026-11-14 (6) — «Salva come scheda» a «Termina»: una seduta libera o una scheda cambiata diventa una scheda nuova, o aggiorna quella di partenza
 
 ### Nutrizione, peso, check-up e salute
 
@@ -48729,6 +48731,10 @@ sola icona e le pastiglie di scelta, che non sono pieni. Bento non cambia.
 Prove: `GalassiaTest.theFillsAreGlass` (alla cascata, per ogni pieno: il colore del vetro, il fondo, l'alone solo suo,
 l'inchiostro; lo spento; Bento pieno) e `theCalorieRingGlows` (il gradiente, l'alone, Bento pieno), viste rosse senza il blocco.
 
+**Lo stesso giorno, con la «Palestra libera»** (2026-11-14 (5)): il «+» pieno delle schede e del tracker (`button.plan-new`,
+«Aggiungi un esercizio» e «Aggiungi esercizio») era rimasto rosa pieno; ora è nella lista del vetro, nell'accento, e
+`theFillsAreGlass` lo chiede (vista rossa senza la riga).
+
 ## 2026-11-13 (27) — Strava se ne va del tutto: gli allenamenti importati si cancellano, e il nome resta solo nella storia
 
 Il 19/10 (2026-10-19 (9)) Strava era uscito dall'applicazione, ma la sua storia era rimasta di proposito: gli allenamenti
@@ -48976,3 +48982,100 @@ Prove: `ManualActivityTest` (ieri a mezzogiorno, oggi adesso, i limiti, la sedut
 (il giorno torna com'era scelto, la conferma sulla home e sullo storico, il flash che si serializza) e
 `AWorkoutWrittenForYesterdayClosesYesterdayIT` (sul database vero: l'allenamento ieri a mezzogiorno, la seduta di ieri chiusa e
 quella di oggi no, la conferma che la nomina), tutte viste rosse togliendo la correzione.
+## 2026-11-14 (5) — «Palestra libera»: una seduta di palestra senza scheda, scritta mentre la si fa, che chiude la palestra in programma oggi
+
+Un tester, il 14/11: *«ogni tanto mi alleno con il coach, sarebbe bello avere la possibilità di scrivere l'allenamento mentre lo
+faccio, come quando scrivi le rep mentre esegui la scheda ma senza la scheda già impostata»*. Fino a qui il tracker partiva solo
+da una scheda: per scrivere un allenamento col coach bisognava prima inventarsi una scheda, eseguirla, e poi toglierla. Luca:
+*«Aggiungo la modalità per eseguire una scheda veloce»*, con il mock m1/m2 approvato in Galassia e in Bento.
+
+**Ora.**
+- **In «Scegli la scheda», nella palestra**, la prima carta è «Palestra libera» (*Senza scheda · a esercizi*, *Alla fine la tieni
+  come scheda, se vuoi*, il ▶ verde), sopra «Nuova scheda di palestra», anche senza schede. È la carta dell'attività libera, ma
+  è il bottone di un modulo come «Altro sport»: una seduta nuova si scrive con un invio (`POST /allenamento/palestra-libera`,
+  `WorkoutSessionController.startFree`).
+- **Il tracker si apre vuoto**, con il titolo «Palestra libera» e «Aggiungi un esercizio» che c'era già: la carta nuova si
+  nomina dal catalogo o a mano e le serie si scrivono come in una scheda. La frase sotto dice cosa succede alla fine; non ci sono
+  «Memorizza per prossime sedute» (non c'è una scheda dove tenere) né il segno «Aggiunto» (lo sarebbero tutti).
+- **Le regole di «Esegui» valgono uguali**: un allenamento aperto per volta (il rifiuto torna alla palestra di «Scegli la
+  scheda», che dice quale è aperto), la spazzata delle due ore, «Termina», lo storico, il riepilogo del coach.
+
+**Nel modello: una seduta con `plan_id` nullo, e nessuna migrazione.** La colonna era già nullabile (una scheda cancellata lascia
+le sue sedute così, `ON DELETE SET NULL`, e la corsa dal vivo nasce così). «Libera» non è una colonna: è una seduta di palestra
+senza scheda (`WorkoutSessionView.free`). Una seduta aperta la cui scheda viene cancellata a metà diventa libera anche lei, e a
+«Termina» le si chiede se tenerla: è giusto, la sua scheda non c'è più. Il nome della seduta è scritto nella lingua
+dell'atleta (`session.free.name`). Le letture che chiedono la scheda della seduta (gambe pesanti, «Come si esegue», la
+sostituzione dell'ultima volta, il trend di un blocco) controllavano già il nullo.
+
+**La seduta in programma oggi** la chiude l'allenamento finito, come chiude ogni allenamento di palestra: per giorno e
+disciplina (`PlannedSessionService.onWorkoutRecorded`), che sia una scheda, una palestra libera o l'orologio. Scelto così
+perché è la regola che c'è già per tutto il resto, e una palestra in programma con la sua scheda fatta col coach senza
+quella scheda è comunque la palestra di quel giorno. Non si lega alla scheda in programma e non la propone: chi vuole la
+scheda di oggi preme la sua carta.
+
+Prove: `TheStartPageTest.theFreeGymComesFirst`, `TheWorkoutEndsWithTheKeepSheetTest.startingAFreeGym` e
+`aFreeTrackerSaysWhatHappensAtTheEnd`, `AWorkoutIsKeptAsAScheduleTest.aFreeGymStartsEmpty`, e su PostgreSQL
+`AFreeGymBecomesItsScheduleIT` (anche la palestra di oggi chiusa); viste rosse togliendo la carta, la riga «Memorizza» e il
+segno nascosti. E in Galassia «Aggiungi un esercizio» è vetro come gli altri pieni (2026-11-14 (1)).
+
+## 2026-11-14 (6) — «Salva come scheda» a «Termina»: una seduta libera o una scheda cambiata diventa una scheda nuova, o aggiorna quella di partenza
+
+Lo stesso tester: *«così facendo ogni volta dovrei eliminare quella scheda per crearne una nuova»*. Luca: *«metto una funzione
+per salvare la scheda con un nome diverso in modo che l'originale rimanga e ne crei una copia con gli esercizi che hai
+aggiunto»*, con il mock m3 approvato (le due varianti, Galassia e Bento).
+
+**Ora, a «Termina allenamento»**, il foglio «Fine allenamento» (le classi del foglio della casa), solo per due sedute:
+- **una «Palestra libera»** con almeno un esercizio da tenere: *«Vuoi tenerla come scheda?»*, gli esercizi e le serie, il nome
+  («Panca piana + Crunch», proposto), **«Salva come scheda»** e **«No, solo oggi»**;
+- **una seduta di una scheda in cui oggi si è aggiunto un esercizio, fatto, o se n'è fatto uno al posto di uno della scheda**:
+  *«Hai cambiato «Giorno 1»»*, cosa è cambiato, il nome della scheda nuova («Giorno 1 + Crunch»), **«Salva come scheda
+  nuova»**, **«Aggiorna «Giorno 1»»** e **«Solo per oggi»**. Non contano l'alternativa più leggera delle gambe pesanti (la voce
+  stessa la propone, per un giorno) né una sostituzione a cui sopra la carta si è già risposto «Solo oggi».
+- **Una scheda non cambiata**: «Termina» come prima, con la sua conferma.
+
+**Cosa scrive ogni comando.**
+- **Salva come scheda (nuova)**: una scheda di palestra dell'atleta, in «Le tue schede», con gli esercizi di oggi (non quelli
+  tolti per oggi, non la carta «Nuovo esercizio» lasciata vuota) e per ognuno le serie spuntate, o tutte quelle scritte se non
+  se n'è spuntata nessuna (col coach accanto si scrive e non sempre si spunta): ripetizioni, carichi e recuperi fatti
+  (`TrainingPlanService.createFromWorkout`, con il nome standard del catalogo come ogni esercizio nuovo). Il nome è quello del
+  campo (`TextLimits.PLAN_NAME`, come i nomi di scheda), vuoto vale quello proposto. **Una seduta libera ne diventa la prima**
+  (`WorkoutSessionService.becomesThePlan`): il suo nome, e ogni riga collegata alla sua voce, così «Scegli la scheda» dice
+  «Ultima volta oggi» e a «Termina» la progressione prepara già il prossimo aumento. È l'unico modo in cui `plan_id` e
+  `plan_name` di una seduta cambiano (`WorkoutSession.becomesASessionOf`: da niente a una scheda, una volta, finché è aperta),
+  e per questo le due colonne non sono più `updatable = false`. Le serie di una seduta libera sono tutte «aggiunte in seduta»
+  e nessuna è segnata da tenere, quindi la riscrittura di «Termina» non le aggiunge una seconda volta alla scheda appena nata.
+  Una scheda cambiata salvata come nuova resta com'era (*«l'originale rimanga»*), tranne i carichi che «Termina» le fa
+  imparare da sempre e quello che l'atleta aveva spuntato con «Memorizza» sopra una carta.
+- **Aggiorna**: nessuna strada nuova. Le due che c'erano: ogni esercizio aggiunto e fatto prende «Memorizza per prossime
+  sedute», e «Termina» lo mette nella scheda (`keepAddedExercises`, solo fatto: per questo un esercizio aggiunto e non fatto
+  non fa dire «Hai cambiato»); ogni esercizio fatto al posto di uno della scheda va come «per sempre nella scheda» della
+  sostituzione dell'ultima volta (`TrainingPlanService.replaceForGood`, poi `keptInThePlan`), e a «Termina» i suoi chili vanno
+  sulla voce. `keptInThePlan` ora vale per ogni riga sostituita di una seduta aperta, anche conclusa: a «Termina» le carte
+  sono quasi sempre tutte spuntate, e la strada di prima la cercava solo fra quelle aperte.
+- **Solo per oggi / No, solo oggi**: «Termina», e basta.
+
+**Senza script, e chi decide.** Il foglio lo decide il server con la seduta di adesso, non la pagina: «Termina» è sempre lo
+stesso modulo, e su una seduta che ha il foglio non chiude ma porta a `/sessions/{id}?fine#session-keep` (un rimando, o
+`HX-Redirect` a htmx), dove il foglio arriva aperto, come gli altri fogli `?...`, con la X che torna alla seduta. Con lo script
+lo apre `app.js` e toglie `?fine`. I tre comandi mandano la scelta (`keep`) con htmx, come «Termina», così la pagina che arriva
+chiede il riepilogo del coach da sé. Un bottone che aprisse il foglio dalla pagina sarebbe stato sbagliato: un esercizio
+sostituito per oggi cambia una carta sola, e il foglio disegnato prima direbbe la cosa di prima. Per la stessa ragione la
+conferma di «Termina» (*«Sei sicuro…?»*) c'è solo quando non c'è il foglio, che è già la domanda, e viaggia fuori banda con
+ogni carta scambiata (`finishForm(oob)`, come il contatore delle serie).
+
+**Al tetto delle schede** (50) non si scrive niente, la seduta resta aperta, e la frase lo dice in cima al tracker.
+
+**Scostamento dal mock, detto**: nel mock il foglio si apre sopra il tracker che corre; qui con lo script è lo stesso, senza
+script è un passo dopo «Termina» (la pagina con il foglio aperto sotto la testata).
+
+**Deliberatamente non fatto.** Le serie aggiunte con «+ Aggiungi serie» a un esercizio della scheda non fanno dire «Hai
+cambiato» e «Aggiorna» non le tiene: le governa la loro riga «Memorizza», come prima. Una seduta chiusa dalla spazzata delle due
+ore non chiede niente (non c'è nessuno a cui chiedere): si chiude come «Solo per oggi».
+
+Prove: `TheWorkoutEndsWithTheKeepSheetTest` (il foglio aperto da `?fine` nelle due varianti, «Termina» che porta lì con e senza
+script, le tre scelte, il tetto, la conferma solo senza foglio), `AWorkoutIsKeptAsAScheduleTest` (quando c'è il foglio e quando
+no, le serie tenute, «Aggiorna» per le due strade anche su una riga conclusa, la seduta libera che diventa la scheda senza serie
+doppie, la scheda nuova con le serie di oggi e il tetto), `TheTrackerHeadTest.thePassengerRidesWithTheCard` (tre passeggeri),
+e su PostgreSQL `AFreeGymBecomesItsScheduleIT`, vista rossa con `plan_id` di nuovo `updatable = false`: Hibernate non scriveva
+l'adozione, senza un errore. Le altre viste rosse togliendo la correzione che provano (la richiesta del foglio, le gambe pesanti, la riga
+conclusa, le serie doppie, la conferma, il passeggero, «Memorizza»).

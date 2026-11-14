@@ -427,7 +427,8 @@ porta la classe; quello che scriveresti tu sarebbe un terzo di quel comportament
   il frammento lo decide da `manualBack`, che la home ora dice come lo storico) e
   `/plans/{id}` (dal 05/10 `?sostituisci=id`, il foglio «Sostituisci», che con lo script arriva invece in
   `#trend-slot` come il trend; il foglio della scheda con `?modifica` non c'e' piu': la scheda si modifica
-  dove si legge); i
+  dove si legge); `/sessions/{id}?fine` (dal 14/11 il foglio «Fine allenamento», dove porta «Termina» di una seduta che puo'
+  diventare una scheda: anche con lo script, perche' il suo contenuto lo decide il server con la seduta di adesso); i
   fogli di `/weight` (`?pesa`, `?promemoria`), di `/diet` (`?pasto`, `?correggi=id`, `?obiettivi`,
   `?settimana`, `?scheda`) e il foglio del pasto sulla home (`/dashboard?pasto`) dal taglio 6 - dal 27/09 `?pasto` sulla home apre la piega del pasto nel monitor, non un foglio; e dal 27/09, con il monitor intero sulla home, anche `/dashboard?obiettivi`, `?settimana`, `?correggi=id`; il foglio
   del check-up (`/check-up?compila`: sulla home la X resta il bottone) e i due fogli delle note

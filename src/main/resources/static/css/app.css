@@ -10304,6 +10304,9 @@ body.is-dragging-session * {
   white-space: nowrap;
 }
 .session-actions-head .session-actions-delete { flex: 0 0 auto; }
+/* Il foglio «Fine allenamento» (14/11, mock m3): due o tre comandi a tutta larghezza uno sotto l'altro, il pieno in cima. */
+.session-keep-foot { display: grid; gap: 8px; }
+.session-keep-foot .btn { width: 100%; margin: 0; }
 .session-actions-head .session-actions-delete .btn {
   padding-inline: 16px;
   font-size: 12px;
@@ -20264,13 +20267,15 @@ a.workout-load { display: flex; align-items: center; justify-content: center; ga
    Luca, sulla carta Alimentazione: «Adatta anche i bottoni pieni allo stile galassia, fai un effetto vetro col colore
    corrispondente con alone solo del colore corrispondente», poi sul mock «Vetro sì tutti i bottoni, anche i quadratini».
    Ogni pieno - i bottoni nell'accento, il rosso delle conferme, i quadratini delle righe di comando, «Registra un pasto» e
-   la sua piega, «Come sto andando oggi?» - diventa vetro scuro tinto del suo colore (`--vetro`): un riflesso in alto, il
+   la sua piega, «Come sto andando oggi?», e dal 14/11 il «+» pieno delle schede e del tracker («Aggiungi un esercizio»,
+   button.plan-new, che era rimasto rosa pieno) - diventa vetro scuro tinto del suo colore (`--vetro`): un riflesso in alto, il
    colore che entra dall'angolo in alto a sinistra, il bordo che sfuma nel colore, e fuori l'alone di quel colore solo.
    L'inchiostro torna chiaro: lo scuro sul pieno non si leggerebbe sul vetro. Lo spento resta spento (`:not(:disabled)`):
    un vetro acceso su un bottone che non si preme direbbe il contrario di «Spento non sembra premibile». Fermo: nessuna
    di queste cose si ridisegna a ogni fotogramma. */
 :root[data-style="galassia"] .btn-primary:not(:disabled),
 :root[data-style="galassia"] .btn-danger:not(:disabled),
+:root[data-style="galassia"] button.plan-new:not(:disabled),
 :root[data-style="galassia"] .next-commands .manual-entry-plus,
 :root[data-style="galassia"] .nutrition-actions > .meal-log,
 :root[data-style="galassia"] .nutrition-actions > .nutrition-ask,

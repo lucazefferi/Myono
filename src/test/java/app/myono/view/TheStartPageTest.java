@@ -92,6 +92,31 @@ class TheStartPageTest {
         assertThat(List.of(nuova, tue, spinta, sue, test)).as("in quest'ordine").isSorted().doesNotContain(-1);
     }
 
+    /**
+     * «Palestra libera» (14/11, mock m1 approvato da Luca; un tester: <i>«sarebbe bello avere la possibilità di scrivere
+     * l'allenamento mentre lo faccio [...] ma senza la scheda già impostata»</i>): la carta dell'attività libera nella palestra,
+     * sopra «Nuova scheda», anche quando di schede non ce n'è. Un invio e non un collegamento: una seduta nuova si scrive.
+     */
+    @Test
+    @DisplayName("la palestra ha «Palestra libera» per prima, con il ▶, che apre una seduta senza scheda; le altre discipline no")
+    void theFreeGymComesFirst() {
+        String page = page(StartChoice.of(List.of(gym("Spinta")), Map.of(), NOW, null, null), null, Map.of());
+        String gym = TemplatePages.element(page, "data-start-panel=\"STRENGTH\"");
+
+        String free = TemplatePages.element(gym, "class=\"start-free-gym\"");
+        assertThat(free).startsWith("<form").contains("method=\"post\"").contains("action=\"/allenamento/palestra-libera\"")
+                .contains("<button class=\"plan-create-choice-card start-card\" type=\"submit\"")
+                .contains(">Palestra libera<").contains("Senza scheda · a esercizi")
+                .contains("Alla fine la tieni come scheda, se vuoi").contains("class=\"start-play\"");
+        assertThat(gym.indexOf("class=\"start-free-gym\"")).as("sopra «Nuova scheda»")
+                .isLessThan(gym.indexOf("href=\"/plans/new?sport=STRENGTH\""));
+        assertThat(TemplatePages.element(page, "data-start-panel=\"RUNNING\"")).doesNotContain("palestra-libera");
+
+        String none = TemplatePages.element(page(StartChoice.of(List.of(), Map.of(), NOW, null, "STRENGTH"), null,
+                Map.of()), "data-start-panel=\"STRENGTH\"");
+        assertThat(none).as("anche senza schede").contains("action=\"/allenamento/palestra-libera\"");
+    }
+
     @Test
     @DisplayName("la pagina come il mock A: «Indietro», oggi in cima, le pastiglie, le schede che aprono la loro pagina")
     void theChoiceAsInTheMock() {
@@ -127,8 +152,9 @@ class TheStartPageTest {
                     .contains(">" + plan.name() + "<").contains("class=\"start-open\"").doesNotContain("<input");
         }
         assertThat(gym).as("la palestra non si fa col GPS").doesNotContain("/allenamento/corsa");
-        // Il solo modulo e' quello di «Altro sport» (08/11), che porta il nome scritto: nessuno sceglie una scheda.
-        assertThat(page.replaceAll("(?s)<form class=\"start-other\".*?</form>", ""))
+        // I soli moduli sono quelli di «Altro sport» (08/11), che porta il nome scritto, e di «Palestra libera» (14/11), che
+        // apre una seduta senza scheda: nessuno sceglie una scheda.
+        assertThat(page.replaceAll("(?s)<form class=\"start-(other|free-gym)\".*?</form>", ""))
                 .as("niente INIZIA e niente penna: la carta apre, la scheda esegue").doesNotContain("live-foot")
                 .doesNotContain("data-start-go").doesNotContain("data-start-edit").doesNotContain("name=\"scelta\"")
                 .doesNotContain("method=\"post\"").doesNotContain("Modifica la scheda");

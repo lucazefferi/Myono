@@ -46,6 +46,10 @@ della casa; le decisioni sono in `docs/DECISIONI.md` 2026-10-10 (11). I lotti do
     Solo il tempo: i km li scrivi alla fine»). In fondo «+ Nuova scheda di …»; una disciplina senza
     schede né GPS è una carta (dal 24/10): la sua sagoma, «Ancora nessuna scheda», le tre strade per crearne una e il
     comando pieno «+ Nuova scheda di …», e INIZIA non c'è;
+  - **nella palestra, dal 14/11, la prima carta è «Palestra libera»** («Senza scheda · a esercizi», il ▶), anche senza
+    schede: apre il tracker vuoto, dove gli esercizi si aggiungono e le serie si scrivono come in una scheda, e a «Termina»
+    chiede se tenerla come scheda (il foglio «Fine allenamento», che chiede lo stesso a una scheda cambiata in palestra;
+    DECISIONI 2026-11-14 (5) e (6));
   - **già scelta**: la scheda della seduta di oggi (segno «Oggi»); se no, in una disciplina col GPS, l'attività libera;
     se no **quella che tocca a lei**, la fatta meno di recente - mai fatta prima di tutte, a pari merito la prima
     nell'ordine delle schede (quello lasciato nella libreria, tolta il 24/10), mai una scheda vuota - col segno «Tocca a lei» quando le schede sono almeno due;

@@ -152,7 +152,7 @@ class TheTrackerHeadTest {
     }
 
     @Test
-    @DisplayName("la spunta: numeri e barra viaggiano con la carta, fuori banda, e solo loro")
+    @DisplayName("la spunta: numeri, barra e «Termina» viaggiano con la carta, fuori banda, e solo loro")
     void thePassengerRidesWithTheCard() {
         WorkoutSessionView workout = TrackerPages.perIlDisegno();
         UUID panca = workout.exercises().get(1).id();
@@ -161,7 +161,12 @@ class TheTrackerHeadTest {
 
         assertThat(answer.view()).isEqualTo("fragments/workout-tracker :: exerciseCard");
         String html = answer.html();
-        assertThat(count(html, "hx-swap-oob=\"true\"")).as("i due passeggeri, e nient'altro").isEqualTo(2);
+        // Dal 14/11 anche «Termina»: chiede di confermare solo senza il foglio «Fine allenamento», e quello che lo decide
+        // (un esercizio sostituito per oggi) cambia con una risposta che scambia una carta sola.
+        assertThat(count(html, "hx-swap-oob=\"true\"")).as("i tre passeggeri, e nient'altro").isEqualTo(3);
+        assertThat(TemplatePages.element(html, "id=\"session-finish\"")).contains("hx-swap-oob=\"true\"")
+                .contains("data-confirm=");
+        assertThat(count(html, "id=\"session-finish\"")).isEqualTo(1);
         String numbers = TemplatePages.element(html, "id=\"session-sets-done\"");
         String bar = TemplatePages.element(html, "id=\"session-sets-bar\"");
         assertThat(numbers).contains("hx-swap-oob=\"true\"").contains("session-sets").contains("<b>3</b>");
