@@ -62,7 +62,7 @@ nitide (Luca, 10/11: *«Alla prossima lascialo sopra la dissolvenza, idem il tit
 - Il blocco 1 apre dal nero in 3 battiti (1,29 s).
 - Il blocco 5 chiude nel nero in 3 battiti, poi 1,5 s di nero pieno. Mentre l'immagine sparisce entra da destra, in tre
   mezzi battiti, il cartello di marketing (*«dobbiamo fare marketing non content puro»*), come l'ultima slide del
-  carosello: il logo magenta-ciano, l'occhiello «— BETA PRIVATA —», il titolo «Candidati dal link in bio.» e la riga
+  carosello: il logo magenta-ciano, l'occhiello «— BETA PRIVATA —», il titolo «Candidati tramite link in bio.» e la riga
   ciano «Posti limitati.», in Jost. Fino al 14/11 diceva «Scrivi “BETA” nei commenti.», «Accesso in DM.» e il sito:
   Luca ha messo un form nel link del profilo, e non voleva un invito a commentare con i commenti vuoti sotto (*«è brutto
   se vedi che nessuno commenta»*). Il cartello parte da 550 px, sopra la fascia bassa delle zone sicure: da 700, com'era
