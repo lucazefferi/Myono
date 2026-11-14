@@ -10,6 +10,9 @@ aveva preso dal mock i contenuti e non il disegno: il comando in cima invece che
 sono quelli del mock; quello che non si puo' fare uguale - una regola della casa, una decisione presa, una riga che a
 360 non ci sta - si dice **prima** di mostrare le catture, una voce per scostamento, e le catture si mettono accanto al
 mock.
+**E un mock si mostra in tutti e due gli stili, Bento e Galassia** (Luca, 14/11: *«Devo sempre mostrare i mock stile
+galassia e stile Bento»*): le catture a coppie, lo stesso pezzo nei due stili. Quello che regge in uno può non reggere
+nell'altro, e l'atleta sceglie (skill `controllo-ui`).
 
 **La corsa dal vivo e' a schermo intero, con tre colori fissi** (10/10, mock di Luca con gli adattamenti):
 `fullScreen` nel modello toglie dal guscio la barra in alto, il cassetto, gli avvisi, la barra in basso e il pie' di pagina
