@@ -53,9 +53,9 @@ import app.myono.repository.ActivitySourceRepository;
  * stessa corsa, e il riscaldamento registrato a parte non si sovrappone alla corsa.
  *
  * <p><b>What this deliberately does not do: collapse two workouts of one sport on one day.</b> It
- * was tried, for a real reason — a hand-written entry is stamped when it was typed, so a run done at
- * 18:30 and written down at 21:29 is three hours from its own recording and the window below cannot
- * see them as one. Matching those on the day instead of the minute fixed that case and broke a
+ * was tried, for a real reason — a hand-written entry is stamped when it was typed (a past day, since
+ * 14/11, at noon), so a run done at 18:30 and written down at 21:29 is three hours from its own
+ * recording and the window below cannot see them as one. Matching those on the day instead of the minute fixed that case and broke a
  * better one: <i>"più allenamenti dello stesso tipo in un giorno contano come uno ma non devono
  * fondersi"</i>. Two runs in a day are two runs, they belong in the history separately, and no
  * heuristic here is entitled to decide otherwise.

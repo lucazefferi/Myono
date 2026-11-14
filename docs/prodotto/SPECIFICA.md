@@ -3113,6 +3113,13 @@ informativo senza vendor lock-in.
 > sta in **«Attività recenti»**, sotto l'ultima sessione: la sezione c'è sempre, anche senza niente dentro, e salvando si torna lì,
 > dove c'è il riquadro con passo, velocità e calorie. **La X di «Nuova seduta» riporta da dove si è venuti** (la home o l'agenda),
 > non più su `/programmazione` (`docs/DECISIONI.md`, 2026-10-06 (28)).
+> **[v4.556] (2026-11-14)** **«Registra un allenamento» chiede quando**: sotto «Disciplina», «Oggi» (la scelta di partenza),
+> «Ieri» o «Altro giorno», che apre il calendario del telefono da tre giorni fa a ieri; sotto, «Fino a tre giorni indietro.».
+> Senza ora: oggi l'allenamento comincia adesso, come prima, un giorno passato a mezzogiorno dove sta l'atleta, e conta in quel
+> giorno - la settimana, la condizione, l'energia, il coach. Il server accetta solo da oggi a tre giorni fa, i tre giorni in cui
+> una seduta passata si cambia ancora. Se l'allenamento chiude la seduta in programma di quel giorno, lo dice la conferma dopo il
+> salvataggio, con il suo nome: «Ieri c'era «Lento 6 km» in programma: è segnata fatta.». Prima l'allenamento nasceva sempre
+> adesso, e quello di ieri sera scritto stamattina contava oggi (`docs/DECISIONI.md`, 2026-11-14 (4)).
 > **[v4.94] (2026-10-04)** **La gara e la corsa dell'orologio dello stesso giorno sono una riga**: la corsa che parte più vicino
 > all'ora della gara (entro tre ore, dello sport giusto; senza un'ora, la più lunga) è collegata da sola, e nel foglio del
 > risultato l'atleta vede quale e la può cambiare o togliere. La riga della gara porta condividi e grafici della corsa e

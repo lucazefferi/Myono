@@ -42,7 +42,7 @@ public class ManualActivityController {
      * instead of the sentence telling them what to fix.
      *
      * <p>A refusal goes back with the sentence and with the form as it arrived ({@code manualTyped}),
-     * so the sheet opens again as it was written - the discipline, both wheels, the hours, minutes and seconds,
+     * so the sheet opens again as it was written - the discipline, the day, both wheels, the hours, minutes and seconds,
      * the muscle groups, the words - cut to what the sheet can show ({@link ManualActivityForm#forTheFlash}):
      * the flash lives in the session, and it carried whatever the request carried.
      *
@@ -58,11 +58,13 @@ public class ManualActivityController {
             @RequestParam(required = false) String durationSec,
             @RequestParam(required = false) List<String> areas,
             @RequestParam(required = false) String description,
+            @RequestParam(required = false) String when,
+            @RequestParam(required = false) String day,
             @RequestParam(required = false) String back,
             RedirectAttributes redirect) {
 
         ManualActivityForm form = new ManualActivityForm(sport, distanceKm, distanceM, durationH,
-                durationMin, durationSec, areas, description);
+                durationMin, durationSec, areas, description, when, day);
         ManualActivityService.Recorded recorded = manual.record(currentUser.get().id(), form);
 
         if (!recorded.isSaved()) {
@@ -74,6 +76,10 @@ public class ManualActivityController {
         // just written: the athlete asked the box to answer with the average speed and the energy
         // cost, and an answer that needs another query is an answer that can disagree with itself.
         redirect.addFlashAttribute("manualSaved", recorded.effort());
+        // E la seduta in programma che ha chiuso, se ne ha chiusa una: «Ieri c'era «Corsa» in programma: è segnata fatta».
+        if (recorded.ticked() != null) {
+            redirect.addFlashAttribute("manualTicked", recorded.ticked());
+        }
         return "redirect:" + returnTo(back);
     }
 
