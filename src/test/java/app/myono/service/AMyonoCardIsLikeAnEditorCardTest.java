@@ -26,10 +26,10 @@ import app.myono.repository.TrainingPlanRepository;
 import app.myono.util.IdGenerator;
 
 /**
- * <b>Una scheda scritta da Hybrx è come una scheda scritta nell'editor</b> (03/11, Luca, sulle schede che Hybrx scrive per un
- * piano: <i>«hybrx deve creare delle vere e proprie schede con l'editor, eseguibili. Lo strumento c'è già quindi
+ * <b>Una scheda scritta da Myono è come una scheda scritta nell'editor</b> (03/11, Luca, sulle schede che Myono scrive per un
+ * piano: <i>«myono deve creare delle vere e proprie schede con l'editor, eseguibili. Lo strumento c'è già quindi
  * facciamoglielo usare»</i>). L'editor, a un esercizio che prende il nome, mette nelle serie senza carico i chili
- * dell'ultima volta che l'atleta l'ha fatto; le schede di Hybrx - il builder e quelle che mancano a un piano, una strada sola
+ * dell'ultima volta che l'atleta l'ha fatto; le schede di Myono - il builder e quelle che mancano a un piano, una strada sola
  * ({@link TrainingPlanService#createBuilderPlans}) - nascevano tutte vuote. Un carico scritto dall'atleta non si tocca, un
  * esercizio mai fatto resta da riempire, e la chat continua a non scriverne.
  */
@@ -90,7 +90,7 @@ class AMyonoCardIsLikeAnEditorCardTest {
     /**
      * <b>«I chili anche in guidata»</b> (Luca, 03/11). La creazione guidata con una scheda sola non passa da
      * {@link TrainingPlanService#createBuilderPlans}: la proposta si apre nell'editor della creazione, e «Crea scheda» la
-     * salva con {@link TrainingPlanService#createStarted}, che i chili dell'ultima volta non li metteva. La scheda di Hybrx
+     * salva con {@link TrainingPlanService#createStarted}, che i chili dell'ultima volta non li metteva. La scheda di Myono
      * porta la sua spiegazione (il campo nascosto «Perché questa scheda», che c'è solo lì); una scheda scritta a mano no, e
      * resta com'era: i chili li prende all'esercizio che ha preso il nome nell'editor della scheda.
      */
@@ -114,7 +114,7 @@ class AMyonoCardIsLikeAnEditorCardTest {
                 .containsExactly(null, new BigDecimal("70"), null);
     }
 
-    /** Il modulo di «Crea scheda»: una panca con tre serie, la seconda con 70 scritto; la spiegazione di Hybrx o niente. */
+    /** Il modulo di «Crea scheda»: una panca con tre serie, la seconda con 70 scritto; la spiegazione di Myono o niente. */
     private static app.myono.dto.PlanSaveForm form(String summary) {
         app.myono.dto.PlanSaveForm form = new app.myono.dto.PlanSaveForm();
         form.setName("Spinta");

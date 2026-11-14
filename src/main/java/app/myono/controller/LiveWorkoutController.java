@@ -568,13 +568,16 @@ public class LiveWorkoutController {
      *
      * <p>Un SHA-256 di una costante e dell'id, tagliato a 128 bit: l'id e' un UUID casuale e non si ricava, quindi un sale
      * non serve; una chiave generata all'avvio cambierebbe a ogni rilascio, e una corsa a meta' sembrerebbe di un altro.
+     * La costante e' cambiata una volta, il 14/11 (v2, senza il nome che l'app aveva prima): una copia scritta prima di quel
+     * rilascio ha l'impronta di allora: {@code run.js} la cancella invece di riprenderla, e una pagina aperta prima del
+     * rilascio riceve 409 al salvataggio. Per questo quel rilascio si fa quando nessuno si allena.
      * Torna al server solo nel corpo del salvataggio, per il 409 ({@link RunBody#owner}); non si salva e non va nel
      * registro (era scritto «non torna mai al server»: S-275).
      */
     static String draftOwnerOf(UUID userId) {
         try {
             byte[] digest = java.security.MessageDigest.getInstance("SHA-256")
-                    .digest(("hybrx:bozza-corsa:v1:" + userId).getBytes(java.nio.charset.StandardCharsets.UTF_8));
+                    .digest(("bozza-corsa:v2:" + userId).getBytes(java.nio.charset.StandardCharsets.UTF_8));
             return java.util.HexFormat.of().formatHex(digest, 0, 16);
         } catch (java.security.NoSuchAlgorithmException impossible) {
             throw new IllegalStateException("SHA-256 is part of every Java runtime", impossible);

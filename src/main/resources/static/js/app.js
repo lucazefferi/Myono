@@ -741,15 +741,15 @@ window.myonoSchermoAcceso = (function () {
     if (text && thread) {
       thread.appendChild(pendingBubble(text, thread));
       // The box into view, not the bubble: the box carries the margin that clears the floating bar,
-      // and above it sit the bubble and «Hybrx sta scrivendo…». Brought into view by its own end the
+      // and above it sit the bubble and «Myono sta scrivendo…». Brought into view by its own end the
       // bubble kept its last 88 points under the bar for the whole wait (taglio 7, critica della
       // pagina E6). scrollIntoView rather than scrollTop, because the page is what scrolls here.
       // Dal 01/10 la conversazione scorre nel suo riquadro, e la casella e' gia' a vista sotto: si porta
-      // in fondo il riquadro, dove sono la domanda appena partita e «Hybrx sta scrivendo…».
+      // in fondo il riquadro, dove sono la domanda appena partita e «Myono sta scrivendo…».
       var riquadro = document.getElementById("chat-scroll");
       if (riquadro) {
         riquadro.scrollTo({ top: riquadro.scrollHeight, behavior: "instant" });
-        // E di nuovo al fotogramma dopo, quando HTMX ha acceso «Hybrx sta scrivendo…»: lo fa dopo questo
+        // E di nuovo al fotogramma dopo, quando HTMX ha acceso «Myono sta scrivendo…»: lo fa dopo questo
         // evento, e il riquadro si fermava sopra l'attesa. Della matita si vedeva solo la punta, una
         // macchietta che scorreva sul bordo (Luca, 06/10: «rimane solo una macchietta che scorre da sx
         // verso dx»); con le scarpe, alte la meta', se ne vedeva un pezzo.
@@ -1901,7 +1901,7 @@ window.myonoDito = (function () {
    * microfono premendo l'icona al centro della tab rapida": ha ragione, il gesto e' uno solo.
    *
    * Il bersaglio e' uno solo, il campo della chat. Fino al 22/10 sulla home dettava nella riga
-   * "chiedi a Hybrx", dove una frase lunga non si legge; dal 23/10: «quando parlo con il microfono
+   * "chiedi a Myono", dove una frase lunga non si legge; dal 23/10: «quando parlo con il microfono
    * rimane sulla home page, invece nel momento che io premo il microfono mi deve portare
    * automaticamente alla chat col coach, cosi' io posso vedere cosa trascrive». Quindi da ogni altra
    * pagina il tocco accende l'ascolto e porta alla chat, e la trascrizione compare li'.
@@ -2375,8 +2375,8 @@ window.myonoDito = (function () {
  * deleted anything.
  *
  * The question is asked in the application's own dialogue (see layout.html) and
- * not in window.confirm, which announces itself as "hybrx-production.up.railway
- * .app dice" and offers the browser's own two words in the browser's own
+ * not in window.confirm, which announces itself as "<the Railway address>
+ * dice" and offers the browser's own two words in the browser's own
  * language. That reads as something going wrong rather than as a question being
  * asked.
  *
@@ -3902,8 +3902,7 @@ window.myonoDito = (function () {
     fold.dataset.rememberBound = '1';
     var key = 'myono.fold.' + fold.getAttribute('data-remember');
     try {
-      // «hybrx.fold.» fino al cambio di nome del 12/11: la scelta fatta prima vale ancora, finche' non se ne fa un'altra.
-      var saved = localStorage.getItem(key) || localStorage.getItem('hybrx.fold.' + fold.getAttribute('data-remember'));
+      var saved = localStorage.getItem(key);
       // Unless the server asked for it open on this visit (data-remember-open-now): the agenda's
       // week arriving with a session's panel chosen inside it, from the home or after a refusal. A
       // closed fold over the panel the athlete asked for shows nothing (checks of 26/09). The saved
@@ -4159,7 +4158,7 @@ window.myonoDito = (function () {
   }
 
   /*
-   * L'altezza del riquadro: lo schermo meno quello che gli sta sopra (la barra in cima, «Chiedi a Hybrx»),
+   * L'altezza del riquadro: lo schermo meno quello che gli sta sopra (la barra in cima, «Chiedi a Myono»),
    * meno la casella sotto e la barra in basso, con un pavimento di 180. Misurata e non scritta nel foglio
    * di stile perche' sopra e sotto cambiano: il sottotitolo va a capo o no, la casella ha la riga delle
    * foto o no. Si rimisura girando il telefono e quando la finestra cambia; su Android si restringe anche
@@ -6604,8 +6603,8 @@ window.myonoDito = (function () {
  * name and current set count; nested field names are reindexed after every structural change so the
  * final post keeps the PlanSaveForm shape used by the normal editor.
  *
- * Il primo passo e' una scelta fra tre strade - la scrivo io, me la scrive Hybrx, la fotografo - e
- * la seconda passa dal server: Hybrx propone una scheda e la risposta RIMPIAZZA il passo dopo, gia'
+ * Il primo passo e' una scelta fra tre strade - la scrivo io, me la scrive Myono, la fotografo - e
+ * la seconda passa dal server: Myono propone una scheda e la risposta RIMPIAZZA il passo dopo, gia'
  * compilato. La terza ha un modulo suo, fuori da questo. Quindi qui c'e' anche il
  * riaggancio dopo lo swap - il modulo resta lo stesso, le righe dentro no.
  * ------------------------------------------------------------------------ */
@@ -6792,7 +6791,7 @@ window.myonoDito = (function () {
   // script sarebbe la meta' che resta indietro il giorno in cui se ne aggiunge o toglie uno - ed e'
   // appena successo, perche' i passi erano due e adesso sono tre.
   //
-  // E dal 04/10 i passi dipendono dalla strada: il builder di Hybrx ha i giorni e l'obiettivo, che la
+  // E dal 04/10 i passi dipendono dalla strada: il builder di Myono ha i giorni e l'obiettivo, che la
   // scheda scritta a mano non ha (data-plan-create-only="coach"). Quindi un passo e' la sua posizione fra
   // quelli della strada scelta, nell'ordine del markup, e non il numero scritto sull'attributo.
   function onTheWay(element, way) {
@@ -6820,7 +6819,7 @@ window.myonoDito = (function () {
       panel.hidden = panel !== steps[step - 1];
     });
 
-    // I trattini della strada scelta: 2 per la scheda scritta a mano, 4 per Hybrx. Fatti pieni, quello in corso
+    // I trattini della strada scelta: 2 per la scheda scritta a mano, 4 per Myono. Fatti pieni, quello in corso
     // largo; sopra, «Passo 2 di 4 · Giorni», con il nome che il trattino porta per chi non lo vede.
     var way = chosenWay(form);
     var number = 0;
@@ -6876,7 +6875,7 @@ window.myonoDito = (function () {
     niente su una scheda che scrive l'atleta, e tre caselle di testo prima del nome sono il modo di
     far chiudere la pagina.
 
-    Scelta "Hybrx" (dal 04/10, il builder): Avanti porta ai suoi due passi, i giorni e lo scopo, e in
+    Scelta "Myono" (dal 04/10, il builder): Avanti porta ai suoi due passi, i giorni e lo scopo, e in
     fondo al secondo ci sono le domande e il bottone che chiede la proposta.
 
     Scelta "foto" (la terza strada, dal 26/09): compare il pannello della foto con il suo modulo, e
@@ -6897,10 +6896,10 @@ window.myonoDito = (function () {
     var photo = document.querySelector('[data-plan-create-photo]');
     var way = chosenWay(form);
 
-    // Dal 04/10 il pannello di Hybrx e' un passo (l'obiettivo), e lo mostra go() quando tocca a lui;
+    // Dal 04/10 il pannello di Myono e' un passo (l'obiettivo), e lo mostra go() quando tocca a lui;
     // qui resta da nascondere per le altre strade, che non lo raggiungono mai.
     if (writerPanel && way !== 'coach') writerPanel.hidden = true;
-    // Avanti c'e' per la scheda scritta a mano e per Hybrx, che ha i suoi passi: non per la foto. Solo Avanti:
+    // Avanti c'e' per la scheda scritta a mano e per Myono, che ha i suoi passi: non per la foto. Solo Avanti:
     // «Indietro», allo sport, resta (09/10).
     if (ownNav) ownNav.hidden = way === 'photo';
     // La foto ha il suo modulo e nessun passo 2: la barra dei passi ne annuncerebbe uno che non arriva.
@@ -6914,7 +6913,7 @@ window.myonoDito = (function () {
     form.classList.add('plan-create-wizard-ready');
     updateControls(form);
     showTheWay(form);
-    // Un modello di Hybrx, una foto letta o un rifiuto riaprono la scheda a blocchi sul passo «Scheda» (09/10).
+    // Un modello di Myono, una foto letta o un rifiuto riaprono la scheda a blocchi sul passo «Scheda» (09/10).
     go(form, parseInt(form.getAttribute('data-plan-create-start') || '1', 10), false);
   }
 
@@ -7569,9 +7568,6 @@ window.myonoDito = (function () {
    * contatore, quindi il tempo passato fuori conta. Si toglie quando la pillola se ne va (Salta, la fine, «Termina»).
    */
   var CHIAVE = 'myonoRecupero';
-  // Il nome di prima del cambio di nome (12/11): chi era a meta' quel giorno ha la copia li'. Si legge quando
-  // quella nuova manca, e si toglie insieme a lei; la prossima copia si scrive gia' con il nome nuovo.
-  var CHIAVE_PRIMA = 'hybrxRecupero';
   function ricorda() {
     try {
       window.localStorage.setItem(CHIAVE, JSON.stringify({ seduta: window.location.pathname, fine: finisceA, totale: totale,
@@ -7581,7 +7577,6 @@ window.myonoDito = (function () {
   function dimentica() {
     try {
       window.localStorage.removeItem(CHIAVE);
-      window.localStorage.removeItem(CHIAVE_PRIMA);
     } catch (e) { /* idem */ }
   }
 
@@ -7755,7 +7750,7 @@ window.myonoDito = (function () {
   (function riprendi() {
     var salvato = null;
     try {
-      salvato = JSON.parse(window.localStorage.getItem(CHIAVE) || window.localStorage.getItem(CHIAVE_PRIMA) || 'null');
+      salvato = JSON.parse(window.localStorage.getItem(CHIAVE) || 'null');
     } catch (e) { /* niente da riprendere */ }
     if (!salvato || salvato.seduta !== window.location.pathname || !(salvato.fine > 0) || !(salvato.totale > 0)
         || Date.now() >= salvato.fine
@@ -8689,7 +8684,7 @@ window.myonoDito = (function () {
 })();
 
 /* ---------------------------------------------------------------------------
- * Le feste (Luca, 02/10, il quinto gruppo dei mock «Hybrx in movimento»).
+ * Le feste (Luca, 02/10, il quinto gruppo dei mock «Myono in movimento»).
  *
  * Quattro occasioni - allenamento chiuso, record battuto, settimana completata, gara fatta - e dal 10/10 la quinta, una
  * seduta di oggi completata da un allenamento scritto a mano o arrivato da fuori (sulla home); ognuna una volta per
@@ -8710,10 +8705,8 @@ window.myonoDito = (function () {
     return 'myonoFest:' + segno.getAttribute('data-fest-key');
   }
   function festeggiato(segno) {
-    // «hybrxFest:» fino al cambio di nome del 12/11: una festa gia' fatta con quel nome non si rifa'.
     try {
-      return localStorage.getItem(chiave(segno)) === '1'
-          || localStorage.getItem('hybrxFest:' + segno.getAttribute('data-fest-key')) === '1';
+      return localStorage.getItem(chiave(segno)) === '1';
     } catch (e) { return true; }
   }
   function segna(segno) {
@@ -8781,7 +8774,7 @@ window.myonoDito = (function () {
 })();
 
 /* ---------------------------------------------------------------------------
- * La spunta di una serie scatta (Luca, 02/10, le micro-interazioni dei mock «Hybrx in movimento»).
+ * La spunta di una serie scatta (Luca, 02/10, le micro-interazioni dei mock «Myono in movimento»).
  *
  * Il server ridisegna la carta dell'esercizio a ogni spunta, quindi la spunta che si vede dopo e' un elemento nuovo: si ricorda
  * quale e' stata toccata (il suo valore e' l'id della serie) e, arrivata la carta, la si accende con `is-just-ticked` se adesso e'
@@ -9515,7 +9508,7 @@ document.addEventListener('toggle', function (event) {
     // testata, che lo scambio non toccava: dopo un rilascio, o una sessione scaduta, la pagina nuova arrivava con una
     // sessione nuova (il «ricordami») e il suo gettone, e la testata mandava quello della sessione di prima. Spring
     // legge l'intestazione prima del campo del modulo: ogni invio della chat era un 403, e il messaggio non partiva
-    // (Luca, 06/10: «appare per un istante "Hybrx sta scrivendo" ma poi il mio messaggio non viene inviato»). Il
+    // (Luca, 06/10: «appare per un istante "Myono sta scrivendo" ma poi il mio messaggio non viene inviato»). Il
     // contenuto si cambia sul posto e non l'elemento, perche' la scelta del colore tiene l'elemento.
     ['_csrf', '_csrf_header'].forEach(function (nome) {
       var mio = document.querySelector('meta[name="' + nome + '"]');
@@ -10181,7 +10174,7 @@ document.addEventListener('toggle', function (event) {
     conto(parte.querySelector('[data-plan-gym-count]'), mie ? spuntate.length : -1, volte);
   }
 
-  /* «3 palestre a settimana: 2 sono le tue schede, 1 la scrive Hybrx.» Le mie a -1 vuol dire «Nuove». */
+  /* «3 palestre a settimana: 2 sono le tue schede, 1 la scrive Myono.» Le mie a -1 vuol dire «Nuove». */
   function conto(riga, mie, volte) {
     if (!riga) return;
     function pezzo(nome, n) {

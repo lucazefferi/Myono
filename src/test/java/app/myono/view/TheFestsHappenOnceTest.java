@@ -12,7 +12,7 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
 /**
- * Le feste (Luca, 02/10, il quinto gruppo dei mock «Hybrx in movimento»): allenamento chiuso, record battuto, settimana
+ * Le feste (Luca, 02/10, il quinto gruppo dei mock «Myono in movimento»): allenamento chiuso, record battuto, settimana
  * completata, gara fatta - una volta per evento, e mai per una cosa vecchia. La pagina scrive il segno, app.js fa la festa.
  */
 class TheFestsHappenOnceTest {

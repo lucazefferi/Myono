@@ -112,7 +112,7 @@ class TheWorkoutSaysWhereItsDetailsAreTest {
         assertThat(element(row, "a", "last-session-charts")).contains("href=\"/sessions/" + session + "\"");
         assertThat(element(row, "a", "record-open")).contains("href=\"/sessions/" + session + "\"");
         assertThat(row).doesNotContain("href=\"/activities/" + gym.id() + "\"");
-        // La riga piccola: l'ora e l'origine, «17:41 · HYBRX» (maiuscolo lo fa il foglio di stile).
+        // La riga piccola: l'ora e l'origine, «17:41 · MYONO» (maiuscolo lo fa il foglio di stile).
         assertThat(text(element(row, "span", "record-sub"))).isEqualTo("17:41 Myono");
     }
 

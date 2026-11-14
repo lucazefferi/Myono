@@ -35,7 +35,7 @@ import app.myono.service.CoachNudges.Kind;
 
 /**
  * I messaggi che il coach scrive da solo in chat, con le parole di Java (05/11, Luca: «L'importante è che siano messaggi
- * sempre gestiti da Java, quindi che non costano calcolo»): la proposta di un dolore o dei DOMS che aspetta in «Hybrx
+ * sempre gestiti da Java, quindi che non costano calcolo»): la proposta di un dolore o dei DOMS che aspetta in «Myono
  * propone», il risultato di un test, una notte corta con il sonnellino e il letto presto se domani ci si allena, il cibo
  * del mattino di un giorno di seduta, il pasto non registrato entro le 13. Ogni motivo una volta, e mai il modello.
  */

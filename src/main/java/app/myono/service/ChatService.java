@@ -886,7 +886,7 @@ public class ChatService {
 
     /**
      * A turn the server answers by itself, with words no model wrote: the topic refusal, the reply
-     * to a diet request, the introduction of Hybrx. Stored as an ordinary pair - an assistant bubble
+     * to a diet request, the introduction of Myono. Stored as an ordinary pair - an assistant bubble
      * rather than a transient form error - so the athlete sees what happened and can go on with a
      * question in scope; kept out of later model history like every refusal
      * ({@link CoachTopicPolicy#isRefusal}).

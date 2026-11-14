@@ -66,7 +66,7 @@ class TheCoachHasSomethingToSayTest {
     }
 
     /**
-     * Il perché, che è la differenza fra un consiglio e uno slogan: a parole, la causa dell'atleta, mai una regola di Hybrx
+     * Il perché, che è la differenza fra un consiglio e uno slogan: a parole, la causa dell'atleta, mai una regola di Myono
      * (Luca, 02/11: «segreti industriali»). Era «EXPLAIN THE MECHANISM».
      */
     @Test

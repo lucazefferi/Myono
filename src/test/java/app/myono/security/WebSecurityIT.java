@@ -232,7 +232,7 @@ class WebSecurityIT extends DatabaseIntegrationTestBase {
     /**
      * Il manifest arriva con l'impronta nel nome, e chi non è entrato lo legge (09/11).
      *
-     * <p>Dopo il rebranding Luca vedeva ancora «Hybrx» e le icone di prima: {@code /manifest.json} aveva un nome fisso e un
+     * <p>Dopo il rebranding Luca vedeva ancora il nome e le icone di prima: {@code /manifest.json} aveva un nome fisso e un
      * anno di cache, e chi l'aveva già non lo richiedeva più. Con l'impronta un contenuto nuovo è un indirizzo nuovo. Lo si
      * guarda sulla pagina resa, perché è il filtro delle risorse di Spring a scriverlo, non il template.
      */

@@ -24,7 +24,7 @@ const STATIC = path.join(ROOT, 'src/main/resources/static');
 const TYPES = { '.css': 'text/css', '.js': 'text/javascript', '.svg': 'image/svg+xml', '.png': 'image/png',
   '.woff2': 'font/woff2', '.html': 'text/html; charset=utf-8', '.jpg': 'image/jpeg', '.webp': 'image/webp' };
 
-const TOP = `<nav class="top"><a class="logo" href="#"><img class="logo-mark" src="/img/hybrx-mark.png" width="1800" height="475" alt="Hybrx"></a>
+const TOP = `<nav class="top"><a class="logo" href="#"><img class="logo-mark" src="/img/myono-mark.svg" width="1800" height="475" alt="Myono"></a>
 <details class="appearance"><summary><span class="swatch is-current swatch-tiffany"></span>
 <svg class="icon-dark" viewBox="0 0 24 24" width="16.5" height="16.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a7.5 7.5 0 1 0 10.5 10.5z"/></svg>
 <svg class="icon-light" viewBox="0 0 24 24" width="16.5" height="16.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="4.2"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6 7 7M17 17l1.4 1.4M18.4 5.6 17 7M7 17l-1.4 1.4"/></svg></summary></details>

@@ -12,7 +12,7 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
 /**
- * Nell'app su iPhone la barra di Hybrx non finisce sotto l'ora e la batteria (20/10, Luca, con la cattura della prima
+ * Nell'app su iPhone la barra di Myono non finisce sotto l'ora e la batteria (20/10, Luca, con la cattura della prima
  * build di TestFlight: il marchio e il profilo erano sotto la barra di stato).
  *
  * <p>Il contenitore mette la pagina sotto la barra di stato; senza {@code viewport-fit=cover} WebKit da'

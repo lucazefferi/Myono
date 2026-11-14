@@ -13,7 +13,7 @@ import java.util.regex.Pattern;
 import app.myono.model.SupportedLanguage;
 
 /**
- * Un giorno detto come lo dice l'atleta, e mai come un numero (Luca, 28/10, con la carta «Hybrx dice» che scriveva «il
+ * Un giorno detto come lo dice l'atleta, e mai come un numero (Luca, 28/10, con la carta «Myono dice» che scriveva «il
  * trail del 26/10 e la Spinta del 27/10»: <i>«Basta menzionare le date numeriche, deve dire martedì mercoledì giovedì ecc
  * e se si riferisce a giorni della sett prima o dopo deve dire esempio martedì scorso, giovedì prossimo, per le date più
  * lontane esempio mercoledì 12 dicembre ecc»</i>).

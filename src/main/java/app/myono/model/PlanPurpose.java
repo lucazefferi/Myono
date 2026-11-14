@@ -37,7 +37,7 @@ public enum PlanPurpose {
     ACTIVITY_RETURN,
 
     /**
-     * Migliorare in uno sport: una disciplina di Hybrx (la corsa, il nuoto, la palestra) o uno sport che
+     * Migliorare in uno sport: una disciplina di Myono (la corsa, il nuoto, la palestra) o uno sport che
      * non lo e' (il tennis, il padel), scritto dall'atleta.
      */
     IMPROVE_SPORT;

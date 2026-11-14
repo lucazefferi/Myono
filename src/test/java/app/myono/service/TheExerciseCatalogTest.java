@@ -74,25 +74,17 @@ class TheExerciseCatalogTest {
     }
 
     /**
-     * I 35 esercizi di casa hanno cambiato id il 12/11, da {@code hybrx_…} a {@code own_…} (Luca: <i>«Rinomina con un
-     * nome che non contiene myono»</i>, <i>«ovviamente mantieni il nome esercizio»</i>). Un id pubblicato non sparisce:
-     * quelli di prima restano nel file, ritirati, con lo stesso nome di chi ne ha preso il posto - e un ritirato non
-     * tiene per sé i suoi nomi, o il file non si leggerebbe più.
+     * I 35 esercizi di casa hanno l'id {@code own_…} dal 12/11 (Luca: <i>«Rinomina con un nome che non contiene
+     * myono»</i>), e dal 14/11 quelli di prima non ci sono più, nemmeno ritirati (<i>«Sì, cancellali»</i>, V228): è
+     * l'eccezione scritta alla regola che un id pubblicato resta. Le fonti del file sono due, quella importata e la casa.
      */
     @Test
-    @DisplayName("gli esercizi di casa hanno l'id nuovo e il nome di prima; l'id di prima resta, ritirato, e si trova ancora")
-    void theHouseExercisesChangedIdAndKeptTheirName() {
-        List<CatalogExercise> before = CATALOG.all().stream().filter(e -> e.id().startsWith("hybrx_")).toList();
-        assertThat(before).hasSize(35).allMatch(CatalogExercise::retired);
-        for (CatalogExercise old : before) {
-            CatalogExercise now = CATALOG.find("own_" + old.id().substring("hybrx_".length())).orElseThrow();
-            assertThat(now.retired()).as(now.id()).isFalse();
-            assertThat(now.nameIt()).isEqualTo(old.nameIt());
-            assertThat(now.nameEn()).isEqualTo(old.nameEn());
-            assertThat(CATALOG.named(old.nameIt())).as("il nome porta a quello di oggi").contains(now);
-            assertThat(CATALOG.find(old.id())).as("una riga rimasta con l'id di prima si legge ancora").contains(old);
-        }
-        assertThat(CATALOG.all()).filteredOn(e -> !e.retired()).noneMatch(e -> e.id().startsWith("hybrx_"));
+    @DisplayName("gli esercizi di casa sono i 35 own_, aperti; le fonti del file sono due")
+    void theHouseExercisesAreOwn() {
+        List<CatalogExercise> ours = CATALOG.all().stream().filter(e -> e.id().startsWith("own_")).toList();
+        assertThat(ours).hasSize(35).noneMatch(CatalogExercise::retired);
+        assertThat(CATALOG.all()).extracting(CatalogExercise::source).containsOnly("free-exercise-db", "own");
+        assertThat(CATALOG.all()).filteredOn(e -> "own".equals(e.source())).allMatch(e -> e.id().startsWith("own_"));
     }
 
     @Test

@@ -43,7 +43,7 @@ public record ScannedSchedule(List<ScannedExercise> exercises, String messageKey
      * @param notes come si esegue, in una riga o due, e vive nella colonna {@code notes} della
      *     scheda — la stessa che l'atleta può riscrivere dal costruttore. Su una scheda
      *     fotografata è quasi sempre null: sul foglio del suo istruttore non c'è scritto come si
-     *     fa una panca. Su una scritta da Hybrx c'è, ed è metà del motivo per cui serve: una
+     *     fa una panca. Su una scritta da Myono c'è, ed è metà del motivo per cui serve: una
      *     scheda per chi non ne ha mai avuta una è anche la prima volta che fa quei movimenti
      * @param catalogId l'esercizio del catalogo che Java ha scelto ({@code GymPlanFromCatalog}, 05/10), o null:
      *     una foto e il modello scrivono un nome, e il nome si collega da sé ({@code CatalogLink.byName}). Con

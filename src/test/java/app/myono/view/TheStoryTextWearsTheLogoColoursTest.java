@@ -34,7 +34,7 @@ class TheStoryTextWearsTheLogoColoursTest {
     private static final Path SCRIPT = Path.of("src/main/resources/static/js/story.js");
     /**
      * Dal 09/11 i marchi sono un file solo, la parola «myono» ufficiale, per il carattere pulito e per il pennello
-     * (TheMaskAlwaysCarriesTheLogoTest). Con Hybrx erano due, con l'anello davanti (il primo 30% della larghezza, fuori
+     * (TheMaskAlwaysCarriesTheLogoTest). Con Myono erano due, con l'anello davanti (il primo 30% della larghezza, fuori
      * dalla misura) e il sottolineato del pennello sotto; myono non ha ne' l'uno ne' l'altro, e si misura tutta.
      */
     private static final Path PULITO = Path.of("src/main/resources/static/img/myono-story.png");

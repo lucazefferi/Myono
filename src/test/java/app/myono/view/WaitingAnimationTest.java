@@ -140,7 +140,7 @@ class WaitingAnimationTest {
     /**
      * Themed rather than one mascot everywhere: the animation says what is being waited for. That is
      * the difference between craft and decoration, and it is easy to lose by copying a call site.
-     * Dal 05/10 sono i tre disegni di Luca: l'omino quando Hybrx legge, la padella per il cibo, il
+     * Dal 05/10 sono i tre disegni di Luca: l'omino quando Myono legge, la padella per il cibo, il
      * foglio quando scrive. Scarpe, bilanciere e forchetta non ci sono piu', ne' nel frammento ne'
      * nel foglio di stile.
      */
@@ -153,7 +153,7 @@ class WaitingAnimationTest {
                 .contains("wait('wok'");
         assertThat(read(Path.of("src/main/resources/templates/onboarding/goals.html")))
                 .contains("wait('runner'");
-        // Era il tracker, con «Chiedi al coach» sotto ogni esercizio (tolto il 02/11): il foglio di quando Hybrx scrive
+        // Era il tracker, con «Chiedi al coach» sotto ogni esercizio (tolto il 02/11): il foglio di quando Myono scrive
         // la scheda nuova e' lo stesso tema.
         assertThat(read(Path.of("src/main/resources/templates/plan/new.html")))
                 .contains("wait('sheet'");

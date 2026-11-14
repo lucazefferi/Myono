@@ -22,7 +22,7 @@ import app.myono.dto.GymCoachReply;
 import app.myono.model.SupportedLanguage;
 
 /**
- * La carta «Hybrx dice» del mercoledì 28/10 scriveva «il trail del 26/10 e la Spinta del 27/10»; Luca: <i>«Basta
+ * La carta «Myono dice» del mercoledì 28/10 scriveva «il trail del 26/10 e la Spinta del 27/10»; Luca: <i>«Basta
  * menzionare le date numeriche»</i>. La regola sta nel prompt, e il server la fa rispettare su quello che il modello
  * lascia: qui un modello finto risponde con le date in numeri, e l'atleta legge i giorni.
  */

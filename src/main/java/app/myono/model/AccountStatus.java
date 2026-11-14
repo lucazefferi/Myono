@@ -11,7 +11,7 @@ import java.util.Locale;
  * out. A single {@code enabled} flag said both with one word, and the sign-in page could only ever
  * give one message to two very different people.
  *
- * <p>{@link #PENDING} is where every new account starts. While Hybrx is a closed beta somebody
+ * <p>{@link #PENDING} is where every new account starts. While Myono is a closed beta somebody
  * writes ACTIVE by hand; when the confirmation email arrives, the link in that email writes it
  * instead. That is the whole difference between today and then — nothing around this has to change,
  * which is why the state is a column and not a second table of addresses.

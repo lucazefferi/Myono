@@ -21,7 +21,7 @@
 <div th:fragment="slot" id="mattino" class="morning-slot"
      th:attr="hx-post=@{/oggi/mattino}" hx-trigger="load delay:200ms" hx-swap="outerHTML"></div>
 
-<!--/* has-proposal: dentro a «Hybrx propone» (F5) il foglio di stile sceglie da lui l'intestazione, «Le altre» o la sua. */-->
+<!--/* has-proposal: dentro a «Myono propone» (F5) il foglio di stile sceglie da lui l'intestazione, «Le altre» o la sua. */-->
 <div th:fragment="card" id="mattino" class="morning-slot" th:classappend="${morning != null} ? 'has-proposal'">
     <div class="alert alert-success" role="status" th:if="${morningDone}" th:text="#{${morningDone}}">Done.</div>
     <div class="alert alert-error" data-arrive-here th:if="${morningError}" th:text="#{${morningError}}">Changed.</div>

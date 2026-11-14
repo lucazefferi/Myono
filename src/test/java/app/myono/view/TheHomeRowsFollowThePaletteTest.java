@@ -65,7 +65,7 @@ class TheHomeRowsFollowThePaletteTest {
             // della frase sopra la tendina.
             ".agenda-habits", ".agenda-empty", ".agenda-cell", ".agenda-manage-body",
             ".agenda-row-end",
-            // Il taglio 4a (le schede, 26/09): la riga della libreria e la sua riga di Hybrx, le
+            // Il taglio 4a (le schede, 26/09): la riga della libreria e la sua riga di Myono, le
             // tre carte e il pannello della foto di /plans/new, l'occhiello della testata. (Il disco del
             // numero della scheda e' dal 05/10 quello del tracker, .session-exercise-n, qui sotto.)
             ".plan-row", ".plan-create-choice", ".plan-create-photo",

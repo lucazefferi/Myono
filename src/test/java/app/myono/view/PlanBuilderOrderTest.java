@@ -14,13 +14,13 @@ import org.junit.jupiter.api.Test;
  * La pagina di una scheda è la scheda, e nient'altro.
  *
  * <p><b>Da dove viene.</b> Era stato chiesto il contrario: <i>"le sezioni leggi scheda e fattela
- * scrivere da Hybrx devono essere per prime ma di default chiuse ma espandibili, poi ci deve essere
+ * scrivere da Myono devono essere per prime ma di default chiuse ma espandibili, poi ci deve essere
  * nome scheda e sotto inserisci esercizi"</i>. Due porte verso il modello in cima, chiuse, e sotto
  * il nome e gli esercizi.
  *
  * <p><b>E tutte e due se ne sono andate</b>, una per volta e per la stessa ragione: non è qui che si
  * chiedono. L'importazione da foto è scesa nella libreria quando ha smesso di modificare la scheda
- * aperta e ha cominciato a crearne una nuova. La scrittura di Hybrx è diventata il primo passo della
+ * aperta e ha cominciato a crearne una nuova. La scrittura di Myono è diventata il primo passo della
  * creazione guidata: stava in cima a <b>ogni</b> scheda, anche a quella che si apre tre volte a
  * settimana per allenarsi, e chi non ne aveva ancora una doveva prima crearne una vuota per
  * scoprirla.
@@ -47,7 +47,7 @@ class PlanBuilderOrderTest {
 
     /**
      * <b>I commenti si tolgono prima di cercare</b>, e qui più che altrove: il commento rimasto in
-     * cima al costruttore <em>spiega</em> che la carta di Hybrx se n'è andata, quindi la nomina. Una
+     * cima al costruttore <em>spiega</em> che la carta di Myono se n'è andata, quindi la nomina. Una
      * grep sul file intero troverebbe la spiegazione e direbbe che la carta c'è ancora — è la
      * trappola che questo repository ha già pagato una decina di volte, e morde sempre sulle
      * verifiche di assenza come questa.

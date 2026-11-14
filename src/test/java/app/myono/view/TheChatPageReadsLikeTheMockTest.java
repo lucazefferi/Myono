@@ -17,7 +17,7 @@ import org.junit.jupiter.api.Test;
  * <p>La testata fuori dalla conversazione (dal 04/10 senza il `+`: una conversazione sola); la conversazione fuori
  * dalla tessera; la casella <b>nel flusso</b>, sotto il filo, a due piani come prima - la richiesta scritta
  * (<i>«largo quanto il messaggio precedente»</i>) e la regola della barra (la tastiera copre una casella
- * ferma sopra la barra insieme alla barra) vincono sulla pillola ferma del mock; «Hybrx sta scrivendo…» fra
+ * ferma sopra la barra insieme alla barra) vincono sulla pillola ferma del mock; «Myono sta scrivendo…» fra
  * il filo e la casella, non sotto la barra; le conversazioni come righe, con «Nuova conversazione» anche in
  * fondo alla pagina.
  */

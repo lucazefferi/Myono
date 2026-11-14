@@ -24,7 +24,7 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
 /**
- * The schedule Hybrx writes for an athlete who has not got one.
+ * The schedule Myono writes for an athlete who has not got one.
  *
  * <p>Reported from the setup: it offered to photograph a schedule or to type one in, and somebody who
  * has never had a schedule can do neither — so "gym" in their proposed week was a word with no session
@@ -82,7 +82,7 @@ class GymPlanWriterTest {
     /**
      * La scheda arriva con il suo perché, e ogni esercizio con come si esegue.
      *
-     * <p><b>Chiesto così:</b> <i>"quando Hybrx crea la scheda sarebbe bello avere anche una breve
+     * <p><b>Chiesto così:</b> <i>"quando Myono crea la scheda sarebbe bello avere anche una breve
      * spiegazione della scheda che ti ha creato, e ogni esercizio nel campo note deve avere una
      * breve spiegazione di come eseguire l'esercizio"</i>.
      *

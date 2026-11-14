@@ -34,7 +34,7 @@ Luca, 04/11: *«Metti versione C dell'app e favicon nel documento e versione 7 d
 - **l'icona dell'app**: `icona/myono-icona.svg`, la versione C;
 - **la favicon**: `icona/favicon-16`, `-32`, `-48` e `-64`.
 
-Il piano del cambio di nome, cioè dove compare «Hybrx», l'ordine dei passi e chi fa cosa, è in
+Il piano del cambio di nome, cioè dove compariva il nome di prima, l'ordine dei passi e chi fa cosa, è in
 [`../REBRANDING.md`](../REBRANDING.md).
 
 ## I file
@@ -102,7 +102,7 @@ a destra passando dal viola (`#e9398a`, `#d932b0`, `#b041dd`, `#8a55ec`, `#6697f
 Luca. Così il ciano più chiaro cade sull'angolo retto.
 
 Non è un'icona pronta per gli store: iOS e Android vogliono il quadrato pieno, senza gli angoli della tessera, che li taglia il
-telefono, e in più misure. Le icone di oggi sono quelle di Hybrx (`mobile/`, `static/`).
+telefono, e in più misure. Le icone di oggi sono quelle del nome di prima (`mobile/`, `static/`).
 
 ## La 1b nei gradienti delle tavolozze dell'app (07/11)
 

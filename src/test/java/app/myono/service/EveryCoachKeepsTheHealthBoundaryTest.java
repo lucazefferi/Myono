@@ -56,7 +56,7 @@ class EveryCoachKeepsTheHealthBoundaryTest {
         assertThat(prompt.rules()).endsWith(SecureCoachPrompt.HEALTH_BOUNDARY);
         assertThat(prompt.systemPrompt(null)).startsWith(prompt.rules())
                 .contains("Neither tone relaxes any rule above");
-        // «Il modello deve identificarsi come Hybrx»: il nome, nello stesso prompt.
+        // «Il modello deve identificarsi come Myono»: il nome, nello stesso prompt.
         assertThat(prompt.systemPrompt(null)).contains(SecureCoachPrompt.IDENTITY)
                 .contains("You are Myono").doesNotContain("You are \"Coach\"");
     }
@@ -192,7 +192,7 @@ class EveryCoachKeepsTheHealthBoundaryTest {
     }
 
     /**
-     * Come decide Hybrx resta dentro, su ogni superficie che consiglia l'atleta (Luca, 02/11: <i>«li considero segreti
+     * Come decide Myono resta dentro, su ogni superficie che consiglia l'atleta (Luca, 02/11: <i>«li considero segreti
      * industriali»</i>). Chi chiama il modello con il confine sulla salute scrive per l'atleta, e porta anche questa regola,
      * prima del confine - o è qui sotto, con il perché non consiglia.
      */

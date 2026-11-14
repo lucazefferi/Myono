@@ -60,7 +60,7 @@ class TheGuidedCardsGoToThePlanTest {
             mock(app.myono.service.TrainingPlanService.class), mock(app.myono.service.SessionLoads.class),
             mock(app.myono.repository.UserAccountRepository.class));
 
-    /** Un piano aperto scritto da Hybrx: palestra due volte a settimana, o corsa. */
+    /** Un piano aperto scritto da Myono: palestra due volte a settimana, o corsa. */
     private static MacroCycle plan(String title, SportType discipline, LocalDate start) {
         MacroCycle plan = new MacroCycle(ATHLETE, null, start, start.plusWeeks(8));
         plan.describe(Set.of(PlanPurpose.IMPROVE_SPORT), title, discipline, null);

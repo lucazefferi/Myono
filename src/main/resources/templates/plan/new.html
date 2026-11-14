@@ -13,19 +13,19 @@
       porta qui con lo sport (/plans/new?sport=): il passo «Che sport è?» di questa pagina, che c'era dal 09/10, non c'e'
       piu' (Luca: «Deve sparire anche questo», «Si centralizza tutto su schede»). «Indietro» torna alla scelta, su quello
       sport. Per la palestra e' la creazione guidata qui sotto, con le sue tre strade; per ogni altro sport «La scrivo io»
-      porta al passo dei blocchi e «Fotografa una scheda» lo riempie da una foto, mentre «Me la scrive Hybrx» c'e',
+      porta al passo dei blocchi e «Fotografa una scheda» lo riempie da una foto, mentre «Me la scrive Myono» c'e',
       spenta e «A breve».
 
       Per la palestra, poi, due passi: come la vuoi fare, e la scheda (il nome e gli esercizi).
 
       IL PASSO «COME» SCEGLIE LA STRADA (fino al 09/10 era il primo), e le strade sono tre come nel mock 07: la scrivo io, me la
-      scrive Hybrx, la fotografo. Fino al 26/09 la foto stava in una piega della libreria («Importa una
-      scheda»), e chi non la conosceva non la trovava; e prima ancora la scrittura di Hybrx viveva
+      scrive Myono, la fotografo. Fino al 26/09 la foto stava in una piega della libreria («Importa una
+      scheda»), e chi non la conosceva non la trovava; e prima ancora la scrittura di Myono viveva
       dentro una scheda GIA' CREATA, in fondo a un cassetto del costruttore - chi non aveva mai avuto
       una scheda doveva crearne una vuota per scoprire che qualcuno poteva scrivergliela.
 
       RESTA UNA PAGINA, e non il foglio dal basso del mock (decisioni del 26/09, D2): la creazione e'
-      un modulo lungo, con due stampi, le tre domande di Hybrx e uno scambio HTMX, e un foglio si
+      un modulo lungo, con due stampi, le tre domande di Myono e uno scambio HTMX, e un foglio si
       inietta quando diventa pesante. La testata e le carte sono quelle del foglio.
 
       Il passo 2 e' un frammento perche' arriva in due modi: vuoto da qui, oppure gia' compilato
@@ -41,8 +41,8 @@
 
     <!--/* UNO SPORT A BLOCCHI: il passo «Come» e il passo «Scheda», nello stesso modulo come per la palestra (Luca, 09/10:
          «la creazione degli esercizi anche per tutti gli sport deve essere con la stessa grafica di quando inserisco
-         esercizi palestra»). La foto ha il suo pannello sotto (lo mostra lo script); «Me la scrive Hybrx» e' una carta
-         spenta, senza radio: c'e' per dire che arriva, non si sceglie. Un modello di Hybrx, una foto letta o un rifiuto
+         esercizi palestra»). La foto ha il suo pannello sotto (lo mostra lo script); «Me la scrive Myono» e' una carta
+         spenta, senza radio: c'e' per dire che arriva, non si sceglie. Un modello di Myono, una foto letta o un rifiuto
          riaprono la pagina sul passo «Scheda» gia' riempito (data-plan-create-start). */-->
     <section class="card plan-create" th:if="${scheduleSport.usesBlocks()}"
              th:with="noun=${scheduleSport.planNoun()}">
@@ -129,7 +129,7 @@
                 <p class="plan-create-field-hint" th:text="#{plan.createWizard.nameCopy}">
                     Give this workout a name you will recognise in the library.
                 </p>
-                <!--/* I modelli di Hybrx (L6): riempiono il passo con i passi dell'atleta, e non salvano niente. */-->
+                <!--/* I modelli di Myono (L6): riempiono il passo con i passi dell'atleta, e non salvano niente. */-->
                 <th:block th:if="${!#lists.isEmpty(scheduleTemplates)}">
                     <p class="plan-field-label plan-create-templates-label" th:text="#{plan.template.heading}">Start from a Myono template</p>
                     <nav class="plan-filter plan-templates" th:attr="aria-label=#{plan.template.heading}">
@@ -199,7 +199,7 @@
 
             <!--/* La barra dei passi a trattini, quella di tutta l'app (04/10, Luca: «le barre di avanzamento devono
                  essere tutte a trattini»). Sopra, «Passo 2 di 4 · Giorni»: lo scrive lo script da data-step-label,
-                 con il nome della tappa in corso. I due passi del builder sono solo della strada di Hybrx
+                 con il nome della tappa in corso. I due passi del builder sono solo della strada di Myono
                  (data-plan-create-only): per la scheda scritta a mano lo script li nasconde, e i trattini sono due.
                  Lo script la nasconde anche con la foto scelta, che ha il suo modulo e nessun passo 2; senza script
                  non si disegna, perche' i passi si vedono tutti di seguito (app.css). */-->
@@ -228,17 +228,17 @@
 
                 <!--/*
                   Tre carte e non tre pastiglie: le strade non si distinguono da una parola, e
-                  "Hybrx te la scrive" senza dire che poi si corregge è la promessa che fa premere
+                  "Myono te la scrive" senza dire che poi si corregge è la promessa che fa premere
                   indietro. La forma è quella del mock 07 - l'icona da 44 a sinistra, il titolo e la
                   riga, il pallino del radio a destra - e resta una <label> che avvolge il radio: il
                   bordo dell'accento quando è scelta.
 
                   L'ordine e la scelta di partenza sono quelli di prima (la scrivo io, scelta): il
-                  mock mette Hybrx per prima e scelta, ed è una spesa del modello a un tocco da
-                  «Avanti». ?strada= la cambia (how, dal controller): «Me la scrive Hybrx» dalla
+                  mock mette Myono per prima e scelta, ed è una spesa del modello a un tocco da
+                  «Avanti». ?strada= la cambia (how, dal controller): «Me la scrive Myono» dalla
                   libreria, la foto al ritorno di una foto respinta.
 
-                  UNA CARTA CHE NON PUÒ FUNZIONARE NON SI DISEGNA: Hybrx senza il modello, la foto
+                  UNA CARTA CHE NON PUÒ FUNZIONARE NON SI DISEGNA: Myono senza il modello, la foto
                   senza la lettura delle foto. Un'opzione che non c'è è meglio di una che non va.
                 */-->
                 <div class="plan-create-choice">
@@ -286,7 +286,7 @@
                 </div>
 
                 <!--/*
-                  Avanti per la scheda scritta a mano E per quella di Hybrx (04/10): la strada di Hybrx
+                  Avanti per la scheda scritta a mano E per quella di Myono (04/10): la strada di Myono
                   ha adesso due passi suoi, i giorni e l'obiettivo, e la proposta si chiede in fondo al
                   secondo. Solo la foto non ha Avanti: ha il suo modulo, sotto.
                 */-->
@@ -303,10 +303,10 @@
 
               Luca, 04/10: «il builder deve permettere di creare o una singola scheda o più schede»; e il 14/10, con i sette
               giorni barrati: «togli selezione dei giorni e lascia solo selezione quante volte a settimana (box inserimento a
-              tendina valori da 1 a 7)». I giorni li sceglie Hybrx (GymBuilder.chooseDays): liberi dalle altre sedute,
+              tendina valori da 1 a 7)». I giorni li sceglie Myono (GymBuilder.chooseDays): liberi dalle altre sedute,
               distanziati, mai il giorno prima delle ripetute o del lungo - le regole che prima stavano sotto le caselle - e
               la proposta li dice, sulle linguette e nella casella del calendario. Già scelto quando la pagina si apre: le
-              palestre in calendario la settimana dopo, o tre. Un passo della strada di Hybrx soltanto
+              palestre in calendario la settimana dopo, o tre. Un passo della strada di Myono soltanto
               (data-plan-create-only): lo script lo salta per la scheda scritta a mano, e senza script si vede, come tutto.
             */-->
             <fieldset class="plan-create-step gym-brief" data-plan-create-step="days" data-plan-create-only="coach"
@@ -392,7 +392,7 @@
               A cosa serve, da quanto, dove, e gli esercizi che vuole o non vuole. Poi le tre domande di
               Davide, «SEMPRE» prima di scrivere una scheda («1 cosa vorresti ottenere, 2 infortuni o
               limitazioni, 3 patologie alimentari»): restano, con le risposte di prima. Poi cosa sa già
-              Hybrx, chiuso. In fondo il comando che spende l'interazione.
+              Myono, chiuso. In fondo il comando che spende l'interazione.
 
               UN SUBMIT CON formaction, non un bottone che vive solo di script. Senza JavaScript il modulo
               intero parte verso /plans/new/draft e torna la pagina ricompilata; con HTMX la richiesta è la
@@ -453,7 +453,7 @@
 
                 <th:block th:replace="~{fragments/intake :: questions('plan-new')}"></th:block>
 
-                <!--/* Cosa sa già Hybrx: quello che lo scrittore legge già, detto perché si possa correggere prima
+                <!--/* Cosa sa già Myono: quello che lo scrittore legge già, detto perché si possa correggere prima
                      di spendere l'interazione. Chiuso: aperto allungava il passo di sei righe su un telefono. */-->
                 <details class="gym-knows" th:with="facts=${gymPage.facts()}">
                     <summary>

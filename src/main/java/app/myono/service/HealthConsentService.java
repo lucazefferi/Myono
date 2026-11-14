@@ -133,7 +133,7 @@ public class HealthConsentService {
      * calorie viaggiano dentro ai giorni dei passi ({@link PhoneRead#needs}), e il loro sì vale anche per i passi, se non
      * c'era ancora: il pop-up delle calorie lo dice ({@code consents.ask.energyWithSteps}). Le altre letture non le tocca.
      *
-     * @return falso, e niente scritto, con il pilota spento o per una lettura senza consenso di Hybrx (il GPS)
+     * @return falso, e niente scritto, con il pilota spento o per una lettura senza consenso di Myono (il GPS)
      */
     @Transactional
     public boolean grantFrom(UUID userId, PhoneRead read, Instant when) {

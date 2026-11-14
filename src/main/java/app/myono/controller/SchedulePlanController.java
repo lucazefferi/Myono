@@ -27,7 +27,7 @@ import app.myono.service.SchedulePlanService.Entry;
 
 /**
  * I piani fatti di schede (DA-FARE §37 L2, mock 3 dell'08/10, «Il piano: schede × settimane»): la settimana tipo scheda per
- * scheda, la durata, la gara facoltativa. **Dal 02/11 non se ne crea uno nuovo** (Luca: «Me lo scrive Hybrx» assorbe «Lo
+ * scheda, la durata, la gara facoltativa. **Dal 02/11 non se ne crea uno nuovo** (Luca: «Me lo scrive Myono» assorbe «Lo
  * compongo con le mie schede», DA-FARE §65): «Nuovo piano» chiede le schede dell'atleta quando il piano ha la palestra, e
  * {@code /piani/schede/nuovo} porta lì. Quelli che ci sono restano com'erano finché finiscono: la loro pagina, «Modifica il
  * piano», la pausa e la ripresa.

@@ -197,7 +197,7 @@ public final class GymSkeleton {
             case FAT_LOSS -> new Dosage(3, "10", 3, "15");
             // Lontano dal cedimento, il volume si ricostruisce piano.
             case COMING_BACK -> new Dosage(2, "10", 2, "12");
-            // La palestra al servizio di un altro sport, e Hybrx che decide per chi non ha scelto.
+            // La palestra al servizio di un altro sport, e Myono che decide per chi non ha scelto.
             case CONDITIONING, COACH_DECIDES -> new Dosage(3, "8", 2, "12");
         };
     }
@@ -222,7 +222,7 @@ public final class GymSkeleton {
     }
 
     /**
-     * La divisione (§5.2). Quella scelta dall'atleta si rispetta; quando decide Hybrx, dai giorni, dall'esperienza e
+     * La divisione (§5.2). Quella scelta dall'atleta si rispetta; quando decide Myono, dai giorni, dall'esperienza e
      * dallo scopo - e chi corre da tre volte a settimana non ha mai un giorno di sole gambe. Accanto alle schede
      * dell'atleta, quelle che le completano ({@link #complementing}, 03/11).
      */
@@ -245,7 +245,7 @@ public final class GymSkeleton {
     }
 
     /**
-     * Le sedute che completano le schede dell'atleta (03/11, Luca: <i>«Hybrx che scrive le schede mancanti deve guardare
+     * Le sedute che completano le schede dell'atleta (03/11, Luca: <i>«Myono che scrive le schede mancanti deve guardare
      * che tipo di schede hai già (hai Gambe → scrive una parte alta)»</i>): le schede che mancano a un piano si scrivono
      * nella famiglia di quelle che ci sono, e coprono per prime i distretti che nessuna copre - gambe, spinta, tirata.
      *

@@ -19,7 +19,7 @@ import app.myono.model.SupportedLanguage;
  *
  * <p>Luca, 04/10, con la chat che a «FC medio?» rispondeva «non ho accesso ai dati specifici sulla
  * frequenza cardiaca media delle tue ultime sessioni» un minuto dopo aver elencato la corsa del 15/07 con
- * 165 bpm: <i>«Quando Hybrx risponde a qualcosa dove lo user non specifica il periodo, ci deve essere
+ * 165 bpm: <i>«Quando Myono risponde a qualcosa dove lo user non specifica il periodo, ci deve essere
  * scritto sempre in che periodo il bot ha guardato in modo automatico, se non ci sono dati deve chiedere a
  * quale periodo lo user vuole guardare»</i> - <i>«una cosa del tipo (risposta generata guardando il
  * riassunto degli ultimi 6 mesi e le ultime x sedute in modo approfondito)»</i>.

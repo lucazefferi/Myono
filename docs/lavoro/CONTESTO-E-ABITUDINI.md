@@ -51,7 +51,7 @@ vede.
 
 Letto nel codice, non nei documenti. Le costanti sono quelle vere.
 
-### 2.1 I quattro strati del pacchetto, e dove Hybrx sta
+### 2.1 I quattro strati del pacchetto, e dove Myono sta
 
 | Strato | Cosa c'è oggi | Giudizio |
 |---|---|---|

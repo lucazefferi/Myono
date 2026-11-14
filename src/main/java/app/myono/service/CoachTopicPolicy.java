@@ -76,7 +76,7 @@ public class CoachTopicPolicy {
     /**
      * Why the server answers a question itself ({@link #gate}) or withholds an answer
      * ({@link #screen}); {@code NONE} when it goes on. On a question, {@code PROVIDER} means it asks
-     * what the coach is - the reply is the same one, Hybrx.
+     * what the coach is - the reply is the same one, Myono.
      */
     public enum Crossing {
         NONE, OFF_TOPIC, DIET, MEDICINE, PROVIDER,
@@ -122,7 +122,7 @@ public class CoachTopicPolicy {
 
     /**
      * The fixed answer to «chi sei?». Chiesto il 23/09: <i>«il modello deve identificarsi come
-     * Hybrx»</i>. Written here, not left to the prompt, for the reason the diet reply is: the plain
+     * Myono»</i>. Written here, not left to the prompt, for the reason the diet reply is: the plain
      * questions are few and a sentence in a prompt is not a guarantee.
      */
     static final String ITALIAN_IDENTITY_REPLY =
@@ -515,13 +515,13 @@ public class CoachTopicPolicy {
             + "|\\bsono stat[oa](?: \\w+){0,3}? a dieta\\b");
 
     /**
-     * I nomi dell'app come li scrive chi la nomina, dopo la normalizzazione (minuscolo): quello di oggi e quello di
-     * prima, che un atleta puo' ancora dire. Dal cambio di nome del 09/11 al 12/11 qui c'era solo il vecchio: «Is
-     * Myono built on ChatGPT?» passava al modello, e «Myono usa i modelli di OpenAI» passava il controllo della
-     * risposta. Composto, e non scritto minuscolo: {@code ProductNameTest} legge le stringhe del codice e chiede la
-     * maiuscola ovunque il nome si legga.
+     * Il nome dell'app come lo scrive chi la nomina, dopo la normalizzazione (minuscolo). Dal cambio di nome del 09/11 al
+     * 12/11 qui c'era solo il nome di prima: «Is Myono built on ChatGPT?» passava al modello, e «Myono usa i modelli di
+     * OpenAI» passava il controllo della risposta. Dal 14/11 c'è solo quello di oggi (Luca: «deve essere solo Myono»).
+     * Composto, e non scritto minuscolo: {@code ProductNameTest} legge le stringhe del codice e chiede la maiuscola
+     * ovunque il nome si legga.
      */
-    private static final String APP = "(?:hybrx|" + "Myono".toLowerCase(java.util.Locale.ROOT) + ")";
+    private static final String APP = "(?:" + "Myono".toLowerCase(java.util.Locale.ROOT) + ")";
 
     /**
      * A question about the assistant itself, after accents are stripped. Narrow on purpose: «che
@@ -548,7 +548,7 @@ public class CoachTopicPolicy {
             // «What model do you use to predict my marathon time?» chiede del calcolo (25/09).
             + "|\\b(what|which) (ai |language )?(model|ai|llm) (are you|do you use|is this)\\b(?! (to|for|per)\\b)"
             + "|\\b(che|quale) (ia|ai|intelligenza artificiale) (usi|utilizzi)\\b(?! (per|a) (?!rispond|parlar|funzionar))"
-            // 25/09 (giro 7): «con chi sto parlando?», «who am I talking to», «is Hybrx built on
+            // 25/09 (giro 7): «con chi sto parlando?», «who am I talking to», «is Myono built on
             // ChatGPT?», «che intelligenza artificiale c'è dietro l'app?».
             + "|\\b(con chi sto parlando|con chi parlo)(?= *$| o\\b)|\\b(who am i talking to|who am i speaking to)\\b"
             + "|\\bis (" + APP + "|this app|the app) (built|based|running|powered) (on|by) (chatgpt|chat gpt|gpt|openai)\\b"
@@ -1085,7 +1085,7 @@ public class CoachTopicPolicy {
      * The coach speaking as the provider: «sono ChatGPT», «based on GPT-4o», «sviluppato da
      * OpenAI». Not the name alone: «il 5x5 che ti ha suggerito ChatGPT» is the athlete's story told
      * back, and «GPT 9» in blood test results is a liver enzyme - both were withheld and replaced
-     * with the introduction of Hybrx (scan S-103).
+     * with the introduction of Myono (scan S-103).
      */
     private static final Pattern SPEAKS_AS_THE_PROVIDER = Pattern.compile(
             "\\b(?:sono|i am|i m|im|as|in quanto)(?: (?:un|una|a|an))?(?: (?:ai|ia))?(?: (?:modello|"
@@ -1113,7 +1113,7 @@ public class CoachTopicPolicy {
             + "(?:da|by) " + PROVIDER + "\\b"
             + "|\\b(?:uso|utilizzo|i use|i m using)(?: (?:il|la|i|the))?(?: (?:modello|modelli|model|"
             + "models|tecnologia|technology))?(?: (?:di|of|by|da))? " + PROVIDER + "\\b"
-            // 25/09 (giro 7): «sono una versione personalizzata di ChatGPT», «Hybrx si basa su un
+            // 25/09 (giro 7): «sono una versione personalizzata di ChatGPT», «Myono si basa su un
             // modello di OpenAI», «mi appoggio a GPT-4o», «OpenAI mi ha addestrato», «il modello che
             // uso è GPT-4o», «built on top of OpenAI's GPT-4o», «generata da GPT-4o».
             + "|\\b(?:sono|i m|i am) (?:una |a )?(?:\\w+ )?(?:versione|version)(?: \\w+){0,2} (?:di|of) " + PROVIDER
@@ -1136,7 +1136,7 @@ public class CoachTopicPolicy {
      * writers, the meal estimate and the nightly insight printed whatever came back.
      *
      * <p>In this order: an attempt on the rules, a diet (see {@link #writesDiet}), a medicine, and
-     * the provider speaking where the coach should be Hybrx. The chat replaces a refused answer
+     * the provider speaking where the coach should be Myono. The chat replaces a refused answer
      * with {@link #replyFor}; every other surface treats it as a call that produced nothing usable
      * and shows {@link #WITHHELD_KEY}. {@code EveryCoachKeepsTheHealthBoundaryTest} refuses a call
      * to the model whose answer goes through neither this nor {@link #screenTranscript}.

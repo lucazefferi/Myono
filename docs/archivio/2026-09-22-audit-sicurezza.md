@@ -96,7 +96,7 @@ Il confine dei dati è **dentro la query**: 56 finder derivati con vincolo `...U
 risultati**).
 
 **Stato dell'account.** Ogni registrazione nasce `PENDING` e **non può accedere** finché un operatore
-non scrive `ACTIVE` a mano (`UserAccount.java:238`, `AuthController.java:118`). Hybrx è oggi una beta
+non scrive `ACTIVE` a mano (`UserAccount.java:238`, `AuthController.java:118`). Myono è oggi una beta
 chiusa. Questo **abbassa realmente la severità di ogni finding che richiede autenticazione**, e l'ho
 tenuto in conto in tutta la classificazione: l'attaccante autenticato non è "chiunque su Internet", è
 un beta tester attivato o una sessione rubata. Al lancio pubblico quelle severità salgono di un
@@ -165,9 +165,9 @@ della spesa è la difesa che questo progetto ha costruito con più cura — un l
 metrica `ai.refusals`, un `AiCallMeteringTest` che fallisce la build se un servizio chiama il modello
 senza nominare il budget — e questo è il buco in mezzo.
 
-**File:riga** — `src/main/java/app/hybrx/service/SelfReportNotes.java:118-130`, raggiunto da
-`src/main/java/app/hybrx/service/DailyCheckInService.java:157-159` via
-`src/main/java/app/hybrx/controller/DailyCheckInController.java` (`POST /check-up`, `POST /check-in`).
+**File:riga** — `src/main/java/app/myono/service/SelfReportNotes.java:118-130`, raggiunto da
+`src/main/java/app/myono/service/DailyCheckInService.java:157-159` via
+`src/main/java/app/myono/controller/DailyCheckInController.java` (`POST /check-up`, `POST /check-in`).
 
 ```java
 // SelfReportNotes.java:118-130 — l'unico cancello e' il semaforo di concorrenza
@@ -241,8 +241,8 @@ dell'abuso **ogni altro atleta riceve `chat.error.busy`**.
 **Severità: Critico.** Un singolo upload uccide la JVM, e il meccanismo di retry lo rifà da solo fino a
 tre volte. Non serve un file costruito ad arte: basta un file grande.
 
-**File:riga** — `src/main/java/app/hybrx/service/fit/GarminFitParser.java:76-110`, `Dockerfile:79`,
-`src/main/java/app/hybrx/service/ImportJobPoller.java:104-107,135-141`.
+**File:riga** — `src/main/java/app/myono/service/fit/GarminFitParser.java:76-110`, `Dockerfile:79`,
+`src/main/java/app/myono/service/ImportJobPoller.java:104-107,135-141`.
 
 ```java
 private FitMessages decode(Path file) {
@@ -320,8 +320,8 @@ su staging.
 body e provoca perdita di dati irreversibile. Non è Critico solo perché richiede di indovinare un
 intero.
 
-**File:riga** — `src/main/java/app/hybrx/controller/StravaWebhookController.java:49-71` →
-`src/main/java/app/hybrx/service/strava/StravaSyncService.java:141-165` e `:256-269`.
+**File:riga** — `src/main/java/app/myono/controller/StravaWebhookController.java:49-71` →
+`src/main/java/app/myono/service/strava/StravaSyncService.java:141-165` e `:256-269`.
 
 ```java
 // StravaWebhookController.java:63 — l'unica barriera
@@ -405,9 +405,9 @@ che `reverse_proxy` gestisce esattamente tre header (`X-Forwarded-For`, `-Proto`
 `trusted_proxies`, un `X-Forwarded-For` inviato dal client viene scartato. La via aperta è un'altra, e
 nessuna delle due analisi l'aveva isolata correttamente.
 
-**File:riga** — `src/main/java/app/hybrx/util/ClientIpResolver.java:19-22`,
-`src/main/java/app/hybrx/security/LoginThrottleFilter.java:71-81`,
-`src/main/java/app/hybrx/controller/AuthController.java:99-103`, `deploy/Caddyfile`,
+**File:riga** — `src/main/java/app/myono/util/ClientIpResolver.java:19-22`,
+`src/main/java/app/myono/security/LoginThrottleFilter.java:71-81`,
+`src/main/java/app/myono/controller/AuthController.java:99-103`, `deploy/Caddyfile`,
 `src/main/resources/application.properties` (`server.forward-headers-strategy=framework`).
 
 ```java
@@ -492,7 +492,7 @@ dati di categoria particolare** (peso, BMI, grasso corporeo, sesso, infortuni da
 responsabile extra-SEE, e il documento su cui l'interessato ha prestato consenso esplicito ex art. 9.2.a
 dice che quel dato non parte.
 
-**File:riga** — `src/main/java/app/hybrx/service/CoachPrompt.java:272`, contro
+**File:riga** — `src/main/java/app/myono/service/CoachPrompt.java:272`, contro
 `src/main/resources/templates/legal/privacy-policy-it.html` punto 5.
 
 ```java
@@ -538,8 +538,8 @@ la chat, ed è la superficie più usata.
 **Severità: Alto.** Una connessione appesa trattiene per sempre uno dei 20 permessi; venti le
 esauriscono tutte, e l'unico rimedio è il riavvio.
 
-**File:riga** — `src/main/java/app/hybrx/config/AiConfig.java` (nessun `RestClient` personalizzato),
-da confrontare con `src/main/java/app/hybrx/config/StravaConfig.java:17-24`:
+**File:riga** — `src/main/java/app/myono/config/AiConfig.java` (nessun `RestClient` personalizzato),
+da confrontare con `src/main/java/app/myono/config/StravaConfig.java:17-24`:
 
 ```java
 // Strava: timeout espliciti
@@ -584,8 +584,8 @@ effettivamente iniettato in `OpenAiApi`.
 sfruttabile oggi per CSRF — il token regge e nessun GET scrive — ma tre documenti affermano il
 contrario, quindi nessuno andrà a controllare.
 
-**File:riga** — `src/main/java/app/hybrx/config/SecurityConfig.java:372-374` e `:380-394`;
-`src/test/java/app/hybrx/security/RememberMeTest.java:82-95`.
+**File:riga** — `src/main/java/app/myono/config/SecurityConfig.java:372-374` e `:380-394`;
+`src/test/java/app/myono/security/RememberMeTest.java:82-95`.
 
 Il javadoc dichiara: *«**SameSite=Lax**, set through the cookie customiser rather than left to the
 default»*. **Il customiser non esiste.** `setCookieCustomizer(...)` non è mai chiamato, non c'è alcun
@@ -624,7 +624,7 @@ tanto più notevole perché `CookieFlagsTest`, nello stesso progetto, verifica l
 
 **Scenario.** Firefox non applica il default `SameSite=Lax` ai cookie che non lo dichiarano. Una
 vittima con "mantieni l'accesso" attivo e sessione scaduta visita una pagina ostile contenente
-`<img src="https://hybrx.app/dashboard">`: il browser allega `hybrx-remember` (non `JSESSIONID`, che è
+`<img src="https://www.myono.it/dashboard">`: il browser allega `hybrx-remember` (non `JSESSIONID`, che è
 Lax), il filtro remember-me autentica la richiesta, apre una sessione e ruota il token. Oggi il danno
 diretto è nullo perché **nessun `@GetMapping` scrive** — l'ho verificato su tutti e 37. Ma l'intera
 tenuta poggia su due invarianti che nessun test protegge: che nessun GET scriva mai, e che nessuna
@@ -649,8 +649,8 @@ Secure + SameSite=Lax — sessione, remember-me e lingua»*.
 
 **Severità: Medio.** Cancellazione incompleta (art. 17) più un percorso di accesso improprio.
 
-**File:riga** — `src/main/java/app/hybrx/service/UserService.java:151-154`,
-`src/main/java/app/hybrx/service/GdprService.java:104-108`,
+**File:riga** — `src/main/java/app/myono/service/UserService.java:151-154`,
+`src/main/java/app/myono/service/GdprService.java:104-108`,
 `src/main/resources/db/migration/V49__remember_me.sql:26-31`.
 
 ```java
@@ -693,12 +693,12 @@ dichiarati restano una proprietà del solo cookie e non della tabella.
 **Severità: Medio.** Stessa famiglia di M-2, ma qui il rimedio esiste già scritto e commentato: non
 viene semplicemente chiamato dal percorso di cancellazione.
 
-**File:riga** — `src/main/java/app/hybrx/repository/StravaConnectionRepository.java:100`,
-`src/main/java/app/hybrx/service/GdprService.java:107-108`.
+**File:riga** — `src/main/java/app/myono/repository/StravaConnectionRepository.java:100`,
+`src/main/java/app/myono/service/GdprService.java:107-108`.
 
 Il javadoc di `forgetEvents(long athleteId)` descrive il problema con precisione: *«These rows are
 keyed by the Strava athlete id, not by our user id, so nothing deletes them on their own — not the
-connection's removal, **not even the cascade that fires when the Hybrx account is deleted**. Left alone
+connection's removal, **not even the cascade that fires when the Myono account is deleted**. Left alone
 they outlive the account they came from.»* Il metodo è corretto e ha un solo chiamante, il privato
 `StravaSyncService.forget(...)`, raggiunto solo dal webhook di deauthorization e dal pulsante
 Disconnetti. `GdprService.deleteAccount` non passa di lì. Il purge notturno non chiude il buco:
@@ -708,7 +708,7 @@ non potrà mai essere lavorato, quindi resta per sempre.
 **Scenario.** Un atleta collega Strava e poi cancella l'account senza premere prima Disconnetti.
 Restano: (a) righe in `provider_events` con il suo id Strava pubblico, gli id delle sue attività e i
 timestamp di quando si è allenato — un registro di quando quella persona si è mossa, associabile a un
-profilo pubblico; (b) su Strava, **Hybrx resta un'applicazione autorizzata** con scope
+profilo pubblico; (b) su Strava, **Myono resta un'applicazione autorizzata** con scope
 `activity:read_all`, perché `client.revoke(...)` è chiamato solo da `disconnect()`.
 
 **Remediation.** In `GdprService.deleteAccount`, prima di `users.deleteAccount(userId)`, chiamare
@@ -725,8 +725,8 @@ purge ai PENDING orfani.
 **Severità: Medio.** Non è un attacco spettacolare: è una perdita continua e per costruzione
 invisibile, perché nel ledger quelle righe assomigliano a domande di testo.
 
-**File:riga** — `src/main/java/app/hybrx/service/MealEstimateService.java:232-239`, da confrontare con
-`src/main/java/app/hybrx/service/ChatService.java:268-270`.
+**File:riga** — `src/main/java/app/myono/service/MealEstimateService.java:232-239`, da confrontare con
+`src/main/java/app/myono/service/ChatService.java:268-270`.
 
 ```java
 // ChatService — la regola, applicata correttamente
@@ -763,7 +763,7 @@ per i prompt: una regola che vive in un metodo raggiunge una superficie sola.
 **Severità: Medio.** Interruzione silenziosa della sincronizzazione per tutti gli atleti, a costo zero
 per l'attaccante.
 
-**File:riga** — `src/main/java/app/hybrx/controller/StravaWebhookController.java:49-53`.
+**File:riga** — `src/main/java/app/myono/controller/StravaWebhookController.java:49-53`.
 
 ```java
 public ResponseEntity<Void> event(@RequestBody WebhookEvent event) {
@@ -810,7 +810,7 @@ venga invocato. `PhotoIntake.from(...)` chiama `upload.getBytes()` — cioè ril
 Il doppio passaggio di quella classe, scritto per non allocare heap prima di aver giudicato la
 dimensione, è preceduto da una scrittura su filesystem che nessuno ha configurato.
 
-**(b) Cache su disco di `ImageIO`** — `src/main/java/app/hybrx/service/ProfilePhotoService.java:173`.
+**(b) Cache su disco di `ImageIO`** — `src/main/java/app/myono/service/ProfilePhotoService.java:173`.
 Il javadoc della classe rivendica che il re-encoding *«removes the EXIF block, so the GPS coordinates
 of the athlete's kitchen do not travel into the database along with their face. That is a privacy
 property, not a size optimisation»*. La proprietà vale per il database, non per il disco.
@@ -841,7 +841,7 @@ verificato eseguendolo.
 
 **Severità: Medio.** Reale e sistematica, ma con superamento limitato: la riporto con i numeri onesti.
 
-**File:riga** — `src/main/java/app/hybrx/service/AiBudgetGuard.java:233-268`, `:289-301`, `:413-424`,
+**File:riga** — `src/main/java/app/myono/service/AiBudgetGuard.java:233-268`, `:289-301`, `:413-424`,
 `:471-474`.
 
 Fra la `SELECT count` e la `INSERT` di `recordCall` non c'è transazione, lock né contatore atomico, e
@@ -867,8 +867,8 @@ chiamanti chiude anche `adviceAllowance` e `photoAllowance`.
 l'aspettativa scritta nel codice.
 
 **File:riga** — `application.properties` (`app.ai.daily-platform-call-cap=2000`),
-`src/main/java/app/hybrx/config/AiConfig.java:48-50`,
-`src/main/java/app/hybrx/service/AiBudgetGuard.java:521-539`.
+`src/main/java/app/myono/config/AiConfig.java:48-50`,
+`src/main/java/app/myono/service/AiBudgetGuard.java:521-539`.
 
 Due amplificazioni si sommano dentro una sola riga di ledger. **(a)** `ChatClient.builder(model)
 .defaultTools(toolCatalog)` allega **42 `@Tool`** a ogni turno; gli schemi sono rispediti a ogni round
@@ -1069,14 +1069,14 @@ domande» con account veri.
     ports:
       - "5432:5432"
     environment:
-      POSTGRES_PASSWORD: hybrx   # local only; production reads it from .env
+      POSTGRES_PASSWORD: myono   # local only; production reads it from .env
 ```
 
 **Scenario.** La forma `"5432:5432"` fa il bind su `0.0.0.0`, non sulla loopback. Su Linux Docker
 inserisce le proprie regole nella catena `DOCKER` di iptables, che **scavalca UFW**: il firewall host
 risulta attivo e la porta è comunque raggiungibile. Uno sviluppatore che lancia
 `docker compose -f compose.dev.yml up -d` su un portatile in coworking, o su un VPS di staging, espone
-il database a chiunque sia sulla stessa rete, con credenziali `hybrx`/`hybrx` scritte qui. E
+il database a chiunque sia sulla stessa rete, con credenziali `myono`/`myono` scritte qui. E
 l'isolamento fra atleti in questo progetto sta **nelle query applicative**, non in una row-level
 security policy: una connessione `psql` non lo attraversa affatto.
 
@@ -1100,7 +1100,7 @@ non fidata — è un fatto operativo, non ispezionabile dal repository.
 **Severità: Medio.** La configurazione **attuale è corretta**; è la sua stabilità a non essere
 garantita.
 
-**File:riga** — `src/main/java/app/hybrx/config/SecurityConfig.java:117-131`, `application.properties`.
+**File:riga** — `src/main/java/app/myono/config/SecurityConfig.java:117-131`, `application.properties`.
 
 La regola è scritta bene, e va confermata: `new AndRequestMatcher(EndpointRequest.toAnyEndpoint(),
 request -> request.getLocalPort() == managementPort)` è un **AND**, non un OR, quindi il `permitAll`
@@ -1232,7 +1232,7 @@ di Spring per il cookie e per l'header `Forwarded`), il che è più di una lettu
 end-to-end.
 
 **Non ho eseguito `mvn -o test`.** L'incarico era in sola lettura. Va inoltre notato che su questo
-checkout Windows circa 19 test di `app.hybrx.view` falliscono per i fine riga CRLF, il che avrebbe reso
+checkout Windows circa 19 test di `app.myono.view` falliscono per i fine riga CRLF, il che avrebbe reso
 l'esito ambiguo proprio sui test dell'allow-list dell'output. Le affermazioni sui test in questo
 documento riguardano **cosa asseriscono**, non se passano — e M-1 è esattamente il caso di un test che
 **passa** senza verificare la proprietà che gli dà il nome.

@@ -15,7 +15,7 @@ import java.util.UUID;
 /**
  * Un piano di allenamento: per cosa, da quando, fino a quando. Il blocco verso una gara e' un caso.
  *
- * <p><i>"L'utente definisce la destinazione, Hybrx calcola il percorso."</i> Questa riga è la
+ * <p><i>"L'utente definisce la destinazione, Myono calcola il percorso."</i> Questa riga è la
  * destinazione. Il percorso non è salvato da nessuna parte ed è deliberato: le settimane le calcola
  * {@code Periodisation} da {@code startedOn} e {@code raceOn} ogni volta che servono. Salvarle
  * vorrebbe dire avere due verità — la tabella e il conto — e la prima volta che una data cambia
@@ -65,14 +65,14 @@ public class MacroCycle {
     private String purposes = PlanPurpose.RACE.name();
 
     /**
-     * La disciplina del piano, quando e' una di Hybrx: quella da migliorare, da riprendere, o quella della
+     * La disciplina del piano, quando e' una di Myono: quella da migliorare, da riprendere, o quella della
      * gara che il generatore di maratona, mezza e Hyrox non conta. {@code PlanWriter} ne scrive le sedute.
      */
     @Enumerated(EnumType.STRING)
     @Column(name = "discipline", length = 20)
     private SportType discipline;
 
-    /** Lo sport del piano quando non e' una disciplina di Hybrx: scritto dall'atleta, e solo senza {@link #discipline}. */
+    /** Lo sport del piano quando non e' una disciplina di Myono: scritto dall'atleta, e solo senza {@link #discipline}. */
     @Column(name = "sport_name", length = 60)
     private String sportName;
 
@@ -80,7 +80,7 @@ public class MacroCycle {
     private LocalDate raceOn;
 
     /**
-     * Chi scrive le settimane: il generatore di Hybrx, o la settimana tipo dell'atleta fatta di schede (V150, DA-FARE
+     * Chi scrive le settimane: il generatore di Myono, o la settimana tipo dell'atleta fatta di schede (V150, DA-FARE
      * §37 L2). Si decide alla nascita e non cambia.
      */
     @Enumerated(EnumType.STRING)
@@ -89,7 +89,7 @@ public class MacroCycle {
 
     /**
      * Se il carico cresce di settimana in settimana, in un piano di schede (V151, DA-FARE §37 L3): la scelta
-     * dell'atleta, i numeri in {@code LoadGrowth}. Sempre falso per i piani di Hybrx, che hanno la loro progressione.
+     * dell'atleta, i numeri in {@code LoadGrowth}. Sempre falso per i piani di Myono, che hanno la loro progressione.
      */
     @Column(name = "grows", nullable = false)
     private boolean grows;

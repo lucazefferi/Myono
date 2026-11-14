@@ -23,7 +23,7 @@ import app.myono.model.TrainingPlanBlock.Kind;
  * L'avviso dell'orologio sta sotto «Esegui», dove «Esegui» c'è (10/10).
  *
  * <p>Luca: <i>«metti un avviso sotto esegui: se hai un dispositivo esterno per misurare i battiti fallo partire e fermalo
- * in concomitanza con esegui e termina, in modo che Hybrx riesca a capire che i due allenamenti sono collegati»</i>. Per
+ * in concomitanza con esegui e termina, in modo che Myono riesca a capire che i due allenamenti sono collegati»</i>. Per
  * tutti e sempre, sulla scheda di palestra, su quella a blocchi e sulla seduta di oggi della home; non dove «Esegui» non
  * si può premere. Le pagine vere, rese con il controller vero.
  */

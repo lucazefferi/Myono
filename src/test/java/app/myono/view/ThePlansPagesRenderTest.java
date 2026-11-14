@@ -347,7 +347,7 @@ class ThePlansPagesRenderTest {
                         "trainingPlan.weeks.byYou", null)));
     }
 
-    /** La scheda che Hybrx ha scritto per il piano, nella settimana di {@link #week}. */
+    /** La scheda che Myono ha scritto per il piano, nella settimana di {@link #week}. */
     private static final UUID MYONO_CARD = UUID.randomUUID();
 
     @Test
@@ -418,8 +418,8 @@ class ThePlansPagesRenderTest {
                 .contains("<span class=\"plan-session-tag\"> · Scritta da te</span>");
         String byYou = html.substring(html.indexOf("sab 17"), html.indexOf("plan-session-how", html.indexOf("sab 17")));
         assertThat(byYou).contains("Scritta da te").doesNotContain(" · Nuoto");
-        // La seduta con una scheda è la scheda (03/11, Luca: «hybrx deve creare delle vere e proprie schede con l'editor,
-        // eseguibili»): la riga intera apre /plans/{id}, con «Scritta da Hybrx» e gli esercizi; le altre restano senza.
+        // La seduta con una scheda è la scheda (03/11, Luca: «myono deve creare delle vere e proprie schede con l'editor,
+        // eseguibili»): la riga intera apre /plans/{id}, con «Scritta da Myono» e gli esercizi; le altre restano senza.
         String rows = html.substring(html.indexOf("<ul class=\"record-list\""),
                 html.indexOf("</ul>", html.indexOf("<ul class=\"record-list\"")));
         String card = rows.substring(rows.lastIndexOf("<li", rows.indexOf("ven 16")), rows.indexOf("</li>", rows.indexOf("ven 16")));

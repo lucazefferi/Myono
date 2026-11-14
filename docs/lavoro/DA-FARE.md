@@ -481,7 +481,7 @@ l'anello aggiunge a una percentuale: *in ritardo* contro *in orario*, che il num
 dire. E resta la regola di prima: **non si accende prima di due settimane**, e lo dice («si accende
 fra 9 giorni»).
 
-**E una cosa da guardare prima di disegnare.** Due anelli in cima spingono giù *«Hybrx dice»*, che
+**E una cosa da guardare prima di disegnare.** Due anelli in cima spingono giù *«Myono dice»*, che
 oggi è la prima cosa della home. È lo spazio più caro dell'applicazione: la scelta va fatta
 guardandola resa su un telefono, non decisa qui.
 
@@ -826,7 +826,7 @@ correzione, su dati sanitari.
 **Stato:** messa in lista il 25/09, da fare **quando il resto è a posto** - chiesto così: *«aggiungi
 nel da fare quando sarà tutto a puntino, una dettagliata documentazione funzionale e tecnica»*.
 
-**Cosa sarebbe.** Un manuale di come funziona Hybrx, per chi arriva nuovo - un socio, uno sviluppatore,
+**Cosa sarebbe.** Un manuale di come funziona Myono, per chi arriva nuovo - un socio, uno sviluppatore,
 un revisore, un'autorità - scritto per essere capito senza aver letto il codice, e con esempi facili
 (un atleta che si registra, carica una corsa, chiede al coach, cancella l'account). Dentro:
 - **i flussi**, uno per uno, dall'inizio alla fine: registrazione e consenso, onboarding, importazione
@@ -940,9 +940,9 @@ che i grafici non sono disponibili?»*. I grafici si disegnano dai valori second
 Il telefono manda totali e medie di ogni allenamento.
 
 **Cosa c'è già.**
-- **Android** (`HybrxHealthPlugin.kt`): il permesso di leggere battito, potenza e cadenza (passi e
+- **Android** (`MyonoHealthPlugin.kt`): il permesso di leggere battito, potenza e cadenza (passi e
   pedalata) c'è già, ma per ogni sessione si chiede solo l'aggregato - medie, massimi, totali.
-- **iPhone** (`HybrxHealthPlugin.swift`): il permesso per battito, potenza di corsa (iOS 16), potenza
+- **iPhone** (`MyonoHealthPlugin.swift`): il permesso per battito, potenza di corsa (iOS 16), potenza
   e cadenza in bici (iOS 17) c'è già, e si leggono solo le statistiche dell'allenamento.
 - **Il server** (`HealthWorkoutService`) salva il riepilogo. I grafici leggono `telemetry_samples`,
   la stessa tabella dei `.FIT`, tenuta 13 mesi (V5).
@@ -1423,7 +1423,7 @@ fermarsi, il perché e il «se non si fa».
 
 **Quarto taglio, prima metà (4a), fatto il 26/09: le schede.** `/plans` come la schermata 06 dove le
 richieste scritte non dicono altro: la testata con una riga, «Crea una nuova scheda» sotto, le schede
-come righe con la presa a sinistra e «Esegui» in coda, la riga «Me la scrive Hybrx». `/plans/new`
+come righe con la presa a sinistra e «Esegui» in coda, la riga «Me la scrive Myono». `/plans/new`
 resta una pagina, con le tre strade del mock 07 (la foto è la terza, e non sta più nella libreria).
 `/plans/{id}` come la 08 per la testata e il disco del numero, ma con una riga per serie, numerata da 1
 e con «60» e «62,5», e «Modifica scheda» che apre il foglio anche senza script. Il perché, le misure e i
@@ -1694,7 +1694,7 @@ le voci dopo S6-D21 marcate «dopo le verifiche» vengono dalle quattro verifich
   un numero negativo. Le strade: il numero com'è, zero, o una frase («498 sotto») - ognuna dice una cosa diversa
   del netto, e il netto è suo. *Se non si fa:* resta il numero negativo, uguale sulle due pagine
   (`TheHomeHoldsTheMonitorTest`).
-- **Senza script, i pareri dei riquadri restano «Hybrx sta guardando…»** (anche sulla home): li chiede HTMX, e
+- **Senza script, i pareri dei riquadri restano «Myono sta guardando…»** (anche sulla home): li chiede HTMX, e
   il `POST` senza HTMX risponde con il frammento nudo. *Se non si fa:* senza script nessun parere automatico si
   legge, e la frase dice che sta guardando.
 - **Il parere del cibo arriva 4,2 secondi dopo la pagina** (`loadDelay` del riquadro, pensato per scaglionare
@@ -1704,7 +1704,7 @@ le voci dopo S6-D21 marcate «dopo le verifiche» vengono dalle quattro verifich
   (`AiCoachToolCatalog.suggestSections`): con il monitor la pagina ha anche i pasti di oggi. È testo che legge
   il modello: si cambia con `docs/prodotto/MODELLO.md`. *Se non si fa:* il coach può non proporre
   «Alimentazione» a chi parla dei pasti di oggi.
-- **La chiave `hybrx.fold.nutrition` resta nei telefoni** che avevano piegato il monitor (lo script non la
+- **La chiave del monitor piegato, con il nome di prima, resta nei telefoni** che lo avevano piegato (lo script non la
   legge più). *Se non si fa:* una chiave morta nel browser, nessun effetto.
 - **Una foto oltre il limite del server nel foglio del pasto** risponde con l'errore prima del controller,
   come prima e come ogni altro caricamento. *Se non si fa:* chi sceglie una foto enorme vede la pagina d'errore
@@ -1823,7 +1823,7 @@ E quello che resta fuori, visto nel lavoro:
 - **Il sommario di «Tue considerazioni» è alto 20 punti** (nel foglio del check-up e ovunque ci sia `your-take`,
   che è un campo uguale su ogni pagina: `YourTakeIsOneFieldEverywhereTest`). *Se non si fa:* un bersaglio più
   piccolo di un dito, su tutte le pagine che lo hanno.
-- **«Hybrx sta scrivendo…» compare dopo lo scorrimento**: la pagina porta la casella sopra la barra, poi l'attesa
+- **«Myono sta scrivendo…» compare dopo lo scorrimento**: la pagina porta la casella sopra la barra, poi l'attesa
   la spinge giù di 42 punti, e la riga «Puoi scrivere un messaggio…» finisce sotto la barra (la freccia no:
   misurato a 390 e 360 con un filo lungo). *Se non si fa:* la riga piccola sotto la freccia è coperta finché la
   risposta non arriva.
@@ -2128,7 +2128,7 @@ piano e le cinque aggiunte dalla critica della pagina. Tutte di **Luca**, salvo 
   i dati di salute (§7.12 della specifica). *Se non si fa:* resta.
 - **T10-D12, i consensi dopo un rifiuto** tornano come li ha lasciati la persona in quell'invio, mai dopo un gettone
   scaduto. *Se non si fa:* resta così.
-- **T10-D13, la frase del consenso sanitario mancante**: «Senza questo consenso non possiamo aprire l'account: Hybrx
+- **T10-D13, la frase del consenso sanitario mancante**: «Senza questo consenso non possiamo aprire l'account: Myono
   lavora con dati di salute.» *Se non si fa:* resta questa.
 - **T10-D14, l'accesso di un account sospeso**: «Questo account è sospeso.» e, se c'è `SUPPORT_EMAIL`, a chi scrivere;
   solo con la password giusta. *Se non si fa:* resta.
@@ -2197,7 +2197,7 @@ voci sono in `docs/lavoro/SCAN-PRODUZIONE.md`.
 **Dal giro 10 dello scan, lotto 5 (03/10, le sessioni)**, default preso senza fermarsi:
 - **La pagina che vede chi riceve un modulo da un altro sito** è la 403 che c'è («Questa pagina non è tua… ricaricala
   e riprova», con il bottone che torna alla propria pagina), senza sessione e senza cookie (S-238). *Alternativa*: una
-  frase sua, «Questa richiesta non è partita da Hybrx: riprova dall'app». *Se non si fa:* il testo è approssimativo per
+  frase sua, «Questa richiesta non è partita da Myono: riprova dall'app». *Se non si fa:* il testo è approssimativo per
   quel caso, e l'atleta resta dentro come deve.
 
 **Dal giro 10 dello scan, lotto 3 (03/10)**, due domande per Luca, con il default più prudente già in produzione al
@@ -2451,7 +2451,7 @@ ripreso, rivisto e verificato prima di qualunque unione, mai su `main` così.
 - **La sua migrazione si chiama V128**, e su `main` la V128 è «un piano sta in piedi da solo», la V129 le abitudini e la
   V130 «quattro scopi, uno per volta» (DECISIONI 2026-10-03 (24), (26) e (32)): va rinumerata dopo l'ultima di `main` (`TwoMigrationsCannotShareANumberTest`; una build
   non pulita lo nasconde).
-- **Il passo «Vuoi partire con un piano?»**, facoltativo e ultimo dell'onboarding (mock «Hybrx, eventi e piani», 3b), si
+- **Il passo «Vuoi partire con un piano?»**, facoltativo e ultimo dell'onboarding (mock «Myono, eventi e piani», 3b), si
   aggiunge qui: apre «Nuovo piano» (§28).
 
 **Cosa serve.** Il via di Luca sul mock dell'onboarding; poi il ramo riportato sopra `main`, finito, provato da pulito e
@@ -2470,7 +2470,7 @@ misura dei token dopo una settimana in produzione; la pagina della memoria da gu
 
 **Cos'è.** Il 03/10 Luca ha incollato una nota su come un'app di palestra deve dare contesto al modello (quattro strati: profilo,
 stato, dettaglio recente, storico aggregato calcolato in codice; niente database vettoriale) e ha chiesto uno scan del repo. Lo scan
-ha detto che la logica è già quella di Hybrx, con quattro difetti: quattro «finestre» di 7, 14 giorni e 4 settimane che leggono una
+ha detto che la logica è già quella di Myono, con quattro difetti: quattro «finestre» di 7, 14 giorni e 4 settimane che leggono una
 pagina da 10 righe; il coach della palestra che non vede la volta prima; chi scrive le schede senza carichi né storico; e note che
 copiano tabelle («ha una gara il 3 maggio»). Poi quattro regole, di Luca: **una nota è un fatto derivato dai dati, mai la copia di una
 riga**; **le abitudini entrano sempre nel contesto e il coach ne tiene conto anche quando agisce**; **si rimettono in discussione**;
@@ -2626,7 +2626,7 @@ seconda serie non era spuntata (o era a corpo libero), il carico della terza fin
 
 > **[14/10]** *Davide*, in più (DECISIONI 2026-10-14 (1)): le ripetizioni fisse al posto degli intervalli
 > (`GymSkeleton.dosage`), gli accessori che completano una seduta quando l'atleta chiede più esercizi
-> (`GymSkeleton.COMPLETES`), e quanto costa un giorno di palestra quando i giorni li sceglie Hybrx (`GymBuilder.chooseDays`:
+> (`GymSkeleton.COMPLETES`), e quanto costa un giorno di palestra quando i giorni li sceglie Myono (`GymBuilder.chooseDays`:
 > un'altra seduta lo stesso giorno, il giorno prima delle ripetute o del lungo, nessuna fascia scritta, due giorni di fila).
 
 **Se non si fa.** Le schede restano scritte dal modello a nomi liberi: lo stesso esercizio con nomi diversi, lo
@@ -2850,7 +2850,7 @@ piano» con le schede nei giorni, la durata a quattro scelte e l'obiettivo, la p
 stato di ogni seduta. Ogni lotto li rifà sui dati veri e li mostra prima di `main`.
 
 **Le decisioni (08/10).**
-1. **I piani convivono.** «Nuovo piano» chiede «Lo compongo con le mie schede» o «Me lo scrive Hybrx» (il generatore di
+1. **I piani convivono.** «Nuovo piano» chiede «Lo compongo con le mie schede» o «Me lo scrive Myono» (il generatore di
    oggi, che resta com'è). Stessa lista e stessa tabella (`macro_cycles` con un tipo in più); il generatore che scrive
    schede è un lotto dopo.
 2. **Modificare una scheda cambia le sedute future non fatte**; il passato resta com'era. Una scheda usata da un piano
@@ -2870,9 +2870,9 @@ stato di ogni seduta. Ogni lotto li rifà sui dati veri e li mostra prima di `ma
 8. **La pausa toglie le sedute future non fatte**; alla ripresa si riscrivono da oggi, le settimane restano ferme e la
    fine si sposta (una gara no). «Modifica il piano» cambia solo il futuro e non tocca le sedute spostate, saltate o fatte.
 9. **L'obiettivo è una data segnata (gara o evento):** il piano finisce lì, l'ultima settimana è di scarico e i due
-   giorni prima facili; per maratona, mezza e Hyrox Hybrx suggerisce anche il suo piano. Il risultato senza data dopo.
+   giorni prima facili; per maratona, mezza e Hyrox Myono suggerisce anche il suo piano. Il risultato senza data dopo.
 10. **La bici diventa una disciplina vera, in un lotto suo** dopo corsa, nuoto e Hyrox.
-11. **Le schede che propone Hybrx le scrive Java** da modelli fissi (lento, ripetute, soglia, lungo, vasche) con i passi
+11. **Le schede che propone Myono le scrive Java** da modelli fissi (lento, ripetute, soglia, lungo, vasche) con i passi
    dell'atleta: costo zero di modello. Dopo: la foto di una scheda di corsa; il modello che sceglie fra candidati.
 12. **«Carico che cresce» usa i numeri già approvati il 03/10** (`PlanWriter`: +7% a settimana, blocchi 3+1, tetto +25%,
    nuoto +30%), arrotondati per unità, finché Davide non li rivede; in palestra resta la progressione per esercizio.
@@ -2889,7 +2889,7 @@ stato di ogni seduta. Ogni lotto li rifà sui dati veri e li mostra prima di `ma
 
 **Da decidere dopo, con un default:** i dati di oggi restano come sono (le schede esistenti diventano «Palestra» e si
 possono cambiare; i piani generati e le sedute del builder non si convertono); i bersagli sono fissi per le schede
-scritte a mano e relativi (zona, passo calcolato da Java) per quelle di Hybrx.
+scritte a mano e relativi (zona, passo calcolato da Java) per quelle di Myono.
 
 **Già deciso dal repo, vale per ogni lotto.** Ownership nella query e l'atleta in ogni chiave di cache; il legame
 piano→scheda porta `user_id` con una chiave composta, come `activity_laps` (serve `UNIQUE(user_id, id)` su
@@ -2928,7 +2928,7 @@ chiamata passa da `AiBudgetGuard`. Prova vista fallire, `*IT` per ogni query, do
   dolore sui blocchi, la scheda della seduta nel prompt in forma compatta.
 - **Il confronto con la scheda senza «Esegui», per gli sport di distanza** (in lista per decisione di Luca, 09/10 sera:
   *«Lascia com'è»*, *«In lista»*). Il ragionamento di Luca: per corsa, trail, camminata, trekking e nuoto chi ha battito e
-  cadenza fa partire l'allenamento sull'orologio o sull'app che li registra, e Hybrx lo pesca e lo interpreta; la palestra
+  cadenza fa partire l'allenamento sull'orologio o sull'app che li registra, e Myono lo pesca e lo interpreta; la palestra
   invece si usa senza niente di esterno. La proposta: l'allenamento dell'orologio, nel giorno di una scheda a blocchi, crea
   da solo la seduta riempita dai giri e la carta «Dall'orologio», senza aprire il tracker; «Esegui» resta per palestra,
   Hyrox, CrossFit e OCR, dove l'orologio non misura le stazioni. Il codice c'è quasi tutto (`WatchLaps`): cambia chi apre
@@ -2941,10 +2941,10 @@ chiamata passa da `AiBudgetGuard`. Prova vista fallire, `*IT` per ogni query, do
     `recovery_s`): da V157 non si scrivono più, e restano solo perché il contenitore di prima le legge durante il rilascio.
     Una migrazione sola, quando V157 è in produzione da qualche giorno (OPERAZIONI.md, V157). Se non si fa, cinque colonne
     ferme a com'erano l'09/10 che chi legge il database prende per vere.
-- **L6 — Hybrx propone schede.** *I modelli in Java fatti il 09/10 (DECISIONI 2026-10-09 (2)); la foto fatta il 09/10,
+- **L6 — Myono propone schede.** *I modelli in Java fatti il 09/10 (DECISIONI 2026-10-09 (2)); la foto fatta il 09/10,
   con lo sport come primo passo di «Nuova scheda» (DECISIONI 2026-10-09 (10)); resta il modello che sceglie, che per gli
-  sport a blocchi e' la carta «Me la scrive Hybrx», oggi «A breve».* I modelli in Java; poi la foto, poi il modello che sceglie. Dopo, la bici (lotto suo).
-  - **«Me la scrive Hybrx» per gli sport a blocchi** (in lista per decisione di Luca, 09/10: *«In DA-FARE»*). Oggi la carta
+  sport a blocchi e' la carta «Me la scrive Myono», oggi «A breve».* I modelli in Java; poi la foto, poi il modello che sceglie. Dopo, la bici (lotto suo).
+  - **«Me la scrive Myono» per gli sport a blocchi** (in lista per decisione di Luca, 09/10: *«In DA-FARE»*). Oggi la carta
     c'e', spenta e «A breve», nel passo «Come» di corsa, nuoto, Hyrox e degli altri. Il primo giro sarebbe come la palestra:
     Java imposta la scheda (i modelli di L6, adattati al livello e ai passi dichiarati), il modello sceglie e spiega, e
     l'atleta la vede nel passo «Scheda» prima di crearla. **Prima servono le regole di Davide**: per livello e per sport,
@@ -2973,7 +2973,7 @@ dolore su una seduta a blocchi (si accorcia il lavoro, o la qualità diventa un 
 (otto tratti da 2′ al passo della soglia, 2′ di corsa lenta fra uno e l'altro: i numeri provvisori del 09/10).
 
 **Se non si fa.** La scheda resta solo della palestra, la corsa resta una riga con km e una nota, e un piano resta
-qualcosa che solo Hybrx sa scrivere: l'atleta che ha già la sua settimana non la può mettere in Hybrx se non seduta per
+qualcosa che solo Myono sa scrivere: l'atleta che ha già la sua settimana non la può mettere in Myono se non seduta per
 seduta.
 
 ## 38. Le analisi: caricarle, tenerle a storico, vederne l'andamento — *in lista (09/10)*
@@ -3051,7 +3051,7 @@ in `docs/prodotto/ALLENAMENTI-IN-ESECUZIONE.md`, le decisioni in `docs/DECISIONI
   del telefono. **Arriva con un'app nuova**: da compilare (il workflow `mobile`, fermo per il pagamento di GitHub, o in
   locale), da provare su un telefono vero per lato, e da pubblicare con la dichiarazione di Play per il servizio di
   posizione e la spiegazione ad App Review per la modalità in sottofondo (`OPERAZIONI.md` §9bis).*
-- **Lotto 6: la fusione, rivista per famiglie.** «Solo Hybrx: alcuni dati mancano; Hybrx e un dispositivo: si fondono; solo il
+- **Lotto 6: la fusione, rivista per famiglie.** «Solo Myono: alcuni dati mancano; Myono e un dispositivo: si fondono; solo il
   dispositivo: i suoi dati». L'analisi del 10/10 ha trovato otto difetti della fusione di oggi, da chiudere con una regola
   sola: il passo di un Hyrox unito a un dispositivo di un altro sport; le calorie fra fusione e ricostruzione; il pareggio
   sull'ora d'osservazione; l'etichetta «Stima/Misurato» del monitor; il passo di una seduta a blocchi (metri spuntati su
@@ -3146,7 +3146,7 @@ interruttori di produzione erano variabili su Railway che scavalcavano il valore
 connettore dà - i nomi, i log, il dominio - e i due che non si vedevano chiesti a Luca: 1000 chiamate confermato, e
 `SUPPORT_EMAIL` resta su Railway (*«Ma non avevamo detto che le email rimangono su railway?»*).
 - `application-prod.properties` scrive fissi i cinque valori che in produzione sono diversi (le 1000 chiamate, i 10
-  milioni di token, il pilota della Salute acceso, `https://www.hybrx.it`, `/data/fit`); il modello, l'orario della notte
+  milioni di token, il pilota della Salute acceso, `https://www.myono.it,https://www.hybrx.it`, `/data/fit`); il modello, l'orario della notte
   e la soglia delle richieste lente, uguali al codice, stanno in `application.properties`.
 - Su Railway restano `OPENAI_API_KEY`, `DB_URL`, `DB_USER`, `DB_PASSWORD`, le tre email (`SUPPORT_EMAIL`,
   `AI_UNLIMITED_ACCOUNTS`, `AI_CONTEXT_ACCOUNTS`) e le `RAILWAY_*`.
@@ -3231,7 +3231,7 @@ Segnalate da Luca il 29/10 durante una seduta vera («Metabolico», eseguita in 
    valutazione dello sforzo»*. Luca: *«Invece le ha eccome le serie e i carichi, le ho eseguita in app apposta! Analizza e trova
    la causa»*. La causa va trovata: cosa riceve il modello di una seduta eseguita con «Esegui» (le serie del tracker, i carichi,
    le ripetute fatte), e perché qui non arrivava.
-5. **L'icona di «Hybrx sta scrivendo…» a volte sbiadita** (fuori dalla scheda, nella chat): Luca, con la cattura, *«A volte
+5. **L'icona di «Myono sta scrivendo…» a volte sbiadita** (fuori dalla scheda, nella chat): Luca, con la cattura, *«A volte
    l'icona appare sbiadita, deve sempre apparire brillante come il resto due colori»*.
 
 **Perché non adesso.** Deciso da Luca il 29/10: prima si finisce la settimana adattiva (§26).
@@ -3317,7 +3317,7 @@ spostamento a mano nell'agenda (`moved_by_hand`); i carichi (`LoadProgression`, 
   lì che diventano abitudini del riorganizzatore.
 - ~~**F4 - La settimana in un foglio solo.**~~ *Fatta il 31/10* (`docs/DECISIONI.md` 2026-10-31 (3): «Sistema la settimana», la carta in home, gli orari con «Qualcosa da dire?», il passo 2 con le frecce di «Riorganizza» e un sì solo). La carta della domenica apre «Riorganizza» su «La prossima», con i giorni degli orari
   toccabili, le parole e l'anteprima: una conferma sola invece di «Conferma e riformula» e «Va bene così».
-- ~~**F5 - Una carta «Hybrx propone» in home**~~ *Fatta il 31/10* (`docs/DECISIONI.md` 2026-10-31 (5), mock B): il mattino
+- ~~**F5 - Una carta «Myono propone» in home**~~ *Fatta il 31/10* (`docs/DECISIONI.md` 2026-10-31 (5), mock B): il mattino
   aperto, i DOMS e il dolore in righe che aprono la chat; «Applica» / «Lascia com'è» al mattino e per le proposte di
   settimana. La riga «Seduta saltata» aspetta M1b.
 - ~~**F6 - Un disegno solo per ogni proposta che sposta sedute**~~ *Fatta il 31/10*: le due file con le frecce in chat. Al
@@ -3659,7 +3659,7 @@ segreti della chiave (`HYBRX_KEYSTORE_BASE64`, `HYBRX_KEYSTORE_PASSWORD`, `HYBRX
 Luca, poi si rilancia il workflow. Il conto dei minuti: un giro completo costa circa 35-40 centesimi dei $12 al mese del piano
 gratuito, quasi tutti per la build su Mac.
 
-## 65. Il piano di allenamento usa le schede dell'atleta e le sue sedute scritte a mano — *chiesto il 02/11; passi 0-4, R e F fatti il 02/11; il 03/11 le schede di Hybrx che si aprono dal piano, lo scarico applicato dal tracker, la forma che manca e la creazione guidata nel piano; resta il 5*
+## 65. Il piano di allenamento usa le schede dell'atleta e le sue sedute scritte a mano — *chiesto il 02/11; passi 0-4, R e F fatti il 02/11; il 03/11 le schede di Myono che si aprono dal piano, lo scarico applicato dal tracker, la forma che manca e la creazione guidata nel piano; resta il 5*
 
 Luca, 02/11: *«bisogna fare in modo che la creazione del piano di allenamento riconosce le schede già caricate dall'utente, le
 identifica i distretti muscolari colpiti e che tipo di schede sono, e le integra a loro volta dentro il piano. Cioè, se l'utente
@@ -3669,8 +3669,8 @@ crea un piano di allenamento deve integrare quelle sedute se sono della stessa d
 
 **Le quattro risposte di Luca** (02/11, alle domande del progetto):
 
-1. **Una strada sola**: «Me lo scrive Hybrx» assorbe «Lo compongo con le mie schede» (i piani `SCHEDULES`, V150).
-2. **Le schede «Nuove», o quelle che mancano, le scrive Hybrx come schede vere** dal primo rilascio: una chiamata al modello,
+1. **Una strada sola**: «Me lo scrive Myono» assorbe «Lo compongo con le mie schede» (i piani `SCHEDULES`, V150).
+2. **Le schede «Nuove», o quelle che mancano, le scrive Myono come schede vere** dal primo rilascio: una chiamata al modello,
    nella corsia della scheda di palestra (`GymPlanFromCatalog`, sotto `AiBudgetGuard`).
 3. **Più schede che sedute di palestra**: le schede **ruotano**, settimana A e settimana B.
 4. **Le sedute scritte a mano della stessa disciplina contano da sole**: quella settimana il piano ne mette di meno, le lascia
@@ -3699,9 +3699,9 @@ multiplo di 30).
 | **1** | Che scheda è | `SessionLoads.ofCards`: per ogni scheda il carico, la forma (total body, parte alta, gambe, spinta, trazione), lo scopo (forza, massa, tenuta) e se è pesante, con una query per tutte; l'etichetta «GAMBE · FORZA · 6 ESERCIZI» con le chiavi che ci sono già (`plan.fixed.name.*`, `gym.focus.short.*`, `plan.exerciseCount`). Nessuno la chiama ancora: la legge il passo 3 | **fatto (02/11)** |
 | **2** | Le sedute a mano contano e restano | `PlanCalendar.write` legge `handWrittenBetween` per le discipline del piano (la palestra è `STRENGTH` e `TRAINING`), e `PlanWriter.Spec` / `MixedWeeks` ricevono per ogni settimana le sedute già fissate: ne scrivono di meno, il giorno resta loro, `macro_cycle_id` resta vuoto. La pagina del piano dice «2 sedute tue contano nel piano». Righe in `APlanWritesEveryWeekTest` e `AMixedPlanFitsTogetherTest` | **fatto (02/11)**: `MixedWeeks.Extras`, le sedute a mano fissate e contate, «Scritta da te», e due palestre medie di fila solo con il sì (vuoto = «no» per il piano); il blocco di una gara no (passo 5). DECISIONI 2026-11-02 (38) |
 | **3** | «Uso le mie» | la domanda nel modulo del piano quando il piano ha la palestra e l'atleta ha schede di palestra (le etichette del passo 1); una migrazione `macro_cycle_cards` (piano, scheda, posizione); il carico vero in `PlanWriter.Session` e in `MixedWeeks` al posto di «palestra di cui non si sa niente»; le righe scritte con `plan_id`. La scheda pesante (`Card.heavy`) prende il posto di `GYM_HEAVY` | **fatto (02/11)**: V193, la domanda e le righe, «Due attività uguali di fila» nel modulo, lo scarico al 70% nella nota, la pagina del piano; le schede che mancano restano del generatore fino al passo 4. DECISIONI 2026-11-02 (40) |
-| **4** | Hybrx scrive le schede che mancano | con «Nuove», o con meno schede che sedute: la forma che manca (ha GAMBE → scrive PARTE ALTA) dallo scheletro (`GymSkeleton`), il modello sceglie fra i candidati come oggi, e le schede nuove si attaccano al piano | **fatto (02/11 e 03/11)**: scritte come schede vere dopo il piano (`GymBuilder.writeForAPlan`, corsia `gym-plan`) e attaccate, «Scritta da Hybrx» (02/11, DECISIONI 2026-11-02 (41)). **Il 03/11** (Luca: *«Non vanno bene le schede così [...] vere e proprie schede con l'editor, eseguibili»*): la riga della pagina del piano apre la scheda (`/plans/{id}`, da lì «Esegui scheda»), dice solo i primi esercizi, e le schede di Hybrx portano i chili dell'ultima volta come l'editor (DECISIONI 2026-11-03 (4)); e completano quelle spuntate, nella loro famiglia e sui distretti che mancano (`GymSkeleton.complementing`, DECISIONI 2026-11-03 (3)) |
+| **4** | Myono scrive le schede che mancano | con «Nuove», o con meno schede che sedute: la forma che manca (ha GAMBE → scrive PARTE ALTA) dallo scheletro (`GymSkeleton`), il modello sceglie fra i candidati come oggi, e le schede nuove si attaccano al piano | **fatto (02/11 e 03/11)**: scritte come schede vere dopo il piano (`GymBuilder.writeForAPlan`, corsia `gym-plan`) e attaccate, «Scritta da Myono» (02/11, DECISIONI 2026-11-02 (41)). **Il 03/11** (Luca: *«Non vanno bene le schede così [...] vere e proprie schede con l'editor, eseguibili»*): la riga della pagina del piano apre la scheda (`/plans/{id}`, da lì «Esegui scheda»), dice solo i primi esercizi, e le schede di Myono portano i chili dell'ultima volta come l'editor (DECISIONI 2026-11-03 (4)); e completano quelle spuntate, nella loro famiglia e sui distretti che mancano (`GymSkeleton.complementing`, DECISIONI 2026-11-03 (3)) |
 | **5** | Hyrox, CrossFit e i blocchi verso una gara | i giorni di forza di `ProgrammeWriter` prendono le schede come il passo 3 | da fare |
-| **F** | Una strada sola | «Lo compongo con le mie schede» sparisce dentro «Me lo scrive Hybrx»; i piani `SCHEDULES` che ci sono si leggono come prima (`ScheduleWeeks`, `GymBuilder.putOnTheCalendar`), e uno nuovo non nasce più | **fatto (02/11)**: niente foglio, `/piani/schede/nuovo` porta a «Nuovo piano», la carta della home anche; «Modifica il piano» resta per quelli che ci sono. L'ultima porta che creava un piano di schede, «Mettila anche in calendario» della creazione guidata, dal 03/11 porta le schede nel piano dell'atleta o in «Nuovo piano» (Luca: *«Mettila anche in calendario anche in guidata»*, DECISIONI 2026-11-03 (7)). Resta `SchedulePlanService.create` senza chiamanti fuori da `ASchedulePlanLandsOnTheCalendarIT`, che lo usa per preparare i piani di schede: da potare riscrivendo quelle preparazioni. DECISIONI 2026-11-02 (42) |
+| **F** | Una strada sola | «Lo compongo con le mie schede» sparisce dentro «Me lo scrive Myono»; i piani `SCHEDULES` che ci sono si leggono come prima (`ScheduleWeeks`, `GymBuilder.putOnTheCalendar`), e uno nuovo non nasce più | **fatto (02/11)**: niente foglio, `/piani/schede/nuovo` porta a «Nuovo piano», la carta della home anche; «Modifica il piano» resta per quelli che ci sono. L'ultima porta che creava un piano di schede, «Mettila anche in calendario» della creazione guidata, dal 03/11 porta le schede nel piano dell'atleta o in «Nuovo piano» (Luca: *«Mettila anche in calendario anche in guidata»*, DECISIONI 2026-11-03 (7)). Resta `SchedulePlanService.create` senza chiamanti fuori da `ASchedulePlanLandsOnTheCalendarIT`, che lo usa per preparare i piani di schede: da potare riscrivendo quelle preparazioni. DECISIONI 2026-11-02 (42) |
 | **R** | La rotazione A/B | più schede che sedute: la settimana A ne usa una parte e la B il resto, nell'ordine scelto; la nota del giorno dice quale | **fatto (02/11)**, con il 3: A le prime, B le seguenti ricominciando dalla prima, al più il doppio delle palestre; la nota non dice «A» o «B», dice la scheda |
 
 **Da mostrare prima** (i mock, 30/09: *«prima voglio i mockup»*): la domanda nel modulo («Hai già 4 schede di palestra: uso
@@ -3721,7 +3721,7 @@ piano con le sedute a mano contate; una settimana A e una B.
   Oggi quella scelta è in «Organizza» (`users.alike_days_apart`, V188; `UserService...neverAlikeBackToBack`, le scelte «Si può» e
   «Mai»), non nel modulo del piano, e **vuota vale «si può»** (Davide, 30/10: *«una settimana può reggerne 7»*). Luca dice «se non
   ha accettato no»: da chiedergli se il vuoto diventa «no» e se il modulo del piano deve chiederlo.
-- **I recuperi delle schede che scrive Hybrx** sulla griglia di 30 secondi, da 60 al massimo che Luca conferma, e quelli per
+- **I recuperi delle schede che scrive Myono** sulla griglia di 30 secondi, da 60 al massimo che Luca conferma, e quelli per
   scopo delle sue parole (forza 150 a 8 ripetizioni e 180 sotto, massa 90-150, tenuta 60-90). Oggi `GymSkeleton.dosage` ne scrive
   fuori griglia (75, 105, 45) e la forza da 5 con 150: si corregge lì, con l'editor delle schede che propone la stessa griglia.
   **Fatto il 02/11** (DECISIONI 2026-11-02 (39)): il massimo è 300 (Luca), i recuperi dalle ripetizioni sulla griglia, la
@@ -3737,11 +3737,11 @@ piano con le sedute a mano contate; una settimana A e una B.
   più serie); ~~il massimo dei recuperi~~ (300, 02/11); ~~il «no» di default~~ (deciso il 02/11: per il piano il vuoto vale «no»,
   e il modulo lo chiede). Restano: se il campo del recupero della scheda deve rifiutare o arrotondare un recupero fuori
   griglia invece di proporla; se potare `SchedulePlanService.create`, che dal 03/11 non ha chiamanti fuori dalle prove.
-  ~~Se «Mettila in calendario» del builder delle schede debba creare un piano scritto da Hybrx invece di un piano di schede~~
+  ~~Se «Mettila in calendario» del builder delle schede debba creare un piano scritto da Myono invece di un piano di schede~~
   (deciso il 03/11: le schede vanno nel piano dell'atleta che ha la palestra, o in «Nuovo piano» già spuntate; e i chili
   dell'ultima volta anche nella scheda sola della guidata, DECISIONI 2026-11-03 (7)). ~~Se la scheda in esecuzione debba applicare da sola il 70% della settimana di scarico~~ (deciso e
   fatto il 03/11: sì, DECISIONI 2026-11-03 (2)).
-- **Da fare**: il passo 5 (Hyrox, CrossFit e i blocchi verso una gara). ~~La forma che manca nelle schede che scrive Hybrx~~
+- **Da fare**: il passo 5 (Hyrox, CrossFit e i blocchi verso una gara). ~~La forma che manca nelle schede che scrive Myono~~
   (fatta il 03/11: accanto alle schede spuntate lo scheletro sceglie le sedute che le completano, DECISIONI 2026-11-03 (3)).
 - **Per Davide** (03/11): i chili dell'ultima volta copiati serie per serie anche quando la scheda nuova chiede altre ripetizioni
   (la regola dell'editor, DA-FARE §33); un carico dal massimale non c'è. E la tabella delle famiglie in
@@ -3806,9 +3806,9 @@ e scritta nell'informativa.
 
 **Il testo:**
 
-> **Benvenuto nel test di Hybrx 👋**
+> **Benvenuto nel test di Myono 👋**
 >
-> Grazie per provare Hybrx prima di tutti. Hybrx è un coach che ogni mattina guarda come stai e sistema i tuoi allenamenti
+> Grazie per provare Myono prima di tutti. Myono è un coach che ogni mattina guarda come stai e sistema i tuoi allenamenti
 > della settimana, per allenarti con continuità senza esagerare.
 >
 > **Cosa ti chiediamo, ogni giorno (2 minuti)**
@@ -3833,12 +3833,12 @@ e scritta nell'informativa.
 > Scrivici su [WhatsApp / email / canale].
 >
 > **Condividi i tuoi allenamenti 📸**
-> Dopo un allenamento tocca **Condividi**: Hybrx prepara l'immagine per le storie. Pubblicala su Instagram taggando
+> Dopo un allenamento tocca **Condividi**: Myono prepara l'immagine per le storie. Pubblicala su Instagram taggando
 > **[@account]** e usando **[#hashtag]**. Ogni storia ci aiuta a farci conoscere, e le ricondivideremo.
 >
 > **Da sapere**
 > - Il test dura fino al **[data]**. Alla fine avrai un'offerta riservata per i primi iscritti.
-> - Hybrx non fa diagnosi e non sostituisce il medico: per un dolore che non passa, rivolgiti a un professionista.
+> - Myono non fa diagnosi e non sostituisce il medico: per un dolore che non passa, rivolgiti a un professionista.
 > - I tuoi dati restano tuoi. Durante il test guardiamo quanto vengono usate le funzioni, non cosa scrivi.
 >
 > Buon allenamento!
@@ -3871,7 +3871,7 @@ può cambiare; se è già su `main`, la tabella sotto è una migrazione nuova e 
    queste in foto, dove vedi card doppia, uniscila in una»* - le due carte che stavano in una cattura diventano una card
    sola, con i due titoli dentro):
    1. **«Ogni giorno, 2 minuti» + «Prova almeno una volta»**, chiave `daily`: sopra, il titolo «Benvenuto nel test 👋» e le
-      due righe su cos'è Hybrx; dentro la card i quattro passi numerati, poi il secondo titolo e i quattro punti da provare;
+      due righe su cos'è Myono; dentro la card i quattro passi numerati, poi il secondo titolo e i quattro punti da provare;
    2. **«Cosa segnalarci»**, chiave `report`: i quattro casi e «Scrivici su …» se c'è `TESTER_CONTACT`;
    3. **«Condividi i tuoi allenamenti» + «Da sapere»**, chiave `share`: la condivisione (con Instagram e hashtag se ci sono),
       poi il secondo titolo con la fine del test se c'è `TESTER_ENDS_ON`, il medico, i dati, «Buon allenamento!» e la firma.
@@ -3910,7 +3910,7 @@ può cambiare; se è già su `main`, la tabella sotto è una migrazione nuova e 
 5. **Senza script funziona**: ogni card è un modulo con il suo bottone, e la risposta è la pagina con la card successiva.
    Con lo script, la card nuova entra con il movimento di casa (`--motion-in`), e il battito sul bottone.
 6. **Riletto dal menu** («Account» → «Il test»): tutte le card una sotto l'altra, ognuna con «Accettata il …» al posto del
-   bottone, e in fondo «Torna a Hybrx».
+   bottone, e in fondo «Torna a Myono».
 7. **Se il testo cambia** (una versione nuova di una card), da decidere: chi l'aveva accettata la riaccetta, o no. Proposta:
    la versione nella chiave permette di chiederlo; si decide al primo cambio.
 
@@ -3969,7 +3969,7 @@ da fare»*. L'idea e le funzioni di un'app non si proteggono; si proteggono il n
 esserci stati prima.
 
 **Cosa si fa.**
-- **Il marchio «Hybrx» registrato**, se non lo è ancora: all'UIBM per l'Italia o all'EUIPO per tutta l'Europa, nelle classi
+- **Il marchio «Myono» registrato**, se non lo è ancora: all'UIBM per l'Italia o all'EUIPO per tutta l'Europa, nelle classi
   del software e dei servizi di allenamento. È la protezione più concreta e la meno cara contro chi imita. *Luca.*
 - **Le prove con data certa**: una PEC a se stessi con i materiali chiave - la specifica, i documenti di prodotto, le
   decisioni, le schermate principali, i mock - da rifare a ogni tappa importante; la storia del repository fa già da prova
@@ -3987,11 +3987,11 @@ esserci stati prima.
 **Se non si fa.** Chi copia il nome o l'aspetto non si ferma, e il giorno che serve dimostrare di esserci stati prima, o che
 le informazioni erano riservate, mancano le prove.
 
-## ~~70. Il pallino sul fumetto di Hybrx quando il coach ha scritto~~ — *fatta il 05/11 (DECISIONI 2026-11-05 (17)): ogni messaggio del coach, anche di Java; si spegne aprendo la chat; in chat «Nuovo». Le notifiche del telefono restano nella §75*
+## ~~70. Il pallino sul fumetto di Myono quando il coach ha scritto~~ — *fatta il 05/11 (DECISIONI 2026-11-05 (17)): ogni messaggio del coach, anche di Java; si spegne aprendo la chat; in chat «Nuovo». Le notifiche del telefono restano nella §75*
 
 **Cos'è.** Il 04/11, guardando la barra in basso, Luca ha chiesto il mock di un'icona di avvisi; poi *«metti un'icona
 identica a quella del mockup, col fumetto e la pallina che indica che il coach gli ha scritto qualcosa»*. Il calendario resta
-(variante B): il pallino va sul fumetto di Hybrx, che c'è già. Alla domanda «adesso o in lista?», il 04/11: *«Avvisi del coach
+(variante B): il pallino va sul fumetto di Myono, che c'è già. Alla domanda «adesso o in lista?», il 04/11: *«Avvisi del coach
 in da fare»*. Il colore resta quello del mock, il secondo colore della tavolozza (*«Il pallino deve essere rosso e sposta
 la... Niente, lascialo così»*), e di norma non c'è: compare solo quando il coach ha scritto qualcosa che l'atleta non ha
 ancora letto.
@@ -4043,7 +4043,7 @@ il codice (e una migrazione che allenta il CHECK su `moments`), e dopo il deploy
 - **I sessanta «?» fuori dalla home** dicono a cosa serve il riquadro, in una frase, come quelli della home (2026-11-04 (22);
   la regola in `src/main/resources/CLAUDE.md`). I più lunghi stanno nel piano, nel costruttore delle schede, nella creazione
   guidata, nei dispositivi e negli import.
-- **«Modifica» sulla pagina di un piano generato da Hybrx** (quella con il calendario): oggi solo i piani a schede si
+- **«Modifica» sulla pagina di un piano generato da Myono** (quella con il calendario): oggi solo i piani a schede si
   modificano (`/piani/{id}/modifica`). Va deciso cosa vuol dire modificarlo: cambiare i giorni e la durata e far riscrivere il
   futuro, o il nome e basta.
 
@@ -4092,7 +4092,7 @@ non vede la storia di git, quindi il messaggio degli altri commit non arriva.
 
 ## 75. Le notifiche del telefono per i messaggi del coach — *decise il 05/11, aspettano*
 
-**Cos'è.** Luca, 05/11, sulla carta «Hybrx propone» che consigliava di alleggerire per un dolore: *«può essere una buona
+**Cos'è.** Luca, 05/11, sulla carta «Myono propone» che consigliava di alleggerire per un dolore: *«può essere una buona
 occasione per far mandare una notifica push e un messaggio in chat [...] Implementa subito i messaggi in chat. Per le
 notifiche push aspettiamo, poi man mano che mi verranno in mente altri messaggi te li dirò»*. I messaggi in chat ci sono
 (`CoachNudges`, DECISIONI 2026-11-05 (14)); la notifica è la stessa frase sul telefono, sugli stessi motivi.
@@ -4133,22 +4133,22 @@ lo permette, e «annulla la palestra di domani» toglie quella seduta, non la sp
 **Se non si fa.** «Annulla» non annulla, e la settimana riorganizzata può avere due attività lo stesso giorno contro il «no»
 dell'atleta.
 
-## 77. «Le tue schede» divise: quelle dell'atleta e quelle di Hybrx — *chiesta da Davide il 06/11, da fare*
+## 77. «Le tue schede» divise: quelle dell'atleta e quelle di Myono — *chiesta da Davide il 06/11, da fare*
 
-**Cos'è.** Davide, 06/11: nella libreria le schede create o caricate dall'atleta da una parte, quelle scritte da Hybrx (dai
+**Cos'è.** Davide, 06/11: nella libreria le schede create o caricate dall'atleta da una parte, quelle scritte da Myono (dai
 piani, dalla creazione guidata, la scheda del test di forza) dall'altra.
 
-**Come, quando si fa.** Prima si guarda come si riconosce chi l'ha scritta: `macro_cycle_cards.hybrx_wrote` lo dice per le
+**Come, quando si fa.** Prima si guarda come si riconosce chi l'ha scritta: `macro_cycle_cards.myono_wrote` lo dice per le
 schede di un piano, la scheda del test ha il suo segno (V211, `StrengthTestCard`); per le altre può servire una colonna
 (migrazione, con il valore delle righe che ci sono). Poi due gruppi nella pagina, con le regole delle righe di elenco
 (`src/main/resources/CLAUDE.md`), mock prima e catture a 360 e 390.
 
-**Se non si fa.** Le schede dell'atleta si perdono fra quelle che Hybrx scrive da solo a ogni piano.
+**Se non si fa.** Le schede dell'atleta si perdono fra quelle che Myono scrive da solo a ogni piano.
 
-## 78. Il test segnato a mano si sceglie dai test di Hybrx — *chiesta da Davide il 06/11, da fare*
+## 78. Il test segnato a mano si sceglie dai test di Myono — *chiesta da Davide il 06/11, da fare*
 
 **Cos'è.** Davide, 06/11: segnando un test a mano nel calendario, il nome non si scrive libero ma si sceglie da un elenco di
-test preimpostati di Hybrx.
+test preimpostati di Myono.
 
 **Come, quando si fa.** L'elenco c'è già nei messaggi, `planTest.title.*` (corsa, nuoto, palestra, camminata, escursione,
 Hyrox, altro): il foglio «Fissa una gara o un evento» con il tipo «Test» mostra quella scelta al posto del nome libero, e il
@@ -4180,7 +4180,7 @@ CrossFit del 10/10); il server tiene il formato e i numeri. La scheda si esegue 
 
 ## 80. Ogni proposta di modifica degli allenamenti in Home e in chat, applicabile dalle due — *decisa da Luca il 07/11, da fare*
 
-**Chiesto.** Luca, 07/11, con il «Hybrx dice» che prometteva *«il check mattutino dell'app ti proporrà la modifica con i suoi
+**Chiesto.** Luca, 07/11, con il «Myono dice» che prometteva *«il check mattutino dell'app ti proporrà la modifica con i suoi
 pulsanti»* e nessuna proposta in giro: *«D'ora in poi tutti i consigli di modifica degli allenamenti, ad esclusione della modifica
 dei carichi e degli esercizi interni a una scheda avviata, deve accadere con un messaggio in home e contestualmente un messaggio
 in chat con la richiesta di applicare o no la modifica, sia in home sia dalla chat.»*
@@ -4195,7 +4195,7 @@ in chat con la richiesta di applicare o no la modifica, sia in home sia dalla ch
 
 **Come.** Ogni proposta tiene il suo posto dove sta oggi, e se ne fa lo specchio dall'altra parte: un messaggio di Java in chat
 (`CoachNudges`, un motivo per tipo) con «Applica» e «Lascia com'è» che chiamano gli stessi indirizzi della Home; e una riga in
-«Hybrx propone» per le proposte nate in chat, che chiama `ChatService.decide`. Applicata da una parte, si chiude anche dall'altra.
+«Myono propone» per le proposte nate in chat, che chiama `ChatService.decide`. Applicata da una parte, si chiude anche dall'altra.
 E la regola 8e dice la proposta solo quando il server ne ha una.
 
 ## 81. La proposta del piano come calendario del mese — *fatta il 07/11 (DECISIONI 2026-11-07 (25)), su `main` dalla v1.9.5*
@@ -4299,7 +4299,7 @@ queste sessioni alcuni siti non si aprono); la 43, di Michael Pollan, è un cons
 ## 89. Il bundle id da `app.hybrx.mobile` a Myono: un'app nuova, il profilo di firma e i segreti — *per Luca (12/11)*
 
 **Chiesto** (Luca, 12/11): *«Ok quindi poi dovrò rifare i certificati, fare una nuova app su TestFlight e rinominare i
-segreti»*, *«mettilo in da fare per Luca»*. Il 12/11 è cominciato il cambio dei nomi interni da Hybrx a Myono (DECISIONI
+segreti»*, *«mettilo in da fare per Luca»*. Il 12/11 è cominciato il cambio dei nomi interni al nome nuovo (DECISIONI
 2026-11-12 (1), stato nome per nome in [`REBRANDING.md`](REBRANDING.md) §3.2); l'unico nome lasciato apposta è il *bundle
 id* dell'app, `app.hybrx.mobile`, e su Android l'`applicationId` uguale, perché cambiarlo non è una build nuova: è un'app
 nuova.
@@ -4317,9 +4317,15 @@ nuova.
   stesso momento, e il valore di `HYBRX_APP_ID`.
 - **Il server.** Deve riconoscere per un periodo tutte e due le app; chi ha la vecchia la disinstalla a mano, perché un
   bundle id nuovo non arriva come aggiornamento.
+- **Quello che il server tiene per la build di prima, da togliere insieme** (Luca, 14/11: *«lo toccheremo insieme quando
+  faccio la build»*). È l'elenco delle eccezioni della prova del nome (`TheOldNameIsGoneTest.KEPT_FOR_THE_BUILD`), e
+  ognuna va via con la sua riga: il dominio di prima in `app.public-base-url` (`application-prod.properties`) e sul
+  servizio di Railway; il marcatore dell'app di prima in `NativeAppAdvice.CONTAINER`; il plugin della salute di prima,
+  cercato in `app.js`, `health-sync.js` e `run.js`; i due cookie di prima (`GracefulRememberMeServices.COOKIE_BEFORE`,
+  `LookCookie.NAME_BEFORE`); il progetto `mobile/` e i workflow `ci.yml` e `mobile.yml`, con i nomi dei segreti.
 
 **Se non si fa.** Niente che un atleta veda: il bundle id si legge solo su App Store Connect e nelle impostazioni di firma.
-Resta l'ultimo posto dove c'è scritto Hybrx.
+Resta l'ultimo posto dove c'è scritto il nome di prima.
 
 ## 92. La password salvata nell'app nativa: il collegamento fra l'app e il sito — *per Luca (13/11)*
 
@@ -4430,6 +4436,19 @@ Si guarda la causa prima di togliere la classe.
 
 **Se non si fa.** Una classe che gira a ogni avvio senza trovare niente, e una chiave che nessuna pagina usa più: codice morto.
 
+## 94. Il secondo rilascio della colonna di «l'ha scritta Myono»: togliere quella di prima — *da fare dopo il deploy (14/11)*
+
+**Cos'è.** Il 14/11 Luca ha chiesto che nel database non resti il nome di prima (*«né colonne, né tabelle»*). La colonna
+che dice chi ha scritto una scheda (`training_plans`, `macro_cycle_cards`) si rinomina in due rilasci, come la regola delle
+migrazioni chiede: V229 apre `myono_wrote`, e un trigger la tiene in pari con quella di prima finché l'istanza di prima
+serve le pagine (DECISIONI 2026-11-14 (2)). Questo è il secondo.
+
+**Cosa c'è da fare**, dopo il deploy `SUCCESS` del primo: una migrazione che toglie i due trigger, la funzione
+`keep_who_wrote_in_step` e la colonna di prima dalle due tabelle (V229 dice quali sono); `WhoWroteACardStaysInStepIT` se ne
+va con loro, e la migrazione nuova ha la sua prova.
+
+**Se non si fa.** Una colonna che nessuno legge, tenuta in pari a ogni scrittura di una scheda, con il nome di prima.
+
 ## 13. Promemoria — tutto quello che resta, in una tabella
 
 **Questa sezione sta in fondo e ci resta.** È la prima cosa da leggere aprendo il file e l'ultima
@@ -4468,7 +4487,7 @@ ragione va in `docs/DECISIONI.md`. Il dettaglio di ogni sessione è nella §6, s
 | **§68** | Le spunte di riservatezza e non concorrenza | due spunte al primo accesso, l'accettazione registrata con la versione | i testi da Luca, e un avvocato | decise (03/11), da fare |
 | **§69** | Le misure contro chi copia | il marchio registrato, la PEC a se stessi con i materiali, il segreto commerciale protetto, l'accordo con i coach, il tentativo di copia da un avvocato | Luca, e un avvocato | decise (03/11), da fare |
 | **§64** | La firma di Android | mancano su GitHub i quattro segreti della chiave (`HYBRX_KEYSTORE_BASE64`, `HYBRX_KEYSTORE_PASSWORD`, `HYBRX_KEY_ALIAS`, `HYBRX_KEY_PASSWORD`); poi si rilancia il workflow `mobile` | Luca, per i segreti | in lista (04/11) |
-| ~~**§70**~~ | ~~Il pallino sul fumetto di Hybrx quando il coach ha scritto~~ | fatta: ogni messaggio del coach non visto, anche di Java, con il rimbalzo ogni dieci secondi; si spegne aprendo la chat, dove i messaggi nuovi portano «Nuovo» (V207) | — | **fatta (05/11)** |
+| ~~**§70**~~ | ~~Il pallino sul fumetto di Myono quando il coach ha scritto~~ | fatta: ogni messaggio del coach non visto, anche di Java, con il rimbalzo ogni dieci secondi; si spegne aprendo la chat, dove i messaggi nuovi portano «Nuovo» (V207) | — | **fatta (05/11)** |
 | **§71** | ~~«La tua settimana tipo»~~, poi il rilascio dopo «Via gli orari» | la pagina degli orari se n'è andata il 13/11 (DECISIONI 2026-11-13 (25)); restano il `DROP` delle colonne delle ore e di `users.never_train_days`, e l'alias `POST /orari/giorno` | il via di Luca, dopo il deploy `SUCCESS` | superata (13/11), resta il rilascio dopo |
 | **§72** | I «?» che restano, e «Modifica» su un piano generato | sessanta frasi da accorciare; cosa vuol dire modificare un piano generato | Luca per la modifica | decisi (04/11), da fare |
 | **§73** | Due tavolozze rosa, «Synth chiaro» e «Synth scuro» | `#DE58A7` con l'inchiostro scuro e `#C0416B` con quello bianco, fondo e secondo colore come la rosa | Luca: se logo e saluto seguono l'accento | mock (05/11), in lista |
@@ -4487,6 +4506,7 @@ ragione va in `docs/DECISIONI.md`. Il dettaglio di ogni sessione è nella §6, s
 | **§89** | Il bundle id a Myono | app nuova su App Store Connect e Google Play, profilo di firma nuovo, segreti `HYBRX_*` ricreati con il nome nuovo | Luca | per Luca |
 | **§91** | La CI come in Fedelix, il resto | la protezione di `main` su GitHub (GitHub Pro); il ramo `develop` con l'ambiente di test | il conto di GitHub Actions; GitHub Pro | controlli e SpotBugs bloccante fatti (13/11), il resto in lista |
 | **§93** | La cancellazione di Strava, il secondo rilascio | togliere la pulizia, la chiave `source.strava`, le prove con `STRAVA` | il primo rilascio in produzione, e la riga del registro | da fare dopo il deploy (13/11) |
+| **§94** | La colonna di «l'ha scritta Myono», il secondo rilascio | togliere il trigger e la colonna di prima | il primo rilascio in produzione | da fare dopo il deploy
 | ~~**§50**~~ | Niente grassetto fuori dai titoli | fatta: i titoli a 500, tutto il resto a 400 (`NothingIsBoldButTitlesTest`) | — | fatta il 31/10 |
 | **§51** | Alleggerire il codice senza cambiare quello che fa | il CSS diviso e potato, le quattro classi più grandi spezzate, l'archivio delle decisioni | nessuno | deciso il 31/10, in lista |
 | **§52** | Rifinitura motore Ada | il banco delle settimane di Davide, gli errori dell'uso dentro il banco, il motore dove sbaglia, il criterio di uscita | Luca per gli errori e il criterio; Davide per le settimane | deciso il 31/10, in lista: condizione per l'uscita |
@@ -4500,7 +4520,7 @@ ragione va in `docs/DECISIONI.md`. Il dettaglio di ogni sessione è nella §6, s
 | **§60** | I piani leggono il livello nuovo | nuoto dal passo sui 100 m, Hyrox dal tempo, CrossFit e OCR dal livello: costanti in `PlanWriter` | Davide: le regole | in lista (31/10) |
 | **§61** | ~~La CI di GitHub non parte~~ | ripartita: verde su ogni commit di `main` dal 01/11 | — | risolta |
 | **§64** | Il workflow `mobile` per l'app nuova | iPhone su TestFlight il 02/11 (build 55); Android aspetta i segreti della firma su GitHub | Luca: i segreti Android | a metà (02/11) |
-| **§65** | Il piano usa le schede dell'atleta e le sedute a mano | fatti il 02/11: le sedute a mano contate, i recuperi sulla griglia, «Uso le mie» con la rotazione A/B, le schede che mancano scritte da Hybrx, una strada sola; il 03/11 le righe del piano che aprono la scheda e i chili dell'ultima volta nelle schede di Hybrx, lo scarico messo dal tracker e la forma che manca nelle schede di Hybrx, la creazione guidata che va nel piano dell'atleta e i chili anche nella sua scheda sola. Resta: Hyrox e le gare (passo 5) | Luca: il campo del recupero (proporre o rifiutare), se potare `SchedulePlanService.create`; Davide: le soglie della forma, le famiglie delle schede che completano, i chili dell'ultima volta, `TRAINING` come palestra | passi 0-4, R, F fatti (02/11), il resto del 4 e lo scarico nel tracker (03/11); il 5 in lista |
+| **§65** | Il piano usa le schede dell'atleta e le sedute a mano | fatti il 02/11: le sedute a mano contate, i recuperi sulla griglia, «Uso le mie» con la rotazione A/B, le schede che mancano scritte da Myono, una strada sola; il 03/11 le righe del piano che aprono la scheda e i chili dell'ultima volta nelle schede di Myono, lo scarico messo dal tracker e la forma che manca nelle schede di Myono, la creazione guidata che va nel piano dell'atleta e i chili anche nella sua scheda sola. Resta: Hyrox e le gare (passo 5) | Luca: il campo del recupero (proporre o rifiutare), se potare `SchedulePlanService.create`; Davide: le soglie della forma, le famiglie delle schede che completano, i chili dell'ultima volta, `TRAINING` come palestra | passi 0-4, R, F fatti (02/11), il resto del 4 e lo scarico nel tracker (03/11); il 5 in lista |
 | **§63** | La barra in stile Instagram | la pastiglia scura, la pagina su una pastiglia nel colore di dettaglio: sul ramo `barra-instagram` | Luca: quando riprovarla | messa da parte (02/11) |
 | ~~**§62**~~ | ~~La barra con «Azioni»~~ | il «+» al centro apre una seconda barra: pasto, microfono, allenamento (con «Aggiungi una gara o un evento»); le due icone in SVG | — | **fatta (02/11)** |
 | ~~**§44**~~ | ~~I valori di produzione nel file, non su Railway~~ | fatta: tetti e interruttori fissi in `application-prod.properties`, su Railway solo chiavi, database ed email; le otto variabili spostate tolte da Luca la sera stessa | — | **fatta (23/10)** |
@@ -4534,7 +4554,7 @@ E fuori da ogni sessione, ferme per una ragione che non è il codice:
 | **13.5** | Tre margini del modello calorico (scan S-080) | **fatto** (25/09), confine alle 04:00 compreso | — |
 | **13.6** | Obiettivo calorico scritto a mano e macro (scan S-078) | **fatto** (25/09) | — |
 | **13.7** | Controllare ogni tanto quanto costa aprire la home (scan S-042) | **promemoria** (23/09): vedi §13.7 | a ogni crescita degli atleti, e quando la soglia va rossa |
-| **13.8** | Un'email a noi quando le chiamate al modello arrivano all'80% (scan S-007) | **da fare** (23/09): vedi §13.8 | l'account del fornitore email e il DNS di `myono.it` (era `hybrx.it`; la casella di prima si chiude, 12/11) |
+| **13.8** | Un'email a noi quando le chiamate al modello arrivano all'80% (scan S-007) | **da fare** (23/09): vedi §13.8 | l'account del fornitore email e il DNS di `myono.it` (era il dominio di prima; la casella di prima si chiude, 12/11) |
 | **13.9** | Chiudere l'accesso pubblico al database (scan S-003) | **rimandato** (23/09): vedi §13.9 | una decisione di Luca |
 | **13.10** | Un secondo controllo delle risposte, fatto dal modello | **fatto** (25/09): vedi §13.10 | — |
 | **13.11** | «L'ho fatta un altro giorno», un giorno già passato | **in sospeso per Davide** (24/09): vedi §13.11 | Davide decide se chiude la seduta |
@@ -4690,7 +4710,7 @@ esattamente il caso in cui l'avviso serve.
    permette l'SMTP in uscita solo dal piano Pro in su (documentazione Railway, *Outbound Networking →
    Email delivery*). Chiamato fuori dalla richiesta dell'atleta, e se fallisce non rompe niente.
 4. **Tre variabili**, impostate dall'operatore: `ALERT_EMAIL_API_KEY` (segreta), `ALERT_EMAIL_FROM`
-   (per esempio `avvisi@myono.it` - era `avvisi@hybrx.it` fino al 12/11 -, con il dominio autorizzato dal fornitore - due o tre righe DNS),
+   (per esempio `avvisi@myono.it` - fino al 12/11 sul dominio di prima -, con il dominio autorizzato dal fornitore - due o tre righe DNS),
    `ALERT_EMAIL_TO` (i nostri indirizzi, separati da virgola). Senza le variabili, solo la riga nel log.
 5. **Lo stesso canale servirà ad altri avvisi per noi**: il disco del database quasi pieno (S-008), un
    import che fallisce di continuo, il tetto dei token quando sarà acceso (S-006).

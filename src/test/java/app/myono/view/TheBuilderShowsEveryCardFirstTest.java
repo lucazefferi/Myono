@@ -60,7 +60,7 @@ class TheBuilderShowsEveryCardFirstTest {
                         List.of(new ScannedSet("8", null, null), new ScannedSet("8", null, null)), null)));
     }
 
-    /** Il modulo con quante volte a settimana, e una o una scheda per volta; i giorni li sceglie Hybrx (GymPages.chosenDays). */
+    /** Il modulo con quante volte a settimana, e una o una scheda per volta; i giorni li sceglie Myono (GymPages.chosenDays). */
     private static GymBriefForm askingFor(String cards, Integer times) {
         GymBriefForm form = new GymBriefForm();
         form.setGymTimes(times == null ? null : String.valueOf(times));

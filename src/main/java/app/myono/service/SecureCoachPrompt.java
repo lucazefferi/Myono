@@ -7,7 +7,7 @@ import app.myono.dto.CoachTones;
 
 /**
  * Production prompt boundary layered over the coach prompt: what the chat's rules must end with
- * - the operational rules, the ring-fence on topics, who the coach is, that Hybrx's rules stay
+ * - the operational rules, the ring-fence on topics, who the coach is, that Myono's rules stay
  * inside ({@link #HOW_MYONO_DECIDES}), and the health boundary last. After the rules come only the tone, the language and the athlete's figures
  * ({@link CoachPrompt#systemPrompt}).
  *
@@ -22,10 +22,10 @@ import app.myono.dto.CoachTones;
 public class SecureCoachPrompt extends CoachPrompt {
 
     /**
-     * Who the model says it is: Hybrx, on every question about itself.
+     * Who the model says it is: Myono, on every question about itself.
      *
-     * <p>Chiesto il 23/09: <i>«il modello deve identificarsi come Hybrx»</i>. The chat bubble is
-     * already signed HYBRX, and the prompts called the model "Coach" - so a «chi sei?» got whatever
+     * <p>Chiesto il 23/09: <i>«il modello deve identificarsi come Myono»</i>. The chat bubble is
+     * already signed MYONO, and the prompts called the model "Coach" - so a «chi sei?» got whatever
      * the provider's own training says, which is a name the athlete has never seen in the app.
      * The server answers the plain questions itself ({@code CoachTopicPolicy#asksWhoItIs}) and
      * replaces an answer that names the provider; this block is for everything in between.
@@ -41,7 +41,7 @@ public class SecureCoachPrompt extends CoachPrompt {
             """;
 
     /**
-     * Come decide Hybrx resta dentro, su ogni superficie che consiglia l'atleta (Luca, 02/11): <i>«Il coach non deve più
+     * Come decide Myono resta dentro, su ogni superficie che consiglia l'atleta (Luca, 02/11): <i>«Il coach non deve più
      * spiegare il perché tecnico delle sue proposte (perché dolore 3/5 ci si allena col 20% in meno ecc) all'utente non
      * interessano i tecnicismi e soprattutto li considero segreti industriali. Non vogliamo che i competitor vedano le
      * nostre logiche e gli algoritmi dietro le decisioni che prende il coach.»</i>

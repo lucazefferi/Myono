@@ -11,7 +11,7 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
 /**
- * The two places an athlete can send Hybrx a picture, and the four things that keep them honest.
+ * The two places an athlete can send Myono a picture, and the four things that keep them honest.
  *
  * <p>All four are invisible from a screenshot, which is why they are asserted here rather than left
  * to a visual check.

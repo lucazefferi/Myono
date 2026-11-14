@@ -1,6 +1,6 @@
 # Deployment guide
 
-This is the authoritative guide for running Hybrx in production. It covers current product behaviour,
+This is the authoritative guide for running Myono in production. It covers current product behaviour,
 privacy/account controls, infrastructure, backups, Railway configuration, verification and
 provider integrations.
 
@@ -12,7 +12,7 @@ current code and this guide describe the production build.
 
 ## 1. Current production scope
 
-Hybrx is a server-rendered Java 21 / Spring Boot application backed by PostgreSQL with TimescaleDB
+Myono is a server-rendered Java 21 / Spring Boot application backed by PostgreSQL with TimescaleDB
 and pgvector. The production application includes authentication, athlete profile and goals, `.FIT`
 import, phone health sync, activity history, training/readiness analytics, gym planning/tracking, nutrition,
 AI chat and memory, EN/IT localisation, metrics and account controls.
@@ -77,7 +77,7 @@ SELECT u.email, d.discipline, d.weekly_km FROM user_disciplines d JOIN users u O
  WHERE d.weekly_km > 100 ORDER BY d.weekly_km DESC;
 ```
 
-Hybrx does **not** expose a synchronous self-service ZIP export endpoint. The former
+Myono does **not** expose a synchronous self-service ZIP export endpoint. The former
 `POST /privacy/export` route and ZIP-generation code were removed because a very large account should
 not be able to turn a single browser request into an unbounded database, memory and filesystem job.
 
@@ -133,9 +133,9 @@ sign-up (`V116`). Accounts created before 25/09/2026 have it empty: the version 
 
 **Before public registration is opened**, the privacy notice must contain real controller/contact
 information. Placeholder company/contact details are not production-ready. As of 2026-08-31 the
-notices name the controller as the team that runs Hybrx (Myono since 2026-11-09), in Italy, with `info@hybrx.it` as
+notices name the controller as the team that runs Myono (the app's name since 2026-11-09), in Italy, with the old mailbox as
 the contact route (`info@myono.it` since 2026-11-12, notice 1.28), and state that the legal name, registered office and VAT number will appear there
-once Hybrx is a company. That is what has to be revisited at incorporation.
+once Myono is a company. That is what has to be revisited at incorporation.
 
 Current product, deployment and marketing copy must not claim that users can download a ZIP archive
 inside the application.
@@ -148,7 +148,7 @@ At minimum:
 
 | Service | Why |
 | --- | --- |
-| Java application container | Runs Hybrx |
+| Java application container | Runs Myono |
 | PostgreSQL with TimescaleDB + pgvector | Primary data, telemetry and vector memory |
 | HTTPS/public domain | Secure browser sessions |
 | Off-site backups | Database recovery (`.FIT` files are deleted after import, §6.2) |
@@ -166,7 +166,7 @@ normal starting topology.
 
 **Removed on 2026-09-17: the VPS topology and both Compose files.** `compose.yml` (Caddy, app, db),
 `compose.dev.yml` (the development database) and `deploy/Caddyfile` are gone, and so is this section's
-former content — server preparation, DNS, `git clone` into `/opt/hybrx`, `docker compose up -d --build`.
+former content — server preparation, DNS, `git clone` into a directory under `/opt`, `docker compose up -d --build`.
 
 The reason is not that it did not work. It is that it was a second production topology nobody was
 running: two sets of instructions to keep true, two places for a setting to be right in one and stale
@@ -218,7 +218,7 @@ an `error` line is worth reading again. Do not set `JAVA_TOOL_OPTIONS` or `JDK_J
 service to add an option: both print the same line (and `JAVA_TOOL_OPTIONS` would come *before* the
 command line, so the `ENTRYPOINT` wins on any option set in both). A new option goes in the
 `Dockerfile`, and `TheJvmOptionsAreOnTheCommandLineTest` lists them. Railway has no custom start
-command on `Hybrx` (read 2026-10-03): one would replace the `ENTRYPOINT`, options included.
+command on `Myono` (read 2026-10-03): one would replace the `ENTRYPOINT`, options included.
 
 **Changing the database's limits restarts it.** On 2026-11-05 the change from 8 to 2 GB redeployed
 `Postgress + Timescale`: PostgreSQL was down from 01:31:50 to 01:32:09 UTC, the application could not
@@ -535,7 +535,7 @@ Example database dump. The connection string is the Postgres service's own, read
 than typed here — it rotates, and a copy in a crontab is a credential nobody remembers having made:
 
 ```bash
-30 2 * * * pg_dump -Fc "$HYBRX_DATABASE_URL" > /backups/hybrx-$(date +\%F).dump
+30 2 * * * pg_dump -Fc "$MYONO_DATABASE_URL" > /backups/myono-$(date +\%F).dump
 ```
 
 Copy backups off the machine that made them. A backup on the same disk as the database does not
@@ -550,7 +550,7 @@ ever keeps every deleted account for ever.
 Test restoring regularly, for example into a disposable database:
 
 ```bash
-pg_restore -d "$HYBRX_TEST_DATABASE_URL" --clean < /backups/hybrx-2026-09-24.dump
+pg_restore -d "$MYONO_TEST_DATABASE_URL" --clean < /backups/myono-2026-09-24.dump
 ```
 
 **Never with a dump inside the repository's folder.** A dump is every athlete's health data, and one
@@ -586,15 +586,15 @@ migration, write a new one that goes forwards.
 ```bash
 cp .env.example .env
 
-docker run -d --name hybrx-db -p 127.0.0.1:5432:5432 \
-  -e POSTGRES_DB=hybrx -e POSTGRES_USER=hybrx -e POSTGRES_PASSWORD=hybrx \
-  -v hybrx_pgdata:/home/postgres/pgdata timescale/timescaledb-ha:pg16
+docker run -d --name myono-db -p 127.0.0.1:5432:5432 \
+  -e POSTGRES_DB=myono -e POSTGRES_USER=myono -e POSTGRES_PASSWORD=myono \
+  -v myono_pgdata:/home/postgres/pgdata timescale/timescaledb-ha:pg16
 
 mvn spring-boot:run "-Dspring-boot.run.profiles=local"
 ```
 
 The app is available at `http://localhost:8080`. Stop and start the database with
-`docker stop hybrx-db` / `docker start hybrx-db`; the data is in the named volume and survives both.
+`docker stop myono-db` / `docker start myono-db`; the data is in the named volume and survives both.
 
 **`127.0.0.1:` in front of the port is not decoration.** `-p 5432:5432` binds every interface, and
 Docker writes its own iptables rules ahead of the host firewall, so the database would be reachable
@@ -896,7 +896,7 @@ fare su Railway. **Dopo il rilascio:**
 - **Un'app nuova da pubblicare** (`docs/prodotto/APP-MOBILE.md`, «The live run»): Android dichiara `VIBRATE` (senza, nell'app non
   vibrava niente, nemmeno il tic dei bottoni) e iPhone ha il comando `haptic`. Con l'app di prima la corsa funziona, senza vibrare.
 - **L'informativa è alla versione 1.17** (11/10: la posizione anche per una camminata o un trekking; DECISIONI 2026-10-11
-  (6)); la 1.16: fra i dati della corsa che arrivano a Hybrx, se la distanza l'ha scritta l'atleta. Vale
+  (6)); la 1.16: fra i dati della corsa che arrivano a Myono, se la distanza l'ha scritta l'atleta. Vale
   per chi si registra da oggi; chi c'è già non deve riaccettare.
 - In sola lettura, le corse salvate e quante senza GPS:
 
@@ -912,7 +912,7 @@ numeri della ripetuta li ha misurati il telefono, e i giri di un orologio li sos
 ignora la colonna; le ripetute dal vivo salvate restano sedute con le loro serie, e «Esegui» torna ad aprire il tracker. Una
 pagina delle ripetute aperta in quel momento manda il suo salvataggio a un indirizzo che non c'è più (404, «non sono riuscito a
 salvare»): le ripetute restano sul telefono finché non si eliminano. Niente da fare su Railway. **Dopo il rilascio:**
-- **L'informativa è alla versione 1.18**: fra i dati che arrivano a Hybrx con le ripetute, l'attività e i tempi, i metri e i
+- **L'informativa è alla versione 1.18**: fra i dati che arrivano a Myono con le ripetute, l'attività e i tempi, i metri e i
   recuperi di ogni serie. Vale per chi si registra da oggi; chi c'è già non deve riaccettare (aggiunge una funzione che si usa
   solo scegliendola).
 - La **Permissions-Policy** con `geolocation=(self)` vale ora anche su `/allenamento/ripetute`: si controlla con lo stesso
@@ -1270,16 +1270,16 @@ l'alias `POST /orari/giorno` (`WeekRequestController.touchDayFromBefore`), e la 
 schermata mostra più.
 
 **V225: gli esercizi di casa cambiano id** (12/11, DECISIONI 2026-11-12 (2)). Nessuna colonna nuova: tre scritture sui
-dati. Crea in `exercise_catalog` le 35 righe `own_…` copiandole da quelle `hybrx_…`, sposta `catalog_id` in
+dati. Crea in `exercise_catalog` le 35 righe `own_…` copiandole da quelle con gli id di prima, sposta `catalog_id` in
 `training_plan_exercises` e in `workout_exercise_notes`, e segna ritirate le 35 di prima, che restano. Tocca solo le
 righe con uno di quei 35 id (indici parziali di V139); su un database vuoto non fa niente. **Da guardare dopo il deploy**: il conto lo scrive l'applicazione nel registro a ogni avvio, subito dopo il catalogo -
 `Exercise catalogue: N card rows and M session rows still name a retired exercise` - e si legge dai log del deploy
 su Railway, senza aprire il database. All'avvio del rilascio di V225 dice quello che la migrazione ha lasciato (zero,
 se è andata); **le righe scritte dall'istanza di prima nel minuto del rilascio le dice l'avvio dopo**. A mano, le
-stesse due cifre: `SELECT count(*) FROM training_plan_exercises WHERE catalog_id LIKE 'hybrx\_%'` e lo stesso su
+stesse due cifre: un `SELECT count(*)` su `training_plan_exercises` delle righe con uno dei 35 id di prima (V225 li elenca) e lo stesso su
 `workout_exercise_notes`. Un numero piccolo sopra zero sono quelle righe: si leggono lo stesso, e le sposterebbe una migrazione con le stesse due `UPDATE`. **Il 12/11 non ce ne sono state**:
 gli avvii della v1.12.7 e della v1.12.8 dicono zero e zero. **Un rollback
-all'immagine di prima** non rompe niente: le righe `hybrx_…` ci sono ancora, e quell'immagine le rimette non ritirate
+all'immagine di prima** non rompe niente: le righe con gli id di prima ci sono ancora, e quell'immagine le rimette non ritirate
 all'avvio; le righe già spostate le leggerebbe senza zone e senza foto.
 
 **V224: una nota per argomento, e la domanda dopo un mese** (09/11, DECISIONI 2026-11-09 (16)). Due colonne nullabili su
@@ -1315,10 +1315,10 @@ non legge la colonna, e una seduta di «Altro» già scritta torna a dirsi «Alt
 il motivo nuovo `TODAY_PLAN`. Istantanea. Si annulla senza danni: un'immagine di prima non scrive quel motivo. In sola lettura:
 `SELECT count(*) FROM coach_nudges WHERE kind = 'TODAY_PLAN';`.
 
-**V220: chi ha scritto una scheda** (08/11, DECISIONI 2026-11-08 (6)). Una colonna su `training_plans`, `hybrx_wrote`
-(falsa di default), e un `UPDATE` che segna quelle già scritte da Hybrx: con il perché, la scheda del test di forza, quelle di
-un piano in `macro_cycle_cards.hybrx_wrote`. Istantanea. In sola lettura: `SELECT hybrx_wrote, count(*) FROM training_plans
-GROUP BY hybrx_wrote;`. Si annulla senza danni: un'immagine di prima non legge la colonna, e le schede nuove nascono false
+**V220: chi ha scritto una scheda** (08/11, DECISIONI 2026-11-08 (6)). Una colonna su `training_plans`, `myono_wrote`
+(falsa di default), e un `UPDATE` che segna quelle già scritte da Myono: con il perché, la scheda del test di forza, quelle di
+un piano in `macro_cycle_cards.myono_wrote`. Istantanea. In sola lettura: `SELECT myono_wrote, count(*) FROM training_plans
+GROUP BY myono_wrote;`. Si annulla senza danni: un'immagine di prima non legge la colonna, e le schede nuove nascono false
 finché si torna avanti. Niente da fare su Railway.
 
 **V219: le note già superate, riordinate di notte** (08/11, DECISIONI 2026-11-08 (1)). Una colonna su `users`,
@@ -1502,7 +1502,7 @@ intera). Da guardare dopo il rilascio: un «è passato» che non rimette le sedu
 quindi un nome resta finché la riga c'è), e un dolore che passa non rimette niente, come prima.
 
 **V193: le schede dell'atleta in un piano** (02/11, DECISIONI 2026-11-02 (40)). Crea la tabella vuota `macro_cycle_cards`
-(piano, scheda, posizione, `hybrx_wrote`), con le chiavi esterne composte verso `macro_cycles` e `training_plans` in
+(piano, scheda, posizione, `myono_wrote`), con le chiavi esterne composte verso `macro_cycles` e `training_plans` in
 `ON DELETE CASCADE`, i due indici da `user_id` e il trigger di `updated_at`: istantanea, nessuna tabella esistente riscritta. Il
 reset dei dati la svuota (`AccountResetRepository`) e l'export di un atleta la porta (`scripts/export-athlete.sql`).
 Niente da fare su Railway. Da guardare dopo il rilascio: `TrainingPlanService.delete` legge ora una query nativa
@@ -1574,7 +1574,7 @@ fare su Railway. Quante righe ha spostato, in sola lettura:
 deleted as soon as the import job ends. No volume is needed, and none should be mounted just in case:
 a volume would keep nothing, because nothing is left to keep.
 
-> **Today the `Myono` service (`Hybrx` until 2026-11-12) has no volume mounted** (scan S-005, read from Railway on 2026-09-23 and again on 2026-11-12), so
+> **Today the `Myono` service (renamed on 2026-11-12) has no volume mounted** (scan S-005, read from Railway on 2026-09-23 and again on 2026-11-12), so
 > the originals are lost at every deploy. Nothing re-reads an original after the import, and since
 > 2026-09-23 an import that failed - for instance because its file was lost during a deploy - no
 > longer blocks uploading the same file again. **Decided on 2026-09-23: no volume.** Each file is
@@ -1597,8 +1597,8 @@ a variable restarted the service just the same, so the only thing given up is th
 > The same holds for the theme cookie (`myono_look`): the sign-in page goes back to the default palette until the
 > athlete signs in.
 
-**On Railway** (project `Myono`, service `Myono`, Variables tab; both were called `Hybrx` until Luca renamed them on
-2026-11-12, and the older notes below still say `Hybrx`: it is the same service. The private addresses did not change:
+**On Railway** (project `Myono`, service `Myono`, Variables tab; both had the app's old name until Luca renamed them on
+2026-11-12; the older notes below, written before, mean the same service. The private addresses did not change:
 `koraei` for the application, `timescaledb` for the database), the keys, the database and the emails:
 
 | Variable | Value / purpose |
@@ -1657,7 +1657,7 @@ found in the wrong place on the day it is needed (scan S-036); `EveryVariableIsD
 
 | Variable | Default and purpose |
 | --- | --- |
-| `PRIVACY_EMAIL` | Optional, `info@myono.it` by default (`info@hybrx.it` until 2026-11-12; 27/09/2026, taglio 9). It is not set on Railway, so production names the default. The one address where the privacy notice's rights are exercised: the notice and the terms name it (they used to write it by hand, four times), and since the redesign of the same day the row «Chiedi una copia dei dati» on `/privacy` opens an email to it, with the subject already written. Change it only together with whoever answers those requests (§1.1): a copy asked there is prepared by a person. |
+| `PRIVACY_EMAIL` | Optional, `info@myono.it` by default (the old mailbox until 2026-11-12; 27/09/2026, taglio 9). It is not set on Railway, so production names the default. The one address where the privacy notice's rights are exercised: the notice and the terms name it (they used to write it by hand, four times), and since the redesign of the same day the row «Chiedi una copia dei dati» on `/privacy` opens an email to it, with the subject already written. Change it only together with whoever answers those requests (§1.1): a copy asked there is prepared by a person. |
 | `AI_DAILY_BOX_ADVICE_CAP` | `16`: the dashboard-advice cap (the home's cards, and since 26/09 the food card on `/diet`). |
 | `AI_DAILY_PHOTO_CAP` | `10` (5 until 01/11): photographs per athlete per window, their own lane beside the twenty-five questions. The per-plan `AI_PAID_…`/`AI_FREE_…` values fall back to it (§8). |
 | `AI_DAILY_ATHLETE_TOKEN_CAP` | `500000` by default (23/10, S-251): **tokens per athlete per window, every lane together**, on top of the counters. A typical day is about 230,000 and a chat question with tools 43,000-65,000, so it bites only on heavy use; it is what keeps one athlete from tripping the platform's token ceiling for everybody. `0` switches it off. Unlimited accounts are exempt. Refusals show in `ai.refusals` as `athlete_token_cap`. Nothing to set on Railway: the default is the decided value. |
@@ -1778,18 +1778,18 @@ changes it. Each is a setting or a deletion, done once:
 
 | Scan | What to do | Why |
 | --- | --- | --- |
-| S-004 | ~~Healthcheck `/healthz`, timeout 300, `RAILWAY_DEPLOYMENT_DRAINING_SECONDS=45` (§6.4)~~ **done 2026-09-23** on the `Hybrx` service, in force from the next deploy | a deploy that cannot start stays off, the old one keeps serving |
-| S-002 | «Wait for CI» on: done 2026-09-23 (`checkSuites: true` on `Hybrx`, read from Railway), **turned off again on 2026-09-24** because the GitHub Actions minutes ran out and the jobs do not start; turned back on 2026-09-30 with the minutes still exhausted, which blocked every deploy, and **turned off again the same day**. Turn it back on only once the minutes or the spending limit are restored and a CI run on `main` is green (§6.4) | a red build is not deployed |
+| S-004 | ~~Healthcheck `/healthz`, timeout 300, `RAILWAY_DEPLOYMENT_DRAINING_SECONDS=45` (§6.4)~~ **done 2026-09-23** on the `Myono` service, in force from the next deploy | a deploy that cannot start stays off, the old one keeps serving |
+| S-002 | «Wait for CI» on: done 2026-09-23 (`checkSuites: true` on `Myono`, read from Railway), **turned off again on 2026-09-24** because the GitHub Actions minutes ran out and the jobs do not start; turned back on 2026-09-30 with the minutes still exhausted, which blocked every deploy, and **turned off again the same day**. Turn it back on only once the minutes or the spending limit are restored and a CI run on `main` is green (§6.4) | a red build is not deployed |
 | S-003 | Remove the public TCP proxy of the database; `DB_URL` already uses the private host (checked 2026-09-23). **Postponed by decision on 2026-09-23**, see `docs/lavoro/DA-FARE.md` §13.9 | the health data is reachable only through the application |
 | S-006 | ~~Set the token ceiling~~ **done 2026-09-24: `10000000`**, kept there by Luca on 2026-10-23 and written in `application-prod.properties` since that day (`app.ai.daily-platform-token-cap`); move it from a week of the ledger (§8). Scan round 2: with it off, the worst case at the 1000-row ceiling is $65–140 a day, not the ~$30 a month written in the row below; the provider's spending limit stops the money, and with it the coach for every athlete | a ceiling on what is said to the model, not only how often |
-| S-007 | ~~Set `AI_DAILY_PLATFORM_CALL_CAP` for the launch user base~~ **done 2026-09-23: `1000`** on the `Hybrx` service, confirmed by Luca on 2026-10-23 and since that day `app.ai.daily-platform-call-cap` in `application-prod.properties`, for a beta of at most ten athletes (ten at every ceiling is about 800 a day). The "~$30 a month if a runaway bug spent it every day" written here counted $0.001 a row; a row can cost up to ~$0.14, see S-006. Raise it with the user count - about 15 rows a day per active athlete; the 80% alert is still not there | the coach does not switch off for everybody at 130 athletes |
-| §44 | ~~Delete from the `Hybrx` service, after the deploy of 2026-10-23~~ **done by Luca on 2026-10-23**, read back from Railway the same evening: `AI_DAILY_PLATFORM_CALL_CAP`, `AI_DAILY_PLATFORM_TOKEN_CAP`, `APP_AI_CHAT_MODEL`, `APP_AI_INSIGHT_CRON`, `APP_PUBLIC_BASE_URL`, `APP_SLOW_REQUEST_MS`, `APP_STORAGE_PATH`, `HEALTH_SYNC_ENABLED`. Their values are in the repository since that deploy (§6.3); the connector of these sessions lists variables and cannot delete one, so it was a click each in the Variables tab. What stays: the keys, the database, the three emails and the `RAILWAY_*` | one place for each value: the four `APP_*` still override the files by name while they are there |
+| S-007 | ~~Set `AI_DAILY_PLATFORM_CALL_CAP` for the launch user base~~ **done 2026-09-23: `1000`** on the `Myono` service, confirmed by Luca on 2026-10-23 and since that day `app.ai.daily-platform-call-cap` in `application-prod.properties`, for a beta of at most ten athletes (ten at every ceiling is about 800 a day). The "~$30 a month if a runaway bug spent it every day" written here counted $0.001 a row; a row can cost up to ~$0.14, see S-006. Raise it with the user count - about 15 rows a day per active athlete; the 80% alert is still not there | the coach does not switch off for everybody at 130 athletes |
+| §44 | ~~Delete from the `Myono` service, after the deploy of 2026-10-23~~ **done by Luca on 2026-10-23**, read back from Railway the same evening: `AI_DAILY_PLATFORM_CALL_CAP`, `AI_DAILY_PLATFORM_TOKEN_CAP`, `APP_AI_CHAT_MODEL`, `APP_AI_INSIGHT_CRON`, `APP_PUBLIC_BASE_URL`, `APP_SLOW_REQUEST_MS`, `APP_STORAGE_PATH`, `HEALTH_SYNC_ENABLED`. Their values are in the repository since that deploy (§6.3); the connector of these sessions lists variables and cannot delete one, so it was a click each in the Variables tab. What stays: the keys, the database, the three emails and the `RAILWAY_*` | one place for each value: the four `APP_*` still override the files by name while they are there |
 | S-008 | Grow the database volume beyond 500 MB, and an alert on disk use | a full disk stops every write, sign-in included |
-| — | **The address of before, `info@hybrx.it` (12/11):** Luca's decision the same evening - *«Deve sparire da front end, poi sparirà anche da Aruba»*. The first half is done: no page, sentence or default names it since notice 1.28 (`ProductNameTest` keeps it so). The second half is no longer followed here (13/11, Luca: *«dimentica»*): whether and when the mailbox closes on Aruba is not an open step. It replaces the note written here a few hours earlier («keep it alive, or forward it») | once it is closed, a message to the old address normally comes back to the sender as undeliverable: who still holds a copy of the notice up to 1.27 finds the new address in the privacy notice and the terms, linked from `/privacy` and from the footer, whose «write to us» links already use it |
-| — | ~~**`SUPPORT_EMAIL` on Railway (12/11):** if it still holds an `@hybrx.it` address, change it to the new one~~ **done 2026-11-12**: set to `info@myono.it` on the `Myono` service, on Luca's word (*«Cambia tu»*), without reading the value it had. It is the address in the footer and on the sign-in page of a suspended account | the footer keeps showing the old name after the notice and the terms have changed |
+| — | **The address of before, the old mailbox (12/11):** Luca's decision the same evening - *«Deve sparire da front end, poi sparirà anche da Aruba»*. The first half is done: no page, sentence or default names it since notice 1.28 (`ProductNameTest` keeps it so). The second half is no longer followed here (13/11, Luca: *«dimentica»*): whether and when the mailbox closes on Aruba is not an open step. It replaces the note written here a few hours earlier («keep it alive, or forward it») | once it is closed, a message to the old address normally comes back to the sender as undeliverable: who still holds a copy of the notice up to 1.27 finds the new address in the privacy notice and the terms, linked from `/privacy` and from the footer, whose «write to us» links already use it |
+| — | ~~**`SUPPORT_EMAIL` on Railway (12/11):** if it still holds an address on the old domain, change it to the new one~~ **done 2026-11-12**: set to `info@myono.it` on the `Myono` service, on Luca's word (*«Cambia tu»*), without reading the value it had. It is the address in the footer and on the sign-in page of a suspended account | the footer keeps showing the old name after the notice and the terms have changed |
 | — | **App Store Connect and Google Play (12/11):** the support and privacy contacts of the listing, when the app is published under the new name (`docs/lavoro/REBRANDING.md` §4) | the store page names an address the app no longer names |
-| S-009 | ~~Remove `hybrx-loadtest-runner`~~ (done 23/09). **Closed by the owner on 2026-09-24**: the load-test account and the `AI_UNLIMITED_ACCOUNTS` list stay as they are, by decision | nothing in production that was built to hit production |
-| S-117 | ~~After the next deploy, read the `Multipart uploads spool to …` line of the start-up log once~~ **read 2026-10-02**: `/dev/shm/hybrx-uploads (tmpfs)`, **61 MB free** - memory, and smaller than the 64 MB request limit of then; the limit is 48 MB since 2026-10-03 (S-241). Read the line again only if the platform or `max-request-size` changes: an ERROR or a WARN there means Railway's `/dev/shm` is not a tmpfs, or too small (§6.3, *Uploads never touch the disk*) | photographs are read in memory and never touch the container's disk |
+| S-009 | ~~Remove the load-test runner service~~ (done 23/09). **Closed by the owner on 2026-09-24**: the load-test account and the `AI_UNLIMITED_ACCOUNTS` list stay as they are, by decision | nothing in production that was built to hit production |
+| S-117 | ~~After the next deploy, read the `Multipart uploads spool to …` line of the start-up log once~~ **read 2026-10-02**: `/dev/shm/myono-uploads (tmpfs)`, **61 MB free** - memory, and smaller than the 64 MB request limit of then; the limit is 48 MB since 2026-10-03 (S-241). Read the line again only if the platform or `max-request-size` changes: an ERROR or a WARN there means Railway's `/dev/shm` is not a tmpfs, or too small (§6.3, *Uploads never touch the disk*) | photographs are read in memory and never touch the container's disk |
 | S-094 | Turn on **Dependabot alerts** in the GitHub repository (Settings → Code security) | Dependabot proposes new versions; between one pull request and the next (where Dependency-Check and Trivy read them since 2026-11-13), only the alerts say that a version already in production has an advisory |
 | S-030 | Create a release keystore and load it into the **GitHub repository secrets** (names only: `HYBRX_KEYSTORE_BASE64`, `HYBRX_KEYSTORE_PASSWORD`, `HYBRX_KEY_ALIAS`, `HYBRX_KEY_PASSWORD`), keep a copy wherever the other secrets live, then run the `mobile` workflow by hand **from `main`**. The pilot link becomes `…/releases/download/android-pilot/myono-pilot.apk`; tell the pilot athletes to **uninstall the debug pilot first** (different signature, Android refuses to install over it). Until the secrets exist the publishing job stops and no pilot is published (§9bis) | the athletes' phones stop running a debuggable build whose session can be read over ADB |
 | — | **TestFlight (19/10):** on developer.apple.com and App Store Connect, the App ID `app.hybrx.mobile` with HealthKit only (no Associated Domains since 19/10: they served the return from the external connection, DECISIONI 2026-10-19 (9)), an Apple Distribution certificate, an App Store profile made after HealthKit, the app record and an App Store Connect key with the **App Manager** role; then the repository **variable** `HYBRX_IOS_TEAM_ID` and the **secrets** (names only) `HYBRX_IOS_CERT_P12_BASE64`, `HYBRX_IOS_CERT_PASSWORD`, `HYBRX_IOS_PROFILE_BASE64`, `HYBRX_ASC_KEY_ID`, `HYBRX_ASC_ISSUER_ID`, `HYBRX_ASC_KEY_P8_BASE64`, and run the `mobile` workflow from `main` with **testflight** ticked. Step by step in `docs/prodotto/APP-MOBILE.md`, «TestFlight». The certificate and the profile expire after a year | the iPhone app reaches testers signed, with Apple Health, without anybody owning a recent Mac |
@@ -1956,7 +1956,7 @@ decided. **A cookie for a session the server no longer has** (after a release, o
 goes to `/login?expired`, whose form then opens its session under the count above. After a release, then,
 athletes without «Mantieni l'accesso» reach the sign-in page through that count: thirty a minute from one
 network (a gym's wifi) is the figure to remember if a 429 is ever reported there.
-**A form posted to Hybrx by another site** (`Sec-Fetch-Site: cross-site`, or an `Origin` that is not
+**A form posted to Myono by another site** (`Sec-Fetch-Site: cross-site`, or an `Origin` that is not
 `app.public-base-url`) gets the 403 page and no `Set-Cookie` at all: before, the new session cookie of the
 answer replaced the athlete's, and a page she merely visited signed her out (S-238). An athlete has at most
 three sessions, each with at most five redirects' worth of flash attributes still unread
@@ -2587,7 +2587,7 @@ build 49 (the `mobile` workflow on `ff92e7b5`), then build 50 on `90a289b7`, the
 build 50 was cancelled by GitHub before any step ran («The job was not acquired by Runner of type hosted», no macOS
 runner free for fifteen minutes): a re-run of the failed jobs is the fix, nothing in the repository. That evening Railway
 did not deploy `90a289b7` at all - no status on the commit, not even pending - and the next push to `main` is what
-picked it up; if a push shows no «Hybrx - Hybrx» status within five minutes, deploy the latest commit by hand on Railway.
+picked it up; if a push shows no «Myono - Myono» status within five minutes, deploy the latest commit by hand on Railway.
 Build 51 or later is needed on both phones for the calories to have their own confirmation, like steps and sleep (the
 evening of 2026-10-20, `readEnergy`); builds 49 and 50 ask for them together with the steps, and keep working. The Android pilot
 was not published, because the four signing
@@ -2612,7 +2612,7 @@ Nothing on the server changes and nothing needs configuring: the installed apps 
 new one is installed. Before publishing it: (1) the `mobile` workflow compiles both sides (the Kotlin compiled here against
 Android 14's classes; the Swift was written without a compiler); (2) on one Android and one iPhone, a run of ten minutes
 with the screen locked for five of them and the music app in front for two: the distance must match a watch's within the
-usual margin, the «Hybrx · Corsa in corso» notification (Android) or the blue indicator (iPhone) must be on during the run
+usual margin, the «Myono · Corsa in corso» notification (Android) or the blue indicator (iPhone) must be on during the run
 and gone after Save; (3) Play Console: the foreground-service declaration for `FOREGROUND_SERVICE_LOCATION` (fitness
 tracking of a run the user started, with a short video), or the release is rejected; App Store: the review note for
 `UIBackgroundModes` `location`. A phone maker that kills foreground services to save battery (some Xiaomi, Huawei,
@@ -2721,7 +2721,7 @@ does not install an app over one signed with a different key. Full procedure in
 
 **On an iPhone, check once that the bridge on screen is ours** (scan S-035 iOS side and S-124,
 reopened in round 10 and corrected on 2026-10-03). Capacitor 8's `SceneDelegate` builds the root
-controller itself and replaced the one the storyboard named, so `HybrxBridgeViewController` - which
+controller itself and replaced the one the storyboard named, so `MyonoBridgeViewController` - which
 mutes `CapacitorCookies`/`CapacitorHttp` and keeps the cookies out of backups - never ran;
 `prepare.mjs` now replaces that line too, and `mobile/tests/native-projects.test.mjs` reads it. None
 of it has been compiled or run on a phone. On the first `.ipa` built after it (re-signed with a free
@@ -2729,7 +2729,7 @@ Apple ID is enough: HealthKit is not involved):
 
 1. Sign in with «mantieni l'accesso» ticked, so that a persistent cookie exists.
 2. **With a Mac**: run it from Xcode on the iPhone, *Debug View Hierarchy*: the root controller is
-   `App.HybrxBridgeViewController`, not `CAPBridgeViewController`. Paused in the debugger,
+   `App.MyonoBridgeViewController`, not `CAPBridgeViewController`. Paused in the debugger,
    `po try FileManager.default.urls(for: .libraryDirectory, in: .userDomainMask)[0].appendingPathComponent("Cookies").resourceValues(forKeys: [.isExcludedFromBackupKey]).isExcludedFromBackup`
    prints `Optional(true)`; the same for `WebKit`.
 3. **Without a Mac**: an unencrypted local backup of the iPhone (Finder/iTunes, or `idevicebackup2
@@ -2831,7 +2831,7 @@ Before opening public registration, verify from the deployed environment rather 
   (`application-prod.properties`):
   without it no forwarded host is believed, and the redirects rest on the `Host` header alone. To
   confirm on the deployed instance: `curl -sI -H 'X-Forwarded-Host: example.invalid'
-  https://www.hybrx.it/dashboard` must answer with a `Location` on `www.hybrx.it`, never on
+  https://www.myono.it/dashboard` must answer with a `Location` on `www.myono.it`, never on
   `example.invalid`.
 
 
@@ -2940,7 +2940,7 @@ l'icona dell'app su iPhone (`mobile/assets/AppIcon-1024.png`) e quelle di Androi
 marchio della cartolina, `/img/myono-story.png`. Si rifanno tutte con `node tools/render-myono.mjs && python3
 tools/build-icons.py` (servono Playwright e Pillow): se il marchio cambia, si cambiano i file ufficiali, e le immagini sotto
 `/img` prendono un nome nuovo (restano in cache un anno). L'app nativa prende le sue, e il nome «Myono» sotto l'icona, alla
-prossima build (`npm run native:prepare`): fino ad allora i telefoni dei tester hanno l'app Hybrx con l'icona dell'anello.
+prossima build (`npm run native:prepare`): fino ad allora i telefoni dei tester hanno l'app con il nome di prima e l'icona dell'anello.
 
 **Con il rilascio del 09/11 ogni tester rifirma l'accordo** (versione 2, il nome nuovo; DECISIONI 2026-11-09 (3)): al
 primo accesso dopo il deploy ogni pagina porta alla card dell'accordo, con nome, cognome e data di nascita da riscrivere,
@@ -2960,6 +2960,14 @@ qualcuno lo segnali come difetto.
 La scheda del browser prende la favicon nuova da sola, perche' dal 22/10 le pagine la nominano con un nome nuovo
 sotto `/img`. Fa eccezione `/favicon.ico`, un indirizzo fisso che i browser chiedono da soli: chi non apre mai una
 nostra pagina puo' tenere quella vecchia in cache fino a un anno.
+
+**Il rilascio del 14/11 («solo Myono», DECISIONI 2026-11-14 (2)) si fa la sera tardi, quando nessuno si allena.** L'impronta
+che lega la copia di una corsa al suo atleta è nuova: una corsa o delle ripetute cominciate prima del deploy e finite dopo
+ricevono 409 al salvataggio, e la copia sul telefono non si riprende. Nello stesso rilascio due migrazioni: **V228** toglie dal
+catalogo i 35 id di prima degli esercizi di casa (dopo averne spostato le righe), **V229** apre la colonna `myono_wrote` con
+un trigger che la tiene in pari con quella di prima. Niente da fare su Railway; il rilascio dopo toglie la colonna di prima
+(`docs/lavoro/DA-FARE.md` §94), solo con questo in produzione e `SUCCESS`. Il dominio di prima resta agganciato al servizio
+finché esiste la build 55 (§89).
 
 ---
 

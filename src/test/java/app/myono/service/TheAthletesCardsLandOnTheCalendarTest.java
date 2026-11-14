@@ -38,7 +38,7 @@ import app.myono.repository.PlannedSessionRepository;
 import app.myono.repository.UserDisciplineRepository;
 
 /**
- * Le schede dell'atleta in un piano scritto da Hybrx arrivano nel calendario (02/11, DA-FARE §65 passo 3): la seduta porta
+ * Le schede dell'atleta in un piano scritto da Myono arrivano nel calendario (02/11, DA-FARE §65 passo 3): la seduta porta
  * la scheda ({@code plan_id}) e il piano, la nota il nome della scheda, e nella settimana di scarico lo dice; la pagina del
  * piano dice i suoi primi esercizi.
  */
@@ -154,8 +154,8 @@ class TheAthletesCardsLandOnTheCalendarTest {
     }
 
     /**
-     * La riga è la scheda (03/11, Luca: <i>«hybrx deve creare delle vere e proprie schede con l'editor, eseguibili»</i>):
-     * ogni seduta che porta una scheda della libreria dell'atleta - del piano, scritta da Hybrx, o messa a mano in una
+     * La riga è la scheda (03/11, Luca: <i>«myono deve creare delle vere e proprie schede con l'editor, eseguibili»</i>):
+     * ogni seduta che porta una scheda della libreria dell'atleta - del piano, scritta da Myono, o messa a mano in una
      * disciplina del piano - dice quale, e la pagina la apre. Una scheda che non è nella sua libreria non porta da nessuna
      * parte.
      */

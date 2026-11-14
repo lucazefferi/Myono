@@ -1593,7 +1593,7 @@ public class WorkoutSessionService {
      * Gli altri tolti o sostituiti - con «Sostituisci per oggi», o tolti per una corsa che nel
      * frattempo si è spostata - stanno nella sezione dell'atleta, dove restano rimettibili. Fino al
      * 12/10 stavano tutti sotto «Gambe pesanti», e un «Pec fly al posto di Chest» scelto dall'atleta
-     * sembrava un alleggerimento deciso da Hybrx (Luca: <i>«metti sezione sotto "cambiati o tolti da
+     * sembrava un alleggerimento deciso da Myono (Luca: <i>«metti sezione sotto "cambiati o tolti da
      * te"»</i>).
      */
     @Transactional(readOnly = true)

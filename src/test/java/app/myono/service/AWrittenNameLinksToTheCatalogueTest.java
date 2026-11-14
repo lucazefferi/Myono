@@ -38,7 +38,7 @@ import app.myono.util.IdGenerator;
  * <b>Un nome scritto si collega al catalogo con una regola sola</b> (04/10, `docs/lavoro/CATALOGO-ESERCIZI.md` §7.3):
  * l'id scelto dalla lista vale solo con uno dei suoi due nomi, un sinonimo univoco collega, una parola di ricerca no,
  * e un nome libero resta un esercizio a sé (Luca: <i>«viene trattato come esercizio a sé»</i>). La regola si guarda
- * da sola e su ogni strada che scrive un esercizio: la scheda nuova, il foglio, la foto, Hybrx, il tracker,
+ * da sola e su ogni strada che scrive un esercizio: la scheda nuova, il foglio, la foto, Myono, il tracker,
  * «Memorizza per prossime sedute» e la seduta copiata dalla scheda.
  */
 class AWrittenNameLinksToTheCatalogueTest {
@@ -349,7 +349,7 @@ class AWrittenNameLinksToTheCatalogueTest {
     /**
      * «Modifica o integra questa scheda» (14/10): l'editor letto come una scheda proposta, con le regole della creazione -
      * il nome dell'esercizio, il carico con la virgola, il recupero in secondi, un rifiuto per quello che non si legge -, e
-     * il carico scritto dall'atleta arriva sulla scheda creata dal builder. La chat no: Hybrx non propone carichi.
+     * il carico scritto dall'atleta arriva sulla scheda creata dal builder. La chat no: Myono non propone carichi.
      */
     @Test
     @DisplayName("la scheda modificata nella proposta: letta con le regole della creazione, e il carico dell'atleta resta")

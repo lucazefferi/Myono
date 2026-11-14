@@ -123,7 +123,7 @@ public record GymNeeds(List<DayOfWeek> days, boolean oneCard, GymSplit split, in
     }
 
     /**
-     * Lo scopo, quando l'atleta l'ha lasciato a Hybrx: chi fa un altro sport si allena per quello (condizione), chi
+     * Lo scopo, quando l'atleta l'ha lasciato a Myono: chi fa un altro sport si allena per quello (condizione), chi
      * fa solo palestra per la massa, la richiesta più comune.
      */
     public GymFocus focusDecided() {
@@ -133,7 +133,7 @@ public record GymNeeds(List<DayOfWeek> days, boolean oneCard, GymSplit split, in
         return goalSport != null || !disciplines.isEmpty() ? GymFocus.CONDITIONING : GymFocus.HYPERTROPHY;
     }
 
-    /** L'esperienza, quando l'atleta l'ha lasciata a Hybrx: con dei carichi già scritti non è un principiante. */
+    /** L'esperienza, quando l'atleta l'ha lasciata a Myono: con dei carichi già scritti non è un principiante. */
     public GymExperience experienceDecided() {
         if (experience != GymExperience.COACH_DECIDES) {
             return experience;

@@ -35,7 +35,7 @@ import app.myono.model.MemorySource;
  * <p>Chiesto così: <i>«le note AI sono usate? Mi sembra di no»</i>, e poi <i>«tutti devono leggere
  * tutte le note e risolvi il problema del coach palestra»</i>. Erano usate a metà: la chat ne vedeva
  * otto scelte per somiglianza, la home le prime venti, e il coach della palestra, la scheda scritta
- * da Hybrx e il voto della seduta nessuna. «Ho mal di gamba» non arrivava al commento dello squat.
+ * da Myono e il voto della seduta nessuna. «Ho mal di gamba» non arrivava al commento dello squat.
  *
  * <p>Il blocco si rende qui davvero, il coach della palestra si esegue con il servizio vero e si
  * guarda il testo che arriva al modello; per gli altri, il cui costruttore porta venti dipendenze,

@@ -1,4 +1,4 @@
-# Gli esami che Hybrx non tiene (25/10, Luca: «Se le analisi caricate mostrano dati sensibili, o cose sensibili come
+# Gli esami che Myono non tiene (25/10, Luca: «Se le analisi caricate mostrano dati sensibili, o cose sensibili come
 # droghe, malattie sessualmente trasmissibili ecc deve ignorarle e non metterle a storico»).
 #
 # Un nome per riga, come lo scrive un laboratorio. La prova (NothingSensitiveIsKeptTest) chiede che ognuno sia lasciato

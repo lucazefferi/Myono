@@ -161,15 +161,11 @@ class TheCoachSaysWhatIsNewTest {
                 mock(app.myono.service.ActivityService.class), new PhotoBatches(), mock(CoachNudges.class), unread);
 
         ExtendedModelMap ahead = new ExtendedModelMap();
-        assertThat(controller.chatPage(ahead, "1", null)).isEqualTo("chat/index");
-        org.mockito.Mockito.verify(unread, org.mockito.Mockito.never()).seeNow(athlete);
-        // Una pagina aperta prima del cambio di nome del 12/11 prepara ancora la chat con l'intestazione di allora: nell'app
-        // la pagina resta viva per ore, e senza questo il pallino si sarebbe spento di nuovo a chi non l'aveva ricaricata.
-        assertThat(controller.chatPage(new ExtendedModelMap(), null, "1")).isEqualTo("chat/index");
+        assertThat(controller.chatPage(ahead, "1")).isEqualTo("chat/index");
         org.mockito.Mockito.verify(unread, org.mockito.Mockito.never()).seeNow(athlete);
         assertThat(ahead.get("newSince")).as("i «Nuovo» si contano lo stesso").isEqualTo(before);
 
-        controller.chatPage(new ExtendedModelMap(), null, null);
+        controller.chatPage(new ExtendedModelMap(), null);
         verify(unread).seeNow(athlete);
 
         assertThat(controller.seen().getStatusCode().value()).isEqualTo(204);

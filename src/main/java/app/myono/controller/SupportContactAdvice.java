@@ -23,9 +23,9 @@ import org.springframework.web.bind.annotation.ModelAttribute;
 public class SupportContactAdvice {
 
     /**
-     * The address the privacy notice names, for a deployment that names no other. It was {@code info@hybrx.it}
+     * The address the privacy notice names, for a deployment that names no other. It was the mailbox of the old name
      * until 12/11, when the app had already changed its name and the new mailbox existed (Luca: <i>«Ho creato
-     * info@myono.it, sostituisci la vecchia email Hybrx con questa»</i>). The notice went to version 1.28 and the
+     * info@myono.it, sostituisci la vecchia email con questa»</i>). The notice went to version 1.28 and the
      * terms to 1.3 with it: the address is part of what they say.
      */
     static final String PRIVACY_DEFAULT = "info@myono.it";

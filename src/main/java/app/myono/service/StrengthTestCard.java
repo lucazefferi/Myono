@@ -35,7 +35,7 @@ import app.myono.repository.WorkoutSessionRepository;
  * «Esegui».
  *
  * <p><b>Una per atleta, riusata a ogni test</b>, riconosciuta dal segno di V211 e non dal nome: la scrive la prima seduta del
- * test di un piano ({@code PlanCalendar}) con la strada delle schede scritte da Hybrx
+ * test di un piano ({@code PlanCalendar}) con la strada delle schede scritte da Myono
  * ({@link TrainingPlanService#createBuilderPlans}, che mette i chili dell'ultima volta), e i test dopo la ritrovano. Nessuna
  * chiamata al modello.
  *
@@ -105,7 +105,7 @@ public class StrengthTestCard {
         return userId == null ? Optional.empty() : plans.findFirstByUserIdAndStrengthTestTrue(userId).map(TrainingPlan::getId);
     }
 
-    /** La scheda come la scrive Hybrx: il nome del test, la spiegazione, e le tre alzate con le loro tre serie. */
+    /** La scheda come la scrive Myono: il nome del test, la spiegazione, e le tre alzate con le loro tre serie. */
     static TrainingPlanService.CoachPlanDraft draft(MessageSource messages, Locale locale) {
         String notes = say(messages, "strengthTest.card.notes", locale);
         List<ScannedExercise> lifts = new java.util.ArrayList<>();

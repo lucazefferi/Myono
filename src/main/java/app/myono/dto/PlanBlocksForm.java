@@ -94,7 +94,7 @@ public class PlanBlocksForm {
 
         /**
          * Un blocco tutto uguale, scritto come lo scriverebbe l'atleta: {@code repeats} serie della stessa misura, con il
-         * recupero fra l'una e l'altra (sull'ultima no, se sono piu' di una). Lo usano i modelli di Hybrx e la lettura di
+         * recupero fra l'una e l'altra (sull'ultima no, se sono piu' di una). Lo usano i modelli di Myono e la lettura di
          * una foto, che dicono un blocco cosi': «6 × 1000 m a 4:30/km, recupero 1:30».
          *
          * @param metres  i metri di ogni serie, o null per un blocco a tempo

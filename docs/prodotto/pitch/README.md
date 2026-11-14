@@ -1,10 +1,10 @@
-# Deck Hybrx
+# Deck Myono
 
-`hybrx-deck.html` è la sorgente: 22 slide su cosa fa l'applicazione, per chi, con quali numeri e
+`myono-deck.html` è la sorgente: 22 slide su cosa fa l'applicazione, per chi, con quali numeri e
 con quali limiti. Le prime venti sono il pitch; le ultime due sono il kit messaggi, cioè le frasi, il
 tono di voce e la traccia da dare a un modello per far generare annunci e post.
 
-`hybrx-deck.pdf` è la stessa cosa in PDF, una slide per pagina, per chi la riceve via email o la
+`myono-deck.pdf` è la stessa cosa in PDF, una slide per pagina, per chi la riceve via email o la
 proietta senza browser. È **scuro e in 16:9**, non A4 bianco: nessuno stampa un deck per un
 investitore — lo si guarda su un telefono o si proietta, e su tutti e due un fondo bianco è un
 altro prodotto rispetto a quello che si sta presentando.

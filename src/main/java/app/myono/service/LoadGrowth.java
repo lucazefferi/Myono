@@ -9,7 +9,7 @@ import app.myono.model.SportType;
  * <b>Il carico che cresce</b>, in un piano fatto di schede (DA-FARE §37 L3, decisione 12 dell'08/10): di quanto sale
  * una settimana sulla prima, quando scarica, e che cosa diventa una seduta.
  *
- * <p><b>I numeri sono quelli gia' approvati il 03/10</b> per i piani che scrive Hybrx, e stanno in {@link PlanWriter}:
+ * <p><b>I numeri sono quelli gia' approvati il 03/10</b> per i piani che scrive Myono, e stanno in {@link PlanWriter}:
  * +7% a settimana ({@code IMPROVE_STEP}), blocchi di tre settimane di carico e una di scarico al 65% ({@code DELOAD}),
  * un tetto a +25% sulla prima settimana ({@code IMPROVE_CAP}), +30% per il nuoto ({@code IMPROVE_CAP_SWIM}). Qui si
  * leggono, non si ricopiano: una regola in due posti si allontana. Finche' Davide non li rivede (§37, «Per Davide»).
@@ -20,7 +20,7 @@ import app.myono.model.SportType;
  * con il «(+1)». I blocchi si leggono dalla scheda, il totale dalla seduta. <b>La palestra non cresce qui</b>: ha la
  * sua progressione per esercizio ({@code LoadProgression}), e un fattore sui minuti non vorrebbe dire niente.
  *
- * <p>Contato dall'inizio del piano, non dalla fine come i piani verso una gara di Hybrx: un piano «Sempre» non ha una
+ * <p>Contato dall'inizio del piano, non dalla fine come i piani verso una gara di Myono: un piano «Sempre» non ha una
  * fine da cui contare. Una classe senza database e senza stato: le prove la guardano tutta.
  */
 public final class LoadGrowth {

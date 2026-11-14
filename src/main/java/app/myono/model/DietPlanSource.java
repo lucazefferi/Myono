@@ -10,7 +10,7 @@ package app.myono.model;
  */
 public enum DietPlanSource {
 
-    /** Hybrx wrote it, from the athlete's weight, height, sex, lifestyle and goals. */
+    /** Myono wrote it, from the athlete's weight, height, sex, lifestyle and goals. */
     COACH,
 
     /** The athlete photographed a sheet somebody qualified gave them, and it was transcribed. */

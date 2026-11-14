@@ -278,7 +278,7 @@ class ScheduleFingerprintTest {
      * <p>Rotta due volte dallo stesso difetto. Prima il solo riquadro delle schede (scan di
      * produzione S-001: 75 errori 500 in una settimana); poi, il 23/09, tutti i riquadri insieme,
      * quando gli infortuni hanno aggiunto nove caratteri alla parte condivisa - e in produzione ogni
-     * consiglio della home e' rimasto su «Hybrx sta rifacendo questa lettura», con una chiamata al
+     * consiglio della home e' rimasto su «Myono sta rifacendo questa lettura», con una chiamata al
      * modello pagata e buttata a ogni tentativo. Non si vedeva da nessuna parte fuorche' nel log:
      * {@code value too long for type character varying(64)}.
      *

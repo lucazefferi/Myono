@@ -36,7 +36,7 @@ import app.myono.model.SportType;
  *
  * <p><b>Tre forme di settimana, una mano sola.</b> Una disciplina di resistenza o la palestra (la qualita'
  * in testa, il lungo in fondo), le discipline ibride (forza, corsa sotto fatica, circuito), e uno sport
- * che non e' una disciplina di Hybrx, che si gioca per conto suo e che il piano sostiene con forza,
+ * che non e' una disciplina di Myono, che si gioca per conto suo e che il piano sostiene con forza,
  * condizionamento e mobilita'. Cosa cambia fra uno scopo e l'altro e' la curva del volume, quante sedute
  * dure, e i test.
  */
@@ -85,7 +85,7 @@ public final class PlanWriter {
 
     /**
      * I passi delle sedute di corsa, in secondi sopra il chilometro secco dell'atleta: il lento, il lungo, la soglia, le
-     * ripetute e la fine del progressivo. Li leggono anche i modelli delle schede di Hybrx ({@code ScheduleTemplates}),
+     * ripetute e la fine del progressivo. Li leggono anche i modelli delle schede di Myono ({@code ScheduleTemplates}),
      * cosi' una ripetuta ha lo stesso passo nel piano e nella scheda.
      */
     static final int EASY_OFFSET = 95;
@@ -99,7 +99,7 @@ public final class PlanWriter {
     /**
      * Il piano come lo legge il generatore, con i ripieghi gia' applicati da chi chiama.
      *
-     * @param discipline la disciplina del piano, o null per uno sport che non e' di Hybrx
+     * @param discipline la disciplina del piano, o null per uno sport che non e' di Myono
      * @param family la famiglia di quello sport, quando la disciplina non c'e'
      * @param planStart il giorno da cui le settimane si contano
      * @param writeFrom il primo giorno che si scrive: oggi, quando si riscrive un piano gia' cominciato

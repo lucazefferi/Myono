@@ -8,7 +8,7 @@ import java.util.List;
  * Le letture del telefono di oggi che non sono ancora arrivate, per la riga sotto alle caselle della home (26/10, Luca:
  * «Se passi, sonno e calorie non sono aggiornati, apri e refresha le app collegate [...] quando rileviamo che qualcuno
  * dei dati precedenti non è aggiornato»). Garmin Connect, e le app degli altri orologi, passano i dati al telefono solo
- * quando si aprono: finché non lo fanno, Hybrx legge quello che c'era, e il sonno restava fermo alla notte prima.
+ * quando si aprono: finché non lo fanno, Myono legge quello che c'era, e il sonno restava fermo alla notte prima.
  *
  * <p>«Oggi» è il giorno alimentare, che comincia alle 04:00, come per i passi e le calorie. Una lettura spenta da «I tuoi
  * consensi» non manca: nessuno la legge più, e dire di aggiornarla sarebbe un invito a niente.

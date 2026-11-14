@@ -253,7 +253,7 @@ class AScheduleOfEverySportTest {
 
     /**
      * Luca, 09/10: <i>«se scelgo qualsiasi altro sport devo avere solo due opzioni abilitate, la scrivo io, e fotografa
-     * una scheda, me la scrive Hybrx a breve»</i>.
+     * una scheda, me la scrive Myono a breve»</i>.
      */
     @Test
     @DisplayName("il passo «Come» della corsa: la scrivo io e la foto, Myono «A breve» e senza radio")

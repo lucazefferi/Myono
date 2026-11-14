@@ -71,7 +71,7 @@ class TheHeavyLegsCardRendersTest {
     /**
      * Un esercizio cambiato dall'atleta con «Sostituisci per oggi» non sta sotto «Gambe pesanti» (Luca, 12/10, con la carta
      * «Pec fly al posto di Chest» sotto «Tolti o alleggeriti per oggi» e «Questi esercizi caricano le gambe»: <i>«questo
-     * l'ho cambiato io ma messo così sembra combaciato da Hybrx per alleggerire le gambe e non c'era nulla con le gambe,
+     * l'ho cambiato io ma messo così sembra combaciato da Myono per alleggerire le gambe e non c'era nulla con le gambe,
      * metti sezione sotto "cambiati o tolti da te"»</i>). Le gambe pesanti hanno solo gli esercizi che le caricano oggi;
      * il resto sta sotto, nella sua sezione, con i suoi comandi.
      */

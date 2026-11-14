@@ -877,7 +877,7 @@ public class DashboardCommentService {
      * colonna {@code varchar(64)}, a un paio di caratteri dal bordo, e ogni fatto ne aggiungeva nove. Lo scan
      * di produzione l'aveva segnato (S-001) e il 23/09 e' successo: l'impronta degli infortuni ha
      * portato oltre i 64 anche le caselle comuni, non solo le schede, ogni salvataggio falliva con
-     * <i>«value too long for type character varying(64)»</i>, e la home restava ferma su «Hybrx sta
+     * <i>«value too long for type character varying(64)»</i>, e la home restava ferma su «Myono sta
      * rifacendo questa lettura» - riportato cosi': <i>«È bloccato così»</i>. Ogni tentativo pagava una
      * chiamata al modello e ne buttava la risposta.
      *

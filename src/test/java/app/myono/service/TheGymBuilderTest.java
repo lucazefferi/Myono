@@ -39,7 +39,7 @@ import app.myono.model.SportType;
 import app.myono.repository.PlannedSessionRepository;
 
 /**
- * <b>Il builder delle schede</b> (04/10, Luca: <i>«Hybrx prima di creare la scheda deve raccogliere più
+ * <b>Il builder delle schede</b> (04/10, Luca: <i>«Myono prima di creare la scheda deve raccogliere più
  * dati; il builder deve permettere di creare o una singola scheda o più schede in base ai giorni selezionati;
  * deve tener conto di stile di vita e orari e del profilo»</i>, e sul mock <i>«calendario sì, regole come
  * oggi»</i>; dal 13/11 i giorni di riposo al posto degli orari): cosa la pagina mostra della settimana dopo, cosa arriva al
@@ -103,7 +103,7 @@ class TheGymBuilderTest {
     }
 
     /**
-     * I giorni li sceglie Hybrx dalle volte a settimana (Luca, 14/10: «togli selezione dei giorni e lascia solo quante
+     * I giorni li sceglie Myono dalle volte a settimana (Luca, 14/10: «togli selezione dei giorni e lascia solo quante
      * volte a settimana»), come li sceglieva l'atleta guardando le caselle: liberi dalle altre sedute, mai il giorno
      * prima delle ripetute o del lungo, distanziati, fuori dai suoi giorni di riposo (13/11: fino ad allora dove gli orari
      * dicevano che può allenarsi).
@@ -151,7 +151,7 @@ class TheGymBuilderTest {
     // ---------- il bisogno (passo A del catalogo) ----------
 
     /**
-     * Quello che un personal trainer chiederebbe, dai dati che Hybrx ha: le discipline pesate in sedute (anche da chi ha
+     * Quello che un personal trainer chiederebbe, dai dati che Myono ha: le discipline pesate in sedute (anche da chi ha
      * scritto solo i chilometri), lo sport dell'obiettivo, la gara vicina, le gambe leggere il giorno prima delle
      * ripetute, le abitudini, gli esercizi già fatti con un carico.
      */

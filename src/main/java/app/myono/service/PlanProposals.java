@@ -23,7 +23,7 @@ import jakarta.persistence.EntityManager;
  * settimane si leggono con {@link PlanCalendar#week} come le mostra la pagina del piano, e la transazione si annulla: niente
  * resta nel calendario, nella Home o nel prompt, e la proposta è la stessa disposizione che la conferma scriverà - un conto
  * di Java, uguale ogni volta - invece di una seconda copia delle regole che un giorno direbbe un'altra settimana. Nessuna
- * chiamata al modello: le schede che Hybrx scrive per le palestre che mancano arrivano alla conferma, e il riquadro di testo
+ * chiamata al modello: le schede che Myono scrive per le palestre che mancano arrivano alla conferma, e il riquadro di testo
  * libero lo legge il modulo una volta sola.
  *
  * <p>Gli ascolti che una creazione accende non escono dalla transazione: la lettura degli esercizi parte solo dopo un commit

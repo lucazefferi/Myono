@@ -108,7 +108,7 @@ public class TrainingPlanService {
      * Un esercizio nuovo nella scheda, con il collegamento del suo nome e il nome che il catalogo gli dà, se lo
      * riconosce (Luca, 05/10: <i>«se metto panca piana ma abbiamo Panca Piana deve diventare nome standard»</i>); un
      * nome libero resta com'è scritto. Tutte le strade che scrivono un esercizio nuovo passano da qui: la scheda
-     * nuova, Hybrx, la chat, la foto.
+     * nuova, Myono, la chat, la foto.
      *
      * @param sentId l'id scelto dalla lista o dal catalogo, o null
      */
@@ -677,7 +677,7 @@ public class TrainingPlanService {
      * a binding error.
      *
      * <p>Dal 03/11 la scheda sola della creazione guidata - quella che porta «Perché questa scheda» - prende i chili
-     * dell'ultima volta nelle serie senza carico, come le schede di Hybrx scritte insieme ({@link #createBuilderPlans}).
+     * dell'ultima volta nelle serie senza carico, come le schede di Myono scritte insieme ({@link #createBuilderPlans}).
      * Scritta a mano o da una foto no: senza spiegazione, resta com'era scritta.
      */
     @Transactional
@@ -692,15 +692,15 @@ public class TrainingPlanService {
 
         TrainingPlan plan =
                 new TrainingPlan(ids.newId(), userId, clean(form.getName(), "Scheda", TextLimits.PLAN_NAME));
-        // La spiegazione arriva solo dalla creazione guidata, quando e' stata Hybrx a scrivere la
+        // La spiegazione arriva solo dalla creazione guidata, quando e' stata Myono a scrivere la
         // scheda: sulle altre strade il campo non esiste nemmeno nel modulo, e resta null.
         plan.setSummary(clean(form.getSummary(), null, 500));
         if (plan.getSummary() != null) {
-            // Il perché c'è solo quando l'ha scritta Hybrx (la creazione guidata «Me la scrive Hybrx»): sua (V220).
+            // Il perché c'è solo quando l'ha scritta Myono (la creazione guidata «Me la scrive Myono»): sua (V220).
             plan.markWrittenByMyono();
         }
         int addedExercises = 0;
-        // I chili dell'ultima volta della scheda di Hybrx, letti una volta per esercizio (sotto).
+        // I chili dell'ultima volta della scheda di Myono, letti una volta per esercizio (sotto).
         Map<app.myono.dto.ExerciseKey, List<BigDecimal>> lastTime = new java.util.HashMap<>();
 
         for (PlanSaveForm.ExerciseRow row : form.getExercises()) {
@@ -722,7 +722,7 @@ public class TrainingPlanService {
                       LE RIPETIZIONI SI SALVANO, e prima no: qui passava null e il campo non esisteva
                       nemmeno nel modulo. Andava bene finche' la creazione guidata era una scheda
                       scritta a mano da zero - si battevano i carichi e si andava a memoria sul resto -
-                      e ha smesso di andare bene quando Hybrx ha cominciato a proporla: la proposta e'
+                      e ha smesso di andare bene quando Myono ha cominciato a proporla: la proposta e'
                       fatta soprattutto di ripetizioni e recuperi, perche' i carichi non li da' per
                       scelta. Buttarle via voleva dire consegnare all'atleta la meta' vuota.
                     */
@@ -740,7 +740,7 @@ public class TrainingPlanService {
                 added.addSet(ids.newId(), null, null, null);
             }
             if (plan.getSummary() != null) {
-                // La scheda sola della creazione guidata (03/11, Luca: «I chili anche in guidata»): l'ha scritta Hybrx, e
+                // La scheda sola della creazione guidata (03/11, Luca: «I chili anche in guidata»): l'ha scritta Myono, e
                 // la sua spiegazione è il segno - il campo c'è solo lì. Come createBuilderPlans per due o più schede, i
                 // chili dell'ultima volta nelle serie senza carico; quelli scritti nella proposta restano.
                 loadsOfLastTime(userId, added, lastTime);
@@ -879,7 +879,7 @@ public class TrainingPlanService {
         for (CoachPlanDraft draft : drafts) {
             TrainingPlan plan =
                     new TrainingPlan(ids.newId(), userId, clean(draft.name(), "Scheda", TextLimits.PLAN_NAME));
-            // Ogni bozza qui l'ha scritta Hybrx: l'ingresso, un piano, il test di forza, la chat (V220).
+            // Ogni bozza qui l'ha scritta Myono: l'ingresso, un piano, il test di forza, la chat (V220).
             plan.markWrittenByMyono();
             if (keepTheWords) {
                 plan.setSummary(clean(draft.summary(), null, 500));
@@ -896,16 +896,16 @@ public class TrainingPlanService {
                     }
                     String reps = clean(set.reps(), null, TextLimits.SET_REPS);
                     // Il carico c'e' solo dal builder, quando l'atleta l'ha scritto lui con «Modifica o integra questa
-                    // scheda» (14/10): Hybrx non ne propone mai. La chat no, come prima.
+                    // scheda» (14/10): Myono non ne propone mai. La chat no, come prima.
                     added.addSet(ids.newId(), reps, keepTheWords ? set.weightKg() : null,
                             rest.fillIfMissing(reps, set.restSeconds()),
                             set.restSeconds() == null ? null : set.restUpToSeconds());
                 }
                 if (keepTheWords) {
-                    // Come nell'editor (03/11, Luca: «hybrx deve creare delle vere e proprie schede con l'editor,
+                    // Come nell'editor (03/11, Luca: «myono deve creare delle vere e proprie schede con l'editor,
                     // eseguibili»): un esercizio già fatto porta i chili dell'ultima volta nelle serie senza carico,
                     // la regola di «+ Aggiungi esercizio» e di «Sostituisci» (loadsOfLastTime). I chili sono
-                    // dell'atleta, non di Hybrx: il modello continua a non proporne.
+                    // dell'atleta, non di Myono: il modello continua a non proporne.
                     loadsOfLastTime(userId, added, lastTime);
                 }
                 exerciseCount++;
@@ -1284,7 +1284,7 @@ public class TrainingPlanService {
     }
 
     /**
-     * Come sopra, con le letture già fatte in {@code read}: le schede scritte insieme da Hybrx (il builder, le schede che
+     * Come sopra, con le letture già fatte in {@code read}: le schede scritte insieme da Myono (il builder, le schede che
      * mancano a un piano) chiedono una volta per esercizio, non una per riga.
      */
     private void loadsOfLastTime(UUID userId, TrainingPlanExercise exercise,

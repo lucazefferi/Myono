@@ -19,7 +19,7 @@ import org.junit.jupiter.api.Test;
  * una bolla o due centimetri piu' giu'. Torno' alla pagina, e l'arrivo lo fece lo script. Il 01/10 Luca ha
  * visto quella versione - «la chat e' sempre aperta tutta e diventa lunghissima, chiudila in un box a
  * scorrimento fisso a schermo, l'intestazione sopra e la casella sotto» - e il riquadro e' tornato, alto
- * quanto lo schermo lascia: sopra «Chiedi a Hybrx», sotto la casella, fuori niente da scorrere per
+ * quanto lo schermo lascia: sopra «Chiedi a Myono», sotto la casella, fuori niente da scorrere per
  * leggere. Il filo resta un blocco: lo scorrimento e' sul riquadro intorno, che uno scambio non sostituisce.
  */
 class ChatScrollTest {
@@ -93,7 +93,7 @@ class ChatScrollTest {
 
     /**
      * Partita la domanda, il riquadro scende due volte: subito, e al fotogramma dopo, quando HTMX ha acceso
-     * «Hybrx sta scrivendo…» (lo fa dopo htmx:beforeRequest). Con la sola prima volta il riquadro si
+     * «Myono sta scrivendo…» (lo fa dopo htmx:beforeRequest). Con la sola prima volta il riquadro si
      * fermava sopra l'attesa, e del foglio si vedeva la punta della matita (Luca, 06/10: «rimane solo una
      * macchietta che scorre da sx verso dx»).
      */

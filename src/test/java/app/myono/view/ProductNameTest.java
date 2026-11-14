@@ -16,18 +16,14 @@ import org.junit.jupiter.api.Test;
 /**
  * Il prodotto si chiama myono, e lo dice ovunque una persona possa leggerlo.
  *
- * <p><b>Dal 09/11 i nomi di prima sono due</b> (Luca: <i>«Adesso parte il rebranding, Miono è il nuovo nome dell'app e deve
- * essere il nuovo logo dappertutto [...] sostituiscilo ovunque»</i>): Koræi e Hybrx. Dal 12/11 Hybrx è uscito anche dai
- * nomi interni (il package, i cookie, le funzioni, le chiavi); resta dove deve poter essere ancora riconosciuto - il cookie
- * {@code hybrx-remember} e il plugin {@code HybrxHealth} di chi non ha aggiornato, il dominio {@code hybrx.it}, la colonna
- * {@code hybrx_wrote} e gli id del catalogo (docs/lavoro/REBRANDING.md §3.2) - e nei
- * commenti, che raccontano com'era: quindi la guardia di Hybrx guarda la parola intera e maiuscola, fuori dai commenti, anche
- * nelle stringhe del codice Java, dove stanno i prompt («You are Hybrx») che fanno dire al coach come si chiama.
+ * <p><b>Dal 09/11 il nome è Myono</b> (Luca: <i>«Adesso parte il rebranding, Miono è il nuovo nome dell'app e deve
+ * essere il nuovo logo dappertutto [...] sostituiscilo ovunque»</i>). Il nome che l'app aveva fino al 09/11 lo tiene fuori
+ * da tutto il repository {@code app.myono.TheOldNameIsGoneTest}, dal 14/11; questa guarda Koræi e la maiuscola di Myono.
  *
  * <p>Il nome precedente e' sopravvissuto al rinominio in sedici stringhe dei due dizionari, ed e'
  * rimasto li' per settimane: nei file {@code .properties} era scritto con la sequenza di escape
  * {@code Kor\u00E6i}, quindi nessuna ricerca del nome in chiaro lo trovava. Si vedeva solo a
- * schermo — <i>"Koræi is writing…"</i> sotto una barra che dice Hybrx — e si e' visto per caso.
+ * schermo — <i>"Koræi is writing…"</i> sotto una barra che diceva un altro nome — e si e' visto per caso.
  *
  * <p>Da qui un controllo meccanico invece di un'altra ricerca a mano: cerca la sequenza di escape,
  * che e' la forma in cui il nome si nascondeva, oltre alle due scritture in chiaro.
@@ -108,17 +104,10 @@ class ProductNameTest {
         assertThat(oldNameIn("x=Myono non offre consigli")).isNull();
     }
 
-    /**
-     * Hybrx come parola che si legge: maiuscola, intera, non attaccata a un trattino o a un punto ({@code X-Hybrx-Ahead},
-     * {@code app.myono}) ne' a un altro nome ({@code HybrxHealth}, {@code HybrxApp}).
-     */
-    private static final java.util.regex.Pattern HYBRX =
-            java.util.regex.Pattern.compile("(?<![\\w.\\-])(Hybrx|HYBRX)(?![\\w\\-])");
-
     /** Il testo senza i commenti, che raccontano com'era e devono poterlo nominare: secondo il tipo di file. */
     static String withoutComments(String name, String content) {
         if (name.endsWith(".properties")) {
-            // Le sequenze di escape si sciolgono prima: «\\u00ABHybrx» ha una B davanti al nome, che la guardia leggerebbe
+            // Le sequenze di escape si sciolgono prima: «\\u00ABMyono» ha una B davanti al nome, che la guardia leggerebbe
             // come un altro nome, ed e' proprio la forma in cui Koraei si e' nascosto per settimane.
             java.util.regex.Matcher escape = java.util.regex.Pattern.compile("\\\\u([0-9a-fA-F]{4})")
                     .matcher(content.replaceAll("(?m)^\\s*[#!].*$", ""));
@@ -129,109 +118,6 @@ class ProductNameTest {
             return content.replaceAll("(?s)<!--.*?-->", "");
         }
         return content.replaceAll("(?s)/\\*.*?\\*/", "").replaceAll("(?m)(^|[^:\\\\\"'])//.*$", "$1");
-    }
-
-    /**
-     * L'accordo dei tester dice Hybrx apposta: la versione 1 e' il testo firmato da chi c'era fino al 09/11, e resta com'era;
-     * la 2, da rifirmare, dice in cima che e' per il rebranding e chiama l'app «Myono, gia' denominata Hybrx».
-     */
-    private static final Path SIGNED_NDA = Path.of("src/main/resources/templates/fragments/tester-nda.html");
-
-    /**
-     * Le informative e i termini dicono una volta come si chiamava l'app (dalla privacy 1.27 e dai termini 1.2): chi ha accettato la
-     * versione di prima deve poter riconoscere il servizio. Quella frase, e nessun'altra.
-     */
-    private static final Path LEGAL = Path.of("src/main/resources/templates/legal");
-    private static final String RENAME_NOTE = "<strong>Hybrx</strong>";
-
-    /** Hybrx dove lo si legge, o {@code null}. */
-    static String hybrxIn(String name, String content) {
-        java.util.regex.Matcher m = HYBRX.matcher(withoutComments(name, content));
-        return m.find() ? m.group() : null;
-    }
-
-    @Test
-    @DisplayName("Hybrx non compare piu' dove un atleta lo legge, ne' nei prompt che fanno parlare il coach")
-    void hybrxIsGone() throws IOException {
-        List<Path> files = new ArrayList<>(readable());
-        try (Stream<Path> walk = Files.walk(Path.of("src/main/java"))) {
-            walk.filter(p -> p.toString().endsWith(".java")).forEach(files::add);
-        }
-        List<String> offenders = new ArrayList<>();
-        for (Path file : files) {
-            if (file.endsWith(SIGNED_NDA)) {
-                continue;
-            }
-            String text = Files.readString(file, StandardCharsets.UTF_8);
-            if (file.startsWith(LEGAL)) {
-                text = text.replace(RENAME_NOTE, "");
-            }
-            String found = hybrxIn(file.getFileName().toString(), text);
-            if (found != null) {
-                offenders.add(file + " -> " + found);
-            }
-        }
-        assertThat(offenders).as("il nome dell'app e' Myono dal 09/11").isEmpty();
-    }
-
-    /**
-     * Un indirizzo con il nome di prima: la casella {@code info@hybrx.it} e l'account Instagram {@code @hybrx}. Il 12/11
-     * Luca ha creato {@code info@myono.it} e l'account {@code @myono_app}, e della casella vecchia ha detto: <i>«Deve
-     * sparire da front end, poi sparirà anche da Aruba»</i>. Quindi nessuna pagina, nessuna frase e nessun valore di
-     * riserva della configurazione li nomina più; i commenti sì, perché raccontano com'era.
-     */
-    private static final java.util.regex.Pattern OLD_ADDRESS =
-            java.util.regex.Pattern.compile("(?:@|&#64;|&#x40;)hybrx", java.util.regex.Pattern.CASE_INSENSITIVE);
-
-    /**
-     * Oltre alle pagine: i file della configurazione, perché un valore di riserva scritto qui è quello che la produzione
-     * mostra se Railway non ne dà un altro; e gli script dell'app nativa, che scrivono i testi dei permessi e la pagina
-     * offline (la revisione del 12/11 ha notato che la guardia non li leggeva).
-     */
-    private static final List<Path> SETTINGS = List.of(
-            Path.of("src/main/resources/application.properties"),
-            Path.of("src/main/resources/application-prod.properties"),
-            Path.of("src/main/resources/application-local.properties"),
-            Path.of("mobile/scripts/configure.mjs"),
-            Path.of("mobile/scripts/prepare.mjs"));
-
-    /** L'indirizzo di prima dove lo si legge, o {@code null}. */
-    static String oldAddressIn(String name, String content) {
-        java.util.regex.Matcher m = OLD_ADDRESS.matcher(withoutComments(name, content));
-        return m.find() ? m.group() : null;
-    }
-
-    @Test
-    @DisplayName("la casella e l'account Instagram di prima non si leggono piu': ne' nelle pagine, ne' nei valori della configurazione")
-    void theOldAddressesAreGone() throws IOException {
-        List<Path> files = new ArrayList<>(readable());
-        for (Path settings : SETTINGS) {
-            if (Files.isRegularFile(settings)) {
-                files.add(settings);
-            }
-        }
-        try (Stream<Path> walk = Files.walk(Path.of("src/main/java"))) {
-            walk.filter(p -> p.toString().endsWith(".java")).forEach(files::add);
-        }
-        List<String> offenders = new ArrayList<>();
-        for (Path file : files) {
-            String found = oldAddressIn(file.getFileName().toString(), Files.readString(file, StandardCharsets.UTF_8));
-            if (found != null) {
-                offenders.add(file + " -> " + found);
-            }
-        }
-        assertThat(offenders).as("dal 12/11 si scrive a info@myono.it e si tagga @myono_app").isEmpty();
-    }
-
-    @Test
-    @DisplayName("la guardia degli indirizzi vede la casella e l'account di prima, e lascia passare quelli nuovi e i commenti")
-    void theAddressGuardSeesBoth() {
-        assertThat(oldAddressIn("a.properties", "app.tester.instagram=${TESTER_INSTAGRAM:@hybrx}")).isNotNull();
-        assertThat(oldAddressIn("a.html", "<a href=\"mailto:info@Hybrx.it\">scrivici</a>")).isNotNull();
-        assertThat(oldAddressIn("a.html", "<p>info&#64;hybrx.it</p>")).as("scritto come entità HTML").isNotNull();
-        assertThat(oldAddressIn("a.properties", "# era @hybrx fino al 12/11\napp.tester.instagram=${TESTER_INSTAGRAM:@myono_app}"))
-                .isNull();
-        assertThat(oldAddressIn("a.html", "<a href=\"mailto:info@myono.it\">scrivici</a>")).isNull();
     }
 
     /**
@@ -277,22 +163,6 @@ class ProductNameTest {
         assertThat(lowerIn("a.js", "a.download = \"myono.jpg\";")).isNull();
         assertThat(lowerIn("a.properties", "# myono, il logo")).isNull();
         assertThat(lowerIn("a.properties", "chat.typing=Myono sta scrivendo")).isNull();
-    }
-
-    @Test
-    @DisplayName("la guardia di Hybrx vede la parola che si legge, e lascia passare i nomi interni e i commenti")
-    void theHybrxGuardSeesTheWordOnly() {
-        assertThat(hybrxIn("a.properties", "chat.typing=Hybrx sta scrivendo")).isEqualTo("Hybrx");
-        assertThat(hybrxIn("a.properties", "x=Apri \\u00ABHybrx propone\\u00BB")).isEqualTo("Hybrx");
-        assertThat(hybrxIn("a.html", "<p>Torna a Hybrx</p>")).isEqualTo("Hybrx");
-        assertThat(hybrxIn("A.java", "String p = \"You are Hybrx, the coach\";")).isEqualTo("Hybrx");
-        assertThat(hybrxIn("A.java", "String h = \"HOW HYBRX DECIDES\";")).isEqualTo("HYBRX");
-
-        assertThat(hybrxIn("a.properties", "# Hybrx te la scrive, si diceva")).isNull();
-        assertThat(hybrxIn("a.html", "<!--/* il marchio di Hybrx */-->")).isNull();
-        assertThat(hybrxIn("a.js", "var p = Plugins.HybrxHealth; h['X-Hybrx-Before'] = '1'; // Hybrx")).isNull();
-        assertThat(hybrxIn("A.java", "package app.myono; plan.markWrittenByHybrx(); /* Hybrx */")).isNull();
-        assertThat(hybrxIn("a.properties", "story.foot.brand=hybrx.it")).isNull();
     }
 
     @Test

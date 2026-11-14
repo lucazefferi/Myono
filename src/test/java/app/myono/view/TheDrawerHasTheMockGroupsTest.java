@@ -19,7 +19,7 @@ import org.junit.jupiter.api.Test;
  *
  * <p><b>Prima</b> (taglio 9, 27/09, il mock 00): tre voci singole in cima, «Allenamenti», «Corpo e cibo», «Il tuo
  * coach» con le note, «Storico e record» con lo storico degli allenamenti, quattro voci dell'account. <b>Ora</b>: la
- * home, «I miei piani», «Azioni rapide», «Biometria e nutrizione», «Analisi e prestazioni», «Hybrx AI», e sotto,
+ * home, «I miei piani», «Azioni rapide», «Biometria e nutrizione», «Analisi e prestazioni», «Myono AI», e sotto,
  * piu' piccole, sincronizzazioni, profilo e .FIT. Tre voci si sono fuse con la pagina che le contiene, e la loro
  * porta sta dentro: lo storico nel calendario, le note nelle impostazioni del coach, i tuoi dati nel profilo
  * ({@link #theMergedEntriesHaveADoorInside}). Letto sulla pagina resa, voce per voce e nell'ordine.

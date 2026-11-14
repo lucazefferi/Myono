@@ -107,7 +107,7 @@ class BrandLookTest {
      * <p>Luca, 09/11, all'avvio di myono: <i>«E fai anche le varianti di colore per le varie palette ovviamente»</i>. La
      * scheda del browser sceglie {@code favicon-myono-<tavolozza>-32.png} dall'id della tavolozza ({@code layout.html}): una
      * tavolozza nuova senza il suo file sarebbe una scheda senza icona, e niente lo direbbe. Fino al 22/10 qui si
-     * guardava la favicon SVG, poi il logo SVG di Hybrx, che dal 09/11 non c'e' piu'.
+     * guardava la favicon SVG, poi il logo SVG di Myono, che dal 09/11 non c'e' piu'.
      */
     @ParameterizedTest
     @EnumSource(Accent.class)

@@ -96,13 +96,13 @@ public record StartChoice(List<Discipline> disciplines, SportType open) {
 
         /**
          * Le schede scritte dall'atleta - a mano, fotografate, copiate - nell'ordine della libreria (08/11, Luca: «metti una
-         * separazione tra le schede create dall'utente e le schede create da Hybrx»).
+         * separazione tra le schede create dall'utente e le schede create da Myono»).
          */
         public List<Option> mine() {
             return plans.stream().filter(option -> !option.plan().myonoWrote()).toList();
         }
 
-        /** Le schede scritte da Hybrx (V220), nell'ordine della libreria, sotto quelle dell'atleta. */
+        /** Le schede scritte da Myono (V220), nell'ordine della libreria, sotto quelle dell'atleta. */
         public List<Option> fromMyono() {
             return plans.stream().filter(option -> option.plan().myonoWrote()).toList();
         }

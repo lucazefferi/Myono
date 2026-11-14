@@ -118,7 +118,7 @@ class TheHomeCountsItsQueriesIT extends DatabaseIntegrationTestBase {
         // lettura della settimana in vigore, sulla chiave primaria, solo in quei due giorni. Un giovedì sul banco 50; il giorno più
         // caro 51. Gli orari dei prompt restano due letture (questa settimana e la prossima), come le due tabelle di prima.
         // Il 31/10, domenica, 56 su main senza altri cambi: la domenica e il lunedì la home propone la settimana dopo
-        // («Hybrx propone», «Sistema la settimana», DECISIONI 2026-10-31 (3) e (5)), e per farlo legge le sedute delle due
+        // («Myono propone», «Sistema la settimana», DECISIONI 2026-10-31 (3) e (5)), e per farlo legge le sedute delle due
         // settimane, cosa caricano le loro schede, le abitudini imparate, gli orari e le gare. Misurato: 56 su main e 56 con il
         // ramo dei distretti (2026-10-31 (10)), che quindi non aggiunge letture.
         // Il 01/11 una in più, 57, quando nella striscia c'è una gara già arrivata (qui la «Mezza di ieri»): le corse dei

@@ -13,7 +13,7 @@ class PlanCreateWizardTest {
 
     private static final Path WIZARD = Path.of("src/main/resources/templates/plan/new.html");
     /* I due passi che possono arrivare gia' compilati vivono in un frammento: la pagina li include
-       vuoti, una proposta di Hybrx li rimpiazza pieni. Vedi PlanFromMyonoTest. */
+       vuoti, una proposta di Myono li rimpiazza pieni. Vedi PlanFromMyonoTest. */
     private static final Path STEPS =
             Path.of("src/main/resources/templates/fragments/plan-create.html");
     private static final Path JS = Path.of("src/main/resources/static/js/app.js");
@@ -46,7 +46,7 @@ class PlanCreateWizardTest {
      * per il titolo"</i>. Il nome adesso è il primo campo della schermata degli esercizi, dove si
      * vede mentre li si scrive invece che su una schermata già lasciata.
      *
-     * <p>Dal 04/10 la strada di Hybrx ha in mezzo i due passi del builder (i giorni, l'obiettivo), che
+     * <p>Dal 04/10 la strada di Myono ha in mezzo i due passi del builder (i giorni, l'obiettivo), che
      * hanno un nome e non un numero: la scheda scritta a mano li salta, e resta di due.
      */
     @Test
@@ -77,7 +77,7 @@ class PlanCreateWizardTest {
      * <i>"Reminder sotto ogni esercizio prima di confermare scheda: «puoi inserire il carico ora
      * oppure la prima volta che la esegui»."</i>
      *
-     * <p>La scatola dei chili è vuota e non dice perché: su una proposta di Hybrx è vuota di
+     * <p>La scatola dei chili è vuota e non dice perché: su una proposta di Myono è vuota di
      * proposito — nessuno sa quanto solleva questo atleta — e su una scheda scritta a mano è vuota
      * perché il carico della prima volta spesso si scopre sotto il bilanciere. In tutti e due i
      * casi si legge come una cosa lasciata a metà.
@@ -154,7 +154,7 @@ class PlanCreateWizardTest {
     void exerciseCardContainsWholeConfiguration() throws IOException {
         String html = read(STEPS);
 
-        // I nomi li compone il ciclo, perche' gli esercizi possono essere quelli che Hybrx propone
+        // I nomi li compone il ciclo, perche' gli esercizi possono essere quelli che Myono propone
         // e non piu' uno solo. Che poi escano davvero come exercises[0].sets[0].reps lo verifica
         // PlanFromMyonoTest, rendendo: una stringa concatenata storta si vede solo disegnandola.
         assertThat(html)
@@ -222,7 +222,7 @@ class PlanCreateWizardTest {
      * riga in parti uguali, ognuna con il proprio nome scritto, e quel nome mai affidato a un
      * segnaposto — che è la cosa che verrebbe rimessa per prima da chi non sa perché se n'è andata,
      * e che sparisce appena il campo ha un valore. Qui il valore arriva scritto dalla proposta di
-     * Hybrx, quindi sparirebbe subito.
+     * Myono, quindi sparirebbe subito.
      */
     @Test
     @DisplayName("tre scatole in fila, con il nome in testa come nel tracker e non nel segnaposto")
@@ -263,7 +263,7 @@ class PlanCreateWizardTest {
      * Il pannello {@code #foto} sta FUORI dal modulo della creazione - un {@code <form>} dentro a un
      * {@code <form>} il browser lo butta - quindi {@code showTheWay} lo cerca nel documento e non nel
      * modulo: cercato in {@code form} non lo troverebbe mai, e la foto resterebbe sempre visibile o
-     * sempre nascosta. Con la foto scelta si nascondono «Avanti», le domande di Hybrx e la barra dei
+     * sempre nascosta. Con la foto scelta si nascondono «Avanti», le domande di Myono e la barra dei
      * passi, che parlerebbe di un passo 2 che non arriva.
      */
     @Test

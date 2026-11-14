@@ -21,7 +21,7 @@ import app.myono.service.PainFollowUp;
  * «Come va?» sulla home (lotto 3, 06/10), come nel mock approvato da Luca: le stesse pillole della chat, e il numero va
  * a {@code /chat/pain}; dal 15/10 resta sulla home, un dolore dopo l'altro, e la chat arriva alla fine
  * ({@code PainsOneAfterTheOtherTest}). Zona, lato e numero li controlla il server. Dal
- * 14/10 la carta sta in «Oggi» al posto di «Hybrx dice», finché il numero non è detto, e il nome della zona da solo è
+ * 14/10 la carta sta in «Oggi» al posto di «Myono dice», finché il numero non è detto, e il nome della zona da solo è
  * nell'accento (Luca: «scrivi solo il nome polpaccio, ginocchio e non tutta la frase lo scrivi in colore accento»).
  */
 class HowIsItGoingOnTheHomeTest {
@@ -49,7 +49,7 @@ class HowIsItGoingOnTheHomeTest {
         assertThat(card).as("il 5 di sabato, segnato sulla barra (06/10)").containsPattern("value=\"5\"[^>]*aria-current=\"true\"");
         assertThat(page.indexOf("home-pain-ask")).as("in «Oggi», prima di «Inizia un allenamento»")
                 .isGreaterThan(page.indexOf("id=\"sezione-oggi\"")).isLessThan(page.indexOf("coming-up-box"));
-        // Nella carta di «Oggi»: le altre carte della home hanno il loro «Hybrx dice», e restano.
+        // Nella carta di «Oggi»: le altre carte della home hanno il loro «Myono dice», e restano.
         String today = TemplatePages.element(page, "<section class=\"card home-section\" id=\"sezione-oggi\"");
         assertThat(today).as("al posto di «Myono dice» (o della sua frase fissa), che non si chiede nemmeno")
                 .contains("home-pain-ask").doesNotContain("readiness-note").doesNotContain("box-comment");

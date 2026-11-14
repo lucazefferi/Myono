@@ -160,7 +160,7 @@ class TheBarPagesArriveWithoutReloadingTest {
      * <p>HTMX manda il gettone nell'intestazione, letto dalle due righe {@code meta} della testata, e lo scambio
      * sostituiva il {@code <main>} e non la testata. Dopo il rilascio delle 09:01 la prima richiesta della chat ha
      * aperto una sessione nuova (il «ricordami») con il suo gettone, e la testata mandava ancora quello della sessione
-     * di prima: ogni invio un 403, e Luca: <i>«appare per un istante "Hybrx sta scrivendo" ma poi il mio messaggio non
+     * di prima: ogni invio un 403, e Luca: <i>«appare per un istante "Myono sta scrivendo" ma poi il mio messaggio non
      * viene inviato»</i>. Sui due lati: le righe che il guscio scrive sono quelle che lo scambio copia. Il giro intero
      * l'ha visto Chromium (la home con un gettone, la chat con un altro, l'invio con quello della chat; con lo script
      * di prima partiva quello della home).

@@ -146,8 +146,8 @@
                 </a>
 
                 <!--/* Una scheda: la sua pagina. Anche una vuota, dove si aggiunge il primo esercizio. Prima quelle scritte
-                     dall'atleta, poi quelle di Hybrx, ognuna con il suo titolo (Luca, 08/11: «metti una separazione tra le schede
-                     create dall'utente e le schede create da Hybrx»; V220). */-->
+                     dall'atleta, poi quelle di Myono, ognuna con il suo titolo (Luca, 08/11: «metti una separazione tra le schede
+                     create dall'utente e le schede create da Myono»; V220). */-->
                 <th:block th:each="mine : ${ {true, false} }"
                           th:with="group=${mine} ? ${discipline.mine()} : ${discipline.fromMyono()}">
                 <h3 class="start-group" th:unless="${#lists.isEmpty(group)}"

@@ -108,7 +108,7 @@ public class TrainingPlanController {
     private static final String TYPED = "planTyped";
 
     /**
-     * I due passi della creazione guidata, che una proposta di Hybrx rimpiazza in blocco: il
+     * I due passi della creazione guidata, che una proposta di Myono rimpiazza in blocco: il
      * blocco, come nome di vista.
      *
      * <p><b>Senza parametri, e non e' un dettaglio di stile.</b> Era {@code steps(${draft})}, che
@@ -134,7 +134,7 @@ public class TrainingPlanController {
     /**
      * La proposta di più schede del builder, fra «Proponimi le schede» e «Crea le N schede» (04/10).
      *
-     * <p>In sessione e non nel modulo: le schede da creare sono quelle che Hybrx ha scritto e la pagina ha
+     * <p>In sessione e non nel modulo: le schede da creare sono quelle che Myono ha scritto e la pagina ha
      * mostrato, non quelle che un modulo rimandato dice. Una sola per sessione, l'ultima: una proposta
      * nuova prende il posto della vecchia. Dal 14/10 l'atleta ne cambia una alla volta con «Modifica o integra questa
      * scheda»: l'editor la rimanda, il server la rilegge ({@link TrainingPlanService#editedCard}) e la rimette qui al
@@ -255,13 +255,13 @@ public class TrainingPlanController {
      * scheda», e qui si arriva solo da un collegamento rimasto vecchio. Con una strada chiesta e' invece il passo «Come»
      * della palestra, la creazione guidata ({@link #newPlan(String, String, String, Model)}).
      *
-     * @param strada la carta scelta all'arrivo: {@code hybrx} dalla riga «Me la scrive Hybrx» di
+     * @param strada la carta scelta all'arrivo: {@code coach} dalla riga «Me la scrive Myono» di
      *               {@code /plans}, {@code foto} dal ritorno di una foto respinta. Scegliere la carta
      *               non chiama il modello: lo chiama «Scrivimela».
      */
     @GetMapping("/plans/new")
     public String newPlan(@RequestParam(required = false) String strada, Model model) {
-        // Una strada chiesta e' della palestra: il ritorno a «Me la scrive Hybrx» o di una foto respinta.
+        // Una strada chiesta e' della palestra: il ritorno a «Me la scrive Myono» o di una foto respinta.
         if (strada != null && !strada.isBlank()) {
             return newPlan(strada, SportType.STRENGTH.id(), null, model);
         }
@@ -278,10 +278,10 @@ public class TrainingPlanController {
      * Il secondo passo, «Come vuoi farla?», di uno sport (09/10), e per gli sport a blocchi anche il terzo. La palestra
      * e' la creazione guidata di sempre, con le tre strade; ogni altro sport ha «La scrivo io», che porta al passo
      * «Scheda» con le carte dei blocchi come quelle degli esercizi (Luca: «stessa grafica»), e «Fotografa una scheda»,
-     * che lo riempie da una foto ({@link #importBlocks}). «Me la scrive Hybrx» c'e', spenta e «A breve»: per gli sport a
+     * che lo riempie da una foto ({@link #importBlocks}). «Me la scrive Myono» c'e', spenta e «A breve»: per gli sport a
      * blocchi il modello non scrive ancora schede.
      *
-     * <p>Un modello di Hybrx ({@code &modello=}), una foto letta o un rifiuto di {@link #createBlocks} (nel flash)
+     * <p>Un modello di Myono ({@code &modello=}), una foto letta o un rifiuto di {@link #createBlocks} (nel flash)
      * riaprono la pagina sul passo «Scheda» gia' riempito.
      *
      * @param sport l'id di {@link SportType} ({@code RUNNING}), dal primo passo
@@ -299,7 +299,7 @@ public class TrainingPlanController {
             blocksStep(userId, chosen, modello, model);
             return "plan/new";
         }
-        // Il modulo nasce vuoto: un esercizio con una serie, com'era prima che Hybrx potesse proporre qualcosa. Qui e
+        // Il modulo nasce vuoto: un esercizio con una serie, com'era prima che Myono potesse proporre qualcosa. Qui e
         // non nel template, cosi' il frammento dei due passi non ha un ramo fra "proposta" e "vuoto". Una foto letta
         // (19/10, nel flash) lo riempie, e la pagina si apre sul passo «Nome ed esercizi», con il nome da scrivere.
         if (model.getAttribute(SCANNED_DRAFT) instanceof PlanDraftView scanned) {
@@ -326,7 +326,7 @@ public class TrainingPlanController {
 
     /**
      * Il passo «Scheda» di uno sport a blocchi: le righe da scrivere - quelle del flash (una foto letta, un rifiuto), o
-     * quelle di un modello di Hybrx (L6, riempite con i passi dell'atleta), o un blocco di lavoro vuoto - e se la pagina
+     * quelle di un modello di Myono (L6, riempite con i passi dell'atleta), o un blocco di lavoro vuoto - e se la pagina
      * si apre gia' su di lui. Niente si salva: la scheda nasce con «Crea scheda» ({@link #createBlocks}).
      */
     private void blocksStep(UUID userId, SportType sport, String modello, Model model) {
@@ -356,7 +356,7 @@ public class TrainingPlanController {
      * Quello che serve al passo «Come» della palestra: le carte che ci sono, quella scelta, le tre domande.
      *
      * <p>Una carta che non puo' funzionare non si disegna - senza modello niente «Me la scrive
-     * Hybrx», senza la lettura delle foto niente «Fotografa una scheda» - e quindi non si sceglie:
+     * Myono», senza la lettura delle foto niente «Fotografa una scheda» - e quindi non si sceglie:
      * un radio scelto che non c'e' e' nessun radio scelto. Un'opzione che non puo' funzionare e'
      * peggio di un'opzione che non c'e'.
      */
@@ -372,7 +372,7 @@ public class TrainingPlanController {
         // Le tre domande, gia' compilate con quello che era stato risposto l'ultima volta.
         model.addAttribute("intake", users.getIntake(userId));
         // Il builder (04/10): i giorni della settimana dopo con i suoi riposi (fino al 13/11 le ore degli orari) e
-        // le altre sedute, gli avvisi, cosa sa gia' Hybrx, e le scelte. Solo dove la strada di Hybrx
+        // le altre sedute, gli avvisi, cosa sa gia' Myono, e le scelte. Solo dove la strada di Myono
         // c'e': senza modello sono letture per una carta che non si disegna.
         if (writeAvailable) {
             model.addAttribute("gymPage", builder.page(userId, LocaleContextHolder.getLocale()));
@@ -396,15 +396,14 @@ public class TrainingPlanController {
      * senza parametri ({@code src/main/java/CLAUDE.md}). Nullo, vuoto o sconosciuto e' «la scrivo io».
      */
     private static String wayOf(String strada) {
-        // "hybrx" era il valore fino al cambio di nome del 12/11: un link di una pagina aperta prima lo porta ancora.
-        if ("coach".equals(strada) || "hybrx".equals(strada)) {
+        if ("coach".equals(strada)) {
             return "coach";
         }
         return "foto".equals(strada) ? "photo" : "own";
     }
 
     /**
-     * "Scrivimela tu": Hybrx propone le schede del brief, e non ne scrive nessuna.
+     * "Scrivimela tu": Myono propone le schede del brief, e non ne scrive nessuna.
      *
      * <p>La differenza con il vecchio {@code /plans/{id}/write}, che scriveva la scheda e che non
      * c'e' piu', e' tutta qui: <b>non tocca il database</b>. Chiama {@link GymBuilder#propose} - la stessa
@@ -472,7 +471,7 @@ public class TrainingPlanController {
             return PLAN_CREATE_STEPS;
         }
         // Senza script torna la pagina intera, quindi le servono anche le cose del primo passo: le
-        // tre carte, e scelta quella di Hybrx, da cui la proposta e' partita.
+        // tre carte, e scelta quella di Myono, da cui la proposta e' partita.
         firstStep(userId, "coach", model);
         return "plan/new";
     }
@@ -578,7 +577,7 @@ public class TrainingPlanController {
         model.addAttribute("proposalError", errorKey);
     }
 
-    /** I passi per HTMX, la pagina intera senza script, sulla strada di Hybrx. */
+    /** I passi per HTMX, la pagina intera senza script, sulla strada di Myono. */
     private String answer(UUID userId, String htmx, Model model) {
         if (htmx != null) {
             return PLAN_CREATE_STEPS;
@@ -633,9 +632,9 @@ public class TrainingPlanController {
     }
 
     /**
-     * Crea la scheda dell'editor: scritta dall'atleta, o una sola proposta da Hybrx e corretta qui.
+     * Crea la scheda dell'editor: scritta dall'atleta, o una sola proposta da Myono e corretta qui.
      *
-     * <p>Dal builder (04/10) la casella «Mettila anche in calendario» c'e' sotto una proposta di Hybrx; dal 03/11 la porta
+     * <p>Dal builder (04/10) la casella «Mettila anche in calendario» c'e' sotto una proposta di Myono; dal 03/11 la porta
      * nel piano dell'atleta ({@link #toThePlan}), e le volte a settimana sono quelle dei passi prima, che stanno nello
      * stesso modulo.
      */

@@ -3,7 +3,7 @@
   The animations shown while the coach is thinking.
 
   Three of them, one per kind of wait that is actually long enough to need one, drawn from Luca's
-  own icons (05/10): the runner while Hybrx reads (what you wrote, a photo of a schedule), the wok
+  own icons (05/10): the runner while Myono reads (what you wrote, a photo of a schedule), the wok
   while it estimates or reads food, the sheet while it writes (the chat, a card's comment, a
   schedule, a week).
   Every other pending state in the application is a swap that takes a fifth of a second and stays
@@ -29,7 +29,7 @@
 <th:block th:fragment="spinner(name)" th:switch="${name}">
 
     <!--/*
-      L'omino che corre, per un'attesa che non e' una scrittura: Hybrx che legge quello che hai scritto,
+      L'omino che corre, per un'attesa che non e' una scrittura: Myono che legge quello che hai scritto,
       o la foto di una scheda (Luca, 05/10: «Implementa le tre animazioni di attesa nell'app», dai suoi
       disegni ricalcati - «deve essere identico»). Si muovono i pezzi che nel disegno sono gia' staccati:
       il braccio dietro sulla spalla, la gamba dietro sull'anca, il corpo sobbalza, le righe della
@@ -73,7 +73,7 @@
     </span>
 
     <!--/*
-      Il foglio, per quando Hybrx scrive: la chat, il commento di una carta, una scheda, una settimana.
+      Il foglio, per quando Myono scrive: la chat, il commento di una carta, una scheda, una settimana.
       La matita scrive le tre righe una dopo l'altra, poi il foglio si svuota e ricomincia. Le righe e il
       bordo della matita sono del colore dello sfondo (--wait-cut nel foglio di stile): sembrano ritagliati.
       Fino al 06/10 erano buchi veri, con una maschera; ma una maschera e' dentro al disegno, e su iPhone

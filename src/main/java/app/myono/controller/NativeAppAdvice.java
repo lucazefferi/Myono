@@ -9,7 +9,7 @@ import org.springframework.web.bind.annotation.ControllerAdvice;
 import org.springframework.web.bind.annotation.ModelAttribute;
 
 /**
- * Whether this page is being drawn inside the Hybrx container rather than in an ordinary browser.
+ * Whether this page is being drawn inside the Myono container rather than in an ordinary browser.
  *
  * <p>The same pages are served to both, on purpose — the container is a WebView pointed at this
  * origin, not a second front end. But a few sections can only work where the operating system's

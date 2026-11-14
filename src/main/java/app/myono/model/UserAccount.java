@@ -164,7 +164,7 @@ public class UserAccount {
      * che le due pagine scrivono in cima ({@code TheConsentNamesTheTextItWasGivenToTest} le tiene
      * uguali). Chi cambia il testo la alza.
      */
-    public static final String POLICY_VERSION = "1.28";
+    public static final String POLICY_VERSION = "1.29";
 
     /**
      * La versione dell'informativa accettata alla registrazione, con il consenso di
@@ -289,7 +289,7 @@ public class UserAccount {
      * Whether this account may sign in, and why not when it may not.
      *
      * <p>V70, in place of the {@code enabled} boolean that used to say the same thing with one word
-     * too few. Every new account starts PENDING: while Hybrx is a closed beta somebody writes ACTIVE
+     * too few. Every new account starts PENDING: while Myono is a closed beta somebody writes ACTIVE
      * by hand, and when the confirmation email arrives it is the link in that email that writes it.
      * The rest of the application does not have to know which of the two happened.
      */

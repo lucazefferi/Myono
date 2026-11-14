@@ -29,7 +29,7 @@ public class PlanSaveForm {
     private String name;
 
     /**
-     * Perché questa scheda, quando l'ha scritta Hybrx.
+     * Perché questa scheda, quando l'ha scritta Myono.
      *
      * <p>Viaggia in un campo nascosto della creazione guidata e non si modifica: è quello che il
      * coach ha detto, e un testo che l'atleta può riscrivere smette di essere quello. Vuoto su ogni

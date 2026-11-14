@@ -154,7 +154,7 @@ public final class GymPages {
             return newPlan(sport, null, into);
         }
 
-        /** {@code /plans/new?sport=&modello=}: il passo «Scheda» di uno sport a blocchi riempito da un modello di Hybrx. */
+        /** {@code /plans/new?sport=&modello=}: il passo «Scheda» di uno sport a blocchi riempito da un modello di Myono. */
         public String newPlan(String sport, String modello, Map<String, Object> into) {
             ExtendedModelMap model = new ExtendedModelMap();
             // Il flash di un redirect (una foto letta, un rifiuto): Spring lo mette nel modello prima del controller.
@@ -183,15 +183,15 @@ public final class GymPages {
     }
 
     /**
-     * La pagina del builder: tre volte a settimana già scelte, e cosa sa già Hybrx. Dal 14/10 i giorni non si spuntano: li
-     * sceglie Hybrx ({@link #chosenDays}).
+     * La pagina del builder: tre volte a settimana già scelte, e cosa sa già Myono. Dal 14/10 i giorni non si spuntano: li
+     * sceglie Myono ({@link #chosenDays}).
      */
     public static GymBuilderPage builderPage() {
         return new GymBuilderPage(3,
                 new GymBuilderPage.Facts(34, new BigDecimal("78.4"), 2, List.of(SportType.RUNNING), 0, 3));
     }
 
-    /** I giorni che Hybrx sceglie per una, due o tre volte in questa settimana di prova. */
+    /** I giorni che Myono sceglie per una, due o tre volte in questa settimana di prova. */
     public static List<java.time.DayOfWeek> chosenDays(int times) {
         return switch (times) {
             case 1 -> List.of(java.time.DayOfWeek.MONDAY);
@@ -254,7 +254,7 @@ public final class GymPages {
                 List.of(panca, squat, plank), 6);
     }
 
-    /** La stessa scheda, scritta da Hybrx: con il perché. */
+    /** La stessa scheda, scritta da Myono: con il perché. */
     public static TrainingPlanView diMyono() {
         TrainingPlanView plan = daLeggere();
         return new TrainingPlanView(plan.id(), plan.name(), "Spinta e gambe, per la base dell'Hyrox.",

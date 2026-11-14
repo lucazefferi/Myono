@@ -19,7 +19,7 @@ import app.myono.service.GymSkeleton.Kind;
 import app.myono.service.SessionLoads.Shape;
 
 /**
- * <b>Le schede che mancano a un piano completano quelle dell'atleta</b> (Luca, 03/11: <i>«Hybrx che scrive le schede
+ * <b>Le schede che mancano a un piano completano quelle dell'atleta</b> (Luca, 03/11: <i>«Myono che scrive le schede
  * mancanti deve guardare che tipo di schede hai già (hai Gambe → scrive una parte alta)»</i>).
  *
  * <p>Fino al 03/11 lo scheletro sceglieva le sedute dal loro numero, come nel builder, e accanto a una scheda di gambe

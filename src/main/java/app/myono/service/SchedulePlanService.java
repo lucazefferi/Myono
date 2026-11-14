@@ -50,7 +50,7 @@ import app.myono.repository.PlannedSessionRepository;
  * obiettivo»</i>. Il mock 3 e' la pagina che lo compone, il mock 4 quella che lo segue.
  *
  * <p><b>Le regole</b> (decisioni dell'08/10): ogni giorno zero, una o due schede (5); un piano di schede aperto per volta,
- * accanto ai piani di Hybrx (1, 7); quattro, otto o dodici settimane, o fino a una gara segnata, con la settimana della
+ * accanto ai piani di Myono (1, 7); quattro, otto o dodici settimane, o fino a una gara segnata, con la settimana della
  * gara di scarico e i due giorni prima facili (9). Il piano comincia lunedi' - oggi, se oggi e' lunedi' - e con una gara
  * finisce li': le settimane scelte sono quelle che portano alla gara, meno se la gara e' piu' vicina.
  *

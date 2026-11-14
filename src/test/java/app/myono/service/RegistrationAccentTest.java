@@ -51,7 +51,7 @@ class RegistrationAccentTest {
                 .thenReturn(UUID.randomUUID());
 
         RegistrationForm form = new RegistrationForm();
-        form.setEmail("athlete@hybrx.app");
+        form.setEmail("athlete@myono.app");
         form.setDisplayName("Athlete");
         form.setPassword("correct horse battery staple");
         form.setConfirmPassword("correct horse battery staple");

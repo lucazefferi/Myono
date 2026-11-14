@@ -41,7 +41,7 @@ class ARedirectToTheSamePageReloadsItTest {
     @DisplayName("dalla pagina della scheda alla stessa pagina con un'altra ancora: HX-Redirect e HX-Refresh")
     void theSamePageIsReloaded() {
         MockHttpServletResponse response = answer("redirect:/plans/new?sport=STRENGTH#plan-create-steps",
-                "https://hybrx.app/plans/new?sport=STRENGTH#foto");
+                "https://myono.app/plans/new?sport=STRENGTH#foto");
 
         assertThat(response.getStatus()).isEqualTo(204);
         assertThat(response.getHeader("HX-Redirect")).isEqualTo("/plans/new?sport=STRENGTH#plan-create-steps");
@@ -51,9 +51,9 @@ class ARedirectToTheSamePageReloadsItTest {
     @Test
     @DisplayName("verso un'altra pagina, o senza sapere da dove si parte, solo HX-Redirect: il browser la carica da sé")
     void anotherPageIsJustFollowed() {
-        assertThat(answer("redirect:/plans/new?sport=STRENGTH#plan-create-steps", "https://hybrx.app/plans/new")
+        assertThat(answer("redirect:/plans/new?sport=STRENGTH#plan-create-steps", "https://myono.app/plans/new")
                 .getHeader("HX-Refresh")).as("un parametro diverso è un'altra pagina").isNull();
-        assertThat(answer("redirect:/diet#piano", "https://hybrx.app/plans/new?sport=STRENGTH")
+        assertThat(answer("redirect:/diet#piano", "https://myono.app/plans/new?sport=STRENGTH")
                 .getHeader("HX-Refresh")).isNull();
         assertThat(answer("redirect:/plans/new?sport=STRENGTH#x", null).getHeader("HX-Refresh"))
                 .as("senza la pagina di partenza").isNull();

@@ -1,5 +1,5 @@
 /*
- * Hybrx — visual system.
+ * Myono — visual system.
  *
  * Ported from the reference mockup (index.html): the same shapes, spacing, glow
  * and typography, with the palette narrowed to black and neon pink. Cyan
@@ -514,7 +514,7 @@
   --cond: 'Jost', Futura, 'Century Gothic', 'Avenir Next', sans-serif;
 
   /*
-    IL MOVIMENTO, in tre durate e due curve (Luca, 02/10, dai mock «Hybrx in movimento»: carattere
+    IL MOVIMENTO, in tre durate e due curve (Luca, 02/10, dai mock «Myono in movimento»: carattere
     energico, un sistema per tutta l'app). Il tocco, un elemento che entra, una pagina o una festa; quello
     che arriva scatta con un piccolo rimbalzo, quello che se ne va esce secco. Un'animazione nuova prende
     questi valori e non ne inventa di suoi: src/main/resources/static/CLAUDE.md, «Il movimento».
@@ -1122,7 +1122,7 @@ nav.top button:hover { border-color: var(--accent-line); color: var(--accent-tex
   font-family: var(--cond);
   font-weight: 400;
   /* 1,2 px di spaziatura e non 2,4. Maiuscolo largo su ogni etichetta della pagina - CONDIZIONE
-     FISICA, CARICO DI ALLENAMENTO, HYBRX DICE - e' il secondo tell piu' forte di una schermata che
+     FISICA, CARICO DI ALLENAMENTO, MYONO DICE - e' il secondo tell piu' forte di una schermata che
      sembra generata, dopo il neon: le parole si leggono come un'insegna invece che come un'etichetta.
      Il maiuscolo resta, perche' su una micro-etichetta e' un mestiere vero; e' la larghezza che era
      da rivista di fantascienza. */
@@ -2863,7 +2863,7 @@ input.session-box[aria-invalid="true"] { border-color: var(--danger); }
 @media (prefers-reduced-motion: reduce) {
   .fest-overlay { display: none; }
 }
-/* LA SPUNTA SCATTA (Luca, 02/10, le micro-interazioni dei mock «Hybrx in movimento»): appena spuntata il segno arriva con lo
+/* LA SPUNTA SCATTA (Luca, 02/10, le micro-interazioni dei mock «Myono in movimento»): appena spuntata il segno arriva con lo
    scatto del sistema e un anello nell'accento si allarga e sparisce. La carta la ridisegna il server a ogni spunta, quindi la
    classe la mette app.js sulla spunta appena arrivata, e solo se e' accesa: togliere una spunta non fa festa. Sul segno e
    sullo pseudo-elemento, mai sulla tessera, che ha gia' il suo battito (`scale`, is-tapped-icon). */
@@ -4069,7 +4069,7 @@ body:has(.chat-shell) nav.top { max-width: 860px; }
 */
 /*
   Il riquadro della conversazione (Luca, 01/10: «chiudila in un box a scorrimento fisso a schermo»):
-  la conversazione scorre qui dentro, «Chiedi a Hybrx» sopra e la casella sotto restano a vista.
+  la conversazione scorre qui dentro, «Chiedi a Myono» sopra e la casella sotto restano a vista.
   L'altezza giusta la scrive app.js in --chat-box-h; quella di ripiego e' lo schermo meno quello che di
   solito sta intorno, mai sotto i 180 punti (a 360x740 con l'avviso del profilo ne restano 232: con 240 la
   casella finiva sotto la barra). Il bordo e' un filo, non una carta: dentro ci sono le
@@ -4742,7 +4742,7 @@ fieldset.pain-rating {
   `.htmx-indicator { display: none }` in this file and has exactly the same specificity - one class
   each - so the later rule won and every indicator was permanently visible. The nutrition card said
   "sto stimando" with a fork animating beside it on a page where nothing had been uploaded; the
-  chat said "Hybrx sta scrivendo" with nobody writing. An animation that is always running is not a
+  chat said "Myono sta scrivendo" with nobody writing. An animation that is always running is not a
   loading state, it is a decoration that lies.
 
   So the hidden state is restated at two classes, which beats the flex, and the shown state at
@@ -5941,7 +5941,7 @@ nav.top .appearance-panel button.style-choice.is-current { border-color: var(--a
 .bottom-bar.has-wave::before { background: var(--glass-face); }
 /* Il contenuto che arriva senza ricaricare (app.js, «Le tre pagine della barra»): compare in un attimo invece di
    scattare, mentre la campana scorre sotto. Solo opacita', sul <main> e mai sulla barra. */
-/* LA PAGINA ENTRA DAL LATO DELL'ICONA (Luca, 02/10, il gruppo «transizioni» dei mock «Hybrx in movimento»): fra Home,
+/* LA PAGINA ENTRA DAL LATO DELL'ICONA (Luca, 02/10, il gruppo «transizioni» dei mock «Myono in movimento»): fra Home,
    Calendario e Chat il contenuto nuovo arriva da destra se l'icona toccata sta a destra di quella di prima, da sinistra
    se sta a sinistra, con lo scatto del sistema. Lo dice app.js con data-arrive-from; senza (indietro, un'altra strada)
    resta un passo piccolo dal basso. Solo transform, e il <main> e basta: la barra non si muove.
@@ -6351,20 +6351,20 @@ body.has-save-float .site-footer {
   ---------- the mark ----------
 
   Replicated from the official logo: a ring whose stroke runs from the accent at its foot to the
-  second brand colour at its head, beside "Hybrx" with the same run across the last two letters.
+  second brand colour at its head, beside "Myono" with the same run across the last two letters.
 
   The ring is an inline SVG rather than a bordered box, because a border cannot hold a gradient
   without a masking trick that behaves differently in three browsers. The gradient stops read the CSS
   custom properties, so the mark follows the athlete's palette with nothing duplicated per colour.
 
-  Mixed case, not HYBRX. The official mark is "Hybrx", and the application was shouting it.
+  Mixed case, not MYONO. The official mark is "Myono", and the application was shouting it.
 */
 /* Il marchio in barra: la parola «myono» ufficiale (docs/lavoro/logo-myono/ufficiale/myono-rosa.svg), con i colori della tavolozza
    (fragments/brand). Si misura in altezza e la larghezza segue dalle proporzioni della parola ritagliata al suo inchiostro (890,5 x
    151): `inline-block` con `aspect-ratio`, perche' un blocco con la larghezza automatica riempirebbe la riga. Una maschera sola, la
    sagoma, e sotto il gradiente del file ufficiale: «m» e «y» nel colore principale, dal bordo della prima «o» a meta' della «n» la
    sfumatura, poi il dettaglio (49,38% e 72,94% della larghezza, dalle tappe del file). Nel testo leggibile di ciascuno
-   (`--accent-text`, `--accent-2-text`), perche' su una tavolozza il testo puo' dover essere piu' chiaro dell'accento. Con Hybrx erano
+   (`--accent-text`, `--accent-2-text`), perche' su una tavolozza il testo puo' dover essere piu' chiaro dell'accento. Con Myono erano
    due maschere PNG, la sagoma e la parte celeste: il gradiente del file nuovo e' un gradiente, e lo dice il CSS. */
 .logo-mark {
   position: relative;
@@ -7452,7 +7452,7 @@ details.explain.readiness-state[open] > summary { margin-left: 0; padding-left: 
   e fu tolto dopo averlo usato: sul telefono una scorsa che parte su una bolla fa una cosa diversa da una
   che parte due centimetri piu' giu'. Scorreva allora la pagina, e lo script la portava in fondo; Luca ha
   visto quella versione e l'ha rifiutata - la conversazione lunga dieci schermate, la casella in fondo a
-  tutto - e il riquadro e' tornato, alto quanto lo schermo lascia, con «Chiedi a Hybrx» sopra e la casella
+  tutto - e il riquadro e' tornato, alto quanto lo schermo lascia, con «Chiedi a Myono» sopra e la casella
   sotto, e overscroll-behavior: contain perche' arrivato in fondo il dito non trascini la pagina.
 */
 /* Day separator: a centred label with a rule running through it. */
@@ -7864,7 +7864,7 @@ input, select, textarea { color-scheme: inherit; }
    Four figures in a 2x2 grid: each one has room to be read at arm's length, which a row of
    four never does on a phone. */
 /*
-  Where a session came from - HYBRX, GARMIN (a .FIT), and the phone
+  Where a session came from - MYONO, GARMIN (a .FIT), and the phone
   before it left the application (19/10).
 
   Tiffany, and fixed rather than following the athlete's accent. It is not a control and it is not
@@ -9127,7 +9127,7 @@ input, select, textarea { color-scheme: inherit; }
   could not be scrolled by touching a schedule. 44px tall because it is a tap target on a phone.
 
   "La sezione schede deve avere icona per spostare le schede uguale a quella nella programmazione
-  settimanale": era la stessa regola per due prese, questa e quella della settimana proposta da Hybrx.
+  settimanale": era la stessa regola per due prese, questa e quella della settimana proposta da Myono.
   La seconda e' andata con la settimana il 09/10 (L7), e la regola e' rimasta a questa sola.
 
   Nessun order: dove sta la presa lo dice la riga che la contiene. Nella libreria e' la prima cosa
@@ -10822,7 +10822,7 @@ body.is-dragging-session * {
 /* ---------- the confirmation dialogue ----------
 
    One dialogue for every deletion in the application (layout.html, app.js). The browser's own
-   confirm() said "hybrx-production.up.railway.app dice" above the question and offered its own two
+   confirm() said "<the Railway address> dice" above the question and offered its own two
    words underneath, which reads as a fault rather than as a question. This is the same question in
    the application's type and colours, with "Annulla" and "Conferma" from the message bundle.
 
@@ -12032,7 +12032,7 @@ body.is-dragging-session * {
    non sulla tessera. Con i 12 punti sopra e sotto sulla tessera, il collegamento era alto 41 su una
    riga di 67 e un dito sul bordo non apriva niente (verifiche del 26/09). Vale per le righe di
    «Oggi», per quelle delle date e, dal taglio 3, per quelle dell'agenda; dal taglio 4a per le
-   schede della libreria e la riga di «Me la scrive Hybrx» (la riga di una scheda ha il suo margine,
+   schede della libreria e la riga di «Me la scrive Myono» (la riga di una scheda ha il suo margine,
    con la presa accanto: la regola sta con le altre della libreria); dal taglio 5 per lo storico
    allenamenti e gli import; dal taglio 8 per gli storici di gare (che sono righe di data,
    .event-row.race-row), infortuni e record.
@@ -14485,7 +14485,7 @@ button.orb-x.goal-step:hover {
   La seconda schermata e' l'accordion del mock approvato: intestazione sempre leggibile, contenuto
   espandibile, serie come due pillole affiancate e X identica a quella che chiude il menu laterale.
   La barra dei passi e' quella a trattini di tutta l'app (.dash-progress, 04/10): due trattini per la
-  scheda scritta a mano, quattro per quella di Hybrx; i trattini che non sono della strada scelta li
+  scheda scritta a mano, quattro per quella di Myono; i trattini che non sono della strada scelta li
   nasconde lo script, che scrive anche «Passo 2 di 4 · Giorni» sopra.
 */
 .plan-create-progress.dash-progress { margin: 4px 0 24px; }
@@ -14504,13 +14504,13 @@ button.orb-x.goal-step:hover {
 
    La grammatica e' quella delle pastiglie del programma - una <label> che avvolge il radio, la
    faccia metallica, il bordo dell'accento quando e' scelta - e cambia una cosa sola: qui dentro ci
-   sta anche una riga di spiegazione. Serve: "Hybrx te la scrive" senza dire che poi si corregge e'
+   sta anche una riga di spiegazione. Serve: "Myono te la scrive" senza dire che poi si corregge e'
    la promessa che fa premere indietro, e una pastiglia larga quanto due parole non ha dove dirlo.
 
    Il margine delle <label> del modulo va azzerato, come per le pastiglie: la regola globale
    `label { margin: 16px 0 8px }` e' scritta per le etichette dei campi, e qui dentro diventerebbe
    aria fra una carta e l'altra che il gap ha gia' deciso. */
-/* Le tre carte alte uguali, quanto la piu' alta: la riga di Hybrx va su tre righe a 360 e a 390, e
+/* Le tre carte alte uguali, quanto la piu' alta: la riga di Myono va su tre righe a 360 e a 390, e
    le carte leggevano 90 / 109 / 90 (verifiche del taglio 4a, 26/09). */
 .plan-create-choice {
   display: grid;
@@ -14530,7 +14530,7 @@ button.orb-x.goal-step:hover {
     LA REGOLA GLOBALE DELLE ETICHETTE VA AZZERATA QUI, tutta: ogni <label> della pagina e' condensata,
     maiuscola, 11,5px e spaziata 1,2 - e' il mestiere delle micro-etichette sopra i campi. Queste due
     carte sono <label> perche' avvolgono un radio, ma quello che ci sta dentro e' un titolo e una
-    frase, e con quella regola addosso si leggevano "ME LA SCRIVE HYBRX / TE NE PROPONE UNA DAI TUOI
+    frase, e con quella regola addosso si leggevano "ME LA SCRIVE MYONO / TE NE PROPONE UNA DAI TUOI
     OBIETTIVI...": tre righe di maiuscolo spaziato al posto di una spiegazione.
 
     Niente andava rosso, perche' si disegnava benissimo. E' la trappola gia' scritta in CLAUDE.md -
@@ -14600,13 +14600,13 @@ button.orb-x.goal-step:hover {
 }
 
 /* Le tre domande e il comando che chiede la proposta: con lo script compaiono solo scegliendo
-   Hybrx, quindi stanno staccate dalle carte quanto basta a leggersi come la conseguenza della
+   Myono, quindi stanno staccate dalle carte quanto basta a leggersi come la conseguenza della
    scelta. Senza script si vedono sempre (non nascono piu' hidden: 26/09). */
 .plan-create-myono { margin-top: 16px; }
 /* La terza strada: il pannello della foto, sotto al modulo della creazione. */
 .plan-create-photo-title { margin: 0 0 8px; }
 /*
-  CON LO SCRIPT, NIENTE SFARFALLIO. Il pannello di Hybrx, i passi del builder (data-plan-create-only)
+  CON LO SCRIPT, NIENTE SFARFALLIO. Il pannello di Myono, i passi del builder (data-plan-create-only)
   e quello della foto nascono visibili - e' quello che li fa vedere a chi non ha lo script - e li
   nasconde app.js secondo la carta scelta. Fra
   il primo disegno e quel momento si vedrebbero tutti e due per un istante: finche' il modulo non e'
@@ -14899,7 +14899,7 @@ button.plan-create-remove-exercise.badge-delete {
 /* Sedici punti nelle caselle di testo: sotto, l'iPhone ingrandisce la pagina quando le tocchi. */
 .gym-brief textarea { font-size: 16px; }
 
-/* Cosa sa già Hybrx: una riga chiusa, alta 52. */
+/* Cosa sa già Myono: una riga chiusa, alta 52. */
 .gym-knows { margin-top: 16px; }
 .gym-knows > summary { display: flex; justify-content: space-between; align-items: center; gap: 8px; min-height: 52px;
   padding: 8px 16px; border-radius: 14px; border: 1px solid var(--line-soft); background: var(--field-soft);
@@ -14921,7 +14921,7 @@ button.plan-create-remove-exercise.badge-delete {
 .gym-calendar input { flex: 0 0 auto; width: 20px; height: 20px; margin: 0; accent-color: var(--accent); }
 
 /* Le schede proposte: una linguetta per giorno, la scheda della linguetta accesa sotto. Il nome su due
-   righe, perché i nomi di Hybrx sono lunghi («Spinta — petto e spalle»: a 360 punti, su una, restava
+   righe, perché i nomi di Myono sono lunghi («Spinta — petto e spalle»: a 360 punti, su una, restava
    «Spint…»); e oltre le tre linguette la fila scorre di lato invece di stringerle a una sillaba. */
 .gym-tabs { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(84px, 1fr); gap: 4px; margin: 4px 0 16px;
   padding: 4px; overflow-x: auto; scrollbar-width: none; }
@@ -15336,7 +15336,7 @@ button.plan-create-remove-exercise.badge-delete {
 /* ---------- perché questa scheda ----------
 
    Due o tre frasi del coach sulla scheda che ha appena scritto, nel modulo di creazione e poi sulla
-   pagina della scheda. Chiesto così: "quando Hybrx crea la scheda sarebbe bello avere anche una
+   pagina della scheda. Chiesto così: "quando Myono crea la scheda sarebbe bello avere anche una
    breve spiegazione della scheda che ti ha creato".
 
    Una carta dentro la carta, con la linea d'accento a sinistra: è una voce diversa da quelle
@@ -15744,7 +15744,7 @@ button.plan-create-remove-exercise.badge-delete {
 .agenda-row-sub > * + *:not(.sr-only)::before { content: "\00b7\00a0"; margin-left: .35em; }
 /* Le righe che portano altrove (i piani, le abitudini, chiedere una settimana): nessuna freccia a
    destra, come il mock la disegna, e il nome un punto piu' piccolo. Misurato a 360 punti: dentro la
-   carta al nome restavano 186 punti con la freccia, e «Chiedi una settimana a Hybrx» ne chiede 220 a
+   carta al nome restavano 186 punti con la freccia, e «Chiedi una settimana a Myono» ne chiede 220 a
    17 - una richiesta scritta ("il bottone deve rimanere cosi'") tagliata con i puntini. Senza la
    freccia e a 16 ne chiede 207 su 218. La riga e' la tessera intera, e si tocca tutta. */
 /* La sagoma di una riga nell'accento del testo, come la home: anche quella di un allenamento
@@ -16490,10 +16490,10 @@ html.scambio-fermo { overflow-anchor: none; }
 .pain-sheet-choices.chat-action-choices.pain-choices { width: 100%; }
 .pain-sheet-injury { margin: 16px 0 8px; }
 .pain-sheet-wide { width: 100%; }
-/* Il «+» sotto la carta di Hybrx, sopra la lista (dal 26/10 uno solo: erano due, uno per sezione). */
+/* Il «+» sotto la carta di Myono, sopra la lista (dal 26/10 uno solo: erano due, uno per sezione). */
 .pain-section > .history-commands { margin: 16px 0 16px; }
 .pain-add-form select { width: 100%; }
-/* Hybrx che parla in prima persona (06/10): una carta come le altre, con le stelle a sinistra nel colore dell'accento
+/* Myono che parla in prima persona (06/10): una carta come le altre, con le stelle a sinistra nel colore dell'accento
    e la frase accanto, il nome in grassetto davanti. Le stelle brillano a turno - ognuna si accende e si spegne,
    sulla proprieta' scale e non transform, come il battito dei comandi - con un alone dell'accento. */
 .myono-says {
@@ -18535,7 +18535,7 @@ h2.home-section-title {
 #sezione-programma > h2.home-section-title { color: var(--ink); }
 .nutrition-today > .nutrition-details { margin-top: calc(var(--stacco-sezione) - 16px); }
 /* «Come va?» (lotto 3 del dolore, 06/10), con le pillole della chat (pain-pills :: scale, che porta con sé le sue
-   regole). Dal 14/10 sta in «Oggi», al posto di «Hybrx dice» (readiness-hero), finché il numero non è detto: non è più
+   regole). Dal 14/10 sta in «Oggi», al posto di «Myono dice» (readiness-hero), finché il numero non è detto: non è più
    una carta sua ma una parte della carta di «Oggi», con lo stacco del commento che sostituisce.
    LA ZONA NELL'ACCENTO (Luca, 14/10): solo il suo nome, nel titolo - «Polpaccio», non «Polpaccio, lato destro: come va?»
    intero. Al primo giro era un riquadro velato sopra alla scala: «basta che nel box di testo [...] scrivi solo il nome
@@ -18912,7 +18912,7 @@ label.plan-conflict-option { display: flex; align-items: center; gap: 16px; min-
 /* ---------- «Piani di allenamento» (03/10): l'elenco, il nuovo piano, il piano ----------
 
    Pezzi di casa e poche regole loro: le righe sono .record-tile, le scelte .programme-pill e .programme-goal, i fogli
-   .checkin-dialog. Qui solo come stanno insieme. Il mock e' «Hybrx, eventi e piani». */
+   .checkin-dialog. Qui solo come stanno insieme. Il mock e' «Myono, eventi e piani». */
 .plans-page .programme-add { display: block; width: 100%; margin: 0 0 16px; text-align: center; }
 /* Sedici punti sopra (24/10, mock A): toccava la carta delle gare, zero punti fra le due. */
 .programme-to-plans { display: block; margin: 16px 0 16px; text-align: center; }
@@ -18948,7 +18948,7 @@ label.plan-conflict-option { display: flex; align-items: center; gap: 16px; min-
 .plan-weeks-label { margin: 0 0 8px; color: var(--ink-2); font-weight: 400; }
 .record-tile.plan-session-row { align-items: flex-start; }
 .plan-session-how { white-space: normal; overflow-wrap: anywhere; font-size: 14.5px; line-height: 1.45; color: var(--ink-2); }
-/* La riga di una seduta con una scheda e' un collegamento alla scheda (03/11, Luca: «hybrx deve creare delle vere e proprie
+/* La riga di una seduta con una scheda e' un collegamento alla scheda (03/11, Luca: «myono deve creare delle vere e proprie
    schede con l'editor, eseguibili»): il bersaglio e' la tessera intera, quindi il margine passa dalla tessera al
    collegamento - gli stessi 16 e lo stesso passo, la riga resta disegnata com'era - e a destra il segno «›» che dice che si
    apre, al centro dell'altezza. */
@@ -19037,7 +19037,7 @@ label.plan-conflict-option { display: flex; align-items: center; gap: 16px; min-
 
 /* ---------- il contesto di una risposta della chat (04/10, per gli account di AI_CONTEXT_ACCOUNTS) ----------
 
-   Sopra il testo della risposta, sotto «HYBRX 15:06»: una piega chiusa, e dentro un pezzo per piega, ognuno
+   Sopra il testo della risposta, sotto «MYONO 15:06»: una piega chiusa, e dentro un pezzo per piega, ognuno
    chiuso. Il testo del prompt in un <pre> che va a capo (pre-wrap, anywhere: una riga di JSON e' lunga mille
    caratteri) e scorre da solo oltre trecento punti, cosi' aprire le regole non porta via la conversazione. */
 .turn-context {
@@ -19339,9 +19339,9 @@ details.plan-create-exercise-card[data-block-kind][open] {
 .plan-blocks-delete-picked { display: none; width: 100%; margin-top: 16px; justify-content: center; }
 .plan-blocks:has([data-block-pick]:checked) :is(.plan-blocks-duplicate, .plan-blocks-delete-picked),
 .plan-create-wizard:has([data-block-pick]:checked) :is(.plan-blocks-duplicate, .plan-blocks-delete-picked) { display: flex; }
-/* «Parti da un modello di Hybrx» nel passo «Scheda» di uno sport a blocchi: staccato dalla frase sul nome sopra. */
+/* «Parti da un modello di Myono» nel passo «Scheda» di uno sport a blocchi: staccato dalla frase sul nome sopra. */
 .plan-create-templates-label { margin: 16px 0 8px; }
-/* «Me la scrive Hybrx» per gli sport a blocchi (09/10): c'e', ma non si sceglie ancora. Tratteggiata e sul fondo dei
+/* «Me la scrive Myono» per gli sport a blocchi (09/10): c'e', ma non si sceglie ancora. Tratteggiata e sul fondo dei
    campi come la carta del piano «A breve» (.soon-card), il segno e le parole spenti, e il bollino accanto al titolo:
    a destra stringeva la frase su cinque righe e allungava tutte e tre le carte (mock del 09/10). */
 .plan-create-choice-card.is-soon { border-style: dashed; background: var(--field); cursor: default; }
@@ -19869,11 +19869,11 @@ a.workout-load { display: flex; align-items: center; justify-content: center; ga
 .lab-review-row > .lab-drop input[type="checkbox"] { position: absolute; inset: 0; margin: 0; opacity: 0; cursor: pointer; }
 .lab-review-row:has(> .lab-drop input:checked) { opacity: .4; }
 
-/* ---------- «Hybrx propone» (F5 di DA-FARE §49, 31/10, il mock B) ----------
+/* ---------- «Myono propone» (F5 di DA-FARE §49, 31/10, il mock B) ----------
    Una carta sola nella sezione «Oggi»: la prima proposta aperta (il controllo del mattino, che arriva dopo la pagina) e le
    altre in righe sotto, «Le altre». Il mattino dentro la carta non ha una faccia sua: è il contenuto della carta. Quale
    intestazione si vede lo dice has-proposal sul posto del mattino, scritto dal server: con il mattino «Le altre», senza
-   «Hybrx propone» (l'occhiello del mattino lo dice già). Le righe sono bottoni a forma di riga: niente metallo, nemmeno
+   «Myono propone» (l'occhiello del mattino lo dice già). Le righe sono bottoni a forma di riga: niente metallo, nemmeno
    alla pressione (la regola di button[class]:active). */
 .proposals { display: flex; flex-direction: column; margin-top: 16px; }
 .proposals .morning-card { margin: 0; padding: 0; border: 0; background: none; box-shadow: none; }

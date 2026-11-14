@@ -13,7 +13,7 @@ import java.util.regex.Pattern;
  * <p>Lo stesso record per quello che il modello ha letto e l'atleta deve ancora controllare ({@link LabDraft}) e per
  * quello che è salvato: una forma sola, e il giudizio «basso, alto, nei limiti» si fa in un posto solo
  * ({@link #flag}). Il giudizio lo fa Java confrontando il numero con il riferimento <b>del laboratorio</b>, scritto sul
- * referto: Hybrx non ha soglie sue, e non dice niente su un valore senza riferimento.
+ * referto: Myono non ha soglie sue, e non dice niente su un valore senza riferimento.
  *
  * @param key la chiave che tiene insieme lo stesso esame fra i referti ({@code app.myono.model.LabAnalyte})
  * @param name il nome come l'atleta l'ha confermato

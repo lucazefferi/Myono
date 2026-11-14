@@ -774,7 +774,7 @@ public class OnboardingController {
         // After a reading, everything. Reported from the live setup: the coach read "mi alleno per
         // tenere un bel fisico" as a gym goal, left the other three areas shut, and the athlete - who
         // also cycles - read that as "I am only allowed to choose from the gym". They were not, but a
-        // screen where one area is open and three are closed says otherwise. When Hybrx has just had
+        // screen where one area is open and three are closed says otherwise. When Myono has just had
         // an opinion is exactly the moment everything it did NOT tick has to be in reach.
         if (model.containsAttribute("suggested")) {
             for (AthleteGoal.Category category : AthleteGoal.Category.values()) {

@@ -1,6 +1,6 @@
 # Myono — AI Personal Training Coach
 
-Myono (called Hybrx until 9 November 2026: the Java package is `app.myono` since 12 November; the database, the Railway services, the mobile bundle id `app.hybrx.mobile` and several internal names still carry the old one, see `docs/lavoro/REBRANDING.md`) is a server-rendered training application that imports workout data, combines it with the
+Myono (renamed on 9 November 2026: the Java package is `app.myono` since 12 November, and since 14 November the old name is gone from the code and the documents, except what the installed build still needs until the new one, such as the mobile bundle id `app.hybrx.mobile`; see `docs/lavoro/REBRANDING.md` §3.2) is a server-rendered training application that imports workout data, combines it with the
 athlete's profile and goals, and uses that context for training analytics and an AI coach.
 
 Current stack: Java 21 · Spring Boot 4 · Thymeleaf · PostgreSQL 16 · TimescaleDB · pgvector.
@@ -52,9 +52,9 @@ cp .env.example .env
 
 # Database, on the image production and the integration tests both use
 # (TimescaleDB and pgvector in one official image)
-docker run -d --name hybrx-db -p 127.0.0.1:5432:5432 \
-  -e POSTGRES_DB=hybrx -e POSTGRES_USER=hybrx -e POSTGRES_PASSWORD=hybrx \
-  -v hybrx_pgdata:/home/postgres/pgdata timescale/timescaledb-ha:pg16
+docker run -d --name myono-db -p 127.0.0.1:5432:5432 \
+  -e POSTGRES_DB=myono -e POSTGRES_USER=myono -e POSTGRES_PASSWORD=myono \
+  -v myono_pgdata:/home/postgres/pgdata timescale/timescaledb-ha:pg16
 
 # Application (the quotes are for PowerShell; harmless everywhere else)
 mvn spring-boot:run "-Dspring-boot.run.profiles=local"

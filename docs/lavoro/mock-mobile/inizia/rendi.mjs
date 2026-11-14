@@ -24,7 +24,7 @@ for (const m of src.matchAll(/<svg th:case="'([a-z0-9-]+)'"([\s\S]*?)<\/svg>/g))
   ICONS[m[1]] = ('<svg' + m[2] + '</svg>').replace(/\s*th:[a-z-]+="[^"]*"/g, '').replace(/<!--\/\*[\s\S]*?\*\/-->/g, '');
 }
 
-const TOP = `<nav class="top"><a class="logo" href="#"><span class="logo-mark" role="img" aria-label="Hybrx"></span><span class="beta-tag">Beta</span></a>
+const TOP = `<nav class="top"><a class="logo" href="#"><span class="logo-mark" role="img" aria-label="Myono"></span><span class="beta-tag">Beta</span></a>
 <details class="appearance"><summary><span class="swatch is-current swatch-neon"></span></summary></details>
 <a class="rbtn" href="#"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="8" r="3.4"/><path d="M4.5 20a7.5 7.5 0 0 1 15 0"/></svg></a></nav>`;
 

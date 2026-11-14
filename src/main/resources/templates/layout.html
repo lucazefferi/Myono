@@ -81,7 +81,7 @@
          il nome di prima la scheda del browser terrebbe la favicon vecchia. /favicon.ico resta per chi la chiede da sé. */-->
     <link rel="icon" href="/img/favicon-myono-pink-32.png" th:href="@{/img/favicon-myono-{a}-32.png(a=${accent} ?: 'pink')}" type="image/png" sizes="32x32">
     <link rel="icon" href="/img/icon-myono-192.png" type="image/png" sizes="192x192">
-    <!--/* Cio' che rende Hybrx installabile: il manifest, l'icona che iOS legge al posto suo, e il
+    <!--/* Cio' che rende Myono installabile: il manifest, l'icona che iOS legge al posto suo, e il
          colore con cui il browser tinge la propria barra. Su ogni pagina e non solo sulla vetrina,
          perche' l'offerta di installare la fa il browser sulla pagina che si sta guardando - e chi
          gia' usa l'applicazione non passa piu' dalla vetrina. */-->
@@ -443,9 +443,9 @@
       cima, «Allenamenti», «Corpo e cibo», il coach, lo storico, le quattro dell'account singole.
 
       I CINQUE GRUPPI DI LUCA (30/09; dal 25/10 sono sei, nel commento sotto), con i nomi scritti da lui: «I miei piani», «Azioni rapide»,
-      «Biometria e nutrizione», «Analisi e prestazioni», «Hybrx AI»; in fondo, piu' piccole, le voci di
+      «Biometria e nutrizione», «Analisi e prestazioni», «Myono AI»; in fondo, piu' piccole, le voci di
       sistema. La sera un sesto, «Programmazione», sotto «I miei piani»: il calendario, gli orari e la
-      settimana che scriveva Hybrx (tolta il 09/10, L7). Tre voci si fondono con la pagina che le contiene, e la loro porta si sposta dentro:
+      settimana che scriveva Myono (tolta il 09/10, L7). Tre voci si fondono con la pagina che le contiene, e la loro porta si sposta dentro:
       «Calendario attivita'» (era «Attivita' programmate») porta allo storico degli allenamenti con una
       riga sua; «Impostazioni coach» alle osservazioni AI (che dal 03/10 hanno anche una voce loro);
       «Profilo e i tuoi dati» a /privacy. Niente
@@ -608,7 +608,7 @@
         <a th:href="@{/chat}"
            th:attr="aria-current=${currentPath == '/chat' or (currentPath != null and #strings.startsWith(currentPath, '/chat/'))} ? 'page' : null"
            th:text="#{menu.chat}">Talk to Myono</a>
-        <!--/* «Osservazioni AI», le abitudini che Hybrx ha capito dell'atleta: una voce sua dal 03/10
+        <!--/* «Osservazioni AI», le abitudini che Myono ha capito dell'atleta: una voce sua dal 03/10
              (Luca: «metti una sezione ad hoc per raggiungerle»). */-->
         <a th:href="@{/memory}"
            th:attr="aria-current=${currentPath == '/memory'} ? 'page' : null"
@@ -655,7 +655,7 @@
     <span class="menu-sep"></span>
 
     <!--/*
-      Il promemoria: Hybrx si installa, e si installa da qui.
+      Il promemoria: Myono si installa, e si installa da qui.
 
       Non e' una delle sedici destinazioni e sta sotto l'ultimo filo, con le lingue e l'uscita: e'
       il piede del menu, non un posto dove andare. Non e' nemmeno un collegamento, ed e' una scelta
@@ -1050,7 +1050,7 @@
   The confirmation asked before anything is deleted.
 
   It used to be the browser's own confirm(). Davide's reading of it was "sembra un bug", and he was
-  right to read it that way: the native dialogue opens with "hybrx-production.up.railway.app dice",
+  right to read it that way: the native dialogue opens with "<the Railway address> dice",
   which is the browser talking about a website, not the application talking to the athlete. Its two
   buttons are the browser's words in the browser's language, so an Italian interface on an English
   phone asks "Sei sicuro?" and then offers "OK" and "Cancel".

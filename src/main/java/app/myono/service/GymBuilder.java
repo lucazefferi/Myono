@@ -38,11 +38,11 @@ import app.myono.model.SportType;
  * Il builder delle schede: quello che la pagina mostra prima della proposta, e il brief trasformato in
  * schede (in calendario le porta il piano dell'atleta, dal 03/11: {@code PlanBookService.takeTheGymDays}).
  *
- * <p><b>Perché esiste.</b> Luca, 04/10: <i>«Hybrx prima di creare la scheda deve raccogliere più dati, che
+ * <p><b>Perché esiste.</b> Luca, 04/10: <i>«Myono prima di creare la scheda deve raccogliere più dati, che
  * saranno utili per creare la/le schede; il builder deve permettere di creare o una singola scheda o più
  * schede in base ai giorni selezionati; il builder deve tener conto di stile di vita e orari e ovviamente
  * del profilo dello user»</i>, e sul mock: <i>«calendario sì, regole come oggi»</i>. Fino ad allora «Me la
- * scrive Hybrx» faceva le tre domande e proponeva una scheda sola, mentre {@link GymPlanWriter} sapeva già
+ * scrive Myono» faceva le tre domande e proponeva una scheda sola, mentre {@link GymPlanWriter} sapeva già
  * scriverne fino a sei con la loro divisione e il loro scopo.
  *
  * <p><b>Raccoglie e passa dati</b> - i giorni per nome, la durata, l'esperienza, il luogo, le parole dell'atleta, le
@@ -124,7 +124,7 @@ public class GymBuilder {
 
     // ---------- la pagina ----------
 
-    /** Quante volte a settimana proporre, e cosa sa già Hybrx, oggi per l'atleta. */
+    /** Quante volte a settimana proporre, e cosa sa già Myono, oggi per l'atleta. */
     public GymBuilderPage page(UUID userId, Locale locale) {
         return page(userId, clock.today(userId), locale);
     }
@@ -141,11 +141,11 @@ public class GymBuilder {
     /** Le volte a settimana proposte a chi non ha palestre in calendario: tre, la frequenza più comune. */
     static final int DEFAULT_TIMES = 3;
 
-    // ---------- i giorni, scelti da Hybrx ----------
+    // ---------- i giorni, scelti da Myono ----------
 
     /*
      * Quanto costa un giorno di palestra, e una settimana di giorni (14/10, Luca: «togli selezione dei giorni e lascia solo
-     * quante volte a settimana»). I giorni li sceglie Hybrx come li sceglieva l'atleta guardando le caselle: liberi dalle
+     * quante volte a settimana»). I giorni li sceglie Myono come li sceglieva l'atleta guardando le caselle: liberi dalle
      * altre sedute, mai il giorno prima delle ripetute o del lungo (la regola dell'avviso che c'era sotto i giorni,
      * WeekRearranger.GYM_BEFORE_HARD), non in un suo giorno di riposo (i «no» dei piani e i tocchi di «Riorganizza»: fino al
      * 13/11 i giorni senza ore di «Stile di vita e orari»), uno dei giorni con una palestra già in
@@ -283,7 +283,7 @@ public class GymBuilder {
     }
 
     /**
-     * Quello che un personal trainer chiederebbe prima di scrivere la scheda, dai dati che Hybrx ha già: il passo A
+     * Quello che un personal trainer chiederebbe prima di scrivere la scheda, dai dati che Myono ha già: il passo A
      * del catalogo (§5.1). Le parole libere - preferenze, limitazioni, infortuni - no: le legge
      * {@link GymWordsReader}, perché Java non le legge in modo sicuro.
      *
@@ -405,11 +405,11 @@ public class GymBuilder {
     // ---------- le schede che mancano a un piano ----------
 
     /**
-     * Le schede di palestra che mancano a un piano scritto da Hybrx (02/11, `docs/lavoro/DA-FARE.md` §65 passo 4: «Nuove,
-     * me le scrive Hybrx», o meno schede spuntate che palestre a settimana): una per palestra, dalla stessa strada del
+     * Le schede di palestra che mancano a un piano scritto da Myono (02/11, `docs/lavoro/DA-FARE.md` §65 passo 4: «Nuove,
+     * me le scrive Myono», o meno schede spuntate che palestre a settimana): una per palestra, dalla stessa strada del
      * builder - lo scheletro e i candidati in Java ({@link GymSkeleton}, {@link GymCandidates}), il modello che sceglie fra
      * loro nella corsia {@code gym-plan} sotto {@link AiBudgetGuard}, e il ripiego di Java senza modello o senza budget -
-     * con le scelte che il piano non chiede lasciate a Hybrx (la divisione, lo scopo, l'esperienza, un'ora, la palestra
+     * con le scelte che il piano non chiede lasciate a Myono (la divisione, lo scopo, l'esperienza, un'ora, la palestra
      * completa). Scritte nella libreria come schede vere, tutte o nessuna: diventano dell'atleta.
      *
      * <p><b>Accanto alle schede dell'atleta le completano</b> (03/11, Luca: <i>«deve guardare che tipo di schede hai già

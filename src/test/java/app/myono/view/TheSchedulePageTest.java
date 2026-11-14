@@ -20,7 +20,7 @@ import app.myono.dto.TrainingPlanView;
  * <b>La pagina di una scheda, dall'alto</b> (taglio 4a, mock 08, 26/09): l'occhiello «Scheda
  * palestra» e il nome come titolo, «Esegui» ed «Elimina» sotto al titolo e prima degli esercizi
  * (<i>«run it, edit it, delete it … belong together»</i>), la carta «Perché questa scheda» solo sulle
- * schede di Hybrx e chiusa, e i dischi e le icone nell'accento tenue.
+ * schede di Myono e chiusa, e i dischi e le icone nell'accento tenue.
  *
  * <p>Le prove che mancavano, trovate dalla verifica delle prove del taglio (26/09): la carta del
  * perché era ridisegnata e nessuna resa la leggeva ({@code GymPages.diMyono()} scritto per lei e mai

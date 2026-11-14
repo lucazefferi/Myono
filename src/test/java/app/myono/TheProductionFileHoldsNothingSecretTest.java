@@ -56,8 +56,8 @@ class TheProductionFileHoldsNothingSecretTest {
     @DisplayName("la guardia vede ogni forma che promette, e lascia passare un valore di produzione")
     void theGuardSeesEverySpelling() {
         for (String refused : List.of(
-                "spring.datasource.password=hybrx",
-                "spring.datasource.url=jdbc:postgresql://db:5432/hybrx",
+                "spring.datasource.password=myono",
+                "spring.datasource.url=jdbc:postgresql://db:5432/myono",
                 "spring.ai.openai.api-key=nothing",
                 "app.alert.email-api-key=nothing",
                 "app.client-secret=nothing",

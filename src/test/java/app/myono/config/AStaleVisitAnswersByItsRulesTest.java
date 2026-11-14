@@ -52,8 +52,8 @@ class AStaleVisitAnswersByItsRulesTest {
     @DisplayName("con due indirizzi pubblici l'Origin di ognuno dei due vale «da qui», e un terzo no")
     void eitherPublicOriginIsOurs() {
         StaleVisit two = new StaleVisit(flashMaps, SecurityConfig.publicPages(),
-                "https://www.myono.example, https://www.hybrx.example/");
-        for (String ours : new String[] {"https://www.myono.example", "https://www.hybrx.example"}) {
+                "https://www.myono.example, https://www.altro.example/");
+        for (String ours : new String[] {"https://www.myono.example", "https://www.altro.example"}) {
             MockHttpServletRequest request = signUp();
             request.addHeader("Origin", ours);
             assertThat(two.fromHere(request)).as(ours).isTrue();

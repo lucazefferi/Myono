@@ -46,7 +46,7 @@ class TheEntranceSaysWhatIsTrueTest {
     }
 
     /**
-     * Le frasi minori delle verifiche del taglio 10 (§4 delle regole, 27/09). La fine prometteva «Ora Hybrx può
+     * Le frasi minori delle verifiche del taglio 10 (§4 delle regole, 27/09). La fine prometteva «Ora Myono può
      * risponderti con i tuoi numeri» anche dove nessun modello risponde - il benvenuto ha la sua variante, la fine
      * no: ora dice quello che è vero con e senza, che i conti partono dai suoi numeri. «Nel tuo profilo» era vero a
      * metà: discipline e obiettivi si cambiano in {@code /goals}. E «Go to the home» non è inglese.

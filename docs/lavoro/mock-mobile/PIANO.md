@@ -168,7 +168,7 @@ calorie, `MoreDatesOnTheCalendarTest`, `ARaceComesOffTheCalendarTest`.
 
 **Cosa diventa, nel mock** (schermate 03, 03b, 04): «Agenda» con «3 di 5 sedute fatte»; la settimana
 a sette caselle; «Le sedute» come righe; gli allenamenti registrati come righe senza «Elimina»; «Come
-organizzi la settimana» e «Chiedi una settimana a Hybrx» come righe; il mese; il `+` in alto che apre
+organizzi la settimana» e «Chiedi una settimana a Myono» come righe; il mese; il `+` in alto che apre
 il foglio «Nuova seduta» a due passi; il foglio di una seduta con tre numeri, la nota, tre riquadri e
 «Elimina» in rosso in fondo.
 
@@ -205,14 +205,14 @@ gesti col dito. **Si divide**: 4a le schede, che hanno un gesto solo (il trascin
 tocca) e fissano la forma dell'esercizio in lettura; 4b il tracker, il più usato e il più delicato, su
 una base già provata, con un piano rivisto sulle critiche del 26/09.
 
-**Cosa diventa, nel mock** (06, 07, 08): la libreria come righe con la presa e «Me la scrive Hybrx»;
-la scheda nuova in un foglio a tre strade (Hybrx, a mano, la foto); la scheda come una riga per
+**Cosa diventa, nel mock** (06, 07, 08): la libreria come righe con la presa e «Me la scrive Myono»;
+la scheda nuova in un foglio a tre strade (Myono, a mano, la foto); la scheda come una riga per
 esercizio («3 × 8 · recupero 90″»), «Esegui scheda» fermo sopra la barra, modifica ed elimina nella
 penna e nel `⋯`.
 
 **4a, fatto il 26/09, con queste differenze** (il dettaglio in `SCHERMATE.md`, righe 06, 07 e 08, e in
 `docs/DECISIONI.md`, 2026-09-26 (4)): la libreria è una carta di righe con la presa a sinistra e
-**«Esegui» in coda** alla riga; «Crea una nuova scheda» pieno sotto il titolo; la riga di Hybrx; **niente
+**«Esegui» in coda** alla riga; «Crea una nuova scheda» pieno sotto il titolo; la riga di Myono; **niente
 riga della foto** su `/plans`. **`/plans/new` resta una pagina**, a due passi, con **tre carte** nell'ordine
 di prima e la foto nel suo pannello. La scheda: la testata con il conto, «Esegui scheda» ed «Elimina»
 sotto il titolo, **una riga per serie** nella tabella di prima, numerata da 1 e con «60» e «62,5»,

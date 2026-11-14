@@ -70,7 +70,7 @@ class ASessionOpensOnlyWhereItIsCountedIT extends DatabaseIntegrationTestBase {
     }
 
     /**
-     * Un {@code POST} da un altro sito - una pagina che invia da sola un modulo a Hybrx, navigazione di primo livello -
+     * Un {@code POST} da un altro sito - una pagina che invia da sola un modulo a Myono, navigazione di primo livello -
      * non tocca il cookie dell'atleta (S-238).
      *
      * <p><b>Prima</b>: il cookie {@code SameSite=Lax} non parte, il server apriva una sessione nuova e rispondeva

@@ -31,8 +31,8 @@ import app.myono.service.ProgrammeService;
 import app.myono.util.RateLimiter;
 
 /**
- * Le schede di palestra che mancano a un piano le scrive Hybrx come schede vere (02/11, Luca: *«Le schede "Nuove", o quelle
- * che mancano, le scrive Hybrx come schede vere»*; `docs/lavoro/DA-FARE.md` §65 passo 4): con «Nuove» tutte, con meno schede
+ * Le schede di palestra che mancano a un piano le scrive Myono come schede vere (02/11, Luca: *«Le schede "Nuove", o quelle
+ * che mancano, le scrive Myono come schede vere»*; `docs/lavoro/DA-FARE.md` §65 passo 4): con «Nuove» tutte, con meno schede
  * spuntate che palestre quelle che mancano, dopo il piano, e si attaccano al piano. Senza palestra, niente.
  */
 class TheMissingCardsAreWrittenTest {
