@@ -19,7 +19,6 @@ import org.springframework.security.core.AuthenticationException;
 import org.springframework.security.crypto.factory.PasswordEncoderFactories;
 import org.springframework.security.crypto.password.PasswordEncoder;
 
-import app.myono.config.BoundedFlashMaps;
 import app.myono.dto.AuthenticationView;
 import app.myono.model.AccountStatus;
 import app.myono.model.Role;
@@ -51,22 +50,22 @@ class ASuspendedAccountIsNotToldToWaitTest {
     private final String hash = passwords.encode(RIGHT);
 
     @Test
-    @DisplayName("sospeso con la password giusta: /login?suspended")
+    @DisplayName("sospeso con la password giusta: login.suspended")
     void suspendedWithTheRightPassword() {
-        assertThat(signIn(AccountStatus.SUSPENDED, RIGHT)).isEqualTo("/login?suspended");
+        assertThat(signIn(AccountStatus.SUSPENDED, RIGHT)).isEqualTo("login.suspended");
     }
 
     @Test
-    @DisplayName("sospeso con la password sbagliata: /login?error, come un indirizzo che non c'è")
+    @DisplayName("sospeso con la password sbagliata: login.error, come un indirizzo che non c'è")
     void suspendedWithAWrongPassword() {
-        assertThat(signIn(AccountStatus.SUSPENDED, "sbagliata")).isEqualTo("/login?error");
+        assertThat(signIn(AccountStatus.SUSPENDED, "sbagliata")).isEqualTo("login.error");
     }
 
     @Test
-    @DisplayName("in attesa con la password giusta: /login?pending, come prima")
+    @DisplayName("in attesa con la password giusta: login.pending, come prima")
     void pendingStaysPending() {
-        assertThat(signIn(AccountStatus.PENDING, RIGHT)).isEqualTo("/login?pending");
-        assertThat(signIn(AccountStatus.PENDING, "sbagliata")).isEqualTo("/login?error");
+        assertThat(signIn(AccountStatus.PENDING, RIGHT)).isEqualTo("login.pending");
+        assertThat(signIn(AccountStatus.PENDING, "sbagliata")).isEqualTo("login.error");
     }
 
     private String signIn(AccountStatus status, String password) {
@@ -86,12 +85,13 @@ class ASuspendedAccountIsNotToldToWaitTest {
             throw new AssertionError("un account che non è attivo non entra");
         } catch (AuthenticationException refused) {
             try {
-                new FailedLoginHandler(new ClientIpResolver(), new BoundedFlashMaps())
+                new FailedLoginHandler(new ClientIpResolver())
                         .onAuthenticationFailure(request, response, refused);
-            } catch (java.io.IOException impossible) {
+            } catch (java.io.IOException | jakarta.servlet.ServletException impossible) {
                 throw new AssertionError(impossible);
             }
         }
-        return response.getRedirectedUrl();
+        assertThat(response.getForwardedUrl()).isEqualTo(FailedLoginHandler.REFUSED_VIEW);
+        return (String) request.getAttribute(FailedLoginHandler.NOTICE);
     }
 }

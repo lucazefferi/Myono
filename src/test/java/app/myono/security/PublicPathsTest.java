@@ -59,6 +59,10 @@ class PublicPathsTest {
      * <p>Until 19/10 there were three more: an outside provider's webhook, and the two files Android and iOS read
      * to let the installed app open that provider's authorization return. They went with it (DECISIONI 2026-10-19 (9)).
      *
+     * <p>{@code /login/refused} and {@code /register/expired} since 14/11: where a refused sign-in and a refused
+     * sign-up are drawn again, from a forward of the refused request - no redirect and no session. Both answer a
+     * {@code POST} only, and a {@code POST} that is not a forward still needs its token.
+     *
      * <p>And the deploy's healthcheck (S-004): Railway calls it without credentials to decide whether a
      * new deploy may take traffic. Since 12/11 it is Actuator's {@code /actuator/health/readiness}, in
      * place of our own {@code /healthz}; with it {@code /actuator/health} and {@code /actuator/health/liveness},
@@ -66,7 +70,7 @@ class PublicPathsTest {
      * {@code /actuator} is open ({@code TheHealthPageSaysOnlyUpIT}).
      */
     private static final List<String> EXPECTED = List.of(
-            "/", "/login", "/login/throttled", "/register", "/privacy-policy",
+            "/", "/login", "/login/throttled", "/login/refused", "/register", "/register/expired", "/privacy-policy",
             "/terms",
             "/css/**", "/js/**", "/vendor/**", "/fonts/**", "/img/**",
             "/manifest*.json", "/favicon.ico", "/error/**",

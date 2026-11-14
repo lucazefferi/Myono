@@ -96,19 +96,22 @@ class LoginThrottleFilterTest {
     }
 
     @Test
-    @DisplayName("both buckets are charged, even when the first one has already refused")
+    @DisplayName("every bucket is charged, even when the first one has already refused")
     void bothBucketsAreCharged() throws Exception {
         // Non-short-circuit on purpose: an attacker who trips the per-IP limit must go on consuming
         // tokens from the per-email one, or the second limit stops counting exactly when it matters.
-        when(rateLimiter.tryConsume(startsWith("login:ip:"), anyLong(), any(Duration.class)))
-                .thenReturn(false);
-        when(rateLimiter.tryConsume(startsWith("login:ip-email:"), anyLong(), any(Duration.class)))
-                .thenReturn(true);
+        allow(true);
+        when(rateLimiter.consume(startsWith("login:ip:"), anyLong(), any(Duration.class)))
+                .thenReturn(RateLimiter.Answer.REFUSED);
+        when(rateLimiter.consume(startsWith("login:ip-email:"), anyLong(), any(Duration.class)))
+                .thenReturn(RateLimiter.Answer.ALLOWED);
 
         filter.doFilter(loginPost(), new MockHttpServletResponse(), chain);
 
-        verify(rateLimiter).tryConsume(startsWith("login:ip:"), anyLong(), any(Duration.class));
-        verify(rateLimiter).tryConsume(startsWith("login:ip-email:"), anyLong(), any(Duration.class));
+        verify(rateLimiter).consume(startsWith("login:ip:"), anyLong(), any(Duration.class));
+        verify(rateLimiter).consume(startsWith("login:ip-email:"), anyLong(), any(Duration.class));
+        verify(rateLimiter).consume(startsWith("login:site:"), anyLong(), any(Duration.class));
+        verify(rateLimiter).consume(startsWith("login:account:"), anyLong(), any(Duration.class));
     }
 
     /**
@@ -149,13 +152,13 @@ class LoginThrottleFilterTest {
 
         verify(chain).doFilter(any(), any());
         // Looking at the page is not an attempt: no login bucket is charged. The visit is counted in
-        // its own, per network, because drawing the form opens a session (scan S-202, see
-        // ThePublicFormsDoNotOpenASessionPerVisitTest).
-        verify(rateLimiter, never()).tryConsume(startsWith("login:"), anyLong(), any(Duration.class));
+        // its own, per network (ThePublicFormPagesAreCountedPerNetworkTest).
+        verify(rateLimiter, never()).consume(startsWith("login:"), anyLong(), any(Duration.class));
     }
 
     private void allow(boolean allowed) {
-        when(rateLimiter.tryConsume(any(), anyLong(), any(Duration.class))).thenReturn(allowed);
+        when(rateLimiter.consume(any(), anyLong(), any(Duration.class)))
+                .thenReturn(allowed ? RateLimiter.Answer.ALLOWED : RateLimiter.Answer.FIRST_REFUSAL);
     }
 
     private static MockHttpServletRequest loginPost() {

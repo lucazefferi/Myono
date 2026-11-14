@@ -121,11 +121,13 @@ nuova ha portato le IT oltre il tetto del container della CI: «too many clients
 altre chiuse dopo 10 secondi ferme): chi lo rialza lo fa sapendo di questo, e una IT che può stare nel contesto comune ci sta.
 
 **Il `csrf()` di spring-security-test cambia la catena vera, e per sempre.** Alla prima richiesta che lo usa
-sostituisce il deposito dei gettoni del `CsrfFilter` con il suo, costruito su quello *di Spring*, e il contesto in
-cache se lo tiene per tutte le classi che lo condividono. Il giro 10 (S-238) l'ha visto: con il deposito nostro
-(`FormTokens`) le prove sulle sessioni erano verdi da sole e rosse dentro `WebSecurityIT`, secondo l'ordine. Una
-prova che guarda il deposito dei gettoni - chi apre una sessione, cosa si salva - sta in una classe con un contesto
-suo (una proprietà che la distingue) e senza `csrf()`: `ASessionOpensOnlyWhereItIsCountedIT`.
+sostituisce il deposito dei gettoni del `CsrfFilter` con il suo, costruito su quello *di Spring* - che li tiene in
+sessione - e il contesto in cache se lo tiene per tutte le classi che lo condividono. Il giro 10 (S-238) l'ha visto:
+con il deposito nostro (`FormTokens`) le prove sulle sessioni erano verdi da sole e rosse dentro `WebSecurityIT`,
+secondo l'ordine; e dal 14/11, con il gettone in un cookie, in un contesto così nessuna pagina scrive `__Host-XSRF`. Una
+prova che guarda il deposito dei gettoni - chi apre una sessione, quale cookie si scrive - sta in una classe con un
+contesto suo (una proprietà che la distingue) e senza `csrf()`: `ASessionOpensOnlyWhereItIsCountedIT`, che dal 14/11
+gira sul Tomcat vero e prende il gettone dalla pagina, come un browser.
 
 **Una prova che cammina sul disco trova anche le copie degli agenti.** Claude Code fa lavorare i suoi
 agenti in copie intere del repository sotto `.claude/worktrees/`, che git ignora ma `Files.walk` no.

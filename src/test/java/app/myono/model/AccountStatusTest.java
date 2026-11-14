@@ -128,7 +128,8 @@ class AccountStatusTest {
         // la password la controlla prima il fornitore (SecurityConfig.passwordFirst, S-248, 03/10). La stessa
         // garanzia e' provata dal vivo, contando i BCrypt, in TheSignInChecksThePasswordOnceTest.
         assertThat(read(Path.of("src/main/java/app/myono/security/FailedLoginHandler.java")))
-                .contains("failure instanceof DisabledException ? \"pending\"").contains("\"/login?\"");
+                .contains("failure instanceof DisabledException ? \"login.pending\"")
+                .contains("request.getRequestDispatcher(REFUSED_VIEW).forward(request, response);");
         assertThat(read(Path.of("src/main/java/app/myono/config/SecurityConfig.java")))
                 .contains("provider.setPreAuthenticationChecks(nothingBeforeThePassword -> { });");
         /*
@@ -149,8 +150,11 @@ class AccountStatusTest {
                 .as("le notizie sulla beta restano in pagina, non sfumano")
                 .contains("th:classappend=\"${signInNoticeIsAlert} ? 'alert-error' : 'alert-notice'\"")
                 .doesNotContain("alert-success");
+        // Dal 14/11 il rifiuto arriva con l'inoltro, non con ?pending, e il tono lo decide l'elenco degli allarmi:
+        // «in attesa» non c'è (TheEntranceHoldsItsRulesTest lo rende).
         assertThat(read(Path.of("src/main/java/app/myono/controller/AuthController.java")))
-                .contains("} else if (asked.containsKey(\"pending\")) {\n            key = \"login.pending\";\n        } else");
+                .contains("alert = ALERTS.contains(refused);")
+                .contains("\"login.error\", app.myono.exception.ServerBusyException.SENTENCE);");
         /*
          * SENZA I COMMENTI. Questa e' un'asserzione di ASSENZA - ".alert-notice" non deve comparire
          * in un selettore raggruppato, o si prenderebbe la posizione e l'animazione del gruppo - e le

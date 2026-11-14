@@ -53,6 +53,32 @@ public final class AuthPages {
         return fetch("/login", flash, null, java.util.Map.of("nativeApp", true));
     }
 
+    /**
+     * L'accesso rifiutato, reso com'è dal 14/11: il {@code POST} rifiutato inoltrato a {@code /login/refused}, con la
+     * frase nell'attributo che scrive {@code FailedLoginHandler} (o {@code LoginThrottleFilter}) e i campi a coppie.
+     */
+    public String refusedSignIn(String notice, String... fields) {
+        AbstractMockHttpServletRequestBuilder<?> post = MockMvcRequestBuilders
+                .post(app.myono.security.FailedLoginHandler.REFUSED_VIEW).locale(java.util.Locale.ITALIAN)
+                .requestAttr(app.myono.security.FailedLoginHandler.NOTICE, notice)
+                .with(request -> {
+                    request.setDispatcherType(jakarta.servlet.DispatcherType.FORWARD);
+                    return request;
+                });
+        for (int i = 0; i + 1 < fields.length; i += 2) {
+            post = post.param(fields[i], fields[i + 1]);
+        }
+        try {
+            ModelAndView view = mvc.perform(post).andReturn().getModelAndView();
+            Map<String, Object> model = new HashMap<>(view.getModel());
+            model.putIfAbsent("accents", java.util.List.of(app.myono.model.Accent.values()));
+            model.putIfAbsent("currentPath", "/login");
+            return LayoutPages.render(view.getViewName(), model, false, Map.of());
+        } catch (Exception broken) {
+            throw new IllegalStateException("/login/refused non risponde", broken);
+        }
+    }
+
     /** {@code /register}, lo stesso. */
     public String register(Map<String, ?> flash, String... params) {
         return get("/register", flash, params);

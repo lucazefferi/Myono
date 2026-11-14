@@ -120,11 +120,17 @@ I valori delle corsie:
 | Quota notturna | parte del tetto delle chiamate usabile dalla corsia di servizio | `AiBudgetGuard.SERVICE_SHARE_PERCENT = 30` | 30% |
 | Registrazioni all'ora | da tutte le reti insieme | `app.ratelimit.registrations-per-hour = 50` | 50 |
 | Registrazioni all'ora per rete | | `app.ratelimit.registration-per-hour-per-ip = 3` | 3 |
+| Registrazioni all'ora per /48 | tutte le /64 di un /48 IPv6 insieme (dal 14/11); per IPv4 è la rete, e non morde | `AuthController.REGISTRATIONS_PER_SITE = 10` | 10 |
 | Registrazioni rifiutate all'ora per rete | | `app.ratelimit.registration-refusals-per-hour-per-ip = 20` | 20 |
+| Registrazioni rifiutate all'ora per /48 | come sopra (dal 14/11) | `AuthController.REFUSALS_PER_SITE = 60` | 60 |
 | Accessi al minuto per rete ed email | | `app.ratelimit.login-per-minute-per-ip-email = 5` | 5 |
-| Accessi al minuto per rete | | `app.ratelimit.login-per-minute-per-ip = 30` | 30 |
-| Accessi per account in 15 minuti | | `LoginThrottleFilter.PER_ACCOUNT = 20` | 20 |
-| Pagine di accesso e registrazione al minuto per rete | | `LoginThrottleFilter.PAGE_VIEWS_PER_MINUTE = 30` | 30 |
+| Accessi al minuto per rete | dieci dal 14/11 (erano trenta): con il BCrypt a un posto, trenta bastavano a sette reti per occuparlo | `app.ratelimit.login-per-minute-per-ip = 10` | 10 |
+| Accessi al minuto per /48 | tutte le /64 di un /48 IPv6 insieme (dal 14/11): un tunnel dà un /48 a chiunque | `LoginThrottleFilter.PER_SITE = 30` | 30 |
+| Accessi per account in 15 minuti | un accesso rifiutato perché il BCrypt era occupato non conta, né qui né nei secchi sopra | `LoginThrottleFilter.PER_ACCOUNT = 20` | 20 |
+| Pagine di accesso e registrazione al minuto per rete | `GET` e `HEAD`; dal 14/11 non aprono più una sessione, resta il lavoro di disegnarle | `LoginThrottleFilter.PAGE_VIEWS_PER_MINUTE = 30` | 30 |
+| Pagine di accesso e registrazione al minuto per /48 | (dal 14/11) | `LoginThrottleFilter.PAGE_VIEWS_PER_SITE = 90` | 90 |
+| Calcoli del BCrypt insieme | in tutta l'applicazione: accessi, registrazioni, cambi di password, cancellazioni; al più due secondi di attesa (`BoundedPasswordEncoder.MAX_WAIT`), poi 503 con `Retry-After: 5`; e una rete ha al più un calcolo in attesa o in corso, il secondo è rifiutato subito (dal 14/11) | `BoundedPasswordEncoder.PERMITS = 1` | 1 |
+| Righe di registro del BCrypt occupato al minuto | in tutta l'applicazione | `BoundedPasswordEncoder.LINES_PER_MINUTE = 1` | 1 |
 | Pagine di salute al minuto per rete | `/actuator/health` e le sue due sonde, aperte a tutti e contate insieme: dicono solo lo stato, e Railway chiama `/actuator/health/readiness` a ogni deploy (dal 12/11) | `HealthPageThrottle.PER_MINUTE = 30` | 30 |
 | Password richiesta di nuovo al minuto, per atleta | cancellazioni e reset | `PasswordAttempts.PER_MINUTE = 5` | 5 |
 | Messaggi in chat al giorno, per atleta | anche le risposte al giro del dolore e il numero di un dolore scritto nel check-up | `app.ratelimit.chat-messages-per-day = 300` | 300 |
@@ -164,6 +170,10 @@ I valori delle corsie:
 **Una raccolta di foto del «+» dei grafici prenota tutte le sue foto alla prima** (14/11): dieci screenshot prendono dieci
 posti fra le `app.ratelimit.photos-per-hour`, insieme, o la raccolta non parte; una foto dalla seconda in poi senza la sua
 raccolta aperta si rifiuta prima di essere letta.
+
+**Le righe `SECURITY` dei rifiuti dell'accesso** (dal 14/11): una per secchio nella sua finestra, al primo rifiuto
+(`RateLimiter.Answer.FIRST_REFUSAL`), non una per tentativo rifiutato. Con i quattro secchi dell'accesso sono al più
+quattro righe al minuto per chi insiste da una rete.
 
 **Senza un contatore** restano i salvataggi che non chiamano il modello: le serie del tracker, le schede, il peso, il
 profilo, gli allenamenti scritti a mano, lo storico, le preferenze. Non costano niente; li

@@ -159,26 +159,38 @@ solo da `ClientIpResolver.resolve`, che le toglie. Letto altrove, ogni indirizzo
 - **Una sessione chiusa dal registro ha la sua strategia** (`SecurityConfig.expiredSession`): senza, la quarta
   sessione, il cambio della password e l'account cancellato altrove rispondevano 200 con la frase inglese di Spring,
   anche all'API. Non e' la sessione *non valida* (`StaleVisit`): due porte diverse (taglio 9, `WebSecurityIT`).
-- **Un modulo scaduto ha due porte anche lui.** Un gettone CSRF che non c'e' piu' in sessione
-  (`MissingCsrfTokenException`: la sessione e' finita, o un rilascio) Spring lo manda alla **strategia della sessione
-  non valida**; solo un gettone che non combacia con una sessione viva arriva al gestore degli accessi negati. Il piano
+- **Un modulo scaduto ha due porte anche lui.** Una richiesta senza il cookie del gettone CSRF
+  (`MissingCsrfTokenException`: il browser chiuso, i cookie cancellati) Spring la manda alla **strategia della sessione
+  non valida**; solo un gettone che non combacia con il cookie arriva al gestore degli accessi negati. Il piano
   del taglio 10 correggeva la seconda, e la registrazione scaduta avrebbe continuato a finire sull'accesso: il caso che
-  succede e' il primo (critica del server, E1). Le regole stanno in un oggetto solo che fa tutte e due (`StaleVisit`),
-  e si provano sulla catena vera (`WebSecurityIT`, MockMvc con i filtri di Spring): una catena di filtri costruita a
-  mano non ha il cablaggio di `CsrfConfigurer`, ed e' verde anche sulla porta sbagliata. **E un flash scritto da un
-  filtro** passa dal gestore del DispatcherServlet (`BoundedFlashMaps`, al piu' cinque per sessione, S-201) con la
-  pagina di arrivo dichiarata (`setTargetRequestPath`): un `new SessionFlashMapManager()` non ha tetto, e senza
-  destinazione il flash lo prende la prima richiesta della sessione (`FailedLoginHandler`, `StaleVisit`).
-- **Chi non è entrato apre una sessione in due punti, e solo lì.** Le sessioni stanno in memoria senza tetto, e
-  ogni risposta che ne apriva una era un modo di riempirla: il deposito dei gettoni di Spring ne apre una per
-  ogni gettone che salva, anche quello generato per scoprire che un `POST` non ce l'ha, e ogni pagina che disegna
-  il telaio ne salva uno (giro 10, S-238 e S-202: `HEAD /login`, `/login/throttled`, le pagine d'errore, i
-  `POST` senza cookie). `FormTokens` la lascia aprire solo alla visita che `LoginThrottleFilter` conta (un
-  predicato solo per tutti e due), e `StaleVisit` solo per il flash della registrazione scaduta; un cookie morto
-  si cancella, non si sostituisce. **E un modulo da un altro sito non riceve un cookie**: il `SameSite=Lax`
-  dell'atleta non parte, e un `Set-Cookie: JSESSIONID` nella risposta sostituiva il suo - una pagina qualunque
-  la faceva uscire. `StaleVisit` lo riconosce da `Sec-Fetch-Site` (o dall'`Origin`) e risponde 403 dov'è.
-  Si prova contando le sessioni sulla catena vera (`ASessionOpensOnlyWhereItIsCountedIT`).
+  succede e' il primo (critica del server, E1). Le regole stanno in un oggetto solo che fa tutte e due (`StaleVisit`), e
+  tutte e due chiedono prima chi è: chi ha fatto l'accesso prende il 403. Si provano sulla catena vera (`WebSecurityIT`,
+  MockMvc con i filtri di Spring): una catena di filtri costruita a mano non ha il cablaggio di `CsrfConfigurer`, ed e'
+  verde anche sulla porta sbagliata. **E un flash scritto da un filtro** passa dal gestore del DispatcherServlet
+  (`BoundedFlashMaps`, al piu' cinque per sessione, S-201) con la pagina di arrivo dichiarata (`setTargetRequestPath`):
+  un `new SessionFlashMapManager()` non ha tetto, e senza destinazione il flash lo prende la prima richiesta della
+  sessione. Per chi non è entrato un flash non c'è più (sotto).
+- **Chi non è entrato non ha una sessione, mai** (14/11, «fai come Fedelix»). Le sessioni stanno in memoria per
+  mezz'ora, e ogni risposta a uno sconosciuto che ne apriva una era un modo di riempirla (giro 10, S-238 e S-202; e la
+  registrazione scaduta con il suo flash, in un ciclo da un indirizzo solo). Il gettone CSRF sta nel cookie
+  `__Host-XSRF` (`FormTokens`: `HttpOnly`, `Secure`, `SameSite=Lax`, `Path=/`), e un rifiuto si disegna con un
+  **inoltro della richiesta rifiutata**, mai con un redirect e un flash: l'accesso sbagliato a `/login/refused`
+  (`FailedLoginHandler`), la registrazione senza gettone a `/register/expired` (`StaleVisit`), la registrazione che
+  passa va a `/login?registered`. Un percorso di inoltro è suo, perché l'inoltro tiene il metodo, ed è in
+  `PUBLIC_PAGES`. Un cookie morto si cancella, non si sostituisce. Il gettone cambia all'accesso con la password, non al
+  rientro del «ricordami» (`SecurityConfig.rotateAtSignIn`). **E un modulo da un altro sito non riceve un cookie**:
+  il `SameSite=Lax` dell'atleta non parte, e un `Set-Cookie` nella risposta - la sessione, il gettone - sostituiva il
+  suo. `StaleVisit` lo riconosce da `Sec-Fetch-Site` (o dall'`Origin`) e risponde 403 dov'è, e `FormTokens` con la
+  stessa domanda non scrive il gettone. Si prova sul Tomcat vero, per HTTP (`ASessionOpensOnlyWhereItIsCountedIT`):
+  MockMvc non scrive `Set-Cookie: JSESSIONID` e non esegue gli inoltri.
+- **Il BCrypt è uno alla volta, e mai dentro una transazione** (14/11, `BoundedPasswordEncoder`): un posto, due secondi
+  di attesa, poi `ServerBusyException` (503, `Retry-After: 5`, «Troppe richieste in questo momento»); e una rete ha al
+  più un calcolo in fila. Un servizio nuovo che controlla o calcola una password lo fa fuori da `@Transactional` - due
+  secondi di attesa con una connessione in mano fermano il pool - e un rifiuto «occupato» non è un tentativo:
+  `LoginThrottleFilter` restituisce i gettoni (`TheHashIsOutsideTheTransactionTest`, `ABusySignInIsNotAnAttemptTest`).
+- **Una riga di registro per un rifiuto ha il tetto del rifiuto** (14/11): un rifiuto non costa niente a chi lo manda,
+  e una riga `SECURITY` per ognuno riempiva il registro. Si scrive solo per `RateLimiter.Answer.FIRST_REFUSAL`, il
+  primo di una chiave nella sua finestra (`RateLimiter.consume`).
 - **La posizione si chiede solo dalle pagine della corsa** (10/10): `PagePermissions` scrive la `Permissions-Policy` scegliendo dal
   percorso, `geolocation=(self)` sui soli `GET /allenamento/corsa` e, dal 12/10, `GET /allenamento/ripetute`. Un secondo scrittore accanto a quello di Spring non scrive
   niente (Spring scrive per primo, e solo se l'intestazione non c'è): una pagina nuova che chiede un permesso del telefono va

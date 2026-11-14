@@ -17,7 +17,6 @@ import org.springframework.mock.web.MockHttpServletRequest;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.ui.ExtendedModelMap;
 import org.springframework.validation.BeanPropertyBindingResult;
-import org.springframework.web.servlet.mvc.support.RedirectAttributesModelMap;
 
 import app.myono.dto.RegistrationForm;
 import app.myono.security.PasswordPolicy;
@@ -78,8 +77,7 @@ class ATypoDoesNotSpendTheHourTest {
             RegistrationForm unticked = form(GOOD, GOOD, adult());
             BeanPropertyBindingResult binding = new BeanPropertyBindingResult(unticked, "form");
             binding.rejectValue("healthConsent", "validation.healthConsent.required");
-            controller.register(unticked, binding, new MockHttpServletRequest(), new ExtendedModelMap(),
-                    new RedirectAttributesModelMap());
+            controller.register(unticked, binding, new MockHttpServletRequest(), new ExtendedModelMap());
         }
         assertThat(send(form(GOOD, GOOD, adult()))).isNull();
     }
@@ -125,7 +123,7 @@ class ATypoDoesNotSpendTheHourTest {
     private String send(RegistrationForm form) {
         ExtendedModelMap model = new ExtendedModelMap();
         String view = controller.register(form, new BeanPropertyBindingResult(form, "form"),
-                new MockHttpServletRequest(), model, new RedirectAttributesModelMap());
+                new MockHttpServletRequest(), model);
         return view.startsWith("redirect:") ? null : (String) model.getAttribute("errorKey");
     }
 

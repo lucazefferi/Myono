@@ -12,7 +12,6 @@ import org.junit.jupiter.api.Test;
 import org.springframework.mock.web.MockHttpServletRequest;
 import org.springframework.ui.ExtendedModelMap;
 import org.springframework.validation.BeanPropertyBindingResult;
-import org.springframework.web.servlet.mvc.support.RedirectAttributesModelMap;
 
 import app.myono.dto.RegistrationForm;
 import app.myono.dto.RegistrationResult;
@@ -47,7 +46,7 @@ class ARegistrationIsCountedPerNetworkTest {
             last = new ExtendedModelMap();
             RegistrationForm form = new RegistrationForm();
             controller.register(form, new BeanPropertyBindingResult(form, "form"),
-                    new MockHttpServletRequest(), last, new RedirectAttributesModelMap());
+                    new MockHttpServletRequest(), last);
         }
 
         assertThat(last.getAttribute("errorKey")).isEqualTo("registration.failed.rate-limited");

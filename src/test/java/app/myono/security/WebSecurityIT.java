@@ -109,8 +109,8 @@ class WebSecurityIT extends DatabaseIntegrationTestBase {
      * some twelve thousand anonymous requests filled the production heap and stopped the process. And
      * nothing ever followed it: every sign-in goes to the dashboard. So nothing is saved.
      *
-     * <p>The sign-in and registration pages still open a small session of a fixed size for their CSRF
-     * token - about 2.5 KB, measured in round 5 (S-202): that one is the form's, not the request's.
+     * <p>Since 14/11 nobody who has not signed in has a session at all - the CSRF token is in a cookie
+     * ({@code FormTokens}); {@code ASessionOpensOnlyWhereItIsCountedIT} counts them on the real Tomcat.
      */
     @Test
     @DisplayName("a refused anonymous request creates no session")
@@ -250,61 +250,49 @@ class WebSecurityIT extends DatabaseIntegrationTestBase {
     }
 
     /**
-     * Una registrazione con il gettone scaduto torna alla registrazione, con quello che si era scritto
-     * (taglio 10, D1, 27/09).
+     * Una registrazione con il gettone mancante torna alla registrazione, con quello che si era scritto
+     * (taglio 10, D1, 27/09), e dal 14/11 senza una sessione: un inoltro della stessa richiesta a
+     * {@code /register/expired}, con i campi in un attributo della richiesta.
      *
-     * <p><b>Prima</b> andava a {@code /login?expired}: chi aveva lasciato aperta la pagina più di trenta minuti,
-     * o l'aveva compilata durante un rilascio, premeva «Crea account» e si ritrovava sulla pagina di
-     * <em>accesso</em> con «La sessione è scaduta. Inserisci di nuovo le credenziali.» - senza un account e senza
-     * credenziali, e con tutto quello che aveva scritto perso. La garanzia vera resta: nessun account nasce.
+     * <p><b>Prima del taglio 10</b> andava a {@code /login?expired}: chi aveva lasciato aperta la pagina, o l'aveva
+     * compilata durante un rilascio, premeva «Crea account» e si ritrovava sulla pagina di <em>accesso</em> con «La
+     * sessione è scaduta. Inserisci di nuovo le credenziali.» - senza un account e senza credenziali, e con tutto
+     * quello che aveva scritto perso. <b>Fino al 14/11</b> i campi stavano in un flash, in una sessione aperta per
+     * tenerlo: un ciclo di queste richieste da un indirizzo solo riempiva la memoria. La garanzia vera resta: nessun
+     * account nasce.
      *
-     * <p>Il caso vero è questo, <b>senza sessione</b>: il rifiuto del gettone è «Missing», e passa dalla strategia
-     * della sessione non valida, non dal gestore degli accessi negati (critica del server al piano, E1). Una prova
-     * sul solo gestore sarebbe verde anche sulla correzione sbagliata (E2).
+     * <p>Il caso vero è questo, <b>senza cookie del gettone</b>: il rifiuto è «Missing», e passa dalla strategia della
+     * sessione non valida, non dal gestore degli accessi negati (critica del server al piano, E1). MockMvc non esegue
+     * l'inoltro: la pagina resa la guarda {@code ASessionOpensOnlyWhereItIsCountedIT}, sul Tomcat vero.
      */
     @Test
-    @DisplayName("una registrazione senza sessione torna a /register?scaduta, con i campi e senza account")
+    @DisplayName("una registrazione senza gettone si ridisegna da sé, con i campi, senza sessione e senza account")
     void aStaleSignUpComesBackToItsForm() throws Exception {
         String email = "csrf-rejected@example.com";
 
         var refused = mockMvc.perform(staleSignUp(email).header("Sec-Fetch-Site", "same-origin"))
-                .andExpect(status().is3xxRedirection())
-                .andExpect(redirectedUrl("/register?scaduta"))
+                .andExpect(org.springframework.test.web.servlet.result.MockMvcResultMatchers
+                        .forwardedUrl(app.myono.config.StaleVisit.SIGN_UP_AGAIN))
                 .andReturn();
 
         assertThat(userAccounts.existsByEmailIgnoreCase(email)).isFalse();
-        var kept = refused.getRequest().getSession(false).getAttribute(
-                org.springframework.web.servlet.support.SessionFlashMapManager.class.getName() + ".FLASH_MAPS");
-        assertThat(String.valueOf(kept)).as("nella sessione, mai la password e mai i consensi")
-                .contains("csrf-rejected@example.com")
+        // Che nessuna sessione nasca non si guarda qui: il csrf() delle altre prove di questa classe mette nella catena un
+        // deposito di Spring che tiene i gettoni in sessione (src/test/CLAUDE.md). Lo conta il Tomcat vero, in
+        // ASessionOpensOnlyWhereItIsCountedIT.
+        var kept = refused.getRequest().getAttribute(app.myono.config.StaleVisit.KEPT);
+        assertThat(String.valueOf(kept)).as("mai la password e mai i consensi")
+                .contains("csrf-rejected@example.com").contains("Giulia Rossi").contains("atomic")
                 .doesNotContain("correct horse battery").doesNotContain("Consent").doesNotContain("Accepted");
-
-        String page = followWithTheNewSession(refused);
-        assertThat(page)
-                .as("la frase vera: il modulo è scaduto, non le credenziali")
-                .contains("Il modulo è scaduto")
-                .doesNotContain("Inserisci di nuovo le credenziali")
-                .as("il nome, l'indirizzo, la data e il colore come erano scritti")
-                .contains("value=\"Giulia Rossi\"")
-                .contains("value=\"" + email + "\"")
-                .contains("value=\"1990-01-01\"")
-                .containsPattern("value=\"atomic\"[^>]*checked|checked[^>]*value=\"atomic\"")
-                .as("mai la password: nessun campo password con un valore")
-                .doesNotContain("correct horse battery")
-                .as("e mai i consensi: una spunta rimessa dopo un rifiuto di sicurezza non è di questo invio")
-                .doesNotContainPattern("id=\"privacyAccepted\"[^>]*checked")
-                .doesNotContainPattern("id=\"healthConsent\"[^>]*checked");
     }
 
-    /** Con una sessione e un gettone sbagliato («Invalid») l'esito è lo stesso: l'altra porta, la stessa regola. */
+    /** Con un gettone sbagliato («Invalid») l'esito è lo stesso: l'altra porta, la stessa regola. */
     @Test
-    @DisplayName("una registrazione con un gettone sbagliato torna anche lei a /register?scaduta")
+    @DisplayName("una registrazione con un gettone sbagliato si ridisegna anche lei")
     void aWrongTokenComesBackToTheFormToo() throws Exception {
         String email = "csrf-wrong@example.com";
-        mockMvc.perform(staleSignUp(email).session(new org.springframework.mock.web.MockHttpSession())
-                        .with(csrf().useInvalidToken()))
-                .andExpect(status().is3xxRedirection())
-                .andExpect(redirectedUrl("/register?scaduta"));
+        mockMvc.perform(staleSignUp(email).with(csrf().useInvalidToken()))
+                .andExpect(org.springframework.test.web.servlet.result.MockMvcResultMatchers
+                        .forwardedUrl(app.myono.config.StaleVisit.SIGN_UP_AGAIN));
 
         assertThat(userAccounts.existsByEmailIgnoreCase(email)).isFalse();
     }
@@ -327,35 +315,20 @@ class WebSecurityIT extends DatabaseIntegrationTestBase {
     }
 
     /**
-     * Il flash di un modulo scaduto passa dal gestore con il tetto, nella catena vera (verifica delle prove del
-     * taglio 10, V7): con un {@code SessionFlashMapManager} suo, senza tetto, ogni registrazione scaduta nella
-     * stessa sessione viva aggiungeva una mappa, e nessuna prova ne mandava più di cinque (S-201).
+     * Una data scritta a mano nel modulo non diventa un 500 quando torna: il campo resta vuoto (E16). La pagina come la
+     * disegna l'inoltro di {@code StaleVisit}, con i campi nell'attributo della richiesta.
      */
-    @Test
-    @DisplayName("sei registrazioni scadute nella stessa sessione: al più cinque flash")
-    void theFlashOfAStaleSignUpHasTheCeiling() throws Exception {
-        var session = new org.springframework.mock.web.MockHttpSession();
-        for (int i = 0; i < 6; i++) {
-            mockMvc.perform(post("/register").session(session).with(csrf().useInvalidToken())
-                            .header("Sec-Fetch-Site", "same-origin")
-                            .param("email", "giulia" + i + "@example.com").param("displayName", "Giulia"))
-                    .andExpect(redirectedUrl("/register?scaduta"));
-        }
-        var maps = (java.util.List<?>) session.getAttribute(
-                org.springframework.web.servlet.support.SessionFlashMapManager.class.getName() + ".FLASH_MAPS");
-        assertThat(maps).isNotNull().hasSizeLessThanOrEqualTo(5);
-    }
-
-    /** Una data scritta a mano nel modulo non diventa un 500 quando torna: il campo resta vuoto (E16). */
     @Test
     @DisplayName("una data impossibile torna come campo vuoto, non come errore")
     void aDateWrittenByHandComesBackEmpty() throws Exception {
-        var refused = mockMvc.perform(staleSignUp("date@example.com").param("birthDate", "2026-99-99")
-                        .header("Sec-Fetch-Site", "same-origin"))
-                .andExpect(redirectedUrl("/register?scaduta"))
-                .andReturn();
+        String page = mockMvc.perform(post(app.myono.config.StaleVisit.SIGN_UP_AGAIN).with(csrf())
+                        .requestAttr(app.myono.config.StaleVisit.KEPT,
+                                java.util.Map.of("email", "date@example.com", "birthDate", "2026-99-99"))
+                        .header("Accept-Language", "it"))
+                .andExpect(status().isOk())
+                .andReturn().getResponse().getContentAsString();
 
-        assertThat(followWithTheNewSession(refused))
+        assertThat(page).contains("Il modulo è scaduto")
                 .contains("value=\"date@example.com\"")
                 .doesNotContain("2026-99-99");
     }
@@ -425,16 +398,6 @@ class WebSecurityIT extends DatabaseIntegrationTestBase {
                 .param("healthConsent", "true");
     }
 
-    /** Il {@code GET} del redirect con la sessione nuova che il rifiuto ha aperto, come fa il browser. */
-    private String followWithTheNewSession(org.springframework.test.web.servlet.MvcResult refused) throws Exception {
-        var session = (org.springframework.mock.web.MockHttpSession) refused.getRequest().getSession(false);
-        assertThat(session).as("il rifiuto apre la sessione su cui torna il modulo").isNotNull();
-        return mockMvc.perform(get(refused.getResponse().getRedirectedUrl()).session(session)
-                        .header("Accept-Language", "it"))
-                .andExpect(status().isOk())
-                .andReturn().getResponse().getContentAsString();
-    }
-
     /** Un cookie di sessione che il server non conosce più (un rilascio, trenta minuti). */
     private static org.springframework.test.web.servlet.request.RequestPostProcessor deadSession() {
         return request -> {
@@ -456,7 +419,7 @@ class WebSecurityIT extends DatabaseIntegrationTestBase {
                         .param("privacyAccepted", "true")
                         .param("healthConsent", "true"))
                 .andExpect(status().is3xxRedirection())
-                .andExpect(redirectedUrl("/login"));
+                .andExpect(redirectedUrl("/login?registered"));
     }
 
     /**

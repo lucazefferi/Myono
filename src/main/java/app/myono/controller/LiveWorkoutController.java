@@ -474,8 +474,8 @@ public class LiveWorkoutController {
             return ResponseEntity.status(HttpStatus.TOO_MANY_REQUESTS)
                     .header("Retry-After", String.valueOf(SAVE_WINDOW.toSeconds())).body(Map.of("code", "LIMIT"));
         }
-        // Il gettone preso come argomento, mascherato: e' quello che FormTokens salva nella sessione appena aperta dal
-        // ricordami, e che il salvataggio dopo porta indietro.
+        // Il gettone preso come argomento, mascherato: e' quello del cookie __Host-XSRF (FormTokens, dal 14/11), che il
+        // rientro del ricordami non cambia, e che il salvataggio dopo porta indietro.
         return ResponseEntity.ok().header("Cache-Control", "no-store")
                 .body(Map.of("header", csrf.getHeaderName(), "token", csrf.getToken()));
     }

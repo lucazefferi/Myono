@@ -308,8 +308,10 @@ class HealthSyncIT extends DatabaseIntegrationTestBase {
         mvc.perform(post("/api/health/context").with(csrf()))
                 .andExpect(status().is3xxRedirection());
         mvc.perform(post("/api/health/context").with(user(first)))
-                // The application's anonymous CSRF handler returns a fresh login instead of a dead-end 403.
-                .andExpect(status().is3xxRedirection()).andExpect(redirectedUrl("/login?expired"));
+                // Signed in and without a token: the ordinary 403, since 14/11 on both doors (StaleVisit asks who is
+                // refused first, as the access-denied handler does). health-sync.js reads a 403 as it reads a redirect,
+                // «sign in again»; a stranger without a token still gets the sign-in page (the first request above).
+                .andExpect(status().isForbidden());
     }
 
     @Test

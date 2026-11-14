@@ -20,7 +20,6 @@ import org.springframework.security.core.AuthenticationException;
 import org.springframework.security.crypto.factory.PasswordEncoderFactories;
 import org.springframework.security.crypto.password.PasswordEncoder;
 
-import app.myono.config.BoundedFlashMaps;
 import app.myono.config.SecurityConfig;
 import app.myono.dto.AuthenticationView;
 import app.myono.model.AccountStatus;
@@ -62,18 +61,18 @@ class TheSignInChecksThePasswordOnceTest {
         }
     };
 
-    @ParameterizedTest(name = "{0} con la password sbagliata: un BCrypt e /login?error")
+    @ParameterizedTest(name = "{0} con la password sbagliata: un BCrypt e login.error")
     @CsvSource({"NOBODY", "ACTIVE", "PENDING", "SUSPENDED"})
     @DisplayName("password sbagliata: un controllo e la stessa risposta, per ogni stato")
     void aWrongPasswordIsOneCheckForEveryone(String state) {
         String landed = signIn(state, "sbagliata");
 
         assertThat(checks).as("i BCrypt di un tentativo su %s", state).hasValue(1);
-        assertThat(landed).isEqualTo("/login?error");
+        assertThat(landed).isEqualTo("login.error");
     }
 
     @ParameterizedTest(name = "{0} con la password giusta: un BCrypt e {1}")
-    @CsvSource({"PENDING, /login?pending", "SUSPENDED, /login?suspended"})
+    @CsvSource({"PENDING, login.pending", "SUSPENDED, login.suspended"})
     @DisplayName("password giusta su un account non attivo: un controllo, e lo stato detto a chi la sa")
     void theRightPasswordLearnsTheState(String state, String expected) {
         String landed = signIn(state, RIGHT);
@@ -102,12 +101,13 @@ class TheSignInChecksThePasswordOnceTest {
             throw new AssertionError("nessuno di questi tentativi entra");
         } catch (AuthenticationException refused) {
             try {
-                new FailedLoginHandler(new ClientIpResolver(), new BoundedFlashMaps())
+                new FailedLoginHandler(new ClientIpResolver())
                         .onAuthenticationFailure(request, response, refused);
-            } catch (java.io.IOException impossible) {
+            } catch (java.io.IOException | jakarta.servlet.ServletException impossible) {
                 throw new AssertionError(impossible);
             }
         }
-        return response.getRedirectedUrl();
+        assertThat(response.getForwardedUrl()).isEqualTo(FailedLoginHandler.REFUSED_VIEW);
+        return (String) request.getAttribute(FailedLoginHandler.NOTICE);
     }
 }

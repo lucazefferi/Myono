@@ -2,11 +2,13 @@ package app.myono.security;
 
 
 
+import app.myono.exception.ServerBusyException;
 import app.myono.util.ClientIpResolver;
 import app.myono.util.RateLimiter;
 
 import java.io.IOException;
 import java.time.Duration;
+import java.util.List;
 import java.util.Locale;
 
 import jakarta.servlet.FilterChain;
@@ -26,16 +28,19 @@ import org.springframework.web.util.UrlPathHelper;
 /**
  * Throttles login attempts before authentication happens (spec §7.2, §7.9).
  *
- * <p>Three limits apply together: a tight one per (IP, email) pair that stops password guessing
- * against one account, a looser one per IP that stops credential stuffing spread across many
- * accounts, and one per account from anywhere, which stops the same guessing spread across many
+ * <p>Four limits apply together: a tight one per (network, email) pair that stops password guessing
+ * against one account, a looser one per network that stops credential stuffing spread across many
+ * accounts, a wider one per IPv6 /48 ({@link #PER_SITE}) that stops the same spread across the /64s of one
+ * site, and one per account from anywhere, which stops the same guessing spread across many
  * addresses. An IPv6 address counts as its /64. Each alone leaves an obvious way around.
  *
  * <p>Note this deliberately protects the endpoint rather than making the password hash cheaper:
- * BCrypt stays at strength 12 and the flood is stopped here instead.
+ * BCrypt stays at strength 12 and the flood is stopped here instead - and, since 14/11, the hashing that gets
+ * through waits for the one slot of {@link BoundedPasswordEncoder}. A sign-in the slot refuses is answered here
+ * ({@link #answerBusy}), because the password is checked by the filter after this one, before any controller.
  *
- * <p>And the visits to the two public forms, counted per network before the form is drawn: each one
- * opens a session (scan S-202, {@link #PAGE_VIEWS_PER_MINUTE}).
+ * <p>And the visits to the two public forms, counted per network before the form is drawn
+ * ({@link #PAGE_VIEWS_PER_MINUTE}).
  */
 @Component
 public class LoginThrottleFilter extends OncePerRequestFilter {
@@ -50,6 +55,17 @@ public class LoginThrottleFilter extends OncePerRequestFilter {
     static final int PER_ACCOUNT = 20;
     static final Duration ACCOUNT_WINDOW = Duration.ofMinutes(15);
 
+    /**
+     * Attempts a minute from one IPv6 /48 ({@code ClientIpResolver.siteOf}), all its /64s together (14/11).
+     *
+     * <p>Un /48 lo dà un tunnel gratuito a chiunque, e sono 65.536 reti /64: con il solo limite per rete, da un
+     * /48 passavano 65.536 volte i tentativi di una rete. Trenta e non dieci, come per una rete, perché in un /48 possono
+     * stare molte famiglie di uno stesso fornitore. Per IPv4 il secchio è quello della rete con un tetto più largo, e non
+     * morde mai. Con il posto unico del BCrypt (circa tre calcoli al secondo, 180 al minuto), un /48 da solo ne prende al
+     * più un sesto.
+     */
+    static final int PER_SITE = 30;
+
     private final RateLimiter rateLimiter;
     private final ClientIpResolver clientIpResolver;
     private final long perIpAndEmail;
@@ -59,20 +75,27 @@ public class LoginThrottleFilter extends OncePerRequestFilter {
             RateLimiter rateLimiter,
             ClientIpResolver clientIpResolver,
             @Value("${app.ratelimit.login-per-minute-per-ip-email:5}") long perIpAndEmail,
-            @Value("${app.ratelimit.login-per-minute-per-ip:30}") long perIp) {
+            @Value("${app.ratelimit.login-per-minute-per-ip:10}") long perIp) {
         this.rateLimiter = rateLimiter;
         this.clientIpResolver = clientIpResolver;
         this.perIpAndEmail = perIpAndEmail;
         this.perIp = perIp;
     }
 
+    /** A bucket a request is counted in: its key, how many it holds, and its window. */
+    private record Counted(String key, long capacity, Duration window) {
+    }
+
     @Override
     protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response, FilterChain chain)
             throws ServletException, IOException {
 
-        if (isAFirstVisitToAPublicForm(request)) {
-            String network = ClientIpResolver.networkOf(clientIpResolver.resolve(request));
-            if (!rateLimiter.tryConsume("form-page:" + network, PAGE_VIEWS_PER_MINUTE, WINDOW)) {
+        if (isAVisitToAPublicForm(request)) {
+            String ip = clientIpResolver.resolve(request);
+            List<Counted> visit = List.of(
+                    new Counted("form-page:" + ClientIpResolver.networkOf(ip), PAGE_VIEWS_PER_MINUTE, WINDOW),
+                    new Counted("form-page:site:" + ClientIpResolver.siteOf(ip), PAGE_VIEWS_PER_SITE, WINDOW));
+            if (!countIn(visit).allowed()) {
                 refuseTheVisit(response);
                 return;
             }
@@ -85,9 +108,9 @@ public class LoginThrottleFilter extends OncePerRequestFilter {
         String ip = clientIpResolver.resolve(request);
         String email = normalizedEmail(request.getParameter("username"));
 
-        // Non-short-circuit '&': both buckets must be charged for this attempt, otherwise an
-        // attacker who trips the first limit would stop consuming tokens from the second.
-        // A third bucket for the account alone: with only the two above, whoever has many addresses
+        // Every bucket is charged for this attempt, refused or not (countIn): otherwise an attacker who trips the
+        // first limit would stop consuming tokens from the others.
+        // A bucket for the account alone: with only the network's, whoever has many addresses
         // - a botnet, or one IPv6 /64, which holds billions - tried five passwords a minute per
         // address against one account with no ceiling overall (scan S-025). The price is that an
         // attacker can hold one account's sign-in for a quarter of an hour; the alternative was an
@@ -99,18 +122,53 @@ public class LoginThrottleFilter extends OncePerRequestFilter {
         // without an account (scan S-087). The pseudonym is fixed-length and still one per address.
         String network = ClientIpResolver.networkOf(ip);
         String account = pseudonym(email);
-        boolean allowed = rateLimiter.tryConsume("login:ip:" + network, perIp, WINDOW)
-                & rateLimiter.tryConsume("login:ip-email:" + network + "|" + account, perIpAndEmail, WINDOW)
-                & rateLimiter.tryConsume("login:account:" + account, PER_ACCOUNT, ACCOUNT_WINDOW);
+        List<Counted> attempt = List.of(
+                new Counted("login:ip:" + network, perIp, WINDOW),
+                new Counted("login:site:" + ClientIpResolver.siteOf(ip), PER_SITE, WINDOW),
+                new Counted("login:ip-email:" + network + "|" + account, perIpAndEmail, WINDOW),
+                new Counted("login:account:" + account, PER_ACCOUNT, ACCOUNT_WINDOW));
+        RateLimiter.Answer answer = countIn(attempt);
 
-        if (!allowed) {
-            // Audit trail carries the IP but never the submitted password (spec §7.10).
-            securityLog.warn("Login rate limit exceeded ip={} emailHash={}", ip, account);
+        if (!answer.allowed()) {
+            // Audit trail carries the IP but never the submitted password (spec §7.10). Only the first refusal of a
+            // bucket in its window (14/11): a refused attempt costs its sender nothing, and a line for each one was a
+            // way to fill the log - the refusals after it say nothing the first did not.
+            if (answer == RateLimiter.Answer.FIRST_REFUSAL) {
+                securityLog.warn("Login rate limit exceeded ip={} emailHash={}", ip, account);
+            }
             refuse(request, response);
             return;
         }
 
-        chain.doFilter(request, response);
+        try {
+            chain.doFilter(request, response);
+        } catch (ServerBusyException busy) {
+            // The password was never looked at: not an attempt on the account, and nobody's five a minute are spent on
+            // it (14/11). The busy refusal has a limit of its own - one hashing in line per network - so giving the
+            // tokens back opens nothing.
+            for (Counted bucket : attempt) {
+                rateLimiter.giveBack(bucket.key(), bucket.window());
+            }
+            answerBusy(request, response);
+        }
+    }
+
+    /**
+     * Charges every bucket - all of them, refused or not - and says how it went: allowed when every one allowed it,
+     * {@link RateLimiter.Answer#FIRST_REFUSAL} when one of the refusals is the first of its bucket in its window.
+     */
+    private RateLimiter.Answer countIn(List<Counted> buckets) {
+        boolean allowed = true;
+        boolean first = false;
+        for (Counted bucket : buckets) {
+            RateLimiter.Answer one = rateLimiter.consume(bucket.key(), bucket.capacity(), bucket.window());
+            allowed &= one.allowed();
+            first |= one == RateLimiter.Answer.FIRST_REFUSAL;
+        }
+        if (allowed) {
+            return RateLimiter.Answer.ALLOWED;
+        }
+        return first ? RateLimiter.Answer.FIRST_REFUSAL : RateLimiter.Answer.REFUSED;
     }
 
     /**
@@ -169,37 +227,43 @@ public class LoginThrottleFilter extends OncePerRequestFilter {
     }
 
     /**
-     * Visits without a session a network may make to the two public forms in a minute.
+     * The sign-in page again, with «Troppe richieste in questo momento»: a 503 with {@code Retry-After}, the way the
+     * refused attempts of {@link FailedLoginHandler} go - a forward of the same POST, so the address stays in its field.
+     */
+    private static void answerBusy(HttpServletRequest request, HttpServletResponse response)
+            throws ServletException, IOException {
+        response.setStatus(HttpStatus.SERVICE_UNAVAILABLE.value());
+        response.setHeader("Retry-After", String.valueOf(ServerBusyException.RETRY_AFTER.toSeconds()));
+        request.setAttribute(FailedLoginHandler.NOTICE, ServerBusyException.SENTENCE);
+        request.getRequestDispatcher(FailedLoginHandler.REFUSED_VIEW).forward(request, response);
+    }
+
+    /**
+     * Visits a network may make to the two public forms in a minute.
      *
-     * <p>Scan S-202: the CSRF token of the two forms lives in the session - and stays there, decided
-     * on 24/09 - so drawing a form opens one, and a thousand GETs to {@code /login} were a thousand
-     * sessions and 2.5 MB held for half an hour. A person loads the page a few times; thirty a
-     * minute is a script. Counted per network, like every limit on a stranger, and only without a
-     * session: whoever already has one reloads for free.
-     *
-     * <p>And only these visits may open one: {@link FormTokens} asks {@link #isAFirstVisitToAPublicForm}
-     * before keeping a token in a new session. Counting the {@code GET}s was not enough while every page that
-     * draws the layout opened its own - {@code HEAD /login}, {@code /login/throttled}, the error pages -
-     * uncounted (giro 10, 03/10).
+     * <p>Nato per la memoria (scan S-202): finché il gettone CSRF stava nella sessione, disegnare un modulo ne apriva una,
+     * e mille {@code GET /login} erano mille sessioni per mezz'ora. Dal 14/11 il gettone sta in un cookie e chi non è
+     * entrato non ha sessioni ({@code FormTokens}); resta il lavoro di disegnare la pagina, con il suo gettone nuovo, che
+     * uno script può chiedere a raffica. Una persona carica la pagina qualche volta; trenta al minuto è uno script.
+     * Contate per rete, come ogni limite sugli sconosciuti, e accanto per /48 ({@link #PAGE_VIEWS_PER_SITE}).
      */
     static final int PAGE_VIEWS_PER_MINUTE = 30;
 
-    /** The two public pages that draw a form, and so open a session to hold its token. */
+    /** Le visite al minuto da un /48, tutte le sue reti insieme: tre reti piene, per lo stesso motivo di {@link #PER_SITE}. */
+    static final int PAGE_VIEWS_PER_SITE = 90;
+
+    /** The two public pages that draw a form. */
     private static final java.util.Set<String> PUBLIC_FORMS = java.util.Set.of(LOGIN_PATH, "/register");
 
-    /**
-     * A visit with no session that draws one of the two public forms: what is counted here, and the only
-     * request a CSRF token may open a session for ({@link FormTokens}). One predicate for both, so the pages
-     * that open a session and the pages that are counted cannot drift apart.
-     */
-    static boolean isAFirstVisitToAPublicForm(HttpServletRequest request) {
-        return HttpMethod.GET.matches(request.getMethod()) && request.getSession(false) == null
+    /** A {@code GET} or {@code HEAD} that draws one of the two public forms, whoever asks: what is counted here. */
+    private static boolean isAVisitToAPublicForm(HttpServletRequest request) {
+        return (HttpMethod.GET.matches(request.getMethod()) || HttpMethod.HEAD.matches(request.getMethod()))
                 && PUBLIC_FORMS.contains(UrlPathHelper.defaultInstance.getPathWithinApplication(request));
     }
 
     /**
-     * A 429 written here, in a few words, and not the sign-in page: drawing the page is what opens
-     * the session, and a refusal that opened one would be the defect it refuses.
+     * A 429 written here, in a few words, and not the sign-in page: drawing the page is the work the refusal is there
+     * to spare.
      */
     private void refuseTheVisit(HttpServletResponse response) throws IOException {
         response.setStatus(HttpStatus.TOO_MANY_REQUESTS.value());

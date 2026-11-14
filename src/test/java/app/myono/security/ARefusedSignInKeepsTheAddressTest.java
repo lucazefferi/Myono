@@ -3,58 +3,56 @@ package app.myono.security;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.Mockito.mock;
 
-import java.util.Map;
-
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.mock.web.MockHttpServletRequest;
 import org.springframework.mock.web.MockHttpServletResponse;
-import org.springframework.mock.web.MockHttpSession;
 import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.request.MockMvcRequestBuilders;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
-import org.springframework.web.servlet.FlashMap;
 
-import app.myono.config.BoundedFlashMaps;
 import app.myono.controller.AuthController;
 import app.myono.dto.TextLimits;
 import app.myono.service.RegistrationService;
 import app.myono.util.ClientIpResolver;
 import app.myono.util.RateLimiter;
+import app.myono.view.AuthPages;
 import app.myono.view.LayoutPages;
 
 /**
- * Un accesso sbagliato non fa riscrivere l'indirizzo (taglio 10, D2, 27/09).
+ * Un accesso sbagliato non fa riscrivere l'indirizzo (taglio 10, D2, 27/09), e non tiene niente sul server (14/11).
  *
- * <p><b>Prima</b>: scritto l'indirizzo, sbagliata una lettera della password, spuntato «Mantieni l'accesso» -
- * tornava {@code /login?error} con «Credenziali non valide.», l'indirizzo vuoto e la casella tolta (riprodotto
- * sul banco a 360). Su un telefono vuol dire riscrivere un indirizzo intero per una lettera. Lo stesso dopo
- * {@code ?pending} e dopo il limite.
+ * <p><b>Prima del taglio 10</b>: scritto l'indirizzo, sbagliata una lettera della password, spuntato «Mantieni
+ * l'accesso» - tornava {@code /login?error} con «Credenziali non valide.», l'indirizzo vuoto e la casella tolta
+ * (riprodotto sul banco a 360). Su un telefono vuol dire riscrivere un indirizzo intero per una lettera. Lo stesso
+ * dopo {@code ?pending} e dopo il limite.
  *
- * <p>Il gestore ora lascia un flash per la pagina di accesso - l'indirizzo tagliato a quanto il campo lascia
- * scrivere, il segno della casella, <b>niente dal campo password</b> - attraverso il gestore limitato del
- * DispatcherServlet ({@link BoundedFlashMaps}, al più cinque per sessione: S-201), con la pagina di arrivo
- * dichiarata (critica del server, E3).
+ * <p><b>Fino al 14/11</b> l'indirizzo tornava in un flash, e il flash stava in una sessione aperta apposta: ogni
+ * password sbagliata di uno sconosciuto era mezz'ora di memoria. Ora il gestore inoltra lo stesso {@code POST} a
+ * {@link FailedLoginHandler#REFUSED_VIEW}, e la pagina si disegna da lì: l'indirizzo tagliato a quanto il campo
+ * lascia scrivere, il segno della casella, <b>niente dal campo password</b>, nessuna sessione.
  */
 class ARefusedSignInKeepsTheAddressTest {
 
-    private final BoundedFlashMaps flashMaps = new BoundedFlashMaps();
-    private final FailedLoginHandler handler = new FailedLoginHandler(new ClientIpResolver(), flashMaps);
+    private final FailedLoginHandler handler = new FailedLoginHandler(new ClientIpResolver());
 
     @Test
-    @DisplayName("dopo un accesso sbagliato la pagina ha l'indirizzo e la casella, e mai la password")
+    @DisplayName("dopo un accesso sbagliato la pagina ha l'indirizzo e la casella, mai la password, e nessuna sessione")
     void theAddressComesBack() throws Exception {
-        MockHttpSession session = new MockHttpSession();
-        refuse(session, "giulia@example.com", "sbagliata-di-una-lettera", true);
+        MockHttpServletRequest request = new MockHttpServletRequest("POST", "/login");
+        request.setParameter("username", "giulia@example.com");
+        request.setParameter("password", "sbagliata-di-una-lettera");
+        request.setParameter("remember-me", "on");
+        MockHttpServletResponse response = new MockHttpServletResponse();
+        handler.onAuthenticationFailure(request, response, new BadCredentialsException("no"));
+        assertThat(response.getForwardedUrl()).isEqualTo(FailedLoginHandler.REFUSED_VIEW);
+        assertThat(request.getSession(false)).as("nessuna sessione per un rifiuto").isNull();
+        assertThat(response.getCookies()).as("e nessun cookie").isEmpty();
 
-        Map<String, Object> kept = keptFor(session);
-        assertThat(kept).containsEntry("signInEmail", "giulia@example.com")
-                .containsEntry("signInRemember", true);
-        assertThat(kept.values()).as("niente che venga dal campo password")
-                .noneMatch(value -> String.valueOf(value).contains("sbagliata"));
-
-        String page = loginPage(kept);
+        String page = new AuthPages().refusedSignIn("login.error", "username", "giulia@example.com",
+                "password", "sbagliata-di-una-lettera", "remember-me", "on");
+        assertThat(page).contains("Credenziali non valide").doesNotContain("sbagliata-di-una-lettera");
         assertThat(field(page, "username")).contains("value=\"giulia@example.com\"");
         assertThat(field(page, "remember-me")).contains("checked");
         assertThat(field(page, "password")).doesNotContain("value=")
@@ -63,29 +61,16 @@ class ARefusedSignInKeepsTheAddressTest {
         assertThat(field(page, "username")).doesNotContain("autofocus");
     }
 
-    /** Gemella di {@code AHugeUsernameIsNotKeptTest}: un nome utente da due megabyte non entra nella sessione. */
+    /** Gemella di {@code AHugeUsernameIsNotKeptTest}: un nome utente da due megabyte non torna intero nella pagina. */
     @Test
     @DisplayName("un indirizzo enorme si taglia a quanto il campo lascia scrivere")
     void aHugeAddressIsCut() throws Exception {
-        MockHttpSession session = new MockHttpSession();
-        refuse(session, "a".repeat(2_000_000), "x", false);
+        var model = mvc().perform(MockMvcRequestBuilders.post(FailedLoginHandler.REFUSED_VIEW)
+                        .param("username", "a".repeat(2_000_000)).requestAttr(FailedLoginHandler.NOTICE, "login.error")
+                        .with(fromTheFilter()))
+                .andReturn().getModelAndView().getModel();
 
-        assertThat((String) keptFor(session).get("signInEmail")).hasSize(TextLimits.EMAIL);
-    }
-
-    /** Il flash dichiara la pagina a cui va: senza, lo prende la prima richiesta della sessione (E3). */
-    @Test
-    @DisplayName("il flash è della pagina di accesso, e passa dal gestore con il tetto")
-    void theFlashNamesItsPage() throws Exception {
-        MockHttpSession session = new MockHttpSession();
-        for (int i = 0; i < 6; i++) {
-            refuse(session, "giulia" + i + "@example.com", "x", false);
-        }
-        @SuppressWarnings("unchecked")
-        java.util.List<FlashMap> maps = (java.util.List<FlashMap>) session.getAttribute(
-                org.springframework.web.servlet.support.SessionFlashMapManager.class.getName() + ".FLASH_MAPS");
-        assertThat(maps).as("al più cinque per sessione (S-201)").hasSizeLessThanOrEqualTo(5);
-        assertThat(maps).allSatisfy(map -> assertThat(map.getTargetRequestPath()).isEqualTo("/login"));
+        assertThat((String) model.get("signInEmail")).hasSize(TextLimits.EMAIL);
     }
 
     /** Il ramo del limite: la pagina arriva da un inoltro della stessa richiesta, e rimette l'indirizzo. */
@@ -118,43 +103,12 @@ class ARefusedSignInKeepsTheAddressTest {
         assertThat(field(page, "remember-me")).doesNotContain("checked");
     }
 
-    /** La richiesta come la fa arrivare {@code LoginThrottleFilter}: lo stesso POST, inoltrato. */
+    /** La richiesta come la fa arrivare un inoltro: lo stesso POST. */
     private static org.springframework.test.web.servlet.request.RequestPostProcessor fromTheFilter() {
         return request -> {
             request.setDispatcherType(jakarta.servlet.DispatcherType.FORWARD);
             return request;
         };
-    }
-
-    private void refuse(MockHttpSession session, String email, String password, boolean remember)
-            throws Exception {
-        MockHttpServletRequest request = new MockHttpServletRequest("POST", "/login");
-        request.setSession(session);
-        request.setParameter("username", email);
-        request.setParameter("password", password);
-        if (remember) {
-            request.setParameter("remember-me", "on");
-        }
-        MockHttpServletResponse response = new MockHttpServletResponse();
-        handler.onAuthenticationFailure(request, response, new BadCredentialsException("no"));
-        assertThat(response.getRedirectedUrl()).isEqualTo("/login?error");
-    }
-
-    /** What the redirect's GET finds, as the DispatcherServlet finds it. */
-    private Map<String, Object> keptFor(MockHttpSession session) {
-        MockHttpServletRequest follow = new MockHttpServletRequest("GET", "/login");
-        follow.setQueryString("error");
-        follow.setParameter("error", "");
-        follow.setSession(session);
-        FlashMap kept = flashMaps.retrieveAndUpdate(follow, new MockHttpServletResponse());
-        assertThat((Object) kept).as("il redirect trova il suo flash").isNotNull();
-        return kept;
-    }
-
-    private static String loginPage(Map<String, Object> flash) throws Exception {
-        var model = mvc().perform(MockMvcRequestBuilders.get("/login").param("error", "")
-                .flashAttrs(new java.util.HashMap<>(flash))).andReturn().getModelAndView().getModel();
-        return LayoutPages.render("auth/login", model, false);
     }
 
     private static MockMvc mvc() {

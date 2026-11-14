@@ -2,25 +2,22 @@ package app.myono.config;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-import java.util.List;
 import java.util.Map;
 
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.mock.web.MockHttpServletRequest;
 import org.springframework.mock.web.MockHttpServletResponse;
-import org.springframework.mock.web.MockHttpSession;
-import org.springframework.web.servlet.FlashMap;
-import org.springframework.web.servlet.support.SessionFlashMapManager;
 
 import app.myono.dto.TextLimits;
 
 /**
- * Le regole di {@link StaleVisit} che {@code WebSecurityIT} non guardava, provate sull'oggetto vero con il gestore
- * dei flash vero e la lista vera delle pagine pubbliche (verifica delle prove del taglio 10, V1-V6, 27/09): sei
- * mutazioni di {@code StaleVisit} restavano verdi sulla catena vera, perché nessuna richiesta la provava in quel
- * punto. Un {@code Origin} di un altro sito senza {@code Sec-Fetch-Site}, un valore lungo, una richiesta htmx con
- * il cookie morto, il {@code GET /login}, una pagina pubblica con la sua query, il flash senza pagina di arrivo.
+ * Le regole di {@link StaleVisit} che {@code WebSecurityIT} non guardava, provate sull'oggetto vero e la lista vera
+ * delle pagine pubbliche (verifica delle prove del taglio 10, V1-V6, 27/09): sei mutazioni di {@code StaleVisit}
+ * restavano verdi sulla catena vera, perché nessuna richiesta la provava in quel punto. Un {@code Origin} di un altro
+ * sito senza {@code Sec-Fetch-Site}, un valore lungo, una richiesta htmx con il cookie morto, il {@code GET /login},
+ * una pagina pubblica con la sua query, la registrazione rifiutata ridisegnata senza sessione (dal 14/11 un inoltro, non
+ * più un flash).
  * La catena vera resta la prova delle due porte (la strategia e il gestore degli accessi negati), che una catena
  * costruita a mano non ha.
  */
@@ -28,8 +25,7 @@ class AStaleVisitAnswersByItsRulesTest {
 
     private static final String HERE = "https://app.myono.example";
 
-    private final BoundedFlashMaps flashMaps = new BoundedFlashMaps();
-    private final StaleVisit stale = new StaleVisit(flashMaps, SecurityConfig.publicPages(), HERE + "/");
+    private final StaleVisit stale = new StaleVisit(SecurityConfig.publicPages(), HERE + "/");
 
     /** V1: con il solo {@code Origin} - un browser senza {@code Sec-Fetch-Site} - vale solo il nostro. */
     @Test
@@ -51,7 +47,7 @@ class AStaleVisitAnswersByItsRulesTest {
     @Test
     @DisplayName("con due indirizzi pubblici l'Origin di ognuno dei due vale «da qui», e un terzo no")
     void eitherPublicOriginIsOurs() {
-        StaleVisit two = new StaleVisit(flashMaps, SecurityConfig.publicPages(),
+        StaleVisit two = new StaleVisit(SecurityConfig.publicPages(),
                 "https://www.myono.example, https://www.altro.example/");
         for (String ours : new String[] {"https://www.myono.example", "https://www.altro.example"}) {
             MockHttpServletRequest request = signUp();
@@ -65,9 +61,9 @@ class AStaleVisitAnswersByItsRulesTest {
         assertThat(two.fromElsewhere(foreign)).isTrue();
     }
 
-    /** V2, V6: ogni valore al suo campo (S-087), e il flash dice la sua pagina (E3). */
+    /** V2, V6: ogni valore al suo campo (S-087), e la richiesta va a disegnarsi di nuovo, senza sessione (14/11). */
     @Test
-    @DisplayName("ogni valore tenuto è tagliato al suo campo, e il flash è della registrazione")
+    @DisplayName("ogni valore tenuto è tagliato al suo campo, e la registrazione si ridisegna senza sessione")
     void theKeptValuesAreCutAndAddressed() throws Exception {
         MockHttpServletRequest huge = signUp();
         huge.addHeader("Sec-Fetch-Site", "same-origin");
@@ -76,7 +72,8 @@ class AStaleVisitAnswersByItsRulesTest {
         Answer answer = answer(huge);
         assertThat(answer.kept.get("email")).hasSize(TextLimits.EMAIL);
         assertThat(answer.kept.get("displayName")).hasSize(TextLimits.DISPLAY_NAME);
-        assertThat(answer.flash.getTargetRequestPath()).isEqualTo("/register");
+        assertThat(answer.forwarded).isEqualTo(StaleVisit.SIGN_UP_AGAIN);
+        assertThat(huge.getSession(false)).as("nessuna sessione per tenere i campi").isNull();
     }
 
     /** V3: un 302 l'XHR lo seguirebbe, e la pagina d'accesso finirebbe dentro al suo bersaglio. */
@@ -124,7 +121,7 @@ class AStaleVisitAnswersByItsRulesTest {
     @Test
     @DisplayName("un percorso che comincia con // non diventa un rimando a un altro sito: va all'accesso")
     void aDoubleSlashIsNotFollowed() throws Exception {
-        StaleVisit everythingPublic = new StaleVisit(flashMaps, request -> true, HERE + "/");
+        StaleVisit everythingPublic = new StaleVisit(request -> true, HERE + "/");
         for (String path : new String[] {"//altro-sito.example/register", "/\\altro-sito.example/register"}) {
             MockHttpServletResponse response = new MockHttpServletResponse();
             everythingPublic.answer(dead(new MockHttpServletRequest("GET", path)), response);
@@ -181,10 +178,33 @@ class AStaleVisitAnswersByItsRulesTest {
         MockHttpServletRequest refused = dead(new MockHttpServletRequest("POST", "/register"));
         MockHttpServletResponse cleared = new MockHttpServletResponse();
         stale.answer(refused, cleared);
-        assertThat(cleared.getRedirectedUrl()).isEqualTo("/register?scaduta");
-        assertThat(refused.getSession(false)).as("nessun flash da tenere: nessuna sessione").isNull();
+        assertThat(cleared.getForwardedUrl()).isEqualTo(StaleVisit.SIGN_UP_AGAIN);
+        assertThat(refused.getAttribute(StaleVisit.KEPT)).as("non dice da dove viene: il modulo vuoto").isNull();
+        assertThat(refused.getSession(false)).as("nessuna sessione").isNull();
         assertThat(cleared.getCookie("JSESSIONID")).isNotNull()
                 .extracting(jakarta.servlet.http.Cookie::getMaxAge).isEqualTo(0);
+    }
+
+    /**
+     * Dal 14/11 il gettone sta in un cookie, e una sessione viva può arrivare a questa porta con un modulo senza il
+     * cookie del gettone: per chi ha fatto l'accesso è il 403 di sempre, non «la sessione è scaduta» con la sessione lì.
+     */
+    @Test
+    @DisplayName("chi ha fatto l'accesso, senza il cookie del gettone: il 403, non l'accesso")
+    void aSignedInAthleteGetsTheForbiddenPage() throws Exception {
+        org.springframework.security.core.context.SecurityContextHolder.getContext().setAuthentication(
+                org.springframework.security.authentication.UsernamePasswordAuthenticationToken.authenticated(
+                        "atleta", null, java.util.List.of()));
+        try {
+            MockHttpServletRequest form = new MockHttpServletRequest("POST", "/register");
+            form.addHeader("Sec-Fetch-Site", "same-origin");
+            MockHttpServletResponse response = new MockHttpServletResponse();
+            stale.answer(form, response);
+            assertThat(response.getStatus()).isEqualTo(403);
+            assertThat(response.getForwardedUrl()).isEqualTo("/error/403");
+        } finally {
+            org.springframework.security.core.context.SecurityContextHolder.clearContext();
+        }
     }
 
     /** Una richiesta con il cookie di una sessione che il server non ha più. */
@@ -194,17 +214,14 @@ class AStaleVisitAnswersByItsRulesTest {
         return request;
     }
 
-    private record Answer(FlashMap flash, Map<String, String> kept) {
+    private record Answer(String forwarded, Map<String, String> kept) {
     }
 
     @SuppressWarnings("unchecked")
     private Answer answer(MockHttpServletRequest request) throws Exception {
-        request.setSession(new MockHttpSession());
-        stale.answer(request, new MockHttpServletResponse());
-        List<FlashMap> maps = (List<FlashMap>) request.getSession().getAttribute(
-                SessionFlashMapManager.class.getName() + ".FLASH_MAPS");
-        FlashMap flash = maps == null || maps.isEmpty() ? null : maps.get(0);
-        return new Answer(flash, flash == null ? null : (Map<String, String>) flash.get(StaleVisit.KEPT));
+        MockHttpServletResponse response = new MockHttpServletResponse();
+        stale.answer(request, response);
+        return new Answer(response.getForwardedUrl(), (Map<String, String>) request.getAttribute(StaleVisit.KEPT));
     }
 
     private static MockHttpServletRequest signUp() {

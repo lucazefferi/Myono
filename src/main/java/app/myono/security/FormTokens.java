@@ -1,58 +1,81 @@
 package app.myono.security;
 
+import java.util.function.Predicate;
+
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 
+import org.springframework.security.web.csrf.CookieCsrfTokenRepository;
 import org.springframework.security.web.csrf.CsrfToken;
 import org.springframework.security.web.csrf.CsrfTokenRepository;
-import org.springframework.security.web.csrf.HttpSessionCsrfTokenRepository;
 
 /**
- * Where the CSRF token is kept - in the session, as Spring keeps it - and the only requests that may open a
- * session to keep it.
+ * Dove sta il gettone CSRF - in un cookie, {@link #COOKIE}, non nella sessione - e l'unica richiesta che non ne riceve
+ * uno: un modulo mandato da un altro sito (14/11, «fai come Fedelix»).
  *
- * <p>Spring's repository opens a session for every token it saves, and it saves one whenever a token is asked
- * for and the request has none: the page that draws the layout, and the CSRF check of a request without a cookie,
- * which generates a token only to find that the request does not carry it. Two defects of the scan, giro 10
- * (03/10), both measured on a local instance:
- * <ul>
- *   <li><b>S-238</b>: every {@code POST} without a cookie opened a session for a token nobody would ever send -
- *       5000 of them were 5663 sessions held for half an hour, and the sign-in limiter never saw them, because the
- *       token refuses first. And when the {@code POST} came from another site, the browser of a signed-in athlete
- *       received {@code Set-Cookie: JSESSIONID} for it, and lost its own session ({@code StaleVisit} has the
- *       other half).
- *   <li><b>S-202, reopened</b>: the count per network of 24/09 looked at the {@code GET}s of {@code /login} and
- *       {@code /register}; {@code HEAD} of the same pages, {@code /login/throttled} and the error pages draw the
- *       layout as well, and each opened a session, uncounted.
- * </ul>
+ * <p><b>Prima</b> il gettone stava nella sessione, e una sessione costa memoria finché non scade, mezz'ora dopo. Chi non
+ * era entrato ne apriva una a ogni modulo disegnato, a ogni {@code POST} senza cookie (il deposito di Spring salvava il
+ * gettone generato per scoprire che mancava: S-238), e alla registrazione scaduta che tornava con un flash; un ciclo da
+ * un indirizzo solo riempiva la memoria. Le pezze - un conto per rete delle visite che aprivano una sessione (S-202), un
+ * predicato che diceva chi poteva aprirla - contavano la memoria invece di non spenderla. Ora chi non è entrato non ha
+ * una sessione: il gettone viaggia nel cookie, e il server non tiene niente. E il gettone sopravvive alla sessione: dopo
+ * trenta minuti fermi, con «Mantieni l'accesso», il primo invio di una pagina rimasta aperta passa.
  *
- * <p>So a token is kept in a session that exists, and a new session is opened for one only on the visit
- * {@link LoginThrottleFilter} counts - a {@code GET} of one of the two public forms. Anywhere else the token is
- * still drawn into the page, and simply not kept: none of those pages has a form a stranger can send (the error
- * pages offer a stranger nothing to post; {@code /login/throttled} is reached by the forward of a sign-in that
- * passed the token check, so it has its session). The token stays in the session (decided on 24/09); what
- * changes is only who may open one for it.
+ * <p><b>Il cookie</b> è {@code __Host-} (il browser lo accetta solo {@code Secure}, con {@code Path=/} e senza dominio:
+ * un sottodominio non lo può scrivere), {@code HttpOnly} (lo script legge il gettone dal {@code <meta name="_csrf">}
+ * della pagina, mai dal cookie), {@code SameSite=Lax}, e dura fino alla chiusura del browser. L'intestazione resta
+ * {@code X-CSRF-TOKEN}, quella del deposito di prima: la pagina la scrive nel {@code <meta name="_csrf_header">}, e
+ * htmx e gli script la leggono da lì. Il gettone nella pagina è mascherato come sempre (il gestore XOR di Spring), e
+ * cambia all'accesso con la password, non al rientro del «ricordami» ({@code SecurityConfig.rotateAtSignIn}).
+ *
+ * <p><b>Un modulo da un altro sito non riceve un cookie</b> (S-238, la stessa regola di {@code StaleVisit}): il cookie
+ * {@code SameSite=Lax} dell'atleta non parte con lui, il gettone manca, e il gettone nuovo che Spring genera per il
+ * confronto, scritto nella risposta, prenderebbe il posto del suo - ogni pagina che lei ha aperta direbbe «scaduta» al
+ * primo invio. Il rifiuto lo risponde {@code StaleVisit}, 403 dov'è, senza {@code Set-Cookie}.
  */
 public final class FormTokens implements CsrfTokenRepository {
 
-    private final HttpSessionCsrfTokenRepository session = new HttpSessionCsrfTokenRepository();
+    /** Il nome del cookie, con il prefisso che il browser fa rispettare. */
+    public static final String COOKIE = "__Host-XSRF";
+
+    /** L'intestazione con cui htmx e gli script mandano il gettone: quella di sempre. */
+    public static final String HEADER = "X-CSRF-TOKEN";
+
+    private final CookieCsrfTokenRepository cookie = new CookieCsrfTokenRepository();
+    private final Predicate<HttpServletRequest> fromElsewhere;
+
+    /** @param fromElsewhere whether a request says another site sent it ({@code StaleVisit.fromElsewhere}) */
+    public FormTokens(Predicate<HttpServletRequest> fromElsewhere) {
+        this.fromElsewhere = fromElsewhere;
+        cookie.setCookieName(COOKIE);
+        cookie.setHeaderName(HEADER);
+        // "/" e non il percorso dell'applicazione: un cookie __Host- con un altro Path il browser lo scarta.
+        cookie.setCookiePath("/");
+        cookie.setCookieCustomizer(written -> written.secure(true).httpOnly(true).sameSite("Lax"));
+    }
 
     @Override
     public CsrfToken generateToken(HttpServletRequest request) {
-        return session.generateToken(request);
+        return cookie.generateToken(request);
     }
 
     @Override
     public void saveToken(CsrfToken token, HttpServletRequest request, HttpServletResponse response) {
-        if (token != null && request.getSession(false) == null
-                && !LoginThrottleFilter.isAFirstVisitToAPublicForm(request)) {
+        if (token != null && aWriteFromElsewhere(request)) {
             return;
         }
-        session.saveToken(token, request, response);
+        cookie.saveToken(token, request, response);
     }
 
     @Override
     public CsrfToken loadToken(HttpServletRequest request) {
-        return session.loadToken(request);
+        return cookie.loadToken(request);
+    }
+
+    /** Una richiesta che scrive, mandata da un altro sito: un link da un altro sito è un GET, e quello passa. */
+    private boolean aWriteFromElsewhere(HttpServletRequest request) {
+        String method = request.getMethod();
+        boolean reading = "GET".equals(method) || "HEAD".equals(method);
+        return !reading && fromElsewhere.test(request);
     }
 }
