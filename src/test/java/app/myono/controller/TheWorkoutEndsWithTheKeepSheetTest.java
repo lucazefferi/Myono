@@ -152,15 +152,51 @@ class TheWorkoutEndsWithTheKeepSheetTest {
         when(pages.plans.createFromWorkout(TrackerPages.ATHLETE, "Petto e addome", offer.exercises()))
                 .thenReturn(Optional.of(new TrainingPlanService.FromWorkout(planId, "Petto e addome", lines)));
         when(pages.sessions.finish(TrackerPages.ATHLETE, workout.id())).thenReturn(true);
+        when(pages.sessions.becomesThePlan(TrackerPages.ATHLETE, workout.id(), planId, "Petto e addome", lines))
+                .thenReturn(true);
 
         TrackerPages.Answer answer = pages.finish(workout.id(), "new", "Petto e addome", true);
 
         assertThat(answer.view()).isEqualTo("fragments/workout-tracker :: tracker");
         verify(pages.sessions).becomesThePlan(TrackerPages.ATHLETE, workout.id(), planId, "Petto e addome", lines);
         verify(pages.sessions).finish(TrackerPages.ATHLETE, workout.id());
+        verify(pages.plans, never()).delete(any(), any());
 
         pages.finish(workout.id(), "new", "  ", true);
         verify(pages.plans).createFromWorkout(TrackerPages.ATHLETE, "Panca piana + Crunch", offer.exercises());
+    }
+
+    @Test
+    @DisplayName("un secondo invio di «Salva come scheda» trova la seduta già adottata: la scheda in più se ne va")
+    void aSecondSaveLeavesNoOrphan() {
+        WorkoutSessionView workout = with(libera(UUID.randomUUID()), null);
+        when(pages.sessions.keepOffer(TrackerPages.ATHLETE, workout.id())).thenReturn(Optional.of(offertaLibera(workout)));
+        UUID orphan = UUID.randomUUID();
+        when(pages.plans.createFromWorkout(any(), any(), any()))
+                .thenReturn(Optional.of(new TrainingPlanService.FromWorkout(orphan, "Petto", Map.of())));
+        when(pages.sessions.becomesThePlan(any(), any(), any(), any(), any())).thenReturn(false);
+
+        pages.finish(workout.id(), "new", "Petto", false);
+
+        verify(pages.plans).delete(TrackerPages.ATHLETE, orphan);
+    }
+
+    @Test
+    @DisplayName("una scheda cambiata: «Salva come scheda nuova» la lascia com'era, «Solo per oggi» toglie «Memorizza»")
+    void theOriginalStaysAsItWas() {
+        WorkoutSessionView workout = with(TrackerPages.inCorso(), offertaCambiata());
+        when(pages.plans.createFromWorkout(any(), any(), any())).thenReturn(Optional.of(
+                new TrainingPlanService.FromWorkout(UUID.randomUUID(), "Giorno 1 + Crunch", Map.of())));
+
+        pages.finish(workout.id(), "new", "Giorno 1 + Crunch", true);
+        verify(pages.sessions).finish(TrackerPages.ATHLETE, workout.id(), false);
+        verify(pages.sessions, never()).finish(TrackerPages.ATHLETE, workout.id());
+        verify(pages.sessions, never()).becomesThePlan(any(), any(), any(), any(), any());
+        verify(pages.sessions, never()).onlyForToday(any(), any());
+
+        pages.finish(workout.id(), "today", null, true);
+        verify(pages.sessions).onlyForToday(TrackerPages.ATHLETE, workout.id());
+        verify(pages.sessions).finish(TrackerPages.ATHLETE, workout.id());
     }
 
     @Test

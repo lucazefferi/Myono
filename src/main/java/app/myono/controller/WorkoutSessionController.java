@@ -907,12 +907,14 @@ public class WorkoutSessionController {
      * foglio manda la scelta con htmx, così la pagina che arriva chiede il riepilogo da sé come sempre.
      * <ul>
      * <li>{@code new}: una scheda nuova con gli esercizi di oggi ({@code TrainingPlanService.createFromWorkout}), con il nome
-     * del campo o quello proposto; una seduta libera diventa la prima della scheda ({@code becomesThePlan}). Con tutte le
-     * schede che può avere non si scrive niente e la seduta resta aperta, con la frase.</li>
+     * del campo o quello proposto; una seduta libera diventa la prima della scheda ({@code becomesThePlan}), e una scheda
+     * cambiata resta com'era, senza imparare niente da questa seduta ({@code finish} con la scheda che non impara). Con
+     * tutte le schede che può avere non si scrive niente e la seduta resta aperta, con la frase.</li>
      * <li>{@code update}, solo per una scheda: la scheda prende i cambi di oggi per le due strade che c'erano già -
      * «Memorizza per prossime sedute» per gli esercizi aggiunti, «per sempre nella scheda» per quelli sostituiti
      * ({@code keepChangesInThePlan}) - e «Termina» fa il resto, come sempre.</li>
-     * <li>{@code today}: «Termina» e basta, la scheda resta com'era.</li>
+     * <li>{@code today}: «Termina», e la scheda resta com'era: le spunte «Memorizza» messe sopra le carte si tolgono
+     * ({@code onlyForToday}), i carichi la scheda li impara come sempre.</li>
      * </ul>
      */
     @PostMapping("/sessions/{sessionId}/finish")
@@ -923,6 +925,8 @@ public class WorkoutSessionController {
             Model model, RedirectAttributes redirect, HttpServletResponse response) {
         UUID userId = currentUser.get().id();
         Optional<app.myono.dto.KeepOffer> offer = sessions.keepOffer(userId, sessionId);
+        // La scheda di partenza impara dalla seduta, tranne con «Salva come scheda nuova»: lì resta com'era (14/11).
+        boolean thePlanLearns = true;
         if (offer.isPresent()) {
             KeepChoice choice = KeepChoice.of(keep);
             if (choice == null || choice == KeepChoice.UPDATE && offer.get().free()) {
@@ -938,8 +942,12 @@ public class WorkoutSessionController {
             if (choice == KeepChoice.UPDATE) {
                 keepTheChanges(userId, sessionId);
             }
+            if (choice == KeepChoice.TODAY && !offer.get().free()) {
+                sessions.onlyForToday(userId, sessionId);
+            }
+            thePlanLearns = choice != KeepChoice.NEW || offer.get().free();
         }
-        boolean closed = sessions.finish(userId, sessionId);
+        boolean closed = thePlanLearns ? sessions.finish(userId, sessionId) : sessions.finish(userId, sessionId, false);
         if (htmx != null) {
             model.addAttribute("summaryPending", closed);
             return answer(sessionId, null, null, ANY_STATE, htmx, model, redirect, response);
@@ -985,7 +993,9 @@ public class WorkoutSessionController {
     }
 
     /**
-     * «Salva come scheda»: la scheda nuova con gli esercizi di oggi, e una seduta libera che ne diventa la prima.
+     * «Salva come scheda»: la scheda nuova con gli esercizi di oggi, e una seduta libera che ne diventa la prima. Le due
+     * scritture sono di due servizi; se la seconda non va (la seduta è già della scheda di un invio di prima), la prima si
+     * toglie.
      *
      * @return false quando la scheda non è nata (l'atleta ha già tutte quelle che può avere)
      */
@@ -996,8 +1006,11 @@ public class WorkoutSessionController {
         if (written.isEmpty()) {
             return false;
         }
-        if (offer.free()) {
-            sessions.becomesThePlan(userId, sessionId, written.get().planId(), written.get().name(), written.get().lines());
+        // Un secondo invio dello stesso foglio (senza script, un doppio tocco) trova la seduta già della scheda del primo:
+        // la scheda scritta per niente se ne va, invece di restare una copia orfana in «Le tue schede» (la revisione del 14/11).
+        if (offer.free() && !sessions.becomesThePlan(userId, sessionId, written.get().planId(), written.get().name(),
+                written.get().lines())) {
+            plans.delete(userId, written.get().planId());
         }
         return true;
     }

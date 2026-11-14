@@ -22,6 +22,25 @@ public interface WorkoutSessionRepository extends JpaRepository<WorkoutSession, 
     Optional<WorkoutSession> findByIdAndUserId(UUID id, UUID userId);
 
     /**
+     * Una «Palestra libera» diventa la prima seduta della scheda scritta da lei (14/11, «Salva come scheda»): la scheda e il
+     * suo nome, solo su una seduta di questo atleta, ancora senza scheda e ancora aperta.
+     *
+     * <p>Un {@code UPDATE} suo e non l'entità: {@code plan_id} e {@code plan_name} non si scrivono dal resto della seduta
+     * ({@code updatable = false}), perché ogni altro salvataggio - la nota, la durata, «Quando si è svolto», «Termina», la
+     * spazzata - riscrive la riga com'era quando l'ha letta, e rimetteva la scheda a nullo, o una scheda appena cancellata
+     * (la regola dei due gesti sulla stessa riga, {@code src/main/java/CLAUDE.md}; {@code AFreeGymBecomesItsScheduleIT}).
+     * Le condizioni nella query fanno di un doppio invio una sola adozione.
+     *
+     * @return 1 quando la seduta è diventata della scheda, 0 quando non era libera, aperta o sua
+     */
+    @org.springframework.data.jpa.repository.Modifying(flushAutomatically = true)
+    @Query("""
+            UPDATE WorkoutSession s SET s.planId = :planId, s.planName = :planName
+            WHERE s.id = :id AND s.userId = :userId AND s.planId IS NULL AND s.finishedAt IS NULL""")
+    int adoptPlan(@Param("id") UUID id, @Param("userId") UUID userId, @Param("planId") UUID planId,
+            @Param("planName") String planName);
+
+    /**
      * La seduta dal vivo gia' salvata con questa chiave del telefono (V158): un doppio «Salva», o un secondo invio dopo una
      * rete caduta, la ritrova invece di scriverne un'altra. Sull'indice unico {@code (user_id, client_key)}.
      */

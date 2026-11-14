@@ -1745,8 +1745,10 @@ informativo senza vendor lock-in.
   scheda nuova», «Aggiorna «NOME»», «Solo per oggi»). La scheda nuova è dell'atleta, in «Le tue schede», con gli esercizi di oggi
   e le serie spuntate (o tutte quelle scritte, se non se n'è spuntata nessuna); una palestra libera ne diventa la prima seduta.
   «Aggiorna» passa dalle strade che c'erano: «Memorizza per prossime sedute» per gli aggiunti, «per sempre nella scheda» per i
-  sostituiti. Una scheda non cambiata si chiude come sempre. Il foglio lo apre il server (`/sessions/{id}?fine`), con lo script
-  e senza.
+  sostituiti. Con «Salva come scheda nuova» la scheda di partenza resta com'era e non impara niente dalla seduta (né carichi,
+  né esercizi o serie segnati con «Memorizza»); con «Solo per oggi» le spunte «Memorizza» si tolgono e la scheda impara solo i
+  carichi delle sue voci, come a ogni «Termina». Una scheda non cambiata si chiude come sempre. Il foglio lo apre il server
+  (`/sessions/{id}?fine`), con lo script e senza.
   > **[v4.558] (2026-11-14)** Nuova: fino al 14/11 una scheda cambiata in palestra si teneva solo con «Memorizza» esercizio per
   > esercizio e «per sempre» sopra una sostituzione ripresa, e una copia con un altro nome non c'era (`docs/DECISIONI.md`,
   > 2026-11-14 (6)).

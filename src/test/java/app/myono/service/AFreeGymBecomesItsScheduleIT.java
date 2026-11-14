@@ -20,9 +20,10 @@ import app.myono.dto.KeepOffer;
  * <b>Una «Palestra libera» diventa la sua scheda, su PostgreSQL</b> (14/11). Le prove con i finti dicono cosa fanno i
  * servizi; questa dice che il database lo tiene: la seduta nasce senza scheda ({@code plan_id} nullo, che la colonna
  * ammetteva già), «Salva come scheda» scrive una scheda dell'atleta con le serie di oggi, la seduta ne prende l'id e il
- * nome - due colonne che fino al 14/11 Hibernate non scriveva mai dopo la nascita ({@code updatable = false}), e una
- * mappatura che restasse così renderebbe l'adozione un cambiamento che non arriva al database, senza un errore - e
- * «Termina» chiude la palestra in programma oggi, per giorno e disciplina come ogni allenamento di palestra.
+ * nome con un {@code UPDATE} suo ({@code WorkoutSessionRepository.adoptPlan}: le due colonne restano
+ * {@code updatable = false}), e «Termina» chiude la palestra in programma oggi, per giorno e disciplina come ogni
+ * allenamento di palestra. E l'adozione non la toglie un altro gesto sulla stessa riga: una nota salvata nello stesso
+ * istante riscriveva la seduta com'era quando l'aveva letta, scheda nulla compresa (la revisione del 14/11).
  */
 @SpringBootTest
 @RequiresDocker
@@ -31,6 +32,50 @@ class AFreeGymBecomesItsScheduleIT extends DatabaseIntegrationTestBase {
     @Autowired private JdbcTemplate jdbc;
     @Autowired private TrainingPlanService plans;
     @Autowired private WorkoutSessionService workouts;
+    @Autowired private org.springframework.transaction.support.TransactionTemplate transactions;
+    @Autowired private app.myono.repository.WorkoutSessionRepository sessions;
+
+    @Test
+    @DisplayName("una nota salvata mentre la seduta diventa la scheda non le toglie la scheda")
+    void aNoteDoesNotUndoTheAdoption() throws Exception {
+        UUID athlete = app.myono.ItUsers.insert(jdbc, "free-gym-note");
+        UUID session = workouts.startFree(athlete, "Palestra libera").sessionId();
+        UUID plan = plans.createFromWorkout(athlete, "Petto", List.of()).orElseThrow().planId();
+
+        java.util.concurrent.CountDownLatch noteRead = new java.util.concurrent.CountDownLatch(1);
+        java.util.concurrent.CountDownLatch adopted = new java.util.concurrent.CountDownLatch(1);
+        java.util.concurrent.ExecutorService note = java.util.concurrent.Executors.newSingleThreadExecutor();
+        try {
+            java.util.concurrent.Future<?> saving = note.submit(() -> transactions.executeWithoutResult(status -> {
+                sessions.findByIdAndUserId(session, athlete).orElseThrow().updateNotes("pesante");
+                noteRead.countDown();
+                await(adopted);
+            }));
+            await(noteRead);
+            assertThat(workouts.becomesThePlan(athlete, session, plan, "Petto", Map.of())).isTrue();
+            adopted.countDown();
+            saving.get(10, java.util.concurrent.TimeUnit.SECONDS);
+        } finally {
+            note.shutdownNow();
+        }
+
+        Map<String, Object> row = jdbc.queryForMap("SELECT plan_id, plan_name, notes FROM workout_sessions WHERE id = ?",
+                session);
+        assertThat(row.get("plan_id")).as("la scheda").isEqualTo(plan);
+        assertThat(row.get("plan_name")).isEqualTo("Petto");
+        assertThat(row.get("notes")).as("e la nota").isEqualTo("pesante");
+        assertThat(workouts.becomesThePlan(athlete, session, plan, "Petto", Map.of()))
+                .as("un secondo invio non adotta di nuovo").isFalse();
+    }
+
+    private static void await(java.util.concurrent.CountDownLatch latch) {
+        try {
+            assertThat(latch.await(10, java.util.concurrent.TimeUnit.SECONDS)).isTrue();
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+            throw new IllegalStateException(e);
+        }
+    }
 
     @Test
     @DisplayName("la seduta libera: la scheda nuova con le serie fatte, la seduta sua, e la palestra di oggi chiusa")
