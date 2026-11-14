@@ -405,11 +405,20 @@ test('the security checks of the CI cannot be switched off quietly', () => {
     ...steps(job(/name: Gitleaks/)),
   ];
   assert.ok(guarded.length >= 6, 'i passi di Trivy, Dependency-Check e Gitleaks');
+  // Il Dependency-Check di una PR gira solo quando cambiano le librerie (copia della CI di Fedelix, DECISIONI 2026-11-13):
+  // l'unico if ammesso è quello, e il passo che lo decide non si salta, vede il pom e fallisce se il confronto fallisce.
+  const onlyWhenLibrariesChange = "if: steps.need.outputs.run == 'true'";
   for (const step of guarded) {
-    assert.doesNotMatch(step, /continue-on-error|^\s*if:|\|\| *true/m, step.split('\n')[0]);
+    const unguarded = step.split('\n').filter(line => line.trim() !== onlyWhenLibrariesChange).join('\n');
+    assert.doesNotMatch(unguarded, /continue-on-error|^\s*if:|\|\| *true/m, step.split('\n')[0]);
   }
+  const gate = steps(job(/name: Dependency-Check/)).find(step => /id: need/.test(step));
+  assert.ok(gate, 'il passo che decide se serve il controllo');
+  assert.match(gate, /\^\(pom\\\.xml\|/, 'una PR che cambia il pom fa il controllo');
+  assert.ok(steps(job(/name: Dependency-Check/)).some(step => step.includes(onlyWhenLibrariesChange)
+      && /name: Dependency-Check\n/.test(step + '\n')), 'il controllo vero è dietro il passo che decide');
   for (const text of [job(/name: Dependency-Check/), job(/name: Gitleaks/)]) {
-    assert.doesNotMatch(text, /^\s*if:|continue-on-error/m, 'il lavoro intero non si salta');
+    assert.doesNotMatch(text, /^    if:|continue-on-error/m, 'il lavoro intero non si salta');
   }
 
   for (const step of guarded.filter(step => /Trivy \(/.test(step))) {

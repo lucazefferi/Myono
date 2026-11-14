@@ -48427,6 +48427,13 @@ Dependency-Check cambiato (controllo e database aggiornato), htmx cambiato (cont
 **Non provato qui**: i workflow non girano finché il conto di GitHub Actions non è sistemato, e il giro notturno parte da
 solo solo da quando il file è su `main`. Sono letti come YAML validi; la prima corsa vera si guarda.
 
+> **[14/11]** E una prova l'aveva già vista rossa: `the security checks of the CI cannot be switched off quietly`
+> (`mobile/tests`) vietava ogni `if:` sui passi del Dependency-Check, e il controllo solo quando cambia il pom è proprio
+> un `if:`. `main` è rimasto rosso un giorno senza che nessuno lo vedesse, perché quella prova la lancia solo la CI che
+> non parte. Ora la prova ammette un `if:` solo, quello del passo che decide, e chiede che il passo veda il pom, che il
+> controllo vero stia dietro di lui e che il lavoro intero non si salti; vista rossa su un altro `if:`, sul pom tolto
+> dal confronto e su un lavoro saltato. Finché la CI non parte, prima di un'unione si lancia anche `npm test` in `mobile/`.
+
 ## 2026-11-13 (22) — Il giorno di un test il modello vede il test, come la Home; e un test aperto dal calendario del mese torna al calendario
 
 Luca, 13/11, con quattro catture. Sul riquadro «Myono dice» della Home: *«Non trasformare il test e il lungo di domani in un
