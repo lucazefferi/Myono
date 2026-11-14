@@ -28,7 +28,7 @@ class AShortRunIsNotARecordIT extends DatabaseIntegrationTestBase {
         jdbc.update("""
                 INSERT INTO activities (id, user_id, source, external_id, start_time, sport_type,
                                         duration_s, distance_m)
-                VALUES (?, ?, 'STRAVA', ?, now(), 'RUNNING', ?, ?)
+                VALUES (?, ?, 'WATCH', ?, now(), 'RUNNING', ?, ?)
                 """, UUID.randomUUID(), athlete, UUID.randomUUID().toString(), seconds, metres);
     }
 

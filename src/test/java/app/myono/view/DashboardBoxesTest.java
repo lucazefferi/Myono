@@ -313,8 +313,8 @@ class DashboardBoxesTest {
     /**
      * The notes card sits low, and below it there is one line rather than a card.
      *
-     * <p>The Strava card used to close the page: a whole screen of last-sync, "sync now",
-     * "disconnect" and "configure in Strava". Connecting an account is a setup task done once, so
+     * <p>An outside service's card used to close the page: a whole screen of last-sync, "sync now",
+     * "disconnect" and "configure on their site". Connecting an account is a setup task done once, so
      * what is left here is a single line saying whether it is on, and /connections holds the rest.
      */
     @Test
@@ -325,9 +325,6 @@ class DashboardBoxesTest {
         assertThat(page.indexOf("memory-card"))
                 .isGreaterThan(page.indexOf("week-strip :: plans"))
                 .isLessThan(page.indexOf("class=\"sync-line\""));
-        assertThat(page)
-                .as("and the card itself is gone from the home for good")
-                .doesNotContain("strava-card :: stravaCard");
     }
 
     /**

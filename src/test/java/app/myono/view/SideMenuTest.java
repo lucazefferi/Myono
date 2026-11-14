@@ -225,7 +225,7 @@ class SideMenuTest {
     /**
      * Every destination in the menu is a page that exists.
      *
-     * <p>In-page anchors count as their page: {@code /dashboard#strava-card} is a link to the
+     * <p>In-page anchors count as their page: {@code /dashboard#date-segnate} is a link to the
      * dashboard, and whether that fragment is on it is the dashboard template's business.
      */
     @Test

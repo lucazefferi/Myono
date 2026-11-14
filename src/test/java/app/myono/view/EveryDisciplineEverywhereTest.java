@@ -32,7 +32,7 @@ class EveryDisciplineEverywhereTest {
         }
         assertThat(SportType.TRAINING.closes()).containsExactly(SportType.TRAINING);
         assertThat(SportType.SWIMMING.closes()).containsExactly(SportType.SWIMMING);
-        assertThat(SportType.normalize("Crossfit")).as("Strava").isEqualTo(SportType.CROSSFIT);
+        assertThat(SportType.normalize("Crossfit")).as("il nome di una fonte esterna").isEqualTo(SportType.CROSSFIT);
     }
 
     @Test

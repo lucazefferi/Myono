@@ -39,7 +39,7 @@ class AmIImprovingCountsEveryWorkoutIT extends DatabaseIntegrationTestBase {
         jdbc.update("""
                 INSERT INTO activities (id, user_id, source, external_id, start_time, sport_type,
                                         duration_s, distance_m, avg_pace_s_km)
-                VALUES (?, ?, 'STRAVA', ?, ?, ?, ?, ?, ?)
+                VALUES (?, ?, 'WATCH', ?, ?, ?, ?, ?, ?)
                 """, UUID.randomUUID(), athlete, UUID.randomUUID().toString(), Timestamp.from(when),
                 sport, metres / 1000 * secondsPerKm, metres, secondsPerKm);
     }

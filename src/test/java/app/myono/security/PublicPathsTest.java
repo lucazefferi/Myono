@@ -56,8 +56,8 @@ class PublicPathsTest {
      * doing its job. Both are things a browser has to be able to read before there is anyone to
      * authenticate, and neither says anything about an athlete.
      *
-     * <p>Until 19/10 there were three more: the Strava webhook, and the two files Android and iOS read to let
-     * the installed app open the Strava authorization's return. They went with Strava (DECISIONI 2026-10-19 (9)).
+     * <p>Until 19/10 there were three more: an outside provider's webhook, and the two files Android and iOS read
+     * to let the installed app open that provider's authorization return. They went with it (DECISIONI 2026-10-19 (9)).
      *
      * <p>And the deploy's healthcheck (S-004): Railway calls it without credentials to decide whether a
      * new deploy may take traffic. Since 12/11 it is Actuator's {@code /actuator/health/readiness}, in

@@ -27,8 +27,8 @@ import app.myono.model.Activity;
  * accorgersene — e {@code UnusedMessageKeyTest}, che guarda l'altra direzione, nemmeno.
  *
  * <p>Quindi le sorgenti se le fa dire dal codice, non da un elenco scritto qui: le costanti di
- * {@link Activity}, i due provider del telefono presi dal <i>pattern</i> che li valida sul DTO, e
- * quella di Strava. Aggiungere un provider senza la sua riga manda rossa questa prova invece di
+ * {@link Activity} e i due provider del telefono presi dal <i>pattern</i> che li valida sul DTO.
+ * Aggiungere un provider senza la sua riga manda rossa questa prova invece di
  * mandare a schermo un punto interrogativo.
  */
 class EverySourceHasANameTest {
@@ -62,10 +62,6 @@ class EverySourceHasANameTest {
         assertThat(pattern).as("il provider e' validato contro un elenco chiuso").isNotNull();
         sources.addAll(List.of(pattern.regexp().split("\\|")));
 
-        // E Strava, uscito il 19/10 (DECISIONI 2026-10-19 (9)): gli allenamenti importati prima restano, con
-        // la loro targhetta.
-        sources.add("STRAVA");
-
         return sources;
     }
 
@@ -75,7 +71,7 @@ class EverySourceHasANameTest {
         List<String> sources = everySource();
         assertThat(sources)
                 .as("le sorgenti trovate")
-                .contains("STRAVA", "HEALTH_CONNECT", "HEALTHKIT", "FIT_UPLOAD");
+                .contains("HEALTH_CONNECT", "HEALTHKIT", "FIT_UPLOAD");
 
         for (Path bundle : BUNDLES) {
             String testo = Files.readString(bundle, StandardCharsets.UTF_8);

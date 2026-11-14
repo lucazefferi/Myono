@@ -54,7 +54,7 @@ class ARaceIsARecentActivityTest {
     private static LastSessionCard run(String start) {
         return new LastSessionCard(new ActivitySummary(UUID.randomUUID(), Instant.parse(start),
                 SportType.RUNNING.id(), null, 1739, 6010.0, 289.3, 158, 171, 62.0, 89, 400, 540,
-                "STRAVA", null, null, null, null), 4, WorkoutRating.none(), null);
+                "FIT_UPLOAD", null, null, null, null), 4, WorkoutRating.none(), null);
     }
 
     /** The race block alone: from its opening tag to the next block or the end of the card. */
@@ -150,7 +150,7 @@ class ARaceIsARecentActivityTest {
                 .contains("href=\"/programma?risultato=" + event.id() + "#gare\"")
                 .doesNotContain("session-delete");
         assertThat(text(race))
-                .contains("Mezza di Verona 09:30 Gara Strava")
+                .contains("Mezza di Verona 09:30 Gara File .FIT")
                 .contains("Distanza 6,0 km")
                 .contains("Tempo 28:59")
                 .contains("Passo medio 4:49/km")

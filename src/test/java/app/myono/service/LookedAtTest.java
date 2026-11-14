@@ -43,7 +43,7 @@ class LookedAtTest {
     private static ActivitySummary runOn(LocalDate day) {
         return new ActivitySummary(UUID.randomUUID(), LocalDateTime.of(day, java.time.LocalTime.of(19, 0))
                 .atZone(ROME).toInstant(), "RUNNING", null, 1800, 5000.0, 360.0, null, null, null, null, null,
-                null, "STRAVA", null, null, null, null);
+                null, "WATCH", null, null, null, null);
     }
 
     /** Le ultime cinque, dalla più nuova come le dà la home. */
@@ -136,8 +136,8 @@ class LookedAtTest {
 
     /**
      * Senza allenamenti «non ho dati sui tuoi allenamenti» è vero, e la risposta resta quella del modello. Luca, 05/10,
-     * dopo «Cosa sai di me» con un profilo pieno e nessun allenamento: il server aveva buttato la risposta e scritto
-     * «collega Strava o carica un file .FIT» - *«doveva rispondere con i dati che sapeva, ovvero profilo»*.
+     * dopo «Cosa sai di me» con un profilo pieno e nessun allenamento: il server aveva buttato la risposta e chiesto
+     * di collegare un'app o caricare un file .FIT - *«doveva rispondere con i dati che sapeva, ovvero profilo»*.
      */
     @Test
     @DisplayName("senza allenamenti non c'è niente da chiedere: la risposta del modello resta")

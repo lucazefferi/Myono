@@ -58,16 +58,16 @@ class ActivityServiceSourcesTest {
 
     /**
      * A source's workouts go a thousand at a time: each id is a bind parameter, a statement takes at
-     * most 65,535, and Strava has no ceiling on a history (giro 6).
+     * most 65,535, and an outside source has no ceiling on a history (giro 6).
      */
     @Test
     @DisplayName("a long history is removed in slices a statement can carry")
     void aLongHistoryGoesInSlices() {
         List<UUID> history = java.util.stream.Stream.generate(UUID::randomUUID).limit(2_500).toList();
-        when(sources.deleteProvider(USER, "STRAVA")).thenReturn(history);
+        when(sources.deleteProvider(USER, "WATCH")).thenReturn(history);
         when(sources.unobserved(USER, history)).thenReturn(history);
 
-        assertThat(service.deleteAllFromSource(USER, "STRAVA")).isEqualTo(2_500);
+        assertThat(service.deleteAllFromSource(USER, "WATCH")).isEqualTo(2_500);
 
         @SuppressWarnings("unchecked")
         org.mockito.ArgumentCaptor<java.util.Collection<UUID>> slices =
@@ -102,7 +102,7 @@ class ActivityServiceSourcesTest {
     }
 
     /**
-     * I lap hanno la loro fonte (V121): togliere il telefono, o un'attività di Strava, toglie i lap
+     * I lap hanno la loro fonte (V121): togliere il telefono, o un'attività dell'orologio, toglie i lap
      * che quella fonte ha portato anche da un allenamento che resta.
      */
     @Test
@@ -113,16 +113,16 @@ class ActivityServiceSourcesTest {
         service.deleteAllFromSource(USER, "HEALTH_CONNECT");
         verify(laps).deleteFrom(USER, "HEALTH_CONNECT");
 
-        when(sources.deleteOne(USER, "STRAVA", "991")).thenReturn(Optional.of(ACTIVITY));
-        service.deleteFromSource(USER, "STRAVA", "991");
-        verify(laps).deleteFrom(USER, ACTIVITY, "STRAVA");
+        when(sources.deleteOne(USER, "WATCH", "991")).thenReturn(Optional.of(ACTIVITY));
+        service.deleteFromSource(USER, "WATCH", "991");
+        verify(laps).deleteFrom(USER, ACTIVITY, "WATCH");
     }
 
     @Test
     @DisplayName("a repeated provider id returns the same activity without another merge")
     void providerIdIsIdempotentAcrossCanonicalSources() {
-        NewActivity input = workout("STRAVA", "991", 8_000.0);
-        when(sources.findActivityId(USER, "STRAVA", "991")).thenReturn(Optional.of(ACTIVITY));
+        NewActivity input = workout("WATCH", "991", 8_000.0);
+        when(sources.findActivityId(USER, "WATCH", "991")).thenReturn(Optional.of(ACTIVITY));
 
         var result = service.createWithResult(USER, input, null);
         assertThat(result.activityId()).isEqualTo(ACTIVITY);
@@ -150,14 +150,14 @@ class ActivityServiceSourcesTest {
     @Test
     @DisplayName("removing one provider rebuilds rather than deleting a shared workout")
     void removingOneProviderKeepsTheOthers() {
-        Activity canonical = canonical("STRAVA", "991");
+        Activity canonical = canonical("WATCH", "991");
         NewActivity healthKit = workout("HEALTHKIT", "apple-1", 8_050.0);
         StoredSource remaining = new StoredSource(healthKit, null);
-        when(sources.deleteOne(USER, "STRAVA", "991")).thenReturn(Optional.of(ACTIVITY));
+        when(sources.deleteOne(USER, "WATCH", "991")).thenReturn(Optional.of(ACTIVITY));
         when(activities.findByIdAndUserId(ACTIVITY, USER)).thenReturn(Optional.of(canonical));
         when(sources.findForActivity(USER, ACTIVITY)).thenReturn(List.of(remaining));
 
-        assertThat(service.deleteFromSource(USER, "STRAVA", "991")).isTrue();
+        assertThat(service.deleteFromSource(USER, "WATCH", "991")).isTrue();
 
         assertThat(canonical.getSource()).isEqualTo("HEALTHKIT");
         assertThat(canonical.getExternalId()).isEqualTo("apple-1");
@@ -169,7 +169,7 @@ class ActivityServiceSourcesTest {
 
     /**
      * <b>Un nome vuoto, o di soli spazi, diventa null</b> (verifica del server, B2): la sorgente rimasta
-     * portava il suo titolo così com'era scritto - Strava permette un nome vuoto - e la pagina
+     * portava il suo titolo così com'era scritto - una fonte esterna può mandare un nome vuoto - e la pagina
      * dell'attività, che ripiega sulla disciplina solo per un titolo null, aveva un titolo vuoto. Il vuoto
      * diventa null dove ogni titolo di un'attività passa, {@code cleanTitle}, come per un import.
      */
@@ -177,45 +177,45 @@ class ActivityServiceSourcesTest {
     @DisplayName("a blank title of the remaining provider becomes no title, not an empty one")
     void aBlankTitleBecomesNull() {
         for (String blank : new String[] {"", "   ", "\t\n"}) {
-            Activity canonical = canonical("STRAVA", "991");
+            Activity canonical = canonical("WATCH", "991");
             canonical.setTitle("Corsa facile");
-            when(sources.deleteOne(USER, "STRAVA", "991")).thenReturn(Optional.of(ACTIVITY));
+            when(sources.deleteOne(USER, "WATCH", "991")).thenReturn(Optional.of(ACTIVITY));
             when(activities.findByIdAndUserId(ACTIVITY, USER)).thenReturn(Optional.of(canonical));
             when(sources.findForActivity(USER, ACTIVITY))
                     .thenReturn(List.of(new StoredSource(workout("HEALTHKIT", "apple-1", 8_050.0), blank)));
 
-            service.deleteFromSource(USER, "STRAVA", "991");
+            service.deleteFromSource(USER, "WATCH", "991");
 
             assertThat(canonical.getTitle()).as("«%s»", blank).isNull();
         }
-        Activity named = canonical("STRAVA", "991");
+        Activity named = canonical("WATCH", "991");
         when(activities.findByIdAndUserId(ACTIVITY, USER)).thenReturn(Optional.of(named));
         when(sources.findForActivity(USER, ACTIVITY))
                 .thenReturn(List.of(new StoredSource(workout("HEALTHKIT", "apple-1", 8_050.0), "  Lungo  ")));
-        service.deleteFromSource(USER, "STRAVA", "991");
+        service.deleteFromSource(USER, "WATCH", "991");
         assertThat(named.getTitle()).as("un nome vero resta, pulito").isEqualTo("Lungo");
     }
 
     /**
      * La ricostruzione segue la stessa regola della fusione (10/10): una scheda Hyrox che resta tiene il suo sport, il suo
      * nome e i suoi metri anche quando l'identità passa al telefono, che aveva registrato l'orologio come palestra. Prima
-     * togliere Strava ridava all'Hyrox lo sport del telefono.
+     * togliere l'orologio ridava all'Hyrox lo sport del telefono.
      */
     @Test
     @DisplayName("togliere una fonte da un Hyrox unito all'orologio lascia lo sport e il nome della scheda")
     void aRebuiltHyroxKeepsTheSchedasSport() {
-        Activity canonical = canonical("STRAVA", "991");
+        Activity canonical = canonical("WATCH", "991");
         canonical.setSportType(SportType.HYROX.id());
         NewActivity phone = new NewActivity(START, SportType.STRENGTH.id(), 4_500, 4_500, 9_400.0,
                 152, 181, null, null, null, null, null, 760, 130.0, "android-1", "HEALTH_CONNECT");
         NewActivity scheda = new NewActivity(START.plusSeconds(600), SportType.HYROX.id(), 3_600, 3_600, 8_000.0,
                 null, null, 450.0, null, null, null, null, 520, 95.0, "session-1", Activity.SOURCE_IN_APP);
-        when(sources.deleteOne(USER, "STRAVA", "991")).thenReturn(Optional.of(ACTIVITY));
+        when(sources.deleteOne(USER, "WATCH", "991")).thenReturn(Optional.of(ACTIVITY));
         when(activities.findByIdAndUserId(ACTIVITY, USER)).thenReturn(Optional.of(canonical));
         when(sources.findForActivity(USER, ACTIVITY))
                 .thenReturn(List.of(new StoredSource(phone, "Forza"), new StoredSource(scheda, "Hyrox simulazione")));
 
-        service.deleteFromSource(USER, "STRAVA", "991");
+        service.deleteFromSource(USER, "WATCH", "991");
 
         assertThat(canonical.getSource()).as("l'identità passa al telefono").isEqualTo("HEALTH_CONNECT");
         assertThat(canonical.getSportType()).isEqualTo(SportType.HYROX.id());
@@ -312,7 +312,7 @@ class ActivityServiceSourcesTest {
     @DisplayName("moving a secondary source does not rewrite the canonical provider timestamp")
     void movingASecondarySourceOnlyUpdatesItsObservation() {
         Instant moved = START.minusSeconds(86_400);
-        Activity canonical = canonical("STRAVA", "991");
+        Activity canonical = canonical("WATCH", "991");
         when(sources.findActivityId(USER, "IN_APP", "session-1"))
                 .thenReturn(Optional.of(ACTIVITY));
         when(sources.updateStartTime(USER, "IN_APP", "session-1", moved)).thenReturn(true);

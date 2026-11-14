@@ -226,14 +226,14 @@ class ABlockWorkoutAndTheWatchAreOneWorkoutIT extends DatabaseIntegrationTestBas
     }
 
     @Test
-    @DisplayName("Strava: i giri arrivano dopo l'allenamento, e l'evento dei giri riempie la seduta")
+    @DisplayName("dall'orologio: i giri arrivano dopo l'allenamento, e l'evento dei giri riempie la seduta")
     void theLapsFillWhenTheyArriveLate() {
         Instant start = Instant.now().minus(50, ChronoUnit.MINUTES).truncatedTo(ChronoUnit.SECONDS);
         UUID session = twoWrittenAndFinish(start);
-        NewActivity strava = new NewActivity(start.plus(2, ChronoUnit.MINUTES), "RUNNING", 2900, 2850, 9500.0, 150,
-                180, 300.0, null, null, 168, 40.0, 700, 80.0, "123456", "STRAVA");
+        NewActivity fromTheWatch = new NewActivity(start.plus(2, ChronoUnit.MINUTES), "RUNNING", 2900, 2850, 9500.0, 150,
+                180, 300.0, null, null, 168, 40.0, 700, 80.0, "123456", "WATCH");
         UUID id = transactions.execute(status -> {
-            UUID created = activities.createWithResult(athlete, strava, "Ripetute").activityId();
+            UUID created = activities.createWithResult(athlete, fromTheWatch, "Ripetute").activityId();
             events.publishEvent(new ActivityImportedEvent(athlete, created));
             return created;
         });
@@ -241,7 +241,7 @@ class ABlockWorkoutAndTheWatchAreOneWorkoutIT extends DatabaseIntegrationTestBas
                 .as("senza giri, niente").isNull();
 
         transactions.executeWithoutResult(status -> {
-            laps.writeIfNone(athlete, id, "STRAVA", lapByLap());
+            laps.writeIfNone(athlete, id, "WATCH", lapByLap());
             events.publishEvent(new app.myono.event.ActivityLapsWritten(athlete, id));
         });
         theLapsFilledTheRest(session);

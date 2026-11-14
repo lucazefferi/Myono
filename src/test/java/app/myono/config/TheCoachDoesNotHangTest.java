@@ -15,7 +15,7 @@ import org.springframework.test.util.ReflectionTestUtils;
 /**
  * Il client con cui si chiama il modello ha un timeout, e prima non ce l'aveva.
  *
- * <p>Audit di sicurezza di settembre 2026, A-4. Il client di Strava aveva connect e read timeout
+ * <p>Audit di sicurezza di settembre 2026, A-4. Il client di una fonte esterna aveva connect e read timeout
  * espliciti fin dall'inizio; quello di OpenAI lo costruiva Spring AI sul {@code RestClient.Builder}
  * di Boot, che non ne imposta nessuno. Una connessione accettata e mai risposta bloccava
  * {@code call()} per sempre, il {@code finally} che rilascia il permesso non arrivava mai, e venti

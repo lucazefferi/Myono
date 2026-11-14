@@ -44,7 +44,7 @@ class RunningFormTrendTest {
     /**
      * The doubling, which is the whole reason this went wrong in the first place.
      *
-     * <p>Strava and a Garmin FIT session record cadence per leg: 86 stored is 172 run. Handing 86 to a
+     * <p>A Garmin FIT session, like other sources, records cadence per leg: 86 stored is 172 run. Handing 86 to a
      * coach that knows 170–180 is the target produces confident, precise, exactly wrong advice.
      */
     @Test

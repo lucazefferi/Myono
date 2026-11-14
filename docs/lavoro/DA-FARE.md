@@ -4417,38 +4417,6 @@ il lavoro su `main` che tiene la copia del database NVD l'ha chiesto Luca la ser
 Dependency-Check nelle PR parte solo se cambia il pom; la guida è `docs/ci.md` (il promemoria di rileggere quella di
 Fedelix è chiuso: è stata copiata).
 
-## 93. Il secondo rilascio della cancellazione di Strava: togliere la pulizia e la targhetta — *da fare dopo il deploy (13/11)*
-
-**Cos'è.** Il 13/11 Luca ha deciso di cancellare gli allenamenti importati da Strava (*«Cancelliamoli»*), e di non lasciare
-niente del servizio fuori dalle decisioni (DECISIONI 2026-11-13 (27)). Il primo rilascio li cancella all'avvio
-(`StravaHistorySweep`). Questo è il secondo, come per la V167 del 19/10: si fa solo dopo aver letto nel registro di Railway
-la riga `Strava history sweep: … removed, 0 failed` del primo avvio, e poi `nothing left`.
-
-**Cosa c'è da fare.**
-- togliere `StravaHistorySweep`, `ActivitySourceRepository.athletesWith` e `TheStravaHistoryLeavesIT`;
-- togliere la chiave `source.strava` dalle due lingue, e `STRAVA` da `EverySourceHasANameTest`;
-- riscrivere con le fonti di oggi le prove che usano `STRAVA` come fonte di comodo (circa 40 file: `DuplicateWorkoutMergeTest`,
-  `ActivityServiceSourcesTest`, `DailyEnergyServiceTest` e le altre), e i loro commenti;
-- `OPERAZIONI.md` §9 e la voce delle decisioni, che dicono che la classe è di passaggio.
-
-**Se il registro dice `failed`.** Un atleta non è stato pulito: la pulizia riprova a ogni avvio, e la riga dice chi.
-Si guarda la causa prima di togliere la classe.
-
-**Se non si fa.** Una classe che gira a ogni avvio senza trovare niente, e una chiave che nessuna pagina usa più: codice morto.
-
-## 94. Il secondo rilascio della colonna di «l'ha scritta Myono»: togliere quella di prima — *da fare dopo il deploy (14/11)*
-
-**Cos'è.** Il 14/11 Luca ha chiesto che nel database non resti il nome di prima (*«né colonne, né tabelle»*). La colonna
-che dice chi ha scritto una scheda (`training_plans`, `macro_cycle_cards`) si rinomina in due rilasci, come la regola delle
-migrazioni chiede: V229 apre `myono_wrote`, e un trigger la tiene in pari con quella di prima finché l'istanza di prima
-serve le pagine (DECISIONI 2026-11-14 (2)). Questo è il secondo.
-
-**Cosa c'è da fare**, dopo il deploy `SUCCESS` del primo: una migrazione che toglie i due trigger, la funzione
-`keep_who_wrote_in_step` e la colonna di prima dalle due tabelle (V229 dice quali sono); `WhoWroteACardStaysInStepIT` se ne
-va con loro, e la migrazione nuova ha la sua prova.
-
-**Se non si fa.** Una colonna che nessuno legge, tenuta in pari a ogni scrittura di una scheda, con il nome di prima.
-
 ## 13. Promemoria — tutto quello che resta, in una tabella
 
 **Questa sezione sta in fondo e ci resta.** È la prima cosa da leggere aprendo il file e l'ultima
@@ -4505,8 +4473,6 @@ ragione va in `docs/DECISIONI.md`. Il dettaglio di ogni sessione è nella §6, s
 | **§88** | La frase del mattino | le cinquanta frasi di `FRASI-DEL-MATTINO.md`, una al giorno, nella notifica (dopo la §75) o sulla Home; le «estratto» da controllare sulla fonte, la 43 a Davide | Luca: dove e come gira | in lista (09/11) |
 | **§89** | Il bundle id a Myono | app nuova su App Store Connect e Google Play, profilo di firma nuovo, segreti `HYBRX_*` ricreati con il nome nuovo | Luca | per Luca |
 | **§91** | La CI come in Fedelix, il resto | la protezione di `main` su GitHub (GitHub Pro); il ramo `develop` con l'ambiente di test | il conto di GitHub Actions; GitHub Pro | controlli e SpotBugs bloccante fatti (13/11), il resto in lista |
-| **§93** | La cancellazione di Strava, il secondo rilascio | togliere la pulizia, la chiave `source.strava`, le prove con `STRAVA` | il primo rilascio in produzione, e la riga del registro | da fare dopo il deploy (13/11) |
-| **§94** | La colonna di «l'ha scritta Myono», il secondo rilascio | togliere il trigger e la colonna di prima | il primo rilascio in produzione | da fare dopo il deploy
 | ~~**§50**~~ | Niente grassetto fuori dai titoli | fatta: i titoli a 500, tutto il resto a 400 (`NothingIsBoldButTitlesTest`) | — | fatta il 31/10 |
 | **§51** | Alleggerire il codice senza cambiare quello che fa | il CSS diviso e potato, le quattro classi più grandi spezzate, l'archivio delle decisioni | nessuno | deciso il 31/10, in lista |
 | **§52** | Rifinitura motore Ada | il banco delle settimane di Davide, gli errori dell'uso dentro il banco, il motore dove sbaglia, il criterio di uscita | Luca per gli errori e il criterio; Davide per le settimane | deciso il 31/10, in lista: condizione per l'uscita |

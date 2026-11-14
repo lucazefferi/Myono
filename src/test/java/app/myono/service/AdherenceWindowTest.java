@@ -40,7 +40,7 @@ import app.myono.service.PlannedSessionService.Adherence;
  *
  * <p>The second is counting a session nobody ticked. Nothing in this application is marked off by
  * hand — a workout on the day, in the discipline, closes the session — so a Sunday run that arrived
- * from Strava without the status column being flipped is still a Sunday run.
+ * from a watch without the status column being flipped is still a Sunday run.
  */
 class AdherenceWindowTest {
 

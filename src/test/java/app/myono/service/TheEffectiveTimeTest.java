@@ -69,7 +69,7 @@ class TheEffectiveTimeTest {
                 mock(app.myono.repository.ActivityLapRepository.class));
 
         run = new Activity(UUID.randomUUID(), ATHLETE, Instant.parse("2026-09-25T06:00:00Z"), "RUNNING");
-        run.setSource("STRAVA");
+        run.setSource("WATCH");
         run.setExternalId("123");
         run.setDistanceMeters(new BigDecimal("6000.0"));
         run.setDurationSeconds(ELAPSED);
@@ -118,7 +118,7 @@ class TheEffectiveTimeTest {
         service.setEffectiveTime(ATHLETE, run.getId(), 1500);
         when(sources.findForActivity(ATHLETE, run.getId())).thenReturn(List.of(new StoredSource(
                 new NewActivity(run.getStartTime(), "RUNNING", ELAPSED, MOVING, 6000.0, 160, 182, 289.8,
-                        null, null, null, null, 450, 41.3, "123", "STRAVA"), null)));
+                        null, null, null, null, 450, 41.3, "123", "WATCH"), null)));
 
         assertThat(service.setEffectiveTime(ATHLETE, run.getId(), null)).isEqualTo(TimeCorrection.CLEARED);
 
@@ -160,7 +160,7 @@ class TheEffectiveTimeTest {
         when(sources.deleteOne(ATHLETE, "HEALTH_CONNECT", "hc-1")).thenReturn(Optional.of(run.getId()));
         when(sources.findForActivity(ATHLETE, run.getId())).thenReturn(List.of(new StoredSource(
                 new NewActivity(run.getStartTime(), "RUNNING", ELAPSED, MOVING, 6000.0, 160, 182, 289.8,
-                        null, null, null, null, 450, 41.3, "123", "STRAVA"), null)));
+                        null, null, null, null, 450, 41.3, "123", "WATCH"), null)));
 
         service.deleteFromSource(ATHLETE, "HEALTH_CONNECT", "hc-1");
 

@@ -136,7 +136,7 @@ class TheCoachReadsTheLapsTest {
         ActivityQueryService activities = mock(ActivityQueryService.class);
         ActivitySummary run = new ActivitySummary(RUN, Instant.parse("2026-09-25T07:35:00Z"),
                 SportType.RUNNING.id(), null, 1739, 6010.0, 289.3, 158, 171, 62.0, 89, 400, 540,
-                "STRAVA", null, null, null, null);
+                "WATCH", null, null, null, null);
         when(activities.newest(eq(ATHLETE), any())).thenReturn(List.of(run));
         when(activities.lapsOf(eq(ATHLETE), any())).thenReturn(Map.of(RUN, GARMIN));
         return activities;

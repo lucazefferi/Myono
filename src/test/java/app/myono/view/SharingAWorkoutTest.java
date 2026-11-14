@@ -395,8 +395,8 @@ class SharingAWorkoutTest {
     /**
      * <b>Prima il carattere, poi il logo, poi le scritte, e le informazioni in riga o in colonna</b> (07/11, Luca, con le
      * frecce sulla cattura del foglio: <i>«La scelta del carattere mettila per prima, poi colore e posizione del logo e delle
-     * informazioni sotto, in più aggiungi una voce, informazioni orizzontali o verticali e implementa una maschera stile
-     * Strava con le informazioni elencate verticalmente»</i>). Le scelte nell'ordine in cui si legge la cartolina, dall'alto,
+     * informazioni sotto, in più aggiungi una voce, informazioni orizzontali o verticali e implementa una maschera [...]
+     * con le informazioni elencate verticalmente»</i>). Le scelte nell'ordine in cui si legge la cartolina, dall'alto,
      * dopo il carattere che vale per tutte; la voce nuova porta due parole che lo script confronta.
      */
     @Test

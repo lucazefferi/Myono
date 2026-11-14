@@ -293,19 +293,6 @@ public class ActivitySourceRepository {
                 """, timestamp(startTime), userId, provider(provider), externalId) == 1;
     }
 
-    /**
-     * Gli atleti che hanno ancora qualcosa di questa fonte: un allenamento, un'osservazione o un giro (13/11, per
-     * togliere Strava; {@code service.StravaHistorySweep}). Una query, perché sono pochi e la pulizia li fa tutti.
-     */
-    public List<UUID> athletesWith(String provider) {
-        String normalized = provider(provider);
-        return jdbc.queryForList("""
-                SELECT user_id FROM activities WHERE source = ?
-                UNION SELECT user_id FROM activity_sources WHERE provider = ?
-                UNION SELECT user_id FROM activity_laps WHERE source = ?
-                """, UUID.class, normalized, normalized, normalized);
-    }
-
     /** Removes every observation from one provider and returns affected canonical activities. */
     public List<UUID> deleteProvider(UUID userId, String provider) {
         String normalized = provider(provider);

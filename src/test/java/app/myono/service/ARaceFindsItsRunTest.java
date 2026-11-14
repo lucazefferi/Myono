@@ -49,7 +49,7 @@ class ARaceFindsItsRunTest {
     private static ActivitySummary run(String sport, String localStart, int seconds) {
         return new ActivitySummary(UUID.randomUUID(),
                 LocalDateTime.parse(localStart).atZone(ROME).toInstant(), sport, null, seconds, 21_100.0,
-                290.0, 168, null, null, 84, null, null, "STRAVA", null, null, null, null);
+                290.0, 168, null, null, 84, null, null, "WATCH", null, null, null, null);
     }
 
     @Test

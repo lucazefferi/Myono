@@ -17,7 +17,7 @@ import org.junit.jupiter.api.Test;
  * l'applicazione si fermava per tutti. Ora un'attività tiene al massimo
  * {@link TelemetryIntake#MOST_SAMPLES_KEPT} letture, diradate in modo uniforme, e solo quelle dentro
  * la sua sessione. Dal 25/09 la regola sta nell'ingresso delle serie ({@link TelemetryIntake}) e
- * vale per ogni fonte, Strava e domani il telefono; il caso da cui è nata resta questo.
+ * vale per ogni fonte, un orologio e domani il telefono; il caso da cui è nata resta questo.
  */
 class AFitFileKeepsWhatAChartNeedsTest {
 

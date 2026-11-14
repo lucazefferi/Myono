@@ -22,7 +22,7 @@ import app.myono.dto.HealthStepsView;
  * <p><b>Prima</b>: una carta con un paragrafo al posto del titolo, e sotto la carta del telefono due tabelle
  * disegnate dallo script dopo due richieste a ogni apertura - data, sorgente, passi, fuso; risveglio,
  * sorgente, dormito, fuso -, lunghe tre schermate a 360, e senza script vuote. <b>Ora</b> la testata della
- * casa; il telefono in cima e Strava sotto (T9-D8: era Strava sopra, E12); quello che il telefono ha letto
+ * casa; il telefono in cima (T9-D8, E12); quello che il telefono ha letto
  * scritto dal server (due caselle, due righe, il foglio «I dati letti» aperto anche da {@code ?dati}); la via a mano come
  * riga; in fondo la riga rossa e la riga su di chi sono i dati.
  */
@@ -37,7 +37,7 @@ class TheConnectionsPageReadsLikeTheMockTest {
 
     /**
      * La salute in cima (T9-D8, Luca, 27/09: <i>«In connection metti salute in cima»</i>), e quello che il telefono
-     * ha letto sta con il telefono; la via a mano dopo. Fino al 19/10 fra le due c'era la carta di Strava, uscito
+     * ha letto sta con il telefono; la via a mano dopo. Fino al 19/10 fra le due c'era la carta di una fonte esterna, uscita
      * dall'applicazione (DECISIONI 2026-10-19 (9)).
      */
     @Test
@@ -55,7 +55,7 @@ class TheConnectionsPageReadsLikeTheMockTest {
         assertThat(read).as("quello che il telefono ha letto sta con il telefono").isGreaterThan(phone);
         assertThat(page.indexOf("href=\"/import\"")).as("la via a mano dopo il telefono").isGreaterThan(read);
         assertThat(page).contains("Carica file .FIT a mano")
-                .doesNotContain("sync-line").doesNotContain("<table").doesNotContain("strava");
+                .doesNotContain("sync-line").doesNotContain("<table");
 
         String off = AccountPages.connections(new AccountPages.Connections(false).get(Map.of()));
         assertThat(off).as("a pilota spento resta la via a mano").contains("href=\"/import\"")

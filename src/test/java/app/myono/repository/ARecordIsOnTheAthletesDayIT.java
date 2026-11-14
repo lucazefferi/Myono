@@ -49,7 +49,7 @@ class ARecordIsOnTheAthletesDayIT extends DatabaseIntegrationTestBase {
         jdbc.update("""
                 INSERT INTO activities (id, user_id, source, external_id, start_time, sport_type,
                                         duration_s, distance_m)
-                VALUES (?, ?, 'STRAVA', ?, ?, 'RUNNING', ?, ?)
+                VALUES (?, ?, 'WATCH', ?, ?, 'RUNNING', ?, ?)
                 """, UUID.randomUUID(), athlete, UUID.randomUUID().toString(),
                 Timestamp.from(HALF_PAST_ONE_IN_ROME), 25 * 60, 5000);
 

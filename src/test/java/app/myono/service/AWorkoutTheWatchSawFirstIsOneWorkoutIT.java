@@ -126,21 +126,21 @@ class AWorkoutTheWatchSawFirstIsOneWorkoutIT extends DatabaseIntegrationTestBase
      * {@code IN_APP}, non la forma dell'id.
      */
     @Test
-    @DisplayName("un allenamento di Strava con l'id di una seduta non si porta via la seduta")
+    @DisplayName("un allenamento di una fonte esterna con l'id di una seduta non si porta via la seduta")
     void aProviderIdThatLooksLikeASessionIsNotOne() {
-        UUID stravaRow = UUID.randomUUID();
+        UUID providerRow = UUID.randomUUID();
         Instant started = Instant.now().minus(1, ChronoUnit.DAYS);
         jdbc.update("""
                 INSERT INTO activities (id, user_id, source, external_id, start_time, sport_type)
-                VALUES (?, ?, 'STRAVA', ?, ?, 'RUNNING')
-                """, stravaRow, athlete, session.toString(), Timestamp.from(started));
+                VALUES (?, ?, 'WATCH', ?, ?, 'RUNNING')
+                """, providerRow, athlete, session.toString(), Timestamp.from(started));
         jdbc.update("""
                 INSERT INTO activity_sources (id, user_id, activity_id, provider, external_id,
                                               start_time, sport_type, data_quality)
-                VALUES (?, ?, ?, 'STRAVA', ?, ?, 'RUNNING', 50)
-                """, UUID.randomUUID(), athlete, stravaRow, session.toString(), Timestamp.from(started));
+                VALUES (?, ?, ?, 'WATCH', ?, ?, 'RUNNING', 50)
+                """, UUID.randomUUID(), athlete, providerRow, session.toString(), Timestamp.from(started));
 
-        activityService.delete(stravaRow, athlete);
+        activityService.delete(providerRow, athlete);
 
         assertThat(jdbc.queryForObject("SELECT count(*) FROM workout_sessions WHERE id = ?",
                 Integer.class, session)).isEqualTo(1);

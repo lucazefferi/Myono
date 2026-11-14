@@ -327,7 +327,7 @@ class CoachPromptTest {
                 "FIT_UPLOAD", null, null, 540, 612.4);
         ActivitySummary ride = new ActivitySummary(UUID.randomUUID(), Instant.parse("2026-08-01T06:10:00Z"),
                 SportType.CYCLING.name(), null, 3_600, 30_000.0, 120.0, 135, null, null, 88, null, null,
-                "STRAVA", null, null, null, null);
+                "WATCH", null, null, null, null);
 
         String block = prompt.recentTraining(summaryWith(trail, ride,
                 run("2026-07-31T06:00:00Z", 8_000, 2_640, 330.0, null)), NOW, null, null);
@@ -350,7 +350,7 @@ class CoachPromptTest {
     /**
      * With nothing imported the honest answer is that there is nothing to see, said in the prompt
      * so the coach says it too rather than reaching for general principles - about the training, and only
-     * about it. Luca, 05/10, after «Cosa sai di me» was answered «collega Strava»: *«doveva rispondere con i
+     * about it. Luca, 05/10, after «Cosa sai di me» was answered by telling them to connect an app: *«doveva rispondere con i
      * dati che sapeva, ovvero profilo»*.
      */
     @Test

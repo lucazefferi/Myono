@@ -72,7 +72,7 @@ class TheAnswerSaysWhatItLookedAtTest {
 
     private static ActivitySummary runOn(LocalDate day) {
         return new ActivitySummary(UUID.randomUUID(), day.atTime(19, 0).atZone(ROME).toInstant(), "RUNNING", null,
-                1800, 5000.0, 310.0, null, null, null, null, null, null, "STRAVA", null, null, null, null);
+                1800, 5000.0, 310.0, null, null, null, null, null, null, "WATCH", null, null, null, null);
     }
 
     @Test

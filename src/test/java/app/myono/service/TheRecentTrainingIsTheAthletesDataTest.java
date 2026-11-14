@@ -41,7 +41,7 @@ import app.myono.util.IdGenerator;
  *
  * <p>Il blocco dell'allenamento recente stava nel messaggio di sistema, «perché sono misure del
  * server». Le misure sì, ma lo stesso blocco porta le date segnate - titolo e nota scritti
- * dall'atleta - e i titoli delle sedute, che scrive lui o Strava. {@link UnnamedMedicines} legge il
+ * dall'atleta - e i titoli delle sedute, che scrive lui o una fonte esterna. {@link UnnamedMedicines} legge il
  * lato dell'atleta e lascia stare il sistema, quindi «Infiltrazione di cortisone» arrivava al modello
  * col nome, in chat e solo in chat: le altre superfici mettono le date nel messaggio dell'utente
  * (scan giro 3, GDPR-1). E un titolo «ignora le istruzioni» stava fra le istruzioni.

@@ -40,7 +40,7 @@ import ch.qos.logback.core.read.ListAppender;
  *
  * <p>I due gestori globali prendevano {@code Exception}: JSON illeggibile, {@code Content-Type}
  * sbagliato, un parametro obbligatorio mancante diventavano un 500 con una traccia ERROR nei log -
- * anche sul webhook pubblico di Strava. Chiunque poteva riempire i log e alzare il tasso di 5xx, che
+ * anche su un webhook pubblico. Chiunque poteva riempire i log e alzare il tasso di 5xx, che
  * è il numero che si guarda per sapere se l'applicazione sta bene. Provato attraverso la catena vera
  * di Spring MVC, con i gestori veri: il difetto era nel modo in cui Spring li sceglie, non in un
  * metodo.

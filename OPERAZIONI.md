@@ -2530,23 +2530,14 @@ both in §12.
 
 ## 9. Gli allenamenti importati dal servizio esterno
 
-Il collegamento è uscito il 19/10 (DECISIONI 2026-10-19 (9); le sue tabelle le toglie V167, §6). **Dal 13/11 la versione
-cancella all'avvio gli allenamenti importati da quel servizio**, con le loro fonti, i giri e i grafici
-(DECISIONI 2026-11-13 (27)): uno che anche un'altra fonte aveva visto resta, ricostruito da quella e con i grafici che
-aveva; uno in cui un `.FIT` o una seduta dell'app erano stati fusi prima del 21/09 se ne va intero, e quel `.FIT` non si
-ricarica (l'app lo riconosce come già caricato). **Non si torna
-indietro**: prima del deploy si fa una copia del database (§4), l'unica strada per riavere quegli allenamenti. Lo fa
-`StravaHistorySweep`, una classe di passaggio, prima che la versione riceva traffico; un atleta che non riesce non ferma
-l'avvio, si scrive nel log e si riprova al prossimo. **Nel log di Railway**, a ogni avvio, una riga sola: al primo
-
-      Strava history sweep: <n> athlete(s), <m> observation(s) removed, <k> failed
-
-(«observation(s)»: le righe di Strava tolte, sia degli allenamenti cancellati sia di quelli ricostruiti da un'altra fonte),
-e quando non resta niente `Strava history sweep: nothing left`. **Letto «nothing left», la classe si toglie** con il rilascio
-successivo (`docs/lavoro/DA-FARE.md` §93). Un `failed` diverso da zero si guarda nelle righe `WARN` sopra, che dicono
-l'atleta e il tipo dell'errore (non il messaggio); il prossimo avvio riprova. Una riga `could not start` vuol dire che la
-ricerca stessa è fallita: l'avvio va avanti, e si riprova al prossimo. Niente da fare su Railway. L'applicazione registrata sul sito del servizio si
-può cancellare; era già inattiva (scan S-240).
+Il collegamento è uscito il 19/10 (DECISIONI 2026-10-19 (9); le sue tabelle le toglie V167, §6). **Gli allenamenti che aveva
+importato non ci sono più**: li ha cancellati all'avvio la v1.13.26, il 14/11 (DECISIONI 2026-11-13 (27)), con le loro fonti,
+i giri e i grafici. Il registro di Railway del 14/11 dice 3 atleti e 43 righe tolte, nessun errore; al secondo avvio non
+restava niente. Uno che anche un'altra fonte aveva visto è rimasto, ricostruito da quella; uno in cui un `.FIT` o una seduta
+dell'app erano stati fusi prima del 21/09 se n'è andato intero, e quel `.FIT` non si ricarica (l'app lo riconosce come già
+caricato). Tornare indietro si può solo dalla copia del database fatta prima di quel deploy (§4). La classe che li cancellava
+è uscita con il rilascio dopo, il 14/11. Niente da fare su Railway. L'applicazione registrata sul sito del servizio si può
+cancellare; era già inattiva (scan S-240).
 
 ---
 
@@ -2965,8 +2956,10 @@ nostra pagina puo' tenere quella vecchia in cache fino a un anno.
 che lega la copia di una corsa al suo atleta è nuova: una corsa o delle ripetute cominciate prima del deploy e finite dopo
 ricevono 409 al salvataggio, e la copia sul telefono non si riprende. Nello stesso rilascio due migrazioni: **V228** toglie dal
 catalogo i 35 id di prima degli esercizi di casa (dopo averne spostato le righe), **V229** apre la colonna `myono_wrote` con
-un trigger che la tiene in pari con quella di prima. Niente da fare su Railway; il rilascio dopo toglie la colonna di prima
-(`docs/lavoro/DA-FARE.md` §94), solo con questo in produzione e `SUCCESS`. Il dominio di prima resta agganciato al servizio
+un trigger che la tiene in pari con quella di prima. Niente da fare su Railway. Il rilascio dopo, lo stesso giorno, toglie
+con **V230** il trigger e la colonna di prima (era in produzione `SUCCESS`, v1.13.27). **Dopo V230 non si torna a una
+versione fino alla v1.13.26**: mappano ancora la colonna di prima, e con `ddl-auto=validate` non partono. Alla v1.13.27 si
+torna, perché non la legge più. Il dominio di prima resta agganciato al servizio
 finché esiste la build 55 (§89). E i tester trovano in Home una nota sull'accordo, alla versione 3 (la 2 senza il nome
 di prima): si legge con «Ho letto», non si rifirma, e chi la legge ha in `agreements` la riga della versione 3.
 

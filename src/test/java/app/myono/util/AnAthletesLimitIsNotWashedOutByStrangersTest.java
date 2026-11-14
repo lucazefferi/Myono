@@ -73,7 +73,7 @@ class AnAthletesLimitIsNotWashedOutByStrangersTest {
     /**
      * E uno sconosciuto si conta per rete, mai per indirizzo esatto: un IPv6 è un /64 intero, e un
      * indirizzo esatto è un secchio nuovo a ogni richiesta - tentativi senza fine e chiavi nuove che
-     * cacciano quelle degli altri. La regola c'era; la GET di verifica del webhook Strava contava
+     * cacciano quelle degli altri. La regola c'era; la GET di verifica di un webhook contava
      * ancora {@code ips.resolve(request)} (scan, giro 4).
      */
     private static final Pattern EXACT_ADDRESS =

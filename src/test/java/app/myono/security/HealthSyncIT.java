@@ -199,7 +199,7 @@ class HealthSyncIT extends DatabaseIntegrationTestBase {
     }
 
     @Test
-    void workoutReplayIsIdempotentTenantScopedAndKeepsTheStravaEquivalentMetrics() throws Exception {
+    void workoutReplayIsIdempotentTenantScopedAndKeepsTheFullWorkoutMetrics() throws Exception {
         var read = context(first);
         String payload = workoutBody(read, "HEALTHKIT", "apple-workout-1");
         mvc.perform(uploadWorkouts(read, first, payload)).andExpect(status().isOk());

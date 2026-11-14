@@ -196,8 +196,8 @@ class TheTrackerHeadTest {
     }
 
     /**
-     * Le selezioni di oggi che nominano le classi condivise: la home, {@code /connections}, la carta
-     * Strava. Un elenco chiuso, e ognuna una volta sola: una regola nuova su una di queste classi sta
+     * Le selezioni di oggi che nominano le classi condivise: la home e {@code /connections}. Un
+     * elenco chiuso, e ognuna una volta sola: una regola nuova su una di queste classi sta
      * sotto {@code .session-top}, o cambia l'aspetto di una pagina che il taglio non tocca.
      */
     private static final Set<String> SHARED_TODAY = Set.of(

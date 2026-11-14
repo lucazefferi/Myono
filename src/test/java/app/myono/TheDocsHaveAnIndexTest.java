@@ -22,7 +22,7 @@ import org.junit.jupiter.api.Test;
  * I documenti hanno un indice, e l'indice dice il vero.
  *
  * <p>Deciso il 24/09, quando i documenti erano venti file sparsi: la stessa cosa detta in tre posti e
- * due analisi del 13/09 che dicevano il falso - i file {@code .FIT} «mai cancellati», Strava «da cui
+ * due analisi del 13/09 che dicevano il falso - i file {@code .FIT} «mai cancellati», una fonte esterna «da cui
  * partire» - senza che niente lo segnalasse. L'indice è {@code docs/README.md}; questa prova ne tiene
  * le tre promesse: ogni documento di {@code docs/} è elencato, ogni link porta a un file che c'è, e
  * un documento vivo non nomina un {@code .md} che non esiste più - che è la forma in cui un file

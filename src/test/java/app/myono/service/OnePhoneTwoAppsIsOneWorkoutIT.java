@@ -66,10 +66,10 @@ class OnePhoneTwoAppsIsOneWorkoutIT extends DatabaseIntegrationTestBase {
     }
 
     @Test
-    @DisplayName("Garmin e Strava nello stesso Health Connect: una corsa, rimandata non cambia niente, cancellata non lascia niente")
+    @DisplayName("Garmin e un'altra app nello stesso Health Connect: una corsa, rimandata non cambia niente, cancellata non lascia niente")
     void oneRunFromTwoApps() {
         UUID athlete = agreed("due-app");
-        HealthWorkoutUpload both = upload(garmin(), stravaApp());
+        HealthWorkoutUpload both = upload(garmin(), otherApp());
 
         phone.save(athlete, both, window());
 
@@ -80,12 +80,12 @@ class OnePhoneTwoAppsIsOneWorkoutIT extends DatabaseIntegrationTestBase {
                 .containsExactly("hc-garmin");
         assertThat(jdbc.queryForObject("SELECT avg_power_w FROM activities WHERE user_id = ?",
                 Integer.class, athlete))
-                .as("la potenza che solo l'app di Strava aveva")
+                .as("la potenza che solo l'altra app aveva")
                 .isEqualTo(250);
         assertThat(jdbc.queryForList(
                 "SELECT source || ':' || lap_index || ':' || elapsed_s FROM activity_laps WHERE user_id = ? ORDER BY lap_index",
                 String.class, athlete))
-                .as("i lap che solo l'app di Strava aveva, con la fonte che li ha portati")
+                .as("i lap che solo l'altra app aveva, con la fonte che li ha portati")
                 .containsExactly("HEALTH_CONNECT:1:1300.0", "HEALTH_CONNECT:2:1290.0");
         Instant touched = jdbc.queryForObject("SELECT updated_at FROM activities WHERE user_id = ?",
                 java.sql.Timestamp.class, athlete).toInstant();
@@ -114,21 +114,21 @@ class OnePhoneTwoAppsIsOneWorkoutIT extends DatabaseIntegrationTestBase {
     }
 
     @Test
-    @DisplayName("con Strava collegato: la corsa di Strava accoglie le due app, e cancellato il telefono torna quella di Strava")
-    void theStravaRunKeepsItsOwnNumbers() {
-        UUID athlete = agreed("due-app-strava");
+    @DisplayName("con un orologio collegato: la sua corsa accoglie le due app, e cancellato il telefono torna quella dell'orologio")
+    void theWatchRunKeepsItsOwnNumbers() {
+        UUID athlete = agreed("due-app-orologio");
         activities.create(athlete, new NewActivity(RAN, "RUNNING", 2700, 2640, 8_030.0, 151, 176, null,
-                null, null, null, null, 610, null, "st-1", "STRAVA"));
+                null, null, null, null, 610, null, "st-1", "WATCH"));
 
-        phone.save(athlete, upload(garmin(), stravaApp()), window());
+        phone.save(athlete, upload(garmin(), otherApp()), window());
 
         assertThat(count("activities", athlete)).isEqualTo(1);
         assertThat(jdbc.queryForList(
                 "SELECT provider FROM activity_sources WHERE user_id = ? ORDER BY provider",
                 String.class, athlete))
-                .containsExactly("HEALTH_CONNECT", "STRAVA");
+                .containsExactly("HEALTH_CONNECT", "WATCH");
         assertThat(count("activity_laps", athlete))
-                .as("la corsa di Strava non aveva lap: prende quelli del telefono")
+                .as("la corsa dell'orologio non aveva lap: prende quelli del telefono")
                 .isEqualTo(2);
 
         phone.deleteAll(athlete);
@@ -136,14 +136,14 @@ class OnePhoneTwoAppsIsOneWorkoutIT extends DatabaseIntegrationTestBase {
         assertThat(jdbc.queryForMap("""
                 SELECT source, distance_m::int AS metres, avg_power_w, calories
                   FROM activities WHERE user_id = ?""", athlete))
-                .as("la corsa resta, con la voce e i numeri di Strava, e senza la potenza del telefono")
-                .containsEntry("source", "STRAVA")
+                .as("la corsa resta, con la voce e i numeri dell'orologio, e senza la potenza del telefono")
+                .containsEntry("source", "WATCH")
                 .containsEntry("metres", 8030)
                 .containsEntry("avg_power_w", null)
                 .containsEntry("calories", 610);
         assertThat(jdbc.queryForList("SELECT provider FROM activity_sources WHERE user_id = ?",
                 String.class, athlete))
-                .containsExactly("STRAVA");
+                .containsExactly("WATCH");
         assertThat(count("activity_laps", athlete))
                 .as("e i lap del telefono se ne vanno con lui, anche se la corsa resta")
                 .isZero();
@@ -161,9 +161,9 @@ class OnePhoneTwoAppsIsOneWorkoutIT extends DatabaseIntegrationTestBase {
                 2640, 8_000.0, 150, 175, null, null, 170.0, 40.0, 500, null);
     }
 
-    /** L'app di Strava, avviata due minuti dopo: la stessa corsa, con la potenza e due lap. */
-    private static HealthWorkoutUpload.Workout stravaApp() {
-        return new HealthWorkoutUpload.Workout("hc-strava", "Morning Run", RAN.plusSeconds(120),
+    /** Un'altra app, avviata due minuti dopo: la stessa corsa, con la potenza e due lap. */
+    private static HealthWorkoutUpload.Workout otherApp() {
+        return new HealthWorkoutUpload.Workout("hc-other-app", "Morning Run", RAN.plusSeconds(120),
                 RAN.plusSeconds(2710), "RUNNING", 2530, 7_950.0, 149, 176, 250, 480, 170.0, 38.0, 520,
                 List.of(new HealthWorkoutUpload.Lap(1300.0, 4_000.0), new HealthWorkoutUpload.Lap(1290.0, 3_950.0)));
     }

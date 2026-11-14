@@ -62,7 +62,7 @@ class RunningFormPromptTest {
     /**
      * The doubling, which matters more than everything else here.
      *
-     * <p>Strava reports running cadence per leg and a Garmin FIT session does the same: a runner
+     * <p>A Garmin FIT session reports running cadence per leg, and so do other sources: a runner
      * turning over at 176 steps a minute is stored as 88. Hand 88 to a coach that knows 170–180 is
      * the target and it will tell an athlete already at 176 that their cadence is dangerously low —
      * confident, precise and exactly wrong, which is worse than saying nothing. Cycling cadence is

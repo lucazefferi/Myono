@@ -23,7 +23,7 @@ import org.springframework.jdbc.core.JdbcTemplate;
  *
  * <p>Per questo è una colonna sua e non una riscrittura di {@code moving_time_s}: l'import aggiorna
  * i due tempi dell'osservazione a ogni nuovo invio ({@code ActivitySourceRepository.record}, ON
- * CONFLICT DO UPDATE), e Strava rimanda le attività. Una correzione scritta sul tempo del fornitore
+ * CONFLICT DO UPDATE), e una fonte esterna rimanda le attività. Una correzione scritta sul tempo del fornitore
  * sparirebbe al primo rinvio.
  */
 @SpringBootTest
@@ -45,7 +45,7 @@ class AnEffectiveTimeSurvivesTheNextImportIT extends DatabaseIntegrationTestBase
 
     private static NewActivity theRepeats(int moving) {
         return new NewActivity(Instant.parse("2026-09-25T06:00:00Z"), "RUNNING", 2183, moving, 6000.0,
-                160, 182, moving / 6.0, null, null, null, null, 450, 41.3, "strava-123", "STRAVA");
+                160, 182, moving / 6.0, null, null, null, null, 450, 41.3, "watch-123", "WATCH");
     }
 
     @Test
@@ -56,7 +56,7 @@ class AnEffectiveTimeSurvivesTheNextImportIT extends DatabaseIntegrationTestBase
 
         assertThat(service.createWithResult(athlete, theRepeats(1739), "Ripetute").disposition())
                 .isEqualTo(WriteDisposition.REPLAYED);
-        // Strava's resend updates its own observation, both times included.
+        // The watch's resend updates its own observation, both times included.
         sources.record(athlete, id, theRepeats(1745));
 
         Activity stored = activities.findByIdAndUserId(id, athlete).orElseThrow();

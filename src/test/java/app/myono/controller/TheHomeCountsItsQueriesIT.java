@@ -65,7 +65,7 @@ class TheHomeCountsItsQueriesIT extends DatabaseIntegrationTestBase {
 
         // E la pagina e' arrivata intera: una home che Thymeleaf ferma a meta' risponde 200 lo
         // stesso, e le query contate sarebbero quelle di mezza pagina. Le date segnate stanno in fondo
-        // a <main> (la riga di Strava, che lo chiudeva, e' uscita il 19/10), lo script chiude il telaio
+        // a <main> (la riga che lo chiudeva prima, e' uscita il 19/10), lo script chiude il telaio
         // (TheHomeRendersWholeTest fa lo stesso senza database).
         assertThat(page).as("fino in fondo alla home").contains("id=\"date-segnate\"").contains("</main>");
         assertThat(page).as("e fino allo script in fondo al telaio").containsPattern("/js/app[-\\w]*\\.js");
@@ -192,7 +192,7 @@ class TheHomeCountsItsQueriesIT extends DatabaseIntegrationTestBase {
             INSERT INTO activities (id, user_id, source, external_id, start_time, sport_type, duration_s, moving_time_s,
                                     distance_m, avg_hr, max_hr, avg_pace_s_km, elevation_gain_m, calories, training_load,
                                     title)
-            SELECT gen_random_uuid(), ?, CASE WHEN d % 4 = 0 THEN 'STRAVA' ELSE 'FIT_UPLOAD' END, 'ext-' || d,
+            SELECT gen_random_uuid(), ?, CASE WHEN d % 4 = 0 THEN 'WATCH' ELSE 'FIT_UPLOAD' END, 'ext-' || d,
                    (current_date - d) + time '07:00', CASE WHEN d % 3 = 0 THEN 'STRENGTH' ELSE 'RUNNING' END, 3600, 3400,
                    CASE WHEN d % 3 = 0 THEN NULL ELSE 10000 END, 145, 175, CASE WHEN d % 3 = 0 THEN NULL ELSE 340 END,
                    50, 600, 70, 'Allenamento ' || d

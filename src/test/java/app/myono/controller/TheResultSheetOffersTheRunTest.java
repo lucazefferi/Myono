@@ -56,7 +56,7 @@ class TheResultSheetOffersTheRunTest {
 
     private static ActivitySummary activity(String start, String sport, int seconds, Double metres) {
         return new ActivitySummary(UUID.randomUUID(), Instant.parse(start), sport, null, seconds, metres, 290.4,
-                168, null, null, 84, null, null, "STRAVA", null, null, null, 35.0);
+                168, null, null, 84, null, null, "WATCH", null, null, null, 35.0);
     }
 
     private static String sheet(ResultView result, Map<UUID, RaceRun> runs) {
