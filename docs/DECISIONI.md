@@ -49041,18 +49041,22 @@ aggiunto»*, con il mock m3 approvato (le due varianti, Galassia e Bento).
   campo (`TextLimits.PLAN_NAME`, come i nomi di scheda), vuoto vale quello proposto. **Una seduta libera ne diventa la prima**
   (`WorkoutSessionService.becomesThePlan`): il suo nome, e ogni riga collegata alla sua voce, così «Scegli la scheda» dice
   «Ultima volta oggi» e a «Termina» la progressione prepara già il prossimo aumento. È l'unico modo in cui `plan_id` e
-  `plan_name` di una seduta cambiano (`WorkoutSession.becomesASessionOf`: da niente a una scheda, una volta, finché è aperta),
-  e per questo le due colonne non sono più `updatable = false`. Le serie di una seduta libera sono tutte «aggiunte in seduta»
-  e nessuna è segnata da tenere, quindi la riscrittura di «Termina» non le aggiunge una seconda volta alla scheda appena nata.
-  Una scheda cambiata salvata come nuova resta com'era (*«l'originale rimanga»*), tranne i carichi che «Termina» le fa
-  imparare da sempre e quello che l'atleta aveva spuntato con «Memorizza» sopra una carta.
+  `plan_name` di una seduta cambiano - da niente a una scheda, una volta, finché è aperta - ed è un `UPDATE` condizionato
+  suo (`WorkoutSessionRepository.adoptPlan`); le due colonne restano `updatable = false` (sotto, la revisione). Le serie di
+  una seduta libera sono tutte «aggiunte in seduta» e nessuna è segnata da tenere («Memorizza» non vale su una seduta
+  libera, nemmeno chiesta a mano), quindi la riscrittura di «Termina» non le aggiunge una seconda volta alla scheda appena
+  nata. **Una scheda cambiata salvata come nuova resta com'era** (*«l'originale rimanga»*): non impara niente da questa
+  seduta, né i carichi, né gli esercizi e le serie segnati con «Memorizza», né il prossimo aumento
+  (`WorkoutSessionService.finish(…, false)`). La copia ha già i numeri di oggi.
 - **Aggiorna**: nessuna strada nuova. Le due che c'erano: ogni esercizio aggiunto e fatto prende «Memorizza per prossime
   sedute», e «Termina» lo mette nella scheda (`keepAddedExercises`, solo fatto: per questo un esercizio aggiunto e non fatto
   non fa dire «Hai cambiato»); ogni esercizio fatto al posto di uno della scheda va come «per sempre nella scheda» della
   sostituzione dell'ultima volta (`TrainingPlanService.replaceForGood`, poi `keptInThePlan`), e a «Termina» i suoi chili vanno
   sulla voce. `keptInThePlan` ora vale per ogni riga sostituita di una seduta aperta, anche conclusa: a «Termina» le carte
   sono quasi sempre tutte spuntate, e la strada di prima la cercava solo fra quelle aperte.
-- **Solo per oggi / No, solo oggi**: «Termina», e basta.
+- **Solo per oggi / No, solo oggi**: «Termina», e la scheda resta com'era: le spunte «Memorizza» messe sopra le carte durante la
+  seduta si tolgono (`onlyForToday`), perché la risposta del foglio è l'ultima parola. I carichi delle sue voci la scheda li
+  impara come a ogni «Termina»: sono il suo lavoro di sempre, non la sua forma, e il foglio parla della forma.
 
 **Senza script, e chi decide.** Il foglio lo decide il server con la seduta di adesso, non la pagina: «Termina» è sempre lo
 stesso modulo, e su una seduta che ha il foglio non chiude ma porta a `/sessions/{id}?fine#session-keep` (un rimando, o
@@ -49070,12 +49074,32 @@ script è un passo dopo «Termina» (la pagina con il foglio aperto sotto la tes
 
 **Deliberatamente non fatto.** Le serie aggiunte con «+ Aggiungi serie» a un esercizio della scheda non fanno dire «Hai
 cambiato» e «Aggiorna» non le tiene: le governa la loro riga «Memorizza», come prima. Una seduta chiusa dalla spazzata delle due
-ore non chiede niente (non c'è nessuno a cui chiedere): si chiude come «Solo per oggi».
+ore non chiede niente (non c'è nessuno a cui chiedere): si chiude come un «Termina» di sempre, con le spunte «Memorizza» che
+aveva.
 
 Prove: `TheWorkoutEndsWithTheKeepSheetTest` (il foglio aperto da `?fine` nelle due varianti, «Termina» che porta lì con e senza
 script, le tre scelte, il tetto, la conferma solo senza foglio), `AWorkoutIsKeptAsAScheduleTest` (quando c'è il foglio e quando
 no, le serie tenute, «Aggiorna» per le due strade anche su una riga conclusa, la seduta libera che diventa la scheda senza serie
 doppie, la scheda nuova con le serie di oggi e il tetto), `TheTrackerHeadTest.thePassengerRidesWithTheCard` (tre passeggeri),
-e su PostgreSQL `AFreeGymBecomesItsScheduleIT`, vista rossa con `plan_id` di nuovo `updatable = false`: Hibernate non scriveva
-l'adozione, senza un errore. Le altre viste rosse togliendo la correzione che provano (la richiesta del foglio, le gambe pesanti, la riga
-conclusa, le serie doppie, la conferma, il passeggero, «Memorizza»).
+e su PostgreSQL `AFreeGymBecomesItsScheduleIT`. Le altre viste rosse togliendo la correzione che provano (la richiesta del foglio, le
+gambe pesanti, la riga conclusa, le serie doppie, la conferma, il passeggero, «Memorizza»).
+
+**La revisione indipendente, lo stesso giorno**, ha trovato due difetti e tre cose minori, corretti in un commit sopra:
+- **«Memorizza» smentiva il foglio.** Crunch aggiunto a «Giorno 1» con «Memorizza» spuntata: il foglio diceva «Giorno 1
+  resta com'era», e con «Solo per oggi» o «Salva come scheda nuova» Crunch entrava in «Giorno 1» lo stesso, e la scheda
+  imparava i carichi di oggi. Ora «Solo per oggi» toglie le spunte e «nuova» non fa imparare niente alla scheda di partenza
+  (sopra). `AWorkoutIsKeptAsAScheduleTest.onlyForTodayLeavesThePlanAsItWas` e `aNewPlanLeavesTheOriginalAlone`,
+  `TheWorkoutEndsWithTheKeepSheetTest.theOriginalStaysAsItWas`, viste rosse senza le correzioni.
+- **Le due colonne scrivibili da ogni salvataggio della seduta.** `WorkoutSession` non ha `@DynamicUpdate`: con `plan_id` e
+  `plan_name` scrivibili, una nota, una durata, «Quando si è svolto», «Termina» o la spazzata riscrivevano la scheda
+  com'era quando avevano letto la riga - una nota salvata durante l'adozione la rimetteva a nullo, e una scheda cancellata
+  mentre una richiesta era in volo tornava a essere scritta, con un 500 sulla chiave esterna. Le colonne tornano
+  `updatable = false`, e l'adozione passa da `adoptPlan` (la regola dei due gesti sulla stessa riga). Lo prova
+  `AFreeGymBecomesItsScheduleIT.aNoteDoesNotUndoTheAdoption`, che intreccia le due transazioni, vista rossa con `plan_id`
+  di nuovo scrivibile.
+- **Un doppio «Salva come scheda» lasciava una scheda orfana**: scheda nuova, adozione e «Termina» sono tre transazioni.
+  L'`UPDATE` condizionato adotta una volta sola, e chi trova la seduta già adottata toglie la scheda che ha appena scritto
+  (`aSecondSaveLeavesNoOrphan`).
+- **«Memorizza» su una seduta libera** il tracker non la mostra, ma il server la prendeva: chiesta a mano, e poi «Salva come
+  scheda», accodava le serie due volte. Ora `keepInPlan` vuole una seduta con la scheda (`aFreeGymKeepsNothingInAPlanItHasNot`).
+- Un commento del tracker diceva che il foglio lo include la pagina della seduta: lo include il tracker stesso.

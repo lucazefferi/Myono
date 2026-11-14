@@ -233,16 +233,65 @@ class AWorkoutIsKeptAsAScheduleTest {
         }
         when(plans.findByIdAndUserId(planId, athlete)).thenReturn(Optional.of(written));
 
+        when(sessions.adoptPlan(sessionId, athlete, planId, "Petto e addome")).thenReturn(1);
         assertThat(service.becomesThePlan(athlete, sessionId, planId, "Petto e addome", lines)).isTrue();
-        assertThat(session.getPlanId()).isEqualTo(planId);
-        assertThat(session.getPlanName()).isEqualTo("Petto e addome");
+        verify(sessions).adoptPlan(sessionId, athlete, planId, "Petto e addome");
         assertThat(session.getExercises()).allMatch(row -> lines.get(row.getId()).equals(row.getPlanExerciseId()));
-        assertThat(service.becomesThePlan(athlete, sessionId, UUID.randomUUID(), "Altra", lines))
-                .as("una volta sola, da niente a una scheda").isFalse();
+        verify(sessions, never()).save(any());
 
+        // Un doppio invio: la seduta è già della scheda del primo, e l'UPDATE condizionato non tocca niente.
+        when(sessions.adoptPlan(sessionId, athlete, planId, "Petto e addome")).thenReturn(0);
+        assertThat(service.becomesThePlan(athlete, sessionId, planId, "Petto e addome", lines))
+                .as("una volta sola, da niente a una scheda").isFalse();
+        // Che «Termina» non riscriva le serie una seconda volta lo dice AFreeGymBecomesItsScheduleIT, con la seduta vera.
+    }
+
+    @Test
+    @DisplayName("«Memorizza per prossime sedute» non vale su una seduta libera, anche chiesta a mano")
+    void aFreeGymKeepsNothingInAPlanItHasNot() {
+        WorkoutSession session = libera();
+        WorkoutExerciseLog bench = session.getExercises().get(0);
+
+        service.keepInPlan(athlete, sessionId, bench.getId(), true);
+
+        assertThat(bench.isKeptInPlan()).as("la scheda nuova riceverebbe le serie due volte").isFalse();
+    }
+
+    @Test
+    @DisplayName("«Solo per oggi» toglie le spunte «Memorizza»: la scheda resta com'era, come dice il foglio")
+    void onlyForTodayLeavesThePlanAsItWas() {
+        TrainingPlan plan = giorno1();
+        WorkoutSession session = ofThePlan(plan);
+        WorkoutExerciseLog crunch = session.addExercise(UUID.randomUUID(), null, "Crunch");
+        crunch.addEmptySet(UUID.randomUUID()).update("20", null, (short) 45);
+        crunch.getSets().get(0).toggle();
+        crunch.keepInPlan(true);
+
+        service.onlyForToday(athlete, sessionId);
+        assertThat(crunch.isKeptInPlan()).isFalse();
         assertThat(service.finish(athlete, sessionId)).isTrue();
-        assertThat(written.getExercises().get(0).getSets()).as("le due serie della panca, non quattro").hasSize(2);
-        assertThat(written.getExercises().get(1).getSets()).hasSize(1);
+        assertThat(plan.getExercises()).as("Crunch non entra in «Giorno 1»").extracting(TrainingPlanExercise::getName)
+                .containsExactly("Panca piana", "Squat");
+    }
+
+    @Test
+    @DisplayName("«Salva come scheda nuova»: la scheda di partenza non impara niente, né carichi né esercizi")
+    void aNewPlanLeavesTheOriginalAlone() {
+        TrainingPlan plan = giorno1();
+        WorkoutSession session = ofThePlan(plan);
+        WorkoutExerciseLog bench = session.getExercises().get(0);
+        bench.getSets().get(0).update("8", new BigDecimal("70"), (short) 90);
+        bench.getSets().get(0).toggle();
+        WorkoutExerciseLog crunch = session.addExercise(UUID.randomUUID(), null, "Crunch");
+        crunch.addEmptySet(UUID.randomUUID()).update("20", null, (short) 45);
+        crunch.getSets().get(0).toggle();
+        crunch.keepInPlan(true);
+
+        assertThat(service.finish(athlete, sessionId, false)).isTrue();
+
+        assertThat(plan.getExercises()).extracting(TrainingPlanExercise::getName).containsExactly("Panca piana", "Squat");
+        assertThat(plan.getExercises().get(0).getSets().get(0).getWeightKg()).as("i 60 di prima, non i 70 di oggi")
+                .isEqualByComparingTo("60");
     }
 
     @Test

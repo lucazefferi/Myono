@@ -33,8 +33,10 @@ import java.util.UUID;
  * rewrite what this session says was followed that day.
  *
  * <p>Senza scheda ({@code planId} nullo) sono la corsa dal vivo e, dal 14/11, la «Palestra libera»: una seduta di palestra
- * vuota, che a «Termina» può diventare la prima di una scheda scritta da lei ({@link #becomesASessionOf}). E' l'unico modo
- * in cui {@code planId} e {@code planName} cambiano: da niente a una scheda, una volta, finche' la seduta e' aperta.
+ * vuota, che a «Termina» può diventare la prima di una scheda scritta da lei. E' l'unico modo in cui {@code planId} e
+ * {@code planName} cambiano - da niente a una scheda, una volta, finche' la seduta e' aperta - e non passa da qui: e' un
+ * {@code UPDATE} suo ({@code WorkoutSessionRepository.adoptPlan}), e le due colonne restano {@code updatable = false},
+ * perche' ogni altro salvataggio della seduta riscrive la riga com'era quando l'ha letta.
  */
 @Entity
 @Table(name = "workout_sessions")
@@ -47,10 +49,10 @@ public class WorkoutSession {
     @Column(name = "user_id", nullable = false, updatable = false)
     private UUID userId;
 
-    @Column(name = "plan_id")
+    @Column(name = "plan_id", updatable = false)
     private UUID planId;
 
-    @Column(name = "plan_name", nullable = false, length = 120)
+    @Column(name = "plan_name", nullable = false, length = 120, updatable = false)
     private String planName;
 
     /**
@@ -174,22 +176,6 @@ public class WorkoutSession {
         this.planId = planId;
         this.planName = planName;
         this.sport = sport;
-    }
-
-    /**
-     * Una seduta senza scheda diventa la prima della scheda scritta da lei (14/11, «Salva come scheda» di una «Palestra
-     * libera»): da qui si legge come una seduta di quella scheda, con il suo nome. Solo da niente a una scheda e solo finche'
-     * e' aperta: una seduta di una scheda resta di quella scheda, e una chiusa dice com'e' andata.
-     *
-     * @return se e' cambiata
-     */
-    public boolean becomesASessionOf(UUID planId, String planName) {
-        if (this.planId != null || finishedAt != null || planId == null || planName == null || planName.isBlank()) {
-            return false;
-        }
-        this.planId = planId;
-        this.planName = planName;
-        return true;
     }
 
     /** La segna partita nella settimana di scarico: solo prima del primo salvataggio, come i carichi che ne vengono. */

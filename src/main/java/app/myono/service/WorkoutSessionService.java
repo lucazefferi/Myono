@@ -460,28 +460,35 @@ public class WorkoutSessionService {
      * «Salva come scheda» di una seduta libera (14/11): la seduta diventa la prima della scheda appena scritta da lei - il suo
      * nome, e ogni riga collegata alla sua voce. Così «Scegli la scheda» dice «Ultima volta oggi», e a «Termina» la
      * progressione prepara già il prossimo aumento sulla scheda nuova. Le serie non si riscrivono sulla scheda: sono tutte
-     * aggiunte in seduta e nessuna è segnata da tenere, quindi {@link #writeBackInto} non le aggiunge una seconda volta.
+     * aggiunte in seduta e nessuna è segnata da tenere ({@link #keepInPlan} non la mette su una seduta libera), quindi
+     * {@link #writeBackInto} non le aggiunge una seconda volta.
+     *
+     * <p>La scheda e il nome li scrive un {@code UPDATE} condizionato ({@code WorkoutSessionRepository.adoptPlan}), non
+     * l'entità: le due colonne sono {@code updatable = false}, e una nota o una durata salvate nello stesso istante
+     * riscriverebbero la riga con la scheda di quando l'hanno letta (la revisione del 14/11). La condizione - seduta ancora
+     * libera e aperta - fa di un doppio invio un'adozione sola: il secondo trova la seduta già adottata, e chi lo chiama
+     * toglie la scheda che ha scritto per niente.
      *
      * @param lines la voce della scheda nuova per ogni riga della seduta che l'ha scritta
      * @return false quando la seduta non è dell'atleta, è chiusa, ha già una scheda, o la scheda non è sua
      */
     @Transactional
     public boolean becomesThePlan(UUID userId, UUID sessionId, UUID planId, String planName, Map<UUID, UUID> lines) {
-        if (planId == null || plans.findByIdAndUserId(planId, userId).isEmpty()) {
+        if (planId == null || planName == null || planName.isBlank()
+                || plans.findByIdAndUserId(planId, userId).isEmpty()) {
             return false;
         }
-        return sessions.findByIdAndUserId(sessionId, userId)
-                .filter(session -> session.becomesASessionOf(planId, planName))
-                .map(session -> {
-                    session.getExercises().forEach(exercise -> {
-                        UUID line = lines.get(exercise.getId());
-                        if (line != null) {
-                            exercise.linkToPlanExercise(line);
-                        }
-                    });
-                    log.info("Free gym workout {} became the first of schedule {}", sessionId, planId);
-                    return true;
-                }).orElse(false);
+        if (sessions.adoptPlan(sessionId, userId, planId, planName) == 0) {
+            return false;
+        }
+        sessions.findByIdAndUserId(sessionId, userId).ifPresent(session -> session.getExercises().forEach(exercise -> {
+            UUID line = lines.get(exercise.getId());
+            if (line != null) {
+                exercise.linkToPlanExercise(line);
+            }
+        }));
+        log.info("Free gym workout {} became the first of schedule {}", sessionId, planId);
+        return true;
     }
 
     /**
@@ -511,6 +518,21 @@ public class WorkoutSessionService {
                     }
                     return forGood;
                 }).orElse(List.of());
+    }
+
+    /**
+     * «Solo per oggi» del foglio «Fine allenamento» (14/11): la scheda resta com'era, come dice il foglio. Toglie le spunte
+     * «Memorizza per prossime sedute» messe sopra le carte durante la seduta - un esercizio aggiunto, una serie in più - che
+     * a «Termina» avrebbero cambiato la scheda lo stesso (la revisione del 14/11: il foglio diceva «resta com'era» e Crunch
+     * entrava in «Giorno 1»). La risposta del foglio è l'ultima parola sulla seduta. I carichi delle voci la scheda li impara
+     * come a ogni «Termina»: non sono la sua forma.
+     */
+    @Transactional
+    public void onlyForToday(UUID userId, UUID sessionId) {
+        sessions.findByIdAndUserId(sessionId, userId)
+                .filter(session -> !session.isFinished() && session.getPlanId() != null)
+                .ifPresent(session -> session.getExercises().stream().filter(WorkoutExerciseLog::isKeptInPlan)
+                        .forEach(exercise -> exercise.keepInPlan(false)));
     }
 
     /** Una voce che «Aggiorna» cambia nella scheda ({@code good}), e la riga della seduta che la cambia. */
@@ -939,11 +961,14 @@ public class WorkoutSessionService {
      * inserisce nella scheda da quel momento in poi»</i> (29/09). Qui si scrive solo la spunta: la
      * scheda cambia quando l'allenamento si chiude ({@link #writeBackInto}), come per i carichi. Solo
      * dove la riga compare ({@link WorkoutExerciseLog#offersToKeep}): da una pagina vecchia, su un
-     * esercizio che non ha niente di nuovo, la spunta non ha niente da tenere.
+     * esercizio che non ha niente di nuovo, la spunta non ha niente da tenere. E non su una «Palestra libera» (14/11), che
+     * una scheda non ce l'ha: il tracker non la mostra, e una richiesta scritta a mano, seguita da «Salva come scheda»,
+     * accodava le serie una seconda volta alla scheda appena nata (la revisione del 14/11).
      */
     @Transactional
     public void keepInPlan(UUID userId, UUID sessionId, UUID exerciseLogId, boolean keep) {
         openExercise(userId, sessionId, exerciseLogId)
+                .filter(exercise -> exercise.getSession().getPlanId() != null)
                 .filter(WorkoutExerciseLog::offersToKeep)
                 .ifPresent(exercise -> exercise.keepInPlan(keep));
     }
@@ -1247,6 +1272,20 @@ public class WorkoutSessionService {
      * @return false when the session does not belong to this athlete
      */
     public boolean finish(UUID userId, UUID sessionId) {
+        return finish(userId, sessionId, true);
+    }
+
+    /**
+     * «Termina», dicendo se la scheda della seduta impara da lei.
+     *
+     * <p>Sempre, tranne con «Salva come scheda nuova» su una scheda cambiata (14/11, Luca: <i>«in modo che l'originale
+     * rimanga e ne crei una copia»</i>): la copia nasce con i carichi di oggi, e la scheda di partenza resta com'era - né i
+     * carichi, né le serie e gli esercizi segnati da tenere, né il prossimo aumento. Le righe alleggerite per un dolore si
+     * segnano lo stesso ({@link WorkoutExerciseLog#closeUnderPain}): quello è lo storico dell'esercizio, non la scheda.
+     *
+     * @param thePlanLearns false quando la scheda di partenza non deve cambiare per questa seduta
+     */
+    public boolean finish(UUID userId, UUID sessionId, boolean thePlanLearns) {
         // Everything the athlete typed during this workout, gathered inside the transaction where
         // the entities are still attached and handed over afterwards as one string. See below.
         java.util.concurrent.atomic.AtomicReference<String> written =
@@ -1266,11 +1305,14 @@ public class WorkoutSessionService {
                     }
                     // The schedule learns from the workout before the transaction commits. It is
                     // deliberately not conditional on the coach answering.
-                    writeBackInto(userId, session);
+                    writeBackInto(userId, session, thePlanLearns);
                     // And, once the loads are up to date, works out whether the next run should go
                     // heavier - here, on finishing, so the suggestion is ready and the next "Esegui"
-                    // does not wait for it. Asked for exactly this way.
-                    refreshProgression(userId, session);
+                    // does not wait for it. Asked for exactly this way. Not for a schedule that must stay
+                    // as it was (14/11, «Salva come scheda nuova»).
+                    if (thePlanLearns) {
+                        refreshProgression(userId, session);
+                    }
                     // Into the one history before any network call. The workout must reach the
                     // dashboard whether or not the provider answers.
                     history.record(userId, session);
@@ -1413,7 +1455,7 @@ public class WorkoutSessionService {
                     }
                     session.finishAt(end, now);
                     if (!session.usesBlocks()) {
-                        writeBackInto(forgotten.userId(), session);
+                        writeBackInto(forgotten.userId(), session, true);
                         refreshProgression(forgotten.userId(), session);
                     }
                     history.record(forgotten.userId(), session);
@@ -1481,9 +1523,10 @@ public class WorkoutSessionService {
      * <p><b>Una seduta di scarico</b> (V195, 03/11) riscrive ripetizioni e recuperi, mai i carichi: sono quelli più
      * leggeri di una settimana, e la scheda resta la scheda. <b>Un esercizio alleggerito per un dolore</b> non riscrive
      * niente: con «Abbassa», e dal 06/11 anche fatto più leggero a mano sotto l'avviso
-     * ({@link WorkoutExerciseLog#closeUnderPain}).
+     * ({@link WorkoutExerciseLog#closeUnderPain}). <b>Con «Salva come scheda nuova»</b> ({@code thePlanLearns} falso, 14/11)
+     * non riscrive niente: la copia ha già i numeri di oggi, e la scheda di partenza resta com'era.
      */
-    private void writeBackInto(UUID userId, WorkoutSession session) {
+    private void writeBackInto(UUID userId, WorkoutSession session, boolean thePlanLearns) {
         if (session.getPlanId() == null) {
             return;
         }
@@ -1496,6 +1539,10 @@ public class WorkoutSessionService {
                     .filter(exercise -> exercise.getPlanExerciseId() != null
                             && underPain.contains(exercise.getPlanExerciseId()))
                     .forEach(WorkoutExerciseLog::closeUnderPain);
+            // «Salva come scheda nuova» (14/11): la scheda di partenza resta com'era, e la riga sopra è dello storico.
+            if (!thePlanLearns) {
+                return;
+            }
             for (WorkoutExerciseLog exercise : session.getExercises()) {
                 // Un esercizio sostituito per oggi non riscrive la voce: i suoi pesi sono di un
                 // altro esercizio; e nemmeno uno alleggerito per un dolore.

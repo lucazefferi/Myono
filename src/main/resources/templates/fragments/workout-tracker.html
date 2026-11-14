@@ -1747,7 +1747,7 @@
 
   I tre comandi mandano lo stesso modulo con la loro scelta (keep), con htmx come «Termina», cosi' la pagina che arriva
   chiede il riepilogo del coach da se'. Il nome non e' obbligatorio: vuoto vale quello proposto. I nomi degli esercizi e
-  della scheda sono testo dell'atleta: solo th:text. Senza parametri: lo include la pagina della seduta (session/index).
+  della scheda sono testo dell'atleta: solo th:text. Senza parametri: lo include il tracker stesso, sotto la testata.
 */-->
 <dialog th:fragment="keepSheet" class="checkin-dialog session-keep-sheet" id="session-keep"
         th:with="apre=${openSheet == 'session-keep'}, free=${keepOffer.free()}"
