@@ -37,6 +37,9 @@ public class PhotoIntake {
 
     private static final Logger log = LoggerFactory.getLogger(PhotoIntake.class);
 
+    /** La frase di una foto che non si è potuta leggere adesso: il server era occupato con altre (14/11). */
+    public static final String BUSY = "photo.error.busy";
+
     /**
      * What came in, or the first reason none of it will be used.
      *
@@ -112,6 +115,12 @@ public class PhotoIntake {
                     return new Taken(List.of(), "photo.error.notAnImage");
                 }
                 images.add(written);
+            } catch (ImageShrink.Busy busy) {
+                // Il server sta già decodificando altre foto (14/11, ImageShrink.DECODERS): la foto è buona, è il momento
+                // che non lo è. Finisce la richiesta come ogni problema vero - mezza scheda letta sarebbe peggio - e la
+                // frase dice di riprovare, non che il file è sbagliato.
+                log.info("Photo not read: the image decoders are busy");
+                return new Taken(List.of(), BUSY);
             } catch (IOException unreadable) {
                 // The upload was announced and then could not be read: a connection that went away
                 // mid-request, most likely. Nothing the athlete did wrong and nothing they can fix by

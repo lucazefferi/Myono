@@ -127,17 +127,30 @@ public class SecurityConfig {
      * {@link StaleVisit}, which sends a visit with a dead cookie back to the same page when it is one of them.
      * The reasons for each are next to it in {@link #filterChain}.
      */
-    public static final List<String> PUBLIC_PAGES = List.of(
-            "/", "/login", "/login/throttled", "/register", "/privacy-policy", "/terms",
-            "/css/**", "/js/**", "/vendor/**", "/fonts/**", "/img/**",
-            "/manifest*.json", "/favicon.ico", "/error/**",
-            "/actuator/health", "/actuator/health/liveness", "/actuator/health/readiness");
+    public static final List<String> PUBLIC_PAGES = java.util.stream.Stream.concat(
+            java.util.stream.Stream.of("/", "/login", "/login/throttled", "/register", "/privacy-policy", "/terms",
+                    "/error/**", "/actuator/health", "/actuator/health/liveness", "/actuator/health/readiness"),
+            staticFiles().stream()).toList();
+
+    /**
+     * The files of {@code static/}, a part of {@link #PUBLIC_PAGES}: also where a remembered device is not looked up
+     * ({@link GracefulRememberMeServices}, 14/11), because nothing in them depends on who asks. A method and not a field,
+     * so that the order of two static initialisers cannot leave {@link #PUBLIC_PAGES} without them.
+     */
+    public static List<String> staticFiles() {
+        return List.of("/css/**", "/js/**", "/vendor/**", "/fonts/**", "/img/**", "/manifest*.json", "/favicon.ico");
+    }
 
     /** {@link #PUBLIC_PAGES} as a matcher, for {@link StaleVisit}. */
     static RequestMatcher publicPages() {
+        return matching(PUBLIC_PAGES);
+    }
+
+    /** A list of path patterns as one matcher: {@link #publicPages}, and the static files for the remembered device. */
+    static RequestMatcher matching(List<String> paths) {
         var builder = org.springframework.security.web.servlet.util.matcher.PathPatternRequestMatcher.withDefaults();
         return new org.springframework.security.web.util.matcher.OrRequestMatcher(
-                PUBLIC_PAGES.stream().map(path -> (RequestMatcher) builder.matcher(path)).toList());
+                paths.stream().map(path -> (RequestMatcher) builder.matcher(path)).toList());
     }
 
     @Bean
@@ -300,6 +313,10 @@ public class SecurityConfig {
                         .addHeaderWriter(new PagePermissions()))
                 // Throttle runs before authentication so brute-force attempts never reach BCrypt.
                 .addFilterBefore(loginThrottleFilter, UsernamePasswordAuthenticationFilter.class)
+                // Who may send a file, and how many bytes of files arrive at once, before the CSRF check reads the body
+                // into the spool: UploadGate (14/11). Built here and not a bean, so it is registered once.
+                .addFilterBefore(new UploadGate(sessionRegistry, expiredSession()),
+                        org.springframework.security.web.csrf.CsrfFilter.class)
                 .build();
     }
 
@@ -385,8 +402,9 @@ public class SecurityConfig {
             boolean secure, UserDetailsService users, PersistentTokenRepository tokens) {
         // Patient with the token it has just rotated: several requests after an expired session
         // used to look like a stolen cookie (S-057). See GracefulRememberMeServices.
-        PersistentTokenBasedRememberMeServices services =
-                new GracefulRememberMeServices(key, users, tokens);
+        GracefulRememberMeServices services = new GracefulRememberMeServices(key, users, tokens);
+        // Not on the files of static/: a cookie there was a database lookup for a stylesheet (14/11).
+        services.notOn(matching(staticFiles()));
         services.setParameter("remember-me");
         services.setCookieName(GracefulRememberMeServices.COOKIE);
         services.setTokenValiditySeconds((int) Duration.ofDays(days).toSeconds());

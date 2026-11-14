@@ -1,0 +1,16 @@
+<!DOCTYPE html>
+<!--/* La pagina del caricamento che il server non prende adesso (14/11, UploadGate): lo spool ha gia' tutto quello che
+       regge, o lo stesso atleta ha un altro caricamento in corso. Il disegno e' quello del 413, in fragments/error-page;
+       niente numero, come il 413 e il 500. La risposta porta Retry-After. */-->
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout :: page(~{::title}, ~{::main})}"
+      lang="en">
+<head>
+    <title th:text="#{error.503.title}">One moment</title>
+</head>
+<body>
+<main class="app-shell">
+    <th:block th:replace="~{fragments/error-page :: page('', 'error.503', 'upload')}"></th:block>
+</main>
+</body>
+</html>

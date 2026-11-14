@@ -36,7 +36,7 @@ class ARememberedDeviceSurvivesARaceTest {
     private MockHttpServletRequest withCookie(String series, String value) {
         MockHttpServletRequest request = new MockHttpServletRequest();
         String raw = Base64.getEncoder().encodeToString(
-                (series + ":" + value).getBytes(StandardCharsets.UTF_8)).replace("=", "");
+                (inACookie(series) + ":" + inACookie(value)).getBytes(StandardCharsets.UTF_8)).replace("=", "");
         request.setCookies(new Cookie("remember-me", raw));
         return request;
     }
@@ -44,15 +44,15 @@ class ARememberedDeviceSurvivesARaceTest {
     @Test
     @DisplayName("la seconda richiesta con il token appena sostituito entra, e nessun token sparisce")
     void theSecondRequestInFlightGetsIn() {
-        tokens.createNewToken(new PersistentRememberMeToken("atleta@b.c", "serie", "vecchio", new Date()));
-        tokens.createNewToken(new PersistentRememberMeToken("atleta@b.c", "telefono", "t", new Date()));
+        tokens.createNewToken(new PersistentRememberMeToken("atleta@b.c", shaped("serie"), shaped("vecchio"), new Date()));
+        tokens.createNewToken(new PersistentRememberMeToken("atleta@b.c", shaped("telefono"), shaped("t"), new Date()));
 
         var first = services.autoLogin(withCookie("serie", "vecchio"), new MockHttpServletResponse());
         var second = services.autoLogin(withCookie("serie", "vecchio"), new MockHttpServletResponse());
 
         assertThat(first).isNotNull();
         assertThat(second).as("la richiesta partita prima della rotazione").isNotNull();
-        assertThat(tokens.getTokenForSeries("telefono")).as("gli altri dispositivi restano").isNotNull();
+        assertThat(tokens.getTokenForSeries(shaped("telefono"))).as("gli altri dispositivi restano").isNotNull();
     }
 
     /**
@@ -63,7 +63,7 @@ class ARememberedDeviceSurvivesARaceTest {
     @Test
     @DisplayName("un token revocato non entra, nemmeno dentro i trenta secondi di grazia")
     void aRevokedDeviceDoesNotGetInDuringTheGrace() {
-        tokens.createNewToken(new PersistentRememberMeToken("atleta@b.c", "serie", "vecchio", new Date()));
+        tokens.createNewToken(new PersistentRememberMeToken("atleta@b.c", shaped("serie"), shaped("vecchio"), new Date()));
         assertThat(services.autoLogin(withCookie("serie", "vecchio"), new MockHttpServletResponse()))
                 .as("il primo passaggio ruota il token").isNotNull();
 
@@ -76,16 +76,30 @@ class ARememberedDeviceSurvivesARaceTest {
     @Test
     @DisplayName("un token vecchio fuori tempo è un furto: via i token, ma niente 500")
     void aRealTheftSignsOutWithoutAnError() {
-        tokens.createNewToken(new PersistentRememberMeToken("atleta@b.c", "serie", "attuale", new Date()));
+        tokens.createNewToken(new PersistentRememberMeToken("atleta@b.c", shaped("serie"), shaped("attuale"), new Date()));
 
         MockHttpServletResponse response = new MockHttpServletResponse();
         var stolen = services.autoLogin(withCookie("serie", "rubato"), response);
 
         assertThat(stolen).isNull();
-        assertThat(tokens.getTokenForSeries("serie")).as("i token dell'atleta sono cancellati").isNull();
+        assertThat(tokens.getTokenForSeries(shaped("serie"))).as("i token dell'atleta sono cancellati").isNull();
         assertThat(List.of(response.getCookies())).anySatisfy(cookie -> {
             assertThat(cookie.getName()).isEqualTo("remember-me");
             assertThat(cookie.getMaxAge()).isZero();
         });
+    }
+
+    /**
+     * Una parola nella forma dei cookie che l'applicazione scrive: il Base64 di sedici byte. Dal 14/11 un cookie di
+     * un'altra forma si rifiuta prima di cercarne la serie ({@code GracefulRememberMeServices.couldBeOurs}).
+     */
+    static String shaped(String word) {
+        return java.util.Base64.getEncoder().encodeToString(
+                java.util.Arrays.copyOf(word.repeat(16).getBytes(StandardCharsets.UTF_8), 16));
+    }
+
+    /** Come Spring scrive una parte nel cookie: la parola nella sua forma, codificata per l'indirizzo. */
+    static String inACookie(String word) {
+        return java.net.URLEncoder.encode(shaped(word), StandardCharsets.UTF_8);
     }
 }

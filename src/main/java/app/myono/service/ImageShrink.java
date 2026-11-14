@@ -8,6 +8,8 @@ import java.awt.image.BufferedImage;
 import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
+import java.util.concurrent.Semaphore;
+import java.util.concurrent.TimeUnit;
 
 import javax.imageio.IIOImage;
 import javax.imageio.ImageIO;
@@ -32,6 +34,10 @@ import app.myono.dto.UploadedImage;
  * the JPEG again is what drops the EXIF block - the phone's GPS position, the device - and it is also
  * what used to drop the orientation, so a portrait photo reached the model lying on its side (scan
  * S-102): the orientation is read before the block goes, and applied to the pixels.
+ *
+ * <p>E poche alla volta (14/11): al più {@link #DECODERS} foto si decodificano insieme in tutto il processo, e quella che
+ * non trova posto entro {@link #DECODER_WAIT_MS} non si legge ({@link Busy}). Il tetto per foto c'era già, quello del
+ * processo no.
  */
 public final class ImageShrink {
 
@@ -55,6 +61,39 @@ public final class ImageShrink {
      */
     static final long MAX_DECODED_PIXELS = 50L * 1_000_000L;
 
+    /**
+     * Quante foto si decodificano insieme, in tutto il processo (14/11).
+     *
+     * <p>Una foto da telefono decodificata e ridisegnata costa 50-60 MB di heap e fino a due secondi di CPU (la lettura a un
+     * pixel su due di {@link #subsampling}, il disegno, la JPEG). Senza un tetto, i thread virtuali non ne hanno nessuno:
+     * dieci caricamenti nello stesso istante erano dieci decodifiche, 600 MB su un heap di 1536 con
+     * {@code ExitOnOutOfMemoryError}, e due CPU occupate per tutti. Due, quante sono le CPU del container.
+     */
+    static final int DECODERS = 2;
+
+    /**
+     * Quanto aspetta una foto il suo turno, in millisecondi: una o due decodifiche davanti, non una coda. Oltre, la foto
+     * non si legge e chi l'ha mandata riprova ({@link Busy}).
+     */
+    static final int DECODER_WAIT_MS = 2_000;
+
+    /** Equo: chi aspetta da più tempo passa prima, e nessuno resta indietro per sempre. */
+    private static final Semaphore DECODING = new Semaphore(DECODERS, true);
+
+    /**
+     * Il processo sta già decodificando {@link #DECODERS} foto da più di {@link #DECODER_WAIT_MS}: questa non si legge
+     * adesso. Un'{@link IOException} perché è la strada che ogni chiamante già prende per «non letta»: chi non la
+     * distingue rifiuta la foto, che è il lato sicuro. {@code PhotoIntake} e {@code ProfilePhotoService} la distinguono, e
+     * dicono «riprova fra poco» ({@code photo.error.busy}) invece di «non è una foto».
+     */
+    public static final class Busy extends IOException {
+        private static final long serialVersionUID = 1L;
+
+        Busy() {
+            super("image decoders busy");
+        }
+    }
+
     private ImageShrink() {
     }
 
@@ -66,22 +105,68 @@ public final class ImageShrink {
      * in the JDK) travelled to the provider byte for byte, GPS position included, and a HEIC the
      * provider does not read at all - the call failed after spending the athlete's photo allowance
      * (scan S-133). A header that lies about its size, or a broken file, is refused the same way.
+     *
+     * @throws Busy when the decoders are all taken for longer than {@link #DECODER_WAIT_MS}: not a refusal of the photo,
+     *     a «try again» (14/11)
      */
-    public static UploadedImage forTheModel(UploadedImage photo) {
+    public static UploadedImage forTheModel(UploadedImage photo) throws Busy {
         try {
             byte[] smaller = toJpeg(photo.content(), MODEL_EDGE_PX, MODEL_JPEG_QUALITY);
             return smaller == null ? null : new UploadedImage("image/jpeg", smaller);
+        } catch (Busy busy) {
+            throw busy;
         } catch (IOException | RuntimeException e) {
             return null;
         }
     }
 
     /**
-     * Decodes, turns upright, scales to fit {@code maxEdge}, and writes a JPEG.
+     * Decodes, turns upright, scales to fit {@code maxEdge}, and writes a JPEG - holding one of the {@link #DECODERS}
+     * permits for the whole of it, because the heap and the CPU go to all three steps, not to the decoding alone.
      *
      * @return the encoded bytes, or null when the input is not a decodable image
+     * @throws Busy when no permit came within {@link #DECODER_WAIT_MS}
      */
     static byte[] toJpeg(byte[] upload, int maxEdge, float quality) throws IOException {
+        if (!acquireADecoder()) {
+            throw new Busy();
+        }
+        try {
+            return decodeAndWrite(upload, maxEdge, quality);
+        } finally {
+            DECODING.release();
+        }
+    }
+
+    /** Waits up to {@link #DECODER_WAIT_MS} for a decoder; an interrupted wait keeps the interrupt and gets none. */
+    private static boolean acquireADecoder() {
+        try {
+            return DECODING.tryAcquire(DECODER_WAIT_MS, TimeUnit.MILLISECONDS);
+        } catch (InterruptedException interrupted) {
+            Thread.currentThread().interrupt();
+            return false;
+        }
+    }
+
+    /** The decoders free right now. Read by the tests: a permit never given back looks like nothing until the third photo. */
+    static int freeDecoders() {
+        return DECODING.availablePermits();
+    }
+
+    /**
+     * Takes a decoder and holds it: for the tests that fill the decoders to see the wait. False when none came within a
+     * second - a permit lost by an earlier call, which the test must report rather than wait for.
+     */
+    static boolean holdADecoder() throws InterruptedException {
+        return DECODING.tryAcquire(1, TimeUnit.SECONDS);
+    }
+
+    /** Gives back a decoder taken by {@link #holdADecoder}. */
+    static void giveBackADecoder() {
+        DECODING.release();
+    }
+
+    private static byte[] decodeAndWrite(byte[] upload, int maxEdge, float quality) throws IOException {
         BufferedImage source = readBounded(upload, maxEdge);
         if (source == null) {
             return null;

@@ -68,6 +68,7 @@ class EveryPageHasAWayBackTest {
             "error/403",         // hanno già la loro via d'uscita, con le parole del caso
             "error/404",
             "error/413",
+            "error/503",
             "error/500",
             "training/start",       // «Scegli la scheda», a schermo intero come il mock (23/10): la X in alto torna alla home
             "training/live-run",    // a schermo intero: la X da pronta, poi si esce con STOP e il riepilogo

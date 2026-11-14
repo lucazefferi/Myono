@@ -3,6 +3,7 @@ package app.myono.security;
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
 import java.time.Duration;
+import java.util.Base64;
 
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.core.userdetails.UserDetailsService;
@@ -11,6 +12,8 @@ import org.springframework.security.web.authentication.rememberme.InvalidCookieE
 import org.springframework.security.web.authentication.rememberme.PersistentRememberMeToken;
 import org.springframework.security.web.authentication.rememberme.PersistentTokenBasedRememberMeServices;
 import org.springframework.security.web.authentication.rememberme.PersistentTokenRepository;
+import org.springframework.security.web.authentication.rememberme.RememberMeAuthenticationException;
+import org.springframework.security.web.util.matcher.RequestMatcher;
 
 import com.github.benmanes.caffeine.cache.Cache;
 import com.github.benmanes.caffeine.cache.Caffeine;
@@ -58,6 +61,9 @@ public class GracefulRememberMeServices extends PersistentTokenBasedRememberMeSe
             .expireAfterWrite(GRACE)
             .build();
 
+    /** Where the cookie is not read at all: the files of {@code static/} ({@link #notOn}). None until it is set. */
+    private RequestMatcher skipped = request -> false;
+
     public GracefulRememberMeServices(String key, UserDetailsService users,
             PersistentTokenRepository tokens) {
         super(key, users, tokens);
@@ -65,7 +71,53 @@ public class GracefulRememberMeServices extends PersistentTokenBasedRememberMeSe
     }
 
     /**
-     * The grace, and then Spring's own check.
+     * The requests on which a remembered device is not looked up: {@code SecurityConfig.staticFiles()}.
+     *
+     * <p>14/11: the security chain runs on every request, statics included, and an anonymous request with the cookie
+     * went to the database on each - two reads of the series (ours below and Spring's) and the athlete - for a
+     * stylesheet, whose content is the same for everybody. A forged cookie on {@code /css/app.css} in a loop was a
+     * stream of queries on a pool of ten that the page never needed.
+     */
+    public void notOn(RequestMatcher requests) {
+        this.skipped = requests;
+    }
+
+    /**
+     * Nothing on the static files ({@link #notOn}), and the rest as Spring does it. The athlete is signed in by the page
+     * that loads them, which is not a static file.
+     */
+    @Override
+    public org.springframework.security.core.Authentication autoLogin(HttpServletRequest request,
+            HttpServletResponse response) {
+        if (skipped.matches(request)) {
+            return null;
+        }
+        return super.autoLogin(request, response);
+    }
+
+    /**
+     * Whether a part of the cookie can be one this application wrote: Spring writes the series and the token as the
+     * Base64 of {@link #DEFAULT_SERIES_LENGTH} and {@link #DEFAULT_TOKEN_LENGTH} random bytes, and nothing else. A
+     * value of any other shape is refused before the database is asked about it (14/11).
+     */
+    static boolean couldBeOurs(String part, int bytes) {
+        if (part == null || part.length() != Base64.getEncoder().encodeToString(new byte[bytes]).length()) {
+            return false;
+        }
+        try {
+            return Base64.getDecoder().decode(part).length == bytes;
+        } catch (IllegalArgumentException notBase64) {
+            return false;
+        }
+    }
+
+    /**
+     * The shape, the grace, and then Spring's own check.
+     *
+     * <p><b>The shape first</b> (14/11): two parts, each the Base64 of sixteen random bytes. Anything else is not a
+     * cookie of ours, and is refused like Spring refuses a malformed one - the cookie is cleared, nobody is signed in -
+     * without a query. And <b>one read of the series, not two</b>: a series the table does not have is refused here, as
+     * Spring would refuse it after reading it again.
      *
      * <p>The series is read first and the grace applies only while it still exists, for the same
      * athlete (scan S-112). The memory of the replaced value is not the authority: signing out or
@@ -76,23 +128,24 @@ public class GracefulRememberMeServices extends PersistentTokenBasedRememberMeSe
     @Override
     protected UserDetails processAutoLoginCookie(String[] cookieTokens, HttpServletRequest request,
             HttpServletResponse response) {
-        PersistentRememberMeToken current =
-                cookieTokens.length == 2 ? tokens.getTokenForSeries(cookieTokens[0]) : null;
-        if (current != null) {
-            Replaced replaced = justReplaced.getIfPresent(current.getSeries());
-            if (replaced != null && replaced.username().equals(current.getUsername())
-                    && same(replaced.previousValue(), cookieTokens[1])) {
-                // A request that left before the rotation: the same device, not a thief. No new
-                // rotation, or the next request in flight would be the one that looks stolen.
-                return getUserDetailsService().loadUserByUsername(replaced.username());
-            }
+        if (cookieTokens.length != 2 || !couldBeOurs(cookieTokens[0], DEFAULT_SERIES_LENGTH)
+                || !couldBeOurs(cookieTokens[1], DEFAULT_TOKEN_LENGTH)) {
+            throw new InvalidCookieException("remember-me cookie not in the shape this application writes");
+        }
+        PersistentRememberMeToken current = tokens.getTokenForSeries(cookieTokens[0]);
+        if (current == null) {
+            throw new RememberMeAuthenticationException("no persistent token for this series");
+        }
+        Replaced replaced = justReplaced.getIfPresent(current.getSeries());
+        if (replaced != null && replaced.username().equals(current.getUsername())
+                && same(replaced.previousValue(), cookieTokens[1])) {
+            // A request that left before the rotation: the same device, not a thief. No new
+            // rotation, or the next request in flight would be the one that looks stolen.
+            return getUserDetailsService().loadUserByUsername(replaced.username());
         }
         try {
             UserDetails user = super.processAutoLoginCookie(cookieTokens, request, response);
-            if (current != null) {
-                justReplaced.put(current.getSeries(),
-                        new Replaced(current.getTokenValue(), current.getUsername()));
-            }
+            justReplaced.put(current.getSeries(), new Replaced(current.getTokenValue(), current.getUsername()));
             return user;
         } catch (CookieTheftException theft) {
             // The tokens are already gone, which is right for a real theft. What is not right is the

@@ -12,7 +12,7 @@ non più su Railway, quindi ogni limite si cambia con un rilascio; la prova legg
 `prod`, come la legge la produzione.
 
 Verificata sul codice il 23/10/2026; la riga del pasto il 03/11/2026; i token prenotati, gli account illimitati, gli
-allarmi e il fusibile in euro il 14/11/2026.
+allarmi, il fusibile in euro e la sezione 3 il 14/11/2026.
 
 ## 1. Le funzioni dell'atleta che usano il modello
 
@@ -168,3 +168,33 @@ raccolta aperta si rifiuta prima di essere letta.
 **Senza un contatore** restano i salvataggi che non chiamano il modello: le serie del tracker, le schede, il peso, il
 profilo, gli allenamenti scritti a mano, lo storico, le preferenze. Non costano niente; li
 limitano l'accesso, il gettone CSRF, la proprietà nella query e la lunghezza dei campi (`TextLimits`).
+## 3. Il server: quanto prende uno solo, e quanto lavoro pesante insieme
+
+Dal 14/11: uno solo non riempie lo spool, non tiene le connessioni, non satura la CPU. Le richieste girano su thread
+virtuali, quindi nessun numero di thread fa da tetto: lo fanno questi. La prova legge anche ogni `new Semaphore(` del
+codice e ogni `server.tomcat.*`, e va rossa quando uno nasce senza la sua riga qui.
+
+| Limite | Cosa | Fonte | Produzione |
+|---|---|---|---|
+| Byte di caricamenti in arrivo insieme | i multipart di tutti gli atleti, contati dal `Content-Length` prima che Tomcat legga le parti; lo spool su `/dev/shm` ha circa 61 MB; oltre, 503 | `UploadGate.SPOOL_BUDGET_KB = 57_344` (56 MB) | 57.344 KB |
+| Caricamenti in corso per atleta | il secondo dello stesso atleta, mentre il primo arriva, prende il 503; le foto in fila partono una per richiesta, una dopo l'altra | uno, `UploadGate` | uno |
+| Fra quanto riprovare | `Retry-After` del 503 dei caricamenti | `UploadGate.RETRY_AFTER_SECONDS = 10` | 10 s |
+| Decodifiche di foto insieme | ogni foto per il modello e quella del profilo; una costa 50-60 MB di heap e fino a 2 s di CPU | `ImageShrink.DECODERS = 2` | 2 |
+| Attesa di una decodifica | poi la foto non si legge, «Myono sta leggendo altre foto», e si rimanda | `ImageShrink.DECODER_WAIT_MS = 2_000` | 2.000 ms |
+| Ricerche intere della settimana insieme | «Ripianifica la settimana», la chat, il mattino; la settimana patologica costa circa mezzo secondo di CPU, e una richiesta ne fa fino a tre | `WeekRearranger.SEARCHES_AT_ONCE = 1` | 1 |
+| Attesa del turno di una ricerca | poi la ricerca si fa corta, non si rifiuta | `WeekRearranger.SEARCH_WAIT_MS = 1_000` | 1.000 ms |
+| Nodi di una ricerca, intera e corta | la corta circa 60 ms di CPU contro 500-630 | `WeekRearranger.MOST_NODES = 2_000_000`, `WeekRearranger.SHORT_NODES = 20_000` | 2.000.000 / 20.000 |
+| Una richiesta multipart | sopra le quattro foto da 10 MiB di `PhotoLimits` | `spring.servlet.multipart.max-request-size = 48MB` | 48 MB |
+| Un file in un multipart | sopra i 10 MiB di una foto | `spring.servlet.multipart.max-file-size = 25MB` | 25 MB |
+| Parti di un multipart | il modulo con più parti è «Carica .FIT», 20 file e il gettone | `server.tomcat.max-part-count = 30` | 30 |
+| Un modulo che non è un file | il più grande sta sotto i 50 KB | `server.tomcat.max-http-form-post-size = 256KB` | 256 KB |
+| Connessioni aperte insieme | alto di proposito: dietro al proxy di Railway non si contano per rete, e un tetto basso lo riempie uno solo | `server.tomcat.max-connections = 8192` | 8192 |
+| Attesa dei byte di una richiesta | la prima riga, e ogni pezzo del corpo dopo il precedente; il default incorporato è 60 s | `server.tomcat.connection-timeout = 20s` | 20 s |
+| Connessione ferma fra due richieste | | `server.tomcat.keep-alive-timeout = 20s` | 20 s |
+
+- **Il cancello dei caricamenti** (`UploadGate`) sta prima del controllo del gettone, che altrimenti legge il corpo intero
+  nello spool anche per chi non ha fatto l'accesso. Un multipart passa solo con una sessione viva di un atleta (altrimenti
+  la risposta di una sessione scaduta, mai «file troppo grande»), solo verso gli indirizzi che prendono file (altrimenti
+  415; l'elenco lo tiene `EveryUploadIsBehindTheGateTest`), solo con il `Content-Length` (altrimenti 411).
+- **Il cookie di «Mantieni l'accesso» non si legge sui file statici**, e uno che non ha la forma dei nostri non arriva al
+  database: un cookie inventato su un foglio di stile non costa una query (`AForgedRememberedDeviceCostsNoQueryIT`).

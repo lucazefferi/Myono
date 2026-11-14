@@ -58,6 +58,16 @@ class TheErrorPagesReadLikeTheMockTest {
                 .contains("Riprova con meno foto").contains("Torna alla home");
     }
 
+    /** 14/11, UploadGate: lo spool pieno o un altro caricamento in corso dicono di rimandare, senza il numero. */
+    @Test
+    @DisplayName("il 503 dei caricamenti dice di rimandare fra poco, senza il numero")
+    void theUploadBusy() {
+        String main = page("error/503", true);
+
+        assertThat(main).doesNotContain("error-page-number").contains("Un momento")
+                .contains("Rimandale fra qualche secondo").contains("Torna alla home");
+    }
+
     @Test
     @DisplayName("senza l'accesso: il marchio, il titolo come h2, e nessun menu da aprire")
     void anonymous() {
