@@ -139,7 +139,7 @@ class TheTesterPathTest {
      * firmata la 2 il percorso è finito di nuovo, nella versione di adesso.
      */
     @Test
-    @DisplayName("un'NDA firmata nella versione 1 si rifirma, e firmata la 2 il percorso è chiuso di nuovo")
+    @DisplayName("un'NDA firmata nella versione 1 si rifirma, e firmata quella di adesso il percorso è chiuso di nuovo")
     void theOldNdaIsSignedAgain() {
         Map<String, Accepted> before = new HashMap<>();
         before.put("NDA", new Accepted(1, NOW));
@@ -156,9 +156,24 @@ class TheTesterPathTest {
                         () -> new EnumMap<>(Card.class)))))
                 .as("e non è una nota in Home: la chiede il cancello").isEmpty();
         assertThat(path.accept(ATHLETE, Card.NDA, true, true, DAVIDE, TODAY, NOW)).isEqualTo(Outcome.DONE);
-        verify(repository).accept(ATHLETE, "NDA", 2, NOW,
+        verify(repository).accept(ATHLETE, "NDA", Card.NDA.version(), NOW,
                 new AgreementRepository.Identity("Davide", "Rossi", java.time.LocalDate.of(1991, 2, 3)));
         verify(repository).finish(ATHLETE, TesterAgreements.VERSION, NOW);
+    }
+
+    @Test
+    @DisplayName("un'NDA firmata nella versione 2 vale ancora: la 3 è una nota in Home, non una firma da rifare (14/11)")
+    void theSecondNdaIsReadNotSigned() {
+        Map<String, Accepted> before = new HashMap<>();
+        before.put("NDA", new Accepted(2, NOW));
+        before.put("DAILY", new Accepted(1, NOW));
+        before.put("REPORT", new Accepted(1, NOW));
+        before.put("SHARE", new Accepted(1, NOW));
+        when(repository.accepted(ATHLETE)).thenReturn(before);
+
+        assertThat(path.firstMissing(ATHLETE)).as("il percorso resta chiuso").isEmpty();
+        assertThat(path.changed(ATHLETE)).as("la nota in Home").containsExactly(Card.NDA);
+        assertThat(Card.NDA.version()).isEqualTo(3);
     }
 
     @Test

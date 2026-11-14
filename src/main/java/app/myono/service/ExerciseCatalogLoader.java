@@ -25,7 +25,7 @@ import app.myono.dto.CatalogExercise;
  * <ol>
  *   <li><b>Mai ritirare un id perché manca dal file.</b> Un rollback a un'immagine vecchia ritirerebbe gli id nuovi.
  *       Il ritiro si scrive nel file ({@code retired}), e l'elenco degli id pubblicati può solo crescere
- *       ({@code TheExerciseCatalogTest}).</li>
+ *       ({@code TheExerciseCatalogTest}); l'unica eccezione è V228, che il 14/11 ha tolto i 35 id di prima.</li>
  *   <li><b>Non scrive niente se niente è cambiato</b>: {@code ON CONFLICT ... WHERE ... IS DISTINCT FROM}, in una
  *       transazione sola con un'attesa massima del lucchetto e un lucchetto consultivo, per due container che partono
  *       insieme. Aggiornare colonne che non sono chiave non blocca le chiavi esterne del container vecchio.</li>

@@ -107,7 +107,7 @@ class TheMaskAlwaysCarriesTheLogoTest {
 
     /**
      * Il pennello non ha ancora una sua «myono» (09/11): con il nome di prima aveva il marchio scritto a pennello (<i>«se cambio
-     * stile di font deve cambiare anche il logo, e usare questo»</i>), e quel marchio diceva Myono. Intanto il carattere a
+     * stile di font deve cambiare anche il logo, e usare questo»</i>), e quel marchio diceva il nome di prima. Intanto il carattere a
      * pennello e la sola parola portano il marchio ufficiale, lo stesso file: un marchio a pennello nuovo e' un file nuovo
      * in questi tre posti, e questa prova si riscrive con lui.
      */

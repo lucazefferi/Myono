@@ -64,14 +64,54 @@ class WhoWroteACardStaysInStepIT extends DatabaseIntegrationTestBase {
         }
     }
 
+    @Test
+    @DisplayName("il riempimento della colonna nuova non sposta updated_at: le schede di Myono non salgono in cima all'elenco")
+    void theBackfillKeepsTheTimeOfACard() throws Exception {
+        String before = theColumnBefore();
+        UUID athlete = ItUsers.insert(jdbc, "who-wrote-time");
+        UUID plan = UUID.randomUUID();
+        java.sql.Timestamp then = java.sql.Timestamp.from(java.time.Instant.parse("2026-11-01T10:00:00Z"));
+        // Una scheda com'era prima di V229: la colonna di prima vera, quella nuova al suo default. Il trigger che le tiene
+        // in pari si spegne per scriverla così, e quello di updated_at per fissarle l'ora.
+        jdbc.execute("ALTER TABLE training_plans DISABLE TRIGGER training_plans_who_wrote");
+        jdbc.execute("ALTER TABLE training_plans DISABLE TRIGGER trg_training_plans_updated_at");
+        try {
+            jdbc.update("INSERT INTO training_plans (id, user_id, name, " + before + ", updated_at) VALUES (?, ?, 'A', TRUE, ?)",
+                    plan, athlete, then);
+        } finally {
+            jdbc.execute("ALTER TABLE training_plans ENABLE TRIGGER trg_training_plans_updated_at");
+            jdbc.execute("ALTER TABLE training_plans ENABLE TRIGGER training_plans_who_wrote");
+        }
+        try {
+            jdbc.execute(theBackfill());
+
+            Map<String, Object> row = jdbc.queryForMap("SELECT myono_wrote, updated_at FROM training_plans WHERE id = ?", plan);
+            assertThat(row.get("myono_wrote")).isEqualTo(true);
+            assertThat(row.get("updated_at")).as("l'ora della scheda resta la sua").isEqualTo(then);
+            jdbc.update("UPDATE training_plans SET name = 'B' WHERE id = ?", plan);
+            assertThat(jdbc.queryForObject("SELECT updated_at FROM training_plans WHERE id = ?", java.sql.Timestamp.class,
+                    plan)).as("e dopo il trigger di updated_at è di nuovo acceso").isAfter(then);
+        } finally {
+            jdbc.update("DELETE FROM training_plans WHERE user_id = ?", athlete);
+        }
+    }
+
+    /** Le istruzioni del riempimento, lette dalla migrazione fra i suoi due segni. */
+    private static String theBackfill() throws Exception {
+        String sql = theMigration();
+        int from = sql.indexOf("-- riempimento: da qui");
+        int to = sql.indexOf("-- riempimento: fino a qui");
+        assertThat(from).as("la migrazione segna il riempimento").isPositive();
+        return sql.substring(from, to);
+    }
+
     private Map<String, Object> both(String before, UUID plan) {
         return jdbc.queryForMap("SELECT " + before + " AS old, myono_wrote AS now FROM training_plans WHERE id = ?", plan);
     }
 
     /** La colonna che il trigger copia, letta da {@code NEW.…_wrote} nella migrazione. */
     private static String theColumnBefore() throws Exception {
-        String sql = new ClassPathResource("db/migration/V229__who_wrote_a_card_says_myono.sql")
-                .getContentAsString(StandardCharsets.UTF_8);
+        String sql = theMigration();
         Matcher column = Pattern.compile("NEW\\.([a-z]+_wrote)").matcher(sql);
         while (column.find()) {
             if (!column.group(1).equals("myono_wrote")) {
@@ -79,5 +119,10 @@ class WhoWroteACardStaysInStepIT extends DatabaseIntegrationTestBase {
             }
         }
         throw new AssertionError("la migrazione non nomina la colonna di prima");
+    }
+
+    private static String theMigration() throws Exception {
+        return new ClassPathResource("db/migration/V229__who_wrote_a_card_says_myono.sql")
+                .getContentAsString(StandardCharsets.UTF_8);
     }
 }

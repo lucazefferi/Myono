@@ -48790,7 +48790,7 @@ sono codice di passaggio, e il registro deve dire cosa è stato tolto.
 
 ## 2026-11-14 (2) — Solo Myono: il nome di prima esce dal codice, dai documenti, dal database e dalle prove, tranne quello che la build installata usa ancora
 
-Luca, 14/11: *«Hybris nella code base, nei documenti, non deve più apparire, deve essere solo myOno [...] Se tu puoi
+Luca, 14/11: *«[il nome di prima] nella code base, nei documenti, non deve più apparire, deve essere solo myOno [...] Se tu puoi
 modificarlo, in quel punto lo devi fare. Anche nel database, se c'è qualche tabella [...] Né colonne, né tabelle, né
 documenti, né codice»*. Il 12/11 il nome di prima era uscito dai nomi interni, ma restava in circa 1.800 righe di 300 file:
 commenti, prove, documenti storici, la colonna di chi ha scritto una scheda, i 35 id ritirati del catalogo, le chiavi del
@@ -48801,7 +48801,10 @@ browser lette per compatibilità, una regola del coach. Le domande fatte prima d
 - **le migrazioni già applicate**: *«lo storico può anche rimanere, l'importante è che il database attuale e le migrazioni
   attuali non abbiano più quei riferimenti»*. Le dieci da V82 a V225 restano com'erano (Flyway ne confronta l'impronta);
 - **i 35 id ritirati del catalogo**, contro la regola di V138 che un id pubblicato resta: *«Sì, cancellali»*;
-- **i testi legali**, dove il nome di prima collegava quello che si era accettato al nome di oggi: *«Toglilo anche lì»*;
+- **i testi legali**, dove il nome di prima collegava quello che si era accettato al nome di oggi: *«Toglilo anche lì»*; e
+  dopo la revisione, sull'accordo dei tester, che è un testo firmato: *«Versione 3 nuova»*;
+- **l'impronta delle bozze di corsa**, la cui costante conteneva il nome: *«cambiala e amen [...] si perderanno quegli
+  allenamenti salvati nel local storage, ma sti cavoli»*;
 - **una guardia**, che deve scrivere la parola una volta: *«Sì, una prova sola»*;
 - **le conversazioni e le note scritte prima del 09/11**: *«No, sono dati loro»*.
 
@@ -48811,6 +48814,8 @@ browser lette per compatibilità, una regola del coach. Le domande fatte prima d
   V229 apre `myono_wrote` su `training_plans` e `macro_cycle_cards`, uguale alla colonna di prima, con un trigger che le tiene
   in pari: il codice nuovo scrive la nuova, l'istanza di prima nel minuto del rilascio scrive la vecchia, e ognuna legge il
   vero. La colonna di prima si toglie nel rilascio dopo (`DA-FARE.md` §94), come vuole la regola delle migrazioni.
+  Il riempimento spegne per le sue due UPDATE il trigger di `updated_at` (V104, V193): senza, ogni scheda scritta da Myono
+  avrebbe preso l'istante del rilascio e sarebbe salita in cima all'elenco (trovato dalla revisione).
   `TheRetiredHouseIdsLeaveIT` e `WhoWroteACardStaysInStepIT`, viste rosse senza il `DELETE` e senza la copia del trigger;
   leggono il prefisso e la colonna di prima dalle migrazioni, che restano l'unico posto dove sono scritti.
 - **Il codice.** Escono le compatibilità che la build 55 non usa: l'intestazione di prima della chat preparata, il valore di
@@ -48819,22 +48824,27 @@ browser lette per compatibilità, una regola del coach. Le domande fatte prima d
   il segno di caricamento di `run.js` e `story.js`. La costante dell'impronta della bozza di corsa è `bozza-corsa:v2`.
   `spring.application.name` è `myono`. Commenti, javadoc, prove e corpus del coach dicono Myono.
 - **I testi legali.** L'informativa (1.29) e i termini (1.4) dicono che fino alla 1.26 (e alla 1.1) l'app aveva un altro
-  nome, senza scriverlo; l'accordo dei tester, versione 1 e 2, dice Myono, con le stesse clausole e la stessa versione: chi
-  l'ha accettato non lo rifirma e non riceve una nota.
+  nome, senza scriverlo. L'accordo dei tester ha la **versione 3** (`fragments/tester-nda-v3.html`): la 2 senza il nome di
+  prima, con le stesse clausole, e il marchio di prima che resta del Titolare senza essere scritto. Basta leggerla
+  (`Card.NDA(3, 2)`, la nota `tester.changed.nda.3` in Home, il percorso `v3`). La 1 e la 2 restano com'erano, perché sono i
+  testi firmati: riscriverle, come era stato fatto in un primo giro, cambiava quello che i tester avevano accettato.
 - **I documenti**, storia compresa: questo registro, la specifica (le note `[vN]` riscritte, i numeri no), lo scan,
   l'archivio, `OPERAZIONI.md`, i mock e il deck, che si chiama `myono-deck` (il PDF rigenerato). Dove una frase parlava del
   cambio di nome ora dice «il nome di prima»; dove c'era una citazione, il nome dentro è Myono, o fra parentesi quadre
   quando Myono sarebbe un controsenso.
 - **La guardia.** `TheOldNameIsGoneTest` legge ogni file di git (anche i nuovi non aggiunti) e i nomi dei file, e rifiuta il
   nome di prima in ogni grafia, anche quella con la «u» di una citazione; le eccezioni sono due elenchi scritti,
-  `KEPT_FOR_THE_BUILD` e `HISTORY`, con le impronte di `.gitleaksignore`, che sono di commit vecchi. Vista rossa sui file
-  rimasti. Al suo posto escono le guardie parziali di `ProductNameTest`, `PrivacyNoticeTest`, `AppInstallTest` e
+  `KEPT_FOR_THE_BUILD` e `HISTORY`, con le impronte di `.gitleaksignore`, che sono di commit vecchi, e l'accordo firmato. I
+  nomi della build valgono solo nei file che li usano e nei documenti: altrove anche quelli sono un residuo. Vede anche la
+  grafia della dettatura, con la «i» e la «s», e controlla che `mobile/scripts` non scriva un
+  indirizzo di prima. Vista rossa sui file rimasti. Al suo posto escono le guardie parziali di `ProductNameTest`, `PrivacyNoticeTest`, `AppInstallTest` e
   `TheMaskAlwaysCarriesTheLogoTest`.
 
 **Deliberatamente non fatto.** Fuori dal repository restano la storia di git (i messaggi dei commit e i titoli delle pull
 request), i dati degli atleti, il nome del database dentro Postgres (*«Nome del db è ok»*, 12/11), e quello che solo Luca
 può cambiare: App Store Connect, i segreti di GitHub, il dominio di prima su Railway. Le variabili di Railway non le
 ho lette (la regola di non elencarle vale): se un valore dice ancora il nome di prima, lo vede Luca dal pannello.
-**Il prezzo**: l'impronta della bozza è nuova, quindi una corsa o delle ripetute cominciate prima del rilascio e finite
-dopo non si salvano (il server risponde 409, come a una corsa di un altro account) e la loro copia sul telefono non si
-riprende. Per questo il rilascio si fa quando nessuno si allena, la sera tardi.
+**Il prezzo, accettato da Luca**: l'impronta della bozza è nuova, quindi una copia sul telefono scritta prima del rilascio
+e non ancora salvata, fino a 48 ore prima, si perde: la pagina la cancella in silenzio, e una pagina aperta prima del
+rilascio riceve 409 al salvataggio, con la frase di una corsa di un altro account. Vale anche per una corsa finita e non
+salvata per la rete. Per questo il rilascio si fa la sera tardi.
