@@ -48370,6 +48370,12 @@ segnalazioni, una per eccezione, e ha piantato un null: `BUILD FAILURE`. Prese l
 - la skill `rilascio`, il §91 di `DA-FARE.md`, `OPERAZIONI.md` e il `README.md` dicevano ancora «non blocca», o «Medium»
   soltanto; e la deroga «i lotti li unisce Claude» è scaduta con l'ultimo lotto.
 
+> **[14/11]** Poche ore dopo `main` era già rosso: quattro segnalazioni nuove, arrivate con due commit di un'altra sessione
+> (un `String.format` con l'a capo sulla riga del test in `DashboardCommentService` e `ScheduledSessions`, un `getId()` forse
+> nullo in `AthleteEventService.wouldReplace`), mentre la CI di GitHub non gira e nessuno ha lanciato `mvn verify`. Corrette
+> con la PR della cancellazione di Strava (`TextTemplate.fill` e `Objects.equals`). La skill `rilascio` chiedeva `mvn clean test`, che
+> SpotBugs non lo lancia: ora chiede `mvn clean verify`.
+
 **Il conto del giorno**: 1.067 segnalazioni la mattina, zero la sera. 460 di iniezione di Spring e 9 query costruite con
 un'eccezione approvata prima, 22 eccezioni qui, e il resto, cioè più di 570, corretto nel codice, con due difetti veri
 trovati per strada (gli obiettivi dell'alimentazione e la chat che si vedeva vuota) e uno evitato dalla revisione (la
@@ -48728,7 +48734,7 @@ negli esempi del coach e nella frase di Salute.
   di Strava a ogni atleta che ne ha, con la strada di ogni fonte tolta (`ActivityService.deleteAllFromSource`, la stessa del
   consenso ritirato): un allenamento solo di Strava se ne va con i giri e i grafici, e la seduta che chiudeva torna da fare; uno
   visto anche dal telefono o da un file resta, ricostruito da quella fonte; uno importato prima delle fonti multiple si
-  cancella. Il conto va nel registro (`Strava history sweep: …`). `TheStravaHistoryLeavesIT` lo prova su un database vero, ed
+  cancella (e con lui un `.FIT` o una seduta fusi dentro prima del 21/09: sotto). Il conto va nel registro (`Strava history sweep: …`). `TheStravaHistoryLeavesIT` lo prova su un database vero, ed
   è stata vista rossa con la pulizia vuota. Nello stesso rilascio, Strava esce dai commenti e dai testi del codice, dagli
   esempi del coach (`CoachPrompt`, lo strumento della foto di un allenamento) e dalla frase di Salute su iPhone, e dai
   documenti vivi: `SPECIFICA.md` (le note datate restano, senza il nome), `OPERAZIONI.md` (la §9 dice ora della pulizia),
@@ -48736,6 +48742,27 @@ negli esempi del coach e nella frase di Salute.
 - **il secondo** (`DA-FARE.md` §93), dopo aver letto nel registro che la pulizia ha finito: via la pulizia, la targhetta
   `source.strava` e le prove che usano ancora `STRAVA`. Allora il nome resterà solo qui, nel registro dello scan,
   nell'archivio e nei commenti delle migrazioni.
+
+**Due scelte dopo la revisione indipendente**, chieste a Luca perché toccano dati che non tornano:
+- prima del 21/09 (V33-V88) un `.FIT` o una seduta di palestra fatta nell'app potevano finire fusi dentro un allenamento
+  arrivato prima da Strava; la V88 ha scritto per loro una sola osservazione, quella di Strava, quindi la pulizia li vede
+  «solo Strava» e li cancella interi, con i numeri del `.FIT`, e il legame con la seduta si perde. Quanti sono non si sa
+  (il database di produzione da qui non si legge). Proposto di contarli prima, o di salvarli; Luca: *«Cancella anche
+  quelli»*. Quel `.FIT` non si può ricaricare: `import_jobs` lo riconosce come già caricato;
+- su un allenamento che resta perché visto anche dal telefono restano i grafici secondo per secondo e i giri che aveva
+  portato Strava (una serie non dice da che fonte viene, ma il telefono non ne manda). Proposto di toglierli; Luca: *«No,
+  lasciali»*.
+
+**Corretto dalla revisione.** La strada delle righe di prima della V88 (`deleteByUserIdAndSource`) cancellava senza
+annunciarlo: una seduta chiusa da una di quelle righe restava «fatta» senza un allenamento dietro. Ora gli id si leggono
+prima (`ActivityRepository.idsByUserIdAndSource`) e l'evento parte come per le altre; vale anche per il consenso ritirato.
+Una ricerca degli atleti che fallisce non ferma l'avvio. E alcune parole: il registro scrive il tipo dell'errore, non il
+messaggio; «observation(s)» conta anche le righe tolte dagli allenamenti ricostruiti; il telefono non manda serie, quindi
+due commenti che lo dicevano sono corretti; la targhetta d'esempio è «File .FIT», come nell'app; la presentazione non dice
+più «Apple e Google da valutare» accanto alla slide che li dà attivi. `TheStravaHistoryLeavesIT` ha ora anche un
+allenamento del telefono che Strava aveva visto (resta del telefono, senza i giri di Strava) e una seduta chiusa da una
+riga vecchia (rossa senza la correzione). Era stata rossa anche nella suite intera, perché due corse dello stesso giorno: una
+seduta tornata da fare la richiude un'altra corsa del giorno (la regola del 16/10); ora stanno su giorni diversi.
 
 **Non si torna indietro**: gli allenamenti cancellati non si ricostruiscono, se non da una copia di sicurezza del database
 fatta prima del rilascio. Il 19/10 gli atleti collegati erano due, ma ha allenamenti importati anche chi si era

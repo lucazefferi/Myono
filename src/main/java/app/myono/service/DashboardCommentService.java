@@ -2742,7 +2742,7 @@ public class DashboardCommentService {
                 : MarkedDates.testOn(tests, session.plannedOn(), session.sport());
         if (test.isEmpty() || session.hasPlan()) {
             appendPlannedLine(text, session, today, contents);
-            test.ifPresent(found -> text.append("  ").append(String.format(Locale.ROOT, MarkedDates.THE_TEST, found.title())));
+            test.ifPresent(found -> text.append("  ").append(app.myono.util.TextTemplate.fill(MarkedDates.THE_TEST, found.title())));
             return;
         }
         text.append("- ").append(session.plannedOn().equals(today) ? "TODAY" : session.plannedOn())
@@ -2754,7 +2754,7 @@ public class DashboardCommentService {
         }
         text.append(": ").append(session.sport().name().toLowerCase(Locale.ROOT));
         appendWhatBecameOfIt(text, session);
-        text.append(' ').append(String.format(Locale.ROOT, MarkedDates.THE_TEST, test.get().title()));
+        text.append(' ').append(app.myono.util.TextTemplate.fill(MarkedDates.THE_TEST, test.get().title()));
     }
 
     /**

@@ -2532,16 +2532,20 @@ both in §12.
 
 Il collegamento è uscito il 19/10 (DECISIONI 2026-10-19 (9); le sue tabelle le toglie V167, §6). **Dal 13/11 la versione
 cancella all'avvio gli allenamenti importati da quel servizio**, con le loro fonti, i giri e i grafici
-(DECISIONI 2026-11-13 (26)): uno che anche un'altra fonte aveva visto resta, ricostruito da quella. **Non si torna
+(DECISIONI 2026-11-13 (26)): uno che anche un'altra fonte aveva visto resta, ricostruito da quella e con i grafici che
+aveva; uno in cui un `.FIT` o una seduta dell'app erano stati fusi prima del 21/09 se ne va intero, e quel `.FIT` non si
+ricarica (l'app lo riconosce come già caricato). **Non si torna
 indietro**: prima del deploy si fa una copia del database (§4), l'unica strada per riavere quegli allenamenti. Lo fa
 `StravaHistorySweep`, una classe di passaggio, prima che la versione riceva traffico; un atleta che non riesce non ferma
 l'avvio, si scrive nel log e si riprova al prossimo. **Nel log di Railway**, a ogni avvio, una riga sola: al primo
 
       Strava history sweep: <n> athlete(s), <m> observation(s) removed, <k> failed
 
+(«observation(s)»: le righe di Strava tolte, sia degli allenamenti cancellati sia di quelli ricostruiti da un'altra fonte),
 e quando non resta niente `Strava history sweep: nothing left`. **Letto «nothing left», la classe si toglie** con il rilascio
 successivo (`docs/lavoro/DA-FARE.md` §93). Un `failed` diverso da zero si guarda nelle righe `WARN` sopra, che dicono
-l'atleta e l'errore; il prossimo avvio riprova. Niente da fare su Railway. L'applicazione registrata sul sito del servizio si
+l'atleta e il tipo dell'errore (non il messaggio); il prossimo avvio riprova. Una riga `could not start` vuol dire che la
+ricerca stessa è fallita: l'avvio va avanti, e si riprova al prossimo. Niente da fare su Railway. L'applicazione registrata sul sito del servizio si
 può cancellare; era già inattiva (scan S-240).
 
 ---

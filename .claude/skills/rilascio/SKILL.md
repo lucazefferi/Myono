@@ -5,7 +5,9 @@ description: Portare un cambiamento di Myono dal codice alla produzione - suite 
 
 # Il rilascio
 
-1. **La suite, da pulito**: `mvn -o -q clean test`. Verde, o non si committa. L'hook prima del commit
+1. **La suite, da pulito**: `mvn -o -q clean verify`, con Docker acceso. Verde, o non si committa: `verify` lancia anche
+   le prove d'integrazione e SpotBugs, che dal 13/11 blocca (con `clean test` il 14/11 `main` è finito rosso per quattro
+   segnalazioni che nessuno aveva visto, DECISIONI 2026-11-13 (20)). L'hook prima del commit
    lancia solo le prove veloci: la suite intera è questo passo.
    **E verde vuol dire anche che le IT sono girate**: senza Docker si saltano da sole e la suite esce verde lo
    stesso. Il 25/10 il demone era morto con il riavvio della sessione, la suite dopo il rebase è uscita verde senza IT,

@@ -73,6 +73,17 @@ class TheStravaHistoryLeavesIT extends DatabaseIntegrationTestBase {
         seenBy(athlete, shared, "HEALTHKIT", "hk-2", 5000, 50);
 
         UUID legacy = activity(athlete, "STRAVA", "st-old", 6000, 7);
+        UUID closedByLegacy = UUID.randomUUID();
+        jdbc.update("""
+                INSERT INTO planned_sessions (id, user_id, sport_type, planned_on, status, done_activity_id)
+                VALUES (?, ?, 'RUNNING', current_date - 7, 'DONE', ?)""", closedByLegacy, athlete, legacy);
+
+        UUID phoneFirst = activity(athlete, "HEALTHKIT", "hk-4", 4100, 9);
+        seenBy(athlete, phoneFirst, "HEALTHKIT", "hk-4", 4100, 50);
+        seenBy(athlete, phoneFirst, "STRAVA", "st-4", 4200, 80);
+        jdbc.update("""
+                INSERT INTO activity_laps (user_id, activity_id, lap_index, elapsed_s, distance_m, source)
+                VALUES (?, ?, 1, 400, 1000, 'STRAVA')""", athlete, phoneFirst);
 
         UUID untouched = activity(other, "HEALTHKIT", "hk-9", 4000, 3);
         seenBy(other, untouched, "HEALTHKIT", "hk-9", 4000, 50);
@@ -94,12 +105,20 @@ class TheStravaHistoryLeavesIT extends DatabaseIntegrationTestBase {
                 "SELECT status || ':' || coalesce(done_activity_id::text, '-') FROM planned_sessions WHERE id = ?",
                 String.class, planned))
                 .as("la seduta che chiudeva torna da fare").isEqualTo("PLANNED:-");
+        assertThat(jdbc.queryForObject(
+                "SELECT status || ':' || coalesce(done_activity_id::text, '-') FROM planned_sessions WHERE id = ?",
+                String.class, closedByLegacy))
+                .as("anche quella chiusa da una riga di prima delle fonti multiple").isEqualTo("PLANNED:-");
+        assertThat(jdbc.queryForObject("SELECT source FROM activities WHERE id = ?", String.class, phoneFirst))
+                .as("un allenamento del telefono che Strava aveva visto resta del telefono").isEqualTo("HEALTHKIT");
+        assertThat(count("SELECT count(*) FROM activity_laps WHERE activity_id = ?", phoneFirst))
+                .as("senza i giri che aveva portato Strava").isZero();
         assertThat(count("SELECT count(*) FROM activities WHERE id = ?", untouched))
                 .as("un atleta senza Strava non perde niente").isEqualTo(1);
 
         sweep.sweep();
         assertThat(count("SELECT count(*) FROM activities WHERE user_id = ?", athlete))
-                .as("una seconda volta non trova niente da togliere").isEqualTo(1);
+                .as("una seconda volta non trova niente da togliere").isEqualTo(2);
 
         jdbc.update("DELETE FROM users WHERE id IN (?, ?)", athlete, other);
     }

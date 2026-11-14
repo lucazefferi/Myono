@@ -931,8 +931,8 @@ corsa alle 20, o una seduta dura alle 22, senza che niente lo dica.
 
 ## 22. I grafici dal telefono: Apple Salute e Health Connect
 
-**Stato:** in lista il 25/09, deciso da Luca: *«[...] Google che Apple devono importare i grafici»*, e poi
-*«[...] teniamo a mente Apple e Google»*.
+**Stato:** in lista il 25/09, deciso da Luca: Google e Apple *«devono importare i grafici»*, e poi *«teniamo a mente
+Apple e Google»*.
 
 **Da dove viene.** Guardando la corsa di oggi, importata: *«l'attività è di oggi, perché dice
 che i grafici non sono disponibili?»*. I grafici si disegnano dai valori secondo per secondo
