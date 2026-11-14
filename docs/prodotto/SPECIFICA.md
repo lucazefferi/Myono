@@ -3127,6 +3127,9 @@ informativo senza vendor lock-in.
 > (distanza, tempo, passo, zona) o «Com'è andata? Da scrivere»; la riga porta al foglio del risultato, senza comandi in coda. La piega
 > conta le attività («1 attività»), e la sezione c'è anche con le sole gare (`docs/DECISIONI.md`, 2026-10-04 (5)). *(Da
 > [v4.148] c'è sempre.)*
+> **[v4.560] (2026-11-14)** **Tranne un test detto «non fatto»**: annullato con la sua seduta, e senza il suo allenamento in
+> quel giorno, non è più un giorno di «Attività recenti», come non chiede più il risultato dal 13/11 (`docs/DECISIONI.md`,
+> 2026-11-14 (8)).
 > **[v4.149] (2026-10-06)** **Sulla home la carta del giorno è il pannello della seduta**. Sotto il titolo, anche a carta
 > chiusa, «Scheda **Gambe** · 6 esercizi ›», che porta alla scheda. Aperta: «Esegui scheda» per primo (solo la seduta di
 > oggi, da fare, con una scheda), le sei caselle dell'agenda - ognuna apre il suo foglio sulla home, e il giorno è la

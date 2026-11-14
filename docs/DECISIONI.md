@@ -545,6 +545,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-11-07 (10) — Ogni coach che consiglia sa chi è l'atleta - età, sesso, taglia, quanto si allena - e lo fa sentire
 - 2026-11-09 (2) — Uno sport sconosciuto carica come la corsa
 - 2026-11-13 (5) — «Non hai fatto questo allenamento» sotto «Oggi», prima delle carte, e un test segnato «non fatto» non chiede più il risultato
+- 2026-11-14 (8) — Un test detto «non fatto» esce anche da «Attività recenti», non solo dalla carta del risultato
 - 2026-11-13 (25) — Via gli orari: un giorno è sì o no, lo dicono i giorni «no» del piano e un tocco in «Riorganizza» per quella settimana; «Stile di vita e orari» non c'è più
 - 2026-11-13 (26) — «Scegli i giorni in cui puoi allenarti»: il modulo del piano chiede i giorni sì, e i riposi sono quelli tolti
 - 2026-11-14 (4) — «Registra un allenamento» anche per ieri o fino a tre giorni fa: oggi è adesso, un giorno passato mezzogiorno, e la conferma dice la seduta segnata fatta
@@ -49139,3 +49140,23 @@ lì la condizione è già spessa (9 su 140), e un alone in Bento non c'è.
 
 **Cosa non si fa.** L'anello della condizione non cambia colore con la fascia: il colore lo dice il puntino, l'arco resta nei
 due colori della tavolozza. `TheConditionWordHasItsDotTest`.
+
+## 2026-11-14 (8) — Un test detto «non fatto» esce anche da «Attività recenti», non solo dalla carta del risultato
+
+**Cosa non andava.** Luca, 14/11, con la cattura di «Attività recenti»: *«Ho già risposto che il test di forza non l'ho fatto,
+perché rimane quello?»*. Sotto «Ultima sessione» c'era il test di forza di giovedì 12 con «Com'è andata? Da scrivere». Il 13/11
+(5) il «non fatto» aveva tolto la carta del risultato in cima alla Home e la domanda del coach, perché `waitingFor` usa la regola
+del test annullato (`CoachNudges.isCalledOff`: una seduta della sua disciplina saltata e nessuna ancora da fare). «Attività
+recenti» invece prende i test finiti dalle date segnate per conto suo (`LastSessionsService.finishedRaces`) e quella regola non
+la guardava: il test restava l'ultima sessione, e chiedeva il risultato di una cosa che l'atleta aveva detto di non aver fatto.
+
+**Cosa si fa.** `LastSessionsService` toglie i test annullati con la stessa regola, prima di scegliere i due giorni della carta:
+il giorno del test lascia il posto al giorno prima. Un test con il suo allenamento in quel giorno resta (`RaceRuns.linkedFrom`,
+la regola che lega già la corsa alla gara nella carta): il test c'è stato, anche con la seduta saltata. **E resta un test con il
+risultato scritto**: la carta del risultato guarda solo i test senza risultato, questa li vede tutti, e un test detto «non
+fatto», poi fatto lo stesso e scritto a mano, se ne sarebbe andato con il suo risultato (revisione indipendente). Le sedute del
+calendario si leggono una volta, e solo con un test finito nei trenta giorni della carta; i risultati dei test annullati, una
+volta, e solo se ce n'è uno. La carta è solo sulla Home (`DashboardController`): il coach e la chat il test annullato lo
+lasciavano già dal 13/11. `TrainingDayGroupingTest.aTestCalledOffIsNotADayOfTheCard`, `aTestWithItsResultStays`.
+
+**Cosa non si fa.** Una gara non ha una seduta che la annulla, come il 13/11: resta finché non si toglie dal suo foglio.
