@@ -19,8 +19,9 @@ jobs:
   dependency-check:
     name: Dependency-Check (main)
     runs-on: ubuntu-24.04
-    # Più delle PR: la prima volta, senza copia, il database NVD si scarica tutto.
-    timeout-minutes: 40
+    # Più delle PR: la prima volta, senza copia, il database NVD si scarica tutto (dai file per anno, in pochi minuti).
+    # Sessanta come in Fedelix.
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
         with:
@@ -44,7 +45,6 @@ jobs:
         env:
           NVD_API_KEY: ${{ secrets.NVD_API_KEY }}
         run: |
-          test -n "$NVD_API_KEY" || { echo "::error::manca il segreto NVD_API_KEY fra quelli di Actions"; exit 1; }
           mvn -B -C org.owasp:dependency-check-maven:update-only
 
       # Salvata solo se l'aggiornamento è riuscito: mai una copia a metà.

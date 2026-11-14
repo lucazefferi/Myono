@@ -1867,8 +1867,9 @@ un ambiente di test arriverà dopo (`docs/lavoro/DA-FARE.md` §91).
   copia, le PR controllano con quella vecchia, senza avvisare. GitHub manda l'avviso di un giro rosso a chi ha cambiato
   per ultimo la riga del `cron`; chi guarda davvero è Luca, da Actions → «Vulnerabilità».
 - **Il segreto `NVD_API_KEY`, in due posti**: Settings → Secrets and variables → **Actions** e → **Dependabot**, perché
-  le PR di Dependabot vedono solo i secondi (tutti e due aggiunti da Luca il 13/11). È la chiave del database NVD per
-  Dependency-Check; senza, il lavoro si ferma al primo passo con «manca il segreto NVD_API_KEY».
+  le PR di Dependabot vedono solo i secondi (tutti e due aggiunti da Luca il 13/11). Dal 14/11 il database NVD arriva dai
+  file statici per anno di NVD (`nvdDatafeedUrl` nel `pom.xml`, come in Fedelix), e con i file la chiave non serve: resta
+  configurata, ma senza il lavoro non si ferma più. La prima copia si scarica in pochi minuti, non in ore.
 - **Le immagini di Trivy e Gitleaks** sono fissate per digest dentro i `docker run` del workflow, dove Dependabot non
   guarda: si aggiornano a mano, come in Fedelix, leggendo il digest del tag nuovo da due mirror.
 - **Dependabot apre una PR per ecosistema** (`groups`, dal 13/11): ognuna fa girare tutta la CI. Una PR raggruppata

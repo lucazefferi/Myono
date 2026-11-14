@@ -1045,6 +1045,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-11-13 (19) — SpotBugs, le ultime 12 da correggere: i setter dei moduli copiano, il vettore delle note pure; 23 restano, da approvare come eccezioni
 - 2026-11-13 (20) — SpotBugs a zero e bloccante: 22 eccezioni approvate, una per campo o per metodo
 - 2026-11-13 (21) — La CI di Fedelix per intero, per main: Dependency-Check solo quando cambia il pom, il giro notturno del database NVD, la guida
+- 2026-11-14 (3) — Il database NVD dai file statici per anno, come in Fedelix: la prima copia in pochi minuti, e la chiave non serve più
 - 2026-11-13 (27) — Strava se ne va del tutto: gli allenamenti importati si cancellano, e il nome resta solo nella storia
 
 ### Dalla specifica (agosto): le deviazioni e le decisioni di allora
@@ -48857,3 +48858,22 @@ ho lette (la regola di non elencarle vale): se un valore dice ancora il nome di 
 e non ancora salvata, fino a 48 ore prima, si perde: la pagina la cancella in silenzio, e una pagina aperta prima del
 rilascio riceve 409 al salvataggio, con la frase di una corsa di un altro account. Vale anche per una corsa finita e non
 salvata per la rete. Per questo il rilascio si fa la sera tardi.
+
+## 2026-11-14 (3) — Il database NVD dai file statici per anno, come in Fedelix: la prima copia in pochi minuti, e la chiave non serve più
+
+Luca, 14/11: *«Fai un controllo su Fedelix e vedrai che adesso il database NVD non viene importato come prima, ma importa
+dei file statici, ricopia lo stesso comportamento. Questo l'abbiamo fatto perché importare tutte le volte il database la
+prima volta ci metteva tantissimo»*. In Fedelix (`develop`, PR #87) è una riga del `pom.xml`: `nvdDatafeedUrl` punta ai file
+JSON di NVD, uno per anno, con i loro `.meta`, al posto del servizio a pagine, lento e spesso 503. Il resto non cambia: il
+giro notturno aggiorna la copia e la salva nella cache, le PR la riprendono. La prima volta scarica tutti gli anni in pochi
+minuti, poi solo le ultime modifiche.
+
+**Copiato:** la riga nel `pom.xml` (`https://nvd.nist.gov/feeds/json/cve/2.0/nvdcve-2.0-{0}.json.gz`, con lo stesso
+commento); il limite del giro notturno a 60 minuti, come in Fedelix (era 40); e la chiave `NVD_API_KEY` non più obbligatoria:
+con i file non serve, e i due workflow non si fermano più se manca (Fedelix non la controlla). Resta passata al plugin, come
+là. La prova `mobile/tests/native-projects.test.mjs` chiedeva il controllo della chiave: ora chiede la riga dei file, vista
+rossa senza.
+
+**Non provato qui:** da questo container `nvd.nist.gov` non si raggiunge (il proxy rifiuta la connessione), e la CI non parte
+finché il conto di GitHub Actions non è sistemato. La prima corsa vera del giro notturno si guarda: se dice che non trova i
+file, la causa è l'indirizzo.

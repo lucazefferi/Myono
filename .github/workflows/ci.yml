@@ -120,8 +120,9 @@ jobs:
   # pom). Come in Fedelix dal 13/11 (Luca: «copia la logica ci di fedelix»), solo quando serve: parte se la PR cambia le
   # librerie (il pom), altrimenti il lavoro resta verde e il log dice «controllo saltato»; e ogni notte
   # vulnerabilities.yml controlla comunque main. Il database NVD lo aggiorna e lo salva solo il giro notturno: le PR
-  # riprendono la sua copia e non la salvano mai, quindi una PR non scarica niente e un guasto di NVD non la ferma. Il
-  # segreto NVD_API_KEY sta due volte su GitHub, fra quelli di Actions e di Dependabot (OPERAZIONI §6.4b; docs/ci.md).
+  # riprendono la sua copia e non la salvano mai, quindi una PR non scarica niente e un guasto di NVD non la ferma. Dal
+  # 14/11 il database arriva dai file statici per anno di NVD (nvdDatafeedUrl nel pom), come in Fedelix: il segreto
+  # NVD_API_KEY resta su GitHub, fra quelli di Actions e di Dependabot, ma con i file non serve (OPERAZIONI §6.4b; docs/ci.md).
   dependency-check:
     name: Dependency-Check
     runs-on: ubuntu-24.04
@@ -174,10 +175,10 @@ jobs:
           restore-keys: dependency-check-nvd-
 
       # Con la copia della notte il controllo non scarica niente; senza (la prima volta, o dopo sette giorni in cui nessuno
-      # l'ha letta né salvata, quando GitHub la butta) la scarica tutta con la chiave. Una copia che le PR continuano a
-      # leggere resta, anche se la notte non la rinnova più: per questo un giro notturno rosso si guarda (OPERAZIONI §6.4b). Senza la chiave il database si
-      # scaricherebbe per ore: si ferma subito, e dice perché. -C come ogni download (audit di settembre, B-12). Il nome
-      # intero del plugin, perché sta in pluginManagement (pom.xml).
+      # l'ha letta né salvata, quando GitHub la butta) la scarica tutta, dai file per anno di NVD, in pochi minuti. Una copia
+      # che le PR continuano a leggere resta, anche se la notte non la rinnova più: per questo un giro notturno rosso si
+      # guarda (OPERAZIONI §6.4b). -C come ogni download (audit di settembre, B-12). Il nome intero del plugin, perché sta
+      # in pluginManagement (pom.xml).
       - if: steps.need.outputs.run == 'true'
         name: Dependency-Check
         env:
@@ -185,7 +186,6 @@ jobs:
           RESTORED: ${{ steps.nvd.outputs.cache-matched-key }}
           FRESH: ${{ steps.need.outputs.fresh }}
         run: |
-          test -n "$NVD_API_KEY" || { echo "::error::manca il segreto NVD_API_KEY (Actions, o Dependabot per le sue PR)"; exit 1; }
           if [ -n "$RESTORED" ] && [ "$FRESH" != "true" ]; then
             mvn -B -C org.owasp:dependency-check-maven:check -DautoUpdate=false
           else

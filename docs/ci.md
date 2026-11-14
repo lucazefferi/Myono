@@ -77,8 +77,8 @@ Come in Fedelix dal 13/11: gira solo quando serve.
    salvano mai.
 3. **`mvn -B -C org.owasp:dependency-check-maven:check`** controlla ogni libreria del `pom.xml`, con la copia della
    notte e senza scaricare niente (un guasto di NVD non blocca la PR); se una copia non c'è, o se la PR cambia la versione
-   di Dependency-Check stesso (la copia della notte è fatta con quella di prima), aggiorna il database con la chiave
-   `NVD_API_KEY`. È **rosso** se una libreria ha una CVE con punteggio **7 o più** (`failBuildOnCVSS`).
+   di Dependency-Check stesso (la copia della notte è fatta con quella di prima), aggiorna il database. È **rosso** se una
+   libreria ha una CVE con punteggio **7 o più** (`failBuildOnCVSS`).
 
    GitHub butta la copia dopo sette giorni in cui nessuno l'ha letta né salvata; ma ogni PR la legge, quindi una copia
    che la notte non rinnova più resta, e le PR controllano con dati vecchi senza avvisare. Per questo un giro notturno
@@ -88,6 +88,12 @@ Come in Fedelix dal 13/11: gira solo quando serve.
 «Run workflow»): aggiorna una volta il database NVD e lo salva subito, poi controlla `main`. È rosso se trova una
 vulnerabilità con punteggio 7 o più in una libreria già in produzione, anche senza nessuna PR aperta. Gira su `main`, il
 ramo principale: per questo la sua copia la vedono tutte le PR. Parte da solo solo da quando il file è su `main`.
+
+Il database NVD arriva dai **file statici per anno** di NVD (`nvdDatafeedUrl` nel `pom.xml`: `nvdcve-2.0-{anno}.json.gz`
+con i loro file `.meta`), non dal servizio a pagine, che è lento e risponde spesso 503: come in Fedelix dal 14/11 (Luca:
+*«importa dei file statici [...] ricopia lo stesso comportamento»*). La prima volta scarica tutti gli anni in pochi minuti;
+poi solo il file delle ultime modifiche, o gli anni cambiati se la copia ha più di 7 giorni. La copia resta nella cache
+come prima. Il limite del giro notturno è 60 minuti. La chiave `NVD_API_KEY` resta configurata, ma con i file non serve.
 
 Usa solo il database NVD: il servizio OSS Index di Sonatype ora chiede un account, e senza credenziali Dependency-Check
 lo spegne da solo. A Sonatype non arriva niente.
@@ -160,7 +166,7 @@ come ogni altra, e **non si unisce mai da sola**.
 
 | Segreto | Dove va | A cosa serve |
 | --- | --- | --- |
-| `NVD_API_KEY` | Settings → Secrets and variables → **Actions** e anche → **Dependabot** | Dependency-Check, per scaricare il database NVD. Le PR di Dependabot vedono solo i segreti «Dependabot» |
+| `NVD_API_KEY` | Settings → Secrets and variables → **Actions** e anche → **Dependabot** | Dependency-Check. Dal 14/11 il database NVD arriva dai file per anno, e la chiave non serve più: resta configurata. Le PR di Dependabot vedono solo i segreti «Dependabot» |
 
 Dentro i workflow un segreto compare solo per nome (`secrets.NVD_API_KEY`), mai il valore.
 
