@@ -599,7 +599,7 @@ public class WorkoutFromPhoto {
     /**
      * La dinamica di corsa e i grafici dello screen (14/10). Le curve entrano come stima ({@link
      * TelemetryIntake#acceptEstimate}): su un allenamento che un dispositivo ha già misurato non si scrivono, e la serie
-     * di un orologio o del telefono che arriva dopo le sostituisce. Su un allenamento creato da una foto la dinamica è
+     * di un orologio (il suo .FIT) che arriva dopo le sostituisce. Su un allenamento creato da una foto la dinamica è
      * della foto; dove si unisce un .FIT, è del .FIT.
      */
     private void writeTheCharts(UUID userId, UUID activityId, Read read, Instant start) {

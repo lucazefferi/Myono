@@ -461,7 +461,8 @@ informativo senza vendor lock-in.
   >
   > **[v4.240] (2026-10-19)** **Il servizio esterno non porta più grafici**: è uscito dall'applicazione, e con lui la coda
   > che li scaricava e le due frasi che dicevano che i grafici stavano arrivando o che il servizio non li aveva. Le serie
-  > già scaricate restavano con il loro allenamento (**[v4.551]** fino al 13/11: ora se ne vanno con lui, nota a RF-19).
+  > già scaricate restavano con il loro allenamento (**[v4.551]** fino al 13/11: ora se ne vanno con lui, tranne su un allenamento che resta perché visto anche da un'altra
+  > fonte; nota a RF-19).
   > Senza grafici la carta dice una frase sola: arrivano da un file `.FIT` o
   > dagli screenshot dei grafici dell'orologio (`docs/DECISIONI.md`, 2026-10-19 (9)).
   >
@@ -3104,7 +3105,7 @@ informativo senza vendor lock-in.
 > **[v4.94] (2026-10-04)** **La gara e la corsa dell'orologio dello stesso giorno sono una riga**: la corsa che parte più vicino
 > all'ora della gara (entro tre ore, dello sport giusto; senza un'ora, la più lunga) è collegata da sola, e nel foglio del
 > risultato l'atleta vede quale e la può cambiare o togliere. La riga della gara porta condividi e grafici della corsa e
-> «· GARMIN» (o l'origine) accanto al tipo, e ogni cifra non scritta la dice l'orologio; il foglio si apre precompilato.
+> «· FILE .FIT» (o l'origine) accanto al tipo, e ogni cifra non scritta la dice l'orologio; il foglio si apre precompilato.
 > Quello che l'atleta scrive vince (`docs/DECISIONI.md`, 2026-10-04 (7)).
 > **[v4.82] (2026-10-03)** Fra le carte della home ci sono tre titoli bianchi, fuori dalle carte: «In programma» sopra la gara e le
 > sedute, «Alimentazione» sopra il cibo, «Piano di allenamento» sopra la carta della settimana, che non ha più l'occhiello «Programma»
@@ -3362,8 +3363,9 @@ informativo senza vendor lock-in.
   > telefono.
   > **[v4.551] (2026-11-13)** Gli allenamenti importati dal servizio esterno non restano più: la versione del 13/11 li
   > cancella all'avvio, con le loro fonti, i giri e i grafici. Uno che anche un'altra fonte aveva visto resta, ricostruito
-  > da quella, e una seduta che chiudeva torna da fare. Nello storico la targhetta del servizio non c'è più
-  > (`docs/DECISIONI.md`, 2026-11-13 (26)).
+  > da quella, con i grafici e i giri che aveva; uno in cui un `.FIT` o una seduta dell'app erano stati fusi prima del
+  > 21/09 (V88) se ne va intero. Una seduta che chiudevano torna da fare. Nello storico la targhetta del servizio non c'è
+  > più (`docs/DECISIONI.md`, 2026-11-13 (26)).
 - Garmin: prevista, non implementata (vedi DECISIONS §2).
 - Apple HealthKit e Android Health Connect: pilota Capacitor che legge passi degli ultimi sette
   giorni e riepiloghi allenamento degli ultimi 30 **con un comando solo**, con sessione e CSRF,

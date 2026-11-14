@@ -120,6 +120,13 @@ public interface ActivityRepository extends JpaRepository<Activity, UUID> {
     long deleteByUserIdAndSource(UUID userId, String source);
 
     /**
+     * The ids {@link #deleteByUserIdAndSource} would delete, read first so their removal can be announced (13/11): a
+     * planned session closed by one of them went back to open only when the event named it.
+     */
+    @Query("select a.id from Activity a where a.userId = :userId and a.source = :source")
+    List<UUID> idsByUserIdAndSource(@Param("userId") UUID userId, @Param("source") String source);
+
+    /**
      * Removes one imported workout, identified the way its source names it.
      *
      * <p>Used when a provider says an activity was deleted. The lookup is by external id rather

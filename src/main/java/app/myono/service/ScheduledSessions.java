@@ -156,7 +156,7 @@ public class ScheduledSessions {
                     .append(ownSport(row));
             if (test.isPresent()) {
                 text.append(", ").append(row.getStatus().name().toLowerCase(Locale.ROOT)).append(": ")
-                        .append(String.format(Locale.ROOT, MarkedDates.THE_TEST, test.get().title()))
+                        .append(app.myono.util.TextTemplate.fill(MarkedDates.THE_TEST, test.get().title()))
                         .append("  loads: ").append(SessionLoads.describe(load)).append('\n');
                 if (row.getPlanId() != null) {
                     plans.find(userId, row.getPlanId()).ifPresent(plan -> appendSchedule(text, userId, plan, zone, "  "));

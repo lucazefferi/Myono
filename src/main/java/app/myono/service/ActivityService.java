@@ -581,7 +581,12 @@ public class ActivityService {
         affected.stream().filter(activityId -> !deleted.contains(activityId))
                 .forEach(activityId -> reconcileAfterSourceRemoval(userId, activityId));
         // Compatibility for a row created by an old/direct writer before V88 and never observed by
-        // another provider. Normal operation records every new provider-backed row above.
+        // another provider. Normal operation records every new provider-backed row above. Announced
+        // like the others (13/11): a session such a row closed stayed DONE with no workout behind it.
+        List<UUID> legacyIds = activities.idsByUserIdAndSource(userId, source);
+        if (!legacyIds.isEmpty()) {
+            events.publishEvent(new ActivityRemovedEvent(userId, legacyIds));
+        }
         long legacy = activities.deleteByUserIdAndSource(userId, source);
         long removed = affected.size() + legacy;
         log.info("Removed {} {} source observations for user {}", removed, source, userId);

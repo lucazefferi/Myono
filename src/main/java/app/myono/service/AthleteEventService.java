@@ -722,7 +722,7 @@ public class AthleteEventService {
         }
         PlannedSession own = ownSession(userId, sport, from);
         return sessions.between(userId, to, to).stream()
-                .filter(session -> isOpenOf(session, sport) && (own == null || !own.getId().equals(session.getId())))
+                .filter(session -> isOpenOf(session, sport) && (own == null || !java.util.Objects.equals(own.getId(), session.getId())))
                 .toList();
     }
 
