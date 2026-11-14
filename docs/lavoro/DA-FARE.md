@@ -4422,7 +4422,7 @@ Fedelix è chiuso: è stata copiata).
 **Chiesto** (Luca, 14/11): *«mi devo mettere con calma e fare Cloudflare e build nativa iOS e Android, quindi poi nuova app su
 TestFlight [...] eliminando la vecchia app, cambiando il bundle ID [...] facciamo tutto su un branch apposito, quando poi anch'io
 ho tutto fatto su Cloudflare, avviso che ci sarà questo downtime e switchiamo»*. Viene dall'analisi del 14/11 sulle reti di
-sicurezza (DECISIONI 2026-11-14 (4)): la parte che solo Cloudflare chiude, e la build 55 che tiene in vita i nomi di prima (§89).
+sicurezza (DECISIONI 2026-11-14 (10)): la parte che solo Cloudflare chiude, e la build 55 che tiene in vita i nomi di prima (§89).
 
 **Prima, con calma, Luca (niente si rompe):**
 1. `myono.it` su Cloudflare (Free, l'account di Fedelix). Posta (MX, TXT) a nuvola grigia, su Aruba; `www` a nuvola arancione
@@ -4451,7 +4451,7 @@ di Railway, e il nome di prima resta in vita per la build 55.
 
 ## 96. Il resto del lotto B: il tetto di richieste per atleta, e i rifiuti che si vedono — *da fare (14/11), con un mock*
 
-**Cos'è.** Il lotto B (DECISIONI 2026-11-14 (4)) ha chiuso quello che fa cadere il server o riempie il disco. Restano due cose
+**Cos'è.** Il lotto B (DECISIONI 2026-11-14 (10)) ha chiuso quello che fa cadere il server o riempie il disco. Restano due cose
 che il team di revisione (architetto, analista di sicurezza, sviluppatore senior) ha chiesto di fare in due passi, perché
 toccano l'uso vero e l'interfaccia:
 - **`AthleteRequestBudget`**, un filtro solo dopo la sicurezza: richieste in volo per atleta (12, con le pagine preparate in

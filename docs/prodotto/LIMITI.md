@@ -146,7 +146,7 @@ I valori delle corsie:
 | Lotti di allenamenti dal telefono al minuto, per atleta | | `HealthRequestFilter.WORKOUTS_PER_MINUTE = 6` | 6 |
 | Richieste della Salute al minuto in memoria, per atleta (14/11) | il secchio davanti a quello del database, che scrive una riga anche quando rifiuta: il doppio, perché il database conta per minuto di calendario | `HealthRequestFilter.HEALTH_IN_MEMORY_PER_MINUTE = 24`, `HealthRequestFilter.WORKOUTS_IN_MEMORY_PER_MINUTE = 12` | 24 / 12 |
 | Letture dei grafici di un allenamento al minuto, per atleta (14/11) | ogni lettura sono fino a nove query sui campioni | `TelemetryRestController.READS_PER_MINUTE = 60` | 60 |
-| Sedute avviate in 24 ore, per atleta (14/11) | «Esegui» e i salvataggi dal vivo: le sedute, e le righe che copiano (esercizi e serie, blocchi e ripetute), contate dal database | `WorkoutStarts.MOST_PER_DAY = 20`, `WorkoutStarts.MOST_ROWS_PER_DAY = 3_000` | 20 / 3.000 |
+| Sedute avviate in 24 ore, per atleta (14/11) | «Esegui», «Palestra libera» e i salvataggi dal vivo: le sedute, e le righe che copiano (esercizi e serie, blocchi e ripetute), contate dal database | `WorkoutStarts.MOST_PER_DAY = 20`, `WorkoutStarts.MOST_ROWS_PER_DAY = 3_000` | 20 / 3.000 |
 | File `.FIT` caricati in 24 ore, per atleta | contati dal database, anche un tentativo fallito ricaricato | `UploadService.FILES_PER_DAY = 60` | 60 |
 | File `.FIT` in attesa di lettura, per atleta (14/11) | due richieste piene; conti e inserimento sotto il lucchetto dell'atleta | `ImportController.MAX_FILES_PER_REQUEST = 20` per richiesta, `UploadService.MOST_PENDING = 40` in attesa | 20 / 40 |
 | Allenamenti conservati da un telefono, per atleta | | `HealthWorkoutService.MAX_STORED_PER_PROVIDER = 5000` | 5000 |

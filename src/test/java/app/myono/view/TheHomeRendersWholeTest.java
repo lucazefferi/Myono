@@ -335,12 +335,13 @@ public class TheHomeRendersWholeTest {
     @DisplayName("senza script, un pasto rifiutato dalla home torna nella piega del monitor, aperta, con le parole scritte")
     void aRefusedMealFromTheHomeComesBackInItsSheet() throws Exception {
         when(nutrition.isEstimateAvailable()).thenReturn(true);
-        when(nutrition.log(eq(ATHLETE), any(), any())).thenReturn(
+        when(nutrition.dayOfMeal(eq(ATHLETE), any(), any())).thenReturn(LocalDate.of(2026, 9, 25));
+        when(nutrition.log(eq(ATHLETE), any(), any(), any())).thenReturn(
                 app.myono.dto.MealLogged.failed("nutrition.error.unreadable"));
         org.springframework.web.servlet.mvc.support.RedirectAttributesModelMap redirect =
                 new org.springframework.web.servlet.mvc.support.RedirectAttributesModelMap();
 
-        String view = foodCard().logMeal("un piatto di qualcosa", null, "/dashboard", null,
+        String view = foodCard().logMeal("un piatto di qualcosa", null, "/dashboard", null, null, null,
                 new ExtendedModelMap(), redirect, new MockHttpServletResponse());
         assertThat(view).isEqualTo("redirect:/dashboard?pasto=true#pasto");
         String main = home(new java.util.HashMap<String, Object>(redirect.getFlashAttributes()));

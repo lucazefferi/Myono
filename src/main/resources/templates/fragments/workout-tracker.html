@@ -230,23 +230,19 @@
           butta via in silenzio, e "elimina" diventerebbe un invio di "termina".
         */-->
         <div class="session-actions-head" th:unless="${workout.isFinished()}">
-            <form class="session-actions-finish"
-                  th:action="@{'/sessions/' + ${workout.id()} + '/finish'}" method="post"
-                  th:hx-post="@{'/sessions/' + ${workout.id()} + '/finish'}"
-                  hx-target="#workout-tracker" hx-swap="outerHTML"
-                  hx-indicator="#session-wait">
-                <button class="btn btn-primary" type="submit"
-                        th:attr="data-confirm=#{session.finishConfirm}"
-                        th:text="#{session.finish}">Termina Allenamento</button>
-                <span class="htmx-indicator muted" id="session-wait"
-                      th:text="#{session.working}">One moment…</span>
-            </form>
+            <th:block th:replace="~{fragments/workout-tracker :: finishForm(false)}"></th:block>
             <th:block th:replace="~{fragments/workout-tracker ::
                     deleteWorkout('session-actions-delete',
                                   ${#messages.msg('session.delete.short')})}">
             </th:block>
         </div>
     </div>
+
+    <!--/* Il foglio «Fine allenamento» (14/11), dove «Termina» porta una seduta che puo' diventare una scheda: solo quando il
+         server lo manda aperto (?fine). Dentro al tracker, cosi' la risposta alla scelta lo porta via con se'. */-->
+    <th:block th:if="${keepOffer != null and openSheet == 'session-keep' and !workout.isFinished()}">
+        <dialog th:replace="~{fragments/workout-tracker :: keepSheet}"></dialog>
+    </th:block>
 
     <!--/*
       ---------- what was actually done ----------
@@ -459,8 +455,9 @@
             <span class="plan-add-title" th:text="#{session.exercise.addHeading}">Add an exercise</span>
         </button>
     </form>
+    <!--/* Una «Palestra libera» (14/11) non ha una scheda dove memorizzare: la frase dice cosa succede alla fine. */-->
     <p class="muted session-add-hint" th:if="${!workout.isFinished() and !workout.usesBlocks()}"
-       th:text="#{session.exercise.addHint}">
+       th:text="${workout.free()} ? #{session.exercise.addHintFree} : #{session.exercise.addHint}">
         It stays in this workout only, unless you tick «Keep for next workouts».
     </p>
 
@@ -915,8 +912,9 @@
                 <span class="session-lifted" th:if="${locked and exercise.liftedLabel(#locale) != null}"
                       th:text="#{session.exercise.lifted(${exercise.liftedLabel(#locale)})}">Totale 1.620 kg</span>
                 <!--/* Which of the two badges: an exercise that was not in the schedule cannot have
-                     deviated from it, so "aggiunto" replaces "modificato" rather than joining it. */-->
-                <span class="badge-added" th:if="${exercise.addedDuringSession()}"
+                     deviated from it, so "aggiunto" replaces "modificato" rather than joining it. In una «Palestra
+                     libera» (14/11) ogni esercizio e' aggiunto, e il segno non distinguerebbe niente: non c'e' (mock m2). */-->
+                <span class="badge-added" th:if="${exercise.addedDuringSession() and !workout.free()}"
                       th:text="#{session.exercise.added}">Added</span>
                 <!--/* Tolto per oggi dal riquadro delle gambe pesanti: la carta resta, spenta e senza
                      serie, perche' "previsto e non fatto" e' una cosa che il coach legge. */-->
@@ -1494,8 +1492,11 @@
               frase si tocca come la casella e prende lo stile delle etichette della carta (RIP, KG,
               NOTA). Si salva da sola cambiando, come i campi; keepAsked dice al server che la riga
               c'era, perche' una casella non spuntata non arriva affatto (saveExercise).
+
+              Non in una «Palestra libera» (14/11): non c'e' una scheda dove tenerlo, e alla fine la domanda e' una sola,
+              se tenere la seduta intera come scheda.
             */-->
-            <th:block th:if="${exercise.offersToKeep() and !locked}">
+            <th:block th:if="${exercise.offersToKeep() and !locked and !workout.free()}">
                 <input type="hidden" name="keepAsked" value="1">
                 <label class="session-keep session-grid session-grid-kg">
                     <span class="session-keep-text" th:text="#{session.exercise.keep}">Keep for next workouts</span>
@@ -1662,6 +1663,11 @@
 <th:block th:if="${oobCounter}">
     <th:block th:replace="~{fragments/workout-tracker :: setsCounter(true)}"></th:block>
 </th:block>
+<!--/* E «Termina», che chiede di confermare solo quando non c'e' il foglio «Fine allenamento» (14/11): un esercizio
+     sostituito per oggi cambia questa carta sola, e il bottone in cima direbbe ancora la cosa di prima. */-->
+<th:block th:if="${oobCounter == true and !workout.isFinished()}">
+    <th:block th:replace="~{fragments/workout-tracker :: finishForm(true)}"></th:block>
+</th:block>
 </th:block>
 
 <!--/*
@@ -1704,6 +1710,93 @@
       th:with="current=${workout.firstUnfinishedBlock()}"><span th:each="block : ${workout.blocks()}"
       th:class="${block.allDone()} ? 'is-done' : (${block == current} ? 'is-current' : null)"></span></span>
 </th:block>
+
+<!--/*
+  ---------- «Termina allenamento» ----------
+
+  Un modulo che chiude la seduta, con la conferma della casa. Dal 14/11 la conferma c'e' solo quando «Termina» chiude
+  davvero: una «Palestra libera», o una scheda in cui oggi si sono aggiunti o sostituiti esercizi, va prima al foglio «Fine
+  allenamento» (WorkoutSessionController.finish lo decide, e il foglio e' gia' la domanda); una conferma prima del foglio
+  sarebbe una domanda in piu' per la stessa cosa.
+
+  oob come setsCounter: la testata lo disegna (false), la carta di un esercizio lo porta fuori banda (true), perche' quello
+  che decide - un esercizio aggiunto e fatto, uno sostituito per oggi - cambia con una risposta che scambia una carta sola.
+  Fuori dal frammento "tracker" perche' ha un parametro.
+*/-->
+<form th:fragment="finishForm(oob)" class="session-actions-finish" id="session-finish"
+      th:action="@{'/sessions/' + ${workout.id()} + '/finish'}" method="post"
+      th:hx-post="@{'/sessions/' + ${workout.id()} + '/finish'}"
+      hx-target="#workout-tracker" hx-swap="outerHTML"
+      hx-indicator="#session-wait"
+      th:attr="hx-swap-oob=${oob} ? 'true' : null">
+    <button class="btn btn-primary" type="submit"
+            th:attr="data-confirm=${keepOffer == null} ? #{session.finishConfirm} : null"
+            th:text="#{session.finish}">Termina Allenamento</button>
+    <span class="htmx-indicator muted" id="session-wait"
+          th:text="#{session.working}">One moment…</span>
+</form>
+
+<!--/*
+  ---------- il foglio «Fine allenamento» (14/11, mock m3 approvato da Luca) ----------
+
+  Dove «Termina» porta una seduta che puo' diventare una scheda (KeepOffer): una «Palestra libera» («Vuoi tenerla come
+  scheda?») o una scheda cambiata in palestra («Hai cambiato «Giorno 1»»). Lo manda aperto il server, a ?fine, con la seduta
+  com'e' adesso (WorkoutSessionController.open): nessun bottone lo apre dalla pagina, perche' il suo contenuto cambia a ogni
+  carta scambiata. Il foglio della casa, per classi; senza script e' un pannello sotto la testata, e la X un collegamento
+  alla seduta senza il parametro.
+
+  I tre comandi mandano lo stesso modulo con la loro scelta (keep), con htmx come «Termina», cosi' la pagina che arriva
+  chiede il riepilogo del coach da se'. Il nome non e' obbligatorio: vuoto vale quello proposto. I nomi degli esercizi e
+  della scheda sono testo dell'atleta: solo th:text. Senza parametri: lo include il tracker stesso, sotto la testata.
+*/-->
+<dialog th:fragment="keepSheet" class="checkin-dialog session-keep-sheet" id="session-keep"
+        th:with="apre=${openSheet == 'session-keep'}, free=${keepOffer.free()}"
+        th:attr="open=${apre} ? 'open' : null, data-sheet-autoopen=${apre} ? '1' : null,
+                 data-sheet-autoopen-drop=${apre} ? 'fine' : null, aria-label=#{session.keep.eyebrow}">
+    <form class="checkin-form"
+          th:action="@{'/sessions/' + ${workout.id()} + '/finish'}" method="post"
+          th:hx-post="@{'/sessions/' + ${workout.id()} + '/finish'}"
+          hx-target="#workout-tracker" hx-swap="outerHTML">
+        <header class="checkin-dialog-head">
+            <div>
+                <p class="eyebrow" th:text="#{session.keep.eyebrow}">Workout done</p>
+                <h2 th:text="${free} ? #{session.keep.free.title} : #{session.keep.changed.title(${keepOffer.planName()})}">
+                    Keep it as a schedule?</h2>
+            </div>
+            <a class="orb-x" data-sheet-close th:href="@{'/sessions/' + ${workout.id()}}"
+               th:attr="aria-label=#{records.edit.close}">
+                <span th:replace="~{fragments/icons :: icon('remove')}"></span>
+            </a>
+        </header>
+        <div class="record-sheet-body"
+             th:with="conj=${#messages.msg('session.keep.and')},
+                      addedText=${keepOffer.addedNames(conj)},
+                      replacedText=${keepOffer.replacedNames(#messages.msg('session.keep.insteadOf'), conj)}">
+            <p class="manual-entry-hint" th:if="${free}"
+               th:text="#{session.keep.free.body(${keepOffer.exerciseNames(conj)}, ${keepOffer.sets()})}">
+                Bench press and Crunch, 6 sets. Once saved you find it in «Your schedules».</p>
+            <p class="manual-entry-hint" th:unless="${free}"><th:block
+               th:if="${!#strings.isEmpty(addedText) and !#strings.isEmpty(replacedText)}"
+               th:text="#{session.keep.changed.both(${addedText}, ${replacedText})}">Today you added Crunch.</th:block><th:block
+               th:if="${!#strings.isEmpty(addedText) and #strings.isEmpty(replacedText)}"
+               th:text="#{session.keep.changed.added(${addedText})}">Today you added Crunch.</th:block><th:block
+               th:if="${#strings.isEmpty(addedText)}"
+               th:text="#{session.keep.changed.replaced(${replacedText})}">Today you did Incline press.</th:block> <th:block
+               th:text="#{session.keep.changed.stays(${keepOffer.planName()})}">«Day 1» stays as it was.</th:block></p>
+            <label for="session-keep-name" th:text="${free} ? #{session.keep.name} : #{session.keep.nameNew}">Schedule name</label>
+            <input type="text" id="session-keep-name" name="name" autocomplete="off"
+                   th:maxlength="${T(app.myono.dto.TextLimits).PLAN_NAME}" th:value="${keepOffer.proposedName()}">
+        </div>
+        <div class="checkin-save-row session-keep-foot">
+            <button class="btn btn-primary" type="submit" name="keep" value="new"
+                    th:text="${free} ? #{session.keep.save} : #{session.keep.saveNew}">Save as a schedule</button>
+            <button class="btn btn-secondary" type="submit" name="keep" value="update" th:unless="${free}"
+                    th:text="#{session.keep.update(${keepOffer.planName()})}">Update «Day 1»</button>
+            <button class="btn btn-secondary" type="submit" name="keep" value="today"
+                    th:text="${free} ? #{session.keep.no} : #{session.keep.today}">No, just today</button>
+        </div>
+    </form>
+</dialog>
 
 </body>
 </html>

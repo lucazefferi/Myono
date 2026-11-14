@@ -82,6 +82,15 @@
             </span>
             <span class="manual-result-note" th:if="${manualSaved.kcal() == null}"
                   th:text="#{manual.saved.noKcal}">No calorie estimate.</span>
+            <!--/* La seduta in programma che l'allenamento ha chiuso (14/11): oggi, ieri o il giorno della settimana, e
+                 il nome come lo dice la home. Detta dopo, quando e' successo, e non prima nel foglio. */-->
+            <th:block th:if="${manualTicked != null}">
+                <span class="manual-result-ticked" th:switch="${manualTicked.daysAgo()}">
+                    <th:block th:case="0" th:text="#{manual.saved.ticked.today(${manualTicked.name()})}">Today «Run» was planned: it is marked done.</th:block>
+                    <th:block th:case="1" th:text="#{manual.saved.ticked.yesterday(${manualTicked.name()})}">Yesterday «Run» was planned: it is marked done.</th:block>
+                    <th:block th:case="*" th:text="#{manual.saved.ticked.on(${manualTicked.dayName(#locale)}, ${manualTicked.name()})}">Wednesday «Run» was planned: it is marked done.</th:block>
+                </span>
+            </th:block>
         </div>
     </div>
 </div>
@@ -143,6 +152,51 @@
                 <option value="OTHER" th:text="#{manual.sport.other}"
                         th:selected="${manualTyped != null and manualTyped.sport() == 'OTHER'}">Something else</option>
             </select>
+
+            <!--/*
+              Quando: «Oggi», «Ieri», «Altro giorno» (14/11). Un tester: «ieri sera mi sono allenato e l'ho scritto sta
+              mattina ma non capisco come inserirlo nella giornata di ieri» - l'allenamento nasceva adesso. Senza ora
+              (Luca: «Oggi ieri altro giorno, senza ora: le ore abbiamo scelto di toglierle»): il server mette adesso per
+              oggi e mezzogiorno per un giorno passato (ManualActivityService.startOf).
+
+              Le pastiglie della casa, radio. «Altro giorno» apre il calendario del telefono, da tre giorni fa a ieri: oggi
+              e ieri hanno la loro pastiglia. Senza script il calendario si vede sempre e il server lo legge solo con «Altro
+              giorno»; con lo script app.js lo mostra solo con quella scelta, e altrimenti lo SPEGNE (disabled): un
+              type="date" scritto a meta' e' un vincolo anche senza vincoli, e nascosto fermerebbe «Salva» senza una parola
+              (src/main/resources/templates/CLAUDE.md). Nessun required: «Altro giorno» senza data lo rifiuta il server,
+              con la frase.
+
+              Sotto, la frase dei tre giorni. Che la seduta in programma di quel giorno si segna fatta lo dice la
+              conferma, dopo il salvataggio, con il suo nome: lo decide PlannedSessionService, e una frase scritta prima
+              indovinerebbe.
+            */-->
+            <th:block th:with="giorniIndietro=${T(app.myono.service.ManualActivityService).DAYS_BACK}">
+            <p class="manual-field-label" id="manual-when-label" th:text="#{manual.field.when}">When</p>
+            <div class="programme-kinds manual-when" role="radiogroup" aria-labelledby="manual-when-label">
+                <label class="programme-pill">
+                    <input type="radio" name="when" value="TODAY" data-manual-when
+                           th:checked="${manualTyped == null or manualTyped.saidWhen('TODAY')}">
+                    <span th:text="#{manual.when.today}">Today</span>
+                </label>
+                <label class="programme-pill">
+                    <input type="radio" name="when" value="YESTERDAY" data-manual-when
+                           th:checked="${manualTyped != null and manualTyped.saidWhen('YESTERDAY')}">
+                    <span th:text="#{manual.when.yesterday}">Yesterday</span>
+                </label>
+                <label class="programme-pill">
+                    <input type="radio" name="when" value="OTHER" data-manual-when
+                           th:checked="${manualTyped != null and manualTyped.saidWhen('OTHER')}">
+                    <span th:text="#{manual.when.other}">Another day</span>
+                </label>
+            </div>
+            <div data-manual-day>
+                <label for="manual-day" th:text="#{manual.field.day}">Which day</label>
+                <input id="manual-day" name="day" type="date"
+                       th:min="${today?.minusDays(giorniIndietro)}" th:max="${today?.minusDays(1)}"
+                       th:value="${manualTyped?.day()}">
+            </div>
+            <p class="manual-when-note" th:text="#{manual.when.note}">Up to three days back.</p>
+            </th:block>
 
             <!--/*
               Corsa e camminata: la distanza, in due colonne che si fanno scorrere.

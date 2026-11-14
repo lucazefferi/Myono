@@ -13,8 +13,14 @@ import app.myono.model.Activity;
 import app.myono.model.SportType;
 import app.myono.repository.ActivityRepository;
 import app.myono.repository.ActivitySourceRepository;
+import app.myono.repository.PlannedSessionRepository;
+import app.myono.repository.TrainingPlanRepository;
+import app.myono.repository.UserAccountRepository;
 import app.myono.util.IdGenerator;
 import java.math.BigDecimal;
+import java.time.LocalDate;
+import java.time.LocalTime;
+import java.time.ZoneId;
 import java.util.List;
 import java.util.UUID;
 import org.junit.jupiter.api.BeforeEach;
@@ -60,9 +66,115 @@ class ManualActivityTest {
         StaticMessageSource messages = new StaticMessageSource();
         messages.setUseCodeAsDefaultMessage(true);
 
+        sessions = mock(PlannedSessionRepository.class);
+        plans = mock(TrainingPlanRepository.class);
+        // Nessun fuso nel profilo: vale quello del servizio, Roma.
+        AthleteClock clock = new AthleteClock(mock(UserAccountRepository.class), "Europe/Rome");
         service = new ManualActivityService(activities, ids, new ManualEffort(new TrainingLoadCalculator()),
                 users, language, messages, events,
-                new DuplicateWorkoutMerge(activities, mock(ActivitySourceRepository.class)));
+                new DuplicateWorkoutMerge(activities, mock(ActivitySourceRepository.class)), clock, sessions, plans);
+    }
+
+    private PlannedSessionRepository sessions;
+    private TrainingPlanRepository plans;
+
+    private static final ZoneId ROME = ZoneId.of("Europe/Rome");
+
+    /** Una corsa di 8 km in 45 minuti, scritta per il giorno detto. */
+    private static ManualActivityForm runOn(String when, String day) {
+        return new ManualActivityForm("RUNNING", "8", "0", null, "45", null, null, null, when, day);
+    }
+
+    /**
+     * <b>«Ieri» e' ieri, a mezzogiorno nel fuso dell'atleta</b> (14/11). Un tester: «ieri sera mi sono allenato e l'ho
+     * scritto sta mattina ma non capisco come inserirlo nella giornata di ieri» - l'allenamento nasceva adesso, e
+     * contava oggi. Mezzogiorno perche' il foglio non chiede l'ora, e ogni lettura del giorno parte dall'inizio nel fuso
+     * dell'atleta: e' il punto piu' lontano dai due bordi.
+     */
+    @Test
+    @DisplayName("«Ieri» scrive l'allenamento ieri, a mezzogiorno dove sta l'atleta")
+    void yesterdayIsYesterdayAtNoon() {
+        LocalDate before = LocalDate.now(ROME);
+        assertThat(service.record(athlete, runOn(ManualActivityForm.YESTERDAY, null)).isSaved()).isTrue();
+        LocalDate after = LocalDate.now(ROME);
+
+        var start = saved().getStartTime().atZone(ROME);
+        assertThat(start.toLocalTime()).isEqualTo(LocalTime.NOON);
+        // Letto due volte, prima e dopo: a mezzanotte la prova e il servizio possono leggere due giorni diversi.
+        assertThat(start.toLocalDate()).isIn(before.minusDays(1), after.minusDays(1));
+    }
+
+    @Test
+    @DisplayName("«Oggi», o nessuna scelta, e' adesso, come prima")
+    void todayIsNow() {
+        java.time.Instant from = java.time.Instant.now();
+        service.record(athlete, runOn(null, null));
+        java.time.Instant written = saved().getStartTime();
+        assertThat(written).isBetween(from, java.time.Instant.now());
+
+        activities = null;
+        setUp();
+        from = java.time.Instant.now();
+        service.record(athlete, runOn(ManualActivityForm.TODAY, "2020-01-01"));
+        assertThat(saved().getStartTime())
+                .as("con «Oggi» il calendario non si legge: senza script si vede, e puo' avere una data")
+                .isBetween(from, java.time.Instant.now());
+    }
+
+    /**
+     * <b>Fino a tre giorni indietro, e mai avanti</b>: i tre giorni in cui una seduta passata si cambia ancora, quindi
+     * quella in programma si puo' ancora chiudere. Il calendario del telefono ha i suoi limiti, ma li scrive il browser:
+     * una pagina aperta da ieri o una richiesta fatta a mano mandano quello che vogliono.
+     */
+    @Test
+    @DisplayName("«Altro giorno» vale da oggi a tre giorni fa; prima, dopo o senza data e' rifiutato, e niente si scrive")
+    void anotherDayIsUpToThreeDaysBack() {
+        LocalDate today = LocalDate.now(ROME);
+        assertThat(service.record(athlete, runOn(ManualActivityForm.ANOTHER_DAY, today.minusDays(3).toString()))
+                .isSaved()).isTrue();
+        assertThat(saved().getStartTime().atZone(ROME).toLocalDate()).isIn(today.minusDays(3), today.minusDays(2));
+
+        activities = null;
+        setUp();
+        for (String day : new String[] {today.minusDays(4).toString(), today.plusDays(1).toString(), "", null,
+                "ieri", "2026-02-30"}) {
+            assertThat(refusal(runOn(ManualActivityForm.ANOTHER_DAY, day))).as("«%s»", day).isEqualTo("manual.error.day");
+        }
+        assertThat(refusal(runOn("TOMORROW", today.toString()))).as("una pastiglia che il foglio non ha")
+                .isEqualTo("manual.error.day");
+        verify(activities, never()).save(any());
+        verify(events, never()).publishEvent(any());
+    }
+
+    /**
+     * <b>La seduta in programma chiusa si dice dopo, con il suo nome</b>: a chiuderla e' PlannedSessionService, sul giorno
+     * dell'allenamento; qui si legge quale ha chiuso, e la conferma lo dice. Una seduta chiusa da quell'allenamento ma su
+     * un altro giorno non e' quella del foglio.
+     */
+    @Test
+    @DisplayName("la conferma nomina la seduta di quel giorno che l'allenamento ha chiuso: la scheda, o la disciplina")
+    void theTickedSessionIsNamed() {
+        LocalDate today = LocalDate.now(ROME);
+        app.myono.model.PlannedSession planned = new app.myono.model.PlannedSession(athlete);
+        planned.describe(SportType.RUNNING, today.minusDays(1), null, null, null, null, null);
+        when(sessions.findByUserIdAndDoneActivityId(org.mockito.ArgumentMatchers.eq(athlete), any()))
+                .thenReturn(List.of(planned));
+
+        ManualActivityService.Ticked ticked = service.record(athlete, runOn(ManualActivityForm.YESTERDAY, null)).ticked();
+        assertThat(ticked).isNotNull();
+        assertThat(ticked.daysAgo()).isEqualTo(1);
+        assertThat(ticked.name()).as("senza scheda, la disciplina nella lingua dell'atleta").isEqualTo("sport.running");
+
+        assertThat(service.record(athlete, runOn(ManualActivityForm.TODAY, null)).ticked())
+                .as("la seduta di ieri non e' quella di un allenamento di oggi").isNull();
+
+        UUID card = UUID.randomUUID();
+        planned.describe(SportType.RUNNING, today.minusDays(2), null, null, null, card, null);
+        when(plans.findByIdAndUserId(card, athlete))
+                .thenReturn(java.util.Optional.of(new app.myono.model.TrainingPlan(card, athlete, "Lento 6 km")));
+        ticked = service.record(athlete, runOn(ManualActivityForm.ANOTHER_DAY, today.minusDays(2).toString())).ticked();
+        assertThat(ticked.name()).as("con una scheda, il suo nome, come sulla home").isEqualTo("Lento 6 km");
+        assertThat(ticked.daysAgo()).isEqualTo(2);
     }
 
 

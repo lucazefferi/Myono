@@ -117,7 +117,7 @@ class TheMealLogIsInTheMonitorTest {
     @DisplayName("con lo script: un pasto riuscito chiude la piega del monitor scambiato, il rifiuto arriva nel suo posto della piega")
     void withAScriptTheAnswersLandInTheFold() throws Exception {
         BodyPages.Food food = new BodyPages.Food();
-        when(food.nutrition.log(eq(BodyPages.ATHLETE), any(), any())).thenReturn(MealLogged.ok());
+        when(food.nutrition.log(eq(BodyPages.ATHLETE), any(), any(), any())).thenReturn(MealLogged.ok());
         MvcResult swap = food.mvc.perform(MockMvcRequestBuilders.multipart("/nutrition").param("meal", "pane")
                 .param("back", "/dashboard").header("HX-Request", "true")).andReturn();
         String card = BodyPages.Food.card(swap.getModelAndView().getViewName(), swap.getModelAndView().getModel());
@@ -126,7 +126,7 @@ class TheMealLogIsInTheMonitorTest {
         assertThat(opening(fold(card))).doesNotContain(" open");
         assertThat(card).doesNotContain("meal-advice");
 
-        when(food.nutrition.log(eq(BodyPages.ATHLETE), any(), any())).thenReturn(MealLogged.failed("nutrition.error.providerDown"));
+        when(food.nutrition.log(eq(BodyPages.ATHLETE), any(), any(), any())).thenReturn(MealLogged.failed("nutrition.error.providerDown"));
         MvcResult refused = food.mvc.perform(MockMvcRequestBuilders.multipart("/nutrition").param("meal", "pane")
                 .param("back", "/dashboard").header("HX-Request", "true")).andReturn();
         String retarget = refused.getResponse().getHeader("HX-Retarget");
@@ -138,13 +138,13 @@ class TheMealLogIsInTheMonitorTest {
     @DisplayName("senza script il pasto torna sulla home: riuscito sul monitor, respinto sulla piega con la frase")
     void withoutAScriptItComesBackToTheFold() {
         BodyPages.Food food = new BodyPages.Food();
-        when(food.nutrition.log(eq(BodyPages.ATHLETE), any(), any())).thenReturn(MealLogged.ok());
+        when(food.nutrition.log(eq(BodyPages.ATHLETE), any(), any(), any())).thenReturn(MealLogged.ok());
         BodyPages.Answer done = BodyPages.perform(food.mvc, MockMvcRequestBuilders.multipart("/nutrition")
                 .param("meal", "pane").param("back", "/dashboard"));
         assertThat(done.redirect()).isEqualTo("/dashboard#nutrition");
         assertThat(done.flash()).doesNotContainKey("nutritionAdvice");
 
-        when(food.nutrition.log(eq(BodyPages.ATHLETE), any(), any())).thenReturn(MealLogged.failed("nutrition.error.providerDown"));
+        when(food.nutrition.log(eq(BodyPages.ATHLETE), any(), any(), any())).thenReturn(MealLogged.failed("nutrition.error.providerDown"));
         assertThat(BodyPages.perform(food.mvc, MockMvcRequestBuilders.multipart("/nutrition").param("meal", "pane")
                 .param("back", "/dashboard")).redirect()).isEqualTo("/dashboard?pasto=true#pasto");
     }

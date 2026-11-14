@@ -667,13 +667,18 @@ button.live-iv-main { font-size: min(20px, 5vw); letter-spacing: min(2.4px, .35v
 .live-iv-table .is-not-run { opacity: .5; }
 
 /* «Altro sport» in «Scegli la scheda» (08/11): il nome, e sotto INIZIA con la faccia delle carte accanto. E' un bottone (porta
-   il nome col modulo), e senza il contenitore davanti button[class] gli rimetterebbe la materia dei bottoni e il testo al centro. */
+   il nome col modulo), e senza il contenitore davanti button[class] gli rimetterebbe la materia dei bottoni e il testo al centro.
+   Lo stesso per «Palestra libera» (14/11), che apre una seduta con un invio. */
 .start-other { display: block; margin: 0 0 8px; }
+/* «Palestra libera» (14/11): la stessa carta-bottone di «Altro sport», senza il campo sopra. */
+.start-free-gym { display: block; margin: 0; }
 .start-other > label { margin: 0 0 8px; }
 .start-other > input { margin: 0 0 16px; }
 .start-other > .field-error { margin: -8px 0 16px; }
 .start-other > button.start-card,
-.start-other > button.start-card:active {
+.start-other > button.start-card:active,
+.start-free-gym > button.start-card,
+.start-free-gym > button.start-card:active {
   width: 100%;
   text-align: left;
   color: inherit;

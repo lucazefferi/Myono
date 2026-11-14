@@ -80,13 +80,19 @@ class TheSessionCommandsStayInViewTest {
         int barra = markup.indexOf("class=\"session-actions-head\"");
         String dentro = markup.substring(barra, markup.indexOf("</div>", barra));
 
+        // Dal 14/11 anche «Termina» e' un frammento (finishForm), che la carta di un esercizio porta fuori banda: tutti e
+        // due inclusi, uno dopo l'altro, e nessuno dei due frammenti ha un modulo dentro al suo.
         assertThat(dentro)
-                .as("il modulo che termina, e quello che elimina incluso dal frammento")
-                .contains("session-actions-finish")
+                .as("il modulo che termina, e quello che elimina, inclusi dai loro frammenti")
+                .contains("finishForm(false)")
                 .contains("deleteWorkout('session-actions-delete'");
-        assertThat(dentro.indexOf("</form>"))
-                .as("il primo modulo si chiude prima che cominci il secondo")
+        assertThat(dentro.indexOf("finishForm(false)"))
+                .as("prima «Termina», poi «Elimina»")
                 .isLessThan(dentro.indexOf("deleteWorkout("));
+        int termina = markup.indexOf("th:fragment=\"finishForm(oob)\"");
+        String finish = markup.substring(termina, markup.indexOf("</form>", termina));
+        assertThat(finish).as("il modulo che termina").contains("session-actions-finish").contains("/finish'")
+                .doesNotContain("<form ");
     }
 
     /**

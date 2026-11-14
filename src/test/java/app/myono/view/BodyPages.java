@@ -1,6 +1,7 @@
 package app.myono.view;
 
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
@@ -247,6 +248,8 @@ public final class BodyPages {
                     targets));
             when(nutrition.card(ATHLETE)).thenAnswer(ask -> new app.myono.service.NutritionService.Card(nutrition.today(ATHLETE), targets));
             when(nutrition.isEstimateAvailable()).thenReturn(true);
+            // Il giorno del pasto: oggi, se una prova non dice altro (14/11, «Registra un pasto passato»).
+            when(nutrition.dayOfMeal(eq(ATHLETE), any(), any())).thenReturn(LocalDate.of(2026, 9, 26));
             when(nutrition.recentDays(ATHLETE)).thenReturn(List.of());
             when(users.getMacroTargets(ATHLETE)).thenReturn(new app.myono.dto.MacroTargetForm(null, null, null, null));
             when(energy.today(any(), any()))

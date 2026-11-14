@@ -39,7 +39,7 @@ class ARefusedMealKeepsItsWordsTest {
     @DisplayName("con lo script il foglio non si scambia: il server manda la sola frase, non la carta con il campo vuoto")
     void withAScriptTheSheetStays() throws Exception {
         BodyPages.Food food = new BodyPages.Food();
-        when(food.nutrition.log(eq(BodyPages.ATHLETE), any(), any())).thenReturn(MealLogged.failed("nutrition.error.tooLong"));
+        when(food.nutrition.log(eq(BodyPages.ATHLETE), any(), any(), any())).thenReturn(MealLogged.failed("nutrition.error.tooLong"));
 
         MvcResult answer = food.mvc.perform(MockMvcRequestBuilders.multipart("/nutrition")
                 .param("meal", TOO_LONG).header("HX-Request", "true")).andReturn();
@@ -53,7 +53,7 @@ class ARefusedMealKeepsItsWordsTest {
     @DisplayName("senza script il pasto respinto torna nel foglio riaperto, con le parole tagliate un carattere oltre il campo")
     void withoutAScriptTheWordsComeBack() {
         BodyPages.Food food = new BodyPages.Food();
-        when(food.nutrition.log(eq(BodyPages.ATHLETE), any(), any())).thenReturn(MealLogged.failed("nutrition.error.tooLong"));
+        when(food.nutrition.log(eq(BodyPages.ATHLETE), any(), any(), any())).thenReturn(MealLogged.failed("nutrition.error.tooLong"));
 
         BodyPages.Answer refused = BodyPages.perform(food.mvc,
                 MockMvcRequestBuilders.multipart("/nutrition").param("meal", TOO_LONG));

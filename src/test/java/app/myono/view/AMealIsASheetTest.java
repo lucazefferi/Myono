@@ -55,7 +55,7 @@ class AMealIsASheetTest {
     @DisplayName("con lo script, un pasto respinto risponde con la sola frase, dentro al foglio che l'ha mandato")
     void aRefusalStaysInTheSheet() throws Exception {
         BodyPages.Food food = new BodyPages.Food();
-        when(food.nutrition.log(eq(BodyPages.ATHLETE), any(), any())).thenReturn(MealLogged.failed("nutrition.error.providerDown"));
+        when(food.nutrition.log(eq(BodyPages.ATHLETE), any(), any(), any())).thenReturn(MealLogged.failed("nutrition.error.providerDown"));
 
         MvcResult answer = food.mvc.perform(MockMvcRequestBuilders.multipart("/nutrition")
                 .param("meal", "pasta al pomodoro").header("HX-Request", "true")).andReturn();
@@ -92,7 +92,7 @@ class AMealIsASheetTest {
     @DisplayName("senza script: il foglio riaperto; la correzione e gli obiettivi con il loro foglio; dalla home, la home")
     void withoutAScriptTheSheetReopens() {
         BodyPages.Food food = new BodyPages.Food();
-        when(food.nutrition.log(eq(BodyPages.ATHLETE), any(), any())).thenReturn(MealLogged.failed("nutrition.error.tooLong"));
+        when(food.nutrition.log(eq(BodyPages.ATHLETE), any(), any(), any())).thenReturn(MealLogged.failed("nutrition.error.tooLong"));
         when(food.nutrition.correct(eq(BodyPages.ATHLETE), eq(BodyPages.Food.RISO), any()))
                 .thenReturn(MealLogged.failed("nutrition.error.providerDown"));
         when(food.users.updateMacroTargets(eq(BodyPages.ATHLETE), any())).thenReturn("nutrition.targets.error.range");
@@ -115,7 +115,7 @@ class AMealIsASheetTest {
     @DisplayName("riusciti: il contenitore intero, sulla pagina e sulla home; senza script la pagina da cui si è partiti")
     void successGoesBackWhereItCameFrom() throws Exception {
         BodyPages.Food food = new BodyPages.Food();
-        when(food.nutrition.log(eq(BodyPages.ATHLETE), any(), any())).thenReturn(MealLogged.ok());
+        when(food.nutrition.log(eq(BodyPages.ATHLETE), any(), any(), any())).thenReturn(MealLogged.ok());
 
         MvcResult page = food.mvc.perform(MockMvcRequestBuilders.multipart("/nutrition").param("meal", "x")
                 .header("HX-Request", "true")).andReturn();

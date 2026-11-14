@@ -1950,7 +1950,7 @@ months) is `Secure` whatever it says, and on a developer's computer over plain h
 > is gone is drawn again from the same request (`/login/refused`, `/register/expired`), and a registration that worked
 > goes to `/login?registered`. The two openings described below no longer exist; `ASessionOpensOnlyWhereItIsCountedIT`
 > proves it on the real Tomcat. The first form sent after this release from a page opened before it says «scaduta» once,
-> as at every release (DECISIONI 2026-11-14 (4)).
+> as at every release (DECISIONI 2026-11-14 (10)).
 
 **What a session may hold, and how much** (scan rounds 4-5, and 10). Sessions live in the heap for thirty
 minutes, with no ceiling of their own, so **somebody who has not signed in opens one in two places only**
@@ -1988,7 +1988,7 @@ DELETE FROM persistent_logins;
 
 ## 8. AI budgets and operational limits
 
-> **[2026-11-14] What changed, in short** (DECISIONI 2026-11-14 (4)).
+> **[2026-11-14] What changed, in short** (DECISIONI 2026-11-14 (10)).
 > **The reasoning is on since 16/10, and it costs.** With `APP_AI_REASONING=medium` every call of at least 400 tokens goes
 > to the Responses API, and up to 8,000 reasoning tokens are added to its ceiling (`ModelParameters.REASONING_ROOM`), paid
 > as output: with gpt-6-luna 0.50 $ a million, ten times the input. A chat question that cost a few thousand output tokens
@@ -2869,7 +2869,7 @@ Before opening public registration, verify from the deployed environment rather 
 
 ## 10bis. The safety nets of 2026-11-14 (lotto B): what to watch
 
-From the analysis of 14/11 (DECISIONI 2026-11-14 (4)), the limits that do not depend on Cloudflare. All of them are in
+From the analysis of 14/11 (DECISIONI 2026-11-14 (10)), the limits that do not depend on Cloudflare. All of them are in
 `docs/prodotto/LIMITI.md`. Nothing to set on Railway except `APP_DB_VOLUME_BYTES` when the volume grows. What the log
 says, all without personal data:
 

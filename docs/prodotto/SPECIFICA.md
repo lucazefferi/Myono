@@ -243,7 +243,7 @@ informativo senza vendor lock-in.
   > si ridisegna da `/login/refused`, con l'indirizzo, «Mantieni l'accesso» e la frase, e risponde 401; una registrazione riuscita porta a
   > `/login?registered`. `?scaduta`, `?error`, `?pending` e `?suspended` non ci sono più: il server sceglie l'avviso dal
   > rifiuto stesso. Il calcolo della password è uno alla volta: oltre due secondi d'attesa, 503 con «Troppe richieste in
-  > questo momento» (DECISIONI 2026-11-14 (4)).
+  > questo momento» (DECISIONI 2026-11-14 (10)).
 - **[v4.74]** La pagina dice **prima dei campi** che Myono è in beta chiusa e che gli
   account si attivano a mano, con le parole che dice dopo l'invio: prima lo si leggeva
   solo dopo. Il campo della data porta qui come `max` la data più recente accettata; la
@@ -567,6 +567,14 @@ informativo senza vendor lock-in.
 > e non dice più che il numero scende stando fermi. `docs/DECISIONI.md`, 2026-10-03.
 > **[v4.84] (2026-10-03)** **«Riposato» non c'è più**: una settimana senza allenamenti è la fascia del suo punteggio,
 > «Pronto a spingere» con un 100. Resta «Dati assenti» (`docs/DECISIONI.md`, 2026-10-03 (22)).
+>
+> **[v4.559] (2026-11-14)** **La parola si scrive com'è, con un puntino del colore della fascia**: non più in maiuscolo
+> condensato, ma in minuscolo a 15 punti, centrata, con davanti un puntino verde («Pronto a spingere»), blu («Buona
+> condizione»), giallo («Attenzione»), arancio («Consigliato il riposo»), rosso («Riposo assoluto») o grigio («Dati
+> assenti»), uguale in ogni tavolozza; in Galassia il puntino si accende. Il «?» sta nell'angolo in alto a destra della
+> tessera, ed è lui ad aprire la spiegazione: la parola non la apre più. E in Galassia l'anello della condizione è spesso e quello di «Bruciate in allenamento» sottile con l'alone (era il
+> contrario).
+> `docs/DECISIONI.md`, 2026-11-14 (7).
 
 > **[v4.71] (2026-10-03)** **Una gara ha la sua carta sulla home, dai sette giorni prima fino al giorno stesso**, sopra «In
 > programma»: la casella del giorno, la bandiera, «Gara · fra N giorni», il nome, e sotto disciplina, ora e durata
@@ -1633,8 +1641,16 @@ informativo senza vendor lock-in.
 
 ### RF-13 — Monitor nutrizionale
 
-- Registrazione di un pasto **a parole** o **da fotografia**: il modello stima calorie e macro, e
-  la descrizione resta salvata perché l'atleta possa giudicare se la stima aveva senso.
+- Registrazione di un pasto **a parole** o **da fotografia**, su oggi o su un giorno fino a tre indietro [v4.555]: il
+  modello stima calorie e macro, e la descrizione resta salvata perché l'atleta possa giudicare se la stima aveva senso.
+  > **[v4.555] (2026-11-14)** **«Registra un pasto passato»**: il pasto finiva sempre nel giorno in cui lo si scriveva. Sotto la
+  > casella del pasto (nella piega della Home e nel foglio di `/diet`) un bottone con il calendario; toccato diventa «Pasto di un
+  > altro giorno» e apre Ieri, già scelto, e «Scegli la data», il calendario del telefono da tre giorni fa a ieri, con la frase
+  > «Il pasto va nel totale di ieri» (o del giorno scelto). Senza script la scelta si vede sempre, con Oggi già scelto. Il server
+  > prende solo da tre giorni fa a oggi, nella giornata alimentare dell'atleta (che gira alle 04:00), e rifiuta il resto con la
+  > frase, prima di spendere qualcosa; il pasto va nei totali, nei macro e nei sette giorni di quel giorno. Il parere del coach
+  > sul cibo, che legge oggi e come si è chiusa ieri, sparisce anche quando dopo di lui si registra un pasto su ieri, come per
+  > un pasto di oggi, e torna con «Come sto andando oggi?». `docs/DECISIONI.md`, 2026-11-14 (3).
 - **La fotografia non viene mai salvata:** viene letta una volta e scartata (§7.12).
 - Obiettivi calorici e di macro calcolati da peso, altezza, età e stile di vita, correggibili a mano.
   > **[v4.10] (2026-09-25)** Correggibili a mano, e da oggi tengono insieme (Davide, S-078): quello
@@ -1731,6 +1747,26 @@ informativo senza vendor lock-in.
 ### RF-14 — Schede di palestra e tracker
 
 - Schede con esercizi, serie, ripetizioni, carichi e recuperi; una scheda è un piano, mai uno storico.
+- **«Palestra libera»: una seduta di palestra senza scheda.** In «Scegli la scheda», nella palestra, la prima carta («Senza
+  scheda · a esercizi», il ▶) apre il tracker vuoto; gli esercizi si aggiungono con «Aggiungi un esercizio» e le serie si
+  scrivono come in una scheda. Valgono le regole di «Esegui»: un allenamento aperto per volta, la chiusura da sola dopo due ore,
+  lo storico, il riepilogo del coach. La palestra in programma quel giorno la chiude l'allenamento finito, per giorno e
+  disciplina, come ogni allenamento di palestra.
+  > **[v4.557] (2026-11-14)** Nuova: fino al 14/11 il tracker partiva solo da una scheda. È una seduta con `plan_id` nullo, senza
+  > migrazione; nel tracker niente «Memorizza per prossime sedute» né il segno «Aggiunto» (`docs/DECISIONI.md`, 2026-11-14 (5)).
+- **«Fine allenamento»: la seduta diventa una scheda.** A «Termina», una palestra libera con almeno un esercizio da tenere
+  chiede *«Vuoi tenerla come scheda?»* (il nome, «Salva come scheda», «No, solo oggi»); una seduta di una scheda in cui oggi si
+  è aggiunto un esercizio fatto, o se n'è fatto uno al posto di uno della scheda, dice *«Hai cambiato «NOME»»* («Salva come
+  scheda nuova», «Aggiorna «NOME»», «Solo per oggi»). La scheda nuova è dell'atleta, in «Le tue schede», con gli esercizi di oggi
+  e le serie spuntate (o tutte quelle scritte, se non se n'è spuntata nessuna); una palestra libera ne diventa la prima seduta.
+  «Aggiorna» passa dalle strade che c'erano: «Memorizza per prossime sedute» per gli aggiunti, «per sempre nella scheda» per i
+  sostituiti. Con «Salva come scheda nuova» la scheda di partenza resta com'era e non impara niente dalla seduta (né carichi,
+  né esercizi o serie segnati con «Memorizza»); con «Solo per oggi» le spunte «Memorizza» si tolgono e la scheda impara solo i
+  carichi delle sue voci, come a ogni «Termina». Una scheda non cambiata si chiude come sempre. Il foglio lo apre il server
+  (`/sessions/{id}?fine`), con lo script e senza.
+  > **[v4.558] (2026-11-14)** Nuova: fino al 14/11 una scheda cambiata in palestra si teneva solo con «Memorizza» esercizio per
+  > esercizio e «per sempre» sopra una sostituzione ripresa, e una copia con un altro nome non c'era (`docs/DECISIONI.md`,
+  > 2026-11-14 (6)).
 - **Una seduta finita si legge in «Cosa hai fatto»**: le carte degli esercizi come in esecuzione, tutte,
   chiuse e in sola lettura; in ogni carta il totale dei kg sollevati nelle serie spuntate, le serie (quelle
   non spuntate spente), la nota e la voce «Trend carichi» che apre il foglio dell'andamento, con già i
@@ -2664,8 +2700,9 @@ informativo senza vendor lock-in.
 > calorie e carico. Il `.FIT` di Garmin legge il trail dal sottotipo della corsa, e l'HIIT come allenamento. Quando lo sport cambia, la seduta in
 > programma che l'allenamento chiude si rifà. Una stazione Hyrox non prende un giro dell'orologio. Sotto «Esegui» (pagina
 > della scheda e seduta di oggi sulla home) l'avviso di avviare l'orologio con «Esegui» e fermarlo con «Termina», e la
-> conferma di «Termina» ricorda di fermarlo. Estende il [v4.182], che per la corsa a blocchi resta com'è
-> (`docs/DECISIONI.md`, 2026-10-10 (5)).
+> conferma di «Termina» ricorda di fermarlo (**[v4.558]** dal 14/11 solo dove «Termina» chiude subito: su una palestra libera
+> o una scheda cambiata «Termina» apre il foglio «Fine allenamento», che è già la domanda). Estende il [v4.182], che per la
+> corsa a blocchi resta com'è (`docs/DECISIONI.md`, 2026-10-10 (5)).
 > **[v4.193] (2026-10-10)** **Una seduta a blocchi o una corsa dal vivo e l'orologio della stessa corsa si uniscono se
 > hanno in comune metà della registrazione più corta**, oltre allo sport e ai venti minuti: solo quelli univano alla corsa
 > anche un riscaldamento registrato a parte sull'orologio, e i suoi 2 km prendevano il posto dei 10 del telefono. Della
@@ -3097,6 +3134,9 @@ informativo senza vendor lock-in.
 > (distanza, tempo, passo, zona) o «Com'è andata? Da scrivere»; la riga porta al foglio del risultato, senza comandi in coda. La piega
 > conta le attività («1 attività»), e la sezione c'è anche con le sole gare (`docs/DECISIONI.md`, 2026-10-04 (5)). *(Da
 > [v4.148] c'è sempre.)*
+> **[v4.560] (2026-11-14)** **Tranne un test detto «non fatto»**: annullato con la sua seduta, e senza il suo allenamento in
+> quel giorno, non è più un giorno di «Attività recenti», come non chiede più il risultato dal 13/11 (`docs/DECISIONI.md`,
+> 2026-11-14 (8)).
 > **[v4.149] (2026-10-06)** **Sulla home la carta del giorno è il pannello della seduta**. Sotto il titolo, anche a carta
 > chiusa, «Scheda **Gambe** · 6 esercizi ›», che porta alla scheda. Aperta: «Esegui scheda» per primo (solo la seduta di
 > oggi, da fare, con una scheda), le sei caselle dell'agenda - ognuna apre il suo foglio sulla home, e il giorno è la
@@ -3112,6 +3152,13 @@ informativo senza vendor lock-in.
 > sta in **«Attività recenti»**, sotto l'ultima sessione: la sezione c'è sempre, anche senza niente dentro, e salvando si torna lì,
 > dove c'è il riquadro con passo, velocità e calorie. **La X di «Nuova seduta» riporta da dove si è venuti** (la home o l'agenda),
 > non più su `/programmazione` (`docs/DECISIONI.md`, 2026-10-06 (28)).
+> **[v4.556] (2026-11-14)** **«Registra un allenamento» chiede quando**: sotto «Disciplina», «Oggi» (la scelta di partenza),
+> «Ieri» o «Altro giorno», che apre il calendario del telefono da tre giorni fa a ieri; sotto, «Fino a tre giorni indietro.».
+> Senza ora: oggi l'allenamento comincia adesso, come prima, un giorno passato a mezzogiorno dove sta l'atleta, e conta in quel
+> giorno - la settimana, la condizione, l'energia, il coach. Il server accetta solo da oggi a tre giorni fa, i tre giorni in cui
+> una seduta passata si cambia ancora. Se l'allenamento chiude la seduta in programma di quel giorno, lo dice la conferma dopo il
+> salvataggio, con il suo nome: «Ieri c'era «Lento 6 km» in programma: è segnata fatta.». Prima l'allenamento nasceva sempre
+> adesso, e quello di ieri sera scritto stamattina contava oggi (`docs/DECISIONI.md`, 2026-11-14 (4)).
 > **[v4.94] (2026-10-04)** **La gara e la corsa dell'orologio dello stesso giorno sono una riga**: la corsa che parte più vicino
 > all'ora della gara (entro tre ore, dello sport giusto; senza un'ora, la più lunga) è collegata da sola, e nel foglio del
 > risultato l'atleta vede quale e la può cambiare o togliere. La riga della gara porta condividi e grafici della corsa e

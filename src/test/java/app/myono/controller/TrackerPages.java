@@ -108,7 +108,7 @@ final class TrackerPages {
 
     /** La pagina della seduta, come la apre il browser ({@code GET /sessions/{id}}). */
     Answer open(UUID sessionId) {
-        return answer((model, flash, response) -> controller.open(sessionId, null, model));
+        return answer((model, flash, response) -> controller.open(sessionId, null, null, model));
     }
 
     /** Il salvataggio di un esercizio: la spunta ({@code toggle}) o l'uscita da un campo. */
@@ -217,8 +217,23 @@ final class TrackerPages {
     }
 
     Answer finish(UUID sessionId, boolean htmx) {
-        return answer((model, flash, response) -> controller.finish(sessionId,
+        return finish(sessionId, null, null, htmx);
+    }
+
+    /** «Termina», o una scelta del foglio «Fine allenamento» (14/11): {@code new}, {@code update}, {@code today}. */
+    Answer finish(UUID sessionId, String keep, String name, boolean htmx) {
+        return answer((model, flash, response) -> controller.finish(sessionId, keep, name,
                 htmx ? "true" : null, model, flash, response));
+    }
+
+    /** La pagina della seduta con {@code ?fine}: il foglio «Fine allenamento» aperto, se la seduta ne ha uno. */
+    Answer openToKeep(UUID sessionId) {
+        return answer((model, flash, response) -> controller.open(sessionId, null, "", model));
+    }
+
+    /** «Palestra libera» in «Scegli la scheda». */
+    Answer startFree() {
+        return answer((model, flash, response) -> controller.startFree(flash));
     }
 
     private interface Call {

@@ -63,7 +63,20 @@ class TrainingDayGroupingTest {
         // survive that, and this test is not about zones.
         when(users.getProfile(any())).thenThrow(new IllegalStateException("no profile"));
         return new LastSessionsService(activities, mock(WorkoutSessionRepository.class), grades,
-                mock(HeartRateZoneCalculator.class), users, results, clock);
+                mock(HeartRateZoneCalculator.class), users, results, clock, planned);
+    }
+
+    private final app.myono.repository.PlannedSessionRepository planned =
+            mock(app.myono.repository.PlannedSessionRepository.class);
+
+    /** The session of a day, as the calendar holds it, skipped with «non l'ho fatto» or still to do. */
+    private static app.myono.model.PlannedSession plannedOn(String day, SportType sport, boolean skipped) {
+        app.myono.model.PlannedSession one = new app.myono.model.PlannedSession(ATHLETE);
+        one.describe(sport, LocalDate.parse(day), null, null, null, null, null);
+        if (skipped) {
+            one.skip();
+        }
+        return one;
     }
 
     /** A workout at a wall-clock time in Rome, which is what the athlete would call it. */
@@ -269,5 +282,74 @@ class TrainingDayGroupingTest {
                 new app.myono.dto.LastSessionCard(watch, null, app.myono.dto.WorkoutRating.none(), null));
 
         assertThat(race.distance(java.util.Locale.ITALIAN)).isEqualTo("21,1");
+    }
+
+    /**
+     * Luca, 14/11, sulla Home: «Ho già risposto che il test di forza non l'ho fatto, perché rimane quello?». Detto «non
+     * l'ho fatto», la seduta del test è saltata e la carta del risultato in cima se ne va (RacesWaitingForAResult, 13/11);
+     * «Attività recenti» lo teneva come ultima sessione, con «Com'è andata? Da scrivere». Un test annullato con la sua seduta
+     * non è un giorno della carta, con la regola della Home e del coach (CoachNudges.isCalledOff) - tranne quando quel giorno
+     * c'è il suo allenamento: allora il test c'è stato.
+     */
+    @Test
+    @DisplayName("a test called off with its session is not a day of the card, unless its workout is there")
+    void aTestCalledOffIsNotADayOfTheCard() {
+        AthleteEventView test = marked(EventKind.TEST, "2026-08-12", "07:00", 30);
+        when(results.byEvent(eq(ATHLETE), any())).thenReturn(java.util.Map.of());
+        when(planned.between(eq(ATHLETE), any(), any()))
+                .thenReturn(List.of(plannedOn("2026-08-12", SportType.RUNNING, true)));
+
+        List<TrainingDay> days = serviceReading(
+                at("2026-08-13T18:00", "STRENGTH"),
+                at("2026-08-10T18:00", "STRENGTH")).forAthlete(ATHLETE, NOW, List.of(test));
+        assertThat(days).as("il test annullato lascia il posto al giorno prima").extracting(TrainingDay::day)
+                .containsExactly(LocalDate.of(2026, 8, 13), LocalDate.of(2026, 8, 10));
+
+        List<TrainingDay> withItsRun = serviceReading(
+                at("2026-08-13T18:00", "STRENGTH"),
+                at("2026-08-12T07:05", "RUNNING")).forAthlete(ATHLETE, NOW, List.of(test));
+        assertThat(withItsRun.get(1).races()).as("con il suo allenamento il test c'è stato").hasSize(1);
+
+        when(planned.between(eq(ATHLETE), any(), any()))
+                .thenReturn(List.of(plannedOn("2026-08-12", SportType.RUNNING, false)));
+        List<TrainingDay> notCalledOff = serviceReading(at("2026-08-13T18:00", "STRENGTH"))
+                .forAthlete(ATHLETE, NOW, List.of(test));
+        assertThat(notCalledOff).as("senza il «non l'ho fatto» resta, e chiede il risultato").extracting(TrainingDay::day)
+                .containsExactly(LocalDate.of(2026, 8, 13), LocalDate.of(2026, 8, 12));
+
+        when(planned.between(eq(ATHLETE), any(), any()))
+                .thenReturn(List.of(plannedOn("2026-08-12", SportType.STRENGTH, true)));
+        assertThat(serviceReading(at("2026-08-13T18:00", "STRENGTH")).forAthlete(ATHLETE, NOW, List.of(test)))
+                .as("saltata una seduta d'altro, il test della corsa resta").extracting(TrainingDay::day)
+                .containsExactly(LocalDate.of(2026, 8, 13), LocalDate.of(2026, 8, 12));
+    }
+
+    /**
+     * Detto «non l'ho fatto» e poi fatto lo stesso, senza orologio, con il risultato scritto a mano: il test resta, con il suo
+     * risultato. La carta del risultato guarda solo i test senza risultato; questa li vede tutti (revisione indipendente, 14/11).
+     */
+    @Test
+    @DisplayName("a test called off but with its result written stays on the card")
+    void aTestWithItsResultStays() {
+        AthleteEventView test = marked(EventKind.TEST, "2026-08-12", "07:00", 30);
+        when(results.byEvent(eq(ATHLETE), any())).thenReturn(java.util.Map.of(test.id(),
+                new ResultView("0:22:10", new java.math.BigDecimal("5"), null, null, null)));
+        when(planned.between(eq(ATHLETE), any(), any()))
+                .thenReturn(List.of(plannedOn("2026-08-12", SportType.RUNNING, true)));
+
+        List<TrainingDay> days = serviceReading(at("2026-08-13T18:00", "STRENGTH")).forAthlete(ATHLETE, NOW, List.of(test));
+
+        assertThat(days).extracting(TrainingDay::day).containsExactly(LocalDate.of(2026, 8, 13), LocalDate.of(2026, 8, 12));
+        assertThat(days.get(1).races().get(0).hasResult()).isTrue();
+    }
+
+    /** Senza un test finito il calendario non si legge: la carta non paga una query per una regola che non serve. */
+    @Test
+    @DisplayName("without a finished test the calendar is not read")
+    void withoutATestTheCalendarIsNotRead() {
+        when(results.byEvent(eq(ATHLETE), any())).thenReturn(java.util.Map.of());
+        serviceReading(at("2026-08-13T18:00", "STRENGTH"))
+                .forAthlete(ATHLETE, NOW, List.of(marked(EventKind.RACE, "2026-08-15", "09:30", 120)));
+        org.mockito.Mockito.verify(planned, org.mockito.Mockito.never()).between(any(), any(), any());
     }
 }

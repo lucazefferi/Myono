@@ -46,6 +46,8 @@
 
     <!--/* «Hai gia' un allenamento in corso»: il rifiuto di «Esegui» su una scheda torna qui. */-->
     <th:block th:replace="~{fragments/running-blocked :: runningBlocked}"></th:block>
+    <!--/* «Palestra libera» fermata dal tetto delle sedute del giorno o dal disco quasi pieno (14/11): la frase del rifiuto. */-->
+    <p class="alert alert-error" role="alert" th:if="${startRefusal != null}" th:text="#{${startRefusal}}">Not now</p>
 
     <!--/* La corsa non salvata: la mostra run.js quando sul telefono c'e' una copia di questo atleta. Nasce nascosta, e
          senza script resta cosi': senza script non c'e' nemmeno una corsa da riprendere. */-->
@@ -92,6 +94,26 @@
                      th:with="opened=${discipline.sport() == choice.open()}, sport=${discipline.sport().name().toLowerCase()}"
                      th:classappend="${opened} ? 'is-open'" th:attr="data-start-panel=${discipline.sport().id()}">
                 <h2 class="start-panel-name" th:text="#{'live.sport.' + ${sport}}">Gym</h2>
+
+                <!--/* «Palestra libera» (14/11, mock m1 approvato da Luca; un tester: «ogni tanto mi alleno con il coach, sarebbe bello
+                     avere la possibilità di scrivere l'allenamento mentre lo faccio [...] ma senza la scheda già impostata»): la
+                     carta dell'attivita' libera, sopra «Nuova scheda», che apre il tracker vuoto. E' il bottone di un modulo, come
+                     «Altro sport»: una seduta nuova si scrive con un invio, non con un collegamento. La seduta di oggi in programma
+                     la chiude l'allenamento finito, per giorno e disciplina, come ogni allenamento di palestra. */-->
+                <form class="start-free-gym" th:if="${discipline.sport().name() == 'STRENGTH'}" method="post"
+                      th:action="@{/allenamento/palestra-libera}">
+                    <button class="plan-create-choice-card start-card" type="submit">
+                        <span class="start-card-body">
+                            <span class="start-card-name"><span class="start-card-ico"><span
+                                  th:replace="~{fragments/icons :: icon('sport-strength')}"></span></span><span class="start-card-title"
+                                  th:text="#{live.choice.gym.free}">Free gym</span></span>
+                            <span class="start-card-meta" th:text="#{live.choice.gym.freeMeta}">No schedule · by exercise</span>
+                            <span class="start-card-last"><span th:replace="~{fragments/icons :: icon('clock')}"></span><span
+                                  th:text="#{live.choice.gym.freeLast}">At the end you keep it as a schedule, if you like</span></span>
+                        </span>
+                        <span class="start-play" aria-hidden="true"><span th:replace="~{fragments/icons :: icon('play')}"></span></span>
+                    </button>
+                </form>
 
                 <!--/* «Nuova scheda» in cima (Luca, 08/11: «Nuova scheda deve essere la prima voce»): era in fondo, sotto tutte le
                      schede. */-->

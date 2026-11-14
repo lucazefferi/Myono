@@ -269,6 +269,11 @@ class GalassiaTest {
         }
         assertGlass(css, meal, "var(--accent)", phone);
         assertGlass(css, ask, "var(--accent-2)", phone);
+        // «Aggiungi un esercizio» del tracker e «Aggiungi esercizio» della scheda (14/11): erano rimasti rosa pieni.
+        java.util.List<Cascade.El> add = Cascade.chain(root, "body", "main.app-shell", "div#workout-tracker",
+                "form.plan-add-new", "button.plan-new.plan-add-open");
+        assertGlass(css, add, "var(--accent)", phone);
+        assertThat(css.winner(add, "color", phone).value()).as("l'inchiostro sul vetro").matches("#fff|.*white.*");
         assertThat(css.winner(Cascade.chain(root, "body", "main.app-shell", "div.next-commands",
                 "a.manual-entry.manual-entry-open", "span.manual-entry-plus.manual-entry-flag"), "--vetro", phone).value())
                 .as("la bandierina resta nell'accento").isEqualTo("var(--accent)");

@@ -10,6 +10,9 @@ aveva preso dal mock i contenuti e non il disegno: il comando in cima invece che
 sono quelli del mock; quello che non si puo' fare uguale - una regola della casa, una decisione presa, una riga che a
 360 non ci sta - si dice **prima** di mostrare le catture, una voce per scostamento, e le catture si mettono accanto al
 mock.
+**E un mock si mostra in tutti e due gli stili, Bento e Galassia** (Luca, 14/11: *«Devo sempre mostrare i mock stile
+galassia e stile Bento»*): le catture a coppie, lo stesso pezzo nei due stili. Quello che regge in uno può non reggere
+nell'altro, e l'atleta sceglie (skill `controllo-ui`).
 
 **La corsa dal vivo e' a schermo intero, con tre colori fissi** (10/10, mock di Luca con gli adattamenti):
 `fullScreen` nel modello toglie dal guscio la barra in alto, il cassetto, gli avvisi, la barra in basso e il pie' di pagina
@@ -49,6 +52,11 @@ stessa misura**, 28 punti (*«stesse dimensioni del font per il titolo di tutte 
 entra nella regola di quella misura. Solo in «In programma» (`TheDisciplineIsBigTest`, alla cascata). **Dal 07/11 un test è una seduta della stessa fila**
 (`ComingUp.order`): in cima la cosa più vicina, sotto quella dopo, test o sedute, e nient'altro - Luca: *«i
 test devono valere come un allenamento normale»*.
+
+**E il puntino della condizione** (14/11, Luca: *«Pallino della condizione varia da verde blu giallo arancio rosso per valore a
+decrescere»*): davanti alla parola sotto l'anello, un colore per fascia dai gettoni `--condition-*` di `:root`, fissi in ogni
+tavolozza; la fascia la scrive il server sulla parola (`is-ready`, `is-good`…). Una fascia nuova prende un gettone suo
+(`TheConditionWordHasItsDotTest`).
 
 **Una foto sfumata in una carta e' piena dal 60% della larghezza della carta** (Luca, 03/11: *«tutte le immagini sfumate nelle
 card dell'applicazione devono avere le sfumature che ricadono nello stesso punto orizzontalmente e, dove possibile, anche
@@ -424,7 +432,8 @@ porta la classe; quello che scriveresti tu sarebbe un terzo di quel comportament
   il frammento lo decide da `manualBack`, che la home ora dice come lo storico) e
   `/plans/{id}` (dal 05/10 `?sostituisci=id`, il foglio «Sostituisci», che con lo script arriva invece in
   `#trend-slot` come il trend; il foglio della scheda con `?modifica` non c'e' piu': la scheda si modifica
-  dove si legge); i
+  dove si legge); `/sessions/{id}?fine` (dal 14/11 il foglio «Fine allenamento», dove porta «Termina» di una seduta che puo'
+  diventare una scheda: anche con lo script, perche' il suo contenuto lo decide il server con la seduta di adesso); i
   fogli di `/weight` (`?pesa`, `?promemoria`), di `/diet` (`?pasto`, `?correggi=id`, `?obiettivi`,
   `?settimana`, `?scheda`) e il foglio del pasto sulla home (`/dashboard?pasto`) dal taglio 6 - dal 27/09 `?pasto` sulla home apre la piega del pasto nel monitor, non un foglio; e dal 27/09, con il monitor intero sulla home, anche `/dashboard?obiettivi`, `?settimana`, `?correggi=id`; il foglio
   del check-up (`/check-up?compila`: sulla home la X resta il bottone) e i due fogli delle note

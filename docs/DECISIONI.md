@@ -545,8 +545,12 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-11-07 (10) — Ogni coach che consiglia sa chi è l'atleta - età, sesso, taglia, quanto si allena - e lo fa sentire
 - 2026-11-09 (2) — Uno sport sconosciuto carica come la corsa
 - 2026-11-13 (5) — «Non hai fatto questo allenamento» sotto «Oggi», prima delle carte, e un test segnato «non fatto» non chiede più il risultato
+- 2026-11-14 (8) — Un test detto «non fatto» esce anche da «Attività recenti», non solo dalla carta del risultato
 - 2026-11-13 (25) — Via gli orari: un giorno è sì o no, lo dicono i giorni «no» del piano e un tocco in «Riorganizza» per quella settimana; «Stile di vita e orari» non c'è più
 - 2026-11-13 (26) — «Scegli i giorni in cui puoi allenarti»: il modulo del piano chiede i giorni sì, e i riposi sono quelli tolti
+- 2026-11-14 (4) — «Registra un allenamento» anche per ieri o fino a tre giorni fa: oggi è adesso, un giorno passato mezzogiorno, e la conferma dice la seduta segnata fatta
+- 2026-11-14 (5) — «Palestra libera»: una seduta di palestra senza scheda, scritta mentre la si fa, che chiude la palestra in programma oggi
+- 2026-11-14 (6) — «Salva come scheda» a «Termina»: una seduta libera o una scheda cambiata diventa una scheda nuova, o aggiorna quella di partenza
 
 ### Nutrizione, peso, check-up e salute
 
@@ -610,6 +614,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-11-03 (18) — Gli alimenti di un pasto, ognuno con calorie e macro
 - 2026-11-13 (11) — Il piano alimentare caricato si elimina: «Elimina il piano» in fondo alla sua carta
 - 2026-11-13 (24) — «Registra un pasto» dal comando rapido: la casella sopra la tastiera, a fine stima la vista ferma sui numeri, e «Analizza foto» spento che si legge
+- 2026-11-14 (3) — Registra un pasto passato: un bottone sotto la casella, Ieri o il calendario fino a tre giorni indietro, e il parere del cibo che non resta a dire il falso
 
 ### Interfaccia e marchio
 
@@ -899,6 +904,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-11-12 (5) — La cartolina parte già fatta, e le scelte stanno in «Modifica la card», che si apre e si richiude
 - 2026-11-13 (1) — Galassia: uno stile accanto alla tavolozza, con l'anello e «Myono dice» accesi; in tutti e due gli stili via le scintille, il check-up è una tessera e i bottoni hanno il raggio delle tessere
 - 2026-11-14 (1) — Galassia, il vetro: ogni bottone pieno e i quadratini diventano vetro nel loro colore con l'alone di quel colore, e l'anello delle calorie si accende come quello della condizione
+- 2026-11-14 (7) — La parola sotto l'anello della condizione: frase normale con un puntino del colore della fascia, dal verde al rosso; e in Galassia la condizione spessa e le calorie sottili con l'alone
 - 2026-11-07 (23) — La campana della barra va al doppio della velocità
 - 2026-11-07 (28) — Via «Si aggiorna fra poco» e «Seduta successiva» dalla Home; quanto manca a un test è bianco
 - 2026-11-07 (30) — «Riorganizza la settimana» a schermo intero con la settimana dentro, e linee uguali tranne quelle che si incrociano
@@ -1045,8 +1051,8 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-11-13 (19) — SpotBugs, le ultime 12 da correggere: i setter dei moduli copiano, il vettore delle note pure; 23 restano, da approvare come eccezioni
 - 2026-11-13 (20) — SpotBugs a zero e bloccante: 22 eccezioni approvate, una per campo o per metodo
 - 2026-11-13 (21) — La CI di Fedelix per intero, per main: Dependency-Check solo quando cambia il pom, il giro notturno del database NVD, la guida
-- 2026-11-14 (3) — Il database NVD dai file statici per anno, come in Fedelix: la prima copia in pochi minuti, e la chiave non serve più
-- 2026-11-14 (4) — Le reti di sicurezza senza Cloudflare: chi non è entrato non occupa memoria, uno solo non satura il server né riempie il disco, la bolletta del modello si prenota e si annuncia
+- 2026-11-14 (9) — Il database NVD dai file statici per anno, come in Fedelix: la prima copia in pochi minuti, e la chiave non serve più
+- 2026-11-14 (10) — Le reti di sicurezza senza Cloudflare: chi non è entrato non occupa memoria, uno solo non satura il server né riempie il disco, la bolletta del modello si prenota e si annuncia
 - 2026-11-13 (27) — Strava se ne va del tutto: gli allenamenti importati si cancellano, e il nome resta solo nella storia
 
 ### Dalla specifica (agosto): le deviazioni e le decisioni di allora
@@ -48729,6 +48735,10 @@ sola icona e le pastiglie di scelta, che non sono pieni. Bento non cambia.
 Prove: `GalassiaTest.theFillsAreGlass` (alla cascata, per ogni pieno: il colore del vetro, il fondo, l'alone solo suo,
 l'inchiostro; lo spento; Bento pieno) e `theCalorieRingGlows` (il gradiente, l'alone, Bento pieno), viste rosse senza il blocco.
 
+**Lo stesso giorno, con la «Palestra libera»** (2026-11-14 (5)): il «+» pieno delle schede e del tracker (`button.plan-new`,
+«Aggiungi un esercizio» e «Aggiungi esercizio») era rimasto rosa pieno; ora è nella lista del vetro, nell'accento, e
+`theFillsAreGlass` lo chiede (vista rossa senza la riga).
+
 ## 2026-11-13 (27) — Strava se ne va del tutto: gli allenamenti importati si cancellano, e il nome resta solo nella storia
 
 Il 19/10 (2026-10-19 (9)) Strava era uscito dall'applicazione, ma la sua storia era rimasta di proposito: gli allenamenti
@@ -48860,7 +48870,300 @@ e non ancora salvata, fino a 48 ore prima, si perde: la pagina la cancella in si
 rilascio riceve 409 al salvataggio, con la frase di una corsa di un altro account. Vale anche per una corsa finita e non
 salvata per la rete. Per questo il rilascio si fa la sera tardi.
 
-## 2026-11-14 (3) — Il database NVD dai file statici per anno, come in Fedelix: la prima copia in pochi minuti, e la chiave non serve più
+## 2026-11-14 (3) — Registra un pasto passato: un bottone sotto la casella, Ieri o il calendario fino a tre giorni indietro, e il parere del cibo che non resta a dire il falso
+
+**Prima.** Un pasto finiva sempre nel giorno in cui lo si scriveva. La segnalazione di un tester, girata da Luca: *«non
+riesco a inserire l'allenamento nella giornata precedente [...] Stessa cosa con l'alimentazione»*. Sui mock Luca ha
+deciso il perimetro e la forma: *«Non può aver senso registrare un pasto anche quello per fino a 3 giorni passati»*,
+*«Registra pasto metti un bottone solo "registra pasto passato" che apre selezione ieri o data»*, *«tienilo che sia un
+bottone, che si capisca che è un bottone interagibile»*.
+
+**Cosa fa adesso.**
+- **Il modulo** (`nutrition-card :: mealForm`, lo stesso nella piega della Home e nel foglio di `/diet`): sotto la casella
+  un bottone secondario con il calendario, «Registra un pasto passato». Toccato dice «Pasto di un altro giorno» e sotto
+  compaiono Ieri, già scelto, e Scegli la data (il calendario del telefono, `type="date"`, da tre giorni fa a ieri), e una
+  frase con il giorno: «… Il pasto va nel totale di ieri», o «di giovedì 24». Le tre frasi le scrive il server, una per
+  giorno che il calendario offre; lo script mostra quella del giorno scelto. Toccato di nuovo si richiude, ed è oggi. Il
+  «+», il microfono e la foto restano com'erano, e la piega senza toccare il bottone è quella di prima più il bottone.
+- **Il server** (`NutritionService.dayOfMeal`) legge la scelta (`when`: `today`, `yesterday`, `date`) e il giorno
+  (`day`), e prende solo da tre giorni fa a oggi **nel giorno di alimentazione dell'atleta** (`AthleteClock.dayOfEating`,
+  che gira alle 04:00): «oggi» è il giorno che la carta conta e su cui i pasti si sono sempre scritti, quindi fra
+  mezzanotte e le 04:00 «ieri» è il giorno prima della serata ancora in corso. Fuori, o una scelta che il modulo non ha, è
+  un rifiuto come gli altri del pasto (`nutrition.error.dayOutOfReach`, `HX-Retarget` sul posto della frase, i valori
+  scritti restano; senza script la piega torna aperta con la scelta e il giorno), **prima** del tetto delle foto e della
+  lettura del file: un giorno sbagliato non spende niente. Il giorno si legge una volta all'inizio della richiesta e
+  passa a `log`, che scrive e conta il tetto dei 40 su quel giorno: un pasto mandato alle 03:59 con una foto che si stima
+  fino alle 04:00 resta sulla serata da cui è partito (prima andava sul giorno nuovo, perché il giorno si leggeva alla
+  scrittura). Totali, macro, i sette giorni e l'anello leggono già per giorno, e l'anello si ricalcola come per ogni pasto
+  (`DashboardService.invalidate`). Nessuna migrazione: il pasto ha già la sua data (`logged_on`).
+- **Senza script** il bottone non c'è e la scelta si vede sempre, con Oggi in più, già scelto: Oggi, Ieri, Scegli la data,
+  il calendario e la frase che non sa il giorno. Un giorno scritto nel calendario **vince sulla pastiglia**, perché senza
+  script l'atleta può scriverlo senza toccare «Scegli la data» e ha detto quel giorno. È l'alternativa che la casa usa per
+  le pieghe con dei campi («senza script una piega con dentro campi nasce aperta»).
+
+**Chiuso non manda niente di diverso da oggi, e il calendario non ferma l'invio.** Con lo script la scelta è nascosta dal
+foglio di stile finché il contenitore non è `is-open`, e chiusa e mai toccata manda la pastiglia nascosta, Oggi. Richiusa,
+`app.js` rimette Oggi e spegne il gruppo (`disabled`): un `type="date"` scritto a metà in una parte che non si vede
+fermerebbe l'invio senza una parola (`src/main/resources/templates/CLAUDE.md`), e un campo spento non parte e non ferma niente. Il
+calendario è acceso solo con «Scegli la data». `autocomplete="off"` sulle scelte: un browser che le rimette ricaricando
+avrebbe mandato ieri da una scelta chiusa. Dopo un rifiuto senza script il server riapre la scelta se non era oggi.
+
+**Il parere del cibo** (il riquadro della nutrizione, una riga sola per atleta, per il giorno di alimentazione in corso).
+Legge oggi e **come si è chiusa ieri** (`appendYesterdaysEating`), e dal 03/10 sparisce quando dopo di lui si registra un
+pasto della giornata (`DashboardCommentService.stored`, con `NutritionService.lastMealAt`): torna con «Come sto andando
+oggi?». Il pasto su ieri lo smentiva senza toccarlo: il parere del mattino diceva «ieri ti sei fermato a 1200 kcal» sopra
+alla cena di ieri appena aggiunta. **La regola più semplice che regge è la stessa allargata ai due giorni che il parere
+legge**: `lastMealAt` guarda l'ora di scrittura dei pasti di oggi e di ieri (`NutritionEntryRepository.lastLoggedBetween`,
+che sostituisce `lastLoggedAt`, sullo stesso indice), quindi un pasto messo su ieri dopo il parere lo toglie, come uno di
+oggi. Un pasto su due o tre giorni fa il parere non lo legge, e lo lascia. Scartato **riscriverlo da solo alla prossima
+apertura** (`markStale`): sarebbe una chiamata pagata per pasto passato, la strada che il 02/10 è stata chiusa per i pasti
+di oggi; e con le scritture del giorno finite il segno resterebbe e il parere falso pure. Le abitudini della notte e i
+sette giorni leggono il diario da capo, e non hanno niente da invalidare.
+
+**Lo stile.** Il bottone è il secondario della casa; sulla piega piena di Bento il velo chiaro del campo
+(`rgba(255,255,255,.3)`), la scritta `--on-accent` e il bordo dell'inchiostro a metà (nel mock la faccia scura dei
+bottoni era illeggibile sul rosa), e la pastiglia scelta piena nell'inchiostro con la scritta nell'accento, perché due
+veli uguali non dicevano quale fosse scelta. In Galassia vetro scuro con il filo del colore e la scritta chiara: è un
+secondario, non entra nel vetro acceso dei pieni.
+
+**Deliberatamente non fatto.** I pasti di un giorno passato non hanno la matita né la X (il foglio «Correggi il pasto» è
+solo dei pasti di oggi, come prima): si vedono nei sette giorni. Il tetto dei 40 al giorno dice ancora «Hai registrato
+molto oggi» anche per un giorno passato: a 40 pasti su un giorno di tre giorni fa la parola è sbagliata, e il caso non
+vale una seconda frase. La frase «il coach rilegge quella giornata» è quella del mock approvato: per ieri vuol dire il
+parere che sparisce e si richiede, per due o tre giorni fa la chat e le abitudini della notte, che leggono il diario.
+L'allenamento del giorno prima, l'altra metà della segnalazione, è un lavoro a parte.
+
+Prove: `AMealGoesOnTheDayItWasEatenTest` (il giorno letto e verificato a una data fissa, il pasto scritto e contato su
+quel giorno, il parere che guarda oggi e ieri), `APastMealTest` (il modulo sulla Home e su `/diet`, le scelte che il
+server prende sui due lati, il giorno che arriva al pasto, il rifiuto prima della foto con e senza script, la frase del
+giorno dopo un rifiuto, il foglio di stile con e senza script e nei due stili alla cascata), `TheLastMealOfTheDayIT`
+(il pasto messo su ieri conta con l'ora in cui è stato scritto, tre giorni fa no). Viste rosse togliendo, una alla volta,
+la scrittura sul giorno, i due giorni del parere, i limiti, il rifiuto, il velo di Bento e l'apertura del foglio di stile.
+## 2026-11-14 (4) — «Registra un allenamento» anche per ieri o fino a tre giorni fa: oggi è adesso, un giorno passato mezzogiorno, e la conferma dice la seduta segnata fatta
+
+Un tester, il 14/11: *«non riesco a inserire l'allenamento nella giornata precedente, ad esempio ieri sera mi sono allenato e
+l'ho scritto sta mattina ma non capisco come inserirlo nella giornata di ieri»*. La causa: il foglio non aveva un giorno, e
+`ManualActivityService.record` scriveva l'allenamento con `Instant.now()`. La corsa di ieri sera, scritta stamattina, contava
+oggi: nella settimana, nella condizione, nell'energia e per il coach; e la seduta di corsa in programma ieri restava mancata,
+mentre quella di oggi si chiudeva per una corsa che oggi non c'era stata. Luca sulla forma: *«Oggi ieri altro giorno, senza
+ora: le ore abbiamo scelto di toglierle»* (il mock approvato aveva anche «Ora», che non c'è).
+
+**Ora**:
+- **Sotto «Disciplina», «Quando»**: tre pastiglie della casa (`.programme-pill`), «Oggi» (la scelta di partenza), «Ieri» e
+  «Altro giorno», che apre il calendario del telefono (`type="date"`) **da tre giorni fa a ieri**: oggi e ieri hanno la loro
+  pastiglia, e il calendario non ripete «oggi». Sotto, «Fino a tre giorni indietro.». Senza script il calendario si vede
+  sempre, senza `required`, e il server lo legge solo con «Altro giorno»; con lo script `app.js` lo mostra solo con quella
+  scelta e altrimenti lo **spegne** (`disabled`), la regola dei campi data nascosti di `templates/CLAUDE.md`.
+- **Il server decide il giorno** (`ManualActivityForm.dayIn`, i limiti in `ManualActivityService`): da oggi a tre giorni fa,
+  nel fuso dell'atleta (`AthleteClock`); fuori, senza data o con una pastiglia che il foglio non ha, «Scegli il giorno: oggi,
+  ieri o fino a tre giorni fa.», niente scritto e il foglio che torna com'era scelto (la pastiglia e la data nel flash).
+  **Tre** perché è il numero delle sedute passate che si cambiano ancora (2026-11-04 (19), `PlannedSession.DAYS_STILL_CHANGEABLE`):
+  `ManualActivityService.DAYS_BACK` è quella costante, e un allenamento scritto su un giorno la cui seduta è già definitiva
+  direbbe «fatto» a una seduta che resta mancata.
+- **L'istante**: **oggi resta adesso**, come prima; **un giorno passato è mezzogiorno nel fuso dell'atleta**
+  (`ManualActivityService.startOf`). Ogni lettura di «gli allenamenti di un giorno» - la seduta da chiudere
+  (`PlannedSessionService.onWorkoutRecorded`), la settimana, il carico e la condizione, l'energia, il coach - prende il giorno
+  dall'inizio nel fuso dell'atleta, e mezzogiorno è il punto più lontano dai due bordi: né un cambio d'ora né un fuso che si
+  sposta di qualche ora dopo un viaggio lo portano sul giorno accanto. È la scelta già fatta per una foto senza ora
+  (`WorkoutFromPhoto.startOf`). Verificato che basta la data: le letture vanno tutte per inizio dell'allenamento, e l'unica
+  cache per atleta che lo conta, quella della home, l'evento dell'import la toglie già (`ImportCacheInvalidator`); il blocco
+  dei sei mesi del coach si rinnova ogni sei ore come per un allenamento di oggi.
+- **La seduta in programma** si chiude come prima, perché la chiude l'evento dell'import sul giorno dell'allenamento: con
+  «Ieri» è quella di ieri. **La frase la dice la conferma, dopo il salvataggio, e non il foglio prima**: «Ieri c'era «Lento 6
+  km» in programma: è segnata fatta.» (oggi, ieri, o il giorno della settimana per due e tre giorni fa), con il nome come lo
+  dice la home - la scheda, il nome scritto di «Altro», o la disciplina. Il mock la diceva nel foglio, ma per dirla prima il
+  foglio avrebbe dovuto sapere le sedute dei quattro giorni e indovinare quale l'allenamento chiude: le regole sono in
+  `PlannedSessionService` (la disciplina, quello che una disciplina chiude, una seduta per allenamento, il nome di «Altro»), e
+  una frase scritta prima ne sarebbe una seconda copia. L'evento è sincrono, quindi dopo la seduta è già chiusa, e il servizio
+  legge quale (`ManualActivityService.tickedBy`): la frase dice quello che è successo.
+
+**Di proposito no**: l'ora (decisa); un'ora vera nello storico, che per un giorno passato mostra «12:00» - un'ora inventata,
+come quella di una foto senza ora; i giorni più vecchi di tre, per cui resta la foto o il `.FIT`; un alone di Galassia sulla
+pastiglia scelta, che nel mock c'era: le pastiglie di scelta non sono pieni, e non prendono il vetro (2026-11-14 (1)). Il coach
+che propone in chat un allenamento scritto a mano lo scrive ancora solo per oggi (`CoachGestures.proposeManualWorkout`).
+
+Prove: `ManualActivityTest` (ieri a mezzogiorno, oggi adesso, i limiti, la seduta nominata), `AManualActivityComesBackWhereItWasWrittenTest`
+(il giorno torna com'era scelto, la conferma sulla home e sullo storico, il flash che si serializza) e
+`AWorkoutWrittenForYesterdayClosesYesterdayIT` (sul database vero: l'allenamento ieri a mezzogiorno, la seduta di ieri chiusa e
+quella di oggi no, la conferma che la nomina), tutte viste rosse togliendo la correzione.
+## 2026-11-14 (5) — «Palestra libera»: una seduta di palestra senza scheda, scritta mentre la si fa, che chiude la palestra in programma oggi
+
+Un tester, il 14/11: *«ogni tanto mi alleno con il coach, sarebbe bello avere la possibilità di scrivere l'allenamento mentre lo
+faccio, come quando scrivi le rep mentre esegui la scheda ma senza la scheda già impostata»*. Fino a qui il tracker partiva solo
+da una scheda: per scrivere un allenamento col coach bisognava prima inventarsi una scheda, eseguirla, e poi toglierla. Luca:
+*«Aggiungo la modalità per eseguire una scheda veloce»*, con il mock m1/m2 approvato in Galassia e in Bento.
+
+**Ora.**
+- **In «Scegli la scheda», nella palestra**, la prima carta è «Palestra libera» (*Senza scheda · a esercizi*, *Alla fine la tieni
+  come scheda, se vuoi*, il ▶ verde), sopra «Nuova scheda di palestra», anche senza schede. È la carta dell'attività libera, ma
+  è il bottone di un modulo come «Altro sport»: una seduta nuova si scrive con un invio (`POST /allenamento/palestra-libera`,
+  `WorkoutSessionController.startFree`).
+- **Il tracker si apre vuoto**, con il titolo «Palestra libera» e «Aggiungi un esercizio» che c'era già: la carta nuova si
+  nomina dal catalogo o a mano e le serie si scrivono come in una scheda. La frase sotto dice cosa succede alla fine; non ci sono
+  «Memorizza per prossime sedute» (non c'è una scheda dove tenere) né il segno «Aggiunto» (lo sarebbero tutti).
+- **Le regole di «Esegui» valgono uguali**: un allenamento aperto per volta (il rifiuto torna alla palestra di «Scegli la
+  scheda», che dice quale è aperto), la spazzata delle due ore, «Termina», lo storico, il riepilogo del coach.
+
+**Nel modello: una seduta con `plan_id` nullo, e nessuna migrazione.** La colonna era già nullabile (una scheda cancellata lascia
+le sue sedute così, `ON DELETE SET NULL`, e la corsa dal vivo nasce così). «Libera» non è una colonna: è una seduta di palestra
+senza scheda (`WorkoutSessionView.free`). Una seduta aperta la cui scheda viene cancellata a metà diventa libera anche lei, e a
+«Termina» le si chiede se tenerla: è giusto, la sua scheda non c'è più. Il nome della seduta è scritto nella lingua
+dell'atleta (`session.free.name`). Le letture che chiedono la scheda della seduta (gambe pesanti, «Come si esegue», la
+sostituzione dell'ultima volta, il trend di un blocco) controllavano già il nullo.
+
+**La seduta in programma oggi** la chiude l'allenamento finito, come chiude ogni allenamento di palestra: per giorno e
+disciplina (`PlannedSessionService.onWorkoutRecorded`), che sia una scheda, una palestra libera o l'orologio. Scelto così
+perché è la regola che c'è già per tutto il resto, e una palestra in programma con la sua scheda fatta col coach senza
+quella scheda è comunque la palestra di quel giorno. Non si lega alla scheda in programma e non la propone: chi vuole la
+scheda di oggi preme la sua carta.
+
+Prove: `TheStartPageTest.theFreeGymComesFirst`, `TheWorkoutEndsWithTheKeepSheetTest.startingAFreeGym` e
+`aFreeTrackerSaysWhatHappensAtTheEnd`, `AWorkoutIsKeptAsAScheduleTest.aFreeGymStartsEmpty`, e su PostgreSQL
+`AFreeGymBecomesItsScheduleIT` (anche la palestra di oggi chiusa); viste rosse togliendo la carta, la riga «Memorizza» e il
+segno nascosti. E in Galassia «Aggiungi un esercizio» è vetro come gli altri pieni (2026-11-14 (1)).
+
+## 2026-11-14 (6) — «Salva come scheda» a «Termina»: una seduta libera o una scheda cambiata diventa una scheda nuova, o aggiorna quella di partenza
+
+Lo stesso tester: *«così facendo ogni volta dovrei eliminare quella scheda per crearne una nuova»*. Luca: *«metto una funzione
+per salvare la scheda con un nome diverso in modo che l'originale rimanga e ne crei una copia con gli esercizi che hai
+aggiunto»*, con il mock m3 approvato (le due varianti, Galassia e Bento).
+
+**Ora, a «Termina allenamento»**, il foglio «Fine allenamento» (le classi del foglio della casa), solo per due sedute:
+- **una «Palestra libera»** con almeno un esercizio da tenere: *«Vuoi tenerla come scheda?»*, gli esercizi e le serie, il nome
+  («Panca piana + Crunch», proposto), **«Salva come scheda»** e **«No, solo oggi»**;
+- **una seduta di una scheda in cui oggi si è aggiunto un esercizio, fatto, o se n'è fatto uno al posto di uno della scheda**:
+  *«Hai cambiato «Giorno 1»»*, cosa è cambiato, il nome della scheda nuova («Giorno 1 + Crunch»), **«Salva come scheda
+  nuova»**, **«Aggiorna «Giorno 1»»** e **«Solo per oggi»**. Non contano l'alternativa più leggera delle gambe pesanti (la voce
+  stessa la propone, per un giorno) né una sostituzione a cui sopra la carta si è già risposto «Solo oggi».
+- **Una scheda non cambiata**: «Termina» come prima, con la sua conferma.
+
+**Cosa scrive ogni comando.**
+- **Salva come scheda (nuova)**: una scheda di palestra dell'atleta, in «Le tue schede», con gli esercizi di oggi (non quelli
+  tolti per oggi, non la carta «Nuovo esercizio» lasciata vuota) e per ognuno le serie spuntate, o tutte quelle scritte se non
+  se n'è spuntata nessuna (col coach accanto si scrive e non sempre si spunta): ripetizioni, carichi e recuperi fatti
+  (`TrainingPlanService.createFromWorkout`, con il nome standard del catalogo come ogni esercizio nuovo). Il nome è quello del
+  campo (`TextLimits.PLAN_NAME`, come i nomi di scheda), vuoto vale quello proposto. **Una seduta libera ne diventa la prima**
+  (`WorkoutSessionService.becomesThePlan`): il suo nome, e ogni riga collegata alla sua voce, così «Scegli la scheda» dice
+  «Ultima volta oggi» e a «Termina» la progressione prepara già il prossimo aumento. È l'unico modo in cui `plan_id` e
+  `plan_name` di una seduta cambiano - da niente a una scheda, una volta, finché è aperta - ed è un `UPDATE` condizionato
+  suo (`WorkoutSessionRepository.adoptPlan`); le due colonne restano `updatable = false` (sotto, la revisione). Le serie di
+  una seduta libera sono tutte «aggiunte in seduta» e nessuna è segnata da tenere («Memorizza» non vale su una seduta
+  libera, nemmeno chiesta a mano), quindi la riscrittura di «Termina» non le aggiunge una seconda volta alla scheda appena
+  nata. **Una scheda cambiata salvata come nuova resta com'era** (*«l'originale rimanga»*): non impara niente da questa
+  seduta, né i carichi, né gli esercizi e le serie segnati con «Memorizza», né il prossimo aumento
+  (`WorkoutSessionService.finish(…, false)`). La copia ha già i numeri di oggi.
+- **Aggiorna**: nessuna strada nuova. Le due che c'erano: ogni esercizio aggiunto e fatto prende «Memorizza per prossime
+  sedute», e «Termina» lo mette nella scheda (`keepAddedExercises`, solo fatto: per questo un esercizio aggiunto e non fatto
+  non fa dire «Hai cambiato»); ogni esercizio fatto al posto di uno della scheda va come «per sempre nella scheda» della
+  sostituzione dell'ultima volta (`TrainingPlanService.replaceForGood`, poi `keptInThePlan`), e a «Termina» i suoi chili vanno
+  sulla voce. `keptInThePlan` ora vale per ogni riga sostituita di una seduta aperta, anche conclusa: a «Termina» le carte
+  sono quasi sempre tutte spuntate, e la strada di prima la cercava solo fra quelle aperte.
+- **Solo per oggi / No, solo oggi**: «Termina», e la scheda resta com'era: le spunte «Memorizza» messe sopra le carte durante la
+  seduta si tolgono (`onlyForToday`), perché la risposta del foglio è l'ultima parola. I carichi delle sue voci la scheda li
+  impara come a ogni «Termina»: sono il suo lavoro di sempre, non la sua forma, e il foglio parla della forma.
+
+**Senza script, e chi decide.** Il foglio lo decide il server con la seduta di adesso, non la pagina: «Termina» è sempre lo
+stesso modulo, e su una seduta che ha il foglio non chiude ma porta a `/sessions/{id}?fine#session-keep` (un rimando, o
+`HX-Redirect` a htmx), dove il foglio arriva aperto, come gli altri fogli `?...`, con la X che torna alla seduta. Con lo script
+lo apre `app.js` e toglie `?fine`. I tre comandi mandano la scelta (`keep`) con htmx, come «Termina», così la pagina che arriva
+chiede il riepilogo del coach da sé. Un bottone che aprisse il foglio dalla pagina sarebbe stato sbagliato: un esercizio
+sostituito per oggi cambia una carta sola, e il foglio disegnato prima direbbe la cosa di prima. Per la stessa ragione la
+conferma di «Termina» (*«Sei sicuro…?»*) c'è solo quando non c'è il foglio, che è già la domanda, e viaggia fuori banda con
+ogni carta scambiata (`finishForm(oob)`, come il contatore delle serie).
+
+**Al tetto delle schede** (50) non si scrive niente, la seduta resta aperta, e la frase lo dice in cima al tracker.
+
+**Scostamento dal mock, detto**: nel mock il foglio si apre sopra il tracker che corre; qui con lo script è lo stesso, senza
+script è un passo dopo «Termina» (la pagina con il foglio aperto sotto la testata).
+
+**Deliberatamente non fatto.** Le serie aggiunte con «+ Aggiungi serie» a un esercizio della scheda non fanno dire «Hai
+cambiato» e «Aggiorna» non le tiene: le governa la loro riga «Memorizza», come prima. Una seduta chiusa dalla spazzata delle due
+ore non chiede niente (non c'è nessuno a cui chiedere): si chiude come un «Termina» di sempre, con le spunte «Memorizza» che
+aveva.
+
+Prove: `TheWorkoutEndsWithTheKeepSheetTest` (il foglio aperto da `?fine` nelle due varianti, «Termina» che porta lì con e senza
+script, le tre scelte, il tetto, la conferma solo senza foglio), `AWorkoutIsKeptAsAScheduleTest` (quando c'è il foglio e quando
+no, le serie tenute, «Aggiorna» per le due strade anche su una riga conclusa, la seduta libera che diventa la scheda senza serie
+doppie, la scheda nuova con le serie di oggi e il tetto), `TheTrackerHeadTest.thePassengerRidesWithTheCard` (tre passeggeri),
+e su PostgreSQL `AFreeGymBecomesItsScheduleIT`. Le altre viste rosse togliendo la correzione che provano (la richiesta del foglio, le
+gambe pesanti, la riga conclusa, le serie doppie, la conferma, il passeggero, «Memorizza»).
+
+**La revisione indipendente, lo stesso giorno**, ha trovato due difetti e tre cose minori, corretti in un commit sopra:
+- **«Memorizza» smentiva il foglio.** Crunch aggiunto a «Giorno 1» con «Memorizza» spuntata: il foglio diceva «Giorno 1
+  resta com'era», e con «Solo per oggi» o «Salva come scheda nuova» Crunch entrava in «Giorno 1» lo stesso, e la scheda
+  imparava i carichi di oggi. Ora «Solo per oggi» toglie le spunte e «nuova» non fa imparare niente alla scheda di partenza
+  (sopra). `AWorkoutIsKeptAsAScheduleTest.onlyForTodayLeavesThePlanAsItWas` e `aNewPlanLeavesTheOriginalAlone`,
+  `TheWorkoutEndsWithTheKeepSheetTest.theOriginalStaysAsItWas`, viste rosse senza le correzioni.
+- **Le due colonne scrivibili da ogni salvataggio della seduta.** `WorkoutSession` non ha `@DynamicUpdate`: con `plan_id` e
+  `plan_name` scrivibili, una nota, una durata, «Quando si è svolto», «Termina» o la spazzata riscrivevano la scheda
+  com'era quando avevano letto la riga - una nota salvata durante l'adozione la rimetteva a nullo, e una scheda cancellata
+  mentre una richiesta era in volo tornava a essere scritta, con un 500 sulla chiave esterna. Le colonne tornano
+  `updatable = false`, e l'adozione passa da `adoptPlan` (la regola dei due gesti sulla stessa riga). Lo prova
+  `AFreeGymBecomesItsScheduleIT.aNoteDoesNotUndoTheAdoption`, che intreccia le due transazioni, vista rossa con `plan_id`
+  di nuovo scrivibile.
+- **Un doppio «Salva come scheda» lasciava una scheda orfana**: scheda nuova, adozione e «Termina» sono tre transazioni.
+  L'`UPDATE` condizionato adotta una volta sola, e chi trova la seduta già adottata toglie la scheda che ha appena scritto
+  (`aSecondSaveLeavesNoOrphan`).
+- **«Memorizza» su una seduta libera** il tracker non la mostra, ma il server la prendeva: chiesta a mano, e poi «Salva come
+  scheda», accodava le serie due volte. Ora `keepInPlan` vuole una seduta con la scheda (`aFreeGymKeepsNothingInAPlanItHasNot`).
+- Un commento del tracker diceva che il foglio lo include la pagina della seduta: lo include il tracker stesso.
+
+## 2026-11-14 (7) — La parola sotto l'anello della condizione: frase normale con un puntino del colore della fascia, dal verde al rosso; e in Galassia la condizione spessa e le calorie sottili con l'alone
+
+**Cosa non andava.** Luca, sulla Home di Davide in Galassia, con i due anelli cerchiati: *«Anello calorie è troppo spesso e
+condizione troppo poco, inverti lo spessore, condizione spesso come calorie e calorie spesso come condizione di ora, con
+alone»*, e sotto l'anello *«"PRONTO A Spingere" scritto così è brutto trova uno stile più bello e adatto alla home (sia tema
+galassia che bento, anche uguali)»*. La parola era in condensato maiuscolo a 13 punti, andava a capo a metà («PRONTO A /
+SPINGERE») con il «?» appeso in fondo a destra.
+
+**Cosa si fa.** Dai mock A e B (il C, la parola dentro l'anello, non ci stava con «Consigliato il riposo»), Luca ha scelto A:
+- **la frase com'è scritta**, in minuscolo, a 15 punti, centrata, e una parola lunga va su due righe pari (`text-wrap:
+  balance`); uguale in Bento e in Galassia;
+- **davanti un puntino del colore della fascia**: *«Pallino della condizione varia da verde blu giallo arancio rosso per
+  valore a decrescere»*. Verde «Pronto a spingere», blu «Buona condizione», giallo «Attenzione», arancio «Consigliato il
+  riposo», rosso «Riposo assoluto», grigio «Dati assenti». Colori fissi, i gettoni `--condition-*` in `:root`, uguali in ogni
+  tavolozza come l'angolo delle carte: un codice che cambia con l'accento non è un codice. Il server mette la fascia sulla
+  parola (`is-ready`…), il foglio di stile il colore. In Galassia il puntino ha l'alone del suo colore;
+- **il «?» nell'angolo in alto a destra della tessera**, come in «Questa settimana» e «Bruciate». È il summary intero, 44
+  per 44, come il «?» delle testate (`.page-top-explain`), con il segno da 16 a otto punti dall'angolo; il fumetto si apre
+  sotto di lui. Spostare nell'angolo il solo segno, lasciando il summary sotto la parola, non bastava: col dito vero
+  (tocco via CDP) Chromium mandava il click alla tessera e il fumetto non si apriva. **La parola non apre più il fumetto**:
+  fino al 14/11 parola e «?» erano lo stesso summary; ora lo apre il «?», come nelle tessere accanto. A 360 punti il segno toccava la fine di «CONDIZIONE
+  FISICA»: lì la scritta si stringe di un soffio, e restano sette punti d'aria (misurati).
+
+**E gli anelli, solo in Galassia.** La condizione da 5 a 8,5 punti del disegno (l'arco e la tela, `FILO` in `app.js`), circa
+9 punti sul telefono; le calorie da 2,3 a 1,15 (circa 2,4 punti) con l'alone nei colori dei loro archi, un filtro SVG nel
+frammento (`#kcalAlone`), su un gruppo fuori dalla maschera (dentro, la maschera tagliava l'alone a un bordo netto). L'anello
+è quello di «Bruciate in allenamento» accanto alla condizione, non quello del cibo, che l'alone ce l'ha dal 14/11 (1).
+L'alone arriva a disegno finito: su archi che la maschera scopre sarebbe una sfocatura per fotogramma per due secondi e
+mezzo, quello che il commento in testa al blocco di Galassia vieta (nessuna prova lo guarda: `NoGlowTest` esclude il blocco).
+Passando a Galassia dal selettore si accende subito, come la tela della condizione. In Bento gli anelli restano com'erano:
+lì la condizione è già spessa (9 su 140), e un alone in Bento non c'è.
+
+**Cosa non si fa.** L'anello della condizione non cambia colore con la fascia: il colore lo dice il puntino, l'arco resta nei
+due colori della tavolozza. `TheConditionWordHasItsDotTest`.
+
+## 2026-11-14 (8) — Un test detto «non fatto» esce anche da «Attività recenti», non solo dalla carta del risultato
+
+**Cosa non andava.** Luca, 14/11, con la cattura di «Attività recenti»: *«Ho già risposto che il test di forza non l'ho fatto,
+perché rimane quello?»*. Sotto «Ultima sessione» c'era il test di forza di giovedì 12 con «Com'è andata? Da scrivere». Il 13/11
+(5) il «non fatto» aveva tolto la carta del risultato in cima alla Home e la domanda del coach, perché `waitingFor` usa la regola
+del test annullato (`CoachNudges.isCalledOff`: una seduta della sua disciplina saltata e nessuna ancora da fare). «Attività
+recenti» invece prende i test finiti dalle date segnate per conto suo (`LastSessionsService.finishedRaces`) e quella regola non
+la guardava: il test restava l'ultima sessione, e chiedeva il risultato di una cosa che l'atleta aveva detto di non aver fatto.
+
+**Cosa si fa.** `LastSessionsService` toglie i test annullati con la stessa regola, prima di scegliere i due giorni della carta:
+il giorno del test lascia il posto al giorno prima. Un test con il suo allenamento in quel giorno resta (`RaceRuns.linkedFrom`,
+la regola che lega già la corsa alla gara nella carta): il test c'è stato, anche con la seduta saltata. **E resta un test con il
+risultato scritto**: la carta del risultato guarda solo i test senza risultato, questa li vede tutti, e un test detto «non
+fatto», poi fatto lo stesso e scritto a mano, se ne sarebbe andato con il suo risultato (revisione indipendente). Le sedute del
+calendario si leggono una volta, e solo con un test finito nei trenta giorni della carta; i risultati dei test annullati, una
+volta, e solo se ce n'è uno. La carta è solo sulla Home (`DashboardController`): il coach e la chat il test annullato lo
+lasciavano già dal 13/11. `TrainingDayGroupingTest.aTestCalledOffIsNotADayOfTheCard`, `aTestWithItsResultStays`.
+
+**Cosa non si fa.** Una gara non ha una seduta che la annulla, come il 13/11: resta finché non si toglie dal suo foglio.
+
+## 2026-11-14 (9) — Il database NVD dai file statici per anno, come in Fedelix: la prima copia in pochi minuti, e la chiave non serve più
 
 Luca, 14/11: *«Fai un controllo su Fedelix e vedrai che adesso il database NVD non viene importato come prima, ma importa
 dei file statici, ricopia lo stesso comportamento. Questo l'abbiamo fatto perché importare tutte le volte il database la
@@ -48879,7 +49182,7 @@ rossa senza.
 finché il conto di GitHub Actions non è sistemato. La prima corsa vera del giro notturno si guarda: se dice che non trova i
 file, la causa è l'indirizzo.
 
-## 2026-11-14 (4) — Le reti di sicurezza senza Cloudflare: chi non è entrato non occupa memoria, uno solo non satura il server né riempie il disco, la bolletta del modello si prenota e si annuncia
+## 2026-11-14 (10) — Le reti di sicurezza senza Cloudflare: chi non è entrato non occupa memoria, uno solo non satura il server né riempie il disco, la bolletta del modello si prenota e si annuncia
 
 Luca, 14/11: *«quali sono le reti di sicurezza che mettiamo in atto per evitare di essere mandati giù o avere una bolletta del
 server molto ampia o una bolletta del bot intelligenza artificiale molto alta?»*, e poi *«inizia con il lato B [...] sentiti
@@ -48926,6 +49229,8 @@ dall'uso misurato (la Home fa 9-10 richieste insieme, il tracker 150-300 a sedut
   dell'atleta, il conto prima di dimenticare un tentativo fallito, al più 40 in attesa. Una raccolta di foto prenota tutte le
   sue foto alla prima, e una foto senza raccolta non si legge. Al più 3 lavori di sfondo in attesa per atleta e tipo. La
   Salute guarda la memoria prima del database; i grafici al più 60 letture al minuto. V231 apre i due indici dei conti.
+  Anche la «Palestra libera», arrivata lo stesso giorno da `main`: apriva la sua seduta senza passare dal tetto, e il giro
+  Palestra libera-Termina scriveva sedute senza fine.
 - **La bolletta del modello si prenota e si annuncia.** Ogni chiamata pesa la stima della sua corsia sui tetti in token dal
   momento in cui parte (le chiamate in volo prima non contavano), finché può essere in volo: cinque minuti (`IN_FLIGHT`), più
   del tempo massimo del client. Dopo, una riga senza token è una chiamata fallita e non pesa: nella prima versione la stima

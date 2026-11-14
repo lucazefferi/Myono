@@ -68,13 +68,13 @@ class AManualActivityComesBackWhereItWasWrittenTest {
 
     private void refuses(String key) {
         when(manual.record(eq(ATHLETE), any()))
-                .thenReturn(new ManualActivityService.Recorded(key, null));
+                .thenReturn(new ManualActivityService.Recorded(key, null, null));
     }
 
     private void saves() {
         when(manual.record(eq(ATHLETE), any()))
                 .thenReturn(new ManualActivityService.Recorded(null,
-                        new ManualEffort.Effort(null, null, null)));
+                        new ManualEffort.Effort(null, null, null), null));
     }
 
     /** Una camminata da 5,3 km con la durata sbagliata, com'è partita dal foglio. */
@@ -113,7 +113,7 @@ class AManualActivityComesBackWhereItWasWrittenTest {
     @DisplayName("salvata dallo storico, lo storico mostra il passo, la velocita' e le calorie")
     void aSaveFromTheHistoryShowsWhatItCameTo() throws Exception {
         when(manual.record(eq(ATHLETE), any())).thenReturn(new ManualActivityService.Recorded(null,
-                new ManualEffort.Effort(new java.math.BigDecimal("351"), 368, 42.0)));
+                new ManualEffort.Effort(new java.math.BigDecimal("351"), 368, 42.0), null));
         Map<String, Object> flash = send(walk("/sessions")).getFlashMap();
 
         String box = TemplatePages.element(history(flash), "class=\"manual-entry-body\"");
@@ -250,7 +250,63 @@ class AManualActivityComesBackWhereItWasWrittenTest {
         assertThat(option(sheet, "manual-km", "0")).contains("selected");
         assertThat(option(sheet, "manual-m", "0")).contains("selected");
         assertThat(input(sheet, "manual-h")).isNotEmpty().doesNotContainPattern("value=\"[^\"]");
-        assertThat(sheet).doesNotContain("checked");
+        assertThat(sheet.split("checked=\"checked\"", -1)).as("una cosa sola scelta: «Oggi»").hasSize(2);
+        assertThat(pill(sheet, "TODAY")).contains("checked");
+        assertThat(input(sheet, "manual-day")).isNotEmpty().doesNotContainPattern("value=\"[^\"]");
+    }
+
+    /**
+     * <b>«Quando» torna com'era scelto</b> (14/11): «Altro giorno» respinto - una data oltre i tre giorni - riapre il foglio
+     * su quella pastiglia, con la data scritta, e la frase che dice quali giorni valgono.
+     */
+    @Test
+    @DisplayName("un «Altro giorno» respinto torna con la sua pastiglia e la sua data")
+    void theDayComesBackAsChosen() throws Exception {
+        refuses("manual.error.day");
+        Map<String, Object> flash = send(walk("/sessions").param("when", "OTHER").param("day", "2026-11-01"))
+                .getFlashMap();
+        ManualActivityForm typed = (ManualActivityForm) flash.get("manualTyped");
+        assertThat(typed.when()).isEqualTo("OTHER");
+        assertThat(typed.day()).isEqualTo("2026-11-01");
+
+        for (String page : new String[] {home(flash), history(flash)}) {
+            String sheet = TemplatePages.element(page, "id=\"manual-sheet\"");
+            assertThat(pill(sheet, "OTHER")).contains("checked");
+            assertThat(pill(sheet, "TODAY")).isNotEmpty().doesNotContain("checked");
+            assertThat(input(sheet, "manual-day")).contains("value=\"2026-11-01\"").contains("type=\"date\"");
+            assertThat(sheet).contains("Scegli il giorno").contains("Fino a tre giorni indietro.");
+        }
+    }
+
+    /**
+     * <b>La seduta in programma segnata fatta si dice nella conferma</b> (14/11), con il giorno e il nome: il mock la
+     * diceva nel foglio, prima di salvare, e l'avrebbe indovinata. Il giro intero: il salvataggio per HTTP, il flash, che
+     * si serializza, e le due pagine rese con quel flash.
+     */
+    @Test
+    @DisplayName("salvato per ieri, la conferma dice che la seduta di ieri e' segnata fatta")
+    void theConfirmationSaysWhichSessionIsDone() throws Exception {
+        when(manual.record(eq(ATHLETE), any())).thenReturn(new ManualActivityService.Recorded(null,
+                new ManualEffort.Effort(null, null, null),
+                new ManualActivityService.Ticked("Lento 6 km", 1, java.time.LocalDate.of(2026, 11, 13))));
+        Map<String, Object> flash = send(walk("/sessions").param("when", "YESTERDAY")).getFlashMap();
+        new ObjectOutputStream(new ByteArrayOutputStream()).writeObject(flash.get("manualTicked"));
+
+        for (String page : new String[] {home(flash), history(flash)}) {
+            assertThat(TemplatePages.element(page, "class=\"manual-entry-body\""))
+                    .contains("Ieri c&#39;era «Lento 6 km» in programma: è segnata fatta.");
+        }
+
+        when(manual.record(eq(ATHLETE), any())).thenReturn(new ManualActivityService.Recorded(null,
+                new ManualEffort.Effort(null, null, null),
+                new ManualActivityService.Ticked("Corsa", 3, java.time.LocalDate.of(2026, 11, 11))));
+        assertThat(TemplatePages.element(home(send(walk(null)).getFlashMap()), "class=\"manual-entry-body\""))
+                .as("tre giorni fa si dice con il giorno della settimana")
+                .contains("Mercoledì c&#39;era «Corsa» in programma: è segnata fatta.");
+
+        saves();
+        assertThat((Map<String, Object>) send(walk(null)).getFlashMap())
+                .as("senza una seduta chiusa, niente frase").doesNotContainKey("manualTicked");
     }
 
     /**
@@ -291,6 +347,12 @@ class AManualActivityComesBackWhereItWasWrittenTest {
 
     private static String input(String sheet, String id) {
         Matcher m = Pattern.compile("<input[^>]*id=\"" + Pattern.quote(id) + "\"[^>]*>").matcher(sheet);
+        return m.find() ? m.group() : "";
+    }
+
+    private static String pill(String sheet, String value) {
+        Matcher m = Pattern.compile("<input[^>]*name=\"when\"[^>]*value=\"" + Pattern.quote(value)
+                + "\"[^>]*>").matcher(sheet);
         return m.find() ? m.group() : "";
     }
 

@@ -124,7 +124,8 @@ class TheCalorieBarFollowsTheBigFigureTest {
     void theCardThatComesBackAfterAMealHasTheBar() throws Exception {
         UUID athlete = UUID.randomUUID();
         NutritionService nutrition = mock(NutritionService.class);
-        when(nutrition.log(eq(athlete), eq("pasta al pomodoro e pollo"), any()))
+        when(nutrition.dayOfMeal(eq(athlete), any(), any())).thenReturn(LocalDate.of(2026, 9, 25));
+        when(nutrition.log(eq(athlete), eq("pasta al pomodoro e pollo"), any(), any()))
                 .thenReturn(MealLogged.ok());
         when(nutrition.today(athlete)).thenReturn(new NutritionDay(LocalDate.of(2026, 9, 25),
                 List.of(meal(910, 120, 45, 25)), TARGETS));
@@ -147,7 +148,7 @@ class TheCalorieBarFollowsTheBigFigureTest {
                 mock(PhotoUploadLimit.class), photos, org.mockito.Mockito.mock(app.myono.service.DashboardService.class));
 
         ExtendedModelMap model = new ExtendedModelMap();
-        String view = controller.logMeal("pasta al pomodoro e pollo", null, null, "true", model,
+        String view = controller.logMeal("pasta al pomodoro e pollo", null, null, null, null, "true", model,
                 new RedirectAttributesModelMap(), new org.springframework.mock.web.MockHttpServletResponse());
         model.put("when", new AvailableInTheAppTest.Clock(ZoneId.of("Europe/Rome")));
         String html = TheNutritionCardWarnsWhenTargetsDisagreeTest.render(model);

@@ -25,16 +25,40 @@ import app.myono.model.SorenessArea;
  * salvava una corsa da zero chilometri. Il flash sta nella sessione HTTP, e quello che ci sta si puo'
  * serializzare, come {@link PlannedSessionForm}.
  *
+ * <p>Dal 14/11 dice anche <b>quando</b>: «Oggi», «Ieri» o «Altro giorno» con il calendario del telefono. Un tester:
+ * <i>«ieri sera mi sono allenato e l'ho scritto sta mattina ma non capisco come inserirlo nella giornata di ieri»</i>.
+ * Senza ora (Luca: <i>«Oggi ieri altro giorno, senza ora: le ore abbiamo scelto di toglierle»</i>); il giorno lo legge
+ * {@link #dayIn}, i limiti li mette il servizio.
+ *
  * @param distanceKm whole kilometres, as chosen
  * @param distanceM  the remainder in metres, in steps of one hundred
  * @param areas      the muscle groups ticked, never null: a run sends none, and a null list was a
  *                   {@code contains} on nothing when the refused sheet was drawn again
+ * @param when       {@link #TODAY}, {@link #YESTERDAY} o {@link #ANOTHER_DAY}; assente vuol dire oggi
+ * @param day        il giorno del calendario, {@code 2026-11-12}, letto solo con {@link #ANOTHER_DAY}
  */
 public record ManualActivityForm(
         String sport, String distanceKm, String distanceM,
         /** Le ore, dove ce ne sono: la durata si batte in tre caselle, ore minuti secondi. */
         String durationH, String durationMin, String durationSec,
-        List<String> areas, String description) implements java.io.Serializable {
+        List<String> areas, String description, String when, String day) implements java.io.Serializable {
+
+    /** Le tre pastiglie di «Quando», con i valori che mandano. */
+    public static final String TODAY = "TODAY";
+    public static final String YESTERDAY = "YESTERDAY";
+    public static final String ANOTHER_DAY = "OTHER";
+
+    /** Quanto tiene nel flash il giorno del calendario: {@code 2026-11-12}. */
+    private static final int A_DATE = 10;
+
+    /**
+     * Un allenamento fatto oggi: il coach che propone quello scritto in chat ({@code CoachGestures}), e le prove. Il
+     * giorno assente e' oggi, come per una pagina aperta prima del 14/11 che non manda «Quando».
+     */
+    public ManualActivityForm(String sport, String distanceKm, String distanceM, String durationH,
+            String durationMin, String durationSec, List<String> areas, String description) {
+        this(sport, distanceKm, distanceM, durationH, durationMin, durationSec, areas, description, null, null);
+    }
 
     /**
      * Quanto tiene nel flash una casella che non e' la descrizione: piu' di ogni valore che il foglio
@@ -62,7 +86,38 @@ public record ManualActivityForm(
         return new ManualActivityForm(cut(sport, BOX), cut(distanceKm, BOX), cut(distanceM, BOX),
                 cut(durationH, BOX), cut(durationMin, BOX), cut(durationSec, BOX),
                 areas.stream().filter(KNOWN_AREAS::contains).distinct().toList(),
-                cut(description, TextLimits.MANUAL_ACTIVITY_DESCRIPTION));
+                cut(description, TextLimits.MANUAL_ACTIVITY_DESCRIPTION), cut(when, BOX), cut(day, A_DATE));
+    }
+
+    /**
+     * Il giorno scelto, rispetto a oggi dell'atleta: oggi senza «Quando», ieri, o il giorno del calendario. Null quando
+     * non si legge - «Altro giorno» senza una data, una data scritta male, una pastiglia che il foglio non ha: il servizio
+     * lo rifiuta con la frase, invece di scrivere l'allenamento su un giorno che l'atleta non ha detto.
+     *
+     * @param today oggi, nel fuso dell'atleta
+     */
+    public java.time.LocalDate dayIn(java.time.LocalDate today) {
+        String chosen = strip(when);
+        if (chosen == null || chosen.isEmpty() || TODAY.equals(chosen)) {
+            return today;
+        }
+        if (YESTERDAY.equals(chosen)) {
+            return today.minusDays(1);
+        }
+        if (!ANOTHER_DAY.equals(chosen) || day == null) {
+            return null;
+        }
+        try {
+            return java.time.LocalDate.parse(day.strip());
+        } catch (java.time.format.DateTimeParseException notADate) {
+            return null;
+        }
+    }
+
+    /** Se questa pastiglia di «Quando» era scelta: «Oggi» quando non ne arriva nessuna. */
+    public boolean saidWhen(String value) {
+        String chosen = strip(when);
+        return value.equals(chosen == null || chosen.isEmpty() ? TODAY : chosen);
     }
 
     private static String cut(String typed, int most) {
