@@ -30,11 +30,13 @@ class TheStravaHistoryLeavesIT extends DatabaseIntegrationTestBase {
     @Autowired
     private StravaHistorySweep sweep;
 
-    private UUID activity(UUID athlete, String source, String externalId, int metres) {
+    /** Una corsa di tanti giorni fa: giorni diversi, perché una seduta tornata da fare la chiude un'altra corsa del giorno. */
+    private UUID activity(UUID athlete, String source, String externalId, int metres, int daysAgo) {
         UUID id = UUID.randomUUID();
         jdbc.update("""
                 INSERT INTO activities (id, user_id, source, external_id, start_time, sport_type, distance_m)
-                VALUES (?, ?, ?, ?, now() - interval '3 days', 'RUNNING', ?)""", id, athlete, source, externalId, metres);
+                VALUES (?, ?, ?, ?, now() - make_interval(days => ?), 'RUNNING', ?)""", id, athlete, source, externalId,
+                daysAgo, metres);
         return id;
     }
 
@@ -56,7 +58,7 @@ class TheStravaHistoryLeavesIT extends DatabaseIntegrationTestBase {
         UUID athlete = ItUsers.insert(jdbc, "strava-esce");
         UUID other = ItUsers.insert(jdbc, "strava-mai");
 
-        UUID onlyStrava = activity(athlete, "STRAVA", "st-1", 8000);
+        UUID onlyStrava = activity(athlete, "STRAVA", "st-1", 8000, 3);
         seenBy(athlete, onlyStrava, "STRAVA", "st-1", 8000, 80);
         jdbc.update("""
                 INSERT INTO activity_laps (user_id, activity_id, lap_index, elapsed_s, distance_m, source)
@@ -66,13 +68,13 @@ class TheStravaHistoryLeavesIT extends DatabaseIntegrationTestBase {
                 INSERT INTO planned_sessions (id, user_id, sport_type, planned_on, status, done_activity_id)
                 VALUES (?, ?, 'RUNNING', current_date - 3, 'DONE', ?)""", planned, athlete, onlyStrava);
 
-        UUID shared = activity(athlete, "STRAVA", "st-2", 5230);
+        UUID shared = activity(athlete, "STRAVA", "st-2", 5230, 5);
         seenBy(athlete, shared, "STRAVA", "st-2", 5230, 80);
         seenBy(athlete, shared, "HEALTHKIT", "hk-2", 5000, 50);
 
-        UUID legacy = activity(athlete, "STRAVA", "st-old", 6000);
+        UUID legacy = activity(athlete, "STRAVA", "st-old", 6000, 7);
 
-        UUID untouched = activity(other, "HEALTHKIT", "hk-9", 4000);
+        UUID untouched = activity(other, "HEALTHKIT", "hk-9", 4000, 3);
         seenBy(other, untouched, "HEALTHKIT", "hk-9", 4000, 50);
 
         sweep.sweep();

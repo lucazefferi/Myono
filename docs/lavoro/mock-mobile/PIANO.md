@@ -417,8 +417,8 @@ con quello che il telefono ha letto scritto dal server; `/privacy` con la copia 
 le pagine d'errore del mock 30; il cassetto con i gruppi del mock e l'aspetto di sempre. Le diciassette domande
 (T9-D1…T9-D17) e i Nuovi non portati sono in DA-FARE §23. **Dopo le tre verifiche** (codice, browser, azioni che
 non si annullano; DECISIONI (3) e (4), «Dopo le verifiche»): «Elimina l'account» non va più in deadlock con un
-`.FIT` o un caricamento a metà, e Strava e i file dopo il commit; la sessione chiusa dal limite dice
-`/login?expired` e non la frase inglese di Spring; la frase di Strava nel reset è vera; la conferma non si apre su un
+`.FIT` o un caricamento a metà, e il servizio esterno e i file dopo il commit; la sessione chiusa dal limite dice
+`/login?expired` e non la frase inglese di Spring; la frase del servizio esterno nel reset è vera; la conferma non si apre su un
 modulo rifiutato; e le tre decisioni di Luca arrivate intanto - la salute in cima su `/connections` (T9-D8), la
 carta dell'abbonamento dice il piano (T9-D10), via le tre API della salute che non scrivono (T9-D7).
 

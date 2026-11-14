@@ -1044,7 +1044,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-11-13 (19) — SpotBugs, le ultime 12 da correggere: i setter dei moduli copiano, il vettore delle note pure; 23 restano, da approvare come eccezioni
 - 2026-11-13 (20) — SpotBugs a zero e bloccante: 22 eccezioni approvate, una per campo o per metodo
 - 2026-11-13 (21) — La CI di Fedelix per intero, per main: Dependency-Check solo quando cambia il pom, il giro notturno del database NVD, la guida
-- 2026-11-13 (22) — Strava se ne va del tutto: gli allenamenti importati si cancellano, e il nome resta solo nella storia
+- 2026-11-13 (27) — Strava se ne va del tutto: gli allenamenti importati si cancellano, e il nome resta solo nella storia
 
 ### Dalla specifica (agosto): le deviazioni e le decisioni di allora
 
@@ -48704,7 +48704,7 @@ sola icona e le pastiglie di scelta, che non sono pieni. Bento non cambia.
 Prove: `GalassiaTest.theFillsAreGlass` (alla cascata, per ogni pieno: il colore del vetro, il fondo, l'alone solo suo,
 l'inchiostro; lo spento; Bento pieno) e `theCalorieRingGlows` (il gradiente, l'alone, Bento pieno), viste rosse senza il blocco.
 
-## 2026-11-13 (22) — Strava se ne va del tutto: gli allenamenti importati si cancellano, e il nome resta solo nella storia
+## 2026-11-13 (27) — Strava se ne va del tutto: gli allenamenti importati si cancellano, e il nome resta solo nella storia
 
 Il 19/10 (2026-10-19 (9)) Strava era uscito dall'applicazione, ma la sua storia era rimasta di proposito: gli allenamenti
 importati, con i giri e i grafici, e la targhetta «Strava» nello storico. Il 13/11 Luca: *«strava è stata tolta quindi non ci

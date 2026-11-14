@@ -96,8 +96,8 @@ See [`OPERAZIONI.md`](OPERAZIONI.md) for deployment, backups, Railway configurat
 environment variables. Railway is the only supported deployment: it builds the `Dockerfile` and runs
 it with `SPRING_PROFILES_ACTIVE=prod`.
 
-Strava left the application on 2026-10-19 (`docs/DECISIONI.md`, 2026-10-19 (9)): no connection and no
-variables; the workouts imported before stay as history.
+The connection to an external workout service left the application on 2026-10-19 (`docs/DECISIONI.md`, 2026-10-19
+(9)): no connection and no variables; since 2026-11-13 the workouts imported through it are deleted too.
 
 Never commit real credentials. `.env.example` contains names and generation guidance only.
 
