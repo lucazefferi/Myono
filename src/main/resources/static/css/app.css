@@ -20170,3 +20170,110 @@ a.workout-load { display: flex; align-items: center; justify-content: center; ga
   opacity: .95;
   pointer-events: none;
 }
+
+/* ---------- IL VETRO DEI PIENI (14/11) ----------
+   Luca, sulla carta Alimentazione: «Adatta anche i bottoni pieni allo stile galassia, fai un effetto vetro col colore
+   corrispondente con alone solo del colore corrispondente», poi sul mock «Vetro sì tutti i bottoni, anche i quadratini».
+   Ogni pieno - i bottoni nell'accento, il rosso delle conferme, i quadratini delle righe di comando, «Registra un pasto» e
+   la sua piega, «Come sto andando oggi?» - diventa vetro scuro tinto del suo colore (`--vetro`): un riflesso in alto, il
+   colore che entra dall'angolo in alto a sinistra, il bordo che sfuma nel colore, e fuori l'alone di quel colore solo.
+   L'inchiostro torna chiaro: lo scuro sul pieno non si leggerebbe sul vetro. Lo spento resta spento (`:not(:disabled)`):
+   un vetro acceso su un bottone che non si preme direbbe il contrario di «Spento non sembra premibile». Fermo: nessuna
+   di queste cose si ridisegna a ogni fotogramma. */
+:root[data-style="galassia"] .btn-primary:not(:disabled),
+:root[data-style="galassia"] .btn-danger:not(:disabled),
+:root[data-style="galassia"] .next-commands .manual-entry-plus,
+:root[data-style="galassia"] .nutrition-actions > .meal-log,
+:root[data-style="galassia"] .nutrition-actions > .nutrition-ask,
+:root[data-style="galassia"] .nutrition-actions > .meal-log[open] label.meal-photo,
+:root[data-style="galassia"] .nutrition-actions > .meal-log[open] .meal-send:not(:disabled) {
+  --vetro: var(--accent);
+  border: 1.5px solid transparent;
+  background:
+    linear-gradient(180deg, rgb(255 255 255 / .16), rgb(255 255 255 / .03) 38%, transparent 60%) padding-box,
+    radial-gradient(130% 120% at 0% 0%, color-mix(in srgb, var(--vetro) 44%, transparent), transparent 68%) padding-box,
+    radial-gradient(110% 120% at 100% 100%, color-mix(in srgb, var(--vetro) 22%, transparent), transparent 70%) padding-box,
+    linear-gradient(color-mix(in srgb, var(--vetro) 12%, rgb(12 13 24 / .9)), color-mix(in srgb, var(--vetro) 12%, rgb(12 13 24 / .9))) padding-box,
+    linear-gradient(150deg, var(--vetro), color-mix(in srgb, var(--vetro) 30%, transparent) 55%, color-mix(in srgb, var(--vetro) 80%, transparent)) border-box;
+  box-shadow:
+    0 0 8px -1px color-mix(in srgb, var(--vetro) 70%, transparent),
+    0 0 24px -4px color-mix(in srgb, var(--vetro) 55%, transparent),
+    inset 0 1px 0 rgb(255 255 255 / .28),
+    inset 0 0 18px -6px color-mix(in srgb, var(--vetro) 65%, transparent);
+  color: #fff;
+}
+/* Il colore di ciascuno: il rosso delle conferme che tolgono, il dettaglio dei quadratini e della domanda; la bandierina di
+   «Fissa una gara» resta nell'accento, come in Bento. */
+:root[data-style="galassia"] .btn-danger:not(:disabled) { --vetro: var(--danger); }
+:root[data-style="galassia"] .next-commands .manual-entry-plus { --vetro: var(--accent-2); color: color-mix(in srgb, var(--vetro) 45%, white); }
+:root[data-style="galassia"] .next-commands .manual-entry-flag { --vetro: var(--accent); }
+:root[data-style="galassia"] .nutrition-actions > .nutrition-ask { --vetro: var(--accent-2); }
+/* I quadratini e i comandi piccoli della piega, un alone piu' corto: sono alti 32-44 punti, e quello dei bottoni li avvolgeva. */
+:root[data-style="galassia"] .next-commands .manual-entry-plus,
+:root[data-style="galassia"] .nutrition-actions > .meal-log[open] label.meal-photo,
+:root[data-style="galassia"] .nutrition-actions > .meal-log[open] .meal-send:not(:disabled) {
+  box-shadow:
+    0 0 6px -1px color-mix(in srgb, var(--vetro) 75%, transparent),
+    0 0 16px -4px color-mix(in srgb, var(--vetro) 60%, transparent),
+    inset 0 1px 0 rgb(255 255 255 / .3),
+    inset 0 0 10px -4px color-mix(in srgb, var(--vetro) 70%, transparent);
+}
+/* Dentro alle due tessere della carta Alimentazione l'inchiostro torna chiaro (in Bento e' scuro, sul pieno), e il segno
+   prende il colore del vetro schiarito. */
+:root[data-style="galassia"] .nutrition-actions > .meal-log,
+:root[data-style="galassia"] .nutrition-actions > .nutrition-ask {
+  --ink: #fff;
+  --ink-2: #fff;
+  --mut: rgb(255 255 255 / .74);
+  --mut2: rgb(255 255 255 / .6);
+  --accent-text: color-mix(in srgb, var(--vetro) 55%, white);
+  --on-accent: #fff;
+}
+:root[data-style="galassia"] .nutrition-actions > .meal-log > summary,
+:root[data-style="galassia"] .nutrition-actions .nutrition-ask button.box-ask-tile { color: #fff; }
+:root[data-style="galassia"] .nutrition-actions > .meal-log .meal-log-plus { color: color-mix(in srgb, var(--vetro) 55%, white); }
+:root[data-style="galassia"] .nutrition-actions .nutrition-ask .waiting-sheet { --wait-cut: rgb(14 15 26); }
+/* La piega aperta: il campo e' un velo chiaro sul vetro con il filo del colore; lo spento della piega legge gli stessi gettoni. */
+:root[data-style="galassia"] .nutrition-actions > .meal-log[open] {
+  --line: color-mix(in srgb, var(--vetro) 55%, transparent);
+  --line-soft: color-mix(in srgb, var(--vetro) 30%, transparent);
+  --field: rgb(255 255 255 / .06);
+}
+:root[data-style="galassia"] .nutrition-actions > .meal-log[open] ::placeholder { color: rgb(255 255 255 / .5); }
+:root[data-style="galassia"] .nutrition-actions > .meal-log[open] label.meal-photo { color: #fff; }
+:root[data-style="galassia"] .nutrition-actions > .meal-log[open] .meal-field input,
+:root[data-style="galassia"] .nutrition-actions > .meal-log[open] .meal-field textarea { border-color: var(--line-soft); }
+
+/* ---------- L'ANELLO DELLE CALORIE (14/11) ----------
+   Luca: «anello piccolo delle calorie in alto in home e nella scheda nutrizione, con aloni come anello condizione». Piu'
+   sottile, dal dettaglio all'accento (il gradiente sta nel frammento, `#anello-calorie-luce`, con i colori da qui), l'alone
+   nei due colori e la foschia al centro. L'arco non si anima - si disegna con la pagina - quindi l'alone e' un'ombra ferma
+   sull'arco: non la tela dell'anello della condizione, che serve a un arco che si disegna. Oltre il cento resta il colore
+   del troppo, con il suo alone. */
+.anello-calorie-da { stop-color: var(--accent-2); }
+.anello-calorie-a { stop-color: var(--accent); }
+:root[data-style="galassia"] .nutrition-ring::before {
+  content: "";
+  position: absolute;
+  inset: 4%;
+  border-radius: 50%;
+  background: radial-gradient(circle, color-mix(in srgb, var(--accent) 18%, transparent) 0, rgb(10 12 22 / .35) 70%, transparent 100%);
+  pointer-events: none;
+}
+:root[data-style="galassia"] .nutrition-ring svg { overflow: visible; }
+:root[data-style="galassia"] .nutrition-ring circle { stroke-width: 4; }
+:root[data-style="galassia"] .nutrition-ring-track { stroke: color-mix(in srgb, var(--ink) 7%, transparent); }
+:root[data-style="galassia"] .nutrition-ring-arc {
+  stroke: url(#anello-calorie-luce);
+  stroke-width: 4.5;
+  filter:
+    drop-shadow(0 0 1.5px color-mix(in srgb, var(--accent) 90%, transparent))
+    drop-shadow(0 0 5px color-mix(in srgb, var(--accent) 70%, transparent))
+    drop-shadow(0 0 9px color-mix(in srgb, var(--accent-2) 45%, transparent));
+}
+:root[data-style="galassia"] .nutrition-ring.is-over .nutrition-ring-arc {
+  stroke: var(--over);
+  filter:
+    drop-shadow(0 0 1.5px color-mix(in srgb, var(--over) 90%, transparent))
+    drop-shadow(0 0 6px color-mix(in srgb, var(--over) 60%, transparent));
+}

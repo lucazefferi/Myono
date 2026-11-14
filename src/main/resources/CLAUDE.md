@@ -187,6 +187,8 @@ Galassia è un blocco solo in fondo ad `app.css`, sotto `:root[data-style="galas
 (`NoGlowTest` guarda tutto il resto): fermo, mai su qualcosa che si ridisegna a ogni fotogramma. L'anello acceso è una tela disegnata
 una volta da `app.js` («L'anello di Galassia»). Una superficie nuova che in Galassia deve accendersi aggiunge le sue regole in quel
 blocco, non un alone suo altrove.
+**In Galassia i pieni sono vetro** (14/11): un pieno nuovo entra nella lista del «vetro dei pieni» e dice il suo colore con
+`--vetro`, non si ridisegna da sé; lo spento resta fuori (`:not(:disabled)`). `GalassiaTest.theFillsAreGlass` li chiede alla cascata.
 
 **Spento non sembra premibile** (06/10): `.btn:disabled`, una regola sola dopo i pieni nell'accento - faccia grigia e
 piatta, niente taglio, fianco né bagliore, testo spento. «Avanti» dell'ingresso, spento mentre la foto parte, restava

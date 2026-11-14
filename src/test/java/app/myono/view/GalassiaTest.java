@@ -238,4 +238,83 @@ class GalassiaTest {
 
         assertThat(ringModule()).contains("var ALONE = [" + String.join(", ", dots) + "];");
     }
+
+    /**
+     * Il vetro dei pieni (14/11, Luca: <i>«fai un effetto vetro col colore corrispondente con alone solo del colore
+     * corrispondente»</i>, poi <i>«Vetro sì tutti i bottoni, anche i quadratini»</i>). In Galassia ogni pieno legge il suo colore
+     * da {@code --vetro} - lo sfondo, il bordo e l'alone - e l'inchiostro torna bianco; chiesto alla cascata per ognuno, con il
+     * colore giusto. Lo spento resta quello di tutti, e Bento resta pieno.
+     */
+    @Test
+    @DisplayName("in Galassia ogni pieno è vetro nel suo colore con l'alone di quel colore; lo spento resta spento, Bento pieno")
+    void theFillsAreGlass() throws IOException {
+        Cascade css = Cascade.app();
+        Cascade.Context phone = new Cascade.Context(390, true, false);
+        String root = "html[data-style=galassia]";
+        java.util.Map<String, java.util.List<Cascade.El>> fills = new java.util.LinkedHashMap<>();
+        fills.put("var(--accent)", Cascade.chain(root, "body", "main.app-shell", "section.card", "button.btn.btn-primary"));
+        fills.put("var(--danger)", Cascade.chain(root, "body", "dialog.confirm-dialog", "form.confirm-form",
+                "div.confirm-actions", "button.btn.btn-danger"));
+        fills.put("var(--accent-2)", Cascade.chain(root, "body", "main.app-shell", "div.next-commands",
+                "a.manual-entry.manual-entry-open", "span.manual-entry-plus"));
+        java.util.List<Cascade.El> nutrition = Cascade.chain(root, "body", "main.app-shell", "section.nutrition-today",
+                "div.nutrition-actions");
+        java.util.List<Cascade.El> meal = new java.util.ArrayList<>(nutrition);
+        meal.add(Cascade.El.of("details.meal-log"));
+        java.util.List<Cascade.El> ask = new java.util.ArrayList<>(nutrition);
+        ask.add(Cascade.El.of("div.nutrition-ask"));
+        for (java.util.Map.Entry<String, java.util.List<Cascade.El>> fill : fills.entrySet()) {
+            assertGlass(css, fill.getValue(), fill.getKey(), phone);
+            assertThat(css.winner(fill.getValue(), "color", phone).value()).as("l'inchiostro sul vetro").matches("#fff|.*white.*");
+        }
+        assertGlass(css, meal, "var(--accent)", phone);
+        assertGlass(css, ask, "var(--accent-2)", phone);
+        assertThat(css.winner(Cascade.chain(root, "body", "main.app-shell", "div.next-commands",
+                "a.manual-entry.manual-entry-open", "span.manual-entry-plus.manual-entry-flag"), "--vetro", phone).value())
+                .as("la bandierina resta nell'accento").isEqualTo("var(--accent)");
+
+        // Lo spento è quello di tutti: un vetro acceso su un bottone che non si preme direbbe il contrario.
+        assertThat(css.winner(Cascade.chain(root, "body", "main.app-shell", "section.card", "button.btn.btn-primary[disabled]"),
+                "background", phone).value()).isEqualTo("var(--surface-2)");
+        // In Bento i pieni restano pieni: la faccia dei bottoni, il loro colore.
+        assertThat(css.winner(Cascade.chain("html[data-style=bento]", "body", "main.app-shell", "section.card",
+                "button.btn.btn-primary"), "background", phone).value()).isEqualTo("var(--button-face)");
+    }
+
+    private static void assertGlass(Cascade css, java.util.List<Cascade.El> chain, String colour, Cascade.Context phone) {
+        String where = chain.get(chain.size() - 1).toString();
+        assertThat(css.winner(chain, "--vetro", phone).value()).as(where + ": il colore del vetro").isEqualTo(colour);
+        assertThat(css.winner(chain, "background", phone).value()).as(where + ": il vetro").contains("var(--vetro)")
+                .contains("border-box");
+        assertThat(css.winner(chain, "box-shadow", phone).value()).as(where + ": l'alone del suo colore solo")
+                .contains("color-mix(in srgb, var(--vetro)").doesNotContain("var(--accent").doesNotContain("var(--danger");
+    }
+
+    /**
+     * L'anello delle calorie in Galassia ha la luce dell'anello della condizione (14/11, Luca: <i>«anello piccolo delle calorie
+     * in alto in home e nella scheda nutrizione, con aloni come anello condizione»</i>): l'arco dal dettaglio all'accento, con il
+     * gradiente che il frammento porta e il foglio colora, e l'alone nei due colori. In Bento l'arco resta pieno.
+     */
+    @Test
+    @DisplayName("in Galassia l'anello delle calorie va dal dettaglio all'accento e ha l'alone; in Bento resta pieno")
+    void theCalorieRingGlows() throws IOException {
+        Cascade css = Cascade.app();
+        Cascade.Context phone = new Cascade.Context(390, true, false);
+        java.util.List<Cascade.El> arc = Cascade.chain("html[data-style=galassia]", "body", "main.app-shell",
+                "section.nutrition-today", "span.nutrition-ring", "svg", "circle.nutrition-ring-arc");
+        assertThat(css.winner(arc, "stroke", phone).value()).isEqualTo("url(#anello-calorie-luce)");
+        assertThat(css.winner(arc, "filter", phone).value()).contains("var(--accent)").contains("var(--accent-2)");
+        java.util.List<Cascade.El> bento = new java.util.ArrayList<>(arc);
+        bento.set(0, Cascade.El.of("html[data-style=bento]"));
+        assertThat(css.winner(bento, "stroke", phone).value()).isEqualTo("var(--accent)");
+
+        String card = Files.readString(Path.of("src/main/resources/templates/fragments/nutrition-card.html"),
+                StandardCharsets.UTF_8);
+        assertThat(card).as("il gradiente sta nel frammento, con le classi che il foglio colora")
+                .contains("<linearGradient id=\"anello-calorie-luce\"").contains("class=\"anello-calorie-da\"")
+                .contains("class=\"anello-calorie-a\"");
+        String sheet = Files.readString(Path.of("src/main/resources/static/css/app.css"), StandardCharsets.UTF_8);
+        assertThat(sheet).contains(".anello-calorie-da { stop-color: var(--accent-2); }")
+                .contains(".anello-calorie-a { stop-color: var(--accent); }");
+    }
 }
