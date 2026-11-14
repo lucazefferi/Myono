@@ -1,9 +1,11 @@
 package app.myono.controller;
 
+import java.time.Duration;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
 
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -16,6 +18,7 @@ import app.myono.model.TelemetryMetric;
 import app.myono.security.CurrentUser;
 import app.myono.security.CurrentUserProvider;
 import app.myono.service.TelemetryQueryService;
+import app.myono.util.RateLimiter;
 
 /**
  * Chart data for one activity (RF-08).
@@ -36,12 +39,22 @@ public class TelemetryRestController {
      */
     public static final int MAX_METRICS = 9;
 
+    /**
+     * Letture dei grafici al minuto, per atleta (14/11). Una lettura sono fino a {@value #MAX_METRICS} query sulla tabella
+     * dei campioni, la più grande del database, e senza un tetto uno script con la sessione la teneva occupata per tutti.
+     * La pagina di un allenamento ne chiede una all'apertura: sessanta sono un allenamento aperto ogni secondo.
+     */
+    static final int READS_PER_MINUTE = 60;
+
     private final TelemetryQueryService telemetry;
     private final CurrentUserProvider currentUserProvider;
+    private final RateLimiter rateLimiter;
 
-    public TelemetryRestController(TelemetryQueryService telemetry, CurrentUserProvider currentUserProvider) {
+    public TelemetryRestController(TelemetryQueryService telemetry, CurrentUserProvider currentUserProvider,
+            RateLimiter rateLimiter) {
         this.telemetry = telemetry;
         this.currentUserProvider = currentUserProvider;
+        this.rateLimiter = rateLimiter;
     }
 
     /**
@@ -53,6 +66,9 @@ public class TelemetryRestController {
             @PathVariable UUID id, @RequestParam(defaultValue = "hr") String metrics) {
 
         CurrentUser user = currentUserProvider.get();
+        if (!rateLimiter.tryConsumeFor(user.id(), "telemetry", READS_PER_MINUTE, Duration.ofMinutes(1))) {
+            return ResponseEntity.status(HttpStatus.TOO_MANY_REQUESTS).header("Retry-After", "60").build();
+        }
 
         // Unknown names are dropped rather than rejected: a future frontend asking for a metric
         // this version does not have should get the rest, not an error page. Anything that

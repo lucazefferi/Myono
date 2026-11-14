@@ -18,7 +18,7 @@ class HealthRequestFilterTest {
         when(current.find()).thenReturn(Optional.of(new CurrentUser(UUID.randomUUID(), "test@example.com", "Test", Role.USER)));
         var limiter = mock(HealthRateLimiter.class);
         when(limiter.tryConsume(any(), anyString(), anyInt())).thenReturn(true);
-        var filter = new HealthRequestFilter(limiter, current, true);
+        var filter = new HealthRequestFilter(limiter, new app.myono.util.RateLimiter(), current, true);
         var request = new MockHttpServletRequest() {
             @Override public long getContentLengthLong() { return -1; }
             @Override public int getContentLength() { return -1; }
@@ -35,7 +35,7 @@ class HealthRequestFilterTest {
     @Test
     void workoutEndpointStaysClosedBehindTheSharedHealthFlag() throws Exception {
         var current = mock(CurrentUserProvider.class);
-        var filter = new HealthRequestFilter(mock(HealthRateLimiter.class), current, false);
+        var filter = new HealthRequestFilter(mock(HealthRateLimiter.class), new app.myono.util.RateLimiter(), current, false);
         var request = new MockHttpServletRequest();
         request.setMethod("POST");
         request.setRequestURI("/api/health/workouts");
@@ -55,7 +55,7 @@ class HealthRequestFilterTest {
                 UUID.randomUUID(), "test@example.com", "Test", Role.USER)));
         var limiter = mock(HealthRateLimiter.class);
         when(limiter.tryConsume(any(), anyString(), anyInt())).thenReturn(true);
-        var filter = new HealthRequestFilter(limiter, current, true);
+        var filter = new HealthRequestFilter(limiter, new app.myono.util.RateLimiter(), current, true);
         var request = new MockHttpServletRequest() {
             @Override public long getContentLengthLong() { return -1; }
             @Override public int getContentLength() { return -1; }
@@ -83,7 +83,7 @@ class HealthRequestFilterTest {
     @Test
     void aRequestWithNoServletPathIsStillFiltered() throws Exception {
         var current = mock(CurrentUserProvider.class);
-        var filter = new HealthRequestFilter(mock(HealthRateLimiter.class), current, false);
+        var filter = new HealthRequestFilter(mock(HealthRateLimiter.class), new app.myono.util.RateLimiter(), current, false);
         var request = new MockHttpServletRequest();
         request.setMethod("POST");
         request.setRequestURI("/api/health/workouts");
@@ -100,7 +100,7 @@ class HealthRequestFilterTest {
     @Test
     void aContextPathDoesNotHideTheEndpoint() throws Exception {
         var current = mock(CurrentUserProvider.class);
-        var filter = new HealthRequestFilter(mock(HealthRateLimiter.class), current, false);
+        var filter = new HealthRequestFilter(mock(HealthRateLimiter.class), new app.myono.util.RateLimiter(), current, false);
         var request = new MockHttpServletRequest();
         request.setMethod("POST");
         request.setContextPath("/myono");
@@ -111,5 +111,38 @@ class HealthRequestFilterTest {
                 (req, res) -> { throw new AssertionError("the filter must not be skipped"); });
 
         assertThat(response.getStatus()).isEqualTo(404);
+    }
+
+    /**
+     * Il contatore del database scrive una riga anche quando risponde 429 (14/11): con il secchio in memoria vuoto il
+     * database non si tocca, e un client che martella non scrive WAL a ogni colpo.
+     */
+    @Test
+    void withTheMemoryBucketEmptyTheDatabaseIsNotTouched() throws Exception {
+        var current = mock(CurrentUserProvider.class);
+        when(current.find()).thenReturn(Optional.of(new CurrentUser(UUID.randomUUID(), "test@example.com", "Test", Role.USER)));
+        var limiter = mock(HealthRateLimiter.class);
+        when(limiter.tryConsume(any(), anyString(), anyInt())).thenReturn(true);
+        var filter = new HealthRequestFilter(limiter, new app.myono.util.RateLimiter(), current, true);
+
+        MockHttpServletResponse last = null;
+        for (int i = 0; i <= HealthRequestFilter.HEALTH_IN_MEMORY_PER_MINUTE; i++) {
+            var request = new MockHttpServletRequest();
+            request.setMethod("GET");
+            request.setRequestURI("/api/health/consent");
+            last = new MockHttpServletResponse();
+            filter.doFilter(request, last, (req, res) -> { });
+        }
+
+        assertThat(last.getStatus()).isEqualTo(429);
+        verify(limiter, times(HealthRequestFilter.HEALTH_IN_MEMORY_PER_MINUTE)).tryConsume(any(), eq("health"), anyInt());
+    }
+
+    /** La memoria non rifiuta mai quello che il database lascerebbe passare: almeno il doppio, minuto di calendario o no. */
+    @Test
+    void theMemoryIsAtLeastTwiceTheDatabase() {
+        assertThat(HealthRequestFilter.HEALTH_IN_MEMORY_PER_MINUTE).isGreaterThanOrEqualTo(2 * HealthRequestFilter.HEALTH_PER_MINUTE);
+        assertThat(HealthRequestFilter.WORKOUTS_IN_MEMORY_PER_MINUTE)
+                .isGreaterThanOrEqualTo(2 * HealthRequestFilter.WORKOUTS_PER_MINUTE);
     }
 }

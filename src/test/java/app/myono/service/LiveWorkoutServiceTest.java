@@ -136,6 +136,28 @@ class LiveWorkoutServiceTest {
         assertThat(check(run(SportType.CYCLING, 3600, 80_000))).contains(LiveWorkoutService.Refusal.IMPLAUSIBLE);
     }
 
+    /**
+     * Una corsa dal vivo è una seduta, e passa dallo stesso tetto di «Esegui» (14/11, {@code WorkoutStarts}): oltre le
+     * sedute del giorno, o con il disco quasi pieno, non si scrive niente e il telefono la tiene.
+     */
+    @Test
+    @DisplayName("al tetto delle sedute del giorno o con il disco pieno la corsa non si scrive, e il perché è suo")
+    void theDaysCeilingAndTheDiskStopALiveRun() {
+        DiskSpace disk = mock(DiskSpace.class);
+        live.setStarts(new WorkoutStarts(sessions, disk));
+        when(sessions.startedSince(any(), any()))
+                .thenReturn(java.util.List.<Object[]>of(new Object[] {(long) WorkoutStarts.MOST_PER_DAY, 0L}));
+
+        assertThat(live.save(ATHLETE, run(SportType.RUNNING, 3000, 10_000), NOW, Locale.ITALIAN).refusal())
+                .isEqualTo(LiveWorkoutService.Refusal.LIMIT);
+
+        when(disk.almostFull()).thenReturn(true);
+        assertThat(live.save(ATHLETE, run(SportType.RUNNING, 3000, 10_000), NOW, Locale.ITALIAN).refusal())
+                .isEqualTo(LiveWorkoutService.Refusal.STORAGE_FULL);
+        verify(sessions, org.mockito.Mockito.never()).saveAndFlush(any());
+        verify(history, org.mockito.Mockito.never()).record(any(), any());
+    }
+
     @Test
     @DisplayName("una corsa che passa diventa una seduta finita, con il nome dello sport, e va nello storico")
     void aGoodRunIsWritten() {

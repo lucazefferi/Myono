@@ -29,6 +29,8 @@ import org.springframework.transaction.annotation.Transactional;
 @Service
 public class HealthWorkoutService {
 
+    private static final org.slf4j.Logger log = org.slf4j.LoggerFactory.getLogger(HealthWorkoutService.class);
+
     /**
      * Most summaries one athlete may keep from one phone provider.
      *
@@ -39,11 +41,50 @@ public class HealthWorkoutService {
      */
     static final long MAX_STORED_PER_PROVIDER = 5000;
 
+    /**
+     * Giri scritti al più, per atleta e telefono, negli ultimi {@link #LAPS_WINDOW} (14/11): contati dal database,
+     * oltre arrivano gli allenamenti senza i loro giri. Prima il tetto era solo per allenamento -
+     * {@value #MAX_STORED_PER_PROVIDER} allenamenti per {@code ActivityLap.MOST_LAPS} giri, due milioni e mezzo di righe
+     * da un telefono solo - e un client che non è l'app riempiva il volume del database (500 MB, S-008) con i giri.
+     *
+     * <p>Trentamila sull'uso vero: un nuotatore con l'Apple Watch segna circa ottanta vasche a nuotata, cioè 29.000
+     * in un anno di quattro nuotate a settimana, e qui ce ne stanno trentamila in un mese; un maratoneta in giri
+     * automatici ne fa 43. Nessuno ci arriva, e un client impazzito si ferma a qualche megabyte al mese. Un allenamento
+     * oltre il tetto arriva lo stesso, con i totali: i giri sono il dettaglio, e il dettaglio è la parte che si lascia.
+     */
+    static final int MOST_LAPS_PER_MONTH = 30_000;
+
+    /** La finestra del tetto dei giri. */
+    static final Duration LAPS_WINDOW = Duration.ofDays(30);
+
     /** Refusal an athlete can act on, rather than a validation failure that says "invalid data". */
     public static class TooManyStored extends RuntimeException {
         TooManyStored() {
             super("Stored native workouts per provider exceeded");
         }
+    }
+
+    /**
+     * Il volume del database quasi pieno ({@link DiskSpace}, S-008): il lotto non si scrive, e il telefono lo rimanda alla
+     * sincronizzazione dopo - rilegge sempre gli ultimi trenta giorni, quindi non si perde niente.
+     */
+    public static class StorageFull extends RuntimeException {
+        private static final long serialVersionUID = 1L;
+
+        StorageFull() {
+            super("Database almost full", null, false, false);
+        }
+    }
+
+    /**
+     * Il controllo del disco. Con un setter come in {@code WorkoutSessionService}: le prove costruiscono il servizio a
+     * mano, e Spring lo passa sempre.
+     */
+    private DiskSpace disk;
+
+    @org.springframework.beans.factory.annotation.Autowired
+    public void setDisk(DiskSpace disk) {
+        this.disk = disk;
     }
     private final ActivityService activities;
     private final TrainingLoadCalculator trainingLoad;
@@ -72,6 +113,10 @@ public class HealthWorkoutService {
         // Spenti dalla pagina «I tuoi consensi» (23/10): niente si scrive, come per i passi.
         if (consents.isOff(userId, app.myono.model.PhoneRead.WORKOUTS)) {
             return 0;
+        }
+        // Il lotto fa crescere i dati: con il volume quasi pieno aspetta (S-008). Prima del consenso e dei lucchetti.
+        if (disk != null && disk.almostFull()) {
+            throw new StorageFull();
         }
         // See HealthStepsService: the consent is the gate, taken before the provider's lock (D6). An
         // erasure takes only the consent, first, and waits there for this upload to finish: it never holds
@@ -129,12 +174,27 @@ public class HealthWorkoutService {
             return;
         }
         Set<UUID> already = laps.withLaps(userId, lapsByWorkout.keySet());
-        lapsByWorkout.forEach((activityId, workoutLaps) -> {
-            if (!already.contains(activityId) && laps.writeIfNone(userId, activityId, provider, workoutLaps) > 0) {
+        // Il tetto del mese (14/11), contato dal database sotto il lucchetto del telefono (lockSource, sopra): due lotti
+        // dello stesso telefono non leggono lo stesso conto. Un allenamento i cui giri non ci stanno arriva senza.
+        long room = MOST_LAPS_PER_MONTH
+                - laps.writtenSince(userId, provider, java.time.Instant.now().minus(LAPS_WINDOW));
+        for (Map.Entry<UUID, List<ActivityLap>> workout : lapsByWorkout.entrySet()) {
+            UUID activityId = workout.getKey();
+            if (already.contains(activityId)) {
+                continue;
+            }
+            if (workout.getValue().size() > room) {
+                log.info("Laps of workout {} for user {} not written: {} laps a month from {} reached", activityId,
+                        userId, MOST_LAPS_PER_MONTH, provider);
+                continue;
+            }
+            int written = laps.writeIfNone(userId, activityId, provider, workout.getValue());
+            room -= written;
+            if (written > 0) {
                 // Una seduta a blocchi unita a questo allenamento aspetta i suoi giri (WatchLaps, 09/10).
                 events.publishEvent(new app.myono.event.ActivityLapsWritten(userId, activityId));
             }
-        });
+        }
     }
 
     private static Optional<List<ActivityLap>> lapsOf(HealthWorkoutUpload.Workout workout) {

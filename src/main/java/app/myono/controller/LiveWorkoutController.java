@@ -445,9 +445,18 @@ public class LiveWorkoutController {
             return invalid();
         }
         if (!saved.get().ok()) {
-            return saved.get().refusal() == LiveWorkoutService.Refusal.IMPLAUSIBLE
-                    ? ResponseEntity.unprocessableEntity().body(Map.of("code", "IMPLAUSIBLE"))
-                    : invalid();
+            return switch (saved.get().refusal()) {
+                case IMPLAUSIBLE -> ResponseEntity.unprocessableEntity().body(Map.of("code", "IMPLAUSIBLE"));
+                // Il tetto delle sedute del giorno (WorkoutStarts, 14/11): la risposta del ritmo, che la pagina sa dire
+                // («l'allenamento resta sul telefono»).
+                case LIMIT -> ResponseEntity.status(HttpStatus.TOO_MANY_REQUESTS)
+                        .header("Retry-After", String.valueOf(SAVE_WINDOW.toSeconds())).body(Map.of("code", "LIMIT"));
+                // Il disco quasi pieno (DiskSpace): un 503, che la pagina dice «non sono riuscito a salvarlo, resta sul
+                // telefono, riprova tra poco» - vero.
+                case STORAGE_FULL -> ResponseEntity.status(HttpStatus.SERVICE_UNAVAILABLE)
+                        .header("Retry-After", "3600").body(Map.of("code", "STORAGE_FULL"));
+                case INVALID -> invalid();
+            };
         }
         return ResponseEntity.ok(Map.of("redirect", "/sessions/" + saved.get().sessionId()));
     }

@@ -119,14 +119,29 @@ public class RateLimiter {
      * @param resource what is limited, e.g. {@code "chat"}; the key is the resource and the athlete
      */
     public boolean tryConsumeFor(UUID athlete, String resource, long capacity, Duration window) {
-        return consume(athletes, resource + ":user:" + athlete, capacity, window);
+        return tryConsumeFor(athlete, resource, capacity, window, 1);
+    }
+
+    /**
+     * Prende {@code tokens} gettoni insieme dal secchio dell'atleta, o nessuno.
+     *
+     * <p>Per quello che arriva a pezzi ma si decide una volta: le dieci foto di una raccolta del «+» dei grafici partono
+     * una per richiesta, e contate una alla volta la settima trovava il secchio vuoto e la raccolta si perdeva a meta'
+     * («persa», 14/11). Prese tutte alla prima, o la raccolta parte intera o non parte.
+     */
+    public boolean tryConsumeFor(UUID athlete, String resource, long capacity, Duration window, long tokens) {
+        return consume(athletes, resource + ":user:" + athlete, capacity, window, tokens);
     }
 
     private static boolean consume(Shelf shelf, String key, long capacity, Duration window) {
+        return consume(shelf, key, capacity, window, 1);
+    }
+
+    private static boolean consume(Shelf shelf, String key, long capacity, Duration window, long tokens) {
         Limit limit = shelf.forWindow(window).get(key, k -> new Limit(Bucket.builder()
                 .addLimit(Bandwidth.builder().capacity(capacity).refillIntervally(capacity, window).build())
                 .build(), window));
-        return limit.bucket().tryConsume(1);
+        return limit.bucket().tryConsume(tokens);
     }
 
     /**

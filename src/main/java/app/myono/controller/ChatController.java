@@ -529,6 +529,11 @@ public class ChatController {
         if (tap != null) {
             return chat.decide(userId, conversationId, tap);
         }
+        // Il volume del database quasi pieno (S-008, 14/11): un messaggio scrive due righe, e una domanda con foto di piu'.
+        // Il «Sì» qui sopra passa: chiude una proposta, e su una chiusa non scrive niente.
+        if (fullDisk()) {
+            return ChatReply.unavailable(app.myono.service.DiskSpace.FULL);
+        }
         // Prima di leggere il file, non dopo. Il tetto AI conta le chiamate al modello e arriva
         // quando la foto e' gia' tutta nell'heap; questo bounda proprio quei megabyte.
         if (photoLimit.blocks(userId, photos)) {
@@ -544,9 +549,14 @@ public class ChatController {
     /**
      * Una delle foto del «+» di un allenamento mandate una per richiesta (14/10, {@link PhotoBatches}): null quando
      * non è l'ultima ed è stata tenuta, la risposta di sempre quando è l'ultima o quando qualcosa la rifiuta. Il tetto
-     * delle foto conta la raccolta una volta, alla prima, come contava la richiesta con tutte dentro; quello dei
-     * messaggi all'ultima, quando la domanda parte. Tutto quello che arriva dal modulo si ricontrolla: il nome della
-     * raccolta, i numeri, una foto per richiesta.
+     * dei messaggi conta all'ultima, quando la domanda parte. Tutto quello che arriva dal modulo si ricontrolla: il nome
+     * della raccolta, i numeri, una foto per richiesta.
+     *
+     * <p><b>La prima foto prenota tutte le {@code of} nel tetto delle foto, insieme</b> (14/11, {@link PhotoUploadLimit#reserves}):
+     * prima la raccolta contava una foto sola, e dieci richieste da dieci foto passavano un tetto di venti foto all'ora.
+     * Prenotate una alla volta si sarebbe fermata a meta', con «persa» sulla settima. <b>E dalla seconda in poi una foto
+     * senza la sua raccolta aperta si rifiuta prima di essere letta</b>: decodificata e poi buttata da
+     * {@link PhotoBatches#keep}, era una foto letta fuori da ogni tetto, a ogni richiesta.
      */
     private ChatReply onePhotoOf(UUID userId, String said, List<MultipartFile> photos, UUID conversationId,
             UUID onto, String batch, Integer part, Integer of) {
@@ -557,7 +567,13 @@ public class ChatController {
                 || part > of || sent.size() != 1) {
             return ChatReply.unavailable("photo.error.missing");
         }
-        if (part == 1 && photoLimit.blocks(userId, sent)) {
+        if (part > 1 && !batches.isOpen(userId, batchId, onto, of)) {
+            return ChatReply.unavailable("photo.error.notAllArrived");
+        }
+        if (part == 1 && fullDisk()) {
+            return ChatReply.unavailable(app.myono.service.DiskSpace.FULL);
+        }
+        if (part == 1 && !photoLimit.reserves(userId, of)) {
             return ChatReply.unavailable("photo.error.tooMany");
         }
         PhotoIntake.Taken taken = imagesIn(sent);
@@ -577,6 +593,21 @@ public class ChatController {
             return ChatReply.unavailable("chat.error.dailyLimit");
         }
         return asked(userId, said, all, conversationId, null, onto);
+    }
+
+    /** Se il volume del database è quasi pieno ({@code DiskSpace}, S-008). */
+    private boolean fullDisk() {
+        return disk != null && disk.almostFull();
+    }
+
+    /**
+     * Il controllo del disco (14/11). Con un setter: le prove costruiscono il controller a mano, e Spring lo passa sempre.
+     */
+    private app.myono.service.DiskSpace disk;
+
+    @org.springframework.beans.factory.annotation.Autowired
+    public void setDisk(app.myono.service.DiskSpace disk) {
+        this.disk = disk;
     }
 
     private static UUID batchId(String batch) {

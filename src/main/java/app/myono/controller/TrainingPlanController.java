@@ -1339,6 +1339,12 @@ public class TrainingPlanController {
             redirect.addFlashAttribute(BUILDER_ERROR, "plan.run.empty");
             return "redirect:/plans/" + planId;
         }
+        if (start.refusalKey() != null) {
+            // Il tetto delle sedute del giorno o il disco quasi pieno (14/11): alla scheda, con la frase in cima, come la
+            // scheda vuota.
+            redirect.addFlashAttribute(BUILDER_ERROR, start.refusalKey());
+            return "redirect:/plans/" + planId;
+        }
         // Il rifiuto torna a «Scegli la scheda», che dice quale allenamento e' aperto e porta dentro (la libreria, dove
         // tornava «Esegui» premuto li', non c'e' piu' dal 24/10).
         return "redirect:/allenamento";

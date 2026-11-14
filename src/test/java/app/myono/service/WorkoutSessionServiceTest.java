@@ -27,9 +27,10 @@ import app.myono.util.IdGenerator;
  * Starting, keeping and removing workouts.
  *
  * <p>There used to be a ceiling of five hundred stored workouts, the oldest deleted to make room,
- * against a loop pressing "Esegui". The rule of one open workout at a time already stops that loop,
- * and past two years of training the ceiling deleted real history and the gym records computed from
- * it (scan S-039). It is gone: a workout stays as long as the account does.
+ * against a loop pressing "Esegui". Past two years of training it deleted real history and the gym
+ * records computed from it (scan S-039). It is gone: a workout stays as long as the account does. The
+ * loop is stopped by a ceiling on how many start in a day instead ({@code WorkoutStartsTest}): the rule
+ * of one open workout at a time does not stop it, because «Termina» frees the place.
  */
 class WorkoutSessionServiceTest {
 

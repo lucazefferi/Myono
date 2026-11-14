@@ -183,7 +183,46 @@ public class LiveWorkoutService {
      */
     public enum Refusal {
         INVALID,
-        IMPLAUSIBLE
+        IMPLAUSIBLE,
+        /** Il tetto delle sedute avviate nel giorno ({@link WorkoutStarts}, 14/11): la corsa resta sul telefono. */
+        LIMIT,
+        /** Il volume del database quasi pieno ({@link DiskSpace}, 14/11): la corsa resta sul telefono, e si riprova. */
+        STORAGE_FULL
+    }
+
+    /**
+     * Il rifiuto di {@link WorkoutStarts} dentro alla transazione della scrittura: la seduta e' gia' costruita (le righe
+     * si contano su di lei), niente e' ancora salvato, e {@link #saveChecked} lo rende un {@link Saved} rifiutato.
+     */
+    private static final class StartRefused extends RuntimeException {
+
+        private static final long serialVersionUID = 1L;
+
+        private final Refusal why;
+
+        StartRefused(Refusal why) {
+            super(why.name(), null, false, false);
+            this.why = why;
+        }
+    }
+
+    /**
+     * Il tetto delle sedute avviate, lo stesso di «Esegui» (14/11): una corsa dal vivo e' una seduta, e le ripetute copiano
+     * i blocchi della scheda. Con un setter come in {@code WorkoutSessionService}; Spring lo passa sempre.
+     */
+    private WorkoutStarts starts;
+
+    @org.springframework.beans.factory.annotation.Autowired
+    public void setStarts(WorkoutStarts starts) {
+        this.starts = starts;
+    }
+
+    /** La seduta costruita passa il tetto del giorno e il disco, o la scrittura si ferma qui, senza salvare niente. */
+    private void mayStart(UUID userId, WorkoutSession session) {
+        String refused = starts == null ? null : starts.refusal(userId, session.rowsCopied());
+        if (refused != null) {
+            throw new StartRefused(DiskSpace.FULL.equals(refused) ? Refusal.STORAGE_FULL : Refusal.LIMIT);
+        }
     }
 
     /**
@@ -280,6 +319,8 @@ public class LiveWorkoutService {
         }
         try {
             return Saved.as(transactions.execute(status -> writer.apply(run)));
+        } catch (StartRefused stopped) {
+            return Saved.refused(stopped.why);
         } catch (DataIntegrityViolationException sameKeyAtOnce) {
             return alreadySaved(userId, run.key()).map(Saved::as).orElseThrow(() -> sameKeyAtOnce);
         }
@@ -324,6 +365,7 @@ public class LiveWorkoutService {
         WorkoutSession session = WorkoutSession.recordedLive(ids.newId(), userId, run.sport(), name,
                 new WorkoutSession.Live(run.startedAt(), run.stoppedAt(), run.movingSeconds(), run.distanceMeters(),
                         run.pauses(), run.key(), run.distanceTyped()));
+        mayStart(userId, session);
         sessions.saveAndFlush(session);
         history.record(userId, session);
         log.info("Live {} workout {} saved for user {} (distance: {})", run.sport(), session.getId(), userId,
@@ -357,6 +399,7 @@ public class LiveWorkoutService {
                 }
             }
         }
+        mayStart(userId, session);
         sessions.saveAndFlush(session);
         history.record(userId, session);
         log.info("Live intervals {} saved for user {} ({}, distance: {})", session.getId(), userId,

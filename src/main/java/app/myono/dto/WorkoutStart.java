@@ -18,20 +18,29 @@ import java.util.UUID;
  * @param sessionId  the workout just created, or null
  * @param blockedBy  the workout already open that stopped this one, or null
  * @param planWasEmpty true when the schedule has no exercises, so there was nothing to start
+ * @param refusalKey la frase quando il tetto del giorno o il disco quasi pieno la fermano ({@code WorkoutStarts}), o null
  */
-public record WorkoutStart(UUID sessionId, RunningWorkout blockedBy, boolean planWasEmpty) {
+public record WorkoutStart(UUID sessionId, RunningWorkout blockedBy, boolean planWasEmpty, String refusalKey) {
 
     public static WorkoutStart started(UUID sessionId) {
-        return new WorkoutStart(sessionId, null, false);
+        return new WorkoutStart(sessionId, null, false, null);
     }
 
     public static WorkoutStart blockedBy(RunningWorkout open) {
-        return new WorkoutStart(null, open, false);
+        return new WorkoutStart(null, open, false, null);
     }
 
     /** Neither started nor blocked: there was no such schedule to run. */
     public static WorkoutStart noSuchPlan() {
-        return new WorkoutStart(null, null, false);
+        return new WorkoutStart(null, null, false, null);
+    }
+
+    /**
+     * Fermata dal tetto delle sedute del giorno o dal disco quasi pieno (14/11, {@code WorkoutStarts}): si torna alla
+     * scheda con la frase, come per una scheda vuota.
+     */
+    public static WorkoutStart refused(String refusalKey) {
+        return new WorkoutStart(null, null, false, refusalKey);
     }
 
     /**
@@ -40,7 +49,7 @@ public record WorkoutStart(UUID sessionId, RunningWorkout blockedBy, boolean pla
      * became the open one, blocking every other «Esegui» (checks of cut 4a, 26/09).
      */
     public static WorkoutStart emptyPlan() {
-        return new WorkoutStart(null, null, true);
+        return new WorkoutStart(null, null, true, null);
     }
 
     public boolean started() {

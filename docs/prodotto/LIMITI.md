@@ -138,6 +138,15 @@ I valori delle corsie:
 | Cancellazioni dei dati del telefono al minuto, per atleta | | `ConnectionsController.ERASURES_PER_MINUTE = 5` | 5 |
 | Richieste della Salute al minuto, per atleta | consenso, passi, sonno | `HealthRequestFilter.HEALTH_PER_MINUTE = 12` | 12 |
 | Lotti di allenamenti dal telefono al minuto, per atleta | | `HealthRequestFilter.WORKOUTS_PER_MINUTE = 6` | 6 |
+| Richieste della Salute al minuto in memoria, per atleta (14/11) | il secchio davanti a quello del database, che scrive una riga anche quando rifiuta: il doppio, perché il database conta per minuto di calendario | `HealthRequestFilter.HEALTH_IN_MEMORY_PER_MINUTE = 24`, `HealthRequestFilter.WORKOUTS_IN_MEMORY_PER_MINUTE = 12` | 24 / 12 |
+| Letture dei grafici di un allenamento al minuto, per atleta (14/11) | ogni lettura sono fino a nove query sui campioni | `TelemetryRestController.READS_PER_MINUTE = 60` | 60 |
+| Sedute avviate in 24 ore, per atleta (14/11) | «Esegui» e i salvataggi dal vivo: le sedute, e le righe che copiano (esercizi e serie, blocchi e ripetute), contate dal database | `WorkoutStarts.MOST_PER_DAY = 20`, `WorkoutStarts.MOST_ROWS_PER_DAY = 3_000` | 20 / 3.000 |
+| File `.FIT` caricati in 24 ore, per atleta | contati dal database, anche un tentativo fallito ricaricato | `UploadService.FILES_PER_DAY = 60` | 60 |
+| File `.FIT` in attesa di lettura, per atleta (14/11) | due richieste piene; conti e inserimento sotto il lucchetto dell'atleta | `ImportController.MAX_FILES_PER_REQUEST = 20` per richiesta, `UploadService.MOST_PENDING = 40` in attesa | 20 / 40 |
+| Allenamenti conservati da un telefono, per atleta | | `HealthWorkoutService.MAX_STORED_PER_PROVIDER = 5000` | 5000 |
+| Giri scritti da un telefono in 30 giorni, per atleta (14/11) | contati dal database; oltre, l'allenamento arriva senza i giri | `HealthWorkoutService.MOST_LAPS_PER_MONTH = 30_000` | 30.000 |
+| Lavori di sfondo in attesa, in tutto e per atleta e tipo (14/11) | ogni `@Async`; oltre si scartano, come oltre la coda di tutti | `ImportExecutorConfig.ASYNC_BACKLOG = 100` di tutti, `ImportExecutorConfig.ASYNC_QUEUED_PER_ATHLETE = 3` per atleta e tipo | 100 / 3 |
+| Volume del database quasi pieno (14/11, S-008) | dalla percentuale del volume, letta una volta al minuto: rifiutano i `.FIT`, gli allenamenti del telefono, le sedute nuove, i messaggi e le foto della chat | `DiskSpace.FULL_FROM_PERCENT = 85` del volume `app.db.volume-bytes = 524288000` | 85% di 524.288.000 (500 MB) |
 | Istruzioni al database per aprire la home | il tetto di una prova, non un blocco | `TheHomeCountsItsQueriesIT` | 50 |
 
 - **I due tetti dell'applicazione si annunciano** (dal 14/11): una riga `SECURITY` WARN quando le chiamate o i token
@@ -151,6 +160,10 @@ I valori delle corsie:
   dell'uscita di gpt-6-luna (0,50 $ al milione), più le 20 chiamate contemporanee alla stima delle foto, cioè 10.800.000
   token, 5,40 $, circa 4,80 €. `TheFuseHasAPriceInEurosTest` rifà il conto e va rossa sopra questo numero, o con un
   modello senza prezzo: alzare il fusibile o cambiare modello vuol dire decidere di nuovo questo tetto.
+
+**Una raccolta di foto del «+» dei grafici prenota tutte le sue foto alla prima** (14/11): dieci screenshot prendono dieci
+posti fra le `app.ratelimit.photos-per-hour`, insieme, o la raccolta non parte; una foto dalla seconda in poi senza la sua
+raccolta aperta si rifiuta prima di essere letta.
 
 **Senza un contatore** restano i salvataggi che non chiamano il modello: le serie del tracker, le schede, il peso, il
 profilo, gli allenamenti scritti a mano, lo storico, le preferenze. Non costano niente; li

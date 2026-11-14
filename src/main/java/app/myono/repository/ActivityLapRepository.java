@@ -97,6 +97,20 @@ public class ActivityLapRepository {
         }, (rs, row) -> rs.getObject(1, UUID.class)));
     }
 
+    /**
+     * Quanti giri ha scritto una fonte per questo atleta da {@code since}: il tetto dei giri dal telefono
+     * ({@code HealthWorkoutService.MOST_LAPS_PER_MONTH}, 14/11), contato qui perché un contatore in memoria riparte da zero
+     * a ogni rilascio (S-244). L'indice di V231 lo regge.
+     */
+    public long writtenSince(UUID userId, String source, java.time.Instant since) {
+        Long written = jdbc.queryForObject(WRITTEN_SINCE, Long.class, userId, named(source),
+                java.sql.Timestamp.from(since));
+        return written == null ? 0 : written;
+    }
+
+    private static final String WRITTEN_SINCE =
+            "SELECT count(*) FROM activity_laps WHERE user_id = ? AND source = ? AND created_at > ?";
+
     /** Toglie i lap che una fonte ha portato a questo atleta, su tutti i suoi allenamenti. */
     public int deleteFrom(UUID userId, String source) {
         return jdbc.update("DELETE FROM activity_laps WHERE user_id = ? AND source = ?", userId,

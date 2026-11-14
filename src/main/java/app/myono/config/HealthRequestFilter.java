@@ -1,6 +1,7 @@
 package app.myono.config;
 
 import app.myono.security.CurrentUserProvider;
+import app.myono.util.RateLimiter;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ReadListener;
 import jakarta.servlet.ServletInputStream;
@@ -25,13 +26,24 @@ public class HealthRequestFilter extends OncePerRequestFilter {
     static final int HEALTH_PER_MINUTE = 12;
     /** Lotti di allenamenti dal telefono per atleta in un minuto: pesano fino a 64 KiB l'uno. */
     static final int WORKOUTS_PER_MINUTE = 6;
+    /**
+     * Il secchio in memoria davanti a quello del database (14/11), per atleta in un minuto: il doppio di
+     * {@link #HEALTH_PER_MINUTE}, perché il database conta per minuto di calendario e la memoria per minuto dalla prima
+     * richiesta, e in sessanta secondi a cavallo di due minuti il database ne lascia passare il doppio. Così la memoria non
+     * rifiuta mai quello che il database lascerebbe passare.
+     */
+    static final int HEALTH_IN_MEMORY_PER_MINUTE = 24;
+    /** Lo stesso per i lotti di allenamenti: il doppio di {@link #WORKOUTS_PER_MINUTE}. */
+    static final int WORKOUTS_IN_MEMORY_PER_MINUTE = 12;
     private final HealthRateLimiter limiter;
+    private final RateLimiter memory;
     private final CurrentUserProvider currentUser;
     private final boolean enabled;
 
-    public HealthRequestFilter(HealthRateLimiter limiter, CurrentUserProvider currentUser,
+    public HealthRequestFilter(HealthRateLimiter limiter, RateLimiter memory, CurrentUserProvider currentUser,
             @Value("${app.health.enabled:false}") boolean enabled) {
         this.limiter = limiter;
+        this.memory = memory;
         this.currentUser = currentUser;
         this.enabled = enabled;
     }
@@ -64,7 +76,13 @@ public class HealthRequestFilter extends OncePerRequestFilter {
         var user = currentUser.find();
         if (user.isEmpty()) { response.setStatus(401); return; }
         boolean workouts = path.endsWith("/workouts");
-        if (!limiter.tryConsume(user.get().id(), workouts ? "workouts" : "health",
+        // Prima la memoria, poi il database (14/11). Il contatore del database scrive una riga anche quando risponde 429
+        // (un INSERT ... ON CONFLICT), e un client che martella le richieste rifiutate scriveva WAL e lavoro per il
+        // vacuum a ogni colpo. Il secchio in memoria è più largo e si svuota a ogni rilascio: ferma il martello senza
+        // toccare il disco, e il conto che vale fra le repliche e i rilasci resta quello del database.
+        boolean allowed = memory.tryConsumeFor(user.get().id(), workouts ? "health-workouts" : "health",
+                workouts ? WORKOUTS_IN_MEMORY_PER_MINUTE : HEALTH_IN_MEMORY_PER_MINUTE, java.time.Duration.ofMinutes(1));
+        if (!allowed || !limiter.tryConsume(user.get().id(), workouts ? "workouts" : "health",
                 workouts ? WORKOUTS_PER_MINUTE : HEALTH_PER_MINUTE)) {
             response.setHeader("Retry-After", "60");
             response.setStatus(429);

@@ -63,20 +63,35 @@ public class PhotoBatches {
     }
 
     /**
-     * Tiene una foto che non è l'ultima. La prima apre la raccolta (e ne chiude una lasciata a metà); una foto di una
-     * raccolta che non c'è più, o per un altro allenamento, non si tiene: l'ultima lo dirà.
+     * Tiene una foto che non è l'ultima. Solo la prima apre la raccolta (e ne chiude una lasciata a metà); una foto di
+     * una raccolta che non c'è più, o per un altro allenamento, non si tiene: l'ultima lo dirà.
+     *
+     * <p>Solo la prima, dal 14/11: {@code part == 1 || batch == null} apriva una raccolta anche dalla seconda foto, e una
+     * serie di seconde foto senza mai la prima teneva megabyte in memoria fuori dal tetto delle foto, che conta la prima.
      *
      * @param part da 1, e minore di {@code of}
      */
     public void keep(UUID athleteId, UUID batchId, UUID activityId, int part, int of, UploadedImage photo) {
         batches.asMap().compute(athleteId, (athlete, batch) -> {
-            Batch kept = part == 1 || batch == null ? new Batch(batchId, activityId, new UploadedImage[of]) : batch;
-            if (!kept.id().equals(batchId) || !kept.activityId().equals(activityId) || kept.photos().length != of) {
+            Batch kept = part == 1 ? new Batch(batchId, activityId, new UploadedImage[of]) : batch;
+            if (kept == null || !kept.id().equals(batchId) || !kept.activityId().equals(activityId)
+                    || kept.photos().length != of) {
                 return batch;
             }
             kept.photos()[part - 1] = photo;
             return new Batch(kept.id(), kept.activityId(), kept.photos());
         });
+    }
+
+    /**
+     * Se questa raccolta è aperta: la sua prima foto è arrivata, per lo stesso allenamento e lo stesso numero di foto.
+     * Una foto dalla seconda in poi si guarda qui <b>prima di essere letta</b>: senza una prima foto accettata - che ha
+     * prenotato tutta la raccolta nel tetto delle foto - non si decodifica niente (14/11).
+     */
+    public boolean isOpen(UUID athleteId, UUID batchId, UUID activityId, int of) {
+        Batch batch = batches.getIfPresent(athleteId);
+        return batch != null && batch.id().equals(batchId) && batch.activityId().equals(activityId)
+                && batch.photos().length == of && batch.photos()[0] != null;
     }
 
     /**
