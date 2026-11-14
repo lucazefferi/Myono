@@ -18,7 +18,7 @@ import app.myono.model.SessionKind;
 import app.myono.model.SportType;
 
 /**
- * Le schede di palestra dell'atleta dentro un piano scritto da Hybrx (02/11, Luca: *«se l'utente crea un piano di
+ * Le schede di palestra dell'atleta dentro un piano scritto da Myono (02/11, Luca: *«se l'utente crea un piano di
  * allenamento per la palestra e ha già le sue schede di palestra, deve chiedergli [...] se vuole usare le schede che ha già
  * presenti salvate»*; `docs/lavoro/DA-FARE.md` §65 passo 3): prendono il posto delle palestre del generatore, la pesante il
  * giorno pesante, ruotano quando sono più delle palestre, e lo scarico si dice.

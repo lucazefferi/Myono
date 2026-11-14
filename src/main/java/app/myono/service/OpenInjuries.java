@@ -25,7 +25,7 @@ import app.myono.repository.PainReportRepository.PainReport;
  *
  * <p><b>Perché una classe e non un metodo privato</b>, come {@link MarkedDates}: un blocco che vive
  * dentro una superficie è un blocco che le altre non hanno. Lo leggono la chat, i riquadri della
- * home, il coach della palestra e la scheda scritta da Hybrx (fino al 09/10 anche la settimana proposta), e
+ * home, il coach della palestra e la scheda scritta da Myono (fino al 09/10 anche la settimana proposta), e
  * {@code EveryCoachKnowsTheInjuriesTest} rifiuta il coach che se lo dimentica.
  *
  * <p><b>E i dolori detti alla chat</b> (05/10, {@code pain_reports}): nello stesso blocco perché arrivino agli stessi

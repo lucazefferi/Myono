@@ -5,7 +5,7 @@ import java.util.Locale;
 /**
  * Da quanto l'atleta si allena in palestra: decide quanto è complicata la scheda che gli si scrive.
  *
- * <p>Chiesto il 04/10 (Luca: <i>«Hybrx prima di creare la scheda deve raccogliere più dati»</i>), nel
+ * <p>Chiesto il 04/10 (Luca: <i>«Myono prima di creare la scheda deve raccogliere più dati»</i>), nel
  * builder delle schede. Lo scrittore sapeva già quanto l'atleta solleva - i carichi delle schede in corso
  * - ma non se lo squat lo ha mai fatto: a chi comincia una scheda con tre esercizi tecnici nuovi è una
  * scheda che non segue. Un vocabolario e non una frase libera, come {@link GymFocus}; le regole su serie,

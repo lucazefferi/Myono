@@ -178,7 +178,7 @@ public class OnboardingService {
 
     /**
      * Whether this athlete declared the gym: the plan section then shows the schedules, photographed day by day or
-     * written by Hybrx. Somebody who ticked running and nothing else has no schedule to photograph.
+     * written by Myono. Somebody who ticked running and nothing else has no schedule to photograph.
      */
     @Transactional(readOnly = true)
     public boolean trainsInAGym(UUID userId) {

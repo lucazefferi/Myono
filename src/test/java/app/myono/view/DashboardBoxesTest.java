@@ -72,7 +72,7 @@ class DashboardBoxesTest {
     void everyBoxNamesItself() throws IOException {
         Set<String> named = new LinkedHashSet<>();
         for (Path box : BOXES) {
-            // forBoxNoAsk too: the hero uses the variant with no "Chiedi a Hybrx" under it, since
+            // forBoxNoAsk too: the hero uses the variant with no "Chiedi a Myono" under it, since
             // the full coach card now sits directly below. It is the same comment either way, and a
             // box that names itself through that helper still names itself.
             Matcher call = Pattern.compile("box-comment :: forBox(?:NoAsk)?\\('([A-Z_]+)'\\)")
@@ -133,7 +133,7 @@ class DashboardBoxesTest {
      *
      * <p>Four other boxes used to carry a fold that opened into a textarea and had the coach answer
      * inside the card. Counted with the coach card that sat under the hero, that made five ways to
-     * talk to Hybrx on one page — which does not offer five things, it asks the athlete which one is
+     * talk to Myono on one page — which does not offer five things, it asks the athlete which one is
      * the right one every time they scroll.
      *
      * <p>Asserted on the fragment rather than on the page because a rule about a box has to travel

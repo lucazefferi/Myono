@@ -39,7 +39,7 @@ class SupersededCommentTest {
 
     /**
      * Due casi, una frase sola (dal 26/10). Senza niente sotto, la riga dice cosa comparirà. Con una lettura sotto, la
-     * riga non c'è: «Hybrx sta rifacendo questa lettura. Qui sotto c'è quella di prima» compariva a ogni apertura in cui
+     * riga non c'è: «Myono sta rifacendo questa lettura. Qui sotto c'è quella di prima» compariva a ogni apertura in cui
      * il parere si rifaceva, e Luca l'ha cerchiata sulla home: «Sostituisci questo testo». Il segno che resta è la
      * lettura attenuata (la prova sotto).
      */

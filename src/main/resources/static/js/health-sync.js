@@ -662,7 +662,7 @@
     if (busy || !provider) return;
     try {
       var answer = await withTimeout(native.requestWorkoutAccess(), 180000);
-      // Dopo il permesso del telefono la lettura parte - ma solo sotto il consenso di Hybrx: senza, la frase manda a «I
+      // Dopo il permesso del telefono la lettura parte - ma solo sotto il consenso di Myono: senza, la frase manda a «I
       // tuoi consensi», dove ogni lettura ha il suo (25/10). Qui partiva senza guardare, e il server scriveva un consenso
       // che nessuno aveva dato (critica al piano, E3); ora il server rifiuterebbe.
       if (answer && answer.granted === true) {

@@ -33,10 +33,10 @@ import app.myono.dto.ScannedSchedule.ScannedExercise;
 import app.myono.dto.ScannedSchedule.ScannedSet;
 
 /**
- * La proposta di Hybrx arriva davvero dentro al modulo.
+ * La proposta di Myono arriva davvero dentro al modulo.
  *
  * <p><b>Segnalato così:</b> <i>"quando clicco crea una nuova scheda e poi clicco «me la scrive
- * Hybrx» non succede nulla, parte l'animazione ma poi rimango sulla stessa pagina, anche se esco
+ * Myono» non succede nulla, parte l'animazione ma poi rimango sulla stessa pagina, anche se esco
  * non trovo nessuna scheda"</i>.
  *
  * <p><b>E il guasto era nel nome della vista, che nessuna prova guardava.</b> Il controller

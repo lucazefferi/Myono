@@ -2,7 +2,7 @@
 
 La parola «dæna», con la «a» e la «e» legate come nella bozza di Luca del 03/11, in sei varianti di colore. È disegnata il 04/11
 con le regole di «myono» ([`logo-myono/`](../logo-myono/README.md)): *«tutto identico allo stesso file di quello myono, stesso
-font»*. **Non è nell'applicazione**: il nome dell'app resta «Hybrx» finché Luca non decide (`docs/lavoro/COMUNICAZIONE.md`, «Da
+font»*. **Non è nell'applicazione**: il nome dell'app resta quello di allora finché Luca non decide (`docs/lavoro/COMUNICAZIONE.md`, «Da
 decidere: il nome»), e questi file stanno qui perché le altre sessioni li possano vedere e partire da loro. Non sono serviti dal
 sito: non stanno in `static/`.
 

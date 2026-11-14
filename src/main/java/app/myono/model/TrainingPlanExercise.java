@@ -42,7 +42,7 @@ public class TrainingPlanExercise {
     private short position;
 
     /**
-     * Il nome come l'atleta lo legge: scritto da lui, scelto dalla lista o scritto da Hybrx. Un nome che il catalogo
+     * Il nome come l'atleta lo legge: scritto da lui, scelto dalla lista o scritto da Myono. Un nome che il catalogo
      * riconosce si salva con quello standard ({@code CatalogLink.standardName}, dal 05/10); uno che non riconosce resta
      * com'è scritto, un esercizio a sé.
      */

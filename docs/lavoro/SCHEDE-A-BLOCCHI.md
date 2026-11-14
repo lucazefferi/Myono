@@ -42,9 +42,9 @@ qui sotto è da riscrivere quando li ha decisi.
 | Crescita | +7% a settimana fisso (`PlanWriter.IMPROVE_STEP`, `LoadGrowth.factor`), tetto 1,25 (nuoto 1,30); cresce solo il totale di metri o minuti, mai le ripetute né il passo. Le gare con `Periodisation` e `ProgrammeWriter.VOLUME_RAMP`, mai più del +10% a settimana | **da cambiare**: non guarda i risultati |
 | Scarico | ogni 4ª settimana al 65% (`LoadGrowth.isDeload`, `PlanWriter.DELOAD`), solo se il piano cresce; nei piani verso una gara al 72% a fine BASE e BUILD. Avvicinamento: maratona 3 settimane, mezza e Hyrox 2, altre gare 1 (`Periodisation.taperWeeksFor`); i piani di schede solo gli ultimi 6 giorni | **va bene**, tranne i 6 giorni dei piani di schede |
 | Zone | 50/60/70/80/90% della FC massima (`HeartRateZoneCalculator`), dalla FC dichiarata o da 220−età; servono solo per il tempo in zona delle attività. I passi sono scarti fissi sul chilometro secco dichiarato (`PlanWriter`: lento +95, lungo +85, soglia +25, ripetute +10 s/km) | **metà**: la FC c'è, il test no |
-| Test | `RUN_TEST`, `SWIM_TEST`, `HYB_TEST`… nella prima e nell'ultima settimana dei piani scritti da Hybrx, **solo come testo** («Segna il tempo»). Nessun campo per il risultato; `AthleteResult` esiste per le gare e i test segnati come data, e nessuno lo rilegge | **manca**: la §3.4 |
+| Test | `RUN_TEST`, `SWIM_TEST`, `HYB_TEST`… nella prima e nell'ultima settimana dei piani scritti da Myono, **solo come testo** («Segna il tempo»). Nessun campo per il risultato; `AthleteResult` esiste per le gare e i test segnati come data, e nessuno lo rilegge | **manca**: la §3.4 |
 | Fatta | `PlannedSessionService.onWorkoutRecorded`: giorno dell'atleta più famiglia di sport (`SportType.closes()`), la prima seduta aperta vince; «Termina» passa dalla stessa strada | **già così**, la regola 4 è quella di oggi |
-| Pausa | i piani di schede si mettono in pausa e riprendono con `paused_weeks` (la settimana di carico riparte da dove era, la fine slitta, tranne una gara); i piani scritti da Hybrx non hanno pausa, ma ripianificano da lunedì dopo due sedute chiave perse in tre settimane | **da estendere**: la settimana saltata senza pausa non sposta niente |
+| Pausa | i piani di schede si mettono in pausa e riprendono con `paused_weeks` (la settimana di carico riparte da dove era, la fine slitta, tranne una gara); i piani scritti da Myono non hanno pausa, ma ripianificano da lunedì dopo due sedute chiave perse in tre settimane | **da estendere**: la settimana saltata senza pausa non sposta niente |
 | Dolore | `PainAdaptation`, da 1 a 10: da 1 a 2 niente, da 3 a 5 il 20% in meno, da 6 il 50% o il salto nei primi tre giorni; una seduta a blocchi perde il 20% del totale e la qualità diventa «a ritmo facile» solo nel testo; i blocchi non si accorciano | **da cambiare**: la §3.6 |
 | Modelli | `ScheduleTemplates`: corsa (lento 8 km, 6×1000, 3×10′, lungo 16 km, progressivo, fartlek 8×2′), camminata, trekking, nuoto (1000, 10×100, 2000), Hyrox (8×1 km + stazione); parametri solo i passi dichiarati, nessun livello | **da cambiare**: la §3.7 |
 
@@ -133,7 +133,7 @@ esercizi né rep né test»*). Mock mandati lo stesso giorno, in attesa del via:
 - **la carta «Risultato»** dopo l'ora prevista o quando arriva un allenamento della stessa disciplina, con i numeri trovati;
 - **il modulo del risultato** è quello delle gare: tempo, distanza e frequenza, già riempiti dall'attività trovata; per la
   palestra peso e ripetizioni della serie migliore di squat, panca e stacco;
-- **la proposta** in «Hybrx propone», con «Applica» e «Lascia com'è»: i passi e le zone delle prossime sedute, e nient'altro;
+- **la proposta** in «Myono propone», con «Applica» e «Lascia com'è»: i passi e le zone delle prossime sedute, e nient'altro;
 - **la palestra**: alla prossima esecuzione di una scheda, nella scheda in corso, i carichi nuovi con «Applica» e «Lascia com'è»;
   esercizi, serie e ripetizioni restano.
 

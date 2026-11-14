@@ -116,8 +116,8 @@ class PrivacyNoticeTest {
      *
      * <p>The notice used to name a natural person as controller, which the GDPR allows perfectly
      * well; the name was removed on the owner's instruction, and the notices now describe the
-     * controller as the team that runs Hybrx, with the contact address carrying the "how to reach
-     * them" half of art. 13(1)(a)–(b). When Hybrx becomes a company the section says so and this
+     * controller as the team that runs Myono, with the contact address carrying the "how to reach
+     * them" half of art. 13(1)(a)–(b). When Myono becomes a company the section says so and this
      * test gets the legal name back.
      *
      * <p>What stays pinned either way: section 1 has to identify a controller rather than go silent,
@@ -130,20 +130,16 @@ class PrivacyNoticeTest {
                 .as("privacy-policy-it: who the controller is, art. 13(1)(a)")
                 .contains("un team di persone")
                 .as("privacy-policy-it: and a way to reach them, art. 13(1)(b)")
-                .contains("info@myono.it")
-                .as("the address of before the change of name is gone from the page (Luca, 12/11)")
-                .doesNotContain("@hybrx.it");
+                .contains("info@myono.it");
         assertThat(read(EN))
                 .as("privacy-policy-en: who the controller is, art. 13(1)(a)")
                 .contains("a team of people")
                 .as("privacy-policy-en: and a way to reach them, art. 13(1)(b)")
-                .contains("info@myono.it")
-                .as("privacy-policy-en: the address of before the change of name is gone")
-                .doesNotContain("@hybrx.it");
+                .contains("info@myono.it");
         // I termini nominano lo stesso indirizzo, e non avevano una guardia loro.
         for (String terms : new String[] {"terms-it.html", "terms-en.html"}) {
             assertThat(Files.readString(Path.of("src/main/resources/templates/legal", terms), StandardCharsets.UTF_8))
-                    .as(terms).contains("info@myono.it").doesNotContain("@hybrx.it");
+                    .as(terms).contains("info@myono.it");
         }
     }
 

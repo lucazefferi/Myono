@@ -236,7 +236,7 @@ button.live-stop-line {
 }
 .start-new:hover { text-decoration: none; border-color: var(--accent-line); }
 .start-new .ico { display: block; width: 18px; height: 18px; }
-/* I due gruppi di schede, quelle dell'atleta e quelle di Hybrx (08/11, V220): un titolo in condensato come i conti delle
+/* I due gruppi di schede, quelle dell'atleta e quelle di Myono (08/11, V220): un titolo in condensato come i conti delle
    carte, staccato dal gruppo di sopra. */
 .start-group {
   margin: 16px 4px 0;

@@ -10,7 +10,7 @@ import app.myono.security.CurrentUserProvider;
  *
  * <p>Until now the address of the application was the dashboard: somebody who had never signed up
  * typed the domain, was bounced to the sign-in form, and never read a single sentence about what
- * Hybrx does. A product that has to be explained before it is worth an account cannot have a
+ * Myono does. A product that has to be explained before it is worth an account cannot have a
  * password box as its first page.
  *
  * <p>So "/" belongs to whoever is not signed in. It says what the application does, where it

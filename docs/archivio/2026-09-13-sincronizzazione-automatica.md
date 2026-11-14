@@ -4,7 +4,7 @@
 > Strava, che dal 23/09 è deciso di togliere. Lo stato vero è in `docs/lavoro/DA-FARE.md` §15 (togliere
 > Strava) e in `docs/prodotto/APP-MOBILE.md` (la salute letta dal telefono).
 
-Hybrx non ha bisogno di un servizio come Terra per iniziare. La strada più
+Myono non ha bisogno di un servizio come Terra per iniziare. La strada più
 semplice è integrare **un provider alla volta**, partendo da Strava, e mantenere
 il parser `.FIT` come sorgente più completa e come fallback. Questa nota descrive
 un'architettura realizzabile senza costi per chiamata; non promette però che ogni
@@ -69,7 +69,7 @@ limiti e condizioni.
    del servizio: non sono una base adatta a un prodotto.
 4. **Health Connect richiede un'app Android.** Un server non può leggere da solo
    il database locale del telefono. Un piccolo companion Android può in futuro
-   leggere, con consenso, e inviare a Hybrx un formato normalizzato.
+   leggere, con consenso, e inviare a Myono un formato normalizzato.
 
 “Gratis” qui significa niente aggregatore e niente costo per singola sync. Restano
 hosting, manutenzione, revisione delle applicazioni e limiti API del provider.
@@ -81,25 +81,25 @@ aggiornate di ciascun provider.
 ### L'atleta deve avere Strava?
 
 **Sì, per usare il connettore Strava.** Ogni atleta crea o possiede un account
-Strava e, da Hybrx, preme «Connetti Strava». L'OAuth di Strava gli mostra i
-permessi richiesti; dopo il consenso Hybrx riceve l'id numerico dell'atleta e i
+Strava e, da Myono, preme «Connetti Strava». L'OAuth di Strava gli mostra i
+permessi richiesti; dopo il consenso Myono riceve l'id numerico dell'atleta e i
 token relativi a quella sola autorizzazione. Non serve invece Strava per
 continuare a caricare manualmente un file `.FIT`.
 
-Un account Hybrx non va mai abbinato a Strava per nome o email. Nel callback
+Un account Myono non va mai abbinato a Strava per nome o email. Nel callback
 OAuth autenticato si salva la relazione:
 
 ```text
-utente Hybrx 42 <-> provider=strava, provider_user_id=12345678
+utente Myono 42 <-> provider=strava, provider_user_id=12345678
 ```
 
 La relazione deve essere unica per `(provider, provider_user_id)`: lo stesso
-account Strava non può essere collegato per errore a due utenti Hybrx.
+account Strava non può essere collegato per errore a due utenti Myono.
 
 ### Come si sa per chi importare?
 
 Il webhook Strava **manda l'id dell'atleta**, nel campo `owner_id`; non manda
-l'id interno di Hybrx e non deve farlo. Per esempio, in forma abbreviata:
+l'id interno di Myono e non deve farlo. Per esempio, in forma abbreviata:
 
 ```json
 {
@@ -113,13 +113,13 @@ l'id interno di Hybrx e non deve farlo. Per esempio, in forma abbreviata:
 ```
 
 Il worker cerca `provider_connections` con `provider = 'strava'` e
-`provider_user_id = owner_id`, quindi ottiene sia l'utente Hybrx destinatario
+`provider_user_id = owner_id`, quindi ottiene sia l'utente Myono destinatario
 sia il token con cui leggere `object_id`. Se la connessione non esiste o è stata
 revocata, l'evento non viene importato e non si prova a indovinare l'utente.
 
 Questo funziona solo perché l'associazione è stata registrata durante OAuth,
 prima dell'arrivo del webhook. `owner_id` è un identificatore Strava usato come
-chiave di lookup, **non** un `user_id` Hybrx accettato dal chiamante.
+chiave di lookup, **non** un `user_id` Myono accettato dal chiamante.
 
 ### Strava si paga?
 
@@ -128,7 +128,7 @@ necessario che l'atleta acquisti un abbonamento Strava: l'integrazione usa il
 programma API di Strava. «Gratis» non significa però accesso illimitato o
 garantito: l'applicazione va registrata, è soggetta a rate limit, capacità di
 atleti, termini del provider ed eventuale revisione prima di poter crescere.
-Hybrx sostiene comunque hosting, storage, worker e manutenzione. Quote, termini
+Myono sostiene comunque hosting, storage, worker e manutenzione. Quote, termini
 e disponibilità possono cambiare, quindi vanno verificati sulla documentazione
 ufficiale prima del rilascio, senza promettere nel prodotto che il servizio sarà
 gratis per sempre.
@@ -141,7 +141,7 @@ Riferimenti da ricontrollare durante l'implementazione:
 ### La sincronizzazione importa un file FIT?
 
 **No.** Il connettore recupera dall'API Strava l'attività e i dati che Strava
-rende disponibili, poi li converte nel modello interno di Hybrx. Non scarica il
+rende disponibili, poi li converte nel modello interno di Myono. Non scarica il
 file `.FIT` originale e non deve fingere che la risposta Strava abbia la stessa
 completezza: alcuni campioni o metriche del dispositivo potrebbero mancare.
 
@@ -162,11 +162,11 @@ promettere una deduplica perfetta fra le due sorgenti.
 
 ### Ogni quanto ci chiama Strava?
 
-Il webhook non è un polling periodico: Strava chiama Hybrx quando si verifica un
+Il webhook non è un polling periodico: Strava chiama Myono quando si verifica un
 evento relativo a un atleta collegato, per esempio creazione, modifica o
 cancellazione di un'attività. Quindi possono arrivare zero chiamate per giorni
 oppure più chiamate ravvicinate; non esiste un intervallo fisso configurabile da
-Hybrx. La consegna può essere duplicata, ritardata o ritentata, perciò il webhook
+Myono. La consegna può essere duplicata, ritardata o ritentata, perciò il webhook
 non sostituisce la riconciliazione.
 
 Configurazione attuale e prossimo passo:
@@ -187,9 +187,9 @@ Strava**, distanziate da almeno **15 minuti**. L'utente può premere anche più
 spesso, ma durante il cooldown, dopo il limite giornaliero o mentre esiste un job
 attivo il server non effettua nuove chiamate a Strava: restituisce lo stato del
 job esistente oppure l'istante del prossimo tentativo consentito. Quattro è una
-policy prudenziale di Hybrx, non un limite imposto all'account dell'atleta da
+policy prudenziale di Myono, non un limite imposto all'account dell'atleta da
 Strava, e va resa configurabile. Se l'applicazione si avvicina alla propria quota
-API condivisa, Hybrx deve sospendere anche tentativi altrimenti consentiti e
+API condivisa, Myono deve sospendere anche tentativi altrimenti consentiti e
 mostrare quando sarà possibile riprovare.
 
 Il limite deve essere applicato lato server usando l'utente autenticato e la

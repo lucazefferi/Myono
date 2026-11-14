@@ -33,7 +33,7 @@ import app.myono.dto.TextLimits;
  * <p><b>Chiesto così, il 23/09:</b> <i>«Tutti devono leggere tutte le note»</i>, dopo <i>«le note AI
  * sono usate? Mi sembra di no»</i>. Erano usate a metà: la chat riceveva le tre più recenti e le cinque
  * più simili alla domanda, i riquadri della home le prime venti, la proposta della settimana tutte - e
- * il coach della palestra e la scheda scritta da Hybrx nessuna. Chi scriveva «ho mal di gamba» se lo
+ * il coach della palestra e la scheda scritta da Myono nessuna. Chi scriveva «ho mal di gamba» se lo
  * sentiva ignorare proprio dalla scheda di gambe.
  *
  * <p><b>Aperte, non chiuse, non nascoste.</b> Una nota chiusa è un fastidio passato, e tenerla nel prompt

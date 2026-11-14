@@ -8,7 +8,7 @@ import java.util.Map;
 import java.util.Optional;
 
 /**
- * Gli esami che Hybrx riconosce per nome, e il gruppo in cui la pagina «Le tue analisi» li mette (25/10).
+ * Gli esami che Myono riconosce per nome, e il gruppo in cui la pagina «Le tue analisi» li mette (25/10).
  *
  * <p><b>Perché un catalogo.</b> Lo storico di un valore tiene insieme lo stesso esame fra un referto e l'altro, e due
  * laboratori lo chiamano in due modi: «Ferritina», «FERRITINA SIERICA», «S-Ferritina», «Ferritin». Senza una chiave
@@ -273,7 +273,7 @@ public enum LabAnalyte {
     }
 
     /**
-     * Se un esame è di quelli che Hybrx non tiene (25/10, Luca: <i>«Se le analisi caricate mostrano dati sensibili, o
+     * Se un esame è di quelli che Myono non tiene (25/10, Luca: <i>«Se le analisi caricate mostrano dati sensibili, o
      * cose sensibili come droghe, malattie sessualmente trasmissibili ecc deve ignorarle e non metterle a storico»</i>):
      * le sostanze e l'alcol, le infezioni a trasmissione sessuale e del sangue, la gravidanza, la genetica, il livello di
      * un farmaco (che dice quale farmaco si prende). Una parola o un codice di {@link #LEFT_OUT} dentro al nome, a parole

@@ -103,8 +103,8 @@ class HealthRequestFilterTest {
         var filter = new HealthRequestFilter(mock(HealthRateLimiter.class), current, false);
         var request = new MockHttpServletRequest();
         request.setMethod("POST");
-        request.setContextPath("/hybrx");
-        request.setRequestURI("/hybrx/api/health/steps");
+        request.setContextPath("/myono");
+        request.setRequestURI("/myono/api/health/steps");
         var response = new MockHttpServletResponse();
 
         filter.doFilter(request, response,

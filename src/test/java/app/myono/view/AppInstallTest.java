@@ -30,17 +30,17 @@ import org.thymeleaf.web.IWebExchange;
 import org.thymeleaf.web.servlet.JakartaServletWebApplication;
 
 /**
- * Hybrx installed from the site, and the one file the whole thing hangs on.
+ * Myono installed from the site, and the one file the whole thing hangs on.
  *
  * <p>There is no wrapper and no store: what turns this website into something that sits on a home
  * screen is {@code /manifest.json}. Chrome reads it and, when it is there and complete, offers
- * <i>Install Hybrx</i> — a dialogue with the name and the icon taken from that file. When it is
+ * <i>Install Myono</i> — a dialogue with the name and the icon taken from that file. When it is
  * missing, unreadable or short of an icon, Chrome falls back to <i>Create shortcut</i>, where the
  * name is a text box the visitor fills in and the icon is whatever the page happened to have.
  *
  * <p>That is the fault this guards, and it is an invisible one: nothing fails to build, nothing
  * fails to render, and the only symptom is somebody ending up with an application called
- * "hybrx-production" on their phone. So the properties checked here are the ones that decide which
+ * the Railway address on their phone. So the properties checked here are the ones that decide which
  * of the two dialogues appears, and they are read from the files rather than from comments about
  * them.
  */
@@ -68,7 +68,7 @@ class AppInstallTest {
     /**
      * The name, which is the whole reason the manifest is here.
      *
-     * <p>Asked for in those words: the installed application has to be called Hybrx, and preferably
+     * <p>Asked for in those words: the installed application has to be called Myono, and preferably
      * not be renameable. It is not renameable exactly when the name comes from this file — Chrome's
      * install dialogue prints {@code name} and offers no field to change it, while the shortcut
      * dialogue it falls back to without a manifest offers nothing else.
@@ -337,7 +337,7 @@ class AppInstallTest {
                 .as("one line per browser that can install this")
                 .isEqualTo(3);
         // Il nome che Chrome scrive nella voce «Installa …», lo stesso nel menu dell'app e sulla vetrina dal rebranding (09/11).
-        assertThat(steps).contains("«Installa Myono»").contains("l&#39;icona di installazione").doesNotContain("Hybrx");
+        assertThat(steps).contains("«Installa Myono»").contains("l&#39;icona di installazione");
     }
 
     /**

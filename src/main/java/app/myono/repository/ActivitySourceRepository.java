@@ -40,7 +40,7 @@ public class ActivitySourceRepository {
      * {@code activities} "a".
      *
      * <p>The session's own observation, {@code IN_APP}, and not the row: when the watch's workout
-     * arrived first - the athlete stops the watch, opens Hybrx to press «Termina», and the page syncs
+     * arrived first - the athlete stops the watch, opens Myono to press «Termina», and the page syncs
      * Health Connect on the way in - the session is merged into the watch's row, which keeps its own
      * source and id, and the session id lives only here. Four places read the row, and all four broke
      * the same way: the history listed the workout twice, the story card could not find it, the home

@@ -10,7 +10,7 @@ import org.junit.jupiter.api.Test;
 import app.myono.model.SupportedLanguage;
 
 /**
- * Luca, 28/10, con la carta «Hybrx dice» del mercoledì: <i>«Basta menzionare le date numeriche, deve dire martedì
+ * Luca, 28/10, con la carta «Myono dice» del mercoledì: <i>«Basta menzionare le date numeriche, deve dire martedì
  * mercoledì giovedì ecc e se si riferisce a giorni della sett prima o dopo deve dire esempio martedì scorso, giovedì
  * prossimo, per le date più lontane esempio mercoledì 12 dicembre ecc»</i>.
  */

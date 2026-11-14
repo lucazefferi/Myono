@@ -62,10 +62,10 @@ import app.myono.repository.TrainingPlanExerciseRepository;
  * <ul>
  *   <li><b>Total body</b> quando gambe e busto hanno ciascuno almeno la frazione {@value #MINOR_SIDE_SHARE} delle serie
  *       che vanno all'uno o all'altro; sotto, il lato più piccolo è un complemento e decide l'altro. Le schede total body
- *       che scrive Hybrx ({@link GymSkeleton.Kind}) danno a ogni lato due o tre spazi su cinque, la scheda di gambe con un
+ *       che scrive Myono ({@link GymSkeleton.Kind}) danno a ogni lato due o tre spazi su cinque, la scheda di gambe con un
  *       esercizio di braccia ne darebbe uno su sei.</li>
  *   <li><b>Spinta</b> o <b>trazione</b> quando una delle due ha almeno la frazione {@value #ONE_DIRECTION_SHARE} delle
- *       serie del busto, altrimenti <b>parte alta</b>: la trazione di Hybrx ne ha quattro su cinque, la parte alta tre su
+ *       serie del busto, altrimenti <b>parte alta</b>: la trazione di Myono ne ha quattro su cinque, la parte alta tre su
  *       sei. Un esercizio scritto a mano e letto solo come «busto» ({@link ExerciseLoad#UPPER}) non dice da che parte
  *       lavora, e conta per la parte alta.</li>
  *   <li><b>Lo scopo</b>, «principalmente sul numero di rep»: la mediana delle ripetizioni dei multiarticolari (di tutte le
@@ -139,8 +139,8 @@ public class SessionLoads {
             Pattern.CASE_INSENSITIVE);
 
     /**
-     * La forma di una scheda. Il nome è quello delle schede che scrive Hybrx ({@code plan.fixed.name.*}): una scheda di
-     * gambe dell'atleta e una di Hybrx si chiamano allo stesso modo, e una chiave sola le dice tutte e due.
+     * La forma di una scheda. Il nome è quello delle schede che scrive Myono ({@code plan.fixed.name.*}): una scheda di
+     * gambe dell'atleta e una di Myono si chiamano allo stesso modo, e una chiave sola le dice tutte e due.
      */
     public enum Shape {
         FULL, UPPER, LEGS, PUSH, PULL;

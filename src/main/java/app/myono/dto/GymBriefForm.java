@@ -17,7 +17,7 @@ import app.myono.model.GymSplit;
  * domande: due campi dello stesso modulo non hanno mai lo stesso nome.
  *
  * <p>Niente si fida di quello che arriva: una durata che non è fra le cinque torna a un'ora, un'opzione sconosciuta
- * torna a «decide Hybrx». Il solo rifiuto è quello che il modello non può aggiustare: quante volte a settimana, che non
+ * torna a «decide Myono». Il solo rifiuto è quello che il modello non può aggiustare: quante volte a settimana, che non
  * è un numero da 1 a 7. Dal 14/10 i giorni non arrivano dal modulo: li sceglie chi legge, dalle volte
  * ({@code GymBuilder.chooseDays}).
  */

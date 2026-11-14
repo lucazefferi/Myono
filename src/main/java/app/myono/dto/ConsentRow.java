@@ -7,7 +7,7 @@ import app.myono.model.PhoneRead;
 /**
  * Una riga di «Dal telefono» sulla pagina «I tuoi consensi» (23/10): la lettura, il suo stato e da quando.
  *
- * @param since la data del consenso per una lettura accesa (null per il GPS, che un consenso di Hybrx non ce l'ha), quella
+ * @param since la data del consenso per una lettura accesa (null per il GPS, che un consenso di Myono non ce l'ha), quella
  *              dello spegnimento per una spenta, null per le altre
  */
 public record ConsentRow(PhoneRead read, State state, Instant since) {

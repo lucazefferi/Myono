@@ -174,7 +174,7 @@ class ALighterExerciseForTodayTest {
     /**
      * Le gambe pesanti hanno solo gli esercizi che l'avviso di oggi dice pesanti; un esercizio cambiato dall'atleta con
      * «Sostituisci per oggi» sta nella sua sezione (Luca, 12/10: «Pec fly al posto di Chest» sotto «Tolti o alleggeriti
-     * per oggi» sembrava un alleggerimento di Hybrx, e con le gambe non c'entrava niente).
+     * per oggi» sembrava un alleggerimento di Myono, e con le gambe non c'entrava niente).
      */
     @Test
     @DisplayName("il riquadro: le gambe pesanti dall'avviso, i cambi dell'atleta a parte")

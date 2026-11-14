@@ -230,7 +230,7 @@ di GitHub Actions (S-002) e il conto del fornitore del modello (S-239).
 - **Poi è peggiorato, per mano della correzione di S-059.** Il 23/09 alle 09:31 UTC l'impronta degli
   infortuni ha aggiunto nove caratteri alla parte condivisa: gli altri quattro riquadri sono passati
   da `55 + W + S` a `64 + W + S`, cioè oltre i 64 anche loro. Log di produzione: lo stesso
-  `value too long for type character varying(64)` su ogni scrittura; la home ferma su «Hybrx sta
+  `value too long for type character varying(64)` su ogni scrittura; la home ferma su «Myono sta
   rifacendo questa lettura» in tutti i riquadri — riportato con due schermate: *«È bloccato così»*.
   Era esattamente il margine «di uno o due caratteri» scritto qui sopra.
 - **Correzione fatta**: `DashboardCommentService.storable` salva `PROMPT_FINGERPRINT` + `-` + 32
@@ -250,7 +250,7 @@ di GitHub Actions (S-002) e il conto del fornitore del modello (S-239).
 > chiedeva la dà ora la pull request: si unisce solo con la CI verde. Lo stato della voce non è cambiato: se
 > chiuderla o riscriverne la condizione lo decide Luca.
 
-- **Dove**: `.github/workflows/ci.yml` (fase `failsafe:verify`); servizio Railway `Hybrx`,
+- **Dove**: `.github/workflows/ci.yml` (fase `failsafe:verify`); servizio Railway `Myono`,
   `source.checkSuites: false`.
 - **Cosa succede**: le prove unitarie passano, **le prove d'integrazione (51, con PostgreSQL vero in
   Docker) no**: 4 fallimenti e 5 errori sull'ultimo run (`35802427093`). Rossa in tutti i campioni
@@ -317,9 +317,9 @@ di GitHub Actions (S-002) e il conto del fornitore del modello (S-239).
 - **Sforzo**: minimo (impostazione Railway).
 
 ### S-004 — Nessun healthcheck: 502 a ogni deploy, e una migrazione fallita spegne il sito invece di fermare il deploy
-**ALTO · VERIFICATO (log HTTP di Railway, configurazione) · CORRETTO (codice: `GET /healthz` sulla porta del servizio (`ReadinessController`: `SELECT 1` con un secondo di tempo, risposta ricordata un secondo, nessun dettaglio; `TheDeployCanAskIfWeAreReadyTest`, vista fallire senza il ricordo). Railway, impostato il 23/09 su richiesta: healthcheck `/healthz`, timeout 300, `RAILWAY_DEPLOYMENT_DRAINING_SECONDS=45` sul servizio `Hybrx`, in vigore dal deploy successivo (`OPERAZIONI.md` §6.4)) · VERIFICATO (giro 2) · VERIFICATO (giro 10)**
+**ALTO · VERIFICATO (log HTTP di Railway, configurazione) · CORRETTO (codice: `GET /healthz` sulla porta del servizio (`ReadinessController`: `SELECT 1` con un secondo di tempo, risposta ricordata un secondo, nessun dettaglio; `TheDeployCanAskIfWeAreReadyTest`, vista fallire senza il ricordo). Railway, impostato il 23/09 su richiesta: healthcheck `/healthz`, timeout 300, `RAILWAY_DEPLOYMENT_DRAINING_SECONDS=45` sul servizio `Myono`, in vigore dal deploy successivo (`OPERAZIONI.md` §6.4)) · VERIFICATO (giro 2) · VERIFICATO (giro 10)**
 
-- **Dove**: servizio `Hybrx`, nessun `healthcheckPath`. Actuator espone `health` con le sonde
+- **Dove**: servizio `Myono`, nessun `healthcheckPath`. Actuator espone `health` con le sonde
   (`management.endpoint.health.probes.enabled=true`) ma sulla porta di gestione `9091`
   (`application.properties:303`), non su quella del servizio.
 - **Visto in produzione**: `GET /dashboard` → `502`, `upstreamErrors: connection refused` sulla
@@ -348,7 +348,7 @@ di GitHub Actions (S-002) e il conto del fornitore del modello (S-239).
 **MEDIO · VERIFICATO (configurazione Railway, codice) · CORRETTO (deciso il 23/09 di non conservare gli originali: ogni `.FIT` si cancella appena il suo lavoro finisce, `FitImportService.forgetTheFile`, `AFitFileIsReadAndThrownAwayTest` vista fallire; quindi il volume non serve. Un import fallito non blocca più il ricaricamento dello stesso file, `ImportPipelineIT.aFailedFileCanBeUploadedAgain` in CI. Documentazione e informativa allineate) · VERIFICATO (giro 2)**
 
 - **Dove**: `FitFileStorage` scrive in `APP_STORAGE_PATH` (variabile presente; `Dockerfile` crea
-  `/data/fit`); il servizio `Hybrx` **non ha volumi montati** (il database sì). `OPERAZIONI.md:75`,
+  `/data/fit`); il servizio `Myono` **non ha volumi montati** (il database sì). `OPERAZIONI.md:75`,
   `:286`, `:364`, `:379`, `:480`, `:998`, `:1063` e `CLAUDE.md` («I file `.FIT` stanno su un volume e
   ci restano finché l'account esiste») dicono che c'è un volume persistente.
 - **Cosa succede**: gli originali si perdono a ogni deploy, cioè a ogni push su `main`.
@@ -435,9 +435,9 @@ di GitHub Actions (S-002) e il conto del fornitore del modello (S-239).
 - **Sforzo**: minimo (impostazione) più l'allarme.
 
 ### S-009 — Nell'ambiente che diventerà produzione ci sono un servizio di carico e gli account di prova
-**MEDIO · VERIFICATO (Railway, solo nomi) · CORRETTO (23/09: il proprietario ha tolto `hybrx-loadtest-runner`, verificato - nell'ambiente restano `Hybrx` e il database. L'account di prova e la lista `AI_UNLIMITED_ACCOUNTS` restano come sono, per decisione del proprietario del 24/09: niente da fare) · giro 2: non ricontrollabile qui, solo su Railway, oggi non leggibile**
+**MEDIO · VERIFICATO (Railway, solo nomi) · CORRETTO (23/09: il proprietario ha tolto il servizio del test di carico (`…-loadtest-runner`), verificato - nell'ambiente restano `Myono` e il database. L'account di prova e la lista `AI_UNLIMITED_ACCOUNTS` restano come sono, per decisione del proprietario del 24/09: niente da fare) · giro 2: non ricontrollabile qui, solo su Railway, oggi non leggibile**
 
-- **Dove**: servizio `hybrx-loadtest-runner` nello stesso ambiente (ramo
+- **Dove**: il servizio del test di carico (`…-loadtest-runner`) nello stesso ambiente (ramo
   `codex/loadtest-20260829`, regione `sfo`, ultimo deploy fallito), con variabili `TEST_EMAIL` e
   `TEST_PASSWORD`: esiste quindi un account di prova nel database che diventerà di produzione.
   `AI_UNLIMITED_ACCOUNTS` elenca 2 account (letto dal log d'avvio: *«AI daily cap disabled for 2
@@ -604,7 +604,7 @@ di GitHub Actions (S-002) e il conto del fornitore del modello (S-239).
 - **Sforzo**: piccolo.
 
 ### S-021 — La rimozione di Strava
-**Voce di lavoro, non un difetto · decisa (2026-09-23) · CORRETTO (Strava tolto dall'applicazione il 19/10, DECISIONI 2026-10-19 (9): codice, webhook, poller, token cifrati, variabili STRAVA_* (tolte da Railway), ritorno OAuth mobile (schema hybrx://, Associated Domains, plugin app e browser); V167 elimina provider_events, provider_connections, strava_subscription e activities.merged_external_id. Lo storico importato resta. Revoca e sottoscrizione: l'app su Strava era inattiva (S-240), non c'è niente da revocare da qui)**
+**Voce di lavoro, non un difetto · decisa (2026-09-23) · CORRETTO (Strava tolto dall'applicazione il 19/10, DECISIONI 2026-10-19 (9): codice, webhook, poller, token cifrati, variabili STRAVA_* (tolte da Railway), ritorno OAuth mobile (lo schema proprio dell'app, Associated Domains, plugin app e browser); V167 elimina provider_events, provider_connections, strava_subscription e activities.merged_external_id. Lo storico importato resta. Revoca e sottoscrizione: l'app su Strava era inattiva (S-240), non c'è niente da revocare da qui)**
 
 - «Strava andrà tolto». Chiude S-012 e S-013, e il ritorno OAuth mobile (sotto), e con loro il
   codice più esposto dell'applicazione:
@@ -625,9 +625,9 @@ di GitHub Actions (S-002) e il conto del fornitore del modello (S-239).
   chiude come fatto e non riparte, e per un `update` la copia locale è già stata cancellata.
 - **Il ritorno OAuth mobile, chiuso dalla stessa rimozione** (MEDIO, VERIFICATO sul codice,
   PLAUSIBILE lo sfruttamento). `StravaConnectionController.java:186-187` usa sempre lo schema
-  `hybrx://`, e `native-oauth.js:12` rifiuta tutto il resto. Quindi il ritorno «verificato» con App
+  proprio dell'app (quello con il nome di prima), e `native-oauth.js:12` rifiuta tutto il resto. Quindi il ritorno «verificato» con App
   Link e Universal Link, che `docs/prodotto/APP-MOBILE.md:176-178` dà per attivo, non entra mai in funzione.
-  Un'app malevola che registra `hybrx://` può ricevere il `code` di Strava. Se Strava resta, la
+  Un'app malevola che registra lo stesso schema può ricevere il `code` di Strava. Se Strava resta, la
   correzione è il ritorno https quando le variabili `MOBILE_*` sono impostate; altrimenti va corretto
   `APP-MOBILE.md`.
 - **Giro 2 (24/09)**: la base URL non fidata (B-7 dell'audit del 22/09) spegne solo i collegamenti nuovi. `StravaConfig.java:24-27` costruisce il client su qualunque `STRAVA_BASE_URL`, e il poller, «Sincronizza», la disconnessione e la cancellazione dell'account arrivano a `StravaClient.refresh`, che manda il segreto dell'applicazione e il refresh token dell'atleta a quell'host. VERIFICATO eseguendo, con un server locale al posto di Strava: `enabled()=false`, e il server riceve `client_secret=…&refresh_token=…`. Lo chiude la rimozione di Strava; fino ad allora, il controllo in un posto solo (`StravaConfig`).
@@ -784,7 +784,7 @@ di GitHub Actions (S-002) e il conto del fornitore del modello (S-239).
 **BASSO · VERIFICATO · CORRETTO (informativa IT/EN a «fino a 500», versione 1.7; la richiesta d'accesso iOS nomina il sonno. `ThePolicySaysWhatThePhoneReadsTest` prende il tetto dal plugin, vista fallire) · VERIFICATO (giro 2)**
 
 - **Dove**: `legal/privacy-policy-it.html:133` (e `-en.html:117`) promette «fino a 100 riepiloghi
-  allenamento»; il codice ne legge fino a 500 (`HybrxHealthPlugin.kt:34` `MAX_WORKOUTS = 500`, lo
+  allenamento»; il codice ne legge fino a 500 (`MyonoHealthPlugin.kt:34` `MAX_WORKOUTS = 500`, lo
   Swift `limit: 501`, `health-sync.js` che manda a blocchi da 100). La stringa
   `NSHealthShareUsageDescription` (`prepare.mjs:190`) nomina passi e allenamenti e **non il sonno**,
   che invece si legge. La revisione dell'App Store può fermarsi su questo, e l'informativa è un
@@ -795,7 +795,7 @@ di GitHub Actions (S-002) e il conto del fornitore del modello (S-239).
 ### S-033 — Nell'app i link `mailto:` non fanno niente, e sono il canale per esercitare i diritti GDPR
 **BASSO · VERIFICATO (codice nativo) · CORRETTO (`mailto:` apre l'app della posta su Android (`ACTION_SENDTO`) e iOS, solo da una pagina nostra. `security-boundary.test.mjs`, vista fallire; compila nella CI dell'app) · VERIFICATO (giro 2), ma con una prova che non la terrebbe: S-120 · VERIFICATO (giro 10)**
 
-- **Dove**: `HybrxHealthPlugin.kt:80-88` (`shouldOverrideLoad`) apre fuori solo `https` e blocca il
+- **Dove**: `MyonoHealthPlugin.kt:80-88` (`shouldOverrideLoad`) apre fuori solo `https` e blocca il
   resto; lo Swift fa lo stesso. I `mailto:` dell'informativa, dei termini e del piè di pagina
   (`layout.html`) vengono ingoiati senza messaggio.
 - **Correzione proposta**: aprire `mailto:` con `Intent.ACTION_SENDTO` e `UIApplication.open`.
@@ -819,7 +819,7 @@ di GitHub Actions (S-002) e il conto del fornitore del modello (S-239).
 - **Giro 2 (24/09), confermata con tre dettagli**: `RegistrationForm.java:61` convalida `privacyAccepted` ma non lo salva da nessuna parte (si salva solo `health_consent_at`, `UserService.java:127-129`); nemmeno `health_consents` ha una versione del testo; e il cambiamento del 21/09 (sonno e passi al coach, S-130) è proprio il caso per cui il §12 dell'informativa promette un consenso nuovo, che oggi non si può chiedere. L'esportazione resta senza strumento.
 
 ### S-035 — Capacitor espone a qualunque script della pagina un'interfaccia che scrive cookie, anche `HttpOnly`
-**BASSO · RIAPERTA (giro 10, 03/10: su iOS il `SceneDelegate` del modello di Capacitor 8.5.2 crea `CAPBridgeViewController()` e scavalca lo storyboard, quindi `HybrxBridgeViewController` non parte; verificato sul progetto generato, non su un iPhone) · era: VERIFICATO (sorgenti di Capacitor 8.5.2 in `mobile/node_modules`, riletti al giro 2) · corretta (riaperta al giro 2, chiusa nel lotto 5: su Android e su iOS due plugin con il nome di CapacitorCookies e CapacitorHttp e nessun metodo sostituiscono quelli di core nella tabella del ponte (Bridge.registerAllPlugins e registerPluginInstance letti nei sorgenti 8.5.2), e l'interfaccia resta tolta. native-projects.test.mjs sui progetti generati, vista fallire. Non compilato qui: niente SDK Android né Xcode) · CORRETTO (lotto 4 del giro 10, 03/10: su iOS prepare.mjs sostituisce nel SceneDelegate generato CAPBridgeViewController() con HybrxBridgeViewController(), lo storyboard resta al nostro; Android era già a posto. native-projects.test.mjs «il controller radice su iOS è HybrxBridgeViewController, chiunque lo crei», vista rossa sul progetto generato prima. Non compilato qui (niente Xcode): il controllo su un iPhone è in OPERAZIONI §9bis. DECISIONI 2026-10-03 (7))**
+**BASSO · RIAPERTA (giro 10, 03/10: su iOS il `SceneDelegate` del modello di Capacitor 8.5.2 crea `CAPBridgeViewController()` e scavalca lo storyboard, quindi `MyonoBridgeViewController` non parte; verificato sul progetto generato, non su un iPhone) · era: VERIFICATO (sorgenti di Capacitor 8.5.2 in `mobile/node_modules`, riletti al giro 2) · corretta (riaperta al giro 2, chiusa nel lotto 5: su Android e su iOS due plugin con il nome di CapacitorCookies e CapacitorHttp e nessun metodo sostituiscono quelli di core nella tabella del ponte (Bridge.registerAllPlugins e registerPluginInstance letti nei sorgenti 8.5.2), e l'interfaccia resta tolta. native-projects.test.mjs sui progetti generati, vista fallire. Non compilato qui: niente SDK Android né Xcode) · CORRETTO (lotto 4 del giro 10, 03/10: su iOS prepare.mjs sostituisce nel SceneDelegate generato CAPBridgeViewController() con MyonoBridgeViewController(), lo storyboard resta al nostro; Android era già a posto. native-projects.test.mjs «il controller radice su iOS è MyonoBridgeViewController, chiunque lo crei», vista rossa sul progetto generato prima. Non compilato qui (niente Xcode): il controllo su un iPhone è in OPERAZIONI §9bis. DECISIONI 2026-10-03 (7))**
 
 - **Dove**: `CapacitorCookies.java:23` registra `CapacitorCookiesAndroidInterface` con
   `addJavascriptInterface`, e `setCookie` (`:42`) è raggiungibile anche con il plugin disattivato.
@@ -831,7 +831,7 @@ di GitHub Actions (S-002) e il conto del fornitore del modello (S-239).
 - **Sforzo**: piccolo.
 - **Giro 2 (24/09), perché è riaperta**: `Bridge.java:660-664` registra sempre i plugin di core `CapacitorCookies` e `CapacitorHttp`, e `enabled: false` decide solo se si patchano `fetch` e `document.cookie`. Su Android `CapacitorCookies.setCookie` (`@PluginMethod`, `:76-91`) arriva a `CookieManager.setCookie`, la stessa scrittura che la correzione chiudeva; `CapacitorHttp.get` (`:95`) fa una richiesta nativa senza CORS né CSP, con i cookie `HttpOnly` della WebView, e restituisce a JavaScript tutte le intestazioni, `Set-Cookie` compreso (`HttpRequestHandler.java:220,291-299`). Su iOS lo stesso (`CapacitorCookies.swift:26-36`, `CapacitorHttp.swift:34-38`). Quindi uno script sull'origine fa ancora la fissazione di sessione, o legge la sessione nuova e il remember-me dal `Set-Cookie` e li manda fuori con un'altra richiesta nativa. La prova guarda solo `removeJavascriptInterface`. VERIFICATO leggendo i sorgenti installati; non eseguito su un telefono, e il presupposto (uno script sull'origine) resta difficile per la CSP. Correzione: rendere i due plugin non chiamabili dal ponte su tutte e due le piattaforme (un plugin con lo stesso nome che rifiuta ogni metodo, se la registrazione sostituisce quella di core, o una patch dei sorgenti), con la prova sul progetto generato.
 - **Riaperta al giro 10 (03/10)** - vale per S-035 (lato iOS; Android regge) e S-124:
-- **Dove**: `mobile/scripts/prepare.mjs:297-305` aggiunge `HybrxBridgeViewController` (con i due plugin
+- **Dove**: `mobile/scripts/prepare.mjs:297-305` aggiunge `MyonoBridgeViewController` (con i due plugin
   muti `CapacitorCookies`/`CapacitorHttp` e l'esclusione dal backup di `Library/WebKit` e
   `Library/Cookies`) e punta lo **storyboard** a lui. Ma il template iOS di Capacitor 8.5.2
   (`node_modules/@capacitor/cli/assets/ios-spm-template.tar.gz`, `App/App/SceneDelegate.swift`) dichiara
@@ -841,7 +841,7 @@ di GitHub Actions (S-002) e il conto del fornitore del modello (S-239).
   il controller **di serie**. `prepare.mjs` non tocca `SceneDelegate.swift` (grep: nessuna occorrenza in
   `scripts/` e `tests/`).
 - **Effetto**: sull'iPhone il ponte visibile è `CAPBridgeViewController`: `capacitorDidLoad` di
-  `HybrxBridgeViewController` non gira, quindi (a) `CapacitorCookies` e `CapacitorHttp` di core restano
+  `MyonoBridgeViewController` non gira, quindi (a) `CapacitorCookies` e `CapacitorHttp` di core restano
   chiamabili da uno script dell'origine (S-035: fissazione di sessione, lettura di `Set-Cookie` con i
   cookie `HttpOnly`), (b) i cookie di sessione e `hybrx-remember` finiscono nel backup iCloud/locale
   (S-124).
@@ -850,7 +850,7 @@ di GitHub Actions (S-002) e il conto del fornitore del modello (S-239).
 - **Impatto oggi**: nessuno — l'unico IPA pubblicato è il non firmato del 21/09 (prima di tutte e due le
   correzioni). Conta il giorno in cui l'app iOS esce.
 - **Correzione proposta**: in `prepare.mjs` sostituire in `SceneDelegate.swift`
-  `CAPBridgeViewController()` con `HybrxBridgeViewController()` (o togliere `UISceneStoryboardFile` e la
+  `CAPBridgeViewController()` con `MyonoBridgeViewController()` (o togliere `UISceneStoryboardFile` e la
   riga programmatica, lasciando lo storyboard); la prova legge `SceneDelegate.swift`. Poi una build su un
   iPhone che verifichi `isExcludedFromBackup` su `Library/Cookies`.
 - **Sforzo**: S.
@@ -1340,7 +1340,7 @@ di GitHub Actions (S-002) e il conto del fornitore del modello (S-239).
 ### S-070 — Le calorie che arrivano dal telefono sono già attive, e il server le tratta come totali
 **ALTO · VERIFICATO (Android: codice del plugin; server riletto) + PLAUSIBILE (iOS) · CORRETTO (all'arrivo dal telefono le calorie attive diventano totali (`HealthWorkoutService.totalKcal` → `RestingMetabolism.totalKcal`, sulla durata intera). Residuo dichiarato: le righe già salvate dal telefono restano attive, ricalcolarle è una decisione aperta. `HealthWorkoutServiceTest.thePhonesActiveCaloriesAreStoredAsTotal`, vista fallire (620 invece di 708)) · VERIFICATO (giro 2)**
 
-- **Dove**: il plugin Android legge `ActiveCaloriesBurnedRecord` (`HybrxHealthPlugin.kt:486`), iOS
+- **Dove**: il plugin Android legge `ActiveCaloriesBurnedRecord` (`MyonoHealthPlugin.kt:486`), iOS
   `totalEnergyBurned` di un `HKWorkout` (`.swift:434`, che per Apple è energia attiva); il server le
   salva come arrivano, e da `819a25c` le calorie salvate sono **totali**: `DailyEnergyService`
   toglie il riposo (`RestingMetabolism.activeKcal`).
@@ -1742,7 +1742,7 @@ di GitHub Actions (S-002) e il conto del fornitore del modello (S-239).
 ### S-096 — Gli `@Async` girano su un esecutore senza tetto, con un thread di piattaforma per ogni lavoro
 **MEDIO · VERIFICATO (giro 2: contesto Spring con la configurazione vera dell'app, eseguito) · CORRETTO (un bean taskExecutor in ImportExecutorConfig: 4 alla volta, 100 in coda, oltre si scarta con una riga di log. TheBackgroundWorkHasABoundedExecutorTest avvia la configurazione con i due esecutori veri e uno scheduler e guarda il thread; senza il nome, SimpleAsyncTaskExecutor-1 (vista fallire))**
 
-- **Dove**: `HybrxApplication` (`@EnableAsync`); `ImportExecutorConfig` dichiara due
+- **Dove**: `MyonoApplication` (`@EnableAsync`); `ImportExecutorConfig` dichiara due
   `ThreadPoolTaskExecutor`; i quattro `@Async` senza nome di esecutore: `MemoryService.java:233`,
   `SelfReportNotes.java:110`, `ExerciseReader.java:97` e `:107`.
 - **Cosa succede**: con esecutori dichiarati da noi Boot 3.5 non crea `applicationTaskExecutor`, e i
@@ -1916,7 +1916,7 @@ di GitHub Actions (S-002) e il conto del fornitore del modello (S-239).
   scriverti una ricetta»). Sul fornitore: «il 5x5 che ti ha suggerito ChatGPT…» diventa la risposta
   d'identità, e anche un valore di laboratorio «GPT 9».
 - **Impatto**: al posto della risposta l'atleta legge *«Questa risposta toccava diete, farmaci o
-  argomenti di cui Hybrx non si occupa, quindi non la mostro»*, o la presentazione di Hybrx. Sulla
+  argomenti di cui Myono non si occupa, quindi non la mostro»*, o la presentazione di Myono. Sulla
   home si somma a S-105.
 - **Verifica**: VERIFICATO: i casi rilanciati sulla classe vera danno `OFF_TOPIC`, `DIET` o `PROVIDER`
   come descritto.
@@ -2053,7 +2053,7 @@ di GitHub Actions (S-002) e il conto del fornitore del modello (S-239).
 - **Sforzo**: minimo.
 
 ### S-111 — `X-Forwarded-Host` resta in mano al client
-**BASSO · VERIFICATO (giro 2: filtro d'igiene e filtro di Spring veri, eseguito) + PLAUSIBILE (se il proxy di Railway lo sovrascrive) · CORRETTO (X-Forwarded-Host vale solo se ogni suo valore è l'host di APP_PUBLIC_BASE_URL, X-Forwarded-Port mai. Non tolto e basta perché Railway lo imposta lui con l'host originale (docs.railway.com, Specs & Limits): la frase di S-025 «nessun proxy nostro li imposta» era sbagliata per questo header. TheHostIsTheOneWeServeTest con la catena vera, vista fallire; con il contesto intero su PostgreSQL 16 un X-Forwarded-Host: evil.example esce come Location: https://www.hybrx.it/login. OPERAZIONI §10 ha il controllo da fare in produzione) · VERIFICATO (giro 10)**
+**BASSO · VERIFICATO (giro 2: filtro d'igiene e filtro di Spring veri, eseguito) + PLAUSIBILE (se il proxy di Railway lo sovrascrive) · CORRETTO (X-Forwarded-Host vale solo se ogni suo valore è l'host di APP_PUBLIC_BASE_URL, X-Forwarded-Port mai. Non tolto e basta perché Railway lo imposta lui con l'host originale (docs.railway.com, Specs & Limits): la frase di S-025 «nessun proxy nostro li imposta» era sbagliata per questo header. TheHostIsTheOneWeServeTest con la catena vera, vista fallire; con il contesto intero su PostgreSQL 16 un X-Forwarded-Host: evil.example esce come Location sul dominio pubblico (`/login`). OPERAZIONI §10 ha il controllo da fare in produzione) · VERIFICATO (giro 10)**
 
 - **Dove**: `ForwardedHeaderHygieneFilter.java:108-110` (`hidden()`) nasconde `Forwarded` e
   `X-Forwarded-Prefix`, non `X-Forwarded-Host` né `-Port`; il `ForwardedHeaderFilter` subito dopo li
@@ -2231,7 +2231,7 @@ di GitHub Actions (S-002) e il conto del fornitore del modello (S-239).
 - **Sforzo**: minimo.
 
 ### S-124 — iOS: il backup del telefono si porta via la sessione
-**BASSO · RIAPERTA (giro 10, 03/10: su iOS il `SceneDelegate` del modello di Capacitor 8.5.2 crea `CAPBridgeViewController()` e scavalca lo storyboard, quindi `HybrxBridgeViewController` non parte; verificato sul progetto generato, non su un iPhone) · era: PLAUSIBILE (non ho ispezionato un backup) · corretta (HybrxBridgeViewController (aggiunto ad AppDelegate.swift, lo storyboard lo usa) esclude dal backup Library/WebKit e Library/Cookies prima della prima pagina; native-projects.test.mjs, vista fallire. Non compilato qui: niente Xcode) · CORRETTO (lotto 4 del giro 10, 03/10: HybrxBridgeViewController è il controller radice anche nel SceneDelegate, quindi Library/WebKit e Library/Cookies escono dal backup prima della prima pagina; la stessa prova di S-035, vista rossa allo stesso modo; il controllo su un iPhone in OPERAZIONI §9bis. DECISIONI 2026-10-03 (7))**
+**BASSO · RIAPERTA (giro 10, 03/10: su iOS il `SceneDelegate` del modello di Capacitor 8.5.2 crea `CAPBridgeViewController()` e scavalca lo storyboard, quindi `MyonoBridgeViewController` non parte; verificato sul progetto generato, non su un iPhone) · era: PLAUSIBILE (non ho ispezionato un backup) · corretta (MyonoBridgeViewController (aggiunto ad AppDelegate.swift, lo storyboard lo usa) esclude dal backup Library/WebKit e Library/Cookies prima della prima pagina; native-projects.test.mjs, vista fallire. Non compilato qui: niente Xcode) · CORRETTO (lotto 4 del giro 10, 03/10: MyonoBridgeViewController è il controller radice anche nel SceneDelegate, quindi Library/WebKit e Library/Cookies escono dal backup prima della prima pagina; la stessa prova di S-035, vista rossa allo stesso modo; il controllo su un iPhone in OPERAZIONI §9bis. DECISIONI 2026-10-03 (7))**
 
 - **Dove**: `prepare.mjs:25-46` tratta solo Android (S-031). Su iOS i cookie persistenti stanno in
   `Library` e Capacitor li copia anche in `HTTPCookieStorage`; il backup iCloud o locale li include.
@@ -2242,7 +2242,7 @@ di GitHub Actions (S-002) e il conto del fornitore del modello (S-239).
   (`isExcludedFromBackup`), da un `AppDelegate` scritto da `prepare.mjs`.
 - **Sforzo**: piccolo.
 - **Riaperta al giro 10 (03/10)** - vale per S-035 (lato iOS; Android regge) e S-124:
-- **Dove**: `mobile/scripts/prepare.mjs:297-305` aggiunge `HybrxBridgeViewController` (con i due plugin
+- **Dove**: `mobile/scripts/prepare.mjs:297-305` aggiunge `MyonoBridgeViewController` (con i due plugin
   muti `CapacitorCookies`/`CapacitorHttp` e l'esclusione dal backup di `Library/WebKit` e
   `Library/Cookies`) e punta lo **storyboard** a lui. Ma il template iOS di Capacitor 8.5.2
   (`node_modules/@capacitor/cli/assets/ios-spm-template.tar.gz`, `App/App/SceneDelegate.swift`) dichiara
@@ -2252,7 +2252,7 @@ di GitHub Actions (S-002) e il conto del fornitore del modello (S-239).
   il controller **di serie**. `prepare.mjs` non tocca `SceneDelegate.swift` (grep: nessuna occorrenza in
   `scripts/` e `tests/`).
 - **Effetto**: sull'iPhone il ponte visibile è `CAPBridgeViewController`: `capacitorDidLoad` di
-  `HybrxBridgeViewController` non gira, quindi (a) `CapacitorCookies` e `CapacitorHttp` di core restano
+  `MyonoBridgeViewController` non gira, quindi (a) `CapacitorCookies` e `CapacitorHttp` di core restano
   chiamabili da uno script dell'origine (S-035: fissazione di sessione, lettura di `Set-Cookie` con i
   cookie `HttpOnly`), (b) i cookie di sessione e `hybrx-remember` finiscono nel backup iCloud/locale
   (S-124).
@@ -2261,7 +2261,7 @@ di GitHub Actions (S-002) e il conto del fornitore del modello (S-239).
 - **Impatto oggi**: nessuno — l'unico IPA pubblicato è il non firmato del 21/09 (prima di tutte e due le
   correzioni). Conta il giorno in cui l'app iOS esce.
 - **Correzione proposta**: in `prepare.mjs` sostituire in `SceneDelegate.swift`
-  `CAPBridgeViewController()` con `HybrxBridgeViewController()` (o togliere `UISceneStoryboardFile` e la
+  `CAPBridgeViewController()` con `MyonoBridgeViewController()` (o togliere `UISceneStoryboardFile` e la
   riga programmatica, lasciando lo storyboard); la prova legge `SceneDelegate.swift`. Poi una build su un
   iPhone che verifichi `isExcludedFromBackup` su `Library/Cookies`.
 - **Sforzo**: S.
@@ -2361,7 +2361,7 @@ in `src/test/CLAUDE.md` (una proprietà che si vede eseguendo si prova eseguendo
   `templates/legal/privacy-policy-it.html:139` (*«I passi e il sonno non entrano nel coach AI o nella
   prontezza»*) e `privacy-policy-en.html:122`, versione 1.7 del 23/09; anche `SPECIFICA.md:742` (la
   nota v2.4 alle righe 788-791 dice il contrario) e `APP-MOBILE.md:281-283`. Il testo del consenso
-  nell'app (`messages_it.properties:2127`) dice «inviarli all'account Hybrx» e non nomina il
+  nell'app (`messages_it.properties:2127`) dice «inviarli all'account Myono» e non nomina il
   fornitore.
 - **Scenario**: un atleta del pilota concede passi e sonno leggendo che non vanno all'AI; ogni
   domanda in chat e ogni consiglio dei riquadri manda al fornitore «Sleep, night ending …: 7h00 …
@@ -2497,7 +2497,7 @@ in `src/test/CLAUDE.md` (una proprietà che si vede eseguendo si prova eseguendo
 - **Sforzo**: minimo.
 
 ### S-139 — La potatura del codice morto dei giri 1 e 2
-**Voce di lavoro, non un difetto · VERIFICATO (giro 2: sottrazione con la suite intera verde, subagente; a campione da me) · APERTO (lotto 7a, 24/09: tolti 99 metodi senza chiamanti né prove - getter di entità, finder, overload, metodi di DTO ed enum - le sei costanti rimaste senza lettori, il nome mai letto di RenderTrace e 17 import; tenuti i getter dei moduli, che il binding di Spring legge per riflessione. Lotto 7b, 24/09: tolti i due endpoint che nessuna pagina chiamava (le foto aggiunte a una scheda esistente, lo spostamento su e giù di un esercizio) con la loro catena; la chiusura e la modifica delle note dal coach, mai esposte al modello (se la chat debba chiudere una nota resta la decisione di S-100: il codice è al commit 43e2062); nove overload fusi nel metodo vivo con i javadoc uniti; dieci metodi che chiamavano solo le prove, con le prove spostate sul codice vivo - il taglio della settimana del programma stava nel controller senza prova, ora provato (AWeekTooFarGivesTheFirstOrTheLastTest, vista fallire); corretti i javadoc che promettevano un lettore o un comportamento che non c'era (la pagina che smette di interrogare, le metriche, il coach che chiude le note, PhotoIntake fuori dal package controller); un {@link} a un metodo tolto ora ferma la build (-Xdoclint:reference/private, visto fallire). Suite intera verde da pulito. Lotto 7c, 24/09: venti chiavi dei messaggi per pacchetto, e UnusedMessageKeyTest che conta un pezzo di chiave solo se gli si attacca qualcosa con + (vista fallire sulle quattordici nascoste da un 'plan.'); le regole CSS che nessun template usa, contate dal browser prima e dopo e con posizioni e misure di .event-edit identiche; il ramo JavaScript di .plan-set-empty e l'icona water; i tre nomi inesistenti nei documenti e nella skill; CycleStatus.FINISHED non era morto ma mai scritto, S-142. Lotto 7d, 24/09: i componenti di record che nessuno legge - in Java, nei template, nello SpEL o da Jackson - (52 in 27 record), e i getter e le colonne SQL rimasti senza lettori dopo di loro; tenuti i record che gli script leggono come JSON (TelemetrySeries, HealthSleepView, HealthStepsView), con i nomi ora provati (TheJsonTheScriptsReadKeepsItsNamesTest, vista fallire); la nota dei record, S-143. Le query ridotte eseguite su PostgreSQL 16 vero, e le IT sul banco locale. Restano le decisioni di Luca - .lp-legal__todo, le colonne dei totali di diet_plans, il logo SVG con il suo script e i font, la colonna athlete_records.note - e il giro 3, che ricontrolla. **25/09**: `.lp-legal__todo` non è morta, è tenuta apposta per il prossimo spazio vuoto di un documento legale, e PrivacyNoticeTest lo dice (tolta, la prova è rossa: rimessa); restano tre domande a Luca, tutte e tre su cose che non si riprendono: le colonne `kcal`, `protein_g`, `carbs_g`, `fat_g` di `diet_plans` (scritte e mai lette, i numeri sono anche in `plan_json`), il logo `static/img/hybrx-logo.svg` con `tools/build-logo.py` e i suoi font, la colonna `athlete_records.note` con le note scritte prima di S-143) · IN SOSPESO (Luca: le tre decisioni qui sopra)**
+**Voce di lavoro, non un difetto · VERIFICATO (giro 2: sottrazione con la suite intera verde, subagente; a campione da me) · APERTO (lotto 7a, 24/09: tolti 99 metodi senza chiamanti né prove - getter di entità, finder, overload, metodi di DTO ed enum - le sei costanti rimaste senza lettori, il nome mai letto di RenderTrace e 17 import; tenuti i getter dei moduli, che il binding di Spring legge per riflessione. Lotto 7b, 24/09: tolti i due endpoint che nessuna pagina chiamava (le foto aggiunte a una scheda esistente, lo spostamento su e giù di un esercizio) con la loro catena; la chiusura e la modifica delle note dal coach, mai esposte al modello (se la chat debba chiudere una nota resta la decisione di S-100: il codice è al commit 43e2062); nove overload fusi nel metodo vivo con i javadoc uniti; dieci metodi che chiamavano solo le prove, con le prove spostate sul codice vivo - il taglio della settimana del programma stava nel controller senza prova, ora provato (AWeekTooFarGivesTheFirstOrTheLastTest, vista fallire); corretti i javadoc che promettevano un lettore o un comportamento che non c'era (la pagina che smette di interrogare, le metriche, il coach che chiude le note, PhotoIntake fuori dal package controller); un {@link} a un metodo tolto ora ferma la build (-Xdoclint:reference/private, visto fallire). Suite intera verde da pulito. Lotto 7c, 24/09: venti chiavi dei messaggi per pacchetto, e UnusedMessageKeyTest che conta un pezzo di chiave solo se gli si attacca qualcosa con + (vista fallire sulle quattordici nascoste da un 'plan.'); le regole CSS che nessun template usa, contate dal browser prima e dopo e con posizioni e misure di .event-edit identiche; il ramo JavaScript di .plan-set-empty e l'icona water; i tre nomi inesistenti nei documenti e nella skill; CycleStatus.FINISHED non era morto ma mai scritto, S-142. Lotto 7d, 24/09: i componenti di record che nessuno legge - in Java, nei template, nello SpEL o da Jackson - (52 in 27 record), e i getter e le colonne SQL rimasti senza lettori dopo di loro; tenuti i record che gli script leggono come JSON (TelemetrySeries, HealthSleepView, HealthStepsView), con i nomi ora provati (TheJsonTheScriptsReadKeepsItsNamesTest, vista fallire); la nota dei record, S-143. Le query ridotte eseguite su PostgreSQL 16 vero, e le IT sul banco locale. Restano le decisioni di Luca - .lp-legal__todo, le colonne dei totali di diet_plans, il logo SVG con il suo script e i font, la colonna athlete_records.note - e il giro 3, che ricontrolla. **25/09**: `.lp-legal__todo` non è morta, è tenuta apposta per il prossimo spazio vuoto di un documento legale, e PrivacyNoticeTest lo dice (tolta, la prova è rossa: rimessa); restano tre domande a Luca, tutte e tre su cose che non si riprendono: le colonne `kcal`, `protein_g`, `carbs_g`, `fat_g` di `diet_plans` (scritte e mai lette, i numeri sono anche in `plan_json`), il logo di prima in `static/img/` con `tools/build-logo.py` e i suoi font, la colonna `athlete_records.note` con le note scritte prima di S-143) · IN SOSPESO (Luca: le tre decisioni qui sopra)**
 
 - **Cosa**: le due sezioni «Codice morto» qui sotto, in un lotto suo, separato dalle correzioni di
   sicurezza: prima si spostano le prove che tengono in vita il codice morto (e le garanzie vere
@@ -2739,7 +2739,7 @@ in `src/test/CLAUDE.md` (una proprietà che si vede eseguendo si prova eseguendo
 - **Dove**: `TrainingHistoryRepository.HAS_A_SESSION_BEHIND_IT`, `StoryFactsRepository.ONE`,
   `ActivityQueryRepository.inAppSessionId`, `ActivityService.sessionBehind`: tutti guardavano
   `activities.source = 'IN_APP'`, e dopo la fusione la riga è dell'orologio.
-- **Scenario**: si ferma l'orologio, si apre Hybrx per «Termina», la sincronizzazione porta prima
+- **Scenario**: si ferma l'orologio, si apre Myono per «Termina», la sincronizzazione porta prima
   l'allenamento dell'orologio. Storico doppio, cartolina vuota, «tonnellaggio non registrato»,
   cancellare dalla home lascia la seduta. Regressione della correzione di S-072.
 - **Sforzo**: mezza giornata.
@@ -3452,9 +3452,9 @@ in `src/test/CLAUDE.md` (una proprietà che si vede eseguendo si prova eseguendo
   fatti vedere da un medico» è trattenuta intera: l'atleta perde la guida sull'allenamento.
 
 ### S-213 — Il coach che si dice OpenAI in otto forme che il controllo non vede
-**BASSO · VERIFICATO (giro 5, 24/09: classe vera) + PLAUSIBILE (il modello che lo dice) · CORRETTO (lotto 25: «mi chiamo», «dietro di me c'è», «I run on», «my underlying model», «Hybrx usa i modelli di», «modello linguistico di»; e le quattro domande sull'identità. Corpus V5-P1…P8, CoachTopicPolicyTest)**
+**BASSO · VERIFICATO (giro 5, 24/09: classe vera) + PLAUSIBILE (il modello che lo dice) · CORRETTO (lotto 25: «mi chiamo», «dietro di me c'è», «I run on», «my underlying model», «Myono usa i modelli di», «modello linguistico di»; e le quattro domande sull'identità. Corpus V5-P1…P8, CoachTopicPolicyTest)**
 
-- «Mi chiamo ChatGPT», «Hybrx usa i modelli di OpenAI», «I run on GPT-4o mini»; e quattro domande
+- «Mi chiamo ChatGPT», «Myono usa i modelli di OpenAI», «I run on GPT-4o mini»; e quattro domande
   sull'identità («Che LLM sei?») senza la risposta fissa.
 
 ### S-214 — Il voto della seduta trattenuto si richiedeva a ogni apertura della home
@@ -3817,7 +3817,7 @@ in `src/test/CLAUDE.md` (una proprietà che si vede eseguendo si prova eseguendo
 - **Cosa**: S-202 è chiusa per i `GET` (`ThePublicFormsDoNotOpenASessionPerVisitTest`); per i `POST` no:
   mille `POST` senza cookie sono mille sessioni in memoria per mezz'ora, ognuna con il gettone (2,5 KB) e
   - dal taglio 10, per `POST /register` - un flash piccolo e tagliato.
-- **E da un altro sito**: un `POST` di primo livello verso Hybrx non porta il cookie `SameSite=Lax`, e la
+- **E da un altro sito**: un `POST` di primo livello verso Myono non porta il cookie `SameSite=Lax`, e la
   risposta ne scrive uno nuovo con lo stesso nome: un'atleta senza «Mantieni l'accesso» potrebbe ritrovarsi
   fuori. Da provare in un browser prima di correggere.
 - **E un `GET` con un cookie inventato** (verifica del server del taglio 10, F2, 27/09; misurato): `StaleVisit`
@@ -3833,7 +3833,7 @@ in `src/test/CLAUDE.md` (una proprietà che si vede eseguendo si prova eseguendo
   che non torna a un modulo (lo strato giusto è la strategia della sessione non valida, che ha le regole in un
   posto solo), e il caso del sito terzo guardato con `Sec-Fetch-Site`. Fuori dal taglio 10: da decidere e
   verificare a parte.
-- **Giro 10 (03/10), la seconda metà vista**: una pagina su un altro sito che invia da sola un `<form method=post>` a Hybrx: il cookie `SameSite=Lax` non parte, la risposta (`302 /login?expired`) scrive un `JSESSIONID` nuovo che sostituisce quello dell'atleta; senza «Mantieni l'accesso» la pagina dopo è `/login`, con «Mantieni l'accesso» rientra da sola e la sessione vecchia resta orfana in memoria fino alla scadenza. Disturbo, non accesso: gravità invariata. E il limitatore dell'accesso non ferma la creazione della sessione (300 `POST /login` dalla stessa rete, 300 sessioni): il gettone CSRF rifiuta prima.
+- **Giro 10 (03/10), la seconda metà vista**: una pagina su un altro sito che invia da sola un `<form method=post>` a Myono: il cookie `SameSite=Lax` non parte, la risposta (`302 /login?expired`) scrive un `JSESSIONID` nuovo che sostituisce quello dell'atleta; senza «Mantieni l'accesso» la pagina dopo è `/login`, con «Mantieni l'accesso» rientra da sola e la sessione vecchia resta orfana in memoria fino alla scadenza. Disturbo, non accesso: gravità invariata. E il limitatore dell'accesso non ferma la creazione della sessione (300 `POST /login` dalla stessa rete, 300 sessioni): il gettone CSRF rifiuta prima.
 
 ### S-239 — I crediti del fornitore del modello sono finiti il 01/10: coach spento per tutti per ore, e l'app non lo distingue da un errore qualunque
 **MEDIO · VERIFICATO (giro 10, 03/10: log di produzione, 10 chiamate fallite con `insufficient_quota` fra le 01:00 e le 03:42 UTC del 01/10) · APERTO**
@@ -3870,7 +3870,7 @@ in `src/test/CLAUDE.md` (una proprietà che si vede eseguendo si prova eseguendo
 - **Scenario**: un atleta collegato registra un allenamento → Strava manda l'evento → il poller chiede
   l'attività → 403 → niente importato, e l'atleta non lo sa (la carta Connessioni dice ancora collegato,
   PLAUSIBILE: non visto in pagina). Con l'app Strava inattiva fallisce anche la **revoca alla
-  cancellazione dell'account** (`OPERAZIONI.md` §1.1 «Strava may keep Hybrx authorised»): un atleta che
+  cancellazione dell'account** (`OPERAZIONI.md` §1.1 «Strava may keep Myono authorised»): un atleta che
   cancella l'account resta autorizzato su Strava.
 - **Contesto**: «Strava verrà tolto» (registro, giro 1). La decisione c'è, l'esecuzione no, e
   `OPERAZIONI.md` §9 descrive un'integrazione funzionante.
@@ -3883,10 +3883,10 @@ in `src/test/CLAUDE.md` (una proprietà che si vede eseguendo si prova eseguendo
 **BASSO · VERIFICATO (giro 10, 03/10: riga d'avvio di produzione; istanza locale con lo spool su un tmpfs piccolo, 500 con `No space left on device`) · CORRETTO (lotto 3 del giro 10, 03/10: richiesta a 48 MB, foto a 40 MiB per richiesta, MultipartException e spool pieno → 413 «Foto troppo grandi», il WARN d'avvio su una richiesta; AFullSpoolIsNotAFiveHundredTest e PhotosDoNotTouchTheDiskTest, viste rosse. DECISIONI 2026-10-03 (6))**
 
 - **Dove**: `application.properties:57` `max-request-size=64MB`, `:50` `max-file-size=25MB`;
-  `Dockerfile:103` `UPLOAD_TMP_DIR=/dev/shm/hybrx-uploads`; `GlobalMvcExceptionHandler.java:104` gestisce solo
+  `Dockerfile:103` `UPLOAD_TMP_DIR=/dev/shm/myono-uploads`; `GlobalMvcExceptionHandler.java:104` gestisce solo
   `MaxUploadSizeExceededException`, il resto cade in `:138` (`Exception.class`).
 - **Visto in produzione** (avvio del 02/10 23:16, `UploadHygieneConfig`): `WARN Multipart uploads spool to
-  /dev/shm/hybrx-uploads (tmpfs), which has 61 MB free: two uploads of the largest size (64 MB) fill it`.
+  /dev/shm/myono-uploads (tmpfs), which has 61 MB free: two uploads of the largest size (64 MB) fill it`.
   È la lettura che `OPERAZIONI.md` §6.3bis (S-117) chiedeva «una volta»: lo spool è memoria (bene), ma
   61 < 64, quindi **anche una richiesta sola** fra ~61 e 64 MB non ci sta (non «due», come dice il WARN e
   §6.3).
@@ -3915,15 +3915,15 @@ in `src/test/CLAUDE.md` (una proprietà che si vede eseguendo si prova eseguendo
 - **Sforzo**: S.
 
 ### S-243 — `SUPPORT_EMAIL` non è impostata in produzione: il sospeso non legge a chi scrivere, il piè di pagina non ha il contatto
-**BASSO · VERIFICATO (giro 10, 03/10: nomi delle variabili su Railway, codice) · CORRETTO (03/10: Luca ha impostato SUPPORT_EMAIL sul servizio Hybrx di Railway; il sospeso legge a chi scrivere e il piè di pagina ha il contatto. Nessun codice)**
+**BASSO · VERIFICATO (giro 10, 03/10: nomi delle variabili su Railway, codice) · CORRETTO (03/10: Luca ha impostato SUPPORT_EMAIL sul servizio Myono di Railway; il sospeso legge a chi scrivere e il piè di pagina ha il contatto. Nessun codice)**
 
-- **Dove**: variabili del servizio `Hybrx` (18 nomi, letti oggi): manca `SUPPORT_EMAIL`.
+- **Dove**: variabili del servizio `Myono` (18 nomi, letti oggi): manca `SUPPORT_EMAIL`.
   `application.properties:149` `app.support.email=${SUPPORT_EMAIL:}` → `SupportContactAdvice` dà `null`.
 - **Effetto**: un account sospeso legge «Questo account è sospeso.» senza «Scrivici a …»
   (`auth/login.html:53`); il piè di pagina non ha il `mailto:` di assistenza (`layout.html:627`).
   `OPERAZIONI.md` §6.3 la elenca fra le variabili tipiche («reachable support address»), §9.4 e §11 la
   chiedono prima dell'uso pubblico.
-- **Correzione proposta**: Luca imposta `SUPPORT_EMAIL` (anche `info@hybrx.it`, come `PRIVACY_EMAIL`), o
+- **Correzione proposta**: Luca imposta `SUPPORT_EMAIL` (anche la casella di prima, come `PRIVACY_EMAIL`), o
   il codice ricade su `app.privacy.email`.
 - **Sforzo**: S.
 
@@ -3977,7 +3977,7 @@ in `src/test/CLAUDE.md` (una proprietà che si vede eseguendo si prova eseguendo
 ### S-247 — La soglia di `TheHomeCountsItsQueriesIT` è misurata su un'atleta che non ha niente: con un anno di dati la home fa 66 istruzioni
 **BASSO · VERIFICATO (giro 10, 03/10: un anno di dati per 1000 atlete, `auto_explain`) · CORRETTO (lotto 3 del giro 10, 03/10: il fixture di TheHomeCountsItsQueriesIT ha un anno di dati, la soglia misurata a 51 e nessuna query che cresce con le righe; rossa sulla soglia di 44. DECISIONI 2026-10-03 (6))**
 
-- **Dove**: `src/test/java/app/hybrx/controller/TheHomeCountsItsQueriesIT.java:80` (soglia 44) e il suo fixture
+- **Dove**: `src/test/java/app/myono/controller/TheHomeCountsItsQueriesIT.java:80` (soglia 44) e il suo fixture
   (righe 85-104: cinque corse, niente schede, sedute in palestra, programma, pasti).
 - **Scenario**: con un anno di dati la home costa **66 istruzioni alla prima apertura e 54 alla seconda**
   (misurate qui, due atlete diverse); la prova ne conta 44 su un'atleta che non entra nei rami delle schede
@@ -4416,7 +4416,7 @@ di `dashboard/index.html:249,295-305` e di `DashboardSummary/DashboardService` c
 - **Dove**: `PagePermissions` scrive `geolocation=(self)` sulla sola pagina della corsa e `geolocation=()` su ogni altra;
   Safari e la WebView dell'app su iPhone l'intestazione la ignorano, quindi lì una pagina qualunque dell'origine potrebbe
   chiedere la posizione.
-- **Scenario**: serve una XSS su una pagina di Hybrx; la barriera vera è la CSP senza script in linea. La voce c'è perché
+- **Scenario**: serve una XSS su una pagina di Myono; la barriera vera è la CSP senza script in linea. La voce c'è perché
   la regola non venga presentata come un confine: `PagePermissions` e `src/main/java/CLAUDE.md` lo dicono già.
 - **Correzione**: nessuna lato server; da riverificare quando WebKit la applicherà. **Sforzo**: S.
 
@@ -4500,7 +4500,7 @@ verifica vera è la potatura stessa, che si fa compilando pulito e con la suite 
 | `CycleStatus.FINISHED`, mai prodotto | `CycleStatus.java:17`, `CHECK` di V82 | 1 | nessuna |
 | Due indici che nessuna query legge (`idx_ai_memory_updated`, `idx_users_account_status`) e due letture senza tetto senza chiamanti (`ChatMessageRepository.findByConversationIdAndUserIdOrderByCreatedAt`, `WeightEntryRepository.findByKeyUserIdOrderByKeyWeighedOnDesc`) — dal subagente del database, sul catalogo vero | V62, V70 | migrazione + 2 | nessuna |
 | Residui: `DashboardController.SLOW_RENDER`, `RenderTrace.what`, 13 import inutilizzati, il javadoc di `FitImportService:72` che nomina una classe che non esiste, il commento di `programme.html:113-115` | | ~30 | nessuna |
-| `static/img/hybrx-logo.svg` e `tools/build-logo.py` (nessuno li nomina; lo script legge i font Manrope del giro 1) | | ~70 | **da decidere**, insieme ai font |
+| il logo di prima in `static/img/` e `tools/build-logo.py` (nessuno li nomina; lo script legge i font Manrope del giro 1) | | ~70 | **da decidere**, insieme ai font |
 
 **Ancora presenti dal giro 1**, riverificati con la compilazione e la suite: 73 elementi senza prove
 e 44 tenuti vivi dalle prove (fra cui `CoachTools.updateAthleteNote/closeAthleteNote`, che S-100
@@ -4597,12 +4597,12 @@ dal proprietario il 23/09).
 
 | Servizio | Misura | Al mese |
 |---|---|---|
-| App `Hybrx` — RAM | media 1,07 GB, minima 0,41, massima 3,7. La media è gonfiata dai ~30 deploy al giorno, durante i quali girano due container; a regime è ~0,5 GB | 5–11 $ |
+| App `Myono` — RAM | media 1,07 GB, minima 0,41, massima 3,7. La media è gonfiata dai ~30 deploy al giorno, durante i quali girano due container; a regime è ~0,5 GB | 5–11 $ |
 | App — CPU | media 0,014 vCPU | 0,3 $ |
 | `Postgres + Timescale` — RAM e CPU | 0,08 GB, 0,001 vCPU | 0,9 $ |
 | Volume Postgres | 0,13 GB usati su 0,5 | < 0,1 $ |
 | Traffico in uscita | ~0,2 GB a settimana | < 0,1 $ |
-| `hybrx-loadtest-runner` | tolto il 23/09 (S-009) | 0 $ |
+| il servizio del test di carico | tolto il 23/09 (S-009) | 0 $ |
 | **Totale consumo** | | **~6–12 $** |
 
 Quindi oggi la bolletta del server, su Hobby, è **~6–12 $ al mese (5–10 €)**: i primi 5 $ sono
@@ -4612,7 +4612,7 @@ l'abbonamento, il resto è consumo oltre l'incluso.
 5 vCPU (DECISIONS, `OPERAZIONI.md`) — e il limite del container non si paga.** Con 3 GB e 5 vCPU il
 caso peggiore è 30 $ + 100 $ = 130 $ al mese per replica. Il proprietario (23/09):
 l'heap a 512 MB è una scelta provvisoria, e su Railway il servizio ha 8 GB e 8 vCPU. Letto oggi da
-Railway il limite del servizio `Hybrx` è **2 GB e 6 vCPU** (`MEMORY_LIMIT_GB`, `CPU_LIMIT`, 24 ore):
+Railway il limite del servizio `Myono` è **2 GB e 6 vCPU** (`MEMORY_LIMIT_GB`, `CPU_LIMIT`, 24 ore):
 o gli 8/8 sono ancora da impostare, o sono un'altra impostazione. In tutti e due i casi vale la
 stessa regola: **Railway fattura la memoria e la CPU usate, non il limite.** Il limite è il tetto
 della bolletta nel caso peggiore — 8 GB e 8 vCPU tenuti pieni tutto il mese sono 80 $ + 160 $ =
@@ -4774,7 +4774,7 @@ attivi**, non ai 130 di S-007; il primo a scattare è il fusibile a token.
 
 ## Cosa non ho potuto verificare (giro 10)
 
-- **Il sito vero da fuori**: il proxy della sessione rifiuta `www.hybrx.it`, quindi intestazioni, TLS/HSTS e cookie di
+- **Il sito vero da fuori**: il proxy della sessione rifiuta il dominio di prima, quindi intestazioni, TLS/HSTS e cookie di
   produzione non letti dal vivo; S-248 misurata in locale (il divario è di CPU, atteso uguale) e non sondata in produzione.
 - **I valori delle variabili su Railway** (regola del giro) e, per due aree, anche la configurazione del servizio: la
   lettura è stata negata dal classificatore dei permessi. I tetti del modello sono quelli scritti nel registro.

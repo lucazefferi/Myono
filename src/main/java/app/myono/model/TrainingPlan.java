@@ -54,7 +54,7 @@ public class TrainingPlan {
     private String name;
 
     /**
-     * Perché questa scheda, quando l'ha scritta Hybrx: due o tre frasi. Null su tutte le altre —
+     * Perché questa scheda, quando l'ha scritta Myono: due o tre frasi. Null su tutte le altre —
      * una scheda scritta a mano o fotografata non ha una spiegazione, e inventargliela sarebbe
      * peggio che non averla. V85.
      */
@@ -101,14 +101,14 @@ public class TrainingPlan {
     private boolean strengthTest;
 
     /**
-     * Se l'ha scritta Hybrx (08/11, V220): «Scegli la scheda» mette le schede dell'atleta e quelle di Hybrx in due gruppi
-     * (Luca: <i>«metti una separazione tra le schede create dall'utente e le schede create da Hybrx»</i>). Vero per ogni scheda
-     * nata da una bozza di Hybrx ({@code TrainingPlanService.createCoachPlans} e la creazione guidata «Me la scrive Hybrx»);
+     * Se l'ha scritta Myono (08/11, V220): «Scegli la scheda» mette le schede dell'atleta e quelle di Myono in due gruppi
+     * (Luca: <i>«metti una separazione tra le schede create dall'utente e le schede create da Myono»</i>). Vero per ogni scheda
+     * nata da una bozza di Myono ({@code TrainingPlanService.createCoachPlans} e la creazione guidata «Me la scrive Myono»);
      * falso per quelle scritte a mano, fotografate o copiate.
      */
     // La colonna tiene il nome di prima del cambio di nome (12/11), e il campo no: rinominarla vorrebbe dire tre
     // rilasci, perche' durante un deploy l'istanza di prima la legge ancora in ogni SELECT (DECISIONI 2026-11-12 (1)).
-    @Column(name = "hybrx_wrote", nullable = false)
+    @Column(name = "myono_wrote", nullable = false)
     private boolean myonoWrote;
 
     /**
@@ -166,12 +166,12 @@ public class TrainingPlan {
         return strengthTest;
     }
 
-    /** Segna la scheda come scritta da Hybrx (V220). */
+    /** Segna la scheda come scritta da Myono (V220). */
     public void markWrittenByMyono() {
         this.myonoWrote = true;
     }
 
-    /** Se l'ha scritta Hybrx. */
+    /** Se l'ha scritta Myono. */
     public boolean isMyonoWrote() {
         return myonoWrote;
     }

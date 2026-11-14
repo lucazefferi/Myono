@@ -32,7 +32,7 @@ import app.myono.security.SessionTerminator;
  *   <li><b>A form sent by another site</b> ({@code Sec-Fetch-Site: cross-site}, or an {@code Origin} that is not
  *       ours) is a 403 where it stands, with no session and no cookie (S-238, giro 10, 03/10). The athlete's
  *       {@code SameSite=Lax} cookie does not travel with it, and the {@code Set-Cookie: JSESSIONID} of the answer
- *       replaced hers: a page that posted a form to Hybrx signed out anybody without «Mantieni l'accesso».
+ *       replaced hers: a page that posted a form to Myono signed out anybody without «Mantieni l'accesso».
  *   <li><b>{@code POST /register}</b> goes back to {@code /register?scaduta}, with what was typed: the name,
  *       the address, the date and the colour. Before, it went to the <em>sign-in</em> page with «La sessione è
  *       scaduta. Inserisci di nuovo le credenziali.» - somebody with no account and no credentials, and with

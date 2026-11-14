@@ -23,7 +23,7 @@ import app.myono.dto.ActivityLap;
 /**
  * Un {@code .FIT} porta i suoi lap, e il lettore li tiene.
  *
- * <p>Luca, 25/09, con la tabella dei lap di Garmin accanto: <i>«Hybrx non mostra i lap nei dettagli
+ * <p>Luca, 25/09, con la tabella dei lap di Garmin accanto: <i>«Myono non mostra i lap nei dettagli
  * attività, aggiungere»</i>. Il file qui è scritto con l'SDK FIT, come lo scrive un orologio: due lap
  * da un chilometro con i decimi, e l'ultimo pezzetto di 7,5 metri.
  */

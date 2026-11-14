@@ -10,12 +10,12 @@ import app.myono.model.GymSplit;
 
 /**
  * Quello che l'atleta ha detto al builder delle schede prima di chiedere la proposta (04/10, Luca:
- * <i>«Hybrx prima di creare la scheda deve raccogliere più dati, che saranno utili per creare la/le
+ * <i>«Myono prima di creare la scheda deve raccogliere più dati, che saranno utili per creare la/le
  * schede; il builder deve permettere di creare o una singola scheda o più schede in base ai giorni
  * selezionati»</i>).
  *
  * @param days        i giorni della settimana in palestra, da lunedì a domenica, almeno uno: dal 14/10 li sceglie
- *                    Hybrx dalle volte a settimana ({@code GymBuilder.chooseDays})
+ *                    Myono dalle volte a settimana ({@code GymBuilder.chooseDays})
  * @param oneCard     una scheda sola da ripetere in tutti i giorni, invece di una per giorno
  * @param split       come dividere i giorni, quando le schede sono più di una
  * @param minutes     quanto dura una seduta, riscaldamento compreso

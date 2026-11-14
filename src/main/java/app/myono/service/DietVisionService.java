@@ -24,7 +24,7 @@ import app.myono.model.DietPlanSource;
  *
  * <p>The other half of "scheda alimentare", and the more important half: somebody who is paying a
  * professional already has the plan that matters, on paper or in a PDF on their phone, and what they
- * lack is having it where the application can see it. A plan Hybrx writes is a starting point; this
+ * lack is having it where the application can see it. A plan Myono writes is a starting point; this
  * one is a professional's work, and transcribing it is a smaller and more honest job than inventing
  * one.
  *

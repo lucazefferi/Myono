@@ -23,7 +23,7 @@ import org.springframework.context.i18n.LocaleContextHolder;
  * esercizio della scheda nuova lo script riscrive quante serie ha, da una frase che il template gli lascia con un
  * segnaposto. Il segnaposto era {@code __COUNT__}, e i doppi trattini bassi in Thymeleaf sono la pre-elaborazione:
  * l'attributo usciva «COUNT serie», lo script cercava {@code __COUNT__}, non lo trovava, e l'atleta leggeva «COUNT
- * serie» su ogni esercizio della proposta di Hybrx e dopo ogni serie aggiunta o tolta. Un legame fra due file si prova
+ * serie» su ogni esercizio della proposta di Myono e dopo ogni serie aggiunta o tolta. Un legame fra due file si prova
  * sui due lati: la pagina resa, e il segnaposto che lo script sostituisce.
  */
 class TheSetCountSaysTheNumberTest {

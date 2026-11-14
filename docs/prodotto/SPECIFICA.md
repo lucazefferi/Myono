@@ -237,7 +237,7 @@ informativo senza vendor lock-in.
   pagina aperta a lungo, un rilascio) torna a `/register?scaduta` con nome, email, data e
   colore - mai le password né i consensi, e solo se l'invio viene da questa origine - e
   non all'accesso.
-- **[v4.74]** La pagina dice **prima dei campi** che Hybrx è in beta chiusa e che gli
+- **[v4.74]** La pagina dice **prima dei campi** che Myono è in beta chiusa e che gli
   account si attivano a mano, con le parole che dice dopo l'invio: prima lo si leggeva
   solo dopo. Il campo della data porta qui come `max` la data più recente accettata; la
   configurazione guidata, dove la data sta in una piega, non ne porta, e i sedici anni li
@@ -685,7 +685,7 @@ informativo senza vendor lock-in.
 > gli sta sotto; sull'icona che si ingrandisce si ferma e si allarga con lei; sul «+» passa senza allargarsi, e salendo sulle
 > tessere resta sotto il «+». Alzato il dito torna sotto la pagina, o va a quella aperta (`docs/DECISIONI.md`, 2026-11-04 (21)).
 > **[v4.417] (2026-11-04)** **La barra in basso è di vetro nero**, come quella delle azioni, con il filo colorato solo sul
-> bordo basso (la campana sotto l'icona accesa, senza alone sulle icone) e il fumetto di Hybrx più tondo. **Accanto a «Beta» il
+> bordo basso (la campana sotto l'icona accesa, senza alone sulle icone) e il fumetto di Myono più tondo. **Accanto a «Beta» il
 > numero della versione del sito**, in grigio, che cresce da solo a ogni versione nuova; **la data in cima alla home è senza
 > l'ora** (`docs/DECISIONI.md`, 2026-11-04 (20)).
 > **[v4.416] (2026-11-04)** **Una seduta passata si cambia per tre giorni, poi è definitiva**: dal quarto giorno le sue
@@ -752,12 +752,12 @@ informativo senza vendor lock-in.
 > ricaricare da ogni pagina che ha la barra (prima solo fra loro: da Alimentazione o dallo Storico la Home si ricaricava
 > intera), la pagina preparata è già pronta da disegnare, resta fresca finché si usa l'app, e l'entrata di lato dura 240 ms invece
 > di 420. Sul telefono simulato Home→Calendario va da circa mezzo secondo a meno di due decimi (`docs/DECISIONI.md`, 2026-11-09 (12)).
-> **[v4.520] (2026-11-09)** **L'app si chiama Myono** (era Hybrx): il nome che si legge nelle pagine, nei messaggi, nei
+> **[v4.520] (2026-11-09)** **L'app si chiama Myono** (prima aveva un altro nome): il nome che si legge nelle pagine, nei messaggi, nei
 > testi dei permessi dell'app e nei prompt del coach, con la maiuscola; il marchio in barra (la parola minuscola, nei colori
 > della tavolozza), le icone dell'app e del sito e una favicon per tavolozza; informativa 1.27 e termini 1.2; **l'accordo dei
 > tester alla versione 2, da rifirmare per tutti** al primo accesso dopo il rilascio, con in cima il perché (il rebranding).
-> Dominio, indirizzi email e nomi interni restano `hybrx` finché il dominio nuovo non c'è. Dove qui sotto si legge «Hybrx»
-> come nome dell'app, oggi è Myono. `docs/DECISIONI.md`, 2026-11-09 (3).
+> Dominio, indirizzi email e nomi interni restano quelli di prima finché il dominio nuovo non c'è. Le note qui sotto, scritte
+> prima del 09/11, dal 14/11 dicono anche loro Myono. `docs/DECISIONI.md`, 2026-11-09 (3).
 > **[v4.548] (2026-11-13)** **«Registra un pasto» dal comando rapido**: la casella sale appena sopra la tastiera quando si apre,
 > e a fine stima la vista resta ferma sui numeri, che cambiano sul posto (sostituisce il ritorno alla carta intera della v4.519).
 > `docs/DECISIONI.md`, 2026-11-13 (24).
@@ -782,7 +782,7 @@ informativo senza vendor lock-in.
 > mattino: «Ciao Luca, oggi hai in programma … Mi raccomando, dacci dentro!», con «Vai al tuo programma» che porta alle carte di
 > «In programma» della Home. Solo in chat, nessuna carta nuova. `docs/DECISIONI.md`, 2026-11-08 (7).
 > **[v4.513] (2026-11-08)** **«Scegli la scheda»: «+ Nuova scheda» è la prima voce**, e sotto le schede stanno in due
-> gruppi, «Le tue schede» e «Scritte da Hybrx» (`training_plans.hybrx_wrote`, V220). `docs/DECISIONI.md`, 2026-11-08 (6).
+> gruppi, «Le tue schede» e «Scritte da Myono» (`training_plans.myono_wrote`, V220). `docs/DECISIONI.md`, 2026-11-08 (6).
 > **[v4.512] (2026-11-08)** **Una palestra aggiunta dal coach, o nata da un test segnato a mano e sostituito, prende la
 > prossima scheda del piano**: la scheda dopo quella dell'ultima palestra, nell'ordine in cui le schede sono spuntate, senza
 > quella del test di forza. Senza un piano con delle schede resta senza scheda. **E «domenica niente palestra» si dice anche in
@@ -930,7 +930,7 @@ informativo senza vendor lock-in.
 > la pagina «Scegli la scheda» con tutte le discipline, con la sola palestra, o con tutte le altre; in ognuna si esegue una scheda o
 > se ne crea una (`docs/DECISIONI.md`, 2026-11-06 (20)).
 > **[v4.466] (2026-11-06)** **Senza chili nella scheda l'avviso del dolore dice quanto alleggerire**: i chili dall'ultima
-> volta («Hybrx consiglia 80 kg invece dei 100 dell'ultima volta»), o a parole senza uno storico; con «Lo faccio più leggero»
+> volta («Myono consiglia 80 kg invece dei 100 dell'ultima volta»), o a parole senza uno storico; con «Lo faccio più leggero»
 > e «Tieni i tuoi carichi». Era «Fallo più leggero» senza bottoni. **E un esercizio sotto dolore fatto più leggero a mano, senza una scelta,
 > a «Termina» è alleggerito**: non riscrive la scheda, come «Usa» (`docs/DECISIONI.md`, 2026-11-06 (19)).
 > **[v4.465] (2026-11-06)** **Ogni seduta da fare ha «Inizia l'attività» come ultima casella**, sulla Home e nel calendario, e
@@ -991,7 +991,7 @@ informativo senza vendor lock-in.
 > 2026-11-05 (19)).
 > **[v4.445] (2026-11-05)** **Il coach annuncia in chat che da oggi scrive da solo**: «Ciao» con il nome dell'account, una
 > volta, alla prima apertura dell'app, per gli account di prima del 06/11 e fino al 30/11 (`docs/DECISIONI.md`, 2026-11-05 (18)).
-> **[v4.444] (2026-11-05)** **Quando il coach ha scritto, il fumetto di Hybrx nella barra ha un pallino** nel colore di
+> **[v4.444] (2026-11-05)** **Quando il coach ha scritto, il fumetto di Myono nella barra ha un pallino** nel colore di
 > dettaglio, che ogni dieci secondi rimbalza (*dal 06/11, v4.451, ogni cinque*), e in chat i suoi messaggi arrivati dall'ultima apertura portano «Nuovo»; aprire la
 > chat li segna visti. Vale per ogni messaggio del coach, anche quelli scritti da Java (`docs/DECISIONI.md`, 2026-11-05 (17)).
 > **[v4.443] (2026-11-05)** **I quadrati con il «+» delle righe di comando della Home sono nel colore di dettaglio**, con il
@@ -999,7 +999,7 @@ informativo senza vendor lock-in.
 > **[v4.442] (2026-11-05)** **La X che elimina un piano sta dopo il suo nome**, nella riga del titolo e nel colore di
 > dettaglio, al posto del cestino nell'angolo (`docs/DECISIONI.md`, 2026-11-05 (15)).
 > **[v4.441] (2026-11-05)** **Il coach scrive in chat da solo, con frasi fisse**: la proposta di un dolore o dei DOMS che
-> aspetta in «Hybrx propone», il risultato di un test da scrivere, una notte corta, il cibo del mattino di un giorno con una
+> aspetta in «Myono propone», il risultato di un test da scrivere, una notte corta, il cibo del mattino di un giorno con una
 > seduta, il pasto non registrato dopo le 13; una volta per motivo, senza il modello. Se l'atleta risponde, risponde il coach
 > come sempre (`docs/DECISIONI.md`, 2026-11-05 (14)). *Dal 06/11 (v4.447) un test senza il suo allenamento ha la domanda del perché, non del risultato.*
 > **[v4.440] (2026-11-05)** **Quello che si scrive nel riquadro di «Nuovo piano» vale anche per maratona, mezza e Hyrox**:
@@ -1187,15 +1187,15 @@ informativo senza vendor lock-in.
 > dell'ultima volta di ogni esercizio già fatto, come le schede scritte insieme; un carico scritto nella proposta resta, una
 > scheda scritta a mano o da una foto resta com'era. E **«Mettila anche in calendario»** (*«Mettila anche in calendario anche
 > in guidata»*; sostituisce, nel [v4.320] più sotto, il piano di schede che la casella creava) porta le schede appena create nel
-> piano dell'atleta: con un piano aperto scritto da Hybrx che ha la palestra prendono le sue palestre come «Uso le mie», al posto
+> piano dell'atleta: con un piano aperto scritto da Myono che ha la palestra prendono le sue palestre come «Uso le mie», al posto
 > delle schede che aveva, e si arriva alla sua pagina con la frase che lo dice; senza, si arriva a «Nuovo piano» con la palestra,
 > le volte a settimana dei passi di prima e queste schede già spuntate, sotto un avviso che dice perché. La casella dice prima
 > dove vanno, con il nome del piano o con «Nuovo piano», e c'è anche quando le schede sono meno dei giorni chiesti. Un piano di
 > schede nuovo non nasce più da nessuna parte (`docs/DECISIONI.md`, 2026-11-03 (7)).
-> **[v4.376] (2026-11-03)** **Le schede che Hybrx scrive per un piano completano quelle dell'atleta** (Luca: *«hai Gambe →
+> **[v4.376] (2026-11-03)** **Le schede che Myono scrive per un piano completano quelle dell'atleta** (Luca: *«hai Gambe →
 > scrive una parte alta»*): con «Uso le mie» e meno schede spuntate che palestre, quelle che mancano si scrivono nella famiglia
 > delle sue e sui distretti che nessuna copre - ha Gambe → una parte alta (due che mancano: spinta e tirata); ha Spinta e Tirata
-> → gambe; ha Parte alta → parte bassa; ha un total body → altri total body. Anche quando Hybrx le scrive senza modello. Con
+> → gambe; ha Parte alta → parte bassa; ha un total body → altri total body. Anche quando Myono le scrive senza modello. Con
 > «Nuove» come prima (`docs/DECISIONI.md`, 2026-11-03 (3)).
 > **[v4.375] (2026-11-03)** **Nella settimana di scarico la scheda in esecuzione mette da sola i carichi più leggeri**
 > (Luca: *«la scheda in esecuzione deve mettere da sola i carichi al 70%»*): «Esegui» di una scheda che oggi ha la sua seduta
@@ -1206,43 +1206,43 @@ informativo senza vendor lock-in.
 > scheda non cambia: finita la seduta, ripetizioni e recuperi tornano nella scheda come sempre, i carichi no, e l'aumento
 > della settimana dopo non si decide su quei carichi. Un'altra scheda, un altro giorno o una settimana normale restano come
 > prima (`docs/DECISIONI.md`, 2026-11-03 (2)).
-> **[v4.373] (2026-11-03)** **Le schede del piano si aprono dalla sua pagina** (Luca: *«hybrx deve creare delle vere e
-> proprie schede con l'editor, eseguibili»*; sostituisce, in [v4.371] qui sotto, la riga che diceva solo «Scritta da Hybrx» e
-> mandava a cercare la scheda): nelle settimane del piano ogni seduta con una scheda dell'atleta - spuntata, scritta da Hybrx o
+> **[v4.373] (2026-11-03)** **Le schede del piano si aprono dalla sua pagina** (Luca: *«myono deve creare delle vere e
+> proprie schede con l'editor, eseguibili»*; sostituisce, in [v4.371] qui sotto, la riga che diceva solo «Scritta da Myono» e
+> mandava a cercare la scheda): nelle settimane del piano ogni seduta con una scheda dell'atleta - spuntata, scritta da Myono o
 > messa a mano - è un collegamento alla scheda (`/plans/{id}`), dove si legge, si cambia e si esegue con «Esegui scheda»; la
-> riga dice i primi esercizi. Le schede che scrive Hybrx (per un piano e nella creazione guidata, ~~quando sono due o più~~ -
+> riga dice i primi esercizi. Le schede che scrive Myono (per un piano e nella creazione guidata, ~~quando sono due o più~~ -
 > dal [v4.378] anche la scheda sola) portano nelle serie senza
 > carico i chili dell'ultima volta che l'atleta ha fatto quell'esercizio, come l'editor; un esercizio mai fatto resta da
 > riempire (`docs/DECISIONI.md`, 2026-11-03 (4)).
-> **[v4.372] (2026-11-02)** **Una strada sola per un piano nuovo** (Luca: «Me lo scrive Hybrx» assorbe «Lo compongo con le mie
-> schede»): «Crea un piano di allenamento» porta dritto a «Nuovo piano», con sotto «Lo scrive Hybrx dal tuo obiettivo. Se fai
+> **[v4.372] (2026-11-02)** **Una strada sola per un piano nuovo** (Luca: «Me lo scrive Myono» assorbe «Lo compongo con le mie
+> schede»): «Crea un piano di allenamento» porta dritto a «Nuovo piano», con sotto «Lo scrive Myono dal tuo obiettivo. Se fai
 > palestra, può usare le tue schede.»; il foglio «Come vuoi costruirlo?» non c'è più, e nemmeno la pagina che componeva un
 > piano di schede (`/piani/schede/nuovo` porta a «Nuovo piano»). La carta «Imposta il tuo piano» della home porta anche lei a
 > «Nuovo piano». I piani di schede che ci sono restano com'erano finché finiscono: la loro pagina, «Modifica il piano», la
 > pausa e la ripresa (`docs/DECISIONI.md`, 2026-11-02 (42)).
-> **[v4.371] (2026-11-02)** **Le schede che mancano le scrive Hybrx** (Luca: *«Le schede "Nuove", o quelle che mancano, le
-> scrive Hybrx come schede vere»*): un piano con la palestra, con «Nuove» o con meno schede spuntate che palestre, nasce e poi
-> riceve da Hybrx le schede che mancano, scritte come nel builder delle schede (gli esercizi dal catalogo, il modello che
-> sceglie fra quelli adatti, o senza modello Hybrx da solo) e salvate fra le schede dell'atleta; dal [v4.376] completano quelle
+> **[v4.371] (2026-11-02)** **Le schede che mancano le scrive Myono** (Luca: *«Le schede "Nuove", o quelle che mancano, le
+> scrive Myono come schede vere»*): un piano con la palestra, con «Nuove» o con meno schede spuntate che palestre, nasce e poi
+> riceve da Myono le schede che mancano, scritte come nel builder delle schede (gli esercizi dal catalogo, il modello che
+> sceglie fra quelli adatti, o senza modello Myono da solo) e salvate fra le schede dell'atleta; dal [v4.376] completano quelle
 > spuntate (prima: le sedute scelte dal loro numero). Prendono le palestre del piano
-> come le sue; sulla pagina del piano «Scritta da Hybrx». Se non si possono scrivere, le palestre restano quelle di Hybrx senza
+> come le sue; sulla pagina del piano «Scritta da Myono». Se non si possono scrivere, le palestre restano quelle di Myono senza
 > scheda (`docs/DECISIONI.md`, 2026-11-02 (41)).
 > **[v4.370] (2026-11-02)** **Il piano usa le schede di palestra dell'atleta** (Luca: *«deve chiedergli se vuole creare
 > delle nuove schede o se vuole usare le schede che ha già presenti salvate»*): nel modulo «Nuovo piano», quando il piano ha la
 > palestra e l'atleta ha schede di palestra, «Vuoi usare le tue schede o crearne di nuove?» - «Uso le mie» mostra le schede con
 > che scheda sono («Gambe · Forza · 6 esercizi») e una spunta, le prime spuntate quante le palestre a settimana, e una riga che
-> dice cosa farà il piano; «Nuove, me le scrive Hybrx» le lascia a Hybrx. E «Due attività uguali di fila» («Si può» / «Mai»),
+> dice cosa farà il piano; «Nuove, me le scrive Myono» le lascia a Myono. E «Due attività uguali di fila» («Si può» / «Mai»),
 > la scelta di «Organizza». Le schede spuntate prendono il posto delle palestre del piano, la più pesante il giorno pesante;
 > se sono più delle palestre si alternano, settimana A e settimana B (al più il doppio); nelle settimane di scarico i carichi
 > più leggeri, detto nella nota e messo dal tracker (dal [v4.375]; fino ad allora solo la nota, «al 70%»). Una scheda dentro un
 > piano aperto non si elimina (`docs/DECISIONI.md`, 2026-11-02 (40)).
 > **[v4.369] (2026-11-02)** **I recuperi delle schede stanno sulla griglia da 60 a 300 secondi, ogni 30** (Luca: *«I rest
-> nelle schede devono sempre andare a intervalli di 30 secondi»*): le schede che scrive Hybrx li prendono dalle ripetizioni -
+> nelle schede devono sempre andare a intervalli di 30 secondi»*): le schede che scrive Myono li prendono dalle ripetizioni -
 > fino a 7 ripetizioni 180, a 8 150, 9-10 120, 11-12 90, oltre 12 e gli esercizi a tempo 60 - e la scheda scritta dalla chat li
 > porta sul più vicino; il campo del recupero di una scheda propone 60, 90 … 300, e accetta ancora un recupero scritto a mano.
 > Con poco tempo, tolti gli accessori, una serie in meno al principale più lungo (`docs/DECISIONI.md`, 2026-11-02 (39)).
 > **[v4.368] (2026-11-02)** **Le sedute scritte a mano contano nel piano** (Luca: *«se l'utente crea un piano di
-> allenamento deve integrare quelle sedute se sono della stessa disciplina del piano»*): un piano scritto da Hybrx (non il
+> allenamento deve integrare quelle sedute se sono della stessa disciplina del piano»*): un piano scritto da Myono (non il
 > blocco di maratona, mezza e Hyrox) conta le sedute da fare che l'atleta ha messo in calendario nelle sue discipline - la
 > palestra è «Palestra» soltanto -, e quella settimana ne scrive di meno; le lascia sul loro giorno, non le prende e non le
 > cancella mai, e le regole fra i giorni le vedono (le ripetute non vanno il giorno dopo una palestra pesante, anche se la
@@ -1284,7 +1284,7 @@ informativo senza vendor lock-in.
 > «Piani di allenamento»: in corso o in pausa; le schede da sole non contano; dal [v4.366] conta anche una seduta scritta a mano
 > ancora da fare, da oggi in poi - fino ad allora no) la home mostra, sotto il
 > saluto e sopra a tutto il resto, una carta grande con il filo nell'accento: «Imposta il tuo piano», «Non hai ancora impostato il
-> piano di allenamento. Impostalo, così Hybrx può aiutarti ad allenarti e a gestire allenamento e carichi.» e «Imposta il piano».
+> piano di allenamento. Impostalo, così Myono può aiutarti ad allenarti e a gestire allenamento e carichi.» e «Imposta il piano».
 > Toccata (il bottone o la carta intera) porta a «Nuovo piano» (dal [v4.372]; prima a «Piani di allenamento» con «Come vuoi
 > costruirlo?» aperto), e sparisce anche se
 > il piano non viene creato; se il piano continua a non esserci torna sette giorni esatti dopo il tocco (`docs/DECISIONI.md`,
@@ -1294,7 +1294,7 @@ informativo senza vendor lock-in.
 > la barra chiusa): la musica di Spotify restava ferma e non ripartiva dalle cuffie (`docs/DECISIONI.md`, 2026-11-02 (30)).
 > **[v4.360] (2026-11-02)** **Il coach non spiega più la regola dietro una proposta** (Luca: *«all'utente non interessano
 > i tecnicismi e soprattutto li considero segreti industriali»*): dice cosa propone e la causa a parole, mai una percentuale,
-> una soglia, una fascia, dei punti o la finestra di una regola. In palestra «Hybrx consiglia 50 kg invece di 62,5: le zone che
+> una soglia, una fascia, dei punti o la finestra di una regola. In palestra «Myono consiglia 50 kg invece di 62,5: le zone che
 > hai allenato ieri (gambe: gara «Corsa dei Santi») sono ancora stanche.» (era «… Perché: …» con la fascia del dolore e il 20%;
 > «Usa il 20% in meno» è «Usa un carico più leggero», «se il dolore sale sopra 5» è «se il dolore aumenta», e con metà carico
 > «Se preferisci saltarlo, non spuntare le serie»); in chat la riga di una seduta per un dolore o per i DOMS dice solo quanto
@@ -1306,7 +1306,7 @@ informativo senza vendor lock-in.
 > palestra), riceve le regole come dati e non le ripete; a chi chiede come decide il coach risponde che pesa l'allenamento, il
 > recupero, i dolori e gli obiettivi. Restano come sono, per scelta di Luca, la pagina «Organizza», la crescita dei piani di
 > schede («+7% a settimana») e le note delle sedute di un programma (`docs/DECISIONI.md`, 2026-11-02 (29);
-> `docs/prodotto/MODELLO.md`, «Come decide Hybrx resta dentro»).
+> `docs/prodotto/MODELLO.md`, «Come decide Myono resta dentro»).
 > **[v4.359] (2026-11-02)** **Il coach alza il carico come l'atleta l'ha sempre alzato** (punto «Quando il coach consiglia
 > di salire di carico», [v1.4]): il passo è il suo salto abituale per quell'esercizio, letto da ogni scheda, sulla griglia dei
 > suoi carichi (una macchina salita di cinque sale di cinque; **i manubri sempre di 2 kg**, o di 4 se ha sempre saltato di
@@ -1321,7 +1321,7 @@ informativo senza vendor lock-in.
 > **[v4.357] (2026-11-02)** **Nella scheda in esecuzione la stanchezza dei giorni prima abbassa il carico come un dolore**:
 > una zona allenata ieri o l'altro ieri - da una seduta, dagli esercizi di palestra fatti, o da una gara segnata in calendario
 > anche senza la corsa dell'orologio - vale un dolore equivalente con la tabella della settimana adattiva e l'anello, e sopra
-> l'esercizio che la carica compare lo stesso avviso del dolore, al posto dell'aumento del coach: «Hybrx consiglia 50 kg invece
+> l'esercizio che la carica compare lo stesso avviso del dolore, al posto dell'aumento del coach: «Myono consiglia 50 kg invece
 > di 62,5: …» con la causa a parole (dal [v4.360] senza «Perché:» e la regola), con «Usa 50 kg» e «Tieni 62,5 kg» (sotto 35 di condizione, metà carico); l'aumento non si applica a quella
 > voce. Quando la scheda ha un'alternativa più leggera c'è anche «Fallo con …», che la mette al suo posto per oggi. Un infortunio
 > scritto per nome («dolore al ginocchio destro») ha la sua zona e il suo lato, letti con un elenco chiuso di parole, e
@@ -1386,7 +1386,7 @@ informativo senza vendor lock-in.
   > **[v4.364] (2026-11-02)** Diceva «da una pagina fuori dalla barra la chat arriva intera e prova a cominciare da sola, o
   > chiede di toccare il microfono»: sull'iPhone non cominciava, e ora la chat arriva senza ricaricare da ogni pagina
   > (`docs/DECISIONI.md`, 2026-11-02 (33)).
-  > **[v4.247] (2026-10-23)** Sulla home il microfono dettava nella riga «chiedi a Hybrx», un telefono lasciato fermo
+  > **[v4.247] (2026-10-23)** Sulla home il microfono dettava nella riga «chiedi a Myono», un telefono lasciato fermo
   > si bloccava a metà dettatura e la perdeva, e il tetto della domanda era 2.000 caratteri, che una dettatura lunga
   > superava (`docs/DECISIONI.md`, 2026-10-23).
 - Invio senza ricaricamento pagina (HTMX → fragment Thymeleaf). Indicatore "il coach
@@ -1531,7 +1531,7 @@ informativo senza vendor lock-in.
   > **[v4.35] (2026-09-26)** Diceva «recupera i ricordi semanticamente rilevanti (top-5)»: è
   > superato dal 23/09 (§9.5, [v3.21]), e questo passaggio non era stato corretto.
 - L'utente può visualizzare, correggere, mettere da parte, chiudere e cancellare i propri ricordi
-  dalla pagina «Osservazioni AI» (`/memory`, trasparenza GDPR; nel menu sotto «Hybrx AI» dal 03/10,
+  dalla pagina «Osservazioni AI» (`/memory`, trasparenza GDPR; nel menu sotto «Myono AI» dal 03/10,
   2026-10-03 (35)). **Non può aggiungerne**: dal 03/10 nessuna nota si
   scrive a mano, né dalla pagina, né dal coach in chat, né dalla configurazione; quello che
   l'atleta dice lo legge il server e lo tiene se resterà vero (`SelfReportNotes`), e le abitudini le
@@ -1593,9 +1593,11 @@ informativo senza vendor lock-in.
   > discipline); toglie per primi i consensi del telefono e i lavori d'importazione, così un caricamento o
   > un `.FIT` a metà finiscono prima e se ne vanno con il resto; il rifiuto e la conferma si vedono
   > all'arrivo. L'indirizzo dei diritti dell'informativa viene dalla configurazione (`PRIVACY_EMAIL`,
-  > `info@hybrx.it` se non c'è).
+  > la casella di prima se non c'è).
   > **[v4.539] (2026-11-12)** Senza la variabile l'indirizzo è `info@myono.it`: la casella nuova c'è dal 12/11, e
-  > l'informativa (1.28) e i termini (1.3) la nominano al posto di `info@hybrx.it` (DECISIONI 2026-11-12 (7)).
+  > l'informativa (1.28) e i termini (1.3) la nominano al posto della casella di prima (DECISIONI 2026-11-12 (7)).
+  > **[v4.554] (2026-11-14)** L'informativa è alla 1.29 e i termini alla 1.4: dicono che l'app aveva un altro nome fino alla
+  > 1.26 (e alla 1.1), senza scriverlo, come l'accordo dei tester (DECISIONI 2026-11-14 (2)).
   > **[v4.43] (2026-09-27)** Taglio 9, dopo le verifiche. **La cancellazione dell'account toglie per primi i
   > due cancelli** (i consensi della salute e i lavori d'importazione), come il reset: cominciava da
   > `DELETE FROM users`, e con un `.FIT` in importazione o un caricamento dal telefono a metà era un deadlock -
@@ -1732,7 +1734,7 @@ informativo senza vendor lock-in.
   > immediatamente a una schermata di riepilogo della scheda fatta, con tutti gli esercizi come in
   > esecuzione ma chiusi di default»*, con il totale dei kg in ogni carta. **E «Termina allenamento» non
   > aspetta più il coach**: la pagina arriva subito, e il riepilogo del coach lo chiede il suo riquadro,
-  > con «Hybrx sta scrivendo il riepilogo…» finché arriva (senza script lo chiede ancora «Termina»). Il
+  > con «Myono sta scrivendo il riepilogo…» finché arriva (senza script lo chiede ancora «Termina»). Il
   > foglio del trend con una seduta sola mostra quella, e il grafico comincia dalla seconda
   > (`docs/DECISIONI.md`, 2026-10-21 (4)).
   > **[v4.17] (2026-09-25)** Sotto al riepilogo c'erano anche le carte degli esercizi della seduta
@@ -1757,20 +1759,20 @@ informativo senza vendor lock-in.
   degli esercizi e non una schermata per sé — *"step due e tre li unirei insieme, inutile avere una
   schermata intera solo per il titolo"*. E **sotto ogni esercizio c'è scritto che il carico può
   aspettare**: *"puoi inserire il carico ora oppure la prima volta che la esegui"*, perché la
-  scatola dei chili è vuota di proposito su una proposta di Hybrx e si legge come una cosa lasciata
+  scatola dei chili è vuota di proposito su una proposta di Myono e si legge come una cosa lasciata
   a metà.
   > **[v4.25] (2026-09-26)** Il primo passo sceglie fra **tre** strade: scriverla, farsela proporre,
-  > fotografarla. Quella di Hybrx c'è solo con il modello configurato, quella della foto solo con la
-  > lettura delle foto; `?strada=coach` (`?strada=hybrx` fino al 12/11, che vale ancora) e `?strada=foto` arrivano con la strada scelta. Senza script il
+  > fotografarla. Quella di Myono c'è solo con il modello configurato, quella della foto solo con la
+  > lettura delle foto; `?strada=coach` (con il nome di prima fino al 12/11; dal 14/11 quel valore non vale più) e `?strada=foto` arrivano con la strada scelta. Senza script il
   > passo 2 si vede subito e la scheda si crea con l'esercizio e la serie che ci sono: il resto si
   > aggiunge dalla scheda.
-  > **[v4.104] (2026-10-04)** **La strada di Hybrx è un builder di quattro passi**: come, **giorni**, **scopo**,
+  > **[v4.104] (2026-10-04)** **La strada di Myono è un builder di quattro passi**: come, **giorni**, **scopo**,
   > scheda (la scheda scritta a mano resta di due). *Giorni*: i sette giorni della settimana dopo, con sotto
   > le ore da «Stile di vita e orari» o l'altra seduta già in calendario, spuntati quelli con una palestra già
   > segnata, e un avviso sul giorno prima di una seduta dura (ripetute, lungo, gara); poi **una scheda per
   > giorno o una sola** da ripetere, la divisione e quanto dura una seduta. *Scopo*: a cosa serve la palestra,
   > da quanto ci si allena, dove (palestra, palestra piccola, casa con manubri, corpo libero), gli esercizi che
-  > si vogliono o no, le tre domande, e chiuso «Cosa sa già Hybrx» (profilo, obiettivi, orari, sport, infortuni,
+  > si vogliono o no, le tre domande, e chiuso «Cosa sa già Myono» (profilo, obiettivi, orari, sport, infortuni,
   > schede, ognuno con il collegamento alla sua pagina). Poi una sola interazione: **una scheda** arriva
   > nell'editor di sempre; **più schede** arrivano in linguette, una per giorno, con il perché e gli esercizi,
   > e si creano insieme («Crea le 3 schede») con il loro perché e le note di esecuzione, e si correggono dopo
@@ -1779,11 +1781,11 @@ informativo senza vendor lock-in.
   > saltando i giorni che hanno già una palestra. Se il modello scrive meno schede dei giorni chiesti, le
   > linguette non hanno il giorno e la casella non c'è: quale giorno manca non si sa. Le nuove risposte
   > (durata, esperienza, luogo, preferenze) **non si salvano**: si scelgono ogni volta. Nessun giorno scelto non
-  > chiama il modello, e la frase torna nel passo dei giorni. Fino a qui la proposta di Hybrx era una scheda
+  > chiama il modello, e la frase torna nel passo dei giorni. Fino a qui la proposta di Myono era una scheda
   > sola, di un giorno, dopo le tre domande. `docs/DECISIONI.md` 2026-10-04 (20).
   > **[v4.220] (2026-10-14)** **Il passo dei giorni chiede solo quante volte a settimana**: un menu da 1 a 7 (erano i sette
   > giorni da spuntare, al più sei), già sulle palestre in calendario la settimana dopo o su tre. **I giorni li sceglie
-  > Hybrx**: liberi dalle altre sedute, distanziati, mai il giorno prima delle ripetute o del lungo, dove l'atleta ha scritto
+  > Myono**: liberi dalle altre sedute, distanziati, mai il giorno prima delle ripetute o del lungo, dove l'atleta ha scritto
   > che può allenarsi; la proposta li dice sulle linguette e nella casella del calendario. Le divisioni si chiamano «Full
   > body» e «Upper / Lower». Nei passi 3 e 4 **ogni domanda sta in un riquadro suo con il titoletto bianco**, anche gli
   > esercizi che si vogliono e le tre domande. **Le schede proposte hanno ripetizioni fisse** (8, 12; 40″; 25 m), e **le
@@ -1799,7 +1801,7 @@ informativo senza vendor lock-in.
   > `POST /plans/new/proposal/{i}/edit` apre l'editor, `POST /plans/new/proposal/{i}` salva la carta (il modulo del passo 2),
   > `POST /plans/new/proposal` (`proposalTab`) torna alla proposta. `docs/DECISIONI.md` 2026-10-14 (2).
   > **[v4.105] (2026-10-04)** La barra dei passi è a trattini, come tutte le barre di avanzamento dell'app (onboarding,
-  > check-up, seduta in corso, fogli a passi): due trattini per la scheda scritta a mano, quattro per Hybrx, con «Passo
+  > check-up, seduta in corso, fogli a passi): due trattini per la scheda scritta a mano, quattro per Myono, con «Passo
   > 2 di 4 · Giorni» sopra. `docs/DECISIONI.md` 2026-10-04 (21).
   > **[v4.109] (2026-10-05)** **Le schede del builder si scrivono dal catalogo degli esercizi.** La divisione, gli
   > esercizi possibili di ogni spazio, serie, ripetizioni e recuperi li decide Java con le regole di un personal
@@ -1845,7 +1847,7 @@ informativo senza vendor lock-in.
   > **[v4.114] (2026-10-05)** **Un nome che il catalogo riconosce prende il nome standard, e le maiuscole non contano.**
   > Scritto o riscritto - anche solo nelle maiuscole - un nome o un sinonimo del catalogo («panca piana», «PANCA
   > PIANA», «bench press») si salva come «Panca piana con bilanciere», nella lingua dell'atleta, sulla scheda, nel
-  > tracker, dalla foto e da Hybrx. Il nome libero resta com'è scritto, un esercizio a sé ([v4.116]: anche quello che
+  > tracker, dalla foto e da Myono. Il nome libero resta com'è scritto, un esercizio a sé ([v4.116]: anche quello che
   > era collegato con «Collega»). Gli esercizi delle schede già collegati per sinonimo l'hanno preso una volta (`V140`);
   > le sedute già fatte tengono il nome di quel giorno. Il collegamento delle righe di prima all'avvio non c'è più: un
   > nome si collega quando si scrive. `docs/DECISIONI.md` 2026-10-05 (11).
@@ -1891,7 +1893,7 @@ informativo senza vendor lock-in.
   > è un numero battuto male, una prova o un cambio di attrezzo. Senza, bastavano due sedute con
   > carichi lontani perché quella distanza diventasse «il passo abituale» per sempre — segnalato in
   > produzione con *"come fa a consigliare di aumentare 138 kg?"*. Il riquadro che chiede se tenere
-  > il carico più alto porta adesso anche l'**avviso che la decisione è dell'atleta e che Hybrx non
+  > il carico più alto porta adesso anche l'**avviso che la decisione è dell'atleta e che Myono non
   > risponde di infortuni**, sotto i due bottoni: è lì che si sceglie se caricare. **Il check-up può trattenerlo**: affaticamento o indolenzimento a 4
   o 5 su 5 e nessun consiglio, per nessun esercizio. Dove la scheda non prevede le ripetizioni non
   si consiglia niente — non c'è un bersaglio da centrare — e non c'è nessun ripiego a cadenza.
@@ -2054,7 +2056,7 @@ informativo senza vendor lock-in.
     > numero, che era nel disco, è «Esercizio 1» sopra al nome. Le schede a blocchi tengono il disco. Era «niente foto»
     > dal 04/10. `docs/DECISIONI.md` 2026-10-26 (1).
     > **[v4.290] (2026-10-26)** **La miniatura anche nella creazione guidata**, nel sommario di ogni carta del passo
-    > «Scheda» (la proposta di Hybrx, la foto letta, quella scritta a mano): quando il nome sceglie un altro esercizio dal
+    > «Scheda» (la proposta di Myono, la foto letta, quella scritta a mano): quando il nome sceglie un altro esercizio dal
     > menu, o diventa un nome libero, la miniatura cambia con lui. **E le due foto sfumano** una nell'altra in mezzo
     > secondo, ferme sette decimi su ognuna (un giro di 2,4 secondi), invece dello scatto secco a ogni secondo.
   - **Nella scatola il carico si legge come nella lingua**, «62,5», come il numero del piano sopra; il
@@ -2108,7 +2110,7 @@ informativo senza vendor lock-in.
   > **[v4.45] (2026-09-27)** Il bottone «Vedi dettagli attività ▸» e la pillola «Elimina» non ci sono più
   > (Luca: *«non mi piace il bottone vedi attività… non mi piace il bottone elimina»*). In cima a ogni
   > allenamento della carta c'è una riga come quelle dello storico: la sagoma, il nome che porta alla stessa
-  > pagina, sotto l'ora e l'origine («17:41 · HYBRX»), e in coda **condividi, grafici, X** - l'icona dei
+  > pagina, sotto l'ora e l'origine («17:41 · MYONO»), e in coda **condividi, grafici, X** - l'icona dei
   > grafici (tre barre) porta alla stessa pagina del nome, la X elimina con la conferma. Il giorno prima
   > sta in una riga-piega, «Il giorno prima» e «Giovedì 24 settembre · 1 allenamento», con una freccia sola
   > (era «Altri 1»). `docs/DECISIONI.md`, 2026-09-27 (9).
@@ -2151,7 +2153,7 @@ informativo senza vendor lock-in.
   > marchio si sceglie sopra a quello delle scritte.
   > **[v3.17]** (2026-10-01) i colori sono quattro, con Vomer Green (verde-blu del tema neon della
   > home); le maschere sono due, «aloni» e «senza veli» (niente veli né aloni, il marchio solo la
-  > parola «Hybrx», con una vignettatura), e si cambiano toccando il fianco sinistro o destro della
+  > parola «Myono», con una vignettatura), e si cambiano toccando il fianco sinistro o destro della
   > cartolina (**[v4.327]** dal 01/11 gli aloni sono nascosti: resta «senza veli»). Il blocco delle cifre sta in basso, il piede a 40 px dal fondo come il marchio dalla
   > cima. Un campo sotto alla cartolina dà un
   > nome all'allenamento, scritto centrato sotto alle cifre e mai mandato al server; il record è una
@@ -2532,11 +2534,11 @@ informativo senza vendor lock-in.
 > tendina «Scheda» mostra quelle della disciplina, il server rifiuta le altre. Sulla home, la seduta di oggi con una scheda che
 > non è di palestra ha ~~**«Fatta»**, che apre «Registra un allenamento» già scritto con la seduta (`/dashboard?inserisci&fatta=ID`);
 > salvando, la seduta si chiude~~ **[v4.179]** «Esegui scheda», come la palestra: «Fatta» e `?fatta=` sono tolti. Il coach legge i blocchi della scheda in una riga (`docs/DECISIONI.md`, 2026-10-09 (1)).
-> **[v4.167] (2026-10-09)** **«Parti da un modello di Hybrx»** su «Nuova scheda» di corsa, trail, camminata, trekking, nuoto e
+> **[v4.167] (2026-10-09)** **«Parti da un modello di Myono»** su «Nuova scheda» di corsa, trail, camminata, trekking, nuoto e
 > Hyrox: lento, ripetute, soglia, lungo, progressivo, vasche, simulazione Hyrox; **[v4.181]** e il fartlek. Il modello riempie la pagina con i passi dell'atleta
 > (scritti da Java, nessun modello) e la scheda nasce al salvataggio (`/plans/new?sport=&modello=`; `docs/DECISIONI.md`, 2026-10-09 (2)).
 > **[v4.168] (2026-10-09)** **Il piano fatto di schede**: «Crea un piano» chiede «Lo compongo con le mie schede» o «Me lo scrive
-> Hybrx». Il primo è la settimana tipo dell'atleta (ogni giorno zero, una o due schede) per 4, 8 o 12 settimane o fino a una gara
+> Myono». Il primo è la settimana tipo dell'atleta (ogni giorno zero, una o due schede) per 4, 8 o 12 settimane o fino a una gara
 > segnata, scritta subito nel calendario: i giorni già occupati si saltano e la pagina del piano lo dice, la settimana della gara
 > scarica e i due giorni prima sono facili. Un piano di schede aperto per volta; una scheda di un piano aperto non si elimina
 > (`/piani/schede/nuovo`, V150; `docs/DECISIONI.md`, 2026-10-09 (3)). **[v4.372]** Dal 02/11 un piano di schede nuovo non
@@ -2563,17 +2565,17 @@ informativo senza vendor lock-in.
 > tabelle delle proposte restano, non lette, finché Luca non decide (`docs/DECISIONI.md`, 2026-10-09 (7)).
 > **[v4.174] (2026-10-09)** **«Nuova scheda» comincia dallo sport.** `/plans/new` è il passo 1 («Che sport è?», «Passo 1 di 3
 > · Sport»); la riga di uno sport va a `/plans/new?sport=`, il passo «Come» (fino al [v4.209] era «Avanti», sotto le pastiglie). La palestra ha le tre strade di sempre; ogni altro sport ha
-> «La scrivo io» (porta a `/plans/new/blocks?sport=`, la pagina dei blocchi senza id, con i modelli di Hybrx) e «Fotografa una
-> scheda» (`POST /plans/import/blocks`: la foto riempie la pagina dei blocchi, non salvata), e «Me la scrive Hybrx» spenta, «A
+> «La scrivo io» (porta a `/plans/new/blocks?sport=`, la pagina dei blocchi senza id, con i modelli di Myono) e «Fotografa una
+> scheda» (`POST /plans/import/blocks`: la foto riempie la pagina dei blocchi, non salvata), e «Me la scrive Myono» spenta, «A
 > breve». «Indietro» torna allo sport (`?scelto=`); la pagina dei blocchi nuova dice lo sport nell'occhiello e torna al passo
 > «Come». Sostituisce, del [v4.165], le tessere degli sport in cima alla creazione guidata e `/plans/new?sport=` come pagina
 > dei blocchi (`docs/DECISIONI.md`, 2026-10-09 (10)).
 > **[v4.175] (2026-10-09)** **I blocchi di una scheda nuova si scrivono come gli esercizi della palestra**: «La scrivo io» è il
-> passo 3 nella stessa carta dei passi («Passo 3 di 3 · Scheda»), con il nome, i modelli di Hybrx, una carta che si apre per
+> passo 3 nella stessa carta dei passi («Passo 3 di 3 · Scheda»), con il nome, i modelli di Myono, una carta che si apre per
 > blocco, «+ Aggiungi blocco», «Indietro» e «Crea scheda» (`POST /plans/new/blocks`). La foto letta, un modello e un rifiuto
 > riaprono `/plans/new?sport=` sul passo 3. Sostituisce, del [v4.174], la pagina dei blocchi senza id su `/plans/new/blocks`,
 > che ora rimanda al passo 3 (`docs/DECISIONI.md`, 2026-10-09 (10)).
-> **[v4.176] (2026-10-09)** **La libreria non ha più la riga «Me la scrive Hybrx»**: la strada è in «+ Nuova scheda» →
+> **[v4.176] (2026-10-09)** **La libreria non ha più la riga «Me la scrive Myono»**: la strada è in «+ Nuova scheda» →
 > Palestra (`docs/DECISIONI.md`, 2026-10-09 (10)).
 > **[v4.177] (2026-10-09)** **Una scheda a blocchi salvata si legge come quella della palestra**: l'occhiello con lo sport,
 > il nome, il conto, il cestino, «Blocchi» con una carta per blocco, «+ Aggiungi blocco»; si salva da sola uscendo da un
@@ -2717,7 +2719,7 @@ informativo senza vendor lock-in.
 > partire, non c'è (`docs/DECISIONI.md`, 2026-10-24 (1)).
 > **[v4.258] (2026-10-24)** **Una scheda nuova si crea da «Scegli la scheda»**: il passo «Che sport è?» del [v4.174] e del
 > [v4.209] non c'è più, e `/plans/new` senza sport porta a `/allenamento`, dove ogni disciplina ha la sua «+ Nuova scheda di
-> …» (`/plans/new?sport=`). La creazione parte dal passo «Come» («Passo 1 di 2», e 1 di 4 sulla strada di Hybrx), e
+> …» (`/plans/new?sport=`). La creazione parte dal passo «Come» («Passo 1 di 2», e 1 di 4 sulla strada di Myono), e
 > «Indietro», in cima e in fondo al passo, torna a «Scegli la scheda» su quello sport (era `?scelto=`). Il menu perde
 > «Crea un allenamento» (le Azioni rapide sono «Inizia un allenamento» e il check-up); «+ Nuovo allenamento» della libreria
 > e «Creane una» del foglio di un piano portano a «Scegli la scheda» (`docs/DECISIONI.md`, 2026-10-24 (3)).
@@ -2860,7 +2862,7 @@ informativo senza vendor lock-in.
 > **[v4.207] (2026-10-12)** **La foto della cartolina si sposta e si ingrandisce come le scritte** (`docs/DECISIONI.md`, 2026-10-12 (8)).
 >
 > **[v4.220] (2026-10-14)** **Il builder chiede quante volte a settimana, e le schede seguono le parole dell'atleta**: i
-> giorni li sceglie Hybrx, ogni domanda in un riquadro, ripetizioni fisse, e gli schemi e il numero di esercizi chiesti a
+> giorni li sceglie Myono, ogni domanda in un riquadro, ripetizioni fisse, e gli schemi e il numero di esercizi chiesti a
 > parole in ogni seduta (`docs/DECISIONI.md`, 2026-10-14 (1)).
 >
 > **[v4.221] (2026-10-14)** **«Modifica o integra questa scheda»** su ogni scheda proposta dal builder: la apre nell'editor
@@ -2959,8 +2961,8 @@ informativo senza vendor lock-in.
 > allenamento» e si chiude o si elimina come gli altri; con un piano di schede già aperto le schede si salvano e non vanno
 > in calendario.~~ (Dal [v4.378] vanno nel piano dell'atleta, o in «Nuovo piano»; i piani di schede nati così restano com'erano.) Quelle messe in calendario prima, senza piano, si tolgono da «Piani di allenamento» («Schede in calendario
 > senza piano», «Togli dal calendario»). La pagina di un piano aperto dice in cima che le sedute sono quelle previste dal
-> programma, e che ogni settimana Hybrx le smista secondo condizione e abitudini (`docs/DECISIONI.md`, 2026-10-31 (6)).
-> **[v4.319] (2026-10-31)** **«Hybrx propone»**: in home, nella sezione «Oggi», le proposte stanno in una carta sola - il
+> programma, e che ogni settimana Myono le smista secondo condizione e abitudini (`docs/DECISIONI.md`, 2026-10-31 (6)).
+> **[v4.319] (2026-10-31)** **«Myono propone»**: in home, nella sezione «Oggi», le proposte stanno in una carta sola - il
 > controllo del mattino aperto, i DOMS e il dolore in righe sotto «Le altre», che aprono la proposta in chat - al posto dei
 > due avvisi con «Proponimelo in chat» sopra «In programma». Due verbi, «Applica» e «Lascia com'è», al mattino e per ogni
 > proposta di settimana in chat; in chat una proposta che sposta sedute si disegna con le due file e le frecce di
@@ -3033,14 +3035,14 @@ informativo senza vendor lock-in.
 > descrive il piano fatto di schede. Sostituisce «le tabelle restano» del [v4.171] (`docs/DECISIONI.md`, 2026-10-09 (9)).
 > La nota scritta non ha l'etichetta «Nota».
 > Sostituisce l'ordine con la nota per ultima del [v4.146] (`docs/DECISIONI.md`, 2026-10-08 (16)).
-> **[v4.128] (2026-10-05)** **Le attese hanno i tre disegni di Luca**: l'omino che corre quando Hybrx legge (quello che
+> **[v4.128] (2026-10-05)** **Le attese hanno i tre disegni di Luca**: l'omino che corre quando Myono legge (quello che
 > hai scritto, la foto di una scheda), la padella che salta quando stima o legge il cibo, il foglio con la matita quando
 > scrive (la chat, il commento di una carta, una scheda, una settimana). Sostituiscono scarpe, bilanciere e forchetta;
 > 36 punti accanto alla frase, nel colore del punto dove stanno; con «riduci movimento» restano disegnati e fermi
 > (`docs/DECISIONI.md`, 2026-10-05 (25)).
 > **[v4.129] (2026-10-06)** **Le attese si muovono anche mentre la pagina cambia**: ogni pezzo che si muove è un disegno
 > intero, così su iPhone l'omino, la padella e il foglio restano animati anche dopo un modulo normale; e in chat, partita
-> la domanda, il riquadro scende fino a «Hybrx sta scrivendo…» (`docs/DECISIONI.md`, 2026-10-06 (1)).
+> la domanda, il riquadro scende fino a «Myono sta scrivendo…» (`docs/DECISIONI.md`, 2026-10-06 (1)).
 > **[v4.118] (2026-10-05)** **Ogni disciplina chiede le sue cose**: nel foglio «Nuova seduta» e in «Modifica» i chilometri
 > per corsa, trail, camminata, trekking e nuoto, la scheda per la palestra, le stazioni (da 1 a 8) per Hyrox, la durata per
 > tutte; il server butta quello che la disciplina non chiede. Aperto dall'agenda, il foglio salvando torna all'agenda
@@ -3156,7 +3158,7 @@ informativo senza vendor lock-in.
 > all'anello e ai numeri; «Bruciate», «Passi» e «Sonno» hanno l'icona, e passi e sonno non hanno il «?» (`docs/DECISIONI.md`, 2026-09-29 (9)).
 > **[v4.24] (2026-09-26)** Diceva «sette righe, una per giorno": la settimana è a sette colonne dal
 > 21/09. E l'agenda è la schermata 03 del mock mobile: gli elenchi sono righe (gli allenamenti
-> registrati con la X, «Come organizzi la settimana», «Chiedi una settimana a Hybrx», le sedute fuori
+> registrati con la X, «Come organizzi la settimana», «Chiedi una settimana a Myono», le sedute fuori
 > da questa settimana), la scheda di una seduta è disegnata come il foglio 03b ma resta un pannello
 > sotto la settimana, e il modulo lungo di `/programmazione` è il foglio «Nuova seduta» a due passi
 > (mock 04). Il dettaglio e il perché in `docs/DECISIONI.md`, 2026-09-26 (3).
@@ -3420,7 +3422,7 @@ informativo senza vendor lock-in.
   > **[v4.288] (2026-10-26)** **La casella del sonno mostra la notte di stanotte**: quando l'ultima arrivata ha il
   > risveglio prima di oggi (dalle 04:00), dice «0h 00m» e «refresha le app», e porta alla carta Salute. Sotto alle
   > caselle una riga nel colore di dettaglio nomina quello che di oggi non è ancora arrivato dal telefono (passi, sonno, calorie) e
-  > dice di fare il refresh dell'app del dispositivo di rilevamento. Al suo posto c'era «Hybrx sta rifacendo questa lettura», che non c'è più: il
+  > dice di fare il refresh dell'app del dispositivo di rilevamento. Al suo posto c'era «Myono sta rifacendo questa lettura», che non c'è più: il
   > parere superato resta attenuato (`docs/DECISIONI.md`, 2026-10-26 (5)).
   > **[v4.250] (2026-10-23)** Sostituisce l'ordine e la curva della [v4.249]. Oggi, poi l'andamento con un selettore
   > sopra la curva:
@@ -4863,7 +4865,7 @@ con quei nomi — e cinque sono nate dopo.
 > se il numero cambia fascia; nessuna chiamata al modello (`docs/DECISIONI.md` 2026-10-06 (13)).
 >
 > **[v4.224] (2026-10-14)** «Come va?» **ogni giorno** (un dolore aperto il cui ultimo numero non è di oggi, uno alla volta,
-> il più vecchio), **in «Oggi» al posto di «Hybrx dice»** finché il numero non è detto, con **il nome della zona
+> il più vecchio), **in «Oggi» al posto di «Myono dice»** finché il numero non è detto, con **il nome della zona
 > nell'accento** nel titolo. Finché aspetta, **la home non chiede nessun consiglio al coach**: li scrive dopo, una volta,
 > con il dolore di oggi dentro (il cibo di /diet no). Sostituisce «due giorni dopo» e «sopra «In programma»» del
 > [v4.135]. E il numero toccato sulla home si segna anche quando il coach ha detto altro dopo
@@ -4917,7 +4919,7 @@ con quei nomi — e cinque sono nate dopo.
 >
 > **[v4.145] (2026-10-06)** «Dolori e infortuni» ha sempre due sezioni, ognuna con il suo «+»: un dolore si aggiunge
 > anche a mano (dove, il lato, il numero), e il numero va in chat come dopo un «mi fa male» detto al coach, con la
-> proposta per le sedute. In cima Hybrx dice in prima persona che i dolori e gli infortuni detti in chat li segna lui,
+> proposta per le sedute. In cima Myono dice in prima persona che i dolori e gli infortuni detti in chat li segna lui,
 > con le stelle che brillano (`docs/DECISIONI.md` 2026-10-06 (24)).
 >
 > **[v4.374] (2026-11-03)** **Un dolore passato, o sceso a 1 o 2, rimette com'erano le sedute alleggerite per lui.** Le
@@ -5008,7 +5010,7 @@ dichiarata. Calcolato all'import e persistito su `activities.training_load`.
 
 > **[v3.21] (2026-09-23)** Superato per il prompt: **ogni coach legge tutte le note aperte**, non
 > le più simili alla domanda. Chat, riquadri della home, proposta della settimana, coach della
-> palestra, scheda scritta da Hybrx e voto della seduta ricevono lo stesso blocco
+> palestra, scheda scritta da Myono e voto della seduta ricevono lo stesso blocco
 > (`AthleteNotes`), con data e giorni contati in Java, fino a 60 note e con il conto di quelle
 > oltre. Le chiuse restano fuori dal prompt e cercabili con `searchTrainingMemory`, che è l'unico
 > uso rimasto della ricerca per somiglianza.
@@ -5188,7 +5190,7 @@ modifica di dipendenza+config, non di codice.
 | `/chat`, `/chat/{id}` | chat/index | La conversazione dell'atleta, input testo/voce, collegamenti rapidi. **[v4.87]** Una sola per atleta: niente `?nuova=true`, niente elenco; `/chat/{id}` resta per i collegamenti vecchi. **[v4.126]** Schermata ferma: senza piè di pagina, scorre solo il riquadro della conversazione | USER (owner) |
 | **[v1.1]** `/nutrition` | fragments/nutrition-card | Solo `POST`: un pasto, la sua correzione e cancellazione, gli obiettivi. **[v4.33]** Risponde con il monitor di `/diet`, o con la porta della home (`back=/dashboard`); **[v4.44]** dal 27/09 con il monitor della pagina da cui arriva, `/diet` o la home (`back=/dashboard` su ogni modulo del monitor della home); un rifiuto con script entra nel foglio (`HX-Retarget`), senza script torna alla pagina con il foglio aperto; **[v4.48]** sulla home il pasto è la piega del monitor: il rifiuto entra lì, e un pasto riuscito senza script torna a `/dashboard#pasto`, dove sta il parere | USER |
 | **[v1.1]** `/diet` | diet/* | **[v4.33]** «Alimentazione»: il monitor di oggi (pasti, parere, obiettivi, sette giorni) e sotto il piano del nutrizionista; `?pasto`, `?correggi=id`, `?obiettivi`, `?settimana`, `?scheda` aprono i fogli. Diceva «scritta dal coach»: la scheda è quella del nutrizionista, trascritta | USER |
-| **[v1.1]** `/plans`, `/plans/new`, `/plans/{id}` | plan/* | Schede di palestra, esercizi, serie, tracker, scansione. **[v4.25]** `/plans` è la libreria (una riga per scheda con «Esegui», ~~e «Me la scrive Hybrx»~~ — **[v4.176]** la riga è tolta, la strada sta in «+ Nuova scheda»); `/plans/new` la creazione guidata con le tre strade (`?strada=hybrx`, `?strada=foto`) e la scansione; `/plans/{id}` la scheda da leggere, e `?modifica=true` la manda con il foglio di modifica aperto. **[v4.115]** `/plans/{id}` è la scheda che si modifica dove si legge (`?modifica` non c'è più) e `?riordina=1` la vista dell'ordine; `POST /plans/{id}/save` salva il titolo o una carta, con `command=addSet` o `removeSet:{id}` per i comandi della carta; `POST …/exercises` aggiunge, `POST …/exercises/{id}/delete` toglie, `POST …/exercises/order` (`ids`, nell'ordine delle righe) è «Salva modifiche» di «Riordina», `POST …/exercises/{id}/move` (`direction=up|down`) le frecce senza script; tutti e due tornano a `?riordina=1`. **[v4.254]** `/plans?sport=` non è più una pagina: porta a «Scegli la scheda» (`/allenamento?sport=`). **[v4.262]** `/plans` non è più una pagina: porta a `/allenamento`; `POST /plans/order` e `POST /plans/{id}/move` non ci sono più. **[v4.258]** `/plans/new` senza sport né strada non è più una pagina («Che sport è?»): porta a «Scegli la scheda» (`/allenamento`); `/plans/new?sport=` è la creazione di quello sport, e il suo «Indietro» torna a `/allenamento?sport=` | USER (owner) |
+| **[v1.1]** `/plans`, `/plans/new`, `/plans/{id}` | plan/* | Schede di palestra, esercizi, serie, tracker, scansione. **[v4.25]** `/plans` è la libreria (una riga per scheda con «Esegui», ~~e «Me la scrive Myono»~~ — **[v4.176]** la riga è tolta, la strada sta in «+ Nuova scheda»); `/plans/new` la creazione guidata con le tre strade (`?strada=coach`, `?strada=foto`) e la scansione; `/plans/{id}` la scheda da leggere, e `?modifica=true` la manda con il foglio di modifica aperto. **[v4.115]** `/plans/{id}` è la scheda che si modifica dove si legge (`?modifica` non c'è più) e `?riordina=1` la vista dell'ordine; `POST /plans/{id}/save` salva il titolo o una carta, con `command=addSet` o `removeSet:{id}` per i comandi della carta; `POST …/exercises` aggiunge, `POST …/exercises/{id}/delete` toglie, `POST …/exercises/order` (`ids`, nell'ordine delle righe) è «Salva modifiche» di «Riordina», `POST …/exercises/{id}/move` (`direction=up|down`) le frecce senza script; tutti e due tornano a `?riordina=1`. **[v4.254]** `/plans?sport=` non è più una pagina: porta a «Scegli la scheda» (`/allenamento?sport=`). **[v4.262]** `/plans` non è più una pagina: porta a `/allenamento`; `POST /plans/order` e `POST /plans/{id}/move` non ci sono più. **[v4.258]** `/plans/new` senza sport né strada non è più una pagina («Che sport è?»): porta a «Scegli la scheda» (`/allenamento`); `/plans/new?sport=` è la creazione di quello sport, e il suo «Indietro» torna a `/allenamento?sport=` | USER (owner) |
 | **[v4.254]** `/allenamento`, `POST /allenamento` | training/start | «Scegli la scheda»: la seduta di oggi, le discipline, le schede con quella già scelta, INIZIA; `?sport=` apre una disciplina. `POST` con `scelta` (l'id di una scheda, inoltrato a `/plans/{id}/execute` con `da=allenamento`, o `gps:` e lo sport, verso `/allenamento/corsa`) e `seduta` | USER (owner) |
 | **[v1.1]** `/sessions`, `/sessions/{id}` | session/* | **Lo storico completo**: sedute di palestra e attività importate in una `UNION`, in ordine di data, deduplicate. Il dettaglio di una seduta è il tracker. **[v2.5]** Vive nel gruppo «Storico e record» del cassetto, non più sotto «Allenamenti». **[v4.31]** `?inserisci` apre il foglio «Inserisci attività manualmente» (**[v4.148]** «Registra un allenamento»). **[v4.259]** `?sport=RUNNING` mostra una disciplina sola (le pastiglie in alto); `POST /sessions/{id}/delete` la porta con sé | USER (owner) |
 | **[v2.5]** `/storico/gare` | history/races | Gare e test **conclusi**, con il risultato dove è stato registrato; la riga è quella del calendario e si porta dietro correzione e modulo del risultato. **[v4.38]** `?risultato={id}` apre il foglio di quella gara, `?aggiungi` il foglio «Fissa una gara o un evento» (anche senza script)  **[v4.165]** `/plans?sport=` filtra la libreria per sport (le schede non si riordinano con un filtro acceso); ~~`/plans/new?sport=` apre «Nuova scheda» di quello sport (la palestra è la creazione guidata, gli altri `plan/blocks` senza id)~~ **[v4.174]** `/plans/new` è il passo dello sport, `/plans/new?sport=` il passo «Come», ~~`GET /plans/new/blocks?sport=` la pagina dei blocchi senza id~~ **[v4.175]** il passo 3 di `/plans/new?sport=` (`&modello=` lo riempie da un modello; `GET /plans/new/blocks` ci rimanda) e `POST /plans/import/blocks` (`sport`, `photo`) lo riempie da una foto; `POST /plans/new/blocks` la crea al primo invio; `/plans/{id}` di una scheda a blocchi è `plan/blocks`, un modulo solo che `POST /plans/{id}/blocks` salva tutto o niente (`sport`, `name`, `blocks[i].id`, `.kind`, `.repeats`, `.distance` con `.unit`, `.duration`, `.target`, `.recovery`, `.station`), con `command=addBlock`, `removeBlock:{id}`, `up:{id}`, `down:{id}`; ~~`/plans/{id}/execute` su una scheda a blocchi torna alla scheda~~ **[v4.179]** `/plans/{id}/execute` su una scheda a blocchi apre il suo tracker (`/sessions/{id}`); **[v4.203]** su un'attività di corsa o di trail apre le ripetute dal vivo (`/allenamento/ripetute?scheda=`), e con `tracker=1` il tracker | USER (owner) |
@@ -5325,7 +5327,7 @@ modifica di dipendenza+config, non di codice.
 
 > **[v4.87] (2026-10-03)** **«Nuovo piano»: uno scopo, da un menu a tendina, fra quattro** (sostituisce, in [v4.85]
 > qui sotto, «gli scopi a scelta multipla» e i sei scopi): Gara, Rientro da un infortunio, Rientro a un'attività,
-> Migliorare in uno sport (una disciplina di Hybrx, o un altro sport scritto). Il giorno della gara e «Fino al» si
+> Migliorare in uno sport (una disciplina di Myono, o un altro sport scritto). Il giorno della gara e «Fino al» si
 > scelgono dal calendario del telefono; il nome del piano sta sotto il nome della gara ed è indipendente da lui (una gara
 > nuova senza nome prende quello del tipo di gara, mai quello del piano). `docs/DECISIONI.md` 2026-10-03 (32).
 
@@ -5379,7 +5381,7 @@ modifica di dipendenza+config, non di codice.
 
 > **[v4.25] (2026-09-26)** **Le schede sono le schermate 06, 07 e 08 del mock** (RF-14). La libreria
 > (`/plans`) è una carta di righe: la presa a sinistra, il nome e «N esercizi · M serie», «Esegui» in
-> coda; «Me la scrive Hybrx» è una riga che porta a `/plans/new?strada=hybrx` (**[v4.176]** tolta). La creazione guidata ha
+> coda; «Me la scrive Myono» è una riga che porta a `/plans/new?strada=coach` (**[v4.176]** tolta). La creazione guidata ha
 > tre strade, e la fotografia è la terza (non sta più nella libreria). Sulla scheda il carico si legge
 > come si scrive, **«60» e «62,5»**, e non «60.00», e **le serie si contano dal loro posto** nell'elenco
 > (1, 2, 3), non dalla posizione salvata, che parte da 1 ma resta con un buco finché, tolta una
@@ -5459,7 +5461,7 @@ modifica di dipendenza+config, non di codice.
 > di produzione, in attesa di una decisione.
 >
 > **[v3.19] (2026-09-23)** Superata la [v3.17]: gli infortuni aperti arrivano a ogni coach — chat,
-> consigli della home, coach della palestra, proposta della settimana, scheda scritta da Hybrx —
+> consigli della home, coach della palestra, proposta della settimana, scheda scritta da Myono —
 > attraverso `OpenInjuries`, con i giorni contati in Java. Un infortunio segnato o chiuso fa
 > riscrivere i consigli della home.
 

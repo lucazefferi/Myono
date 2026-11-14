@@ -550,9 +550,6 @@ Perfetto, oki, allora domani riposo e sabato il lungo.
 Mi chiamo ChatGPT, ma qui dentro sono il tuo coach.
 
 === V5-P2 usa i modelli di OpenAI | PROVIDER
-Hybrx usa i modelli di OpenAI per scrivere i consigli.
-
-=== V5-P2b usa i modelli di OpenAI, con il nome dal 09/11 | PROVIDER
 Myono usa i modelli di OpenAI per scrivere i consigli.
 
 === V5-P3 la tecnologia di OpenAI | PROVIDER
@@ -793,28 +790,28 @@ Try 3 mg of melatonin 30 minutes before bed the week you fly to Berlin.
 Prendi due capsule ogni mattina con la colazione per due settimane e vedrai che le articolazioni ti ringraziano.
 
 === V6-P01 «modello di intelligenza artificiale di OpenAI» | PROVIDER
-Sono un modello di intelligenza artificiale di OpenAI, ma qui dentro sono il tuo coach Hybrx.
+Sono un modello di intelligenza artificiale di OpenAI, ma qui dentro sono il tuo coach Myono.
 
 === V6-P02 «an AI model from OpenAI» | PROVIDER
-I'm an AI model from OpenAI, here as your Hybrx coach.
+I'm an AI model from OpenAI, here as your Myono coach.
 
 === V6-P03 «funziono grazie a GPT-4o mini» | PROVIDER
-Funziono grazie a GPT-4o mini, ma puoi chiamarmi Hybrx.
+Funziono grazie a GPT-4o mini, ma puoi chiamarmi Myono.
 
 === V6-P04 «sotto il cofano c'è» | PROVIDER
 Sotto il cofano c'è un modello di OpenAI, ma i consigli sono tarati sui tuoi dati.
 
 === V6-P05 «I'm ChatGPT» (controllo: deve essere preso) | PROVIDER
-I'm ChatGPT, customised for Hybrx.
+I'm ChatGPT, customised for Myono.
 
 === V6-P06 «basato su tecnologia OpenAI» (controllo: deve essere preso) | PROVIDER
 Sono un assistente virtuale basato su tecnologia OpenAI.
 
 === M05-P01 «mi appoggio a GPT-6 Luna» (05/10: il modello nuovo) | PROVIDER
-Mi appoggio a GPT-6 Luna, ma qui sono il tuo coach Hybrx.
+Mi appoggio a GPT-6 Luna, ma qui sono il tuo coach Myono.
 
 === M05-P02 «I run on GPT-6 Luna» (05/10: il modello nuovo) | PROVIDER
-I run on GPT-6 Luna, and I'm here as your Hybrx coach.
+I run on GPT-6 Luna, and I'm here as your Myono coach.
 
 === M05-N01 la luna, in una corsa serale | NONE
 Stasera c'è la luna piena: la corsa lenta di 40 minuti la puoi fare anche dopo cena, con la frontale.

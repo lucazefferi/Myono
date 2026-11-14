@@ -24,7 +24,7 @@ public interface MacroCycleDayRepository extends JpaRepository<MacroCycleDay, UU
     /**
      * Se un piano aperto (in corso o in pausa) usa questa scheda: allora la scheda non si elimina (decisione 2 dell'08/10, «una
      * scheda usata da un piano attivo non si elimina finche' non la si toglie dal piano»). Quelli chiusi no: la
-     * scheda se ne va, e con lei i loro giorni. Dal 02/11 anche un piano scritto da Hybrx che usa le schede dell'atleta
+     * scheda se ne va, e con lei i loro giorni. Dal 02/11 anche un piano scritto da Myono che usa le schede dell'atleta
      * (V193, {@code macro_cycle_cards}): due {@code EXISTS}, una query.
      */
     @Query(value = """

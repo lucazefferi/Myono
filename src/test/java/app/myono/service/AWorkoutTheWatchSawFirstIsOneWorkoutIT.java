@@ -25,7 +25,7 @@ import app.myono.repository.TrainingHistoryRepository;
 /**
  * Una seduta di palestra fusa nell'allenamento che l'orologio aveva già mandato resta una seduta.
  *
- * <p>Giro 3 dello scan (C-1). È l'ordine naturale in palestra: si ferma l'orologio, si apre Hybrx per
+ * <p>Giro 3 dello scan (C-1). È l'ordine naturale in palestra: si ferma l'orologio, si apre Myono per
  * premere «Termina», e all'apertura la pagina sincronizza Health Connect - l'allenamento
  * dell'orologio arriva per primo, e «Termina» ci fonde dentro la seduta. La riga che sopravvive è
  * quella dell'orologio, e l'id della seduta sta solo nella sua osservazione {@code IN_APP}. I quattro

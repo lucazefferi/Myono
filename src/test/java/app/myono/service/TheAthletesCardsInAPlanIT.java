@@ -28,7 +28,7 @@ import app.myono.repository.MacroCycleDayRepository;
 import app.myono.repository.TrainingPlanRepository;
 
 /**
- * <b>Le schede dell'atleta in un piano scritto da Hybrx</b> (V193, `docs/lavoro/DA-FARE.md` §65 passo 3), su PostgreSQL: le
+ * <b>Le schede dell'atleta in un piano scritto da Myono</b> (V193, `docs/lavoro/DA-FARE.md` §65 passo 3), su PostgreSQL: le
  * righe di {@code macro_cycle_cards} nell'ordine spuntato, le sedute del calendario con la scheda e il piano, la risposta a
  * «Due attività uguali di fila» scritta dove la scrive «Organizza», una scheda usata da un piano aperto che non si elimina, e
  * le schede di un altro atleta o troppe che non entrano.
@@ -174,7 +174,7 @@ class TheAthletesCardsInAPlanIT extends DatabaseIntegrationTestBase {
     @Autowired private ExerciseCatalog catalog;
 
     /**
-     * Accanto a una scheda di gambe, Hybrx scrive una parte alta (03/11, Luca: <i>«hai Gambe → scrive una parte alta»</i>):
+     * Accanto a una scheda di gambe, Myono scrive una parte alta (03/11, Luca: <i>«hai Gambe → scrive una parte alta»</i>):
      * con il ripiego di Java, che usa lo stesso scheletro del modello, e la forma letta da PostgreSQL.
      */
     @Test
@@ -213,9 +213,9 @@ class TheAthletesCardsInAPlanIT extends DatabaseIntegrationTestBase {
     }
 
     /**
-     * Le schede che mancano (passo 4): una spuntata per due palestre, e Hybrx scrive l'altra come scheda vera - qui con il
+     * Le schede che mancano (passo 4): una spuntata per due palestre, e Myono scrive l'altra come scheda vera - qui con il
      * ripiego di Java, senza modello - che si attacca al piano dopo quella dell'atleta, segnata come sua, e prende le palestre
-     * che erano del generatore. La pagina del piano la dice «Scritta da Hybrx».
+     * che erano del generatore. La pagina del piano la dice «Scritta da Myono».
      */
     @Test
     @DisplayName("una scheda per due palestre: Myono scrive l'altra, vera, nella libreria e nel piano, «Scritta da Myono»")
@@ -237,10 +237,10 @@ class TheAthletesCardsInAPlanIT extends DatabaseIntegrationTestBase {
                 Long.class, athlete)).as("la scheda è nella libreria dell'atleta").isEqualTo(2L);
         UUID testCard = jdbc.queryForObject("SELECT id FROM training_plans WHERE user_id = ? AND strength_test", UUID.class,
                 athlete);
-        assertThat(jdbc.queryForObject("SELECT hybrx_wrote FROM macro_cycle_cards WHERE cycle_id = ? AND position = 1",
+        assertThat(jdbc.queryForObject("SELECT myono_wrote FROM macro_cycle_cards WHERE cycle_id = ? AND position = 1",
                 Boolean.class, outcome.planId())).isTrue();
         // Il test di forza resta del piano (03/11, «la prima seduta di ogni disciplina dovrebbe essere un test»), e dal 06/11
-        // apre la scheda del test (StrengthTestCard): le altre palestre sono tutte schede dell'atleta o di Hybrx.
+        // apre la scheda del test (StrengthTestCard): le altre palestre sono tutte schede dell'atleta o di Myono.
         assertThat(jdbc.queryForObject("""
                 SELECT count(*) FROM planned_sessions WHERE macro_cycle_id = ? AND sport_type = 'STRENGTH' AND plan_id IS NULL
                 AND note NOT LIKE 'Test%'
@@ -263,7 +263,7 @@ class TheAthletesCardsInAPlanIT extends DatabaseIntegrationTestBase {
     }
 
     /**
-     * La scheda che Hybrx scrive per un piano è una scheda vera (03/11, Luca: <i>«Non vanno bene le schede così hubrx deve
+     * La scheda che Myono scrive per un piano è una scheda vera (03/11, Luca: <i>«Non vanno bene le schede così myono deve
      * creare delle vere e proprie schede con l'editor, eseguibili»</i>): dell'atleta e nella sua libreria, ogni esercizio
      * collegato al catalogo con le sue serie - ripetizioni e recupero sulla griglia da 60 a 300 ogni 30 -, le sedute del
      * piano che la portano, e la riga della pagina del piano che la apre.

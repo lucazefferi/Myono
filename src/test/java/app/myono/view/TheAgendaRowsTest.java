@@ -32,7 +32,7 @@ import app.myono.service.PlannedSessionService.RecordedActivity;
  *   <li>«Come organizzi la settimana», che dice da dove viene la regola — <i>«dal tuo storico» non è
  *       «l'hai scelto tu»</i> — e si apre anche senza script;</li>
  *   <li>i piani che si sommano, da due in su, e «Programma una seduta», che apre il foglio «Nuova seduta» (al
- *       posto di «Chiedi una settimana a Hybrx», andata il 09/10 con L7).</li>
+ *       posto di «Chiedi una settimana a Myono», andata il 09/10 con L7).</li>
  * </ul>
  */
 class TheAgendaRowsTest {

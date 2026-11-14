@@ -37,7 +37,7 @@ import app.myono.util.SlicedPurge;
  * <b>I messaggi che il coach scrive in chat da solo, con le parole di Java</b> (05/11, Luca: <i>«Implementa subito i
  * messaggi in chat. [...] L'importante è che siano messaggi sempre gestiti da Java, quindi che non costano calcolo. E poi,
  * se l'utente risponde con un testo a quei messaggi, allora lì deve subentrare il modello che risponde nel merito, con
- * logica»</i>). Nati dalla carta «Hybrx propone» della home che consigliava di alleggerire per un dolore: <i>«una buona
+ * logica»</i>). Nati dalla carta «Myono propone» della home che consigliava di alleggerire per un dolore: <i>«una buona
  * occasione per far mandare [...] un messaggio in chat all'utente che glielo ricordi, glielo faccia notare e ce lo
  * rimandi»</i>. Le notifiche del telefono verranno dopo, sugli stessi motivi.
  *
@@ -59,9 +59,9 @@ public class CoachNudges {
 
     /** I motivi, come li tiene la colonna {@code coach_nudges.kind}. */
     public enum Kind {
-        /** Sedute nuove che caricano un dolore: la proposta di alleggerirle aspetta in «Hybrx propone». */
+        /** Sedute nuove che caricano un dolore: la proposta di alleggerirle aspetta in «Myono propone». */
         PAIN_PROPOSAL,
-        /** I DOMS del check-up su una seduta di oggi o di domani: la proposta aspetta in «Hybrx propone». */
+        /** I DOMS del check-up su una seduta di oggi o di domani: la proposta aspetta in «Myono propone». */
         DOMS_PROPOSAL,
         /** Un test fatto, con l'allenamento della sua disciplina, senza il risultato. */
         TEST_RESULT,

@@ -16,7 +16,7 @@ import org.junit.jupiter.api.Test;
  * The question asked before anything is deleted, in the application's own voice.
  *
  * <p>Reported from the phone, and the report was one word: "sembra un bug". The browser's confirm()
- * opens with "hybrx-production.up.railway.app dice" above the question and offers the browser's own
+ * opens with "<the Railway address> dice" above the question and offers the browser's own
  * two words underneath — in the browser's language, not the page's. An athlete reading an Italian
  * interface was asked in Italian and then given "OK" and "Cancel" to answer with. That reads as
  * something going wrong, which is the worst possible reading for the one dialogue whose whole job is

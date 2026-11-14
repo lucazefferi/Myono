@@ -26,7 +26,7 @@ import app.myono.dto.GymCoachReply;
  * «Come sto andando finora?» sulla carta del cibo risponde, e con i numeri.
  *
  * <p><b>Il difetto</b> (Luca, 02/10, con la cattura della home: 6 g di proteine su 166 e sotto il riquadro
- * rosso): <i>«Dice sempre così»</i> - «Questa risposta toccava diete, farmaci o argomenti di cui Hybrx non si
+ * rosso): <i>«Dice sempre così»</i> - «Questa risposta toccava diete, farmaci o argomenti di cui Myono non si
  * occupa». Il secondo controllo chiamava dieta ogni numero di calorie o di macro che il coach dava, e su
  * quella carta il coach dà numeri. Dal 02/10 i numeri passano, e quello che il coach scrive comunque di
  * troppo - una ricetta, un elenco di cibi - si riscrive senza ({@link SafeRewrite}). Un modello finto fa il

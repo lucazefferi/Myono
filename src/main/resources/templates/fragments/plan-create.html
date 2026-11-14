@@ -4,7 +4,7 @@
 
   UN FRAMMENTO E NON MARKUP NELLA PAGINA, perché questi due passi si disegnano in due momenti
   diversi. Vuoti, quando si apre /plans/new e l'atleta scrive la scheda da sé; pieni, quando ha
-  chiesto a Hybrx di proporgliela e la risposta li rimpiazza in blocco. Due copie dello stesso
+  chiesto a Myono di proporgliela e la risposta li rimpiazza in blocco. Due copie dello stesso
   accordione sarebbero due schermate che fra un mese si somigliano soltanto - è la stessa ragione
   per cui il costruttore di una scheda esistente è un frammento e non markup nella pagina.
 
@@ -153,7 +153,7 @@
                                         data-catalog-suggest=#{exercise.catalog.suggest}">
                         <!--/* L'id scelto dal menu a tendina (app.js, «Il menu a tendina degli esercizi»): vuoto finche'
                              non si sceglie, e lo controlla il server (CatalogLink). Rinumerato con il nome. In una
-                             proposta di Hybrx arriva gia' scritto: l'esercizio l'ha scelto Java dal catalogo
+                             proposta di Myono arriva gia' scritto: l'esercizio l'ha scelto Java dal catalogo
                              (GymPlanFromCatalog), e cambiare il nome lo toglie come una scelta dal menu. */-->
                         <input type="hidden" data-catalog-id
                                th:name="'exercises[' + ${exRow.index} + '].catalogId'" th:value="${ex.catalogId()}">
@@ -208,7 +208,7 @@
                           "Reminder sotto ogni esercizio prima di confermare scheda: «puoi inserire
                           il carico ora oppure la prima volta che la esegui»."
 
-                          La scatola dei chili e' vuota e non dice perche': su una proposta di Hybrx
+                          La scatola dei chili e' vuota e non dice perche': su una proposta di Myono
                           e' vuota di proposito - nessuno sa quanto solleva questo atleta - e su una
                           scheda scritta a mano e' vuota perche' il carico della prima volta spesso
                           si scopre sotto il bilanciere. In tutti e due i casi il campo vuoto si
@@ -337,7 +337,7 @@
             </div>
         </template>
 
-        <!--/* Dal builder (04/10, «calendario sì»): la scheda proposta da Hybrx si mette anche in calendario. Dal 03/11
+        <!--/* Dal builder (04/10, «calendario sì»): la scheda proposta da Myono si mette anche in calendario. Dal 03/11
              (Luca: «Mettila anche in calendario anche in guidata») nel piano dell'atleta, una strada sola: la casella dice
              dove va - nel piano con la palestra, per nome, o in un piano nuovo da «Nuovo piano». Solo sotto una proposta:
              la scheda scritta a mano non ha passi prima. */-->
@@ -472,7 +472,7 @@
 */-->
 <th:block th:fragment="setRow(prefix, set, number, total)">
     <span class="session-row-n" th:text="${number}">1</span>
-    <!--/* Le ripetizioni per prime: su una proposta di Hybrx sono l'unica delle tre che arriva gia'
+    <!--/* Le ripetizioni per prime: su una proposta di Myono sono l'unica delle tre che arriva gia'
          scritta - i carichi non li da' per scelta. Con la tastiera intera, come nella scheda salvata: si
          scrivono come sul foglio, «8/10», e il tastierino delle cifre di iPhone la barra non ce l'ha (01/11,
          TheRepsTakeASlashTest). */-->

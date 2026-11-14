@@ -1,4 +1,4 @@
-# Security review — Hybrx
+# Security review — Myono
 
 > **Archivio — fotografia del 20/09/2026, non aggiornata.** Lo stato vero della sicurezza è nel
 > registro `docs/lavoro/SCAN-PRODUZIONE.md`. Il confronto voce per voce fra questo documento e il
@@ -148,7 +148,7 @@ CSRF is on for every browser endpoint including `/api/**`, which are called with
 and are therefore exactly as forgeable as a form. Measured: a POST without a token is refused with
 403. The one exception is the Strava webhook, a machine callback that cannot know our token; it
 verifies that the event's athlete id belongs to the connection it claims, so an unsigned public
-callback cannot attach another athlete's activity to a Hybrx account.
+callback cannot attach another athlete's activity to a Myono account.
 
 > **(2026-09-20, audit di settembre — A-1.)** Quella verifica regge per ciò che il webhook
 > *aggiunge*, e non reggeva per ciò che cancella: `delete` e `authorized=false` erano eseguiti sulla

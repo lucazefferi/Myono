@@ -348,7 +348,7 @@ class TheWholePageRendersTest {
     }
 
     /**
-     * I lap, come nella tabella di Garmin: <i>«Hybrx non mostra i lap nei dettagli attività,
+     * I lap, come nella tabella di Garmin: <i>«Myono non mostra i lap nei dettagli attività,
      * aggiungere»</i> (Luca, 25/09). Resa, con le intestazioni, una riga per lap e il totale; e senza
      * lap la carta non c'è.
      */

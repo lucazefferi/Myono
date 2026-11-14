@@ -9,7 +9,7 @@ import java.util.List;
  * Quello che la creazione guidata ha già in mano quando disegna il nome e gli esercizi.
  *
  * <p><b>Perché esiste.</b> Quei due passi si disegnano due volte: vuoti, quando l'atleta ha scelto
- * di scrivere la scheda da sé, e <b>pieni</b>, quando ha chiesto a Hybrx di proporgliela. Sono lo
+ * di scrivere la scheda da sé, e <b>pieni</b>, quando ha chiesto a Myono di proporgliela. Sono lo
  * stesso markup — stesso accordione, stessi comandi, stessi nomi dei campi — e due copie sarebbero
  * due schermate che fra un mese si somigliano soltanto. Con un ripiego vuoto al posto del null il
  * template non ha nessun ramo: cicla su quello che riceve, e quando non c'è niente riceve un
@@ -29,7 +29,7 @@ public record PlanDraftView(String name, String summary, List<ScannedExercise> e
         exercises = exercises == null ? null : java.util.Collections.unmodifiableList(new java.util.ArrayList<>(exercises));
     }
 
-    /** Come nasceva la creazione guidata prima che Hybrx potesse riempirla: un esercizio, una serie. */
+    /** Come nasceva la creazione guidata prima che Myono potesse riempirla: un esercizio, una serie. */
     public static PlanDraftView blank() {
         return new PlanDraftView("", null, blankExercises());
     }
@@ -43,7 +43,7 @@ public record PlanDraftView(String name, String summary, List<ScannedExercise> e
         return !name.isBlank();
     }
 
-    /** Vero quando Hybrx ha anche spiegato la scheda: la risposta può non averlo fatto. */
+    /** Vero quando Myono ha anche spiegato la scheda: la risposta può non averlo fatto. */
     public boolean hasSummary() {
         return summary != null && !summary.isBlank();
     }

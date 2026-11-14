@@ -16,9 +16,9 @@
 </head>
 <body>
 <main class="app-shell tester-welcome">
-    <p class="eyebrow" th:text="#{tester.eyebrow}">The Hybrx test</p>
+    <p class="eyebrow" th:text="#{tester.eyebrow}">The Myono test</p>
     <h1 class="page-title" th:text="#{tester.heading}">Welcome to the test 👋</h1>
-    <p class="muted tester-intro" th:text="#{tester.intro}">Thank you for trying Hybrx before anyone else.</p>
+    <p class="muted tester-intro" th:text="#{tester.intro}">Thank you for trying Myono before anyone else.</p>
 
     <section class="card tester-card">
         <h2 th:text="#{tester.daily}">Every day, 2 minutes</h2>
@@ -63,7 +63,7 @@
         <h2 th:text="#{tester.know}">Good to know</h2>
         <ul class="tester-list">
             <li th:if="${!#strings.isEmpty(testerEndsOn)}" th:text="#{tester.know.ends(${testerEndsOn})}">The test ends on…</li>
-            <li th:text="#{tester.know.doctor}">Hybrx does not diagnose.</li>
+            <li th:text="#{tester.know.doctor}">Myono does not diagnose.</li>
             <li th:text="#{tester.know.data}">Your data stays yours.</li>
         </ul>
         <p class="tester-more" th:text="#{tester.bye}">Enjoy your training!</p>
@@ -78,11 +78,11 @@
             <label for="tester-accept" th:text="#{tester.accept}">I have read and accept the conditions</label>
         </div>
         <p class="field-error" data-arrive-here th:if="${testerError}" th:text="#{${testerError}}">Tick the box.</p>
-        <button class="btn btn-primary tester-go" type="submit" th:text="#{tester.go}">Open Hybrx</button>
+        <button class="btn btn-primary tester-go" type="submit" th:text="#{tester.go}">Open Myono</button>
     </form>
     <th:block th:unless="${acceptedOn == null}">
         <p class="muted tester-accepted" th:text="#{tester.accepted(${when.formatDate(acceptedOn, 'd MMMM yyyy')})}">Accepted on…</p>
-        <a class="btn btn-primary tester-go" th:href="@{/dashboard}" th:text="#{tester.back}">Back to Hybrx</a>
+        <a class="btn btn-primary tester-go" th:href="@{/dashboard}" th:text="#{tester.back}">Back to Myono</a>
     </th:block>
 </main>
 </body>

@@ -119,7 +119,7 @@ public class InAppWorkoutHistory {
      *
      * <p>Senza titolo la corsa libera: il nome della seduta e' lo sport, e un orologio che si unisce tiene il suo; lo storico
      * ripiega sullo sport. Le ripetute dal vivo (lotto 2) hanno il nome della loro scheda. L'orologio vince sui numeri (la regola delle sedute a blocchi in
-     * {@code DuplicateWorkoutMerge}), Hybrx sullo sport.
+     * {@code DuplicateWorkoutMerge}), Myono sullo sport.
      */
     private void recordLive(UUID userId, WorkoutSession session, String externalId, int durationSeconds) {
         Integer meters = session.getDistanceM();

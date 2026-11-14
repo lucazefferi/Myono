@@ -13,7 +13,7 @@ import app.myono.dto.TextLimits;
 /**
  * Una domanda rifiutata prima di essere salvata torna a chi l'ha scritta (taglio 7, D1 e D2, 26/09).
  *
- * <p><b>Prima.</b> {@code /chat}, 368 caratteri scritti, tocco sulla freccia: il server rispondeva «Hybrx
+ * <p><b>Prima.</b> {@code /chat}, 368 caratteri scritti, tocco sulla freccia: il server rispondeva «Myono
  * non è disponibile al momento.», la casella era vuota, la bolla provvisoria sparita, e il messaggio non
  * era da nessuna parte - a 390 e a 360 punti. Stessa strada per ogni rifiuto che arriva prima di salvare
  * la domanda: il tetto delle 25, il ritmo al minuto, i 300 messaggi del giorno, le foto rifiutate. E senza

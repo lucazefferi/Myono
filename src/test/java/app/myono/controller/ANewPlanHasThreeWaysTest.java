@@ -37,7 +37,7 @@ import app.myono.view.GymPages;
 import app.myono.view.TemplatePages;
 
 /**
- * <b>Una scheda nuova ha tre strade, come nel mock 07: la scrivo io, me la scrive Hybrx, la
+ * <b>Una scheda nuova ha tre strade, come nel mock 07: la scrivo io, me la scrive Myono, la
  * fotografo.</b>
  *
  * <p>Prima la foto stava in una piega di {@code /plans} («Importa una scheda»), sotto a «Crea una
@@ -115,7 +115,7 @@ class ANewPlanHasThreeWaysTest {
     }
 
     /**
-     * {@code ?strada=} arriva dalla riga «Me la scrive Hybrx» di {@code /plans} e dal ritorno di una
+     * {@code ?strada=} arriva dalla riga «Me la scrive Myono» di {@code /plans} e dal ritorno di una
      * foto respinta. <b>Nullo, vuoto o sconosciuto è «la scrivo io»</b>, e un valore nullo non è un
      * 500: {@code List.of(...).contains(null)} e uno {@code switch} su una stringa nulla lanciano
      * ({@code src/main/java/CLAUDE.md}). E una strada che non può funzionare non si sceglie: senza
@@ -184,7 +184,7 @@ class ANewPlanHasThreeWaysTest {
         assertThat(open.group()).as("lo nasconde lo script, non il server")
                 .doesNotContainPattern("\\shidden(?=[\\s>=])")
                 .doesNotContain("style=");
-        // E i due passi del builder (04/10), che sono della strada di Hybrx soltanto: senza script si
+        // E i due passi del builder (04/10), che sono della strada di Myono soltanto: senza script si
         // compilano di seguito, come tutto il resto.
         Matcher only = Pattern.compile("<fieldset[^>]*data-plan-create-only=\"coach\"[^>]*>").matcher(page);
         int builderSteps = 0;
@@ -203,7 +203,7 @@ class ANewPlanHasThreeWaysTest {
     }
 
     /**
-     * <b>La regola che nasconde Hybrx e la foto finché lo script non ha scelto la strada vale solo con
+     * <b>La regola che nasconde Myono e la foto finché lo script non ha scelto la strada vale solo con
      * lo script</b>: fuori da {@code @media (scripting: enabled)} nasconderebbe i due pannelli per
      * sempre a chi non ce l'ha, perché la classe che la spegne la mette lo script (verifica delle
      * prove, V3).
@@ -353,7 +353,7 @@ class ANewPlanHasThreeWaysTest {
         assertThat(panel).containsPattern("<div[^>]*alert-error[^>]*data-arrive-here|<div[^>]*data-arrive-here[^>]*alert-error");
     }
 
-    /** Senza script «Scrivimela» rimanda la pagina intera: con le sue tre strade, e Hybrx scelta. */
+    /** Senza script «Scrivimela» rimanda la pagina intera: con le sue tre strade, e Myono scelta. */
     @Test
     @DisplayName("la risposta senza script di «Scrivimela» ha le tre strade, e Myono scelta")
     void theDraftWithoutAScriptKeepsTheThreeWays() {

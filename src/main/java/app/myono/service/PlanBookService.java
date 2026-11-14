@@ -213,7 +213,7 @@ public class PlanBookService {
      * Quello che il modulo chiede quando il piano ha la palestra (02/11, DA-FARE §65 passo 3).
      *
      * @param cards       le schede di palestra dell'atleta da usare, nell'ordine spuntato: vuoto per «Nuove, me le scrive
-     *                    Hybrx» o per chi non ne ha
+     *                    Myono» o per chi non ne ha
      * @param alike       la risposta a «Due attività uguali di fila», con la parola del modulo: {@code si}, {@code mai},
      *                    {@code chiedi} («Quando approvo io», 05/11), o null non risposto (la scelta di prima resta)
      */
@@ -431,9 +431,9 @@ public class PlanBookService {
     }
 
     /**
-     * Le schede che Hybrx ha appena scritto per un piano (02/11, DA-FARE §65 passo 4: {@code GymBuilder.writeForAPlan}, fuori
+     * Le schede che Myono ha appena scritto per un piano (02/11, DA-FARE §65 passo 4: {@code GymBuilder.writeForAPlan}, fuori
      * da questa transazione perché chiama il modello) si attaccano al piano dopo quelle dell'atleta, segnate come sue
-     * ({@code hybrx_wrote}), e le settimane si riscrivono: le palestre che erano del generatore diventano quelle schede. Solo un
+     * ({@code myono_wrote}), e le settimane si riscrivono: le palestre che erano del generatore diventano quelle schede. Solo un
      * piano aperto dell'atleta, del generatore e non verso una gara contata, e solo schede sue di palestra.
      *
      * @return le sedute riscritte, o niente quando non si attacca niente
@@ -466,7 +466,7 @@ public class PlanBookService {
 
     /**
      * Il piano a cui vanno le schede della creazione guidata con «Mettila anche in calendario» (03/11, Luca: <i>«Mettila
-     * anche in calendario anche in guidata»</i>; DA-FARE §65, una strada sola): il piano aperto più recente scritto da Hybrx
+     * anche in calendario anche in guidata»</i>; DA-FARE §65, una strada sola): il piano aperto più recente scritto da Myono
      * che ha la palestra - non un piano di schede, non il blocco di una gara -, o vuoto. Una lettura sola, per l'atleta: la
      * pagina della proposta lo nomina ({@link #planWithGymTitle}), e {@link #takeTheGymDays} lo usa.
      */
@@ -488,7 +488,7 @@ public class PlanBookService {
 
     /**
      * Le schede appena scritte dalla creazione guidata prendono le palestre del piano dell'atleta ({@link #planWithGym}),
-     * come «Uso le mie»: diventano le sue schede ({@code macro_cycle_cards}, scritte da Hybrx), al posto di quelle che il
+     * come «Uso le mie»: diventano le sue schede ({@code macro_cycle_cards}, scritte da Myono), al posto di quelle che il
      * piano aveva - che restano nella libreria -, e le settimane si riscrivono da oggi: le sedute fatte e quelle cambiate a
      * mano restano. Più schede che palestre ruotano, settimana A e settimana B; oltre il doppio delle palestre restano
      * fuori ({@link #MOST_CARDS_PER_GYM_DAY}). Fino al 03/11 la casella creava un piano di schede nuovo

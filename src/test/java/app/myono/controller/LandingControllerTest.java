@@ -43,7 +43,7 @@ class LandingControllerTest {
     @DisplayName("an athlete who is already signed in goes straight to the dashboard")
     void signedInGoesToTheDashboard() {
         when(users.find()).thenReturn(Optional.of(
-                new CurrentUser(UUID.randomUUID(), "athlete@hybrx.app", "Athlete", Role.USER)));
+                new CurrentUser(UUID.randomUUID(), "athlete@myono.app", "Athlete", Role.USER)));
 
         assertThat(controller.landing()).isEqualTo("redirect:/dashboard");
     }

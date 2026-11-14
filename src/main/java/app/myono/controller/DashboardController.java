@@ -632,7 +632,7 @@ public class DashboardController {
         // consiglio del giorno si chiede - Luca: «Il coach non deve caricare nessun consiglio del giorno finché l'utente
         // non ha compilato il report sui dolori [...] evitiamo il doppio calcolo» -: detto il numero, i consigli si
         // scrivono con il dolore di oggi dentro (l'impronta dei consigli porta i dolori, OpenInjuries). La carta sta al
-        // posto di «Hybrx dice» (readiness-hero). Una lettura sola, sull'indice dei dolori, e la stessa lista serve alle
+        // posto di «Myono dice» (readiness-hero). Una lettura sola, sull'indice dei dolori, e la stessa lista serve alle
         // righe qui sotto.
         var openPains = painFollowUp.open(user.id());
         var painAsk = painFollowUp.dueFor(openPains, athlete.now(),

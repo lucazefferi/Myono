@@ -9,7 +9,7 @@ import org.springframework.data.repository.query.Param;
 
 import app.myono.model.MacroCycleCard;
 
-/** Le schede di palestra di un piano scritto da Hybrx (V193). Ogni query nomina l'atleta, come le altre di questo pacchetto. */
+/** Le schede di palestra di un piano scritto da Myono (V193). Ogni query nomina l'atleta, come le altre di questo pacchetto. */
 public interface MacroCycleCardRepository extends JpaRepository<MacroCycleCard, UUID> {
 
     /** Le schede di un piano, nell'ordine in cui l'atleta le ha spuntate: la settimana A prende le prime. */

@@ -18,7 +18,7 @@ import app.myono.repository.PainReportRepository.PainReport;
  * <b>I dolori aperti stanno nella pagina «Dolori e infortuni», separati dagli infortuni veri</b> (Luca, 06/10: «salvare
  * a db i dolori nella stessa sezione infortuni [...] categorizzarli come dolore lieve medio alto tenendoli separati da
  * vero infortunio», e «dai la possibilità di cancellare dolori allo user»). Dal più forte: la zona, la fascia, il numero,
- * la X; nel foglio la barra del numero di adesso, e da 3 in su «Segnalo fra gli infortuni». E lo stesso giorno: Hybrx
+ * la X; nel foglio la barra del numero di adesso, e da 3 in su «Segnalo fra gli infortuni». E lo stesso giorno: Myono
  * che parla in prima persona in cima, ogni sezione con il suo «+», e un dolore che si aggiunge a mano.
  */
 class ThePainsAreOnTheInjuriesPageTest {
@@ -85,7 +85,7 @@ class ThePainsAreOnTheInjuriesPageTest {
     /**
      * Ogni sezione ha il suo «+» (Luca, 06/10: «sistema layout»): «Aggiungi un infortunio» stava sotto la testata, sopra
      * i dolori, e si leggeva come il comando dei dolori. Le due sezioni ci sono anche senza dolori: «Aggiungi un dolore»
-     * ha bisogno della sua. In cima Hybrx dice, in prima persona, che li segna lui.
+     * ha bisogno della sua. In cima Myono dice, in prima persona, che li segna lui.
      */
     @Test
     @DisplayName("Myono in cima, poi un comando solo, che apre dal basso «Cosa vuoi segnare?» con le due strade")

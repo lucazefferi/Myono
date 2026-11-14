@@ -2,7 +2,7 @@
 
 La parola «nooem» in sei varianti di colore. Luca l'ha chiesta il 04/11 al posto di «Nooen» e «Nuem» (*«Nooen non è già nuem
 neanche, fai Nooem»*), ed è disegnata con le regole di «myono» ([`logo-myono/`](../logo-myono/README.md)). **Non è
-nell'applicazione**: il nome dell'app resta «Hybrx» finché Luca non decide (`docs/lavoro/COMUNICAZIONE.md`, «Da decidere: il
+nell'applicazione**: il nome dell'app resta quello di allora finché Luca non decide (`docs/lavoro/COMUNICAZIONE.md`, «Da decidere: il
 nome»), e questi file stanno qui perché le altre sessioni li possano vedere e partire da loro. Non sono serviti dal sito: non
 stanno in `static/`.
 

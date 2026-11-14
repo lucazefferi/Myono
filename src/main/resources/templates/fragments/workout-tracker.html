@@ -309,7 +309,7 @@
         <ul th:replace="~{fragments/workout-tracker :: legsRows(${heavyLegs.rows()})}"></ul>
         </th:block>
         <!--/* Quello che l'atleta ha cambiato o tolto per conto suo (12/10, Luca: «questo l'ho cambiato io ma messo così
-             sembra combaciato da Hybrx per alleggerire le gambe»): sotto, con un titolo suo, e senza le gambe. */-->
+             sembra combaciato da Myono per alleggerire le gambe»): sotto, con un titolo suo, e senza le gambe. */-->
         <th:block th:unless="${#lists.isEmpty(heavyLegs.own())}">
         <h2 class="heavy-legs-title"
             th:classappend="${#lists.isEmpty(heavyLegs.rows())} ? '' : 'heavy-legs-own'"

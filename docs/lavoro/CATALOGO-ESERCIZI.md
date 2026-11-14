@@ -57,7 +57,7 @@ e per i nomi italiani.
 ## 2. Fotografia del 04/10: com'è oggi
 
 - **Il nome di un esercizio è testo libero** (`TrainingPlanExercise`: *«No catalogue to pick from»*). Lo scrive
-  il modello quando Hybrx propone una scheda (builder e chat, `GymPlanWriter`), l'atleta quando la scrive a mano,
+  il modello quando Myono propone una scheda (builder e chat, `GymPlanWriter`), l'atleta quando la scrive a mano,
   la trascrizione quando arriva da una foto. Lo stesso esercizio si chiama «Panca piana» in una scheda e
   «Bench press» in un'altra, e per lo storico sono due esercizi.
 - **Come si esegue lo scrive il modello**, ogni volta (`notes`, fino a 260 caratteri per esercizio).
@@ -120,8 +120,8 @@ L'unica sorgente, rivista da Davide in un diff. Per ogni esercizio:
 
 | Campo | Cosa | Lotto |
 |---|---|---|
-| `id` | l'id della sorgente (`Barbell_Squat`), o `own_…` per i nostri (`hybrx_…` fino al 12/11: quelli restano nel file, ritirati, DECISIONI 2026-11-12 (2)); `[A-Za-z0-9_-]{1,80}` | 1 |
-| `source` | `free-exercise-db` o `own` (`hybrx` sui 35 ritirati) | 1 |
+| `id` | l'id della sorgente (`Barbell_Squat`), o `own_…` per i nostri (con gli id di prima fino al 12/11: rimasti nel file, ritirati, DECISIONI 2026-11-12 (2), fino al 14/11, quando V228 li ha tolti); `[A-Za-z0-9_-]{1,80}` | 1 |
+| `source` | `free-exercise-db` o `own` (sui 35 ritirati, fino al 14/11, il nome di prima) | 1 |
 | `nameIt`, `nameEn` | il nome nelle due lingue, tutti e due obbligatori, al più 120 caratteri | 1 |
 | `aliases` | **i sinonimi univoci**, nelle due lingue: collegano un nome scritto a mano a questo esercizio («panca piana», «bench press flat»). Unici in tutto il catalogo | 1 |
 | `searchWords` | **le parole di ricerca**: suggeriscono soltanto, non collegano mai («panca», «curl», «rematore» stanno su più esercizi) | 1 |
@@ -186,7 +186,7 @@ ricerca deve funzionare a prescindere dalla lingua»*.
   istruzioni di esecuzione nella stessa lingua. Chi passa all'inglese vede «Barbell bench press» dove vedeva
   «Panca piana con bilanciere», sulle schede, nel tracker, nello storico, in «Sostituisci».
 - **Quale nome cambia con la lingua, e quale no.** Un esercizio scelto dal catalogo (`catalog_linked_by =
-  choice`: da Hybrx, da «Sostituisci», dai suggerimenti mentre si scrive) si mostra **sempre** dal catalogo,
+  choice`: da Myono, da «Sostituisci», dai suggerimenti mentre si scrive) si mostra **sempre** dal catalogo,
   nella lingua del momento: la colonna `name` tiene il nome di quando è stato scelto e non si legge per
   mostrarlo. Un nome **scritto dall'atleta** resta il suo, in qualunque lingua (la regola 6): sotto, piccolo,
   «collegato a» dice l'esercizio del catalogo nella lingua del momento.
@@ -265,12 +265,12 @@ sola «panca personal», «record panca» risponde `similar` con la frase del se
 Un PT segue le variabili di programmazione della NSCA: **analisi dei bisogni, scelta degli esercizi,
 frequenza, ordine, carico e ripetizioni, volume, recuperi**, e poi la progressione
 ([NSCA, cap. 17](https://www.ptpioneer.com/personal-training/certifications/nsca-cscs/cscs-chapter-17/)). Ogni
-passo qui sotto dice da dove prende i dati in Hybrx e quale regola applica. **I numeri sono proposte da
+passo qui sotto dice da dove prende i dati in Myono e quale regola applica. **I numeri sono proposte da
 confermare con Davide.**
 
-### 5.1 L'analisi dei bisogni: cosa sa Hybrx dell'atleta
+### 5.1 L'analisi dei bisogni: cosa sa Myono dell'atleta
 
-| Il PT chiede | Hybrx lo sa da |
+| Il PT chiede | Myono lo sa da |
 |---|---|
 | Che obiettivo hai | lo scopo del builder; gli obiettivi (`users.getGoals`); la gara segnata (date) |
 | Da quanto ti alleni | l'esperienza del builder; altrimenti lo storico delle sedute di palestra e dei carichi |
@@ -289,7 +289,7 @@ confermare con Davide.**
   [Newswise](https://www.newswise.com/articles/acsm-unveils-landmark-2026-resistance-training-guidelines-first-update-in-17-years)),
   e la frequenza dei principianti è due o tre volte a settimana
   ([ACSM 2009](https://www.sportgeneeskunde.com/wp-content/uploads/ACSM-Position-Stand-Progression-Models-in-Resistance-Training-for-Healthy-Adults.pdf)).
-- **La divisione dai giorni** (quando lo scopo è «Hybrx decide»), proposta:
+- **La divisione dai giorni** (quando lo scopo è «Myono decide»), proposta:
 
 | Giorni | Principiante | Intermedio o esperto |
 |---|---|---|
@@ -351,13 +351,13 @@ con un'aderenza che conta più della prescrizione perfetta (ACSM 2026).
 > usa in sala - principiante 10 e 12, forza 5 e 8, massa 8 e 12, dimagrire 10 e 15, condizione 8 e 12, rientro 10 e 12 -, i
 > secondi 40″ e i metri 25 m. La tabella sopra resta la fonte. Le parole dell'atleta possono chiedere schemi in ogni seduta e
 > un numero di esercizi: lo scheletro li aggiunge, li tiene anche oltre i minuti, e riempie con gli accessori dei muscoli
-> della seduta (`GymSkeleton.COMPLETES`). I giorni della settimana li sceglie Hybrx dalle volte (`GymBuilder.chooseDays`).
+> della seduta (`GymSkeleton.COMPLETES`). I giorni della settimana li sceglie Myono dalle volte (`GymBuilder.chooseDays`).
 > Tutte proposte da rivedere con Davide. `docs/DECISIONI.md` 2026-10-14 (1).
 >
 > **[02/11]** **I recuperi dalle ripetizioni, con le regole di Luca, e sempre sulla griglia delle schede** (da 60 a 300
 > secondi, ogni 30): fino a 7 ripetizioni 180, a 8 150 (*«L'otto sta nella forza»*), 9-10 120, 11-12 90, oltre 12 - e ogni
 > esercizio a tempo o a metri - 60 (`GymSkeleton.restFor`). La colonna «Recupero» della tabella sopra non vale più per le
-> schede che scrive Hybrx: la forza da 5 aveva 150 e gli altri 75, 105 e 45, fuori griglia. Con i recuperi più lunghi due
+> schede che scrive Myono: la forza da 5 aveva 150 e gli altri 75, 105 e 45, fuori griglia. Con i recuperi più lunghi due
 > principali da quattro serie non stanno in mezz'ora: tolti gli accessori, una serie in meno al più lungo, mai sotto due
 > (non quando l'atleta ha chiesto quanti esercizi almeno). `docs/DECISIONI.md` 2026-11-02 (39).
 
@@ -636,7 +636,7 @@ e largo il doppio con il bagliore, gli altri vuoti; sopra, a destra, «Passo 2 d
 |---|---|---|
 | Onboarding | trattini | il componente comune, com'è (il riferimento) |
 | Check-up | trattini alti 3, senza quello in corso | il componente comune |
-| Crea una nuova scheda | pallini con il nome di ogni tappa | trattini; «Passo 2 di 4 · Giorni» sopra; le tappe si rinumerano come oggi (2 per la scheda scritta a mano, 4 per Hybrx) |
+| Crea una nuova scheda | pallini con il nome di ogni tappa | trattini; «Passo 2 di 4 · Giorni» sopra; le tappe si rinumerano come oggi (2 per la scheda scritta a mano, 4 per Myono) |
 | Fogli a passi («Nuova seduta», «Segna una gara») | solo «Passo 1 di 2» | trattini sotto l'occhiello |
 
 Una prova tiene la regola: ogni barra di avanzamento delle pagine rese usa la classe comune, e nessuna regola del
@@ -684,7 +684,7 @@ fabbrica per un prodotto solo. Le regole della §5 sono scritte da Claude dalle 
 
 **Lotto 0 - Le barre a trattini.** Il componente dell'onboarding diventa comune (§9); la creazione scheda, il check-up
 e i fogli a passi lo usano. Prove: ogni barra resa usa la classe comune; nessuna regola disegna un pallino di
-avanzamento; la creazione scheda ha 2 trattini sulla strada scritta a mano e 4 su quella di Hybrx. Catture.
+avanzamento; la creazione scheda ha 2 trattini sulla strada scritta a mano e 4 su quella di Myono. Catture.
 
 **Lotto 1 - Il catalogo.** `catalogo/esercizi.json` (appendice A: id, nomi, sinonimi univoci, parole di ricerca,
 schema, attrezzo, livello), `V138`, `ExerciseCatalogLoader`, `ExerciseCatalog` (di sola lettura, `of(lista)`), la

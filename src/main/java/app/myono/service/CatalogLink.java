@@ -19,7 +19,7 @@ import app.myono.repository.TrainingPlanExerciseRepository;
  * `docs/lavoro/CATALOGO-ESERCIZI.md` §7.3).
  *
  * <p><b>Perché in un posto solo.</b> Un esercizio si scrive da molte strade - la scheda nuova, le carte della scheda,
- * il tracker, la foto di una scheda, Hybrx, «Memorizza per prossime sedute» - e un collegamento deciso in
+ * il tracker, la foto di una scheda, Myono, «Memorizza per prossime sedute» - e un collegamento deciso in
  * ognuna a modo suo sarebbe una regola per strada, che si allontanano. Le strade chiamano qui.
  *
  * <p><b>La regola.</b> Un id mandato dal modulo (scelto dalla lista) vale solo se è un esercizio del catalogo, non
@@ -123,7 +123,7 @@ public class CatalogLink {
                 : catalog.find(id).filter(exercise -> !exercise.retired());
     }
 
-    /** Il collegamento di un nome che nessuno ha scelto da una lista: la foto di una scheda, Hybrx. */
+    /** Il collegamento di un nome che nessuno ha scelto da una lista: la foto di una scheda, Myono. */
     public Link byName(String name) {
         return catalog.named(name).map(exercise -> new Link(exercise.id(), CatalogLinkedBy.ALIAS)).orElse(Link.NONE);
     }

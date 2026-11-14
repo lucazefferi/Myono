@@ -43,7 +43,7 @@ import app.myono.service.ProgrammeService;
  * <p><b>Chiesto cosi'</b> (Luca, 03/10): <i>«aggiungi nella voce I miei piani nel menu laterale una
  * voce che si chiama piani di allenamento che rimanda a tutti i piani creati»</i>, e poi: un piano
  * si crea da solo, un evento si crea da solo, e dopo ognuno dei due si chiede se collegarli. Il mock
- * approvato e' «Hybrx, eventi e piani» (03/10).
+ * approvato e' «Myono, eventi e piani» (03/10).
  *
  * <p><b>Nessuna chiamata al modello da qui.</b> Un piano verso una gara apre il blocco che il
  * generatore conta in Java; gli altri si riempiono una settimana alla volta con «Proponi la
@@ -471,7 +471,7 @@ public class PlanBookController {
     }
 
     /**
-     * Il piano scritto: la creazione, le schede che Hybrx scrive per le palestre che mancano, e la pagina del piano con le sue
+     * Il piano scritto: la creazione, le schede che Myono scrive per le palestre che mancano, e la pagina del piano con le sue
      * frasi. La strada di «Conferma e metti a calendario» (06/11), e del modulo quando la proposta non c'è.
      */
     private String createNow(UUID userId, PlanBookService.Request request, PlanDraft draft,
@@ -503,7 +503,7 @@ public class PlanBookController {
         } else if (draft.note() != null && !draft.note().isBlank()) {
             redirect.addFlashAttribute("planNoteKey", "trainingPlan.note.nothingForTheDays");
         }
-        // Le schede di palestra che mancano le scrive Hybrx come schede vere (02/11, DA-FARE §65 passo 4): «Nuove», o meno
+        // Le schede di palestra che mancano le scrive Myono come schede vere (02/11, DA-FARE §65 passo 4): «Nuove», o meno
         // schede spuntate che palestre a settimana. Dopo il piano e fuori dalla sua transazione, perché chiamano il modello
         // (il ripiego di Java senza): se non si scrivono, le palestre restano quelle del generatore.
         PlanCalendar.Written written = new PlanCalendar.Written(outcome.written(), outcome.dropped(), outcome.counted());
@@ -884,7 +884,7 @@ public class PlanBookController {
             return off != null && off.contains(day);
         }
 
-        /** «Nuove, me le scrive Hybrx» scelto: le righe delle schede si spengono. Il modulo nuovo parte da «Uso le mie». */
+        /** «Nuove, me le scrive Myono» scelto: le righe delle schede si spengono. Il modulo nuovo parte da «Uso le mie». */
         public boolean newCards() {
             return "nuove".equals(gymSource);
         }

@@ -23,7 +23,7 @@ import app.myono.service.LabService;
 import app.myono.service.UserService;
 
 /**
- * «I tuoi consensi»: cosa Hybrx legge dal telefono, con un interruttore per ognuna, e cosa l'atleta ha accettato
+ * «I tuoi consensi»: cosa Myono legge dal telefono, con un interruttore per ognuna, e cosa l'atleta ha accettato
  * iscrivendosi (23/10).
  *
  * <p>Era stata disegnata il 20/10 e approvata, e poi persa: al «Push su main» era partito un altro ramo. Rifatta dal mock
@@ -107,7 +107,7 @@ public class ConsentsController {
     /**
      * Il sì del pop-up che si apre accendendo una lettura mai concessa (25/10): il consenso a quella lettura sola, e
      * accesa ({@link HealthConsentService#grantFrom}); per le calorie anche i passi. Si torna alla pagina, con la riga che
-     * dice «Acceso ora ✓». Il GPS, che un consenso di Hybrx non ce l'ha, e il pilota spento sono un 404.
+     * dice «Acceso ora ✓». Il GPS, che un consenso di Myono non ce l'ha, e il pilota spento sono un 404.
      */
     @PostMapping("/consensi/{read}/consenso")
     public String grantFrom(@PathVariable("read") String slug, RedirectAttributes redirect) {

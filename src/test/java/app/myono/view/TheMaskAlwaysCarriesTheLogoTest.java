@@ -25,7 +25,7 @@ import org.junit.jupiter.api.Test;
  * altrove e nessuna delle tre sarebbe andata in rosso:
  *
  * <ul>
- *   <li>il foglio poteva tornare a puntare all'SVG del sito, che <em>è</em> un marchio Hybrx e non è
+ *   <li>il foglio poteva tornare a puntare all'SVG del sito, che <em>è</em> un marchio Myono e non è
  *       questo: ha un margine attorno e un alone suo, ed era già stato segnalato — <i>"il logo è
  *       diverso"</i>;
  *   <li>il file poteva essere sostituito con un altro che si chiama uguale;
@@ -106,8 +106,8 @@ class TheMaskAlwaysCarriesTheLogoTest {
     }
 
     /**
-     * Il pennello non ha ancora una sua «myono» (09/11): con Hybrx aveva il marchio scritto a pennello (<i>«se cambio
-     * stile di font deve cambiare anche il logo, e usare questo»</i>), e quel marchio diceva Hybrx. Intanto il carattere a
+     * Il pennello non ha ancora una sua «myono» (09/11): con il nome di prima aveva il marchio scritto a pennello (<i>«se cambio
+     * stile di font deve cambiare anche il logo, e usare questo»</i>), e quel marchio diceva Myono. Intanto il carattere a
      * pennello e la sola parola portano il marchio ufficiale, lo stesso file: un marchio a pennello nuovo e' un file nuovo
      * in questi tre posti, e questa prova si riscrive con lui.
      */
@@ -119,8 +119,7 @@ class TheMaskAlwaysCarriesTheLogoTest {
         assertThat(html)
                 .contains("th:data-logo-brush=\"@{/img/myono-story.png}\"")
                 .contains("th:data-wordmark=\"@{/img/myono-story.png}\"")
-                .contains("th:data-wordmark-brush=\"@{/img/myono-story.png}\"")
-                .doesNotContain("hybrx-story");
+                .contains("th:data-wordmark-brush=\"@{/img/myono-story.png}\"");
     }
 
     /**

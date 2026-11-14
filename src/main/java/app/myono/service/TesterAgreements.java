@@ -37,7 +37,7 @@ import app.myono.repository.AgreementRepository.Accepted;
  * <p><b>Oppure si rifirma</b>: una card che alza anche {@code signAgainFrom} non vale più nella versione di prima, e chi
  * l'aveva accettata torna alla card come se non l'avesse mai vista, con il cancello dell'ingresso davanti. L'NDA dal 09/11,
  * versione 2 per il nuovo nome (Luca: <i>«Accordi fai versione 2 da rifirmare per tutti e spiega all'inizio che è per il
- * rebranding»</i>): un accordo firmato su «Hybrx» si riaccetta su «Myono», con nome, cognome e data di nascita.
+ * rebranding»</i>): un accordo firmato sul nome di prima si riaccetta su «Myono», con nome, cognome e data di nascita.
  */
 @Service
 public class TesterAgreements {

@@ -22,7 +22,7 @@ import app.myono.model.SportType;
  *
  * @param totalSets how many sets this schedule holds in total, for the library card
  * @param blocks    i blocchi in ordine, dove letti; vuoto per la palestra e dove non servono
- * @param myonoWrote se l'ha scritta Hybrx (V220): «Scegli la scheda» la mette fra le sue
+ * @param myonoWrote se l'ha scritta Myono (V220): «Scegli la scheda» la mette fra le sue
  */
 public record TrainingPlanView(UUID id, String name, String summary,
         List<PlanExerciseView> exercises, long totalSets, SportType sport, List<PlanBlockView> blocks,
@@ -44,7 +44,7 @@ public record TrainingPlanView(UUID id, String name, String summary,
         this(id, name, summary, exercises, totalSets, SportType.STRENGTH, List.of());
     }
 
-    /** Vero quando Hybrx ha scritto anche il perché: sulle altre schede non c'è nessun perché. */
+    /** Vero quando Myono ha scritto anche il perché: sulle altre schede non c'è nessun perché. */
     public boolean hasSummary() {
         return summary != null && !summary.isBlank();
     }

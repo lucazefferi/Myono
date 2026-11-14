@@ -27,7 +27,7 @@ import java.util.Optional;
  *   <li>{@link #NOTES} — anything else the coach should know: an injury, an allergy, a shift pattern;
  *   <li>{@link #SYNC} — where the workouts will come from: the phone's health data, or a file;
  *   <li>{@link #PLAN} — the training itself, last, once everything a plan reads is known: a plan, and for a gym
- *       athlete the schedules, photographed day by day or written by Hybrx.
+ *       athlete the schedules, photographed day by day or written by Myono.
  * </ul>
  *
  * <p>Until 09/10 a step {@code PLAN} sat after the schedule - the week the coach proposed, which read
@@ -39,7 +39,7 @@ import java.util.Optional;
  * <p>{@link #WELCOME} is the door and {@link #DONE} is the way out. Neither asks for anything.
  *
  * <p><b>31/10, the analysis of the whole setup</b> (Luca: «Fai tutte le selezioni che hai proposto»): the measures and the
- * photo left the setup for the profile - one is the body-fat estimate, the other changes nothing Hybrx computes -,
+ * photo left the setup for the profile - one is the body-fat estimate, the other changes nothing Myono computes -,
  * the weekly sessions and kilometres left the disciplines (a plan asks how many times), the goals kept the weight only
  * (a plan asks what it is for), and a step for the hours came in, before the goals. It left on 13/11 with the hours
  * themselves (Luca: «Togliamo la gestione degli orari»): the days a plan does not use are asked when the plan is made.

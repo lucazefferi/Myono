@@ -21,7 +21,7 @@ import app.myono.repository.UserDisciplineRepository;
 import app.myono.util.IdGenerator;
 
 /**
- * <b>Le schede che propone Hybrx le scrive Java, con i passi dell'atleta</b> (DA-FARE §37 L6): le ripetute al passo
+ * <b>Le schede che propone Myono le scrive Java, con i passi dell'atleta</b> (DA-FARE §37 L6): le ripetute al passo
  * del chilometro secco piu' lo scarto dei piani ({@link PlanWriter#INTERVALS_OFFSET}), e ogni modello si salva come
  * se l'avesse scritto l'atleta - un modello che il salvataggio rifiuta sarebbe una pagina che non si salva.
  */

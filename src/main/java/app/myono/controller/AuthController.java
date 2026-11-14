@@ -234,7 +234,7 @@ public class AuthController {
         // The user is intentionally not logged in automatically: they land on the login page and
         // authenticate once, which also confirms the password they just chose actually works.
         //
-        // E, finche' Hybrx e' una beta chiusa, non potrebbe comunque: l'account nasce PENDING e
+        // E, finche' Myono e' una beta chiusa, non potrebbe comunque: l'account nasce PENDING e
         // qualcuno lo attiva a mano. Il messaggio lo dice, perche' l'alternativa e' un beta tester
         // che si registra, prova ad accedere e crede di aver sbagliato la password.
         redirectAttributes.addFlashAttribute("successKey", "registration.pending");

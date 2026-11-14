@@ -26,7 +26,7 @@ public enum DashboardBox {
      * since Monday, which is unacceptable" — which is the load card's job, said twice, from a card
      * whose own figures span two months. Two coaches disagreeing about the timescale on one screen.
      *
-     * <p>The bars stay, the "ask Hybrx" line stays: the athlete can still ask about what they see.
+     * <p>The bars stay, the "ask Myono" line stays: the athlete can still ask about what they see.
      * What is gone is an unprompted opinion this card was never the right place for.
      */
     VOLUME("volume", Refresh.NEVER),
@@ -96,7 +96,7 @@ public enum DashboardBox {
          * because it sits under the ring and is where "what do I do now" belongs, and the last
          * session keeps its reading of the workout just finished, which is what an athlete opens
          * the app for afterwards. The volume chart is reference: it shows its figures, and the
-         * "Chiedi a Hybrx" line under it still works. The schedule list was the other one, and went
+         * "Chiedi a Myono" line under it still works. The schedule list was the other one, and went
          * back to {@code ON_EVENT} - see {@link DashboardBox#PLANS} for why.
          */
         NEVER

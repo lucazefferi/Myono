@@ -71,7 +71,7 @@ class TheStartPageTest {
 
     /**
      * Luca, 08/11, con la pagina delle sue schede: <i>«Nuova scheda deve essere la prima voce e metti una separazione tra le
-     * schede create dall'utente e le schede create da Hybrx»</i>. «Nuova scheda» era in fondo, e le schede tutte in una fila.
+     * schede create dall'utente e le schede create da Myono»</i>. «Nuova scheda» era in fondo, e le schede tutte in una fila.
      */
     @Test
     @DisplayName("«Nuova scheda» in cima, poi le schede dell'atleta, poi quelle scritte da Myono, ognuna con il suo titolo")

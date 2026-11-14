@@ -11,7 +11,7 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
 /**
- * Il movimento ha un vocabolario solo (Luca, 02/10, dai mock «Hybrx in movimento»): tre durate e due curve in
+ * Il movimento ha un vocabolario solo (Luca, 02/10, dai mock «Myono in movimento»): tre durate e due curve in
  * {@code :root}, e le animazioni nuove li usano invece di scrivere i loro millisecondi. Il primo uso è la seduta
  * trascinata nell'agenda, che si ingrandisce sotto il dito - «Le icone spostabili nella settimana si devono
  * ingrandire di più quando premute per spostarle».

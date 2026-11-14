@@ -815,7 +815,7 @@ public class PlanCalendar {
                     .filter(one -> planId.equals(one.getMacroCycleId())
                             || one.getMacroCycleId() == null && sports.contains(one.getSport()))
                     .toList();
-            // Le schede dell'atleta (e quelle che Hybrx ha scritto per il piano) dicono i loro esercizi e si aprono: la
+            // Le schede dell'atleta (e quelle che Myono ha scritto per il piano) dicono i loro esercizi e si aprono: la
             // libreria e le righe del piano, solo quando la settimana ne ha una. La libreria è dell'atleta: una scheda che
             // non è sua non si trova, e la riga non porta da nessuna parte.
             Map<UUID, app.myono.dto.TrainingPlanView> cards = new java.util.HashMap<>();
@@ -1244,7 +1244,7 @@ public class PlanCalendar {
 
     /**
      * I primi esercizi di una scheda, «Squat, Stacco rumeno, Pressa e altri 3 esercizi.»: la riga è la scheda, e si apre
-     * (03/11). Fino ad allora quella di Hybrx diceva anche «La trovi con le tue schede, e la cambi quando vuoi», e la riga
+     * (03/11). Fino ad allora quella di Myono diceva anche «La trovi con le tue schede, e la cambi quando vuoi», e la riga
      * non portava da nessuna parte - Luca: <i>«Non vanno bene le schede così»</i>.
      */
     private String exercisesOf(app.myono.dto.TrainingPlanView card, Locale locale) {
@@ -1263,9 +1263,9 @@ public class PlanCalendar {
     /**
      * Una seduta della settimana sulla pagina del piano. Una scritta a mano ({@code ours} falso) dice chi l'ha scritta al
      * posto della disciplina, e cosa ne fa il piano al posto della spiegazione; senza nota, il titolo e' la disciplina. Una
-     * scheda del piano ({@code card}) dice i suoi primi esercizi prima della spiegazione, e quella che Hybrx ha scritto
-     * per il piano lo dice al posto della disciplina, «Scritta da Hybrx». Ogni seduta con una scheda dell'atleta - del
-     * piano, di Hybrx o messa a mano - porta la scheda, e la riga la apre (03/11).
+     * scheda del piano ({@code card}) dice i suoi primi esercizi prima della spiegazione, e quella che Myono ha scritto
+     * per il piano lo dice al posto della disciplina, «Scritta da Myono». Ogni seduta con una scheda dell'atleta - del
+     * piano, di Myono o messa a mano - porta la scheda, e la riga la apre (03/11).
      */
     private PlanWeekView.Row rowOf(PlannedSession one, boolean ours, app.myono.dto.TrainingPlanView card,
             boolean byMyono, Locale locale) {

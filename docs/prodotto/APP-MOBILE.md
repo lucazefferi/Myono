@@ -22,7 +22,7 @@ installed version exactly.
 cd mobile
 npm ci --ignore-scripts
 export HYBRX_APP_URL=https://your-owned-staging.example.com
-export HYBRX_APP_ID=com.yourcompany.hybrx
+export HYBRX_APP_ID=com.yourcompany.myono
 npm run native:prepare
 npm test
 # Open just the platform being tested:
@@ -139,9 +139,9 @@ cd mobile
 export HYBRX_APP_URL=https://www.your-origin.example
 export HYBRX_VERSION_CODE=2            # monotonic, Play rejects a repeat
 export HYBRX_VERSION_NAME=0.2.0
-export HYBRX_KEYSTORE_PATH=/secure/path/hybrx-release.jks
+export HYBRX_KEYSTORE_PATH=/secure/path/myono-release.jks
 export HYBRX_KEYSTORE_PASSWORD=…       # from a secret store, never a shell history
-export HYBRX_KEY_ALIAS=hybrx
+export HYBRX_KEY_ALIAS=myono
 export HYBRX_KEY_PASSWORD=…
 npm run native:prepare -- android
 cd android && ./gradlew :app:bundleRelease
@@ -238,28 +238,28 @@ At [developer.apple.com](https://developer.apple.com/account) and App Store Conn
    Access* → *Certificate Assistant* → *Request a Certificate From a Certificate Authority*, saved to
    disk. Or with `openssl`:
    ```text
-   openssl req -new -newkey rsa:2048 -nodes -keyout hybrx-dist.key -out hybrx-dist.csr \
-     -subj "/CN=Hybrx Distribution/C=IT"
+   openssl req -new -newkey rsa:2048 -nodes -keyout myono-dist.key -out myono-dist.csr \
+     -subj "/CN=Myono Distribution/C=IT"
    ```
    Then *Certificates* → **+** → *Apple Distribution*, upload the CSR, download the `.cer`. Turn it
    into a `.p12` with a password: from Keychain Access, double-click the `.cer` and export the
    identity as `.p12`; or with `openssl` (`-legacy`, because the macOS keychain does not read the
    newer default):
    ```text
-   openssl x509 -inform der -in distribution.cer -out hybrx-dist.pem
-   openssl pkcs12 -export -legacy -inkey hybrx-dist.key -in hybrx-dist.pem -out hybrx-dist.p12
+   openssl x509 -inform der -in distribution.cer -out myono-dist.pem
+   openssl pkcs12 -export -legacy -inkey myono-dist.key -in myono-dist.pem -out myono-dist.p12
    ```
 4. **The App Store profile**: *Profiles* → **+** → *Distribution* → *App Store Connect*, the App ID
    above, the certificate above. Made **after** HealthKit is enabled on the App ID, or it lacks it.
-5. **The app** in App Store Connect: *My Apps* → **+** → *New App*, iOS, name Hybrx, Bundle ID
+5. **The app** in App Store Connect: *My Apps* → **+** → *New App*, iOS, name Myono, Bundle ID
    `app.hybrx.mobile`, any SKU.
 6. **The upload key**: *Users and Access* → *Integrations* → *App Store Connect API* → **+**, role
    **App Manager**. The `.p8` downloads once; note the *Key ID* and the *Issuer ID*.
 7. **In GitHub**, *Settings* → *Secrets and variables* → *Actions*. A **variable**
    `HYBRX_IOS_TEAM_ID` (the Team ID is not a secret: it is in every signed app), and these
    **secrets**, names only here:
-   `HYBRX_IOS_CERT_P12_BASE64` (`base64 -i hybrx-dist.p12`), `HYBRX_IOS_CERT_PASSWORD`,
-   `HYBRX_IOS_PROFILE_BASE64` (`base64 -i Hybrx_App_Store.mobileprovision`), `HYBRX_ASC_KEY_ID`,
+   `HYBRX_IOS_CERT_P12_BASE64` (`base64 -i myono-dist.p12`), `HYBRX_IOS_CERT_PASSWORD`,
+   `HYBRX_IOS_PROFILE_BASE64` (`base64 -i Myono_App_Store.mobileprovision`), `HYBRX_ASC_KEY_ID`,
    `HYBRX_ASC_ISSUER_ID`, `HYBRX_ASC_KEY_P8_BASE64` (`base64 -i AuthKey_XXXXXXXXXX.p8`).
    Keep the originals wherever the other secrets live. Unlike the Android keystore, losing them is
    recoverable — revoke and make new ones — but the certificate and the profile **expire after a
@@ -287,7 +287,7 @@ ground (`configureAndroidIcon`). Before 22/10 Android still had Capacitor's icon
 ## No deep links
 
 Until 2026-10-19 the app had verified links (Android App Links, iOS Associated Domains) and the
-`hybrx://` scheme, with `@capacitor/app` and `@capacitor/browser`: they carried the external workout
+app's own URL scheme, with `@capacitor/app` and `@capacitor/browser`: they carried the external workout
 service's authorization back into the app. That connection left the application (`docs/DECISIONI.md`, 2026-10-19 (9)),
 and they went with it, together with `native-oauth.js` and the server's `/.well-known/assetlinks.json`
 and `/apple-app-site-association`. The only plugin the app carries is `@myono/health`; a new deep link

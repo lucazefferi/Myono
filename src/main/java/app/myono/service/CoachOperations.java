@@ -56,8 +56,8 @@ public class CoachOperations {
 
     /**
      * Cosa dice il modello quando la settimana non ha posto (02/11): le scelte dell'atleta che la chiudono, e non le regole
-     * con cui Hybrx la calcola. Era «Say which rule stops it», e la riga delle regole che gli arriva ha anche quelle di
-     * Hybrx: le logiche del coach restano dentro (Luca, 02/11; {@link SecureCoachPrompt#HOW_MYONO_DECIDES}).
+     * con cui Myono la calcola. Era «Say which rule stops it», e la riga delle regole che gli arriva ha anche quelle di
+     * Myono: le logiche del coach restano dentro (Luca, 02/11; {@link SecureCoachPrompt#HOW_MYONO_DECIDES}).
      */
     static final String NO_ROOM = "Say that their week has no room for it with the choices they made in «Organizza»"
             + " (the days they keep free, running and gym apart, the same activity two days running), naming only those"

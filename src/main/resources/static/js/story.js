@@ -24,8 +24,7 @@
   // Una volta sola per documento. Dal 01/10 la Home arriva anche senza ricaricare (app.js, myonoPagina), e
   // questo file arriva con lei: caricato due volte, aggancerebbe due volte il foglio. Il contenitore si
   // riprende a ogni apertura, perche' quello della prima Home non c'e' piu'.
-  // hybrxStoria: il segno di questo stesso file caricato da una pagina aperta prima del cambio di nome del 12/11.
-  if (!slot || window.myonoStoria || window.hybrxStoria) {
+  if (!slot || window.myonoStoria) {
     return;
   }
   window.myonoStoria = true;
@@ -40,12 +39,12 @@
     // misurare, il riquadro disegnato e' il disegno. Era l'SVG del sito, che ha un margine attorno
     // e un alone suo - "il logo e' diverso", detto guardandolo.
     // Dal 09/11 e' la parola «myono» (myono-story.png, da tools/render-myono.mjs), e il file e' uno per i quattro posti: il
-    // marchio con il cerchio e la sola parola erano due disegni di Hybrx, e myono il cerchio non ce l'ha; il pennello non ha
+    // marchio con il cerchio e la sola parola erano due disegni di Myono, e myono il cerchio non ce l'ha; il pennello non ha
     // ancora una sua «myono», e intanto porta quella ufficiale.
     LOGO_RATIO: 312 / 1800,
     // 300 e non 344: "il logo in alto diminuisce un pelo". Un pelo e' un ottavo: abbastanza da
     // lasciare piu' foto, abbastanza poco da restare la firma della cartolina. Dal 09/11 360: «myono» e' una parola sola,
-    // lunga e bassa (5,8 a 1), e a 300 le sue lettere erano alte due terzi di quelle di «Hybrx».
+    // lunga e bassa (5,8 a 1), e a 300 le sue lettere erano alte due terzi di quelle di «Myono».
     LOGO_W: 360,
     // Il blocco sta piu' vicino all'angolo di quanto stiano i numeri al loro: chiesto due volte,
     // la seconda con una freccia verso il bordo. Quaranta e non sessanta - il margine della riga
@@ -155,7 +154,7 @@
    * colore." Erano due tappe, MAGENTA e CIANO, e il marchio non e' fatto cosi': passa per un magenta
    * piu' freddo, poi per un viola e un azzurro prima di arrivare al ciano - e i due marchi non
    * passano per gli stessi. Quindi cinque tappe per marchio, misurate sui file: la mediana dei pixel
-   * pieni della parola (con Hybrx senza l'anello, che aveva una sfumatura sua, e senza il sottolineato)
+   * pieni della parola (con Myono senza l'anello, che aveva una sfumatura sua, e senza il sottolineato)
    * a 0, 1/4, 1/2, 3/4 e alla fine della sua larghezza. Le scritte prendono quelle del marchio che
    * hanno accanto. TheStoryTextWearsTheLogoColoursTest le rimisura sui PNG e le confronta con queste:
    * se il marchio cambia file, questi numeri devono cambiare con lui.

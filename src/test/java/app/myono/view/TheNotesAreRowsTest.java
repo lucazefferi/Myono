@@ -36,7 +36,7 @@ class TheNotesAreRowsTest {
     void aRowPerNote() {
         String list = TemplatePages.element(page(Map.of()), "id=\"memory-list\"");
 
-        // Dal 03/10 la pagina ha le abitudini contate dal server («Abitudini che Hybrx ha capito di te», con «Non è
+        // Dal 03/10 la pagina ha le abitudini contate dal server («Abitudini che Myono ha capito di te», con «Non è
         // così» e senza «Modifica»); dal 04/10 ogni altra nota sta sotto «Riassunti chat», e «Cosa gli hai detto»
         // non c'è più (Luca: «sta tutto nei riassunti sopra»).
         assertThat(TheCheckUpPageReadsLikeTheMockTest.count(list, "class=\"record-tile memory-row has-edit\"")).isEqualTo(2);

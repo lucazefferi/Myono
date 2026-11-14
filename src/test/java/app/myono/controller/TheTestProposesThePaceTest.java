@@ -31,7 +31,7 @@ import app.myono.service.TestCalibration;
 
 /**
  * <b>Il test propone, l'atleta decide</b> (Luca, 03/11: *«comunicare sempre che propone delle modifiche e chiedere conferma a
- * utente»*; mock D). La carta in «Hybrx propone»: cosa ha visto il test, i passi di prima e quelli nuovi delle sedute,
+ * utente»*; mock D). La carta in «Myono propone»: cosa ha visto il test, i passi di prima e quelli nuovi delle sedute,
  * «Applica» e «Lascia com'è»; se il test è venuto più lento, chiede di rifarlo prima di toccare niente.
  */
 class TheTestProposesThePaceTest {

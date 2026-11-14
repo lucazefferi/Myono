@@ -278,7 +278,7 @@ public class LabRepository {
 
     /**
      * Il ritiro del consenso, da «I tuoi consensi»: il consenso per primo (è il cancello, vedi la testa della classe),
-     * poi i valori e i referti. Ritirare vuol dire che Hybrx non tiene più niente di quello che aveva letto.
+     * poi i valori e i referti. Ritirare vuol dire che Myono non tiene più niente di quello che aveva letto.
      *
      * @return quante righe se ne sono andate
      */

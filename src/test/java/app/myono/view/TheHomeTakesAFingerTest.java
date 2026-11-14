@@ -36,7 +36,7 @@ class TheHomeTakesAFingerTest {
     @DisplayName("sulle righe di «Oggi», delle date, dell'agenda e delle schede il margine sta sul collegamento, non sulla tessera")
     void theWholeTileIsTheTarget() throws IOException {
         String css = read(CSS);
-        // Dal taglio 4a (26/09) anche le righe della libreria delle schede e «Me la scrive Hybrx»:
+        // Dal taglio 4a (26/09) anche le righe della libreria delle schede e «Me la scrive Myono»:
         // la riga di una scheda ha il suo margine accanto alla presa (TheLibraryTakesAFingerTest).
         // Dal taglio 5 lo storico allenamenti e gli import, nella stessa regola (TheHistoryTakesAFingerTest).
         // Dal taglio 6 le righe del corpo e del cibo: le impostazioni del peso, la porta della home e i

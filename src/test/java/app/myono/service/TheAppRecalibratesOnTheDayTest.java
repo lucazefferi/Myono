@@ -11,7 +11,7 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
 /**
- * Luca, 01/11, con «Hybrx dice» che sulla scheda del giorno dopo scriveva «non fare prove massimali [...] fai adattare il
+ * Luca, 01/11, con «Myono dice» che sulla scheda del giorno dopo scriveva «non fare prove massimali [...] fai adattare il
  * test e i movimenti dolorosi»: <i>«Deve SEMPRE ricordare all'utente che il giorno della scheda sarà l'app a dirgli come
  * ricalibrare l'allenamento»</i>. La regola sta fra quelle dei commenti (COMMENT_RULES), che entrano nell'impronta del
  * prompt: cambiata, ogni commento scritto con le regole di prima si riscrive.

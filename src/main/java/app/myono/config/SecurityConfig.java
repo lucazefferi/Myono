@@ -78,7 +78,7 @@ public class SecurityConfig {
      * characters and closes it in every browser rather than in most.
      *
      * <p>The same scan also flagged {@code script-src 'self'} as risky when an application
-     * serves user-controlled script-capable content from its own origin. Hybrx does not: there is
+     * serves user-controlled script-capable content from its own origin. Myono does not: there is
      * no JSONP endpoint or framework that evaluates page strings. Profile photos are decoded and
      * re-encoded as JPEG before storage and are served only through the authenticated owner-scoped
      * controller; meal and schedule images are not stored. None becomes a same-origin script asset.

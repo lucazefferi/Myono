@@ -14,7 +14,7 @@ import app.myono.dto.WrittenDiet;
 /**
  * Turning a model's reply into a plan somebody can cook from.
  *
- * <p>This used to be tested through the writer that asked Hybrx for a plan of its own. That writer is
+ * <p>This used to be tested through the writer that asked Myono for a plan of its own. That writer is
  * gone — decided by Davide: <i>"elimina tutta la creazione di scheda alimentare, lascia solo la
  * sezione per caricarla o fotografarla"</i> — and the parser is not, because the surviving half of the
  * feature runs through it: a photograph of the plan a nutritionist wrote, transcribed as it stands.

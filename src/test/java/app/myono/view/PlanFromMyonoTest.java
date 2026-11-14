@@ -32,10 +32,10 @@ import app.myono.dto.ScannedSchedule.ScannedExercise;
 import app.myono.dto.ScannedSchedule.ScannedSet;
 
 /**
- * Hybrx propone una scheda, e la propone <em>dentro</em> il modulo che l'atleta sta compilando.
+ * Myono propone una scheda, e la propone <em>dentro</em> il modulo che l'atleta sta compilando.
  *
  * <p><b>Chiesto così:</b> <i>"voglio uno step prima di tutto che mi permetta di scegliere che tipo
- * di scheda creare, personalizzata o fatta da Hybrx. Se scelgo Hybrx, mi deve proporre una scheda
+ * di scheda creare, personalizzata o fatta da Myono. Se scelgo Myono, mi deve proporre una scheda
  * che io poi posso modificare nello step successivo"</i>. E, sulla scheda già creata: <i>"lì vorrei
  * toglierlo, la voglio solo quando sto creando una nuova scheda"</i>.
  *
@@ -255,7 +255,7 @@ class PlanFromMyonoTest {
      * <b>Le carte della scelta non sono micro-etichette.</b> Sono {@code <label>} perché avvolgono un
      * radio, e in questo foglio <em>ogni</em> {@code <label>} è condensata, maiuscola, 11,5px e
      * spaziata 1,2 — il mestiere giusto per la parola sopra un campo, sbagliato per un titolo con
-     * sotto una frase: si leggeva <i>"ME LA SCRIVE HYBRX / TE NE PROPONE UNA DAI TUOI OBIETTIVI…"</i>,
+     * sotto una frase: si leggeva <i>"ME LA SCRIVE MYONO / TE NE PROPONE UNA DAI TUOI OBIETTIVI…"</i>,
      * tre righe di insegna al posto di una spiegazione.
      *
      * <p>Non andava rosso niente, perché si disegnava benissimo: l'ha preso il render. È la trappola
@@ -289,7 +289,7 @@ class PlanFromMyonoTest {
      * La proposta arriva spiegata: il perché della scheda in cima, e come si esegue ogni esercizio
      * già scritto nel suo campo note.
      *
-     * <p><b>Chiesto così:</b> <i>"quando Hybrx crea la scheda sarebbe bello avere anche una breve
+     * <p><b>Chiesto così:</b> <i>"quando Myono crea la scheda sarebbe bello avere anche una breve
      * spiegazione della scheda che ti ha creato, e ogni esercizio nel campo note deve avere una
      * breve spiegazione di come eseguire l'esercizio"</i>.
      *

@@ -2,7 +2,7 @@
 <!--
   Un piano di allenamento: per cosa, quanto dura, quali date prepara, e cosa si fa da qui.
 
-  Il mock e' «Hybrx, eventi e piani», 2c: dopo «Crea il piano» si arriva qui con il foglio «Vuoi collegarlo a un evento
+  Il mock e' «Myono, eventi e piani», 2c: dopo «Crea il piano» si arriva qui con il foglio «Vuoi collegarlo a un evento
   o a un altro piano?» aperto, se c'e' qualcosa da collegare. Le date si spuntano (piu' d'una), i piani anche - e due
   piani collegati diventano uno. «No, tienilo da solo» chiude il foglio e non scrive niente.
 
@@ -167,8 +167,8 @@
            th:text="#{trainingPlan.weeks.label(${planWeek.number()}, ${planWeek.total()}, ${planWeek.fromLabel()}, ${planWeek.toLabel()})}">
             Week 3 of 8 · 13 Oct – 19 Oct</p>
         <ul class="record-list" th:unless="${planWeek.isEmpty()}">
-            <!--/* Una seduta con una scheda dell'atleta - del piano, scritta da Hybrx o messa a mano - e' un collegamento alla
-                 scheda (03/11, Luca: «hybrx deve creare delle vere e proprie schede con l'editor, eseguibili»): la riga
+            <!--/* Una seduta con una scheda dell'atleta - del piano, scritta da Myono o messa a mano - e' un collegamento alla
+                 scheda (03/11, Luca: «myono deve creare delle vere e proprie schede con l'editor, eseguibili»): la riga
                  intera apre /plans/{id}, dove si legge, si cambia e si esegue. Il margine sta sul collegamento, non sulla
                  tessera (il bersaglio e' la tessera intera, src/main/resources/CLAUDE.md). Senza scheda resta una riga
                  senza comandi: si sposta e si salta dal calendario. */-->
@@ -378,7 +378,7 @@
             <span th:if="${row.sportKey() != null and row.tag() == null}" th:with="sport=${'sport.' + row.sportKey()}"
                   th:text="' · ' + ${#messages.msg(sport)}"> · Running</span>
             <!--/* Chi l'ha scritta, al posto della disciplina (mock del 02/11): una seduta scritta a mano che il
-                 piano conta fra le sue, o una scheda che Hybrx ha scritto per il piano. */-->
+                 piano conta fra le sue, o una scheda che Myono ha scritto per il piano. */-->
             <span class="plan-session-tag" th:if="${row.tag() != null}"
                   th:text="' · ' + ${#messages.msg(row.tag())}"> · Written by you</span>
             <span th:if="${row.done()}" th:text="' · ' + #{trainingPlan.weeks.done}"> · done</span>

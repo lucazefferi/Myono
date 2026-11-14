@@ -20,7 +20,7 @@ import app.myono.dto.WorkoutSessionView;
  * chiede il riquadro, quando la pagina è sullo schermo. Senza script lo chiede ancora «Termina».
  *
  * <p>Riprodotto nel browser, in locale dove il modello non c'e': in cima al riepilogo un avviso rosso
- * «Hybrx non è disponibile al momento.», e piu' giu' «Nessun commento disponibile per questo
+ * «Myono non è disponibile al momento.», e piu' giu' «Nessun commento disponibile per questo
  * allenamento.» - due frasi per la stessa assenza, la prima con il tono di un errore subito dopo aver
  * finito. Adesso il perche' sta nel riquadro del coach, al posto dell'altra, con e senza script.
  */

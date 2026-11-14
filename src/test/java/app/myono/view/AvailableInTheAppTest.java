@@ -501,7 +501,7 @@ class AvailableInTheAppTest {
                 .isTrue();
         assertThat(insideTheApp("Mozilla/5.0 (iPhone; CPU iPhone OS 18_0) HybrxApp/2")).isTrue();
         assertThat(insideTheApp("Mozilla/5.0 (Macintosh) Safari/605.1.15")).isFalse();
-        assertThat(insideTheApp("HybrxAppleFanSite/1")).isFalse();
+        assertThat(insideTheApp("MyonoAppleFanSite/1")).isFalse();
         assertThat(insideTheApp("HybrxApp/")).isFalse();
         assertThat(insideTheApp(null)).isFalse();
     }
