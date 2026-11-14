@@ -898,6 +898,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-11-07 (22) — La cartolina: prima il carattere, le informazioni anche in colonna come le schede di Strava, e i testi allineati a scelta
 - 2026-11-12 (5) — La cartolina parte già fatta, e le scelte stanno in «Modifica la card», che si apre e si richiude
 - 2026-11-13 (1) — Galassia: uno stile accanto alla tavolozza, con l'anello e «Myono dice» accesi; in tutti e due gli stili via le scintille, il check-up è una tessera e i bottoni hanno il raggio delle tessere
+- 2026-11-14 (1) — Galassia, il vetro: ogni bottone pieno e i quadratini diventano vetro nel loro colore con l'alone di quel colore, e l'anello delle calorie si accende come quello della condizione
 - 2026-11-07 (23) — La campana della barra va al doppio della velocità
 - 2026-11-07 (28) — Via «Si aggiorna fra poco» e «Seduta successiva» dalla Home; quanto manca a un test è bianco
 - 2026-11-07 (30) — «Riorganizza la settimana» a schermo intero con la settimana dentro, e linee uguali tranne quelle che si incrociano
@@ -48674,3 +48675,30 @@ Prove: `AMixedPlanIsReadFromTheFormTest` (i giorni non spuntati arrivano come ri
 giorno spuntato rifiuta, senza il campo nessun riposo), `TheNewPlanReadsWhatTheAthleteWroteTest`, `ThePlansPagesRenderTest` (il
 titolo, le caselle spuntate in partenza, il valore vuoto), `AFormSendsWhatItsHandlerReadsTest` (il campo `giorni`). Viste rosse
 con la lettura di prima e senza il rifiuto.
+
+## 2026-11-14 (1) — Galassia, il vetro: ogni bottone pieno e i quadratini diventano vetro nel loro colore con l'alone di quel colore, e l'anello delle calorie si accende come quello della condizione
+
+Luca, 14/11, sulla cattura della carta Alimentazione in Galassia: *«Adatta anche i bottoni pieni allo stile galassia, fai un
+effetto vetro col colore corrispondente con alone solo del colore corrispondente, idem per la schermata di upload dei pasti, e
+anche anello piccolo delle calorie in alto in home e nella scheda nutrizione, con aloni come anello condizione»*; sul mock,
+*«Vetro sì tutti i bottoni, anche i quadratini»*. Fino a qui in Galassia i pieni erano quelli di Bento: un rosa e un azzurro
+pieni con l'inchiostro scuro, accanto a un anello che si accendeva e a un riquadro scuro e liquido.
+
+**Ora**, solo in Galassia (in fondo ad `app.css`, sotto `:root[data-style="galassia"]`):
+- **Ogni pieno è vetro nel suo colore** (`--vetro`): i bottoni nell'accento (`.btn-primary`), il rosso delle conferme che
+  tolgono (`.btn-danger`, `--danger`), i quadratini delle righe di comando (il dettaglio; la bandierina di «Fissa una gara»
+  nell'accento), «Registra un pasto» e la sua piega (l'accento, con la fotocamera e la freccia), «Come sto andando oggi?» (il
+  dettaglio). Vetro vuol dire: un fondo scuro tinto del colore, un riflesso in alto, il colore che entra dall'angolo in alto a
+  sinistra, il bordo che sfuma nel colore, e fuori l'alone di quel colore solo. L'inchiostro torna bianco.
+- **Lo spento resta spento** (`:not(:disabled)`): un vetro acceso su un bottone che non si preme direbbe il contrario della regola
+  del 06/10. Nella piega del pasto lo spento legge i gettoni della piega, che ora sono chiari sul vetro.
+- **L'anello delle calorie** è più sottile, va dal dettaglio all'accento (un gradiente nel frammento, `#anello-calorie-luce`, con
+  i colori dalle classi delle due fermate: la CSP non lascia scrivere uno stile nel markup), con l'alone nei due colori e la
+  foschia al centro. Oltre il cento resta il colore del troppo, con il suo alone. L'arco non si anima, quindi l'alone è un'ombra
+  ferma sull'arco e non la tela dell'anello della condizione, che serve a un arco che si disegna.
+
+**Fuori, di proposito**: i tre colori fissi della corsa dal vivo (`live.css`: il semaforo non cambia con lo stile), i segni a
+sola icona e le pastiglie di scelta, che non sono pieni. Bento non cambia.
+
+Prove: `GalassiaTest.theFillsAreGlass` (alla cascata, per ogni pieno: il colore del vetro, il fondo, l'alone solo suo,
+l'inchiostro; lo spento; Bento pieno) e `theCalorieRingGlows` (il gradiente, l'alone, Bento pieno), viste rosse senza il blocco.

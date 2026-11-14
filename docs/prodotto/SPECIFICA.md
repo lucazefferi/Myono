@@ -3126,6 +3126,11 @@ informativo senza vendor lock-in.
 > le scintille (resta il battito), la porta del check-up è una tessera («Check-up» e sotto «Da fare» o «Fatto»), i bottoni con
 > una parola e quelli d'invio hanno il raggio delle tessere (16 punti) e la versione sta sotto «Beta». Le pagine prima
 > dell'accesso restano Bento (`docs/DECISIONI.md`, 2026-11-13 (1)).
+> **[v4.552] (2026-11-14)** **In Galassia i bottoni pieni sono vetro**: ogni pieno - i bottoni nell'accento, il rosso delle
+> conferme, i quadratini delle righe di comando, «Registra un pasto» e la sua piega, «Come sto andando oggi?» - è un vetro scuro
+> tinto del suo colore, con il bordo e l'alone di quel colore solo e la scritta bianca; spento resta spento. **L'anello delle
+> calorie**, in Home e in Alimentazione, va dal dettaglio all'accento con l'alone nei due colori, come quello della condizione.
+> Bento non cambia (`docs/DECISIONI.md`, 2026-11-14 (1)).
 > **[v4.542] (2026-11-13)** **«Non hai fatto questo allenamento» sta subito sotto «Oggi»**, prima di «In programma» (era in fondo a
 > «Piano di allenamento»), e **un test la cui seduta è segnata «non fatta» non chiede più il risultato**: la carta «Risultato»
 > se ne va con la risposta, e il coach non lo chiede; con l'allenamento arrivato lo stesso resta. «Ho deciso di farlo un altro
