@@ -517,7 +517,9 @@ public class DashboardCommentService {
         // E il parere del cibo scritto prima dell'ultimo pasto della giornata (Luca, 03/10): «Fino ad ora non hai mangiato
         // nulla», scritto alle 04:17, era ancora sulla carta alle 13:35 sopra 780 kcal. Dal 02/10 un pasto non lo fa
         // riscrivere (costava una chiamata a pasto), quindi dopo un pasto sparisce, e torna con «Come sto andando finora?»,
-        // che scrive dopo il pasto. Una lettura sola, e solo quando c'e' un parere del cibo da mostrare.
+        // che scrive dopo il pasto. Una lettura sola, e solo quando c'e' un parere del cibo da mostrare. Dal 14/11 conta anche
+        // un pasto registrato dopo su ieri: il parere legge come si e' chiusa ieri (appendYesterdaysEating), e un pasto
+        // passato aggiunto dopo lo smentiva (NutritionService.lastMealAt).
         BoxAdvice food = stored.get(DashboardBox.NUTRITION);
         if (food != null && food.writtenAt() != null) {
             java.time.Instant lastMeal = nutrition.lastMealAt(userId, days.of(DashboardBox.NUTRITION));

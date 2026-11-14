@@ -1626,8 +1626,16 @@ informativo senza vendor lock-in.
 
 ### RF-13 — Monitor nutrizionale
 
-- Registrazione di un pasto **a parole** o **da fotografia**: il modello stima calorie e macro, e
-  la descrizione resta salvata perché l'atleta possa giudicare se la stima aveva senso.
+- Registrazione di un pasto **a parole** o **da fotografia**, su oggi o su un giorno fino a tre indietro [v4.555]: il
+  modello stima calorie e macro, e la descrizione resta salvata perché l'atleta possa giudicare se la stima aveva senso.
+  > **[v4.555] (2026-11-14)** **«Registra un pasto passato»**: il pasto finiva sempre nel giorno in cui lo si scriveva. Sotto la
+  > casella del pasto (nella piega della Home e nel foglio di `/diet`) un bottone con il calendario; toccato diventa «Pasto di un
+  > altro giorno» e apre Ieri, già scelto, e «Scegli la data», il calendario del telefono da tre giorni fa a ieri, con la frase
+  > «Il pasto va nel totale di ieri» (o del giorno scelto). Senza script la scelta si vede sempre, con Oggi già scelto. Il server
+  > prende solo da tre giorni fa a oggi, nella giornata alimentare dell'atleta (che gira alle 04:00), e rifiuta il resto con la
+  > frase, prima di spendere qualcosa; il pasto va nei totali, nei macro e nei sette giorni di quel giorno. Il parere del coach
+  > sul cibo, che legge oggi e come si è chiusa ieri, sparisce anche quando dopo di lui si registra un pasto su ieri, come per
+  > un pasto di oggi, e torna con «Come sto andando oggi?». `docs/DECISIONI.md`, 2026-11-14 (3).
 - **La fotografia non viene mai salvata:** viene letta una volta e scartata (§7.12).
 - Obiettivi calorici e di macro calcolati da peso, altezza, età e stile di vita, correggibili a mano.
   > **[v4.10] (2026-09-25)** Correggibili a mano, e da oggi tengono insieme (Davide, S-078): quello

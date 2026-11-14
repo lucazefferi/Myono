@@ -104,27 +104,44 @@ public class NutritionController {
     }
 
     /**
-     * "Registra un pasto": a line of text, a photograph of the plate, or both.
+     * "Registra un pasto": a line of text, a photograph of the plate, or both - on today, or since 14/11 on a day up
+     * to three back («Registra un pasto passato»).
      *
      * <p>The photographs are passed straight through as bytes and never stored — see
      * {@code MealEstimateService}. Reading them happens before any transaction is opened, because a
      * call to the model takes seconds and a database connection held that long is one another
      * athlete cannot have.
      *
+     * <p>The day is read first, before the photo limit spends anything and before a file is read: a day out of reach
+     * ({@link NutritionService#dayOfMeal}) is a refusal like the others, with the words and the choice kept.
+     *
      * @param back {@code /dashboard} when the form was the home's (the fold of its monitor); anything else is {@code /diet} - the
      *             same on every form of the card
+     * @param when the choice under «Registra un pasto passato»: absent while it is closed, which is today
+     * @param day  the day from the phone's calendar, {@code 2026-11-13}
      */
     @PostMapping("/nutrition")
     public String logMeal(
             @RequestParam(value = "meal", required = false) String meal,
             @RequestParam(value = "photo", required = false) List<MultipartFile> photos,
             @RequestParam(value = "back", required = false) String back,
+            @RequestParam(value = "when", required = false) String when,
+            @RequestParam(value = "day", required = false) String day,
             @RequestHeader(value = "HX-Request", required = false) String htmx,
             Model model, RedirectAttributes redirect, HttpServletResponse response) {
 
         UUID userId = currentUser.get().id();
-        Answer answer = new Answer(MEAL, fromTheHome(back), sentAPhoto(photos),
-                java.util.Collections.singletonMap("mealTyped", cut(meal)), htmx, model, redirect, response);
+        // What was typed and chosen, for the way back without a script: the choice and the day are short words, and a
+        // longer one sent by hand is cut like the meal.
+        Map<String, Object> typed = new java.util.HashMap<>();
+        typed.put("mealTyped", cut(meal));
+        typed.put("mealWhen", cut(when, CHOICE));
+        typed.put("mealDay", cut(day, CHOICE));
+        Answer answer = new Answer(MEAL, fromTheHome(back), sentAPhoto(photos), typed, htmx, model, redirect, response);
+        java.time.LocalDate on = nutrition.dayOfMeal(userId, when, day);
+        if (on == null) {
+            return answer.with("nutrition.error.dayOutOfReach");
+        }
         // Prima di leggere il file, non dopo. Il tetto AI conta le chiamate al modello e arriva
         // quando la foto e' gia' tutta nell'heap; questo bounda proprio quei megabyte.
         if (photoLimit.blocks(userId, photos)) {
@@ -134,7 +151,7 @@ public class NutritionController {
         if (taken.refused()) {
             return answer.with(taken.errorKey());
         }
-        MealLogged logged = nutrition.log(userId, meal, taken.images());
+        MealLogged logged = nutrition.log(userId, meal, taken.images(), on);
         dashboard.invalidate(userId);
         return answer.with(logged.errorKey());
     }
@@ -227,10 +244,18 @@ public class NutritionController {
      * in the session or in the page (S-201; critica del server al piano, E4).
      */
     private static String cut(String typed) {
+        return cut(typed, TextLimits.MEAL_TEXT + 1);
+    }
+
+    /** The longest a choice or a day of the meal form can be: «yesterday», «2026-11-13». */
+    private static final int CHOICE = 10;
+
+    /** At most {@code most} characters of what came in, or null. */
+    private static String cut(String typed, int most) {
         if (typed == null) {
             return null;
         }
-        return typed.length() > TextLimits.MEAL_TEXT + 1 ? typed.substring(0, TextLimits.MEAL_TEXT + 1) : typed;
+        return typed.length() > most ? typed.substring(0, most) : typed;
     }
 
     /**
