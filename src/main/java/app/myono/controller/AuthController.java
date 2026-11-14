@@ -24,7 +24,6 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestMethod;
 import org.springframework.web.bind.annotation.RequestParam;
-import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 
 /**
@@ -62,9 +61,8 @@ public class AuthController {
     }
 
     /**
-     * The sign-in page. After a refused sign-in the address comes back in its field and the tick in
-     * «Mantieni l'accesso», from the flash {@code FailedLoginHandler} leaves (taglio 10, D2), which Spring puts
-     * in the model before this runs.
+     * The sign-in page. A refused sign-in is drawn by {@link #signInAgain}, from the refused request: the address in its
+     * field and the tick in «Mantieni l'accesso» (taglio 10, D2).
      */
     @GetMapping("/login")
     public String loginPage(HttpServletRequest request, Model model) {
@@ -78,10 +76,15 @@ public class AuthController {
 
     /**
      * The one notice the sign-in page shows above its fields, chosen here (taglio 10, mock 50): too many
-     * attempts, the session gone, a suspended account, one waiting to be activated, the wrong credentials, an
-     * account deleted, a registration just done - in this order, the first that applies. The page used to test
-     * each parameter by itself, and {@code ?error&expired} showed two. Whether it is an alert (something to do
-     * now) or a notice (something to know) goes with it: never the notice that fades, which is for «salvato».
+     * attempts, a refused sign-in (the server too busy, a suspended account, one waiting to be activated, the wrong
+     * credentials), the session gone, an account deleted, a registration just done - in this order, the first that
+     * applies. The page used to test each parameter by itself, and {@code ?error&expired} showed two. Whether it is an
+     * alert (something to do now) or a notice (something to know) goes with it: never the notice that fades, which is
+     * for «salvato».
+     *
+     * <p>The refusal comes in a request attribute, from the forward of {@code FailedLoginHandler} or of
+     * {@code LoginThrottleFilter}, and not in the address (14/11): {@code ?error} and its companions were the redirect of
+     * a flash kept in a session, and no request of a stranger opens one any more.
      */
     static void chooseTheNotice(HttpServletRequest request, Model model) {
         java.util.Map<String, String[]> asked = request.getParameterMap();
@@ -90,24 +93,24 @@ public class AuthController {
         if (Boolean.TRUE.equals(model.getAttribute("throttled"))) {
             key = "login.throttled";
             alert = true;
+        } else if (request.getAttribute(app.myono.security.FailedLoginHandler.NOTICE) instanceof String refused) {
+            key = refused;
+            alert = ALERTS.contains(refused);
         } else if (asked.containsKey("expired")) {
             key = "login.expired";
             alert = true;
-        } else if (asked.containsKey("suspended")) {
-            key = "login.suspended";
-        } else if (asked.containsKey("pending")) {
-            key = "login.pending";
-        } else if (asked.containsKey("error")) {
-            key = "login.error";
-            alert = true;
         } else if (asked.containsKey("deleted")) {
             key = "login.accountDeleted";
-        } else if (model.getAttribute("successKey") instanceof String done) {
-            key = done;
+        } else if (asked.containsKey("registered")) {
+            key = "registration.pending";
         }
         model.addAttribute("signInNotice", key);
         model.addAttribute("signInNoticeIsAlert", alert);
     }
+
+    /** The refusals that ask for something now: type again, wait a few seconds. Pending and suspended are to know. */
+    private static final java.util.Set<String> ALERTS = java.util.Set.of(
+            "login.error", app.myono.exception.ServerBusyException.SENTENCE);
 
     /**
      * The sign-in page, saying that too many attempts have been made.
@@ -136,8 +139,26 @@ public class AuthController {
         return throttled(username, remember, request, model);
     }
 
+    /**
+     * The sign-in page after a sign-in that did not pass - the wrong credentials, an account waiting or suspended, the
+     * password slot busy - drawn from the refused POST itself, forwarded here by {@code FailedLoginHandler} or by
+     * {@code LoginThrottleFilter} with the sentence in a request attribute (14/11). No redirect and no flash, so no
+     * session: until 14/11 each wrong password of a stranger kept half an hour of memory for the address to come back.
+     * Opened by hand it is the plain sign-in page.
+     */
+    @PostMapping(app.myono.security.FailedLoginHandler.REFUSED_VIEW)
+    public String signInAgain(@RequestParam(name = "username", required = false) String username,
+            @RequestParam(name = "remember-me", required = false) String remember, HttpServletRequest request,
+            Model model) {
+        return drawnAgain(username, remember, request, model);
+    }
+
     private String throttled(String username, String remember, HttpServletRequest request, Model model) {
         model.addAttribute("throttled", true);
+        return drawnAgain(username, remember, request, model);
+    }
+
+    private String drawnAgain(String username, String remember, HttpServletRequest request, Model model) {
         chooseTheNotice(request, model);
         // The forward is the refused POST itself, so what was typed is still in it: the address goes back
         // into its field, cut where the field stops, and never anything from the password (D2). Only from the
@@ -147,21 +168,31 @@ public class AuthController {
             model.addAttribute("signInEmail", app.myono.dto.TextLimits.clip(username, app.myono.dto.TextLimits.EMAIL));
             model.addAttribute("signInRemember", remember != null);
         }
+        // I colori della porta d'ingresso, come loginPage: il rifiuto è la stessa pagina.
+        model.addAttribute("accent", Accent.DEFAULT.id());
         return "auth/login";
     }
 
-    /**
-     * The registration page.
-     *
-     * <p>{@code ?scaduta}: a submission refused for its token - the page left open too long, or a release in
-     * the middle - comes back here with what was typed ({@code StaleVisit}, taglio 10, D1): the name, the address,
-     * the date and the colour, never the passwords and never the consents. The date is read from text a
-     * request can write by hand, so what is not a date is an empty field, not an error page.
-     */
+    /** The registration page. */
     @GetMapping("/register")
-    public String registerPage(HttpServletRequest request, Model model) {
+    public String registerPage(Model model) {
+        model.addAttribute("form", new RegistrationForm());
+        addFormLimits(model);
+        return "auth/register";
+    }
+
+    /**
+     * The registration page after a submission refused for its token - the page left open while the browser was
+     * closed, the cookies cleared - drawn from the refused POST, forwarded here by {@code StaleVisit} (taglio 10, D1;
+     * without a session since 14/11): the name, the address, the date and the colour as they were typed, never the
+     * passwords and never the consents, and the sentence that says what happened. The fields come in a request
+     * attribute, which only {@code StaleVisit} writes, and only for a request that says it comes from here. The date is
+     * read from text a request can write by hand, so what is not a date is an empty field, not an error page.
+     */
+    @PostMapping(app.myono.config.StaleVisit.SIGN_UP_AGAIN)
+    public String signUpAgain(HttpServletRequest request, Model model) {
         RegistrationForm form = new RegistrationForm();
-        if (model.getAttribute(app.myono.config.StaleVisit.KEPT) instanceof java.util.Map<?, ?> kept) {
+        if (request.getAttribute(app.myono.config.StaleVisit.KEPT) instanceof java.util.Map<?, ?> kept) {
             form.setDisplayName((String) kept.get("displayName"));
             form.setEmail((String) kept.get("email"));
             form.setPreferredAccent((String) kept.get("preferredAccent"));
@@ -172,10 +203,7 @@ public class AuthController {
                 form.setBirthDate(null);
             }
         }
-        // The parameter has no value (?scaduta), so it is asked whether it is there, not what it says.
-        if (request.getParameterMap().containsKey("scaduta")) {
-            model.addAttribute("errorKey", "register.expired");
-        }
+        model.addAttribute("errorKey", "register.expired");
         model.addAttribute("form", form);
         addFormLimits(model);
         return "auth/register";
@@ -187,16 +215,34 @@ public class AuthController {
         model.addAttribute("latestBirthDate", registrationService.latestBirthDate());
     }
 
+    /**
+     * Registrations an hour from one IPv6 /48, all its /64s together ({@code ClientIpResolver.siteOf}, 14/11): a tunnel
+     * hands out a /48 to anybody, and counted per /64 only it was 65.536 networks of three. Ten, about three networks
+     * full, because a /48 may hold several families of one provider; for IPv4 it is the network's bucket with a wider
+     * ceiling, and never the one that refuses.
+     */
+    static final int REGISTRATIONS_PER_SITE = 10;
+
+    /** Forms refused before the database an hour from one /48: three networks full, like the line above. */
+    static final int REFUSALS_PER_SITE = 60;
+
+    /**
+     * A submitted registration. A refused one is drawn again from the POST itself, with what was typed and never the
+     * passwords (the form's password fields carry no value): no redirect, no session. The one that passes goes to the
+     * sign-in page with {@code ?registered}, not a flash: since 14/11 no request of somebody who has not signed in keeps
+     * anything on the server.
+     */
     @PostMapping("/register")
     public String register(
             @Valid @ModelAttribute("form") RegistrationForm form,
             BindingResult bindingResult,
             HttpServletRequest request,
-            Model model,
-            RedirectAttributes redirectAttributes) {
+            Model model) {
 
         addFormLimits(model);
-        String network = ClientIpResolver.networkOf(clientIpResolver.resolve(request));
+        String ip = clientIpResolver.resolve(request);
+        String network = ClientIpResolver.networkOf(ip);
+        String site = ClientIpResolver.siteOf(ip);
 
         // A form that cannot become an account is refused before the network's hour is spent (taglio 10,
         // D4, 27/09): three typing mistakes - the passwords that differ, a date under sixteen, a password the
@@ -207,7 +253,9 @@ public class AuthController {
         // once the bucket has let it through, so the log has the ceiling too (verifica del server, F1).
         String refused = bindingResult.hasErrors() ? "" : registrationService.refusal(form);
         if (refused != null) {
-            if (!rateLimiter.tryConsume("register:refused:" + network, refusalsPerHour, Duration.ofHours(1))) {
+            boolean counted = rateLimiter.tryConsume("register:refused:" + network, refusalsPerHour, Duration.ofHours(1))
+                    & rateLimiter.tryConsume("register:refused:site:" + site, REFUSALS_PER_SITE, Duration.ofHours(1));
+            if (!counted) {
                 model.addAttribute("errorKey", "registration.failed.rate-limited");
             } else if (!refused.isEmpty()) {
                 registrationService.recordRefusal(refused);
@@ -220,12 +268,25 @@ public class AuthController {
         // before any database work so that a flood of signups cannot be used to probe the system or fill
         // the table. Per network and not per address: an IPv6 subscriber has a whole /64, and counted per
         // address every request was a fresh bucket (scan round 3, GDPR-2).
-        if (!rateLimiter.tryConsume("register:net:" + network, registrationsPerHour, Duration.ofHours(1))) {
+        // And per /48 beside it, charged together (a non-short-circuit &): see REGISTRATIONS_PER_SITE.
+        boolean counted = rateLimiter.tryConsume("register:net:" + network, registrationsPerHour, Duration.ofHours(1))
+                & rateLimiter.tryConsume("register:site:" + site, REGISTRATIONS_PER_SITE, Duration.ofHours(1));
+        if (!counted) {
             model.addAttribute("errorKey", "registration.failed.rate-limited");
             return "auth/register";
         }
 
-        RegistrationResult result = registrationService.register(form);
+        RegistrationResult result;
+        try {
+            result = registrationService.register(form);
+        } catch (app.myono.exception.ServerBusyException busy) {
+            // The password was never hashed: not a registration, and the network's three an hour are not spent on it
+            // (14/11, revisione del lotto B) - the sign-in gives its tokens back the same way (LoginThrottleFilter). The
+            // busy answer has a limit of its own, one hashing in line per network, so this opens nothing.
+            rateLimiter.giveBack("register:net:" + network, Duration.ofHours(1));
+            rateLimiter.giveBack("register:site:" + site, Duration.ofHours(1));
+            throw busy;
+        }
         if (!result.success()) {
             model.addAttribute("errorKey", result.messageKey());
             return "auth/register";
@@ -237,7 +298,6 @@ public class AuthController {
         // E, finche' Myono e' una beta chiusa, non potrebbe comunque: l'account nasce PENDING e
         // qualcuno lo attiva a mano. Il messaggio lo dice, perche' l'alternativa e' un beta tester
         // che si registra, prova ad accedere e crede di aver sbagliato la password.
-        redirectAttributes.addFlashAttribute("successKey", "registration.pending");
-        return "redirect:/login";
+        return "redirect:/login?registered";
     }
 }

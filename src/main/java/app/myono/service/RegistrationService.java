@@ -18,7 +18,6 @@ import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
 
 
 /**
@@ -114,10 +113,15 @@ public class RegistrationService {
     /**
      * Registers a new athlete.
      *
+     * <p><b>Not one transaction</b> (14/11): the hash is computed between the reads and the write, and it may wait up
+     * to two seconds for its slot ({@code BoundedPasswordEncoder}). Inside a transaction that wait held one of the ten
+     * connections of the database; now each read and the write ({@link UserService#createAccount}) have their own, and
+     * the hash has none. Nothing is lost by it: the reads never kept a second registration out - the unique index does,
+     * and its refusal arrives at the commit of {@code createAccount}, inside the {@code try} below.
+     *
      * @return a successful result, or a failure carrying the message key to display; "email already
      *     taken" deliberately reads as a success, and creates nothing
      */
-    @Transactional
     public RegistrationResult register(RegistrationForm form) {
         String refused = refusal(form);
         if (refused != null) {
@@ -144,10 +148,11 @@ public class RegistrationService {
             return RegistrationResult.ok();
         }
 
+        String hash = passwordEncoder.encode(form.getPassword());
         try {
             UUID userId = users.createAccount(
                     form.getEmail(),
-                    passwordEncoder.encode(form.getPassword()),
+                    hash,
                     form.getDisplayName(),
                     Instant.now(),
                     // Il colore scelto sul form, convalidato contro l'enum: un valore inventato a

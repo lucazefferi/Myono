@@ -16,6 +16,7 @@ public final class UserServiceForTests {
                 mock(org.springframework.security.crypto.password.PasswordEncoder.class),
                 mock(app.myono.util.IdGenerator.class),
                 mock(org.springframework.security.web.authentication.rememberme.PersistentTokenRepository.class),
-                mock(DashboardService.class), mock(WeightLogService.class), clock);
+                mock(DashboardService.class), mock(WeightLogService.class), clock,
+                mock(org.springframework.transaction.PlatformTransactionManager.class));
     }
 }

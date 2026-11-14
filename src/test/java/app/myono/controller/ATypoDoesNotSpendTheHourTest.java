@@ -17,7 +17,6 @@ import org.springframework.mock.web.MockHttpServletRequest;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.ui.ExtendedModelMap;
 import org.springframework.validation.BeanPropertyBindingResult;
-import org.springframework.web.servlet.mvc.support.RedirectAttributesModelMap;
 
 import app.myono.dto.RegistrationForm;
 import app.myono.security.PasswordPolicy;
@@ -78,8 +77,7 @@ class ATypoDoesNotSpendTheHourTest {
             RegistrationForm unticked = form(GOOD, GOOD, adult());
             BeanPropertyBindingResult binding = new BeanPropertyBindingResult(unticked, "form");
             binding.rejectValue("healthConsent", "validation.healthConsent.required");
-            controller.register(unticked, binding, new MockHttpServletRequest(), new ExtendedModelMap(),
-                    new RedirectAttributesModelMap());
+            controller.register(unticked, binding, new MockHttpServletRequest(), new ExtendedModelMap());
         }
         assertThat(send(form(GOOD, GOOD, adult()))).isNull();
     }
@@ -122,10 +120,29 @@ class ATypoDoesNotSpendTheHourTest {
     }
 
     /** The key the page reads, or null when the form went through to the login. */
+    /**
+     * Il server occupato non è una registrazione (14/11, revisione del lotto B): il calcolo della password non è
+     * partito, e il posto dell'ora torna indietro, come per l'accesso. Prima un 503 spendeva uno dei tre posti.
+     */
+    @Test
+    @DisplayName("tre registrazioni «occupato» e poi quella giusta: l'ora non è spesa")
+    void aBusyServerDoesNotSpendIt() {
+        when(encoder.encode(any())).thenThrow(new app.myono.exception.ServerBusyException("occupato"))
+                .thenThrow(new app.myono.exception.ServerBusyException("occupato"))
+                .thenThrow(new app.myono.exception.ServerBusyException("occupato"))
+                .thenReturn("{bcrypt}x");
+        when(users.createAccount(any(), any(), any(), any(), any(), any())).thenReturn(UUID.randomUUID());
+        for (int i = 0; i < 3; i++) {
+            org.assertj.core.api.Assertions.assertThatThrownBy(() -> send(form(GOOD, GOOD, adult())))
+                    .isInstanceOf(app.myono.exception.ServerBusyException.class);
+        }
+        assertThat(send(form(GOOD, GOOD, adult()))).as("il quarto passa").isNull();
+    }
+
     private String send(RegistrationForm form) {
         ExtendedModelMap model = new ExtendedModelMap();
         String view = controller.register(form, new BeanPropertyBindingResult(form, "form"),
-                new MockHttpServletRequest(), model, new RedirectAttributesModelMap());
+                new MockHttpServletRequest(), model);
         return view.startsWith("redirect:") ? null : (String) model.getAttribute("errorKey");
     }
 

@@ -46,6 +46,8 @@ class DayBookendsTest {
     private UserService users;
     private DailyCheckInService checkIns;
     private NoteFollowUp followUps;
+    private AiBudgetGuard budget;
+    private UserActivitySummaryRepository active;
     private DayBookends bookends;
 
     @BeforeEach
@@ -62,8 +64,9 @@ class DayBookendsTest {
         when(chat.athleteDataFor(eq(ATHLETE), any(), any())).thenReturn("OPEN PAINS: knee, right, 4/10\n");
         followUps = mock(NoteFollowUp.class);
         when(followUps.questionFor(eq(ATHLETE), any())).thenReturn(Optional.empty());
-        bookends = new DayBookends(mock(UserActivitySummaryRepository.class), clock, claims, coach, chat, users, checkIns,
-                followUps, true);
+        budget = mock(AiBudgetGuard.class);
+        active = mock(UserActivitySummaryRepository.class);
+        bookends = new DayBookends(active, clock, claims, coach, chat, users, checkIns, followUps, budget, true);
     }
 
     private void at(int hour, int minute) {
@@ -109,6 +112,34 @@ class DayBookendsTest {
         assertThat(bookends.writeDueFor(ATHLETE)).isFalse();
 
         verify(claims).release(ATHLETE, "DAY_CLOSE", "2026-11-09");
+        verify(chat, never()).fromTheCoach(any(), anyString(), any(), any(), any());
+    }
+
+    /**
+     * Fino al 14/11 un testo che non arrivava si richiedeva a ogni giro, ogni cinque minuti fino a mezzogiorno: con la
+     * risposta fermata dal controllo del server - pagata lo stesso - quarantotto chiamate in una mattina, fermate solo dal
+     * tetto di servizio. Il registro dice quante ne sono state fatte oggi: qui il finto ne conta una per ogni testo chiesto,
+     * come la riga che {@code reserveService} scrive.
+     */
+    @Test
+    @DisplayName("una risposta trattenuta dal controllo si richiede al più due volte al giorno, non a ogni giro")
+    void twoAttemptsADay() {
+        at(8, 5);
+        when(active.findEngagedSince(any(), any())).thenReturn(List.of(ATHLETE));
+        when(claims.claim(ATHLETE, "DAY_OPEN", "2026-11-09")).thenReturn(true);
+        when(coach.writeForTheChat(eq(ATHLETE), eq("day-open"), anyString(), anyString())).thenReturn(Optional.empty());
+        when(budget.serviceCallsSince(eq(ATHLETE), eq("day-open"), any())).thenAnswer(asked ->
+                (long) org.mockito.Mockito.mockingDetails(coach).getInvocations().stream()
+                        .filter(call -> call.getMethod().getName().equals("writeForTheChat")).count());
+
+        bookends.writeDue();
+        bookends.writeDue();
+        bookends.writeDue();
+
+        verify(coach, org.mockito.Mockito.times(2)).writeForTheChat(any(), anyString(), anyString(), anyString());
+        verify(budget, org.mockito.Mockito.atLeastOnce()).serviceCallsSince(ATHLETE, "day-open",
+                MONDAY.atStartOfDay(ROME).toInstant());
+        verify(claims, org.mockito.Mockito.times(3)).release(ATHLETE, "DAY_OPEN", "2026-11-09");
         verify(chat, never()).fromTheCoach(any(), anyString(), any(), any(), any());
     }
 
@@ -166,7 +197,7 @@ class DayBookendsTest {
     @DisplayName("spento dalla configurazione, non scrive niente")
     void switchedOff() {
         DayBookends off = new DayBookends(mock(UserActivitySummaryRepository.class), clock, claims, coach, chat, users,
-                checkIns, followUps, false);
+                checkIns, followUps, budget, false);
         at(9, 0);
         when(claims.taken(ATHLETE, "DAY_OPEN", "2026-11-09")).thenReturn(true);
         off.writeDue();

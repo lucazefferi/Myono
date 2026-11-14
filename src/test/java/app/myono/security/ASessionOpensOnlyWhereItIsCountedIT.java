@@ -1,48 +1,74 @@
 package app.myono.security;
 
-import app.myono.DatabaseIntegrationTestBase;
-import app.myono.RequiresDocker;
-import app.myono.util.RateLimiter;
-
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.head;
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.redirectedUrl;
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
+import java.net.URI;
+import java.net.URLEncoder;
+import java.net.http.HttpClient;
+import java.net.http.HttpRequest;
+import java.net.http.HttpResponse;
+import java.nio.charset.StandardCharsets;
+import java.time.Duration;
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.UUID;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
+
+import org.apache.catalina.Context;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.test.web.servlet.MockMvc;
-import org.springframework.test.web.servlet.MvcResult;
-import org.springframework.test.web.servlet.request.AbstractMockHttpServletRequestBuilder;
-import org.springframework.test.web.servlet.request.RequestPostProcessor;
+import org.springframework.boot.tomcat.TomcatWebServer;
+import org.springframework.boot.web.server.servlet.context.ServletWebServerApplicationContext;
+import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.security.crypto.password.PasswordEncoder;
+
+import app.myono.DatabaseIntegrationTestBase;
+import app.myono.ItUsers;
+import app.myono.RequiresDocker;
+import app.myono.util.RateLimiter;
 
 /**
- * Chi non è entrato apre una sessione in un punto solo: la visita a un modulo pubblico che {@link LoginThrottleFilter}
- * conta, e la registrazione scaduta che torna con i suoi valori (scan, giro 10, 03/10: S-238 e S-202 riaperta).
+ * Chi non è entrato non ha una sessione, mai (14/11, «fai come Fedelix»): il gettone CSRF sta in un cookie
+ * ({@link FormTokens}), e nessuna risposta a uno sconosciuto apre una sessione per tenerlo, per un flash o per un rifiuto.
  *
- * <p><b>Un contesto suo, e nessun {@code csrf()} qui dentro.</b> Il {@code csrf()} di spring-security-test sostituisce
- * il deposito dei gettoni del filtro vero con il suo, costruito su quello di Spring, e lo lascia lì per tutto il
- * contesto in cache: in {@code WebSecurityIT}, dopo la prima prova che lo usa, queste prove guardavano il deposito
- * di Spring e non {@link FormTokens} - rosse o verdi secondo l'ordine. La proprietà ({@code app.public-base-url})
- * fa un contesto diverso, e serve anche: è l'origine contro cui si legge l'{@code Origin} di un altro sito.
+ * <p><b>Prima</b> il gettone stava nella sessione: il modulo di accesso e quello di registrazione ne aprivano una a ogni
+ * visita (contata, S-202), un accesso sbagliato ne apriva una per il flash dell'indirizzo, e la registrazione scaduta
+ * con {@code Sec-Fetch-Site: same-origin} ne apriva una per il flash dei campi - un ciclo da un indirizzo solo, senza
+ * gettone, riempiva la memoria. Ogni sessione vive mezz'ora.
+ *
+ * <p><b>Contro il Tomcat vero, per HTTP</b>, e non con MockMvc: MockMvc non scrive {@code Set-Cookie: JSESSIONID} quando
+ * nasce una sessione, e non esegue gli inoltri - e un accesso rifiutato e una registrazione scaduta si disegnano proprio
+ * con un inoltro. Qui si leggono le intestazioni che il browser riceverebbe, e si contano le sessioni che il gestore di
+ * Tomcat tiene. E nessun {@code csrf()} di spring-security-test: il gettone si prende dalla pagina, come fa un browser.
  */
-@SpringBootTest(properties = "app.public-base-url=https://app.myono.example")
-@AutoConfigureMockMvc
+@SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT,
+        properties = "app.public-base-url=https://app.myono.example")
 @RequiresDocker
 class ASessionOpensOnlyWhereItIsCountedIT extends DatabaseIntegrationTestBase {
 
+    private static final String PASSWORD = "una frase lunga che nessuno indovina";
+    private static final Pattern META_TOKEN = Pattern.compile("<meta name=\"_csrf\" content=\"([^\"]+)\"");
+
     @Autowired
-    private MockMvc mockMvc;
+    private ServletWebServerApplicationContext context;
 
     @Autowired
     private RateLimiter rateLimiter;
+
+    @Autowired
+    private JdbcTemplate jdbc;
+
+    @Autowired
+    private PasswordEncoder passwords;
+
+    private final HttpClient http = HttpClient.newBuilder().followRedirects(HttpClient.Redirect.NEVER)
+            .proxy(HttpClient.Builder.NO_PROXY).connectTimeout(Duration.ofSeconds(5)).build();
 
     @BeforeEach
     void resetRateLimits() {
@@ -50,126 +76,240 @@ class ASessionOpensOnlyWhereItIsCountedIT extends DatabaseIntegrationTestBase {
     }
 
     /**
-     * Un {@code POST} senza cookie, rifiutato dal gettone, non apre una sessione (S-238).
-     *
-     * <p><b>Prima</b> la apriva due volte: il deposito dei gettoni salvava in una sessione nuova quello appena
-     * generato per il confronto, e {@code StaleVisit} ne apriva una per rimandare all'accesso. Cinquemila {@code POST}
-     * senza cookie erano 5663 sessioni in memoria per mezz'ora, e il limitatore dell'accesso non le vedeva: il
-     * gettone rifiuta prima. La sola risposta che la apre ancora è la registrazione scaduta che dice di venire da
-     * qui ({@code WebSecurityIT.aStaleSignUpComesBackToItsForm}): lì c'è un flash da tenere.
+     * Ogni strada di chi non è entrato: le pagine, i rifiuti, i gettoni morti o mancanti, le pagine d'errore. Nessuna
+     * risposta scrive {@code Set-Cookie: JSESSIONID} con una sessione dentro, e il gestore di Tomcat ne tiene quante
+     * prima.
      */
     @Test
-    @DisplayName("un POST senza cookie, rifiutato, non apre una sessione")
-    void aRefusedPostWithoutACookieOpensNoSession() throws Exception {
-        for (String path : new String[] {"/qualunque", "/dashboard", "/login", "/logout", "/register",
-                "/api/health/context"}) {
-            MvcResult answer = mockMvc.perform(post(path).param("email", "x@example.com")).andReturn();
-            assertThat(answer.getResponse().getStatus()).as("POST " + path).isEqualTo(302);
-            assertThat(answer.getRequest().getSession(false)).as("nessuna sessione per POST " + path).isNull();
-        }
-    }
+    @DisplayName("nessuna strada di chi non è entrato apre una sessione, né la manda al browser")
+    void noAnonymousRouteOpensASession() throws Exception {
+        int before = sessions();
+        Map<String, HttpResponse<String>> answers = new LinkedHashMap<>();
 
-    /**
-     * Un {@code POST} da un altro sito - una pagina che invia da sola un modulo a Myono, navigazione di primo livello -
-     * non tocca il cookie dell'atleta (S-238).
-     *
-     * <p><b>Prima</b>: il cookie {@code SameSite=Lax} non parte, il server apriva una sessione nuova e rispondeva
-     * {@code Set-Cookie: JSESSIONID=<nuovo>} e {@code 302 /login?expired}; il browser sostituiva il cookie dell'atleta,
-     * e chi non aveva «Mantieni l'accesso» si ritrovava fuori - visto in Chromium da due revisori. Ora la richiesta
-     * che dice di venire da un altro sito ({@code Sec-Fetch-Site: cross-site}, o un {@code Origin} che non è il
-     * nostro) è un 403 e basta: nessuna sessione, nessun cookie scritto, nessun account.
-     */
-    @Test
-    @DisplayName("un POST da un altro sito: 403, nessuna sessione, nessun cookie scritto")
-    void aPostFromAnotherSiteLeavesTheAthletesCookieAlone() throws Exception {
-        for (String[] foreign : new String[][] {{"Sec-Fetch-Site", "cross-site"}, {"Origin", "https://altro.example"}}) {
-            for (String path : new String[] {"/dashboard", "/logout", "/login", "/register"}) {
-                String what = foreign[0] + " POST " + path;
-                MvcResult answer = mockMvc.perform(post(path).header(foreign[0], foreign[1])
-                                .param("email", "attacker@example.com").param("displayName", "Chi attacca"))
-                        .andExpect(status().isForbidden())
-                        .andReturn();
-                assertThat(answer.getRequest().getSession(false)).as("nessuna sessione: " + what).isNull();
-                assertThat(answer.getResponse().getCookies()).as("nessun cookie scritto: " + what).isEmpty();
-                assertThat(answer.getResponse().getHeaders("Set-Cookie")).as(what).isEmpty();
-            }
-        }
-        // E il modulo mandato dalla pagina nostra resta quello di prima: torna con i suoi valori.
-        mockMvc.perform(post("/register").header("Origin", "https://app.myono.example").param("email", "g@example.com"))
-                .andExpect(redirectedUrl("/register?scaduta"));
-    }
+        answers.put("GET /login", send(get("/login")));
+        answers.put("HEAD /login", send(request("/login").method("HEAD", HttpRequest.BodyPublishers.noBody())));
+        answers.put("GET /register", send(get("/register")));
+        answers.put("HEAD /register", send(request("/register").method("HEAD", HttpRequest.BodyPublishers.noBody())));
+        answers.put("GET /", send(get("/")));
+        answers.put("GET /login/throttled", send(get("/login/throttled")));
+        answers.put("GET /error/403", send(get("/error/403")));
+        answers.put("GET /error/404", send(get("/error/404")));
+        answers.put("GET /error/500", send(get("/error/500")));
+        answers.put("GET /pagina-che-non-c-e", send(get("/pagina-che-non-c-e")));
 
-    /**
-     * Un cookie morto su una pagina protetta: all'accesso come prima, ma il cookie si cancella invece di essere
-     * sostituito da una sessione nuova (S-238, il gemello di F2 del taglio 10): mille {@code GET /dashboard} con mille
-     * cookie inventati erano mille sessioni. La richiesta dopo arriva senza cookie, quindi nessun giro; il modulo
-     * di accesso apre la sua quando lo disegna, sotto il conto di S-202.
-     */
-    @Test
-    @DisplayName("una pagina protetta con un cookie morto: all'accesso, il cookie si cancella, nessuna sessione")
-    void aDeadCookieOnAProtectedPageOpensNoSession() throws Exception {
-        MvcResult page = mockMvc.perform(get("/dashboard").with(deadSession()))
-                .andExpect(redirectedUrl("/login?expired"))
-                .andReturn();
-        MvcResult htmx = mockMvc.perform(get("/dashboard").header("HX-Request", "true").with(deadSession()))
-                .andExpect(status().isNoContent())
-                .andExpect(header().string("HX-Redirect", "/login?expired"))
-                .andReturn();
-        MvcResult form = mockMvc.perform(post("/qualunque").with(deadSession()))
-                .andExpect(redirectedUrl("/login?expired"))
-                .andReturn();
-        for (MvcResult answer : java.util.List.of(page, htmx, form)) {
-            assertThat(answer.getRequest().getSession(false)).as(answer.getRequest().getRequestURI()).isNull();
-            assertThat(answer.getResponse().getCookie("JSESSIONID")).isNotNull()
-                    .extracting(jakarta.servlet.http.Cookie::getMaxAge).isEqualTo(0);
-        }
-        mockMvc.perform(get("/login").param("expired", "")).andExpect(status().isOk());
-    }
+        Page login = page("/login");
+        answers.put("POST /login, password sbagliata", send(post("/login", login, "username", "nessuno@example.com",
+                "password", "sbagliata")));
+        Page register = page("/register");
+        answers.put("POST /register rifiutato", send(post("/register", register, "email", "giulia@example.com",
+                "displayName", "Giulia", "password", PASSWORD, "confirmPassword", "un'altra")));
+        answers.put("POST /login senza gettone", send(form("/login", null, "username", "a@b.c", "password", "x")
+                .header("Sec-Fetch-Site", "same-origin")));
+        answers.put("POST /register senza gettone", send(form("/register", null, "email", "g@example.com")
+                .header("Sec-Fetch-Site", "same-origin")));
+        answers.put("POST /register gettone morto", send(form("/register", login.cookie(), "email", "g@example.com",
+                "_csrf", "gettone-di-una-pagina-di-prima").header("Sec-Fetch-Site", "same-origin")));
+        answers.put("POST /qualunque senza gettone", send(form("/qualunque", null, "x", "1")));
+        answers.put("GET /dashboard cookie morto", send(get("/dashboard").header("Cookie", "JSESSIONID=morta")));
+        answers.put("POST /dashboard da un altro sito", send(form("/dashboard", null, "x", "1")
+                .header("Sec-Fetch-Site", "cross-site")));
 
-    /**
-     * Le pagine che chi non è entrato può aprire, e che non hanno un modulo da mandare, non aprono una sessione
-     * (S-202, riaperta).
-     *
-     * <p><b>Prima</b>: il conto per rete del 24/09 guardava i {@code GET} di {@code /login} e {@code /register}, ma
-     * ogni pagina che disegna il telaio scrive il gettone CSRF, e scriverlo lo salvava in una sessione nuova:
-     * {@code HEAD /login}, {@code HEAD /register}, {@code /login/throttled} e le pagine d'errore ne aprivano una
-     * per richiesta, senza limite (~0,7 KB l'una). Ora il gettone apre una sessione solo nella visita che il limite
-     * conta; altrove si salva solo in una sessione che c'è già.
-     */
-    @Test
-    @DisplayName("HEAD, /login/throttled e le pagine d'errore non aprono una sessione; il modulo sì, ed è contato")
-    void theAnonymousPagesWithoutAFormOpenNoSession() throws Exception {
-        var asked = new java.util.LinkedHashMap<String, AbstractMockHttpServletRequestBuilder<?>>();
-        asked.put("HEAD /login", head("/login"));
-        asked.put("HEAD /register", head("/register"));
-        asked.put("GET /login/throttled", get("/login/throttled"));
-        asked.put("HEAD /login/throttled", head("/login/throttled"));
-        asked.put("GET /error/403", get("/error/403"));
-        asked.put("GET /error/404", get("/error/404"));
-        asked.put("GET /error/500", get("/error/500"));
-        asked.put("GET /css/che-non-c-e.css", get("/css/che-non-c-e.css"));
-        java.util.List<String> opened = new java.util.ArrayList<>();
-        for (int round = 0; round < 3; round++) {
-            for (var request : asked.entrySet()) {
-                MvcResult answer = mockMvc.perform(request.getValue()).andReturn();
-                if (answer.getRequest().getSession(false) != null) {
-                    opened.add(request.getKey());
+        List<String> opened = new ArrayList<>();
+        answers.forEach((what, answer) -> {
+            for (String cookie : answer.headers().allValues("Set-Cookie")) {
+                boolean aSession = cookie.startsWith("JSESSIONID=") && !cookie.startsWith("JSESSIONID=;")
+                        && !cookie.contains("Max-Age=0");
+                if (aSession) {
+                    opened.add(what + ": " + cookie);
                 }
             }
-        }
-        assertThat(opened).as("le sessioni aperte, una per richiesta").isEmpty();
+        });
+        assertThat(opened).as("le risposte che mandano una sessione al browser").isEmpty();
+        assertThat(sessions()).as("le sessioni che Tomcat tiene").isEqualTo(before);
 
-        MvcResult signIn = mockMvc.perform(get("/login")).andExpect(status().isOk()).andReturn();
-        assertThat(signIn.getRequest().getSession(false)).as("il modulo di accesso tiene il suo gettone").isNotNull();
-        assertThat(signIn.getResponse().getContentAsString()).contains("name=\"_csrf\"");
+        // E le risposte sono quelle giuste, non un 500 che per caso non apre niente.
+        assertThat(answers.get("POST /login, password sbagliata").body()).contains("Credenziali non valide")
+                .contains("value=\"nessuno@example.com\"").doesNotContain("sbagliata\"");
+        assertThat(answers.get("POST /register rifiutato").body()).contains("value=\"Giulia\"")
+                .doesNotContain(PASSWORD);
+        assertThat(answers.get("POST /login senza gettone").headers().firstValue("Location").orElseThrow())
+                .endsWith("/login?expired");
+        assertThat(answers.get("POST /dashboard da un altro sito").statusCode()).isEqualTo(403);
+        assertThat(answers.get("POST /dashboard da un altro sito").headers().allValues("Set-Cookie"))
+                .as("un modulo da un altro sito: nessun cookie, nemmeno il gettone").isEmpty();
+        assertThat(answers.get("GET /dashboard cookie morto").headers().allValues("Set-Cookie"))
+                .as("il cookie morto si cancella (Tomcat scrive una data passata)")
+                .anySatisfy(cookie -> assertThat(cookie).startsWith("JSESSIONID=;"));
     }
 
-    /** Un cookie di sessione che il server non conosce più (un rilascio, trenta minuti). */
-    private static RequestPostProcessor deadSession() {
-        return request -> {
-            request.setRequestedSessionId("morta-" + java.util.UUID.randomUUID());
-            request.setRequestedSessionIdValid(false);
-            return request;
-        };
+    /**
+     * Il cookie del gettone, come lo riceve il browser: il prefisso {@code __Host-} lo fa accettare solo {@code Secure},
+     * con {@code Path=/} e senza dominio.
+     */
+    @Test
+    @DisplayName("il cookie del gettone è __Host-XSRF, HttpOnly, Secure, SameSite=Lax, Path=/")
+    void theTokenCookieHasEveryFlag() throws Exception {
+        String cookie = send(get("/login")).headers().allValues("Set-Cookie").stream()
+                .filter(written -> written.startsWith(FormTokens.COOKIE + "=")).findFirst().orElseThrow();
+        assertThat(cookie).contains("Path=/").contains("Secure").contains("HttpOnly").contains("SameSite=Lax")
+                .doesNotContain("Domain").doesNotContain("Max-Age");
+    }
+
+    /**
+     * La registrazione rifiutata per il gettone si ridisegna dalla richiesta, con i campi e la frase, e il secondo invio
+     * passa: la pagina porta il gettone del cookie che la risposta ha scritto (taglio 10, D1, senza sessione dal 14/11).
+     */
+    @Test
+    @DisplayName("una registrazione senza gettone torna con i campi, senza sessione, e il secondo invio passa il gettone")
+    void aStaleSignUpComesBackAndTheSecondTryPasses() throws Exception {
+        HttpResponse<String> refused = send(form("/register", null, "email", "giulia@example.com",
+                "displayName", "Giulia Rossi", "birthDate", "1990-01-01", "preferredAccent", "atomic",
+                "password", PASSWORD, "confirmPassword", PASSWORD, "privacyAccepted", "true", "healthConsent", "true")
+                .header("Sec-Fetch-Site", "same-origin").header("Accept-Language", "it"));
+
+        assertThat(refused.statusCode()).isEqualTo(200);
+        assertThat(refused.body()).contains("Il modulo è scaduto").contains("value=\"Giulia Rossi\"")
+                .contains("value=\"giulia@example.com\"").contains("value=\"1990-01-01\"")
+                .doesNotContain(PASSWORD);
+        Page again = Page.of(refused);
+        assertThat(again.cookie()).as("la risposta scrive il cookie del gettone").isNotNull();
+
+        HttpResponse<String> second = send(post("/register", again, "email", "giulia@example.com",
+                "displayName", "Giulia Rossi", "password", PASSWORD, "confirmPassword", "diversa"));
+        assertThat(second.statusCode()).as("il gettone passa: è il modulo, non la sicurezza, a rifiutare").isEqualTo(200);
+        assertThat(second.body()).doesNotContain("Il modulo è scaduto");
+    }
+
+    /**
+     * L'accesso con la password cambia l'id della sessione e il gettone, come fa Spring; il rientro del «ricordami» cambia
+     * l'id e tiene il gettone, così la pagina già aperta sul telefono non risponde «scaduta» al primo gesto (14/11, come
+     * Fedelix l'8/11).
+     */
+    @Test
+    @DisplayName("l'accesso cambia sessione e gettone; il rientro del «ricordami» cambia la sessione e tiene il gettone")
+    void theTokenRotatesAtSignInAndNotAtRememberMe() throws Exception {
+        String email = anAthlete();
+
+        Page first = page("/login");
+        HttpResponse<String> signedIn = send(post("/login", first, "username", email, "password", PASSWORD,
+                "remember-me", "on"));
+        assertThat(signedIn.statusCode()).isEqualTo(302);
+        String session = cookieValue(signedIn, "JSESSIONID");
+        String remembered = cookieValue(signedIn, GracefulRememberMeServices.COOKIE);
+        assertThat(session).isNotBlank();
+        assertThat(remembered).isNotBlank();
+        // Come fa Spring: il gettone di prima si cancella, e il primo modulo disegnato dopo ne scrive uno nuovo.
+        assertThat(signedIn.headers().allValues("Set-Cookie")).as("il gettone di prima dell'accesso si cancella")
+                .anySatisfy(cookie -> assertThat(cookie).startsWith(FormTokens.COOKIE + "=;"));
+
+        // Un secondo accesso con la sessione in mano: l'id cambia anche lui.
+        Page signedInPage = page("/login", "JSESSIONID=" + session);
+        assertThat(signedInPage.cookie()).as("un gettone nuovo").isNotBlank().isNotEqualTo(first.cookie());
+        HttpResponse<String> again = send(postWithCookies("/login", signedInPage, "JSESSIONID=" + session + "; ",
+                "username", email, "password", PASSWORD));
+        assertThat(cookieValue(again, "JSESSIONID")).as("l'id della sessione cambia all'accesso").isNotBlank()
+                .isNotEqualTo(session);
+
+        // Trenta minuti dopo, o un rilascio: la sessione non c'è più, il cookie del gettone e il «ricordami» sì.
+        String latest = signedInPage.cookie();
+        HttpResponse<String> back = send(get("/profile").header("Cookie", "JSESSIONID=morta; "
+                + GracefulRememberMeServices.COOKIE + "=" + remembered + "; " + FormTokens.COOKIE + "=" + latest));
+        assertThat(cookieValue(back, "JSESSIONID")).as("il «ricordami» apre una sessione nuova").isNotBlank();
+        assertThat(back.headers().allValues("Set-Cookie"))
+                .as("e non tocca il gettone: la pagina aperta lo ha ancora buono")
+                .noneMatch(cookie -> cookie.startsWith(FormTokens.COOKIE + "="));
+    }
+
+    /** Un atleta attivo, con una password vera, e il suo indirizzo. */
+    private String anAthlete() {
+        UUID id = ItUsers.insert(jdbc, "gettone");
+        jdbc.update("UPDATE users SET password_hash = ?, onboarding_done_at = now() WHERE id = ?",
+                passwords.encode(PASSWORD), id);
+        return jdbc.queryForObject("SELECT email FROM users WHERE id = ?", String.class, id);
+    }
+
+    /** Le sessioni che il gestore di Tomcat tiene adesso. */
+    private int sessions() {
+        Context app = (Context) ((TomcatWebServer) context.getWebServer()).getTomcat().getHost().findChildren()[0];
+        return app.getManager().getActiveSessions();
+    }
+
+    /** Una pagina con il suo cookie del gettone e il gettone (mascherato) che porta. */
+    private record Page(String cookie, String token) {
+
+        static Page of(HttpResponse<String> answer) {
+            Matcher token = META_TOKEN.matcher(answer.body());
+            return new Page(cookieValue(answer, FormTokens.COOKIE), token.find() ? token.group(1) : null);
+        }
+    }
+
+    private Page page(String path) throws Exception {
+        return Page.of(send(get(path)));
+    }
+
+    private Page page(String path, String cookies) throws Exception {
+        HttpResponse<String> answer = send(get(path).header("Cookie", cookies));
+        Matcher token = META_TOKEN.matcher(answer.body());
+        String written = cookieValue(answer, FormTokens.COOKIE);
+        return new Page(written, token.find() ? token.group(1) : null);
+    }
+
+    /** The value a response gives this cookie, or null when it writes none. */
+    private static String cookieValue(HttpResponse<String> answer, String name) {
+        for (String cookie : answer.headers().allValues("Set-Cookie")) {
+            if (cookie.startsWith(name + "=")) {
+                String value = cookie.substring(name.length() + 1, cookie.indexOf(';') < 0 ? cookie.length()
+                        : cookie.indexOf(';'));
+                return value.isEmpty() ? null : value;
+            }
+        }
+        return null;
+    }
+
+    private HttpRequest.Builder request(String path) {
+        return HttpRequest.newBuilder(URI.create("http://localhost:" + context.getWebServer().getPort() + path))
+                .timeout(Duration.ofSeconds(20));
+    }
+
+    private HttpRequest.Builder get(String path) {
+        return request(path).GET();
+    }
+
+    /** A form sent from the page, with its cookie and its token, as the browser sends it. */
+    private HttpRequest.Builder post(String path, Page from, String... fields) {
+        return postWithCookies(path, from, "", fields);
+    }
+
+    /** The same, with other cookies in front of the token's ({@code "JSESSIONID=…; "}). */
+    private HttpRequest.Builder postWithCookies(String path, Page from, String otherCookies, String... fields) {
+        String[] all = java.util.Arrays.copyOf(fields, fields.length + 2);
+        all[fields.length] = "_csrf";
+        all[fields.length + 1] = from.token();
+        return formWithCookies(path, otherCookies, from.cookie(), all).header("Sec-Fetch-Site", "same-origin");
+    }
+
+    private HttpRequest.Builder form(String path, String tokenCookie, String... fields) {
+        return formWithCookies(path, "", tokenCookie, fields);
+    }
+
+    private HttpRequest.Builder formWithCookies(String path, String otherCookies, String tokenCookie,
+            String... fields) {
+        StringBuilder body = new StringBuilder();
+        for (int i = 0; i + 1 < fields.length; i += 2) {
+            body.append(body.isEmpty() ? "" : "&").append(URLEncoder.encode(fields[i], StandardCharsets.UTF_8))
+                    .append('=').append(URLEncoder.encode(fields[i + 1], StandardCharsets.UTF_8));
+        }
+        HttpRequest.Builder builder = request(path).header("Content-Type", "application/x-www-form-urlencoded")
+                .POST(HttpRequest.BodyPublishers.ofString(body.toString()));
+        if (tokenCookie != null) {
+            builder.header("Cookie", otherCookies + FormTokens.COOKIE + "=" + tokenCookie);
+        } else if (!otherCookies.isEmpty()) {
+            builder.header("Cookie", otherCookies);
+        }
+        return builder;
+    }
+
+    private HttpResponse<String> send(HttpRequest.Builder request) throws Exception {
+        return http.send(request.build(), HttpResponse.BodyHandlers.ofString(StandardCharsets.UTF_8));
     }
 }

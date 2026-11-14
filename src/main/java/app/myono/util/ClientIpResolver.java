@@ -48,6 +48,24 @@ public class ClientIpResolver {
      * strangers counts networks.
      */
     public static String networkOf(String ip) {
+        return prefixOf(ip, 8, "::/64");
+    }
+
+    /**
+     * The wider network an attempt is also counted against: itself for IPv4, like {@link #networkOf}, its /48 for IPv6.
+     *
+     * <p>Un /48 è quello che un fornitore dà a un sito intero - e quello che un tunnel IPv6 gratuito dà a chiunque in un
+     * minuto: 65.536 reti /64, ognuna con il suo secchio, e il limite per rete moltiplicato per tanto (14/11). Chi conta
+     * gli sconosciuti sull'accesso, sulla registrazione e sulle due pagine dei moduli conta anche questo secchio, con un
+     * tetto più largo: in un /48 possono stare molte famiglie. Per IPv4 è lo stesso indirizzo di {@link #networkOf}, e il
+     * tetto più largo non morde mai.
+     */
+    public static String siteOf(String ip) {
+        return prefixOf(ip, 6, "::/48");
+    }
+
+    /** The first {@code bytes} of an IPv6 literal in hex, with {@code suffix}; anything else as it is. */
+    private static String prefixOf(String ip, int bytes, String suffix) {
         // Only hex digits, colons and dots: with nothing else in it, getByName reads a literal and
         // never asks a name server.
         if (ip == null || !ip.contains(":") || !ip.matches("[0-9A-Fa-f:.]{2,45}")) {
@@ -56,7 +74,7 @@ public class ClientIpResolver {
         try {
             byte[] address = java.net.InetAddress.getByName(ip).getAddress();
             return address.length == 16
-                    ? java.util.HexFormat.of().formatHex(address, 0, 8) + "::/64" : ip;
+                    ? java.util.HexFormat.of().formatHex(address, 0, bytes) + suffix : ip;
         } catch (java.net.UnknownHostException notALiteral) {
             return ip;
         }

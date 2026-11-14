@@ -57,7 +57,7 @@ class DeletingTheAccountForgetsEverythingTest {
         UserService users = new UserService(accounts, mock(UserDisciplineRepository.class),
                 mock(UserGoalRepository.class), new WeightGuardrail(), mock(PasswordEncoder.class),
                 mock(IdGenerator.class), devices, mock(DashboardService.class),
-                mock(WeightLogService.class), mock(AthleteClock.class));
+                mock(WeightLogService.class), mock(AthleteClock.class), mock(PlatformTransactionManager.class));
 
         users.deleteAccount(userId);
 

@@ -34,7 +34,10 @@ class TheUploadsHaveADailyLimitTest {
     private final ImportJobRepository jobs = mock(ImportJobRepository.class);
     private final FitFileValidator validator = mock(FitFileValidator.class);
     private final FitFileStorage storage = mock(FitFileStorage.class);
-    private final UploadService service = new UploadService(jobs, validator, storage, new IdGenerator());
+    private final UploadService service = new UploadService(jobs, validator, storage, new IdGenerator(),
+            new org.springframework.transaction.support.TransactionTemplate(
+                    mock(org.springframework.transaction.PlatformTransactionManager.class)),
+            mock(DiskSpace.class));
 
     private UploadResult upload(long alreadyToday) {
         when(validator.validate("run.fit", bytes)).thenReturn(null);

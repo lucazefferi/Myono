@@ -74,7 +74,10 @@ class UploadServiceAtomicityTest {
         final FitFileValidator validator = mock(FitFileValidator.class);
         final FitFileStorage storage = mock(FitFileStorage.class);
         final IdGenerator ids = mock(IdGenerator.class);
-        final UploadService service = new UploadService(jobs, validator, storage, ids);
+        final UploadService service = new UploadService(jobs, validator, storage, ids,
+                new org.springframework.transaction.support.TransactionTemplate(
+                        mock(org.springframework.transaction.PlatformTransactionManager.class)),
+                mock(DiskSpace.class));
 
         Fixture() {
             when(validator.validate("run.fit", bytes)).thenReturn(null);

@@ -16,10 +16,15 @@ public interface AiCallRepository extends JpaRepository<AiCall, UUID> {
      * Ogni chiamata dell'atleta da un istante, in ordine di tempo, con la sua corsia e i suoi token: quello che i secchi
      * leggono ({@code AllowanceBucket}, 04/11), tutte le corsie in una lettura sola. Le ultime ventiquattro ore, sull'indice
      * {@code (user_id, created_at)}: per un atleta qualche decina di righe, qualche centinaio con le note e i controlli.
+     *
+     * <p>I token sono null per una riga che non li ha ancora scritti - una chiamata in volo, o una fallita - e non zero
+     * (14/11): il tetto le conta alla stima della loro corsia ({@code AiBudgetGuard.estimateOf}), e uno zero le avrebbe
+     * fatte passare per gratis.
      */
     @Query("""
             SELECT new app.myono.repository.AiCallMoment(c.createdAt, c.feature,
-                       CAST(COALESCE(c.inputTokens, 0) + COALESCE(c.outputTokens, 0) AS Long))
+                       CASE WHEN c.inputTokens IS NULL AND c.outputTokens IS NULL THEN CAST(NULL AS Long)
+                            ELSE CAST(COALESCE(c.inputTokens, 0) + COALESCE(c.outputTokens, 0) AS Long) END)
             FROM AiCall c WHERE c.userId = :userId AND c.createdAt > :since
             ORDER BY c.createdAt
             """)
@@ -127,12 +132,33 @@ public interface AiCallRepository extends JpaRepository<AiCall, UUID> {
     java.util.List<ModelSpend> spendByModelAcrossAllUsers(@Param("month") Instant month,
             @Param("day") Instant day);
 
-    /** Tokens spent by everybody since the instant, null-safe: a failed call cost none. */
+    /** What {@link #tokensByFeatureSince} returns: one feature, the tokens its rows wrote, and its rows without any. */
+    interface FeatureTokens {
+        String getFeature();
+
+        Long getSpent();
+
+        Long getUnanswered();
+    }
+
+    /**
+     * Tokens spent by everybody since the instant, per feature, for the platform's token ceiling; and, apart, how many rows
+     * written after {@code inFlightSince} have none yet - a call that may still be in flight - which the ceiling counts at
+     * their lane's estimate ({@code AiBudgetGuard.estimateOf}, 14/11). An older row without tokens is a call that failed
+     * and weighs nothing: an hour of the provider down left a day of estimates and switched the coach off for everybody. It used to be one sum in which those rows were zero, so twenty calls in
+     * flight weighed nothing. Grouped in the database: a few dozen features, never the rows. Like
+     * {@link #countCappedAcrossAllUsers} it is not scoped to a tenant on purpose, and returns sums and nothing else.
+     */
     @Query("""
-            SELECT COALESCE(SUM(COALESCE(c.inputTokens, 0) + COALESCE(c.outputTokens, 0)), 0)
+            SELECT c.feature AS feature,
+                   COALESCE(SUM(COALESCE(c.inputTokens, 0) + COALESCE(c.outputTokens, 0)), 0) AS spent,
+                   SUM(CASE WHEN c.inputTokens IS NULL AND c.outputTokens IS NULL AND c.createdAt > :inFlightSince
+                            THEN 1 ELSE 0 END) AS unanswered
             FROM AiCall c WHERE c.createdAt > :since
+            GROUP BY c.feature
             """)
-    long sumTokensSince(@Param("since") Instant since);
+    java.util.List<FeatureTokens> tokensByFeatureSince(@Param("since") Instant since,
+            @Param("inFlightSince") Instant inFlightSince);
 
     /**
      * Drops ledger rows older than a cut-off, in bounded slices.
@@ -171,10 +197,9 @@ public interface AiCallRepository extends JpaRepository<AiCall, UUID> {
      * read-modify-write would be two statements and an entity held in the persistence context for
      * no reason.
      *
-     * <p>Silent when the id is not there. The per-athlete caps count rows, not these columns; the
-     * platform's token ceiling reads them when it is switched on, and sees a missed update as a
-     * call that cost nothing. A failure to record what something cost must never be the reason an
-     * athlete does not get their answer.
+     * <p>Silent when the id is not there. The token ceilings read these columns, and a row whose update never landed
+     * keeps counting at its lane's estimate ({@code AiBudgetGuard.estimateOf}). A failure to record what something cost
+     * must never be the reason an athlete does not get their answer.
      */
     @Modifying
     @Transactional

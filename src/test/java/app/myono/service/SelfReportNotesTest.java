@@ -212,7 +212,7 @@ class SelfReportNotesTest {
     void aLineTypedOnPurposeIsReadHoweverShort() {
         modelAnswers("Soffre di celiachia.");
 
-        notes.readEveryLine(ATHLETE, "Celiaco", "onboarding");
+        notes.readEveryLine(ATHLETE, List.of("Celiaco"), "onboarding");
 
         verify(memory).rememberIfNew(eq(ATHLETE), eq("Soffre di celiachia."), eq(MemorySource.SELF_REPORT), any());
     }
@@ -306,8 +306,8 @@ class SelfReportNotesTest {
                 .contains("selfReports.readAndRemember(userId, written.get(), \"workout\")");
         assertThat(Files.readString(Path.of("src/main/java/app/myono/controller/OnboardingController.java"),
                         StandardCharsets.UTF_8))
-                .as("and the setup's «anything I should know?», one line at a time, however short (03/10)")
-                .contains("selfReports.readEveryLine(userId, line.strip(), \"onboarding\")");
+                .as("and the setup's «anything I should know?», every line however short (03/10), in one job (14/11)")
+                .contains("selfReports.readEveryLine(userId, read, \"onboarding\")");
     }
 
     /**

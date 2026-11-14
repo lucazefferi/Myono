@@ -419,4 +419,31 @@ public interface WorkoutSessionRepository extends JpaRepository<WorkoutSession, 
     List<Object[]> distancesOfBlock(@Param("userId") UUID userId, @Param("planId") UUID planId,
             @Param("position") short position, @Param("kind") String kind, @Param("durationS") int durationS,
             @Param("most") int most);
+
+    /**
+     * Quante sedute l'atleta ha avviato da {@code since}, e quante righe portano: gli esercizi e le serie della palestra,
+     * i blocchi e le ripetute di una seduta a blocchi. Il tetto di {@code WorkoutStarts} (14/11), contato qui e non in
+     * memoria, perché un contatore in memoria riparte da zero a ogni rilascio (S-244).
+     *
+     * <p>Sulla nascita della riga ({@code created_at}, V104), non sull'inizio: l'inizio si sposta indietro fino a un anno
+     * ({@code WorkoutSessionService.moveTo}), e una seduta spostata uscirebbe dal conto. Una seduta cancellata non conta
+     * più, ed è giusto: le sue righe non occupano il disco. L'atleta è nella query; l'indice di V231 la regge.
+     *
+     * @return una riga: le sedute e le righe
+     */
+    @Query(value = """
+            SELECT CAST(COUNT(*) AS bigint),
+                   CAST(COALESCE(SUM(
+                       (SELECT COUNT(*) FROM workout_exercise_notes n WHERE n.session_id = s.id)
+                     + (SELECT COUNT(*) FROM workout_set_logs l
+                          JOIN workout_exercise_notes n ON n.id = l.exercise_note_id
+                         WHERE n.session_id = s.id)
+                     + (SELECT COUNT(*) FROM workout_blocks b WHERE b.session_id = s.id)
+                     + (SELECT COUNT(*) FROM workout_block_reps r
+                          JOIN workout_blocks b ON b.id = r.block_id
+                         WHERE b.session_id = s.id)), 0) AS bigint)
+              FROM workout_sessions s
+             WHERE s.user_id = :userId AND s.created_at > :since
+            """, nativeQuery = true)
+    List<Object[]> startedSince(@Param("userId") UUID userId, @Param("since") java.time.Instant since);
 }

@@ -82,6 +82,9 @@ public class ProfilePhotoService {
         byte[] stored;
         try {
             stored = ImageShrink.toJpeg(upload, MAX_EDGE_PX, JPEG_QUALITY);
+        } catch (ImageShrink.Busy busy) {
+            // Le decodifiche del processo sono tutte prese (14/11): la foto non è sbagliata, si riprova fra poco.
+            return "photo.error.busy";
         } catch (IOException | RuntimeException e) {
             // Anything the decoder refuses, for any reason, is simply not an image we can keep.
             // The exception text is logged and never shown: it names library internals.

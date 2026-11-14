@@ -213,7 +213,7 @@ class RememberMeTest {
         assertThat(users).contains("rememberedDevices.removeUserTokens(account.getEmail());");
         // Scoped to the password change: the account deletion revokes too, earlier in the file, and
         // a search from the top would find that one and say nothing about this one.
-        int changed = users.indexOf("account.setPasswordHash(passwordEncoder.encode(newPassword));");
+        int changed = users.indexOf("users.replacePasswordHash(userId, checked, replacement)");
         assertThat(changed).isGreaterThan(0);
         assertThat(users.indexOf("rememberedDevices.removeUserTokens(", changed))
                 .as("and it happens with the change, not somewhere that might not be reached")

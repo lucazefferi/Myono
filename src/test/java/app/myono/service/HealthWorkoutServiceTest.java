@@ -281,6 +281,47 @@ class HealthWorkoutServiceTest {
         verify(laps, org.mockito.Mockito.never()).writeIfNone(any(), any(), any(), any());
     }
 
+    /**
+     * Al più {@link HealthWorkoutService#MOST_LAPS_PER_MONTH} giri per atleta e telefono in trenta giorni, contati dal
+     * database (14/11): prima il tetto era solo per allenamento, cinquemila allenamenti per cinquecento giri. Oltre,
+     * l'allenamento arriva senza i giri. La query vera la prova {@code TheCountsThatFillTheDiskIT}.
+     */
+    @Test
+    @DisplayName("al tetto dei giri del mese l'allenamento arriva, e i suoi giri no")
+    void pastTheMonthsLapsTheWorkoutComesWithoutThem() {
+        when(laps.writtenSince(eq(USER), eq("HEALTHKIT"), any())).thenReturn((long) HealthWorkoutService.MOST_LAPS_PER_MONTH - 1);
+
+        int saved = service.save(USER, upload(List.of(withLaps(workout("over", NOW.minusSeconds(3600), NOW),
+                new HealthWorkoutUpload.Lap(600d, 2000d), new HealthWorkoutUpload.Lap(600d, 2000d)))), window());
+
+        assertThat(saved).as("l'allenamento c'e'").isEqualTo(1);
+        verify(activities).createKnownNewWithResult(eq(USER), any(NewActivity.class), any());
+        verify(laps, org.mockito.Mockito.never()).writeIfNone(any(), any(), any(), any());
+    }
+
+    @Test
+    @DisplayName("sotto il tetto dei giri si scrivono come sempre")
+    void underTheMonthsLapsTheyAreWritten() {
+        when(laps.writtenSince(eq(USER), eq("HEALTHKIT"), any())).thenReturn((long) HealthWorkoutService.MOST_LAPS_PER_MONTH - 2);
+
+        service.save(USER, upload(List.of(withLaps(workout("under", NOW.minusSeconds(3600), NOW),
+                new HealthWorkoutUpload.Lap(600d, 2000d), new HealthWorkoutUpload.Lap(600d, 2000d)))), window());
+
+        verify(laps).writeIfNone(eq(USER), eq(ACTIVITY), eq("HEALTHKIT"), any());
+    }
+
+    @Test
+    @DisplayName("con il disco quasi pieno il lotto non si scrive, e lo dice con il suo rifiuto")
+    void aFullDiskRefusesTheBatch() {
+        DiskSpace disk = mock(DiskSpace.class);
+        when(disk.almostFull()).thenReturn(true);
+        service.setDisk(disk);
+
+        assertThatThrownBy(() -> service.save(USER, upload(List.of(workout("full", NOW.minusSeconds(3600), NOW))),
+                window())).isInstanceOf(HealthWorkoutService.StorageFull.class);
+        verify(activities, org.mockito.Mockito.never()).createKnownNewWithResult(any(), any(), any());
+    }
+
     @Test
     @DisplayName("lap più lunghi dell'allenamento sono una contraddizione")
     void lapsLongerThanTheWorkoutAreRefused() {

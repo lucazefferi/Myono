@@ -3,6 +3,7 @@ package app.myono.service;
 import static app.myono.service.CatalogLinks.NO_CATALOG;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
@@ -106,6 +107,25 @@ class AWorkoutIsKeptAsAScheduleTest {
         WorkoutStart blocked = service.startFree(athlete, "Palestra libera");
         assertThat(blocked.started()).isFalse();
         assertThat(blocked.blockedBy().id()).isEqualTo(open.getId());
+    }
+
+    /**
+     * Il tetto delle sedute del giorno e il disco valgono anche per la «Palestra libera» (14/11): «Termina» libera il posto,
+     * e senza un giro Palestra libera-Termina scriveva sedute senza fine, come faceva «Esegui».
+     */
+    @Test
+    @DisplayName("libera: il tetto delle sedute del giorno la ferma, e non si salva niente")
+    void aFreeGymCountsAgainstTheDailyStarts() {
+        when(sessions.findByUserIdAndFinishedAtIsNullOrderByStartedAtDesc(any(), any())).thenReturn(List.of());
+        WorkoutStarts starts = mock(WorkoutStarts.class);
+        when(starts.refusal(eq(athlete), org.mockito.ArgumentMatchers.anyInt())).thenReturn("workout.start.tooMany");
+        service.setStarts(starts);
+
+        WorkoutStart refused = service.startFree(athlete, "Palestra libera");
+
+        assertThat(refused.started()).isFalse();
+        assertThat(refused.refusalKey()).isEqualTo("workout.start.tooMany");
+        verify(sessions, org.mockito.Mockito.never()).save(any(WorkoutSession.class));
     }
 
     @Test

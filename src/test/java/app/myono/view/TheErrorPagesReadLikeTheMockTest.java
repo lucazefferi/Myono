@@ -58,6 +58,19 @@ class TheErrorPagesReadLikeTheMockTest {
                 .contains("Riprova con meno foto").contains("Torna alla home");
     }
 
+    /**
+     * 14/11: il server occupato - il posto della password (BoundedPasswordEncoder) o lo spool dei caricamenti (UploadGate) -
+     * dice di riprovare fra poco, senza il numero. Una pagina sola per le due strade.
+     */
+    @Test
+    @DisplayName("il 503 dice di riprovare fra poco, senza il numero")
+    void theUploadBusy() {
+        String main = page("error/503", true);
+
+        assertThat(main).doesNotContain("error-page-number").contains("Un momento")
+                .contains("Riprova tra qualche secondo").contains("Torna alla home");
+    }
+
     @Test
     @DisplayName("senza l'accesso: il marchio, il titolo come h2, e nessun menu da aprire")
     void anonymous() {

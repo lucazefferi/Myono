@@ -34,9 +34,9 @@ class AHugeUsernameIsNotKeptTest {
         List<String> keys = new ArrayList<>();
         RateLimiter recording = new RateLimiter() {
             @Override
-            public boolean tryConsume(String key, long capacity, Duration window) {
+            public Answer consume(String key, long capacity, Duration window) {
                 keys.add(key);
-                return super.tryConsume(key, capacity, window);
+                return super.consume(key, capacity, window);
             }
         };
         LoginThrottleFilter throttle = new LoginThrottleFilter(recording, new ClientIpResolver(), 5, 30);
@@ -44,7 +44,7 @@ class AHugeUsernameIsNotKeptTest {
         attempt(throttle, "a".repeat(MEGABYTE) + "@example.com");
         attempt(throttle, "mario@example.com");
 
-        assertThat(keys).hasSize(6)
+        assertThat(keys).as("quattro secchi a tentativo: rete, /48, rete e account, account").hasSize(8)
                 .allSatisfy(key -> assertThat(key.length())
                         .as(key.substring(0, Math.min(key.length(), 40))).isLessThan(100));
     }

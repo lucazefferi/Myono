@@ -2,6 +2,7 @@ package app.myono.util;
 
 import java.time.Duration;
 import java.util.UUID;
+import java.util.concurrent.atomic.AtomicLong;
 
 import com.github.benmanes.caffeine.cache.Cache;
 import com.github.benmanes.caffeine.cache.Caffeine;
@@ -48,11 +49,38 @@ public class RateLimiter {
     /** How long a key is kept without a request, unless its window is longer. */
     static final Duration IDLE = Duration.ofHours(2);
 
-    /** A bucket and the window it was built for, which is how long it must be remembered. */
-    private record Limit(Bucket bucket, Duration window) {
+    /**
+     * A bucket, the window it was built for - which is how long it must be remembered - and when its last refusal
+     * was told ({@link Answer#FIRST_REFUSAL}), on the caches' clock.
+     */
+    private record Limit(Bucket bucket, Duration window, AtomicLong toldAt) {
 
         Duration keep() {
             return window.compareTo(IDLE) > 0 ? window : IDLE;
+        }
+    }
+
+    /** {@link Limit#toldAt} before any refusal was told. */
+    private static final long NEVER_TOLD = Long.MIN_VALUE;
+
+    /**
+     * What a request got from its bucket, and whether a refusal is worth a line in the log.
+     *
+     * <p>Una riga {@code SECURITY} per ogni tentativo rifiutato era un modo di riempire il registro: un rifiuto non
+     * costa niente a chi lo manda, e mille al secondo erano mille righe al secondo, con le righe che contano sepolte
+     * sotto (14/11). Il primo rifiuto di una chiave nella sua finestra dice che il limite è scattato e per chi; quelli
+     * dopo, fino a una finestra intera dalla riga scritta, non dicono niente di nuovo.
+     */
+    public enum Answer {
+        /** Within the limit. */
+        ALLOWED,
+        /** Refused, and the first refusal of this key told in a whole window: the one to write down. */
+        FIRST_REFUSAL,
+        /** Refused again, within a window of the refusal already told. */
+        REFUSED;
+
+        public boolean allowed() {
+            return this == ALLOWED;
         }
     }
 
@@ -73,6 +101,8 @@ public class RateLimiter {
     private final Shelf strangers;
     /** Keys whose subject is a signed-in athlete, bounded by the number of accounts. */
     private final Shelf athletes;
+    /** The caches' clock, which also decides when a refusal is the first of its window. */
+    private final Ticker ticker;
 
     public RateLimiter() {
         this(100_000);
@@ -87,6 +117,7 @@ public class RateLimiter {
     RateLimiter(int mostKeys, Ticker ticker) {
         strangers = new Shelf(cache(mostKeys, ticker), cache(mostKeys, ticker));
         athletes = new Shelf(cache(mostKeys, ticker), cache(mostKeys, ticker));
+        this.ticker = ticker;
     }
 
     private static Cache<String, Limit> cache(int mostKeys, Ticker ticker) {
@@ -110,7 +141,27 @@ public class RateLimiter {
      * @return {@code true} if the request may proceed, {@code false} if the caller is over the limit
      */
     public boolean tryConsume(String key, long capacity, Duration window) {
+        return consume(strangers, key, capacity, window).allowed();
+    }
+
+    /**
+     * {@link #tryConsume}, and whether a refusal is the first this key has had in its window: whoever writes a line for
+     * a refusal writes it only for {@link Answer#FIRST_REFUSAL}, so the log has the ceiling the requests have.
+     */
+    public Answer consume(String key, long capacity, Duration window) {
         return consume(strangers, key, capacity, window);
+    }
+
+    /**
+     * Gives back the token a request took, when what it was counted for did not happen: a sign-in the server was too
+     * busy to check is not an attempt on the account ({@code LoginThrottleFilter}). Never past the capacity, and nothing
+     * for a key that is no longer there - it would come back full anyway.
+     */
+    public void giveBack(String key, Duration window) {
+        Limit limit = strangers.forWindow(window).getIfPresent(key);
+        if (limit != null) {
+            limit.bucket().addTokens(1);
+        }
     }
 
     /**
@@ -119,14 +170,36 @@ public class RateLimiter {
      * @param resource what is limited, e.g. {@code "chat"}; the key is the resource and the athlete
      */
     public boolean tryConsumeFor(UUID athlete, String resource, long capacity, Duration window) {
-        return consume(athletes, resource + ":user:" + athlete, capacity, window);
+        return tryConsumeFor(athlete, resource, capacity, window, 1);
     }
 
-    private static boolean consume(Shelf shelf, String key, long capacity, Duration window) {
+    /**
+     * Prende {@code tokens} gettoni insieme dal secchio dell'atleta, o nessuno.
+     *
+     * <p>Per quello che arriva a pezzi ma si decide una volta: le dieci foto di una raccolta del «+» dei grafici partono
+     * una per richiesta, e contate una alla volta la settima trovava il secchio vuoto e la raccolta si perdeva a meta'
+     * («persa», 14/11). Prese tutte alla prima, o la raccolta parte intera o non parte.
+     */
+    public boolean tryConsumeFor(UUID athlete, String resource, long capacity, Duration window, long tokens) {
+        return consume(athletes, resource + ":user:" + athlete, capacity, window, tokens).allowed();
+    }
+
+    private Answer consume(Shelf shelf, String key, long capacity, Duration window) {
+        return consume(shelf, key, capacity, window, 1);
+    }
+
+    private Answer consume(Shelf shelf, String key, long capacity, Duration window, long tokens) {
         Limit limit = shelf.forWindow(window).get(key, k -> new Limit(Bucket.builder()
                 .addLimit(Bandwidth.builder().capacity(capacity).refillIntervally(capacity, window).build())
-                .build(), window));
-        return limit.bucket().tryConsume(1);
+                .build(), window, new AtomicLong(NEVER_TOLD)));
+        if (limit.bucket().tryConsume(tokens)) {
+            return Answer.ALLOWED;
+        }
+        long now = ticker.read();
+        long told = limit.toldAt().get();
+        boolean aWindowSince = told == NEVER_TOLD || now - told >= window.toNanos();
+        // compareAndSet: of two refusals in the same instant, one is told.
+        return aWindowSince && limit.toldAt().compareAndSet(told, now) ? Answer.FIRST_REFUSAL : Answer.REFUSED;
     }
 
     /**

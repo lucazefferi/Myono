@@ -178,6 +178,16 @@ public class HealthSyncController {
     }
 
     /**
+     * Il volume del database quasi pieno ({@code DiskSpace}, S-008): un 507 con il suo codice, che la pagina dice con la
+     * frase della casa («Lo spazio per i dati è quasi pieno: riprova più tardi»). Il lotto torna alla sincronizzazione dopo.
+     */
+    @ExceptionHandler(HealthWorkoutService.StorageFull.class)
+    public ResponseEntity<?> storageFull() {
+        return ResponseEntity.status(HttpStatus.INSUFFICIENT_STORAGE).header("Retry-After", "3600")
+                .body(Map.of("code", "STORAGE_FULL"));
+    }
+
+    /**
      * Malformed JSON must not reach the generic exception logger with health payload fragments.
      *
      * <p>{@code MethodArgumentNotValidException} belongs here too, and its absence was a real

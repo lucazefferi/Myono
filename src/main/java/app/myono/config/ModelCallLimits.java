@@ -18,7 +18,8 @@ import okhttp3.Response;
  * resta al minuto - e ritenta anche un'attesa scaduta. Quindi l'SDK non ritenta ({@code spring.ai.openai.max-retries=0}),
  * e questo interceptor, che Spring AI mette su ogni chiamata ({@code OpenAiHttpClientBuilderCustomizer}), rimette le due
  * regole com'erano: i tempi su ogni richiesta, e un altro tentativo solo per quello che un secondo tentativo può
- * risolvere - un 5xx, una connessione rifiutata o caduta, un collegamento scaduto.
+ * risolvere - un 5xx, una connessione rifiutata o caduta, un collegamento scaduto. Mai il credito del fornitore finito
+ * ({@link ProviderCredit}, 14/11), che si dice una volta nel registro.
  *
  * <p><b>La richiesta, non il turno.</b> Si ritenta la singola richiesta HTTP, come faceva Spring AI 1: ritentare la
  * chiamata intera rifarebbe anche gli strumenti già eseguiti in un turno, e una proposta si salverebbe due volte.
@@ -31,15 +32,17 @@ final class ModelCallLimits implements Interceptor {
     private final Duration firstWait;
     private final double multiplier;
     private final Duration longestWait;
+    private final ProviderCredit credit;
 
     ModelCallLimits(Duration connect, Duration read, int attempts, Duration firstWait, double multiplier,
-            Duration longestWait) {
+            Duration longestWait, ProviderCredit credit) {
         this.connect = connect;
         this.read = read;
         this.attempts = Math.max(1, attempts);
         this.firstWait = firstWait;
         this.multiplier = multiplier;
         this.longestWait = longestWait;
+        this.credit = credit;
     }
 
     @Override
@@ -50,6 +53,11 @@ final class ModelCallLimits implements Interceptor {
         for (int attempt = 1; ; attempt++) {
             try {
                 Response response = limited.proceed(chain.request());
+                if (creditExhausted(response)) {
+                    // Il credito finito non torna con un secondo tentativo (14/11, ProviderCredit): si dice, e si risponde.
+                    credit.noticed("the SDK", response.code());
+                    return response;
+                }
                 if (response.code() < 500 || attempt >= attempts) {
                     return response;
                 }
@@ -62,6 +70,11 @@ final class ModelCallLimits implements Interceptor {
             pause(wait);
             wait = Duration.ofMillis(Math.min(longestWait.toMillis(), (long) (wait.toMillis() * multiplier)));
         }
+    }
+
+    /** Una risposta d'errore che dice il credito finito: il corpo si sbircia, e resta intero per l'SDK che lo legge. */
+    private static boolean creditExhausted(Response response) throws IOException {
+        return response.code() >= 400 && ProviderCredit.exhausted(response.code(), response.peekBody(4096).string());
     }
 
     private static void pause(Duration wait) throws InterruptedIOException {

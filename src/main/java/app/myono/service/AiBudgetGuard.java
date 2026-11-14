@@ -12,6 +12,7 @@ import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.Semaphore;
 import java.util.concurrent.locks.ReentrantLock;
+import java.util.function.ToLongFunction;
 
 import com.github.benmanes.caffeine.cache.Cache;
 import com.github.benmanes.caffeine.cache.Caffeine;
@@ -27,6 +28,7 @@ import app.myono.repository.AiCallRepository;
 import app.myono.repository.AiCallMoment;
 import app.myono.repository.UserAccountRepository;
 import app.myono.util.IdGenerator;
+import app.myono.util.OncePerWindow;
 import app.myono.util.RateLimiter;
 
 /**
@@ -94,8 +96,6 @@ public class AiBudgetGuard {
     private final long platformCallsPerDay;
     private final long platformTokensPerDay;
     private final long noteReadsPerDay;
-    /** Tokens one athlete may spend in their window, every lane together; zero switches it off ({@link #athleteTokens}). */
-    private final long athleteTokensPerDay;
     private final Semaphore concurrentCalls;
 
     /**
@@ -171,15 +171,14 @@ public class AiBudgetGuard {
             // The count, never the addresses: this log goes wherever logs go, and an email is a
             // person. An operator who needs to check which accounts they listed can read their own
             // configuration.
-            securityLog.warn("AI daily cap disabled for {} configured account(s)",
-                    unlimitedEmails.size());
+            securityLog.warn("AI daily cap disabled for {} configured account(s), token cap {} times the normal one",
+                    unlimitedEmails.size(), UNLIMITED_TOKEN_MULTIPLE);
         }
-        this.paid = new Caps(paidCallsPerDay, paidAdvicePerDay, paidPhotosPerDay);
-        this.free = new Caps(freeCallsPerDay, freeAdvicePerDay, freePhotosPerDay);
+        this.paid = new Caps(paidCallsPerDay, paidAdvicePerDay, paidPhotosPerDay, athleteTokensPerDay);
+        this.free = new Caps(freeCallsPerDay, freeAdvicePerDay, freePhotosPerDay, athleteTokensPerDay);
         this.platformCallsPerDay = platformCallsPerDay;
         this.platformTokensPerDay = platformTokensPerDay;
         this.noteReadsPerDay = noteReadsPerDay;
-        this.athleteTokensPerDay = athleteTokensPerDay;
         this.concurrentCalls = new Semaphore(maxConcurrentCalls);
     }
 
@@ -317,6 +316,82 @@ public class AiBudgetGuard {
     private static final java.util.List<String> LANES = java.util.List.of(UNCAPPED_PREFIX,
             ADVICE_PREFIX, PHOTO_PREFIX, NOTES_PREFIX, SERVICE_PREFIX, CHECK_PREFIX);
 
+    // I TOKEN PRENOTATI PRIMA DELLA CHIAMATA (14/11). I token veri si scrivono a chiamata finita (recordSpend), e fino ad
+    // allora la riga del registro non pesava niente: otto chiamate dello stesso atleta in volo (SLOTS_PER_ATHLETE) e venti
+    // in tutta l'applicazione passavano tutte su un tetto che insieme sfondavano, e una chiamata fallita non costava un
+    // token. Ora una riga senza token vale la stima della sua corsia ({@link #estimateOf}): il tetto dell'atleta e quello
+    // della piattaforma la vedono appena la riga c'è, e recordSpend la sostituisce con i numeri veri. La stima vale finché
+    // la chiamata può essere in volo (IN_FLIGHT); dopo, una riga senza token è una chiamata fallita e non pesa. Tenerla per
+    // tutto il giorno, come nella prima versione, sbagliava di molto dalla parte del conto: un'ora di fornitore giù o di
+    // credito finito lasciava le stime di ogni tentativo (i lavori di notte, cinque commenti a ogni visita alla Home) e
+    // spegneva il coach a tutti per un giorno (revisione del lotto B). Una lettura scaduta il fornitore può averla fatta
+    // pagare: dopo IN_FLIGHT non pesa, come prima del 14/11 non pesava nessuna riga senza token.
+    // Ogni stima è il tetto più alto della corsia, più lo spazio del ragionamento (ModelParameters.REASONING_ROOM, 8.000:
+    // a medium dal 16/10 ogni chiamata da almeno 400 token ragiona) più un'entrata tipica. Una stima più alta del vero
+    // ferma prima chi ha tante chiamate in volo; una più bassa lascia sforare di meno di prima, mai di più.
+
+    /**
+     * Per quanto una riga senza token può essere una chiamata in volo: più dei 125 secondi del client del modello
+     * ({@code spring.ai.openai.timeout}) con i suoi tentativi. Dopo, è una chiamata fallita.
+     */
+    static final java.time.Duration IN_FLIGHT = java.time.Duration.ofMinutes(5);
+
+    /** Una domanda: 4.200 della scheda scritta dal coach (la più lunga), 8.000 di ragionamento, ~12.800 di entrata. */
+    static final long QUESTION_ESTIMATE = 25_000;
+
+    /** Una foto: 6.000 della scheda alimentare, 8.000 di ragionamento, ~26.000 di entrata con le immagini. */
+    static final long PHOTO_ESTIMATE = 40_000;
+
+    /** Un commento della home: 1.500, 8.000 di ragionamento, ~5.500 di entrata. */
+    static final long ADVICE_ESTIMATE = 15_000;
+
+    /** Una lettura per le note: i 700 di default, 8.000 di ragionamento, ~3.300 di entrata. */
+    static final long NOTES_ESTIMATE = 12_000;
+
+    /** Un lavoro dell'applicazione: 3.000 della lettura degli esercizi, 8.000 di ragionamento, ~9.000 di entrata. */
+    static final long SERVICE_ESTIMATE = 20_000;
+
+    /** Un secondo controllo: 32 token di verdetto, nessun ragionamento (sotto i 400), ~3.000 di entrata. */
+    static final long CHECK_ESTIMATE = 3_000;
+
+    /** Una riscrittura ({@link SafeRewrite}): 3.000 come la chat, 8.000 di ragionamento, ~4.000 di entrata. */
+    static final long REWRITE_ESTIMATE = 15_000;
+
+    /**
+     * Quanto vale una riga del registro che non ha ancora i suoi token: la stima della sua corsia. Zero per un embedding,
+     * che non scrive mai i suoi token (costa circa un cinquecentesimo di una domanda, e il registro ne tiene la riga, non
+     * il prezzo): contato a una stima, peserebbe sul tetto più di quanto pesa sul conto.
+     */
+    static long estimateOf(String feature) {
+        if (feature == null || feature.startsWith(UNCAPPED_PREFIX)) {
+            return 0;
+        }
+        if (feature.startsWith(CHECK_PREFIX)) {
+            return feature.endsWith(" rewrite") ? REWRITE_ESTIMATE : CHECK_ESTIMATE;
+        }
+        if (feature.startsWith(PHOTO_PREFIX)) {
+            return PHOTO_ESTIMATE;
+        }
+        if (feature.startsWith(ADVICE_PREFIX)) {
+            return ADVICE_ESTIMATE;
+        }
+        if (feature.startsWith(NOTES_PREFIX)) {
+            return NOTES_ESTIMATE;
+        }
+        if (feature.startsWith(SERVICE_PREFIX)) {
+            return SERVICE_ESTIMATE;
+        }
+        return QUESTION_ESTIMATE;
+    }
+
+    /** I token di una riga: quelli veri, o la stima della sua corsia finché la chiamata non li ha scritti. */
+    static long tokensOf(AiCallMoment call) {
+        if (call.tokens() != null) {
+            return call.tokens();
+        }
+        return call.at().isAfter(Instant.now().minus(IN_FLIGHT)) ? estimateOf(call.feature()) : 0;
+    }
+
     /** Why a request was refused, so the caller can show the right message. */
     public enum Refusal {
         /** Too many calls in the last minute. */
@@ -359,27 +434,38 @@ public class AiBudgetGuard {
      * {@link #adviceAllowance} instead and nothing ever called it.
      */
     private Refusal dailyCap(UUID userId) {
-        if (isUnlimited(userId)) {
-            // Exempt from their own cap, never from the deployment's. This used to return null
-            // here, which skipped the platform ceiling below with it - so the one limit that
-            // bounds the operator's bill however many accounts exist did not apply to the very
-            // accounts allowed to call without counting. Both the configuration comment and the
-            // paragraph above promised otherwise.
-            return platformCeiling();
-        }
         // UN SECCHIO, NON UNA FINESTRA (04/11, Luca: «Applica secchio a tutto»). Fino ad allora un conto dalla prima chiamata
         // a mezzanotte, mai meno di venti ore: chi finiva le domande al mattino aspettava l'indomani. Ora ne tiene al più
         // dieci di fila e una torna ogni cinquantotto minuti (AllowanceBucket), dal registro delle ultime ventiquattro ore -
         // nessun fuso da scegliere, nessuna finestra da aprire, e un riavvio non regala niente.
-        List<AiCallMoment> moments = momentsOf(userId);
-        AllowanceBucket questions = AllowanceBucket.daily(capsFor(userId).calls());
-        if (questions.level(lane(moments, null), one -> 1, Instant.now()) < 1) {
-            securityLog.info("AI question bucket empty userId={}", userId);
-            refused("daily_cap");
-            return Refusal.DAILY_CAP_REACHED;
-        }
+        return laneThenTokens(userId, Caps::calls, null, "daily_cap", Refusal.DAILY_CAP_REACHED);
+    }
 
-        return athleteThenPlatform(userId, moments);
+    /**
+     * Il percorso di ogni corsia che si prenota: il secchio della corsia, poi i token dell'atleta, poi la piattaforma.
+     *
+     * <p>Un account di {@code AI_UNLIMITED_ACCOUNTS} salta il secchio della corsia e nient'altro (14/11). Fino ad allora sei
+     * rami uguali - le domande, i commenti e le foto, e le loro prenotazioni - andavano dritti al tetto della piattaforma, e
+     * saltavano con il secchio anche il tetto in token dell'atleta: un account illimitato poteva spendere da solo i dieci
+     * milioni del fusibile, e spegnere il coach a tutti per un giorno. Adesso ha il suo tetto in token, più alto
+     * ({@link #UNLIMITED_TOKEN_MULTIPLE}), in un ramo solo.
+     *
+     * @param perDay il numero al giorno della corsia, dai tetti del piano dell'atleta
+     * @param prefix la corsia nel registro, o null per le domande (le righe senza corsia)
+     */
+    private Refusal laneThenTokens(UUID userId, ToLongFunction<Caps> perDay, String prefix, String reason,
+            Refusal full) {
+        boolean unlimited = isUnlimited(userId);
+        Caps caps = capsFor(userId, unlimited);
+        List<AiCallMoment> moments = momentsOf(userId);
+        if (!unlimited && !roomIn(perDay.applyAsLong(caps), moments, prefix)) {
+            if (prefix == null || PHOTO_PREFIX.equals(prefix)) {
+                securityLog.info("AI {} bucket empty userId={}", prefix == null ? "question" : "photo", userId);
+            }
+            return laneFull(reason, full);
+        }
+        Refusal tokens = athleteTokens(userId, caps, moments);
+        return tokens != null ? tokens : platformCeiling();
     }
 
     /**
@@ -400,33 +486,77 @@ public class AiBudgetGuard {
      * <p>A rolling twenty-four hours, unlike the athlete's day. It protects the operator's bill
      * rather than anybody's expectations, athletes are spread across time zones, and there is no
      * one midnight that is theirs.
+     *
+     * <p>E lo dice prima di arrivarci (14/11): una riga {@code SECURITY} all'80% e una al 100%, una volta per finestra
+     * ({@link #alarm}). Fino ad allora la riga c'era solo al tetto, e una per ogni chiamata rifiutata: centinaia in
+     * un'ora, quando il coach era già spento per tutti.
      */
     private Refusal platformCeiling() {
-        Instant since = Instant.now().minus(Duration.ofDays(1));
+        Instant now = Instant.now();
+        Instant since = now.minus(Duration.ofDays(1));
         if (platformCallsPerDay > 0) {
             long platformToday = calls.countCappedAcrossAllUsers(
                     since, UNCAPPED_PREFIX + "%", CHECK_PREFIX + "%");
+            alarm("calls", platformToday, platformCallsPerDay, now);
             if (platformToday >= platformCallsPerDay) {
-                securityLog.warn("AI platform daily cap reached: {} calls in 24h, limit {}",
-                        platformToday, platformCallsPerDay);
                 refused("platform_cap");
                 return Refusal.DAILY_CAP_REACHED;
             }
         }
         // Tokens as well as calls, because a call is not a call: a turn with tools is several
         // completions and one ledger row, and a photograph is thousands of tokens in one. The
-        // token columns recordSpend fills are what this reads. Security audit of September 2026,
-        // M-8. Zero switches it off.
+        // token columns recordSpend fills are what this reads, and a row still without them counts at its lane's
+        // estimate (estimateOf, 14/11). Security audit of September 2026, M-8. Zero switches it off.
         if (platformTokensPerDay > 0) {
-            long tokensToday = calls.sumTokensSince(since);
+            long tokensToday = platformTokensSince(since);
+            alarm("tokens", tokensToday, platformTokensPerDay, now);
             if (tokensToday >= platformTokensPerDay) {
-                securityLog.warn("AI platform daily token cap reached: {} tokens in 24h, limit {}",
-                        tokensToday, platformTokensPerDay);
                 refused("platform_token_cap");
                 return Refusal.DAILY_CAP_REACHED;
             }
         }
         return null;
+    }
+
+    /** La soglia del primo allarme, in percento di un tetto della piattaforma. */
+    static final long ALARM_PERCENT = 80;
+
+    /** Gli allarmi già dati in questa finestra: quattro chiavi fisse, una mappa che non cresce. */
+    private final OncePerWindow alarms = new OncePerWindow(Duration.ofDays(1));
+
+    /**
+     * Una riga {@code SECURITY} quando un tetto della piattaforma passa l'80%, e una quando lo raggiunge: una volta per
+     * finestra di ventiquattro ore e per soglia, non una per chiamata. Chi arriva al 100% senza essere passato dall'80% ha
+     * la riga del 100% sola, e l'80% si conta come detto. In memoria: un deploy la può far ripetere una volta, un prezzo
+     * piccolo rispetto a una tabella per due righe di registro.
+     */
+    private void alarm(String what, long used, long cap, Instant now) {
+        if (used >= cap) {
+            alarms.firstSince(what + "-80", now);
+            if (alarms.firstSince(what + "-100", now)) {
+                securityLog.warn("AI platform {} at the 24h ceiling: {} of {}, the coach is off for everybody",
+                        what, used, cap);
+            }
+        } else if (used * 100 >= cap * ALARM_PERCENT && alarms.firstSince(what + "-80", now)) {
+            securityLog.warn("AI platform {} past {}% of the 24h ceiling: {} of {}", what, ALARM_PERCENT, used, cap);
+        }
+    }
+
+    /**
+     * I token di tutti dall'istante: quelli veri di ogni riga, e per una riga che non li ha ancora, e può essere in volo
+     * ({@link #IN_FLIGHT}), la stima della sua corsia. Una lettura sola, sommata per funzione nel database: qualche
+     * decina di righe, che qui si moltiplicano per la stima.
+     */
+    private long platformTokensSince(Instant since) {
+        long total = 0;
+        for (AiCallRepository.FeatureTokens row : calls.tokensByFeatureSince(since, Instant.now().minus(IN_FLIGHT))) {
+            total += valueOf(row.getSpent()) + valueOf(row.getUnanswered()) * estimateOf(row.getFeature());
+        }
+        return total;
+    }
+
+    private static long valueOf(Long sum) {
+        return sum == null ? 0 : sum;
     }
 
     /**
@@ -435,33 +565,30 @@ public class AiBudgetGuard {
      * <p>The lanes count calls, and a call is not a call: inside their twenty-five questions an athlete asking only long
      * questions with tools and photographs reached seven or eight million tokens, and the platform's fuse is ten - two
      * like that switched the coach off for everybody for a day. So the lanes still say how many times, and this says how
-     * much: every row of the athlete's window, embeddings and second checks included, because those are the bill too.
-     * Proposed at a million, about four times a typical day of 230,000; Luca halved it: <i>«Abbassa i token per user alla
-     * metà»</i>.
+     * much: every row of the athlete's window, the second checks included, because those are the bill too. Not the
+     * embeddings: they never write their tokens ({@link #estimateOf}). Proposed at a million, about four times a typical
+     * day of 230,000; Luca halved it: <i>«Abbassa i token per user alla metà»</i>.
      *
      * <p>Every lane that reserves asks it, between its own count and the platform's ceiling; embeddings, checks and notes
-     * from a form do not, since refusing them throws away an answer already paid for (see {@link #UNCAPPED_PREFIX}). The
-     * tokens are written when the call ends, so the last call of the day can go over by one answer. The caller has
-     * already set the unlimited accounts aside.
+     * from a form do not, since refusing them throws away an answer already paid for (see {@link #UNCAPPED_PREFIX}). Since
+     * 14/11 a call in flight weighs its lane's estimate from the moment its row is written, so eight calls at once cannot
+     * all pass on a ceiling they overshoot together; the real tokens replace the estimate when the call ends, and the last
+     * call can still go over by the difference. An unlimited account has a ceiling too, a multiple of this one
+     * ({@link #UNLIMITED_TOKEN_MULTIPLE}).
      *
      * <p>Un secchio anche lui dal 04/11 ({@link AllowanceBucket}): tre ottavi del numero al giorno di fila, e il resto
      * restituito un po' alla volta. Chi lo vuota aspetta minuti, non l'indomani.
      *
+     * @param caps    i tetti dell'atleta ({@link #capsFor}), con i suoi token al giorno
      * @param moments le chiamate dell'atleta delle ultime ventiquattro ore ({@link #momentsOf})
      */
-    private Refusal athleteTokens(UUID userId, List<AiCallMoment> moments) {
-        if (athleteTokensPerDay <= 0 || AllowanceBucket.daily(athleteTokensPerDay)
-                .level(moments, AiCallMoment::tokenCount, Instant.now()) > 0) {
+    private Refusal athleteTokens(UUID userId, Caps caps, List<AiCallMoment> moments) {
+        if (caps.tokens() <= 0 || AllowanceBucket.daily(caps.tokens())
+                .level(moments, AiBudgetGuard::tokensOf, Instant.now()) > 0) {
             return null;
         }
         securityLog.info("AI athlete token cap reached userId={}", userId);
         return laneFull("athlete_token_cap", Refusal.DAILY_CAP_REACHED);
-    }
-
-    /** The athlete's tokens, then the platform's ceiling: what every lane asks after its own count. */
-    private Refusal athleteThenPlatform(UUID userId, List<AiCallMoment> moments) {
-        Refusal tokens = athleteTokens(userId, moments);
-        return tokens != null ? tokens : platformCeiling();
     }
 
     /** Le chiamate dell'atleta delle ultime ventiquattro ore, una lettura per tutte le corsie (04/11). */
@@ -563,19 +690,19 @@ public class AiBudgetGuard {
     /** Both counters, at this moment, for this athlete. */
     public Allowance allowance(UUID userId) {
         if (isUnlimited(userId)) {
-            Caps unlimitedCaps = capsFor(userId);
+            Caps unlimitedCaps = capsFor(userId, true);
             return new Allowance(unlimitedCaps.calls(), unlimitedCaps.calls(),
                     unlimitedCaps.advice(), unlimitedCaps.advice(),
                     true);
         }
-        Caps caps = capsFor(userId);
+        Caps caps = capsFor(userId, false);
         // I due secchi, dalla stessa lettura dei rifiuti (04/11): la barra dice quanto c'è adesso nel secchio, e un secchio
         // che si riempie risale da solo. Una lettura sola per i tre numeri: la barra e' su ogni pagina
         // (TheHomeCountsItsQueriesIT).
         List<AiCallMoment> moments = momentsOf(userId);
         AllowanceBucket questions = AllowanceBucket.daily(caps.calls());
         AllowanceBucket advice = AllowanceBucket.daily(caps.advice());
-        if (athleteTokens(userId, moments) != null) {
+        if (athleteTokens(userId, caps, moments) != null) {
             // Al tetto in token le domande e i commenti sono finiti anche se i secchi no: la barra che dice
             // «ne restano 10» sopra a un rifiuto dice il falso.
             return new Allowance(0, questions.capacity(), 0, advice.capacity(), false);
@@ -595,17 +722,9 @@ public class AiBudgetGuard {
      * five panels on load is not somebody hammering a button. The caller records the call.
      */
     public Refusal adviceAllowance(UUID userId) {
-        if (isUnlimited(userId)) {
-            return platformCeiling();
-        }
         // Il secchio dei commenti (04/11), dal registro e non dal fuso di adesso: scegliendo ogni ora il fuso in cui
         // mezzanotte era appena passata, i sedici consigli diventavano 384 (S-051), e un secchio non ha mezzanotte.
-        List<AiCallMoment> moments = momentsOf(userId);
-        if (!roomIn(capsFor(userId).advice(), moments, ADVICE_PREFIX)) {
-            refused("advice_cap");
-            return Refusal.DAILY_CAP_REACHED;
-        }
-        return athleteThenPlatform(userId, moments);
+        return laneThenTokens(userId, Caps::advice, ADVICE_PREFIX, "advice_cap", Refusal.DAILY_CAP_REACHED);
     }
 
     /**
@@ -629,16 +748,7 @@ public class AiBudgetGuard {
             refused("too_fast");
             return Refusal.TOO_FAST;
         }
-        if (isUnlimited(userId)) {
-            return platformCeiling();
-        }
-        List<AiCallMoment> moments = momentsOf(userId);
-        if (!roomIn(capsFor(userId).photos(), moments, PHOTO_PREFIX)) {
-            securityLog.info("AI photo bucket empty userId={}", userId);
-            refused("photo_cap");
-            return Refusal.PHOTO_CAP_REACHED;
-        }
-        return athleteThenPlatform(userId, moments);
+        return laneThenTokens(userId, Caps::photos, PHOTO_PREFIX, "photo_cap", Refusal.PHOTO_CAP_REACHED);
     }
 
     /**
@@ -700,14 +810,8 @@ public class AiBudgetGuard {
             ReentrantLock lock = lockFor(userId);
             lock.lock();
             try {
-                Refusal refusal;
-                if (isUnlimited(userId)) {
-                    refusal = platformCeiling();
-                } else {
-                    List<AiCallMoment> moments = momentsOf(userId);
-                    refusal = !roomIn(capsFor(userId).photos(), moments, PHOTO_PREFIX)
-                            ? laneFull("photo_cap", Refusal.PHOTO_CAP_REACHED) : athleteThenPlatform(userId, moments);
-                }
+                Refusal refusal = laneThenTokens(userId, Caps::photos, PHOTO_PREFIX, "photo_cap",
+                        Refusal.PHOTO_CAP_REACHED);
                 return new Reservation(refusal, refusal == null ? recordCall(userId, feature) : null);
             } finally {
                 lock.unlock();
@@ -724,14 +828,8 @@ public class AiBudgetGuard {
             ReentrantLock lock = lockFor(userId);
             lock.lock();
             try {
-                Refusal refusal;
-                if (isUnlimited(userId)) {
-                    refusal = platformCeiling();
-                } else {
-                    List<AiCallMoment> moments = momentsOf(userId);
-                    refusal = !roomIn(capsFor(userId).advice(), moments, ADVICE_PREFIX)
-                            ? laneFull("advice_cap", Refusal.DAILY_CAP_REACHED) : athleteThenPlatform(userId, moments);
-                }
+                Refusal refusal = laneThenTokens(userId, Caps::advice, ADVICE_PREFIX, "advice_cap",
+                        Refusal.DAILY_CAP_REACHED);
                 return new Reservation(refusal, refusal == null ? recordCall(userId, feature) : null);
             } finally {
                 lock.unlock();
@@ -752,14 +850,8 @@ public class AiBudgetGuard {
             ReentrantLock lock = lockFor(userId);
             lock.lock();
             try {
-                Refusal refusal;
-                if (isUnlimited(userId)) {
-                    refusal = platformCeiling();
-                } else {
-                    List<AiCallMoment> moments = momentsOf(userId);
-                    refusal = !roomIn(noteReadsPerDay, moments, NOTES_PREFIX)
-                            ? laneFull("note_cap", Refusal.DAILY_CAP_REACHED) : athleteThenPlatform(userId, moments);
-                }
+                Refusal refusal = laneThenTokens(userId, caps -> noteReadsPerDay, NOTES_PREFIX, "note_cap",
+                        Refusal.DAILY_CAP_REACHED);
                 return new Reservation(refusal,
                         refusal == null ? recordCall(userId, NOTES_PREFIX + feature) : null);
             } finally {
@@ -814,11 +906,15 @@ public class AiBudgetGuard {
             lock.lock();
             try {
                 Refusal refusal = null;
-                if (!isUnlimited(userId)) {
-                    Instant since = clock.allowanceWindowStart(userId);
+                boolean unlimited = isUnlimited(userId);
+                if (!unlimited && calls.countWithPrefixFor(userId, clock.allowanceWindowStart(userId),
+                        SERVICE_PREFIX + "%") >= SERVICE_CALLS_PER_DAY) {
                     // Il lavoro notturno resta a finestra: non lo aspetta nessuno, e il suo tetto difende il conto.
-                    refusal = calls.countWithPrefixFor(userId, since, SERVICE_PREFIX + "%") >= SERVICE_CALLS_PER_DAY
-                            ? laneFull("service_cap", Refusal.DAILY_CAP_REACHED) : athleteTokens(userId, momentsOf(userId));
+                    refusal = laneFull("service_cap", Refusal.DAILY_CAP_REACHED);
+                }
+                if (refusal == null) {
+                    // I token anche per un account illimitato (14/11), con il suo tetto più alto.
+                    refusal = athleteTokens(userId, capsFor(userId, unlimited), momentsOf(userId));
                 }
                 if (refusal == null) {
                     refusal = serviceShare();
@@ -831,6 +927,16 @@ public class AiBudgetGuard {
         } catch (RuntimeException ledgerDown) {
             return ledgerUnavailable(userId, ledgerDown);
         }
+    }
+
+    /**
+     * Quante chiamate di una funzione di servizio l'atleta ha già fatto dall'istante, riuscite o no: una riga del registro
+     * è una chiamata tentata (14/11, per i tentativi di {@code DayBookends}). Dal registro e non in memoria, così un deploy
+     * non restituisce i tentativi a nessuno. Il nome si confronta intero ({@code LIKE} senza {@code %}, e i nomi di servizio
+     * non hanno trattini bassi).
+     */
+    public long serviceCallsSince(UUID userId, String feature, Instant since) {
+        return calls.countWithPrefixFor(userId, since, SERVICE_PREFIX + feature);
     }
 
     /** The service lane's share of the platform ceiling, and then the ceiling itself. */
@@ -893,6 +999,11 @@ public class AiBudgetGuard {
      * a provider that fails on every attempt is still spending the athlete's allowance of attempts,
      * and a bug that retries in a loop is exactly the case this cap exists to catch.
      *
+     * <p>From the moment it is written the row weighs its lane's estimate on the token ceilings ({@link #estimateOf}):
+     * that is the reservation, and {@link #recordSpend} replaces it with what the call cost. A row still without tokens
+     * after {@link #IN_FLIGHT} is a call that failed, and weighs nothing. Nothing to pass for it - the
+     * lane is in the tag, so the fifteen callers did not change.
+     *
      * <p>A colon in the tag names a lane, and nothing else may have one: the athlete's allowance
      * is counted as the rows without ({@link AiCallMoment#isQuestion}), so a tag like
      * "gym:feedback" would have left the twenty-five without anybody deciding it.
@@ -938,10 +1049,10 @@ public class AiBudgetGuard {
      * database; the platform's token ceiling ({@code app.ai.daily-platform-token-cap}, off at zero)
      * reads these columns when it is switched on.
      *
-     * <p>Best effort, deliberately. No per-athlete cap consults it, and failing to record what
-     * something cost must never be the reason somebody does not get their answer. A response with
-     * no usage block leaves the columns null, which is the truthful value - and a null is a call
-     * the token ceiling does not see.
+     * <p>Best effort, deliberately: failing to record what something cost must never be the reason somebody does not get
+     * their answer. The token ceilings read these columns, and until they are written the row counts at its lane's
+     * estimate ({@link #estimateOf}, 14/11) for as long as the call may be in flight ({@link #IN_FLIGHT}): a response with
+     * no usage block, or an update that fails, leaves the estimate in place that long, and then nothing.
      *
      * @param callId what {@link #recordCall} returned, or null when the caller has no row to fill
      */
@@ -1022,14 +1133,27 @@ public class AiBudgetGuard {
     }
 
     /**
-     * One plan's three ceilings.
+     * One plan's ceilings: questions, advice, photographs, and tokens a day (zero switches the last one off).
      *
-     * <p>One record rather than three fields, because they are always chosen together: the question
+     * <p>One record rather than separate fields, because they are always chosen together: the question
      * is never "what is the advice cap" but "what is this athlete's allowance", and separate
      * lookups are chances to answer it for two different plans.
      */
-    private record Caps(long calls, long advice, long photos) {
+    private record Caps(long calls, long advice, long photos, long tokens) {
+
+        /** The same ceilings for an account in {@code AI_UNLIMITED_ACCOUNTS}: the lanes it skips, the tokens multiplied. */
+        Caps unlimited() {
+            return new Caps(calls, advice, photos, tokens * UNLIMITED_TOKEN_MULTIPLE);
+        }
     }
+
+    /**
+     * Quante volte il tetto in token normale ha un account di {@code AI_UNLIMITED_ACCOUNTS}: quattro, cioè 2.000.000 al
+     * giorno con i 500.000 di oggi (14/11). Chi costruisce l'applicazione la prova senza contare le domande, e una giornata
+     * di prove pesanti sta sotto i due milioni; uno script, o un account illimitato rubato, si ferma lì e non ai dieci
+     * milioni del fusibile di tutti.
+     */
+    static final long UNLIMITED_TOKEN_MULTIPLE = 4;
 
     /**
      * The ceilings that apply to this athlete, by whether they are paying.
@@ -1050,7 +1174,13 @@ public class AiBudgetGuard {
      * anybody. What it buys is the seam: when the numbers are chosen, they are six properties and
      * no code.
      */
-    private Caps capsFor(UUID userId) {
+    private Caps capsFor(UUID userId, boolean unlimited) {
+        Caps plan = planCapsFor(userId);
+        return unlimited ? plan.unlimited() : plan;
+    }
+
+    /** I tetti del piano dell'atleta, pagante o no, senza guardare se l'account è illimitato. */
+    private Caps planCapsFor(UUID userId) {
         if (paid.equals(free)) {
             // Finche' i due piani hanno gli stessi numeri la domanda non ha due risposte, e questa
             // riga tiene la promessa che c'era prima: senza configurazione, nessuna lettura. Il
@@ -1077,12 +1207,12 @@ public class AiBudgetGuard {
      * cannot be granted by anything the application itself does — there is no code path, and no
      * compromised session, that adds an account to it.
      *
-     * <p>Exempt from the three <em>per-athlete</em> caps - questions, advice, photographs - and
-     * nothing else. The per-minute limiter and the concurrency slots still apply, because those
-     * bound abuse and stability rather than spending, and the platform-wide ceiling still applies,
-     * because that is the number protecting the bill however many accounts exist. Every call is
-     * still written to the ledger, so an exempt account's real spend is as visible as anyone
-     * else's.
+     * <p>Exempt from the <em>per-athlete</em> lanes - questions, advice, photographs, note readings, notes from a form,
+     * the service lane - and nothing else. The per-minute limiter and the concurrency slots still apply, because those
+     * bound abuse and stability rather than spending; the platform-wide ceiling still applies, because that is the number
+     * protecting the bill however many accounts exist; and since 14/11 a token ceiling of its own,
+     * {@link #UNLIMITED_TOKEN_MULTIPLE} times the normal one. Every call is still written to the ledger, so an exempt
+     * account's real spend is as visible as anyone else's.
      */
     private boolean isUnlimited(UUID userId) {
         if (unlimitedEmails.isEmpty()) {

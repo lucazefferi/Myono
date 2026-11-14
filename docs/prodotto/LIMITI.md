@@ -11,7 +11,8 @@ Come si legge la colonna «Fonte»: `chiave = valore` è il valore in `applicati
 non più su Railway, quindi ogni limite si cambia con un rilascio; la prova legge la colonna con Spring Boot e il profilo
 `prod`, come la legge la produzione.
 
-Verificata sul codice il 23/10/2026; la riga del pasto il 03/11/2026.
+Verificata sul codice il 23/10/2026; la riga del pasto il 03/11/2026; i token prenotati, gli account illimitati, gli
+allarmi, il fusibile in euro e la sezione 3 il 14/11/2026.
 
 ## 1. Le funzioni dell'atleta che usano il modello
 
@@ -44,10 +45,10 @@ corsie separate.
 | Divisione di una nota che parla di più cose, una per argomento (09/11): due parti del corpo, o una parte del corpo e un testo lungo | Note | `notes:note-split` | letture: nelle 30 | nessuno | — |
 | Note dai moduli (data segnata, seduta saltata) | Calendario, sedute | `embed:form` | `AiBudgetGuard.FORM_NOTES_PER_DAY = 30` | nessuno | — (un embedding) |
 | Domanda su una nota da ricontrollare (09/11, `NoteFollowUp`): una riga scritta dal modello, una al giorno al più, nel buongiorno | Chat, check-up | `service:note-follow-up` | servizio: nei 12 | nessuno | come i commenti |
-| Apertura e chiusura della giornata in chat, e la risposta al check-up fatto dopo l'apertura (09/11, `DayBookends`) | Chat, dalle 8 e dalle 20, solo per chi è attivo negli ultimi 7 giorni | `service:day-open`, `service:day-close`, `service:day-checkup` | servizio: nei `AiBudgetGuard.SERVICE_CALLS_PER_DAY = 12`; al più una riuscita per motivo e giorno (`coach_nudges`), e un tentativo non riuscito si riprova al giro dopo, ogni `app.day-bookends.every` (5 minuti), dentro i 12 | nessuno | come i commenti, `OneShotCoach.ROOM_TO_EXPLAIN = 1500` |
+| Apertura e chiusura della giornata in chat, e la risposta al check-up fatto dopo l'apertura (09/11, `DayBookends`) | Chat, dalle 8 e dalle 20, solo per chi è attivo negli ultimi 7 giorni | `service:day-open`, `service:day-close`, `service:day-checkup` | servizio: nei `AiBudgetGuard.SERVICE_CALLS_PER_DAY = 12`; al più una riuscita per motivo e giorno (`coach_nudges`), e un tentativo non riuscito si riprova al giro dopo (ogni `app.day-bookends.every`, 5 minuti), al più `DayBookends.ATTEMPTS_PER_DAY = 2` chiamate al giorno per motivo, contate dal registro (dal 14/11: prima ogni cinque minuti fino a mezzogiorno o mezzanotte) | nessuno | come i commenti, `OneShotCoach.ROOM_TO_EXPLAIN = 1500` |
 | Lavori notturni: riassunto della chat, carichi degli esercizi, unione delle note, riordino delle note già superate (dal 08/11, una volta per atleta) | Nessuna, di notte | `service:chat-compaction`, `service:exercise-load`, `service:note-merge`, `service:note-split` (dal 09/11, la divisione delle note miste) | servizio: `AiBudgetGuard.SERVICE_CALLS_PER_DAY = 12` | nessuno | `ExerciseReader.MAX_REPLY_TOKENS = 3000` (dal 04/11 la lettura dice anche le zone, V200) |
-| Ricerca e scrittura delle note (embedding) | Chat, coach | `embed:recall`, `embed:write` | senza tetto: circa 1/500 di una domanda | nessuno | — |
-| Seconda lettura e riscrittura delle risposte | Ogni risposta scritta per l'atleta | `check:…` | senza tetto: segue la risposta che controlla | nessuno | `SecondCheck.ROOM_FOR_A_VERDICT = 32` |
+| Ricerca e scrittura delle note (embedding) | Chat, coach | `embed:recall`, `embed:write` | senza tetto: circa 1/500 di una domanda; la riga c'è, i token no, e nessun tetto in token li conta | nessuno | — |
+| Seconda lettura e riscrittura delle risposte | Ogni risposta scritta per l'atleta | `check:…` | senza tetto: segue la risposta che controlla; una risposta fermata si riscrive al più `SafeRewrite.ATTEMPTS = 2` volte, quindi fino a tre chiamate grandi per una risposta (la risposta e due riscritture, `check:… rewrite`, ognuna da 3.000 token più il ragionamento), e un secondo controllo dopo ognuna | nessuno | `SecondCheck.ROOM_FOR_A_VERDICT = 32` |
 
 I valori delle corsie:
 
@@ -58,6 +59,7 @@ I valori delle corsie:
 | Foto al giorno | `app.ai.daily-photo-cap = 10` | 10 |
 | Riletture per le note al giorno | `app.ai.daily-note-read-cap = 30` | 30 |
 | Token al giorno, per atleta, tutte le corsie insieme | `app.ai.daily-athlete-token-cap = 500000` | 500.000 |
+| Token al giorno di un account di `AI_UNLIMITED_ACCOUNTS`, in volte quelli di un atleta | `AiBudgetGuard.UNLIMITED_TOKEN_MULTIPLE = 4` | 4 (2.000.000 al giorno) |
 | Riscritture al giorno del riquadro del cibo | `DashboardBox.ASKABLE_WRITES_PER_DAY = 6` | 6 |
 | Chiamate al minuto, per atleta | `app.ratelimit.ai-per-minute = 10` | 10 |
 | Chiamate contemporanee, per atleta | `AiBudgetGuard.SLOTS_PER_ATHLETE = 8` | 8 |
@@ -79,13 +81,26 @@ I valori delle corsie:
 - **I due piani** (`app.ai.paid.*`, `app.ai.free.*`) per ora ricadono sugli stessi valori: abbonati e non abbonati hanno
   gli stessi limiti.
 - **`AI_UNLIMITED_ACCOUNTS`** è esente dalle corsie per atleta (domande, commenti, foto, letture, note dai moduli,
-  servizio), non dal limite al minuto né da quelli dell'applicazione intera.
+  servizio), non dal limite al minuto né da quelli dell'applicazione intera, e dal 14/11 nemmeno dal tetto in token: il
+  suo è quattro volte quello di un atleta, 2.000.000 al giorno (750.000 di fila). Fino ad allora lo saltava, e un account
+  illimitato poteva spendere da solo il fusibile di tutti.
 - **Il tetto in token dell'atleta** (dal 23/10, S-251) sta sopra ai contatori: i contatori dicono quante volte, lui
-  quanto. Somma tutte le righe dell'atleta nella sua finestra, embedding e controlli compresi, e ferma ogni corsia che si
+  quanto. Somma tutte le righe dell'atleta nella sua finestra, i controlli compresi, e ferma ogni corsia che si
   prenota (domande, foto, commenti, riletture, lavori notturni) con il messaggio del tetto giornaliero; non ferma mai un
-  embedding, un controllo o una nota da un modulo. I token si scrivono a chiamata finita, quindi l'ultima può sforare di
-  una risposta. Al tetto «Uso di oggi» dice zero domande e zero commenti. Una giornata tipica è circa 230.000 token, una
-  domanda con gli strumenti 43.000-65.000.
+  embedding, un controllo o una nota da un modulo. **Gli embedding non ci sono**: la loro riga non scrive i token (fino al
+  14/11 questa pagina diceva il contrario). Al tetto «Uso di oggi» dice zero domande e zero commenti. Una giornata tipica
+  è circa 230.000 token, una domanda con gli strumenti 43.000-65.000.
+- **I token si prenotano prima della chiamata** (dal 14/11): la riga del registro nasce senza token, e finché non li ha
+  vale la stima della sua corsia - il tetto più alto della corsia, più gli 8.000 del ragionamento (acceso dal 16/10 per
+  ogni chiamata da almeno 400 token), più un'entrata tipica. Domande `AiBudgetGuard.QUESTION_ESTIMATE = 25_000`, foto
+  `AiBudgetGuard.PHOTO_ESTIMATE = 40_000`, commenti `AiBudgetGuard.ADVICE_ESTIMATE = 15_000`, riletture per le note
+  `AiBudgetGuard.NOTES_ESTIMATE = 12_000`, servizio `AiBudgetGuard.SERVICE_ESTIMATE = 20_000`, secondi controlli
+  `AiBudgetGuard.CHECK_ESTIMATE = 3_000`, riscritture `AiBudgetGuard.REWRITE_ESTIMATE = 15_000`, embedding zero. I due
+  tetti in token, dell'atleta e dell'applicazione, la vedono subito: otto chiamate in volo dello stesso atleta non passano
+  più tutte su un tetto che insieme sfondano, e l'ultima che passa sfora al più della sua stima. A chiamata finita i token
+  veri prendono il suo posto; una chiamata fallita o scaduta la tiene, perché non si sa quanto il fornitore abbia già fatto
+  pagare. Il prezzo: con il fornitore giù, otto domande fallite di fila svuotano il secchio dei token di un atleta, e da
+  lì ogni domanda aspetta circa un'ora e un quarto (25.000 token, a 347 al minuto).
 - **Le descrizioni degli strumenti della chat viaggiano in ogni chiamata**, a ogni giro: per questo si tengono corte. Il
   04/11 ne sono arrivati cinque (DA-FARE §54: l'infortunio guarito, il dolore passato, la nota riscritta, il risultato di una
   gara, la pesata), circa 1.500 caratteri in più, poco meno di 500 token per chiamata, quasi sempre nella parte in cache del
@@ -99,17 +114,23 @@ I valori delle corsie:
 | Contatore | Cosa conta | Fonte | Produzione |
 |---|---|---|---|
 | Chiamate al modello in 24 ore | tutte le corsie di tutti gli atleti, tranne embedding e controlli; 24 ore scorrevoli | `app.ai.daily-platform-call-cap = 2000` | **1000** (dal 23/09; confermato il 23/10) |
-| Token in 24 ore | tutti i token di tutte le righe del registro, embedding e controlli compresi | `app.ai.daily-platform-token-cap = 0` (spento) | **10.000.000** (dal 24/09; confermato il 23/10) |
+| Token in 24 ore | tutti i token delle righe del registro, controlli compresi, e alla stima della sua corsia una chiamata in volo o fallita (dal 14/11); non gli embedding, che non scrivono i token | `app.ai.daily-platform-token-cap = 0` (spento) | **10.000.000** (dal 24/09; confermato il 23/10) |
 | Chiamate contemporanee | in tutta l'applicazione | `app.ai.max-concurrent-calls = 20` | 20 |
 | Lavori notturni contemporanei | posti per il lavoro in blocco | `AiBudgetGuard.BATCH_SLOTS = 2` | 2 |
 | Quota notturna | parte del tetto delle chiamate usabile dalla corsia di servizio | `AiBudgetGuard.SERVICE_SHARE_PERCENT = 30` | 30% |
 | Registrazioni all'ora | da tutte le reti insieme | `app.ratelimit.registrations-per-hour = 50` | 50 |
 | Registrazioni all'ora per rete | | `app.ratelimit.registration-per-hour-per-ip = 3` | 3 |
+| Registrazioni all'ora per /48 | tutte le /64 di un /48 IPv6 insieme (dal 14/11); per IPv4 è la rete, e non morde | `AuthController.REGISTRATIONS_PER_SITE = 10` | 10 |
 | Registrazioni rifiutate all'ora per rete | | `app.ratelimit.registration-refusals-per-hour-per-ip = 20` | 20 |
+| Registrazioni rifiutate all'ora per /48 | come sopra (dal 14/11) | `AuthController.REFUSALS_PER_SITE = 60` | 60 |
 | Accessi al minuto per rete ed email | | `app.ratelimit.login-per-minute-per-ip-email = 5` | 5 |
-| Accessi al minuto per rete | | `app.ratelimit.login-per-minute-per-ip = 30` | 30 |
-| Accessi per account in 15 minuti | | `LoginThrottleFilter.PER_ACCOUNT = 20` | 20 |
-| Pagine di accesso e registrazione al minuto per rete | | `LoginThrottleFilter.PAGE_VIEWS_PER_MINUTE = 30` | 30 |
+| Accessi al minuto per rete | dieci dal 14/11 (erano trenta): con il BCrypt a un posto, trenta bastavano a sette reti per occuparlo | `app.ratelimit.login-per-minute-per-ip = 10` | 10 |
+| Accessi al minuto per /48 | tutte le /64 di un /48 IPv6 insieme (dal 14/11): un tunnel dà un /48 a chiunque | `LoginThrottleFilter.PER_SITE = 30` | 30 |
+| Accessi per account in 15 minuti | un accesso rifiutato perché il BCrypt era occupato non conta, né qui né nei secchi sopra | `LoginThrottleFilter.PER_ACCOUNT = 20` | 20 |
+| Pagine di accesso e registrazione al minuto per rete | `GET` e `HEAD`; dal 14/11 non aprono più una sessione, resta il lavoro di disegnarle | `LoginThrottleFilter.PAGE_VIEWS_PER_MINUTE = 30` | 30 |
+| Pagine di accesso e registrazione al minuto per /48 | (dal 14/11) | `LoginThrottleFilter.PAGE_VIEWS_PER_SITE = 90` | 90 |
+| Calcoli del BCrypt insieme | in tutta l'applicazione: accessi, registrazioni, cambi di password, cancellazioni; al più due secondi di attesa (`BoundedPasswordEncoder.MAX_WAIT`), poi 503 con `Retry-After: 5`; e una rete ha al più un calcolo in attesa o in corso, il secondo è rifiutato subito (dal 14/11) | `BoundedPasswordEncoder.PERMITS = 1` | 1 |
+| Righe di registro del BCrypt occupato al minuto | in tutta l'applicazione | `BoundedPasswordEncoder.LINES_PER_MINUTE = 1` | 1 |
 | Pagine di salute al minuto per rete | `/actuator/health` e le sue due sonde, aperte a tutti e contate insieme: dicono solo lo stato, e Railway chiama `/actuator/health/readiness` a ogni deploy (dal 12/11) | `HealthPageThrottle.PER_MINUTE = 30` | 30 |
 | Password richiesta di nuovo al minuto, per atleta | cancellazioni e reset | `PasswordAttempts.PER_MINUTE = 5` | 5 |
 | Messaggi in chat al giorno, per atleta | anche le risposte al giro del dolore e il numero di un dolore scritto nel check-up | `app.ratelimit.chat-messages-per-day = 300` | 300 |
@@ -123,8 +144,73 @@ I valori delle corsie:
 | Cancellazioni dei dati del telefono al minuto, per atleta | | `ConnectionsController.ERASURES_PER_MINUTE = 5` | 5 |
 | Richieste della Salute al minuto, per atleta | consenso, passi, sonno | `HealthRequestFilter.HEALTH_PER_MINUTE = 12` | 12 |
 | Lotti di allenamenti dal telefono al minuto, per atleta | | `HealthRequestFilter.WORKOUTS_PER_MINUTE = 6` | 6 |
+| Richieste della Salute al minuto in memoria, per atleta (14/11) | il secchio davanti a quello del database, che scrive una riga anche quando rifiuta: il doppio, perché il database conta per minuto di calendario | `HealthRequestFilter.HEALTH_IN_MEMORY_PER_MINUTE = 24`, `HealthRequestFilter.WORKOUTS_IN_MEMORY_PER_MINUTE = 12` | 24 / 12 |
+| Letture dei grafici di un allenamento al minuto, per atleta (14/11) | ogni lettura sono fino a nove query sui campioni | `TelemetryRestController.READS_PER_MINUTE = 60` | 60 |
+| Sedute avviate in 24 ore, per atleta (14/11) | «Esegui», «Palestra libera» e i salvataggi dal vivo: le sedute, e le righe che copiano (esercizi e serie, blocchi e ripetute), contate dal database | `WorkoutStarts.MOST_PER_DAY = 20`, `WorkoutStarts.MOST_ROWS_PER_DAY = 3_000` | 20 / 3.000 |
+| File `.FIT` caricati in 24 ore, per atleta | contati dal database, anche un tentativo fallito ricaricato | `UploadService.FILES_PER_DAY = 60` | 60 |
+| File `.FIT` in attesa di lettura, per atleta (14/11) | due richieste piene; conti e inserimento sotto il lucchetto dell'atleta | `ImportController.MAX_FILES_PER_REQUEST = 20` per richiesta, `UploadService.MOST_PENDING = 40` in attesa | 20 / 40 |
+| Allenamenti conservati da un telefono, per atleta | | `HealthWorkoutService.MAX_STORED_PER_PROVIDER = 5000` | 5000 |
+| Giri scritti da un telefono in 30 giorni, per atleta (14/11) | contati dal database; oltre, l'allenamento arriva senza i giri | `HealthWorkoutService.MOST_LAPS_PER_MONTH = 30_000` | 30.000 |
+| Lavori di sfondo in attesa, in tutto e per atleta e tipo (14/11) | ogni `@Async`; oltre si scartano, come oltre la coda di tutti | `ImportExecutorConfig.ASYNC_BACKLOG = 100` di tutti, `ImportExecutorConfig.ASYNC_QUEUED_PER_ATHLETE = 3` per atleta e tipo | 100 / 3 |
+| Volume del database quasi pieno (14/11, S-008) | dalla percentuale del volume, letta una volta al minuto: rifiutano i `.FIT`, gli allenamenti del telefono, le sedute nuove, i messaggi e le foto della chat | `DiskSpace.FULL_FROM_PERCENT = 85` del volume `app.db.volume-bytes = 524288000` | 85% di 524.288.000 (500 MB) |
 | Istruzioni al database per aprire la home | il tetto di una prova, non un blocco | `TheHomeCountsItsQueriesIT` | 50 |
+
+- **I due tetti dell'applicazione si annunciano** (dal 14/11): una riga `SECURITY` WARN quando le chiamate o i token
+  passano l'`AiBudgetGuard.ALARM_PERCENT = 80` per cento, e una quando arrivano al tetto, una volta per soglia ogni
+  ventiquattro ore (dopo un deploy al più una di nuovo). Fino ad allora c'era solo quella del tetto, una per ogni chiamata
+  rifiutata. **E il credito del fornitore finito** (`insufficient_quota`, o il limite di spesa del conto) non si ritenta
+  più e lascia una riga `SECURITY` WARN, «credito del fornitore finito», una volta ogni ventiquattro ore; l'atleta legge
+  «non disponibile», come per ogni altro errore del fornitore.
+- **Il fusibile in euro**: con il fusibile in token di produzione, il modello configurato e la tabella dei prezzi di
+  `AiSpendMeter`, il caso peggiore di una giornata è al più **5 €** al giorno: tutti i 10.000.000 di token al prezzo
+  dell'uscita di gpt-6-luna (0,50 $ al milione), più le 20 chiamate contemporanee alla stima delle foto, cioè 10.800.000
+  token, 5,40 $, circa 4,80 €. `TheFuseHasAPriceInEurosTest` rifà il conto e va rossa sopra questo numero, o con un
+  modello senza prezzo: alzare il fusibile o cambiare modello vuol dire decidere di nuovo questo tetto.
+
+**Una raccolta di foto del «+» dei grafici prenota tutte le sue foto alla prima** (14/11): dieci screenshot prendono dieci
+posti fra le `app.ratelimit.photos-per-hour`, insieme, o la raccolta non parte; una foto dalla seconda in poi senza la sua
+raccolta aperta si rifiuta prima di essere letta.
+
+**Le righe `SECURITY` dei rifiuti dell'accesso** (dal 14/11): una per secchio nella sua finestra, al primo rifiuto
+(`RateLimiter.Answer.FIRST_REFUSAL`), non una per tentativo rifiutato. Con i quattro secchi dell'accesso sono al più
+quattro righe al minuto per chi insiste da una rete.
 
 **Senza un contatore** restano i salvataggi che non chiamano il modello: le serie del tracker, le schede, il peso, il
 profilo, gli allenamenti scritti a mano, lo storico, le preferenze. Non costano niente; li
-limitano l'accesso, il gettone CSRF, la proprietà nella query e la lunghezza dei campi (`TextLimits`).
+limitano l'accesso, il gettone CSRF, la proprietà nella query e la lunghezza dei campi (`TextLimits`). Dal 14/11 non le
+sedute nuove, che hanno il loro tetto al giorno contato dal database (`WorkoutStarts`), e nessuna scrittura che fa crescere i
+dati quando il disco è quasi pieno (`DiskSpace`). Un tetto delle scritture per atleta su tutte le richieste non c'è ancora:
+è in `docs/lavoro/DA-FARE.md` §96.
+
+## 3. Il server: quanto prende uno solo, e quanto lavoro pesante insieme
+
+Dal 14/11: uno solo non riempie lo spool, non tiene le connessioni, non satura la CPU. Le richieste girano su thread
+virtuali, quindi nessun numero di thread fa da tetto: lo fanno questi. La prova legge anche ogni `new Semaphore(` del
+codice e ogni `server.tomcat.*`, e va rossa quando uno nasce senza la sua riga qui.
+
+| Limite | Cosa | Fonte | Produzione |
+|---|---|---|---|
+| Byte di caricamenti in arrivo insieme | i multipart di tutti gli atleti, contati dal `Content-Length` prima che Tomcat legga le parti; lo spool su `/dev/shm` ha circa 61 MB; oltre, 503 | `UploadGate.SPOOL_BUDGET_KB = 57_344` (56 MB) | 57.344 KB |
+| Caricamenti in corso per atleta | il secondo dello stesso atleta, mentre il primo arriva, prende il 503; le foto in fila partono una per richiesta, una dopo l'altra | uno, `UploadGate` | uno |
+| Fra quanto riprovare | `Retry-After` del 503 dei caricamenti | `UploadGate.RETRY_AFTER_SECONDS = 10` | 10 s |
+| Decodifiche di foto insieme | ogni foto per il modello e quella del profilo; una costa 50-60 MB di heap e fino a 2 s di CPU | `ImageShrink.DECODERS = 2` | 2 |
+| Attesa di una decodifica | poi la foto non si legge, «Myono sta leggendo altre foto», e si rimanda | `ImageShrink.DECODER_WAIT_MS = 2_000` | 2.000 ms |
+| Ricerche intere della settimana insieme | «Ripianifica la settimana», la chat, il mattino; la settimana patologica costa circa mezzo secondo di CPU, e una richiesta ne fa fino a tre | `WeekRearranger.SEARCHES_AT_ONCE = 1` | 1 |
+| Attesa del turno di una ricerca | poi la ricerca si fa corta, non si rifiuta | `WeekRearranger.SEARCH_WAIT_MS = 1_000` | 1.000 ms |
+| Nodi di una ricerca, intera e corta | la corta circa 60 ms di CPU contro 500-630 | `WeekRearranger.MOST_NODES = 2_000_000`, `WeekRearranger.SHORT_NODES = 20_000` | 2.000.000 / 20.000 |
+| Una richiesta multipart | sopra le quattro foto da 10 MiB di `PhotoLimits` | `spring.servlet.multipart.max-request-size = 48MB` | 48 MB |
+| Un file in un multipart | sopra i 10 MiB di una foto | `spring.servlet.multipart.max-file-size = 25MB` | 25 MB |
+| Parti di un multipart | il modulo con più parti è «Carica .FIT», 20 file e il gettone | `server.tomcat.max-part-count = 30` | 30 |
+| Un modulo che non è un file | il più grande sta sotto i 50 KB | `server.tomcat.max-http-form-post-size = 256KB` | 256 KB |
+| Connessioni aperte insieme | alto di proposito: dietro al proxy di Railway non si contano per rete, e un tetto basso lo riempie uno solo | `server.tomcat.max-connections = 8192` | 8192 |
+| Attesa dei byte di una richiesta | la prima riga, e ogni pezzo del corpo dopo il precedente; il default incorporato è 60 s | `server.tomcat.connection-timeout = 20s` | 20 s |
+| Connessione ferma fra due richieste | | `server.tomcat.keep-alive-timeout = 20s` | 20 s |
+
+- **Il cancello dei caricamenti** (`UploadGate`) sta prima del controllo del gettone, che altrimenti legge il corpo intero
+  nello spool anche per chi non ha fatto l'accesso. Un multipart passa solo con una sessione viva di un atleta, o con il
+  dispositivo ricordato di «Mantieni l'accesso» che il registro dei dispositivi riconosce (altrimenti la risposta di una
+  sessione scaduta, mai «file troppo grande»), e solo verso gli indirizzi che prendono file (altrimenti 415; l'elenco lo
+  tiene `EveryUploadIsBehindTheGateTest`). Uno senza `Content-Length` conta per la richiesta più grande, 48 MB
+  (`UploadGate.UNKNOWN_LENGTH_KB`).
+- **Il cookie di «Mantieni l'accesso» non si legge sui file statici**, e uno che non ha la forma dei nostri non arriva al
+  database: un cookie inventato su un foglio di stile non costa una query (`AForgedRememberedDeviceCostsNoQueryIT`).

@@ -107,7 +107,10 @@ class AButtonUnderAProposalIsNeverPaidIT extends DatabaseIntegrationTestBase {
 
     private MvcResult decide(CurrentUserPrincipal athlete, UUID conversation, String decision) throws Exception {
         return mvc.perform(multipart("/chat/messages").param("conversationId", conversation.toString())
-                .param("decision", decision).with(user(athlete)).with(csrf())).andReturn();
+                .param("decision", decision)
+                // Come il browser: una sessione viva e la lunghezza del corpo, che UploadGate chiede a ogni multipart.
+                .session(new org.springframework.mock.web.MockHttpSession()).content(new byte[256])
+                .with(user(athlete)).with(csrf())).andReturn();
     }
 
     private int count(String sql) {

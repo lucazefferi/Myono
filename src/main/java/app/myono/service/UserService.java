@@ -84,13 +84,17 @@ public class UserService {
     /** Keeps the current profile weight and today's single daily reading as one fact. */
     private final WeightLogService weights;
     private final AthleteClock clock;
+    /** The one write of {@link #changePassword}, with the hashes computed before it (14/11). */
+    private final org.springframework.transaction.support.TransactionTemplate inOneTransaction;
 
     public UserService(UserAccountRepository users, UserDisciplineRepository disciplines,
             UserGoalRepository goals, WeightGuardrail guardrail,
             PasswordEncoder passwordEncoder, IdGenerator idGenerator,
             PersistentTokenRepository rememberedDevices, DashboardService dashboard,
-            WeightLogService weights, AthleteClock clock) {
+            WeightLogService weights, AthleteClock clock,
+            org.springframework.transaction.PlatformTransactionManager transactions) {
         this.clock = clock;
+        this.inOneTransaction = new org.springframework.transaction.support.TransactionTemplate(transactions);
         this.rememberedDevices = rememberedDevices;
         this.users = users;
         this.disciplines = disciplines;
@@ -707,24 +711,42 @@ public class UserService {
      * <p>Requiring the current password means a hijacked session cannot be turned into permanent
      * account takeover without also knowing the password.
      *
+     * <p><b>The two hashes outside the transaction</b> (14/11): each may wait up to two seconds for the password slot
+     * ({@code BoundedPasswordEncoder}), and inside a transaction the wait held one of the ten connections of the
+     * database. So the check and the new hash come first, and the write after, in a transaction of its own - which
+     * writes only if the hash is still the one that was checked: a password changed meanwhile by another request is
+     * not overwritten by one checked against the password before it. The comparison is the database's, in the
+     * {@code UPDATE} ({@link UserAccountRepository#replacePasswordHash}): read in Java it held for one request at a
+     * time, and two at once both wrote.
+     *
      * @return {@code true} when the password was changed, {@code false} when the current password
      *     did not match
      */
-    @Transactional
     public boolean changePassword(UUID userId, String currentPassword, String newPassword) {
-        UserAccount account = require(userId);
+        String checked = require(userId).getPasswordHash();
 
-        if (!passwordEncoder.matches(currentPassword, account.getPasswordHash())) {
+        if (!passwordEncoder.matches(currentPassword, checked)) {
             securityLog.warn("Password change rejected: wrong current password userId={}", userId);
             return false;
         }
 
-        account.setPasswordHash(passwordEncoder.encode(newPassword));
-        // Every remembered device, gone. Changing a password is how somebody responds to thinking
-        // their account is not theirs alone any more, and a remember-me cookie that survived it
-        // would be the intruder staying signed in while the owner believes they have shut the door.
-        // Spring's own repository, by username, which is what its cookie carries.
-        rememberedDevices.removeUserTokens(account.getEmail());
+        String replacement = passwordEncoder.encode(newPassword);
+        boolean changed = Boolean.TRUE.equals(inOneTransaction.execute(status -> {
+            if (users.replacePasswordHash(userId, checked, replacement) == 0) {
+                return false;
+            }
+            UserAccount account = require(userId);
+            // Every remembered device, gone. Changing a password is how somebody responds to thinking
+            // their account is not theirs alone any more, and a remember-me cookie that survived it
+            // would be the intruder staying signed in while the owner believes they have shut the door.
+            // Spring's own repository, by username, which is what its cookie carries.
+            rememberedDevices.removeUserTokens(account.getEmail());
+            return true;
+        }));
+        if (!changed) {
+            securityLog.warn("Password change rejected: the password changed meanwhile userId={}", userId);
+            return false;
+        }
         securityLog.info("Password changed userId={}, remembered devices revoked", userId);
         return true;
     }

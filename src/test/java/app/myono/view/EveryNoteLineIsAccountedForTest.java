@@ -2,11 +2,14 @@ package app.myono.view;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyList;
 import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.ArgumentMatchers.argThat;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 
+import java.util.List;
 import java.util.Map;
 
 import org.junit.jupiter.api.DisplayName;
@@ -34,10 +37,11 @@ class EveryNoteLineIsAccountedForTest {
 
         MvcResult result = pages.post("/welcome/notes", "notes", "Spalla destra\nTurni di notte\n\nCeliachia");
 
-        verify(pages.selfReports).readEveryLine(any(), eq("Spalla destra"), eq("onboarding"));
-        verify(pages.selfReports).readEveryLine(any(), eq("Turni di notte"), eq("onboarding"));
-        verify(pages.selfReports).readEveryLine(any(), eq("Celiachia"), eq("onboarding"));
-        verify(pages.selfReports, times(3)).readEveryLine(any(), anyString(), anyString());
+        // Un lavoro solo con le tre righe: la coda di sfondo ne tiene tre per atleta e tipo, e una riga per lavoro
+        // perdeva dalla quarta in poi (14/11).
+        verify(pages.selfReports).readEveryLine(any(), eq(List.of("Spalla destra", "Turni di notte", "Celiachia")),
+                eq("onboarding"));
+        verify(pages.selfReports, times(1)).readEveryLine(any(), anyList(), anyString());
         assertThat(result.getResponse().getRedirectedUrl()).isEqualTo("/welcome/sync");
         assertThat((Map<String, Object>) result.getFlashMap()).doesNotContainKey("notesText");
     }
@@ -53,7 +57,7 @@ class EveryNoteLineIsAccountedForTest {
 
         MvcResult result = pages.post("/welcome/notes", "notes", eleven.toString());
 
-        verify(pages.selfReports, times(10)).readEveryLine(any(), anyString(), eq("onboarding"));
+        verify(pages.selfReports, times(1)).readEveryLine(any(), argThat(lines -> lines.size() == 10), eq("onboarding"));
         assertThat(result.getResponse().getRedirectedUrl()).as("PRG: un redirect, non la pagina sul POST")
                 .isEqualTo("/welcome/notes");
         String page = pages.page(OnboardingStep.NOTES, result.getFlashMap());

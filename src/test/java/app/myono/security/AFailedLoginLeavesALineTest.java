@@ -47,7 +47,7 @@ class AFailedLoginLeavesALineTest {
         request.setParameter("password", "tentativo");
         MockHttpServletResponse response = new MockHttpServletResponse();
 
-        new FailedLoginHandler(new ClientIpResolver(), new app.myono.config.BoundedFlashMaps())
+        new FailedLoginHandler(new ClientIpResolver())
                 .onAuthenticationFailure(request, response, new BadCredentialsException("no"));
 
         List<String> written = lines.list.stream().map(ILoggingEvent::getFormattedMessage).toList();
@@ -57,7 +57,9 @@ class AFailedLoginLeavesALineTest {
                 .contains("emailHash=")
                 .doesNotContain("mario.rossi")
                 .doesNotContain("tentativo"));
-        assertThat(response.getRedirectedUrl()).isEqualTo("/login?error");
+        assertThat(response.getForwardedUrl()).isEqualTo(FailedLoginHandler.REFUSED_VIEW);
+        assertThat(response.getStatus()).as("rifiutato, non un 200 che sembra riuscito").isEqualTo(401);
+        assertThat(request.getAttribute(FailedLoginHandler.NOTICE)).isEqualTo("login.error");
     }
 
     /**
@@ -69,23 +71,27 @@ class AFailedLoginLeavesALineTest {
     @Test
     @DisplayName("lo stato viene dall'eccezione: disattivato «in attesa», bloccato «sospeso», il resto «errore»")
     void theStateComesFromTheException() throws Exception {
-        FailedLoginHandler handler = new FailedLoginHandler(new ClientIpResolver(),
-                new app.myono.config.BoundedFlashMaps());
+        FailedLoginHandler handler = new FailedLoginHandler(new ClientIpResolver());
 
-        assertThat(redirectFor(handler, new org.springframework.security.authentication.DisabledException("p")))
-                .isEqualTo("/login?pending");
-        assertThat(redirectFor(handler, new org.springframework.security.authentication.LockedException("s")))
-                .isEqualTo("/login?suspended");
-        assertThat(redirectFor(handler, new BadCredentialsException("no"))).isEqualTo("/login?error");
+        assertThat(noticeFor(handler, new org.springframework.security.authentication.DisabledException("p")))
+                .isEqualTo("login.pending");
+        assertThat(noticeFor(handler, new org.springframework.security.authentication.LockedException("s")))
+                .isEqualTo("login.suspended");
+        assertThat(noticeFor(handler, new BadCredentialsException("no"))).isEqualTo("login.error");
+        assertThat(noticeFor(handler, new org.springframework.security.authentication
+                .InternalAuthenticationServiceException("il database non risponde"))).isEqualTo("login.error");
     }
 
-    private static String redirectFor(FailedLoginHandler handler, AuthenticationException failure)
+    /** The sentence the refused sign-in is drawn with, after checking it is drawn by a forward, with no session. */
+    static String noticeFor(FailedLoginHandler handler, AuthenticationException failure)
             throws Exception {
         MockHttpServletRequest request = new MockHttpServletRequest("POST", "/login");
         request.setParameter("username", "mario@example.com");
         request.setParameter("password", "qualunque");
         MockHttpServletResponse response = new MockHttpServletResponse();
         handler.onAuthenticationFailure(request, response, failure);
-        return response.getRedirectedUrl();
+        assertThat(response.getForwardedUrl()).isEqualTo(FailedLoginHandler.REFUSED_VIEW);
+        assertThat(request.getSession(false)).as("un rifiuto non apre una sessione").isNull();
+        return (String) request.getAttribute(FailedLoginHandler.NOTICE);
     }
 }

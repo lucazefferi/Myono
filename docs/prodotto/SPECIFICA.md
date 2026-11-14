@@ -234,9 +234,16 @@ informativo senza vendor lock-in.
   tetto loro di venti all'ora per rete. Dopo un rifiuto il modulo torna com'era scritto,
   tranne le password, con la frase in vista.
 - **[v4.73]** Un modulo partito con il gettone di una sessione che non c'è più (una
-  pagina aperta a lungo, un rilascio) torna a `/register?scaduta` con nome, email, data e
+  pagina aperta a lungo, un rilascio) torna a ~~`/register?scaduta`~~ **[v4.555]** la registrazione con nome, email, data e
   colore - mai le password né i consensi, e solo se l'invio viene da questa origine - e
   non all'accesso.
+  > **[v4.555] (2026-11-14)** Il gettone dei moduli sta nel cookie `__Host-XSRF` (HttpOnly, Secure, SameSite=Lax), come
+  > in Fedelix, e chi non è entrato non ha una sessione. Una registrazione partita senza il gettone giusto si ridisegna
+  > dalla stessa richiesta (`/register/expired`), con nome, email, data e colore, e senza sessione; un accesso sbagliato
+  > si ridisegna da `/login/refused`, con l'indirizzo, «Mantieni l'accesso» e la frase, e risponde 401; una registrazione riuscita porta a
+  > `/login?registered`. `?scaduta`, `?error`, `?pending` e `?suspended` non ci sono più: il server sceglie l'avviso dal
+  > rifiuto stesso. Il calcolo della password è uno alla volta: oltre due secondi d'attesa, 503 con «Troppe richieste in
+  > questo momento» (DECISIONI 2026-11-14 (10)).
 - **[v4.74]** La pagina dice **prima dei campi** che Myono è in beta chiusa e che gli
   account si attivano a mano, con le parole che dice dopo l'invio: prima lo si leggeva
   solo dopo. Il campo della data porta qui come `max` la data più recente accettata; la
@@ -287,7 +294,7 @@ informativo senza vendor lock-in.
   (RF-01).
 - **[v4.73]** Dopo un accesso sbagliato l'indirizzo scritto e «Mantieni l'accesso»
   restano nel modulo (mai la password). Un account sospeso, con la password giusta,
-  legge che è sospeso (`/login?suspended`) e non che deve aspettare.
+  legge che è sospeso (~~`/login?suspended`~~ **[v4.555]** dal rifiuto stesso) e non che deve aspettare.
 - **[v4.74]** Sopra i campi c'è **un avviso solo**, scelto dal server in quest'ordine:
   troppi tentativi, sessione scaduta, sospeso, in attesa, credenziali, account eliminato,
   registrazione fatta (con `?error&expired` se ne leggevano due). «Mantieni l'accesso» è
@@ -4312,7 +4319,8 @@ insider infrastrutturale.
 - Un cookie di una sessione che il server non ha più (un rilascio, la mezz'ora passata), e un modulo con il
   gettone di quella sessione, hanno una risposta sola, `StaleVisit`: un modulo che un altro sito invia dal
   browser dell'atleta (`Sec-Fetch-Site: cross-site`, o un `Origin` che non è il nostro) è la pagina 403, senza
-  sessione e senza cookie; un `POST /register` torna a `/register?scaduta` con quello che era scritto (RF-01);
+  sessione e senza cookie; un `POST /register` torna alla registrazione con quello che era scritto (RF-01; **[v4.555]** dal
+  14/11 ridisegnata dalla stessa richiesta, senza sessione, e il gettone sta in un cookie);
   un `GET` di una pagina pubblica torna a sé stessa con la sua query; tutto il resto va a `/login?expired`
   (una richiesta htmx con `HX-Redirect`). Il cookie morto **si cancella, e non si apre una sessione**: la apre
   solo la registrazione scaduta che dice di venire da qui, per i valori da rimettere nel modulo.

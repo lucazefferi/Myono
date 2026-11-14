@@ -37,7 +37,7 @@ class TheRememberedDeviceSurvivesTheNewNameTest {
 
     private static Cookie remembered(String name, String series, String value) {
         return new Cookie(name, Base64.getEncoder().encodeToString(
-                (series + ":" + value).getBytes(StandardCharsets.UTF_8)).replace("=", ""));
+                (inACookie(series) + ":" + inACookie(value)).getBytes(StandardCharsets.UTF_8)).replace("=", ""));
     }
 
     private static MockHttpServletRequest with(Cookie... cookies) {
@@ -50,7 +50,7 @@ class TheRememberedDeviceSurvivesTheNewNameTest {
     @Test
     @DisplayName("chi ha il cookie con il nome di prima entra, riceve quello con il nome nuovo e butta il vecchio")
     void theOldNameStillGetsInAndIsReplaced() {
-        tokens.createNewToken(new PersistentRememberMeToken("atleta@b.c", "serie", "valore", new Date()));
+        tokens.createNewToken(new PersistentRememberMeToken("atleta@b.c", shaped("serie"), shaped("valore"), new Date()));
         MockHttpServletResponse response = new MockHttpServletResponse();
 
         var entered = services.autoLogin(
@@ -70,8 +70,8 @@ class TheRememberedDeviceSurvivesTheNewNameTest {
     @Test
     @DisplayName("con tutti e due nel browser vale il nuovo: il vecchio, rimasto indietro, non sembra un furto")
     void theNewNameWinsOverAStaleOldOne() {
-        tokens.createNewToken(new PersistentRememberMeToken("atleta@b.c", "serie", "di-oggi", new Date()));
-        tokens.createNewToken(new PersistentRememberMeToken("atleta@b.c", "telefono", "t", new Date()));
+        tokens.createNewToken(new PersistentRememberMeToken("atleta@b.c", shaped("serie"), shaped("di-oggi"), new Date()));
+        tokens.createNewToken(new PersistentRememberMeToken("atleta@b.c", shaped("telefono"), shaped("t"), new Date()));
         MockHttpServletResponse response = new MockHttpServletResponse();
 
         var entered = services.autoLogin(with(
@@ -81,13 +81,13 @@ class TheRememberedDeviceSurvivesTheNewNameTest {
         assertThat(entered).isNotNull();
         assertThat(response.getCookie(GracefulRememberMeServices.COOKIE_BEFORE).getMaxAge())
                 .as("il vecchio rimasto indietro si butta in questa stessa risposta").isZero();
-        assertThat(tokens.getTokenForSeries("telefono")).as("gli altri dispositivi restano").isNotNull();
+        assertThat(tokens.getTokenForSeries(shaped("telefono"))).as("gli altri dispositivi restano").isNotNull();
     }
 
     @Test
     @DisplayName("chi ha solo il nome nuovo non riceve niente che parli del vecchio")
     void theNewNameAloneSaysNothingOfTheOld() {
-        tokens.createNewToken(new PersistentRememberMeToken("atleta@b.c", "serie", "valore", new Date()));
+        tokens.createNewToken(new PersistentRememberMeToken("atleta@b.c", shaped("serie"), shaped("valore"), new Date()));
         MockHttpServletResponse response = new MockHttpServletResponse();
 
         services.autoLogin(with(remembered(GracefulRememberMeServices.COOKIE, "serie", "valore")), response);
@@ -119,5 +119,19 @@ class TheRememberedDeviceSurvivesTheNewNameTest {
 
         assertThat(response.getCookie(GracefulRememberMeServices.COOKIE_BEFORE).getSecure())
                 .as("prendeva request.isSecure(), unico fra i cookie: gli altri seguono la configurazione").isTrue();
+    }
+
+    /**
+     * Una parola nella forma dei cookie che l'applicazione scrive: il Base64 di sedici byte. Dal 14/11 un cookie di
+     * un'altra forma si rifiuta prima di cercarne la serie ({@code GracefulRememberMeServices.couldBeOurs}).
+     */
+    static String shaped(String word) {
+        return java.util.Base64.getEncoder().encodeToString(
+                java.util.Arrays.copyOf(word.repeat(16).getBytes(StandardCharsets.UTF_8), 16));
+    }
+
+    /** Come Spring scrive una parte nel cookie: la parola nella sua forma, codificata per l'indirizzo. */
+    static String inACookie(String word) {
+        return java.net.URLEncoder.encode(shaped(word), StandardCharsets.UTF_8);
     }
 }

@@ -72,6 +72,19 @@ public interface ImportJobRepository extends JpaRepository<ImportJob, UUID> {
 
     boolean existsByUserIdAndFileSha256(UUID userId, String fileSha256);
 
+    /**
+     * Mette in fila i caricamenti dello stesso atleta fino alla fine della transazione (14/11): i conti del giorno e della
+     * coda e l'inserimento stanno sotto lo stesso lucchetto, o due richieste insieme leggono tutte e due «59» e scrivono
+     * il sessantunesimo. Un lucchetto consultivo e non una riga: non c'e' una riga dell'atleta da prendere, e quella di
+     * {@code users} la tengono altre strade. La chiave porta il nome della coda, cosi' non si incrocia con gli altri
+     * lucchetti consultivi.
+     */
+    @Query(value = "SELECT CAST(pg_advisory_xact_lock(hashtextextended(:key, 0)) AS text)", nativeQuery = true)
+    String lockUploadsOf(@Param("key") String key);
+
+    /** Quanti file di questo atleta aspettano di essere letti: il tetto della coda (14/11). */
+    long countByUserIdAndStatus(UUID userId, ImportJob.Status status);
+
     /** How many files this athlete queued since {@code after}: the daily limit of uploads (scan S-088). */
     long countByUserIdAndCreatedAtAfter(UUID userId, Instant after);
 

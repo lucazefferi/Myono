@@ -56,6 +56,41 @@ public final class WeekRearranger {
      */
     static final int MOST_NODES = 2_000_000;
 
+    /**
+     * Quante ricerche intere girano insieme, in tutto il processo (14/11).
+     *
+     * <p>Misurato con {@code TheWeekSearchTakesItsTurnTest}: una settimana patologica (venti sedute scritte a mano, giorni
+     * tolti) arriva al tetto dei nodi in circa mezzo secondo di CPU, e una richiesta di «Ripianifica la settimana» ne fa
+     * fino a tre ({@code WeekRearrangementService.arrange}). Con i thread virtuali nessuno le contava: dieci anteprime
+     * insieme erano quindici secondi di CPU su due. Una settimana vera ne costa dieci o venti millisecondi, e una alla
+     * volta non si nota.
+     */
+    static final int SEARCHES_AT_ONCE = 1;
+
+    /**
+     * Quanto aspetta una ricerca il suo turno, in millisecondi: due ricerche patologiche davanti. Oltre, non si rifiuta
+     * niente (la chat, il mattino e l'anteprima non hanno una frase per «occupato», e la settimana serve lo stesso): la
+     * ricerca si fa corta, {@link #SHORT_NODES} nodi, e dà la migliore che trova in quei pochi.
+     */
+    static final int SEARCH_WAIT_MS = 1_000;
+
+    /**
+     * I nodi di una ricerca che non ha avuto il turno: 60 ms di CPU sulla settimana patologica, contro 500-630 della ricerca
+     * intera ({@code TheWeekSearchTakesItsTurnTest}). La prima settimana completa che la ricerca incontra è quella con
+     * ogni seduta il più vicino possibile a dov'era ({@code optionsFor}), quindi una la trova nei primi nodi; se in
+     * ventimila non ne trova nessuna, risponde come al tetto intero, con una settimana che non torna ({@code found} falso).
+     */
+    static final int SHORT_NODES = 20_000;
+
+    /** Equo: chi aspetta da più tempo passa prima. */
+    private static final java.util.concurrent.Semaphore SEARCHING =
+            new java.util.concurrent.Semaphore(SEARCHES_AT_ONCE, true);
+
+    /** Le ricerche fatte corte perché il turno non è arrivato: la traccia di un tetto che ha detto no. */
+    private static final java.util.concurrent.atomic.AtomicLong SHORTENED = new java.util.concurrent.atomic.AtomicLong();
+
+    private static final org.slf4j.Logger log = org.slf4j.LoggerFactory.getLogger(WeekRearranger.class);
+
     // ---------- i costi, uno per regola ----------
 
     /** Spostare una seduta: poco, perché è il gesto che si sta chiedendo. */
@@ -690,11 +725,26 @@ public final class WeekRearranger {
     /**
      * La settimana che costa meno.
      *
+     * <p>Una ricerca intera alla volta in tutto il processo ({@link #SEARCHES_AT_ONCE}): chi non ha il turno entro
+     * {@link #SEARCH_WAIT_MS} cerca in {@link #SHORT_NODES} nodi invece di {@link #MOST_NODES} (14/11).
+     *
      * @param week      le sedute della settimana, fatte e da fare, senza quelle saltate; quelle prima
      *                  di {@link Ask#firstDay} restano ferme
      * @param nextWeek  le sedute aperte della settimana dopo: solo i lenti possono cedere il posto
      */
     public static Plan rearrange(List<Session> week, List<Session> nextWeek, Habits habits, Ask ask) {
+        boolean whole = takeTheTurn();
+        try {
+            return search(week, nextWeek, habits, ask, whole ? MOST_NODES : SHORT_NODES);
+        } finally {
+            if (whole) {
+                SEARCHING.release();
+            }
+        }
+    }
+
+    /** La ricerca vera, con il tetto di nodi che il turno le ha dato. */
+    private static Plan search(List<Session> week, List<Session> nextWeek, Habits habits, Ask ask, int budget) {
         List<LocalDate> days = new ArrayList<>();
         for (LocalDate day = ask.firstDay(); !day.isAfter(ask.lastDay()); day = day.plusDays(1)) {
             days.add(day);
@@ -719,8 +769,48 @@ public final class WeekRearranger {
                         false))
                 .toList();
         Search search = new Search(movable, fixed, races, slots, days, habits, ask);
+        search.budget = budget;
         search.run(0, 0.0);
         return search.plan();
+    }
+
+    /**
+     * Il turno per una ricerca intera, aspettato al più {@link #SEARCH_WAIT_MS}. Senza turno la ricerca si fa corta e lo
+     * dice nel registro, senza niente dell'atleta: chi gestisce vede che il tetto lavora.
+     */
+    private static boolean takeTheTurn() {
+        boolean taken;
+        try {
+            taken = SEARCHING.tryAcquire(SEARCH_WAIT_MS, java.util.concurrent.TimeUnit.MILLISECONDS);
+        } catch (InterruptedException interrupted) {
+            Thread.currentThread().interrupt();
+            taken = false;
+        }
+        if (!taken) {
+            log.info("Week search shortened to {} nodes: another search held the turn for {} ms ({} so far)",
+                    SHORT_NODES, SEARCH_WAIT_MS, SHORTENED.incrementAndGet());
+        }
+        return taken;
+    }
+
+    /** Le ricerche fatte corte finora. Per le prove, che non vedono altrimenti se il turno è arrivato. */
+    static long shortenedSearches() {
+        return SHORTENED.get();
+    }
+
+    /** I turni liberi adesso: un turno mai restituito, da fuori, non si vede finché tutte le ricerche si fanno corte. */
+    static int freeTurns() {
+        return SEARCHING.availablePermits();
+    }
+
+    /** Prende il turno e lo tiene, per le prove; false se non arriva in un secondo. */
+    static boolean holdTheTurn() throws InterruptedException {
+        return SEARCHING.tryAcquire(1, java.util.concurrent.TimeUnit.SECONDS);
+    }
+
+    /** Restituisce il turno preso da {@link #holdTheTurn}. */
+    static void giveBackTheTurn() {
+        SEARCHING.release();
     }
 
     /** Una scelta per una seduta: un giorno, il posto di un lento della settimana dopo, o niente. */
@@ -756,6 +846,8 @@ public final class WeekRearranger {
         private Choice[] best;
         private double bestCost = Double.POSITIVE_INFINITY;
         private int nodes;
+        /** {@link #MOST_NODES}, o {@link #SHORT_NODES} per una ricerca che non ha avuto il turno. */
+        private int budget = MOST_NODES;
 
         Search(List<Session> movable, List<Session> fixed, List<Session> races, List<Session> slots,
                 List<LocalDate> days, Habits habits, Ask ask) {
@@ -873,7 +965,7 @@ public final class WeekRearranger {
         }
 
         void run(int index, double partial) {
-            if (partial >= bestCost || ++nodes > MOST_NODES) {
+            if (partial >= bestCost || ++nodes > budget) {
                 return;
             }
             if (index == movable.size()) {

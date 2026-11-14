@@ -387,6 +387,8 @@
       if (response.type === 'opaqueredirect' || [401, 403].includes(response.status)) throw new Error('SESSION');
       if (response.status === 429) throw new Error('RATE_LIMIT');
       if (response.status === 422) throw new Error('STORED_LIMIT');
+      // Il volume del database quasi pieno (S-008): il lotto aspetta, e la frase lo dice.
+      if (response.status === 507) throw new Error('STORAGE_FULL');
       if (!response.ok) throw new Error('REQUEST_FAILED');
       return response.status === 204 ? null : await response.json();
     } finally { clearTimeout(timer); }
@@ -401,6 +403,7 @@
     return code === 'SESSION' ? 'session' : code === 'RATE_LIMIT' ? 'rateLimit' :
       code === 'PERMISSION' ? 'permission' : code === 'UNAVAILABLE' ? 'unavailable' :
       code === 'UPDATE' ? 'update' : code === 'STORED_LIMIT' ? 'storedLimit' :
+      code === 'STORAGE_FULL' ? 'storageFull' :
       code === 'CONSENT' ? 'noConsent' : 'error';
   }
   function failure(error) {

@@ -430,6 +430,11 @@
                     <configuration>
                         <failBuildOnCVSS>7</failBuildOnCVSS>
                         <nvdApiKeyEnvironmentVariable>NVD_API_KEY</nvdApiKeyEnvironmentVariable>
+                        <!-- Il database NVD dai file statici per anno di NVD ({0} = l'anno, con i loro file .meta) invece del
+                             servizio a pagine, lento e spesso 503: come in Fedelix (Luca, 14/11: «importa dei file statici,
+                             ricopia lo stesso comportamento»). La prima volta tutti gli anni in pochi minuti, poi solo le
+                             ultime modifiche; la copia resta nella cache come prima. -->
+                        <nvdDatafeedUrl>https://nvd.nist.gov/feeds/json/cve/2.0/nvdcve-2.0-{0}.json.gz</nvdDatafeedUrl>
                     </configuration>
                 </plugin>
             </plugins>

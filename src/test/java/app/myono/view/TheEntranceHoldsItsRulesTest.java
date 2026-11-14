@@ -12,22 +12,15 @@ import java.util.Map;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.mock.web.MockHttpServletRequest;
-import org.springframework.mock.web.MockHttpServletResponse;
-import org.springframework.mock.web.MockHttpSession;
-import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.test.web.servlet.request.MockMvcRequestBuilders;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 import org.springframework.ui.ExtendedModelMap;
 import org.springframework.validation.BeanPropertyBindingResult;
-import org.springframework.web.servlet.FlashMap;
-import org.springframework.web.servlet.mvc.support.RedirectAttributesModelMap;
 
-import app.myono.config.BoundedFlashMaps;
 import app.myono.controller.AuthController;
 import app.myono.dto.RegistrationForm;
 import app.myono.dto.TextLimits;
-import app.myono.security.FailedLoginHandler;
 import app.myono.security.PasswordPolicy;
 import app.myono.service.AthleteClockForTests;
 import app.myono.service.RegistrationService;
@@ -44,22 +37,36 @@ import app.myono.util.RateLimiter;
  */
 class TheEntranceHoldsItsRulesTest {
 
-    /** A1, A6: l'ordine detto in {@code chooseTheNotice} (la sessione scaduta prima delle credenziali), in vista. */
+    /**
+     * A1, A6: l'ordine detto in {@code chooseTheNotice} (la sessione scaduta prima dell'account eliminato), in vista. Le
+     * credenziali sbagliate non sono più un parametro dal 14/11: arrivano con l'inoltro del rifiuto, e
+     * {@code ?error} non dice niente.
+     */
     @Test
-    @DisplayName("?error&expired: vince «sessione scaduta», rossa, e arriva in vista")
+    @DisplayName("?error&expired&deleted: vince «sessione scaduta», rossa, e arriva in vista")
     void expiredWinsOverError() {
-        String box = notice(new AuthPages().login(Map.of(), "error", "", "expired", ""));
+        String box = notice(new AuthPages().login(Map.of(), "error", "", "expired", "", "deleted", ""));
         assertThat(box).contains("alert-error").contains("data-arrive-here").contains("La sessione è scaduta")
-                .doesNotContain("Credenziali non valide");
+                .doesNotContain("Credenziali non valide").doesNotContain("eliminato");
+    }
+
+    /** Il rifiuto dell'accesso: le credenziali e il posto occupato sono allarmi, rossi e in vista (14/11). */
+    @Test
+    @DisplayName("credenziali sbagliate e server occupato: avvisi rossi, ognuno con la sua frase")
+    void aRefusalIsAnAlert() {
+        assertThat(notice(new AuthPages().refusedSignIn("login.error"))).contains("alert-error")
+                .contains("data-arrive-here").contains("Credenziali non valide");
+        assertThat(notice(new AuthPages().refusedSignIn("server.busy"))).contains("alert-error")
+                .contains("Troppe richieste in questo momento. Riprova tra qualche secondo.");
     }
 
     /** A2, A5: «in attesa» e «sospeso» sono notizie, non allarmi; e il sospeso non legge di aspettare (D3). */
     @Test
     @DisplayName("in attesa e sospeso: avvisi quieti, ognuno con la sua frase")
     void pendingAndSuspendedAreNotices() {
-        String pending = notice(new AuthPages().login(Map.of(), "pending", ""));
+        String pending = notice(new AuthPages().refusedSignIn("login.pending"));
         assertThat(pending).contains("alert-notice").doesNotContain("alert-error").contains("non è ancora stato attivato");
-        String suspended = notice(new AuthPages().login(Map.of(), "suspended", ""));
+        String suspended = notice(new AuthPages().refusedSignIn("login.suspended"));
         assertThat(suspended).contains("alert-notice").contains("sospeso")
                 .doesNotContain("non è ancora stato attivato").doesNotContain("a breve");
     }
@@ -68,18 +75,9 @@ class TheEntranceHoldsItsRulesTest {
     @Test
     @DisplayName("un accesso sbagliato senza la spunta torna senza la spunta")
     void noTickComesBackWithoutTick() throws Exception {
-        BoundedFlashMaps flashMaps = new BoundedFlashMaps();
-        MockHttpSession session = new MockHttpSession();
-        MockHttpServletRequest request = new MockHttpServletRequest("POST", "/login");
-        request.setSession(session);
-        request.setParameter("username", "giulia@example.com");
-        request.setParameter("password", "x");
-        new FailedLoginHandler(new ClientIpResolver(), flashMaps).onAuthenticationFailure(request, new MockHttpServletResponse(), new BadCredentialsException("no"));
-        MockHttpServletRequest follow = new MockHttpServletRequest("GET", "/login");
-        follow.setSession(session);
-        FlashMap kept = flashMaps.retrieveAndUpdate(follow, new MockHttpServletResponse());
-        assertThat((Map<String, Object>) kept).containsEntry("signInRemember", false);
-        assertThat(OnboardingPages.field(new AuthPages().login(kept, "error", ""), "remember-me")).doesNotContain("checked");
+        String page = new AuthPages().refusedSignIn("login.error", "username", "giulia@example.com", "password", "x");
+        assertThat(OnboardingPages.field(page, "remember-me")).doesNotContain("checked");
+        assertThat(OnboardingPages.field(page, "username")).contains("giulia@example.com");
     }
 
     /** A4: la pagina del limite taglia l'indirizzo come il gestore ({@code aHugeAddressIsCut}). */
@@ -115,8 +113,7 @@ class TheEntranceHoldsItsRulesTest {
             form.setConfirmPassword("diversa " + i);
             form.setBirthDate(java.time.LocalDate.of(1993, 4, 12));
             ExtendedModelMap model = new ExtendedModelMap();
-            controller.register(form, new BeanPropertyBindingResult(form, "form"), new MockHttpServletRequest(), model,
-                    new RedirectAttributesModelMap());
+            controller.register(form, new BeanPropertyBindingResult(form, "form"), new MockHttpServletRequest(), model);
             assertThat(model.getAttribute("errorKey")).as("il tentativo " + i).isEqualTo(i <= 20
                     ? "registration.failed.password-mismatch" : "registration.failed.rate-limited");
         }

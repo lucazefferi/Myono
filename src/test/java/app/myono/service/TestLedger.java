@@ -44,6 +44,25 @@ public final class TestLedger {
         return ledger;
     }
 
+    /** Una riga della somma dei token della piattaforma ({@code tokensByFeatureSince}): una funzione, i suoi token, le righe senza. */
+    public static AiCallRepository.FeatureTokens tokensOf(String feature, long spent, long unanswered) {
+        return new PlatformRow(feature, spent, unanswered);
+    }
+
+    private record PlatformRow(String getFeature, Long getSpent, Long getUnanswered)
+            implements AiCallRepository.FeatureTokens {
+    }
+
+    /** {@code times} chiamate di una funzione ancora senza token, adesso: in volo, o fallite (14/11). */
+    public TestLedger inFlight(UUID userId, String feature, int times) {
+        Instant at = Instant.now();
+        List<AiCallMoment> mine = rows.computeIfAbsent(userId, id -> new ArrayList<>());
+        for (int i = 0; i < times; i++) {
+            mine.add(new AiCallMoment(at, feature, null));
+        }
+        return this;
+    }
+
     /** {@code times} chiamate di una funzione, un minuto fa. */
     public TestLedger called(UUID userId, String feature, int times) {
         return called(userId, feature, times, Duration.ofMinutes(1), 0);

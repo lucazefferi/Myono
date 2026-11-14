@@ -93,7 +93,7 @@ class ARefusedTargetComesBackAsTypedTest {
         UserService users = new UserService(accounts, mock(UserDisciplineRepository.class),
                 mock(UserGoalRepository.class), new WeightGuardrail(), mock(PasswordEncoder.class),
                 mock(IdGenerator.class), mock(PersistentTokenRepository.class), mock(DashboardService.class),
-                mock(WeightLogService.class), mock(AthleteClock.class));
+                mock(WeightLogService.class), mock(AthleteClock.class), mock(org.springframework.transaction.PlatformTransactionManager.class));
 
         String refusal = users.updateMacroTargets(athlete, new MacroTargetForm(90000, 150, null, null));
 

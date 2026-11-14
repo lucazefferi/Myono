@@ -10,7 +10,6 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestBuilders.formLogin;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.flash;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.model;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.redirectedUrl;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -57,7 +56,7 @@ class RegistrationIT extends DatabaseIntegrationTestBase {
     void happyPath() throws Exception {
         mockMvc.perform(registration("athlete@example.com"))
                 .andExpect(status().is3xxRedirection())
-                .andExpect(redirectedUrl("/login"));
+                .andExpect(redirectedUrl("/login?registered"));
 
         assertThat(users.existsByEmailIgnoreCase("athlete@example.com")).isTrue();
     }
@@ -94,8 +93,7 @@ class RegistrationIT extends DatabaseIntegrationTestBase {
         // says the address is here, whatever its wording (spec §7.2, scan S-026).
         mockMvc.perform(registration("taken@example.com"))
                 .andExpect(status().is3xxRedirection())
-                .andExpect(redirectedUrl("/login"))
-                .andExpect(flash().attribute("successKey", "registration.pending"));
+                .andExpect(redirectedUrl("/login?registered"));
 
         assertThat(users.count()).isEqualTo(1);
         assertThat(users.findByEmailIgnoreCase("taken@example.com").orElseThrow().getPasswordHash())
@@ -141,11 +139,10 @@ class RegistrationIT extends DatabaseIntegrationTestBase {
         mockMvc.perform(registration("login@example.com"));
 
         mockMvc.perform(formLogin("/login").user("login@example.com").password(GOOD_PASSWORD))
-                .andExpect(status().is3xxRedirection())
-                .andExpect(redirectedUrl("/login?pending"));
+                .andExpect(refusedWith("login.pending"));
 
         mockMvc.perform(formLogin("/login").user("login@example.com").password("wrong password here"))
-                .andExpect(redirectedUrl("/login?error"));
+                .andExpect(refusedWith("login.error"));
     }
 
     /**
@@ -161,9 +158,9 @@ class RegistrationIT extends DatabaseIntegrationTestBase {
         jdbc.update("UPDATE users SET account_status = 'SUSPENDED' WHERE email = 'sospesa@example.com'");
 
         mockMvc.perform(formLogin("/login").user("sospesa@example.com").password(GOOD_PASSWORD))
-                .andExpect(redirectedUrl("/login?suspended"));
+                .andExpect(refusedWith("login.suspended"));
         mockMvc.perform(formLogin("/login").user("sospesa@example.com").password("wrong password here"))
-                .andExpect(redirectedUrl("/login?error"));
+                .andExpect(refusedWith("login.error"));
         for (int attempt = 3; attempt <= 5; attempt++) {
             mockMvc.perform(formLogin("/login").user("sospesa@example.com").password(GOOD_PASSWORD));
         }
@@ -179,11 +176,25 @@ class RegistrationIT extends DatabaseIntegrationTestBase {
         // Five attempts are allowed per (IP, email) each minute (spec §7.2).
         for (int attempt = 1; attempt <= 5; attempt++) {
             mockMvc.perform(formLogin("/login").user("bruteforce@example.com").password("guess " + attempt))
-                    .andExpect(status().is3xxRedirection());
+                    .andExpect(refusedWith("login.error"));
         }
 
         mockMvc.perform(formLogin("/login").user("bruteforce@example.com").password("guess 6"))
                 .andExpect(status().isTooManyRequests());
+    }
+
+    /**
+     * A refused sign-in as it is answered since 14/11: the refused POST forwarded to be drawn again, with the sentence
+     * in a request attribute, and no session.
+     */
+    private static org.springframework.test.web.servlet.ResultMatcher refusedWith(String notice) {
+        return result -> {
+            org.springframework.test.web.servlet.result.MockMvcResultMatchers
+                    .forwardedUrl(app.myono.security.FailedLoginHandler.REFUSED_VIEW).match(result);
+            assertThat(result.getRequest().getAttribute(app.myono.security.FailedLoginHandler.NOTICE))
+                    .isEqualTo(notice);
+            assertThat(result.getRequest().getSession(false)).as("nessuna sessione per un rifiuto").isNull();
+        };
     }
 
     /** Builds a well-formed registration request for the given email. */

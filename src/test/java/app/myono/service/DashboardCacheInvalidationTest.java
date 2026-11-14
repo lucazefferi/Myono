@@ -53,7 +53,8 @@ class DashboardCacheInvalidationTest {
 
     private final UserService service = new UserService(users, disciplines, goals,
             new WeightGuardrail(), mock(PasswordEncoder.class), mock(IdGenerator.class),
-            mock(PersistentTokenRepository.class), dashboard, mock(WeightLogService.class), clock);
+            mock(PersistentTokenRepository.class), dashboard, mock(WeightLogService.class), clock,
+            mock(org.springframework.transaction.PlatformTransactionManager.class));
 
     @Test
     @DisplayName("declaring what you train drops the cached figures it is the denominator of")

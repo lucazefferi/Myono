@@ -46,8 +46,8 @@ import app.myono.repository.UserActivitySummaryRepository;
  * <p>Solo per chi è attivo negli ultimi sette giorni ({@link UserActivitySummaryRepository#findEngagedSince}): le notifiche
  * non ci sono ancora (DA-FARE §75), quindi il messaggio lo trova chi apre l'app, e chi non la apre più non costa due chiamate
  * al giorno. Una riga di {@code coach_nudges} per atleta e giorno lo tiene scritto una volta sola; se il modello non risponde
- * la riga si toglie, e il giro dopo riprova, fino alla fine della finestra, dentro i tentativi del servizio
- * ({@link AiBudgetGuard#SERVICE_CALLS_PER_DAY}).
+ * la riga si toglie, e il giro dopo riprova, al più {@link #ATTEMPTS_PER_DAY} volte al giorno per messaggio (14/11), dentro
+ * i tentativi del servizio ({@link AiBudgetGuard#SERVICE_CALLS_PER_DAY}).
  */
 @Service
 public class DayBookends {
@@ -62,6 +62,17 @@ public class DayBookends {
     /** Chi è attivo: un allenamento, una pesata, un check-up o un pasto in questi giorni, come per il lavoro di notte. */
     static final Duration ACTIVE_WINDOW = Duration.ofDays(7);
 
+    /**
+     * Quante volte al giorno, per atleta e per messaggio, si chiede il testo al modello (14/11). Fino ad allora un testo che
+     * non arrivava - il fornitore giù, o la risposta fermata dal controllo del server, che è pagata lo stesso - si richiedeva
+     * a ogni giro, ogni cinque minuti fino a mezzogiorno o a mezzanotte, e lo fermava solo il tetto di servizio
+     * ({@link AiBudgetGuard#SERVICE_CALLS_PER_DAY}), dopo aver speso le chiamate del lavoro di notte. Due: il primo, e un
+     * altro se il primo è caduto per un attimo. Contati dal registro delle chiamate e non in memoria
+     * ({@link AiBudgetGuard#serviceCallsSince}), perché i deploy sono anche molti al giorno, e ognuno avrebbe ridato due
+     * tentativi a tutti.
+     */
+    static final long ATTEMPTS_PER_DAY = 2;
+
     private final UserActivitySummaryRepository active;
     private final AthleteClock clock;
     private final CoachNudgeRepository claims;
@@ -70,11 +81,12 @@ public class DayBookends {
     private final UserService users;
     private final DailyCheckInService checkIns;
     private final NoteFollowUp followUps;
+    private final AiBudgetGuard budget;
     private final boolean enabled;
 
     public DayBookends(UserActivitySummaryRepository active, AthleteClock clock, CoachNudgeRepository claims,
             OneShotCoach coach, ChatService chat, UserService users, DailyCheckInService checkIns, NoteFollowUp followUps,
-            @Value("${app.day-bookends.enabled:true}") boolean enabled) {
+            AiBudgetGuard budget, @Value("${app.day-bookends.enabled:true}") boolean enabled) {
         this.active = active;
         this.clock = clock;
         this.claims = claims;
@@ -83,6 +95,7 @@ public class DayBookends {
         this.users = users;
         this.checkIns = checkIns;
         this.followUps = followUps;
+        this.budget = budget;
         this.enabled = enabled;
     }
 
@@ -201,7 +214,10 @@ public class DayBookends {
         write(userId, now, Moment.CHECKUP);
     }
 
-    /** Scrive il messaggio una volta per giorno: prende il motivo, chiede il testo, e se il testo non c'è lascia il motivo. */
+    /**
+     * Scrive il messaggio una volta per giorno: prende il motivo, chiede il testo, e se il testo non c'è lascia il motivo.
+     * Dopo {@link #ATTEMPTS_PER_DAY} tentativi di oggi lascia il motivo senza chiedere: il giorno resta senza quel messaggio.
+     */
     boolean write(UUID userId, AthleteNow now, Moment moment) {
         String day = now.today().toString();
         if (!claims.claim(userId, moment.kind.name(), day)) {
@@ -209,6 +225,10 @@ public class DayBookends {
         }
         boolean written = false;
         try {
+            if (budget.serviceCallsSince(userId, moment.feature, now.today().atStartOfDay(now.zone()).toInstant())
+                    >= ATTEMPTS_PER_DAY) {
+                return false;
+            }
             String context = contextFor(userId, now);
             if (moment == Moment.OPENING) {
                 context += askedToday(userId, now);

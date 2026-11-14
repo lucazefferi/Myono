@@ -121,12 +121,13 @@ class AnAthleteHasATokenCeilingTest {
     }
 
     @Test
-    @DisplayName("un account illimitato non ha il tetto in token, come non ha le corsie")
-    void anUnlimitedAccountIsExempt() {
+    @DisplayName("un account illimitato passa dove gli altri si fermano: il suo tetto in token è quattro volte questo (14/11)")
+    void anUnlimitedAccountHasAHigherCeiling() {
         UserAccount account = mock(UserAccount.class);
         when(account.getEmail()).thenReturn("founder@example.com");
         when(accounts.findById(athlete)).thenReturn(Optional.of(account));
-        spent(CAP * 10);
+        // Fino al 14/11 qui c'era CAP * 10, e passava: l'illimitato non aveva tetto in token (TokensAreReservedBeforeTheCallTest).
+        spent(CAP);
 
         AiBudgetGuard guard = guard("founder@example.com", CAP);
         assertThat(guard.checkAllowance(athlete)).isNull();

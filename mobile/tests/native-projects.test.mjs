@@ -445,13 +445,15 @@ test('the security checks of the CI cannot be switched off quietly', () => {
   assert.equal(ci.match(/secrets\.NVD_API_KEY/g).length, 1, 'la chiave NVD una volta sola');
   assert.match(job(/name: Dependency-Check/), /secrets\.NVD_API_KEY/);
   assert.match(job(/name: Dependency-Check/), /mvn -B -C org\.owasp:dependency-check-maven:check/, '-C come ogni download (B-12)');
-  assert.match(job(/name: Dependency-Check/), /test -n "\$NVD_API_KEY"/, 'senza chiave si ferma subito, non a venti minuti');
 
   const pom = readFileSync('../pom.xml', 'utf8').replace(/<!--[\s\S]*?-->/g, '');
   const check = pom.slice(pom.indexOf('<artifactId>dependency-check-maven</artifactId>'));
   const plugin = check.slice(0, check.indexOf('</plugin>'));
   assert.ok(Number(plugin.match(/<failBuildOnCVSS>(\d+(?:\.\d+)?)<\/failBuildOnCVSS>/)[1]) <= 7, 'rosso da 7 in su');
   assert.doesNotMatch(plugin, /<skip>/);
+  // Il database dai file statici per anno di NVD, come in Fedelix (14/11): il servizio a pagine è lento e spesso 503.
+  assert.match(plugin, /<nvdDatafeedUrl>https:\/\/nvd\.nist\.gov\/feeds\/json\/cve\/2\.0\/nvdcve-2\.0-\{0\}\.json\.gz<\/nvdDatafeedUrl>/,
+      'i file per anno di NVD');
 });
 
 /**

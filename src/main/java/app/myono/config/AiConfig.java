@@ -88,7 +88,7 @@ public class AiConfig {
     static ModelCallLimits modelCallLimits(SpringAiRetryProperties properties, Duration readTimeout) {
         return new ModelCallLimits(CONNECT_TIMEOUT, readTimeout, properties.getMaxAttempts(),
                 properties.getBackoff().getInitialInterval(), properties.getBackoff().getMultiplier(),
-                properties.getBackoff().getMaxInterval());
+                properties.getBackoff().getMaxInterval(), ProviderCredit.SHARED);
     }
 
     /**
@@ -115,9 +115,14 @@ public class AiConfig {
      * Whether a second attempt can fix what failed: a provider error, a connection refused or dropped, a connect
      * timeout - yes; a read timeout, anywhere in the chain - no, because a hang does not end by asking again (scan
      * S-134). One rule for both roads to the model: the SDK's (an {@link java.io.IOException} from OkHttp) and ours
-     * (Spring's {@link ResourceAccessException}, and {@link TransientAiException} for a 5xx or a 429).
+     * (Spring's {@link ResourceAccessException}, and {@link TransientAiException} for a 5xx or a 429). And never the
+     * provider's credit run out ({@link ProviderCredit}, 14/11): it is a 429 like a rate limit, and it was retried like
+     * one, but it ends when somebody tops the account up, not when somebody asks again.
      */
     static boolean worthAnotherTry(Throwable failure) {
+        if (ProviderCredit.exhausted(failure)) {
+            return false;
+        }
         for (Throwable cause = failure; cause != null; cause = cause.getCause()) {
             if (isReadTimeout(cause)) {
                 return false;

@@ -182,6 +182,22 @@ public class GlobalMvcExceptionHandler {
     }
 
     /**
+     * The password slot was busy ({@code BoundedPasswordEncoder}, 14/11): the registration, the change of password, the
+     * erasures. A 503 with {@code Retry-After} and «Troppe richieste in questo momento. Riprova tra qualche secondo.»,
+     * not the 500 of the branch below: nothing broke, and nothing was written - the password was not looked at. No line
+     * here: the encoder writes one a minute at most. Without the database, like the 500: the database is not what is
+     * busy, but this page does not need it.
+     */
+    @ExceptionHandler(ServerBusyException.class)
+    public ModelAndView handleBusy(ServerBusyException ex, HttpServletRequest request,
+            jakarta.servlet.http.HttpServletResponse response) {
+        response.setHeader("Retry-After", String.valueOf(ServerBusyException.RETRY_AFTER.toSeconds()));
+        ModelAndView mav = new ModelAndView("error/503");
+        mav.setStatus(HttpStatus.SERVICE_UNAVAILABLE);
+        return layout.withoutTheDatabase(mav, request);
+    }
+
+    /**
      * Something of ours broke. The page still wears the athlete's look, from the cookie and the principal:
      * nothing here reads the database, because the database may be what broke.
      */

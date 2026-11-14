@@ -55,6 +55,12 @@ class TenScreenshotsArriveOneByOneTest {
     private record Rig(ChatController controller, ChatService chat, PhotoUploadLimit limit) { }
 
     private static Rig rig(PhotoBatches batches) {
+        PhotoUploadLimit limit = mock(PhotoUploadLimit.class);
+        when(limit.reserves(any(), org.mockito.ArgumentMatchers.anyInt())).thenReturn(true);
+        return rig(batches, limit);
+    }
+
+    private static Rig rig(PhotoBatches batches, PhotoUploadLimit limit) {
         ChatService chat = mock(ChatService.class);
         when(chat.ask(any(), any(), any(), any(), any(), anyBoolean(), any()))
                 .thenReturn(ChatReply.answered(UUID.randomUUID()));
@@ -66,7 +72,6 @@ class TenScreenshotsArriveOneByOneTest {
         when(activities.sportOf(WORKOUT, ATHLETE)).thenReturn("RUN");
         MessageSource messages = mock(MessageSource.class);
         when(messages.getMessage(eq("chat.photo.onto"), any(), any())).thenReturn("Ecco i dati del mio orologio");
-        PhotoUploadLimit limit = mock(PhotoUploadLimit.class);
         // Il vero lettore delle foto: ognuna si rimpicciolisce e si ricontrolla, come prima.
         ChatController controller = new ChatController(chat, history, current, messages,
                 mock(CoachActionTurns.class), limit, new PhotoIntake(), mock(DashboardCommentService.class),
@@ -122,7 +127,63 @@ class TenScreenshotsArriveOneByOneTest {
         assertThat(images.getValue()).hasSize(3);
         assertThat(images.getValue().stream().map(TenScreenshotsArriveOneByOneTest::width))
                 .as("in ordine").containsExactly(41, 42, 43);
-        verify(rig.limit(), times(1)).blocks(any(), any());
+        verify(rig.limit(), times(1)).reserves(ATHLETE, 3);
+    }
+
+    /**
+     * Una foto dalla seconda in poi senza la sua raccolta aperta non si legge (14/11): prima si decodificava, e poi
+     * {@code keep} apriva una raccolta anche dalla seconda foto, fuori dal tetto delle foto che conta la prima. Una foto
+     * che non è un'immagine lo mostra: letta, la frase sarebbe «non è un'immagine».
+     */
+    @Test
+    @DisplayName("la seconda foto senza la prima si rifiuta prima di essere letta, e non apre una raccolta")
+    void aSecondPartWithoutTheFirstIsNotRead() throws Exception {
+        PhotoBatches batches = new PhotoBatches();
+        Rig rig = rig(batches);
+        String batch = UUID.randomUUID().toString();
+        MultipartFile notAnImage = new MockMultipartFile("photo", "s2.png", "image/png", new byte[] {1, 2, 3, 4});
+
+        RedirectAttributesModelMap redirect = new RedirectAttributesModelMap();
+        MockHttpServletResponse response = new MockHttpServletResponse();
+        rig.controller().screenshotOnto(WORKOUT, List.of(notAnImage), batch, 2, 3, redirect, htmx(), response);
+
+        assertThat(response.getHeader("HX-Redirect")).isEqualTo("/chat#chat-errore");
+        assertThat(redirect.getFlashAttributes().get("errorKey")).as("rifiutata prima della lettura")
+                .isEqualTo("photo.error.notAllArrived");
+
+        rig.controller().screenshotOnto(WORKOUT, List.of(png(2)), batch, 2, 3, new RedirectAttributesModelMap(), htmx(),
+                new MockHttpServletResponse());
+        assertThat(batches.isOpen(ATHLETE, UUID.fromString(batch), WORKOUT, 3)).as("nessuna raccolta aperta").isFalse();
+        verify(rig.limit(), never()).reserves(any(), org.mockito.ArgumentMatchers.anyInt());
+    }
+
+    /**
+     * La prima foto prenota tutta la raccolta nel tetto delle foto (14/11): prima la raccolta valeva una foto, e due
+     * raccolte da dieci passavano un tetto di dodici. Con il tetto vero: la prima da dieci passa intera, la seconda si
+     * ferma alla prima foto, non alla settima con «persa».
+     */
+    @Test
+    @DisplayName("una raccolta da dieci prende dieci posti nel tetto delle foto, alla prima foto")
+    void aBatchReservesAllItsPhotosAtOnce() throws Exception {
+        PhotoUploadLimit limit = new PhotoUploadLimit(new RateLimiter(), 12);
+        Rig rig = rig(new PhotoBatches(), limit);
+        int of = 10;
+        String first = UUID.randomUUID().toString();
+        MockHttpServletResponse last = null;
+        for (int part = 1; part <= of; part++) {
+            last = new MockHttpServletResponse();
+            rig.controller().screenshotOnto(WORKOUT, List.of(png(part)), first, part, of,
+                    new RedirectAttributesModelMap(), htmx(), last);
+        }
+        assertThat(last.getHeader("HX-Redirect")).as("la prima raccolta arriva intera").isEqualTo("/chat#chat-ultimo");
+
+        RedirectAttributesModelMap refused = new RedirectAttributesModelMap();
+        MockHttpServletResponse response = new MockHttpServletResponse();
+        rig.controller().screenshotOnto(WORKOUT, List.of(png(1)), UUID.randomUUID().toString(), 1, of, refused, htmx(),
+                response);
+
+        assertThat(response.getHeader("HX-Redirect")).isEqualTo("/chat#chat-errore");
+        assertThat(refused.getFlashAttributes().get("errorKey")).isEqualTo("photo.error.tooMany");
     }
 
     @Test

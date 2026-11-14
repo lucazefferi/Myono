@@ -22,9 +22,6 @@ import org.springframework.security.config.annotation.web.configurers.RequestCac
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.DelegatingPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
-import org.springframework.security.authentication.AnonymousAuthenticationToken;
-import org.springframework.security.core.Authentication;
-import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.core.session.SessionRegistry;
 import java.util.List;
 import org.springframework.security.web.authentication.RememberMeServices;
@@ -94,27 +91,22 @@ public class SecurityConfig {
      *
      * <p>Anonymous: {@link StaleVisit}, the same object that answers a cookie for a session the server no
      * longer has. This handler sees only one of the two roads a stale form takes - a token that does not match
-     * a live session; a token that was never in the session (the session went) is sent by Spring to the
-     * invalid session strategy instead, which is the case that actually happens (taglio 10, D1, critica del
-     * server E1). One object, so the two roads cannot answer differently: a form from another site is refused
-     * where it stands (S-238), a stale sign-up goes back to its form, a public page to itself, anything else to
-     * the sign-in page with the reason.
+     * the cookie; a request with no token cookie at all is sent by Spring to the invalid session strategy instead
+     * (taglio 10, D1, critica del server E1). One object, so the two roads cannot answer differently: a form from
+     * another site is refused where it stands (S-238), a stale sign-up is drawn again with what was typed, a public
+     * page goes back to itself, anything else to the sign-in page with the reason.
      *
      * <p>Signed in: the ordinary 403. Somebody asking for a page that is not theirs gets told so,
      * and bouncing them to sign in would be both wrong and confusing, since they already are.
      *
-     * <p>A redirect rather than a forward, so the browser lands on a page with a fresh token in it.
-     * Forwarding would re-render the form inside the failed POST, and the second attempt would fail for
-     * the same reason as the first.
+     * <p>The page drawn after a refusal carries the token of the cookie the answer leaves - the one that came, or the
+     * one the CSRF filter has just written - so the second attempt does not fail for the same reason as the first.
      */
     private static AccessDeniedHandler staleFormOr403(StaleVisit staleVisit) {
         AccessDeniedHandlerImpl refuse = new AccessDeniedHandlerImpl();
         refuse.setErrorPage("/error/403");
         return (request, response, denied) -> {
-            Authentication who = SecurityContextHolder.getContext().getAuthentication();
-            boolean anonymous = who == null || !who.isAuthenticated()
-                    || who instanceof AnonymousAuthenticationToken;
-            if (anonymous) {
+            if (!StaleVisit.signedIn()) {
                 staleVisit.answer(request, response);
                 return;
             }
@@ -127,17 +119,31 @@ public class SecurityConfig {
      * {@link StaleVisit}, which sends a visit with a dead cookie back to the same page when it is one of them.
      * The reasons for each are next to it in {@link #filterChain}.
      */
-    public static final List<String> PUBLIC_PAGES = List.of(
-            "/", "/login", "/login/throttled", "/register", "/privacy-policy", "/terms",
-            "/css/**", "/js/**", "/vendor/**", "/fonts/**", "/img/**",
-            "/manifest*.json", "/favicon.ico", "/error/**",
-            "/actuator/health", "/actuator/health/liveness", "/actuator/health/readiness");
+    public static final List<String> PUBLIC_PAGES = java.util.stream.Stream.concat(
+            java.util.stream.Stream.of("/", "/login", "/login/throttled",
+                    app.myono.security.FailedLoginHandler.REFUSED_VIEW, "/register", StaleVisit.SIGN_UP_AGAIN,
+                    "/privacy-policy", "/terms", "/error/**", "/actuator/health", "/actuator/health/liveness", "/actuator/health/readiness"),
+            staticFiles().stream()).toList();
+
+    /**
+     * The files of {@code static/}, a part of {@link #PUBLIC_PAGES}: also where a remembered device is not looked up
+     * ({@link GracefulRememberMeServices}, 14/11), because nothing in them depends on who asks. A method and not a field,
+     * so that the order of two static initialisers cannot leave {@link #PUBLIC_PAGES} without them.
+     */
+    public static List<String> staticFiles() {
+        return List.of("/css/**", "/js/**", "/vendor/**", "/fonts/**", "/img/**", "/manifest*.json", "/favicon.ico");
+    }
 
     /** {@link #PUBLIC_PAGES} as a matcher, for {@link StaleVisit}. */
     static RequestMatcher publicPages() {
+        return matching(PUBLIC_PAGES);
+    }
+
+    /** A list of path patterns as one matcher: {@link #publicPages}, and the static files for the remembered device. */
+    static RequestMatcher matching(List<String> paths) {
         var builder = org.springframework.security.web.servlet.util.matcher.PathPatternRequestMatcher.withDefaults();
         return new org.springframework.security.web.util.matcher.OrRequestMatcher(
-                PUBLIC_PAGES.stream().map(path -> (RequestMatcher) builder.matcher(path)).toList());
+                paths.stream().map(path -> (RequestMatcher) builder.matcher(path)).toList());
     }
 
     @Bean
@@ -148,10 +154,11 @@ public class SecurityConfig {
             PersistentTokenBasedRememberMeServices rememberMeServices,
             SessionRegistry sessionRegistry,
             app.myono.util.ClientIpResolver clientIp,
-            BoundedFlashMaps flashMaps,
             @Value("${app.public-base-url:}") String publicBaseUrl)
             throws Exception {
-        StaleVisit staleVisit = new StaleVisit(flashMaps, publicPages(), publicBaseUrl);
+        StaleVisit staleVisit = new StaleVisit(publicPages(), publicBaseUrl);
+        // The token in a cookie, and none written to a form from another site: the same question StaleVisit asks.
+        app.myono.security.FormTokens tokens = new app.myono.security.FormTokens(staleVisit::fromElsewhere);
         return http
                 .authorizeHttpRequests(auth -> auth
                         // Static assets are public because the sign-in page needs them. Fonts are
@@ -182,6 +189,9 @@ public class SecurityConfig {
                         // "/favicon.ico" lo chiede il browser da solo, senza credenziali: dietro l'accesso tornerebbe
                         // l'HTML della pagina di accesso al posto di un'immagine (com'era successo a "/favicon.svg",
                         // tolta il 22/10 con le favicon sotto /img).
+                        // "/login/refused" e "/register/expired" (14/11): dove un accesso o una registrazione rifiutati si
+                        // disegnano di nuovo, con un inoltro della richiesta rifiutata (FailedLoginHandler, StaleVisit);
+                        // l'inoltro passa anche lui da questa regola.
                         // "/actuator/health" e le sue due sonde: le tre pagine di salute, le stesse di Fedelix. Railway
                         // chiama "/actuator/health/readiness" a ogni deploy (S-004), senza credenziali; dicono solo lo
                         // stato. Dal 12/11 al posto di "/healthz". I tre percorsi esatti, non tutto quello che sta
@@ -189,18 +199,18 @@ public class SecurityConfig {
                         .requestMatchers(PUBLIC_PAGES.toArray(String[]::new))
                         .permitAll()
                         .anyRequest().authenticated())
-                // The token stays in the session; FormTokens decides which requests may open one for it:
-                // only the visit to a public form that LoginThrottleFilter counts (S-202, S-238).
-                .csrf(csrf -> csrf.csrfTokenRepository(new app.myono.security.FormTokens()))
+                // The token in a cookie, not in the session (14/11, «fai come Fedelix»): whoever has not signed in
+                // keeps nothing on the server, and the token outlives the thirty minutes of a session. FormTokens.
+                .csrf(csrf -> csrf.csrfTokenRepository(tokens).sessionAuthenticationStrategy(rotateAtSignIn(tokens)))
                 .formLogin(form -> form
                         .loginPage("/login")
                         // The handler applies the athlete's saved UI language, then goes to the
                         // dashboard - or to the guided setup, for an account that has not done it.
                         .successHandler(successHandler)
-                        // Where a failed sign-in goes, and the SECURITY line it leaves (S-018);
-                        // the pending message only for a password that matches, because the
-                        // provider checks it first (passwordFirst, S-248). FailedLoginHandler.
-                        .failureHandler(new app.myono.security.FailedLoginHandler(clientIp, flashMaps))
+                        // Where a failed sign-in goes - the page drawn again from the refused request - and the
+                        // SECURITY line it leaves (S-018); the pending message only for a password that matches,
+                        // because the provider checks it first (passwordFirst, S-248). FailedLoginHandler.
+                        .failureHandler(new app.myono.security.FailedLoginHandler(clientIp))
                         .permitAll())
                 /*
                   "Mantieni l'accesso", and the reason it is worth having here beyond convenience:
@@ -246,16 +256,17 @@ public class SecurityConfig {
                 //
                 // Reported from production: "a volte quando accedi mi porta su questa pagina" -
                 // Accesso negato - "dopodiché premendo torna alla dashboard chiede di reinserire le
-                // credenziali". The sign-in page carries a CSRF token belonging to a session; when that
-                // session is gone - it expired, or the server restarted, which on this deployment happens on
-                // every release - posting the form fails the CSRF check, and an access denied for an
-                // anonymous visitor was rendered as a 403 page with no way forward.
+                // credenziali". The sign-in page carried a CSRF token belonging to a session; when that
+                // session was gone - it expired, or the server restarted, which on this deployment happens on
+                // every release - posting the form failed the CSRF check, and an access denied for an
+                // anonymous visitor was rendered as a 403 page with no way forward. Since 14/11 the token lives
+                // in a cookie and outlives both; it still fails when the cookie is gone (the browser closed).
                 //
                 // WHO is being refused decides first: somebody already signed in gets a real 403 - a page
                 // that is not theirs. For an anonymous refusal the URL decides too, since taglio 10 (D1):
                 // a stale sign-up is not a stale sign-in, and sending it to the sign-in page told somebody
                 // with no account to type their credentials again. StaleVisit has the rules, and it is also
-                // the invalid session strategy below, because a token missing from the session reaches
+                // the invalid session strategy below, because a request with no token cookie reaches
                 // that one and not this handler.
                 .exceptionHandling(handling -> handling.accessDeniedHandler(staleFormOr403(staleVisit)))
                 .sessionManagement(session -> session
@@ -264,7 +275,7 @@ public class SecurityConfig {
                         // stated explicitly so it reads as a decision, not an accident.
                         .sessionFixation(fixation -> fixation.migrateSession())
                         // The same event arriving by the other door: a cookie for a session the
-                        // server no longer has, and a form whose token was in it (CsrfConfigurer hands a
+                        // server no longer has, and a form with no token cookie (CsrfConfigurer hands a
                         // missing token to this strategy). Without it, a silent new session and an athlete
                         // left wondering why they were signed out; with a plain URL, a stale sign-up sent to
                         // the sign-in page (taglio 10, D1). StaleVisit.
@@ -300,7 +311,45 @@ public class SecurityConfig {
                         .addHeaderWriter(new PagePermissions()))
                 // Throttle runs before authentication so brute-force attempts never reach BCrypt.
                 .addFilterBefore(loginThrottleFilter, UsernamePasswordAuthenticationFilter.class)
+                // Who may send a file, and how many bytes of files arrive at once, before the CSRF check reads the body
+                // into the spool: UploadGate (14/11). Built here and not a bean, so it is registered once.
+                .addFilterBefore(new UploadGate(sessionRegistry, expiredSession(), rememberedBy(rememberMeServices)),
+                        org.springframework.security.web.csrf.CsrfFilter.class)
                 .build();
+    }
+
+    /**
+     * When the CSRF token changes: at a sign-in with the password, as Spring does, and not at the sign-in a remembered
+     * device does by itself (14/11, as Fedelix decided on 8/11).
+     *
+     * <p>A token that changes at sign-in is the defence against a token planted before it. The remembered device is not
+     * that moment: the athlete typed nothing, and the page already open on the phone - the chat, the tracker after a
+     * long rest - still has the token of the cookie. Rotated there, the first gesture after thirty minutes was refused
+     * as a stale form, which is what keeping the token in a cookie is for. The session id still changes
+     * ({@code migrateSession} below), and the token still changes at every sign-in with the password and at every
+     * sign-out ({@code CsrfLogoutHandler}).
+     */
+    static org.springframework.security.web.authentication.session.SessionAuthenticationStrategy rotateAtSignIn(
+            org.springframework.security.web.csrf.CsrfTokenRepository tokens) {
+        org.springframework.security.web.csrf.CsrfAuthenticationStrategy rotate =
+                new org.springframework.security.web.csrf.CsrfAuthenticationStrategy(tokens);
+        return (authentication, request, response) -> {
+            if (!(authentication instanceof org.springframework.security.authentication.RememberMeAuthenticationToken)) {
+                rotate.onAuthentication(authentication, request, response);
+            }
+        };
+    }
+
+    /**
+     * Di chi è il dispositivo ricordato di una richiesta, letto e non usato, per {@link UploadGate}: il servizio è il
+     * nostro, e un altro - in una prova - non riconosce nessuno.
+     */
+    static java.util.function.Function<jakarta.servlet.http.HttpServletRequest, java.util.Optional<String>> rememberedBy(
+            PersistentTokenBasedRememberMeServices services) {
+        if (services instanceof GracefulRememberMeServices ours) {
+            return ours::rememberedUsername;
+        }
+        return request -> java.util.Optional.empty();
     }
 
     /**
@@ -385,8 +434,9 @@ public class SecurityConfig {
             boolean secure, UserDetailsService users, PersistentTokenRepository tokens) {
         // Patient with the token it has just rotated: several requests after an expired session
         // used to look like a stolen cookie (S-057). See GracefulRememberMeServices.
-        PersistentTokenBasedRememberMeServices services =
-                new GracefulRememberMeServices(key, users, tokens);
+        GracefulRememberMeServices services = new GracefulRememberMeServices(key, users, tokens);
+        // Not on the files of static/: a cookie there was a database lookup for a stylesheet (14/11).
+        services.notOn(matching(staticFiles()));
         services.setParameter("remember-me");
         services.setCookieName(GracefulRememberMeServices.COOKIE);
         services.setTokenValiditySeconds((int) Duration.ofDays(days).toSeconds());
@@ -563,7 +613,8 @@ public class SecurityConfig {
 
     /**
      * BCrypt at strength 12 (spec §7.2): costly enough to make cracking a stolen dump
-     * uneconomical, fast enough (~200–300 ms) not to hurt login.
+     * uneconomical, fast enough (~200–300 ms) not to hurt login - one at a time since 14/11
+     * ({@link app.myono.security.BoundedPasswordEncoder}: one slot, two seconds of wait, one in line per network).
      *
      * <p>Wrapped in a {@link DelegatingPasswordEncoder} so hashes carry a {@code {bcrypt}} prefix.
      * That prefix is what makes a future migration to another algorithm painless: both formats can
@@ -574,7 +625,23 @@ public class SecurityConfig {
      * September 2026, B-9).
      */
     @Bean
-    PasswordEncoder passwordEncoder() {
-        return new DelegatingPasswordEncoder("bcrypt", Map.of("bcrypt", new BCryptPasswordEncoder(12)));
+    PasswordEncoder passwordEncoder(app.myono.util.ClientIpResolver clientIp, app.myono.util.RateLimiter limiter) {
+        return new app.myono.security.BoundedPasswordEncoder(
+                new DelegatingPasswordEncoder("bcrypt", Map.of("bcrypt", new BCryptPasswordEncoder(12))),
+                () -> networkAsking(clientIp), limiter);
+    }
+
+    /**
+     * The network of the request this thread is answering ({@code ClientIpResolver.networkOf}), or null outside a
+     * request. Read from the request context, which Spring Boot's {@code RequestContextFilter} sets before the security
+     * chain: the encoder is called from the sign-in filter, from the controllers and from the services, and none of
+     * them should have to pass the address down for it.
+     */
+    static String networkAsking(app.myono.util.ClientIpResolver clientIp) {
+        if (org.springframework.web.context.request.RequestContextHolder.getRequestAttributes()
+                instanceof org.springframework.web.context.request.ServletRequestAttributes attributes) {
+            return app.myono.util.ClientIpResolver.networkOf(clientIp.resolve(attributes.getRequest()));
+        }
+        return null;
     }
 }

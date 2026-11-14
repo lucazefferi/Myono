@@ -325,7 +325,7 @@ public class OnboardingController {
      * <p><b>One line, one thing</b>, and the split is the line break - mechanical, visible while typing,
      * never a surprise. Until 03/10 each line became a note as typed; since Luca's rule that day (<i>«le
      * abitudini derivate da AI non devono poter essere aggiunte dallo user, ma può solo toglierle»</i>) no
-     * note is written by hand anywhere, and each line goes to {@link SelfReportNotes#readEveryLine} - however
+     * note is written by hand anywhere, and the lines go to {@link SelfReportNotes#readEveryLine}, all in one job - each however
      * short: «Celiaco» is a fact for life, and the chat's floor of twenty characters is not for a line typed
      * on purpose (analisi del 03/10) - like the check-up's
      * text: the reader keeps what will still be true in a month as a note of the athlete's, on another
@@ -341,6 +341,7 @@ public class OnboardingController {
         String refusal = null;
         int kept = 0;
         List<String> back = new java.util.ArrayList<>();
+        List<String> read = new java.util.ArrayList<>();
 
         // Tagliate dove la pagina smette di lasciar scrivere: una richiesta scritta a mano non fa
         // spezzare in righe un testo di qualunque lunghezza.
@@ -357,8 +358,13 @@ public class OnboardingController {
             // Letta, non salvata com'e' (03/10): il lettore tiene solo quello che restera' vero fra un
             // mese - la spalla, i turni, la celiachia - e lo scrive come nota dell'atleta; la riga
             // che parla di oggi non diventa niente. Su un altro thread, nella corsia delle note.
-            selfReports.readEveryLine(userId, line.strip(), "onboarding");
+            read.add(line.strip());
             kept++;
+        }
+        // Tutte le righe in un lavoro solo: la coda tiene al più tre lavori dello stesso tipo per atleta, e una riga per
+        // lavoro perdeva dalla quarta in poi (14/11).
+        if (!read.isEmpty()) {
+            selfReports.readEveryLine(userId, read, "onboarding");
         }
 
         if (!back.isEmpty()) {

@@ -64,7 +64,7 @@ class TheSignInReadsLikeTheMockTest {
     @Test
     @DisplayName("un avviso solo, anche con due parametri; la lingua in uso è detta e non si preme, una volta")
     void oneNoticeAndTheLanguage() {
-        String page = new AuthPages().login(Map.of(), "error", "", "expired", "");
+        String page = new AuthPages().login(Map.of(), "expired", "", "deleted", "");
         String main = LayoutPages.main(page);
         assertThat(main.split("class=\"alert ", -1).length - 1).isEqualTo(1);
         assertThat(main).contains("<span aria-current=\"true\">Italiano</span>")

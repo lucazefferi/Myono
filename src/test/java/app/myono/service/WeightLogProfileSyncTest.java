@@ -107,7 +107,8 @@ class WeightLogProfileSyncTest {
                 mock(PersistentTokenRepository.class),
                 mock(DashboardService.class),
                 weights,
-                mock(AthleteClock.class));
+                mock(AthleteClock.class),
+                mock(org.springframework.transaction.PlatformTransactionManager.class));
     }
 
     private static ProfileForm profile(BigDecimal weightKg) {

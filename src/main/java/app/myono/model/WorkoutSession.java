@@ -293,6 +293,21 @@ public class WorkoutSession {
         return meters;
     }
 
+    /**
+     * Quante righe porta la seduta oltre la sua: gli esercizi e le serie, o i blocchi e le ripetute. Quello che «Esegui»
+     * copia dalla scheda, contato prima di salvarlo dal tetto di {@code WorkoutStarts} (14/11).
+     */
+    public int rowsCopied() {
+        int rows = exercises.size() + blocks.size();
+        for (WorkoutExerciseLog exercise : exercises) {
+            rows += exercise.getSets().size();
+        }
+        for (WorkoutBlockLog block : blocks) {
+            rows += block.getReps().size();
+        }
+        return rows;
+    }
+
     /** Se e' una seduta a blocchi: lo sport non e' la palestra. */
     public boolean usesBlocks() {
         return sport.usesBlocks();

@@ -10,8 +10,6 @@ import jakarta.servlet.http.HttpServletResponse;
 
 import org.springframework.security.web.session.InvalidSessionStrategy;
 import org.springframework.security.web.util.matcher.RequestMatcher;
-import org.springframework.web.servlet.FlashMap;
-import org.springframework.web.servlet.FlashMapManager;
 
 import app.myono.dto.TextLimits;
 import app.myono.model.Accent;
@@ -19,12 +17,13 @@ import app.myono.security.SessionTerminator;
 
 /**
  * What a visit whose session is gone gets: the cookie of a session the server no longer has (a release,
- * thirty minutes), and a form whose CSRF token belonged to it (taglio 10, D1, 27/09).
+ * thirty minutes), and a form whose CSRF token is missing or does not match (taglio 10, D1, 27/09; the token in a
+ * cookie since 14/11, {@code FormTokens}).
  *
  * <p><b>Two doors, one rule.</b> Spring sends a refused CSRF token by two roads, and they are not the ones
- * they look like: a token that was never in the session ({@code MissingCsrfTokenException} - the session
- * went, or there was none) goes to the <em>invalid session strategy</em>, and only a token that does not
- * match a live session goes to the access-denied handler. The plan of taglio 10 corrected the second and
+ * they look like: a request with no token cookie at all ({@code MissingCsrfTokenException} - the browser was closed,
+ * the cookies cleared, or there was none) goes to the <em>invalid session strategy</em>, and only a token that does
+ * not match the cookie goes to the access-denied handler. The plan of taglio 10 corrected the second and
  * would have changed nothing: the case that happens is the first (critica del server, E1). So this object is
  * both: the invalid session strategy, and the anonymous branch of {@code SecurityConfig.staleFormOr403}.
  *
@@ -32,14 +31,17 @@ import app.myono.security.SessionTerminator;
  *   <li><b>A form sent by another site</b> ({@code Sec-Fetch-Site: cross-site}, or an {@code Origin} that is not
  *       ours) is a 403 where it stands, with no session and no cookie (S-238, giro 10, 03/10). The athlete's
  *       {@code SameSite=Lax} cookie does not travel with it, and the {@code Set-Cookie: JSESSIONID} of the answer
- *       replaced hers: a page that posted a form to Myono signed out anybody without «Mantieni l'accesso».
- *   <li><b>{@code POST /register}</b> goes back to {@code /register?scaduta}, with what was typed: the name,
- *       the address, the date and the colour. Before, it went to the <em>sign-in</em> page with «La sessione è
- *       scaduta. Inserisci di nuovo le credenziali.» - somebody with no account and no credentials, and with
- *       everything they had written lost. Never the passwords, never the consents: a tick given back after a
- *       security refusal is not a tick of this submission. And only when the request says it comes from here
- *       ({@code Sec-Fetch-Site: same-origin}, or the {@code Origin} of {@code app.public-base-url}): another site
- *       can post the form from somebody's browser, and would fill it with its own address (E4).
+ *       replaced hers: a page that posted a form to Myono signed out anybody without «Mantieni l'accesso». The new
+ *       CSRF cookie would have done the same to her open pages, and {@code FormTokens} does not write it.
+ *   <li><b>{@code POST /register}</b> is drawn again from the request itself, with what was typed: the name, the
+ *       address, the date and the colour, and the sentence {@code register.expired} - a forward to
+ *       {@link #SIGN_UP_AGAIN}, no redirect and no session. Before taglio 10 it went to the <em>sign-in</em> page with
+ *       «La sessione è scaduta. Inserisci di nuovo le credenziali.» - somebody with no account and no credentials, and
+ *       with everything they had written lost; until 14/11 the fields travelled in a flash, in a session opened for
+ *       it, and a loop of such requests from one address filled the memory. Never the passwords, never the consents:
+ *       a tick given back after a security refusal is not a tick of this submission. And only when the request says
+ *       it comes from here ({@code Sec-Fetch-Site: same-origin}, or the {@code Origin} of {@code app.public-base-url}):
+ *       another site can post the form from somebody's browser, and would fill it with its own address (E4).
  *   <li><b>A {@code GET} of a public page</b> - the vetrina, registration, the notice, the terms, the assets -
  *       comes back to itself, with the dead cookie cleared and no session opened: an invitation to
  *       {@code /register} opened on a phone that still had the cookie of an earlier visit landed on the sign-in
@@ -50,47 +52,44 @@ import app.myono.security.SessionTerminator;
  *       {@code HX-Redirect}, because a redirect the XHR followed would put the sign-in page inside its target.
  * </ul>
  *
- * <p><b>A session is opened by one answer only</b>: the stale sign-up from here, whose flash lives in it. Every
- * other answer clears a dead cookie, if one came, and opens nothing (S-238): the page it sends to opens its own
- * session when it draws a form, and only there, counted ({@code FormTokens}, {@code LoginThrottleFilter}). Before,
- * every refused {@code POST} without a cookie and every invented cookie on a protected page held a session for
- * half an hour.
- *
- * <p>The flash goes through {@link BoundedFlashMaps} - the DispatcherServlet's, at most five per session
- * (S-201) - and names its page: without a target the first request of the session to reach the
- * DispatcherServlet would take it, another tab or an asset (E3). Every value is cut to its field's limit
- * (S-087): a request written by hand does not fill the session.
+ * <p><b>No answer opens a session</b> (14/11): each clears a dead cookie, if one came, and that is all it keeps. Before
+ * S-238 every refused {@code POST} without a cookie and every invented cookie on a protected page held a session for
+ * half an hour, and until 14/11 the stale sign-up still did, for its flash. Every value given back is cut to its
+ * field's limit (S-087): a request written by hand does not become a page of any size.
  *
  * <p>Not the <em>expired</em> session of {@code SecurityConfig.expiredSession}: that is a session the server
  * still has and has closed (the limit of three, a password changed elsewhere), and it has its own door.
  */
 public final class StaleVisit implements InvalidSessionStrategy {
 
-    /** The page that comes back to itself after a refused token. */
+    /** The form that is drawn again after a refused token. */
     static final String SIGN_UP = "/register";
+
+    /**
+     * Where a refused sign-up is forwarded, to be drawn again from the request ({@code AuthController.signUpAgain}): a
+     * path of its own, because the forward keeps the method, and {@code POST /register} would register.
+     */
+    public static final String SIGN_UP_AGAIN = "/register/expired";
 
     /** Where a form from another site is refused: the 403 page, which a signed-in athlete reads as hers. */
     static final String REFUSED = "/error/403";
 
-    /** The flash attribute {@code AuthController.registerPage} reads the typed fields from. */
+    /** The request attribute {@code AuthController.signUpAgain} reads the typed fields from. */
     public static final String KEPT = "staleSignUp";
 
     /** A date as the form sends it, {@code 1990-01-01}. */
     private static final int A_DATE = 10;
 
-    private final FlashMapManager flashMaps;
     private final RequestMatcher publicPages;
     /** The origins of {@code app.public-base-url}, lower case: the new address and, while old apps open it, the old. */
     private final java.util.Set<String> publicOrigins;
 
     /**
-     * @param flashMaps     the DispatcherServlet's flash maps ({@link BoundedFlashMaps})
      * @param publicPages   the pages anybody may open, the list {@code SecurityConfig} opens
      * @param publicBaseUrl {@code app.public-base-url}, one address or several separated by commas: a same-site form
      *                      carries the origin of one of them; empty is none
      */
-    public StaleVisit(FlashMapManager flashMaps, RequestMatcher publicPages, String publicBaseUrl) {
-        this.flashMaps = flashMaps;
+    public StaleVisit(RequestMatcher publicPages, String publicBaseUrl) {
         this.publicPages = publicPages;
         this.publicOrigins = originsOf(publicBaseUrl);
     }
@@ -108,6 +107,15 @@ public final class StaleVisit implements InvalidSessionStrategy {
         String method = request.getMethod();
         boolean reading = "GET".equals(method) || "HEAD".equals(method);
 
+        if (signedIn()) {
+            // A signed-in athlete whose form has no token cookie (14/11): with the token in the session this door saw
+            // only strangers, and since it lives in a cookie a live session can arrive here too. Who is refused decides
+            // first, as in SecurityConfig.staleFormOr403: the ordinary 403, not «la sessione è scaduta» to somebody
+            // whose session is there.
+            response.setStatus(HttpServletResponse.SC_FORBIDDEN);
+            request.getRequestDispatcher(REFUSED).forward(request, response);
+            return;
+        }
         if (!reading && fromElsewhere(request)) {
             // A form another site sent from somebody's browser (S-238, giro 10): the athlete's SameSite=Lax cookie
             // did not come with it, so whatever this answer wrote under that name - a new session, a cleared cookie -
@@ -119,30 +127,22 @@ public final class StaleVisit implements InvalidSessionStrategy {
             request.getRequestDispatcher(REFUSED).forward(request, response);
             return;
         }
+        // The dead cookie is cleared rather than replaced by a session (verifica del server del taglio 10, F2, and
+        // S-238 for the rest): a session opened for each answer meant that a thousand requests with a thousand
+        // invented cookies - or with none, on a POST - kept a thousand sessions in memory for half an hour. The request
+        // that follows comes without the cookie, so there is no loop.
+        forgetADeadCookie(request, response);
         if ("POST".equals(method) && SIGN_UP.equals(path)) {
-            // The one answer that opens a session: the flash of what was typed lives in it, and the form we send
-            // back to carries a fresh token and a cookie the server knows, so the round trip is not repeated. Only
-            // when there is something to keep: a request that does not say it comes from here gets the empty form,
-            // and the session the form opens when it is drawn, counted under S-202. The session is opened by saving the
-            // flash (SessionFlashMapManager takes its lock on request.getSession()); until 13/11 a getSession(true)
-            // here said it twice, and SpotBugs read it as a call whose answer is thrown away.
+            // The form drawn again from this very request (14/11): the page carries the token of the cookie this
+            // answer has - the one that came, or the one the CSRF filter has just written - so the second press of
+            // «Crea account» passes. What was typed goes in a request attribute, only when the request says it comes
+            // from here: one that does not say it gets the empty form with the same sentence.
             if (fromHere(request)) {
-                FlashMap kept = new FlashMap();
-                kept.put(KEPT, typedFields(request));
-                kept.setTargetRequestPath(context + SIGN_UP);
-                flashMaps.saveOutputFlashMap(kept, request, response);
-            } else {
-                forgetADeadCookie(request, response);
+                request.setAttribute(KEPT, typedFields(request));
             }
-            app.myono.security.Redirects.TO_THIS_SITE.sendRedirect(request, response, SIGN_UP + "?scaduta");
+            request.getRequestDispatcher(SIGN_UP_AGAIN).forward(request, response);
             return;
         }
-        // Everywhere else the dead cookie is cleared rather than replaced by a session (verifica del server del
-        // taglio 10, F2, and S-238 for the rest): a session opened for each answer meant that a thousand requests
-        // with a thousand invented cookies - or with none, on a POST - kept a thousand sessions in memory for half
-        // an hour, on pages S-202 does not count. The request that follows comes without the cookie, so there is
-        // no loop; the sign-in form opens the session for its token when it is drawn, under S-202.
-        forgetADeadCookie(request, response);
         if (reading && publicPages.matches(request) && !"/login".equals(path) && onThisSite(path)) {
             String query = request.getQueryString();
             // The path is this site's (onThisSite, above): the strategy only adds the application's in front.
@@ -156,6 +156,14 @@ public final class StaleVisit implements InvalidSessionStrategy {
             return;
         }
         app.myono.security.Redirects.TO_THIS_SITE.sendRedirect(request, response, "/login?expired");
+    }
+
+    /** Whether somebody is signed in on this request: the question both doors ask first. */
+    static boolean signedIn() {
+        org.springframework.security.core.Authentication who =
+                org.springframework.security.core.context.SecurityContextHolder.getContext().getAuthentication();
+        return who != null && who.isAuthenticated()
+                && !(who instanceof org.springframework.security.authentication.AnonymousAuthenticationToken);
     }
 
     /**
@@ -185,7 +193,8 @@ public final class StaleVisit implements InvalidSessionStrategy {
      * {@code same-site} ({@code none} is the person's own gesture, never a page), or - from a browser that does not
      * send it - an {@code Origin} that is none of {@code app.public-base-url}. A request that says neither (a script, a
      * test) is not called foreign: it has no athlete's cookie to replace, and since S-238 no answer to it opens a
-     * session.
+     * session. The same question decides whether a write gets a CSRF cookie ({@code FormTokens}): one rule, so the
+     * refusal and the cookie cannot disagree.
      */
     boolean fromElsewhere(HttpServletRequest request) {
         String site = request.getHeader("Sec-Fetch-Site");

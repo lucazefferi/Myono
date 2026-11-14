@@ -274,11 +274,14 @@ public class WorkoutSessionService {
         if (alreadyOpen.isPresent()) {
             return WorkoutStart.blockedBy(alreadyOpen.get());
         }
-        // No ceiling on how many are stored. There was one, five hundred with the oldest deleted to
-        // make room, written against a loop pressing "Esegui" - which the rule above already stops,
-        // one open workout at a time - and past two years of training it deleted real history and
-        // the gym records computed from it (scan S-039). A workout is the athlete's history, and it
-        // stays as long as the account does.
+        // No ceiling on how many are stored: there was one, five hundred with the oldest deleted to make room, and past
+        // two years of training it deleted real history and the gym records computed from it (scan S-039). A workout is
+        // the athlete's history, and it stays as long as the account does.
+        //
+        // Ma un tetto su quante se ne avviano si' (14/11): la regola qui sopra NON ferma un giro Esegui-Termina, perche'
+        // «Termina» libera il posto, e ogni giro copia fino a mille righe da una scheda a blocchi. Lo conta dal database
+        // WorkoutStarts, dopo il controllo «una alla volta» e con la seduta gia' costruita (saved): un doppio tocco
+        // fermato qui sopra non conta, e le righe sono quelle vere.
         return plans.findByIdAndUserId(planId, userId).map(plan -> {
             // Una scheda a blocchi ha il tracker suo dal 09/10 (V154): i blocchi copiati, una riga per ripetuta.
             if (plan.getSport().usesBlocks()) {
@@ -288,8 +291,7 @@ public class WorkoutSessionService {
                 WorkoutSession session = new WorkoutSession(ids.newId(), userId, plan.getId(), plan.getName(),
                         plan.getSport());
                 session.copyBlocksFrom(plan, ids::newId);
-                sessions.save(session);
-                return WorkoutStart.started(session.getId());
+                return saved(userId, session);
             }
             // Una scheda vuota non si esegue: «Esegui» e' spento, ma il bottone e' del browser
             // (26/09). Una seduta senza esercizi diventava l'allenamento aperto.
@@ -302,9 +304,29 @@ public class WorkoutSessionService {
                 session.startLighter();
             }
             copyInto(session, plan);
-            sessions.save(session);
-            return WorkoutStart.started(session.getId());
+            return saved(userId, session);
         }).orElseGet(WorkoutStart::noSuchPlan);
+    }
+
+    /** La seduta costruita, salvata se il tetto del giorno e il disco la lasciano partire ({@link WorkoutStarts}). */
+    private WorkoutStart saved(UUID userId, WorkoutSession session) {
+        String refused = starts == null ? null : starts.refusal(userId, session.rowsCopied());
+        if (refused != null) {
+            return WorkoutStart.refused(refused);
+        }
+        sessions.save(session);
+        return WorkoutStart.started(session.getId());
+    }
+
+    /**
+     * Il tetto delle sedute avviate (14/11). Con un setter e non nel costruttore: le prove che costruiscono il servizio a
+     * mano sono decine, e quelle che non lo passano avviano senza tetto; Spring lo passa sempre (e' obbligatorio).
+     */
+    private WorkoutStarts starts;
+
+    @org.springframework.beans.factory.annotation.Autowired
+    public void setStarts(WorkoutStarts starts) {
+        this.starts = starts;
     }
 
     private void copyInto(WorkoutSession session, TrainingPlan plan) {
@@ -353,9 +375,13 @@ public class WorkoutSessionService {
         }
         String named = clean(name, TextLimits.PLAN_NAME);
         WorkoutSession session = new WorkoutSession(ids.newId(), userId, null, named == null ? FREE_GYM : named);
-        sessions.save(session);
-        log.info("Free gym workout {} started for user {}", session.getId(), userId);
-        return WorkoutStart.started(session.getId());
+        // Dal tetto delle sedute del giorno e dal disco, come «Esegui» (14/11, unendo le reti di sicurezza): «Termina»
+        // libera il posto, e un giro Palestra libera-Termina scriveva sedute senza fine.
+        WorkoutStart start = saved(userId, session);
+        if (start.started()) {
+            log.info("Free gym workout {} started for user {}", session.getId(), userId);
+        }
+        return start;
     }
 
     /** Il nome di una «Palestra libera» quando il controller non ne dà uno: le prove che costruiscono il controller a mano. */

@@ -1,0 +1,17 @@
+<!DOCTYPE html>
+<!--/* La pagina del server occupato (14/11), una per due strade: il posto della password (BoundedPasswordEncoder: la
+       registrazione, il cambio della password, le cancellazioni) e il caricamento che il server non prende adesso
+       (UploadGate: lo spool ha gia' tutto quello che regge, o lo stesso atleta ha un altro caricamento in corso). Il disegno
+       e il perche' sono in fragments/error-page; il numero no, come il 500. La risposta porta Retry-After. */-->
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout :: page(~{::title}, ~{::main})}"
+      lang="en">
+<head>
+    <title th:text="#{error.503.title}">One moment</title>
+</head>
+<body>
+<main class="app-shell">
+    <th:block th:replace="~{fragments/error-page :: page('', 'error.503', 'clock')}"></th:block>
+</main>
+</body>
+</html>

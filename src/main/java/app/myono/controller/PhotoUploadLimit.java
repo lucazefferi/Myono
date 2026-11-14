@@ -61,6 +61,17 @@ public class PhotoUploadLimit {
     }
 
     /**
+     * Se l'atleta puo' mandare adesso {@code photos} foto, prese tutte insieme dal secchio: la prima foto di una raccolta
+     * del «+» dei grafici le prenota tutte (14/11). Contata una per richiesta, una raccolta da dieci valeva una foto sola
+     * nel tetto; contata una per foto, si fermava a meta' con il secchio vuoto e l'atleta leggeva «persa».
+     *
+     * @return true quando la raccolta puo' partire intera; false quando non c'e' posto per tutte, e nessuna e' presa
+     */
+    public boolean reserves(UUID userId, int photos) {
+        return photos >= 1 && limiter.tryConsumeFor(userId, "photo", perHour, Duration.ofHours(1), photos);
+    }
+
+    /**
      * Whether this request has to be turned away before anything is read.
      *
      * <p>Only when a photograph is actually attached. Several of these endpoints take one optionally
