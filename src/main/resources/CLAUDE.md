@@ -160,7 +160,7 @@ faccia o ombre e' una seconda copia (quella di «Vedi dettagli attivita'» e' st
   due dei riquadri, i passi niente (sopra).
 - **I quattro pixel sono un'ombra, non occupano posto**: non spostano niente, e dove un bottone sta a
   meno di quattro punti da una cosa sotto o a destra il fianco ci cade sopra. «Chiedi una settimana a
-  Hybrx» toccava «Programma una seduta» (27/09; tutte e due andate dalla loro pagina il 09/10); la spunta del tracker
+  Myono» toccava «Programma una seduta» (27/09; tutte e due andate dalla loro pagina il 09/10); la spunta del tracker
   e' alta 52 perche' 52 piu' 4 fanno i 56 delle scatole accanto. Un bottone nuovo in una fila stretta si
   misura nel browser: niente di disegnato nei quattro punti sotto e a destra, e nessun antenato con
   `overflow` che li taglia (27/09: 24 pagine a 360 e 390, nei due temi).
@@ -174,7 +174,7 @@ F5, 31/10): il mattino, «Riorganizza» e in chat ogni proposta di settimana. Er
 bene così», «Applica», «Sì»); resta fuori «Conferma la settimana» di «Sistema la settimana», il sì del rituale (F4). Dal
 01/11 anche l'anteprima sotto gli orari (F5b: era «Va bene così / Tieni il piano com'era»; la pagina se n'è andata il 13/11). E **una proposta che sposta sedute si disegna con le due file e le
 frecce** di `fragments/adapted-week :: rows`, ovunque compaia (F6): in chat dai passi salvati (`AdaptedWeekService.ofSteps`).
-In home le proposte stanno nella carta «Hybrx propone» della sezione «Oggi»; una proposta nuova è una riga lì, non un avviso
+In home le proposte stanno nella carta «Myono propone» della sezione «Oggi»; una proposta nuova è una riga lì, non un avviso
 suo.
 
 **Il raggio di un bottone è quello delle tessere, 16 punti** (Luca, 12/11: *«tutti i bottoni in app devono avere stesso raggio di
@@ -290,7 +290,7 @@ mandare a capo.
   righe dei collegamenti, le sedute fuori settimana. Una riga che apre un pannello nella pagina e non
   un'altra pagina e' un `<label>` per il radio del pannello: le etichette sono maiuscole e spaziate
   per la regola dei moduli, e la riga lo annulla. E una riga che porta altrove non ha la freccia a
-  destra quando il nome non ci starebbe: misurato a 360, «Chiedi una settimana a Hybrx» (la riga tolta il
+  destra quando il nome non ci starebbe: misurato a 360, «Chiedi una settimana a Myono» (la riga tolta il
   09/10) chiedeva 220 punti e ne aveva 186. Le sedute fuori settimana dicono lo stato in coda alla riga piccola, come le
   gare: in una colonna a destra si prendeva il nome («Forza…», 26/09).
 - **Le righe di «Riordina» in una scheda sono allineate dal 26/09** (`.record-tile.plan-row`, nate con la libreria delle
@@ -388,7 +388,7 @@ mandare a capo.
   come una nota - e' il contenuto che l'atleta viene a leggere, e in quella pagina nessun foglio la mostra altrove. Si
   spostano e si saltano dal calendario. **Una seduta con una scheda e' la scheda** (03/11, `.has-card`): la riga intera
   e' un collegamento a `/plans/{id}` con il «›», il margine sul collegamento e non sulla tessera - Luca, sulle schede di
-  Hybrx che si leggevano come testo: *«vere e proprie schede con l'editor, eseguibili»*.
+  Myono che si leggevano come testo: *«vere e proprie schede con l'editor, eseguibili»*.
 - **«Inizia l'attività» è l'ultima casella di ogni seduta da fare** (06/11, Davide), sulla Home e nel calendario: un modulo
   verso `/planned/{id}/inizia`, mai un bottone suo in un'altra carta. Una seduta di un altro giorno passa a oggi e il bottone
   lo chiede prima (`data-confirm-go`); dove si va lo decide `PlannedSessionController.start`, una regola sola.

@@ -1,6 +1,6 @@
 ---
 name: controllo-ui
-description: Come si verifica un cambiamento dell'interfaccia di Hybrx guardandolo davvero - Chromium headless alla larghezza del telefono più piccolo, le tavolozze dove il colore conta, un dito vero via CDP. Da usare ogni volta che si tocca un template, il CSS o il JavaScript, prima di dire che è fatto.
+description: Come si verifica un cambiamento dell'interfaccia di Myono guardandolo davvero - Chromium headless alla larghezza del telefono più piccolo, le tavolozze dove il colore conta, un dito vero via CDP. Da usare ogni volta che si tocca un template, il CSS o il JavaScript, prima di dire che è fatto.
 ---
 
 # Controllare un'interfaccia

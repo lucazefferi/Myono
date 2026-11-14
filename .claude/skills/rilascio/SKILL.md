@@ -80,7 +80,7 @@ description: Portare un cambiamento di Myono dal codice alla produzione - suite 
    (`OPERAZIONI.md`, S-002): la CI è già passata nella PR. Railway costruisce il `Dockerfile`, avvia, aspetta che
    `/actuator/health/readiness` risponda (fino a 300 secondi; `/healthz` fino al 12/11) e gli passa il traffico; il
    vecchio chiude le richieste in corso in 40 secondi. Si controlla, in sola lettura, che l'ultimo deploy del servizio
-   `Myono` (progetto `Myono`; `Hybrx` fino al 12/11) sia `SUCCESS`. Anche un merge di soli documenti fa partire un deploy.
+   `Myono` (progetto `Myono`) sia `SUCCESS`. Anche un merge di soli documenti fa partire un deploy.
 7. **Tutte le build: webapp, iOS e Android** (Luca, 02/11: *«Le modifiche che facciamo qua devono andare su tutte le build,
    iOS Android e webapp TASSATIVAMENTE»*). Le app iOS e Android caricano il sito dal server (`server.url` in
    `mobile/scripts/configure.mjs`): il deploy su Railway arriva a tutte e tre, senza una build nuova delle app. Una modifica in

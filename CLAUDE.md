@@ -1,4 +1,4 @@
-# Working on Myono (Hybrx until 09/11: the Java package is `app.myono` since 12/11; the bundle id and the names in `docs/lavoro/REBRANDING.md` §3.2 keep the old one)
+# Working on Myono (renamed on 09/11; the Java package is `app.myono` since 12/11; the bundle id and the names in `docs/lavoro/REBRANDING.md` §3.2 keep the old name)
 
 Java 21 · Spring Boot · Thymeleaf + HTMX · PostgreSQL (TimescaleDB + pgvector) · Flyway.
 No React, no build step for the front end: the stack is the stack.
