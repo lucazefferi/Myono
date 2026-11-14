@@ -4417,6 +4417,38 @@ il lavoro su `main` che tiene la copia del database NVD l'ha chiesto Luca la ser
 Dependency-Check nelle PR parte solo se cambia il pom; la guida è `docs/ci.md` (il promemoria di rileggere quella di
 Fedelix è chiuso: è stata copiata).
 
+## 95. Cloudflare davanti e l'app nuova: un passaggio unico — *deciso (14/11), dopo il lotto B delle reti di sicurezza*
+
+**Chiesto** (Luca, 14/11): *«mi devo mettere con calma e fare Cloudflare e build nativa iOS e Android, quindi poi nuova app su
+TestFlight [...] eliminando la vecchia app, cambiando il bundle ID [...] facciamo tutto su un branch apposito, quando poi anch'io
+ho tutto fatto su Cloudflare, avviso che ci sarà questo downtime e switchiamo»*. Viene dall'analisi del 14/11 sulle reti di
+sicurezza (DECISIONI 2026-11-14 (4)): la parte che solo Cloudflare chiude, e la build 55 che tiene in vita i nomi di prima (§89).
+
+**Prima, con calma, Luca (niente si rompe):**
+1. `myono.it` su Cloudflare (Free, l'account di Fedelix). Posta (MX, TXT) a nuvola grigia, su Aruba; `www` a nuvola arancione
+   verso Railway. Su Aruba i nameserver di Cloudflare (fino a 72 ore). SSL/TLS «Full», non «Full (strict)» (documenti di Railway).
+2. Una Transform Rule che aggiunge `X-Origin-Auth` con un segreto lungo; un widget Turnstile per `myono.it`; la regola di limite
+   del piano Free su `/login` e `/register` (20 richieste in 10 s per IP, come Fedelix); Bot Fight Mode **spento** (bloccherebbe
+   l'app nativa).
+3. L'app nuova: App ID con HealthKit, profilo, app su App Store Connect e Google Play con il bundle id nuovo; i segreti GitHub
+   `MYONO_*` (§89). Il server di oggi riconosce già la build nuova (`MyonoApp/1`, `MyonoHealth`): si pubblica su TestFlight e si
+   invitano i tester prima del passaggio, e per qualche giorno le due app funzionano insieme.
+
+**Il ramo, Claude (spento finché non serve):**
+- il lotto A, copiato da Fedelix: `EdgeFilter` (403 senza `X-Origin-Auth`, tranne le pagine di salute di Railway),
+  `ClientIpResolver` che legge `CF-Connecting-IP` solo con il segreto giusto e mai `X-Forwarded-For`, Turnstile sulla
+  registrazione (Managed, `siteverify`, niente lasciapassare se Cloudflare non risponde) e sul login oltre i limiti;
+- la pulizia della build 55 (§89): via il dominio di prima, il marcatore, il plugin e i due cookie di prima; in `mobile/` il
+  bundle id `app.myono.mobile` e il namespace nuovo; nei workflow i segreti `MYONO_*`; `TheOldNameIsGoneTest` senza
+  `KEPT_FOR_THE_BUILD`.
+
+**Il giorno del passaggio (mezz'ora):** copia del database; avviso ai tester; i segreti su Railway (`X-Origin-Auth`, Turnstile) e
+su GitHub; unione del ramo e deploy `SUCCESS`; via da Railway `www.hybrx.it` e il dominio `*.up.railway.app`; prova dell'app nuova
+e del sito da Cloudflare, con i log aperti. Chi aveva «Mantieni l'accesso» con il cookie di prima rifà l'accesso una volta.
+
+**Se non si fa.** L'IP del client resta forse falsificabile, i file statici costano senza tetto, Cloudflare si aggira dall'indirizzo
+di Railway, e il nome di prima resta in vita per la build 55.
+
 ## 13. Promemoria — tutto quello che resta, in una tabella
 
 **Questa sezione sta in fondo e ci resta.** È la prima cosa da leggere aprendo il file e l'ultima
@@ -4472,6 +4504,7 @@ ragione va in `docs/DECISIONI.md`. Il dettaglio di ogni sessione è nella §6, s
 | **§87** | Una regola fissa per una disciplina in un giorno | «la domenica mai palestra» in «Organizza», per tutte le settimane | il mock, poi Luca | mock prima (08/11) |
 | **§88** | La frase del mattino | le cinquanta frasi di `FRASI-DEL-MATTINO.md`, una al giorno, nella notifica (dopo la §75) o sulla Home; le «estratto» da controllare sulla fonte, la 43 a Davide | Luca: dove e come gira | in lista (09/11) |
 | **§89** | Il bundle id a Myono | app nuova su App Store Connect e Google Play, profilo di firma nuovo, segreti `HYBRX_*` ricreati con il nome nuovo | Luca | per Luca |
+| **§95** | Cloudflare davanti e l'app nuova, in un passaggio unico | DNS e regole su Cloudflare, app nuova su TestFlight, il ramo con il lotto A e la pulizia della build 55 | il lotto B in `main`; i passi di Luca | deciso, dopo il lotto B
 | **§91** | La CI come in Fedelix, il resto | la protezione di `main` su GitHub (GitHub Pro); il ramo `develop` con l'ambiente di test | il conto di GitHub Actions; GitHub Pro | controlli e SpotBugs bloccante fatti (13/11), il resto in lista |
 | ~~**§50**~~ | Niente grassetto fuori dai titoli | fatta: i titoli a 500, tutto il resto a 400 (`NothingIsBoldButTitlesTest`) | — | fatta il 31/10 |
 | **§51** | Alleggerire il codice senza cambiare quello che fa | il CSS diviso e potato, le quattro classi più grandi spezzate, l'archivio delle decisioni | nessuno | deciso il 31/10, in lista |
