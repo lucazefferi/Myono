@@ -70,7 +70,7 @@ public class CoachOperations {
     private static final String GOALS_UPDATE = "GOALS_UPDATE";
     private static final String GYM_PLAN_CREATE = "GYM_PLAN_CREATE";
     /** One concrete change to a single planned session of THE CURRENT WEEK: cancel, move or add. */
-    private static final String WEEK_SESSION_EDIT = "WEEK_SESSION_EDIT";
+    static final String WEEK_SESSION_EDIT = "WEEK_SESSION_EDIT";
     /** Una data che l'atleta ha nominato parlando: una gara, un test, un rientro, un intervento. */
     private static final String EVENT_CREATE = "EVENT_CREATE";
     /** Quello che resta della settimana, riorganizzato tutto insieme (vedi {@link WeekRearranger}). */
@@ -430,6 +430,10 @@ public class CoachOperations {
      * change ({@link TrainingWeek#lastDayTheCoachChanges}). A MOVE stays inside the session's own
      * Monday-to-Sunday week, so a week's count does not shift into the other one.
      *
+     * <p>Dal 14/11 un passo che un test spostato nello stesso giro fa già non entra nella proposta: annullare la seduta di
+     * cui il test prende il posto, o aggiungere quel giorno una seduta della sua disciplina, risponde
+     * {@code already_in_the_proposal}; spostare quella seduta è rifiutato ({@link CoachGestures#testsMovedThisTurn}).
+     *
      * @param action CANCEL (skip a session), MOVE (to another day of its week) or ADD (a new one)
      * @param sessionId the id from getPlannedTraining, for CANCEL and MOVE
      * @param isoDate YYYY-MM-DD from today to the Sunday of next week, for MOVE and ADD
@@ -459,6 +463,11 @@ public class CoachOperations {
                 if (target.isFinal(today)) {
                     return Map.of("status", "rejected", "reason", "session_already_final");
                 }
+                // La seduta che un test spostato in questo stesso giro toglie già (14/11): annullarla è un secondo passo
+                // sulla stessa seduta, che al «Sì» non c'è più - e con «tutti o nessuno» non si applicava nemmeno il test.
+                if (testsMovedThisTurn(userId, conversationId).stream().anyMatch(test -> test.replaces().contains(id))) {
+                    return alreadyInTheProposal(userId, conversationId, "the_test_takes_this_sessions_place");
+                }
                 var payload = new WeekSessionEditPayload("CANCEL", id, null, null, null);
                 return storePending(userId, conversationId, WEEK_SESSION_EDIT, payload,
                         cancelSummary(target, locale));
@@ -483,6 +492,14 @@ public class CoachOperations {
                             "instead", "a session moves only inside its own Monday-to-Sunday week. If they"
                                     + " cannot train on its day, call proposeWeekRearrangement with that"
                                     + " day among the days they cannot train");
+                }
+                // Una seduta di cui un test spostato in questo giro prende il posto non si sposta dopo (14/11): al «Sì» il
+                // test l'ha già tolta, e la mossa fermerebbe tutto il pacchetto. Detto al modello, con la strada.
+                if (testsMovedThisTurn(userId, conversationId).stream().anyMatch(test -> test.replaces().contains(id))) {
+                    return Map.of("status", "rejected", "reason", "the_test_takes_this_sessions_place",
+                            "instead", "the test move already in this proposal takes this session off the calendar. Say"
+                                    + " so; if they want that session on another day, they can ask for it after they"
+                                    + " confirm, with ADD");
                 }
                 // Il giorno ha gia' una seduta: una mossa sola la metterebbe sopra, ed e' il difetto
                 // riportato - le ripetute sopra la palestra del giovedi'. Si rimanda allo strumento
@@ -515,6 +532,12 @@ public class CoachOperations {
                 }
                 if (day == null || day.isBefore(today) || day.isAfter(lastDay)) {
                     return Map.of("status", "rejected", "reason", "day_not_this_week_or_next");
+                }
+                // Una seduta della disciplina di un test nel giorno in cui questo giro lo sposta (14/11): quel giorno la
+                // seduta è il test, e una in più starebbe nascosta dietro alla sua carta (DayPlan#withoutTests).
+                if (testsMovedThisTurn(userId, conversationId).stream()
+                        .anyMatch(test -> test.sport() == type && day.equals(test.to()))) {
+                    return alreadyInTheProposal(userId, conversationId, "the_test_is_that_days_session");
                 }
                 BigDecimal distance = distanceFor(type, km);
                 var payload = new WeekSessionEditPayload("ADD", null, day.toString(), type, distance);
@@ -869,28 +892,49 @@ public class CoachOperations {
      * seduta che annullerebbe è ancora lì.
      */
     private Set<UUID> cancelledThisTurn(UUID userId, UUID conversationId) {
-        if (conversationId == null) {
-            return Set.of();
-        }
-        Optional<CoachPendingActions.Pending> live = pending.current(userId, conversationId, Instant.now());
-        if (live.isEmpty() || !pending.unsaid(userId, conversationId, live.get())) {
-            return Set.of();
-        }
         Set<UUID> ids = new java.util.HashSet<>();
-        for (CoachPendingActions.Part part : CoachPendingActions.partsOf(live.get())) {
-            if (!WEEK_SESSION_EDIT.equals(part.type())) {
-                continue;
-            }
-            try {
-                WeekSessionEditPayload edit = json.readValue(part.payload(), WeekSessionEditPayload.class);
-                if ("CANCEL".equals(edit.op()) && edit.sessionId() != null) {
-                    ids.add(edit.sessionId());
-                }
-            } catch (JacksonException unreadable) {
-                // Una parte che non si legge non annulla niente: il giorno resta occupato.
+        for (CoachPendingActions.Part part : pending.unsaidParts(userId, conversationId)) {
+            WeekSessionEditPayload edit = sessionEditOf(part, json);
+            if (edit != null && "CANCEL".equals(edit.op()) && edit.sessionId() != null) {
+                ids.add(edit.sessionId());
             }
         }
         return ids;
+    }
+
+    /**
+     * La seduta che una parte di una proposta annulla, sposta o aggiunge, o null se la parte è un'altra cosa. Una parte che
+     * non si legge non cambia niente: il giorno resta occupato, e nessun'altra proposta la considera.
+     */
+    static WeekSessionEditPayload sessionEditOf(CoachPendingActions.Part part, ObjectMapper json) {
+        if (part == null || !WEEK_SESSION_EDIT.equals(part.type())) {
+            return null;
+        }
+        try {
+            return json.readValue(part.payload(), WeekSessionEditPayload.class);
+        } catch (JacksonException unreadable) {
+            return null;
+        }
+    }
+
+    /** I test che una proposta di questo stesso giro sposta ({@link CoachGestures#testsMovedThisTurn}); nessuno senza i gesti. */
+    private List<CoachGestures.TestMoved> testsMovedThisTurn(UUID userId, UUID conversationId) {
+        CoachGestures available = gestures == null ? null : gestures.getIfAvailable();
+        return available == null ? List.of() : available.testsMovedThisTurn(userId, conversationId);
+    }
+
+    /**
+     * La risposta a una proposta che un'altra dello stesso giro fa già (14/11): non entra nel pacchetto, e il modello legge
+     * il riepilogo che l'atleta vedrà. Non è un rifiuto - quello che il modello voleva succede - e non è una proposta in
+     * più: Luca aveva davanti «spostare il test» (che toglie la seduta), «annullare la seduta» e «aggiungere una corsa», e
+     * il «Sì» non applicava niente.
+     */
+    private Map<String, Object> alreadyInTheProposal(UUID userId, UUID conversationId, String why) {
+        String summary = pending.current(userId, conversationId, Instant.now())
+                .map(CoachPendingActions.Pending::summary).orElse("");
+        return Map.of("status", "already_in_the_proposal", "reason", why, "summary", summary,
+                "instruction", "Nothing to add: moving the test, already in this proposal, does this. The test is that"
+                        + " day's session of its discipline. Do not propose it again or in another way.");
     }
 
     /**

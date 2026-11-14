@@ -3202,6 +3202,11 @@ informativo senza vendor lock-in.
 > va con lui e le sedute da fare della stessa disciplina del giorno nuovo si tolgono, mai una gara (dal foglio, dal trascinamento e
 > dalla data cambiata in chat, che lo dice prima del «sì»; non ancora da «Riorganizza»). **Sotto ogni «sì» della chat che cambia il calendario** ci sono «La settimana» e «Riorganizza la
 > settimana» (`docs/DECISIONI.md`, 2026-11-13 (23)).
+> **[v4.562] (2026-11-14)** **In chat, un test spostato al posto di una seduta è un passo solo**: fino al 14/11 il coach poteva
+> chiedere «Confermi?» su tre passi - spostare il test, annullare la seduta di cui prendeva il posto, aggiungere una corsa - e
+> il «Sì» non applicava niente, perché il primo toglieva la seduta che il secondo cercava. Ora la proposta mostra solo lo
+> spostamento del test, che dice la seduta che si toglie, e il «Sì» lo applica; le altre modifiche chieste insieme restano nel
+> pacchetto (`docs/DECISIONI.md`, 2026-11-14 (11)).
 > **[v4.81] (2026-10-03)** **Il tema chiaro non c'è più neanche nel codice**: nessuna tavolozza lo accendeva dal 29/09, e le sue
 > regole di stile, i suoi rami nelle pagine e il parametro `theme` che `/appearance` accettava e ignorava sono tolti. Dove questa
 > specifica dice ancora «anche nel tema chiaro» o «si leggono nel tema chiaro» (le cifre del cibo, la carta con la foto, l'icona

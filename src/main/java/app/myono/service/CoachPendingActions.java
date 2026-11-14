@@ -6,6 +6,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 import java.util.Set;
+import java.util.function.Predicate;
 import java.util.UUID;
 
 import org.springframework.data.domain.PageRequest;
@@ -145,13 +146,28 @@ public class CoachPendingActions {
     @Transactional
     public Proposed propose(UUID userId, UUID conversationId, String type, String payload,
             String summary, Instant now) {
+        return propose(userId, conversationId, type, payload, summary, now, part -> false);
+    }
+
+    /**
+     * La stessa, per una proposta che ne rende superflue altre dello stesso giro (14/11): le parti non ancora dette che
+     * {@code superseded} riconosce escono dal pacchetto mentre lei entra. Luca aveva davanti tre passi - spostare il test
+     * dei 5 km sul giorno della soglia («il test prende il posto della seduta, che si toglie dal calendario»), annullare la
+     * soglia, aggiungere una corsa da 5 km - e al «Sì» <i>«Non ho applicato niente»</i>: il primo toglieva la seduta che il
+     * secondo cercava. Il pacchetto dice solo i passi veri, così «tutti o nessuno» resta la garanzia contro una proposta
+     * scaduta e non inciampa in una proposta scritta due volte. Chi sa quali parti sono superflue è chi propone: qui si
+     * tolgono soltanto. Una proposta già detta non si tocca: l'atleta l'ha letta così.
+     */
+    @Transactional
+    public Proposed propose(UUID userId, UUID conversationId, String type, String payload,
+            String summary, Instant now, Predicate<Part> superseded) {
         ChatConversation conversation = conversations.lockByIdAndUserId(conversationId, userId)
                 .orElseThrow(() -> new IllegalStateException(
                         "Coach action executed outside its athlete conversation"));
         if (conversation.hasActivePendingAction(now, LIFETIME)) {
             Pending live = Pending.of(conversation);
             if (unsaid(userId, conversationId, live) && !ALONE.contains(live.type()) && !ALONE.contains(type)) {
-                return together(conversation, live, new Part(type, payload, summary));
+                return together(conversation, live, new Part(type, payload, summary), superseded);
             }
             if (!passedOver(userId, conversationId, live)) {
                 return new Proposed(false, live);
@@ -164,26 +180,51 @@ public class CoachPendingActions {
 
     /**
      * La proposta nuova aggiunta a quella non ancora detta: un pacchetto, con i riepiloghi numerati e il momento della
-     * prima. La stessa proposta chiamata due volte resta una; oltre {@link #MOST_TOGETHER} la nuova aspetta.
+     * prima. La stessa proposta chiamata due volte resta una; oltre {@link #MOST_TOGETHER} la nuova aspetta. Le parti che
+     * la nuova rende superflue ({@code superseded}) escono prima che lei entri, e se resta sola è una proposta sola, senza
+     * numeri.
      */
-    private Proposed together(ChatConversation conversation, Pending live, Part added) {
-        List<Part> parts = new ArrayList<>(partsOf(live));
+    private Proposed together(ChatConversation conversation, Pending live, Part added, Predicate<Part> superseded) {
+        List<Part> before = partsOf(live);
+        List<Part> parts = new ArrayList<>(before.stream().filter(superseded.negate()).toList());
         boolean again = parts.stream().anyMatch(part -> part.type().equals(added.type())
                 && part.payload().equals(added.payload()));
-        if (again) {
+        if (again && parts.size() == before.size()) {
             return new Proposed(true, live);
         }
-        if (parts.size() >= MOST_TOGETHER) {
+        if (!again && parts.size() >= MOST_TOGETHER) {
             return new Proposed(false, live);
         }
-        parts.add(added);
+        if (!again) {
+            parts.add(added);
+        }
+        conversation.clearPendingAction();
+        if (parts.size() == 1) {
+            Part only = parts.get(0);
+            conversation.proposeAction(only.type(), only.payload(), only.summary(), live.createdAt());
+            return new Proposed(true, Pending.of(conversation));
+        }
         StringBuilder summary = new StringBuilder();
         for (int i = 0; i < parts.size(); i++) {
             summary.append(i == 0 ? "" : "\n").append(i + 1).append(". ").append(parts.get(i).summary());
         }
-        conversation.clearPendingAction();
         conversation.proposeAction(TOGETHER, JSON.writeValueAsString(parts), summary.toString(), live.createdAt());
         return new Proposed(true, Pending.of(conversation));
+    }
+
+    /**
+     * Le parti della proposta di questo stesso giro del modello: quella in attesa non ancora detta, da sola o in un
+     * pacchetto. Una proposta di un giro prima non conta: l'atleta non l'ha confermata, e niente di quello che farebbe è
+     * successo. Serve a chi propone per vedere cosa lo stesso giro ha già chiesto - una seduta annullata che libera un
+     * giorno (09/11), un test spostato che toglie già una seduta (14/11).
+     */
+    @Transactional(readOnly = true)
+    public List<Part> unsaidParts(UUID userId, UUID conversationId) {
+        if (conversationId == null) {
+            return List.of();
+        }
+        Optional<Pending> live = current(userId, conversationId, Instant.now());
+        return live.isEmpty() || !unsaid(userId, conversationId, live.get()) ? List.of() : partsOf(live.get());
     }
 
     /** Le proposte di un pacchetto, nell'ordine in cui sono nate; una proposta sola è un pacchetto di una. */

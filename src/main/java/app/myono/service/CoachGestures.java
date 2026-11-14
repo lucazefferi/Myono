@@ -120,6 +120,9 @@ public class CoachGestures {
      * togliere una data gara o evento tramite chat idem metterle, sempre chiedendo conferma a utente»</i>): il riepilogo
      * dice che il risultato di una gara se ne va con lei, come nella pagina (V115).
      *
+     * <p>Un test spostato sul giorno di una seduta della sua disciplina lo dice nel riepilogo (13/11), e dal 14/11 fa uscire
+     * dalla proposta dello stesso giro i passi che rende superflui ({@link #madeNeedless}).
+     *
      * @param eventId l'id della data; uno sbagliato fa tornare quelle dei prossimi mesi con il loro id
      * @param isoDate il giorno nuovo, YYYY-MM-DD, o null per tenerlo
      * @param title   il nome nuovo, o null per tenerlo
@@ -176,17 +179,97 @@ public class CoachGestures {
         }
         // Un test spostato sul giorno di una seduta della sua disciplina ne prende il posto, e la seduta si toglie (13/11): lo
         // dice la domanda, prima del «sì».
-        if (event.kind() == app.myono.model.EventKind.TEST) {
-            int replaced = events.wouldReplace(userId, event.sport(), event.eventOn(), day).size();
+        java.util.function.Predicate<CoachPendingActions.Part> superseded = part -> false;
+        if (event.kind() == app.myono.model.EventKind.TEST && !day.equals(event.eventOn())) {
+            UUID conversationId = CoachOperations.conversationIdFrom(context);
+            Set<UUID> replaces = ids(events.wouldReplace(userId, event.sport(), event.eventOn(), day));
+            // Tranne quelle che questo stesso giro ha già chiesto di spostare su un altro giorno: al «sì» non sono più lì
+            // (le parti si applicano nell'ordine in cui sono nate), e la domanda non dice una seduta tolta che resta.
+            long replaced = replaces.size() - pending.unsaidParts(userId, conversationId).stream()
+                    .map(part -> CoachOperations.sessionEditOf(part, json))
+                    .filter(edit -> edit != null && "MOVE".equals(edit.op()) && replaces.contains(edit.sessionId())
+                            && edit.day() != null && !day.equals(edit.day()))
+                    .map(CoachOperations.WeekSessionEditPayload::sessionId).distinct().count();
             if (replaced > 0) {
                 String sport = event.sport() == null ? message(locale, "chat.action.summary.anySport")
                         : message(locale, "sport." + event.sport().name().toLowerCase(Locale.ROOT));
                 summary += " " + message(locale, "chat.action.summary.testReplaces", replaced, sport.toLowerCase(locale),
                         CoachOperations.fullDay(day, locale));
             }
+            superseded = part -> madeNeedless(CoachOperations.sessionEditOf(part, json), event.sport(), day, replaces);
         }
         return store(userId, context, EVENT_CHANGE, new EventPayload(id, day.toString(), name, seen(event), false),
-                summary);
+                summary, superseded);
+    }
+
+    /**
+     * Un passo sulle sedute che un test spostato rende superfluo (14/11): annullare una seduta di cui il test prende il
+     * posto - la toglie già lui - o aggiungere quel giorno una seduta della sua disciplina, che è lui. Luca: <i>«Inseriscilo
+     * settimana prossima al posto di una seduta di corsa»</i>, <i>«La soglia»</i>; il modello ha proposto di spostare il
+     * test, di annullare la soglia e di aggiungere una corsa da 5 km, e al «Sì»: <i>«Non ho applicato niente: questa non si
+     * può più fare»</i>, perché il primo passo aveva tolto la seduta che il secondo cercava. <i>«È così difficile?»</i>.
+     * La regola è una, per i due ordini in cui il modello può chiamare gli strumenti: qui per i passi nati prima del test
+     * ({@link CoachPendingActions#propose(UUID, UUID, String, String, String, Instant, java.util.function.Predicate)}),
+     * in {@link CoachOperations#proposePlannedSessionChange} per quelli nati dopo ({@link #testsMovedThisTurn}).
+     */
+    private static boolean madeNeedless(CoachOperations.WeekSessionEditPayload edit, SportType sport, LocalDate day,
+            Set<UUID> replaces) {
+        if (edit == null) {
+            return false;
+        }
+        return switch (edit.op() == null ? "" : edit.op()) {
+            case "CANCEL" -> edit.sessionId() != null && replaces.contains(edit.sessionId());
+            case "ADD" -> sport != null && sport == edit.sport() && day.equals(edit.day());
+            default -> false;
+        };
+    }
+
+    /**
+     * Un test che una proposta di questo stesso giro sposta: la sua disciplina, il giorno nuovo, e le sedute di cui lì prende
+     * il posto ({@link AthleteEventService#wouldReplace}).
+     */
+    record TestMoved(SportType sport, LocalDate to, Set<UUID> replaces) {
+
+        TestMoved {
+            replaces = replaces == null ? null : java.util.Collections.unmodifiableSet(new java.util.HashSet<>(replaces));
+        }
+    }
+
+    /**
+     * I test con una disciplina che la proposta di questo giro, non ancora detta, sposta su un altro giorno. Li legge chi
+     * propone un passo sulle sedute dopo ({@link CoachOperations#proposePlannedSessionChange}), per non chiedere una seconda
+     * volta quello che lo spostamento fa già ({@link #madeNeedless}). Una parte che non si legge, una data che non c'è più o
+     * un test senza disciplina - che non toglie niente - non contano.
+     */
+    List<TestMoved> testsMovedThisTurn(UUID userId, UUID conversationId) {
+        List<TestMoved> moved = new java.util.ArrayList<>();
+        LocalDate today = null;
+        for (CoachPendingActions.Part part : pending.unsaidParts(userId, conversationId)) {
+            if (!EVENT_CHANGE.equals(part.type())) {
+                continue;
+            }
+            try {
+                EventPayload payload = json.readValue(part.payload(), EventPayload.class);
+                LocalDate to = payload.remove() || payload.isoDay() == null ? null : parseDate(payload.isoDay());
+                if (to == null || payload.eventId() == null) {
+                    continue;
+                }
+                today = today == null ? clock.today(userId) : today;
+                AthleteEventView event = events.view(userId, payload.eventId(), today).orElse(null);
+                if (event != null && event.kind() == app.myono.model.EventKind.TEST && event.sport() != null
+                        && !to.equals(event.eventOn())) {
+                    moved.add(new TestMoved(event.sport(), to,
+                            ids(events.wouldReplace(userId, event.sport(), event.eventOn(), to))));
+                }
+            } catch (JacksonException unreadable) {
+                // Una parte che non si legge non sposta niente.
+            }
+        }
+        return moved;
+    }
+
+    private static Set<UUID> ids(List<app.myono.model.PlannedSession> sessions) {
+        return sessions.stream().map(app.myono.model.PlannedSession::getId).collect(java.util.stream.Collectors.toSet());
     }
 
     /** La data come la proposta l'ha vista: tutto tranne i giorni che mancano, che cambiano da soli a mezzanotte. */
@@ -656,6 +739,12 @@ public class CoachGestures {
     }
 
     private Map<String, Object> store(UUID userId, ToolContext context, String type, Object payload, String summary) {
+        return store(userId, context, type, payload, summary, part -> false);
+    }
+
+    /** La stessa, per una proposta che rende superflue altre parti dello stesso giro ({@link #madeNeedless}). */
+    private Map<String, Object> store(UUID userId, ToolContext context, String type, Object payload, String summary,
+            java.util.function.Predicate<CoachPendingActions.Part> superseded) {
         final String document;
         try {
             document = json.writeValueAsString(payload);
@@ -663,7 +752,7 @@ public class CoachGestures {
             return Map.of("status", "not_created", "reason", "proposal_serialization_failed");
         }
         CoachPendingActions.Proposed proposed = pending.propose(userId, CoachOperations.conversationIdFrom(context), type,
-                document, summary, Instant.now());
+                document, summary, Instant.now(), superseded);
         return Map.of("status", proposed.stored() ? "confirmation_required" : "pending_proposal_exists",
                 "summary", proposed.pending().summary(),
                 "expiresAt", proposed.pending().expiresAt().toString());
