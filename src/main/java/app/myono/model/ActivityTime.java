@@ -4,8 +4,8 @@ package app.myono.model;
  * Il tempo di lavoro di un'attività: quello in movimento, e il trascorso solo quando manca.
  *
  * <p>Ogni attività porta due tempi: {@code duration_s}, il trascorso dal via allo stop con tutte le
- * pause, e {@code moving_time_s}, quello del timer - il «Tempo totale» di Garmin, «Moving time» di
- * Strava. Il passo e il carico usavano già il secondo, e quattro posti che mostrano un tempo il
+ * pause, e {@code moving_time_s}, quello del timer - il «Tempo totale» di Garmin, il «Moving time» di
+ * altre app. Il passo e il carico usavano già il secondo, e quattro posti che mostrano un tempo il
  * primo. Davide, 25/09, con la foto di una ripetuta: <i>«ho stoppato il timer nei riposi tra
  * ripetute. Garmin legge effettivi 28 min ma app prende il tempo totale»</i> - la card diceva TEMPO
  * 36:23 accanto a PASSO 4:50/km, che su 6 km sono 28:59.

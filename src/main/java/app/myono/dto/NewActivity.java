@@ -44,7 +44,7 @@ public record NewActivity(
     public static final double MOST_ELEVATION_M = 20_000;
 
     /**
-     * Una sola porta per le cinque sorgenti (file, telefono, a mano, nell'app, rilettura; Strava fino al 19/10).
+     * Una sola porta per le cinque sorgenti (file, telefono, a mano, nell'app, rilettura).
      *
      * <p>S-065: un passo calcolato da una distanza per caso, o un dislivello oltre la colonna,
      * facevano «numeric field overflow» sull'inserimento, e dal telefono arrivano a lotti: un

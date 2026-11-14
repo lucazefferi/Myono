@@ -79,7 +79,7 @@ public record FinishedRace(AthleteEventView event, ResultView result, Integer zo
 
     /**
      * L'ora della partenza come la scrive la carta, «09:30», con le due cifre dell'ora degli allenamenti
-     * accanto («09:31 · STRAVA»); null senza un'ora. In Java e non con {@code #temporals}, che i template
+     * accanto («09:31 · GARMIN»); null senza un'ora. In Java e non con {@code #temporals}, che i template
      * di questo progetto non usano ({@code TemplateTimeZoneTest}).
      */
     public String startsAtLabel() {

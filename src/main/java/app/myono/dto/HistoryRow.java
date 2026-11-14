@@ -7,7 +7,7 @@ import java.util.UUID;
  * One line of the athlete's training history, whatever kind of training it was.
  *
  * <p>"Storico allenamenti" listed gym sessions and nothing else. Everything the athlete had run,
- * ridden or swum — every workout Strava pushed in and every FIT file they uploaded — lived on a
+ * ridden or swum — every workout imported and every FIT file they uploaded — lived on a
  * different page that was not in the menu. So an athlete who had run four times that week opened
  * their history and saw only the barbell work, and reasonably concluded the runs had not been
  * recorded.

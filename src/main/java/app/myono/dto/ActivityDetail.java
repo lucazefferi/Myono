@@ -11,7 +11,7 @@ import java.util.UUID;
  * {@code /api/activities/{id}/telemetry}, so the page renders immediately and the heavy series
  * arrive afterwards.
  *
- * @param title          the activity's own name - «Corsa facile», as the watch, Strava or the athlete
+ * @param title          the activity's own name - «Corsa facile», as the watch, the phone or the athlete
  *                       wrote it - or null; the page makes it its title (26/09, cut 5): the history
  *                       cuts a long name with an ellipsis, and a cut name is allowed only because the
  *                       page it opens says it whole

@@ -156,7 +156,7 @@
       markup valido, e un collegamento steso sotto ai comandi sarebbe un velo.
 
       SUPERATI, e da che cosa:
-      - il titolo con il badge dell'origine a destra (HYBRX, STRAVA): l'origine sta nella riga
+      - il titolo con il badge dell'origine a destra (HYBRX, GARMIN): l'origine sta nella riga
         piccola, «17:41 · HYBRX»;
       - «Vedi dettagli attivita'», il bottone-tessera del 25/09 («l'attivita' si apre cliccando il
         nome ma non e' intuitivo»): «non mi piace il bottone vedi attivita'». La porta evidente ai
@@ -197,7 +197,7 @@
                     <span><th:block th:if="${withDate}" th:text="${when.format(block.activity().startTime(), 'd MMM')} + ' '">14 set </th:block><th:block
                           th:text="${when.format(block.activity().startTime(), 'HH:mm')}">07:12</th:block></span>
                     <span class="last-session-source"
-                          th:text="#{'source.' + ${#strings.toLowerCase(block.activity().source())}}">Strava</span>
+                          th:text="#{'source.' + ${#strings.toLowerCase(block.activity().source())}}">Salute</span>
                 </span>
             </span>
         </a>
@@ -505,7 +505,7 @@
   avrebbe cancellato dalla home una data segnata, che non è un allenamento.
 
   LA CORSA COLLEGATA (04/10, «bisogna che siano collegate»): quando l'orologio l'ha registrata, la
-  riga porta condividi e grafici della corsa, la riga piccola dice da dove viene («· STRAVA»), e ogni
+  riga porta condividi e grafici della corsa, la riga piccola dice da dove viene («· GARMIN»), e ogni
   casella che l'atleta non ha scritto la riempie l'orologio. La corsa non si ripete sotto: la toglie
   LastSessionsService dalle righe del giorno.
 
@@ -531,7 +531,7 @@
                     <span th:classappend="${timed} ? 'last-session-source' : ''"
                           th:text="#{'event.kind.' + ${raced.event().kind().messageSuffix()}}">Gara</span>
                     <span class="last-session-source" th:if="${raced.run() != null}"
-                          th:text="#{'source.' + ${#strings.toLowerCase(raced.run().activity().source())}}">Strava</span>
+                          th:text="#{'source.' + ${#strings.toLowerCase(raced.run().activity().source())}}">Salute</span>
                 </span>
             </span>
         </a>

@@ -379,7 +379,7 @@ public class CoachPrompt {
             every rule above. Never say you cannot see or analyse images, even if an earlier reply in
             this conversation said so: that reply was wrong. When the photo comes with no question,
             say briefly what you see and what it means for them.
-            A SCREENSHOT OF THEIR OWN WORKOUT (a watch, Strava, Garmin, a treadmill display): call
+            A SCREENSHOT OF THEIR OWN WORKOUT (a watch, Garmin, a fitness app, a treadmill display): call
             proposeWorkoutFromPhoto with the figures exactly as shown, so the workout is in the app -
             ALWAYS, even when the workout looks already recorded: where the figures go is the
             server's decision, not yours. The server asks them where it goes, under your reply: never
@@ -619,8 +619,8 @@ public class CoachPrompt {
 
         if (summary == null || !summary.hasData()) {
             // Solo sull'allenamento (05/10): «Cosa sai di me» con un profilo pieno e nessun allenamento aveva per
-            // risposta «collega Strava». Luca: «doveva rispondere con i dati che sapeva, ovvero profilo». Dal 19/10
-            // Strava non c'e' piu': le strade sono il file dell'orologio e un allenamento registrato qui.
+            // risposta «collega un servizio». Luca: «doveva rispondere con i dati che sapeva, ovvero profilo». Le strade
+            // sono il file dell'orologio e un allenamento registrato qui.
             return when + "\nRECENT TRAINING\n- Nothing imported yet. About their training, say so plainly and "
                     + "suggest they upload a FIT file from their watch or log a workout here; do not guess at "
                     + "their fitness. For "

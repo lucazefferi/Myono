@@ -58,7 +58,7 @@ public class GlobalApiExceptionHandler {
      * The request itself was unreadable: a body that is not JSON, a parameter that is missing.
      *
      * <p>Scan S-016. These fell to the handler below and came out as 500 with an ERROR and a stack
-     * trace - on the public Strava webhook too, while it existed - so anybody could fill the log and raise the 5xx
+     * trace - on the public webhook too, while it existed - so anybody could fill the log and raise the 5xx
      * rate, which is the number that says whether the application is well. The sender's mistake,
      * reported as one: 400, logged at info with the kind and nothing from the body.
      *

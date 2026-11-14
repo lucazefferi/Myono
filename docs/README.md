@@ -83,7 +83,7 @@ Due cose non stanno qui, perché sono istruzioni per chi lavora e non documenti 
 |---|---|---|
 | [`2026-09-13-analisi-ux.md`](archivio/2026-09-13-analisi-ux.md) | la home misurata il 13/09 | l'applicazione, e `SPECIFICA.md` |
 | [`2026-09-13-crescita-database.md`](archivio/2026-09-13-crescita-database.md) | la crescita del database stimata il 13/09 (in due punti oggi falsa) | `SCAN-PRODUZIONE.md`, S-008 |
-| [`2026-09-13-sincronizzazione-automatica.md`](archivio/2026-09-13-sincronizzazione-automatica.md) | la strategia di sincronizzazione del 13/09 (superata: Strava tolto il 19/10) | `DECISIONI.md` 2026-10-19 (9) e `APP-MOBILE.md` |
+| [`2026-09-13-sincronizzazione-automatica.md`](archivio/2026-09-13-sincronizzazione-automatica.md) | la strategia di sincronizzazione del 13/09 (superata il 19/10) | `DECISIONI.md` 2026-10-19 (9) e `APP-MOBILE.md` |
 | [`2026-09-17-cambio-nome-hybrx.md`](archivio/2026-09-17-cambio-nome-hybrx.md) | la checklist del cambio nome | `OPERAZIONI.md` |
 | [`2026-09-20-revisione-sicurezza.md`](archivio/2026-09-20-revisione-sicurezza.md) | la revisione di sicurezza del 20/09 | `SCAN-PRODUZIONE.md` |
 | [`2026-09-22-audit-sicurezza.md`](archivio/2026-09-22-audit-sicurezza.md) | l'audit di sicurezza del 22/09 | `SCAN-PRODUZIONE.md` |

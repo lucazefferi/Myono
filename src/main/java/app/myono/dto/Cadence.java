@@ -6,7 +6,7 @@ import app.myono.model.SportType;
  * Una cadenza scritta come la legge chi fa quello sport: passi al minuto per chi corre, giri per chi
  * pedala, bracciate per chi nuota.
  *
- * <p><b>Il raddoppio sta qui, e solo qui.</b> Strava e un file Garmin salvano la cadenza della corsa
+ * <p><b>Il raddoppio sta qui, e solo qui.</b> Un file Garmin salva la cadenza della corsa
  * per gamba: un corridore a 176 passi al minuto è salvato come 88. Dato 88 a un coach che sa che
  * l'intervallo giusto è 170-180, il coach risponde con sicurezza «la tua cadenza è molto bassa» a
  * chi è già dove dovrebbe essere. Una conversione che vive in due posti viene applicata una volta

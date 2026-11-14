@@ -21,7 +21,7 @@ import app.myono.util.RateLimiter;
  * <p>Connecting is a setup task: done once, then forgotten, and worth exactly one line on the home
  * saying whether it is on. It is deliberately its own route rather than a section of {@code /import}:
  * the two answer different questions — "how do my workouts get in automatically" against "how do I
- * push these files in by hand". Strava had a card here until 19/10, when it left the application.
+ * push these files in by hand".
  */
 @Controller
 public class ConnectionsController {

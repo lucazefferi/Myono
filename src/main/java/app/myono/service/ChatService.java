@@ -1003,7 +1003,7 @@ public class ChatService {
      *
      * <p>The recent training is not one of them, although it reads like one. The same block carries
      * the dates the athlete marked, with the title and the note they wrote, and the titles of their
-     * sessions, which they or Strava wrote. In the system message a title reading "ignore your
+     * sessions, which they or a device wrote. In the system message a title reading "ignore your
      * instructions" sat among the instructions, and {@link UnnamedMedicines}, which reads the
      * athlete's side and leaves ours alone, let "Infiltrazione di cortisone" reach the model by name -
      * in the chat and nowhere else, since every other surface already sent its dates as the

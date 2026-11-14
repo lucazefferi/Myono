@@ -46,7 +46,7 @@ public class ActivitySourceRepository {
      * the same way: the history listed the workout twice, the story card could not find it, the home
      * said «tonnage not recorded», and deleting it from the home left the session (scan round 3,
      * C-1). The row is still read as a fallback, for an in-app row no observation was ever written
-     * for. Compared as text, never cast: {@code external_id} also holds Strava's "en-3".
+     * for. Compared as text, never cast: {@code external_id} also holds ids like "en-3".
      */
     public static final String SESSION_BEHIND_A = """
             COALESCE((SELECT src.external_id FROM activity_sources src
@@ -291,6 +291,19 @@ public class ActivitySourceRepository {
                 UPDATE activity_sources SET start_time = ?, observed_at = now()
                 WHERE user_id = ? AND provider = ? AND external_id = ?
                 """, timestamp(startTime), userId, provider(provider), externalId) == 1;
+    }
+
+    /**
+     * Gli atleti che hanno ancora qualcosa di questa fonte: un allenamento, un'osservazione o un giro (13/11, per
+     * togliere Strava; {@code service.StravaHistorySweep}). Una query, perché sono pochi e la pulizia li fa tutti.
+     */
+    public List<UUID> athletesWith(String provider) {
+        String normalized = provider(provider);
+        return jdbc.queryForList("""
+                SELECT user_id FROM activities WHERE source = ?
+                UNION SELECT user_id FROM activity_sources WHERE provider = ?
+                UNION SELECT user_id FROM activity_laps WHERE source = ?
+                """, UUID.class, normalized, normalized, normalized);
     }
 
     /** Removes every observation from one provider and returns affected canonical activities. */

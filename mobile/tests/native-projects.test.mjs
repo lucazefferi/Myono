@@ -20,7 +20,7 @@ test('generated iOS project contains root-level read consent and entitlements fo
     assert.deepEqual(info.UISupportedInterfaceOrientations, ['UIInterfaceOrientationPortrait']);
     // E l'iPad resta libero (Luca, 09/11: «iPad e desktop ovviamente no»): la sua riga, quella del modello di Capacitor, gira.
     assert.ok((info['UISupportedInterfaceOrientations~ipad'] || []).includes('UIInterfaceOrientationLandscapeLeft'));
-    // Lo schema hybrx:// e i link verificati servivano solo al ritorno da Strava, uscito il 19/10: un'app non apre un
+    // Lo schema hybrx:// e i link verificati servivano solo al ritorno da un collegamento esterno, tolto il 19/10: un'app non apre un
     // indirizzo che nessuno le manda.
     assert.equal(info.CFBundleURLTypes, undefined);
     const entitlements = plist.parse(readFileSync('ios/App/App/App.entitlements', 'utf8'));
@@ -147,8 +147,8 @@ test('generated Android application cannot back up the session or allow cleartex
       for (const domain of ['root', 'file', 'database', 'sharedpref', 'device_root'])
         assert.match(block, new RegExp(`<exclude domain="${domain}" />`), `${section} excludes ${domain}`);
     }
-    // Nessun indirizzo che apre l'app: lo schema e il link verificato erano il ritorno da Strava (19/10).
-    assert.doesNotMatch(manifest, /android:scheme="hybrx"|connections\/strava|android:autoVerify/);
+    // Nessun indirizzo che apre l'app: lo schema e il link verificato erano il ritorno da un collegamento esterno (19/10).
+    assert.doesNotMatch(manifest, /android:scheme="hybrx"|android:autoVerify/);
     const pluginManifest = readFileSync('health-plugin/android/src/main/AndroidManifest.xml', 'utf8');
     for (const permission of ['READ_EXERCISE', 'READ_DISTANCE', 'READ_HEART_RATE', 'READ_POWER',
       'READ_STEPS_CADENCE', 'READ_CYCLING_PEDALING_CADENCE', 'READ_ELEVATION_GAINED',
@@ -319,7 +319,7 @@ test('TestFlight is signed and uploaded only by a job that runs Apple tools', ()
   assert.match(job, /xcrun altool --upload-app/);
   // Il portachiavi e la chiave non restano sul runner, anche quando un passo fallisce.
   assert.match(job, /if: always\(\)[\s\S]*security delete-keychain/);
-  // I link verificati se ne sono andati con Strava (19/10): la build non chiede piu' il Team ID, e il profilo non deve
+  // I link verificati se ne sono andati il 19/10: la build non chiede piu' il Team ID, e il profilo non deve
   // avere Associated Domains.
   assert.doesNotMatch(jobs.native, /HYBRX_IOS_TEAM_ID/);
   assert.doesNotMatch(job, /associated-domains/);

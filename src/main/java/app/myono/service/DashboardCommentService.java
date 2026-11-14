@@ -1482,7 +1482,7 @@ public class DashboardCommentService {
                 //
                 // Reported, and fairly: the card told an athlete no gym session had ever been
                 // recorded on a day his own screen showed one, because the sentence was written from
-                // the tracked sessions alone and his had come from Strava. Literally true - it was
+                // the tracked sessions alone and his had come from an import. Literally true - it was
                 // not tracked here - and useless, because he had not asked about our data model.
                 //
                 List<ActivitySummary> liftedAnywhere = dashboard.summaryFor(userId).recentActivities()
@@ -3094,7 +3094,7 @@ public class DashboardCommentService {
      * dire. La terza - cosa e' normale per un'eta' - non e' un dato nostro ed e' il motivo per cui la
      * regola 1d ammette adesso la conoscenza pubblica.
      *
-     * <p><b>Osservata, non dichiarata,</b> e il prompt lo dice: chi importa tre anni di Strava ha
+     * <p><b>Osservata, non dichiarata,</b> e il prompt lo dice: chi importa tre anni di storico ha
      * un'eta' di allenamento osservata di tre anni, chi apre l'account oggi ne ha zero anche se corre
      * dal liceo. Presentarla come "si allena da N giorni" sarebbe una deduzione nostra spacciata per
      * un fatto, e il coach la ripeterebbe all'atleta come tale.
@@ -3327,14 +3327,14 @@ public class DashboardCommentService {
      * <p>Requested, and the request named the exact case: an athlete with tibial fasciitis whose
      * cadence is low and whose stride is long. That pairing is one of the few things in running where
      * the literature and the remedy are both unambiguous — shorten the stride, raise the turnover —
-     * and it is invisible to somebody reading their own Strava screen, because the numbers are there
+     * and it is invisible to somebody reading their own watch screen, because the numbers are there
      * and nothing tells them what they mean together. Interpreting figures an athlete cannot
      * interpret themselves is the whole reason for putting a coach in front of them.
      *
      * <p>Both numbers were already in the database and neither reached a prompt. The card showed
      * cadence; the coach was told sport, duration, distance and heart rate, and nothing else.
      *
-     * <p><b>The doubling matters more than anything else here.</b> Strava reports running cadence per
+     * <p><b>The doubling matters more than anything else here.</b> A watch reports running cadence per
      * leg, and so does a Garmin FIT session record: a runner turning over at 176 steps a minute is
      * stored as 88. Handing 88 to a coach that knows 170–180 is the range to aim for produces
      * confident, precise, exactly wrong advice — "your cadence is very low, raise it" to somebody

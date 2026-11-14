@@ -265,7 +265,7 @@
    */
   var inchiostroMarchio = "bianco";
   /*
-   * E come stanno le informazioni (07/11, Luca: «informazioni orizzontali o verticali [...] una maschera stile Strava con le
+   * E come stanno le informazioni (07/11, Luca: «informazioni orizzontali o verticali [...] con le
    * informazioni elencate verticalmente»): «orizzontali», le colonne di sempre in fondo; «verticali», una sotto l'altra sul
    * lato destro (numeriInColonna).
    */
@@ -1488,8 +1488,8 @@
   }
 
   /*
-   * LE INFORMAZIONI IN COLONNA, come le schede di Strava (07/11, Luca, con tre segni sul lato destro della foto: «una maschera
-   * stile Strava con le informazioni elencate verticalmente»). Una voce sotto l'altra, l'etichetta sopra la cifra, dalla
+   * LE INFORMAZIONI IN COLONNA (07/11, Luca, con tre segni sul lato destro della foto: «[...] le informazioni elencate
+   * verticalmente»). Una voce sotto l'altra, l'etichetta sopra la cifra, dalla
    * parte scelta in «Allineamento» (al margine sinistro, al centro, al margine destro); l'ultima cifra sulla riga dove stava la riga delle colonne, cosi' il nome e la coppa restano sotto
    * come prima. Gli stessi corpi della riga, e se la voce piu' larga non ci sta nei margini si stringono tutte insieme.
    * Il pezzo si trascina e si ingrandisce col dito come l'altro (scatole.info).

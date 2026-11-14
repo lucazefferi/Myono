@@ -7,14 +7,14 @@ import java.util.Locale;
 /**
  * The one vocabulary of sports the application stores and translates.
  *
- * <p>Two importers feed the same column with names from two different worlds. The Garmin SDK
+ * <p>Several importers feed the same column with names from different worlds. The Garmin SDK
  * spells them {@code RUNNING}, {@code E_BIKING}, {@code FITNESS_EQUIPMENT} and about ninety more;
- * Strava spells them {@code Run}, {@code TrailRun}, {@code WeightTraining}, {@code VirtualRide}.
+ * other apps spell them {@code Run}, {@code TrailRun}, {@code WeightTraining}, {@code VirtualRide}.
  * Both used to be written to the database verbatim, and the templates build a message key from
  * whatever is there — so anything outside the seven translated keys rendered literally as
  * {@code ??sport.weighttraining_it??} on the athlete's screen.
  *
- * <p>Strava made that visible, but the flaw was older: a rowing session from a Garmin watch would
+ * <p>An import made that visible, but the flaw was older: a rowing session from a Garmin watch would
  * have done the same. Normalising at both boundaries fixes the cause rather than the symptom, and
  * it matters beyond labels — the activity filter is built from the distinct values actually stored,
  * so two vocabularies would offer "Run" and "Running" as separate choices for the same thing.
@@ -41,7 +41,7 @@ public enum SportType {
     /**
      * Hyrox, le gare a ostacoli e il CrossFit: discipline vere dal 03/10 (Luca: <i>«rendile tutte discipline»</i>).
      * Prima erano solo obiettivi, perché quasi nessun orologio registra un Hyrox: l'import le produce solo per nome
-     * esatto ({@link #normalize}: Strava «Crossfit»), le scrive l'atleta - dichiarate, pianificate, segnate a mano, una
+     * esatto ({@link #normalize}: «Crossfit»), le scrive l'atleta - dichiarate, pianificate, segnate a mano, una
      * gara, una scheda eseguita - e un dispositivo le chiama con i nomi di {@link #recordedAs}.
      */
     HYROX,
@@ -179,7 +179,7 @@ public enum SportType {
     /**
      * Whether a device stores this sport's cadence per leg: 88 for a runner at 176 steps a minute.
      *
-     * <p>Strava and a Garmin FIT file both do, for anything on foot; a bike's cadence is the crank's
+     * <p>A Garmin FIT file does, for anything on foot; a bike's cadence is the crank's
      * and a swim's is the strokes, already what they appear to be. The phone reads steps for both
      * feet and is halved on the way in, so every stored cadence means the same thing. One list, read
      * by the import and by everything that shows the number ({@code Cadence}).
@@ -268,7 +268,7 @@ public enum SportType {
 
     /**
      * I nomi con cui un dispositivo registra la palestra e le discipline a stazioni: le quattro, e i due generici. Lo stesso
-     * HIIT arriva come palestra dal telefono, come allenamento da Strava e come «altro» dal {@code .FIT} Garmin; nessun
+     * HIIT arriva come palestra dal telefono, come allenamento da altre app e come «altro» dal {@code .FIT} Garmin; nessun
      * telefono conosce Hyrox, OCR o CrossFit.
      */
     private static final java.util.Set<SportType> GYM_NAMES =
@@ -437,7 +437,7 @@ public enum SportType {
         }
         String token = raw.toUpperCase(Locale.ROOT).replaceAll("[^A-Z]", "");
         // Le tre discipline che nessun orologio conosce per nome si riconoscono per nome esatto: è come le scrive
-        // l'app stessa. Strava manda «Crossfit», che dal 03/10 resta CrossFit invece di diventare palestra.
+        // l'app stessa. «Crossfit» dal 03/10 resta CrossFit invece di diventare palestra.
         if (token.equals("HYROX") || token.equals("OCR") || token.equals("CROSSFIT")) {
             return valueOf(token);
         }
@@ -445,7 +445,7 @@ public enum SportType {
         if (token.contains("WEIGHT") || token.contains("STRENGTH")) {
             return STRENGTH;
         }
-        // Strava «TrailRun»: il trail running, prima della corsa (03/10). Il .FIT di Garmin lo dice con il sottotipo di una
+        // «TrailRun»: il trail running, prima della corsa (03/10). Il .FIT di Garmin lo dice con il sottotipo di una
         // corsa, e lo legge GarminFitParser.mapSport.
         if (token.contains("TRAIL")) {
             return TRAIL;
@@ -463,11 +463,11 @@ public enum SportType {
         if (token.contains("WALK")) {
             return WALKING;
         }
-        // "HIK" rather than "HIKING": Strava sends "Hike".
+        // "HIK" rather than "HIKING": some apps send "Hike".
         if (token.contains("HIK")) {
             return HIKING;
         }
-        // «HIIT» e' uno sport suo nel .FIT di Garmin, e un allenamento come lo chiama Strava (10/10): era «altro».
+        // «HIIT» e' uno sport suo nel .FIT di Garmin, e un allenamento come lo chiamano altre app (10/10): era «altro».
         if (token.contains("TRAINING") || token.contains("WORKOUT") || token.contains("FITNESS") || token.equals("HIIT")) {
             return TRAINING;
         }

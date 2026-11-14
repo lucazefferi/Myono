@@ -1868,7 +1868,7 @@ public class CoachOperations {
         };
     }
 
-    /** Il nome della fonte come lo legge l'atleta: «Salute», «Strava», «File .FIT». */
+    /** Il nome della fonte come lo legge l'atleta: «Salute», «File .FIT». */
     private String sourceName(String source, Locale locale) {
         String key = "source." + String.valueOf(source).toLowerCase(Locale.ROOT);
         return messages.getMessage(key, null, String.valueOf(source), locale);

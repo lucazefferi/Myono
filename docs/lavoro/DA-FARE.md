@@ -226,7 +226,7 @@ dice.
 > **[19/10]** Per iPhone c'è **TestFlight dalla CI** (`docs/DECISIONI.md` 2026-10-19 (8)): il job c'è e non ha ancora
 > girato. Aspetta Luca: i passi su developer.apple.com e App Store Connect, i segreti in GitHub (`docs/prodotto/APP-MOBILE.md`,
 > «TestFlight») e i minuti di GitHub Actions. L'icona c'è (la stessa della schermata Home del sito).
-> **[19/10]** Con Strava è uscito anche il ritorno OAuth dell'app (`docs/DECISIONI.md` 2026-10-19 (9)): niente più file di
+> **[19/10]** È uscito il ritorno OAuth dell'app (`docs/DECISIONI.md` 2026-10-19 (9)): niente più file di
 > associazione dei link, né `MOBILE_ANDROID_FINGERPRINTS`, `MOBILE_ANDROID_PACKAGE` e `MOBILE_APPLE_APP_ID`. Il profilo iOS
 > chiede solo HealthKit. I passi qui sotto che li nominano non valgono più.
 
@@ -754,23 +754,6 @@ parlano.
 
 ---
 
-## 15. ~~Togliere Strava~~ — *fatta (19/10)*
-
-**Stato: fatta il 19/10** (Luca: *«cancella strava una volta per tutte, ripulisci anche eventuale codice o var che servono a
-lui»*, e *«togli tutto non lasciare codice morto»*; `docs/DECISIONI.md` 2026-10-19 (9), scan S-021, S-013 e S-240 `CORRETTO`).
-Via il codice, il webhook, il poller, i token cifrati, le variabili `STRAVA_*` (Luca le ha tolte da Railway) e il ritorno
-OAuth dell'app (schema `hybrx://`, Associated Domains, i plugin `@capacitor/app` e `@capacitor/browser`, le variabili
-`MOBILE_ANDROID_*` e `MOBILE_APPLE_APP_ID`). La V167 elimina `provider_events`, `provider_connections`,
-`strava_subscription` e `activities.merged_external_id`.
-
-**Cosa resta, di proposito.** Gli allenamenti già importati, con i loro grafici e i loro giri: sono storia dell'atleta.
-**La revoca presso Strava non c'è stata**: l'app su Strava era già «Inactive» dal 03/10 (S-240), quindi i token non
-aprivano più niente e la sottoscrizione non chiamava. Il resto di questa voce è la storia.
-
-Deciso il 23/09 come direzione: *«Strava andrà tolto.»* Era il codice più esposto dell'applicazione: l'unico
-endpoint pubblico che scriveva (`/webhooks/strava`), un poller, un client con una quota condivisa fra tutti gli atleti,
-il cifrario dei token e quattro segreti in produzione (scan S-012, S-013).
-
 ## 16. Memo per Luca: chiudere lo scan di produzione, e poi rifarlo
 
 **Chiesto così, il 23/09:** *«Production Scan ovviamente deve essere poi sistemato tutto e rifatto lo
@@ -783,7 +766,7 @@ qualcosa cambi»*.
    chiuse: un lotto approvato, una prova vista fallire prima, la documentazione nello stesso commit,
    un commit per lotto. Prima la critica, poi le alte, poi il resto. Alcune chiedono una decisione
    prima del codice e non solo il codice: S-002 (la CI rossa e Railway che pubblica lo stesso), S-007
-   (il tetto giornaliero), S-008, S-021 (togliere Strava, §15: fatto il 19/10).
+   (il tetto giornaliero), S-008, S-021 (fatto il 19/10).
 2. **Rifare lo scan da capo (giro 2)**, su una nuova istantanea del codice: tutte le aree del giro 1,
    più il controllo che ogni voce chiusa sia ancora chiusa - lo stato `VERIFICATO (giro 2)` che il
    registro prevede già. I riferimenti a riga del giro 1 sono sull'istantanea `924325d` e molti si
@@ -948,15 +931,13 @@ corsa alle 20, o una seduta dura alle 22, senza che niente lo dica.
 
 ## 22. I grafici dal telefono: Apple Salute e Health Connect
 
-**Stato:** in lista il 25/09, deciso da Luca: *«sia Strava che Google che Apple devono importare i
-grafici»*, e poi *«per ora lascia perdere Strava tanto lo toglieremo, teniamo a mente Apple e
-Google»*.
+**Stato:** in lista il 25/09, deciso da Luca: *«[...] Google che Apple devono importare i grafici»*, e poi
+*«[...] teniamo a mente Apple e Google»*.
 
-**Da dove viene.** Guardando la corsa di oggi, arrivata da Strava: *«l'attività è di oggi, perché dice
+**Da dove viene.** Guardando la corsa di oggi, importata: *«l'attività è di oggi, perché dice
 che i grafici non sono disponibili?»*. I grafici si disegnano dai valori secondo per secondo
 (`telemetry_samples`), e oggi li scrive solo il caricamento di un file `.FIT` (`FitImportService`).
-Strava mandava il riepilogo (tolto il 19/10); il telefono manda totali e medie di ogni
-allenamento.
+Il telefono manda totali e medie di ogni allenamento.
 
 **Cosa c'è già.**
 - **Android** (`HybrxHealthPlugin.kt`): il permesso di leggere battito, potenza e cadenza (passi e
@@ -967,7 +948,7 @@ allenamento.
   la stessa tabella dei `.FIT`, tenuta 13 mesi (V5).
 
 **Cosa c'è già, dal 25/09: la porta sul server.** Ogni serie entra da `TelemetryIntake` - il `.FIT`
-ci passa già, e Strava fino al 19/10 - con le stesse regole per tutti: dentro all'allenamento, al più 3.600 punti,
+ci passa già - con le stesse regole per tutti: dentro all'allenamento, al più 3.600 punti,
 niente valori impossibili, una serie sola per allenamento (vince la prima fonte arrivata), e solo la
 dinamica dell'allenamento: `ParsedSample` non ha la posizione né niente della persona. Il telefono
 dovrà solo arrivarci.
@@ -988,7 +969,6 @@ dovrà solo arrivarci.
 **Lasciato fuori, di proposito.**
 - **La quota**: dal telefono vorrebbe il percorso GPS (`ExerciseRoute`, `HKWorkoutRoute`), cioè la
   posizione - il motivo per cui i `.FIT` si buttano dopo l'import (§13.3) e la mappa è ferma (§13.2).
-- **Strava**: fatto a parte il 25/09, con i suoi flussi; tolto con Strava il 19/10 (§15).
 
 **Da decidere prima.** Quanti punti per allenamento: un'ora al secondo sono 3.600 righe, e i grafici
 ne disegnano al più 1.200 (`TelemetryQueryService.MAX_POINTS`), quindi il telefono può mandarne meno.
@@ -1024,7 +1004,6 @@ mettile in da fare»*. Ognuna ha la sua voce più sotto, con il perché e il «s
 sparse in quaranta voci non si vedono.
 - **Per quanto si tengono le copie di sicurezza del database**, da scrivere nel foglio di «Elimina l'account» e
   nell'informativa §7 (sotto, «In lista dopo le verifiche dell'account»).
-- ~~**Strava dopo «Ricomincia da zero»**~~: non serve più, Strava tolto il 19/10 (§15).
 - **T9-D11, la copia dei dati**: per email com'è oggi, o un modulo nell'app (una funzione nuova).
 - **Le tre query in lettura del taglio 8** (i record scritti due volte, i nuoti salvati come 0,15 m, i risultati di
   oltre 24 ore: §13, riga «§23, taglio 8»), e dopo di loro se cancellare i doppioni e mettere l'indice unico.
@@ -1062,7 +1041,6 @@ sparse in quaranta voci non si vedono.
     tetto della spesa; da fare: una soglia d'avviso sulla console del fornitore (un'email a Luca quando il credito scende
     sotto la cifra che sceglie), e nel codice riconoscere «crediti finiti» (parte del lotto 2, fermo). *Se non si fa:* il
     giorno che il credito finisce il coach si spegne per tutti senza che nessuno lo sappia, come il 01/10;
-  - ~~**S-240, l'app Strava «Inactive»**~~: Strava tolto il 19/10 (S-021, §15);
   - **S-002, «Wait for CI»**: la CI è di nuovo verde dal 02/10, si può riaccendere su Railway;
   - **S-249, Dependabot**: accendere gli avvisi di sicurezza su GitHub (`OPERAZIONI.md` §6.3bis) e chiudere o unire le
     cinque richieste ferme dal 20/09;
@@ -1532,16 +1510,6 @@ condividi invisibile nel chiaro; una pagina dello storico oltre la fine che dice
 
 **In lista dopo i difetti dello storico (5)**, con il perché e il «se non si fa». **La prima è da dire a
 Luca**, ed è la più grave trovata nel taglio:
-- ~~**Un evento `update` di Strava cancella e reimporta l'attività.**~~ *Non serve più: Strava tolto il 19/10 (§15).* Basta che l'atleta la rinomini su
-  Strava (o cambi il tipo, la descrizione): `StravaSyncService.importQueued` fa `deleteImported`, e
-  `ActivityService.reconcileAfterSourceRemoval` cancella un'attività che viene solo da Strava; il poller la
-  reimporta con un id nuovo. Il javadoc diceva *«nothing of the athlete's own is attached to a Strava
-  activity»*, falso da V119 (corretto il 26/09). `AnEffectiveTimeSurvivesTheNextImportIT` prova solo il
-  rinvio dello stesso allenamento, non l'`update`. La correzione è un aggiornamento in posto dei numeri di
-  Strava (come fa già il rinvio), con una IT che manda un `update` su un'attività con il tempo effettivo e i
-  lap. *Se non si fa:* ogni volta che un atleta rinomina un'attività su Strava perde il tempo effettivo che
-  ha scritto, i lap e i grafici; il collegamento che aveva (la home, una pagina aperta, la cartolina) porta a
-  «pagina non trovata».
 - **`Activity` senza `@DynamicUpdate`.** `ActivityService.setEffectiveTime` salva l'entità intera, e
   `fillGaps` (un secondo invio che riempie i buchi) anche: le due transazioni sulla stessa riga nello stesso
   istante si riscrivono a vicenda, la forma della spunta persa del 4b (`src/main/java/CLAUDE.md`). Rara (una
@@ -2020,9 +1988,8 @@ fa». Le correzioni sono in DECISIONI 2026-09-27 (3).
 - **L'età della frequenza massima stimata usa il giorno del server** (`effectiveMaxHr`, `LocalDate.now()`): sbaglia
   di un anno per poche ore attorno al compleanno. *Se non si fa:* per qualche ora l'anno del compleanno la stima è
   di un battito.
-- **Una cancellazione dell'account fallita a metà dice «Qualcosa è andato storto»** (critica al piano). ~~Strava è già
-  scollegato e i `.FIT` in coda cancellati~~: **dopo le verifiche (27/09) non più** - Strava e i file vengono dopo il
-  commit, e una cancellazione che fallisce lascia tutto com'era; e il caso che la faceva fallire davvero, il deadlock
+- **Una cancellazione dell'account fallita a metà dice «Qualcosa è andato storto»** (critica al piano). ~~I `.FIT` in coda
+  già cancellati~~: **dopo le verifiche (27/09) non più** - i file vengono dopo il commit, e una cancellazione che fallisce lascia tutto com'era; e il caso che la faceva fallire davvero, il deadlock
   con un `.FIT` o un caricamento a metà, non c'è più (DECISIONI (3), «Dopo le verifiche»). Resta la frase: una sua
   («Non è stato eliminato niente») è una pagina in più. *Se non si fa:* nel caso raro in cui il database fallisce
   l'atleta legge l'errore generico, e riprova.
@@ -2063,10 +2030,6 @@ piano. Tutte di **Luca**, salvo dove è scritto.
   **decisa da Luca il 27/09**, *«Ok togli le api salute»*: **tolte** (l'alternativa). Nessuna pagina le chiamava dal
   taglio 9 e nessun codice nativo le ha mai chiamate; restano le strade che scrivono (consenso, contesto, passi,
   notti, allenamenti), e le tre rispondono 405 e 404 (`HealthSyncIT`). DECISIONI 2026-09-27 (4), «Dopo le verifiche».
-- ~~**T9-D8, Strava con la sua carta di sempre, sopra al telefono**~~ — **decisa da Luca il 27/09**, *«In connection
-  metti salute in cima»*: su `/connections` il telefono in cima, con quello che ha letto, e Strava sotto **con la sua
-  carta di sempre** (solo l'ordine: Strava non diventa una riga, non chiesto). Supera l'ordine di E12 (*«stessa
-  grafica sotto strava»*, DECISIONI 2026-09-22). `TheConnectionsPageReadsLikeTheMockTest`.
 - **T9-D9, «Indietro» su `/privacy` porta al profilo** (il mock), non alla home.
 - ~~**T9-D10, l'abbonamento «In arrivo» senza «Il tuo piano»**~~ — **decisa da Luca il 27/09**, *«Carta abbonamento
   deve dire che abbonamento sei»*: la carta dice «Il tuo piano» con il piano di chi guarda, letto dal suo account
@@ -2100,7 +2063,6 @@ fa». Le correzioni sono in DECISIONI 2026-09-27 (3) e (4), «Dopo le verifiche�
   cancellato oggi è nelle copie fatte prima: il foglio di «Elimina l'account» e l'informativa §7 lo dicono **senza un
   numero di giorni**. *Se non si fa:* le due frasi restano vere ma vaghe, e una copia tenuta per sempre tiene per
   sempre ogni account cancellato.
-- ~~**Strava dopo «Ricomincia da zero»**~~ (**Luca**): non serve più, Strava tolto il 19/10 (§15).
 - **Le «limitazioni» scritte all'iscrizione restano dopo «Ricomincia da zero»** (**Davide**, e Luca): `users.intake_limitations`
   è testo libero sulla salute, tenuto come profilo («Account e profilo restano»), mentre gli infortuni se ne vanno. Chi
   azzera per dimenticare un infortunio lo ritrova lì. *Se non si fa:* il coach può continuare a leggere un limite che
@@ -2112,8 +2074,6 @@ fa». Le correzioni sono in DECISIONI 2026-09-27 (3) e (4), «Dopo le verifiche�
 - **Un 400 del firewall è la «Whitelabel Error Page» di Spring** (`/profile;x=1`): senza tema, senza barra, in inglese.
   Non passa da `GlobalMvcExceptionHandler`, e `error/4xx` non c'è. *Se non si fa:* un indirizzo scritto male a mano
   mostra una pagina in inglese; nessun collegamento dell'app ci porta.
-- ~~**La revoca su Strava fallita detta solo quando succede.**~~ Non serve più: Strava tolto il 19/10 (§15), e il foglio
-  non ne parla più.
 - **«Elimina i dati importati» ripetuta a vuoto dice di nuovo «eliminati».** Vero quanto basta. *Se non si fa:*
   nessuna differenza.
 - **Il foglio della foto del profilo senza `data-send-once`**: un doppio tocco carica la stessa foto due volte, e la
@@ -2589,7 +2549,7 @@ voce sono elencate con il rimando, così da qui si vede tutto.
 - **L'onboarding**: §29, il mock aspetta il via di Luca, la migrazione del ramo va rinumerata a V131 o dopo.
 - ~~**Il lotto 2**~~ (il costo del modello: tetto per atleta fatto, fusibile deciso, 23/10) e **i crediti del fornitore** (S-239,
   la soglia d'avviso sulla console): voci dello scan, giro 10, qui sopra.
-- ~~**Strava «Inactive»** (S-240)~~ (Strava tolto il 19/10), **Dependabot** (S-249), **l'informativa sugli orari** (S-246): stesse voci, qui sopra. La
+- **Dependabot** (S-249), **l'informativa sugli orari** (S-246): stesse voci, qui sopra. La
   pagina di prova della vibrazione (S-266) è tolta (lotto 1b, 10/10).
 
 **Se non si fa.** Le cose decise a voce il 03/10 si perdono fra una sessione e l'altra.
@@ -3059,7 +3019,7 @@ anche forza e cardio come frazioni), e così un duathlon.
 
 **Perché.** Oggi un Hyrox in multisport caricato come `.FIT` arriva come cinque minuti di corsa: nello storico è una corsa
 corta, il carico e le calorie dell'ora intera si perdono, e con la scheda Hyrox non si unisce (la frazione ha in comune un
-sedicesimo della seduta, sotto la metà). Da Strava invece arrivava come un'attività per frazione (Strava è uscito il 19/10).
+sedicesimo della seduta, sotto la metà).
 
 **Da decidere.** Che sport ha l'allenamento intero; se le frazioni restano come giri (`activity_laps`). **Da provare su un file
 vero** prima di scrivere codice: un Hyrox in multisport di un Forerunner, caricato come `.FIT`.
@@ -4451,11 +4411,30 @@ il lavoro su `main` che tiene la copia del database NVD l'ha chiesto Luca la ser
 Dependency-Check nelle PR parte solo se cambia il pom; la guida è `docs/ci.md` (il promemoria di rileggere quella di
 Fedelix è chiuso: è stata copiata).
 
+## 93. Il secondo rilascio della cancellazione di Strava: togliere la pulizia e la targhetta — *da fare dopo il deploy (13/11)*
+
+**Cos'è.** Il 13/11 Luca ha deciso di cancellare gli allenamenti importati da Strava (*«Cancelliamoli»*), e di non lasciare
+niente del servizio fuori dalle decisioni (DECISIONI 2026-11-13 (22)). Il primo rilascio li cancella all'avvio
+(`StravaHistorySweep`). Questo è il secondo, come per la V167 del 19/10: si fa solo dopo aver letto nel registro di Railway
+la riga `Strava history sweep: … removed, 0 failed` del primo avvio, e poi `nothing left`.
+
+**Cosa c'è da fare.**
+- togliere `StravaHistorySweep`, `ActivitySourceRepository.athletesWith` e `TheStravaHistoryLeavesIT`;
+- togliere la chiave `source.strava` dalle due lingue, e `STRAVA` da `EverySourceHasANameTest`;
+- riscrivere con le fonti di oggi le prove che usano `STRAVA` come fonte di comodo (circa 40 file: `DuplicateWorkoutMergeTest`,
+  `ActivityServiceSourcesTest`, `DailyEnergyServiceTest` e le altre), e i loro commenti;
+- `OPERAZIONI.md` §9 e la voce delle decisioni, che dicono che la classe è di passaggio.
+
+**Se il registro dice `failed`.** Un atleta non è stato pulito: la pulizia riprova a ogni avvio, e la riga dice chi.
+Si guarda la causa prima di togliere la classe.
+
+**Se non si fa.** Una classe che gira a ogni avvio senza trovare niente, e una chiave che nessuna pagina usa più: codice morto.
+
 ## 13. Promemoria — tutto quello che resta, in una tabella
 
 **Questa sezione sta in fondo e ci resta.** È la prima cosa da leggere aprendo il file e l'ultima
 da aggiornare chiudendo una sessione: una riga si cancella da qui quando la sessione è finita, e la
-ragione va in `docs/DECISIONI.md`. Il dettaglio di ogni sessione è nella §6, sopra; le voci nuove del 22/09 sono dalla §7 alla §12, quelle del 23/09 sono la §14, la §15 e la §16, quella del 24/09 è la §17, quelle del 25/09 dalla §18 alla §23, la §24 del 29/09, la §25, la §26 e la §27 del 30/09.
+ragione va in `docs/DECISIONI.md`. Il dettaglio di ogni sessione è nella §6, sopra; le voci nuove del 22/09 sono dalla §7 alla §12, quelle del 23/09 sono la §14 e la §16, quella del 24/09 è la §17, quelle del 25/09 dalla §18 alla §23, la §24 del 29/09, la §25, la §26 e la §27 del 30/09.
 
 | | Sessione | Voci | Dipende da | Stato |
 |---|---|---|---|---|
@@ -4474,7 +4453,6 @@ ragione va in `docs/DECISIONI.md`. Il dettaglio di ogni sessione è nella §6, s
 | **§11** | La frase del giorno | elenco o modello, e se guarda i dati deve guardarli tutti | — | da fare |
 | **§12** | Il paragone sotto al tonnellaggio | elenco per fasce (grande quanto serve), mai il modello a runtime. Scelta stabile, paragoni veri, profondita' per fascia | il tonnellaggio (fatto) | da fare |
 | **§14** | Sette temi, per l'applicazione e per le foto condivise | stessi colori, stessa maschera, cambia solo il colore. Una sorgente sola per i due. Da decidere: quali sette, e se Chiaro/Scuro/Retro80 sono tre di loro | — | da fare |
-| ~~**§15**~~ | ~~Togliere Strava~~ | codice, webhook, variabili e tabelle tolti; lo storico importato resta (DECISIONI 2026-10-19 (9)) | — | **fatta (19/10)** |
 | **§17** | ~~La migrazione a Spring Boot 4 e Spring AI 2~~ | Boot 4.1.1 e Spring AI 2.0.1 (scan S-093) | — | fatta (18/10) |
 | **§28** | Piani di allenamento, fase 2 | ~~tutte le settimane scritte alla creazione, il contenuto dei piani senza gara~~ (fatto il 03/10, DECISIONI (33)) (le tappe e le sedute dure di due piani sono nella §31; il passo dell'onboarding nella §29) | — | fatta (03/10) |
 | **§33** | Il catalogo degli esercizi e la scheda da PT | free-exercise-db (152 + 17 nostri; le foto della sorgente dal 26/10, in miniatura) in un file del jar, una tabella per le chiavi, la ricerca in memoria; le regole di un PT con le fonti, sport per sport per le discipline dell'app; i nomi in italiano e in inglese, e la ricerca nelle due lingue; Java fa scheletro e candidati, il modello legge le parole e sceglie fra quattro; «Sostituisci»; i nomi scritti a mano collegati; tutte le barre a trattini. Piano in `CATALOGO-ESERCIZI.md`, sette lotti | Davide (selezione, nomi, tabelle) | su `main` (05/10): lotti 0-6 e lo scan; il modello sui nomi liberi e i nomi nella lingua del momento non si fanno (Luca, 05/10); restano due punti dello scan e le revisioni di Davide |
@@ -4508,6 +4486,7 @@ ragione va in `docs/DECISIONI.md`. Il dettaglio di ogni sessione è nella §6, s
 | **§88** | La frase del mattino | le cinquanta frasi di `FRASI-DEL-MATTINO.md`, una al giorno, nella notifica (dopo la §75) o sulla Home; le «estratto» da controllare sulla fonte, la 43 a Davide | Luca: dove e come gira | in lista (09/11) |
 | **§89** | Il bundle id a Myono | app nuova su App Store Connect e Google Play, profilo di firma nuovo, segreti `HYBRX_*` ricreati con il nome nuovo | Luca | per Luca |
 | **§91** | La CI come in Fedelix, il resto | la protezione di `main` su GitHub (GitHub Pro); il ramo `develop` con l'ambiente di test | il conto di GitHub Actions; GitHub Pro | controlli e SpotBugs bloccante fatti (13/11), il resto in lista |
+| **§93** | La cancellazione di Strava, il secondo rilascio | togliere la pulizia, la chiave `source.strava`, le prove con `STRAVA` | il primo rilascio in produzione, e la riga del registro | da fare dopo il deploy (13/11) |
 | ~~**§50**~~ | Niente grassetto fuori dai titoli | fatta: i titoli a 500, tutto il resto a 400 (`NothingIsBoldButTitlesTest`) | — | fatta il 31/10 |
 | **§51** | Alleggerire il codice senza cambiare quello che fa | il CSS diviso e potato, le quattro classi più grandi spezzate, l'archivio delle decisioni | nessuno | deciso il 31/10, in lista |
 | **§52** | Rifinitura motore Ada | il banco delle settimane di Davide, gli errori dell'uso dentro il banco, il motore dove sbaglia, il criterio di uscita | Luca per gli errori e il criterio; Davide per le settimane | deciso il 31/10, in lista: condizione per l'uscita |
@@ -4564,7 +4543,6 @@ E fuori da ogni sessione, ferme per una ragione che non è il codice:
 | **13.14** | Il passo del Totale dei lap, con lap senza distanza | **in lista** (25/09): vedi §13.14 | — |
 | **13.15** | Il monitor dei pasti toglie le attive di tutta la giornata, dal telefono | **deciso da Luca e fatto** (20/10), obiettivo fisso: vedi §13.15 | Davide va avvisato |
 | **13.16** | Le calorie di un allenamento da Health Connect sono le sole attive | **fatto** (20/10): vedi §13.16 | — |
-| ~~**§23, taglio 5**~~ | ~~**Un evento `update` di Strava cancella e reimporta l'attività**~~ | non serve più: Strava tolto il 19/10 (§15) | — |
 | **§23, taglio 7** | **Due decisioni di Luca**: il doppio tocco senza script che paga due volte (una domanda, una nota, una lettura della foto), e quanto vale oggi su Railway il tetto delle chiamate di tutta la piattaforma (2000 nel codice, 1000 messo il 23/09) | **in lista** (26/09), **da dire a Luca**: vedi §23, «In lista dopo i difetti del check-up e del coach (7)» | — |
 | **§23, taglio 8** | **Tre query in lettura per Luca**: quanti record sono scritti due volte (D9, e l'indice unico che li eviterebbe), quanti record di nuoto il «+» ha salvato come 0,15 m prima del 27/09, e quanti risultati di oltre 24 ore bloccano il salvataggio del loro foglio | **in lista** (27/09), **da dire a Luca**: vedi §23, «In lista dopo i difetti dello storico e dei record» e «… dopo le verifiche» | Luca le fa girare, e decide se e come correggere |
 | **§23, taglio 10** | **Le query in lettura dei valori ×10** salvati dalla configurazione prima della correzione («39,5» kg come 395, «12,5» km come 125, un peso target fino a 39,9 come 399), in `OPERAZIONI.md` §1.1 | **in lista** (27/09), **da dire a Luca**: vedi §23, «In lista dopo i difetti dell'ingresso» | Luca le fa girare, e decide se correggere a mano o chiederlo all'atleta (la soglia dei km con Davide, nella query 100 come esempio). E un passo a mano che resta: chi attiva un account scrive all'atleta, perché la pagina glielo promette (T10-D16, `OPERAZIONI.md` §1.1) |
@@ -4860,13 +4838,12 @@ mettilo in lista»*. Nella carta «Lap» di un'attività, `ActivityLaps.totalPac
 **tutti** i lap (`totalSeconds()`) per la distanza dei soli lap che ce l'hanno (`totalMeters()` conta
 zero quelli senza). Dal 25/09 i lap arrivano anche dal telefono (7bab415), e un lap del telefono può
 non avere la distanza: allora il Totale mostra una distanza parziale e un passo più lento del vero.
-Con i lap del .FIT e di Strava non succede, perché la distanza c'è sempre.
+Con i lap del .FIT non succede, perché la distanza c'è sempre.
 
 **Come si farebbe.** Il passo del Totale sul tempo e sulla distanza dei soli lap che hanno una
 distanza, oppure niente passo (e «—» nella distanza) quando anche un solo lap non ce l'ha; da
 scegliere guardando cosa fa Garmin. Una prova con due lap, uno senza distanza. (Il commento di
-`activity/detail.html` che diceva che i lap «arrivano dal .FIT o da Strava» dice anche il telefono dal
-26/09, taglio 5.)
+`activity/detail.html` che diceva da dove arrivano i lap dice anche il telefono dal 26/09, taglio 5.)
 
 **Se non si fa.** Chi importa dal telefono un allenamento con qualche lap senza distanza legge nel
 Totale un passo sbagliato, senza niente che lo segnali.

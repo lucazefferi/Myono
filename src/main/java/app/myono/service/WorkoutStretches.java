@@ -190,7 +190,7 @@ public final class WorkoutStretches {
     }
 
     /**
-     * Il passo in movimento di un pezzo, in secondi al chilometro: dalla velocità quando c'è (un .FIT, Strava),
+     * Il passo in movimento di un pezzo, in secondi al chilometro: dalla velocità quando c'è (un .FIT, il telefono),
      * altrimenti dalla serie del passo (uno screenshot), sempre come velocità media - la media dei passi pesa di più i
      * secondi lenti.
      */

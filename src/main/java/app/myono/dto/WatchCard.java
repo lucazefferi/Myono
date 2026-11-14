@@ -11,8 +11,8 @@ import java.util.Locale;
  * a cui la seduta si e' unita, da dove viene, quante ripetute i suoi giri hanno riempito, e quante ripetute sono state nel
  * passo della scheda. I conti sono qui e non nel template.
  *
- * @param title    il nome dell'allenamento come l'ha dato l'orologio o Strava, o null
- * @param source   la fonte: {@code FIT_UPLOAD}, {@code STRAVA}, {@code HEALTH_CONNECT}, {@code HEALTHKIT}
+ * @param title    il nome dell'allenamento come l'ha dato l'orologio, o null
+ * @param source   la fonte: {@code FIT_UPLOAD}, {@code HEALTH_CONNECT}, {@code HEALTHKIT}
  * @param km       i chilometri misurati, con un decimale, o null
  * @param filled   i tempi che vengono da un giro, riscaldamento e defaticamento compresi
  * @param onPace   le ripetute di lavoro nel passo, fra quelle con un tempo e un bersaglio
@@ -66,7 +66,7 @@ public record WatchCard(String title, String source, BigDecimal km, int filled, 
                 measured, List.copyOf(over));
     }
 
-    /** La chiave del nome della fonte: «File .FIT», «Strava», «Salute». */
+    /** La chiave del nome della fonte: «File .FIT», «Salute». */
     public String sourceKey() {
         return "source." + source.toLowerCase(Locale.ROOT);
     }

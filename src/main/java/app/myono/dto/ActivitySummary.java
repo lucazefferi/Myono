@@ -36,7 +36,7 @@ public record ActivitySummary(
         /**
          * Cadence as the source reports it, and for running that is <b>per leg</b>.
          *
-         * <p>Strava and a Garmin FIT session both store a runner turning over at 176 steps a minute
+         * <p>A Garmin FIT session stores a runner turning over at 176 steps a minute
          * as 88. It is carried here exactly as it arrived and doubled once, where it is described to
          * the coach — converting on the way in would leave a column whose meaning depends on which
          * sport the row happens to be.
@@ -45,7 +45,7 @@ public record ActivitySummary(
         Integer avgPowerWatts,
         Integer calories,
         /**
-         * Where the workout came from: {@code STRAVA} or {@code FIT_UPLOAD}.
+         * Where the workout came from: {@code FIT_UPLOAD}, {@code HEALTHKIT}, {@code HEALTH_CONNECT} and the others.
          *
          * <p>On the last-session card this is the badge. "Synced" on its own would be a claim
          * without content — an athlete who uses both wants to know which of the two brought this
@@ -79,7 +79,7 @@ public record ActivitySummary(
          * component.
          */
         Integer maxPowerWatts,
-        /** The metres climbed, as the device or Strava counted them, or null when nothing was. */
+        /** The metres climbed, as the device counted them, or null when nothing was. */
         Double elevationGainMeters) {
 
     /**

@@ -1044,6 +1044,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-11-13 (19) — SpotBugs, le ultime 12 da correggere: i setter dei moduli copiano, il vettore delle note pure; 23 restano, da approvare come eccezioni
 - 2026-11-13 (20) — SpotBugs a zero e bloccante: 22 eccezioni approvate, una per campo o per metodo
 - 2026-11-13 (21) — La CI di Fedelix per intero, per main: Dependency-Check solo quando cambia il pom, il giro notturno del database NVD, la guida
+- 2026-11-13 (22) — Strava se ne va del tutto: gli allenamenti importati si cancellano, e il nome resta solo nella storia
 
 ### Dalla specifica (agosto): le deviazioni e le decisioni di allora
 
@@ -48702,3 +48703,43 @@ sola icona e le pastiglie di scelta, che non sono pieni. Bento non cambia.
 
 Prove: `GalassiaTest.theFillsAreGlass` (alla cascata, per ogni pieno: il colore del vetro, il fondo, l'alone solo suo,
 l'inchiostro; lo spento; Bento pieno) e `theCalorieRingGlows` (il gradiente, l'alone, Bento pieno), viste rosse senza il blocco.
+
+## 2026-11-13 (22) — Strava se ne va del tutto: gli allenamenti importati si cancellano, e il nome resta solo nella storia
+
+Il 19/10 (2026-10-19 (9)) Strava era uscito dall'applicazione, ma la sua storia era rimasta di proposito: gli allenamenti
+importati, con i giri e i grafici, e la targhetta «Strava» nello storico. Il 13/11 Luca: *«strava è stata tolta quindi non ci
+deve essere nulla di lei al massimo la decisione su doc, fai un paio di passate»*. E alle tre domande che ne sono uscite: degli
+allenamenti importati *«Cancelliamoli»* (contro la proposta di tenerli senza nome, e sapendo che non si torna indietro); nei
+documenti restano solo i registri della storia (*«Decisioni, scan, archivio»*); e via anche Strava nominata come app di terzi,
+negli esempi del coach e nella frase di Salute.
+
+**Le passate.** Quattro, su tutto il repository, con la parola intera (in italiano «mostrava» e «registrava» la contengono):
+- **il codice**: niente che funzionasse ancora per Strava. Nessuna classe, chiamata, variabile o configurazione; il
+  riconoscimento degli sport (`SportType.normalize`) è generico, e Strava stava solo nei commenti. Restavano due legami con i
+  dati vecchi: la targhetta `source.strava` e una riga di `EverySourceHasANameTest`;
+- **lo schema**: nessuna tabella, colonna o vincolo vivo. Il vincolo `heard_about` di V69 ammetteva `'STRAVA'`, ma la sua
+  tabella è caduta con V70. Restavano solo i valori nei dati (`activities.source`, `activity_sources.provider`,
+  `activity_laps.source`). Le migrazioni vecchie non si toccano: sono la storia dello schema, con le impronte controllate;
+- **le prove**: circa 40 file che usano `STRAVA` come fonte di comodo per provare l'unione di due allenamenti;
+- **i documenti**: la maggior parte qui, nel registro dello scan e nell'archivio; nei vivi, le note «tolto il 19/10».
+
+**Cosa si fa, in due rilasci come la V167.**
+- **Il primo** (questo): `StravaHistorySweep` cancella all'avvio, prima che la versione riceva traffico, tutto quello che resta
+  di Strava a ogni atleta che ne ha, con la strada di ogni fonte tolta (`ActivityService.deleteAllFromSource`, la stessa del
+  consenso ritirato): un allenamento solo di Strava se ne va con i giri e i grafici, e la seduta che chiudeva torna da fare; uno
+  visto anche dal telefono o da un file resta, ricostruito da quella fonte; uno importato prima delle fonti multiple si
+  cancella. Il conto va nel registro (`Strava history sweep: …`). `TheStravaHistoryLeavesIT` lo prova su un database vero, ed
+  è stata vista rossa con la pulizia vuota. Nello stesso rilascio, Strava esce dai commenti e dai testi del codice, dagli
+  esempi del coach (`CoachPrompt`, lo strumento della foto di un allenamento) e dalla frase di Salute su iPhone, e dai
+  documenti vivi: `SPECIFICA.md` (le note datate restano, senza il nome), `OPERAZIONI.md` (la §9 dice ora della pulizia),
+  `MODELLO.md`, `APP-MOBILE.md`, `README.md`, `DA-FARE.md` (la §15 e le voci chiuse se ne vanno), i mock e la presentazione;
+- **il secondo** (`DA-FARE.md` §93), dopo aver letto nel registro che la pulizia ha finito: via la pulizia, la targhetta
+  `source.strava` e le prove che usano ancora `STRAVA`. Allora il nome resterà solo qui, nel registro dello scan,
+  nell'archivio e nei commenti delle migrazioni.
+
+**Non si torna indietro**: gli allenamenti cancellati non si ricostruiscono, se non da una copia di sicurezza del database
+fatta prima del rilascio. Il 19/10 gli atleti collegati erano due, ma ha allenamenti importati anche chi si era
+scollegato prima: quanti atleti e quanti allenamenti, lo scrive il registro al primo avvio.
+
+**Deliberatamente non fatto.** Niente avviso ai due atleti. E il testo del registro e il nome della classe dicono «Strava»:
+sono codice di passaggio, e il registro deve dire cosa è stato tolto.

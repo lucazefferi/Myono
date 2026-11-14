@@ -20,7 +20,7 @@ public record ActivityLaps(List<ActivityLap> laps) {
         return laps.isEmpty();
     }
 
-    /** I decimi si scrivono se la fonte li ha dati: il {@code .FIT} sì, Strava no. */
+    /** I decimi si scrivono se la fonte li ha dati: il {@code .FIT} sì, il telefono no. */
     public boolean tenths() {
         return laps.stream().anyMatch(lap -> Math.round(lap.elapsedSeconds() * 10) % 10 != 0);
     }
