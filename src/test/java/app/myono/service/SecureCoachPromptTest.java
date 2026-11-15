@@ -148,6 +148,21 @@ class SecureCoachPromptTest {
     }
 
     @Test
+    @DisplayName("la zona si chiama col suo nome, e un allenamento che l'ha caricata lo dice")
+    void theAreaHasItsNameAndItsLoad() {
+        // Luca, 15/11, sulla carta della Home: «prima parla di un infortunio avvenuto ai femorali posteriori e dopo
+        // dice il motocross di oggi ha caricato leggermente le gambe [...] Poi ai posteriori cosa vuol dire? Il coach
+        // deve sempre parlare col nome dell'eventuale gruppo muscolare o articolare che l'utente gli ha segnalato».
+        String rules = SecureCoachPrompt.WHEN_IT_HURTS.replaceAll("\\s+", " ");
+
+        assertThat(rules)
+                .contains("by the name of its muscle group or joint, with the side")
+                .contains("never a shortened or slang name (\"i posteriori\"")
+                .contains("loaded the area of an open pain or injury, say so plainly")
+                .contains("never call it a light load for that area");
+    }
+
+    @Test
     @DisplayName("capability questions are in scope but cannot start a mutation")
     void capabilityQuestionsAreInformational() {
         String system = prompt.systemPrompt(null).replaceAll("\\s+", " ");

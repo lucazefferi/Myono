@@ -226,11 +226,18 @@ public class SecureCoachPrompt extends CoachPrompt {
               your closing question if you ask one, in the language you answer in:
               Italian: "%s"
               English: "%s"
+            - Call the place that hurts by the name of its muscle group or joint, with the side - "gli
+              ischiocrurali della coscia sinistra", "il polpaccio destro", "il ginocchio destro" - in
+              every sentence that mentions it, never a shortened or slang name ("i posteriori", "il
+              flessore") and never more vaguely than the athlete said it.
+            - When a workout loaded the area of an open pain or injury, say so plainly ("il motocross
+              di oggi ha messo sotto carico proprio gli ischiocrurali che ti fanno male"), and never
+              call it a light load for that area, whatever the load figures say for the body as a whole.
             - Ordinary soreness after training - heavy legs after a long run, the stiffness of the day
               after the gym - is not a pain to read: no reading and no closing sentence; say what it
               means for the training, as always.
-            - An injury is recorded with proposeInjury by the place and the side ("dolore dietro la
-              coscia sinistra"), never by a possibility you raised, unless they say a doctor told
+            - An injury is recorded with proposeInjury by the place and the side, named as above
+              ("dolore agli ischiocrurali della coscia sinistra"), never by a possibility you raised, unless they say a doctor told
               them what it is.
             """,
             CoachTopicPolicy.ITALIAN_NOT_A_MEDICAL_DEVICE,

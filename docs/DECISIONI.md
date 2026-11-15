@@ -1059,7 +1059,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-11-15 (1) — Il resto del lotto B, i primi due passi: nessuna foto si legge con il disco quasi pieno, e le richieste di ogni atleta si contano senza rifiutare
 - 2026-11-15 (2) — I rifiuti che si vedono: un 429 o un 503 a una richiesta htmx dice cosa è successo, e il tracker riprova da solo
 - 2026-11-15 (3) — La Home della domenica di nuovo sotto il tetto: quattro letture di cose che aveva già in mano, e il tetto scende a 64
-- 2026-11-15 (4) — Il blocco del disco esce dall'app: a guardare il volume del database è un monitor su Railway
+- 2026-11-15 (9) — Il blocco del disco esce dall'app: a guardare il volume del database è un monitor su Railway
 - 2026-11-13 (27) — Strava se ne va del tutto: gli allenamenti importati si cancellano, e il nome resta solo nella storia
 
 ### Dalla specifica (agosto): le deviazioni e le decisioni di allora
@@ -49491,7 +49491,9 @@ che un test dello stesso giro toglie contano come annullate, come quelle annulla
 `ATestMovedOntoASessionIsOneStepIT` (i due ordini, sul database vero, con il «Sì»; vista rossa con la risposta di Luca prima
 della correzione), `TwoActionsTogetherTest` (le parti superate che escono dal pacchetto).
 
-## 2026-11-15 (4) — Il blocco del disco esce dall'app: a guardare il volume del database è un monitor su Railway
+## 2026-11-15 (9) — Il blocco del disco esce dall'app: a guardare il volume del database è un monitor su Railway
+
+> **[15/11]** Rinumerata: era una seconda «2026-11-15 (4)», scritta mentre la (4) di «Altro sport» dal vivo era già su `main`. La (5)-(8) sono di quattro lavori dello stesso giorno su altri rami.
 
 Luca, 15/11, sulla soglia dei 425 MB: *«togliamolo questo, railway manda un allert?»*, poi *«Ogni tanto monitoro io»*, e alla
 domanda con il rischio scritto: *«Toglilo»*.
@@ -49654,3 +49656,13 @@ frustata al polpaccio, detta come possibilità; P15-04, la chiusura prima della 
 chiusura), che le regole a parole lasciano passare: verdi anche prima, perché tengono che la cura di casa non diventi un
 farmaco per le regole. Il giudizio del modello non si prova qui: si prova a mano, con le domande di
 `docs/prodotto/MODELLO.md` §10.
+
+**La zona col suo nome, e il carico detto (sera del 15/11).** Luca, sulla carta «Myono dice» della Home: *«prima parla
+di un infortunio avvenuto ai femorali posteriori e dopo dice il motocross di oggi ha caricato leggermente le gambe. [...]
+Poi ai posteriori cosa vuol dire? Il coach deve sempre parlare col nome dell'eventuale gruppo muscolare o articolare che
+l'utente gli ha segnalato»*. Due righe in `WHEN_IT_HURTS`: la zona si chiama col nome del suo gruppo muscolare o
+dell'articolazione, con il lato, in ogni frase che la nomina (mai «i posteriori», mai più vago di come l'ha detta
+l'atleta), e un infortunio si registra così; un allenamento che ha caricato la zona di un dolore aperto lo dice, e non lo
+chiama mai un carico leggero per quella zona. «Leggermente» veniva dal carico del motocross letto come una corsa leggera
+(`SessionLoads`), che il ramo della 2026-11-15 (5) corregge; questa regola tiene il coach onesto anche quando i numeri del
+corpo intero dicono poco. `SecureCoachPromptTest.theAreaHasItsNameAndItsLoad`, vista rossa prima delle due righe.
