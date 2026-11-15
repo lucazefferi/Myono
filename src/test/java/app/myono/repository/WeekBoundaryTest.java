@@ -75,9 +75,7 @@ class WeekBoundaryTest {
     @DisplayName("only the sports with a kilometre target count towards the distance")
     void onlyTheGoalSportsCount() throws IOException {
         assertThat(read(REPOSITORY))
-                // E mai i km di uno sport «Altro» (15/11): dal vivo un motocross puo' avere quelli del GPS, e non sono
-                // volume. Su PostgreSQL lo prova TheHistoryIsReadWithABoundIT.
-                .contains("FILTER (WHERE (?::text[] IS NULL AND upper(a.sport_type) <> 'OTHER')")
+                .contains("FILTER (WHERE ?::text[] IS NULL")
                 .contains("OR a.sport_type = ANY(?::text[])), 0) AS meters");
         assertThat(read(DASHBOARD))
                 .as("the sports come from the targets the athlete actually declared")
@@ -86,8 +84,8 @@ class WeekBoundaryTest {
     }
 
     /**
-     * And with no target declared, nothing is filtered - but the kilometres of an «Altro» sport, since 15/11, in the
-     * bars and in the median alike (they are the same query).
+     * And with no target declared, nothing is filtered - but the kilometres of a sport the app does not recognise,
+     * since 15/11, in the bars and in the median alike (the same query; {@code TheHistoryIsReadWithABoundIT}).
      *
      * <p>The fallback basis is the athlete's own median weekly distance. Narrowing what feeds the
      * bars without narrowing what feeds the median would move the yardstick along with the thing

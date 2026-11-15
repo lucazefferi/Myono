@@ -294,7 +294,8 @@ public class ActivityQueryRepository {
      * and belongs in the session count and the duration - it is not part of a running target, and
      * counting it there makes the one figure the card exists for wrong. With no target declared
      * nothing is filtered, because the fallback basis is the athlete's own median distance and
-     * narrowing what feeds it would move the yardstick along with the measurement.
+     * narrowing what feeds it would move the yardstick along with the measurement - nothing but the
+     * kilometres of a sport the app does not recognise (15/11), in the bars and in the median alike.
      *
      * @param zone the athlete's own zone, which decides where each week starts and ends
      * @param countedSports sport ids whose distance counts towards the target; empty means all
@@ -321,13 +322,14 @@ public class ActivityQueryRepository {
                        -- It only happened when the array *was* null - that is, for an athlete who
                        -- has declared no kilometre target - so it never showed up until a new
                        -- account opened its dashboard, and then the page was a 500.
-                       -- And never the metres of an «Altro» sport (15/11): live, a motocross can carry the
-                       -- kilometres of the GPS, and sixty of them on a motorbike are not training volume. The
-                       -- session still counts below; its kilometres are read on the workout itself.
                        COALESCE(sum(a.distance_m)
-                                FILTER (WHERE (?::text[] IS NULL AND upper(a.sport_type) <> 'OTHER')
+                                FILTER (WHERE ?::text[] IS NULL
                                         OR a.sport_type = ANY(?::text[])), 0) AS meters,
-                       count(a.id)                    AS sessions
+                       count(a.id)                    AS sessions,
+                       -- One row per week and sport, summed by week in Java (15/11): whether a sport's
+                       -- kilometres are volume at all is SportType.normalize's rule, and it is not one SQL
+                       -- can say - see below.
+                       a.sport_type                   AS sport_type
                 FROM week_series w
                 LEFT JOIN activities a
                        ON a.user_id = ?
@@ -337,13 +339,30 @@ public class ActivityQueryRepository {
                       -- the clock change; the equality still decides which week a row is in.
                       AND a.start_time >= now() - make_interval(weeks => CAST(? AS integer) + 2)
                       AND date_trunc('week', a.start_time AT TIME ZONE ?) = w.week_local
-                GROUP BY w.week_local
+                GROUP BY w.week_local, a.sport_type
                 ORDER BY w.week_local
                 """,
-                (rs, row) -> new WeeklyVolume(
-                        rs.getTimestamp("week_start").toInstant(),
-                        rs.getDouble("meters"),
-                        rs.getInt("sessions")),
+                rs -> {
+                    // The kilometres of a sport the app does not recognise are not training volume (15/11). Live, an
+                    // «Altro» can carry the kilometres of the GPS; and Luca, the same day: «Escludi gli sport importati
+                    // dal volume settimanale se l'app non lo riconosce» - a ski tour or a sail from a watch arrives
+                    // under the provider's own name, which normalize reads as OTHER. Their sessions still count; their
+                    // kilometres are read on the workout itself. With a kilometre target the filter above already
+                    // keeps only the sports chosen.
+                    java.util.Map<Instant, double[]> byWeek = new java.util.LinkedHashMap<>();
+                    while (rs.next()) {
+                        double[] week = byWeek.computeIfAbsent(rs.getTimestamp("week_start").toInstant(),
+                                start -> new double[2]);
+                        String sport = rs.getString("sport_type");
+                        if (sports != null || (sport != null && SportType.normalize(sport) != SportType.OTHER)) {
+                            week[0] += rs.getDouble("meters");
+                        }
+                        week[1] += rs.getInt("sessions");
+                    }
+                    List<WeeklyVolume> volumes = new java.util.ArrayList<>();
+                    byWeek.forEach((start, week) -> volumes.add(new WeeklyVolume(start, week[0], (int) week[1])));
+                    return volumes;
+                },
                 athleteZone, weeks, athleteZone, athleteZone, sports, sports, userId, weeks,
                 athleteZone);
     }

@@ -487,6 +487,17 @@ class ANamedSportIsReadOnceTest {
                 .contains(SportNameReader.UNREAD);
         assertThat(SportNameReader.UNREAD.byDistance()).isFalse();
         assertThat(SportNameReader.INSTRUCTIONS).contains("\"measuredByDistance\":<true|false>");
+        // Mai per uno sport su un mezzo a motore (Luca, 15/11, poche ore dopo aver chiesto il GPS per il motocross: «annulla
+        // totalmente il GPS dal motocross perché nessuno gira in moto col telefono. Sbaglio io, errore mio»).
+        String byDistance = SportNameReader.INSTRUCTIONS.substring(
+                SportNameReader.INSTRUCTIONS.indexOf("- \"measuredByDistance\""),
+                SportNameReader.INSTRUCTIONS.indexOf("- Only these values"));
+        String isTrue = byDistance.substring(0, byDistance.indexOf("False"));
+        String isFalse = byDistance.substring(byDistance.indexOf("False"));
+        assertThat(isTrue).as("a forza umana, all'aperto").contains("mountain biking", "cross-country skiing", "kayaking",
+                "rowing").doesNotContainIgnoringCase("motocross").doesNotContainIgnoringCase("enduro");
+        assertThat(isFalse).as("ogni sport su un mezzo a motore").containsIgnoringCase("motor")
+                .contains("motocross", "enduro", "trial", "quad", "kart").contains("nobody rides with a phone");
         // E non sposta l'impronta né il carico: è un dato per la pagina dal vivo, non per il coach.
         SportLoad read = namedSports.of(ATHLETE, "Motocross").orElseThrow();
         assertThat(read.load()).isEqualTo(new SportLoad(read.lower(), read.upper(), read.core(), read.hard(),

@@ -249,7 +249,7 @@ public class LiveWorkoutController {
                 .map(PlannedSessionView::durationMin).map(minutes -> minutes * 60).orElse(null));
         // «Altro sport» si misura a tempo (08/11): niente GPS, come con la posizione spenta nei consensi, e la pagina lo dice
         // a modo suo (data-time-only). Tranne quando la lettura del nome della sua seduta dice che si misura in distanza
-        // (15/11, il motocross): allora il GPS e' quello della corsa, con i km e la velocita' al posto del passo.
+        // (15/11: la mountain bike, lo sci di fondo, il kayak; non gli sport a motore): allora il GPS e' quello della corsa, con i km e la velocita' al posto del passo.
         boolean named = LiveWorkoutService.TIME_ONLY.contains(chosen);
         boolean ownName = named && session.map(PlannedSessionView::ownName).isPresent();
         boolean byDistance = ownName && planned.measuredByDistance(userId, session.get().id());

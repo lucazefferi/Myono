@@ -49915,6 +49915,12 @@ più**: la stessa risposta porta un campo, `measuredByDistance`, vero quando chi
 arrampicata in palestra, yoga, boxe. Il server lo valida come gli altri campi: se manca o non è un sì o un no la risposta non
 si tiene. Sta in `named_sport_loads.by_distance` (V233, falso per un nome non letto: lo dice un `CHECK`), in
 `SportLoad.byDistance`, e lo chiede `NamedSports.measuredByDistance(atleta, nome)`, falso finché il nome non è letto.
+**Mai per gli sport a motore** (15/11, poche ore dopo). Luca: *«annulla totalmente il GPS dal motocross perché nessuno gira
+in moto col telefono. Sbaglio io, errore mio»*. Il prompt della lettura ora dice vero solo per gli sport all'aperto a forza
+umana - bici e mountain bike, sci di fondo e scialpinismo, kayak, canoa, canottaggio, SUP, skiroll, pattini - e falso per
+ogni sport su un mezzo a motore (motocross, enduro, trial, quad, moto, kart, auto, moto d'acqua), oltre che per quelli dove
+la distanza non dice niente. Il motocross torna a tempo, com'era dall'08/11; cosa carica non cambia. Nessuna riga da
+correggere: V233 non è ancora in produzione.
 *Non fatto qui, di proposito*: la pagina dal vivo non cambia in questo commit - accendere il GPS a un «Altro» è un lavoro suo,
 con la pagina da guardare, e si appoggia a questo (fatto lo stesso giorno: 2026-11-15 (6), «Il GPS per uno sport «Altro»»). Non entra nel carico, nelle calorie né nell'impronta dei riquadri: non
 riscrive nessun commento. E i nomi letti prima di questo campo non ci sono: V233 non è ancora in produzione.
@@ -50024,8 +50030,8 @@ proposta di far contare almeno gli sport a tempo, aveva risposto di mettere la p
   riprova», dopo l'invio; dal sesto il riepilogo lo dice prima, con la sua frase - sotto): prima la pausa da
   sola la fermava all'ultima volta vista. È il prezzo della decisione, ed è scritto qui perché qualcuno lo incontrerà.
 - **Le ripetute dal vivo non sono cambiate** (`intervals.js`): una serie ferma da più di un minuto si chiude dove il
-  telefono l'ha vista (le ripetute non hanno una pausa, e i recuperi sono a tempo). Luca ha parlato dell'allenamento in
-  corso della carta in Home; se la regola deve uscire anche da lì è una decisione a parte.
+  telefono l'ha vista (le ripetute non hanno una pausa, e i recuperi sono a tempo). Luca l'ha confermato lo stesso
+  giorno: per le ripetute va bene così.
 - **La seduta di ieri.** La pagina dal vivo tiene la seduta dell'indirizzo anche se è di ieri, purché ancora aperta (non
   fatta, non saltata) e dello sport giusto: un allenamento iniziato ieri e salvato oggi torna con il suo nome e il suo
   bersaglio (`LiveWorkoutController.sessionOf`, prima oggi e poi ieri; le sedute sono quelle di `plannedFor`, lette per
@@ -50084,6 +50090,23 @@ sport è e applicare gps se ha senso)»*. Se un nome è di uno sport che si misu
   una: `AnotherSportHasItsNameTest` (i tetti; la seduta di un altro atleta), `TheRunStartsFromTodaysCardTest` (la pagina),
   `ALiveRunSavesOnlyWhatThePageSendsTest` (il server decide), `TheRunStartsFromTheHomeTest` (il markup). Sul PostgreSQL
   vero `ALiveRunIsInTheHistoryIT.anotherSportByDistanceSavesItsKilometres`, vista rossa rimettendo il passo.
+
+**Tre decisioni di Luca dopo la revisione (15/11, settimo commit).**
+
+- **Niente GPS per gli sport a motore**: *«annulla totalmente il GPS dal motocross perché nessuno gira in moto col telefono.
+  Sbaglio io, errore mio»*. Lo decide la lettura del nome, che per quelli ora risponde no (2026-11-15 (5)): la pagina dal
+  vivo di un «Motocross» è di nuovo a tempo. Quello che è stato costruito per il GPS di «Altro sport» resta, per gli sport
+  a forza umana che la lettura dice in distanza - la mountain bike, lo sci di fondo, il kayak -, con lo stesso tetto di
+  30 m/s. Le prove e le catture del quinto commit usano «Motocross» come nome di prova con una lettura finta «in
+  distanza»: provano la pagina, non cosa si legge del motocross.
+- **Gli sport importati che l'app non riconosce stanno fuori dal volume**: *«Escludi gli sport importati dal volume
+  settimanale se l'app non lo riconosce»*. Il sesto commit toglieva i km delle sole attività «Altro» scritte dall'app; ora
+  di ogni attività il cui sport `SportType.normalize` legge come «Altro» - uno sci, una vela di un orologio, con il nome
+  del fornitore. La regola è di Java e SQL non la sa dire, quindi `weeklyVolumes` torna una riga per settimana e per sport
+  e le somma Java: una query sola, come prima. Le sedute si contano tutte.
+- **Le ripetute dal vivo tengono la pausa dopo un minuto**: confermato da Luca, va bene così. Una serie ferma da più di un
+  minuto si chiude dove il telefono l'ha vista (`intervals.js`, `STALE_MS`); solo la registrazione libera non si ferma più
+  da sola.
 
 **Dopo la seconda revisione indipendente (15/11, sesto commit).** Niente che bloccasse; otto correzioni.
 

@@ -213,8 +213,9 @@ public class NamedSports {
     }
 
     /**
-     * Se uno sport «Altro» si misura in distanza, con il GPS, per il nome che l'atleta gli ha dato (15/11, Luca: <i>«metti
-     * gps anche per motocross così uno sa quanti km ha fatto»</i>). Lo dice la lettura del nome; falso finché il nome non è
+     * Se uno sport «Altro» si misura in distanza, con il GPS, per il nome che l'atleta gli ha dato (15/11, Luca: <i>«coach
+     * deve capire che sport è e applicare gps se ha senso»</i>; non per gli sport a motore, che la lettura dice di no:
+     * <i>«nessuno gira in moto col telefono»</i>). Lo dice la lettura del nome; falso finché il nome non è
      * stato letto o quando non dice uno sport - e allora «Altro sport» resta a tempo, com'è dall'08/11
      * ({@code LiveWorkoutService.TIME_ONLY}). Chi lo chiede per un nome mai letto ne fa partire la lettura.
      */

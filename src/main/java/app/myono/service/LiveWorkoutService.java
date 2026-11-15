@@ -56,9 +56,10 @@ public class LiveWorkoutService {
 
     /**
      * Gli sport dal vivo che si misurano a tempo, senza GPS e senza km (08/11): «Altro sport», quello scritto dall'atleta
-     * col suo nome. Lo yoga o il padel non hanno una distanza. <b>Dal 15/11 non tutti</b> (Luca: <i>«metti gps anche per
-     * motocross così uno sa quanti km ha fatto [...] anche per enduro, ciclismo ecc coach deve capire che sport è e
-     * applicare gps se ha senso»</i>): uno sport «Altro» il cui nome la lettura dice misurato in distanza
+     * col suo nome. Lo yoga o il padel non hanno una distanza. <b>Dal 15/11 non tutti</b> (Luca: <i>«coach deve capire che
+     * sport è e applicare gps se ha senso»</i>; chiesto per il motocross e ritirato per gli sport a motore lo stesso
+     * giorno, <i>«nessuno gira in moto col telefono»</i>: lo dice la lettura del nome, che per quelli risponde no): uno
+     * sport «Altro» il cui nome la lettura dice misurato in distanza - la mountain bike, lo sci di fondo, il kayak -
      * ({@link NamedSports#measuredByDistance}) usa il GPS e salva i suoi km, con il tetto di {@link #FASTEST_NAMED_MPS}.
      * Lo decide il server, per la seduta dell'indirizzo; senza quella lettura resta a tempo.
      */
@@ -112,9 +113,10 @@ public class LiveWorkoutService {
     static final double FASTEST_RIDE_MPS = 22.0;
 
     /**
-     * Per uno sport «Altro» misurato in distanza (15/11), 30 m/s di media: 108 km/h. Il tetto della corsa (24 km/h) o
-     * della bici (79) rifiuterebbe un motocross, che fa 40-60 km/h di media, un enduro o un kart; e qui non c'e' un
-     * record da proteggere ne' un passo che finisce nel prompt - di questi sport si tengono i km e il tempo. Il numero e'
+     * Per uno sport «Altro» misurato in distanza (15/11), 30 m/s di media: 108 km/h. Scelto quando fra questi sport
+     * c'era il motocross, che fa 40-60 km/h di media; gli sport a motore non si leggono piu' in distanza (stesso giorno), e
+     * il tetto e' rimasto com'era, largo: copre una discesa in mountain bike o sugli sci, e qui non c'e' un record da
+     * proteggere ne' un passo che finisce nel prompt - di questi sport si tengono i km e il tempo. Il numero e'
      * quello del telefono: {@code run.js} scarta come salto del GPS ogni tratto piu' veloce di 30 m/s ({@code RULES},
      * {@code fastest}), quindi una media oltre non puo' averla contata una pagina vera. Uno sport piu' veloce di cosi' - un
      * circuito in auto - perde i tratti oltre i 108 km/h sul telefono, e si salva con quelli che restano.

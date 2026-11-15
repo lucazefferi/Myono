@@ -95,11 +95,25 @@ class TheHistoryIsReadWithABoundIT extends DatabaseIntegrationTestBase {
                 VALUES (?, ?, 'IN_APP', ?, ?, 'OTHER', 'Motocross', 4320, 60000)
                 """, UUID.randomUUID(), athlete, UUID.randomUUID().toString(), Timestamp.from(now.minus(3, ChronoUnit.HOURS)));
 
+        // E uno sport importato che l'app non riconosce (Luca, 15/11: «Escludi gli sport importati dal volume settimanale
+        // se l'app non lo riconosce»): uno sci di fondo di un orologio sta nel database con il nome del fornitore, e l'app
+        // lo legge come «Altro» (SportType.normalize). Una bici con un nome che l'app riconosce conta.
+        jdbc.update("""
+                INSERT INTO activities (id, user_id, source, external_id, start_time, sport_type, duration_s, distance_m)
+                VALUES (?, ?, 'WATCH', ?, ?, 'BackcountrySki', 7200, 18000), (?, ?, 'WATCH', ?, ?, 'EBikeRide', 3600, 20000)
+                """, UUID.randomUUID(), athlete, UUID.randomUUID().toString(), Timestamp.from(now.minus(5, ChronoUnit.HOURS)),
+                UUID.randomUUID(), athlete, UUID.randomUUID().toString(), Timestamp.from(now.minus(7, ChronoUnit.HOURS)));
+
         var weeks = activities.weeklyVolumes(athlete, 2, ROME, null);
 
-        assertThat(weeks.stream().mapToDouble(week -> week.distanceMeters()).sum()).isEqualTo(5000);
-        assertThat(weeks.stream().mapToInt(week -> week.sessions()).sum()).as("due allenamenti, uno senza km di volume")
-                .isEqualTo(2);
+        assertThat(weeks).as("una riga per settimana, anche con piu' sport dentro").hasSize(3);
+        assertThat(weeks.stream().mapToDouble(week -> week.distanceMeters()).sum()).as("la corsa e la bici")
+                .isEqualTo(25000);
+        assertThat(weeks.stream().mapToInt(week -> week.sessions()).sum()).as("quattro allenamenti, due senza km di volume")
+                .isEqualTo(4);
+        assertThat(activities.weeklyVolumes(athlete, 2, ROME, List.of("RUNNING")).stream()
+                .mapToDouble(week -> week.distanceMeters()).sum()).as("con un obiettivo in km, solo quello sport")
+                .isEqualTo(5000);
     }
 
     @Test
