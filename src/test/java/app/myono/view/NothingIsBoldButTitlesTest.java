@@ -51,7 +51,12 @@ class NothingIsBoldButTitlesTest {
             ".lp-plans .lp-plans__beta",
             // E i bottoni della vetrina, le chiamate all'azione (Luca, 08/11: «Cta grassettate con alone neon»): l'eccezione
             // ai bottoni pieni senza grassetto del 31/10, solo sulla vetrina.
-            ".lp-btn");
+            ".lp-btn",
+            // La carta dell'allenamento in corso sulla Home, della palestra e dal vivo (Luca, 15/11: «Grassetta un po' il
+            // tutto perché si deve vedere bene, io stesso prima non lo vedevo»; «La carta in Home»): l'occhiello, il tempo
+            // e «Torna all'allenamento». Non la testata del tracker, che ha le stesse classi (TheRunningCardIsBoldTest).
+            ".running-workout .session-counter-eyebrow, .running-workout .session-counter-time, "
+                    + ".running-workout .running-workout-since, .running-workout .running-workout-back");
 
     // Anche la scorciatoia `font:`, dove il peso viene prima della misura: il 1846 dentro l'anello di «Bruciate oggi» era
     // `font: 700 10px` e la pulizia del 31/10, che cercava solo `font-weight`, l'ha lasciato in grassetto (Luca, 02/11).

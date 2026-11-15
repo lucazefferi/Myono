@@ -49991,6 +49991,19 @@ una prova in node prende `durata` dal sorgente e confronta i risultati. (4) `kmL
 una, con la lingua come argomento. (5) Il commento del contatore di `app.js` conta anche la carta dal vivo, e
 `ALLENAMENTI-IN-ESECUZIONE.md` segna come storia «Corsa in corso · Torna alla corsa».
 
+**In grassetto (15/11, terzo commit).** Luca, guardando le catture delle due carte: *«Grassetta un po' il tutto perché si
+deve vedere bene, io stesso prima non lo vedevo»*; alla domanda su cosa, «La carta in Home». L'occhiello (lo stato, il nome
+dello sport e della scheda), il tempo grande e «Torna all'allenamento» delle due carte - la palestra in corso e la
+registrazione dal vivo, anche quella rimasta aperta - passano dal 400 al **500**, nei due stili. Il peso scelto è il 500
+perché è il grassetto della casa: Jost ha due file, 400 e 500 (Luca, 28/10 e 31/10: «massimo due pesi per font», «Titoli
+mettili a 500 anziché 600»; `TwoWeightsPerFontTest`), e un 600 o un 700 il browser lo finge ingrossando il 500. Li ho
+guardati lo stesso, accanto: il 700 finto si vede di più ma è più sporco nelle cifre; con il 500 l'occhiello e il comando si
+leggono, e il tempo stacca. Un peso oltre il 500 vuol dire un file di carattere in più e la regola dei due pesi da
+riaprire, e lo decide Luca. **Non il tracker**: la testata dell'allenamento usa le stesse classi (`.session-counter-time`,
+`-eyebrow`) e resta com'era - le regole stanno sotto `.running-workout`. È un'eccezione al grassetto solo ai titoli,
+scritta in `NothingIsBoldButTitlesTest`; `TheRunningCardIsBoldTest` chiede il peso alla cascata, per le due carte nei due
+stili, e che nel tracker resti 400 (vista rossa prima della regola).
+
 **Provato.** `mobile/tests/run.test.mjs`, nove casi visti rossi prima del codice: la copia tiene nome e seduta e la corsa
 ripresa li ha ancora; dodici forme rotte scartate; niente nel corpo del salvataggio (vista rossa mettendo `ownName` in
 `SAVE_KEYS`); i tre stati con il nome, e un nome con `$&` che resta testo; l'orologio fermo e in corso; i km e «ieri»;
