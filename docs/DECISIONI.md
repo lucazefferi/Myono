@@ -1055,6 +1055,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-11-14 (10) — Le reti di sicurezza senza Cloudflare: chi non è entrato non occupa memoria, uno solo non satura il server né riempie il disco, la bolletta del modello si prenota e si annuncia
 - 2026-11-15 (1) — Il resto del lotto B, i primi due passi: nessuna foto si legge con il disco quasi pieno, e le richieste di ogni atleta si contano senza rifiutare
 - 2026-11-15 (2) — I rifiuti che si vedono: un 429 o un 503 a una richiesta htmx dice cosa è successo, e il tracker riprova da solo
+- 2026-11-15 (3) — La Home della domenica di nuovo sul tetto: due letture di cose che aveva già in mano
 - 2026-11-13 (27) — Strava se ne va del tutto: gli allenamenti importati si cancellano, e il nome resta solo nella storia
 
 ### Dalla specifica (agosto): le deviazioni e le decisioni di allora
@@ -49348,3 +49349,30 @@ Le richieste htmx che non partono da un modulo o da un riquadro del coach (un co
 mattino, le proposte che si caricano da sole): non dicono ancora niente su un 429. La corsa e il telefono, che non passano da
 htmx. Il rifiuto vero del conto delle richieste: si accende dopo una settimana di misura, con i numeri letti dal registro
 (Luca, 15/11).
+
+## 2026-11-15 (3) — La Home della domenica di nuovo sul tetto: due letture di cose che aveva già in mano
+
+`TheHomeCountsItsQueriesIT` era rossa il 15/11, domenica: 68 istruzioni alla seconda apertura della Home contro un tetto di
+66. **Non una funzione nuova**: lo stesso 68 su main prima delle unioni del 14/11 (1f99172f9) e prima del lotto B
+(fb895989a). La domenica la Home propone la settimana dopo e legge di più, e il tetto del 09/11 era stato misurato un lunedì.
+Luca: *«Trovo e tolgo le 2 letture»*, non alzare il tetto.
+
+**Come le ho trovate.** Il contatore della prova, per una corsa e senza lasciarlo nel codice, ha stampato il testo di ogni
+istruzione e, per quelle ripetute, la pila delle chiamate. Su 68: l'account 7 volte, le sedute in programma 8, le attività 6,
+le date segnate 5, e tre coppie della stessa lettura con gli stessi argomenti - gli obiettivi, i dolori aperti, l'ultimo
+check-up.
+
+**Tolte due**, entrambe di cose che la Home aveva già letto:
+- **gli obiettivi**: la Home li legge per l'avviso «scegli i tuoi obiettivi», e la carta del cibo li rileggeva per la stima;
+  ora `NutritionService.card` li riceve dalla Home (`NutritionCardModel.putOnTheHome`), e `/diet` li legge come prima;
+- **l'account**: «Attività recenti» rileggeva il profilo per la frequenza massima (le zone) e le calorie attive; ora
+  `LastSessionsService.forAthlete` riceve il profilo della richiesta, letto una volta in `CurrentAthlete`.
+Misurato sul PostgreSQL vero: 66, di nuovo sul tetto. Le cifre delle due carte sono le stesse: lo stesso profilo e gli stessi
+obiettivi, letti un istante prima nella stessa richiesta.
+
+**Deliberatamente non fatto.** Il profilo passato anche alla carta del cibo: provato, non toglieva niente, perché la sua
+lettura stava nella stessa transazione degli obiettivi e Hibernate la serviva dalla sua cache. Le altre doppie - i dolori, il
+check-up, le settimane degli orari, le sei letture dell'account - corrono per strade diverse (il coach dei riquadri, la
+settimana proposta, «Come va?») e chiedono di passare un valore attraverso più servizi: restano in `DA-FARE.md` §83. Il
+tetto resta 66: misurato anche con l'orologio della JVM spostato a lunedì (`faketime`, il giorno che costava una lettura in più),
+la Home fa 65.

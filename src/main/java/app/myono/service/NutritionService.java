@@ -158,8 +158,16 @@ public class NutritionService {
     /** {@link #today} and the untouched estimate, for the card that draws both. */
     @Transactional(readOnly = true)
     public Card card(UUID userId) {
+        return card(userId, goals.findFor(userId));
+    }
+
+    /**
+     * The same card, with the goals a page has already read (15/11): the home reads them for its banner, and the card read
+     * them again - one of the two statements that took the home's Sunday past its ceiling ({@code TheHomeCountsItsQueriesIT}).
+     */
+    @Transactional(readOnly = true)
+    public Card card(UUID userId, List<AthleteGoal> athleteGoals) {
         var profile = users.getProfile(userId);
-        var athleteGoals = goals.findFor(userId);
         var estimate = targets.forProfile(profile, athleteGoals);
         return new Card(day(userId, profile, athleteGoals), new NutritionDay.Targets(estimate.kcal(),
                 estimate.carbsG(), estimate.proteinG(), estimate.fatG(), false, false));

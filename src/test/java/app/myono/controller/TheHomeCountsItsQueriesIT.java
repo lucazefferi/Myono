@@ -142,6 +142,13 @@ class TheHomeCountsItsQueriesIT extends DatabaseIntegrationTestBase {
         // commit di prima (0674f219, verde alle 23:51 della domenica). Il lunedì, con la settimana proposta e il messaggio del
         // giorno in chat (V221, che il giro di CoachNudges legge prima di disegnare la home), è il giorno più caro: 66. Quale
         // lettura si può togliere resta in DA-FARE §83.
+        // Il 15/11, domenica, 68: rossa anche su main da prima delle unioni del 14/11 (misurato su 1f99172f9), quindi non una
+        // funzione nuova ma la domenica, che legge di più. Stampate le 68 istruzioni con la loro pila, due letture erano di
+        // cose che la home aveva già in mano: gli obiettivi, riletti dalla carta del cibo (NutritionService.card ora li
+        // riceve), e l'account, riletto da «Attività recenti» per la frequenza massima e le calorie attive
+        // (LastSessionsService.forAthlete ora riceve il profilo della richiesta). 66, sul tetto e senza alzarlo (Luca, 15/11:
+        // «Trovo e tolgo le 2 letture»). E il lunedì, misurato con l'orologio della JVM spostato di un giorno (faketime), 65.
+        // Restano doppi i dolori aperti e l'ultimo check-up, su strade diverse: DA-FARE §83.
         assertThat(second).as("query della seconda apertura della home").isLessThanOrEqualTo(66);
     }
 

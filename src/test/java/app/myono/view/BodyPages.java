@@ -247,6 +247,8 @@ public final class BodyPages {
                             meal(YOGURT, "Yogurt greco, avena e mirtilli", 420, "2026-09-26T06:01:00Z")),
                     targets));
             when(nutrition.card(ATHLETE)).thenAnswer(ask -> new app.myono.service.NutritionService.Card(nutrition.today(ATHLETE), targets));
+            // La home passa gli obiettivi che ha già letto (15/11): la stessa carta.
+            when(nutrition.card(org.mockito.ArgumentMatchers.eq(ATHLETE), org.mockito.ArgumentMatchers.anyList())).thenAnswer(ask -> new app.myono.service.NutritionService.Card(nutrition.today(ATHLETE), targets));
             when(nutrition.isEstimateAvailable()).thenReturn(true);
             // Il giorno del pasto: oggi, se una prova non dice altro (14/11, «Registra un pasto passato»).
             when(nutrition.dayOfMeal(eq(ATHLETE), any(), any())).thenReturn(LocalDate.of(2026, 9, 26));

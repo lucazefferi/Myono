@@ -86,10 +86,11 @@ public class NutritionCardModel {
      * The card on the home, with the training the home has already read: the home reads today's energy
      * for its «bruciate» tile, and reading it twice would be the same query twice in one render. And
      * without the coach's advice: the home puts the advice of every box on the model
-     * ({@code boxComments}), the food's among them, and one read of the store is enough.
+     * ({@code boxComments}), the food's among them, and one read of the store is enough. And with the goals the home has
+     * read for its banner: the card read them again (15/11, one of the home's statements).
      */
-    public void putOnTheHome(Model model, UUID userId, DailyEnergy energy) {
-        fill(model, userId, energy, HOME);
+    public void putOnTheHome(Model model, UUID userId, DailyEnergy energy, List<app.myono.model.AthleteGoal> goals) {
+        fill(model, userId, energy, HOME, goals);
     }
 
     /**
@@ -109,7 +110,7 @@ public class NutritionCardModel {
      * {@code boxPending} qui non si tocca: una carta scambiata non chiede un parere nuovo.
      */
     public void putOn(Model model, UUID userId) {
-        fill(model, userId, energy(userId), FOOD_PAGE);
+        fill(model, userId, energy(userId), FOOD_PAGE, null);
         putAdviceOn(model, userId);
     }
 
@@ -124,7 +125,7 @@ public class NutritionCardModel {
      * @param fromTheHome the card was the home's: its links and forms go back there
      */
     public void putSwapOn(Model model, UUID userId, boolean fromTheHome) {
-        fill(model, userId, energy(userId), fromTheHome ? HOME : FOOD_PAGE);
+        fill(model, userId, energy(userId), fromTheHome ? HOME : FOOD_PAGE, null);
         putAdviceOn(model, userId);
         model.addAttribute("nutritionCoachKept", comments.nutritionAdviceDue(userId, athlete.now()));
     }
@@ -170,10 +171,16 @@ public class NutritionCardModel {
         return dailyEnergy.today(userId, athlete.profile().orElse(null));
     }
 
-    /** What the card draws, for every caller: the day, the targets and their form, the week, the balance. */
-    private void fill(Model model, UUID userId, DailyEnergy energy, String page) {
-        // The day and the untouched estimate in one reading: the goals once for the card (23/10).
-        var card = nutrition.card(userId);
+    /**
+     * What the card draws, for every caller: the day, the targets and their form, the week, the balance.
+     *
+     * @param goals the goals the page has already read, or null to read them here
+     */
+    private void fill(Model model, UUID userId, DailyEnergy energy, String page,
+            List<app.myono.model.AthleteGoal> goals) {
+        // The day and the untouched estimate in one reading: the goals once for the card (23/10), and on the home not
+        // even that - the goals the page has read for its banner (15/11).
+        var card = goals != null ? nutrition.card(userId, goals) : nutrition.card(userId);
         var today = card.day();
         model.addAttribute("nutrition", today);
         model.addAttribute("nutritionEstimateAvailable", nutrition.isEstimateAvailable());

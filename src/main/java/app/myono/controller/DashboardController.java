@@ -575,7 +575,8 @@ public class DashboardController {
         // And the races that have ended, on their day (04/10: «le gare completate devono apparire in
         // allenamenti»), from the dates already read above - the same list, not a second read - and
         // by the same moment that took them out of the ones ahead.
-        model.addAttribute("trainingDays", lastSessions.forAthlete(user.id(), athlete.now(), marked));
+        model.addAttribute("trainingDays", lastSessions.forAthlete(user.id(), athlete.now(), marked,
+                athlete.profile().orElse(null)));
         trace.mark("lastSessions");
         // The memory list, for the notes shown lower down the page.
         List<MemoryEntry> memories = memory.listAll(user.id());
@@ -759,7 +760,7 @@ public class DashboardController {
         // every sheet the server sends open, and ?pasto the fold where a meal is logged here (27/09); a
         // refusal comes back to its own.
         trace.mark("plans");
-        cardModel.putOnTheHome(model, user.id(), energy);
+        cardModel.putOnTheHome(model, user.id(), energy, declaredGoals);
         java.util.Map<String, String> address = new java.util.HashMap<>();
         request.getParameterMap().forEach((name, values) -> address.put(name, values.length == 0 ? "" : values[0]));
         String nutritionSheet = NutritionCardModel.sheetToOpen(model, address);

@@ -105,6 +105,8 @@ final class HomePages {
                         new BigDecimal("50"), new BigDecimal("30"), new BigDecimal("10"), NutritionSource.TEXT,
                         false, Instant.parse("2026-09-26T06:01:00Z"))), targets));
         when(nutrition.card(BodyPages.ATHLETE)).thenAnswer(ask -> new app.myono.service.NutritionService.Card(nutrition.today(BodyPages.ATHLETE), targets));
+        // La home passa gli obiettivi che ha già letto (15/11): la stessa carta.
+        when(nutrition.card(org.mockito.ArgumentMatchers.eq(BodyPages.ATHLETE), org.mockito.ArgumentMatchers.anyList())).thenAnswer(ask -> new app.myono.service.NutritionService.Card(nutrition.today(BodyPages.ATHLETE), targets));
         when(nutrition.isEstimateAvailable()).thenReturn(true);
         when(nutrition.recentDays(BodyPages.ATHLETE)).thenReturn(List.of());
         controller = new DashboardController(dashboard, mock(MemoryService.class),

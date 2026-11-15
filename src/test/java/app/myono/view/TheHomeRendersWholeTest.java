@@ -138,6 +138,8 @@ public class TheHomeRendersWholeTest {
         NutritionDay.Targets targets = new NutritionDay.Targets(2200, 280, 130, 70, false, false);
         when(nutrition.today(ATHLETE)).thenReturn(new NutritionDay(SATURDAY, List.of(), targets));
         when(nutrition.card(ATHLETE)).thenAnswer(ask -> new app.myono.service.NutritionService.Card(nutrition.today(ATHLETE), targets));
+        // La home passa gli obiettivi che ha già letto (15/11): la stessa carta.
+        when(nutrition.card(org.mockito.ArgumentMatchers.eq(ATHLETE), org.mockito.ArgumentMatchers.anyList())).thenAnswer(ask -> new app.myono.service.NutritionService.Card(nutrition.today(ATHLETE), targets));
         when(nutrition.recentDays(ATHLETE)).thenReturn(List.of());
 
         controller = new DashboardController(dashboard, mock(MemoryService.class),
