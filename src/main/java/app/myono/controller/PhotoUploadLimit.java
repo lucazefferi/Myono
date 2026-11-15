@@ -40,20 +40,11 @@ public class PhotoUploadLimit {
 
     private final RateLimiter limiter;
     private final long perHour;
-    /** Il volume del database ({@link #blocks}); null nelle prove che costruiscono la classe senza. */
-    private final app.myono.service.DiskSpace disk;
 
-    @org.springframework.beans.factory.annotation.Autowired
     public PhotoUploadLimit(RateLimiter limiter,
-            @Value("${app.ratelimit.photos-per-hour:20}") long perHour, app.myono.service.DiskSpace disk) {
+            @Value("${app.ratelimit.photos-per-hour:20}") long perHour) {
         this.limiter = limiter;
         this.perHour = perHour;
-        this.disk = disk;
-    }
-
-    /** Senza il disco: le prove che contano solo il secchio. */
-    public PhotoUploadLimit(RateLimiter limiter, long perHour) {
-        this(limiter, perHour, null);
     }
 
     /**
@@ -91,12 +82,6 @@ public class PhotoUploadLimit {
      */
     public boolean blocks(UUID userId, List<MultipartFile> photos) {
         if (photos == null || photos.stream().allMatch(photo -> photo == null || photo.isEmpty())) {
-            return false;
-        }
-        // Con il disco quasi pieno la foto non si legge comunque: la rifiuta PhotoIntake subito dopo, con la sua frase. Il
-        // gettone dell'ora non si spende per un rifiuto, o chi ha insistito leggeva «troppe foto» per un'ora dopo che il
-        // disco era stato liberato (revisione del 15/11).
-        if (disk != null && disk.almostFull()) {
             return false;
         }
         return !allows(userId);

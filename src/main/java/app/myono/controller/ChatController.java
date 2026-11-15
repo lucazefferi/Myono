@@ -529,11 +529,6 @@ public class ChatController {
         if (tap != null) {
             return chat.decide(userId, conversationId, tap);
         }
-        // Il volume del database quasi pieno (S-008, 14/11): un messaggio scrive due righe, e una domanda con foto di piu'.
-        // Il «Sì» qui sopra passa: chiude una proposta, e su una chiusa non scrive niente.
-        if (fullDisk()) {
-            return ChatReply.unavailable(app.myono.service.DiskSpace.FULL);
-        }
         // Prima di leggere il file, non dopo. Il tetto AI conta le chiamate al modello e arriva
         // quando la foto e' gia' tutta nell'heap; questo bounda proprio quei megabyte.
         if (photoLimit.blocks(userId, photos)) {
@@ -570,9 +565,6 @@ public class ChatController {
         if (part > 1 && !batches.isOpen(userId, batchId, onto, of)) {
             return ChatReply.unavailable("photo.error.notAllArrived");
         }
-        if (part == 1 && fullDisk()) {
-            return ChatReply.unavailable(app.myono.service.DiskSpace.FULL);
-        }
         if (part == 1 && !photoLimit.reserves(userId, of)) {
             return ChatReply.unavailable("photo.error.tooMany");
         }
@@ -593,21 +585,6 @@ public class ChatController {
             return ChatReply.unavailable("chat.error.dailyLimit");
         }
         return asked(userId, said, all, conversationId, null, onto);
-    }
-
-    /** Se il volume del database è quasi pieno ({@code DiskSpace}, S-008). */
-    private boolean fullDisk() {
-        return disk != null && disk.almostFull();
-    }
-
-    /**
-     * Il controllo del disco (14/11). Con un setter: le prove costruiscono il controller a mano, e Spring lo passa sempre.
-     */
-    private app.myono.service.DiskSpace disk;
-
-    @org.springframework.beans.factory.annotation.Autowired
-    public void setDisk(app.myono.service.DiskSpace disk) {
-        this.disk = disk;
     }
 
     private static UUID batchId(String batch) {

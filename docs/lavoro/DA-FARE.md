@@ -4476,7 +4476,8 @@ toccano l'uso vero e l'interfaccia:
   `Retry-After`), `restaQui` che su un rifiuto tiene il modulo, la raccolta di foto che non riprova subito, la frase della
   corsa dal vivo per il tetto del giorno. **È interfaccia nuova: prima il mock a Luca.**
 - ~~**Il tetto del disco** anche sulle foto del pasto, della scheda fotografata e delle analisi~~ — *fatto il 15/11*, in
-  `PhotoIntake` (DECISIONI 2026-11-15 (1)).
+  `PhotoIntake` (DECISIONI 2026-11-15 (1)), e **tolto lo stesso giorno con tutto il blocco del disco** (Luca: *«Toglilo»*,
+  DECISIONI 2026-11-15 (4)).
 
 **Il 15/11** il conto è acceso in misura (DECISIONI 2026-11-15 (1)), e i rifiuti si vedono nel tracker, nei riquadri del
 coach e nei moduli (DECISIONI 2026-11-15 (2), dal mock approvato). Resta, **dal 22/11**: leggere una settimana di registri - la

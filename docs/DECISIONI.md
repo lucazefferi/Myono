@@ -1058,6 +1058,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-11-15 (1) — Il resto del lotto B, i primi due passi: nessuna foto si legge con il disco quasi pieno, e le richieste di ogni atleta si contano senza rifiutare
 - 2026-11-15 (2) — I rifiuti che si vedono: un 429 o un 503 a una richiesta htmx dice cosa è successo, e il tracker riprova da solo
 - 2026-11-15 (3) — La Home della domenica di nuovo sotto il tetto: quattro letture di cose che aveva già in mano, e il tetto scende a 64
+- 2026-11-15 (4) — Il blocco del disco esce dall'app: a guardare il volume del database è un monitor su Railway
 - 2026-11-13 (27) — Strava se ne va del tutto: gli allenamenti importati si cancellano, e il nome resta solo nella storia
 
 ### Dalla specifica (agosto): le deviazioni e le decisioni di allora
@@ -49481,3 +49482,26 @@ che un test dello stesso giro toglie contano come annullate, come quelle annulla
 
 `ATestMovedOntoASessionIsOneStepIT` (i due ordini, sul database vero, con il «Sì»; vista rossa con la risposta di Luca prima
 della correzione), `TwoActionsTogetherTest` (le parti superate che escono dal pacchetto).
+
+## 2026-11-15 (4) — Il blocco del disco esce dall'app: a guardare il volume del database è un monitor su Railway
+
+Luca, 15/11, sulla soglia dei 425 MB: *«togliamolo questo, railway manda un allert?»*, poi *«Ogni tanto monitoro io»*, e alla
+domanda con il rischio scritto: *«Toglilo»*.
+
+**Cosa c'era.** Dal 14/11 (2026-11-14 (10), lotto B) `DiskSpace` leggeva `pg_database_size` una volta al minuto e, sopra
+l'85% del volume (`APP_DB_VOLUME_BYTES`, 500 MB di default), rifiutava le scritture che fanno crescere i dati: i `.FIT`, gli
+allenamenti dal telefono, le sedute nuove e le corse dal vivo, i messaggi della chat e, dal 15/11 (2026-11-15 (1)), ogni foto.
+L'accesso, le letture e i salvataggi piccoli restavano.
+
+**Cosa c'è adesso.** Niente nell'app: tolti `DiskSpace`, `DatabaseSizeRepository`, la proprietà `app.db.volume-bytes` e la
+sua variabile, la frase `storage.full`, il 507 del telefono e il `STORAGE_FULL` della corsa dal vivo, con le loro prove. Il
+tetto delle sedute del giorno (`WorkoutStarts`) resta: conta le righe, non il disco. Il volume lo guardano un **monitor
+sull'uso del disco** nella dashboard «Observability» di Railway, da creare a mano, e Luca ogni tanto (`OPERAZIONI.md`
+§6.3bis, S-008).
+
+**Il rischio, detto prima della scelta.** A disco pieno PostgreSQL smette di scrivere per tutti - l'accesso compreso -
+finché il volume non si allarga; con il blocco si fermavano solo le scritture grandi. Il volume ha circa 370 MB liberi e
+cresce di pochi MB a settimana con gli atleti di oggi (S-008).
+
+**Deliberatamente non fatto.** Il canale degli avvisi per noi (DA-FARE, il punto che nomina anche il disco) resta un'idea:
+oggi l'avviso è quello di Railway.

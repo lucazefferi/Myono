@@ -17,9 +17,9 @@ import app.myono.DatabaseIntegrationTestBase;
 import app.myono.RequiresDocker;
 
 /**
- * Le tre misure che dicono quando un account sta riempiendo il disco (14/11), su un PostgreSQL vero: le sedute avviate
- * nel giorno con le righe che portano ({@code WorkoutStarts}), i giri scritti da un telefono nel mese
- * ({@code HealthWorkoutService.MOST_LAPS_PER_MONTH}) e quanto è grande il database ({@code DiskSpace}).
+ * Le misure che dicono quando un account sta riempiendo il disco (14/11), su un PostgreSQL vero: le sedute avviate
+ * nel giorno con le righe che portano ({@code WorkoutStarts}) e i giri scritti da un telefono nel mese
+ * ({@code HealthWorkoutService.MOST_LAPS_PER_MONTH}).
  *
  * <p>Nessun {@code DELETE FROM users}: ogni prova ha i suoi atleti, e gli altri restano fuori dal conto perché l'atleta è
  * nella query - che è proprio una delle cose da provare.
@@ -31,7 +31,6 @@ class TheCountsThatFillTheDiskIT extends DatabaseIntegrationTestBase {
     @Autowired private JdbcTemplate jdbc;
     @Autowired private WorkoutSessionRepository sessions;
     @Autowired private ActivityLapRepository laps;
-    @Autowired private DatabaseSizeRepository size;
 
     private UUID session(UUID athlete, Instant createdAt) {
         UUID id = UUID.randomUUID();
@@ -114,9 +113,4 @@ class TheCountsThatFillTheDiskIT extends DatabaseIntegrationTestBase {
                 .isZero();
     }
 
-    @Test
-    @DisplayName("la misura del database è quella di PostgreSQL, qualche megabyte almeno")
-    void theDatabaseHasASize() {
-        assertThat(size.bytes()).isGreaterThan(1024L * 1024);
-    }
 }

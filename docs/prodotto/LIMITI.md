@@ -152,7 +152,6 @@ I valori delle corsie:
 | Allenamenti conservati da un telefono, per atleta | | `HealthWorkoutService.MAX_STORED_PER_PROVIDER = 5000` | 5000 |
 | Giri scritti da un telefono in 30 giorni, per atleta (14/11) | contati dal database; oltre, l'allenamento arriva senza i giri | `HealthWorkoutService.MOST_LAPS_PER_MONTH = 30_000` | 30.000 |
 | Lavori di sfondo in attesa, in tutto e per atleta e tipo (14/11) | ogni `@Async`; oltre si scartano, come oltre la coda di tutti | `ImportExecutorConfig.ASYNC_BACKLOG = 100` di tutti, `ImportExecutorConfig.ASYNC_QUEUED_PER_ATHLETE = 3` per atleta e tipo | 100 / 3 |
-| Volume del database quasi pieno (14/11, S-008) | dalla percentuale del volume, letta una volta al minuto: rifiutano i `.FIT`, gli allenamenti del telefono, le sedute nuove, i messaggi e le foto della chat | `DiskSpace.FULL_FROM_PERCENT = 85` del volume `app.db.volume-bytes = 524288000` | 85% di 524.288.000 (500 MB) |
 | Istruzioni al database per aprire la home | il tetto di una prova, non un blocco | `TheHomeCountsItsQueriesIT` | 50 |
 
 - **I due tetti dell'applicazione si annunciano** (dal 14/11): una riga `SECURITY` WARN quando le chiamate o i token
@@ -178,10 +177,9 @@ quattro righe al minuto per chi insiste da una rete.
 **Senza un contatore** restano i salvataggi che non chiamano il modello: le serie del tracker, le schede, il peso, il
 profilo, gli allenamenti scritti a mano, lo storico, le preferenze. Non costano niente; li
 limitano l'accesso, il gettone CSRF, la proprietà nella query e la lunghezza dei campi (`TextLimits`). Dal 14/11 non le
-sedute nuove, che hanno il loro tetto al giorno contato dal database (`WorkoutStarts`), e nessuna scrittura che fa crescere i
-dati quando il disco è quasi pieno (`DiskSpace`). Dal 15/11 nessuna foto si legge con il disco quasi pieno, su nessuna
-superficie (`PhotoIntake`: pasto, dieta, scheda fotografata, analisi, chat, profilo), e il rifiuto non spende il gettone
-delle foto dell'ora. Il tetto delle scritture per atleta su tutte le
+sedute nuove, che hanno il loro tetto al giorno contato dal database (`WorkoutStarts`). **Il disco del database non ha un
+blocco nell'app** dal 15/11 (Luca, *«Toglilo»*): fino ad allora sopra l'85% del volume si rifiutavano le scritture che fanno
+crescere i dati; ora lo guarda un monitor su Railway (`OPERAZIONI.md` §6.3bis, S-008). Il tetto delle scritture per atleta su tutte le
 richieste **si misura e non rifiuta ancora** (§3, `AthleteRequestBudget`).
 
 ## 3. Il server: quanto prende uno solo, e quanto lavoro pesante insieme
