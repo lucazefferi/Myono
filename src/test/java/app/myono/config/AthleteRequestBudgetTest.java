@@ -88,6 +88,10 @@ class AthleteRequestBudgetTest {
         assertThat(passedLines()).anySatisfy(line -> assertThat(line).contains("ten seconds: 61 of 60"));
         assertThat(passedLines()).anySatisfy(line -> assertThat(line).contains("minute: 241 of 240"));
         assertThat(passedLines()).allSatisfy(line -> assertThat(line).contains(athlete.toString()));
+        budget.summarise();
+        assertThat(lines.list.get(lines.list.size() - 1).getFormattedMessage())
+                .as("dalla sessantunesima in dieci secondi in poi, rifiutate se il tetto fosse acceso")
+                .contains("limits passed 2 times").contains("240 requests would have been refused");
 
         // Passata la finestra, si riparte da zero, e la riga torna solo al tetto passato di nuovo.
         now.addAndGet(60_000);
@@ -151,6 +155,19 @@ class AthleteRequestBudgetTest {
 
         budget.summarise();
         assertThat(lines.list.get(lines.list.size() - 1).getFormattedMessage()).contains("most in flight 0");
+    }
+
+    /** Una misura che solleva non tocca la richiesta: questo filtro conta e basta (revisione del 15/11). */
+    @Test
+    @DisplayName("un errore della misura non diventa un 500: la richiesta passa")
+    void aFailingMeasureLetsTheRequestThrough() throws Exception {
+        AthleteRequestBudget broken = new AthleteRequestBudget(() -> {
+            throw new IllegalStateException("orologio rotto");
+        });
+        AtomicInteger served = new AtomicInteger();
+        broken.doFilter(request("GET", "/dashboard"), new MockHttpServletResponse(), (req, res) -> served.incrementAndGet());
+        assertThat(served.get()).isEqualTo(1);
+        assertThat(broken.inFlight(athlete)).isZero();
     }
 
     private static MockHttpServletRequest ahead() {

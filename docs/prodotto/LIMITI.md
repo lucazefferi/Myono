@@ -180,7 +180,8 @@ profilo, gli allenamenti scritti a mano, lo storico, le preferenze. Non costano 
 limitano l'accesso, il gettone CSRF, la proprietà nella query e la lunghezza dei campi (`TextLimits`). Dal 14/11 non le
 sedute nuove, che hanno il loro tetto al giorno contato dal database (`WorkoutStarts`), e nessuna scrittura che fa crescere i
 dati quando il disco è quasi pieno (`DiskSpace`). Dal 15/11 nessuna foto si legge con il disco quasi pieno, su nessuna
-superficie (`PhotoIntake`: pasto, dieta, scheda fotografata, analisi, chat). Il tetto delle scritture per atleta su tutte le
+superficie (`PhotoIntake`: pasto, dieta, scheda fotografata, analisi, chat, profilo), e il rifiuto non spende il gettone
+delle foto dell'ora. Il tetto delle scritture per atleta su tutte le
 richieste **si misura e non rifiuta ancora** (§3, `AthleteRequestBudget`).
 
 ## 3. Il server: quanto prende uno solo, e quanto lavoro pesante insieme

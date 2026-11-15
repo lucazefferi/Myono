@@ -96,9 +96,13 @@ public class AthleteRequestBudget extends OncePerRequestFilter {
     private final LongSupplier millis;
     private final Peaks peaks = new Peaks();
 
+    /**
+     * L'orologio monotono, in millisecondi: quello di parete può tornare indietro (NTP), e le finestre non ripartirebbero
+     * per tutto il salto, con righe «past» false (revisione del 15/11).
+     */
     @Autowired
     public AthleteRequestBudget() {
-        this(System::currentTimeMillis);
+        this(() -> System.nanoTime() / 1_000_000);
     }
 
     /** Con l'orologio in mano alla prova. */
@@ -109,37 +113,49 @@ public class AthleteRequestBudget extends OncePerRequestFilter {
     @Override
     protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response, FilterChain chain)
             throws ServletException, IOException {
-        UUID athlete = athleteOf();
-        if (athlete == null || staticFiles.matches(request)) {
-            chain.doFilter(request, response);
-            return;
-        }
-        boolean ahead = request.getHeader(app.myono.controller.ChatController.PREPARED_AHEAD) != null;
-        boolean write = !READS.contains(request.getMethod());
-        // Il riferimento resta in mano alla richiesta: se la cache lo dimentica mentre è in volo, l'uscita torna su di
-        // lui e non su uno nuovo, che andrebbe sotto zero.
-        Usage mine = usage.get(athlete, id -> new Usage());
-        for (String limit : mine.enter(millis.getAsLong(), ahead, write, peaks)) {
-            log.info("Request budget (measuring, nothing refused): athlete {} past {}", athlete, limit);
+        Usage mine = null;
+        boolean ahead = false;
+        // Una misura che solleva non tocca la richiesta (revisione del 15/11): questo filtro conta e basta, e un suo errore
+        // non deve mai diventare un 500.
+        try {
+            UUID athlete = athleteOf();
+            if (athlete != null && !staticFiles.matches(request)) {
+                ahead = request.getHeader(app.myono.controller.ChatController.PREPARED_AHEAD) != null;
+                boolean write = !READS.contains(request.getMethod());
+                // Il riferimento resta in mano alla richiesta: se la cache lo dimentica mentre è in volo, l'uscita torna su
+                // di lui e non su uno nuovo, che andrebbe sotto zero.
+                Usage entered = usage.get(athlete, id -> new Usage());
+                List<String> passed = entered.enter(millis.getAsLong(), ahead, write, peaks);
+                mine = entered;
+                for (String limit : passed) {
+                    log.info("Request budget (measuring, nothing refused): athlete {} past {}", athlete, limit);
+                }
+            }
+        } catch (RuntimeException measuring) {
+            log.warn("Request budget not measured: {}", measuring.getClass().getSimpleName());
         }
         try {
             chain.doFilter(request, response);
         } finally {
-            mine.leave(ahead);
+            if (mine != null) {
+                mine.leave(ahead);
+            }
         }
     }
 
     /**
-     * Il riepilogo dell'ora: i massimi visti fra tutti gli atleti, senza dire chi, e quante volte un tetto sarebbe
-     * scattato. Sono i numeri da cui si sceglieranno i tetti veri.
+     * Il riepilogo dell'ora: i massimi visti fra tutti gli atleti, senza dire chi, quante volte un tetto è stato passato
+     * (una per finestra, come le righe) e quante richieste sarebbero state rifiutate. Sono i numeri da cui si sceglieranno
+     * i tetti veri.
      */
     @Scheduled(fixedRate = 3_600_000, initialDelay = 3_600_000)
     public void summarise() {
         Peaks.Seen seen = peaks.takeAndReset();
         log.info("Request budget (measuring), last hour: most in flight {} (prepared ahead {}), most in ten seconds {}, "
-                        + "in a minute {}, most writes in an hour {}, in a day {}; limits passed {} times",
+                        + "in a minute {}, most writes in an hour {}, in a day {}; limits passed {} times, "
+                        + "{} requests would have been refused",
                 seen.inFlight(), seen.aheadInFlight(), seen.tenSeconds(), seen.minute(), seen.writesHour(),
-                seen.writesDay(), seen.passed());
+                seen.writesDay(), seen.passed(), seen.wouldRefuse());
     }
 
     /** Le richieste in volo dell'atleta adesso: per le prove. */
@@ -205,7 +221,9 @@ public class AthleteRequestBudget extends OncePerRequestFilter {
                 if (write && day == WRITES_PER_DAY + 1) {
                     passed.add("writes in a day: " + day + " of " + WRITES_PER_DAY);
                 }
-                peaks.saw(inFlight, aheadInFlight, inTen, inMinute, hour, day, passed.size());
+                boolean over = crowded || inTen > PER_TEN_SECONDS || inMinute > PER_MINUTE
+                        || write && (hour > WRITES_PER_HOUR || day > WRITES_PER_DAY);
+                peaks.saw(inFlight, aheadInFlight, inTen, inMinute, hour, day, passed.size(), over);
                 return passed;
             } finally {
                 lock.unlock();
@@ -267,7 +285,7 @@ public class AthleteRequestBudget extends OncePerRequestFilter {
     /** I massimi dell'ora fra tutti gli atleti, senza nomi. */
     static final class Peaks {
         record Seen(int inFlight, int aheadInFlight, int tenSeconds, int minute, int writesHour, int writesDay,
-                int passed) {
+                int passed, int wouldRefuse) {
         }
 
         private final AtomicInteger inFlight = new AtomicInteger();
@@ -277,8 +295,10 @@ public class AthleteRequestBudget extends OncePerRequestFilter {
         private final AtomicInteger writesHour = new AtomicInteger();
         private final AtomicInteger writesDay = new AtomicInteger();
         private final AtomicInteger passed = new AtomicInteger();
+        private final AtomicInteger wouldRefuse = new AtomicInteger();
 
-        void saw(int nowInFlight, int nowAhead, int inTen, int inMinute, int hour, int day, int newlyPassed) {
+        void saw(int nowInFlight, int nowAhead, int inTen, int inMinute, int hour, int day, int newlyPassed,
+                boolean over) {
             inFlight.accumulateAndGet(nowInFlight, Math::max);
             aheadInFlight.accumulateAndGet(nowAhead, Math::max);
             tenSeconds.accumulateAndGet(inTen, Math::max);
@@ -286,11 +306,15 @@ public class AthleteRequestBudget extends OncePerRequestFilter {
             writesHour.accumulateAndGet(hour, Math::max);
             writesDay.accumulateAndGet(day, Math::max);
             passed.addAndGet(newlyPassed);
+            if (over) {
+                wouldRefuse.incrementAndGet();
+            }
         }
 
         Seen takeAndReset() {
             return new Seen(inFlight.getAndSet(0), aheadInFlight.getAndSet(0), tenSeconds.getAndSet(0),
-                    minute.getAndSet(0), writesHour.getAndSet(0), writesDay.getAndSet(0), passed.getAndSet(0));
+                    minute.getAndSet(0), writesHour.getAndSet(0), writesDay.getAndSet(0), passed.getAndSet(0),
+                    wouldRefuse.getAndSet(0));
         }
     }
 }

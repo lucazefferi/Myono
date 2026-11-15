@@ -56,6 +56,26 @@ class PhotoUploadLimitTest {
     }
 
     /**
+     * Con il disco quasi pieno la foto la rifiuta {@code PhotoIntake}, e il gettone dell'ora non si spende (15/11, revisione):
+     * cinque tentativi con il disco pieno, poi il disco liberato, e le tre foto dell'ora ci sono tutte.
+     */
+    @Test
+    @DisplayName("il disco quasi pieno non spende il gettone delle foto")
+    void aFullDiskSpendsNoToken() {
+        app.myono.service.DiskSpace disk = org.mockito.Mockito.mock(app.myono.service.DiskSpace.class);
+        org.mockito.Mockito.when(disk.almostFull()).thenReturn(true);
+        PhotoUploadLimit guarded = new PhotoUploadLimit(new RateLimiter(), 3, disk);
+        for (int i = 0; i < 5; i++) {
+            assertThat(guarded.blocks(ATHLETE, List.of(photo()))).isFalse();
+        }
+        org.mockito.Mockito.when(disk.almostFull()).thenReturn(false);
+        for (int i = 0; i < 3; i++) {
+            assertThat(guarded.blocks(ATHLETE, List.of(photo()))).as("liberato il disco, la foto %d dell'ora", i + 1).isFalse();
+        }
+        assertThat(guarded.blocks(ATHLETE, List.of(photo()))).as("e la quarta si ferma").isTrue();
+    }
+
+    /**
      * The one that would be a bug rather than a limit. A chat message is usually only words, and a
      * text-only turn charged against a photograph budget would be an athlete blocked from writing by
      * a limit on something they never sent.
