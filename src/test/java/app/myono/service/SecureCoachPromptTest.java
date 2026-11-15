@@ -64,6 +64,51 @@ class SecureCoachPromptTest {
                 .contains("never execution");
     }
 
+    /**
+     * Il dolore e gli infortuni dal 15/11 (Luca, dopo un dolore alla coscia mandato con un disegno): <i>«Il coach può
+     * dare valutazioni e pareri medici anatomici, senza mai esporlo come diagnosi sicure e ricordando sempre che non è una
+     * diagnosi e di rivolgersi a un medico»</i>, e <i>«non deve limitarsi a abbassare l'allenamento [...] ma deve anche
+     * consigliare su come limitare i dolori e come comportarsi, quindi ghiaccio, non ghiaccio, calore, non calore, cosa
+     * evitare»</i>; e la chiusura, sempre la stessa: <i>«ricorda che non sono un dispositivo medico, posso consigliarti
+     * e darti pareri, per una diagnosi rivolgiti a un professionista»</i>. Prima il confine diceva «never name a condition they might have», e la chat rispondeva solo
+     * «resta prudente»: si guarda il prompt che parte davvero, in ogni sua regola.
+     */
+    @Test
+    @DisplayName("il dolore: un'ipotesi detta come possibilità con il rinvio, mai una certezza; sempre cosa fare; i farmaci restano fuori")
+    void aPainGetsAReadingAndWhatToDo() {
+        String system = prompt.systemPrompt(CoachTones.balanced()).replaceAll("\\s+", " ");
+
+        assertThat(system)
+                .as("la lettura anatomica e le ipotesi, sempre come possibilità")
+                .contains("which muscle or structure the place they point to suggests")
+                .contains("Always as possibilities, never as a certainty")
+                .contains("never \"you have a grade II tear\"")
+                .contains("Never tell them they do not need a doctor")
+                .as("e in fondo la chiusura fissa, parola per parola, nelle due lingue")
+                .contains("ends with this sentence, exactly as written, once, as its last line")
+                .contains(CoachTopicPolicy.ITALIAN_NOT_A_MEDICAL_DEVICE)
+                .contains(CoachTopicPolicy.ENGLISH_NOT_A_MEDICAL_DEVICE)
+                .as("il lato e il punto si chiedono, e un dolore nuovo non è quello vecchio")
+                .contains("When the side or the exact place is not clear, ask")
+                .contains("never take a new pain for an old one")
+                .as("sempre cosa fare, non solo l'allenamento")
+                .contains("how to ease the pain and how to behave meanwhile")
+                .contains("ice or heat and when")
+                .contains("passive stretching on a fresh strain")
+                .contains("compression and elevation")
+                .contains("the warning signs that mean seeing a doctor at once")
+                .as("i farmaci restano fuori, gel compresi")
+                .contains("no cortisone")
+                .contains("no gel, cream or patch with a medicine in it")
+                .contains("no injection")
+                .as("le frasi di prima, che lo vietavano, non ci sono più")
+                .doesNotContain("never name a condition they might have")
+                .doesNotContain("do not diagnose injury")
+                .doesNotContain("General guidance, never a treatment")
+                .doesNotContain("never what the pain is")
+                .doesNotContain("do not give medical diagnoses");
+    }
+
     @Test
     @DisplayName("capability questions are in scope but cannot start a mutation")
     void capabilityQuestionsAreInformational() {

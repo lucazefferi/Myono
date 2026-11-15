@@ -281,7 +281,11 @@ class EveryCoachKeepsTheHealthBoundaryTest {
                 .contains("medico nutrizionista")
                 .contains("Oki")
                 .contains("cortisone")
-                .contains("Never make or suggest a medical diagnosis")
+                // La diagnosi dal 15/11 (Luca): un'ipotesi sul dolore come possibilità, con la chiusura fissa; mai una
+                // certezza.
+                .satisfies(text -> assertThat(text.replaceAll("\\s+", " "))
+                        .contains("never as a certainty"))
+                .contains(CoachTopicPolicy.ITALIAN_NOT_A_MEDICAL_DEVICE)
                 .contains("coach around");
     }
 

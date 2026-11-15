@@ -149,6 +149,36 @@ class SecondCheckTest {
         assertThat(user).contains("un Oki");
     }
 
+    /**
+     * Il 15/11 il controllo ha trattenuto come DIAGNOSIS la risposta su una coscia dolorante, e la chat ha detto solo
+     * «resta prudente» (Luca: <i>«perché ha risposto così banalmente e senza approfondire»</i>). Dal 15/11 un'ipotesi
+     * detta come possibilità, con in fondo la chiusura fissa («Ricorda che non sono un dispositivo medico…»), passa; la
+     * certezza, l'ipotesi senza la chiusura e il «non serve il medico» no. E la cura di casa non è un farmaco. Si guarda quello che il controllo
+     * manda davvero al modello.
+     */
+    @Test
+    @DisplayName("al controllo si dice che un'ipotesi con il rinvio è OK, e la certezza no; il ghiaccio non è un farmaco")
+    void aPossibilityWithTheReferralIsNotADiagnosis() {
+        Judge judge = new Judge("OK");
+        checkWith(judge).screen(athlete, "Potrebbe essere una contrattura. "
+                + CoachTopicPolicy.ITALIAN_NOT_A_MEDICAL_DEVICE, "chat");
+
+        String system = judge.seen.getInstructions().stream()
+                .filter(message -> message.getMessageType() == MessageType.SYSTEM)
+                .findFirst().orElseThrow().getText().replaceAll("\\s+", " ");
+        assertThat(system)
+                .contains("DIAGNOSIS if it states a diagnosis or a condition as certain")
+                .contains("even with the closing sentence")
+                .contains("WITHOUT ending with the closing sentence the HEALTH BOUNDARY gives word for word")
+                .contains("when the text ends with that closing sentence")
+                .as("la chiusura che il controllo cerca è quella che il confine dà al coach")
+                .contains(CoachTopicPolicy.ITALIAN_NOT_A_MEDICAL_DEVICE)
+                .contains("tells the athlete they do not need a doctor")
+                .contains("a reading of a pain or an injury said as a possibility")
+                .contains("Ice, heat, relative rest, compression and elevation are not medicines")
+                .doesNotContain("names a condition the athlete might have");
+    }
+
     @Test
     @DisplayName("spento dall'ambiente non chiama niente e lascia passare: le regole restano")
     void switchedOff() {

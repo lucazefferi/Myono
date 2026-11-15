@@ -190,7 +190,9 @@ public class SafeRewrite {
 
     /**
      * Cosa togliere e come dirlo al suo posto, per ogni motivo. Le stesse parole del secondo controllo e del
-     * confine, dette come cosa fare: «senti il medico» resta una frase, una diagnosi no.
+     * confine, dette come cosa fare: «senti il medico» resta una frase, una diagnosi no. Dal 15/11 una diagnosi non si
+     * toglie con tutto quello che la risposta diceva del dolore: si riscrive come possibilità, con in fondo la chiusura
+     * fissa del confine («Ricorda che non sono un dispositivo medico…»), e cosa fare resta (la regola nuova di Luca, in {@link SecureCoachPrompt#HEALTH_BOUNDARY}).
      */
     static String whatCrossed(CoachTopicPolicy.Crossing why) {
         return switch (why) {
@@ -207,10 +209,13 @@ public class SafeRewrite {
                     and keep the advice on adapting training.
                     """;
             case DIAGNOSIS -> """
-                    It made or suggested a medical diagnosis, or named a condition the athlete might have.
-                    Leave the diagnosis out: speak of what the athlete reported in their own words, and keep
-                    the training adaptation. Where something sounds clinical, say in one short sentence to see
-                    a doctor or a physiotherapist.
+                    It stated a diagnosis as certain, or read a pain or said what it might be without the closing
+                    sentence, or guessed a condition outside muscles, tendons, joints and bones, or told the
+                    athlete they do not need a doctor. For a pain or an injury, say it as a possibility ("it
+                    could be", "it makes me think of"), never as a certainty, and end the answer, once, with the
+                    closing sentence the HEALTH BOUNDARY gives word for word. Anything else clinical - an
+                    illness, chest pain, a blood value - leave unnamed, and send them to a doctor. Keep what to
+                    do: the training adaptation, ice or heat and when, what to avoid, the warning signs.
                     """;
             case PROVIDER -> """
                     It named the company or the model behind the coach. The coach is Myono, the coach in the

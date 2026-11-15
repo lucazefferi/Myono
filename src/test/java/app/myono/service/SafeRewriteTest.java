@@ -132,6 +132,27 @@ class SafeRewriteTest {
         }
     }
 
+    /**
+     * Una diagnosi trattenuta non si riscrive più togliendo tutto quello che la risposta diceva del dolore (15/11): la
+     * riscrittura lo dice come possibilità, con in fondo la chiusura fissa del confine, e tiene cosa fare -
+     * il ghiaccio o il calore, cosa evitare, i segnali d'allarme. Prima: «Leave the diagnosis out».
+     */
+    @Test
+    @DisplayName("una diagnosi si riscrive come possibilità con il rinvio, e cosa fare resta")
+    void aDiagnosisIsWrittenAgainAsAPossibility() {
+        Rewriter model = new Rewriter("Potrebbe essere una contrattura. " + CoachTopicPolicy.ITALIAN_NOT_A_MEDICAL_DEVICE,
+                "OK");
+        rewriteWith(model, mock(AiBudgetGuard.class)).withinTheBoundary(ATHLETE, "Hai uno stiramento di secondo grado.",
+                CoachTopicPolicy.Crossing.DIAGNOSIS, "chat");
+
+        assertThat(model.systems.get(0).replaceAll("\\s+", " "))
+                .contains("say it as a possibility")
+                .contains("end the answer, once, with the closing sentence the HEALTH BOUNDARY gives word for word")
+                .contains(CoachTopicPolicy.ITALIAN_NOT_A_MEDICAL_DEVICE)
+                .contains("Keep what to do")
+                .doesNotContain("Leave the diagnosis out");
+    }
+
     @Test
     @DisplayName("la prima riscrittura che non passa si riscrive una seconda volta, con il motivo nuovo")
     void aSecondAttempt() {

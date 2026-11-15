@@ -406,4 +406,27 @@ class CoachTopicPolicyTest {
                 .contains("medico o al farmacista");
         assertThat(policy.isRefusal(CoachTopicPolicy.ITALIAN_MEDICINE_REPLY)).isTrue();
     }
+
+    /**
+     * La frase fissa di una diagnosi trattenuta (15/11): diceva «né dirti che cosa potrebbe essere», e dal 15/11 il
+     * coach può dirlo, come possibilità. Adesso dice che sul dolore e sull'allenamento il coach aiuta, e finisce con la
+     * chiusura di ogni risposta sul dolore («Ricorda che non sono un dispositivo medico…», Luca). La frase di prima resta riconosciuta come un rifiuto: è nelle conversazioni già
+     * salvate, e rimandata al modello come una sua risposta gli insegnerebbe la regola vecchia.
+     */
+    @Test
+    @DisplayName("la frase fissa della diagnosi non dice più «né dirti che cosa potrebbe essere», finisce con la chiusura, e quella di prima resta un rifiuto")
+    void theDiagnosisReplyFollowsTheNewRule() {
+        assertThat(policy.replyFor(CoachTopicPolicy.Crossing.DIAGNOSIS, SupportedLanguage.ITALIAN))
+                .doesNotContain("potrebbe essere")
+                .contains("come gestire il dolore")
+                .endsWith(CoachTopicPolicy.ITALIAN_NOT_A_MEDICAL_DEVICE);
+        assertThat(policy.replyFor(CoachTopicPolicy.Crossing.DIAGNOSIS, SupportedLanguage.ENGLISH))
+                .doesNotContain("what it might be")
+                .contains("manage the pain")
+                .endsWith(CoachTopicPolicy.ENGLISH_NOT_A_MEDICAL_DEVICE);
+        assertThat(policy.isRefusal("Una diagnosi non posso fartela, né dirti che cosa potrebbe essere: per questo"
+                + " senti il medico o un fisioterapista. Intanto posso aiutarti ad adattare l'allenamento.")).isTrue();
+        assertThat(policy.isRefusal("I cannot give you a diagnosis, nor say what it might be: see a doctor or a"
+                + " physiotherapist for that. In the meantime I can help you adapt your training.")).isTrue();
+    }
 }
