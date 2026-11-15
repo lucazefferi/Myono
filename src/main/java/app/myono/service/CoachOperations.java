@@ -510,6 +510,10 @@ public class CoachOperations {
                 // la palestra: «Forza di lunedì: la tolgo». Con l'annullamento nello stesso pacchetto, prima, il giorno è
                 // libero quando la mossa si applica (le parti si applicano nell'ordine in cui sono nate).
                 Set<UUID> cancelled = cancelledThisTurn(userId, conversationId);
+                // E le sedute che un test spostato in questo giro toglie (revisione del 14/11): la soglia di lunedì, ancora da
+                // fare, non occupa il giorno se il test della stessa proposta ne prende il posto. Senza, la mossa era
+                // rifiutata con «annulla prima», e l'annullamento rispondeva «è già nella proposta»: nessuna strada.
+                testsMovedThisTurn(userId, conversationId).forEach(moved -> cancelled.addAll(moved.replaces()));
                 boolean taken = changeable.stream().anyMatch(other -> !other.id().equals(id)
                         && other.isOpen() && other.plannedOn().equals(day) && !cancelled.contains(other.id()));
                 if (taken) {

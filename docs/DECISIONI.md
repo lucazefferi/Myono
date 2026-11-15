@@ -49459,6 +49459,11 @@ la risposta era quella che ha letto Luca.
   quello che c'era il 14/11.
 - `CoachOperations.cancelledThisTurn` legge le parti del giro dallo stesso punto (`CoachPendingActions.unsaidParts`).
 
+**E uno spostamento sul giorno nuovo del test, chiesto dopo il test** (revisione indipendente): la soglia ancora da fare
+occupava il giorno, la mossa era rifiutata con «annulla prima», e l'annullamento rispondeva «è già nella proposta». Le sedute
+che un test dello stesso giro toglie contano come annullate, come quelle annullate nello stesso giro
+(`ATestMovedOntoASessionIsOneStepIT.aMoveOntoTheTestsNewDayAfterTheTest`).
+
 **Cosa non si fa.**
 - **«Tutti o nessuno» non si tocca.** Un passo che al «Sì» non si può più fare ferma ancora tutto il pacchetto e viene
   nominato: è la garanzia contro una proposta scaduta davvero (una seduta cambiata altrove fra la domanda e il sì). Rendere
