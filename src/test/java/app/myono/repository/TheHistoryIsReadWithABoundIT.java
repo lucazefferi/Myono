@@ -78,6 +78,30 @@ class TheHistoryIsReadWithABoundIT extends DatabaseIntegrationTestBase {
         assertThat(bySport).isEqualTo(15000);
     }
 
+    /**
+     * Dal 15/11 uno sport «Altro» puo' avere i km del GPS (il motocross dal vivo): sessanta chilometri in moto non sono
+     * volume di allenamento. Per l'atleta senza un obiettivo in km le settimane contavano la distanza di ogni attivita', e
+     * il motocross sarebbe entrato nelle barre, nel «Recent weeks» del coach e nella memoria di ventisei settimane. La
+     * seduta si conta, i suoi km no: si leggono sul suo allenamento.
+     */
+    @Test
+    @DisplayName("i km di uno sport «Altro» non entrano nel volume della settimana; la sua seduta si conta")
+    void theKilometresOfAnotherSportAreNotVolume() {
+        Instant now = Instant.now();
+        run(athlete, now.minus(1, ChronoUnit.HOURS), 5000);
+        jdbc.update("""
+                INSERT INTO activities (id, user_id, source, external_id, start_time, sport_type, title,
+                                        duration_s, distance_m)
+                VALUES (?, ?, 'IN_APP', ?, ?, 'OTHER', 'Motocross', 4320, 60000)
+                """, UUID.randomUUID(), athlete, UUID.randomUUID().toString(), Timestamp.from(now.minus(3, ChronoUnit.HOURS)));
+
+        var weeks = activities.weeklyVolumes(athlete, 2, ROME, null);
+
+        assertThat(weeks.stream().mapToDouble(week -> week.distanceMeters()).sum()).isEqualTo(5000);
+        assertThat(weeks.stream().mapToInt(week -> week.sessions()).sum()).as("due allenamenti, uno senza km di volume")
+                .isEqualTo(2);
+    }
+
     @Test
     @DisplayName("il lavoro notturno trova chi ha fatto qualcosa, e non chi non ha fatto niente")
     void theNightFindsWhoWasActive() {

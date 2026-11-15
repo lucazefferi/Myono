@@ -3043,7 +3043,7 @@ nostra pagina puo' tenere quella vecchia in cache fino a un anno.
 da fare su Railway e nessuna variabile nuova. Dopo il deploy, il nome di una seduta «Altro» («Motocross») si legge con il
 modello una volta per atleta e per nome, in sottofondo, sulla corsia del servizio (`service:sport-name` in `ai_calls`, nei 12
 al giorno per atleta, e al più tre letture di nomi al giorno). La riga dice anche se lo sport si misura in distanza
-(`by_distance`), per il GPS della pagina dal vivo quando lo userà. Le sedute scritte prima del deploy si leggono la prima volta che il coach o un conto le incontra.
+(`by_distance`): la pagina dal vivo di una seduta «Altro» con quel nome usa il GPS e salva i km (dal 15/11, DECISIONI 2026-11-15 (6)). Le sedute scritte prima del deploy si leggono la prima volta che il coach o un conto le incontra.
 Senza chiave del modello, o con il tetto pieno, non succede niente: «Altro» resta «come la corsa». Una lettura che Luca
 trova sbagliata si toglie cancellando la sua riga (`DELETE FROM named_sport_loads WHERE user_id = … AND name_key = …`, una
 cosa che decide Luca): il nome si rilegge alla prossima seduta, entro trenta minuti - tanto il processo ricorda la riga

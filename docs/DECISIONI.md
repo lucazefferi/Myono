@@ -50020,7 +50020,8 @@ proposta di far contare almeno gli sport a tempo, aveva risposto di mettere la p
 - **I tetti sono quelli che c'erano**, nessuno nuovo: la copia sul telefono vive 48 ore dall'inizio (`DRAFT_LIFE_MS`, quanto
   il server accetta l'inizio di una corsa, `OLDEST_START`), e il server non salva più di dodici ore in movimento né più di
   ventiquattro fra inizio e fine (`LONGEST_MOVING_S`, `LONGEST_ELAPSED`). **Quindi una registrazione dimenticata «in corso»
-  per più di dodici ore non si salva più** («Questi numeri non si possono salvare: eliminalo e riprova»): prima la pausa da
+  per più di dodici ore non si salva più** (nel quarto commit con «Questi numeri non si possono salvare: eliminalo e
+  riprova», dopo l'invio; dal sesto il riepilogo lo dice prima, con la sua frase - sotto): prima la pausa da
   sola la fermava all'ultima volta vista. È il prezzo della decisione, ed è scritto qui perché qualcuno lo incontrerà.
 - **Le ripetute dal vivo non sono cambiate** (`intervals.js`): una serie ferma da più di un minuto si chiude dove il
   telefono l'ha vista (le ripetute non hanno una pausa, e i recuperi sono a tempo). Luca ha parlato dell'allenamento in
@@ -50030,7 +50031,9 @@ proposta di far contare almeno gli sport a tempo, aveva risposto di mettere la p
   bersaglio (`LiveWorkoutController.sessionOf`, prima oggi e poi ieri; le sedute sono quelle di `plannedFor`, lette per
   atleta). Il salvataggio non è cambiato perché faceva già la cosa giusta: il nome viene dalla seduta per id
   (`PlannedSessionService.ownNameOf`, `findByIdAndUserId`), e l'attività, datata al giorno in cui è iniziata, chiude la
-  seduta aperta di quel giorno (`openSessionClosedBy`). Quella dell'altro ieri no: la copia stessa non vive più di 48 ore.
+  seduta aperta di quel giorno (`openSessionClosedBy`). Quella dell'altro ieri no, e non perché la copia sia scaduta - quarantotto ore dall'inizio toccano tre giorni di calendario:
+  è il server che tiene solo oggi e ieri. Un allenamento iniziato due giorni fa e ancora sul telefono si salva lo stesso,
+  senza seduta: con il nome dello sport («Altro sport») e lasciando la sua seduta da fare.
 - **Le prove dicono il contrario di prima**, non sono state tolte: in `run.test.mjs` una copia «in corso» non vista da ore
   è ancora in corso e il suo tempo è cresciuto, in Home e nella copia; il caso del futuro chiede che la carta non voglia
   nessun timer. `TheRunStartsFromTodaysCardTest.yesterdaysOpenSessionStillCounts` (vista rossa): ieri aperta sì; fatta,
@@ -50067,7 +50070,8 @@ sport è e applicare gps se ha senso)»*. Se un nome è di uno sport che si misu
   degli altri sport (50 m di precisione, 10 m di tremolio). **Cosa nota**: uno sport più veloce di 108 km/h - un circuito
   in auto - perde sul telefono i tratti oltre, e si salva con quelli che restano.
 - **Niente passo nello storico.** L'allenamento di «Altro sport» porta i km e non il passo (`InAppWorkoutHistory`): «1:12 al
-  km» nello storico e davanti al coach si leggerebbe come una corsa da record. Le calorie e il carico non cambiano: per
+  km» nello storico e davanti al coach si leggerebbe come una corsa da record. (Davanti al coach arrivava ancora dai totali
+  di un periodo, e i km entravano nel volume della settimana: corretti nel sesto commit, sotto.) Le calorie e il carico non cambiano: per
   «Altro» vengono dal MET del nome, non dalla strada fatta. Il riepilogo della seduta salvata dice la velocità media.
 - **La carta in Home** dice i km accanto allo stato, come per la corsa («Motocross in corso · 12,65 km»): lo faceva già per
   ogni copia con dei metri.
@@ -50080,6 +50084,40 @@ sport è e applicare gps se ha senso)»*. Se un nome è di uno sport che si misu
   una: `AnotherSportHasItsNameTest` (i tetti; la seduta di un altro atleta), `TheRunStartsFromTodaysCardTest` (la pagina),
   `ALiveRunSavesOnlyWhatThePageSendsTest` (il server decide), `TheRunStartsFromTheHomeTest` (il markup). Sul PostgreSQL
   vero `ALiveRunIsInTheHistoryIT.anotherSportByDistanceSavesItsKilometres`, vista rossa rimettendo il passo.
+
+**Dopo la seconda revisione indipendente (15/11, sesto commit).** Niente che bloccasse; otto correzioni.
+
+- **Una registrazione troppo lunga lo dice prima di partire.** Oltre i tetti del server - dodici ore in movimento, o
+  ventiquattro fra START e STOP - il riepilogo non offre «Salva»: dice «Più di 12 ore in movimento, o più di 24 ore
+  dall'inizio: è troppo per un allenamento solo, probabilmente è rimasto aperto. Così non si può salvare: puoi solo
+  eliminarlo», e resta «Elimina», come sotto il minuto. I due numeri stanno in un posto solo, `LiveWorkoutService`: il
+  controller li passa alla pagina, la frase li scrive in ore, e `run.js` li legge da lì (`tooLong`). **Non fatto, e lo
+  decide Luca**: salvare lo stesso una parte - chiudere l'allenamento all'ultima volta che la pagina è stata aperta, o a un
+  tetto. È una scelta su cosa finisce nello storico al posto di quello che l'atleta ha fatto davvero, e nessuna delle due è
+  ovvia; per ora un allenamento dimenticato aperto per un giorno si perde, e la frase lo dice senza promettere altro.
+- **Il passo di «Altro» non arriva nemmeno al coach.** Il quinto commit lo toglieva dallo storico ma i totali di un periodo
+  (`CoachTools.periodRow`, da `periodBySport`) lo ricalcolavano dai km e dal tempo: «72 secondi al chilometro» per il
+  motocross. Ora per uno sport «Altro» la riga non ha `paceSecPerKm`; ha i km e il tempo.
+- **I km di «Altro» non sono volume.** Per l'atleta senza un obiettivo in km le settimane sommavano la distanza di ogni
+  attività (`ActivityQueryRepository.weeklyVolumes`): sessanta chilometri di motocross sarebbero entrati nelle barre, nel
+  «Recent weeks» del coach e nella memoria di ventisei settimane. La query li lascia fuori; la seduta si conta, e i suoi
+  km si leggono sul suo allenamento. (Con un obiettivo in km contavano già solo gli sport scelti.)
+- **Un nome già letto non si richiede.** La pagina a tempo chiedeva cinque volte anche per uno yoga già letto «non in
+  distanza». `NamedSports.alreadyRead` distingue letto da mai letto: l'indirizzo delle domande c'è solo per un nome mai
+  letto, e la risposta dice `read`, che ferma le domande appena la lettura arriva.
+- **La pagina si disegna per la copia, nei due versi** (`drawnFor`). Una registrazione nata in distanza riaperta su una
+  pagina che il server disegna a tempo (la seduta non c'è più, o la lettura è stata tolta) diceva «GPS spento nei consensi»,
+  falso, e il passo al posto della velocità. Ora torna la pagina in distanza: i km, la velocità, e il GPS - spento solo se
+  lo è davvero dai consensi, che la pagina dice a parte (`data-location-off`). Il salvataggio lo decide comunque il
+  server: senza la seduta, i km non li prende e il telefono offre «Salva senza distanza».
+- **Tre frasi false nei documenti**: «in pausa all'ultima volta vista» per una pagina chiusa dal telefono, «il tempo della
+  riga sulla home non cammina», e «quando lo userà» per il GPS in `OPERAZIONI.md`. E la frase sulle 48 ore della copia,
+  qui sopra: 48 ore toccano tre giorni; la seduta di due giorni fa non la prende il server.
+- **`STALE_RUN_MS` è in `intervals.js`** (`STALE_MS`): la regola del minuto è solo delle ripetute, e sta con loro.
+- **Provato.** In node `drawnFor` e `tooLong`, visti rossi prima del codice. In Java, viste rosse togliendo la regola una
+  per una: il passo (`TheCoachReadsEveryWorkoutTest`), letto e non letto (`AnotherSportHasItsNameTest`,
+  `TheRunStartsFromTodaysCardTest`), la frase e i tetti sulla pagina (`TheRunStartsFromTheHomeTest`). Sul PostgreSQL vero
+  `TheHistoryIsReadWithABoundIT.theKilometresOfAnotherSportAreNotVolume`, vista rossa con la query di prima.
 
 **Provato.** `mobile/tests/run.test.mjs`, nove casi visti rossi prima del codice: la copia tiene nome e seduta e la corsa
 ripresa li ha ancora; dodici forme rotte scartate; niente nel corpo del salvataggio (vista rossa mettendo `ownName` in

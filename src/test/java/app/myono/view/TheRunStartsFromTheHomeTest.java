@@ -226,4 +226,38 @@ class TheRunStartsFromTheHomeTest {
                 .contains("data-measure-url=\"/api/allenamento/misura?seduta=" + motocross.id() + "\"")
                 .contains("data-save-url=\"/api/allenamento/corsa?seduta=" + motocross.id() + "\"");
     }
+
+    /**
+     * Una registrazione dimenticata «in corso» oltre i tetti del server (dodici ore in movimento, un giorno dall'inizio)
+     * non si salva, e fino al 15/11 il telefono lo scopriva dopo l'invio, con «Questi numeri non si possono salvare». La
+     * pagina porta i due tetti - quelli di {@code LiveWorkoutService}, passati dal controller, un posto solo - e la frase
+     * che li dice in ore. E porta i pezzi per ridisegnarsi in distanza quando la copia lo e' e la pagina no: le due
+     * etichette della velocita' e il segno del GPS spento dai consensi.
+     */
+    @Test
+    @DisplayName("la pagina dal vivo porta i tetti del server e la frase della registrazione troppo lunga, e le parole della velocita'")
+    void thePageCarriesTheCeilingsAndTheirSentence() {
+        Map<String, Object> model = new HashMap<>();
+        model.put("fullScreen", true);
+        model.put("draftOwner", "0123456789abcdef0123456789abcdef");
+        model.put("runSport", SportType.OTHER);
+        model.put("timeOnly", true);
+        model.put("gpsOff", true);
+        model.put("locationOff", false);
+        model.put("longestMovingS", 43_200);
+        model.put("longestElapsedS", 86_400L);
+        String page = TemplatePages.main("training/live-run", model);
+
+        String shell = page.substring(page.indexOf("<main"), page.indexOf('>', page.indexOf("<main")) + 1);
+        assertThat(shell).contains("data-longest-moving-s=\"43200\"").contains("data-longest-elapsed-s=\"86400\"")
+                .doesNotContain("data-location-off");
+        assertThat(page).containsPattern("data-k=\"tooLong\">[^<]*12 ore[^<]*24 ore[^<]*<")
+                .contains("data-k=\"speed\">Velocità<").contains("data-k=\"speedAvg\">")
+                .contains("data-run-pace-label").contains("data-run-pace-unit").contains("data-run-pace-avg-label");
+
+        model.put("locationOff", true);
+        String off = TemplatePages.main("training/live-run", model);
+        assertThat(off.substring(off.indexOf("<main"), off.indexOf('>', off.indexOf("<main")) + 1))
+                .contains("data-location-off=\"yes\"");
+    }
 }

@@ -65,7 +65,7 @@ public class LiveWorkoutService {
     public static final java.util.Set<SportType> TIME_ONLY = java.util.EnumSet.of(SportType.OTHER);
 
     /** Il tempo in movimento piu' lungo: dodici ore, come il {@code CHECK} di {@code moving_s} in V158. */
-    static final int LONGEST_MOVING_S = 43_200;
+    public static final int LONGEST_MOVING_S = 43_200;
 
     /**
      * Il piu' corto: un minuto. Sotto, il telefono offre solo «Elimina» - un tocco su START e uno su STOP non sono un
@@ -74,7 +74,7 @@ public class LiveWorkoutService {
     static final int SHORTEST_MOVING_S = 60;
 
     /** Dall'inizio alla fine, pause comprese: un giorno. Un ultra con le soste dentro, non una pagina dimenticata. */
-    static final Duration LONGEST_ELAPSED = Duration.ofHours(24);
+    public static final Duration LONGEST_ELAPSED = Duration.ofHours(24);
 
     /**
      * Quanto indietro puo' essere iniziata una corsa che si salva adesso: quanto vive la copia sul telefono

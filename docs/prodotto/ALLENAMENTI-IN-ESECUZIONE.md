@@ -110,7 +110,9 @@ della casa; le decisioni sono in `docs/DECISIONI.md` 2026-10-10 (11). I lotti do
   anche cambiando app o schermata»; fino ad allora, non toccata da più di un minuto, ripartiva in pausa all'ultima volta
   che il telefono l'aveva vista). La ferma solo PAUSA o STOP, e STOP dalla pausa la chiude all'istante della pausa
   (`pausedAt`). I tetti sono quelli di sempre: le 48 ore della copia, e le dodici ore in movimento oltre le quali il server
-  non salva - una registrazione dimenticata in corso oltre quelle resta solo da eliminare. Il GPS: nell'app il telefono
+  non salva - una registrazione dimenticata in corso oltre quelle, o oltre un giorno dall'inizio, resta solo da eliminare,
+  e il riepilogo lo dice prima dell'invio con la sua frase («Più di 12 ore in movimento, o più di 24 ore dall'inizio: è
+  troppo per un allenamento solo, probabilmente è rimasto aperto…»; le ore sono quelle del server, passate alla pagina). Il GPS: nell'app il telefono
   segue i punti anche a pagina chiusa (lotto 5); nel browser si ferma con la pagina dietro, e i km ripartono dal punto in
   cui la pagina torna. **Una scheda sola ha la corsa**: la scheda con una corsa riscrive la copia
   ogni cinque secondi, anche in pausa e sul riepilogo, e una seconda scheda aperta mentre la prima scrive resta ferma, lo
@@ -123,8 +125,9 @@ della casa; le decisioni sono in `docs/DECISIONI.md` 2026-10-10 (11). I lotti do
   iPhone. Il telefono tiene i punti in ordine, numerati, in memoria; la pagina se li fa dare ogni secondo quando è davanti,
   e tutti quelli persi quando torna o riapre, e li conta con le stesse regole: la distanza vera, non la linea retta del
   buco. La copia porta l'ultimo punto contato (`phoneSeq`), mai una posizione. **Il tempo** si conta dagli istanti
-  (partenza, pause), quindi non si ferma con lo schermo. **Una pagina che il telefono ha chiuso** riprende in corso se il
-  telefono la segue ancora; se l'app era chiusa anche lei, in pausa all'ultima volta vista, come prima. **Le ripetute**: una
+  (partenza, pause), quindi non si ferma con lo schermo. **Una pagina che il telefono ha chiuso** riprende in corso, sempre (dal 15/11:
+  fino ad allora, se anche l'app era stata chiusa, ripartiva in pausa all'ultima volta vista); il telefono le ridà i punti
+  che ha tenuto, e se non la seguiva più i km ripartono da dove la pagina torna. **Le ripetute**: una
   serie a metri si chiude al punto che ci arriva, all'istante di quel punto, anche fra quelli ripresi; il recupero e la
   serie dopo aspettano START, come sempre. PAUSA spegne il GPS del telefono, RIPRENDI lo riaccende, STOP lo spegne, «Salva»
   ed «Elimina» buttano i punti; dopo dodici ore si spegne da solo.
@@ -215,7 +218,8 @@ Deciso da Luca il 10/10, dopo lo scan del lotto 1, alle domande (`docs/DECISIONI
   resta spento. Dopo START il modo non cambia: una registrazione partita a tempo resta a tempo. Un nome non ancora letto
   quando si apre la pagina: nasce a tempo, e prima di START la pagina chiede al server al più cinque volte se la lettura
   è arrivata; se sì si riapre con il GPS. Il server salva i km solo se è lui a leggere lo sport in distanza, fino a 108
-  km/h di media (altrimenti il telefono offre «Salva senza distanza»); nello storico l'allenamento ha i km e non un passo.
+  km/h di media (altrimenti il telefono offre «Salva senza distanza»); nello storico l'allenamento ha i km e non un passo,
+  nemmeno davanti al coach, e i suoi km non entrano nel volume della settimana (non sono chilometri di allenamento).
   Senza GPS (al chiuso, permesso negato) si salva il tempo: per questi sport non ci sono i km scritti a mano.
 - **«Inizia» nella carta di oggi** della home, aperta (dall'11/10 si chiama «Inizia l'attività», piccolo, lo stesso per ogni
   sport: con la scheda la esegue, senza scheda apre «Scegli la scheda» su quello sport - dal 23/10; erano le schede di
@@ -269,7 +273,8 @@ Deciso da Luca il 10/10, dopo lo scan del lotto 1, alle domande (`docs/DECISIONI
 ### Cosa non fa, di proposito
 
 - La home non cancella la copia della corsa: ne' una di un altro atleta, ne' una scaduta. La cancellano la scelta e la corsa.
-- Il tempo della riga sulla home non cammina: li' non misura nessuno.
+- ~~Il tempo della riga sulla home non cammina: li' non misura nessuno.~~ Dal 15/11 cammina, finche' la registrazione e'
+  in corso: lo conta il contatore della carta della palestra (DECISIONI 2026-11-15 (6)).
 - Nessun bip: solo la vibrazione.
 - I km a mano non si scrivono su una corsa con il GPS: si correggono, se servono, unendo l'orologio.
 - I km scritti non stanno nella copia sul telefono: ricaricando la pagina il campo torna vuoto, e vuoto si salva senza

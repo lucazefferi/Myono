@@ -63,6 +63,37 @@
     return !!TIME_ONLY[run.sport] && run.byDistance !== true;
   }
 
+  /**
+   * Come va ridisegnata la pagina per la copia che riprende: 'time' se la copia e' nata a tempo e la pagina ha il GPS,
+   * 'distance' se e' nata in distanza e la pagina e' a tempo, null se sono gia' d'accordo, o non c'e' una copia di questo
+   * sport. Dopo START decide la copia (byTime), nei due versi: il secondo e' una registrazione col GPS la cui seduta non
+   * c'e' piu', o il cui nome non si legge piu' in distanza - la pagina a tempo diceva «GPS spento nei consensi» e il passo
+   * al posto della velocita' (revisione, 15/11).
+   *
+   * @param pageByTime se il server ha disegnato la pagina a tempo (data-time-only)
+   */
+  function drawnFor(draft, pageSport, pageByTime) {
+    if (!draft || draft.sport !== pageSport || !TIME_ONLY[draft.sport]) {
+      return null;
+    }
+    var copyByTime = byTime(draft);
+    return copyByTime === !!pageByTime ? null : (copyByTime ? 'time' : 'distance');
+  }
+
+  /**
+   * Se una registrazione finita e' oltre quello che il server salva: piu' di limits.movingS secondi in movimento, o piu'
+   * di limits.elapsedS fra START e STOP (LiveWorkoutService.LONGEST_MOVING_S e LONGEST_ELAPSED, che la pagina porta: i
+   * numeri stanno la'). Da quando una registrazione non si ferma piu' da sola, una dimenticata «in corso» per un giorno
+   * arriva qui: il riepilogo lo dice prima dell'invio, invece di «Questi numeri non si possono salvare» dopo. Sui secondi
+   * interi, come il server. Senza i tetti - una pagina che non li porta - non dice niente, e decide il server.
+   */
+  function tooLong(run, limits) {
+    var moving = limits && limits.movingS > 0 && Math.floor(run.movingMs / 1000) > limits.movingS;
+    var elapsed = limits && limits.elapsedS > 0 &&
+      Math.floor((run.stoppedAt - run.startedAt) / 1000) > limits.elapsedS;
+    return !!(moving || elapsed);
+  }
+
   /** Quante volte, e ogni quanto, la pagina chiede al server se lo sport scritto si misura in distanza (measureAgain). */
   var MEASURE_TRIES = 5;
   var MEASURE_EVERY_MS = 3000;
@@ -111,15 +142,10 @@
   /** Quanto vive la copia sul telefono: quanto il server accetta l'inizio di una corsa (LiveWorkoutService.OLDEST_START). */
   var DRAFT_LIFE_MS = 48 * 3600 * 1000;
 
-  /**
-   * Oltre questo silenzio le ripetute dal vivo (intervals.js) «in corso» alla riapertura si sono interrotte: ripartono in
-   * pausa, dall'ultima volta. Per la corsa, e ogni registrazione di questa pagina, non vale piu' dal 15/11 (Luca: «Il
-   * tempo non si deve fermare dopo un minuto, utente deve poter lasciare allenamento in corso anche cambiando app o
-   * schermata»): una registrazione in corso resta in corso finche' l'atleta non preme PAUSA o STOP. Il solo tetto e'
-   * quello che c'era gia': la copia vive DRAFT_LIFE_MS, e il server non salva piu' di dodici ore in movimento
-   * (LiveWorkoutService.LONGEST_MOVING_S).
-   */
-  var STALE_RUN_MS = 60000;
+  // Una registrazione «in corso» resta in corso finche' l'atleta non preme PAUSA o STOP (15/11, Luca: «Il tempo non si deve
+  // fermare dopo un minuto, utente deve poter lasciare allenamento in corso anche cambiando app o schermata»): la regola
+  // del minuto e' rimasta alle sole ripetute dal vivo, e sta la' (intervals.js, STALE_MS). I tetti sono quelli che c'erano
+  // gia': la copia vive DRAFT_LIFE_MS, e oltre i tetti del server la registrazione non si salva (tooLong).
 
   /**
    * Un'altra scheda che ha scritto la copia da meno di questo e' viva: questa resta ferma. Ogni scheda con una corsa la
@@ -711,8 +737,8 @@
   /**
    * Se la pagina aperta non e' quella della copia: un altro sport, o la seduta della copia che l'indirizzo non chiede
    * («Riprendi» di una pagina in cache, un segnalibro, «Inizia» su un'altra seduta). Si guarda l'indirizzo e non la
-   * pagina: se la seduta e' chiesta e il server non l'ha data - chiusa nel frattempo, o di ieri - chiederla ancora non
-   * finirebbe mai, e la registrazione si salva senza.
+   * pagina: se la seduta e' chiesta e il server non l'ha data - chiusa nel frattempo, o di due giorni fa: il server tiene
+   * quella di oggi e quella di ieri ancora aperta - chiederla ancora non finirebbe mai, e la registrazione si salva senza.
    */
   function wrongPageFor(draft, pageSport, search) {
     if (draft.sport !== pageSport) {
@@ -994,9 +1020,10 @@
       anotherTabHasIt: anotherTabHasIt, takenOver: takenOver, saveBody: saveBody, savedRedirect: savedRedirect,
       reopenedFor: reopenedFor, wrongPageFor: wrongPageFor, homeCard: homeCard, draftAddress: draftAddress,
       counterLabel: counterLabel, decimals: decimals, byTime: byTime, measureAgain: measureAgain,
+      drawnFor: drawnFor, tooLong: tooLong,
       MEASURE_TRIES: MEASURE_TRIES,
       RULES: RULES, DRAFT_KEYS: DRAFT_KEYS, SAVE_KEYS: SAVE_KEYS, GAP_MS: GAP_MS, DRAFT_LIFE_MS: DRAFT_LIFE_MS,
-      STALE_RUN_MS: STALE_RUN_MS, OTHER_TAB_FRESH_MS: OTHER_TAB_FRESH_MS, JITTER_M: JITTER_M, STILL_MS: STILL_MS,
+      OTHER_TAB_FRESH_MS: OTHER_TAB_FRESH_MS, JITTER_M: JITTER_M, STILL_MS: STILL_MS,
       isSport: isSport };
     return;
   }
@@ -1008,7 +1035,7 @@
     fixOf: fixOf, doppler: doppler, speedNow: speedNow, paceOfSpeed: paceOfSpeed,
     savedRedirect: savedRedirect,
     isSport: isSport, RULES: RULES, anotherTabHasIt: anotherTabHasIt, takenOver: takenOver,
-    JITTER_M: JITTER_M, STILL_MS: STILL_MS, GAP_MS: GAP_MS, DRAFT_LIFE_MS: DRAFT_LIFE_MS, STALE_RUN_MS: STALE_RUN_MS,
+    JITTER_M: JITTER_M, STILL_MS: STILL_MS, GAP_MS: GAP_MS, DRAFT_LIFE_MS: DRAFT_LIFE_MS,
     OTHER_TAB_FRESH_MS: OTHER_TAB_FRESH_MS, DRAFT_EVERY_MS: DRAFT_EVERY_MS, GESTURE_QUIET_MS: GESTURE_QUIET_MS,
     SHORTEST_MOVING_MS: SHORTEST_MOVING_MS, PACE_EVERY_MS: PACE_EVERY_MS, KEEP_ALIVE_MS: KEEP_ALIVE_MS,
     newKey: newKey, csrf: csrf, timeLimit: timeLimit, refreshToken: refreshToken, screenKeeper: screenKeeper,
@@ -1189,8 +1216,35 @@
     save: el('[data-run-save]'),
     discard: el('[data-run-discard]')
   };
-  var bike = page.getAttribute('data-bike') === 'yes';
   var owner = page.getAttribute('data-draft-owner');
+
+  // La pagina si disegna per la copia che sta per riprendere (drawnFor), prima che qualcuno ne legga gli attributi - la
+  // sorgente del GPS guarda data-gps-off quando nasce, e le cifre guardano data-bike.
+  (function drawnForTheCopy() {
+    var stored = storedDraft();
+    var how = stored ? drawnFor(readDraft(stored, owner, Date.now()).draft, page.getAttribute('data-sport'),
+      page.hasAttribute('data-time-only')) : null;
+    if (how === 'time') {
+      // Partita a tempo, e a tempo resta: se la lettura del nome e' arrivata dopo START la pagina e' disegnata con il GPS,
+      // e qui torna quella di uno sport a tempo (data-time-only: niente km, niente velocita', niente GPS).
+      page.setAttribute('data-time-only', 'yes');
+    } else if (how === 'distance') {
+      // Partita in distanza: i km e la velocita' tornano, e il GPS pure - tranne quando e' spento dai consensi, che la
+      // pagina dice a parte (data-location-off): solo allora «GPS spento nei consensi» e' vero.
+      page.removeAttribute('data-time-only');
+      page.setAttribute('data-bike', 'yes');
+      if (!page.hasAttribute('data-location-off')) {
+        page.removeAttribute('data-gps-off');
+      }
+      el('[data-run-pace-label]').textContent = t.speed || '';
+      el('[data-run-pace-unit]').textContent = 'km/h';
+      el('[data-run-pace-avg-label]').textContent = t.speedAvg || '';
+    }
+  })();
+  var bike = page.getAttribute('data-bike') === 'yes';
+  // I tetti del salvataggio, dal server (tooLong).
+  var limits = { movingS: Number(page.getAttribute('data-longest-moving-s')) || 0,
+    elapsedS: Number(page.getAttribute('data-longest-elapsed-s')) || 0 };
   var tab = Math.random().toString(36).slice(2);
   var ARC = 628.32;
 
@@ -1288,11 +1342,6 @@
     // (startWatching): nell'app dal punto dove il telefono e' arrivato, nel browser da quello dove la pagina torna.
     run = draftOf(draft);
     run.tab = tab;
-    if (byTime(run)) {
-      // Partita a tempo, e a tempo resta: se la lettura del nome e' arrivata dopo START la pagina e' disegnata con il GPS,
-      // e qui torna quella di uno sport a tempo (data-time-only: niente km, niente velocita', niente GPS).
-      page.setAttribute('data-time-only', 'yes');
-    }
     // Un bersaglio gia' passato prima della ricarica non torna a vibrare: con RIPRENDI partivano due vibrazioni e poi tre
     // (scan del lotto 1b), e la riga «8 km fatti» tornava.
     targetDone = targetReached(run, now);
@@ -1327,6 +1376,10 @@
         }
         if (answer.byDistance === true && run.phase === 'ready') {
           root.location.reload();
+          return;
+        }
+        if (answer.read === true) {
+          // Letto, e non in distanza: non c'e' altro da aspettare.
           return;
         }
         root.setTimeout(askTheMeasure, MEASURE_EVERY_MS);
@@ -1589,12 +1642,15 @@
     // invio.
     busy(false);
     var tooShort = run.movingMs < SHORTEST_MOVING_MS;
+    // Oltre i tetti del server (tooLong): una registrazione dimenticata aperta. Come sotto il minuto, solo «Elimina», e la
+    // frase dice perche'.
+    var over = tooLong(run, limits);
     // I km a mano solo se il GPS non ha misurato una corsa (lotto 1b); il campo tiene quello che c'era scritto.
-    ui.typed.hidden = tooShort || !asksForTypedKm(run);
+    ui.typed.hidden = tooShort || over || !asksForTypedKm(run);
     readTyped();
     ui.summaryPauses.textContent = String(run.pauses);
-    ui.summaryNote.textContent = tooShort ? t.tooShort : t.notSaved;
-    ui.save.hidden = tooShort;
+    ui.summaryNote.textContent = tooShort ? t.tooShort : over ? t.tooLong : t.notSaved;
+    ui.save.hidden = tooShort || over;
     showError(null);
     if (typeof ui.summary.showModal === 'function' && !ui.summary.open) {
       ui.summary.showModal();

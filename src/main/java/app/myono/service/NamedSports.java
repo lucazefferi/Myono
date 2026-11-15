@@ -223,6 +223,24 @@ public class NamedSports {
         return of(userId, name).map(SportLoad::byDistance).orElse(false);
     }
 
+    /**
+     * Se un nome ha gia' la sua lettura, qualunque cosa dica - uno sport, in distanza o no, o «non è uno sport». Lo chiede
+     * la pagina dal vivo per sapere se ha senso aspettare ({@code LiveWorkoutController}): uno yoga gia' letto non diventera'
+     * uno sport in distanza fra tre secondi, e richiederlo a ogni apertura erano cinque richieste per niente (revisione,
+     * 15/11). Come ogni altra domanda, per un nome mai letto ne fa partire la lettura. Vero anche per quello che non e' un
+     * nome da leggere: non c'e' niente da aspettare.
+     */
+    @Transactional(readOnly = true)
+    public boolean alreadyRead(UUID userId, String name) {
+        String key = keyOf(name);
+        if (key == null) {
+            return true;
+        }
+        of(userId, Set.of(name));
+        Optional<Stored> row = known.getIfPresent(userId + ":" + key);
+        return row != null && row.isPresent();
+    }
+
     /** Un nome appena scritto in una seduta: se nessuno l'ha letto, si chiede di leggerlo. Non aspetta la lettura. */
     @Transactional(readOnly = true)
     public void readSoon(UUID userId, String name) {

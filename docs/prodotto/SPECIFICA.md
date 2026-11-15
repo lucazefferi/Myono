@@ -3083,7 +3083,10 @@ informativo senza vendor lock-in.
 > tempo**: quando la lettura del nome dice che lo sport si misura in distanza (motocross, enduro, ciclismo…) la pagina usa
 > il GPS come la corsa e mostra i km e la velocità in km/h, non il passo; l'allenamento salva i km (fino a 108 km/h di
 > media, il tetto di questi sport) e la carta in Home li dice. Gli altri nomi, e «Altro sport» senza un nome, restano a
-> tempo; un nome non ancora letto nasce a tempo e la pagina lo richiede prima di START (`docs/DECISIONI.md`, 2026-11-15 (6)).
+> tempo; un nome non ancora letto nasce a tempo e la pagina lo richiede prima di START. I km di «Altro» non entrano nel
+> volume della settimana e il suo passo non si calcola, nemmeno per il coach. **Una registrazione oltre i tetti** (dodici
+> ore in movimento, un giorno dall'inizio) lo dice nel riepilogo, prima dell'invio, e offre solo «Elimina»
+> (`docs/DECISIONI.md`, 2026-11-15 (6)).
 >
 > **[v4.225] (2026-10-15)** **Nell'app, il GPS e il tempo della corsa e delle ripetute continuano a schermo bloccato e
 > con un'altra app davanti** (lotto 5): il telefono tiene i punti, con la notifica «Corsa in corso» su Android e

@@ -267,4 +267,26 @@ class AnotherSportHasItsNameTest {
         }
         assertThat(PainAdaptation.loadedBy(SportType.OTHER)).isNotEmpty().isEqualTo(PainAdaptation.loadedBy(SportType.RUNNING));
     }
+
+    /**
+     * Un nome gia' letto «non in distanza» (lo yoga) non ha niente da aspettare: la pagina dal vivo non deve richiederlo
+     * cinque volte a ogni apertura (revisione, 15/11). «Da leggere» e' solo un nome che la tabella non ha ancora.
+     */
+    @Test
+    @DisplayName("un nome letto, in distanza o no, non e' piu' da leggere; uno mai letto si'; la seduta di un altro no")
+    void aNameAlreadyReadIsNotPending() {
+        NamedSports named = mock(NamedSports.class);
+        planned.setNamedSports(named);
+        UUID yoga = UUID.randomUUID();
+        UUID enduro = UUID.randomUUID();
+        when(sessions.findByIdAndUserId(yoga, ATHLETE)).thenReturn(java.util.Optional.of(other(SUNDAY, "Yoga")));
+        when(sessions.findByIdAndUserId(enduro, ATHLETE)).thenReturn(java.util.Optional.of(other(SUNDAY, "Enduro")));
+        when(named.alreadyRead(ATHLETE, "Yoga")).thenReturn(true);
+        when(named.alreadyRead(ATHLETE, "Enduro")).thenReturn(false);
+
+        assertThat(planned.sportNameUnread(ATHLETE, yoga)).isFalse();
+        assertThat(planned.sportNameUnread(ATHLETE, enduro)).isTrue();
+        assertThat(planned.sportNameUnread(UUID.randomUUID(), enduro)).as("non e' sua").isFalse();
+        assertThat(planned.sportNameUnread(ATHLETE, null)).isFalse();
+    }
 }

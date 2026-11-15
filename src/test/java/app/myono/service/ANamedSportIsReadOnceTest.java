@@ -493,6 +493,28 @@ class ANamedSportIsReadOnceTest {
                 read.effort()).load());
     }
 
+    /**
+     * La pagina dal vivo chiede se un nome ha gia' la sua lettura, per sapere se aspettarla (15/11, revisione: richiedeva
+     * cinque volte anche uno yoga gia' letto). Letto e' letto, qualunque cosa dica; mai letto no, e chiederlo fa partire
+     * la lettura come ogni altra domanda.
+     */
+    @Test
+    @DisplayName("un nome letto - in distanza, non in distanza, o «non è uno sport» - è già letto; uno mai visto no, e si chiede")
+    void aNameIsReadWhateverTheReadingSays() {
+        String padel = MOTOCROSS.replace("\"measuredByDistance\":true", "\"measuredByDistance\":false");
+        table.writeOnce(ATHLETE, "motocross", reader.parse(MOTOCROSS).orElseThrow());
+        table.writeOnce(ATHLETE, "padel", reader.parse(padel).orElseThrow());
+        table.writeOnce(ATHLETE, "asdf", SportNameReader.UNREAD);
+
+        assertThat(namedSports.alreadyRead(ATHLETE, "Motocross")).isTrue();
+        assertThat(namedSports.alreadyRead(ATHLETE, "Padel")).isTrue();
+        assertThat(namedSports.alreadyRead(ATHLETE, "asdf")).as("letto: non è uno sport").isTrue();
+        assertThat(namedSports.alreadyRead(ATHLETE, "Enduro")).isFalse();
+        verify(events).publishEvent(new OtherSportNamed(ATHLETE, "Enduro"));
+        assertThat(namedSports.alreadyRead(ATHLETE, "   ")).as("non è un nome: niente da aspettare").isTrue();
+        assertThat(namedSports.alreadyRead(UUID.randomUUID(), "Motocross")).as("la lettura è per atleta").isFalse();
+    }
+
     /** Le colonne dei sette giorni leggevano solo la lettura: un «Padel» salvato con 7,0 si disegnava con un altro MET. */
     @Test
     @DisplayName("un MET solo per lo stesso allenamento: le parole che Java conosce vincono sulla lettura, anche per chi ha le letture in mano")
