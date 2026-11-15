@@ -642,7 +642,8 @@ public class DashboardController {
         // «Quanto hai spinto?» (07/11): l'ultimo allenamento delle 48 ore che non lo dice, uno alla volta; una riga
         // dall'indice degli allenamenti. Dopo i dolori, che chiedono per primi.
         if (efforts != null) {
-            EffortController.forTheHome(efforts, user.id(), athlete.now(), request.getSession(false))
+            EffortController.forTheHome(efforts, user.id(), athlete.now(), request.getSession(false),
+                    athlete.profile().map(profile -> profile.sex() == app.myono.model.Sex.FEMALE).orElse(null))
                     .ifPresent(card -> {
                         model.addAttribute("effortAsk", card);
                         model.addAttribute("effortBack", EffortController.HOME);
@@ -661,7 +662,7 @@ public class DashboardController {
         var allPlans = org.springframework.util.function.SingletonSupplier.of(() -> plans.all(user.id()));
         model.addAttribute("boxComments", boxComments.stored(user.id(), onFile));
         model.addAttribute("boxPending", painAsk != null ? java.util.EnumSet.noneOf(app.myono.model.DashboardBox.class)
-                : boxComments.needingAdvice(user.id(), summary, onFile, allPlans));
+                : boxComments.needingAdvice(user.id(), summary, onFile, allPlans, openPains));
         trace.mark("advice");
 
         // Gym routine. On the home page only on a day the athlete planned to lift, and reachable

@@ -65,14 +65,19 @@ public class OpenInjuries {
      * fatti si muovono. Solo i campi che l'atleta cambia - quale infortunio, da quando, la nota - e
      * mai i giorni contati: quelli cambiano ogni notte, e un'impronta che si muove da sola riscrive
      * tutti i riquadri a ogni visita.
+     *
+     * <p>I dolori aperti la Home li ha già letti per «Come va?», e l'impronta li rileggeva (15/11, DA-FARE §83): li riceve,
+     * e li legge qui solo chi non li ha.
+     *
+     * @param openPains i dolori aperti dell'atleta, letti in questa richiesta; null per leggerli qui
      */
-    public String fingerprint(UUID userId) {
+    public String fingerprint(UUID userId, List<PainReport> openPains) {
         StringBuilder facts = new StringBuilder();
         for (AthleteInjury injury : history.openInjuries(userId)) {
             facts.append(injury.getId()).append('|').append(injury.getName()).append('|')
                     .append(injury.getStartedOn()).append('|').append(injury.getNote()).append(';');
         }
-        return facts.append(painFingerprint(pains.openFor(userId))).toString();
+        return facts.append(painFingerprint(openPains != null ? openPains : pains.openFor(userId))).toString();
     }
 
     /**

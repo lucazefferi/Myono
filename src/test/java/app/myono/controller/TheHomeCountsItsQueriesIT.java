@@ -148,8 +148,12 @@ class TheHomeCountsItsQueriesIT extends DatabaseIntegrationTestBase {
         // riceve), e l'account, riletto da «Attività recenti» per la frequenza massima e le calorie attive
         // (LastSessionsService.forAthlete ora riceve il profilo della richiesta). 66, sul tetto e senza alzarlo (Luca, 15/11:
         // «Trovo e tolgo le 2 letture»). E il lunedì, misurato con l'orologio della JVM spostato di un giorno (faketime), 65.
-        // Restano doppi i dolori aperti e l'ultimo check-up, su strade diverse: DA-FARE §83.
-        assertThat(second).as("query della seconda apertura della home").isLessThanOrEqualTo(66);
+        // E lo stesso giorno altre due (Luca: «Vai»): il sesso per la carta dello sforzo, dal profilo della richiesta
+        // (EffortAsk.waiting), e i dolori aperti, letti per «Come va?» e passati all'impronta del coach
+        // (DashboardCommentService.needingAdvice, OpenInjuries.fingerprint). Misurata la settimana intera spostando
+        // l'orologio della JVM (faketime): domenica e lunedì 64, da martedì a sabato 54. Il tetto scende a 64, il giorno più
+        // caro. Restano doppi l'ultimo check-up e le settimane degli orari: DA-FARE §83.
+        assertThat(second).as("query della seconda apertura della home").isLessThanOrEqualTo(64);
     }
 
     /**

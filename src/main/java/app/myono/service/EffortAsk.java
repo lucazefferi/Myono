@@ -65,8 +65,18 @@ public class EffortAsk {
 
     /** L'ultimo allenamento delle {@link #WINDOW} senza sforzo, tolti quelli rimandati in questa visita. */
     public Optional<Card> waiting(UUID userId, AthleteNow now, Collection<UUID> later, Locale locale) {
+        return waiting(userId, now, later, locale, null);
+    }
+
+    /**
+     * La stessa carta, con il sesso che la pagina sa già (15/11, DA-FARE §83): la Home ha il profilo della richiesta, e la
+     * carta rileggeva l'account per sapere se dire «Com'è andata?» al femminile.
+     *
+     * @param female dal profilo della pagina; null se la pagina non lo sa, e allora lo legge qui
+     */
+    public Optional<Card> waiting(UUID userId, AthleteNow now, Collection<UUID> later, Locale locale, Boolean female) {
         return efforts.waiting(userId, now.moment().toInstant().minus(WINDOW), later)
-                .map(one -> cardOf(userId, one, now, locale));
+                .map(one -> cardOf(userId, one, now, locale, female));
     }
 
     /** La carta di un allenamento preciso, se è dell'atleta e non ha ancora lo sforzo (la pagina di una seduta finita). */
@@ -76,7 +86,7 @@ public class EffortAsk {
         }
         AthleteNow now = clock.now(userId);
         return efforts.unrated(userId, activityId, now.moment().toInstant().minus(WINDOW))
-                .map(one -> cardOf(userId, one, now, locale));
+                .map(one -> cardOf(userId, one, now, locale, null));
     }
 
     /**
@@ -103,12 +113,12 @@ public class EffortAsk {
         return accounts.findById(userId).map(account -> account.getSex() == Sex.FEMALE).orElse(false);
     }
 
-    private Card cardOf(UUID userId, EffortRepository.Waiting one, AthleteNow now, Locale locale) {
+    private Card cardOf(UUID userId, EffortRepository.Waiting one, AthleteNow now, Locale locale, Boolean female) {
         String title = one.title() == null || one.title().isBlank() ? sportName(one.sportType(), locale)
                 : one.title().strip();
         String when = DaysInWords.phrase(LocalDate.ofInstant(one.startTime(), now.zone()), now.today(),
                         SupportedLanguage.fromTagOrDefault(locale.getLanguage()));
-        return new Card(one.activityId(), title, when, isFemale(userId));
+        return new Card(one.activityId(), title, when, female != null ? female : isFemale(userId));
     }
 
     private String sportName(String sportType, Locale locale) {

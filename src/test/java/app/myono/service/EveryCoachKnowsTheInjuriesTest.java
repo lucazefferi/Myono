@@ -103,13 +103,13 @@ class EveryCoachKnowsTheInjuriesTest {
                 .contains("- calf, right: 4/10, since " + TODAY.minusDays(2) + " (2 day(s) ago)")
                 .doesNotContain("INJURIES THIS ATHLETE HAS RECORDED");
 
-        String four = injuries.fingerprint(athlete);
+        String four = injuries.fingerprint(athlete, null);
         when(pains.openFor(athlete)).thenReturn(List.of(new app.myono.repository.PainReportRepository.PainReport(
                 calf.area(), calf.side(), 5, calf.startedOn(), calf.ratedAt())));
-        assertThat(injuries.fingerprint(athlete)).as("da 4 a 5, la stessa fascia").isEqualTo(four);
+        assertThat(injuries.fingerprint(athlete, null)).as("da 4 a 5, la stessa fascia").isEqualTo(four);
         when(pains.openFor(athlete)).thenReturn(List.of(new app.myono.repository.PainReportRepository.PainReport(
                 calf.area(), calf.side(), 6, calf.startedOn(), calf.ratedAt())));
-        assertThat(injuries.fingerprint(athlete)).as("a 6 cambia fascia").isNotEqualTo(four);
+        assertThat(injuries.fingerprint(athlete, null)).as("a 6 cambia fascia").isNotEqualTo(four);
     }
 
     @Test
