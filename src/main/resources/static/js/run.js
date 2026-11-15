@@ -94,6 +94,61 @@
     return !!(moving || elapsed);
   }
 
+  /**
+   * Quello che la copia ricorda dell'ultima volta che la pagina ha visto la registrazione dentro i tetti: l'istante, e il
+   * tempo in movimento, i metri e le pause di quel momento. Null quando non c'e' niente da ricordare: la registrazione e'
+   * finita, o e' gia' oltre i tetti (dodici ore in movimento, un giorno dall'inizio) - e allora il ricordo di prima resta
+   * com'e'. E' questo che non si sposta riaprendo la pagina il giorno dopo: lastSeen si', a ogni scrittura.
+   */
+  function seenWhole(run, now, limits) {
+    if (run.phase === 'done') {
+      return null;
+    }
+    var moving = movingMs(run, now);
+    if (tooLong({ startedAt: run.startedAt, stoppedAt: now, movingMs: moving }, limits)) {
+      return null;
+    }
+    return { wholeAt: now, wholeMovingMs: moving, wholeMeters: run.meters || 0, wholePauses: run.pauses || 0 };
+  }
+
+  /**
+   * Lo stesso ricordo per una copia scritta prima che esistesse: l'ultima volta che una pagina l'ha scritta (lastSeen),
+   * con il tempo in movimento fino a li'. Null se la copia ce l'ha gia', o non e' mai stata scritta.
+   */
+  function wholeFromLastSeen(draft) {
+    if (draft.wholeAt !== undefined || !(draft.lastSeen > 0)) {
+      return null;
+    }
+    return { wholeAt: draft.lastSeen, wholeMovingMs: movingMs(draft, draft.lastSeen), wholeMeters: draft.meters || 0,
+      wholePauses: draft.pauses || 0 };
+  }
+
+  /**
+   * Una registrazione finita oltre i tetti del server, chiusa all'ultima volta che la pagina l'aveva vista dentro (Luca,
+   * 15/11: «si salva fino all'ultima apertura della pagina? Sì»): null se sta nei tetti, e non c'e' niente da chiudere;
+   * { run, at } con la registrazione da mostrare e da salvare - una copia, quella vera resta com'e', e la X del riepilogo
+   * torna a lei - e l'istante a cui e' chiusa, per la frase; { run: null } quando resta solo «Elimina»: non c'e' un
+   * momento a cui tornare, o anche cosi' e' oltre i tetti, o di quel momento resta meno del minuto che si salva.
+   */
+  function closedWhole(run, limits) {
+    if (!tooLong(run, limits)) {
+      return null;
+    }
+    if (!(run.wholeAt > run.startedAt)) {
+      return { run: null };
+    }
+    var closed = {};
+    Object.keys(run).forEach(function (key) { closed[key] = run[key]; });
+    closed.stoppedAt = run.wholeAt;
+    closed.movingMs = run.wholeMovingMs || 0;
+    closed.meters = run.wholeMeters || 0;
+    closed.pauses = run.wholePauses || 0;
+    if (tooLong(closed, limits) || closed.movingMs < SHORTEST_MOVING_MS) {
+      return { run: null };
+    }
+    return { run: closed, at: run.wholeAt };
+  }
+
   /** Quante volte, e ogni quanto, la pagina chiede al server se lo sport scritto si misura in distanza (measureAgain). */
   var MEASURE_TRIES = 5;
   var MEASURE_EVERY_MS = 3000;
@@ -188,7 +243,10 @@
   var DRAFT_KEYS = ['v', 'owner', 'tab', 'key', 'sport', 'phase', 'startedAt', 'stoppedAt', 'movingMs', 'segmentStart',
     'pausedAt', 'pauses', 'meters', 'lastSeen', 'targetM', 'targetS', 'phoneSeq', 'phoneGps', 'ownName', 'session',
     // Se «Altro sport» si misura in distanza (byTime): vero, o non c'e'.
-    'byDistance'];
+    'byDistance',
+    // L'ultima volta che la pagina ha visto la registrazione dentro i tetti del server (seenWhole): quando, e il tempo in
+    // movimento, i metri e le pause di allora. Numeri, come il resto.
+    'wholeAt', 'wholeMovingMs', 'wholeMeters', 'wholePauses'];
 
   /**
    * Il nome scritto di «Altro sport» non e' piu' lungo di quello che il server tiene (TextLimits.OTHER_SPORT_NAME, la
@@ -516,7 +574,10 @@
     }
     if ((draft.ownName !== undefined && !isOwnName(draft.ownName)) ||
         (draft.session !== undefined && !isSessionId(draft.session)) ||
-        (draft.byDistance !== undefined && draft.byDistance !== true)) {
+        (draft.byDistance !== undefined && draft.byDistance !== true) ||
+        ['wholeAt', 'wholeMovingMs', 'wholeMeters', 'wholePauses'].some(function (key) {
+          return draft[key] !== undefined && !(typeof draft[key] === 'number' && draft[key] >= 0);
+        })) {
       return { draft: null, forget: true };
     }
     if (draft.owner !== owner || now - draft.startedAt > DRAFT_LIFE_MS) {
@@ -1020,7 +1081,8 @@
       anotherTabHasIt: anotherTabHasIt, takenOver: takenOver, saveBody: saveBody, savedRedirect: savedRedirect,
       reopenedFor: reopenedFor, wrongPageFor: wrongPageFor, homeCard: homeCard, draftAddress: draftAddress,
       counterLabel: counterLabel, decimals: decimals, byTime: byTime, measureAgain: measureAgain,
-      drawnFor: drawnFor, tooLong: tooLong,
+      drawnFor: drawnFor, tooLong: tooLong, seenWhole: seenWhole, wholeFromLastSeen: wholeFromLastSeen,
+      closedWhole: closedWhole,
       MEASURE_TRIES: MEASURE_TRIES,
       RULES: RULES, DRAFT_KEYS: DRAFT_KEYS, SAVE_KEYS: SAVE_KEYS, GAP_MS: GAP_MS, DRAFT_LIFE_MS: DRAFT_LIFE_MS,
       OTHER_TAB_FRESH_MS: OTHER_TAB_FRESH_MS, JITTER_M: JITTER_M, STILL_MS: STILL_MS,
@@ -1293,6 +1355,9 @@
   var pausedPace = null;
   // I km scritti a mano nel riepilogo, in metri (lotto 1b): null finche' il campo e' vuoto, o non c'e'.
   var typed = null;
+  // La registrazione che il riepilogo mostra e che «Salva» manda: lei stessa, o chiusa all'ultima volta vista dentro i
+  // tetti (closedWhole, in openSummary).
+  var closing = run;
 
   // Lo schermo acceso (screenKeeper): prima della ripresa della copia, che un giorno potrebbe chiamarlo (scan del lotto 2).
   var keepScreenOn = screenKeeper(function () { showScreenWarning(); });
@@ -1342,6 +1407,12 @@
     // (startWatching): nell'app dal punto dove il telefono e' arrivato, nel browser da quello dove la pagina torna.
     run = draftOf(draft);
     run.tab = tab;
+    // Una copia di prima del ricordo: l'ultima volta che una pagina l'ha scritta, presa adesso, prima che questa pagina
+    // la riscriva (wholeFromLastSeen).
+    var whole = wholeFromLastSeen(draft);
+    if (whole) {
+      Object.keys(whole).forEach(function (key) { run[key] = whole[key]; });
+    }
     // Un bersaglio gia' passato prima della ricarica non torna a vibrare: con RIPRENDI partivano due vibrazioni e poi tre
     // (scan del lotto 1b), e la riga «8 km fatti» tornava.
     targetDone = targetReached(run, now);
@@ -1407,7 +1478,13 @@
       yieldToTheOtherTab();
       return;
     }
-    run.lastSeen = Date.now();
+    var now = Date.now();
+    // L'ultima volta dentro i tetti (seenWhole): si aggiorna finche' la registrazione ci sta, e poi resta ferma.
+    var whole = seenWhole(run, now, limits);
+    if (whole) {
+      Object.keys(whole).forEach(function (key) { run[key] = whole[key]; });
+    }
+    run.lastSeen = now;
     storeDraft(run);
   }
 
@@ -1641,15 +1718,19 @@
     // Un salvataggio lasciato a meta' dalla X non lascia «Salva» spento alla riapertura: la chiave rende innocuo un secondo
     // invio.
     busy(false);
-    var tooShort = run.movingMs < SHORTEST_MOVING_MS;
-    // Oltre i tetti del server (tooLong): una registrazione dimenticata aperta. Come sotto il minuto, solo «Elimina», e la
-    // frase dice perche'.
-    var over = tooLong(run, limits);
+    // Oltre i tetti del server: una registrazione dimenticata aperta. Si mostra e si salva chiusa all'ultima volta che la
+    // pagina l'aveva vista dentro i tetti (closedWhole), e la frase lo dice con l'ora; se nemmeno cosi' ci sta, come sotto
+    // il minuto: solo «Elimina», e la frase dice perche'.
+    var whole = closedWhole(run, limits);
+    var over = !!whole && !whole.run;
+    closing = whole && whole.run ? whole.run : run;
+    var tooShort = closing.movingMs < SHORTEST_MOVING_MS;
     // I km a mano solo se il GPS non ha misurato una corsa (lotto 1b); il campo tiene quello che c'era scritto.
-    ui.typed.hidden = tooShort || over || !asksForTypedKm(run);
+    ui.typed.hidden = tooShort || over || !asksForTypedKm(closing);
     readTyped();
-    ui.summaryPauses.textContent = String(run.pauses);
-    ui.summaryNote.textContent = tooShort ? t.tooShort : over ? t.tooLong : t.notSaved;
+    ui.summaryPauses.textContent = String(closing.pauses);
+    ui.summaryNote.textContent = over ? t.tooLong : tooShort ? t.tooShort
+      : whole ? (t.closedWhole || '').replace('{0}', function () { return whenLabel(whole.at, Date.now()); }) : t.notSaved;
     ui.save.hidden = tooShort || over;
     showError(null);
     if (typeof ui.summary.showModal === 'function' && !ui.summary.open) {
@@ -1657,18 +1738,27 @@
     }
   }
 
+  /** «18:05», o «14/11 18:05» per un altro giorno: quando una registrazione e' stata chiusa (closedWhole). */
+  function whenLabel(at, now) {
+    var when = new Date(at);
+    var two = function (n) { return (n < 10 ? '0' : '') + n; };
+    var time = two(when.getHours()) + ':' + two(when.getMinutes());
+    return when.toDateString() === new Date(now).toDateString() ? time
+      : two(when.getDate()) + '/' + two(when.getMonth() + 1) + ' ' + time;
+  }
+
   /** Il titolo, il tempo e il passo del riepilogo, con i km scritti a mano al posto del GPS quando ci sono. */
   function paintSummary() {
-    var meters = distanceOf(run, typed);
-    var time = clockLabel(run.movingMs);
+    var meters = distanceOf(closing, typed);
+    var time = clockLabel(closing.movingMs);
     // «Altro sport» col nome scritto dall'atleta, che la pagina porta (data-own-name): «Motocross», non «Altro sport».
     var own = TIME_ONLY[run.sport] && root.document.querySelector('[data-own-name]');
     var name = (own && own.getAttribute('data-own-name')) || t['sport.' + run.sport] || '';
     ui.summaryTitle.textContent = name + ' · ' + (meters > 0 ? decimals(meters / 1000, 2, language) + ' km' : time);
     ui.summaryTime.textContent = time;
-    var speed = kmPerHour(meters, run.movingMs);
+    var speed = kmPerHour(meters, closing.movingMs);
     ui.summaryPace.textContent = bike ? (speed === null ? '--' : decimals(speed, 1, language) + ' km/h')
-      : (paceLabel(meters, run.movingMs) || '-:--');
+      : (paceLabel(meters, closing.movingMs) || '-:--');
   }
 
   /**
@@ -1677,9 +1767,9 @@
    * non e' un numero ha la sua frase: «otto» non e' «impossibile in questo tempo» (scan del lotto 1b).
    */
   function readTyped() {
-    var problem = ui.typed.hidden ? null : typedProblem(ui.typedKm.value, run);
+    var problem = ui.typed.hidden ? null : typedProblem(ui.typedKm.value, closing);
     var wrong = problem !== null;
-    var meters = ui.typed.hidden || wrong ? null : typedMeters(ui.typedKm.value, run);
+    var meters = ui.typed.hidden || wrong ? null : typedMeters(ui.typedKm.value, closing);
     typed = meters > 0 ? meters : null;
     ui.typedError.textContent = problem === 'format' ? (t['error.typedFormat'] || '') : (t['error.typedImpossible'] || '');
     ui.typedError.hidden = !wrong;
@@ -1720,7 +1810,7 @@
     headers[token.header] = token.token;
     root.fetch(page.getAttribute('data-save-url'), {
       method: 'POST', credentials: 'same-origin', cache: 'no-store', redirect: 'manual', headers: headers,
-      signal: timeLimit(), body: JSON.stringify(saveBody(run, Date.now(), withoutDistance, typed))
+      signal: timeLimit(), body: JSON.stringify(saveBody(closing, Date.now(), withoutDistance, typed))
     }).then(function (response) {
       if (response.type === 'opaqueredirect' || response.status === 401 || response.status === 403) {
         if (retried) {

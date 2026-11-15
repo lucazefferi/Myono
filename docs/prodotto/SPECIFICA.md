@@ -3086,7 +3086,9 @@ informativo senza vendor lock-in.
 > media, il tetto di questi sport) e la carta in Home li dice. Gli altri nomi, e «Altro sport» senza un nome, restano a
 > tempo; un nome non ancora letto nasce a tempo e la pagina lo richiede prima di START. I km di «Altro», e di ogni sport importato che l'app non riconosce, non entrano nel
 > volume della settimana e il suo passo non si calcola, nemmeno per il coach. **Una registrazione oltre i tetti** (dodici
-> ore in movimento, un giorno dall'inizio) lo dice nel riepilogo, prima dell'invio, e offre solo «Elimina»
+> ore in movimento, un giorno dall'inizio) si salva chiusa all'ultima volta che la pagina l'aveva vista dentro i tetti, e il
+> riepilogo lo dice con l'ora («…l'ho chiusa all'ultima volta che l'avevi aperta (14/11 18:05). Controlla e correggi se
+> serve»); se nemmeno così ci sta, lo dice e offre solo «Elimina»
 > (`docs/DECISIONI.md`, 2026-11-15 (6)).
 >
 > **[v4.225] (2026-10-15)** **Nell'app, il GPS e il tempo della corsa e delle ripetute continuano a schermo bloccato e
