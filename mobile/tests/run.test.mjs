@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
+import { readFileSync } from 'node:fs';
 const require = createRequire(import.meta.url);
 const run = require('../../src/main/resources/static/js/run.js');
 
@@ -368,10 +369,61 @@ test('the home card has the clock of the gym card, and it runs only while the re
   const running = card({ phase: 'running', segmentStart: now - 2000, lastSeen: now - 1000 });
   assert.equal(running.clock, '0:54:48');
   assert.equal(running.started, now - 3288000, 'running: the instant the counter counts from');
-  assert.equal(running.staleAt, now - 1000 + run.STALE_RUN_MS, 'and when it will have stopped, if nobody touches it');
+  assert.equal(running.recheckIn, run.STALE_RUN_MS - 1000 + 500,
+    'and how long until it will have stopped, if nobody touches it');
+  assert.equal(paused.recheckIn, null);
   assert.equal(card({ movingMs: 3725000 }).clock, '1:02:05');
   assert.equal(card({ phase: 'running', segmentStart: now - 900000, lastSeen: now - 600000 }).started, null,
     'left running and not seen for minutes: it reopens paused, so it does not count here either');
+});
+
+/*
+ * Una copia con l'ultima volta vista nel futuro (l'orologio del telefono corretto all'indietro, o una copia scritta a
+ * mano) non e' una registrazione in corso (revisione indipendente, 15/11): «adesso meno l'ultima volta» era negativo,
+ * quindi sempre sotto il minuto, la carta restava «in corso» per sempre, e con un futuro oltre i 25 giorni il ritardo
+ * del ricontrollo superava quello che un timer del browser tiene (2^31-1 ms): il browser lo trattava come zero e la Home
+ * si ridisegnava senza fine. In corso solo da zero a un minuto fa, e il ricontrollo mai oltre quel minuto.
+ */
+test('a copy last seen in the future is not running, and the home never waits longer than a minute to look again', () => {
+  const now = new Date(2026, 10, 15, 18, 0, 0).getTime();
+  for (const ahead of [5000, 3600000, 40 * 24 * 3600000]) {
+    const found = run.unsavedRun(JSON.stringify(motocross(now, { phase: 'running', segmentStart: now - 2000,
+      lastSeen: now + ahead })), 'mine', now);
+    assert.equal(found.state, 'paused', 'seen ' + ahead + ' ms from now');
+    const card = run.homeCard(found, TEXTS, now, 'it');
+    assert.equal(card.started, null);
+    assert.equal(card.recheckIn, null);
+  }
+  const forced = run.homeCard({ draft: motocross(now, { phase: 'running', lastSeen: now + 40 * 24 * 3600000 }),
+    state: 'running', movingMs: 1000 }, TEXTS, now, 'it');
+  assert.equal(forced.recheckIn, run.STALE_RUN_MS + 500, 'whatever the copy says, the wait has a ceiling');
+  const late = run.homeCard({ draft: motocross(now, { phase: 'running', lastSeen: now - 10 * run.STALE_RUN_MS }),
+    state: 'running', movingMs: 1000 }, TEXTS, now, 'it');
+  assert.equal(late.recheckIn, 500, 'and a floor');
+});
+
+/*
+ * La cifra della carta dal vivo la scrive run.js (counterLabel) finche' e' ferma e app.js (durata) quando scorre: due
+ * funzioni in due file, che devono scrivere la stessa cosa o la cifra cambia forma al primo secondo. Qui si prende durata
+ * dal sorgente di app.js e si confrontano i risultati.
+ */
+test('the standing clock of run.js and the running clock of app.js write the same figure', () => {
+  const app = readFileSync(new URL('../../src/main/resources/static/js/app.js', import.meta.url), 'utf8');
+  const source = app.match(/function durata\(secondi\) \{[\s\S]*?\n  \}\n/);
+  assert.ok(source, 'durata is where this test looks for it');
+  const durata = new Function(source[0] + 'return durata;')();
+  for (const seconds of [0, 1, 9, 59, 60, 61, 599, 3286, 3599, 3600, 3725, 35999, 36000, 86399, 90061, 360000]) {
+    assert.equal(run.counterLabel(seconds * 1000), durata(seconds), seconds + ' s');
+    assert.equal(run.counterLabel(seconds * 1000 + 999), durata(seconds + 0.999), seconds + ' s and a bit');
+  }
+  assert.equal(run.counterLabel(-5000), durata(-5));
+});
+
+test('the kilometres of the copy are written by the one function that writes every decimal of the page', () => {
+  assert.equal(run.decimals(5.2, 2, 'it'), '5,20');
+  assert.equal(run.decimals(5.2, 2, 'en'), '5.20');
+  assert.equal(run.decimals(12.34, 1, 'it'), '12,3');
+  assert.equal(run.kmLabel, undefined);
 });
 
 test('the home card puts the kilometres and the day beside the state, where the gym card has the plan', () => {

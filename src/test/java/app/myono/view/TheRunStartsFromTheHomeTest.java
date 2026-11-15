@@ -18,6 +18,7 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
 import app.myono.dto.PlannedSessionView;
+import app.myono.dto.TextLimits;
 import app.myono.model.PlannedStatus;
 import app.myono.model.SessionKind;
 import app.myono.model.SportType;
@@ -126,6 +127,21 @@ class TheRunStartsFromTheHomeTest {
         }
         assertThat(row).as("«Altro sport», non una parola vuota").containsPattern(
                 "data-k=\"sport\\.OTHER\">Altro sport<");
+    }
+
+    /**
+     * Il nome scritto che la copia sul telefono accetta e' lungo quanto quello che il server tiene
+     * ({@link TextLimits#OTHER_SPORT_NAME}): due numeri in due file, e se uno cambia da solo la copia di un nome valido
+     * diventa una copia rotta, scartata in silenzio (revisione indipendente, 15/11).
+     */
+    @Test
+    @DisplayName("il nome scritto nella copia ha il limite del server")
+    void theNameOfTheCopyHasTheServersLimit() throws Exception {
+        String script = Files.readString(Path.of("src/main/resources/static/js/run.js"));
+        java.util.regex.Matcher max = Pattern.compile("(?m)^\\s*var OWN_NAME_MAX = (\\d+);").matcher(script);
+
+        assertThat(max.find()).as("run.js dichiara il limite del nome").isTrue();
+        assertThat(Integer.parseInt(max.group(1))).isEqualTo(TextLimits.OTHER_SPORT_NAME);
     }
 
     /**

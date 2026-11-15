@@ -123,7 +123,10 @@
   var DRAFT_KEYS = ['v', 'owner', 'tab', 'key', 'sport', 'phase', 'startedAt', 'stoppedAt', 'movingMs', 'segmentStart',
     'pausedAt', 'pauses', 'meters', 'lastSeen', 'targetM', 'targetS', 'phoneSeq', 'phoneGps', 'ownName', 'session'];
 
-  /** Il nome scritto di «Altro sport» non e' piu' lungo di quello che il database tiene (planned_sessions.sport_name). */
+  /**
+   * Il nome scritto di «Altro sport» non e' piu' lungo di quello che il server tiene (TextLimits.OTHER_SPORT_NAME, la
+   * colonna planned_sessions.sport_name). Li tiene uguali una prova (TheRunStartsFromTheHomeTest).
+   */
   var OWN_NAME_MAX = 40;
 
   /** Un id di seduta, come lo scrive il server: nient'altro entra nell'indirizzo che riapre la pagina. */
@@ -227,7 +230,8 @@
   /**
    * Il tempo come lo scrive la carta della palestra in corso sulla home, con le ore davanti: «0:54:46». La stessa forma
    * del contatore di app.js (durata), che fa scorrere la cifra finche' la registrazione e' in corso: scritta in un altro
-   * modo, a ogni secondo fermo e a ogni ripartenza la cifra cambierebbe forma.
+   * modo, a ogni secondo fermo e a ogni ripartenza la cifra cambierebbe forma. Sono due funzioni perche' sono due file,
+   * e app.js conta ogni contatore della pagina: le tiene uguali una prova, che le confronta (run.test.mjs).
    */
   function counterLabel(ms) {
     var total = Math.max(0, Math.floor(ms / 1000));
@@ -475,7 +479,8 @@
   /**
    * La corsa non salvata, per la riga che la riapre (in cima a «Scegli la scheda» e sulla home, lotto 1b): la copia
    * letta, lo stato che la corsa avra' riaprendola - in corso, in pausa (anche «in corso» ma non toccata da piu' di
-   * STALE_RUN_MS), da salvare - e il tempo di adesso. Senza impronta non legge e non cancella niente: una pagina resa senza
+   * STALE_RUN_MS, o vista «nel futuro»: un orologio corretto all'indietro non e' una registrazione viva, e senza il
+   * limite da sotto restava in corso per sempre), da salvare - e il tempo di adesso. Senza impronta non legge e non cancella niente: una pagina resa senza
    * l'attributo avrebbe cancellato la corsa. «forget» dice se la copia andrebbe tolta; lo fa solo la scelta.
    */
   function unsavedRun(stored, owner, now) {
@@ -487,8 +492,9 @@
       return { draft: null, forget: read.forget };
     }
     var draft = read.draft;
+    var unseen = now - draft.lastSeen;
     var state = draft.phase === 'done' ? 'done'
-      : (draft.phase === 'running' && now - draft.lastSeen <= STALE_RUN_MS ? 'running' : 'paused');
+      : (draft.phase === 'running' && unseen >= 0 && unseen <= STALE_RUN_MS ? 'running' : 'paused');
     return { draft: draft, forget: false, state: state, movingMs: movingMs(resume(draft, now), now) };
   }
 
@@ -516,9 +522,10 @@
       (started.getMonth() < 9 ? '0' : '') + (started.getMonth() + 1);
   }
 
-  /** «5,20», i chilometri nella lingua della pagina. */
-  function kmLabel(meters, language) {
-    return new Intl.NumberFormat(language, { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(meters / 1000);
+  /** Un numero con le sue cifre decimali, nella lingua della pagina: «5,20» km, «12,3» km/h. */
+  function decimals(value, digits, language) {
+    return new Intl.NumberFormat(language, { minimumFractionDigits: digits, maximumFractionDigits: digits })
+      .format(value);
   }
 
   /**
@@ -526,8 +533,10 @@
    * della palestra in corso (15/11): lo stato con il nome scritto dall'atleta, o lo sport («Motocross in corso»); accanto,
    * dove la palestra ha il nome della scheda, i km e «ieri»; il tempo nella forma del contatore («0:54:46»). started e'
    * l'istante da cui il contatore di app.js conta, solo finche' la registrazione e' in corso - in pausa e da salvare il
-   * tempo e' fermo; staleAt e' quando una registrazione in corso, se nessuno la tocca, si sara' fermata da sola
-   * (STALE_RUN_MS), e la carta va riscritta. Il nome entra nella frase come testo: «$&» in un nome non e' un comando.
+   * tempo e' fermo; recheckIn e' fra quanti millisecondi una registrazione in corso, se nessuno la tocca, si sara'
+   * fermata da sola (STALE_RUN_MS), e la carta va riscritta: mai meno di mezzo secondo e mai piu' del minuto, qualunque
+   * cosa dica la copia - oltre i 25 giorni un timer del browser scatta subito, e la Home si ridisegnava senza fine
+   * (revisione del 15/11). Il nome entra nella frase come testo: «$&» in un nome non e' un comando.
    */
   function homeCard(found, texts, now, language) {
     var draft = found.draft;
@@ -535,7 +544,7 @@
     var day = dayOf(draft.startedAt, now, texts);
     var extra = [];
     if (draft.meters > 0) {
-      extra.push(kmLabel(draft.meters, language) + ' km');
+      extra.push(decimals(draft.meters / 1000, 2, language) + ' km');
     }
     if (day) {
       extra.push(day);
@@ -546,7 +555,7 @@
       extra: extra.join(' · '),
       clock: counterLabel(found.movingMs),
       started: running ? now - found.movingMs : null,
-      staleAt: running ? draft.lastSeen + STALE_RUN_MS : null
+      recheckIn: running ? Math.min(STALE_RUN_MS, Math.max(0, draft.lastSeen + STALE_RUN_MS - now)) + 500 : null
     };
   }
 
@@ -967,7 +976,7 @@
       endOf: endOf,
       anotherTabHasIt: anotherTabHasIt, takenOver: takenOver, saveBody: saveBody, savedRedirect: savedRedirect,
       reopenedFor: reopenedFor, wrongPageFor: wrongPageFor, homeCard: homeCard, draftAddress: draftAddress,
-      counterLabel: counterLabel,
+      counterLabel: counterLabel, decimals: decimals,
       RULES: RULES, DRAFT_KEYS: DRAFT_KEYS, SAVE_KEYS: SAVE_KEYS, GAP_MS: GAP_MS, DRAFT_LIFE_MS: DRAFT_LIFE_MS,
       STALE_RUN_MS: STALE_RUN_MS, OTHER_TAB_FRESH_MS: OTHER_TAB_FRESH_MS, JITTER_M: JITTER_M, STILL_MS: STILL_MS,
       isSport: isSport };
@@ -1025,10 +1034,6 @@
   }
 
   var language = doc.documentElement.getAttribute('lang') || 'it';
-  function decimals(value, digits) {
-    return new Intl.NumberFormat(language, { minimumFractionDigits: digits, maximumFractionDigits: digits })
-      .format(value);
-  }
 
   // ---------- La corsa non salvata: in cima a «Scegli la scheda» e sulla home ----------
 
@@ -1078,12 +1083,12 @@
         } else {
           row.setAttribute('data-session-started', String(Math.round(card.started)));
           row.setAttribute('data-session-running', 'yes');
-          homeRecheck = root.setTimeout(function () { showUnsavedRuns(doc); }, Math.max(0, card.staleAt - now) + 500);
+          homeRecheck = root.setTimeout(function () { showUnsavedRuns(doc); }, card.recheckIn);
         }
       } else {
         var bits = [draft.ownName || texts['sport.' + draft.sport] || ''];
         if (draft.meters > 0) {
-          bits.push(kmLabel(draft.meters, language) + ' km');
+          bits.push(decimals(draft.meters / 1000, 2, language) + ' km');
         }
         bits.push(clockLabel(found.movingMs));
         row.querySelector('[data-live-draft-sub]').textContent = bits.join(' · ');
@@ -1563,10 +1568,10 @@
     // «Altro sport» col nome scritto dall'atleta, che la pagina porta (data-own-name): «Motocross», non «Altro sport».
     var own = TIME_ONLY[run.sport] && root.document.querySelector('[data-own-name]');
     var name = (own && own.getAttribute('data-own-name')) || t['sport.' + run.sport] || '';
-    ui.summaryTitle.textContent = name + ' · ' + (meters > 0 ? decimals(meters / 1000, 2) + ' km' : time);
+    ui.summaryTitle.textContent = name + ' · ' + (meters > 0 ? decimals(meters / 1000, 2, language) + ' km' : time);
     ui.summaryTime.textContent = time;
     var speed = kmPerHour(meters, run.movingMs);
-    ui.summaryPace.textContent = bike ? (speed === null ? '--' : decimals(speed, 1) + ' km/h')
+    ui.summaryPace.textContent = bike ? (speed === null ? '--' : decimals(speed, 1, language) + ' km/h')
       : (paceLabel(meters, run.movingMs) || '-:--');
   }
 
@@ -1700,7 +1705,7 @@
     shown = run.phase === 'running'
       ? shownMeters(run.meters, currentSpeed(now), since, Math.max(JITTER_M, lastAccuracy), shown)
       : shownMeters(run.meters, 0, 0, 0, 0);
-    ui.distance.textContent = decimals(shown / 1000, 2);
+    ui.distance.textContent = decimals(shown / 1000, 2, language);
     if (run.phase !== 'running') {
       paceAt = 0;
       ui.pace.textContent = run.phase === 'paused' && pausedPace ? pausedPace : currentPace(now);
@@ -1752,7 +1757,7 @@
     // La velocita' del telefono, quando c'e' (13/10): e' quella dell'orologio. Senza, la finestra dei punti.
     var mps = speedNow(smooth, now);
     if (mps !== null) {
-      return mps < rules().still ? none : bike ? decimals(mps * 3.6, 1) : (paceOfSpeed(mps) || none);
+      return mps < rules().still ? none : bike ? decimals(mps * 3.6, 1, language) : (paceOfSpeed(mps) || none);
     }
     var span = paceWindow(recent, now);
     if (!span) {
@@ -1760,7 +1765,7 @@
     }
     if (bike) {
       var speed = kmPerHour(span.meters, span.ms);
-      return speed === null ? none : decimals(speed, 1);
+      return speed === null ? none : decimals(speed, 1, language);
     }
     return paceLabel(span.meters, span.ms) || none;
   }
