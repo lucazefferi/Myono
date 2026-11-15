@@ -1053,6 +1053,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-11-13 (21) — La CI di Fedelix per intero, per main: Dependency-Check solo quando cambia il pom, il giro notturno del database NVD, la guida
 - 2026-11-14 (9) — Il database NVD dai file statici per anno, come in Fedelix: la prima copia in pochi minuti, e la chiave non serve più
 - 2026-11-14 (10) — Le reti di sicurezza senza Cloudflare: chi non è entrato non occupa memoria, uno solo non satura il server né riempie il disco, la bolletta del modello si prenota e si annuncia
+- 2026-11-15 (1) — Il resto del lotto B, i primi due passi: nessuna foto si legge con il disco quasi pieno, e le richieste di ogni atleta si contano senza rifiutare
 - 2026-11-13 (27) — Strava se ne va del tutto: gli allenamenti importati si cancellano, e il nome resta solo nella storia
 
 ### Dalla specifica (agosto): le deviazioni e le decisioni di allora
@@ -49260,3 +49261,39 @@ leggere le parti nel cancello. Una raccolta di foto in chat prenota tutte le sue
 prenotazione non torna: due tentativi da dieci possono vuotare l'ora, ed è scritto. Il conto dei token della piattaforma non
 ha un lucchetto: vicino al tetto possono passare insieme fino a venti chiamate, e `TheFuseHasAPriceInEurosTest` lo mette nel
 conto. Le prove sono state viste rosse togliendo ogni correzione; la verifica e i numeri sono nel commit che unisce i pezzi.
+
+## 2026-11-15 (1) — Il resto del lotto B, i primi due passi: nessuna foto si legge con il disco quasi pieno, e le richieste di ogni atleta si contano senza rifiutare
+
+Luca, 15/11: *«Fai adesso, nell'ordine che hai proposto»* - il resto del lotto B (`DA-FARE.md` §96): il disco sulle foto,
+il conto delle richieste in misura, poi il mock dei rifiuti che si vedono.
+
+- **Il disco quasi pieno ferma ogni foto, prima di leggerla.** Il controllo di `DiskSpace` c'era sulla chat, sui `.FIT`,
+  sul telefono e sulle sedute; la foto del pasto, la dieta, la scheda fotografata e le analisi diventavano righe e una
+  chiamata pagata anche con il volume all'85%. Ora lo chiede `PhotoIntake`, la porta di tutte le foto, dopo il controllo
+  delle misure e prima di decodificarle, con la frase di tutte le superfici (`storage.full`); un modulo senza foto passa.
+  Un posto solo, perché una superficie nuova che legge foto passa già da lì - anche la foto del profilo, la cui prima volta
+  è una riga nuova. E il gettone delle foto dell'ora non si spende per un rifiuto del disco (`PhotoUploadLimit.blocks`):
+  chi aveva insistito a disco pieno leggeva «troppe foto» per un'ora dopo averlo liberato.
+- **Le richieste di un atleta, tutte insieme, si contano: `AthleteRequestBudget`, in misura.** Nella catena della sicurezza
+  dopo l'accesso, una volta (non anche come filtro del servlet): le richieste in volo (le pagine preparate in sottofondo a
+  parte), dieci secondi, un minuto, le scritture dell'ora e del giorno, a finestre fisse. **Non rifiuta niente**: scrive una
+  riga quando un atleta passerebbe un tetto, una per finestra, e ogni ora un riepilogo con i massimi visti fra tutti, senza
+  nomi. I tetti proposti dal team di revisione (12 in volo, 6 in sottofondo, 60 in dieci secondi, 240 al minuto, 900
+  scritture all'ora, 3.000 al giorno) sono numeri da verificare sull'uso vero - la Home ne fa 9-10 insieme, il tracker
+  150-300 a seduta - e un rifiuto oggi non si vede in una pagina htmx. Quindi prima si legge il registro per una settimana,
+  poi si scelgono i numeri, e il rifiuto si accende con la sua interfaccia (il mock, terzo passo). Il riepilogo dice anche
+  quante richieste sarebbero state rifiutate, non solo quante volte un tetto è stato passato. Il conto non può rompere una
+  richiesta: un suo errore si scrive e la richiesta passa; e usa l'orologio monotono, perché quello di parete può tornare
+  indietro e tenere aperta una finestra.
+
+**Dalla revisione indipendente**, oltre a quanto sopra: la prima versione di questa voce diceva il profilo fuori, e il
+codice lo rifiutava - ora dicono la stessa cosa; una prova vieta di costruire a mano `PhotoIntake` e `PhotoUploadLimit` nel
+codice (con il costruttore delle prove il controllo del disco non c'è); una IT tiene il conto dopo il «ricordami» e
+fuori dalla catena del servlet.
+
+**Deliberatamente non fatto.** Il rifiuto vero: senza il terzo passo un salvataggio del tracker rifiutato si perderebbe in
+silenzio. Una raccolta di foto in chat che trova il disco pieno a metà si ferma lì e la sua prenotazione non torna, come
+già per «occupato». I pasti e gli allenamenti scritti a mano non hanno un tetto loro: li conta, con tutto il resto, il conto delle
+scritture. Le prove sono state viste rosse togliendo ogni regola (il controllo del disco; il conto delle scritture; l'uscita
+di una richiesta, che lasciava richieste in volo per sempre). La prima versione del conto aveva un trabocco
+(`now - Long.MIN_VALUE`), che la prova delle richieste in volo ha trovato: la riga non usciva mai.
