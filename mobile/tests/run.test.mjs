@@ -437,6 +437,81 @@ test('a recording longer than the server takes is told before it is sent', () =>
 });
 
 /*
+ * Una registrazione oltre i tetti si salva fino all'ultima volta che la pagina l'ha vista (Luca, 15/11: «si salva fino
+ * all'ultima apertura della pagina? Sì»). La copia tiene quel momento - quando, quanto tempo in movimento, quanti metri e
+ * quante pause - e lo aggiorna solo finche' la registrazione sta nei tetti: riaprire la pagina il giorno dopo non lo
+ * sposta. Allo STOP il riepilogo e il salvataggio usano la registrazione chiusa li'; se anche cosi' non sta nei tetti, o
+ * non c'e' un momento a cui tornare, resta solo «Elimina».
+ */
+const LIMITS = { movingS: 43200, elapsedS: 86400 };
+
+test('the copy remembers the last time the page saw the recording within the ceilings', () => {
+  const start = 1000000;
+  const going = { phase: 'running', startedAt: start, movingMs: 0, segmentStart: start, pauses: 0, meters: 3000 };
+  const anHourIn = run.seenWhole(going, start + 3600000, LIMITS);
+  assert.deepEqual(anHourIn, { wholeAt: start + 3600000, wholeMovingMs: 3600000, wholeMeters: 3000, wholePauses: 0 });
+  assert.equal(run.seenWhole(going, start + 13 * 3600000, LIMITS), null, 'thirteen hours in: over, the moment stays');
+  assert.equal(run.seenWhole({ ...going, phase: 'paused', segmentStart: null, movingMs: 600000 },
+    start + 25 * 3600000, LIMITS), null, 'a day after START: over, even paused');
+  assert.equal(run.seenWhole({ ...going, phase: 'done' }, start + 3600000, LIMITS), null, 'a finished one is not moving');
+  assert.deepEqual(run.seenWhole(going, start + 3600000, {}), { wholeAt: start + 3600000, wholeMovingMs: 3600000,
+    wholeMeters: 3000, wholePauses: 0 }, 'a page without the ceilings still remembers');
+  for (const key of ['wholeAt', 'wholeMovingMs', 'wholeMeters', 'wholePauses']) {
+    assert.equal(run.DRAFT_KEYS.includes(key), true, key);
+    assert.equal(run.SAVE_KEYS.includes(key), false, key);
+  }
+});
+
+test('a copy written before this is closed where the page last saw it', () => {
+  const start = 1000000;
+  const old = { phase: 'running', startedAt: start, movingMs: 600000, segmentStart: start + 900000, pauses: 1,
+    meters: 5200, lastSeen: start + 2700000 };
+  assert.deepEqual(run.wholeFromLastSeen(old), { wholeAt: start + 2700000, wholeMovingMs: 600000 + 1800000,
+    wholeMeters: 5200, wholePauses: 1 });
+  assert.equal(run.wholeFromLastSeen({ ...old, wholeAt: start + 5000 }), null, 'a copy that already has the moment');
+  assert.equal(run.wholeFromLastSeen({ ...old, lastSeen: 0 }), null);
+});
+
+test('a recording over the ceilings is closed at the last time it was seen whole, if that fits', () => {
+  const start = 1000000;
+  const forgotten = { key: 'k', owner: 'o', sport: 'RUNNING', phase: 'done', startedAt: start,
+    stoppedAt: start + 26 * 3600000, movingMs: 26 * 3600000, pauses: 1, meters: 9000,
+    wholeAt: start + 2700000, wholeMovingMs: 2700000, wholeMeters: 5200, wholePauses: 0 };
+  const closed = run.closedWhole(forgotten, LIMITS);
+  assert.equal(closed.at, start + 2700000);
+  assert.equal(closed.run.stoppedAt, start + 2700000);
+  assert.equal(closed.run.movingMs, 2700000);
+  assert.equal(closed.run.meters, 5200);
+  assert.equal(closed.run.pauses, 0, 'the PAUSA pressed a day later to reach STOP is not part of the workout');
+  assert.equal(forgotten.stoppedAt, start + 26 * 3600000, 'the recording itself is not rewritten: X goes back to it');
+  const body = run.saveBody(closed.run, start + 26 * 3600000 + 5000, false, null);
+  assert.equal(body.movingSeconds, 2700);
+  assert.equal(body.stoppedAt, start + 2700000);
+  assert.equal(body.distanceMeters, 5200);
+  assert.equal(run.tooLong(closed.run, LIMITS), false);
+
+  assert.equal(run.closedWhole({ ...forgotten, stoppedAt: start + 3600000, movingMs: 3600000 }, LIMITS), null,
+    'within the ceilings: nothing to close');
+  assert.deepEqual(run.closedWhole({ ...forgotten, wholeAt: undefined }, LIMITS), { run: null },
+    'no moment to go back to: only delete');
+  assert.deepEqual(run.closedWhole({ ...forgotten, wholeAt: start + 25 * 3600000, wholeMovingMs: 3600000 }, LIMITS),
+    { run: null }, 'still over the ceilings: only delete');
+  assert.deepEqual(run.closedWhole({ ...forgotten, wholeMovingMs: 30000 }, LIMITS), { run: null },
+    'less than a minute seen: nothing to save');
+  assert.deepEqual(run.closedWhole({ ...forgotten, wholeAt: start - 5000 }, LIMITS), { run: null });
+});
+
+test('a copy with a broken memory of the last time is a broken copy', () => {
+  const now = 10 * 3600 * 1000;
+  const good = motocross(now, { wholeAt: now - 60000, wholeMovingMs: 120000, wholeMeters: 0, wholePauses: 1 });
+  assert.equal(run.readDraft(JSON.stringify(good), 'mine', now).draft.wholeAt, now - 60000);
+  for (const wrong of [{ wholeAt: 'ieri' }, { wholeMovingMs: -1 }, { wholeMeters: null }, { wholePauses: {} },
+    { wholeAt: [1] }]) {
+    assert.equal(run.readDraft(JSON.stringify({ ...good, ...wrong }), 'mine', now).draft, null, JSON.stringify(wrong));
+  }
+});
+
+/*
  * Un nome non ancora letto quando la pagina si apre: la lettura parte in sottofondo e arriva in pochi secondi, e la
  * pagina lo richiede al server prima di START. Qualche volta e basta, e mai dopo START: nessun giro senza fine.
  */

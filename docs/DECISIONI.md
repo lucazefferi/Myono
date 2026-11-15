@@ -50091,6 +50091,31 @@ sport è e applicare gps se ha senso)»*. Se un nome è di uno sport che si misu
   `ALiveRunSavesOnlyWhatThePageSendsTest` (il server decide), `TheRunStartsFromTheHomeTest` (il markup). Sul PostgreSQL
   vero `ALiveRunIsInTheHistoryIT.anotherSportByDistanceSavesItsKilometres`, vista rossa rimettendo il passo.
 
+**Una registrazione troppo lunga si salva fino all'ultima volta che la pagina l'ha vista (15/11, ottavo commit).** Il sesto
+commit la lasciava solo da eliminare, e scriveva la scelta come non fatta. Luca: *«si salva fino all'ultima apertura della
+pagina? Sì»*. Oltre i tetti (dodici ore in movimento, ventiquattro dall'inizio) il riepilogo mostra e salva la registrazione
+**chiusa all'ultima volta che la pagina l'aveva vista dentro i tetti**, e lo dice: «Era rimasta aperta troppo a lungo per
+salvarla intera: l'ho chiusa all'ultima volta che l'avevi aperta (14/11 18:05). Controlla e correggi se serve.»
+
+- **Quale momento.** La copia tiene, accanto a `lastSeen`, il ricordo dell'ultima scrittura fatta quando la registrazione
+  stava ancora nei tetti: l'istante, il tempo in movimento, i metri e le pause di allora (`wholeAt`, `wholeMovingMs`,
+  `wholeMeters`, `wholePauses`; `seenWhole`). `lastSeen` da solo non basta: la pagina riaperta il giorno dopo lo riscrive
+  entro cinque secondi, ed è proprio la pagina su cui si preme STOP. Il ricordo invece smette di avanzare quando la
+  registrazione supera i tetti, e riaprirla non lo sposta. Una copia scritta prima di oggi lo prende da `lastSeen` alla
+  ripresa, prima che la pagina la riscriva.
+- **Cosa si salva.** Il tempo in movimento, i metri e le pause di quel momento, con la fine a quell'istante: la PAUSA
+  premuta un giorno dopo per arrivare a STOP non è dell'allenamento. La registrazione vera non si riscrive: la X del
+  riepilogo torna a lei com'era (`closedWhole` ne dà una copia).
+- **Quando resta solo «Elimina».** Se non c'è un momento a cui tornare, se anche chiusa lì è oltre i tetti, o se di quel
+  momento resta meno di un minuto: allora la frase del sesto commit, «Più di 12 ore in movimento…». Il server non cambia i
+  suoi tetti e non sa niente di tutto questo: riceve una registrazione che ci sta.
+- **Cosa vuol dire per chi la usa.** Chi lascia il telefono in tasca con la pagina chiusa per tredici ore di fila - nel
+  browser, senza l'app - si ritrova salvati i minuti fino a quando l'ha chiusa, non le tredici ore. È la decisione; la
+  frase dice l'ora, e l'allenamento salvato si corregge dalla sua pagina.
+- **Provato.** In node, quattro casi visti rossi prima del codice: il ricordo che avanza solo dentro i tetti, la copia di
+  prima, la chiusura (e i quattro modi in cui resta solo «Elimina»), la copia con un ricordo rotto. La frase sulla pagina
+  in `TheRunStartsFromTheHomeTest`.
+
 **Tre decisioni di Luca dopo la revisione (15/11, settimo commit).**
 
 - **Niente GPS per gli sport a motore**: *«annulla totalmente il GPS dal motocross perché nessuno gira in moto col telefono.
@@ -50114,8 +50139,8 @@ sport è e applicare gps se ha senso)»*. Se un nome è di uno sport che si misu
   ventiquattro fra START e STOP - il riepilogo non offre «Salva»: dice «Più di 12 ore in movimento, o più di 24 ore
   dall'inizio: è troppo per un allenamento solo, probabilmente è rimasto aperto. Così non si può salvare: puoi solo
   eliminarlo», e resta «Elimina», come sotto il minuto. I due numeri stanno in un posto solo, `LiveWorkoutService`: il
-  controller li passa alla pagina, la frase li scrive in ore, e `run.js` li legge da lì (`tooLong`). **Non fatto, e lo
-  decide Luca**: salvare lo stesso una parte - chiudere l'allenamento all'ultima volta che la pagina è stata aperta, o a un
+  controller li passa alla pagina, la frase li scrive in ore, e `run.js` li legge da lì (`tooLong`). **Non fatto qui, e deciso da Luca
+  subito dopo (ottavo commit, sopra)**: salvare lo stesso una parte - chiudere l'allenamento all'ultima volta che la pagina è stata aperta, o a un
   tetto. È una scelta su cosa finisce nello storico al posto di quello che l'atleta ha fatto davvero, e nessuna delle due è
   ovvia; per ora un allenamento dimenticato aperto per un giorno si perde, e la frase lo dice senza promettere altro.
 - **Il passo di «Altro» non arriva nemmeno al coach.** Il quinto commit lo toglieva dallo storico ma i totali di un periodo

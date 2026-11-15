@@ -255,6 +255,9 @@
         <li data-k="notSaved" th:text="#{live.run.done.notSaved}">It isn't saved yet.</li>
         <li data-k="tooShort" th:text="#{live.run.done.tooShort}">Less than a minute.</li>
         <!--/* Una registrazione oltre i tetti del server (15/11): le ore sono quelle di LiveWorkoutService, dal modello. */-->
+        <!--/* E quella oltre i tetti che si salva lo stesso, chiusa all'ultima volta che la pagina l'aveva vista (Luca,
+             15/11): run.js mette l'ora al posto di {0}. */-->
+        <li data-k="closedWhole" th:text="#{live.run.done.closedWhole('{0}')}">Closed at {0}.</li>
         <li data-k="tooLong" th:text="#{live.run.done.tooLong(${longestMovingS == null ? '' : longestMovingS / 3600}, ${longestElapsedS == null ? '' : longestElapsedS / 3600})}">Too long to be saved.</li>
         <!--/* Le parole della velocita', per una registrazione in distanza riaperta su una pagina disegnata a tempo. */-->
         <li data-k="speed" th:text="#{live.run.speed}">Speed</li>

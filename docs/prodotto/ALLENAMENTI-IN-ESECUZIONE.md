@@ -110,9 +110,12 @@ della casa; le decisioni sono in `docs/DECISIONI.md` 2026-10-10 (11). I lotti do
   anche cambiando app o schermata»; fino ad allora, non toccata da più di un minuto, ripartiva in pausa all'ultima volta
   che il telefono l'aveva vista). La ferma solo PAUSA o STOP, e STOP dalla pausa la chiude all'istante della pausa
   (`pausedAt`). I tetti sono quelli di sempre: le 48 ore della copia, e le dodici ore in movimento oltre le quali il server
-  non salva - una registrazione dimenticata in corso oltre quelle, o oltre un giorno dall'inizio, resta solo da eliminare,
-  e il riepilogo lo dice prima dell'invio con la sua frase («Più di 12 ore in movimento, o più di 24 ore dall'inizio: è
-  troppo per un allenamento solo, probabilmente è rimasto aperto…»; le ore sono quelle del server, passate alla pagina). Il GPS: nell'app il telefono
+  non salva. Una registrazione dimenticata in corso oltre quelle, o oltre un giorno dall'inizio, **si salva chiusa
+  all'ultima volta che la pagina l'aveva vista dentro i tetti** (la copia tiene quel momento: `wholeAt` e i suoi numeri), e
+  il riepilogo lo dice con l'ora: «Era rimasta aperta troppo a lungo per salvarla intera: l'ho chiusa all'ultima volta che
+  l'avevi aperta (14/11 18:05). Controlla e correggi se serve.» Se nemmeno così sta nei tetti, o non c'è un momento a cui
+  tornare, resta solo da eliminare, con la frase che dice perché («Più di 12 ore in movimento, o più di 24 ore
+  dall'inizio…»; le ore sono quelle del server, passate alla pagina). Il GPS: nell'app il telefono
   segue i punti anche a pagina chiusa (lotto 5); nel browser si ferma con la pagina dietro, e i km ripartono dal punto in
   cui la pagina torna. **Una scheda sola ha la corsa**: la scheda con una corsa riscrive la copia
   ogni cinque secondi, anche in pausa e sul riepilogo, e una seconda scheda aperta mentre la prima scrive resta ferma, lo

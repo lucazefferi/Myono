@@ -251,6 +251,8 @@ class TheRunStartsFromTheHomeTest {
         String shell = page.substring(page.indexOf("<main"), page.indexOf('>', page.indexOf("<main")) + 1);
         assertThat(shell).contains("data-longest-moving-s=\"43200\"").contains("data-longest-elapsed-s=\"86400\"")
                 .doesNotContain("data-location-off");
+        assertThat(page).as("chiusa all'ultima volta che la pagina l'ha vista (Luca, 15/11): la frase, con il posto dell'ora")
+                .containsPattern("data-k=\"closedWhole\">[^<]*ultima volta che l&#39;avevi aperta[^<]*\\{0\\}[^<]*Controlla[^<]*<");
         assertThat(page).containsPattern("data-k=\"tooLong\">[^<]*12 ore[^<]*24 ore[^<]*<")
                 .contains("data-k=\"speed\">Velocità<").contains("data-k=\"speedAvg\">")
                 .contains("data-run-pace-label").contains("data-run-pace-unit").contains("data-run-pace-avg-label");
