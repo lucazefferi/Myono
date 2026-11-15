@@ -80,6 +80,9 @@ public class AccountResetRepository {
         // Cosa carica uno sport «Altro» per il nome scritto in una seduta (V233): se ne va con le sedute che lo
         // nominavano. Riscritto lo stesso nome, si rilegge.
         "named_sport_loads",
+        // La registrazione dal vivo che il telefono ha detto di avere aperta (V234): un promemoria, e ricominciando da
+        // capo non c'e' piu' niente da ricordare. La copia sul telefono resta sul telefono.
+        "open_live_recordings",
         // Quali date prepara un piano (V128): se ne vanno con il piano e con la data, che qui sotto se ne
         // vanno tutti e due - nominata lo stesso, perche' l'elenco e' la risposta a «cosa cancella il
         // reset» e una tabella che c'e' solo per cascata e' una tabella che la prova non vede.

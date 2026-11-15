@@ -3088,7 +3088,9 @@ informativo senza vendor lock-in.
 > volume della settimana e il suo passo non si calcola, nemmeno per il coach. **Una registrazione oltre i tetti** (dodici
 > ore in movimento, un giorno dall'inizio) si salva chiusa all'ultima volta che la pagina l'aveva vista dentro i tetti, e il
 > riepilogo lo dice con l'ora («…l'ho chiusa all'ultima volta che l'avevi aperta (14/11 18:05). Controlla e correggi se
-> serve»); se nemmeno così ci sta, lo dice e offre solo «Elimina»
+> serve»); se nemmeno così ci sta, lo dice e offre solo «Elimina». **Un allenamento ancora aperto dopo la mezzanotte** - la seduta
+> di palestra, o una registrazione dal vivo, che la pagina ora dice al server a START con la chiave, lo sport, l'inizio e la
+> seduta, mai una misura - il coach lo scrive in chat, una volta, con «Apri l'allenamento» che lo riapre
 > (`docs/DECISIONI.md`, 2026-11-15 (6)).
 >
 > **[v4.225] (2026-10-15)** **Nell'app, il GPS e il tempo della corsa e delle ripetute continuano a schermo bloccato e

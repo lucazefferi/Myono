@@ -50091,6 +50091,45 @@ sport è e applicare gps se ha senso)»*. Se un nome è di uno sport che si misu
   `ALiveRunSavesOnlyWhatThePageSendsTest` (il server decide), `TheRunStartsFromTheHomeTest` (il markup). Sul PostgreSQL
   vero `ALiveRunIsInTheHistoryIT.anotherSportByDistanceSavesItsKilometres`, vista rossa rimettendo il passo.
 
+**Un allenamento ancora aperto dopo la mezzanotte si dice in chat (15/11, nono commit).** Luca: *«si deve mandare un
+messaggio anche in chat dicendo: hai ancora questo allenamento aperto, se passata la mezzanotte. E col comando che rimanda a
+quell'allenamento aperto, così l'utente può chiuderlo e modificarlo e inserire i dati giusti»*.
+
+- **Il messaggio è di Java**, non del modello: un motivo nuovo di `CoachNudges` (`OPEN_WORKOUT`, nel `CHECK` di
+  `coach_nudges.kind` con la V234), una volta per allenamento - il soggetto è l'id della seduta, o la chiave della
+  registrazione. «Hai ancora un allenamento aperto: «Push day», iniziato sabato 14. Aprilo per chiuderlo, e sistema i dati se
+  non tornano.» Il giro è quello di sempre, prima di disegnare la Home e la chat.
+- **«Dopo la mezzanotte»** vuol dire che il giorno in cui l'allenamento è cominciato, nel fuso dell'atleta, è prima di
+  oggi. Uno cominciato oggi non si dice nemmeno alle undici di sera: è quello che l'atleta sta facendo. Chi si allena a
+  cavallo della mezzanotte e apre la chat o la Home a metà riceve il messaggio: è la regola com'è stata chiesta.
+- **La palestra** il server la conosce: la seduta senza fine, la più recente (`workout_sessions`). Resta aperta poco -
+  la spazzata la chiude due ore dopo l'ultima serie - quindi il messaggio riguarda chi ha lasciato la seduta aperta in
+  serata e torna dopo mezzanotte.
+- **La registrazione dal vivo il server non la conosceva**: sta nella memoria del telefono fino a «Salva allenamento».
+  **La scelta: la pagina lo dice al server.** A START, e ogni volta che una pagina la riprende, manda quattro cose - la
+  chiave della registrazione, lo sport, l'inizio, la seduta in programma dell'indirizzo - a `POST /api/allenamento/aperta`,
+  e il server le tiene in `open_live_recordings` (V234), una riga al più per atleta. **Mai la posizione, e nemmeno i metri,
+  il tempo o il nome scritto**: quelli restano sul telefono fino al salvataggio, e il nome il server lo ha già, sulla
+  seduta. Il server non si fida di quello che riceve più di quanto serve a un promemoria: lo sport deve essere uno di
+  quelli dal vivo, l'inizio dentro le 48 ore e non nel futuro, la seduta si cerca per atleta quando serve il suo nome.
+  **Chi cancella**: il salvataggio riuscito (per chiave), «Elimina» (`POST /api/allenamento/chiusa`), chi legge la riga e
+  la trova più vecchia di 48 ore - oltre, la copia sul telefono è scaduta -, e l'account. Perché così e non altrimenti:
+  l'alternativa era aprire una riga in `workout_sessions` a START, ma una seduta aperta lì è «Esegui» che rifiuta di
+  partire, la carta della palestra in Home e la spazzata delle due ore - tre regole che una registrazione dal vivo non
+  deve prendere. Una tabella piccola, con il minimo e una scadenza, non tocca niente di quello che c'è.
+  **Cosa non copre**: una registrazione partita senza rete (il server lo sa alla prima pagina che la riprende con la rete),
+  e una partita su un altro telefono - il bottone apre la pagina dal vivo, e la registrazione c'è solo dove sta la copia.
+- **Il bottone** è un indirizzo fisso, come ogni bottone della chat (`AppSection`): «Apri l'allenamento». Per la palestra
+  `/allenamento/aperto`, che porta alla seduta aperta di chi lo tocca, cercata in quel momento - o alla Home, se nel
+  frattempo è stata chiusa. Per la registrazione dal vivo la sua pagina, che sul telefono dove sta la copia si riapre da
+  sola sullo sport e sulla seduta della copia, e torna alla Home.
+- **Provato.** `AnOpenWorkoutIsSaidInTheChatTest`: la regola (ieri sì, oggi no, una volta per allenamento, il bottone
+  giusto), le frasi nelle due lingue, cosa c'è di aperto e con che nome, la riga oltre le 48 ore, e cosa il server accetta
+  dalla pagina. `ALiveRunSavesOnlyWhatThePageSendsTest`: i due indirizzi con l'atleta della sessione, il tetto, il
+  rimando. In node, cosa manda la pagina (vista rossa). Sul PostgreSQL vero `OpenLiveRecordingRepositoryIT`,
+  `EveryStoredEnumFitsItsCheckIT` (il motivo nuovo e gli sport della tabella) e `TheHomeCountsItsQueriesIT`: la Home resta
+  sotto il suo tetto di letture con le due in più del giro.
+
 **Una registrazione troppo lunga si salva fino all'ultima volta che la pagina l'ha vista (15/11, ottavo commit).** Il sesto
 commit la lasciava solo da eliminare, e scriveva la scelta come non fatta. Luca: *«si salva fino all'ultima apertura della
 pagina? Sì»*. Oltre i tetti (dodici ore in movimento, ventiquattro dall'inizio) il riepilogo mostra e salva la registrazione

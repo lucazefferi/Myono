@@ -231,6 +231,48 @@ public class LiveWorkoutService {
         this.starts = starts;
     }
 
+    /**
+     * Le registrazioni che il telefono ha aperte ({@code open_live_recordings}, V234), o null nelle prove che costruiscono
+     * il servizio a mano: con un setter, come {@link #setStarts}.
+     */
+    private app.myono.repository.OpenLiveRecordingRepository openRecordings;
+
+    @org.springframework.beans.factory.annotation.Autowired(required = false)
+    public void setOpenRecordings(app.myono.repository.OpenLiveRecordingRepository openRecordings) {
+        this.openRecordings = openRecordings;
+    }
+
+    /**
+     * La pagina dal vivo dice che una registrazione e' partita (15/11): il server la tiene a mente per poter scrivere in
+     * chat, passata la mezzanotte, che e' rimasta aperta ({@link CoachNudges}). Il minimo, e niente di misurato: la chiave,
+     * lo sport, l'inizio, la seduta in programma dell'indirizzo. Quello che non e' credibile non si scrive, in silenzio -
+     * uno sport che non si registra dal vivo, un inizio piu' vecchio di quanto vive la copia ({@link #OLDEST_START}) o nel
+     * futuro: e' un promemoria, non un dato, e una pagina vera non lo manda.
+     *
+     * @param plannedSessionId la seduta dell'indirizzo, o null: non verificata qui, chi la usa la cerca per atleta
+     * @return se e' stata segnata
+     */
+    public boolean noteOpen(UUID userId, UUID key, String sport, long startedAtMs, UUID plannedSessionId, Instant now) {
+        if (openRecordings == null || userId == null || key == null || sport == null) {
+            return false;
+        }
+        Optional<SportType> live = LIVE_SPORTS.stream().filter(one -> one.id().equals(sport)).findFirst();
+        Instant startedAt = Instant.ofEpochMilli(startedAtMs);
+        if (live.isEmpty() || startedAt.isBefore(now.minus(OLDEST_START)) || startedAt.isAfter(now.plus(CLOCK_SKEW))) {
+            return false;
+        }
+        openRecordings.note(userId, new app.myono.repository.OpenLiveRecordingRepository.Open(key, live.get().id(),
+                plannedSessionId, startedAt));
+        return true;
+    }
+
+    /** La registrazione con questa chiave non e' piu' aperta: salvata, o eliminata dal telefono. */
+    public void forgetOpen(UUID userId, UUID key) {
+        if (openRecordings != null && userId != null && key != null) {
+            openRecordings.forget(userId, key);
+        }
+    }
+
     /** La seduta costruita passa il tetto del giorno, o la scrittura si ferma qui, senza salvare niente. */
     private void mayStart(UUID userId, WorkoutSession session) {
         String refused = starts == null ? null : starts.refusal(userId, session.rowsCopied());
@@ -341,10 +383,15 @@ public class LiveWorkoutService {
         }
         Optional<UUID> already = alreadySaved(userId, run.key());
         if (already.isPresent()) {
+            forgetOpen(userId, run.key());
             return Saved.as(already.get());
         }
         try {
-            return Saved.as(transactions.execute(status -> writer.apply(run)));
+            Saved saved = Saved.as(transactions.execute(status -> writer.apply(run)));
+            // Salvata: non e' piu' un allenamento aperto (V234). Dopo il commit, e fuori dalla sua transazione: se questo
+            // fallisse, l'allenamento resta salvato e il promemoria si toglie da solo fra 48 ore.
+            forgetOpen(userId, run.key());
+            return saved;
         } catch (StartRefused stopped) {
             return Saved.refused(stopped.why);
         } catch (DataIntegrityViolationException sameKeyAtOnce) {

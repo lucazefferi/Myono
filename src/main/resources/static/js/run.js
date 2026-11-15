@@ -4,7 +4,8 @@
  *
  * LA POSIZIONE NON LASCIA IL TELEFONO (Luca, 10/10: «resta sul telefono»). Le coordinate stanno in una variabile finche'
  * servono a misurare il tratto dopo, e basta: non vanno nella copia sul telefono, non vanno nella richiesta, non vanno
- * nella console. Al server arrivano solo i numeri finali, con «Salva allenamento».
+ * nella console. Al server arrivano solo i numeri finali, con «Salva allenamento»; e, dal 15/11, a START il fatto che una
+ * registrazione e' aperta - la chiave, lo sport, l'inizio, la seduta in programma (openNote) -, per il promemoria in chat.
  *
  * NIENTE SI SALVA DA SOLO: allo STOP il riepilogo, e l'allenamento entra nello storico solo con «Salva allenamento».
  *
@@ -147,6 +148,23 @@
       return { run: null };
     }
     return { run: closed, at: run.wholeAt };
+  }
+
+  /**
+   * Quello che la pagina dice al server di una registrazione aperta, o null quando non ce n'e' una (15/11): la chiave, lo
+   * sport, l'inizio e la seduta in programma, perche' passata la mezzanotte il coach possa scrivere in chat che e' rimasta
+   * aperta (open_live_recordings, V234). E' tutto: niente posizione - la regola di sempre -, e nemmeno i metri, il tempo
+   * o il nome scritto, che restano sul telefono fino a «Salva allenamento».
+   */
+  function openNote(run) {
+    if (run.phase === 'ready' || typeof run.key !== 'string' || !run.key || !(run.startedAt > 0)) {
+      return null;
+    }
+    var note = { key: run.key, sport: run.sport, startedAt: String(Math.round(run.startedAt)) };
+    if (isSessionId(run.session)) {
+      note.seduta = run.session;
+    }
+    return note;
   }
 
   /** Quante volte, e ogni quanto, la pagina chiede al server se lo sport scritto si misura in distanza (measureAgain). */
@@ -1082,7 +1100,7 @@
       reopenedFor: reopenedFor, wrongPageFor: wrongPageFor, homeCard: homeCard, draftAddress: draftAddress,
       counterLabel: counterLabel, decimals: decimals, byTime: byTime, measureAgain: measureAgain,
       drawnFor: drawnFor, tooLong: tooLong, seenWhole: seenWhole, wholeFromLastSeen: wholeFromLastSeen,
-      closedWhole: closedWhole,
+      closedWhole: closedWhole, openNote: openNote,
       MEASURE_TRIES: MEASURE_TRIES,
       RULES: RULES, DRAFT_KEYS: DRAFT_KEYS, SAVE_KEYS: SAVE_KEYS, GAP_MS: GAP_MS, DRAFT_LIFE_MS: DRAFT_LIFE_MS,
       OTHER_TAB_FRESH_MS: OTHER_TAB_FRESH_MS, JITTER_M: JITTER_M, STILL_MS: STILL_MS,
@@ -1461,6 +1479,37 @@
     root.setTimeout(askTheMeasure, MEASURE_EVERY_MS);
   }
 
+  // ---------- il server sa che una registrazione e' aperta ----------
+
+  /**
+   * Manda al server un modulo piccolo, in sottofondo, e non aspetta la risposta: se non parte - senza rete, la sessione
+   * scaduta - la registrazione va avanti lo stesso, e manca solo il promemoria in chat. keepalive, perche' «Elimina»
+   * lascia la pagina subito dopo.
+   */
+  function tellTheServer(url, fields) {
+    var token = csrf();
+    if (!url || !token || typeof root.fetch !== 'function') {
+      return;
+    }
+    var headers = { 'Content-Type': 'application/x-www-form-urlencoded' };
+    headers[token.header] = token.token;
+    var body = Object.keys(fields).map(function (name) {
+      return encodeURIComponent(name) + '=' + encodeURIComponent(fields[name]);
+    }).join('&');
+    try {
+      root.fetch(url, { method: 'POST', credentials: 'same-origin', redirect: 'manual', keepalive: true,
+        headers: headers, body: body }).catch(function () { /* resta senza promemoria */ });
+    } catch (unavailable) { /* lo stesso */ }
+  }
+
+  /** La registrazione aperta, detta al server (openNote): a START, e ogni volta che una pagina la riprende. */
+  function tellItIsOpen() {
+    var note = passive ? null : openNote(run);
+    if (note) {
+      tellTheServer(page.getAttribute('data-open-url'), note);
+    }
+  }
+
   /** La copia letta adesso, o null. */
   function currentDraft() {
     return readDraft(storedDraft(), owner, Date.now()).draft;
@@ -1655,6 +1704,7 @@
     watchId = null;
     startWatching();
     saveDraft();
+    tellItIsOpen();
     render();
   }
 
@@ -1705,6 +1755,10 @@
   }
 
   function discard() {
+    // Eliminata: il server toglie il suo promemoria (il salvataggio lo fa da se').
+    if (run.key) {
+      tellTheServer(page.getAttribute('data-closed-url'), { key: run.key });
+    }
     forgetDraft();
     stopWatching(true);
     keepScreenOn(false);
@@ -2064,6 +2118,8 @@
     startWatching();
   }
   render();
+  // Una registrazione ripresa: il server lo risente, cosi' lo sa anche di una partita senza rete o prima di oggi.
+  tellItIsOpen();
   if (run.phase === 'done') {
     openSummary();
   }

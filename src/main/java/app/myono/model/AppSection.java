@@ -44,7 +44,14 @@ public enum AppSection {
     // sezione della settimana e quello a riorganizzazione così vede utente e nel caso modifica»): la settimana della Home, e il
     // foglio «Riorganizza la settimana», lo stesso del suo bottone (week-strip, week-replan).
     THIS_WEEK("/dashboard#sezione-programma", "chat.link.thisWeek"),
-    REPLAN("/planned?ripianifica=#settimana", "chat.link.replan");
+    REPLAN("/planned?ripianifica=#settimana", "chat.link.replan"),
+    // Un allenamento rimasto aperto dopo la mezzanotte (15/11, CoachNudges.Kind.OPEN_WORKOUT; Luca: «col comando che rimanda a
+    // quell'allenamento aperto, così l'utente può chiuderlo e modificarlo»). La palestra: un indirizzo fisso che porta alla
+    // seduta aperta di chi lo tocca (LiveWorkoutController.openWorkout). La registrazione dal vivo: la sua pagina, che sul
+    // telefono dove sta la copia si riapre da sola sullo sport e sulla seduta della copia (run.js, wrongPageFor), e torna
+    // alla Home.
+    OPEN_WORKOUT("/allenamento/aperto", "chat.link.openWorkout"),
+    OPEN_LIVE("/allenamento/corsa?da=home", "chat.link.openWorkout");
 
     private final String path;
     private final String labelKey;

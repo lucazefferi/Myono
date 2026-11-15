@@ -516,6 +516,58 @@ public class LiveWorkoutController {
                         "read", !planned.sportNameUnread(currentUser.get().id(), seduta)));
     }
 
+    /** Quante volte in dieci minuti una pagina puo' dire che una registrazione e' aperta, o chiusa: una per apertura. */
+    static final int OPEN_NOTES_PER_WINDOW = 30;
+
+    /**
+     * La pagina dal vivo dice che una registrazione e' partita, o che c'e' ancora (15/11, V234): il server la tiene a mente
+     * per scrivere in chat, passata la mezzanotte, che e' rimasta aperta. Parametri di un modulo, non un corpo JSON: quattro
+     * valori che Spring legge come tipi, e niente di misurato - mai la posizione, i metri o il tempo. L'atleta e' quello
+     * della sessione. Non risponde niente che la pagina debba leggere: senza rete, o rifiutata, la registrazione va avanti
+     * lo stesso, e resta solo senza promemoria.
+     *
+     * @param key       la chiave della registrazione, quella del salvataggio
+     * @param startedAt START, in millisecondi
+     * @param seduta    la seduta in programma dell'indirizzo, o niente
+     */
+    @PostMapping("/api/allenamento/aperta")
+    @ResponseBody
+    public ResponseEntity<Void> noteOpen(@RequestParam(name = "key") UUID key, @RequestParam(name = "sport") String sport,
+            @RequestParam(name = "startedAt") long startedAt,
+            @RequestParam(name = "seduta", required = false) UUID seduta) {
+        UUID userId = currentUser.get().id();
+        if (!rateLimiter.tryConsumeFor(userId, "live-open", OPEN_NOTES_PER_WINDOW, SAVE_WINDOW)) {
+            return ResponseEntity.status(HttpStatus.TOO_MANY_REQUESTS)
+                    .header("Retry-After", String.valueOf(SAVE_WINDOW.toSeconds())).build();
+        }
+        live.noteOpen(userId, key, sport, startedAt, seduta, Instant.now());
+        return ResponseEntity.noContent().build();
+    }
+
+    /** «Elimina»: la registrazione con questa chiave non c'e' piu', e nemmeno il suo promemoria. Il salvataggio lo fa da se'. */
+    @PostMapping("/api/allenamento/chiusa")
+    @ResponseBody
+    public ResponseEntity<Void> forgetOpen(@RequestParam(name = "key") UUID key) {
+        UUID userId = currentUser.get().id();
+        if (!rateLimiter.tryConsumeFor(userId, "live-open", OPEN_NOTES_PER_WINDOW, SAVE_WINDOW)) {
+            return ResponseEntity.status(HttpStatus.TOO_MANY_REQUESTS)
+                    .header("Retry-After", String.valueOf(SAVE_WINDOW.toSeconds())).build();
+        }
+        live.forgetOpen(userId, key);
+        return ResponseEntity.noContent().build();
+    }
+
+    /**
+     * L'allenamento di palestra rimasto aperto, dal bottone del messaggio in chat ({@code AppSection.OPEN_WORKOUT},
+     * 15/11): un indirizzo fisso, come ogni bottone della chat, che porta alla seduta aperta di chi lo tocca - cercata
+     * adesso, per atleta - o alla Home se nel frattempo e' stata chiusa.
+     */
+    @GetMapping("/allenamento/aperto")
+    public String openWorkout() {
+        return sessions.inProgress(currentUser.get().id())
+                .map(open -> "redirect:/sessions/" + open.id()).orElse("redirect:/dashboard");
+    }
+
     /**
      * Un gettone nuovo, per il salvataggio che ha trovato la sessione scaduta: trenta minuti senza richieste, o un
      * rilascio. Con «Mantieni l'accesso» questa richiesta rientra da sola, e il salvataggio riprova una volta; senza,

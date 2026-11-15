@@ -41,6 +41,7 @@
                data-draft-owner=${draftOwner},
                data-save-url=${runSport.name() == 'OTHER' and runSession != null} ? @{/api/allenamento/corsa(seduta=${runSession.id()})} : @{/api/allenamento/corsa},
                data-token-url=@{/api/allenamento/gettone}, data-leave-url=@{${leave}},
+               data-open-url=@{/api/allenamento/aperta}, data-closed-url=@{/api/allenamento/chiusa},
                data-gps-off=${gpsOff} ? 'yes' : null, data-time-only=${timeOnly == true} ? 'yes' : null,
                data-by-distance=${byDistance == true} ? 'yes' : null,
                data-location-off=${locationOff == true} ? 'yes' : null,

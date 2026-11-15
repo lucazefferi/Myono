@@ -213,6 +213,13 @@ Deciso da Luca il 10/10, dopo lo scan del lotto 1, alle domande (`docs/DECISIONI
   dall'indirizzo), e il tocco riapre la pagina **con la sua seduta**: l'allenamento si salva con il suo nome e chiude la
   seduta in programma, non un «Altro sport» in più. **Anche se la seduta è di ieri**, purché ancora aperta: un allenamento
   iniziato ieri e salvato oggi.
+- **Un allenamento rimasto aperto dopo la mezzanotte, in chat** (15/11; DECISIONI 2026-11-15 (6)). Se il giorno dopo c'è
+  ancora una seduta di palestra aperta, o una registrazione dal vivo non salvata, il coach lo scrive in chat una volta -
+  «Hai ancora un allenamento aperto: «Push day», iniziato sabato 14. Aprilo per chiuderlo, e sistema i dati se non
+  tornano» - con il bottone «Apri l'allenamento». Per questo la pagina dal vivo, a START e ogni volta che riprende una
+  registrazione, dice al server che c'è: la chiave, lo sport, l'inizio e la seduta in programma, e nient'altro (mai la
+  posizione, i metri o il tempo). Il server lo dimentica al salvataggio, a «Elimina», o dopo 48 ore. Il bottone della
+  registrazione apre la pagina dal vivo: la registrazione c'è sul telefono dove è stata fatta.
 - **«Altro sport» in distanza, col GPS** (15/11; DECISIONI 2026-11-15 (6)). Chiesto da Luca per il motocross e ritirato
   lo stesso giorno per gli sport a motore («nessuno gira in moto col telefono»): vale per gli sport all'aperto a forza
   umana, come la mountain bike, lo sci di fondo, il kayak. Un «Motocross» resta a tempo. «Altro sport» dal vivo è a tempo dall'08/11; dal 15/11 una seduta il cui nome scritto è di
