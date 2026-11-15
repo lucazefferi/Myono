@@ -79,7 +79,14 @@
   /** Quanto vive la copia sul telefono: quanto il server accetta l'inizio di una corsa (LiveWorkoutService.OLDEST_START). */
   var DRAFT_LIFE_MS = 48 * 3600 * 1000;
 
-  /** Oltre questo silenzio una corsa «in corso» alla riapertura si e' interrotta: riparte in pausa, dall'ultima volta. */
+  /**
+   * Oltre questo silenzio le ripetute dal vivo (intervals.js) «in corso» alla riapertura si sono interrotte: ripartono in
+   * pausa, dall'ultima volta. Per la corsa, e ogni registrazione di questa pagina, non vale piu' dal 15/11 (Luca: «Il
+   * tempo non si deve fermare dopo un minuto, utente deve poter lasciare allenamento in corso anche cambiando app o
+   * schermata»): una registrazione in corso resta in corso finche' l'atleta non preme PAUSA o STOP. Il solo tetto e'
+   * quello che c'era gia': la copia vive DRAFT_LIFE_MS, e il server non salva piu' di dodici ore in movimento
+   * (LiveWorkoutService.LONGEST_MOVING_S).
+   */
   var STALE_RUN_MS = 60000;
 
   /**
@@ -458,29 +465,9 @@
   }
 
   /**
-   * La corsa ripresa da una copia. Una corsa «in corso» che il telefono non ha toccato da piu' di STALE_RUN_MS si era
-   * interrotta - il telefono spento, il browser chiuso: riparte in pausa, all'ultima volta che il telefono l'ha vista, e
-   * non conta le ore morte (revisione funzionale del lotto 1). resumedAt dice quando, per la frase.
-   */
-  function resume(draft, now) {
-    var run = draftOf(draft);
-    run.resumedAt = null;
-    if (run.phase === 'running' && now - run.lastSeen > STALE_RUN_MS) {
-      run.movingMs = run.movingMs + Math.max(0, run.lastSeen - run.segmentStart);
-      run.segmentStart = null;
-      run.phase = 'paused';
-      run.pausedAt = run.lastSeen;
-      run.pauses = run.pauses + 1;
-      run.resumedAt = run.lastSeen;
-    }
-    return run;
-  }
-
-  /**
    * La corsa non salvata, per la riga che la riapre (in cima a «Scegli la scheda» e sulla home, lotto 1b): la copia
-   * letta, lo stato che la corsa avra' riaprendola - in corso, in pausa (anche «in corso» ma non toccata da piu' di
-   * STALE_RUN_MS, o vista «nel futuro»: un orologio corretto all'indietro non e' una registrazione viva, e senza il
-   * limite da sotto restava in corso per sempre), da salvare - e il tempo di adesso. Senza impronta non legge e non cancella niente: una pagina resa senza
+   * letta, lo stato della corsa - in corso, in pausa, da salvare: quello della copia, e basta (dal 15/11 una corsa in
+   * corso lasciata senza la sua pagina resta in corso, e il suo tempo continua) - e il tempo di adesso. Senza impronta non legge e non cancella niente: una pagina resa senza
    * l'attributo avrebbe cancellato la corsa. «forget» dice se la copia andrebbe tolta; lo fa solo la scelta.
    */
   function unsavedRun(stored, owner, now) {
@@ -492,10 +479,7 @@
       return { draft: null, forget: read.forget };
     }
     var draft = read.draft;
-    var unseen = now - draft.lastSeen;
-    var state = draft.phase === 'done' ? 'done'
-      : (draft.phase === 'running' && unseen >= 0 && unseen <= STALE_RUN_MS ? 'running' : 'paused');
-    return { draft: draft, forget: false, state: state, movingMs: movingMs(resume(draft, now), now) };
+    return { draft: draft, forget: false, state: draft.phase, movingMs: movingMs(draft, now) };
   }
 
   /**
@@ -533,10 +517,9 @@
    * della palestra in corso (15/11): lo stato con il nome scritto dall'atleta, o lo sport («Motocross in corso»); accanto,
    * dove la palestra ha il nome della scheda, i km e «ieri»; il tempo nella forma del contatore («0:54:46»). started e'
    * l'istante da cui il contatore di app.js conta, solo finche' la registrazione e' in corso - in pausa e da salvare il
-   * tempo e' fermo; recheckIn e' fra quanti millisecondi una registrazione in corso, se nessuno la tocca, si sara'
-   * fermata da sola (STALE_RUN_MS), e la carta va riscritta: mai meno di mezzo secondo e mai piu' del minuto, qualunque
-   * cosa dica la copia - oltre i 25 giorni un timer del browser scatta subito, e la Home si ridisegnava senza fine
-   * (revisione del 15/11). Il nome entra nella frase come testo: «$&» in un nome non e' un comando.
+   * tempo e' fermo. Una registrazione in corso non si ferma da sola (15/11), quindi la carta non ha niente da
+   * ricontrollare: resta com'e' finche' la pagina non cambia. Il nome entra nella frase come testo: «$&» in un nome non
+   * e' un comando.
    */
   function homeCard(found, texts, now, language) {
     var draft = found.draft;
@@ -554,8 +537,7 @@
       state: (texts['home.' + found.state] || '').replace('{0}', function () { return name; }),
       extra: extra.join(' · '),
       clock: counterLabel(found.movingMs),
-      started: running ? now - found.movingMs : null,
-      recheckIn: running ? Math.min(STALE_RUN_MS, Math.max(0, draft.lastSeen + STALE_RUN_MS - now)) + 500 : null
+      started: running ? now - found.movingMs : null
     };
   }
 
@@ -972,7 +954,7 @@
       fixOf: fixOf, doppler: doppler, speedNow: speedNow, paceOfSpeed: paceOfSpeed, gpsSource: gpsSource,
       positionOf: positionOf, shownMeters: shownMeters, asksForTypedKm: asksForTypedKm, typedMeters: typedMeters, typedProblem: typedProblem, distanceOf: distanceOf,
       worthGoingBackTo: worthGoingBackTo, TYPED: TYPED,
-      targetReached: targetReached, draftOf: draftOf, readDraft: readDraft, resume: resume, unsavedRun: unsavedRun,
+      targetReached: targetReached, draftOf: draftOf, readDraft: readDraft, unsavedRun: unsavedRun,
       endOf: endOf,
       anotherTabHasIt: anotherTabHasIt, takenOver: takenOver, saveBody: saveBody, savedRedirect: savedRedirect,
       reopenedFor: reopenedFor, wrongPageFor: wrongPageFor, homeCard: homeCard, draftAddress: draftAddress,
@@ -1037,9 +1019,6 @@
 
   // ---------- La corsa non salvata: in cima a «Scegli la scheda» e sulla home ----------
 
-  // Il momento in cui la carta della home va riscritta: la registrazione «in corso» che nessuno tocca si e' fermata.
-  var homeRecheck = null;
-
   /**
    * Le righe della corsa non salvata, dalla copia sul telefono (unsavedRun). Sulla scelta: «Allenamento non salvato», lo
    * sport o il nome scritto, i km e il tempo, e una copia di un altro atleta, scaduta o rotta si cancella (come sulla
@@ -1047,15 +1026,10 @@
    * accanto, il tempo che scorre finche' la registrazione e' in corso, contato da app.js come quello della palestra
    * (data-session-running e data-session-started sulla carta) - e non si cancella niente: la pagina piu' aperta non decide
    * la vita della copia. L'indirizzo e' fisso, con lo sport dall'elenco chiuso e la seduta della copia, un id
-   * (draftAddress); dalla home la corsa torna alla home. Si riguarda a ogni scambio (la home arriva senza ricaricare),
-   * tornando dalla cache del browser, dove una corsa appena salvata lascerebbe la sua riga, e quando una registrazione
-   * in corso si sara' fermata da sola: senza, la home continuerebbe a contare un tempo che riaprendola non c'e'.
+   * (draftAddress); dalla home la corsa torna alla home. Si riguarda a ogni scambio (la home arriva senza ricaricare) e
+   * tornando dalla cache del browser, dove una corsa appena salvata lascerebbe la sua riga.
    */
   function showUnsavedRuns(scope) {
-    if (homeRecheck !== null) {
-      root.clearTimeout(homeRecheck);
-      homeRecheck = null;
-    }
     Array.prototype.forEach.call(scope.querySelectorAll('[data-live-draft]'), function (row) {
       var holder = row.closest('[data-draft-owner]');
       var home = row.hasAttribute('data-live-draft-home');
@@ -1083,7 +1057,6 @@
         } else {
           row.setAttribute('data-session-started', String(Math.round(card.started)));
           row.setAttribute('data-session-running', 'yes');
-          homeRecheck = root.setTimeout(function () { showUnsavedRuns(doc); }, card.recheckIn);
         }
       } else {
         var bits = [draft.ownName || texts['sport.' + draft.sport] || ''];
@@ -1243,9 +1216,6 @@
 
   // ---------- la copia sul telefono ----------
 
-  // La corsa in pausa da usare se il telefono non la segue piu' (resumeIfThereIsOne, lotto 5), o null.
-  var phoneCheck = null;
-
   (function resumeIfThereIsOne() {
     var stored = storedDraft();
     if (!stored) {
@@ -1274,14 +1244,11 @@
     }
     var pageTargetM = run.targetM;
     var pageTargetS = run.targetS;
-    run = resume(draft, now);
-    if (run.resumedAt && draft.phoneGps) {
-      // Una corsa che il telefono seguiva (lotto 5) non si e' interrotta perche' la pagina era chiusa: la si riprende com'era
-      // se il telefono la segue ancora, e in pausa all'ultima volta vista solo se l'app e' stata chiusa (phoneCheck, sotto).
-      phoneCheck = run;
-      run = draftOf(draft);
-      run.resumedAt = null;
-    }
+    // La corsa e' quella della copia, com'era: in corso resta in corso, per quanto tempo la pagina sia stata chiusa o
+    // dietro a un'altra app, e il tempo passato nel frattempo e' suo (Luca, 15/11). Fino ad allora, dopo un minuto senza
+    // la pagina ripartiva in pausa dall'ultima volta vista, con una frase che lo diceva. Il GPS riparte in fondo
+    // (startWatching): nell'app dal punto dove il telefono e' arrivato, nel browser da quello dove la pagina torna.
+    run = draftOf(draft);
     run.tab = tab;
     // Un bersaglio gia' passato prima della ricarica non torna a vibrare: con RIPRENDI partivano due vibrazioni e poi tre
     // (scan del lotto 1b), e la riga «8 km fatti» tornava.
@@ -1291,11 +1258,6 @@
       // titolo dice la corsa della copia.
       var target = targetText(run, language);
       ui.title.textContent = (t['sport.' + run.sport] || '') + (target ? ' · ' + target : '');
-    }
-    if (run.resumedAt) {
-      var at = new Date(run.resumedAt);
-      say((t.resumed || '').replace('{0}', (at.getHours() < 10 ? '0' : '') + at.getHours() + ':' +
-        (at.getMinutes() < 10 ? '0' : '') + at.getMinutes()));
     }
   })();
 
@@ -1874,25 +1836,7 @@
   if (run.phase === 'running') {
     keepScreenOn(true);
   }
-  if (phoneCheck) {
-    gps.following(run.key, function (following) {
-      if (!following) {
-        // L'app era stata chiusa, e il telefono non l'ha seguita: in pausa all'ultima volta vista, come prima del lotto 5.
-        var paused = phoneCheck;
-        run = paused;
-        run.tab = tab;
-        var at = new Date(run.resumedAt);
-        say((t.resumed || '').replace('{0}', (at.getHours() < 10 ? '0' : '') + at.getHours() + ':' +
-          (at.getMinutes() < 10 ? '0' : '') + at.getMinutes()));
-        keepScreenOn(false);
-        saveDraft();
-      } else {
-        startWatching();
-      }
-      phoneCheck = null;
-      render();
-    });
-  } else if (!passive && run.phase !== 'paused' && run.phase !== 'done') {
+  if (!passive && run.phase !== 'paused' && run.phase !== 'done') {
     startWatching();
   }
   render();

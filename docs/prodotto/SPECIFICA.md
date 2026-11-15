@@ -3070,11 +3070,16 @@ informativo senza vendor lock-in.
 > **[v4.564] (2026-11-15)** **Il riquadro della registrazione dal vivo in Home si legge come la carta della palestra in
 > corso**, e non è più «Corsa in corso · Torna alla corsa» con i km e il tempo fermi in una riga: nell'occhiello lo stato con
 > il nome scritto dall'atleta o lo sport («Motocross in corso», «in pausa», «da salvare»), accanto i km e «ieri»; il tempo
-> grande, nella forma di quello della palestra («0:54:46»), che scorre finché la registrazione è in corso (al più il
-> minuto dopo il quale una registrazione senza la sua pagina si ferma da sola) ed è fermo in pausa e da salvare;
-> «Torna all'allenamento» per ogni sport. La copia sul telefono tiene il nome scritto e la seduta in programma, e chi torna
-> dalla Home riapre la pagina con la sua seduta: prima un «Motocross» ripreso dalla Home si salvava «Altro sport» e lasciava
-> la seduta da fare (`docs/DECISIONI.md`, 2026-11-15 (6)).
+> grande, nella forma di quello della palestra («0:54:46»), che scorre finché la registrazione è in corso ed è fermo in
+> pausa e da salvare; «Torna all'allenamento» per ogni sport; occhiello, tempo e comando in grassetto (peso 500), come la
+> carta della palestra. La copia sul telefono tiene il nome scritto e la seduta in programma, e chi torna dalla Home riapre
+> la pagina con la sua seduta: prima un «Motocross» ripreso dalla Home si salvava «Altro sport» e lasciava la seduta da fare.
+> **Una registrazione in corso non si ferma più da sola**: fino al 15/11 una corsa «in corso» non toccata da più di un
+> minuto ripartiva in pausa dall'ultima volta vista; ora resta in corso cambiando schermata o app, e il tempo continua,
+> finché l'atleta non preme PAUSA o STOP (nell'app il telefono continua a contare i km; nel browser senza app il GPS si
+> ferma con la pagina dietro, e i km ripartono da dove la pagina torna). Restano i tetti di prima: la copia vive 48 ore, e
+> oltre dodici ore in movimento il server non salva. **E la seduta di ieri vale se è ancora aperta**: un allenamento
+> iniziato ieri e salvato oggi tiene il suo nome e chiude la sua seduta (`docs/DECISIONI.md`, 2026-11-15 (6)).
 >
 > **[v4.225] (2026-10-15)** **Nell'app, il GPS e il tempo della corsa e delle ripetute continuano a schermo bloccato e
 > con un'altra app davanti** (lotto 5): il telefono tiene i punti, con la notifica «Corsa in corso» su Android e

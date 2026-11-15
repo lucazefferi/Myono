@@ -172,4 +172,55 @@ class TheRunStartsFromTodaysCardTest {
         assertThat(second.get("leaveUrl")).as("mai un indirizzo dal parametro: torna a «Scegli la scheda»")
                 .isEqualTo("/allenamento");
     }
+
+    /**
+     * Un allenamento iniziato ieri e ancora da salvare (Luca, 15/11: «Accetta la seduta di ieri se è ancora aperta»):
+     * tornando oggi dalla Home la pagina arrivava senza seduta, perche' il server guardava solo quelle di oggi, e il
+     * «Motocross» si salvava «Altro sport» lasciando la sua seduta da fare. La seduta di ieri vale se e' ancora aperta -
+     * non fatta, non saltata - e dello sport della pagina; quella dell'altro ieri no, e una di un altro atleta non c'e'
+     * nemmeno fra quelle che il servizio da' (la proprieta' sta nella sua query, per atleta e per giorno).
+     */
+    @Test
+    @DisplayName("la pagina dal vivo tiene la seduta di ieri se e' ancora aperta; fatta, saltata o dell'altro ieri no")
+    void yesterdaysOpenSessionStillCounts() {
+        UUID athlete = UUID.randomUUID();
+        CurrentUserProvider current = mock(CurrentUserProvider.class);
+        when(current.get()).thenReturn(new CurrentUser(athlete, "a@b.c", "A", Role.USER));
+        CurrentAthlete clock = mock(CurrentAthlete.class);
+        when(clock.now()).thenReturn(new AthleteNow(java.time.ZoneId.of("Europe/Rome"), TODAY,
+                java.time.LocalTime.of(0, 30)));
+        LocalDate yesterday = TODAY.minusDays(1);
+        PlannedSessionView motocross = other(yesterday, PlannedStatus.PLANNED, "Motocross");
+        PlannedSessionView done = other(yesterday, PlannedStatus.DONE, "Vela");
+        PlannedSessionView skipped = other(yesterday, PlannedStatus.SKIPPED, "Padel");
+        PlannedSessionView old = other(TODAY.minusDays(2), PlannedStatus.PLANNED, "Enduro");
+        PlannedSessionView lateRun = new PlannedSessionView(UUID.randomUUID(), SportType.RUNNING, yesterday, null,
+                new BigDecimal("8.0"), null, null, null, null, PlannedStatus.PLANNED, null, null, SessionKind.EASY_RUN);
+        PlannedSessionService planned = mock(PlannedSessionService.class);
+        when(planned.plannedFor(athlete, TODAY)).thenReturn(List.of());
+        when(planned.plannedFor(athlete, yesterday)).thenReturn(List.of(motocross, done, skipped, lateRun));
+        when(planned.plannedFor(athlete, TODAY.minusDays(2))).thenReturn(List.of(old));
+        LiveWorkoutController controller = new LiveWorkoutController(current, clock, planned,
+                mock(LiveWorkoutService.class), mock(app.myono.service.TrainingPlanService.class),
+                mock(app.myono.service.WorkoutSessionService.class), mock(RateLimiter.class),
+                mock(app.myono.service.HealthConsentService.class));
+
+        assertThat(sessionOn(controller, "OTHER", motocross.id())).as("ieri, ancora aperta").isEqualTo(motocross);
+        assertThat(sessionOn(controller, "OTHER", done.id())).as("ieri, fatta").isNull();
+        assertThat(sessionOn(controller, "OTHER", skipped.id())).as("ieri, saltata").isNull();
+        assertThat(sessionOn(controller, "OTHER", old.id())).as("l'altro ieri").isNull();
+        assertThat(sessionOn(controller, "RUNNING", lateRun.id())).as("anche una corsa di ieri").isEqualTo(lateRun);
+        assertThat(sessionOn(controller, "RUNNING", motocross.id())).as("non di un altro sport").isNull();
+    }
+
+    private static PlannedSessionView other(LocalDate day, PlannedStatus status, String name) {
+        return new PlannedSessionView(UUID.randomUUID(), SportType.OTHER, day, null, null, null, null, null, null, status,
+                null, null, null, null, null, name);
+    }
+
+    private static Object sessionOn(LiveWorkoutController controller, String sport, UUID seduta) {
+        ExtendedModelMap model = new ExtendedModelMap();
+        controller.run(sport, seduta, "home", model);
+        return model.get("runSession");
+    }
 }

@@ -6,8 +6,7 @@
   La copia della corsa sta sul telefono e il server non la vede: la riga nasce nascosta e la mostra run.js quando sul
   telefono c'e' una corsa di questo atleta (l'impronta, data-draft-owner, dentro al contenuto della pagina e non nella
   testata: uno scambio senza ricarica cambia il contenuto, la testata no). Tre stati, quello che la corsa avra'
-  riaprendola: in corso, in pausa (anche una corsa «in corso» che il telefono non tocca da piu' di un minuto), da salvare
-  (STOP premuto, il riepilogo aperto).
+  riaprendola: in corso, in pausa, da salvare (STOP premuto, il riepilogo aperto).
 
   SI LEGGE COME LA CARTA DELLA PALESTRA IN CORSO (running-workout :: one), che le sta sopra. Luca, 15/11, con un
   «Motocross» aperto: «non appare in home come appare con le schede palestra» - diceva «in pausa · 54:46 · Torna alla
@@ -16,8 +15,8 @@
   la palestra ha il nome della scheda - i km e «ieri»; la cifra e' il tempo, nella forma di quello della palestra
   («0:54:46»); il comando vale per ogni sport. Finche' la registrazione e' in corso il tempo scorre: run.js mette
   data-session-running e data-session-started sulla carta e lo conta il contatore di app.js, lo stesso della palestra. In
-  pausa e da salvare e' fermo. Una registrazione lasciata «in corso» si ferma da sola dopo un minuto senza la sua pagina
-  (STALE_RUN_MS): a quel punto run.js riscrive la carta, «in pausa», con il tempo che avra' riaprendola.
+  pausa e da salvare e' fermo. Una registrazione in corso resta in corso anche senza la sua pagina, cambiando schermata o
+  app (Luca, 15/11: «Il tempo non si deve fermare dopo un minuto»): la ferma solo PAUSA o STOP.
 
   L'accento e' quello della tavolozza: il verde fisso vale solo per la corsa a schermo intero. Un collegamento normale:
   la corsa si apre intera, con il permesso della posizione, e l'indirizzo porta la seduta in programma quando la copia
