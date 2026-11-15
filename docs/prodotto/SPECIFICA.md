@@ -783,7 +783,10 @@ informativo senza vendor lock-in.
 > («Motocross») si legge una volta, in sottofondo, e dice quanto carica gambe, busto e core, se una sua seduta è dura per il
 > giorno dopo e quanto è intenso. Da lì lo usano la chat e i commenti del coach, le zone di un dolore, le calorie e il carico
 > di un allenamento registrato dopo la lettura, la «Condizione». Sostituisce la v4.518 per i nomi letti: finché un nome non è
-> letto, o se non dice uno sport, resta «come la corsa». Gli allenamenti già registrati tengono i numeri che avevano.
+> letto, o se non dice uno sport, resta «come la corsa». Un allenamento già registrato tiene le calorie e il carico che
+> aveva salvato; le colonne dei sette giorni, le zone lavorate nei giorni prima e la condizione di un «Altro» senza battito
+> cambiano quando la lettura arriva. Si legge solo un nome scritto dall'atleta - quello di una seduta, o di un allenamento
+> scritto a mano o fatto dal vivo - mai il titolo di un'attività importata; al più tre nomi al giorno.
 > `docs/DECISIONI.md`, 2026-11-15 (5).
 > **[v4.518] (2026-11-09)** **Uno sport che l'app non ha («Altro») carica come la corsa**: sulla «Condizione», nelle calorie
 > stimate, nei distretti e nelle zone di un dolore. Prima pesava come un allenamento generico. `docs/DECISIONI.md`, 2026-11-09 (2).

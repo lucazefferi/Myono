@@ -4249,6 +4249,11 @@ sotto il tetto; toglierle vuol dire passare il check-up e le settimane attravers
 (`WeekRearrangementService.arrange` e i suoi rami), o tenere una memoria per richiesta nei servizi che può mostrare un valore
 vecchio dopo un salvataggio. Il guadagno è piccolo e il rischio cade sulle proposte della settimana. Si riprende se la prova
 torna rossa, o se il riorganizzatore si riscrive per altre ragioni.
+**E una lettura per riga, trovata il 15/11** misurando la Home con uno sport «Altro» (DECISIONI 2026-11-15 (5)): la carta
+delle ultime sessioni legge gli allenamenti una volta in più per ogni allenamento che disegna senza un voto, per sapere se ce
+ne sono abbastanza di simili da chiederlo (`WorkoutEffectivenessService.ratingFor`), due per una corsa, che si confronta
+anche con i trail. L'atleta della prova non la paga perché i suoi allenamenti non ne hanno bisogno: un'ora di corsa scritta
+a mano ieri la porta da 64 a 66. **Da decidere**: una lettura sola per tutte le righe della carta, o il conto tenuto.
 
 ## 84. Ogni richiesta della Home anche in chat — *in corso (08/11)*
 

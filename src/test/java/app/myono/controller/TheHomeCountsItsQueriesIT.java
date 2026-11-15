@@ -153,7 +153,64 @@ class TheHomeCountsItsQueriesIT extends DatabaseIntegrationTestBase {
         // (DashboardCommentService.needingAdvice, OpenInjuries.fingerprint). Misurata la settimana intera spostando
         // l'orologio della JVM (faketime): domenica e lunedì 64, da martedì a sabato 54. Il tetto scende a 64, il giorno più
         // caro. Restano doppi l'ultimo check-up e le settimane degli orari: DA-FARE §83.
-        assertThat(second).as("query della seconda apertura della home").isLessThanOrEqualTo(64);
+        assertThat(second).as("query della seconda apertura della home").isLessThanOrEqualTo(HOME_CEILING);
+    }
+
+    /** Il tetto della seconda apertura: il giorno più caro della settimana, com'è misurato qui sopra. */
+    private static final int HOME_CEILING = 64;
+
+    /**
+     * La stessa atleta con uno sport «Altro» col suo nome (15/11): «Motocross» in programma domani, e ieri un'ora di
+     * motocross scritta a mano, senza battito né sforzo detto. La lettura del nome ({@code NamedSports}) aggiunge letture
+     * di {@code named_sport_loads} solo qui - per l'impronta del blocco di oggi e domani, le colonne dei sette giorni e la
+     * condizione - e la prova di sopra non le vedeva, perché la sua atleta non ha nessun «Altro». Misurata due volte:
+     * con il nome ancora da leggere, e con la lettura arrivata.
+     *
+     * <p>Misurato il 15/11: 66 e 66 con una lettura della tabella per conto; 65 e 65 da quando {@code NamedSports}
+     * ricorda per trenta minuti quello che la tabella ha detto, cioè nessuna lettura dei nomi alla seconda apertura.
+     * Quella che restava, stampata con la sua pila, non è dei nomi: la carta delle ultime sessioni legge una volta in più
+     * gli allenamenti per ogni allenamento che disegna senza un voto, per sapere se ce ne sono abbastanza di simili da
+     * chiederlo ({@code WorkoutEffectivenessService.ratingFor}) - due volte per una corsa, che si confronta anche con i
+     * trail: un'ora di corsa scritta a mano al posto del motocross porta la stessa atleta a 66. Per questo
+     * <b>il motocross di ieri ha già il suo voto</b>: qui si contano le letture dei nomi, e quella è di un'altra carta
+     * (DA-FARE §83, le letture della Home).
+     */
+    @Test
+    @DisplayName("la home di chi ha uno sport «Altro» col suo nome resta sotto la stessa soglia, prima e dopo la lettura")
+    void theHomeWithAnotherSportIsCounted() throws Exception {
+        CurrentUserPrincipal athlete = anAthleteWithAYear();
+        UUID id = athlete.userId();
+        jdbc.update("""
+                INSERT INTO planned_sessions (id, user_id, sport_type, sport_name, planned_on, duration_min, status)
+                VALUES (gen_random_uuid(), ?, 'OTHER', 'Motocross', current_date + 1, 90, 'PLANNED')
+                """, id);
+        jdbc.update("""
+                INSERT INTO activities (id, user_id, source, external_id, start_time, sport_type, duration_s, moving_time_s,
+                                        title, effectiveness)
+                VALUES (gen_random_uuid(), ?, 'MANUAL', 'motocross-di-ieri', (current_date - 1) + time '18:00', 'OTHER',
+                        3600, 3600, 'Motocross', 'GOOD')
+                """, id);
+
+        CountedStatements.startOnThisThread();
+        mvc.perform(get("/dashboard").with(user(athlete))).andExpect(status().isOk());
+        CountedStatements.STATEMENTS.getAndSet(0);
+        mvc.perform(get("/dashboard").with(user(athlete))).andExpect(status().isOk());
+        int unread = CountedStatements.STATEMENTS.getAndSet(0);
+
+        jdbc.update("""
+                INSERT INTO named_sport_loads (user_id, name_key, recognised, lower_load, upper_load, core_load, hard, effort)
+                VALUES (?, 'motocross', true, 'HEAVY', 'MODERATE', 'MODERATE', true, 'VIGOROUS')
+                ON CONFLICT DO NOTHING
+                """, id);
+        CountedStatements.STATEMENTS.getAndSet(0);
+        mvc.perform(get("/dashboard").with(user(athlete))).andExpect(status().isOk());
+        CountedStatements.STATEMENTS.getAndSet(0);
+        mvc.perform(get("/dashboard").with(user(athlete))).andExpect(status().isOk());
+        int read = CountedStatements.STATEMENTS.get();
+
+        System.out.println("S-042 home statements with a named sport: unread=" + unread + " read=" + read);
+        assertThat(unread).as("query della home con un nome ancora da leggere").isLessThanOrEqualTo(HOME_CEILING);
+        assertThat(read).as("query della home con il nome letto").isLessThanOrEqualTo(HOME_CEILING);
     }
 
     /**

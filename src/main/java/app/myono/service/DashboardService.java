@@ -270,9 +270,9 @@ public class DashboardService {
         List<ActivitySummary> recent = new ArrayList<>(
                 activities.findNewest(userId, ActivityFilter.none(), DAY_ROWS));
         recent.sort(java.util.Comparator.comparing(ActivitySummary::startTime));
-        // Uno sport «Altro» col suo nome (il titolo) vale il MET letto dal nome, come nelle calorie (14/11).
+        // Uno sport «Altro» scritto dall'atleta col suo nome (il titolo) vale il MET del nome, come nelle calorie (14/11).
         List<String> names = namedSports == null ? List.of() : recent.stream()
-                .filter(activity -> SportType.normalize(activity.sportType()) == SportType.OTHER)
+                .filter(activity -> NamedSports.namedByTheAthlete(activity.sportType(), activity.source()))
                 .map(ActivitySummary::title).filter(java.util.Objects::nonNull).toList();
         Map<String, SportLoad> named = names.isEmpty() ? Map.of() : namedSports.of(userId, names);
         for (ActivitySummary activity : recent) {
@@ -282,9 +282,12 @@ public class DashboardService {
             }
             SportType sport = SportType.normalize(activity.sportType());
             int minutes = activity.durationSeconds() == null ? 0 : activity.durationSeconds() / 60;
-            SportLoad read = sport == SportType.OTHER ? NamedSports.readFor(named, activity.title()) : null;
-            double effort = minutes * (read != null ? read.effort().met()
-                    : WorkoutEnergyEstimate.metFor(sport)).doubleValue();
+            // Lo stesso MET con cui l'allenamento è stato salvato: le parole note, poi la lettura (NamedSports.metOf).
+            java.math.BigDecimal met = NamedSports.namedByTheAthlete(activity.sportType(), activity.source())
+                    ? NamedSports.metOf(NamedSports.readFor(named, activity.title()), activity.title())
+                            .orElseGet(() -> WorkoutEnergyEstimate.metFor(sport))
+                    : WorkoutEnergyEstimate.metFor(sport);
+            double effort = minutes * met.doubleValue();
             byDay.computeIfAbsent(day, key -> new ArrayList<>())
                     .add(new DashboardSummary.DayEntry(
                             sport.name().toLowerCase(Locale.ROOT), amountOf(activity, sport),

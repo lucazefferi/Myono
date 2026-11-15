@@ -3042,10 +3042,12 @@ nostra pagina puo' tenere quella vecchia in cache fino a un anno.
 **V233: la lettura dei nomi degli sport «Altro»** (14/11, DECISIONI 2026-11-15 (5)). Crea `named_sport_loads`, vuota: niente
 da fare su Railway e nessuna variabile nuova. Dopo il deploy, il nome di una seduta «Altro» («Motocross») si legge con il
 modello una volta per atleta e per nome, in sottofondo, sulla corsia del servizio (`service:sport-name` in `ai_calls`, nei 12
-al giorno per atleta). Le sedute scritte prima del deploy si leggono la prima volta che il coach o un conto le incontra.
+al giorno per atleta, e al più tre letture di nomi al giorno). Le sedute scritte prima del deploy si leggono la prima volta che il coach o un conto le incontra.
 Senza chiave del modello, o con il tetto pieno, non succede niente: «Altro» resta «come la corsa». Una lettura che Luca
 trova sbagliata si toglie cancellando la sua riga (`DELETE FROM named_sport_loads WHERE user_id = … AND name_key = …`, una
-cosa che decide Luca): il nome si rilegge alla prossima seduta. La tabella se ne va con l'account e con «ricomincia da
+cosa che decide Luca): il nome si rilegge alla prossima seduta, entro trenta minuti - tanto il processo ricorda la riga
+di prima - o subito dopo un riavvio. Lo stesso per un nome rimasto «non letto» (`recognised = false`) per una risposta
+inservibile. Al deploy i commenti della Home si riscrivono una volta per tutti: l'impronta del prompt cambia. La tabella se ne va con l'account e con «ricomincia da
 capo», ed esce nell'export di un atleta (`scripts/export-athlete.sql`).
 
 **Il rilascio del 14/11 («solo Myono», DECISIONI 2026-11-14 (2)) si fa la sera tardi, quando nessuno si allena.** L'impronta

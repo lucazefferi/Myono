@@ -110,7 +110,7 @@ public class WorkoutCosts {
         }
         // Uno sport «Altro» senza sforzo detto né battito: l'intensità letta dal suo nome, il titolo (14/11).
         List<String> names = workouts.stream().filter(one -> one.effort() == null && one.trimp() == null)
-                .filter(one -> "other".equalsIgnoreCase(one.sportType())).map(Recent::title)
+                .filter(one -> NamedSports.namedByTheAthlete(one.sportType(), one.source())).map(Recent::title)
                 .filter(java.util.Objects::nonNull).toList();
         Map<String, SportLoad> named = names.isEmpty() ? Map.of() : namedSports.of(userId, names);
         LocalDate today = clock.today(userId);
@@ -123,7 +123,8 @@ public class WorkoutCosts {
         Double referencePace = referencePace(results.timedRunsSince(userId, today.minusDays(REFERENCE_DAYS)));
         List<WorkoutCost> costs = new ArrayList<>();
         for (Recent one : workouts) {
-            SportLoad read = NamedSports.readFor(named, one.title());
+            SportLoad read = NamedSports.namedByTheAthlete(one.sportType(), one.source())
+                    ? NamedSports.readFor(named, one.title()) : null;
             costs.add(costOf(one, one.session() == null ? List.of() : sets.getOrDefault(one.session(), List.of()),
                     maxes, referencePace, read == null ? null : read.effort().hourCost()));
         }
@@ -153,7 +154,7 @@ public class WorkoutCosts {
         Optional<Double> content = sets.isEmpty() ? runIntensity(one, referencePace) : gymIntensity(sets, maxes,
                 one.seconds());
         return content.map(intensity -> WorkoutCost.ofContent(one.activityId(), one.end(), one.seconds(), intensity))
-                .orElseGet(() -> namedHourCost != null && "other".equalsIgnoreCase(one.sportType())
+                .orElseGet(() -> namedHourCost != null
                         ? WorkoutCost.ofDuration(one.activityId(), one.end(), one.seconds(), namedHourCost.doubleValue())
                         : WorkoutCost.ofDuration(one.activityId(), one.end(), one.seconds(), one.sportType()));
     }
