@@ -77,6 +77,9 @@ public class AccountResetRepository {
         // cancellarle dopo lascerebbe per un istante righe che indicano il nulla. L'ordine costa
         // niente e toglie il dubbio.
         "planned_sessions",
+        // Cosa carica uno sport «Altro» per il nome scritto in una seduta (V233): se ne va con le sedute che lo
+        // nominavano. Riscritto lo stesso nome, si rilegge.
+        "named_sport_loads",
         // Quali date prepara un piano (V128): se ne vanno con il piano e con la data, che qui sotto se ne
         // vanno tutti e due - nominata lo stesso, perche' l'elenco e' la risposta a «cosa cancella il
         // reset» e una tabella che c'e' solo per cascata e' una tabella che la prova non vede.

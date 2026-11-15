@@ -1543,6 +1543,7 @@ public class PlannedSessionService {
                 parsed.durationMin(), parsed.planId(), parsed.note(), parsed.stations());
         session.nameTheSport(parsed.sportName());
         sessions.save(session);
+        readTheSportSoon(userId, session.getSportName());
         closeIfAlreadyDone(userId, parsed.day());
         trainingChanged(userId);
         return null;
@@ -1588,6 +1589,7 @@ public class PlannedSessionService {
         found.get().describe(parsed.sport(), parsed.day(), parsed.time(), parsed.distanceKm(),
                 parsed.durationMin(), parsed.planId(), parsed.note(), parsed.stations());
         found.get().nameTheSport(keptName);
+        readTheSportSoon(userId, found.get().getSportName());
         closeIfAlreadyDone(userId, parsed.day());
         trainingChanged(userId);
         return null;
@@ -1630,6 +1632,25 @@ public class PlannedSessionService {
         closeIfAlreadyDone(userId, day);
         trainingChanged(userId);
         return null;
+    }
+
+    /**
+     * Il nome di uno sport «Altro» appena scritto in una seduta si legge subito, in sottofondo (14/11): quando il coach
+     * parla della seduta, cosa carica il motocross c'è già. Non aspetta la lettura, e senza {@link NamedSports} (le prove
+     * che costruiscono il servizio a mano) non fa niente: il nome si leggerà al primo conto che lo cerca.
+     */
+    private void readTheSportSoon(UUID userId, String sportName) {
+        if (namedSports != null && sportName != null) {
+            namedSports.readSoon(userId, sportName);
+        }
+    }
+
+    /** Chi sa cosa carica uno sport «Altro» per nome ({@link #readTheSportSoon}); iniettato come {@link #nextCard}. */
+    private NamedSports namedSports;
+
+    @org.springframework.beans.factory.annotation.Autowired(required = false)
+    public void setNamedSports(NamedSports namedSports) {
+        this.namedSports = namedSports;
     }
 
     /** Chi sceglie la scheda di una palestra nata fuori dal piano ({@link #adopt}); senza, nasce senza scheda. */

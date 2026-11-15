@@ -47,7 +47,8 @@ class DeletedWorkoutTest {
         activityService = mock(ActivityService.class);
         events = mock(ApplicationEventPublisher.class);
         history = new InAppWorkoutHistory(activities, activityService, mock(UserService.class),
-                new WorkoutEnergyEstimate(), events, new ManualEffort(new TrainingLoadCalculator()));
+                new WorkoutEnergyEstimate(), events, new ManualEffort(new TrainingLoadCalculator()),
+                org.mockito.Mockito.mock(NamedSports.class));
     }
 
     @Test

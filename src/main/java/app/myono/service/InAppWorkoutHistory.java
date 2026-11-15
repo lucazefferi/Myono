@@ -37,10 +37,12 @@ public class InAppWorkoutHistory {
     private final WorkoutEnergyEstimate energy;
     private final ApplicationEventPublisher events;
     private final ManualEffort effort;
+    private final NamedSports namedSports;
 
     public InAppWorkoutHistory(ActivityRepository activities, ActivityService activityService,
             UserService users, WorkoutEnergyEstimate energy,
-            ApplicationEventPublisher events, ManualEffort effort) {
+            ApplicationEventPublisher events, ManualEffort effort, NamedSports namedSports) {
+        this.namedSports = namedSports;
         this.effort = effort;
         this.activities = activities;
         this.activityService = activityService;
@@ -125,8 +127,11 @@ public class InAppWorkoutHistory {
     private void recordLive(UUID userId, WorkoutSession session, String externalId, int durationSeconds) {
         Integer meters = session.getDistanceM();
         int moving = session.getMovingS();
+        // «Altro sport» dal vivo si chiama come lo sport scritto: il suo MET è quello del nome, se è stato letto (14/11).
+        java.math.BigDecimal namedMet = session.getSport() == app.myono.model.SportType.OTHER
+                ? namedSports.metOf(userId, session.getPlanName()).orElse(null) : null;
         ManualEffort.Effort cost = effort.of(session.getSport(),
-                meters == null ? null : java.math.BigDecimal.valueOf(meters), moving, profileOf(userId), null);
+                meters == null ? null : java.math.BigDecimal.valueOf(meters), moving, profileOf(userId), namedMet);
         NewActivity workout = new NewActivity(session.getStartedAt(), session.getSport().id(),
                 durationSeconds > 0 ? durationSeconds : moving, moving, meters == null ? null : meters.doubleValue(),
                 // Pace.storable: cinquanta metri in un'ora sono un passo che la colonna non tiene, e l'allenamento non si

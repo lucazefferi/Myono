@@ -86,7 +86,7 @@ class TheMorningCheckTest {
         when(catalog.find(any())).thenReturn(Optional.empty());
         when(catalog.named(any())).thenReturn(Optional.empty());
         AthleteClock clock = mock(AthleteClock.class);
-        morning = new MorningCheck(dashboard, rearrangement, new RecentlyTrained(recent, catalog, clock), checkIns, pains,
+        morning = new MorningCheck(dashboard, rearrangement, new RecentlyTrained(recent, catalog, clock, org.mockito.Mockito.mock(NamedSports.class)), checkIns, pains,
                 mock(GymPain.class), store,
                 coach, calendar, AStaleYesNeverReachesTheModelTest.bundle());
     }

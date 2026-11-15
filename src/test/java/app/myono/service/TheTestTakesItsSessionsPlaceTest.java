@@ -53,7 +53,7 @@ class TheTestTakesItsSessionsPlaceTest {
         when(loads.ofPlans(eq(ATHLETE), anyCollection())).thenReturn(Map.of());
         ScheduledSessions scheduled = new ScheduledSessions(planned, mock(TrainingPlanService.class), loads,
                 mock(ExerciseTrends.class), mock(WorkoutSessionRepository.class),
-                mock(app.myono.repository.TrainingPlanRepository.class));
+                mock(app.myono.repository.TrainingPlanRepository.class), org.mockito.Mockito.mock(NamedSports.class));
         PlannedSession longRun = new PlannedSession(ATHLETE);
         longRun.describe(SportType.RUNNING, SATURDAY, null, new BigDecimal("7"), null, null, "Lungo 7 km facile");
         longRun.classify(SessionKind.LONG_RUN);

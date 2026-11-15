@@ -72,6 +72,14 @@ public record WorkoutCost(UUID activityId, Instant end, double points, Basis bas
     }
 
     /**
+     * Dalla durata e dall'intensità di uno sport «Altro» letta dal suo nome (14/11, {@code NamedSports}): 1 un'ora dura,
+     * la scala di {@link #typicalIntensity}. Il motocross non pesa come una corsa qualunque.
+     */
+    public static WorkoutCost ofDuration(UUID activityId, Instant end, int seconds, double hourIntensity) {
+        return new WorkoutCost(activityId, end, of(seconds, hourIntensity), Basis.DURATION);
+    }
+
+    /**
      * Quello che un allenamento costa con i dati del riepilogo della home: il cardiofrequenzimetro, o la durata. Per chi
      * costruisce il riepilogo senza la lettura dei costi (le prove), e come ultima strada.
      */
@@ -96,7 +104,8 @@ public record WorkoutCost(UUID activityId, Instant end, double points, Basis bas
         return switch (sport) {
             case "hyrox", "crossfit", "ocr" -> 1.0;
             case "trail" -> 0.85;
-            // «Altro» come la corsa (09/11, Luca: «Sport sconosciuto carica come corsa»).
+            // «Altro» come la corsa (09/11, Luca: «Sport sconosciuto carica come corsa»), quando il suo nome non è stato
+            // letto: con la lettura, WorkoutCosts usa l'intensità letta (14/11).
             case "running", "other" -> 0.75;
             case "strength" -> 0.7;
             case "swimming" -> 0.7;

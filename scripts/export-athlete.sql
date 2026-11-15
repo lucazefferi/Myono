@@ -76,6 +76,8 @@ SELECT jsonb_build_object('table', 'week_adaptations', 'row', to_jsonb(t))::text
 UNION ALL
 SELECT jsonb_build_object('table', 'coach_nudges', 'row', to_jsonb(t))::text FROM coach_nudges t JOIN me ON t.user_id = me.id
 UNION ALL
+SELECT jsonb_build_object('table', 'named_sport_loads', 'row', to_jsonb(t))::text FROM named_sport_loads t JOIN me ON t.user_id = me.id
+UNION ALL
 SELECT jsonb_build_object('table', 'agreements', 'row', to_jsonb(t))::text FROM agreements t JOIN me ON t.user_id = me.id
 UNION ALL
 SELECT jsonb_build_object('table', 'diet_plans', 'row', to_jsonb(t))::text FROM diet_plans t JOIN me ON t.user_id = me.id

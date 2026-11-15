@@ -52,7 +52,7 @@ class InAppWorkoutHistoryTest {
 
         history = new InAppWorkoutHistory(activities, activityService, users,
                 new WorkoutEnergyEstimate(), mock(ApplicationEventPublisher.class),
-                new ManualEffort(new TrainingLoadCalculator()));
+                new ManualEffort(new TrainingLoadCalculator()), org.mockito.Mockito.mock(NamedSports.class));
     }
 
     private static AthleteProfile profileWeighing(String weightKg) {

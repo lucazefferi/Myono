@@ -233,3 +233,4 @@ V229__who_wrote_a_card_says_myono.sql -1004777722
 V230__the_old_writer_column_leaves.sql 1740278202
 V231__counted_from_the_database.sql 1958961342
 V232__another_sport_saves_live.sql -294811700
+V233__a_named_sport_is_read_once.sql 1925137712

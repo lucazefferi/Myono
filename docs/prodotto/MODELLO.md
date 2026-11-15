@@ -47,7 +47,14 @@ sedute dure - e una disciplina in un giorno, fra quelle del piano, e dal 07/11 a
 dalla prossima settimana» (`apart`, `nextWeek`); dal 07/11 anche le parole di «No, cambio qualcosa» sotto la proposta, lette
 insieme a quelle del riquadro, una chiamata per «Rifai la proposta» (`docs/DECISIONI.md`, 2026-11-07 (25)); le settimane le dispone Java (`MixedWeeks`, e per maratona,
 mezza e Hyrox `ProgrammeWriter.wished`, con le discipline corsa e palestra e, per l'Hyrox, le stazioni), le parole non si
-tengono, e l'atleta legge solo la riga che ne scrive Java (`docs/DECISIONI.md`, 2026-11-05 (8) e (13)).
+tengono, e l'atleta legge solo la riga che ne scrive Java (`docs/DECISIONI.md`, 2026-11-05 (8) e (13)). **Dal 14/11 anche
+il nome di uno sport «Altro»** (`SportNameReader`, `service:sport-name`, una chiamata per atleta e per nome): al modello va
+solo il nome scritto («Motocross»), con la consegna di giudicare lo sforzo vero di una seduta qualunque di quello sport come
+un preparatore esperto, e risponde con valori di un elenco chiuso - per gambe, busto e core `NONE`, `LIGHT`, `MODERATE` o
+`HEAVY`; se la seduta è dura per il giorno dopo; un'intensità generale fra `LIGHT`, `MODERATE`, `VIGOROUS` e
+`VERY_VIGOROUS`; o «non è uno sport». Un valore fuori elenco o un campo che manca buttano la lettura intera. I numeri li
+scrive Java da quei valori (il MET, il peso sulla «Condizione», le zone del corpo dai distretti), e la lettura la usano tutti
+i conti al posto della regola «come la corsa» (`NamedSports`; `docs/DECISIONI.md`, 2026-11-15 (5)).
 
 **Dal 05/11 il coach scrive anche da solo, ma non con il modello** (`CoachNudges`): la proposta di un dolore o dei DOMS che
 aspetta in «Myono propone», il risultato di un test fatto (con il suo allenamento), la domanda del perché per un test saltato
@@ -696,6 +703,14 @@ modello. `CoachPromptTest.theCoachReadsTheDaysAround`.
   Nessuna chiamata in più: il nome viaggia nelle chiamate che ci sono. Il nome arriva ripulito, al più 40 caratteri fra
   lettere, cifre, spazi e `- ' . & / +` (`PlannedSession.cleanSportName`): niente virgolette né a capo. Il carico che Java le
   dà è quello della corsa (`docs/DECISIONI.md`, 2026-11-08 (8) e 2026-11-09 (2)).
+  **[14/11] Il carico non è più quello della corsa quando il nome è stato letto.** Il coach aveva scritto a Luca «Domani hai
+  motocross: pur essendo un carico leggero per le gambe»: sotto al nome arrivava `loads: legs light`, la regola della corsa
+  per una seduta non dura, e fra la consegna di giudicare lo sport e il numero di Java ha creduto al numero. Ora il nome si
+  legge una volta (`SportNameReader`, sopra) e la riga dice i carichi letti - `loads: legs heavy, upper body moderate, core
+  moderate` - con una consegna diversa: i carichi sotto sono di quello sport, e non va chiamato più leggero di così
+  (`ScheduledSessions.OWN_SPORT_READ`). Finché la lettura non c'è restano la riga della corsa e la consegna di prima
+  (`OWN_SPORT`). Le due consegne sono nell'impronta dei riquadri, e la lettura in quella del blocco: quando arriva, i
+  commenti della Home si riscrivono (`docs/DECISIONI.md`, 2026-11-15 (5)).
 - **Quello che è già in agenda lo dice il contatore stesso.** In chat la riga di ogni disciplina
   contro l'obiettivo della settimana («running: 1.0 of 3.0 sessions») porta i giorni in cui è ancora
   in agenda da oggi a domenica, o dice che non ce n'è più (`CoachPrompt.stillOnThePlan`). Il 24/09 il

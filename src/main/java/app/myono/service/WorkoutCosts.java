@@ -38,7 +38,8 @@ import app.myono.repository.EffortRepository.Recent;
  *   <li><b>il contenuto</b>: in palestra le serie spuntate - il carico e le ripetizioni contro il massimale stimato del test
  *   di forza (Brzycki, {@link StrengthTestLoads#oneRepMax}) per squat, panca e stacco, il ritmo delle serie per gli altri,
  *   e i riposi -; nella corsa il passo contro il passo migliore dei test e delle gare degli ultimi sei mesi;</li>
- *   <li><b>la durata</b>, con l'intensità tipica dello sport.</li>
+ *   <li><b>la durata</b>, con l'intensità tipica dello sport - per uno sport «Altro» col suo nome, quella letta dal nome
+ *   ({@link NamedSports}, 14/11).</li>
  * </ol>
  * Tre letture per atleta (gli allenamenti, le serie, i test), sulla home in cache: niente per riga.
  *
@@ -86,8 +87,11 @@ public class WorkoutCosts {
     private final EffortRepository efforts;
     private final AthleteResultRepository results;
     private final AthleteClock clock;
+    private final NamedSports namedSports;
 
-    public WorkoutCosts(EffortRepository efforts, AthleteResultRepository results, AthleteClock clock) {
+    public WorkoutCosts(EffortRepository efforts, AthleteResultRepository results, AthleteClock clock,
+            NamedSports namedSports) {
+        this.namedSports = namedSports;
         this.efforts = efforts;
         this.results = results;
         this.clock = clock;
@@ -104,6 +108,11 @@ public class WorkoutCosts {
         if (!needsContent) {
             return workouts.stream().map(one -> costOf(one, List.of(), Map.of(), null)).toList();
         }
+        // Uno sport «Altro» senza sforzo detto né battito: l'intensità letta dal suo nome, il titolo (14/11).
+        List<String> names = workouts.stream().filter(one -> one.effort() == null && one.trimp() == null)
+                .filter(one -> "other".equalsIgnoreCase(one.sportType())).map(Recent::title)
+                .filter(java.util.Objects::nonNull).toList();
+        Map<String, SportLoad> named = names.isEmpty() ? Map.of() : namedSports.of(userId, names);
         LocalDate today = clock.today(userId);
         Set<UUID> sessions = workouts.stream().filter(one -> one.effort() == null && one.trimp() == null)
                 .map(Recent::session).filter(java.util.Objects::nonNull).collect(Collectors.toSet());
@@ -114,8 +123,9 @@ public class WorkoutCosts {
         Double referencePace = referencePace(results.timedRunsSince(userId, today.minusDays(REFERENCE_DAYS)));
         List<WorkoutCost> costs = new ArrayList<>();
         for (Recent one : workouts) {
+            SportLoad read = NamedSports.readFor(named, one.title());
             costs.add(costOf(one, one.session() == null ? List.of() : sets.getOrDefault(one.session(), List.of()),
-                    maxes, referencePace));
+                    maxes, referencePace, read == null ? null : read.effort().hourCost()));
         }
         return costs;
     }
@@ -123,6 +133,17 @@ public class WorkoutCosts {
     /** Il costo di un allenamento, dal dato più fidato che ha. */
     static WorkoutCost costOf(Recent one, List<DoneSet> sets, Map<StrengthTestLoads.Lift, BigDecimal> maxes,
             Double referencePace) {
+        return costOf(one, sets, maxes, referencePace, null);
+    }
+
+    /**
+     * Lo stesso, con l'intensità di uno sport «Altro» letta dal suo nome: vale solo come ultima strada, al posto
+     * dell'intensità tipica dello sport, e solo per «Altro».
+     *
+     * @param namedHourCost quanto è dura un'ora di quello sport ({@code SportLoad.Effort#hourCost}), o null
+     */
+    static WorkoutCost costOf(Recent one, List<DoneSet> sets, Map<StrengthTestLoads.Lift, BigDecimal> maxes,
+            Double referencePace, Double namedHourCost) {
         if (one.effort() != null) {
             return WorkoutCost.ofEffort(one.activityId(), one.end(), one.seconds(), one.effort());
         }
@@ -132,7 +153,9 @@ public class WorkoutCosts {
         Optional<Double> content = sets.isEmpty() ? runIntensity(one, referencePace) : gymIntensity(sets, maxes,
                 one.seconds());
         return content.map(intensity -> WorkoutCost.ofContent(one.activityId(), one.end(), one.seconds(), intensity))
-                .orElseGet(() -> WorkoutCost.ofDuration(one.activityId(), one.end(), one.seconds(), one.sportType()));
+                .orElseGet(() -> namedHourCost != null && "other".equalsIgnoreCase(one.sportType())
+                        ? WorkoutCost.ofDuration(one.activityId(), one.end(), one.seconds(), namedHourCost.doubleValue())
+                        : WorkoutCost.ofDuration(one.activityId(), one.end(), one.seconds(), one.sportType()));
     }
 
     /**

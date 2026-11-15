@@ -72,7 +72,10 @@ class ManualActivityTest {
         AthleteClock clock = new AthleteClock(mock(UserAccountRepository.class), "Europe/Rome");
         service = new ManualActivityService(activities, ids, new ManualEffort(new TrainingLoadCalculator()),
                 users, language, messages, events,
-                new DuplicateWorkoutMerge(activities, mock(ActivitySourceRepository.class)), clock, sessions, plans);
+                new DuplicateWorkoutMerge(activities, mock(ActivitySourceRepository.class)), clock, sessions, plans,
+                // Vero, con una tabella vuota: le parole che Java conosce («padel») le legge lui, prima della tabella.
+                new NamedSports(mock(app.myono.repository.NamedSportLoadRepository.class),
+                        mock(org.springframework.context.ApplicationEventPublisher.class)));
     }
 
     private PlannedSessionRepository sessions;

@@ -98,3 +98,5 @@ INSERT INTO lab_consents (user_id, granted_at, text_version) VALUES ('{A}', now(
 INSERT INTO lab_reports (id, user_id, name, taken_on, lab) VALUES ('{ID20}', '{A}', '{MARK} check-up', current_date, '{MARK} laboratorio');
 INSERT INTO lab_values (id, report_id, user_id, analyte, name, value, unit, ref_low, ref_high) VALUES
  (gen_random_uuid(), '{ID20}', '{A}', 'ferritin', '{MARK} ferritina', 28, 'ng/mL', 30, 400);
+INSERT INTO named_sport_loads (user_id, name_key, recognised, lower_load, upper_load, core_load, hard, effort) VALUES ('{A}', '{MARK} motocross', true, 'HEAVY', 'MODERATE', 'MODERATE', true, 'VIGOROUS');
+INSERT INTO named_sport_loads (user_id, name_key, recognised) VALUES ('{B}', 'vela', false);

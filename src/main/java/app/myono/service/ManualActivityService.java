@@ -113,12 +113,14 @@ public class ManualActivityService {
     private final AthleteClock clock;
     private final PlannedSessionRepository sessions;
     private final TrainingPlanRepository plans;
+    private final NamedSports namedSports;
 
     public ManualActivityService(ActivityRepository activities, IdGenerator ids,
             ManualEffort effort, UserService users, AthleteLanguage language,
             org.springframework.context.MessageSource messages,
             ApplicationEventPublisher events, DuplicateWorkoutMerge merge, AthleteClock clock,
-            PlannedSessionRepository sessions, TrainingPlanRepository plans) {
+            PlannedSessionRepository sessions, TrainingPlanRepository plans, NamedSports namedSports) {
+        this.namedSports = namedSports;
         this.activities = activities;
         this.ids = ids;
         this.effort = effort;
@@ -234,9 +236,10 @@ public class ManualActivityService {
         // kilometres, write it down, and watch the readiness ring not move at all. See ManualEffort
         // for how the intensity is derived instead of guessed. Deleting the row takes it all back
         // out again: the ratio is recomputed from the rows that remain, never accumulated.
+        // «Altro»: le parole che Java conosce, poi la lettura del nome (14/11); senza né l'una né l'altra, come la corsa.
         ManualEffort.Effort cost = effort.of(sport, meters, durationSeconds,
                 profileOf(userId), sport == SportType.OTHER
-                        ? WorkoutEnergyEstimate.metForDescription(description) : null);
+                        ? namedSports.metOf(userId, description).orElse(null) : null);
         activity.setCalories(cost.kcal());
         activity.setAvgPaceSecondsPerKm(cost.paceSecondsPerKm());
         if (cost.trainingLoad() != null) {

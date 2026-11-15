@@ -410,6 +410,16 @@ compatibilità nuova è un distretto o una soglia lì, non un elenco di nomi di 
 una scheda - esercizi, note, andamento (`ExerciseTrends`) - lo conta Java: il modello cita, non ricalcola. **Anche che scheda è**
 (02/11): forma, scopo e se è pesante li dice `SessionLoads.ofCards`, con le regole di Luca, e chi li mostra usa le sue chiavi.
 
+**Uno sport «Altro» carica quello che dice la lettura del suo nome, e chi conta chiede a `NamedSports`** (14/11, il motocross
+di Luca letto «leggero per le gambe»: *«è tutto tranne un carico leggero per le gambe, è devastante»*). Il nome si legge una
+volta per atleta (`SportNameReader`, corsia del servizio, vocabolario chiuso di `SportLoad`; V233) e da lì lo usano i
+distretti (`SessionLoads.ofSession(sport, kind, named)`), le zone di un dolore (`PainAdaptation.loadedBy(SportLoad)`, derivate
+dai distretti), il MET (`NamedSports.metOf`, dopo le parole che Java conosce) e la condizione. Un conto nuovo che dipende
+dallo sport e incontra `OTHER` passa il nome a `NamedSports` - il `sportName` di una seduta, il titolo di un allenamento -
+invece di fermarsi a `SportType`: senza lettura resta la regola del 09/11, come la corsa, e la lettura si chiede da sola
+(`OtherSportNamed`). `NamedSports` sta sotto agli strumenti del coach e non conosce il modello. E al modello non arrivano
+mai insieme una consegna («giudicalo tu») e un numero di Java che la contraddice: ha creduto al numero.
+
 **Una scheda di palestra la imposta Java, come un piano** (05/10). La divisione, gli spazi per schema di movimento,
 serie, ripetizioni, recuperi e minuti li decide `GymSkeleton`; gli esercizi adatti a ogni spazio `GymCandidates`, sul
 catalogo in memoria. Una regola nuova di palestra è una costante o una riga di tabella lì, con il perché accanto, e un

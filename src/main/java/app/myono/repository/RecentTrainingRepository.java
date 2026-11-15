@@ -21,8 +21,16 @@ import org.springframework.stereotype.Repository;
 @Repository
 public class RecentTrainingRepository {
 
-    /** Un allenamento registrato: la disciplina come la scrive {@code activities.sport_type}, e il giorno. */
-    public record Done(String sport, LocalDate day) {
+    /**
+     * Un allenamento registrato: la disciplina come la scrive {@code activities.sport_type}, il giorno, e il titolo - che
+     * per «Altro» è il nome dello sport scritto dall'atleta, da cui si legge cosa carica (14/11).
+     */
+    public record Done(String sport, LocalDate day, String title) {
+
+        /** Senza il titolo: la forma di prima del 14/11. */
+        public Done(String sport, LocalDate day) {
+            this(sport, day, null);
+        }
     }
 
     /**
@@ -48,9 +56,9 @@ public class RecentTrainingRepository {
     /** Gli allenamenti dei giorni da {@code from} a {@code to}, compresi. */
     public List<Done> workouts(UUID userId, LocalDate from, LocalDate to, ZoneId zone) {
         return jdbc.query("""
-                SELECT sport_type, CAST(start_time AT TIME ZONE ? AS date) AS day FROM activities
+                SELECT sport_type, CAST(start_time AT TIME ZONE ? AS date) AS day, title FROM activities
                  WHERE user_id = ? AND start_time >= ? AND start_time < ?
-                """, (rs, n) -> new Done(rs.getString(1), rs.getDate(2).toLocalDate()),
+                """, (rs, n) -> new Done(rs.getString(1), rs.getDate(2).toLocalDate(), rs.getString(3)),
                 zone.getId(), userId, midnight(from, zone), midnight(to.plusDays(1), zone));
     }
 
