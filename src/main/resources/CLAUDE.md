@@ -14,6 +14,14 @@ mock.
 galassia e stile Bento»*): le catture a coppie, lo stesso pezzo nei due stili. Quello che regge in uno può non reggere
 nell'altro, e l'atleta sceglie (skill `controllo-ui`).
 
+**La carta dell'allenamento in corso sulla Home e' in grassetto, ed e' una per due** (Luca, 15/11: *«Grassetta un po' il
+tutto perché si deve vedere bene, io stesso prima non lo vedevo»*): la palestra in corso (`running-workout :: one`) e la
+registrazione dal vivo non salvata (`live-draft :: home`) hanno le stesse classi e si leggono uguali - occhiello con lo
+stato e il nome, il tempo grande, «Torna all'allenamento» -, tutti e tre nel secondo peso di Jost, 500. Il grassetto qui e'
+il 500: un 600 o un 700 non ha il suo file (`TwoWeightsPerFontTest`) e il browser lo fingerebbe. Le regole stanno sotto
+`.running-workout`, mai sulle classi nude `.session-counter*`, che sono anche della testata del tracker
+(`TheRunningCardIsBoldTest`, DECISIONI 2026-11-15 (6)).
+
 **La corsa dal vivo e' a schermo intero, con tre colori fissi** (10/10, mock di Luca con gli adattamenti):
 `fullScreen` nel modello toglie dal guscio la barra in alto, il cassetto, gli avvisi, la barra in basso e il pie' di pagina
 (il pie' resta nel markup, `is-bare`); si esce con la X della pagina. **La sua scelta («Scegli la scheda») non lo e' piu' dal

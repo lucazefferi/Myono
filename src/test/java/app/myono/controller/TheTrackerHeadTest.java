@@ -208,7 +208,10 @@ class TheTrackerHeadTest {
     private static final Set<String> SHARED_TODAY = Set.of(
             ".card-top > .status", ".running-workout-stale .session-counter-eyebrow", ".session-counter",
             ".session-counter-eyebrow", ".session-counter-hint", ".session-counter-plan",
-            ".session-counter-time", ".status", ".status .dot");
+            ".session-counter-time", ".status", ".status .dot",
+            // La carta della home in grassetto (Luca, 15/11): sotto .running-workout, che nel tracker non c'e'
+            // (TheRunningCardIsBoldTest chiede alla cascata che la testata resti com'era).
+            ".running-workout .session-counter-eyebrow", ".running-workout .session-counter-time");
 
     private static final Pattern SHARED = Pattern.compile(
             "\\.(status|session-counter[\\w-]*|session-sets[\\w-]*|session-meter|session-live[\\w-]*)(?![\\w-])");
@@ -225,7 +228,7 @@ class TheTrackerHeadTest {
      * (verifica delle prove, V17: la guardia sopra vede i selettori nuovi, non le regole cambiate).
      * Non e' un numero che si muove da solo: chi lo cambia cambia la home, e lo scrive qui.
      */
-    private static final java.util.Map<String, String> SHARED_BODIES = java.util.Map.of(
+    private static final java.util.Map<String, String> SHARED_BODIES = new java.util.HashMap<>(java.util.Map.of(
             ".session-counter", "display: flex; flex-direction: column; gap: 4px; margin-top: 16px; "
                     + "padding: 8px 0 8px 16px; border-left: 3px solid var(--accent)",
             ".session-counter-eyebrow", "display: flex; flex-wrap: wrap; gap: 4px 8px; font-family: var(--cond); "
@@ -239,7 +242,14 @@ class TheTrackerHeadTest {
             ".status", "display: inline-flex; align-items: center; gap: 8px; font-family: var(--cond); "
                     + "font-size: 11.5px; letter-spacing: 1.2px; text-transform: uppercase; color: var(--accent-text)",
             ".status .dot", "width: 7px; height: 7px; border-radius: 50%; background: var(--accent)",
-            ".card-top > .status", "margin-left: auto");
+            ".card-top > .status", "margin-left: auto"));
+
+    static {
+        // La carta della home in grassetto (Luca, 15/11: «Grassetta un po' il tutto perché si deve vedere bene»): le due
+        // regole sotto .running-workout, oltre le dieci coppie che Map.of tiene.
+        SHARED_BODIES.put(".running-workout .session-counter-eyebrow", "font-weight: 500");
+        SHARED_BODIES.put(".running-workout .session-counter-time", "font-weight: 500");
+    }
 
     @Test
     @DisplayName("le regole nude che la home legge hanno il corpo di oggi")

@@ -3216,6 +3216,16 @@ label.session-keep {
   color: var(--ink);
   font-variant-numeric: tabular-nums;
 }
+/* La carta dell'allenamento in corso sulla home, in grassetto (Luca, 15/11, davanti alle catture della palestra in corso
+   e della registrazione dal vivo: «Grassetta un po' il tutto perché si deve vedere bene, io stesso prima non lo
+   vedevo»): l'occhiello, il tempo e «Torna all'allenamento» nel secondo peso di Jost, che e' il grassetto della casa -
+   un 600 o un 700 non ha il suo file, e il browser lo fingerebbe ingrossando il 500. Sotto .running-workout e non sulle
+   classi nude: .session-counter-time e -eyebrow sono anche della testata del tracker (.session-top), che resta com'e'.
+   Un'eccezione al grassetto solo ai titoli, scritta in NothingIsBoldButTitlesTest; la tiene TheRunningCardIsBoldTest. */
+.running-workout .session-counter-eyebrow,
+.running-workout .session-counter-time,
+.running-workout .running-workout-since,
+.running-workout .running-workout-back { font-weight: 500; }
 /* Rimasto aperto e non in corso: resta in pagina perche' c'e' qualcosa da chiudere, ma smette di
    essere la cosa piu' luminosa dello schermo - non e' l'allenamento di adesso. */
 .running-workout-stale {
