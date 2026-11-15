@@ -52,8 +52,8 @@ il nome di uno sport «Altro»** (`SportNameReader`, `service:sport-name`, una c
 solo il nome scritto («Motocross»), con la consegna di giudicare lo sforzo vero di una seduta qualunque di quello sport come
 un preparatore esperto, e risponde con valori di un elenco chiuso - per gambe, busto e core `NONE`, `LIGHT`, `MODERATE` o
 `HEAVY`; se la seduta è dura per il giorno dopo; un'intensità generale fra `LIGHT`, `MODERATE`, `VIGOROUS` e
-`VERY_VIGOROUS`; dal 15/11 se lo sport si misura in distanza, con il GPS (`measuredByDistance`, un sì o un no: il motocross
-sì, il padel no; `NamedSports.measuredByDistance`, per la pagina dal vivo); o «non è uno sport». La forma della risposta è nel prompt con i segnaposto, senza un esempio compilato.
+`VERY_VIGOROUS`; dal 15/11 se lo sport si misura in distanza, con il GPS (`measuredByDistance`, un sì o un no: la mountain bike, lo sci di
+fondo e il kayak sì, il padel no, e nessuno sport a motore - Luca, 15/11: «nessuno gira in moto col telefono»; `NamedSports.measuredByDistance`, per la pagina dal vivo); o «non è uno sport». La forma della risposta è nel prompt con i segnaposto, senza un esempio compilato.
 Di una risposta con un valore fuori elenco o un campo che manca non si tiene niente, e il nome resta scritto come «non
 letto»: non si richiede. Al modello va solo un nome scritto dall'atleta, ripulito come quello di una seduta
 (`NamedSports.cleanName`): quello di una seduta «Altro» o di un allenamento «Altro» scritto a mano o fatto dal vivo, mai il

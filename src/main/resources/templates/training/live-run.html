@@ -20,10 +20,10 @@
   finali. La pagina e' la sola dell'applicazione che puo' chiedere la posizione (PagePermissions, GET /allenamento/corsa), e
   si apre e si chiude con un caricamento intero: un collegamento htmx qui la lascerebbe con le regole della pagina di prima.
 
-  «ALTRO SPORT» (08/11) si misura a tempo: niente GPS, niente km (data-time-only). Dal 15/11 non sempre (Luca: «metti gps
-  anche per motocross così uno sa quanti km ha fatto»): quando la lettura del nome della seduta dice che lo sport si misura
-  in distanza (byDistance, lo decide il server) la pagina e' quella della bici - il GPS, i km, e la velocita' in km/h al
-  posto del passo, che per un motocross non vuol dire niente - e porta data-by-distance, che run.js tiene nella copia: dopo
+  «ALTRO SPORT» (08/11) si misura a tempo: niente GPS, niente km (data-time-only). Dal 15/11 non sempre (Luca: «coach deve
+  capire che sport è e applicare gps se ha senso»): quando la lettura del nome della seduta dice che lo sport si misura
+  in distanza (byDistance, lo decide il server: gli sport a forza umana all'aperto, mai quelli a motore) la pagina e'
+  quella della bici - il GPS, i km, e la velocita' in km/h al posto del passo - e porta data-by-distance, che run.js tiene nella copia: dopo
   START il modo non cambia piu'. I giri ad anello sommano i km come ogni tracciato. Un nome non ancora letto: la pagina
   nasce a tempo con data-measure-url, e run.js lo richiede qualche volta prima di START.
 

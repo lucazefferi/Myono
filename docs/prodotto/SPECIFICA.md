@@ -3080,10 +3080,11 @@ informativo senza vendor lock-in.
 > ferma con la pagina dietro, e i km ripartono da dove la pagina torna). Restano i tetti di prima: la copia vive 48 ore, e
 > oltre dodici ore in movimento il server non salva. **E la seduta di ieri vale se è ancora aperta**: un allenamento
 > iniziato ieri e salvato oggi tiene il suo nome e chiude la sua seduta. **E «Altro sport» dal vivo non è più sempre a
-> tempo**: quando la lettura del nome dice che lo sport si misura in distanza (motocross, enduro, ciclismo…) la pagina usa
+> tempo**: quando la lettura del nome dice che lo sport si misura in distanza (mountain bike, sci di fondo, kayak…; mai uno
+> sport a motore: Luca, lo stesso giorno, «nessuno gira in moto col telefono», e il motocross resta a tempo) la pagina usa
 > il GPS come la corsa e mostra i km e la velocità in km/h, non il passo; l'allenamento salva i km (fino a 108 km/h di
 > media, il tetto di questi sport) e la carta in Home li dice. Gli altri nomi, e «Altro sport» senza un nome, restano a
-> tempo; un nome non ancora letto nasce a tempo e la pagina lo richiede prima di START. I km di «Altro» non entrano nel
+> tempo; un nome non ancora letto nasce a tempo e la pagina lo richiede prima di START. I km di «Altro», e di ogni sport importato che l'app non riconosce, non entrano nel
 > volume della settimana e il suo passo non si calcola, nemmeno per il coach. **Una registrazione oltre i tetti** (dodici
 > ore in movimento, un giorno dall'inizio) lo dice nel riepilogo, prima dell'invio, e offre solo «Elimina»
 > (`docs/DECISIONI.md`, 2026-11-15 (6)).

@@ -40,8 +40,8 @@
     HIKING: { worstAccuracy: 50, fastest: 30, still: 0.3 },
     // «Altro sport» (08/11): a tempo, senza GPS (TIME_ONLY nel server), e c'e' perche' la copia sul telefono lo riconosca.
     // Dal 15/11 col GPS quando lo sport scritto si misura in distanza (byTime, sotto): il filtro di tutti, e lo stesso
-    // salto massimo - 30 m/s sono 108 km/h, sopra a un motocross o a un enduro, ed e' anche il tetto di velocita' media che
-    // il server accetta per questi sport (LiveWorkoutService.FASTEST_NAMED_MPS).
+    // salto massimo - 30 m/s sono 108 km/h, sopra a ogni discesa in bici o sugli sci, ed e' anche il tetto di velocita' media
+    // che il server accetta per questi sport (LiveWorkoutService.FASTEST_NAMED_MPS).
     OTHER: { worstAccuracy: 50, fastest: 30, still: 0.3 }
   };
 
@@ -53,8 +53,8 @@
 
   /**
    * Se questa registrazione si misura a tempo, senza GPS. «Altro sport» lo e', tranne quando il nome scritto e' di uno
-   * sport che si misura in distanza (Luca, 15/11: «metti gps anche per motocross così uno sa quanti km ha fatto [...]
-   * anche per enduro, ciclismo ecc»): lo dice il server sulla pagina, dalla lettura del nome (data-by-distance), e la
+   * sport che si misura in distanza (Luca, 15/11: «coach deve capire che sport è e applicare gps se ha senso» - la
+   * mountain bike, lo sci di fondo, il kayak; non gli sport a motore, «nessuno gira in moto col telefono»): lo dice il server sulla pagina, dalla lettura del nome (data-by-distance), e la
    * registrazione lo tiene da START nella copia (byDistance). Si chiede alla registrazione e non alla pagina: dopo START
    * il modo non cambia piu', anche se la lettura del nome arriva a meta' e la pagina riaperta avrebbe il GPS - i km
    * partirebbero da meta' allenamento.
