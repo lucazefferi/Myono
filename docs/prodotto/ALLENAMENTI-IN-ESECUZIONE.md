@@ -183,10 +183,12 @@ Deciso da Luca il 10/10, dopo lo scan del lotto 1, alle domande (`docs/DECISIONI
   vibrazione sua, ha il tic di ogni bottone). Nel browser dell'iPhone un tic solo, e solo dentro a un tocco - PAUSA e
   RIPRENDI; il bersaglio arriva senza un tocco e li' non vibra -, mai verificato su un telefono; nell'app su iPhone e su
   Android vibra (con l'app nuova). Una corsa ripresa dopo una ricarica con il bersaglio gia' passato non lo rifesteggia.
-- **«Corsa in corso · Torna alla corsa»** sulla home, nella carta di oggi sotto l'anello, quando sul telefono c'e' una
-  corsa non salvata: «Corsa in corso», «in pausa» (anche una corsa «in corso» che il telefono non tocca da piu' di un
-  minuto) o «da salvare» (STOP premuto); Trail o Bici al posto di Corsa; i km e il tempo, fermi; «ieri» o il giorno, se e'
-  partita prima di oggi, nell'occhiello («Corsa in pausa · ieri»: in fondo alle cifre a 360 punti finiva nei puntini). Una
+- **La registrazione non salvata sulla home** («Corsa in corso», il tempo, «Torna all'allenamento»), nella carta di oggi
+  sotto l'anello, quando sul telefono c'e' una corsa non salvata: «Corsa in corso», «in pausa» (anche una corsa «in corso»
+  che il telefono non tocca da piu' di un minuto) o «da salvare» (STOP premuto); Trail o Bici al posto di Corsa; «ieri» o
+  il giorno, se e' partita prima di oggi, nell'occhiello. *Fino al 15/11 era «Corsa in corso · Torna alla corsa», con i km
+  e il tempo fermi in una riga sotto l'occhiello («Corsa in pausa · ieri» sopra, «5,20 km · 27:00» sotto); com'e' adesso e'
+  scritto qui sotto.* Una
   corsa fermata sotto il minuto non c'e': non ha niente da salvare (la scelta la mostra, per «Elimina»). Il tocco riapre la
   corsa, che torna alla home.
   **Dal 15/11 si legge come la carta della palestra in corso** (Luca, con un «Motocross» aperto: «non appare in home come

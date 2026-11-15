@@ -6060,7 +6060,10 @@ window.myonoDito = (function () {
   }
 
   // Tutti i contatori in pagina, non uno: ce n'e' uno in cima al tracker e uno nel promemoria della
-  // home, e sono la stessa cifra vista da due schermate diverse.
+  // home, e sono la stessa cifra vista da due schermate diverse. E, sulla home, la carta della
+  // registrazione dal vivo non salvata (fragments/live-draft.html, 15/11): run.js le mette
+  // data-session-running e data-session-started finche' e' in corso e glieli toglie quando si ferma,
+  // e la sua cifra ferma la scrive lui, nella forma di durata (counterLabel: le confronta una prova).
   function aggiorna() {
     document.querySelectorAll('.session-counter[data-session-running]').forEach(function (scatola) {
       var quadrante = scatola.querySelector('[data-session-clock]');

@@ -49978,6 +49978,19 @@ grande che scorre, «Torna all'allenamento». Il riquadro della registrazione da
 - La riga «Allenamento non salvato» di «Scegli la scheda» resta com'è disegnata; dice il nome scritto al posto di «Altro
   sport» e porta la seduta.
 
+**Dopo la revisione indipendente (15/11, secondo commit).** Cinque correzioni. (1) **La Home poteva ridisegnarsi senza
+fine**: una copia con l'ultima volta vista nel futuro (l'orologio del telefono corretto all'indietro) dava «adesso meno
+l'ultima volta» negativo, quindi sempre «in corso», e con un futuro oltre i 25 giorni il ritardo del ricontrollo superava
+quello che un timer del browser tiene (2^31-1 ms), che lo tratta come zero. Ora è in corso solo una copia vista da zero a
+un minuto fa (`unsavedRun`), e il ricontrollo aspetta al più quel minuto e mezzo secondo (`homeCard.recheckIn`). La pagina
+dal vivo, riaprendola, la riprende ancora come prima (`resume` non è cambiato). (2) Il limite del nome nella copia
+(`OWN_NAME_MAX`) ripeteva `TextLimits.OTHER_SPORT_NAME` senza niente che li tenesse insieme:
+`TheRunStartsFromTheHomeTest.theNameOfTheCopyHasTheServersLimit`. (3) La cifra ferma (`counterLabel` di `run.js`) e quella
+che scorre (`durata` di `app.js`) restano due funzioni, perché sono due file e `app.js` conta ogni contatore della pagina;
+una prova in node prende `durata` dal sorgente e confronta i risultati. (4) `kmLabel` era una seconda `decimals`: ne resta
+una, con la lingua come argomento. (5) Il commento del contatore di `app.js` conta anche la carta dal vivo, e
+`ALLENAMENTI-IN-ESECUZIONE.md` segna come storia «Corsa in corso · Torna alla corsa».
+
 **Provato.** `mobile/tests/run.test.mjs`, nove casi visti rossi prima del codice: la copia tiene nome e seduta e la corsa
 ripresa li ha ancora; dodici forme rotte scartate; niente nel corpo del salvataggio (vista rossa mettendo `ownName` in
 `SAVE_KEYS`); i tre stati con il nome, e un nome con `$&` che resta testo; l'orologio fermo e in corso; i km e «ieri»;
