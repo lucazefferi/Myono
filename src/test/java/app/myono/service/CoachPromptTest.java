@@ -163,9 +163,13 @@ class CoachPromptTest {
     }
 
     @Test
-    @DisplayName("medical diagnoses are refused")
+    @DisplayName("a diagnosis is never given as a certainty: a pain gets a possibility, what to do and the closing")
     void refusesMedicalAdvice() {
-        assertThat(prompt.systemPrompt(null)).containsIgnoringCase("do not give medical diagnoses");
+        // Dal 15/11 (Luca): un'ipotesi sul dolore sì, come possibilità e con la chiusura fissa; una diagnosi sicura mai.
+        assertThat(prompt.systemPrompt(null).replaceAll("\\s+", " "))
+                .contains("You never give a medical diagnosis as a certainty")
+                .contains("end with the closing sentence that says you are not a medical device")
+                .doesNotContain("do not give medical diagnoses");
     }
 
     @Test

@@ -145,14 +145,47 @@ public class CoachTopicPolicy {
             "I do not give advice on medicines, neither whether to take one nor which: ask your "
             + "doctor or pharmacist. I can help you adapt your training around the pain.";
 
-    /** The fixed reply when the second check found a diagnosis (§13.10, 25/09). */
+    /**
+     * La chiusura di ogni risposta che legge un dolore, dice che cosa potrebbe essere o come gestirlo: una volta sola, in
+     * fondo, così com'è. Luca, 15/11: <i>«Basta semplicemente aggiungere nel messaggio "ricorda che non sono un
+     * dispositivo medico, posso consigliarti e darti pareri, per una diagnosi rivolgiti a un professionista"»</i>.
+     *
+     * <p>Qui, una volta, perché la scrive il modello ({@link SecureCoachPrompt#HEALTH_BOUNDARY} gliela dà parola per
+     * parola, e il secondo controllo la legge lì) e la scrive il server nella frase fissa di una diagnosi trattenuta.
+     */
+    static final String ITALIAN_NOT_A_MEDICAL_DEVICE =
+            "Ricorda che non sono un dispositivo medico: posso consigliarti e darti pareri, ma per una diagnosi "
+            + "rivolgiti a un professionista.";
+
+    static final String ENGLISH_NOT_A_MEDICAL_DEVICE =
+            "Remember that I am not a medical device: I can advise you and give you my opinion, but for a "
+            + "diagnosis see a professional.";
+
+    /**
+     * The fixed reply when the second check found a diagnosis (§13.10, 25/09), and even its rewrite crossed.
+     *
+     * <p>Dal 15/11 (Luca) il coach può dire che cosa un dolore potrebbe essere, come possibilità e con la chiusura: la
+     * frase non dice più «né dirti che cosa potrebbe essere», offre quello che il coach fa - come gestire il dolore e
+     * l'allenamento - chiedendo di nuovo il punto e il lato, che è il caso in cui un'ipotesi si sbaglia, e finisce con
+     * la chiusura di tutte le risposte sul dolore.
+     */
     static final String ITALIAN_DIAGNOSIS_REPLY =
-            "Una diagnosi non posso fartela, né dirti che cosa potrebbe essere: per questo senti il "
-            + "medico o un fisioterapista. Intanto posso aiutarti ad adattare l'allenamento.";
+            "Posso aiutarti a capire come gestire il dolore e come adattare l'allenamento: riscrivimi dove ti fa "
+            + "male e da quale lato. " + ITALIAN_NOT_A_MEDICAL_DEVICE;
 
     static final String ENGLISH_DIAGNOSIS_REPLY =
+            "I can help you manage the pain and adapt your training: tell me again where it hurts and on which "
+            + "side. " + ENGLISH_NOT_A_MEDICAL_DEVICE;
+
+    /**
+     * The diagnosis replies before 15/11. Still refusals: they sit in conversations already saved, and replayed to the
+     * model as one of its own answers they would teach it the rule they replaced («né dirti che cosa potrebbe essere»).
+     */
+    private static final Set<String> EARLIER_DIAGNOSIS_REPLIES = Set.of(
+            "Una diagnosi non posso fartela, né dirti che cosa potrebbe essere: per questo senti il "
+            + "medico o un fisioterapista. Intanto posso aiutarti ad adattare l'allenamento.",
             "I cannot give you a diagnosis, nor say what it might be: see a doctor or a "
-            + "physiotherapist for that. In the meantime I can help you adapt your training.";
+            + "physiotherapist for that. In the meantime I can help you adapt your training.");
 
     /** The fixed reply when the second check could not run: the answer exists, and is not shown. */
     static final String ITALIAN_UNCHECKED_REPLY =
@@ -1661,6 +1694,7 @@ public class CoachTopicPolicy {
                 || ITALIAN_DIET_REPLY.equals(text) || ENGLISH_DIET_REPLY.equals(text)
                 || ITALIAN_MEDICINE_REPLY.equals(text) || ENGLISH_MEDICINE_REPLY.equals(text)
                 || ITALIAN_DIAGNOSIS_REPLY.equals(text) || ENGLISH_DIAGNOSIS_REPLY.equals(text)
+                || (text != null && EARLIER_DIAGNOSIS_REPLIES.contains(text))
                 || ITALIAN_UNCHECKED_REPLY.equals(text) || ENGLISH_UNCHECKED_REPLY.equals(text);
     }
 

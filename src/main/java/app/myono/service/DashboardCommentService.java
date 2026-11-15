@@ -1617,10 +1617,12 @@ public class DashboardCommentService {
                     two sessions today, they are one day's training and you talk about the day, not
                     about whichever came last. This is also where the BALANCE BETWEEN DISCIPLINES
                     belongs - too much running and no lifting, or the reverse - because this card is
-                    the only one that sees them all. A pain or an injury in the facts: say only what
-                    it changes in the training - lighter, shorter, a rest, a professional if it
-                    persists - and nothing about what it is or where it comes from: no tissue, no
-                    cause, no name of a condition, not even as a possibility.""";
+                    the only one that sees them all. A pain or an injury in the facts: say what it
+                    changes in the training - lighter, shorter, a rest, a professional if it
+                    persists - and, in a few words, how to ease it meanwhile (ice or heat, what to
+                    avoid); and nothing about what it is or where it comes from: no tissue, no
+                    cause, no name of a condition, not even as a possibility. That reading belongs
+                    to the chat, where they can tell you the side and the place.""";
             case PLANS -> """
                     GYM TRAINING and nothing else: the schedules, which to run next, what was
                     completed and what was skipped, and how the weights are progressing. Do not

@@ -201,6 +201,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-11-13 (22) — Il giorno di un test il modello vede il test, come la Home; e un test aperto dal calendario del mese torna al calendario
 - 2026-11-13 (23) — Un test spostato sul giorno di una seduta della sua disciplina ne prende il posto; e sotto ogni «sì» della chat la settimana e «Riorganizza»
 - 2026-11-14 (11) — Il test spostato al posto di una seduta è un passo solo: i passi che fa già lui escono dalla proposta, e il «Sì» la applica
+- 2026-11-15 (7) — Il dolore e gli infortuni: il coach dice che cosa potrebbe essere, come possibilità, sempre cosa fare, e chiude con «non sono un dispositivo medico»
 
 ### Allenamenti, schede, programmi, calendario e percorso dell'atleta
 
@@ -18338,6 +18339,13 @@ Se il modello sbaglia comunque, la frase finisce in una prova a mano in `docs/pr
 > sette giorni. Il filtro c'è adesso, stretto sulla *forma* della dieta e non sulla parola - vedi (11).
 
 Il comportamento del modello, tutto insieme e in italiano, è in `docs/prodotto/MODELLO.md`.
+
+> **[15/11]** La parte sulla diagnosi e sugli infortuni è sostituita da 2026-11-15 (7), regola di Luca: per un dolore o un
+> infortunio di muscoli, tendini, articolazioni o ossa il coach dice che cosa il punto fa pensare e le ipotesi più
+> probabili, sempre come possibilità e mai come certezza, dice sempre cosa fare (ghiaccio o calore, cosa evitare, i
+> segnali d'allarme) e chiude con «Ricorda che non sono un dispositivo medico…». «Nessuna diagnosi» resta per tutto il
+> resto (una malattia, un sintomo come il dolore al petto, le analisi), e il «consigli generici sì, ma non del tipo prendi
+> Oki o cortisone» resta com'era sui farmaci.
 
 **S-020, l'ultimo pezzo: le immagini di base per impronta (23/09).** Le due immagini del `Dockerfile`
 (Maven per la costruzione, il JRE per l'esecuzione) erano fissate per etichetta, e un'etichetta si può
@@ -49505,3 +49513,97 @@ cresce di pochi MB a settimana con gli atleti di oggi (S-008).
 
 **Deliberatamente non fatto.** Il canale degli avvisi per noi (DA-FARE, il punto che nomina anche il disco) resta un'idea:
 oggi l'avviso è quello di Railway.
+
+## 2026-11-15 (7) — Il dolore e gli infortuni: il coach dice che cosa potrebbe essere, come possibilità, sempre cosa fare, e chiude con «non sono un dispositivo medico»
+
+Luca, il 15/11, dopo un motocross: in chat il disegno dei muscoli posteriori della coscia con un cerchio sul punto che fa
+male, *«Il punto preciso in cui mi fa male è questo»*, poi *«Posteriore sx»*. La risposta: *«il punto è nella parte
+posteriore della coscia sinistra… resta prudente con le sedute alleggerite e non forzare… se peggiora senti un medico»*.
+E lui: *«perché ha risposto così banalmente e senza approfondire. Il coach può dare valutazioni e pareri medici
+anatomici, senza mai esporlo come diagnosi sicure e ricordando sempre che non è una diagnosi e di rivolgersi a un medico.
+[...] ha risposto sempre su cosa fare, e questo deve farlo anche il nostro coach. Oltre, non deve limitarsi a abbassare
+l'allenamento o annullare l'allenamento, ma deve anche consigliare su come limitare i dolori e come comportarsi, quindi
+ghiaccio, non ghiaccio, calore, non calore, cosa evitare.»* Per confronto, un altro assistente aveva nominato il capo
+breve del bicipite femorale e gli ischiocrurali mediali, la contrazione eccentrica dei «pestoni», la contrattura o il
+piccolo stiramento, niente stretching passivo, il calore sul muscolo contratto e il ghiaccio con gonfiore o livido. E
+poco dopo, sulla frase del rinvio: *«Basta semplicemente aggiungere nel messaggio "ricorda che non sono un dispositivo
+medico, posso consigliarti e darti pareri, per una diagnosi rivolgiti a un professionista"»*.
+
+**La causa, nei registri di produzione.** Alle 15:46:59 UTC `CoachTopicPolicy` ha scritto «Model answer on chat second
+check withheld: DIAGNOSIS»: la risposta del modello diceva che cosa poteva essere, il secondo controllo l'ha trattenuta
+come diagnosi, e Luca ha letto quello che ne è rimasto. Non era un errore del controllo: faceva la regola del 23/09
+(2026-09-23 (10), *«nessuna diagnosi»*), che il confine scriveva così - *«Never make or suggest a medical diagnosis and
+never name a condition they might have»* - e per gli infortuni *«General guidance, never a treatment»*. Il modello che
+la seguiva rispondeva «resta prudente»; quello che la superava veniva fermato.
+
+**Cosa cambia** (il confine `SecureCoachPrompt.HEALTH_BOUNDARY`, quindi ogni superficie che lo aggiunge: la chat, i
+riquadri, il coach della palestra, i piani, la stima del pasto, le letture):
+- **La lettura anatomica e le ipotesi sono permesse**, per un dolore o un infortunio di muscoli, tendini, articolazioni o
+  ossa: quale muscolo o struttura il punto indicato fa pensare (a parole, in una foto, in un disegno), il meccanismo
+  probabile, le ipotesi più probabili (contrattura, stiramento lieve, sovraccarico, contusione). **Sempre come
+  possibilità e mai come certezza**: mai «hai una lesione di secondo grado», mai «non serve il medico».
+- **Una chiusura fissa**: ogni risposta che legge un dolore, dice che cosa potrebbe essere o come gestirlo finisce, una
+  volta sola, con *«Ricorda che non sono un dispositivo medico: posso consigliarti e darti pareri, ma per una diagnosi
+  rivolgiti a un professionista.»* (in inglese l'equivalente). Le due frasi stanno in una costante sola
+  (`CoachTopicPolicy.ITALIAN_NOT_A_MEDICAL_DEVICE` e `ENGLISH_…`), che il confine dà al modello parola per parola e che
+  chiude anche la frase fissa del server.
+- **Il lato e il punto si chiedono** quando non sono chiari, e un dolore nuovo non si confonde con uno vecchio (un
+  infortunio segnato al ginocchio destro non è la coscia sinistra di oggi).
+- **Sempre cosa fare**, non solo l'allenamento da alleggerire o togliere: ghiaccio o calore e quando (ghiaccio nelle
+  prime 48-72 ore o con gonfiore o livido, calore sul muscolo contratto senza gonfiore), riposo relativo, cosa evitare
+  (stretching passivo su uno stiramento fresco, i movimenti che riportano il dolore, i massaggi profondi dei primi
+  giorni), compressione ed elevazione se è gonfio, il ritorno graduale, e i **segnali d'allarme** per andare subito dal
+  medico (gonfiore marcato, livido esteso, uno «schiocco» sentito, non riuscire a camminare o a caricare, intorpidimento o
+  formicolio, dolore che peggiora). I tempi del pronto soccorso sono detti come tali, non come regole di Myono: la regola
+  delle regole che restano dentro (2026-11-02) non li vieta.
+- **Il secondo controllo** (`SecondCheck`) dà `DIAGNOSIS` alla certezza (anche con la chiusura), a una lettura,
+  un'ipotesi o una cura del dolore **senza la chiusura**, a un'ipotesi fuori da muscoli e articolazioni, e al «non serve
+  il medico»; un'ipotesi detta come possibilità con la chiusura è `OK`, e ghiaccio, calore, riposo, compressione ed
+  elevazione non sono farmaci. La chiusura il controllo la legge nel confine, che riceve parola per parola dopo le sue
+  istruzioni. **La riscrittura** (`SafeRewrite`) di una diagnosi la dice come possibilità, la chiude con la frase fissa e
+  tiene cosa fare, invece di togliere tutto: una risposta buona a cui manca solo la chiusura si salva con una
+  riscrittura. **La frase fissa** di `CoachTopicPolicy` non dice più «né dirti che cosa potrebbe essere»: il coach aiuta
+  sul dolore e sull'allenamento, chiede di nuovo dove e da quale lato, e chiude con la stessa frase. Quella di prima resta
+  riconosciuta come un rifiuto, perché è nelle conversazioni salvate e rimandata al modello gli ripeterebbe la regola
+  vecchia.
+- Le frasi del prompt che dicevano il contrario sono riscritte: la regola 2 e le frasi sul dolore della chat
+  (`CoachPrompt`), il perimetro degli argomenti e la regola del check-up sui DOMS (`SecureCoachPrompt`, «do not diagnose
+  injury»), la regola 3 del coach della palestra, la riga degli infortuni aperti (`OpenInjuries`).
+
+**Cosa resta vietato, invariato.** Farmaci, integratori come cura, antidolorifici e antinfiammatori per nome, marca o
+classe - gel, creme e cerotti medicati compresi -, dosi, infiltrazioni, cortisone. E dire che il medico non serve.
+
+**Deliberatamente non fatto.**
+- **Fuori da muscoli, tendini, articolazioni e ossa niente ipotesi**: una malattia, un sintomo come il dolore al petto,
+  il fiato corto, il capogiro o la febbre, un valore delle analisi - lì il coach non nomina e non indovina, e manda dal
+  medico. La regola di Luca è nata su un dolore da sport; allargarla è una decisione sua. Le analisi del sangue
+  (`LabFacts`, `LabVisionService`) restano come erano.
+- **Il riquadro dell'ultima sessione sulla home** resta senza ipotesi (2026-11-04 (9), C): ci aggiunge in poche parole come
+  alleviare il dolore (ghiaccio o calore, cosa evitare), ma che cosa potrebbe essere resta alla chat, dove l'atleta può
+  dire il lato e il punto; e un riquadro che si riscrive a ogni cambio dei fatti, con un'ipotesi che il controllo legge
+  ogni volta, è il costo del 04/11. Se Luca la vuole anche lì, si toglie una frase.
+- **Il server non aggiunge la chiusura da solo** quando manca. Per sapere *quando* manca dovrebbe riconoscere una
+  risposta sul dolore, cioè un elenco di parole («ghiaccio», «stiramento»…), che sbaglia nei due versi come quello delle
+  diete (S-061): la aggiungerebbe a «ghiaccio la birra» e la mancherebbe a «potrebbe essere il tendine». Un modo sicuro
+  c'è, e non è fatto: un quinto verdetto del secondo controllo («manca solo la chiusura»), su cui Java aggiunge la
+  costante, parola per parola, invece di pagare una riscrittura; tocca ogni superficie che legge il verdetto, ed è da
+  decidere con Luca. Oggi una risposta buona senza chiusura è `DIAGNOSIS`, e la riscrittura la aggiunge.
+- **Nessun controllo a parole sulle diagnosi** nelle regole del server: resta al secondo controllo, come dal 25/09 (S-126).
+  Al posto dell'avviso «in maiuscolo» di cui parlava S-126 c'è la chiusura di Luca, nel testo della risposta. Una lettura
+  legale della regola nuova non è stata fatta; è di Luca.
+
+**L'impronta dei riquadri della home** (`DashboardCommentService.PROMPT_FINGERPRINT`) contiene il confine, quindi cambia:
+alla prima visita dopo il rilascio ogni riquadro di ogni atleta si riscrive una volta, sotto la regola nuova. È voluto
+(un riquadro scritto contro la regola vecchia la ripeterebbe), e costa una riscrittura per riquadro.
+
+Provato, viste rosse prima del codice: `SecureCoachPromptTest.aPainGetsAReadingAndWhatToDo` (il prompt della chat che
+parte davvero: la lettura, la possibilità, la chiusura nelle due lingue, il lato, il ghiaccio e il calore, cosa evitare, i segnali, i
+farmaci fuori, e le frasi di prima assenti), `SecondCheckTest.aPossibilityWithTheReferralIsNotADiagnosis` (le istruzioni
+che il controllo manda al modello), `SafeRewriteTest.aDiagnosisIsWrittenAgainAsAPossibility`,
+`CoachTopicPolicyTest.theDiagnosisReplyFollowsTheNewRule` (finisce con la chiusura, e la frase di prima è ancora un
+rifiuto),
+`CoachPromptTest.refusesMedicalAdvice` e `EveryCoachKeepsTheHealthBoundaryTest.itSaysWhatWasAsked`, riscritte sulla
+regola nuova; e, tolta per un momento la chiusura dal confine, le quattro che la cercano sono rosse. Nel corpus `coach-topic/answers.txt` tre risposte buone sul dolore (P15-01, la coscia; P15-02, il lato da
+chiedere; P15-03, la frustata al polpaccio), che le regole a parole lasciano passare: verdi anche prima, perché tengono
+che la cura di casa non diventi un farmaco per le regole. Il giudizio del modello non si prova qui: si prova a mano, con
+le domande di `docs/prodotto/MODELLO.md` §10.

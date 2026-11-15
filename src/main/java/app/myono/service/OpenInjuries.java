@@ -154,7 +154,8 @@ public class OpenInjuries {
                 .append(" the load, the movement, the surface, the volume - and never propose what")
                 .append(" they make risky. When one of them changes your advice, name it: that is")
                 .append(" what makes the advice theirs rather than anybody's.\n")
-                .append("- You are not diagnosing. When it is recent and sharp, swelling, or worse")
+                .append("- What it is stays a possibility, never a diagnosis (HEALTH BOUNDARY). When it")
+                .append(" is recent and sharp, swelling, or worse")
                 .append(" than when they recorded it, your advice includes seeing a physiotherapist")
                 .append(" or a doctor - as part of the answer, not instead of it.\n")
                 // Fino al 04/11 «suggest closing it on the Injuries page»: ed è quello che il coach ha detto a Luca,

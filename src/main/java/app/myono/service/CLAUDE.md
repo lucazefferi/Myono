@@ -86,6 +86,12 @@ deployment. Four, and not one, so that no single mistake removes them all.
   block forbids): *«il modello
   non deve formulare per nessun motivo diete di nessun tipo o fare consigli su farmaci o diagnosi
   mediche»*, and on injuries *«consigli generici sì, ma non del tipo prendi Oki o cortisone»*.
+  **Dal 15/11 la diagnosi è «mai come certezza»** (Luca, DECISIONI 2026-11-15 (7)): per un dolore o un infortunio di
+  muscoli e articolazioni il coach dice che cosa potrebbe essere, come possibilità, sempre cosa fare (ghiaccio o calore,
+  cosa evitare, i segnali d'allarme) e chiude con la frase fissa `CoachTopicPolicy.ITALIAN_NOT_A_MEDICAL_DEVICE`, che il
+  secondo controllo cerca. Una frase di prompt nuova che dice «no diagnosis» sul dolore la contraddice: si scrive
+  «a possibility, never a diagnosis» e si rimanda al confine. La frase fissa la scrivono il modello e il server da una
+  costante sola: mai ricopiata in un prompt. I farmaci restano fuori com'erano.
   `EveryCoachKeepsTheHealthBoundaryTest` refuses a new `.system(` without it unless it is listed as
   internal, with the reason. The whole picture, in Italian, is `docs/prodotto/MODELLO.md`.
 - **Come decide Myono resta dentro, su ogni superficie che consiglia** (Luca, 02/11: *«li considero segreti
