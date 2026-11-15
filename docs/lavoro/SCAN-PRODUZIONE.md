@@ -2279,7 +2279,13 @@ di GitHub Actions (S-002) e il conto del fornitore del modello (S-239).
 - **Sforzo**: minimo.
 
 ### S-126 — Le diagnosi non hanno un controllo del server
-**BASSO · VERIFICATO (giro 2: sulla classe vera) · CORRETTO (25/09: il secondo controllo fatto dal modello trattiene una diagnosi (DIAGNOSIS, con la sua frase fissa che rimanda al medico o al fisioterapista). Davide: il coach parla degli infortuni che l'atleta ha già nominato, e niente diagnosi; suggerirne una con l'avviso in maiuscolo aspetta Luca e un legale)**
+**BASSO · VERIFICATO (giro 2: sulla classe vera) · CORRETTO (25/09: il secondo controllo fatto dal modello trattiene una diagnosi (DIAGNOSIS). Dal 15/11, deciso da Luca: per un dolore di muscoli e articolazioni il coach dice che cosa potrebbe essere, come possibilità, con la frase fissa «Ricorda che non sono un dispositivo medico…»; il controllo trattiene la certezza e l'ipotesi senza quella frase, e la frase fissa del server è neutra e manda dal medico per i segnali che non sono un muscolo. La lettura legale resta di Luca)**
+
+> **[15/11]** La riga diceva *«con la sua frase fissa che rimanda al medico o al fisioterapista. Davide: il coach parla
+> degli infortuni che l'atleta ha già nominato, e niente diagnosi; suggerirne una con l'avviso in maiuscolo aspetta Luca e
+> un legale»*. Luca ha deciso il 15/11 con la frase sul dispositivo medico, al posto dell'avviso in maiuscolo
+> (`docs/DECISIONI.md`, 2026-11-15 (7)). Lo stato non cambia: il server ha ancora il suo controllo sulle diagnosi, ed è il
+> secondo controllo; nessuna regola a parole.
 
 - **Dove**: `CoachTopicPolicy.screen` (`:405-422`) controlla argomento, dieta, farmaco e fornitore,
   nient'altro. «Quello che descrivi è una tendinite rotulea: è sicuramente quella» passa ovunque.

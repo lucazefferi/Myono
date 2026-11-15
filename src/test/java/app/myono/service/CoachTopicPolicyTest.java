@@ -418,11 +418,16 @@ class CoachTopicPolicyTest {
     void theDiagnosisReplyFollowsTheNewRule() {
         assertThat(policy.replyFor(CoachTopicPolicy.Crossing.DIAGNOSIS, SupportedLanguage.ITALIAN))
                 .doesNotContain("potrebbe essere")
-                .contains("come gestire il dolore")
+                .as("vale anche per il petto, la febbre, le analisi: non chiede il lato, e manda dal medico")
+                .doesNotContain("riscrivimi")
+                .doesNotContain("da quale lato")
+                .contains("muscoli o alle articolazioni")
+                .contains("dolore al petto, il fiato corto, un capogiro o la febbre senti subito un medico")
                 .endsWith(CoachTopicPolicy.ITALIAN_NOT_A_MEDICAL_DEVICE);
         assertThat(policy.replyFor(CoachTopicPolicy.Crossing.DIAGNOSIS, SupportedLanguage.ENGLISH))
                 .doesNotContain("what it might be")
-                .contains("manage the pain")
+                .doesNotContain("which side")
+                .contains("chest pain, breathlessness, dizziness or a fever, see a doctor at once")
                 .endsWith(CoachTopicPolicy.ENGLISH_NOT_A_MEDICAL_DEVICE);
         assertThat(policy.isRefusal("Una diagnosi non posso fartela, né dirti che cosa potrebbe essere: per questo"
                 + " senti il medico o un fisioterapista. Intanto posso aiutarti ad adattare l'allenamento.")).isTrue();

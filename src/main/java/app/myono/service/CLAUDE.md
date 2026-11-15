@@ -88,10 +88,15 @@ deployment. Four, and not one, so that no single mistake removes them all.
   mediche»*, and on injuries *«consigli generici sì, ma non del tipo prendi Oki o cortisone»*.
   **Dal 15/11 la diagnosi è «mai come certezza»** (Luca, DECISIONI 2026-11-15 (7)): per un dolore o un infortunio di
   muscoli e articolazioni il coach dice che cosa potrebbe essere, come possibilità, sempre cosa fare (ghiaccio o calore,
-  cosa evitare, i segnali d'allarme) e chiude con la frase fissa `CoachTopicPolicy.ITALIAN_NOT_A_MEDICAL_DEVICE`, che il
-  secondo controllo cerca. Una frase di prompt nuova che dice «no diagnosis» sul dolore la contraddice: si scrive
-  «a possibility, never a diagnosis» e si rimanda al confine. La frase fissa la scrivono il modello e il server da una
-  costante sola: mai ricopiata in un prompt. I farmaci restano fuori com'erano.
+  cosa evitare, i segnali d'allarme) e, prima della domanda finale, la frase fissa
+  `CoachTopicPolicy.ITALIAN_NOT_A_MEDICAL_DEVICE`, che il secondo controllo cerca. **I divieti stanno in
+  `HEALTH_BOUNDARY`, gli obblighi in `SecureCoachPrompt.WHEN_IT_HURTS`**, e solo dove si parla all'atleta (la chat,
+  `OneShotCoach`): una superficie che trascrive, riassume o scrive JSON non li riceve, o un'ipotesi del coach finisce in
+  una nota come un fatto (revisione del 15/11). Una superficie nuova che parla all'atleta li aggiunge prima di
+  `HOW_MYONO_DECIDES` (`EveryCoachKeepsTheHealthBoundaryTest`). Una frase di prompt nuova che dice «no diagnosis» sul
+  dolore la contraddice: si scrive «a possibility, never a diagnosis» e si rimanda a `WHEN_IT_HURTS`. La frase fissa la
+  scrivono il modello e il server da una costante sola: mai ricopiata in un prompt. I farmaci restano fuori com'erano, e
+  anche le creme sul dolore.
   `EveryCoachKeepsTheHealthBoundaryTest` refuses a new `.system(` without it unless it is listed as
   internal, with the reason. The whole picture, in Italian, is `docs/prodotto/MODELLO.md`.
 - **Come decide Myono resta dentro, su ogni superficie che consiglia** (Luca, 02/11: *«li considero segreti

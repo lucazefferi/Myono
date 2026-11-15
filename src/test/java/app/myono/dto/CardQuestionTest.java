@@ -46,6 +46,20 @@ class CardQuestionTest {
                 .isEqualTo("Come stanno i tuoi polpacci dopo l'allenamento di ieri?");
     }
 
+    /**
+     * La chiusura sul dolore (15/11, «Ricorda che non sono un dispositivo medico…») viene prima della domanda finale:
+     * scritta in fondo, la domanda non era più l'ultima frase e la risposta sotto il riquadro arrivava senza.
+     */
+    @Test
+    @DisplayName("with the closing on a pain before it, the question is still the last sentence")
+    void theClosingSentenceComesBeforeTheQuestion() {
+        BoxAdvice card = advice("<p>Fa pensare agli ischiocrurali: ghiaccio se si gonfia.</p><p>"
+                + app.myono.service.CoachTopicPolicy.ITALIAN_NOT_A_MEDICAL_DEVICE
+                + "</p><p>Come va oggi la coscia sinistra?</p>");
+
+        assertThat(card.closingQuestion()).isEqualTo("Come va oggi la coscia sinistra?");
+    }
+
     /** A card that does not ask anything hands over nothing, and the answer travels as before. */
     @Test
     @DisplayName("a card that ends on a full stop asks nothing")

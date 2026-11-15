@@ -2352,6 +2352,27 @@ FROM ai_calls WHERE created_at > now() - interval '7 days' AND feature LIKE 'che
 GROUP BY feature ORDER BY 2 DESC;
 ```
 
+**After the deploy of the pain rule (15/11, DECISIONI 2026-11-15 (7)): what to watch.** The coach now reads a pain - the
+muscle it suggests, what it might be - and must put the fixed sentence «Ricorda che non sono un dispositivo medico…»
+in the answer. A reading without it is `DIAGNOSIS`: one rewrite (about 15,000 tokens) and one more check (about 3,000),
+up to twice each, in the `check:` lane, which has no per-athlete cap. Adapting training or giving ice and heat without
+naming a structure stays `OK`. Two things to read in the first days:
+- **How many `DIAGNOSIS` there are**, and on which surface: `Model answer on <surface> second check withheld: DIAGNOSIS`
+  in the log, and the rewrites they cost:
+
+```sql
+SELECT feature, date_trunc('day', created_at) AS day, count(*)
+FROM ai_calls WHERE created_at > now() - interval '7 days' AND feature LIKE 'check:% rewrite'
+GROUP BY feature, day ORDER BY day, 3 DESC;
+```
+
+- **The threshold for a fifth verdict.** If the rewrites for a missing closing alone are more than a handful a day - an
+  athlete with an open injury whose home boxes are rewritten all day is the likely shape -, the cheaper answer is a fifth
+  verdict of the second check («only the closing is missing») on which Java appends the sentence instead of paying a
+  rewrite. Not built: it is Luca's decision, with these numbers in hand.
+- **Once, at the deploy**: the home boxes' fingerprint holds the new blocks, so every box of every athlete is written
+  again at the first visit (one call per box), as after every prompt change (§9ter).
+
 ### Nightly batch schedules
 
 The nightly jobs, all overridable by property or environment variable, all in `Europe/Rome` except

@@ -245,6 +245,41 @@ class EveryCoachKeepsTheHealthBoundaryTest {
                 .contains("weighs their training, their recovery,");
     }
 
+    /**
+     * Gli obblighi sul dolore (15/11, revisione indipendente): leggere il punto, dire sempre cosa fare, chiedere il lato,
+     * chiudere con «Ricorda che non sono un dispositivo medico…». Nel confine arrivavano anche a chi trascrive, riassume
+     * o scrive JSON, e il riassunto della chat avrebbe salvato «probabile stiramento… Ricorda che non sono…» come un
+     * fatto. Stanno in {@link SecureCoachPrompt#WHEN_IT_HURTS}, solo dove si parla all'atleta: la chat e
+     * {@code OneShotCoach} (i riquadri, il commento della palestra, i messaggi della giornata); e il secondo controllo,
+     * che li legge come metro. La riscrittura li aggiunge in {@code withinTheBoundary}, fuori dal metodo della chiamata, e
+     * non a quella di un pasto: lo prova {@code SafeRewriteTest} sul prompt che parte davvero.
+     */
+    private static final java.util.Set<String> TALKS_TO_THE_ATHLETE =
+            java.util.Set.of("OneShotCoach.java", "SecondCheck.java");
+
+    private static final java.util.regex.Pattern WHEN_IT_HURTS =
+            java.util.regex.Pattern.compile("SecureCoachPrompt\\.WHEN_IT_HURTS");
+
+    @Test
+    @DisplayName("gli obblighi sul dolore arrivano solo a chi parla all'atleta, non a chi trascrive o riassume")
+    void theObligationsReachOnlyWhoTalksToTheAthlete() throws IOException {
+        assertThat(new SecureCoachPrompt().rules()).contains(SecureCoachPrompt.WHEN_IT_HURTS);
+
+        java.util.Set<String> carrying = new java.util.TreeSet<>();
+        try (Stream<Path> files = Files.walk(Path.of("src/main/java"))) {
+            files.filter(path -> path.toString().endsWith(".java"))
+                    .forEach(path -> calls(path).forEach((call, method) -> {
+                        if (WHEN_IT_HURTS.matcher(method).find()) {
+                            carrying.add(path.getFileName().toString());
+                        }
+                    }));
+        }
+        assertThat(carrying)
+                .as("WHEN_IT_HURTS va nei prompt che parlano all'atleta, non in quelli che trascrivono o riassumono:"
+                        + " una superficie nuova che parla all'atleta si aggiunge a TALKS_TO_THE_ATHLETE")
+                .isEqualTo(TALKS_TO_THE_ATHLETE);
+    }
+
     /** Every call to the model, "File.java:line", with the text of the method it stands in. */
     private static Map<String, String> calls(Path file) {
         List<String> lines = List.of(read(file).split("\n", -1));
@@ -284,8 +319,11 @@ class EveryCoachKeepsTheHealthBoundaryTest {
                 // La diagnosi dal 15/11 (Luca): un'ipotesi sul dolore come possibilità, con la chiusura fissa; mai una
                 // certezza.
                 .satisfies(text -> assertThat(text.replaceAll("\\s+", " "))
-                        .contains("never as a certainty"))
-                .contains(CoachTopicPolicy.ITALIAN_NOT_A_MEDICAL_DEVICE)
+                        .contains("never as a certainty")
+                        // Dopo la revisione (15/11): il confine va anche a chi riassume e unisce le note.
+                        .contains("a possibility the coach raised is not a fact"))
+                .as("gli obblighi sul dolore, la chiusura compresa, stanno in WHEN_IT_HURTS e non qui")
+                .doesNotContain(CoachTopicPolicy.ITALIAN_NOT_A_MEDICAL_DEVICE)
                 .contains("coach around");
     }
 

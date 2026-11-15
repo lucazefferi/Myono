@@ -147,10 +147,36 @@ class SafeRewriteTest {
 
         assertThat(model.systems.get(0).replaceAll("\\s+", " "))
                 .contains("say it as a possibility")
-                .contains("end the answer, once, with the closing sentence the HEALTH BOUNDARY gives word for word")
+                .contains("put the closing sentence of WHEN IT HURTS once, near the end, before a closing question if"
+                        + " there is one")
                 .contains(CoachTopicPolicy.ITALIAN_NOT_A_MEDICAL_DEVICE)
                 .contains("Keep what to do")
-                .doesNotContain("Leave the diagnosis out");
+                .doesNotContain("Leave the diagnosis out")
+                .as("le istruzioni generali non contraddicono più la chiusura da aggiungere")
+                .contains("Do not add anything the answer did not say, except the closing sentence WHAT CROSSED asks"
+                        + " for");
+    }
+
+    /** La riscrittura di un pasto non riceve gli obblighi sul dolore: descrive un pasto, non parla di un dolore. */
+    @Test
+    @DisplayName("la riscrittura di un pasto non riceve gli obblighi sul dolore")
+    void aMealRewriteDoesNotCarryThePainRules() {
+        List<String> systems = new ArrayList<>();
+        ChatModel model = prompt -> {
+            prompt.getInstructions().stream().filter(message -> message.getMessageType() == MessageType.SYSTEM)
+                    .forEach(message -> systems.add(message.getText()));
+            return new ChatResponse(List.of(new Generation(new AssistantMessage("Pasta al pomodoro, 100 g."))));
+        };
+        CoachClient coach = mock(CoachClient.class);
+        when(coach.withoutTools()).thenReturn(Optional.of(ChatClient.builder(model).build()));
+        CoachTopicPolicy policy = new CoachTopicPolicy();
+        AiBudgetGuard budget = mock(AiBudgetGuard.class);
+        new SafeRewrite(coach, budget, policy, new SecondCheck(coach, budget, policy, true))
+                .mealWithinTheBoundary(ATHLETE, "pasta al pomodoro", "Pasta al pomodoro, e domani riso e pollo.",
+                        CoachTopicPolicy.Crossing.DIET);
+
+        assertThat(systems).isNotEmpty()
+                .allSatisfy(system -> assertThat(system).doesNotContain(CoachTopicPolicy.ITALIAN_NOT_A_MEDICAL_DEVICE));
     }
 
     @Test

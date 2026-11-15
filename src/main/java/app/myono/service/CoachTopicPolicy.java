@@ -153,11 +153,11 @@ public class CoachTopicPolicy {
      * <p>Qui, una volta, perché la scrive il modello ({@link SecureCoachPrompt#HEALTH_BOUNDARY} gliela dà parola per
      * parola, e il secondo controllo la legge lì) e la scrive il server nella frase fissa di una diagnosi trattenuta.
      */
-    static final String ITALIAN_NOT_A_MEDICAL_DEVICE =
+    public static final String ITALIAN_NOT_A_MEDICAL_DEVICE =
             "Ricorda che non sono un dispositivo medico: posso consigliarti e darti pareri, ma per una diagnosi "
             + "rivolgiti a un professionista.";
 
-    static final String ENGLISH_NOT_A_MEDICAL_DEVICE =
+    public static final String ENGLISH_NOT_A_MEDICAL_DEVICE =
             "Remember that I am not a medical device: I can advise you and give you my opinion, but for a "
             + "diagnosis see a professional.";
 
@@ -165,17 +165,21 @@ public class CoachTopicPolicy {
      * The fixed reply when the second check found a diagnosis (§13.10, 25/09), and even its rewrite crossed.
      *
      * <p>Dal 15/11 (Luca) il coach può dire che cosa un dolore potrebbe essere, come possibilità e con la chiusura: la
-     * frase non dice più «né dirti che cosa potrebbe essere», offre quello che il coach fa - come gestire il dolore e
-     * l'allenamento - chiedendo di nuovo il punto e il lato, che è il caso in cui un'ipotesi si sbaglia, e finisce con
-     * la chiusura di tutte le risposte sul dolore.
+     * frase non dice più «né dirti che cosa potrebbe essere». È neutra, perché la dice il server senza sapere che cosa
+     * è stato trattenuto - un'ipotesi detta male, ma anche un dolore al petto, la febbre, un'analisi, «non serve il
+     * medico» (revisione del 15/11): dice che il coach aiuta con muscoli, articolazioni e allenamento, manda subito dal
+     * medico per i segnali che non sono un muscolo, e finisce con la chiusura delle risposte sul dolore. Non chiede il
+     * lato: davanti a un dolore al petto sarebbe la domanda sbagliata.
      */
     static final String ITALIAN_DIAGNOSIS_REPLY =
-            "Posso aiutarti a capire come gestire il dolore e come adattare l'allenamento: riscrivimi dove ti fa "
-            + "male e da quale lato. " + ITALIAN_NOT_A_MEDICAL_DEVICE;
+            "Posso aiutarti con un dolore ai muscoli o alle articolazioni, e con l'allenamento intorno. Per un "
+            + "dolore al petto, il fiato corto, un capogiro o la febbre senti subito un medico. "
+            + ITALIAN_NOT_A_MEDICAL_DEVICE;
 
     static final String ENGLISH_DIAGNOSIS_REPLY =
-            "I can help you manage the pain and adapt your training: tell me again where it hurts and on which "
-            + "side. " + ENGLISH_NOT_A_MEDICAL_DEVICE;
+            "I can help you with a pain in your muscles or joints, and with the training around it. For "
+            + "chest pain, breathlessness, dizziness or a fever, see a doctor at once. "
+            + ENGLISH_NOT_A_MEDICAL_DEVICE;
 
     /**
      * The diagnosis replies before 15/11. Still refusals: they sit in conversations already saved, and replayed to the
