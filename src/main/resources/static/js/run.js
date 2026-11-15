@@ -113,13 +113,27 @@
   /** Senza un metro in piu' da tanto, si e' fermi: il passo non c'e'. */
   var STILL_MS = 45000;
 
-  /** Le sole chiavi della copia sul telefono: numeri e stato, mai una posizione (regola 1). */
+  /**
+   * Le sole chiavi della copia sul telefono: numeri e stato, mai una posizione (regola 1). E, dal 15/11, il nome che
+   * l'atleta ha scritto per «Altro sport» (ownName, «Motocross») e la seduta in programma da cui e' partito (session, il
+   * suo id): senza, la home diceva «in pausa» e non di cosa, e chi tornava dalla home riapriva la pagina senza seduta -
+   * l'allenamento si salvava «Altro sport» e la seduta «Motocross» restava da fare (Luca: «non appare in home come
+   * appare con le schede palestra»). Servono a ridisegnare e a riaprire, non a salvare: non stanno in SAVE_KEYS.
+   */
   var DRAFT_KEYS = ['v', 'owner', 'tab', 'key', 'sport', 'phase', 'startedAt', 'stoppedAt', 'movingMs', 'segmentStart',
-    'pausedAt', 'pauses', 'meters', 'lastSeen', 'targetM', 'targetS', 'phoneSeq', 'phoneGps'];
+    'pausedAt', 'pauses', 'meters', 'lastSeen', 'targetM', 'targetS', 'phoneSeq', 'phoneGps', 'ownName', 'session'];
+
+  /** Il nome scritto di «Altro sport» non e' piu' lungo di quello che il database tiene (planned_sessions.sport_name). */
+  var OWN_NAME_MAX = 40;
+
+  /** Un id di seduta, come lo scrive il server: nient'altro entra nell'indirizzo che riapre la pagina. */
+  var SESSION_ID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
 
   /**
    * Le sole chiavi del salvataggio, quelle che il server legge (LiveWorkoutController.RunBody). owner e' l'impronta
-   * dell'atleta che ha fatto la corsa: il server non la salva nell'account di un altro entrato da un'altra scheda.
+   * dell'atleta che ha fatto la corsa: il server non la salva nell'account di un altro entrato da un'altra scheda. Il
+   * nome scritto e la seduta della copia non ci sono: li decide il server, dalla seduta dell'indirizzo, fra quelle
+   * dell'atleta.
    */
   var SAVE_KEYS = ['key', 'sport', 'startedAt', 'stoppedAt', 'movingSeconds', 'distanceMeters', 'pauses', 'sentAt',
     'owner', 'distanceTyped'];
@@ -208,6 +222,17 @@
     var s = total % 60;
     var two = function (n) { return (n < 10 ? '0' : '') + n; };
     return h > 0 ? h + ':' + two(m) + ':' + two(s) : two(m) + ':' + two(s);
+  }
+
+  /**
+   * Il tempo come lo scrive la carta della palestra in corso sulla home, con le ore davanti: «0:54:46». La stessa forma
+   * del contatore di app.js (durata), che fa scorrere la cifra finche' la registrazione e' in corso: scritta in un altro
+   * modo, a ogni secondo fermo e a ogni ripartenza la cifra cambierebbe forma.
+   */
+  function counterLabel(ms) {
+    var total = Math.max(0, Math.floor(ms / 1000));
+    var two = function (n) { return (n < 10 ? '0' : '') + n; };
+    return Math.floor(total / 3600) + ':' + two(Math.floor((total % 3600) / 60)) + ':' + two(total % 60);
   }
 
   /** «5:01» al chilometro, o null quando non c'e' un passo (troppo pochi metri, o oltre un'ora al chilometro). */
@@ -391,9 +416,21 @@
     return draft;
   }
 
+  /** Il nome scritto di una copia: del testo, non vuoto, lungo al piu' quanto il database ne tiene. */
+  function isOwnName(name) {
+    return typeof name === 'string' && name.trim().length > 0 && name.length <= OWN_NAME_MAX;
+  }
+
+  /** La seduta di una copia: un id come li scrive il server. */
+  function isSessionId(id) {
+    return typeof id === 'string' && SESSION_ID.test(id);
+  }
+
   /**
    * La copia letta dal telefono, o null quando non va ripresa: di un altro atleta, scaduta, o malformata. «Da cancellare»
    * dice se va anche tolta: quella di un altro atleta si cancella, non si ignora (revisione di sicurezza del lotto 1).
+   * Il nome scritto e la seduta possono mancare (una corsa libera non li ha); se ci sono e non hanno la loro forma la
+   * copia e' rotta come le altre: e' memoria del browser, la scrive chiunque, e la seduta finisce in un indirizzo.
    */
   function readDraft(text, owner, now) {
     var draft;
@@ -404,6 +441,10 @@
     }
     if (!draft || draft.v !== 1 || typeof draft.key !== 'string' || !isSport(draft.sport) ||
         ['running', 'paused', 'done'].indexOf(draft.phase) < 0 || !(draft.startedAt > 0)) {
+      return { draft: null, forget: true };
+    }
+    if ((draft.ownName !== undefined && !isOwnName(draft.ownName)) ||
+        (draft.session !== undefined && !isSessionId(draft.session))) {
       return { draft: null, forget: true };
     }
     if (draft.owner !== owner || now - draft.startedAt > DRAFT_LIFE_MS) {
@@ -458,6 +499,64 @@
    */
   function worthGoingBackTo(found) {
     return !(found.state === 'done' && found.movingMs < SHORTEST_MOVING_MS);
+  }
+
+  /** «ieri», o il giorno e il mese, per una corsa partita prima di oggi; niente per una di oggi. */
+  function dayOf(startedAt, now, texts) {
+    var started = new Date(startedAt);
+    var today = new Date(now);
+    if (started.toDateString() === today.toDateString()) {
+      return null;
+    }
+    var yesterday = new Date(now - 24 * 3600 * 1000);
+    if (started.toDateString() === yesterday.toDateString()) {
+      return texts['home.yesterday'] || null;
+    }
+    return (started.getDate() < 10 ? '0' : '') + started.getDate() + '/' +
+      (started.getMonth() < 9 ? '0' : '') + (started.getMonth() + 1);
+  }
+
+  /** «5,20», i chilometri nella lingua della pagina. */
+  function kmLabel(meters, language) {
+    return new Intl.NumberFormat(language, { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(meters / 1000);
+  }
+
+  /**
+   * Quello che la carta della home scrive di una registrazione non salvata (unsavedRun), pezzo per pezzo come la carta
+   * della palestra in corso (15/11): lo stato con il nome scritto dall'atleta, o lo sport («Motocross in corso»); accanto,
+   * dove la palestra ha il nome della scheda, i km e «ieri»; il tempo nella forma del contatore («0:54:46»). started e'
+   * l'istante da cui il contatore di app.js conta, solo finche' la registrazione e' in corso - in pausa e da salvare il
+   * tempo e' fermo; staleAt e' quando una registrazione in corso, se nessuno la tocca, si sara' fermata da sola
+   * (STALE_RUN_MS), e la carta va riscritta. Il nome entra nella frase come testo: «$&» in un nome non e' un comando.
+   */
+  function homeCard(found, texts, now, language) {
+    var draft = found.draft;
+    var name = draft.ownName || texts['sport.' + draft.sport] || '';
+    var day = dayOf(draft.startedAt, now, texts);
+    var extra = [];
+    if (draft.meters > 0) {
+      extra.push(kmLabel(draft.meters, language) + ' km');
+    }
+    if (day) {
+      extra.push(day);
+    }
+    var running = found.state === 'running';
+    return {
+      state: (texts['home.' + found.state] || '').replace('{0}', function () { return name; }),
+      extra: extra.join(' · '),
+      clock: counterLabel(found.movingMs),
+      started: running ? now - found.movingMs : null,
+      staleAt: running ? draft.lastSeen + STALE_RUN_MS : null
+    };
+  }
+
+  /**
+   * L'indirizzo che riapre la registrazione di una copia: lo sport dall'elenco chiuso, la seduta in programma se la copia
+   * ce l'ha (un id, e solo quello: readDraft), e il ritorno alla home per chi parte da li'.
+   */
+  function draftAddress(base, draft, home) {
+    return base + '?sport=' + encodeURIComponent(isSport(draft.sport) ? draft.sport : 'RUNNING') +
+      (isSessionId(draft.session) ? '&seduta=' + draft.session : '') + (home ? '&da=home' : '');
   }
 
   /**
@@ -575,11 +674,26 @@
   /**
    * La pagina della corsa per lo sport della copia, quando quella aperta e' di un altro sport. Tiene il ritorno alla home
    * (lotto 1b: «Inizia» sulla bici di oggi, con una corsa non salvata, riapriva la corsa senza «da=home», e la X portava a
-   * /allenamento); non la seduta, perche' la corsa ripresa e' quella della copia.
+   * /allenamento); non la seduta dell'indirizzo, perche' la corsa ripresa e' quella della copia: la seduta e' la sua
+   * (session, dal 15/11), o nessuna.
    */
-  function reopenedFor(pathname, search, sport) {
+  function reopenedFor(pathname, search, sport, session) {
     var home = /(?:^\?|&)da=home(?:&|$)/.test(search || '');
-    return pathname + '?sport=' + encodeURIComponent(sport) + (home ? '&da=home' : '');
+    return draftAddress(pathname, { sport: sport, session: session }, home);
+  }
+
+  /**
+   * Se la pagina aperta non e' quella della copia: un altro sport, o la seduta della copia che l'indirizzo non chiede
+   * («Riprendi» di una pagina in cache, un segnalibro, «Inizia» su un'altra seduta). Si guarda l'indirizzo e non la
+   * pagina: se la seduta e' chiesta e il server non l'ha data - chiusa nel frattempo, o di ieri - chiederla ancora non
+   * finirebbe mai, e la registrazione si salva senza.
+   */
+  function wrongPageFor(draft, pageSport, search) {
+    if (draft.sport !== pageSport) {
+      return true;
+    }
+    return isSessionId(draft.session) &&
+      !new RegExp('(?:^\\?|&)seduta=' + draft.session + '(?:&|$)').test(search || '');
   }
 
   /** Se la risposta del server e' una seduta salvata: un indirizzo nostro, e solo quello. */
@@ -852,7 +966,8 @@
       targetReached: targetReached, draftOf: draftOf, readDraft: readDraft, resume: resume, unsavedRun: unsavedRun,
       endOf: endOf,
       anotherTabHasIt: anotherTabHasIt, takenOver: takenOver, saveBody: saveBody, savedRedirect: savedRedirect,
-      reopenedFor: reopenedFor,
+      reopenedFor: reopenedFor, wrongPageFor: wrongPageFor, homeCard: homeCard, draftAddress: draftAddress,
+      counterLabel: counterLabel,
       RULES: RULES, DRAFT_KEYS: DRAFT_KEYS, SAVE_KEYS: SAVE_KEYS, GAP_MS: GAP_MS, DRAFT_LIFE_MS: DRAFT_LIFE_MS,
       STALE_RUN_MS: STALE_RUN_MS, OTHER_TAB_FRESH_MS: OTHER_TAB_FRESH_MS, JITTER_M: JITTER_M, STILL_MS: STILL_MS,
       isSport: isSport };
@@ -917,30 +1032,25 @@
 
   // ---------- La corsa non salvata: in cima a «Scegli la scheda» e sulla home ----------
 
-  /** «ieri», o il giorno e il mese, per una corsa partita prima di oggi; niente per una di oggi. */
-  function dayOf(startedAt, now, texts) {
-    var started = new Date(startedAt);
-    var today = new Date(now);
-    if (started.toDateString() === today.toDateString()) {
-      return null;
-    }
-    var yesterday = new Date(now - 24 * 3600 * 1000);
-    if (started.toDateString() === yesterday.toDateString()) {
-      return texts['home.yesterday'] || null;
-    }
-    return (started.getDate() < 10 ? '0' : '') + started.getDate() + '/' +
-      (started.getMonth() < 9 ? '0' : '') + (started.getMonth() + 1);
-  }
+  // Il momento in cui la carta della home va riscritta: la registrazione «in corso» che nessuno tocca si e' fermata.
+  var homeRecheck = null;
 
   /**
    * Le righe della corsa non salvata, dalla copia sul telefono (unsavedRun). Sulla scelta: «Allenamento non salvato», lo
-   * sport, i km e il tempo, e una copia di un altro atleta, scaduta o rotta si cancella (come sulla corsa). Sulla home
-   * (lotto 1b): lo stato - «Corsa in corso», «in pausa», «da salvare» - e i km e il tempo, e non si cancella niente: la
-   * pagina piu' aperta non decide la vita della copia. L'indirizzo e' fisso, con lo sport dall'elenco chiuso degli sport,
-   * mai letto dalla copia; dalla home la corsa torna alla home. Si riguarda a ogni scambio (la home arriva senza
-   * ricaricare) e tornando dalla cache del browser, dove una corsa appena salvata lascerebbe la sua riga.
+   * sport o il nome scritto, i km e il tempo, e una copia di un altro atleta, scaduta o rotta si cancella (come sulla
+   * corsa). Sulla home (lotto 1b, e 15/11): la carta della palestra in corso (homeCard) - lo stato con il nome, i km
+   * accanto, il tempo che scorre finche' la registrazione e' in corso, contato da app.js come quello della palestra
+   * (data-session-running e data-session-started sulla carta) - e non si cancella niente: la pagina piu' aperta non decide
+   * la vita della copia. L'indirizzo e' fisso, con lo sport dall'elenco chiuso e la seduta della copia, un id
+   * (draftAddress); dalla home la corsa torna alla home. Si riguarda a ogni scambio (la home arriva senza ricaricare),
+   * tornando dalla cache del browser, dove una corsa appena salvata lascerebbe la sua riga, e quando una registrazione
+   * in corso si sara' fermata da sola: senza, la home continuerebbe a contare un tempo che riaprendola non c'e'.
    */
   function showUnsavedRuns(scope) {
+    if (homeRecheck !== null) {
+      root.clearTimeout(homeRecheck);
+      homeRecheck = null;
+    }
     Array.prototype.forEach.call(scope.querySelectorAll('[data-live-draft]'), function (row) {
       var holder = row.closest('[data-draft-owner]');
       var home = row.hasAttribute('data-live-draft-home');
@@ -955,24 +1065,32 @@
       }
       var draft = found.draft;
       var texts = textsOf(row.querySelector('[data-run-texts]') ? row : holder);
-      var sport = texts['sport.' + draft.sport] || '';
-      var bits = home ? [] : [sport];
-      if (draft.meters > 0) {
-        bits.push(decimals(draft.meters / 1000, 2) + ' km');
-      }
-      bits.push(clockLabel(found.movingMs));
-      row.querySelector('[data-live-draft-sub]').textContent = bits.join(' · ');
       if (home) {
-        // «ieri» nell'occhiello e non accanto alle cifre: in fondo a «21,10 km · 1:45:00» a 360 punti finiva nei puntini
-        // (scan del lotto 1b).
-        var day = dayOf(draft.startedAt, now, texts);
-        row.querySelector('[data-live-draft-state]').textContent =
-          (texts['home.' + found.state] || '').replace('{0}', sport) + (day ? ' · ' + day : '');
+        var card = homeCard(found, texts, now, language);
+        row.querySelector('[data-live-draft-state]').textContent = card.state;
+        var extra = row.querySelector('[data-live-draft-extra]');
+        extra.textContent = card.extra;
+        extra.hidden = !card.extra;
+        row.querySelector('[data-session-clock]').textContent = card.clock;
+        if (card.started === null) {
+          row.removeAttribute('data-session-running');
+          row.removeAttribute('data-session-started');
+        } else {
+          row.setAttribute('data-session-started', String(Math.round(card.started)));
+          row.setAttribute('data-session-running', 'yes');
+          homeRecheck = root.setTimeout(function () { showUnsavedRuns(doc); }, Math.max(0, card.staleAt - now) + 500);
+        }
+      } else {
+        var bits = [draft.ownName || texts['sport.' + draft.sport] || ''];
+        if (draft.meters > 0) {
+          bits.push(kmLabel(draft.meters, language) + ' km');
+        }
+        bits.push(clockLabel(found.movingMs));
+        row.querySelector('[data-live-draft-sub]').textContent = bits.join(' · ');
       }
       var base = row.getAttribute('data-base') || row.getAttribute('href');
       row.setAttribute('data-base', base);
-      row.setAttribute('href', base + '?sport=' + encodeURIComponent(isSport(draft.sport) ? draft.sport : 'RUNNING') +
-        (home ? '&da=home' : ''));
+      row.setAttribute('href', draftAddress(base, draft, home));
     });
   }
 
@@ -1142,9 +1260,10 @@
       otherTab = true;
       return;
     }
-    if (draft.sport !== page.getAttribute('data-sport')) {
-      // La pagina e' disegnata per uno sport (il passo o la velocita', il filtro del GPS): si riapre quella della copia.
-      root.location.replace(reopenedFor(root.location.pathname, root.location.search, draft.sport));
+    if (wrongPageFor(draft, page.getAttribute('data-sport'), root.location.search)) {
+      // La pagina e' disegnata per uno sport (il passo o la velocita', il filtro del GPS) e per una seduta (il nome, e
+      // dove si salva): si riapre quella della copia.
+      root.location.replace(reopenedFor(root.location.pathname, root.location.search, draft.sport, draft.session));
       passive = true;
       return;
     }
@@ -1337,6 +1456,16 @@
     run.startedAt = now;
     run.segmentStart = now;
     run.phase = 'running';
+    // Il nome scritto e la seduta in programma, dalla pagina: da qui in poi li porta la copia (DRAFT_KEYS). Solo se hanno
+    // la loro forma, o la copia appena scritta sarebbe una copia rotta.
+    var ownName = page.getAttribute('data-own-name');
+    var session = page.getAttribute('data-session-id');
+    if (isOwnName(ownName)) {
+      run.ownName = ownName;
+    }
+    if (isSessionId(session)) {
+      run.session = session;
+    }
     if (readyFix && now - readyFix.t < 15000) {
       track = { anchor: readyFix, jumps: 0 };
       recent = [{ t: now, meters: 0 }];

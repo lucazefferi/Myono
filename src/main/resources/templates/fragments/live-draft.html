@@ -1,32 +1,47 @@
 <!DOCTYPE html>
 <!--/*
-  La corsa non salvata sulla home (lotto 1b dei moduli in esecuzione, Luca 10/10): «Corsa in corso · Torna alla corsa».
+  La registrazione dal vivo non salvata sulla home (lotto 1b dei moduli in esecuzione, Luca 10/10): «Corsa in corso»,
+  il tempo, «Torna all'allenamento».
 
   La copia della corsa sta sul telefono e il server non la vede: la riga nasce nascosta e la mostra run.js quando sul
   telefono c'e' una corsa di questo atleta (l'impronta, data-draft-owner, dentro al contenuto della pagina e non nella
   testata: uno scambio senza ricarica cambia il contenuto, la testata no). Tre stati, quello che la corsa avra'
   riaprendola: in corso, in pausa (anche una corsa «in corso» che il telefono non tocca da piu' di un minuto), da salvare
-  (STOP premuto, il riepilogo aperto). Il tempo e' fermo: sulla home non misura nessuno.
+  (STOP premuto, il riepilogo aperto).
 
-  La forma e' quella dell'allenamento aperto (running-workout), subito sotto, con l'accento della tavolozza: il verde
-  fisso vale solo per la corsa a schermo intero. Un collegamento normale: la corsa si apre intera, con il permesso della
-  posizione. Ogni parola che run.js scrive sta qui sotto, e la scrive con textContent.
+  SI LEGGE COME LA CARTA DELLA PALESTRA IN CORSO (running-workout :: one), che le sta sopra. Luca, 15/11, con un
+  «Motocross» aperto: «non appare in home come appare con le schede palestra» - diceva «in pausa · 54:46 · Torna alla
+  corsa», senza dire di cosa, con i km e il tempo in una riga piu' piccola e ferma. Adesso, pezzo per pezzo come la':
+  nell'occhiello lo stato con il nome scritto dall'atleta («Motocross in corso») o lo sport, e accanto, piu' quieti - dove
+  la palestra ha il nome della scheda - i km e «ieri»; la cifra e' il tempo, nella forma di quello della palestra
+  («0:54:46»); il comando vale per ogni sport. Finche' la registrazione e' in corso il tempo scorre: run.js mette
+  data-session-running e data-session-started sulla carta e lo conta il contatore di app.js, lo stesso della palestra. In
+  pausa e da salvare e' fermo. Una registrazione lasciata «in corso» si ferma da sola dopo un minuto senza la sua pagina
+  (STALE_RUN_MS): a quel punto run.js riscrive la carta, «in pausa», con il tempo che avra' riaprendola.
+
+  L'accento e' quello della tavolozza: il verde fisso vale solo per la corsa a schermo intero. Un collegamento normale:
+  la corsa si apre intera, con il permesso della posizione, e l'indirizzo porta la seduta in programma quando la copia
+  ce l'ha. Ogni parola che run.js scrive sta qui sotto, e la scrive con textContent.
 */-->
 <html xmlns:th="http://www.thymeleaf.org" lang="en">
 <body>
 
-<a th:fragment="home" th:if="${draftOwner != null}" class="running-workout session-counter live-home-draft"
+<a th:fragment="home" th:if="${draftOwner != null}" class="running-workout session-counter"
    data-live-draft data-live-draft-home hidden th:href="@{/allenamento/corsa}"
    th:attr="data-draft-owner=${draftOwner}">
-    <span class="session-counter-eyebrow"><span data-live-draft-state></span></span>
-    <span class="session-counter-time live-home-draft-figures" data-live-draft-sub></span>
-    <span class="running-workout-back" th:text="#{live.home.back}">Back to the run</span>
+    <span class="session-counter-eyebrow">
+        <span data-live-draft-state></span>
+        <span class="session-counter-plan" data-live-draft-extra></span>
+    </span>
+    <span class="session-counter-time" data-session-clock>0:00:00</span>
+    <span class="running-workout-back" th:text="#{live.home.back}">Back to the workout</span>
     <span hidden data-run-texts>
         <span data-k="sport.RUNNING" th:text="#{live.sport.running}">Run</span>
         <span data-k="sport.TRAIL" th:text="#{live.sport.trail}">Trail</span>
         <span data-k="sport.CYCLING" th:text="#{live.sport.cycling}">Ride</span>
         <span data-k="sport.WALKING" th:text="#{live.sport.walking}">Walk</span>
         <span data-k="sport.HIKING" th:text="#{live.sport.hiking}">Hike</span>
+        <span data-k="sport.OTHER" th:text="#{live.sport.other}">Other sport</span>
         <span data-k="home.running" th:text="#{live.home.running('{0}')}">{0} in progress</span>
         <span data-k="home.paused" th:text="#{live.home.paused('{0}')}">{0} paused</span>
         <span data-k="home.done" th:text="#{live.home.done('{0}')}">{0} to save</span>
