@@ -248,10 +248,20 @@ public class LiveWorkoutController {
         model.addAttribute("targetSeconds", session.filter(found -> found.distanceKm() == null)
                 .map(PlannedSessionView::durationMin).map(minutes -> minutes * 60).orElse(null));
         // «Altro sport» si misura a tempo (08/11): niente GPS, come con la posizione spenta nei consensi, e la pagina lo dice
-        // a modo suo (data-time-only).
-        boolean timeOnly = LiveWorkoutService.TIME_ONLY.contains(chosen);
+        // a modo suo (data-time-only). Tranne quando la lettura del nome della sua seduta dice che si misura in distanza
+        // (15/11, il motocross): allora il GPS e' quello della corsa, con i km e la velocita' al posto del passo.
+        boolean named = LiveWorkoutService.TIME_ONLY.contains(chosen);
+        boolean ownName = named && session.map(PlannedSessionView::ownName).isPresent();
+        boolean byDistance = ownName && planned.measuredByDistance(userId, session.get().id());
+        boolean timeOnly = named && !byDistance;
+        boolean locationOff = consents.locationOff(userId);
+        model.addAttribute("byDistance", byDistance);
         model.addAttribute("timeOnly", timeOnly);
-        model.addAttribute("gpsOff", timeOnly || consents.locationOff(userId));
+        model.addAttribute("gpsOff", timeOnly || locationOff);
+        // Un nome non ancora letto: la lettura e' partita adesso, in sottofondo, e arriva in pochi secondi. La pagina puo'
+        // richiederlo prima di START (data-measure-url, qualche volta e basta); senza un nome, o con il GPS spento dai
+        // consensi, non c'e' niente da aspettare.
+        model.addAttribute("measurePending", ownName && !byDistance && !locationOff);
         return "training/live-run";
     }
 
@@ -339,8 +349,15 @@ public class LiveWorkoutController {
         return saveFrom(request, MOST_BYTES, (userId, body) -> parse(body)
                 .map(parsed -> new Sent(parsed.owner(), () -> runOf(parsed)
                         .map(run -> {
-                            String ownName = ownNameOf(userId, run.sport(), request.getParameter("seduta"));
-                            return ownName == null ? live.save(userId, run, Instant.now(), LocaleContextHolder.getLocale())
+                            String seduta = request.getParameter("seduta");
+                            String ownName = ownNameOf(userId, run.sport(), seduta);
+                            if (ownName == null) {
+                                return live.save(userId, run, Instant.now(), LocaleContextHolder.getLocale());
+                            }
+                            // La distanza di «Altro sport» la decide il server, dalla seduta dell'indirizzo (15/11).
+                            UUID id = sessionIdOf(seduta);
+                            return id != null && planned.measuredByDistance(userId, id)
+                                    ? live.save(userId, run, Instant.now(), LocaleContextHolder.getLocale(), ownName, true)
                                     : live.save(userId, run, Instant.now(), LocaleContextHolder.getLocale(), ownName);
                         }))));
     }
@@ -355,17 +372,21 @@ public class LiveWorkoutController {
         if (!LiveWorkoutService.TIME_ONLY.contains(sport)) {
             return null;
         }
-        UUID id = null;
-        try {
-            id = seduta == null ? null : UUID.fromString(seduta);
-        } catch (IllegalArgumentException notAnId) {
-            // Un indirizzo che una pagina vera non scrive: come senza seduta.
-        }
+        UUID id = sessionIdOf(seduta);
         if (id != null) {
             return planned.ownNameOf(userId, id);
         }
         return PlannedSessionService.closedByALiveRun(planned.plannedFor(userId, athlete.now().today()), sport)
                 .map(PlannedSessionView::ownName).orElse(null);
+    }
+
+    /** L'id di una seduta scritto in un indirizzo, o null: anche per un testo che una pagina vera non scrive. */
+    private static UUID sessionIdOf(String seduta) {
+        try {
+            return seduta == null ? null : UUID.fromString(seduta);
+        } catch (IllegalArgumentException notAnId) {
+            return null;
+        }
     }
 
     /**
@@ -469,6 +490,20 @@ public class LiveWorkoutController {
             };
         }
         return ResponseEntity.ok(Map.of("redirect", "/sessions/" + saved.get().sessionId()));
+    }
+
+    /**
+     * Se la seduta di «Altro sport» dell'atleta si misura in distanza (15/11): lo chiede la pagina dal vivo prima di START,
+     * qualche volta, quando e' stata aperta con il nome non ancora letto - la lettura parte in sottofondo e arriva in
+     * pochi secondi, e la pagina che lo scopre si riapre con il GPS. Non chiama il modello: legge quello che
+     * {@link app.myono.service.NamedSports} ricorda. La seduta si cerca per atleta ({@link PlannedSessionService#measuredByDistance}):
+     * l'id di un altro risponde falso, come una seduta che non c'e'.
+     */
+    @GetMapping("/api/allenamento/misura")
+    @ResponseBody
+    public ResponseEntity<Map<String, Boolean>> measure(@RequestParam(name = "seduta") UUID seduta) {
+        return ResponseEntity.ok().header("Cache-Control", "no-store")
+                .body(Map.of("byDistance", planned.measuredByDistance(currentUser.get().id(), seduta)));
     }
 
     /**

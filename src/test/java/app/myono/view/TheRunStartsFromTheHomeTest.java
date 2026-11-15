@@ -185,4 +185,45 @@ class TheRunStartsFromTheHomeTest {
         model.put("runSession", null);
         assertThat(TemplatePages.main("training/live-run", model)).doesNotContain("data-session-id");
     }
+
+    /**
+     * La pagina dal vivo di uno sport «Altro» misurato in distanza (15/11): le cifre della bici - i km e la velocita' in
+     * km/h, perche' un passo al chilometro per un motocross non vuol dire niente -, il GPS acceso, e il segno che run.js
+     * tiene nella copia ({@code data-by-distance}). Uno a tempo resta com'era, e se il suo nome non e' ancora letto porta
+     * l'indirizzo a cui chiederlo prima di START.
+     */
+    @Test
+    @DisplayName("la pagina di un «Motocross» in distanza ha i km e la velocita'; a tempo no, e sa a chi richiederlo")
+    void thePageOfASportByDistance() {
+        PlannedSessionView motocross = new PlannedSessionView(UUID.randomUUID(), SportType.OTHER, BodyPages.NOW.today(),
+                null, null, null, null, null, null, PlannedStatus.PLANNED, null, null, null, null, null, "Motocross");
+        Map<String, Object> model = new HashMap<>();
+        model.put("fullScreen", true);
+        model.put("draftOwner", "0123456789abcdef0123456789abcdef");
+        model.put("runSport", SportType.OTHER);
+        model.put("runSession", motocross);
+        model.put("byDistance", true);
+        model.put("timeOnly", false);
+        model.put("gpsOff", false);
+        model.put("measurePending", false);
+        String gps = TemplatePages.main("training/live-run", model);
+
+        String shell = gps.substring(gps.indexOf("<main"), gps.indexOf('>', gps.indexOf("<main")) + 1);
+        assertThat(shell).contains("data-by-distance=\"yes\"").contains("data-bike=\"yes\"")
+                .doesNotContain("data-time-only").doesNotContain("data-gps-off").doesNotContain("data-measure-url")
+                .as("il salvataggio porta la seduta: il nome e la distanza li decide il server da li'")
+                .contains("data-save-url=\"/api/allenamento/corsa?seduta=" + motocross.id() + "\"");
+        assertThat(gps).contains(">Velocità<").contains("km/h").doesNotContain("/km<");
+
+        model.put("byDistance", false);
+        model.put("timeOnly", true);
+        model.put("gpsOff", true);
+        model.put("measurePending", true);
+        String timed = TemplatePages.main("training/live-run", model);
+        String timedShell = timed.substring(timed.indexOf("<main"), timed.indexOf('>', timed.indexOf("<main")) + 1);
+        assertThat(timedShell).contains("data-time-only=\"yes\"").contains("data-gps-off=\"yes\"")
+                .doesNotContain("data-by-distance")
+                .contains("data-measure-url=\"/api/allenamento/misura?seduta=" + motocross.id() + "\"")
+                .contains("data-save-url=\"/api/allenamento/corsa?seduta=" + motocross.id() + "\"");
+    }
 }

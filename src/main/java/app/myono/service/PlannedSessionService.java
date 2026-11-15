@@ -1974,6 +1974,19 @@ public class PlannedSessionService {
     }
 
     /**
+     * Se la seduta e' di uno sport «Altro» che si misura in distanza, col GPS (15/11, Luca: «metti gps anche per
+     * motocross così uno sa quanti km ha fatto»): lo dice la lettura del suo nome ({@link NamedSports#measuredByDistance}).
+     * La seduta si cerca per atleta, come {@link #ownNameOf}: l'id di un altro non dice niente e non fa leggere niente.
+     * Falso per ogni altro sport, per un nome non ancora letto - e chiederlo qui ne fa partire la lettura - e dove
+     * {@link NamedSports} non c'e' (le prove che costruiscono il servizio a mano).
+     */
+    @Transactional(readOnly = true)
+    public boolean measuredByDistance(UUID userId, UUID sessionId) {
+        String name = ownNameOf(userId, sessionId);
+        return name != null && namedSports != null && namedSports.measuredByDistance(userId, name);
+    }
+
+    /**
      * La seduta di oggi che una corsa dal vivo di questo sport chiude, se non ha una scheda: la prima ancora da fare di
      * quello sport, o di quello che chiude (un trail, la corsa: 13/10), nell'ordine in cui la corsa salvata la cerca
      * ({@link #openSessionClosedBy}, qui sopra, e la lista di {@link #plannedFor}, tutte e due per ora e id). Un'altra seduta dello stesso sport non si apre dal vivo: la corsa

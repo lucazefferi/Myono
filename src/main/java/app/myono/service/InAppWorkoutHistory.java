@@ -136,7 +136,9 @@ public class InAppWorkoutHistory {
                 durationSeconds > 0 ? durationSeconds : moving, moving, meters == null ? null : meters.doubleValue(),
                 // Pace.storable: cinquanta metri in un'ora sono un passo che la colonna non tiene, e l'allenamento non si
                 // salvava affatto (S-065, lo stesso caso del telefono).
-                null, null, cost.paceSecondsPerKm() == null ? null
+                // E niente passo per «Altro sport» in distanza (15/11): un motocross a 50 km/h avrebbe «1:12 al km» nello
+                // storico e davanti al coach, come una corsa da record. Di questi sport si tengono i km e il tempo.
+                null, null, cost.paceSecondsPerKm() == null || session.getSport() == app.myono.model.SportType.OTHER ? null
                         : app.myono.dto.Pace.storable(cost.paceSecondsPerKm().doubleValue()), null, null,
                 null, null, cost.kcal(), cost.trainingLoad(), externalId, Activity.SOURCE_IN_APP);
         // Le ripetute dal vivo (lotto 2) portano il nome della scheda, come una seduta a blocchi; la corsa libera nessuno. E

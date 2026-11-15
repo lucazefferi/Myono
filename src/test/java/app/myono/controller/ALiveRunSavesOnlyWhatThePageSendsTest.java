@@ -232,4 +232,39 @@ class ALiveRunSavesOnlyWhatThePageSendsTest {
         assertThat(LiveWorkoutController.draftOwnerOf(UUID.randomUUID())).isNotEqualTo(mine);
         assertThat(mine).doesNotContain(ATHLETE.toString().replace("-", "").substring(0, 8));
     }
+
+    /**
+     * La distanza di «Altro sport» la decide il server (15/11): il corpo e' quello di sempre, senza un campo che dica
+     * «misuralo in distanza». Il controller lo chiede per la seduta dell'indirizzo, cercata per atleta, e lo passa al
+     * servizio; senza una seduta, o con una che non lo dice, il salvataggio e' quello a tempo.
+     */
+    @Test
+    @DisplayName("il salvataggio di «Altro sport» dice al servizio se la seduta dell'indirizzo si misura in distanza")
+    void theServerDecidesWhetherTheOtherSportHasADistance() throws Exception {
+        PlannedSessionService planned = mock(PlannedSessionService.class);
+        UUID motocross = UUID.randomUUID();
+        UUID yoga = UUID.randomUUID();
+        when(planned.ownNameOf(ATHLETE, motocross)).thenReturn("Motocross");
+        when(planned.ownNameOf(ATHLETE, yoga)).thenReturn("Yoga");
+        when(planned.measuredByDistance(ATHLETE, motocross)).thenReturn(true);
+        when(live.save(eq(ATHLETE), any(), any(), any(), any()))
+                .thenReturn(new LiveWorkoutService.Saved(UUID.randomUUID(), null));
+        when(live.save(eq(ATHLETE), any(), any(), any(), any(), eq(true)))
+                .thenReturn(new LiveWorkoutService.Saved(UUID.randomUUID(), null));
+        LiveWorkoutController mine = new LiveWorkoutController(currentUser, mock(CurrentAthlete.class), planned, live,
+                mock(app.myono.service.TrainingPlanService.class), mock(app.myono.service.WorkoutSessionService.class),
+                new RateLimiter(), mock(app.myono.service.HealthConsentService.class));
+        String other = GOOD.replace("\"sport\":\"RUNNING\"", "\"sport\":\"OTHER\"");
+        assertThat(other).as("il corpo di prova ha lo sport dove lo cerco").isNotEqualTo(GOOD);
+
+        MockHttpServletRequest byDistance = post(other);
+        byDistance.setParameter("seduta", motocross.toString());
+        assertThat(mine.save(byDistance).getStatusCode().value()).isEqualTo(200);
+        org.mockito.Mockito.verify(live).save(eq(ATHLETE), any(), any(), any(), eq("Motocross"), eq(true));
+
+        MockHttpServletRequest byTime = post(other);
+        byTime.setParameter("seduta", yoga.toString());
+        assertThat(mine.save(byTime).getStatusCode().value()).isEqualTo(200);
+        org.mockito.Mockito.verify(live).save(eq(ATHLETE), any(), any(), any(), eq("Yoga"));
+    }
 }

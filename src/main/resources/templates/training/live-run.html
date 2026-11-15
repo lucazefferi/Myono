@@ -20,21 +20,30 @@
   finali. La pagina e' la sola dell'applicazione che puo' chiedere la posizione (PagePermissions, GET /allenamento/corsa), e
   si apre e si chiude con un caricamento intero: un collegamento htmx qui la lascerebbe con le regole della pagina di prima.
 
+  «ALTRO SPORT» (08/11) si misura a tempo: niente GPS, niente km (data-time-only). Dal 15/11 non sempre (Luca: «metti gps
+  anche per motocross così uno sa quanti km ha fatto»): quando la lettura del nome della seduta dice che lo sport si misura
+  in distanza (byDistance, lo decide il server) la pagina e' quella della bici - il GPS, i km, e la velocita' in km/h al
+  posto del passo, che per un motocross non vuol dire niente - e porta data-by-distance, che run.js tiene nella copia: dopo
+  START il modo non cambia piu'. I giri ad anello sommano i km come ogni tracciato. Un nome non ancora letto: la pagina
+  nasce a tempo con data-measure-url, e run.js lo richiede qualche volta prima di START.
+
   Ogni testo che lo script scrive sta qui sotto, nell'elenco nascosto, e lo script lo mette con textContent: niente HTML
   dallo script, su una pagina con la posizione.
 */-->
 <main class="app-shell live-shell live-run" data-run data-run-state="ready"
       th:with="sportKey=${'live.sport.' + runSport.name().toLowerCase()},
-               bike=${runSport.name() == 'CYCLING'},
+               bike=${runSport.name() == 'CYCLING' or byDistance == true},
                leave=${leaveUrl != null ? leaveUrl : '/allenamento'},
                targetLabel=${targetMeters != null} ? ${runSession.distanceLabel(#locale) + ' km'}
                           : (${targetSeconds != null} ? ${runSession.durationMin() + ' min'} : null)"
       th:attr="data-sport=${runSport.name()}, data-bike=${bike} ? 'yes' : null,
                data-target-m=${targetMeters}, data-target-s=${targetSeconds},
                data-draft-owner=${draftOwner},
-               data-save-url=${timeOnly == true and runSession != null} ? @{/api/allenamento/corsa(seduta=${runSession.id()})} : @{/api/allenamento/corsa},
+               data-save-url=${runSport.name() == 'OTHER' and runSession != null} ? @{/api/allenamento/corsa(seduta=${runSession.id()})} : @{/api/allenamento/corsa},
                data-token-url=@{/api/allenamento/gettone}, data-leave-url=@{${leave}},
                data-gps-off=${gpsOff} ? 'yes' : null, data-time-only=${timeOnly == true} ? 'yes' : null,
+               data-by-distance=${byDistance == true} ? 'yes' : null,
+               data-measure-url=${measurePending == true and runSession != null} ? @{/api/allenamento/misura(seduta=${runSession.id()})} : null,
                data-own-name=${runSession != null} ? ${runSession.ownName()} : null,
                data-session-id=${runSession != null} ? ${runSession.id()} : null">
 

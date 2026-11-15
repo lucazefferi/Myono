@@ -207,6 +207,16 @@ Deciso da Luca il 10/10, dopo lo scan del lotto 1, alle domande (`docs/DECISIONI
   dall'indirizzo), e il tocco riapre la pagina **con la sua seduta**: l'allenamento si salva con il suo nome e chiude la
   seduta in programma, non un «Altro sport» in più. **Anche se la seduta è di ieri**, purché ancora aperta: un allenamento
   iniziato ieri e salvato oggi.
+- **«Altro sport» in distanza, col GPS** (15/11, Luca: «metti gps anche per motocross così uno sa quanti km ha fatto»;
+  DECISIONI 2026-11-15 (6)). «Altro sport» dal vivo è a tempo dall'08/11; dal 15/11 una seduta il cui nome scritto è di
+  uno sport che si misura in distanza - lo dice la lettura del nome, una per nome, la stessa che dice cosa carica - apre
+  la pagina con il GPS: i km e la velocità in km/h (non il passo), come la bici. I giri ad anello sommano i km come ogni
+  tracciato. Nell'app il telefono segue i punti a schermo spento, come per la corsa; il GPS spento da «I tuoi consensi»
+  resta spento. Dopo START il modo non cambia: una registrazione partita a tempo resta a tempo. Un nome non ancora letto
+  quando si apre la pagina: nasce a tempo, e prima di START la pagina chiede al server al più cinque volte se la lettura
+  è arrivata; se sì si riapre con il GPS. Il server salva i km solo se è lui a leggere lo sport in distanza, fino a 108
+  km/h di media (altrimenti il telefono offre «Salva senza distanza»); nello storico l'allenamento ha i km e non un passo.
+  Senza GPS (al chiuso, permesso negato) si salva il tempo: per questi sport non ci sono i km scritti a mano.
 - **«Inizia» nella carta di oggi** della home, aperta (dall'11/10 si chiama «Inizia l'attività», piccolo, lo stesso per ogni
   sport: con la scheda la esegue, senza scheda apre «Scegli la scheda» su quello sport - dal 23/10; erano le schede di
   quello sport -; DECISIONI 2026-10-11 (6)), su una corsa, un trail o una bici in

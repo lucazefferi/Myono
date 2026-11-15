@@ -38,12 +38,44 @@
     // una salita ripida a piedi va a 0,4.
     WALKING: { worstAccuracy: 50, fastest: 30, still: 0.3 },
     HIKING: { worstAccuracy: 50, fastest: 30, still: 0.3 },
-    // «Altro sport» (08/11): a tempo, senza GPS (TIME_ONLY nel server). C'e' perche' la copia sul telefono lo riconosca.
+    // «Altro sport» (08/11): a tempo, senza GPS (TIME_ONLY nel server), e c'e' perche' la copia sul telefono lo riconosca.
+    // Dal 15/11 col GPS quando lo sport scritto si misura in distanza (byTime, sotto): il filtro di tutti, e lo stesso
+    // salto massimo - 30 m/s sono 108 km/h, sopra a un motocross o a un enduro, ed e' anche il tetto di velocita' media che
+    // il server accetta per questi sport (LiveWorkoutService.FASTEST_NAMED_MPS).
     OTHER: { worstAccuracy: 50, fastest: 30, still: 0.3 }
   };
 
-  /** Gli sport che si misurano solo a tempo: niente GPS, niente km scritti, la riga lo dice (LiveWorkoutService.TIME_ONLY). */
+  /**
+   * Gli sport che si misurano a tempo: niente GPS, niente km scritti, la riga lo dice (LiveWorkoutService.TIME_ONLY). Per
+   * «Altro sport» dipende dal nome scritto: vedi byTime.
+   */
   var TIME_ONLY = { OTHER: true };
+
+  /**
+   * Se questa registrazione si misura a tempo, senza GPS. «Altro sport» lo e', tranne quando il nome scritto e' di uno
+   * sport che si misura in distanza (Luca, 15/11: «metti gps anche per motocross così uno sa quanti km ha fatto [...]
+   * anche per enduro, ciclismo ecc»): lo dice il server sulla pagina, dalla lettura del nome (data-by-distance), e la
+   * registrazione lo tiene da START nella copia (byDistance). Si chiede alla registrazione e non alla pagina: dopo START
+   * il modo non cambia piu', anche se la lettura del nome arriva a meta' e la pagina riaperta avrebbe il GPS - i km
+   * partirebbero da meta' allenamento.
+   */
+  function byTime(run) {
+    return !!TIME_ONLY[run.sport] && run.byDistance !== true;
+  }
+
+  /** Quante volte, e ogni quanto, la pagina chiede al server se lo sport scritto si misura in distanza (measureAgain). */
+  var MEASURE_TRIES = 5;
+  var MEASURE_EVERY_MS = 3000;
+
+  /**
+   * Se la pagina chiede ancora al server come si misura lo sport scritto: una pagina aperta con il nome non ancora letto
+   * nasce a tempo, mentre la lettura parte in sottofondo e arriva in pochi secondi. Solo prima di START, e al piu'
+   * MEASURE_TRIES volte: un nome che non si legge (il modello che non risponde, uno sport che non e' uno sport) non tiene
+   * la pagina a chiedere per sempre.
+   */
+  function measureAgain(asked, phase) {
+    return phase === 'ready' && asked < MEASURE_TRIES;
+  }
 
   /**
    * Fermi, secondo il telefono: la velocita' che misura da se' (coords.speed, dall'effetto Doppler: giusta anche quando la
@@ -128,7 +160,9 @@
    * appare con le schede palestra»). Servono a ridisegnare e a riaprire, non a salvare: non stanno in SAVE_KEYS.
    */
   var DRAFT_KEYS = ['v', 'owner', 'tab', 'key', 'sport', 'phase', 'startedAt', 'stoppedAt', 'movingMs', 'segmentStart',
-    'pausedAt', 'pauses', 'meters', 'lastSeen', 'targetM', 'targetS', 'phoneSeq', 'phoneGps', 'ownName', 'session'];
+    'pausedAt', 'pauses', 'meters', 'lastSeen', 'targetM', 'targetS', 'phoneSeq', 'phoneGps', 'ownName', 'session',
+    // Se «Altro sport» si misura in distanza (byTime): vero, o non c'e'.
+    'byDistance'];
 
   /**
    * Il nome scritto di «Altro sport» non e' piu' lungo di quello che il server tiene (TextLimits.OTHER_SPORT_NAME, la
@@ -455,7 +489,8 @@
       return { draft: null, forget: true };
     }
     if ((draft.ownName !== undefined && !isOwnName(draft.ownName)) ||
-        (draft.session !== undefined && !isSessionId(draft.session))) {
+        (draft.session !== undefined && !isSessionId(draft.session)) ||
+        (draft.byDistance !== undefined && draft.byDistance !== true)) {
       return { draft: null, forget: true };
     }
     if (draft.owner !== owner || now - draft.startedAt > DRAFT_LIFE_MS) {
@@ -958,7 +993,8 @@
       endOf: endOf,
       anotherTabHasIt: anotherTabHasIt, takenOver: takenOver, saveBody: saveBody, savedRedirect: savedRedirect,
       reopenedFor: reopenedFor, wrongPageFor: wrongPageFor, homeCard: homeCard, draftAddress: draftAddress,
-      counterLabel: counterLabel, decimals: decimals,
+      counterLabel: counterLabel, decimals: decimals, byTime: byTime, measureAgain: measureAgain,
+      MEASURE_TRIES: MEASURE_TRIES,
       RULES: RULES, DRAFT_KEYS: DRAFT_KEYS, SAVE_KEYS: SAVE_KEYS, GAP_MS: GAP_MS, DRAFT_LIFE_MS: DRAFT_LIFE_MS,
       STALE_RUN_MS: STALE_RUN_MS, OTHER_TAB_FRESH_MS: OTHER_TAB_FRESH_MS, JITTER_M: JITTER_M, STILL_MS: STILL_MS,
       isSport: isSport };
@@ -1166,7 +1202,9 @@
   var run = {
     v: 1, owner: owner, tab: tab, key: null, sport: page.getAttribute('data-sport'), phase: 'ready',
     startedAt: 0, stoppedAt: 0, movingMs: 0, segmentStart: null, pauses: 0, meters: 0, lastSeen: 0,
-    targetM: numberOrZero(page.getAttribute('data-target-m')), targetS: numberOrZero(page.getAttribute('data-target-s'))
+    targetM: numberOrZero(page.getAttribute('data-target-m')), targetS: numberOrZero(page.getAttribute('data-target-s')),
+    // «Altro sport» che si misura in distanza (byTime): lo dice la pagina, e da START lo tiene la copia.
+    byDistance: page.getAttribute('data-by-distance') === 'yes' ? true : undefined
   };
   // Le coordinate, solo qui: l'ultimo punto contato, e i metri degli ultimi secondi per il passo.
   var track = { anchor: null, jumps: 0 };
@@ -1250,6 +1288,11 @@
     // (startWatching): nell'app dal punto dove il telefono e' arrivato, nel browser da quello dove la pagina torna.
     run = draftOf(draft);
     run.tab = tab;
+    if (byTime(run)) {
+      // Partita a tempo, e a tempo resta: se la lettura del nome e' arrivata dopo START la pagina e' disegnata con il GPS,
+      // e qui torna quella di uno sport a tempo (data-time-only: niente km, niente velocita', niente GPS).
+      page.setAttribute('data-time-only', 'yes');
+    }
     // Un bersaglio gia' passato prima della ricarica non torna a vibrare: con RIPRENDI partivano due vibrazioni e poi tre
     // (scan del lotto 1b), e la riga «8 km fatti» tornava.
     targetDone = targetReached(run, now);
@@ -1260,6 +1303,39 @@
       ui.title.textContent = (t['sport.' + run.sport] || '') + (target ? ' · ' + target : '');
     }
   })();
+
+  // ---------- lo sport scritto non ancora letto ----------
+
+  /**
+   * La pagina e' nata a tempo perche' il nome dello sport non era ancora stato letto (data-measure-url): prima di START
+   * lo richiede al server, qualche volta (measureAgain), e se la lettura dice «in distanza» si riapre - da pronta non c'e'
+   * niente da perdere - e arriva con il GPS. Una risposta che non e' la nostra (la sessione scaduta, un errore) ferma le
+   * domande: resta a tempo, com'era.
+   */
+  var measureUrl = page.getAttribute('data-measure-url');
+  var measureAsked = 0;
+  function askTheMeasure() {
+    if (passive || !measureAgain(measureAsked, run.phase)) {
+      return;
+    }
+    measureAsked += 1;
+    root.fetch(measureUrl, { credentials: 'same-origin', redirect: 'manual', headers: { Accept: 'application/json' } })
+      .then(function (response) { return response.ok ? response.json() : null; })
+      .then(function (answer) {
+        if (!answer) {
+          return;
+        }
+        if (answer.byDistance === true && run.phase === 'ready') {
+          root.location.reload();
+          return;
+        }
+        root.setTimeout(askTheMeasure, MEASURE_EVERY_MS);
+      })
+      .catch(function () { /* senza rete resta a tempo */ });
+  }
+  if (measureUrl) {
+    root.setTimeout(askTheMeasure, MEASURE_EVERY_MS);
+  }
 
   /** La copia letta adesso, o null. */
   function currentDraft() {
@@ -1369,9 +1445,11 @@
     if (watchId !== null || passive) {
       return;
     }
-    var how = run.phase === 'running' ? gps.run(run.key, run.phoneSeq || 0) : (gps.ready() ? 'page' : 'none');
+    // Uno sport a tempo non chiede il GPS, nemmeno su una pagina che lo avrebbe (byTime).
+    var timed = byTime(run);
+    var how = timed ? 'none' : run.phase === 'running' ? gps.run(run.key, run.phoneSeq || 0) : (gps.ready() ? 'page' : 'none');
     if (how === 'none') {
-      gpsProblem = TIME_ONLY[run.sport] ? 'noGps.timeOnly' : gps.off ? 'noGps.off' : 'noGps.unsupported';
+      gpsProblem = timed ? 'noGps.timeOnly' : gps.off ? 'noGps.off' : 'noGps.unsupported';
       gpsState = 'none';
       render();
       return;
