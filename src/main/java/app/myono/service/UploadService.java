@@ -53,16 +53,14 @@ public class UploadService {
     static final int MOST_PENDING = 40;
 
     private final TransactionTemplate transactions;
-    private final DiskSpace disk;
 
     public UploadService(ImportJobRepository jobs, FitFileValidator validator, FitFileStorage storage,
-            IdGenerator idGenerator, TransactionTemplate transactions, DiskSpace disk) {
+            IdGenerator idGenerator, TransactionTemplate transactions) {
         this.jobs = jobs;
         this.validator = validator;
         this.storage = storage;
         this.idGenerator = idGenerator;
         this.transactions = transactions;
-        this.disk = disk;
     }
 
     /** Queues each uploaded file independently and returns results in request order. */
@@ -106,11 +104,6 @@ public class UploadService {
         if (rejection != null) {
             log.info("Rejected upload from user {}: {}", userId, rejection);
             return UploadResult.rejected(originalName, rejection);
-        }
-
-        // Il volume del database quasi pieno (S-008): un .FIT sono migliaia di campioni, e il disco li deve tenere.
-        if (disk.almostFull()) {
-            return UploadResult.storageFull(originalName);
         }
 
         String hash = storage.sha256(content);

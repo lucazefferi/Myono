@@ -46,7 +46,7 @@
 
     <!--/* «Hai gia' un allenamento in corso»: il rifiuto di «Esegui» su una scheda torna qui. */-->
     <th:block th:replace="~{fragments/running-blocked :: runningBlocked}"></th:block>
-    <!--/* «Palestra libera» fermata dal tetto delle sedute del giorno o dal disco quasi pieno (14/11): la frase del rifiuto. */-->
+    <!--/* «Palestra libera» fermata dal tetto delle sedute del giorno (14/11): la frase del rifiuto. */-->
     <p class="alert alert-error" role="alert" th:if="${startRefusal != null}" th:text="#{${startRefusal}}">Not now</p>
 
     <!--/* La corsa non salvata: la mostra run.js quando sul telefono c'e' una copia di questo atleta. Nasce nascosta, e

@@ -40,9 +40,8 @@ class TheUploadQueueHasAPlacePerAthleteTest {
     private final ImportJobRepository jobs = mock(ImportJobRepository.class);
     private final FitFileValidator validator = mock(FitFileValidator.class);
     private final FitFileStorage storage = mock(FitFileStorage.class);
-    private final DiskSpace disk = mock(DiskSpace.class);
     private final UploadService service = new UploadService(jobs, validator, storage, new IdGenerator(),
-            new TransactionTemplate(mock(PlatformTransactionManager.class)), disk);
+            new TransactionTemplate(mock(PlatformTransactionManager.class)));
 
     private UploadResult upload(long waiting) {
         when(validator.validate("run.fit", bytes)).thenReturn(null);
@@ -96,16 +95,4 @@ class TheUploadQueueHasAPlacePerAthleteTest {
         verify(jobs, never()).forgetWhatKeptNothing(any(), any());
     }
 
-    @Test
-    @DisplayName("con il disco quasi pieno il file non si legge, non si conta e non si salva")
-    void aFullDiskRefusesFirst() {
-        when(validator.validate("run.fit", bytes)).thenReturn(null);
-        when(disk.almostFull()).thenReturn(true);
-
-        UploadResult result = service.queue(athlete, List.of(new UploadedFile("run.fit", bytes))).getFirst();
-
-        assertThat(result.messageKey()).isEqualTo(DiskSpace.FULL);
-        verifyNoInteractions(jobs);
-        verify(storage, never()).store(any(), any(), any());
-    }
 }

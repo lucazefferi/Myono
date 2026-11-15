@@ -42,11 +42,6 @@ public record UploadResult(String filename, Outcome outcome, String messageKey) 
         return new UploadResult(filename, Outcome.REJECTED, "import.upload.queue-full");
     }
 
-    /** Il volume del database quasi pieno (S-008, {@code DiskSpace}): rifiutato, non letto. */
-    public static UploadResult storageFull(String filename) {
-        return new UploadResult(filename, Outcome.REJECTED, "storage.full");
-    }
-
     public static UploadResult rejected(String filename, FitFileValidator.Rejection rejection) {
         return new UploadResult(filename, Outcome.REJECTED, messageKeyFor(rejection));
     }

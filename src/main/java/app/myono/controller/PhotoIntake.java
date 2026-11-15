@@ -41,22 +41,6 @@ public class PhotoIntake {
     public static final String BUSY = "photo.error.busy";
 
     /**
-     * Il volume del database ({@code DiskSpace}): quasi pieno, nessuna foto si legge (15/11, DA-FARE §96). Null nelle prove
-     * che costruiscono la classe a mano senza: lì il disco non c'è.
-     */
-    private final app.myono.service.DiskSpace disk;
-
-    /** Senza il controllo del disco: le prove che costruiscono la classe a mano. */
-    public PhotoIntake() {
-        this(null);
-    }
-
-    @org.springframework.beans.factory.annotation.Autowired
-    public PhotoIntake(app.myono.service.DiskSpace disk) {
-        this.disk = disk;
-    }
-
-    /**
      * What came in, or the first reason none of it will be used.
      *
      * @param images  the photographs, read and ready; empty when nothing usable arrived
@@ -114,15 +98,6 @@ public class PhotoIntake {
                 return new Taken(List.of(), "photo.error.tooLarge");
             }
             worthReading.add(upload);
-        }
-
-        // Il disco del database quasi pieno (15/11): una foto letta diventa righe - il pasto, la scheda, i valori delle
-        // analisi, il messaggio - e una chiamata pagata al modello. Rifiutata qui, prima di decodificarla, con la frase di
-        // tutte le superfici; un modulo senza foto passa, perché il suo salvataggio è piccolo. Fino al 15/11 il controllo
-        // c'era solo sulla chat, sui .FIT, sul telefono e sulle sedute (DA-FARE §96).
-        if (!worthReading.isEmpty() && disk != null && disk.almostFull()) {
-            log.info("Photo not read: the database volume is almost full");
-            return new Taken(List.of(), app.myono.service.DiskSpace.FULL);
         }
 
         // Second pass: now copy what has already been agreed to.

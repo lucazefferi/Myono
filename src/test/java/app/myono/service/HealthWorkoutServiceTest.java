@@ -311,18 +311,6 @@ class HealthWorkoutServiceTest {
     }
 
     @Test
-    @DisplayName("con il disco quasi pieno il lotto non si scrive, e lo dice con il suo rifiuto")
-    void aFullDiskRefusesTheBatch() {
-        DiskSpace disk = mock(DiskSpace.class);
-        when(disk.almostFull()).thenReturn(true);
-        service.setDisk(disk);
-
-        assertThatThrownBy(() -> service.save(USER, upload(List.of(workout("full", NOW.minusSeconds(3600), NOW))),
-                window())).isInstanceOf(HealthWorkoutService.StorageFull.class);
-        verify(activities, org.mockito.Mockito.never()).createKnownNewWithResult(any(), any(), any());
-    }
-
-    @Test
     @DisplayName("lap più lunghi dell'allenamento sono una contraddizione")
     void lapsLongerThanTheWorkoutAreRefused() {
         var twice = withLaps(workout("twice", NOW.minusSeconds(3600), NOW),

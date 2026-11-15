@@ -1045,7 +1045,7 @@ public class WorkoutSessionController {
             redirect.addFlashAttribute("workoutAlreadyRunning", start.blockedBy());
         }
         if (start.refusalKey() != null) {
-            // Il tetto delle sedute del giorno o il disco quasi pieno (14/11): la frase in cima a «Scegli la scheda».
+            // Il tetto delle sedute del giorno (14/11): la frase in cima a «Scegli la scheda».
             redirect.addFlashAttribute("startRefusal", start.refusalKey());
         }
         return "redirect:" + START_CHOICE + "?sport=" + app.myono.model.SportType.STRENGTH.id();

@@ -42,7 +42,6 @@ class WorkoutStartsTest {
     private final UUID athlete = UUID.randomUUID();
     private final UUID planId = UUID.randomUUID();
     private WorkoutSessionRepository sessions;
-    private DiskSpace disk;
     private WorkoutSessionService service;
     private TrainingPlanRepository plans;
 
@@ -50,7 +49,6 @@ class WorkoutStartsTest {
     void setUp() {
         sessions = mock(WorkoutSessionRepository.class);
         plans = mock(TrainingPlanRepository.class);
-        disk = mock(DiskSpace.class);
         IdGenerator ids = mock(IdGenerator.class);
         when(ids.newId()).thenAnswer(call -> UUID.randomUUID());
         AthleteClock clock = mock(AthleteClock.class);
@@ -61,7 +59,7 @@ class WorkoutStartsTest {
                 mock(SelfReportNotes.class), mock(DailyCheckInService.class), mock(HeavyLegs.class),
                 mock(org.springframework.context.ApplicationEventPublisher.class), NO_CATALOG, mock(GymPain.class),
                 mock(GymCandidates.class));
-        service.setStarts(new WorkoutStarts(sessions, disk));
+        service.setStarts(new WorkoutStarts(sessions));
         // Una scheda di palestra: un esercizio e tre serie, quattro righe copiate.
         TrainingPlan plan = new TrainingPlan(planId, athlete, "Push Day");
         var exercise = plan.addExercise(UUID.randomUUID(), "Panca piana", null);
@@ -106,16 +104,6 @@ class WorkoutStartsTest {
 
         assertThat(service.start(athlete, planId).refusalKey()).isEqualTo(WorkoutStarts.TOO_MANY);
         verify(sessions, never()).save(any());
-    }
-
-    @Test
-    @DisplayName("con il disco quasi pieno non parte, con la frase del disco, e il database non si conta")
-    void aFullDiskStopsIt() {
-        when(disk.almostFull()).thenReturn(true);
-
-        assertThat(service.start(athlete, planId).refusalKey()).isEqualTo(DiskSpace.FULL);
-        verify(sessions, never()).save(any());
-        verify(sessions, never()).startedSince(any(), any());
     }
 
     @Test

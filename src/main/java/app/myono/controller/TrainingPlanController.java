@@ -1340,7 +1340,7 @@ public class TrainingPlanController {
             return "redirect:/plans/" + planId;
         }
         if (start.refusalKey() != null) {
-            // Il tetto delle sedute del giorno o il disco quasi pieno (14/11): alla scheda, con la frase in cima, come la
+            // Il tetto delle sedute del giorno (14/11): alla scheda, con la frase in cima, come la
             // scheda vuota.
             redirect.addFlashAttribute(BUILDER_ERROR, start.refusalKey());
             return "redirect:/plans/" + planId;

@@ -18,7 +18,7 @@ import java.util.UUID;
  * @param sessionId  the workout just created, or null
  * @param blockedBy  the workout already open that stopped this one, or null
  * @param planWasEmpty true when the schedule has no exercises, so there was nothing to start
- * @param refusalKey la frase quando il tetto del giorno o il disco quasi pieno la fermano ({@code WorkoutStarts}), o null
+ * @param refusalKey la frase quando il tetto del giorno la ferma ({@code WorkoutStarts}), o null
  */
 public record WorkoutStart(UUID sessionId, RunningWorkout blockedBy, boolean planWasEmpty, String refusalKey) {
 
@@ -36,7 +36,7 @@ public record WorkoutStart(UUID sessionId, RunningWorkout blockedBy, boolean pla
     }
 
     /**
-     * Fermata dal tetto delle sedute del giorno o dal disco quasi pieno (14/11, {@code WorkoutStarts}): si torna alla
+     * Fermata dal tetto delle sedute del giorno (14/11, {@code WorkoutStarts}): si torna alla
      * scheda con la frase, come per una scheda vuota.
      */
     public static WorkoutStart refused(String refusalKey) {

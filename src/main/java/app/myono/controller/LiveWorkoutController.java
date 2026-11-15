@@ -451,10 +451,6 @@ public class LiveWorkoutController {
                 // («l'allenamento resta sul telefono»).
                 case LIMIT -> ResponseEntity.status(HttpStatus.TOO_MANY_REQUESTS)
                         .header("Retry-After", String.valueOf(SAVE_WINDOW.toSeconds())).body(Map.of("code", "LIMIT"));
-                // Il disco quasi pieno (DiskSpace): un 503, che la pagina dice «non sono riuscito a salvarlo, resta sul
-                // telefono, riprova tra poco» - vero.
-                case STORAGE_FULL -> ResponseEntity.status(HttpStatus.SERVICE_UNAVAILABLE)
-                        .header("Retry-After", "3600").body(Map.of("code", "STORAGE_FULL"));
                 case INVALID -> invalid();
             };
         }

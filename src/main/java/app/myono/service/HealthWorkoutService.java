@@ -64,28 +64,6 @@ public class HealthWorkoutService {
         }
     }
 
-    /**
-     * Il volume del database quasi pieno ({@link DiskSpace}, S-008): il lotto non si scrive, e il telefono lo rimanda alla
-     * sincronizzazione dopo - rilegge sempre gli ultimi trenta giorni, quindi non si perde niente.
-     */
-    public static class StorageFull extends RuntimeException {
-        private static final long serialVersionUID = 1L;
-
-        StorageFull() {
-            super("Database almost full", null, false, false);
-        }
-    }
-
-    /**
-     * Il controllo del disco. Con un setter come in {@code WorkoutSessionService}: le prove costruiscono il servizio a
-     * mano, e Spring lo passa sempre.
-     */
-    private DiskSpace disk;
-
-    @org.springframework.beans.factory.annotation.Autowired
-    public void setDisk(DiskSpace disk) {
-        this.disk = disk;
-    }
     private final ActivityService activities;
     private final TrainingLoadCalculator trainingLoad;
     private final UserService users;
@@ -113,10 +91,6 @@ public class HealthWorkoutService {
         // Spenti dalla pagina «I tuoi consensi» (23/10): niente si scrive, come per i passi.
         if (consents.isOff(userId, app.myono.model.PhoneRead.WORKOUTS)) {
             return 0;
-        }
-        // Il lotto fa crescere i dati: con il volume quasi pieno aspetta (S-008). Prima del consenso e dei lucchetti.
-        if (disk != null && disk.almostFull()) {
-            throw new StorageFull();
         }
         // See HealthStepsService: the consent is the gate, taken before the provider's lock (D6). An
         // erasure takes only the consent, first, and waits there for this upload to finish: it never holds

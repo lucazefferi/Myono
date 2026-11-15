@@ -43,11 +43,9 @@ public class WorkoutStarts {
     static final Duration WINDOW = Duration.ofDays(1);
 
     private final WorkoutSessionRepository sessions;
-    private final DiskSpace disk;
 
-    public WorkoutStarts(WorkoutSessionRepository sessions, DiskSpace disk) {
+    public WorkoutStarts(WorkoutSessionRepository sessions) {
         this.sessions = sessions;
-        this.disk = disk;
     }
 
     /**
@@ -57,12 +55,9 @@ public class WorkoutStarts {
      * tocco fermato dal primo non conta, e le righe sono quelle che la seduta porta davvero.
      *
      * @param rows le righe che la seduta porta ({@code WorkoutSession.rowsCopied})
-     * @return {@link #TOO_MANY}, {@link DiskSpace#FULL}, o null
+     * @return {@link #TOO_MANY}, o null
      */
     public String refusal(UUID userId, int rows) {
-        if (disk.almostFull()) {
-            return DiskSpace.FULL;
-        }
         List<Object[]> found = sessions.startedSince(userId, Instant.now().minus(WINDOW));
         Object[] today = found.isEmpty() ? new Object[] {0L, 0L} : found.getFirst();
         long started = ((Number) today[0]).longValue();

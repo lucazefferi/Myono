@@ -76,8 +76,7 @@ class UploadServiceAtomicityTest {
         final IdGenerator ids = mock(IdGenerator.class);
         final UploadService service = new UploadService(jobs, validator, storage, ids,
                 new org.springframework.transaction.support.TransactionTemplate(
-                        mock(org.springframework.transaction.PlatformTransactionManager.class)),
-                mock(DiskSpace.class));
+                        mock(org.springframework.transaction.PlatformTransactionManager.class)));
 
         Fixture() {
             when(validator.validate("run.fit", bytes)).thenReturn(null);

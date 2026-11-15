@@ -185,9 +185,7 @@ public class LiveWorkoutService {
         INVALID,
         IMPLAUSIBLE,
         /** Il tetto delle sedute avviate nel giorno ({@link WorkoutStarts}, 14/11): la corsa resta sul telefono. */
-        LIMIT,
-        /** Il volume del database quasi pieno ({@link DiskSpace}, 14/11): la corsa resta sul telefono, e si riprova. */
-        STORAGE_FULL
+        LIMIT
     }
 
     /**
@@ -217,11 +215,11 @@ public class LiveWorkoutService {
         this.starts = starts;
     }
 
-    /** La seduta costruita passa il tetto del giorno e il disco, o la scrittura si ferma qui, senza salvare niente. */
+    /** La seduta costruita passa il tetto del giorno, o la scrittura si ferma qui, senza salvare niente. */
     private void mayStart(UUID userId, WorkoutSession session) {
         String refused = starts == null ? null : starts.refusal(userId, session.rowsCopied());
         if (refused != null) {
-            throw new StartRefused(DiskSpace.FULL.equals(refused) ? Refusal.STORAGE_FULL : Refusal.LIMIT);
+            throw new StartRefused(Refusal.LIMIT);
         }
     }
 
