@@ -557,6 +557,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-11-14 (5) — «Palestra libera»: una seduta di palestra senza scheda, scritta mentre la si fa, che chiude la palestra in programma oggi
 - 2026-11-14 (6) — «Salva come scheda» a «Termina»: una seduta libera o una scheda cambiata diventa una scheda nuova, o aggiorna quella di partenza
 - 2026-11-15 (5) — Uno sport «Altro» si legge dal suo nome, una volta: il motocross non è più un carico leggero per le gambe
+- 2026-11-15 (8) — Le calorie di un allenamento scritto a mano si vedono in Home e sulla cartolina, e un «Altro» non capito vale una corsa in soglia finché la lettura del nome non lo ricalcola
 
 ### Nutrizione, peso, check-up e salute
 
@@ -49839,12 +49840,15 @@ più completa.
   in programma, li salva quindi «come la corsa» (MET 8,3): la lettura parte in quel momento e arriva dopo. **Quello che si
   conta a ogni pagina invece cambia quando la lettura arriva**, anche per gli allenamenti di prima: le colonne dei sette
   giorni, le zone lavorate ieri e l'altro ieri, e la condizione di un «Altro» senza battito, sforzo né carico.
+  **Non più dal 15/11** (2026-11-15 (8)): quando la lettura arriva, calorie e carico degli allenamenti con quel nome si
+  ricalcolano, e il ripiego non è più 8,3 ma una corsa in soglia, 11,0.
 - **La strada della condizione vale quasi mai**: un allenamento scritto a mano o fatto dal vivo salva il suo carico, e la
   condizione legge quello. L'intensità letta (`namedHourCost`) entra solo per un «Altro» dell'app senza carico salvato, cioè
   di chi non ha scritto il peso nel profilo.
 - **Uno sport letto «intenso» vale 8,0 MET, meno dell'8,3 della corsa** che aveva senza lettura: i gradini sono quelli delle
   tabelle di casa, e il motocross letto «intenso» brucia sulla carta un filo meno di prima. I distretti, non le calorie,
-  erano il difetto; i gradini li rivede Davide.
+  erano il difetto; i gradini li rivede Davide. *Dal 15/11 il ripiego è 11,0 (2026-11-15 (8)): un nome letto «intenso»
+  brucia sulla carta parecchio meno di uno non letto.*
 - **Riscrivere il prompt non rilegge i nomi già letti**: una riga resta com'è stata scritta. Un prompt migliore vale per i
   nomi nuovi; per rileggere quelli vecchi le righe si tolgono a mano.
 - **Al deploy i riquadri della Home si riscrivono per tutti, una volta**: le due consegne nuove entrano nell'impronta del
@@ -50243,3 +50247,87 @@ ripresa li ha ancora; dodici forme rotte scartate; niente nel corpo del salvatag
 l'indirizzo con la seduta; la pagina riaperta una volta sola. `TheRunStartsFromTheHomeTest`, quattro prove viste rosse: il
 comando; il nome di ogni sport di `RULES` nel riquadro; la forma della carta della palestra; `data-session-id` sulla pagina
 dal vivo. Guardato nel browser a 390 e a 360 punti, in Galassia e in Bento, con la carta della palestra sopra.
+
+## 2026-11-15 (8) — Le calorie di un allenamento scritto a mano si vedono in Home e sulla cartolina, e un «Altro» non capito vale una corsa in soglia finché la lettura del nome non lo ricalcola
+
+**Chiesto.** Luca, 15/11: *«Le attività inserite a mano devono anche mostrare le calorie consumate (deve stimare le calorie
+in base allo sport che è scritto, se lo capisce sennò niente). Idem la card condivisibile»*. Poco dopo, sul «sennò niente»:
+*«Se sport è riconosciuto stima sennò va bene come corsa in soglia»*. Vale la seconda: un «Altro» che l'app non capisce
+non resta senza calorie, le stima come una corsa in soglia.
+
+**Dove le calorie non si vedevano, e perché.** Le calorie si salvano già, su ogni strada che scrive un allenamento a mano o
+nell'app, se il profilo ha il peso: il foglio «Registra un allenamento» (`ManualActivityService.record`, `ManualEffort`), il
+coach in chat che registra un allenamento (`CoachGestures.applyManual`, che passa dallo stesso `record`), la registrazione dal
+vivo (`InAppWorkoutHistory.recordLive`, `ManualEffort` sul tempo in movimento), le sedute a blocchi (`recordBlocks`) e la
+palestra, anche libera (`InAppWorkoutHistory.record`, la stima dal lavoro fatto). Mancava chi le mostrava:
+- **«Attività recenti» in Home** (`fragments/last-session.html`): la griglia di un allenamento che non è palestra aveva
+  distanza, durata, passo, zona del battito e qualità, e nessuna casella per le calorie. Un allenamento scritto a mano o dal
+  vivo non ha mai un battito, e la sua carta diceva tutto tranne le calorie: è il caso di Luca («devono *anche* mostrare»).
+  La palestra le aveva già, sempre (2026-09-23).
+- **La cartolina** (`StoryCardService.activityStats`): distanza, tempo e passo, e le calorie solo per la palestra a corpo
+  libero. Un «Motocross» o una palestra scritti a mano, senza distanza né passo, uscivano con il solo tempo.
+- La pagina dell'attività le mostrava già, con «Calorie (stima)» (`activity/detail.html`, dal 10/10); «Bruciate in
+  allenamento» in Home le contava già (`DailyEnergyService`, le attive).
+
+E sotto, il numero di un «Altro» non capito: 8,3 MET, «come la corsa» (2026-11-09 (2)). Nel Compendium 8,3 è la corsa a 8
+km/h (codice 12030, 7:30 al km), un trotto e non una soglia.
+
+**Cosa cambia.**
+- **Le calorie al posto della zona del battito** sulla carta di «Attività recenti», quando il battito non c'è
+  (`LastSessionCard.showsCaloriesInsteadOfTheHeart`): «Calorie totali» con «di cui N attive» sotto, come la palestra (un
+  frammento solo, `caloriesFigures`). Una corsa scritta a mano ha le cinque caselle di una corsa dell'orologio - distanza,
+  durata, passo, calorie, qualità -, un «Motocross» tre; una corsa dell'orologio con il battito resta com'era, con la zona.
+  Senza calorie (senza peso nel profilo), o con zero, la casella non c'è.
+- **Le calorie sulla cartolina, nella colonna libera**: le colonne restano al più tre, come per la palestra
+  (`StoryCardService.MAX_STATS`), quindi le calorie entrano dove manca la distanza o il passo e non spingono fuori il passo di
+  una corsa, che è misurato. Un «Motocross» è «Tempo · Calorie», una camminata senza passo «Distanza · Tempo · Calorie».
+  L'etichetta è «Calorie», come sulla cartolina della palestra: la cartolina non distingue stimate e misurate, e la parola
+  «stima» la dice la pagina dell'allenamento. Vale per ogni allenamento che non è palestra, anche importato, con una colonna
+  libera e delle calorie.
+- **Un «Altro» non capito vale una corsa in soglia: 11,0 MET** (`WorkoutEnergyEstimate.metFor(OTHER)`), per le calorie e
+  per il carico. È il codice 12070 del Compendium, la corsa a 11,3 km/h (5:20 al km): la soglia di un amatore allenato, fra
+  12050 (9,7 km/h, 9,8) e 12080 (12 km/h, 11,5). La corsa senza passo resta 8,3. Prima vengono, come prima, le parole che
+  Java conosce («padel», «yoga») e la lettura del nome (2026-11-15 (5)).
+- **Quando la lettura del nome arriva dopo, calorie e carico si ricalcolano.** Un nome scritto per la prima volta nel foglio
+  o in «Altro sport» dal vivo non è ancora letto quando l'allenamento si salva: la lettura parte in quel momento, in
+  sottofondo, e l'allenamento si salva con il ripiego. Il lettore, quando scrive una lettura che dice uno sport
+  (`SportNameReader.read`), chiama `ManualActivityService.repriceFromTheName`: gli «Altro» dell'atleta con quel nome, scritti
+  a mano o dal vivo (`NamedSports.namedByTheAthlete`), prendono calorie e carico dallo sport letto, con lo stesso conto del
+  foglio (`ManualEffort`) e il MET di `NamedSports.metOf`, sul tempo di ognuno. Una lettura si scrive una volta, quindi a quel
+  punto ogni allenamento con quel nome è stato contato senza: tutti col ripiego, o con le parole note, che danno lo stesso
+  numero. Due istruzioni e non una per riga: gli allenamenti con un nome (`ActivityQueryRepository.namedByTheAthlete`, al più
+  500) e i numeri nuovi scritti insieme (`repriceNamed`), con l'atleta nella query e, nella stessa istruzione, la riga
+  dell'osservazione `MANUAL` o `IN_APP` in `activity_sources`: senza, una registrazione dal vivo tornava al ripiego al primo
+  orologio tolto (`ActivityService` ricostruisce dalle fonti). Un evento solo, `ActivityChangedEvent`, perché la
+  «Condizione» in cache si rifaccia. Il motocross di Luca, 90 minuti a 74 kg: 1.156 kcal salvate col ripiego, 841 dopo la
+  lettura («intenso», 8,0).
+
+**Cosa non cambia, di proposito.**
+- **Lo storico**: ogni riga ha una cifra sola, i km, le serie o i minuti, per ogni allenamento (`workout-history.html`), e
+  le calorie non ci stanno; la riga di un allenamento a mano apre la sua pagina, che le dice.
+- **La pagina di una registrazione dal vivo** (`/sessions/{id}`, «Cosa hai fatto»): distanza, passo e pause, senza calorie.
+  Una riga dello storico dal vivo porta lì. Aggiungerle è una decisione di Luca.
+- **Il resto del ripiego di «Altro» resta «come la corsa»**: i distretti, le zone di un dolore, il peso sulla «Condizione»
+  di un «Altro» senza carico salvato (`WorkoutCost`). Luca ha parlato di calorie e carico.
+- **Un'attività importata come «Altro» senza calorie** - uno «Yoga» di un orologio, che l'app non ha - si stima con lo stesso
+  MET, 11,0, nelle colonne dei sette giorni e in «Bruciate in allenamento»: prima 8,3. Non ha un nome da leggere (il titolo
+  di un'attività importata non va al modello).
+- **I nomi già letti prima di oggi non si ricalcolano**: la lettura c'era già, e gli allenamenti salvati prima del 14/11
+  restano con i numeri che hanno. Nessuna migrazione dei dati.
+- **Il ricalcolo usa il profilo di oggi**: un peso cambiato fra il salvataggio e la lettura sposta di poco le calorie.
+- **Il carico satura**: per chi ha la capacità stimata sotto gli 11 MET (un uomo di 35 anni ha 10,85 nel conto di
+  `ManualEffort`, una donna della stessa età 9,15) un'ora di «Altro» non capito vale quanto un'ora alla massima intensità
+  (`TrainingLoadCalculator` tiene la frazione a 1), come una corsa a 5:20 al km. È lo stesso per una corsa scritta a mano a
+  quel passo.
+- **La conferma del foglio** dice le calorie del ripiego come le altre, senza dire che sono di una corsa in soglia.
+
+**Provato.** Viste rosse togliendo la correzione una per una: il MET di «Altro» a 8,3
+(`ManualEffortTest.anotherSportNotUnderstoodIsAThresholdRun`, `AnotherSportHasItsNameTest.anUnknownSportLoadsLikeARun`); il
+ricalcolo che non guarda il nome, che usa il ripiego, che non pubblica l'evento
+(`ManualActivityTest.theReadingThatLandsLaterRepricesTheWorkouts`); il lettore che non chiama il ricalcolo
+(`ANamedSportIsReadOnceTest.theReadingThatLandsRepricesTheWorkouts`); la cartolina senza le calorie e senza il tetto delle
+tre colonne (`StoryCardServiceTest.theCaloriesTakeAColumnThatIsFree`); la casella che non c'è, e quella che c'è anche con il
+battito (`ARunCardHasItsTimeAndGradeTest`). Sul PostgreSQL vero `ANamedWorkoutIsRepricedIT`, vista rossa togliendo l'atleta
+dall'aggiornamento, la fonte dall'aggiornamento, l'osservazione, la fonte dalla lettura. Nel banco a 390, in Galassia e in
+Bento, dal foglio vero: un «Motocross» (ricalcolato dalla lettura, 841 kcal), una corsa di 8 km e uno «Zxq» non letto (578
+kcal in 45 minuti, in soglia), la carta di «Attività recenti», la pagina di ognuno e la cartolina.

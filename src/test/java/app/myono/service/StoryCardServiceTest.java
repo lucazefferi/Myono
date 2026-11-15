@@ -120,6 +120,37 @@ class StoryCardServiceTest {
     }
 
     /**
+     * <b>Le calorie entrano dove manca una colonna</b> (15/11, Luca, sulle attività scritte a mano: <i>«devono anche
+     * mostrare le calorie consumate [...] Idem la card condivisibile»</i>). Un «Motocross» o una palestra scritti a mano non
+     * hanno distanza né passo, e la cartolina diceva solo il tempo; ora tempo e calorie. Le colonne restano al più tre:
+     * una corsa con distanza, tempo e passo è piena, e le calorie non spingono fuori il passo. Zero non è una colonna, e
+     * senza peso nel profilo le calorie non ci sono.
+     */
+    @Test
+    @DisplayName("senza distanza o senza passo le calorie prendono il posto vuoto; una corsa piena resta di tre")
+    void theCaloriesTakeAColumnThatIsFree() {
+        allenamento(new StoryFacts(ALLENAMENTO, false, null, 5400, null, 812, null, null));
+        StoryCard card = cartolina();
+        assertThat(card.stats()).extracting(StoryCard.Stat::label).containsExactly("Tempo", "Calorie");
+        assertThat(card.stats()).extracting(StoryCard.Stat::value).containsExactly("1:30:00", "812 kcal");
+
+        allenamento(new StoryFacts(ALLENAMENTO, false, 4200.0, 3120, null, 260, null, null));
+        assertThat(cartolina().stats()).extracting(StoryCard.Stat::label)
+                .as("una camminata senza passo misurato").containsExactly("Distanza", "Tempo", "Calorie");
+
+        allenamento(new StoryFacts(ALLENAMENTO, false, 10000.0, 2903, 290.0, 712, null, null));
+        assertThat(cartolina().stats()).extracting(StoryCard.Stat::label)
+                .containsExactly("Distanza", "Tempo", "Passo medio");
+
+        allenamento(new StoryFacts(ALLENAMENTO, false, null, 5400, null, 0, null, null));
+        assertThat(cartolina().stats()).extracting(StoryCard.Stat::label)
+                .as("«0 kcal» su una foto direbbe una cosa falsa").containsExactly("Tempo");
+        allenamento(new StoryFacts(ALLENAMENTO, false, null, 5400, null, null, null, null));
+        assertThat(cartolina().stats()).extracting(StoryCard.Stat::label)
+                .as("senza peso nel profilo: niente calorie, e niente trattino").containsExactly("Tempo");
+    }
+
+    /**
      * <b>Il tonnellaggio prende il posto delle calorie.</b> Le colonne sono al massimo tre, quindi è
      * una che cede: le calorie di una seduta sono una stima da durata e peso corporeo — lo stesso
      * numero per un'ora leggera e per un'ora pesante — mentre il tonnellaggio è misurato serie per

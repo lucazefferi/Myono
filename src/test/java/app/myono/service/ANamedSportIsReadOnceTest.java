@@ -102,8 +102,9 @@ class ANamedSportIsReadOnceTest {
     private final AiBudgetGuard budget = mock(AiBudgetGuard.class);
     private final ChatClient model = mock(ChatClient.class, Answers.RETURNS_DEEP_STUBS);
     private final AthleteClock clock = romeClock();
+    private final ManualActivityService manual = mock(ManualActivityService.class);
     private final SportNameReader reader = new SportNameReader(coach, budget, table, app.myono.TestJson.mapper(), clock,
-            namedSports);
+            namedSports, manual);
 
     private static AthleteClock romeClock() {
         AthleteClock clock = mock(AthleteClock.class);
@@ -170,6 +171,25 @@ class ANamedSportIsReadOnceTest {
      * Il caso di Luca per intero: il motocross accanto a un'altra seduta dura per le gambe. Con «Altro» come la corsa non
      * dura non c'era nessun conflitto, da nessuna delle due parti.
      */
+    /**
+     * <b>La lettura arrivata rifà calorie e carico</b> (15/11, Luca: <i>«Se sport è riconosciuto stima sennò va bene come
+     * corsa in soglia»</i>). Il primo motocross scritto a mano si salva come una corsa in soglia, perché il nome non è
+     * ancora letto; quando la lettura arriva, chi l'ha scritta lo dice a chi ha salvato l'allenamento. Una volta sola, e
+     * niente per un nome letto «non è uno sport», che resta in soglia.
+     */
+    @Test
+    @DisplayName("la lettura scritta rifà calorie e carico degli allenamenti con quel nome; «non è uno sport» no")
+    void theReadingThatLandsRepricesTheWorkouts() {
+        theModelAnswers(MOTOCROSS);
+        assertThat(reader.read(ATHLETE, "Motocross")).isTrue();
+        verify(manual).repriceFromTheName(ATHLETE, "Motocross", NamedSports.loadOf(reader.parse(MOTOCROSS).orElseThrow())
+                .orElseThrow());
+
+        theModelAnswers("{\"sport\":false}");
+        assertThat(reader.read(ATHLETE, "Pippo")).isTrue();
+        verify(manual, never()).repriceFromTheName(eq(ATHLETE), eq("Pippo"), any());
+    }
+
     @Test
     @DisplayName("il conflitto si dice nei due versi: il motocross oggi prima delle ripetute, e la palestra di gambe prima del motocross")
     void theClashIsSaidBothWays() {

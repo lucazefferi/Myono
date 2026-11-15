@@ -43,7 +43,11 @@ import app.myono.service.SessionLoads.Intensity;
  *
  * <p><b>Quando.</b> In sottofondo, dopo che una seduta «Altro» è stata salvata o che un conto ha cercato un nome mai
  * letto ({@link NamedSports}, {@link OtherSportNamed}): chi salva non aspetta. Se il modello non c'è, non risponde o il
- * tetto rifiuta, non succede niente e i conti restano «come la corsa».
+ * tetto rifiuta, non succede niente e i conti restano «come la corsa» (le calorie e il carico di un allenamento: come
+ * una corsa in soglia, dal 15/11).
+ *
+ * <p><b>E dopo.</b> Una lettura scritta che dice uno sport ricalcola calorie e carico degli allenamenti «Altro» con quel
+ * nome salvati prima che arrivasse ({@link ManualActivityService#repriceFromTheName}, 15/11).
  *
  * <p>La risposta non arriva all'atleta: sono valori di un elenco, e per questo non porta il confine sulla salute né il
  * controllo delle risposte ({@code EveryCoachKeepsTheHealthBoundaryTest}).
@@ -127,6 +131,7 @@ public class SportNameReader {
     private final ObjectMapper json;
     private final AthleteClock clock;
     private final NamedSports namedSports;
+    private final ManualActivityService manual;
 
     /**
      * I nomi chiesti da poco, per atleta: una lettura non riuscita non riparte a ogni pagina. Con un tetto e una scadenza,
@@ -136,7 +141,8 @@ public class SportNameReader {
             .expireAfterWrite(NamedSports.ASK_AGAIN_AFTER).maximumSize(10_000).build();
 
     public SportNameReader(CoachClient coach, AiBudgetGuard budget, NamedSportLoadRepository stored, ObjectMapper json,
-            AthleteClock clock, NamedSports namedSports) {
+            AthleteClock clock, NamedSports namedSports, ManualActivityService manual) {
+        this.manual = manual;
         this.namedSports = namedSports;
         this.clock = clock;
         this.coach = coach;
@@ -179,6 +185,12 @@ public class SportNameReader {
         boolean written = stored.writeOnce(userId, key, read.get());
         // Scritta, da questa lettura o da una arrivata prima: chi conta la deve vedere adesso, non fra trenta minuti.
         namedSports.landed(userId, key);
+        if (written) {
+            // Gli allenamenti salvati con questo nome prima della lettura hanno il ripiego, come una corsa in soglia
+            // (15/11): calorie e carico si rifanno adesso dallo sport letto. Solo da chi ha scritto la lettura, una volta.
+            NamedSports.loadOf(read.get()).ifPresent(load -> manual.repriceFromTheName(userId,
+                    NamedSports.cleanName(name), load));
+        }
         return written;
     }
 

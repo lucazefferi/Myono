@@ -255,7 +255,10 @@ class AnotherSportHasItsNameTest {
     @Test
     @DisplayName("uno sport sconosciuto carica come la corsa: intensita', Condizione, distretti, zone di un dolore")
     void anUnknownSportLoadsLikeARun() {
-        assertThat(WorkoutEnergyEstimate.metFor(SportType.OTHER)).isEqualByComparingTo(WorkoutEnergyEstimate.metFor(SportType.RUNNING));
+        // Il MET no, dal 15/11 (Luca: «Se sport è riconosciuto stima sennò va bene come corsa in soglia»): la corsa in soglia
+        // del Compendium, 11,0 a 11,3 km/h (12070), per le calorie e il carico; la corsa senza passo resta 8,3, un trotto.
+        assertThat(WorkoutEnergyEstimate.metFor(SportType.OTHER)).isEqualByComparingTo("11.0")
+                .isGreaterThan(WorkoutEnergyEstimate.metFor(SportType.RUNNING));
         assertThat(WorkoutEnergyEstimate.metFor(SportType.TRAINING)).as("l'allenamento generico resta com'era")
                 .isLessThan(WorkoutEnergyEstimate.metFor(SportType.RUNNING));
         assertThat(app.myono.dto.WorkoutCost.ofDuration(null, null, 3600, "OTHER").points()).as("un'ora sulla Condizione")

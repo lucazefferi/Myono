@@ -30,6 +30,10 @@ import app.myono.model.SportType;
  * because these are reporting queries: they select a handful of columns, aggregate, and never need
  * an entity. Running them through JPA would build objects only to discard them.
  *
+ * <p>One write lives here too, because it is the other half of a read here: the calories and the load of the workouts that
+ * were priced before their sport's name was read ({@link #namedByTheAthlete}, {@link #repriceNamed}), one statement over
+ * arrays.
+ *
  * <p><b>Every method takes a user id and every SQL statement filters on it.</b> That is not a
  * convention here, it is the thing standing between one athlete and another's medical data (spec
  * §7.6). Values are always bound as parameters — no SQL is ever assembled from user input.
@@ -153,6 +157,92 @@ public class ActivityQueryRepository {
                 WHERE user_id = ? AND start_time >= now() - make_interval(days => ?)
                 """, Double.class, userId, days);
         return total != null ? total : 0.0;
+    }
+
+    /**
+     * Gli allenamenti «Altro» a cui l'atleta ha dato il nome - scritti a mano o fatti dal vivo, come
+     * {@code NamedSports.namedByTheAthlete} -, per ricalcolarne calorie e carico quando la lettura del nome arriva (15/11).
+     * Chi chiama guarda il titolo con la regola dei nomi, che è in Java ({@code NamedSports.keyOf}: «MOTOCROSS 🏍» è
+     * «motocross»), e scrive con {@link #repriceNamed}. Al più {@link #NAMED_READ}, i più recenti: il tetto è una difesa
+     * contro un conto senza fine, non la finestra - un nome si legge il giorno in cui si scrive la prima volta.
+     */
+    public List<Named> namedByTheAthlete(UUID userId) {
+        return jdbc.query("""
+                SELECT a.id, a.title, COALESCE(NULLIF(a.moving_time_s, 0), a.duration_s) AS seconds
+                  FROM activities a
+                 WHERE a.user_id = ? AND upper(a.sport_type) = 'OTHER' AND a.source IN ('MANUAL', 'IN_APP')
+                   AND a.title IS NOT NULL
+                 ORDER BY a.start_time DESC, a.id DESC
+                 LIMIT ?
+                """, (rs, row) -> new Named(rs.getObject("id", UUID.class), rs.getString("title"),
+                        rs.getObject("seconds", Integer.class)), userId, NAMED_READ);
+    }
+
+    /** Il tetto di {@link #namedByTheAthlete}. */
+    static final int NAMED_READ = 500;
+
+    /**
+     * Un allenamento «Altro» con il nome che gli ha dato l'atleta.
+     *
+     * @param seconds il tempo in movimento, o la durata: quello su cui l'allenamento a mano e quello dal vivo contano
+     *                calorie e carico ({@code ManualEffort})
+     */
+    public record Named(UUID id, String title, Integer seconds) {
+    }
+
+    /**
+     * Le calorie e il carico nuovi di un allenamento; null dove non si possono dire, e lì resta quello che c'era.
+     *
+     * @param load il carico, già alla scala della colonna (un decimale)
+     */
+    public record Priced(Integer kcal, java.math.BigDecimal load) {
+    }
+
+    /**
+     * Scrive le calorie e il carico di questi allenamenti dell'atleta, in un'istruzione sola, e solo dove l'allenamento è
+     * ancora un «Altro» scritto dall'atleta: uno a cui nel frattempo si è unito un orologio, che ne ha preso il posto,
+     * tiene i numeri suoi.
+     *
+     * <p><b>Anche nella sua osservazione</b> ({@code activity_sources}, la riga {@code MANUAL} o {@code IN_APP} accanto a
+     * lui): un allenamento si ricostruisce dalle fonti che restano quando se ne toglie una ({@code ActivityService}), e
+     * con i numeri nuovi solo sulla riga di {@code activities} una registrazione dal vivo tornerebbe al ripiego al primo
+     * orologio tolto. Una riga a mano che non ha ancora un'osservazione la prende alla prima fusione, con i numeri che ha.
+     *
+     * @return quanti allenamenti sono stati scritti
+     */
+    public int repriceNamed(UUID userId, Map<UUID, Priced> priced) {
+        if (priced.isEmpty()) {
+            return 0;
+        }
+        List<UUID> ids = new ArrayList<>(priced.keySet());
+        Integer written = jdbc.query("""
+                WITH v AS (
+                    SELECT * FROM unnest(CAST(? AS uuid[]), CAST(? AS integer[]), CAST(? AS numeric[]))
+                           AS v(id, kcal, load)
+                ), repriced AS (
+                    UPDATE activities a
+                       SET calories = COALESCE(v.kcal, a.calories), training_load = COALESCE(v.load, a.training_load)
+                      FROM v
+                     WHERE a.user_id = ? AND a.id = v.id
+                       AND upper(a.sport_type) = 'OTHER' AND a.source IN ('MANUAL', 'IN_APP')
+                    RETURNING a.id, a.calories, a.training_load
+                ), observed AS (
+                    UPDATE activity_sources s
+                       SET calories = r.calories, training_load = r.training_load
+                      FROM repriced r
+                     WHERE s.user_id = ? AND s.activity_id = r.id AND s.provider IN ('MANUAL', 'IN_APP')
+                    RETURNING s.id
+                )
+                SELECT CAST(count(*) AS integer) AS n FROM repriced
+                """, statement -> {
+            var con = statement.getConnection();
+            statement.setArray(1, con.createArrayOf("uuid", ids.toArray()));
+            statement.setArray(2, con.createArrayOf("integer", ids.stream().map(id -> priced.get(id).kcal()).toArray()));
+            statement.setArray(3, con.createArrayOf("numeric", ids.stream().map(id -> priced.get(id).load()).toArray()));
+            statement.setObject(4, userId);
+            statement.setObject(5, userId);
+        }, rs -> rs.next() ? rs.getInt("n") : 0);
+        return written == null ? 0 : written;
     }
 
     /**
