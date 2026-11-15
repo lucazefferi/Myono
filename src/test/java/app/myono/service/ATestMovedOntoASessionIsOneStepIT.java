@@ -152,4 +152,31 @@ class ATestMovedOntoASessionIsOneStepIT extends DatabaseIntegrationTestBase {
                 .as("la palestra annullata nello stesso pacchetto").isEqualTo("SKIPPED");
         theTestHasTakenTheThresholdsPlace(answer);
     }
+
+    /**
+     * Dopo il test, uno spostamento sul suo giorno nuovo (revisione indipendente, 14/11): la soglia è ancora da fare, ma il test
+     * dello stesso giro la toglie. Prima la mossa era rifiutata con «giorno occupato, annulla prima», e l'annullamento rispondeva
+     * «è già nella proposta»: il modello non aveva una strada.
+     */
+    @Test
+    @DisplayName("dopo il test, una seduta d'altro spostata sul giorno del test non trova il giorno occupato dalla soglia")
+    void aMoveOntoTheTestsNewDayAfterTheTest() {
+        lucasWeek("test-then-move");
+        UUID bike = sessions.save(session(SportType.CYCLING, monday.plusDays(1), null, "Bici")).getId();
+        ToolContext asked = turn("Il test lunedì al posto della soglia, togli la palestra e porta la bici a lunedì");
+
+        gestures.proposeEventChange(test.toString(), monday.toString(), null, null, asked);
+        operations.proposePlannedSessionChange("CANCEL", gym.toString(), null, null, null, asked);
+        Map<String, Object> move = operations.proposePlannedSessionChange("MOVE", bike.toString(), monday.toString(), null,
+                null, asked);
+
+        assertThat(move.get("status")).as("il giorno lo libera il test: %s", move).isNotEqualTo("rejected");
+        Map<String, Object> answer = operations.confirmPendingChange(turn("Sì"));
+        assertThat(jdbc.queryForObject("SELECT planned_on FROM planned_sessions WHERE id = ?", LocalDate.class, bike))
+                .as("la bici è lunedì, accanto al test").isEqualTo(monday);
+        assertThat(jdbc.queryForObject("SELECT status FROM planned_sessions WHERE id = ?", String.class, gym))
+                .isEqualTo("SKIPPED");
+        jdbc.update("UPDATE planned_sessions SET planned_on = ? WHERE id = ?", monday.plusDays(1), bike);
+        theTestHasTakenTheThresholdsPlace(answer);
+    }
 }
