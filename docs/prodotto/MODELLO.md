@@ -298,6 +298,10 @@ ipotesi.
   una foto, in un disegno), il meccanismo probabile (*«una contrazione eccentrica brusca quando il piede batte a
   terra»*), le ipotesi più probabili (contrattura, stiramento lieve, sovraccarico, contusione). **Sempre come
   possibilità, mai come certezza**: mai *«hai una lesione di secondo grado»*, mai *«non serve il medico»*.
+- **La zona si chiama col suo nome, con il lato**, in ogni frase che la nomina: *«gli ischiocrurali della coscia
+  sinistra»*, *«il ginocchio destro»*, mai *«i posteriori»* o un nome accorciato. **E un allenamento che ha caricato la zona
+  di un dolore aperto lo dice**: mai *«ha caricato leggermente le gambe»* per un motocross con gli ischiocrurali
+  infortunati (Luca, 15/11, sulla carta della Home).
 - **Ogni risposta che legge un dolore - la struttura, cosa potrebbe essere, come curarlo - ha una frase fissa**, una
   volta sola, così com'è, **verso la fine e prima della domanda finale** se ce n'è una (la regola E della chat e i
   riquadri finiscono con una domanda, e la home la cerca in fondo al testo, `BoxAdvice.closingQuestion`): *«Ricorda che
