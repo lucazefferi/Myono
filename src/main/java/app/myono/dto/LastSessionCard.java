@@ -106,6 +106,17 @@ public record LastSessionCard(ActivitySummary activity, Integer zone, WorkoutRat
     }
 
     /**
+     * Se un allenamento che non è palestra ha la casella delle calorie (15/11, Luca: <i>«Le attività inserite a mano devono
+     * anche mostrare le calorie consumate»</i>): erano salvate e la carta non le diceva. Al posto della zona del battito,
+     * quando il battito non c'è - un allenamento scritto a mano o registrato dal vivo non ne ha mai uno -, così la carta
+     * di una corsa a mano ha le caselle di una corsa dell'orologio, e quella dell'orologio resta com'era. Senza calorie,
+     * o con zero, la casella non c'è: senza peso nel profilo non ci sono.
+     */
+    public boolean showsCaloriesInsteadOfTheHeart() {
+        return !isGym() && hasCalories() && activity.avgHeartRate() == null;
+    }
+
+    /**
      * Una seduta tracciata qui senza un chilo sollevato: corpo libero. Il tonnellaggio e' zero perche'
      * non si misura in chili, non perche' la seduta non ci sia stata, e il riquadro lo dice.
      */

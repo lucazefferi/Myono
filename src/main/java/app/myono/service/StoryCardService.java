@@ -40,6 +40,9 @@ public class StoryCardService {
     private static final String KG = " kg";
     private static final String KCAL = " kcal";
 
+    /** Le colonne di una cartolina: al più tre, e una che arriva prende il posto di una che manca. */
+    private static final int MAX_STATS = 3;
+
     private final StoryFactsRepository facts;
     private final ActivityQueryRepository activities;
     private final MessageSource messages;
@@ -110,7 +113,15 @@ public class StoryCardService {
         return NumberFormat.getIntegerInstance(locale).format(kg) + KG;
     }
 
-    /** Distance, time, pace: what a run, a ride or a swim arrives with. */
+    /**
+     * Distance, time, pace: what a run, a ride or a swim arrives with.
+     *
+     * <p><b>E le calorie nel posto che resta</b> (15/11, Luca, sulle attività scritte a mano: <i>«devono anche mostrare
+     * le calorie consumate [...] Idem la card condivisibile»</i>). Un «Motocross» o una palestra scritti a mano non hanno
+     * distanza né passo, e la cartolina diceva il solo tempo. Le colonne restano al più tre, come per la palestra: le
+     * calorie entrano dove manca una colonna, e non spingono fuori il passo di una corsa, che è misurato. Zero non è una
+     * colonna, e senza peso nel profilo le calorie non ci sono.
+     */
     private List<StoryCard.Stat> activityStats(StoryFacts found, Locale locale) {
         List<StoryCard.Stat> stats = new ArrayList<>(3);
         if (found.distanceMeters() != null && found.distanceMeters() > 0) {
@@ -122,6 +133,9 @@ public class StoryCardService {
         if (found.paceSecondsPerKm() != null && found.paceSecondsPerKm() > 0) {
             stats.add(stat("story.label.pace",
                     DistanceProgress.clock((int) Math.round(found.paceSecondsPerKm())) + PER_KM, locale));
+        }
+        if (stats.size() < MAX_STATS && found.calories() != null && found.calories() > 0) {
+            stats.add(stat("story.label.calories", found.calories() + KCAL, locale));
         }
         return List.copyOf(stats);
     }

@@ -3053,9 +3053,13 @@ da fare su Railway e nessuna variabile nuova. Dopo il deploy, il nome di una sed
 modello una volta per atleta e per nome, in sottofondo, sulla corsia del servizio (`service:sport-name` in `ai_calls`, nei 12
 al giorno per atleta, e al più tre letture di nomi al giorno). La riga dice anche se lo sport si misura in distanza
 (`by_distance`): la pagina dal vivo di una seduta «Altro» con quel nome usa il GPS e salva i km (dal 15/11, DECISIONI 2026-11-15 (6)). Le sedute scritte prima del deploy si leggono la prima volta che il coach o un conto le incontra.
-Senza chiave del modello, o con il tetto pieno, non succede niente: «Altro» resta «come la corsa». Una lettura che Luca
+Senza chiave del modello, o con il tetto pieno, non succede niente: «Altro» resta «come la corsa» (calorie e carico di un
+allenamento: come una corsa in soglia, 11 MET, dal 15/11). **Quando una lettura si scrive** gli allenamenti «Altro» a mano e
+dal vivo dell'atleta con quel nome si ricalcolano (calorie e carico, anche nella loro riga di `activity_sources`; nel registro
+«Repriced N named workouts»), e i riquadri della Home si riscrivono una volta (DECISIONI 2026-11-15 (8)): gli allenamenti con
+un nome già letto prima del deploy restano com'erano. Una lettura che Luca
 trova sbagliata si toglie cancellando la sua riga (`DELETE FROM named_sport_loads WHERE user_id = … AND name_key = …`, una
-cosa che decide Luca): il nome si rilegge alla prossima seduta, entro trenta minuti - tanto il processo ricorda la riga
+cosa che decide Luca, e la lettura nuova ricalcola gli allenamenti con quel nome): il nome si rilegge alla prossima seduta, entro trenta minuti - tanto il processo ricorda la riga
 di prima - o subito dopo un riavvio. Lo stesso per un nome rimasto «non letto» (`recognised = false`) per una risposta
 inservibile. Al deploy i commenti della Home si riscrivono una volta per tutti: l'impronta del prompt cambia. La tabella se ne va con l'account e con «ricomincia da
 capo», ed esce nell'export di un atleta (`scripts/export-athlete.sql`).

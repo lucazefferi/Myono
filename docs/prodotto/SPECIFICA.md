@@ -779,6 +779,15 @@ informativo senza vendor lock-in.
 > **[v4.519] (2026-11-09)** **Dopo un pasto dalla Home la piega «Registra un pasto» si chiude** appena la stima arriva, e la
 > pagina sale alla carta «Alimentazione» intera, con i numeri nuovi (sostituisce la piega aperta della v4.517; «Dettagli
 > alimentazione» resta com'era). Vale per il pasto scritto e per quello in foto. `docs/DECISIONI.md`, 2026-11-09 (1).
+> **[v4.566] (2026-11-15)** **Le calorie di un allenamento scritto a mano o dal vivo si vedono in «Attività recenti» e
+> sulla cartolina, e un «Altro» non capito vale una corsa in soglia.** In «Attività recenti» un allenamento senza battito ha
+> la casella «Calorie totali» (con le attive sotto) dove una corsa dell'orologio ha la zona; sulla cartolina le calorie
+> prendono la colonna che manca - un «Motocross» è «Tempo · Calorie» -, al più tre colonne, senza togliere il passo a una
+> corsa. Un «Altro» che né le parole note né la lettura del nome capiscono si stima come una corsa in soglia, 11 MET (prima
+> 8,3, «come la corsa»), nelle calorie e nel carico; quando la lettura del nome arriva, calorie e carico degli allenamenti a
+> mano e dal vivo con quel nome si ricalcolano dallo sport letto (sostituisce, per calorie e carico, «Un allenamento già
+> registrato tiene le calorie e il carico che aveva salvato» della v4.563). Lo storico e la pagina di una registrazione dal
+> vivo non cambiano. `docs/DECISIONI.md`, 2026-11-15 (8).
 > **[v4.563] (2026-11-15)** **Uno sport «Altro» carica per quello che è, letto dal suo nome**: il nome scritto dall'atleta
 > («Motocross») si legge una volta, in sottofondo, e dice quanto carica gambe, busto e core, se una sua seduta è dura per il
 > giorno dopo e quanto è intenso. Da lì lo usano la chat e i commenti del coach, le zone di un dolore, le calorie e il carico
@@ -793,6 +802,8 @@ informativo senza vendor lock-in.
 > **[v4.518] (2026-11-09)** **Uno sport che l'app non ha («Altro») carica come la corsa**: sulla «Condizione», nelle calorie
 > stimate, nei distretti e nelle zone di un dolore. Prima pesava come un allenamento generico. `docs/DECISIONI.md`, 2026-11-09 (2).
 > **[v4.563]** Dal 14/11 vale solo per un nome non ancora letto, o che non dice uno sport: vedi sopra.
+> **[v4.566]** Dal 15/11 le calorie e il carico di un «Altro» non capito sono quelli di una corsa in soglia, non della corsa:
+> vedi sopra.
 > **[v4.517] (2026-11-09)** **La carta dell'alimentazione si aggiorna sul posto**: dopo un pasto mandato, tolto o corretto
 > le pieghe aperte («Registra un pasto», «Dettagli alimentazione») restano aperte e la pagina non si sposta; dopo un pasto
 > dalla Home la tastiera si chiude e i numeri restano in cima, mentre salgono. `docs/DECISIONI.md`, 2026-11-09 (1).
@@ -2265,6 +2276,8 @@ informativo senza vendor lock-in.
 - **[v3.9] (2026-09-22) La cartolina da condividere di una seduta mostra TEMPO · SERIE ·
   TONNELLAGGIO**: le calorie cedono il posto perché sono una stima e il tonnellaggio è misurato. A
   corpo libero (nessun chilo sollevato) tornano le calorie.
+  > **[v4.566]** (2026-11-15) Un allenamento che non è palestra mostra distanza, tempo e passo, e le calorie nella colonna
+  > che manca, al più tre: un «Motocross» scritto a mano è «Tempo · Calorie» (`docs/DECISIONI.md`, 2026-11-15 (8)).
 - **[v3.16] (2026-09-23) Corsa, camminata ed escursione senza calorie misurate si stimano dalla
   strada fatta** (equazioni ACSM: circa 1 kcal per kg per km di corsa, mezza di cammino, più la
   salita), più il riposo dei loro minuti — per l'inserimento a mano e per le attività arrivate da un
@@ -2298,6 +2311,8 @@ informativo senza vendor lock-in.
   di battito**, per gli allenamenti che ne hanno uno: somma di ripetizioni × carico sulle sole serie
   spuntate. Un'ora di palestra sta quasi sempre in zona 1, quindi quel riquadro diceva la stessa
   cosa su ogni seduta. Zero non si stampa (corpo libero), e su una corsa il battito resta.
+  > **[v4.566]** (2026-11-15) e un allenamento che non è palestra, senza battito - scritto a mano o dal vivo -, mostra al suo
+  > posto le calorie totali, con le attive sotto (`docs/DECISIONI.md`, 2026-11-15 (8)).
 - **[v3.7] (2026-09-22) Cancellare un allenamento dalla home lo toglie anche dallo storico.** Una
   seduta di palestra vive in `workout_sessions` e ha una riga compagna in `activities` (quella che
   la fa contare nel volume e nel carico): la cancellazione dalla home toglieva solo la compagna e

@@ -70,10 +70,15 @@ public class WorkoutEnergyEstimate {
             return new BigDecimal("4.0");
         }
         return switch (sport) {
-            // «Altro», uno sport che l'app non ha (Luca, 09/11: «Sport sconosciuto carica come corsa»): quanto la corsa, finché
-            // non si sa di più. Prima 4.0 come l'allenamento generico, e un'ora di motocross pesava meno di una camminata veloce.
-            // Dal 14/11 chi ha il nome dello sport chiede prima a NamedSports.metOf, e arriva qui solo senza una lettura.
-            case RUNNING, OTHER -> new BigDecimal("8.3");
+            // La corsa senza un passo: codice 12030, 8 km/h, 8.3.
+            case RUNNING -> new BigDecimal("8.3");
+            // «Altro», uno sport che l'app non ha: come una corsa in soglia (Luca, 15/11: «Se sport è riconosciuto stima
+            // sennò va bene come corsa in soglia»). Codice 12070, corsa a 11,3 km/h (5:20 al km), 11.0: la soglia di un
+            // amatore allenato, fra 12050 (9,7 km/h, 9.8) e 12080 (12 km/h, 11.5). Era 8.3 dal 09/11 («Sport sconosciuto
+            // carica come corsa»), la corsa qui sopra, che e' un trotto e non una soglia; prima 4.0 come l'allenamento
+            // generico, e un'ora di motocross pesava meno di una camminata veloce. Chi ha il nome dello sport chiede prima a
+            // NamedSports.metOf (14/11), e arriva qui solo senza una lettura.
+            case OTHER -> new BigDecimal("11.0");
             case CYCLING -> new BigDecimal("6.8");
             case SWIMMING -> new BigDecimal("6.0");
             case HIKING -> new BigDecimal("6.0");

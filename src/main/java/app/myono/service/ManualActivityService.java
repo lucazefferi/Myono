@@ -10,6 +10,7 @@ import app.myono.model.PlannedSession;
 import app.myono.model.SorenessArea;
 import app.myono.model.SportType;
 import app.myono.model.TrainingPlan;
+import app.myono.repository.ActivityQueryRepository;
 import app.myono.repository.ActivityRepository;
 import app.myono.repository.PlannedSessionRepository;
 import app.myono.repository.TrainingPlanRepository;
@@ -114,12 +115,15 @@ public class ManualActivityService {
     private final PlannedSessionRepository sessions;
     private final TrainingPlanRepository plans;
     private final NamedSports namedSports;
+    private final ActivityQueryRepository queries;
 
     public ManualActivityService(ActivityRepository activities, IdGenerator ids,
             ManualEffort effort, UserService users, AthleteLanguage language,
             org.springframework.context.MessageSource messages,
             ApplicationEventPublisher events, DuplicateWorkoutMerge merge, AthleteClock clock,
-            PlannedSessionRepository sessions, TrainingPlanRepository plans, NamedSports namedSports) {
+            PlannedSessionRepository sessions, TrainingPlanRepository plans, NamedSports namedSports,
+            ActivityQueryRepository queries) {
+        this.queries = queries;
         this.namedSports = namedSports;
         this.activities = activities;
         this.ids = ids;
@@ -236,7 +240,9 @@ public class ManualActivityService {
         // kilometres, write it down, and watch the readiness ring not move at all. See ManualEffort
         // for how the intensity is derived instead of guessed. Deleting the row takes it all back
         // out again: the ratio is recomputed from the rows that remain, never accumulated.
-        // «Altro»: le parole che Java conosce, poi la lettura del nome (14/11); senza né l'una né l'altra, come la corsa.
+        // «Altro»: le parole che Java conosce, poi la lettura del nome (14/11); senza né l'una né l'altra come una corsa in
+        // soglia (15/11, WorkoutEnergyEstimate.metFor). La lettura di un nome nuovo parte adesso, in sottofondo, e quando
+        // arriva ricalcola calorie e carico di questo allenamento (repriceFromTheName).
         ManualEffort.Effort cost = effort.of(sport, meters, durationSeconds,
                 profileOf(userId), sport == SportType.OTHER
                         ? namedSports.metOf(userId, description).orElse(null) : null);
@@ -265,6 +271,60 @@ public class ManualActivityService {
         log.info("Recorded a manual {} activity for user {}{}", sport.id(), userId,
                 merged == null ? "" : " (merged into an activity already on file)");
         return Recorded.saved(cost, tickedBy(userId, kept, day, today), inLastWeek(day, today));
+    }
+
+    /**
+     * Le calorie e il carico degli allenamenti salvati con il ripiego, ricalcolati dalla lettura del loro nome appena
+     * arrivata (15/11). La chiama il lettore ({@link SportNameReader}) quando scrive una lettura che dice uno sport.
+     *
+     * <p><b>Perché c'è.</b> Un nome scritto per la prima volta nel foglio, o in «Altro sport» dal vivo, non è ancora letto
+     * quando l'allenamento si salva: la lettura parte in quel momento, in sottofondo, e l'allenamento si salva con il
+     * ripiego, come una corsa in soglia ({@link WorkoutEnergyEstimate#metFor}). Luca: <i>«Se sport è riconosciuto stima
+     * sennò va bene come corsa in soglia»</i>. Quando la lettura arriva, gli allenamenti «Altro» dell'atleta con quel nome
+     * - scritti a mano o dal vivo, {@link NamedSports#namedByTheAthlete} - prendono calorie e carico dallo sport letto, con
+     * lo stesso conto del foglio ({@link ManualEffort}) e il MET di {@link NamedSports#metOf(SportLoad, String)}, sul
+     * tempo di ognuno.
+     *
+     * <p><b>Sono tutti salvati con il ripiego.</b> La lettura di un nome si scrive una volta: prima di adesso non c'era,
+     * quindi ogni allenamento con quel nome l'ha contato senza - con il ripiego, o con le parole che Java conosce
+     * («padel»), che {@code metOf} mette prima della lettura e che danno lo stesso numero. Si rifà il conto con il profilo
+     * di oggi: un peso cambiato da allora sposta di poco anche le calorie.
+     *
+     * <p><b>Due istruzioni, non una per riga</b>: gli allenamenti con un nome, e i numeri nuovi scritti insieme
+     * ({@link ActivityQueryRepository#repriceNamed}); il nome si confronta in Java, con la regola dei nomi
+     * ({@link NamedSports#keyOf}). E un evento solo, perché la «Condizione» in cache si rifaccia.
+     *
+     * @return quanti allenamenti sono stati ricalcolati
+     */
+    @Transactional
+    public int repriceFromTheName(UUID userId, String name, SportLoad read) {
+        String key = NamedSports.keyOf(name);
+        java.math.BigDecimal met = key == null ? null : NamedSports.metOf(read, name).orElse(null);
+        app.myono.dto.AthleteProfile profile = met == null ? null : profileOf(userId);
+        if (profile == null) {
+            // Niente nome, niente MET o niente profilo: senza profilo non c'erano né calorie né carico da ricalcolare.
+            return 0;
+        }
+        java.util.Map<UUID, ActivityQueryRepository.Priced> priced = new java.util.LinkedHashMap<>();
+        for (ActivityQueryRepository.Named workout : queries.namedByTheAthlete(userId)) {
+            if (key.equals(NamedSports.keyOf(workout.title()))) {
+                ManualEffort.Effort cost = effort.of(SportType.OTHER, null, workout.seconds(), profile, met);
+                if (cost.kcal() != null || cost.trainingLoad() != null) {
+                    priced.put(workout.id(), new ActivityQueryRepository.Priced(cost.kcal(), cost.trainingLoad() == null
+                            ? null : BigDecimal.valueOf(cost.trainingLoad()).setScale(1, RoundingMode.HALF_UP)));
+                }
+            }
+        }
+        if (priced.isEmpty()) {
+            return 0;
+        }
+        int repriced = queries.repriceNamed(userId, priced);
+        if (repriced > 0) {
+            // Uno per atleta, non uno per allenamento: chi ascolta rifà la «Condizione» e i riquadri dell'atleta intero.
+            events.publishEvent(new app.myono.event.ActivityChangedEvent(userId, priced.keySet().iterator().next()));
+        }
+        log.info("Repriced {} named workouts of user {} once their sport was read", repriced, userId);
+        return repriced;
     }
 
     /**

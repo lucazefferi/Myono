@@ -148,6 +148,27 @@ class ManualEffortTest {
         assertThat(padel).isGreaterThan(yoga);
     }
 
+    /**
+     * <b>«Altro» non capito vale come una corsa in soglia</b> (15/11, Luca: <i>«Se sport è riconosciuto stima sennò va bene
+     * come corsa in soglia»</i>). Senza un MET suo - le parole che Java conosce o la lettura del nome - era «come la
+     * corsa» a 8,3 MET, che nel Compendium è un trotto a 8 km/h: ora 11,0, la corsa a 11,3 km/h (12070), per le calorie e
+     * per il carico. Più di una corsa scritta senza distanza, che resta 8,3.
+     */
+    @Test
+    @DisplayName("«Altro» senza un MET suo: calorie e carico come una corsa in soglia, 11 MET")
+    void anotherSportNotUnderstoodIsAThresholdRun() {
+        AthleteProfile me = athlete(Sex.MALE, 1990);
+
+        ManualEffort.Effort unknown = effort.of(SportType.OTHER, null, 60 * 60, me, null);
+        ManualEffort.Effort threshold = effort.of(SportType.OTHER, null, 60 * 60, me, new BigDecimal("11.0"));
+        ManualEffort.Effort jog = effort.of(SportType.RUNNING, null, 60 * 60, me, null);
+
+        assertThat(unknown.kcal()).as("le calorie di un'ora in soglia").isEqualTo(threshold.kcal())
+                .isGreaterThan(jog.kcal());
+        assertThat(unknown.trainingLoad()).as("e il carico").isEqualTo(threshold.trainingLoad())
+                .isGreaterThan(jog.trainingLoad());
+    }
+
     @Test
     @DisplayName("a session with no duration yields nothing at all")
     void nothingWithoutADuration() {

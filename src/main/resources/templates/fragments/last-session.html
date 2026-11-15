@@ -254,10 +254,10 @@
 
       ---------- tutto il resto ----------
 
-      A run reads distance, pace, zone, quality. Duration and distance are alternatives rather than
-      additions, which is what keeps the grid at four: a run's duration is its distance divided by
-      its pace. A metric with no reading behind it is left out rather than shown as a dash: a
-      treadmill session has no pace, and a watch worn without a strap has no heart rate.
+      A run reads distance, duration, pace, zone, quality (the duration since 13/10). A metric with no reading behind it
+      is left out rather than shown as a dash: a treadmill session has no pace, and a watch worn without a strap has no
+      heart rate. Where the heart rate is missing the calories take its place (15/11): a workout written by hand or
+      recorded live never has one, and its calories were stored and not shown.
 
       NOT FOLDED, in either place this is drawn. The newest workout's figures are what the card is
       for, and the older ones are already inside a fold - a second one within it would be two taps
@@ -273,13 +273,9 @@
         </li>
         <li class="metric">
             <span class="metric-label"><span th:replace="~{fragments/icons :: icon('load')}"></span><span th:text="#{lastSession.calories}">Calories</span></span>
-            <span class="metric-value" th:if="${block.hasCalories()}"
-                  th:text="${block.activity().calories()} + ' kcal'">420 kcal</span>
-            <!--/* Quante di quelle sono attive, cioe' quelle che la home e il monitor del cibo contano
-                 (Luca, 28/09): «353 totali» qui e «232 bruciate» in home erano lo stesso allenamento
-                 in due unita', e niente lo diceva. */-->
-            <span class="metric-sub" th:if="${block.hasCalories() and block.showsActiveKcal()}"
-                  th:text="#{lastSession.calories.active(${block.activeKcal()})}">di cui 232 attive</span>
+            <th:block th:if="${block.hasCalories()}">
+                <th:block th:replace="~{fragments/last-session :: caloriesFigures}"></th:block>
+            </th:block>
             <span class="metric-value metric-missing" th:unless="${block.hasCalories()}"
                   th:text="#{lastSession.missing.calories}">Not estimated</span>
         </li>
@@ -318,6 +314,14 @@
             <span class="metric-label"><span th:replace="~{fragments/icons :: icon('pace')}"></span><span th:text="#{lastSession.pace}">Average pace</span></span>
             <span class="metric-value" th:text="${block.activity().describePace()} + '/km'">5:09/km</span>
         </li>
+        <!--/* Le calorie al posto della zona, quando il battito non c'e' (15/11, Luca: «Le attivita' inserite a mano devono
+             anche mostrare le calorie consumate»): un allenamento scritto a mano o dal vivo un battito non lo ha, e le sue
+             calorie erano salvate e qui non si leggevano. Nessuna casella senza calorie (senza peso nel profilo non ci
+             sono): «0 kcal» o «Non stimate» direbbero altro (LastSessionCard). */-->
+        <li class="metric" th:if="${block.showsCaloriesInsteadOfTheHeart()}">
+            <span class="metric-label"><span th:replace="~{fragments/icons :: icon('load')}"></span><span th:text="#{lastSession.calories}">Calories</span></span>
+            <th:block th:replace="~{fragments/last-session :: caloriesFigures}"></th:block>
+        </li>
         <li class="metric" th:if="${block.activity().avgHeartRate() != null}">
             <span class="metric-label"><span th:replace="~{fragments/icons :: icon('heart')}"></span><span th:text="#{lastSession.hrZone}">Heart-rate zone</span></span>
             <!--/* The zone only when the athlete's maximum is known; without it, the bpm alone. */-->
@@ -352,6 +356,22 @@
     */-->
     <a th:replace="~{fragments/last-session :: workoutLoad(${block.activity().id()}, '/dashboard')}"></a>
 </div>
+
+
+<!--/*
+  Le calorie di un allenamento e, sotto, quante sono attive: nella casella della palestra e in quella che prende il posto
+  della zona del battito (15/11). Un frammento perche' le caselle sono due, e due copie di «di cui 232 attive» divergono
+  alla prima modifica. Legge `block` dal contesto, e lo include solo chi ha le calorie (LastSessionCard.hasCalories).
+*/-->
+<th:block th:fragment="caloriesFigures">
+            <span class="metric-value"
+                  th:text="${block.activity().calories()} + ' kcal'">420 kcal</span>
+            <!--/* Quante di quelle sono attive, cioe' quelle che la home e il monitor del cibo contano
+                 (Luca, 28/09): «353 totali» qui e «232 bruciate» in home erano lo stesso allenamento
+                 in due unita', e niente lo diceva. */-->
+            <span class="metric-sub" th:if="${block.showsActiveKcal()}"
+                  th:text="#{lastSession.calories.active(${block.activeKcal()})}">di cui 232 attive</span>
+</th:block>
 
 
 <!--/*

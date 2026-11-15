@@ -75,8 +75,11 @@ class ManualActivityTest {
                 new DuplicateWorkoutMerge(activities, mock(ActivitySourceRepository.class)), clock, sessions, plans,
                 // Vero, con una tabella vuota: le parole che Java conosce («padel») le legge lui, prima della tabella.
                 new NamedSports(mock(app.myono.repository.NamedSportLoadRepository.class),
-                        mock(org.springframework.context.ApplicationEventPublisher.class)));
+                        mock(org.springframework.context.ApplicationEventPublisher.class)), queries);
     }
+
+    private final app.myono.repository.ActivityQueryRepository queries =
+            mock(app.myono.repository.ActivityQueryRepository.class);
 
     private PlannedSessionRepository sessions;
     private TrainingPlanRepository plans;
@@ -478,15 +481,74 @@ class ManualActivityTest {
     @Test
     @DisplayName("the calorie estimate follows the activity described, not one figure for everything")
     void theEstimateReadsTheWords() {
-        int unknown = kcalForAnHourOf("qualcosa di strano");
+        Integer unknown = kcalForAnHourOf("qualcosa di strano");
 
-        // Le parole che non dicono niente valgono come una corsa dal 09/11 (Luca: «Sport sconosciuto carica come corsa»).
+        // Le parole che non dicono niente valgono come una corsa in soglia dal 15/11 (Luca: «Se sport è riconosciuto stima
+        // sennò va bene come corsa in soglia»); dal 09/11 al 15/11 come la corsa, 8,3.
         assertThat(kcalForAnHourOf("padel")).isGreaterThan(kcalForAnHourOf("yoga"));
-        assertThat(kcalForAnHourOf("yoga")).isLessThan(unknown);
+        assertThat(kcalForAnHourOf("padel")).isLessThan(unknown);
     }
 
-    /** An hour of "altro" described in words, recorded from scratch: the calories it is given. */
-    private int kcalForAnHourOf(String words) {
+    /**
+     * <b>La lettura del nome arriva dopo, e rifà calorie e carico</b> (15/11). Un nome scritto per la prima volta nel
+     * foglio non è ancora letto quando l'allenamento si salva: la lettura parte in quel momento, in sottofondo, e
+     * l'allenamento si salva come una corsa in soglia. Quando arriva, gli allenamenti «Altro» con quel nome si ricalcolano -
+     * lo stesso conto del foglio, con il MET della lettura - in un aggiornamento solo. «MOTOCROSS 🏍» è lo stesso nome; la
+     * vela no.
+     */
+    @Test
+    @DisplayName("la lettura arrivata dopo rifà calorie e carico degli allenamenti con quel nome")
+    void theReadingThatLandsLaterRepricesTheWorkouts() {
+        withAProfile();
+        UUID moto = UUID.randomUUID();
+        UUID shouted = UUID.randomUUID();
+        UUID sailing = UUID.randomUUID();
+        when(queries.namedByTheAthlete(athlete)).thenReturn(List.of(
+                new app.myono.repository.ActivityQueryRepository.Named(moto, "Motocross", 3600),
+                new app.myono.repository.ActivityQueryRepository.Named(shouted, "MOTOCROSS 🏍", 1800),
+                new app.myono.repository.ActivityQueryRepository.Named(sailing, "Vela", 3600)));
+        when(queries.repriceNamed(any(), any())).thenAnswer(call -> ((java.util.Map<?, ?>) call.getArgument(1)).size());
+        SportLoad motocross = new SportLoad(SessionLoads.Intensity.HEAVY, SessionLoads.Intensity.MODERATE,
+                SessionLoads.Intensity.MODERATE, true, SportLoad.Effort.VIGOROUS);
+
+        assertThat(service.repriceFromTheName(athlete, "Motocross", motocross)).isEqualTo(2);
+
+        @SuppressWarnings("unchecked")
+        ArgumentCaptor<java.util.Map<UUID, app.myono.repository.ActivityQueryRepository.Priced>> written =
+                ArgumentCaptor.forClass(java.util.Map.class);
+        verify(queries).repriceNamed(org.mockito.ArgumentMatchers.eq(athlete), written.capture());
+        app.myono.dto.AthleteProfile me = users.getProfile(athlete);
+        ManualEffort sameSum = new ManualEffort(new TrainingLoadCalculator());
+        ManualEffort.Effort hour = sameSum.of(SportType.OTHER, null, 3600, me, SportLoad.Effort.VIGOROUS.met());
+        ManualEffort.Effort half = sameSum.of(SportType.OTHER, null, 1800, me, SportLoad.Effort.VIGOROUS.met());
+        assertThat(written.getValue()).as("lo stesso conto del foglio, con il MET letto, sul tempo di ognuno")
+                .containsOnlyKeys(moto, shouted);
+        assertThat(written.getValue().get(moto).kcal()).isEqualTo(hour.kcal());
+        assertThat(written.getValue().get(moto).load())
+                .isEqualByComparingTo(BigDecimal.valueOf(hour.trainingLoad()).setScale(1, java.math.RoundingMode.HALF_UP));
+        assertThat(written.getValue().get(shouted).kcal()).isEqualTo(half.kcal());
+        assertThat(hour.kcal()).as("il motocross letto «intenso», 8 MET, sotto il ripiego in soglia")
+                .isLessThan(sameSum.of(SportType.OTHER, null, 3600, me, null).kcal());
+        org.mockito.Mockito.verify(events).publishEvent(org.mockito.ArgumentMatchers.any(
+                app.myono.event.ActivityChangedEvent.class));
+    }
+
+    @Test
+    @DisplayName("senza profilo, o senza allenamenti con quel nome, la lettura non scrive niente")
+    void theReadingWritesNothingWithoutAWeight() {
+        SportLoad light = new SportLoad(null, null, null, false, SportLoad.Effort.LIGHT);
+        when(queries.namedByTheAthlete(athlete)).thenReturn(List.of(
+                new app.myono.repository.ActivityQueryRepository.Named(UUID.randomUUID(), "Motocross", 3600)));
+
+        assertThat(service.repriceFromTheName(athlete, "Motocross", light)).as("il profilo non c'è").isZero();
+
+        withAProfile();
+        assertThat(service.repriceFromTheName(athlete, "Vela", light)).as("nessuno si chiama così").isZero();
+        verify(queries, never()).repriceNamed(any(), any());
+    }
+
+    /** An hour of "altro" described in words, recorded from scratch: the calories it is given, or null. */
+    private Integer kcalForAnHourOf(String words) {
         setUp();
         withAProfile();
         service.record(athlete, new ManualActivityForm("OTHER", null, "0", null, "60", null, null, words));
