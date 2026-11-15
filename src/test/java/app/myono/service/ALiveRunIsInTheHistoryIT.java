@@ -261,4 +261,54 @@ class ALiveRunIsInTheHistoryIT extends DatabaseIntegrationTestBase {
         assertThat(jdbc.queryForObject("SELECT status FROM planned_sessions WHERE id = ?", String.class, second))
                 .isEqualTo("PLANNED");
     }
+
+    /**
+     * Luca, 15/11, a fine motocross: «Non mi fa salvare allenamento» - «Non sono riuscito a salvarlo: l'allenamento resta sul
+     * telefono». «Altro sport» si avvia a tempo dall'08/11 (`LiveWorkoutService.TIME_ONLY`) e scrive una seduta con lo sport
+     * OTHER, ma il CHECK di `workout_sessions.sport` (V158) non l'aveva: ogni salvataggio era un vincolo violato. Le prove del
+     * servizio non lo vedevano, perché non scrivono sul database; questa sì.
+     */
+    @Test
+    @DisplayName("«Altro sport» a tempo si salva, con il suo nome: 33:41 di motocross e cinque pause")
+    void anotherSportSavesWithItsName() {
+        Instant start = Instant.now().minus(50, ChronoUnit.MINUTES).truncatedTo(ChronoUnit.SECONDS);
+        LiveWorkoutService.Saved saved = live.save(athlete, new LiveWorkoutService.LiveRun(UUID.randomUUID(),
+                SportType.OTHER, start, start.plusSeconds(2400), 2021, null, 5, Instant.now(), false), Instant.now(),
+                Locale.ITALIAN, "Motocross");
+
+        assertThat(saved.ok()).as("salvato: %s", saved).isTrue();
+        assertThat(jdbc.queryForMap("SELECT sport, plan_name, moving_s FROM workout_sessions WHERE id = ?", saved.sessionId()))
+                .containsEntry("sport", "OTHER").containsEntry("plan_name", "Motocross").containsEntry("moving_s", 2021);
+    }
+
+    /**
+     * E l'allenamento dello storico porta il nome (revisione indipendente, 15/11): finché il vincolo rifiutava ogni «Altro» dal
+     * vivo questa strada non era mai girata, e l'attività nasceva senza titolo - «Altro» nello storico invece di «Motocross», e
+     * con due «Altro» in programma lo stesso giorno chiudeva la prima invece di quella con il suo nome.
+     */
+    @Test
+    @DisplayName("il motocross dal vivo è «Motocross» nello storico, e chiude la sua seduta, non la vela dello stesso giorno")
+    void anotherSportKeepsItsNameInTheHistory() {
+        Instant start = Instant.now().minus(50, ChronoUnit.MINUTES).truncatedTo(ChronoUnit.SECONDS);
+        LocalDate day = start.atZone(clock.zoneOf(athlete)).toLocalDate();
+        UUID sailing = UUID.randomUUID();
+        UUID motocross = UUID.randomUUID();
+        jdbc.update("INSERT INTO planned_sessions (id, user_id, sport_type, planned_on, sport_name) VALUES (?, ?, 'OTHER', ?,"
+                + " 'Vela')", sailing, athlete, Date.valueOf(day));
+        jdbc.update("INSERT INTO planned_sessions (id, user_id, sport_type, planned_on, sport_name) VALUES (?, ?, 'OTHER', ?,"
+                + " 'Motocross')", motocross, athlete, Date.valueOf(day));
+
+        LiveWorkoutService.Saved saved = live.save(athlete, new LiveWorkoutService.LiveRun(UUID.randomUUID(),
+                SportType.OTHER, start, start.plusSeconds(2400), 2021, null, 5, Instant.now(), false), Instant.now(),
+                Locale.ITALIAN, "Motocross");
+        assertThat(saved.ok()).isTrue();
+
+        assertThat(jdbc.queryForObject("SELECT title FROM activities WHERE user_id = ?", String.class, athlete))
+                .as("lo storico dice lo sport scritto").isEqualTo("Motocross");
+        UUID activity = jdbc.queryForObject("SELECT id FROM activities WHERE user_id = ?", UUID.class, athlete);
+        assertThat(jdbc.queryForObject("SELECT done_activity_id FROM planned_sessions WHERE id = ?", UUID.class, motocross))
+                .as("chiude la seduta del motocross").isEqualTo(activity);
+        assertThat(jdbc.queryForObject("SELECT done_activity_id FROM planned_sessions WHERE id = ?", UUID.class, sailing))
+                .as("la vela resta da fare").isNull();
+    }
 }

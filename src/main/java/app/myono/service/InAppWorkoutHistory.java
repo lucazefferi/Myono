@@ -118,7 +118,8 @@ public class InAppWorkoutHistory {
      * in movimento e non sulla durata, perche' le pause non sono corsa. Senza GPS solo il tempo, e un passo non c'e'.
      *
      * <p>Senza titolo la corsa libera: il nome della seduta e' lo sport, e un orologio che si unisce tiene il suo; lo storico
-     * ripiega sullo sport. Le ripetute dal vivo (lotto 2) hanno il nome della loro scheda. L'orologio vince sui numeri (la regola delle sedute a blocchi in
+     * ripiega sullo sport. Le ripetute dal vivo (lotto 2) hanno il nome della loro scheda, e «Altro sport» il nome scritto
+     * dall'atleta («Motocross», 15/11). L'orologio vince sui numeri (la regola delle sedute a blocchi in
      * {@code DuplicateWorkoutMerge}), Myono sullo sport.
      */
     private void recordLive(UUID userId, WorkoutSession session, String externalId, int durationSeconds) {
@@ -133,8 +134,11 @@ public class InAppWorkoutHistory {
                 null, null, cost.paceSecondsPerKm() == null ? null
                         : app.myono.dto.Pace.storable(cost.paceSecondsPerKm().doubleValue()), null, null,
                 null, null, cost.kcal(), cost.trainingLoad(), externalId, Activity.SOURCE_IN_APP);
-        // Le ripetute dal vivo (lotto 2) portano il nome della scheda, come una seduta a blocchi; la corsa libera nessuno.
-        write(userId, workout, session.getPlanId() != null ? session.getPlanName() : null, session.getId());
+        // Le ripetute dal vivo (lotto 2) portano il nome della scheda, come una seduta a blocchi; la corsa libera nessuno. E
+        // «Altro sport» porta il suo nome scritto (15/11): senza, lo storico diceva «Altro» invece di «Motocross», e con due
+        // «Altro» lo stesso giorno l'allenamento chiudeva la prima seduta invece della sua (openSessionClosedBy legge il titolo).
+        boolean named = session.getPlanId() != null || session.getSport() == app.myono.model.SportType.OTHER;
+        write(userId, workout, named ? session.getPlanName() : null, session.getId());
     }
 
     private void write(UUID userId, WorkoutSession session, NewActivity workout) {
