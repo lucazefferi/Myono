@@ -258,10 +258,18 @@ public class LiveWorkoutController {
         model.addAttribute("byDistance", byDistance);
         model.addAttribute("timeOnly", timeOnly);
         model.addAttribute("gpsOff", timeOnly || locationOff);
+        // Il GPS spento dai consensi, detto a parte: gpsOff e' vero anche per uno sport a tempo, e una registrazione nata
+        // in distanza che si riapre su una pagina a tempo deve sapere quale dei due e' (run.js, drawnFor).
+        model.addAttribute("locationOff", locationOff);
         // Un nome non ancora letto: la lettura e' partita adesso, in sottofondo, e arriva in pochi secondi. La pagina puo'
-        // richiederlo prima di START (data-measure-url, qualche volta e basta); senza un nome, o con il GPS spento dai
-        // consensi, non c'e' niente da aspettare.
-        model.addAttribute("measurePending", ownName && !byDistance && !locationOff);
+        // richiederlo prima di START (data-measure-url, qualche volta e basta); senza un nome, con un nome gia' letto
+        // «non in distanza», o con il GPS spento dai consensi, non c'e' niente da aspettare.
+        model.addAttribute("measurePending", ownName && !byDistance && !locationOff
+                && planned.sportNameUnread(userId, session.get().id()));
+        // I tetti del salvataggio, per dire prima dell'invio che una registrazione dimenticata aperta non si salva: i
+        // numeri di LiveWorkoutService, da qui alla pagina e alla sua frase, e in nessun altro posto.
+        model.addAttribute("longestMovingS", LiveWorkoutService.LONGEST_MOVING_S);
+        model.addAttribute("longestElapsedS", LiveWorkoutService.LONGEST_ELAPSED.toSeconds());
         return "training/live-run";
     }
 
@@ -497,13 +505,15 @@ public class LiveWorkoutController {
      * qualche volta, quando e' stata aperta con il nome non ancora letto - la lettura parte in sottofondo e arriva in
      * pochi secondi, e la pagina che lo scopre si riapre con il GPS. Non chiama il modello: legge quello che
      * {@link app.myono.service.NamedSports} ricorda. La seduta si cerca per atleta ({@link PlannedSessionService#measuredByDistance}):
-     * l'id di un altro risponde falso, come una seduta che non c'e'.
+     * l'id di un altro risponde falso, come una seduta che non c'e'. {@code read} dice se la lettura c'e' gia': un nome
+     * letto «non in distanza» ferma le domande della pagina.
      */
     @GetMapping("/api/allenamento/misura")
     @ResponseBody
     public ResponseEntity<Map<String, Boolean>> measure(@RequestParam(name = "seduta") UUID seduta) {
         return ResponseEntity.ok().header("Cache-Control", "no-store")
-                .body(Map.of("byDistance", planned.measuredByDistance(currentUser.get().id(), seduta)));
+                .body(Map.of("byDistance", planned.measuredByDistance(currentUser.get().id(), seduta),
+                        "read", !planned.sportNameUnread(currentUser.get().id(), seduta)));
     }
 
     /**

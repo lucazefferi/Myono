@@ -179,7 +179,10 @@ class TheCoachReadsEveryWorkoutTest {
                 new app.myono.repository.ActivityQueryRepository.SportPeriod("RUNNING", 42, 380_000, 335.0, 158,
                         127_300L, 186, 81.4, 301, 612, 2_450.0),
                 new app.myono.repository.ActivityQueryRepository.SportPeriod("CYCLING", 3, 150_000, 120.0, null,
-                        18_000L, null, 86.0, null, null, null)));
+                        18_000L, null, 86.0, null, null, null),
+                // Un motocross dal vivo col GPS (15/11): 60 km in 1h12, cioe' «1:12 al km» se qualcuno fa la divisione.
+                new app.myono.repository.ActivityQueryRepository.SportPeriod("OTHER", 2, 60_000, 72.0, null,
+                        4_320L, null, null, null, null, null)));
 
         Map<String, Object> answer = tools(activities).getWorkoutsBetween("2026-02-01", "2026-09-30", null, null,
                 context());
@@ -198,6 +201,10 @@ class TheCoachReadsEveryWorkoutTest {
                 .containsEntry("elevationGainMetres", 2450L);
         assertThat(totals.get(1)).as("la pedivella non si raddoppia, e niente chiave dove niente è registrato")
                 .containsEntry("avgCadenceRpm", 86L).doesNotContainKeys("avgPowerWatts", "maxHeartRateBpm");
+        assertThat(totals.get(0)).containsEntry("paceSecPerKm", 335.0);
+        assertThat(totals.get(2)).as("uno sport «Altro» ha i km e il tempo, mai un passo: non e' una corsa da record")
+                .containsEntry("sport", "OTHER").containsEntry("distanceKm", 60.0).containsEntry("movingTime", "1:12:00")
+                .doesNotContainKey("paceSecPerKm");
         assertThat(answer.get("periodTotalsNote").toString()).contains("Never average the listed workouts");
     }
 

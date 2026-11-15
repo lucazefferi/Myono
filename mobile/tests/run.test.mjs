@@ -401,6 +401,42 @@ test('a sport by distance saves the metres of its laps, and one by time saves no
 });
 
 /*
+ * La pagina si disegna per la copia (15/11, revisione). Una registrazione nata in distanza riaperta su una pagina che il
+ * server ha disegnato a tempo - la seduta non c'e' piu', o la lettura del nome e' stata tolta - diceva «GPS spento nei
+ * consensi», che non era vero, e il passo al posto della velocita'. E' il caso inverso di quella nata a tempo su una pagina
+ * col GPS: in tutti e due la copia decide, e la pagina si adegua.
+ */
+test('the page is drawn for the copy: by time or by distance, whatever the server drew', () => {
+  const now = 10 * 3600 * 1000;
+  const laps = motocross(now, { byDistance: true, meters: 12400 });
+  assert.equal(run.drawnFor(laps, 'OTHER', true), 'distance', 'born by distance, on a page drawn by time');
+  assert.equal(run.drawnFor(laps, 'OTHER', false), null, 'already right');
+  assert.equal(run.drawnFor(motocross(now), 'OTHER', false), 'time', 'born by time, on a page drawn with the GPS');
+  assert.equal(run.drawnFor(motocross(now), 'OTHER', true), null);
+  assert.equal(run.drawnFor(null, 'OTHER', true), null, 'no copy: the page is the server\'s');
+  assert.equal(run.drawnFor({ sport: 'RUNNING' }, 'RUNNING', false), null, 'a run is never by time');
+  assert.equal(run.drawnFor(laps, 'RUNNING', false), null, 'another sport: that page is about to be replaced');
+});
+
+/*
+ * Una registrazione dimenticata «in corso» (dal 15/11 non si ferma piu' da sola): oltre dodici ore in movimento, o un
+ * giorno fra inizio e fine, il server non la salva. Il telefono lo dice prima dell'invio, con i tetti che la pagina
+ * porta dal server - non scritti qui una seconda volta - invece di «Questi numeri non si possono salvare» dopo.
+ */
+test('a recording longer than the server takes is told before it is sent', () => {
+  const limits = { movingS: 43200, elapsedS: 86400 };
+  const start = 1000000;
+  const run12 = { startedAt: start, stoppedAt: start + 43200 * 1000, movingMs: 43200 * 1000 };
+  assert.equal(run.tooLong(run12, limits), false, 'twelve hours to the second still saves');
+  assert.equal(run.tooLong({ ...run12, movingMs: 43201 * 1000, stoppedAt: start + 43201 * 1000 }, limits), true);
+  assert.equal(run.tooLong({ startedAt: start, stoppedAt: start + 86400 * 1000, movingMs: 3600000 }, limits), false);
+  assert.equal(run.tooLong({ startedAt: start, stoppedAt: start + 86401 * 1000, movingMs: 3600000 }, limits), true,
+    'an hour of moving, but a day and a second from START to STOP');
+  assert.equal(run.tooLong(run12, { movingS: 0, elapsedS: 0 }), false, 'a page without the ceilings says nothing');
+  assert.equal(run.tooLong(run12, {}), false);
+});
+
+/*
  * Un nome non ancora letto quando la pagina si apre: la lettura parte in sottofondo e arriva in pochi secondi, e la
  * pagina lo richiede al server prima di START. Qualche volta e basta, e mai dopo START: nessun giro senza fine.
  */
@@ -466,7 +502,7 @@ test('a copy seen or started in the future asks for no timer, and its time is ne
     assert.equal(card.clock, '0:00:00', 'started ' + ahead + ' ms from now');
     assert.equal('recheckIn' in card, false);
   }
-  assert.equal(run.STALE_RUN_MS, 60000, 'the minute is still the rule of the live intervals (intervals.js)');
+  assert.equal(run.STALE_RUN_MS, undefined, 'the minute is the rule of the live intervals only, and lives there');
 });
 
 /*

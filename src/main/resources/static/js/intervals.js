@@ -253,7 +253,14 @@
   }
 
   /**
-   * Le ripetute riprese da una copia. Una serie «in corso» che il telefono non ha toccato da piu' di STALE_RUN_MS si e'
+   * Oltre questo silenzio le ripetute «in corso» alla riapertura si sono interrotte (resume). Stava in run.js, per la corsa
+   * e per le ripetute; dal 15/11 la corsa non ha piu' la regola - una registrazione in corso resta in corso - ed e' rimasta
+   * solo qui.
+   */
+  var STALE_MS = 60000;
+
+  /**
+   * Le ripetute riprese da una copia. Una serie «in corso» che il telefono non ha toccato da piu' di STALE_MS si e'
    * interrotta - il telefono spento, il browser chiuso -: le ripetute non hanno pausa, quindi si fermano all'ultima volta
    * che il telefono le ha viste, e si va al riepilogo (interruptedAt, per la frase). Con la scheda cambiata, lo stesso, e
    * senza le serie: si salvano i totali.
@@ -270,7 +277,7 @@
       s.undo = null;
       return s;
     }
-    if (s.phase !== 'done' && now - s.lastSeen > core.STALE_RUN_MS) {
+    if (s.phase !== 'done' && now - s.lastSeen > STALE_MS) {
       stop(s, steps, s.lastSeen);
       s.undo = null;
       s.interruptedAt = s.lastSeen;

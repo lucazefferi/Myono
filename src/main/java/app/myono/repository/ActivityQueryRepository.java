@@ -321,8 +321,11 @@ public class ActivityQueryRepository {
                        -- It only happened when the array *was* null - that is, for an athlete who
                        -- has declared no kilometre target - so it never showed up until a new
                        -- account opened its dashboard, and then the page was a 500.
+                       -- And never the metres of an «Altro» sport (15/11): live, a motocross can carry the
+                       -- kilometres of the GPS, and sixty of them on a motorbike are not training volume. The
+                       -- session still counts below; its kilometres are read on the workout itself.
                        COALESCE(sum(a.distance_m)
-                                FILTER (WHERE ?::text[] IS NULL
+                                FILTER (WHERE (?::text[] IS NULL AND upper(a.sport_type) <> 'OTHER')
                                         OR a.sport_type = ANY(?::text[])), 0) AS meters,
                        count(a.id)                    AS sessions
                 FROM week_series w

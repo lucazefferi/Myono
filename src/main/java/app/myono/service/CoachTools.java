@@ -753,7 +753,11 @@ public class CoachTools {
         row.put("sport", sport.sportType());
         row.put("sessions", sport.sessions());
         row.put("distanceKm", round(sport.distanceMeters() / 1000.0));
-        row.put("paceSecPerKm", sport.paceSecondsPerKm() == null ? "unknown" : round(sport.paceSecondsPerKm()));
+        // Niente passo per uno sport «Altro» (15/11): dal vivo puo' avere i km del GPS - un motocross a 50 km/h -, e
+        // «72 secondi al chilometro» il coach lo leggerebbe come una corsa. Ha i km e il tempo.
+        if (SportType.normalize(sport.sportType()) != SportType.OTHER) {
+            row.put("paceSecPerKm", sport.paceSecondsPerKm() == null ? "unknown" : round(sport.paceSecondsPerKm()));
+        }
         row.put("avgHeartRateBpm", sport.avgHeartRate() == null ? "unknown" : sport.avgHeartRate());
         if (sport.movingSeconds() != null && sport.movingSeconds() > 0) {
             row.put("movingTime", Durations.asWritten((int) Math.min(Integer.MAX_VALUE, sport.movingSeconds())));

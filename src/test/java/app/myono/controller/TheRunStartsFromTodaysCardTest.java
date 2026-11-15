@@ -244,6 +244,9 @@ class TheRunStartsFromTodaysCardTest {
         PlannedSessionService planned = mock(PlannedSessionService.class);
         when(planned.plannedFor(athlete, TODAY)).thenReturn(List.of(motocross, yoga));
         when(planned.measuredByDistance(athlete, motocross.id())).thenReturn(true);
+        PlannedSessionView enduro = other(TODAY, PlannedStatus.PLANNED, "Enduro");
+        when(planned.plannedFor(athlete, TODAY)).thenReturn(List.of(motocross, yoga, enduro));
+        when(planned.sportNameUnread(athlete, enduro.id())).thenReturn(true);
         app.myono.service.HealthConsentService consents = mock(app.myono.service.HealthConsentService.class);
         LiveWorkoutController controller = new LiveWorkoutController(current, clock, planned,
                 mock(LiveWorkoutService.class), mock(app.myono.service.TrainingPlanService.class),
@@ -261,7 +264,16 @@ class TheRunStartsFromTodaysCardTest {
         assertThat(timed.get("byDistance")).isEqualTo(false);
         assertThat(timed.get("timeOnly")).isEqualTo(true);
         assertThat(timed.get("gpsOff")).isEqualTo(true);
-        assertThat(timed.get("measurePending")).as("la lettura puo' arrivare prima di START").isEqualTo(true);
+        assertThat(timed.get("measurePending")).as("lo yoga e' gia' letto, non in distanza: niente da aspettare")
+                .isEqualTo(false);
+        ExtendedModelMap unread = new ExtendedModelMap();
+        controller.run("OTHER", enduro.id(), "home", unread);
+        assertThat(unread.get("timeOnly")).isEqualTo(true);
+        assertThat(unread.get("measurePending")).as("la lettura puo' arrivare prima di START").isEqualTo(true);
+        assertThat(unread.get("locationOff")).isEqualTo(false);
+        assertThat(unread.get("longestMovingS")).as("i tetti del server, per la frase della registrazione troppo lunga")
+                .isEqualTo(43_200);
+        assertThat(unread.get("longestElapsedS")).isEqualTo(86_400L);
 
         ExtendedModelMap free = new ExtendedModelMap();
         controller.run("OTHER", null, "home", free);
@@ -274,7 +286,10 @@ class TheRunStartsFromTodaysCardTest {
         assertThat(off.get("byDistance")).isEqualTo(true);
         assertThat(off.get("gpsOff")).as("il GPS spento dai consensi vale anche qui").isEqualTo(true);
 
-        assertThat(controller.measure(motocross.id()).getBody()).containsEntry("byDistance", true);
-        assertThat(controller.measure(yoga.id()).getBody()).containsEntry("byDistance", false);
+        assertThat(off.get("locationOff")).isEqualTo(true);
+
+        assertThat(controller.measure(motocross.id()).getBody()).containsEntry("byDistance", true).containsEntry("read", true);
+        assertThat(controller.measure(yoga.id()).getBody()).containsEntry("byDistance", false).containsEntry("read", true);
+        assertThat(controller.measure(enduro.id()).getBody()).containsEntry("byDistance", false).containsEntry("read", false);
     }
 }

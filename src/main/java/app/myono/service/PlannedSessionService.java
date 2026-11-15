@@ -1987,6 +1987,17 @@ public class PlannedSessionService {
     }
 
     /**
+     * Se il nome di questa seduta «Altro» non e' ancora stato letto: la pagina dal vivo nasce a tempo, e ha senso che
+     * richieda fra poco come si misura ({@link #measuredByDistance}). Falso per un nome gia' letto, anche «non in
+     * distanza»; per la seduta di un altro atleta, cercata per atleta come sopra; e senza {@link NamedSports}.
+     */
+    @Transactional(readOnly = true)
+    public boolean sportNameUnread(UUID userId, UUID sessionId) {
+        String name = ownNameOf(userId, sessionId);
+        return name != null && namedSports != null && !namedSports.alreadyRead(userId, name);
+    }
+
+    /**
      * La seduta di oggi che una corsa dal vivo di questo sport chiude, se non ha una scheda: la prima ancora da fare di
      * quello sport, o di quello che chiude (un trail, la corsa: 13/10), nell'ordine in cui la corsa salvata la cerca
      * ({@link #openSessionClosedBy}, qui sopra, e la lista di {@link #plannedFor}, tutte e due per ora e id). Un'altra seduta dello stesso sport non si apre dal vivo: la corsa

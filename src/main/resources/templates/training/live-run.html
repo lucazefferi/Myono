@@ -43,6 +43,8 @@
                data-token-url=@{/api/allenamento/gettone}, data-leave-url=@{${leave}},
                data-gps-off=${gpsOff} ? 'yes' : null, data-time-only=${timeOnly == true} ? 'yes' : null,
                data-by-distance=${byDistance == true} ? 'yes' : null,
+               data-location-off=${locationOff == true} ? 'yes' : null,
+               data-longest-moving-s=${longestMovingS}, data-longest-elapsed-s=${longestElapsedS},
                data-measure-url=${measurePending == true and runSession != null} ? @{/api/allenamento/misura(seduta=${runSession.id()})} : null,
                data-own-name=${runSession != null} ? ${runSession.ownName()} : null,
                data-session-id=${runSession != null} ? ${runSession.id()} : null">
@@ -106,8 +108,8 @@
             <span class="live-figure-value"><b data-run-distance>0,00</b><small>km</small></span>
         </div>
         <div class="metric live-figure live-figure-pace">
-            <span class="metric-label" th:text="${bike} ? #{live.run.speed} : #{live.run.pace}">Pace</span>
-            <span class="live-figure-value"><b data-run-pace>-:--</b><small th:text="${bike} ? 'km/h' : '/km'">/km</small></span>
+            <span class="metric-label" data-run-pace-label th:text="${bike} ? #{live.run.speed} : #{live.run.pace}">Pace</span>
+            <span class="live-figure-value"><b data-run-pace>-:--</b><small data-run-pace-unit th:text="${bike} ? 'km/h' : '/km'">/km</small></span>
         </div>
     </div>
 
@@ -175,7 +177,7 @@
                         <span class="metric-value" data-run-summary-time>00:00</span>
                     </div>
                     <div class="metric live-summary-pace">
-                        <span class="metric-label" th:text="${bike} ? #{live.run.speedAvg} : #{live.run.paceAvg}">Avg pace</span>
+                        <span class="metric-label" data-run-pace-avg-label th:text="${bike} ? #{live.run.speedAvg} : #{live.run.paceAvg}">Avg pace</span>
                         <span class="metric-value" data-run-summary-pace>-:--</span>
                     </div>
                     <div class="metric">
@@ -252,6 +254,11 @@
         <li data-k="otherTab" th:text="#{live.run.otherTab}">The run is open in another tab.</li>
         <li data-k="notSaved" th:text="#{live.run.done.notSaved}">It isn't saved yet.</li>
         <li data-k="tooShort" th:text="#{live.run.done.tooShort}">Less than a minute.</li>
+        <!--/* Una registrazione oltre i tetti del server (15/11): le ore sono quelle di LiveWorkoutService, dal modello. */-->
+        <li data-k="tooLong" th:text="#{live.run.done.tooLong(${longestMovingS == null ? '' : longestMovingS / 3600}, ${longestElapsedS == null ? '' : longestElapsedS / 3600})}">Too long to be saved.</li>
+        <!--/* Le parole della velocita', per una registrazione in distanza riaperta su una pagina disegnata a tempo. */-->
+        <li data-k="speed" th:text="#{live.run.speed}">Speed</li>
+        <li data-k="speedAvg" th:text="#{live.run.speedAvg}">Avg speed</li>
         <li data-k="error.implausible" th:text="#{live.run.error.implausible}">That distance isn't possible.</li>
         <li data-k="error.typedImpossible" th:text="#{live.run.typed.impossible}">These kilometres aren't possible.</li>
         <li data-k="error.typedFormat" th:text="#{live.run.typed.format}">Write the km in figures, like 8.5.</li>
