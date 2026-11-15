@@ -49322,13 +49322,28 @@ della password); con il conto delle richieste acceso (§96) non lo saranno più,
   suo bottone, e si porta in vista.
 
 Le frasi le scrive il server nella testata del layout (`meta name="myono-busy-*"`), nelle due lingue: lo script non ha testi
-suoi. Provato nel browser con htmx e `app.js` veri, il markup vero del tracker e un server finto che risponde 429: diciassette
-controlli, rossi senza il modulo e verdi con (tre ripartenze e poi il bottone, la spunta che riparte con il suo id, il valore
-scritto nella richiesta ripartita, la frase che se ne va al salvataggio riuscito); e guardato nei due stili.
+suoi.
+
+**Dalla revisione indipendente, tre difetti corretti prima del merge.** (1) La ripartenza mandava una fotografia del modulo
+presa al momento del rifiuto: un campo corretto e salvato nel frattempo tornava al valore di prima nel database, con quello
+nuovo a schermo. Ora porta solo il bottone premuto (la spunta e il suo id) e htmx rilegge i campi dalla pagina; la
+ripartenza è una per modulo, e un salvataggio riuscito di un campo la toglie, perché ha già portato tutto - tranne una
+spunta ancora da rimandare. (2) La frase «Riprovo da solo» poteva restare per sempre: ora se ne va se la ripartenza prende un
+422 o la validazione la ferma, e una ripartenza persa per la rete finisce su «Riprova». (3) In un modulo piccolo la frase
+entrava nella riga: ora va nel posto dei rifiuti del modulo (mai la frase di un campo) o subito dopo il modulo, e se ne va
+al primo invio riuscito; il «Come stai oggi?» ha il suo posto e resta fuori. E «Riprova» del riquadro rimette l'attesa
+finché la risposta non arriva.
+
+**Provato nel browser** con htmx e `app.js` veri, il markup vero del tracker e un server finto che risponde 429 o 422
+(`docs/lavoro/mock-mobile/rifiuti/banco.mjs`): ventisette controlli, rossi senza il modulo e, i casi della revisione, rossi
+sulla prima versione; verdi con. Guardato nei due stili.
 `TheBusyRefusalsAreSaidTest` tiene i fatti del sorgente: le righe della testata, le chiavi nelle due lingue, il segnaposto dei
 secondi.
 
-**Deliberatamente non fatto.** La chat (non scelta in questo giro: rimette già la domanda nella casella, senza dire perché).
+**Deliberatamente non fatto.** La chat (non scelta in questo giro: rimette già la domanda nella casella, senza dire perché),
+e il «Come stai oggi?», che ha il suo posto per i rifiuti. Il recupero del tracker parte al tocco della spunta anche se la
+spunta prende un 429 (succedeva già prima); la spunta riparte da sola e il recupero non si ferma. Il «tre volte» è per
+modulo, non per richiesta: due campi rifiutati insieme fanno una ripartenza sola, che porta tutti e due.
 Le richieste htmx che non partono da un modulo o da un riquadro del coach (un collegamento con `hx-get`, la carta del
 mattino, le proposte che si caricano da sole): non dicono ancora niente su un 429. La corsa e il telefono, che non passano da
 htmx. Il rifiuto vero del conto delle richieste: si accende dopo una settimana di misura, con i numeri letti dal registro
