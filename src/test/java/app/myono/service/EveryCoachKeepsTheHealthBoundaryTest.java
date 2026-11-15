@@ -43,7 +43,9 @@ class EveryCoachKeepsTheHealthBoundaryTest {
             "WeekRequestReader.java", "traduce la richiesta per la settimana in date, un codice di seduta e minuti, in"
                     + " JSON",
             "PlanNoteReader.java", "traduce il riquadro di «Nuovo piano» in giorni della settimana e discipline del piano,"
-                    + " in JSON");
+                    + " in JSON",
+            "SportNameReader.java", "classifica cosa carica uno sport dal nome scritto dall'atleta, con valori di un"
+                    + " elenco chiuso, in JSON");
 
     @Test
     @DisplayName("le regole della chat finiscono con il confine sulla salute, e dopo viene solo il tono")
@@ -130,6 +132,8 @@ class EveryCoachKeepsTheHealthBoundaryTest {
                     + " in JSON: il resto si butta, e l'atleta legge solo l'anteprima che ne fa Java",
             "PlanNoteReader.java", "risponde con giorni della settimana e discipline del piano, in JSON: il resto si"
                     + " butta, e l'atleta legge solo la riga che ne scrive Java sotto «Piano creato»",
+            "SportNameReader.java", "risponde con valori di un elenco chiuso e due caselle, in JSON: un valore fuori"
+                    + " elenco butta la lettura, e l'atleta non la legge mai",
             "SecondCheck.java", "e' il controllo: risponde con una parola, OK o il motivo per"
                     + " trattenere, che l'atleta non legge mai (SecondCheckTest)");
 

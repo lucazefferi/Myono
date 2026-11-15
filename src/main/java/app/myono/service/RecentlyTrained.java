@@ -27,7 +27,8 @@ import app.myono.service.WeekAdaptation.Worked;
  * <p>Una classe perché le strade sono due (02/11): le zone lavorate le calcolava solo il controllo del mattino, dentro a un
  * suo metodo, e il tracker non le vedeva - Luca, il giorno dopo una gara di 10 km, con lo squat in programma: <i>«neanche
  * una volta mi ha consigliato di abbassare o sostituire un carico»</i>. Le zone le dicono le discipline degli allenamenti
- * ({@link PainAdaptation#loadedBy(SportType)}), gli esercizi della palestra fatti davvero (dal catalogo, o dal nome che il
+ * ({@link PainAdaptation#loadedBy(SportType)}; per uno sport «Altro» la lettura del suo nome, il titolo
+ * dell'allenamento, da {@link NamedSports}, 14/11), gli esercizi della palestra fatti davvero (dal catalogo, o dal nome che il
  * catalogo riconosce) e, dal 02/11, <b>le gare segnate in calendario</b>: <i>«gli allenamenti pesanti e le gare dei giorni
  * prima devono contare un giorno dopo»</i>. Una gara con la corsa dell'orologio c'era già come allenamento; una con il
  * solo risultato scritto a mano no. Una gara senza disciplina non dice cosa ha caricato, e non si indovina.
@@ -35,7 +36,7 @@ import app.myono.service.WeekAdaptation.Worked;
  * <p>Fuori, di proposito: i DOMS del check-up, che il controllo del mattino aggiunge da sé ({@code §3.1}) e la palestra
  * legge come una causa sua ({@link PainAdaptation.Sore}). Tre letture limitate a due giorni, sugli indici dell'atleta.
  * Non dipende dal lettore degli esercizi né da un servizio sopra al client del modello: {@link GymPain} sta sotto gli
- * strumenti del coach (il cerchio fra bean di {@code a3a3f44}).
+ * strumenti del coach (il cerchio fra bean di {@code a3a3f44}); {@link NamedSports} legge solo la sua tabella.
  */
 @Service
 public class RecentlyTrained {
@@ -43,8 +44,11 @@ public class RecentlyTrained {
     private final RecentTrainingRepository recent;
     private final ExerciseCatalog catalog;
     private final AthleteClock clock;
+    private final NamedSports namedSports;
 
-    public RecentlyTrained(RecentTrainingRepository recent, ExerciseCatalog catalog, AthleteClock clock) {
+    public RecentlyTrained(RecentTrainingRepository recent, ExerciseCatalog catalog, AthleteClock clock,
+            NamedSports namedSports) {
+        this.namedSports = namedSports;
         this.recent = recent;
         this.catalog = catalog;
         this.clock = clock;
@@ -80,10 +84,17 @@ public class RecentlyTrained {
         Set<BodyArea> workedBefore = EnumSet.noneOf(BodyArea.class);
         List<SportType> sportsYesterday = new ArrayList<>();
         List<SportType> sportsBefore = new ArrayList<>();
-        for (RecentTrainingRepository.Done done : recent.workouts(userId, dayBefore, yesterday, zone)) {
+        List<RecentTrainingRepository.Done> workouts = recent.workouts(userId, dayBefore, yesterday, zone);
+        // Uno sport «Altro» col suo nome (il titolo dell'allenamento) carica quello che la lettura del nome dice (14/11).
+        List<String> names = workouts.stream().filter(done -> SportType.normalize(done.sport()) == SportType.OTHER)
+                .map(RecentTrainingRepository.Done::title).filter(java.util.Objects::nonNull).toList();
+        java.util.Map<String, SportLoad> named = names.isEmpty() ? java.util.Map.of() : namedSports.of(userId, names);
+        for (RecentTrainingRepository.Done done : workouts) {
             SportType sport = SportType.normalize(done.sport());
             boolean wasYesterday = done.day().equals(yesterday);
-            (wasYesterday ? workedYesterday : workedBefore).addAll(PainAdaptation.loadedBy(sport));
+            SportLoad read = sport == SportType.OTHER ? NamedSports.readFor(named, done.title()) : null;
+            (wasYesterday ? workedYesterday : workedBefore).addAll(read != null ? PainAdaptation.loadedBy(read)
+                    : PainAdaptation.loadedBy(sport));
             addOnce(wasYesterday ? sportsYesterday : sportsBefore, sport);
         }
         List<String> gymYesterday = new ArrayList<>();

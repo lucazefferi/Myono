@@ -86,18 +86,22 @@ public class DashboardService {
     /** L'età e lo stile di vita, per il ritmo del recupero (07/11), o null nelle prove. */
     private final app.myono.repository.UserAccountRepository accounts;
 
+    /** Cosa vale uno sport «Altro» per il nome scritto (14/11); null nelle prove che costruiscono il servizio a mano. */
+    private final NamedSports namedSports;
+
     /** Senza i costi letti né il profilo: le prove che costruiscono il servizio a mano. */
     public DashboardService(ActivityQueryRepository activities,
             UserDisciplineRepository disciplines, PlannedSessionRepository calendar, AthleteClock clock,
             app.myono.repository.WeekProgressRepository weekProgress, ObjectProvider<Condition> condition) {
-        this(activities, disciplines, calendar, clock, weekProgress, condition, null, null);
+        this(activities, disciplines, calendar, clock, weekProgress, condition, null, null, null);
     }
 
     @org.springframework.beans.factory.annotation.Autowired
     public DashboardService(ActivityQueryRepository activities,
             UserDisciplineRepository disciplines, PlannedSessionRepository calendar, AthleteClock clock,
             app.myono.repository.WeekProgressRepository weekProgress, ObjectProvider<Condition> condition,
-            WorkoutCosts costs, app.myono.repository.UserAccountRepository accounts) {
+            WorkoutCosts costs, app.myono.repository.UserAccountRepository accounts, NamedSports namedSports) {
+        this.namedSports = namedSports;
         this.costs = costs;
         this.accounts = accounts;
         this.condition = condition;
@@ -266,6 +270,11 @@ public class DashboardService {
         List<ActivitySummary> recent = new ArrayList<>(
                 activities.findNewest(userId, ActivityFilter.none(), DAY_ROWS));
         recent.sort(java.util.Comparator.comparing(ActivitySummary::startTime));
+        // Uno sport «Altro» col suo nome (il titolo) vale il MET letto dal nome, come nelle calorie (14/11).
+        List<String> names = namedSports == null ? List.of() : recent.stream()
+                .filter(activity -> SportType.normalize(activity.sportType()) == SportType.OTHER)
+                .map(ActivitySummary::title).filter(java.util.Objects::nonNull).toList();
+        Map<String, SportLoad> named = names.isEmpty() ? Map.of() : namedSports.of(userId, names);
         for (ActivitySummary activity : recent) {
             LocalDate day = activity.startTime().atZone(zone).toLocalDate();
             if (day.isBefore(from) || day.isAfter(today)) {
@@ -273,7 +282,9 @@ public class DashboardService {
             }
             SportType sport = SportType.normalize(activity.sportType());
             int minutes = activity.durationSeconds() == null ? 0 : activity.durationSeconds() / 60;
-            double effort = minutes * WorkoutEnergyEstimate.metFor(sport).doubleValue();
+            SportLoad read = sport == SportType.OTHER ? NamedSports.readFor(named, activity.title()) : null;
+            double effort = minutes * (read != null ? read.effort().met()
+                    : WorkoutEnergyEstimate.metFor(sport)).doubleValue();
             byDay.computeIfAbsent(day, key -> new ArrayList<>())
                     .add(new DashboardSummary.DayEntry(
                             sport.name().toLowerCase(Locale.ROOT), amountOf(activity, sport),

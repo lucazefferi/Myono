@@ -53,6 +53,7 @@ public class ScheduledSessions {
     private final ExerciseTrends trends;
     private final WorkoutSessionRepository sessions;
     private final app.myono.repository.TrainingPlanRepository planRows;
+    private final NamedSports namedSports;
 
     /**
      * Le istruzioni del blocco, una costante perché i riquadri della Home le mettono nella loro impronta
@@ -68,8 +69,26 @@ public class ScheduledSessions {
     public static final String CLASH = "CLASH: tomorrow's session wants fresh %s, and today's training loads them heavy."
             + " Say so if the athlete asks about either.\n";
 
+    /**
+     * Come si dice una seduta «Altro» con il nome scritto dall'atleta, prima che il nome sia stato letto: il coach lo
+     * giudica da sé. Nell'impronta dei riquadri come le altre due, con {@link #OWN_SPORT_READ}.
+     */
+    public static final String OWN_SPORT = " (a sport the app does not have, named by the athlete: judge it as that sport -"
+            + " what it loads, how hard it is - from what is commonly known; if the name is not a sport you recognise,"
+            + " ask what it is)";
+
+    /**
+     * Lo stesso, quando il nome è stato letto (14/11, {@link NamedSports}): la riga «loads» sotto è di quello sport, e il
+     * coach non deve più scegliere fra il suo giudizio e un numero che lo contraddice. Con la sola {@link #OWN_SPORT} il
+     * motocross di Luca aveva sotto «legs light», la regola della corsa, e il coach l'ha ripetuto.
+     */
+    public static final String OWN_SPORT_READ = " (a sport the app does not have, named by the athlete; the loads below"
+            + " were read for that sport by name, once: speak of it as that sport, and never call it lighter than they say)";
+
     public ScheduledSessions(PlannedSessionRepository planned, TrainingPlanService plans, SessionLoads loads,
-            ExerciseTrends trends, WorkoutSessionRepository sessions, app.myono.repository.TrainingPlanRepository planRows) {
+            ExerciseTrends trends, WorkoutSessionRepository sessions, app.myono.repository.TrainingPlanRepository planRows,
+            NamedSports namedSports) {
+        this.namedSports = namedSports;
         this.planned = planned;
         this.plans = plans;
         this.loads = loads;
@@ -91,7 +110,8 @@ public class ScheduledSessions {
      * quando i suoi esercizi sono stati letti (la lettura di cosa carica arriva dopo il salvataggio e non tocca la scheda: senza,
      * i riquadri scritti prima della lettura restavano senza «heavy» e senza il conflitto). L'andamento e le note scritte
      * allenandosi cambiano con un allenamento nuovo, e quello è già nell'impronta dei riquadri. Una lettura, e solo quando una
-     * seduta ha una scheda.
+     * seduta ha una scheda. Dal 14/11 anche quando il nome di una seduta «Altro» è stato letto ({@link NamedSports}): un'altra
+     * lettura, e solo quando una seduta ha un nome.
      *
      * @return vuota quando oggi e domani non c'è niente: l'impronta dei riquadri resta quella di prima
      */
@@ -110,12 +130,18 @@ public class ScheduledSessions {
                 edited.put((UUID) plan[0], plan[1] + "/" + plan[2] + "/" + plan[3]);
             }
         }
+        Map<String, SportLoad> named = namedOf(userId, rows);
         StringBuilder out = new StringBuilder();
         for (PlannedSession row : rows) {
             out.append(row.getPlannedOn()).append(':').append(row.getSport()).append(':').append(row.getSessionKind())
                     .append(':').append(row.getStatus()).append(':').append(row.getPlanId())
                     .append('@').append(row.getPlanId() == null ? "" : edited.get(row.getPlanId()))
-                    .append(':').append(java.util.Objects.hashCode(row.getNote())).append('|');
+                    .append(':').append(java.util.Objects.hashCode(row.getNote()))
+                    // La lettura del nome di una seduta «Altro» arriva dopo il salvataggio, come quella degli esercizi:
+                    // senza, un riquadro scritto prima restava con il carico della corsa.
+                    .append(':').append(Optional.ofNullable(NamedSports.readFor(named, row.getSportName()))
+                            .map(SportLoad::fingerprint).orElse(""))
+                    .append('|');
         }
         return out.toString();
     }
@@ -139,6 +165,7 @@ public class ScheduledSessions {
         Set<UUID> planIds = rows.stream().map(PlannedSession::getPlanId).filter(java.util.Objects::nonNull)
                 .collect(Collectors.toCollection(LinkedHashSet::new));
         Map<UUID, SessionLoads.Load> byPlan = loads.ofPlans(userId, planIds);
+        Map<String, SportLoad> named = namedOf(userId, rows);
         text.append(HEADER);
         Map<LocalDate, List<SessionLoads.Load>> loadedOn = new LinkedHashMap<>();
         Map<LocalDate, Set<SessionLoads.Region>> freshOn = new LinkedHashMap<>();
@@ -146,14 +173,18 @@ public class ScheduledSessions {
             Optional<MarkedDates.Race> test = MarkedDates.testOn(marked, row.getPlannedOn(), row.getSport());
             SessionKind kind = test.isPresent() ? SessionKind.QUALITY : WeekRearranger.kindOf(row.getSessionKind(),
                     row.getSport(), row.getNote(), row.getDistanceKm(), null);
-            SessionLoads.Load load = row.getPlanId() != null && byPlan.containsKey(row.getPlanId())
-                    ? byPlan.get(row.getPlanId()) : SessionLoads.ofSession(row.getSport(), kind);
+            boolean hasACard = row.getPlanId() != null && byPlan.containsKey(row.getPlanId());
+            // Il nome letto di una seduta «Altro» (14/11), o null: senza, «Altro» carica come la corsa. Con una scheda
+            // attaccata decide la scheda, come per ogni seduta, e la lettura del nome non si usa.
+            SportLoad read = hasACard ? null : NamedSports.readFor(named, row.getSportName());
+            SessionLoads.Load load = hasACard
+                    ? byPlan.get(row.getPlanId()) : SessionLoads.ofSession(row.getSport(), kind, read);
             loadedOn.computeIfAbsent(row.getPlannedOn(), day -> new ArrayList<>()).add(load);
             freshOn.computeIfAbsent(row.getPlannedOn(), day -> new LinkedHashSet<>())
-                    .addAll(SessionLoads.wantsFresh(row.getSport(), kind, load));
+                    .addAll(SessionLoads.wantsFresh(row.getSport(), kind, load, read));
             text.append("- ").append(row.getPlannedOn()).append(row.getPlannedOn().equals(today) ? " (today) " : " (tomorrow) ")
                     .append(row.getSport() == null ? "" : row.getSport().id())
-                    .append(ownSport(row));
+                    .append(ownSport(row, read != null));
             if (test.isPresent()) {
                 text.append(", ").append(row.getStatus().name().toLowerCase(Locale.ROOT)).append(": ")
                         .append(app.myono.util.TextTemplate.fill(MarkedDates.THE_TEST, test.get().title()))
@@ -183,19 +214,28 @@ public class ScheduledSessions {
         }
     }
 
+    /** Le letture dei nomi delle sedute «Altro» di queste righe, per chiave: una query, e nessuna senza un nome. */
+    private Map<String, SportLoad> namedOf(UUID userId, List<PlannedSession> rows) {
+        List<String> names = rows.stream().filter(row -> row.getSport() == app.myono.model.SportType.OTHER)
+                .map(PlannedSession::getSportName).filter(java.util.Objects::nonNull).toList();
+        return names.isEmpty() ? Map.of() : namedSports.of(userId, names);
+    }
+
     /**
      * Lo sport che l'app non ha, col nome scritto dall'atleta (08/11, Luca: «il coach però deve comunque leggere cosa c'è
      * scritto»): «OTHER: "Motocross"», e la consegna di leggerlo come lo sport che e' - quanto carica, che giorno vuole
-     * dopo - con quello che si sa del settore. Se il nome non dice uno sport, il coach lo chiede.
+     * dopo - con quello che si sa del settore ({@link #OWN_SPORT}). Se il nome non dice uno sport, il coach lo chiede.
+     * Dal 14/11, quando il nome è già stato letto, la consegna dice che i carichi sotto sono di quello sport
+     * ({@link #OWN_SPORT_READ}).
+     *
+     * @param read se il nome ha una lettura, cioè se la riga «loads» è dello sport e non della regola della corsa
      */
-    static String ownSport(PlannedSession row) {
+    static String ownSport(PlannedSession row, boolean read) {
         String name = row.getSport() == app.myono.model.SportType.OTHER ? row.getSportName() : null;
         if (name == null || name.isBlank()) {
             return "";
         }
-        return ": \"" + name.strip() + "\" (a sport the app does not have, named by the athlete: judge it as that sport -"
-                + " what it loads, how hard it is - from what is commonly known; if the name is not a sport you recognise,"
-                + " ask what it is)";
+        return ": \"" + name.strip() + "\"" + (read ? OWN_SPORT_READ : OWN_SPORT);
     }
 
     /** Una scheda per lo strumento del coach: tutto quello che il blocco della chat dice, per qualunque scheda. */

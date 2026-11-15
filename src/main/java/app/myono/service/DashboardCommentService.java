@@ -762,6 +762,9 @@ public class DashboardCommentService {
                     // Le sedute di oggi e di domani lette per intero (13/11, DA-FARE §58): un commento scritto prima non
                     // sapeva cosa c'era nella scheda.
                     + ScheduledSessions.HEADER + ScheduledSessions.CLASH
+                    // Lo sport «Altro» col suo nome, letto o da giudicare (14/11): un commento scritto prima diceva il
+                    // motocross «leggero per le gambe».
+                    + ScheduledSessions.OWN_SPORT + ScheduledSessions.OWN_SPORT_READ
                     // La seduta che è il test del suo giorno (13/11): il commento scritto prima metteva il test e il lungo
                     // di sabato uno accanto all'altro, e senza questa frase nell'impronta restava lì fino al test.
                     + MarkedDates.THE_TEST

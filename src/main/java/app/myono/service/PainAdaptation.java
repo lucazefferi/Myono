@@ -180,9 +180,17 @@ final class PainAdaptation {
      * @param name      il nome con cui l'atleta la conosce, o null: lo sport scritto di una seduta «Altro» («Padel»), il
      *                  nome di un test («Test di forza»). La proposta nomina quello (12/11, Luca: un allenamento si
      *                  legge, e «Altro» non dice niente)
+     * @param read      cosa carica lo sport scritto di una seduta «Altro», letto dal suo nome (14/11, {@link NamedSports}),
+     *                  o null: senza, «Altro» carica le zone della corsa
      */
     record Planned(UUID id, SportType sport, SessionKind kind, LocalDate day, BigDecimal km, Short minutes,
-            UUID planId, BigDecimal kmBefore, Short minBefore, String name) {
+            UUID planId, BigDecimal kmBefore, Short minBefore, String name, SportLoad read) {
+
+        /** Senza la lettura del nome: la forma di prima del 14/11. */
+        Planned(UUID id, SportType sport, SessionKind kind, LocalDate day, BigDecimal km, Short minutes, UUID planId,
+                BigDecimal kmBefore, Short minBefore, String name) {
+            this(id, sport, kind, day, km, minutes, planId, kmBefore, minBefore, name, null);
+        }
 
         /** Senza il nome dello sport scritto: la forma di prima del 12/11. */
         Planned(UUID id, SportType sport, SessionKind kind, LocalDate day, BigDecimal km, Short minutes, UUID planId,
@@ -308,7 +316,8 @@ final class PainAdaptation {
      */
     static Set<BodyArea> loadedBy(SportType sport) {
         return switch (sport) {
-            // «Altro», lo sport scritto dall'atleta, come la corsa (09/11, Luca: «Sport sconosciuto carica come corsa»).
+            // «Altro», lo sport scritto dall'atleta, come la corsa (09/11, Luca: «Sport sconosciuto carica come corsa»)
+            // finché il suo nome non è stato letto: da allora lo dice loadedBy(SportLoad), qui sotto (14/11).
             case RUNNING, TRAIL, OTHER -> EnumSet.of(BodyArea.HIP, BodyArea.GLUTES, BodyArea.QUADS, BodyArea.HAMSTRINGS,
                     BodyArea.KNEE, BodyArea.CALF, BodyArea.ANKLE_FOOT);
             case WALKING -> EnumSet.of(BodyArea.HIP, BodyArea.KNEE, BodyArea.CALF, BodyArea.ANKLE_FOOT);
@@ -330,10 +339,44 @@ final class PainAdaptation {
 
     /**
      * Le zone che una seduta carica: quelle della sua disciplina, e tutto il corpo per un metcon, come un Hyrox (Luca,
-     * 06/10: il metcon dei programmi Hyrox era «altro allenamento», e con un dolore «non so cosa carica»).
+     * 06/10: il metcon dei programmi Hyrox era «altro allenamento», e con un dolore «non so cosa carica»). Una seduta
+     * «Altro» con il nome già letto carica le zone della lettura ({@link #loadedBy(SportLoad)}, 14/11).
      */
     static Set<BodyArea> loadedBy(Planned session) {
+        if (session.sport() == SportType.OTHER && session.read() != null) {
+            return loadedBy(session.read());
+        }
         return session.kind() == SessionKind.METCON ? EnumSet.allOf(BodyArea.class) : loadedBy(session.sport());
+    }
+
+    /** Le zone di chi lavora con le gambe: quelle della corsa, la stessa lista di {@link #loadedBy(SportType)}. */
+    private static final Set<BodyArea> LOWER_ZONES = loadedBy(SportType.RUNNING);
+
+    /** Le zone del busto: dal collo al polso. Uno sport che carica «il busto» non dice quale parte, e si avvisa per tutte. */
+    private static final Set<BodyArea> UPPER_ZONES = EnumSet.of(BodyArea.NECK, BodyArea.SHOULDER, BodyArea.CHEST,
+            BodyArea.UPPER_BACK, BodyArea.BICEPS, BodyArea.TRICEPS, BodyArea.ELBOW, BodyArea.WRIST);
+
+    /** Le zone del core: gli addominali e la zona lombare, come i muscoli del core in {@link SessionLoads#regionOf}. */
+    private static final Set<BodyArea> CORE_ZONES = EnumSet.of(BodyArea.CORE, BodyArea.LOWER_BACK);
+
+    /**
+     * Le zone che carica uno sport scritto dall'atleta, dalla lettura del suo nome (14/11): quelle dei distretti che la
+     * lettura dice caricati, anche poco - come una corsa lenta, che è «gambe leggere» e per un ginocchio conta. Le zone le
+     * deriva Java dai tre distretti: il modello non le nomina, e non serve un secondo elenco da tenergli chiuso. Uno sport
+     * letto che non carica nessun distretto non carica nessuna zona.
+     */
+    static Set<BodyArea> loadedBy(SportLoad read) {
+        Set<BodyArea> zones = EnumSet.noneOf(BodyArea.class);
+        if (read.lower() != null) {
+            zones.addAll(LOWER_ZONES);
+        }
+        if (read.upper() != null) {
+            zones.addAll(UPPER_ZONES);
+        }
+        if (read.core() != null) {
+            zones.addAll(CORE_ZONES);
+        }
+        return zones;
     }
 
     /**

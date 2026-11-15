@@ -48,7 +48,8 @@ class TheCoachReadsTheScheduleOfTodayTest {
     private final ExerciseTrends trends = mock(ExerciseTrends.class);
     private final WorkoutSessionRepository sessions = mock(WorkoutSessionRepository.class);
     private final app.myono.repository.TrainingPlanRepository planRows = mock(app.myono.repository.TrainingPlanRepository.class);
-    private final ScheduledSessions scheduled = new ScheduledSessions(planned, plans, loads, trends, sessions, planRows);
+    private final ScheduledSessions scheduled = new ScheduledSessions(planned, plans, loads, trends, sessions, planRows,
+            org.mockito.Mockito.mock(NamedSports.class));
 
     private static PlannedSession session(SportType sport, SessionKind kind, LocalDate day, UUID plan) {
         PlannedSession session = new PlannedSession(ATHLETE);

@@ -3039,6 +3039,15 @@ La scheda del browser prende la favicon nuova da sola, perche' dal 22/10 le pagi
 sotto `/img`. Fa eccezione `/favicon.ico`, un indirizzo fisso che i browser chiedono da soli: chi non apre mai una
 nostra pagina puo' tenere quella vecchia in cache fino a un anno.
 
+**V233: la lettura dei nomi degli sport «Altro»** (14/11, DECISIONI 2026-11-15 (5)). Crea `named_sport_loads`, vuota: niente
+da fare su Railway e nessuna variabile nuova. Dopo il deploy, il nome di una seduta «Altro» («Motocross») si legge con il
+modello una volta per atleta e per nome, in sottofondo, sulla corsia del servizio (`service:sport-name` in `ai_calls`, nei 12
+al giorno per atleta). Le sedute scritte prima del deploy si leggono la prima volta che il coach o un conto le incontra.
+Senza chiave del modello, o con il tetto pieno, non succede niente: «Altro» resta «come la corsa». Una lettura che Luca
+trova sbagliata si toglie cancellando la sua riga (`DELETE FROM named_sport_loads WHERE user_id = … AND name_key = …`, una
+cosa che decide Luca): il nome si rilegge alla prossima seduta. La tabella se ne va con l'account e con «ricomincia da
+capo», ed esce nell'export di un atleta (`scripts/export-athlete.sql`).
+
 **Il rilascio del 14/11 («solo Myono», DECISIONI 2026-11-14 (2)) si fa la sera tardi, quando nessuno si allena.** L'impronta
 che lega la copia di una corsa al suo atleta è nuova: una corsa o delle ripetute cominciate prima del deploy e finite dopo
 ricevono 409 al salvataggio, e la copia sul telefono non si riprende. Nello stesso rilascio due migrazioni: **V228** toglie dal

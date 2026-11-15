@@ -72,6 +72,9 @@ public class WeekRearrangementService {
     private final PainReportRepository pains;
     private final app.myono.repository.TrainingPlanRepository testCards;
 
+    /** Cosa carica una seduta «Altro» per il nome scritto (14/11); null nelle prove che costruiscono il servizio senza. */
+    private final NamedSports namedSports;
+
     public WeekRearrangementService(PlannedSessionRepository sessions, UserService users,
             AthleteClock clock, PlannedSessionService planned, HeavyLegs heavyLegs, MemoryService memory,
             GymPain gymPain, app.myono.repository.AthleteEventRepository events,
@@ -90,13 +93,25 @@ public class WeekRearrangementService {
     }
 
     /** Con le schede, per aprire quella del test di forza quando un dolore chiede cosa carica la settimana (12/11). */
-    @org.springframework.beans.factory.annotation.Autowired
     public WeekRearrangementService(PlannedSessionRepository sessions, UserService users,
             AthleteClock clock, PlannedSessionService planned, HeavyLegs heavyLegs, MemoryService memory,
             GymPain gymPain, app.myono.repository.AthleteEventRepository events,
             app.myono.repository.DailyCheckInRepository checkIns,
             PlannedSessionEaseRepository eases, WeekAvailabilityService availability, PainReportRepository pains,
             app.myono.repository.TrainingPlanRepository testCards) {
+        this(sessions, users, clock, planned, heavyLegs, memory, gymPain, events, checkIns, eases, availability, pains,
+                testCards, null);
+    }
+
+    /** Con le letture dei nomi degli sport «Altro», per dire cosa carica un motocross quando c'è un dolore (14/11). */
+    @org.springframework.beans.factory.annotation.Autowired
+    public WeekRearrangementService(PlannedSessionRepository sessions, UserService users,
+            AthleteClock clock, PlannedSessionService planned, HeavyLegs heavyLegs, MemoryService memory,
+            GymPain gymPain, app.myono.repository.AthleteEventRepository events,
+            app.myono.repository.DailyCheckInRepository checkIns,
+            PlannedSessionEaseRepository eases, WeekAvailabilityService availability, PainReportRepository pains,
+            app.myono.repository.TrainingPlanRepository testCards, NamedSports namedSports) {
+        this.namedSports = namedSports;
         this.testCards = testCards;
         this.pains = pains;
         this.availability = availability;
@@ -925,6 +940,10 @@ public class WeekRearrangementService {
         Map<UUID, Ease> known = eases.of(userId,
                 rows.stream().map(PlannedSession::getId).toList());
         List<WeekRearranger.Session> read = asSessions(rows, Map.of());
+        // Cosa carica ogni sport «Altro» per il suo nome, in una lettura; senza, le zone della corsa (14/11).
+        List<String> names = rows.stream().filter(row -> row.getSport() == SportType.OTHER)
+                .map(PlannedSession::getSportName).filter(java.util.Objects::nonNull).toList();
+        Map<String, SportLoad> named = namedSports == null || names.isEmpty() ? Map.of() : namedSports.of(userId, names);
         List<PainAdaptation.Planned> planned = new ArrayList<>();
         for (int i = 0; i < rows.size(); i++) {
             WeekRearranger.Session session = read.get(i);
@@ -937,7 +956,8 @@ public class WeekRearrangementService {
             boolean holds = ease != null && ease.holdsFor(row.getDistanceKm(), row.getDurationMin());
             planned.add(new PainAdaptation.Planned(session.id(), session.sport(), kind, session.day(),
                     session.km(), row.getDurationMin(), row.getPlanId(), holds ? ease.kmBefore() : null,
-                    holds ? ease.minBefore() : null, row.getSportName()));
+                    holds ? ease.minBefore() : null, row.getSportName(),
+                    NamedSports.readFor(named, row.getSportName())));
         }
         return planned;
     }

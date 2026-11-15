@@ -515,13 +515,27 @@ public class SessionLoads {
      * trazioni; il CrossFit tutto. Una palestra senza scheda non si sa.
      */
     public static Load ofSession(SportType sport, SessionKind kind) {
+        return ofSession(sport, kind, null);
+    }
+
+    /**
+     * Lo stesso, con la lettura del nome di una seduta «Altro» (14/11, {@link NamedSports}): uno sport scritto dall'atleta
+     * e già letto carica quello che la lettura dice, qualunque tipo abbia la seduta - il motocross non ha un «lento». Senza
+     * lettura resta la regola del 09/11, come la corsa.
+     *
+     * @param named la lettura del nome, o null: per ogni altro sport non conta
+     */
+    public static Load ofSession(SportType sport, SessionKind kind, SportLoad named) {
         if (sport == null || kind == SessionKind.REST) {
             return Load.NOTHING;
+        }
+        if (sport == SportType.OTHER && named != null) {
+            return named.load();
         }
         boolean hard = hard(kind);
         Map<Region, Intensity> regions = new EnumMap<>(Region.class);
         switch (sport) {
-            // «Altro», lo sport scritto dall'atleta, carica come la corsa (09/11, Luca).
+            // «Altro» senza una lettura del suo nome carica come la corsa (09/11, Luca); con la lettura, sopra.
             case RUNNING, TRAIL, OTHER -> regions.put(Region.LOWER, hard ? Intensity.HEAVY : Intensity.LIGHT);
             case CYCLING, HIKING -> regions.put(Region.LOWER, hard ? Intensity.MODERATE : Intensity.LIGHT);
             case WALKING -> regions.put(Region.LOWER, Intensity.LIGHT);
@@ -551,9 +565,22 @@ public class SessionLoads {
      * OCR e CrossFit duri tutti e due. Una palestra vuole freschi i distretti che carica pesante.
      */
     public static Set<Region> wantsFresh(SportType sport, SessionKind kind, Load ownLoad) {
+        return wantsFresh(sport, kind, ownLoad, null);
+    }
+
+    /**
+     * Lo stesso, con la lettura del nome di una seduta «Altro»: se la lettura dice che è una seduta dura, o lo dice il suo
+     * tipo, vuole freschi i distretti che carica almeno «medio» ({@link SportLoad#wantsFresh}).
+     *
+     * @param named la lettura del nome, o null
+     */
+    public static Set<Region> wantsFresh(SportType sport, SessionKind kind, Load ownLoad, SportLoad named) {
         Set<Region> fresh = EnumSet.noneOf(Region.class);
         if (sport == null) {
             return fresh;
+        }
+        if (sport == SportType.OTHER && named != null) {
+            return named.hard() || hard(kind) ? named.wantsFresh() : fresh;
         }
         if (sport == SportType.STRENGTH || sport == SportType.TRAINING) {
             for (Region region : Region.values()) {

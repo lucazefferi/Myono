@@ -72,6 +72,7 @@ public class WorkoutEnergyEstimate {
         return switch (sport) {
             // «Altro», uno sport che l'app non ha (Luca, 09/11: «Sport sconosciuto carica come corsa»): quanto la corsa, finché
             // non si sa di più. Prima 4.0 come l'allenamento generico, e un'ora di motocross pesava meno di una camminata veloce.
+            // Dal 14/11 chi ha il nome dello sport chiede prima a NamedSports.metOf, e arriva qui solo senza una lettura.
             case RUNNING, OTHER -> new BigDecimal("8.3");
             case CYCLING -> new BigDecimal("6.8");
             case SWIMMING -> new BigDecimal("6.0");

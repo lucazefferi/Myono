@@ -106,11 +106,11 @@ class AnotherSportHasItsNameTest {
         PlannedSession row = new PlannedSession(ATHLETE);
         row.describe(SportType.OTHER, SUNDAY, null, null, (short) 90, null, null);
         row.nameTheSport("Motocross");
-        assertThat(ScheduledSessions.ownSport(row)).contains("\"Motocross\"").contains("named by the athlete")
+        assertThat(ScheduledSessions.ownSport(row, false)).contains("\"Motocross\"").contains("named by the athlete")
                 .contains("ask what it is");
         PlannedSession gym = new PlannedSession(ATHLETE);
         gym.describe(SportType.STRENGTH, SUNDAY, null, null, (short) 60, null, null);
-        assertThat(ScheduledSessions.ownSport(gym)).isEmpty();
+        assertThat(ScheduledSessions.ownSport(gym, false)).isEmpty();
     }
 
     @Test

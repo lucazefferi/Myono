@@ -555,6 +555,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-11-14 (4) — «Registra un allenamento» anche per ieri o fino a tre giorni fa: oggi è adesso, un giorno passato mezzogiorno, e la conferma dice la seduta segnata fatta
 - 2026-11-14 (5) — «Palestra libera»: una seduta di palestra senza scheda, scritta mentre la si fa, che chiude la palestra in programma oggi
 - 2026-11-14 (6) — «Salva come scheda» a «Termina»: una seduta libera o una scheda cambiata diventa una scheda nuova, o aggiorna quella di partenza
+- 2026-11-15 (5) — Uno sport «Altro» si legge dal suo nome, una volta: il motocross non è più un carico leggero per le gambe
 
 ### Nutrizione, peso, check-up e salute
 
@@ -43025,6 +43026,10 @@ la corsa. È la regola semplice, e il coach legge il nome e lo giudica a parole.
 Provato: `AnotherSportHasItsNameTest.anUnknownSportLoadsLikeARun`, vista rossa senza la correzione; le prove dei dolori e del modulo
 a mano aggiornate a «altro» come la corsa.
 
+> **[14/11]** Superata per i nomi letti: il nome di uno sport «Altro» si legge una volta e i quattro conti qui sopra usano la
+> lettura; «come la corsa» resta per un nome non ancora letto o che non dice uno sport. La tabella per nome che qui non si
+> faceva c'è, e la riempie la lettura invece di Davide (2026-11-15 (5)).
+
 ## 2026-11-09 (1) — La carta dell'alimentazione si aggiorna sul posto: dopo un pasto mandato o tolto le pieghe restano aperte e la pagina ferma
 
 Luca, la notte dell'08/11, con tre catture: *«Quando clicco registra un pasto deve impostare la schermata così e non spostarsi
@@ -49767,3 +49772,80 @@ e domani no), `itSaysWhichWeekItWentTo`, `theSameSportThatDayIsFound` e `aTicked
 («Sabato scorso c'era…») e `theDayComesBackAsChosen` («Fino a sette giorni indietro.»); e
 `AWorkoutWrittenForYesterdayClosesYesterdayIT.aRunSevenDaysBack` sul PostgreSQL vero (mezzogiorno di quel giorno, calorie
 e carico scritti, la seduta di quel giorno chiusa, la settimana scorsa, l'ottavo giorno rifiutato).
+
+## 2026-11-15 (5) — Uno sport «Altro» si legge dal suo nome, una volta: il motocross non è più un carico leggero per le gambe
+
+Luca, 14/11, quindici anni di motocross, con una seduta «Altro sport» in programma col nome «Motocross». Il coach in chat:
+«Domani hai motocross: pur essendo un carico leggero per le gambe, controlla il ginocchio destro». Luca: *«In motocross ti
+assicuro che è tutto tranne un carico leggero per le gambe, è devastante. Voglio capire perché ha interpretato il motocross
+come un'attività di carico leggero»*.
+
+**Perché l'ha detto.** Non l'ha interpretato: gliel'ha scritto Java. Dal 09/11 ogni «Altro» conta come la corsa
+(2026-11-09 (2)), e una corsa che non è un lungo né delle ripetute è `LOWER = LIGHT` (`SessionLoads.ofSession`). Nel blocco
+di oggi e domani al coach arrivavano due cose insieme: il nome, con la consegna di giudicare lo sport per quello che è
+(`ScheduledSessions.ownSport`, 08/11), e sotto la riga `loads: legs light`. Fra il suo giudizio e un numero «letto dal
+server» ha creduto al numero. La regola del 09/11 diceva già che una tabella dei nomi mancava; il motocross è il primo nome
+che l'ha fatta pagare.
+
+**Ora il nome si legge, una volta, e la lettura la usano tutti i conti di Java.** Scelta da Luca fra le strade proposte: la
+più completa.
+
+- **Cosa si legge** (`SportLoad`, un vocabolario chiuso): per gambe, busto e core un valore di `SessionLoads.Intensity` o
+  niente; se una seduta di quello sport è dura per il giorno dopo; un'intensità generale fra leggera, moderata, intensa e
+  molto intensa.
+- **Chi legge** (`SportNameReader`): il modello, perché quanto carica il motocross, la vela o l'arrampicata non si conta con
+  una regola e una tabella scritta a mano non finisce mai. Riceve solo il nome e giudica lo sforzo vero di una seduta
+  qualunque, come un preparatore esperto, con la conoscenza comune del settore (la regola di Luca del 14/10) - non l'immagine
+  del nome: il prompt lo dice con il motocross. **Sceglie soltanto valori dell'elenco**: un valore fuori elenco o un campo
+  che manca buttano la lettura intera e non si scrive niente. «Non è uno sport» si scrive, così un nome che non dice niente
+  non costa una chiamata a ogni seduta.
+- **I numeri li scrive Java**: il MET dell'intensità (3,5 - 6 - 8 - 10, i gradini delle tabelle che l'app ha già), il peso di
+  un'ora sulla «Condizione» (0,25 - 0,6 - 0,8 - 1), e le zone del corpo per i dolori, **derivate dai distretti** (le gambe sono
+  le zone della corsa, il busto dal collo al polso, il core addome e zona lombare) invece che chieste al modello con un
+  secondo elenco: è la strada più semplice, e una zona in più avvisa, non toglie. Da rivedere con Davide.
+- **Dove sta** (`named_sport_loads`, V233): una riga per atleta e per nome, il nome confrontato minuscolo e con gli spazi
+  compattati (`NamedSports.keyOf`). Per nome e non per seduta: la seconda seduta di motocross non chiama nessuno.
+- **Quando**: in sottofondo, dopo il salvataggio di una seduta «Altro» (`PlannedSessionService.schedule` e `update`), e
+  ogni volta che un conto cerca un nome che nessuno ha letto (`NamedSports.of` pubblica `OtherSportNamed`): così le sedute
+  scritte prima di oggi si leggono al primo uso, senza una migrazione dei dati. Chi salva non aspetta. Un evento e non una
+  chiamata, perché `NamedSports` sta sotto agli strumenti del coach e il lettore sopra al client del modello (il cerchio fra
+  bean di `a3a3f44`).
+- **Quanto costa**: una chiamata per atleta e per nome nuovo, sulla corsia del servizio (`service:sport-name`, nei 12 al
+  giorno, non nelle 25 dell'atleta: nessuno l'ha chiesta), con il tetto della risposta a 400 token - la soglia da cui la
+  chiamata ragiona, apposta: giudicare uno sport senza ragionare è come l'aveva giudicato la regola. Una lettura non riuscita
+  si riprova al più ogni trenta minuti.
+- **Se il modello non c'è, non risponde, o il tetto rifiuta**: niente si scrive e ogni conto resta sulla regola del 09/11.
+  Nessuna pagina aspetta e nessuna si rompe.
+
+**Chi usa la lettura**, al posto di «come la corsa»:
+- il blocco di oggi e domani del coach (`ScheduledSessions`): la riga dice i carichi letti («legs heavy, upper body
+  moderate, core moderate»), il conflitto con la palestra del giorno prima li conta, e la consegna cambia - i carichi sotto
+  sono di quello sport, e non va chiamato più leggero di così (`OWN_SPORT_READ`). Senza lettura restano la riga e la consegna
+  di prima. Le due consegne entrano nell'impronta del prompt, e la lettura nell'impronta del blocco: quando arriva, i riquadri
+  della Home si riscrivono;
+- i dolori (`PainAdaptation.loadedBy`, per la proposta della settimana e per il controllo del mattino) e le zone lavorate
+  ieri e l'altro ieri (`RecentlyTrained`, dal titolo dell'allenamento);
+- le calorie e il carico di un allenamento «Altro» scritto a mano o fatto dal vivo (`NamedSports.metOf`): prima le parole che
+  Java conosce già («padel», «yoga»), poi la lettura;
+- le colonne dei sette giorni e la «Condizione», per un allenamento senza battito né sforzo detto (`WorkoutCosts`).
+
+**Deliberatamente non fatto.**
+- **Gli allenamenti già registrati non si ricalcolano**: calorie e carico si scrivono quando l'allenamento si salva, e
+  restano quelli. E il primo allenamento registrato con un nome mai visto, senza averlo prima messo in programma, è ancora
+  «come la corsa»: la lettura parte in quel momento e arriva dopo.
+- **Nessuna tabella comune a tutti gli atleti**: lo stesso nome si legge una volta per ognuno. Costa una chiamata in più a
+  testa, e in cambio le parole di un atleta non diventano un dato di un altro.
+- **L'atleta non corregge la lettura da una pagina.** Una lettura sbagliata resta finché la sua riga non si toglie a mano
+  (`OPERAZIONI.md`); una pagina per correggerla è una decisione di Luca.
+- **Una gara segnata di «Altro» non ha un nome di sport**, e per un dolore resta «come la corsa». Lo stesso per le calorie
+  stimate di un'attività «altro» arrivata da un orologio senza calorie: il suo titolo non l'ha scritto l'atleta come nome di
+  uno sport.
+- **Il riorganizzatore della settimana non cambia**: lì una seduta «Altro» pesa per il suo tipo, come prima.
+- **La riga della seduta nei commenti della Home** dice il nome e basta, come prima: i carichi stanno nel blocco di oggi e
+  domani, che la Home ha dal 13/11.
+
+Provato: `ANamedSportIsReadOnceTest` - con un modello finto che dice del motocross gambe pesanti, busto e core medi, il
+blocco del coach non dice più «legs light»; un valore fuori vocabolario butta la lettura; senza lettura resta la corsa; il
+modello si chiama una volta per nome; ogni conto usa la lettura - vista rossa in cinque prove su otto togliendo la lettura da
+`SessionLoads.ofSession`, il controllo del vocabolario e il «già letto» da `SportNameReader`. `NamedSportLoadRepositoryIT`
+sul PostgreSQL vero.
