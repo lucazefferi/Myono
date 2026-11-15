@@ -512,6 +512,27 @@ test('a copy with a broken memory of the last time is a broken copy', () => {
 });
 
 /*
+ * Il server sa che una registrazione e' aperta (Luca, 15/11: passata la mezzanotte il coach lo scrive in chat, con il
+ * bottone che la riapre). La pagina glielo dice a START e quando la riprende, con il minimo: la chiave, lo sport, l'inizio
+ * e la seduta in programma. Mai la posizione, e nemmeno i metri o il tempo: quelli restano sul telefono fino a «Salva».
+ */
+test('what the page tells the server about an open recording is four things, and no measure', () => {
+  const now = 10 * 3600 * 1000;
+  const going = { ...motocross(now, { phase: 'running', meters: 12400, byDistance: true }),
+    key: '0f0e0d0c-0b0a-4908-8706-050403020100', lat: 45.4, lon: 10.9 };
+  assert.deepEqual(run.openNote(going), { key: '0f0e0d0c-0b0a-4908-8706-050403020100', sport: 'OTHER',
+    startedAt: String(now - 3600000), seduta: MOTOCROSS });
+  assert.deepEqual(Object.keys(run.openNote({ ...going, session: undefined })), ['key', 'sport', 'startedAt'],
+    'without a planned session, three');
+  assert.equal(JSON.stringify(run.openNote(going)).includes('12400'), false);
+  assert.equal(JSON.stringify(run.openNote(going)).includes('Motocross'), false, 'not even the name: the server has it');
+  assert.equal(run.openNote({ ...going, phase: 'ready' }), null, 'nothing is open before START');
+  assert.equal(run.openNote({ ...going, key: null }), null);
+  assert.equal(run.openNote({ ...going, startedAt: 0 }), null);
+  assert.equal(run.openNote({ ...going, phase: 'done' }).key, going.key, 'stopped and not saved yet: still open');
+});
+
+/*
  * Un nome non ancora letto quando la pagina si apre: la lettura parte in sottofondo e arriva in pochi secondi, e la
  * pagina lo richiede al server prima di START. Qualche volta e basta, e mai dopo START: nessun giro senza fine.
  */

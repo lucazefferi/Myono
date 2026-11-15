@@ -117,7 +117,26 @@ public class CoachNudges {
         /** La chiusura della giornata, alle 20, scritta dal modello ({@link DayBookends}). */
         DAY_CLOSE,
         /** La risposta al check-up fatto dopo l'apertura, scritta dal modello ({@link DayBookends}). */
-        CHECKUP_REPLY
+        CHECKUP_REPLY,
+        /**
+         * Un allenamento rimasto aperto dopo la mezzanotte (15/11, Luca: «si deve mandare un messaggio anche in chat dicendo:
+         * hai ancora questo allenamento aperto, se passata la mezzanotte. E col comando che rimanda a quell'allenamento
+         * aperto, così l'utente può chiuderlo e modificarlo e inserire i dati giusti»): la palestra aperta, o la
+         * registrazione dal vivo che il telefono ha detto di avere ({@code open_live_recordings}, V234). Una volta per
+         * allenamento.
+         */
+        OPEN_WORKOUT
+    }
+
+    /**
+     * Un allenamento ancora aperto, per {@link Kind#OPEN_WORKOUT}.
+     *
+     * @param subject   quello che lo dice una volta sola: l'id della seduta di palestra, o la chiave della registrazione
+     * @param name      come si chiama: il nome della scheda, lo sport scritto dall'atleta, o lo sport
+     * @param startedOn il giorno in cui e' cominciato, per l'atleta
+     * @param live      se e' una registrazione dal vivo, sul telefono, e non una seduta di palestra
+     */
+    public record OpenWorkout(String subject, String name, LocalDate startedOn, boolean live) {
     }
 
     /**
@@ -254,9 +273,11 @@ public class CoachNudges {
     public record Facts(AthleteNow now, String painLine, String painSubject, String domsLine, List<ResultPrompt> tests,
             Integer nightMinutes, Integer sleepQuality, List<String> today, List<String> tomorrow, long mealsToday,
             boolean logsMeals, List<String> announcements, String name, List<ResultPrompt> missedTests,
-            Map<UUID, String> liftsRead, EffortAsk.Card effort, Home home, List<ResultPrompt> calledOff) {
+            Map<UUID, String> liftsRead, EffortAsk.Card effort, Home home, List<ResultPrompt> calledOff,
+            List<OpenWorkout> openWorkouts) {
 
         public Facts {
+            openWorkouts = openWorkouts == null ? List.of() : List.copyOf(openWorkouts);
             liftsRead = liftsRead == null ? Map.of() : Map.copyOf(liftsRead);
             home = home == null ? Home.NONE : home;
             calledOff = calledOff == null ? List.of() : List.copyOf(calledOff);
@@ -273,13 +294,20 @@ public class CoachNudges {
                 boolean logsMeals, List<String> announcements, String name, List<ResultPrompt> missedTests,
                 Map<UUID, String> liftsRead, EffortAsk.Card effort, Home home) {
             this(now, painLine, painSubject, domsLine, tests, nightMinutes, sleepQuality, today, tomorrow, mealsToday,
-                    logsMeals, announcements, name, missedTests, liftsRead, effort, home, List.of());
+                    logsMeals, announcements, name, missedTests, liftsRead, effort, home, List.of(), List.of());
+        }
+
+        /** Gli stessi fatti, con gli allenamenti rimasti aperti (15/11). */
+        public Facts withOpenWorkouts(List<OpenWorkout> open) {
+            return new Facts(now, painLine, painSubject, domsLine, tests, nightMinutes, sleepQuality, today, tomorrow,
+                    mealsToday, logsMeals, announcements, name, missedTests, liftsRead, effort, home, calledOff, open);
         }
 
         /** Gli stessi fatti, con i test annullati con la loro seduta e senza un motivo (10/11). */
         public Facts withCalledOff(List<ResultPrompt> tests) {
             return new Facts(now, painLine, painSubject, domsLine, this.tests, nightMinutes, sleepQuality, today, tomorrow,
-                    mealsToday, logsMeals, announcements, name, missedTests, liftsRead, effort, home, tests);
+                    mealsToday, logsMeals, announcements, name, missedTests, liftsRead, effort, home, tests,
+                    openWorkouts);
         }
 
         /** Senza le carte della Home (le prove che non le guardano). */
@@ -294,7 +322,8 @@ public class CoachNudges {
         /** Gli stessi fatti, con le carte della Home. */
         public Facts withHome(Home cards) {
             return new Facts(now, painLine, painSubject, domsLine, tests, nightMinutes, sleepQuality, today, tomorrow,
-                    mealsToday, logsMeals, announcements, name, missedTests, liftsRead, effort, cards, calledOff);
+                    mealsToday, logsMeals, announcements, name, missedTests, liftsRead, effort, cards, calledOff,
+                    openWorkouts);
         }
 
         /** Senza alzate lette. */
@@ -435,6 +464,15 @@ public class CoachNudges {
             due.add(new Nudge(Kind.TEST_MISSED, test.eventId().toString(),
                     ofToday ? "nudge.testMissed.today" : "nudge.testMissed",
                     ofToday ? List.of(test.title()) : List.of(test.title(), test.eventOn()), List.of(), test.eventId()));
+        }
+        // Un allenamento cominciato un altro giorno e ancora aperto (15/11): passata la mezzanotte il coach lo dice, una
+        // volta per allenamento, con il bottone che lo riapre. Uno di oggi no: e' quello che l'atleta sta facendo.
+        for (OpenWorkout open : facts.openWorkouts()) {
+            if (open.startedOn() != null && open.startedOn().isBefore(today)) {
+                due.add(new Nudge(Kind.OPEN_WORKOUT, open.subject(), open.live() ? "nudge.openWorkout.live"
+                        : "nudge.openWorkout", List.of(open.name(), open.startedOn()),
+                        List.of(open.live() ? AppSection.OPEN_LIVE : AppSection.OPEN_WORKOUT)));
+            }
         }
         // Le richieste della Home anche in chat (08/11): «Pesati oggi», e la settimana da impostare con il suo collegamento.
         if (facts.home().weighToday()) {
@@ -623,7 +661,58 @@ public class CoachNudges {
                 logs, announcements, account == null ? null : account.getDisplayName(), missed,
                 liftsRead(userId, asked, locale),
                 efforts == null ? null : efforts.waiting(userId, now, List.of(), locale).orElse(null),
-                homeOf(userId, now).planning(plannedToday(userId, today, planned, locale))).withCalledOff(calledOff);
+                homeOf(userId, now).planning(plannedToday(userId, today, planned, locale))).withCalledOff(calledOff)
+                .withOpenWorkouts(openWorkouts(userId, now, locale));
+    }
+
+    /** Dove si leggono gli allenamenti rimasti aperti; con un setter, come le carte della Home, per le prove di prima. */
+    private org.springframework.beans.factory.ObjectProvider<app.myono.repository.WorkoutSessionRepository> gymSessions;
+    private org.springframework.beans.factory.ObjectProvider<app.myono.repository.OpenLiveRecordingRepository> liveRecordings;
+
+    @org.springframework.beans.factory.annotation.Autowired(required = false)
+    public void setOpenWorkouts(
+            org.springframework.beans.factory.ObjectProvider<app.myono.repository.WorkoutSessionRepository> gymSessions,
+            org.springframework.beans.factory.ObjectProvider<app.myono.repository.OpenLiveRecordingRepository> liveRecordings) {
+        this.gymSessions = gymSessions;
+        this.liveRecordings = liveRecordings;
+    }
+
+    /** Oltre questo dall'inizio una registrazione dal vivo non e' piu' aperta: la copia sul telefono e' scaduta (V234). */
+    static final java.time.Duration LIVE_OPEN_FOR = java.time.Duration.ofHours(48);
+
+    /**
+     * Gli allenamenti che l'atleta ha ancora aperti: la seduta di palestra senza fine - la piu' recente: «Esegui» non ne
+     * lascia aprire due - e la registrazione dal vivo che il telefono ha detto di avere. Con il nome con cui l'atleta li
+     * riconosce e il giorno in cui sono cominciati, nel suo fuso. Una registrazione dal vivo segnata da piu' di
+     * {@link #LIVE_OPEN_FOR} si toglie qui: nessuno la salvera' piu'.
+     */
+    List<OpenWorkout> openWorkouts(UUID userId, AthleteNow now, Locale locale) {
+        List<OpenWorkout> open = new ArrayList<>();
+        var gym = gymSessions == null ? null : gymSessions.getIfAvailable();
+        if (gym != null) {
+            gym.findByUserIdAndFinishedAtIsNullOrderByStartedAtDesc(userId,
+                    org.springframework.data.domain.PageRequest.of(0, 1)).forEach(session -> open.add(
+                            new OpenWorkout(session.getId().toString(), session.getPlanName(),
+                                    session.getStartedAt().atZone(now.zone()).toLocalDate(), false)));
+        }
+        var live = liveRecordings == null ? null : liveRecordings.getIfAvailable();
+        if (live != null) {
+            live.of(userId).ifPresent(recording -> {
+                if (recording.startedAt().isBefore(Instant.now().minus(LIVE_OPEN_FOR))) {
+                    live.forget(userId, recording.key());
+                    return;
+                }
+                // Il nome scritto della sua seduta («Motocross»), cercata per atleta; senza, lo sport.
+                String named = recording.plannedSessionId() == null ? null
+                        : sessions.findByIdAndUserId(recording.plannedSessionId(), userId)
+                                .map(PlannedSession::getSportName).orElse(null);
+                String sportKey = "live.sport." + recording.sport().toLowerCase(Locale.ROOT);
+                open.add(new OpenWorkout(recording.key().toString(),
+                        named != null && !named.isBlank() ? named : say(sportKey, locale),
+                        recording.startedAt().atZone(now.zone()).toLocalDate(), true));
+            });
+        }
+        return open;
     }
 
     /** Pesata, settimana da sistemare e sedute del piano: le stesse letture della Home (08/11). Senza i servizi, nessuna carta. */

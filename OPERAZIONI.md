@@ -3039,6 +3039,14 @@ La scheda del browser prende la favicon nuova da sola, perche' dal 22/10 le pagi
 sotto `/img`. Fa eccezione `/favicon.ico`, un indirizzo fisso che i browser chiedono da soli: chi non apre mai una
 nostra pagina puo' tenere quella vecchia in cache fino a un anno.
 
+**V234: l'allenamento rimasto aperto, detto in chat** (15/11, DECISIONI 2026-11-15 (6)). Un valore in più nel `CHECK` di
+`coach_nudges.kind` (`OPEN_WORKOUT`) e una tabella nuova, `open_live_recordings`, vuota: niente da fare su Railway e nessuna
+variabile nuova. La tabella tiene, per atleta, la registrazione dal vivo che il telefono ha detto di avere aperta: la chiave,
+lo sport, l'inizio e la seduta in programma - mai la posizione né una misura. Una riga al più per atleta; se ne va al
+salvataggio, a «Elimina», quando chi la legge la trova più vecchia di 48 ore, e con l'account. Non ha un lavoro notturno suo.
+Una pagina dal vivo aperta prima del rilascio non la scrive finché non si ricarica: per quelle registrazioni manca solo il
+promemoria in chat.
+
 **V233: la lettura dei nomi degli sport «Altro»** (14/11, DECISIONI 2026-11-15 (5)). Crea `named_sport_loads`, vuota: niente
 da fare su Railway e nessuna variabile nuova. Dopo il deploy, il nome di una seduta «Altro» («Motocross») si legge con il
 modello una volta per atleta e per nome, in sottofondo, sulla corsia del servizio (`service:sport-name` in `ai_calls`, nei 12

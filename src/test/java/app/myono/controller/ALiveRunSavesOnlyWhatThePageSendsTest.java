@@ -267,4 +267,37 @@ class ALiveRunSavesOnlyWhatThePageSendsTest {
         assertThat(mine.save(byTime).getStatusCode().value()).isEqualTo(200);
         org.mockito.Mockito.verify(live).save(eq(ATHLETE), any(), any(), any(), eq("Yoga"));
     }
+
+    /**
+     * La pagina dice al server che una registrazione e' aperta, e che e' stata eliminata (15/11, V234): l'atleta e' quello
+     * della sessione, mai un parametro, e il bottone del messaggio in chat porta alla seduta aperta di chi lo tocca.
+     */
+    @Test
+    @DisplayName("«aperta» e «chiusa» passano al servizio con l'atleta della sessione; «apri l'allenamento» porta alla sua seduta aperta")
+    void theOpenRecordingIsNotedForTheAthleteOfTheSession() {
+        app.myono.service.WorkoutSessionService workouts = mock(app.myono.service.WorkoutSessionService.class);
+        LiveWorkoutController mine = new LiveWorkoutController(currentUser, mock(CurrentAthlete.class),
+                mock(PlannedSessionService.class), live, mock(app.myono.service.TrainingPlanService.class), workouts,
+                new RateLimiter(), mock(app.myono.service.HealthConsentService.class));
+        UUID key = UUID.randomUUID();
+        UUID session = UUID.randomUUID();
+
+        assertThat(mine.noteOpen(key, "OTHER", 1760100000000L, session).getStatusCode().value()).isEqualTo(204);
+        verify(live).noteOpen(eq(ATHLETE), eq(key), eq("OTHER"), eq(1760100000000L), eq(session), any());
+        assertThat(mine.forgetOpen(key).getStatusCode().value()).isEqualTo(204);
+        verify(live).forgetOpen(ATHLETE, key);
+
+        for (int i = 0; i < LiveWorkoutController.OPEN_NOTES_PER_WINDOW; i++) {
+            mine.noteOpen(key, "OTHER", 1760100000000L, null);
+        }
+        assertThat(mine.noteOpen(key, "OTHER", 1760100000000L, null).getStatusCode().value()).as("un tetto anche qui")
+                .isEqualTo(429);
+
+        UUID open = UUID.randomUUID();
+        when(workouts.inProgress(ATHLETE)).thenReturn(java.util.Optional.of(
+                new app.myono.dto.RunningWorkout(open, "Push day", java.time.Instant.now(), false)));
+        assertThat(mine.openWorkout()).isEqualTo("redirect:/sessions/" + open);
+        when(workouts.inProgress(ATHLETE)).thenReturn(java.util.Optional.empty());
+        assertThat(mine.openWorkout()).as("chiusa nel frattempo: la Home").isEqualTo("redirect:/dashboard");
+    }
 }

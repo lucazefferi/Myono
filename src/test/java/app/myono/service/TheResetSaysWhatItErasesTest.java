@@ -43,6 +43,8 @@ class TheResetSaysWhatItErasesTest {
         GOES.put("planned_sessions", List.of("attività programmate", "scheduled activities"));
         // La lettura del nome di uno sport «Altro» (V233) è delle sedute che lo nominano: la stessa frase.
         GOES.put("named_sport_loads", List.of("attività programmate", "scheduled activities"));
+        // Il promemoria di una registrazione dal vivo aperta sul telefono (V234): e' degli allenamenti.
+        GOES.put("open_live_recordings", List.of("allenamenti", "workouts"));
         GOES.put("macro_cycles", List.of("programmi", "programmes"));
         // Le date che un piano prepara (V128): se ne vanno con i piani, e la parola e' la loro.
         GOES.put("plan_events", List.of("programmi", "programmes"));
