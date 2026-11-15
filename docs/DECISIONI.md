@@ -546,7 +546,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-11-09 (2) — Uno sport sconosciuto carica come la corsa
 - 2026-11-13 (5) — «Non hai fatto questo allenamento» sotto «Oggi», prima delle carte, e un test segnato «non fatto» non chiede più il risultato
 - 2026-11-14 (8) — Un test detto «non fatto» esce anche da «Attività recenti», non solo dalla carta del risultato
-- 2026-11-15 (1) — «Altro sport» registrato dal vivo si salva: il database non accettava il suo sport
+- 2026-11-15 (4) — «Altro sport» registrato dal vivo si salva: il database non accettava il suo sport
 - 2026-11-13 (25) — Via gli orari: un giorno è sì o no, lo dicono i giorni «no» del piano e un tocco in «Riorganizza» per quella settimana; «Stile di vita e orari» non c'è più
 - 2026-11-13 (26) — «Scegli i giorni in cui puoi allenarti»: il modulo del piano chiede i giorni sì, e i riposi sono quelli tolti
 - 2026-11-14 (4) — «Registra un allenamento» anche per ieri o fino a tre giorni fa: oggi è adesso, un giorno passato mezzogiorno, e la conferma dice la seduta segnata fatta
@@ -49389,7 +49389,10 @@ sessione) la rilegge; toglierla non cambierebbe niente per l'atleta. Restano dop
 settimana proposta e la riga dei DOMS) e le settimane degli orari con i giorni «no» dei piani, che corrono per la settimana
 proposta e per l'impronta del coach attraverso più servizi: in `DA-FARE.md` §83.
 
-## 2026-11-15 (1) — «Altro sport» registrato dal vivo si salva: il database non accettava il suo sport
+## 2026-11-15 (4) — «Altro sport» registrato dal vivo si salva: il database non accettava il suo sport
+
+*(Numero corretto il 15/11: era «(1)», già preso dal lotto B di un'altra sessione lo stesso giorno. La V232, che non si cambia
+più perché è già applicata, la cita ancora come 2026-11-15 (1).)*
 
 **Cosa non andava.** Luca, 15/11, a fine motocross registrato a tempo: *«Non mi fa salvare allenamento»*, e la pagina diceva
 «Non sono riuscito a salvarlo: l'allenamento resta sul telefono, riprova tra poco». Nei log di produzione, a ogni «Salva
