@@ -49968,8 +49968,9 @@ grande che scorre, «Torna all'allenamento». Il riquadro della registrazione da
   riaprendola riparte in pausa dall'ultima volta che il telefono l'ha vista, per non contare le ore di un telefono spento).
   Quindi in Home «in corso» con il tempo che scorre dura al più quel minuto: poi `run.js` riscrive la carta, «in pausa», con
   il tempo che avrà riaprendola - che è più indietro di quello appena mostrato. È onesto ma non è «come la palestra», che
-  conta finché non la chiudi. Farla continuare (almeno per gli sport a tempo, dove non c'è un GPS da perdere) cambia cosa si
-  salva, e lo decide Luca: non è in questo lavoro.
+  conta finché non la chiudi. Farla continuare (almeno per gli sport a tempo, dove non c'è un GPS da perdere) cambiava cosa
+  si salva, e **Luca ha deciso di no** (15/11, sulla proposta di farli contare: *«Fai mettere pausa anche negli sport a tempo
+  dopo un minuto di pausa»*): la regola del minuto vale per ogni sport, a tempo compresi.
 - **Nell'app, una corsa col GPS che il telefono segue a schermo spento** (lotto 5, `phoneGps`) in Home risulta «in pausa»
   dopo quel minuto anche se il telefono la sta contando: la Home non chiede al telefono se la segue ancora. Era così anche
   prima; resta da decidere insieme al punto sopra.
