@@ -215,7 +215,9 @@ public class OneShotCoach {
             */
             ChatResponse response = client.prompt()
                     // Come decide Myono resta dentro (02/11): la home, il riepilogo della seduta e il mattino consigliano.
-                    .system(speak + systemPrompt + SecureCoachPrompt.HOW_MYONO_DECIDES + SecureCoachPrompt.HEALTH_BOUNDARY
+                    // E parlano all'atleta di un dolore come la chat (15/11): gli obblighi prima, il confine per ultimo.
+                    .system(speak + systemPrompt + SecureCoachPrompt.WHEN_IT_HURTS
+                            + SecureCoachPrompt.HOW_MYONO_DECIDES + SecureCoachPrompt.HEALTH_BOUNDARY
                             + language.registerFor(speaks) + speak)
                     .user(context)
                     .options(ChatOptions.builder()

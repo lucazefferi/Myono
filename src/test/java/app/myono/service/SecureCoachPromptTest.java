@@ -70,8 +70,12 @@ class SecureCoachPromptTest {
      * diagnosi e di rivolgersi a un medico»</i>, e <i>«non deve limitarsi a abbassare l'allenamento [...] ma deve anche
      * consigliare su come limitare i dolori e come comportarsi, quindi ghiaccio, non ghiaccio, calore, non calore, cosa
      * evitare»</i>; e la chiusura, sempre la stessa: <i>«ricorda che non sono un dispositivo medico, posso consigliarti
-     * e darti pareri, per una diagnosi rivolgiti a un professionista»</i>. Prima il confine diceva «never name a condition they might have», e la chat rispondeva solo
-     * «resta prudente»: si guarda il prompt che parte davvero, in ogni sua regola.
+     * e darti pareri, per una diagnosi rivolgiti a un professionista»</i>. Prima il confine diceva «never name a condition
+     * they might have», e la chat rispondeva solo «resta prudente»: si guarda il prompt che parte davvero, in ogni sua regola.
+     *
+     * <p>Dopo la revisione (15/11): la chiusura sta prima della domanda finale, che la regola E chiede e la home cerca
+     * in fondo al testo; l'indolenzimento di un allenamento normale non la chiede; un infortunio si segna con il punto e
+     * il lato, non con l'ipotesi del coach; e i segnali che non sono un muscolo non si leggono mai come tali.
      */
     @Test
     @DisplayName("il dolore: un'ipotesi detta come possibilità con il rinvio, mai una certezza; sempre cosa fare; i farmaci restano fuori")
@@ -85,28 +89,62 @@ class SecureCoachPromptTest {
                 .contains("never \"you have a grade II tear\"")
                 .contains("Never tell them they do not need a doctor")
                 .as("e in fondo la chiusura fissa, parola per parola, nelle due lingue")
-                .contains("ends with this sentence, exactly as written, once, as its last line")
+                .contains("exactly as written, once, near the end, before your closing question if you ask one")
+                .doesNotContain("as its last line")
                 .contains(CoachTopicPolicy.ITALIAN_NOT_A_MEDICAL_DEVICE)
                 .contains(CoachTopicPolicy.ENGLISH_NOT_A_MEDICAL_DEVICE)
                 .as("il lato e il punto si chiedono, e un dolore nuovo non è quello vecchio")
                 .contains("When the side or the exact place is not clear, ask")
                 .contains("never take a new pain for an old one")
+                .as("l'indolenzimento di un allenamento normale non è un dolore da leggere")
+                .contains("Ordinary soreness after training")
+                .contains("no reading and no closing sentence")
+                .as("un infortunio si segna con il punto e il lato, non con l'ipotesi del coach")
+                .contains("by the place and the side")
+                .contains("never by a possibility you raised")
                 .as("sempre cosa fare, non solo l'allenamento")
                 .contains("how to ease the pain and how to behave meanwhile")
                 .contains("ice or heat and when")
                 .contains("passive stretching on a fresh strain")
                 .contains("compression and elevation")
                 .contains("the warning signs that mean seeing a doctor at once")
-                .as("i farmaci restano fuori, gel compresi")
+                .as("i farmaci restano fuori, e nessuna crema sul dolore, arnica compresa")
                 .contains("no cortisone")
-                .contains("no gel, cream or patch with a medicine in it")
                 .contains("no injection")
+                .contains("no cream, gel, ointment, spray or patch to put on the pain, arnica and warming creams"
+                        + " included")
+                .contains("for the pain, only ice or heat, and rest")
+                .as("i segnali che non sono un muscolo: mai un'ipotesi, mai calore o compressione, subito dal medico")
+                .contains("pain in the chest, the abdomen or the head, or back pain that spreads")
+                .contains("breathlessness, palpitations, dizziness or fever")
+                .contains("a calf that is swollen, warm or red without a blow or a strain")
+                .contains("a joint that is swollen and warm without an injury")
+                .contains("never a possibility, never heat, compression or massage")
                 .as("le frasi di prima, che lo vietavano, non ci sono più")
                 .doesNotContain("never name a condition they might have")
                 .doesNotContain("do not diagnose injury")
                 .doesNotContain("General guidance, never a treatment")
                 .doesNotContain("never what the pain is")
                 .doesNotContain("do not give medical diagnoses");
+    }
+
+    /**
+     * Un infortunio si segna con il punto e il lato (15/11, revisione): {@code proposeInjury} salva il nome che usa
+     * l'atleta, e dopo «potrebbe essere uno stiramento» un «segnalalo come stiramento» diventava un infortunio con un
+     * nome, che i prompt dopo leggono come certo. Si guarda la descrizione che il modello riceve con lo strumento.
+     */
+    @Test
+    @DisplayName("an injury is recorded by place and side, never by the coach's possibility")
+    void anInjuryIsRecordedByWhereItHurts() {
+        String description = java.util.Arrays.stream(AiCoachToolCatalog.class.getDeclaredMethods())
+                .filter(method -> method.getName().equals("proposeInjury"))
+                .findFirst().orElseThrow()
+                .getAnnotation(org.springframework.ai.tool.annotation.Tool.class).description();
+
+        assertThat(description)
+                .contains("by the place and the side")
+                .contains("never by a possibility you raised")
+                .contains("unless they say a doctor told them");
     }
 
     @Test

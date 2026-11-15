@@ -65,6 +65,8 @@ class ThePromptDecidesItsOwnGenerationTest {
                 + EnergyBalanceFacts.INSTRUCTIONS
                 + RecoveryFacts.INSTRUCTIONS
                 // Le regole che restano dentro (02/11): un riquadro scritto prima poteva ancora citarne una.
+                // Gli obblighi sul dolore (15/11): un riquadro scritto prima non chiudeva con «non sono un dispositivo medico».
+                + SecureCoachPrompt.WHEN_IT_HURTS
                 + SecureCoachPrompt.HOW_MYONO_DECIDES
                 + SecureCoachPrompt.HEALTH_BOUNDARY
                 + DashboardCommentService.SPLIT_IS_THE_PLAN + DashboardCommentService.NO_HEADING

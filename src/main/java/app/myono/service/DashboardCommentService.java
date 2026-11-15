@@ -742,6 +742,9 @@ public class DashboardCommentService {
                     // The health boundary travels with every box (OneShotCoach adds it); in the
                     // key too, so advice written before it is rewritten under it. The same for the
                     // rules that stay inside (02/11): a box written before them could still quote one.
+                    // Gli obblighi sul dolore (15/11), che OneShotCoach aggiunge prima: un riquadro scritto prima non
+                    // chiudeva con «non sono un dispositivo medico».
+                    + SecureCoachPrompt.WHEN_IT_HURTS
                     + SecureCoachPrompt.HOW_MYONO_DECIDES + SecureCoachPrompt.HEALTH_BOUNDARY
                     // Le istruzioni del 10/10 (sopra): riscriverle ritira i commenti scritti contro le vecchie.
                     + SPLIT_IS_THE_PLAN + NO_HEADING + TALK_ABOUT_WHAT_WAS_RUN

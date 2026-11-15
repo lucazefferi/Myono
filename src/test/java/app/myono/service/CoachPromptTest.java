@@ -168,7 +168,7 @@ class CoachPromptTest {
         // Dal 15/11 (Luca): un'ipotesi sul dolore sì, come possibilità e con la chiusura fissa; una diagnosi sicura mai.
         assertThat(prompt.systemPrompt(null).replaceAll("\\s+", " "))
                 .contains("You never give a medical diagnosis as a certainty")
-                .contains("end with the closing sentence that says you are not a medical device")
+                .contains("before your closing question, the closing sentence that says you are not a medical device")
                 .doesNotContain("do not give medical diagnoses");
     }
 
