@@ -534,22 +534,46 @@ public class CoachGestures {
     // ---------- un allenamento scritto a mano ----------
 
     /**
-     * Propone un allenamento fatto oggi, scritto senza foto: il foglio «Registra» ({@link ManualActivityService#record}),
-     * che lo scrive adesso, calcola passo, calorie e carico, e lo unisce a quello di un dispositivo se è lo stesso. Come la
-     * pesata, i numeri sono dell'atleta: la durata e i km devono stare nel messaggio di questo turno, in cifre.
+     * Propone un allenamento scritto senza foto, fatto oggi o in uno dei {@link ManualActivityService#DAYS_BACK_FROM_THE_COACH}
+     * giorni prima: il foglio «Registra» ({@link ManualActivityService#recordFromTheCoach}), che lo scrive adesso per oggi e
+     * a mezzogiorno per un giorno passato, calcola passo, calorie e carico, chiude la seduta in programma di quel giorno e
+     * lo unisce a quello di un dispositivo se è lo stesso. Come la pesata, i numeri sono dell'atleta: la durata e i km
+     * devono stare nel messaggio di questo turno, in cifre.
+     *
+     * <p><b>Il giorno lo passa il modello come data, e lo controlla Java</b> (15/11, Luca: <i>«Il coach deve poter
+     * registrare allenamenti fino a 7 giorni passati, e se non può [...] deve dire specificatamente "posso caricare
+     * allenamenti solo fino a 7 giorni fa"»</i>): fino al 15/11 lo strumento scriveva solo oggi, e «ieri ho fatto 10 km»
+     * finiva su oggi. Un giorno più vecchio o nel futuro torna rifiutato con la frase del server in {@code tellThem}, da
+     * dire così com'è: la frase non la improvvisa il modello.
      *
      * @param sport           la disciplina
+     * @param isoDay          il giorno, YYYY-MM-DD, nel fuso dell'atleta; null è oggi
      * @param km              i km, per una disciplina a distanza
      * @param durationSeconds la durata, in secondi
      * @param description     cosa ha fatto, per «Altro»
      */
-    public Map<String, Object> proposeManualWorkout(String sport, String km, Integer durationSeconds,
+    public Map<String, Object> proposeManualWorkout(String sport, String isoDay, String km, Integer durationSeconds,
             String description, ToolContext context) {
         UUID userId = CoachOperations.userIdFrom(context);
         Locale locale = localeFor(userId);
         SportType type = sport == null ? null : SportType.normalize(sport.strip());
         if (type == null || !ManualActivityService.recordable().contains(type)) {
             return Map.of("status", "rejected", "reason", "sport_not_recordable");
+        }
+        LocalDate today = clock.today(userId);
+        LocalDate day = isoDay == null || isoDay.isBlank() ? today : parseDay(isoDay);
+        if (day == null) {
+            return Map.of("status", "rejected", "reason", "day_unreadable", "instruction", "Pass the day as YYYY-MM-DD.");
+        }
+        if (day.isAfter(today)) {
+            return Map.of("status", "rejected", "reason", "day_ahead", "tellThem",
+                    message(locale, "chat.manualWorkout.dayAhead", ManualActivityService.DAYS_BACK_FROM_THE_COACH),
+                    "instruction", SAY_IT_AS_IT_IS);
+        }
+        if (day.isBefore(today.minusDays(ManualActivityService.DAYS_BACK_FROM_THE_COACH))) {
+            return Map.of("status", "rejected", "reason", "too_far_back", "tellThem",
+                    message(locale, "chat.manualWorkout.tooFarBack", ManualActivityService.DAYS_BACK_FROM_THE_COACH),
+                    "instruction", SAY_IT_AS_IT_IS);
         }
         if (durationSeconds == null || durationSeconds <= 0) {
             return Map.of("status", "rejected", "reason", "duration_required");
@@ -571,17 +595,32 @@ public class CoachGestures {
             }
         }
         BigDecimal whole = distance == null ? null : distance.setScale(0, java.math.RoundingMode.DOWN);
+        // Oggi senza «Quando», come il foglio di prima; un giorno passato come «Altro giorno» con la sua data.
+        boolean past = day.isBefore(today);
         ManualActivityForm form = new ManualActivityForm(type.name(),
                 whole == null ? null : whole.toPlainString(),
                 distance == null ? null : distance.subtract(whole).movePointRight(3)
                         .setScale(0, java.math.RoundingMode.HALF_UP).toPlainString(),
                 String.valueOf(durationSeconds / 3600), String.valueOf(durationSeconds % 3600 / 60),
-                String.valueOf(durationSeconds % 60), List.of(), description);
+                String.valueOf(durationSeconds % 60), List.of(), description,
+                past ? ManualActivityForm.ANOTHER_DAY : null, past ? day.toString() : null);
         String what = message(locale, "sport." + type.name().toLowerCase(Locale.ROOT))
                 + (distance == null ? "" : " " + distance.stripTrailingZeros().toPlainString() + " km")
                 + ", " + Durations.asWritten(durationSeconds);
-        return store(userId, context, MANUAL_WORKOUT, new ManualPayload(form, clock.today(userId).toString()),
-                message(locale, "chat.action.summary.manualWorkout", what));
+        return store(userId, context, MANUAL_WORKOUT, new ManualPayload(form, today.toString()),
+                message(locale, "chat.action.summary.manualWorkout",
+                        DaysInWords.phrase(day, today, language.of(userId)), what));
+    }
+
+    /** Al modello, accanto alla frase di un rifiuto: dirla com'è, senza aggiungere un altro modo per scriverlo. */
+    private static final String SAY_IT_AS_IT_IS = "Tell the athlete the tellThem sentence as it is.";
+
+    private static LocalDate parseDay(String raw) {
+        try {
+            return LocalDate.parse(raw.strip());
+        } catch (java.time.format.DateTimeParseException notADate) {
+            return null;
+        }
     }
 
     /** «50:12», «1:05:00», «45 minuti», «1h05», «un'ora e 5»: la durata scritta in un modo che dice questi secondi. */
@@ -617,17 +656,27 @@ public class CoachGestures {
     private static final Pattern A_NUMBER = Pattern.compile("\\d{1,3}");
     private static final Pattern ONE_HOUR = Pattern.compile("(?i)\\b(un'ora|un ora|one hour|an hour)\\b");
 
-    /** Il modulo del foglio, e il giorno della proposta: il sì del giorno dopo non scrive un allenamento di ieri su oggi. */
+    /**
+     * Il modulo del foglio, con il giorno dell'allenamento, e il giorno della proposta: il sì del giorno dopo non scrive
+     * un allenamento di «oggi» sul giorno dopo, e non sposta di un giorno il conto dei sette.
+     */
     public record ManualPayload(ManualActivityForm form, String isoDay) {
     }
 
+    /**
+     * Il sì: scritto con il foglio, e la conferma che dice in che settimana è andato (15/11) - «Adesso conta nella tua
+     * settimana» o «È registrato nella settimana scorsa», una risposta per caso ({@code CoachActionTurns}).
+     */
     private Map<String, Object> applyManual(UUID userId, String document) throws JacksonException {
         ManualPayload payload = json.readValue(document, ManualPayload.class);
         if (payload.form() == null || !clock.today(userId).toString().equals(payload.isoDay())) {
             return notApplied("day_changed");
         }
-        ManualActivityService.Recorded recorded = manual.record(userId, payload.form());
-        return recorded.isSaved() ? applied("manual_workout_saved") : notApplied(recorded.errorKey());
+        ManualActivityService.Recorded recorded = manual.recordFromTheCoach(userId, payload.form());
+        if (!recorded.isSaved()) {
+            return notApplied(recorded.errorKey());
+        }
+        return applied(recorded.lastWeek() ? "manual_workout_saved_last_week" : "manual_workout_saved");
     }
 
     // ---------- un esercizio di una scheda ----------

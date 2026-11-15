@@ -567,17 +567,20 @@ public class AiCoachToolCatalog {
         return gestures.proposePlanChange(planId, action, context);
     }
 
-    @Tool(description = "Propose recording a workout they did TODAY and describe in the CURRENT message with its time "
-            + "in figures, without a photo, for the athlete to confirm. Never guess a figure.")
+    @Tool(description = "Propose recording a workout they did today or up to "
+            + ManualActivityService.DAYS_BACK_FROM_THE_COACH + " days ago and describe in the CURRENT message with its "
+            + "time in figures, without a photo, for the athlete to confirm. Never guess a figure. An older day or a day "
+            + "ahead is refused with a sentence: say it as it is.")
     public Map<String, Object> proposeManualWorkout(
             @ToolParam(description = "RUNNING, TRAIL, WALKING, HIKING, CYCLING, SWIMMING, STRENGTH, HYROX, OCR, "
                     + "CROSSFIT or OTHER") String sport,
+            @ToolParam(description = "The day they did it, YYYY-MM-DD; null is today", required = false) String isoDay,
             @ToolParam(description = "Km as they wrote it, for a distance sport", required = false) String km,
             @ToolParam(description = "Total time in seconds") Integer durationSeconds,
             @ToolParam(description = "What they did, for OTHER", required = false) String description,
             ToolContext context) {
         requireAthlete(context);
-        return gestures.proposeManualWorkout(sport, km, durationSeconds, description, context);
+        return gestures.proposeManualWorkout(sport, isoDay, km, durationSeconds, description, context);
     }
 
     @Tool(description = "Propose ADD, REPLACE (for good) or REMOVE of ONE exercise of ONE schedule, for the athlete to "

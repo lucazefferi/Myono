@@ -51,12 +51,14 @@ import org.springframework.transaction.annotation.Transactional;
  * importers publish — which is what makes a manual entry tick off the planned session for the day,
  * refresh the dashboard and reach the coach, without any of them knowing this feature exists.
  *
- * <p><b>Su un giorno passato, fino a tre indietro</b> (14/11). Un tester: <i>«ieri sera mi sono allenato e l'ho scritto
- * sta mattina ma non capisco come inserirlo nella giornata di ieri»</i>: l'allenamento nasceva adesso, e contava oggi.
+ * <p><b>Su un giorno passato, fino a tre indietro dal foglio e sette dal coach</b> (14/11 e 15/11). Un tester: <i>«ieri
+ * sera mi sono allenato e l'ho scritto sta mattina ma non capisco come inserirlo nella giornata di ieri»</i>: l'allenamento
+ * nasceva adesso, e contava oggi.
  * Ora il foglio dice «Oggi», «Ieri» o «Altro giorno» ({@link ManualActivityForm#dayIn}), e il giorno vale da oggi a
  * {@link #DAYS_BACK} giorni fa, nel fuso dell'atleta: gli stessi tre giorni in cui una seduta passata si cambia ancora
  * ({@link app.myono.model.PlannedSession#DAYS_STILL_CHANGEABLE}), quindi la seduta in programma di quel giorno si puo'
- * ancora chiudere. Senza ora: oggi e' adesso, un giorno passato e' mezzogiorno ({@link #startOf}).
+ * ancora chiudere. Il coach in chat arriva a {@link #DAYS_BACK_FROM_THE_COACH} ({@link #recordFromTheCoach}). Senza ora:
+ * oggi e' adesso, un giorno passato e' mezzogiorno ({@link #startOf}).
  */
 @Service
 public class ManualActivityService {
@@ -87,11 +89,19 @@ public class ManualActivityService {
     private static final BigDecimal MAX_KM = new BigDecimal("300");
 
     /**
-     * Quanti giorni indietro si scrive un allenamento: tre, come le sedute passate che si cambiano ancora. Un numero
-     * solo con quello delle sedute, perche' un allenamento scritto su un giorno la cui seduta e' gia' definitiva non la
-     * chiuderebbe, e il foglio direbbe «fatto» a una cosa che resta mancata.
+     * Quanti giorni indietro il foglio scrive un allenamento: tre, come le sedute passate che si cambiano ancora
+     * (2026-11-14 (4)): il foglio offre i giorni in cui la pagina tiene ancora aperta la seduta in programma.
      */
     public static final int DAYS_BACK = PlannedSession.DAYS_STILL_CHANGEABLE;
+
+    /**
+     * Quanti giorni indietro lo scrive il coach in chat: sette (Luca, 15/11: <i>«Il coach deve poter registrare
+     * allenamenti fino a 7 giorni passati»</i>), con la frase fissa oltre ({@code chat.manualWorkout.tooFarBack}). Piu'
+     * del foglio, e non e' un errore: la seduta in programma di quel giorno, se e' ancora da fare, la chiude comunque
+     * l'evento dell'import ({@code PlannedSessionService.onWorkoutRecorded} non guarda se e' definitiva, come per un
+     * orologio che sincronizza una corsa di sei giorni fa). Il foglio resta a tre finche' Luca non decide altro.
+     */
+    public static final int DAYS_BACK_FROM_THE_COACH = 7;
 
     /** As long as the column behind the title, so a description is cut rather than failing a write. */
     private static final int MAX_DESCRIPTION = TextLimits.MANUAL_ACTIVITY_DESCRIPTION;
@@ -127,13 +137,38 @@ public class ManualActivityService {
     }
 
     /**
-     * Records one session and hands back what it worked out about it.
+     * Records one session and hands back what it worked out about it: from the sheet, today or up to {@link #DAYS_BACK}
+     * days back.
      *
      * @return a {@link Recorded} carrying the refusal to show, or the figures the session yielded and the planned
      *         session it ticked off
      */
     @Transactional
     public Recorded record(UUID userId, ManualActivityForm form) {
+        return record(userId, form, DAYS_BACK);
+    }
+
+    /**
+     * Lo stesso, per il coach che propone in chat un allenamento scritto ({@code CoachGestures.proposeManualWorkout}):
+     * fino a {@link #DAYS_BACK_FROM_THE_COACH} giorni fa invece dei {@link #DAYS_BACK} del foglio. Il coach lo controlla
+     * gia' quando propone, e lo dice all'atleta con la sua frase; qui si ricontrolla, perche' il «si'» arriva dopo.
+     */
+    @Transactional
+    public Recorded recordFromTheCoach(UUID userId, ManualActivityForm form) {
+        return record(userId, form, DAYS_BACK_FROM_THE_COACH);
+    }
+
+    /**
+     * Se un giorno sta prima della settimana di oggi - con i sette giorni del coach, sempre in quella prima. La settimana
+     * va dal lunedi' alla domenica dell'atleta, come quella della home ({@code DashboardService}) e delle parole dei giorni
+     * ({@link DaysInWords}). La conferma lo dice (15/11): «Adesso conta nella tua settimana» si diceva anche per la
+     * domenica scritta il lunedi'.
+     */
+    static boolean inLastWeek(LocalDate day, LocalDate today) {
+        return day.isBefore(today.with(java.time.DayOfWeek.MONDAY));
+    }
+
+    private Recorded record(UUID userId, ManualActivityForm form, int daysBack) {
         SportType sport = sportOf(form == null ? null : form.sport());
         if (sport == null) {
             return Recorded.refused("manual.error.sport");
@@ -144,7 +179,7 @@ public class ManualActivityService {
         ZoneId zone = clock.zoneOf(userId);
         LocalDate today = LocalDate.now(zone);
         LocalDate day = form.dayIn(today);
-        if (day == null || day.isAfter(today) || day.isBefore(today.minusDays(DAYS_BACK))) {
+        if (day == null || day.isAfter(today) || day.isBefore(today.minusDays(daysBack))) {
             return Recorded.refused("manual.error.day");
         }
 
@@ -227,7 +262,7 @@ public class ManualActivityService {
         events.publishEvent(new ActivityImportedEvent(userId, kept));
         log.info("Recorded a manual {} activity for user {}{}", sport.id(), userId,
                 merged == null ? "" : " (merged into an activity already on file)");
-        return Recorded.saved(cost, tickedBy(userId, kept, day, today));
+        return Recorded.saved(cost, tickedBy(userId, kept, day, today), inLastWeek(day, today));
     }
 
     /**
@@ -282,7 +317,7 @@ public class ManualActivityService {
      * La seduta in programma che l'allenamento scritto ha segnato fatta: il suo nome e il giorno, detti nella conferma.
      * Viaggia nel flash, quindi si puo' serializzare.
      *
-     * @param daysAgo 0 oggi, 1 ieri, fino a {@link #DAYS_BACK}
+     * @param daysAgo 0 oggi, 1 ieri, fino a {@link #DAYS_BACK} (dal coach {@link #DAYS_BACK_FROM_THE_COACH})
      */
     public record Ticked(String name, int daysAgo, LocalDate day) implements java.io.Serializable {
 
@@ -329,15 +364,22 @@ public class ManualActivityService {
      * @param errorKey the message to show and nothing written, or null
      * @param effort   what the session cost, when it was written
      * @param ticked   la seduta in programma che ha segnato fatta, o null
+     * @param lastWeek se l'allenamento e' andato nella settimana prima di quella di oggi ({@link #inLastWeek}): la
+     *                 conferma dice «e' registrato nella settimana scorsa» invece di «adesso conta nella tua settimana»
      */
-    public record Recorded(String errorKey, ManualEffort.Effort effort, Ticked ticked) {
+    public record Recorded(String errorKey, ManualEffort.Effort effort, Ticked ticked, boolean lastWeek) {
+
+        /** Della settimana in corso, o rifiutato: le prove e le pagine che non guardano la settimana. */
+        public Recorded(String errorKey, ManualEffort.Effort effort, Ticked ticked) {
+            this(errorKey, effort, ticked, false);
+        }
 
         static Recorded refused(String errorKey) {
             return new Recorded(errorKey, null, null);
         }
 
-        static Recorded saved(ManualEffort.Effort effort, Ticked ticked) {
-            return new Recorded(null, effort, ticked);
+        static Recorded saved(ManualEffort.Effort effort, Ticked ticked, boolean lastWeek) {
+            return new Recorded(null, effort, ticked, lastWeek);
         }
 
         public boolean isSaved() {

@@ -1950,24 +1950,64 @@ class CoachOperationsTest {
         verify(book).close(athlete, written);
     }
 
-    /** Il foglio «Registra» dalla chat: la durata e i km scritti dall'atleta in questo messaggio, e solo oggi. */
+    /** Il foglio «Registra» dalla chat: la durata e i km scritti dall'atleta in questo messaggio; senza giorno, oggi. */
     @Test
     @DisplayName("un allenamento detto in chat si scrive al sì; una durata che non ha scritto no")
     void aWorkoutToldInTheChatIsRecorded() {
-        when(manual.record(eq(athlete), any())).thenReturn(new ManualActivityService.Recorded(null, null, null));
+        when(manual.recordFromTheCoach(eq(athlete), any())).thenReturn(new ManualActivityService.Recorded(null, null, null));
 
-        assertThat(gestures.proposeManualWorkout("RUNNING", "10", 3000, null, context("ho corso 10 km stamattina")))
+        assertThat(gestures.proposeManualWorkout("RUNNING", null, "10", 3000, null, context("ho corso 10 km stamattina")))
                 .containsEntry("reason", "duration_not_in_their_message");
-        assertThat(gestures.proposeManualWorkout("RUNNING", "12", 3000, null, context("10 km in 50 minuti")))
+        assertThat(gestures.proposeManualWorkout("RUNNING", null, "12", 3000, null, context("10 km in 50 minuti")))
                 .containsEntry("reason", "distance_not_in_their_message");
-        Map<String, Object> proposed = gestures.proposeManualWorkout("RUNNING", "10,5", 3012, null,
+        Map<String, Object> proposed = gestures.proposeManualWorkout("RUNNING", null, "10,5", 3012, null,
                 context("oggi 10,5 km in 50:12"));
-        assertThat(proposed.get("summary").toString()).contains("Corsa 10.5 km", "50:12");
-        verify(manual, never()).record(any(), any());
+        assertThat(proposed.get("summary").toString()).contains("di oggi", "Corsa 10.5 km", "50:12");
+        verify(manual, never()).recordFromTheCoach(any(), any());
 
         assertThat(operations.confirmPendingChange(context("Sì"))).containsEntry("action", "manual_workout_saved");
-        verify(manual).record(athlete, new app.myono.dto.ManualActivityForm("RUNNING", "10", "500", "0", "50", "12",
-                List.of(), null));
+        verify(manual).recordFromTheCoach(athlete, new app.myono.dto.ManualActivityForm("RUNNING", "10", "500", "0", "50",
+                "12", List.of(), null));
+    }
+
+    /**
+     * <b>Fino a sette giorni fa, e mai avanti</b> (Luca, 15/11: <i>«Il coach deve poter registrare allenamenti fino a 7
+     * giorni passati, e se non può [...] deve dire specificatamente "posso caricare allenamenti solo fino a 7 giorni
+     * fa"»</i>). Oggi è il mercoledì 26/08: ieri e il mercoledì prima si propongono sul loro giorno, l'ottavo giorno e
+     * domani tornano rifiutati con la frase del server, non con una del modello. E la conferma dice in che settimana è.
+     */
+    @Test
+    @DisplayName("il coach scrive un allenamento fino a sette giorni fa; l'ottavo giorno e domani no, con la frase fissa")
+    void aWorkoutToldInTheChatGoesOnItsDay() {
+        when(manual.recordFromTheCoach(eq(athlete), any()))
+                .thenReturn(new ManualActivityService.Recorded(null, null, null, false))
+                .thenReturn(new ManualActivityService.Recorded(null, null, null, true));
+
+        Map<String, Object> yesterday = gestures.proposeManualWorkout("RUNNING", "2026-08-25", "10", 3000, null,
+                context("ieri 10 km in 50 minuti"));
+        assertThat(yesterday).containsEntry("status", "confirmation_required");
+        assertThat(yesterday.get("summary").toString()).startsWith("Segnare l'allenamento di ieri:");
+        assertThat(operations.confirmPendingChange(context("Sì"))).containsEntry("action", "manual_workout_saved");
+        verify(manual).recordFromTheCoach(athlete, new app.myono.dto.ManualActivityForm("RUNNING", "10", "0", "0", "50",
+                "0", List.of(), null, app.myono.dto.ManualActivityForm.ANOTHER_DAY, "2026-08-25"));
+
+        Map<String, Object> aWeekAgo = gestures.proposeManualWorkout("RUNNING", " 2026-08-19 ", "10", 3000, null,
+                context("mercoledì scorso 10 km in 50 minuti"));
+        assertThat(aWeekAgo.get("summary").toString()).startsWith("Segnare l'allenamento di mercoledì scorso:");
+        assertThat(operations.confirmPendingChange(context("Sì")))
+                .containsEntry("action", "manual_workout_saved_last_week");
+
+        assertThat(gestures.proposeManualWorkout("RUNNING", "2026-08-18", "10", 3000, null,
+                context("martedì di due settimane fa 10 km in 50 minuti")))
+                .containsEntry("status", "rejected").containsEntry("reason", "too_far_back")
+                .containsEntry("tellThem", "Posso caricare allenamenti solo fino a 7 giorni fa.");
+        assertThat(gestures.proposeManualWorkout("RUNNING", "2026-08-27", "10", 3000, null,
+                context("domani 10 km in 50 minuti")))
+                .containsEntry("status", "rejected").containsEntry("reason", "day_ahead")
+                .containsEntry("tellThem", "Posso caricare solo un allenamento già fatto: di oggi o fino a 7 giorni fa.");
+        assertThat(gestures.proposeManualWorkout("RUNNING", "ieri", "10", 3000, null, context("ieri 10 km in 50 minuti")))
+                .containsEntry("reason", "day_unreadable");
+        verify(manual, org.mockito.Mockito.times(2)).recordFromTheCoach(any(), any());
     }
 
     /** Le durate come le scrive un atleta. */

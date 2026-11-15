@@ -76,6 +76,10 @@ public class ManualActivityController {
         // just written: the athlete asked the box to answer with the average speed and the energy
         // cost, and an answer that needs another query is an answer that can disagree with itself.
         redirect.addFlashAttribute("manualSaved", recorded.effort());
+        // In che settimana e' andato (15/11): la domenica scritta il lunedi' non «conta nella tua settimana».
+        if (recorded.lastWeek()) {
+            redirect.addFlashAttribute("manualLastWeek", true);
+        }
         // E la seduta in programma che ha chiuso, se ne ha chiusa una: «Ieri c'era «Corsa» in programma: è segnata fatta».
         if (recorded.ticked() != null) {
             redirect.addFlashAttribute("manualTicked", recorded.ticked());

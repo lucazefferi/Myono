@@ -71,7 +71,10 @@
           legge come una condizione da sistemare.
         */-->
         <div class="manual-result">
-            <span class="manual-result-said" th:text="#{manual.saved}">Activity recorded.</span>
+            <!--/* Nella settimana in corso «Adesso conta nella tua settimana»; su un giorno della settimana prima, che il
+                 foglio da lunedi' a mercoledi' offre, lo dice (15/11): quella frase li' era falsa. */-->
+            <span class="manual-result-said"
+                  th:text="${manualLastWeek == true} ? #{manual.saved.lastWeek} : #{manual.saved}">Activity recorded.</span>
             <span class="manual-result-figures">
                 <span th:if="${manualSaved.hasPace()}"
                       th:text="#{manual.saved.pace(${manualSaved.paceLabel()})}">5:00 /km</span>

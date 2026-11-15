@@ -249,6 +249,40 @@ class CoachActionTurnsTest {
         verify(operations, never()).confirmPendingChange(any());
     }
 
+    /**
+     * <b>La conferma dice la settimana giusta</b> (Luca, 15/11: <i>«Se la frase è sbagliata, che dice "adesso conta nella
+     * tua settimana", facciamo in modo che la frase sia giusta. Quindi dice "è registrato nella settimana scorsa"»</i>).
+     * Con le frasi vere, nelle due lingue: una chiave per caso, non un pezzo di frase dentro a un'altra.
+     */
+    @Test
+    @DisplayName("il sì a un allenamento scritto in chat: «adesso conta nella tua settimana» o «è registrato nella settimana scorsa»")
+    void aWorkoutWrittenInTheChatSaysItsWeek() {
+        org.springframework.context.support.ResourceBundleMessageSource bundle =
+                new org.springframework.context.support.ResourceBundleMessageSource();
+        bundle.setBasename("messages");
+        bundle.setDefaultEncoding("UTF-8");
+        bundle.setFallbackToSystemLocale(false);
+        CoachActionTurns real = new CoachActionTurns(pending, operations, language, bundle);
+        when(pending.current(eq(athlete), eq(conversation), any(Instant.class))).thenReturn(Optional.of(
+                new CoachPendingActions.Pending("MANUAL_WORKOUT", "Segnare l'allenamento di ieri.", Instant.now())));
+        when(operations.confirmPendingChange(any(ToolContext.class)))
+                .thenReturn(Map.of("status", "applied", "action", "manual_workout_saved"))
+                .thenReturn(Map.of("status", "applied", "action", "manual_workout_saved_last_week"))
+                .thenReturn(Map.of("status", "applied", "action", "manual_workout_saved"))
+                .thenReturn(Map.of("status", "applied", "action", "manual_workout_saved_last_week"));
+
+        when(language.of(athlete)).thenReturn(SupportedLanguage.ITALIAN);
+        assertThat(real.decide(athlete, conversation, CoachActionTurns.TAP_YES).orElseThrow().markdown())
+                .isEqualTo("Fatto: l'allenamento è nel tuo storico. Adesso conta nella tua settimana.");
+        assertThat(real.decide(athlete, conversation, CoachActionTurns.TAP_YES).orElseThrow().markdown())
+                .isEqualTo("Fatto: l'allenamento è nel tuo storico. È registrato nella settimana scorsa.");
+        when(language.of(athlete)).thenReturn(SupportedLanguage.ENGLISH);
+        assertThat(real.decide(athlete, conversation, CoachActionTurns.TAP_YES).orElseThrow().markdown())
+                .isEqualTo("Done: the workout is in your history. It now counts towards your week.");
+        assertThat(real.decide(athlete, conversation, CoachActionTurns.TAP_YES).orElseThrow().markdown())
+                .isEqualTo("Done: the workout is in your history. It is recorded in last week.");
+    }
+
     private static StaticMessageSource messages() {
         StaticMessageSource source = new StaticMessageSource();
         source.addMessage("chat.action.applied", java.util.Locale.ITALIAN, "Fatto: ho applicato la modifica.");
