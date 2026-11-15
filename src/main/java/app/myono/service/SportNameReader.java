@@ -43,8 +43,8 @@ import app.myono.service.SessionLoads.Intensity;
  *
  * <p><b>Quando.</b> In sottofondo, dopo che una seduta «Altro» è stata salvata o che un conto ha cercato un nome mai
  * letto ({@link NamedSports}, {@link OtherSportNamed}): chi salva non aspetta. Se il modello non c'è, non risponde o il
- * tetto rifiuta, non succede niente e i conti restano «come la corsa» (le calorie e il carico di un allenamento: come
- * una corsa in soglia, dal 15/11).
+ * tetto rifiuta, non succede niente e i conti restano «come la corsa» (le calorie e il carico di un allenamento: il
+ * ripiego di 6 MET, dal 15/11).
  *
  * <p><b>E dopo.</b> Una lettura scritta che dice uno sport ricalcola calorie e carico degli allenamenti «Altro» con quel
  * nome salvati prima che arrivasse ({@link ManualActivityService#repriceFromTheName}, 15/11).
@@ -186,7 +186,7 @@ public class SportNameReader {
         // Scritta, da questa lettura o da una arrivata prima: chi conta la deve vedere adesso, non fra trenta minuti.
         namedSports.landed(userId, key);
         if (written) {
-            // Gli allenamenti salvati con questo nome prima della lettura hanno il ripiego, come una corsa in soglia
+            // Gli allenamenti salvati con questo nome prima della lettura hanno il ripiego, 6 MET
             // (15/11): calorie e carico si rifanno adesso dallo sport letto. Solo da chi ha scritto la lettura, una volta.
             NamedSports.loadOf(read.get()).ifPresent(load -> manual.repriceFromTheName(userId,
                     NamedSports.cleanName(name), load));

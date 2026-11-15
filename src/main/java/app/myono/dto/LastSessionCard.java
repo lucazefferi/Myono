@@ -106,6 +106,20 @@ public record LastSessionCard(ActivitySummary activity, Integer zone, WorkoutRat
     }
 
     /**
+     * Il nome della riga quando l'ha scritto l'atleta: un «Altro» registrato a mano o dal vivo si chiama come l'ha chiamato
+     * lui, letto o no (15/11, Luca: <i>«Il titolo della carta deve sempre dire lo sport inserito dall'utente o il nome
+     * inserito dall'utente. Poi, se il coach riesce a capire che sport è, bene, se non riesce a capire deve comunque
+     * rimanere il nome inserito dall'utente»</i>). La carta diceva «Altro» per un «Motocross». Null per ogni altro
+     * allenamento, e la carta dice lo sport: il titolo di un'attività importata l'ha scritto il fornitore
+     * ({@link app.myono.service.NamedSports#namedByTheAthlete}, la stessa regola della lettura dei nomi).
+     */
+    public String ownName() {
+        String title = activity.title();
+        return app.myono.service.NamedSports.namedByTheAthlete(activity.sportType(), activity.source())
+                && title != null && !title.isBlank() ? title.strip() : null;
+    }
+
+    /**
      * Se un allenamento che non è palestra ha la casella delle calorie (15/11, Luca: <i>«Le attività inserite a mano devono
      * anche mostrare le calorie consumate»</i>): erano salvate e la carta non le diceva. Al posto della zona del battito,
      * quando il battito non c'è - un allenamento scritto a mano o registrato dal vivo non ne ha mai uno -, così la carta

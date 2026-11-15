@@ -60,8 +60,8 @@ letto»: non si richiede. Al modello va solo un nome scritto dall'atleta, ripuli
 titolo di un'attività importata (`NamedSports.namedByTheAthlete`). Al più tre letture al giorno per atleta. I numeri li
 scrive Java da quei valori (il MET, il peso sulla «Condizione», le zone del corpo dai distretti), e la lettura la usano tutti
 i conti al posto della regola «come la corsa» (`NamedSports`; `docs/DECISIONI.md`, 2026-11-15 (5)). Quando una lettura che
-dice uno sport si scrive, calorie e carico degli allenamenti «Altro» con quel nome, salvati prima con il ripiego di una
-corsa in soglia, si ricalcolano da lei (`ManualActivityService.repriceFromTheName`; 2026-11-15 (8)): nessuna chiamata in più.
+dice uno sport si scrive, calorie e carico degli allenamenti «Altro» con quel nome, salvati prima con il ripiego di 6
+MET, si ricalcolano da lei (`ManualActivityService.repriceFromTheName`; 2026-11-15 (8)): nessuna chiamata in più.
 
 **Dal 05/11 il coach scrive anche da solo, ma non con il modello** (`CoachNudges`): la proposta di un dolore o dei DOMS che
 aspetta in «Myono propone», il risultato di un test fatto (con il suo allenamento), la domanda del perché per un test saltato

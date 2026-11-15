@@ -483,16 +483,15 @@ class ManualActivityTest {
     void theEstimateReadsTheWords() {
         Integer unknown = kcalForAnHourOf("qualcosa di strano");
 
-        // Le parole che non dicono niente valgono come una corsa in soglia dal 15/11 (Luca: «Se sport è riconosciuto stima
-        // sennò va bene come corsa in soglia»); dal 09/11 al 15/11 come la corsa, 8,3.
-        assertThat(kcalForAnHourOf("padel")).isGreaterThan(kcalForAnHourOf("yoga"));
-        assertThat(kcalForAnHourOf("padel")).isLessThan(unknown);
+        // Le parole che non dicono niente valgono 6 MET dal 15/11 (Luca: «faglielo stimare 6»); dal 09/11 come la corsa.
+        assertThat(kcalForAnHourOf("padel")).isGreaterThan(unknown);
+        assertThat(kcalForAnHourOf("yoga")).isLessThan(unknown);
     }
 
     /**
      * <b>La lettura del nome arriva dopo, e rifà calorie e carico</b> (15/11). Un nome scritto per la prima volta nel
      * foglio non è ancora letto quando l'allenamento si salva: la lettura parte in quel momento, in sottofondo, e
-     * l'allenamento si salva come una corsa in soglia. Quando arriva, gli allenamenti «Altro» con quel nome si ricalcolano -
+     * l'allenamento si salva con il ripiego, 6 MET. Quando arriva, gli allenamenti «Altro» con quel nome si ricalcolano -
      * lo stesso conto del foglio, con il MET della lettura - in un aggiornamento solo. «MOTOCROSS 🏍» è lo stesso nome; la
      * vela no.
      */
@@ -527,8 +526,8 @@ class ManualActivityTest {
         assertThat(written.getValue().get(moto).load())
                 .isEqualByComparingTo(BigDecimal.valueOf(hour.trainingLoad()).setScale(1, java.math.RoundingMode.HALF_UP));
         assertThat(written.getValue().get(shouted).kcal()).isEqualTo(half.kcal());
-        assertThat(hour.kcal()).as("il motocross letto «intenso», 8 MET, sotto il ripiego in soglia")
-                .isLessThan(sameSum.of(SportType.OTHER, null, 3600, me, null).kcal());
+        assertThat(hour.kcal()).as("il motocross letto «intenso», 8 MET, sopra il ripiego di 6")
+                .isGreaterThan(sameSum.of(SportType.OTHER, null, 3600, me, null).kcal());
         org.mockito.Mockito.verify(events).publishEvent(org.mockito.ArgumentMatchers.any(
                 app.myono.event.ActivityChangedEvent.class));
     }

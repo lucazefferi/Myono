@@ -91,6 +91,30 @@ class ALiveRunHasItsCardOnTheSessionTest {
                 .contains("valgono i numeri dell&#39;orologio").contains("quelli del telefono").doesNotContain("giri");
     }
 
+    /**
+     * <b>Le calorie nella carta «Cosa hai fatto»</b> (15/11, Luca: <i>«La pagina cosa hai fatto, la registrazione dal vivo
+     * [...] fagli mostrare le calorie»</i>): quelle dell'allenamento che la seduta ha scritto, con «stima» quando le ha
+     * contate l'app; senza, nessuna casella.
+     */
+    @Test
+    @DisplayName("«Cosa hai fatto» dice le calorie dell'allenamento scritto, stimate; senza, nessuna casella")
+    void theRecapSaysTheCalories() {
+        WorkoutSessionView workout = run(SportType.RUNNING, 10_020);
+        TrackerPages pages = new TrackerPages().with(workout);
+        UUID written = UUID.randomUUID();
+        when(pages.activities.activityOfSession(any(), org.mockito.ArgumentMatchers.eq(workout.id())))
+                .thenReturn(Optional.of(written));
+        when(pages.activities.caloriesOf(any(), org.mockito.ArgumentMatchers.eq(written)))
+                .thenReturn(Optional.of(new app.myono.service.ActivityService.Spent(612, false)));
+
+        String card = app.myono.view.TemplatePages.element(pages.open(workout.id()).page(), "class=\"card live-recap\"");
+        assertThat(card).contains("Calorie (stima)").contains(">612<").contains("kcal");
+
+        when(pages.activities.caloriesOf(any(), org.mockito.ArgumentMatchers.eq(written))).thenReturn(Optional.empty());
+        assertThat(app.myono.view.TemplatePages.element(pages.open(workout.id()).page(), "class=\"card live-recap\""))
+                .doesNotContain("kcal").doesNotContain("Calorie");
+    }
+
     @Test
     @DisplayName("il passo medio della carta e' un passo: oltre l'ora al chilometro non c'e', come nello storico")
     void thePaceIsAPace() {

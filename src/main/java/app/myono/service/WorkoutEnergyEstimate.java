@@ -72,13 +72,14 @@ public class WorkoutEnergyEstimate {
         return switch (sport) {
             // La corsa senza un passo: codice 12030, 8 km/h, 8.3.
             case RUNNING -> new BigDecimal("8.3");
-            // «Altro», uno sport che l'app non ha: come una corsa in soglia (Luca, 15/11: «Se sport è riconosciuto stima
-            // sennò va bene come corsa in soglia»). Codice 12070, corsa a 11,3 km/h (5:20 al km), 11.0: la soglia di un
-            // amatore allenato, fra 12050 (9,7 km/h, 9.8) e 12080 (12 km/h, 11.5). Era 8.3 dal 09/11 («Sport sconosciuto
-            // carica come corsa»), la corsa qui sopra, che e' un trotto e non una soglia; prima 4.0 come l'allenamento
-            // generico, e un'ora di motocross pesava meno di una camminata veloce. Chi ha il nome dello sport chiede prima a
-            // NamedSports.metOf (14/11), e arriva qui solo senza una lettura.
-            case OTHER -> new BigDecimal("11.0");
+            // «Altro», uno sport che l'app non ha e che né le parole note né la lettura del nome capiscono: 6.0, la scelta
+            // di Luca (15/11: «se il motocross vale come 8 met, e il motocross è uno sport piuttosto brutale, faglielo
+            // stimare 6»). È il gradino «moderato» della lettura dei nomi (SportLoad.Effort.MODERATE, il trekking e il
+            // nuoto tranquillo del Compendium, 17080 e 18310), e non un codice per uno sport sconosciuto, che nel
+            // Compendium non c'è. Prima: 4.0 come l'allenamento generico fino al 09/11, poi 8.3 come la corsa (11.0, una
+            // corsa in soglia, è stato solo un commit di questo ramo, mai rilasciato). Chi ha il nome dello sport chiede prima a NamedSports.metOf
+            // (14/11), e arriva qui solo senza una lettura.
+            case OTHER -> SportLoad.Effort.MODERATE.met();
             case CYCLING -> new BigDecimal("6.8");
             case SWIMMING -> new BigDecimal("6.0");
             case HIKING -> new BigDecimal("6.0");

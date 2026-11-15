@@ -47,6 +47,9 @@ import java.util.UUID;
  * @param workoutId the workout behind the row, where the records are: the row's own id for an imported activity, the
  *     companion activity for a live run (10/10), null otherwise. A 10 km record run with the phone never had its crown,
  *     because the crown was looked up on the session's id
+ * @param calories the calories of the workout, or null (15/11, Luca: «lo storico, sì, fagli mostrare le calorie»): of the
+ *     activity for an imported or hand-written row, of the workout the session wrote for a session done here - a gym
+ *     session, a block schedule, a live recording. Null without them, and zero is never shown ({@link #showsCalories})
  */
 public record HistoryRow(
         Kind kind,
@@ -61,7 +64,16 @@ public record HistoryRow(
         Integer setsTotal,
         boolean inProgress,
         String personalBest,
-        UUID workoutId) {
+        UUID workoutId,
+        Integer calories) {
+
+    /** Without the calories: a row built before the history read them, and the rows of the tests that do not need them. */
+    public HistoryRow(Kind kind, UUID id, Instant when, String label, String sport, Double distanceKm,
+            Integer durationMin, Double paceSecondsPerKm, Integer setsDone, Integer setsTotal, boolean inProgress,
+            String personalBest, UUID workoutId) {
+        this(kind, id, when, label, sport, distanceKm, durationMin, paceSecondsPerKm, setsDone, setsTotal, inProgress,
+                personalBest, workoutId, null);
+    }
 
     /** A row whose workout is itself, for an imported activity, or none: every row but a live run's. */
     public HistoryRow(Kind kind, UUID id, Instant when, String label, String sport, Double distanceKm,
@@ -157,7 +169,15 @@ public record HistoryRow(
      */
     public HistoryRow withPersonalBest(String distance) {
         return new HistoryRow(kind, id, when, label, sport, distanceKm, durationMin,
-                paceSecondsPerKm, setsDone, setsTotal, inProgress, distance, workoutId);
+                paceSecondsPerKm, setsDone, setsTotal, inProgress, distance, workoutId, calories);
+    }
+
+    /**
+     * Se la riga dice le calorie, sotto la sua cifra (15/11): solo con un numero vero, mai «0 kcal», e mai per una seduta
+     * ancora aperta, che una cifra non ce l'ha.
+     */
+    public boolean showsCalories() {
+        return !inProgress && calories != null && calories > 0;
     }
 
     /** "4:49" — minutes and seconds per kilometre, or null when this row has no measured pace. */

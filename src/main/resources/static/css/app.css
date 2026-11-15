@@ -15869,6 +15869,19 @@ button.plan-create-remove-exercise.badge-delete {
    E la colonna da 52 e non 62 (Luca, lo stesso giorno: «Sì, stringi»): «16 / 22» e «10,0 km» nel corpo 15 ci stanno, le
    cifre restano incolonnate a destra, e il nome prende i dieci punti - «Corsa fa…» era tagliato accanto a «8,0 km». */
 .record-tile.history-tile > .record-open > .record-time { font-size: 15px; min-width: 52px; }
+/* Le calorie sotto la cifra (15/11, Luca: «lo storico, sì, fagli mostrare le calorie»): nella stessa colonna, a destra
+   come la cifra, piccole e spente come i «kcal» dei pasti. Due righe strette, non una in piu' della riga: la cifra e le
+   calorie insieme non arrivano all'altezza del nome con la riga piccola accanto (misurato a 360 e 390). */
+.record-tile.history-tile > .record-open > .record-time.history-with-kcal { line-height: 1.1; }
+.record-tile.history-tile .history-kcal {
+  display: block;
+  font-family: var(--cond);
+  font-size: 11px;
+  font-weight: 400;
+  letter-spacing: 0;
+  color: var(--mut);
+  white-space: nowrap;
+}
 /* E il collegamento stringe i suoi spazi, per la riga piccola: sei punti fra il segno, il nome e la
    cifra invece di otto, dieci a sinistra invece di dodici. */
 /* Fuori dalla scala degli 8 di proposito (29/10): le imbottiture delle righe dello storico sono ricavate dalla colonna

@@ -142,6 +142,32 @@ class TheHistoryRowsTest {
                 .doesNotContain("history-pb");
     }
 
+    /**
+     * <b>Le calorie sotto la cifra</b> (15/11, Luca: <i>«La pagina cosa hai fatto, la registrazione dal vivo, lo storico,
+     * sì, fagli mostrare le calorie»</i>): nella stessa colonna della cifra, cosi' il bordo destro resta lo stesso su ogni
+     * riga. Senza calorie, con zero o su una seduta aperta non c'e' niente: mai «0 kcal».
+     */
+    @Test
+    @DisplayName("le calorie stanno sotto la cifra, dentro la sua colonna; senza, con zero o aperta, niente")
+    void theCaloriesSitUnderTheFigure() {
+        java.time.Instant day = java.time.Instant.parse("2026-09-24T07:10:00Z");
+        app.myono.dto.HistoryRow run = HistoryPages.corsa("Corsa", day, 8.0, 45);
+        app.myono.dto.HistoryRow withKcal = new app.myono.dto.HistoryRow(run.kind(), run.id(), run.when(), run.label(),
+                run.sport(), run.distanceKm(), run.durationMin(), run.paceSecondsPerKm(), null, null, false, null,
+                run.workoutId(), 655);
+        app.myono.dto.HistoryRow moto = HistoryPages.altro("Motocross", day.minusSeconds(86_400), 90);
+        app.myono.dto.HistoryRow zero = new app.myono.dto.HistoryRow(moto.kind(), moto.id(), moto.when(), moto.label(),
+                moto.sport(), null, 90, null, null, null, false, null, moto.workoutId(), 0);
+
+        List<String> tiles = tiles(HistoryPages.render(new HistoryPages.Server().list(List.of(withKcal, zero,
+                HistoryPages.aperta("Forza B", day.minusSeconds(3 * 86_400))))));
+
+        assertThat(TemplatePages.element(tiles.get(0), "<span class=\"record-time history-with-kcal\""))
+                .contains("8,0 km").contains("<small class=\"history-kcal\">655 kcal</small>");
+        assertThat(tiles.get(1)).as("zero non si scrive").doesNotContain("kcal").contains("90 min");
+        assertThat(tiles.get(2)).as("una seduta aperta ha lo stato, non le calorie").doesNotContain("kcal");
+    }
+
     private static List<String> tiles(String page) {
         List<String> tiles = new java.util.ArrayList<>();
         Matcher m = Pattern.compile("<li class=\"record-tile history-tile[\" ]").matcher(page);

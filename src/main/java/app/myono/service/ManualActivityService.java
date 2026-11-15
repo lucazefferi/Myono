@@ -240,8 +240,8 @@ public class ManualActivityService {
         // kilometres, write it down, and watch the readiness ring not move at all. See ManualEffort
         // for how the intensity is derived instead of guessed. Deleting the row takes it all back
         // out again: the ratio is recomputed from the rows that remain, never accumulated.
-        // «Altro»: le parole che Java conosce, poi la lettura del nome (14/11); senza né l'una né l'altra come una corsa in
-        // soglia (15/11, WorkoutEnergyEstimate.metFor). La lettura di un nome nuovo parte adesso, in sottofondo, e quando
+        // «Altro»: le parole che Java conosce, poi la lettura del nome (14/11); senza né l'una né l'altra il ripiego, 6 MET
+        // (15/11, WorkoutEnergyEstimate.metFor). La lettura di un nome nuovo parte adesso, in sottofondo, e quando
         // arriva ricalcola calorie e carico di questo allenamento (repriceFromTheName).
         ManualEffort.Effort cost = effort.of(sport, meters, durationSeconds,
                 profileOf(userId), sport == SportType.OTHER
@@ -279,8 +279,7 @@ public class ManualActivityService {
      *
      * <p><b>Perché c'è.</b> Un nome scritto per la prima volta nel foglio, o in «Altro sport» dal vivo, non è ancora letto
      * quando l'allenamento si salva: la lettura parte in quel momento, in sottofondo, e l'allenamento si salva con il
-     * ripiego, come una corsa in soglia ({@link WorkoutEnergyEstimate#metFor}). Luca: <i>«Se sport è riconosciuto stima
-     * sennò va bene come corsa in soglia»</i>. Quando la lettura arriva, gli allenamenti «Altro» dell'atleta con quel nome
+     * ripiego, 6 MET ({@link WorkoutEnergyEstimate#metFor}). Luca: <i>«Se sport è riconosciuto stima»</i>. Quando la lettura arriva, gli allenamenti «Altro» dell'atleta con quel nome
      * - scritti a mano o dal vivo, {@link NamedSports#namedByTheAthlete} - prendono calorie e carico dallo sport letto, con
      * lo stesso conto del foglio ({@link ManualEffort}) e il MET di {@link NamedSports#metOf(SportLoad, String)}, sul
      * tempo di ognuno.

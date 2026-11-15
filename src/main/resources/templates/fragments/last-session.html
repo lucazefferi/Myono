@@ -187,8 +187,11 @@
                 <th:block th:replace="~{fragments/icons :: icon(${block.iconName()})}"></th:block>
             </span>
             <span class="record-head">
+                <!--/* Il nome scritto dall'atleta per un «Altro» a mano o dal vivo, letto o no; lo sport per tutto il resto
+                     (15/11, Luca: «Il titolo della carta deve sempre dire lo sport inserito dall'utente o il nome inserito
+                     dall'utente»; LastSessionCard.ownName). */-->
                 <span class="record-what"
-                      th:text="#{'sport.' + ${#strings.toLowerCase(block.activity().sportType())}}">Run</span>
+                      th:text="${block.ownName()} ?: #{'sport.' + ${#strings.toLowerCase(block.activity().sportType())}}">Run</span>
                 <!--/* La riga piccola IN PEZZI CHE NON CEDONO, come quella dello storico: quando, e da
                      dove. Quello che non ci sta va a capo dove non si vede, e il punto che separa lo
                      scrive il foglio di stile sul pezzo che separa. Corta e senza anno: «24 SET 09:10».

@@ -498,6 +498,29 @@ public class ActivityService {
     }
 
     /**
+     * Le calorie di un allenamento dell'atleta, per una pagina che le dice (15/11, la pagina «Cosa hai fatto» di una
+     * registrazione dal vivo): il numero e se l'ha misurato un dispositivo - un orologio che si è unito - o è la stima
+     * dell'app, con la stessa regola della pagina dell'allenamento ({@code ActivityQueryService.detail}). Vuoto senza
+     * calorie, o con zero: «0 kcal» non si scrive.
+     */
+    @Transactional(readOnly = true)
+    public java.util.Optional<Spent> caloriesOf(UUID userId, UUID activityId) {
+        return activities.findByIdAndUserId(activityId, userId)
+                .filter(activity -> activity.getCalories() != null && activity.getCalories() > 0)
+                .map(activity -> new Spent(activity.getCalories(),
+                        !Activity.SOURCE_MANUAL.equals(activity.getSource())
+                                && !Activity.SOURCE_IN_APP.equals(activity.getSource())));
+    }
+
+    /**
+     * Le calorie di un allenamento come le dice una pagina.
+     *
+     * @param measured se le ha misurate un dispositivo; altrimenti sono la stima dell'app, e la pagina dice «stima»
+     */
+    public record Spent(int kcal, boolean measured) implements java.io.Serializable {
+    }
+
+    /**
      * La riga di {@code activities} di una seduta di palestra fatta qui (24/10): la pagina della seduta carica su di lei
      * un file .FIT o gli screenshot dell'orologio. Vuota per una seduta non finita, o di un altro atleta.
      */

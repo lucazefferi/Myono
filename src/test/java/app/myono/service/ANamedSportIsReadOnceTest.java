@@ -172,10 +172,10 @@ class ANamedSportIsReadOnceTest {
      * dura non c'era nessun conflitto, da nessuna delle due parti.
      */
     /**
-     * <b>La lettura arrivata rifà calorie e carico</b> (15/11, Luca: <i>«Se sport è riconosciuto stima sennò va bene come
-     * corsa in soglia»</i>). Il primo motocross scritto a mano si salva come una corsa in soglia, perché il nome non è
-     * ancora letto; quando la lettura arriva, chi l'ha scritta lo dice a chi ha salvato l'allenamento. Una volta sola, e
-     * niente per un nome letto «non è uno sport», che resta in soglia.
+     * <b>La lettura arrivata rifà calorie e carico</b> (15/11, Luca: <i>«Se sport è riconosciuto stima»</i>). Il primo
+     * motocross scritto a mano si salva con il ripiego, 6 MET, perché il nome non è ancora letto; quando la lettura arriva,
+     * chi l'ha scritta lo dice a chi ha salvato l'allenamento. Una volta sola, e niente per un nome letto «non è uno
+     * sport», che resta sul ripiego.
      */
     @Test
     @DisplayName("la lettura scritta rifà calorie e carico degli allenamenti con quel nome; «non è uno sport» no")

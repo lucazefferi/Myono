@@ -69,6 +69,33 @@ class ARunCardHasItsTimeAndGradeTest {
                 .containsExactly("Distanza", "Durata", "Passo medio", "Zona FC", "Qualità allenamento");
     }
 
+    /**
+     * <b>Il nome è quello scritto dall'atleta</b> (15/11, Luca: <i>«Il titolo della carta deve sempre dire lo sport
+     * inserito dall'utente o il nome inserito dall'utente. Poi, se il coach riesce a capire che sport è, bene, se non
+     * riesce a capire deve comunque rimanere il nome inserito dall'utente»</i>). La carta diceva «Altro» per un
+     * «Motocross». A mano o dal vivo il nome scritto; uno sport noto il suo nome; un'attività importata lo sport, perché il
+     * suo titolo l'ha scritto il fornitore.
+     */
+    @Test
+    @DisplayName("la carta dice il nome scritto di un «Altro» a mano o dal vivo, letto o no; lo sport per il resto")
+    void theCardSaysTheNameTheAthleteWrote() {
+        assertThat(nameOn(other(612))).isEqualTo("Motocross");
+        assertThat(nameOn(new ActivitySummary(UUID.randomUUID(), Instant.parse("2026-11-15T09:00:00Z"),
+                SportType.OTHER.id(), "Zxq", 2700, null, null, null, null, null, null, null, 300, "IN_APP", null, null,
+                null, null))).as("dal vivo, e non capito").isEqualTo("Zxq");
+        assertThat(nameOn(new ActivitySummary(UUID.randomUUID(), Instant.parse("2026-11-15T09:00:00Z"),
+                SportType.OTHER.id(), "Yoga mattutino", 2700, null, null, null, null, null, null, null, 300, "GARMIN",
+                null, null, null, null))).as("importata: lo sport").isEqualTo("Altro");
+        assertThat(nameOn(trail())).as("uno sport noto: il suo nome").isEqualTo("Trail running");
+    }
+
+    private static String nameOn(ActivitySummary workout) {
+        String html = TheGymCardAlwaysHasFourTilesTest.render(new LastSessionCard(workout, null, WorkoutRating.none(), null));
+        java.util.regex.Matcher m = java.util.regex.Pattern.compile("<span class=\"record-what\">([^<]*)</span>").matcher(html);
+        assertThat(m.find()).isTrue();
+        return m.group(1).strip();
+    }
+
     /** Un'ora e mezza di motocross scritta a mano, con le calorie che ha o senza. */
     private static ActivitySummary other(Integer kcal) {
         return new ActivitySummary(UUID.randomUUID(), Instant.parse("2026-11-15T09:00:00Z"), SportType.OTHER.id(),
