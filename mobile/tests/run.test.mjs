@@ -356,6 +356,66 @@ test('the name and the session never travel in the save: the server decides them
 });
 
 /*
+ * Il GPS per uno sport «Altro» (Luca, 15/11: «metti gps anche per motocross così uno sa quanti km ha fatto (tieni presente
+ * che sono giri ad anello) (anche per enduro, ciclismo ecc coach deve capire che sport è e applicare gps se ha senso)»).
+ * Se uno sport scritto si misura in distanza lo dice il server sulla pagina, e la copia lo tiene da START (byDistance):
+ * dopo START il modo non cambia piu', nemmeno se la lettura del nome arriva a meta' allenamento e la pagina riaperta
+ * avrebbe il GPS - i km partirebbero da meta'.
+ */
+test('another sport is by time unless its copy says by distance; a run never is', () => {
+  assert.equal(run.byTime({ sport: 'OTHER' }), true);
+  assert.equal(run.byTime({ sport: 'OTHER', byDistance: true }), false);
+  assert.equal(run.byTime({ sport: 'OTHER', byDistance: 'yes' }), true, 'only the value the page writes');
+  assert.equal(run.byTime({ sport: 'RUNNING' }), false);
+  assert.equal(run.byTime({ sport: 'CYCLING', byDistance: true }), false);
+});
+
+test('the copy keeps how the sport is measured, and a copy that says it in another way is broken', () => {
+  const now = 10 * 3600 * 1000;
+  const read = run.readDraft(JSON.stringify(motocross(now, { byDistance: true, meters: 12400 })), 'mine', now);
+  assert.equal(read.forget, false);
+  assert.equal(read.draft.byDistance, true);
+  assert.equal(run.byTime(read.draft), false);
+  assert.equal(run.byTime(run.readDraft(JSON.stringify(motocross(now)), 'mine', now).draft), true,
+    'a copy started by time stays by time');
+  for (const wrong of [false, 'yes', 1, null, {}]) {
+    assert.equal(run.readDraft(JSON.stringify(motocross(now, { byDistance: wrong })), 'mine', now).draft, null,
+      JSON.stringify(wrong));
+  }
+  assert.equal(run.DRAFT_KEYS.includes('byDistance'), true);
+  assert.equal(run.SAVE_KEYS.includes('byDistance'), false, 'the server decides it, from the session in the address');
+});
+
+test('a sport by distance saves the metres of its laps, and one by time saves none', () => {
+  const now = 10 * 3600 * 1000;
+  const laps = { ...motocross(now, { byDistance: true, meters: 12400, movingMs: 1200000 }), phase: 'done',
+    stoppedAt: now - 1000 };
+  assert.equal(run.saveBody(laps, now, false, null).distanceMeters, 12400);
+  assert.equal(run.asksForTypedKm(laps), false, 'no treadmill for a motocross: nothing to type');
+  assert.equal(run.saveBody({ ...laps, meters: 0 }, now, false, null).distanceMeters, null, 'no fix, no distance');
+  assert.equal('byDistance' in run.saveBody(laps, now, false, null), false);
+  const card = run.homeCard(run.unsavedRun(JSON.stringify(motocross(now, { byDistance: true, meters: 12400 })), 'mine',
+    now), TEXTS, now, 'it');
+  assert.equal(card.state, 'Motocross in pausa');
+  assert.equal(card.extra, '12,40 km', 'and the home card says the kilometres, as for a run');
+});
+
+/*
+ * Un nome non ancora letto quando la pagina si apre: la lettura parte in sottofondo e arriva in pochi secondi, e la
+ * pagina lo richiede al server prima di START. Qualche volta e basta, e mai dopo START: nessun giro senza fine.
+ */
+test('the page asks whether the sport is by distance a few times, only before START', () => {
+  assert.equal(run.measureAgain(0, 'ready'), true);
+  assert.equal(run.measureAgain(run.MEASURE_TRIES - 1, 'ready'), true);
+  assert.equal(run.measureAgain(run.MEASURE_TRIES, 'ready'), false, 'a ceiling');
+  assert.equal(run.measureAgain(1000, 'ready'), false);
+  for (const phase of ['running', 'paused', 'done']) {
+    assert.equal(run.measureAgain(0, phase), false, phase + ': after START the way it is measured does not change');
+  }
+  assert.equal(run.MEASURE_TRIES <= 6, true, 'a handful of small requests, not a poll');
+});
+
+/*
  * Il riquadro della Home (15/11): si legge come la carta della palestra in corso. L'occhiello dice lo stato con il nome
  * scritto, o lo sport; i km e «ieri» stanno accanto, piu' quieti, dove la palestra ha il nome della scheda; la cifra e'
  * il tempo, nella forma di quello della palestra («0:54:46»), e scorre solo finche' la registrazione e' in corso.

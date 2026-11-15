@@ -49,14 +49,18 @@ public class LiveWorkoutService {
      * dall'11/10 (Luca: «Aggiungi anche camminata trekking»), con i limiti della corsa. Le ripetute dal vivo
      * (lotto 2) sono di corsa e trail ({@code RunSteps.SPORTS}); Hyrox e CrossFit sono i lotti dopo (DA-FARE §40). Le discipline
      * di «Scegli la scheda» che hanno la prima carta senza scheda, col GPS ({@code StartChoice}). E dall'08/11 «Altro sport»,
-     * a tempo e senza GPS ({@link #TIME_ONLY}).
+     * a tempo e senza GPS ({@link #TIME_ONLY}), tranne quando la lettura del suo nome dice che si misura in distanza (15/11).
      */
     public static final List<SportType> LIVE_SPORTS = List.of(SportType.RUNNING, SportType.TRAIL, SportType.CYCLING,
             SportType.WALKING, SportType.HIKING, SportType.OTHER);
 
     /**
-     * Gli sport dal vivo che si misurano solo a tempo, senza GPS e senza km (08/11): «Altro sport», quello scritto
-     * dall'atleta col suo nome. Il motocross o la vela non hanno un passo, e un GPS acceso li conterebbe come una corsa.
+     * Gli sport dal vivo che si misurano a tempo, senza GPS e senza km (08/11): «Altro sport», quello scritto dall'atleta
+     * col suo nome. Lo yoga o il padel non hanno una distanza. <b>Dal 15/11 non tutti</b> (Luca: <i>«metti gps anche per
+     * motocross così uno sa quanti km ha fatto [...] anche per enduro, ciclismo ecc coach deve capire che sport è e
+     * applicare gps se ha senso»</i>): uno sport «Altro» il cui nome la lettura dice misurato in distanza
+     * ({@link NamedSports#measuredByDistance}) usa il GPS e salva i suoi km, con il tetto di {@link #FASTEST_NAMED_MPS}.
+     * Lo decide il server, per la seduta dell'indirizzo; senza quella lettura resta a tempo.
      */
     public static final java.util.Set<SportType> TIME_ONLY = java.util.EnumSet.of(SportType.OTHER);
 
@@ -106,6 +110,16 @@ public class LiveWorkoutService {
 
     /** Per la bici, 22 m/s di media: 79 km/h, una discesa intera. Oltre, e' un'auto. */
     static final double FASTEST_RIDE_MPS = 22.0;
+
+    /**
+     * Per uno sport «Altro» misurato in distanza (15/11), 30 m/s di media: 108 km/h. Il tetto della corsa (24 km/h) o
+     * della bici (79) rifiuterebbe un motocross, che fa 40-60 km/h di media, un enduro o un kart; e qui non c'e' un
+     * record da proteggere ne' un passo che finisce nel prompt - di questi sport si tengono i km e il tempo. Il numero e'
+     * quello del telefono: {@code run.js} scarta come salto del GPS ogni tratto piu' veloce di 30 m/s ({@code RULES},
+     * {@code fastest}), quindi una media oltre non puo' averla contata una pagina vera. Uno sport piu' veloce di cosi' - un
+     * circuito in auto - perde i tratti oltre i 108 km/h sul telefono, e si salva con quelli che restano.
+     */
+    static final double FASTEST_NAMED_MPS = 30.0;
 
     /**
      * La velocita' di una ripetuta oltre la quale i metri del GPS non sono veri: 10,5 m/s sono 100 metri in 9,5 secondi, il
@@ -240,7 +254,19 @@ public class LiveWorkoutService {
      * @param ownName il nome di «Altro sport», o null: allora lo sport, come sempre
      */
     public Saved save(UUID userId, LiveRun sent, Instant now, Locale locale, String ownName) {
-        return saveChecked(userId, sent, now, run -> Optional.empty(), run -> write(userId, run, locale, ownName));
+        return save(userId, sent, now, locale, ownName, false);
+    }
+
+    /**
+     * Lo stesso, per uno sport «Altro» che la lettura del nome dice misurato in distanza (15/11): i metri del GPS si
+     * tengono, con il tetto di {@link #FASTEST_NAMED_MPS}. Che lo sia lo dice il controller dalla seduta dell'indirizzo,
+     * cercata per atleta: mai il corpo del telefono.
+     *
+     * @param byDistance se il nome scritto e' di uno sport che si misura in distanza
+     */
+    public Saved save(UUID userId, LiveRun sent, Instant now, Locale locale, String ownName, boolean byDistance) {
+        return saveChecked(userId, sent, now, byDistance, run -> Optional.empty(),
+                run -> write(userId, run, locale, ownName));
     }
 
     /**
@@ -279,7 +305,7 @@ public class LiveWorkoutService {
         if (sent.run() != null && (sent.run().sport() == null || !RunSteps.SPORTS.contains(sent.run().sport()))) {
             return Saved.refused(Refusal.INVALID);
         }
-        return saveChecked(userId, sent.run(), now, run -> checkSteps(run, sent.steps()),
+        return saveChecked(userId, sent.run(), now, false, run -> checkSteps(run, sent.steps()),
                 run -> writeIntervals(userId, run, sent, locale));
     }
 
@@ -291,7 +317,7 @@ public class LiveWorkoutService {
      * rifiuta il secondo, e la seduta del primo si rilegge in una transazione nuova (quella fallita non legge piu'
      * niente).
      */
-    private Saved saveChecked(UUID userId, LiveRun sent, Instant now,
+    private Saved saveChecked(UUID userId, LiveRun sent, Instant now, boolean namedByDistance,
             java.util.function.Function<LiveRun, Optional<Refusal>> extra,
             java.util.function.Function<LiveRun, UUID> writer) {
         if (sent == null || sent.phoneNow() == null || sent.startedAt() == null || sent.stoppedAt() == null) {
@@ -302,7 +328,7 @@ public class LiveWorkoutService {
             return Saved.refused(Refusal.INVALID);
         }
         LiveRun run = sent.onTheServerClock(phoneBehind);
-        Optional<Refusal> refused = check(run, now);
+        Optional<Refusal> refused = check(run, now, namedByDistance);
         if (refused.isEmpty() || refused.get() == Refusal.IMPLAUSIBLE) {
             // Una serie che non torna e' INVALID e vince su una velocita' impossibile: il telefono non sa correggerla.
             Optional<Refusal> steps = extra.apply(run);
@@ -425,6 +451,18 @@ public class LiveWorkoutService {
      * e' la sola che il telefono sa correggere (salvando senza la distanza).
      */
     static Optional<Refusal> check(LiveRun run, Instant now) {
+        return check(run, now, false);
+    }
+
+    /**
+     * Lo stesso, sapendo se «Altro sport» si misura in distanza ({@link #TIME_ONLY}). A tempo, dei metri non sono
+     * possibili per lo sport: e' {@code IMPLAUSIBLE}, il rifiuto che il telefono sa correggere salvando senza distanza -
+     * una pagina che ha misurato i km di un nome che il server non legge (piu') in distanza non perde l'allenamento. Fino
+     * al 15/11 era {@code INVALID}: nessuna pagina vera li mandava.
+     *
+     * @param namedByDistance se lo sport «Altro» della corsa si misura in distanza; per gli altri sport non conta
+     */
+    static Optional<Refusal> check(LiveRun run, Instant now, boolean namedByDistance) {
         if (run == null || run.key() == null || run.sport() == null || !LIVE_SPORTS.contains(run.sport())
                 || run.startedAt() == null || run.stoppedAt() == null) {
             return Optional.of(Refusal.INVALID);
@@ -439,14 +477,18 @@ public class LiveWorkoutService {
                 && (run.distanceMeters() == null
                         || run.distanceMeters() >= 1 && run.distanceMeters() <= LONGEST_DISTANCE_M)
                 && !(run.distanceTyped() && run.distanceMeters() == null);
-        // Uno sport a tempo non ha metri: la pagina non li manda, e un corpo che li manda non e' di una pagina vera.
-        boolean timeOnly = !TIME_ONLY.contains(run.sport()) || run.distanceMeters() == null;
-        if (!times || !counts || !timeOnly) {
+        if (!times || !counts) {
             return Optional.of(Refusal.INVALID);
         }
         if (run.distanceMeters() != null) {
+            boolean named = TIME_ONLY.contains(run.sport());
+            if (named && !namedByDistance) {
+                // Uno sport a tempo non ha metri: si salva senza.
+                return Optional.of(Refusal.IMPLAUSIBLE);
+            }
             double metersPerSecond = run.distanceMeters() / (double) run.movingSeconds();
-            double fastest = run.sport() == SportType.CYCLING ? FASTEST_RIDE_MPS : FASTEST_RUN_MPS;
+            double fastest = named ? FASTEST_NAMED_MPS
+                    : run.sport() == SportType.CYCLING ? FASTEST_RIDE_MPS : FASTEST_RUN_MPS;
             if (metersPerSecond > fastest) {
                 return Optional.of(Refusal.IMPLAUSIBLE);
             }

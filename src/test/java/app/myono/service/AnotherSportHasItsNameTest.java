@@ -30,7 +30,7 @@ import app.myono.repository.PlannedSessionRepository;
  * <b>Uno sport che l'app non ha si scrive col suo nome</b> (Luca, 08/11: <i>«deve esserci la possibilità anche di aggiungere
  * uno sport che non è presente in app, in cui l'atleta scrive il nome dello sport. Esempio, io domenica farò motocross»</i>).
  * «Altro» con il nome: il server lo chiede, lo tiene (V222), le pagine lo scrivono al posto di «Altro sport», il coach lo
- * legge, e la pagina dal vivo lo misura a tempo, senza km.
+ * legge, e la pagina dal vivo lo misura a tempo, senza km - o col GPS, dal 15/11, quando il nome è di uno sport in distanza.
  */
 class AnotherSportHasItsNameTest {
 
@@ -113,16 +113,78 @@ class AnotherSportHasItsNameTest {
         assertThat(ScheduledSessions.ownSport(gym, false)).isEmpty();
     }
 
+    /**
+     * Fino al 15/11 dei metri su «Altro sport» erano un corpo che nessuna pagina mandava (INVALID). Ora una pagina vera li
+     * manda, quando la lettura del nome dice che lo sport si misura in distanza: se il server non e' d'accordo - la lettura
+     * non c'e', o dice di no - il rifiuto e' quello che il telefono sa correggere, «Salva senza distanza», e l'allenamento
+     * non si perde.
+     */
     @Test
-    @DisplayName("dal vivo «Altro sport» si misura a tempo: senza metri si salva, con dei metri e' un corpo che nessuna pagina manda")
+    @DisplayName("dal vivo «Altro sport» a tempo: senza metri si salva; con dei metri il telefono puo' salvare senza distanza")
     void theLiveOtherSportIsTimeOnly() {
         Instant now = Instant.parse("2026-11-15T12:00:00Z");
         LiveWorkoutService.LiveRun timed = new LiveWorkoutService.LiveRun(UUID.randomUUID(), SportType.OTHER,
                 now.minusSeconds(3600), now.minusSeconds(60), 3500, null, 0, now, false);
         assertThat(LiveWorkoutService.check(timed, now)).isEmpty();
+        assertThat(LiveWorkoutService.check(timed, now, true)).as("uno sport in distanza senza GPS: solo il tempo").isEmpty();
         LiveWorkoutService.LiveRun withMeters = new LiveWorkoutService.LiveRun(UUID.randomUUID(), SportType.OTHER,
                 now.minusSeconds(3600), now.minusSeconds(60), 3500, 20_000, 0, now, false);
-        assertThat(LiveWorkoutService.check(withMeters, now)).contains(LiveWorkoutService.Refusal.INVALID);
+        assertThat(LiveWorkoutService.check(withMeters, now)).contains(LiveWorkoutService.Refusal.IMPLAUSIBLE);
+        assertThat(LiveWorkoutService.check(withMeters, now, false)).contains(LiveWorkoutService.Refusal.IMPLAUSIBLE);
+    }
+
+    /**
+     * Luca, 15/11: «metti gps anche per motocross così uno sa quanti km ha fatto (tieni presente che sono giri ad anello)
+     * (anche per enduro, ciclismo ecc coach deve capire che sport è e applicare gps se ha senso)». La distanza di «Altro
+     * sport» il server la prende solo se la lettura del nome dice distanza, e con un tetto di velocita' suo: un motocross
+     * fa 40-60 km/h di media, e il tetto della corsa (24 km/h) o della bici (79) non e' il suo.
+     */
+    @Test
+    @DisplayName("uno sport «Altro» che si misura in distanza salva i suoi km, fino a 108 km/h di media; una corsa a 54 km/h no")
+    void aSportByDistanceSavesItsKilometres() {
+        Instant now = Instant.parse("2026-11-15T12:00:00Z");
+        assertThat(LiveWorkoutService.check(live(SportType.OTHER, 3600, 54_000, now), now, true))
+                .as("54 km in un'ora, un motocross").isEmpty();
+        assertThat(LiveWorkoutService.check(live(SportType.OTHER, 3600, 108_000, now), now, true))
+                .as("108 km/h di media: il salto piu' veloce che il telefono conta").isEmpty();
+        assertThat(LiveWorkoutService.check(live(SportType.OTHER, 3600, 108_100, now), now, true))
+                .as("oltre, il telefono non puo' averli contati").contains(LiveWorkoutService.Refusal.IMPLAUSIBLE);
+        assertThat(LiveWorkoutService.check(live(SportType.OTHER, 43_000, 300_001, now.plusSeconds(0)), now, true))
+                .as("il tetto dei trecento chilometri e' di tutti").isPresent();
+        assertThat(LiveWorkoutService.check(live(SportType.RUNNING, 3600, 54_000, now), now, true))
+                .as("la lettura di un nome non cambia i tetti della corsa").contains(LiveWorkoutService.Refusal.IMPLAUSIBLE);
+        assertThat(LiveWorkoutService.FASTEST_NAMED_MPS).isEqualTo(30.0);
+    }
+
+    private static LiveWorkoutService.LiveRun live(SportType sport, int moving, Integer meters, Instant now) {
+        return new LiveWorkoutService.LiveRun(UUID.randomUUID(), sport, now.minusSeconds(moving + 60L),
+                now.minusSeconds(30), moving, meters, 0, now, false);
+    }
+
+    /**
+     * Se una seduta si misura in distanza lo chiede la pagina dal vivo per id, e la seduta si cerca per atleta: l'id di un
+     * altro non trova niente, e non fa nemmeno partire una lettura.
+     */
+    @Test
+    @DisplayName("la seduta di un altro atleta non dice niente, e una corsa nemmeno; la mia «Motocross» chiede alla lettura del nome")
+    void whetherASessionIsMeasuredByDistanceIsAskedForTheAthletesOwn() {
+        NamedSports named = mock(NamedSports.class);
+        planned.setNamedSports(named);
+        PlannedSession motocross = other(SUNDAY, "Motocross");
+        UUID id = UUID.randomUUID();
+        when(sessions.findByIdAndUserId(id, ATHLETE)).thenReturn(java.util.Optional.of(motocross));
+        when(named.measuredByDistance(ATHLETE, "Motocross")).thenReturn(true);
+
+        assertThat(planned.measuredByDistance(ATHLETE, id)).isTrue();
+        UUID someoneElse = UUID.randomUUID();
+        assertThat(planned.measuredByDistance(someoneElse, id)).as("non e' sua").isFalse();
+        verify(named, never()).measuredByDistance(eq(someoneElse), any());
+        assertThat(planned.measuredByDistance(ATHLETE, null)).isFalse();
+        PlannedSession run = new PlannedSession(ATHLETE);
+        run.describe(SportType.RUNNING, SUNDAY, null, null, (short) 40, null, null);
+        UUID runId = UUID.randomUUID();
+        when(sessions.findByIdAndUserId(runId, ATHLETE)).thenReturn(java.util.Optional.of(run));
+        assertThat(planned.measuredByDistance(ATHLETE, runId)).as("una corsa non ha un nome da leggere").isFalse();
     }
 
     @Test

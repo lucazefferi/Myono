@@ -223,4 +223,58 @@ class TheRunStartsFromTodaysCardTest {
         controller.run(sport, seduta, "home", model);
         return model.get("runSession");
     }
+
+    /**
+     * Il GPS per uno sport «Altro» (Luca, 15/11: «metti gps anche per motocross così uno sa quanti km ha fatto»): la pagina
+     * dal vivo di una seduta il cui nome la lettura dice misurato in distanza non e' a tempo, e il GPS si spegne solo dai
+     * consensi. Un nome non ancora letto resta a tempo e la pagina puo' richiederlo prima di START; «Altro sport» senza una
+     * seduta, e uno yoga, restano a tempo e non chiedono niente al GPS.
+     */
+    @Test
+    @DisplayName("la pagina di un «Motocross» letto in distanza accende il GPS; non letto resta a tempo e puo' richiederlo")
+    void aSportReadAsDistanceGetsTheGps() {
+        UUID athlete = UUID.randomUUID();
+        CurrentUserProvider current = mock(CurrentUserProvider.class);
+        when(current.get()).thenReturn(new CurrentUser(athlete, "a@b.c", "A", Role.USER));
+        CurrentAthlete clock = mock(CurrentAthlete.class);
+        when(clock.now()).thenReturn(new AthleteNow(java.time.ZoneId.of("Europe/Rome"), TODAY,
+                java.time.LocalTime.of(10, 0)));
+        PlannedSessionView motocross = other(TODAY, PlannedStatus.PLANNED, "Motocross");
+        PlannedSessionView yoga = other(TODAY, PlannedStatus.PLANNED, "Yoga");
+        PlannedSessionService planned = mock(PlannedSessionService.class);
+        when(planned.plannedFor(athlete, TODAY)).thenReturn(List.of(motocross, yoga));
+        when(planned.measuredByDistance(athlete, motocross.id())).thenReturn(true);
+        app.myono.service.HealthConsentService consents = mock(app.myono.service.HealthConsentService.class);
+        LiveWorkoutController controller = new LiveWorkoutController(current, clock, planned,
+                mock(LiveWorkoutService.class), mock(app.myono.service.TrainingPlanService.class),
+                mock(app.myono.service.WorkoutSessionService.class), mock(RateLimiter.class), consents);
+
+        ExtendedModelMap gps = new ExtendedModelMap();
+        controller.run("OTHER", motocross.id(), "home", gps);
+        assertThat(gps.get("byDistance")).isEqualTo(true);
+        assertThat(gps.get("timeOnly")).isEqualTo(false);
+        assertThat(gps.get("gpsOff")).isEqualTo(false);
+        assertThat(gps.get("measurePending")).isEqualTo(false);
+
+        ExtendedModelMap timed = new ExtendedModelMap();
+        controller.run("OTHER", yoga.id(), "home", timed);
+        assertThat(timed.get("byDistance")).isEqualTo(false);
+        assertThat(timed.get("timeOnly")).isEqualTo(true);
+        assertThat(timed.get("gpsOff")).isEqualTo(true);
+        assertThat(timed.get("measurePending")).as("la lettura puo' arrivare prima di START").isEqualTo(true);
+
+        ExtendedModelMap free = new ExtendedModelMap();
+        controller.run("OTHER", null, "home", free);
+        assertThat(free.get("timeOnly")).isEqualTo(true);
+        assertThat(free.get("measurePending")).as("senza un nome non c'e' niente da leggere").isEqualTo(false);
+
+        when(consents.locationOff(athlete)).thenReturn(true);
+        ExtendedModelMap off = new ExtendedModelMap();
+        controller.run("OTHER", motocross.id(), "home", off);
+        assertThat(off.get("byDistance")).isEqualTo(true);
+        assertThat(off.get("gpsOff")).as("il GPS spento dai consensi vale anche qui").isEqualTo(true);
+
+        assertThat(controller.measure(motocross.id()).getBody()).containsEntry("byDistance", true);
+        assertThat(controller.measure(yoga.id()).getBody()).containsEntry("byDistance", false);
+    }
 }

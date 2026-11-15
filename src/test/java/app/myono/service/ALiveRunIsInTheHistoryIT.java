@@ -282,6 +282,36 @@ class ALiveRunIsInTheHistoryIT extends DatabaseIntegrationTestBase {
     }
 
     /**
+     * «Altro sport» in distanza (Luca, 15/11: «metti gps anche per motocross così uno sa quanti km ha fatto»): i km del GPS
+     * arrivano alla seduta e all'allenamento dello storico, a una velocita' che per una corsa sarebbe impossibile (54 km/h),
+     * e senza un passo al chilometro - «1:07 al km» non e' un dato di un motocross, e nello storico e davanti al coach si
+     * leggerebbe come una corsa da record.
+     */
+    @Test
+    @DisplayName("un motocross in distanza salva i suoi km: 30,3 km in 33:41, nella seduta e nello storico, senza passo")
+    void anotherSportByDistanceSavesItsKilometres() {
+        Instant start = Instant.now().minus(50, ChronoUnit.MINUTES).truncatedTo(ChronoUnit.SECONDS);
+        LiveWorkoutService.Saved saved = live.save(athlete, new LiveWorkoutService.LiveRun(UUID.randomUUID(),
+                SportType.OTHER, start, start.plusSeconds(2400), 2021, 30_300, 5, Instant.now(), false), Instant.now(),
+                Locale.ITALIAN, "Motocross", true);
+
+        assertThat(saved.ok()).as("salvato: %s", saved).isTrue();
+        assertThat(jdbc.queryForMap("SELECT sport, plan_name, moving_s, distance_m FROM workout_sessions WHERE id = ?",
+                saved.sessionId())).containsEntry("sport", "OTHER").containsEntry("plan_name", "Motocross")
+                .containsEntry("distance_m", 30_300);
+        java.util.Map<String, Object> activity = jdbc.queryForMap(
+                "SELECT title, distance_m, avg_pace_s_km FROM activities WHERE user_id = ?", athlete);
+        assertThat(activity).containsEntry("title", "Motocross").containsEntry("avg_pace_s_km", null);
+        assertThat(((Number) activity.get("distance_m")).intValue()).isEqualTo(30_300);
+
+        LiveWorkoutService.Saved timed = live.save(athlete, new LiveWorkoutService.LiveRun(UUID.randomUUID(),
+                SportType.OTHER, start, start.plusSeconds(2400), 2021, 30_300, 5, Instant.now(), false), Instant.now(),
+                Locale.ITALIAN, "Yoga");
+        assertThat(timed.refusal()).as("a tempo, i metri si rifiutano con il rifiuto che il telefono sa correggere")
+                .isEqualTo(LiveWorkoutService.Refusal.IMPLAUSIBLE);
+    }
+
+    /**
      * E l'allenamento dello storico porta il nome (revisione indipendente, 15/11): finché il vincolo rifiutava ogni «Altro» dal
      * vivo questa strada non era mai girata, e l'attività nasceva senza titolo - «Altro» nello storico invece di «Motocross», e
      * con due «Altro» in programma lo stesso giorno chiudeva la prima invece di quella con il suo nome.

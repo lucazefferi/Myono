@@ -418,7 +418,10 @@ dai distretti), il MET (`NamedSports.metOf`, dopo le parole che Java conosce) e 
 dallo sport e incontra `OTHER` passa il nome a `NamedSports` - il `sportName` di una seduta, o il titolo di un allenamento
 solo se l'ha scritto l'app (`NamedSports.namedByTheAthlete`: mai il titolo di un'attività importata, che è testo del fornitore
 o una frase dell'atleta e non va al modello) - invece di fermarsi a `SportType`: senza lettura resta la regola del 09/11, come la corsa, e la lettura si chiede da sola
-(`OtherSportNamed`). `NamedSports` sta sotto agli strumenti del coach e non conosce il modello. E al modello non arrivano
+(`OtherSportNamed`). `NamedSports` sta sotto agli strumenti del coach e non conosce il modello. **La stessa lettura dice se lo sport si misura in
+distanza** (15/11): la pagina dal vivo di quella seduta usa il GPS, e i km di un «Altro» si salvano solo se lo dice il server,
+dalla seduta dell'indirizzo (`PlannedSessionService.measuredByDistance`), con il tetto di `LiveWorkoutService.FASTEST_NAMED_MPS` -
+mai un campo del corpo del telefono. E al modello non arrivano
 mai insieme una consegna («giudicalo tu») e un numero di Java che la contraddice: ha creduto al numero.
 
 **Una scheda di palestra la imposta Java, come un piano** (05/10). La divisione, gli spazi per schema di movimento,

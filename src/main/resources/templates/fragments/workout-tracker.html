@@ -352,7 +352,7 @@
          velocita' per la bici) e pause - e come sono stati misurati. Le ripetute dal vivo (lotto 2) hanno anche le carte dei
          blocchi, sotto: qui «Passo medio», che e' di tutta la seduta coi recuperi, e niente pause, che non hanno (scan). */-->
     <section class="card live-recap" th:if="${workout.isRecordedLive()}"
-             th:with="live=${workout.live()}, bike=${workout.sport().name() == 'CYCLING'}">
+             th:with="live=${workout.live()}, bike=${workout.sport().name() == 'CYCLING' or workout.sport().name() == 'OTHER'}">
         <h2 class="live-recap-title" th:text="#{live.recap.title}">What you did</h2>
         <div class="metric-grid live-recap-figures">
             <div class="metric">

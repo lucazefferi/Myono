@@ -49916,7 +49916,7 @@ arrampicata in palestra, yoga, boxe. Il server lo valida come gli altri campi: s
 si tiene. Sta in `named_sport_loads.by_distance` (V233, falso per un nome non letto: lo dice un `CHECK`), in
 `SportLoad.byDistance`, e lo chiede `NamedSports.measuredByDistance(atleta, nome)`, falso finché il nome non è letto.
 *Non fatto qui, di proposito*: la pagina dal vivo non cambia in questo commit - accendere il GPS a un «Altro» è un lavoro suo,
-con la pagina da guardare, e si appoggia a questo. Non entra nel carico, nelle calorie né nell'impronta dei riquadri: non
+con la pagina da guardare, e si appoggia a questo (fatto lo stesso giorno: 2026-11-15 (6), «Il GPS per uno sport «Altro»»). Non entra nel carico, nelle calorie né nell'impronta dei riquadri: non
 riscrive nessun commento. E i nomi letti prima di questo campo non ci sono: V233 non è ancora in produzione.
 Provato: `ANamedSportIsReadOnceTest.theReadingSaysWhetherItIsMeasuredByDistance`, vista rossa in tre modi (la distanza
 non portata a chi chiede, il campo non validato, il campo tolto dal prompt); `NamedSportLoadRepositoryIT` sul PostgreSQL vero.
@@ -50035,6 +50035,51 @@ proposta di far contare almeno gli sport a tempo, aveva risposto di mettere la p
   è ancora in corso e il suo tempo è cresciuto, in Home e nella copia; il caso del futuro chiede che la carta non voglia
   nessun timer. `TheRunStartsFromTodaysCardTest.yesterdaysOpenSessionStillCounts` (vista rossa): ieri aperta sì; fatta,
   saltata, dell'altro ieri, di un altro sport no.
+
+**Il GPS per uno sport «Altro» che si misura in distanza (15/11, quinto commit).** Luca: *«metti gps anche per motocross così
+uno sa quanti km ha fatto (tieni presente che sono giri ad anello) (anche per enduro, ciclismo ecc coach deve capire che
+sport è e applicare gps se ha senso)»*. Se un nome è di uno sport che si misura in distanza lo dice già la lettura del nome
+(2026-11-15 (5), `NamedSports.measuredByDistance`): qui la pagina dal vivo lo usa. **Nessuna chiamata al modello in più.**
+
+- **La pagina.** Una seduta «Altro» il cui nome è letto «in distanza» apre la pagina della bici: il GPS (`gpsSource`, lo
+  stesso della corsa: nell'app il telefono a schermo spento, `phoneSeq` nella copia; spento da «I tuoi consensi» resta
+  spento), i km, e **la velocità in km/h al posto del passo** - un passo al chilometro per un motocross non vuol dire niente.
+  Una cifra sola in più, nei colori fissi della pagina. I giri ad anello sommano i km come ogni tracciato: nessun conto dei
+  giri. «Altro sport» senza una seduta con il nome, e uno sport letto «non in distanza» (yoga, padel), restano a tempo
+  com'erano.
+- **Dopo START il modo non cambia.** La copia sul telefono tiene `byDistance` da START (vero, o non c'è; un altro valore è
+  una copia rotta). Una registrazione partita a tempo resta a tempo anche se la lettura arriva a metà e la pagina riaperta
+  avrebbe il GPS: i km partirebbero da metà allenamento.
+- **Un nome non ancora letto.** Aprire la pagina fa partire la lettura in sottofondo; la pagina nasce a tempo e, prima di
+  START, chiede al server se nel frattempo è arrivata: `GET /api/allenamento/misura?seduta=…`, al più cinque volte a tre
+  secondi l'una, poi smette. Se la risposta è sì si ricarica - da pronta non c'è niente da perdere - e arriva con il GPS.
+  L'indirizzo legge quello che `NamedSports` ricorda, senza toccare il modello, e la seduta si cerca per atleta
+  (`PlannedSessionService.measuredByDistance`, `findByIdAndUserId`): l'id di un altro risponde no.
+- **Il server decide la distanza.** Il corpo del salvataggio è quello di sempre, senza un campo che dica come si misura: il
+  controller lo chiede per la seduta dell'indirizzo e lo passa al servizio. Dei metri su un «Altro» che il server non legge
+  in distanza sono ora `IMPLAUSIBLE` (erano `INVALID`, quando nessuna pagina vera li mandava): il telefono offre «Salva
+  senza distanza» e l'allenamento non si perde.
+- **I tetti, e perché.** Velocità media al più **30 m/s, 108 km/h** (`LiveWorkoutService.FASTEST_NAMED_MPS`). Il tetto
+  della corsa (6,7 m/s, 24 km/h) o della bici (22 m/s, 79 km/h) rifiuterebbe un motocross, che fa 40-60 km/h di media, un
+  enduro o un kart; e qui non c'è un record da proteggere né un passo che arriva al coach. Il numero è quello del telefono:
+  `run.js` scarta come salto del GPS ogni tratto più veloce di 30 m/s, quindi una media oltre non l'ha contata una pagina
+  vera. Restano quelli di tutti: 300 km, dodici ore in movimento, ventiquattro fra inizio e fine. Il filtro del GPS è quello
+  degli altri sport (50 m di precisione, 10 m di tremolio). **Cosa nota**: uno sport più veloce di 108 km/h - un circuito
+  in auto - perde sul telefono i tratti oltre, e si salva con quelli che restano.
+- **Niente passo nello storico.** L'allenamento di «Altro sport» porta i km e non il passo (`InAppWorkoutHistory`): «1:12 al
+  km» nello storico e davanti al coach si leggerebbe come una corsa da record. Le calorie e il carico non cambiano: per
+  «Altro» vengono dal MET del nome, non dalla strada fatta. Il riepilogo della seduta salvata dice la velocità media.
+- **La carta in Home** dice i km accanto allo stato, come per la corsa («Motocross in corso · 12,65 km»): lo faceva già per
+  ogni copia con dei metri.
+- **Non fatto, di proposito.** I km scritti a mano per questi sport (non c'è un tapis roulant del motocross: senza GPS si
+  salva il tempo). Il conto dei giri. Un filtro del GPS diverso per gli sport a motore. La pagina non cambia modo senza
+  ricaricarsi. E **non verificato su un telefono vero**: nel browser con un GPS finto su un anello di 150 m di raggio, a 50 e
+  a 72 km/h, i km e la velocità tornano; un motocross vero, con il telefono in tasca e i salti, lo dirà Luca.
+- **Provato.** In node: a tempo o in distanza dalla copia, la copia rotta, i metri nel salvataggio e sulla carta della
+  Home, il tetto delle domande (tre casi visti rossi prima del codice). In Java, viste rosse togliendo la regola una per
+  una: `AnotherSportHasItsNameTest` (i tetti; la seduta di un altro atleta), `TheRunStartsFromTodaysCardTest` (la pagina),
+  `ALiveRunSavesOnlyWhatThePageSendsTest` (il server decide), `TheRunStartsFromTheHomeTest` (il markup). Sul PostgreSQL
+  vero `ALiveRunIsInTheHistoryIT.anotherSportByDistanceSavesItsKilometres`, vista rossa rimettendo il passo.
 
 **Provato.** `mobile/tests/run.test.mjs`, nove casi visti rossi prima del codice: la copia tiene nome e seduta e la corsa
 ripresa li ha ancora; dodici forme rotte scartate; niente nel corpo del salvataggio (vista rossa mettendo `ownName` in
