@@ -5,10 +5,14 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.when;
 
 import java.math.BigDecimal;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.time.LocalDate;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
+import java.util.regex.Pattern;
 
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -94,7 +98,75 @@ class TheRunStartsFromTheHomeTest {
 
         String row = TemplatePages.element(main, "data-live-draft-home");
         assertThat(row).contains("hidden").containsPattern("data-draft-owner=\"[0-9a-f]{32}\"")
-                .contains("href=\"/allenamento/corsa\"").contains("Torna alla corsa");
+                .contains("href=\"/allenamento/corsa\"");
+        assertThat(row).as("ogni sport, anche il motocross: non «Torna alla corsa» (Luca, 15/11)")
+                .contains("Torna all&#39;allenamento").doesNotContain("Torna alla corsa");
         assertThat(main).as("run.js sulla home, per la riga").contains("src=\"/js/run.js\"");
+    }
+
+    /**
+     * Luca, 15/11, con un «Motocross» aperto: «non appare in home come appare con le schede palestra». L'occhiello diceva
+     * «in pausa» e basta: il riquadro aveva il nome di cinque sport, e «Altro sport» non c'era. Ogni sport che la copia
+     * sul telefono puo' portare (RULES di run.js, l'elenco chiuso di {@code isSport}) ha il suo nome nel riquadro.
+     */
+    @Test
+    @DisplayName("il riquadro della registrazione dal vivo ha il nome di ogni sport che la copia puo' portare")
+    void theRowNamesEverySportOfTheCopy() throws Exception {
+        String row = TemplatePages.element(home(), "data-live-draft-home");
+        String script = Files.readString(Path.of("src/main/resources/static/js/run.js"));
+        int from = script.indexOf("var RULES = {");
+        String rules = script.substring(from, script.indexOf("};", from));
+        List<String> sports = Pattern.compile("(?m)^\\s+([A-Z_]+): \\{").matcher(rules).results()
+                .map(found -> found.group(1)).toList();
+
+        assertThat(sports).as("il pattern vede gli sport di RULES").contains("RUNNING", "CYCLING", "OTHER")
+                .hasSizeGreaterThanOrEqualTo(6);
+        for (String sport : sports) {
+            assertThat(row).as(sport).contains("data-k=\"sport." + sport + "\"");
+        }
+        assertThat(row).as("«Altro sport», non una parola vuota").containsPattern(
+                "data-k=\"sport\\.OTHER\">Altro sport<");
+    }
+
+    /**
+     * Il riquadro e' la carta della palestra in corso ({@code running-workout :: one}): le stesse classi, e la cifra che
+     * il contatore di app.js fa scorrere ({@code data-session-clock} dentro a {@code .session-counter}). Lo stato e i km
+     * stanno nell'occhiello, dove la palestra ha «Scheda in esecuzione» e il nome della scheda.
+     */
+    @Test
+    @DisplayName("il riquadro della registrazione dal vivo ha la forma della carta della palestra in corso")
+    void theRowIsTheGymCard() throws Exception {
+        String row = TemplatePages.element(home(), "data-live-draft-home");
+
+        assertThat(row).startsWith("<a ").containsPattern("class=\"[^\"]*\\brunning-workout\\b[^\"]*\\bsession-counter\\b");
+        String eyebrow = TemplatePages.element(row, "session-counter-eyebrow");
+        assertThat(eyebrow).contains("data-live-draft-state").contains("data-live-draft-extra")
+                .containsPattern("class=\"session-counter-plan\"[^>]*data-live-draft-extra");
+        assertThat(TemplatePages.element(row, "data-session-clock")).contains("class=\"session-counter-time\"");
+        assertThat(row).as("fermo finche' run.js non dice che la registrazione e' in corso")
+                .doesNotContain("data-session-running");
+    }
+
+    /**
+     * La seduta in programma arriva alla copia dalla pagina ({@code data-session-id}), con il nome scritto
+     * ({@code data-own-name}): tornando dalla Home l'indirizzo la riporta, e l'allenamento chiude la seduta «Motocross».
+     */
+    @Test
+    @DisplayName("la pagina dal vivo porta l'id della seduta in programma, per la copia sul telefono")
+    void theLivePageCarriesTheSession() {
+        PlannedSessionView motocross = new PlannedSessionView(UUID.randomUUID(), SportType.OTHER, BodyPages.NOW.today(),
+                null, null, null, null, null, null, PlannedStatus.PLANNED, null, null, null, null, null, "Motocross");
+        Map<String, Object> model = new HashMap<>();
+        model.put("fullScreen", true);
+        model.put("draftOwner", "0123456789abcdef0123456789abcdef");
+        model.put("runSport", SportType.OTHER);
+        model.put("timeOnly", true);
+        model.put("gpsOff", true);
+        model.put("runSession", motocross);
+        String page = TemplatePages.main("training/live-run", model);
+
+        assertThat(page).contains("data-session-id=\"" + motocross.id() + "\"").contains("data-own-name=\"Motocross\"");
+        model.put("runSession", null);
+        assertThat(TemplatePages.main("training/live-run", model)).doesNotContain("data-session-id");
     }
 }

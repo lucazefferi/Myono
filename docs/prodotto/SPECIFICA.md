@@ -3067,6 +3067,14 @@ informativo senza vendor lock-in.
 > corsa» quando sul telefono c'è una corsa non salvata. Una corsa senza GPS può portare i km scritti a mano (tapis roulant,
 > rulli, cyclette): la seduta li dice scritti a mano, e nei record sono «scritto a mano» finché un orologio non porta i suoi.
 > Una vibrazione a pausa, ripresa e bersaglio (`docs/DECISIONI.md`, 2026-10-10 (13)).
+> **[v4.564] (2026-11-15)** **Il riquadro della registrazione dal vivo in Home si legge come la carta della palestra in
+> corso**, e non è più «Corsa in corso · Torna alla corsa» con i km e il tempo fermi in una riga: nell'occhiello lo stato con
+> il nome scritto dall'atleta o lo sport («Motocross in corso», «in pausa», «da salvare»), accanto i km e «ieri»; il tempo
+> grande, nella forma di quello della palestra («0:54:46»), che scorre finché la registrazione è in corso (al più il
+> minuto dopo il quale una registrazione senza la sua pagina si ferma da sola) ed è fermo in pausa e da salvare;
+> «Torna all'allenamento» per ogni sport. La copia sul telefono tiene il nome scritto e la seduta in programma, e chi torna
+> dalla Home riapre la pagina con la sua seduta: prima un «Motocross» ripreso dalla Home si salvava «Altro sport» e lasciava
+> la seduta da fare (`docs/DECISIONI.md`, 2026-11-15 (6)).
 >
 > **[v4.225] (2026-10-15)** **Nell'app, il GPS e il tempo della corsa e delle ripetute continuano a schermo bloccato e
 > con un'altra app davanti** (lotto 5): il telefono tiene i punti, con la notifica «Corsa in corso» su Android e

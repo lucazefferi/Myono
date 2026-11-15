@@ -279,13 +279,129 @@ test('the limits of the typed kilometres are the server\'s', () => {
 /*
  * La copia di un altro sport riapre la pagina del suo sport, e chi era partito dalla home ci torna (lotto 1b, scan): con
  * una corsa non salvata, «Inizia» sulla bici di oggi riapriva la corsa senza «da=home», e la X portava a /allenamento.
- * La seduta della pagina no: la corsa ripresa e' quella della copia.
+ * La seduta della pagina no: la corsa ripresa e' quella della copia, e dal 15/11 la seduta e' quella che la copia porta.
  */
-test('the page of the copy\'s sport keeps the way home, and only that', () => {
+test('the page of the copy\'s sport keeps the way home, and the session of the copy, not the page\'s', () => {
   assert.equal(run.reopenedFor('/allenamento/corsa', '?sport=CYCLING&seduta=abc&da=home', 'RUNNING'),
     '/allenamento/corsa?sport=RUNNING&da=home');
   assert.equal(run.reopenedFor('/allenamento/corsa', '?sport=CYCLING', 'TRAIL'), '/allenamento/corsa?sport=TRAIL');
   assert.equal(run.reopenedFor('/allenamento/corsa', '?da=altrove', 'RUNNING'), '/allenamento/corsa?sport=RUNNING');
+  assert.equal(run.reopenedFor('/allenamento/corsa', '?sport=OTHER&da=home', 'OTHER', MOTOCROSS),
+    '/allenamento/corsa?sport=OTHER&seduta=' + MOTOCROSS + '&da=home');
+});
+
+/*
+ * «Altro sport» registrato dal vivo con il nome scritto (Luca, 15/11: «non appare in home come appare con le schede
+ * palestra»). La copia non teneva ne' il nome («Motocross») ne' la seduta in programma: la Home diceva «in pausa» senza
+ * dire di cosa, e tornando dalla Home la pagina arrivava senza seduta - l'allenamento si salvava «Altro sport» e la
+ * seduta «Motocross» restava da fare. La copia e' memoria del browser, la scrive chiunque: un nome piu' lungo di quello
+ * che il database tiene (planned_sessions.sport_name, 40) o un id che non e' un UUID e' una copia rotta.
+ */
+const MOTOCROSS = '3f2b8c1e-5a7d-4e9b-8c6f-0123456789ab';
+function motocross(now, more = {}) {
+  return { v: 1, owner: 'mine', key: 'k', sport: 'OTHER', phase: 'paused', startedAt: now - 3600000, movingMs: 3286000,
+    segmentStart: null, pauses: 1, meters: 0, lastSeen: now - 5000, ownName: 'Motocross', session: MOTOCROSS, ...more };
+}
+
+test('the copy keeps the name the athlete wrote and the planned session', () => {
+  const now = 10 * 3600 * 1000;
+  const read = run.readDraft(JSON.stringify(motocross(now)), 'mine', now);
+  assert.equal(read.forget, false);
+  assert.equal(read.draft.ownName, 'Motocross');
+  assert.equal(read.draft.session, MOTOCROSS);
+  assert.equal(run.resume(read.draft, now).ownName, 'Motocross', 'and the run resumed from it still has them');
+  assert.equal(run.resume(read.draft, now).session, MOTOCROSS);
+  const plain = run.readDraft(JSON.stringify(motocross(now, { ownName: undefined, session: undefined })), 'mine', now);
+  assert.equal(plain.forget, false, 'a run without a planned session has neither, and is a good copy');
+  assert.equal('ownName' in plain.draft, false);
+});
+
+test('a copy with a name too long, or a session that is not an id, is a broken copy', () => {
+  const now = 10 * 3600 * 1000;
+  const broken = [{ ownName: 'x'.repeat(41) }, { ownName: '' }, { ownName: '   ' }, { ownName: 7 }, { ownName: null },
+    { ownName: ['Motocross'] }, { session: 'abc' }, { session: MOTOCROSS + '&da=altrove' }, { session: 12 },
+    { session: null }, { session: '../../logout' }, { session: MOTOCROSS.toUpperCase() + ' ' }];
+  for (const more of broken) {
+    const read = run.readDraft(JSON.stringify(motocross(now, more)), 'mine', now);
+    assert.equal(read.draft, null, JSON.stringify(more));
+    assert.equal(read.forget, true, JSON.stringify(more));
+  }
+  assert.equal(run.readDraft(JSON.stringify(motocross(now, { ownName: 'x'.repeat(40) })), 'mine', now).forget, false);
+});
+
+test('the name and the session never travel in the save: the server decides them from the address', () => {
+  const now = 10 * 3600 * 1000;
+  const body = run.saveBody({ ...motocross(now), phase: 'done', stoppedAt: now - 1000 }, now, false, null);
+  assert.equal('ownName' in body, false);
+  assert.equal('session' in body, false);
+  assert.equal(JSON.stringify(body).includes('Motocross'), false);
+  assert.equal(JSON.stringify(body).includes(MOTOCROSS), false);
+  assert.equal(run.SAVE_KEYS.includes('ownName') || run.SAVE_KEYS.includes('session'), false);
+  assert.equal(run.DRAFT_KEYS.includes('ownName') && run.DRAFT_KEYS.includes('session'), true);
+});
+
+/*
+ * Il riquadro della Home (15/11): si legge come la carta della palestra in corso. L'occhiello dice lo stato con il nome
+ * scritto, o lo sport; i km e «ieri» stanno accanto, piu' quieti, dove la palestra ha il nome della scheda; la cifra e'
+ * il tempo, nella forma di quello della palestra («0:54:46»), e scorre solo finche' la registrazione e' in corso.
+ */
+const TEXTS = { 'sport.OTHER': 'Altro sport', 'sport.TRAIL': 'Trail', 'home.running': '{0} in corso',
+  'home.paused': '{0} in pausa', 'home.done': '{0} da salvare', 'home.yesterday': 'ieri' };
+
+test('the home card names the sport the athlete wrote, in each of the three states', () => {
+  const now = new Date(2026, 10, 15, 18, 0, 0).getTime();
+  const card = more => run.homeCard(run.unsavedRun(JSON.stringify(motocross(now, more)), 'mine', now), TEXTS, now, 'it');
+  assert.equal(card({ phase: 'running', segmentStart: now - 2000, lastSeen: now - 1000 }).state, 'Motocross in corso');
+  assert.equal(card({}).state, 'Motocross in pausa');
+  assert.equal(card({ phase: 'done' }).state, 'Motocross da salvare');
+  assert.equal(card({ ownName: undefined }).state, 'Altro sport in pausa', 'without a name, the sport');
+  assert.equal(card({ ownName: '$& $1' }).state, '$& $1 in pausa', 'a name is text, not a pattern');
+});
+
+test('the home card has the clock of the gym card, and it runs only while the recording does', () => {
+  const now = new Date(2026, 10, 15, 18, 0, 0).getTime();
+  const card = more => run.homeCard(run.unsavedRun(JSON.stringify(motocross(now, more)), 'mine', now), TEXTS, now, 'it');
+  const paused = card({});
+  assert.equal(paused.clock, '0:54:46', 'hours first, as the gym card writes it');
+  assert.equal(paused.started, null, 'paused: the figure stands still');
+  assert.equal(card({ phase: 'done' }).started, null);
+  const running = card({ phase: 'running', segmentStart: now - 2000, lastSeen: now - 1000 });
+  assert.equal(running.clock, '0:54:48');
+  assert.equal(running.started, now - 3288000, 'running: the instant the counter counts from');
+  assert.equal(running.staleAt, now - 1000 + run.STALE_RUN_MS, 'and when it will have stopped, if nobody touches it');
+  assert.equal(card({ movingMs: 3725000 }).clock, '1:02:05');
+  assert.equal(card({ phase: 'running', segmentStart: now - 900000, lastSeen: now - 600000 }).started, null,
+    'left running and not seen for minutes: it reopens paused, so it does not count here either');
+});
+
+test('the home card puts the kilometres and the day beside the state, where the gym card has the plan', () => {
+  const now = new Date(2026, 10, 15, 18, 0, 0).getTime();
+  const card = more => run.homeCard(run.unsavedRun(JSON.stringify(motocross(now, more)), 'mine', now), TEXTS, now, 'it');
+  assert.equal(card({}).extra, '', 'a sport by time has no kilometres');
+  assert.equal(card({ sport: 'TRAIL', ownName: undefined, meters: 5200 }).extra, '5,20 km');
+  assert.equal(card({ sport: 'TRAIL', ownName: undefined, meters: 5200 }).state, 'Trail in pausa');
+  assert.equal(card({ startedAt: now - 20 * 3600000, meters: 21100, sport: 'TRAIL' }).extra, '21,10 km · ieri');
+});
+
+test('the way back from the home carries the planned session of the copy', () => {
+  const now = 10 * 3600 * 1000;
+  assert.equal(run.draftAddress('/allenamento/corsa', motocross(now), true),
+    '/allenamento/corsa?sport=OTHER&seduta=' + MOTOCROSS + '&da=home');
+  assert.equal(run.draftAddress('/allenamento/corsa', motocross(now, { session: undefined }), true),
+    '/allenamento/corsa?sport=OTHER&da=home');
+  assert.equal(run.draftAddress('/allenamento/corsa', motocross(now), false),
+    '/allenamento/corsa?sport=OTHER&seduta=' + MOTOCROSS);
+  assert.equal(run.draftAddress('/allenamento/corsa', { sport: 'constructor' }, true),
+    '/allenamento/corsa?sport=RUNNING&da=home');
+});
+
+test('a page opened without the session of the copy is reopened with it, once', () => {
+  const now = 10 * 3600 * 1000;
+  assert.equal(run.wrongPageFor(motocross(now), 'OTHER', '?sport=OTHER&da=home'), true, 'no session in the address');
+  assert.equal(run.wrongPageFor(motocross(now), 'OTHER', '?sport=OTHER&seduta=' + MOTOCROSS + '&da=home'), false,
+    'already asked for: if the server did not give it, asking again would never end');
+  assert.equal(run.wrongPageFor(motocross(now), 'RUNNING', '?sport=RUNNING&seduta=' + MOTOCROSS), true, 'another sport');
+  assert.equal(run.wrongPageFor(motocross(now, { session: undefined }), 'OTHER', '?sport=OTHER'), false);
 });
 
 /*

@@ -550,6 +550,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-11-13 (5) — «Non hai fatto questo allenamento» sotto «Oggi», prima delle carte, e un test segnato «non fatto» non chiede più il risultato
 - 2026-11-14 (8) — Un test detto «non fatto» esce anche da «Attività recenti», non solo dalla carta del risultato
 - 2026-11-15 (4) — «Altro sport» registrato dal vivo si salva: il database non accettava il suo sport
+- 2026-11-15 (6) — La registrazione dal vivo in Home come la scheda di palestra: il nome scritto, il tempo che scorre, e la seduta in programma che torna con lei
 - 2026-11-13 (25) — Via gli orari: un giorno è sì o no, lo dicono i giorni «no» del piano e un tocco in «Riorganizza» per quella settimana; «Stile di vita e orari» non c'è più
 - 2026-11-13 (26) — «Scegli i giorni in cui puoi allenarti»: il modulo del piano chiede i giorni sì, e i riposi sono quelli tolti
 - 2026-11-14 (4) — «Registra un allenamento» anche per ieri o fino a tre giorni fa: oggi è adesso, un giorno passato mezzogiorno, e la conferma dice la seduta segnata fatta
@@ -49919,3 +49920,67 @@ con la pagina da guardare, e si appoggia a questo. Non entra nel carico, nelle c
 riscrive nessun commento. E i nomi letti prima di questo campo non ci sono: V233 non è ancora in produzione.
 Provato: `ANamedSportIsReadOnceTest.theReadingSaysWhetherItIsMeasuredByDistance`, vista rossa in tre modi (la distanza
 non portata a chi chiede, il campo non validato, il campo tolto dal prompt); `NamedSportLoadRepositoryIT` sul PostgreSQL vero.
+
+## 2026-11-15 (6) — La registrazione dal vivo in Home come la scheda di palestra: il nome scritto, il tempo che scorre, e la seduta in programma che torna con lei
+
+**Cosa non andava.** Luca, 15/11, con un «Altro sport» dal nome scritto «Motocross» ancora aperto, tornato in Home: *«non
+appare in home come appare con le schede palestra»*. La carta della palestra dice «In esecuzione · Push day», un orologio
+grande che scorre, «Torna all'allenamento». Il riquadro della registrazione dal vivo, subito sotto, diceva «in pausa ·
+54:46 · Torna alla corsa». Quattro difetti, uno sopra l'altro:
+
+- **L'occhiello non diceva di cosa.** Il riquadro aveva il nome di cinque sport (corsa, trail, bici, camminata, trekking) e
+  «Altro sport», arrivato l'08/11, non c'era: «{sport} in pausa» usciva «in pausa». E il nome scritto dall'atleta non
+  poteva esserci comunque, perché la copia sul telefono non lo teneva.
+- **Tornando dalla Home si perdeva la seduta in programma.** La copia non teneva nemmeno l'id della seduta: l'indirizzo era
+  `/allenamento/corsa?sport=OTHER&da=home`, la pagina si ridisegnava senza seduta, il salvataggio partiva senza `seduta=`, e
+  l'allenamento si chiamava «Altro sport» lasciando «Motocross» ancora da fare in programma. È il difetto che conta: gli
+  altri tre si vedono, questo scriveva un allenamento sbagliato.
+- **«Torna alla corsa»** per ogni sport, anche il motocross; e le due frasi d'errore del salvataggio la citavano.
+- **Il tempo era fermo** anche con la registrazione in corso, in una riga più piccola con i km («5,20 km · 27:00»); la
+  palestra scorre.
+
+**Cosa si fa.**
+
+- **La copia tiene il nome scritto e la seduta** (`ownName`, `session` in `DRAFT_KEYS` di `run.js`), presi dalla pagina a
+  START (`data-own-name`, e `data-session-id`, nuovo). `readDraft` li vuole nella loro forma - un testo non vuoto di al più
+  40 caratteri, quanto tiene `planned_sessions.sport_name`; un UUID - e una copia che li ha malformati si scarta come le
+  altre copie rotte: è memoria del browser, la scrive chiunque, e la seduta finisce in un indirizzo. **Non entrano nel corpo
+  del salvataggio** (`SAVE_KEYS`): nome e seduta li decide il server dalla seduta dell'indirizzo, cercata fra quelle
+  dell'atleta, come prima.
+- **La pagina si riapre con la seduta della copia.** Il collegamento della Home e «Riprendi» di «Scegli la scheda» portano
+  `&seduta=<id>` (`draftAddress`); e una pagina aperta senza - un segnalibro, «Inizia» su un'altra seduta - si riapre con
+  quella della copia, come già faceva per lo sport (`wrongPageFor`). Si guarda l'indirizzo e non la pagina: se la seduta è
+  chiesta e il server non la dà più (chiusa nel frattempo, o di ieri), chiederla ancora non finirebbe mai, e la
+  registrazione si salva senza, com'era.
+- **Il riquadro si legge come la carta della palestra**, pezzo per pezzo: nell'occhiello lo stato con il nome scritto, o lo
+  sport («Motocross in corso», «Motocross in pausa», «Motocross da salvare»; «Trail in corso»); accanto, più quieti, dove la
+  palestra ha il nome della scheda, i km e «ieri»; la cifra grande è il tempo, nella forma di quello della palestra
+  («0:54:46», con le ore davanti); il comando è «Torna all'allenamento», lo stesso della palestra. Non ha più una regola
+  di stile sua: sono le classi della carta della palestra, e nei due stili (Bento e Galassia) le due carte escono uguali.
+- **Il tempo scorre finché la registrazione è in corso**, contato dal contatore di `app.js`, lo stesso della palestra
+  (`data-session-running` e `data-session-started` sulla carta, li mette `run.js`). In pausa e da salvare è fermo.
+- **«Torna all'allenamento»** anche nelle due frasi d'errore (`live.run.error.session`, `live.run.error.owner`, che diceva
+  «Questa corsa è di un altro account»), in italiano e in inglese.
+
+**Cosa non si fa, e perché.**
+
+- **Una registrazione lasciata «in corso» si ferma da sola dopo un minuto senza la sua pagina**, com'era (`STALE_RUN_MS`:
+  riaprendola riparte in pausa dall'ultima volta che il telefono l'ha vista, per non contare le ore di un telefono spento).
+  Quindi in Home «in corso» con il tempo che scorre dura al più quel minuto: poi `run.js` riscrive la carta, «in pausa», con
+  il tempo che avrà riaprendola - che è più indietro di quello appena mostrato. È onesto ma non è «come la palestra», che
+  conta finché non la chiudi. Farla continuare (almeno per gli sport a tempo, dove non c'è un GPS da perdere) cambia cosa si
+  salva, e lo decide Luca: non è in questo lavoro.
+- **Nell'app, una corsa col GPS che il telefono segue a schermo spento** (lotto 5, `phoneGps`) in Home risulta «in pausa»
+  dopo quel minuto anche se il telefono la sta contando: la Home non chiede al telefono se la segue ancora. Era così anche
+  prima; resta da decidere insieme al punto sopra.
+- **Il riepilogo e il titolo della pagina dal vivo leggono ancora il nome dalla pagina**, non dalla copia: dicono quello che
+  il server salverà. Se la seduta non c'è più, dicono «Altro sport», e così si salva.
+- La riga «Allenamento non salvato» di «Scegli la scheda» resta com'è disegnata; dice il nome scritto al posto di «Altro
+  sport» e porta la seduta.
+
+**Provato.** `mobile/tests/run.test.mjs`, nove casi visti rossi prima del codice: la copia tiene nome e seduta e la corsa
+ripresa li ha ancora; dodici forme rotte scartate; niente nel corpo del salvataggio (vista rossa mettendo `ownName` in
+`SAVE_KEYS`); i tre stati con il nome, e un nome con `$&` che resta testo; l'orologio fermo e in corso; i km e «ieri»;
+l'indirizzo con la seduta; la pagina riaperta una volta sola. `TheRunStartsFromTheHomeTest`, quattro prove viste rosse: il
+comando; il nome di ogni sport di `RULES` nel riquadro; la forma della carta della palestra; `data-session-id` sulla pagina
+dal vivo. Guardato nel browser a 390 e a 360 punti, in Galassia e in Bento, con la carta della palestra sopra.

@@ -35,7 +35,8 @@
                data-save-url=${timeOnly == true and runSession != null} ? @{/api/allenamento/corsa(seduta=${runSession.id()})} : @{/api/allenamento/corsa},
                data-token-url=@{/api/allenamento/gettone}, data-leave-url=@{${leave}},
                data-gps-off=${gpsOff} ? 'yes' : null, data-time-only=${timeOnly == true} ? 'yes' : null,
-               data-own-name=${runSession != null} ? ${runSession.ownName()} : null">
+               data-own-name=${runSession != null} ? ${runSession.ownName()} : null,
+               data-session-id=${runSession != null} ? ${runSession.id()} : null">
 
     <header class="live-run-top">
         <div class="live-run-heading">
@@ -43,8 +44,10 @@
                 <span th:text="#{${sportKey}}">Run</span> ·
                 <span class="live-run-state" data-run-state-label th:text="#{live.run.state.ready}">Ready</span>
             </p>
-            <!--/* Il titolo: la seduta di oggi da cui si parte («Fondo · 8 km»), o lo sport. Un <h1> solo. Una corsa ripresa
-                 dalla copia per un'altra seduta, o da «Riprendi», che non porta la seduta: run.js scrive lo sport e il
+            <!--/* Il titolo: la seduta di oggi da cui si parte («Fondo · 8 km»), o lo sport. Un <h1> solo. La seduta e il
+                 nome scritto (data-session-id, data-own-name) run.js li tiene nella copia dalla partenza, e chi torna
+                 dalla home o da «Riprendi» riapre la pagina con la sua seduta (15/11). Una corsa ripresa su una pagina
+                 con un altro bersaglio - la seduta non c'e' piu', o la copia e' di prima -: run.js scrive lo sport e il
                  bersaglio della copia. */-->
             <h1 class="live-run-title" data-run-title><span
                 th:text="${runSession != null and runSession.kindKey() != null} ? #{${runSession.kindKey()}}

@@ -168,8 +168,8 @@ della casa; le decisioni sono in `docs/DECISIONI.md` 2026-10-10 (11). I lotti do
 - ~~La palestra non è fra le modalità: si fa dalle schede, come sempre.~~ Dall'11/10 c'è, in fondo (DECISIONI 2026-10-11 (6)).
 - Un orologio dimenticato acceso per ore e una corsa dal vivo dentro quelle ore si uniscono, con il tempo dell'orologio: è
   il prezzo di unire le sedute chiuse tardi, che sono il caso frequente.
-- «Rientra», dopo una sessione scaduta, porta all'accesso e poi alla home: la frase dice di toccare «Torna alla corsa»
-  (lotto 1b).
+- «Rientra», dopo una sessione scaduta, porta all'accesso e poi alla home: la frase dice di toccare «Torna
+  all'allenamento» (lotto 1b; «Torna alla corsa» fino al 15/11).
 
 ## Lotto 1b: la corsa dalla home, la vibrazione, i km del tapis roulant
 
@@ -189,6 +189,15 @@ Deciso da Luca il 10/10, dopo lo scan del lotto 1, alle domande (`docs/DECISIONI
   partita prima di oggi, nell'occhiello («Corsa in pausa · ieri»: in fondo alle cifre a 360 punti finiva nei puntini). Una
   corsa fermata sotto il minuto non c'e': non ha niente da salvare (la scelta la mostra, per «Elimina»). Il tocco riapre la
   corsa, che torna alla home.
+  **Dal 15/11 si legge come la carta della palestra in corso** (Luca, con un «Motocross» aperto: «non appare in home come
+  appare con le schede palestra»; DECISIONI 2026-11-15 (6)): nell'occhiello lo stato con il nome scritto dall'atleta, o lo
+  sport («Motocross in corso», «Altro sport in pausa», «Trail da salvare»), e accanto, più quieti, i km e «ieri»; il tempo
+  è la cifra grande, nella forma della palestra («0:54:46»), e **scorre finché la registrazione è in corso** - cioè al più
+  per il minuto dopo il quale una registrazione senza la sua pagina si ferma da sola, e la carta passa a «in pausa» con il
+  tempo che avrà riaprendola; in pausa e da salvare è fermo. Il comando è «Torna all'allenamento», per ogni sport. La copia
+  sul telefono tiene il nome scritto e l'id della seduta in programma (mai nel corpo del salvataggio: li decide il server
+  dall'indirizzo), e il tocco riapre la pagina **con la sua seduta**: l'allenamento si salva con il suo nome e chiude la
+  seduta in programma, non un «Altro sport» in più.
 - **«Inizia» nella carta di oggi** della home, aperta (dall'11/10 si chiama «Inizia l'attività», piccolo, lo stesso per ogni
   sport: con la scheda la esegue, senza scheda apre «Scegli la scheda» su quello sport - dal 23/10; erano le schede di
   quello sport -; DECISIONI 2026-10-11 (6)), su una corsa, un trail o una bici in

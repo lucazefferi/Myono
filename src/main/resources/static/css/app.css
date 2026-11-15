@@ -3209,16 +3209,6 @@ label.session-keep {
   letter-spacing: .5px;
   color: var(--accent-text);
 }
-/* La corsa dal vivo non salvata sul telefono (lotto 1b, 10/10): la stessa carta, sotto l'allenamento aperto. I km e il
-   tempo stanno in una riga: nel carattere del cronometro «5,20 km · 27:00» andava a capo a 360 punti, e con «· ieri» di
-   piu'. Il tempo e' fermo, non un cronometro: piu' piccolo. */
-.live-home-draft { margin-top: 8px; }
-.live-home-draft .live-home-draft-figures {
-  font-size: 26px;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
 /* Il giorno in cui e' cominciato, al posto dell'orologio, quando l'orologio non ha piu' senso. */
 .running-workout-since {
   font-size: 20px;
