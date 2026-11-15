@@ -86,13 +86,14 @@ public class RecentlyTrained {
         List<SportType> sportsBefore = new ArrayList<>();
         List<RecentTrainingRepository.Done> workouts = recent.workouts(userId, dayBefore, yesterday, zone);
         // Uno sport «Altro» col suo nome (il titolo dell'allenamento) carica quello che la lettura del nome dice (14/11).
-        List<String> names = workouts.stream().filter(done -> SportType.normalize(done.sport()) == SportType.OTHER)
+        List<String> names = workouts.stream().filter(done -> NamedSports.namedByTheAthlete(done.sport(), done.source()))
                 .map(RecentTrainingRepository.Done::title).filter(java.util.Objects::nonNull).toList();
         java.util.Map<String, SportLoad> named = names.isEmpty() ? java.util.Map.of() : namedSports.of(userId, names);
         for (RecentTrainingRepository.Done done : workouts) {
             SportType sport = SportType.normalize(done.sport());
             boolean wasYesterday = done.day().equals(yesterday);
-            SportLoad read = sport == SportType.OTHER ? NamedSports.readFor(named, done.title()) : null;
+            SportLoad read = NamedSports.namedByTheAthlete(done.sport(), done.source())
+                    ? NamedSports.readFor(named, done.title()) : null;
             (wasYesterday ? workedYesterday : workedBefore).addAll(read != null ? PainAdaptation.loadedBy(read)
                     : PainAdaptation.loadedBy(sport));
             addOnce(wasYesterday ? sportsYesterday : sportsBefore, sport);

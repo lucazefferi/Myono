@@ -29,12 +29,12 @@ public class EffortRepository {
      * sforzo detto se ci sono, e la seduta di palestra dietro, se c'è.
      */
     public record Recent(UUID activityId, Instant start, int seconds, String sportType, Double trimp, Integer effort,
-            Double distanceMeters, UUID session, String title) {
+            Double distanceMeters, UUID session, String title, String source) {
 
-        /** Senza il titolo: la forma di prima del 14/11, quando il nome di uno sport «Altro» non si leggeva. */
+        /** Senza il titolo né la fonte: la forma di prima del 14/11, quando il nome di uno sport «Altro» non si leggeva. */
         public Recent(UUID activityId, Instant start, int seconds, String sportType, Double trimp, Integer effort,
                 Double distanceMeters, UUID session) {
-            this(activityId, start, seconds, sportType, trimp, effort, distanceMeters, session, null);
+            this(activityId, start, seconds, sportType, trimp, effort, distanceMeters, session, null, null);
         }
 
         /** Quando è finito: l'inizio più la durata. */
@@ -99,7 +99,7 @@ public class EffortRepository {
     public java.util.List<Recent> recentSince(UUID userId, Instant since) {
         return jdbc.query("""
                 SELECT a.id, a.start_time, """ + " " + app.myono.model.ActivityTime.SQL_A + " " + """
-                 AS seconds, a.sport_type, a.training_load, a.effort, a.distance_m, a.title,
+                 AS seconds, a.sport_type, a.training_load, a.effort, a.distance_m, a.title, a.source,
                        """ + " " + ActivitySourceRepository.SESSION_BEHIND_A + " " + """
                         AS session
                   FROM activities a
@@ -111,7 +111,7 @@ public class EffortRepository {
                         rs.getInt("seconds"), rs.getString("sport_type"), decimal(rs, "training_load"),
                         (Integer) rs.getObject("effort", Integer.class), decimal(rs, "distance_m"),
                         ActivitySourceRepository.asSessionId(rs.getString("session")).orElse(null),
-                        rs.getString("title")),
+                        rs.getString("title"), rs.getString("source")),
                 userId, Timestamp.from(since));
     }
 

@@ -23,13 +23,14 @@ public class RecentTrainingRepository {
 
     /**
      * Un allenamento registrato: la disciplina come la scrive {@code activities.sport_type}, il giorno, e il titolo - che
-     * per «Altro» è il nome dello sport scritto dall'atleta, da cui si legge cosa carica (14/11).
+     * per un «Altro» scritto dall'app è il nome dello sport, da cui si legge cosa carica (14/11) - e la fonte, che dice se
+     * l'ha scritto l'app ({@code NamedSports.namedByTheAthlete}).
      */
-    public record Done(String sport, LocalDate day, String title) {
+    public record Done(String sport, LocalDate day, String title, String source) {
 
-        /** Senza il titolo: la forma di prima del 14/11. */
+        /** Senza il titolo né la fonte: la forma di prima del 14/11. */
         public Done(String sport, LocalDate day) {
-            this(sport, day, null);
+            this(sport, day, null, null);
         }
     }
 
@@ -56,9 +57,9 @@ public class RecentTrainingRepository {
     /** Gli allenamenti dei giorni da {@code from} a {@code to}, compresi. */
     public List<Done> workouts(UUID userId, LocalDate from, LocalDate to, ZoneId zone) {
         return jdbc.query("""
-                SELECT sport_type, CAST(start_time AT TIME ZONE ? AS date) AS day, title FROM activities
+                SELECT sport_type, CAST(start_time AT TIME ZONE ? AS date) AS day, title, source FROM activities
                  WHERE user_id = ? AND start_time >= ? AND start_time < ?
-                """, (rs, n) -> new Done(rs.getString(1), rs.getDate(2).toLocalDate(), rs.getString(3)),
+                """, (rs, n) -> new Done(rs.getString(1), rs.getDate(2).toLocalDate(), rs.getString(3), rs.getString(4)),
                 zone.getId(), userId, midnight(from, zone), midnight(to.plusDays(1), zone));
     }
 

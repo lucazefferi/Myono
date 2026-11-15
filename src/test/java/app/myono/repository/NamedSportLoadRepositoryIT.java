@@ -61,5 +61,10 @@ class NamedSportLoadRepositoryIT extends DatabaseIntegrationTestBase {
                 .isInstanceOf(DataIntegrityViolationException.class);
         assertThatThrownBy(() -> repository.writeOnce(athlete, "motocross", new Stored(true, "HEAVY", null, null, true, null)))
                 .isInstanceOf(DataIntegrityViolationException.class);
+        assertThatThrownBy(() -> repository.writeOnce(athlete, "motocross", new Stored(false, "HEAVY", null, null, false, null)))
+                .as("un nome senza lettura non porta un carico").isInstanceOf(DataIntegrityViolationException.class);
+        assertThatThrownBy(() -> repository.writeOnce(athlete, "motocross", new Stored(false, null, null, null, true, null)))
+                .as("né una seduta dura").isInstanceOf(DataIntegrityViolationException.class);
+        assertThat(repository.writeOnce(athlete, "motocross", new Stored(false, null, null, null, false, null))).isTrue();
     }
 }

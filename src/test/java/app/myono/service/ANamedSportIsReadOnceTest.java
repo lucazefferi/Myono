@@ -33,6 +33,7 @@ import org.springframework.context.ApplicationEventPublisher;
 
 import app.myono.dto.PlannedSessionForm;
 import app.myono.event.OtherSportNamed;
+import app.myono.model.Activity;
 import app.myono.model.BodyArea;
 import app.myono.model.PlannedSession;
 import app.myono.model.SessionKind;
@@ -42,6 +43,7 @@ import app.myono.repository.EffortRepository;
 import app.myono.repository.NamedSportLoadRepository;
 import app.myono.repository.NamedSportLoadRepository.Stored;
 import app.myono.repository.PlannedSessionRepository;
+import app.myono.repository.RecentTrainingRepository;
 import app.myono.repository.WorkoutSessionRepository;
 import app.myono.service.SessionLoads.Intensity;
 import app.myono.service.SessionLoads.Region;
@@ -69,9 +71,10 @@ class ANamedSportIsReadOnceTest {
     private static final String MOTOCROSS = "{\"sport\":true,\"legs\":\"HEAVY\",\"upperBody\":\"MODERATE\","
             + "\"core\":\"MODERATE\",\"hardSession\":true,\"effort\":\"VIGOROUS\"}";
 
-    /** La tabella, in memoria: per atleta e per chiave, e chi arriva secondo non scrive. */
+    /** La tabella, in memoria: per atleta e per chiave, e chi arriva secondo non scrive. Conta le letture. */
     private static final class InMemory extends NamedSportLoadRepository {
         private final Map<String, Stored> rows = new HashMap<>();
+        private int finds;
 
         InMemory() {
             super(null);
@@ -79,6 +82,7 @@ class ANamedSportIsReadOnceTest {
 
         @Override
         public Map<String, Stored> findByUserIdAndNameKeyIn(UUID userId, Collection<String> keys) {
+            finds++;
             Map<String, Stored> found = new LinkedHashMap<>();
             keys.forEach(key -> Optional.ofNullable(rows.get(userId + ":" + key)).ifPresent(row -> found.put(key, row)));
             return found;
@@ -97,14 +101,28 @@ class ANamedSportIsReadOnceTest {
     private final CoachClient coach = mock(CoachClient.class);
     private final AiBudgetGuard budget = mock(AiBudgetGuard.class);
     private final ChatClient model = mock(ChatClient.class, Answers.RETURNS_DEEP_STUBS);
-    private final SportNameReader reader = new SportNameReader(coach, budget, table, app.myono.TestJson.mapper());
+    private final AthleteClock clock = romeClock();
+    private final SportNameReader reader = new SportNameReader(coach, budget, table, app.myono.TestJson.mapper(), clock,
+            namedSports);
 
-    /** Un modello che c'è, con il tetto che lascia passare, e che risponde {@code reply}. */
-    private void theModelAnswers(String reply) {
+    private static AthleteClock romeClock() {
+        AthleteClock clock = mock(AthleteClock.class);
+        when(clock.today(ATHLETE)).thenReturn(TODAY);
+        when(clock.zoneOf(ATHLETE)).thenReturn(ROME);
+        return clock;
+    }
+
+    /** Un modello che c'è, con il tetto che lascia passare. */
+    private void theModelIsThere() {
         when(coach.withoutTools()).thenReturn(Optional.of(model));
         when(budget.tryAcquireCallSlot(ATHLETE)).thenReturn(true);
         when(budget.reserveService(ATHLETE, "sport-name"))
                 .thenReturn(new AiBudgetGuard.Reservation(null, UUID.randomUUID()));
+    }
+
+    /** Lo stesso, che risponde {@code reply}. */
+    private void theModelAnswers(String reply) {
+        theModelIsThere();
         when(model.prompt().options(any(org.springframework.ai.chat.prompt.ChatOptions.Builder.class))
                 .system(anyString()).user(anyString()).call().chatResponse())
                 .thenReturn(new ChatResponse(List.of(new Generation(new AssistantMessage(reply)))));
@@ -117,17 +135,20 @@ class ANamedSportIsReadOnceTest {
         return row;
     }
 
+    private ScheduledSessions scheduled(PlannedSessionRepository planned, SessionLoads loads) {
+        return new ScheduledSessions(planned, mock(TrainingPlanService.class), loads,
+                mock(ExerciseTrends.class), mock(WorkoutSessionRepository.class),
+                mock(app.myono.repository.TrainingPlanRepository.class), namedSports);
+    }
+
     /** Il blocco «oggi e domani» del coach, con le letture dei nomi vere e il resto finto. */
     private String theCoachReads(PlannedSession... rows) {
         PlannedSessionRepository planned = mock(PlannedSessionRepository.class);
         when(planned.between(ATHLETE, TODAY, TODAY.plusDays(1))).thenReturn(List.of(rows));
         SessionLoads loads = mock(SessionLoads.class);
         when(loads.ofPlans(eq(ATHLETE), anyCollection())).thenReturn(Map.of());
-        ScheduledSessions scheduled = new ScheduledSessions(planned, mock(TrainingPlanService.class), loads,
-                mock(ExerciseTrends.class), mock(WorkoutSessionRepository.class),
-                mock(app.myono.repository.TrainingPlanRepository.class), namedSports);
         StringBuilder text = new StringBuilder();
-        scheduled.appendTo(text, ATHLETE, TODAY, ROME, List.of());
+        scheduled(planned, loads).appendTo(text, ATHLETE, TODAY, ROME, List.of());
         return text.toString();
     }
 
@@ -145,6 +166,50 @@ class ANamedSportIsReadOnceTest {
                 .contains(ScheduledSessions.OWN_SPORT_READ);
     }
 
+    /**
+     * Il caso di Luca per intero: il motocross accanto a un'altra seduta dura per le gambe. Con «Altro» come la corsa non
+     * dura non c'era nessun conflitto, da nessuna delle due parti.
+     */
+    @Test
+    @DisplayName("il conflitto si dice nei due versi: il motocross oggi prima delle ripetute, e la palestra di gambe prima del motocross")
+    void theClashIsSaidBothWays() {
+        table.writeOnce(ATHLETE, "motocross", reader.parse(MOTOCROSS).orElseThrow());
+        PlannedSession intervals = new PlannedSession(ATHLETE);
+        intervals.describe(SportType.RUNNING, TODAY.plusDays(1), null, new BigDecimal("8"), null, null, null);
+        intervals.classify(SessionKind.QUALITY);
+
+        assertThat(theCoachReads(motocross(TODAY), intervals)).as("oggi il motocross carica pesante le gambe delle ripetute")
+                .contains("CLASH: tomorrow's session wants fresh legs");
+
+        UUID legsCard = UUID.randomUUID();
+        PlannedSession gym = new PlannedSession(ATHLETE);
+        gym.describe(SportType.STRENGTH, TODAY, null, null, (short) 60, legsCard, null);
+        PlannedSessionRepository planned = mock(PlannedSessionRepository.class);
+        when(planned.between(ATHLETE, TODAY, TODAY.plusDays(1))).thenReturn(List.of(gym, motocross(TODAY.plusDays(1))));
+        SessionLoads loads = mock(SessionLoads.class);
+        when(loads.ofPlans(eq(ATHLETE), anyCollection())).thenReturn(Map.of(legsCard, new SessionLoads.Load(
+                Map.of(Region.LOWER, Intensity.HEAVY), Map.of(), List.of(), true)));
+        StringBuilder text = new StringBuilder();
+        scheduled(planned, loads).appendTo(text, ATHLETE, TODAY, ROME, List.of());
+        assertThat(text.toString()).as("il motocross di domani vuole fresche le gambe che la palestra di oggi carica")
+                .contains("CLASH: tomorrow's session wants fresh legs");
+    }
+
+    @Test
+    @DisplayName("l'impronta del blocco cambia quando la lettura arriva: i riquadri della Home scritti prima si riscrivono")
+    void theFingerprintMovesWhenTheReadingArrives() {
+        ScheduledSessions scheduled = scheduled(mock(PlannedSessionRepository.class), mock(SessionLoads.class));
+        List<PlannedSession> tomorrow = List.of(motocross(TODAY.plusDays(1)));
+
+        String before = scheduled.fingerprint(ATHLETE, tomorrow);
+        assertThat(scheduled.fingerprint(ATHLETE, tomorrow)).as("senza novità resta ferma").isEqualTo(before);
+
+        // La lettura arriva dal lettore, come in produzione: è lui a dire a NamedSports che il nome adesso c'è.
+        theModelAnswers(MOTOCROSS);
+        assertThat(reader.read(ATHLETE, "Motocross")).isTrue();
+        assertThat(scheduled.fingerprint(ATHLETE, tomorrow)).isNotEqualTo(before);
+    }
+
     @Test
     @DisplayName("senza una lettura resta la regola della corsa, il coach giudica il nome da sé, e la lettura si chiede")
     void withoutAReadingTheRunRuleStays() {
@@ -158,23 +223,87 @@ class ANamedSportIsReadOnceTest {
     }
 
     @Test
-    @DisplayName("un valore fuori dal vocabolario butta la lettura intera: non si scrive niente e resta la regola di prima")
+    @DisplayName("un nome non letto si chiede una volta, non una per ogni conto che lo cerca")
+    void oneRequestForAName() {
+        namedSports.of(ATHLETE, "Motocross");
+        namedSports.of(ATHLETE, List.of("motocross", "MOTOCROSS"));
+        namedSports.metOf(ATHLETE, "Motocross");
+        theCoachReads(motocross(TODAY.plusDays(1)));
+
+        verify(events, times(1)).publishEvent(any(Object.class));
+        assertThat(table.finds).as("e la tabella si legge una volta: la Home non paga una lettura per conto").isEqualTo(1);
+
+        UUID another = UUID.randomUUID();
+        namedSports.of(another, "Motocross");
+        verify(events).publishEvent(new OtherSportNamed(another, "Motocross"));
+    }
+
+    @Test
+    @DisplayName("un valore fuori dal vocabolario non lascia nessun valore: il nome resta «non letto» e vale la regola di prima")
     void aValueOutsideTheListIsDropped() {
         assertThat(reader.parse(MOTOCROSS)).contains(new Stored(true, "HEAVY", "MODERATE", "MODERATE", true, "VIGOROUS"));
-        assertThat(reader.parse(MOTOCROSS.replace("\"HEAVY\"", "\"DEVASTATING\""))).as("un carico inventato").isEmpty();
-        assertThat(reader.parse(MOTOCROSS.replace("\"VIGOROUS\"", "\"12 MET\""))).as("un numero al posto del valore").isEmpty();
-        assertThat(reader.parse(MOTOCROSS.replace("\"hardSession\":true", "\"hardSession\":\"yes\""))).isEmpty();
-        assertThat(reader.parse("{\"sport\":true,\"legs\":\"HEAVY\"}")).as("campi che mancano").isEmpty();
-        assertThat(reader.parse("Motocross loads the legs heavily.")).as("non è JSON").isEmpty();
-        assertThat(reader.parse(null)).isEmpty();
+        Optional<Stored> unread = Optional.of(SportNameReader.UNREAD);
+        assertThat(reader.parse(MOTOCROSS.replace("\"HEAVY\"", "\"DEVASTATING\""))).as("un carico inventato").isEqualTo(unread);
+        assertThat(reader.parse(MOTOCROSS.replace("\"VIGOROUS\"", "\"12 MET\""))).as("un numero al posto del valore")
+                .isEqualTo(unread);
+        assertThat(reader.parse(MOTOCROSS.replace("\"hardSession\":true", "\"hardSession\":\"yes\""))).isEqualTo(unread);
+        assertThat(reader.parse("{\"sport\":true,\"legs\":\"HEAVY\"}")).as("campi che mancano").isEqualTo(unread);
+        assertThat(reader.parse("Motocross loads the legs heavily.")).as("non è JSON").isEqualTo(unread);
+        assertThat(reader.parse(null)).as("nessuna risposta: niente da scrivere, si riprova").isEmpty();
+        assertThat(reader.parse("  ")).isEmpty();
         assertThat(reader.parse(MOTOCROSS.replace("\"MODERATE\",\"core\"", "\"NONE\",\"core\"")))
                 .as("NONE è un valore dell'elenco: niente carico").contains(
                         new Stored(true, "HEAVY", null, "MODERATE", true, "VIGOROUS"));
+        assertThat(SportNameReader.UNREAD).as("una riga «non letta» non porta valori")
+                .isEqualTo(new Stored(false, null, null, null, false, null));
+    }
 
+    /**
+     * Fino alla revisione una risposta inservibile non scriveva niente, e il nome si richiedeva ogni trenta minuti e a ogni
+     * deploy: le dodici chiamate di servizio dell'atleta se ne andavano per un nome solo.
+     */
+    @Test
+    @DisplayName("una risposta arrivata ma inservibile si scrive come «non letto»: il nome non si richiede più, e resta la corsa")
+    void anUnusableAnswerIsRemembered() {
         theModelAnswers(MOTOCROSS.replace("\"HEAVY\"", "\"DEVASTATING\""));
-        assertThat(reader.read(ATHLETE, "Motocross")).isFalse();
-        assertThat(table.rows).isEmpty();
+
+        assertThat(reader.read(ATHLETE, "Motocross")).isTrue();
+
+        assertThat(table.rows).containsEntry(ATHLETE + ":motocross", SportNameReader.UNREAD);
         assertThat(theCoachReads(motocross(TODAY.plusDays(1)))).contains("loads: legs light");
+        verify(events, never()).publishEvent(any(Object.class));
+    }
+
+    @Test
+    @DisplayName("un errore del fornitore non scrive niente: il nome si potrà richiedere")
+    void aProviderErrorWritesNothing() {
+        theModelIsThere();
+        when(model.prompt().options(any(org.springframework.ai.chat.prompt.ChatOptions.Builder.class))
+                .system(anyString()).user(anyString()).call().chatResponse())
+                .thenThrow(new IllegalStateException("503"));
+
+        assertThat(reader.read(ATHLETE, "Motocross")).isFalse();
+
+        assertThat(table.rows).isEmpty();
+        verify(budget).releaseCallSlot(ATHLETE);
+    }
+
+    @Test
+    @DisplayName("al più tre letture di nomi al giorno per atleta, contate dal registro: la quarta non chiama il modello")
+    void threeReadingsADay() {
+        theModelAnswers(MOTOCROSS);
+        when(budget.serviceCallsSince(ATHLETE, "sport-name", TODAY.atStartOfDay(ROME).toInstant()))
+                .thenReturn(SportNameReader.READS_PER_DAY);
+
+        assertThat(reader.read(ATHLETE, "Motocross")).isFalse();
+
+        verify(budget, never()).reserveService(any(), anyString());
+        verify(budget, never()).tryAcquireCallSlot(any());
+        assertThat(table.rows).isEmpty();
+
+        when(budget.serviceCallsSince(ATHLETE, "sport-name", TODAY.atStartOfDay(ROME).toInstant()))
+                .thenReturn(SportNameReader.READS_PER_DAY - 1);
+        assertThat(reader.read(ATHLETE, "Vela")).as("sotto il tetto si legge").isTrue();
     }
 
     @Test
@@ -193,15 +322,92 @@ class ANamedSportIsReadOnceTest {
         theModelAnswers(MOTOCROSS);
 
         assertThat(reader.read(ATHLETE, "Motocross")).isTrue();
+        int findsAfterTheFirst = table.finds;
         assertThat(reader.read(ATHLETE, "Motocross")).isFalse();
         assertThat(reader.read(ATHLETE, "  MOTOCROSS ")).isFalse();
         reader.onOtherSportNamed(new OtherSportNamed(ATHLETE, "motocross"));
 
         verify(budget, times(1)).reserveService(ATHLETE, "sport-name");
         assertThat(table.rows).hasSize(1);
+        assertThat(table.finds).as("chiesto da poco: nemmeno la query sulla tabella").isEqualTo(findsAfterTheFirst);
         // E chi chiede la lettura la trova senza chiedere di leggerla di nuovo.
         assertThat(namedSports.of(ATHLETE, "motocross")).isPresent();
         verify(events, never()).publishEvent(any(Object.class));
+    }
+
+    /**
+     * Le due strade scrivevano due nomi: una seduta tiene il nome ripulito ({@code PlannedSession.cleanSportName}), il
+     * modulo a mano lo tiene com'è. «Motocross 🏍» scritto a mano era un'altra chiave, e un'altra chiamata.
+     */
+    @Test
+    @DisplayName("il nome ha una forma sola: «Motocross 🏍» a mano e «Motocross» in programma sono una chiave, e al modello va il nome pulito")
+    void oneNameOneKey() {
+        assertThat(NamedSports.keyOf("Motocross 🏍")).isEqualTo("motocross");
+        assertThat(NamedSports.keyOf("  (MOTOCROSS)  ")).isEqualTo("motocross");
+        assertThat(NamedSports.keyOf("moto   cross")).isEqualTo("moto cross");
+        assertThat(NamedSports.keyOf("🏍")).as("niente che resti").isNull();
+        assertThat(NamedSports.keyOf(null)).isNull();
+        String sentence = "Motocross a Maggiora con gli amici del club 🏍🏍";
+        assertThat(sentence.length()).isGreaterThan(app.myono.dto.TextLimits.OTHER_SPORT_NAME);
+        assertThat(NamedSports.keyOf(sentence)).as("una frase non è un nome, nemmeno tagliata a quaranta").isNull();
+        assertThat(NamedSports.keyOf("x".repeat(app.myono.dto.TextLimits.OTHER_SPORT_NAME))).isNotNull();
+
+        namedSports.of(ATHLETE, "Motocross 🏍");
+        verify(events).publishEvent(new OtherSportNamed(ATHLETE, "Motocross"));
+
+        // Il modello finto risponde solo al nome pulito: a ogni altro testo non dà una risposta, e niente si scrive.
+        theModelIsThere();
+        when(model.prompt().options(any(org.springframework.ai.chat.prompt.ChatOptions.Builder.class))
+                .system(anyString()).user(eq("THE NAME THEY WROTE: \"Motocross\"")).call().chatResponse())
+                .thenReturn(new ChatResponse(List.of(new Generation(new AssistantMessage(MOTOCROSS)))));
+        assertThat(reader.read(ATHLETE, "\"Motocross\" 🏍")).isTrue();
+        assertThat(table.rows).containsOnlyKeys(ATHLETE + ":motocross");
+    }
+
+    /**
+     * DECISIONI 2026-11-15 (5) lo diceva e il codice no: il filtro era {@code SportType.normalize(...) == OTHER}, che prende
+     * ogni sport che l'app non conosce - «Yoga», «AlpineSki» di un orologio - e il loro titolo andava al modello.
+     */
+    @Test
+    @DisplayName("il titolo di un'attività importata non è un nome di sport: non si legge e non va al modello")
+    void anImportedTitleIsNotRead() {
+        assertThat(NamedSports.namedByTheAthlete("OTHER", Activity.SOURCE_MANUAL)).isTrue();
+        assertThat(NamedSports.namedByTheAthlete("other", Activity.SOURCE_IN_APP)).isTrue();
+        assertThat(NamedSports.namedByTheAthlete("OTHER", Activity.SOURCE_FIT_UPLOAD)).as("un file con uno sport sconosciuto").isFalse();
+        assertThat(NamedSports.namedByTheAthlete("Yoga", "HEALTHKIT")).isFalse();
+        assertThat(NamedSports.namedByTheAthlete("AlpineSki", Activity.SOURCE_MANUAL)).isFalse();
+        assertThat(NamedSports.namedByTheAthlete("OTHER", null)).isFalse();
+        assertThat(NamedSports.namedByTheAthlete(null, Activity.SOURCE_MANUAL)).isFalse();
+
+        RecentTrainingRepository recent = mock(RecentTrainingRepository.class);
+        LocalDate yesterday = TODAY.minusDays(1);
+        when(recent.workouts(ATHLETE, TODAY.minusDays(2), yesterday, ROME)).thenReturn(List.of(
+                new RecentTrainingRepository.Done("Yoga", yesterday, "Morning Yoga", "HEALTHKIT"),
+                new RecentTrainingRepository.Done("AlpineSki", yesterday, "Sciata a Cervinia con papà", "HEALTH_CONNECT"),
+                new RecentTrainingRepository.Done("OTHER", yesterday, "Giro in barca", Activity.SOURCE_FIT_UPLOAD)));
+        RecentlyTrained trained = new RecentlyTrained(recent, mock(ExerciseCatalog.class), clock, namedSports);
+
+        trained.of(ATHLETE, TODAY, ROME);
+        verify(events, never()).publishEvent(any(Object.class));
+        assertThat(table.finds).as("nemmeno una lettura della tabella").isZero();
+
+        when(recent.workouts(ATHLETE, TODAY.minusDays(2), yesterday, ROME)).thenReturn(List.of(
+                new RecentTrainingRepository.Done("OTHER", yesterday, "Motocross", Activity.SOURCE_MANUAL)));
+        trained.of(ATHLETE, TODAY, ROME);
+        verify(events).publishEvent(new OtherSportNamed(ATHLETE, "Motocross"));
+    }
+
+    /** Un esempio compilato nel prompt è una risposta pronta da copiare, e la prova di sopra controllerebbe l'esempio. */
+    @Test
+    @DisplayName("il prompt non contiene una risposta già fatta: nessuna sua riga è una lettura valida")
+    void thePromptCarriesNoReadyAnswer() {
+        assertThat(SportNameReader.INSTRUCTIONS).doesNotContain(MOTOCROSS);
+        for (String line : SportNameReader.INSTRUCTIONS.split("\n")) {
+            if (line.strip().startsWith("{")) {
+                assertThat(reader.parse(line.strip())).as("la riga della forma: %s", line)
+                        .isEqualTo(Optional.of(SportNameReader.UNREAD));
+            }
+        }
     }
 
     @Test
@@ -227,8 +433,9 @@ class ANamedSportIsReadOnceTest {
         SportLoad read = namedSports.of(ATHLETE, "Motocross").orElseThrow();
 
         // I distretti: quelli letti, anche per una seduta che il calendario non chiama dura; e li vuole freschi.
-        assertThat(SessionLoads.ofSession(SportType.OTHER, SessionKind.EASY_RUN, read).regions()).containsExactlyInAnyOrderEntriesOf(
-                Map.of(Region.LOWER, Intensity.HEAVY, Region.UPPER, Intensity.MODERATE, Region.CORE, Intensity.MODERATE));
+        assertThat(SessionLoads.ofSession(SportType.OTHER, SessionKind.EASY_RUN, read).regions())
+                .containsExactlyInAnyOrderEntriesOf(Map.of(Region.LOWER, Intensity.HEAVY, Region.UPPER, Intensity.MODERATE,
+                        Region.CORE, Intensity.MODERATE));
         assertThat(SessionLoads.wantsFresh(SportType.OTHER, SessionKind.EASY_RUN, null, read))
                 .containsExactlyInAnyOrder(Region.LOWER, Region.UPPER, Region.CORE);
         assertThat(SessionLoads.ofSession(SportType.RUNNING, SessionKind.EASY_RUN, read)).as("la lettura è solo di «Altro»")
@@ -248,17 +455,28 @@ class ANamedSportIsReadOnceTest {
         assertThat(namedSports.metOf(ATHLETE, "padel")).as("una parola che Java conosce tiene il suo MET")
                 .contains(new BigDecimal("7.0"));
         EffortRepository.Recent hour = new EffortRepository.Recent(UUID.randomUUID(), java.time.Instant.EPOCH, 3600, "other",
-                null, null, null, null, "Motocross");
+                null, null, null, null, "Motocross", Activity.SOURCE_MANUAL);
         assertThat(WorkoutCosts.costOf(hour, List.of(), Map.of(), null, read.effort().hourCost()).points())
                 .isGreaterThan(WorkoutCosts.costOf(hour, List.of(), Map.of(), null).points());
+    }
+
+    /** Le colonne dei sette giorni leggevano solo la lettura: un «Padel» salvato con 7,0 si disegnava con un altro MET. */
+    @Test
+    @DisplayName("un MET solo per lo stesso allenamento: le parole che Java conosce vincono sulla lettura, anche per chi ha le letture in mano")
+    void oneMetForAWorkout() {
+        SportLoad light = new SportLoad(Intensity.LIGHT, null, null, false, SportLoad.Effort.LIGHT);
+
+        assertThat(NamedSports.metOf(light, "Padel")).contains(new BigDecimal("7.0"));
+        assertThat(NamedSports.metOf(light, "Motocross")).contains(SportLoad.Effort.LIGHT.met());
+        assertThat(NamedSports.metOf((SportLoad) null, "Motocross")).isEmpty();
+
+        table.writeOnce(ATHLETE, "padel", new Stored(true, "LIGHT", null, null, false, "LIGHT"));
+        assertThat(namedSports.metOf(ATHLETE, "Padel")).contains(new BigDecimal("7.0"));
     }
 
     @Test
     @DisplayName("programmare una seduta «Altro» chiede subito la lettura del nome; una corsa no")
     void schedulingASessionAsksForTheReading() {
-        AthleteClock clock = mock(AthleteClock.class);
-        when(clock.today(ATHLETE)).thenReturn(TODAY);
-        when(clock.zoneOf(ATHLETE)).thenReturn(ROME);
         PlannedSessionService planned = new PlannedSessionService(mock(PlannedSessionRepository.class),
                 mock(ActivityRepository.class), mock(TrainingPlanService.class), clock, mock(DashboardService.class),
                 mock(MemoryService.class));

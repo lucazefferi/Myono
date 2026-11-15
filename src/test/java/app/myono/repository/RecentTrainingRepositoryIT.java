@@ -53,8 +53,8 @@ class RecentTrainingRepositoryIT extends DatabaseIntegrationTestBase {
         workout(other, "RUNNING", at(TODAY.minusDays(1), 9, 0));
 
         assertThat(repository.workouts(athlete, TODAY.minusDays(2), TODAY.minusDays(1), ROME)).containsExactlyInAnyOrder(
-                new RecentTrainingRepository.Done("RUNNING", TODAY.minusDays(1)),
-                new RecentTrainingRepository.Done("CYCLING", TODAY.minusDays(2)));
+                new RecentTrainingRepository.Done("RUNNING", TODAY.minusDays(1), null, "FIT_UPLOAD"),
+                new RecentTrainingRepository.Done("CYCLING", TODAY.minusDays(2), null, "FIT_UPLOAD"));
     }
 
     @Test

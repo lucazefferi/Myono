@@ -415,8 +415,9 @@ di Luca letto «leggero per le gambe»: *«è tutto tranne un carico leggero per
 volta per atleta (`SportNameReader`, corsia del servizio, vocabolario chiuso di `SportLoad`; V233) e da lì lo usano i
 distretti (`SessionLoads.ofSession(sport, kind, named)`), le zone di un dolore (`PainAdaptation.loadedBy(SportLoad)`, derivate
 dai distretti), il MET (`NamedSports.metOf`, dopo le parole che Java conosce) e la condizione. Un conto nuovo che dipende
-dallo sport e incontra `OTHER` passa il nome a `NamedSports` - il `sportName` di una seduta, il titolo di un allenamento -
-invece di fermarsi a `SportType`: senza lettura resta la regola del 09/11, come la corsa, e la lettura si chiede da sola
+dallo sport e incontra `OTHER` passa il nome a `NamedSports` - il `sportName` di una seduta, o il titolo di un allenamento
+solo se l'ha scritto l'app (`NamedSports.namedByTheAthlete`: mai il titolo di un'attività importata, che è testo del fornitore
+o una frase dell'atleta e non va al modello) - invece di fermarsi a `SportType`: senza lettura resta la regola del 09/11, come la corsa, e la lettura si chiede da sola
 (`OtherSportNamed`). `NamedSports` sta sotto agli strumenti del coach e non conosce il modello. E al modello non arrivano
 mai insieme una consegna («giudicalo tu») e un numero di Java che la contraddice: ha creduto al numero.
 
