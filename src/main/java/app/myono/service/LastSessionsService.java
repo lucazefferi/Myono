@@ -117,12 +117,24 @@ public class LastSessionsService {
      */
     @Transactional(readOnly = true)
     public List<TrainingDay> forAthlete(UUID userId, AthleteNow now, List<AthleteEventView> marked) {
+        return forAthlete(userId, now, marked, profileOf(userId));
+    }
+
+    /**
+     * The same card, with the profile the page has already read (15/11): the home has it once per request
+     * ({@code CurrentAthlete}), and the card read the account again for the maximum and the active calories - one of
+     * the two statements that took the home's Sunday past its ceiling ({@code TheHomeCountsItsQueriesIT}).
+     *
+     * @param profile the athlete's profile, or null when there is none: then no zones and no active calories
+     */
+    @Transactional(readOnly = true)
+    public List<TrainingDay> forAthlete(UUID userId, AthleteNow now, List<AthleteEventView> marked,
+            app.myono.dto.AthleteProfile profile) {
         Instant since = Instant.now().minus(Duration.ofDays(WINDOW_DAYS));
         // The maximum is read once for the whole card rather than per block: it is the same athlete
         // in every one of them, and the zones are derived from their profile rather than stored, so
         // correcting the maximum corrects every figure on the page at once.
-        int[] zoneBounds = zoneBoundsFor(userId);
-        app.myono.dto.AthleteProfile profile = profileOf(userId);
+        int[] zoneBounds = zoneBoundsOf(profile);
         // Their zone, for the same reason: a workout at half past midnight in Rome belongs to a day
         // they would call today, and to yesterday in UTC. Grouping by the wrong one cuts a day in
         // half and shows the halves as two.
@@ -254,14 +266,10 @@ public class LastSessionsService {
         }
     }
 
-    /** The zone floors for this athlete's own maximum, or null when they have not given one. */
-    private int[] zoneBoundsFor(UUID userId) {
-        try {
-            Integer maxHr = users.getProfile(userId).effectiveMaxHr();
-            return maxHr == null ? null : zones.zoneBounds(maxHr);
-        } catch (RuntimeException noProfile) {
-            return null;
-        }
+    /** The zone floors for this athlete's own maximum, or null when they have not given one (or there is no profile). */
+    private int[] zoneBoundsOf(app.myono.dto.AthleteProfile profile) {
+        Integer maxHr = profile == null ? null : profile.effectiveMaxHr();
+        return maxHr == null ? null : zones.zoneBounds(maxHr);
     }
 
     /**

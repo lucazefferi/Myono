@@ -130,6 +130,8 @@ class TheCalorieBarFollowsTheBigFigureTest {
         when(nutrition.today(athlete)).thenReturn(new NutritionDay(LocalDate.of(2026, 9, 25),
                 List.of(meal(910, 120, 45, 25)), TARGETS));
         when(nutrition.card(athlete)).thenAnswer(ask -> new app.myono.service.NutritionService.Card(nutrition.today(athlete), TARGETS));
+        // La home passa gli obiettivi che ha già letto (15/11): la stessa carta.
+        when(nutrition.card(org.mockito.ArgumentMatchers.eq(athlete), org.mockito.ArgumentMatchers.anyList())).thenAnswer(ask -> new app.myono.service.NutritionService.Card(nutrition.today(athlete), TARGETS));
         when(nutrition.recentDays(athlete)).thenReturn(List.of());
         UserService users = mock(UserService.class);
         when(users.getMacroTargets(athlete)).thenReturn(new MacroTargetForm(null, null, null, null));
