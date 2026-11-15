@@ -187,4 +187,27 @@ class PhotoIntakeTest {
         assertThat(taken.refused()).isFalse();
         assertThat(taken.images()).hasSize(1);
     }
+
+    /**
+     * Il disco del database quasi pieno: nessuna foto si legge, su nessuna superficie, e la frase è quella di tutte (15/11,
+     * DA-FARE §96). La foto che non si deve toccare lo prova: con il controllo dopo la lettura, la prova solleva. E un modulo
+     * senza foto passa, perché il suo salvataggio è piccolo.
+     */
+    @Test
+    @DisplayName("il disco quasi pieno: la foto non si legge e la frase lo dice; senza foto si passa")
+    void aFullDiskReadsNoPhoto() {
+        app.myono.service.DiskSpace full = org.mockito.Mockito.mock(app.myono.service.DiskSpace.class);
+        org.mockito.Mockito.when(full.almostFull()).thenReturn(true);
+        PhotoIntake guarded = new PhotoIntake(full);
+
+        PhotoIntake.Taken refused = guarded.from(List.of(unreadableOfSize(1024, "image/jpeg")));
+        assertThat(refused.errorKey()).isEqualTo(app.myono.service.DiskSpace.FULL);
+        assertThat(refused.images()).isEmpty();
+
+        MultipartFile nothingChosen = new MockMultipartFile("photo", "", "application/octet-stream", new byte[0]);
+        assertThat(guarded.from(List.of(nothingChosen)).refused()).as("un modulo senza foto").isFalse();
+
+        app.myono.service.DiskSpace roomy = org.mockito.Mockito.mock(app.myono.service.DiskSpace.class);
+        assertThat(new PhotoIntake(roomy).from(List.of(photo(800))).images()).as("con spazio, si legge").hasSize(1);
+    }
 }

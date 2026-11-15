@@ -4449,7 +4449,7 @@ e del sito da Cloudflare, con i log aperti. Chi aveva «Mantieni l'accesso» con
 **Se non si fa.** L'IP del client resta forse falsificabile, i file statici costano senza tetto, Cloudflare si aggira dall'indirizzo
 di Railway, e il nome di prima resta in vita per la build 55.
 
-## 96. Il resto del lotto B: il tetto di richieste per atleta, e i rifiuti che si vedono — *da fare (14/11), con un mock*
+## 96. Il resto del lotto B: il tetto di richieste per atleta, e i rifiuti che si vedono — *15/11: il disco sulle foto fatto, il conto in misura acceso; il mock dei rifiuti aspetta Luca*
 
 **Cos'è.** Il lotto B (DECISIONI 2026-11-14 (10)) ha chiuso quello che fa cadere il server o riempie il disco. Restano due cose
 che il team di revisione (architetto, analista di sicurezza, sviluppatore senior) ha chiesto di fare in due passi, perché
@@ -4463,8 +4463,12 @@ toccano l'uso vero e l'interfaccia:
   resterebbe in attesa per sempre. Un gestore unico in `app.js` per 429 e 503 («non salvato», il valore resta, riprova dopo
   `Retry-After`), `restaQui` che su un rifiuto tiene il modulo, la raccolta di foto che non riprova subito, la frase della
   corsa dal vivo per il tetto del giorno. **È interfaccia nuova: prima il mock a Luca.**
-- **Il tetto del disco** anche sulle foto del pasto, della scheda fotografata e delle analisi (oggi solo chat, `.FIT`,
-  telefono, sedute).
+- ~~**Il tetto del disco** anche sulle foto del pasto, della scheda fotografata e delle analisi~~ — *fatto il 15/11*, in
+  `PhotoIntake` (DECISIONI 2026-11-15 (1)).
+
+**Il 15/11** il conto è acceso in misura (DECISIONI 2026-11-15 (1)): dopo una settimana di registri - la riga di ogni ora,
+`Request budget (measuring), last hour` - si scelgono i numeri; il rifiuto si accende solo con l'interfaccia del secondo
+punto, approvata dal mock.
 
 **Se non si fa.** Un account solo può ancora tenere le 10 connessioni del database con molte richieste insieme, e un rifiuto
 dei limiti di oggi, raro, non si vede sulla pagina.
@@ -4525,7 +4529,7 @@ ragione va in `docs/DECISIONI.md`. Il dettaglio di ogni sessione è nella §6, s
 | **§88** | La frase del mattino | le cinquanta frasi di `FRASI-DEL-MATTINO.md`, una al giorno, nella notifica (dopo la §75) o sulla Home; le «estratto» da controllare sulla fonte, la 43 a Davide | Luca: dove e come gira | in lista (09/11) |
 | **§89** | Il bundle id a Myono | app nuova su App Store Connect e Google Play, profilo di firma nuovo, segreti `HYBRX_*` ricreati con il nome nuovo | Luca | per Luca |
 | **§95** | Cloudflare davanti e l'app nuova, in un passaggio unico | DNS e regole su Cloudflare, app nuova su TestFlight, il ramo con il lotto A e la pulizia della build 55 | il lotto B in `main`; i passi di Luca | deciso, dopo il lotto B
-| **§96** | Il resto del lotto B | il tetto di richieste per atleta in modalità misura, i 429 e 503 che si vedono (mock), il disco sulle altre foto | il lotto B in `main` | da fare
+| **§96** | Il resto del lotto B | ~~il disco sulle altre foto~~ e il conto in misura fatti il 15/11; restano i 429 e 503 che si vedono (mock) e il rifiuto acceso sui numeri misurati | il mock approvato, una settimana di registri | in corso
 | **§91** | La CI come in Fedelix, il resto | la protezione di `main` su GitHub (GitHub Pro); il ramo `develop` con l'ambiente di test | il conto di GitHub Actions; GitHub Pro | controlli e SpotBugs bloccante fatti (13/11), il resto in lista |
 | ~~**§50**~~ | Niente grassetto fuori dai titoli | fatta: i titoli a 500, tutto il resto a 400 (`NothingIsBoldButTitlesTest`) | — | fatta il 31/10 |
 | **§51** | Alleggerire il codice senza cambiare quello che fa | il CSS diviso e potato, le quattro classi più grandi spezzate, l'archivio delle decisioni | nessuno | deciso il 31/10, in lista |

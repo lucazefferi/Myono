@@ -179,8 +179,9 @@ quattro righe al minuto per chi insiste da una rete.
 profilo, gli allenamenti scritti a mano, lo storico, le preferenze. Non costano niente; li
 limitano l'accesso, il gettone CSRF, la proprietà nella query e la lunghezza dei campi (`TextLimits`). Dal 14/11 non le
 sedute nuove, che hanno il loro tetto al giorno contato dal database (`WorkoutStarts`), e nessuna scrittura che fa crescere i
-dati quando il disco è quasi pieno (`DiskSpace`). Un tetto delle scritture per atleta su tutte le richieste non c'è ancora:
-è in `docs/lavoro/DA-FARE.md` §96.
+dati quando il disco è quasi pieno (`DiskSpace`). Dal 15/11 nessuna foto si legge con il disco quasi pieno, su nessuna
+superficie (`PhotoIntake`: pasto, dieta, scheda fotografata, analisi, chat). Il tetto delle scritture per atleta su tutte le
+richieste **si misura e non rifiuta ancora** (§3, `AthleteRequestBudget`).
 
 ## 3. Il server: quanto prende uno solo, e quanto lavoro pesante insieme
 
@@ -212,5 +213,12 @@ codice e ogni `server.tomcat.*`, e va rossa quando uno nasce senza la sua riga q
   sessione scaduta, mai «file troppo grande»), e solo verso gli indirizzi che prendono file (altrimenti 415; l'elenco lo
   tiene `EveryUploadIsBehindTheGateTest`). Uno senza `Content-Length` conta per la richiesta più grande, 48 MB
   (`UploadGate.UNKNOWN_LENGTH_KB`).
+- **Le richieste di un atleta, tutte insieme** (`AthleteRequestBudget`, dal 15/11): **in misura, non rifiuta niente**.
+  Una riga nel registro quando un atleta passerebbe un tetto, una per finestra, e un riepilogo ogni ora con i massimi visti
+  fra tutti, senza nomi; dai registri si scelgono i numeri, e il rifiuto si accende con la sua interfaccia
+  (`docs/lavoro/DA-FARE.md` §96). I tetti proposti: `AthleteRequestBudget.IN_FLIGHT = 12` richieste in volo
+  (`AthleteRequestBudget.AHEAD_IN_FLIGHT = 6` per le pagine preparate in sottofondo), `AthleteRequestBudget.PER_TEN_SECONDS = 60`
+  in dieci secondi, `AthleteRequestBudget.PER_MINUTE = 240` al minuto, `AthleteRequestBudget.WRITES_PER_HOUR = 900` scritture
+  all'ora e `AthleteRequestBudget.WRITES_PER_DAY = 3_000` al giorno. Chi non è entrato e i file statici non contano.
 - **Il cookie di «Mantieni l'accesso» non si legge sui file statici**, e uno che non ha la forma dei nostri non arriva al
   database: un cookie inventato su un foglio di stile non costa una query (`AForgedRememberedDeviceCostsNoQueryIT`).

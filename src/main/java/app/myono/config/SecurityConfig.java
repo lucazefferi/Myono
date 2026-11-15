@@ -150,6 +150,7 @@ public class SecurityConfig {
     SecurityFilterChain filterChain(
             HttpSecurity http,
             LoginThrottleFilter loginThrottleFilter,
+            AthleteRequestBudget requestBudget,
             LanguageAwareAuthenticationSuccessHandler successHandler,
             PersistentTokenBasedRememberMeServices rememberMeServices,
             SessionRegistry sessionRegistry,
@@ -315,6 +316,10 @@ public class SecurityConfig {
                 // into the spool: UploadGate (14/11). Built here and not a bean, so it is registered once.
                 .addFilterBefore(new UploadGate(sessionRegistry, expiredSession(), rememberedBy(rememberMeServices)),
                         org.springframework.security.web.csrf.CsrfFilter.class)
+                // How many requests an athlete makes, together and over time, once signed in - the cookie of «Mantieni
+                // l'accesso» included: measured and logged, nothing refused yet (AthleteRequestBudget, 15/11).
+                .addFilterAfter(requestBudget,
+                        org.springframework.security.web.authentication.AnonymousAuthenticationFilter.class)
                 .build();
     }
 
@@ -571,6 +576,14 @@ public class SecurityConfig {
     @Bean
     FilterRegistrationBean<LoginThrottleFilter> disableAutoRegistration(LoginThrottleFilter filter) {
         FilterRegistrationBean<LoginThrottleFilter> registration = new FilterRegistrationBean<>(filter);
+        registration.setEnabled(false);
+        return registration;
+    }
+
+    /** Like {@link #disableAutoRegistration}: {@link AthleteRequestBudget} runs in the security chain only, after sign-in. */
+    @Bean
+    FilterRegistrationBean<AthleteRequestBudget> disableRequestBudgetRegistration(AthleteRequestBudget filter) {
+        FilterRegistrationBean<AthleteRequestBudget> registration = new FilterRegistrationBean<>(filter);
         registration.setEnabled(false);
         return registration;
     }
