@@ -3054,7 +3054,7 @@ modello una volta per atleta e per nome, in sottofondo, sulla corsia del servizi
 al giorno per atleta, e al più tre letture di nomi al giorno). La riga dice anche se lo sport si misura in distanza
 (`by_distance`): la pagina dal vivo di una seduta «Altro» con quel nome usa il GPS e salva i km (dal 15/11, DECISIONI 2026-11-15 (6)). Le sedute scritte prima del deploy si leggono la prima volta che il coach o un conto le incontra.
 Senza chiave del modello, o con il tetto pieno, non succede niente: «Altro» resta «come la corsa» (calorie e carico di un
-allenamento: come una corsa in soglia, 11 MET, dal 15/11). **Quando una lettura si scrive** gli allenamenti «Altro» a mano e
+allenamento: il ripiego di 6 MET, dal 15/11). **Quando una lettura si scrive** gli allenamenti «Altro» a mano e
 dal vivo dell'atleta con quel nome si ricalcolano (calorie e carico, anche nella loro riga di `activity_sources`; nel registro
 «Repriced N named workouts»), e i riquadri della Home si riscrivono una volta (DECISIONI 2026-11-15 (8)): gli allenamenti con
 un nome già letto prima del deploy restano com'erano. Una lettura che Luca

@@ -266,6 +266,13 @@ public class WorkoutSessionController {
                             model.addAttribute("loadOnto", activity);
                             model.addAttribute("openSheet", DashboardController.addDataSheet(dati));
                             addEffort(model, userId, activity, sessionId);
+                            // Le calorie nella carta «Cosa hai fatto» di una registrazione dal vivo (15/11, Luca: «La
+                            // pagina cosa hai fatto, la registrazione dal vivo [...] fagli mostrare le calorie»): quelle
+                            // dell'allenamento che ha scritto, stimate o dell'orologio che si è unito.
+                            if (workout.isRecordedLive()) {
+                                activities.caloriesOf(userId, activity)
+                                        .ifPresent(spent -> model.addAttribute("liveKcal", spent));
+                            }
                         });
                     }
                     return "session/index";

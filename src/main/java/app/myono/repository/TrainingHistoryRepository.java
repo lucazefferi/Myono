@@ -98,7 +98,7 @@ public class TrainingHistoryRepository {
         return app.myono.util.TextTemplate.fill("""
             WITH page AS (
                 SELECT kind, id, user_id, started_at, label, sport, distance_km, duration_min, pace_s_km,
-                       in_progress, live
+                       in_progress, live, calories
                 FROM (
                     SELECT 'GYM' AS kind,
                            s.id,
@@ -123,7 +123,9 @@ public class TrainingHistoryRepository {
                            CASE WHEN s.distance_m > 0 AND s.moving_s / (s.distance_m / 1000.0) <= %6$s
                                 THEN s.moving_s / (s.distance_m / 1000.0) END AS pace_s_km,
                            (s.finished_at IS NULL) AS in_progress,
-                           (s.moving_s IS NOT NULL) AS live
+                           (s.moving_s IS NOT NULL) AS live,
+                           -- Le calorie di una seduta fatta qui stanno sull'allenamento che ha scritto (spent, sotto).
+                           CAST(NULL AS integer) AS calories
                       FROM workout_sessions s
                      WHERE s.user_id = ?%3$s
 
@@ -139,7 +141,8 @@ public class TrainingHistoryRepository {
                            (%1$s / 60) AS duration_min,
                            a.avg_pace_s_km AS pace_s_km,
                            false AS in_progress,
-                           false AS live
+                           false AS live,
+                           a.calories
                       FROM activities a
                      WHERE a.user_id = ?
                        AND NOT EXISTS (%2$s)%4$s
@@ -158,7 +161,8 @@ public class TrainingHistoryRepository {
                    CASE WHEN p.kind = 'ACTIVITY' THEN p.id ELSE canon.activity_id END AS workout_id,
                    CASE WHEN p.kind = 'GYM' THEN sets.done END AS sets_done,
                    CASE WHEN p.kind = 'GYM' THEN sets.total END AS sets_total,
-                   p.in_progress
+                   p.in_progress,
+                   CASE WHEN p.kind = 'ACTIVITY' THEN p.calories ELSE spent.kcal END AS calories
               FROM page p
               LEFT JOIN LATERAL (
                     SELECT count(*) FILTER (WHERE l.completed)::int AS done, count(*)::int AS total
@@ -188,6 +192,17 @@ public class TrainingHistoryRepository {
                        AND src.external_id = p.id::text
                      LIMIT 1
               ) canon ON true
+              -- Le calorie di una seduta fatta qui (15/11, Luca: «lo storico, sì, fagli mostrare le calorie»): quelle
+              -- dell'allenamento che ha scritto - la stima della palestra, il conto della corsa dal vivo, o le calorie
+              -- dell'orologio che si e' unito -, l'osservazione dell'app che la nomina. Dopo il LIMIT, come le altre.
+              LEFT JOIN LATERAL (
+                    SELECT a.calories AS kcal
+                      FROM activity_sources src
+                      JOIN activities a ON a.id = src.activity_id AND a.user_id = src.user_id
+                     WHERE p.kind = 'GYM' AND src.user_id = p.user_id AND src.provider = 'IN_APP'
+                       AND src.external_id = p.id::text
+                     LIMIT 1
+              ) spent ON true
              ORDER BY p.started_at DESC, p.id DESC
             """, app.myono.model.ActivityTime.SQL_A, HAS_A_SESSION_BEHIND_IT,
                 gymWhere, activityWhere, paging, (int) app.myono.dto.Pace.SLOWEST_S_PER_KM);
@@ -271,7 +286,8 @@ public class TrainingHistoryRepository {
                 // Records are a fact about a workout's place among all the others, which this row
                 // cannot know. TrainingHistoryService fills them in from one query over the account.
                 null,
-                rs.getObject("workout_id", UUID.class));
+                rs.getObject("workout_id", UUID.class),
+                nullableInt(rs, "calories"));
     }
 
     private static Double nullableDouble(ResultSet rs, String column) throws SQLException {

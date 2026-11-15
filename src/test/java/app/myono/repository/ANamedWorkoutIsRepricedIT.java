@@ -18,9 +18,9 @@ import app.myono.RequiresDocker;
 
 /**
  * Calorie e carico di un «Altro» ricalcolati dalla lettura del suo nome, su un PostgreSQL vero (15/11, Luca: <i>«Se sport
- * è riconosciuto stima sennò va bene come corsa in soglia»</i>).
+ * è riconosciuto stima»</i>).
  *
- * <p>Un «Motocross» scritto per la prima volta si salva come una corsa in soglia, perché il nome non è ancora letto. Quando
+ * <p>Un «Motocross» scritto per la prima volta si salva con il ripiego, 6 MET, perché il nome non è ancora letto. Quando
  * la lettura arriva, gli allenamenti con quel nome si ricalcolano: due istruzioni, non una per riga, con l'atleta in tutte
  * e due, e la riga dell'osservazione accanto ({@code activity_sources}) con gli stessi numeri, o una fonte tolta li
  * riporterebbe al ripiego.

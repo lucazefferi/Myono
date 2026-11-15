@@ -161,21 +161,26 @@
                   si guarda - quindi al suo posto c'e' lo stato, che e' cio' che quella riga ha da
                   dire. E' la stessa scelta dell'infortunio ancora aperto.
                 */-->
-                <th:block th:unless="${workout.inProgress()}">
-                    <span class="record-time" th:if="${workout.distanceKm() != null}"
-                          th:text="${#numbers.formatDecimal(workout.distanceKm(), 1, 1)} + ' km'">8,0 km</span>
-                    <!--/* Di una seduta di palestra la cifra sono le serie: la durata dice quanto
-                         si e' stati li' dentro, le serie dicono se e' stata finita. Senza la
-                         parola, che in quella colonna non ci sta - la riga qui sotto e la pagina
-                         che si apre toccando dicono di cosa si parla. */-->
-                    <span class="record-time"
-                          th:if="${workout.distanceKm() == null
-                                   and workout.isGym() and workout.setsTotal() != null}"
-                          th:text="${workout.setsDone()} + ' / ' + ${workout.setsTotal()}">4 / 26</span>
-                    <span class="record-time"
-                          th:if="${workout.distanceKm() == null and workout.durationMin() != null
-                                   and !(workout.isGym() and workout.setsTotal() != null)}"
-                          th:text="${workout.durationMin()} + ' min'">44 min</span>
+                <!--/* Di una seduta di palestra la cifra sono le serie: la durata dice quanto
+                     si e' stati li' dentro, le serie dicono se e' stata finita. Senza la
+                     parola, che in quella colonna non ci sta - la riga qui sotto e la pagina
+                     che si apre toccando dicono di cosa si parla.
+
+                     E SOTTO LA CIFRA LE CALORIE (15/11, Luca: «lo storico, sì, fagli mostrare le calorie»), piccole e
+                     nel colore spento, come i «kcal» dei pasti: dentro la stessa colonna, allineate a destra con la
+                     cifra, cosi' il bordo destro resta lo stesso su ogni riga e la riga non si alza - a sinistra ci sono
+                     gia' due righe, il nome e la riga piccola. Nella riga piccola non ci stavano: il giorno e l'ora
+                     chiedono 71 punti e a 360 ne ha da 75 a 82. Mai «0 kcal» (HistoryRow.showsCalories). */-->
+                <th:block th:unless="${workout.inProgress()}"
+                          th:with="figure=${workout.distanceKm() != null}
+                                   ? ${#numbers.formatDecimal(workout.distanceKm(), 1, 1)} + ' km'
+                                   : (${workout.isGym() and workout.setsTotal() != null}
+                                      ? ${workout.setsDone()} + ' / ' + ${workout.setsTotal()}
+                                      : (${workout.durationMin() != null} ? ${workout.durationMin()} + ' min' : null))">
+                    <span class="record-time" th:if="${figure != null}"
+                          th:classappend="${workout.showsCalories()} ? 'history-with-kcal'"><th:block
+                          th:text="${figure}">8,0 km</th:block><small class="history-kcal" th:if="${workout.showsCalories()}"
+                          th:text="${workout.calories()} + ' kcal'">655 kcal</small></span>
                 </th:block>
                 <span class="record-state history-open" th:if="${workout.inProgress()}"
                       th:text="#{history.inProgress}">In progress</span>

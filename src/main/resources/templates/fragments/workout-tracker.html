@@ -349,7 +349,7 @@
          seduta a blocchi non ha un riepilogo suo. E aperta quella con il suo rifiuto: senza script il redirect porta alla
          frase, che in una carta chiusa non si vede (09/10). */-->
     <!--/* LA CORSA DAL VIVO (10/10): i suoi totali, come il riepilogo della pagina della corsa - distanza, passo medio (la
-         velocita' per la bici) e pause - e come sono stati misurati. Le ripetute dal vivo (lotto 2) hanno anche le carte dei
+         velocita' per la bici) e pause, e dal 15/11 le calorie - e come sono stati misurati. Le ripetute dal vivo (lotto 2) hanno anche le carte dei
          blocchi, sotto: qui «Passo medio», che e' di tutta la seduta coi recuperi, e niente pause, che non hanno (scan). */-->
     <section class="card live-recap" th:if="${workout.isRecordedLive()}"
              th:with="live=${workout.live()}, bike=${workout.sport().name() == 'CYCLING' or workout.sport().name() == 'OTHER'}">
@@ -370,6 +370,14 @@
             <div class="metric" th:if="${#lists.isEmpty(workout.blocks())}">
                 <span class="metric-label" th:text="#{live.run.pauses}">Pauses</span>
                 <span class="metric-value" th:text="${live.pauses()}">1</span>
+            </div>
+            <!--/* Le calorie (15/11, Luca: «La pagina cosa hai fatto, la registrazione dal vivo [...] fagli mostrare le
+                 calorie»): dell'allenamento che la seduta ha scritto, con «stima» come la pagina dell'allenamento quando
+                 le ha contate l'app. Senza, nessuna casella: mai «0 kcal». */-->
+            <div class="metric" th:if="${liveKcal != null}">
+                <span class="metric-label"
+                      th:text="${liveKcal.measured()} ? #{metric.calories} : #{metric.calories.estimated}">Calories</span>
+                <span class="metric-value"><span th:text="${liveKcal.kcal()}">612</span> <small>kcal</small></span>
             </div>
         </div>
         <!--/* Come e' stata misurata: il GPS, i km scritti a mano (tapis roulant, rulli, cyclette: lotto 1b), o solo il tempo. */-->

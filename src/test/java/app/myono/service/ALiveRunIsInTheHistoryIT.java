@@ -105,6 +105,34 @@ class ALiveRunIsInTheHistoryIT extends DatabaseIntegrationTestBase {
         assertThat(((Number) workout.get("duration_s")).intValue()).isEqualTo(3600);
     }
 
+    /**
+     * <b>Lo storico dice le calorie</b> (15/11, Luca: <i>«La pagina cosa hai fatto, la registrazione dal vivo, lo storico,
+     * sì, fagli mostrare le calorie»</i>): una seduta fatta qui le prende dall'allenamento che ha scritto, un'attività
+     * dalla sua riga. Senza peso nel profilo una seduta non ne ha, e la riga non ne inventa.
+     */
+    @Test
+    @DisplayName("lo storico porta le calorie: della seduta dal vivo, dall'allenamento che ha scritto; di un'attività, le sue")
+    void theHistoryCarriesTheCalories() {
+        jdbc.update("UPDATE users SET weight_kg = 74, height_cm = 178, birth_date = DATE '1991-02-03', sex = 'male' WHERE id = ?",
+                athlete);
+        Instant start = Instant.now().minus(65, ChronoUnit.MINUTES).truncatedTo(ChronoUnit.SECONDS);
+        UUID session = tenKilometres(start);
+        UUID byHand = UUID.randomUUID();
+        jdbc.update("""
+                INSERT INTO activities (id, user_id, source, external_id, start_time, sport_type, title, duration_s, calories)
+                VALUES (?, ?, 'MANUAL', ?, ?, 'OTHER', 'Motocross', 5400, 841)
+                """, byHand, athlete, byHand.toString(), java.sql.Timestamp.from(start.minus(1, ChronoUnit.DAYS)));
+
+        Integer written = jdbc.queryForObject("SELECT calories FROM activities WHERE user_id = ? AND source = 'IN_APP'",
+                Integer.class, athlete);
+        assertThat(written).as("la corsa dal vivo ha le sue calorie").isPositive();
+        List<HistoryRow> rows = history.page(athlete, 0, null);
+        assertThat(rows).filteredOn(row -> row.id().equals(session)).singleElement()
+                .extracting(HistoryRow::calories).isEqualTo(written);
+        assertThat(rows).filteredOn(row -> row.id().equals(byHand)).singleElement()
+                .extracting(HistoryRow::calories).isEqualTo(841);
+    }
+
     @Test
     @DisplayName("l'orologio della stessa corsa si unisce: una riga sola, con i suoi metri e il suo battito")
     void theWatchJoinsAndItsNumbersWin() {

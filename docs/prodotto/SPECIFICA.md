@@ -779,15 +779,17 @@ informativo senza vendor lock-in.
 > **[v4.519] (2026-11-09)** **Dopo un pasto dalla Home la piega «Registra un pasto» si chiude** appena la stima arriva, e la
 > pagina sale alla carta «Alimentazione» intera, con i numeri nuovi (sostituisce la piega aperta della v4.517; «Dettagli
 > alimentazione» resta com'era). Vale per il pasto scritto e per quello in foto. `docs/DECISIONI.md`, 2026-11-09 (1).
-> **[v4.566] (2026-11-15)** **Le calorie di un allenamento scritto a mano o dal vivo si vedono in «Attività recenti» e
-> sulla cartolina, e un «Altro» non capito vale una corsa in soglia.** In «Attività recenti» un allenamento senza battito ha
-> la casella «Calorie totali» (con le attive sotto) dove una corsa dell'orologio ha la zona; sulla cartolina le calorie
-> prendono la colonna che manca - un «Motocross» è «Tempo · Calorie» -, al più tre colonne, senza togliere il passo a una
-> corsa. Un «Altro» che né le parole note né la lettura del nome capiscono si stima come una corsa in soglia, 11 MET (prima
-> 8,3, «come la corsa»), nelle calorie e nel carico; quando la lettura del nome arriva, calorie e carico degli allenamenti a
-> mano e dal vivo con quel nome si ricalcolano dallo sport letto (sostituisce, per calorie e carico, «Un allenamento già
-> registrato tiene le calorie e il carico che aveva salvato» della v4.563). Lo storico e la pagina di una registrazione dal
-> vivo non cambiano. `docs/DECISIONI.md`, 2026-11-15 (8).
+> **[v4.566] (2026-11-15)** **Le calorie di un allenamento scritto a mano o dal vivo si vedono ovunque, il nome scritto è
+> il titolo, e un «Altro» non capito vale 6 MET.** In «Attività recenti» un allenamento senza battito ha la casella «Calorie
+> totali» (con le attive sotto) dove una corsa dell'orologio ha la zona, e un «Altro» a mano o dal vivo si chiama con il nome
+> scritto dall'atleta, letto o no, non «Altro». Sulla cartolina le calorie prendono la colonna che manca - un «Motocross» è
+> «Tempo · Calorie» -, al più tre colonne, senza togliere il passo a una corsa. Nello storico stanno piccole sotto la cifra
+> della riga; in «Cosa hai fatto» di una registrazione dal vivo hanno la loro casella, «Calorie (stima)». Mai «0 kcal». Un
+> «Altro» che né le parole note né la lettura del nome capiscono si stima a 6 MET (prima 8,3, «come la corsa»), nelle calorie
+> e nel carico; quando la lettura del nome arriva, calorie e carico degli allenamenti a mano e dal vivo con quel nome si
+> ricalcolano dallo sport letto (sostituisce, per calorie e carico, «Un allenamento già registrato tiene le calorie e il
+> carico che aveva salvato» della v4.563). Il netto negativo della carta «Alimentazione» resta: è il promemoria dei pasti non
+> registrati. `docs/DECISIONI.md`, 2026-11-15 (8).
 > **[v4.563] (2026-11-15)** **Uno sport «Altro» carica per quello che è, letto dal suo nome**: il nome scritto dall'atleta
 > («Motocross») si legge una volta, in sottofondo, e dice quanto carica gambe, busto e core, se una sua seduta è dura per il
 > giorno dopo e quanto è intenso. Da lì lo usano la chat e i commenti del coach, le zone di un dolore, le calorie e il carico
@@ -802,8 +804,7 @@ informativo senza vendor lock-in.
 > **[v4.518] (2026-11-09)** **Uno sport che l'app non ha («Altro») carica come la corsa**: sulla «Condizione», nelle calorie
 > stimate, nei distretti e nelle zone di un dolore. Prima pesava come un allenamento generico. `docs/DECISIONI.md`, 2026-11-09 (2).
 > **[v4.563]** Dal 14/11 vale solo per un nome non ancora letto, o che non dice uno sport: vedi sopra.
-> **[v4.566]** Dal 15/11 le calorie e il carico di un «Altro» non capito sono quelli di una corsa in soglia, non della corsa:
-> vedi sopra.
+> **[v4.566]** Dal 15/11 le calorie e il carico di un «Altro» non capito valgono 6 MET, non quelli della corsa: vedi sopra.
 > **[v4.517] (2026-11-09)** **La carta dell'alimentazione si aggiorna sul posto**: dopo un pasto mandato, tolto o corretto
 > le pieghe aperte («Registra un pasto», «Dettagli alimentazione») restano aperte e la pagina non si sposta; dopo un pasto
 > dalla Home la tastiera si chiude e i numeri restano in cima, mentre salgono. `docs/DECISIONI.md`, 2026-11-09 (1).

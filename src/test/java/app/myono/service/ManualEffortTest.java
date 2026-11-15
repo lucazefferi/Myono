@@ -149,24 +149,25 @@ class ManualEffortTest {
     }
 
     /**
-     * <b>«Altro» non capito vale come una corsa in soglia</b> (15/11, Luca: <i>«Se sport è riconosciuto stima sennò va bene
-     * come corsa in soglia»</i>). Senza un MET suo - le parole che Java conosce o la lettura del nome - era «come la
-     * corsa» a 8,3 MET, che nel Compendium è un trotto a 8 km/h: ora 11,0, la corsa a 11,3 km/h (12070), per le calorie e
-     * per il carico. Più di una corsa scritta senza distanza, che resta 8,3.
+     * <b>«Altro» non capito vale 6 MET</b> (15/11, Luca: <i>«se il motocross vale come 8 met, e il motocross è uno sport
+     * piuttosto brutale, faglielo stimare 6»</i>). Senza un MET suo - le parole che Java conosce o la lettura del nome -
+     * era «come la corsa», 8,3: più di un motocross letto «intenso». Ora 6, il gradino «moderato» della lettura, per le
+     * calorie e per il carico: meno della corsa e meno di uno sport letto intenso.
      */
     @Test
-    @DisplayName("«Altro» senza un MET suo: calorie e carico come una corsa in soglia, 11 MET")
-    void anotherSportNotUnderstoodIsAThresholdRun() {
+    @DisplayName("«Altro» senza un MET suo: calorie e carico a 6 MET, sotto la corsa e sotto uno sport letto intenso")
+    void anotherSportNotUnderstoodIsModerate() {
         AthleteProfile me = athlete(Sex.MALE, 1990);
 
         ManualEffort.Effort unknown = effort.of(SportType.OTHER, null, 60 * 60, me, null);
-        ManualEffort.Effort threshold = effort.of(SportType.OTHER, null, 60 * 60, me, new BigDecimal("11.0"));
+        ManualEffort.Effort moderate = effort.of(SportType.OTHER, null, 60 * 60, me, new BigDecimal("6.0"));
+        ManualEffort.Effort vigorous = effort.of(SportType.OTHER, null, 60 * 60, me, SportLoad.Effort.VIGOROUS.met());
         ManualEffort.Effort jog = effort.of(SportType.RUNNING, null, 60 * 60, me, null);
 
-        assertThat(unknown.kcal()).as("le calorie di un'ora in soglia").isEqualTo(threshold.kcal())
-                .isGreaterThan(jog.kcal());
-        assertThat(unknown.trainingLoad()).as("e il carico").isEqualTo(threshold.trainingLoad())
-                .isGreaterThan(jog.trainingLoad());
+        assertThat(unknown.kcal()).as("le calorie di un'ora a 6 MET").isEqualTo(moderate.kcal())
+                .isLessThan(jog.kcal()).isLessThan(vigorous.kcal());
+        assertThat(unknown.trainingLoad()).as("e il carico").isEqualTo(moderate.trainingLoad())
+                .isLessThan(vigorous.trainingLoad());
     }
 
     @Test
