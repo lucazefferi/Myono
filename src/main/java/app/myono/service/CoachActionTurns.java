@@ -423,8 +423,12 @@ public class CoachActionTurns {
             case "plan_pause" -> new ResolvedAction(message(userId, "chat.action.planPaused"), THE_WEEK);
             case "plan_resume" -> new ResolvedAction(message(userId, "chat.action.planResumed"), THE_WEEK);
             case "plan_close" -> new ResolvedAction(message(userId, "chat.action.planClosed"), THE_WEEK);
+            // In che settimana è andato (15/11): «Adesso conta nella tua settimana» era falso per un giorno della settimana
+            // prima. Una frase per caso.
             case "manual_workout_saved" -> new ResolvedAction(
                     message(userId, "chat.action.manualWorkoutSaved"), List.of(AppSection.HISTORY));
+            case "manual_workout_saved_last_week" -> new ResolvedAction(
+                    message(userId, "chat.action.manualWorkoutSaved.lastWeek"), List.of(AppSection.HISTORY));
             case "exercise_added", "exercise_replaced", "exercise_removed" -> new ResolvedAction(
                     message(userId, "chat.action.exerciseChanged"), List.of(AppSection.GYM_PLANS));
             default -> new ResolvedAction(

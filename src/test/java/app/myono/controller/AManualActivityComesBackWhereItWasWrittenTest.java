@@ -310,6 +310,28 @@ class AManualActivityComesBackWhereItWasWrittenTest {
     }
 
     /**
+     * <b>La conferma dice la settimana giusta</b> (Luca, 15/11: <i>«Se la frase è sbagliata, che dice "adesso conta nella
+     * tua settimana", facciamo in modo che la frase sia giusta»</i>): la domenica scritta il lunedì va nella settimana
+     * prima, e la conferma lo dice. Il giro intero, sulle due pagine.
+     */
+    @Test
+    @DisplayName("salvato su un giorno della settimana scorsa, la conferma lo dice; della settimana in corso, «Adesso conta»")
+    void theConfirmationSaysWhichWeek() throws Exception {
+        when(manual.record(eq(ATHLETE), any())).thenReturn(new ManualActivityService.Recorded(null,
+                new ManualEffort.Effort(null, null, null), null, true));
+        Map<String, Object> flash = send(walk("/sessions").param("when", "YESTERDAY")).getFlashMap();
+        for (String page : new String[] {home(flash), history(flash)}) {
+            assertThat(TemplatePages.element(page, "class=\"manual-entry-body\""))
+                    .contains("Attività registrata nella settimana scorsa.").doesNotContain("Adesso conta");
+        }
+
+        saves();
+        flash = send(walk("/sessions")).getFlashMap();
+        assertThat(TemplatePages.element(home(flash), "class=\"manual-entry-body\""))
+                .contains("Attività registrata. Adesso conta nella tua settimana.");
+    }
+
+    /**
      * Il modulo dello storico dice da dove parte, e quello della home no: senza {@code back} il
      * controller torna sulla home, com'era. Tolto il campo dal frammento, D1 tornava con la suite
      * verde (critica del server, E10).

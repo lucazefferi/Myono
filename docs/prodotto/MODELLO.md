@@ -1089,7 +1089,11 @@ come le altre, applicata al «sì» con il servizio della pagina e ricontrollata
   il giorno solo oltre la settimana dopo: dentro le due settimane si sposta con `proposePlannedSessionChange`, che non annulla
   né sposta una seduta di più di tre giorni fa (`session_already_final`: è definitiva, 2026-11-04 (19));
 - `proposePlanChange` mette in pausa o riprende un piano fatto di schede, e chiude un piano qualunque;
-- `proposeManualWorkout` segna un allenamento fatto oggi, senza foto, con la durata e i km che l'atleta ha scritto nel messaggio;
+- `proposeManualWorkout` segna un allenamento senza foto, con la durata e i km che l'atleta ha scritto nel messaggio, **di oggi
+  o fino a sette giorni fa** (dal 15/11; il foglio «Registra» resta a tre): il giorno lo passa il modello come data (`isoDay`) e
+  lo controlla Java nel fuso dell'atleta; più vecchio risponde `too_far_back` con la frase fissa «Posso caricare allenamenti
+  solo fino a 7 giorni fa.», nel futuro `day_ahead` con la sua, da dire come sono. Il «sì» dice in che settimana è andato:
+  «Adesso conta nella tua settimana» o «È registrato nella settimana scorsa» (`docs/DECISIONI.md` 2026-11-15 (10));
 - `proposeCardExercise` aggiunge un esercizio con le sue serie, ne sostituisce uno per sempre o lo toglie da una scheda.
 
 **«Guarito» e «passato» li dice l'atleta**: un infortunio e un dolore si propongono solo quando il messaggio lo dice passato

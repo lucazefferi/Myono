@@ -1086,7 +1086,8 @@ informativo senza vendor lock-in.
 > piega «Modifica». Supera, della nota v4.407, «togliere una data resta a mano» (`docs/DECISIONI.md`, 2026-11-04 (8)).
 > **[v4.407] (2026-11-04)** **Il coach fa dalla chat altre cinque cose della pagina**: spostare o rinominare una data
 > segnata, rimettere in programma una seduta saltata o cambiarne km, minuti e ora, mettere in pausa, riprendere o chiudere un
-> piano, segnare un allenamento fatto oggi senza foto (con la durata e i km detti nel messaggio), aggiungere, sostituire o
+> piano, segnare un allenamento ~~fatto oggi~~ (**[v4.567]** di oggi o fino a sette giorni fa) senza foto (con la durata e i
+> km detti nel messaggio), aggiungere, sostituire o
 > togliere un esercizio di una scheda. Sempre una proposta con «Sì» / «No», scritta al sì dal servizio della pagina; togliere una
 > data resta a mano (`docs/DECISIONI.md`, 2026-11-04 (7)).
 > **[v4.406] (2026-11-04)** **Una nota con due cose dentro non si chiude per una sola**: con una nota su spalla e ginocchio,
@@ -3152,6 +3153,15 @@ informativo senza vendor lock-in.
 > sta in **«Attività recenti»**, sotto l'ultima sessione: la sezione c'è sempre, anche senza niente dentro, e salvando si torna lì,
 > dove c'è il riquadro con passo, velocità e calorie. **La X di «Nuova seduta» riporta da dove si è venuti** (la home o l'agenda),
 > non più su `/programmazione` (`docs/DECISIONI.md`, 2026-10-06 (28)).
+> **[v4.567] (2026-11-15)** **Il coach in chat registra un allenamento fino a sette giorni fa**: «ieri ho fatto 10 km in 50
+> minuti» diventa la proposta «Segnare l'allenamento di ieri: …», con il giorno a parole, e al «sì» l'allenamento va su quel
+> giorno come dal foglio (a mezzogiorno, con la seduta in programma di quel giorno chiusa). Più indietro il coach risponde
+> «Posso caricare allenamenti solo fino a 7 giorni fa.», e per un giorno che deve ancora venire che può caricare solo un
+> allenamento già fatto. Il foglio resta da oggi a tre giorni fa. **La conferma dice la settimana giusta**, in chat e sul
+> foglio: per un giorno della settimana in corso «Adesso conta nella tua settimana», per uno della settimana prima «È
+> registrato nella settimana scorsa» (in chat) e «Attività registrata nella settimana scorsa.» (sul foglio). Prima il coach
+> scriveva solo oggi, e il foglio diceva «Adesso conta nella tua settimana» anche per la domenica scritta il lunedì
+> (`docs/DECISIONI.md`, 2026-11-15 (10)).
 > **[v4.556] (2026-11-14)** **«Registra un allenamento» chiede quando**: sotto «Disciplina», «Oggi» (la scelta di partenza),
 > «Ieri» o «Altro giorno», che apre il calendario del telefono da tre giorni fa a ieri; sotto, «Fino a tre giorni indietro.».
 > Senza ora: oggi l'allenamento comincia adesso, come prima, un giorno passato a mezzogiorno dove sta l'atleta, e conta in quel

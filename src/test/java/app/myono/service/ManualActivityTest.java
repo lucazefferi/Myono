@@ -147,6 +147,48 @@ class ManualActivityTest {
     }
 
     /**
+     * <b>Il coach arriva a sette giorni, il foglio resta a tre</b> (Luca, 15/11: <i>«Il coach deve poter registrare
+     * allenamenti fino a 7 giorni passati»</i>). Due strade nello stesso servizio, con le stesse regole e un tetto
+     * ciascuna: dal foglio quattro giorni fa resta rifiutato, dal coach sette giorni fa si scrive, l'ottavo e domani no.
+     */
+    @Test
+    @DisplayName("dal coach un allenamento vale fino a sette giorni fa, mai domani; dal foglio resta fino a tre")
+    void theCoachGoesBackSevenDays() {
+        LocalDate today = LocalDate.now(ROME);
+        assertThat(service.recordFromTheCoach(athlete, runOn(ManualActivityForm.ANOTHER_DAY,
+                today.minusDays(7).toString())).isSaved()).isTrue();
+        assertThat(saved().getStartTime().atZone(ROME).toLocalDate()).isIn(today.minusDays(7), today.minusDays(6));
+
+        activities = null;
+        setUp();
+        for (String day : new String[] {today.minusDays(8).toString(), today.plusDays(1).toString()}) {
+            assertThat(service.recordFromTheCoach(athlete, runOn(ManualActivityForm.ANOTHER_DAY, day)).errorKey())
+                    .as("dal coach, «%s»", day).isEqualTo("manual.error.day");
+        }
+        assertThat(refusal(runOn(ManualActivityForm.ANOTHER_DAY, today.minusDays(4).toString())))
+                .as("il foglio non cambia: tre giorni").isEqualTo("manual.error.day");
+        verify(activities, never()).save(any());
+    }
+
+    /**
+     * <b>In che settimana è andato</b> (15/11): «Adesso conta nella tua settimana» era la conferma anche per la domenica
+     * scritta il lunedì, che conta nella settimana prima. La settimana va dal lunedì alla domenica dell'atleta, come quella
+     * della home; sette giorni fa è sempre la settimana prima, oggi mai.
+     */
+    @Test
+    @DisplayName("la registrazione dice se l'allenamento è andato nella settimana scorsa")
+    void itSaysWhichWeekItWentTo() {
+        LocalDate today = LocalDate.now(ROME);
+        assertThat(service.recordFromTheCoach(athlete, runOn(ManualActivityForm.ANOTHER_DAY,
+                today.minusDays(7).toString())).lastWeek()).isTrue();
+        assertThat(service.record(athlete, runOn(ManualActivityForm.TODAY, null)).lastWeek()).isFalse();
+        assertThat(ManualActivityService.inLastWeek(LocalDate.of(2026, 11, 15), LocalDate.of(2026, 11, 16)))
+                .as("la domenica, scritta il lunedì").isTrue();
+        assertThat(ManualActivityService.inLastWeek(LocalDate.of(2026, 11, 16), LocalDate.of(2026, 11, 22)))
+                .as("il lunedì, scritto la domenica").isFalse();
+    }
+
+    /**
      * <b>La seduta in programma chiusa si dice dopo, con il suo nome</b>: a chiuderla e' PlannedSessionService, sul giorno
      * dell'allenamento; qui si legge quale ha chiuso, e la conferma lo dice. Una seduta chiusa da quell'allenamento ma su
      * un altro giorno non e' quella del foglio.
