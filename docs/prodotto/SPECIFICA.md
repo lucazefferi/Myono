@@ -4353,6 +4353,14 @@ come header tramite listener `htmx:configRequest`.
 > sono consumate dal browser con il cookie di sessione, quindi disabilitare CSRF
 > aprirebbe esattamente la falla che la protezione esiste per chiudere.
 
+> **[v4.561] (2026-11-15)** **Un rifiuto per troppe richieste o server occupato si vede.** Una richiesta htmx che prende un
+> 429 o un 503 non scambia niente, e fino al 15/11 non diceva niente. Ora (`app.js`, «I rifiuti che si vedono»): nel tracker
+> e in ogni modulo che si salva da solo il valore resta nella casella, segnata, con «Non salvato: troppe richieste insieme.
+> Riprovo da solo fra N secondi» - la richiesta riparte da sola dopo l'attesa che il server dice (`Retry-After`), tre volte,
+> poi «Riprova»; il riquadro del coach dice «Myono è occupato in questo momento» con «Riprova»; un modulo mandato tiene il
+> testo e dice di riprovare fra qualche secondo. Le frasi sono nella testata del layout (`meta name="myono-busy-*"`). La
+> chat ha il suo modo, e resta com'è (`docs/DECISIONI.md`, 2026-11-15 (2)).
+
 ## 7.5 Security headers e trasporto
 
 ```

@@ -76,6 +76,14 @@
       markup di stili in linea non ce ne sono, quindi non c'era niente da riportare.
     */-->
     <meta name="htmx-config" content='{"includeIndicatorStyles":false,"allowEval":false,"historyCacheSize":0,"refreshOnHistoryMiss":true,"attributesToSettle":["class","width","height"]}'>
+    <!--/* Le frasi dei rifiuti che si vedono (15/11, DA-FARE §96): una richiesta htmx che prende un 429 o un 503 non
+         scambia niente, e senza una frase il salvataggio si perdeva in silenzio. Le legge app.js («I rifiuti che si
+         vedono»), nella lingua della pagina; testo semplice, quindi th:content e niente HTML. */-->
+    <meta name="myono-busy-save" th:content="#{busy.save}">
+    <meta name="myono-busy-save-stop" th:content="#{busy.save.stop}">
+    <meta name="myono-busy-coach" th:content="#{busy.coach}">
+    <meta name="myono-busy-form" th:content="#{busy.form}">
+    <meta name="myono-busy-retry" th:content="#{busy.retry}">
     <title th:replace="${title}">Myono</title>
     <!--/* La favicon di myono nella tavolozza dell'atleta (09/11, tools/build-icons.py). Nomi nuovi sotto /img: un'immagine resta in cache un anno, e con
          il nome di prima la scheda del browser terrebbe la favicon vecchia. /favicon.ico resta per chi la chiede da sé. */-->

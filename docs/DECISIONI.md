@@ -1054,6 +1054,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-11-14 (9) — Il database NVD dai file statici per anno, come in Fedelix: la prima copia in pochi minuti, e la chiave non serve più
 - 2026-11-14 (10) — Le reti di sicurezza senza Cloudflare: chi non è entrato non occupa memoria, uno solo non satura il server né riempie il disco, la bolletta del modello si prenota e si annuncia
 - 2026-11-15 (1) — Il resto del lotto B, i primi due passi: nessuna foto si legge con il disco quasi pieno, e le richieste di ogni atleta si contano senza rifiutare
+- 2026-11-15 (2) — I rifiuti che si vedono: un 429 o un 503 a una richiesta htmx dice cosa è successo, e il tracker riprova da solo
 - 2026-11-13 (27) — Strava se ne va del tutto: gli allenamenti importati si cancellano, e il nome resta solo nella storia
 
 ### Dalla specifica (agosto): le deviazioni e le decisioni di allora
@@ -49297,3 +49298,38 @@ già per «occupato». I pasti e gli allenamenti scritti a mano non hanno un tet
 scritture. Le prove sono state viste rosse togliendo ogni regola (il controllo del disco; il conto delle scritture; l'uscita
 di una richiesta, che lasciava richieste in volo per sempre). La prima versione del conto aveva un trabocco
 (`now - Long.MIN_VALUE`), che la prova delle richieste in volo ha trovato: la riga non usciva mai.
+
+## 2026-11-15 (2) — I rifiuti che si vedono: un 429 o un 503 a una richiesta htmx dice cosa è successo, e il tracker riprova da solo
+
+Il terzo passo di `DA-FARE.md` §96, dal mock approvato da Luca il 15/11 (Bento e Galassia), con le sue risposte: il tracker
+*«Riprova da solo»*, *«Tre, poi Riprova»*, le frasi *«Vanno bene»*, e in questo giro tracker, riquadri del coach e moduli.
+
+**Cosa era sbagliato.** htmx non scambia niente su una risposta di errore, e `app.js` guardava solo il 422. Un 429 (troppe
+richieste) o un 503 (server occupato) a una richiesta htmx non si vedeva: una serie salvata uscendo dal campo si perdeva in
+silenzio sotto un valore che sembrava salvato, il riquadro del coach restava su «Myono sta guardando…» per sempre, e un
+modulo mandato restava con il salva su «Salvataggio…». Oggi quei rifiuti sono rari (il cancello dei caricamenti, il calcolo
+della password); con il conto delle richieste acceso (§96) non lo saranno più, ed è per questo che vengono prima.
+
+**Cosa fa adesso** (`app.js`, «I rifiuti che si vedono», un modulo solo):
+- **Il tracker e ogni modulo che si salva da solo** (`form[data-autosave]`): il valore resta nella casella, segnata, e sotto
+  le serie «Non salvato: troppe richieste insieme. Riprovo da solo fra N secondi.». La stessa richiesta riparte da sola dallo
+  stesso elemento dopo l'attesa che il server dice (`Retry-After`, almeno 2 secondi - «fra 1 secondi» non è italiano - e al più
+  30), con i valori di prima, compreso l'id della serie di una spunta; al più tre volte, poi la frase resta con «Riprova». Un
+  salvataggio riuscito toglie la frase e il segno.
+- **Il riquadro del coach** (`.box-comment`, la richiesta che parte da sola): «Myono è occupato in questo momento.» e
+  «Riprova», come quando il fornitore non risponde.
+- **Un modulo mandato**: il testo resta, il salva torna a riposo, la frase va nel posto dei rifiuti del modulo o prima del
+  suo bottone, e si porta in vista.
+
+Le frasi le scrive il server nella testata del layout (`meta name="myono-busy-*"`), nelle due lingue: lo script non ha testi
+suoi. Provato nel browser con htmx e `app.js` veri, il markup vero del tracker e un server finto che risponde 429: diciassette
+controlli, rossi senza il modulo e verdi con (tre ripartenze e poi il bottone, la spunta che riparte con il suo id, il valore
+scritto nella richiesta ripartita, la frase che se ne va al salvataggio riuscito); e guardato nei due stili.
+`TheBusyRefusalsAreSaidTest` tiene i fatti del sorgente: le righe della testata, le chiavi nelle due lingue, il segnaposto dei
+secondi.
+
+**Deliberatamente non fatto.** La chat (non scelta in questo giro: rimette già la domanda nella casella, senza dire perché).
+Le richieste htmx che non partono da un modulo o da un riquadro del coach (un collegamento con `hx-get`, la carta del
+mattino, le proposte che si caricano da sole): non dicono ancora niente su un 429. La corsa e il telefono, che non passano da
+htmx. Il rifiuto vero del conto delle richieste: si accende dopo una settimana di misura, con i numeri letti dal registro
+(Luca, 15/11).

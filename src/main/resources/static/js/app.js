@@ -11424,3 +11424,206 @@ document.addEventListener('toggle', function (event) {
     },
   };
 })();
+
+/* ---------------------------------------------------------------------------
+ * I rifiuti che si vedono (15/11, DA-FARE §96, mock approvato da Luca).
+ *
+ * Una richiesta htmx che prende un 429 (troppe richieste) o un 503 (server occupato) non scambia niente: il salvataggio
+ * di una serie si perdeva in silenzio, il riquadro del coach restava su «Myono sta guardando…» per sempre, e un modulo
+ * mandato non diceva perché non era successo niente. Tre casi, nell'ordine in cui si cercano:
+ *
+ *  - IL TRACKER, e ogni modulo che si salva da solo (form[data-autosave]): il valore resta nella casella, segnata, e
+ *    sotto le serie la frase con i secondi; la richiesta riparte da sola dopo l'attesa che il server dice (Retry-After),
+ *    al più TENTATIVI volte (Luca, 15/11: «Tre, poi Riprova»). Al terzo fallito la frase resta con «Riprova». Un
+ *    salvataggio riuscito toglie la frase e il segno.
+ *  - IL RIQUADRO DEL COACH (.box-comment, la richiesta che parte da sola all'apertura): «Myono è occupato» e «Riprova»,
+ *    lo schema che il server usa già quando il fornitore non risponde.
+ *  - UN MODULO MANDATO: il testo resta dov'è, il salva torna a riposo, e la frase va nel posto dei rifiuti del modulo
+ *    (data-photo-lost-here, o l'elemento che finisce in «-error»), o prima del suo bottone. La chat no: ha il suo modo di
+ *    rimettere la domanda nella casella.
+ *
+ * Le frasi le scrive il server nella testata (meta myono-busy-*), nella lingua della pagina. Un rifiuto che il server
+ * disegna da sé (422, o un 200 con la frase) non passa di qui.
+ * ------------------------------------------------------------------------ */
+(function () {
+  "use strict";
+
+  var OCCUPATO = [429, 503];
+  /** Quante volte un salvataggio del tracker riparte da solo, prima di «Riprova». */
+  var TENTATIVI = 3;
+  /**
+   * I secondi dell'attesa quando il server non li dice, il minimo e il massimo che si accettano. Il minimo è due perché
+   * la frase dice «fra %S% secondi», e «fra 1 secondi» non è italiano: un secondo in più non cambia niente.
+   */
+  var ATTESA_DI_SEMPRE = 5;
+  var ATTESA_MIN = 2;
+  var ATTESA_MAX = 30;
+
+  var tentativi = new WeakMap();
+
+  function frase(nome) {
+    var meta = document.querySelector('meta[name="myono-busy-' + nome + '"]');
+    return meta ? meta.getAttribute('content') : '';
+  }
+
+  function attesa(xhr) {
+    var detta = Number(xhr && xhr.getResponseHeader ? xhr.getResponseHeader('Retry-After') : NaN);
+    if (!(detta > 0)) return ATTESA_DI_SEMPRE;
+    return Math.max(ATTESA_MIN, Math.min(Math.ceil(detta), ATTESA_MAX));
+  }
+
+  /** I valori della richiesta rifiutata, compreso il bottone premuto (la spunta di una serie porta il suo id). */
+  function valori(config) {
+    var dati = config && config.formData;
+    var fuori = {};
+    if (!dati || typeof dati.forEach !== 'function') return fuori;
+    dati.forEach(function (valore, nome) {
+      if (typeof valore !== 'string') return;
+      if (Object.prototype.hasOwnProperty.call(fuori, nome)) {
+        fuori[nome] = [].concat(fuori[nome], valore);
+      } else {
+        fuori[nome] = valore;
+      }
+    });
+    return fuori;
+  }
+
+  /** La stessa richiesta, dallo stesso elemento: htmx ne rilegge bersaglio, scambio e campi. */
+  function rimanda(elt, config) {
+    if (!window.htmx || !elt || !elt.isConnected || !config || !config.path) return;
+    window.htmx.ajax(String(config.verb || 'post').toUpperCase(), config.path,
+        { source: elt, values: valori(config) });
+  }
+
+  function bottoneRiprova(quando) {
+    var bottone = document.createElement('button');
+    bottone.type = 'button';
+    bottone.className = 'btn btn-secondary btn-small';
+    bottone.textContent = frase('retry');
+    bottone.addEventListener('click', quando);
+    return bottone;
+  }
+
+  /** Il posto della frase, uno per modulo o riquadro: una frase sola, aggiornata, mai due. */
+  function posto(contenitore, prima) {
+    var trovato = contenitore.querySelector('[data-busy-live]');
+    if (trovato) return trovato;
+    trovato = document.createElement('div');
+    trovato.setAttribute('data-busy-live', '');
+    if (prima && prima.parentNode) {
+      prima.parentNode.insertBefore(trovato, prima);
+    } else {
+      contenitore.appendChild(trovato);
+    }
+    return trovato;
+  }
+
+  function scrivi(dove, testo, riprova) {
+    var avviso = document.createElement('p');
+    avviso.className = 'alert alert-error';
+    avviso.setAttribute('role', 'alert');
+    avviso.textContent = testo;
+    dove.replaceChildren(avviso);
+    if (riprova) dove.appendChild(bottoneRiprova(riprova));
+    return avviso;
+  }
+
+  function nelTracker(detail) {
+    var elt = detail.elt;
+    var form = elt.closest ? elt.closest('form[data-autosave]') : null;
+    if (!form) return false;
+    var config = detail.requestConfig;
+    var fatti = (tentativi.get(form) || 0) + 1;
+    tentativi.set(form, fatti);
+    if (elt.matches && elt.matches('[data-autosave-field]')) {
+      elt.setAttribute('aria-invalid', 'true');
+      elt.setAttribute('data-busy-field', '');
+    }
+    var griglia = form.querySelector('.session-grid');
+    var dove = posto(form, griglia ? griglia.nextSibling : null);
+    if (fatti <= TENTATIVI) {
+      var secondi = attesa(detail.xhr);
+      scrivi(dove, frase('save').replace('%S%', String(secondi)), null);
+      setTimeout(function () { rimanda(elt, config); }, secondi * 1000);
+    } else {
+      scrivi(dove, frase('save-stop'), function () {
+        tentativi.set(form, 0);
+        rimanda(elt, config);
+      });
+    }
+    return true;
+  }
+
+  function nelRiquadro(detail) {
+    var box = detail.elt;
+    if (!box.matches || !box.matches('.box-comment')) return false;
+    var config = detail.requestConfig;
+    box.classList.remove('is-empty');
+    box.querySelectorAll('.box-comment-wait').forEach(function (attesaScritta) { attesaScritta.remove(); });
+    var dove = posto(box, box.firstElementChild);
+    scrivi(dove, frase('coach'), function () {
+      dove.remove();
+      rimanda(box, config);
+    });
+    return true;
+  }
+
+  function aRiposo(form) {
+    var salvi = Array.prototype.slice.call(form.querySelectorAll('[data-sheet-save].is-saving'));
+    if (form.id) {
+      salvi = salvi.concat(Array.prototype.slice.call(
+          document.querySelectorAll('[data-sheet-save][form="' + form.id + '"].is-saving')));
+    }
+    salvi.forEach(function (salva) {
+      salva.classList.remove('is-saving');
+      salva.removeAttribute('aria-busy');
+      var parola = salva.querySelector('[data-sheet-save-label]');
+      var diPrima = salva.dataset.restingLabel || salva.dataset.idleLabel;
+      if (parola && diPrima) parola.textContent = diPrima;
+    });
+  }
+
+  function nelModulo(detail) {
+    var elt = detail.elt;
+    var form = elt instanceof HTMLFormElement ? elt : (elt.closest ? elt.closest('form') : null);
+    if (!form || form.matches('.chat-form, .chat-pending-send')) return false;
+    aRiposo(form);
+    var suo = form.querySelector('[data-photo-lost-here]') || form.querySelector('[id$="-error"]');
+    var dove;
+    if (suo) {
+      suo.replaceChildren();
+      dove = posto(suo, null);
+    } else {
+      dove = posto(form, form.querySelector('button[type="submit"], button:not([type])'));
+    }
+    var avviso = scrivi(dove, frase('form'), null);
+    var misura = avviso.getBoundingClientRect();
+    if (misura.top < 0 || misura.bottom > window.innerHeight) {
+      avviso.scrollIntoView({ block: 'center', behavior: 'instant' });
+    }
+    return true;
+  }
+
+  document.body.addEventListener('htmx:responseError', function (event) {
+    var detail = event.detail || {};
+    if (!detail.elt || !detail.xhr || OCCUPATO.indexOf(detail.xhr.status) < 0) return;
+    if (nelTracker(detail)) return;
+    if (nelRiquadro(detail)) return;
+    nelModulo(detail);
+  });
+
+  // Un salvataggio riuscito del modulo che si salva da solo toglie la frase e il segno, e il conto riparte.
+  document.body.addEventListener('htmx:afterRequest', function (event) {
+    var detail = event.detail || {};
+    if (!detail.successful || !detail.elt || !detail.elt.closest) return;
+    var form = detail.elt.closest('form[data-autosave]');
+    if (!form) return;
+    tentativi.delete(form);
+    var scritta = form.querySelector('[data-busy-live]');
+    if (scritta) scritta.remove();
+    form.querySelectorAll('[data-busy-field]').forEach(function (campo) {
+      campo.removeAttribute('aria-invalid');
+      campo.removeAttribute('data-busy-field');
+    });
+  });
+})();

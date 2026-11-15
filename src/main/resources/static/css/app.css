@@ -1319,6 +1319,8 @@ input[type="file"] {
   border: 1px solid rgba(255, 92, 92, .4);
   color: var(--danger-ink);
 }
+/* Il «Riprova» sotto la frase di un rifiuto che si vede (15/11, app.js «I rifiuti che si vedono»). */
+[data-busy-live] > .btn { margin-top: 8px; }
 .alert-success {
   background: var(--accent-soft);
   border: 1px solid var(--accent-line);

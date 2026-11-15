@@ -391,6 +391,12 @@ e su iPhone il tocco fuori dalla Home *«annulla totalmente la cattura e la tras
 arriva senza ricaricare da ogni pagina con il guscio (`myonoVersoLaChat`), così la sessione aperta dal tocco resta viva
 (`EveryWayOutLetsGoOfTheMicTest`, DECISIONI 2026-11-02 (30), (33) e (37)).
 
+**Un 429 o un 503 a una richiesta htmx lo dice un modulo solo di `app.js`** («I rifiuti che si vedono», 15/11): il tracker
+e ogni `form[data-autosave]` riprovano da soli tre volte e poi «Riprova», il riquadro del coach (`.box-comment`) dice
+«occupato», un modulo mandato tiene il testo e mette la frase nel suo posto dei rifiuti. Un modulo nuovo è coperto da sé;
+un gestore suo di `htmx:responseError` per quei due stati sarebbe una seconda frase sopra la prima. Le frasi stanno nella
+testata (`meta name="myono-busy-*"`), mai scritte nello script (`TheBusyRefusalsAreSaidTest`).
+
 **Quello che si apre si fa vedere fino in fondo, e lo fa un modulo solo di `app.js`** (19/10, DECISIONI 2026-10-19 (2)): un
 `<details>` aperto o un elemento che perde `hidden` dopo un tocco, solo se il fondo esce da sotto, nella pagina o nel corpo di
 un foglio. Chi scopre qualcosa con `hidden` è coperto; **con una classe no**, e non va inseguito con uno `scrollIntoView` suo.
