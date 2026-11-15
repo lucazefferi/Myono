@@ -24,8 +24,17 @@ import app.myono.service.SessionLoads.Region;
  * @param core   il core
  * @param hard   se una seduta di questo sport è dura per il giorno dopo, qualunque tipo abbia in calendario
  * @param effort l'intensità generale, mai null
+ * @param byDistance se lo sport si misura in distanza, con il GPS (15/11, Luca: <i>«metti gps anche per motocross così uno
+ *                   sa quanti km ha fatto [...] coach deve capire che sport è e applicare gps se ha senso»</i>): motocross,
+ *                   enduro, ciclismo sì; padel, yoga, boxe no. Non entra in nessun conto del carico
  */
-public record SportLoad(Intensity lower, Intensity upper, Intensity core, boolean hard, Effort effort) {
+public record SportLoad(Intensity lower, Intensity upper, Intensity core, boolean hard, Effort effort,
+        boolean byDistance) {
+
+    /** Senza la distanza: la forma di prima del 15/11, per uno sport che non si misura col GPS. */
+    public SportLoad(Intensity lower, Intensity upper, Intensity core, boolean hard, Effort effort) {
+        this(lower, upper, core, hard, effort, false);
+    }
 
     /**
      * L'intensità generale di uno sport, con il MET per calorie e carico e il peso di un'ora sulla «Condizione».

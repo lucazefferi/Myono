@@ -49904,3 +49904,18 @@ Provato, dopo la revisione: in `ANamedSportIsReadOnceTest` il tetto dei tre al g
 l'errore del fornitore che non scrive, il titolo importato che non pubblica l'evento, la chiave unica di «Motocross 🏍», un
 evento e una lettura per nome, il prompt senza una risposta pronta, il MET unico, il conflitto nei due versi e l'impronta
 che cambia all'arrivo della lettura - tredici prove su diciotto viste rosse togliendo le correzioni una per una.
+
+**La lettura dice anche se lo sport si misura in distanza** (15/11). Luca: *«metti gps anche per motocross così uno sa quanti
+km ha fatto (tieni presente che sono giri ad anello) (anche per enduro, ciclismo ecc coach deve capire che sport è e applicare
+gps se ha senso)»*. «Altro sport» dal vivo è a tempo dall'08/11, per ogni nome (`LiveWorkoutService.TIME_ONLY`): giusto per il
+padel, sbagliato per il motocross. Chi sa quale dei due è un nome è la lettura che c'è già, quindi **nessuna chiamata in
+più**: la stessa risposta porta un campo, `measuredByDistance`, vero quando chi pratica lo sport conta quanta strada ha fatto
+- motocross ed enduro (i giri di un anello sommano chilometri lo stesso), ciclismo, sci di fondo, kayak -, falso per padel,
+arrampicata in palestra, yoga, boxe. Il server lo valida come gli altri campi: se manca o non è un sì o un no la risposta non
+si tiene. Sta in `named_sport_loads.by_distance` (V233, falso per un nome non letto: lo dice un `CHECK`), in
+`SportLoad.byDistance`, e lo chiede `NamedSports.measuredByDistance(atleta, nome)`, falso finché il nome non è letto.
+*Non fatto qui, di proposito*: la pagina dal vivo non cambia in questo commit - accendere il GPS a un «Altro» è un lavoro suo,
+con la pagina da guardare, e si appoggia a questo. Non entra nel carico, nelle calorie né nell'impronta dei riquadri: non
+riscrive nessun commento. E i nomi letti prima di questo campo non ci sono: V233 non è ancora in produzione.
+Provato: `ANamedSportIsReadOnceTest.theReadingSaysWhetherItIsMeasuredByDistance`, vista rossa in tre modi (la distanza
+non portata a chi chiede, il campo non validato, il campo tolto dal prompt); `NamedSportLoadRepositoryIT` sul PostgreSQL vero.

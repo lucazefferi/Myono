@@ -212,6 +212,17 @@ public class NamedSports {
         return known != null ? Optional.of(known) : Optional.ofNullable(read).map(load -> load.effort().met());
     }
 
+    /**
+     * Se uno sport «Altro» si misura in distanza, con il GPS, per il nome che l'atleta gli ha dato (15/11, Luca: <i>«metti
+     * gps anche per motocross così uno sa quanti km ha fatto»</i>). Lo dice la lettura del nome; falso finché il nome non è
+     * stato letto o quando non dice uno sport - e allora «Altro sport» resta a tempo, com'è dall'08/11
+     * ({@code LiveWorkoutService.TIME_ONLY}). Chi lo chiede per un nome mai letto ne fa partire la lettura.
+     */
+    @Transactional(readOnly = true)
+    public boolean measuredByDistance(UUID userId, String name) {
+        return of(userId, name).map(SportLoad::byDistance).orElse(false);
+    }
+
     /** Un nome appena scritto in una seduta: se nessuno l'ha letto, si chiede di leggerlo. Non aspetta la lettura. */
     @Transactional(readOnly = true)
     public void readSoon(UUID userId, String name) {
@@ -228,7 +239,7 @@ public class NamedSports {
         }
         try {
             return Optional.of(new SportLoad(intensity(row.lower()), intensity(row.upper()), intensity(row.core()),
-                    row.hard(), SportLoad.Effort.valueOf(row.effort())));
+                    row.hard(), SportLoad.Effort.valueOf(row.effort()), row.byDistance()));
         } catch (IllegalArgumentException unknownValue) {
             return Optional.empty();
         }
