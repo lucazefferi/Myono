@@ -107,26 +107,38 @@ test('a copy of another athlete, an old one or a broken one is forgotten, not re
   assert.equal(run.readDraft(JSON.stringify({ v: 1, owner: 'mine', sport: 'SWIMMING' }), 'mine', now).forget, true);
 });
 
-test('a run left "running" and not seen for minutes resumes paused at the last moment it was seen', () => {
-  const draft = { v: 1, owner: 'o', key: 'k', sport: 'RUNNING', phase: 'running', startedAt: 0, movingMs: 0,
-    segmentStart: 0, pauses: 0, meters: 3000, lastSeen: 1800000 };
-  const later = run.resume(draft, 1800000 + 2 * 3600000);
-  assert.equal(later.phase, 'paused');
-  assert.equal(later.movingMs, 1800000, 'thirty minutes, not two and a half hours');
-  assert.equal(later.resumedAt, 1800000);
-  assert.equal(later.pauses, 1);
-  const reloaded = run.resume(draft, 1800000 + 5000);
-  assert.equal(reloaded.phase, 'running', 'a page reloaded a few seconds later carries on');
+/*
+ * Una registrazione in corso resta in corso (Luca, 15/11: «Il tempo non si deve fermare dopo un minuto, utente deve poter
+ * lasciare allenamento in corso anche cambiando app o schermata»). Fino ad allora una corsa «in corso» che il telefono non
+ * toccava da piu' di un minuto ripartiva in pausa dall'ultima volta vista; questa prova diceva quello, e ora dice il
+ * contrario: dopo ore senza la sua pagina e' ancora in corso, e il tempo e' cresciuto.
+ */
+test('a run left "running" is still running hours later, and its time has grown', () => {
+  const draft = { v: 1, owner: 'o', key: 'k', sport: 'RUNNING', phase: 'running', startedAt: 1, movingMs: 1000,
+    segmentStart: 1000, pauses: 0, meters: 3000, lastSeen: 1800000 };
+  const now = 1800000 + 2 * 3600000;
+  const later = run.unsavedRun(JSON.stringify(draft), 'o', now).draft;
+  assert.equal(run.unsavedRun(JSON.stringify(draft), 'o', now).state, 'running');
+  assert.equal(later.phase, 'running');
+  assert.equal(run.movingMs(later, now), now, 'two and a half hours: every minute since START');
+  assert.equal(later.pauses, 0, 'and no pause the athlete did not press');
+  assert.equal(later.segmentStart, 1000);
+  assert.equal(run.resume, undefined, 'nothing rewrites the copy on the way back any more');
+  const paused = run.unsavedRun(JSON.stringify({ ...draft, phase: 'paused', movingMs: 600000,
+    segmentStart: null, pausedAt: 600000 }), 'o', now).draft;
+  assert.equal(paused.phase, 'paused', 'a pause the athlete pressed stays a pause');
+  assert.equal(run.movingMs(paused, now), 600000);
 });
 
-test('STOP ends the run at the moment of the pause, also for a run resumed the next day', () => {
-  const draft = { v: 1, owner: 'o', key: 'k', sport: 'RUNNING', phase: 'running', startedAt: 0, movingMs: 0,
-    segmentStart: 0, pauses: 0, meters: 3000, lastSeen: 1800000 };
-  const nextDay = run.resume(draft, 1800000 + 20 * 3600000);
+test('STOP ends the run at the moment of the pause, also for a run reopened the next day', () => {
+  const paused = { v: 1, owner: 'o', key: 'k', sport: 'RUNNING', phase: 'paused', startedAt: 0, movingMs: 1800000,
+    segmentStart: null, pausedAt: 1800000, pauses: 1, meters: 3000, lastSeen: 1800000 };
+  const nextDay = run.unsavedRun(JSON.stringify({ ...paused, startedAt: 1 }), 'o', 1800000 + 20 * 3600000).draft;
   assert.equal(nextDay.pausedAt, 1800000);
-  assert.equal(run.endOf(nextDay, 1800000 + 20 * 3600000), 1800000, 'thirty minutes, not twenty hours and a half');
+  assert.equal(run.endOf(nextDay, 1800000 + 20 * 3600000), 1800000, 'the pause, not twenty hours later');
   assert.equal(run.endOf({ phase: 'paused', pausedAt: 600000 }, 660000), 600000);
   assert.equal(run.endOf({ phase: 'paused', pausedAt: null }, 660000), 660000);
+  assert.equal(run.endOf({ phase: 'running' }, 5000), 5000);
   assert.equal(run.DRAFT_KEYS.includes('pausedAt'), true, 'the pause survives a reload');
 });
 
@@ -195,8 +207,10 @@ test('the unsaved run says the state it will have when reopened, and its time no
   const running = JSON.stringify({ ...base, phase: 'running', segmentStart: now - 120000, lastSeen: now - 3000 });
   assert.equal(run.unsavedRun(running, 'mine', now).state, 'running');
   assert.equal(run.unsavedRun(running, 'mine', now).movingMs, 720000, 'the open stretch counts');
-  const left = JSON.stringify({ ...base, phase: 'running', segmentStart: now - 900000, lastSeen: now - 600000 });
-  assert.equal(run.unsavedRun(left, 'mine', now).state, 'paused', 'left running and not seen: it reopens paused');
+  // Lasciata in corso e non vista da un'ora (15/11): e' ancora in corso, e il tempo e' cresciuto. Era «in pausa».
+  const left = JSON.stringify({ ...base, phase: 'running', segmentStart: now - 3600000, lastSeen: now - 3590000 });
+  assert.equal(run.unsavedRun(left, 'mine', now).state, 'running', 'left running and not seen for an hour: running');
+  assert.equal(run.unsavedRun(left, 'mine', now).movingMs, 600000 + 3600000, 'and the hour is in its time');
   assert.equal(run.unsavedRun(JSON.stringify({ ...base, phase: 'paused', lastSeen: now - 5000 }), 'mine', now).state,
     'paused');
   assert.equal(run.unsavedRun(JSON.stringify({ ...base, phase: 'done', lastSeen: now - 5000 }), 'mine', now).state,
@@ -310,8 +324,8 @@ test('the copy keeps the name the athlete wrote and the planned session', () => 
   assert.equal(read.forget, false);
   assert.equal(read.draft.ownName, 'Motocross');
   assert.equal(read.draft.session, MOTOCROSS);
-  assert.equal(run.resume(read.draft, now).ownName, 'Motocross', 'and the run resumed from it still has them');
-  assert.equal(run.resume(read.draft, now).session, MOTOCROSS);
+  assert.equal(run.draftOf(read.draft).ownName, 'Motocross', 'and the copy written again still has them');
+  assert.equal(run.draftOf(read.draft).session, MOTOCROSS);
   const plain = run.readDraft(JSON.stringify(motocross(now, { ownName: undefined, session: undefined })), 'mine', now);
   assert.equal(plain.forget, false, 'a run without a planned session has neither, and is a good copy');
   assert.equal('ownName' in plain.draft, false);
@@ -369,37 +383,30 @@ test('the home card has the clock of the gym card, and it runs only while the re
   const running = card({ phase: 'running', segmentStart: now - 2000, lastSeen: now - 1000 });
   assert.equal(running.clock, '0:54:48');
   assert.equal(running.started, now - 3288000, 'running: the instant the counter counts from');
-  assert.equal(running.recheckIn, run.STALE_RUN_MS - 1000 + 500,
-    'and how long until it will have stopped, if nobody touches it');
-  assert.equal(paused.recheckIn, null);
+  assert.equal('recheckIn' in running, false, 'nothing to look at again: a running recording does not stop by itself');
   assert.equal(card({ movingMs: 3725000 }).clock, '1:02:05');
-  assert.equal(card({ phase: 'running', segmentStart: now - 900000, lastSeen: now - 600000 }).started, null,
-    'left running and not seen for minutes: it reopens paused, so it does not count here either');
+  const left = card({ movingMs: 0, phase: 'running', segmentStart: now - 3600000, lastSeen: now - 3590000 });
+  assert.equal(left.clock, '1:00:00', 'left running an hour ago with another app in front: the hour is there');
+  assert.equal(left.started, now - 3600000, 'and it is still counting');
 });
 
 /*
  * Una copia con l'ultima volta vista nel futuro (l'orologio del telefono corretto all'indietro, o una copia scritta a
- * mano) non e' una registrazione in corso (revisione indipendente, 15/11): «adesso meno l'ultima volta» era negativo,
- * quindi sempre sotto il minuto, la carta restava «in corso» per sempre, e con un futuro oltre i 25 giorni il ritardo
- * del ricontrollo superava quello che un timer del browser tiene (2^31-1 ms): il browser lo trattava come zero e la Home
- * si ridisegnava senza fine. In corso solo da zero a un minuto fa, e il ricontrollo mai oltre quel minuto.
+ * mano). Finche' c'era la pausa dopo un minuto la Home si dava un appuntamento per riscrivere la carta, e con un futuro
+ * oltre i 25 giorni quel ritardo superava quello che un timer del browser tiene: scattava subito, senza fine (revisione
+ * indipendente, 15/11). Dal 15/11 la pausa da sola non c'e' e l'appuntamento nemmeno: la carta non ne chiede uno, e il
+ * tempo di una copia partita «nel futuro» e' zero, non negativo.
  */
-test('a copy last seen in the future is not running, and the home never waits longer than a minute to look again', () => {
+test('a copy seen or started in the future asks for no timer, and its time is never negative', () => {
   const now = new Date(2026, 10, 15, 18, 0, 0).getTime();
   for (const ahead of [5000, 3600000, 40 * 24 * 3600000]) {
-    const found = run.unsavedRun(JSON.stringify(motocross(now, { phase: 'running', segmentStart: now - 2000,
-      lastSeen: now + ahead })), 'mine', now);
-    assert.equal(found.state, 'paused', 'seen ' + ahead + ' ms from now');
+    const found = run.unsavedRun(JSON.stringify(motocross(now, { phase: 'running', movingMs: 0,
+      segmentStart: now + ahead, lastSeen: now + ahead })), 'mine', now);
     const card = run.homeCard(found, TEXTS, now, 'it');
-    assert.equal(card.started, null);
-    assert.equal(card.recheckIn, null);
+    assert.equal(card.clock, '0:00:00', 'started ' + ahead + ' ms from now');
+    assert.equal('recheckIn' in card, false);
   }
-  const forced = run.homeCard({ draft: motocross(now, { phase: 'running', lastSeen: now + 40 * 24 * 3600000 }),
-    state: 'running', movingMs: 1000 }, TEXTS, now, 'it');
-  assert.equal(forced.recheckIn, run.STALE_RUN_MS + 500, 'whatever the copy says, the wait has a ceiling');
-  const late = run.homeCard({ draft: motocross(now, { phase: 'running', lastSeen: now - 10 * run.STALE_RUN_MS }),
-    state: 'running', movingMs: 1000 }, TEXTS, now, 'it');
-  assert.equal(late.recheckIn, 500, 'and a floor');
+  assert.equal(run.STALE_RUN_MS, 60000, 'the minute is still the rule of the live intervals (intervals.js)');
 });
 
 /*

@@ -105,8 +105,14 @@ della casa; le decisioni sono in `docs/DECISIONI.md` 2026-10-10 (11). I lotti do
   una costante e dell'id, tagliato a 128 bit, scritta dal server sulla pagina). Si aggiorna ogni cinque secondi; si
   cancella a «Salva», a «Elimina», all'uscita dall'account (Clear-Site-Data), e quando ha più di 48 ore la prima volta che
   si riapre la corsa o la scelta (solo quelle due pagine la cancellano; la home, dal lotto 1b, la legge e non la tocca). Una copia di un altro atleta si
-  cancella. Una corsa «in corso» non toccata da più di un minuto riparte in pausa all'ultima volta che il telefono l'ha
-  vista, e STOP la chiude lì (`pausedAt`). **Una scheda sola ha la corsa**: la scheda con una corsa riscrive la copia
+  cancella. **Una corsa «in corso» resta in corso** per quanto la pagina resti chiusa o dietro a un'altra app, e il tempo
+  continua (Luca, 15/11: «Il tempo non si deve fermare dopo un minuto, utente deve poter lasciare allenamento in corso
+  anche cambiando app o schermata»; fino ad allora, non toccata da più di un minuto, ripartiva in pausa all'ultima volta
+  che il telefono l'aveva vista). La ferma solo PAUSA o STOP, e STOP dalla pausa la chiude all'istante della pausa
+  (`pausedAt`). I tetti sono quelli di sempre: le 48 ore della copia, e le dodici ore in movimento oltre le quali il server
+  non salva - una registrazione dimenticata in corso oltre quelle resta solo da eliminare. Il GPS: nell'app il telefono
+  segue i punti anche a pagina chiusa (lotto 5); nel browser si ferma con la pagina dietro, e i km ripartono dal punto in
+  cui la pagina torna. **Una scheda sola ha la corsa**: la scheda con una corsa riscrive la copia
   ogni cinque secondi, anche in pausa e sul riepilogo, e una seconda scheda aperta mentre la prima scrive resta ferma, lo
   dice, e riparte da sola quando la prima smette; uscendo, la pagina scrive la copia senza la sua scheda, così la stessa
   pagina ricaricata la riprende; una scheda che trova la copia riscritta da un'altra dopo di lei si ferma.
@@ -184,8 +190,8 @@ Deciso da Luca il 10/10, dopo lo scan del lotto 1, alle domande (`docs/DECISIONI
   RIPRENDI; il bersaglio arriva senza un tocco e li' non vibra -, mai verificato su un telefono; nell'app su iPhone e su
   Android vibra (con l'app nuova). Una corsa ripresa dopo una ricarica con il bersaglio gia' passato non lo rifesteggia.
 - **La registrazione non salvata sulla home** («Corsa in corso», il tempo, «Torna all'allenamento»), nella carta di oggi
-  sotto l'anello, quando sul telefono c'e' una corsa non salvata: «Corsa in corso», «in pausa» (anche una corsa «in corso»
-  che il telefono non tocca da piu' di un minuto) o «da salvare» (STOP premuto); Trail o Bici al posto di Corsa; «ieri» o
+  sotto l'anello, quando sul telefono c'e' una corsa non salvata: «Corsa in corso», «in pausa» (PAUSA premuto; fino al
+  15/11 anche una corsa «in corso» che il telefono non toccava da piu' di un minuto) o «da salvare» (STOP premuto); Trail o Bici al posto di Corsa; «ieri» o
   il giorno, se e' partita prima di oggi, nell'occhiello. *Fino al 15/11 era «Corsa in corso · Torna alla corsa», con i km
   e il tempo fermi in una riga sotto l'occhiello («Corsa in pausa · ieri» sopra, «5,20 km · 27:00» sotto); com'e' adesso e'
   scritto qui sotto.* Una
@@ -194,12 +200,13 @@ Deciso da Luca il 10/10, dopo lo scan del lotto 1, alle domande (`docs/DECISIONI
   **Dal 15/11 si legge come la carta della palestra in corso** (Luca, con un «Motocross» aperto: «non appare in home come
   appare con le schede palestra»; DECISIONI 2026-11-15 (6)): nell'occhiello lo stato con il nome scritto dall'atleta, o lo
   sport («Motocross in corso», «Altro sport in pausa», «Trail da salvare»), e accanto, più quieti, i km e «ieri»; il tempo
-  è la cifra grande, nella forma della palestra («0:54:46»), e **scorre finché la registrazione è in corso** - cioè al più
-  per il minuto dopo il quale una registrazione senza la sua pagina si ferma da sola, e la carta passa a «in pausa» con il
-  tempo che avrà riaprendola; in pausa e da salvare è fermo. Il comando è «Torna all'allenamento», per ogni sport. La copia
+  è la cifra grande, nella forma della palestra («0:54:46»), e **scorre finché la registrazione è in corso**, cioè finché
+  l'atleta non preme PAUSA o STOP: non si ferma più da sola dopo un minuto; in pausa e da salvare è fermo. Occhiello,
+  tempo e comando sono in grassetto (500). Il comando è «Torna all'allenamento», per ogni sport. La copia
   sul telefono tiene il nome scritto e l'id della seduta in programma (mai nel corpo del salvataggio: li decide il server
   dall'indirizzo), e il tocco riapre la pagina **con la sua seduta**: l'allenamento si salva con il suo nome e chiude la
-  seduta in programma, non un «Altro sport» in più.
+  seduta in programma, non un «Altro sport» in più. **Anche se la seduta è di ieri**, purché ancora aperta: un allenamento
+  iniziato ieri e salvato oggi.
 - **«Inizia» nella carta di oggi** della home, aperta (dall'11/10 si chiama «Inizia l'attività», piccolo, lo stesso per ogni
   sport: con la scheda la esegue, senza scheda apre «Scegli la scheda» su quello sport - dal 23/10; erano le schede di
   quello sport -; DECISIONI 2026-10-11 (6)), su una corsa, un trail o una bici in
@@ -306,7 +313,8 @@ il passo arancione e la distanza azzurra); le decisioni in `docs/DECISIONI.md` 2
 - **Lo script** è `intervals.js`, sopra il nucleo di `run.js` (`window.myonoRunCore`: il filtro del GPS, la finestra del
   passo, la cifra di 10 in 10, lo schermo acceso, il gettone), una copia sola di ognuno. Le fasi sono funzioni pure, provate
   da `mobile/tests/intervals.test.mjs`. La copia sul telefono sta in `myono.ripetute` (con il nome di prima fino al 12/11, che si legge ancora quando la nuova manca), con l'impronta della scheda; una copia
-  ferma da più di un minuto si chiude dove il telefono l'ha vista l'ultima volta (le ripetute non hanno pausa), e una copia
+  ferma da più di un minuto si chiude dove il telefono l'ha vista l'ultima volta (le ripetute non hanno pausa; la corsa
+  libera dal 15/11 non ha più questa regola, le ripetute sì), e una copia
   di un'altra scheda riapre quella.
 - **Il salvataggio** è `POST /api/allenamento/ripetute` (`LiveWorkoutController.saveIntervals`): il lettore severo della
   corsa, sedici KiB, gli stessi limiti e la stessa impronta dell'atleta. `LiveWorkoutService.saveIntervals` fa i controlli

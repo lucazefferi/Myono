@@ -49964,16 +49964,9 @@ grande che scorre, «Torna all'allenamento». Il riquadro della registrazione da
 
 **Cosa non si fa, e perché.**
 
-- **Una registrazione lasciata «in corso» si ferma da sola dopo un minuto senza la sua pagina**, com'era (`STALE_RUN_MS`:
-  riaprendola riparte in pausa dall'ultima volta che il telefono l'ha vista, per non contare le ore di un telefono spento).
-  Quindi in Home «in corso» con il tempo che scorre dura al più quel minuto: poi `run.js` riscrive la carta, «in pausa», con
-  il tempo che avrà riaprendola - che è più indietro di quello appena mostrato. È onesto ma non è «come la palestra», che
-  conta finché non la chiudi. Farla continuare (almeno per gli sport a tempo, dove non c'è un GPS da perdere) cambiava cosa
-  si salva, e **Luca ha deciso di no** (15/11, sulla proposta di farli contare: *«Fai mettere pausa anche negli sport a tempo
-  dopo un minuto di pausa»*): la regola del minuto vale per ogni sport, a tempo compresi.
-- **Nell'app, una corsa col GPS che il telefono segue a schermo spento** (lotto 5, `phoneGps`) in Home risulta «in pausa»
-  dopo quel minuto anche se il telefono la sta contando: la Home non chiede al telefono se la segue ancora. Era così anche
-  prima; resta da decidere insieme al punto sopra.
+- ~~Una registrazione lasciata «in corso» si ferma da sola dopo un minuto senza la sua pagina, com'era.~~ **Non più**: nel
+  primo commit la regola del minuto era rimasta (`STALE_RUN_MS`), e in Home «in corso» durava al più quel minuto; Luca l'ha
+  tolta lo stesso giorno, per ogni sport - sotto, «Il tempo non si ferma».
 - **Il riepilogo e il titolo della pagina dal vivo leggono ancora il nome dalla pagina**, non dalla copia: dicono quello che
   il server salverà. Se la seduta non c'è più, dicono «Altro sport», e così si salva.
 - La riga «Allenamento non salvato» di «Scegli la scheda» resta com'è disegnata; dice il nome scritto al posto di «Altro
@@ -49982,9 +49975,9 @@ grande che scorre, «Torna all'allenamento». Il riquadro della registrazione da
 **Dopo la revisione indipendente (15/11, secondo commit).** Cinque correzioni. (1) **La Home poteva ridisegnarsi senza
 fine**: una copia con l'ultima volta vista nel futuro (l'orologio del telefono corretto all'indietro) dava «adesso meno
 l'ultima volta» negativo, quindi sempre «in corso», e con un futuro oltre i 25 giorni il ritardo del ricontrollo superava
-quello che un timer del browser tiene (2^31-1 ms), che lo tratta come zero. Ora è in corso solo una copia vista da zero a
-un minuto fa (`unsavedRun`), e il ricontrollo aspetta al più quel minuto e mezzo secondo (`homeCard.recheckIn`). La pagina
-dal vivo, riaprendola, la riprende ancora come prima (`resume` non è cambiato). (2) Il limite del nome nella copia
+quello che un timer del browser tiene (2^31-1 ms), che lo tratta come zero. Nel secondo commit era in corso solo una copia vista da zero
+a un minuto fa, con il ricontrollo al più dopo quel minuto; nel quarto il ricontrollo è uscito con la pausa da sola (sotto),
+e il difetto con lui. (2) Il limite del nome nella copia
 (`OWN_NAME_MAX`) ripeteva `TextLimits.OTHER_SPORT_NAME` senza niente che li tenesse insieme:
 `TheRunStartsFromTheHomeTest.theNameOfTheCopyHasTheServersLimit`. (3) La cifra ferma (`counterLabel` di `run.js`) e quella
 che scorre (`durata` di `app.js`) restano due funzioni, perché sono due file e `app.js` conta ogni contatore della pagina;
@@ -50004,6 +49997,44 @@ riaprire, e lo decide Luca. **Non il tracker**: la testata dell'allenamento usa 
 `-eyebrow`) e resta com'era - le regole stanno sotto `.running-workout`. È un'eccezione al grassetto solo ai titoli,
 scritta in `NothingIsBoldButTitlesTest`; `TheRunningCardIsBoldTest` chiede il peso alla cascata, per le due carte nei due
 stili, e che nel tracker resti 400 (vista rossa prima della regola).
+
+**Il tempo non si ferma, e la seduta di ieri vale (15/11, quarto commit).** Luca, letti i dubbi dei primi tre: *«USA peso
+500 nell'attività in corso. Il tempo non si deve fermare dopo un minuto, utente deve poter lasciare allenamento in corso
+anche cambiando app o schermata, per il gps va bene [...] Accetta la seduta di ieri se è ancora aperta»*. (Poco prima, alla
+proposta di far contare almeno gli sport a tempo, aveva risposto di mettere la pausa dopo un minuto anche a quelli; questa
+è la decisione che resta, e vale per ogni sport.)
+
+- **Niente pausa da sola.** Una registrazione «in corso» resta in corso finché l'atleta non preme PAUSA o STOP: cambiando
+  schermata o app, con la pagina chiusa, con il telefono in tasca. Il tempo continua, in Home e riaprendo la pagina. Dal
+  lotto 1 (revisione funzionale del 10/10) una corsa in corso non toccata da più di un minuto ripartiva in pausa dall'ultima
+  volta che il telefono l'aveva vista, con la frase «La corsa si era interrotta alle 18:42: riparte da lì, in pausa»: la
+  regola (`resume` in `run.js`), la frase (`live.run.resumed`) e il ricontrollo della Home dopo il minuto sono usciti. Con
+  loro è uscito il controllo «il telefono la segue ancora?» alla riapertura (lotto 5): serviva a scegliere fra «com'era» e
+  «in pausa», e adesso è sempre «com'era». La Home dice «in corso» anche per una corsa che il telefono segue a schermo
+  spento, senza chiedere niente.
+- **Il GPS, cosa nota.** Nell'app il telefono segue i punti a schermo spento e con un'altra app davanti (`phoneGps`, lotto
+  5), e la pagina li riprende quando torna: i km continuano. Nel browser, senza l'app, il GPS si ferma con la pagina dietro
+  o chiusa: il tempo continua, i km ripartono dal punto in cui la pagina torna (un buco con la pagina rimasta aperta si
+  conta in linea retta se la velocità è possibile, come prima; una pagina ricaricata riparte da un punto nuovo, perché le
+  coordinate non si salvano mai).
+- **I tetti sono quelli che c'erano**, nessuno nuovo: la copia sul telefono vive 48 ore dall'inizio (`DRAFT_LIFE_MS`, quanto
+  il server accetta l'inizio di una corsa, `OLDEST_START`), e il server non salva più di dodici ore in movimento né più di
+  ventiquattro fra inizio e fine (`LONGEST_MOVING_S`, `LONGEST_ELAPSED`). **Quindi una registrazione dimenticata «in corso»
+  per più di dodici ore non si salva più** («Questi numeri non si possono salvare: eliminalo e riprova»): prima la pausa da
+  sola la fermava all'ultima volta vista. È il prezzo della decisione, ed è scritto qui perché qualcuno lo incontrerà.
+- **Le ripetute dal vivo non sono cambiate** (`intervals.js`): una serie ferma da più di un minuto si chiude dove il
+  telefono l'ha vista (le ripetute non hanno una pausa, e i recuperi sono a tempo). Luca ha parlato dell'allenamento in
+  corso della carta in Home; se la regola deve uscire anche da lì è una decisione a parte.
+- **La seduta di ieri.** La pagina dal vivo tiene la seduta dell'indirizzo anche se è di ieri, purché ancora aperta (non
+  fatta, non saltata) e dello sport giusto: un allenamento iniziato ieri e salvato oggi torna con il suo nome e il suo
+  bersaglio (`LiveWorkoutController.sessionOf`, prima oggi e poi ieri; le sedute sono quelle di `plannedFor`, lette per
+  atleta). Il salvataggio non è cambiato perché faceva già la cosa giusta: il nome viene dalla seduta per id
+  (`PlannedSessionService.ownNameOf`, `findByIdAndUserId`), e l'attività, datata al giorno in cui è iniziata, chiude la
+  seduta aperta di quel giorno (`openSessionClosedBy`). Quella dell'altro ieri no: la copia stessa non vive più di 48 ore.
+- **Le prove dicono il contrario di prima**, non sono state tolte: in `run.test.mjs` una copia «in corso» non vista da ore
+  è ancora in corso e il suo tempo è cresciuto, in Home e nella copia; il caso del futuro chiede che la carta non voglia
+  nessun timer. `TheRunStartsFromTodaysCardTest.yesterdaysOpenSessionStillCounts` (vista rossa): ieri aperta sì; fatta,
+  saltata, dell'altro ieri, di un altro sport no.
 
 **Provato.** `mobile/tests/run.test.mjs`, nove casi visti rossi prima del codice: la copia tiene nome e seduta e la corsa
 ripresa li ha ancora; dodici forme rotte scartate; niente nel corpo del salvataggio (vista rossa mettendo `ownName` in

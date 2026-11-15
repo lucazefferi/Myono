@@ -4,6 +4,7 @@ import java.io.IOException;
 import java.math.BigDecimal;
 import java.time.Duration;
 import java.time.Instant;
+import java.time.LocalDate;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -216,8 +217,9 @@ public class LiveWorkoutController {
 
     /**
      * La corsa, a schermo intero (niente barre: {@code fullScreen}). Lo sport che non si registra dal vivo e' la corsa; la
-     * seduta, se e' quella di oggi che la corsa chiude ({@link PlannedSessionService#closedByALiveRun}), da' il nome e il bersaglio - i metri o
-     * i minuti.
+     * seduta, se e' quella di oggi che la corsa chiude ({@link PlannedSessionService#closedByALiveRun}) - o quella di
+     * ieri, se e' ancora aperta: un allenamento iniziato ieri e non ancora salvato ({@link #sessionOf}) -, da' il nome e
+     * il bersaglio - i metri o i minuti.
      *
      * @param da {@code home} quando si parte da «Inizia» sulla home: la X e «Elimina» tornano li'; ogni altro valore, o
      *           nessuno, torna a «Scegli la scheda». Un valore chiuso, mai un indirizzo: un parametro che porta un
@@ -230,15 +232,12 @@ public class LiveWorkoutController {
         UUID userId = currentUser.get().id();
         SportType chosen = LiveWorkoutService.LIVE_SPORTS.stream().filter(live -> live.id().equals(sport)).findFirst()
                 .orElse(SportType.RUNNING);
-        // «Altro sport» (08/11): la seduta dell'indirizzo, fra quelle di oggi ancora da fare di «Altro» - due nello stesso
-        // giorno («Motocross» e «Vela») sono due sport diversi, e la prima non e' l'altra.
+        // La seduta dell'indirizzo, fra quelle di oggi; e se non e' li', fra quelle di ieri ancora aperte (15/11, Luca:
+        // «Accetta la seduta di ieri se è ancora aperta»): un allenamento iniziato ieri e ancora da salvare torna con la
+        // sua seduta, il suo nome e il suo bersaglio.
+        LocalDate today = athlete.now().today();
         Optional<PlannedSessionView> session = seduta == null ? Optional.empty()
-                : LiveWorkoutService.TIME_ONLY.contains(chosen)
-                        ? planned.plannedFor(userId, athlete.now().today()).stream()
-                                .filter(candidate -> candidate.isOpen() && candidate.sport() == chosen
-                                        && candidate.id().equals(seduta)).findFirst()
-                        : PlannedSessionService.closedByALiveRun(planned.plannedFor(userId, athlete.now().today()), chosen)
-                                .filter(candidate -> candidate.id().equals(seduta));
+                : sessionOf(userId, today, chosen, seduta).or(() -> sessionOf(userId, today.minusDays(1), chosen, seduta));
         model.addAttribute("leaveUrl", "home".equals(da) ? "/dashboard" : "/allenamento");
         model.addAttribute("fullScreen", true);
         model.addAttribute("draftOwner", draftOwnerOf(userId));
@@ -254,6 +253,21 @@ public class LiveWorkoutController {
         model.addAttribute("timeOnly", timeOnly);
         model.addAttribute("gpsOff", timeOnly || consents.locationOff(userId));
         return "training/live-run";
+    }
+
+    /**
+     * La seduta {@code seduta} fra quelle di un giorno dell'atleta, se la pagina dal vivo di questo sport la puo' portare:
+     * ancora da fare, e quella che l'allenamento chiude. Per «Altro sport» (08/11) e' lei per id - due nello stesso giorno,
+     * «Motocross» e «Vela», sono due sport diversi, e la prima non e' l'altra; per gli altri e' la prima ancora da fare
+     * del suo sport ({@link PlannedSessionService#closedByALiveRun}). Le sedute sono quelle di {@code plannedFor}, lette
+     * per atleta: l'id di un altro non e' fra loro.
+     */
+    private Optional<PlannedSessionView> sessionOf(UUID userId, LocalDate day, SportType chosen, UUID seduta) {
+        List<PlannedSessionView> thatDay = planned.plannedFor(userId, day);
+        return LiveWorkoutService.TIME_ONLY.contains(chosen)
+                ? thatDay.stream().filter(candidate -> candidate.isOpen() && candidate.sport() == chosen
+                        && candidate.id().equals(seduta)).findFirst()
+                : PlannedSessionService.closedByALiveRun(thatDay, chosen).filter(candidate -> candidate.id().equals(seduta));
     }
 
     /**
