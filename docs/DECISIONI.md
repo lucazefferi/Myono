@@ -1055,7 +1055,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-11-14 (10) — Le reti di sicurezza senza Cloudflare: chi non è entrato non occupa memoria, uno solo non satura il server né riempie il disco, la bolletta del modello si prenota e si annuncia
 - 2026-11-15 (1) — Il resto del lotto B, i primi due passi: nessuna foto si legge con il disco quasi pieno, e le richieste di ogni atleta si contano senza rifiutare
 - 2026-11-15 (2) — I rifiuti che si vedono: un 429 o un 503 a una richiesta htmx dice cosa è successo, e il tracker riprova da solo
-- 2026-11-15 (3) — La Home della domenica di nuovo sul tetto: due letture di cose che aveva già in mano
+- 2026-11-15 (3) — La Home della domenica di nuovo sotto il tetto: quattro letture di cose che aveva già in mano, e il tetto scende a 64
 - 2026-11-13 (27) — Strava se ne va del tutto: gli allenamenti importati si cancellano, e il nome resta solo nella storia
 
 ### Dalla specifica (agosto): le deviazioni e le decisioni di allora
@@ -49350,7 +49350,7 @@ mattino, le proposte che si caricano da sole): non dicono ancora niente su un 42
 htmx. Il rifiuto vero del conto delle richieste: si accende dopo una settimana di misura, con i numeri letti dal registro
 (Luca, 15/11).
 
-## 2026-11-15 (3) — La Home della domenica di nuovo sul tetto: due letture di cose che aveva già in mano
+## 2026-11-15 (3) — La Home della domenica di nuovo sotto il tetto: quattro letture di cose che aveva già in mano, e il tetto scende a 64
 
 `TheHomeCountsItsQueriesIT` era rossa il 15/11, domenica: 68 istruzioni alla seconda apertura della Home contro un tetto di
 66. **Non una funzione nuova**: lo stesso 68 su main prima delle unioni del 14/11 (1f99172f9) e prima del lotto B
@@ -49370,9 +49370,20 @@ check-up.
 Misurato sul PostgreSQL vero: 66, di nuovo sul tetto. Le cifre delle due carte sono le stesse: lo stesso profilo e gli stessi
 obiettivi, letti un istante prima nella stessa richiesta.
 
+**E lo stesso giorno, altre due** (Luca, sulla lista di quello che restava: *«Vai»*):
+- **il sesso**: la carta «Quanto hai spinto?» rileggeva l'account per dire «Tranquilla» o «Tranquillo»; ora
+  `EffortAsk.waiting` lo riceve dal profilo della richiesta;
+- **i dolori aperti**: la Home li legge per «Come va?», e l'impronta del coach dei riquadri li rileggeva; ora
+  `DashboardCommentService.needingAdvice` li riceve e li passa a `OpenInjuries.fingerprint`, che dà la stessa impronta
+  (`TheHomeHandsOverWhatItReadTest`).
+Chi non ha il valore in mano lo legge come prima: la carta dello sforzo nel giro dei messaggi del coach e su `/sforzo` (la
+forma senza il sesso), la riscrittura di un riquadro (i dolori passati come null). Le due forme che solo le prove chiamavano
+più - l'impronta senza i dolori e `needingAdvice` a quattro argomenti - sono uscite, e le prove passano dalle nuove. **Misurata la settimana intera** spostando l'orologio della JVM con `faketime`: domenica e lunedì 64,
+da martedì a sabato 54. **Il tetto scende da 66 a 64**, il giorno più caro.
+
 **Deliberatamente non fatto.** Il profilo passato anche alla carta del cibo: provato, non toglieva niente, perché la sua
-lettura stava nella stessa transazione degli obiettivi e Hibernate la serviva dalla sua cache. Le altre doppie - i dolori, il
-check-up, le settimane degli orari, le sei letture dell'account - corrono per strade diverse (il coach dei riquadri, la
-settimana proposta, «Come va?») e chiedono di passare un valore attraverso più servizi: restano in `DA-FARE.md` §83. Il
-tetto resta 66: misurato anche con l'orologio della JVM spostato a lunedì (`faketime`, il giorno che costava una lettura in più),
-la Home fa 65.
+lettura stava nella stessa transazione degli obiettivi e Hibernate la serviva dalla sua cache. La porta della
+configurazione iniziale, che legge l'account: in produzione ricorda la risposta nella sessione, e nella prova (senza
+sessione) la rilegge; toglierla non cambierebbe niente per l'atleta. Restano doppi l'ultimo check-up (i giorni stanchi della
+settimana proposta e la riga dei DOMS) e le settimane degli orari con i giorni «no» dei piani, che corrono per la settimana
+proposta e per l'impronta del coach attraverso più servizi: in `DA-FARE.md` §83.

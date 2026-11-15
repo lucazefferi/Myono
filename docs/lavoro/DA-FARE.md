@@ -4227,7 +4227,7 @@ app): Luca, 07/11, *«garmin non dà più le API»*. La web app quindi non legge
 
 **Chi.** Luca: *«tienilo da fare per Luca»*.
 
-## 83. Le letture della Home la domenica — *in corso: il 15/11 due tolte, la domenica di nuovo sul tetto di 66*
+## 83. Le letture della Home la domenica — *in corso: il 15/11 quattro tolte, la settimana a 64 al più, il tetto sceso a 64*
 
 **Trovato** l'08/11: la CI di main rossa a mezzanotte e un minuto, `TheHomeCountsItsQueriesIT` a 65 letture contro il tetto
 di 60, sullo stesso numero prima e dopo il commit spinto. Il tetto era stato misurato in giorni feriali; la domenica e il
@@ -4239,10 +4239,11 @@ lunedì, con la settimana proposta e il messaggio del giorno in chat (V221), cos
 è 66, con la misura scritta nella prova.
 **E il 15/11**, domenica, 68, anche su main da prima delle unioni del 14/11. Stampate le istruzioni con la loro pila
 (DECISIONI 2026-11-15 (3)), tolte due letture di cose che la Home aveva già: gli obiettivi riletti dalla carta del cibo e
-l'account riletto da «Attività recenti». Di nuovo 66, senza alzare il tetto (Luca: *«Trovo e tolgo le 2 letture»*); il lunedì, con l'orologio spostato, 65. **Restano
-doppie**, su strade diverse che chiedono di passare un valore attraverso più servizi: i dolori aperti («Come va?» e
-l'impronta del coach), l'ultimo check-up (i giorni stanchi della settimana proposta e la riga dei DOMS), le settimane
-degli orari e i giorni «no» dei piani (letti per settimana da tre strade), e l'account, letto in sei transazioni diverse.
+l'account riletto da «Attività recenti». Di nuovo 66, senza alzare il tetto (Luca: *«Trovo e tolgo le 2 letture»*). Poi altre due (*«Vai»*): il sesso per la carta dello
+sforzo e i dolori aperti per l'impronta del coach. Misurata la settimana con l'orologio spostato: domenica e lunedì 64, gli altri
+giorni 54; il tetto scende a 64. **Restano doppie**: l'ultimo check-up (i giorni stanchi della settimana proposta e la riga dei
+DOMS) e le settimane degli orari con i giorni «no» dei piani (letti per settimana da tre strade), che chiedono di passare un
+valore attraverso più servizi; l'account resta letto in più transazioni, una per servizio.
 
 ## 84. Ogni richiesta della Home anche in chat — *in corso (08/11)*
 
@@ -4528,7 +4529,7 @@ ragione va in `docs/DECISIONI.md`. Il dettaglio di ogni sessione è nella §6, s
 | **§80** | Ogni proposta di modifica in Home e in chat | lo specchio di ogni proposta dall'altra parte, applicabile dalle due; un dolore da solo propone; la regola 8e solo quando c'è | — | decisa (07/11), da fare |
 | ~~**§81**~~ | ~~La proposta del piano come calendario del mese~~ | «Ti va bene?», i mesi del piano, «Sì» o «No, cambio qualcosa» con le parole | — | **fatta (07/11)**, v1.9.5 |
 | **§82** | Salute letta anche ad app chiusa | iPhone: la consegna in sottofondo di HealthKit; Android: un lavoro ogni quindici minuti; un gettone del dispositivo e un consenso nuovo. Garmin diretto scartato (le API non ci sono più) | Luca | per Luca (07/11) |
-| **§83** | Le letture della Home la domenica | il 15/11 due tolte (68 → 66, sul tetto); restano doppi dolori, check-up, settimane e account | — | in corso |
+| **§83** | Le letture della Home la domenica | il 15/11 quattro tolte (68 → 64, tetto a 64); restano doppi check-up e settimane | — | in corso |
 | **§84** | Ogni richiesta della Home anche in chat | fatti peso e settimana; restano check-up, dolori, gara, test, piano, benvenuto, profilo, obiettivi, gambe pesanti, testo cambiato | — | in corso (08/11) |
 | **§85** | Togliere il riordino di notte delle note quando ha finito | quando il registro della notte non ha più atleti da riordinare: il lavoro, le query, la corsia `TIDY`; la colonna nel rilascio dopo | il registro di produzione | da fare (08/11) |
 | **§86** | Niente più ricaricamenti | fatto il nero fra due pagine; restano i moduli di Home, Calendario e Chat, poi le altre pagine una alla volta | — | in corso (08/11) |

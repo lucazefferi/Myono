@@ -121,8 +121,9 @@ public class EffortController {
     }
 
     /** La carta della Home, se un allenamento aspetta lo sforzo: per {@code DashboardController}. */
-    static Optional<EffortAsk.Card> forTheHome(EffortAsk efforts, UUID userId, AthleteNow now, HttpSession session) {
-        return efforts.waiting(userId, now, laterOf(session), LocaleContextHolder.getLocale());
+    static Optional<EffortAsk.Card> forTheHome(EffortAsk efforts, UUID userId, AthleteNow now, HttpSession session,
+            Boolean female) {
+        return efforts.waiting(userId, now, laterOf(session), LocaleContextHolder.getLocale(), female);
     }
 
     private static String backTo(String back) {

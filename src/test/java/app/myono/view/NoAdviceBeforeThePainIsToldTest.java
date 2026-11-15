@@ -55,7 +55,7 @@ class NoAdviceBeforeThePainIsToldTest {
         assertThat(page).as("nessun riquadro chiede il suo consiglio al caricamento").doesNotContain("load delay:");
         // La firma che il controller chiama: con quella a due argomenti il controllo guardava un metodo che la home non usa
         // dal 19/10, ed era verde comunque (23/10).
-        verify(home.comments, never()).needingAdvice(any(), any(), any(), any());
+        verify(home.comments, never()).needingAdvice(any(), any(), any(), any(), any());
     }
 
     private static DashboardCommentController controller(DashboardCommentService comments, boolean painDue) {

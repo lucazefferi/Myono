@@ -482,7 +482,7 @@ public class DashboardCommentService {
 
     /**
      * The rows on file for each box, as they are, for a page that asks both {@link #stored(UUID, Map)} and
-     * {@link #needingAdvice(UUID, DashboardSummary, Map, Supplier)}: the home read the table twice in one render (19/10,
+     * {@link #needingAdvice(UUID, DashboardSummary, Map, Supplier, List)}: the home read the table twice in one render (19/10,
      * the query count over its threshold), and two reads are two chances to see two versions of it.
      */
     public Map<DashboardBox, BoxAdvice> onFile(UUID userId) {
@@ -546,16 +546,20 @@ public class DashboardCommentService {
      * opens neither page that day — which a 04:00 cron over every account would have spent on all of them.
      */
     public Set<DashboardBox> needingAdvice(UUID userId, DashboardSummary summary) {
-        return needingAdvice(userId, summary, comments.advice(userId), () -> plans.all(userId));
+        return needingAdvice(userId, summary, comments.advice(userId), () -> plans.all(userId), null);
     }
 
     /**
      * {@link #needingAdvice(UUID, DashboardSummary)} over rows already read with {@link #onFile}, and over the athlete's
      * schedules as the page reads them: the home asks for them once, for this and for the gym card, and reads them only
-     * if one of the two needs them (23/10; it was a count and three reads here, and three more for the card).
+     * if one of the two needs them (23/10; it was a count and three reads here, and three more for the card). And over the
+     * open pains the home has already read for «Come va?» (15/11, DA-FARE §83): the injuries' fingerprint read them again.
+     *
+     * @param openPains the athlete's open pains, read in this request; null to read them here
      */
     public Set<DashboardBox> needingAdvice(UUID userId, DashboardSummary summary, Map<DashboardBox, BoxAdvice> onFile,
-            Supplier<List<TrainingPlanView>> allPlans) {
+            Supplier<List<TrainingPlanView>> allPlans,
+            List<app.myono.repository.PainReportRepository.PainReport> openPains) {
         // Un istante solo per tutto il giro: la data che decide quali riquadri sono da riscrivere e
         // quella che finisce nella loro impronta devono essere la stessa, o un riquadro si dichiara
         // da riscrivere e poi si riscrive datato a ieri.
@@ -578,7 +582,7 @@ public class DashboardCommentService {
         // E per la stessa ragione le note e gli infortuni: erano dentro factsFor, quindi dentro il
         // ciclo, e si leggevano quattro volte per pagina (scan S-042, otto istruzioni su 53).
         Shared shared = sharedFacts(userId, now, summaryFacts, plannedFacts, agenda.todayAndTomorrow(),
-                summary.checkUpMark());
+                summary.checkUpMark(), openPains);
         Set<DashboardBox> pending = EnumSet.noneOf(DashboardBox.class);
         for (DashboardBox box : DashboardBox.values()) {
             if (!box.writesUnprompted()) {
@@ -770,7 +774,8 @@ public class DashboardCommentService {
      * infortuni per ogni apertura della home, identiche (scan S-042).
      */
     private Shared sharedFacts(UUID userId, AthleteNow now, String summaryFacts, String plannedFacts,
-            List<app.myono.model.PlannedSession> todayAndTomorrow, String checkUp) {
+            List<app.myono.model.PlannedSession> todayAndTomorrow, String checkUp,
+            List<app.myono.repository.PainReportRepository.PainReport> openPains) {
         // The dated sessions are in EVERY box's fingerprint, unlike the schedules (factsFor, the PLANS
         // box only), and the difference is that every box is told about them. They are shared context: what to do now,
         // what today's eating has to cover, whether the gym routine is due. So planning Thursday,
@@ -805,7 +810,7 @@ public class DashboardCommentService {
         // tre trattenute dal controllo. I giorni non entrano nel suo prompt (contextFor), e quindi nemmeno nella sua impronta.
         String before = PROMPT_FINGERPRINT + "-" + summaryFacts + "-" + plannedFacts
                 + "-" + shortDigest(notesFingerprint(userId));
-        String after = "-" + shortDigest(injuries.fingerprint(userId))
+        String after = "-" + shortDigest(injuries.fingerprint(userId, openPains))
                 + "-" + AthleteMoment.stretchOfDay(now.time());
         // IL CHECK-UP (04/11), solo per il consiglio in testa: ogni check-up salvato lo fa riscrivere subito
         // (DashboardSummary.checkUpMark). Vuoto senza un check-up recente, e allora l'impronta è quella di prima.
@@ -1019,7 +1024,8 @@ public class DashboardCommentService {
         DashboardSummary summary = dashboard.summaryFor(userId);
         PlannedSessionService.Agenda agenda = planned.agenda(userId);
         String facts = factsFor(box, sharedFacts(userId, now, summary.factsFingerprint(),
-                shortDigest(agenda.fingerprint()), agenda.todayAndTomorrow(), summary.checkUpMark()), () -> plans.all(userId));
+                shortDigest(agenda.fingerprint()), agenda.todayAndTomorrow(), summary.checkUpMark(), null),
+                () -> plans.all(userId));
         BoxAdvice existing = comments.advice(userId).get(box);
 
         // Nothing to say that has not been said. The page asks for every pending box as it paints,
