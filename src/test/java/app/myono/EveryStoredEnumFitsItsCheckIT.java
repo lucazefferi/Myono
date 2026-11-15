@@ -75,9 +75,10 @@ class EveryStoredEnumFitsItsCheckIT extends DatabaseIntegrationTestBase {
             "training_plans.sport=TRAINING", SCHEDULES_ARE_PLANNABLE,
             "training_plans.sport=OTHER", SCHEDULES_ARE_PLANNABLE,
             // Una seduta prende lo sport della sua scheda (WorkoutSessionService.start, V154): gli stessi valori. La bici
-            // no: dal 10/10 la scrive la corsa dal vivo (LiveWorkoutService, V158), anche senza schede di bici.
-            "workout_sessions.sport=TRAINING", SCHEDULES_ARE_PLANNABLE,
-            "workout_sessions.sport=OTHER", SCHEDULES_ARE_PLANNABLE);
+            // no: dal 10/10 la scrive la corsa dal vivo (LiveWorkoutService, V158), anche senza schede di bici. E nemmeno
+            // «Altro sport», che dall'08/11 si registra a tempo con lo sport OTHER: qui c'era scritto «mai salvato», e ogni
+            // salvataggio era un vincolo violato fino a V232 (15/11, il motocross di Luca).
+            "workout_sessions.sport=TRAINING", SCHEDULES_ARE_PLANNABLE);
 
     /**
      * Le colonne {@code String} scritte da un enum che l'entità non annota: i valori che il codice

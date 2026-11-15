@@ -546,6 +546,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-11-09 (2) — Uno sport sconosciuto carica come la corsa
 - 2026-11-13 (5) — «Non hai fatto questo allenamento» sotto «Oggi», prima delle carte, e un test segnato «non fatto» non chiede più il risultato
 - 2026-11-14 (8) — Un test detto «non fatto» esce anche da «Attività recenti», non solo dalla carta del risultato
+- 2026-11-15 (1) — «Altro sport» registrato dal vivo si salva: il database non accettava il suo sport
 - 2026-11-13 (25) — Via gli orari: un giorno è sì o no, lo dicono i giorni «no» del piano e un tocco in «Riorganizza» per quella settimana; «Stile di vita e orari» non c'è più
 - 2026-11-13 (26) — «Scegli i giorni in cui puoi allenarti»: il modulo del piano chiede i giorni sì, e i riposi sono quelli tolti
 - 2026-11-14 (4) — «Registra un allenamento» anche per ieri o fino a tre giorni fa: oggi è adesso, un giorno passato mezzogiorno, e la conferma dice la seduta segnata fatta
@@ -49387,3 +49388,26 @@ configurazione iniziale, che legge l'account: in produzione ricorda la risposta 
 sessione) la rilegge; toglierla non cambierebbe niente per l'atleta. Restano doppi l'ultimo check-up (i giorni stanchi della
 settimana proposta e la riga dei DOMS) e le settimane degli orari con i giorni «no» dei piani, che corrono per la settimana
 proposta e per l'impronta del coach attraverso più servizi: in `DA-FARE.md` §83.
+
+## 2026-11-15 (1) — «Altro sport» registrato dal vivo si salva: il database non accettava il suo sport
+
+**Cosa non andava.** Luca, 15/11, a fine motocross registrato a tempo: *«Non mi fa salvare allenamento»*, e la pagina diceva
+«Non sono riuscito a salvarlo: l'allenamento resta sul telefono, riprova tra poco». Nei log di produzione, a ogni «Salva
+allenamento», `violates check constraint "chk_workout_sessions_sport"`. Dall'08/11 «Altro sport» si avvia a tempo
+(`LiveWorkoutService.TIME_ONLY`, 2026-11-08 (8)) e la seduta dal vivo ha lo sport `OTHER`, ma il vincolo di
+`workout_sessions.sport` (V158) non l'aveva: nessun «Altro sport» dal vivo si è mai salvato. Non l'ha visto nessuno per due
+ragioni: le prove del servizio non scrivono sul database, e `EveryStoredEnumFitsItsCheckIT`, la prova che confronta ogni valore
+scritto con il suo vincolo, aveva `workout_sessions.sport=OTHER` fra i valori «mai salvati» - vero fino all'08/11, falso dopo.
+
+**Cosa si fa.** V232 rifà il vincolo con `OTHER`. L'eccezione esce dalla prova dei vincoli, che ora controlla anche quel valore,
+e `ALiveRunIsInTheHistoryIT.anotherSportSavesWithItsName` salva un motocross dal vivo sul database vero (vista rossa con lo
+stesso errore della produzione). L'allenamento rimasto sul telefono si salva ripremendo «Salva allenamento»: la pagina lo tiene
+apposta, con la sua chiave, e un secondo invio non fa due sedute (`TwoSavesOfOneLiveRunIT`).
+**E l'allenamento porta il nome scritto** (revisione indipendente): con il vincolo che rifiutava tutto, la strada dopo non era
+mai girata, e l'attività nasceva senza titolo - «Altro» nello storico invece di «Motocross», e con due «Altro» in programma lo
+stesso giorno («Motocross» e «Vela») chiudeva la prima seduta invece della sua, perché `openSessionClosedBy` legge il titolo.
+`InAppWorkoutHistory.recordLive` passa il nome della seduta anche per «Altro sport»
+(`ALiveRunIsInTheHistoryIT.anotherSportKeepsItsNameInTheHistory`, vista rossa).
+
+**Cosa non si fa.** Niente si recupera dal server: i tentativi falliti non hanno scritto niente, e l'allenamento è solo sul
+telefono finché non si salva.
