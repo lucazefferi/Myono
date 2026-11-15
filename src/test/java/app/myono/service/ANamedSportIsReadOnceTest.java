@@ -69,7 +69,7 @@ class ANamedSportIsReadOnceTest {
 
     /** Quello che il modello finto risponde per il motocross. */
     private static final String MOTOCROSS = "{\"sport\":true,\"legs\":\"HEAVY\",\"upperBody\":\"MODERATE\","
-            + "\"core\":\"MODERATE\",\"hardSession\":true,\"effort\":\"VIGOROUS\"}";
+            + "\"core\":\"MODERATE\",\"hardSession\":true,\"effort\":\"VIGOROUS\",\"measuredByDistance\":true}";
 
     /** La tabella, in memoria: per atleta e per chiave, e chi arriva secondo non scrive. Conta le letture. */
     private static final class InMemory extends NamedSportLoadRepository {
@@ -241,7 +241,7 @@ class ANamedSportIsReadOnceTest {
     @Test
     @DisplayName("un valore fuori dal vocabolario non lascia nessun valore: il nome resta «non letto» e vale la regola di prima")
     void aValueOutsideTheListIsDropped() {
-        assertThat(reader.parse(MOTOCROSS)).contains(new Stored(true, "HEAVY", "MODERATE", "MODERATE", true, "VIGOROUS"));
+        assertThat(reader.parse(MOTOCROSS)).contains(new Stored(true, "HEAVY", "MODERATE", "MODERATE", true, "VIGOROUS", true));
         Optional<Stored> unread = Optional.of(SportNameReader.UNREAD);
         assertThat(reader.parse(MOTOCROSS.replace("\"HEAVY\"", "\"DEVASTATING\""))).as("un carico inventato").isEqualTo(unread);
         assertThat(reader.parse(MOTOCROSS.replace("\"VIGOROUS\"", "\"12 MET\""))).as("un numero al posto del valore")
@@ -253,9 +253,9 @@ class ANamedSportIsReadOnceTest {
         assertThat(reader.parse("  ")).isEmpty();
         assertThat(reader.parse(MOTOCROSS.replace("\"MODERATE\",\"core\"", "\"NONE\",\"core\"")))
                 .as("NONE è un valore dell'elenco: niente carico").contains(
-                        new Stored(true, "HEAVY", null, "MODERATE", true, "VIGOROUS"));
+                        new Stored(true, "HEAVY", null, "MODERATE", true, "VIGOROUS", true));
         assertThat(SportNameReader.UNREAD).as("una riga «non letta» non porta valori")
-                .isEqualTo(new Stored(false, null, null, null, false, null));
+                .isEqualTo(new Stored(false, null, null, null, false, null, false));
     }
 
     /**
@@ -458,6 +458,39 @@ class ANamedSportIsReadOnceTest {
                 null, null, null, null, "Motocross", Activity.SOURCE_MANUAL);
         assertThat(WorkoutCosts.costOf(hour, List.of(), Map.of(), null, read.effort().hourCost()).points())
                 .isGreaterThan(WorkoutCosts.costOf(hour, List.of(), Map.of(), null).points());
+    }
+
+    /**
+     * Luca, 15/11: <i>«metti gps anche per motocross così uno sa quanti km ha fatto (tieni presente che sono giri ad anello)
+     * (anche per enduro, ciclismo ecc coach deve capire che sport è e applicare gps se ha senso)»</i>. La lettura del nome
+     * lo dice, nella stessa chiamata; la pagina dal vivo lo userà dopo.
+     */
+    @Test
+    @DisplayName("la lettura dice anche se lo sport si misura in distanza: il motocross sì, il padel no, un nome non letto no")
+    void theReadingSaysWhetherItIsMeasuredByDistance() {
+        String padel = MOTOCROSS.replace("\"measuredByDistance\":true", "\"measuredByDistance\":false");
+        table.writeOnce(ATHLETE, "motocross", reader.parse(MOTOCROSS).orElseThrow());
+        table.writeOnce(ATHLETE, "padel", reader.parse(padel).orElseThrow());
+        table.writeOnce(ATHLETE, "asdf", SportNameReader.UNREAD);
+
+        assertThat(namedSports.measuredByDistance(ATHLETE, "Motocross")).isTrue();
+        assertThat(namedSports.of(ATHLETE, "Motocross")).get().extracting(SportLoad::byDistance).isEqualTo(true);
+        assertThat(namedSports.measuredByDistance(ATHLETE, "Padel")).isFalse();
+        assertThat(namedSports.measuredByDistance(ATHLETE, "asdf")).as("non è uno sport").isFalse();
+        assertThat(namedSports.measuredByDistance(ATHLETE, "Enduro")).as("non ancora letto: resta a tempo").isFalse();
+        verify(events).publishEvent(new OtherSportNamed(ATHLETE, "Enduro"));
+
+        // Il server lo valida come gli altri campi: senza, o con un valore che non è sì o no, niente lettura.
+        assertThat(reader.parse(MOTOCROSS.replace(",\"measuredByDistance\":true", "")))
+                .as("il campo manca").contains(SportNameReader.UNREAD);
+        assertThat(reader.parse(MOTOCROSS.replace("\"measuredByDistance\":true", "\"measuredByDistance\":\"laps\"")))
+                .contains(SportNameReader.UNREAD);
+        assertThat(SportNameReader.UNREAD.byDistance()).isFalse();
+        assertThat(SportNameReader.INSTRUCTIONS).contains("\"measuredByDistance\":<true|false>");
+        // E non sposta l'impronta né il carico: è un dato per la pagina dal vivo, non per il coach.
+        SportLoad read = namedSports.of(ATHLETE, "Motocross").orElseThrow();
+        assertThat(read.load()).isEqualTo(new SportLoad(read.lower(), read.upper(), read.core(), read.hard(),
+                read.effort()).load());
     }
 
     /** Le colonne dei sette giorni leggevano solo la lettura: un «Padel» salvato con 7,0 si disegnava con un altro MET. */

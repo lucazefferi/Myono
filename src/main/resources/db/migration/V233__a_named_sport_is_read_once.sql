@@ -15,6 +15,9 @@ SET LOCAL lock_timeout = '5s';
 -- lower_load, upper_load, core_load: quanto carica gambe, busto e core (SessionLoads.Intensity), o vuoto per niente.
 -- hard: se una seduta di questo sport va considerata dura per il giorno dopo.
 -- effort: l'intensità generale (SportLoad.Effort), da cui Java prende il MET e il peso sulla condizione.
+-- by_distance: se lo sport si misura in distanza, con il GPS (15/11, Luca: «metti gps anche per motocross così uno sa
+--           quanti km ha fatto»): vero per motocross, enduro, ciclismo; falso per padel, yoga, boxe. La pagina dal vivo lo
+--           userà per accendere il GPS a uno sport «Altro»; qui c'è solo il dato.
 --
 -- CHI CANCELLA, E QUANDO: è dell'atleta e resta finché resta l'account (ON DELETE CASCADE); «ricomincia da capo» la
 -- toglie con le sedute. Una riga per nome diverso scritto, e i nomi nuovi li frena il tetto di tre letture al giorno.
@@ -32,13 +35,15 @@ CREATE TABLE named_sport_loads (
     core_load  varchar(10) CHECK (core_load IN ('LIGHT', 'MODERATE', 'HEAVY')),
     hard       boolean NOT NULL DEFAULT false,
     effort     varchar(15) CHECK (effort IN ('LIGHT', 'MODERATE', 'VIGOROUS', 'VERY_VIGOROUS')),
+    by_distance boolean NOT NULL DEFAULT false,
     created_at timestamptz NOT NULL DEFAULT now(),
     updated_at timestamptz NOT NULL DEFAULT now(),
     PRIMARY KEY (user_id, name_key),
     -- Uno sport riconosciuto ha sempre la sua intensità generale: senza, Java non avrebbe un MET da dargli.
     CHECK (NOT recognised OR effort IS NOT NULL),
     -- E un nome senza lettura non porta valori: una riga «non letta» con un carico dentro sarebbe una lettura a metà.
-    CHECK (recognised OR (lower_load IS NULL AND upper_load IS NULL AND core_load IS NULL AND effort IS NULL AND NOT hard))
+    CHECK (recognised OR (lower_load IS NULL AND upper_load IS NULL AND core_load IS NULL AND effort IS NULL AND NOT hard
+                        AND NOT by_distance))
 );
 
 CREATE TRIGGER trg_named_sport_loads_updated_at BEFORE UPDATE ON named_sport_loads

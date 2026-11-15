@@ -27,7 +27,7 @@ import app.myono.repository.NamedSportLoadRepository.Stored;
 @RequiresDocker
 class NamedSportLoadRepositoryIT extends DatabaseIntegrationTestBase {
 
-    private static final Stored MOTOCROSS = new Stored(true, "HEAVY", "MODERATE", "MODERATE", true, "VIGOROUS");
+    private static final Stored MOTOCROSS = new Stored(true, "HEAVY", "MODERATE", "MODERATE", true, "VIGOROUS", true);
 
     @Autowired private JdbcTemplate jdbc;
     @Autowired private NamedSportLoadRepository repository;
@@ -65,6 +65,13 @@ class NamedSportLoadRepositoryIT extends DatabaseIntegrationTestBase {
                 .as("un nome senza lettura non porta un carico").isInstanceOf(DataIntegrityViolationException.class);
         assertThatThrownBy(() -> repository.writeOnce(athlete, "motocross", new Stored(false, null, null, null, true, null)))
                 .as("né una seduta dura").isInstanceOf(DataIntegrityViolationException.class);
+        assertThatThrownBy(() -> repository.writeOnce(athlete, "motocross",
+                new Stored(false, null, null, null, false, null, true)))
+                .as("né la distanza").isInstanceOf(DataIntegrityViolationException.class);
         assertThat(repository.writeOnce(athlete, "motocross", new Stored(false, null, null, null, false, null))).isTrue();
+        assertThat(repository.writeOnce(athlete, "padel", new Stored(true, "MODERATE", "MODERATE", null, false, "VIGOROUS")))
+                .isTrue();
+        assertThat(repository.findByUserIdAndNameKeyIn(athlete, List.of("padel")).get("padel").byDistance())
+                .as("uno sport che non si misura col GPS").isFalse();
     }
 }

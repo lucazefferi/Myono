@@ -786,7 +786,9 @@ informativo senza vendor lock-in.
 > letto, o se non dice uno sport, resta «come la corsa». Un allenamento già registrato tiene le calorie e il carico che
 > aveva salvato; le colonne dei sette giorni, le zone lavorate nei giorni prima e la condizione di un «Altro» senza battito
 > cambiano quando la lettura arriva. Si legge solo un nome scritto dall'atleta - quello di una seduta, o di un allenamento
-> scritto a mano o fatto dal vivo - mai il titolo di un'attività importata; al più tre nomi al giorno.
+> scritto a mano o fatto dal vivo - mai il titolo di un'attività importata; al più tre nomi al giorno. La stessa lettura
+> dice se lo sport si misura in distanza, con il GPS (motocross, enduro, ciclismo sì; padel, yoga no): per ora è solo un
+> dato tenuto, e «Altro sport» dal vivo resta a tempo finché la pagina non lo usa.
 > `docs/DECISIONI.md`, 2026-11-15 (5).
 > **[v4.518] (2026-11-09)** **Uno sport che l'app non ha («Altro») carica come la corsa**: sulla «Condizione», nelle calorie
 > stimate, nei distretti e nelle zone di un dolore. Prima pesava come un allenamento generico. `docs/DECISIONI.md`, 2026-11-09 (2).
