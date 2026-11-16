@@ -40,9 +40,11 @@ import app.myono.repository.PainReportRepository;
  * inserire il valore da 1 a 10 per i dolori registrati»).
  *
  * <p><b>Quale nota.</b> Una nota detta dall'atleta o letta dalle sue parole, ancora aperta, su una parte del corpo sola e su
- * un dolore o un infortunio ({@link #zoneOf}). <b>Quando.</b> Trenta giorni dopo che è stata detta, o due giorni dopo se in
- * «Dolori e infortuni» quella parte del corpo non ha niente di aperto: lì Java sa già che qualcosa è cambiato (Luca: «non
- * c'è neanche nei dolori il soleo»). Mai due volte nello stesso mese: la domanda fatta, e «Fa ancora male», segnano la nota
+ * un dolore o un infortunio ({@link #zoneOf}). <b>Quando.</b> Due giorni dopo che è stata detta, se in «Dolori e infortuni»
+ * quella parte del corpo non ha niente di aperto: lì Java sa già che qualcosa è cambiato (Luca: «non c'è neanche nei dolori
+ * il soleo»). Con un dolore o un infortunio aperto sulla stessa zona non si chiede da qui (16/11): lo chiede la carta di
+ * «com'è adesso?» con i bottoni ({@link CoachNudges.Kind#PAIN_CHECK}); fino ad allora si chiedeva dopo trenta giorni,
+ * e due domande sullo stesso dolore, una a parole e una con i bottoni, sono una di troppo. Mai due volte nello stesso mese: la domanda fatta, e «Fa ancora male», segnano la nota
  * controllata ({@code follow_up_at}, V224): il mese dopo si richiede, se la nota è ancora aperta. Una domanda al giorno, la
  * nota più vecchia per prima.
  *
@@ -52,7 +54,10 @@ import app.myono.repository.PainReportRepository;
 @Service
 public class NoteFollowUp {
 
-    /** Dopo quanti giorni una nota su un dolore si chiede: «Dopo un mese da un osservazione». */
+    /**
+     * Ogni quanto una nota già chiesta si richiede: «Dopo un mese da un osservazione». Fino al 16/11 era anche dopo quanti
+     * giorni si chiedeva una nota su una zona ancora aperta, che ora chiede la carta di «com'è adesso?».
+     */
     static final int ASK_AFTER_DAYS = 30;
 
     /** Dopo quanti giorni, se la parte del corpo non ha più niente di aperto in «Dolori e infortuni». */
@@ -134,9 +139,11 @@ public class NoteFollowUp {
                     AiMemoryRepository.FollowUp last = checked.get(note.id());
                     return last == null || last.at().isBefore(now.minus(Duration.ofDays(ASK_AFTER_DAYS)));
                 })
+                // Una zona con un dolore o un infortunio aperto non si chiede da qui (16/11): la chiede la carta di «com'è
+                // adesso?» (CoachNudges.Kind.PAIN_CHECK), con i bottoni.
                 .filter(note -> zoneOf(note.content()).map(area -> {
                     long days = ChronoUnit.DAYS.between(note.createdAt().atZone(zone).toLocalDate(), today);
-                    return days >= ASK_AFTER_DAYS || (!stillOpen.contains(area) && days >= ASK_SOONER_DAYS);
+                    return !stillOpen.contains(area) && days >= ASK_SOONER_DAYS;
                 }).orElse(false))
                 .min(Comparator.comparing(MemoryEntry::createdAt));
     }

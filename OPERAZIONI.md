@@ -3039,6 +3039,12 @@ La scheda del browser prende la favicon nuova da sola, perche' dal 22/10 le pagi
 sotto `/img`. Fa eccezione `/favicon.ico`, un indirizzo fisso che i browser chiedono da soli: chi non apre mai una
 nostra pagina puo' tenere quella vecchia in cache fino a un anno.
 
+**V235: «com'è adesso?» su un dolore o un infortunio aperto, in chat** (16/11, DECISIONI 2026-11-16 (4)). Un valore in più
+nel `CHECK` di `coach_nudges.kind` (`PAIN_CHECK`): niente da fare su Railway e nessuna variabile nuova. Dopo il deploy, alla
+prima apertura della chat o della Home, chi ha un dolore senza un numero nuovo da tre giorni o un infortunio aperto da sette
+riceve una carta con tre bottoni, al più una al giorno: chi ha infortuni vecchi e mai chiusi la vede il giorno stesso. Le righe
+in `coach_nudges` sono due per carta (la cosa con la sua finestra, e il giorno) e se ne vanno con la pulizia dei trenta giorni.
+
 **V234: l'allenamento rimasto aperto, detto in chat** (15/11, DECISIONI 2026-11-15 (6)). Un valore in più nel `CHECK` di
 `coach_nudges.kind` (`OPEN_WORKOUT`) e una tabella nuova, `open_live_recordings`, vuota: niente da fare su Railway e nessuna
 variabile nuova. La tabella tiene, per atleta, la registrazione dal vivo che il telefono ha detto di avere aperta: la chiave,

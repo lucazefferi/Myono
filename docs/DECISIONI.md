@@ -204,7 +204,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-11-15 (7) — Il dolore e gli infortuni: il coach dice che cosa potrebbe essere, come possibilità, sempre cosa fare, e chiude con «non sono un dispositivo medico»
 - 2026-11-15 (10) — Un allenamento si registra fino a sette giorni fa, dal coach in chat e dal foglio; oltre il coach lo dice con la sua frase, e la conferma dice in che settimana è andato
 - 2026-11-16 (3) — In chat ogni proposta che tocca sedute è una carta come la vetrina: le righe in fila, le linee della settimana, il collegamento
-- 2026-11-16 (4) — «Com'è adesso?» su un dolore o un infortunio aperto: tre bottoni colorati in chat, Migliorato, Peggiorato, Passato (mock, da approvare)
+- 2026-11-16 (4) — «Com'è adesso?» su un dolore o un infortunio aperto: tre bottoni colorati in chat, chiesti dal coach o da Java dopo tre o sette giorni
 
 ### Allenamenti, schede, programmi, calendario e percorso dell'atleta
 
@@ -50571,7 +50571,7 @@ chiede. Il collegamento «Apri «Riorganizza la settimana»» porta a `/planned?
 può essere diversa da quella del coach, che l'atleta conferma in chat. Un titolo nuovo molto lungo nella riga si legge con i
 puntini: per intero lo dice il messaggio dell'atleta sopra, e il calendario dopo il «sì».
 
-## 2026-11-16 (4) — «Com'è adesso?» su un dolore o un infortunio aperto: tre bottoni colorati in chat, Migliorato, Peggiorato, Passato (mock, da approvare)
+## 2026-11-16 (4) — «Com'è adesso?» su un dolore o un infortunio aperto: tre bottoni colorati in chat, chiesti dal coach o da Java dopo tre o sette giorni
 
 **Cosa ha chiesto Luca** (16/11, con le catture della carta delle proposte): *«Infortuni deve chiedere con colori di aggiornare se
 è migliorato peggiorato o passato»*.
@@ -50603,9 +50603,39 @@ vetro dei pieni. La scala dei numeri resta nei colori della tavolozza (08/11): u
 **Scostamenti.** Tre bottoni in fila a 360: senza la spaziatura delle lettere e con otto punti ai lati, o «Passato» usciva dal
 fumetto (misurato nel banco).
 
-**Non fatto, e perché.** È un mock: il commit sta sul ramo e non si pubblica prima del via di Luca. **Niente la chiede ancora da
-solo**: `proposePainCheck` è il punto d'ingresso, e dove agganciarlo lo decide Luca - (a) il buongiorno, quando la nota che
-`NoteFollowUp` sceglie ha una zona con un dolore o un infortunio aperto (oggi la domanda la scrive il modello e si risponde a
-parole); (b) uno strumento del coach, quando l'atleta parla di un dolore aperto senza dire un numero; (c) un messaggio di
-`CoachNudges` dopo N giorni senza un numero nuovo (un motivo nuovo vuole una migrazione del `CHECK`). Nelle catture la
-proposta è scritta nel database come la scrive `proposePainCheck`.
+**Le risposte di Luca, viste le catture** (16/11): *«b e c. Migliorato chiede sempre numero»*; i colori non li ha contestati.
+Quindi **Migliorato e Peggiorato chiedono sempre il numero**, com'era nel mock: deciso. E la carta arriva da due strade:
+
+**(b) Il coach la chiede in chat** (`askHowItIsNow`, `CoachOperations.askHowItIsNow`): quando l'atleta parla di un dolore o di
+un infortunio già aperto senza un numero e senza dire che è passato. Il modello sceglie solo di chiederla - una riga nel blocco
+dei dolori e in quello degli infortuni del prompt (`OpenInjuries`), e la descrizione dello strumento -; la domanda e la carta
+le scrive Java, e la sua risposta resta sopra alla carta, come sopra alla scala del numero (`keepsTheReading`). **Mai quando
+il numero c'è**: detto in questo messaggio («6», «6/10», «a 4 su 10»: `A_NUMBER_OUT_OF_TEN`) o già dato oggi - lì il numero è
+un dato della risposta, e un cambiamento è `reportPain` con `changed`. **Una volta nel giro**: la domanda è una proposta sola,
+e una seconda chiamata trova la prima e risponde `not_asked`. Un infortunio si nomina con il suo id, che il prompt non porta:
+uno sconosciuto fa tornare l'elenco degli aperti.
+
+**(c) Java la scrive da sola** (`CoachNudges.Kind.PAIN_CHECK`, V235), nel giro dei messaggi della chat e della Home:
+- **un dolore** quando non ha un numero nuovo da **3 giorni** (`PAIN_QUIET_DAYS`, dal suo `rated_at` nel fuso dell'atleta):
+  il numero decide le sedute dei sette giorni dopo, e a metà settimana la proposta è vecchia di metà; più spesso sarebbe la
+  scala di ogni mattina, che «Come va?» della Home chiede già a chi la apre;
+- **un infortunio** quando è aperto da **7 giorni** (`INJURY_QUIET_DAYS`), e poi ogni sette: un infortunio cambia a settimane, e
+  la tabella non ha un «aggiornato il» (si apre o si chiude), quindi la finestra si conta dall'inizio;
+- **una volta per finestra** (il soggetto in `coach_nudges` porta la cosa e la finestra: `dolore:HAMSTRINGS:LEFT:2026-11-13:1`,
+  `infortunio:<id>:9`), fra i dovuti quello fermo da più giorni, e **al più una carta al giorno** per atleta (il soggetto
+  `giorno:2026-11-16`);
+- **per ultima nel giro**: un messaggio scritto dopo la lascerebbe indietro, senza bottoni (`CoachPendingActions.passedOver`);
+- **una proposta aperta la ferma**: allora il soggetto si lascia (`release`), e il giro dopo riprova.
+
+Tre e sette sono numeri di Claude, da rivedere con Luca: stanno in due costanti con il perché accanto.
+
+**Una domanda sola sullo stesso dolore.** La domanda dei trenta giorni di `NoteFollowUp` (il buongiorno, scritta dal modello)
+chiedeva di una nota anche con il dolore aperto in «Dolori e infortuni». Ora una nota su una zona con un dolore o un infortunio
+aperto non si chiede da lì: la chiede la carta, con i bottoni. Una nota su una zona senza niente di aperto si chiede come prima,
+due giorni dopo, e una già chiesta si richiede dopo un mese (`NoteFollowUp.ASK_AFTER_DAYS`). Su un infortunio guarito con
+«Passato» le note sulla sua zona restano: il buongiorno le chiede dopo due giorni, come quando si chiude dalla pagina.
+
+**Non fatto, e perché.** Il mattino scritto dal modello (`DayBookends`) che arriva dopo la carta la lascia indietro, senza
+bottoni, come ogni altra proposta: la carta del giorno dopo la richiede. «Peggiorato» con un infortunio scritto senza una zona
+non ha una scala, e lo segna e basta. Il commit sta sul ramo della seconda parte, con il mock: si pubblica dopo che la prima
+parte è su `main`.

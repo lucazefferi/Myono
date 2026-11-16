@@ -116,7 +116,7 @@ public class OpenInjuries {
         });
         // 04/11 (DA-FARE §54): «passato» ha lo strumento suo, la X della pagina detta in chat, che rimette le sedute.
         text.append("- Advise around it. If they say it changed, call reportPain again; if they say it has passed,")
-                .append(" proposePainGone. In the gym the")
+                .append(" proposePainGone; if they mention it without a number, askHowItIsNow. In the gym the")
                 .append(" workout screen offers lighter loads on the exercises that load the area: never work out kilos.")
                 .append(" When they describe a session or race the server lacked data for, say in words how to keep")
                 .append(" it lighter on the area.\n");
@@ -161,7 +161,8 @@ public class OpenInjuries {
                 // Fino al 04/11 «suggest closing it on the Injuries page»: ed è quello che il coach ha detto a Luca,
                 // «chiudila nella sezione Infortuni» (DA-FARE §54). Ora la chat lo propone lei, con lo strumento.
                 .append("- If they say one has healed, propose marking it healed with proposeInjuryHealed")
-                .append(" where you have it; one that is only better stays open - never assume it is over.")
+                .append(" where you have it; one that is only better stays open - never assume it is over. If they")
+                .append(" mention one without saying how it is now, askHowItIsNow with its injuryId.")
                 .append(" And only these are recorded: do not invent others.\n");
     }
 }

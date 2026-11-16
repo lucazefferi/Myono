@@ -235,3 +235,4 @@ V231__counted_from_the_database.sql 1958961342
 V232__another_sport_saves_live.sql -294811700
 V233__a_named_sport_is_read_once.sql -1102375545
 V234__an_open_workout_is_said_in_the_chat.sql -1437757583
+V235__a_pain_is_asked_how_it_is_now.sql -909078316

@@ -347,7 +347,7 @@ public class CoachActionTurns {
     /** A deterministic, localised first-turn response: exact summary, then one clear question. */
     public String confirmationPrompt(UUID userId, CoachPendingActions.Pending proposal) {
         // La domanda del dolore è già una domanda, e non chiede «Confermi?»; il dubbio di una foto nemmeno.
-        return proposal.asksARating() || proposal.offersAWorkoutChoice() ? proposal.summary()
+        return proposal.asksARating() || proposal.offersAWorkoutChoice() || proposal.checksAPain() ? proposal.summary()
                 : message(userId, "chat.action.confirmation", proposal.summary());
     }
 

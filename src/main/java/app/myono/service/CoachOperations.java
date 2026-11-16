@@ -1310,6 +1310,68 @@ public class CoachOperations {
         return result;
     }
 
+    /**
+     * «Com'è adesso?» chiesto dal coach in chat (16/11, la strada (b) di Luca): l'atleta parla di un dolore o di un infortunio
+     * già aperto senza dire un numero e senza dire che è passato, e il modello chiede la carta con i tre bottoni. La domanda e
+     * la carta le scrive Java ({@link #proposePainCheck}); il modello sceglie solo di chiederla. Mai due volte nello stesso
+     * giro (la domanda è una proposta sola, {@link CoachPendingActions}), e mai quando il numero c'è: detto in questo messaggio
+     * («6», «6/10», «a 6 su 10») o già dato oggi - allora il numero è un dato della risposta, e per un cambiamento c'è
+     * {@code reportPain} con {@code changed}.
+     *
+     * @param area     la zona di un dolore di «Dolori e infortuni», un nome di {@link BodyArea}; null per un infortunio
+     * @param side     il lato, o null
+     * @param injuryId l'id di un infortunio aperto, o null per un dolore
+     */
+    public Map<String, Object> askHowItIsNow(String area, String side, String injuryId, ToolContext context) {
+        UUID userId = userIdFrom(context);
+        UUID conversationId = conversationIdFrom(context);
+        String said = currentMessageOrNull(context);
+        if (said != null && (typedRating(said) != null || A_NUMBER_OUT_OF_TEN.matcher(said).find())) {
+            return Map.of("status", "rejected", "reason", "they_gave_a_number", "note", NUMBER_GIVEN_NOTE);
+        }
+        UUID injury = injuryId == null || injuryId.isBlank() ? null : parseId(injuryId);
+        BodyArea where = injury != null ? null : BodyArea.from(area).orElse(null);
+        BodyArea.Side which = injury != null ? null : BodyArea.Side.from(side).orElse(BodyArea.Side.NONE);
+        if (injury == null && where != null) {
+            java.time.ZoneId zone = clock.zoneOf(userId);
+            LocalDate today = clock.today(userId);
+            boolean ratedToday = pains.openFor(userId).stream()
+                    .anyMatch(pain -> pain.area() == where && pain.side() == which && pain.ratedAt() != null
+                            && pain.ratedAt().atZone(zone).toLocalDate().equals(today));
+            if (ratedToday) {
+                return Map.of("status", "already_rated_today", "note", ALREADY_RATED_NOTE);
+            }
+        }
+        List<AthleteInjury> injuries = history.openInjuries(userId);
+        boolean knownInjury = injury != null && injuries.stream().anyMatch(one -> one.getId().equals(injury));
+        if (injury == null && where == null || injury != null && !knownInjury) {
+            return Map.of("status", "rejected", "reason", "nothing_open_named", "openPains", openPainNames(userId),
+                    "openInjuries", injuries.stream()
+                            .map(one -> Map.of("injuryId", one.getId().toString(), "name", one.getName())).toList());
+        }
+        return proposePainCheck(userId, conversationId, where, which, injury)
+                .<Map<String, Object>>map(question -> Map.of("status", "asked", "note", CHECK_NOTE))
+                .orElseGet(() -> Map.of("status", "not_asked", "reason", "nothing_open_or_another_question_is_open",
+                        "note", "Do not ask how it is yourself: answer in words what they said."));
+    }
+
+    /** I dolori aperti, come lo strumento li accetta: «HAMSTRINGS LEFT». */
+    private List<String> openPainNames(UUID userId) {
+        return pains.openFor(userId).stream().map(pain -> pain.area().name() + " " + pain.side().name()).toList();
+    }
+
+    /** Un numero su dieci detto dentro a una frase: «a 6 su 10», «6/10», «7 out of 10». */
+    static final java.util.regex.Pattern A_NUMBER_OUT_OF_TEN = java.util.regex.Pattern.compile(
+            "\\b(?:10|[0-9])\\s*(?:/|su|di|out of)\\s*10\\b", java.util.regex.Pattern.CASE_INSENSITIVE);
+
+    /** Cosa dice al modello «com'è adesso?» chiesto: la carta la mette il server sotto, la risposta resta sua. */
+    static final String CHECK_NOTE = "The server shows the question «how is it now?» with three buttons UNDER your reply"
+            + " (better, worse, gone): do not ask it yourself and do not repeat it. Answer EVERYTHING ELSE they said, in full.";
+
+    /** Cosa dice al modello un numero già detto: niente carta, il numero è un dato. */
+    static final String NUMBER_GIVEN_NOTE = "They gave the number in this message: do not ask how it is. If it is a new"
+            + " number for an open pain, call reportPain with changed=true; otherwise answer in words.";
+
     /** Cosa dice al modello un dolore che ha già il numero di oggi: niente scala, e il numero è un dato della risposta. */
     static final String ALREADY_RATED_NOTE = "They already gave this pain its number today (intensity, out of 10): the"
             + " server does not ask again, and you do not either. Take the number into account and answer everything"

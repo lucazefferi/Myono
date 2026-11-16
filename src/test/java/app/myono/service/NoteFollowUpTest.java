@@ -63,15 +63,21 @@ class NoteFollowUpTest {
         assertThat(NoteFollowUp.zoneOf("Preferisce correre in pista.")).isEmpty();
     }
 
+    /**
+     * Dal 16/11 una zona con un dolore o un infortunio aperto non si chiede da qui, nemmeno dopo un mese: la chiede la carta
+     * di «com'è adesso?» con i bottoni (CoachNudges.Kind.PAIN_CHECK), e due domande sullo stesso dolore sono una di troppo.
+     * Fino ad allora il gomito di trenta giorni si chiedeva anche con il dolore aperto.
+     */
     @Test
-    @DisplayName("dopo un mese si chiede; prima no, se il dolore e' ancora aperto in «Dolori e infortuni»")
-    void afterAMonth() {
+    @DisplayName("con il dolore ancora aperto in «Dolori e infortuni» non si chiede, nemmeno dopo un mese: la chiede la carta")
+    void notWhileThePainIsOpen() {
         MemoryEntry elbow = note("Dolore al gomito destro dopo le partite di tennis.", TODAY.minusDays(30),
                 MemorySource.SELF_REPORT);
         MemoryEntry knee = note("Dolore al ginocchio destro in discesa.", TODAY.minusDays(29), MemorySource.CHAT_SUMMARY);
 
-        assertThat(pick(List.of(knee, elbow), Map.of(), BodyArea.ELBOW, BodyArea.KNEE)).hasValue(elbow);
-        assertThat(pick(List.of(knee), Map.of(), BodyArea.KNEE)).as("29 giorni, e il ginocchio fa ancora male").isEmpty();
+        assertThat(pick(List.of(knee, elbow), Map.of(), BodyArea.ELBOW, BodyArea.KNEE)).as("tutti e due aperti").isEmpty();
+        assertThat(pick(List.of(knee, elbow), Map.of(), BodyArea.KNEE)).as("il gomito non e' piu' aperto")
+                .hasValue(elbow);
     }
 
     @Test

@@ -113,6 +113,8 @@ class AiCoachToolCatalogBoundaryTest {
                 // 04/11 (DA-FARE §54): quello che l'atleta fa a mano, proposto e scritto solo al sì.
                 "proposeInjuryHealed",
                 "proposePainGone",
+                // 16/11: «com'è adesso?» con i tre bottoni; la domanda la scrive Java, e non scrive niente fino al tocco.
+                "askHowItIsNow",
                 "proposeNoteRewrite",
                 "proposeRaceResult",
                 "proposeWeighIn",

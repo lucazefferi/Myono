@@ -496,6 +496,20 @@ public class AiCoachToolCatalog {
         return operations.proposePainGone(area, side, because, context);
     }
 
+    @Tool(description = "They mention in the CURRENT message a pain or injury that is ALREADY OPEN (the PAIN and INJURIES "
+            + "blocks) without a number and without saying it passed: call this once. The server asks how it is now "
+            + "with three buttons under your reply; do not ask it yourself, and answer everything else in full. Not when "
+            + "they gave a number (reportPain with changed=true), not for a new pain (reportPain).")
+    public Map<String, Object> askHowItIsNow(
+            @ToolParam(description = "For a pain: the area, as in reportPain; null for an injury", required = false)
+            String area,
+            @ToolParam(description = "LEFT, RIGHT, BOTH, or null", required = false) String side,
+            @ToolParam(description = "For an injury: its injuryId; null for a pain", required = false) String injuryId,
+            ToolContext context) {
+        requireAthlete(context);
+        return operations.askHowItIsNow(area, side, injuryId, context);
+    }
+
     @Tool(description = "Propose the result of a race they ran, or a correction to it, for the athlete to confirm. "
             + "eventId from getRecordsAndRaces; an unknown one returns their last races with ids. What you leave null "
             + "stays as it was.")

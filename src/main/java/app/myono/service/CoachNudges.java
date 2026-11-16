@@ -125,7 +125,14 @@ public class CoachNudges {
          * registrazione dal vivo che il telefono ha detto di avere ({@code open_live_recordings}, V234). Una volta per
          * allenamento.
          */
-        OPEN_WORKOUT
+        OPEN_WORKOUT,
+        /**
+         * «Com'è adesso?» su un dolore o un infortunio aperto (16/11, la strada (c) di Luca): la carta con i tre bottoni,
+         * quando un dolore non ha un numero nuovo da {@link #PAIN_QUIET_DAYS} giorni o un infortunio è aperto da
+         * {@link #INJURY_QUIET_DAYS}. La domanda la scrive Java ({@link CoachOperations#proposePainCheck}); una volta per
+         * dolore o infortunio per finestra, e al più una carta al giorno ({@link #painCheckDue}).
+         */
+        PAIN_CHECK
     }
 
     /**
@@ -550,6 +557,8 @@ public class CoachNudges {
                 written++;
             }
         }
+        // Per ultima: la carta di «com'è adesso?» resta l'ultima parola del coach, con i suoi bottoni (16/11).
+        written += askHowItIsNow(userId, now);
         return written;
     }
 
@@ -841,6 +850,113 @@ public class CoachNudges {
         }
         String sport = one.getSport() == null ? "training" : one.getSport().name().toLowerCase(Locale.ROOT);
         return messages.getMessage("sport." + sport, null, sport, locale);
+    }
+
+    // ---------- «com'è adesso?» (16/11) ----------
+
+    /**
+     * Dopo quanti giorni senza un numero nuovo un dolore aperto si chiede. Tre: il numero di un dolore decide le sedute dei
+     * sette giorni dopo ({@link PainAdaptation}), e a metà settimana la proposta è vecchia di metà; più spesso sarebbe la
+     * scala di ogni mattina, che «Come va?» della Home chiede già a chi la apre. Un numero di Claude, da rivedere con Luca.
+     */
+    static final int PAIN_QUIET_DAYS = 3;
+
+    /**
+     * Dopo quanti giorni un infortunio aperto si chiede, e ogni quanto di nuovo. Sette: un infortunio cambia a settimane, non a
+     * giorni, e la tabella non ha un «aggiornato il» (si chiude o si apre), quindi la finestra si conta dall'inizio. Un numero
+     * di Claude, da rivedere con Luca.
+     */
+    static final int INJURY_QUIET_DAYS = 7;
+
+    /** Il soggetto che tiene la carta una al giorno, accanto a quello del dolore o dell'infortunio. */
+    static final String PAIN_CHECK_DAY = "giorno:";
+
+    /**
+     * Quello di cui chiedere «com'è adesso?».
+     *
+     * @param subject  il soggetto della riga in {@code coach_nudges}: la cosa e la sua finestra, una volta per finestra
+     * @param quietFor da quanti giorni non ha un numero nuovo (un dolore) o è aperto (un infortunio)
+     */
+    record PainCheckDue(String subject, app.myono.model.BodyArea area, app.myono.model.BodyArea.Side side, UUID injuryId,
+            long quietFor) {
+    }
+
+    /**
+     * Il dolore o l'infortunio di cui chiedere oggi, o vuoto: quello fermo da più giorni fra quelli che non sono già stati
+     * chiesti nella loro finestra. Un dolore conta dal suo ultimo numero ({@code rated_at}, nel fuso dell'atleta), un
+     * infortunio dal giorno in cui è cominciato. Senza database, perché una prova la chiami con le date che vuole.
+     *
+     * @param taken se il soggetto è già stato chiesto
+     */
+    static java.util.Optional<PainCheckDue> painCheckDue(List<app.myono.repository.PainReportRepository.PainReport> pains,
+            List<app.myono.model.AthleteInjury> injuries, LocalDate today, java.time.ZoneId zone,
+            java.util.function.Predicate<String> taken) {
+        List<PainCheckDue> due = new ArrayList<>();
+        for (var pain : pains) {
+            if (pain.ratedAt() == null) {
+                continue;
+            }
+            LocalDate rated = pain.ratedAt().atZone(zone).toLocalDate();
+            long quiet = ChronoUnit.DAYS.between(rated, today);
+            if (quiet >= PAIN_QUIET_DAYS) {
+                due.add(new PainCheckDue("dolore:" + pain.area() + ":" + pain.side() + ":" + rated + ":"
+                        + quiet / PAIN_QUIET_DAYS, pain.area(), pain.side(), null, quiet));
+            }
+        }
+        for (var injury : injuries) {
+            if (injury.getStartedOn() == null) {
+                continue;
+            }
+            long open = ChronoUnit.DAYS.between(injury.getStartedOn(), today);
+            if (open >= INJURY_QUIET_DAYS) {
+                due.add(new PainCheckDue("infortunio:" + injury.getId() + ":" + open / INJURY_QUIET_DAYS, null, null,
+                        injury.getId(), open));
+            }
+        }
+        return due.stream().filter(one -> !taken.test(one.subject()))
+                .max(java.util.Comparator.comparingLong(PainCheckDue::quietFor));
+    }
+
+    /** Chi mette in attesa la domanda e chi legge gli infortuni: provider, perché stanno sotto agli strumenti del coach. */
+    private org.springframework.beans.factory.ObjectProvider<CoachOperations> operations;
+    private org.springframework.beans.factory.ObjectProvider<HistoryAndRecordsService> injuries;
+
+    @org.springframework.beans.factory.annotation.Autowired(required = false)
+    public void setPainChecks(org.springframework.beans.factory.ObjectProvider<CoachOperations> operations,
+            org.springframework.beans.factory.ObjectProvider<HistoryAndRecordsService> injuries) {
+        this.operations = operations;
+        this.injuries = injuries;
+    }
+
+    /**
+     * «Com'è adesso?» in chat, l'ultima cosa del giro: un messaggio scritto dopo la lascerebbe indietro, senza i bottoni
+     * ({@link CoachPendingActions#passedOver}). Al più una al giorno (il soggetto {@link #PAIN_CHECK_DAY}), e solo se nessun'altra
+     * proposta aperta la ferma - allora il soggetto si lascia, e il giro dopo riprova.
+     *
+     * @return quanti messaggi ha scritto, zero o uno
+     */
+    int askHowItIsNow(UUID userId, AthleteNow now) {
+        CoachOperations ops = operations == null ? null : operations.getIfAvailable();
+        HistoryAndRecordsService history = injuries == null ? null : injuries.getIfAvailable();
+        String kind = Kind.PAIN_CHECK.name();
+        String day = PAIN_CHECK_DAY + now.today();
+        if (ops == null || history == null || claims.taken(userId, kind, day)) {
+            return 0;
+        }
+        var due = painCheckDue(pains.open(userId), history.openInjuries(userId), now.today(), now.zone(),
+                subject -> claims.taken(userId, kind, subject)).orElse(null);
+        if (due == null || !claims.claim(userId, kind, due.subject())) {
+            return 0;
+        }
+        var question = ops.proposePainCheck(userId, chat.conversationOf(userId, null).getId(), due.area(), due.side(),
+                due.injuryId());
+        if (question.isEmpty()) {
+            claims.release(userId, kind, due.subject());
+            return 0;
+        }
+        claims.claim(userId, kind, day);
+        chat.fromTheCoach(userId, question.get(), List.of(), null);
+        return 1;
     }
 
     /** Toglie i segni più vecchi di {@link #KEEP_FOR_DAYS} giorni, a fette, di notte. */

@@ -299,6 +299,10 @@ ne va e le sedute restano alleggerite, perché l'infortunio governa; tornano qua
 (`HistoryAndRecordsService` pubblica `InjuryHealed`, `CoachOperations.onInjuryHealed` le rimette) - fino al 04/11 non tornavano
 più. Una proposta nuova per un dolore che passa da
 `applySteps` senza il dolore lascia sedute che non tornano più da sole, senza che niente diventi rosso a schermo.
+**E com'è adesso lo chiedono i bottoni** (16/11, `PAIN_CHECK`): la carta «com'è adesso?» la scrive `CoachOperations.proposePainCheck`,
+dallo strumento `askHowItIsNow` o da `CoachNudges` (tre giorni senza numero, sette per un infortunio); Migliorato e Peggiorato
+passano sempre dalla scala del numero, Passato dalla strada che toglie il dolore o guarisce l'infortunio. Una zona con un dolore o
+un infortunio aperto non la chiede anche `NoteFollowUp`: una domanda sola sullo stesso dolore.
 
 **Un allenamento si apre prima di commentarlo** (12/11, Luca: *«continua a dire che non sa cosa c'è nel test forza [...]
 OGNI VOLTA che deve commentare o analizzare un allenamento deve cercarlo aprirlo leggerlo e interpretarlo»*). Per Java: chi
