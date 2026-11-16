@@ -57,10 +57,15 @@ public class ProposalCards {
     private final MessageSource messages;
     private final ObjectMapper json;
     private final AthleteClock clock;
+    private final app.myono.repository.PainReportRepository pains;
+    private final HistoryAndRecordsService history;
 
     public ProposalCards(PlannedSessionService planned, AthleteEventService events,
             ObjectProvider<AdaptedWeekService> weeks, CoachReplyRenderer renderer, MessageSource messages,
-            ObjectMapper json, AthleteClock clock) {
+            ObjectMapper json, AthleteClock clock, app.myono.repository.PainReportRepository pains,
+            HistoryAndRecordsService history) {
+        this.pains = pains;
+        this.history = history;
         this.planned = planned;
         this.events = events;
         this.weeks = weeks;
@@ -130,6 +135,8 @@ public class ProposalCards {
                     json.readValue(payload, CoachGestures.EventPayload.class), sessions, today, locale);
             case CoachGestures.TEST_REPLACE -> testsReplaced(userId,
                     json.readValue(payload, CoachGestures.TestReplacePayload.class), sessions, today, locale);
+            case CoachOperations.PAIN_CHECK -> painCheck(userId,
+                    json.readValue(payload, CoachOperations.PainCheckPayload.class), locale);
             default -> Optional.empty();
         };
     }
@@ -460,6 +467,47 @@ public class ProposalCards {
                         AppSection.SCHEDULED, text(locale, linkKey(AppSection.SCHEDULED)), "", "", false));
     }
 
+    // ---------- com'è adesso un dolore o un infortunio ----------
+
+    /**
+     * La carta di «com'è adesso?» (16/11): il dolore o l'infortunio aperto in una riga - la zona e il lato, e sotto quello che
+     * c'è scritto («dolore · 6 su 10 · dal 12/11», «infortunio · dal 03/11») -, poi i tre bottoni colorati e «Dolori e
+     * infortuni». Vuota quando non è più aperto.
+     */
+    private Optional<ProposalCard> painCheck(UUID userId, CoachOperations.PainCheckPayload payload, Locale locale) {
+        app.myono.model.BodyArea area;
+        app.myono.model.BodyArea.Side side;
+        try {
+            area = payload.area() == null ? null : app.myono.model.BodyArea.valueOf(payload.area());
+            side = payload.side() == null ? app.myono.model.BodyArea.Side.NONE
+                    : app.myono.model.BodyArea.Side.valueOf(payload.side());
+        } catch (IllegalArgumentException unreadable) {
+            return Optional.empty();
+        }
+        ProposalCard.Row row;
+        if (payload.injuryId() != null) {
+            var injury = history.openInjuries(userId).stream().filter(one -> one.getId().equals(payload.injuryId()))
+                    .findFirst().orElse(null);
+            if (injury == null) {
+                return Optional.empty();
+            }
+            row = new ProposalCard.Row("pulse", injury.getName(), text(locale, "chat.proposal.check.injury",
+                    injury.getStartedOn().format(DAY_MONTH)), null, null, null);
+        } else {
+            var pain = pains.openFor(userId).stream().filter(one -> one.area() == area && one.side() == side).findFirst()
+                    .orElse(null);
+            if (pain == null) {
+                return Optional.empty();
+            }
+            String where = PainAdaptation.label(messages, area, side, locale);
+            row = new ProposalCard.Row("pulse", where.substring(0, 1).toUpperCase(locale) + where.substring(1),
+                    text(locale, "chat.proposal.check.pain", pain.intensity(), pain.startedOn().format(DAY_MONTH)), null,
+                    null, null);
+        }
+        return Optional.of(new ProposalCard(text(locale, "chat.proposal.title.check"), List.of(row), null, AppSection.PAINS,
+                text(locale, linkKey(AppSection.PAINS)), "", "", false));
+    }
+
     // ---------- la carta nel fumetto ----------
 
     /**
@@ -601,7 +649,8 @@ public class ProposalCards {
 
     private static String linkKey(AppSection link) {
         return link == AppSection.REPLAN ? "chat.proposal.link.replan"
-                : link == AppSection.DATES ? "chat.proposal.link.dates" : "chat.proposal.link.calendar";
+                : link == AppSection.DATES ? "chat.proposal.link.dates"
+                : link == AppSection.PAINS ? "chat.proposal.link.pains" : "chat.proposal.link.calendar";
     }
 
     private String text(Locale locale, String key, Object... arguments) {

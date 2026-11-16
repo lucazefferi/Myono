@@ -87,6 +87,12 @@ public class CoachOperations {
      * strade, quindi tre bottoni e non due: {@link #choosePain}.
      */
     static final String PAIN_CHOICE = "PAIN_CHOICE";
+    /**
+     * Com'è adesso un dolore o un infortunio aperto (16/11, Luca: <i>«Infortuni deve chiedere con colori di aggiornare se è
+     * migliorato peggiorato o passato»</i>): tre bottoni colorati e nessuna parola al modello. «Passato» lo chiude, gli altri
+     * due chiedono il numero con la scala ({@link #PAIN_RATE}), che rifà la proposta: {@link #answerPainCheck}.
+     */
+    static final String PAIN_CHECK = "PAIN_CHECK";
 
     /** Un infortunio nuovo, e quello da segnare guarito quando ne ha già dieci aperti. */
     private static final String INJURY_CREATE = "INJURY_CREATE";
@@ -1798,6 +1804,125 @@ public class CoachOperations {
             }
         }
         return new HomeTurn(said.toString(), answered);
+    }
+
+    /**
+     * Il dolore o l'infortunio di cui si chiede com'è adesso, come resta mentre l'atleta risponde.
+     *
+     * @param area     la zona, un nome di {@link BodyArea}; null per un infortunio scritto senza una zona
+     * @param side     il lato, un nome di {@link BodyArea.Side}
+     * @param injuryId l'infortunio aperto, o null per un dolore di «Dolori e infortuni»
+     */
+    public record PainCheckPayload(String area, String side, UUID injuryId) {
+    }
+
+    /**
+     * Mette in attesa la domanda «com'è adesso?» su un dolore aperto o su un infortunio aperto, con i tre bottoni sotto
+     * (16/11, {@link #PAIN_CHECK}). La domanda la scrive Java; una proposta aperta che non è stata lasciata indietro la ferma, e
+     * allora non si chiede niente. Vuoto quando non c'è niente di aperto da chiedere.
+     */
+    @Transactional
+    public java.util.Optional<String> proposePainCheck(UUID userId, UUID conversationId, BodyArea area,
+            BodyArea.Side side, UUID injuryId) {
+        Locale locale = localeFor(userId);
+        String where;
+        BodyArea zone = area;
+        BodyArea.Side lato = side == null ? BodyArea.Side.NONE : side;
+        if (injuryId != null) {
+            AthleteInjury injury = history.openInjuries(userId).stream().filter(one -> one.getId().equals(injuryId))
+                    .findFirst().orElse(null);
+            if (injury == null) {
+                return java.util.Optional.empty();
+            }
+            where = injury.getName();
+            zone = zone != null ? zone : injury.getBodyArea();
+        } else {
+            BodyArea asked = zone;
+            BodyArea.Side askedSide = lato;
+            if (asked == null || pains.openFor(userId).stream()
+                    .noneMatch(pain -> pain.area() == asked && pain.side() == askedSide)) {
+                return java.util.Optional.empty();
+            }
+            where = capitalized(painLabel(asked, askedSide, locale), locale);
+        }
+        String question = message(locale, "pain.check.ask", where);
+        try {
+            CoachPendingActions.Proposed proposed = pending.propose(userId, conversationId, PAIN_CHECK,
+                    json.writeValueAsString(new PainCheckPayload(zone == null ? null : zone.name(), lato.name(), injuryId)),
+                    question, Instant.now());
+            return proposed.stored() ? java.util.Optional.of(question) : java.util.Optional.empty();
+        } catch (JacksonException impossible) {
+            return java.util.Optional.empty();
+        }
+    }
+
+    /** Le tre risposte a «com'è adesso?». */
+    public enum PainCheck {
+        BETTER, WORSE, GONE
+    }
+
+    /**
+     * Una delle tre risposte a «com'è adesso?» ({@link #PAIN_CHECK}), sotto il lucchetto della conversazione.
+     *
+     * <ul>
+     *   <li><b>Passato</b>: un dolore si toglie come con lo 0 della scala ({@link #ratePain}: le sedute alleggerite per lui
+     *       tornano); un infortunio si segna guarito da oggi ({@link HistoryAndRecordsService#healed}, che pubblica
+     *       {@code InjuryHealed} e rimette le sue sedute).</li>
+     *   <li><b>Migliorato</b> e <b>Peggiorato</b>: la domanda del numero da 1 a 10 con la scala, sulla stessa zona
+     *       ({@link #PAIN_RATE}); il numero fa il resto come sempre - si salva e rifà la proposta di {@link PainAdaptation}.
+     *       Un infortunio senza una zona non ha una scala: si segna e basta.</li>
+     * </ul>
+     */
+    @Transactional
+    public Map<String, Object> answerPainCheck(UUID userId, UUID conversationId, PainCheck how) {
+        Instant now = Instant.now();
+        ChatConversation conversation = lockedWithLive(userId, conversationId, PAIN_CHECK, now);
+        if (conversation == null) {
+            return Map.of("status", "not_applied", "reason", "no_live_proposal");
+        }
+        PainCheckPayload asked;
+        BodyArea area;
+        BodyArea.Side side;
+        try {
+            String payload = conversation.getPendingActionPayload();
+            asked = payload == null ? null : json.readValue(payload, PainCheckPayload.class);
+            if (asked == null) {
+                throw new IllegalArgumentException("incomplete stored proposal");
+            }
+            area = asked.area() == null ? null : BodyArea.valueOf(asked.area());
+            side = asked.side() == null ? BodyArea.Side.NONE : BodyArea.Side.valueOf(asked.side());
+        } catch (JacksonException | IllegalArgumentException corrupt) {
+            conversation.clearPendingAction();
+            return Map.of("status", "not_applied", "reason", "invalid_stored_proposal");
+        }
+        conversation.clearPendingAction();
+        Locale locale = localeFor(userId);
+        LocalDate today = clock.today(userId);
+        String where = asked.injuryId() != null ? history.openInjuries(userId).stream()
+                .filter(one -> one.getId().equals(asked.injuryId())).map(AthleteInjury::getName).findFirst().orElse(null)
+                : area == null ? null : capitalized(painLabel(area, side, locale), locale);
+        if (where == null) {
+            return Map.of("status", "not_applied", "reason", "nothing_open");
+        }
+        if (how == PainCheck.GONE && asked.injuryId() != null) {
+            return history.healed(userId, asked.injuryId(), today) == HistoryAndRecordsService.Healing.DONE
+                    ? rated(message(locale, "pain.check.healed", where))
+                    : Map.of("status", "not_applied", "reason", "injury_not_open");
+        }
+        if (area == null) {
+            return rated(message(locale, "pain.check.noted"));
+        }
+        String question = message(locale, "pain.rate.ask", capitalized(painLabel(area, side, locale), locale));
+        try {
+            conversation.proposeAction(PAIN_RATE, json.writeValueAsString(new PainRatePayload(area.name(), side.name(),
+                    false)), question, now);
+        } catch (JacksonException impossible) {
+            return Map.of("status", "not_applied", "reason", "proposal_serialization_failed");
+        }
+        if (how == PainCheck.GONE) {
+            return ratePain(userId, conversationId, 0);
+        }
+        return rated(message(locale, how == PainCheck.WORSE ? "pain.check.worse" : "pain.check.better") + "\n\n" + question);
     }
 
     /** La proposta per le sedute di un dolore: il tipo, il contenuto e la domanda sotto il riepilogo. */

@@ -874,6 +874,60 @@ class CoachOperationsTest {
     }
 
     /**
+     * «Com'è adesso?» su un dolore aperto (16/11, Luca: «Infortuni deve chiedere con colori di aggiornare se è migliorato
+     * peggiorato o passato»): la domanda la scrive Java, e i tre bottoni decidono senza il modello. Peggiorato e migliorato
+     * chiedono il numero con la scala che c'è già (PAIN_RATE), che poi rifà la proposta; passato toglie il dolore come lo 0.
+     */
+    @Test
+    @DisplayName("«com'è adesso?» su un dolore: peggiorato chiede il numero con la scala, passato lo toglie")
+    void aPainCheckAsksTheNumberOrForgetsThePain() {
+        when(pains.openFor(athlete)).thenReturn(List.of(new app.myono.repository.PainReportRepository.PainReport(
+                app.myono.model.BodyArea.HAMSTRINGS, app.myono.model.BodyArea.Side.LEFT, 6, PAIN_DAY.minusDays(4),
+                PAIN_DAY.minusDays(1).atStartOfDay(java.time.ZoneOffset.UTC).toInstant())));
+
+        String asked = operations.proposePainCheck(athlete, conversationId, app.myono.model.BodyArea.HAMSTRINGS,
+                app.myono.model.BodyArea.Side.LEFT, null).orElseThrow();
+
+        assertThat(asked).isEqualTo("Femorale, lato sinistro: com'è adesso rispetto all'ultima volta?");
+        assertThat(conversation.getPendingActionType()).isEqualTo(CoachOperations.PAIN_CHECK);
+
+        Map<String, Object> worse = operations.answerPainCheck(athlete, conversationId, CoachOperations.PainCheck.WORSE);
+
+        assertThat(worse).containsEntry("status", "rated");
+        assertThat(worse.get("reply").toString()).startsWith("Mi dispiace.")
+                .contains("Femorale, lato sinistro: quanto fa male adesso, da 1 a 10?");
+        assertThat(conversation.getPendingActionType()).as("la scala, che rifà la proposta").isEqualTo(
+                CoachOperations.PAIN_RATE);
+
+        conversation.clearPendingAction();
+        operations.proposePainCheck(athlete, conversationId, app.myono.model.BodyArea.HAMSTRINGS,
+                app.myono.model.BodyArea.Side.LEFT, null);
+        Map<String, Object> gone = operations.answerPainCheck(athlete, conversationId, CoachOperations.PainCheck.GONE);
+
+        assertThat(gone).containsEntry("status", "rated");
+        verify(pains).forget(athlete, app.myono.model.BodyArea.HAMSTRINGS, app.myono.model.BodyArea.Side.LEFT);
+        assertThat(conversation.getPendingActionType()).isNull();
+    }
+
+    @Test
+    @DisplayName("«com'è adesso?» su un infortunio: passato lo segna guarito da oggi; un dolore che non c'è non si chiede")
+    void anInjuryCheckHealsIt() {
+        AthleteInjuryFixture calf = new AthleteInjuryFixture(athlete, "Polpaccio sinistro");
+        when(history.openInjuries(athlete)).thenReturn(List.of(calf.injury()));
+        when(history.healed(athlete, calf.injury().getId(), TODAY)).thenReturn(HistoryAndRecordsService.Healing.DONE);
+
+        assertThat(operations.proposePainCheck(athlete, conversationId, null, null, calf.injury().getId())).isPresent();
+        Map<String, Object> gone = operations.answerPainCheck(athlete, conversationId, CoachOperations.PainCheck.GONE);
+
+        assertThat(gone).containsEntry("status", "rated");
+        assertThat(gone.get("reply").toString()).contains("«Polpaccio sinistro» guarito da oggi");
+        verify(history).healed(athlete, calf.injury().getId(), TODAY);
+
+        assertThat(operations.proposePainCheck(athlete, conversationId, app.myono.model.BodyArea.KNEE,
+                app.myono.model.BodyArea.Side.RIGHT, null)).as("nessun dolore aperto lì").isEmpty();
+    }
+
+    /**
      * La carta della chat (16/11, la vetrina): quello che i passi non dicono lo scrive Java quando la proposta nasce - le
      * sedute a ritmo facile e i giorni della palestra che resta e si alleggerisce all'apertura -, e la frase della palestra sta
      * nel primo paragrafo, quello che la carta prende in chat (ProposalCards.placed).

@@ -44,6 +44,12 @@ public class CoachActionTurns {
     public static final String TAP_ATTACH = "attach";
     /** Lo stesso: un allenamento nuovo. */
     public static final String TAP_NEW = "new";
+    /** «Com'è adesso?» su un dolore o un infortunio aperto (16/11): migliorato, peggiorato, passato. */
+    public static final String TAP_BETTER = "better";
+    /** Lo stesso: peggiorato. */
+    public static final String TAP_WORSE = "worse";
+    /** Lo stesso: passato. */
+    public static final String TAP_GONE = "gone";
 
     private final CoachPendingActions pending;
     private final CoachOperations operations;
@@ -101,7 +107,8 @@ public class CoachActionTurns {
         }
         if (decision == CoachOperations.PendingDecision.CONFIRM && answeredWithButtons(live.get())) {
             return Optional.of(new ResolvedAction(message(userId, live.get().asksARating() ? "pain.rate.needNumber"
-                    : live.get().offersAWorkoutChoice() ? "workout.photo.pick" : "pain.choice.pick"), List.of()));
+                    : live.get().offersAWorkoutChoice() ? "workout.photo.pick"
+                    : live.get().checksAPain() ? "pain.check.pick" : "pain.choice.pick"), List.of()));
         }
         if (decision == CoachOperations.PendingDecision.NONE) {
             return Optional.empty();
@@ -163,6 +170,9 @@ public class CoachActionTurns {
             result = operations.choosePain(userId, conversationId, TAP_DROP.equals(tap));
         } else if (TAP_ATTACH.equals(tap) || TAP_NEW.equals(tap)) {
             result = operations.chooseWorkout(userId, conversationId, TAP_ATTACH.equals(tap));
+        } else if (TAP_BETTER.equals(tap) || TAP_WORSE.equals(tap) || TAP_GONE.equals(tap)) {
+            result = operations.answerPainCheck(userId, conversationId, TAP_GONE.equals(tap) ? CoachOperations.PainCheck.GONE
+                    : TAP_WORSE.equals(tap) ? CoachOperations.PainCheck.WORSE : CoachOperations.PainCheck.BETTER);
         } else if (TAP_YES.equals(tap) || TAP_NO.equals(tap)) {
             if (TAP_YES.equals(tap) && answeredWithButtons(live.get())) {
                 // Un «Sì» di una pagina rimasta aperta, sotto una domanda che vuole un numero o una strada.
@@ -242,7 +252,7 @@ public class CoachActionTurns {
 
     /** Una domanda a cui si risponde con un numero o con una delle due strade, non con un «sì». */
     private static boolean answeredWithButtons(CoachPendingActions.Pending live) {
-        return live.asksARating() || live.offersTwoWays() || live.offersAWorkoutChoice();
+        return live.asksARating() || live.offersTwoWays() || live.offersAWorkoutChoice() || live.checksAPain();
     }
 
     /**
@@ -255,7 +265,7 @@ public class CoachActionTurns {
             return null;
         }
         return switch (decision) {
-            case TAP_YES, TAP_NO, TAP_DROP, TAP_REDUCE, TAP_ATTACH, TAP_NEW -> decision;
+            case TAP_YES, TAP_NO, TAP_DROP, TAP_REDUCE, TAP_ATTACH, TAP_NEW, TAP_BETTER, TAP_WORSE, TAP_GONE -> decision;
             default -> decision.matches("10|[0-9]") ? decision : null;
         };
     }
@@ -289,6 +299,9 @@ public class CoachActionTurns {
             case TAP_REDUCE -> message(userId, "chat.action.painReduce");
             case TAP_ATTACH -> message(userId, "chat.action.workoutAttach");
             case TAP_NEW -> message(userId, "chat.action.workoutNew");
+            case TAP_BETTER -> message(userId, "chat.action.checkBetter");
+            case TAP_WORSE -> message(userId, "chat.action.checkWorse");
+            case TAP_GONE -> message(userId, "chat.action.checkGone");
             default -> tap;
         };
     }
