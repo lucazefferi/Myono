@@ -909,6 +909,42 @@ class CoachOperationsTest {
         assertThat(conversation.getPendingActionType()).isNull();
     }
 
+    /**
+     * La strada (b) di Luca (16/11): l'atleta parla in chat di un dolore già aperto senza un numero, e il coach chiede la carta
+     * con lo strumento. Una volta nel giro, e mai con il numero detto o già dato oggi.
+     */
+    @Test
+    @DisplayName("lo strumento «com'è adesso?»: la carta senza un numero; mai con il numero detto o di oggi, una volta nel giro")
+    void theCoachAsksHowItIsNow() {
+        when(clock.zoneOf(athlete)).thenReturn(java.time.ZoneId.of("Europe/Rome"));
+        when(pains.openFor(athlete)).thenReturn(List.of(new app.myono.repository.PainReportRepository.PainReport(
+                app.myono.model.BodyArea.HAMSTRINGS, app.myono.model.BodyArea.Side.LEFT, 6, PAIN_DAY.minusDays(5),
+                PAIN_DAY.minusDays(3).atTime(19, 0).atZone(java.time.ZoneId.of("Europe/Rome")).toInstant())));
+
+        Map<String, Object> number = operations.askHowItIsNow("HAMSTRINGS", "LEFT", null,
+                context("il femorale oggi è a 4 su 10"));
+        assertThat(number).containsEntry("status", "rejected").containsEntry("reason", "they_gave_a_number");
+        assertThat(conversation.getPendingActionType()).isNull();
+
+        Map<String, Object> asked = operations.askHowItIsNow("HAMSTRINGS", "LEFT", null,
+                context("ieri ho corso piano, il femorale tirava un po'"));
+        assertThat(asked).containsEntry("status", "asked");
+        assertThat(conversation.getPendingActionType()).isEqualTo(CoachOperations.PAIN_CHECK);
+        assertThat(conversation.getPendingActionSummary()).isEqualTo(
+                "Femorale, lato sinistro: com'è adesso rispetto all'ultima volta?");
+
+        assertThat(operations.askHowItIsNow("HAMSTRINGS", "LEFT", null, context("e il femorale?")))
+                .as("una volta nel giro").containsEntry("status", "not_asked");
+
+        conversation.clearPendingAction();
+        when(pains.openFor(athlete)).thenReturn(List.of(new app.myono.repository.PainReportRepository.PainReport(
+                app.myono.model.BodyArea.HAMSTRINGS, app.myono.model.BodyArea.Side.LEFT, 6, PAIN_DAY.minusDays(5),
+                PAIN_DAY.atTime(8, 0).atZone(java.time.ZoneId.of("Europe/Rome")).toInstant())));
+        assertThat(operations.askHowItIsNow("HAMSTRINGS", "LEFT", null, context("il femorale tira")))
+                .as("il numero è di stamattina").containsEntry("status", "already_rated_today");
+        assertThat(conversation.getPendingActionType()).isNull();
+    }
+
     @Test
     @DisplayName("«com'è adesso?» su un infortunio: passato lo segna guarito da oggi; un dolore che non c'è non si chiede")
     void anInjuryCheckHealsIt() {

@@ -306,7 +306,7 @@ public class CoachPendingActions {
          */
         public boolean keepsTheReading() {
             return CoachOperations.WORKOUT_PHOTO.equals(type) || CoachOperations.PAIN_RATE.equals(type)
-                    || offersAWorkoutChoice();
+                    || offersAWorkoutChoice() || checksAPain();
         }
     }
 
