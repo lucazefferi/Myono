@@ -58,8 +58,15 @@ class PowerAndCadenceReachTheWorkoutPageTest {
     }
 
     private static ActivityDetail detailOf(Activity activity, ActivityQueryRepository queries) {
+        return detailOf(activity, queries, false);
+    }
+
+    private static ActivityDetail detailOf(Activity activity, ActivityQueryRepository queries, boolean watchJoined) {
         ActivityService activities = mock(ActivityService.class);
         when(activities.requireOwned(WORKOUT, ATHLETE)).thenReturn(activity);
+        when(activities.measuredBySomething(ATHLETE, WORKOUT)).thenReturn(watchJoined);
+        // La regola vera, sul servizio finto: chiede al finto se un dispositivo l'ha osservato.
+        when(activities.caloriesMeasured(eq(ATHLETE), any())).thenCallRealMethod();
         UserService users = mock(UserService.class);
         when(users.getProfile(ATHLETE)).thenReturn(new AthleteProfile("Athlete", "a@b.c",
                 LocalDate.of(1990, 5, 1), new BigDecimal("80"), new BigDecimal("180"), (short) 190,
@@ -69,6 +76,24 @@ class PowerAndCadenceReachTheWorkoutPageTest {
                 mock(TelemetryQueryRepository.class), activities, users,
                 mock(HeartRateZoneCalculator.class), mock(app.myono.repository.ActivityLapRepository.class))
                 .detail(WORKOUT, ATHLETE);
+    }
+
+    /**
+     * <b>«Calorie (stima)» solo per le nostre</b> (revisione del 15/11): una riga fatta qui a cui si è unito un orologio
+     * resta {@code IN_APP}, e la pagina diceva «stima» sulle calorie dell'orologio. Lo decide l'osservazione di un
+     * dispositivo ({@link ActivityService#measuredBySomething}), e una fonte che non è nostra resta misurata.
+     */
+    @Test
+    @DisplayName("le calorie sono misurate se un dispositivo ha osservato l'allenamento, anche su una riga fatta qui")
+    void aWatchMakesTheCaloriesMeasured() {
+        Activity live = workout("OTHER");
+        live.setSource(Activity.SOURCE_IN_APP);
+        live.setCalories(640);
+        assertThat(detailOf(live, mock(ActivityQueryRepository.class), true).caloriesMeasured()).isTrue();
+        assertThat(detailOf(live, mock(ActivityQueryRepository.class), false).caloriesMeasured()).isFalse();
+        Activity imported = workout("RUNNING");
+        imported.setCalories(700);
+        assertThat(detailOf(imported).caloriesMeasured()).as("un .FIT è misurato").isTrue();
     }
 
     @Test

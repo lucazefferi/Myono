@@ -286,7 +286,9 @@ public class ManualActivityService {
      *
      * <p><b>Sono tutti salvati con il ripiego.</b> La lettura di un nome si scrive una volta: prima di adesso non c'era,
      * quindi ogni allenamento con quel nome l'ha contato senza - con il ripiego, o con le parole che Java conosce
-     * («padel»), che {@code metOf} mette prima della lettura e che danno lo stesso numero. Si rifà il conto con il profilo
+     * («padel»), che {@code metOf} mette prima della lettura e che danno lo stesso numero. <b>Tranne quelli osservati da un
+     * dispositivo</b>: un orologio unito a una riga fatta qui la lascia {@code IN_APP} o {@code MANUAL} con i numeri suoi,
+     * e la query non li prende ({@link ActivityQueryRepository#namedByTheAthlete}). Si rifà il conto con il profilo
      * di oggi: un peso cambiato da allora sposta di poco anche le calorie.
      *
      * <p><b>Due istruzioni, non una per riga</b>: gli allenamenti con un nome, e i numeri nuovi scritti insieme

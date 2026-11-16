@@ -340,9 +340,11 @@ class LastSessionLayoutTest {
                 ".metric-value.metric-missing",
                 ".metric-grid .metric-label, .tile .tile-label",
                 ".metric-label > .ico, .tile-label > .ico",
-                // La carta della corsa dal vivo nella pagina della seduta (10/10): tre caselle strette a 360, e solo dentro
+                // La carta della corsa dal vivo nella pagina della seduta (10/10): caselle strette a 360, e solo dentro
                 // .live-recap-figures - la home non le vede.
                 ".live-recap-figures .metric",
+                // 16/11: due per due, e con una casella in meno l'ultima prende la riga intera - solo nella carta dal vivo.
+                ".live-recap-figures > .metric:last-child:nth-child(odd)",
                 ".live-recap-figures .metric-label",
                 ".live-recap-figures .metric-value",
                 ".live-recap-figures .metric-value small",

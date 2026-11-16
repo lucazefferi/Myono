@@ -84,7 +84,8 @@ della casa; le decisioni sono in `docs/DECISIONI.md` 2026-10-10 (11). I lotti do
   misura il tempo, e una riga dice perché e cosa fare. La riga ha un ordine: un'altra scheda; la ripresa, il bersaglio e
   il buco del GPS, per mezzo minuto; il GPS che manca; lo schermo che può spegnersi, che resta. «GPS» è verde solo con
   un punto che conta. Lo sport si sceglie prima di START e non si cambia dopo; partendo dalla seduta di oggi è il suo.
-- **Dopo «Salva»** si arriva alla seduta salvata: «Cosa hai fatto» (distanza, passo, pause, e come è stata misurata), il
+- **Dopo «Salva»** si arriva alla seduta salvata: «Cosa hai fatto» (distanza, passo, pause e, dal 15/11, le calorie
+  dell'allenamento, «stima» se le ha contate l'app; due per due dal 16/11; e come è stata misurata), il
   tempo in movimento in testa, la carta «Dall'orologio» se un dispositivo si unisce, la festa con la sagoma della corsa.
   Nello storico, sulla home e nel prompt del coach la corsa ha i suoi km, il tempo in movimento e il passo; la seduta di
   oggi di quello sport è fatta.

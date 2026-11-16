@@ -162,7 +162,7 @@ public class TrainingHistoryRepository {
                    CASE WHEN p.kind = 'GYM' THEN sets.done END AS sets_done,
                    CASE WHEN p.kind = 'GYM' THEN sets.total END AS sets_total,
                    p.in_progress,
-                   CASE WHEN p.kind = 'ACTIVITY' THEN p.calories ELSE spent.kcal END AS calories
+                   CASE WHEN p.kind = 'ACTIVITY' THEN p.calories WHEN p.live THEN canon.kcal ELSE spent.kcal END AS calories
               FROM page p
               LEFT JOIN LATERAL (
                     SELECT count(*) FILTER (WHERE l.completed)::int AS done, count(*)::int AS total
@@ -185,7 +185,7 @@ public class TrainingHistoryRepository {
               -- dappertutto. Dopo il LIMIT, sull'indice delle osservazioni per fonte.
               LEFT JOIN LATERAL (
                     SELECT a.id AS activity_id, a.distance_m / 1000.0 AS km, (%1$s / 60) AS minutes,
-                           a.avg_pace_s_km AS pace
+                           a.avg_pace_s_km AS pace, a.calories AS kcal
                       FROM activity_sources src
                       JOIN activities a ON a.id = src.activity_id AND a.user_id = src.user_id
                      WHERE p.live AND src.user_id = p.user_id AND src.provider = 'IN_APP'
@@ -193,13 +193,14 @@ public class TrainingHistoryRepository {
                      LIMIT 1
               ) canon ON true
               -- Le calorie di una seduta fatta qui (15/11, Luca: «lo storico, sì, fagli mostrare le calorie»): quelle
-              -- dell'allenamento che ha scritto - la stima della palestra, il conto della corsa dal vivo, o le calorie
-              -- dell'orologio che si e' unito -, l'osservazione dell'app che la nomina. Dopo il LIMIT, come le altre.
+              -- dell'allenamento che ha scritto - la stima della palestra o delle ripetute, o le calorie dell'orologio che si
+              -- e' unito -, l'osservazione dell'app che la nomina. Una corsa dal vivo le ha gia' da canon, sopra: qui no.
+              -- Dopo il LIMIT, come le altre.
               LEFT JOIN LATERAL (
                     SELECT a.calories AS kcal
                       FROM activity_sources src
                       JOIN activities a ON a.id = src.activity_id AND a.user_id = src.user_id
-                     WHERE p.kind = 'GYM' AND src.user_id = p.user_id AND src.provider = 'IN_APP'
+                     WHERE p.kind = 'GYM' AND NOT p.live AND src.user_id = p.user_id AND src.provider = 'IN_APP'
                        AND src.external_id = p.id::text
                      LIMIT 1
               ) spent ON true

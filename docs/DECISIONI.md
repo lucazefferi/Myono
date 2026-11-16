@@ -50315,7 +50315,8 @@ più di un motocross letto «intenso» (8,0).
   a mano o dal vivo (`NamedSports.namedByTheAthlete`), prendono calorie e carico dallo sport letto, con lo stesso conto del
   foglio (`ManualEffort`) e il MET di `NamedSports.metOf`, sul tempo di ognuno. Una lettura si scrive una volta, quindi a quel
   punto ogni allenamento con quel nome è stato contato senza: tutti col ripiego, o con le parole note, che danno lo stesso
-  numero. Due istruzioni e non una per riga: gli allenamenti con un nome (`ActivityQueryRepository.namedByTheAthlete`, al più
+  numero. **Tranne quelli osservati da un dispositivo** (dopo la revisione, sotto): lì calorie e carico sono dell'orologio, e
+  restano. Due istruzioni e non una per riga: gli allenamenti con un nome (`ActivityQueryRepository.namedByTheAthlete`, al più
   500) e i numeri nuovi scritti insieme (`repriceNamed`), con l'atleta nella query e, nella stessa istruzione, la riga
   dell'osservazione `MANUAL` o `IN_APP` in `activity_sources`: senza, una registrazione dal vivo tornava al ripiego al primo
   orologio tolto (`ActivityService` ricostruisce dalle fonti). Un evento solo, `ActivityChangedEvent`, perché la
@@ -50331,8 +50332,9 @@ Così uno vede il numero negativo e dice cazzo, non ho registrato i pasti, e li 
 - **Il resto del ripiego di «Altro» resta «come la corsa»**: i distretti, le zone di un dolore, il peso sulla «Condizione»
   di un «Altro» senza carico salvato (`WorkoutCost`). Luca ha parlato di calorie e carico.
 - **Un'attività importata come «Altro» senza calorie** - uno «Yoga» di un orologio, che l'app non ha - si stima con lo stesso
-  MET, 6,0, nelle colonne dei sette giorni e in «Bruciate in allenamento»: prima 8,3. Non ha un nome da leggere (il titolo
-  di un'attività importata non va al modello), e la sua carta dice «Altro».
+  MET, 6,0, nelle colonne dei sette giorni e in «Bruciate in allenamento»: prima 8,3. **Deciso da Luca** (16/11, alla domanda
+  sui 6 MET per gli importati: va bene). Non ha un nome da leggere (il titolo di un'attività importata non va al modello), e
+  la sua carta dice «Altro».
 - **I nomi già letti prima di oggi non si ricalcolano**: la lettura c'era già, e gli allenamenti salvati prima restano con i
   numeri che hanno. Nessuna migrazione dei dati.
 - **Il ricalcolo usa il profilo di oggi**: un peso cambiato fra il salvataggio e la lettura sposta di poco le calorie.
@@ -50351,3 +50353,35 @@ battito (`ARunCardHasItsTimeAndGradeTest`); il nome della carta, e il nome di un
 togliendo l'atleta dall'aggiornamento, la fonte dall'aggiornamento, l'osservazione, la fonte dalla lettura) e
 `ALiveRunIsInTheHistoryIT.theHistoryCarriesTheCalories` (rossa togliendo le calorie della seduta, e quelle dell'attività).
 Nel banco, in Galassia e in Bento a 390, e lo storico anche a 360, dal foglio vero e dalla pagina dal vivo.
+
+**Dopo la revisione indipendente (16/11, terzo commit).** Un difetto che bloccava, e quattro correzioni.
+- **Il ricalcolo riscriveva i numeri di un orologio.** Le due query del ricalcolo (`ActivityQueryRepository.namedByTheAthlete`
+  e `repriceNamed`) sceglievano le righe dalla loro fonte, `MANUAL` o `IN_APP`; ma quando un orologio si unisce a una riga
+  fatta qui (`DuplicateWorkoutMerge`) la fonte della riga non cambia, e un «Motocross» dal vivo unito al Garmin aveva le
+  calorie e il carico dell'orologio, che la lettura del nome sovrascriveva con la stima. Ora tutte e due saltano una riga
+  osservata da un dispositivo (`MEASURED_BY_A_DEVICE`: un'osservazione in `activity_sources` che non è `MANUAL` né
+  `IN_APP`; anche una foto, i cui numeri sono quelli dello screen dell'orologio).
+- **«Calorie (stima)» sulle calorie dell'orologio.** La pagina dell'allenamento (`ActivityQueryService.detail`) e «Cosa hai
+  fatto» (`ActivityService.caloriesOf`) decidevano stima o misura dalla fonte della riga: ora `ActivityService.caloriesMeasured`,
+  una regola per le due, che chiede anche se un dispositivo l'ha osservato (`measuredBySomething`).
+- **Il titolo «Altro» con l'orologio arrivato prima.** Se il Garmin arriva prima della registrazione dal vivo, la riga tiene
+  la fonte dell'orologio, e la carta di «Attività recenti» diceva «Altro». Il nome scritto ora lo decide la query della
+  carta, dall'osservazione `MANUAL` o `IN_APP` della riga (`ActivitySummary.ownName`, la colonna `own_name`): la ricerca
+  nell'osservazione la fa solo un «Altro» con una fonte non nostra, nella stessa istruzione.
+- **Lo storico** legge le calorie di una corsa dal vivo da `canon`, la ricerca che già faceva per i suoi km; `spent` resta per
+  le sedute di palestra e a blocchi: una ricerca in meno per riga.
+- **«Cosa hai fatto» è due per due** (Luca, 16/11, sulle catture: Distanza · Velocità o Passo, Pause · Calorie). A tre colonne
+  le calorie restavano sole su una seconda riga. Con una casella in meno - le ripetute senza pause, un allenamento senza
+  calorie - l'ultima prende la riga intera, e la griglia resta ordinata.
+- **Cose note, non corrette.** *Una gara stretta*: se la lettura arriva e ricalcola fra il momento in cui il foglio chiede il
+  MET e quello in cui il suo salvataggio si chiude, l'allenamento appena salvato non lo vede, e resta a 6 MET. *La cache
+  della Home*: l'evento del ricalcolo svuota la cache della «Condizione» dentro la sua transazione, prima del commit, e una
+  Home aperta in quel momento può rimettere in cache i numeri di prima, per al più quindici minuti. Tutte e due chiedono un
+  istante preciso, e sbagliano verso il ripiego, non verso un numero falso.
+
+Provato, dopo la revisione: `ANamedWorkoutIsRepricedIT` con una riga `IN_APP` e un'osservazione `GARMIN` accanto, che resta
+com'è (vista rossa prima della correzione), e il nome scritto letto su una riga del Garmin
+(`theNameIsTheAthletesEvenOnAWatchRow`); `ActivityServiceSourcesTest.theCaloriesOfAWatchAreMeasuredEvenOnARowMadeHere` e
+`PowerAndCadenceReachTheWorkoutPageTest.aWatchMakesTheCaloriesMeasured` (viste rosse); `TheLiveRecapIsTwoByTwoTest`, alla
+cascata nei due stili (vista rossa a tre colonne); `ALiveRunIsInTheHistoryIT.theHistoryCarriesTheCalories` con le calorie da
+`canon`. Guardato nel banco a 390 e a 360, in Galassia e in Bento.

@@ -500,16 +500,28 @@ public class ActivityService {
     /**
      * Le calorie di un allenamento dell'atleta, per una pagina che le dice (15/11, la pagina «Cosa hai fatto» di una
      * registrazione dal vivo): il numero e se l'ha misurato un dispositivo - un orologio che si è unito - o è la stima
-     * dell'app, con la stessa regola della pagina dell'allenamento ({@code ActivityQueryService.detail}). Vuoto senza
-     * calorie, o con zero: «0 kcal» non si scrive.
+     * dell'app ({@link #caloriesMeasured}). Vuoto senza calorie, o con zero: «0 kcal» non si scrive.
      */
     @Transactional(readOnly = true)
     public java.util.Optional<Spent> caloriesOf(UUID userId, UUID activityId) {
         return activities.findByIdAndUserId(activityId, userId)
                 .filter(activity -> activity.getCalories() != null && activity.getCalories() > 0)
-                .map(activity -> new Spent(activity.getCalories(),
-                        !Activity.SOURCE_MANUAL.equals(activity.getSource())
-                                && !Activity.SOURCE_IN_APP.equals(activity.getSource())));
+                .map(activity -> new Spent(activity.getCalories(), caloriesMeasured(userId, activity)));
+    }
+
+    /**
+     * Se le calorie di un allenamento le ha misurate un dispositivo: la fonte della riga non è nostra, o un dispositivo
+     * l'ha osservato ({@link #measuredBySomething}). Solo la fonte non basta (revisione del 15/11): un orologio che si
+     * unisce a una registrazione dal vivo lascia la riga {@code IN_APP}, con le calorie sue, e la pagina diceva «stima».
+     * Una regola per «Cosa hai fatto» e per la pagina dell'allenamento ({@code ActivityQueryService.detail}).
+     */
+    public boolean caloriesMeasured(UUID userId, Activity activity) {
+        if (activity.getCalories() == null) {
+            return false;
+        }
+        boolean ours = Activity.SOURCE_MANUAL.equals(activity.getSource())
+                || Activity.SOURCE_IN_APP.equals(activity.getSource());
+        return !ours || measuredBySomething(userId, activity.getId());
     }
 
     /**

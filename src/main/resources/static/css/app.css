@@ -8007,10 +8007,14 @@ input, select, textarea { color-scheme: inherit; }
   letter-spacing: -.3px;
   font-variant-numeric: tabular-nums;
 }
-/* La carta di una corsa registrata dal vivo, nella pagina della seduta (10/10): distanza, passo e pause in tre caselle,
-   come il riepilogo della corsa. Qui e non in live.css: la pagina della seduta quel foglio non lo carica. */
+/* La carta di una corsa registrata dal vivo, nella pagina della seduta (10/10): distanza, passo e pause, e dal 15/11 le
+   calorie. Qui e non in live.css: la pagina della seduta quel foglio non lo carica. DUE PER DUE dal 16/11 (Luca: Distanza
+   · Velocita'/Passo, Pause · Calorie): a tre colonne le calorie restavano sole su una seconda riga. Con una casella in
+   meno - le ripetute senza pause, un allenamento senza calorie - l'ultima prende la riga intera, come la qualita' della
+   carta dell'ultima sessione, e la griglia resta ordinata. */
 .live-recap-title { margin: 0; font-size: 17px; }
-.live-recap-figures { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.live-recap-figures { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.live-recap-figures > .metric:last-child:nth-child(odd) { grid-column: 1 / -1; }
 .live-recap-figures .metric { padding: 8px; }
 .live-recap-figures .metric-label {
   overflow: hidden;
