@@ -82,4 +82,22 @@ class AProposalThatMovesIsDrawnTest {
                 week -> assertThat(week.changes()).extracting(AdaptedWeek.Change::op)
                         .containsExactly(AdaptedWeek.Op.MOVE, AdaptedWeek.Op.DROP));
     }
+
+    @Test
+    @DisplayName("una seduta saltata rifatta in un altro giorno si disegna come uno spostamento, con la sua freccia")
+    void aReopenOnAnotherDayIsDrawnAsAMove() {
+        when(sessions.between(eq(ATHLETE), eq(MONDAY), eq(MONDAY.plusDays(6)))).thenReturn(List.of(quality, gym));
+        var reopen = new WeekRearrangementService.Step("REOPEN", quality.getId(), quality.getPlannedOn().toString(),
+                quality.getDistanceKm(), MONDAY.plusDays(3).toString(), null);
+
+        AdaptedWeek week = service.ofSteps(ATHLETE, List.of(reopen), Locale.ITALIAN).orElseThrow();
+
+        assertThat(week.changes()).singleElement().satisfies(change -> {
+            assertThat(change.op()).isEqualTo(AdaptedWeek.Op.MOVE);
+            assertThat(change.from()).isEqualTo(1);
+            assertThat(change.to()).isEqualTo(3);
+        });
+        assertThat(week.adapted().get(3).items()).singleElement()
+                .satisfies(item -> assertThat(item.sport()).isEqualTo(SportType.RUNNING));
+    }
 }

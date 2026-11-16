@@ -154,6 +154,40 @@ class ChatActionButtonsTest {
     }
 
     /**
+     * La settimana con le linee dentro alla carta della proposta, senza la faccia di una carta (revisione del 16/11): con
+     * {@code card} aveva metallo, ombra e otto punti in più per lato accanto alle righe a filo.
+     */
+    @Test
+    @DisplayName("la settimana della proposta sta dentro alla carta, senza la faccia di una carta")
+    void theWeekIsPartOfTheCard() {
+        app.myono.dto.ProposalCard card = new app.myono.dto.ProposalCard("Riorganizzo così:", java.util.List.of(
+                new app.myono.dto.ProposalCard.Row("sport-running", "Ripetute", "martedì → lunedì", null, null, "spostata")),
+                movedToMonday(), app.myono.model.AppSection.REPLAN, "Apri «Riorganizza la settimana»", "", "", false);
+        app.myono.dto.ChatMessageView said = new app.myono.dto.ChatMessageView(true, "<p>Riorganizzo la settimana.</p>",
+                java.time.Instant.now(), java.util.List.of(), null, null, null, null);
+        java.util.Map<String, Object> model = new java.util.HashMap<>();
+        model.put("messages", java.util.List.of(said));
+        model.put("chatDays", app.myono.dto.ChatDay.group(java.util.List.of(said)));
+        model.put("hasPendingAction", true);
+        model.put("pendingAsksARating", false);
+        model.put("pendingOffersTwoWays", false);
+        model.put("pendingOffersAWorkoutChoice", false);
+        model.put("conversationId", java.util.UUID.randomUUID());
+        model.put("pendingIsWeek", true);
+        model.put("pendingCard", card.around("", "", true));
+        model.put("pendingCardMessage", said);
+        model.put("when", new AvailableInTheAppTest.Clock(java.time.ZoneId.of("Europe/Rome")));
+
+        String drawn = TemplatePages.view("fragments/chat-messages :: thread", model);
+
+        String inside = drawn.substring(drawn.indexOf("class=\"proposal-card\""));
+        assertThat(inside).contains("class=\"adapt-card proposal-week\"").contains("adapt-week-plan");
+        assertThat(drawn).doesNotContain("class=\"card adapt-card");
+        assertThat(inside.indexOf("proposal-week")).as("dentro alla carta, dopo le righe")
+                .isGreaterThan(inside.indexOf("proposal-rows"));
+    }
+
+    /**
      * Le ripetute da martedì a lunedì, la palestra ferma il mercoledì. Stava in {@code TheLifestylePageRendersTest} fino al
      * 13/11, quando la pagina degli orari se n'è andata: la proposta della chat la disegna con lo stesso frammento.
      */

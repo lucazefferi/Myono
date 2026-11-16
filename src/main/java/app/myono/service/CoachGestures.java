@@ -424,8 +424,11 @@ public class CoachGestures {
                         CoachOperations.dayLabel(session.plannedOn(), locale), described(form, locale)));
     }
 
-    /** La seduta come la rimanda il suo modulo, senza cambiare niente: il confronto che dice «non cambia niente». */
-    private static PlannedSessionForm asForm(PlannedSessionView session) {
+    /**
+     * La seduta come la rimanda il suo modulo, senza cambiare niente: il confronto che dice «non cambia niente», e quello che
+     * dice alla carta della chat quali campi cambiano ({@link ProposalCards}).
+     */
+    static PlannedSessionForm asForm(PlannedSessionView session) {
         return new PlannedSessionForm(session.plannedOn().toString(), text(session.plannedAt()), session.sport().name(),
                 text(session.distanceKm()), text(session.durationMin()), text(session.planId()), session.note(),
                 text(session.stations()));

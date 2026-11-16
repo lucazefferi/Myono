@@ -26,6 +26,7 @@ import app.myono.model.AppSection;
 import app.myono.model.EventKind;
 import app.myono.model.SessionKind;
 import app.myono.model.SportType;
+import app.myono.model.SupportedLanguage;
 import tools.jackson.core.JacksonException;
 import tools.jackson.databind.ObjectMapper;
 
@@ -76,34 +77,49 @@ public class ProposalCards {
         }
         LocalDate today = clock.today(userId);
         Sessions sessions = new Sessions(userId, today);
+        Optional<ProposalCard> card;
         try {
-            if (CoachPendingActions.TOGETHER.equals(proposal.type())) {
-                List<ProposalCard.Row> rows = new ArrayList<>();
-                AppSection link = null;
-                for (CoachPendingActions.Part part : CoachPendingActions.partsOf(proposal)) {
-                    Optional<ProposalCard> one = card(userId, part.type(), part.payload(), sessions, today, locale);
-                    if (one.isEmpty()) {
-                        // Un pacchetto con una parte senza carta resta la frase: una carta che ne dice metà mentirebbe.
-                        return Optional.empty();
-                    }
-                    rows.addAll(one.get().rows());
-                    link = link == null ? one.get().link() : link;
-                }
-                return rows.isEmpty() ? Optional.empty()
-                        : Optional.of(new ProposalCard(text(locale, "chat.proposal.title.change"), rows, null, link,
-                                text(locale, linkKey(link)), "", "", false));
-            }
-            return card(userId, proposal.type(), proposal.payload(), sessions, today, locale);
+            card = CoachPendingActions.TOGETHER.equals(proposal.type()) ? together(userId, proposal, sessions, today, locale)
+                    : card(userId, proposal.type(), proposal.payload(), sessions, today, locale, null);
         } catch (JacksonException unreadable) {
             return Optional.empty();
         }
+        // Una seduta, una data o un valore che la proposta nomina e la carta non sa dire: la carta resta sotto al paragrafo.
+        return sessions.saysAll() ? card : card.map(ProposalCard::partial);
     }
 
+    /** Un pacchetto: le righe di ogni parte in fila, e la settimana con le linee calcolata una volta per tutte le parti. */
+    private Optional<ProposalCard> together(UUID userId, CoachPendingActions.Pending proposal, Sessions sessions,
+            LocalDate today, Locale locale) {
+        List<ProposalCard.Row> rows = new ArrayList<>();
+        List<WeekRearrangementService.Step> moving = new ArrayList<>();
+        AppSection link = null;
+        for (CoachPendingActions.Part part : CoachPendingActions.partsOf(proposal)) {
+            Optional<ProposalCard> one = card(userId, part.type(), part.payload(), sessions, today, locale, moving);
+            if (one.isEmpty()) {
+                // Un pacchetto con una parte senza carta resta la frase: una carta che ne dice metà mentirebbe.
+                return Optional.empty();
+            }
+            rows.addAll(one.get().rows());
+            link = link == null ? one.get().link() : link;
+        }
+        AdaptedWeek week = moving.isEmpty() ? null : weeks.getObject().ofSteps(userId, moving, locale).orElse(null);
+        return rows.isEmpty() ? Optional.empty()
+                : Optional.of(new ProposalCard(text(locale, "chat.proposal.title.change"), rows, week, link,
+                        text(locale, linkKey(link)), "", "", false));
+    }
+
+    /**
+     * La carta di una proposta sola, o di una parte di un pacchetto.
+     *
+     * @param moving per una parte di un pacchetto, dove vanno i passi che spostano sedute: la settimana la disegna il
+     *               pacchetto, una volta; null per una proposta sola, che la disegna da sé
+     */
     private Optional<ProposalCard> card(UUID userId, String type, String payload, Sessions sessions, LocalDate today,
-            Locale locale) {
+            Locale locale, List<WeekRearrangementService.Step> moving) {
         return switch (type) {
             case CoachOperations.WEEK_REARRANGE -> rearranged(userId,
-                    json.readValue(payload, CoachOperations.RearrangePayload.class), sessions, today, locale);
+                    json.readValue(payload, CoachOperations.RearrangePayload.class), sessions, today, locale, moving);
             case CoachOperations.PAIN_CHOICE -> painChoice(
                     json.readValue(payload, CoachOperations.PainChoicePayload.class), sessions, today, locale);
             case CoachOperations.WEEK_SESSION_EDIT -> sessionEdit(
@@ -113,7 +129,7 @@ public class ProposalCards {
             case CoachGestures.EVENT_CHANGE -> eventChange(userId,
                     json.readValue(payload, CoachGestures.EventPayload.class), sessions, today, locale);
             case CoachGestures.TEST_REPLACE -> testsReplaced(userId,
-                    json.readValue(payload, CoachGestures.TestReplacePayload.class), today, locale);
+                    json.readValue(payload, CoachGestures.TestReplacePayload.class), sessions, today, locale);
             default -> Optional.empty();
         };
     }
@@ -121,7 +137,7 @@ public class ProposalCards {
     // ---------- la settimana riorganizzata, un dolore, i DOMS ----------
 
     private Optional<ProposalCard> rearranged(UUID userId, CoachOperations.RearrangePayload payload, Sessions sessions,
-            LocalDate today, Locale locale) {
+            LocalDate today, Locale locale, List<WeekRearrangementService.Step> moving) {
         if (payload.steps() == null) {
             return Optional.empty();
         }
@@ -129,18 +145,26 @@ public class ProposalCards {
         java.util.Set<UUID> easy = extra == null || extra.easy() == null ? java.util.Set.of()
                 : new java.util.HashSet<>(extra.easy());
         List<ProposalCard.Row> rows = rowsOf(payload.steps(), easy, sessions, today, locale);
-        gymRow(extra, today, locale).ifPresent(rows::add);
+        gymRow(extra, sessions, today, locale).ifPresent(rows::add);
         if (rows.isEmpty()) {
             return Optional.empty();
         }
-        boolean moves = payload.steps().stream().anyMatch(step -> "MOVE".equals(step.op()) || "CARRY".equals(step.op()));
-        String title = payload.pain() != null || extra != null && "pain".equals(extra.cause()) ? "chat.proposal.title.pain"
+        boolean moves = payload.steps().stream()
+                .anyMatch(step -> "CARRY".equals(step.op()) || AdaptedWeekService.drawnAsAMove(step));
+        // L'inverso per primo: quello di una proposta per un dolore porta il dolore anche lui (CoachOperations.applySteps),
+        // e si chiamava «Per il dolore cambio così:» mentre rimetteva la settimana com'era (revisione del 16/11).
+        String title = payload.undo() ? "chat.proposal.title.undo"
+                : payload.pain() != null || extra != null && "pain".equals(extra.cause()) ? "chat.proposal.title.pain"
                 : extra != null && "doms".equals(extra.cause()) ? "chat.proposal.title.doms"
-                : payload.undo() ? "chat.proposal.title.undo"
                 : moves ? "chat.proposal.title.rearrange" : "chat.proposal.title.change";
         // Le linee della riorganizzazione quando la proposta sposta sedute dentro una settimana (F6): la stessa carta di
-        // «Riorganizza la settimana». Un dolore che accorcia senza spostare resta righe.
-        AdaptedWeek week = moves ? weeks.getObject().ofSteps(userId, payload.steps(), locale).orElse(null) : null;
+        // «Riorganizza la settimana». Un dolore che accorcia senza spostare resta righe. In un pacchetto le disegna lui.
+        AdaptedWeek week = null;
+        if (moves && moving != null) {
+            moving.addAll(payload.steps());
+        } else if (moves) {
+            week = weeks.getObject().ofSteps(userId, payload.steps(), locale).orElse(null);
+        }
         AppSection link = moves && !payload.undo() ? AppSection.REPLAN : AppSection.SCHEDULED;
         return Optional.of(new ProposalCard(text(locale, title), rows, week, link, text(locale, linkKey(link)), "", "",
                 false));
@@ -161,6 +185,7 @@ public class ProposalCards {
         for (Map.Entry<UUID, List<WeekRearrangementService.Step>> one : bySession.entrySet()) {
             PlannedSessionView session = sessions.get(one.getKey());
             if (session == null) {
+                // Sparita nel frattempo: la riga non c'è, e Sessions lo ricorda (la carta non prende il posto del paragrafo).
                 continue;
             }
             LocalDate from = session.plannedOn();
@@ -183,10 +208,12 @@ public class ProposalCards {
                         after = minutes(step.min(), locale);
                     }
                     case "DROP" -> word = text(locale, "chat.proposal.word.dropped");
-                    case "REOPEN" -> word = text(locale, "chat.proposal.word.back");
-                    default -> {
-                        // Un passo che non si vede in una riga.
+                    case "REOPEN" -> {
+                        // Rifatta in un altro giorno (PlanReconciliation.stepsOf, e l'inverso di un DROP con giorno).
+                        word = text(locale, "chat.proposal.word.back");
+                        to = date(step.toDay());
                     }
+                    default -> sessions.unsaid();
                 }
             }
             // Lo spostamento sta nella riga piccola, con la freccia («giovedì → venerdì»), e a destra resta la parola: «spostata
@@ -204,12 +231,16 @@ public class ProposalCards {
     }
 
     /** La palestra che carica la zona e resta in calendario: si alleggerisce all'apertura, e la carta lo dice in una riga. */
-    private Optional<ProposalCard.Row> gymRow(CoachOperations.PainCard extra, LocalDate today, Locale locale) {
+    private Optional<ProposalCard.Row> gymRow(CoachOperations.PainCard extra, Sessions sessions, LocalDate today,
+            Locale locale) {
         if (extra == null || extra.gymDays() == null || extra.gymDays().isEmpty()) {
             return Optional.empty();
         }
-        List<String> days = extra.gymDays().stream().map(ProposalCards::date).filter(Objects::nonNull)
-                .map(day -> day(day, today, locale)).toList();
+        List<LocalDate> read = extra.gymDays().stream().map(ProposalCards::date).filter(Objects::nonNull).toList();
+        if (read.size() < extra.gymDays().size()) {
+            sessions.unsaid();
+        }
+        List<String> days = read.stream().map(day -> day(day, today, locale)).toList();
         if (days.isEmpty()) {
             return Optional.empty();
         }
@@ -247,7 +278,7 @@ public class ProposalCards {
                             text(locale, "chat.proposal.word.orDropped"))
                     : row);
         }
-        gymRow(payload.card(), today, locale).ifPresent(rows::add);
+        gymRow(payload.card(), sessions, today, locale).ifPresent(rows::add);
         return rows.isEmpty() ? Optional.empty()
                 : Optional.of(new ProposalCard(text(locale, "chat.proposal.title.pain"), rows, null,
                         AppSection.SCHEDULED, text(locale, linkKey(AppSection.SCHEDULED)), "", "", false));
@@ -303,27 +334,51 @@ public class ProposalCards {
                     null, AppSection.SCHEDULED, text(locale, linkKey(AppSection.SCHEDULED)), "", "", false));
         }
         var form = payload.form();
-        LocalDate to = date(form.day());
-        boolean moves = to != null && !to.equals(session.plannedOn());
-        String before = null;
-        String after = null;
-        BigDecimal km = number(form.distanceKm());
-        if (km != null && (session.distanceKm() == null || km.compareTo(session.distanceKm()) != 0)) {
-            before = km(session.distanceKm(), locale);
-            after = km(km, locale);
+        var seen = CoachGestures.asForm(session);
+        // Quello che la riga non sa dire - lo sport, il piano, la nota, le stazioni, un valore tolto - lascia il paragrafo:
+        // la carta che lo sostituisce deve dire tutto quello che si conferma (revisione del 16/11).
+        if (!Objects.equals(form.sport(), seen.sport()) || !Objects.equals(form.planId(), seen.planId())
+                || !Objects.equals(form.note(), seen.note()) || !Objects.equals(form.stations(), seen.stations())
+                || !Objects.equals(form.sportName(), seen.sportName())) {
+            sessions.unsaid();
         }
+        LocalDate to = date(form.day());
+        if (to == null) {
+            sessions.unsaid();
+        }
+        boolean moves = to != null && !to.equals(session.plannedOn());
+        BigDecimal km = number(form.distanceKm());
+        boolean kmChanges = !Objects.equals(blank(form.distanceKm()), seen.distanceKm())
+                && (km == null || session.distanceKm() == null || km.compareTo(session.distanceKm()) != 0);
+        String newKm = kmChanges ? km(km, locale) : null;
         Integer min = whole(form.durationMin());
         Integer was = session.durationMin() == null ? null : session.durationMin().intValue();
-        if (after == null && min != null && !min.equals(was)) {
+        boolean minChanges = !Objects.equals(blank(form.durationMin()), seen.durationMin()) && !Objects.equals(min, was);
+        String newMin = minChanges ? minutes(min, locale) : null;
+        String time = blank(form.time());
+        boolean timeChanges = !Objects.equals(time, seen.time());
+        if (kmChanges && newKm == null || minChanges && newMin == null || timeChanges && time == null) {
+            sessions.unsaid();
+        }
+        // I km a destra, in fila; i minuti a destra quando sono loro il cambio, nella riga piccola quando ci sono i km; l'ora
+        // nella parola, sotto i valori o da sola: nella riga piccola, a 360, «ven · 1h05 · alle 07:00» si tagliava (misurato
+        // nel banco). Fino al 16/11 un cambio di km, minuti e ora diceva i km soli.
+        String before = null;
+        String after = null;
+        String note = null;
+        if (newKm != null) {
+            before = km(session.distanceKm(), locale);
+            after = newKm;
+            note = newMin;
+        } else if (newMin != null) {
             before = minutes(was, locale);
-            after = minutes(min, locale);
+            after = newMin;
         }
-        String word = null;
-        if (after == null && form.time() != null && !form.time().isBlank()
-                && !form.time().equals(session.hasTime() ? session.timeLabel() : null)) {
-            word = text(locale, "chat.action.summary.at", form.time());
+        String word = timeChanges && time != null ? text(locale, "chat.action.summary.at", time) : null;
+        when = moved(session.plannedOn(), moves ? to : null, today, locale, after != null);
+        if (note != null) {
+            when = when + " · " + note;
         }
-        when = moved(session.plannedOn(), moves ? to : null, today, locale, before != null && after != null);
         if (after == null && word == null) {
             word = text(locale, moves ? "chat.proposal.word.moved" : "chat.proposal.word.changed");
         }
@@ -352,14 +407,24 @@ public class ProposalCards {
             LocalDate to = date(payload.isoDay());
             boolean moves = to != null && !to.equals(event.eventOn());
             boolean renames = payload.title() != null && !payload.title().equals(event.title());
-            rows.add(new ProposalCard.Row(icon, event.title(), moved(event.eventOn(), moves ? to : null, today, locale, renames),
-                    renames ? event.title() : null, renames ? payload.title() : null,
-                    moves ? text(locale, event.kind() == EventKind.TEST ? "chat.proposal.word.testMoved"
-                            : "chat.proposal.word.moved") : null));
+            // Il nome nuovo sta nel nome della riga, che va a capo con i puntini, e a destra la parola: i due titoli liberi
+            // nella colonna di destra, che non cede, a 360 uscivano dal fumetto (revisione del 16/11). Lo spostamento lo dice
+            // la freccia nella riga piccola.
+            boolean test = event.kind() == EventKind.TEST;
+            String word = renames ? text(locale, test ? "chat.proposal.word.testRenamed" : "chat.proposal.word.renamed")
+                    : moves ? text(locale, test ? "chat.proposal.word.testMoved" : "chat.proposal.word.moved") : null;
+            if (word == null) {
+                // Né il giorno né il nome: un cambio che la riga non sa dire.
+                sessions.unsaid();
+                word = text(locale, "chat.proposal.word.changed");
+            }
+            rows.add(new ProposalCard.Row(icon, renames ? payload.title() : event.title(),
+                    moved(event.eventOn(), moves ? to : null, today, locale, false), null, null, word));
             // Il test prende il posto delle sedute della sua disciplina in quel giorno (13/11): una riga per seduta, «al suo
             // posto il test», dalle sedute di adesso come la proposta le ha trovate.
             if (moves && event.kind() == EventKind.TEST && event.sport() != null) {
                 for (var replaced : events.wouldReplace(userId, event.sport(), event.eventOn(), to)) {
+                    // Una seduta che non si trova fra quelle lette lo segna in Sessions, e la carta resta sotto al paragrafo.
                     PlannedSessionView session = sessions.get(replaced.getId());
                     if (session != null) {
                         rows.add(new ProposalCard.Row(icon(session.sport()), name(session, locale),
@@ -376,12 +441,19 @@ public class ProposalCards {
                 false));
     }
 
-    private Optional<ProposalCard> testsReplaced(UUID userId, CoachGestures.TestReplacePayload payload, LocalDate today,
-            Locale locale) {
+    /** I test che tornano sedute normali, letti insieme in una lettura sola: una per test era una query per riga. */
+    private Optional<ProposalCard> testsReplaced(UUID userId, CoachGestures.TestReplacePayload payload, Sessions sessions,
+            LocalDate today, Locale locale) {
+        java.util.Set<UUID> ids = payload.eventIds() == null ? java.util.Set.of()
+                : new java.util.LinkedHashSet<>(payload.eventIds());
+        List<AthleteEventView> found = ids.isEmpty() ? List.of() : events.byIds(userId, ids);
+        if (found.size() < ids.size()) {
+            sessions.unsaid();
+        }
         List<ProposalCard.Row> rows = new ArrayList<>();
-        for (UUID id : payload.eventIds() == null ? List.<UUID>of() : payload.eventIds()) {
-            events.view(userId, id, today).ifPresent(test -> rows.add(new ProposalCard.Row("clock", test.title(),
-                    day(test.eventOn(), today, locale), null, null, text(locale, "chat.proposal.word.normal"))));
+        for (AthleteEventView test : found) {
+            rows.add(new ProposalCard.Row("clock", test.title(), day(test.eventOn(), today, locale), null, null,
+                    text(locale, "chat.proposal.word.normal")));
         }
         return rows.isEmpty() ? Optional.empty()
                 : Optional.of(new ProposalCard(text(locale, "chat.proposal.title.change"), rows, null,
@@ -393,8 +465,8 @@ public class ProposalCards {
     /**
      * La carta al posto del primo paragrafo del riepilogo, dentro al messaggio che lo porta: quello che il messaggio dice
      * prima resta sopra, il resto della prosa di Java sotto, e la domanda finale («Confermi?», «Le tolgo, le riduco…») la
-     * dice la carta sopra ai bottoni. Se il paragrafo non si trova - un messaggio scritto in un altro modo - il fumetto resta
-     * com'è e la carta viene sotto.
+     * dice la carta sopra ai bottoni. Se il paragrafo non si trova - un messaggio scritto in un altro modo - o la carta non
+     * dice tutto quello che si conferma ({@link ProposalCard#complete}), il fumetto resta com'è e la carta viene sotto.
      *
      * <p>Tutto in HTML già passato dal sanitizer: il messaggio intero e il paragrafo reso da solo con lo stesso renderer; i
      * pezzi tagliati ai bordi dei blocchi restano HTML pulito.
@@ -407,16 +479,20 @@ public class ProposalCards {
         }
         String first = renderer.toSafeHtml(proposal.summary().split("\n\n", 2)[0]).strip();
         int at = first.isEmpty() ? -1 : html.indexOf(first);
-        if (at < 0) {
+        if (at < 0 || !card.complete()) {
             return card.around("", "", false);
         }
         String lead = html.substring(0, at).strip();
         String tail = html.substring(at + first.length()).strip();
-        for (String key : List.of("chat.action.confirmation", "pain.confirm", "pain.choice.question")) {
-            String[] around = messages.getMessage(key, new Object[] {"\u0001"}, locale).split("\u0001", 2);
-            if (around.length == 2) {
-                lead = withoutEnd(lead, around[0]);
-                tail = withoutEnd(tail, around[1]);
+        // In tutte e due le lingue: il messaggio è scritto nella lingua di quando la proposta è nata, e un atleta che ha
+        // cambiato lingua dopo vedeva «Riepilogo:» e «Confermi?» accanto alla domanda della carta.
+        for (SupportedLanguage language : SupportedLanguage.values()) {
+            for (String key : List.of("chat.action.confirmation", "pain.confirm", "pain.choice.question")) {
+                String[] around = messages.getMessage(key, new Object[] {"\u0001"}, language.toLocale()).split("\u0001", 2);
+                if (around.length == 2) {
+                    lead = withoutEnd(lead, around[0]);
+                    tail = withoutEnd(tail, around[1]);
+                }
             }
         }
         return card.around(lead, tail, true);
@@ -510,6 +586,11 @@ public class ProposalCards {
         }
     }
 
+    /** Il testo del modulo, o null quando è vuoto: come {@link CoachGestures#asForm} scrive un valore che non c'è. */
+    private static String blank(String raw) {
+        return raw == null || raw.isBlank() ? null : raw.strip();
+    }
+
     private static Integer whole(String raw) {
         try {
             return raw == null || raw.isBlank() ? null : Integer.valueOf(raw.strip());
@@ -530,11 +611,25 @@ public class ProposalCards {
     /**
      * Le sedute dell'atleta lette una volta per carta, da una settimana fa a quattro mesi avanti: le stesse che i passi
      * nominano (una proposta guarda questa settimana e la prossima, un cambio fino a {@link CoachGestures#SESSIONS_AHEAD}).
+     *
+     * <p>E ricorda se la carta ha lasciato fuori qualcosa che la proposta nomina: una seduta sparita nel frattempo, un test che
+     * non c'è più, un valore che la riga non sa dire. Saltata in silenzio, la carta prendeva il posto del paragrafo che la
+     * diceva (revisione del 16/11).
      */
     private final class Sessions {
         private final UUID userId;
         private final LocalDate today;
         private Map<UUID, PlannedSessionView> byId;
+        private boolean unsaid;
+
+        /** Qualcosa che la proposta cambia e che la carta non dice. */
+        void unsaid() {
+            unsaid = true;
+        }
+
+        boolean saysAll() {
+            return !unsaid;
+        }
 
         Sessions(UUID userId, LocalDate today) {
             this.userId = userId;
@@ -550,7 +645,11 @@ public class ProposalCards {
                 planned.plannedBetween(userId, today.minusDays(7), today.plusDays(CoachGestures.SESSIONS_AHEAD))
                         .forEach(session -> byId.put(session.id(), session));
             }
-            return byId.get(id);
+            PlannedSessionView session = byId.get(id);
+            if (session == null) {
+                unsaid();
+            }
+            return session;
         }
     }
 }

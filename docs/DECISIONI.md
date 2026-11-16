@@ -50470,6 +50470,7 @@ dal banco.
 
 Provato: `mvn -o -q clean test` verde da pulito. Guardato nel banco a 390 punti, scala 2, in Galassia e in Bento: la scheda «In
 programma» con «Oggi · Corsa» e «Domani · Palestra» una sotto l'altra, e la piega «Registra un pasto» aperta.
+
 ## 2026-11-16 (3) — In chat ogni proposta che tocca sedute è una carta come la vetrina: le righe in fila, le linee della settimana, il collegamento
 
 **Cosa ha chiesto Luca**, con due catture della vetrina («Il piano si adatta»: la carta «Per il dolore cambio così:» con
@@ -50491,8 +50492,8 @@ coach come una carta - un titolo breve («Per il dolore cambio così:», «Spost
 così:»), una riga per seduta con la sagoma, il nome, il giorno in maiuscoletto con una nota («lunedì · ritmo facile»), a
 destra il valore di prima barrato e il nuovo nell'accento o una parola («tolta», «spostata», «più leggera», «al suo posto il
 test»), poi la prosa che resta, «Confermi?», i bottoni e il collegamento: il calendario per le sedute, un dolore, un test;
-«Riorganizza la settimana» per una settimana riorganizzata, con le due file e le linee dentro alla carta (ora `card
-adapt-card`, e le linee si vedono). Le righe e i valori li scrive Java dai passi salvati della proposta e dalle sedute di
+«Riorganizza la settimana» per una settimana riorganizzata, con le due file e le linee dentro alla carta (le linee si vedono:
+prima `card adapt-card`, dalla revisione sotto `adapt-card proposal-week`, con le tinte non più legate a `.card`). Le righe e i valori li scrive Java dai passi salvati della proposta e dalle sedute di
 adesso; il modello non scrive niente di nuovo, e nessun numero è suo. Il messaggio salvato non cambia: è lui che dice che la
 proposta è stata detta (`CoachPendingActions.spokenSince`) ed è lui che il modello rilegge; la carta prende nel fumetto il posto
 del **primo paragrafo** del riepilogo e della domanda finale (`ProposalCards.placed`, sull'HTML già passato dal sanitizer), e
@@ -50522,9 +50523,49 @@ lascia com'è. Valori in fila. Palestra più leggera. [...] Correggi le colonne 
 chat. `AdaptedWeek.Item.label` scrive i minuti dopo l'ora con due cifre, «1h05», come ogni altra durata dell'app (il sonno
 «7h 05m», `RecoveryFacts`, `app.js`), che li aveva già (`AWeekColumnSaysItsMinutesTest`). E nel fumetto, a 360, le colonne
 erano larghe 33 punti: «9,5 km» ne chiede 35 e la sagoma con la freccia che scende 38, e le cifre toccavano il bordo. Nella
-carta della chat la settimana prende otto punti per lato dal fumetto e sagoma, freccia e cifra sono più piccole: colonne da 36,
-contenuto al più 32 (misurato nel banco a 360 e a 390).
+carta della chat sagoma, freccia e cifra sono più piccole, e la settimana prende spazio ai lati (fino alla revisione otto punti
+per lato dal fumetto, ora quattro oltre il bordo interno della carta della proposta): colonne da 35, contenuto al più 32
+(misurato nel banco a 360 e a 390).
 
 **Non fatto, e perché.** Le proposte che non toccano sedute né date (obiettivi, note, infortuni, pesate, schede, piani, un
 allenamento da una foto) restano la frase com'erano; un pacchetto con una parte senza carta resta la frase intera. Una proposta
 conservata prima del 16/11 non ha la `PainCard`: niente «ritmo facile» né riga della palestra (dura al più 24 ore).
+
+**La revisione indipendente** (16/11, sullo stesso ramo, prima del merge). La carta prende il posto del paragrafo che l'atleta
+conferma, quindi deve dire tutto quello che si conferma, o non sostituirlo. Corretto:
+1. **Un cambio di km, minuti e ora insieme mostrava i km soli** (`sessionChange`). Ora i km in fila a destra, i minuti nella
+   riga piccola («ven · 1h05»), l'ora nella parola sotto i valori («alle 07:00»): nella riga piccola, a 360, «ven · 1h05 · alle
+   07:00» si tagliava (misurato nel banco). E in generale: un campo cambiato che la riga non sa dire - lo sport, il piano, la
+   nota, le stazioni, un valore tolto - fa restare il paragrafo (`ProposalCard.complete`, e `placed` non sostituisce).
+2. **Il passo inverso di una proposta per un dolore** porta il dolore anche lui (`CoachOperations.applySteps`), e si chiamava
+   «Per il dolore cambio così:»: l'inverso si guarda per primo, «Rimetto la settimana com'era:».
+3. **Una seduta saltata rifatta in un altro giorno** (`REOPEN` con il giorno nuovo: `PlanReconciliation.stepsOf`, e l'inverso di
+   un `DROP` con giorno) mostrava il giorno vecchio e niente linee: ora la freccia fra i due giorni, e `AdaptedWeekService.ofSteps`
+   la disegna come uno spostamento (`drawnAsAMove`).
+4. **Un evento rinominato** metteva i due titoli liberi nella colonna di destra, che non cede, e a 360 uscivano dal fumetto: il
+   titolo nuovo sta nel nome della riga, con i puntini, e a destra «rinominato» per un test, «rinominata» per una gara
+   (`chat.proposal.word.testRenamed`, `.renamed`, nelle due lingue).
+5. **Un errore dentro `ProposalCards`** (oltre al JSON che non si legge) era un 500 sulla chat: `CoachActionTurns.cardOf` lo prende,
+   scrive nel registro il tipo della proposta e la classe dell'errore, e lascia la frase com'era.
+6. **Letture**: i test che tornano sedute normali si leggono in una lettura (`AthleteEventService.byIds`), non uno per uno; in un
+   pacchetto la settimana con le linee si calcola una volta per tutte le parti, e sta nella carta (prima si calcolava per parte
+   e si buttava).
+7. **Una seduta sparita nel frattempo** era saltata in silenzio, e la carta prendeva il posto del paragrafo che la nominava: ora
+   una riga che non si può disegnare (una seduta, un test, un giorno della palestra che non si legge, un passo sconosciuto) lascia
+   il paragrafo. E un atleta che cambia lingua fra la proposta e la pagina: «Riepilogo:» e la domanda si tolgono in tutte e due le
+   lingue, perché il messaggio è scritto in quella di quando la proposta è nata.
+8. **La settimana dentro al fumetto aveva la faccia intera di una carta** (metallo, ombra, ventiquattro punti sopra e sotto, otto
+   più larga per lato) accanto alle righe a filo della carta della proposta: guardata in Galassia e Bento a 390, stonava. Ora sta
+   dentro alla carta della proposta, sotto un filo come le righe, `adapt-card proposal-week` senza `card`; le tinte delle linee
+   (`.adapt-card .is-cN`), il tocco su un giorno (`has-script`, `is-focus`) e l'arrivo delle sagome non chiedono più `.card`.
+   Provato nel banco: le linee hanno la loro tinta, il tocco su domenica accende i due perché.
+
+Provato: ogni correzione con la sua prova vista rossa prima (`AProposalIsACardTest`, `AProposalThatMovesIsDrawnTest`,
+`CoachActionTurnsTest`, `ChatActionButtonsTest.theWeekIsPartOfTheCard`), più una di `placed` sul messaggio vero
+(`chat.action.confirmation`, con «Riepilogo:»). Catture prima e dopo a 360 e 390, Galassia e Bento.
+
+**Non fatto, e perché (revisione).** `EVENT_CREATE` (una data nuova) e `PLAN_CHANGE` (pausa, ripresa, chiusura di un piano)
+restano in prosa: una data nuova non ha una riga di prima, e un piano non è una seduta; sono una carta il giorno che Luca lo
+chiede. Il collegamento «Apri «Riorganizza la settimana»» porta a `/planned?ripianifica=`, che **calcola una proposta sua**:
+può essere diversa da quella del coach, che l'atleta conferma in chat. Un titolo nuovo molto lungo nella riga si legge con i
+puntini: per intero lo dice il messaggio dell'atleta sopra, e il calendario dopo il «sì».
