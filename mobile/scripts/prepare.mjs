@@ -221,6 +221,7 @@ const IOS_ITALIAN = {
   NSHealthShareUsageDescription: 'Myono legge i passi di ogni giorno e le calorie attive e a riposo, quanto hai dormito ogni notte e i riepiloghi degli allenamenti, come durata, distanza, frequenza cardiaca, potenza, cadenza, dislivello e calorie, e li manda al tuo account, dove il coach AI li usa per i suoi consigli. Dopo che l\'hai permesso nell\'app, li rilegge ogni volta che apri l\'app e quando lo chiedi; mai in sottofondo o ad app chiusa.',
   NSHealthUpdateUsageDescription: 'Myono non scrive mai niente in Salute: legge solo i dati descritti sopra, dopo che l\'hai permesso.',
   NSCameraUsageDescription: 'Myono usa la fotocamera solo quando scegli di scattare una foto: un pasto da stimare, una scheda di palestra o una dieta da trascrivere, o la tua foto del profilo. Le foto si leggono e si buttano; si tiene solo la foto del profilo.',
+  NSPhotoLibraryAddUsageDescription: 'Myono aggiunge un\'immagine alle tue Foto solo quando scegli Salva immagine per la cartolina di un allenamento. Non legge mai la tua libreria di foto.',
   NSMicrophoneUsageDescription: 'Myono usa il microfono solo mentre detti un messaggio al coach: da quando tocchi il microfono a quando tocchi invia.',
   NSSpeechRecognitionUsageDescription: 'Myono trasforma la tua voce in testo mentre detti un messaggio al coach.',
   NSLocationWhenInUseUsageDescription: 'Myono usa la tua posizione per misurare distanza e passo mentre corri: da quando tocchi Avvia a quando metti in pausa, fermi o salvi, anche a schermo bloccato o con un\'altra app aperta, e iOS mostra che è in uso. La posizione resta sul telefono e non viene mandata a Myono né salvata; quando tocchi Salva si salvano solo i totali.'
@@ -370,6 +371,11 @@ for (const platform of platforms) {
     // profile, and dictation on the bar. Without these iOS closes the app at the camera and refuses
     // the microphone on every tap - and App Review rejects the build.
     info.NSCameraUsageDescription = 'Myono uses the camera only when you choose to take a photo: a meal to estimate, a gym schedule or a diet sheet to transcribe, or your profile picture. Photos are read and discarded; only the profile picture is kept.';
+    // «Salva immagine» della cartolina (16/11, Luca: «Non va più né salva immagine né condividi nella card storie», dal
+    // browser sì). Il foglio che navigator.share apre in WKWebView è dell'app, e la sua «Salva immagine» scrive nelle Foto
+    // con i permessi dell'app: senza questa frase iOS chiude l'app al tocco. Solo aggiungere: la libreria non si legge mai,
+    // il selettore delle foto non chiede permessi (native-projects.test.mjs).
+    info.NSPhotoLibraryAddUsageDescription = 'Myono adds a picture to your Photos only when you choose Save Image for the share card of a workout. It never reads your photo library.';
     info.NSMicrophoneUsageDescription = 'Myono uses the microphone only while you dictate a message to the coach: from when you tap the microphone until you tap send.';
     info.NSSpeechRecognitionUsageDescription = 'Myono turns your voice into text while you dictate a message to the coach.';
     // La corsa dal vivo (10/10): la posizione «mentre la usi», mai «sempre» - niente NSLocationAlways*

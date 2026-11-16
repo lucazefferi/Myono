@@ -206,6 +206,12 @@ there needs no new build.
 `NSHealthUpdateUsageDescription` says it never writes. App Store Connect refuses an app with the HealthKit entitlement
 without both (the other 409 of the first upload).
 
+**A sentence for adding to Photos, and none for reading them** (16/11). The share card opens the phone's share sheet with
+`navigator.share`, and inside the app that sheet belongs to the app: its «Salva immagine» writes to the photo library with
+the app's permissions, and without `NSPhotoLibraryAddUsageDescription` iOS closes the app at the tap. Safari has its own,
+which is why the same page saved from the browser. Only the add key: the app never reads the library (the photo picker
+asks for nothing). Builds up to 55 do not have it, and nothing on the site can give it to them (DECISIONI 2026-11-16 (1)).
+
 **Manual signing, on purpose.** Xcode's automatic signing would need no certificate made by hand,
 but it wants an App Store Connect key with the **Admin** role inside the build, which is the job that
 runs third-party code. Here the certificate and the profile are made once in the browser, and the key

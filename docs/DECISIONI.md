@@ -989,6 +989,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-11-07 (32) — Dopo la lettura di Salute all'apertura la Home si ridisegna da sola; la lettura ad app chiusa resta a Luca, Garmin diretto è scartato
 - 2026-11-09 (9) — Il telefono sempre in verticale, il tablet gira con il dispositivo: l'app Android e iPhone e la webapp installata
 - 2026-11-13 (7) — Nell'app nativa «Mantieni l'accesso» parte spuntato; la password salvata aspetta il collegamento app-sito
+- 2026-11-16 (1) — «Salva immagine» della cartolina chiude l'app su iPhone: l'app non dice a iOS perché aggiunge alle Foto
 
 ### Sicurezza, dati e produzione
 
@@ -50385,3 +50386,43 @@ com'è (vista rossa prima della correzione), e il nome scritto letto su una riga
 `PowerAndCadenceReachTheWorkoutPageTest.aWatchMakesTheCaloriesMeasured` (viste rosse); `TheLiveRecapIsTwoByTwoTest`, alla
 cascata nei due stili (vista rossa a tre colonne); `ALiveRunIsInTheHistoryIT.theHistoryCarriesTheCalories` con le calorie da
 `canon`. Guardato nel banco a 390 e a 360, in Galassia e in Bento.
+
+## 2026-11-16 (1) — «Salva immagine» della cartolina chiude l'app su iPhone: l'app non dice a iOS perché aggiunge alle Foto
+
+Luca, 16/11, dall'iPhone, con la v1.13.44 in produzione: *«Non va più né salva immagine né condividi nella card storie»*, e
+poi: *«Da web app sì, da app iPhone no»*.
+
+**La causa.** Su iPhone «Salva l'immagine» e «Condividi» aprono tutti e due il foglio di condivisione del telefono
+(`navigator.share` con il file, `story.js`, `salvaDalFoglio` e `condividiNativo`, dal 2026-11-01 (4)), e la foto si salva
+toccando «Salva immagine» in cima al foglio. Nell'app quel foglio non è di Safari: WKWebView lo apre dentro l'app
+(`UIActivityViewController`), e «Salva immagine» scrive nella libreria delle foto con i permessi dell'app. Un'app che scrive
+nelle Foto deve dire a iOS perché, con `NSPhotoLibraryAddUsageDescription` nell'Info.plist; senza, iOS la chiude al tocco.
+`mobile/scripts/prepare.mjs`, che scrive l'Info.plist, ha la fotocamera, il microfono, la voce, la posizione e Salute, e non
+questa: la build 55 non l'ha mai avuta. Safari la frase ce l'ha, ed è per questo che la stessa pagina, con lo stesso codice e
+sullo stesso indirizzo (`www.hybrx.it`), dal browser salva. Già il 01/11 Luca aveva scritto, con la cattura del foglio, che
+«Salva immagine» *«non permette di salvare l'immagine nel telefono»*: la correzione di quel giorno ha fatto aprire il foglio
+anche a «Salva l'immagine», ma il guasto era nel tocco dentro al foglio, e quello è rimasto.
+
+**Come l'ho trovata.** Nel banco, Chromium a 390 con l'iPhone e l'app finti (lo user agent dell'app, `Capacitor`,
+`navigator.canShare` e `navigator.share` che registrano la chiamata): la cartolina si costruisce, il file `myono.jpg` arriva
+a `navigator.share` 25-40 ms dopo il tocco, dentro al gesto, senza errori in console, con la palestra, la corsa e le ripetute;
+dal computer scarica. Anche una pagina rimasta aperta da prima del cambio di nome, con lo `story.js` di allora e quello di
+adesso insieme, condivide. Nel registro delle richieste di Railway del 16/11 c'è la prova di Luca: l'app apre la cartolina
+(09:45, 09:47, 09:49), il marchio e i caratteri arrivano con 200, e dopo ogni tentativo l'app riparte da capo (`GET /` alle
+09:47 e alle 09:48) o lascia a metà le richieste aperte (499 alle 09:49: il processo non c'è più); quattro secondi dopo, da
+Safari, la stessa cartolina funziona. Il server non vede niente perché il guasto è tutto sul telefono.
+
+**Ora.** `prepare.mjs` scrive `NSPhotoLibraryAddUsageDescription`, in inglese e in italiano (`IOS_ITALIAN`): Myono aggiunge
+un'immagine alle Foto solo quando si sceglie «Salva immagine» per la cartolina, e non legge mai la libreria. Solo l'aggiunta,
+non la lettura (`NSPhotoLibraryUsageDescription`): il selettore delle foto non chiede permessi, e un permesso che l'app non usa
+è una domanda in più a chi la installa e ad App Review.
+
+**Non fatto, e perché.** La frase vive nell'app, non sul sito: **la build 55 installata non la prende**, e niente che il server
+mandi la può aggiungere. Fino alla build nuova, nell'app «Salva immagine» chiude l'app; dal foglio gli altri posti (Instagram,
+«Salva su File») non scrivono nelle Foto e non dovrebbero toccare il permesso, ma non li ho potuti provare su un iPhone. Non ho
+tolto «Salva immagine» né cambiato i due bottoni nell'app: il foglio è di iOS e la pagina non ne sceglie le voci, e far dire
+alla cartolina «per salvare nelle Foto usa il browser» è una scelta di Luca (in fondo alla risposta). Non verificato su un
+telefono vero: che iOS, con la frase, chieda il permesso una volta e salvi.
+
+Provato: `native-projects.test.mjs`, la prova nuova *the share sheet can save the story card to Photos*, rossa su
+`prepare.mjs` di prima; quella delle traduzioni chiede la frase italiana accanto all'inglese. `npm test` in `mobile` 148 verdi.

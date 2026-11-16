@@ -3659,6 +3659,10 @@ segreti della chiave (`HYBRX_KEYSTORE_BASE64`, `HYBRX_KEYSTORE_PASSWORD`, `HYBRX
 Luca, poi si rilancia il workflow. Il conto dei minuti: un giro completo costa circa 35-40 centesimi dei $12 al mese del piano
 gratuito, quasi tutti per la build su Mac.
 
+**Il 16/11, un motivo in più per la build nuova su iPhone**: «Salva immagine» della cartolina chiude l'app 55, perché non dichiara
+a iOS perché aggiunge alle Foto (DECISIONI 2026-11-16 (1)). La frase è in `prepare.mjs`; arriva ai telefoni solo con una build,
+e dopo si prova: cartolina, «Salva l'immagine», «Salva immagine», iOS chiede il permesso una volta, l'immagine è nelle Foto.
+
 ## 65. Il piano di allenamento usa le schede dell'atleta e le sue sedute scritte a mano — *chiesto il 02/11; passi 0-4, R e F fatti il 02/11; il 03/11 le schede di Myono che si aprono dal piano, lo scarico applicato dal tracker, la forma che manca e la creazione guidata nel piano; resta il 5*
 
 Luca, 02/11: *«bisogna fare in modo che la creazione del piano di allenamento riconosce le schede già caricate dall'utente, le
