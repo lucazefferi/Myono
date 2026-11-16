@@ -126,7 +126,8 @@
                 <th:block th:replace="~{fragments/proposal-card :: card(${pendingCard})}"></th:block>
                 <div class="bubble-text proposal-tail" th:unless="${#strings.isEmpty(pendingCard.tail())}"
                      th:utext="${pendingCard.tail()}">La gara di domenica resta com'è.</div>
-                <p class="proposal-ask" th:text="${pendingOffersTwoWays} ? #{chat.proposal.askWays} : #{chat.proposal.ask}">Confermi?</p>
+                <p class="proposal-ask" th:text="${pendingChecksAPain == true} ? #{chat.proposal.askCheck}
+                        : (${pendingOffersTwoWays} ? #{chat.proposal.askWays} : #{chat.proposal.ask})">Confermi?</p>
                 <th:block th:replace="~{fragments/chat-messages :: choices}"></th:block>
                 <p th:replace="~{fragments/proposal-card :: link(${pendingCard})}"></p>
             </th:block>
@@ -281,7 +282,7 @@
 */-->
 <th:block th:fragment="choices">
     <form class="chat-action-choices"
-          th:classappend="${pendingAsksARating or pendingOffersTwoWays or pendingOffersAWorkoutChoice} ? 'pain-choices'"
+          th:classappend="${pendingAsksARating or pendingOffersTwoWays or pendingOffersAWorkoutChoice or pendingChecksAPain == true} ? 'pain-choices'"
           th:hx-post="@{/chat/messages}"
           hx-target="#thread" hx-swap="outerHTML" hx-indicator="#typing"
           hx-sync="closest main:drop" hx-disabled-elt="find fieldset"
@@ -306,7 +307,19 @@
             <button type="submit" name="decision" value="no" class="btn btn-secondary btn-small"
                     th:text="#{chat.action.confirmNo}">No</button>
         </fieldset>
-        <fieldset th:unless="${pendingAsksARating or pendingOffersTwoWays or pendingOffersAWorkoutChoice}"
+        <!--/* «Com'è adesso?» su un dolore o un infortunio aperto (16/11, Luca: «Infortuni deve chiedere con colori di aggiornare
+             se è migliorato peggiorato o passato»): tre decisioni chiuse, mai una parola al modello (CoachOperations.answerPainCheck).
+             I colori sono i gettoni fissi della condizione, uguali in ogni tavolozza: passato verde, migliorato azzurro,
+             peggiorato arancione. */-->
+        <fieldset th:if="${pendingChecksAPain == true}" class="pain-check" th:attr="aria-label=#{chat.action.checkChoice}">
+            <button type="submit" name="decision" value="better" class="btn btn-small pain-check-better"
+                    th:text="#{chat.action.checkBetter}">Better</button>
+            <button type="submit" name="decision" value="worse" class="btn btn-small pain-check-worse"
+                    th:text="#{chat.action.checkWorse}">Worse</button>
+            <button type="submit" name="decision" value="gone" class="btn btn-small pain-check-gone"
+                    th:text="#{chat.action.checkGone}">Gone</button>
+        </fieldset>
+        <fieldset th:unless="${pendingAsksARating or pendingOffersTwoWays or pendingOffersAWorkoutChoice or pendingChecksAPain == true}"
                   th:attr="aria-label=#{chat.action.confirmChoice}">
             <button type="submit" name="decision" value="yes" class="btn btn-primary btn-small"
                     th:text="${pendingIsWeek == true} ? #{week.apply} : #{chat.action.confirmYes}">Yes</button>

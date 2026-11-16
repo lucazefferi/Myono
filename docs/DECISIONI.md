@@ -204,6 +204,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-11-15 (7) — Il dolore e gli infortuni: il coach dice che cosa potrebbe essere, come possibilità, sempre cosa fare, e chiude con «non sono un dispositivo medico»
 - 2026-11-15 (10) — Un allenamento si registra fino a sette giorni fa, dal coach in chat e dal foglio; oltre il coach lo dice con la sua frase, e la conferma dice in che settimana è andato
 - 2026-11-16 (3) — In chat ogni proposta che tocca sedute è una carta come la vetrina: le righe in fila, le linee della settimana, il collegamento
+- 2026-11-16 (4) — «Com'è adesso?» su un dolore o un infortunio aperto: tre bottoni colorati in chat, Migliorato, Peggiorato, Passato (mock, da approvare)
 
 ### Allenamenti, schede, programmi, calendario e percorso dell'atleta
 
@@ -50569,3 +50570,42 @@ restano in prosa: una data nuova non ha una riga di prima, e un piano non è una
 chiede. Il collegamento «Apri «Riorganizza la settimana»» porta a `/planned?ripianifica=`, che **calcola una proposta sua**:
 può essere diversa da quella del coach, che l'atleta conferma in chat. Un titolo nuovo molto lungo nella riga si legge con i
 puntini: per intero lo dice il messaggio dell'atleta sopra, e il calendario dopo il «sì».
+
+## 2026-11-16 (4) — «Com'è adesso?» su un dolore o un infortunio aperto: tre bottoni colorati in chat, Migliorato, Peggiorato, Passato (mock, da approvare)
+
+**Cosa ha chiesto Luca** (16/11, con le catture della carta delle proposte): *«Infortuni deve chiedere con colori di aggiornare se
+è migliorato peggiorato o passato»*.
+
+**Cosa c'era.** Il coach chiede di un dolore o di un infortunio in due modi, e nessuno dei due ha bottoni per dire com'è andata:
+il numero da 1 a 10 con la scala (`PAIN_RATE`) quando l'atleta dice un dolore o lo segna in «Dolori e infortuni», e la domanda
+del buongiorno sulle note che hanno trenta giorni (`NoteFollowUp`, scritta dal modello e risposta a parole). Passato si diceva
+a parole (`proposePainGone`, `proposeInjuryHealed`, con il «sì»), o con la X della pagina.
+
+**Ora (mock).** `CoachOperations.proposePainCheck` mette in attesa la domanda di Java «Femorale, lato sinistro: com'è adesso
+rispetto all'ultima volta?» (`PAIN_CHECK`), e la chat la disegna come carta (`ProposalCards`): «Com'è adesso?», una riga con la
+zona e il lato o il nome dell'infortunio, sotto quello che c'è scritto («dolore · 6 su 10 · dal 12/11», «infortunio · dal
+13/09»), «Rispetto all'ultima volta:», tre bottoni e «Apri «Dolori e infortuni»» (`AppSection.PAINS`). Un tocco manda una
+decisione chiusa (`better`, `worse`, `gone`), come «Sì» e «No», e il modello non entra (`CoachOperations.answerPainCheck`):
+- **Migliorato** e **Peggiorato**: «Bene che vada meglio.» o «Mi dispiace.», e la domanda del numero con la scala che c'è già,
+  sulla stessa zona (`PAIN_RATE`). Il numero fa il resto come sempre: si salva, e sopra 2 rifà la proposta di `PainAdaptation`
+  sulle sedute dei prossimi sette giorni; a 1 o 2 le sedute alleggerite tornano.
+- **Passato**: un dolore si toglie come con lo 0 della scala (le sedute alleggerite o tolte per lui tornano, le note sul dolore si
+  chiudono); un infortunio si segna guarito da oggi (`HistoryAndRecordsService.healed`, che pubblica `InjuryHealed` e rimette le
+  sue sedute).
+- Un infortunio scritto senza una zona non ha una scala: Migliorato e Peggiorato lo segnano e basta.
+
+**I colori.** Dai gettoni fissi della condizione, il puntino sotto l'anello (Luca, 14/11: *«verde blu giallo arancio rosso per
+valore a decrescere»*): **Passato verde** (`--condition-ready`), **Migliorato azzurro** (`--condition-good`), **Peggiorato
+arancione** (`--condition-ease-off`), uguali in ogni tavolozza come il semaforo della corsa; il rosso resta per «fermati». In
+Bento il colore pieno con l'inchiostro scuro; in Galassia il vetro tinto del colore, con l'inchiostro chiaro, nella lista del
+vetro dei pieni. La scala dei numeri resta nei colori della tavolozza (08/11): un colore fisso lì sarebbe un'altra decisione.
+
+**Scostamenti.** Tre bottoni in fila a 360: senza la spaziatura delle lettere e con otto punti ai lati, o «Passato» usciva dal
+fumetto (misurato nel banco).
+
+**Non fatto, e perché.** È un mock: il commit sta sul ramo e non si pubblica prima del via di Luca. **Niente la chiede ancora da
+solo**: `proposePainCheck` è il punto d'ingresso, e dove agganciarlo lo decide Luca - (a) il buongiorno, quando la nota che
+`NoteFollowUp` sceglie ha una zona con un dolore o un infortunio aperto (oggi la domanda la scrive il modello e si risponde a
+parole); (b) uno strumento del coach, quando l'atleta parla di un dolore aperto senza dire un numero; (c) un messaggio di
+`CoachNudges` dopo N giorni senza un numero nuovo (un motivo nuovo vuole una migrazione del `CHECK`). Nelle catture la
+proposta è scritta nel database come la scrive `proposePainCheck`.

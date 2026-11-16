@@ -50,6 +50,7 @@ public class CoachPendingActions {
      * si disegna con le sue frecce e ha il suo annulla, e la nota riscritta, che scrive dopo il commit.
      */
     private static final Set<String> ALONE = Set.of(CoachOperations.PAIN_RATE, CoachOperations.PAIN_CHOICE,
+            CoachOperations.PAIN_CHECK,
             CoachOperations.WORKOUT_PHOTO, CoachOperations.WORKOUT_PHOTO_CHOICE, CoachOperations.WEEK_REARRANGE,
             CoachOperations.NOTE_REWRITE);
 
@@ -277,6 +278,11 @@ public class CoachPendingActions {
         /** «Quanto fa male, da 0 a 10?»: sotto, le undici pillole e non Sì e No. */
         public boolean asksARating() {
             return CoachOperations.PAIN_RATE.equals(type);
+        }
+
+        /** «Com'è adesso?» su un dolore o un infortunio aperto: «Migliorato», «Peggiorato», «Passato» (16/11). */
+        public boolean checksAPain() {
+            return CoachOperations.PAIN_CHECK.equals(type);
         }
 
         /** Un dolore forte: «Toglile», «Riducile», «No». */

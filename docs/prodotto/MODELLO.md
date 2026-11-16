@@ -1258,6 +1258,9 @@ gonfio; e la domanda con cui il coach chiude non è sul dolore, ma su cosa l'atl
   16/11 la palestra che carica la zona e resta com'è sta nella stessa frase, e in chat quella frase è disegnata come una carta
   (le righe le scrive Java dai passi e dalla `PainCard` salvata con la proposta, non il modello; 2026-11-16 (3));
 - la conferma: «Sì» e «No», o con 6/10 «Toglile», «Riducile» e «No»;
+- (16/11, mock sul ramo `chat-proposte`) «com'è adesso?» su un dolore o un infortunio aperto: la domanda di Java e tre bottoni,
+  «Migliorato» e «Peggiorato» che portano alla domanda del numero, «Passato» che toglie il dolore o segna guarito l'infortunio
+  (`CoachOperations.answerPainCheck`, `docs/DECISIONI.md` 2026-11-16 (4)); niente passa dal modello;
 - (06/10) quello che non può misurare, detto invece di taciuto: la gara che carica la zona («una gara non la cambio
   io»), e le sedute e le gare a cui mancano i dati - senza km né minuti, un corso o «altro», una palestra senza
   scheda, una gara senza disciplina - con il consiglio di stare attenti e di scrivere in chat cosa si fa e quanto

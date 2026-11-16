@@ -66,7 +66,8 @@ class AProposalIsACardTest {
                 session(longRun, SportType.RUNNING, SessionKind.LONG_RUN, MONDAY.plusDays(4), "12"),
                 session(sunday, SportType.RUNNING, SessionKind.QUALITY, MONDAY.plusDays(6), "9.5")));
         return new ProposalCards(planned, events, weeks, renderer,
-                AStaleYesNeverReachesTheModelTest.bundle(), json, clock);
+                AStaleYesNeverReachesTheModelTest.bundle(), json, clock, mock(app.myono.repository.PainReportRepository.class),
+                mock(HistoryAndRecordsService.class));
     }
 
     private static PlannedSessionView session(UUID id, SportType sport, SessionKind kind, LocalDate day, String km) {

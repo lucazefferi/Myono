@@ -694,6 +694,9 @@ public class ChatController {
                 .orElse(false));
         model.addAttribute("pendingOffersTwoWays", live.map(
                 app.myono.service.CoachPendingActions.Pending::offersTwoWays).orElse(false));
+        // E «com'è adesso?» su un dolore o un infortunio aperto: tre bottoni colorati (16/11).
+        model.addAttribute("pendingChecksAPain", live.map(app.myono.service.CoachPendingActions.Pending::checksAPain)
+                .orElse(false));
         // E le due strade di un allenamento da una foto, quando non è chiaro quale sia (10/10).
         model.addAttribute("pendingOffersAWorkoutChoice", live.map(
                 app.myono.service.CoachPendingActions.Pending::offersAWorkoutChoice).orElse(false));

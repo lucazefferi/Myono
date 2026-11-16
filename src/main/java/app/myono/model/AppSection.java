@@ -51,6 +51,8 @@ public enum AppSection {
     // telefono dove sta la copia si riapre da sola sullo sport e sulla seduta della copia (run.js, wrongPageFor), e torna
     // alla Home.
     OPEN_WORKOUT("/allenamento/aperto", "chat.link.openWorkout"),
+    // «Com'è adesso?» su un dolore o un infortunio aperto (16/11, la carta con i tre bottoni colorati): la pagina dove stanno.
+    PAINS("/storico/infortuni", "chat.link.pains"),
     OPEN_LIVE("/allenamento/corsa?da=home", "chat.link.openWorkout");
 
     private final String path;

@@ -188,6 +188,44 @@ class ChatActionButtonsTest {
     }
 
     /**
+     * «Com'è adesso?» su un dolore aperto (16/11, mock): la carta con la zona, «Rispetto all'ultima volta:» e tre decisioni
+     * chiuse colorate, Migliorato, Peggiorato e Passato - nessun «Sì», nessuna parola al modello.
+     */
+    @Test
+    @DisplayName("«com'è adesso?»: la zona nella carta e tre bottoni colorati che mandano una decisione chiusa")
+    void aPainCheckHasThreeColouredDecisions() {
+        app.myono.dto.ChatMessageView said = new app.myono.dto.ChatMessageView(true,
+                "<p>Femorale, lato sinistro: com&#39;è adesso rispetto all&#39;ultima volta?</p>",
+                java.time.Instant.now(), java.util.List.of(), null, null, null, null);
+        app.myono.dto.ProposalCard card = new app.myono.dto.ProposalCard("Com'è adesso?", java.util.List.of(
+                new app.myono.dto.ProposalCard.Row("pulse", "Femorale, lato sinistro", "dolore · 6 su 10 · dal 12/11", null,
+                        null, null)),
+                null, app.myono.model.AppSection.PAINS, "Apri «Dolori e infortuni»", "", "", true);
+        java.util.Map<String, Object> model = new java.util.HashMap<>();
+        model.put("messages", java.util.List.of(said));
+        model.put("chatDays", app.myono.dto.ChatDay.group(java.util.List.of(said)));
+        model.put("hasPendingAction", true);
+        model.put("pendingAsksARating", false);
+        model.put("pendingOffersTwoWays", false);
+        model.put("pendingOffersAWorkoutChoice", false);
+        model.put("pendingChecksAPain", true);
+        model.put("conversationId", java.util.UUID.randomUUID());
+        model.put("pendingIsWeek", false);
+        model.put("pendingCard", card);
+        model.put("pendingCardMessage", said);
+        model.put("when", new AvailableInTheAppTest.Clock(java.time.ZoneId.of("Europe/Rome")));
+
+        String drawn = TemplatePages.view("fragments/chat-messages :: thread", model);
+
+        assertThat(drawn).contains(">Femorale, lato sinistro<").contains(">dolore · 6 su 10 · dal 12/11<")
+                .contains(">Rispetto all&#39;ultima volta:<")
+                .containsPattern("value=\"better\"[^>]*pain-check-better[^>]*>Migliorato<")
+                .containsPattern("value=\"worse\"[^>]*pain-check-worse[^>]*>Peggiorato<")
+                .containsPattern("value=\"gone\"[^>]*pain-check-gone[^>]*>Passato<")
+                .contains("href=\"/storico/infortuni\"").doesNotContain(">Sì<").doesNotContain(">Confermi?<");
+    }
+
+    /**
      * Le ripetute da martedì a lunedì, la palestra ferma il mercoledì. Stava in {@code TheLifestylePageRendersTest} fino al
      * 13/11, quando la pagina degli orari se n'è andata: la proposta della chat la disegna con lo stesso frammento.
      */
