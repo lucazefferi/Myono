@@ -3662,6 +3662,9 @@ gratuito, quasi tutti per la build su Mac.
 **Il 16/11, un motivo in più per la build nuova su iPhone**: «Salva immagine» della cartolina chiude l'app 55, perché non dichiara
 a iOS perché aggiunge alle Foto (DECISIONI 2026-11-16 (1)). La frase è in `prepare.mjs`; arriva ai telefoni solo con una build,
 e dopo si prova: cartolina, «Salva l'immagine», «Salva immagine», iOS chiede il permesso una volta, l'immagine è nelle Foto.
+**Lo stesso giorno lanciato e fermato**: il workflow `mobile` (giro 85, da `main` con TestFlight) si è chiuso in un secondo,
+senza registri, perché i minuti di GitHub Actions del mese sono finiti (§61). Luca: *«La build mobile per ora tieni in da fare,
+ci penseremo poi al rinnovo»*: si rilancia quando i minuti si rinnovano, o prima se si mette un budget di spesa su Actions.
 
 ## 65. Il piano di allenamento usa le schede dell'atleta e le sue sedute scritte a mano — *chiesto il 02/11; passi 0-4, R e F fatti il 02/11; il 03/11 le schede di Myono che si aprono dal piano, lo scarico applicato dal tracker, la forma che manca e la creazione guidata nel piano; resta il 5*
 
@@ -4566,7 +4569,7 @@ ragione va in `docs/DECISIONI.md`. Il dettaglio di ogni sessione è nella §6, s
 | **§59** | Le rifiniture dell'ingresso | le righe del telefono per sistema (dentro all'app solo la sua), il benvenuto unito a «Tu» | Luca: il benvenuto | in lista (31/10) |
 | **§60** | I piani leggono il livello nuovo | nuoto dal passo sui 100 m, Hyrox dal tempo, CrossFit e OCR dal livello: costanti in `PlanWriter` | Davide: le regole | in lista (31/10) |
 | **§61** | ~~La CI di GitHub non parte~~ | ripartita: verde su ogni commit di `main` dal 01/11 | — | risolta |
-| **§64** | Il workflow `mobile` per l'app nuova | iPhone su TestFlight il 02/11 (build 55); Android aspetta i segreti della firma su GitHub | Luca: i segreti Android | a metà (02/11) |
+| **§64** | Il workflow `mobile` per l'app nuova | iPhone su TestFlight il 02/11 (build 55); la build nuova (il permesso delle Foto, 16/11) aspetta il rinnovo dei minuti di Actions; Android aspetta i segreti della firma su GitHub | Luca: il rinnovo dei minuti, i segreti Android | in lista (16/11) |
 | **§65** | Il piano usa le schede dell'atleta e le sedute a mano | fatti il 02/11: le sedute a mano contate, i recuperi sulla griglia, «Uso le mie» con la rotazione A/B, le schede che mancano scritte da Myono, una strada sola; il 03/11 le righe del piano che aprono la scheda e i chili dell'ultima volta nelle schede di Myono, lo scarico messo dal tracker e la forma che manca nelle schede di Myono, la creazione guidata che va nel piano dell'atleta e i chili anche nella sua scheda sola. Resta: Hyrox e le gare (passo 5) | Luca: il campo del recupero (proporre o rifiutare), se potare `SchedulePlanService.create`; Davide: le soglie della forma, le famiglie delle schede che completano, i chili dell'ultima volta, `TRAINING` come palestra | passi 0-4, R, F fatti (02/11), il resto del 4 e lo scarico nel tracker (03/11); il 5 in lista |
 | **§63** | La barra in stile Instagram | la pastiglia scura, la pagina su una pastiglia nel colore di dettaglio: sul ramo `barra-instagram` | Luca: quando riprovarla | messa da parte (02/11) |
 | ~~**§62**~~ | ~~La barra con «Azioni»~~ | il «+» al centro apre una seconda barra: pasto, microfono, allenamento (con «Aggiungi una gara o un evento»); le due icone in SVG | — | **fatta (02/11)** |
