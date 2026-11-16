@@ -42,20 +42,21 @@ class APainIsAskedHowItIsNowTest {
                 TODAY.minusDays(daysAgo).atTime(19, 0).atZone(ROME).toInstant());
     }
 
+    /** Due giorni (Luca, 16/11: «2 giorni per un dolore»; il mock ne aveva tre). */
     @Test
-    @DisplayName("un dolore si chiede dopo tre giorni senza un numero nuovo, una volta per finestra")
-    void aPainAfterThreeQuietDays() {
-        assertThat(CoachNudges.painCheckDue(List.of(hamstring(2)), List.of(), TODAY, ROME, subject -> false)).isEmpty();
+    @DisplayName("un dolore si chiede dopo due giorni senza un numero nuovo, una volta per finestra")
+    void aPainAfterTwoQuietDays() {
+        assertThat(CoachNudges.painCheckDue(List.of(hamstring(1)), List.of(), TODAY, ROME, subject -> false)).isEmpty();
 
-        var due = CoachNudges.painCheckDue(List.of(hamstring(3)), List.of(), TODAY, ROME, subject -> false).orElseThrow();
+        var due = CoachNudges.painCheckDue(List.of(hamstring(2)), List.of(), TODAY, ROME, subject -> false).orElseThrow();
         assertThat(due.area()).isEqualTo(BodyArea.HAMSTRINGS);
         assertThat(due.side()).isEqualTo(BodyArea.Side.LEFT);
-        assertThat(due.subject()).isEqualTo("dolore:HAMSTRINGS:LEFT:2026-11-13:1");
+        assertThat(due.subject()).isEqualTo("dolore:HAMSTRINGS:LEFT:2026-11-14:1");
 
-        assertThat(CoachNudges.painCheckDue(List.of(hamstring(3)), List.of(), TODAY, ROME,
+        assertThat(CoachNudges.painCheckDue(List.of(hamstring(2)), List.of(), TODAY, ROME,
                 due.subject()::equals)).as("già chiesto in questa finestra").isEmpty();
-        assertThat(CoachNudges.painCheckDue(List.of(hamstring(6)), List.of(), TODAY, ROME, subject -> false).orElseThrow()
-                .subject()).as("tre giorni dopo, la finestra dopo").endsWith(":2");
+        assertThat(CoachNudges.painCheckDue(List.of(hamstring(4)), List.of(), TODAY, ROME, subject -> false).orElseThrow()
+                .subject()).as("due giorni dopo, la finestra dopo").endsWith(":2");
     }
 
     @Test
@@ -68,9 +69,36 @@ class APainIsAskedHowItIsNowTest {
         var due = CoachNudges.painCheckDue(List.of(hamstring(4)), List.of(knee), TODAY, ROME, subject -> false)
                 .orElseThrow();
         assertThat(due.injuryId()).isEqualTo(knee.getId());
+        assertThat(due.subject()).isEqualTo("infortunio:" + knee.getId() + ":7:1");
         assertThat(CoachNudges.painCheckDue(List.of(hamstring(4)), List.of(knee), TODAY, ROME, due.subject()::equals)
                 .orElseThrow().area()).as("l'infortunio già chiesto: il dolore").isEqualTo(BodyArea.HAMSTRINGS);
     }
+
+    /**
+     * La finestra di un infortunio la legge il coach dal tipo (Luca, 16/11: «inutile chiedere dopo 7 giorni per una frattura»):
+     * letta sul nome e sulla nota di adesso vale lei; cambiato il nome, si torna a sette finché non si rilegge.
+     */
+    @Test
+    @DisplayName("una frattura letta a 28 giorni non si chiede all'ottavo giorno, sì al ventottesimo; cambiato il nome, sette")
+    void aFractureWaitsItsWindow() {
+        AthleteInjury fracture = new AthleteInjury(ATHLETE, "Frattura del quinto metatarso", TODAY.minusDays(8), null);
+        fracture.readCheckInterval((short) 28, AthleteInjury.fingerprintOf("Frattura del quinto metatarso", null));
+        assertThat(CoachNudges.painCheckDue(List.of(), List.of(fracture), TODAY, ROME, subject -> false)).isEmpty();
+
+        AthleteInjury later = new AthleteInjury(ATHLETE, "Frattura del quinto metatarso", TODAY.minusDays(28), null);
+        later.readCheckInterval((short) 28, AthleteInjury.fingerprintOf("Frattura del quinto metatarso", null));
+        assertThat(CoachNudges.painCheckDue(List.of(), List.of(later), TODAY, ROME, subject -> false).orElseThrow()
+                .subject()).isEqualTo("infortunio:" + later.getId() + ":28:1");
+
+        AthleteInjury renamed = new AthleteInjury(ATHLETE, "Contrattura al polpaccio", TODAY.minusDays(8), null);
+        renamed.readCheckInterval((short) 28, AthleteInjury.fingerprintOf("Frattura del quinto metatarso", null));
+        assertThat(renamed.checkIntervalIsCurrent()).isFalse();
+        assertThat(CoachNudges.painCheckDue(List.of(), List.of(renamed), TODAY, ROME, subject -> false))
+                .as("la lettura era di un altro nome: sette").isPresent();
+    }
+
+    private final org.springframework.context.ApplicationEventPublisher events =
+            mock(org.springframework.context.ApplicationEventPublisher.class);
 
     @Test
     @DisplayName("la carta va in attesa e si scrive la domanda di Java; al più una al giorno; una proposta aperta la ferma")
@@ -83,7 +111,8 @@ class APainIsAskedHowItIsNowTest {
         UUID conversation = UUID.randomUUID();
         when(chat.conversationOf(ATHLETE, null)).thenReturn(new ChatConversation(conversation, ATHLETE, "chat"));
         when(pains.open(ATHLETE)).thenReturn(List.of(hamstring(3)));
-        when(history.openInjuries(ATHLETE)).thenReturn(List.of());
+        AthleteInjury unread = new AthleteInjury(ATHLETE, "Distorsione caviglia", TODAY.minusDays(2), null);
+        when(history.openInjuries(ATHLETE)).thenReturn(List.of(unread));
         when(claims.claim(eq(ATHLETE), eq("PAIN_CHECK"), anyString())).thenReturn(true);
         when(operations.proposePainCheck(ATHLETE, conversation, BodyArea.HAMSTRINGS, BodyArea.Side.LEFT, null))
                 .thenReturn(Optional.of("Femorale, lato sinistro: com'è adesso rispetto all'ultima volta?"));
@@ -92,13 +121,14 @@ class APainIsAskedHowItIsNowTest {
                 mock(app.myono.repository.NutritionEntryRepository.class),
                 mock(app.myono.repository.PlannedSessionRepository.class), AStaleYesNeverReachesTheModelTest.bundle(),
                 mock(app.myono.repository.UserAccountRepository.class), mock(ChatTurnContexts.class));
-        nudges.setPainChecks(providing(operations), providing(history));
+        nudges.setPainChecks(providing(operations), providing(history), events);
         AthleteNow now = new AthleteNow(ROME, TODAY, LocalTime.of(9, 0));
 
         assertThat(nudges.askHowItIsNow(ATHLETE, now)).isEqualTo(1);
         verify(chat).fromTheCoach(ATHLETE, "Femorale, lato sinistro: com'è adesso rispetto all'ultima volta?", List.of(),
                 null);
         verify(claims).claim(ATHLETE, "PAIN_CHECK", "giorno:2026-11-16");
+        verify(events).publishEvent(new app.myono.event.InjuryToRead(ATHLETE, unread.getId()));
 
         when(claims.taken(ATHLETE, "PAIN_CHECK", "giorno:2026-11-16")).thenReturn(true);
         assertThat(nudges.askHowItIsNow(ATHLETE, now)).as("una al giorno").isZero();
@@ -139,7 +169,7 @@ class APainIsAskedHowItIsNowTest {
                 mock(DailyCheckInService.class), mock(app.myono.repository.NutritionEntryRepository.class),
                 mock(app.myono.repository.PlannedSessionRepository.class), AStaleYesNeverReachesTheModelTest.bundle(),
                 mock(app.myono.repository.UserAccountRepository.class), mock(ChatTurnContexts.class));
-        nudges.setPainChecks(providing(operations), providing(history));
+        nudges.setPainChecks(providing(operations), providing(history), events);
 
         assertThat(nudges.catchUp(ATHLETE, java.util.Locale.ITALIAN)).isEqualTo(2);
 
