@@ -332,6 +332,29 @@ class ActivityServiceSourcesTest {
         return activity;
     }
 
+    /**
+     * <b>Le calorie dell'orologio non sono una stima</b> (revisione del 15/11): una registrazione dal vivo a cui si è unito
+     * il Garmin resta una riga {@code IN_APP}, e «Cosa hai fatto» diceva «Calorie (stima)» sulle calorie che l'orologio
+     * aveva misurato. Misurate o no lo dice l'osservazione di un dispositivo ({@link ActivityService#measuredBySomething}),
+     * non la fonte della riga.
+     */
+    @Test
+    @DisplayName("le calorie di una riga fatta qui a cui si è unito un orologio sono misurate; senza orologio, stimate")
+    void theCaloriesOfAWatchAreMeasuredEvenOnARowMadeHere() {
+        Activity live = new Activity(ACTIVITY, USER, START, SportType.OTHER.id());
+        live.setSource(Activity.SOURCE_IN_APP);
+        live.setCalories(640);
+        when(activities.findByIdAndUserId(ACTIVITY, USER)).thenReturn(Optional.of(live));
+        when(sources.findForActivity(USER, ACTIVITY)).thenReturn(List.of(
+                new StoredSource(workout(Activity.SOURCE_IN_APP, ACTIVITY.toString(), 25_000.0), "Motocross"),
+                new StoredSource(workout("GARMIN", "garmin-1", 25_000.0), null)));
+        assertThat(service.caloriesOf(USER, ACTIVITY)).contains(new ActivityService.Spent(640, true));
+
+        when(sources.findForActivity(USER, ACTIVITY)).thenReturn(List.of(
+                new StoredSource(workout(Activity.SOURCE_IN_APP, ACTIVITY.toString(), 25_000.0), "Motocross")));
+        assertThat(service.caloriesOf(USER, ACTIVITY)).contains(new ActivityService.Spent(640, false));
+    }
+
     private static NewActivity workout(String provider, String externalId, double distance) {
         return new NewActivity(START, SportType.RUNNING.id(), 2_700, 2_650, distance,
                 145, 171, 331.3, 245, 510, 88, 52.0, 620, 76.0,

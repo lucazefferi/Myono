@@ -82,7 +82,10 @@ class ARunCardHasItsTimeAndGradeTest {
         assertThat(nameOn(other(612))).isEqualTo("Motocross");
         assertThat(nameOn(new ActivitySummary(UUID.randomUUID(), Instant.parse("2026-11-15T09:00:00Z"),
                 SportType.OTHER.id(), "Zxq", 2700, null, null, null, null, null, null, null, 300, "IN_APP", null, null,
-                null, null))).as("dal vivo, e non capito").isEqualTo("Zxq");
+                null, null, "Zxq"))).as("dal vivo, e non capito").isEqualTo("Zxq");
+        assertThat(nameOn(new ActivitySummary(UUID.randomUUID(), Instant.parse("2026-11-15T09:00:00Z"),
+                SportType.OTHER.id(), "Motocross", 2700, null, null, 150, null, null, null, null, 700, "GARMIN", null,
+                null, null, null, "Motocross"))).as("l'orologio arrivato prima: resta il nome scritto").isEqualTo("Motocross");
         assertThat(nameOn(new ActivitySummary(UUID.randomUUID(), Instant.parse("2026-11-15T09:00:00Z"),
                 SportType.OTHER.id(), "Yoga mattutino", 2700, null, null, null, null, null, null, null, 300, "GARMIN",
                 null, null, null, null))).as("importata: lo sport").isEqualTo("Altro");
@@ -99,7 +102,8 @@ class ARunCardHasItsTimeAndGradeTest {
     /** Un'ora e mezza di motocross scritta a mano, con le calorie che ha o senza. */
     private static ActivitySummary other(Integer kcal) {
         return new ActivitySummary(UUID.randomUUID(), Instant.parse("2026-11-15T09:00:00Z"), SportType.OTHER.id(),
-                "Motocross", 5400, null, null, null, null, null, null, null, kcal, "MANUAL", null, null, null, null);
+                "Motocross", 5400, null, null, null, null, null, null, null, kcal, "MANUAL", null, null, null, null,
+                "Motocross");
     }
 
     @Test

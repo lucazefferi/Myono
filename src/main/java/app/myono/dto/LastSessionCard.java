@@ -110,13 +110,13 @@ public record LastSessionCard(ActivitySummary activity, Integer zone, WorkoutRat
      * lui, letto o no (15/11, Luca: <i>«Il titolo della carta deve sempre dire lo sport inserito dall'utente o il nome
      * inserito dall'utente. Poi, se il coach riesce a capire che sport è, bene, se non riesce a capire deve comunque
      * rimanere il nome inserito dall'utente»</i>). La carta diceva «Altro» per un «Motocross». Null per ogni altro
-     * allenamento, e la carta dice lo sport: il titolo di un'attività importata l'ha scritto il fornitore
-     * ({@link app.myono.service.NamedSports#namedByTheAthlete}, la stessa regola della lettura dei nomi).
+     * allenamento, e la carta dice lo sport: il titolo di un'attività solo importata l'ha scritto il fornitore. Lo decide la
+     * query dall'osservazione dell'atleta, non dalla fonte della riga ({@link ActivitySummary#ownName}): con un orologio
+     * arrivato prima la fonte è sua, e il nome deve restare quello scritto.
      */
     public String ownName() {
-        String title = activity.title();
-        return app.myono.service.NamedSports.namedByTheAthlete(activity.sportType(), activity.source())
-                && title != null && !title.isBlank() ? title.strip() : null;
+        String name = activity.ownName();
+        return name == null || name.isBlank() ? null : name.strip();
     }
 
     /**

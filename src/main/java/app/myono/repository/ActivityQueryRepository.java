@@ -161,7 +161,8 @@ public class ActivityQueryRepository {
 
     /**
      * Gli allenamenti «Altro» a cui l'atleta ha dato il nome - scritti a mano o fatti dal vivo, come
-     * {@code NamedSports.namedByTheAthlete} -, per ricalcolarne calorie e carico quando la lettura del nome arriva (15/11).
+     * {@code NamedSports.namedByTheAthlete}, e che nessun dispositivo ha osservato ({@link #MEASURED_BY_A_DEVICE}) -, per
+     * ricalcolarne calorie e carico quando la lettura del nome arriva (15/11).
      * Chi chiama guarda il titolo con la regola dei nomi, che è in Java ({@code NamedSports.keyOf}: «MOTOCROSS 🏍» è
      * «motocross»), e scrive con {@link #repriceNamed}. Al più {@link #NAMED_READ}, i più recenti: il tetto è una difesa
      * contro un conto senza fine, non la finestra - un nome si legge il giorno in cui si scrive la prima volta.
@@ -172,6 +173,7 @@ public class ActivityQueryRepository {
                   FROM activities a
                  WHERE a.user_id = ? AND upper(a.sport_type) = 'OTHER' AND a.source IN ('MANUAL', 'IN_APP')
                    AND a.title IS NOT NULL
+                   AND NOT """ + " " + MEASURED_BY_A_DEVICE + " " + """
                  ORDER BY a.start_time DESC, a.id DESC
                  LIMIT ?
                 """, (rs, row) -> new Named(rs.getObject("id", UUID.class), rs.getString("title"),
@@ -180,6 +182,17 @@ public class ActivityQueryRepository {
 
     /** Il tetto di {@link #namedByTheAthlete}. */
     static final int NAMED_READ = 500;
+
+    /**
+     * Se un dispositivo ha osservato l'allenamento {@code a}: un'osservazione che non è nostra, né scritta a mano né fatta
+     * nell'app. Quando un orologio si unisce a una riga fatta qui la fonte della riga resta {@code IN_APP} o {@code MANUAL}
+     * ({@code DuplicateWorkoutMerge}), ma calorie e carico sono suoi: il ricalcolo di un nome letto non li deve toccare
+     * (revisione del 15/11). La stessa domanda di {@code ActivityService.measuredBySomething}, che tiene fuori anche la foto:
+     * qui la foto conta come un dispositivo, perché i numeri di uno screen dell'orologio non sono una stima da rifare.
+     */
+    static final String MEASURED_BY_A_DEVICE = """
+            EXISTS (SELECT 1 FROM activity_sources m
+                     WHERE m.user_id = a.user_id AND m.activity_id = a.id AND m.provider NOT IN ('MANUAL', 'IN_APP'))""";
 
     /**
      * Un allenamento «Altro» con il nome che gli ha dato l'atleta.
@@ -200,8 +213,8 @@ public class ActivityQueryRepository {
 
     /**
      * Scrive le calorie e il carico di questi allenamenti dell'atleta, in un'istruzione sola, e solo dove l'allenamento è
-     * ancora un «Altro» scritto dall'atleta: uno a cui nel frattempo si è unito un orologio, che ne ha preso il posto,
-     * tiene i numeri suoi.
+     * ancora un «Altro» scritto dall'atleta e nessun dispositivo l'ha osservato ({@link #MEASURED_BY_A_DEVICE}): uno a cui
+     * si è unito un orologio tiene i numeri dell'orologio, anche se la riga resta {@code IN_APP} o {@code MANUAL}.
      *
      * <p><b>Anche nella sua osservazione</b> ({@code activity_sources}, la riga {@code MANUAL} o {@code IN_APP} accanto a
      * lui): un allenamento si ricostruisce dalle fonti che restano quando se ne toglie una ({@code ActivityService}), e
@@ -225,6 +238,7 @@ public class ActivityQueryRepository {
                       FROM v
                      WHERE a.user_id = ? AND a.id = v.id
                        AND upper(a.sport_type) = 'OTHER' AND a.source IN ('MANUAL', 'IN_APP')
+                       AND NOT """ + " " + MEASURED_BY_A_DEVICE + " " + """
                     RETURNING a.id, a.calories, a.training_load
                 ), observed AS (
                     UPDATE activity_sources s
@@ -1072,6 +1086,22 @@ public class ActivityQueryRepository {
     }
 
     /**
+     * Il nome scritto dall'atleta per un «Altro» (15/11): il titolo della riga quando è sua - scritta a mano o fatta dal
+     * vivo -, o quello della sua osservazione {@code MANUAL} o {@code IN_APP} quando un orologio arrivato prima ha tenuto la
+     * fonte della riga (e il titolo della riga, se l'osservazione non ne ha uno: la seduta dell'app decide il nome quando si
+     * unisce, {@code DuplicateWorkoutMerge}). Null per ogni altro sport e per un'attività solo importata. La ricerca
+     * nell'osservazione la fa solo un «Altro» con una fonte non nostra, sull'indice per allenamento.
+     */
+    private static final String OWN_NAME = """
+            CASE WHEN upper(a.sport_type) = 'OTHER' THEN
+                CASE WHEN a.source IN ('MANUAL', 'IN_APP') THEN a.title
+                     ELSE (SELECT COALESCE(o.title, a.title) FROM activity_sources o
+                            WHERE o.user_id = a.user_id AND o.activity_id = a.id AND o.provider IN ('MANUAL', 'IN_APP')
+                            ORDER BY o.observed_at LIMIT 1)
+                END
+            END""";
+
+    /**
      * The columns {@link #mapSummary} reads, in one place because two queries feed it.
      *
      * <p>They did not share this, and the consequence reached production. A column was added to the
@@ -1089,7 +1119,8 @@ public class ActivityQueryRepository {
              AS duration_s, distance_m,
             avg_pace_s_km, avg_hr, max_hr, training_load, avg_cadence, avg_power_w,
             calories, source, effectiveness, max_power_w, elevation_gain_m,
-            """ + ActivitySourceRepository.SESSION_BEHIND_A + " AS in_app_session";
+            """ + ActivitySourceRepository.SESSION_BEHIND_A + " AS in_app_session, " + OWN_NAME + " AS own_name";
+
 
     private ActivitySummary mapSummary(ResultSet rs, int rowNum) throws SQLException {
         String source = rs.getString("source");
@@ -1111,7 +1142,8 @@ public class ActivityQueryRepository {
                 ActivitySourceRepository.asSessionId(rs.getString("in_app_session")).orElse(null),
                 gradeOf(rs.getString("effectiveness")),
                 nullableInt(rs, "max_power_w"),
-                nullableDouble(rs, "elevation_gain_m"));
+                nullableDouble(rs, "elevation_gain_m"),
+                rs.getString("own_name"));
     }
 
     /**

@@ -182,9 +182,9 @@ public class ActivityQueryService {
                 toInt(activity.getMaxHr()),
                 activity.getCalories(),
                 // Una stima quando l'ha calcolata l'applicazione: scritto a mano, o finito qui (S-068, la stessa regola
-                // del monitor dell'energia).
-                activity.getCalories() != null && !Activity.SOURCE_MANUAL.equals(activity.getSource())
-                        && !Activity.SOURCE_IN_APP.equals(activity.getSource()),
+                // del monitor dell'energia) - e nessun dispositivo si è unito: un orologio unito a una riga fatta qui la
+                // lascia IN_APP, con le sue calorie (revisione del 15/11).
+                activities.caloriesMeasured(userId, activity),
                 toDouble(activity.getElevationGainMeters()));
     }
 

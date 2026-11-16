@@ -72,6 +72,15 @@ class ANamedWorkoutIsRepricedIT extends DatabaseIntegrationTestBase {
         UUID fromAWatch = workout(athlete, "GARMIN", "OTHER", "Motocross", null);
         UUID aRun = workout(athlete, "MANUAL", "RUNNING", "Corsa", 700);
         UUID theirs = workout(stranger, "MANUAL", "OTHER", "Motocross", 900);
+        // Un motocross dal vivo a cui si è unito il Garmin (revisione del 15/11): la riga resta IN_APP, ma calorie e carico
+        // sono dell'orologio, e il ricalcolo non li tocca.
+        UUID withAWatch = workout(athlete, "IN_APP", "OTHER", "Motocross", 777);
+        observed(athlete, withAWatch, "IN_APP");
+        jdbc.update("""
+                INSERT INTO activity_sources (id, user_id, activity_id, provider, external_id, start_time, sport_type,
+                                              duration_s, moving_time_s, calories, training_load, data_quality)
+                VALUES (?, ?, ?, 'GARMIN', ?, now() - interval '1 hour', 'MOTOCROSS', 3900, 3600, 777, 150.0, 80)
+                """, UUID.randomUUID(), athlete, withAWatch, "garmin-" + withAWatch);
 
         assertThat(activities.namedByTheAthlete(athlete))
                 .extracting(ActivityQueryRepository.Named::id)
@@ -87,6 +96,7 @@ class ANamedWorkoutIsRepricedIT extends DatabaseIntegrationTestBase {
         priced.put(fromAWatch, new ActivityQueryRepository.Priced(1, BigDecimal.ONE));
         priced.put(aRun, new ActivityQueryRepository.Priced(1, BigDecimal.ONE));
         priced.put(theirs, new ActivityQueryRepository.Priced(999, BigDecimal.TEN));
+        priced.put(withAWatch, new ActivityQueryRepository.Priced(5, BigDecimal.ONE));
         assertThat(activities.repriceNamed(athlete, priced)).as("tre righe, in un'istruzione").isEqualTo(3);
 
         assertThat(caloriesOf(byHand)).isEqualTo(712);
@@ -98,8 +108,36 @@ class ANamedWorkoutIsRepricedIT extends DatabaseIntegrationTestBase {
         assertThat(loadOf(theirs)).isEqualByComparingTo("120.0");
         assertThat(caloriesOf(fromAWatch)).as("un'attività importata non è un nome dell'atleta").isNull();
         assertThat(caloriesOf(aRun)).as("e una corsa non è «Altro»").isEqualTo(700);
+        assertThat(caloriesOf(withAWatch)).as("con l'orologio unito i numeri sono suoi").isEqualTo(777);
+        assertThat(loadOf(withAWatch)).isEqualByComparingTo("120.0");
         assertThat(jdbc.queryForMap("SELECT calories, training_load FROM activity_sources WHERE activity_id = ?", live))
                 .as("e l'osservazione dal vivo, da cui l'allenamento si ricostruisce")
                 .containsEntry("calories", 356).containsEntry("training_load", new BigDecimal("49.2"));
+    }
+
+    /**
+     * <b>Il nome scritto, anche con l'orologio arrivato prima</b> (revisione del 15/11, Luca: <i>«Il titolo della carta deve
+     * sempre dire lo sport inserito dall'utente o il nome inserito dall'utente»</i>). Quando il Garmin è arrivato prima della
+     * registrazione dal vivo, la riga tiene la fonte dell'orologio, e la carta di «Attività recenti» diceva «Altro». Il nome
+     * si legge dall'osservazione dell'atleta, nella query della carta.
+     */
+    @Test
+    @DisplayName("la carta legge il nome scritto dall'osservazione dell'atleta, anche su una riga dell'orologio")
+    void theNameIsTheAthletesEvenOnAWatchRow() {
+        jdbc.update("DELETE FROM users");
+        UUID athlete = app.myono.ItUsers.insert(jdbc, "nome-scritto");
+        UUID watchFirst = workout(athlete, "GARMIN", "OTHER", "Motocross", 700);
+        observed(athlete, watchFirst, "IN_APP");
+        UUID byHand = workout(athlete, "MANUAL", "OTHER", "Zxq", 300);
+        UUID imported = workout(athlete, "GARMIN", "OTHER", "Allenamento mattutino", 400);
+        UUID aRun = workout(athlete, "MANUAL", "RUNNING", "Corsa", 500);
+
+        Map<UUID, String> names = new LinkedHashMap<>();
+        activities.since(athlete, java.time.Instant.now().minusSeconds(86_400), 20)
+                .forEach(row -> names.put(row.id(), row.ownName()));
+        assertThat(names.get(watchFirst)).as("l'orologio prima, poi la registrazione dal vivo").isEqualTo("Motocross");
+        assertThat(names.get(byHand)).isEqualTo("Zxq");
+        assertThat(names.get(imported)).as("solo importata: il titolo è del fornitore").isNull();
+        assertThat(names.get(aRun)).as("uno sport noto si dice con il suo nome").isNull();
     }
 }

@@ -784,8 +784,8 @@ informativo senza vendor lock-in.
 > totali» (con le attive sotto) dove una corsa dell'orologio ha la zona, e un «Altro» a mano o dal vivo si chiama con il nome
 > scritto dall'atleta, letto o no, non «Altro». Sulla cartolina le calorie prendono la colonna che manca - un «Motocross» è
 > «Tempo · Calorie» -, al più tre colonne, senza togliere il passo a una corsa. Nello storico stanno piccole sotto la cifra
-> della riga; in «Cosa hai fatto» di una registrazione dal vivo hanno la loro casella, «Calorie (stima)». Mai «0 kcal». Un
-> «Altro» che né le parole note né la lettura del nome capiscono si stima a 6 MET (prima 8,3, «come la corsa»), nelle calorie
+> della riga; in «Cosa hai fatto» di una registrazione dal vivo hanno la loro casella, «Calorie (stima)» se le ha contate
+> l'app, in una griglia due per due. Mai «0 kcal». Un «Altro» che né le parole note né la lettura del nome capiscono si stima a 6 MET (prima 8,3, «come la corsa»), nelle calorie
 > e nel carico; quando la lettura del nome arriva, calorie e carico degli allenamenti a mano e dal vivo con quel nome si
 > ricalcolano dallo sport letto (sostituisce, per calorie e carico, «Un allenamento già registrato tiene le calorie e il
 > carico che aveva salvato» della v4.563). Il netto negativo della carta «Alimentazione» resta: è il promemoria dei pasti non
@@ -801,6 +801,9 @@ informativo senza vendor lock-in.
 > dice se lo sport si misura in distanza, con il GPS (motocross, enduro, ciclismo sì; padel, yoga no): per ora è solo un
 > dato tenuto, e «Altro sport» dal vivo resta a tempo finché la pagina non lo usa.
 > `docs/DECISIONI.md`, 2026-11-15 (5).
+> **[v4.566]** Dal 15/11 «Un allenamento già registrato tiene le calorie e il carico che aveva salvato» non vale più per un
+> «Altro» a mano o dal vivo: quando la lettura del suo nome arriva, calorie e carico si ricalcolano - tranne dove un
+> dispositivo l'ha osservato, che tiene i suoi numeri. Vedi sopra.
 > **[v4.518] (2026-11-09)** **Uno sport che l'app non ha («Altro») carica come la corsa**: sulla «Condizione», nelle calorie
 > stimate, nei distretti e nelle zone di un dolore. Prima pesava come un allenamento generico. `docs/DECISIONI.md`, 2026-11-09 (2).
 > **[v4.563]** Dal 14/11 vale solo per un nome non ancora letto, o che non dice uno sport: vedi sopra.
