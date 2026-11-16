@@ -539,13 +539,16 @@ public class ChatService {
             // delle ultime sedute per tutta la risposta: il prompt e la riga sotto la risposta che dice
             // cosa il coach ha guardato (LookedAt) devono dire le stesse sedute.
             List<LookedAt.Days> read = new ArrayList<>();
+            // Le frasi che l'atleta deve leggere parola per parola, riempite dagli strumenti come le sezioni (15/11: «Posso
+            // caricare allenamenti solo fino a 7 giorni fa.»); dopo la risposta il server aggiunge quelle che mancano.
+            List<String> toSay = new ArrayList<>();
             // Quello che il modello ha ricevuto, scritto da callModel mentre compone il prompt, per la piega sopra
             // la risposta (04/10, ChatTurnContexts); vuoto quando l'interruttore e' spento.
             List<ChatTurnContext> given = new ArrayList<>();
             AthleteNow now = clock.now(userId);
             DashboardSummary summary = dashboard.summaryFor(userId);
             ChatResponse response = callModel(client, userId, conversation.getId(), turnId, history, cleaned,
-                    photos, offered, read, now, summary, given, onto);
+                    photos, offered, read, toSay, now, summary, given, onto);
             List<ChatTurnContext.ToolUse> toolsUsed = toolRounds.toolsUsedBy(turnId);
             // The final response's usage is already the whole turn: Spring AI accumulates it across
             // the tool rounds. Adding the rounds on top counted them twice or more (scan S-052).
@@ -608,6 +611,12 @@ public class ChatService {
                     offered.clear();
                     serverWrote = true;
                 }
+            }
+
+            // Una frase chiesta da uno strumento che il modello non ha scritto parola per parola: la scrive il server, prima
+            // della domanda finale (15/11). Non sulla risposta fissa di una risposta trattenuta, che dice già tutto.
+            if (!rejectedOutput) {
+                answer = CoachTopicPolicy.withTheSentences(answer, toSay);
             }
 
             // Cosa il coach ha guardato, scritto da Java sotto ogni risposta del modello (Luca, 04/10: «ci deve
@@ -1012,7 +1021,7 @@ public class ChatService {
     private ChatResponse callModel(ChatClient client, UUID userId, UUID conversationId, UUID turnId,
             List<Message> history,
             String question, List<UploadedImage> images, List<String> offered, List<LookedAt.Days> read,
-            AthleteNow now, DashboardSummary summary, List<ChatTurnContext> given, UUID onto) {
+            List<String> toSay, AthleteNow now, DashboardSummary summary, List<ChatTurnContext> given, UUID onto) {
 
         String untrustedContext = athleteDataFor(userId, now, summary);
 
@@ -1075,14 +1084,16 @@ public class ChatService {
                                 .toArray(Media[]::new));
                     }
                 })
-                // Seven request-local values, none exposed as model arguments: who is speaking,
+                // Eight request-local values, none exposed as model arguments: who is speaking,
                 // which server-owned conversation contains the immutable pending action, the exact
                 // current athlete message used to ground writes, offered sections, the days the tools
-                // read (written under the answer by LookedAt), how many photos the message carries (a workout read from
+                // read (written under the answer by LookedAt), the sentences the athlete must read word for word
+                // (added to the answer by CoachTopicPolicy.withTheSentences), how many photos the message carries (a workout read from
                 // a screenshot needs one, 10/10), and the id of this turn, which is how its tool rounds are bounded and
                 // counted. (Another, the memory ids a search returned, went
                 // with the tool that deleted notes: scan S-100.)
-                .toolContext(toolContext(turnId, userId, conversationId, question, offered, read, images.size(), onto))
+                .toolContext(toolContext(turnId, userId, conversationId, question, offered, read, toSay, images.size(),
+                        onto))
                 .call()
                 .chatResponse();
     }
@@ -1092,7 +1103,7 @@ public class ChatService {
      * only when there is one, since a map of the JDK holds no null.
      */
     private static Map<String, Object> toolContext(UUID turnId, UUID userId, UUID conversationId, String question,
-            List<String> offered, List<LookedAt.Days> read, int photos, UUID onto) {
+            List<String> offered, List<LookedAt.Days> read, List<String> toSay, int photos, UUID onto) {
         Map<String, Object> context = new java.util.HashMap<>(Map.of(
                 CoachTools.TURN_KEY, turnId,
                 CoachTools.USER_ID_KEY, userId,
@@ -1100,6 +1111,7 @@ public class ChatService {
                 CoachTools.USER_MESSAGE_KEY, question,
                 CoachTools.SECTIONS_KEY, offered,
                 CoachTools.READ_KEY, read,
+                CoachTools.SAY_KEY, toSay,
                 CoachTools.PHOTOS_KEY, photos));
         if (onto != null) {
             context.put(CoachTools.ONTO_KEY, onto);

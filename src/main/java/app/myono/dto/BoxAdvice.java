@@ -222,16 +222,23 @@ public record BoxAdvice(String html, Instant writtenAt, LocalDate day, boolean s
         }
         // Back to the start of the last sentence. Not the whole paragraph: the card says several
         // things and only the last of them was addressed to the athlete.
-        int start = 0;
+        String question = text.substring(lastSentenceStart(text)).strip();
+        return question.length() < 2 ? null : question;
+    }
+
+    /**
+     * Dove comincia l'ultima frase di un testo: dopo l'ultimo punto, punto esclamativo, punto di domanda o a capo prima
+     * dell'ultimo carattere; 0 quando il testo è una frase sola. Qui per la domanda di una carta, e per la chat, che mette
+     * prima della domanda finale una frase che il server deve far dire ({@code CoachTopicPolicy.withTheSentences}).
+     */
+    public static int lastSentenceStart(String text) {
         for (int at = text.length() - 2; at >= 0; at--) {
             char here = text.charAt(at);
-            if (here == '.' || here == '!' || here == '?') {
-                start = at + 1;
-                break;
+            if (here == '.' || here == '!' || here == '?' || here == '\n') {
+                return at + 1;
             }
         }
-        String question = text.substring(start).strip();
-        return question.length() < 2 ? null : question;
+        return 0;
     }
 
     /** How many more times this box may be written today. */

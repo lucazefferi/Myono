@@ -71,8 +71,8 @@
           legge come una condizione da sistemare.
         */-->
         <div class="manual-result">
-            <!--/* Nella settimana in corso «Adesso conta nella tua settimana»; su un giorno della settimana prima, che il
-                 foglio da lunedi' a mercoledi' offre, lo dice (15/11): quella frase li' era falsa. */-->
+            <!--/* Nella settimana in corso «Adesso conta nella tua settimana»; su un giorno della settimana prima lo dice
+                 (15/11): quella frase li' era falsa. */-->
             <span class="manual-result-said"
                   th:text="${manualLastWeek == true} ? #{manual.saved.lastWeek} : #{manual.saved}">Activity recorded.</span>
             <span class="manual-result-figures">
@@ -162,14 +162,14 @@
               (Luca: «Oggi ieri altro giorno, senza ora: le ore abbiamo scelto di toglierle»): il server mette adesso per
               oggi e mezzogiorno per un giorno passato (ManualActivityService.startOf).
 
-              Le pastiglie della casa, radio. «Altro giorno» apre il calendario del telefono, da tre giorni fa a ieri: oggi
+              Le pastiglie della casa, radio. «Altro giorno» apre il calendario del telefono, da sette giorni fa a ieri: oggi
               e ieri hanno la loro pastiglia. Senza script il calendario si vede sempre e il server lo legge solo con «Altro
               giorno»; con lo script app.js lo mostra solo con quella scelta, e altrimenti lo SPEGNE (disabled): un
               type="date" scritto a meta' e' un vincolo anche senza vincoli, e nascosto fermerebbe «Salva» senza una parola
               (src/main/resources/templates/CLAUDE.md). Nessun required: «Altro giorno» senza data lo rifiuta il server,
               con la frase.
 
-              Sotto, la frase dei tre giorni. Che la seduta in programma di quel giorno si segna fatta lo dice la
+              Sotto, la frase dei sette giorni. Che la seduta in programma di quel giorno si segna fatta lo dice la
               conferma, dopo il salvataggio, con il suo nome: lo decide PlannedSessionService, e una frase scritta prima
               indovinerebbe.
             */-->
@@ -198,7 +198,7 @@
                        th:min="${today?.minusDays(giorniIndietro)}" th:max="${today?.minusDays(1)}"
                        th:value="${manualTyped?.day()}">
             </div>
-            <p class="manual-when-note" th:text="#{manual.when.note}">Up to three days back.</p>
+            <p class="manual-when-note" th:text="#{manual.when.note}">Up to seven days back.</p>
             </th:block>
 
             <!--/*

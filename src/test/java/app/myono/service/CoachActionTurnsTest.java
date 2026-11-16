@@ -280,7 +280,7 @@ class CoachActionTurnsTest {
         assertThat(real.decide(athlete, conversation, CoachActionTurns.TAP_YES).orElseThrow().markdown())
                 .isEqualTo("Done: the workout is in your history. It now counts towards your week.");
         assertThat(real.decide(athlete, conversation, CoachActionTurns.TAP_YES).orElseThrow().markdown())
-                .isEqualTo("Done: the workout is in your history. It is recorded in last week.");
+                .isEqualTo("Done: the workout is in your history. It counts towards last week.");
     }
 
     private static StaticMessageSource messages() {

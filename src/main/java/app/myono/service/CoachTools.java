@@ -86,6 +86,27 @@ public class CoachTools {
     public static final String READ_KEY = "read";
 
     /**
+     * Key under which the chat places the list of the sentences the athlete must read this turn, word for word (15/11):
+     * a tool that refuses with a sentence Luca asked for «specificatamente» - «Posso caricare allenamenti solo fino a 7
+     * giorni fa.» - puts it here, and the chat adds it to the model's answer when the model left it out
+     * ({@code CoachTopicPolicy.withTheSentences}). Like {@link #SECTIONS_KEY}, a mutable list handed in by the caller.
+     */
+    public static final String SAY_KEY = "say";
+
+    /**
+     * Writes down a sentence the athlete must read this turn ({@link #SAY_KEY}), when the caller supplied a list for it.
+     * Absent on the surfaces that reuse the tools without a chat answer, where it does nothing - like
+     * {@link #collectorFrom}.
+     */
+    @SuppressWarnings("unchecked")
+    static void mustSay(ToolContext context, String sentence) {
+        Object toSay = context == null ? null : context.getContext().get(SAY_KEY);
+        if (toSay instanceof List<?> list && sentence != null) {
+            ((List<String>) list).add(sentence);
+        }
+    }
+
+    /**
      * Quante foto ha il messaggio di adesso, messo dal server (10/10). Uno strumento che scrive un allenamento letto da
      * uno screen ({@code proposeWorkoutFromPhoto}) lo chiede: senza una foto nel messaggio i numeri non vengono da uno
      * screen ma dalla conversazione, o dal modello.
