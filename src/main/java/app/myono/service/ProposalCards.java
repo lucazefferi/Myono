@@ -190,8 +190,8 @@ public class ProposalCards {
                 }
             }
             // Lo spostamento sta nella riga piccola, con la freccia («giovedì → venerdì»), e a destra resta la parola: «spostata
-            // a mercoledì» a destra si prendeva lo spazio del nome a 360 punti.
-            String when = moved(from, to, today, locale);
+            // a mercoledì» a destra si prendeva lo spazio del nome a 360 punti. Con i due valori in fila il giorno è corto.
+            String when = moved(from, to, today, locale, before != null && after != null);
             if (to != null && after == null && word == null) {
                 word = text(locale, "chat.proposal.word.moved");
             }
@@ -268,7 +268,7 @@ public class ProposalCards {
                     return Optional.empty();
                 }
                 row = new ProposalCard.Row(icon(session.sport()), name(session, locale),
-                        moved(session.plannedOn(), "MOVE".equals(op) ? day : null, today, locale), null, null,
+                        moved(session.plannedOn(), "MOVE".equals(op) ? day : null, today, locale, false), null, null,
                         text(locale, "CANCEL".equals(op) ? "chat.proposal.word.dropped" : "chat.proposal.word.moved"));
                 title = "CANCEL".equals(op) ? "chat.proposal.title.cancel" : "chat.proposal.title.move";
             }
@@ -305,7 +305,6 @@ public class ProposalCards {
         var form = payload.form();
         LocalDate to = date(form.day());
         boolean moves = to != null && !to.equals(session.plannedOn());
-        when = moved(session.plannedOn(), moves ? to : null, today, locale);
         String before = null;
         String after = null;
         BigDecimal km = number(form.distanceKm());
@@ -324,6 +323,7 @@ public class ProposalCards {
                 && !form.time().equals(session.hasTime() ? session.timeLabel() : null)) {
             word = text(locale, "chat.action.summary.at", form.time());
         }
+        when = moved(session.plannedOn(), moves ? to : null, today, locale, before != null && after != null);
         if (after == null && word == null) {
             word = text(locale, moves ? "chat.proposal.word.moved" : "chat.proposal.word.changed");
         }
@@ -352,7 +352,7 @@ public class ProposalCards {
             LocalDate to = date(payload.isoDay());
             boolean moves = to != null && !to.equals(event.eventOn());
             boolean renames = payload.title() != null && !payload.title().equals(event.title());
-            rows.add(new ProposalCard.Row(icon, event.title(), moved(event.eventOn(), moves ? to : null, today, locale),
+            rows.add(new ProposalCard.Row(icon, event.title(), moved(event.eventOn(), moves ? to : null, today, locale, renames),
                     renames ? event.title() : null, renames ? payload.title() : null,
                     moves ? text(locale, event.kind() == EventKind.TEST ? "chat.proposal.word.testMoved"
                             : "chat.proposal.word.moved") : null));
@@ -455,11 +455,24 @@ public class ProposalCards {
      * la data, «lun 23/11», perché la riga piccola ci stia a 360 punti.
      */
     private static String day(LocalDate day, LocalDate today, Locale locale) {
+        return day(day, today, locale, false);
+    }
+
+    /**
+     * Lo stesso, corto quando {@code compact}: «lun» nei sette giorni, «23/11» oltre. È la riga con il valore di prima e quello
+     * nuovo in fila, come nella vetrina (16/11, Luca: «Valori in fila»): a 360 «lunedì · ritmo facile» accanto a «9,5 km
+     * 7,5 km» non ci stava.
+     */
+    private static String day(LocalDate day, LocalDate today, Locale locale, boolean compact) {
         if (day == null) {
             return "";
         }
         long inDays = java.time.temporal.ChronoUnit.DAYS.between(today, day);
-        return inDays >= 0 && inDays < 7 ? day.getDayOfWeek().getDisplayName(TextStyle.FULL, locale)
+        boolean thisWeek = inDays >= 0 && inDays < 7;
+        if (compact) {
+            return thisWeek ? day.getDayOfWeek().getDisplayName(TextStyle.SHORT, locale) : day.format(DAY_MONTH);
+        }
+        return thisWeek ? day.getDayOfWeek().getDisplayName(TextStyle.FULL, locale)
                 : day.getDayOfWeek().getDisplayName(TextStyle.SHORT, locale) + " " + day.format(DAY_MONTH);
     }
 
@@ -467,9 +480,9 @@ public class ProposalCards {
      * «giovedì → venerdì» quando la cosa si sposta, il giorno solo altrimenti: lo spostamento sta nella riga piccola, e a
      * destra resta la parola («spostata»). «spostata a mercoledì» a destra si prendeva lo spazio del nome a 360 punti.
      */
-    private static String moved(LocalDate from, LocalDate to, LocalDate today, Locale locale) {
-        return to == null || to.equals(from) ? day(from, today, locale)
-                : day(from, today, locale) + " → " + day(to, today, locale);
+    private static String moved(LocalDate from, LocalDate to, LocalDate today, Locale locale, boolean compact) {
+        return to == null || to.equals(from) ? day(from, today, locale, compact)
+                : day(from, today, locale, compact) + " → " + day(to, today, locale, compact);
     }
 
     private static String km(BigDecimal km, Locale locale) {

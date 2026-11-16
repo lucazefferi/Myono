@@ -155,14 +155,17 @@ public record AdaptedWeek(LocalDate monday, List<Day> plan, List<Day> adapted, L
             return SportType.iconFor(sport == null ? null : sport.name());
         }
 
-        /** «8 km», «45′», «1h30», o niente: la riga corta sotto la sagoma. */
+        /**
+         * «8 km», «45′», «1h30», «1h05», o niente: la riga corta sotto la sagoma. I minuti dopo l'ora con due cifre: fino al
+         * 16/11 una palestra di 65 minuti era «1h5» (Luca: «Correggi le colonne della settimana»).
+         */
         public String label(Locale locale) {
             if (km != null && km.signum() > 0) {
                 return PlannedSessionView.kilometres(km, locale) + " km";
             }
             if (minutes != null && minutes > 0) {
                 return minutes < 60 ? minutes + "′"
-                        : minutes / 60 + "h" + (minutes % 60 == 0 ? "" : String.valueOf(minutes % 60));
+                        : minutes / 60 + "h" + (minutes % 60 == 0 ? "" : String.format(Locale.ROOT, "%02d", minutes % 60));
             }
             return "";
         }

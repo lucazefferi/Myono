@@ -203,7 +203,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-11-14 (11) — Il test spostato al posto di una seduta è un passo solo: i passi che fa già lui escono dalla proposta, e il «Sì» la applica
 - 2026-11-15 (7) — Il dolore e gli infortuni: il coach dice che cosa potrebbe essere, come possibilità, sempre cosa fare, e chiude con «non sono un dispositivo medico»
 - 2026-11-15 (10) — Un allenamento si registra fino a sette giorni fa, dal coach in chat e dal foglio; oltre il coach lo dice con la sua frase, e la conferma dice in che settimana è andato
-- 2026-11-16 (3) — In chat ogni proposta che tocca sedute è una carta come la vetrina: le righe, le linee della settimana, il collegamento (mock, da approvare)
+- 2026-11-16 (3) — In chat ogni proposta che tocca sedute è una carta come la vetrina: le righe in fila, le linee della settimana, il collegamento
 
 ### Allenamenti, schede, programmi, calendario e percorso dell'atleta
 
@@ -50470,7 +50470,7 @@ dal banco.
 
 Provato: `mvn -o -q clean test` verde da pulito. Guardato nel banco a 390 punti, scala 2, in Galassia e in Bento: la scheda «In
 programma» con «Oggi · Corsa» e «Domani · Palestra» una sotto l'altra, e la piega «Registra un pasto» aperta.
-## 2026-11-16 (3) — In chat ogni proposta che tocca sedute è una carta come la vetrina: le righe, le linee della settimana, il collegamento (mock, da approvare)
+## 2026-11-16 (3) — In chat ogni proposta che tocca sedute è una carta come la vetrina: le righe in fila, le linee della settimana, il collegamento
 
 **Cosa ha chiesto Luca**, con due catture della vetrina («Il piano si adatta»: la carta «Per il dolore cambio così:» con
 Ripetute, Fondo lento, Lungo e Palestra, i km di prima barrati e i nuovi in rosa, «Confermi?», «Sì» e «No»): *«voglio che il
@@ -50502,15 +50502,29 @@ Quello che i passi non dicono lo scrive Java quando la proposta nasce, nel conte
 a ritmo facile e i giorni della palestra che carica la zona (per un dolore e per i DOMS). E la frase della palestra è passata
 nel primo paragrafo del riepilogo, accanto alle sedute che cambiano, perché in chat diventi la riga «Palestra · più leggera».
 
-**Scostamenti dalla vetrina, detti prima delle catture.** (1) Sotto una proposta di settimana - anche quella di un dolore -
-i bottoni restano «Applica» e «Lascia com'è» (F5, 31/10), non «Sì» e «No». (2) Il valore di prima sta **sopra** a quello nuovo,
-non accanto: a 360 la riga piccola «lunedì · ritmo facile» chiede 154 punti, e con i due valori in fila ne aveva 99. (3) Uno
-spostamento sta nella riga piccola con la freccia («giovedì → venerdì») e a destra c'è «spostata», non «spostata a
-venerdì»: a destra si prendeva il nome a 360. (4) Oltre i sette giorni il giorno è corto con la data («lun 23/11»).
-(5) Il riquadro ha otto punti ai lati e quattro fra sagoma, nome e valore, per la stessa ragione.
+**Scostamenti dalla vetrina, detti prima delle catture, e le risposte di Luca** (16/11, viste le catture: *«Via. Applica /
+lascia com'è. Valori in fila. Palestra più leggera. [...] Correggi le colonne della settimana»*):
+1. Sotto una proposta di settimana - anche quella di un dolore - i bottoni restano **«Applica» e «Lascia com'è»** (F5, 31/10),
+   non «Sì» e «No» come nella vetrina. Deciso così.
+2. **Il valore di prima barrato e quello nuovo stanno in fila**, come nella vetrina («~~9,5 km~~ 7,5 km»), allineati a destra.
+   Il primo mock li metteva uno sopra l'altro: a 360 la riga piccola «lunedì · ritmo facile» chiede 154 punti, e accanto ai due
+   valori in fila ne aveva 99. Per starci, **la riga con i due valori dice il giorno corto**: «lun · ritmo facile», «gio →
+   ven», e oltre la settimana la data sola («20/11 → 30/11»). Misurato nel banco a 360 e a 390: nessun nome e nessuna riga
+   piccola tagliati.
+3. **«Palestra · più leggera»** resta, per la palestra che carica la zona: resta in calendario e si alleggerisce quando la si
+   apre, e nel calendario non cambia niente. Deciso così.
+4. Uno spostamento sta nella riga piccola con la freccia («giovedì → venerdì»), e a destra c'è «spostata», non «spostata a
+   venerdì»: a destra si prendeva il nome a 360. Oltre i sette giorni il giorno è corto con la data («lun 23/11»).
+5. Il valore nuovo è nell'accento ma non in grassetto: fuori dai titoli il grassetto non c'è (`NothingIsBoldButTitlesTest`).
+6. Il riquadro ha otto punti ai lati e quattro fra sagoma, nome e valore, per la stessa ragione dei 360 punti.
 
-**Non fatto, e perché.** È un mock: il ramo `chat-proposte` non va su `main` prima dell'ok di Luca alle catture. Le proposte
-che non toccano sedute né date (obiettivi, note, infortuni, pesate, schede, piani, un allenamento da una foto) restano la
-frase com'erano; un pacchetto con una parte senza carta resta la frase intera. Una proposta conservata prima di oggi non ha la
-`PainCard`: niente «ritmo facile» né riga della palestra, e la palestra resta nella prosa. La riga della palestra dice «più
-leggera» per la palestra che resta in calendario e si alleggerisce quando si apre: nel calendario non cambia niente.
+**E le colonne della settimana** (stesso giorno): una palestra di 65 minuti era «1h5», in «Riorganizza» e nella carta della
+chat. `AdaptedWeek.Item.label` scrive i minuti dopo l'ora con due cifre, «1h05», come ogni altra durata dell'app (il sonno
+«7h 05m», `RecoveryFacts`, `app.js`), che li aveva già (`AWeekColumnSaysItsMinutesTest`). E nel fumetto, a 360, le colonne
+erano larghe 33 punti: «9,5 km» ne chiede 35 e la sagoma con la freccia che scende 38, e le cifre toccavano il bordo. Nella
+carta della chat la settimana prende otto punti per lato dal fumetto e sagoma, freccia e cifra sono più piccole: colonne da 36,
+contenuto al più 32 (misurato nel banco a 360 e a 390).
+
+**Non fatto, e perché.** Le proposte che non toccano sedute né date (obiettivi, note, infortuni, pesate, schede, piani, un
+allenamento da una foto) restano la frase com'erano; un pacchetto con una parte senza carta resta la frase intera. Una proposta
+conservata prima del 16/11 non ha la `PainCard`: niente «ritmo facile» né riga della palestra (dura al più 24 ore).

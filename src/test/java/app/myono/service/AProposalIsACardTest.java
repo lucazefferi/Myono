@@ -81,13 +81,14 @@ class AProposalIsACardTest {
     }
 
     @Test
-    @DisplayName("un dolore: le sedute accorciate con il valore di prima e quello nuovo, la tolta, «ritmo facile» e la palestra")
+    @DisplayName("un dolore: le sedute accorciate con il valore di prima e quello nuovo in fila e il giorno corto, la tolta, la palestra")
     void aPainIsTheShowcaseCard() {
         ProposalCard card = cards.of(athlete, pain(), IT).orElseThrow();
 
         assertThat(card.title()).isEqualTo("Per il dolore cambio così:");
         assertThat(card.rows()).containsExactly(
-                new ProposalCard.Row("sport-running", "Ripetute", "lunedì · ritmo facile", "9,5 km", "7,5 km", null),
+                // Con i due valori in fila il giorno è corto (16/11, Luca: «Valori in fila»): a 360 ci sta.
+                new ProposalCard.Row("sport-running", "Ripetute", "lun · ritmo facile", "9,5 km", "7,5 km", null),
                 new ProposalCard.Row("sport-running", "Ripetute", "domenica", null, null, "tolta"),
                 new ProposalCard.Row("sport-strength", "Palestra", "martedì e sabato", null, null, "più leggera"));
         assertThat(card.week()).as("un dolore accorcia e toglie, non sposta: niente linee").isNull();
@@ -129,7 +130,7 @@ class AProposalIsACardTest {
         assertThat(card.title()).isEqualTo("Riorganizzo così:");
         assertThat(card.rows()).containsExactly(
                 new ProposalCard.Row("sport-swimming", "Nuoto", "giovedì → mercoledì", null, null, "spostata"),
-                new ProposalCard.Row("sport-running", "Lungo", "venerdì", "12 km", "10 km", null));
+                new ProposalCard.Row("sport-running", "Lungo", "ven", "12 km", "10 km", null));
         assertThat(card.week()).isSameAs(drawn);
         assertThat(card.link()).isEqualTo(AppSection.REPLAN);
     }
