@@ -392,7 +392,7 @@ public class AdaptedWeekService {
      */
     @Transactional(readOnly = true)
     public Optional<AdaptedWeek> ofSteps(UUID userId, List<WeekRearrangementService.Step> steps, Locale locale) {
-        if (steps == null || steps.stream().noneMatch(step -> "MOVE".equals(step.op()))
+        if (steps == null || steps.stream().noneMatch(AdaptedWeekService::drawnAsAMove)
                 || steps.stream().anyMatch(step -> step.expectedDay() == null || "CARRY".equals(step.op()))) {
             return Optional.empty();
         }
@@ -419,7 +419,7 @@ public class AdaptedWeekService {
             return Optional.empty();
         }
         // Gli spostamenti nell'ordine dei giorni di partenza, come in build: il primo ha la tinta più chiara.
-        List<WeekRearrangementService.Step> moves = steps.stream().filter(step -> "MOVE".equals(step.op()))
+        List<WeekRearrangementService.Step> moves = steps.stream().filter(AdaptedWeekService::drawnAsAMove)
                 .sorted(Comparator.comparing(WeekRearrangementService.Step::expectedDay)
                         .thenComparing(WeekRearrangementService.Step::toDay))
                 .toList();
@@ -477,7 +477,8 @@ public class AdaptedWeekService {
                             word(up ? "adapted.why.proposed.longer" : "adapted.why.proposed.shorter", locale)));
                 }
                 default -> {
-                    // MOVE è sopra; un passo di un altro tipo (riaprire, recuperare) non ha un disegno suo.
+                    // MOVE è sopra, con la seduta saltata rifatta in un altro giorno; un passo di un altro tipo (riaprire
+                    // nello stesso giorno, recuperare) non ha un disegno suo.
                 }
             }
         }
@@ -507,6 +508,16 @@ public class AdaptedWeekService {
                     touches(drawn, change -> change.to() == at || change.from() == at), false, false));
         }
         return Optional.of(new AdaptedWeek(monday, plan, adapted, drawn, fingerprint(steps)));
+    }
+
+    /**
+     * Un passo che porta una seduta in un altro giorno, e si disegna con la freccia: uno spostamento, o una seduta saltata
+     * rifatta in un altro giorno ({@code REOPEN} con il giorno nuovo, {@link PlanReconciliation#stepsOf}, e l'inverso di un
+     * {@code DROP} con giorno). Fino al 16/11 la seconda in chat non aveva linee, e la carta diceva il giorno vecchio.
+     */
+    static boolean drawnAsAMove(WeekRearrangementService.Step step) {
+        return "MOVE".equals(step.op()) || "REOPEN".equals(step.op()) && step.toDay() != null
+                && !step.toDay().equals(step.expectedDay());
     }
 
     private static int col(LocalDate monday, LocalDate day) {

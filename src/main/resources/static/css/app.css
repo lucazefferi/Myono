@@ -4554,23 +4554,25 @@ strong.coach-head { font-weight: 500; }
 .proposal-ask { margin: 16px 0 0; color: var(--ink); }
 .bubble-proposal .chat-action-choices { margin: 8px 0 0; }
 .proposal-link { margin: 16px 0 0; }
-/* La settimana con le linee nel fumetto: otto punti ai lati come nel foglio «Riorganizza» (sopra), o a 360 i «10 km» di una
-   colonna toccavano i «45′» di quella accanto. */
+/* La settimana con le linee sotto una proposta senza carta, nel filo: otto punti ai lati come nel foglio «Riorganizza» (sotto),
+   o a 360 i «10 km» di una colonna toccavano i «45′» di quella accanto. */
 .card.adapt-card.chat-week { padding-left: 8px; padding-right: 8px; }
-.bubble-proposal .card.adapt-card.chat-week,
-.proposal-alone .card.adapt-card.chat-week { margin-top: 8px; }
 .chat-week.card.adapt-card .adapt-row-name,
 .chat-week.card.adapt-card .adapt-summary,
 .chat-week.card.adapt-card .adapt-whys { margin-left: 8px; margin-right: 8px; }
-/* Le colonne della settimana nel fumetto (16/11, Luca: «Correggi le colonne della settimana»): a 360 erano larghe 33 punti, e
-   «9,5 km» ne chiede 35, la sagoma con la freccia che scende 38 - le cifre toccavano il bordo e la freccia la colonna accanto.
-   La carta prende otto punti per lato dal fumetto, e sagoma, freccia e cifra sono un po' più piccole; misurato nel banco a 360
-   e a 390. Stanno prima delle regole di .adapt-card nel foglio, e vincono perché pesano di più (quattro classi). */
-.bubble-proposal .card.adapt-card.chat-week { margin-left: -8px; margin-right: -8px; }
-.chat-week.card.adapt-card .adapt-ico .ico { width: 20px; height: 20px; }
-.chat-week.card.adapt-card .adapt-down,
-.chat-week.card.adapt-card .adapt-up { width: 8px; }
-.chat-week.card.adapt-card .adapt-t { font-size: 11px; }
+/* La settimana dentro alla carta della proposta (revisione del 16/11): un pezzo della carta, sotto un filo come le righe, senza
+   la faccia di una carta - con «card» aveva metallo, ombra e 24 punti sopra e sotto, otto più larga per lato delle righe a filo.
+   Quattro punti oltre il bordo interno per lato, e sagoma, freccia e cifra un po' più piccole (16/11, Luca: «Correggi le
+   colonne della settimana»: a 360 «9,5 km» e la sagoma con la freccia uscivano dalla colonna); misurato nel banco a 360 e 390.
+   Stanno prima delle regole di .adapt-card nel foglio, e vincono perché pesano di più. */
+.adapt-card.proposal-week { position: relative; margin: 8px -4px 0; padding: 8px 0 0; border-top: 1px solid var(--line-soft); }
+.proposal-week.adapt-card .adapt-row-name,
+.proposal-week.adapt-card .adapt-summary,
+.proposal-week.adapt-card .adapt-whys { margin-left: 8px; margin-right: 8px; }
+.proposal-week.adapt-card .adapt-ico .ico { width: 20px; height: 20px; }
+.proposal-week.adapt-card .adapt-down,
+.proposal-week.adapt-card .adapt-up { width: 8px; }
+.proposal-week.adapt-card .adapt-t { font-size: 11px; }
 .chat-action-choices fieldset.pain-rating,
 fieldset.pain-rating {
   display: block;
@@ -19004,7 +19006,7 @@ fieldset.effort-rating { display: block; border: 0; padding: 0; margin: 0; min-w
 .replan-sheet .card.adapt-card .adapt-row-name,
 .replan-sheet .card.adapt-card .adapt-summary,
 .replan-sheet .card.adapt-card .adapt-whys { margin-left: 8px; margin-right: 8px; }
-.card.adapt-card .adapt-t { white-space: nowrap; }
+.adapt-card .adapt-t { white-space: nowrap; }
 .replan-foot { display: flex; gap: 8px; }
 .replan-foot > .btn-secondary { flex: 0 0 auto; width: auto; }
 .replan-foot > .checkin-submit { flex: 1 1 auto; width: auto; }
@@ -19032,10 +19034,10 @@ label.plan-conflict-option { display: flex; align-items: center; gap: 16px; min-
    classe: uno stile in linea la Content-Security-Policy lo scarta. Il tocco su un giorno spegne gli altri collegamenti
    (.is-focus) e accende il suo perche'; senza script i perche' si leggono tutti, sotto. */
 .card.adapt-card { position: relative; margin-top: 16px; }
-.card.adapt-card .is-c0 { --arc: color-mix(in oklab, var(--accent-2) 45%, white); }
-.card.adapt-card .is-c1 { --arc: var(--accent-2); }
-.card.adapt-card .is-c2 { --arc: color-mix(in oklab, var(--accent-2) 72%, black); }
-.card.adapt-card .is-c3 { --arc: color-mix(in oklab, var(--accent-2) 52%, black); }
+.adapt-card .is-c0 { --arc: color-mix(in oklab, var(--accent-2) 45%, white); }
+.adapt-card .is-c1 { --arc: var(--accent-2); }
+.adapt-card .is-c2 { --arc: color-mix(in oklab, var(--accent-2) 72%, black); }
+.adapt-card .is-c3 { --arc: color-mix(in oklab, var(--accent-2) 52%, black); }
 .setup-home-count { margin: 8px 0 0; color: var(--ink); font-size: 17px; line-height: 1.4; }
 
 .adapt-card .adapt-row-name { margin: 8px 0 8px; font-size: 12px; letter-spacing: 1px; text-transform: uppercase; color: var(--mut); }
@@ -19104,16 +19106,16 @@ label.plan-conflict-option { display: flex; align-items: center; gap: 16px; min-
 .replan-doubles p { margin: 0; }
 .replan-doubles-actions { display: grid; gap: 8px; margin-top: 16px; }
 /* Con lo script: i perche' si leggono al tocco, uno per volta, e il giorno toccato tiene i suoi collegamenti. */
-.card.adapt-card.has-script .adapt-why { display: none; }
-.card.adapt-card.has-script .adapt-why.is-on { display: block; }
-.card.adapt-card.has-script .adapt-whys { margin-top: 0; }
-.card.adapt-card.has-script .adapt-whys.is-open { margin-top: 16px; }
-.card.adapt-card.is-focus .adapt-arc:not(.is-on) { opacity: .18; }
-.card.adapt-card.is-focus .adapt-day.is-on { background: color-mix(in oklab, var(--accent-2) 14%, var(--field)); }
+.adapt-card.has-script .adapt-why { display: none; }
+.adapt-card.has-script .adapt-why.is-on { display: block; }
+.adapt-card.has-script .adapt-whys { margin-top: 0; }
+.adapt-card.has-script .adapt-whys.is-open { margin-top: 16px; }
+.adapt-card.is-focus .adapt-arc:not(.is-on) { opacity: .18; }
+.adapt-card.is-focus .adapt-day.is-on { background: color-mix(in oklab, var(--accent-2) 14%, var(--field)); }
 /* L'arrivo: le sagome in volo dal piano al giorno nuovo (app.js); i collegamenti compaiono quando sono arrivate. */
-.card.adapt-card.is-arriving .adapt-arc { opacity: 0; }
-.card.adapt-card.is-arriving .adapt-day.is-landed .adapt-ico,
-.card.adapt-card.is-arriving .adapt-day.is-landed .adapt-t { visibility: hidden; }
+.adapt-card.is-arriving .adapt-arc { opacity: 0; }
+.adapt-card.is-arriving .adapt-day.is-landed .adapt-ico,
+.adapt-card.is-arriving .adapt-day.is-landed .adapt-t { visibility: hidden; }
 .adapt-card .adapt-fly { position: absolute; z-index: 2; display: grid; place-items: center; width: 24px; height: 24px;
   margin: -12px 0 0 -12px; color: var(--arc); pointer-events: none; }
 .adapt-card .adapt-fly .ico { width: 24px; height: 24px; }

@@ -399,4 +399,20 @@ class CoachActionTurnsTest {
         assertThat(turns.resolve(athlete, conversation, "Sì").orElseThrow().sections())
                 .doesNotContain(AppSection.THIS_WEEK, AppSection.REPLAN);
     }
+
+    /**
+     * Una carta che non si disegna non rompe la chat (revisione del 16/11): un errore dentro {@link ProposalCards} era un 500
+     * sulla pagina intera. Resta la frase del riepilogo, com'era, e una riga nel registro.
+     */
+    @Test
+    @DisplayName("una carta che solleva un errore lascia la frase: niente 500")
+    void aCardThatFailsLeavesTheSentence() {
+        when(language.of(athlete)).thenReturn(SupportedLanguage.ITALIAN);
+        ProposalCards failing = mock(ProposalCards.class);
+        when(failing.of(any(), any(), any())).thenThrow(new IllegalStateException("una seduta senza giorno"));
+        CoachActionTurns withAFailingCard = new CoachActionTurns(pending, operations, language, messages, failing);
+        var proposal = new CoachPendingActions.Pending("WEEK_REARRANGE", "Riorganizzo la settimana.", Instant.now(), "{}");
+
+        assertThat(withAFailingCard.cardOf(athlete, proposal, "<p>Riorganizzo la settimana.</p>")).isEmpty();
+    }
 }

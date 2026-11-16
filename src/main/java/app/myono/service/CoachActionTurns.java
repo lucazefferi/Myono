@@ -31,6 +31,8 @@ import app.myono.model.AppSection;
 @Service
 public class CoachActionTurns {
 
+    private static final org.slf4j.Logger log = org.slf4j.LoggerFactory.getLogger(CoachActionTurns.class);
+
     /** I valori dei bottoni sotto una proposta ({@link #tapOf}); un numero da 0 a 10 è il quinto. */
     public static final String TAP_YES = "yes";
     public static final String TAP_NO = "no";
@@ -314,11 +316,19 @@ public class CoachActionTurns {
     /**
      * La carta della proposta in chat, come la vetrina (16/11): le sedute toccate in righe, le linee della settimana quando si
      * spostano, il collegamento alla sezione; dentro al messaggio che la porta ({@code html}, com'è disegnato), al posto del
-     * primo paragrafo del riepilogo. Vuota per le proposte che non toccano sedute né date.
+     * primo paragrafo del riepilogo. Vuota per le proposte che non toccano sedute né date, e per una carta che non si
+     * disegna: resta la frase.
      */
     public Optional<app.myono.dto.ProposalCard> cardOf(UUID userId, CoachPendingActions.Pending proposal, String html) {
         java.util.Locale locale = language.of(userId).toLocale();
-        return cards.of(userId, proposal, locale).map(card -> cards.placed(card, html, proposal, locale));
+        try {
+            return cards.of(userId, proposal, locale).map(card -> cards.placed(card, html, proposal, locale));
+        } catch (RuntimeException failed) {
+            // La carta è un modo di disegnare una frase che c'è già: un suo errore lascia la frase, e non fa della chat un 500
+            // (revisione del 16/11). Nel registro il tipo della proposta e la classe dell'errore, niente dell'atleta.
+            log.warn("Proposal card not drawn for {}: {}", proposal.type(), failed.getClass().getSimpleName());
+            return Optional.empty();
+        }
     }
 
     /** A deterministic, localised first-turn response: exact summary, then one clear question. */

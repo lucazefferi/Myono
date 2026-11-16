@@ -4,6 +4,9 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.times;
+import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 import java.math.BigDecimal;
@@ -18,10 +21,13 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.ObjectProvider;
 
 import app.myono.TestJson;
+import app.myono.dto.AthleteEventView;
+import app.myono.dto.PlannedSessionForm;
 import app.myono.dto.PlannedSessionView;
 import app.myono.dto.ProposalCard;
 import app.myono.model.AppSection;
 import app.myono.model.BodyArea;
+import app.myono.model.EventKind;
 import app.myono.model.PlannedStatus;
 import app.myono.model.SessionKind;
 import app.myono.model.SportType;
@@ -45,6 +51,7 @@ class AProposalIsACardTest {
     private final UUID sunday = UUID.randomUUID();
     private final ObjectMapper json = TestJson.mapper();
     private final PlannedSessionService planned = mock(PlannedSessionService.class);
+    private final AthleteEventService events = mock(AthleteEventService.class);
     private final CoachReplyRenderer renderer = new CoachReplyRenderer();
 
     @SuppressWarnings("unchecked")
@@ -58,7 +65,7 @@ class AProposalIsACardTest {
                 session(swim, SportType.SWIMMING, SessionKind.QUALITY, MONDAY.plusDays(3), "1.5"),
                 session(longRun, SportType.RUNNING, SessionKind.LONG_RUN, MONDAY.plusDays(4), "12"),
                 session(sunday, SportType.RUNNING, SessionKind.QUALITY, MONDAY.plusDays(6), "9.5")));
-        return new ProposalCards(planned, mock(AthleteEventService.class), weeks, renderer,
+        return new ProposalCards(planned, events, weeks, renderer,
                 AStaleYesNeverReachesTheModelTest.bundle(), json, clock);
     }
 
@@ -158,5 +165,183 @@ class AProposalIsACardTest {
 
         ProposalCard elsewhere = cards.placed(card, "<p>Un messaggio scritto in un altro modo.</p>", proposal, IT);
         assertThat(elsewhere.inBubble()).as("il paragrafo non c'è: il fumetto resta com'è, la carta va sotto").isFalse();
+    }
+
+    // ---------- la revisione del 16/11: la carta dice tutto quello che si conferma, o non prende il posto del paragrafo ----------
+
+    @SuppressWarnings("unchecked")
+    private ObjectProvider<AdaptedWeekService> drawing(AdaptedWeekService weeks) {
+        ObjectProvider<AdaptedWeekService> provider = mock(ObjectProvider.class);
+        when(provider.getObject()).thenReturn(weeks);
+        return provider;
+    }
+
+    private CoachPendingActions.Pending sessionUpdate(PlannedSessionForm form) {
+        String seen = "seen";
+        return new CoachPendingActions.Pending(CoachGestures.SESSION_CHANGE, "Cambiare il lungo di venerdì: venerdì 20/11,"
+                + " 10 km, 60 minuti, alle 07:00.", Instant.now(),
+                json.writeValueAsString(new CoachGestures.SessionPayload(longRun, seen, form)));
+    }
+
+    @Test
+    @DisplayName("un cambio con km, minuti e ora: i km in fila, i minuti nella riga piccola, l'ora nella parola sotto")
+    void anUpdateSaysEveryValueItChanges() {
+        var form = new PlannedSessionForm("2026-11-20", "07:00", "RUNNING", "10", "60", null, null, null);
+
+        ProposalCard card = cards.of(athlete, sessionUpdate(form), IT).orElseThrow();
+
+        assertThat(card.rows()).containsExactly(
+                new ProposalCard.Row("sport-running", "Lungo", "ven · 1h", "12 km", "10 km", "alle 07:00"));
+        assertThat(card.complete()).isTrue();
+    }
+
+    @Test
+    @DisplayName("un cambio di un campo che la carta non sa dire (la nota): la carta non prende il posto del paragrafo")
+    void anUpdateTheCardCannotDrawLeavesTheParagraph() {
+        var form = new PlannedSessionForm("2026-11-20", null, "RUNNING", "10", null, null, "Con le scarpe nuove", null);
+        CoachPendingActions.Pending proposal = sessionUpdate(form);
+        ProposalCard card = cards.of(athlete, proposal, IT).orElseThrow();
+
+        ProposalCard placed = cards.placed(card, renderer.toSafeHtml(proposal.summary()), proposal, IT);
+
+        assertThat(placed.inBubble()).isFalse();
+    }
+
+    @Test
+    @DisplayName("il passo inverso di una proposta per un dolore si chiama «Rimetto la settimana com'era:»")
+    void theUndoOfAPainSaysItIsTheUndo() {
+        var steps = List.of(new WeekRearrangementService.Step("RESIZE", quality, "2026-11-16", new BigDecimal("7.5"), null,
+                new BigDecimal("9.5")));
+        var undo = new CoachOperations.RearrangePayload(true, steps, new ForPain(BodyArea.HAMSTRINGS, BodyArea.Side.LEFT));
+        var proposal = new CoachPendingActions.Pending(CoachOperations.WEEK_REARRANGE, "Rimetto la settimana com'era.",
+                Instant.now(), json.writeValueAsString(undo));
+
+        assertThat(cards.of(athlete, proposal, IT).orElseThrow().title()).isEqualTo("Rimetto la settimana com'era:");
+    }
+
+    @Test
+    @DisplayName("una seduta saltata rimessa in un altro giorno: la freccia fra i due giorni, e le linee della settimana")
+    void aReopenOnAnotherDayIsAMove() {
+        AdaptedWeekService weeks = mock(AdaptedWeekService.class);
+        app.myono.dto.AdaptedWeek drawn = mock(app.myono.dto.AdaptedWeek.class);
+        when(weeks.ofSteps(eq(athlete), any(), eq(IT))).thenReturn(java.util.Optional.of(drawn));
+        var steps = List.of(new WeekRearrangementService.Step("REOPEN", swim, "2026-11-19", new BigDecimal("1.5"),
+                "2026-11-21", null));
+        var proposal = new CoachPendingActions.Pending(CoachOperations.WEEK_REARRANGE, "Rifaccio il nuoto sabato.",
+                Instant.now(), json.writeValueAsString(new CoachOperations.RearrangePayload(false, steps)));
+
+        ProposalCard card = cards(drawing(weeks)).of(athlete, proposal, IT).orElseThrow();
+
+        assertThat(card.rows()).containsExactly(
+                new ProposalCard.Row("sport-swimming", "Nuoto", "giovedì → sabato", null, null, "torna"));
+        assertThat(card.week()).isSameAs(drawn);
+    }
+
+    private AthleteEventView race(UUID id, String title, LocalDate day) {
+        return new AthleteEventView(id, day, EventKind.RACE, title, null, SportType.RUNNING, 0, null, null, null, false);
+    }
+
+    @Test
+    @DisplayName("una gara rinominata: il nome nuovo nella riga, con i puntini, e a destra «rinominata»")
+    void aRenamedEventHasItsNewNameInTheRow() {
+        UUID id = UUID.randomUUID();
+        when(events.view(athlete, id, MONDAY)).thenReturn(java.util.Optional.of(race(id, "Mezza di Ostia", MONDAY.plusDays(13))));
+        var payload = new CoachGestures.EventPayload(id, null, "Mezza maratona di Roma Ostia", "seen", false);
+        var proposal = new CoachPendingActions.Pending(CoachGestures.EVENT_CHANGE, "Rinominare la gara.", Instant.now(),
+                json.writeValueAsString(payload));
+
+        ProposalCard card = cards.of(athlete, proposal, IT).orElseThrow();
+
+        assertThat(card.rows()).containsExactly(new ProposalCard.Row("race-flag", "Mezza maratona di Roma Ostia",
+                "dom 29/11", null, null, "rinominata"));
+    }
+
+    @Test
+    @DisplayName("i test sostituiti si leggono in una lettura sola, e uno che non c'è più lascia il paragrafo")
+    void theReplacedTestsAreReadTogether() {
+        UUID first = UUID.randomUUID();
+        UUID second = UUID.randomUUID();
+        when(events.byIds(eq(athlete), any())).thenReturn(List.of(
+                new AthleteEventView(first, MONDAY.plusDays(2), EventKind.TEST, "Test 5 km", null, SportType.RUNNING, 2, null,
+                        null, null, false)));
+        var proposal = new CoachPendingActions.Pending(CoachGestures.TEST_REPLACE, "Al posto dei test le sedute normali.",
+                Instant.now(), json.writeValueAsString(new CoachGestures.TestReplacePayload(List.of(first, second))));
+
+        ProposalCard card = cards.of(athlete, proposal, IT).orElseThrow();
+
+        verify(events, times(1)).byIds(eq(athlete), any());
+        verify(events, never()).view(any(), any(), any());
+        assertThat(card.rows()).extracting(ProposalCard.Row::name).containsExactly("Test 5 km");
+        assertThat(card.complete()).as("il secondo test non c'è più: la carta non dice tutto").isFalse();
+    }
+
+    @Test
+    @DisplayName("un pacchetto con la settimana: le linee calcolate una volta, e nella carta")
+    void aPackageDrawsItsWeekOnce() {
+        AdaptedWeekService weeks = mock(AdaptedWeekService.class);
+        app.myono.dto.AdaptedWeek drawn = mock(app.myono.dto.AdaptedWeek.class);
+        when(weeks.ofSteps(eq(athlete), any(), eq(IT))).thenReturn(java.util.Optional.of(drawn));
+        var moved = List.of(new WeekRearrangementService.Step("MOVE", swim, "2026-11-19", null, "2026-11-18", null));
+        var edit = new CoachOperations.WeekSessionEditPayload("CANCEL", sunday, null, null, null);
+        String together = json.writeValueAsString(List.of(
+                new CoachPendingActions.Part(CoachOperations.WEEK_REARRANGE,
+                        json.writeValueAsString(new CoachOperations.RearrangePayload(false, moved)), "Sposto il nuoto."),
+                new CoachPendingActions.Part(CoachOperations.WEEK_SESSION_EDIT, json.writeValueAsString(edit),
+                        "Tolgo domenica.")));
+        var proposal = new CoachPendingActions.Pending(CoachPendingActions.TOGETHER, "Sposto il nuoto e tolgo domenica.",
+                Instant.now(), together);
+
+        ProposalCard card = cards(drawing(weeks)).of(athlete, proposal, IT).orElseThrow();
+
+        assertThat(card.rows()).hasSize(2);
+        assertThat(card.week()).isSameAs(drawn);
+        verify(weeks, times(1)).ofSteps(eq(athlete), any(), eq(IT));
+    }
+
+    @Test
+    @DisplayName("una seduta che il paragrafo nomina e che non c'è più: la carta non prende il posto del paragrafo")
+    void aSessionGoneLeavesTheParagraph() {
+        var steps = List.of(
+                new WeekRearrangementService.Step("SHORTEN", quality, "2026-11-16", new BigDecimal("9.5"), null,
+                        new BigDecimal("7.5")),
+                new WeekRearrangementService.Step("DROP", UUID.randomUUID(), "2026-11-22", new BigDecimal("9.5"), null, null));
+        var proposal = new CoachPendingActions.Pending(CoachOperations.WEEK_REARRANGE, "Ripetute di oggi a 7,5 km;"
+                + " Ripetute di domenica da togliere.", Instant.now(),
+                json.writeValueAsString(new CoachOperations.RearrangePayload(false, steps)));
+        ProposalCard card = cards.of(athlete, proposal, IT).orElseThrow();
+
+        ProposalCard placed = cards.placed(card, renderer.toSafeHtml(proposal.summary() + "\n\nConfermi?"), proposal, IT);
+
+        assertThat(placed.inBubble()).isFalse();
+    }
+
+    @Test
+    @DisplayName("nel fumetto con il messaggio vero («Riepilogo:», la domanda): la carta prende il posto di tutti e due")
+    void theRealMessageIsPlaced() {
+        CoachPendingActions.Pending proposal = pain();
+        ProposalCard card = cards.of(athlete, proposal, IT).orElseThrow();
+        String html = renderer.toSafeHtml(AStaleYesNeverReachesTheModelTest.bundle().getMessage("chat.action.confirmation",
+                new Object[] {proposal.summary()}, IT));
+
+        ProposalCard placed = cards.placed(card, html, proposal, IT);
+
+        assertThat(placed.inBubble()).isTrue();
+        assertThat(placed.lead()).as("«Riepilogo:» lo dice il titolo della carta").isEmpty();
+        assertThat(placed.tail()).isEqualTo("<p>Il nuoto di giovedì resta com&#39;è.</p>");
+    }
+
+    @Test
+    @DisplayName("un atleta che ha cambiato lingua dopo la proposta: la domanda vecchia se ne va lo stesso")
+    void theOldQuestionGoesInEitherLanguage() {
+        CoachPendingActions.Pending proposal = pain();
+        Locale english = Locale.forLanguageTag("en");
+        ProposalCard card = cards.of(athlete, proposal, english).orElseThrow();
+        String html = renderer.toSafeHtml(AStaleYesNeverReachesTheModelTest.bundle().getMessage("chat.action.confirmation",
+                new Object[] {proposal.summary()}, IT));
+
+        ProposalCard placed = cards.placed(card, html, proposal, english);
+
+        assertThat(placed.lead()).isEmpty();
+        assertThat(placed.tail()).isEqualTo("<p>Il nuoto di giovedì resta com&#39;è.</p>");
     }
 }

@@ -205,8 +205,12 @@ o la parola), la settimana con le linee quando si sposta qualcosa, la prosa che 
 («lun · ritmo facile»).
 Le righe le scrive `ProposalCards` dai passi salvati, mai il modello; un tipo di proposta nuovo che tocca sedute ha la sua
 carta lì. Uno spostamento sta nella riga piccola con la freccia («giovedì → venerdì»): la riga ci deve stare a 360, e si
-misura (`DECISIONI.md` 2026-11-16 (3)). La carta delle due file in chat è `card adapt-card`: senza `card` le linee non hanno
-colore, e fino al 16/11 in chat non si vedevano.
+misura (`DECISIONI.md` 2026-11-16 (3)). **La carta sostituisce il paragrafo solo se dice tutto quello che si conferma**
+(revisione del 16/11): una seduta sparita, un test che non c'è più, un campo cambiato che la riga non sa dire, e
+`ProposalCard.complete` è falso - la carta va sotto al paragrafo, che resta intero. Un tipo nuovo che cambia un campo nuovo lo
+disegna, o lo segna. Le due file con le linee stanno dentro alla carta della proposta, `adapt-card proposal-week` **senza**
+`card` (con `card` avevano metallo e ombra accanto alle righe a filo): le tinte delle linee e lo stato dello script stanno su
+`.adapt-card`, non su `.card.adapt-card` - fino al 16/11 lì, e una settimana senza `card` non aveva linee.
 
 **Il raggio di un bottone è quello delle tessere, 16 punti** (Luca, 12/11: *«tutti i bottoni in app devono avere stesso raggio di
 curvatura negli spigoli delle schede»*): `--r-button`, sui bottoni con una parola (`.btn` e famiglia) e su quelli d'invio. Erano

@@ -32,11 +32,13 @@
                 </span>
             </li>
         </ul>
+        <!--/* Le linee della riorganizzazione (F6), con il markup di «Riorganizza la settimana», dentro alla carta della proposta
+             e senza la faccia di una carta: con «card» aveva metallo, ombra e otto punti in più per lato accanto alle righe a
+             filo (revisione del 16/11). Le tinte delle linee e lo script (data-adapt) non chiedono più «card». */-->
+        <section class="adapt-card proposal-week" data-adapt th:if="${card.week() != null}">
+            <th:block th:replace="~{fragments/adapted-week :: rows(${card.week()}, 'replan.same')}"></th:block>
+        </section>
     </div>
-    <!--/* Le linee della riorganizzazione (F6): la stessa carta di «Riorganizza la settimana», con il suo markup. */-->
-    <section class="card adapt-card chat-week" data-adapt th:if="${card.week() != null}">
-        <th:block th:replace="~{fragments/adapted-week :: rows(${card.week()}, 'replan.same')}"></th:block>
-    </section>
 </th:block>
 
 <!--/* Il collegamento alla sezione dove la cosa si vede: un indirizzo fisso di AppSection, scelto da Java per tipo. */-->

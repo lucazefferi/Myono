@@ -21,19 +21,34 @@ import app.myono.model.AppSection;
  * @param tail   l'HTML del messaggio dopo la prima parte del riepilogo, senza la domanda finale: il resto della prosa
  *               di Java (quello che non cambia, le regole, il medico), o vuoto
  * @param inBubble se la carta prende il posto del testo nel fumetto della proposta; falso quando il riepilogo non si è
- *               trovato nel messaggio, e allora il fumetto resta com'è e la carta viene sotto
+ *               trovato nel messaggio, o la carta non dice tutto ({@code complete}): allora il fumetto resta com'è e la
+ *               carta viene sotto
+ * @param complete se le righe dicono tutto quello che l'atleta conferma (revisione del 16/11): falso quando una seduta che
+ *               la proposta nomina non c'è più, o un valore cambiato non ha un posto nella riga. Una carta così non prende
+ *               il posto del paragrafo, che lo dice per intero
  */
 public record ProposalCard(String title, List<Row> rows, AdaptedWeek week, AppSection link, String linkText,
-        String lead, String tail, boolean inBubble) {
+        String lead, String tail, boolean inBubble, boolean complete) {
 
     /** Le collezioni ricevute, copiate: il record non cambia con chi le ha passate (DECISIONI 2026-11-13 (17)). */
     public ProposalCard {
         rows = rows == null ? null : Collections.unmodifiableList(new ArrayList<>(rows));
     }
 
+    /** Una carta che dice tutto quello che si conferma. */
+    public ProposalCard(String title, List<Row> rows, AdaptedWeek week, AppSection link, String linkText, String lead,
+            String tail, boolean inBubble) {
+        this(title, rows, week, link, linkText, lead, tail, inBubble, true);
+    }
+
     /** La stessa carta, con il messaggio intorno diviso in quello che viene prima e quello che viene dopo. */
     public ProposalCard around(String before, String after, boolean replaces) {
-        return new ProposalCard(title, rows, week, link, linkText, before, after, replaces);
+        return new ProposalCard(title, rows, week, link, linkText, before, after, replaces, complete);
+    }
+
+    /** La stessa carta, che non dice tutto: resta sotto al paragrafo, e non al suo posto. */
+    public ProposalCard partial() {
+        return new ProposalCard(title, rows, week, link, linkText, lead, tail, inBubble, false);
     }
 
     /**
