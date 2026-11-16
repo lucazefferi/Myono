@@ -128,6 +128,20 @@ public class CoachPendingActions {
                 .findFirst();
     }
 
+    /**
+     * La proposta di quel tipo ancora scritta sulla conversazione e rimasta senza risposta: lasciata indietro dal coach
+     * ({@link #passedOver}) o scaduta. Vuoto se la conversazione ne tiene un'altra, nessuna, o una ancora davanti
+     * all'atleta. Per chi deve richiederla (16/11, «com'è adesso?»: la carta lasciata indietro torna il giorno dopo).
+     */
+    @Transactional(readOnly = true)
+    public Optional<Pending> unanswered(UUID userId, UUID conversationId, String type, Instant now) {
+        return conversations.findByIdAndUserId(conversationId, userId)
+                .filter(conversation -> type.equals(conversation.getPendingActionType()))
+                .map(conversation -> conversation.hasActivePendingAction(now, LIFETIME)
+                        ? (passedOver(userId, conversationId, Pending.of(conversation)) ? Pending.of(conversation) : null)
+                        : Pending.of(conversation));
+    }
+
     /** Quanti messaggi si leggono per trovare l'ultimo del coach: il suo, e la domanda dell'atleta prima. */
     private static final int LOOK_BACK = 4;
 

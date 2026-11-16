@@ -2,7 +2,8 @@ SET LOCAL lock_timeout = '5s';
 
 -- «Com'è adesso?» su un dolore o un infortunio aperto, in chat, con tre bottoni (Luca, 16/11: «Infortuni deve chiedere con
 -- colori di aggiornare se è migliorato peggiorato o passato»; la strada (c): un messaggio di Java quando un dolore non ha un
--- numero nuovo da tre giorni o un infortunio è aperto da sette). docs/DECISIONI.md 2026-11-16 (4).
+-- numero nuovo da due giorni o un infortunio è aperto da una finestra del suo tipo, sette finché non è letta, V236).
+-- docs/DECISIONI.md 2026-11-16 (4).
 -- Istantanea; nessun dato personale.
 
 -- Il motivo nuovo nel CHECK di coach_nudges.kind: una riga per atleta, per dolore o infortunio e per finestra, e una per

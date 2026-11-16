@@ -18,7 +18,7 @@ import app.myono.model.AthleteInjury;
 
 /**
  * La lettura di ogni quanti giorni chiedere com'è adesso un infortunio (16/11, V236) si scrive sulla riga dell'atleta e
- * solo sua, si rilegge con l'entità, e il database tiene l'intervallo da 2 a 42 anche contro un errore del server.
+ * solo sua, si rilegge con l'entità, e il database tiene l'intervallo da 2 a 30 anche contro un errore del server.
  */
 @SpringBootTest
 @RequiresDocker
@@ -28,7 +28,7 @@ class AnInjuryKeepsHowOftenToAskIT extends DatabaseIntegrationTestBase {
     @Autowired private AthleteInjuryRepository injuries;
 
     @Test
-    @DisplayName("la lettura si scrive e si rilegge; un altro atleta non scrive niente; 43 giorni il database li rifiuta")
+    @DisplayName("la lettura si scrive e si rilegge; un altro atleta non scrive niente; 31 giorni il database li rifiuta")
     void writtenReadAndBounded() {
         jdbc.update("DELETE FROM users");
         UUID athlete = app.myono.ItUsers.insert(jdbc, "fractured");
@@ -52,7 +52,7 @@ class AnInjuryKeepsHowOftenToAskIT extends DatabaseIntegrationTestBase {
         assertThat(injuries.writeCheckInterval(id, athlete, null, readOf)).as("letta, senza numero").isEqualTo(1);
         assertThat(injuries.findByIdAndUserId(id, athlete).orElseThrow().checkEvery(7)).isEqualTo(7);
 
-        assertThatThrownBy(() -> injuries.writeCheckInterval(id, athlete, (short) 43, readOf))
+        assertThatThrownBy(() -> injuries.writeCheckInterval(id, athlete, (short) 31, readOf))
                 .isInstanceOf(DataIntegrityViolationException.class);
         assertThatThrownBy(() -> injuries.writeCheckInterval(id, athlete, (short) 1, readOf))
                 .isInstanceOf(DataIntegrityViolationException.class);

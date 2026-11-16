@@ -50592,7 +50592,8 @@ decisione chiusa (`better`, `worse`, `gone`), come «Sì» e «No», e il modell
 - **Passato**: un dolore si toglie come con lo 0 della scala (le sedute alleggerite o tolte per lui tornano, le note sul dolore si
   chiudono); un infortunio si segna guarito da oggi (`HistoryAndRecordsService.healed`, che pubblica `InjuryHealed` e rimette le
   sue sedute).
-- Un infortunio scritto senza una zona non ha una scala: Migliorato e Peggiorato lo segnano e basta.
+- Un infortunio scritto senza una zona non ha una scala: Migliorato e Peggiorato lo segnano e basta. *(Non era vero, e non
+  valeva solo per pochi: vedi sotto, «La revisione».)*
 
 **I colori.** Dai gettoni fissi della condizione, il puntino sotto l'anello (Luca, 14/11: *«verde blu giallo arancio rosso per
 valore a decrescere»*): **Passato verde** (`--condition-ready`), **Migliorato azzurro** (`--condition-good`), **Peggiorato
@@ -50636,7 +50637,8 @@ ad esempio). 2 ok. 3 ok. 4 va bene»*. Il tre e il sette erano numeri di Claude;
 - **Un infortunio: la finestra la legge il coach dal tipo** (`InjuryCadenceReader`, V236). Quanto ci mette a cambiare una
   contrattura, una distorsione o una frattura scritte a parole libere non è una regola che Java sa scrivere: è il salto di
   significato per cui entra il modello, come per il nome di uno sport (`SportNameReader`, che è il suo modello). Il modello
-  riceve il nome e la nota e risponde `{"days":n}`; il server tiene **solo un intero da 2 a 42** (il `CHECK` di V236 dice lo
+  riceve il nome e la nota e risponde `{"days":n}`; il server tiene **solo un intero da 2 a 30** (era 42: sotto, «La
+  revisione»; il `CHECK` di V236 dice lo
   stesso), e qualunque altra cosa è «letto, senza numero»: si chiede ogni sette giorni, e non si richiede. Si scrive sulla riga
   dell'infortunio con l'impronta (SHA-256) del nome e della nota su cui è stata fatta: **si rilegge solo se cambiano**. Oggi
   un infortunio non si modifica (si apre, si guarisce, si toglie), quindi in pratica è una lettura per infortunio; l'impronta
@@ -50664,10 +50666,10 @@ ad esempio). 2 ok. 3 ok. 4 va bene»*. Il tre e il sette erano numeri di Claude;
   | dopo un intervento, ricostruzione di un legamento | 28 |
   | un dolore nominato solo dalla zona | 7 |
 
-  Il due e il quarantadue: meno di due giorni sarebbe la scala del numero di ogni mattina; oltre sei settimane un infortunio
-  aperto si chiede comunque, perché è anche il segno che va chiuso.
+  Il due e il trenta: meno di due giorni sarebbe la scala del numero di ogni mattina; trenta è quanto la notte tiene i segni
+  dei messaggi (`CoachNudges.KEEP_FOR_DAYS`), sotto.
 - **I dubbi 2, 3 e 4: come sono, decisi.** (2) `NoteFollowUp` tace su una zona con un dolore o un infortunio aperto (sotto).
-  (3) La carta che il buongiorno lascia indietro si richiede il giorno dopo (sotto, «Non fatto»). (4) Gli infortuni già aperti
+  (3) La carta che il buongiorno lascia indietro si richiede il giorno dopo (scritto così era falso: sotto, «La revisione»). (4) Gli infortuni già aperti
   da più della loro finestra il giorno del rilascio ricevono la carta subito, uno al giorno, il più vecchio prima.
 
 **Una domanda sola sullo stesso dolore.** La domanda dei trenta giorni di `NoteFollowUp` (il buongiorno, scritta dal modello)
@@ -50676,9 +50678,43 @@ aperto non si chiede da lì: la chiede la carta, con i bottoni. Una nota su una 
 due giorni dopo, e una già chiesta si richiede dopo un mese (`NoteFollowUp.ASK_AFTER_DAYS`). Su un infortunio guarito con
 «Passato» le note sulla sua zona restano: il buongiorno le chiede dopo due giorni, come quando si chiude dalla pagina.
 
+**La revisione dei tre commit** (16/11, prima di pubblicarli). Niente per la sicurezza o per i costi; due difetti veri e
+quattro cose dette male, corrette in un commit sopra:
+
+- **Migliorato e Peggiorato non chiedevano il numero sulla maggior parte degli infortuni.** La zona veniva solo dalla colonna
+  `body_area`, che ha soltanto un infortunio nato da un dolore (V145): ogni infortunio scritto a mano («Distorsione caviglia
+  sinistra») non l'ha, e la risposta era «Segnato», senza aver salvato niente. Ora la zona è quella che dice
+  `AthleteInjury.zones` - la colonna, o le parole chiuse di `BodyArea` nel nome, come per la palestra -, quando ne dice una
+  sola. Restano senza scala solo gli infortuni il cui nome non dice una zona («Frattura da stress», «Pubalgia»: nessuna delle due
+  parole è fra quelle di `BodyArea`) o ne dice più d'una («caviglia e ginocchio»): lì la frase dice che non c'è una scala e che non si è salvato
+  niente (`pain.check.noZone`), e invita a scriverlo o a segnare il dolore con la sua zona. Quanti siano in produzione non lo so:
+  dipende da come gli atleti li hanno scritti, e non l'ho misurato.
+- **Il numero di un infortunio apre o aggiorna un dolore sulla stessa zona e lo stesso lato.** Il lato veniva dalla carta, che
+  per un infortunio non l'aveva: il numero di «Femorale sinistro» apriva un dolore «femorale» senza lato accanto a «femorale,
+  lato sinistro». Ora il lato è `AthleteInjury.side()` (il suo, o quello del nome), per lo strumento e per `CoachNudges`.
+  Il dolore aperto così è un dolore come gli altri: si richiede dopo due giorni senza numero.
+- **«Si richiede il giorno dopo» non era vero.** Il soggetto della finestra restava preso per tutta la finestra: una carta
+  lasciata indietro da un messaggio scritto dopo (o scaduta dopo 24 ore senza risposta) non tornava finché la finestra non
+  cambiava - quattro settimane per un infortunio letto a 28. Ora il primo giro di un giorno senza carta trova sulla
+  conversazione la carta di prima senza risposta (`CoachPendingActions.unanswered`: lasciata indietro o scaduta) e ne lascia
+  il soggetto, se è ancora quello della finestra di adesso; la carta torna quel giorno stesso. Non torna lo stesso giorno: il
+  soggetto del giorno la tiene una.
+- **Una query per riga**: il giro chiedeva `coach_nudges` una volta per ogni dolore e infortunio nella sua finestra. Ora una
+  query sola (`CoachNudgeRepository.takenAmong`, `subject = ANY(...)`), e la conversazione si legge solo quando uno di loro è
+  già preso.
+- **Finestre oltre trenta giorni**: la notte toglie i segni dopo trenta giorni (`KEEP_FOR_DAYS`), e con una finestra di 42 il
+  segno se ne andava a metà e la carta tornava. Il massimo è 30 nella costante, nel prompt e nel `CHECK` di V236, e una prova
+  tiene i tre e la tabella dentro alla pulizia; frattura e post-operatorio restano a 28.
+- **Le cose piccole**: «Migliorato», «Peggiorato» e «Passato» scritti sotto la carta valgono come il tocco
+  (`CoachOperations.typedCheck`, come «Toglile» e «Riducile»); lo strumento con il lato sbagliato risponde con l'elenco dei
+  dolori aperti invece di `not_asked`; e non richiede un infortunio con una zona sola che ha già il numero di oggi su quel
+  dolore - la carta di Java l'ha appena chiesto. Un infortunio senza zona a cui oggi si è risposto «Migliorato» non lascia
+  traccia, e lo strumento lo può richiedere: non c'è niente di salvato da guardare.
+
 **Non fatto, e perché.** Il mattino scritto dal modello (`DayBookends`) che arriva dopo la carta la lascia indietro, senza
-bottoni, come ogni altra proposta: la carta del giorno dopo la richiede (deciso, 16/11). «Peggiorato» con un infortunio scritto
-senza una zona non ha una scala, e lo segna e basta. Un infortunio appena scritto non si legge al salvataggio ma al primo giro
+bottoni, come ogni altra proposta: la richiede il primo giro del giorno dopo (sopra). Il dolore aperto dal numero di un
+infortunio può, dopo sette giorni, farsi proporre come infortunio dal coach accanto a quello che c'è: è la regola dei dolori
+di sempre (`PainFollowUp`), e non l'ho cambiata. Un infortunio appena scritto non si legge al salvataggio ma al primo giro
 dei messaggi di un giorno in cui la carta non è ancora stata scritta (con la carta del giorno già fatta il giro esce prima, e
 risparmia la query): la prima carta arriva comunque dopo almeno due giorni, e una strada sola per la lettura è una strada da
 tenere. Una finestra letta non si mostra all'atleta: decide quando si chiede, non cosa fare.

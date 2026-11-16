@@ -40,6 +40,22 @@ class CoachNudgeRepositoryIT extends DatabaseIntegrationTestBase {
         assertThat(repository.claim(other, "FUEL_FOR_TODAY", "2026-11-05")).isTrue();
     }
 
+    /** Una query sola per i soggetti dei dovuti di «com'è adesso?» (16/11, la revisione: era una per riga). */
+    @Test
+    @DisplayName("quali soggetti sono presi, in una query: solo di quell'atleta e di quel motivo")
+    void takenAmongInOneQuery() {
+        UUID athlete = ItUsers.insert(jdbc, "coach-chiede");
+        UUID other = ItUsers.insert(jdbc, "coach-chiede-altro");
+        repository.claim(athlete, "PAIN_CHECK", "dolore:HAMSTRINGS:LEFT:2026-11-14:1");
+        repository.claim(athlete, "TEST_RESULT", "infortunio:x:7:1");
+        repository.claim(other, "PAIN_CHECK", "infortunio:x:7:1");
+
+        assertThat(repository.takenAmong(athlete, "PAIN_CHECK", java.util.List.of(
+                "dolore:HAMSTRINGS:LEFT:2026-11-14:1", "infortunio:x:7:1", "giorno:2026-11-16")))
+                .containsExactly("dolore:HAMSTRINGS:LEFT:2026-11-14:1");
+        assertThat(repository.takenAmong(athlete, "PAIN_CHECK", java.util.List.of())).isEmpty();
+    }
+
     @Test
     @DisplayName("la notte toglie i segni più vecchi, e lascia quelli recenti")
     void theNightForgets() {

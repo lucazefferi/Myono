@@ -1332,20 +1332,29 @@ public class CoachOperations {
         UUID injury = injuryId == null || injuryId.isBlank() ? null : parseId(injuryId);
         BodyArea where = injury != null ? null : BodyArea.from(area).orElse(null);
         BodyArea.Side which = injury != null ? null : BodyArea.Side.from(side).orElse(BodyArea.Side.NONE);
-        if (injury == null && where != null) {
+        List<PainReportRepository.PainReport> open = pains.openFor(userId);
+        List<AthleteInjury> injuries = history.openInjuries(userId);
+        AthleteInjury named = injury == null ? null
+                : injuries.stream().filter(one -> one.getId().equals(injury)).findFirst().orElse(null);
+        // Il numero di oggi, anche per un infortunio con una zona sola: la sua carta, con Migliorato o Peggiorato, l'ha già
+        // chiesto sul dolore della stessa zona e lato.
+        BodyArea ratedArea = named != null ? onlyZoneOf(named) : where;
+        BodyArea.Side ratedSide = named != null ? named.side() : which;
+        if (ratedArea != null) {
             java.time.ZoneId zone = clock.zoneOf(userId);
             LocalDate today = clock.today(userId);
-            boolean ratedToday = pains.openFor(userId).stream()
-                    .anyMatch(pain -> pain.area() == where && pain.side() == which && pain.ratedAt() != null
+            boolean ratedToday = open.stream()
+                    .anyMatch(pain -> pain.area() == ratedArea && pain.side() == ratedSide && pain.ratedAt() != null
                             && pain.ratedAt().atZone(zone).toLocalDate().equals(today));
             if (ratedToday) {
                 return Map.of("status", "already_rated_today", "note", ALREADY_RATED_NOTE);
             }
         }
-        List<AthleteInjury> injuries = history.openInjuries(userId);
-        boolean knownInjury = injury != null && injuries.stream().anyMatch(one -> one.getId().equals(injury));
-        if (injury == null && where == null || injury != null && !knownInjury) {
-            return Map.of("status", "rejected", "reason", "nothing_open_named", "openPains", openPainNames(userId),
+        // Una zona con il lato sbagliato («femorale» per «femorale, lato sinistro») torna con l'elenco degli aperti, come
+        // uno sconosciuto: fino alla revisione rispondeva «not_asked», e il modello non sapeva perché.
+        boolean knownPain = where != null && open.stream().anyMatch(pain -> pain.area() == where && pain.side() == which);
+        if (injury == null && !knownPain || injury != null && named == null) {
+            return Map.of("status", "rejected", "reason", "nothing_open_named", "openPains", openPainNames(open),
                     "openInjuries", injuries.stream()
                             .map(one -> Map.of("injuryId", one.getId().toString(), "name", one.getName())).toList());
         }
@@ -1356,8 +1365,8 @@ public class CoachOperations {
     }
 
     /** I dolori aperti, come lo strumento li accetta: «HAMSTRINGS LEFT». */
-    private List<String> openPainNames(UUID userId) {
-        return pains.openFor(userId).stream().map(pain -> pain.area().name() + " " + pain.side().name()).toList();
+    private static List<String> openPainNames(List<PainReportRepository.PainReport> open) {
+        return open.stream().map(pain -> pain.area().name() + " " + pain.side().name()).toList();
     }
 
     /** Un numero su dieci detto dentro a una frase: «a 6 su 10», «6/10», «7 out of 10». */
@@ -1871,7 +1880,7 @@ public class CoachOperations {
     /**
      * Il dolore o l'infortunio di cui si chiede com'è adesso, come resta mentre l'atleta risponde.
      *
-     * @param area     la zona, un nome di {@link BodyArea}; null per un infortunio scritto senza una zona
+     * @param area     la zona, un nome di {@link BodyArea}; null per un infortunio il cui nome non dice una zona sola
      * @param side     il lato, un nome di {@link BodyArea.Side}
      * @param injuryId l'infortunio aperto, o null per un dolore di «Dolori e infortuni»
      */
@@ -1897,7 +1906,12 @@ public class CoachOperations {
                 return java.util.Optional.empty();
             }
             where = injury.getName();
-            zone = zone != null ? zone : injury.getBodyArea();
+            // La zona della scala: quella dell'infortunio nato da un dolore, o l'unica che il nome dice («Distorsione
+            // caviglia sinistra»); il lato, il suo o quello del nome. Fino alla revisione del 16/11 solo la colonna, vuota per
+            // ogni infortunio scritto a mano: Migliorato e Peggiorato non chiedevano il numero, e senza il lato il numero
+            // apriva un dolore «femorale» accanto a «femorale, lato sinistro».
+            zone = onlyZoneOf(injury);
+            lato = zone == null ? BodyArea.Side.NONE : injury.side();
         } else {
             BodyArea asked = zone;
             BodyArea.Side askedSide = lato;
@@ -1918,9 +1932,46 @@ public class CoachOperations {
         }
     }
 
+    /** La zona sola di un infortunio ({@link AthleteInjury#zones}), o null quando non ne dice nessuna o più d'una. */
+    private static BodyArea onlyZoneOf(AthleteInjury injury) {
+        java.util.Set<BodyArea> zones = injury.zones();
+        return zones.size() == 1 ? zones.iterator().next() : null;
+    }
+
     /** Le tre risposte a «com'è adesso?». */
     public enum PainCheck {
         BETTER, WORSE, GONE
+    }
+
+    private static final Set<String> BETTER_WORDS = Set.of("migliorato", "migliorata", "è migliorato", "è migliorata",
+            "e migliorato", "e migliorata", "meglio", "va meglio", "un po' meglio", "better", "it's better", "it is better");
+    private static final Set<String> WORSE_WORDS = Set.of("peggiorato", "peggiorata", "è peggiorato", "è peggiorata",
+            "e peggiorato", "e peggiorata", "peggio", "va peggio", "worse", "it's worse", "it is worse");
+
+    /**
+     * «Migliorato», «Peggiorato» o «Passato» scritti invece di toccati sotto «com'è adesso?» (16/11, come {@link #typedWay}):
+     * il messaggio intero, o null. Conta solo mentre la carta è viva.
+     */
+    static PainCheck typedCheck(String message) {
+        String normalized = normalizeDecision(message);
+        return BETTER_WORDS.contains(normalized) ? PainCheck.BETTER
+                : WORSE_WORDS.contains(normalized) ? PainCheck.WORSE
+                : GONE.contains(normalized) ? PainCheck.GONE : null;
+    }
+
+    /**
+     * La carta «com'è adesso?» rimasta senza risposta sulla conversazione - lasciata indietro da un messaggio scritto dopo, o
+     * scaduta -, con quello che chiedeva: {@link CoachNudges} la richiede il giorno dopo (16/11). Vuoto altrimenti.
+     */
+    public java.util.Optional<PainCheckPayload> unansweredPainCheck(UUID userId, UUID conversationId, Instant now) {
+        return pending.unanswered(userId, conversationId, PAIN_CHECK, now).flatMap(left -> {
+            try {
+                return java.util.Optional.ofNullable(left.payload() == null ? null
+                        : json.readValue(left.payload(), PainCheckPayload.class));
+            } catch (JacksonException corrupt) {
+                return java.util.Optional.empty();
+            }
+        });
     }
 
     /**
@@ -1932,7 +1983,9 @@ public class CoachOperations {
      *       {@code InjuryHealed} e rimette le sue sedute).</li>
      *   <li><b>Migliorato</b> e <b>Peggiorato</b>: la domanda del numero da 1 a 10 con la scala, sulla stessa zona
      *       ({@link #PAIN_RATE}); il numero fa il resto come sempre - si salva e rifà la proposta di {@link PainAdaptation}.
-     *       Un infortunio senza una zona non ha una scala: si segna e basta.</li>
+     *       Per un infortunio la zona e il lato sono i suoi ({@link AthleteInjury#zones}, {@link AthleteInjury#side}), e il
+     *       numero apre o aggiorna il dolore lì. Un infortunio il cui nome non dice una zona sola non ha una scala: la frase
+     *       dice che non si è salvato niente.</li>
      * </ul>
      */
     @Transactional
@@ -1972,7 +2025,9 @@ public class CoachOperations {
                     : Map.of("status", "not_applied", "reason", "injury_not_open");
         }
         if (area == null) {
-            return rated(message(locale, "pain.check.noted"));
+            // Un infortunio il cui nome non dice una zona sola («Frattura da stress», «caviglia e ginocchio»): non c'è una
+            // scala su cui chiedere il numero, e non si salva niente - la frase lo dice, invece di «Segnato».
+            return rated(message(locale, "pain.check.noZone", where));
         }
         String question = message(locale, "pain.rate.ask", capitalized(painLabel(area, side, locale), locale));
         try {

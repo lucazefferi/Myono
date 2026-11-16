@@ -80,7 +80,9 @@ public class CoachActionTurns {
         Integer rating = CoachOperations.typedRating(currentMessage);
         Boolean drop = CoachOperations.typedWay(currentMessage);
         Boolean attach = CoachOperations.typedWorkoutWay(currentMessage);
-        if (decision == CoachOperations.PendingDecision.NONE && rating == null && drop == null && attach == null) {
+        CoachOperations.PainCheck check = CoachOperations.typedCheck(currentMessage);
+        if (decision == CoachOperations.PendingDecision.NONE && rating == null && drop == null && attach == null
+                && check == null) {
             return Optional.empty();
         }
         Optional<CoachPendingActions.Pending> live = pending.current(userId, conversationId, Instant.now());
@@ -90,7 +92,8 @@ public class CoachActionTurns {
         // Una risposta per la proposta, dopo che il coach ha detto altro: vale per l'ultima domanda, non per lei, e il
         // server la ripete invece di applicarla o annullarla (13/10, il «No» che annullava).
         boolean answersIt = live.get().asksARating() && rating != null || live.get().offersTwoWays() && drop != null
-                || live.get().offersAWorkoutChoice() && attach != null || decision != CoachOperations.PendingDecision.NONE;
+                || live.get().offersAWorkoutChoice() && attach != null || live.get().checksAPain() && check != null
+                || decision != CoachOperations.PendingDecision.NONE;
         if (answersIt && pending.spokenSince(userId, conversationId, live.get())) {
             return Optional.of(restated(userId, live.get()));
         }
@@ -104,6 +107,11 @@ public class CoachActionTurns {
         }
         if (live.get().offersAWorkoutChoice() && attach != null) {
             return Optional.of(replyFor(userId, operations.chooseWorkout(userId, conversationId, attach)));
+        }
+        // «Com'è adesso?» (16/11): «migliorato», «peggio», «passato» scritti invece di toccati valgono come il tocco, e il
+        // modello non entra. Sotto un'altra proposta sono parole qualunque.
+        if (live.get().checksAPain() && check != null) {
+            return Optional.of(replyFor(userId, operations.answerPainCheck(userId, conversationId, check)));
         }
         if (decision == CoachOperations.PendingDecision.CONFIRM && answeredWithButtons(live.get())) {
             return Optional.of(new ResolvedAction(message(userId, live.get().asksARating() ? "pain.rate.needNumber"
