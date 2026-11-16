@@ -939,6 +939,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-11-12 (1) — Il nome nuovo anche nei nomi interni: il pacchetto Java è `app.myono`, due indirizzi pubblici, e resta solo il bundle id
 - 2026-11-12 (2) — I 35 esercizi di casa cambiano id nel catalogo: dal prefisso con il nome vecchio dell'app a `own_…`, con il nome di prima
 - 2026-11-14 (2) — Solo Myono: il nome di prima esce dal codice, dai documenti, dal database e dalle prove, tranne quello che la build installata usa ancora
+- 2026-11-16 (2) — In «In programma» il giorno dopo non tocca più la seduta in cima, e sotto «Registra un pasto» non c'è più la frase del costo
 
 ### Mobile e integrazioni
 
@@ -25313,7 +25314,7 @@ fianco, luce in alto a sinistra), dove ogni cosa è una tessera.
   «Registra un pasto» e «Come sto andando finora?» sono in riga - il segno e la scritta affiancati - e alte 83 punti
   invece di 140. La domanda è la tessera intera, piatta, senza faccia di metallo né fianco (non ha più le classi
   `btn`), e la riga del costo è tolta con la sua chiave `nutrition.assessSoFar.cost`. Resta la riga del costo del
-  pasto (`nutrition.log.cost`) dove si registra. Non c'è più scritto, sulla domanda, che spende un'interazione: è una
+  pasto (`nutrition.log.cost`) dove si registra *(tolta anche lei il 16/11, con la chiave: 2026-11-16 (2))*. Non c'è più scritto, sulla domanda, che spende un'interazione: è una
   scelta di Luca, e il tetto vero sta in `AiBudgetGuard`.
 - **«Registra un pasto» aperta non si sposta, cambia solo il segno** (Luca, 29/09, con lo screenshot: *«quando aperto la
   scritta cambia spaziatura e si estende a sinistra, mantenere form e spaziatura fissi e cambiare solo + e - con + per inserire
@@ -26629,7 +26630,7 @@ un flash rimasto da prima del deploy.
 **Non fatto, apposta.** La riga «un commento a un pasto che ha registrato» resta fra le cose che il secondo controllo
 lascia passare (`SecondCheck.INSTRUCTIONS`, la regola di Davide §13.12): la chat e il riquadro del cibo possono ancora
 commentare un pasto quando l'atleta lo chiede. E la frase che spiega il costo sotto «Registra un pasto» («Ogni pasto
-registrato usa una interazione AI…») resta com'è: è ancora vera.
+registrato usa una interazione AI…») resta com'è: è ancora vera. *(Tolta il 16/11 da Luca: 2026-11-16 (2).)*
 
 ## 2026-10-02 (2) — Il check-up da fare nell'accento, fatto nel colore di dettaglio
 
@@ -50426,3 +50427,45 @@ telefono vero: che iOS, con la frase, chieda il permesso una volta e salvi.
 
 Provato: `native-projects.test.mjs`, la prova nuova *the share sheet can save the story card to Photos*, rossa su
 `prepare.mjs` di prima; quella delle traduzioni chiede la frase italiana accanto all'inglese. `npm test` in `mobile` 148 verdi.
+
+## 2026-11-16 (2) — In «In programma» il giorno dopo non tocca più la seduta in cima, e sotto «Registra un pasto» non c'è più la frase del costo
+
+Due ritocchi della Home chiesti da Luca il 16/11, con una cattura della v1.13.44 su iPhone, in Galassia.
+
+**Le due carte attaccate.** Nella scheda «In programma» la carta «Domani · Corsa · Ripetute» e quella sotto, «Mercoledì ·
+Palestra · Scheda Spinta 8 esercizi», si toccavano, senza spazio, mentre fra «Check-up giornaliero» e «Domani» lo spazio
+c'era. La causa è in `app.css`, nelle regole del giorno (`.week-today > .week-plan-day` e `.week-plan-day > .card`, intorno alla
+riga 9093): dal 03/11 (mock C) sotto la seduta in cima c'è il giorno dopo (`DayPlan.after`, `week-strip :: today`), e i due
+giorni sono due `.week-plan-day` dentro a `.week-today`. Ognuno è una colonna con il passo fra le sue carte, e la carta perde il
+margine di ogni carta perché il passo non si sommi; ma `.week-today` era un blocco qualunque, senza passo, quindi fra l'ultima
+carta di un giorno e la prima del giorno dopo non restava niente. Si vedeva solo con due giorni di sedute uno sotto l'altro: con
+un giorno solo, o con due sedute nello stesso giorno, il passo c'era. «Seduta successiva», tolta il 07/11, stava proprio lì in
+mezzo e faceva da spazio.
+
+**Ora** `.week-today` è una colonna con lo stesso passo (`--passo-sezione`, 16 punti, sulla scala degli 8), nella stessa regola
+dei giorni. Misurato nel banco a 390, in Galassia e in Bento: dalla testata al check-up, dal check-up a oggi, da oggi a domani e
+da domani al risultato, 16 punti ognuno; prima, da oggi a domani, 0. `TheComingUpCardsKeepTheirStepTest` chiede alla cascata,
+sulle catene della Home, che `.week-today` sia una colonna con 16 di passo, a 16 dal check-up, e che un giorno non aggiunga un
+margine suo; vista rossa con la regola di prima.
+
+**La frase del costo sotto «Registra un pasto».** Luca ha cancellato con un tratto, nella piega aperta sulla carta Alimentazione,
+il paragrafo «Ogni pasto registrato usa una interazione AI, perché calorie e macro sono una stima del modello. Per spenderne meno:
+…», e ha scritto: *«limita quel testo dalla sezione inserire nuovo pasto»*. Resta «Con le quantità, anche a occhio.». La chiave
+(`nutrition.log.cost`) la usava solo il modulo del pasto (`nutrition-card :: mealForm`), ed è uscita dalle due lingue, con le
+due regole di `.nutrition-cost` rimaste senza elemento. Il modulo è uno: la frase se ne va anche dal foglio «Registra un pasto»
+di `/diet`, che è lo stesso modulo e la stessa sezione per chi la usa.
+
+**Cosa cambia per la regola di prima.** Dal primo giorno la frase stava lì perché un tetto incontrato senza preavviso sembra un
+guasto (`NutritionCardTest`, «the cost is stated at the point of spending»), e il 29/09 e il 02/10 qui era scritto che restava.
+Ora il prezzo di un pasto lo dice il «?» della carta (`explain.nutrition.cost`), e la correzione dice ancora quando non costa
+nulla (`nutrition.entry.edit.hint`); il tetto vero resta in `AiBudgetGuard`. `NutritionCardTest` chiede adesso che il modulo non
+abbia la frase né la chiave (vista rossa prima di toglierle), `AMealIsASheetTest` e `TheMealLogIsInTheMonitorTest` che il
+modulo dica «Con le quantità, anche a occhio.» e non più il costo.
+
+**Non fatto, apposta.** I due modi di spendere meno (più alimenti in una riga, le stesse parole di un pasto già registrato) non
+si spostano altrove: non li dice più nessuna pagina, e chi li vuole di nuovo scritti decide dove. Il passo dentro a un giorno
+solo (`.week-plan-day`, che ha il radio della settimana come fratello) la cascata delle prove non lo sa valutare, e resta guardato
+dal banco.
+
+Provato: `mvn -o -q clean test` verde da pulito. Guardato nel banco a 390 punti, scala 2, in Galassia e in Bento: la scheda «In
+programma» con «Oggi · Corsa» e «Domani · Palestra» una sotto l'altra, e la piega «Registra un pasto» aperta.

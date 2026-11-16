@@ -46,7 +46,9 @@ class AMealIsASheetTest {
                 .contains("hx-indicator=\"#meal-status\"");
         assertThat(form).contains("type=\"file\"").contains("name=\"photo\"").contains("data-chosen-name")
                 .contains("data-chosen-clear").contains("id=\"pasto-error\"").contains("id=\"meal-status\"")
-                .contains("Ogni pasto registrato usa una interazione AI");
+                .contains("Con le quantità, anche a occhio.")
+                .as("la frase del costo è tolta (Luca, 16/11: «limita quel testo dalla sezione inserire nuovo pasto»)")
+                .doesNotContain("Ogni pasto registrato usa una interazione AI");
         assertThat(form).containsPattern("<button class=\"btn btn-primary checkin-submit meal-log-save\" type=\"submit\"")
                 .containsPattern("<button class=\"btn btn-primary checkin-submit meal-analyse\" type=\"submit\" hidden");
     }

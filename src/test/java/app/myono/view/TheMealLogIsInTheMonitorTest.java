@@ -79,7 +79,9 @@ class TheMealLogIsInTheMonitorTest {
                 .contains("hx-swap=\"outerHTML\"").contains("hx-indicator=\"#meal-status\"")
                 .contains("hx-disabled-elt=\"find .meal-send, find .meal-analyse\"");
         assertThat(form).contains("name=\"back\" value=\"/dashboard\"").contains("id=\"pasto-error\"")
-                .contains("id=\"meal-status\"").contains("Ogni pasto registrato usa una interazione AI");
+                .contains("id=\"meal-status\"").contains("Con le quantità, anche a occhio.")
+                .as("la frase del costo è tolta (Luca, 16/11: «limita quel testo dalla sezione inserire nuovo pasto»)")
+                .doesNotContain("Ogni pasto registrato usa una interazione AI");
 
         String row = TemplatePages.element(form, "<div class=\"meal-row-fields\"");
         int camera = row.indexOf("<label class=\"meal-photo\"");

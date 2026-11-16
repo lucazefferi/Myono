@@ -8490,9 +8490,6 @@ input, select, textarea { color-scheme: inherit; }
   font-variant-numeric: tabular-nums;
 }
 
-/* What logging costs, under the input that spends it. Small and grey: it is a standing fact about
-   the control above, not a warning about what just happened. */
-.nutrition-cost { margin: 4px 0 0; font-size: 12px; line-height: 1.45; }
 .box-ask-cost {
   display: block;
   margin-top: 8px;
@@ -9089,7 +9086,11 @@ input, select, textarea { color-scheme: inherit; }
    di ogni carta: sommati al passo davano 34 sopra la prima e 28 fra le due (29/09, «sempre uguale»). */
 .week-plan-toggle:checked + .week-plan-day { display: flex; flex-direction: column; gap: var(--passo-sezione); }
 /* In alto, in «In programma», il giorno programmato piu' vicino e' sempre aperto, senza radio (Luca, 04/10: «Oggi resta in
-   alto»); quello toccato nella settimana si apre sotto le colonne, con il radio qui sopra. */
+   alto»); quello toccato nella settimana si apre sotto le colonne, con il radio qui sopra. Dal 03/11 sotto c'e' anche il giorno
+   dopo (DayPlan.after), un secondo contenitore accanto al primo: il passo fra i due e' quello fra le carte di un giorno. Senza,
+   le carte di ognuno perdevano il margine (qui sotto) e i due giorni si toccavano (Luca, 16/11: «Domani · Corsa» attaccata a
+   «Mercoledì · Palestra», mentre fra il check-up e «Domani» lo spazio c'era). */
+.week-today,
 .week-today > .week-plan-day { display: flex; flex-direction: column; gap: var(--passo-sezione); }
 .week-plan-day > .card { margin-top: 0; }
 .week-plan { position: relative; isolation: isolate; padding-block: 16px; }
@@ -16821,7 +16822,6 @@ input.weight-sheet-field {
 .meal-card .meal-more .meal-list { margin-top: 8px; }
 
 .meal-help { margin: 8px 0 0; font-size: 13px; }
-.meal-form .nutrition-cost { margin-top: 8px; }
 
 /* ---------- «Registra un pasto passato» (14/11) ----------
    Luca, sui mock: «tienilo che sia un bottone, che si capisca che è un bottone interagibile». Il secondario della casa,

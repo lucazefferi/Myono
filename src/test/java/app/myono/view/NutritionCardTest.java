@@ -17,10 +17,10 @@ import org.junit.jupiter.api.Test;
  * The eating card, and the four things about it that are invisible from a screenshot.
  *
  * <p>All four came out of the same request and they are about money rather than looks. Logging a meal
- * spends one of the athlete's daily AI interactions, so the card has to say so, has to offer the ways
- * of spending fewer, and must not send anybody down the expensive path by accident — which is exactly
- * what the old advice to "remove an entry to correct it" did, at the cost of a second interaction to
- * undo the first one's mistake.
+ * spends one of the athlete's daily AI interactions, so the card's «?» says so, and the card must not
+ * send anybody down the expensive path by accident — which is exactly what the old advice to "remove an
+ * entry to correct it" did, at the cost of a second interaction to undo the first one's mistake. (The
+ * cost line under the meal input, with the ways of spending fewer, was struck out by Luca on 16/11.)
  */
 class NutritionCardTest {
 
@@ -70,24 +70,27 @@ class NutritionCardTest {
     }
 
     /**
-     * What each control costs, next to the control.
+     * The price of a meal is no longer written under «Registra un pasto».
      *
-     * <p>An athlete cannot economise on a budget nobody mentioned, and a limit met without warning
-     * reads as the application breaking. So the meal input says what logging costs and the assessment
-     * button says what pressing it costs — and the cost line names the two ways to spend less, because
-     * a warning with no remedy is only a worry.
+     * <p>It was, from the start: the cost line under the meal input said that logging spends an AI interaction and named
+     * the two ways to spend less, because a limit met without warning reads as the application breaking. On 16/11 Luca
+     * struck the paragraph out on a screenshot of the Home and wrote <i>«limita quel testo dalla sezione inserire nuovo
+     * pasto»</i>: the form keeps «Con le quantità, anche a occhio.» and nothing else, in the Home fold and in the sheet of
+     * {@code /diet} (one form, {@code mealForm}). The price is still said where it is asked about - the «?» of the card
+     * ({@code explain.nutrition.cost}) - and the correction still says when it costs nothing. The coach tile lost its own
+     * cost line on 29/09.
      */
     @Test
-    @DisplayName("the meal log says what it costs where it is; the coach tile no longer does")
-    void theCostIsStatedAtThePointOfSpending() throws IOException {
-        assertThat(read(CARD)).contains("#{nutrition.log.cost}");
+    @DisplayName("il modulo del pasto non dice piu' il costo; il «?» e la correzione si'")
+    void theMealFormNoLongerStatesTheCost() throws IOException {
+        assertThat(read(CARD)).as("la frase del costo sotto «Registra un pasto» e' tolta (Luca, 16/11)")
+                .doesNotContain("nutrition.log.cost").doesNotContain("nutrition-cost");
         assertThat(read(BOX)).as("il bottone del coach non ha piu' la riga del costo (Luca, 29/09)")
                 .doesNotContain("assessSoFar.cost");
 
         Properties it = bundle("/messages_it.properties");
-        assertThat(it.getProperty("nutrition.log.cost"))
-                .as("the reminder has to name a way out, not only the price")
-                .contains("una riga sola");
+        assertThat(it).as("la chiave se ne va con la frase").doesNotContainKey("nutrition.log.cost");
+        assertThat(bundle("/messages.properties")).doesNotContainKey("nutrition.log.cost");
         assertThat(it.getProperty("nutrition.entry.edit.hint"))
                 .as("correcting is no longer free, so the hint has to say what it does and when "
                         + "it costs nothing")
@@ -183,7 +186,7 @@ class NutritionCardTest {
             Properties messages = bundle(bundle);
             assertThat(messages).containsKeys("explain.nutrition", "explain.nutrition.day",
                     "explain.nutrition.advice", "explain.nutrition.cost",
-                    "nutrition.assessSoFar", "nutrition.log.cost",
+                    "nutrition.assessSoFar",
                     "nutrition.entry.reused", "nutrition.entry.edit", "nutrition.entry.edit.save",
                     "nutrition.entry.edit.hint", "nutrition.entry.description",
                     "nutrition.history", "nutrition.history.nothing");
