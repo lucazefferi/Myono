@@ -62,7 +62,14 @@ scrive Java da quei valori (il MET, il peso sulla «Condizione», le zone del co
 i conti al posto della regola «come la corsa» (`NamedSports`; `docs/DECISIONI.md`, 2026-11-15 (5)). Quando una lettura che
 dice uno sport si scrive, calorie e carico degli allenamenti «Altro» con quel nome, salvati prima della lettura - con il
 ripiego di 6 MET, o, quelli di prima del rilascio, a 8,3 (dal 09/11) o a 4,0 -, si ricalcolano da lei, tranne quelli
-osservati da un dispositivo (`ManualActivityService.repriceFromTheName`; 2026-11-15 (8)): nessuna chiamata in più.
+osservati da un dispositivo (`ManualActivityService.repriceFromTheName`; 2026-11-15 (8)): nessuna chiamata in più. **Dal
+16/11 anche ogni quanti giorni chiedere «com'è adesso?» un infortunio** (`InjuryCadenceReader`, `service:injury-cadence`, una
+chiamata per infortunio): al modello vanno il nome e la nota dell'infortunio aperto, con la consegna di dire ogni quanti
+giorni ha senso chiedere per quel tipo e una tabella di riferimento (la contrattura 3, la distorsione 7, la tendinopatia 14,
+la frattura 28: la tabella intera in `docs/DECISIONI.md` 2026-11-16 (4)), e risponde `{"days":n}`. Il server tiene solo un
+intero da 2 a 42; il resto è «letto, senza numero», e si chiede ogni sette giorni. Si rilegge solo se cambiano il nome o la
+nota (un'impronta sulla riga, V236), al più tre letture al giorno per atleta; non consiglia e l'atleta non la legge: decide
+solo quando Java scrive la carta.
 
 **Dal 05/11 il coach scrive anche da solo, ma non con il modello** (`CoachNudges`): la proposta di un dolore o dei DOMS che
 aspetta in «Myono propone», il risultato di un test fatto (con il suo allenamento), la domanda del perché per un test saltato
@@ -1265,7 +1272,8 @@ gonfio; e la domanda con cui il coach chiude non è sul dolore, ma su cosa l'atl
   dire che è passato (una riga nei blocchi dei dolori e degli infortuni): il server rifiuta se il numero è nel messaggio o è
   già di oggi, e una seconda volta nello stesso giro. Il modello sceglie solo di chiederla: la domanda, la carta e i numeri
   sono di Java, e la sua risposta resta sopra alla carta. E la chiede **Java** da sola, senza il modello
-  (`CoachNudges.Kind.PAIN_CHECK`): un dolore senza un numero nuovo da tre giorni, un infortunio aperto da sette;
+  (`CoachNudges.Kind.PAIN_CHECK`): un dolore senza un numero nuovo da due giorni, un infortunio a ogni finestra del suo
+  tipo, letta dal modello una volta (sopra, `InjuryCadenceReader`; sette finché non è letta);
 - (06/10) quello che non può misurare, detto invece di taciuto: la gara che carica la zona («una gara non la cambio
   io»), e le sedute e le gare a cui mancano i dati - senza km né minuti, un corso o «altro», una palestra senza
   scheda, una gara senza disciplina - con il consiglio di stare attenti e di scrivere in chat cosa si fa e quanto

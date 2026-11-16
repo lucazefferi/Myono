@@ -59,6 +59,18 @@ public class AthleteInjury {
     @Column(name = "body_side", length = 5)
     private BodyArea.Side bodySide;
 
+    /**
+     * Ogni quanti giorni ha senso chiedere com'è adesso (16/11, V236), letto dal coach dal nome e dalla nota
+     * ({@code InjuryCadenceReader}), o null: non ancora letto, o la risposta non stava nell'intervallo. Lo scrive solo la
+     * lettura, con una sua query: il salvataggio dell'infortunio non lo tocca.
+     */
+    @Column(name = "check_every_days", insertable = false, updatable = false)
+    private Short checkEveryDays;
+
+    /** L'impronta del nome e della nota su cui è stata fatta la lettura ({@link #fingerprintOf}), o null. */
+    @Column(name = "check_read_of", length = 64, insertable = false, updatable = false)
+    private String checkReadOf;
+
     protected AthleteInjury() {
         // JPA.
     }
@@ -80,6 +92,38 @@ public class AthleteInjury {
 
     public BodyArea getBodyArea() {
         return bodyArea;
+    }
+
+    /**
+     * L'impronta di quello che la lettura dell'intervallo guarda: il nome e la nota, puliti. Cambia quando l'atleta li
+     * cambia, e allora la lettura si rifà; uguale, non si paga di nuovo. Un'impronta e non il testo: la riga ce l'ha già.
+     */
+    public static String fingerprintOf(String name, String note) {
+        String text = (name == null ? "" : name.strip().toLowerCase(java.util.Locale.ROOT)) + "\n"
+                + (note == null ? "" : note.strip().toLowerCase(java.util.Locale.ROOT));
+        try {
+            byte[] hash = java.security.MessageDigest.getInstance("SHA-256")
+                    .digest(text.getBytes(java.nio.charset.StandardCharsets.UTF_8));
+            return java.util.HexFormat.of().formatHex(hash);
+        } catch (java.security.NoSuchAlgorithmException impossible) {
+            throw new IllegalStateException("SHA-256 is part of every JVM", impossible);
+        }
+    }
+
+    /** Se la lettura dell'intervallo è stata fatta sul nome e sulla nota di adesso. */
+    public boolean checkIntervalIsCurrent() {
+        return checkReadOf != null && checkReadOf.equals(fingerprintOf(name, note));
+    }
+
+    /** Ogni quanti giorni chiedere com'è adesso: la lettura, se è di adesso e ha un numero; altrimenti {@code fallback}. */
+    public int checkEvery(int fallback) {
+        return checkIntervalIsCurrent() && checkEveryDays != null ? checkEveryDays : fallback;
+    }
+
+    /** La lettura, per le prove che non passano dal database. */
+    public void readCheckInterval(Short days, String readOf) {
+        this.checkEveryDays = days;
+        this.checkReadOf = readOf;
     }
 
     public BodyArea.Side getBodySide() {

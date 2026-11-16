@@ -204,7 +204,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-11-15 (7) — Il dolore e gli infortuni: il coach dice che cosa potrebbe essere, come possibilità, sempre cosa fare, e chiude con «non sono un dispositivo medico»
 - 2026-11-15 (10) — Un allenamento si registra fino a sette giorni fa, dal coach in chat e dal foglio; oltre il coach lo dice con la sua frase, e la conferma dice in che settimana è andato
 - 2026-11-16 (3) — In chat ogni proposta che tocca sedute è una carta come la vetrina: le righe in fila, le linee della settimana, il collegamento
-- 2026-11-16 (4) — «Com'è adesso?» su un dolore o un infortunio aperto: tre bottoni colorati in chat, chiesti dal coach o da Java dopo tre o sette giorni
+- 2026-11-16 (4) — «Com'è adesso?» su un dolore o un infortunio aperto: tre bottoni colorati in chat, chiesti dal coach o da Java dopo due giorni o la finestra del tipo d'infortunio
 
 ### Allenamenti, schede, programmi, calendario e percorso dell'atleta
 
@@ -50571,7 +50571,7 @@ chiede. Il collegamento «Apri «Riorganizza la settimana»» porta a `/planned?
 può essere diversa da quella del coach, che l'atleta conferma in chat. Un titolo nuovo molto lungo nella riga si legge con i
 puntini: per intero lo dice il messaggio dell'atleta sopra, e il calendario dopo il «sì».
 
-## 2026-11-16 (4) — «Com'è adesso?» su un dolore o un infortunio aperto: tre bottoni colorati in chat, chiesti dal coach o da Java dopo tre o sette giorni
+## 2026-11-16 (4) — «Com'è adesso?» su un dolore o un infortunio aperto: tre bottoni colorati in chat, chiesti dal coach o da Java dopo due giorni o la finestra del tipo d'infortunio
 
 **Cosa ha chiesto Luca** (16/11, con le catture della carta delle proposte): *«Infortuni deve chiedere con colori di aggiornare se
 è migliorato peggiorato o passato»*.
@@ -50616,18 +50616,59 @@ e una seconda chiamata trova la prima e risponde `not_asked`. Un infortunio si n
 uno sconosciuto fa tornare l'elenco degli aperti.
 
 **(c) Java la scrive da sola** (`CoachNudges.Kind.PAIN_CHECK`, V235), nel giro dei messaggi della chat e della Home:
-- **un dolore** quando non ha un numero nuovo da **3 giorni** (`PAIN_QUIET_DAYS`, dal suo `rated_at` nel fuso dell'atleta):
-  il numero decide le sedute dei sette giorni dopo, e a metà settimana la proposta è vecchia di metà; più spesso sarebbe la
-  scala di ogni mattina, che «Come va?» della Home chiede già a chi la apre;
-- **un infortunio** quando è aperto da **7 giorni** (`INJURY_QUIET_DAYS`), e poi ogni sette: un infortunio cambia a settimane, e
-  la tabella non ha un «aggiornato il» (si apre o si chiude), quindi la finestra si conta dall'inizio;
-- **una volta per finestra** (il soggetto in `coach_nudges` porta la cosa e la finestra: `dolore:HAMSTRINGS:LEFT:2026-11-13:1`,
-  `infortunio:<id>:9`), fra i dovuti quello fermo da più giorni, e **al più una carta al giorno** per atleta (il soggetto
+- **un dolore** quando non ha un numero nuovo da **2 giorni** (`PAIN_QUIET_DAYS`, dal suo `rated_at` nel fuso dell'atleta;
+  nel mock erano tre, sotto la risposta di Luca);
+- **un infortunio** quando è aperto da quanti giorni dice **il suo tipo**, e poi a ogni finestra uguale (sotto); finché non è
+  letto, 7 (`INJURY_QUIET_DAYS`). La tabella non ha un «aggiornato il» (si apre o si chiude), quindi la finestra si conta
+  dall'inizio;
+- **una volta per finestra** (il soggetto in `coach_nudges` porta la cosa e la finestra: `dolore:HAMSTRINGS:LEFT:2026-11-14:1`,
+  `infortunio:<id>:<giorni>:<n>`, con l'intervallo dentro perché una lettura nuova non trovi già chiesta la finestra di
+  prima), fra i dovuti quello fermo da più giorni, e **al più una carta al giorno** per atleta (il soggetto
   `giorno:2026-11-16`);
 - **per ultima nel giro**: un messaggio scritto dopo la lascerebbe indietro, senza bottoni (`CoachPendingActions.passedOver`);
 - **una proposta aperta la ferma**: allora il soggetto si lascia (`release`), e il giro dopo riprova.
 
-Tre e sette sono numeri di Claude, da rivedere con Luca: stanno in due costanti con il perché accanto.
+**Le risposte di Luca sui numeri e sui dubbi** (16/11, dopo il primo giro di (b) e (c)): *«1, 2 giorni per un dolore,
+infortunio deve andare in base al tipo di infortunio. Il coach deve leggere (inutile chiedere dopo 7 giorni per una frattura
+ad esempio). 2 ok. 3 ok. 4 va bene»*. Il tre e il sette erano numeri di Claude; ora:
+
+- **Un dolore: due giorni.** Una costante, `CoachNudges.PAIN_QUIET_DAYS = 2`.
+- **Un infortunio: la finestra la legge il coach dal tipo** (`InjuryCadenceReader`, V236). Quanto ci mette a cambiare una
+  contrattura, una distorsione o una frattura scritte a parole libere non è una regola che Java sa scrivere: è il salto di
+  significato per cui entra il modello, come per il nome di uno sport (`SportNameReader`, che è il suo modello). Il modello
+  riceve il nome e la nota e risponde `{"days":n}`; il server tiene **solo un intero da 2 a 42** (il `CHECK` di V236 dice lo
+  stesso), e qualunque altra cosa è «letto, senza numero»: si chiede ogni sette giorni, e non si richiede. Si scrive sulla riga
+  dell'infortunio con l'impronta (SHA-256) del nome e della nota su cui è stata fatta: **si rilegge solo se cambiano**. Oggi
+  un infortunio non si modifica (si apre, si guarisce, si toglie), quindi in pratica è una lettura per infortunio; l'impronta
+  tiene la regola per il giorno in cui il nome si potrà cambiare. La chiede il giro dei messaggi (`CoachNudges.askHowItIsNow`
+  pubblica `InjuryToRead` per ogni infortunio aperto senza una lettura di adesso), e la fa un ascoltatore in sottofondo, sulla
+  corsia del servizio, al più tre al giorno per atleta (`docs/prodotto/LIMITI.md`), al più una ogni trenta minuti per
+  infortunio dopo un errore. Nei registri l'id dell'atleta, mai il nome. Non consiglia e l'atleta non la legge: è nelle
+  esenzioni di `EveryCoachKeepsTheHealthBoundaryTest`, con il perché.
+
+  La tabella di riferimento, nel prompt (un riferimento, non un elenco di nomi: un caso nuovo si giudica per somiglianza, e
+  nel dubbio fra due vince il più corto, perché chiedere un giorno prima costa una domanda e tre settimane dopo lascia un
+  dolore senza proposta):
+
+  | Tipo | Giorni |
+  |---|---|
+  | crampo, indolenzimento, contrattura | 3 |
+  | lombalgia o cervicalgia acuta, «schiena bloccata» | 4 |
+  | stiramento di primo grado | 5 |
+  | distorsione di caviglia o ginocchio, lesione legamentosa lieve | 7 |
+  | strappo, lesione muscolare di secondo o terzo grado | 10 |
+  | tendinopatia, tendinite, fascite plantare, periostite, borsite | 14 |
+  | lussazione | 14 |
+  | frattura da stress | 21 |
+  | frattura | 28 |
+  | dopo un intervento, ricostruzione di un legamento | 28 |
+  | un dolore nominato solo dalla zona | 7 |
+
+  Il due e il quarantadue: meno di due giorni sarebbe la scala del numero di ogni mattina; oltre sei settimane un infortunio
+  aperto si chiede comunque, perché è anche il segno che va chiuso.
+- **I dubbi 2, 3 e 4: come sono, decisi.** (2) `NoteFollowUp` tace su una zona con un dolore o un infortunio aperto (sotto).
+  (3) La carta che il buongiorno lascia indietro si richiede il giorno dopo (sotto, «Non fatto»). (4) Gli infortuni già aperti
+  da più della loro finestra il giorno del rilascio ricevono la carta subito, uno al giorno, il più vecchio prima.
 
 **Una domanda sola sullo stesso dolore.** La domanda dei trenta giorni di `NoteFollowUp` (il buongiorno, scritta dal modello)
 chiedeva di una nota anche con il dolore aperto in «Dolori e infortuni». Ora una nota su una zona con un dolore o un infortunio
@@ -50636,6 +50677,8 @@ due giorni dopo, e una già chiesta si richiede dopo un mese (`NoteFollowUp.ASK_
 «Passato» le note sulla sua zona restano: il buongiorno le chiede dopo due giorni, come quando si chiude dalla pagina.
 
 **Non fatto, e perché.** Il mattino scritto dal modello (`DayBookends`) che arriva dopo la carta la lascia indietro, senza
-bottoni, come ogni altra proposta: la carta del giorno dopo la richiede. «Peggiorato» con un infortunio scritto senza una zona
-non ha una scala, e lo segna e basta. Il commit sta sul ramo della seconda parte, con il mock: si pubblica dopo che la prima
-parte è su `main`.
+bottoni, come ogni altra proposta: la carta del giorno dopo la richiede (deciso, 16/11). «Peggiorato» con un infortunio scritto
+senza una zona non ha una scala, e lo segna e basta. Un infortunio appena scritto non si legge al salvataggio ma al primo giro
+dei messaggi di un giorno in cui la carta non è ancora stata scritta (con la carta del giorno già fatta il giro esce prima, e
+risparmia la query): la prima carta arriva comunque dopo almeno due giorni, e una strada sola per la lettura è una strada da
+tenere. Una finestra letta non si mostra all'atleta: decide quando si chiede, non cosa fare.

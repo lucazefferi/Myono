@@ -24,6 +24,7 @@ import app.myono.dto.DailyCheckInView;
 import app.myono.dto.DayPlan;
 import app.myono.dto.ResultPrompt;
 import app.myono.model.AppSection;
+import app.myono.model.AthleteInjury;
 import app.myono.model.PlannedSession;
 import app.myono.model.PlannedStatus;
 import app.myono.model.SportType;
@@ -128,8 +129,8 @@ public class CoachNudges {
         OPEN_WORKOUT,
         /**
          * «Com'è adesso?» su un dolore o un infortunio aperto (16/11, la strada (c) di Luca): la carta con i tre bottoni,
-         * quando un dolore non ha un numero nuovo da {@link #PAIN_QUIET_DAYS} giorni o un infortunio è aperto da
-         * {@link #INJURY_QUIET_DAYS}. La domanda la scrive Java ({@link CoachOperations#proposePainCheck}); una volta per
+         * quando un dolore non ha un numero nuovo da {@link #PAIN_QUIET_DAYS} giorni o un infortunio è aperto da una
+         * finestra del suo tipo ({@link AthleteInjury#checkEvery}, {@link #INJURY_QUIET_DAYS} finché non è letta). La domanda la scrive Java ({@link CoachOperations#proposePainCheck}); una volta per
          * dolore o infortunio per finestra, e al più una carta al giorno ({@link #painCheckDue}).
          */
         PAIN_CHECK
@@ -855,16 +856,16 @@ public class CoachNudges {
     // ---------- «com'è adesso?» (16/11) ----------
 
     /**
-     * Dopo quanti giorni senza un numero nuovo un dolore aperto si chiede. Tre: il numero di un dolore decide le sedute dei
-     * sette giorni dopo ({@link PainAdaptation}), e a metà settimana la proposta è vecchia di metà; più spesso sarebbe la
-     * scala di ogni mattina, che «Come va?» della Home chiede già a chi la apre. Un numero di Claude, da rivedere con Luca.
+     * Dopo quanti giorni senza un numero nuovo un dolore aperto si chiede: due (Luca, 16/11: «2 giorni per un dolore»; il
+     * mock ne aveva tre). Il numero di un dolore decide le sedute dei sette giorni dopo ({@link PainAdaptation}).
      */
-    static final int PAIN_QUIET_DAYS = 3;
+    static final int PAIN_QUIET_DAYS = 2;
 
     /**
-     * Dopo quanti giorni un infortunio aperto si chiede, e ogni quanto di nuovo. Sette: un infortunio cambia a settimane, non a
-     * giorni, e la tabella non ha un «aggiornato il» (si chiude o si apre), quindi la finestra si conta dall'inizio. Un numero
-     * di Claude, da rivedere con Luca.
+     * Ogni quanti giorni si chiede un infortunio aperto finché il coach non l'ha letto: sette. Dopo, la finestra è quella letta
+     * dal nome e dalla nota ({@link AthleteInjury#checkEvery}, {@link InjuryCadenceReader}): Luca, 16/11, «infortunio deve andare
+     * in base al tipo di infortunio [...] inutile chiedere dopo 7 giorni per una frattura». La tabella non ha un «aggiornato
+     * il» (si apre o si chiude), quindi la finestra si conta dall'inizio.
      */
     static final int INJURY_QUIET_DAYS = 7;
 
@@ -908,8 +909,11 @@ public class CoachNudges {
                 continue;
             }
             long open = ChronoUnit.DAYS.between(injury.getStartedOn(), today);
-            if (open >= INJURY_QUIET_DAYS) {
-                due.add(new PainCheckDue("infortunio:" + injury.getId() + ":" + open / INJURY_QUIET_DAYS, null, null,
+            int every = injury.checkEvery(INJURY_QUIET_DAYS);
+            if (open >= every) {
+                // La finestra porta anche l'intervallo: una lettura nuova (da 7 a 28 giorni) non deve trovare la finestra di
+                // prima già chiesta, né chiedere subito con il numero di una finestra che non c'era.
+                due.add(new PainCheckDue("infortunio:" + injury.getId() + ":" + every + ":" + open / every, null, null,
                         injury.getId(), open));
             }
         }
@@ -920,12 +924,19 @@ public class CoachNudges {
     /** Chi mette in attesa la domanda e chi legge gli infortuni: provider, perché stanno sotto agli strumenti del coach. */
     private org.springframework.beans.factory.ObjectProvider<CoachOperations> operations;
     private org.springframework.beans.factory.ObjectProvider<HistoryAndRecordsService> injuries;
+    /**
+     * Chi chiede la lettura di un infortunio ({@link app.myono.event.InjuryToRead}), in sottofondo; null nelle prove che non
+     * la guardano.
+     */
+    private org.springframework.context.ApplicationEventPublisher publisher;
 
     @org.springframework.beans.factory.annotation.Autowired(required = false)
     public void setPainChecks(org.springframework.beans.factory.ObjectProvider<CoachOperations> operations,
-            org.springframework.beans.factory.ObjectProvider<HistoryAndRecordsService> injuries) {
+            org.springframework.beans.factory.ObjectProvider<HistoryAndRecordsService> injuries,
+            org.springframework.context.ApplicationEventPublisher publisher) {
         this.operations = operations;
         this.injuries = injuries;
+        this.publisher = publisher;
     }
 
     /**
@@ -943,7 +954,14 @@ public class CoachNudges {
         if (ops == null || history == null || claims.taken(userId, kind, day)) {
             return 0;
         }
-        var due = painCheckDue(pains.open(userId), history.openInjuries(userId), now.today(), now.zone(),
+        List<AthleteInjury> open = history.openInjuries(userId);
+        // Un infortunio senza la lettura di ogni quanti giorni chiederlo, o con il nome o la nota cambiati: la lettura in
+        // sottofondo (16/11). Intanto vale sette.
+        if (publisher != null) {
+            open.stream().filter(injury -> !injury.checkIntervalIsCurrent())
+                    .forEach(injury -> publisher.publishEvent(new app.myono.event.InjuryToRead(userId, injury.getId())));
+        }
+        var due = painCheckDue(pains.open(userId), open, now.today(), now.zone(),
                 subject -> claims.taken(userId, kind, subject)).orElse(null);
         if (due == null || !claims.claim(userId, kind, due.subject())) {
             return 0;
