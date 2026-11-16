@@ -469,8 +469,10 @@ public class CoachNudges {
         // volta per allenamento, con il bottone che lo riapre. Uno di oggi no: e' quello che l'atleta sta facendo.
         for (OpenWorkout open : facts.openWorkouts()) {
             if (open.startedOn() != null && open.startedOn().isBefore(today)) {
-                due.add(new Nudge(Kind.OPEN_WORKOUT, open.subject(), open.live() ? "nudge.openWorkout.live"
-                        : "nudge.openWorkout", List.of(open.name(), open.startedOn()),
+                // Una frase sola per la palestra e per la registrazione (Luca, guardando i due messaggi: «Hai ancora
+                // un'attività in corso. Clicca il collegamento per chiuderla»): cambia solo dove porta il bottone.
+                due.add(new Nudge(Kind.OPEN_WORKOUT, open.subject(), "nudge.openWorkout",
+                        List.of(open.name(), open.startedOn()),
                         List.of(open.live() ? AppSection.OPEN_LIVE : AppSection.OPEN_WORKOUT)));
             }
         }
@@ -698,7 +700,7 @@ public class CoachNudges {
         var live = liveRecordings == null ? null : liveRecordings.getIfAvailable();
         if (live != null) {
             live.of(userId).ifPresent(recording -> {
-                if (recording.startedAt().isBefore(Instant.now().minus(LIVE_OPEN_FOR))) {
+                if (recording.startedAt().isBefore(now.moment().toInstant().minus(LIVE_OPEN_FOR))) {
                     live.forget(userId, recording.key());
                     return;
                 }

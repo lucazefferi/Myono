@@ -528,19 +528,21 @@ public class LiveWorkoutController {
      *
      * @param key       la chiave della registrazione, quella del salvataggio
      * @param startedAt START, in millisecondi
+     * @param sentAt    l'«adesso» del telefono all'invio, per riportare START sull'orologio del server; puo' mancare
      * @param seduta    la seduta in programma dell'indirizzo, o niente
      */
     @PostMapping("/api/allenamento/aperta")
     @ResponseBody
     public ResponseEntity<Void> noteOpen(@RequestParam(name = "key") UUID key, @RequestParam(name = "sport") String sport,
             @RequestParam(name = "startedAt") long startedAt,
+            @RequestParam(name = "sentAt", required = false) Long sentAt,
             @RequestParam(name = "seduta", required = false) UUID seduta) {
         UUID userId = currentUser.get().id();
         if (!rateLimiter.tryConsumeFor(userId, "live-open", OPEN_NOTES_PER_WINDOW, SAVE_WINDOW)) {
             return ResponseEntity.status(HttpStatus.TOO_MANY_REQUESTS)
                     .header("Retry-After", String.valueOf(SAVE_WINDOW.toSeconds())).build();
         }
-        live.noteOpen(userId, key, sport, startedAt, seduta, Instant.now());
+        live.noteOpen(userId, key, sport, startedAt, sentAt, seduta, Instant.now());
         return ResponseEntity.noContent().build();
     }
 

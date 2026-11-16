@@ -282,15 +282,17 @@ class ALiveRunSavesOnlyWhatThePageSendsTest {
         UUID key = UUID.randomUUID();
         UUID session = UUID.randomUUID();
 
-        assertThat(mine.noteOpen(key, "OTHER", 1760100000000L, session).getStatusCode().value()).isEqualTo(204);
-        verify(live).noteOpen(eq(ATHLETE), eq(key), eq("OTHER"), eq(1760100000000L), eq(session), any());
+        assertThat(mine.noteOpen(key, "OTHER", 1760100000000L, 1760100005000L, session).getStatusCode().value())
+                .isEqualTo(204);
+        verify(live).noteOpen(eq(ATHLETE), eq(key), eq("OTHER"), eq(1760100000000L), eq(1760100005000L), eq(session),
+                any());
         assertThat(mine.forgetOpen(key).getStatusCode().value()).isEqualTo(204);
         verify(live).forgetOpen(ATHLETE, key);
 
         for (int i = 0; i < LiveWorkoutController.OPEN_NOTES_PER_WINDOW; i++) {
-            mine.noteOpen(key, "OTHER", 1760100000000L, null);
+            mine.noteOpen(key, "OTHER", 1760100000000L, null, null);
         }
-        assertThat(mine.noteOpen(key, "OTHER", 1760100000000L, null).getStatusCode().value()).as("un tetto anche qui")
+        assertThat(mine.noteOpen(key, "OTHER", 1760100000000L, null, null).getStatusCode().value()).as("un tetto anche qui")
                 .isEqualTo(429);
 
         UUID open = UUID.randomUUID();

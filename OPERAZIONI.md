@@ -3045,7 +3045,8 @@ variabile nuova. La tabella tiene, per atleta, la registrazione dal vivo che il 
 lo sport, l'inizio e la seduta in programma - mai la posizione né una misura. Una riga al più per atleta; se ne va al
 salvataggio, a «Elimina», quando chi la legge la trova più vecchia di 48 ore, e con l'account. Non ha un lavoro notturno suo.
 Una pagina dal vivo aperta prima del rilascio non la scrive finché non si ricarica: per quelle registrazioni manca solo il
-promemoria in chat.
+promemoria in chat. Con questo rilascio l'informativa passa alla 1.30 (`UserAccount.POLICY_VERSION`): dice cosa arriva al
+server a START. La tabella è nell'esportazione dei dati di un atleta (`scripts/export-athlete.sql`).
 
 **V233: la lettura dei nomi degli sport «Altro»** (14/11, DECISIONI 2026-11-15 (5)). Crea `named_sport_loads`, vuota: niente
 da fare su Railway e nessuna variabile nuova. Dopo il deploy, il nome di una seduta «Altro» («Motocross») si legge con il

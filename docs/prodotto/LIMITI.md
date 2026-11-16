@@ -141,6 +141,7 @@ I valori delle corsie:
 | Date segnate e piani creati all'ora, per atleta | date, piani, piani di schede | `app.ratelimit.events-per-hour = 30` | 30 |
 | Salvataggi di una seduta dal vivo, per atleta | in 10 minuti / al giorno | `LiveWorkoutController.SAVES_PER_WINDOW = 10`, `LiveWorkoutController.SAVES_PER_DAY = 20` | 10 / 20 |
 | Gettoni per una seduta dal vivo in 10 minuti, per atleta | | `LiveWorkoutController.TOKENS_PER_WINDOW = 10` | 10 |
+| «Registrazione aperta» e «chiusa» dette dalla pagina dal vivo in 10 minuti, per atleta (15/11, secchio `live-open`) | una per apertura della pagina e una a «Elimina» | `LiveWorkoutController.OPEN_NOTES_PER_WINDOW = 30` | 30 |
 | Cambi di fuso orario all'ora, per atleta | | `TimeZoneController.PER_HOUR = 20` | 20 |
 | Cancellazioni dei dati del telefono al minuto, per atleta | | `ConnectionsController.ERASURES_PER_MINUTE = 5` | 5 |
 | Richieste della Salute al minuto, per atleta | consenso, passi, sonno | `HealthRequestFilter.HEALTH_PER_MINUTE = 12` | 12 |

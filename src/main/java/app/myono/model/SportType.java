@@ -442,6 +442,11 @@ public enum SportType {
             return valueOf(token);
         }
 
+        // Uno sport a motore non e' nessuno dei nostri, e va detto prima della bici (15/11): «MOTORCYCLING» contiene «CYCL»
+        // e «MotorBike» contiene «BIKE», e una moto letta come una bici portava i suoi chilometri nel volume della settimana.
+        if (token.contains("MOTOR")) {
+            return OTHER;
+        }
         if (token.contains("WEIGHT") || token.contains("STRENGTH")) {
             return STRENGTH;
         }

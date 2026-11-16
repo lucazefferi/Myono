@@ -1627,6 +1627,9 @@ informativo senza vendor lock-in.
   > **[v4.554] (2026-11-14)** L'informativa è alla 1.29 e i termini alla 1.4: dicono che l'app aveva un altro nome fino alla
   > 1.26 (e alla 1.1), senza scriverlo. L'accordo dei tester è alla versione 3, la 2 senza il nome di prima: si legge in
   > Home e non si rifirma (DECISIONI 2026-11-14 (2)).
+  > **[v4.564] (2026-11-15)** L'informativa è alla 1.30: dice che a START della registrazione dal vivo arrivano al server la
+  > chiave, lo sport, l'inizio e la seduta in programma, per il promemoria in chat dell'allenamento rimasto aperto, e che la
+  > bozza nel browser tiene anche il nome scritto dello sport e la seduta (DECISIONI 2026-11-15 (6)).
   > **[v4.43] (2026-09-27)** Taglio 9, dopo le verifiche. **La cancellazione dell'account toglie per primi i
   > due cancelli** (i consensi della salute e i lavori d'importazione), come il reset: cominciava da
   > `DELETE FROM users`, e con un `.FIT` in importazione o un caricamento dal telefono a metà era un deadlock -
@@ -3090,7 +3093,7 @@ informativo senza vendor lock-in.
 > riepilogo lo dice con l'ora («…l'ho chiusa all'ultima volta che l'avevi aperta (14/11 18:05). Controlla e correggi se
 > serve»); se nemmeno così ci sta, lo dice e offre solo «Elimina». **Un allenamento ancora aperto dopo la mezzanotte** - la seduta
 > di palestra, o una registrazione dal vivo, che la pagina ora dice al server a START con la chiave, lo sport, l'inizio e la
-> seduta, mai una misura - il coach lo scrive in chat, una volta, con «Apri l'allenamento» che lo riapre
+> seduta, mai una misura - il coach lo scrive in chat, una volta («Hai ancora un'attività in corso: …»), con «Apri l'attività» che lo riapre
 > (`docs/DECISIONI.md`, 2026-11-15 (6)).
 >
 > **[v4.225] (2026-10-15)** **Nell'app, il GPS e il tempo della corsa e delle ripetute continuano a schermo bloccato e

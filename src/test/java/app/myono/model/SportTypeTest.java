@@ -70,6 +70,20 @@ class SportTypeTest {
 
     @Test
     @DisplayName("null becomes OTHER rather than failing an import")
+    void aMotorbikeIsNotABike() {
+        // «MOTORCYCLING» contiene «CYCL» e «MotorBike» contiene «BIKE»: una moto letta come una bici portava i suoi
+        // chilometri nel volume della settimana e nei record della bici (revisione, 15/11). Uno sport a motore l'app non
+        // lo riconosce: «Altro», come uno sci. La bici elettrica resta una bici.
+        for (String motor : java.util.List.of("MOTORCYCLING", "Motorcycling", "MotorBike", "motor_biking", "Motocross",
+                "MOTORSPORTS", "SnowMobile")) {
+            assertThat(SportType.normalize(motor)).as(motor).isEqualTo(SportType.OTHER);
+        }
+        assertThat(SportType.normalize("EBikeRide")).isEqualTo(SportType.CYCLING);
+        assertThat(SportType.normalize("E_BIKING")).isEqualTo(SportType.CYCLING);
+        assertThat(SportType.normalize("MountainBikeRide")).isEqualTo(SportType.CYCLING);
+    }
+
+    @Test
     void nullBecomesOther() {
         assertThat(SportType.normalize(null)).isEqualTo(SportType.OTHER);
     }

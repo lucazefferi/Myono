@@ -154,13 +154,15 @@
    * Quello che la pagina dice al server di una registrazione aperta, o null quando non ce n'e' una (15/11): la chiave, lo
    * sport, l'inizio e la seduta in programma, perche' passata la mezzanotte il coach possa scrivere in chat che e' rimasta
    * aperta (open_live_recordings, V234). E' tutto: niente posizione - la regola di sempre -, e nemmeno i metri, il tempo
-   * o il nome scritto, che restano sul telefono fino a «Salva allenamento».
+   * o il nome scritto, che restano sul telefono fino a «Salva allenamento». Con l'«adesso» del telefono (sentAt), come il
+   * salvataggio: il server ci corregge l'orologio, e non lo tiene.
    */
-  function openNote(run) {
+  function openNote(run, now) {
     if (run.phase === 'ready' || typeof run.key !== 'string' || !run.key || !(run.startedAt > 0)) {
       return null;
     }
-    var note = { key: run.key, sport: run.sport, startedAt: String(Math.round(run.startedAt)) };
+    var note = { key: run.key, sport: run.sport, startedAt: String(Math.round(run.startedAt)),
+      sentAt: String(Math.round(now)) };
     if (isSessionId(run.session)) {
       note.seduta = run.session;
     }
@@ -1504,7 +1506,7 @@
 
   /** La registrazione aperta, detta al server (openNote): a START, e ogni volta che una pagina la riprende. */
   function tellItIsOpen() {
-    var note = passive ? null : openNote(run);
+    var note = passive ? null : openNote(run, Date.now());
     if (note) {
       tellTheServer(page.getAttribute('data-open-url'), note);
     }

@@ -50097,8 +50097,11 @@ quell'allenamento aperto, così l'utente può chiuderlo e modificarlo e inserire
 
 - **Il messaggio è di Java**, non del modello: un motivo nuovo di `CoachNudges` (`OPEN_WORKOUT`, nel `CHECK` di
   `coach_nudges.kind` con la V234), una volta per allenamento - il soggetto è l'id della seduta, o la chiave della
-  registrazione. «Hai ancora un allenamento aperto: «Push day», iniziato sabato 14. Aprilo per chiuderlo, e sistema i dati se
-  non tornano.» Il giro è quello di sempre, prima di disegnare la Home e la chat.
+  registrazione. «Hai ancora un'attività in corso: «Push day», iniziata sabato 14. Tocca il collegamento per chiuderla e, se
+  serve, correggere i dati.» **Una frase sola per la palestra e per la registrazione**: nel nono commit erano due, più
+  lunghe («Hai ancora un allenamento aperto…», «Hai ancora una registrazione aperta sul telefono…»), e Luca, guardando le
+  catture: *«Hai ancora un'attività in corso. Clicca il collegamento per chiuderla ecc»* (decimo commit). Il giro è quello
+  di sempre, prima di disegnare la Home e la chat.
 - **«Dopo la mezzanotte»** vuol dire che il giorno in cui l'allenamento è cominciato, nel fuso dell'atleta, è prima di
   oggi. Uno cominciato oggi non si dice nemmeno alle undici di sera: è quello che l'atleta sta facendo. Chi si allena a
   cavallo della mezzanotte e apre la chat o la Home a metà riceve il messaggio: è la regola com'è stata chiesta.
@@ -50118,8 +50121,11 @@ quell'allenamento aperto, così l'utente può chiuderlo e modificarlo e inserire
   partire, la carta della palestra in Home e la spazzata delle due ore - tre regole che una registrazione dal vivo non
   deve prendere. Una tabella piccola, con il minimo e una scadenza, non tocca niente di quello che c'è.
   **Cosa non copre**: una registrazione partita senza rete (il server lo sa alla prima pagina che la riprende con la rete),
-  e una partita su un altro telefono - il bottone apre la pagina dal vivo, e la registrazione c'è solo dove sta la copia.
-- **Il bottone** è un indirizzo fisso, come ogni bottone della chat (`AppSection`): «Apri l'allenamento». Per la palestra
+  una partita su un altro telefono - il bottone apre la pagina dal vivo, e la registrazione c'è solo dove sta la copia -, e
+  una copia buttata dal telefono senza «Elimina» (i dati del browser cancellati, l'app disinstallata): il server non lo
+  sa, il messaggio arriva lo stesso, il bottone apre una pagina vuota, e la riga se ne va da sola dopo 48 ore.
+- **Il bottone** è un indirizzo fisso, come ogni bottone della chat (`AppSection`): «Apri l'attività» (era «Apri
+  l'allenamento»; la parola è quella della frase, e non «Chiudi l'attività»: il tocco la apre, a chiuderla è l'atleta). Per la palestra
   `/allenamento/aperto`, che porta alla seduta aperta di chi lo tocca, cercata in quel momento - o alla Home, se nel
   frattempo è stata chiusa. Per la registrazione dal vivo la sua pagina, che sul telefono dove sta la copia si riapre da
   sola sullo sport e sulla seduta della copia, e torna alla Home.
@@ -50127,8 +50133,33 @@ quell'allenamento aperto, così l'utente può chiuderlo e modificarlo e inserire
   giusto), le frasi nelle due lingue, cosa c'è di aperto e con che nome, la riga oltre le 48 ore, e cosa il server accetta
   dalla pagina. `ALiveRunSavesOnlyWhatThePageSendsTest`: i due indirizzi con l'atleta della sessione, il tetto, il
   rimando. In node, cosa manda la pagina (vista rossa). Sul PostgreSQL vero `OpenLiveRecordingRepositoryIT`,
-  `EveryStoredEnumFitsItsCheckIT` (il motivo nuovo e gli sport della tabella) e `TheHomeCountsItsQueriesIT`: la Home resta
-  sotto il suo tetto di letture con le due in più del giro.
+  `EveryStoredEnumFitsItsCheckIT` (il motivo nuovo e gli sport della tabella). `TheHomeCountsItsQueriesIT` resta verde, ma
+  non misura questo: il suo tetto vale per la seconda apertura della Home, dove il giro di `CoachNudges` non gira (una
+  volta ogni dieci minuti). Le due letture in più - la palestra aperta e la registrazione aperta, una per indice
+  dell'atleta - stanno nella prima apertura, che la prova stampa e non limita: 119 istruzioni la domenica 15/11, con
+  loro dentro.
+
+**Dopo la terza revisione indipendente (15/11, decimo commit).** Un difetto che bloccava, e cinque correzioni.
+
+- **`open_live_recordings` mancava dall'esportazione dei dati di un atleta** (`scripts/export-athlete.sql`) e dal fixture
+  delle prove che cancellano un account (`account-deletion/one-row-per-table.sql`): tre IT rosse sul database vero, che
+  non avevo lanciato - `AnAthletesDataLeavesWholeIT`, `ThePasswordDeletesEverythingIT`, `TheResetKeepsWhatItPromisesIT`.
+  Una tabella nuova con uno `user_id` è una riga in quei due file, e quelle tre IT si lanciano.
+- **L'informativa diceva il falso**: «quando premi Salva arrivano a Myono solo…», mentre dal nono commit a START arriva il
+  promemoria. È alla **1.30** (15/11) e lo dice, nelle due lingue: cosa arriva, a cosa serve, mai la posizione o le
+  misure, quando si cancella. E corregge una frase falsa dal primo commit: la bozza nel browser non ha «i soli numeri»,
+  tiene anche il nome scritto dello sport e la seduta in programma.
+- **Il promemoria fantasma.** Un salvataggio riuscito con la risposta persa lascia la copia sul telefono; la pagina
+  riaperta ridiceva «aperta», e la riga appena tolta tornava. `noteOpen` non segna una chiave già salvata.
+- **L'orologio del telefono**: l'inizio si riporta su quello del server con l'«adesso» che la pagina manda (`sentAt`),
+  come nel salvataggio. E le 48 ore di una riga si contano dall'istante della richiesta (`AthleteNow`), non da un secondo
+  orologio.
+- **Una moto non è una bici**: `SportType.normalize` leggeva «MOTORCYCLING» e «MotorBike» come bici («CYCL», «BIKE»), e i
+  loro chilometri sarebbero entrati nel volume. Uno sport con «MOTOR» nel nome è «Altro», detto prima della bici; la bici
+  elettrica resta una bici.
+- Il tetto delle richieste «aperta» e «chiusa» (30 in dieci minuti per atleta) è in `LIMITI.md`.
+- **Provato.** Le tre IT viste rosse e poi verdi; `aSavedRecordingIsNotOpenAgain`, `theStartIsMovedOntoTheServersClock` e
+  `SportTypeTest.aMotorbikeIsNotABike` viste rosse togliendo la regola.
 
 **Una registrazione troppo lunga si salva fino all'ultima volta che la pagina l'ha vista (15/11, ottavo commit).** Il sesto
 commit la lasciava solo da eliminare, e scriveva la scelta come non fatta. Luca: *«si salva fino all'ultima apertura della

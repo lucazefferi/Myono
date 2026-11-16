@@ -100,3 +100,5 @@ INSERT INTO lab_values (id, report_id, user_id, analyte, name, value, unit, ref_
  (gen_random_uuid(), '{ID20}', '{A}', 'ferritin', '{MARK} ferritina', 28, 'ng/mL', 30, 400);
 INSERT INTO named_sport_loads (user_id, name_key, recognised, lower_load, upper_load, core_load, hard, effort) VALUES ('{A}', '{MARK} motocross', true, 'HEAVY', 'MODERATE', 'MODERATE', true, 'VIGOROUS');
 INSERT INTO named_sport_loads (user_id, name_key, recognised) VALUES ('{B}', 'vela', false);
+INSERT INTO open_live_recordings (user_id, client_key, sport, planned_session_id, started_at) VALUES ('{A}', gen_random_uuid(), 'OTHER', NULL, now() - interval '2 hours');
+INSERT INTO open_live_recordings (user_id, client_key, sport, planned_session_id, started_at) VALUES ('{B}', gen_random_uuid(), 'RUNNING', NULL, now() - interval '1 hour');

@@ -249,16 +249,29 @@ public class LiveWorkoutService {
      * uno sport che non si registra dal vivo, un inizio piu' vecchio di quanto vive la copia ({@link #OLDEST_START}) o nel
      * futuro: e' un promemoria, non un dato, e una pagina vera non lo manda.
      *
+     * <p>L'inizio si riporta sull'orologio del server con l'«adesso» del telefono, come nel salvataggio
+     * ({@link #MOST_CLOCK_ERROR}): un telefono avanti di tre ore diceva un inizio nel futuro. E <b>una chiave gia' salvata
+     * non si segna</b>: un salvataggio riuscito con la risposta persa lascia la copia sul telefono, la pagina riaperta lo
+     * ridice, e il giorno dopo il coach avrebbe scritto «hai ancora una registrazione aperta» di un allenamento gia' nello
+     * storico (revisione, 15/11).
+     *
+     * @param phoneNowMs       l'«adesso» del telefono all'invio, o null: allora l'inizio si prende com'e'
      * @param plannedSessionId la seduta dell'indirizzo, o null: non verificata qui, chi la usa la cerca per atleta
      * @return se e' stata segnata
      */
-    public boolean noteOpen(UUID userId, UUID key, String sport, long startedAtMs, UUID plannedSessionId, Instant now) {
+    public boolean noteOpen(UUID userId, UUID key, String sport, long startedAtMs, Long phoneNowMs,
+            UUID plannedSessionId, Instant now) {
         if (openRecordings == null || userId == null || key == null || sport == null) {
             return false;
         }
         Optional<SportType> live = LIVE_SPORTS.stream().filter(one -> one.id().equals(sport)).findFirst();
-        Instant startedAt = Instant.ofEpochMilli(startedAtMs);
-        if (live.isEmpty() || startedAt.isBefore(now.minus(OLDEST_START)) || startedAt.isAfter(now.plus(CLOCK_SKEW))) {
+        Duration phoneBehind = phoneNowMs == null ? Duration.ZERO : Duration.between(Instant.ofEpochMilli(phoneNowMs), now);
+        if (live.isEmpty() || phoneBehind.abs().compareTo(MOST_CLOCK_ERROR) > 0) {
+            return false;
+        }
+        Instant startedAt = Instant.ofEpochMilli(startedAtMs).plus(phoneBehind);
+        if (startedAt.isBefore(now.minus(OLDEST_START)) || startedAt.isAfter(now.plus(CLOCK_SKEW))
+                || alreadySaved(userId, key).isPresent()) {
             return false;
         }
         openRecordings.note(userId, new app.myono.repository.OpenLiveRecordingRepository.Open(key, live.get().id(),

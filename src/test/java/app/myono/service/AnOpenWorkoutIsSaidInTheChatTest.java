@@ -73,7 +73,8 @@ class AnOpenWorkoutIsSaidInTheChatTest {
         assertThat(due.get(0).args()).containsExactly("Push day", SUNDAY.minusDays(1));
         assertThat(due.get(0).links()).as("la seduta di palestra aperta").containsExactly(AppSection.OPEN_WORKOUT);
         assertThat(due.get(1).subject()).isEqualTo(live.toString());
-        assertThat(due.get(1).key()).isEqualTo("nudge.openWorkout.live");
+        assertThat(due.get(1).key()).as("una frase sola per i due (Luca, 15/11: più semplice, e uguale)")
+                .isEqualTo("nudge.openWorkout");
         assertThat(due.get(1).links()).as("la pagina dal vivo, che riapre la sua registrazione")
                 .containsExactly(AppSection.OPEN_LIVE);
     }
@@ -96,14 +97,18 @@ class AnOpenWorkoutIsSaidInTheChatTest {
         bundle.setFallbackToSystemLocale(false);
         Object[] args = {"Push day", "sabato 14"};
 
+        // Luca, guardando le catture dei due messaggi: «Hai ancora un'attività in corso. Clicca il collegamento per
+        // chiuderla ecc» - più semplice, e la stessa frase per la palestra e per la registrazione.
         assertThat(bundle.getMessage("nudge.openWorkout", args, Locale.ITALIAN))
-                .isEqualTo("Hai ancora un allenamento aperto: «Push day», iniziato sabato 14. Aprilo per chiuderlo, e sistema"
-                        + " i dati se non tornano.");
-        assertThat(bundle.getMessage("nudge.openWorkout.live", args, Locale.ITALIAN)).contains("sul telefono", "«Push day»",
-                "sabato 14");
-        assertThat(bundle.getMessage("nudge.openWorkout", args, Locale.ENGLISH)).contains("«Push day»", "sabato 14");
-        assertThat(bundle.getMessage("nudge.openWorkout.live", args, Locale.ENGLISH)).contains("on your phone");
-        assertThat(bundle.getMessage(AppSection.OPEN_WORKOUT.labelKey(), null, Locale.ITALIAN)).isEqualTo("Apri l'allenamento");
+                .isEqualTo("Hai ancora un'attività in corso: «Push day», iniziata sabato 14. Tocca il collegamento per"
+                        + " chiuderla e, se serve, correggere i dati.");
+        assertThat(bundle.getMessage("nudge.openWorkout", args, Locale.ENGLISH))
+                .isEqualTo("You still have an activity in progress: «Push day», started on sabato 14. Tap the link to close"
+                        + " it and, if needed, correct the figures.");
+        assertThat(bundle.getMessage("nudge.openWorkout.live", args, "manca", Locale.ITALIAN)).as("una frase sola")
+                .isEqualTo("manca");
+        assertThat(bundle.getMessage(AppSection.OPEN_WORKOUT.labelKey(), null, Locale.ITALIAN)).isEqualTo("Apri l'attività");
+        assertThat(AppSection.OPEN_LIVE.labelKey()).isEqualTo(AppSection.OPEN_WORKOUT.labelKey());
         assertThat(AppSection.OPEN_WORKOUT.path()).isEqualTo("/allenamento/aperto");
         assertThat(AppSection.OPEN_LIVE.path()).as("la pagina dal vivo, che torna alla Home: sport e seduta li rimette la copia")
                 .isEqualTo("/allenamento/corsa?da=home");
@@ -140,8 +145,9 @@ class AnOpenWorkoutIsSaidInTheChatTest {
         WorkoutSessionRepository gym = mock(WorkoutSessionRepository.class);
         OpenLiveRecordingRepository live = mock(OpenLiveRecordingRepository.class);
         AthleteNow now = new AthleteNow(ROME, SUNDAY, LocalTime.of(0, 10));
-        // Ieri sera alle 23:30 di Roma: in UTC e' ancora sabato, e per l'atleta pure.
-        Instant lastNight = Instant.now().minusSeconds(3 * 3600);
+        // Tre ore prima di «adesso» dell'atleta, le 21:10 di sabato: un momento solo, quello della prova, e non l'orologio
+        // vero accanto a una data fissa (src/test/CLAUDE.md).
+        Instant lastNight = now.moment().toInstant().minusSeconds(3 * 3600);
         WorkoutSession push = new WorkoutSession(UUID.randomUUID(), ATHLETE, null, "Push day");
         when(gym.findByUserIdAndFinishedAtIsNullOrderByStartedAtDesc(eq(ATHLETE), any())).thenReturn(List.of(push));
         UUID key = UUID.randomUUID();
@@ -175,18 +181,31 @@ class AnOpenWorkoutIsSaidInTheChatTest {
         when(gym.findByUserIdAndFinishedAtIsNullOrderByStartedAtDesc(eq(ATHLETE), any())).thenReturn(List.of());
         OpenLiveRecordingRepository live = mock(OpenLiveRecordingRepository.class);
         UUID key = UUID.randomUUID();
+        AthleteNow now = new AthleteNow(ROME, SUNDAY, LocalTime.of(9, 0));
         when(live.of(ATHLETE)).thenReturn(Optional.of(new Open(key, "RUNNING", null,
-                Instant.now().minus(CoachNudges.LIVE_OPEN_FOR).minusSeconds(60))));
+                now.moment().toInstant().minus(CoachNudges.LIVE_OPEN_FOR).minusSeconds(60))));
 
-        assertThat(nudges(mock(PlannedSessionRepository.class), gym, live)
-                .openWorkouts(ATHLETE, new AthleteNow(ROME, SUNDAY, LocalTime.of(9, 0)), Locale.ITALIAN)).isEmpty();
+        assertThat(nudges(mock(PlannedSessionRepository.class), gym, live).openWorkouts(ATHLETE, now, Locale.ITALIAN))
+                .isEmpty();
         verify(live).forget(ATHLETE, key);
+
+        // Un minuto dentro le 48 ore: c'è ancora, e non si toglie.
+        UUID recent = UUID.randomUUID();
+        when(live.of(ATHLETE)).thenReturn(Optional.of(new Open(recent, "RUNNING", null,
+                now.moment().toInstant().minus(CoachNudges.LIVE_OPEN_FOR).plusSeconds(60))));
+        assertThat(nudges(mock(PlannedSessionRepository.class), gym, live).openWorkouts(ATHLETE, now, Locale.ITALIAN))
+                .hasSize(1);
+        verify(live, never()).forget(ATHLETE, recent);
     }
 
     // ---------- il server sa che una registrazione e' aperta ----------
 
     private static LiveWorkoutService live(OpenLiveRecordingRepository open) {
-        LiveWorkoutService live = new LiveWorkoutService(mock(WorkoutSessionRepository.class),
+        return live(open, mock(WorkoutSessionRepository.class));
+    }
+
+    private static LiveWorkoutService live(OpenLiveRecordingRepository open, WorkoutSessionRepository sessions) {
+        LiveWorkoutService live = new LiveWorkoutService(sessions,
                 mock(app.myono.repository.TrainingPlanRepository.class), mock(InAppWorkoutHistory.class), new IdGenerator(),
                 new TransactionTemplate(mock(PlatformTransactionManager.class)), mock(org.springframework.context.MessageSource.class));
         live.setOpenRecordings(open);
@@ -203,22 +222,69 @@ class AnOpenWorkoutIsSaidInTheChatTest {
         UUID session = UUID.randomUUID();
         long started = now.minusSeconds(1800).toEpochMilli();
 
-        assertThat(service.noteOpen(ATHLETE, key, "OTHER", started, session, now)).isTrue();
+        assertThat(service.noteOpen(ATHLETE, key, "OTHER", started, null, session, now)).isTrue();
         verify(open).note(ATHLETE, new Open(key, "OTHER", session, now.minusSeconds(1800)));
 
-        assertThat(service.noteOpen(ATHLETE, key, "STRENGTH", started, null, now)).as("la palestra non si registra dal vivo")
+        assertThat(service.noteOpen(ATHLETE, key, "STRENGTH", started, null, null, now)).as("la palestra non si registra dal vivo")
                 .isFalse();
-        assertThat(service.noteOpen(ATHLETE, key, "'; DROP TABLE", started, null, now)).isFalse();
-        assertThat(service.noteOpen(ATHLETE, key, "RUNNING", now.minusSeconds(49 * 3600).toEpochMilli(), null, now))
+        assertThat(service.noteOpen(ATHLETE, key, "'; DROP TABLE", started, null, null, now)).isFalse();
+        assertThat(service.noteOpen(ATHLETE, key, "RUNNING", now.minusSeconds(49 * 3600).toEpochMilli(), null, null, now))
                 .as("più vecchia di quanto vive la copia").isFalse();
-        assertThat(service.noteOpen(ATHLETE, key, "RUNNING", now.plusSeconds(600).toEpochMilli(), null, now))
+        assertThat(service.noteOpen(ATHLETE, key, "RUNNING", now.plusSeconds(600).toEpochMilli(), null, null, now))
                 .as("nel futuro").isFalse();
-        assertThat(service.noteOpen(ATHLETE, null, "RUNNING", started, null, now)).isFalse();
+        assertThat(service.noteOpen(ATHLETE, null, "RUNNING", started, null, null, now)).isFalse();
         verify(open, org.mockito.Mockito.times(1)).note(any(), any());
 
         service.forgetOpen(ATHLETE, key);
         verify(open).forget(ATHLETE, key);
-        assertThat(live(null).noteOpen(ATHLETE, key, "RUNNING", started, null, now)).as("senza la tabella, niente").isFalse();
+        assertThat(live(null).noteOpen(ATHLETE, key, "RUNNING", started, null, null, now)).as("senza la tabella, niente").isFalse();
         verify(open, never()).forget(eq(ATHLETE), eq(session));
+    }
+
+    /**
+     * Il promemoria fantasma (revisione, 15/11): «Salva allenamento» riesce ma la risposta non arriva al telefono - la rete
+     * che cade in quell'istante -, la copia resta, e la pagina riaperta ridice al server che la registrazione e' aperta.
+     * Il server l'aveva appena tolta al salvataggio, e la rimetteva: il giorno dopo, «hai ancora una registrazione aperta»
+     * per un allenamento gia' nello storico. Una chiave gia' salvata non si segna.
+     */
+    @Test
+    @DisplayName("una registrazione già salvata non torna aperta, anche se una pagina lo ridice")
+    void aSavedRecordingIsNotOpenAgain() {
+        OpenLiveRecordingRepository open = mock(OpenLiveRecordingRepository.class);
+        WorkoutSessionRepository sessions = mock(WorkoutSessionRepository.class);
+        Instant now = Instant.parse("2026-11-15T10:00:00Z");
+        UUID saved = UUID.randomUUID();
+        UUID fresh = UUID.randomUUID();
+        WorkoutSession stored = new WorkoutSession(UUID.randomUUID(), ATHLETE, null, "Corsa", SportType.RUNNING);
+        when(sessions.findByUserIdAndClientKey(ATHLETE, saved)).thenReturn(Optional.of(stored));
+        when(sessions.findByUserIdAndClientKey(ATHLETE, fresh)).thenReturn(Optional.empty());
+        LiveWorkoutService service = live(open, sessions);
+        long started = now.minusSeconds(1800).toEpochMilli();
+
+        assertThat(service.noteOpen(ATHLETE, saved, "RUNNING", started, null, null, now)).isFalse();
+        verify(open, never()).note(any(), any());
+        assertThat(service.noteOpen(ATHLETE, fresh, "RUNNING", started, null, null, now)).isTrue();
+    }
+
+    /**
+     * L'inizio arriva con l'orologio del telefono, e si riporta su quello del server come fa il salvataggio (il telefono
+     * manda il suo «adesso»): un telefono avanti di tre ore diceva un inizio nel futuro, e il promemoria non si scriveva
+     * mai; uno indietro spostava il giorno dell'allenamento. Oltre un giorno di differenza non e' un orologio sbagliato.
+     */
+    @Test
+    @DisplayName("l'inizio si riporta sull'orologio del server, con l'«adesso» del telefono")
+    void theStartIsMovedOntoTheServersClock() {
+        OpenLiveRecordingRepository open = mock(OpenLiveRecordingRepository.class);
+        LiveWorkoutService service = live(open);
+        Instant now = Instant.parse("2026-11-15T10:00:00Z");
+        UUID key = UUID.randomUUID();
+        Instant phoneNow = now.plusSeconds(3 * 3600);
+
+        assertThat(service.noteOpen(ATHLETE, key, "RUNNING", phoneNow.minusSeconds(600).toEpochMilli(),
+                phoneNow.toEpochMilli(), null, now)).as("partita dieci minuti fa, su un telefono avanti di tre ore").isTrue();
+        verify(open).note(ATHLETE, new Open(key, "RUNNING", null, now.minusSeconds(600)));
+        assertThat(service.noteOpen(ATHLETE, UUID.randomUUID(), "RUNNING", phoneNow.minusSeconds(600).toEpochMilli(),
+                now.plusSeconds(30 * 3600L).toEpochMilli(), null, now)).as("un «adesso» a più di un giorno: inventato")
+                .isFalse();
     }
 }
