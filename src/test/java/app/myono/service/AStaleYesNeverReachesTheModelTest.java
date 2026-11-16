@@ -64,7 +64,7 @@ class AStaleYesNeverReachesTheModelTest {
     private final AthleteLanguage language = mock(AthleteLanguage.class);
     private final CoachTopicPolicy topicPolicy = mock(CoachTopicPolicy.class);
     private final SelfReportNotes selfReports = mock(SelfReportNotes.class);
-    private final CoachActionTurns turns = new CoachActionTurns(pending, operations, language, bundle());
+    private final CoachActionTurns turns = new CoachActionTurns(pending, operations, language, bundle(), org.mockito.Mockito.mock(ProposalCards.class));
     private final ChatService service = service();
 
     @Test
@@ -150,7 +150,7 @@ class AStaleYesNeverReachesTheModelTest {
                 Instant.now().minus(CoachPendingActions.LIFETIME).minusSeconds(3600));
         ChatRepository rows = mock(ChatRepository.class);
         when(rows.findByIdAndUserId(conversationId, athlete)).thenReturn(Optional.of(old));
-        CoachActionTurns real = new CoachActionTurns(new CoachPendingActions(rows, org.mockito.Mockito.mock(app.myono.repository.ChatMessageRepository.class)), operations, language, bundle());
+        CoachActionTurns real = new CoachActionTurns(new CoachPendingActions(rows, org.mockito.Mockito.mock(app.myono.repository.ChatMessageRepository.class)), operations, language, bundle(), org.mockito.Mockito.mock(ProposalCards.class));
 
         assertThat(real.decide(athlete, conversationId, "yes")).isEmpty();
         verify(operations, never()).confirmPendingChange(any());

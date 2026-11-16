@@ -47,13 +47,15 @@ public class CoachActionTurns {
     private final CoachOperations operations;
     private final AthleteLanguage language;
     private final MessageSource messages;
+    private final ProposalCards cards;
 
     public CoachActionTurns(CoachPendingActions pending, CoachOperations operations,
-            AthleteLanguage language, MessageSource messages) {
+            AthleteLanguage language, MessageSource messages, ProposalCards cards) {
         this.pending = pending;
         this.operations = operations;
         this.language = language;
         this.messages = messages;
+        this.cards = cards;
     }
 
     /**
@@ -307,6 +309,16 @@ public class CoachActionTurns {
      */
     public Optional<app.myono.dto.AdaptedWeek> weekOf(UUID userId, CoachPendingActions.Pending proposal) {
         return operations.weekOf(userId, proposal, language.of(userId).toLocale());
+    }
+
+    /**
+     * La carta della proposta in chat, come la vetrina (16/11): le sedute toccate in righe, le linee della settimana quando si
+     * spostano, il collegamento alla sezione; dentro al messaggio che la porta ({@code html}, com'è disegnato), al posto del
+     * primo paragrafo del riepilogo. Vuota per le proposte che non toccano sedute né date.
+     */
+    public Optional<app.myono.dto.ProposalCard> cardOf(UUID userId, CoachPendingActions.Pending proposal, String html) {
+        java.util.Locale locale = language.of(userId).toLocale();
+        return cards.of(userId, proposal, locale).map(card -> cards.placed(card, html, proposal, locale));
     }
 
     /** A deterministic, localised first-turn response: exact summary, then one clear question. */

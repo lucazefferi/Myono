@@ -203,6 +203,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-11-14 (11) — Il test spostato al posto di una seduta è un passo solo: i passi che fa già lui escono dalla proposta, e il «Sì» la applica
 - 2026-11-15 (7) — Il dolore e gli infortuni: il coach dice che cosa potrebbe essere, come possibilità, sempre cosa fare, e chiude con «non sono un dispositivo medico»
 - 2026-11-15 (10) — Un allenamento si registra fino a sette giorni fa, dal coach in chat e dal foglio; oltre il coach lo dice con la sua frase, e la conferma dice in che settimana è andato
+- 2026-11-16 (3) — In chat ogni proposta che tocca sedute è una carta come la vetrina: le righe, le linee della settimana, il collegamento (mock, da approvare)
 
 ### Allenamenti, schede, programmi, calendario e percorso dell'atleta
 
@@ -50469,3 +50470,47 @@ dal banco.
 
 Provato: `mvn -o -q clean test` verde da pulito. Guardato nel banco a 390 punti, scala 2, in Galassia e in Bento: la scheda «In
 programma» con «Oggi · Corsa» e «Domani · Palestra» una sotto l'altra, e la piega «Registra un pasto» aperta.
+## 2026-11-16 (3) — In chat ogni proposta che tocca sedute è una carta come la vetrina: le righe, le linee della settimana, il collegamento (mock, da approvare)
+
+**Cosa ha chiesto Luca**, con due catture della vetrina («Il piano si adatta»: la carta «Per il dolore cambio così:» con
+Ripetute, Fondo lento, Lungo e Palestra, i km di prima barrati e i nuovi in rosa, «Confermi?», «Sì» e «No»): *«voglio che il
+coach in chat risponda come in questi screenshot [...] deve mostrare sempre così graficamente pulito [...] le sedute che
+sposta e che modifica, e allo stesso modo deve mostrare un'anteprima del box di riorganizzazione settimanale facendo vedere
+con le linee quelle che sono le operazioni che esegue. E sempre con un rimando link alla sezione apposita.»*
+
+**Cosa mostrava la chat** (banco, `main` del 16/11, Galassia e Bento a 390): ogni proposta era il riepilogo in prosa di Java
+nel fumetto - «Riepilogo:», la frase, «Confermi?» - e sotto i bottoni; il dolore in una frase sola con i km e la palestra in
+coda. Sotto una settimana riorganizzata c'era la carta delle due file (F6), **ma senza le linee**: la sezione in chat aveva
+`adapt-card` e non `card`, e il colore delle linee (`--arc`) è dichiarato solo su `.card.adapt-card`. Le caselle che si
+spostano non avevano il bordo, e le linee non si vedevano. Nessun collegamento sotto la proposta (quelli della settimana,
+2026-11-13 (23), arrivano dopo il «sì»). La slide della vetrina **non è nel repository**: la landing ha le schermate come
+immagini, e nessun ramo né la storia hanno «Il piano si adatta»; la carta è disegnata dalla descrizione delle catture.
+
+**Ora** (`ProposalCards`, `fragments/proposal-card.html`): la proposta che tocca sedute o date si disegna nel fumetto del
+coach come una carta - un titolo breve («Per il dolore cambio così:», «Sposto così:», «Riorganizzo così:», «Sposto il test
+così:»), una riga per seduta con la sagoma, il nome, il giorno in maiuscoletto con una nota («lunedì · ritmo facile»), a
+destra il valore di prima barrato e il nuovo nell'accento o una parola («tolta», «spostata», «più leggera», «al suo posto il
+test»), poi la prosa che resta, «Confermi?», i bottoni e il collegamento: il calendario per le sedute, un dolore, un test;
+«Riorganizza la settimana» per una settimana riorganizzata, con le due file e le linee dentro alla carta (ora `card
+adapt-card`, e le linee si vedono). Le righe e i valori li scrive Java dai passi salvati della proposta e dalle sedute di
+adesso; il modello non scrive niente di nuovo, e nessun numero è suo. Il messaggio salvato non cambia: è lui che dice che la
+proposta è stata detta (`CoachPendingActions.spokenSince`) ed è lui che il modello rilegge; la carta prende nel fumetto il posto
+del **primo paragrafo** del riepilogo e della domanda finale (`ProposalCards.placed`, sull'HTML già passato dal sanitizer), e
+quello che segue resta prosa sotto le righe. Se il paragrafo non si trova, il fumetto resta com'è e la carta va sotto.
+
+Quello che i passi non dicono lo scrive Java quando la proposta nasce, nel contenuto: `CoachOperations.PainCard`, le sedute
+a ritmo facile e i giorni della palestra che carica la zona (per un dolore e per i DOMS). E la frase della palestra è passata
+nel primo paragrafo del riepilogo, accanto alle sedute che cambiano, perché in chat diventi la riga «Palestra · più leggera».
+
+**Scostamenti dalla vetrina, detti prima delle catture.** (1) Sotto una proposta di settimana - anche quella di un dolore -
+i bottoni restano «Applica» e «Lascia com'è» (F5, 31/10), non «Sì» e «No». (2) Il valore di prima sta **sopra** a quello nuovo,
+non accanto: a 360 la riga piccola «lunedì · ritmo facile» chiede 154 punti, e con i due valori in fila ne aveva 99. (3) Uno
+spostamento sta nella riga piccola con la freccia («giovedì → venerdì») e a destra c'è «spostata», non «spostata a
+venerdì»: a destra si prendeva il nome a 360. (4) Oltre i sette giorni il giorno è corto con la data («lun 23/11»).
+(5) Il riquadro ha otto punti ai lati e quattro fra sagoma, nome e valore, per la stessa ragione.
+
+**Non fatto, e perché.** È un mock: il ramo `chat-proposte` non va su `main` prima dell'ok di Luca alle catture. Le proposte
+che non toccano sedute né date (obiettivi, note, infortuni, pesate, schede, piani, un allenamento da una foto) restano la
+frase com'erano; un pacchetto con una parte senza carta resta la frase intera. Una proposta conservata prima di oggi non ha la
+`PainCard`: niente «ritmo facile» né riga della palestra, e la palestra resta nella prosa. La riga della palestra dice «più
+leggera» per la palestra che resta in calendario e si alleggerisce quando si apre: nel calendario non cambia niente.

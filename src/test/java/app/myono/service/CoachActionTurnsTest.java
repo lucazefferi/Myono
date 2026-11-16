@@ -31,7 +31,7 @@ class CoachActionTurnsTest {
     private final AthleteLanguage language = mock(AthleteLanguage.class);
     private final StaticMessageSource messages = messages();
     private final CoachActionTurns turns =
-            new CoachActionTurns(pending, operations, language, messages);
+            new CoachActionTurns(pending, operations, language, messages, org.mockito.Mockito.mock(ProposalCards.class));
 
     @Test
     @DisplayName("an exact yes applies the live proposal and returns its deterministic section link")
@@ -262,7 +262,7 @@ class CoachActionTurnsTest {
         bundle.setBasename("messages");
         bundle.setDefaultEncoding("UTF-8");
         bundle.setFallbackToSystemLocale(false);
-        CoachActionTurns real = new CoachActionTurns(pending, operations, language, bundle);
+        CoachActionTurns real = new CoachActionTurns(pending, operations, language, bundle, org.mockito.Mockito.mock(ProposalCards.class));
         when(pending.current(eq(athlete), eq(conversation), any(Instant.class))).thenReturn(Optional.of(
                 new CoachPendingActions.Pending("MANUAL_WORKOUT", "Segnare l'allenamento di ieri.", Instant.now())));
         when(operations.confirmPendingChange(any(ToolContext.class)))

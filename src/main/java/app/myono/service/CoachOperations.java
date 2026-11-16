@@ -1400,7 +1400,8 @@ public class CoachOperations {
         String answered;
         try {
             answered = proposedFromHome(userId, conversationId, WEEK_REARRANGE,
-                    json.writeValueAsString(new RearrangePayload(false, steps)), summary,
+                    json.writeValueAsString(new RearrangePayload(false, steps, null,
+                            PainCard.of("doms", week.rows(), List.of()))), summary,
                     message(locale, "pain.confirm", summary), locale).answered();
         } catch (JacksonException impossible) {
             return java.util.Optional.empty();
@@ -1438,7 +1439,8 @@ public class CoachOperations {
                 + aroundThePain(week, today, locale) + doctor;
         PainProposal proposal;
         try {
-            proposal = painProposal(week.rows(), summary, new ForPain(area, side), locale);
+            proposal = painProposal(week.rows(), summary, new ForPain(area, side),
+                    PainCard.of("pain", week.rows(), week.gymDays()), locale);
         } catch (JacksonException impossible) {
             return java.util.Optional.empty();
         }
@@ -1552,7 +1554,8 @@ public class CoachOperations {
 
         String summary = painSummary(where, rows, today, locale) + around + doctor;
         try {
-            PainProposal proposal = painProposal(rows, summary, new ForPain(area, side), locale);
+            PainProposal proposal = painProposal(rows, summary, new ForPain(area, side),
+                    PainCard.of("pain", rows, week.gymDays()), locale);
             conversation.proposeAction(proposal.type(), proposal.payload(), summary, now);
             return rated(proposal.question());
         } catch (JacksonException impossible) {
@@ -1782,7 +1785,8 @@ public class CoachOperations {
                     + aroundThePain(strongestWeek, today, locale) + doctorOfTheStrongest;
             try {
                 PainProposal proposal = painProposal(strongestWeek.rows(), summary,
-                        new ForPain(area, BodyArea.Side.valueOf(strongest.side())), locale);
+                        new ForPain(area, BodyArea.Side.valueOf(strongest.side())),
+                        PainCard.of("pain", strongestWeek.rows(), strongestWeek.gymDays()), locale);
                 String proposed = proposedFromHome(userId, conversationId, proposal.type(), proposal.payload(),
                         summary, proposal.question(), locale).answered();
                 answered = answered.isEmpty() ? proposed : answered + "\n\n" + proposed;
@@ -1805,17 +1809,17 @@ public class CoachOperations {
      * numero e per le sedute aggiunte dopo, dalla home (06/10). Tutte e due portano il dolore (V194, 03/11): le sedute che
      * accorciano tornano com'erano quando passa o scende a 1 o 2.
      */
-    private PainProposal painProposal(List<PainAdaptation.Row> rows, String summary, ForPain pain, Locale locale)
-            throws JacksonException {
+    private PainProposal painProposal(List<PainAdaptation.Row> rows, String summary, ForPain pain, PainCard card,
+            Locale locale) throws JacksonException {
         List<WeekRearrangementService.Step> dropWay = rows.stream()
                 .map(row -> row.drop() != null ? row.drop() : row.reduce()).filter(Objects::nonNull).toList();
         List<WeekRearrangementService.Step> reduceWay = rows.stream()
                 .map(PainAdaptation.Row::reduce).filter(Objects::nonNull).toList();
         if (!reduceWay.isEmpty() && !dropWay.equals(reduceWay)) {
-            return new PainProposal(PAIN_CHOICE, json.writeValueAsString(new PainChoicePayload(dropWay, reduceWay, pain)),
+            return new PainProposal(PAIN_CHOICE, json.writeValueAsString(new PainChoicePayload(dropWay, reduceWay, pain, card)),
                     message(locale, "pain.choice.question", summary));
         }
-        return new PainProposal(WEEK_REARRANGE, json.writeValueAsString(new RearrangePayload(false, dropWay, pain)),
+        return new PainProposal(WEEK_REARRANGE, json.writeValueAsString(new RearrangePayload(false, dropWay, pain, card)),
                 message(locale, "pain.confirm", summary));
     }
 
@@ -2041,17 +2045,20 @@ public class CoachOperations {
     }
 
     /**
-     * Quello che la proposta non cambia, detto invece di taciuto (06/10), in un paragrafo solo (12/11): la palestra la cui
-     * scheda carica la zona, le gare e i test che la caricano, le sedute già corte o già alleggerite, e quelle di cui non si
-     * sa abbastanza, ognuna con quello che si è letto - il nome scritto, gli esercizi che non si sono saputi collocare.
+     * Quello che la proposta non cambia, detto invece di taciuto (06/10): la palestra la cui scheda carica la zona, in coda
+     * al paragrafo delle sedute che cambiano (16/11, la carta della chat la disegna come una riga); poi, in un paragrafo solo
+     * (12/11), le gare e i test che la caricano, le sedute già corte o già alleggerite, e quelle di cui non si sa
+     * abbastanza, ognuna con quello che si è letto - il nome scritto, gli esercizi che non si sono saputi collocare.
      * Vuoto quando non c'è niente di tutto questo.
      */
     private String aroundThePain(PainAdaptation.Week week, LocalDate today, Locale locale) {
+        // La palestra sta nel primo paragrafo, accanto alle sedute che cambiano (16/11): in chat la carta della proposta
+        // prende il posto di quel paragrafo e la disegna come una riga, «Palestra · più leggera» (ProposalCards). Il resto
+        // - quello che non cambia, quello che non si sa - resta prosa, nel paragrafo dopo.
+        String gym = week.gymDays().isEmpty() ? ""
+                : " " + message(locale, "pain.around.gym", week.gymDays().size(), joined(week.gymDays().stream()
+                        .map(day -> dayWord(day, today, locale)).toList(), locale));
         List<String> said = new ArrayList<>();
-        if (!week.gymDays().isEmpty()) {
-            said.add(message(locale, "pain.around.gym", week.gymDays().size(), joined(week.gymDays().stream()
-                    .map(day -> dayWord(day, today, locale)).toList(), locale)));
-        }
         for (PainAdaptation.Race race : week.races()) {
             said.add(message(locale, "pain.around.race", race.title(), dayWord(race.day(), today, locale)));
         }
@@ -2068,7 +2075,7 @@ public class CoachOperations {
         if (askHow) {
             said.add(message(locale, "pain.around.tail"));
         }
-        return said.isEmpty() ? "" : "\n\n" + String.join(" ", said);
+        return gym + (said.isEmpty() ? "" : "\n\n" + String.join(" ", said));
     }
 
     /**
@@ -2167,7 +2174,35 @@ public class CoachOperations {
      * conservata prima.
      */
     record PainChoicePayload(List<WeekRearrangementService.Step> drop, List<WeekRearrangementService.Step> reduce,
-            ForPain pain) {
+            ForPain pain, PainCard card) {
+
+        /** Senza la carta della chat: la forma di prima del 16/11. */
+        PainChoicePayload(List<WeekRearrangementService.Step> drop, List<WeekRearrangementService.Step> reduce,
+                ForPain pain) {
+            this(drop, reduce, pain, null);
+        }
+    }
+
+    /**
+     * Quello che la carta di una proposta per un dolore o per i DOMS dice e i passi no (16/11, la carta della vetrina in
+     * chat, {@link ProposalCards}): le sedute da fare a ritmo facile e i giorni della palestra che resta com'è e si alleggerisce
+     * all'apertura. Scritto da Java quando la proposta nasce, accanto ai passi; null in una proposta conservata prima.
+     *
+     * @param cause   {@code pain} o {@code doms}: il titolo della carta
+     * @param easy    le sedute che la riga dice «ritmo facile» ({@link PainAdaptation.Row#easy})
+     * @param gymDays i giorni ISO della palestra che carica la zona ({@link PainAdaptation.Week#gymDays})
+     */
+    public record PainCard(String cause, List<UUID> easy, List<String> gymDays) {
+        /** Le collezioni ricevute, copiate: il record non cambia con chi le ha passate (DECISIONI 2026-11-13 (17)). */
+        public PainCard {
+            easy = easy == null ? null : java.util.Collections.unmodifiableList(new java.util.ArrayList<>(easy));
+            gymDays = gymDays == null ? null : java.util.Collections.unmodifiableList(new java.util.ArrayList<>(gymDays));
+        }
+
+        static PainCard of(String cause, List<PainAdaptation.Row> rows, List<LocalDate> gymDays) {
+            return new PainCard(cause, rows.stream().filter(PainAdaptation.Row::easy).map(row -> row.session().id())
+                    .toList(), gymDays == null ? List.of() : gymDays.stream().map(LocalDate::toString).toList());
+        }
     }
 
     /**
@@ -2177,10 +2212,16 @@ public class CoachOperations {
      * @param pain il dolore da cui nasce la proposta (V194, 03/11), anche sul suo inverso; null per ogni altra, e in una
      *             proposta conservata prima
      */
-    public record RearrangePayload(boolean undo, List<WeekRearrangementService.Step> steps, ForPain pain) {
+    public record RearrangePayload(boolean undo, List<WeekRearrangementService.Step> steps, ForPain pain,
+            PainCard card) {
         /** Le collezioni ricevute, copiate: il record non cambia con chi le ha passate (DECISIONI 2026-11-13 (17)). */
         public RearrangePayload {
             steps = steps == null ? null : java.util.Collections.unmodifiableList(new java.util.ArrayList<>(steps));
+        }
+
+        /** Senza la carta della chat (16/11): ogni proposta che non nasce da un dolore o dai DOMS, e quelle di prima. */
+        public RearrangePayload(boolean undo, List<WeekRearrangementService.Step> steps, ForPain pain) {
+            this(undo, steps, pain, null);
         }
 
         /** Una proposta che non nasce da un dolore. */

@@ -62,6 +62,9 @@ class UnescapedOutputTest {
      *   <li>{@code boxAdvice.html()} — written by {@code DashboardCommentService} from
      *       {@code GymCoachReply.safeHtml()}.
      *   <li>{@code message.content()} — the chat, same source.
+     *   <li>{@code pendingCard.lead()} and {@code pendingCard.tail()} — the same message, cut at the edges of its blocks
+     *       around the proposal's first paragraph ({@code ProposalCards.placed}, 16/11): pieces of {@code message.content()},
+     *       never anything else.
      *   <li>{@code workout.aiSummary()} — the tracker, stored by {@code WorkoutSessionService} from
      *       {@code reply.safeHtml()} and never written elsewhere. ({@code exercise.aiFeedback()} and
      *       {@code block.aiFeedback()}, the comments under each card, left with «Chiedi al coach» on 02/11.)
@@ -77,6 +80,8 @@ class UnescapedOutputTest {
     private static final Set<String> SANITISED_AT_SOURCE = Set.of(
             "${boxAdvice.html()}",
             "${message.content()}",
+            "${pendingCard.lead()}",
+            "${pendingCard.tail()}",
             "${morning.whyHtml()}",
             "${workout.aiSummary()}");
 

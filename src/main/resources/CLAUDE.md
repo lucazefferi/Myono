@@ -196,6 +196,15 @@ bene così», «Applica», «Sì»); resta fuori «Conferma la settimana» di «
 frecce** di `fragments/adapted-week :: rows`, ovunque compaia (F6): in chat dai passi salvati (`AdaptedWeekService.ofSteps`).
 In home le proposte stanno nella carta «Myono propone» della sezione «Oggi»; una proposta nuova è una riga lì, non un avviso
 suo.
+**In chat una proposta che tocca sedute o date è una carta, come la vetrina** (16/11, Luca: *«deve mostrare sempre così
+graficamente pulito [...] le sedute che sposta e che modifica [...] E sempre con un rimando link alla sezione apposita»*):
+`fragments/proposal-card`, nel fumetto del coach al posto del primo paragrafo del riepilogo - il titolo breve, una riga per
+seduta (sagoma, nome, giorno in maiuscoletto con la nota, a destra il valore di prima barrato **sopra** a quello nuovo, o la
+parola), la settimana con le linee quando si sposta qualcosa, la prosa che resta, «Confermi?», i bottoni e il collegamento.
+Le righe le scrive `ProposalCards` dai passi salvati, mai il modello; un tipo di proposta nuovo che tocca sedute ha la sua
+carta lì. Uno spostamento sta nella riga piccola con la freccia («giovedì → venerdì»): la riga ci deve stare a 360, e si
+misura (`DECISIONI.md` 2026-11-16 (3)). La carta delle due file in chat è `card adapt-card`: senza `card` le linee non hanno
+colore, e fino al 16/11 in chat non si vedevano.
 
 **Il raggio di un bottone è quello delle tessere, 16 punti** (Luca, 12/11: *«tutti i bottoni in app devono avere stesso raggio di
 curvatura negli spigoli delle schede»*): `--r-button`, sui bottoni con una parola (`.btn` e famiglia) e su quelli d'invio. Erano

@@ -46,7 +46,7 @@ class HowIsItGoingFromTheHomeTest {
     private final CoachOperations operations = mock(CoachOperations.class);
     private final AthleteLanguage language = mock(AthleteLanguage.class);
     private final CoachActionTurns turns = new CoachActionTurns(pending, operations, language,
-            AStaleYesNeverReachesTheModelTest.bundle());
+            AStaleYesNeverReachesTheModelTest.bundle(), org.mockito.Mockito.mock(ProposalCards.class));
     private final ChatService service = service();
 
     private ChatService service() {

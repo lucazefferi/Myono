@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<!--/*
+  La carta di una proposta del coach in chat (16/11, Luca, con le catture della vetrina: «deve mostrare sempre così
+  graficamente pulito [...] le sedute che sposta e che modifica [...] E sempre con un rimando link alla sezione apposita»).
+
+  Il titolo breve, una riga per seduta toccata - la sagoma, il nome, il giorno in maiuscoletto con una nota breve, a destra
+  il valore di prima barrato e quello nuovo nell'accento, o la parola -, la settimana con le linee di «Riorganizza» quando le
+  sedute si spostano. Tutto lo scrive Java (ProposalCards) dai passi salvati: qui si stampa con th:text, e nessun numero
+  viene dal modello. La domanda, i bottoni e il collegamento li mette chi include, sotto (chat-messages :: thread).
+
+  Una riga di elenco come le altre dell'app (src/main/resources/CLAUDE.md): il nome su una riga con i puntini, la riga
+  piccola sotto, la colonna di destra che non cede.
+*/-->
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<body>
+
+<th:block th:fragment="card(card)">
+    <div class="proposal-card">
+        <p class="proposal-title" th:text="${card.title()}">Per il dolore cambio così:</p>
+        <ul class="proposal-rows">
+            <li class="proposal-row" th:each="row : ${card.rows()}">
+                <span class="proposal-sign"><span th:replace="~{fragments/icons :: icon(${row.icon()})}"></span></span>
+                <span class="proposal-what">
+                    <span class="proposal-session" th:text="${row.name()}" th:title="${row.name()}">Ripetute</span>
+                    <span class="proposal-when" th:text="${row.when()}">lunedì · ritmo facile</span>
+                </span>
+                <span class="proposal-value">
+                    <span class="proposal-change" th:if="${row.after() != null or row.before() != null}"><s
+                            class="proposal-before" th:if="${row.before() != null}" th:text="${row.before()}">10 km</s>
+                        <span class="proposal-after" th:if="${row.after() != null}" th:text="${row.after()}">8 km</span></span>
+                    <span class="proposal-word" th:if="${row.word() != null}" th:text="${row.word()}">tolta</span>
+                </span>
+            </li>
+        </ul>
+    </div>
+    <!--/* Le linee della riorganizzazione (F6): la stessa carta di «Riorganizza la settimana», con il suo markup. */-->
+    <section class="card adapt-card chat-week" data-adapt th:if="${card.week() != null}">
+        <th:block th:replace="~{fragments/adapted-week :: rows(${card.week()}, 'replan.same')}"></th:block>
+    </section>
+</th:block>
+
+<!--/* Il collegamento alla sezione dove la cosa si vede: un indirizzo fisso di AppSection, scelto da Java per tipo. */-->
+<p th:fragment="link(card)" class="proposal-link">
+    <a class="bubble-link" th:href="@{${card.link().path()}}" th:text="${card.linkText()}">Apri il calendario</a>
+</p>
+
+</body>
+</html>

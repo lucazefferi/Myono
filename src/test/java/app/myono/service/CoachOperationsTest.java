@@ -874,6 +874,34 @@ class CoachOperationsTest {
     }
 
     /**
+     * La carta della chat (16/11, la vetrina): quello che i passi non dicono lo scrive Java quando la proposta nasce - le
+     * sedute a ritmo facile e i giorni della palestra che resta e si alleggerisce all'apertura -, e la frase della palestra sta
+     * nel primo paragrafo, quello che la carta prende in chat (ProposalCards.placed).
+     */
+    @Test
+    @DisplayName("un dolore con le ripetute e una palestra: la proposta porta il ritmo facile e i giorni della palestra")
+    void aPainProposalCarriesItsCard() throws Exception {
+        operations.reportPain("CALF", "RIGHT", false, null, context("mi fa male il polpaccio destro"));
+        PainAdaptation.Planned friday = new PainAdaptation.Planned(UUID.randomUUID(), SportType.RUNNING,
+                app.myono.model.SessionKind.QUALITY, PAIN_DAY.plusDays(2), new BigDecimal("7"), null, null);
+        PainAdaptation.Planned saturday = easyRun(PAIN_DAY.plusDays(3), "10");
+        when(rearrangements.forPain(athlete, app.myono.model.BodyArea.CALF, 4, PAIN_DAY))
+                .thenReturn(new PainAdaptation.Week(PainAdaptation.rows(app.myono.model.BodyArea.CALF, 4, PAIN_DAY,
+                        List.of(friday, saturday)), List.of(PAIN_DAY.plusDays(1)), List.of(), List.of(), List.of(),
+                        List.of()));
+
+        operations.ratePain(athlete, conversationId, 4);
+
+        CoachOperations.RearrangePayload payload = app.myono.TestJson.mapper().readValue(
+                conversation.getPendingActionPayload(), CoachOperations.RearrangePayload.class);
+        assertThat(payload.card()).isEqualTo(new CoachOperations.PainCard("pain", List.of(friday.id()),
+                List.of(PAIN_DAY.plusDays(1).toString())));
+        assertThat(conversation.getPendingActionSummary().split("\n\n", 2)[0])
+                .as("la palestra nel paragrafo delle sedute che cambiano").contains("Fondo lento di sabato a 8 km.")
+                .contains("resta com'è: quando apri l'allenamento");
+    }
+
+    /**
      * Una seduta già alleggerita non si riduce di nuovo (V146, 06/10): da 10 km a 8 per un dolore da 4, e il 4 di oggi
      * chiede ancora 8, quindi niente proposta e la seduta nominata. Fino al 06/10 il freno era il numero di prima nella
      * stessa fascia, e un dolore sceso a 2 e risalito riduceva di nuovo.
