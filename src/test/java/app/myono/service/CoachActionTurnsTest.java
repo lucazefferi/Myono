@@ -55,6 +55,27 @@ class CoachActionTurnsTest {
     }
 
     @Test
+    @DisplayName("«è migliorato» scritto sotto «com'è adesso?» vale come il tocco, senza il modello; sotto un'altra no")
+    void aTypedCheckIsTheTap() {
+        when(operations.pendingDecision(any())).thenReturn(CoachOperations.PendingDecision.NONE);
+        when(language.of(athlete)).thenReturn(SupportedLanguage.ITALIAN);
+        when(pending.current(eq(athlete), eq(conversation), any(Instant.class))).thenReturn(Optional.of(
+                new CoachPendingActions.Pending(CoachOperations.PAIN_CHECK,
+                        "Femorale, lato sinistro: com'è adesso rispetto all'ultima volta?", Instant.now())));
+        when(operations.answerPainCheck(athlete, conversation, CoachOperations.PainCheck.BETTER))
+                .thenReturn(Map.of("status", "rated", "reply", "Bene che vada meglio."));
+
+        assertThat(turns.resolve(athlete, conversation, "È migliorato").orElseThrow().markdown())
+                .contains("Bene che vada meglio.");
+        verify(operations).answerPainCheck(athlete, conversation, CoachOperations.PainCheck.BETTER);
+
+        when(pending.current(eq(athlete), eq(conversation), any(Instant.class))).thenReturn(Optional.of(
+                new CoachPendingActions.Pending("GOALS_UPDATE", "Impostare obiettivo 5 km.", Instant.now())));
+        assertThat(turns.resolve(athlete, conversation, "peggio")).as("sotto un'altra proposta").isEmpty();
+        verify(operations, never()).answerPainCheck(athlete, conversation, CoachOperations.PainCheck.WORSE);
+    }
+
+    @Test
     @DisplayName("the first turn is always the exact stored summary followed by one confirmation")
     void confirmationQuestionComesFromTheServer() {
         when(language.of(athlete)).thenReturn(SupportedLanguage.ITALIAN);

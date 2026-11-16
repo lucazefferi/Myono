@@ -67,7 +67,7 @@ osservati da un dispositivo (`ManualActivityService.repriceFromTheName`; 2026-11
 chiamata per infortunio): al modello vanno il nome e la nota dell'infortunio aperto, con la consegna di dire ogni quanti
 giorni ha senso chiedere per quel tipo e una tabella di riferimento (la contrattura 3, la distorsione 7, la tendinopatia 14,
 la frattura 28: la tabella intera in `docs/DECISIONI.md` 2026-11-16 (4)), e risponde `{"days":n}`. Il server tiene solo un
-intero da 2 a 42; il resto è «letto, senza numero», e si chiede ogni sette giorni. Si rilegge solo se cambiano il nome o la
+intero da 2 a 30; il resto è «letto, senza numero», e si chiede ogni sette giorni. Si rilegge solo se cambiano il nome o la
 nota (un'impronta sulla riga, V236), al più tre letture al giorno per atleta; non consiglia e l'atleta non la legge: decide
 solo quando Java scrive la carta.
 
@@ -1267,7 +1267,10 @@ gonfio; e la domanda con cui il coach chiude non è sul dolore, ma su cosa l'atl
 - la conferma: «Sì» e «No», o con 6/10 «Toglile», «Riducile» e «No»;
 - (16/11) «com'è adesso?» su un dolore o un infortunio aperto: la domanda di Java e tre bottoni, «Migliorato» e «Peggiorato»
   che chiedono sempre il numero con la scala, «Passato» che toglie il dolore o segna guarito l'infortunio
-  (`CoachOperations.answerPainCheck`, `docs/DECISIONI.md` 2026-11-16 (4)); niente passa dal modello. La chiede **il modello**
+  (`CoachOperations.answerPainCheck`, `docs/DECISIONI.md` 2026-11-16 (4)); niente passa dal modello, nemmeno quando le tre
+  parole si scrivono invece di toccarle (`typedCheck`). Il numero di un infortunio va sul dolore della sua zona e del suo
+  lato, dalla colonna o dal nome (`AthleteInjury.zones`, `side`); un infortunio il cui nome non dice una zona sola non ha
+  la scala, e la frase dice che non ha salvato niente. La chiede **il modello**
   con lo strumento `askHowItIsNow`, quando l'atleta parla di un dolore o di un infortunio già aperto senza un numero e senza
   dire che è passato (una riga nei blocchi dei dolori e degli infortuni): il server rifiuta se il numero è nel messaggio o è
   già di oggi, e una seconda volta nello stesso giro. Il modello sceglie solo di chiederla: la domanda, la carta e i numeri

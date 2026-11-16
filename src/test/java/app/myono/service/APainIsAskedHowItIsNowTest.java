@@ -28,8 +28,9 @@ import app.myono.repository.CoachNudgeRepository;
 import app.myono.repository.PainReportRepository.PainReport;
 
 /**
- * «Com'è adesso?» scritto dal coach da solo (16/11, la strada (c) di Luca): un dolore senza un numero nuovo da tre giorni, un
- * infortunio aperto da sette, una volta per finestra, al più una carta al giorno, e per ultima nel giro.
+ * «Com'è adesso?» scritto dal coach da solo (16/11, la strada (c) di Luca): un dolore senza un numero nuovo da due giorni, un
+ * infortunio a ogni finestra del suo tipo (sette finché non è letta), una volta per finestra, al più una carta al giorno, e
+ * per ultima nel giro.
  */
 class APainIsAskedHowItIsNowTest {
 
@@ -139,6 +140,52 @@ class APainIsAskedHowItIsNowTest {
         verify(claims).release(ATHLETE, "PAIN_CHECK", "dolore:HAMSTRINGS:LEFT:2026-11-13:1");
         verify(chat, org.mockito.Mockito.times(1)).fromTheCoach(any(), anyString(), any(), any());
         verify(claims, never()).claim(ATHLETE, "PAIN_CHECK", "giorno:2026-11-17");
+    }
+
+    /**
+     * La revisione del 16/11: il soggetto restava preso per tutta la finestra, e una carta lasciata indietro non tornava (un
+     * infortunio letto a 28 giorni, per quattro settimane); e il giro chiedeva {@code coach_nudges} una volta per dovuto.
+     */
+    @Test
+    @DisplayName("una query sola per i soggetti dei dovuti; una carta lasciata indietro torna il giorno dopo, e solo lei")
+    void aCardLeftBehindComesBackTheNextDay() {
+        CoachNudgeRepository claims = mock(CoachNudgeRepository.class);
+        ChatService chat = mock(ChatService.class);
+        PainFollowUp pains = mock(PainFollowUp.class);
+        CoachOperations operations = mock(CoachOperations.class);
+        HistoryAndRecordsService history = mock(HistoryAndRecordsService.class);
+        UUID conversation = UUID.randomUUID();
+        when(chat.conversationOf(ATHLETE, null)).thenReturn(new ChatConversation(conversation, ATHLETE, "chat"));
+        when(pains.open(ATHLETE)).thenReturn(List.of(hamstring(3)));
+        AthleteInjury knee = new AthleteInjury(ATHLETE, "Ginocchio destro", TODAY.minusDays(8), null);
+        when(history.openInjuries(ATHLETE)).thenReturn(List.of(knee));
+        String pain = "dolore:HAMSTRINGS:LEFT:2026-11-13:1";
+        String injury = "infortunio:" + knee.getId() + ":7:1";
+        when(claims.takenAmong(eq(ATHLETE), eq("PAIN_CHECK"), any())).thenReturn(java.util.Set.of(pain, injury));
+        when(claims.claim(eq(ATHLETE), eq("PAIN_CHECK"), anyString())).thenReturn(true);
+        when(operations.unansweredPainCheck(eq(ATHLETE), eq(conversation), any())).thenReturn(Optional.empty());
+        when(operations.proposePainCheck(ATHLETE, conversation, BodyArea.HAMSTRINGS, BodyArea.Side.LEFT, null))
+                .thenReturn(Optional.of("Femorale, lato sinistro: com'è adesso rispetto all'ultima volta?"));
+        CoachNudges nudges = new CoachNudges(claims, chat, mock(AthleteClock.class), pains,
+                mock(RacesWaitingForAResult.class), mock(HealthSleepService.class), mock(DailyCheckInService.class),
+                mock(app.myono.repository.NutritionEntryRepository.class),
+                mock(app.myono.repository.PlannedSessionRepository.class), AStaleYesNeverReachesTheModelTest.bundle(),
+                mock(app.myono.repository.UserAccountRepository.class), mock(ChatTurnContexts.class));
+        nudges.setPainChecks(providing(operations), providing(history), events);
+        AthleteNow now = new AthleteNow(ROME, TODAY, LocalTime.of(9, 0));
+
+        assertThat(nudges.askHowItIsNow(ATHLETE, now)).as("tutti e due già chiesti, nessuna carta indietro").isZero();
+        verify(claims).takenAmong(ATHLETE, "PAIN_CHECK", List.of(injury, pain));
+        verify(claims, never()).taken(ATHLETE, "PAIN_CHECK", pain);
+        verify(claims, never()).taken(ATHLETE, "PAIN_CHECK", injury);
+
+        when(operations.unansweredPainCheck(eq(ATHLETE), eq(conversation), any()))
+                .thenReturn(Optional.of(new CoachOperations.PainCheckPayload("HAMSTRINGS", "LEFT", null)));
+        assertThat(nudges.askHowItIsNow(ATHLETE, now)).as("la carta del femorale, lasciata indietro ieri").isEqualTo(1);
+        verify(claims).release(ATHLETE, "PAIN_CHECK", pain);
+        verify(claims, never()).release(ATHLETE, "PAIN_CHECK", injury);
+        verify(chat).fromTheCoach(ATHLETE, "Femorale, lato sinistro: com'è adesso rispetto all'ultima volta?", List.of(),
+                null);
     }
 
     /**

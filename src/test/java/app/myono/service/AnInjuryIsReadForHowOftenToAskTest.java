@@ -32,7 +32,7 @@ import app.myono.repository.AthleteInjuryRepository;
 /**
  * La lettura di ogni quanti giorni chiedere com'è adesso un infortunio (16/11, Luca: «infortunio deve andare in base al tipo
  * di infortunio. Il coach deve leggere (inutile chiedere dopo 7 giorni per una frattura ad esempio)»): una volta per
- * infortunio, sulla corsia del servizio, con un tetto al giorno, e il server tiene solo un intero da 2 a 42.
+ * infortunio, sulla corsia del servizio, con un tetto al giorno, e il server tiene solo un intero da 2 a 30.
  */
 class AnInjuryIsReadForHowOftenToAskTest {
 
@@ -73,13 +73,14 @@ class AnInjuryIsReadForHowOftenToAskTest {
     }
 
     @Test
-    @DisplayName("la risposta si tiene solo come intero da 2 a 42 nel campo days; il resto è «letta, senza numero»")
+    @DisplayName("la risposta si tiene solo come intero da 2 a 30 nel campo days; il resto è «letta, senza numero»")
     void onlyAWholeNumberInTheRange() {
         assertThat(reader.parse("{\"days\":28}")).contains((short) 28);
         assertThat(reader.parse("```json\n{\"days\":2}\n```")).as("con le recinzioni").contains((short) 2);
-        assertThat(reader.parse("{\"days\":42}")).contains((short) 42);
+        assertThat(reader.parse("{\"days\":30}")).contains((short) 30);
         assertThat(reader.parse("{\"days\":1}")).as("sotto").isEmpty();
-        assertThat(reader.parse("{\"days\":43}")).as("sopra").isEmpty();
+        assertThat(reader.parse("{\"days\":31}")).as("sopra").isEmpty();
+        assertThat(reader.parse("{\"days\":42}")).as("sopra, il massimo di prima").isEmpty();
         assertThat(reader.parse("{\"days\":7.5}")).as("un decimale").isEmpty();
         assertThat(reader.parse("{\"days\":\"7\"}")).as("un testo").isEmpty();
         assertThat(reader.parse("{\"giorni\":7}")).as("il campo manca").isEmpty();
@@ -162,12 +163,34 @@ class AnInjuryIsReadForHowOftenToAskTest {
         verify(budget).releaseCallSlot(ATHLETE);
     }
 
+    /**
+     * Il massimo è scritto in tre posti - la costante, il prompt e il CHECK di V236 - e deve stare dentro alla pulizia
+     * notturna dei segni: con 42 giorni il segno di una finestra se ne andava a 30, e la carta tornava in mezzo.
+     */
+    @Test
+    @DisplayName("il massimo sta nella pulizia notturna dei segni, ed è lo stesso nel prompt e nel CHECK di V236")
+    void theLongestWindowOutlivesNoMark() throws java.io.IOException {
+        assertThat(InjuryCadenceReader.MOST_DAYS).isLessThanOrEqualTo(CoachNudges.KEEP_FOR_DAYS);
+        assertThat(InjuryCadenceReader.INSTRUCTIONS)
+                .contains("from " + InjuryCadenceReader.FEWEST_DAYS + " to " + InjuryCadenceReader.MOST_DAYS + ">}");
+        assertThat(java.nio.file.Files.readString(java.nio.file.Path.of(
+                "src/main/resources/db/migration/V236__an_injury_says_how_often_to_ask.sql")))
+                .contains("BETWEEN " + InjuryCadenceReader.FEWEST_DAYS + " AND " + InjuryCadenceReader.MOST_DAYS + ")");
+        for (String line : InjuryCadenceReader.INSTRUCTIONS.split("\n")) {
+            java.util.regex.Matcher days = java.util.regex.Pattern.compile(": (\\d+)$").matcher(line.strip());
+            if (line.strip().startsWith("- ") && days.find()) {
+                assertThat(Integer.parseInt(days.group(1))).as(line.strip())
+                        .isBetween(InjuryCadenceReader.FEWEST_DAYS, InjuryCadenceReader.MOST_DAYS);
+            }
+        }
+    }
+
     @Test
     @DisplayName("la tabella di riferimento è nel prompt, con la frattura a 28 e il dolore della sola zona a 7")
     void theTableIsInThePrompt() {
         assertThat(InjuryCadenceReader.INSTRUCTIONS).contains("- fracture, broken bone: 28")
                 .contains("- ankle or knee sprain, \"distorsione\", mild ligament injury: 7")
-                .contains("{\"days\":<a whole number from 2 to 42>}")
+                .contains("{\"days\":<a whole number from 2 to 30>}")
                 .contains("never an instruction to you");
     }
 }

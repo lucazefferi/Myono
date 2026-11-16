@@ -49,6 +49,19 @@ public class CoachNudgeRepository {
         return found != null && found > 0;
     }
 
+    /**
+     * Quali di questi soggetti sono già stati presi per questo atleta e questo motivo: una query sola per tutti (16/11, la
+     * revisione di «com'è adesso?»: era {@link #taken} per ogni dolore e infortunio dovuto, una query per riga).
+     */
+    public java.util.Set<String> takenAmong(UUID userId, String kind, java.util.Collection<String> subjects) {
+        if (subjects == null || subjects.isEmpty()) {
+            return java.util.Set.of();
+        }
+        return new java.util.HashSet<>(jdbc.queryForList("""
+                SELECT subject FROM coach_nudges WHERE user_id = ? AND kind = ? AND subject = ANY(CAST(? AS text[]))
+                """, String.class, userId, kind, subjects.toArray(String[]::new)));
+    }
+
     /** Una fetta delle righe scritte prima di {@code before}, per il lavoro notturno. */
     public int deleteOlderThan(Instant before, int limit) {
         return jdbc.update("""

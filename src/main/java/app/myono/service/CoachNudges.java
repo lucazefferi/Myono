@@ -205,7 +205,10 @@ public class CoachNudges {
      */
     static final int MEAL_HABIT_DAYS = 7;
 
-    /** Per quanti giorni si tiene il segno di un motivo già scritto (V206). */
+    /**
+     * Per quanti giorni si tiene il segno di un motivo già scritto (V206). La finestra più lunga di «com'è adesso?» non lo
+     * supera ({@link InjuryCadenceReader#MOST_DAYS}): il segno andato via a metà finestra faceva tornare la carta.
+     */
     static final int KEEP_FOR_DAYS = 30;
 
     /** Il soggetto dell'annuncio: uno solo per atleta, non per giorno. */
@@ -884,14 +887,22 @@ public class CoachNudges {
 
     /**
      * Il dolore o l'infortunio di cui chiedere oggi, o vuoto: quello fermo da più giorni fra quelli che non sono già stati
-     * chiesti nella loro finestra. Un dolore conta dal suo ultimo numero ({@code rated_at}, nel fuso dell'atleta), un
-     * infortunio dal giorno in cui è cominciato. Senza database, perché una prova la chiami con le date che vuole.
+     * chiesti nella loro finestra ({@link #painChecksDue}). Senza database, perché una prova la chiami con le date che vuole.
      *
      * @param taken se il soggetto è già stato chiesto
      */
     static java.util.Optional<PainCheckDue> painCheckDue(List<app.myono.repository.PainReportRepository.PainReport> pains,
             List<app.myono.model.AthleteInjury> injuries, LocalDate today, java.time.ZoneId zone,
             java.util.function.Predicate<String> taken) {
+        return painChecksDue(pains, injuries, today, zone).stream().filter(one -> !taken.test(one.subject())).findFirst();
+    }
+
+    /**
+     * Tutti i dolori e gli infortuni nella loro finestra oggi, il fermo da più giorni per primo. Un dolore conta dal suo ultimo
+     * numero ({@code rated_at}, nel fuso dell'atleta), un infortunio dal giorno in cui è cominciato.
+     */
+    static List<PainCheckDue> painChecksDue(List<app.myono.repository.PainReportRepository.PainReport> pains,
+            List<app.myono.model.AthleteInjury> injuries, LocalDate today, java.time.ZoneId zone) {
         List<PainCheckDue> due = new ArrayList<>();
         for (var pain : pains) {
             if (pain.ratedAt() == null) {
@@ -917,8 +928,15 @@ public class CoachNudges {
                         injury.getId(), open));
             }
         }
-        return due.stream().filter(one -> !taken.test(one.subject()))
-                .max(java.util.Comparator.comparingLong(PainCheckDue::quietFor));
+        due.sort(java.util.Comparator.comparingLong(PainCheckDue::quietFor).reversed());
+        return due;
+    }
+
+    /** Se la carta rimasta in attesa chiedeva di questo dolore o di questo infortunio. */
+    static boolean asked(PainCheckDue one, CoachOperations.PainCheckPayload card) {
+        return card.injuryId() != null ? card.injuryId().equals(one.injuryId())
+                : one.injuryId() == null && one.area() != null && one.area().name().equals(card.area())
+                        && one.side() != null && one.side().name().equals(card.side());
     }
 
     /** Chi mette in attesa la domanda e chi legge gli infortuni: provider, perché stanno sotto agli strumenti del coach. */
@@ -944,6 +962,14 @@ public class CoachNudges {
      * ({@link CoachPendingActions#passedOver}). Al più una al giorno (il soggetto {@link #PAIN_CHECK_DAY}), e solo se nessun'altra
      * proposta aperta la ferma - allora il soggetto si lascia, e il giro dopo riprova.
      *
+     * <p><b>Una carta lasciata indietro torna il giorno dopo</b> (16/11, la revisione: il soggetto restava preso per tutta la
+     * finestra, e un infortunio letto a 28 giorni non si richiedeva per quattro settimane). Il primo giro di un giorno senza
+     * carta trova sulla conversazione la carta di prima senza risposta - lasciata indietro o scaduta - e ne lascia il
+     * soggetto, se è ancora quello della finestra di adesso.
+     *
+     * <p>Una query sola per i soggetti dei dovuti ({@link CoachNudgeRepository#takenAmong}); la conversazione si legge solo
+     * quando uno di loro è già preso.
+     *
      * @return quanti messaggi ha scritto, zero o uno
      */
     int askHowItIsNow(UUID userId, AthleteNow now) {
@@ -961,13 +987,31 @@ public class CoachNudges {
             open.stream().filter(injury -> !injury.checkIntervalIsCurrent())
                     .forEach(injury -> publisher.publishEvent(new app.myono.event.InjuryToRead(userId, injury.getId())));
         }
-        var due = painCheckDue(pains.open(userId), open, now.today(), now.zone(),
-                subject -> claims.taken(userId, kind, subject)).orElse(null);
+        List<PainCheckDue> all = painChecksDue(pains.open(userId), open, now.today(), now.zone());
+        if (all.isEmpty()) {
+            return 0;
+        }
+        java.util.Set<String> taken = new java.util.HashSet<>(
+                claims.takenAmong(userId, kind, all.stream().map(PainCheckDue::subject).toList()));
+        UUID conversationId = null;
+        if (!taken.isEmpty()) {
+            conversationId = chat.conversationOf(userId, null).getId();
+            ops.unansweredPainCheck(userId, conversationId, java.time.Instant.now())
+                    .flatMap(card -> all.stream().filter(one -> asked(one, card)).findFirst())
+                    .filter(one -> taken.contains(one.subject()))
+                    .ifPresent(one -> {
+                        claims.release(userId, kind, one.subject());
+                        taken.remove(one.subject());
+                    });
+        }
+        var due = all.stream().filter(one -> !taken.contains(one.subject())).findFirst().orElse(null);
         if (due == null || !claims.claim(userId, kind, due.subject())) {
             return 0;
         }
-        var question = ops.proposePainCheck(userId, chat.conversationOf(userId, null).getId(), due.area(), due.side(),
-                due.injuryId());
+        if (conversationId == null) {
+            conversationId = chat.conversationOf(userId, null).getId();
+        }
+        var question = ops.proposePainCheck(userId, conversationId, due.area(), due.side(), due.injuryId());
         if (question.isEmpty()) {
             claims.release(userId, kind, due.subject());
             return 0;

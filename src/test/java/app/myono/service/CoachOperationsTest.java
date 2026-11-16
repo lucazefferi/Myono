@@ -964,6 +964,81 @@ class CoachOperationsTest {
     }
 
     /**
+     * La revisione del 16/11: la zona veniva solo dalla colonna, vuota per ogni infortunio scritto a mano, e Migliorato
+     * rispondeva «Segnato» senza salvare niente; e senza il lato il numero apriva un dolore doppione. Ora la zona e il lato
+     * del nome, e il numero va sulla scala di quel dolore (Luca: «Migliorato chiede sempre numero»).
+     */
+    @Test
+    @DisplayName("«com'è adesso?» su un infortunio scritto a mano: migliorato chiede il numero sulla zona e sul lato del nome")
+    void anInjuryNamedByHandAsksTheNumberOnItsZoneAndSide() throws Exception {
+        AthleteInjuryFixture ankle = new AthleteInjuryFixture(athlete, "Distorsione caviglia sinistra");
+        when(history.openInjuries(athlete)).thenReturn(List.of(ankle.injury()));
+
+        operations.proposePainCheck(athlete, conversationId, null, null, ankle.injury().getId()).orElseThrow();
+        CoachOperations.PainCheckPayload card = app.myono.TestJson.mapper().readValue(
+                conversation.getPendingActionPayload(), CoachOperations.PainCheckPayload.class);
+        assertThat(card.area()).isEqualTo("ANKLE_FOOT");
+        assertThat(card.side()).isEqualTo("LEFT");
+
+        Map<String, Object> better = operations.answerPainCheck(athlete, conversationId, CoachOperations.PainCheck.BETTER);
+
+        assertThat(better.get("reply").toString()).startsWith("Bene che vada meglio.").contains("da 1 a 10");
+        assertThat(conversation.getPendingActionType()).isEqualTo(CoachOperations.PAIN_RATE);
+        assertThat(conversation.getPendingActionPayload()).contains("\"ANKLE_FOOT\"").contains("\"LEFT\"");
+
+        assertThat(operations.answerPainCheck(athlete, conversationId, CoachOperations.PainCheck.BETTER))
+                .as("il secondo tocco: la carta non c'è più").containsEntry("status", "not_applied");
+        assertThat(conversation.getPendingActionType()).as("la scala resta").isEqualTo(CoachOperations.PAIN_RATE);
+    }
+
+    @Test
+    @DisplayName("un infortunio senza una zona sola: migliorato non dice «Segnato», dice che non ha salvato niente")
+    void anInjuryWithoutAZoneSaysNothingWasSaved() {
+        AthleteInjuryFixture stress = new AthleteInjuryFixture(athlete, "Frattura da stress");
+        when(history.openInjuries(athlete)).thenReturn(List.of(stress.injury()));
+
+        operations.proposePainCheck(athlete, conversationId, null, null, stress.injury().getId()).orElseThrow();
+        Map<String, Object> worse = operations.answerPainCheck(athlete, conversationId, CoachOperations.PainCheck.WORSE);
+
+        assertThat(worse.get("reply").toString()).contains("«Frattura da stress»").contains("non ho salvato niente")
+                .doesNotContain("Segnato");
+        assertThat(conversation.getPendingActionType()).isNull();
+        verify(pains, never()).save(any(), any(), any(), org.mockito.ArgumentMatchers.anyInt(), any());
+    }
+
+    @Test
+    @DisplayName("lo strumento: il lato sbagliato torna con gli aperti; un infortunio con il numero di oggi non si richiede")
+    void theToolSaysWhatIsOpenAndKnowsTodaysNumber() {
+        when(clock.zoneOf(athlete)).thenReturn(java.time.ZoneId.of("Europe/Rome"));
+        AthleteInjuryFixture hamstring = new AthleteInjuryFixture(athlete, "Stiramento femorale sinistro");
+        when(history.openInjuries(athlete)).thenReturn(List.of(hamstring.injury()));
+        when(pains.openFor(athlete)).thenReturn(List.of(new app.myono.repository.PainReportRepository.PainReport(
+                app.myono.model.BodyArea.HAMSTRINGS, app.myono.model.BodyArea.Side.LEFT, 4, PAIN_DAY.minusDays(5),
+                PAIN_DAY.atTime(8, 0).atZone(java.time.ZoneId.of("Europe/Rome")).toInstant())));
+
+        Map<String, Object> wrongSide = operations.askHowItIsNow("HAMSTRINGS", "RIGHT", null,
+                context("il femorale destro tira"));
+        assertThat(wrongSide).containsEntry("status", "rejected").containsEntry("reason", "nothing_open_named")
+                .containsEntry("openPains", List.of("HAMSTRINGS LEFT"));
+
+        assertThat(operations.askHowItIsNow(null, null, hamstring.injury().getId().toString(),
+                context("lo stiramento come va")))
+                .as("la carta di stamattina ha già il numero").containsEntry("status", "already_rated_today");
+        assertThat(conversation.getPendingActionType()).isNull();
+    }
+
+    @Test
+    @DisplayName("«migliorato», «peggio», «passato» scritti valgono come i tre bottoni")
+    void theThreeWordsAreTheThreeTaps() {
+        assertThat(CoachOperations.typedCheck("È migliorato")).isEqualTo(CoachOperations.PainCheck.BETTER);
+        assertThat(CoachOperations.typedCheck("va meglio")).isEqualTo(CoachOperations.PainCheck.BETTER);
+        assertThat(CoachOperations.typedCheck("Peggio")).isEqualTo(CoachOperations.PainCheck.WORSE);
+        assertThat(CoachOperations.typedCheck("passato")).isEqualTo(CoachOperations.PainCheck.GONE);
+        assertThat(CoachOperations.typedCheck("è migliorato ma corro piano")).as("una frase è una domanda").isNull();
+        assertThat(CoachOperations.typedCheck("sì")).isNull();
+    }
+
+    /**
      * La carta della chat (16/11, la vetrina): quello che i passi non dicono lo scrive Java quando la proposta nasce - le
      * sedute a ritmo facile e i giorni della palestra che resta e si alleggerisce all'apertura -, e la frase della palestra sta
      * nel primo paragrafo, quello che la carta prende in chat (ProposalCards.placed).

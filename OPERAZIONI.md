@@ -3040,7 +3040,7 @@ sotto `/img`. Fa eccezione `/favicon.ico`, un indirizzo fisso che i browser chie
 nostra pagina puo' tenere quella vecchia in cache fino a un anno.
 
 **V236: ogni quanti giorni chiedere un infortunio** (16/11, DECISIONI 2026-11-16 (4)). Due colonne nuove e vuote su
-`athlete_injuries` (`check_every_days`, smallint con il `CHECK` da 2 a 42, e `check_read_of`, l'impronta del nome e della
+`athlete_injuries` (`check_every_days`, smallint con il `CHECK` da 2 a 30, e `check_read_of`, l'impronta del nome e della
 nota): un `ALTER TABLE` senza riscrittura della tabella, niente da fare su Railway e nessuna variabile nuova. Dopo il deploy,
 al primo giro dei messaggi di ogni atleta con infortuni aperti, una lettura per infortunio sulla corsia del servizio
 (`service:injury-cadence`, al più tre al giorno per atleta): chi ne ha più di tre li vede letti in più giorni, e intanto valgono
@@ -3052,7 +3052,9 @@ nel `CHECK` di `coach_nudges.kind` (`PAIN_CHECK`): niente da fare su Railway e n
 prima apertura della chat o della Home, chi ha un dolore senza un numero nuovo da due giorni o un infortunio aperto da più della
 sua finestra (sette finché la lettura di V236 non c'è) riceve una carta con tre bottoni, al più una al giorno: chi ha infortuni
 vecchi e mai chiusi la vede il giorno stesso (deciso, 16/11). Le righe
-in `coach_nudges` sono due per carta (la cosa con la sua finestra, e il giorno) e se ne vanno con la pulizia dei trenta giorni.
+in `coach_nudges` sono due per carta (la cosa con la sua finestra, e il giorno) e se ne vanno con la pulizia dei trenta giorni:
+per questo la finestra più lunga di un infortunio è trenta giorni (V236), e una più lunga va decisa insieme a
+`CoachNudges.KEEP_FOR_DAYS`. Una carta rimasta senza risposta torna al primo giro del giorno dopo.
 
 **V234: l'allenamento rimasto aperto, detto in chat** (15/11, DECISIONI 2026-11-15 (6)). Un valore in più nel `CHECK` di
 `coach_nudges.kind` (`OPEN_WORKOUT`) e una tabella nuova, `open_live_recordings`, vuota: niente da fare su Railway e nessuna
