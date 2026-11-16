@@ -215,8 +215,8 @@ Deciso da Luca il 10/10, dopo lo scan del lotto 1, alle domande (`docs/DECISIONI
   iniziato ieri e salvato oggi.
 - **Un allenamento rimasto aperto dopo la mezzanotte, in chat** (15/11; DECISIONI 2026-11-15 (6)). Se il giorno dopo c'è
   ancora una seduta di palestra aperta, o una registrazione dal vivo non salvata, il coach lo scrive in chat una volta -
-  «Hai ancora un allenamento aperto: «Push day», iniziato sabato 14. Aprilo per chiuderlo, e sistema i dati se non
-  tornano» - con il bottone «Apri l'allenamento». Per questo la pagina dal vivo, a START e ogni volta che riprende una
+  «Hai ancora un'attività in corso: «Push day», iniziata sabato 14. Tocca il collegamento per chiuderla e, se serve,
+  correggere i dati», la stessa frase per i due casi - con il bottone «Apri l'attività». Per questo la pagina dal vivo, a START e ogni volta che riprende una
   registrazione, dice al server che c'è: la chiave, lo sport, l'inizio e la seduta in programma, e nient'altro (mai la
   posizione, i metri o il tempo). Il server lo dimentica al salvataggio, a «Elimina», o dopo 48 ore. Il bottone della
   registrazione apre la pagina dal vivo: la registrazione c'è sul telefono dove è stata fatta.

@@ -43,7 +43,7 @@
             long we keep it and what you can ask us for at any time. It is written to be read, not to be
             ticked.
         </p>
-        <p class="lp-legal__updated">Last updated: 14 November 2026 · version 1.29</p>
+        <p class="lp-legal__updated">Last updated: 15 November 2026 · version 1.30</p>
 
         <section>
             <h2>1. Who handles your data</h2>
@@ -196,7 +196,12 @@
                 <strong>it is not sent to Myono and not stored</strong>, neither on our servers nor in the
                 browser: in the app the points stay in the phone's memory only until the run page has counted them,
                 and they go with the run. You switch the GPS off from “Your consents”: switched off, the run page does not ask
-                for your position and times the run only. When you tap «Save workout», Myono receives only the sport, the start and end time,
+                for your position and times the run only. From version 1.30, when you tap START - and every time you reopen the page with a
+                recording still open - Myono receives four things: the random code of the workout, the sport, the start
+                time and the planned session you started from (with the phone's time, which is used to correct its clock
+                and is not stored). They serve one purpose: to remind you in the chat, the day after, that you have a
+                workout left open. <strong>Never the position, the distance or the time.</strong> They are deleted when
+                you save or delete the workout, after 48 hours, and with the account. When you tap «Save workout», Myono receives only the sport, the start and end time,
                 the moving time, the distance, whether you typed it in yourself (the kilometres of a treadmill,
                 rollers or an exercise bike, when there was no GPS), and the number of pauses, which become a workout like any
                 other, kept as described below. Three checks travel with them: a random code for the workout, which
@@ -433,7 +438,7 @@
             <p>
                 Besides the cookies, Myono keeps in the browser's local storage only which sections you
                 left open or closed, for the length of the visit where you were on the page and, while you
-                record a live workout, a draft holding only numbers (start, pauses, distance, state and, for intervals, the times and metres of the sets) and a
+                record a live workout, a draft holding numbers (start, pauses, distance, state and, for intervals, the times and metres of the sets), the name you wrote for the sport, the planned session you started from and a
                 code derived from your account that contains neither your name nor your email, so that a
                 reloaded page picks up where it was. No location. The draft is deleted when you save or
                 delete the workout, and the first time you reopen the run once it is older than 48 hours. When
