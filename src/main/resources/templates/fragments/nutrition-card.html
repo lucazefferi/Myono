@@ -717,10 +717,9 @@
             </fieldset>
         </div>
         <p class="muted meal-help" th:text="#{nutrition.log.help}">With amounts, even by eye.</p>
-        <!--/* What logging a meal costs, said where it is spent - with the two ways to spend less. */-->
-        <p class="muted nutrition-cost" th:text="#{nutrition.log.cost}">
-            Each meal logged uses one AI interaction.
-        </p>
+        <!--/* Qui c'era la frase del costo («Ogni pasto registrato usa una interazione AI…», con i due modi di spenderne meno):
+             tolta il 16/11 (Luca, cancellandola con un tratto: «limita quel testo dalla sezione inserire nuovo pasto»). Il
+             prezzo lo dice il «?» della carta (explain.nutrition.cost). DECISIONI 2026-11-16 (2). */-->
         <!--/* L'attesa che si legge (02/11, Luca: «Attesa che si legge»): con una foto «Sto stimando… 37%», a tempo
              (data-read-seconds: una foto si stima di solito in 3-10 secondi), e dopo data-slow-after secondi la frase
              sotto, con la foto o senza. Il 02/11 una stima ha preso 53 secondi con il modello lento, e lo schermo diceva

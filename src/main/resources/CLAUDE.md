@@ -53,7 +53,11 @@ di quella regola e un posto in `ComingUp` e in `ComingUpLine`: la scheda c'è so
 testata dice quello che le carte mostrano, dagli stessi valori. Quello che deve esserci anche senza carte (la festa di una
 seduta fatta, `week-strip :: todayFest`) sta fuori dalla scheda. **Dal 03/11 (mock C) le carte in cima dicono solo il giorno**, senza
 «In programma» e senza la data (`dayCards(plan, lead)`), e sotto la seduta in cima c'e' il giorno dopo, senza scritte sopra («Seduta successiva» tolta il 07/11)
-(`DayPlan.after`): le sedute stanno sempre sopra i risultati e la gara. **Dal 09/11 la disciplina e' grande** (mock B, per i
+(`DayPlan.after`): le sedute stanno sempre sopra i risultati e la gara. **Fra tutte le carte della scheda lo stesso passo, 16
+punti** (Luca, 16/11, con «Domani · Corsa» attaccata a «Mercoledì · Palestra»): i due giorni sono due `.week-plan-day` in
+`.week-today`, e le carte lì dentro non hanno il margine di ogni carta, quindi il passo lo dà il contenitore - una colonna con
+`--passo-sezione`, come il giorno. Un contenitore nuovo fra le carte di un giorno e quelle di un altro fa lo stesso
+(`TheComingUpCardsKeepTheirStepTest`). **Dal 09/11 la disciplina e' grande** (mock B, per i
 video girati in mano): il nome della seduta con la sua sagoma davanti e il tipo nella riga sotto; test e gara dicono «Test
 corsa», «Gara Hyrox» (`test.card.name.*`, `race.card.name.*`), con il loro nome sotto; **e il titolo di ogni carta ha la
 stessa misura**, 28 punti (*«stesse dimensioni del font per il titolo di tutte le card»*). Una carta nuova sotto la testata
