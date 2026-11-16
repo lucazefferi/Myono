@@ -1254,7 +1254,9 @@ gonfio; e la domanda con cui il coach chiude non è sul dolore, ma su cosa l'atl
 - la proposta per le sedute dei prossimi 7 giorni che caricano la zona, calcolata da `PainAdaptation`: dal 12/11 in prosa,
   una frase per cosa cambia («Per il dolore (ginocchio, lato destro) cambio così: Fondo lento di mercoledì a 5 km.») e un
   paragrafo per il resto, con il giorno della settimana e non la data (fino al 12/11 una riga per seduta, e fino al 02/11
-  anche con il suo «Perché: …» e la regola: §3, «Come decide Myono resta dentro»; `docs/DECISIONI.md` 2026-11-12 (4));
+  anche con il suo «Perché: …» e la regola: §3, «Come decide Myono resta dentro»; `docs/DECISIONI.md` 2026-11-12 (4)). Dal
+  16/11 la palestra che carica la zona e resta com'è sta nella stessa frase, e in chat quella frase è disegnata come una carta
+  (le righe le scrive Java dai passi e dalla `PainCard` salvata con la proposta, non il modello; 2026-11-16 (3));
 - la conferma: «Sì» e «No», o con 6/10 «Toglile», «Riducile» e «No»;
 - (06/10) quello che non può misurare, detto invece di taciuto: la gara che carica la zona («una gara non la cambio
   io»), e le sedute e le gare a cui mancano i dati - senza km né minuti, un corso o «altro», una palestra senza

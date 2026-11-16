@@ -35,8 +35,10 @@ class ChatActionButtonsTest {
     void pendingActionHasUnambiguousYesAndNoButtons() throws IOException {
         String thread = Files.readString(THREAD, StandardCharsets.UTF_8);
 
+        // Dal 16/11 i bottoni sono un frammento solo, «choices»: sotto la carta nel fumetto, o sotto il filo.
         assertThat(thread)
-                .contains("th:if=\"${hasPendingAction}\"")
+                .contains("th:fragment=\"choices\"")
+                .contains("th:if=\"${hasPendingAction == true and (pendingCard == null or !pendingCard.inBubble())}\"")
                 .contains("class=\"chat-action-choices\"")
                 .contains("th:hx-post=\"@{/chat/messages}\"")
                 .contains("name=\"conversationId\"")
@@ -95,7 +97,7 @@ class ChatActionButtonsTest {
         model.put("when", new AvailableInTheAppTest.Clock(java.time.ZoneId.of("Europe/Rome")));
 
         String drawn = TemplatePages.view("fragments/chat-messages :: thread", model);
-        assertThat(drawn).contains("class=\"adapt-card chat-week\"").contains("adapt-week-plan")
+        assertThat(drawn).contains("class=\"card adapt-card chat-week\"").contains("adapt-week-plan")
                 .contains("Da martedì a lunedì.").contains(">Applica<").contains(">Lascia com&#39;è<")
                 .doesNotContain(">Sì<");
 
@@ -107,6 +109,48 @@ class ChatActionButtonsTest {
         model.put("pendingIsWeek", false);
         String said = TemplatePages.view("fragments/chat-messages :: thread", model);
         assertThat(said).doesNotContain("chat-week").contains(">Sì<").contains(">No<");
+    }
+
+    /**
+     * La carta della proposta (16/11, la vetrina): nel fumetto del coach che la porta, al posto del primo paragrafo; sotto il
+     * resto della prosa di Java, «Confermi?», i bottoni - una volta sola, dentro al fumetto - e il collegamento alla sezione.
+     */
+    @Test
+    @DisplayName("una proposta con la carta: le righe nel fumetto, la domanda, i bottoni una volta sola e il collegamento")
+    void aProposalIsACardInItsBubble() {
+        app.myono.dto.ChatMessageView said = new app.myono.dto.ChatMessageView(true,
+                "<p>Per il dolore (femorale, lato sinistro) cambio così: Ripetute di oggi a 7,5 km.</p>",
+                java.time.Instant.now(), java.util.List.of(), null, null, null, null);
+        app.myono.dto.ProposalCard card = new app.myono.dto.ProposalCard("Per il dolore cambio così:", java.util.List.of(
+                new app.myono.dto.ProposalCard.Row("sport-running", "Ripetute", "lunedì · ritmo facile", "9,5 km", "7,5 km",
+                        null),
+                new app.myono.dto.ProposalCard.Row("sport-strength", "Palestra", "martedì e sabato", null, null,
+                        "più leggera")),
+                null, app.myono.model.AppSection.SCHEDULED, "Apri il calendario", "",
+                "<p>Il nuoto di giovedì resta com'è.</p>", true);
+        java.util.Map<String, Object> model = new java.util.HashMap<>();
+        model.put("messages", java.util.List.of(said));
+        model.put("chatDays", app.myono.dto.ChatDay.group(java.util.List.of(said)));
+        model.put("hasPendingAction", true);
+        model.put("pendingAsksARating", false);
+        model.put("pendingOffersTwoWays", false);
+        model.put("pendingOffersAWorkoutChoice", false);
+        model.put("conversationId", java.util.UUID.randomUUID());
+        model.put("pendingIsWeek", true);
+        model.put("pendingCard", card);
+        model.put("pendingCardMessage", said);
+        model.put("when", new AvailableInTheAppTest.Clock(java.time.ZoneId.of("Europe/Rome")));
+
+        String drawn = TemplatePages.view("fragments/chat-messages :: thread", model);
+
+        assertThat(drawn).contains("bubble-proposal").contains("Per il dolore cambio così:")
+                .contains(">9,5 km<").contains(">7,5 km<").contains(">lunedì · ritmo facile<").contains(">più leggera<")
+                .contains("Il nuoto di giovedì resta com'è.").contains(">Confermi?<").contains("href=\"/planned\"")
+                .contains(">Apri il calendario<")
+                .as("il paragrafo che la carta disegna non si ripete").doesNotContain("(femorale, lato sinistro)");
+        assertThat(drawn.split("class=\"chat-action-choices", -1)).as("i bottoni una volta sola").hasSize(2);
+        assertThat(drawn.indexOf("proposal-ask")).isLessThan(drawn.indexOf("chat-action-choices"));
+        assertThat(drawn.indexOf("chat-action-choices")).isLessThan(drawn.indexOf("proposal-link"));
     }
 
     /**

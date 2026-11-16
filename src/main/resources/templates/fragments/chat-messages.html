@@ -59,7 +59,8 @@
              colore di dettaglio (06/11, Davide: «I nuovi messaggi in chat fagli sfondo con bordino color dettaglio»). */-->
         <div th:each="message, messageState : ${day.messages()}"
              th:class="${message.fromCoach()} ? 'bubble bubble-coach' : 'bubble bubble-athlete'"
-             th:classappend="${newSince != null and message.fromCoach() and message.createdAt().isAfter(newSince)} ? 'is-new'"
+             th:classappend="${(newSince != null and message.fromCoach() and message.createdAt().isAfter(newSince) ? 'is-new' : '')
+                               + (pendingCardMessage != null and message == pendingCardMessage ? ' bubble-proposal' : '')}"
              th:attr="id=${dayState.last and messageState.last} ? 'chat-ultimo' : null">
 
             <!--/* Dove porta la pastiglia del messaggio della giornata, in cima alla chat (10/11). Un elemento suo, perché l'ultimo
@@ -116,7 +117,21 @@
                    th:text="#{chat.context.history(${context.historyMessages()})}">With the 20 messages before this one.</p>
             </details>
 
-            <div class="bubble-text" th:if="${message.fromCoach()}" th:utext="${message.content()}">
+            <!--/* La proposta aperta in questo messaggio (16/11, come la vetrina): la carta al posto del primo paragrafo del
+                 riepilogo, il resto della prosa di Java sotto, poi la domanda, i bottoni e il collegamento alla sezione.
+                 lead e tail sono pezzi di message.content(), tagliati ai bordi dei blocchi (ProposalCards.placed). */-->
+            <th:block th:if="${pendingCardMessage != null and message == pendingCardMessage}">
+                <div class="bubble-text" th:unless="${#strings.isEmpty(pendingCard.lead())}"
+                     th:utext="${pendingCard.lead()}">Il quadro dei dolori di oggi.</div>
+                <th:block th:replace="~{fragments/proposal-card :: card(${pendingCard})}"></th:block>
+                <div class="bubble-text proposal-tail" th:unless="${#strings.isEmpty(pendingCard.tail())}"
+                     th:utext="${pendingCard.tail()}">La gara di domenica resta com'è.</div>
+                <p class="proposal-ask" th:text="${pendingOffersTwoWays} ? #{chat.proposal.askWays} : #{chat.proposal.ask}">Confermi?</p>
+                <th:block th:replace="~{fragments/chat-messages :: choices}"></th:block>
+                <p th:replace="~{fragments/proposal-card :: link(${pendingCard})}"></p>
+            </th:block>
+            <div class="bubble-text" th:if="${message.fromCoach() and (pendingCardMessage == null or message != pendingCardMessage)}"
+                 th:utext="${message.content()}">
                 Sanitised coach reply.
             </div>
             <div class="bubble-text" th:unless="${message.fromCoach()}" th:text="${message.content()}">
@@ -238,10 +253,34 @@
     */-->
     <!--/* F6 (DA-FARE §49, 31/10, Luca: «Sì, come nel mock»): una proposta che sposta sedute si disegna con le due file e
          le frecce di «Riorganizza», e si risponde con i due verbi di tutta l'app, «Applica» e «Lascia com'è». */-->
-    <section class="adapt-card chat-week" data-adapt th:if="${hasPendingAction == true and pendingWeek != null}">
+    <section class="card adapt-card chat-week" data-adapt th:if="${hasPendingAction == true and pendingWeek != null}">
         <th:block th:replace="~{fragments/adapted-week :: rows(${pendingWeek}, 'replan.same')}"></th:block>
     </section>
-    <form class="chat-action-choices" th:if="${hasPendingAction}"
+    <!--/* Una carta che non ha trovato il suo paragrafo nel messaggio (scritto in un altro modo): il fumetto resta com'è, e la
+         carta viene sotto, con la domanda e il collegamento. */-->
+    <th:block th:if="${hasPendingAction == true and pendingCard != null and !pendingCard.inBubble()}">
+        <div class="bubble bubble-coach proposal-alone">
+            <th:block th:replace="~{fragments/proposal-card :: card(${pendingCard})}"></th:block>
+            <p th:replace="~{fragments/proposal-card :: link(${pendingCard})}"></p>
+        </div>
+    </th:block>
+    <!--/* I bottoni sotto la proposta: dentro alla carta quando la carta sta nel fumetto, qui altrimenti. */-->
+    <th:block th:if="${hasPendingAction == true and (pendingCard == null or !pendingCard.inBubble())}">
+        <th:block th:replace="~{fragments/chat-messages :: choices}"></th:block>
+    </th:block>
+
+    <!--/* id: the anchor of the way back without the script, under the bar with its margin. */-->
+    <p class="alert alert-error" id="chat-errore" th:if="${errorKey}" th:text="#{${errorKey}}">
+        The coach is unavailable right now.
+    </p>
+</div>
+
+<!--/*
+  Le risposte chiuse a una proposta: un frammento solo, sotto la carta nel fumetto o sotto il filo (16/11). Senza parametri, e
+  dopo il filo: i valori li legge dal modello della pagina.
+*/-->
+<th:block th:fragment="choices">
+    <form class="chat-action-choices"
           th:classappend="${pendingAsksARating or pendingOffersTwoWays or pendingOffersAWorkoutChoice} ? 'pain-choices'"
           th:hx-post="@{/chat/messages}"
           hx-target="#thread" hx-swap="outerHTML" hx-indicator="#typing"
@@ -275,12 +314,7 @@
                     th:text="${pendingIsWeek == true} ? #{week.keep} : #{chat.action.confirmNo}">No</button>
         </fieldset>
     </form>
-
-    <!--/* id: the anchor of the way back without the script, under the bar with its margin. */-->
-    <p class="alert alert-error" id="chat-errore" th:if="${errorKey}" th:text="#{${errorKey}}">
-        The coach is unavailable right now.
-    </p>
-</div>
+</th:block>
 
 <!--/*
   What the POST returns: the thread, plus the conversation id as an out-of-band

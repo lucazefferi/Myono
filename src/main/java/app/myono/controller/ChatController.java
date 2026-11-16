@@ -675,8 +675,17 @@ public class ChatController {
         // a lei, non alla proposta (13/10). La proposta resta aperta, e un sì scritto la fa ripetere.
         boolean answerable = live.isPresent() && actionTurns.answerable(userId, conversationId, live.get());
         model.addAttribute("hasPendingAction", answerable);
-        // Una proposta che sposta sedute si disegna con le frecce di «Riorganizza», sotto la domanda (F6, 31/10).
-        model.addAttribute("pendingWeek", answerable ? actionTurns.weekOf(userId, live.get()).orElse(null) : null);
+        // La carta della proposta (16/11, come la vetrina): nel fumetto del coach che la porta, l'ultimo, al posto del primo
+        // paragrafo del riepilogo; con le frecce di «Riorganizza» quando sposta sedute. Senza carta (una proposta che non tocca
+        // sedute né date) resta la frase, e sotto le frecce come prima (F6, 31/10).
+        app.myono.dto.ChatMessageView lastWord = shown.stream().filter(app.myono.dto.ChatMessageView::fromCoach)
+                .reduce((first, second) -> second).orElse(null);
+        app.myono.dto.ProposalCard card = answerable && lastWord != null
+                ? actionTurns.cardOf(userId, live.get(), lastWord.content()).orElse(null) : null;
+        model.addAttribute("pendingCard", card);
+        model.addAttribute("pendingCardMessage", card != null && card.inBubble() ? lastWord : null);
+        model.addAttribute("pendingWeek", answerable && card == null
+                ? actionTurns.weekOf(userId, live.get()).orElse(null) : null);
         // E i due verbi di tutta l'app, «Applica» / «Lascia com'è», su ogni proposta di settimana, anche quella che
         // alleggerisce senza spostare (i DOMS, un dolore): F5, 31/10.
         model.addAttribute("pendingIsWeek", answerable && live.get().movesSessions());

@@ -4502,6 +4502,65 @@ strong.coach-head { font-weight: 500; }
 .chat-action-choices.pain-choices {
   width: min(100%, 340px);
 }
+
+/* La carta di una proposta in chat (16/11, Luca, con la vetrina: «graficamente pulito [...] le sedute che sposta e che
+   modifica»): nel fumetto del coach che la porta, largo tutta la colonna. Il riquadro e' una tessera dentro a una carta, quindi
+   un filo e non una faccia (src/main/resources/CLAUDE.md); le righe sono righe di elenco della casa - il nome su una riga con i
+   puntini, il giorno in condensato maiuscolo sotto, a destra il valore che non cede. */
+.bubble-coach.bubble-proposal { max-width: 100%; align-self: stretch; }
+/* Otto punti ai lati e quattro fra sagoma, nome e valore: a 360 la riga piccola «mercoledì → domenica» o «lunedì · ritmo
+   facile» chiede 154-163 punti, e con sedici ne aveva 99-144 (misurato il 16/11 nel banco). */
+.proposal-card {
+  margin: 8px 0 0;
+  padding: 16px 8px;
+  border: 1px solid var(--line-soft);
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--bg) 45%, transparent);
+}
+.proposal-title { margin: 0 8px 8px; font-size: 16.5px; color: var(--ink); }
+.proposal-rows { list-style: none; margin: 0; padding: 0; }
+.proposal-row {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 56px;
+  padding: 8px 0;
+  border-top: 1px solid var(--line-soft);
+}
+.proposal-row:first-child { border-top: 0; }
+.proposal-sign { flex: 0 0 32px; display: flex; align-items: center; justify-content: center; color: var(--accent-text); }
+.proposal-sign .ico { display: block; width: 24px; height: 24px; }
+.proposal-what { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; }
+.proposal-session,
+.proposal-when { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.proposal-session { font-size: 16px; line-height: 1.3; color: var(--ink); }
+.proposal-when {
+  font-family: var(--cond);
+  font-size: 11.5px;
+  letter-spacing: 1.2px;
+  line-height: 1.4;
+  text-transform: uppercase;
+  color: var(--mut2);
+}
+/* Il valore di prima sopra a quello nuovo, non accanto: la colonna resta larga quanto «7,5 km», e il resto va al giorno. */
+.proposal-value { flex: 0 0 auto; display: flex; flex-direction: column; align-items: flex-end; text-align: right; }
+.proposal-change { display: flex; flex-direction: column; align-items: flex-end; white-space: nowrap; line-height: 1.2; }
+.proposal-before { font-size: 13px; color: var(--mut); text-decoration-thickness: 1.5px; }
+.proposal-after { font-size: 17px; color: var(--accent-text); }
+.proposal-word { font-size: 15px; white-space: nowrap; color: var(--accent-text); }
+.proposal-change + .proposal-word { font-size: 12px; color: var(--mut); }
+.bubble-proposal .proposal-tail { margin-top: 16px; font-size: 15px; }
+.proposal-ask { margin: 16px 0 0; color: var(--ink); }
+.bubble-proposal .chat-action-choices { margin: 8px 0 0; }
+.proposal-link { margin: 16px 0 0; }
+/* La settimana con le linee nel fumetto: otto punti ai lati come nel foglio «Riorganizza» (sopra), o a 360 i «10 km» di una
+   colonna toccavano i «45′» di quella accanto. */
+.card.adapt-card.chat-week { padding-left: 8px; padding-right: 8px; }
+.bubble-proposal .card.adapt-card.chat-week,
+.proposal-alone .card.adapt-card.chat-week { margin-top: 8px; }
+.chat-week.card.adapt-card .adapt-row-name,
+.chat-week.card.adapt-card .adapt-summary,
+.chat-week.card.adapt-card .adapt-whys { margin-left: 8px; margin-right: 8px; }
 .chat-action-choices fieldset.pain-rating,
 fieldset.pain-rating {
   display: block;
