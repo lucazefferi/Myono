@@ -45,7 +45,7 @@ test('generated iOS project contains root-level read consent and entitlements fo
     // Scan S-095: the pages offer "take a photo" in ten places and dictation on the bar. Without
     // these iOS closes the app at the camera and refuses the microphone on every tap.
     for (const key of ['NSCameraUsageDescription', 'NSMicrophoneUsageDescription',
-      'NSSpeechRecognitionUsageDescription']) {
+      'NSSpeechRecognitionUsageDescription', 'NSPhotoLibraryAddUsageDescription']) {
       assert.equal(typeof info[key], 'string', key);
       assert.ok(info[key].length > 20, `${key} says what it is for`);
     }
@@ -552,6 +552,21 @@ test('the Health permission sentence says the app reads every time it is opened'
   assert.match(sentence[1], /every time you open the app/);
   assert.match(sentence[1], /workout summaries/);
   assert.doesNotMatch(sentence[1], /only after|fifteen minutes/);
+});
+
+/**
+ * «Salva immagine» della cartolina scrive nelle Foto dall'app (16/11, Luca dall'iPhone: «Non va più né salva immagine né
+ * condividi nella card storie»; dal browser sì). Il foglio di condivisione che `navigator.share` apre in WKWebView è dell'app,
+ * e la sua «Salva immagine» scrive nella libreria con i permessi dell'app: senza la frase, iOS chiude l'app al tocco. Safari
+ * la frase ce l'ha, per questo dal browser funzionava. Solo l'aggiunta: l'app non legge mai le foto della libreria (il
+ * selettore dei file non chiede permessi). Dal sorgente, perché gira anche dove il progetto iOS non c'è.
+ */
+test('the share sheet can save the story card to Photos: the app declares why it adds to the library', () => {
+  const prepare = readFileSync('scripts/prepare.mjs', 'utf8');
+  const sentence = prepare.match(/info\.NSPhotoLibraryAddUsageDescription = '([^']+)'/);
+  assert.ok(sentence, 'prepare.mjs scrive la frase per aggiungere alle Foto');
+  assert.match(sentence[1], /share card|story card/i);
+  assert.doesNotMatch(prepare, /info\.NSPhotoLibraryUsageDescription = /, 'solo aggiungere: la libreria non si legge');
 });
 
 /**

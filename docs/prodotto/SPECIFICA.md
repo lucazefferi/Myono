@@ -2250,6 +2250,9 @@ informativo senza vendor lock-in.
   > aloni resta nel codice). Una scritta presa resta grande com'è e sotto al dito, e lasciata non si sposta. **«Salva
   > l'immagine»** su iPhone, iPad e nell'app apre il foglio di condivisione del telefono, da cui «Salva immagine» la mette
   > nelle Foto; sul computer la scarica. `docs/DECISIONI.md`, 2026-11-01 (4).
+  > **[v4.568]** (2026-11-16) **Nell'app su iPhone «Salva immagine» del foglio funziona solo dalla prossima build**: la build
+  > installata (55) non dichiara a iOS perché aggiunge alle Foto, e iOS chiude l'app al tocco; dal browser funziona. La build
+  > nuova porta la frase. `docs/DECISIONI.md`, 2026-11-16 (1).
 > **[v4.235]** (2026-10-19) **Quello che si apre si fa vedere fino in fondo**, e si muove solo se il fondo esce da sotto: allora
 > il fondo va dodici punti sopra la barra, o la cima sotto la testata se è più alto dello spazio, mai verso l'alto. Vale per
 > le pieghe e per quello che compare dopo un tocco (un elemento che perde `hidden` e comincia sullo schermo), e dentro un
