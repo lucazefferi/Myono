@@ -199,8 +199,10 @@ suo.
 **In chat una proposta che tocca sedute o date è una carta, come la vetrina** (16/11, Luca: *«deve mostrare sempre così
 graficamente pulito [...] le sedute che sposta e che modifica [...] E sempre con un rimando link alla sezione apposita»*):
 `fragments/proposal-card`, nel fumetto del coach al posto del primo paragrafo del riepilogo - il titolo breve, una riga per
-seduta (sagoma, nome, giorno in maiuscoletto con la nota, a destra il valore di prima barrato **sopra** a quello nuovo, o la
-parola), la settimana con le linee quando si sposta qualcosa, la prosa che resta, «Confermi?», i bottoni e il collegamento.
+seduta (sagoma, nome, giorno in maiuscoletto con la nota, a destra il valore di prima barrato **in fila** con quello nuovo,
+o la parola), la settimana con le linee quando si sposta qualcosa, la prosa che resta, «Confermi?», i bottoni («Applica» e
+«Lascia com'è» sotto una settimana, anche di un dolore: F5) e il collegamento. La riga con i due valori dice il giorno corto
+(«lun · ritmo facile»).
 Le righe le scrive `ProposalCards` dai passi salvati, mai il modello; un tipo di proposta nuovo che tocca sedute ha la sua
 carta lì. Uno spostamento sta nella riga piccola con la freccia («giovedì → venerdì»): la riga ci deve stare a 360, e si
 misura (`DECISIONI.md` 2026-11-16 (3)). La carta delle due file in chat è `card adapt-card`: senza `card` le linee non hanno

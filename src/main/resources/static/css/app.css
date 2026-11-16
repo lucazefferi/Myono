@@ -4542,10 +4542,11 @@ strong.coach-head { font-weight: 500; }
   text-transform: uppercase;
   color: var(--mut2);
 }
-/* Il valore di prima sopra a quello nuovo, non accanto: la colonna resta larga quanto «7,5 km», e il resto va al giorno. */
+/* Il valore di prima barrato e quello nuovo in fila, come nella vetrina (16/11, Luca: «Valori in fila»), allineati a destra:
+   il giorno di quella riga è corto («lun · ritmo facile», ProposalCards), o a 360 non ci stava. */
 .proposal-value { flex: 0 0 auto; display: flex; flex-direction: column; align-items: flex-end; text-align: right; }
-.proposal-change { display: flex; flex-direction: column; align-items: flex-end; white-space: nowrap; line-height: 1.2; }
-.proposal-before { font-size: 13px; color: var(--mut); text-decoration-thickness: 1.5px; }
+.proposal-change { display: flex; align-items: baseline; gap: 4px; white-space: nowrap; }
+.proposal-before { font-size: 14px; color: var(--mut); text-decoration-thickness: 1.5px; }
 .proposal-after { font-size: 17px; color: var(--accent-text); }
 .proposal-word { font-size: 15px; white-space: nowrap; color: var(--accent-text); }
 .proposal-change + .proposal-word { font-size: 12px; color: var(--mut); }
@@ -4561,6 +4562,15 @@ strong.coach-head { font-weight: 500; }
 .chat-week.card.adapt-card .adapt-row-name,
 .chat-week.card.adapt-card .adapt-summary,
 .chat-week.card.adapt-card .adapt-whys { margin-left: 8px; margin-right: 8px; }
+/* Le colonne della settimana nel fumetto (16/11, Luca: «Correggi le colonne della settimana»): a 360 erano larghe 33 punti, e
+   «9,5 km» ne chiede 35, la sagoma con la freccia che scende 38 - le cifre toccavano il bordo e la freccia la colonna accanto.
+   La carta prende otto punti per lato dal fumetto, e sagoma, freccia e cifra sono un po' più piccole; misurato nel banco a 360
+   e a 390. Stanno prima delle regole di .adapt-card nel foglio, e vincono perché pesano di più (quattro classi). */
+.bubble-proposal .card.adapt-card.chat-week { margin-left: -8px; margin-right: -8px; }
+.chat-week.card.adapt-card .adapt-ico .ico { width: 20px; height: 20px; }
+.chat-week.card.adapt-card .adapt-down,
+.chat-week.card.adapt-card .adapt-up { width: 8px; }
+.chat-week.card.adapt-card .adapt-t { font-size: 11px; }
 .chat-action-choices fieldset.pain-rating,
 fieldset.pain-rating {
   display: block;
