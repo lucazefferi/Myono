@@ -52,8 +52,8 @@ public record ManualActivityForm(
     private static final int A_DATE = 10;
 
     /**
-     * Un allenamento fatto oggi: il coach che propone quello scritto in chat ({@code CoachGestures}), e le prove. Il
-     * giorno assente e' oggi, come per una pagina aperta prima del 14/11 che non manda «Quando».
+     * Un allenamento fatto oggi, senza «Quando»: le prove, e una pagina aperta prima del 14/11 che non manda il giorno.
+     * Il coach in chat dal 15/11 usa il costruttore intero, con il giorno ({@code CoachGestures.proposeManualWorkout}).
      */
     public ManualActivityForm(String sport, String distanceKm, String distanceM, String durationH,
             String durationMin, String durationSec, List<String> areas, String description) {

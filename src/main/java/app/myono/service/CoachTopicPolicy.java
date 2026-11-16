@@ -146,6 +146,38 @@ public class CoachTopicPolicy {
             + "doctor or pharmacist. I can help you adapt your training around the pain.";
 
     /**
+     * La risposta con le frasi che il server deve far dire, quando il modello non le ha scritte parola per parola (15/11,
+     * Luca: il coach <i>«deve dire specificatamente "posso caricare allenamenti solo fino a 7 giorni fa"»</i>). Una frase
+     * c'è o non c'è, niente riconoscitori: se manca entra prima della domanda finale, quando la risposta ne chiude con una -
+     * il posto della chiusura del dispositivo medico, e la domanda resta l'ultima cosa - se no in fondo, in un paragrafo
+     * suo. Le frasi le mettono gli strumenti nella lista del turno ({@code CoachTools.SAY_KEY}).
+     *
+     * @param answer    la risposta del modello, in markdown
+     * @param sentences le frasi del turno, nell'ordine, anche ripetute
+     */
+    public static String withTheSentences(String answer, java.util.List<String> sentences) {
+        String text = answer == null ? "" : answer.strip();
+        for (String sentence : new java.util.LinkedHashSet<>(sentences)) {
+            if (sentence == null || sentence.isBlank() || text.contains(sentence)) {
+                continue;
+            }
+            if (text.isEmpty()) {
+                text = sentence;
+            } else if (!text.endsWith("?")) {
+                text = text + "\n\n" + sentence;
+            } else {
+                int start = app.myono.dto.BoxAdvice.lastSentenceStart(text);
+                String before = text.substring(0, start).stripTrailing();
+                String question = text.substring(start).strip();
+                String gap = text.substring(before.length(), text.length() - question.length());
+                text = before.isEmpty() ? sentence + " " + question
+                        : before + (gap.isEmpty() ? " " : gap) + sentence + " " + question;
+            }
+        }
+        return text;
+    }
+
+    /**
      * La chiusura di ogni risposta che legge un dolore, dice che cosa potrebbe essere o come gestirlo: una volta sola, in
      * fondo, così com'è. Luca, 15/11: <i>«Basta semplicemente aggiungere nel messaggio "ricorda che non sono un
      * dispositivo medico, posso consigliarti e darti pareri, per una diagnosi rivolgiti a un professionista"»</i>.

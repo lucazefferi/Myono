@@ -3153,20 +3153,25 @@ informativo senza vendor lock-in.
 > sta in **«Attività recenti»**, sotto l'ultima sessione: la sezione c'è sempre, anche senza niente dentro, e salvando si torna lì,
 > dove c'è il riquadro con passo, velocità e calorie. **La X di «Nuova seduta» riporta da dove si è venuti** (la home o l'agenda),
 > non più su `/programmazione` (`docs/DECISIONI.md`, 2026-10-06 (28)).
-> **[v4.567] (2026-11-15)** **Il coach in chat registra un allenamento fino a sette giorni fa**: «ieri ho fatto 10 km in 50
-> minuti» diventa la proposta «Segnare l'allenamento di ieri: …», con il giorno a parole, e al «sì» l'allenamento va su quel
-> giorno come dal foglio (a mezzogiorno, con la seduta in programma di quel giorno chiusa). Più indietro il coach risponde
-> «Posso caricare allenamenti solo fino a 7 giorni fa.», e per un giorno che deve ancora venire che può caricare solo un
-> allenamento già fatto. Il foglio resta da oggi a tre giorni fa. **La conferma dice la settimana giusta**, in chat e sul
-> foglio: per un giorno della settimana in corso «Adesso conta nella tua settimana», per uno della settimana prima «È
-> registrato nella settimana scorsa» (in chat) e «Attività registrata nella settimana scorsa.» (sul foglio). Prima il coach
-> scriveva solo oggi, e il foglio diceva «Adesso conta nella tua settimana» anche per la domenica scritta il lunedì
-> (`docs/DECISIONI.md`, 2026-11-15 (10)).
+> **[v4.567] (2026-11-15)** **Un allenamento si registra fino a sette giorni fa, dal coach in chat e dal foglio**: «ieri ho
+> fatto 10 km in 50 minuti» diventa la proposta «Segnare l'allenamento di ieri: …», con il giorno a parole, e al «sì»
+> l'allenamento va su quel giorno come dal foglio (a mezzogiorno, con la seduta in programma di quel giorno chiusa, anche
+> quando per il calendario è già definitiva). Se quel giorno c'è già un allenamento dello stesso sport, la proposta lo dice
+> («Quel giorno c'è già «Corsa 10,0 km, 50:00»: se è lo stesso allenamento, rispondi no.»), senza rifiutare. Più indietro
+> il coach risponde «Posso caricare allenamenti solo fino a 7 giorni fa.» - la frase c'è sempre, anche quando il coach
+> risponde a parole sue - e per un giorno che deve ancora venire che può caricare solo un allenamento già fatto. **Il foglio
+> «Registra un allenamento» arriva anche lui a sette giorni**: il calendario di «Altro giorno» va da sette giorni fa a ieri,
+> sotto «Fino a sette giorni indietro.». **La conferma dice la settimana giusta**, in chat e sul foglio: per un giorno della
+> settimana in corso «Adesso conta nella tua settimana», per uno della settimana prima «È registrato nella settimana
+> scorsa» (in chat) e «Attività registrata nella settimana scorsa.» (sul foglio); la seduta chiusa sette giorni fa si
+> chiama «Sabato scorso», non «Sabato». Prima il coach scriveva solo oggi, il foglio arrivava a tre giorni, e diceva
+> «Adesso conta nella tua settimana» anche per la domenica scritta il lunedì (`docs/DECISIONI.md`, 2026-11-15 (10)).
 > **[v4.556] (2026-11-14)** **«Registra un allenamento» chiede quando**: sotto «Disciplina», «Oggi» (la scelta di partenza),
-> «Ieri» o «Altro giorno», che apre il calendario del telefono da tre giorni fa a ieri; sotto, «Fino a tre giorni indietro.».
-> Senza ora: oggi l'allenamento comincia adesso, come prima, un giorno passato a mezzogiorno dove sta l'atleta, e conta in quel
-> giorno - la settimana, la condizione, l'energia, il coach. Il server accetta solo da oggi a tre giorni fa, i tre giorni in cui
-> una seduta passata si cambia ancora. Se l'allenamento chiude la seduta in programma di quel giorno, lo dice la conferma dopo il
+> «Ieri» o «Altro giorno», che apre il calendario del telefono ~~da tre giorni fa a ieri; sotto, «Fino a tre giorni
+> indietro.»~~ (**[v4.567]** da sette giorni fa a ieri; sotto, «Fino a sette giorni indietro.»). Senza ora: oggi
+> l'allenamento comincia adesso, come prima, un giorno passato a mezzogiorno dove sta l'atleta, e conta in quel giorno - la
+> settimana, la condizione, l'energia, il coach. Il server accetta solo da oggi a ~~tre giorni fa, i tre giorni in cui una
+> seduta passata si cambia ancora~~ (**[v4.567]** sette giorni fa, come il coach in chat). Se l'allenamento chiude la seduta in programma di quel giorno, lo dice la conferma dopo il
 > salvataggio, con il suo nome: «Ieri c'era «Lento 6 km» in programma: è segnata fatta.». Prima l'allenamento nasceva sempre
 > adesso, e quello di ieri sera scritto stamattina contava oggi (`docs/DECISIONI.md`, 2026-11-14 (4)).
 > **[v4.94] (2026-10-04)** **La gara e la corsa dell'orologio dello stesso giorno sono una riga**: la corsa che parte più vicino

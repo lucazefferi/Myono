@@ -202,7 +202,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-11-13 (23) — Un test spostato sul giorno di una seduta della sua disciplina ne prende il posto; e sotto ogni «sì» della chat la settimana e «Riorganizza»
 - 2026-11-14 (11) — Il test spostato al posto di una seduta è un passo solo: i passi che fa già lui escono dalla proposta, e il «Sì» la applica
 - 2026-11-15 (7) — Il dolore e gli infortuni: il coach dice che cosa potrebbe essere, come possibilità, sempre cosa fare, e chiude con «non sono un dispositivo medico»
-- 2026-11-15 (10) — Il coach in chat registra un allenamento fino a sette giorni fa, e oltre lo dice con la sua frase; la conferma dice in che settimana è andato
+- 2026-11-15 (10) — Un allenamento si registra fino a sette giorni fa, dal coach in chat e dal foglio; oltre il coach lo dice con la sua frase, e la conferma dice in che settimana è andato
 
 ### Allenamenti, schede, programmi, calendario e percorso dell'atleta
 
@@ -48997,11 +48997,11 @@ come quella di una foto senza ora; i giorni più vecchi di tre, per cui resta la
 pastiglia scelta, che nel mock c'era: le pastiglie di scelta non sono pieni, e non prendono il vetro (2026-11-14 (1)). Il coach
 che propone in chat un allenamento scritto a mano lo scrive ancora solo per oggi (`CoachGestures.proposeManualWorkout`).
 
-> **[15/11]** Il coach in chat ora scrive un allenamento fino a sette giorni fa, e la conferma dice in che settimana è andato:
-> 2026-11-15 (10). E la frase sopra sui tre giorni - «un allenamento scritto su un giorno la cui seduta è già definitiva
-> direbbe «fatto» a una seduta che resta mancata» - non è vera: la seduta ancora da fare di quel giorno la chiude comunque
-> l'evento dell'import (`PlannedSessionService.onWorkoutRecorded` non guarda `PlannedSession.isFinal`), come per un orologio.
-> Il foglio resta a tre giorni per la regola di Luca sulle sedute passate, non perché oltre non si chiudano.
+> **[15/11]** Il coach in chat e il foglio scrivono un allenamento fino a sette giorni fa (decisione di Luca, una costante
+> sola per le due strade), e la conferma dice in che settimana è andato: 2026-11-15 (10). E la frase sopra sui tre giorni -
+> «un allenamento scritto su un giorno la cui seduta è già definitiva direbbe «fatto» a una seduta che resta mancata» - non
+> è vera: la seduta ancora da fare di quel giorno la chiude comunque l'evento dell'import
+> (`PlannedSessionService.onWorkoutRecorded` non guarda `PlannedSession.isFinal`), come per un orologio.
 
 Prove: `ManualActivityTest` (ieri a mezzogiorno, oggi adesso, i limiti, la seduta nominata), `AManualActivityComesBackWhereItWasWrittenTest`
 (il giorno torna com'era scelto, la conferma sulla home e sullo storico, il flash che si serializza) e
@@ -49674,67 +49674,96 @@ chiama mai un carico leggero per quella zona. «Leggermente» veniva dal carico 
 (`SessionLoads`), che il ramo della 2026-11-15 (5) corregge; questa regola tiene il coach onesto anche quando i numeri del
 corpo intero dicono poco. `SecureCoachPromptTest.theAreaHasItsNameAndItsLoad`, vista rossa prima delle due righe.
 
-## 2026-11-15 (10) — Il coach in chat registra un allenamento fino a sette giorni fa, e oltre lo dice con la sua frase; la conferma dice in che settimana è andato
+## 2026-11-15 (10) — Un allenamento si registra fino a sette giorni fa, dal coach in chat e dal foglio; oltre il coach lo dice con la sua frase, e la conferma dice in che settimana è andato
 
 Luca, il 15/11: *«Il coach deve poter registrare allenamenti fino a 7 giorni passati, e se non può, cioè se ti chiede di
 mettere 8 giorni prima, deve dire specificatamente "posso caricare allenamenti solo fino a 7 giorni fa". Se la frase è
 sbagliata, che dice "adesso conta nella tua settimana", facciamo in modo che la frase sia giusta. Quindi dice "è registrato
-nella settimana scorsa"»*.
+nella settimana scorsa"»*. E dopo, lo stesso giorno: **anche il foglio «Registra un allenamento» arriva a 7 giorni**, come
+il coach, e **le sedute dal quarto al settimo giorno che si chiudono quando arriva l'allenamento vanno bene**.
 
 **Cosa non andava.** Lo strumento del coach che registra un allenamento scritto senza foto (`proposeManualWorkout`) aveva
 solo oggi: il modulo nasceva senza «Quando», e «ieri ho fatto 10 km» finiva su oggi - nella settimana, nella condizione,
 nell'energia, con la seduta di ieri che restava da fare e quella di oggi chiusa per una corsa che oggi non c'era stata. La
-2026-11-14 (4) l'aveva lasciato fra i «di proposito no». E la conferma: il foglio diceva «Attività registrata. Adesso conta
-nella tua settimana.» per qualunque giorno, e dal 14/11 il foglio scrive fino a tre giorni fa, quindi il lunedì una domenica
-- che conta nella settimana prima - si sentiva dire il falso; in chat il «sì» rispondeva solo «Fatto: l'allenamento è nel
-tuo storico.».
+2026-11-14 (4) l'aveva lasciato fra i «di proposito no», e il foglio arrivava a tre giorni. E la conferma: il foglio diceva
+«Attività registrata. Adesso conta nella tua settimana.» per qualunque giorno, quindi il lunedì una domenica - che conta
+nella settimana prima - si sentiva dire il falso; in chat il «sì» rispondeva solo «Fatto: l'allenamento è nel tuo
+storico.».
 
 **Ora**:
+- **Sette giorni, una costante per le due strade**: `ManualActivityService.DAYS_BACK` (7), con il perché nel javadoc. Il
+  foglio offre «Altro giorno» da sette giorni fa a ieri (il calendario del telefono prende il minimo dalla costante), dice
+  «Fino a sette giorni indietro.» e rifiuta il resto con «Scegli il giorno: oggi, ieri o fino a sette giorni fa.»; il
+  coach usa lo stesso tetto e lo stesso `ManualActivityService.record`. Fino al 15/11 i tre giorni del foglio erano
+  `PlannedSession.DAYS_STILL_CHANGEABLE`: **non c'è contraddizione con la 2026-11-04 (19)**, che vale per i gesti sulle
+  sedute in programma (correggere le caselle, saltare, rimettere, spostare: `update`, `skip`, `reopen`, `moveTo`,
+  `moveAll`), non per registrare un allenamento fatto. Chiudere la seduta quando l'allenamento arriva (`fulfilledBy`) non è
+  uno di quei gesti, e un orologio lo faceva già a qualunque giorno.
 - **Il giorno lo passa il modello come data, e lo controlla Java.** `proposeManualWorkout` ha `isoDay` (YYYY-MM-DD; null è
-  oggi). `CoachGestures` legge oggi una volta (`AthleteClock.today`, nel fuso dell'atleta) e accetta da oggi a
-  `ManualActivityService.DAYS_BACK_FROM_THE_COACH` giorni fa compresi, cioè sette; il giorno va nel modulo come «Altro
-  giorno» (`ManualActivityForm.ANOTHER_DAY`, oggi resta senza «Quando» come prima), e al «sì» il servizio lo ricontrolla
-  con lo stesso tetto (`ManualActivityService.recordFromTheCoach`). Il riepilogo lo dice a parole, con `DaysInWords.phrase`:
-  «Segnare l'allenamento di ieri: Corsa 10 km, 50:00.», «di mercoledì scorso». Un «sì» arrivato il giorno dopo resta
-  rifiutato (`day_changed`), così «oggi» non diventa domani e il conto dei sette non si sposta.
-- **Oltre, la frase è del server.** Più di sette giorni fa lo strumento risponde `too_far_back` con `tellThem` =
-  `chat.manualWorkout.tooFarBack`, «Posso caricare allenamenti solo fino a 7 giorni fa.»; un giorno nel futuro `day_ahead`
-  con `chat.manualWorkout.dayAhead`, «Posso caricare solo un allenamento già fatto: di oggi o fino a 7 giorni fa.»; una data
-  illeggibile `day_unreadable`. Il numero viene dalla costante, nelle due lingue; la descrizione dello strumento dice al
-  modello il tetto e di dire la frase com'è.
+  oggi). `CoachGestures` legge oggi una volta (`AthleteClock.today`, nel fuso dell'atleta) e accetta da oggi a sette giorni
+  fa compresi; il giorno va nel modulo come «Altro giorno» (`ManualActivityForm.ANOTHER_DAY`, oggi resta senza «Quando»
+  come prima), e al «sì» il servizio lo ricontrolla. Il riepilogo lo dice a parole, con `DaysInWords.phrase`: «Segnare
+  l'allenamento di ieri: Corsa 10 km, 50:00.», «di mercoledì scorso». Un «sì» arrivato il giorno dopo resta rifiutato
+  (`day_changed`), così «oggi» non diventa domani e il conto dei sette non si sposta.
+- **Oltre, la frase è del server, e la garantisce il server.** Più di sette giorni fa lo strumento risponde `too_far_back`
+  con `tellThem` = `chat.manualWorkout.tooFarBack`, «Posso caricare allenamenti solo fino a 7 giorni fa.»; un giorno nel
+  futuro `day_ahead` con `chat.manualWorkout.dayAhead`, «Posso caricare solo un allenamento già fatto: di oggi o fino a 7
+  giorni fa.»; una data illeggibile `day_unreadable`. Il numero viene dalla costante, nelle due lingue, e la descrizione
+  dello strumento dice al modello il tetto e di dire la frase com'è. Luca l'ha chiesta «specificatamente», quindi lo
+  strumento che rifiuta la mette anche nella lista del turno (`CoachTools.SAY_KEY`, con `CoachTools.mustSay`, come le
+  sezioni sotto la risposta), e se la risposta del modello non la contiene parola per parola `ChatService` la aggiunge con
+  `CoachTopicPolicy.withTheSentences`: prima della domanda finale quando la risposta ne chiude con una - il posto della
+  chiusura del dispositivo medico, e l'ultima frase la trova lo stesso ciclo della domanda di una carta
+  (`BoxAdvice.lastSentenceStart`) - se no in fondo, in un paragrafo suo. C'è o non c'è: nessun riconoscitore di parole, e
+  detta dal modello non si ripete. Non sulla risposta fissa di una risposta trattenuta.
+- **Un allenamento dello stesso sport già scritto quel giorno si dice prima del «sì».** Un giorno passato si scrive a
+  mezzogiorno, e a quell'ora non si unisce alla corsa dell'orologio della sera, che la fusione riconosce dal tempo in comune
+  (`DuplicateWorkoutMerge`): la stessa corsa sarebbe stata due righe senza che nessuno lo dicesse.
+  `ManualActivityService.sameSportOn` legge il giorno intero nel fuso dell'atleta, una lettura con l'atleta nella query, e
+  il riepilogo aggiunge `chat.action.summary.manualWorkout.already`: «Quel giorno c'è già «Corsa 10,0 km, 50:00»: se è lo
+  stesso allenamento, rispondi no.»; il modello lo legge anche nel risultato (`alreadyThatDay`). **Non si rifiuta**: due
+  allenamenti dello stesso sport lo stesso giorno possono essere veri.
 - **La conferma dice la settimana.** `ManualActivityService.inLastWeek`: la settimana va dal lunedì alla domenica
   dell'atleta, come quella della home (`DashboardService`) e delle parole dei giorni (`DaysInWords`); `Recorded.lastWeek` lo
   porta a chi conferma. Una chiave per caso, nessun pezzo di frase dentro a un'altra: in chat `manual_workout_saved` e
   `manual_workout_saved_last_week` (`CoachActionTurns`) con `chat.action.manualWorkoutSaved`, «Fatto: l'allenamento è nel
   tuo storico. Adesso conta nella tua settimana.», e `chat.action.manualWorkoutSaved.lastWeek`, «… È registrato nella
-  settimana scorsa.»; sul foglio, sulla home e sullo storico, `manual.saved` e `manual.saved.lastWeek`, «Attività
-  registrata nella settimana scorsa.» (il flash `manualLastWeek`). Con sette giorni il giorno più lontano sta sempre nella
-  settimana prima: due frasi bastano.
-- **Il resto della strada è quello di un giorno passato dal foglio**, verificato sul database: l'allenamento a mezzogiorno
-  nel fuso dell'atleta (`ManualActivityService.startOf`), calorie e carico da `ManualEffort` come per oggi, la condizione e
-  l'energia che leggono per giorno di inizio, la cache della home tolta dall'evento (`ImportCacheInvalidator`), i riquadri
-  segnati da riscrivere (`BoxAdviceFreshness`), e la seduta in programma di quel giorno chiusa da
-  `PlannedSessionService.onWorkoutRecorded` - **anche dal quarto al settimo giorno**, quando per la pagina la seduta è già
-  definitiva (`PlannedSession.isFinal`): un allenamento che arriva la chiude come la chiuderebbe un orologio che sincronizza
-  una corsa di sei giorni fa. Una seduta saltata resta saltata.
+  settimana scorsa.» (in inglese «It counts towards last week.»); sul foglio, sulla home e sullo storico, `manual.saved` e
+  `manual.saved.lastWeek`, «Attività registrata nella settimana scorsa.» («Activity recorded for last week.», flash
+  `manualLastWeek`). Con sette giorni il giorno più lontano sta sempre nella settimana prima: due frasi bastano. E la seduta
+  chiusa si nomina con le parole di `DaysInWords` (`ManualActivityService.Ticked.dayName`): sette giorni fa è lo stesso
+  giorno della settimana di oggi, e «Sabato c'era «Corsa» in programma» il sabato dopo diceva oggi; ora «Sabato scorso».
+- **Il resto della strada**, verificato sul database: l'allenamento a mezzogiorno nel fuso dell'atleta
+  (`ManualActivityService.startOf`), calorie e carico da `ManualEffort` come per oggi, la condizione e l'energia che leggono
+  per giorno di inizio, la cache della home tolta dall'evento (`ImportCacheInvalidator`), i riquadri segnati da riscrivere
+  (`BoxAdviceFreshness`), e la seduta in programma di quel giorno chiusa da `PlannedSessionService.onWorkoutRecorded`.
+  **Deciso da Luca: anche dal quarto al settimo giorno**, quando per la pagina la seduta è già definitiva
+  (`PlannedSession.isFinal`), la seduta ancora da fare si chiude, come la chiuderebbe un orologio che sincronizza una corsa
+  di sei giorni fa. Una seduta saltata resta saltata.
 
 **Di proposito no**:
-- **Il foglio resta a tre giorni** (`ManualActivityService.DAYS_BACK`): due costanti, non una. I tre sono la regola di Luca
-  sulle sedute passate (2026-11-04 (19)) e la richiesta di oggi è per il coach; una costante sola avrebbe cambiato il foglio
-  senza che nessuno l'abbia chiesto. Portare anche il foglio a sette è una decisione di Luca, e non c'è un ostacolo tecnico
-  (la nota sulla 2026-11-14 (4)).
-- **La frase del rifiuto non sostituisce la risposta del modello**: gli arriva come risultato fisso, con l'istruzione di
-  dirla com'è. Una risposta scritta dal server al posto della sua, come per il riepilogo di una proposta, sarebbe un
-  meccanismo nuovo in `ChatService` per un caso solo; se il modello la riscrive, si fa quello.
-- **L'ora**: un giorno passato resta mezzogiorno, come dal foglio.
+- **La frase del rifiuto non sostituisce la risposta del modello**: il modello dice il resto a parole sue, e il server
+  mette solo la frase quando manca.
+- **Il doppione non dice da dove viene** l'allenamento che c'è già (l'orologio, una foto, il foglio): la frase dice solo
+  che c'è, con la disciplina, i km e la durata, perché la fonte non cambia la domanda. E il foglio non lo dice: lì
+  l'atleta vede la sua settimana, e la domanda nasce in chat, dove il coach scrive da quello che l'atleta racconta.
+- **L'ora**: un giorno passato resta mezzogiorno.
+- **Le frasi del foglio dicono «sette» in lettere**: il calendario prende il numero dalla costante, le frasi no; chi cambia
+  `DAYS_BACK` cambia anche `manual.when.note` e `manual.error.day` (le frasi del coach prendono il numero dalla costante).
 - **L'impronta dei riquadri (`PROMPT_FINGERPRINT`) non si muove**: cambia la descrizione di uno strumento della chat, che
   non ne fa parte, e nessun blocco di `SecureCoachPrompt` o `CoachPrompt` parlava di questo strumento.
 
 Provato, viste rosse prima del codice: `CoachOperationsTest.aWorkoutToldInTheChatGoesOnItsDay` (ieri e sette giorni fa si
-propongono sul loro giorno, con il giorno a parole e il modulo giusto; l'ottavo giorno e domani rifiutati con la frase;
-la data illeggibile; la conferma della settimana scorsa), `CoachActionTurnsTest.aWorkoutWrittenInTheChatSaysItsWeek` (le due
-frasi del «sì», nelle due lingue), `ManualActivityTest.theCoachGoesBackSevenDays` (dal coach sette sì e otto no, dal foglio
-quattro ancora no) e `itSaysWhichWeekItWentTo`, `AManualActivityComesBackWhereItWasWrittenTest.theConfirmationSaysWhichWeek`
-(il foglio sulla home e sullo storico), e `AWorkoutWrittenForYesterdayClosesYesterdayIT.aRunFromTheCoachSevenDaysBack` sul
-PostgreSQL vero (mezzogiorno di quel giorno, calorie e carico scritti, la seduta di quel giorno chiusa, la settimana
-scorsa, l'ottavo giorno rifiutato), rossa con il tetto del foglio al posto di quello del coach.
+propongono sul loro giorno, con il giorno a parole e il modulo giusto; l'ottavo giorno e domani rifiutati con la frase; la
+data illeggibile; la conferma della settimana scorsa), `aWorkoutAlreadyThereIsSaidBeforeTheYes` (il doppione nel riepilogo
+e nel risultato, e niente frase per un altro sport), `aRefusalLeavesItsSentenceForTheTurn` (le due frasi nella lista del
+turno) e `aYesTheDayAfterIsTooLate` (proposta per sette giorni fa, confermata il giorno dopo: `day_changed`, e il servizio
+non si chiama; una guardia sul controllo che c'era già, rossa togliendolo); `CoachActionTurnsTest.aWorkoutWrittenInTheChatSaysItsWeek`
+(le due frasi del «sì», nelle due lingue); `CoachTopicPolicyTest.aFixedSentenceIsAddedOnlyWhenMissing`;
+`TheCoachSaysTheSevenDaysTest` (il giro vero di `ChatService` con un modello finto che rifiuta come lo strumento e risponde
+senza la frase: rossa togliendo la riga che la aggiunge); `ManualActivityTest.anotherDayIsUpToSevenDaysBack` (sette sì, otto
+e domani no), `itSaysWhichWeekItWentTo`, `theSameSportThatDayIsFound` e `aTickedDayAWeekAgoSaysLastWeek`;
+`AManualActivityComesBackWhereItWasWrittenTest.theConfirmationSaysWhichWeek`, `theConfirmationSaysWhichSessionIsDone`
+(«Sabato scorso c'era…») e `theDayComesBackAsChosen` («Fino a sette giorni indietro.»); e
+`AWorkoutWrittenForYesterdayClosesYesterdayIT.aRunSevenDaysBack` sul PostgreSQL vero (mezzogiorno di quel giorno, calorie
+e carico scritti, la seduta di quel giorno chiusa, la settimana scorsa, l'ottavo giorno rifiutato).

@@ -568,7 +568,7 @@ public class AiCoachToolCatalog {
     }
 
     @Tool(description = "Propose recording a workout they did today or up to "
-            + ManualActivityService.DAYS_BACK_FROM_THE_COACH + " days ago and describe in the CURRENT message with its "
+            + ManualActivityService.DAYS_BACK + " days ago and describe in the CURRENT message with its "
             + "time in figures, without a photo, for the athlete to confirm. Never guess a figure. An older day or a day "
             + "ahead is refused with a sentence: say it as it is.")
     public Map<String, Object> proposeManualWorkout(

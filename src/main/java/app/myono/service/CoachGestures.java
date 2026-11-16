@@ -534,8 +534,8 @@ public class CoachGestures {
     // ---------- un allenamento scritto a mano ----------
 
     /**
-     * Propone un allenamento scritto senza foto, fatto oggi o in uno dei {@link ManualActivityService#DAYS_BACK_FROM_THE_COACH}
-     * giorni prima: il foglio «Registra» ({@link ManualActivityService#recordFromTheCoach}), che lo scrive adesso per oggi e
+     * Propone un allenamento scritto senza foto, fatto oggi o in uno dei {@link ManualActivityService#DAYS_BACK}
+     * giorni prima: il foglio «Registra» ({@link ManualActivityService#record}), che lo scrive adesso per oggi e
      * a mezzogiorno per un giorno passato, calcola passo, calorie e carico, chiude la seduta in programma di quel giorno e
      * lo unisce a quello di un dispositivo se è lo stesso. Come la pesata, i numeri sono dell'atleta: la durata e i km
      * devono stare nel messaggio di questo turno, in cifre.
@@ -566,14 +566,12 @@ public class CoachGestures {
             return Map.of("status", "rejected", "reason", "day_unreadable", "instruction", "Pass the day as YYYY-MM-DD.");
         }
         if (day.isAfter(today)) {
-            return Map.of("status", "rejected", "reason", "day_ahead", "tellThem",
-                    message(locale, "chat.manualWorkout.dayAhead", ManualActivityService.DAYS_BACK_FROM_THE_COACH),
-                    "instruction", SAY_IT_AS_IT_IS);
+            return refusedWith("day_ahead", message(locale, "chat.manualWorkout.dayAhead",
+                    ManualActivityService.DAYS_BACK), context);
         }
-        if (day.isBefore(today.minusDays(ManualActivityService.DAYS_BACK_FROM_THE_COACH))) {
-            return Map.of("status", "rejected", "reason", "too_far_back", "tellThem",
-                    message(locale, "chat.manualWorkout.tooFarBack", ManualActivityService.DAYS_BACK_FROM_THE_COACH),
-                    "instruction", SAY_IT_AS_IT_IS);
+        if (day.isBefore(today.minusDays(ManualActivityService.DAYS_BACK))) {
+            return refusedWith("too_far_back", message(locale, "chat.manualWorkout.tooFarBack",
+                    ManualActivityService.DAYS_BACK), context);
         }
         if (durationSeconds == null || durationSeconds <= 0) {
             return Map.of("status", "rejected", "reason", "duration_required");
@@ -607,13 +605,48 @@ public class CoachGestures {
         String what = message(locale, "sport." + type.name().toLowerCase(Locale.ROOT))
                 + (distance == null ? "" : " " + distance.stripTrailingZeros().toPlainString() + " km")
                 + ", " + Durations.asWritten(durationSeconds);
-        return store(userId, context, MANUAL_WORKOUT, new ManualPayload(form, today.toString()),
-                message(locale, "chat.action.summary.manualWorkout",
-                        DaysInWords.phrase(day, today, language.of(userId)), what));
+        String summary = message(locale, "chat.action.summary.manualWorkout",
+                DaysInWords.phrase(day, today, language.of(userId)), what);
+        // Lo stesso sport già scritto quel giorno (revisione del 15/11): detto prima del «sì», non rifiutato.
+        String already = manual.sameSportOn(userId, type, day).map(found -> labelOf(found, locale)).orElse(null);
+        if (already != null) {
+            summary = summary + " " + message(locale, "chat.action.summary.manualWorkout.already", already);
+        }
+        Map<String, Object> proposed = store(userId, context, MANUAL_WORKOUT, new ManualPayload(form, today.toString()),
+                summary);
+        if (already == null) {
+            return proposed;
+        }
+        Map<String, Object> told = new java.util.LinkedHashMap<>(proposed);
+        told.put("alreadyThatDay", already);
+        return told;
+    }
+
+    /**
+     * Un rifiuto con la frase che l'atleta deve leggere (15/11): al modello in {@code tellThem}, da dire com'è, e nella
+     * lista del turno ({@link CoachTools#mustSay}), così la chat la aggiunge se il modello la riscrive a modo suo.
+     */
+    private static Map<String, Object> refusedWith(String reason, String sentence, ToolContext context) {
+        CoachTools.mustSay(context, sentence);
+        return Map.of("status", "rejected", "reason", reason, "tellThem", sentence, "instruction", SAY_IT_AS_IT_IS);
     }
 
     /** Al modello, accanto alla frase di un rifiuto: dirla com'è, senza aggiungere un altro modo per scriverlo. */
     private static final String SAY_IT_AS_IT_IS = "Tell the athlete the tellThem sentence as it is.";
+
+    /** «Corsa 10,0 km, 50:00»: la disciplina, i km quando ci sono, la durata quando c'è. */
+    private String labelOf(app.myono.model.Activity found, Locale locale) {
+        StringBuilder label = new StringBuilder(message(locale,
+                "sport." + SportType.normalize(found.getSportType()).name().toLowerCase(Locale.ROOT)));
+        if (found.getDistanceMeters() != null && found.getDistanceMeters().signum() > 0) {
+            label.append(' ').append(String.format(locale, "%.1f", found.getDistanceMeters().doubleValue() / 1000))
+                    .append(" km");
+        }
+        if (found.getDurationSeconds() != null && found.getDurationSeconds() > 0) {
+            label.append(", ").append(Durations.asWritten(found.getDurationSeconds()));
+        }
+        return label.toString();
+    }
 
     private static LocalDate parseDay(String raw) {
         try {
@@ -672,7 +705,7 @@ public class CoachGestures {
         if (payload.form() == null || !clock.today(userId).toString().equals(payload.isoDay())) {
             return notApplied("day_changed");
         }
-        ManualActivityService.Recorded recorded = manual.recordFromTheCoach(userId, payload.form());
+        ManualActivityService.Recorded recorded = manual.record(userId, payload.form());
         if (!recorded.isSaved()) {
             return notApplied(recorded.errorKey());
         }

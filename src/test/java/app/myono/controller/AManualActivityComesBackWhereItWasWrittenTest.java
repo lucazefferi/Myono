@@ -256,7 +256,7 @@ class AManualActivityComesBackWhereItWasWrittenTest {
     }
 
     /**
-     * <b>«Quando» torna com'era scelto</b> (14/11): «Altro giorno» respinto - una data oltre i tre giorni - riapre il foglio
+     * <b>«Quando» torna com'era scelto</b> (14/11): «Altro giorno» respinto - una data oltre i sette giorni - riapre il foglio
      * su quella pastiglia, con la data scritta, e la frase che dice quali giorni valgono.
      */
     @Test
@@ -274,7 +274,7 @@ class AManualActivityComesBackWhereItWasWrittenTest {
             assertThat(pill(sheet, "OTHER")).contains("checked");
             assertThat(pill(sheet, "TODAY")).isNotEmpty().doesNotContain("checked");
             assertThat(input(sheet, "manual-day")).contains("value=\"2026-11-01\"").contains("type=\"date\"");
-            assertThat(sheet).contains("Scegli il giorno").contains("Fino a tre giorni indietro.");
+            assertThat(sheet).contains("Scegli il giorno").contains("Fino a sette giorni indietro.");
         }
     }
 
@@ -303,6 +303,13 @@ class AManualActivityComesBackWhereItWasWrittenTest {
         assertThat(TemplatePages.element(home(send(walk(null)).getFlashMap()), "class=\"manual-entry-body\""))
                 .as("tre giorni fa si dice con il giorno della settimana")
                 .contains("Mercoledì c&#39;era «Corsa» in programma: è segnata fatta.");
+
+        when(manual.record(eq(ATHLETE), any())).thenReturn(new ManualActivityService.Recorded(null,
+                new ManualEffort.Effort(null, null, null),
+                new ManualActivityService.Ticked("Corsa", 7, java.time.LocalDate.of(2026, 11, 7)), true));
+        assertThat(TemplatePages.element(home(send(walk(null)).getFlashMap()), "class=\"manual-entry-body\""))
+                .as("sette giorni fa, con la settimana: «Sabato» il sabato dopo sarebbe oggi")
+                .contains("Sabato scorso c&#39;era «Corsa» in programma: è segnata fatta.");
 
         saves();
         assertThat((Map<String, Object>) send(walk(null)).getFlashMap())

@@ -122,21 +122,22 @@ class ManualActivityTest {
     }
 
     /**
-     * <b>Fino a tre giorni indietro, e mai avanti</b>: i tre giorni in cui una seduta passata si cambia ancora, quindi
-     * quella in programma si puo' ancora chiudere. Il calendario del telefono ha i suoi limiti, ma li scrive il browser:
-     * una pagina aperta da ieri o una richiesta fatta a mano mandano quello che vogliono.
+     * <b>Fino a sette giorni indietro, e mai avanti, dal foglio come dal coach</b> (Luca, 15/11: il coach fino a sette
+     * giorni, e poi <i>«anche il foglio «Registra un allenamento» arriva a 7 giorni»</i>; fino al 15/11 il foglio ne
+     * aveva tre). Il calendario del telefono ha i suoi limiti, ma li scrive il browser: una pagina aperta da ieri o una
+     * richiesta fatta a mano mandano quello che vogliono.
      */
     @Test
-    @DisplayName("«Altro giorno» vale da oggi a tre giorni fa; prima, dopo o senza data e' rifiutato, e niente si scrive")
-    void anotherDayIsUpToThreeDaysBack() {
+    @DisplayName("«Altro giorno» vale da oggi a sette giorni fa; prima, dopo o senza data e' rifiutato, e niente si scrive")
+    void anotherDayIsUpToSevenDaysBack() {
         LocalDate today = LocalDate.now(ROME);
-        assertThat(service.record(athlete, runOn(ManualActivityForm.ANOTHER_DAY, today.minusDays(3).toString()))
+        assertThat(service.record(athlete, runOn(ManualActivityForm.ANOTHER_DAY, today.minusDays(7).toString()))
                 .isSaved()).isTrue();
-        assertThat(saved().getStartTime().atZone(ROME).toLocalDate()).isIn(today.minusDays(3), today.minusDays(2));
+        assertThat(saved().getStartTime().atZone(ROME).toLocalDate()).isIn(today.minusDays(7), today.minusDays(6));
 
         activities = null;
         setUp();
-        for (String day : new String[] {today.minusDays(4).toString(), today.plusDays(1).toString(), "", null,
+        for (String day : new String[] {today.minusDays(8).toString(), today.plusDays(1).toString(), "", null,
                 "ieri", "2026-02-30"}) {
             assertThat(refusal(runOn(ManualActivityForm.ANOTHER_DAY, day))).as("«%s»", day).isEqualTo("manual.error.day");
         }
@@ -147,27 +148,39 @@ class ManualActivityTest {
     }
 
     /**
-     * <b>Il coach arriva a sette giorni, il foglio resta a tre</b> (Luca, 15/11: <i>«Il coach deve poter registrare
-     * allenamenti fino a 7 giorni passati»</i>). Due strade nello stesso servizio, con le stesse regole e un tetto
-     * ciascuna: dal foglio quattro giorni fa resta rifiutato, dal coach sette giorni fa si scrive, l'ottavo e domani no.
+     * <b>La seduta chiusa sette giorni fa si dice con la settimana</b>: «Sabato c'era…» il sabato dopo sarebbe oggi. Il
+     * giorno lo dicono le parole di {@code DaysInWords}, come in chat: «Sabato scorso».
      */
     @Test
-    @DisplayName("dal coach un allenamento vale fino a sette giorni fa, mai domani; dal foglio resta fino a tre")
-    void theCoachGoesBackSevenDays() {
-        LocalDate today = LocalDate.now(ROME);
-        assertThat(service.recordFromTheCoach(athlete, runOn(ManualActivityForm.ANOTHER_DAY,
-                today.minusDays(7).toString())).isSaved()).isTrue();
-        assertThat(saved().getStartTime().atZone(ROME).toLocalDate()).isIn(today.minusDays(7), today.minusDays(6));
+    @DisplayName("la seduta chiusa di sette giorni fa si chiama «sabato scorso», non «sabato»")
+    void aTickedDayAWeekAgoSaysLastWeek() {
+        ManualActivityService.Ticked aWeekAgo = new ManualActivityService.Ticked("Corsa", 7, LocalDate.of(2026, 11, 7));
+        assertThat(aWeekAgo.dayName(java.util.Locale.ITALIAN)).isEqualTo("Sabato scorso");
+        assertThat(aWeekAgo.dayName(java.util.Locale.ENGLISH)).isEqualTo("Last Saturday");
+        assertThat(new ManualActivityService.Ticked("Corsa", 3, LocalDate.of(2026, 11, 11))
+                .dayName(java.util.Locale.ITALIAN)).isEqualTo("Mercoledì");
+    }
 
-        activities = null;
-        setUp();
-        for (String day : new String[] {today.minusDays(8).toString(), today.plusDays(1).toString()}) {
-            assertThat(service.recordFromTheCoach(athlete, runOn(ManualActivityForm.ANOTHER_DAY, day)).errorKey())
-                    .as("dal coach, «%s»", day).isEqualTo("manual.error.day");
-        }
-        assertThat(refusal(runOn(ManualActivityForm.ANOTHER_DAY, today.minusDays(4).toString())))
-                .as("il foglio non cambia: tre giorni").isEqualTo("manual.error.day");
-        verify(activities, never()).save(any());
+    /**
+     * <b>Un allenamento dello stesso sport già scritto quel giorno</b> (revisione del 15/11): il coach lo dice prima del
+     * «sì». Una lettura sola, per l'atleta e per il giorno intero nel suo fuso; lo sport come lo scrive un dispositivo
+     * («running») conta come la corsa, un altro sport no.
+     */
+    @Test
+    @DisplayName("il giorno chiesto ha già una corsa: la trova, con una lettura sola del giorno nel fuso dell'atleta")
+    void theSameSportThatDayIsFound() {
+        LocalDate day = LocalDate.of(2026, 11, 14);
+        Activity walk = new Activity(UUID.randomUUID(), athlete, java.time.Instant.parse("2026-11-14T07:00:00Z"), "WALKING");
+        Activity run = new Activity(UUID.randomUUID(), athlete, java.time.Instant.parse("2026-11-14T17:30:00Z"), "running");
+        java.time.Instant from = day.atStartOfDay(ROME).toInstant();
+        java.time.Instant to = day.plusDays(1).atStartOfDay(ROME).toInstant().minusSeconds(1);
+        when(activities.findByUserIdAndStartTimeBetweenOrderByStartTimeAsc(athlete, from, to))
+                .thenReturn(List.of(walk, run));
+
+        assertThat(service.sameSportOn(athlete, SportType.RUNNING, day)).containsSame(run);
+        assertThat(service.sameSportOn(athlete, SportType.CYCLING, day)).isEmpty();
+        verify(activities, org.mockito.Mockito.times(2))
+                .findByUserIdAndStartTimeBetweenOrderByStartTimeAsc(athlete, from, to);
     }
 
     /**
@@ -179,7 +192,7 @@ class ManualActivityTest {
     @DisplayName("la registrazione dice se l'allenamento è andato nella settimana scorsa")
     void itSaysWhichWeekItWentTo() {
         LocalDate today = LocalDate.now(ROME);
-        assertThat(service.recordFromTheCoach(athlete, runOn(ManualActivityForm.ANOTHER_DAY,
+        assertThat(service.record(athlete, runOn(ManualActivityForm.ANOTHER_DAY,
                 today.minusDays(7).toString())).lastWeek()).isTrue();
         assertThat(service.record(athlete, runOn(ManualActivityForm.TODAY, null)).lastWeek()).isFalse();
         assertThat(ManualActivityService.inLastWeek(LocalDate.of(2026, 11, 15), LocalDate.of(2026, 11, 16)))

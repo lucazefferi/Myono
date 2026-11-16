@@ -1954,7 +1954,7 @@ class CoachOperationsTest {
     @Test
     @DisplayName("un allenamento detto in chat si scrive al sì; una durata che non ha scritto no")
     void aWorkoutToldInTheChatIsRecorded() {
-        when(manual.recordFromTheCoach(eq(athlete), any())).thenReturn(new ManualActivityService.Recorded(null, null, null));
+        when(manual.record(eq(athlete), any())).thenReturn(new ManualActivityService.Recorded(null, null, null));
 
         assertThat(gestures.proposeManualWorkout("RUNNING", null, "10", 3000, null, context("ho corso 10 km stamattina")))
                 .containsEntry("reason", "duration_not_in_their_message");
@@ -1963,10 +1963,10 @@ class CoachOperationsTest {
         Map<String, Object> proposed = gestures.proposeManualWorkout("RUNNING", null, "10,5", 3012, null,
                 context("oggi 10,5 km in 50:12"));
         assertThat(proposed.get("summary").toString()).contains("di oggi", "Corsa 10.5 km", "50:12");
-        verify(manual, never()).recordFromTheCoach(any(), any());
+        verify(manual, never()).record(any(), any());
 
         assertThat(operations.confirmPendingChange(context("Sì"))).containsEntry("action", "manual_workout_saved");
-        verify(manual).recordFromTheCoach(athlete, new app.myono.dto.ManualActivityForm("RUNNING", "10", "500", "0", "50",
+        verify(manual).record(athlete, new app.myono.dto.ManualActivityForm("RUNNING", "10", "500", "0", "50",
                 "12", List.of(), null));
     }
 
@@ -1979,7 +1979,7 @@ class CoachOperationsTest {
     @Test
     @DisplayName("il coach scrive un allenamento fino a sette giorni fa; l'ottavo giorno e domani no, con la frase fissa")
     void aWorkoutToldInTheChatGoesOnItsDay() {
-        when(manual.recordFromTheCoach(eq(athlete), any()))
+        when(manual.record(eq(athlete), any()))
                 .thenReturn(new ManualActivityService.Recorded(null, null, null, false))
                 .thenReturn(new ManualActivityService.Recorded(null, null, null, true));
 
@@ -1988,7 +1988,7 @@ class CoachOperationsTest {
         assertThat(yesterday).containsEntry("status", "confirmation_required");
         assertThat(yesterday.get("summary").toString()).startsWith("Segnare l'allenamento di ieri:");
         assertThat(operations.confirmPendingChange(context("Sì"))).containsEntry("action", "manual_workout_saved");
-        verify(manual).recordFromTheCoach(athlete, new app.myono.dto.ManualActivityForm("RUNNING", "10", "0", "0", "50",
+        verify(manual).record(athlete, new app.myono.dto.ManualActivityForm("RUNNING", "10", "0", "0", "50",
                 "0", List.of(), null, app.myono.dto.ManualActivityForm.ANOTHER_DAY, "2026-08-25"));
 
         Map<String, Object> aWeekAgo = gestures.proposeManualWorkout("RUNNING", " 2026-08-19 ", "10", 3000, null,
@@ -2007,7 +2007,65 @@ class CoachOperationsTest {
                 .containsEntry("tellThem", "Posso caricare solo un allenamento già fatto: di oggi o fino a 7 giorni fa.");
         assertThat(gestures.proposeManualWorkout("RUNNING", "ieri", "10", 3000, null, context("ieri 10 km in 50 minuti")))
                 .containsEntry("reason", "day_unreadable");
-        verify(manual, org.mockito.Mockito.times(2)).recordFromTheCoach(any(), any());
+        verify(manual, org.mockito.Mockito.times(2)).record(any(), any());
+    }
+
+    /**
+     * <b>Il doppione con l'orologio si dice prima del «sì»</b> (revisione del 15/11): un giorno passato non ha l'ora, e un
+     * allenamento scritto a mezzogiorno non si unisce a quello dell'orologio della sera. Il riepilogo dice che quel
+     * giorno c'è già un allenamento dello stesso sport, e il modello lo legge nel risultato; non si rifiuta, perché due
+     * corse lo stesso giorno possono essere vere.
+     */
+    @Test
+    @DisplayName("quel giorno c'è già una corsa: la proposta lo dice, e resta una proposta")
+    void aWorkoutAlreadyThereIsSaidBeforeTheYes() {
+        app.myono.model.Activity watch = new app.myono.model.Activity(UUID.randomUUID(), athlete,
+                java.time.Instant.parse("2026-08-25T17:30:00Z"), "RUNNING");
+        watch.setDistanceMeters(new BigDecimal("10000"));
+        watch.setDurationSeconds(3000);
+        when(manual.sameSportOn(athlete, app.myono.model.SportType.RUNNING, java.time.LocalDate.of(2026, 8, 25)))
+                .thenReturn(java.util.Optional.of(watch));
+
+        Map<String, Object> proposed = gestures.proposeManualWorkout("RUNNING", "2026-08-25", "10", 3000, null,
+                context("ieri 10 km in 50 minuti"));
+
+        assertThat(proposed).containsEntry("status", "confirmation_required")
+                .containsEntry("alreadyThatDay", "Corsa 10,0 km, 50:00");
+        assertThat(proposed.get("summary").toString()).endsWith(
+                "Quel giorno c'è già «Corsa 10,0 km, 50:00»: se è lo stesso allenamento, rispondi no.");
+        assertThat(gestures.proposeManualWorkout("CYCLING", null, "30", 3600, null, context("oggi 30 km in un'ora")))
+                .as("un altro sport, o niente quel giorno: niente frase").doesNotContainKey("alreadyThatDay");
+    }
+
+    /** Proposta il 26/08 per sette giorni prima, confermata il 27: l'ottavo giorno non passa dal «sì» del giorno dopo. */
+    @Test
+    @DisplayName("una proposta di sette giorni fa confermata il giorno dopo non si scrive")
+    void aYesTheDayAfterIsTooLate() {
+        gestures.proposeManualWorkout("RUNNING", "2026-08-19", "10", 3000, null, context("mercoledì 10 km in 50 minuti"));
+        when(clock.today(any(java.util.UUID.class))).thenReturn(java.time.LocalDate.of(2026, 8, 27));
+
+        assertThat(operations.confirmPendingChange(context("Sì"))).containsEntry("reason", "day_changed");
+        verify(manual, never()).record(any(), any());
+    }
+
+    /**
+     * <b>La frase dei sette giorni la garantisce il server</b> (Luca l'ha chiesta «specificatamente»): lo strumento che
+     * rifiuta la mette nella lista del turno ({@link CoachTools#SAY_KEY}), e la chat la aggiunge se il modello non l'ha
+     * scritta ({@code TheCoachSaysTheSevenDaysTest}).
+     */
+    @Test
+    @DisplayName("un giorno troppo vecchio o nel futuro mette la sua frase nella lista del turno")
+    void aRefusalLeavesItsSentenceForTheTurn() {
+        List<String> toSay = new java.util.ArrayList<>();
+        ToolContext turn = new ToolContext(Map.of(CoachTools.USER_ID_KEY, athlete,
+                CoachOperations.CONVERSATION_ID_KEY, conversationId,
+                CoachTools.USER_MESSAGE_KEY, "10 km in 50 minuti", CoachTools.SAY_KEY, toSay));
+
+        gestures.proposeManualWorkout("RUNNING", "2026-08-18", "10", 3000, null, turn);
+        gestures.proposeManualWorkout("RUNNING", "2026-08-27", "10", 3000, null, turn);
+
+        assertThat(toSay).containsExactly("Posso caricare allenamenti solo fino a 7 giorni fa.",
+                "Posso caricare solo un allenamento già fatto: di oggi o fino a 7 giorni fa.");
     }
 
     /** Le durate come le scrive un atleta. */

@@ -434,4 +434,26 @@ class CoachTopicPolicyTest {
         assertThat(policy.isRefusal("I cannot give you a diagnosis, nor say what it might be: see a doctor or a"
                 + " physiotherapist for that. In the meantime I can help you adapt your training.")).isTrue();
     }
+
+    /**
+     * <b>Una frase che il server deve far dire, la aggiunge se manca</b> (15/11, la frase dei sette giorni): prima della
+     * domanda finale quando la risposta ne chiude con una, come la chiusura del dispositivo medico, se no in fondo; mai due
+     * volte, e mai sopra a una risposta che la dice già.
+     */
+    @Test
+    @DisplayName("la frase fissa entra prima della domanda finale, o in fondo, e solo se manca")
+    void aFixedSentenceIsAddedOnlyWhenMissing() {
+        String seven = "Posso caricare allenamenti solo fino a 7 giorni fa.";
+        assertThat(CoachTopicPolicy.withTheSentences("Non riesco a segnarlo così indietro. Vuoi che lo metta su ieri?",
+                List.of(seven))).isEqualTo("Non riesco a segnarlo così indietro. " + seven + " Vuoi che lo metta su ieri?");
+        assertThat(CoachTopicPolicy.withTheSentences("Purtroppo no.\n\nVuoi segnarlo su ieri?", List.of(seven)))
+                .as("la domanda in un paragrafo suo resta in un paragrafo suo")
+                .isEqualTo("Purtroppo no.\n\n" + seven + " Vuoi segnarlo su ieri?");
+        assertThat(CoachTopicPolicy.withTheSentences("Purtroppo no, mi dispiace.", List.of(seven)))
+                .isEqualTo("Purtroppo no, mi dispiace.\n\n" + seven);
+        assertThat(CoachTopicPolicy.withTheSentences("Mi dispiace: " + seven + " Vuoi?", List.of(seven, seven)))
+                .as("detta già, resta com'è").isEqualTo("Mi dispiace: " + seven + " Vuoi?");
+        assertThat(CoachTopicPolicy.withTheSentences("", List.of(seven))).isEqualTo(seven);
+        assertThat(CoachTopicPolicy.withTheSentences("Va bene.", List.of())).isEqualTo("Va bene.");
+    }
 }
