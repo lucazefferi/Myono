@@ -90,7 +90,7 @@ class TheConditionSaysWhatItTakesTest {
         String page = hero(new ConditionToday(List.of(Reason.SLEEP_UNDER_5, Reason.FATIGUE_5, Reason.STEPS_SPIKE),
                 Set.of()));
 
-        assertThat(textOf(page, "(?s)<p class=\"muted readiness-note\">(.*?)</p>"))
+        assertThat(textOf(page, "(?s)<p class=\"muted readiness-note[^\"]*\">(.*?)</p>"))
                 .startsWith("Oggi il corpo è un po' sotto");
     }
 
@@ -111,7 +111,29 @@ class TheConditionSaysWhatItTakesTest {
         String page = TemplatePages.view("fragments/readiness-hero :: hero", model);
 
         assertThat(page).as("la riga per chiedere c'e' sempre").contains("box-chat-ask").contains("name=\"ask\"");
-        String note = textOf(page, "(?s)<p class=\"muted readiness-note\">(.*?)</p>");
+        String note = textOf(page, "(?s)<p class=\"muted readiness-note[^\"]*\">(.*?)</p>");
         assertThat(note).contains("Consiglio").contains("polpaccio sinistro").contains("dolore aperto");
+    }
+
+    /**
+     * Davide, 17/11, v1.13.50: «Il commento è sparito». La lettura era da riscrivere ma non c'era niente di salvato:
+     * la carta mostrava solo «Myono sta guardando» e, a richiesta trattenuta, un riquadro vuoto. La frase di riserva sta
+     * anche mentre si aspetta, e la riga per chiedere una volta sola.
+     */
+    @Test
+    @DisplayName("con il commento in attesa e niente di salvato la frase di riserva c'è, e la riga per chiedere una sola")
+    void theFallbackStaysWhileTheCommentIsPending() {
+        Map<String, Object> model = new HashMap<>();
+        model.put("summary", new DashboardSummary(100, 1.0, List.of(), List.of(), List.of(),
+                DashboardSummary.PlannedWeek.none(), ConditionToday.none()));
+        model.put("energy", new app.myono.dto.DailyEnergy(232, false, 353));
+        model.put("checkInForm", new DailyCheckInForm());
+        model.put("boxPending", Set.of(app.myono.model.DashboardBox.LOAD));
+        String page = TemplatePages.view("fragments/readiness-hero :: hero", model);
+
+        assertThat(page).contains("readiness-fallback");
+        assertThat(textOf(page, "(?s)<p class=\"muted readiness-note readiness-fallback\">(.*?)</p>"))
+                .contains("Consiglio");
+        assertThat(page.split("class=\"box-chat-ask\"", -1).length - 1).as("una sola riga per chiedere").isEqualTo(1);
     }
 }

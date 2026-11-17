@@ -17569,6 +17569,8 @@ label.error-page-menu {
    avevano da piede di una carta - il filo sopra e il rientro (.box-comment). */
 .condition-card > .load-estimate-note,
 .condition-card > .readiness-note { margin: 16px 4px 0; }
+/* La frase di riserva si toglie quando arriva il commento del coach (17/11). */
+.readiness-fallback:has(+ .box-comment .ai-feedback) { display: none; }
 .condition-card > .running-workout { margin-top: 16px; }
 /* Cosa di oggi manca ancora dal telefono (26/10): nel colore di dettaglio della tavolozza («un testo color dettaglio»: il
    secondo colore, --accent-2, non l'accento), alla misura della nota sulla stima. */

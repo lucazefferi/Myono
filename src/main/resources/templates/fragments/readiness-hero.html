@@ -276,21 +276,30 @@
               th:with="loadBox=${T(app.myono.model.DashboardBox).LOAD},
                        hasLoadAdvice=${boxComments != null and boxComments.get(loadBox) != null},
                        loadAdvicePending=${boxPending != null and boxPending.contains(loadBox)}">
-        <th:block th:if="${hasLoadAdvice or loadAdvicePending}">
+        <th:block th:if="${hasLoadAdvice}">
             <th:block th:replace="~{fragments/box-comment :: forBox('LOAD')}"></th:block>
         </th:block>
         <!--/* Il messaggio alternativo, mai una frase sola (Luca, 17/11: «deve mostrare messaggio alternativo non farlo
              sparire», «abbastanza elaborato [...] consigli tecnici sugli allenamenti o sulla condizione di salute»):
-             la nota sulla condizione, il consiglio tecnico per il suo livello e, se c'e' un dolore aperto, la zona. E la
-             riga per chiedere resta (loadAsk): la carta Oggi ce l'ha sempre. */-->
-        <th:block th:unless="${hasLoadAdvice or loadAdvicePending}">
-            <p class="muted readiness-note">
+             la nota sulla condizione, il consiglio tecnico per il suo livello e, se c'e' un dolore aperto, la zona.
+             Sta qui SEMPRE quando non c'e' un commento salvato, anche mentre se ne chiede uno nuovo (17/11, Davide con la
+             v1.13.50: «Il commento è sparito»): la richiesta che torna trattenuta mette al posto della carta un riquadro
+             vuoto, e prima la nota non c'era perché «in attesa» la nascondeva. Se il commento arriva, la nota si toglie
+             da sola (CSS, :has). La riga per chiedere resta: la carta Oggi ce l'ha sempre (loadAsk, o dentro al riquadro
+             in attesa, che la porta con se'). */-->
+        <th:block th:unless="${hasLoadAdvice}">
+            <p class="muted readiness-note readiness-fallback">
                 <span th:text="#{'dashboard.readiness.note.' + ${summary.readinessNote()}}">Based on your recent load.</span>
                 <span th:text="#{'dashboard.readiness.tip.' + ${summary.readinessLabel()}}">Keep to the plan.</span>
                 <span th:if="${fallbackPains != null and !fallbackPains.isEmpty()}"
                       th:text="#{dashboard.readiness.tip.pain(${fallbackPains})}">Keep an eye on the pain.</span>
             </p>
-            <th:block th:replace="~{fragments/box-comment :: loadAsk}"></th:block>
+            <th:block th:if="${loadAdvicePending}">
+                <th:block th:replace="~{fragments/box-comment :: forBox('LOAD')}"></th:block>
+            </th:block>
+            <th:block th:unless="${loadAdvicePending}">
+                <th:block th:replace="~{fragments/box-comment :: loadAsk}"></th:block>
+            </th:block>
         </th:block>
     </th:block>
 

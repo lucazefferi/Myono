@@ -117,15 +117,17 @@ class DashboardBoxesTest {
                 .as("boxAdvice belongs to the fragment, not to the hero: it is null here")
                 .doesNotContain("boxAdvice");
         assertThat(hero).contains("boxComments.get(loadBox)");
-        // Pending counts as having something to say. Without it, the first paint of a dashboard
-        // whose advice is being rewritten shows the fallback, and the fragment that would have
-        // asked for the rewrite is not on the page to ask.
+        // In attesa e senza niente di salvato la carta deve avere la frase di riserva E il riquadro che chiede la
+        // riscrittura (17/11, «Il commento è sparito»): prima «in attesa» nascondeva la frase, e una richiesta
+        // trattenuta lasciava la carta vuota. La condizione e' una, e i due rami si escludono su di lei.
         assertThat(hero).contains("boxPending != null and boxPending.contains(loadBox)");
 
-        assertThat(count(hero, "${hasLoadAdvice or loadAdvicePending}"))
+        assertThat(count(hero, "${hasLoadAdvice}"))
                 .as("one condition, used by the fragment's th:if and the fallback's th:unless")
                 .isEqualTo(2);
-        assertThat(hero).contains("th:unless=\"${hasLoadAdvice or loadAdvicePending}\"");
+        assertThat(hero).contains("th:unless=\"${hasLoadAdvice}\"");
+        assertThat(hero).as("il riquadro in attesa resta nella pagina: e' lui che chiede la riscrittura")
+                .contains("th:if=\"${loadAdvicePending}\"");
     }
 
     /**

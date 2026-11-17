@@ -50743,6 +50743,12 @@ nuove informazioni significative»).
 - **La carta ha sempre la riga «Chiedi»** (`box-comment :: loadAsk`), anche con la frase di riserva. Fa eccezione «Come va?»
   (`painAsk`), che prende il posto di commento e riga finché il dolore non ha il suo numero.
 
+**Il giorno dopo (17/11, v1.13.50): «Il commento è sparito».** Cambiata la fascia, la lettura era da riscrivere ma non
+ce n'era una salvata: la carta mostrava «Myono sta guardando» al posto della frase di riserva, e la richiesta, tornata
+trattenuta, la sostituiva con un riquadro vuoto (restava solo la riga «Chiedi»). Ora la frase di riserva sta **sempre**
+quando non c'è un commento salvato, anche in attesa; il riquadro in attesa resta sotto di lei (è lui che chiede la
+riscrittura e porta la riga «Chiedi»), e se il commento arriva la frase si toglie da sola (CSS `:has`, `.readiness-fallback`).
+
 **Non fatto, e perché.** La causa per cui la lettura veniva trattenuta non è verificata (ipotesi: le regole sui dolori del
 15/11): senza i log di produzione non si sa; si propone di registrare il motivo del trattenimento. Il vuoto di circa 150 px
 sotto la carta sulla home di Davide non è spiegato.
