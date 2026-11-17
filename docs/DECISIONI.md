@@ -205,6 +205,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-11-15 (10) — Un allenamento si registra fino a sette giorni fa, dal coach in chat e dal foglio; oltre il coach lo dice con la sua frase, e la conferma dice in che settimana è andato
 - 2026-11-16 (3) — In chat ogni proposta che tocca sedute è una carta come la vetrina: le righe in fila, le linee della settimana, il collegamento
 - 2026-11-16 (4) — «Com'è adesso?» su un dolore o un infortunio aperto: tre bottoni colorati in chat, chiesti dal coach o da Java dopo due giorni o la finestra del tipo d'infortunio
+- 2026-11-17 (2) — Le descrizioni delle sedute dicono prima il riscaldamento, poi la parte centrale, poi il defaticamento
 - 2026-11-17 — La carta Oggi si riscrive solo quando la condizione cambia fascia, ha sempre la riga «Chiedi», e la frase di riserva è un consiglio
 
 ### Allenamenti, schede, programmi, calendario e percorso dell'atleta
@@ -50752,3 +50753,17 @@ riscrittura e porta la riga «Chiedi»), e se il commento arriva la frase si tog
 **Non fatto, e perché.** La causa per cui la lettura veniva trattenuta non è verificata (ipotesi: le regole sui dolori del
 15/11): senza i log di produzione non si sa; si propone di registrare il motivo del trattenimento. Il vuoto di circa 150 px
 sotto la carta sulla home di Davide non è spiegato.
+
+## 2026-11-17 (2) — Le descrizioni delle sedute dicono prima il riscaldamento, poi la parte centrale, poi il defaticamento
+
+**Cosa non andava.** Sulla home di Davide la soglia diceva «Soglia · 3×10' a 4:38/km, recupero 60" di corsa lenta · 15'
+di riscaldamento facile e 10' di defaticamento»: la parte dura per prima, poi il riscaldamento, poi il defaticamento. Letta
+in fila sembra un ordine di esecuzione, e il riscaldamento stava dopo la parte dura («Che logica è metter riscaldamento dopo
+il [lavoro] e prima del defaticamento?»). Non era un difetto del piano ma della frase: i testi `planWorkout.*` mettevano
+la parte centrale in testa e riscaldamento e defaticamento in coda.
+
+**Cosa si fa.** Le sette descrizioni che nominano il riscaldamento (soglia, ripetute, nuoto a ritmo, velocità, camminata
+veloce, salite, circuito; italiano e inglese) seguono l'ordine in cui si fa la seduta: riscaldamento, poi il lavoro, poi il
+defaticamento. Cambiano solo le parole, non i numeri né i parametri.
+
+**Non fatto.** Le descrizioni scritte dal coach in chat non passano di qui; se il modello le ordina male è un altro difetto.
