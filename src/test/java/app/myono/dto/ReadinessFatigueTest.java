@@ -138,27 +138,28 @@ class ReadinessFatigueTest {
         assertThat(empty.readiness()).isNull();
     }
 
-    /** Un anello che sale ogni ora non fa riscrivere il commento del coach ogni ora: l'impronta lo prende a decine. */
+    /**
+     * Il commento del coach si riscrive quando la condizione si muove di 20 punti dal mattino (Luca, 17/11: «Cambio
+     * condizione rendiamolo significativo dopo 20 punti dalla condizione del mattino»). Prima l'impronta prendeva
+     * l'anello a decine, e per chi recuperava passava una decina ogni due ore: il commento cambiava a caso più volte al
+     * giorno (Davide, 17/11: «Bisogna dargli delle regole anche lì»).
+     */
     @Test
-    @DisplayName("un'ora di riposo in più, nella stessa decina: il commento del coach non si riscrive")
-    void theCoachIsNotRewrittenEveryHour() {
-        DashboardSummary summary = with(List.of(endedAgo(Duration.ZERO, 90)), RecoveryPace.usual());
-        int same = 0;
-        int moved = 0;
-        for (int hour = 0; hour < 12; hour++) {
-            Instant one = NOW.plus(Duration.ofHours(hour));
-            Instant next = one.plus(Duration.ofHours(1));
-            assertThat(summary.readinessAt(next)).isGreaterThan(summary.readinessAt(one));
-            boolean sameTen = summary.readinessAt(one) / 10 == summary.readinessAt(next) / 10;
-            assertThat(summary.factsFingerprintAt(next).equals(summary.factsFingerprintAt(one)))
-                    .as("ora %d: stessa decina, stessa impronta", hour).isEqualTo(sameTen);
-            if (sameTen) {
-                same++;
-            } else {
-                moved++;
-            }
+    @DisplayName("le ore che passano non riscrivono il commento: lo fanno i 20 punti dal mattino")
+    void theCoachIsRewrittenOnlyByTwentyPointsFromTheMorning() {
+        Instant morning = NOW.minus(Duration.ofHours(1));
+        DashboardSummary small = with(List.of(endedAgo(Duration.ZERO, 12)), RecoveryPace.usual());
+        DashboardSummary hard = with(List.of(endedAgo(Duration.ZERO, 90)), RecoveryPace.usual());
+
+        assertThat(small.readinessAt(morning) - small.readinessAt(NOW.plus(Duration.ofHours(3))))
+                .as("un allenamento leggero sposta poco").isLessThan(DashboardSummary.MOVED_BY);
+        for (int hour = 0; hour < 6; hour++) {
+            assertThat(small.factsFingerprintAt(NOW.plus(Duration.ofHours(hour)), morning))
+                    .as("ora %d: meno di 20 punti dal mattino, stessa impronta", hour)
+                    .isEqualTo(small.factsFingerprintAt(NOW, morning));
         }
-        assertThat(same).as("ore nella stessa decina").isPositive();
-        assertThat(moved).as("una decina nuova cambia l'impronta").isPositive();
+        assertThat(hard.factsFingerprintAt(NOW, morning))
+                .as("un allenamento duro sposta di 20 punti o più: impronta nuova")
+                .isNotEqualTo(hard.factsFingerprintAt(morning, morning));
     }
 }

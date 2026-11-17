@@ -107,6 +107,17 @@ public class PainFollowUp {
         return pains.openFor(userId);
     }
 
+    /**
+     * Le zone dei dolori aperti, a parole e al massimo tre («polpaccio sinistro, ginocchio»), per la frase di riserva
+     * della carta Oggi quando il commento del coach non c'è (Luca, 17/11: il messaggio alternativo parli anche della
+     * salute dell'atleta). Dalla lista già letta per la home: nessuna lettura in più. Vuota se non c'è un dolore aperto.
+     */
+    public String openZones(List<PainReport> open, Locale locale) {
+        return open.stream().limit(3)
+                .map(pain -> PainAdaptation.label(messages, pain.area(), pain.side(), locale))
+                .collect(java.util.stream.Collectors.joining(", "));
+    }
+
     /** Quanti dolori chiedono ancora il numero di oggi: il «di N» della carta, mentre si risponde uno dopo l'altro. */
     public long dueCount(List<PainReport> open, AthleteNow now) {
         return open.stream().filter(pain -> due(pain, now)).count();

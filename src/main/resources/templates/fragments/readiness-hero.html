@@ -279,11 +279,19 @@
         <th:block th:if="${hasLoadAdvice or loadAdvicePending}">
             <th:block th:replace="~{fragments/box-comment :: forBox('LOAD')}"></th:block>
         </th:block>
-        <p class="muted readiness-note"
-           th:unless="${hasLoadAdvice or loadAdvicePending}"
-           th:text="#{'dashboard.readiness.note.' + ${summary.readinessNote()}}">
-            Based on your recent load against your usual weekly volume.
-        </p>
+        <!--/* Il messaggio alternativo, mai una frase sola (Luca, 17/11: «deve mostrare messaggio alternativo non farlo
+             sparire», «abbastanza elaborato [...] consigli tecnici sugli allenamenti o sulla condizione di salute»):
+             la nota sulla condizione, il consiglio tecnico per il suo livello e, se c'e' un dolore aperto, la zona. E la
+             riga per chiedere resta (loadAsk): la carta Oggi ce l'ha sempre. */-->
+        <th:block th:unless="${hasLoadAdvice or loadAdvicePending}">
+            <p class="muted readiness-note">
+                <span th:text="#{'dashboard.readiness.note.' + ${summary.readinessNote()}}">Based on your recent load.</span>
+                <span th:text="#{'dashboard.readiness.tip.' + ${summary.readinessLabel()}}">Keep to the plan.</span>
+                <span th:if="${fallbackPains != null and !fallbackPains.isEmpty()}"
+                      th:text="#{dashboard.readiness.tip.pain(${fallbackPains})}">Keep an eye on the pain.</span>
+            </p>
+            <th:block th:replace="~{fragments/box-comment :: loadAsk}"></th:block>
+        </th:block>
     </th:block>
 
     <!--/* «Quanto hai spinto?» (07/11, fragments/effort-ask): l'ultimo allenamento delle 48 ore che non lo dice, sotto al

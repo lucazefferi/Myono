@@ -224,43 +224,9 @@
          orribile!»): il consiglio si riscrive da se', e non serve dirlo. */-->
     <p class="muted box-comment-note" th:if="${boxCommentCapped == true}" th:text="#{dashboard.comment.capped}">Daily
         limit reached, please wait.</p>
-    <form class="box-chat-ask" th:if="${box.name() == 'LOAD'}"
-          th:action="@{/chat/ask}" method="post">
-        <!--/*
-          Which card is being answered, and nothing more than that.
-
-          The comment above nearly always ends by asking something, and what gets typed here is
-          nearly always the answer to it. Sent on its own it arrives in the chat as a sentence about
-          nothing - reported with a screenshot of the coach replying that it was a Training Coach
-          and not a search engine, to an athlete who had just answered its own question about their
-          calves.
-
-          The name of the box travels, not the question. The server reads the question out of this
-          athlete's own stored advice: a sentence taken from a form field and written into the
-          thread as the coach's turn would let a browser put words in the coach's mouth.
-        */-->
-        <input type="hidden" name="box" th:value="${box.name()}">
-        <!--/* IL MICROFONO NELLA CASELLA (07/11, Luca: «La casella per rispondere ai consigli del coach deve sempre avere
-             l'iconcina del microfono [...] se ho la tastiera aperta il microfono non riesco a attivarlo»): con la tastiera
-             su, quello della barra in basso è coperto. È il microfono del pasto - «Dettare in una casella» di app.js detta
-             nel campo che ha accanto, e lo accende solo dove il browser sa trascrivere -, e la risposta parte con la freccia. */-->
-        <span class="box-chat-field">
-            <input class="box-chat-ask-input" type="text" name="ask" th:maxlength="${T(app.myono.dto.TextLimits).QUICK_QUESTION}"
-                   th:attr="aria-label=#{chat.ask.placeholder},placeholder=#{chat.ask.placeholder}">
-            <button type="button" class="box-chat-mic" data-dictate hidden
-                    th:attr="aria-label=#{chat.dictate},data-listening-label=#{chat.dictateStop}">
-                <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor"
-                     stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                    <rect x="9" y="3" width="6" height="11" rx="3"/>
-                    <path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/>
-                </svg>
-            </button>
-        </span>
-        <button class="box-chat-ask-send" type="submit"
-                th:attr="aria-label=#{chat.send}" th:title="#{chat.send}">
-            <span aria-hidden="true">&#8593;</span>
-        </button>
-    </form>
+    <th:block th:if="${box.name() == 'LOAD'}">
+        <th:block th:replace="~{fragments/box-comment :: loadAsk}"></th:block>
+    </th:block>
 </div>
 
 <!--/* Il bottone del parere del cibo, fuori dalla sua carta (vedi il commento dentro). */-->
@@ -305,6 +271,48 @@
         <span class="muted htmx-indicator waiting-wrap" th:id="'closing-' + ${box.id()}">
             <th:block th:replace="~{fragments/waiting :: wait('sheet', #{chat.typing})}"></th:block>
         </span>
+    </form>
+</th:block>
+
+<!--/* La riga «Chiedi» della carta Oggi (Luca, 17/11: «Carta deve SEMPRE avere riga chiedi»): un fragment a parte, perché
+     la home la mette anche quando il commento del coach non c'è e al suo posto sta la frase di riserva. */-->
+<th:block th:fragment="loadAsk" th:with="box=${T(app.myono.model.DashboardBox).LOAD}">
+    <form class="box-chat-ask" th:if="${box.name() == 'LOAD'}"
+          th:action="@{/chat/ask}" method="post">
+        <!--/*
+          Which card is being answered, and nothing more than that.
+
+          The comment above nearly always ends by asking something, and what gets typed here is
+          nearly always the answer to it. Sent on its own it arrives in the chat as a sentence about
+          nothing - reported with a screenshot of the coach replying that it was a Training Coach
+          and not a search engine, to an athlete who had just answered its own question about their
+          calves.
+
+          The name of the box travels, not the question. The server reads the question out of this
+          athlete's own stored advice: a sentence taken from a form field and written into the
+          thread as the coach's turn would let a browser put words in the coach's mouth.
+        */-->
+        <input type="hidden" name="box" th:value="${box.name()}">
+        <!--/* IL MICROFONO NELLA CASELLA (07/11, Luca: «La casella per rispondere ai consigli del coach deve sempre avere
+             l'iconcina del microfono [...] se ho la tastiera aperta il microfono non riesco a attivarlo»): con la tastiera
+             su, quello della barra in basso è coperto. È il microfono del pasto - «Dettare in una casella» di app.js detta
+             nel campo che ha accanto, e lo accende solo dove il browser sa trascrivere -, e la risposta parte con la freccia. */-->
+        <span class="box-chat-field">
+            <input class="box-chat-ask-input" type="text" name="ask" th:maxlength="${T(app.myono.dto.TextLimits).QUICK_QUESTION}"
+                   th:attr="aria-label=#{chat.ask.placeholder},placeholder=#{chat.ask.placeholder}">
+            <button type="button" class="box-chat-mic" data-dictate hidden
+                    th:attr="aria-label=#{chat.dictate},data-listening-label=#{chat.dictateStop}">
+                <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor"
+                     stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <rect x="9" y="3" width="6" height="11" rx="3"/>
+                    <path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/>
+                </svg>
+            </button>
+        </span>
+        <button class="box-chat-ask-send" type="submit"
+                th:attr="aria-label=#{chat.send}" th:title="#{chat.send}">
+            <span aria-hidden="true">&#8593;</span>
+        </button>
     </form>
 </th:block>
 

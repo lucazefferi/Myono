@@ -205,6 +205,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-11-15 (10) — Un allenamento si registra fino a sette giorni fa, dal coach in chat e dal foglio; oltre il coach lo dice con la sua frase, e la conferma dice in che settimana è andato
 - 2026-11-16 (3) — In chat ogni proposta che tocca sedute è una carta come la vetrina: le righe in fila, le linee della settimana, il collegamento
 - 2026-11-16 (4) — «Com'è adesso?» su un dolore o un infortunio aperto: tre bottoni colorati in chat, chiesti dal coach o da Java dopo due giorni o la finestra del tipo d'infortunio
+- 2026-11-17 — La carta Oggi si riscrive solo con 20 punti di condizione dal mattino, ha sempre la riga «Chiedi», e la frase di riserva è un consiglio
 
 ### Allenamenti, schede, programmi, calendario e percorso dell'atleta
 
@@ -50718,3 +50719,27 @@ di sempre (`PainFollowUp`), e non l'ho cambiata. Un infortunio appena scritto no
 dei messaggi di un giorno in cui la carta non è ancora stata scritta (con la carta del giorno già fatta il giro esce prima, e
 risparmia la query): la prima carta arriva comunque dopo almeno due giorni, e una strada sola per la lettura è una strada da
 tenere. Una finestra letta non si mostra all'atleta: decide quando si chiede, non cosa fare.
+
+## 2026-11-17 — La carta Oggi si riscrive solo con 20 punti di condizione dal mattino, ha sempre la riga «Chiedi», e la frase di riserva è un consiglio
+
+**Cosa non andava.** Sulla home di Davide (app 1.13.49) la carta «Oggi» mostrava una frase fissa, senza «Myono dice» e
+senza la riga per chiedere: la lettura del coach era trattenuta (`BoxAdvice.isWithheld`, `CoachTopicPolicy`) e
+`DashboardCommentService.stored()` la scarta, quindi restava la nota sotto l'anello. E il commento, quando c'era, si
+riscriveva «a caso più volte al giorno»: l'impronta dei fatti prendeva l'anello della condizione a decine, e chi
+recupera cambia decina ogni due ore (Davide: «Bisogna dargli delle regole anche lì. Di aggiornarsi solo quando entrano
+nuove informazioni significative»).
+
+**Cosa si fa ora (Luca/Davide, 17/11).**
+- **La condizione cambia il commento solo dopo 20 punti dalla condizione del mattino** (`DashboardSummary.MOVED_BY`,
+  `factsFingerprint(morning)`: il mattino sono le 06:00 del giorno dell'atleta, `DashboardCommentService.morningOf`). Il
+  resto dell'impronta è quello di prima (settimana, programma, allenamenti, check-up). I tetti di `LIMITI.md` non cambiano.
+- **Il messaggio alternativo è elaborato**: la nota sulla condizione, un consiglio tecnico per la sua fascia
+  (`dashboard.readiness.tip.*`) e, se c'è un dolore aperto, la zona e un invito alla prudenza
+  (`dashboard.readiness.tip.pain`, zone da `PainFollowUp.openZones` sulla lista già letta: nessuna query in più). È testo
+  fisso, non del modello: niente costo e niente da controllare.
+- **La carta ha sempre la riga «Chiedi»** (`box-comment :: loadAsk`), anche con la frase di riserva. Fa eccezione «Come va?»
+  (`painAsk`), che prende il posto di commento e riga finché il dolore non ha il suo numero.
+
+**Non fatto, e perché.** La causa per cui la lettura veniva trattenuta non è verificata (ipotesi: le regole sui dolori del
+15/11): senza i log di produzione non si sa; si propone di registrare il motivo del trattenimento. Il vuoto di circa 150 px
+sotto la carta sulla home di Davide non è spiegato.

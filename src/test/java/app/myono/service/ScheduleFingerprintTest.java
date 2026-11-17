@@ -74,7 +74,7 @@ class ScheduleFingerprintTest {
         summary = mock(DashboardSummary.class);
         // The shared figures never move in this test. Anything that changes is a schedule, which is
         // the whole question: does a fingerprint made only of these figures notice?
-        when(summary.factsFingerprint()).thenReturn("42p-aaaaaaaaaaaaaaaaaaaaaaaa");
+        when(summary.factsFingerprint(org.mockito.ArgumentMatchers.any())).thenReturn("42p-aaaaaaaaaaaaaaaaaaaaaaaa");
         when(dashboard.summaryFor(any(UUID.class))).thenReturn(summary);
 
         // The athlete has nothing dated, which is what the real service returns as "none". Stubbed

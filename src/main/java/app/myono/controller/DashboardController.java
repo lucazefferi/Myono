@@ -639,6 +639,8 @@ public class DashboardController {
         var painAsk = painFollowUp.dueFor(openPains, athlete.now(),
                 org.springframework.context.i18n.LocaleContextHolder.getLocale()).orElse(null);
         model.addAttribute("painAsk", painAsk);
+        model.addAttribute("fallbackPains", painFollowUp.openZones(openPains,
+                org.springframework.context.i18n.LocaleContextHolder.getLocale()));
         // «Quanto hai spinto?» (07/11): l'ultimo allenamento delle 48 ore che non lo dice, uno alla volta; una riga
         // dall'indice degli allenamenti. Dopo i dolori, che chiedono per primi.
         if (efforts != null) {

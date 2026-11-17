@@ -93,4 +93,25 @@ class TheConditionSaysWhatItTakesTest {
         assertThat(textOf(page, "(?s)<p class=\"muted readiness-note\">(.*?)</p>"))
                 .startsWith("Oggi il corpo è un po' sotto");
     }
+
+    /**
+     * Luca, 17/11: «Carta deve SEMPRE avere riga chiedi» e il messaggio alternativo «abbastanza elaborato». Quando il
+     * commento del coach non c'e' (la lettura trattenuta), la carta Oggi non e' una frase sola: nota, consiglio tecnico,
+     * la riga per chiedere; e con un dolore aperto, la salute.
+     */
+    @Test
+    @DisplayName("senza il commento del coach la carta ha la nota, il consiglio tecnico e la riga per chiedere")
+    void theFallbackIsElaborateAndKeepsTheAskRow() {
+        Map<String, Object> model = new HashMap<>();
+        model.put("summary", new DashboardSummary(100, 1.0, List.of(), List.of(), List.of(),
+                DashboardSummary.PlannedWeek.none(), ConditionToday.none()));
+        model.put("energy", new app.myono.dto.DailyEnergy(232, false, 353));
+        model.put("checkInForm", new DailyCheckInForm());
+        model.put("fallbackPains", "polpaccio sinistro");
+        String page = TemplatePages.view("fragments/readiness-hero :: hero", model);
+
+        assertThat(page).as("la riga per chiedere c'e' sempre").contains("box-chat-ask").contains("name=\"ask\"");
+        String note = textOf(page, "(?s)<p class=\"muted readiness-note\">(.*?)</p>");
+        assertThat(note).contains("Consiglio").contains("polpaccio sinistro").contains("dolore aperto");
+    }
 }
