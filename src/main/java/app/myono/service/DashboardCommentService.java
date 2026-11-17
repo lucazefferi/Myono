@@ -531,15 +531,6 @@ public class DashboardCommentService {
     }
 
     /**
-     * Il mattino dell'atleta, alle sei del suo giorno: il punto da cui la condizione conta come mossa (Luca, 17/11: «cambio
-     * condizione rendiamolo significativo dopo 20 punti dalla condizione del mattino»; {@link DashboardSummary#MOVED_BY}).
-     * Prima delle sei la condizione non e' ancora mossa.
-     */
-    static java.time.Instant morningOf(AthleteNow now) {
-        return now.today().atTime(6, 0).atZone(now.zone()).toInstant();
-    }
-
-    /**
      * The boxes whose advice the page should fetch as it paints.
      *
      * <p>Everything the freshness rules decide, in one place: a box with nothing written, a box
@@ -577,7 +568,7 @@ public class DashboardCommentService {
         // The summary is handed in rather than fetched. It is cached, so asking again was cheap
         // rather than free - but the dashboard had already built it two lines earlier, and a page
         // that reads the same thing twice in one render is a page that can read two versions of it.
-        String summaryFacts = summary.factsFingerprint(morningOf(now));
+        String summaryFacts = summary.factsFingerprint();
         Map<DashboardBox, BoxAdvice> stored = onFile;
         // The dated sessions, read once for the whole page.
         //
@@ -1038,7 +1029,7 @@ public class DashboardCommentService {
         LocalDate day = daysFor(now).of(box);
         DashboardSummary summary = dashboard.summaryFor(userId);
         PlannedSessionService.Agenda agenda = planned.agenda(userId);
-        String facts = factsFor(box, sharedFacts(userId, now, summary.factsFingerprint(morningOf(now)),
+        String facts = factsFor(box, sharedFacts(userId, now, summary.factsFingerprint(),
                 shortDigest(agenda.fingerprint()), agenda.todayAndTomorrow(), summary.checkUpMark(), null),
                 () -> plans.all(userId));
         BoxAdvice existing = comments.advice(userId).get(box);

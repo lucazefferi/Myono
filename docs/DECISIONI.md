@@ -205,7 +205,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-11-15 (10) — Un allenamento si registra fino a sette giorni fa, dal coach in chat e dal foglio; oltre il coach lo dice con la sua frase, e la conferma dice in che settimana è andato
 - 2026-11-16 (3) — In chat ogni proposta che tocca sedute è una carta come la vetrina: le righe in fila, le linee della settimana, il collegamento
 - 2026-11-16 (4) — «Com'è adesso?» su un dolore o un infortunio aperto: tre bottoni colorati in chat, chiesti dal coach o da Java dopo due giorni o la finestra del tipo d'infortunio
-- 2026-11-17 — La carta Oggi si riscrive solo con 20 punti di condizione dal mattino, ha sempre la riga «Chiedi», e la frase di riserva è un consiglio
+- 2026-11-17 — La carta Oggi si riscrive solo quando la condizione cambia fascia, ha sempre la riga «Chiedi», e la frase di riserva è un consiglio
 
 ### Allenamenti, schede, programmi, calendario e percorso dell'atleta
 
@@ -50720,7 +50720,7 @@ dei messaggi di un giorno in cui la carta non è ancora stata scritta (con la ca
 risparmia la query): la prima carta arriva comunque dopo almeno due giorni, e una strada sola per la lettura è una strada da
 tenere. Una finestra letta non si mostra all'atleta: decide quando si chiede, non cosa fare.
 
-## 2026-11-17 — La carta Oggi si riscrive solo con 20 punti di condizione dal mattino, ha sempre la riga «Chiedi», e la frase di riserva è un consiglio
+## 2026-11-17 — La carta Oggi si riscrive solo quando la condizione cambia fascia, ha sempre la riga «Chiedi», e la frase di riserva è un consiglio
 
 **Cosa non andava.** Sulla home di Davide (app 1.13.49) la carta «Oggi» mostrava una frase fissa, senza «Myono dice» e
 senza la riga per chiedere: la lettura del coach era trattenuta (`BoxAdvice.isWithheld`, `CoachTopicPolicy`) e
@@ -50730,9 +50730,12 @@ recupera cambia decina ogni due ore (Davide: «Bisogna dargli delle regole anche
 nuove informazioni significative»).
 
 **Cosa si fa ora (Luca/Davide, 17/11).**
-- **La condizione cambia il commento solo dopo 20 punti dalla condizione del mattino** (`DashboardSummary.MOVED_BY`,
-  `factsFingerprint(morning)`: il mattino sono le 06:00 del giorno dell'atleta, `DashboardCommentService.morningOf`). Il
-  resto dell'impronta è quello di prima (settimana, programma, allenamenti, check-up). I tetti di `LIMITI.md` non cambiano.
+- **La condizione cambia il commento solo quando passa da una fascia all'altra** (Luca/Davide, 17/11; la prima versione
+  diceva «20 punti dalla condizione del mattino», e subito dopo: «cambio condizione si fa significativo nel momento in cui
+  passa da una fascia all'altra»). L'impronta dei fatti prende `DashboardSummary.bandOf(anello)` - pronto, buona
+  condizione, attenzione, riposo consigliato, riposo assoluto - al posto della decina. Il resto dell'impronta è quello di
+  prima (settimana, programma, allenamenti, check-up). I tetti di `LIMITI.md` non cambiano. Un anello fermo sul confine fra
+  due fasce può far riscrivere due volte: i tetti del giorno lo fermano.
 - **Il messaggio alternativo è elaborato**: la nota sulla condizione, un consiglio tecnico per la sua fascia
   (`dashboard.readiness.tip.*`) e, se c'è un dolore aperto, la zona e un invito alla prudenza
   (`dashboard.readiness.tip.pain`, zone da `PainFollowUp.openZones` sulla lista già letta: nessuna query in più). È testo

@@ -107,19 +107,10 @@ public record DashboardSummary(
      * giorni con «2 / 1 Palestra», perché la seduta in più valeva il 200% del piano.
      */
     private double deficitAt(Instant now) {
-        return deficitAt(now, null);
-    }
-
-    /**
-     * Quello che i soli allenamenti finiti prima di {@code onlyEndedBefore} tolgono alla condizione a {@code now}: come era
-     * la mattina, con gli allenamenti di allora (null: tutti). Serve all'impronta del commento (vedi {@link #movedSince}).
-     */
-    private double deficitAt(Instant now, Instant onlyEndedBefore) {
         double perHour = pace.pointsPerHour();
         double deficit = 0;
         Instant clock = null;
-        for (WorkoutCost cost : costsInOrder(now).stream()
-                .filter(one -> onlyEndedBefore == null || one.end().isBefore(onlyEndedBefore)).toList()) {
+        for (WorkoutCost cost : costsInOrder(now)) {
             Instant end = cost.end().isAfter(now) ? now : cost.end();
             if (clock != null) {
                 deficit = Math.max(0, deficit - perHour * hoursBetween(clock, end));
@@ -440,50 +431,24 @@ public record DashboardSummary(
      * to read straight off a row when working out why a sentence was rewritten, and they cost eight
      * characters.
      *
-     * <p>L'anello entra a decine (11/10): dal riposo sale ogni ora, e il numero esatto avrebbe fatto riscrivere il commento
-     * a ogni visita, finché il tetto di riscritture del giorno non lo fermava su un numero vecchio.
+     * <p>L'anello entra a fasce (17/11, Luca: «cambio condizione [...] significativo nel momento in cui passa da una fascia
+     * all'altra»): dal riposo sale ogni ora, e il numero esatto - poi la decina, che cambiava ogni due ore - faceva riscrivere
+     * il commento a caso più volte al giorno. Cambia solo quando la parola cambia (pronto, buona condizione, attenzione,
+     * riposo consigliato, riposo assoluto: {@link #bandOf}).
      */
     public String factsFingerprint() {
-        return factsFingerprintAt(Instant.now(), null);
+        return factsFingerprintAt(Instant.now());
     }
 
-    /** {@link #factsFingerprint()} a un'ora data, come {@link #readinessAt}; la condizione non vi entra. */
+    /** {@link #factsFingerprint()} a un'ora data, come {@link #readinessAt}. */
     String factsFingerprintAt(Instant now) {
-        return factsFingerprintAt(now, null);
-    }
-
-    /**
-     * L'impronta dei fatti con la condizione del mattino: il commento del coach si riscrive per la condizione solo quando
-     * si e' mossa di 20 punti dal mattino (Davide, 17/11, il commento «si aggiorna a caso piu' volte al giorno»; Luca:
-     * «cambio condizione rendiamolo significativo dopo 20 punti dalla condizione del mattino»). Prima entrava a decine,
-     * e l'anello che risale con le ore faceva riscrivere il commento a ogni decina.
-     *
-     * @param morning l'istante del mattino dell'atleta; null: la condizione non conta
-     */
-    public String factsFingerprint(Instant morning) {
-        return factsFingerprintAt(Instant.now(), morning);
-    }
-
-    /** {@link #factsFingerprint(Instant)} a un'ora data. */
-    String factsFingerprintAt(Instant now, Instant morning) {
         Integer ring = readinessAt(now);
         String facts = weekPercent() + "/" + (isAgainstPlan() ? "plan" : "usual")
-                + "/" + (ring == null ? null : movedSince(now, morning))
+                + "/" + (ring == null ? null : bandOf(ring))
                 + "/" + (plannedWeek == null ? "-" : plannedWeek.counters().toString())
                 + "/" + trainingFingerprint();
         return weekPercent() + (isAgainstPlan() ? "p" : "u") + "-" + digestOf(facts);
     }
-
-    /** Quanti passi interi da {@link #MOVED_BY} punti la parte di carico della condizione ha fatto dal mattino (con segno). */
-    int movedSince(Instant now, Instant morning) {
-        if (morning == null || !now.isAfter(morning)) {
-            return 0;
-        }
-        return (int) ((deficitAt(now) - deficitAt(morning, morning)) / MOVED_BY);
-    }
-
-    /** Quanto deve muoversi la condizione dal mattino perche' valga come una novita' (Luca, 17/11). */
-    public static final int MOVED_BY = 20;
 
     /**
      * Il check-up letto dall'anello, per l'impronta del consiglio in testa: vuoto senza, e un segno che cambia a ogni

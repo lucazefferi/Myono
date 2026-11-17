@@ -26,8 +26,8 @@ Il dettaglio di come la chat rifiuta gli argomenti fuori tema, con i casi di pro
 | **Note sullo stesso argomento** | dal 22/10, la nota che prende il posto di una nuova e delle vecchie che parlano della stessa cosa; le vecchie si chiudono (§7); dal 09/11 **una nota per argomento** (una parte del corpo per nota, le preferenze a parte), ognuna con la data di quando era stata detta, e una nota che mescola più argomenti si divide (`docs/DECISIONI.md` 2026-11-09 (16)) | `NoteMerger` |
 | **Domanda su una nota da ricontrollare** | dal 09/11, una riga: «Come va il gomito, fa ancora male dopo le partite?», scritta con le parole della nota senza citarla; quale nota e quando lo decide Java (`NoteFollowUp`: un mese dopo, o due giorni se in «Dolori e infortuni» quella parte non ha niente di aperto), e la fa il buongiorno in chat | `NoteFollowUp` |
 
-> **[17/11]** La carta «Oggi» (riquadro LOAD) riscrive il commento solo quando la condizione si muove di 20 punti dalla
-> condizione delle 06:00 (prima: a ogni decina dell'anello, più volte al giorno), oltre ai fatti di sempre. Quando il commento
+> **[17/11]** La carta «Oggi» (riquadro LOAD) riscrive il commento solo quando la condizione passa da una fascia all'altra
+> (prima: a ogni decina dell'anello, più volte al giorno), oltre ai fatti di sempre. Quando il commento
 > non c'è (lettura trattenuta dal controllo), la home mostra un messaggio di riserva scritto da Java, non dal modello: la
 > nota sulla condizione, un consiglio tecnico per la fascia e, con un dolore aperto, la zona con un invito alla prudenza; e
 > la riga «Chiedi» c'è sempre. Nessuna chiamata in più, nessun tetto cambiato (`docs/DECISIONI.md`, 2026-11-17).
