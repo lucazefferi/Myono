@@ -953,16 +953,24 @@ public class WorkoutSessionService {
      * esercizi già in scheda»</i>. La serie resta di questa seduta, a meno che l'atleta non spunti
      * «Memorizza per prossime sedute» ({@link #keepInPlan}). Non su un esercizio tolto per oggi, che
      * le serie non le mostra. Fino a {@link #MAX_SETS_PER_EXERCISE}, per la ragione del tetto degli
-     * esercizi: un bottone e' qualcosa che un invio bloccato puo' premere in un giro.
+     * esercizi: un bottone e' qualcosa che un invio bloccato puo' premere in un giro. Anche su un esercizio concluso
+     * dalla spunta dell'ultima serie (18/11): lo riapre.
      *
      * @return whether a set was added
      */
     @Transactional
     public boolean addSet(UUID userId, UUID sessionId, UUID exerciseLogId) {
-        return openExercise(userId, sessionId, exerciseLogId)
+        return sessions.findByIdAndUserId(sessionId, userId)
+                .filter(session -> !session.isFinished())
+                .flatMap(session -> session.exercise(exerciseLogId))
                 .filter(exercise -> !exercise.isLeftOut())
                 .filter(exercise -> exercise.getSets().size() < MAX_SETS_PER_EXERCISE)
-                .map(exercise -> exercise.addEmptySet(ids.newId()) != null)
+                .map(exercise -> {
+                    // Un esercizio concluso dalla spunta dell'ultima serie si riapre con la serie nuova (Davide, 18/11):
+                    // la serie vuota non e' spuntata, quindi l'esercizio non e' piu' finito.
+                    exercise.reopen();
+                    return exercise.addEmptySet(ids.newId()) != null;
+                })
                 .orElse(false);
     }
 

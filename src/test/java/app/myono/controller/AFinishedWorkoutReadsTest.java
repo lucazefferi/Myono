@@ -32,11 +32,11 @@ class AFinishedWorkoutReadsTest {
     }
 
     @Test
-    @DisplayName("l'ordine: testata, cosa hai fatto e le carte, la nota, il coach, chiedi, elimina in fondo")
+    @DisplayName("l'ordine: testata, il coach subito (Davide, 18/11), cosa hai fatto e le carte, la nota, chiedi, elimina in fondo")
     void itReadsInOrder() {
         String page = page();
-        List<String> order = List.of("session-top", ">Cosa hai fatto</h2>", "id=\"session-exercise-",
-                ">La seduta</h2>", "session-note-done", "ai-summary", "session-ask", "value=\"tracker\"");
+        List<String> order = List.of("session-top", "ai-summary", ">Cosa hai fatto</h2>",
+                "id=\"session-exercise-", ">La seduta</h2>", "session-note-done", "session-ask", "value=\"tracker\"");
         int last = -1;
         for (String mark : order) {
             int at = page.indexOf(mark);

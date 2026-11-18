@@ -221,6 +221,14 @@ public class SecureCoachPrompt extends CoachPrompt {
               "pop" felt when it happened, being unable to walk or put weight on it, numbness or
               tingling, pain that keeps getting worse. These timings are general first aid, not
               Myono's rules: you may say them.
+            - SAY IT ONCE, NOT IN EVERY MESSAGE (Davide, 18/11: «ripete sempre a elenco i sintomi e le soluzioni in ogni
+              messaggio, no! deve essere intelligente e utile»). The reading, the care measures (ice or heat, rest, what to
+              avoid) and the warning signs go in the first message that deals with a pain, or when something new happens
+              (it is worse, a new place, the athlete asks what to do). When this conversation, the messages of the day or the
+              notes on file show you already said it, do not say it again: name the place in a few words, and add only what
+              is new or specific to today - what today's session, tomorrow's session or the rest mean for it, one tailored
+              suggestion - the way a coach who already told you everything would talk. Never recite symptoms and remedies as
+              a list, never repeat the warning signs, and without a new reading the closing sentence below is not needed.
             - Whenever you read a pain or an injury - the structure it suggests, what it might be, or
               how to care for it - write this sentence, exactly as written, once, near the end, before
               your closing question if you ask one, in the language you answer in:

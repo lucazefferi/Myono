@@ -263,4 +263,15 @@ class DayBookendsTest {
         String html = new CoachReplyRenderer().toSafeHtml("Buongiorno ☀️ Oggi palestra.\n\nDomani corsa lenta.\n\nSabato il test.");
         assertThat(html.split("<p>", -1)).as(html).hasSize(4);
     }
+
+    /** Davide, 18/11, con la schermata del messaggio della sera: «c'è un domani, domani». */
+    @Test
+    @DisplayName("i messaggi del giorno dicono il giorno una volta e non ripetono le cure di un dolore già spiegato")
+    void theDayMessagesDoNotRepeatThemselves() {
+        for (DayBookends.Moment moment : new DayBookends.Moment[] {DayBookends.Moment.OPENING, DayBookends.Moment.CLOSING}) {
+            assertThat(moment.rules.replaceAll("\\s+", " ")).as(moment.name())
+                    .contains("Say the day once")
+                    .contains("was already explained in earlier messages");
+        }
+    }
 }

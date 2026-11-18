@@ -206,6 +206,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-11-16 (3) — In chat ogni proposta che tocca sedute è una carta come la vetrina: le righe in fila, le linee della settimana, il collegamento
 - 2026-11-16 (4) — «Com'è adesso?» su un dolore o un infortunio aperto: tre bottoni colorati in chat, chiesti dal coach o da Java dopo due giorni o la finestra del tipo d'infortunio
 - 2026-11-17 (2) — Le descrizioni delle sedute dicono prima il riscaldamento, poi la parte centrale, poi il defaticamento
+- 2026-11-18 — Dopo l'allenamento: commento e sforzo in cima, il consiglio non aspetta, il commento giudica; serie aggiungibili dopo la spunta; un dolore si spiega una volta; il pasto sopra la barra della tastiera
 - 2026-11-17 — La carta Oggi si riscrive solo quando la condizione cambia fascia, ha sempre la riga «Chiedi», e la frase di riserva è un consiglio
 
 ### Allenamenti, schede, programmi, calendario e percorso dell'atleta
@@ -50767,3 +50768,46 @@ veloce, salite, circuito; italiano e inglese) seguono l'ordine in cui si fa la s
 defaticamento. Cambiano solo le parole, non i numeri né i parametri.
 
 **Non fatto.** Le descrizioni scritte dal coach in chat non passano di qui; se il modello le ordina male è un altro difetto.
+
+## 2026-11-18 — Dopo l'allenamento: commento e sforzo in cima, il consiglio non aspetta, il commento giudica; serie aggiungibili dopo la spunta; un dolore si spiega una volta; il pasto sopra la barra della tastiera
+
+Da un messaggio di Davide con cinque richieste e due domande, dopo la v1.13.51. Una per una, con quello che non andava.
+
+**1. Il consiglio della home dopo l'allenamento non si aggiornava subito.** «Termina allenamento» e «Quanto hai spinto?»
+erano tocchi come gli altri (`TouchInterceptor`): il consiglio di prima restava, «si aggiorna fra poco», per altri cinque
+minuti (`AthleteTouches.QUIET`, 04/11). Alle 15:36 la home mostrava ancora il commento delle 13:02; quello nuovo è del 15:38.
+Ora i due gesti chiudono il tocco come il check-up (`SETTLING_GESTURE`): tornato sulla home, il consiglio si riscrive subito.
+
+**2 e 3. Il commento della seduta e la barra dello sforzo in cima.** Il riepilogo del coach stava in fondo alla pagina, dopo le
+carte di tutti gli esercizi, e si vedeva solo scorrendo. Ora, a seduta finita, sono in cima: «Quanto hai spinto?», poi il
+riquadro del coach (con «Myono sta scrivendo» finché non arriva), poi «Cosa hai fatto» e le carte. Non fatto: il tempo che il
+modello impiega a scrivere il commento resta (qualche secondo); cambia dove si vede, non quanto ci mette. Il ritardo che
+Davide vede *prima* della pagina chiusa non l'ho riprodotto: «Termina» scrive solo sul database e lascia in sottofondo la
+lettura delle note; senza una misura sul suo telefono non ho toccato niente.
+
+**4. Il commento alla seduta giudica, non riepiloga.** Il prompt della palestra (`GymCoachPrompt`) ha una regola nuova: mai
+rileggere serie, ripetizioni e carichi, ma valutare (contro la scheda e l'ultima volta, cosa avanza o si ferma, cosa vuol dire
+per il recupero delle prossime 48 ore con il resto della settimana) e chiudere con una cosa da fare.
+
+**5. Si può aggiungere una serie dopo averle spuntate tutte.** La spunta dell'ultima serie conclude l'esercizio (24/10) e il
+bottone «Aggiungi serie» spariva: in una scheda fatta al momento, con una serie sola, non se ne poteva aggiungere un'altra.
+Ora il bottone resta finché la seduta è aperta e la serie nuova riapre l'esercizio (`WorkoutSessionService.addSet`). Numeri e
+note di un esercizio concluso restano in sola lettura.
+
+**6. La condizione che scende dopo l'allenamento.** Domanda di Davide: 32 alle 15:30, 16 alle 20:30. Il tempo da solo non la
+fa mai scendere (`ReadinessFatigueTest`): sale con il riposo. Scende quando entra un'informazione nuova: lo sforzo detto
+(l'allenamento costava come stima dalla durata, e con «quanto hai spinto» costa quello che è stato), un dolore nuovo o un
+numero di passi che supera il solito. Non l'ho potuto verificare sui suoi dati; la barra dello sforzo in cima alla seduta
+(punto 3) fa sì che il costo giusto sia noto subito, e non ore dopo. Non fatto: nessun tetto alla discesa, perché uno sforzo
+alto è davvero un costo più alto.
+
+**7. Un dolore già spiegato non si ripete.** La regola del 15/11 (lettura, cura, segnali, chiusura) valeva per ogni risposta
+che nomina un dolore, e il messaggio della sera la ripeteva intera, con un «Domani, domani». `WHEN_IT_HURTS` dice ora di
+farlo una volta, e di nuovo solo se c'è un fatto nuovo; i messaggi del mattino e della sera dicono il giorno una volta e, per
+un dolore già spiegato, solo cosa cambia per oggi o domani. Resta la regola di Luca: la chiusura «Ricorda che non sono un
+dispositivo medico…» accompagna ogni lettura nuova, e il secondo controllo la chiede ancora lì.
+
+**8. «Pasto» dalla barra delle azioni, sopra la barra della tastiera.** La riga del pasto finiva sotto le frecce e la spunta
+che iOS mette sopra la tastiera (visibile nella vista, ma coprente): il calcolo del 13/11 lasciava 12 punti. Ora lascia il posto
+della barra (`BARRA_TASTIERA`) e porta sopra la tastiera tutta la carta del pasto, quando ci sta (`sopraLaTastiera`). Non
+provato su un iPhone vero: solo il banco; da guardare dopo il deploy.

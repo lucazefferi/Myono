@@ -84,4 +84,14 @@ class GymCoachPromptTest {
                 .contains("5. A set that says \"NOT DONE\" was not performed.")
                 .contains("unless every set is done, never describe unperformed sets as");
     }
+
+    /** Davide, 18/11: «si limita a riepilogare cosa hai fatto, non ha senso, so già quante serie ho fatto». */
+    @Test
+    @DisplayName("the rules ask for a judgement and one thing to do, and forbid reading the sets back")
+    void theCommentJudgesInsteadOfRecapping() {
+        assertThat(prompt.systemPrompt(app.myono.model.SupportedLanguage.ITALIAN).replaceAll("\\s+", " "))
+                .contains("WHAT THE COMMENT IS FOR")
+                .contains("never list their sets, repetitions or loads back to them")
+                .contains("ONE concrete thing to do");
+    }
 }

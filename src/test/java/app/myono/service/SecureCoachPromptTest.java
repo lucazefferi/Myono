@@ -175,4 +175,15 @@ class SecureCoachPromptTest {
                 .contains("call no draft, proposal or write tool")
                 .contains("A mutation proposal starts only after the athlete supplies a concrete desired change");
     }
+
+    /** Davide, 18/11: «ripete sempre a elenco i sintomi e le soluzioni in ogni messaggio, no!». */
+    @Test
+    @DisplayName("la lettura di un dolore e le cure si dicono una volta, non in ogni messaggio")
+    void aPainIsExplainedOnceNotInEveryMessage() {
+        String rules = SecureCoachPrompt.WHEN_IT_HURTS.replaceAll("\\s+", " ");
+
+        assertThat(rules).contains("SAY IT ONCE, NOT IN EVERY MESSAGE")
+                .contains("do not say it again")
+                .contains("never repeat the warning signs");
+    }
 }

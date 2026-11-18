@@ -101,8 +101,9 @@ class ConcludeAnExerciseTest {
         String card = card(pages.with(after).open(workout.id()).page(), squat);
 
         assertThat(head(card)).doesNotContain("open=\"open\"").contains("is-concluded");
+        // Davide, 18/11: la serie in piu' si aggiunge anche dopo («+ Aggiungi serie» resta), e riapre l'esercizio.
         assertThat(card).contains("Concluso")
-                .doesNotContain("name=\"addSet\"")
+                .contains("name=\"addSet\"")
                 .doesNotContain("session-swap-open");
         String form = TemplatePages.element(card, "id=\"exercise-form-" + squat.id() + "\"");
         assertThat(form.split("class=\"session-box\"", -1)).hasSize(10);

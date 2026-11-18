@@ -32,6 +32,12 @@ Il dettaglio di come la chat rifiuta gli argomenti fuori tema, con i casi di pro
 > nota sulla condizione, un consiglio tecnico per la fascia e, con un dolore aperto, la zona con un invito alla prudenza; e
 > la riga «Chiedi» c'è sempre. Nessuna chiamata in più, nessun tetto cambiato (`docs/DECISIONI.md`, 2026-11-17).
 
+> **[18/11]** Il commento alla seduta di palestra giudica e non riepiloga (regola nel prompt di `GymCoachPrompt`: mai
+> rileggere serie, ripetizioni e carichi; una valutazione e una cosa da fare). La lettura di un dolore, le cure e i segnali si
+> dicono una volta (`SecureCoachPrompt.WHEN_IT_HURTS`), e i messaggi del mattino e della sera non le ripetono per un dolore già
+> spiegato. Il consiglio della home dopo «Termina» e «Quanto hai spinto?» non aspetta i cinque minuti (`docs/DECISIONI.md`,
+> 2026-11-18).
+
 Ci sono anche chiamate interne che l'atleta non legge come consigli: il riassunto della
 conversazione, l'estrazione di una nota da cio' che l'atleta ha scritto, la lettura del carico di un
 esercizio (dal 10/10 solo di un nome libero: un esercizio collegato al catalogo prende il carico dal catalogo, e i

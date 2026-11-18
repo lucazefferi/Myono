@@ -9960,12 +9960,20 @@ document.addEventListener('toggle', function (event) {
    * su un telefono alto non si muove niente.
    */
   var sopraFino = 0;
+  /* L'altezza della barra con le frecce e la spunta che iOS mette sopra la tastiera, in punti. */
+  var BARRA_TASTIERA = 60;
   function sopraLaTastiera() {
     var campo = casella();
     if (!campo || document.activeElement !== campo || !window.visualViewport) return;
     var riga = campo.closest('.meal-row-fields') || campo;
     var vista = window.visualViewport;
-    var coperta = riga.getBoundingClientRect().bottom - (vista.offsetTop + vista.height - 12);
+    /* LA BARRA DELLA TASTIERA DI iOS (frecce e spunta, 18/11: Davide, con due catture - «Foto 1 prendendo comando rapido
+       pasto apre così, è orribile, deve aprire come foto 2»): sta sopra la tastiera ma dentro la vista visibile, e copriva la
+       riga che il calcolo di prima credeva libera, 12 punti sopra il fondo. Si lascia il suo posto (BARRA_TASTIERA), e si
+       porta sopra la tastiera tutta la carta del pasto, non solo la riga, quando ci sta: la foto 2 e' una carta intera. */
+    var carta = campo.closest('#pasto');
+    var scheda = carta && carta.getBoundingClientRect().height <= vista.height - BARRA_TASTIERA - 24 ? carta : riga;
+    var coperta = scheda.getBoundingClientRect().bottom - (vista.offsetTop + vista.height - BARRA_TASTIERA - 12);
     if (coperta > 0) window.scrollBy({ top: coperta, left: 0, behavior: 'instant' });
   }
 

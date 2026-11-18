@@ -31,6 +31,15 @@ public class TouchInterceptor implements HandlerInterceptor {
     /** Il check-up, dalle due porte: dopo, il consiglio non aspetta. */
     static final List<String> SETTLES = List.of("/check-in", "/check-up");
 
+    /**
+     * Anche «Termina allenamento» e «Quanto hai spinto?» chiudono il tocco (Davide, 18/11: <i>«Voglio capire perché il
+     * commento in home non si è aggiornato immediatamente dopo aver finito la sessione»</i>): erano tocchi come gli altri, e
+     * la home teneva il consiglio di prima per altri cinque minuti - quando l'atleta, uscito dalla seduta, la riapre
+     * proprio per leggere quello nuovo. Sono i due gesti che cambiano quello che il consiglio deve dire.
+     */
+    static final java.util.regex.Pattern SETTLING_GESTURE =
+            java.util.regex.Pattern.compile("/sessions/[^/]+/finish|/sforzo(/dopo)?");
+
     private final AthleteTouches touches;
     private final CurrentUserProvider currentUser;
 
@@ -49,7 +58,7 @@ public class TouchInterceptor implements HandlerInterceptor {
         if (NOT_A_TOUCH.stream().anyMatch(path::startsWith)) {
             return true;
         }
-        if (SETTLES.contains(path)) {
+        if (SETTLES.contains(path) || SETTLING_GESTURE.matcher(path).matches()) {
             currentUser.find().ifPresent(user -> touches.settled(user.id()));
             return true;
         }

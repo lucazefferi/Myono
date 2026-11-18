@@ -117,7 +117,7 @@ class AConcludedExerciseIsReadOnlyTest {
     }
 
     @Test
-    @DisplayName("concluso, il server non scrive più niente: numeri, serie in più, note")
+    @DisplayName("concluso, il server non scrive più niente: numeri e note")
     void nothingIsWrittenAfterwards() {
         WorkoutExerciseLog squat = planned("Squat", 2);
         WorkoutSetLog first = squat.getSets().get(0);
@@ -128,9 +128,31 @@ class AConcludedExerciseIsReadOnlyTest {
                 .isEqualTo(WorkoutSessionService.ExerciseSave.NOT_OPEN);
         assertThat(first.getWeightKg()).isEqualByComparingTo("40");
         assertThat(first.isCompleted()).isTrue();
-        assertThat(service.addSet(athlete, sessionId, squat.getId())).isFalse();
         service.updateExerciseNote(athlete, sessionId, squat.getId(), "riscritta");
         assertThat(squat.getNote()).isNull();
+        assertThat(squat.getSets()).hasSize(2);
+    }
+
+    /**
+     * Davide, 18/11: <i>«quando spunto una serie da sola chiude automaticamente l'esercizio come completato ma non
+     * permette di aggiungere altre serie»</i>. La serie in più si può aggiungere anche dopo, e riapre l'esercizio.
+     */
+    @Test
+    @DisplayName("una serie aggiunta a un esercizio concluso lo riapre; da un altro atleta o a seduta chiusa no")
+    void aSetCanBeAddedAfterwards() {
+        WorkoutExerciseLog squat = planned("Squat", 1);
+        tickAll(squat);
+        assertThat(squat.isConcluded()).isTrue();
+
+        assertThat(service.addSet(UUID.randomUUID(), sessionId, squat.getId())).as("non d'altri").isFalse();
+        assertThat(service.addSet(athlete, sessionId, squat.getId())).isTrue();
+        assertThat(squat.getSets()).hasSize(2);
+        assertThat(squat.isConcluded()).as("la serie nuova non e' spuntata: non e' piu' finito").isFalse();
+
+        tick(squat, 1);
+        assertThat(squat.isConcluded()).as("spuntata la nuova, di nuovo concluso").isTrue();
+        session.finish();
+        assertThat(service.addSet(athlete, sessionId, squat.getId())).as("a seduta chiusa no").isFalse();
         assertThat(squat.getSets()).hasSize(2);
     }
 
