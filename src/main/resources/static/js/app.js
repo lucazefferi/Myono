@@ -10084,7 +10084,6 @@ document.addEventListener('toggle', function (event) {
   }
 
   var fermaFinoA = false;
-  var caselleA = null;
   document.addEventListener('htmx:beforeSwap', function (event) {
     var dettagli = event.detail || {};
     var vecchia = dettagli.target;
@@ -10097,8 +10096,6 @@ document.addEventListener('toggle', function (event) {
     fermaFinoA = true;
     var pasto = dalPasto(dettagli.requestConfig && dettagli.requestConfig.elt);
     allaCarta = pasto;
-    var caselle = pasto ? document.getElementById('macro-oggi') : null;
-    caselleA = caselle ? caselle.getBoundingClientRect().top : null;
     var aperte = Array.prototype.map.call(vecchia.querySelectorAll('details[open]'), chiave)
       .filter(function (k) { return !!k && !(pasto && k === '#pasto'); });
     if (!aperte.length) return;
@@ -10126,13 +10123,11 @@ document.addEventListener('toggle', function (event) {
     if (!nuova || nuova.id !== 'nutrition' || !allaCarta) return;
     allaCarta = false;
     inquadraFino = 0;
-    // Le caselle nuove dove stavano le vecchie: nessuno scorrimento che si veda.
-    var caselle = document.getElementById('macro-oggi');
-    if (caselle && caselleA !== null) {
-      var spostate = caselle.getBoundingClientRect().top - caselleA;
-      if (spostate) window.scrollBy({ top: spostate, left: 0, behavior: 'instant' });
-    }
-    caselleA = null;
+    // La carta intera, in cima (18/11, Davide, con la cattura della carta «Alimentazione» dalla testata ai due bottoni: «Dopo
+    // aver inserito un pasto scritto o delle foto deve rimandare a schermata così»): di colpo, e non morbido, come ogni
+    // inquadratura qui sopra - il pasto e' arrivato, la piega si e' chiusa, e si vede tutto quello che e' cambiato.
+    var carta = document.getElementById('nutrition');
+    if (carta) carta.scrollIntoView({ block: 'start', behavior: 'instant' });
   });
 })();
 

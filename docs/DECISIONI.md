@@ -50811,3 +50811,9 @@ dispositivo medico…» accompagna ogni lettura nuova, e il secondo controllo la
 che iOS mette sopra la tastiera (visibile nella vista, ma coprente): il calcolo del 13/11 lasciava 12 punti. Ora lascia il posto
 della barra (`BARRA_TASTIERA`) e porta sopra la tastiera tutta la carta del pasto, quando ci sta (`sopraLaTastiera`). Non
 provato su un iPhone vero: solo il banco; da guardare dopo il deploy.
+
+**9. Dopo un pasto scritto o con foto la vista va alla carta «Alimentazione» intera (Davide, 18/11, con la cattura).** Dal
+13/11 restava ferma sulle caselle dei numeri, 245 punti sotto la testata della carta, per evitare lo «scatto con scorrimento»
+di allora (Luca). Ora, arrivata la stima e chiusa la piega, la pagina porta la carta in cima di colpo (`afterSwap` in
+`app.js`: `carta.scrollIntoView({ block: 'start', behavior: 'instant' })`), così si vede tutto - testata, numeri, i due bottoni.
+Lo scatto morbido di allora non torna: il movimento è uno, istantaneo, a risposta arrivata. Non provato su un iPhone vero.
