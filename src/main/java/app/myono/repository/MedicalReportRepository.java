@@ -71,6 +71,19 @@ public class MedicalReportRepository {
                 Timestamp.from(when), userId);
     }
 
+    /** Un infortunio da scegliere nel foglio del referto: l'id, il nome e se è guarito. */
+    public record InjuryChoice(UUID id, String name, boolean resolved) {
+    }
+
+    /** Gli infortuni dell'atleta da collegare a un referto, i più recenti per primi (V239). */
+    public List<InjuryChoice> injuryChoices(UUID userId, int most) {
+        return jdbc.query("""
+                SELECT id, name, resolved_on IS NOT NULL AS resolved FROM athlete_injuries
+                WHERE user_id = ? ORDER BY started_on DESC, id DESC LIMIT ?
+                """, (rs, n) -> new InjuryChoice(rs.getObject("id", UUID.class), rs.getString("name"), rs.getBoolean("resolved")),
+                userId, most);
+    }
+
     /** I referti, per zona e lato, il più recente per primo dentro la zona. */
     public List<MedicalReport> reports(UUID userId) {
         return jdbc.query(SELECT + " WHERE user_id = ? ORDER BY taken_on DESC, created_at DESC LIMIT " + MOST_REPORTS,
@@ -97,14 +110,15 @@ public class MedicalReportRepository {
      */
     public boolean saveUnderConsent(UUID userId, MedicalReport report) {
         return jdbc.update("""
-                INSERT INTO medical_reports (id, user_id, name, kind, area, side, taken_on, reported_on, center, body)
-                SELECT ?, c.user_id, ?, ?, ?, ?, ?, ?, ?, ?
+                INSERT INTO medical_reports (id, user_id, name, kind, area, side, taken_on, reported_on, center, body, injury_id)
+                SELECT ?, c.user_id, ?, ?, ?, ?, ?, ?, ?, ?,
+                       (SELECT i.id FROM athlete_injuries i WHERE i.id = ? AND i.user_id = c.user_id)
                 FROM report_consents c
                 WHERE c.user_id = ? AND (SELECT count(*) FROM medical_reports WHERE user_id = ?) < ?
                 """, report.id(), report.name(), report.kind().name(), report.area() == null ? null : report.area().name(),
                 report.side().name(), Date.valueOf(report.takenOn()),
                 report.reportedOn() == null ? null : Date.valueOf(report.reportedOn()), report.center(), report.body(),
-                userId, userId, MOST_REPORTS) == 1;
+                report.injuryId(), userId, userId, MOST_REPORTS) == 1;
     }
 
     /** Corregge un referto; il testo cambiato toglie la spiegazione, che non parla più di lui. */
@@ -112,13 +126,14 @@ public class MedicalReportRepository {
         return jdbc.update("""
                 UPDATE medical_reports SET name = ?, kind = ?, area = ?, side = ?, taken_on = ?, reported_on = ?, center = ?,
                        body = ?,
+                       injury_id = (SELECT i.id FROM athlete_injuries i WHERE i.id = ? AND i.user_id = ?),
                        explanation = CASE WHEN body = ? THEN explanation ELSE NULL END,
                        explained_at = CASE WHEN body = ? THEN explained_at ELSE NULL END
                 WHERE user_id = ? AND id = ?
                 """, report.name(), report.kind().name(), report.area() == null ? null : report.area().name(),
                 report.side().name(), Date.valueOf(report.takenOn()),
                 report.reportedOn() == null ? null : Date.valueOf(report.reportedOn()), report.center(), report.body(),
-                report.body(), report.body(), userId, report.id()) == 1;
+                report.injuryId(), userId, report.body(), report.body(), userId, report.id()) == 1;
     }
 
     /** Scrive la spiegazione di un referto. */
@@ -139,7 +154,8 @@ public class MedicalReportRepository {
     }
 
     private static final String SELECT = """
-            SELECT id, name, kind, area, side, taken_on, reported_on, center, body, explanation, explained_at, created_at
+            SELECT id, name, kind, area, side, taken_on, reported_on, center, body, explanation, explained_at, created_at,
+                   injury_id, (SELECT i.name FROM athlete_injuries i WHERE i.id = medical_reports.injury_id) AS injury_name
             FROM medical_reports
             """;
 
@@ -152,6 +168,7 @@ public class MedicalReportRepository {
                 BodyArea.Side.from(rs.getString("side")).orElse(BodyArea.Side.NONE),
                 rs.getObject("taken_on", LocalDate.class), reported == null ? null : reported.toLocalDate(),
                 rs.getString("center"), rs.getString("body"), rs.getString("explanation"),
-                explained == null ? null : explained.toInstant(), rs.getTimestamp("created_at").toInstant());
+                explained == null ? null : explained.toInstant(), rs.getTimestamp("created_at").toInstant(),
+                rs.getObject("injury_id", UUID.class), rs.getString("injury_name"));
     }
 }

@@ -40,6 +40,11 @@
     <p class="alert alert-error" role="alert" data-arrive-here th:if="${reportExplainError}"
        th:text="#{${reportExplainError}}">The coach could not answer.</p>
 
+    <p class="muted report-injury" th:if="${report.injuryId() != null}">
+        <th:block th:text="#{reports.injury.of}">Injury</th:block>:
+        <a th:href="@{/storico/infortuni}" th:text="${report.injuryName()}">Right meniscus</a>
+    </p>
+
     <p class="muted" th:text="#{reports.coachAlways.one}">The coach always takes this report into account.</p>
 
     <!--/* «Spiegamelo in parole semplici»: una richiesta, una chiamata; la spiegazione resta scritta e si rifà solo se lo chiedi. */-->

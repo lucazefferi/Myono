@@ -18,6 +18,7 @@ import org.thymeleaf.context.WebContext;
 import app.myono.dto.MedicalReport;
 import app.myono.dto.ReportDraft;
 import app.myono.model.BodyArea;
+import app.myono.repository.MedicalReportRepository;
 import app.myono.service.MedicalReportService;
 import app.myono.service.ReportVisionService;
 
@@ -164,5 +165,34 @@ class TheReportPagesRenderTest {
 
         assertThat(html).contains("id=\"controlla\"").contains("action=\"/referti/" + MRI + "/modifica\"")
                 .contains("Modifica il referto").doesNotContain("Correggi quello che non torna");
+    }
+
+    @Test
+    @DisplayName("collegato a un infortunio: il nome sulla pagina, e nel foglio la tendina con quello scelto")
+    void theInjuryLink() {
+        UUID injury = UUID.randomUUID();
+        MedicalReport linked = new MedicalReport(MRI, "RM ginocchio destro", MedicalReport.Kind.MRI, BodyArea.KNEE,
+                BodyArea.Side.RIGHT, DAY, null, null, BODY, null, null, Instant.parse("2026-11-19T09:00:00Z"), injury,
+                "Menisco destro");
+        ReportDraft draft = new ReportDraft(linked.name(), linked.kind(), linked.area(), linked.side(), linked.takenOn(), null,
+                null, linked.body(), injury);
+        List<MedicalReportRepository.InjuryChoice> choices = List.of(
+                new MedicalReportRepository.InjuryChoice(injury, "Menisco destro", false),
+                new MedicalReportRepository.InjuryChoice(UUID.randomUUID(), "Spalla vecchia", true));
+
+        String html = TheConsentsPageTest.render("reports/report", Set.of("main"), model -> {
+            model.setVariable("report", linked);
+            model.setVariable("zone", "Ginocchio destro");
+            model.setVariable("when", new AthleteTimeFormat(ZoneId.of("Europe/Rome"), Locale.ITALIAN));
+            model.setVariable("reportInjuries", choices);
+            sheetModel(model, "modifica", draft, linked.id());
+        });
+
+        assertThat(html).containsPattern("Infortunio:\\s*<a href=\"/storico/infortuni\">Menisco destro</a>")
+                .contains("Infortunio collegato")
+                .containsPattern("<option value=\"" + injury + "\"\\s+selected=\"selected\">Menisco destro</option>")
+                .contains("Spalla vecchia (guarito)");
+        assertThat(page(report(MRI, "RM", MedicalReport.Kind.MRI, BodyArea.KNEE, BodyArea.Side.RIGHT, DAY, null, null), null, null))
+                .doesNotContain("report-injury").doesNotContain("Infortunio collegato");
     }
 }

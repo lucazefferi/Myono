@@ -3483,6 +3483,8 @@ informativo senza vendor lock-in.
 > stesso. Il consenso (art. 9) si chiede alla prima lettura con una casella; «I tuoi consensi» lo ritira e cancella tutto.
 >
 > **[v4.571] (2026-11-20)** La Home ha una carta «Novità» per chi non ha ancora risposto e non ha il consenso ai referti: spiega la novità, chiede il consenso con una casella, e si risponde «Accetto e carico un referto», «Accetto, lo faccio dopo» o «Non ora». Una risposta chiude la carta per sempre (`users.report_notice_at`). L'informativa è alla 1.31.
+>
+> **[v4.572] (2026-11-20)** Un referto si può collegare a un infortunio dell'atleta, dalla tendina del foglio «Modifica»: il nome compare sulla pagina del referto e il coach lo legge accanto al referto. Se l'infortunio si elimina, il referto resta.
 
 ### RF-18 — Discipline e obiettivi
 

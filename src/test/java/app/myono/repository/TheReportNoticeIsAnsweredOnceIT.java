@@ -46,4 +46,34 @@ class TheReportNoticeIsAnsweredOnceIT extends DatabaseIntegrationTestBase {
         reports.grantConsent(consenting, first);
         assertThat(reports.noticeDue(consenting)).isFalse();
     }
+
+    @Test
+    @DisplayName("un referto si collega a un infortunio dell'atleta; di un altro atleta il collegamento non si scrive")
+    void aReportNamesItsInjury() {
+        UUID athlete = ItUsers.insert(jdbc, "referto-infortunio");
+        UUID other = ItUsers.insert(jdbc, "referto-infortunio-altro");
+        UUID mine = UUID.randomUUID();
+        UUID theirs = UUID.randomUUID();
+        jdbc.update("INSERT INTO athlete_injuries (id, user_id, name, started_on) VALUES (?, ?, 'Menisco destro', current_date)", mine, athlete);
+        jdbc.update("INSERT INTO athlete_injuries (id, user_id, name, started_on) VALUES (?, ?, 'Altro', current_date)", theirs, other);
+        reports.grantConsent(athlete, Instant.parse("2026-11-20T09:00:00Z"));
+
+        UUID id = UUID.randomUUID();
+        UUID stolen = UUID.randomUUID();
+        var at = app.myono.dto.MedicalReport.Kind.MRI;
+        assertThat(reports.saveUnderConsent(athlete, new app.myono.dto.MedicalReport(id, "RM", at, null,
+                app.myono.model.BodyArea.Side.NONE, java.time.LocalDate.of(2026, 11, 16), null, null, "testo", null, null, null,
+                mine, null))).isTrue();
+        assertThat(reports.saveUnderConsent(athlete, new app.myono.dto.MedicalReport(stolen, "RM2", at, null,
+                app.myono.model.BodyArea.Side.NONE, java.time.LocalDate.of(2026, 11, 16), null, null, "testo", null, null, null,
+                theirs, null))).isTrue();
+
+        assertThat(reports.ofReport(athlete, id).orElseThrow().injuryName()).isEqualTo("Menisco destro");
+        assertThat(reports.ofReport(athlete, stolen).orElseThrow().injuryId()).as("l'infortunio di un altro non si lega").isNull();
+        assertThat(reports.injuryChoices(athlete, 20)).extracting(MedicalReportRepository.InjuryChoice::name)
+                .containsExactly("Menisco destro");
+
+        jdbc.update("DELETE FROM athlete_injuries WHERE id = ?", mine);
+        assertThat(reports.ofReport(athlete, id).orElseThrow().injuryId()).as("il referto resta, senza collegamento").isNull();
+    }
 }

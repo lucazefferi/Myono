@@ -3101,6 +3101,8 @@ Le chiamate al modello nuove si leggono nel registro `ai_calls`: `photo:reports-
 
 **La carta «Novità» dei referti, migrazione V238** (20/11, DECISIONI 2026-11-20 (2), ultima aggiunta). Una colonna nuova e nulla, `users.report_notice_at`: la migrazione si applica sola al deploy (`lock_timeout` di 5 s, `ADD COLUMN` senza valore predefinito, senza riscrivere la tabella). Tutti gli atleti esistenti la vedono finché non rispondono; un rollback a un'immagine di prima lascia la colonna dov'era. **L'informativa è alla 1.31**: non c'è niente da fare a mano. Da guardare dopo i primi giorni: quanti hanno risposto (`SELECT count(*) FROM users WHERE report_notice_at IS NOT NULL`) e quanti hanno dato il consenso (`report_consents`).
 
+**Referto collegato a un infortunio, migrazione V239** (20/11, DECISIONI 2026-11-20 (2), ultima aggiunta). Una colonna nuova e nulla, `medical_reports.injury_id`, con la chiave verso `athlete_injuries` (`ON DELETE SET NULL`) e un indice parziale: la migrazione si applica sola al deploy (`lock_timeout` di 5 s, tabella con pochi referti). Un rollback a un'immagine di prima lascia la colonna dov'era. Niente da fare a mano.
+
     SELECT feature, count(*), sum(total_tokens) FROM ai_calls WHERE feature IN ('photo:reports-scan', 'report-explain')
     GROUP BY feature;
 

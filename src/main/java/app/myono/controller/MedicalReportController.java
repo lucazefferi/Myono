@@ -82,7 +82,7 @@ public class MedicalReportController {
         // «Modifica»: il foglio con il referto com'è, o com'era scritto dopo un rifiuto (dal flash).
         if (model.getAttribute("reportSheet") == null && (asked.containsKey("modifica") || model.getAttribute("reportSaveError") != null)) {
             model.addAttribute("reportSheet", new ReportDraft(report.name(), report.kind(), report.area(), report.side(),
-                    report.takenOn(), report.reportedOn(), report.center(), report.body()));
+                    report.takenOn(), report.reportedOn(), report.center(), report.body(), report.injuryId()));
         }
         fillSheet(model, report.id());
         model.addAttribute("openSheet", model.getAttribute("reportSheet") != null ? "modifica" : null);
@@ -96,6 +96,7 @@ public class MedicalReportController {
         model.addAttribute("reportSheetAction", reportId == null ? "/referti" : "/referti/" + reportId + "/modifica");
         model.addAttribute("reportSheetBack", reportId == null ? "/referti" : "/referti/" + reportId);
         model.addAttribute("reportAreas", reports.areaOptions(LocaleContextHolder.getLocale()));
+        model.addAttribute("reportInjuries", reports.injuryChoices(currentUser.get().id()));
     }
 
     /**
@@ -220,7 +221,7 @@ public class MedicalReportController {
         BodyArea area = BodyArea.from(form.get("area")).orElse(null);
         return new ReportDraft(form.get("name"), MedicalReport.Kind.of(form.get("kind")), area,
                 BodyArea.Side.from(form.get("side")).orElse(BodyArea.Side.NONE), dateOf(form.get("takenOn")),
-                dateOf(form.get("reportedOn")), form.get("center"), form.get("body"));
+                dateOf(form.get("reportedOn")), form.get("center"), form.get("body"), idOf(form.get("injury")));
     }
 
     private static LocalDate dateOf(String iso) {

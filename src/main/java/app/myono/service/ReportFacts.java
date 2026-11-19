@@ -66,6 +66,9 @@ public class ReportFacts {
                     text.append(' ').append(report.side().name().toLowerCase(Locale.ROOT));
                 }
             }
+            if (report.injuryName() != null) {
+                text.append(", linked to the injury \"").append(TextLimits.oneLine(report.injuryName())).append('"');
+            }
             text.append("), exam ").append(days <= 0 ? "today" : days == 1 ? "yesterday" : days + " days ago");
             if (index < FULL) {
                 String body = report.body().length() <= CHARS_EACH ? report.body()

@@ -16,9 +16,18 @@ import app.myono.model.BodyArea;
  * @param center       il centro che ha fatto l'esame, quando il foglio lo dice
  * @param explanation  la spiegazione in parole semplici, quando l'atleta l'ha chiesta
  * @param explainedAt  quando è stata scritta
+ * @param injuryId     l'infortunio dell'atleta a cui il referto è collegato (V239), o nullo
+ * @param injuryName   il nome di quell'infortunio, per scriverlo accanto al referto
  */
 public record MedicalReport(UUID id, String name, Kind kind, BodyArea area, BodyArea.Side side, LocalDate takenOn,
-        LocalDate reportedOn, String center, String body, String explanation, Instant explainedAt, Instant createdAt) {
+        LocalDate reportedOn, String center, String body, String explanation, Instant explainedAt, Instant createdAt,
+        UUID injuryId, String injuryName) {
+
+    /** Un referto senza collegamento a un infortunio (V239). */
+    public MedicalReport(UUID id, String name, Kind kind, BodyArea area, BodyArea.Side side, LocalDate takenOn,
+            LocalDate reportedOn, String center, String body, String explanation, Instant explainedAt, Instant createdAt) {
+        this(id, name, kind, area, side, takenOn, reportedOn, center, body, explanation, explainedAt, createdAt, null, null);
+    }
 
     /** Il tipo di esame: un elenco chiuso, perché lo sceglie il modello dal foglio e lo corregge l'atleta. */
     public enum Kind {

@@ -130,6 +130,13 @@ public class MedicalReportService {
         return true;
     }
 
+    /** Gli infortuni tra cui scegliere nel foglio del referto: gli ultimi venti, il più recente per primo. */
+    public List<MedicalReportRepository.InjuryChoice> injuryChoices(UUID userId) {
+        return reports.injuryChoices(userId, MOST_INJURY_CHOICES);
+    }
+
+    private static final int MOST_INJURY_CHOICES = 20;
+
     /** La carta «Novità» della Home va mostrata a questo atleta (V238). */
     public boolean noticeDue(UUID userId) {
         return reports.noticeDue(userId);
@@ -162,7 +169,7 @@ public class MedicalReportService {
         }
         MedicalReport report = new MedicalReport(UUID.randomUUID(), checked.name(), typed.kind(), typed.area(), checked.side(),
                 typed.takenOn(), typed.reportedOn(), TextLimits.clip(TextLimits.oneLine(typed.center()), TextLimits.REPORT_CENTER),
-                checked.body(), null, null, null);
+                checked.body(), null, null, null, typed.injuryId(), null);
         if (!reports.saveUnderConsent(userId, report)) {
             // Senza consenso, o al tetto: lo dice la chiave, e niente e' scritto.
             return Saved.refused(reports.consent(userId).isEmpty() ? "reports.consent.missing" : "reports.error.full");
@@ -179,7 +186,7 @@ public class MedicalReportService {
         }
         MedicalReport report = new MedicalReport(reportId, checked.name(), typed.kind(), typed.area(), checked.side(),
                 typed.takenOn(), typed.reportedOn(), TextLimits.clip(TextLimits.oneLine(typed.center()), TextLimits.REPORT_CENTER),
-                checked.body(), null, null, null);
+                checked.body(), null, null, null, typed.injuryId(), null);
         if (!reports.update(userId, report)) {
             return "reports.error.gone";
         }

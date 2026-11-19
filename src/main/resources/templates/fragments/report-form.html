@@ -61,6 +61,13 @@
                     <label><span th:text="#{reports.check.reportedOn}">Report date</span>
                         <input type="date" name="reportedOn" th:value="${reportSheet.reportedOn()}" th:max="${reportToday}"></label>
                 </div>
+                <label class="lab-review-title" th:if="${not #lists.isEmpty(reportInjuries)}"><span th:text="#{reports.check.injury}">Injury</span>
+                    <select name="injury">
+                        <option value="" th:selected="${reportSheet.injuryId() == null}" th:text="#{reports.injury.none}">None</option>
+                        <option th:each="injury : ${reportInjuries}" th:value="${injury.id()}"
+                                th:selected="${reportSheet.injuryId() != null and reportSheet.injuryId() == injury.id()}"
+                                th:text="${injury.resolved()} ? ${injury.name()} + ' (' + #{reports.injury.resolved} + ')' : ${injury.name()}">Knee</option>
+                    </select></label>
                 <label class="lab-review-title"><span th:text="#{reports.check.body}">Text of the report</span>
                     <textarea name="body" rows="12" required
                               th:maxlength="${T(app.myono.dto.TextLimits).REPORT_BODY}"
