@@ -50940,7 +50940,7 @@ parole semplici»*.
 una visita e l'altra: si riapre da sola, come ogni piega della casa. Il testo della spiegazione non cambia.
 
 **Aggiunta (20/11, Luca, guardando il menu: «Analisi diventa "referti" con stessa icona, sotto si apre voce analisi che è la stessa di ora e una seconda voce "referti medici" che è l'attuale "referti"»).** Nel cassetto la goccia non è più una voce
-sola: è il gruppo «Referti» (`menu.group.reports`), con «Analisi» (`/analisi`, come prima) e «Referti medici» (`/referti`, che
+sola: è il gruppo «Analisi e referti» (`menu.group.reports`; chiamato «Referti» per qualche ora, poi Luca: «chiamalo "analisi e referti" nel menu laterale e le voci rimangono quelle»), con «Analisi» (`/analisi`, come prima) e «Referti medici» (`/referti`, che
 stava in «Corpo e nutrizione» e ne è uscita). Il gruppo si apre su tutte e due le famiglie di pagine, voci e referti singoli
 compresi. Resta senza cambiare la pagina dei referti, che si intitola «Referti» (`TheDrawerHasTheMockGroupsTest`).
 
