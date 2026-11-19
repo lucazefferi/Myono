@@ -28,7 +28,8 @@ class TheEveningFixesOfTheFifthTest {
         // «Deve considerare le calorie effettive cioè sottratte le attive»: diceva 101% accanto a 2130 / 2300.
         String card = Files.readString(CARD).replaceAll("(?s)<!--.*?-->", "");
         assertThat(card).contains("ring=${nutritionBalance.netBar(nutrition.targets().kcal())}")
-                .doesNotContain("intakeBar");
+                // L'anello resta il netto; la riga «Calorie» sotto mostra il totale delle assunte (20/11, intakeBar).
+                .doesNotContain("ring=${nutritionBalance.intakeBar");
     }
 
     @Test

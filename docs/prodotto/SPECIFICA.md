@@ -1774,6 +1774,8 @@ informativo senza vendor lock-in.
   > passano a un verde fisso come proteine e grassi. **Oltre l'obiettivo, per tutte e quattro,** la
   > barra resta piena e il numero diventa arancione; prima restava grigio (`docs/DECISIONI.md`,
   > 2026-09-25 (21)).
+  > **[v4.569] (2026-11-20)** La riga «Calorie» non misura più il netto: mostra il **totale delle assunte** sul suo tetto, l'obiettivo
+  > più le calorie spese (2582 / 2733 kcal). Il netto sta nella cifra grande e nel suo anello, in cima (`docs/DECISIONI.md`, 2026-11-20).
 
 ### RF-14 — Schede di palestra e tracker
 

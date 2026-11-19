@@ -69,6 +69,19 @@ class TheCalorieBarFollowsTheBigFigureTest {
         assertThat(balance.netBar(2300)).usingRecursiveComparison().ignoringFields("percent").isEqualTo(new NutritionDay.Bar(20, false, 0));
     }
 
+    /** Davide, 20/11: «questa sezione deve mostrare il totale delle assunte. Le effettive sono già sopra». */
+    @Test
+    @DisplayName("la riga mostra le assunte sul loro tetto: 2582 mangiate, 133 spese, 2600 di obiettivo - 2582 su 2733")
+    void theRowShowsTheIntake() {
+        CalorieBalance balance = new CalorieBalance(2582, 133);
+
+        assertThat(balance.allowanceKcal(2600)).isEqualTo(2733);
+        assertThat(balance.netKcal()).as("la cifra grande resta il netto").isEqualTo(2449);
+        assertThat(balance.intakeBar(2600).percent()).isEqualTo(94);
+        assertThat(new CalorieBalance(2900, 133).intakeBar(2600).over()).isTrue();
+        assertThat(new CalorieBalance(900, 0).intakeBar(null)).isNull();
+    }
+
     @Test
     @DisplayName("un netto negativo - allenamento prima del primo pasto - è una barra vuota, mai negativa")
     void aNegativeNetIsAnEmptyBar() {
@@ -110,7 +123,8 @@ class TheCalorieBarFollowsTheBigFigureTest {
         String html = TheNutritionCardWarnsWhenTargetsDisagreeTest.render(cardFor(meal(910, 120, 45, 25), 389));
 
         assertThat(html.indexOf("macro-kcal")).isPositive().isLessThan(html.indexOf("macro-carbs"));
-        assertThat(row(html, "macro-kcal")).contains(">521<").contains("/ 2300 kcal").contains("fill-20")
+        // Davide, 20/11: la riga mostra il totale delle assunte (910) sul suo tetto, l'obiettivo piu' le spese (2300 + 389).
+        assertThat(row(html, "macro-kcal")).contains(">910<").contains("/ 2689 kcal").contains("fill-30")
                 .doesNotContain("macro-over");
 
         Map<String, Object> noWeight = cardFor(meal(910, 120, 45, 25), 389);
@@ -156,7 +170,7 @@ class TheCalorieBarFollowsTheBigFigureTest {
         String html = TheNutritionCardWarnsWhenTargetsDisagreeTest.render(model);
 
         assertThat(view).isEqualTo("fragments/nutrition-card :: nutritionCard");
-        assertThat(row(html, "macro-kcal")).contains(">521<").contains("/ 2300 kcal").contains("fill-20");
+        assertThat(row(html, "macro-kcal")).contains(">910<").contains("/ 2689 kcal").contains("fill-30");
     }
 
     /**

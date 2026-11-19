@@ -146,8 +146,8 @@ class FigureStyleTest {
                         + "number next to a moving one is what makes the moving one readable")
                 .containsPattern("<span data-countup\\b[^>]*th:text=\"\\$\\{macro\\.rounded\\(\\)\\}\">");
         assertThat(nutrition)
-                .as("and the calories on their own bar, the same net as the big figure")
-                .containsPattern("<span data-countup\\b[^>]*th:text=\"\\$\\{nutritionBalance\\.netKcal\\(\\)\\}\">");
+                .as("and the calories on their own bar: the total eaten (20/11), the net is the big figure")
+                .containsPattern("<span data-countup\\b[^>]*th:text=\"\\$\\{nutritionBalance\\.intakeKcal\\(\\)\\}\">");
     }
 
     /**

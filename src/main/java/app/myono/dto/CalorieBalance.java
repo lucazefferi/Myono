@@ -53,6 +53,27 @@ public record CalorieBalance(int intakeKcal, int burnedKcal, boolean wholeDay) {
     }
 
     /**
+     * Il tetto delle assunte di oggi: l'obiettivo più quello che l'allenamento ha speso. È il numero accanto al totale
+     * mangiato nella riga «Calorie» (Davide, 20/11: <i>«questa sezione deve mostrare il totale delle assunte. Le effettive sono
+     * già sopra»</i>): 2582 mangiate con 133 spese e 2600 di obiettivo sono 2582 su 2733, e il netto - 2449 su 2600 - sta nella
+     * cifra grande, che non cambia.
+     */
+    public int allowanceKcal(int targetKcal) {
+        return targetKcal + burnedKcal;
+    }
+
+    /**
+     * La barra della riga «Calorie»: il mangiato sul suo tetto ({@link #allowanceKcal}). Oltre il tetto la barra resta piena e
+     * il numero cambia colore, come per i macronutrienti. La cifra grande e il suo anello seguono ancora il netto
+     * ({@link #netBar}).
+     *
+     * @return null senza obiettivo - un profilo senza peso - e la carta non disegna la riga
+     */
+    public NutritionDay.Bar intakeBar(Integer targetKcal) {
+        return targetKcal == null ? null : NutritionDay.Bar.of(intakeKcal, allowanceKcal(targetKcal));
+    }
+
+    /**
      * Se oggi c'è stato un allenamento con un costo.
      *
      * <p>È quello che decide fra le due forme della carta: senza spesa il riquadro resta esattamente

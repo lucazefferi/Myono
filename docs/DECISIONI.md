@@ -209,6 +209,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-11-18 — Dopo l'allenamento: commento e sforzo in cima, il consiglio non aspetta, il commento giudica; serie aggiungibili dopo la spunta; un dolore si spiega una volta; il pasto sopra la barra della tastiera
 - 2026-11-19 — Il consiglio della home si riscrive con il buongiorno, e un errore nostro non lascia la pagina muta
 - 2026-11-19 (2) — Le tempistiche del consiglio in home: il sonno nell'impronta, il controllo al ritorno, il secondo controllo dove serve, una riga per decisione
+- 2026-11-20 — La riga «Calorie» della carta Alimentazione mostra il totale delle assunte
 - 2026-11-17 — La carta Oggi si riscrive solo quando la condizione cambia fascia, ha sempre la riga «Chiedi», e la frase di riserva è un consiglio
 
 ### Allenamenti, schede, programmi, calendario e percorso dell'atleta
@@ -50870,3 +50871,20 @@ non andava.
   registro se è stato scritto, tenuto o non scritto e perché (`Home advice load for user …: kept: nothing new since it was
   written`, `…: written`, `…: not written: <chiave>`, `waiting for the pain number`, `waiting N s for the athlete to stop
   touching`). Cercando `Home advice load` nel registro di Railway di una mattina si vede cosa è successo.
+
+## 2026-11-20 — La riga «Calorie» della carta Alimentazione mostra il totale delle assunte
+
+**Cosa non andava (Davide, 20/11, con la cattura).** La cifra grande in cima alla carta dice «Calorie effettive 2449 / 2600», cioè
+le assunte meno le attive; e la riga «Calorie» subito sotto, fra le quattro dei numeri, diceva la stessa cosa: 2449 / 2600. Due
+posti per lo stesso numero, e il totale mangiato - 2582, che sta in alto a destra - non c'era dove ci sono carboidrati, proteine e
+grassi, che sono tutti totali mangiati. «Questa sezione deve mostrare il totale delle assunte. Le effettive sono già sopra.»
+
+**Cosa si è fatto.** La riga «Calorie» mostra il totale delle assunte, e il suo tetto è l'obiettivo più quello che l'allenamento ha
+speso (`CalorieBalance.allowanceKcal`): 2582 mangiate, 133 spese, 2600 di obiettivo, sono **2582 / 2733 kcal**, il 94%. La barra
+e il numero arancione oltre il tetto seguono questi due numeri (`CalorieBalance.intakeBar`). La cifra grande e il suo anello restano
+il netto (`netBar`). Superata la v4.15 (25/09): la barra non misura più il netto, misura il mangiato.
+
+**Non fatto, e perché.** La percentuale della riga e quella dell'anello possono differire di qualche punto (con 910 mangiate e 389
+spese: 34% la riga, 23% l'anello), perché sono due modi di dire lo stesso conto: la riga sul tetto di oggi, l'anello sul netto. Se
+si preferisce il tetto fisso («/ 2600») si cambia `allowanceKcal`, ma allora una giornata di allenamento sembra mangiata in
+eccesso mentre il netto no.
