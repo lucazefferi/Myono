@@ -75,8 +75,9 @@ class TheDrawerHasTheMockGroupsTest {
         // si chiama «Le tue schede», e lo stesso giorno va subito sotto «Piano di allenamento», che era «Piani allenamento»
         // (Davide: «Le tue schede sì, va subito sotto il piano di allenamento»).
         assertThat(groups.keySet()).containsExactly("singole-0", "Piano di allenamento", "Le tue schede", "Organizza",
-                "Corpo e nutrizione", "singole-4", "Obiettivi e gare", "Coach", "Dispositivi", "Account");
-        assertThat(groups.get("singole-4")).containsExactly("/analisi");
+                "Corpo e nutrizione", "Referti", "Obiettivi e gare", "Coach", "Dispositivi", "Account");
+        // «Analisi» diventa «Referti», con la stessa goccia (Luca, 20/11): sotto, le analisi e i referti medici.
+        assertThat(groups.get("Referti")).containsExactly("/analisi", "/referti");
         assertThat(groups.get("Organizza")).as("le regole della settimana, che era un foglio del calendario, e «Riorganizza»;"
                 + " gli orari se ne sono andati il 13/11")
                 .containsExactly("/organizza", "/planned?ripianifica=");
@@ -94,7 +95,7 @@ class TheDrawerHasTheMockGroupsTest {
                 .containsExactly("/goals", "/programma", "/storico/gare", "/storico/record");
         assertThat(groups.get("Corpo e nutrizione"))
                 .as("il check-up qui («Azioni rapide» aveva una voce sola); «Piano alimentare» dritto alla scheda (25/10)")
-                .containsExactly("/check-up", "/diet", "/diet#scheda-alimentare", "/weight", "/storico/infortuni", "/referti");
+                .containsExactly("/check-up", "/diet", "/diet#scheda-alimentare", "/weight", "/storico/infortuni");
         assertThat(groups.get("Coach")).as("la chat anche qui, oltre che nella barra (Luca: «Sì, tienili»)")
                 .containsExactly("/chat", "/memory", "/coach");
         assertThat(groups.get("Dispositivi")).containsExactly("/connections", "/import");
@@ -133,8 +134,9 @@ class TheDrawerHasTheMockGroupsTest {
         assertThat(openGroup(drawer("/organizza"))).isEqualTo("Organizza");
         assertThat(openGroup(drawer("/privacy"))).as("i tuoi dati sono fusi nel profilo").isEqualTo("Account");
         assertThat(openGroup(drawer("/dashboard"))).as("sulla home nessuno").isNull();
-        assertThat(openGroup(drawer("/analisi/referto/1"))).as("le analisi sono una voce sola").isNull();
-        assertThat(drawer("/analisi/ferritin")).containsPattern("class=\"menu-top\" href=\"/analisi\"\\s+aria-current=\"page\"");
+        assertThat(openGroup(drawer("/analisi/referto/1"))).isEqualTo("Referti");
+        assertThat(openGroup(drawer("/referti/1"))).isEqualTo("Referti");
+        assertThat(drawer("/analisi/ferritin")).containsPattern("<a href=\"/analisi\"\\s+aria-current=\"page\"");
     }
 
     /**

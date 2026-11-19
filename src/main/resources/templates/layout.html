@@ -550,7 +550,7 @@
     <!--/* Il corpo: come sta oggi, quello che mangia, quanto pesa, dove fa male. */-->
     <details class="menu-group"
              th:attr="open=${currentPath == '/check-up' or currentPath == '/diet' or currentPath == '/weight'
-                      or currentPath == '/storico/infortuni' or #strings.startsWith(currentPath ?: '', '/referti')} ? 'open' : null">
+                      or currentPath == '/storico/infortuni'} ? 'open' : null">
         <summary class="menu-top">
             <span th:replace="~{fragments/icons :: icon('nutrition')}"></span>
             <span class="menu-label" th:text="#{menu.group.body}">Body and nutrition</span>
@@ -571,20 +571,25 @@
         <a th:href="@{/storico/infortuni}"
            th:attr="aria-current=${currentPath == '/storico/infortuni'} ? 'page' : null"
            th:text="#{menu.history.injuries}">Injuries</a>
-        <!--/* I referti medici (20/11): per zona, e il coach li tiene sempre presenti. Accesa anche sulla pagina di uno. */-->
+    </details>
+
+    <!--/* «Referti» (20/11, Luca: «Analisi diventa "referti" con stessa icona, sotto si apre voce analisi [...] e una seconda
+         voce "referti medici"»): la goccia di prima (25/10, era dentro «Corpo e nutrizione»), ora un gruppo con le analisi del
+         sangue, che stanno sotto /analisi, e i referti medici per zona, sotto /referti. Aperto su entrambe, e sulla pagina
+         di una voce, di un esame o di un referto. */-->
+    <details class="menu-group"
+             th:attr="open=${#strings.startsWith(currentPath ?: '', '/analisi') or #strings.startsWith(currentPath ?: '', '/referti')} ? 'open' : null">
+        <summary class="menu-top">
+            <span th:replace="~{fragments/icons :: icon('drop')}"></span>
+            <span class="menu-label" th:text="#{menu.group.reports}">Reports</span>
+        </summary>
+        <a th:href="@{/analisi}"
+           th:attr="aria-current=${#strings.startsWith(currentPath ?: '', '/analisi')} ? 'page' : null"
+           th:text="#{menu.labs}">Lab results</a>
         <a th:href="@{/referti}"
            th:attr="aria-current=${#strings.startsWith(currentPath ?: '', '/referti')} ? 'page' : null"
            th:text="#{menu.reports}">Medical reports</a>
     </details>
-
-    <!--/* Le analisi, una voce di primo livello con la goccia (25/10, Luca: «Per analisi crea una voce a parte nel menu
-         laterale con l'icona della goccia»; era dentro «Corpo e nutrizione»). Accesa anche sulla pagina di una voce e di
-         un esame, che stanno sotto /analisi. */-->
-    <a class="menu-top" th:href="@{/analisi}"
-       th:attr="aria-current=${#strings.startsWith(currentPath ?: '', '/analisi')} ? 'page' : null">
-        <span th:replace="~{fragments/icons :: icon('drop')}"></span>
-        <span class="menu-label" th:text="#{menu.labs}">Lab results</span>
-    </a>
 
     <!--/* Per cosa ci si allena e com'e' andata: gli obiettivi, le gare da fare e quelle fatte, i record. */-->
     <details class="menu-group"

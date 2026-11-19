@@ -3424,7 +3424,7 @@ informativo senza vendor lock-in.
 > delle cellule si convertono. **La lettura** tiene i risultati «< 1,0» con il segno, prende la data del referto quando
 > manca quella del prelievo e non mette più oggi (il campo arriva vuoto, da scegliere dal calendario), e sceglie la fascia
 > del sesso dell'atleta, del mattino, della sufficienza. **La voce** ha «Modifica» (nome, data, laboratorio) e il cestino
-> in testata, e ogni valore la sua penna, che lo corregge o lo elimina. «Analisi» è una voce sola del menu, con la goccia.
+> in testata, e ogni valore la sua penna, che lo corregge o lo elimina. «Analisi» è una voce sola del menu, con la goccia. **[v4.280 → 2026-11-20]** Non più: la goccia è il gruppo «Referti» del menu, con «Analisi» e «Referti medici» (DECISIONI 2026-11-20 (2), aggiunta sul menu).
 > L'attesa della lettura è l'animazione che scrive, con la percentuale dell'invio e poi una stima a tempo
 > (`docs/DECISIONI.md`, 2026-10-25 (13)).
 > **[v4.285] (2026-10-25)** **Gli esami sensibili non si tengono**: sostanze e alcol, infezioni a trasmissione sessuale e

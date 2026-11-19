@@ -50938,3 +50938,8 @@ parole semplici»*.
 `reports/report.html` è un `<details>` aperto di partenza, con l'etichetta e il chevron delle altre pieghe
 (`.report-explanation-sum`): letta una volta, si chiude e lascia il testo del referto in vista. Non si ricorda lo stato fra
 una visita e l'altra: si riapre da sola, come ogni piega della casa. Il testo della spiegazione non cambia.
+
+**Aggiunta (20/11, Luca, guardando il menu: «Analisi diventa "referti" con stessa icona, sotto si apre voce analisi che è la stessa di ora e una seconda voce "referti medici" che è l'attuale "referti"»).** Nel cassetto la goccia non è più una voce
+sola: è il gruppo «Referti» (`menu.group.reports`), con «Analisi» (`/analisi`, come prima) e «Referti medici» (`/referti`, che
+stava in «Corpo e nutrizione» e ne è uscita). Il gruppo si apre su tutte e due le famiglie di pagine, voci e referti singoli
+compresi. Resta senza cambiare la pagina dei referti, che si intitola «Referti» (`TheDrawerHasTheMockGroupsTest`).
