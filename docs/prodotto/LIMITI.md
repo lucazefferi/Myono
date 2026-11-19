@@ -28,6 +28,8 @@ corsie separate.
 | Pasto con foto | Alimentazione, home | `photo:meal-estimate` | foto: nelle 10 | 10 | come sopra |
 | Scheda alimentare fotografata | Alimentazione → scheda | `photo:diet-scan` | foto: nelle 10 | 10 | `DietVisionService.MAX_REPLY_TOKENS = 6000` |
 | Referto delle analisi fotografato (fino a `LabVisionService.MAX_PAGES = 6` foto) | Corpo e nutrizione → Analisi | `photo:labs-scan` | foto: nelle 10 | 10 | `LabVisionService.MAX_REPLY_TOKENS = 5000` |
+| Referto medico fotografato o in screenshot (20/11, `ReportVisionService`): il testo clinico, senza nome, codice fiscale e data di nascita | Corpo e nutrizione → Referti | `photo:reports-scan` | foto: nelle 10 | 10 | `ReportVisionService.MAX_REPLY_TOKENS = 5000` |
+| Spiegazione di un referto in parole semplici (20/11, `MedicalReportService.explain`): una chiamata a ogni «Spiegamelo» premuto, scritta sul referto | Referti → pagina del referto | `report-explain` | domande: nelle 25 | 10 | `OneShotCoach.ROOM_TO_EXPLAIN = 1500` |
 | Scheda di palestra fotografata | Allenamenti → nuova scheda | `photo:gym-scan` | foto: nelle 10 | 10 | `ScheduleVisionService.MAX_REPLY_TOKENS = 2500` |
 | Seduta a blocchi fotografata | Allenamenti → nuova seduta | `photo:blocks-scan` | foto: nelle 10 | 10 | come sopra |
 | Scheda scritta dal coach | Nuova scheda; dal 02/11 anche «Nuovo piano», per le schede di palestra che mancano al piano (una chiamata per tutte, `GymBuilder.writeForAPlan`) | `gym-plan` | domande: nelle 25; senza modello o budget il ripiego di Java, gratis | 10 | `GymPlanWriter.MAX_REPLY_TOKENS = 4200`, dal catalogo `GymPlanFromCatalog.MAX_REPLY_TOKENS = 1500` |

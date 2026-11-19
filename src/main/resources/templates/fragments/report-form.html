@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<!--
+  Il foglio «Controlla cosa ho letto» dei referti (20/11), un frammento solo per le due pagine che lo aprono: «Referti» (un
+  referto nuovo, letto dalle foto) e la pagina di un referto («Modifica»). Legge reportSheet (un ReportDraft), reportSheetAction
+  (dove si salva), reportSheetId, reportSaveError, reportAreas e reportToday; il testo è quello letto, e si corregge.
+-->
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<body>
+<th:block th:fragment="sheet">
+    <dialog class="checkin-dialog" id="controlla" th:if="${reportSheet}"
+            th:with="apre=${openSheet == 'controlla' or openSheet == 'modifica'}"
+            th:attr="open=${apre} ? 'open' : null, data-sheet-autoopen=${apre} ? '1' : null,
+                     data-sheet-autoopen-drop=${apre} ? ${openSheet} : null, aria-label=#{reports.check.title}">
+        <form class="checkin-form" method="post" th:action="${reportSheetAction}">
+            <header class="checkin-dialog-head">
+                <div>
+                    <p class="eyebrow" th:text="#{reports.title}">Reports</p>
+                    <h2 th:text="${reportSheetId == null} ? #{reports.check.title} : #{reports.edit.title}">Check what I read</h2>
+                </div>
+                <a class="orb-x" data-sheet-close th:href="${reportSheetBack}" th:attr="aria-label=#{records.edit.close}">
+                    <span th:replace="~{fragments/icons :: icon('remove')}"></span>
+                </a>
+            </header>
+            <div class="record-sheet-body">
+                <p class="alert alert-error" data-arrive-here th:if="${reportSaveError}" th:text="#{${reportSaveError}}">
+                    The text is empty.</p>
+                <p class="muted lab-check-intro" th:if="${reportSheetId == null}" th:text="#{reports.check.intro}">
+                    Correct what is wrong.</p>
+                <p class="lab-review-date" th:text="#{reports.check.noIdentity}">Name, tax code and date of birth are not kept.</p>
+                <label class="lab-review-title"><span th:text="#{reports.check.name}">Name</span>
+                    <input type="text" name="name" th:value="${reportSheet.name()}"
+                           th:maxlength="${T(app.myono.dto.TextLimits).REPORT_NAME}"></label>
+                <div class="lab-review-meta">
+                    <label><span th:text="#{reports.check.kind}">Type</span>
+                        <select name="kind">
+                            <option th:each="kind : ${T(app.myono.dto.MedicalReport.Kind).values()}" th:value="${kind.name()}"
+                                    th:selected="${reportSheet.kind() == kind}" th:text="#{${kind.messageKey()}}">MRI</option>
+                        </select></label>
+                    <label><span th:text="#{reports.check.center}">Clinic</span>
+                        <input type="text" name="center" th:value="${reportSheet.center()}"
+                               th:maxlength="${T(app.myono.dto.TextLimits).REPORT_CENTER}"></label>
+                </div>
+                <div class="lab-review-meta">
+                    <label><span th:text="#{reports.check.area}">Area</span>
+                        <select name="area">
+                            <option value="" th:selected="${reportSheet.area() == null}" th:text="#{reports.zone.other}">Other</option>
+                            <option th:each="area : ${reportAreas}" th:value="${area.id()}"
+                                    th:selected="${reportSheet.area() != null and reportSheet.area().name() == area.id()}"
+                                    th:text="${area.label()}">Knee</option>
+                        </select></label>
+                    <label><span th:text="#{reports.check.side}">Side</span>
+                        <select name="side">
+                            <option th:each="side : ${T(app.myono.model.BodyArea.Side).values()}" th:value="${side.name()}"
+                                    th:selected="${reportSheet.side() == side}"
+                                    th:text="#{${'reports.side.' + side.name().toLowerCase()}}">Right</option>
+                        </select></label>
+                </div>
+                <div class="lab-review-meta">
+                    <label><span th:text="#{reports.check.takenOn}">Exam date</span>
+                        <input type="date" name="takenOn" required th:value="${reportSheet.takenOn()}" th:max="${reportToday}"></label>
+                    <label><span th:text="#{reports.check.reportedOn}">Report date</span>
+                        <input type="date" name="reportedOn" th:value="${reportSheet.reportedOn()}" th:max="${reportToday}"></label>
+                </div>
+                <label class="lab-review-title"><span th:text="#{reports.check.body}">Text of the report</span>
+                    <textarea name="body" rows="12" required
+                              th:maxlength="${T(app.myono.dto.TextLimits).REPORT_BODY}"
+                              th:text="${reportSheet.body()}">Report text.</textarea></label>
+                <p class="muted" th:if="${reportSheetId == null}" th:text="#{reports.check.coach}">The coach always takes it into account.</p>
+            </div>
+            <div class="checkin-save-row">
+                <button class="btn btn-primary checkin-submit" type="submit" th:text="#{reports.check.save}">Save the report</button>
+            </div>
+        </form>
+    </dialog>
+</th:block>
+</body>
+</html>

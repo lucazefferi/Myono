@@ -210,6 +210,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-11-19 — Il consiglio della home si riscrive con il buongiorno, e un errore nostro non lascia la pagina muta
 - 2026-11-19 (2) — Le tempistiche del consiglio in home: il sonno nell'impronta, il controllo al ritorno, il secondo controllo dove serve, una riga per decisione
 - 2026-11-20 — La riga «Calorie» della carta Alimentazione mostra il totale delle assunte
+- 2026-11-20 (2) — I referti medici: per zona, il testo e non l'anagrafica, il coach li conosce sempre e la home si riscrive a ogni referto
 - 2026-11-17 — La carta Oggi si riscrive solo quando la condizione cambia fascia, ha sempre la riga «Chiedi», e la frase di riserva è un consiglio
 
 ### Allenamenti, schede, programmi, calendario e percorso dell'atleta
@@ -50879,12 +50880,56 @@ le assunte meno le attive; e la riga «Calorie» subito sotto, fra le quattro de
 posti per lo stesso numero, e il totale mangiato - 2582, che sta in alto a destra - non c'era dove ci sono carboidrati, proteine e
 grassi, che sono tutti totali mangiati. «Questa sezione deve mostrare il totale delle assunte. Le effettive sono già sopra.»
 
-**Cosa si è fatto.** La riga «Calorie» mostra il totale delle assunte, e il suo tetto è l'obiettivo più quello che l'allenamento ha
-speso (`CalorieBalance.allowanceKcal`): 2582 mangiate, 133 spese, 2600 di obiettivo, sono **2582 / 2733 kcal**, il 94%. La barra
-e il numero arancione oltre il tetto seguono questi due numeri (`CalorieBalance.intakeBar`). La cifra grande e il suo anello restano
-il netto (`netBar`). Superata la v4.15 (25/09): la barra non misura più il netto, misura il mangiato.
+**Cosa si è fatto.** La riga «Calorie» mostra il totale delle assunte sull'obiettivo di sempre - quello stimato dall'app o scelto
+dall'atleta, «il tetto deve rimanere quello stimato da app o scelto da utente come ora» (Luca, 20/11): 2582 mangiate, 2600 di
+obiettivo, **2582 / 2600 kcal**, il 99%. La barra e il numero arancione oltre l'obiettivo seguono questi due numeri
+(`CalorieBalance.intakeBar`). La cifra grande e il suo anello restano il netto (`netBar`). Supera la v4.15 (25/09): la barra non
+misura più il netto, misura il mangiato.
 
-**Non fatto, e perché.** La percentuale della riga e quella dell'anello possono differire di qualche punto (con 910 mangiate e 389
-spese: 34% la riga, 23% l'anello), perché sono due modi di dire lo stesso conto: la riga sul tetto di oggi, l'anello sul netto. Se
-si preferisce il tetto fisso («/ 2600») si cambia `allowanceKcal`, ma allora una giornata di allenamento sembra mangiata in
-eccesso mentre il netto no.
+**Non fatto, e perché.** Una prima versione, la sera stessa, usava come tetto l'obiettivo più le calorie spese (2582 / 2733):
+Luca l'ha tolta, il tetto non cambia con l'allenamento. La riga e l'anello possono dire percentuali diverse (99% e 94%): sono due
+modi di dire lo stesso conto, il mangiato sull'obiettivo e il netto sull'obiettivo.
+
+## 2026-11-20 (2) — I referti medici: per zona, il testo e non l'anagrafica, il coach li conosce sempre e la home si riscrive a ogni referto
+
+Chiesto da Davide e Luca il 20/11, con il referto di una risonanza al ginocchio come esempio, e deciso con tre mock: *«in corpo e
+nutrizione una sezione referti uguale a quella delle analisi, ma che permette di caricare foto e screen del referto e memorizza il
+testo del referto»*; *«suddivisi per aree come per le schede: ginocchio dx, spalla sx»*; *«il coach deve SEMPRE tenerne conto»*;
+*«ogni caricamento di un referto deve triggerare una lettura e un eventuale nuovo commento in home»*; *«togli il commento nella
+sezione [...] non creare un commento solo per il referto»*; *«per ogni singolo referto che s'è premuto mostra una spiegazione in
+parole semplici»*.
+
+**Cosa si è fatto.**
+- **La sezione «Referti»** (`MedicalReportController`, `/referti`, nel menu sotto «Corpo e nutrizione»), con il giro delle analisi:
+  carica (foto o screenshot, fino a sei), controlla, salva. La lettura è `ReportVisionService` (`photo:reports-scan`): trascrive il
+  testo clinico e sceglie tipo, zona e lato da elenchi chiusi (`BodyArea`, `MedicalReport.Kind`); **mai l'anagrafica** - nome,
+  codice fiscale, data di nascita, indirizzo - né nelle istruzioni né nel foglio «Controlla», e nemmeno il nome del medico. Le foto si
+  buttano; si salva solo il testo confermato (V237: `medical_reports`, con `CHECK` sulle liste chiuse e sul testo a 12.000
+  caratteri).
+- **Per zona**: la pagina raggruppa per zona e lato con le parole dei dolori («Ginocchio, lato destro»), la zona con il referto più
+  recente per prima e «Altro» sempre in fondo.
+- **Il coach li conosce sempre, senza interruttore**: `ReportFacts` mette il testo dei quattro più recenti (1.600 caratteri l'uno; altri
+  quattro solo nominati) nel blocco dei fatti della chat e di chi scrive un piano o una scheda (dentro `LabFacts`, che ha un
+  secondo costruttore), e nel prompt dei riquadri «Oggi» e delle schede della home. L'istruzione dice di tenerli presenti senza
+  aspettare di essere chiesti, senza diagnosi, dicendo quale referto e quanto è vecchio.
+- **Un referto salvato, corretto o tolto riscrive il consiglio di «Oggi»** (`ReportSaved`, `DashboardCommentService.onAReportSaved`):
+  segna da riscrivere «Oggi» e le schede - il referto non è nell'impronta dei fatti, che si legge a ogni apertura della home, e un
+  referto in più sarebbe una query in più sul tetto della home - e riscrive «Oggi» subito, in sottofondo. Il salvataggio chiude anche
+  l'attesa dei cinque minuti (`TouchInterceptor`). **Nessun commento del coach sul referto**: è dentro il messaggio generale.
+- **«Spiegamelo in parole semplici»** (`MedicalReportService.explain`, `report-explain`): una chiamata a richiesta, nella corsia delle
+  domande, scritta sul referto; si rifà solo se lo si chiede, e un testo cambiato la toglie. Il prompt dice parole di tutti i giorni,
+  solo quello che il referto dice, mai una certezza; la frase «Ricorda che non sono un dispositivo medico…» e il controllo del server
+  li mette `OneShotCoach` come per ogni risposta.
+- **Consenso e cancellazione**: il consenso (art. 9) si chiede alla prima lettura (`report_consents`, il cancello del salvataggio, come
+  le analisi) e si ritira da «I tuoi consensi», che cancella tutti i referti; il reset e la cancellazione dell'account li portano via.
+  L'informativa ha il paragrafo nuovo, e la sua versione **non** è stata alzata (decisione di Luca).
+
+**Non fatto, e perché.**
+- **Il collegamento con gli infortuni** («Segna come infortunio al ginocchio destro» dal referto): proposto, non deciso.
+- **Il testo non entra nella memoria del coach come nota**: un referto non diventa una nota da sé (`INSTRUCTIONS` di `ReportFacts`: «never
+  record a finding of a report as a new note»), perché una nota è un fatto dell'atleta e un referto è un'ipotesi del medico.
+- **Il referto non entra nell'impronta dei fatti**: lo coprono l'evento e il segno «da riscrivere». Un referto salvato mentre il
+  fornitore è giù resta nel prompt di domani, non di adesso.
+- **Un tetto di 60 referti per atleta** (`MedicalReportRepository.MOST_REPORTS`): una difesa, non una finestra.
+- **Provato**: le prove di Java e di resa, e la SQL su un PostgreSQL vero (cancello del consenso, il testo cambiato che toglie la
+  spiegazione, i `CHECK`); la lettura di una foto vera con il modello non l'ho provata qui.

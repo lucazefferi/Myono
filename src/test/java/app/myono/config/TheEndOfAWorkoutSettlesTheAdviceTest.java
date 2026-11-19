@@ -40,7 +40,9 @@ class TheEndOfAWorkoutSettlesTheAdviceTest {
     @Test
     @DisplayName("terminare l'allenamento e dire quanto si è spinto chiudono il tocco: il consiglio non aspetta")
     void theseGesturesSettle() throws Exception {
-        for (String path : new String[] {"/sessions/" + UUID.randomUUID() + "/finish", "/sforzo", "/sforzo/dopo"}) {
+        // E un referto salvato, corretto o tolto (20/11): il consiglio non aspetta, e la home lo riscrive subito.
+        for (String path : new String[] {"/sessions/" + UUID.randomUUID() + "/finish", "/sforzo", "/sforzo/dopo", "/referti",
+                "/referti/" + UUID.randomUUID() + "/modifica", "/referti/" + UUID.randomUUID() + "/elimina"}) {
             AthleteTouches touches = run(path);
             verify(touches).settled(athlete);
             verify(touches, never()).touched(org.mockito.ArgumentMatchers.any(), org.mockito.ArgumentMatchers.any());

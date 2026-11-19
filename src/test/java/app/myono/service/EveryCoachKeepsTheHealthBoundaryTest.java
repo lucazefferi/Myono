@@ -210,6 +210,7 @@ class EveryCoachKeepsTheHealthBoundaryTest {
             "SecondCheck.java", "e' il controllo: risponde con una parola, che l'atleta non legge",
             "DietVisionService.java", "trascrive il piano alimentare fotografato",
             "LabVisionService.java", "legge un referto di laboratorio",
+            "ReportVisionService.java", "trascrive un referto medico fotografato, senza un parere, in JSON",
             "MealEstimateService.java", "stima calorie e macro di un pasto e ne descrive il contenuto, senza un parere",
             "NoteMerger.java", "unisce due note dell'atleta",
             "ChatCompactionService.java", "riassume conversazioni gia' scritte sotto la regola");

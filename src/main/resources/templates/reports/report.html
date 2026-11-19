@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<!--
+  Un referto, a pagina intera (20/11): il nome e la data con il centro, due segni (la penna apre «Modifica», il cestino elimina
+  con la conferma), il tipo e la zona, il bottone «Spiegamelo in parole semplici» - una chiamata, a richiesta, scritta sul referto -
+  e il testo com'è stato letto. Nessun commento suo del coach: il referto entra nel consiglio generale della home e di ogni
+  risposta (Luca: «non creare un commento solo per il referto»).
+-->
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout :: page(~{::title}, ~{::main})}" lang="en">
+<head>
+    <title th:text="${report.name()}">MRI right knee</title>
+</head>
+<body>
+<main class="app-shell labs-page reports-page">
+    <div th:replace="~{fragments/back-link :: back(@{/referti})}">Back.</div>
+
+    <header class="page-top has-sign has-two-signs">
+        <p class="eyebrow" th:text="#{reports.title} + ' · ' + ${zone}">Reports · Right knee</p>
+        <h1 class="page-title" th:text="${report.name()}">MRI right knee</h1>
+        <p class="muted" th:text="${when.formatDate(report.takenOn(), 'dd/MM/yyyy')}
+                                  + (${report.center() == null} ? '' : ' · ' + ${report.center()})">16/11/2026 · Clinic</p>
+        <div class="page-top-signs">
+            <a class="page-top-sign" th:href="@{/referti/{id}(id=${report.id()},modifica=true)} + '#controlla'"
+               data-sheet-open="controlla" th:attr="aria-label=#{reports.edit.title}" th:title="#{reports.edit.title}">
+                <span th:replace="~{fragments/icons :: icon('edit')}"></span>
+            </a>
+            <form class="page-top-sign-form" method="post" th:action="@{'/referti/' + ${report.id()} + '/elimina'}">
+                <button class="orb-x lab-erase" type="submit"
+                        th:attr="aria-label=#{reports.delete}, data-confirm=#{reports.delete.confirm},
+                                 data-confirm-yes=#{reports.delete}, data-confirm-no=#{confirm.cancel}"
+                        th:title="#{reports.delete}">
+                    <span th:replace="~{fragments/icons :: icon('trash')}"></span>
+                </button>
+            </form>
+        </div>
+    </header>
+
+    <div class="alert alert-success" role="status" th:if="${reportSaved}" data-arrive-here th:text="#{reports.saved}">Saved.</div>
+    <div class="alert alert-success" role="status" th:if="${reportEdited}" th:text="#{reports.edited}">Saved.</div>
+    <p class="alert alert-error" role="alert" data-arrive-here th:if="${reportExplainError}"
+       th:text="#{${reportExplainError}}">The coach could not answer.</p>
+
+    <p class="muted" th:text="#{reports.coachAlways.one}">The coach always takes this report into account.</p>
+
+    <!--/* «Spiegamelo in parole semplici»: una richiesta, una chiamata; la spiegazione resta scritta e si rifà solo se lo chiedi. */-->
+    <form method="post" th:action="@{'/referti/' + ${report.id()} + '/spiega'}" class="report-explain-form"
+          th:hx-post="@{'/referti/' + ${report.id()} + '/spiega'}" hx-disabled-elt="find button">
+        <button class="btn btn-secondary report-explain" type="submit">
+            <span th:replace="~{fragments/icons :: icon('sparkle')}"></span>
+            <span th:text="${report.explained()} ? #{reports.explain.again} : #{reports.explain}">Explain it in plain words</span>
+        </button>
+        <span class="muted" th:if="${report.explained()}"
+              th:text="#{reports.explain.when(${when.format(report.explainedAt(), 'dd/MM/yyyy')})}">Written on 20/11</span>
+        <span class="muted" th:unless="${report.explained()}" th:text="#{reports.explain.cost}">Uses one AI interaction</span>
+    </form>
+
+    <section class="card lab-notes report-explanation" th:if="${report.explained()}">
+        <p class="eyebrow" th:text="#{reports.explain.heading}">In plain words</p>
+        <div class="ai-feedback-body" th:utext="${report.explanation()}">Explanation.</div>
+    </section>
+
+    <section class="card lab-notes report-body">
+        <p class="eyebrow" th:text="#{reports.body.heading}">Text of the report</p>
+        <p class="lab-notes-text report-text" th:text="${report.body()}">Report text.</p>
+        <p class="muted" th:text="#{reports.body.note}">It is the text as it was read. It is not a diagnosis.</p>
+    </section>
+
+    <th:block th:replace="~{fragments/report-form :: sheet}"></th:block>
+</main>
+</body>
+</html>

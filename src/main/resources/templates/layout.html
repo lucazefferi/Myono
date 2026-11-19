@@ -550,7 +550,7 @@
     <!--/* Il corpo: come sta oggi, quello che mangia, quanto pesa, dove fa male. */-->
     <details class="menu-group"
              th:attr="open=${currentPath == '/check-up' or currentPath == '/diet' or currentPath == '/weight'
-                      or currentPath == '/storico/infortuni'} ? 'open' : null">
+                      or currentPath == '/storico/infortuni' or #strings.startsWith(currentPath ?: '', '/referti')} ? 'open' : null">
         <summary class="menu-top">
             <span th:replace="~{fragments/icons :: icon('nutrition')}"></span>
             <span class="menu-label" th:text="#{menu.group.body}">Body and nutrition</span>
@@ -571,6 +571,10 @@
         <a th:href="@{/storico/infortuni}"
            th:attr="aria-current=${currentPath == '/storico/infortuni'} ? 'page' : null"
            th:text="#{menu.history.injuries}">Injuries</a>
+        <!--/* I referti medici (20/11): per zona, e il coach li tiene sempre presenti. Accesa anche sulla pagina di uno. */-->
+        <a th:href="@{/referti}"
+           th:attr="aria-current=${#strings.startsWith(currentPath ?: '', '/referti')} ? 'page' : null"
+           th:text="#{menu.reports}">Medical reports</a>
     </details>
 
     <!--/* Le analisi, una voce di primo livello con la goccia (25/10, Luca: «Per analisi crea una voce a parte nel menu

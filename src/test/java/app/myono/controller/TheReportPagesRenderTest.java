@@ -1,0 +1,168 @@
+package app.myono.controller;
+
+import static org.assertj.core.api.Assertions.assertThat;
+
+import java.time.Instant;
+import java.time.LocalDate;
+import java.time.ZoneId;
+import java.util.List;
+import java.util.Locale;
+import java.util.Set;
+import java.util.UUID;
+import java.util.function.Consumer;
+
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
+import org.thymeleaf.context.WebContext;
+
+import app.myono.dto.MedicalReport;
+import app.myono.dto.ReportDraft;
+import app.myono.model.BodyArea;
+import app.myono.service.MedicalReportService;
+import app.myono.service.ReportVisionService;
+
+/**
+ * «Referti» (20/11): la pagina per zona, il foglio per leggere, il foglio «Controlla cosa ho letto» e la pagina di un referto si
+ * rendono interi con i messaggi veri. Rese e non lette: un'espressione sbagliata ferma Thymeleaf a metà pagina con uno
+ * stato 200 (src/main/resources/templates/CLAUDE.md).
+ */
+class TheReportPagesRenderTest {
+
+    private static final UUID MRI = UUID.randomUUID();
+    private static final UUID VISIT = UUID.randomUUID();
+    private static final LocalDate DAY = LocalDate.of(2026, 11, 16);
+    private static final String BODY = "NOTIZIE CLINICHE: algie atraumatiche\n\nREFERTO: verosimili esiti di meniscectomia.";
+
+    private static MedicalReport report(UUID id, String name, MedicalReport.Kind kind, BodyArea area, BodyArea.Side side,
+            LocalDate on, String center, String explanation) {
+        return new MedicalReport(id, name, kind, area, side, on, null, center, BODY, explanation,
+                explanation == null ? null : Instant.parse("2026-11-20T09:00:00Z"), Instant.parse("2026-11-19T09:00:00Z"));
+    }
+
+    private static MedicalReportService.Overview overview(boolean consent) {
+        return new MedicalReportService.Overview(List.of(
+                new MedicalReportService.Group("Ginocchio destro", List.of(
+                        report(MRI, "RM ginocchio destro", MedicalReport.Kind.MRI, BodyArea.KNEE, BodyArea.Side.RIGHT, DAY,
+                                "CDS Genova Multedo", null),
+                        report(VISIT, "Visita ortopedica", MedicalReport.Kind.VISIT, BodyArea.KNEE, BodyArea.Side.RIGHT,
+                                LocalDate.of(2026, 10, 2), null, null))),
+                new MedicalReportService.Group("Spalla sinistra", List.of(
+                        report(UUID.randomUUID(), "RM spalla sinistra", MedicalReport.Kind.MRI, BodyArea.SHOULDER,
+                                BodyArea.Side.LEFT, LocalDate.of(2026, 6, 9), null, null)))), consent, 3);
+    }
+
+    private static final List<MedicalReportService.AreaOption> AREAS = List.of(
+            new MedicalReportService.AreaOption("KNEE", "Ginocchio"), new MedicalReportService.AreaOption("SHOULDER", "Spalla"));
+
+    private static void sheetModel(WebContext model, String open, ReportDraft draft, UUID id) {
+        model.setVariable("reportToday", "2026-11-20");
+        model.setVariable("reportAreas", AREAS);
+        model.setVariable("openSheet", open);
+        model.setVariable("reportSheet", draft);
+        model.setVariable("reportSheetId", id);
+        model.setVariable("reportSheetAction", id == null ? "/referti" : "/referti/" + id + "/modifica");
+        model.setVariable("reportSheetBack", id == null ? "/referti" : "/referti/" + id);
+    }
+
+    private static String index(boolean consent, String open, ReportDraft draft, Consumer<WebContext> extra) {
+        return TheConsentsPageTest.render("reports/index", Set.of("main"), model -> {
+            model.setVariable("overview", overview(consent));
+            model.setVariable("reportScanAvailable", true);
+            model.setVariable("reportMaxPages", ReportVisionService.MAX_PAGES);
+            model.setVariable("when", new AthleteTimeFormat(ZoneId.of("Europe/Rome"), Locale.ITALIAN));
+            sheetModel(model, open, draft, null);
+            extra.accept(model);
+        });
+    }
+
+    @Test
+    @DisplayName("la pagina: una sezione per zona con i suoi referti, il più recente per primo, e nessun interruttore del coach")
+    void theReportsAreGroupedByZone() {
+        String html = index(true, null, null, model -> { });
+
+        assertThat(html.strip()).endsWith("</main>");
+        assertThat(html).contains(">Referti<").contains("Carica foto o screenshot")
+                .contains("href=\"/referti?carica=true#carica\"")
+                .contains("Ginocchio destro").contains("2 referti").contains("Spalla sinistra").contains("1 referto")
+                .contains("href=\"/referti/" + MRI + "\"").contains(">RM ginocchio destro<")
+                .contains("16/11/2026 · Risonanza magnetica · CDS Genova Multedo").contains("02/10/2026 · Visita");
+        assertThat(html.indexOf("Ginocchio destro")).isLessThan(html.indexOf("Spalla sinistra"));
+        assertThat(html.indexOf("RM ginocchio destro")).as("il più recente per primo").isLessThan(html.indexOf("Visita ortopedica"));
+        assertThat(html).as("il coach ne tiene sempre conto: nessun interruttore (Luca, 20/11)")
+                .contains("Il coach ne tiene sempre conto").doesNotContain("role=\"switch\"");
+    }
+
+    @Test
+    @DisplayName("il foglio per leggere: le foto, il costo, la privacy, e la casella del consenso solo la prima volta")
+    void theUploadSheet() {
+        String first = index(false, "carica", null, model -> { });
+        assertThat(first).contains("id=\"carica\"").contains("name=\"photo\"").contains("name=\"consenso\"")
+                .contains("Accetto che Myono legga i miei referti medici")
+                .contains("nome, codice fiscale e data di nascita del foglio no");
+        String later = index(true, "carica", null, model -> { });
+        assertThat(later).contains("id=\"carica\"").doesNotContain("name=\"consenso\"");
+        String refused = index(true, "carica", null, model -> model.setVariable("reportScanError", "reports.scan.error.notReadable"));
+        assertThat(refused).contains("Non riesco a leggere un referto in queste immagini").contains("Scegli di nuovo le foto");
+    }
+
+    @Test
+    @DisplayName("il foglio «Controlla cosa ho letto»: nome, tipo, zona, lato, date, centro e testo da correggere")
+    void theCheckSheet() {
+        ReportDraft draft = new ReportDraft("RM ginocchio destro", MedicalReport.Kind.MRI, BodyArea.KNEE, BodyArea.Side.RIGHT,
+                DAY, LocalDate.of(2026, 11, 18), "CDS Genova Multedo", BODY);
+        String html = index(true, "controlla", draft, model -> { });
+
+        assertThat(html).contains("id=\"controlla\"").contains("action=\"/referti\"")
+                .contains("Non conservo nome, codice fiscale e data di nascita del foglio")
+                .contains("value=\"RM ginocchio destro\"").contains("value=\"CDS Genova Multedo\"")
+                .contains("value=\"2026-11-16\"").contains("value=\"2026-11-18\"").contains("max=\"2026-11-20\"")
+                .containsPattern("(?s)<option value=\"MRI\"\\s+selected[^>]*>\\s*Risonanza magnetica")
+                .containsPattern("(?s)<option value=\"KNEE\"\\s+selected[^>]*>\\s*Ginocchio")
+                .containsPattern("(?s)<option value=\"RIGHT\"\\s+selected[^>]*>\\s*Destro")
+                .contains("NOTIZIE CLINICHE: algie atraumatiche").contains("Salva il referto");
+    }
+
+    private static String page(MedicalReport report, ReportDraft sheet, String error) {
+        return TheConsentsPageTest.render("reports/report", Set.of("main"), model -> {
+            model.setVariable("report", report);
+            model.setVariable("zone", "Ginocchio destro");
+            model.setVariable("when", new AthleteTimeFormat(ZoneId.of("Europe/Rome"), Locale.ITALIAN));
+            model.setVariable("reportExplainError", error);
+            sheetModel(model, sheet == null ? null : "modifica", sheet, report.id());
+        });
+    }
+
+    @Test
+    @DisplayName("la pagina di un referto: il testo, «Spiegamelo in parole semplici», e nessun commento suo; spiegato, «di nuovo»")
+    void theReportPage() {
+        MedicalReport plain = report(MRI, "RM ginocchio destro", MedicalReport.Kind.MRI, BodyArea.KNEE, BodyArea.Side.RIGHT, DAY,
+                "CDS Genova Multedo", null);
+        String html = page(plain, null, null);
+
+        assertThat(html.strip()).endsWith("</main>");
+        assertThat(html).contains("RM ginocchio destro").contains("16/11/2026 · CDS Genova Multedo").contains("Referti · Ginocchio destro")
+                .contains("action=\"/referti/" + MRI + "/spiega\"").contains("Spiegamelo in parole semplici")
+                .contains("NOTIZIE CLINICHE: algie atraumatiche").contains("action=\"/referti/" + MRI + "/elimina\"")
+                .contains("Il coach ne tiene sempre conto").doesNotContain("In parole semplici</p>");
+
+        MedicalReport explained = report(MRI, "RM ginocchio destro", MedicalReport.Kind.MRI, BodyArea.KNEE, BodyArea.Side.RIGHT, DAY,
+                "CDS Genova Multedo", "<p>Il ginocchio porta i segni di un vecchio intervento.</p>");
+        String again = page(explained, null, null);
+        assertThat(again).contains("Spiegamelo di nuovo").contains("<p>Il ginocchio porta i segni di un vecchio intervento.</p>")
+                .contains("Scritta il 20/11/2026 · si riscrive solo se lo chiedi").contains(">In parole semplici<");
+
+        assertThat(page(plain, null, "reports.explain.error.busy")).contains("Myono è occupato");
+    }
+
+    @Test
+    @DisplayName("«Modifica» apre lo stesso foglio sul referto, con il suo indirizzo")
+    void theEditSheet() {
+        MedicalReport plain = report(MRI, "RM ginocchio destro", MedicalReport.Kind.MRI, BodyArea.KNEE, BodyArea.Side.RIGHT, DAY,
+                "CDS Genova Multedo", null);
+        String html = page(plain, new ReportDraft(plain.name(), plain.kind(), plain.area(), plain.side(), plain.takenOn(), null,
+                plain.center(), plain.body()), null);
+
+        assertThat(html).contains("id=\"controlla\"").contains("action=\"/referti/" + MRI + "/modifica\"")
+                .contains("Modifica il referto").doesNotContain("Correggi quello che non torna");
+    }
+}

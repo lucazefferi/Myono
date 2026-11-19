@@ -56,10 +56,17 @@ class TheMorningAdviceIsPaidOnceTest {
 
     private final Map<DashboardBox, BoxAdvice> onFile = new EnumMap<>(DashboardBox.class);
 
+    private final java.util.List<DashboardBox> markedStale = new java.util.ArrayList<>();
+
     private final DashboardCommentRepository comments = new DashboardCommentRepository(null) {
         @Override
         public Map<DashboardBox, BoxAdvice> advice(UUID userId) {
             return new EnumMap<>(onFile);
+        }
+
+        @Override
+        public void markStale(UUID userId, java.util.Collection<DashboardBox> boxes) {
+            markedStale.addAll(boxes);
         }
 
         @Override
@@ -121,5 +128,19 @@ class TheMorningAdviceIsPaidOnceTest {
         service.generate(ATHLETE, DashboardBox.NUTRITION, false);
 
         verify(oneShot, times(2)).askForAdvice(eq(ATHLETE), eq("box-nutrition"), anyString(), anyString(), any());
+    }
+
+    /**
+     * Luca, 20/11: <i>«Ogni caricamento di un referto deve triggerare [...] una eventuale nuovo commento in home»</i>: salvato,
+     * corretto o tolto un referto, il consiglio di «Oggi» e quello delle schede si segnano da riscrivere, e il primo si riscrive.
+     */
+    @Test
+    @DisplayName("un referto salvato segna da riscrivere il consiglio di Oggi e delle schede, e riscrive quello di Oggi")
+    void aSavedReportRewritesTheLoadAdvice() {
+        service.onAReportSaved(new ReportSaved(ATHLETE));
+
+        assertThat(markedStale).containsExactlyInAnyOrder(DashboardBox.LOAD, DashboardBox.PLANS);
+        verify(oneShot, times(1)).askForAdvice(eq(ATHLETE), eq("box-load"), anyString(), anyString(), any());
+        assertThat(onFile).containsKey(DashboardBox.LOAD);
     }
 }

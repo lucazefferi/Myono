@@ -94,7 +94,7 @@ class TheDrawerHasTheMockGroupsTest {
                 .containsExactly("/goals", "/programma", "/storico/gare", "/storico/record");
         assertThat(groups.get("Corpo e nutrizione"))
                 .as("il check-up qui («Azioni rapide» aveva una voce sola); «Piano alimentare» dritto alla scheda (25/10)")
-                .containsExactly("/check-up", "/diet", "/diet#scheda-alimentare", "/weight", "/storico/infortuni");
+                .containsExactly("/check-up", "/diet", "/diet#scheda-alimentare", "/weight", "/storico/infortuni", "/referti");
         assertThat(groups.get("Coach")).as("la chat anche qui, oltre che nella barra (Luca: «Sì, tienili»)")
                 .containsExactly("/chat", "/memory", "/coach");
         assertThat(groups.get("Dispositivi")).containsExactly("/connections", "/import");

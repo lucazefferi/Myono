@@ -1,0 +1,191 @@
+package app.myono.service;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
+
+import java.time.Instant;
+import java.time.LocalDate;
+import java.util.List;
+import java.util.Locale;
+import java.util.Optional;
+import java.util.UUID;
+
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
+import org.mockito.ArgumentCaptor;
+import org.springframework.context.ApplicationEventPublisher;
+import org.springframework.context.support.ResourceBundleMessageSource;
+
+import app.myono.dto.GymCoachReply;
+import app.myono.dto.MedicalReport;
+import app.myono.dto.ReportDraft;
+import app.myono.model.BodyArea;
+import app.myono.repository.MedicalReportRepository;
+
+/**
+ * I referti medici (20/11): il salvataggio controlla il testo e le date, il consenso è nel cancello della scrittura, ogni scrittura
+ * avvisa la home, i referti si raggruppano per zona, e la spiegazione la scrive il coach solo sul referto dell'atleta.
+ */
+class MedicalReportServiceTest {
+
+    private static final UUID ATHLETE = UUID.randomUUID();
+    private static final LocalDate TODAY = LocalDate.of(2026, 11, 20);
+    private static final String BODY = "REFERTO: verosimili esiti di meniscectomia parziale mediale.";
+
+    private MedicalReportRepository repository;
+    private OneShotCoach coach;
+    private ApplicationEventPublisher events;
+    private MedicalReportService service;
+
+    @BeforeEach
+    void setUp() {
+        repository = mock(MedicalReportRepository.class);
+        coach = mock(OneShotCoach.class);
+        events = mock(ApplicationEventPublisher.class);
+        ResourceBundleMessageSource messages = new ResourceBundleMessageSource();
+        messages.setBasename("messages");
+        messages.setDefaultEncoding("UTF-8");
+        service = new MedicalReportService(repository, coach, messages, events);
+    }
+
+    private static ReportDraft draft(String name, LocalDate takenOn, String body) {
+        return new ReportDraft(name, MedicalReport.Kind.MRI, BodyArea.KNEE, BodyArea.Side.RIGHT, takenOn, null,
+                "CDS Genova Multedo", body);
+    }
+
+    @Test
+    @DisplayName("salva il testo controllato, avvisa la home, e senza nome ne propone uno dal tipo e dalla zona")
+    void saveWritesAndTellsTheHome() {
+        when(repository.saveUnderConsent(eq(ATHLETE), any())).thenReturn(true);
+
+        MedicalReportService.Saved saved = service.save(ATHLETE, draft("  ", TODAY.minusDays(4), BODY), TODAY, Locale.ITALIAN);
+
+        assertThat(saved.errorKey()).isNull();
+        ArgumentCaptor<MedicalReport> written = ArgumentCaptor.forClass(MedicalReport.class);
+        verify(repository).saveUnderConsent(eq(ATHLETE), written.capture());
+        assertThat(written.getValue().name()).isEqualTo("Risonanza magnetica ginocchio, lato destro");
+        assertThat(written.getValue().body()).isEqualTo(BODY);
+        assertThat(written.getValue().side()).isEqualTo(BodyArea.Side.RIGHT);
+        assertThat(saved.reportId()).isEqualTo(written.getValue().id());
+        verify(events).publishEvent(new ReportSaved(ATHLETE));
+    }
+
+    @Test
+    @DisplayName("il testo vuoto, senza data, o con una data nel futuro non si salva e non avvisa nessuno")
+    void theChecksRefuse() {
+        assertThat(service.save(ATHLETE, draft("RM", TODAY, "   "), TODAY, Locale.ITALIAN).errorKey())
+                .isEqualTo("reports.error.noText");
+        assertThat(service.save(ATHLETE, draft("RM", null, BODY), TODAY, Locale.ITALIAN).errorKey())
+                .isEqualTo("reports.error.noDate");
+        assertThat(service.save(ATHLETE, draft("RM", TODAY.plusDays(2), BODY), TODAY, Locale.ITALIAN).errorKey())
+                .isEqualTo("reports.error.badDate");
+
+        verify(repository, never()).saveUnderConsent(any(), any());
+        verify(events, never()).publishEvent(any(ReportSaved.class));
+    }
+
+    @Test
+    @DisplayName("senza consenso, o al tetto, il cancello non scrive e lo dice: nessun evento")
+    void theConsentIsTheGate() {
+        when(repository.saveUnderConsent(eq(ATHLETE), any())).thenReturn(false);
+        when(repository.consent(ATHLETE)).thenReturn(Optional.empty());
+        assertThat(service.save(ATHLETE, draft("RM", TODAY, BODY), TODAY, Locale.ITALIAN).errorKey())
+                .isEqualTo("reports.consent.missing");
+
+        when(repository.consent(ATHLETE)).thenReturn(Optional.of(Instant.now()));
+        assertThat(service.save(ATHLETE, draft("RM", TODAY, BODY), TODAY, Locale.ITALIAN).errorKey())
+                .isEqualTo("reports.error.full");
+        verify(events, never()).publishEvent(any(ReportSaved.class));
+    }
+
+    @Test
+    @DisplayName("il consenso si dà solo con la casella spuntata, e una volta data non si chiede più")
+    void consentToRead() {
+        when(repository.consent(ATHLETE)).thenReturn(Optional.empty());
+        assertThat(service.consentToRead(ATHLETE, false, Instant.now())).isFalse();
+        verify(repository, never()).grantConsent(any(), any());
+
+        assertThat(service.consentToRead(ATHLETE, true, Instant.parse("2026-11-20T08:00:00Z"))).isTrue();
+        verify(repository).grantConsent(ATHLETE, Instant.parse("2026-11-20T08:00:00Z"));
+
+        when(repository.consent(ATHLETE)).thenReturn(Optional.of(Instant.now()));
+        assertThat(service.consentToRead(ATHLETE, false, Instant.now())).isTrue();
+    }
+
+    @Test
+    @DisplayName("la pagina raggruppa per zona e lato, la zona con il referto più recente per prima, «Altro» per chi non ha zona")
+    void theGroups() {
+        MedicalReport knee = new MedicalReport(UUID.randomUUID(), "RM ginocchio", MedicalReport.Kind.MRI, BodyArea.KNEE,
+                BodyArea.Side.RIGHT, LocalDate.of(2026, 11, 16), null, null, BODY, null, null, Instant.now());
+        MedicalReport kneeOld = new MedicalReport(UUID.randomUUID(), "Eco ginocchio", MedicalReport.Kind.ULTRASOUND, BodyArea.KNEE,
+                BodyArea.Side.RIGHT, LocalDate.of(2025, 3, 21), null, null, BODY, null, null, Instant.now());
+        MedicalReport shoulder = new MedicalReport(UUID.randomUUID(), "RM spalla", MedicalReport.Kind.MRI, BodyArea.SHOULDER,
+                BodyArea.Side.LEFT, LocalDate.of(2026, 6, 9), null, null, BODY, null, null, Instant.now());
+        MedicalReport other = new MedicalReport(UUID.randomUUID(), "Visita cardiologica", MedicalReport.Kind.VISIT, null,
+                BodyArea.Side.NONE, LocalDate.of(2026, 11, 18), null, null, BODY, null, null, Instant.now());
+        when(repository.reports(ATHLETE)).thenReturn(List.of(knee, other, shoulder, kneeOld));
+        when(repository.consent(ATHLETE)).thenReturn(Optional.of(Instant.now()));
+
+        MedicalReportService.Overview overview = service.overview(ATHLETE, Locale.ITALIAN);
+
+        assertThat(overview.total()).isEqualTo(4);
+        assertThat(overview.groups()).extracting(MedicalReportService.Group::label)
+                .containsExactly("Ginocchio, lato destro", "Spalla, lato sinistro", "Altro");
+        assertThat(overview.groups().get(0).reports()).containsExactly(knee, kneeOld);
+    }
+
+    @Test
+    @DisplayName("la spiegazione la scrive il coach sul referto dell'atleta, nella corsia delle domande, e si salva")
+    void explainWritesOnTheReport() {
+        UUID id = UUID.randomUUID();
+        MedicalReport report = new MedicalReport(id, "RM", MedicalReport.Kind.MRI, BodyArea.KNEE, BodyArea.Side.RIGHT, TODAY, null,
+                null, BODY, null, null, Instant.now());
+        when(repository.ofReport(ATHLETE, id)).thenReturn(Optional.of(report));
+        when(repository.consent(ATHLETE)).thenReturn(Optional.of(Instant.now()));
+        when(coach.ask(eq(ATHLETE), eq("report-explain"), any(), any(), any())).thenReturn(GymCoachReply.answered("<p>In parole semplici.</p>"));
+
+        assertThat(service.explain(ATHLETE, id, Instant.parse("2026-11-20T09:00:00Z"))).isNull();
+
+        ArgumentCaptor<String> context = ArgumentCaptor.forClass(String.class);
+        verify(coach).ask(eq(ATHLETE), eq("report-explain"), eq(MedicalReportService.EXPLAIN_RULES), context.capture(), any());
+        assertThat(context.getValue()).contains(BODY).contains("MRI").contains("KNEE RIGHT");
+        verify(repository).setExplanation(ATHLETE, id, "<p>In parole semplici.</p>", Instant.parse("2026-11-20T09:00:00Z"));
+    }
+
+    @Test
+    @DisplayName("un referto non suo, o senza consenso, non chiama il modello; e una risposta rifiutata dice perché")
+    void explainRefuses() {
+        UUID id = UUID.randomUUID();
+        when(repository.ofReport(ATHLETE, id)).thenReturn(Optional.empty());
+        assertThat(service.explain(ATHLETE, id, Instant.now())).isEqualTo("reports.error.gone");
+        verify(coach, never()).ask(any(), any(), any(), any(), any());
+
+        MedicalReport report = new MedicalReport(id, "RM", MedicalReport.Kind.MRI, null, BodyArea.Side.NONE, TODAY, null, null, BODY,
+                null, null, Instant.now());
+        when(repository.ofReport(ATHLETE, id)).thenReturn(Optional.of(report));
+        when(repository.consent(ATHLETE)).thenReturn(Optional.of(Instant.now()));
+        when(coach.ask(any(), any(), any(), any(), any())).thenReturn(GymCoachReply.unavailable("reports.explain.error.busy"));
+        assertThat(service.explain(ATHLETE, id, Instant.now())).isEqualTo("reports.explain.error.busy");
+        verify(repository, never()).setExplanation(any(), any(), any(), any());
+    }
+
+    @Test
+    @DisplayName("togliere un referto o ritirare il consenso avvisa la home; un id non suo no")
+    void deleteAndWithdrawTellTheHome() {
+        UUID id = UUID.randomUUID();
+        when(repository.delete(ATHLETE, id)).thenReturn(true);
+        assertThat(service.delete(ATHLETE, id)).isTrue();
+        verify(events).publishEvent(new ReportSaved(ATHLETE));
+
+        when(repository.delete(ATHLETE, UUID.randomUUID())).thenReturn(false);
+        when(repository.withdraw(ATHLETE)).thenReturn(2);
+        service.withdraw(ATHLETE);
+        verify(events, org.mockito.Mockito.times(2)).publishEvent(new ReportSaved(ATHLETE));
+    }
+}

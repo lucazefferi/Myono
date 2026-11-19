@@ -120,6 +120,15 @@ public final class TextLimits {
      */
     public static final int LAB_NUMBER = 12;
 
+    // ---------- referti medici ----------
+
+    /** Il nome di un referto; {@code medical_reports.name VARCHAR(80)}. */
+    public static final int REPORT_NAME = 80;
+    /** Il centro che ha fatto l'esame; {@code medical_reports.center VARCHAR(80)}. */
+    public static final int REPORT_CENTER = 80;
+    /** Il testo di un referto; {@code medical_reports.body}, con il suo {@code CHECK}. */
+    public static final int REPORT_BODY = 12_000;
+
     // ---------- date segnate ----------
 
     /** Il nome di una data segnata. */

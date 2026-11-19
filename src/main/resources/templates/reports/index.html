@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<!--
+  «Referti» (20/11): il mock approvato, con le risposte di Luca e Davide - la voce nel menu sotto «Corpo e nutrizione», i referti
+  divisi per zona («Ginocchio destro», «Spalla sinistra») come le schede, il coach che li tiene SEMPRE presenti (nessun interruttore) e
+  il consiglio della home che si riscrive a ogni referto.
+
+  In cima il bottone che carica, poi le zone con i loro referti. Una voce apre la sua pagina (reports/report.html). Due fogli, ognuno
+  con il suo indirizzo: ?carica (le foto, e la casella del consenso la prima volta) e ?controlla (quello che è stato letto, con il
+  testo da correggere: arriva dal flash e non si apre da un indirizzo scritto a mano).
+-->
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout :: page(~{::title}, ~{::main})}" lang="en">
+<head>
+    <title th:text="#{reports.title}">Reports</title>
+</head>
+<body>
+<main class="app-shell labs-page reports-page">
+    <div th:replace="~{fragments/back-link :: back(@{/dashboard})}">Back.</div>
+
+    <header class="page-top">
+        <h1 class="page-title" th:text="#{reports.title}">Reports</h1>
+        <p class="muted" th:text="#{reports.intro}">Photograph the report or upload the screenshot.</p>
+    </header>
+
+    <div class="alert alert-success" role="status" th:if="${reportDeleted}" th:text="#{reports.deleted}">Report deleted.</div>
+    <div class="alert alert-success" role="status" th:if="${reportSaved}" th:text="#{reports.saved}">Report saved.</div>
+
+    <a class="btn btn-primary lab-load" th:if="${reportScanAvailable}"
+       th:href="@{/referti(carica=true)} + '#carica'" data-sheet-open="carica">
+        <span th:replace="~{fragments/icons :: icon('camera')}"></span><span th:text="#{reports.load}">Upload a report</span>
+    </a>
+    <p class="muted" th:unless="${reportScanAvailable}" th:text="#{reports.error.unavailable}">
+        Reading photos is not available on this installation.</p>
+    <p class="muted lab-note" th:text="#{reports.note}">The photos are read and thrown away. This is not a diagnosis.</p>
+    <p class="muted lab-note" th:text="#{reports.coachAlways}">The coach always takes your reports into account.</p>
+
+    <p class="muted lab-empty" th:if="${overview.isEmpty()}" th:text="#{reports.empty}">No reports yet.</p>
+
+    <!--/* Le zone, come le schede: ognuna con i suoi referti, il più recente per primo. */-->
+    <th:block th:each="group : ${overview.groups()}">
+        <h2 class="lab-group"><span th:text="${group.label()}">Right knee</span>
+            <small class="muted" th:text="#{reports.count(${group.reports().size()})}">2 reports</small></h2>
+        <div class="card profile-rows">
+            <ul class="record-list">
+                <li class="record-tile body-row" th:each="report : ${group.reports()}">
+                    <a class="record-open" th:href="@{'/referti/' + ${report.id()}}">
+                        <span class="record-ico" aria-hidden="true"><span th:replace="~{fragments/icons :: icon('note')}"></span></span>
+                        <span class="record-head">
+                            <span class="record-what" th:text="${report.name()}">MRI right knee</span>
+                            <span class="record-sub"
+                                  th:text="${when.formatDate(report.takenOn(), 'dd/MM/yyyy')} + ' · ' + #{${report.kind().messageKey()}}
+                                           + (${report.center() == null} ? '' : ' · ' + ${report.center()})">16/11/2026 · MRI</span>
+                        </span>
+                        <span class="record-state record-go" aria-hidden="true">&#8250;</span>
+                    </a>
+                </li>
+            </ul>
+        </div>
+    </th:block>
+
+    <!--/* carica: le foto (fino a sei), il costo, l'attesa, la riga sulla privacy; la prima volta, la casella del consenso. */-->
+    <dialog class="checkin-dialog" id="carica" th:if="${reportScanAvailable}"
+            th:with="apre=${openSheet == 'carica'}"
+            th:attr="open=${apre} ? 'open' : null, data-sheet-autoopen=${apre} ? '1' : null,
+                     data-sheet-autoopen-drop=${apre} ? 'carica' : null, aria-label=#{reports.load}">
+        <form class="checkin-form" th:action="@{/referti/leggi}" method="post" enctype="multipart/form-data"
+              th:hx-post="@{/referti/leggi}" hx-encoding="multipart/form-data" hx-swap="none"
+              hx-indicator="#report-wait" hx-disabled-elt="find button[type='submit']" data-photo-watch data-read-seconds="10"
+              th:attr="data-photo-sending=#{photo.sending},data-photo-lost=#{photo.lost}">
+            <header class="checkin-dialog-head">
+                <div>
+                    <p class="eyebrow" th:text="#{reports.title}">Reports</p>
+                    <h2 th:text="#{reports.load}">Upload a report</h2>
+                </div>
+                <a class="orb-x" data-sheet-close th:href="@{/referti}" th:attr="aria-label=#{records.edit.close}">
+                    <span th:replace="~{fragments/icons :: icon('remove')}"></span>
+                </a>
+            </header>
+            <div class="record-sheet-body">
+                <div id="carica-error" data-photo-lost-here></div>
+                <th:block th:if="${reportScanError}">
+                    <p class="alert alert-error" data-arrive-here th:text="#{${reportScanError}}">That did not work.</p>
+                    <p class="alert alert-error" th:text="#{reports.scan.photoAgain}">Choose the photos again.</p>
+                </th:block>
+                <p class="muted diet-lead" th:text="#{reports.scan.lead(${reportMaxPages})}">Photograph the report.</p>
+                <label class="btn btn-secondary" for="report-photo" th:text="#{reports.scan.choose}">Choose the photos</label>
+                <input type="file" id="report-photo" name="photo" accept="image/*" multiple hidden>
+                <p class="magic-fill-chosen" hidden th:attr="data-many=#{photo.chosen.many}"></p>
+                <span class="muted box-ask-cost" th:text="#{diet.scan.cost}">uses one AI interaction</span>
+                <p class="magic-fill-status waiting-wrap htmx-indicator" id="report-wait">
+                    <th:block th:replace="~{fragments/waiting :: wait('sheet', #{reports.scan.waiting})}"></th:block>
+                </p>
+                <div class="checkbox-row lab-consent" th:unless="${overview.consentGiven()}">
+                    <input type="checkbox" id="report-consent" name="consenso" value="true" required>
+                    <label for="report-consent">
+                        <th:block th:text="#{reports.consent.ask}">I agree that Myono reads my medical reports.</th:block>
+                        <a th:href="@{/privacy-policy}" th:text="#{labs.consent.policy}">Privacy notice</a>
+                    </label>
+                </div>
+                <p class="muted diet-scan-privacy" th:text="#{reports.scan.privacy}">
+                    The photos are processed once and are not stored.</p>
+            </div>
+            <div class="checkin-save-row">
+                <button class="btn btn-primary checkin-submit" type="submit" th:text="#{reports.scan.action}">Read it</button>
+            </div>
+        </form>
+    </dialog>
+
+    <th:block th:replace="~{fragments/report-form :: sheet}"></th:block>
+</main>
+</body>
+</html>

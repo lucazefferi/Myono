@@ -237,3 +237,4 @@ V233__a_named_sport_is_read_once.sql -1102375545
 V234__an_open_workout_is_said_in_the_chat.sql -1437757583
 V235__a_pain_is_asked_how_it_is_now.sql 2099548029
 V236__an_injury_says_how_often_to_ask.sql 854625523
+V237__medical_reports.sql -2002769656

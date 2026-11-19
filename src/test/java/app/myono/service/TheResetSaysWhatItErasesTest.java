@@ -68,6 +68,8 @@ class TheResetSaysWhatItErasesTest {
         // Le analisi (V174): i referti, i loro valori e il consenso, con una parola sola.
         GOES.put("lab_consents", List.of("le analisi, con il loro consenso", "lab results, with their consent"));
         GOES.put("lab_reports", List.of("analisi", "lab results"));
+        GOES.put("report_consents", List.of("i referti, con il loro consenso", "medical reports, with their consent"));
+        GOES.put("medical_reports", List.of("i referti", "medical reports"));
         GOES.put("lab_values", List.of("analisi", "lab results"));
         GOES.put("health_daily_steps", List.of("passi", "steps"));
         GOES.put("health_sleep_nights", List.of("notti", "nights"));

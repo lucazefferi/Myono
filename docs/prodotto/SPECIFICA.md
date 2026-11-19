@@ -1774,8 +1774,8 @@ informativo senza vendor lock-in.
   > passano a un verde fisso come proteine e grassi. **Oltre l'obiettivo, per tutte e quattro,** la
   > barra resta piena e il numero diventa arancione; prima restava grigio (`docs/DECISIONI.md`,
   > 2026-09-25 (21)).
-  > **[v4.569] (2026-11-20)** La riga «Calorie» non misura più il netto: mostra il **totale delle assunte** sul suo tetto, l'obiettivo
-  > più le calorie spese (2582 / 2733 kcal). Il netto sta nella cifra grande e nel suo anello, in cima (`docs/DECISIONI.md`, 2026-11-20).
+  > **[v4.569] (2026-11-20)** La riga «Calorie» non misura più il netto: mostra il **totale delle assunte** sull'obiettivo di sempre, quello
+  > stimato dall'app o scelto dall'atleta (2582 / 2600 kcal). Il netto sta nella cifra grande e nel suo anello, in cima (`docs/DECISIONI.md`, 2026-11-20).
 
 ### RF-14 — Schede di palestra e tracker
 
@@ -3465,6 +3465,22 @@ informativo senza vendor lock-in.
 > scritti «bilirubinemia» o «coniugata» / «non coniugata»; prima finivano tutte e tre sulla totale. I valori già caricati si
 > rimettono a posto da soli all'aggiornamento. E la lettura non mette più un esame su una voce che lo esclude («Vitamina K»
 > non è il potassio): un esame che il catalogo non ha ha la sua curva (`docs/DECISIONI.md`, 2026-10-30 (8)).
+
+
+### RF-17c — I referti medici
+
+> **[v4.570] (2026-11-20)** Requisito nuovo, «Referti» (`/referti`, nel menu in «Corpo e nutrizione»). L'atleta fotografa o carica
+> fino a sei foto o screenshot di un referto medico (risonanza, ecografia, radiografia, TAC, visita); il modello **trascrive il
+> testo clinico** senza giudicarlo e **senza l'anagrafica** (nome, codice fiscale, data di nascita, indirizzo), e le foto si buttano.
+> Quello che è stato letto torna in un foglio, «Controlla cosa ho letto» (nome, tipo, zona e lato, data dell'esame e del referto,
+> centro, testo), dove l'atleta corregge: si salva solo quello che conferma. **I referti stanno divisi per zona**, come le zone
+> dei dolori («Ginocchio, lato destro», «Spalla, lato sinistro»; «Altro» per chi non ha una zona, in fondo), il più recente per
+> primo. Una voce si apre a pagina intera, con il testo, e **«Spiegamelo in parole semplici»**: una chiamata a richiesta, scritta sul
+> referto, che si rifà solo se lo si chiede (`docs/DECISIONI.md`, 2026-11-20 (2)).
+> **Il coach li conosce sempre, senza un interruttore**: il testo dei più recenti sta nel blocco dei fatti della chat e di chi scrive
+> un piano o una scheda (`ReportFacts`, dentro `LabFacts`), e nel prompt dei riquadri «Oggi» e delle schede della home. **Salvare,
+> correggere o togliere un referto riscrive il consiglio di «Oggi»** (`ReportSaved`): non c'è un commento del coach sul referto
+> stesso. Il consenso (art. 9) si chiede alla prima lettura con una casella; «I tuoi consensi» lo ritira e cancella tutto.
 
 ### RF-18 — Discipline e obiettivi
 

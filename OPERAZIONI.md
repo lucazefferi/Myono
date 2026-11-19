@@ -3092,6 +3092,20 @@ torna, perché non la legge più. Il dominio di prima resta agganciato al serviz
 finché esiste la build 55 (§89). E i tester trovano in Home una nota sull'accordo, alla versione 3 (la 2 senza il nome
 di prima): si legge con «Ho letto», non si rifirma, e chi la legge ha in `agreements` la riga della versione 3.
 
+**I referti medici, migrazione V237** (20/11, DECISIONI 2026-11-20 (2)). Due tabelle nuove, `report_consents` e `medical_reports`: la
+migrazione si applica sola al deploy (`lock_timeout` di 5 s, tabelle vuote: niente da guardare), e un rollback a un'immagine di prima
+le lascia dov'erano, senza che nessun codice le legga. **Sono dati sanitari (art. 9)**: il consenso si dà alla prima lettura e si ritira
+da «I tuoi consensi», che cancella tutti i referti; il reset e la cancellazione dell'account li portano via. Niente variabili nuove.
+Le chiamate al modello nuove si leggono nel registro `ai_calls`: `photo:reports-scan` (la lettura, nelle 10 foto al giorno) e
+`report-explain` (la spiegazione, nelle 25 domande). Da guardare, in sola lettura, dopo i primi giorni:
+
+    SELECT feature, count(*), sum(total_tokens) FROM ai_calls WHERE feature IN ('photo:reports-scan', 'report-explain')
+    GROUP BY feature;
+
+Il testo di un referto non va mai nel registro dell'applicazione. L'informativa (`legal/privacy-policy-*.html`) ha il paragrafo nuovo
+«I referti medici, facoltativi»; la versione dell'informativa (`UserAccount.POLICY_VERSION`) non è stata alzata: farlo chiederebbe
+a tutti di rifirmare, ed è una decisione di Luca.
+
 ---
 
 ## 13. Operations quick reference

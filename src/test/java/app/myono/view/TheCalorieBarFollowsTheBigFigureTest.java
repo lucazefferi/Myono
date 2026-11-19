@@ -69,15 +69,18 @@ class TheCalorieBarFollowsTheBigFigureTest {
         assertThat(balance.netBar(2300)).usingRecursiveComparison().ignoringFields("percent").isEqualTo(new NutritionDay.Bar(20, false, 0));
     }
 
-    /** Davide, 20/11: «questa sezione deve mostrare il totale delle assunte. Le effettive sono già sopra». */
+    /**
+     * Davide, 20/11: «questa sezione deve mostrare il totale delle assunte. Le effettive sono già sopra»; Luca: «il tetto
+     * deve rimanere quello stimato da app o scelto da utente come ora».
+     */
     @Test
-    @DisplayName("la riga mostra le assunte sul loro tetto: 2582 mangiate, 133 spese, 2600 di obiettivo - 2582 su 2733")
+    @DisplayName("la riga mostra le assunte sull'obiettivo di sempre: 2582 mangiate, 133 spese, 2600 di obiettivo - 2582 su 2600")
     void theRowShowsTheIntake() {
         CalorieBalance balance = new CalorieBalance(2582, 133);
 
-        assertThat(balance.allowanceKcal(2600)).isEqualTo(2733);
         assertThat(balance.netKcal()).as("la cifra grande resta il netto").isEqualTo(2449);
-        assertThat(balance.intakeBar(2600).percent()).isEqualTo(94);
+        assertThat(balance.netBar(2600).percent()).isEqualTo(94);
+        assertThat(balance.intakeBar(2600).percent()).isEqualTo(99);
         assertThat(new CalorieBalance(2900, 133).intakeBar(2600).over()).isTrue();
         assertThat(new CalorieBalance(900, 0).intakeBar(null)).isNull();
     }
@@ -123,8 +126,8 @@ class TheCalorieBarFollowsTheBigFigureTest {
         String html = TheNutritionCardWarnsWhenTargetsDisagreeTest.render(cardFor(meal(910, 120, 45, 25), 389));
 
         assertThat(html.indexOf("macro-kcal")).isPositive().isLessThan(html.indexOf("macro-carbs"));
-        // Davide, 20/11: la riga mostra il totale delle assunte (910) sul suo tetto, l'obiettivo piu' le spese (2300 + 389).
-        assertThat(row(html, "macro-kcal")).contains(">910<").contains("/ 2689 kcal").contains("fill-30")
+        // Davide, 20/11: la riga mostra il totale delle assunte (910) sull'obiettivo (2300), che non cambia con le spese.
+        assertThat(row(html, "macro-kcal")).contains(">910<").contains("/ 2300 kcal").contains("fill-40")
                 .doesNotContain("macro-over");
 
         Map<String, Object> noWeight = cardFor(meal(910, 120, 45, 25), 389);
@@ -170,7 +173,7 @@ class TheCalorieBarFollowsTheBigFigureTest {
         String html = TheNutritionCardWarnsWhenTargetsDisagreeTest.render(model);
 
         assertThat(view).isEqualTo("fragments/nutrition-card :: nutritionCard");
-        assertThat(row(html, "macro-kcal")).contains(">910<").contains("/ 2689 kcal").contains("fill-30");
+        assertThat(row(html, "macro-kcal")).contains(">910<").contains("/ 2300 kcal").contains("fill-40");
     }
 
     /**

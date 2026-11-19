@@ -1,0 +1,81 @@
+package app.myono.service;
+
+import java.time.LocalDate;
+import java.time.temporal.ChronoUnit;
+import java.util.List;
+import java.util.Locale;
+import java.util.UUID;
+
+import org.springframework.stereotype.Component;
+
+import app.myono.dto.MedicalReport;
+import app.myono.dto.TextLimits;
+import app.myono.repository.MedicalReportRepository;
+
+/**
+ * I referti medici dell'atleta, detti al coach (20/11, Luca: <i>«il coach deve SEMPRE tenerne conto»</i>): il testo clinico dei più
+ * recenti, con la zona, il tipo e quanto è vecchio, nel blocco dei fatti della chat, di chi scrive un piano o una scheda
+ * ({@link LabFacts}, che lo chiama) e dei riquadri della home che consigliano ({@code DashboardCommentService}).
+ *
+ * <p><b>Sempre, senza un interruttore</b>: un referto salvato lo conosce ogni consiglio. Il blocco ha un tetto - pochi referti,
+ * un testo tagliato - perché i referti sono dati dell'atleta e il prompt ha un costo (<i>«docs/prodotto/LIMITI.md»</i>), e un
+ * referto vecchio si dice vecchio: i giorni li conta Java.
+ */
+@Component
+public class ReportFacts {
+
+    /** Quanti referti al più col testo: i più recenti. Gli altri si nominano soltanto. */
+    static final int FULL = 4;
+    /** Quanti referti al più nel blocco, col testo o solo nominati. */
+    static final int MOST = 8;
+    /** Quanto testo di ciascuno: un referto di risonanza sta quasi tutto qui. */
+    static final int CHARS_EACH = 1_600;
+
+    /** Come leggere il blocco: un'istruzione, non un fatto. */
+    static final String INSTRUCTIONS =
+            "  - These are the athlete's own medical reports, as their doctors wrote them. ALWAYS take them into account when you"
+            + " advise on training, load, exercise choice, recovery and pain in the area they are about - the athlete expects it, so"
+            + " do not wait to be asked, and say plainly which report you rely on (\"visto il referto della risonanza al"
+            + " ginocchio destro\"). They are not a diagnosis and you do not make one: say what they report, never what the athlete"
+            + " \"has\", and let their doctor or physiotherapist decide. Never repeat a report back at length. An old report is"
+            + " old: say how old it is. Never record a finding of a report as a new note.\n";
+
+    private final MedicalReportRepository reports;
+
+    public ReportFacts(MedicalReportRepository reports) {
+        this.reports = reports;
+    }
+
+    /** Il blocco per questo atleta, o niente: senza referti. */
+    public void appendTo(StringBuilder text, UUID userId, LocalDate today) {
+        appendTo(text, reports.latest(userId, MOST), today);
+    }
+
+    static void appendTo(StringBuilder text, List<MedicalReport> latest, LocalDate today) {
+        if (latest.isEmpty()) {
+            return;
+        }
+        text.append("\nMEDICAL REPORTS (photographed and confirmed by the athlete; the clinical text as written, most recent first)\n");
+        int index = 0;
+        for (MedicalReport report : latest) {
+            long days = ChronoUnit.DAYS.between(report.takenOn(), today);
+            text.append("- ").append(TextLimits.oneLine(report.name())).append(" (").append(report.kind().name());
+            if (report.area() != null) {
+                text.append(", ").append(report.area().name().toLowerCase(Locale.ROOT).replace('_', ' '));
+                if (report.side() != app.myono.model.BodyArea.Side.NONE) {
+                    text.append(' ').append(report.side().name().toLowerCase(Locale.ROOT));
+                }
+            }
+            text.append("), exam ").append(days <= 0 ? "today" : days == 1 ? "yesterday" : days + " days ago");
+            if (index < FULL) {
+                String body = report.body().length() <= CHARS_EACH ? report.body()
+                        : report.body().substring(0, CHARS_EACH) + "...";
+                text.append(":\n  ").append(body.replace("\n", "\n  ")).append('\n');
+            } else {
+                text.append(" (text not shown here)\n");
+            }
+            index++;
+        }
+        text.append(INSTRUCTIONS);
+    }
+}

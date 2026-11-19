@@ -22,6 +22,8 @@ Il dettaglio di come la chat rifiuta gli argomenti fuori tema, con i casi di pro
 | ~~**Foto di un documento**~~ | ~~cosa dice un referto o un foglio, da ricordare~~ - tolta il 23/10: non aveva più chiamanti da quando le foto della chat viaggiano con la domanda (DECISIONI 2026-10-23 (1)) | — |
 | **Foto della dieta del nutrizionista** | la trascrizione del foglio, così com'è | `DietVisionService` |
 | **Foto di un referto delle analisi** | dal 25/10, la trascrizione dei valori - esame, numero con il suo segno («< 1,0»), unità, riferimento del laboratorio, campione (sangue o urine), data del prelievo o del referto, e laboratorio - senza giudizio; niente si salva finché l'atleta non conferma nel foglio «Controlla i valori». Fra più fasce prende quella del sesso dell'atleta (il sesso del profilo è l'unico suo dato che va al modello qui), del mattino, della sufficienza. Lascia fuori, nome e risultato, sostanze e alcol, infezioni a trasmissione sessuale e del sangue, gravidanza, genetica e il livello di un farmaco, e il server scarta comunque quelli che arrivano (`LabAnalyte.isLeftOut`) (`docs/DECISIONI.md` 2026-10-25 (3), (13) e (14)) | `LabVisionService` |
+| **Foto di un referto medico** | dal 20/11, la trascrizione del testo clinico - tecnica, notizie cliniche, referto, conclusioni - con il tipo, la zona e le date, **senza nome, codice fiscale, data di nascita e indirizzo**; non giudica | `ReportVisionService.INSTRUCTIONS` |
+| **Spiegazione di un referto** | dal 20/11, a richiesta (un bottone sul referto): il contenuto in parole di tutti i giorni, prima le cose a posto, poi quelle che non lo sono, poi la conclusione; solo quello che il referto dice, mai una certezza; si salva sul referto e si rifà solo se lo si chiede | `MedicalReportService.EXPLAIN_RULES` |
 | **Analisi notturna** | fino al 03/10 una frase su un'abitudine già contata dai dati; dal 03/10 **non chiama il modello**: le abitudini le conta e le scrive Java (§6) | `NightlyJobs` |
 | **Note sullo stesso argomento** | dal 22/10, la nota che prende il posto di una nuova e delle vecchie che parlano della stessa cosa; le vecchie si chiudono (§7); dal 09/11 **una nota per argomento** (una parte del corpo per nota, le preferenze a parte), ognuna con la data di quando era stata detta, e una nota che mescola più argomenti si divide (`docs/DECISIONI.md` 2026-11-09 (16)) | `NoteMerger` |
 | **Domanda su una nota da ricontrollare** | dal 09/11, una riga: «Come va il gomito, fa ancora male dopo le partite?», scritta con le parole della nota senza citarla; quale nota e quando lo decide Java (`NoteFollowUp`: un mese dopo, o due giorni se in «Dolori e infortuni» quella parte non ha niente di aperto), e la fa il buongiorno in chat | `NoteFollowUp` |
@@ -45,6 +47,12 @@ Il dettaglio di come la chat rifiuta gli argomenti fuori tema, con i casi di pro
 > della home: solo se il testo contiene una parola di salute, farmaci, cibo o sintomi (`CoachTopicPolicy.needsASecondLook`); le
 > regole in Java girano sempre, e la chat e le altre superfici lo chiedono come prima. Un commento sulla condizione o
 > sull'agenda che non nomina niente di tutto questo costa una chiamata, non due: Luca, «Vai a b c d per consiglio in home».
+
+> **[20/11]** I referti medici salvati (testo senza anagrafica) arrivano **sempre** al coach, senza un interruttore: nel blocco dei fatti
+> della chat, di chi scrive un piano o una scheda (`ReportFacts`, dentro `LabFacts`) e nel prompt dei riquadri «Oggi» e delle schede
+> della home. L'istruzione dice di tenerli presenti nei consigli su carico, esercizi, recupero e dolore della zona senza aspettare di
+> essere chiesti, di dire quale referto e quanto è vecchio, mai una diagnosi, mai un referto trascritto in una nota. Salvarne,
+> correggerne o toglierne uno riscrive il consiglio di «Oggi» (`docs/DECISIONI.md`, 2026-11-20 (2)).
 
 Ci sono anche chiamate interne che l'atleta non legge come consigli: il riassunto della
 conversazione, l'estrazione di una nota da cio' che l'atleta ha scritto, la lettura del carico di un

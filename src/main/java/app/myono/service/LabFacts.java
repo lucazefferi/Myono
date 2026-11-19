@@ -48,14 +48,28 @@ public class LabFacts {
             + " relate it only to training (recovery, load, how they feel). Old results are old: say how old.\n";
 
     private final LabRepository labs;
+    /** I referti medici (20/11): dopo le analisi, nello stesso blocco di chi li legge; nullo nelle prove che costruiscono a mano. */
+    private ReportFacts reportFacts;
 
     public LabFacts(LabRepository labs) {
         this.labs = labs;
     }
 
-    /** Il blocco per questo atleta, o niente: senza analisi, o con l'interruttore spento. */
+    @org.springframework.beans.factory.annotation.Autowired
+    public LabFacts(LabRepository labs, ReportFacts reportFacts) {
+        this(labs);
+        this.reportFacts = reportFacts;
+    }
+
+    /**
+     * Il blocco per questo atleta, o niente: senza analisi, o con l'interruttore spento. E i referti medici (20/11, Luca: «il
+     * coach deve SEMPRE tenerne conto»), che non hanno un interruttore: la chat e chi scrive un piano li ricevono da qui.
+     */
     public void appendTo(StringBuilder text, UUID userId, LocalDate today) {
         appendTo(text, labs.latestForTheCoach(userId), today);
+        if (reportFacts != null) {
+            reportFacts.appendTo(text, userId, today);
+        }
     }
 
     static void appendTo(StringBuilder text, List<LabReading> latest, LocalDate today) {

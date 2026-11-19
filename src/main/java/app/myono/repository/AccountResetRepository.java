@@ -56,6 +56,9 @@ public class AccountResetRepository {
         // Il consenso alle analisi (V174, 25/10): il salvataggio di un referto lo aggiorna per primo
         // (LabRepository.saveUnderConsent), come un caricamento dal telefono il suo.
         "lab_consents",
+        // Il consenso ai referti medici (V237, 20/11): il salvataggio di un referto lo legge nella stessa istruzione
+        // (MedicalReportRepository.saveUnderConsent).
+        "report_consents",
     };
 
     /**
@@ -125,6 +128,8 @@ public class AccountResetRepository {
         // Le analisi (V174): cose successe, come le pesate. I valori prima dei referti, che li portano per CASCADE.
         "lab_values",
         "lab_reports",
+        // I referti medici (V237, 20/11): cose successe, come le analisi.
+        "medical_reports",
         "health_daily_steps",
         "health_sleep_nights",
         // Il contesto di una risposta (V136): se ne andrebbe con chat_messages per CASCADE, ma l'elenco

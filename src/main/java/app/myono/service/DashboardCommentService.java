@@ -1014,6 +1014,35 @@ public class DashboardCommentService {
                 .info("Home advice {} for user {} ({}): {}", box.id(), userId, automatic ? "page" : "button", what);
     }
 
+    /** I referti medici (20/11), per il consiglio di «Oggi» e delle schede; nullo nelle prove che costruiscono il servizio a mano. */
+    private ReportFacts reportFacts;
+
+    @org.springframework.beans.factory.annotation.Autowired(required = false)
+    void setReportFacts(ReportFacts reportFacts) {
+        this.reportFacts = reportFacts;
+    }
+
+    /**
+     * Un referto e' stato salvato, corretto o tolto (20/11, Luca: <i>«Ogni caricamento di un referto deve triggerare [...] una
+     * eventuale nuovo commento in home»</i>): il consiglio di «Oggi» e quello delle schede si segnano da riscrivere - il
+     * referto non e' nell'impronta dei fatti, che si legge a ogni apertura della home - e il primo si riscrive subito, in
+     * sottofondo, con la richiesta automatica di sempre e i suoi tetti.
+     */
+    @org.springframework.scheduling.annotation.Async
+    @org.springframework.context.event.EventListener
+    public void onAReportSaved(ReportSaved saved) {
+        if (saved == null || saved.userId() == null) {
+            return;
+        }
+        try {
+            markStale(saved.userId(), DashboardBox.LOAD, DashboardBox.PLANS);
+            generate(saved.userId(), DashboardBox.LOAD, true);
+        } catch (RuntimeException failed) {
+            org.slf4j.LoggerFactory.getLogger(DashboardCommentService.class)
+                    .warn("The home advice did not follow the saved report: {}", failed.toString());
+        }
+    }
+
     /**
      * Il buongiorno e' arrivato in chat: il consiglio della carta «Oggi» si riscrive subito, con gli stessi fatti, e non alla
      * prima apertura della home (Davide, 19/11: <i>«Non e' possibile che alle 8 del mattino arrivi il messaggio del buongiorno
@@ -1166,6 +1195,10 @@ public class DashboardCommentService {
             daysOff.appendTo(text, userId, now.today());
         }
         appendHowFarTheyHaveCome(text, userId, now);
+        // I referti medici (20/11): il coach li tiene sempre presenti, anche sotto il consiglio di «Oggi» e quello delle schede.
+        if (reportFacts != null && (box == DashboardBox.LOAD || box == DashboardBox.PLANS)) {
+            reportFacts.appendTo(text, userId, now.today());
+        }
         // Una lettura delle date per i due blocchi: gli obiettivi di gara dicono la gara che li serve, dalle stesse righe.
         MarkedDates.Window marked = athleteEvents.forThePrompt(userId, now.today(), now.zone());
         appendTheDatesTheyMarked(text, userId, now, marked);

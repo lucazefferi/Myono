@@ -83,7 +83,9 @@ class UnescapedOutputTest {
             "${pendingCard.lead()}",
             "${pendingCard.tail()}",
             "${morning.whyHtml()}",
-            "${workout.aiSummary()}");
+            "${workout.aiSummary()}",
+            // La spiegazione di un referto (20/11): scritta da OneShotCoach, che la rende con CoachReplyRenderer prima di salvarla.
+            "${report.explanation()}");
 
     @Test
     @DisplayName("nothing is rendered unescaped except output the sanitiser produced")

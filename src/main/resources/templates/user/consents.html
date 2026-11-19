@@ -155,6 +155,43 @@
         <p class="muted consent-note" th:text="#{consents.labs.note}">The values reach the coach only with this on.</p>
     </section>
 
+    <!--/* I referti medici (20/11): il consenso si dà alla prima lettura, nel foglio di «Referti», e qui si ritira, con tutto quello che
+         era stato salvato. Nessun interruttore del coach: li conosce sempre (Luca). */-->
+    <section id="consensi-referti" th:with="report=${reportConsent}">
+        <h2 class="page-section-h consents-h" th:text="#{consents.reports}">Medical reports</h2>
+        <div class="card profile-rows">
+            <ul class="record-list">
+                <li class="record-tile body-row consent-row">
+                    <div class="record-open">
+                        <span class="record-ico" aria-hidden="true"><span th:replace="~{fragments/icons :: icon('note')}"></span></span>
+                        <span class="record-head">
+                            <span class="record-what" th:text="#{consents.reports.read}">Reading my medical reports</span>
+                            <span class="record-sub" th:if="${report != null}"
+                                  th:text="#{consents.sub.granted(${when.format(report, 'dd/MM/yyyy')})}">Given on</span>
+                            <span class="record-sub" th:if="${report == null}"
+                                  th:text="${reportsWithdrawn} ? #{consents.reports.withdrawn} : #{consents.reports.notGiven}">Asked on the first upload</span>
+                        </span>
+                    </div>
+                </li>
+                <li class="record-tile body-row" th:if="${report != null}">
+                    <form class="consent-withdraw" method="post" th:action="@{/referti/ritira}">
+                        <button type="submit" class="record-open"
+                                th:attr="data-confirm=#{consents.reports.withdraw.confirm},
+                                         data-confirm-yes=#{consents.reports.withdraw.yes},
+                                         data-confirm-no=#{confirm.cancel}">
+                            <span class="record-ico" aria-hidden="true"><span th:replace="~{fragments/icons :: icon('trash')}"></span></span>
+                            <span class="record-head">
+                                <span class="record-what" th:text="#{consents.reports.withdraw}">Withdraw and delete</span>
+                                <span class="record-sub" th:text="#{consents.reports.withdraw.sub}">The reports saved go too</span>
+                            </span>
+                        </button>
+                    </form>
+                </li>
+            </ul>
+        </div>
+        <p class="muted consent-note" th:text="#{consents.reports.note}">The coach always takes the reports saved into account.</p>
+    </section>
+
     <h2 class="page-section-h consents-h" th:text="#{consents.account}">Your account</h2>
     <div class="card profile-rows">
         <ul class="record-list">

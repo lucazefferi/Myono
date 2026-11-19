@@ -83,7 +83,7 @@ public final class UploadGate extends OncePerRequestFilter {
      */
     public static final List<String> PATHS = List.of(
             "/chat/messages", "/chat/onto/{activityId}",
-            "/analisi/leggi", "/analisi/referto/{id}/leggi",
+            "/analisi/leggi", "/analisi/referto/{id}/leggi", "/referti/leggi",
             "/plans/import", "/plans/import/blocks",
             "/import", "/import/onto/{activityId}",
             "/nutrition", "/diet/scan", "/profile/photo");

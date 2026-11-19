@@ -1,0 +1,139 @@
+package app.myono.repository;
+
+import java.sql.Date;
+import java.sql.ResultSet;
+import java.sql.SQLException;
+import java.sql.Timestamp;
+import java.time.Instant;
+import java.time.LocalDate;
+import java.util.List;
+import java.util.Optional;
+import java.util.UUID;
+
+import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.stereotype.Repository;
+
+import app.myono.dto.MedicalReport;
+import app.myono.model.BodyArea;
+
+/**
+ * I referti medici dell'atleta: il consenso e i referti (V237, 20/11).
+ *
+ * <p><b>Il consenso è il cancello del salvataggio</b>, come per le analisi ({@link LabRepository}): un referto si scrive solo
+ * con una riga di consenso che esiste nello stesso istruzione ({@link #saveUnderConsent}), e chi ritira o ricomincia da zero
+ * la cancella per prima ({@link #withdraw}). Ogni query nomina l'atleta, anche quella che cerca un referto per id: un id che
+ * il browser manda e non è suo non trova niente.
+ */
+@Repository
+public class MedicalReportRepository {
+
+    /** La versione del testo a cui l'atleta dice sì (la casella del foglio di caricamento, {@code reports.consent.ask}). */
+    public static final int TEXT_VERSION = 1;
+
+    /** Quanti referti al più per atleta: una difesa, non una finestra (sono pochi l'anno). */
+    public static final int MOST_REPORTS = 60;
+
+    private final JdbcTemplate jdbc;
+
+    public MedicalReportRepository(JdbcTemplate jdbc) {
+        this.jdbc = jdbc;
+    }
+
+    /** Quando l'atleta ha dato il consenso alla lettura dei referti, o vuoto. */
+    public Optional<Instant> consent(UUID userId) {
+        return jdbc.query("SELECT granted_at FROM report_consents WHERE user_id = ?",
+                (rs, row) -> rs.getTimestamp("granted_at").toInstant(), userId).stream().findFirst();
+    }
+
+    /** Scrive il consenso; chi lo aveva già non lo cambia. */
+    public void grantConsent(UUID userId, Instant when) {
+        jdbc.update("""
+                INSERT INTO report_consents (user_id, granted_at, text_version) VALUES (?, ?, ?)
+                ON CONFLICT (user_id) DO NOTHING
+                """, userId, Timestamp.from(when), TEXT_VERSION);
+    }
+
+    /** I referti, per zona e lato, il più recente per primo dentro la zona. */
+    public List<MedicalReport> reports(UUID userId) {
+        return jdbc.query(SELECT + " WHERE user_id = ? ORDER BY taken_on DESC, created_at DESC LIMIT " + MOST_REPORTS,
+                MedicalReportRepository::row, userId);
+    }
+
+    /** Un referto di questo atleta, o vuoto. */
+    public Optional<MedicalReport> ofReport(UUID userId, UUID reportId) {
+        return jdbc.query(SELECT + " WHERE user_id = ? AND id = ?", MedicalReportRepository::row, userId, reportId)
+                .stream().findFirst();
+    }
+
+    /** I più recenti, per il coach. */
+    public List<MedicalReport> latest(UUID userId, int most) {
+        return jdbc.query(SELECT + " WHERE user_id = ? ORDER BY taken_on DESC, created_at DESC LIMIT ?",
+                MedicalReportRepository::row, userId, most);
+    }
+
+    /**
+     * Scrive un referto solo se il consenso c'è e c'è ancora posto. Una riga sola, sullo stesso istruzione del consenso: chi
+     * ritira un attimo prima non lascia niente scritto.
+     *
+     * @return se è stato scritto
+     */
+    public boolean saveUnderConsent(UUID userId, MedicalReport report) {
+        return jdbc.update("""
+                INSERT INTO medical_reports (id, user_id, name, kind, area, side, taken_on, reported_on, center, body)
+                SELECT ?, c.user_id, ?, ?, ?, ?, ?, ?, ?, ?
+                FROM report_consents c
+                WHERE c.user_id = ? AND (SELECT count(*) FROM medical_reports WHERE user_id = ?) < ?
+                """, report.id(), report.name(), report.kind().name(), report.area() == null ? null : report.area().name(),
+                report.side().name(), Date.valueOf(report.takenOn()),
+                report.reportedOn() == null ? null : Date.valueOf(report.reportedOn()), report.center(), report.body(),
+                userId, userId, MOST_REPORTS) == 1;
+    }
+
+    /** Corregge un referto; il testo cambiato toglie la spiegazione, che non parla più di lui. */
+    public boolean update(UUID userId, MedicalReport report) {
+        return jdbc.update("""
+                UPDATE medical_reports SET name = ?, kind = ?, area = ?, side = ?, taken_on = ?, reported_on = ?, center = ?,
+                       body = ?,
+                       explanation = CASE WHEN body = ? THEN explanation ELSE NULL END,
+                       explained_at = CASE WHEN body = ? THEN explained_at ELSE NULL END
+                WHERE user_id = ? AND id = ?
+                """, report.name(), report.kind().name(), report.area() == null ? null : report.area().name(),
+                report.side().name(), Date.valueOf(report.takenOn()),
+                report.reportedOn() == null ? null : Date.valueOf(report.reportedOn()), report.center(), report.body(),
+                report.body(), report.body(), userId, report.id()) == 1;
+    }
+
+    /** Scrive la spiegazione di un referto. */
+    public boolean setExplanation(UUID userId, UUID reportId, String explanation, Instant when) {
+        return jdbc.update("UPDATE medical_reports SET explanation = ?, explained_at = ? WHERE user_id = ? AND id = ?",
+                explanation, Timestamp.from(when), userId, reportId) == 1;
+    }
+
+    /** Toglie un referto. */
+    public boolean delete(UUID userId, UUID reportId) {
+        return jdbc.update("DELETE FROM medical_reports WHERE user_id = ? AND id = ?", userId, reportId) == 1;
+    }
+
+    /** Ritira il consenso e porta via tutto: il consenso per primo, che è il cancello. */
+    public int withdraw(UUID userId) {
+        jdbc.update("DELETE FROM report_consents WHERE user_id = ?", userId);
+        return jdbc.update("DELETE FROM medical_reports WHERE user_id = ?", userId);
+    }
+
+    private static final String SELECT = """
+            SELECT id, name, kind, area, side, taken_on, reported_on, center, body, explanation, explained_at, created_at
+            FROM medical_reports
+            """;
+
+    private static MedicalReport row(ResultSet rs, int n) throws SQLException {
+        String area = rs.getString("area");
+        Timestamp explained = rs.getTimestamp("explained_at");
+        Date reported = rs.getDate("reported_on");
+        return new MedicalReport(rs.getObject("id", UUID.class), rs.getString("name"),
+                MedicalReport.Kind.of(rs.getString("kind")), area == null ? null : BodyArea.from(area).orElse(null),
+                BodyArea.Side.from(rs.getString("side")).orElse(BodyArea.Side.NONE),
+                rs.getObject("taken_on", LocalDate.class), reported == null ? null : reported.toLocalDate(),
+                rs.getString("center"), rs.getString("body"), rs.getString("explanation"),
+                explained == null ? null : explained.toInstant(), rs.getTimestamp("created_at").toInstant());
+    }
+}

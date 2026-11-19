@@ -38,7 +38,7 @@ public class TouchInterceptor implements HandlerInterceptor {
      * proprio per leggere quello nuovo. Sono i due gesti che cambiano quello che il consiglio deve dire.
      */
     static final java.util.regex.Pattern SETTLING_GESTURE =
-            java.util.regex.Pattern.compile("/sessions/[^/]+/finish|/sforzo(/dopo)?");
+            java.util.regex.Pattern.compile("/sessions/[^/]+/finish|/sforzo(/dopo)?|/referti|/referti/[^/]+/(modifica|elimina)");
 
     private final AthleteTouches touches;
     private final CurrentUserProvider currentUser;

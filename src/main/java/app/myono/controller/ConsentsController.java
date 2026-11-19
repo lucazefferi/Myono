@@ -38,6 +38,13 @@ public class ConsentsController {
     private final UserService users;
     private final CurrentUserProvider currentUser;
     private final LabService labs;
+    /** I referti medici (20/11): il consenso e il ritiro; nullo nelle prove che costruiscono il controller a mano. */
+    private app.myono.service.MedicalReportService medicalReports;
+
+    @org.springframework.beans.factory.annotation.Autowired(required = false)
+    void setMedicalReports(app.myono.service.MedicalReportService medicalReports) {
+        this.medicalReports = medicalReports;
+    }
 
     public ConsentsController(HealthConsentService consents, UserService users, CurrentUserProvider currentUser,
             LabService labs) {
@@ -64,6 +71,8 @@ public class ConsentsController {
         model.addAttribute("policyVersion", UserAccount.POLICY_VERSION);
         // Le analisi (25/10): «Analisi al coach» e il ritiro, con il consenso dato alla prima lettura.
         model.addAttribute("labConsent", labs.consent(userId).orElse(null));
+        // I referti medici (20/11): il consenso si ritira qui.
+        model.addAttribute("reportConsent", medicalReports == null ? null : medicalReports.consent(userId).orElse(null));
         return "user/consents";
     }
 

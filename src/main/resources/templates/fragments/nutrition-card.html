@@ -222,8 +222,8 @@
               non c'e' niente di onesto con cui misurare, e "521 kcal" da solo ripeterebbe la cifra grande.
             */-->
             <!--/* IL TOTALE DELLE ASSUNTE (Davide, 20/11, con la cattura: «questa sezione deve mostrare il totale delle assunte. Le
-                 effettive sono già sopra»): il numero della riga e' il mangiato, sul suo tetto - l'obiettivo piu' quello che
-                 l'allenamento ha speso (CalorieBalance.allowanceKcal) - e la cifra grande in cima resta il netto. */-->
+                 effettive sono già sopra»): il numero della riga e' il mangiato, sull'obiettivo di sempre (stimato
+                 dall'app o scelto dall'atleta, Luca: «deve rimanere com'e'») - e la cifra grande in cima resta il netto. */-->
             <th:block th:with="kcalBar=${nutritionBalance.intakeBar(nutrition.targets().kcal())}">
                 <li class="macro macro-kcal" th:if="${kcalBar != null}">
                     <span class="macro-name">
@@ -234,7 +234,7 @@
                     <span class="macro-amount">
                         <span data-countup th:classappend="${kcalBar.over()} ? 'macro-over'"
                               th:text="${nutritionBalance.intakeKcal()}">0</span>
-                        <span th:text="' / ' + ${nutritionBalance.allowanceKcal(nutrition.targets().kcal())} + ' kcal'"> / 2300 kcal</span>
+                        <span th:text="' / ' + ${nutrition.targets().kcal()} + ' kcal'"> / 2300 kcal</span>
                     </span>
                     <span class="macro-track" th:if="${nutrition.totalKcal() > 0}">
                         <span class="macro-fill" th:classappend="'fill-' + ${kcalBar.fill()}"></span>
