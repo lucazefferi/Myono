@@ -9967,14 +9967,18 @@ document.addEventListener('toggle', function (event) {
     if (!campo || document.activeElement !== campo || !window.visualViewport) return;
     var riga = campo.closest('.meal-row-fields') || campo;
     var vista = window.visualViewport;
-    /* LA BARRA DELLA TASTIERA DI iOS (frecce e spunta, 18/11: Davide, con due catture - «Foto 1 prendendo comando rapido
-       pasto apre così, è orribile, deve aprire come foto 2»): sta sopra la tastiera ma dentro la vista visibile, e copriva la
-       riga che il calcolo di prima credeva libera, 12 punti sopra il fondo. Si lascia il suo posto (BARRA_TASTIERA), e si
-       porta sopra la tastiera tutta la carta del pasto, non solo la riga, quando ci sta: la foto 2 e' una carta intera. */
-    var carta = campo.closest('#pasto');
-    var scheda = carta && carta.getBoundingClientRect().height <= vista.height - BARRA_TASTIERA - 24 ? carta : riga;
-    var coperta = scheda.getBoundingClientRect().bottom - (vista.offsetTop + vista.height - BARRA_TASTIERA - 12);
-    if (coperta > 0) window.scrollBy({ top: coperta, left: 0, behavior: 'instant' });
+    /* LA BARRA DELLA TASTIERA DI iOS (frecce e spunta, 18/11: Davide, «Foto 1 [...] è orribile, deve aprire come foto 2»): sta
+       sopra la tastiera ma dentro la vista visibile, e copriva la riga che il calcolo di prima credeva libera, 12 punti sopra il
+       fondo. Si lascia il suo posto (BARRA_TASTIERA). Solo la RIGA, non la carta intera (19/11, Davide, con la cattura della
+       pagina in fondo, sul piede, con la tastiera aperta: «carica pagina cosi, sto perdendo la pazienza»): con la carta intera
+       come misura lo scorrimento era piu' grande, e gli eventi della tastiera che arrivano di fila su iPhone, ognuno con la
+       misura di prima, lo sommavano fino al fondo della pagina. E a una posizione, non a uno scarto: ripetuta, arriva allo
+       stesso punto, e mai oltre il fondo. */
+    var coperta = riga.getBoundingClientRect().bottom - (vista.offsetTop + vista.height - BARRA_TASTIERA - 12);
+    if (coperta > 0) {
+      var fondo = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
+      window.scrollTo({ top: Math.min(window.scrollY + coperta, fondo), left: 0, behavior: 'instant' });
+    }
   }
 
   function chiudiLaBarra() {

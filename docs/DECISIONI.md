@@ -50840,3 +50840,10 @@ alle 8 del mattino arrivi il messaggio del buongiorno e di conseguenza il consig
 rifiuto *dopo* la richiesta (il modello, un tetto, una scrittura che solleva). Nel registro di Railway: le righe
 `The advice of the box load could not be written`, `The home advice did not follow the good-morning message` e le chiamate
 `box-load` di quella mattina diranno quale. Senza quelle righe non ho toccato altro.
+
+**Correzione del 19/11 al punto 8 del 18/11 (il comando Pasto sul piede della pagina).** La misura «tutta la carta del pasto
+sopra la tastiera» di ieri sera ha fatto atterrare Davide in fondo alla home, sul piede, con la tastiera aperta e la carta fuori
+vista (cattura del 19/11, 13:41): su iPhone gli eventi della tastiera arrivano di fila, e ognuno sommava il suo scorrimento. Torna
+la riga del pasto come misura, con il posto della barra di iOS lasciato (`BARRA_TASTIERA`), e lo scorrimento è a una posizione
+(`scrollTo`, mai oltre il fondo) e non a uno scarto: ripetuto arriva allo stesso punto. Provato nel banco solo come testo;
+non ho un iPhone: da guardare dopo il deploy.
