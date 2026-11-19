@@ -445,6 +445,9 @@ public record DashboardSummary(
         Integer ring = readinessAt(now);
         String facts = weekPercent() + "/" + (isAgainstPlan() ? "plan" : "usual")
                 + "/" + (ring == null ? null : bandOf(ring))
+                // Il sonno o i passi che arrivano cambiano quello che il consiglio sa, anche con la fascia ferma (19/11, Davide:
+                // «è arrivato il sonno, i passi [...] e ancora il messaggio è bloccato»): una volta per fonte al giorno.
+                + "/" + (condition == null ? "" : condition.missingInOrder())
                 + "/" + (plannedWeek == null ? "-" : plannedWeek.counters().toString())
                 + "/" + trainingFingerprint();
         return weekPercent() + (isAgainstPlan() ? "p" : "u") + "-" + digestOf(facts);

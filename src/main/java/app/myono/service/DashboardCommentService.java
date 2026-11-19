@@ -1005,6 +1005,16 @@ public class DashboardCommentService {
     }
 
     /**
+     * Una riga di registro per ogni decisione sul consiglio di un riquadro (19/11, il controllo delle tempistiche: D): riscritto,
+     * tenuto e perche', o non scritto e con quale motivo. Senza, «il consiglio e' fermo» non si poteva spiegare; con, una riga
+     * di Railway dice se la richiesta e' arrivata e cosa ne e' stato. Solo il riquadro, l'atleta come id, mai il testo.
+     */
+    private static void decided(UUID userId, DashboardBox box, String what, boolean automatic) {
+        org.slf4j.LoggerFactory.getLogger(DashboardCommentService.class)
+                .info("Home advice {} for user {} ({}): {}", box.id(), userId, automatic ? "page" : "button", what);
+    }
+
+    /**
      * Il buongiorno e' arrivato in chat: il consiglio della carta «Oggi» si riscrive subito, con gli stessi fatti, e non alla
      * prima apertura della home (Davide, 19/11: <i>«Non e' possibile che alle 8 del mattino arrivi il messaggio del buongiorno
      * e di conseguenza il consiglio in home non si aggiorni assieme»</i>). Come ogni richiesta automatica scrive solo se c'e'
@@ -1067,16 +1077,19 @@ public class DashboardCommentService {
         // /diet opened at eight, or a reload during the 4.2 s wait, sent two automatic requests, and the
         // box with a button paid for both (verifica del server, B1, 26/09).
         if (existing != null && !existing.needsRewriting(box, day, facts) && (automatic || !box.isAskable())) {
+            decided(userId, box, "kept: nothing new since it was written", automatic);
             return onFile(existing);
         }
         if (existing != null && existing.writesLeftToday(day, box.maxWritesPerDay()) <= 0) {
             // Out of rewrites for today. The advice on file is stale but it is what there is, and
             // showing it is better than showing an error about a limit nobody set.
+            decided(userId, box, "kept: no writes left today", automatic);
             return onFile(existing);
         }
 
         GymCoachReply reply = oneShot.askForAdvice(userId, "box-" + box.id(),
                 COMMENT_RULES + TrailReading.INSTRUCTIONS + toneFor(userId, box), contextFor(userId, now, box), ERRORS);
+        decided(userId, box, reply.isAnswered() ? "written" : "not written: " + reply.messageKey(), automatic);
         if (reply.isAnswered()) {
             comments.write(userId, box, day, reply.safeHtml(), facts);
         } else if (CoachTopicPolicy.WITHHELD_KEY.equals(reply.messageKey())) {

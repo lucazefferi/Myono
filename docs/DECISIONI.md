@@ -208,6 +208,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-11-17 (2) — Le descrizioni delle sedute dicono prima il riscaldamento, poi la parte centrale, poi il defaticamento
 - 2026-11-18 — Dopo l'allenamento: commento e sforzo in cima, il consiglio non aspetta, il commento giudica; serie aggiungibili dopo la spunta; un dolore si spiega una volta; il pasto sopra la barra della tastiera
 - 2026-11-19 — Il consiglio della home si riscrive con il buongiorno, e un errore nostro non lascia la pagina muta
+- 2026-11-19 (2) — Le tempistiche del consiglio in home: il sonno nell'impronta, il controllo al ritorno, il secondo controllo dove serve, una riga per decisione
 - 2026-11-17 — La carta Oggi si riscrive solo quando la condizione cambia fascia, ha sempre la riga «Chiedi», e la frase di riserva è un consiglio
 
 ### Allenamenti, schede, programmi, calendario e percorso dell'atleta
@@ -50847,3 +50848,25 @@ vista (cattura del 19/11, 13:41): su iPhone gli eventi della tastiera arrivano d
 la riga del pasto come misura, con il posto della barra di iOS lasciato (`BARRA_TASTIERA`), e lo scorrimento è a una posizione
 (`scrollTo`, mai oltre il fondo) e non a uno scarto: ripetuto arriva allo stesso punto. Provato nel banco solo come testo;
 non ho un iPhone: da guardare dopo il deploy.
+
+## 2026-11-19 (2) — Le tempistiche del consiglio in home: il sonno nell'impronta, il controllo al ritorno, il secondo controllo dove serve, una riga per decisione
+
+Dopo il controllo delle tempistiche (Davide: «prima andava bene, ora è una merda») Luca ha detto «Vai a b c d». Le quattro, con cosa
+non andava.
+
+- **A. Il sonno e i passi entrano nell'impronta** (`DashboardSummary.factsFingerprintAt`, le fonti mancanti di
+  `ConditionToday`): dal 17/11 il consiglio si riscrive per la fascia, e il sonno che arriva dopo il buongiorno delle 8, con la
+  fascia ferma, non lo cambiava («è arrivato il sonno, i passi [...] e ancora il messaggio è bloccato»). Cambia una volta per
+  fonte al giorno, non a ogni ora.
+- **B. Il ritorno nell'app** (`app.js`): tornata visibile dopo almeno un minuto, la home rifà la richiesta di sempre del riquadro
+  «Oggi»; se non c'è da riscrivere non costa niente. Prima il consiglio si chiedeva solo al caricamento, e una richiesta caduta o
+  un'app rimasta in secondo piano lo lasciavano vecchio.
+- **C. Il secondo controllo solo dove serve** (`CoachTopicPolicy.needsASecondLook`, `OneShotCoach`): sui commenti della home parte
+  se il testo ha una parola di salute, farmaci, cibo o sintomi; le regole in Java girano su ogni risposta. È più della metà
+  dell'attesa su un commento di sola condizione. **Rischio scritto**: una frase di cibo o salute senza nessuna di quelle parole
+  non verrebbe letta dal modello; la lista è larga apposta, e si allarga se ne manca una. Non toccate chat, palestra, piani,
+  messaggi del buongiorno.
+- **D. Una riga per decisione** (`DashboardCommentService`, `DashboardCommentController`): ogni richiesta di un consiglio dice nel
+  registro se è stato scritto, tenuto o non scritto e perché (`Home advice load for user …: kept: nothing new since it was
+  written`, `…: written`, `…: not written: <chiave>`, `waiting for the pain number`, `waiting N s for the athlete to stop
+  touching`). Cercando `Home advice load` nel registro di Railway di una mattina si vede cosa è successo.

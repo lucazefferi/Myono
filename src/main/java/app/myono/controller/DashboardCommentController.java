@@ -72,6 +72,7 @@ public class DashboardCommentController {
         // chieda non li fa scrivere lo stesso. Solo quelli che partono da soli, e non il cibo: /diet scrive il suo
         // consiglio come sempre, e un dolore non lo cambia.
         if (automatic && section != DashboardBox.NUTRITION && pains.askDue(userId, clock.now(userId))) {
+            log.info("Home advice {} for user {} (page): waiting for the pain number", section.id(), userId);
             return render(model, section, storedAdvice(userId, section), null);
         }
         // Finché l'atleta tocca, il consiglio che c'è resta (Luca, 04/11: «aspettare che smetti di toccare, lo porterei a 5
@@ -82,6 +83,8 @@ public class DashboardCommentController {
             BoxAdvice shown = storedAdvice(userId, section);
             java.time.Duration wait = touches.stillTouching(userId, java.time.Instant.now());
             if (shown != null && !wait.isZero()) {
+                log.info("Home advice {} for user {} (page): waiting {} s for the athlete to stop touching", section.id(),
+                        userId, wait.toSeconds());
                 model.addAttribute("box", section);
                 model.addAttribute("boxAdvice", shown);
                 model.addAttribute("boxCommentError", null);

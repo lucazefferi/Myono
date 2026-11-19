@@ -236,7 +236,9 @@ public class OneShotCoach {
             CoachTopicPolicy.Crossing crossing = topicPolicy.screen(answer);
             if (crossing != CoachTopicPolicy.Crossing.NONE) {
                 topicPolicy.recordWithheld(crossing, "one-shot coach");
-            } else {
+            } else if (lane != Lane.ADVICE || topicPolicy.needsASecondLook(answer)) {
+                // I commenti della home senza una parola di salute, farmaci o cibo non hanno niente che il secondo controllo cerchi:
+                // la seconda chiamata in fila e' meta' dell'attesa (19/11, il controllo delle tempistiche, C).
                 crossing = secondCheck.screen(userId, answer, "one-shot coach");
             }
             if (crossing != CoachTopicPolicy.Crossing.NONE) {

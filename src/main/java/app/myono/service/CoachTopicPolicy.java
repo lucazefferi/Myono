@@ -1929,6 +1929,47 @@ public class CoachTopicPolicy {
         return false;
     }
 
+    /**
+     * Se un commento della home merita il secondo controllo, quello del modello (19/11, il controllo delle tempistiche: C, deciso
+     * da Luca: <i>«Vai a b c d per consiglio in home»</i>). Il consiglio sulla condizione, sull'agenda e sulle sedute che non nomina
+     * dolori, farmaci, cibo o sintomi non ha niente che il controllo cerchi (diete, farmaci, diagnosi, segnali da non leggere come
+     * un muscolo), e la seconda chiamata in fila - meta' del tempo che l'atleta aspetta - non trova niente. Le regole in Java
+     * ({@link #screen}) restano per ogni risposta, e basta una parola di queste liste perche' parta anche il controllo del modello.
+     * Solo per i commenti della home: la chat e le altre superfici lo chiedono sempre.
+     */
+    public boolean needsASecondLook(String answer) {
+        String normalized = normalize(answer);
+        if (normalized.isEmpty()) {
+            return false;
+        }
+        for (String word : normalized.split(" ")) {
+            if (WORDS_THAT_WANT_A_SECOND_LOOK.contains(word)) {
+                return true;
+            }
+            for (String start : STARTS_THAT_WANT_A_SECOND_LOOK) {
+                if (word.startsWith(start)) {
+                    return true;
+                }
+            }
+        }
+        return false;
+    }
+
+    /** Parole intere, corte: «male», «ice», «fat» non sono l'inizio di altre parole di allenamento. */
+    private static final Set<String> WORDS_THAT_WANT_A_SECOND_LOOK = Set.of(
+            "male", "mal", "oki", "ice", "fat", "fats", "eat", "tear", "hurt", "hurts", "pill", "pain", "ache", "sore", "doctor",
+            "cena", "cene", "pasta", "riso", "pollo", "uova", "uovo", "pane", "latte", "carne", "pesce", "frutta", "meal", "meals",
+            "snack", "lunch", "dinner", "breakfast", "food", "foods", "diet", "dieta", "diete", "vit", "sale", "sugar", "zucchero");
+
+    /** Inizi di parola per la salute, i farmaci, il cibo e i sintomi: in italiano e in inglese. */
+    private static final java.util.List<String> STARTS_THAT_WANT_A_SECOND_LOOK = java.util.List.of(
+            "dolor", "infortun", "strapp", "lesion", "contrattur", "tendin", "infiamm", "gonfi", "ghiacc", "medic", "farmac",
+            "antinfiam", "ibuprofen", "pillol", "integrator", "supplement", "ricett", "cibo", "cibi", "aliment", "mangi", "pasto",
+            "pasti", "colazion", "pranz", "spuntin", "protein", "carboidrat", "grass", "calori", "kcal", "diagnos", "sintom", "febbr",
+            "petto", "capogir", "nausea", "fiato", "cuore", "pressione", "fisioterap", "ortoped", "visita", "analisi", "esami",
+            "injur", "strain", "sprain", "tendon", "inflam", "swell", "drug", "recipe", "carb", "calor", "symptom", "fever",
+            "chest", "dizz", "breath", "heart", "physio", "blood", "sangue", "ciclo", "gravid", "pregnan");
+
     /** Whether one of the phrases is in the text as whole words. */
     private static boolean containsAny(String normalized, Set<String> phrases) {
         String padded = " " + normalized + " ";

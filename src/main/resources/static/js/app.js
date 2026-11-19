@@ -11739,3 +11739,31 @@ document.addEventListener('toggle', function (event) {
     if (form && form.querySelector('[data-busy-live]')) pulisci(form);
   });
 })();
+
+
+/* ---------------------------------------------------------------------------
+ * Il consiglio della carta «Oggi» si ricontrolla al ritorno nell'app (19/11, il controllo delle tempistiche: B).
+ *
+ * La home chiede di riscrivere il consiglio una volta, quando si carica; se la richiesta cade o l'app resta in secondo piano per
+ * ore - su iPhone la pagina si riprende com'era - il consiglio vecchio resta come se fosse di oggi (Davide, 19/11: fermo alle
+ * 23 di ieri). Tornata visibile dopo almeno un minuto, la pagina rifa' la richiesta di sempre: se non c'e' niente da riscrivere
+ * il server restituisce quello che c'e' e non spende niente; se c'e', si scrive nei tetti e nell'attesa di sempre.
+ * ------------------------------------------------------------------------- */
+(function () {
+  "use strict";
+
+  var RITORNO_MS = 60000;
+  var nascostaDa = 0;
+
+  document.addEventListener('visibilitychange', function () {
+    if (document.visibilityState === 'hidden') {
+      nascostaDa = Date.now();
+      return;
+    }
+    if (!nascostaDa || Date.now() - nascostaDa < RITORNO_MS) return;
+    nascostaDa = 0;
+    var riquadro = document.getElementById('comment-load');
+    if (!riquadro || riquadro.classList.contains('htmx-request') || !window.htmx) return;
+    window.htmx.ajax('POST', '/dashboard/comment/load?auto=true', { target: '#comment-load', swap: 'outerHTML' });
+  });
+})();

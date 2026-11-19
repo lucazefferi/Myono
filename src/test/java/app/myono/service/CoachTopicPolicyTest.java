@@ -456,4 +456,19 @@ class CoachTopicPolicyTest {
         assertThat(CoachTopicPolicy.withTheSentences("", List.of(seven))).isEqualTo(seven);
         assertThat(CoachTopicPolicy.withTheSentences("Va bene.", List.of())).isEqualTo("Va bene.");
     }
+
+    /** Luca, 19/11: «Vai a b c d per consiglio in home» (C: il secondo controllo solo dove c'e' qualcosa da cercare). */
+    @Test
+    @DisplayName("un commento di allenamento senza salute, farmaci o cibo non chiede il secondo controllo; una parola basta a chiederlo")
+    void onlyHealthAndFoodWantASecondLook() {
+        assertThat(policy.needsASecondLook(
+                "La Spinta è fatta, ma il recupero è il limite: niente carico extra fuori agenda.")).isFalse();
+        assertThat(policy.needsASecondLook("Domani la corsa a 4:38: parti facile e sali solo se le gambe rispondono.")).isFalse();
+        assertThat(policy.needsASecondLook("")).isFalse();
+        for (String text : new String[] {"Gli ischiocrurali ti fanno male: riduci.", "Ghiaccio per 20 minuti.",
+                "Stasera dai priorità alle proteine.", "Prendi un Oki prima.", "Fai una dieta chetogenica.",
+                "A sore hamstring needs rest.", "Eat a banana before the run.", "Hai la febbre?"}) {
+            assertThat(policy.needsASecondLook(text)).as(text).isTrue();
+        }
+    }
 }

@@ -165,4 +165,18 @@ class ReadinessFatigueTest {
         assertThat(same).as("ore nella stessa fascia").isPositive();
         assertThat(moved).as("una fascia nuova cambia l'impronta").isPositive();
     }
+
+    /** Davide, 19/11: «è arrivato il sonno, i passi [...] e ancora il messaggio è bloccato». */
+    @Test
+    @DisplayName("il sonno che arriva cambia l'impronta anche se la fascia resta la stessa")
+    void theSleepArrivingMovesTheFingerprint() {
+        DashboardSummary without = new DashboardSummary(0, null, List.of(), List.of(), List.of(),
+                DashboardSummary.PlannedWeek.none(),
+                new ConditionToday(List.of(), java.util.Set.of(ConditionToday.Source.SLEEP)));
+        DashboardSummary with = new DashboardSummary(0, null, List.of(), List.of(), List.of(),
+                DashboardSummary.PlannedWeek.none(), new ConditionToday(List.of(), java.util.Set.of()));
+
+        assertThat(with.factsFingerprintAt(NOW)).isNotEqualTo(without.factsFingerprintAt(NOW));
+        assertThat(with.factsFingerprintAt(NOW)).isEqualTo(with.factsFingerprintAt(NOW.plus(Duration.ofHours(1))));
+    }
 }
