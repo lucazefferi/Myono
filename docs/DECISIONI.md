@@ -207,6 +207,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-11-16 (4) — «Com'è adesso?» su un dolore o un infortunio aperto: tre bottoni colorati in chat, chiesti dal coach o da Java dopo due giorni o la finestra del tipo d'infortunio
 - 2026-11-17 (2) — Le descrizioni delle sedute dicono prima il riscaldamento, poi la parte centrale, poi il defaticamento
 - 2026-11-18 — Dopo l'allenamento: commento e sforzo in cima, il consiglio non aspetta, il commento giudica; serie aggiungibili dopo la spunta; un dolore si spiega una volta; il pasto sopra la barra della tastiera
+- 2026-11-19 — Il consiglio della home si riscrive con il buongiorno, e un errore nostro non lascia la pagina muta
 - 2026-11-17 — La carta Oggi si riscrive solo quando la condizione cambia fascia, ha sempre la riga «Chiedi», e la frase di riserva è un consiglio
 
 ### Allenamenti, schede, programmi, calendario e percorso dell'atleta
@@ -50817,3 +50818,25 @@ provato su un iPhone vero: solo il banco; da guardare dopo il deploy.
 di allora (Luca). Ora, arrivata la stima e chiusa la piega, la pagina porta la carta in cima di colpo (`afterSwap` in
 `app.js`: `carta.scrollIntoView({ block: 'start', behavior: 'instant' })`), così si vede tutto - testata, numeri, i due bottoni.
 Lo scatto morbido di allora non torna: il movimento è uno, istantaneo, a risposta arrivata. Non provato su un iPhone vero.
+
+## 2026-11-19 — Il consiglio della home si riscrive con il buongiorno, e un errore nostro non lascia la pagina muta
+
+**Cosa non andava (Davide, 19/11, con la home alle 13:38).** Il buongiorno delle 8 era in chat e il consiglio della carta «Oggi»
+era ancora quello delle 23:19 di ieri, con il sonno, i passi, le calorie e il check-up di oggi già dentro: «Non è possibile che
+alle 8 del mattino arrivi il messaggio del buongiorno e di conseguenza il consiglio in home non si aggiorni assieme».
+
+**Cosa si è fatto.**
+- **Il buongiorno avvisa la home** (`DayMessageWritten`, `DashboardCommentService.onTheDayOpened`): scritto il messaggio delle 8,
+  il consiglio della carta «Oggi» si riscrive subito, in sottofondo, con la richiesta automatica di sempre (un giorno nuovo è
+  sempre da riscrivere; stessi tetti; `docs/prodotto/LIMITI.md` non cambia). Una chiamata in più per l'atleta attivo che riceve il
+  buongiorno: prima la pagava solo chi apriva la home.
+- **Un errore nostro non lascia la pagina muta** (`DashboardCommentController`): una scrittura che solleva dava un 500 alla
+  richiesta che la pagina fa da sola, e htmx non cambia niente a schermo con un 500 - il consiglio vecchio restava come se
+  fosse di oggi, senza una parola, a ogni apertura. Ora la pagina mostra il consiglio che c'è con «Non sono riuscito a scrivere il
+  consiglio», e il registro dice il riquadro e il tipo dell'errore (`The advice of the box load could not be written`).
+
+**Non trovato.** Perché la scrittura di oggi non è avvenuta: dal codice non lo so. Le regole di freschezza, rilette, davano
+«da riscrivere» a un nuovo giorno in ogni caso, quindi la richiesta della pagina doveva partire; il sospetto è un errore o un
+rifiuto *dopo* la richiesta (il modello, un tetto, una scrittura che solleva). Nel registro di Railway: le righe
+`The advice of the box load could not be written`, `The home advice did not follow the good-morning message` e le chiamate
+`box-load` di quella mattina diranno quale. Senza quelle righe non ho toccato altro.

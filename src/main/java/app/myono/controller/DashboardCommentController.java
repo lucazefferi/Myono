@@ -38,6 +38,8 @@ import app.myono.service.PainFollowUp;
 @Controller
 public class DashboardCommentController {
 
+    private static final org.slf4j.Logger log = org.slf4j.LoggerFactory.getLogger(DashboardCommentController.class);
+
     private final DashboardCommentService comments;
     private final CurrentUserProvider currentUser;
     private final PainFollowUp pains;
@@ -88,7 +90,17 @@ public class DashboardCommentController {
                 return "fragments/box-comment :: comment";
             }
         }
-        GymCoachReply reply = comments.generate(userId, section, automatic);
+        GymCoachReply reply;
+        try {
+            reply = comments.generate(userId, section, automatic);
+        } catch (RuntimeException failed) {
+            // Un errore nostro non lascia la pagina muta (19/11, Davide: il consiglio fermo alle 23 di ieri, senza una parola):
+            // un 500 a una richiesta della pagina non cambia niente a schermo, e il consiglio vecchio resta come se fosse
+            // quello di oggi. Si dice nel registro con il suo tipo e il riquadro (mai l'atleta ne' il testo), e il riquadro
+            // mostra la frase di sempre, con il consiglio che c'e'.
+            log.warn("The advice of the box {} could not be written: {}", section.id(), failed.toString());
+            return render(model, section, storedAdvice(userId, section), "dashboard.comment.error.failed");
+        }
         // Re-read rather than trusting the reply: the row carries the time it was written, which
         // the page prints under the advice, and a stored answer returned unchanged has an older
         // one than now.

@@ -38,6 +38,9 @@ Il dettaglio di come la chat rifiuta gli argomenti fuori tema, con i casi di pro
 > spiegato. Il consiglio della home dopo «Termina» e «Quanto hai spinto?» non aspetta i cinque minuti (`docs/DECISIONI.md`,
 > 2026-11-18).
 
+> **[19/11]** Il consiglio della carta «Oggi» si riscrive anche quando il buongiorno delle 8 è scritto in chat (non solo alla
+> prima apertura della home): una richiesta automatica in più, nei tetti di sempre (`docs/DECISIONI.md`, 2026-11-19).
+
 Ci sono anche chiamate interne che l'atleta non legge come consigli: il riassunto della
 conversazione, l'estrazione di una nota da cio' che l'atleta ha scritto, la lettura del carico di un
 esercizio (dal 10/10 solo di un nome libero: un esercizio collegato al catalogo prende il carico dal catalogo, e i

@@ -1005,6 +1005,27 @@ public class DashboardCommentService {
     }
 
     /**
+     * Il buongiorno e' arrivato in chat: il consiglio della carta «Oggi» si riscrive subito, con gli stessi fatti, e non alla
+     * prima apertura della home (Davide, 19/11: <i>«Non e' possibile che alle 8 del mattino arrivi il messaggio del buongiorno
+     * e di conseguenza il consiglio in home non si aggiorni assieme»</i>). Come ogni richiesta automatica scrive solo se c'e'
+     * da riscrivere (un nuovo giorno lo e' sempre), nei tetti di sempre, e il suo fallimento si dice nel registro: il
+     * buongiorno e' gia' scritto e non si toglie.
+     */
+    @org.springframework.scheduling.annotation.Async
+    @org.springframework.context.event.EventListener
+    public void onTheDayOpened(DayMessageWritten opened) {
+        if (opened == null || opened.userId() == null) {
+            return;
+        }
+        try {
+            generate(opened.userId(), DashboardBox.LOAD, true);
+        } catch (RuntimeException failed) {
+            org.slf4j.LoggerFactory.getLogger(DashboardCommentService.class)
+                    .warn("The home advice did not follow the good-morning message: {}", failed.toString());
+        }
+    }
+
+    /**
      * Le scritture in corso, per atleta e riquadro: una voce vive quanto una chiamata e se ne va con lei, quindi non cresce
      * con gli atleti ma con le richieste in volo (al più otto per atleta, {@code AiBudgetGuard.SLOTS_PER_ATHLETE}). Non è una
      * cache: non tiene niente dopo la risposta.

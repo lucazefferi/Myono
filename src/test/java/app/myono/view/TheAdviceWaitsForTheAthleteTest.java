@@ -136,4 +136,18 @@ class TheAdviceWaitsForTheAthleteTest {
             assertThat(touches.stillTouching(athlete, Instant.now())).as(door).isZero();
         }
     }
+
+    /** Davide, 19/11: il consiglio fermo alle 23 di ieri, senza una parola: un 500 a una richiesta della pagina non cambia niente a schermo. */
+    @Test
+    @DisplayName("una scrittura che solleva non lascia la pagina muta: il consiglio che c'e', con la frase")
+    void aFailedWriteSaysSo() {
+        when(comments.generate(any(), any(), anyBoolean())).thenThrow(new IllegalStateException("boom"));
+        ExtendedModelMap model = new ExtendedModelMap();
+
+        controller().comment("load", true, model);
+
+        assertThat(model.getAttribute("boxCommentError")).isEqualTo("dashboard.comment.error.failed");
+        assertThat(model.getAttribute("boxCommentPending")).isEqualTo(false);
+        assertThat(model.getAttribute("boxAdvice")).isSameAs(today);
+    }
 }

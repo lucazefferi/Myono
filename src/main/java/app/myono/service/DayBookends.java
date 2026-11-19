@@ -82,11 +82,14 @@ public class DayBookends {
     private final DailyCheckInService checkIns;
     private final NoteFollowUp followUps;
     private final AiBudgetGuard budget;
+    private final org.springframework.context.ApplicationEventPublisher events;
     private final boolean enabled;
 
     public DayBookends(UserActivitySummaryRepository active, AthleteClock clock, CoachNudgeRepository claims,
             OneShotCoach coach, ChatService chat, UserService users, DailyCheckInService checkIns, NoteFollowUp followUps,
-            AiBudgetGuard budget, @Value("${app.day-bookends.enabled:true}") boolean enabled) {
+            AiBudgetGuard budget, org.springframework.context.ApplicationEventPublisher events,
+            @Value("${app.day-bookends.enabled:true}") boolean enabled) {
+        this.events = events;
         this.active = active;
         this.clock = clock;
         this.claims = claims;
@@ -243,6 +246,10 @@ public class DayBookends {
             if (text.isPresent() && !text.get().isBlank()) {
                 chat.fromTheCoach(userId, text.get().strip(), List.of(), null, moment.mark);
                 written = true;
+                // Il consiglio della home si riscrive con il buongiorno (19/11, Davide): lo stesso giorno, gli stessi fatti.
+                if (moment == Moment.OPENING) {
+                    events.publishEvent(new DayMessageWritten(userId));
+                }
             }
         } finally {
             if (!written) {

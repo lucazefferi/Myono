@@ -49,6 +49,7 @@ class DayBookendsTest {
     private AiBudgetGuard budget;
     private UserActivitySummaryRepository active;
     private DayBookends bookends;
+    private org.springframework.context.ApplicationEventPublisher events;
 
     @BeforeEach
     void setUp() {
@@ -65,8 +66,9 @@ class DayBookendsTest {
         followUps = mock(NoteFollowUp.class);
         when(followUps.questionFor(eq(ATHLETE), any())).thenReturn(Optional.empty());
         budget = mock(AiBudgetGuard.class);
+        events = mock(org.springframework.context.ApplicationEventPublisher.class);
         active = mock(UserActivitySummaryRepository.class);
-        bookends = new DayBookends(active, clock, claims, coach, chat, users, checkIns, followUps, budget, true);
+        bookends = new DayBookends(active, clock, claims, coach, chat, users, checkIns, followUps, budget, events, true);
     }
 
     private void at(int hour, int minute) {
@@ -197,7 +199,7 @@ class DayBookendsTest {
     @DisplayName("spento dalla configurazione, non scrive niente")
     void switchedOff() {
         DayBookends off = new DayBookends(mock(UserActivitySummaryRepository.class), clock, claims, coach, chat, users,
-                checkIns, followUps, budget, false);
+                checkIns, followUps, budget, events, false);
         at(9, 0);
         when(claims.taken(ATHLETE, "DAY_OPEN", "2026-11-09")).thenReturn(true);
         off.writeDue();
@@ -273,5 +275,19 @@ class DayBookendsTest {
                     .contains("Say the day once")
                     .contains("was already explained in earlier messages");
         }
+    }
+
+    /** Davide, 19/11: «alle 8 del mattino arrivi il messaggio del buongiorno e di conseguenza il consiglio in home non si aggiorni assieme». */
+    @Test
+    @DisplayName("il buongiorno scritto avvisa la home, che riscrive il suo consiglio; la chiusura no")
+    void theOpeningTellsTheHome() {
+        at(8, 5);
+        when(claims.claim(ATHLETE, "DAY_OPEN", "2026-11-09")).thenReturn(true);
+        when(budget.serviceCallsSince(any(), any(), any())).thenReturn(0L);
+        when(coach.writeForTheChat(eq(ATHLETE), any(), any(), any())).thenReturn(Optional.of("Buongiorno"));
+
+        assertThat(bookends.writeDueFor(ATHLETE)).isTrue();
+
+        org.mockito.Mockito.verify(events).publishEvent(new DayMessageWritten(ATHLETE));
     }
 }
