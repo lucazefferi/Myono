@@ -50933,3 +50933,8 @@ parole semplici»*.
 - **Un tetto di 60 referti per atleta** (`MedicalReportRepository.MOST_REPORTS`): una difesa, non una finestra.
 - **Provato**: le prove di Java e di resa, e la SQL su un PostgreSQL vero (cancello del consenso, il testo cambiato che toglie la
   spiegazione, i `CHECK`); la lettura di una foto vera con il modello non l'ho provata qui.
+
+**Aggiunta (20/11, Davide, sul referto in v1.13.54: «Questo deve essere ripiegabile»).** La carta «In parole semplici» di
+`reports/report.html` è un `<details>` aperto di partenza, con l'etichetta e il chevron delle altre pieghe
+(`.report-explanation-sum`): letta una volta, si chiude e lascia il testo del referto in vista. Non si ricorda lo stato fra
+una visita e l'altra: si riapre da sola, come ogni piega della casa. Il testo della spiegazione non cambia.

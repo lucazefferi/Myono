@@ -20006,6 +20006,31 @@ a.workout-load { display: flex; align-items: center; justify-content: center; ga
   text-transform: uppercase;
   color: var(--mut2);
 }
+/* La spiegazione in parole semplici si ripiega (Davide, 20/11: «Questo deve essere ripiegabile»): aperta di partenza,
+   la testata e' l'etichetta con il chevron delle altre pieghe. */
+.report-explanation > .report-explanation-sum {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: 44px;
+  margin: -8px 0;
+  list-style: none;
+  cursor: pointer;
+}
+.report-explanation > .report-explanation-sum::-webkit-details-marker { display: none; }
+.report-explanation > .report-explanation-sum::marker { content: ''; }
+.report-explanation .report-explanation-sum .eyebrow { margin: 0; }
+.report-explanation[open] > .report-explanation-sum { margin-bottom: 0; }
+.report-explanation-v {
+  display: block;
+  width: 9px;
+  height: 9px;
+  border-right: 2px solid var(--accent-text);
+  border-bottom: 2px solid var(--accent-text);
+  transform: translateY(-3px) rotate(45deg);
+}
+.report-explanation[open] .report-explanation-v { transform: translateY(2px) rotate(225deg); }
 .lab-notes-text { margin: 0; white-space: pre-line; overflow-wrap: anywhere; line-height: 1.5; }
 .lab-review-title.lab-notes-field { margin-top: 16px; }
 .lab-notes-field textarea { width: 100%; resize: vertical; }

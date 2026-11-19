@@ -54,10 +54,13 @@
         <span class="muted" th:unless="${report.explained()}" th:text="#{reports.explain.cost}">Uses one AI interaction</span>
     </form>
 
-    <section class="card lab-notes report-explanation" th:if="${report.explained()}">
-        <p class="eyebrow" th:text="#{reports.explain.heading}">In plain words</p>
+    <details class="card lab-notes report-explanation" th:if="${report.explained()}" open>
+        <summary class="report-explanation-sum">
+            <span class="eyebrow" th:text="#{reports.explain.heading}">In plain words</span>
+            <span class="report-explanation-v" aria-hidden="true"></span>
+        </summary>
         <div class="ai-feedback-body" th:utext="${report.explanation()}">Explanation.</div>
-    </section>
+    </details>
 
     <section class="card lab-notes report-body">
         <p class="eyebrow" th:text="#{reports.body.heading}">Text of the report</p>
