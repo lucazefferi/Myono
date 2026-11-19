@@ -136,6 +136,14 @@ public class DashboardController {
         this.welcome = welcome;
     }
 
+    /** I referti medici (20/11): la carta «Novità» per chi non ha ancora risposto; null nelle prove, e allora la carta non c'è. */
+    private app.myono.service.MedicalReportService medicalReports;
+
+    @org.springframework.beans.factory.annotation.Autowired(required = false)
+    public void setMedicalReports(app.myono.service.MedicalReportService medicalReports) {
+        this.medicalReports = medicalReports;
+    }
+
     @org.springframework.beans.factory.annotation.Autowired
     public DashboardController(
             DashboardService dashboard,
@@ -295,6 +303,10 @@ public class DashboardController {
         // Il benvenuto (07/11, Welcome): finché c'è, «Imposta il tuo piano» no - due carte grandi per la stessa cosa.
         app.myono.service.Welcome.Card welcomeCard = welcome == null ? null : welcome.showsFor(user.id()).orElse(null);
         model.addAttribute("welcome", welcomeCard);
+        // La novità dei referti medici (V238, 20/11): una carta sola alla volta con il benvenuto e «Imposta il tuo piano», e solo
+        // a chi non ha risposto né dato il consenso. Una query sulla riga dell'account.
+        model.addAttribute("reportNotice", welcomeCard == null && medicalReports != null
+                && medicalReports.noticeDue(user.id()));
         model.addAttribute("planNudge", welcomeCard == null && planNudge.showsFor(user.id(), athlete.now()));
         // Un testo del percorso del test cambiato (07/11): una riga dall'indice delle accettazioni, nessuna nota quasi sempre.
         model.addAttribute("agreementChanges", agreements == null ? java.util.List.of() : agreements.changed(user.id()));

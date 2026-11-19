@@ -3481,6 +3481,8 @@ informativo senza vendor lock-in.
 > un piano o una scheda (`ReportFacts`, dentro `LabFacts`), e nel prompt dei riquadri «Oggi» e delle schede della home. **Salvare,
 > correggere o togliere un referto riscrive il consiglio di «Oggi»** (`ReportSaved`): non c'è un commento del coach sul referto
 > stesso. Il consenso (art. 9) si chiede alla prima lettura con una casella; «I tuoi consensi» lo ritira e cancella tutto.
+>
+> **[v4.571] (2026-11-20)** La Home ha una carta «Novità» per chi non ha ancora risposto e non ha il consenso ai referti: spiega la novità, chiede il consenso con una casella, e si risponde «Accetto e carico un referto», «Accetto, lo faccio dopo» o «Non ora». Una risposta chiude la carta per sempre (`users.report_notice_at`). L'informativa è alla 1.31.
 
 ### RF-18 — Discipline e obiettivi
 

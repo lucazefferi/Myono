@@ -107,6 +107,38 @@
         <button type="submit" class="btn btn-primary nudge-card-go" id="imposta-piano-go" th:text="#{home.planNudge.go}">Set up the plan</button>
     </form>
 
+    <!--/* LA NOVITÀ DEI REFERTI MEDICI (20/11, Luca: «Manda nuovo consenso spiegando che ora utente può caricare e memorizzare
+         referti»): una carta a chi non ha risposto e non ha dato il consenso, sotto il saluto. Accetto con la casella spuntata
+         (il consenso è esplicito, art. 9) - «Accetto e carico un referto» porta a «Referti», «Accetto, lo faccio dopo» resta qui -
+         oppure «Non ora». Una risposta data chiude la carta per sempre (users.report_notice_at, V238). Un modulo: il tocco si scrive
+         sul server. Una carta alla volta: il benvenuto vince. */-->
+    <form class="card plan-adapts report-notice" id="novita-referti" th:if="${reportNotice == true}" th:action="@{/referti/novita}"
+          method="post" aria-labelledby="novita-referti-h">
+        <p class="card-eyebrow" th:text="#{reports.notice.eyebrow}">News</p>
+        <h2 class="plan-adapts-h" id="novita-referti-h" th:text="#{reports.notice.title}">You can now upload your medical reports</h2>
+        <p class="plan-adapts-p" th:text="#{reports.notice.text}">Photograph a report: Myono reads the text and keeps it.</p>
+        <ul class="report-notice-list">
+            <li th:text="#{reports.notice.point1}">Photos are read and thrown away.</li>
+            <li th:text="#{reports.notice.point2}">The coach always takes the reports into account.</li>
+            <li th:text="#{reports.notice.point3}">Explained in plain words, or deleted whenever you want.</li>
+        </ul>
+        <p class="muted report-notice-law">
+            <th:block th:text="#{reports.notice.law}">It is health data.</th:block>
+            <a th:href="@{/privacy-policy}" th:text="#{labs.consent.policy}">Privacy notice</a>
+        </p>
+        <p class="alert alert-error" role="alert" data-arrive-here th:if="${reportNoticeError}"
+           th:text="#{${reportNoticeError}}">Tick the box to accept.</p>
+        <div class="checkbox-row lab-consent">
+            <input type="checkbox" id="novita-referti-consent" name="consenso" value="true" required>
+            <label for="novita-referti-consent" th:text="#{reports.notice.consent}">I agree that Myono reads and keeps my medical reports.</label>
+        </div>
+        <div class="plan-adapts-ways welcome-one">
+            <button class="btn btn-primary" type="submit" name="risposta" value="carica" th:text="#{reports.notice.upload}">Accept and upload a report</button>
+            <button class="btn btn-secondary" type="submit" name="risposta" value="dopo" th:text="#{reports.notice.later}">Accept, I will do it later</button>
+            <button class="btn btn-secondary" type="submit" name="risposta" value="no" formnovalidate th:text="#{reports.notice.no}">Not now</button>
+        </div>
+    </form>
+
     <!--/* Un testo del percorso del test cambiato (07/11, Luca: «Se un giorno il testo cambia, si manda una nota in home con il
          dettaglio di ciò che è cambiato»): una carta come «Imposta il tuo piano», per card, con cosa è cambiato
          (tester.changed.<card>.<versione>, scritta quando la versione si alza), «Rileggi» e «Ho letto», che segna la versione

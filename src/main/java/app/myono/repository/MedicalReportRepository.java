@@ -53,6 +53,24 @@ public class MedicalReportRepository {
                 """, userId, Timestamp.from(when), TEXT_VERSION);
     }
 
+    /**
+     * La carta «Novità» sulla Home (V238): vera finché l'atleta non ha risposto e non ha già dato il consenso. Una query sola,
+     * sulla riga dell'account.
+     */
+    public boolean noticeDue(UUID userId) {
+        return Boolean.TRUE.equals(jdbc.queryForObject("""
+                SELECT u.report_notice_at IS NULL
+                       AND NOT EXISTS (SELECT 1 FROM report_consents c WHERE c.user_id = u.id)
+                FROM users u WHERE u.id = ?
+                """, Boolean.class, userId));
+    }
+
+    /** Segna la carta come risposta: la prima risposta resta, una seconda non la cambia. */
+    public void answerNotice(UUID userId, Instant when) {
+        jdbc.update("UPDATE users SET report_notice_at = ? WHERE id = ? AND report_notice_at IS NULL",
+                Timestamp.from(when), userId);
+    }
+
     /** I referti, per zona e lato, il più recente per primo dentro la zona. */
     public List<MedicalReport> reports(UUID userId) {
         return jdbc.query(SELECT + " WHERE user_id = ? ORDER BY taken_on DESC, created_at DESC LIMIT " + MOST_REPORTS,

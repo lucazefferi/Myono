@@ -130,6 +130,27 @@ public class MedicalReportService {
         return true;
     }
 
+    /** La carta «Novità» della Home va mostrata a questo atleta (V238). */
+    public boolean noticeDue(UUID userId) {
+        return reports.noticeDue(userId);
+    }
+
+    /**
+     * La risposta alla carta «Novità»: «Accetto» con la casella spuntata dà il consenso alla lettura e chiude la carta;
+     * «Non ora» la chiude senza consenso (si chiede di nuovo alla prima lettura). «Accetto» senza casella non fa niente e
+     * dice di no: il consenso è esplicito, mai implicito in un bottone.
+     */
+    public boolean answerNotice(UUID userId, boolean accept, boolean ticked, Instant when) {
+        if (accept && !ticked) {
+            return false;
+        }
+        if (accept) {
+            consentToRead(userId, true, when);
+        }
+        reports.answerNotice(userId, when);
+        return true;
+    }
+
     /**
      * Salva il testo che l'atleta ha controllato. Il nome, se manca, lo propone Java dal tipo e dalla zona; la data
      * dell'esame è obbligatoria e non nel futuro; il testo non è vuoto. Il consenso è nel cancello della scrittura.

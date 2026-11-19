@@ -188,6 +188,25 @@ public class MedicalReportController {
         return "redirect:/referti";
     }
 
+    /**
+     * La risposta alla carta «Novità» della Home (V238): {@code risposta} è «carica» (accetta e va a caricare), «dopo»
+     * (accetta e torna alla Home) o «no» (non ora). L'accettazione vuole la casella spuntata; senza, la carta resta e la
+     * Home dice perché. L'atleta è quello della sessione.
+     */
+    @PostMapping("/referti/novita")
+    public String notice(@RequestParam(name = "risposta", required = false) String answer,
+                         @RequestParam(name = "consenso", required = false) String ticked, RedirectAttributes redirect) {
+        boolean accept = "carica".equals(answer) || "dopo".equals(answer);
+        if (!accept && !"no".equals(answer)) {
+            return "redirect:/dashboard";
+        }
+        if (!reports.answerNotice(currentUser.get().id(), accept, "true".equals(ticked), java.time.Instant.now())) {
+            redirect.addFlashAttribute("reportNoticeError", "reports.notice.needed");
+            return "redirect:/dashboard";
+        }
+        return "carica".equals(answer) ? "redirect:/referti?carica" : "redirect:/dashboard";
+    }
+
     /** Ritira il consenso ai referti, e cancella tutto quello che era stato salvato. */
     @PostMapping("/referti/ritira")
     public String withdraw(RedirectAttributes redirect) {

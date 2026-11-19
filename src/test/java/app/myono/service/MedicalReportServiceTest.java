@@ -188,4 +188,23 @@ class MedicalReportServiceTest {
         service.withdraw(ATHLETE);
         verify(events, org.mockito.Mockito.times(2)).publishEvent(new ReportSaved(ATHLETE));
     }
+
+    @Test
+    @DisplayName("la carta «Novità»: accettare vuole la casella, e dà il consenso; «Non ora» chiude senza consenso")
+    void theNoticeIsAnsweredOnce() {
+        java.time.Instant now = java.time.Instant.parse("2026-11-20T09:00:00Z");
+        when(repository.consent(ATHLETE)).thenReturn(java.util.Optional.empty());
+
+        assertThat(service.answerNotice(ATHLETE, true, false, now)).as("accetto senza casella: non è un consenso").isFalse();
+        verify(repository, never()).grantConsent(any(), any());
+        verify(repository, never()).answerNotice(any(), any());
+
+        assertThat(service.answerNotice(ATHLETE, false, false, now)).isTrue();
+        verify(repository).answerNotice(ATHLETE, now);
+        verify(repository, never()).grantConsent(any(), any());
+
+        assertThat(service.answerNotice(ATHLETE, true, true, now)).isTrue();
+        verify(repository).grantConsent(ATHLETE, now);
+        verify(repository, org.mockito.Mockito.times(2)).answerNotice(ATHLETE, now);
+    }
 }

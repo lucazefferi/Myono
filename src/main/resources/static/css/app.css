@@ -20043,6 +20043,9 @@ a.workout-load { display: flex; align-items: center; justify-content: center; ga
   color: var(--accent-text);
 }
 .report-explain-form .muted { margin: 0; }
+/* La carta «Novità» dei referti sulla Home (20/11): l'elenco dei tre punti e la nota di legge, in piccolo, prima della casella. */
+.report-notice-list { margin: 0 0 16px; padding-left: 24px; line-height: 1.5; }
+.report-notice-law { margin: 0 0 16px; font-size: 13px; line-height: 1.5; }
 .lab-notes-text { margin: 0; white-space: pre-line; overflow-wrap: anywhere; line-height: 1.5; }
 .lab-review-title.lab-notes-field { margin-top: 16px; }
 .lab-notes-field textarea { width: 100%; resize: vertical; }
