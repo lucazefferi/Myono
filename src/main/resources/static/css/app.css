@@ -20031,6 +20031,11 @@ a.workout-load { display: flex; align-items: center; justify-content: center; ga
   transform: translateY(-3px) rotate(45deg);
 }
 .report-explanation[open] .report-explanation-v { transform: translateY(2px) rotate(225deg); }
+/* «Spiegamelo in parole semplici» (Luca, 20/11, dalla cattura del mock): il bottone con le stelline sta largo quanto la
+   sua scritta e non a tutta la carta; la nota (quando e' stata scritta, o quanto costa) gli va accanto e a capo se non ci sta. */
+.report-explain-form { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; margin: 16px 0; }
+.report-explain-form .report-explain { margin-top: 0; }
+.report-explain-form .muted { margin: 0; }
 .lab-notes-text { margin: 0; white-space: pre-line; overflow-wrap: anywhere; line-height: 1.5; }
 .lab-review-title.lab-notes-field { margin-top: 16px; }
 .lab-notes-field textarea { width: 100%; resize: vertical; }

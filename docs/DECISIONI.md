@@ -50943,3 +50943,5 @@ una visita e l'altra: si riapre da sola, come ogni piega della casa. Il testo de
 sola: è il gruppo «Referti» (`menu.group.reports`), con «Analisi» (`/analisi`, come prima) e «Referti medici» (`/referti`, che
 stava in «Corpo e nutrizione» e ne è uscita). Il gruppo si apre su tutte e due le famiglie di pagine, voci e referti singoli
 compresi. Resta senza cambiare la pagina dei referti, che si intitola «Referti» (`TheDrawerHasTheMockGroupsTest`).
+
+**Aggiunta (20/11, Luca, con la cattura del mock del referto: «Rimetti bottone così ma con scritto "spiegamelo in parole semplici", bottone ridimensionato per racchiudere il testo, stessa icona delle stelline»).** Il bottone della pagina di un referto era un secondario a tutta larghezza, e non si leggeva come il comando del mock. Ora è un pieno nell'accento (`btn-primary btn-small`), largo quanto la scritta, con le stelline davanti; accanto, a capo se non ci sta, la nota su quando è stata scritta la spiegazione o su quanto costa. Il testo e la chiamata non cambiano.

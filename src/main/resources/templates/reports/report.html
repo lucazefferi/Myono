@@ -45,7 +45,7 @@
     <!--/* «Spiegamelo in parole semplici»: una richiesta, una chiamata; la spiegazione resta scritta e si rifà solo se lo chiedi. */-->
     <form method="post" th:action="@{'/referti/' + ${report.id()} + '/spiega'}" class="report-explain-form"
           th:hx-post="@{'/referti/' + ${report.id()} + '/spiega'}" hx-disabled-elt="find button">
-        <button class="btn btn-secondary report-explain" type="submit">
+        <button class="btn btn-primary btn-small report-explain" type="submit">
             <span th:replace="~{fragments/icons :: icon('sparkle')}"></span>
             <span th:text="${report.explained()} ? #{reports.explain.again} : #{reports.explain}">Explain it in plain words</span>
         </button>
