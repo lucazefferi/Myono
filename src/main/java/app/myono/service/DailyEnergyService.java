@@ -16,8 +16,9 @@ import app.myono.repository.ActivityQueryRepository;
  *
  * <p><b>I quattro casi (20/10).</b> Senza calorie del telefono: gli allenamenti, zero se non ce ne sono. Con le calorie
  * di oggi dal telefono: le attive del giorno, piu' quelle degli allenamenti che il telefono non ha visto (una seduta
- * fatta qui, un .FIT, uno scritto a mano; quelli arrivati da Salute o Health Connect sono gia' dentro), contro il riposo
- * contato dal telefono fino a adesso. Il telefono le manda ma quelle di oggi non sono arrivate: gli allenamenti, e la carta
+ * fatta qui, un .FIT, uno scritto a mano; quelli arrivati da Salute o Health Connect si danno per dentro), contro il riposo
+ * contato dal telefono fino a adesso - e dal 20/11 mai meno degli allenamenti arrivati dal telefono, che la sua somma del
+ * giorno può lasciare fuori (la palestra del Garmin in Apple Salute). Il telefono le manda ma quelle di oggi non sono arrivate: gli allenamenti, e la carta
  * dice che la giornata sta arrivando ({@link DailyEnergy#waiting()}).
  *
  * <p><b>Training only, without the phone.</b> It used to add resting metabolism on top, and the athlete's complaint was
@@ -85,6 +86,8 @@ public class DailyEnergyService {
         // Le attive degli allenamenti che il telefono non ha visto (20/10): con la giornata del telefono si sommano a lei.
         int notOnThePhone = 0;
         boolean notOnThePhoneGuessed = false;
+        // E le attive di quelli arrivati dal telefono (20/11): il pavimento della giornata del telefono, sotto.
+        int onThePhone = 0;
         //
         // ATTIVE, e non totali. Le calorie di un allenamento sono salvate totali, come le da' un
         // orologio (le 364 "calorie totali" di Garmin per una seduta di pesi), e il totale contiene
@@ -120,6 +123,8 @@ public class DailyEnergyService {
                 if (!workout.fromPhone()) {
                     notOnThePhone += active;
                     notOnThePhoneGuessed |= !workout.isMeasured();
+                } else {
+                    onThePhone += active;
                 }
             }
         }
@@ -134,7 +139,13 @@ public class DailyEnergyService {
         java.time.LocalDate today = profile == null ? clock.dayOfEating(userId) : clock.dayOfEating(profile);
         var day = phone.energyOf(userId, today);
         if (day.isPresent()) {
-            int active = day.get().activeKcal() + notOnThePhone;
+            // MA NON MENO DEGLI ALLENAMENTI CHE IL TELEFONO STESSO HA PORTATO (Davide, 20/11, con Apple Salute e Garmin
+            // Connect accanto: la palestra del Garmin arrivata da Salute con 472 kcal in 69 minuti, e le «Dispendio calorie
+            // attive» di Salute per tutto il giorno a 264). Salute somma la giornata tenendo una fonte sola per ogni minuto, e
+            // le calorie di un'altra app possono restarne fuori: «già dentro» non è sempre vero, e le attive del giorno erano
+            // meno della seduta da sola. Il pavimento è la seduta; sommarla alla giornata conterebbe due volte i minuti in cui
+            // il telefono l'aveva già contata. Dove Salute la conta, il pavimento non cambia niente.
+            int active = Math.max(day.get().activeKcal(), onThePhone) + notOnThePhone;
             int basal = day.get().basalKcal() == null ? 0 : day.get().basalKcal();
             return new DailyEnergy(active, !notOnThePhoneGuessed, active + basal, DailyEnergy.Scope.DAY, false);
         }

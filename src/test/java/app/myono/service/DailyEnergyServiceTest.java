@@ -333,6 +333,27 @@ class DailyEnergyServiceTest {
         assertThat(energy.isApproximate()).isFalse();
     }
 
+    /**
+     * Davide, 20/11, con Apple Salute e Garmin Connect accanto a Myono: la palestra registrata con il Garmin arriva da Salute
+     * con 472 kcal in 69 minuti, ma le «Dispendio calorie attive» di Salute per tutta la giornata sono 264 - Salute tiene, per
+     * ogni minuto, una fonte sola, e le calorie della seduta non ci sono. Myono le dava per incluse e non le contava: le attive
+     * di oggi dicevano 261, meno della seduta da sola. La giornata del telefono non può valere meno degli allenamenti che il
+     * telefono stesso ha portato.
+     */
+    @Test
+    @DisplayName("le attive del giorno non valgono meno dell'allenamento arrivato dal telefono")
+    void theDayIsNotLessThanThePhonesOwnWorkout() {
+        given(new TrainedEnergy(SportType.STRENGTH, 69 * 60, 472, "HEALTHKIT", null, null, true));
+        phoneSays(264, 1235);
+
+        DailyEnergy energy = service.today(ATHLETE, PROFILE);
+
+        int workout = (int) Math.max(0, Math.round(472 - RESTING_HOUR * 69 / 60.0));
+        assertThat(workout).as("la prova ha senso solo se la seduta supera la giornata").isGreaterThan(264);
+        assertThat(energy.trainedKcal()).isEqualTo(workout);
+        assertThat(energy.totalKcal()).isEqualTo(workout + 1235);
+    }
+
     @Test
     @DisplayName("un allenamento aggiunto con la nostra stima fa dire «stima» alla giornata")
     void anEstimatedWorkoutMarksTheDay() {
