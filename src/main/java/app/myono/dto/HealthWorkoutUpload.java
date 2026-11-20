@@ -57,10 +57,23 @@ public record HealthWorkoutUpload(
             Integer calories,
             // I lap come li ha scritti l'app nel telefono, in ordine (Luca, 25/09: «I lap servono
             // assolutamente anche con healthkit e connect»). Al più quanti ne tiene la tabella.
-            @Size(max = ActivityLap.MOST_LAPS) List<@NotNull @Valid Lap> laps) {
+            @Size(max = ActivityLap.MOST_LAPS) List<@NotNull @Valid Lap> laps,
+            // Se il telefono conta già questo allenamento nelle attive del suo giorno: su iPhone, registrato da Apple (V243,
+            // 20/11). Un sì o un no, mai il nome dell'app; assente da un'app di prima, e allora l'allenamento si somma.
+            @JsonDeserialize(using = StrictBoolean.class) Boolean inThePhoneDay) {
         /** Le collezioni ricevute, copiate: il record non cambia con chi le ha passate (DECISIONI 2026-11-13 (17)). */
         public Workout {
             laps = laps == null ? null : java.util.Collections.unmodifiableList(new java.util.ArrayList<>(laps));
+        }
+
+        /** Senza il segno del giorno del telefono: un'app di prima della build del 20/11, e le prove. */
+        public Workout(String externalId, String title, Instant startTime, Instant endTime, String sportType,
+                Integer movingTimeSeconds, Double distanceMeters, Integer averageHeartRate, Integer maxHeartRate,
+                Integer averagePowerWatts, Integer maxPowerWatts, Double averageCadenceSpm, Double elevationGainMeters,
+                Integer calories, List<Lap> laps) {
+            this(externalId, title, startTime, endTime, sportType, movingTimeSeconds, distanceMeters, averageHeartRate,
+                    maxHeartRate, averagePowerWatts, maxPowerWatts, averageCadenceSpm, elevationGainMeters, calories, laps,
+                    null);
         }
     }
 
@@ -82,6 +95,17 @@ public record HealthWorkoutUpload(
                 return (Integer) context.handleUnexpectedToken(Integer.class, parser);
             }
             return parser.getIntValue();
+        }
+    }
+
+    /** Solo un booleano JSON: né «true» fra virgolette né un numero. */
+    public static final class StrictBoolean extends ValueDeserializer<Boolean> {
+        @Override
+        public Boolean deserialize(JsonParser parser, DeserializationContext context) {
+            if (!parser.hasToken(JsonToken.VALUE_TRUE) && !parser.hasToken(JsonToken.VALUE_FALSE)) {
+                return (Boolean) context.handleUnexpectedToken(Boolean.class, parser);
+            }
+            return parser.getBooleanValue();
         }
     }
 

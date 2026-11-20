@@ -580,6 +580,12 @@ public class ActivityService {
     /** How many workouts one statement of {@link #deleteAllFromSource} deletes. */
     private static final int SWEEP_SLICE = 1_000;
 
+    /** Il segno del telefono «già nelle attive del mio giorno» sull'osservazione di un suo allenamento (V243). */
+    @Transactional
+    public void markThePhoneDay(UUID userId, String provider, String externalId, Boolean inThePhoneDay) {
+        sources.markThePhoneDay(userId, provider, externalId, inThePhoneDay);
+    }
+
     /**
      * Deletes every workout this athlete imported from one source, and their telemetry with them.
      *

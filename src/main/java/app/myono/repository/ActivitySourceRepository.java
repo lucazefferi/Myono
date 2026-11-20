@@ -184,6 +184,20 @@ public class ActivitySourceRepository {
     }
 
     /**
+     * Se il telefono conta già questo allenamento nelle attive del suo giorno (V243, 20/11): il segno che manda con
+     * l'allenamento, sull'osservazione di quel telefono. Un segno assente (un'app di prima) non tocca quello che c'è.
+     */
+    public void markThePhoneDay(UUID userId, String provider, String externalId, Boolean inThePhoneDay) {
+        if (inThePhoneDay == null) {
+            return;
+        }
+        jdbc.update("""
+                UPDATE activity_sources SET in_phone_day = ?
+                WHERE user_id = ? AND provider = ? AND external_id = ? AND in_phone_day IS DISTINCT FROM ?
+                """, inThePhoneDay, userId, provider(provider), externalId, inThePhoneDay);
+    }
+
+    /**
      * Stores or refreshes one observation without ever moving its external id to another workout.
      *
      * <p>The partial unique index is the race-proof idempotency guarantee. The WHERE clause on the
