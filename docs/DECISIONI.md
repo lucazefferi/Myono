@@ -567,6 +567,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-11-14 (6) — «Salva come scheda» a «Termina»: una seduta libera o una scheda cambiata diventa una scheda nuova, o aggiorna quella di partenza
 - 2026-11-15 (5) — Uno sport «Altro» si legge dal suo nome, una volta: il motocross non è più un carico leggero per le gambe
 - 2026-11-15 (8) — Le calorie degli allenamenti scritti a mano o dal vivo si vedono ovunque, il nome scritto resta il titolo, e un «Altro» non capito vale 6 MET finché la lettura del nome non lo ricalcola
+- 2026-11-20 (3) — La stessa disciplina a meno di un'ora è un allenamento solo, sempre
 
 ### Nutrizione, peso, check-up e salute
 
@@ -50988,3 +50989,46 @@ compresi. Resta senza cambiare la pagina dei referti, che si intitola «Referti�
 **Aggiunta (20/11, Davide, con la cattura di uno split squat bulgaro: «Ti pare normale? Prima consiglia di abbassare poi di aumentare il carico?»).** Lo stesso esercizio aveva la proposta delle gambe pesanti («Fai Leg extension», «Togli per oggi») e, sotto, «Il coach consiglia di salire di 2 kg qui. Tieni il carico più alto?» - con i carichi delle serie già alzati. Per un dolore la regola c'era dal 06/10: le voci sotto un dolore non partono con l'aumento (`WorkoutSessionService.copyInto`, `GymPain.linesUnderPain`); per le gambe pesanti prima di una corsa dura no, e l'aumento lasciato pronto dalla seduta di prima si applicava lo stesso. Ora all'avvio della scheda una voce che `HeavyLegs.forSession` dice pesante non sale, come una sotto un dolore; e nella carta dell'esercizio la domanda sull'aumento non si mostra quando c'è la proposta delle gambe pesanti (per una seduta già aperta prima di questo rilascio: i carichi alzati restano, la domanda no - si possono rimettere a mano). L'aumento non si perde: resta sulla scheda per la volta dopo, come nella settimana di scarico. `ADeloadWeekStartsLighterTest.aHeavyLegExerciseIsNotRaised`.
 
 **Aggiunta (20/11, Davide: «Pillola dei recuperi deve essere più bassa, vicino alla barra comandi»).** Il fondo della pillola del recupero si conta come quello della barra in basso - `--barra-giu`, la tastiera e l'altezza della barra - più otto punti d'aria. Prima era l'altezza della barra più trenta più tutta la zona sicura di iOS, mentre la barra sta tredici punti dentro la zona sicura: su iPhone fra le due restavano una quarantina di punti vuoti. `TheRestStartsByItselfTest` chiede la stessa formula della barra.
+
+## 2026-11-20 (3) — La stessa disciplina a meno di un'ora è un allenamento solo, sempre
+
+Luca, 20/11 alle 15:23, con due catture di «Attività recenti» - una «Palestra» di Salute alle 14:10 e una «Palestra» di Myono -
+e le parole: *«Doppia gli allenamenti anche se sono nella stessa giornata, non va bene. Se entrano stesse discipline con meno di
+1 ora di differenza di orario tra loro deve unirle SEMPRE»*.
+
+**Prima.** `DuplicateWorkoutMerge` univa due registrazioni solo se oltre allo sport e all'inizio (venti minuti; trenta per una
+scheda e il suo orologio) le confermavano anche la durata e la distanza, o il tratto in comune: metà della più lunga per una
+scheda e il suo dispositivo, metà della più corta per una seduta dell'app che non è palestra, l'80% per due app dello stesso
+telefono. E due registrazioni della stessa fonte esterna restavano sempre due. Ogni regola era nata per tenere separati due
+allenamenti veri, e così una palestra dell'app e la «Palestra» di Salute partite a quaranta minuti, o con l'orologio acceso molto
+prima, restavano due nello storico, con le calorie e la fatica contate due volte.
+
+**Ora.** **La stessa disciplina a meno di un'ora (strettamente: a un'ora esatta restano due) è lo stesso allenamento, sempre**
+(`SAME_DISCIPLINE_WINDOW`). Durata, distanza e tratto in comune non vetano più; anche due registrazioni della stessa fonte esterna
+diventano una, senza un'osservazione per la seconda come una seconda app del telefono (una per fonte per allenamento, V89).
+«Stessa disciplina» (`sameDiscipline`): lo stesso sport, o una seduta dell'app e il dispositivo che la chiama con un altro nome
+(una scheda Hyrox e la «Palestra» del telefono, un trail e la «Corsa» di Salute) - **tranne una corsa per una scheda di palestra
+o a stazioni**: il riscaldamento corso prima di un Hyrox resta una corsa. Due dispositivi restano a sport identico (il CrossFit
+dell'orologio non è la palestra del telefono).
+
+**Quali numeri tiene la riga.** Le regole di sempre (il dispositivo batte la stima, la scheda decide sport e nome), con una
+aggiunta per le coppie che unisce **solo** l'ora e che durano una più del doppio dell'altra (`theLongerCounts`): contano i numeri
+della più lunga. Il riscaldamento di dodici minuti arrivato dopo la corsa porta solo quello che manca; arrivato prima, cede alla
+corsa i suoi metri e la sua durata. Ma una seduta dell'app resta la misura di sé stessa: l'orologio dimenticato acceso tre ore
+porta solo quello che manca.
+
+**Cosa resta due, di proposito.** Le righe che l'atleta fa da sé, fra loro: due sedute dell'app (la seconda l'ha aperta lui, e
+la riga è il collegamento alle sue serie), due allenamenti scritti a mano, due foto. E due allenamenti della stessa disciplina a
+un'ora o più: la regola del giorno resta quella del 25/09, due corse al mattino e alla sera sono due.
+
+**Non fatto, e da decidere.** I doppioni già nel database restano: un allenamento rimandato dal telefono si riconosce dal suo id
+prima dell'unione, quindi non si riunisce da solo. Unirli è una modifica di dati che non si annulla (le osservazioni, le serie,
+i giri e la telemetria di due righe in una): la decide Luca. E non ho potuto vedere i dati delle catture: la «Palestra» di Myono
+è datata mercoledì 18 alle 13:46 e quella di Salute venerdì 20 alle 14:10, e con queste date non sono nella stessa ora; se la
+seduta dell'app era di oggi, la data sbagliata è un altro difetto, da cercare con i dati di produzione.
+
+Provato: `DuplicateWorkoutMergeTest`, sette prove che fissavano la regola di prima riscritte sulla nuova (rosse con il codice
+nuovo, ora verdi) e cinque nuove - la palestra dell'app e quella di Salute a quaranta minuti, un'ora esatta resta due e un secondo
+prima no, due sedute dell'app restano due, la corsa vicino a un Hyrox resta una corsa, la corsa dopo il suo riscaldamento porta i
+suoi metri.
+

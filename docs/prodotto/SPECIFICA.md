@@ -2748,6 +2748,8 @@ informativo senza vendor lock-in.
 > anche un riscaldamento registrato a parte sull'orologio, e i suoi 2 km prendevano il posto dei 10 del telefono. Della
 > più corta perché il tempo del telefono arriva fino a «Termina» o allo STOP, che si premono anche un'ora dopo. Corregge il
 > [v4.182] (`docs/DECISIONI.md`, 2026-10-10 (11)).
+> **[v4.576]** dal 20/11 il riscaldamento registrato a parte entro l'ora si unisce anche lui, ma non prende i metri della
+> corsa: con lunghe molto diverse contano i numeri della più lunga.
 > **[v4.201] (2026-10-11)** **«Inizia l'attività» nella carta di oggi, per ogni sport**: con la scheda la esegue, su una
 > corsa, un trail, una bici, una camminata o un trekking liberi apre la corsa dal vivo, su una seduta senza scheda apre le schede del suo sport (o la
 > scheda nuova). Sostituisce «Esegui scheda» e «Inizia» nella carta. Sulla home, fra «Oggi» e «In programma», «Inizia un
@@ -3491,6 +3493,8 @@ informativo senza vendor lock-in.
 > **[v4.574] (2026-11-20)** La carta «Attenzione alle gambe» della Home dice che all'avvio della scheda Myono proporrà quali esercizi sostituire, evitare o alleggerire, e si chiude con «Va bene». In scheda, sopra al primo esercizio, c'è l'elenco «Cosa ti consiglio di cambiare» (gambe pesanti e avvisi del dolore, con le zone che caricano) con «Ho capito»; i comandi sono nella carta di ogni esercizio. Sostituisce la carta «Gambe pesanti».
 >
 > **[v4.575] (2026-11-20)** La carta della Home non riguarda solo le gambe: dice «La scheda prevista per oggi carica {zone}: quando avvii l'attività ti consiglierò quali modifiche fare», per ogni zona che la scheda di oggi carica e che pesa (dolore, infortunio, DOMS, stanchezza); con le sole gambe il titolo resta «Attenzione alle gambe». L'elenco in scheda si intitola «Cosa ti consiglio di modificare» e dice che in ogni esercizio c'è la rispettiva modifica; i comandi di un esercizio sono in colonna, tutti uguali.
+
+> **[v4.576] (2026-11-20)** **La stessa disciplina a meno di un'ora è un allenamento solo, sempre**: due registrazioni che partono a meno di un'ora l'una dall'altra, con lo stesso sport (o una seduta dell'app e il dispositivo che la chiama in un altro modo, tranne una corsa per una scheda di palestra o a stazioni), diventano una riga anche se durata, distanza o tratto in comune non tornano, e anche se vengono dalla stessa fonte esterna. Con lunghe molto diverse la riga tiene i numeri della più lunga, tranne una seduta dell'app, che resta la misura di sé stessa. Restano due solo due sedute dell'app, due allenamenti scritti a mano o due foto, e due allenamenti a un'ora o più. Corregge il [v4.189] e il [v4.193] (`docs/DECISIONI.md`, 2026-11-20 (3)).
 
 ### RF-18 — Discipline e obiettivi
 

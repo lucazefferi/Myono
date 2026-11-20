@@ -65,6 +65,15 @@ import app.myono.repository.ActivitySourceRepository;
  * over the <em>days</em> the athlete ran, not the rows in this table, so two runs on Tuesday are one
  * session against the plan and two entries in the history. Which is what they are.
  *
+ * <p><b>Ma la stessa disciplina a meno di un'ora si unisce sempre</b> (20/11, Luca, con due «Palestra» nello storico: <i>«Se
+ * entrano stesse discipline con meno di 1 ora di differenza di orario tra loro deve unirle SEMPRE»</i>). Due inizi a meno di
+ * {@link #SAME_DISCIPLINE_WINDOW} e la stessa disciplina ({@link #sameDiscipline}) bastano: durata, distanza e tratto in comune
+ * non vetano più, e anche due registrazioni della stessa fonte esterna diventano una (senza un'osservazione sua, come una
+ * seconda app del telefono). Il giorno intero resta fuori: due corse al mattino e alla sera sono due. Restano due solo le
+ * righe che l'atleta fa da sé - due sedute dell'app, due scritte a mano, due foto - perché lì una seconda riga l'ha voluta
+ * lui, e la seduta dell'app è il collegamento alle sue serie. Quale numeri tiene la riga, quando le due registrazioni sono
+ * lunghe molto diverse - un riscaldamento e la corsa -, lo dice {@link #theLongerCounts}: quelli della più lunga.
+ *
  * <p><b>Un telefono è molte app.</b> Health Connect e HealthKit sono un archivio condiviso: Garmin
  * Connect e un'altra app vi scrivono la stessa corsa, e il telefono le consegna tutte e due, sotto
  * la stessa fonte. Luca, 25/09: <i>«Va a prenderli tutti? Quindi poi duplica gli allenamenti?»</i> -
@@ -129,6 +138,12 @@ public class DuplicateWorkoutMerge {
     static final Duration SCHEDA_AND_DEVICE_WINDOW = Duration.ofMinutes(30);
 
     /**
+     * La stessa disciplina che parte a meno di un'ora da un'altra è lo stesso allenamento, sempre (20/11, Luca: <i>«con meno
+     * di 1 ora di differenza di orario tra loro deve unirle SEMPRE»</i>). Strettamente meno: a un'ora esatta restano due.
+     */
+    static final Duration SAME_DISCIPLINE_WINDOW = Duration.ofHours(1);
+
+    /**
      * Quanto devono avere in comune una scheda eseguita e un dispositivo: metà della registrazione più lunga (10/10). E una
      * seduta dell'app che non è palestra e il suo orologio: metà della più corta ({@link #shareHalfOfTheShorter}).
      *
@@ -160,8 +175,21 @@ public class DuplicateWorkoutMerge {
         }
     }
 
-    /** Come la sessione arrivata sta con un allenamento già salvato. */
-    private enum Match { NONE, ANOTHER_SOURCE, ANOTHER_APP_ON_THE_PHONE }
+    /**
+     * Come la sessione arrivata sta con un allenamento già salvato. {@code SAME_SOURCE_AGAIN}: una seconda app dello stesso
+     * telefono, o dal 20/11 una seconda registrazione della stessa fonte esterna a meno di un'ora - senza un'osservazione sua.
+     */
+    private enum Match { NONE, ANOTHER_SOURCE, SAME_SOURCE_AGAIN }
+
+    /**
+     * Quello che {@link #isSameWorkoutAs} ha trovato.
+     *
+     * @param onlyTheHour se le unisce solo la regola dell'ora ({@link #SAME_DISCIPLINE_WINDOW}): le altre, il tratto in comune
+     *        o la durata, le avrebbero tenute due - e allora i numeri sono quelli della registrazione più lunga
+     */
+    private record Found(Match how, boolean onlyTheHour) {
+        static final Found NOTHING = new Found(Match.NONE, false);
+    }
 
     private final ActivityRepository activities;
     private final ActivitySourceRepository sources;
@@ -202,15 +230,15 @@ public class DuplicateWorkoutMerge {
         // context, and the application stopped starting - in production, where it was found. This is
         // arithmetic over a handful of rows and it belongs where it can be tested without a database.
         Activity existing = null;
-        Match how = Match.NONE;
+        Found how = Found.NOTHING;
         long nearest = Long.MAX_VALUE;
-        // The wider of the two windows: a scheda and its watch may start thirty minutes apart, two devices twenty, and
-        // the predicate below holds each pair to its own.
+        // The widest of the windows: the same discipline within the hour (20/11), a scheda and its watch thirty minutes,
+        // two devices twenty, and the predicate below holds each pair to its own.
         for (Activity candidate : activities.findByUserIdAndStartTimeBetweenOrderByStartTimeAsc(userId,
-                start.minus(SCHEDA_AND_DEVICE_WINDOW), start.plus(SCHEDA_AND_DEVICE_WINDOW))) {
-            Match match = isSameWorkoutAs(userId, candidate, incoming);
+                start.minus(SAME_DISCIPLINE_WINDOW), start.plus(SAME_DISCIPLINE_WINDOW))) {
+            Found match = isSameWorkoutAs(userId, candidate, incoming);
             long apart = Math.abs(Duration.between(candidate.getStartTime(), start).toSeconds());
-            if (match != Match.NONE && apart < nearest) {
+            if (match.how() != Match.NONE && apart < nearest) {
                 existing = candidate;
                 how = match;
                 nearest = apart;
@@ -219,10 +247,10 @@ public class DuplicateWorkoutMerge {
         if (existing == null) {
             return null;
         }
-        if (how == Match.ANOTHER_APP_ON_THE_PHONE) {
-            return absorb(userId, existing, incoming);
+        if (how.how() == Match.SAME_SOURCE_AGAIN) {
+            return absorb(userId, existing, incoming, how.onlyTheHour());
         }
-        return fold(userId, existing, incoming, title);
+        return fold(userId, existing, incoming, title, how.onlyTheHour());
     }
 
     /**
@@ -236,11 +264,15 @@ public class DuplicateWorkoutMerge {
      */
     public Merged mergeOnto(UUID userId, UUID activityId, NewActivity incoming, String title) {
         Activity chosen = activityId == null ? null : activities.findByIdAndUserId(activityId, userId).orElse(null);
-        return chosen == null ? null : fold(userId, chosen, incoming, title);
+        return chosen == null ? null : fold(userId, chosen, incoming, title, false);
     }
 
-    /** L'unione di un allenamento nuovo in uno che c'e': la parte di {@link #merge} dopo la scelta. */
-    private Merged fold(UUID userId, Activity existing, NewActivity incoming, String title) {
+    /**
+     * L'unione di un allenamento nuovo in uno che c'e': la parte di {@link #merge} dopo la scelta.
+     *
+     * @param onlyTheHour unite dalla sola regola dell'ora: i numeri li decide prima {@link #theLongerCounts}
+     */
+    private Merged fold(UUID userId, Activity existing, NewActivity incoming, String title, boolean onlyTheHour) {
         // Only the selected row needs a legacy primary snapshot. Doing this for every nearby
         // candidate multiplied writes and introduced count-then-insert races on irrelevant rows.
         sources.ensurePrimary(existing);
@@ -250,7 +282,7 @@ public class DuplicateWorkoutMerge {
                 : fromTheApp(existing.getSource()) ? NewActivity.of(existing) : null;
         String deviceSport = scheda == incoming ? existing.getSportType() : incoming.sportType();
         String sportBefore = existing.getSportType();
-        enrich(existing, incoming);
+        enrich(existing, onlyTheHour ? theLongerCounts(existing, incoming) : incoming);
         if (scheda != null) {
             schedaDecides(existing, scheda, SportType.normalize(scheda.sportType())
                     .takesTheDistanceOf(SportType.normalize(deviceSport)));
@@ -281,9 +313,13 @@ public class DuplicateWorkoutMerge {
      * chi ci si è unito, e due misure che si danno il cambio riscriverebbero la riga a ogni
      * sincronizzazione. Nessuna osservazione (vedi la classe). Uguale a prima, nessuna scrittura.
      */
-    private Merged absorb(UUID userId, Activity existing, NewActivity incoming) {
+    private Merged absorb(UUID userId, Activity existing, NewActivity incoming, boolean onlyTheHour) {
         NewActivity before = NewActivity.of(existing);
-        enrich(existing, before.gapsFilledBy(incoming));
+        if (onlyTheHour && muchLonger(incoming, before)) {
+            // La corsa dopo il riscaldamento dello stesso orologio: la riga e' del riscaldamento, i numeri della corsa.
+            rereadFrom(existing, incoming);
+        }
+        enrich(existing, NewActivity.of(existing).gapsFilledBy(incoming));
         if (NewActivity.of(existing).equals(before)) {
             return new Merged(existing.getId(), false, false);
         }
@@ -307,27 +343,54 @@ public class DuplicateWorkoutMerge {
      * non è palestra</b> (a blocchi, o dal vivo) e un dispositivo dello stesso sport: entro venti minuti, e con metà della
      * più corta in comune al posto del veto di durata e distanza ({@link #shareHalfOfTheShorter}).
      *
-     * <p>A record from a source that already saw this workout is not a merge candidate: two
-     * activities twenty minutes apart from one source are two activities it knows about separately, and their own
-     * external ids already keep them apart. <b>Tranne un telefono</b>, che raccoglie molte app: lì due
-     * sessioni sono la stessa se si sovrappongono per l'80% della più corta
-     * ({@link #SAME_RECORDING_OVERLAP}), e la seconda si unisce senza un'osservazione sua.
+     * <p><b>La regola dell'ora</b> (20/11, {@link #SAME_DISCIPLINE_WINDOW}) viene prima di tutte: la stessa disciplina
+     * ({@link #sameDiscipline}) a meno di un'ora è lo stesso allenamento, e durata, distanza e tratto in comune non vetano.
+     * Le altre regole dicono ancora se le due si somigliano ({@link Found#onlyTheHour}), cioè quali numeri tenere.
+     *
+     * <p>Una registrazione di una fonte che ha già visto questo allenamento si unisce senza un'osservazione sua: un telefono,
+     * che raccoglie molte app, se si sovrappongono per l'80% della più corta ({@link #SAME_RECORDING_OVERLAP}); ogni fonte
+     * esterna entro l'ora. Due righe che l'atleta fa da sé - due sedute dell'app, due scritte a mano, due foto - restano due.
      */
-    private Match isSameWorkoutAs(UUID userId, Activity candidate, NewActivity incoming) {
+    private Found isSameWorkoutAs(UUID userId, Activity candidate, NewActivity incoming) {
         if (candidate.getSportType() == null || incoming.sportType() == null) {
-            return Match.NONE;
+            return Found.NOTHING;
         }
         // In the predicate rather than left to the query's bounds alone. The tests mock the
         // repository, so a candidate comes back whatever window is asked for, and the rule that
         // actually decides "same workout" was invisible to every one of them.
         long apart = Math.abs(Duration.between(candidate.getStartTime(), incoming.startTime()).toSeconds());
+        boolean withinTheHour = apart < SAME_DISCIPLINE_WINDOW.toSeconds() && sameDiscipline(candidate, incoming);
+        boolean byTheOtherRules = byTheOtherRules(userId, candidate, incoming, apart);
+        if (!withinTheHour && !byTheOtherRules) {
+            return Found.NOTHING;
+        }
+        boolean onlyTheHour = !byTheOtherRules;
+        boolean sameSource = candidate.getSource() != null
+                && candidate.getSource().equalsIgnoreCase(incoming.source());
+        if (!sameSource && !sources.existsProvider(userId, candidate.getId(), incoming.source())) {
+            return new Found(Match.ANOTHER_SOURCE, onlyTheHour);
+        }
+        // La stessa fonte un'altra volta: un telefono che raccoglie molte app, con il tratto in comune; o dal 20/11 una
+        // fonte esterna qualunque entro l'ora. Mai due righe che l'atleta fa da sé (due sedute dell'app, due scritte a
+        // mano, due foto): la seconda l'ha voluta lui.
+        if (sharedByManyApps(incoming.source()) && overlapEnough(candidate, incoming)) {
+            return new Found(Match.SAME_SOURCE_AGAIN, false);
+        }
+        return withinTheHour && measured(incoming.source()) && !fromAPhoto(incoming.source())
+                ? new Found(Match.SAME_SOURCE_AGAIN, true) : Found.NOTHING;
+    }
+
+    /**
+     * Le regole di prima della regola dell'ora (20/11): una scheda e il suo dispositivo, o lo stesso sport a venti minuti con
+     * la durata e la distanza che non si contraddicono (o, per una seduta dell'app che non è palestra, il tratto in comune).
+     * Dicono se due registrazioni si somigliano abbastanza da prendere i numeri l'una dall'altra con le regole di sempre.
+     */
+    private boolean byTheOtherRules(UUID userId, Activity candidate, NewActivity incoming, long apart) {
         if (aSchedaAndItsDevice(userId, candidate, incoming)) {
-            if (apart > SCHEDA_AND_DEVICE_WINDOW.toSeconds() || !shareHalfOfTheLonger(candidate, incoming)) {
-                return Match.NONE;
-            }
+            return apart <= SCHEDA_AND_DEVICE_WINDOW.toSeconds() && shareHalfOfTheLonger(candidate, incoming);
         } else {
             if (!sameSport(candidate, incoming) || apart > SAME_WORKOUT_WINDOW.toSeconds()) {
-                return Match.NONE;
+                return false;
             }
             // Time and sport find candidates; duration and distance veto contradictions. Missing data
             // never vetoes, because gym sessions commonly have neither distance nor moving time.
@@ -340,19 +403,53 @@ public class DuplicateWorkoutMerge {
             // STOP, e le ripetute chiuse un'ora dopo l'orologio restavano due (scan del lotto 1).
             boolean fromTheAppNotTheGym = blockSession(candidate.getSource(), candidate.getSportType())
                     || blockSession(incoming.source(), incoming.sportType());
-            if (fromTheAppNotTheGym ? !shareHalfOfTheShorter(candidate, incoming)
-                    : !compatible(candidate.getDurationSeconds(), incoming.durationSeconds(), 300, 0.25)
-                    || !compatible(number(candidate.getDistanceMeters()), incoming.distanceMeters(), 500, 0.15)) {
-                return Match.NONE;
-            }
+            return fromTheAppNotTheGym ? shareHalfOfTheShorter(candidate, incoming)
+                    : compatible(candidate.getDurationSeconds(), incoming.durationSeconds(), 300, 0.25)
+                    && compatible(number(candidate.getDistanceMeters()), incoming.distanceMeters(), 500, 0.15);
         }
-        boolean sameSource = candidate.getSource() != null
-                && candidate.getSource().equalsIgnoreCase(incoming.source());
-        if (!sameSource && !sources.existsProvider(userId, candidate.getId(), incoming.source())) {
-            return Match.ANOTHER_SOURCE;
+    }
+
+    /**
+     * La stessa disciplina, per la regola dell'ora (20/11): lo stesso sport; o una seduta dell'app e il dispositivo che la
+     * chiama con un altro nome ({@link #sameSport}) - tranne una corsa o un trail per una scheda di palestra o a stazioni,
+     * perché il riscaldamento corso prima di un Hyrox è una corsa e non l'Hyrox. Due dispositivi restano a sport identico:
+     * il CrossFit dell'orologio non è la palestra del telefono.
+     */
+    static boolean sameDiscipline(Activity candidate, NewActivity incoming) {
+        if (!sameSport(candidate, incoming)) {
+            return false;
         }
-        return sharedByManyApps(incoming.source()) && overlapEnough(candidate, incoming)
-                ? Match.ANOTHER_APP_ON_THE_PHONE : Match.NONE;
+        SportType mine = SportType.normalize(candidate.getSportType());
+        SportType theirs = SportType.normalize(incoming.sportType());
+        boolean aStationScheda = mine.recordedUnderOtherNames() || theirs.recordedUnderOtherNames();
+        boolean aRun = mine == SportType.RUNNING || mine == SportType.TRAIL
+                || theirs == SportType.RUNNING || theirs == SportType.TRAIL;
+        return mine == theirs || !(aStationScheda && aRun);
+    }
+
+    /**
+     * Quale registrazione porta i numeri quando le unisce solo l'ora (20/11) e una dura più del doppio dell'altra. Il
+     * riscaldamento di dodici minuti non prende il posto della corsa di cinquanta, in nessuno dei due ordini: arrivato dopo
+     * porta solo quello che manca, arrivato prima cede i suoi numeri alla corsa misurata. Ma una seduta dell'app resta la
+     * misura di sé stessa: l'orologio dimenticato acceso tre ore dopo la palestra porta solo quello che manca. Lunghe
+     * simili, le regole di sempre ({@link #enrich}).
+     *
+     * @return quello che {@link #enrich} deve usare
+     */
+    private static NewActivity theLongerCounts(Activity existing, NewActivity incoming) {
+        NewActivity before = NewActivity.of(existing);
+        if (muchLonger(incoming, before) && measured(incoming.source()) && measured(existing.getSource())) {
+            rereadFrom(existing, incoming);
+            return incoming;
+        }
+        return muchLonger(incoming, before) || muchLonger(before, incoming) ? before.gapsFilledBy(incoming) : incoming;
+    }
+
+    /** Se {@code longer} dura più del doppio di {@code other}; senza le due durate, no. */
+    private static boolean muchLonger(NewActivity longer, NewActivity other) {
+        Integer a = longer.durationSeconds();
+        Integer b = other.durationSeconds();
+        return a != null && b != null && a > 0 && b > 0 && a > 2L * b;
     }
 
     /**
