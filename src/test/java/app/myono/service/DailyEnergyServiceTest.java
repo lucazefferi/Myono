@@ -354,6 +354,19 @@ class DailyEnergyServiceTest {
         assertThat(energy.totalKcal()).isEqualTo(workout + 1235);
     }
 
+    /** La revisione del 20/11: il pavimento si fa con le calorie misurate, non con la nostra stima mostrata come misura. */
+    @Test
+    @DisplayName("una seduta del telefono senza calorie, stimata qui, non alza le attive del giorno")
+    void anEstimatedPhoneWorkoutIsNotTheFloor() {
+        given(new TrainedEnergy(SportType.STRENGTH, 69 * 60, null, "HEALTHKIT", null, null, true));
+        phoneSays(100, 1235);
+
+        DailyEnergy energy = service.today(ATHLETE, PROFILE);
+
+        assertThat(energy.trainedKcal()).isEqualTo(100);
+        assertThat(energy.isApproximate()).isFalse();
+    }
+
     @Test
     @DisplayName("un allenamento aggiunto con la nostra stima fa dire «stima» alla giornata")
     void anEstimatedWorkoutMarksTheDay() {

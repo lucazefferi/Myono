@@ -119,7 +119,7 @@ class HealthConsentAndCeilingTest {
         var sleep = mock(HealthSleepService.class);
         var workouts = mock(HealthWorkoutService.class);
 
-        new PhoneImports(consents, workouts, steps, sleep).eraseAll(USER);
+        new PhoneImports(consents, workouts, steps, sleep, mock(app.myono.repository.TrashRepository.class)).eraseAll(USER);
 
         var order = org.mockito.Mockito.inOrder(consents, workouts, steps, sleep);
         order.verify(consents).revokeAll(USER);

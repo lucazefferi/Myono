@@ -123,7 +123,9 @@ public class DailyEnergyService {
                 if (!workout.fromPhone()) {
                     notOnThePhone += active;
                     notOnThePhoneGuessed |= !workout.isMeasured();
-                } else {
+                } else if (workout.isMeasured()) {
+                    // Solo le calorie misurate fanno il pavimento (revisione del 20/11): una seduta del telefono senza
+                    // calorie, stimata qui dal MET, sarebbe una stima mostrata come misura.
                     onThePhone += active;
                 }
             }

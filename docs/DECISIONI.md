@@ -51034,6 +51034,16 @@ nuovo, ora verdi) e cinque nuove - la palestra dell'app e quella di Salute a qua
 prima no, due sedute dell'app restano due, la corsa vicino a un Hyrox resta una corsa, la corsa dopo il suo riscaldamento porta i
 suoi metri.
 
+**E la revisione prima della pull request** ha trovato due buchi nella regola della più lunga. **Un orologio dimenticato acceso**
+che manda una seconda registrazione di tre ore, sulla seduta dell'app che quell'orologio aveva già toccato, entrava come «la stessa
+fonte di nuovo» e lì la più lunga vinceva senza la guardia di `theLongerCounts`: ora la seduta dell'app resta la misura di sé
+stessa anche lì (`aForgottenWatchDoesNotRewriteTheAppsSession`, rossa senza). **E togliere una fonte** ricostruiva la riga per
+qualità della fonte, e il riscaldamento tornava al posto della corsa: la ricostruzione (`ActivityService`) usa la stessa regola
+(`DuplicateWorkoutMerge.theLongestCounts`, la più lunga del doppio, se tutte misurate). **Resta scritto, non corretto**: una
+seconda registrazione della stessa fonte non ha un'osservazione sua (una fonte ne ha una per allenamento, V89), quindi se la fonte
+che resta è proprio quella, la ricostruzione ne ha solo i numeri del riscaldamento. Serve togliere una fonte da un allenamento unito
+in tre: raro, e la correzione è una migrazione.
+
 ## 2026-11-20 (4) — Le attive del giorno dal telefono non valgono meno degli allenamenti che il telefono ha portato
 
 Davide, 20/11, con la carta della palestra di oggi («472 kcal, di cui 369 attive»), Alimentazione («Attive di oggi 255») e la
@@ -51062,6 +51072,12 @@ chiede una versione nuova dell'app e una decisione di Davide su quale delle tre 
 
 Provato: `DailyEnergyServiceTest.theDayIsNotLessThanThePhonesOwnWorkout`, con i numeri di oggi (264 dal telefono, la palestra
 da 472 kcal in 69 minuti): rossa senza la correzione (264), verde con.
+
+**E il pavimento è fatto solo di calorie misurate** (la revisione prima della pull request): una seduta del telefono senza calorie,
+stimata qui dal MET, faceva il pavimento e la carta la diceva misurata. Ora conta solo con le calorie che il telefono ha mandato
+(`anEstimatedPhoneWorkoutIsNotTheFloor`, rossa senza). Davide, la sera: *«nel caso in cui avvenga una fusione tra allenamento fatto
+con app e un allenamento sincronizzato da fuori, vince l'allenamento sincronizzato da fuori che dovrebbe essere incluso nelle attive
+di salute»* - è la regola di questa voce, confermata.
 
 ## 2026-11-20 (5) — Il Cestino: quello che l'atleta elimina resta 30 giorni, e si ripristina com'era
 
@@ -51093,11 +51109,13 @@ database, e decide Luca.
   la svuotano. L'informativa passa alla **1.33**.
 
 **Non fatto, di proposito.** I **piani di allenamento** no (Davide): rimessi dopo giorni si sovrapporrebbero al piano aperto nel
-frattempo. Il **secondo per secondo** di un orologio no: è il dato più pesante, e si ricarica dal `.FIT`. **«Elimina subito» su una
+frattempo. **«Elimina subito» su una
 riga** no: non era nel mock, c'è «Svuota il cestino». Fuori anche quello che non chiede l'atleta (la seduta dimenticata aperta, la
 scheda scritta due volte da un doppio tocco), i dati di un consenso ritirato e l'account, che vanno via subito; e le cose piccole
 (una serie, un esercizio, un valore di un referto), e referti, dolori, infortuni e record, che sono dati di salute. **Un allenamento
-che il telefono rimanda dopo l'eliminazione** torna da solo nello storico come prima, e il suo ripristino dice «C'è già di nuovo».
+che il telefono rimanda dopo l'eliminazione** torna da solo nello storico come prima, e il suo ripristino dice «C'è già di nuovo»;
+uno della stessa disciplina a meno di un'ora (la regola di (3)) ferma il ripristino con la sua frase, invece di essere unito: unire
+una copia a una riga nuova sceglierebbe numeri al posto dell'atleta, che può eliminare quella e ripristinare questa.
 
 **E SpotBugs, a zero** (la regola del 13/11). La CI non parte da giorni, e il lavoro spinto oggi ne aveva lasciate undici: i
 collaboratori presi con un setter (`HeavyLegs`, `WorkoutSessionService`, `MedicalReportService`, la home e lo storico) tornano nel
@@ -51114,3 +51132,23 @@ collegamenti contro il catalogo, una seduta che torna con serie, carichi e riga 
 vede né ripristina, una scheda che le sedute storiche ritrovano (rossa con un filtro sbagliato), il piano alimentare solo da solo, la
 pulizia dopo trenta giorni; le prove delle pagine con la frase del layout; suite e SpotBugs verdi.
 
+**La revisione prima della pull request** (20/11, il passo 3b del rilascio, su tutto il ramo) ha trovato cinque cose vere, corrette
+prima di spingere:
+- **Una copia più vecchia di una colonna nuova non tornava più.** `jsonb_populate_recordset` dà NULL a una chiave che la copia non
+  ha, e un NULL scritto non prende il default: con una colonna `NOT NULL DEFAULT` aggiunta da una migrazione, ogni copia di prima
+  urtava il vincolo e la pagina diceva «il telefono l'ha mandato un'altra volta». Ora l'`INSERT` nomina solo le colonne che la copia
+  ha scritto, e le altre le mette PostgreSQL con il loro default.
+- **Il consenso del telefono ritirato lasciava le sue copie nel Cestino**, e un «Ripristina» dopo il ritiro rimetteva un
+  allenamento di Salute senza consenso. `PhoneImports.eraseAll` ora toglie ogni copia con righe di HealthKit o Health Connect
+  (`TrashRepository.forgetThePhone`), anche dove accanto c'è un orologio: il Cestino è una comodità, il ritiro un diritto.
+- **Il secondo per secondo ora è nella copia.** La ragione per lasciarlo fuori era falsa: il `.FIT` si cancella dopo l'import
+  (`FitImportService.forgetTheFile`) e lo stesso file ricaricato è un doppio rifiutato, quindi i grafici di un allenamento
+  ripristinato erano persi per sempre. È l'unica tabella senza chiave primaria: entra solo se l'allenamento non ha già le sue righe.
+- **La frase del ripristino dice il vero**: «C'è già di nuovo» solo per una chiave doppia su un allenamento; ogni altro vincolo è
+  «Non si è potuto ripristinare», con il SQLSTATE nel registro e mai il messaggio, che porta i valori della riga.
+- **Il commento di V242** nominava `NightlyJobs` e un «Elimina subito» che non c'è: corretto prima che la migrazione andasse in
+  produzione, con la sua riga nel registro dei checksum.
+
+E nelle altre due voci di oggi, (3) e (4), le correzioni scritte lì. Provato: tre IT nuove in `TheBinRestoresWhatItKeptIT` (la copia
+senza `created_at` e con il secondo per secondo, rossa senza il filtro delle colonne; il consenso ritirato; la stessa disciplina
+nell'ora), sul PostgreSQL del banco.

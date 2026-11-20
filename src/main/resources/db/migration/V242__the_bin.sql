@@ -6,9 +6,10 @@ SET LOCAL lock_timeout = '5s';
 -- righe figlie (le serie, gli esercizi, le osservazioni delle fonti), e poi lo elimina come prima: le query di storico,
 -- settimana, record e calorie restano tutte come sono, e niente le deve filtrare.
 --
--- CHI CANCELLA DA QUI, E QUANDO: la pulizia della notte, trenta giorni dopo l'eliminazione (NightlyJobs, a fette con
--- SlicedPurge); l'atleta prima, con «Elimina subito» o «Svuota il cestino»; il ripristino, che toglie la riga; e l'account
--- cancellato, con il CASCADE. Non ci passano i dati cancellati ritirando un consenso, né l'account: vanno via subito.
+-- CHI CANCELLA DA QUI, E QUANDO: la pulizia della notte, trenta giorni dopo l'eliminazione (TrashService.purgeAtNight, a
+-- fette con SlicedPurge); l'atleta prima, con «Svuota il cestino»; il ripristino, che toglie la riga; il consenso del
+-- telefono ritirato, che toglie le copie con righe del telefono; e l'account cancellato, con il CASCADE. Non ci passano i
+-- dati cancellati ritirando un consenso, né l'account: vanno via subito.
 -- Nessun dato personale in questa migrazione.
 CREATE TABLE trash_items (
     id          UUID PRIMARY KEY,
