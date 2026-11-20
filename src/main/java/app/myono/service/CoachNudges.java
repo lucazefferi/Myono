@@ -133,7 +133,13 @@ public class CoachNudges {
          * finestra del suo tipo ({@link AthleteInjury#checkEvery}, {@link #INJURY_QUIET_DAYS} finché non è letta). La domanda la scrive Java ({@link CoachOperations#proposePainCheck}); una volta per
          * dolore o infortunio per finestra, e al più una carta al giorno ({@link #painCheckDue}).
          */
-        PAIN_CHECK
+        PAIN_CHECK,
+        /**
+         * «Va bene» sulla carta «Attenzione alle gambe» della Home e «Ho capito» sull'elenco «Cosa ti consiglio di cambiare» della
+         * scheda (20/11): una risposta data, che chiude la carta e non torna. Non scrive niente in chat: è solo il segno, un
+         * soggetto per carta (V240).
+         */
+        CHANGES_SEEN
     }
 
     /**

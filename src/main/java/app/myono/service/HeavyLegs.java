@@ -49,6 +49,30 @@ import app.myono.repository.TrainingPlanRepository;
 @Service
 public class HeavyLegs {
 
+    /** I «Va bene» dati sulla carta della Home: una riga per atleta, scheda e giorno (V240); null nelle prove, e allora non si chiude. */
+    private app.myono.repository.CoachNudgeRepository seen;
+
+    @org.springframework.beans.factory.annotation.Autowired(required = false)
+    public void setSeen(app.myono.repository.CoachNudgeRepository seen) {
+        this.seen = seen;
+    }
+
+    private static String noticeSubject(Warning warning, LocalDate today) {
+        return "home:" + today + ":" + warning.planId();
+    }
+
+    /** Se l'atleta ha già detto «Va bene» sulla carta di oggi per questa scheda (20/11). */
+    public boolean noticeIsSeen(UUID userId, Warning warning, LocalDate today) {
+        return seen != null && seen.taken(userId, CoachNudges.Kind.CHANGES_SEEN.name(), noticeSubject(warning, today));
+    }
+
+    /** «Va bene» sulla carta: non torna per questa scheda e questo giorno. */
+    public void noticeSeen(UUID userId, Warning warning, LocalDate today) {
+        if (seen != null) {
+            seen.claim(userId, CoachNudges.Kind.CHANGES_SEEN.name(), noticeSubject(warning, today));
+        }
+    }
+
     /** Quanti nomi nel testo dell'avviso in home: oltre, «e altri». */
     static final int NAMES_IN_THE_BANNER = 3;
 

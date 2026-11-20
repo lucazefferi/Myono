@@ -11,6 +11,7 @@ import app.myono.dto.SetupBanner;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
+import java.util.UUID;
 import java.util.stream.Collectors;
 
 import org.springframework.stereotype.Controller;
@@ -573,8 +574,10 @@ public class DashboardController {
         model.addAttribute("draftOwner", LiveWorkoutController.draftOwnerOf(user.id()));
         trace.mark("planned");
         // Gambe pesanti oggi e una corsa dura domani (o oggi): letto qui, disegnato da gatherBanners.
+        // Dal 20/11 la carta si chiude con «Va bene» e non torna (Davide): chiusa per quella scheda e quel giorno.
+        app.myono.service.HeavyLegs.Warning legsToday = heavyLegs.forToday(user.id(), athlete.now().today()).orElse(null);
         model.addAttribute("heavyLegsToday",
-                heavyLegs.forToday(user.id(), athlete.now().today()).orElse(null));
+                legsToday != null && heavyLegs.noticeIsSeen(user.id(), legsToday, athlete.now().today()) ? null : legsToday);
 
         // Two days: the last one the athlete trained and the one before it. Reported from a phone,
         // twice - the card drew the newest workout of all, then the newest workout in each sport,
@@ -844,13 +847,8 @@ public class DashboardController {
             banners.add(new SetupBanner("dashboard.noGoals.title", "dashboard.noGoals", "dashboard.noGoals.action",
                     "/goals?obiettivi#disciplines"));
         }
-        // «Il coach deve avvisare in home»: la scheda di oggi carica le gambe e la corsa dura è domani
-        // o oggi. Porta alla scheda, dove «Esegui» apre la seduta con il riquadro delle proposte.
-        if (model.getAttribute("heavyLegsToday") instanceof app.myono.service.HeavyLegs.Warning legs) {
-            banners.add(new SetupBanner("dashboard.heavyLegs.title", "dashboard.heavyLegs." + legs.keySuffix(),
-                    "dashboard.heavyLegs.action", "/plans/" + legs.planId(),
-                    List.of(legs.planName(), legs.names())));
-        }
+        // «Attenzione alle gambe» non è più un avviso di questa fila: è una carta sua, con «Va bene» (dashboard/index.html,
+        // `heavyLegsToday`), perché si chiude invece di portare altrove (Davide, 20/11).
         model.addAttribute("setupBanners", List.copyOf(banners));
     }
 
@@ -867,6 +865,18 @@ public class DashboardController {
     public String planNudgeTapped() {
         planNudge.tapped(currentUserProvider.get().id(), athlete.now());
         return "redirect:" + PLAN_EDITOR;
+    }
+
+    /**
+     * «Va bene» sulla carta «Attenzione alle gambe» (20/11, Davide: «sparisce l'avviso dopo aver accettato»): la chiude per
+     * quella scheda e quel giorno, e torna alla Home. Un modulo semplice, senza htmx; l'atleta è quello della sessione.
+     */
+    @PostMapping("/dashboard/gambe-ok")
+    public String legsNoticeSeen() {
+        UUID userId = currentUserProvider.get().id();
+        var today = athlete.now().today();
+        heavyLegs.forToday(userId, today).ifPresent(legs -> heavyLegs.noticeSeen(userId, legs, today));
+        return "redirect:/dashboard";
     }
 
     /**

@@ -252,10 +252,15 @@ public class GymPain {
      *                ({@code TrainingPlanExercise#getLighterAlternative}). Dal 06/11 la frase la nomina, e la sostituzione
      *                passa da «Sostituisci con un altro esercizio». Senza una lettura non se ne inventa una.
      */
-    public record Advice(String text, List<Button> buttons, String lighter) {
+    public record Advice(String text, List<Button> buttons, String lighter, String zone) {
         /** Le collezioni ricevute, copiate: il record non cambia con chi le ha passate (DECISIONI 2026-11-13 (17)). */
         public Advice {
             buttons = buttons == null ? null : java.util.Collections.unmodifiableList(new java.util.ArrayList<>(buttons));
+        }
+
+        /** Un avviso senza la zona detta a parole (20/11): come fino ad allora. */
+        public Advice(String text, List<Button> buttons, String lighter) {
+            this(text, buttons, lighter, null);
         }
     }
 
@@ -636,8 +641,16 @@ public class GymPain {
         }
         String how = howMuch(toDo, planned, worst.keeps(), bodyweight, last, locale);
         String swapTo = lighter == null ? "" : text("pain.gym.ask.lighter", locale, lighter);
+        // La zona a parole, per l'elenco in cima alla scheda (20/11): «ginocchio destro», «spalla sinistra», i DOMS del check-up.
+        String zone = worst.pain() != null
+                ? PainAdaptation.label(messages, worst.pain().area(), worst.pain().side(), locale)
+                : worst.injury() != null
+                        ? PainAdaptation.label(messages, worst.injury().area(), worst.injury().side(), locale)
+                        : worst.sore() != null
+                                ? messages.getMessage(worst.sore().messageKey(), null, locale).toLowerCase(locale)
+                                : RecentlyTrained.zonesInWords(worst.tired(), messages, locale);
         return new Advice(text("pain.gym.ask", locale, capitalized(cause, locale), how, swapTo) + skip,
-                List.of(lower, mine), lighter);
+                List.of(lower, mine), lighter, zone);
     }
 
     /**
@@ -724,6 +737,11 @@ public class GymPain {
                 : RecentlyTrained.inWords(day, messages, locale);
         return text(yesterday ? "pain.gym.cause.tiredYesterday" : "pain.gym.cause.tiredDayBefore", locale,
                 RecentlyTrained.zonesInWords(zones, messages, locale), what);
+    }
+
+    /** «le gambe»: la zona che dicono le gambe pesanti prima di una corsa dura, per l'elenco in cima alla scheda (20/11). */
+    public String legsWord(Locale locale) {
+        return messages.getMessage("session.changes.zone.legs", null, locale);
     }
 
     private String text(String key, Locale locale, Object... args) {

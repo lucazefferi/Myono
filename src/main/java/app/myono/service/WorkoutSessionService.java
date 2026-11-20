@@ -2011,6 +2011,127 @@ public class WorkoutSessionService {
                 return replacedFrom != null;
             }
         }
+
+        /** La riga di questo esercizio fra le gambe pesanti, o null: l'esercizio mostra da sé le sue proposte (20/11). */
+        public Row rowOf(UUID exerciseLogId) {
+            return rows.stream().filter(row -> row.exerciseLogId().equals(exerciseLogId)).findFirst().orElse(null);
+        }
+    }
+
+    /**
+     * L'elenco «Cosa ti consiglio di cambiare» in cima alla scheda (20/11, Davide: <i>«sopra al primo esercizio e sotto il nome
+     * della scheda voglio un elenco degli esercizi che il coach consiglia di modificare, uguale all'elenco presente in chat
+     * quando mostra l'anteprima delle modifiche, e un tasto "ho capito" che lo chiude»</i>): le gambe pesanti prima di una corsa
+     * dura e gli avvisi del dolore, dei DOMS e della stanchezza, in una lista sola, con le zone che caricano.
+     *
+     * @param zones le zone dette a parole, senza doppioni: «le gambe, ginocchio destro»
+     * @param rows  una riga per esercizio, nell'ordine della scheda
+     */
+    public record ChangesBrief(List<String> zones, List<Row> rows) {
+        /** Le collezioni ricevute, copiate: il record non cambia con chi le ha passate (DECISIONI 2026-11-13 (17)). */
+        public ChangesBrief {
+            zones = zones == null ? null : java.util.Collections.unmodifiableList(new java.util.ArrayList<>(zones));
+            rows = rows == null ? null : java.util.Collections.unmodifiableList(new java.util.ArrayList<>(rows));
+        }
+
+        /**
+         * Una riga come quelle della carta di una proposta in chat: l'esercizio, la zona che carica, a destra «prima → dopo»
+         * o la parola ({@code wordKey}, una chiave dei messaggi).
+         */
+        public record Row(UUID exerciseLogId, String name, String zone, String before, String after, String wordKey) {
+        }
+
+        /**
+         * Le righe, dagli esercizi della seduta nell'ordine della scheda: uno con una proposta delle gambe pesanti o un avviso
+         * del dolore ancora da decidere. Con un'alternativa più leggera «prima → dopo»; senza, la parola - «evita» per le
+         * gambe pesanti, «alleggerisci» per il dolore; già tolto o sostituito, com'è adesso.
+         *
+         * @return vuoto quando non c'è niente da consigliare
+         */
+        public static Optional<ChangesBrief> of(List<app.myono.dto.WorkoutExerciseLogView> exercises, HeavyLegsBrief legs,
+                Map<UUID, GymPain.Advice> advice, String legsWord) {
+            Map<UUID, Row> rows = new java.util.LinkedHashMap<>();
+            java.util.LinkedHashSet<String> zones = new java.util.LinkedHashSet<>();
+            for (app.myono.dto.WorkoutExerciseLogView exercise : exercises) {
+                HeavyLegsBrief.Row heavy = legs == null ? null : legs.rowOf(exercise.id());
+                GymPain.Advice pain = advice == null ? null : advice.get(exercise.id());
+                if (heavy == null && pain == null) {
+                    continue;
+                }
+                List<String> here = new java.util.ArrayList<>();
+                if (heavy != null) {
+                    here.add(legsWord);
+                }
+                if (pain != null && pain.zone() != null) {
+                    here.add(pain.zone());
+                }
+                zones.addAll(here);
+                String name = exercise.exerciseName();
+                String before = null;
+                String after = null;
+                String word = null;
+                if (heavy != null && heavy.leftOut()) {
+                    word = "session.changes.word.leftOut";
+                } else if (heavy != null && heavy.replaced()) {
+                    before = heavy.replacedFrom();
+                    after = heavy.name();
+                } else {
+                    String lighter = heavy != null && heavy.lighter() != null ? heavy.lighter()
+                            : pain != null ? pain.lighter() : null;
+                    if (lighter != null) {
+                        before = name;
+                        after = lighter;
+                    } else {
+                        word = heavy != null ? "session.changes.word.avoid" : "session.changes.word.lighten";
+                    }
+                }
+                rows.put(exercise.id(), new Row(exercise.id(), name, String.join(", ", here), before, after, word));
+            }
+            return rows.isEmpty() ? Optional.empty() : Optional.of(new ChangesBrief(List.copyOf(zones), List.copyOf(rows.values())));
+        }
+
+        /** Le zone, per la frase «Questi esercizi caricano …». */
+        public String zonesText() {
+            return String.join(", ", zones);
+        }
+    }
+
+    /** I «Ho capito» dati: una riga per atleta e seduta (V240). */
+    private app.myono.repository.CoachNudgeRepository changesSeen;
+
+    @org.springframework.beans.factory.annotation.Autowired(required = false)
+    public void setChangesSeen(app.myono.repository.CoachNudgeRepository changesSeen) {
+        this.changesSeen = changesSeen;
+    }
+
+    private static String changesSubject(UUID sessionId) {
+        return "session:" + sessionId;
+    }
+
+    /**
+     * L'elenco da mostrare in cima alla scheda, o vuoto: nessuna seduta finita, niente da cambiare, o «Ho capito» già detto per
+     * questa seduta. Le righe dei dolori sono quelle con un avviso ancora da decidere; quelle delle gambe pesanti restano con il
+     * loro stato (tolto, al posto di…). Le proposte per esercizio e i comandi restano nella carta di ogni esercizio.
+     */
+    @Transactional(readOnly = true)
+    public Optional<ChangesBrief> changesBrief(UUID userId, WorkoutSessionView workout, HeavyLegsBrief legs,
+            Map<UUID, GymPain.Advice> advice, java.util.Locale locale) {
+        if (workout == null || workout.isFinished() || workout.usesBlocks()) {
+            return Optional.empty();
+        }
+        if (changesSeen != null && changesSeen.taken(userId, CoachNudges.Kind.CHANGES_SEEN.name(),
+                changesSubject(workout.id()))) {
+            return Optional.empty();
+        }
+        return ChangesBrief.of(workout.exercises(), legs, advice, gymPain.legsWord(locale));
+    }
+
+    /** «Ho capito» sull'elenco di questa seduta: la chiude, e non torna. La seduta dev'essere dell'atleta. */
+    @Transactional
+    public void seeChanges(UUID userId, UUID sessionId) {
+        if (changesSeen != null && sessions.findByIdAndUserId(sessionId, userId).isPresent()) {
+            changesSeen.claim(userId, CoachNudges.Kind.CHANGES_SEEN.name(), changesSubject(sessionId));
+        }
     }
 
     // ---------- «Sostituisci per oggi con un altro esercizio» ----------

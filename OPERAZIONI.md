@@ -3104,6 +3104,8 @@ Le chiamate al modello nuove si leggono nel registro `ai_calls`: `photo:reports-
 
 **Referto collegato a un infortunio, migrazione V239** (20/11, DECISIONI 2026-11-20 (2), ultima aggiunta). Una colonna nuova e nulla, `medical_reports.injury_id`, con la chiave verso `athlete_injuries` (`ON DELETE SET NULL`) e un indice parziale: la migrazione si applica sola al deploy (`lock_timeout` di 5 s, tabella con pochi referti). Un rollback a un'immagine di prima lascia la colonna dov'era. Niente da fare a mano.
 
+**Carta delle gambe e elenco in scheda, migrazione V240** (20/11, DECISIONI 2026-11-20 (2), ultima aggiunta). Solo il `CHECK` di `coach_nudges.kind` si allarga di un valore, `CHANGES_SEEN`: la migrazione si applica sola al deploy (`lock_timeout` di 5 s, la tabella è piccola). Un rollback a un'immagine di prima lascia le righe `CHANGES_SEEN` dov'erano, senza che il codice vecchio le legga. Niente da fare a mano.
+
     SELECT feature, count(*), sum(total_tokens) FROM ai_calls WHERE feature IN ('photo:reports-scan', 'report-explain')
     GROUP BY feature;
 

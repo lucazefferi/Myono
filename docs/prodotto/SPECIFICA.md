@@ -3487,6 +3487,8 @@ informativo senza vendor lock-in.
 > **[v4.572] (2026-11-20)** Un referto si può collegare a un infortunio dell'atleta, dalla tendina del foglio «Modifica»: il nome compare sulla pagina del referto e il coach lo legge accanto al referto. Se l'infortunio si elimina, il referto resta.
 >
 > **[v4.573] (2026-11-20)** Il foglio di un infortunio elenca i referti collegati. La spiegazione di un referto sa gli sport e gli infortuni aperti dell'atleta. Il messaggio del giorno di una seduta ha le cifre dell'obiettivo di oggi, e i messaggi di Java del mattino aspettano il buongiorno del modello quando sta per arrivare. L'informativa è alla 1.32.
+>
+> **[v4.574] (2026-11-20)** La carta «Attenzione alle gambe» della Home dice che all'avvio della scheda Myono proporrà quali esercizi sostituire, evitare o alleggerire, e si chiude con «Va bene». In scheda, sopra al primo esercizio, c'è l'elenco «Cosa ti consiglio di cambiare» (gambe pesanti e avvisi del dolore, con le zone che caricano) con «Ho capito»; i comandi sono nella carta di ogni esercizio. Sostituisce la carta «Gambe pesanti».
 
 ### RF-18 — Discipline e obiettivi
 

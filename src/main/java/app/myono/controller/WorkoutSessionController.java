@@ -256,6 +256,7 @@ public class WorkoutSessionController {
                     addHeavyLegs(model, userId, sessionId);
                     model.addAttribute("painAdvice", sessions.painAdvice(userId, workout,
                             LocaleContextHolder.getLocale()));
+                    addChanges(model, userId, workout);
                     model.addAttribute("pastSwaps", sessions.pastSwaps(userId, sessionId));
                     // La carta «Dall'orologio» di una seduta a blocchi finita e unita all'allenamento dell'orologio.
                     watchLaps.card(userId, workout).ifPresent(card -> model.addAttribute("watch", card));
@@ -755,6 +756,30 @@ public class WorkoutSessionController {
         return null;
     }
 
+    /**
+     * L'elenco «Cosa ti consiglio di cambiare» in cima alla scheda (20/11), dove si rende il tracker: dalle gambe pesanti e dagli
+     * avvisi del dolore già nel modello, quindi sempre dopo di loro.
+     */
+    @SuppressWarnings("unchecked")
+    private void addChanges(Model model, UUID userId, WorkoutSessionView workout) {
+        model.addAttribute("changes", sessions.changesBrief(userId, workout,
+                (WorkoutSessionService.HeavyLegsBrief) model.getAttribute("heavyLegs"),
+                (Map<UUID, app.myono.service.GymPain.Advice>) model.getAttribute("painAdvice"),
+                LocaleContextHolder.getLocale()).orElse(null));
+    }
+
+    /**
+     * «Ho capito» sull'elenco in cima alla scheda (20/11): lo chiude per questa seduta, e il tracker torna senza. L'atleta è
+     * quello della sessione; un'altra seduta non cambia niente.
+     */
+    @PostMapping("/sessions/{sessionId}/changes/seen")
+    public String changesSeen(@PathVariable UUID sessionId,
+            @RequestHeader(value = "HX-Request", required = false) String htmx, Model model,
+            RedirectAttributes redirect, HttpServletResponse response) {
+        sessions.seeChanges(currentUser.get().id(), sessionId);
+        return answer(sessionId, null, null, false, htmx, model, redirect, response);
+    }
+
     /** Il riquadro delle gambe pesanti, dovunque si renda il tracker intero. */
     private void addHeavyLegs(Model model, UUID userId, UUID sessionId) {
         model.addAttribute("heavyLegs", sessions.heavyLegsBrief(userId, sessionId).orElse(null));
@@ -1216,6 +1241,7 @@ public class WorkoutSessionController {
         addHeavyLegs(model, reader, workout.id());
         // L'avviso del dolore sopra gli esercizi (lotto 2, 06/10): viaggia con ogni carta, come le miniature.
         model.addAttribute("painAdvice", sessions.painAdvice(reader, workout, LocaleContextHolder.getLocale()));
+        addChanges(model, reader, workout);
         // La sostituzione dell'ultima volta sopra gli esercizi (19/10): viaggia con ogni carta, come l'avviso del dolore.
         model.addAttribute("pastSwaps", sessions.pastSwaps(reader, workout.id()));
     }

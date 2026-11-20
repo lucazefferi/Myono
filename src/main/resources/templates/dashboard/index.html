@@ -107,6 +107,18 @@
         <button type="submit" class="btn btn-primary nudge-card-go" id="imposta-piano-go" th:text="#{home.planNudge.go}">Set up the plan</button>
     </form>
 
+    <!--/* «ATTENZIONE ALLE GAMBE» (20/11, Davide, con la cattura: «qua deve dire "quando avvii la scheda ti proporrò quali esercizi
+         sostituire, evitare o alleggerire" e tasto sotto "va bene". E sparisce avviso dopo aver accettato»): la scheda di oggi
+         carica le gambe e la corsa dura è domani o oggi (HeavyLegs). Non porta più alla scheda: dice cosa succederà e si chiude,
+         per quella scheda e quel giorno (CoachNudges.Kind.CHANGES_SEEN). Un modulo: il tocco si scrive sul server. */-->
+    <form class="card nudge-card heavy-legs-notice" id="gambe-pesanti" th:if="${heavyLegsToday != null}" th:action="@{/dashboard/gambe-ok}"
+          method="post" aria-labelledby="gambe-pesanti-titolo">
+        <h2 class="nudge-card-title" id="gambe-pesanti-titolo" th:text="#{dashboard.heavyLegs.title}">Watch your legs</h2>
+        <p class="nudge-card-text" th:text="#{dashboard.heavyLegs.notice}">When you start the schedule I will suggest which exercises to swap, avoid or lighten.</p>
+        <label class="nudge-card-hit" for="gambe-pesanti-go" aria-hidden="true"></label>
+        <button type="submit" class="btn btn-primary nudge-card-go" id="gambe-pesanti-go" th:text="#{dashboard.heavyLegs.ok}">OK</button>
+    </form>
+
     <!--/* LA NOVITÀ DEI REFERTI MEDICI (20/11, Luca: «Manda nuovo consenso spiegando che ora utente può caricare e memorizzare
          referti»): una carta a chi non ha risposto e non ha dato il consenso, sotto il saluto. Accetto con la casella spuntata
          (il consenso è esplicito, art. 9) - «Accetto e carico un referto» porta a «Referti», «Accetto, lo faccio dopo» resta qui -

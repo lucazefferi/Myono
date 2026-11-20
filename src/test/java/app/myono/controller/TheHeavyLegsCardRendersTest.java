@@ -47,55 +47,50 @@ class TheHeavyLegsCardRendersTest {
     private static final UUID PRESSA = UUID.randomUUID();
 
     @Test
-    @DisplayName("in cima alla seduta, con un comando per esercizio, e la pagina arriva in fondo")
-    void theCardSitsOnTopAndThePageFinishes() {
+    @DisplayName("in cima alla seduta l'elenco «Cosa ti consiglio di cambiare», con «Ho capito»; i comandi stanno in ogni esercizio")
+    void theListSitsOnTopAndThePageFinishes() {
         String html = tracker(Locale.ITALIAN);
 
-        int card = html.indexOf("id=\"heavy-legs\"");
-        assertThat(card).as("il riquadro c'è").isPositive();
+        int card = html.indexOf("id=\"changes-brief\"");
+        assertThat(card).as("l'elenco c'è").isPositive();
         assertThat(card).as("prima del primo esercizio")
                 .isLessThan(html.indexOf("class=\"card session-exercise"));
         assertThat(html).as("la pagina non si è fermata a metà").contains("data-add-exercise-cards");
+        assertThat(html).as("la carta delle gambe pesanti di prima non c'è più").doesNotContain("id=\"heavy-legs\"");
 
         String brief = html.substring(card, html.indexOf("</section>", card));
-        assertThat(brief).contains("Domani hai le ripetute")
-                .contains("Fai Goblet squat").contains("Togli per oggi")
-                .contains("Non carica le gambe")
-                .contains("Rimetti")
-                .contains("Al posto di Leg press").contains("Torna a Leg press")
-                .contains("value=\"LIGHTEN\"").contains("/exercises/" + SQUAT + "/legs");
-        assertThat(brief.split("<form", -1).length).as("moduli fratelli, chiusi uno per uno")
-                .isEqualTo(brief.split("</form>", -1).length);
+        assertThat(brief).contains("Cosa ti consiglio di cambiare")
+                .contains("Questi esercizi caricano le gambe, ginocchio destro.")
+                .contains("proposal-row").contains("Goblet squat").contains("tolto per oggi").contains("alleggerisci")
+                .contains("Ho capito").contains("/changes/seen")
+                .as("i comandi non sono nell'elenco").doesNotContain("Togli per oggi").doesNotContain("value=\"LIGHTEN\"");
+        assertThat(brief.split("<form", -1).length).isEqualTo(brief.split("</form>", -1).length);
+
+        // I comandi di sempre, dentro la carta del loro esercizio.
+        String squatCard = cardOf(html, SQUAT);
+        assertThat(squatCard).contains("Carica le gambe").contains("Fai Goblet squat").contains("Togli per oggi")
+                .contains("Non carica le gambe").contains("value=\"LIGHTEN\"").contains("/exercises/" + SQUAT + "/legs");
+        assertThat(cardOf(html, STACCO)).contains("Rimetti");
+        assertThat(cardOf(html, PRESSA)).contains("Al posto di Leg press").contains("Torna a Leg press");
     }
 
-    /**
-     * Un esercizio cambiato dall'atleta con «Sostituisci per oggi» non sta sotto «Gambe pesanti» (Luca, 12/10, con la carta
-     * «Pec fly al posto di Chest» sotto «Tolti o alleggeriti per oggi» e «Questi esercizi caricano le gambe»: <i>«questo
-     * l'ho cambiato io ma messo così sembra combaciato da Myono per alleggerire le gambe e non c'era nulla con le gambe,
-     * metti sezione sotto "cambiati o tolti da te"»</i>). Le gambe pesanti hanno solo gli esercizi che le caricano oggi;
-     * il resto sta sotto, nella sua sezione, con i suoi comandi.
-     */
-    @Test
-    @DisplayName("un cambio dell'atleta sta sotto «Cambiati o tolti da te», non fra le gambe pesanti")
-    void anOwnChangeIsNotAHeavyLeg() {
-        UUID chest = UUID.randomUUID();
-        String both = card(Locale.ITALIAN, new HeavyLegsBrief("tomorrow.quality",
-                List.of(new HeavyLegsBrief.Row(SQUAT, "Squat", "Goblet squat", false, null)),
-                List.of(new HeavyLegsBrief.Row(chest, "Pec fly", null, false, "Chest"))));
-        int own = both.indexOf("Cambiati o tolti da te");
-        assertThat(own).as("la sezione dell'atleta c'è").isPositive();
-        assertThat(both.substring(0, own)).contains("Domani hai le ripetute").contains("Squat")
-                .doesNotContain("Pec fly");
-        assertThat(both.substring(own)).contains("Pec fly").contains("Al posto di Chest").contains("Torna a Chest")
-                .contains("/exercises/" + chest + "/legs").doesNotContain("Squat");
+    /** La carta di un esercizio: dal suo id fino all'id del successivo (o alla fine). */
+    private static String cardOf(String html, UUID id) {
+        int start = html.indexOf("id=\"session-exercise-" + id + "\"");
+        assertThat(start).as("la carta c'è").isPositive();
+        int next = html.indexOf("id=\"session-exercise-", start + 10);
+        return html.substring(start, next < 0 ? html.length() : next);
+    }
 
-        String alone = card(Locale.ITALIAN, new HeavyLegsBrief(null, List.of(),
-                List.of(new HeavyLegsBrief.Row(chest, "Pec fly", null, false, "Chest"))));
-        assertThat(alone).as("niente gambe senza gambe").doesNotContain("Gambe pesanti")
-                .doesNotContain("caricano le gambe").contains("Cambiati o tolti da te").contains("Pec fly");
-        assertThat(card(Locale.ENGLISH, new HeavyLegsBrief(null, List.of(),
-                List.of(new HeavyLegsBrief.Row(chest, "Pec fly", null, false, "Chest")))))
-                .contains("Changed or left out by you");
+    @Test
+    @DisplayName("senza niente da cambiare, o dopo «Ho capito», l'elenco non c'è")
+    void noListWithoutChanges() {
+        WebContext context = context(Locale.ITALIAN);
+        context.setVariable("workout", new WorkoutSessionView(UUID.randomUUID(), "Spinta", Instant.parse(
+                "2026-10-12T14:00:00Z"), null, null, null, List.of(exercise(SQUAT, "Squat", false, null)), null));
+        context.setVariable("changes", null);
+        assertThat(((TemplateEngine) engine()).process("fragments/workout-tracker", Set.of("tracker"), context))
+                .doesNotContain("changes-brief");
     }
 
     @Test
@@ -115,27 +110,11 @@ class TheHeavyLegsCardRendersTest {
     }
 
     @Test
-    @DisplayName("l'avviso della home si rende con la scheda e i nomi, in tutte e due le lingue")
+    @DisplayName("gli avvisi con argomenti si rendono; quelli senza restano come erano")
     void theBannerCarriesItsArguments() {
-        SetupBanner banner = new SetupBanner("dashboard.heavyLegs.title", "dashboard.heavyLegs.tomorrow.quality",
-                "dashboard.heavyLegs.action", "/plans/x", List.of("Gambe A", "Squat, Stacco"));
-
-        assertThat(banners(Locale.ITALIAN, banner))
-                .contains("Domani hai le ripetute e la scheda di oggi, «Gambe A», carica le gambe (Squat, Stacco).")
-                .contains("Apri la scheda");
-        // Con più di tre nomi la lista finisce con «…» (HeavyLegs.firstNames), e il punto subito dopo faceva
-        // «Leg press….» (06/10): i nomi stanno fra parentesi, come nella riga del dolore della home.
-        SetupBanner many = new SetupBanner("dashboard.heavyLegs.title", "dashboard.heavyLegs.today.long_run",
-                "dashboard.heavyLegs.action", "/plans/x", List.of("Gambe A", "Squat, Stacco, Leg press…"));
-        assertThat(banners(Locale.ITALIAN, many)).contains("carica le gambe (Squat, Stacco, Leg press…).")
-                .doesNotContain("….");
-        assertThat(banners(Locale.ENGLISH, many)).contains("(Squat, Stacco, Leg press…).").doesNotContain("….");
-        assertThat(banners(Locale.ENGLISH, banner))
-                .as("l'apostrofo di today's sopravvive a MessageFormat")
-                .contains("today&#39;s plan").contains("Squat, Stacco");
         assertThat(banners(Locale.ITALIAN, new SetupBanner("dashboard.weightReminder.title", "dashboard.weightReminder",
                 "dashboard.weightReminder.action", "/weight")))
-                .as("e quelli senza argomenti restano come erano")
+                .as("quelli senza argomenti restano come erano")
                 .contains("Oggi è uno dei giorni scelti per registrare il peso.");
     }
 
@@ -214,20 +193,16 @@ class TheHeavyLegsCardRendersTest {
                 new HeavyLegsBrief.Row(SQUAT, "Squat", "Goblet squat", false, null),
                 new HeavyLegsBrief.Row(STACCO, "Stacco", "Glute bridge", true, null),
                 new HeavyLegsBrief.Row(PRESSA, "Leg extension", "Leg extension", false, "Leg press")), List.of()));
+        context.setVariable("changes", new app.myono.service.WorkoutSessionService.ChangesBrief(
+                List.of("le gambe", "ginocchio destro"), List.of(
+                new app.myono.service.WorkoutSessionService.ChangesBrief.Row(SQUAT, "Squat", "le gambe", "Squat",
+                        "Goblet squat", null),
+                new app.myono.service.WorkoutSessionService.ChangesBrief.Row(STACCO, "Stacco", "le gambe", null, null,
+                        "session.changes.word.leftOut"),
+                new app.myono.service.WorkoutSessionService.ChangesBrief.Row(PRESSA, "Leg extension", "ginocchio destro",
+                        null, null, "session.changes.word.lighten"))));
         return ((TemplateEngine) engine()).process("fragments/workout-tracker", Set.of("tracker"),
                 context);
-    }
-
-    /** Il riquadro solo, con il brief dato. */
-    private static String card(Locale locale, HeavyLegsBrief brief) {
-        WebContext context = context(locale);
-        context.setVariable("workout", new WorkoutSessionView(UUID.randomUUID(), "Spinta", Instant.parse(
-                "2026-10-12T14:00:00Z"), null, null, null, List.of(exercise(SQUAT, "Squat", false, null)), null));
-        context.setVariable("heavyLegs", brief);
-        String html = ((TemplateEngine) engine()).process("fragments/workout-tracker", Set.of("tracker"), context);
-        int card = html.indexOf("id=\"heavy-legs\"");
-        assertThat(card).as("il riquadro c'è").isPositive();
-        return html.substring(card, html.indexOf("</section>", card));
     }
 
     private static String banners(Locale locale, SetupBanner banner) {

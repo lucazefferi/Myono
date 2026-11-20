@@ -323,27 +323,35 @@
 
       Lo decide HeavyLegs (via WorkoutSessionService.heavyLegsBrief); qui si disegna e basta.
     */-->
-    <th:block th:if="${heavyLegs != null and !workout.isFinished()}">
-    <section class="card heavy-legs" id="heavy-legs">
-        <th:block th:unless="${#lists.isEmpty(heavyLegs.rows())}">
-        <p class="card-eyebrow" th:text="#{session.heavyLegs.eyebrow}">Gambe pesanti</p>
-        <h2 class="heavy-legs-title" th:text="#{${'session.heavyLegs.title.' + heavyLegs.keySuffix()}}">Domani hai le ripetute</h2>
-        <p class="heavy-legs-lead muted" th:text="#{session.heavyLegs.lead}">
-            Questi esercizi caricano le gambe.
-        </p>
-        <ul th:replace="~{fragments/workout-tracker :: legsRows(${heavyLegs.rows()})}"></ul>
-        </th:block>
-        <!--/* Quello che l'atleta ha cambiato o tolto per conto suo (12/10, Luca: «questo l'ho cambiato io ma messo così
-             sembra combaciato da Myono per alleggerire le gambe»): sotto, con un titolo suo, e senza le gambe. */-->
-        <th:block th:unless="${#lists.isEmpty(heavyLegs.own())}">
-        <h2 class="heavy-legs-title"
-            th:classappend="${#lists.isEmpty(heavyLegs.rows())} ? '' : 'heavy-legs-own'"
-            th:text="#{session.heavyLegs.own.title}">Cambiati o tolti da te</h2>
-        <p class="heavy-legs-lead muted" th:text="#{session.heavyLegs.own.lead}">Solo per oggi.</p>
-        <ul th:replace="~{fragments/workout-tracker :: legsRows(${heavyLegs.own()})}"></ul>
-        </th:block>
+    <!--/* DAL 20/11 (Davide, «sopra al primo esercizio e sotto il nome della scheda voglio un elenco degli esercizi che il coach
+         consiglia di modificare, uguale all'elenco presente in chat quando mostra l'anteprima delle modifiche, e un tasto "ho
+         capito" che lo chiude»): l'elenco prende il posto della carta «Gambe pesanti» e ne tiene le informazioni - «Questi
+         esercizi caricano le gambe, ginocchio destro…» - con le righe della carta di una proposta in chat (proposal-rows). I
+         comandi non sono qui: ogni esercizio ha le sue proposte nella sua carta, come sempre. «Ho capito» lo chiude per questa
+         seduta (CHANGES_SEEN) e il tracker torna senza. */-->
+    <section class="card changes-brief" id="changes-brief" th:if="${changes != null and !workout.isFinished()}">
+        <p class="card-eyebrow" th:text="#{session.changes.eyebrow}">Coach advice</p>
+        <h2 class="heavy-legs-title" th:text="#{session.changes.title}">What I suggest changing</h2>
+        <p class="heavy-legs-lead muted" th:text="#{session.changes.lead(${changes.zonesText()})}">These exercises load your legs.</p>
+        <ul class="proposal-rows">
+            <li class="proposal-row" th:each="row : ${changes.rows()}">
+                <span class="proposal-sign"><span th:replace="~{fragments/icons :: icon('gym')}"></span></span>
+                <span class="proposal-what">
+                    <span class="proposal-session" th:text="${row.name()}" th:title="${row.name()}">Split squat bulgaro</span>
+                    <span class="proposal-when" th:text="${row.zone()}">le gambe</span>
+                </span>
+                <span class="proposal-value">
+                    <span class="proposal-change" th:if="${row.after() != null}"><s class="proposal-before" th:if="${row.before() != null}"
+                            th:text="${row.before()}">Split squat</s> <span class="proposal-after" th:text="${row.after()}">Goblet squat</span></span>
+                    <span class="proposal-word" th:if="${row.wordKey() != null}" th:text="#{${row.wordKey()}}">evita</span>
+                </span>
+            </li>
+        </ul>
+        <form class="changes-seen" method="post" th:action="@{'/sessions/' + ${workout.id()} + '/changes/seen'}"
+              th:hx-post="@{'/sessions/' + ${workout.id()} + '/changes/seen'}" hx-target="#workout-tracker" hx-swap="outerHTML">
+            <button class="btn btn-primary" type="submit" th:text="#{session.changes.seen}">Got it</button>
+        </form>
     </section>
-    </th:block>
 
     <!--/* One card per exercise: its sets, then the note. The card itself is a
          fragment, because every action on it swaps that card alone rather than the whole tracker -
@@ -782,23 +790,19 @@
 </form>
 
 <!--/*
-  Le righe del riquadro, una per esercizio: il nome, sotto com'e' adesso (carica le gambe / tolto / al posto di...), e i
-  comandi. Le stesse per le gambe pesanti e per quello che l'atleta ha cambiato da se': le azioni sono le stesse, e un
-  esercizio sostituito o tolto ha sempre e solo «Torna a» o «Rimetti», e «Togli per oggi». Ha parametri, quindi fuori dal
-  frammento "tracker".
+  La proposta delle gambe pesanti dentro la carta del suo esercizio (20/11): com'e' adesso (carica le gambe / tolto / al posto
+  di...) e i comandi di sempre - togli per oggi, rimetti, alleggerisci, torna all'esercizio della scheda, «non e' gambe pesanti».
+  Stavano nella carta in cima, che da oggi e' l'elenco «Cosa ti consiglio di cambiare»; i moduli sono gli stessi e rispondono con
+  il tracker intero. Ha parametri, quindi fuori dal frammento "tracker".
 */-->
-<ul th:fragment="legsRows(rows)" class="heavy-legs-list">
-    <li class="heavy-legs-row" th:each="row : ${rows}">
-        <span class="heavy-legs-what">
-            <span class="heavy-legs-name" th:text="${row.name()}" th:title="${row.name()}">Squat</span>
-            <span class="heavy-legs-state" th:if="${row.leftOut()}"
-                  th:text="#{session.heavyLegs.state.leftOut}">Tolto per oggi</span>
-            <span class="heavy-legs-state" th:if="${!row.leftOut() and row.replaced()}"
-                  th:text="#{session.heavyLegs.state.replaced(${row.replacedFrom()})}">Al posto di Squat</span>
-            <span class="heavy-legs-state" th:if="${!row.leftOut() and !row.replaced()}"
-                  th:text="#{session.heavyLegs.state.heavy}">Carica le gambe</span>
-        </span>
-        <span class="heavy-legs-actions">
+<div th:fragment="legsHere(row)" class="coach-raise-ask pain-advice heavy-legs-here">
+    <p class="coach-raise-ask-text">
+        <th:block th:if="${row.leftOut()}" th:text="#{session.heavyLegs.state.leftOut}">Tolto per oggi</th:block>
+        <th:block th:if="${!row.leftOut() and row.replaced()}"
+                  th:text="#{session.heavyLegs.state.replaced(${row.replacedFrom()})}">Al posto di Squat</th:block>
+        <th:block th:if="${!row.leftOut() and !row.replaced()}" th:text="#{session.heavyLegs.state.heavy}">Carica le gambe</th:block>
+    </p>
+        <div class="heavy-legs-actions">
             <th:block th:if="${row.leftOut()}"
                       th:with="label=#{session.heavyLegs.putBack}">
                 <th:block th:replace="~{fragments/workout-tracker :: legsAction(${row}, 'PUT_BACK', ${label}, 'btn btn-secondary btn-sm')}"></th:block>
@@ -819,9 +823,8 @@
                       th:with="label=#{session.heavyLegs.notHeavy}">
                 <th:block th:replace="~{fragments/workout-tracker :: legsAction(${row}, 'NOT_HEAVY', ${label}, 'btn btn-quiet btn-sm')}"></th:block>
             </th:block>
-        </span>
-    </li>
-</ul>
+    </div>
+</div>
 
 <th:block th:fragment="exerciseCard">
 <!--/* APERTA A MENO CHE NON SI DICA DI NO. cardOpen arriva dalla lista, dove vale solo per il
@@ -1138,6 +1141,11 @@
                         hx-target="#trend-slot" hx-swap="innerHTML" th:text="#{pain.gym.swap}">Sostituisci con un altro esercizio</button>
             </div>
         </div>
+        </th:block>
+
+        <!--/* Le gambe pesanti di questo esercizio (20/11): le proposte stanno qui, come quelle del dolore. */-->
+        <th:block th:if="${heavyLegs != null and heavyLegs.rowOf(exercise.id()) != null}">
+            <div th:replace="~{fragments/workout-tracker :: legsHere(${heavyLegs.rowOf(exercise.id())})}"></div>
         </th:block>
 
         <div class="coach-raise-ask"

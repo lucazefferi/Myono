@@ -146,11 +146,8 @@ class TheHomeBannersAreLitTest {
                         new HeavyLegs.Exercise(UUID.randomUUID(), "Squat", "Goblet squat"),
                         new HeavyLegs.Exercise(UUID.randomUUID(), "Stacco", "Glute bridge")))));
 
-        List<SetupBanner> banners = bannersOnTheHome();
-        assertThat(banners).extracting(SetupBanner::messageKey)
-                .containsExactly("dashboard.heavyLegs.tomorrow.quality");
-        assertThat(banners.get(0).href()).isEqualTo("/plans/" + plan);
-        assertThat(banners.get(0).args()).containsExactly("Gambe A", "Squat, Stacco");
+        // Dal 20/11 non è più un avviso di questa fila: è una carta sua con «Va bene» (TheHeavyLegsNoticeIsOnTheHomeTest).
+        assertThat(bannersOnTheHome()).as("non nella fila degli avvisi").isEmpty();
     }
 
     private static app.myono.dto.PlannedSessionView gymOn(UUID plan, app.myono.model.PlannedStatus status) {
