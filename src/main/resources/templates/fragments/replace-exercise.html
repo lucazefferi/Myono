@@ -138,6 +138,10 @@
             </button>
         </header>
 
+        <!--/* Il corpo che scorre (20/11): fra l'intestazione e il bottone, che restano fermi. Senza, il modulo - una colonna
+          flex alta al massimo quanto il foglio - schiacciava i suoi pezzi per starci: la carta «Non è nell'elenco?» perdeva
+          altezza e il campo usciva sulla carta sotto, e la nota dei numeri e il bottone finivano sotto il bordo. */-->
+        <div class="replace-scroll">
         <p class="muted replace-copy" th:unless="${#lists.isEmpty(todaySwap.swap().options())}"
            th:text="#{session.swap.copy}">Solo per oggi.</p>
         <p class="muted replace-copy" th:if="${#lists.isEmpty(todaySwap.swap().options())}"
@@ -170,6 +174,7 @@
         <th:block th:unless="${#lists.isEmpty(todaySwap.swap().options())}">
             <div th:replace="~{fragments/replace-exercise :: figures(${todaySwap.swap()})}"></div>
         </th:block>
+        </div>
 
         <div class="checkin-save-row" th:unless="${#lists.isEmpty(todaySwap.swap().options())}">
             <button class="btn btn-primary checkin-submit" type="submit"

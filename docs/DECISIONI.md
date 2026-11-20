@@ -40873,6 +40873,17 @@ Provato: `ASwapForTodayIsOfferedUnderEveryExerciseTest`, rossa con il foglio di 
 percorso di prima (la carta scelta con il nome vuoto andava al nome); le altre prove del foglio e dei campi verdi. Non guardato
 nel browser con le alternative: il database di prova non ha esercizi collegati al catalogo.
 
+**Aggiunta (20/11, Luca, con due catture del foglio di una shoulder press, senza parole): il corpo del foglio scorre.** La carta
+«Non è nell'elenco? Scrivilo» era più larga delle altre, con il titolo sopra la carta e il campo del nome sopra la carta
+«Military press»; in fondo la nota dei numeri di oggi e il bottone «Sostituisci per oggi» erano tagliati. **Perché**: il modulo
+(`.checkin-form`) è una colonna flex alta al più quanto il foglio, e con la carta del nome in più i suoi pezzi non ci stavano: la
+colonna li stringeva, la carta perdeva altezza e il suo contenuto, centrato, usciva sopra e sotto; quello che non si stringeva
+andava sotto il bordo. E la carta, fuori da `.replace-options`, non aveva i sedici punti di lato. **Ora** fra l'intestazione e il
+bottone c'è un corpo che scorre (`.replace-scroll`, `replace-exercise.html`): lì dentro niente si stringe, e il bottone resta fermo
+in fondo con la zona sicura di iOS. La carta prende i sedici di lato e gli otto sotto delle altre. Chiude il «Non fatto» qui sopra:
+il foglio ora scorre, con qualunque numero di carte. Visto in Bento e Galassia a 390 punti con il foglio di stile vero, in cima e
+scorso in fondo.
+
 ## 2026-11-02 (24) — Il piano di allenamento attaccato alle carte in programma
 
 Luca, 02/11, segnando lo spazio fra la carta «In programma · Venerdì» e «Piano di allenamento»: *«accorcia quella distanza e tutte

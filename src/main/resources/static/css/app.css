@@ -12946,7 +12946,14 @@ h3.session-exercise-name {
 /* Il foglio «Sostituisci»: la frase e le carte con i sedici punti di lato del corpo, come il trend; come si esegue
    in due righe, perche' quattro carte alte cinque righe non stanno in un foglio - intera e' sulla scheda. */
 .replace-dialog .replace-copy,
-.replace-dialog .replace-options { margin-left: 16px; margin-right: 16px; }
+.replace-dialog .replace-options,
+.replace-dialog .replace-other { margin-left: 16px; margin-right: 16px; }
+/* Il corpo che scorre fra l'intestazione e «Sostituisci per oggi» (20/11, Luca con due catture: la carta «Non è nell'elenco?»
+   piu' larga delle altre, il titolo sopra la carta e il campo sulla carta sotto; la nota e il bottone tagliati in fondo). Il
+   modulo e' una colonna flex alta al massimo quanto il foglio, e i pezzi si stringevano per starci; qui dentro non si
+   stringono, e quello che non sta si scorre. La carta prende i sedici di lato delle altre e otto sotto, come fra loro. */
+.replace-dialog .replace-scroll { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; }
+.replace-dialog .replace-other { margin-bottom: 8px; }
 .replace-dialog .replace-copy { margin-top: 4px; margin-bottom: 16px; font-size: 14px; line-height: 1.5; }
 .replace-dialog .replace-options { margin-bottom: 16px; }
 .replace-dialog .plan-create-choice-copy {
