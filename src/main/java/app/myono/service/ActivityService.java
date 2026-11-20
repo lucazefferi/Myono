@@ -738,6 +738,10 @@ public class ActivityService {
         activity.setElevationGainMeters(scale(first(remaining, NewActivity::elevationGainMeters), 1));
         activity.setCalories(first(remaining, NewActivity::calories));
         activity.setTrainingLoad(scale(first(remaining, NewActivity::trainingLoad), 1));
+        // La più lunga conta, come nella fusione (DuplicateWorkoutMerge.theLongestCounts): il riscaldamento e la corsa uniti
+        // dall'ora restano la corsa anche quando la fonte tolta era un'altra.
+        DuplicateWorkoutMerge.theLongestCounts(remaining.stream().map(StoredSource::activity).toList())
+                .ifPresent(longest -> DuplicateWorkoutMerge.rereadFrom(activity, longest));
         // Una scheda eseguita che resta decide lo sport, il nome e i numeri che decide quando si unisce: la stessa regola,
         // o togliere una fonte da un Hyrox gli ridava lo sport del telefono.
         remaining.stream().filter(row -> DuplicateWorkoutMerge.fromTheApp(row.activity().source())).findFirst()

@@ -34,9 +34,11 @@ public class PhoneImports {
     private final HealthWorkoutService workouts;
     private final HealthStepsService steps;
     private final HealthSleepService sleep;
+    private final app.myono.repository.TrashRepository trash;
 
     public PhoneImports(HealthConsentRepository consents, HealthWorkoutService workouts,
-            HealthStepsService steps, HealthSleepService sleep) {
+            HealthStepsService steps, HealthSleepService sleep, app.myono.repository.TrashRepository trash) {
+        this.trash = trash;
         this.consents = consents;
         this.workouts = workouts;
         this.steps = steps;
@@ -49,11 +51,15 @@ public class PhoneImports {
      * <p>A workout seen by the phone only goes with its telemetry and laps; one seen by a
      * {@code .FIT} too is rebuilt from the sources that remain ({@code ActivityService.deleteAllFromSource}).
      * The phone's own permissions and its originals are not touched: they are the phone's.
+     *
+     * <p>E le copie del Cestino che hanno righe del telefono (revisione del 20/11): ripristinate dopo il ritiro rimettevano
+     * nel database un allenamento di Salute senza un consenso a tenerlo ({@code TrashRepository.forgetThePhone}).
      */
     @Transactional
     public void eraseAll(UUID userId) {
         consents.revokeAll(userId);
         workouts.deleteAll(userId);
+        trash.forgetThePhone(userId);
         steps.delete(userId);
         sleep.delete(userId);
     }

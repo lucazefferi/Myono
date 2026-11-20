@@ -626,6 +626,38 @@ class DuplicateWorkoutMergeTest {
         assertThat(fromTheApp.getCalories()).as("misurato batte stimato").isEqualTo(720);
     }
 
+    /**
+     * La revisione del 20/11: la seduta dell'app già unita all'orologio, e lo stesso orologio che manda una seconda
+     * registrazione di tre ore (dimenticato acceso). Entra come «la stessa fonte di nuovo», e senza la guardia di
+     * theLongerCounts scriveva le sue tre ore e le sue calorie sopra la seduta.
+     */
+    @Test
+    @DisplayName("l'orologio dimenticato acceso tre ore non scrive sopra la seduta dell'app già sua")
+    void aForgottenWatchDoesNotRewriteTheAppsSession() {
+        Activity fromTheApp = inApp(EIGHT_AM);
+        fromTheApp.setDurationSeconds(60 * 60);
+        fromTheApp.setCalories(450);
+        onFile(fromTheApp);
+        when(sources.existsProvider(ATHLETE, fromTheApp.getId(), "GARMIN")).thenReturn(true);
+
+        assertThat(merge.mergeInto(ATHLETE,
+                device("GARMIN", SportType.STRENGTH, EIGHT_AM.plusSeconds(40 * 60), 180 * 60, null)))
+                .isEqualTo(fromTheApp.getId());
+        assertThat(fromTheApp.getDurationSeconds()).isEqualTo(60 * 60);
+        assertThat(fromTheApp.getCalories()).isEqualTo(450);
+    }
+
+    @Test
+    @DisplayName("ricostruendo, la registrazione più lunga del doppio conta, se sono tutte misurate")
+    void theLongestCountsWhenRebuilding() {
+        NewActivity warmUp = device("HEALTHKIT", SportType.RUNNING, EIGHT_AM, 12 * 60, 2_000.0);
+        NewActivity run = device("GARMIN", SportType.RUNNING, EIGHT_AM.plusSeconds(15 * 60), 50 * 60, 10_000.0);
+        assertThat(DuplicateWorkoutMerge.theLongestCounts(List.of(warmUp, run))).contains(run);
+        assertThat(DuplicateWorkoutMerge.theLongestCounts(List.of(warmUp,
+                device("GARMIN", SportType.RUNNING, EIGHT_AM, 20 * 60, 4_000.0)))).as("lunghe simili").isEmpty();
+        assertThat(DuplicateWorkoutMerge.theLongestCounts(List.of(warmUp))).isEmpty();
+    }
+
     /** Due sedute dell'app restano due anche entro l'ora: la seconda l'ha aperta l'atleta, e porta le sue serie. */
     @Test
     @DisplayName("due sedute fatte nell'app a venti minuti restano due")

@@ -67,7 +67,14 @@ public class TrashService {
         /** C'è già di nuovo: lo stesso allenamento rimandato dal telefono dopo l'eliminazione. */
         ALREADY_BACK,
         /** Il piano alimentare: ce n'è un altro, e due non stanno insieme. */
-        ANOTHER_PLAN
+        ANOTHER_PLAN,
+        /**
+         * C'è già un allenamento della stessa disciplina a meno di un'ora (revisione del 20/11): ripristinato, sarebbero due
+         * righe che la regola dell'ora ({@code DuplicateWorkoutMerge.SAME_DISCIPLINE_WINDOW}) vuole una sola.
+         */
+        SAME_HOUR,
+        /** Un altro vincolo l'ha fermato: niente è cambiato, e il nome del vincolo è nel registro. */
+        FAILED
     }
 
     /** Una riga della pagina. */
@@ -215,11 +222,6 @@ public class TrashService {
                 .toList();
     }
 
-    @Transactional(readOnly = true)
-    public int count(UUID userId) {
-        return trash.count(userId, since(Instant.now()));
-    }
-
     /** I giorni che restano a una cosa eliminata in {@code deletedAt}: trenta il giorno stesso, mai meno di uno. */
     static long daysLeft(Instant deletedAt, Instant now) {
         long gone = Duration.between(deletedAt, now).toDays();
@@ -229,10 +231,14 @@ public class TrashService {
     // ---------- ripristinare e svuotare ----------
 
     /**
-     * Rimette una cosa eliminata com'era. Tutto o niente: una violazione di un vincolo - lo stesso allenamento rimandato
-     * dal telefono dopo l'eliminazione - annulla il ripristino intero e la riga resta nel Cestino.
+     * Rimette una cosa eliminata com'era. Tutto o niente: una violazione di un vincolo annulla il ripristino intero e la
+     * riga resta nel Cestino. Una chiave doppia su un allenamento è lo stesso allenamento rimandato dal telefono dopo
+     * l'eliminazione ({@link Restored#ALREADY_BACK}); ogni altra violazione è un «non ripristinato» ({@link Restored#FAILED}),
+     * non una frase sul telefono che non c'entra. E un allenamento con accanto un altro della stessa disciplina a meno di
+     * un'ora non torna ({@link Restored#SAME_HOUR}).
      */
     public Restored restore(UUID userId, UUID itemId) {
+        java.util.concurrent.atomic.AtomicReference<Kind> what = new java.util.concurrent.atomic.AtomicReference<>();
         try {
             Restored done = transactions.execute(status -> {
                 var taken = trash.takeForRestore(userId, itemId, since(Instant.now()));
@@ -240,11 +246,17 @@ public class TrashService {
                     return Restored.GONE;
                 }
                 Kind kind = Kind.valueOf(taken.get().getKey());
+                what.set(kind);
                 String payload = taken.get().getValue();
                 if (kind == Kind.DIET_PLAN && trash.dietPlansOf(userId) > 0) {
                     return Restored.ANOTHER_PLAN;
                 }
                 trash.restore(userId, payload);
+                if (kind == Kind.WORKOUT && trash.sameDisciplineWithinTheHour(userId, trash.idsIn(payload, "activities"),
+                        DuplicateWorkoutMerge.SAME_DISCIPLINE_WINDOW)) {
+                    status.setRollbackOnly();
+                    return Restored.SAME_HOUR;
+                }
                 trash.delete(userId, itemId);
                 if (kind == Kind.WORKOUT) {
                     // Come un allenamento arrivato: la seduta in programma si richiude, la cache e i riquadri si rifanno.
@@ -258,11 +270,28 @@ public class TrashService {
                 log.info("Restored bin item {} for user {}", itemId, userId);
             }
             return done == null ? Restored.GONE : done;
-        } catch (DataIntegrityViolationException alreadyThere) {
-            // Due valori e non tre: con l'array dei parametri l'analisi dei log li considera tutti sporchi (spotbugs-exclude).
-            log.info("Bin item {} for user {} not restored: it is already back", itemId, userId);
-            return Restored.ALREADY_BACK;
+        } catch (org.springframework.dao.DuplicateKeyException alreadyThere) {
+            if (what.get() == Kind.WORKOUT) {
+                // Due valori e non tre: con l'array dei parametri l'analisi dei log li considera tutti sporchi (spotbugs-exclude).
+                log.info("Bin item {} for user {} not restored: it is already back", itemId, userId);
+                return Restored.ALREADY_BACK;
+            }
+            log.warn("Bin item {} not restored: {}", itemId, constraintOf(alreadyThere));
+            return Restored.FAILED;
+        } catch (DataIntegrityViolationException refused) {
+            log.warn("Bin item {} not restored: {}", itemId, constraintOf(refused));
+            return Restored.FAILED;
         }
+    }
+
+    /**
+     * Che vincolo ha fermato un ripristino, come SQLSTATE (23502 un NOT NULL, 23503 una chiave esterna, 23505 un doppio, 23514
+     * un CHECK), e mai il messaggio: quello porta i valori della riga.
+     */
+    private static String constraintOf(DataIntegrityViolationException refused) {
+        Throwable cause = refused.getMostSpecificCause();
+        return cause instanceof java.sql.SQLException sql && sql.getSQLState() != null
+                ? "SQLSTATE " + sql.getSQLState() : cause.getClass().getSimpleName();
     }
 
     /** «Svuota il cestino». */

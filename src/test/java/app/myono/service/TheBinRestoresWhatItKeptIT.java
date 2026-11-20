@@ -37,8 +37,7 @@ import app.myono.repository.TrashRepository;
 class TheBinRestoresWhatItKeptIT extends DatabaseIntegrationTestBase {
 
     /** Le figlie che il Cestino non tiene, di proposito, con il perché. */
-    private static final Map<String, String> NOT_KEPT = Map.of(
-            "telemetry_samples", "il secondo per secondo di un orologio: il dato più pesante, si ricarica dal file .FIT");
+    private static final Map<String, String> NOT_KEPT = Map.of();
 
     @Autowired
     private JdbcTemplate jdbc;
@@ -46,6 +45,8 @@ class TheBinRestoresWhatItKeptIT extends DatabaseIntegrationTestBase {
     private TrashService trash;
     @Autowired
     private ActivityService activities;
+    @Autowired
+    private PhoneImports phone;
 
     @Test
     @DisplayName("ogni tabella che il database cancella con una radice del Cestino è nel suo albero")
@@ -202,6 +203,74 @@ class TheBinRestoresWhatItKeptIT extends DatabaseIntegrationTestBase {
         assertThat(count("SELECT count(*) FROM trash_items WHERE id = ?", item)).isZero();
 
         jdbc.update("DELETE FROM users WHERE id = ?", athlete);
+    }
+
+    @Test
+    @DisplayName("una copia più vecchia di una colonna nuova torna, con il default; e il secondo per secondo torna con lei")
+    void anOldCopyComesBackWithItsSeries() {
+        UUID athlete = ItUsers.insert(jdbc, "cestino-vecchia");
+        UUID run = run(athlete, Instant.now().minus(Duration.ofHours(5)), "FIT_UPLOAD", "fit-1");
+        for (int second = 0; second < 3; second++) {
+            jdbc.update("INSERT INTO telemetry_samples (time, activity_id, user_id, hr) VALUES (?, ?, ?, 140)",
+                    java.sql.Timestamp.from(Instant.now().minus(Duration.ofHours(5)).plusSeconds(second)), run, athlete);
+        }
+        UUID item = trash.throwAwayActivity(athlete, run).orElseThrow();
+        assertThat(count("SELECT count(*) FROM telemetry_samples WHERE activity_id = ?", run)).isZero();
+        // La copia come la scriveva lo schema di prima: created_at (NOT NULL DEFAULT now()) non c'era ancora. Con il NULL
+        // scritto il ripristino urtava il NOT NULL, e ogni copia più vecchia della migrazione restava nel Cestino.
+        jdbc.update("UPDATE trash_items SET payload = jsonb_set(payload, '{tables,0,rows,0}',"
+                + " (payload #> '{tables,0,rows,0}') - 'created_at') WHERE id = ?", item);
+
+        assertThat(trash.restore(athlete, item)).isEqualTo(TrashService.Restored.DONE);
+        assertThat(count("SELECT count(*) FROM activities WHERE id = ? AND created_at IS NOT NULL", run)).isOne();
+        assertThat(count("SELECT count(*) FROM telemetry_samples WHERE activity_id = ?", run))
+                .as("il .FIT non c'è più dopo l'import: i grafici tornano dalla copia o non tornano").isEqualTo(3);
+
+        jdbc.update("DELETE FROM users WHERE id = ?", athlete);
+    }
+
+    @Test
+    @DisplayName("il consenso del telefono ritirato porta via anche le sue copie nel Cestino, e lascia le altre")
+    void aWithdrawnConsentEmptiesThePhonesCopies() {
+        UUID athlete = ItUsers.insert(jdbc, "cestino-consenso");
+        UUID fromThePhone = run(athlete, Instant.now().minus(Duration.ofHours(8)), "HEALTHKIT", "hk-1");
+        trash.throwAwayActivity(athlete, fromThePhone).orElseThrow();
+        UUID meal = UUID.randomUUID();
+        jdbc.update("INSERT INTO nutrition_entries (id, user_id, logged_on, description, kcal, source, created_at)"
+                + " VALUES (?, ?, CURRENT_DATE, 'Riso', 400, 'MANUAL', now())", meal, athlete);
+        trash.throwAwayMeal(athlete, meal).orElseThrow();
+
+        phone.eraseAll(athlete);
+
+        assertThat(trash.list(athlete)).extracting(TrashService.Entry::kind).containsExactly(TrashService.Kind.MEAL);
+
+        jdbc.update("DELETE FROM users WHERE id = ?", athlete);
+    }
+
+    @Test
+    @DisplayName("un allenamento con accanto la stessa disciplina a meno di un'ora non torna, e resta nel Cestino")
+    void theSameDisciplineWithinTheHourStaysOut() {
+        UUID athlete = ItUsers.insert(jdbc, "cestino-ora");
+        Instant start = Instant.now().minus(Duration.ofHours(6)).truncatedTo(java.time.temporal.ChronoUnit.SECONDS);
+        UUID first = run(athlete, start, "FIT_UPLOAD", "fit-a");
+        UUID item = trash.throwAwayActivity(athlete, first).orElseThrow();
+        // L'orologio la rimanda dopo l'eliminazione, come una riga nuova: scritta a mano qui, perché la fusione la unirebbe.
+        jdbc.update("INSERT INTO activities (id, user_id, source, external_id, start_time, sport_type, duration_s)"
+                + " VALUES (?, ?, 'GARMIN', 'g-1', ?, 'running', 3000)", UUID.randomUUID(), athlete,
+                java.sql.Timestamp.from(start.plus(Duration.ofMinutes(30))));
+
+        assertThat(trash.restore(athlete, item)).isEqualTo(TrashService.Restored.SAME_HOUR);
+        assertThat(count("SELECT count(*) FROM activities WHERE id = ?", first)).isZero();
+        assertThat(trash.list(athlete)).hasSize(1);
+
+        jdbc.update("DELETE FROM users WHERE id = ?", athlete);
+    }
+
+    /** Una corsa di cinquanta minuti da una fonte esterna, salvata come la salva l'import. */
+    private UUID run(UUID athlete, Instant start, String source, String externalId) {
+        return activities.createWithResult(athlete, new NewActivity(start.truncatedTo(java.time.temporal.ChronoUnit.SECONDS),
+                SportType.RUNNING.id(), 3000, null, 10000.0, null, null, null, null, null, null, null, 700, null,
+                externalId, source), "Corsa").activityId();
     }
 
     private UUID gymSession(UUID athlete, Instant startedAt) {

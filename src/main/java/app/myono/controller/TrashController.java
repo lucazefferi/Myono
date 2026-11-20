@@ -54,6 +54,8 @@ public class TrashController {
             case GONE -> "trash.gone";
             case ALREADY_BACK -> "trash.alreadyBack";
             case ANOTHER_PLAN -> "trash.anotherPlan";
+            case SAME_HOUR -> "trash.sameHour";
+            case FAILED -> "trash.failed";
         });
         return "redirect:/cestino";
     }

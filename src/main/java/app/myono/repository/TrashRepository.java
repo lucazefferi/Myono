@@ -54,10 +54,15 @@ public class TrashRepository {
         }
     }
 
-    /** Un allenamento: la riga dello storico con le sue fonti e i suoi giri. */
+    /**
+     * Un allenamento: la riga dello storico con le sue fonti, i suoi giri e il secondo per secondo. Anche il secondo per
+     * secondo, dalla revisione del 20/11: il file {@code .FIT} da cui viene si cancella dopo l'import, e lo stesso file
+     * ricaricato è un doppio rifiutato - lasciato fuori, i grafici di un allenamento ripristinato erano persi per sempre.
+     */
     public static final Tree ACTIVITY = new Tree("activities", null, List.of(
             new Tree("activity_sources", "activity_id", null),
-            new Tree("activity_laps", "activity_id", null)));
+            new Tree("activity_laps", "activity_id", null),
+            new Tree("telemetry_samples", "activity_id", null)));
 
     /** La seduta fatta nell'app: gli esercizi con le serie, i blocchi con le ripetute. */
     public static final Tree SESSION = new Tree("workout_sessions", null, List.of(
@@ -117,7 +122,7 @@ public class TrashRepository {
 
     /** Quello che il catalogo dice di una tabella. */
     private record TableShape(List<String> columns, String primaryKey, List<String> keyColumns,
-            List<OutsideKey> outsideKeys, boolean hasId, boolean hasUserId) {
+            List<OutsideKey> outsideKeys, boolean hasId) {
     }
 
     /** Una chiave esterna verso un'altra tabella: le colonne di qui, la tabella e le colonne di là, e se può restare vuota. */
@@ -185,8 +190,10 @@ public class TrashRepository {
         for (int index = 0; index < tables.size(); index++) {
             String table = tables.get(index);
             requireKnown(table);
-            jdbc.update(insertOf(table, Set.copyOf(tables)),
-                    payload, index);
+            Set<String> written = Set.copyOf(jdbc.queryForList(KEYS_IN_THE_COPY, String.class, payload, index));
+            if (!written.isEmpty()) {
+                jdbc.update(insertOf(table, Set.copyOf(tables), written), payload, index);
+            }
         }
         jdbc.query("SELECT e->>'table' AS t, e->>'column' AS c, e->>'value' AS v, e->'ids' AS ids"
                 + " FROM jsonb_array_elements(?::jsonb->'links') e",
@@ -212,18 +219,29 @@ public class TrashRepository {
         }
     }
 
+    /** Le colonne che la copia di una tabella ha scritto: le chiavi delle sue righe. */
+    private static final String KEYS_IN_THE_COPY = "SELECT DISTINCT k FROM jsonb_array_elements(?::jsonb->'tables'->(?::int)->'rows') r,"
+            + " jsonb_object_keys(r) k";
+
     /**
-     * L'{@code INSERT} di una tabella dalla copia: le colonne di oggi, quelle che puntano fuori dall'albero svuotate se la
-     * riga di là non c'è più (o la riga lasciata fuori, se non può stare senza), e sulla chiave primaria la riga che c'è
-     * ancora torna com'era.
+     * L'{@code INSERT} di una tabella dalla copia: le colonne di oggi che la copia ha scritto, quelle che puntano fuori
+     * dall'albero svuotate se la riga di là non c'è più (o la riga lasciata fuori, se non può stare senza), e sulla chiave
+     * primaria la riga che c'è ancora torna com'era.
+     *
+     * <p><b>Solo le colonne che la copia ha</b> (revisione del 20/11): una colonna aggiunta da una migrazione dopo
+     * l'eliminazione, letta da {@code jsonb_populate_recordset}, sarebbe un NULL scritto, e un NULL scritto non prende il
+     * default - con un {@code NOT NULL DEFAULT} ogni copia più vecchia della migrazione non si ripristinava più. Lasciata
+     * fuori dall'{@code INSERT}, la mette PostgreSQL con il suo default. E una tabella senza chiave primaria (il secondo per
+     * secondo) entra solo se il padre non ha già le sue righe.
      */
-    private String insertOf(String table, Set<String> inTheCopy) {
+    private String insertOf(String table, Set<String> inTheCopy, Set<String> written) {
         TableShape shape = shape(table);
+        List<String> columns = shape.columns().stream().filter(written::contains).toList();
         List<String> filters = new ArrayList<>();
         Map<String, String> values = new LinkedHashMap<>();
-        shape.columns().forEach(column -> values.put(column, "r." + column));
+        columns.forEach(column -> values.put(column, "r." + column));
         for (OutsideKey key : shape.outsideKeys()) {
-            if (inTheCopy.contains(key.target()) || "users".equals(key.target())) {
+            if (inTheCopy.contains(key.target()) || "users".equals(key.target()) || !columns.containsAll(key.columns())) {
                 continue;
             }
             List<String> match = new ArrayList<>();
@@ -241,14 +259,26 @@ public class TrashRepository {
                 filters.add(exists);
             }
         }
-        String updates = shape.columns().stream().filter(column -> !shape.keyColumns().contains(column))
+        String parent = parentColumnOf(table);
+        if (shape.primaryKey() == null && parent != null) {
+            filters.add("NOT EXISTS (SELECT 1 FROM " + table + " x WHERE x." + parent + " = r." + parent + ")");
+        }
+        String updates = columns.stream().filter(column -> !shape.keyColumns().contains(column))
                 .map(column -> column + " = EXCLUDED." + column).collect(Collectors.joining(", "));
-        return "INSERT INTO " + table + " (" + String.join(", ", shape.columns()) + ") OVERRIDING SYSTEM VALUE SELECT "
+        return "INSERT INTO " + table + " (" + String.join(", ", columns) + ") OVERRIDING SYSTEM VALUE SELECT "
                 + String.join(", ", values.values())
                 + " FROM jsonb_populate_recordset(NULL::" + table + ", (?::jsonb->'tables'->(?::int)->'rows')) r"
                 + (filters.isEmpty() ? "" : " WHERE " + String.join(" AND ", filters))
-                + " ON CONFLICT ON CONSTRAINT " + shape.primaryKey()
-                + (updates.isEmpty() ? " DO NOTHING" : " DO UPDATE SET " + updates);
+                + (shape.primaryKey() == null ? ""
+                        : " ON CONFLICT ON CONSTRAINT " + shape.primaryKey()
+                                + (updates.isEmpty() ? " DO NOTHING" : " DO UPDATE SET " + updates));
+    }
+
+    /** La colonna che lega una tabella al suo padre in uno degli alberi, o {@code null} per una radice. */
+    private static String parentColumnOf(String table) {
+        return java.util.stream.Stream.of(ACTIVITY, SESSION, MEAL, CARD, DIET_PLAN).flatMap(tree -> tree.inOrder().stream())
+                .filter(node -> node.table().equals(table)).map(Tree::parentColumn).filter(java.util.Objects::nonNull)
+                .findFirst().orElse(null);
     }
 
     // ---------- le righe del Cestino ----------
@@ -271,11 +301,6 @@ public class TrashRepository {
                 rs.getTimestamp("deleted_at").toInstant()), userId, Timestamp.from(since), most);
     }
 
-    public int count(UUID userId, Instant since) {
-        Integer count = jdbc.queryForObject("SELECT count(*) FROM trash_items WHERE user_id = ? AND deleted_at >= ?",
-                Integer.class, userId, Timestamp.from(since));
-        return count == null ? 0 : count;
-    }
 
     /** Il tipo e la copia di una riga dell'atleta, presa sotto lucchetto: due «Ripristina» non la rimettono due volte. */
     public Optional<Map.Entry<String, String>> takeForRestore(UUID userId, UUID id, Instant since) {
@@ -288,6 +313,46 @@ public class TrashRepository {
 
     public boolean delete(UUID userId, UUID id) {
         return jdbc.update("DELETE FROM trash_items WHERE id = ? AND user_id = ?", id, userId) > 0;
+    }
+
+    /**
+     * Le copie che hanno righe del telefono - un allenamento di Salute o di Health Connect, o una sua osservazione -
+     * se ne vanno con il consenso ritirato (revisione del 20/11): ripristinate dopo il ritiro, rimettevano nel database dati
+     * del telefono senza un consenso a tenerli. La copia intera, anche dove c'è un orologio accanto: il Cestino è una
+     * comodità, il ritiro un diritto.
+     */
+    private static final String FORGET_THE_PHONE = """
+            DELETE FROM trash_items t WHERE t.user_id = ? AND EXISTS (
+                SELECT 1 FROM jsonb_array_elements(t.payload->'tables') tab, jsonb_array_elements(tab->'rows') r
+                WHERE (tab->>'table' = 'activities' AND r->>'source' IN ('HEALTHKIT', 'HEALTH_CONNECT'))
+                   OR (tab->>'table' = 'activity_sources' AND r->>'provider' IN ('HEALTHKIT', 'HEALTH_CONNECT')))
+            """;
+
+    /** Gli allenamenti a meno della finestra da quelli dati, che non sono loro: la disciplina di ognuno e di chi gli sta accanto. */
+    private static final String NEIGHBOURS = """
+            SELECT r.sport_type AS mine, a.sport_type AS theirs
+            FROM activities r JOIN activities a ON a.user_id = r.user_id AND NOT (a.id = ANY(CAST(? AS uuid[])))
+                 AND a.start_time > r.start_time - make_interval(secs => ?) AND a.start_time < r.start_time + make_interval(secs => ?)
+            WHERE r.user_id = ? AND r.id = ANY(CAST(? AS uuid[]))
+            """;
+
+    /**
+     * Se uno degli allenamenti dati ha accanto, a meno della finestra, un altro allenamento della stessa disciplina: il
+     * ripristino che li rimette tutti e due farebbe due righe che la regola dell'ora vuole una (revisione del 20/11).
+     */
+    public boolean sameDisciplineWithinTheHour(UUID userId, List<UUID> restored, java.time.Duration window) {
+        if (restored.isEmpty()) {
+            return false;
+        }
+        String[] ids = SqlArrays.uuids(restored);
+        long seconds = window.toSeconds();
+        return jdbc.query(NEIGHBOURS, (rs, n) -> app.myono.model.SportType.normalize(rs.getString("mine"))
+                == app.myono.model.SportType.normalize(rs.getString("theirs")), (Object) ids, seconds, seconds, userId,
+                (Object) ids).contains(true);
+    }
+
+    public int forgetThePhone(UUID userId) {
+        return jdbc.update(FORGET_THE_PHONE, userId);
     }
 
     public int deleteAll(UUID userId) {
@@ -447,7 +512,7 @@ public class TrashRepository {
                 WHERE attrelid = ?::regclass AND attnum > 0 AND NOT attisdropped AND attgenerated = ''
                 ORDER BY attnum
                 """, String.class, table);
-        Map<String, Object> pk = jdbc.queryForMap("""
+        List<Map<String, Object>> pk = jdbc.queryForList("""
                 SELECT c.conname AS name, array_to_string(ARRAY(
                     SELECT a.attname FROM unnest(c.conkey) k JOIN pg_attribute a
                       ON a.attrelid = c.conrelid AND a.attnum = k), ',') AS cols
@@ -466,8 +531,11 @@ public class TrashRepository {
                 GROUP BY c.oid, c.confrelid, c.conkey, c.confkey, c.conrelid
                 """, (rs, n) -> new OutsideKey(List.of(rs.getString("cols").split(",")), rs.getString("target"),
                 List.of(rs.getString("tcols").split(",")), rs.getBoolean("nullable")), table);
-        return new TableShape(columns, (String) pk.get("name"), List.of(((String) pk.get("cols")).split(",")), outside,
-                columns.contains("id"), columns.contains("user_id"));
+        // Una tabella senza chiave primaria (il secondo per secondo, un'ipertabella) non ha un vincolo su cui ritrovare la riga.
+        return pk.isEmpty()
+                ? new TableShape(columns, null, List.of(), outside, columns.contains("id"))
+                : new TableShape(columns, (String) pk.get(0).get("name"),
+                        List.of(((String) pk.get(0).get("cols")).split(",")), outside, columns.contains("id"));
     }
 
 }

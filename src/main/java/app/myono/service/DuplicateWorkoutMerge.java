@@ -315,8 +315,10 @@ public class DuplicateWorkoutMerge {
      */
     private Merged absorb(UUID userId, Activity existing, NewActivity incoming, boolean onlyTheHour) {
         NewActivity before = NewActivity.of(existing);
-        if (onlyTheHour && muchLonger(incoming, before)) {
-            // La corsa dopo il riscaldamento dello stesso orologio: la riga e' del riscaldamento, i numeri della corsa.
+        if (onlyTheHour && muchLonger(incoming, before) && measured(existing.getSource())) {
+            // La corsa dopo il riscaldamento dello stesso orologio: la riga e' del riscaldamento, i numeri della corsa. Con la
+            // guardia di theLongerCounts (revisione del 20/11): una seduta dell'app resta la misura di se stessa, e un
+            // orologio dimenticato acceso tre ore non le scrive sopra durata e calorie.
             rereadFrom(existing, incoming);
         }
         enrich(existing, NewActivity.of(existing).gapsFilledBy(incoming));
@@ -377,7 +379,7 @@ public class DuplicateWorkoutMerge {
             return new Found(Match.SAME_SOURCE_AGAIN, false);
         }
         return withinTheHour && measured(incoming.source()) && !fromAPhoto(incoming.source())
-                ? new Found(Match.SAME_SOURCE_AGAIN, true) : Found.NOTHING;
+                ? new Found(Match.SAME_SOURCE_AGAIN, onlyTheHour) : Found.NOTHING;
     }
 
     /**
@@ -443,6 +445,19 @@ public class DuplicateWorkoutMerge {
             return incoming;
         }
         return muchLonger(incoming, before) || muchLonger(before, incoming) ? before.gapsFilledBy(incoming) : incoming;
+    }
+
+    /**
+     * {@link #theLongerCounts} per la ricostruzione dopo aver tolto una fonte ({@code ActivityService}), una regola per le due
+     * strade (revisione del 20/11): fra le registrazioni che restano, quella che dura più del doppio di ognuna delle altre,
+     * se sono tutte misurate. Senza, la riga tornava ai numeri del riscaldamento perché la sua fonte è più in alto.
+     */
+    static java.util.Optional<NewActivity> theLongestCounts(java.util.List<NewActivity> remaining) {
+        if (remaining.size() < 2 || !remaining.stream().allMatch(one -> measured(one.source()))) {
+            return java.util.Optional.empty();
+        }
+        return remaining.stream().filter(one -> remaining.stream().allMatch(other -> other == one || muchLonger(one, other)))
+                .findFirst();
     }
 
     /** Se {@code longer} dura più del doppio di {@code other}; senza le due durate, no. */
