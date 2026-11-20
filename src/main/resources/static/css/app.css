@@ -20046,6 +20046,10 @@ a.workout-load { display: flex; align-items: center; justify-content: center; ga
 /* La carta «Novità» dei referti sulla Home (20/11): l'elenco dei tre punti e la nota di legge, in piccolo, prima della casella. */
 .report-notice-list { margin: 0 0 16px; padding-left: 24px; line-height: 1.5; }
 .report-notice-law { margin: 0 0 16px; font-size: 13px; line-height: 1.5; }
+/* I referti collegati a un infortunio, nel suo foglio (20/11): un elenco semplice sotto la nota. */
+.injury-reports { margin: 16px 0 0; }
+.injury-reports .eyebrow { margin: 0 0 8px; }
+.injury-reports-list { margin: 0; padding-left: 16px; line-height: 1.5; }
 .lab-notes-text { margin: 0; white-space: pre-line; overflow-wrap: anywhere; line-height: 1.5; }
 .lab-review-title.lab-notes-field { margin-top: 16px; }
 .lab-notes-field textarea { width: 100%; resize: vertical; }

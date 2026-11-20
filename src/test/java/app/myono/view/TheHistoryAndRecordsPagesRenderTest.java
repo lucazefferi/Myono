@@ -401,6 +401,27 @@ class TheHistoryAndRecordsPagesRenderTest {
     }
 
     @Test
+    @DisplayName("il foglio di un infortunio elenca i referti collegati, il più recente per primo, con il rimando")
+    void anInjurySheetListsItsReports() {
+        AthleteInjury menisco = new AthleteInjury(UUID.randomUUID(), "Menisco destro", OGGI.minusDays(10), null);
+        AthleteInjury spalla = new AthleteInjury(UUID.randomUUID(), "Spalla", OGGI.minusDays(30), null);
+        UUID report = UUID.randomUUID();
+        var linked = new app.myono.dto.MedicalReport(report, "RM ginocchio destro", app.myono.dto.MedicalReport.Kind.MRI,
+                app.myono.model.BodyArea.KNEE, app.myono.model.BodyArea.Side.RIGHT, OGGI.minusDays(4), null, null, "testo", null,
+                null, java.time.Instant.parse("2026-11-19T09:00:00Z"), menisco.getId(), "Menisco destro");
+
+        String main = render("history/injuries", context -> {
+            context.setVariable("injuries", List.of(menisco, spalla));
+            context.setVariable("injuryReports", Map.of(menisco.getId(), List.of(linked)));
+            context.setVariable("today", OGGI);
+        });
+
+        finishes(main);
+        assertThat(main).contains("Referti collegati").containsPattern("<a href=\"/referti/" + report + "\">RM ginocchio destro</a>");
+        assertThat(main.split("Referti collegati", -1)).as("solo l'infortunio che ha un referto").hasSize(2);
+    }
+
+    @Test
     @DisplayName("lo storico infortuni vuoto dice cosa fare, e il comando e' li'")
     void theEmptyInjuriesPageSaysWhatToDo() {
         String main = render("history/injuries",

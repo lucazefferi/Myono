@@ -96,6 +96,15 @@ public class MedicalReportRepository {
                 .stream().findFirst();
     }
 
+    /** I referti collegati a questi infortuni dell'atleta (V239), per la pagina degli infortuni: il più recente per primo. */
+    public List<MedicalReport> linkedTo(UUID userId, java.util.Collection<UUID> injuryIds) {
+        if (injuryIds == null || injuryIds.isEmpty()) {
+            return List.of();
+        }
+        return jdbc.query(SELECT + " WHERE user_id = ? AND injury_id = ANY(CAST(? AS uuid[])) ORDER BY taken_on DESC,"
+                + " created_at DESC LIMIT " + MOST_REPORTS, MedicalReportRepository::row, userId, SqlArrays.uuids(injuryIds));
+    }
+
     /** I più recenti, per il coach. */
     public List<MedicalReport> latest(UUID userId, int most) {
         return jdbc.query(SELECT + " WHERE user_id = ? ORDER BY taken_on DESC, created_at DESC LIMIT ?",

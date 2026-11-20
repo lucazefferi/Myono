@@ -76,4 +76,33 @@ class TheReportNoticeIsAnsweredOnceIT extends DatabaseIntegrationTestBase {
         jdbc.update("DELETE FROM athlete_injuries WHERE id = ?", mine);
         assertThat(reports.ofReport(athlete, id).orElseThrow().injuryId()).as("il referto resta, senza collegamento").isNull();
     }
+
+    @Autowired
+    private UserActivitySummaryRepository activity;
+
+    @Test
+    @DisplayName("i referti collegati a un infortunio si leggono in una query, e chi si è mosso da poco è attivo")
+    void linkedReportsAndTheEngagedOne() {
+        UUID athlete = ItUsers.insert(jdbc, "referto-elenco");
+        UUID injury = UUID.randomUUID();
+        jdbc.update("INSERT INTO athlete_injuries (id, user_id, name, started_on) VALUES (?, ?, 'Menisco', current_date)", injury, athlete);
+        reports.grantConsent(athlete, Instant.parse("2026-11-20T09:00:00Z"));
+        var at = app.myono.dto.MedicalReport.Kind.MRI;
+        for (String name : new String[] {"RM uno", "RM due"}) {
+            reports.saveUnderConsent(athlete, new app.myono.dto.MedicalReport(UUID.randomUUID(), name, at, null,
+                    app.myono.model.BodyArea.Side.NONE, java.time.LocalDate.of(2026, 11, "RM uno".equals(name) ? 10 : 16), null, null,
+                    "testo", null, null, null, injury, null));
+        }
+
+        assertThat(reports.linkedTo(athlete, java.util.List.of(injury))).extracting(app.myono.dto.MedicalReport::name)
+                .containsExactly("RM due", "RM uno");
+        assertThat(reports.linkedTo(athlete, java.util.List.of())).isEmpty();
+        assertThat(reports.linkedTo(UUID.randomUUID(), java.util.List.of(injury))).as("di un altro atleta, niente").isEmpty();
+
+        assertThat(activity.isEngagedSince(athlete, Instant.now().minusSeconds(7 * 86400L), java.time.LocalDate.now().minusDays(8)))
+                .as("senza niente fatto, non attivo").isFalse();
+        jdbc.update("INSERT INTO weight_entries (user_id, weighed_on, weight_kg) VALUES (?, current_date, 70)", athlete);
+        assertThat(activity.isEngagedSince(athlete, Instant.now().minusSeconds(7 * 86400L), java.time.LocalDate.now().minusDays(8)))
+                .as("una pesata di oggi").isTrue();
+    }
 }

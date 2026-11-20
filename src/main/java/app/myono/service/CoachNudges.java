@@ -168,11 +168,17 @@ public class CoachNudges {
      *                        allenamento per disciplina), o null senza niente
      */
     public record Home(boolean weighToday, LocalDate weekToSet, boolean weekToSetIsNext, int weekSessions, int weekKey,
-            String plannedToday) {
+            String plannedToday, String fuelTail) {
 
         /** Senza quello che è in programma oggi: come fino al 08/11. */
         public Home(boolean weighToday, LocalDate weekToSet, boolean weekToSetIsNext, int weekSessions, int weekKey) {
-            this(weighToday, weekToSet, weekToSetIsNext, weekSessions, weekKey, null);
+            this(weighToday, weekToSet, weekToSetIsNext, weekSessions, weekKey, null, null);
+        }
+
+        /** Con quello che è in programma oggi, senza le cifre dell'obiettivo. */
+        public Home(boolean weighToday, LocalDate weekToSet, boolean weekToSetIsNext, int weekSessions, int weekKey,
+                String plannedToday) {
+            this(weighToday, weekToSet, weekToSetIsNext, weekSessions, weekKey, plannedToday, null);
         }
 
         /** Nessuna carta: la Home non chiede niente. */
@@ -180,7 +186,15 @@ public class CoachNudges {
 
         /** Le stesse carte, con quello che è in programma oggi. */
         public Home planning(String today) {
-            return new Home(weighToday, weekToSet, weekToSetIsNext, weekSessions, weekKey, today);
+            return new Home(weighToday, weekToSet, weekToSetIsNext, weekSessions, weekKey, today, fuelTail);
+        }
+
+        /**
+         * Le stesse carte, con le cifre dell'obiettivo di oggi per il messaggio del giorno (20/11, Luca: «dai le cifre vere ai
+         * messaggi Java»): la coda di frase già scritta («: il tuo obiettivo di oggi è 2.600 kcal, …»), o nulla.
+         */
+        public Home withFuel(String tail) {
+            return new Home(weighToday, weekToSet, weekToSetIsNext, weekSessions, weekKey, plannedToday, tail);
         }
     }
 
@@ -507,8 +521,15 @@ public class CoachNudges {
             boolean fuel = !facts.today().isEmpty();
             String key = name.isEmpty() ? (fuel ? "nudge.today.fuel.noName" : "nudge.today.noName")
                     : (fuel ? "nudge.today.fuel" : "nudge.today");
-            List<Object> args = name.isEmpty() ? List.of(facts.home().plannedToday())
-                    : List.of(name, facts.home().plannedToday());
+            String tail = facts.home().fuelTail() == null ? "" : facts.home().fuelTail();
+            List<Object> args = new ArrayList<>();
+            if (!name.isEmpty()) {
+                args.add(name);
+            }
+            args.add(facts.home().plannedToday());
+            if (fuel) {
+                args.add(tail);
+            }
             due.add(new Nudge(Kind.TODAY_PLAN, day, key, args,
                     fuel ? List.of(AppSection.TODAY, AppSection.DIET) : List.of(AppSection.TODAY)));
         }
@@ -560,9 +581,20 @@ public class CoachNudges {
         int written = 0;
         AthleteNow now = clock.now(userId);
         boolean opened = claims.taken(userId, Kind.DAY_OPEN.name(), now.today().toString());
+        // Il buongiorno del modello sta per arrivare (20/11): i messaggi di Java che dice anche lui aspettano, o arriverebbero due
+        // volte la stessa cosa. Letto una volta per giro, e solo se c'è qualcosa da trattenere.
+        Boolean opening = null;
         for (Nudge nudge : due(factsOf(userId, now, locale))) {
             if (opened && SAID_BY_THE_OPENING.contains(nudge.kind())) {
                 continue;
+            }
+            if (!opened && SAID_BY_THE_OPENING.contains(nudge.kind())) {
+                if (opening == null) {
+                    opening = openingExpected(userId, now);
+                }
+                if (opening) {
+                    continue;
+                }
             }
             if (claims.claim(userId, nudge.kind().name(), nudge.subject())) {
                 chat.fromTheCoach(userId, messages.getMessage(nudge.key(), wordsFor(nudge.args(), locale), nudge.key(),
@@ -685,8 +717,63 @@ public class CoachNudges {
                 logs, announcements, account == null ? null : account.getDisplayName(), missed,
                 liftsRead(userId, asked, locale),
                 efforts == null ? null : efforts.waiting(userId, now, List.of(), locale).orElse(null),
-                homeOf(userId, now).planning(plannedToday(userId, today, planned, locale))).withCalledOff(calledOff)
+                homeOf(userId, now).planning(plannedToday(userId, today, planned, locale))
+                        .withFuel(planned.isEmpty() ? null : fuelTail(userId, locale))).withCalledOff(calledOff)
                 .withOpenWorkouts(openWorkouts(userId, now, locale));
+    }
+
+    /** Il buongiorno del modello, per sapere se sta per arrivare (20/11); con un setter, e senza niente da trattenere. */
+    private org.springframework.beans.factory.ObjectProvider<DayBookends> bookends;
+
+    @org.springframework.beans.factory.annotation.Autowired(required = false)
+    public void setBookends(org.springframework.beans.factory.ObjectProvider<DayBookends> bookends) {
+        this.bookends = bookends;
+    }
+
+    private boolean openingExpected(UUID userId, AthleteNow now) {
+        DayBookends day = bookends == null ? null : bookends.getIfAvailable();
+        if (day == null) {
+            return false;
+        }
+        try {
+            return day.openingExpected(userId, now);
+        } catch (RuntimeException failed) {
+            log.warn("Could not tell whether the morning message is coming: {}", failed.toString());
+            return false;
+        }
+    }
+
+    /** Gli obiettivi di oggi, per le cifre del messaggio del giorno (20/11); con un setter, come le carte della Home. */
+    private org.springframework.beans.factory.ObjectProvider<NutritionService> nutrition;
+
+    @org.springframework.beans.factory.annotation.Autowired(required = false)
+    public void setNutrition(org.springframework.beans.factory.ObjectProvider<NutritionService> nutrition) {
+        this.nutrition = nutrition;
+    }
+
+    /**
+     * La coda del messaggio del giorno con le cifre vere (20/11): l'obiettivo di oggi in calorie, proteine e carboidrati, quello
+     * che l'atleta vede sulla carta Alimentazione (stimato dall'app o scelto da lui), mai un numero calcolato qui. Vuota se manca
+     * il servizio o l'obiettivo - il messaggio dice allora solo dove guardare.
+     */
+    private String fuelTail(UUID userId, Locale locale) {
+        NutritionService service = nutrition == null ? null : nutrition.getIfAvailable();
+        if (service == null) {
+            return "";
+        }
+        try {
+            var target = service.today(userId).targets();
+            if (target == null || target.kcal() == null) {
+                return "";
+            }
+            String figures = target.proteinG() != null && target.carbsG() != null
+                    ? messages.getMessage("nudge.fuel.figures.full", new Object[] {target.kcal(), target.proteinG(), target.carbsG()}, locale)
+                    : messages.getMessage("nudge.fuel.figures.kcal", new Object[] {target.kcal()}, locale);
+            return messages.getMessage("nudge.fuel.target", new Object[] {figures}, locale);
+        } catch (RuntimeException failed) {
+            log.warn("The day's targets for the message could not be read: {}", failed.toString());
+            return "";
+        }
     }
 
     /** Dove si leggono gli allenamenti rimasti aperti; con un setter, come le carte della Home, per le prove di prima. */

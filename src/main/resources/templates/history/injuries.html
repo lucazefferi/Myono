@@ -280,6 +280,20 @@
                                  una tessera piu' alta delle altre. */-->
                             <p class="injury-note muted" th:if="${hurt.getNote() != null}"
                                th:text="${hurt.getNote()}">Note.</p>
+
+                            <!--/* I referti collegati a questo infortunio (20/11, V239: «Elenca i referti collegati nella pagina
+                                 infortunio»), il più recente per primo, con il rimando alla loro pagina. */-->
+                            <th:block th:with="linked=${injuryReports != null} ? ${injuryReports.get(hurt.getId())} : null">
+                            <div class="injury-reports" th:if="${linked != null and not #lists.isEmpty(linked)}">
+                                <p class="eyebrow" th:text="#{injuries.reports}">Linked reports</p>
+                                <ul class="injury-reports-list">
+                                    <li th:each="linkedReport : ${linked}">
+                                        <a th:href="@{'/referti/' + ${linkedReport.id()}}" th:text="${linkedReport.name()}">RM ginocchio</a>
+                                        <span class="muted" th:text="${T(app.myono.dto.Days).label(linkedReport.takenOn(), #locale)}">16 NOV</span>
+                                    </li>
+                                </ul>
+                            </div>
+                            </th:block>
                         </div>
 
                         <div class="checkin-save-row">

@@ -207,4 +207,28 @@ class MedicalReportServiceTest {
         verify(repository).grantConsent(ATHLETE, now);
         verify(repository, org.mockito.Mockito.times(2)).answerNotice(ATHLETE, now);
     }
+
+    @Test
+    @DisplayName("la spiegazione sa gli sport e gli infortuni aperti, e a quale è legato il referto; mai note né date")
+    void theExplanationKnowsWhoReads() {
+        UserService users = mock(UserService.class);
+        when(users.getDisciplines(ATHLETE)).thenReturn(List.of(
+                new app.myono.dto.AthleteDiscipline(app.myono.model.SportType.RUNNING, null, null, null),
+                new app.myono.dto.AthleteDiscipline(app.myono.model.SportType.STRENGTH, null, null, null)));
+        UUID menisco = UUID.randomUUID();
+        when(repository.injuryChoices(eq(ATHLETE), org.mockito.ArgumentMatchers.anyInt())).thenReturn(List.of(
+                new MedicalReportRepository.InjuryChoice(menisco, "Menisco destro", false),
+                new MedicalReportRepository.InjuryChoice(UUID.randomUUID(), "Spalla vecchia", true)));
+        service.setUsers(users);
+        MedicalReport linked = new MedicalReport(UUID.randomUUID(), "RM", MedicalReport.Kind.MRI, BodyArea.KNEE,
+                BodyArea.Side.RIGHT, TODAY, null, null, BODY, null, null, null, menisco, "Menisco destro");
+
+        String line = service.athleteLine(ATHLETE, linked);
+
+        assertThat(line).contains("ATHLETE TRAINS: running, strength")
+                .contains("OPEN INJURIES THE ATHLETE RECORDED: \"Menisco destro\"")
+                .contains("THIS REPORT IS LINKED TO THE INJURY: \"Menisco destro\"").doesNotContain("Spalla vecchia");
+        assertThat(new MedicalReportService(repository, coach, null, events).athleteLine(ATHLETE, linked))
+                .as("senza lo strato degli sport, restano gli infortuni").doesNotContain("ATHLETE TRAINS");
+    }
 }

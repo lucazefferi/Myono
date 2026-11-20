@@ -70,4 +70,29 @@ public class UserActivitySummaryRepository {
                 java.sql.Date.valueOf(sinceDay),
                 java.sql.Date.valueOf(sinceDay));
     }
+
+    /**
+     * Lo stesso conto di {@link #findEngagedSince} per un atleta solo (20/11): chi lo chiede sa se il lavoro del mattino lo
+     * aspetta. Le stesse quattro sonde, ognuna su un indice dell'atleta.
+     */
+    public boolean isEngagedSince(UUID userId, Instant since, LocalDate sinceDay) {
+        return Boolean.TRUE.equals(jdbc.queryForObject("""
+                SELECT EXISTS (SELECT 1 FROM users u
+                 WHERE u.id = ? AND u.account_status = 'ACTIVE'
+                   AND (EXISTS (SELECT 1 FROM activities a
+                                WHERE a.user_id = u.id AND a.start_time >= ?)
+                    OR EXISTS (SELECT 1 FROM weight_entries w
+                                WHERE w.user_id = u.id AND w.weighed_on >= ?)
+                    OR EXISTS (SELECT 1 FROM daily_check_ins c
+                                WHERE c.user_id = u.id AND c.check_in_date >= ?)
+                    OR EXISTS (SELECT 1 FROM nutrition_entries n
+                                WHERE n.user_id = u.id AND n.logged_on >= ?)))
+                """,
+                Boolean.class,
+                userId,
+                java.sql.Timestamp.from(since),
+                java.sql.Date.valueOf(sinceDay),
+                java.sql.Date.valueOf(sinceDay),
+                java.sql.Date.valueOf(sinceDay)));
+    }
 }

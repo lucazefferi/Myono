@@ -62,6 +62,14 @@ public class HistoryController {
     /** La X di un dolore, che dal 03/11 rimette le sedute che aveva cambiato. */
     private final ChatService chat;
 
+    /** I referti medici (20/11): quelli collegati a un infortunio si elencano nel suo foglio; null nelle prove, e allora non ci sono. */
+    private app.myono.service.MedicalReportService medicalReports;
+
+    @org.springframework.beans.factory.annotation.Autowired(required = false)
+    public void setMedicalReports(app.myono.service.MedicalReportService medicalReports) {
+        this.medicalReports = medicalReports;
+    }
+
     public HistoryController(HistoryAndRecordsService history, AthleteEventService events,
             AthleteResultService results, app.myono.service.RaceRuns raceRuns, CurrentUserProvider currentUser,
             CurrentAthlete athlete, app.myono.service.PainFollowUp pains, ChatService chat) {
@@ -358,6 +366,8 @@ public class HistoryController {
             rows = history.injuries(userId, 0);
         }
         model.addAttribute("injuries", rows);
+        model.addAttribute("injuryReports", medicalReports == null ? java.util.Map.of()
+                : medicalReports.linkedTo(userId, HistoryAndRecordsService.idsOf(rows)));
         pager(model, wanted, history.injuryCount(userId));
         // Il giorno dell'atleta, letto una volta: i giorni sulla riga e l'anno delle date (taglio 8).
         model.addAttribute("today", athlete.now().today());

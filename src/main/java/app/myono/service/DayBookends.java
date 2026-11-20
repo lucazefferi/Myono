@@ -197,6 +197,28 @@ public class DayBookends {
         }
     }
 
+    /**
+     * Se il buongiorno scritto dal modello sta per arrivare a questo atleta (20/11, Luca: «fai tacere quando l'apertura sta per
+     * arrivare»): lo scrive solo chi è attivo, solo fino a mezzogiorno, e solo finché gli tentativi di oggi non sono finiti.
+     * I messaggi di Java del mattino ({@link CoachNudges#SAID_BY_THE_OPENING}) aspettano finché è vero: se arrivano alle 06:55 e
+     * alle 08:00 il modello dice la stessa cosa, è la stessa cosa detta due volte. Falso quando il modello non risponde o dopo
+     * mezzogiorno: allora parlano loro, come prima.
+     */
+    boolean openingExpected(UUID userId, AthleteNow now) {
+        if (!enabled || !now.time().isBefore(OPENING_UNTIL)) {
+            return false;
+        }
+        if (claims.taken(userId, CoachNudges.Kind.DAY_OPEN.name(), now.today().toString())) {
+            return false;
+        }
+        if (budget.serviceCallsSince(userId, Moment.OPENING.feature, now.today().atStartOfDay(now.zone()).toInstant())
+                >= ATTEMPTS_PER_DAY) {
+            return false;
+        }
+        return active.isEngagedSince(userId, Instant.now().minus(ACTIVE_WINDOW),
+                java.time.LocalDate.now(java.time.ZoneOffset.UTC).minusDays(ACTIVE_WINDOW.toDays() + 1));
+    }
+
     /** Il messaggio di quest'ora per un atleta, se c'è e non è ancora scritto; se l'ha scritto. */
     boolean writeDueFor(UUID userId) {
         AthleteNow now = clock.now(userId);

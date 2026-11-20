@@ -370,6 +370,43 @@ class TheCoachWritesFirstTest {
     }
 
     @Test
+    @DisplayName("il buongiorno del modello sta per arrivare: i messaggi di Java del mattino aspettano; se non arriva, parlano")
+    @SuppressWarnings("unchecked")
+    void javaWaitsForTheOpening() {
+        for (boolean expected : new boolean[] {true, false}) {
+            CoachNudgeRepository claims = mock(CoachNudgeRepository.class);
+            ChatService chat = mock(ChatService.class);
+            AthleteClock clock = mock(AthleteClock.class);
+            PainFollowUp pains = mock(PainFollowUp.class);
+            HealthSleepService sleep = mock(HealthSleepService.class);
+            DailyCheckInService checkIns = mock(DailyCheckInService.class);
+            PlannedSessionRepository sessions = mock(PlannedSessionRepository.class);
+            AthleteNow now = new AthleteNow(ROME, THURSDAY, LocalTime.of(6, 55));
+            when(clock.now(ATHLETE)).thenReturn(now);
+            when(clock.dayOfEating(ROME)).thenReturn(THURSDAY);
+            when(pains.addedFor(eq(ATHLETE), any(), eq(now), any())).thenReturn(Optional.empty());
+            when(pains.domsLine(eq(ATHLETE), eq(now), any())).thenReturn(Optional.empty());
+            when(sleep.nightForTheCondition(ATHLETE, THURSDAY)).thenReturn(Optional.empty());
+            when(checkIns.today(ATHLETE)).thenReturn(Optional.empty());
+            PlannedSession intervals = new PlannedSession(ATHLETE);
+            intervals.describe(SportType.RUNNING, THURSDAY, null, null, null, null, "Ripetute · 6 × 800 m");
+            when(sessions.between(ATHLETE, THURSDAY, THURSDAY.plusDays(1))).thenReturn(List.of(intervals));
+            when(claims.claim(eq(ATHLETE), anyString(), anyString())).thenReturn(true);
+            DayBookends bookends = mock(DayBookends.class);
+            when(bookends.openingExpected(ATHLETE, now)).thenReturn(expected);
+            org.springframework.beans.factory.ObjectProvider<DayBookends> provider =
+                    mock(org.springframework.beans.factory.ObjectProvider.class);
+            when(provider.getIfAvailable()).thenReturn(bookends);
+            CoachNudges nudges = new CoachNudges(claims, chat, clock, pains, mock(RacesWaitingForAResult.class), sleep,
+                    checkIns, mock(NutritionEntryRepository.class), sessions, words(),
+                    mock(app.myono.repository.UserAccountRepository.class), mock(ChatTurnContexts.class));
+            nudges.setBookends(provider);
+
+            assertThat(nudges.catchUp(ATHLETE, Locale.ITALIAN)).as(expected ? "tace" : "parla").isEqualTo(expected ? 0 : 1);
+        }
+    }
+
+    @Test
     @DisplayName("scritti in chat con le frasi di Java, una volta per motivo: la seconda apertura non scrive niente")
     void onceAndInJava() {
         CoachNudgeRepository claims = mock(CoachNudgeRepository.class);
@@ -559,8 +596,16 @@ class TheCoachWritesFirstTest {
         CoachNudges.Nudge both = CoachNudges.due(withFuel).get(0);
         assertThat(both.key()).isEqualTo("nudge.today.fuel");
         assertThat(both.links()).containsExactly(AppSection.TODAY, AppSection.DIET);
-        assertThat(words().getMessage(both.key(), both.args().toArray(), Locale.ITALIAN)).startsWith("Ciao Davide, oggi hai in programma"
-                + " un allenamento di corsa. Per arrivarci bene tieni d'occhio in Alimentazione");
+        assertThat(words().getMessage(both.key(), both.args().toArray(), Locale.ITALIAN)).isEqualTo("Ciao Davide, oggi hai in programma"
+                + " un allenamento di corsa. Per arrivarci bene tieni d'occhio in Alimentazione quello che assumi.");
+
+        // Con le cifre vere dell'obiettivo (20/11): la coda la scrive Java dai numeri della carta Alimentazione.
+        CoachNudges.Nudge figures = CoachNudges.due(withFuel.withHome(CoachNudges.Home.NONE.planning("un allenamento di corsa")
+                .withFuel(": il tuo obiettivo di oggi è 2.600 kcal, 140 g di proteine e 310 g di carboidrati"))).get(0);
+        assertThat(words().getMessage(figures.key(), figures.args().toArray(), Locale.ITALIAN)).endsWith(
+                "quello che assumi: il tuo obiettivo di oggi è 2.600 kcal, 140 g di proteine e 310 g di carboidrati.");
+        assertThat(words().getMessage("nudge.fuel.figures.full", new Object[] {2600, 140, 310}, Locale.ITALIAN))
+                .isEqualTo("2.600 kcal, 140 g di proteine e 310 g di carboidrati");
         assertThat(kinds(quiet(LocalTime.of(9, 0)))).as("senza niente in programma, niente").doesNotContain(Kind.TODAY_PLAN);
     }
 

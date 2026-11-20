@@ -523,6 +523,11 @@ public class HistoryAndRecordsService {
                 PageRequest.of(Pages.within(page), A_PAGE));
     }
 
+    /** Gli id degli infortuni di una pagina, per chi cerca quello che vi è legato (i referti, 20/11). */
+    public static List<UUID> idsOf(List<AthleteInjury> rows) {
+        return rows.stream().map(AthleteInjury::getId).toList();
+    }
+
     /**
      * L'infortunio di questa pagina che l'indirizzo chiede ({@code ?infortunio=<id>}), se c'è. Qui e non
      * nel controller, che le entità non le vede; e sulle righe già lette per l'atleta, quindi un id non
