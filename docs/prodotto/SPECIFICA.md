@@ -3496,6 +3496,8 @@ informativo senza vendor lock-in.
 
 > **[v4.576] (2026-11-20)** **La stessa disciplina a meno di un'ora è un allenamento solo, sempre**: due registrazioni che partono a meno di un'ora l'una dall'altra, con lo stesso sport (o una seduta dell'app e il dispositivo che la chiama in un altro modo, tranne una corsa per una scheda di palestra o a stazioni), diventano una riga anche se durata, distanza o tratto in comune non tornano, e anche se vengono dalla stessa fonte esterna. Con lunghe molto diverse la riga tiene i numeri della più lunga, tranne una seduta dell'app, che resta la misura di sé stessa. Restano due solo due sedute dell'app, due allenamenti scritti a mano o due foto, e due allenamenti a un'ora o più. Corregge il [v4.189] e il [v4.193] (`docs/DECISIONI.md`, 2026-11-20 (3)).
 
+> **[v4.577] (2026-11-20)** **Le attive di oggi dal telefono non valgono meno degli allenamenti arrivati dal telefono**: Apple Salute somma la giornata tenendo una fonte sola per ogni minuto, e la palestra registrata con un Garmin poteva restarne fuori, con le attive del giorno sotto quelle della seduta da sola. Ora vale la più alta delle due, più gli allenamenti che il telefono non ha visto; in Home («Bruciate oggi») e in Alimentazione («Attive di oggi») (`docs/DECISIONI.md`, 2026-11-20 (4)).
+
 ### RF-18 — Discipline e obiettivi
 
 - «Cosa alleni?»: nove discipline dichiarabili (sette fino al 03/10, [v4.83], [v4.89]), ognuna con le sedute a settimana e — dove un totale
@@ -3567,7 +3569,8 @@ informativo senza vendor lock-in.
   > manda, che non è zero). Il testo del consenso le nomina (versione 3). Informativa 1.21. Con la giornata di oggi la carta «Bruciate in allenamento» diventa «Bruciate
   > oggi» - le attive di tutto il giorno, con quelle degli allenamenti che il telefono non ha visto, contro il riposo
   > contato fino a adesso - e il monitor dei pasti toglie le attive del giorno («Attive di oggi», deciso da Luca). Gli
-  > allenamenti arrivati dal telefono sono già dentro e non si contano due volte. Senza la giornata di oggi, quando il
+  > allenamenti arrivati dal telefono sono già dentro e non si contano due volte (**[v4.577]** dal 20/11 le attive del giorno non
+  > valgono meno di quegli allenamenti: Salute può lasciarli fuori dalla sua somma). Senza la giornata di oggi, quando il
   > telefono la manda di solito, la carta conta gli allenamenti e dice «in arrivo dal telefono». Le calorie di un
   > allenamento sono il totale, attive più riposo, **uguale su iPhone e Android**: da Apple Salute dalle statistiche
   > dell'allenamento (iOS 16; il campo di prima arrivava vuoto), da Health Connect il totale (erano le sole attive)

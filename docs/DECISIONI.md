@@ -632,6 +632,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-11-13 (11) — Il piano alimentare caricato si elimina: «Elimina il piano» in fondo alla sua carta
 - 2026-11-13 (24) — «Registra un pasto» dal comando rapido: la casella sopra la tastiera, a fine stima la vista ferma sui numeri, e «Analizza foto» spento che si legge
 - 2026-11-14 (3) — Registra un pasto passato: un bottone sotto la casella, Ieri o il calendario fino a tre giorni indietro, e il parere del cibo che non resta a dire il falso
+- 2026-11-20 (4) — Le attive del giorno dal telefono non valgono meno degli allenamenti che il telefono ha portato
 
 ### Interfaccia e marchio
 
@@ -51031,4 +51032,33 @@ Provato: `DuplicateWorkoutMergeTest`, sette prove che fissavano la regola di pri
 nuovo, ora verdi) e cinque nuove - la palestra dell'app e quella di Salute a quaranta minuti, un'ora esatta resta due e un secondo
 prima no, due sedute dell'app restano due, la corsa vicino a un Hyrox resta una corsa, la corsa dopo il suo riscaldamento porta i
 suoi metri.
+
+## 2026-11-20 (4) — Le attive del giorno dal telefono non valgono meno degli allenamenti che il telefono ha portato
+
+Davide, 20/11, con la carta della palestra di oggi («472 kcal, di cui 369 attive»), Alimentazione («Attive di oggi 255») e la
+Home («261 attive») e poi, chiesto, con Apple Salute e Garmin Connect: *«dimmi da dove viene questa discrepanza»*. La palestra
+l'ha registrata con il Garmin, avviato una decina di minuti dopo la seduta in Myono.
+
+**La causa.** Con la giornata del telefono le attive di oggi sono quelle che l'iPhone somma per tutto il giorno («Dispendio
+calorie attive» di Salute: 264 alle 16:03, e Myono leggeva 255 e 261 a due sincronizzazioni), più gli allenamenti che il telefono
+non ha visto; quelli arrivati da Salute si davano per già dentro. Non lo erano: Salute somma la giornata tenendo una fonte sola
+per ogni minuto, e le calorie della palestra del Garmin sono rimaste fuori - la giornata intera valeva meno della seduta da sola.
+Le 369 della carta, poi, non sono un numero di Apple: sono le 472 totali della seduta meno il riposo dei suoi 69 minuti, contato
+da noi. E tre fonti dicono tre cose diverse sullo stesso giorno: Salute 264 attive, l'anello «Movimento» di Salute 539, Garmin
+Connect 387.
+
+**Ora** (`DailyEnergyService`): le attive del giorno dal telefono **non valgono meno degli allenamenti arrivati dal telefono** -
+il più alto fra la somma del telefono e le attive di quegli allenamenti, più quelli che il telefono non ha visto. Oggi sarebbero
+state le attive della seduta, non 261. Dove Salute la seduta la conta, il pavimento non cambia niente.
+
+**Non fatto, di proposito.** Sommare la seduta alla giornata invece del pavimento: dove Salute la conta già, sarebbe contata due
+volte, e dal server non si sa quale dei due casi è. Il pavimento sbaglia dall'altra parte - le attive del resto della giornata
+(camminare, le scale) con la seduta più alta della somma del telefono non si vedono - e un numero un po' basso, per chi lo toglie
+dai pasti, è il lato prudente. **La strada buona è in Salute, e la decide l'atleta**: in Salute, «Energia attiva» → «Origine dati
+e accesso» → «Modifica», con Garmin Connect in cima, la somma del giorno diventa quella del Garmin (che conta tutto il giorno, la
+seduta compresa) e Myono la legge senza cambiare niente. Leggere l'anello «Movimento» al posto della somma è un'altra strada, ma
+chiede una versione nuova dell'app e una decisione di Davide su quale delle tre cifre vale: è in sospeso.
+
+Provato: `DailyEnergyServiceTest.theDayIsNotLessThanThePhonesOwnWorkout`, con i numeri di oggi (264 dal telefono, la palestra
+da 472 kcal in 69 minuti): rossa senza la correzione (264), verde con.
 
