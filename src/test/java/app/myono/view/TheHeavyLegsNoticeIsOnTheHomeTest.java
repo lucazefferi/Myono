@@ -16,7 +16,6 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 
-import app.myono.model.SessionKind;
 import app.myono.service.HeavyLegs;
 
 /**
@@ -26,16 +25,15 @@ import app.myono.service.HeavyLegs;
  */
 class TheHeavyLegsNoticeIsOnTheHomeTest {
 
-    private static HeavyLegs.Warning warning() {
-        return new HeavyLegs.Warning(UUID.randomUUID(), "Ipertrofia", SessionKind.LONG_RUN, false,
-                List.of(new HeavyLegs.Exercise(UUID.randomUUID(), "Split squat bulgaro", "Goblet squat")));
+    private static HeavyLegs.Notice legsOnly() {
+        return new HeavyLegs.Notice(UUID.randomUUID(), List.of("le gambe"), true);
     }
 
     @Test
     @DisplayName("la carta dice cosa farà Myono all'avvio della scheda, ha «Va bene», e non porta alla scheda")
     void theCardSaysWhatWillHappen() throws Exception {
         HomePages home = new HomePages();
-        when(home.heavyLegs.forToday(any(), any())).thenReturn(Optional.of(warning()));
+        when(home.heavyLegs.noticeForToday(any(), any(), any(), any())).thenReturn(Optional.of(legsOnly()));
 
         String page = home.render(Map.of());
 
@@ -45,17 +43,30 @@ class TheHeavyLegsNoticeIsOnTheHomeTest {
         assertThat(form.group().substring(0, form.group().indexOf('>') + 1)).contains("method=\"post\"")
                 .contains("action=\"/dashboard/gambe-ok\"");
         assertThat(form.group(1)).contains("Attenzione alle gambe")
-                .contains("Quando avvii la scheda ti proporrò quali esercizi sostituire, evitare o alleggerire.")
+                .contains("La scheda prevista per oggi carica le gambe: quando avvii l&#39;attività ti consiglierò quali modifiche fare.")
                 .contains(">Va bene<").doesNotContain("Apri la scheda").doesNotContain("/plans/");
         assertThat(form.start()).as("sopra a «Oggi»").isLessThan(page.indexOf("id=\"sezione-oggi\""));
+    }
+
+    @Test
+    @DisplayName("con altre zone (un dolore, un infortunio) il titolo è generale e la frase le nomina tutte")
+    void otherZonesAreNamedToo() throws Exception {
+        HomePages home = new HomePages();
+        when(home.heavyLegs.noticeForToday(any(), any(), any(), any())).thenReturn(Optional.of(
+                new HeavyLegs.Notice(UUID.randomUUID(), List.of("le gambe", "spalla sinistra"), false)));
+
+        String page = home.render(Map.of());
+
+        assertThat(page).contains("Attenzione alla scheda di oggi")
+                .contains("La scheda prevista per oggi carica le gambe, spalla sinistra: quando avvii l&#39;attività ti consiglierò quali modifiche fare.");
     }
 
     @Test
     @DisplayName("dopo «Va bene» la carta non c'è; il tocco chiude quella scheda in quel giorno e torna alla Home")
     void afterOkItIsGone() throws Exception {
         HomePages home = new HomePages();
-        HeavyLegs.Warning warning = warning();
-        when(home.heavyLegs.forToday(any(), any())).thenReturn(Optional.of(warning));
+        HeavyLegs.Notice notice = legsOnly();
+        when(home.heavyLegs.noticeForToday(any(), any(), any(), any())).thenReturn(Optional.of(notice));
         when(home.heavyLegs.noticeIsSeen(any(), any(), any())).thenReturn(true);
         assertThat(home.render(Map.of())).doesNotContain("gambe-pesanti");
 

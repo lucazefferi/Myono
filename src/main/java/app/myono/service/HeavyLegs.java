@@ -57,19 +57,19 @@ public class HeavyLegs {
         this.seen = seen;
     }
 
-    private static String noticeSubject(Warning warning, LocalDate today) {
-        return "home:" + today + ":" + warning.planId();
+    private static String noticeSubject(Notice notice, LocalDate today) {
+        return "home:" + today + ":" + notice.planId();
     }
 
     /** Se l'atleta ha già detto «Va bene» sulla carta di oggi per questa scheda (20/11). */
-    public boolean noticeIsSeen(UUID userId, Warning warning, LocalDate today) {
-        return seen != null && seen.taken(userId, CoachNudges.Kind.CHANGES_SEEN.name(), noticeSubject(warning, today));
+    public boolean noticeIsSeen(UUID userId, Notice notice, LocalDate today) {
+        return seen != null && seen.taken(userId, CoachNudges.Kind.CHANGES_SEEN.name(), noticeSubject(notice, today));
     }
 
     /** «Va bene» sulla carta: non torna per questa scheda e questo giorno. */
-    public void noticeSeen(UUID userId, Warning warning, LocalDate today) {
+    public void noticeSeen(UUID userId, Notice notice, LocalDate today) {
         if (seen != null) {
-            seen.claim(userId, CoachNudges.Kind.CHANGES_SEEN.name(), noticeSubject(warning, today));
+            seen.claim(userId, CoachNudges.Kind.CHANGES_SEEN.name(), noticeSubject(notice, today));
         }
     }
 
@@ -170,6 +170,60 @@ public class HeavyLegs {
                 .map(gym -> warningFor(userId, gym.getPlanId(), today, days))
                 .flatMap(Optional::stream)
                 .findFirst();
+    }
+
+    /**
+     * La carta della Home (20/11, Davide: «Attenzione alle gambe: la scheda prevista per oggi carica sulle gambe, quando avvii
+     * l'attività ti consiglierò quali modifiche fare (idem per qualsiasi altra parte del corpo che fosse sotto infortunio o
+     * dolori)»): la scheda di palestra di oggi, e le zone che carica e che pesano - le gambe prima di una corsa dura, e ogni zona
+     * con un dolore, un infortunio, i DOMS o la stanchezza dei giorni prima ({@link GymPain#zonesFor}). Vuoto senza zone.
+     */
+    @Transactional(readOnly = true)
+    public Optional<Notice> noticeForToday(UUID userId, LocalDate today, java.time.Instant now, java.util.Locale locale) {
+        List<PlannedSession> days = planned.between(userId, today, today.plusDays(1));
+        for (PlannedSession gym : days) {
+            if (!gym.getPlannedOn().equals(today) || gym.getSport() != SportType.STRENGTH || gym.getPlanId() == null
+                    || gym.getStatus() != PlannedStatus.PLANNED) {
+                continue;
+            }
+            GymPain pain = painReader == null ? null : painReader.getIfAvailable();
+            boolean legs = warningFor(userId, gym.getPlanId(), today, days).isPresent();
+            java.util.LinkedHashSet<String> zones = new java.util.LinkedHashSet<>();
+            if (legs) {
+                zones.add(pain == null ? "legs" : pain.legsWord(locale));
+            }
+            List<String> others = pain == null ? List.of() : pain.zonesFor(userId, gym.getPlanId(), now, locale);
+            zones.addAll(others);
+            if (!zones.isEmpty()) {
+                return Optional.of(new Notice(gym.getPlanId(), List.copyOf(zones), legs && others.isEmpty()));
+            }
+        }
+        return Optional.empty();
+    }
+
+    /**
+     * La carta della Home: la scheda e le zone che oggi pesano, già a parole nella lingua dell'atleta.
+     *
+     * @param onlyLegs solo le gambe, senza altre zone: il titolo di sempre, «Attenzione alle gambe»
+     */
+    public record Notice(UUID planId, List<String> zones, boolean onlyLegs) {
+        /** Le collezioni ricevute, copiate: il record non cambia con chi le ha passate (DECISIONI 2026-11-13 (17)). */
+        public Notice {
+            zones = zones == null ? null : java.util.Collections.unmodifiableList(new java.util.ArrayList<>(zones));
+        }
+
+        /** Le zone per la frase: «le gambe, ginocchio destro». */
+        public String zonesText() {
+            return String.join(", ", zones);
+        }
+    }
+
+    /** Le zone dei dolori e degli infortuni, per la carta della Home; con un provider, perché GymPain sta sotto la seduta. */
+    private org.springframework.beans.factory.ObjectProvider<GymPain> painReader;
+
+    @org.springframework.beans.factory.annotation.Autowired(required = false)
+    public void setPainReader(org.springframework.beans.factory.ObjectProvider<GymPain> painReader) {
+        this.painReader = painReader;
     }
 
     /** L'avviso a inizio seduta: la scheda che si sta eseguendo oggi, qualunque cosa dica il calendario. */

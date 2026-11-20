@@ -111,10 +111,11 @@
          sostituire, evitare o alleggerire" e tasto sotto "va bene". E sparisce avviso dopo aver accettato»): la scheda di oggi
          carica le gambe e la corsa dura è domani o oggi (HeavyLegs). Non porta più alla scheda: dice cosa succederà e si chiude,
          per quella scheda e quel giorno (CoachNudges.Kind.CHANGES_SEEN). Un modulo: il tocco si scrive sul server. */-->
-    <form class="card nudge-card heavy-legs-notice" id="gambe-pesanti" th:if="${heavyLegsToday != null}" th:action="@{/dashboard/gambe-ok}"
+    <form class="card nudge-card heavy-legs-notice" id="gambe-pesanti" th:if="${gymNoticeToday != null}" th:action="@{/dashboard/gambe-ok}"
           method="post" aria-labelledby="gambe-pesanti-titolo">
-        <h2 class="nudge-card-title" id="gambe-pesanti-titolo" th:text="#{dashboard.heavyLegs.title}">Watch your legs</h2>
-        <p class="nudge-card-text" th:text="#{dashboard.heavyLegs.notice}">When you start the schedule I will suggest which exercises to swap, avoid or lighten.</p>
+        <h2 class="nudge-card-title" id="gambe-pesanti-titolo"
+            th:text="${gymNoticeToday.onlyLegs()} ? #{dashboard.heavyLegs.title} : #{dashboard.gymNotice.title}">Watch your legs</h2>
+        <p class="nudge-card-text" th:text="#{dashboard.gymNotice.text(${gymNoticeToday.zonesText()})}">Today's schedule loads your legs.</p>
         <label class="nudge-card-hit" for="gambe-pesanti-go" aria-hidden="true"></label>
         <button type="submit" class="btn btn-primary nudge-card-go" id="gambe-pesanti-go" th:text="#{dashboard.heavyLegs.ok}">OK</button>
     </form>

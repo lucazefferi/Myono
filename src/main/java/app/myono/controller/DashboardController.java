@@ -575,8 +575,10 @@ public class DashboardController {
         trace.mark("planned");
         // Gambe pesanti oggi e una corsa dura domani (o oggi): letto qui, disegnato da gatherBanners.
         // Dal 20/11 la carta si chiude con «Va bene» e non torna (Davide): chiusa per quella scheda e quel giorno.
-        app.myono.service.HeavyLegs.Warning legsToday = heavyLegs.forToday(user.id(), athlete.now().today()).orElse(null);
-        model.addAttribute("heavyLegsToday",
+        // E non solo le gambe: ogni zona che la scheda di oggi carica e che pesa (un dolore, un infortunio, i DOMS).
+        app.myono.service.HeavyLegs.Notice legsToday = heavyLegs.noticeForToday(user.id(), athlete.now().today(),
+                java.time.Instant.now(), org.springframework.context.i18n.LocaleContextHolder.getLocale()).orElse(null);
+        model.addAttribute("gymNoticeToday",
                 legsToday != null && heavyLegs.noticeIsSeen(user.id(), legsToday, athlete.now().today()) ? null : legsToday);
 
         // Two days: the last one the athlete trained and the one before it. Reported from a phone,
@@ -848,7 +850,7 @@ public class DashboardController {
                     "/goals?obiettivi#disciplines"));
         }
         // «Attenzione alle gambe» non è più un avviso di questa fila: è una carta sua, con «Va bene» (dashboard/index.html,
-        // `heavyLegsToday`), perché si chiude invece di portare altrove (Davide, 20/11).
+        // `gymNoticeToday`), perché si chiude invece di portare altrove (Davide, 20/11).
         model.addAttribute("setupBanners", List.copyOf(banners));
     }
 
@@ -875,7 +877,9 @@ public class DashboardController {
     public String legsNoticeSeen() {
         UUID userId = currentUserProvider.get().id();
         var today = athlete.now().today();
-        heavyLegs.forToday(userId, today).ifPresent(legs -> heavyLegs.noticeSeen(userId, legs, today));
+        heavyLegs.noticeForToday(userId, today, java.time.Instant.now(),
+                org.springframework.context.i18n.LocaleContextHolder.getLocale())
+                .ifPresent(notice -> heavyLegs.noticeSeen(userId, notice, today));
         return "redirect:/dashboard";
     }
 

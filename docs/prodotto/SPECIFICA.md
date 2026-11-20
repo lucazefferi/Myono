@@ -3489,6 +3489,8 @@ informativo senza vendor lock-in.
 > **[v4.573] (2026-11-20)** Il foglio di un infortunio elenca i referti collegati. La spiegazione di un referto sa gli sport e gli infortuni aperti dell'atleta. Il messaggio del giorno di una seduta ha le cifre dell'obiettivo di oggi, e i messaggi di Java del mattino aspettano il buongiorno del modello quando sta per arrivare. L'informativa è alla 1.32.
 >
 > **[v4.574] (2026-11-20)** La carta «Attenzione alle gambe» della Home dice che all'avvio della scheda Myono proporrà quali esercizi sostituire, evitare o alleggerire, e si chiude con «Va bene». In scheda, sopra al primo esercizio, c'è l'elenco «Cosa ti consiglio di cambiare» (gambe pesanti e avvisi del dolore, con le zone che caricano) con «Ho capito»; i comandi sono nella carta di ogni esercizio. Sostituisce la carta «Gambe pesanti».
+>
+> **[v4.575] (2026-11-20)** La carta della Home non riguarda solo le gambe: dice «La scheda prevista per oggi carica {zone}: quando avvii l'attività ti consiglierò quali modifiche fare», per ogni zona che la scheda di oggi carica e che pesa (dolore, infortunio, DOMS, stanchezza); con le sole gambe il titolo resta «Attenzione alle gambe». L'elenco in scheda si intitola «Cosa ti consiglio di modificare» e dice che in ogni esercizio c'è la rispettiva modifica; i comandi di un esercizio sono in colonna, tutti uguali.
 
 ### RF-18 — Discipline e obiettivi
 

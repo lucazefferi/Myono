@@ -16732,6 +16732,17 @@ html.scambio-fermo { overflow-anchor: none; }
   display: flex;
   margin: 0;
 }
+/* I comandi di un esercizio, nella sua carta (20/11, Davide: «i tre bottoni così fanno schifo, trova un modo per allinearli
+   tutti»): in colonna, tutti larghi uguale e alti uguale - il primo, la proposta, pieno; gli altri sotto. Con la riga che
+   andava a capo a caso, secondo il nome dell'alternativa, i tre non stavano mai allineati. */
+.heavy-legs-here .heavy-legs-actions {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 8px;
+}
+.heavy-legs-here .coach-raise-ask-text { margin-bottom: 16px; }
+.heavy-legs-here .heavy-legs-form { display: block; }
+.heavy-legs-here .heavy-legs-form .btn { width: 100%; margin-top: 0; }
 /* Tolto per oggi: la carta resta, spenta come un esercizio finito, e senza serie da spuntare. */
 .session-exercise.is-left-out > .session-exercise-head { opacity: .6; }
 

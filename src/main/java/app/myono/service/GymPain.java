@@ -642,13 +642,7 @@ public class GymPain {
         String how = howMuch(toDo, planned, worst.keeps(), bodyweight, last, locale);
         String swapTo = lighter == null ? "" : text("pain.gym.ask.lighter", locale, lighter);
         // La zona a parole, per l'elenco in cima alla scheda (20/11): «ginocchio destro», «spalla sinistra», i DOMS del check-up.
-        String zone = worst.pain() != null
-                ? PainAdaptation.label(messages, worst.pain().area(), worst.pain().side(), locale)
-                : worst.injury() != null
-                        ? PainAdaptation.label(messages, worst.injury().area(), worst.injury().side(), locale)
-                        : worst.sore() != null
-                                ? messages.getMessage(worst.sore().messageKey(), null, locale).toLowerCase(locale)
-                                : RecentlyTrained.zonesInWords(worst.tired(), messages, locale);
+        String zone = zoneOf(worst, locale);
         return new Advice(text("pain.gym.ask", locale, capitalized(cause, locale), how, swapTo) + skip,
                 List.of(lower, mine), lighter, zone);
     }
@@ -737,6 +731,39 @@ public class GymPain {
                 : RecentlyTrained.inWords(day, messages, locale);
         return text(yesterday ? "pain.gym.cause.tiredYesterday" : "pain.gym.cause.tiredDayBefore", locale,
                 RecentlyTrained.zonesInWords(zones, messages, locale), what);
+    }
+
+    /** La zona a parole di quello che pesa su un esercizio: «ginocchio destro», i DOMS del check-up, le zone stanche. */
+    private String zoneOf(Worst worst, Locale locale) {
+        return worst.pain() != null
+                ? PainAdaptation.label(messages, worst.pain().area(), worst.pain().side(), locale)
+                : worst.injury() != null
+                        ? PainAdaptation.label(messages, worst.injury().area(), worst.injury().side(), locale)
+                        : worst.sore() != null
+                                ? messages.getMessage(worst.sore().messageKey(), null, locale).toLowerCase(locale)
+                                : RecentlyTrained.zonesInWords(worst.tired(), messages, locale);
+    }
+
+    /**
+     * Le zone che una scheda carica e che oggi pesano - un dolore, un infortunio, i DOMS del check-up, la stanchezza dei giorni
+     * prima -, a parole e senza doppioni, per la carta della Home (20/11, Davide: «idem per qualsiasi altra parte del corpo che
+     * fosse sotto infortunio o dolori»). Le stesse cause e le stesse zone dell'avviso di ogni esercizio in seduta: la Home dice
+     * che ci saranno modifiche, la seduta dice quali. Vuoto quando niente pesa, e allora gli esercizi non si leggono nemmeno.
+     */
+    @Transactional(readOnly = true)
+    public List<String> zonesFor(UUID userId, UUID planId, Instant now, Locale locale) {
+        if (planId == null) {
+            return List.of();
+        }
+        Causes causes = causes(userId, now);
+        if (causes.none()) {
+            return List.of();
+        }
+        java.util.LinkedHashSet<String> zones = new java.util.LinkedHashSet<>();
+        for (TrainingPlanExercise exercise : exercises.inPlans(userId, List.of(planId))) {
+            worst(causes, zonesOf(exercise), now).ifPresent(worst -> zones.add(zoneOf(worst, locale)));
+        }
+        return List.copyOf(zones);
     }
 
     /** «le gambe»: la zona che dicono le gambe pesanti prima di una corsa dura, per l'elenco in cima alla scheda (20/11). */

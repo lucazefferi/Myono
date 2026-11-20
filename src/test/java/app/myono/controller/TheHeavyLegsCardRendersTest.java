@@ -59,7 +59,7 @@ class TheHeavyLegsCardRendersTest {
         assertThat(html).as("la carta delle gambe pesanti di prima non c'è più").doesNotContain("id=\"heavy-legs\"");
 
         String brief = html.substring(card, html.indexOf("</section>", card));
-        assertThat(brief).contains("Cosa ti consiglio di cambiare")
+        assertThat(brief).contains("Cosa ti consiglio di modificare").contains("In ogni esercizio trovi la rispettiva modifica.")
                 .contains("Questi esercizi caricano le gambe, ginocchio destro.")
                 .contains("proposal-row").contains("Goblet squat").contains("tolto per oggi").contains("alleggerisci")
                 .contains("Ho capito").contains("/changes/seen")
