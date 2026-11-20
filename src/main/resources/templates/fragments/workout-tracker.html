@@ -332,7 +332,8 @@
     <section class="card changes-brief" id="changes-brief" th:if="${changes != null and !workout.isFinished()}">
         <p class="card-eyebrow" th:text="#{session.changes.eyebrow}">Coach advice</p>
         <h2 class="heavy-legs-title" th:text="#{session.changes.title}">What I suggest changing</h2>
-        <p class="heavy-legs-lead muted" th:text="#{session.changes.lead(${changes.zonesText()})}">These exercises load your legs.</p>
+        <p class="heavy-legs-lead muted" th:if="${!#lists.isEmpty(changes.zones())}" th:text="#{session.changes.lead(${changes.zonesText()})}">These exercises load your legs. In each exercise you will find its own change.</p>
+        <p class="heavy-legs-lead muted" th:if="${#lists.isEmpty(changes.zones())}" th:text="#{session.changes.lead.none}">In each exercise you will find its own change.</p>
         <ul class="proposal-rows">
             <li class="proposal-row" th:each="row : ${changes.rows()}">
                 <span class="proposal-sign"><span th:replace="~{fragments/icons :: icon('gym')}"></span></span>
@@ -797,12 +798,13 @@
 */-->
 <div th:fragment="legsHere(row)" class="coach-raise-ask pain-advice heavy-legs-here">
     <p class="coach-raise-ask-text">
-        <th:block th:if="${row.leftOut()}" th:text="#{session.heavyLegs.state.leftOut}">Tolto per oggi</th:block>
-        <th:block th:if="${!row.leftOut() and row.replaced()}"
+        <th:block th:if="${row.kept()}" th:text="#{session.heavyLegs.state.kept}">Lasciato com'è</th:block>
+        <th:block th:if="${!row.kept() and row.leftOut()}" th:text="#{session.heavyLegs.state.leftOut}">Tolto per oggi</th:block>
+        <th:block th:if="${!row.kept() and !row.leftOut() and row.replaced()}"
                   th:text="#{session.heavyLegs.state.replaced(${row.replacedFrom()})}">Al posto di Squat</th:block>
-        <th:block th:if="${!row.leftOut() and !row.replaced()}" th:text="#{session.heavyLegs.state.heavy}">Carica le gambe</th:block>
+        <th:block th:if="${!row.kept() and !row.leftOut() and !row.replaced()}" th:text="#{session.heavyLegs.state.heavy}">Carica le gambe</th:block>
     </p>
-        <div class="heavy-legs-actions">
+        <div class="heavy-legs-actions" th:unless="${row.kept()}">
             <th:block th:if="${row.leftOut()}"
                       th:with="label=#{session.heavyLegs.putBack}">
                 <th:block th:replace="~{fragments/workout-tracker :: legsAction(${row}, 'PUT_BACK', ${label}, 'btn btn-secondary btn-sm')}"></th:block>
@@ -820,8 +822,8 @@
                 <th:block th:replace="~{fragments/workout-tracker :: legsAction(${row}, 'LEAVE_OUT', ${label}, 'btn btn-secondary btn-sm')}"></th:block>
             </th:block>
             <th:block th:if="${!row.leftOut() and !row.replaced()}"
-                      th:with="label=#{session.heavyLegs.notHeavy}">
-                <th:block th:replace="~{fragments/workout-tracker :: legsAction(${row}, 'NOT_HEAVY', ${label}, 'btn btn-quiet btn-sm')}"></th:block>
+                      th:with="label=#{session.heavyLegs.keep}">
+                <th:block th:replace="~{fragments/workout-tracker :: legsAction(${row}, 'KEEP', ${label}, 'btn btn-secondary btn-sm')}"></th:block>
             </th:block>
     </div>
 </div>

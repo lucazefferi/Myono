@@ -80,4 +80,25 @@ class TheChangesListSaysWhatToChangeTest {
                 new HeavyLegsBrief.Row(SQUAT, "Squat", null, false, "Chest"))), null, "le gambe"))
                 .as("un cambio dell'atleta non è un consiglio del coach").isEmpty();
     }
+
+    @Test
+    @DisplayName("l'elenco resta finché non si dice «Ho capito»: lasciato com'è, abbassato e tolto restano come righe con il loro stato")
+    void theListStaysAfterTheChoices() {
+        UUID eased = UUID.randomUUID();
+        UUID keptPain = UUID.randomUUID();
+        List<WorkoutExerciseLogView> exercises = List.of(exercise(SQUAT, "Squat"),
+                new WorkoutExerciseLogView(eased, "Military press", null, false, null, false, List.of(), false, null, false,
+                        false, null, null, Boolean.TRUE),
+                new WorkoutExerciseLogView(keptPain, "Panca", null, false, null, false, List.of(), false, null, false,
+                        false, null, null, Boolean.FALSE));
+        HeavyLegsBrief legs = new HeavyLegsBrief("tomorrow.long_run", List.of(
+                new HeavyLegsBrief.Row(SQUAT, "Squat", "Goblet squat", false, null, true)), List.of());
+
+        ChangesBrief brief = ChangesBrief.of(exercises, legs, Map.of(), "le gambe").orElseThrow();
+
+        assertThat(brief.rows()).extracting(ChangesBrief.Row::wordKey).containsExactly("session.changes.word.kept",
+                "session.changes.word.eased", "session.changes.word.kept");
+        assertThat(brief.zones()).as("le decise non hanno più la zona: la frase dice quelle di adesso")
+                .containsExactly("le gambe");
+    }
 }

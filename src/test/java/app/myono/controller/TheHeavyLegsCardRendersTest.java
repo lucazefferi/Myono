@@ -69,7 +69,7 @@ class TheHeavyLegsCardRendersTest {
         // I comandi di sempre, dentro la carta del loro esercizio.
         String squatCard = cardOf(html, SQUAT);
         assertThat(squatCard).contains("Carica le gambe").contains("Fai Goblet squat").contains("Togli per oggi")
-                .contains("Non carica le gambe").contains("value=\"LIGHTEN\"").contains("/exercises/" + SQUAT + "/legs");
+                .contains("Lascia com&#39;è").contains("value=\"LIGHTEN\"").contains("/exercises/" + SQUAT + "/legs");
         assertThat(cardOf(html, STACCO)).contains("Rimetti");
         assertThat(cardOf(html, PRESSA)).contains("Al posto di Leg press").contains("Torna a Leg press");
     }

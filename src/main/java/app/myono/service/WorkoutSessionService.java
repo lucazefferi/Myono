@@ -1874,13 +1874,15 @@ public class WorkoutSessionService {
                     Map<UUID, String> lighter = new java.util.HashMap<>();
                     warning.ifPresent(w -> w.heavy().forEach(h ->
                             lighter.put(h.planExerciseId(), h.lighter())));
+                    java.util.Set<String> kept = keptIn(userId, session);
                     List<HeavyLegsBrief.Row> rows = new java.util.ArrayList<>();
                     List<HeavyLegsBrief.Row> own = new java.util.ArrayList<>();
                     session.getExercises().stream()
                             .filter(e -> e.getPlanExerciseId() != null)
                             .forEach(e -> {
                                 HeavyLegsBrief.Row row = new HeavyLegsBrief.Row(e.getId(), e.getExerciseName(),
-                                        lighter.get(e.getPlanExerciseId()), e.isLeftOut(), e.getReplacedFrom());
+                                        lighter.get(e.getPlanExerciseId()), e.isLeftOut(), e.getReplacedFrom(),
+                                        kept.contains(keptSubject(e.getId())));
                                 if (lighter.containsKey(e.getPlanExerciseId())) {
                                     rows.add(row);
                                 } else if (e.isLeftOut() || e.getReplacedFrom() != null) {
@@ -1905,7 +1907,7 @@ public class WorkoutSessionService {
      * <p>L'alternativa la prende il server dalla scheda, non dal modulo: un nome arrivato dal
      * browser sarebbe un nome qualunque scritto nello storico.
      */
-    public enum HeavyLegsAction { LEAVE_OUT, PUT_BACK, LIGHTEN, UNDO_LIGHTEN, NOT_HEAVY }
+    public enum HeavyLegsAction { LEAVE_OUT, PUT_BACK, LIGHTEN, UNDO_LIGHTEN, NOT_HEAVY, KEEP }
 
     @Transactional
     public void heavyLegs(UUID userId, UUID sessionId, UUID exerciseLogId, HeavyLegsAction action) {
@@ -1930,6 +1932,14 @@ public class WorkoutSessionService {
                                         .map(app.myono.model.TrainingPlanExercise::getLighterAlternative)
                                         .ifPresent(lighter -> putInPlace(exercise, lighter,
                                                 links.of(lighter, null).catalogId()));
+                                // «Lascia com'è» (20/11): solo per oggi, e la scheda non cambia - a differenza di NOT_HEAVY, che
+                                // corregge la lettura per sempre. L'elenco in cima tiene la riga, con lo stato.
+                                case KEEP -> {
+                                    if (changesSeen != null) {
+                                        changesSeen.claim(userId, CoachNudges.Kind.CHANGES_SEEN.name(),
+                                                keptSubject(exercise.getId()));
+                                    }
+                                }
                                 case NOT_HEAVY -> {
                                     planExercise(userId, session, exercise)
                                             .ifPresent(app.myono.model.TrainingPlanExercise::notHeavyLegs);
@@ -2005,7 +2015,12 @@ public class WorkoutSessionService {
 
         /** Un esercizio: com'è adesso, e l'alternativa della scheda quando ce n'è una. */
         public record Row(UUID exerciseLogId, String name, String lighter, boolean leftOut,
-                String replacedFrom) {
+                String replacedFrom, boolean kept) {
+
+            /** Una riga con la proposta ancora da decidere (20/11): come fino ad allora. */
+            public Row(UUID exerciseLogId, String name, String lighter, boolean leftOut, String replacedFrom) {
+                this(exerciseLogId, name, lighter, leftOut, replacedFrom, false);
+            }
 
             public boolean replaced() {
                 return replacedFrom != null;
@@ -2056,6 +2071,12 @@ public class WorkoutSessionService {
                 HeavyLegsBrief.Row heavy = legs == null ? null : legs.rowOf(exercise.id());
                 GymPain.Advice pain = advice == null ? null : advice.get(exercise.id());
                 if (heavy == null && pain == null) {
+                    // Una proposta del dolore già decisa resta nell'elenco con il suo stato, finché non si dice «Ho capito»
+                    // (20/11): «abbassato» o «lasciato com'è». Senza zona: l'avviso non c'è più per dirla.
+                    if (exercise.painEased() != null) {
+                        rows.put(exercise.id(), new Row(exercise.id(), exercise.exerciseName(), "", null, null,
+                                exercise.painEased() ? "session.changes.word.eased" : "session.changes.word.kept"));
+                    }
                     continue;
                 }
                 List<String> here = new java.util.ArrayList<>();
@@ -2070,7 +2091,9 @@ public class WorkoutSessionService {
                 String before = null;
                 String after = null;
                 String word = null;
-                if (heavy != null && heavy.leftOut()) {
+                if (heavy != null && heavy.kept()) {
+                    word = "session.changes.word.kept";
+                } else if (heavy != null && heavy.leftOut()) {
                     word = "session.changes.word.leftOut";
                 } else if (heavy != null && heavy.replaced()) {
                     before = heavy.replacedFrom();
@@ -2096,6 +2119,20 @@ public class WorkoutSessionService {
         public String zonesText() {
             return String.join(", ", zones);
         }
+    }
+
+    /** Il segno «Lascia com'è» su un esercizio di una seduta (20/11): una riga per atleta ed esercizio, come i «Ho capito» (V240). */
+    private static String keptSubject(UUID exerciseLogId) {
+        return "kept:" + exerciseLogId;
+    }
+
+    /** Gli esercizi di questa seduta che l'atleta ha lasciato com'erano, come soggetti ({@link #keptSubject}). */
+    private java.util.Set<String> keptIn(UUID userId, WorkoutSession session) {
+        if (changesSeen == null) {
+            return java.util.Set.of();
+        }
+        return changesSeen.takenAmong(userId, CoachNudges.Kind.CHANGES_SEEN.name(),
+                session.getExercises().stream().map(e -> keptSubject(e.getId())).toList());
     }
 
     /** I «Ho capito» dati: una riga per atleta e seduta (V240). */
