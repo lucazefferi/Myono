@@ -318,12 +318,10 @@ public class TheHomeRendersWholeTest {
                         .post("/activities/" + ActivityPages.corsa().id() + "/delete").param("back", "/dashboard"))
                 .andReturn();
         assertThat(deleted.getResponse().getRedirectedUrl()).isEqualTo("/dashboard#last-session");
-        String main = home(deleted.getFlashMap());
-
-        String said = main.substring(main.indexOf("</header>"), main.indexOf("readiness"));
-        assertThat(said).as("sotto la testata, prima dell'anello")
-                .containsPattern("<div class=\"alert alert-success\" role=\"status\">Attività eliminata.</div>");
-        assertThat(home()).as("e senza niente da dire, niente").doesNotContain("Attività eliminata.");
+        // Dal 20/11 la frase è quella del Cestino, con «Ripristina», e la disegna il layout sopra a ogni pagina
+        // (TheHistoryRowsTest la guarda resa): qui il flash che la porta, e la home che non ne dice una seconda.
+        assertThat((java.util.Map<String, Object>) deleted.getFlashMap()).containsEntry("trashedId", ActivityPages.Server.KEPT);
+        assertThat(home(deleted.getFlashMap())).as("una frase sola: quella del layout").doesNotContain("Attività eliminata.");
     }
 
     /**
@@ -380,7 +378,7 @@ public class TheHomeRendersWholeTest {
         return new app.myono.controller.NutritionController(nutrition, users,
                 new NutritionCardModel(nutrition, users, dailyEnergy, athlete, comments, dietPlans,
                         mock(app.myono.service.NutritionTrendService.class)), currentUser,
-                mock(app.myono.controller.PhotoUploadLimit.class), new app.myono.controller.PhotoIntake(), org.mockito.Mockito.mock(app.myono.service.DashboardService.class));
+                mock(app.myono.controller.PhotoUploadLimit.class), new app.myono.controller.PhotoIntake(), org.mockito.Mockito.mock(app.myono.service.DashboardService.class), org.mockito.Mockito.mock(app.myono.service.TrashService.class));
     }
 
     private String home() throws Exception {

@@ -204,6 +204,29 @@
     <Field name="form"/>
   </Match>
   <!--
+    Il Cestino (20/11, V242): tre metodi di TrashRepository copiano e rimettono le righe di una tabella per nome. Il nome
+    viene da un elenco chiuso del codice (gli alberi ACTIVITY, SESSION, MEAL, CARD e DIET_PLAN, e i collegamenti LINKS),
+    controllato prima di entrare nel testo anche quando arriva da una copia nostra; le colonne dal catalogo di
+    PostgreSQL. Ogni valore dell'atleta - gli id, la copia, il valore di un collegamento - passa come «?»:
+    TheExceptedQueriesGlueNoTextTest li chiama con valori riconoscibili. La condizione di Luca del 13/11 vale anche qui;
+    l'ok per queste tre è da chiedere (DECISIONI 2026-11-20 (5)).
+  -->
+  <Match>
+    <Bug pattern="SQL_INJECTION_SPRING_JDBC"/>
+    <Class name="app.myono.repository.TrashRepository"/>
+    <Method name="captureInto" params="app.myono.repository.TrashRepository$Tree,java.util.List,java.util.List,java.util.List" returns="void"/>
+  </Match>
+  <Match>
+    <Bug pattern="SQL_INJECTION_SPRING_JDBC"/>
+    <Class name="app.myono.repository.TrashRepository"/>
+    <Method name="restore" params="java.util.UUID,java.lang.String" returns="void"/>
+  </Match>
+  <Match>
+    <Bug pattern="SQL_INJECTION_SPRING_JDBC"/>
+    <Class name="app.myono.repository.TrashRepository"/>
+    <Method name="relink" params="java.util.UUID,java.lang.String,java.lang.String,java.lang.String,java.lang.String" returns="void"/>
+  </Match>
+  <!--
     Tre log (CRLF_INJECTION_LOGS, 3): falsi e innocui. Falsi, perché nascono dall'array dei parametri di un log con tre
     valori, che l'analisi considera tutto «sporco» se uno solo ha un'origine che non conosce, anche quando sono UUID e una
     chiave nostra (provato: con due valori, senza array, niente segnalazione). Innocui, perché in produzione i log sono

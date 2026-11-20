@@ -3498,6 +3498,8 @@ informativo senza vendor lock-in.
 
 > **[v4.577] (2026-11-20)** **Le attive di oggi dal telefono non valgono meno degli allenamenti arrivati dal telefono**: Apple Salute somma la giornata tenendo una fonte sola per ogni minuto, e la palestra registrata con un Garmin poteva restarne fuori, con le attive del giorno sotto quelle della seduta da sola. Ora vale la più alta delle due, più gli allenamenti che il telefono non ha visto; in Home («Bruciate oggi») e in Alimentazione («Attive di oggi») (`docs/DECISIONI.md`, 2026-11-20 (4)).
 
+> **[v4.578] (2026-11-20)** **Il Cestino**: un allenamento, un pasto, una scheda o il piano alimentare eliminati restano 30 giorni nel Cestino (voce in fondo al menu laterale, `/cestino`), per tipo, con «Ripristina» e «Svuota il cestino»; ripristinati tornano com'erano, con serie, carichi e collegamenti. Dopo ogni eliminazione la frase «Eliminato. Per 30 giorni lo ritrovi nel Cestino» con «Ripristina». Non ci passano i piani di allenamento, i dati di un consenso ritirato e l'account. Informativa 1.33 (`docs/DECISIONI.md`, 2026-11-20 (5)).
+
 ### RF-18 — Discipline e obiettivi
 
 - «Cosa alleni?»: nove discipline dichiarabili (sette fino al 03/10, [v4.83], [v4.89]), ognuna con le sedute a settimana e — dove un totale

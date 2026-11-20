@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<!--
+  Il Cestino (20/11, mock approvato da Davide: «Mock ok»). Quello che l'atleta ha eliminato negli ultimi trenta giorni,
+  per tipo - allenamenti, pasti, schede, piani alimentari -, una riga per cosa: il nome su una riga, sotto quando era e i
+  suoi numeri, sotto in piccolo quanti giorni restano, e a destra «Ripristina». In fondo «Svuota il cestino» e la frase
+  di cosa non passa di qui. Ogni comando è un modulo: senza script funziona uguale (TrashController).
+-->
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout :: page(~{::title}, ~{::main})}" lang="en">
+<head>
+    <title th:text="#{trash.title}">Bin</title>
+</head>
+<body>
+<main class="app-shell trash-page">
+    <div th:replace="~{fragments/back-link :: back(@{/dashboard})}">Back.</div>
+
+    <header class="page-top">
+        <h1 class="page-title" th:text="#{trash.title}">Bin</h1>
+        <p class="muted" th:text="#{trash.intro(${keptDays})}">What you deleted in the last 30 days.</p>
+    </header>
+
+    <div class="alert alert-notice" role="status" data-arrive-here th:if="${trashSaid}" th:text="#{${trashSaid}}">Done.</div>
+
+    <p class="muted trash-empty" th:if="${trashEmpty}">
+        <span th:text="#{trash.empty(${keptDays})}">Nothing to restore.</span>
+        <a th:href="@{/sessions}" th:text="#{trash.empty.go}">Go to your workouts</a>
+    </p>
+
+    <th:block th:each="group : ${trashGroups}">
+        <h2 class="trash-group" th:text="#{${group.key()}}">Workouts</h2>
+        <ul class="card trash-list">
+            <li class="trash-row" th:each="row : ${group.items()}">
+                <div class="trash-what">
+                    <span class="trash-name" th:text="${row.entry().title()}">Palestra · Ipertrofia</span>
+                    <span class="trash-figures" th:if="${row.figures() != null}" th:text="${row.figures()}">1:15:53 · 18 serie</span>
+                    <span class="trash-left"><span class="trash-when" th:if="${row.when() != null}" th:text="${row.when()}">20 nov</span><span
+                          th:text="#{trash.left(${row.entry().daysLeft()})}">ancora 30 giorni</span></span>
+                </div>
+                <form class="trash-restore" th:action="@{'/cestino/' + ${row.entry().id()} + '/ripristina'}" method="post">
+                    <button class="btn btn-primary btn-sm" type="submit" th:text="#{trash.restore}">Restore</button>
+                </form>
+            </li>
+        </ul>
+    </th:block>
+
+    <form class="trash-empty-all" th:unless="${trashEmpty}" th:action="@{/cestino/svuota}" method="post"
+          th:attr="data-confirm=#{trash.clear.confirm}">
+        <button class="btn btn-secondary" type="submit" th:text="#{trash.clear}">Empty the bin</button>
+    </form>
+    <p class="muted trash-foot" th:text="#{trash.foot}">What you delete by withdrawing a consent does not go through the bin.</p>
+</main>
+</body>
+</html>

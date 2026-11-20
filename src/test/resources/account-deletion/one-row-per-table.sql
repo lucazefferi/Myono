@@ -104,3 +104,5 @@ INSERT INTO open_live_recordings (user_id, client_key, sport, planned_session_id
 INSERT INTO open_live_recordings (user_id, client_key, sport, planned_session_id, started_at) VALUES ('{B}', gen_random_uuid(), 'RUNNING', NULL, now() - interval '1 hour');
 INSERT INTO report_consents (user_id, granted_at, text_version) VALUES ('{A}', now(), 1);
 INSERT INTO medical_reports (id, user_id, name, kind, area, side, taken_on, body) VALUES ('{ID40}', '{A}', '{MARK} referto', 'MRI', 'KNEE', 'RIGHT', current_date, '{MARK} testo');
+INSERT INTO trash_items (id, user_id, kind, title, payload) VALUES (gen_random_uuid(), '{A}', 'MEAL', '{MARK} pasto eliminato', '{"tables":[],"links":[]}'::jsonb);
+INSERT INTO trash_items (id, user_id, kind, title, payload) VALUES (gen_random_uuid(), '{B}', 'MEAL', 'pasto di B', '{"tables":[],"links":[]}'::jsonb);

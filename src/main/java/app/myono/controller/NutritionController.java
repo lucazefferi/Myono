@@ -89,11 +89,14 @@ public class NutritionController {
      * cambiato lo ricalcolano subito, anche quando cambiano oggi, perché fra mezzanotte e le 04:00 oggi è ancora ieri.
      */
     private final app.myono.service.DashboardService dashboard;
+    /** Il Cestino (20/11): un pasto eliminato ci passa, e si ripristina per trenta giorni. */
+    private final app.myono.service.TrashService trash;
 
     public NutritionController(NutritionService nutrition, UserService users,
             NutritionCardModel cardModel, CurrentUserProvider currentUser,
             PhotoUploadLimit photoLimit,
-            PhotoIntake intake, app.myono.service.DashboardService dashboard) {
+            PhotoIntake intake, app.myono.service.DashboardService dashboard, app.myono.service.TrashService trash) {
+        this.trash = trash;
         this.dashboard = dashboard;
         this.photoLimit = photoLimit;
         this.intake = intake;
@@ -186,7 +189,15 @@ public class NutritionController {
             @RequestHeader(value = "HX-Request", required = false) String htmx,
             Model model, RedirectAttributes redirect, HttpServletResponse response) {
 
-        nutrition.delete(currentUser.get().id(), entryId);
+        // Dal Cestino (20/11): copiato, poi eliminato come prima. La frase con «Ripristina»: dopo un rimando la disegna il
+        // layout, con lo script la carta scambiata.
+        trash.throwAwayMeal(currentUser.get().id(), entryId).ifPresent(id -> {
+            if (htmx != null) {
+                model.addAttribute("trashedInPlace", id);
+            } else {
+                redirect.addFlashAttribute("trashedId", id);
+            }
+        });
         dashboard.invalidate(currentUser.get().id());
         return new Answer(null, fromTheHome(back), false, Map.of(), htmx, model, redirect, response)
                 .with(null);

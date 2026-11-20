@@ -52,10 +52,6 @@ public class HeavyLegs {
     /** I «Va bene» dati sulla carta della Home: una riga per atleta, scheda e giorno (V240); null nelle prove, e allora non si chiude. */
     private app.myono.repository.CoachNudgeRepository seen;
 
-    @org.springframework.beans.factory.annotation.Autowired(required = false)
-    public void setSeen(app.myono.repository.CoachNudgeRepository seen) {
-        this.seen = seen;
-    }
 
     private static String noticeSubject(Notice notice, LocalDate today) {
         return "home:" + today + ":" + notice.planId();
@@ -126,6 +122,13 @@ public class HeavyLegs {
 
     public HeavyLegs(TrainingPlanExerciseRepository exercises, TrainingPlanRepository plans,
             PlannedSessionRepository planned, ApplicationEventPublisher events, SessionLoads loads) {
+        this(exercises, plans, planned, events, loads, null);
+    }
+
+    @org.springframework.beans.factory.annotation.Autowired
+    public HeavyLegs(TrainingPlanExerciseRepository exercises, TrainingPlanRepository plans,
+            PlannedSessionRepository planned, ApplicationEventPublisher events, SessionLoads loads, app.myono.repository.CoachNudgeRepository seen) {
+        this.seen = seen;
         this.exercises = exercises;
         this.plans = plans;
         this.planned = planned;

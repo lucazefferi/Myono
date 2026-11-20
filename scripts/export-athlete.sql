@@ -76,6 +76,12 @@ SELECT jsonb_build_object('table', 'week_adaptations', 'row', to_jsonb(t))::text
 UNION ALL
 SELECT jsonb_build_object('table', 'coach_nudges', 'row', to_jsonb(t))::text FROM coach_nudges t JOIN me ON t.user_id = me.id
 UNION ALL
+SELECT jsonb_build_object('table', 'report_consents', 'row', to_jsonb(t))::text FROM report_consents t JOIN me ON t.user_id = me.id
+UNION ALL
+SELECT jsonb_build_object('table', 'medical_reports', 'row', to_jsonb(t))::text FROM medical_reports t JOIN me ON t.user_id = me.id
+UNION ALL
+SELECT jsonb_build_object('table', 'trash_items', 'row', to_jsonb(t))::text FROM trash_items t JOIN me ON t.user_id = me.id
+UNION ALL
 SELECT jsonb_build_object('table', 'named_sport_loads', 'row', to_jsonb(t))::text FROM named_sport_loads t JOIN me ON t.user_id = me.id
 UNION ALL
 SELECT jsonb_build_object('table', 'open_live_recordings', 'row', to_jsonb(t))::text FROM open_live_recordings t JOIN me ON t.user_id = me.id

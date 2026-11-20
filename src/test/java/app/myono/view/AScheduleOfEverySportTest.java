@@ -215,11 +215,11 @@ class AScheduleOfEverySportTest {
                 .contains("class=\"back-link\" href=\"/allenamento?sport=RUNNING\"");
 
         when(server.plans.find(GymPages.ATHLETE, RUN)).thenReturn(java.util.Optional.of(intervals()));
-        when(server.plans.delete(GymPages.ATHLETE, RUN)).thenReturn(true);
+        when(server.trash.throwAwayCard(GymPages.ATHLETE, RUN)).thenReturn(java.util.Optional.of(UUID.randomUUID()));
         assertThat(server.controller.delete(RUN, new org.springframework.web.servlet.mvc.support.RedirectAttributesModelMap()))
                 .isEqualTo("redirect:/allenamento?sport=RUNNING");
         UUID gone = UUID.randomUUID();
-        when(server.plans.delete(GymPages.ATHLETE, gone)).thenReturn(true);
+        when(server.trash.throwAwayCard(GymPages.ATHLETE, gone)).thenReturn(java.util.Optional.of(UUID.randomUUID()));
         assertThat(server.controller.delete(gone, new org.springframework.web.servlet.mvc.support.RedirectAttributesModelMap()))
                 .as("senza lo sport, la scelta e basta").isEqualTo("redirect:/allenamento");
     }

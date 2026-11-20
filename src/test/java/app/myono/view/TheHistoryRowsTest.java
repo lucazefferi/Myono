@@ -26,25 +26,28 @@ class TheHistoryRowsTest {
 
     /**
      * <b>«Attività eliminata.» non si vedeva mai</b> (taglio 5, D5): {@code ActivityController.delete}
-     * la metteva in flash e rimandava allo storico, che non disegnava {@code successKey}. Il giro
-     * intero: l'eliminazione per HTTP, il suo flash, lo storico reso con quel flash.
+     * la metteva in flash e rimandava allo storico, che non disegnava {@code successKey}. Dal 20/11 l'eliminazione passa
+     * dal Cestino, e la frase è quella del Cestino, con «Ripristina», disegnata dal layout su ogni pagina a cui si torna.
+     * Il giro intero: l'eliminazione per HTTP, il suo flash, lo storico reso intero - layout compreso - con quel flash.
      */
     @Test
-    @DisplayName("eliminata un'attivita', lo storico lo dice")
+    @DisplayName("eliminata un'attivita', lo storico lo dice, con «Ripristina»")
     void aDeletedActivitySaysSo() throws Exception {
         ActivityPages.Server server = new ActivityPages.Server();
         var run = ActivityPages.corsa();
         MvcResult deleted = server.mvc.perform(post("/activities/" + run.id() + "/delete")).andReturn();
         assertThat(deleted.getResponse().getRedirectedUrl()).isEqualTo("/sessions");
+        assertThat((Map<String, Object>) deleted.getFlashMap()).containsEntry("trashedId", ActivityPages.Server.KEPT);
 
-        String page = HistoryPages.render(new HistoryPages.Server()
-                .list(0, 5, HistoryPages.giulia(), deleted.getFlashMap()));
+        // Il pezzo del layout che la disegna sopra a ogni pagina, con il flash del rimando nel modello.
+        String page = TemplatePages.view("layout :: trashKept", new java.util.HashMap<>(deleted.getFlashMap()));
 
-        assertThat(TemplatePages.element(page, "role=\"status\""))
+        assertThat(TemplatePages.element(page, "class=\"card trash-kept\""))
                 .as("un avviso che si legge, con il ruolo che lo fa leggere")
-                .contains("alert-success").contains("Attività eliminata.");
-        assertThat(HistoryPages.render(new HistoryPages.Server().list(0, 5, HistoryPages.giulia(), Map.of())))
-                .as("e senza niente da dire, niente avviso").doesNotContain("alert-success");
+                .contains("role=\"status\"").contains("Eliminato. Per 30 giorni lo ritrovi nel Cestino.")
+                .contains("action=\"/cestino/" + ActivityPages.Server.KEPT + "/ripristina\"");
+        assertThat(TemplatePages.view("layout :: trashKept", Map.of()))
+                .as("e senza niente da dire, niente avviso").doesNotContain("trash-kept\"");
     }
 
     @Test

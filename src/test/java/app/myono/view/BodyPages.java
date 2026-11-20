@@ -261,7 +261,7 @@ public final class BodyPages {
             filler = new app.myono.controller.NutritionCardModel(nutrition, users, energy, athlete, comments, dietPlans,
                     mock(app.myono.service.NutritionTrendService.class));
             controller = new app.myono.controller.NutritionController(nutrition, users, filler, signedIn(),
-                    mock(app.myono.controller.PhotoUploadLimit.class), photos, org.mockito.Mockito.mock(app.myono.service.DashboardService.class));
+                    mock(app.myono.controller.PhotoUploadLimit.class), photos, org.mockito.Mockito.mock(app.myono.service.DashboardService.class), org.mockito.Mockito.mock(app.myono.service.TrashService.class));
             mvc = MockMvcBuilders.standaloneSetup(controller).build();
         }
 
@@ -286,6 +286,8 @@ public final class BodyPages {
     public static final class Diet {
         public final app.myono.service.DietVisionService scanner = mock(app.myono.service.DietVisionService.class);
         public final app.myono.service.DietPlanStore store = mock(app.myono.service.DietPlanStore.class);
+        /** Il Cestino (20/11): il piano eliminato ci finisce, con questa riga. */
+        public final app.myono.service.TrashService trash = mock(app.myono.service.TrashService.class);
         public final MockMvc mvc;
 
         /** La carta del cibo che la pagina porta, con i suoi servizi finti. */
@@ -296,7 +298,7 @@ public final class BodyPages {
             app.myono.controller.DietPlanController controller = new app.myono.controller.DietPlanController(
                     scanner, store, signedIn(), athlete(), food.filler, food.comments,
                     mock(app.myono.controller.PhotoUploadLimit.class),
-                    mock(app.myono.controller.PhotoIntake.class));
+                    mock(app.myono.controller.PhotoIntake.class), trash);
             mvc = MockMvcBuilders.standaloneSetup(controller).build();
         }
 

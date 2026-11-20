@@ -1,0 +1,11 @@
+<!--/*
+  La frase dopo un'eliminazione (20/11, il Cestino): «Eliminato. Per 30 giorni lo ritrovi nel Cestino», con «Ripristina».
+  Una sola, per tre posti: il layout dopo un rimando (trashedId nel flash), la lista dello storico e la carta del cibo dopo
+  uno scambio HTMX (trashedId nel modello), che il layout non lo ridisegnano.
+*/-->
+<section th:fragment="kept(id)" class="card trash-kept" role="status">
+    <span th:text="#{trash.kept(${keptDays})}">Deleted. For 30 days you will find it in the Bin.</span>
+    <form th:action="@{'/cestino/' + ${id} + '/ripristina'}" method="post">
+        <button class="btn btn-secondary btn-sm" type="submit" th:text="#{trash.restore}">Restore</button>
+    </form>
+</section>

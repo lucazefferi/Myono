@@ -633,6 +633,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-11-13 (24) — «Registra un pasto» dal comando rapido: la casella sopra la tastiera, a fine stima la vista ferma sui numeri, e «Analizza foto» spento che si legge
 - 2026-11-14 (3) — Registra un pasto passato: un bottone sotto la casella, Ieri o il calendario fino a tre giorni indietro, e il parere del cibo che non resta a dire il falso
 - 2026-11-20 (4) — Le attive del giorno dal telefono non valgono meno degli allenamenti che il telefono ha portato
+- 2026-11-20 (5) — Il Cestino: quello che l'atleta elimina resta 30 giorni, e si ripristina com'era
 
 ### Interfaccia e marchio
 
@@ -51061,4 +51062,55 @@ chiede una versione nuova dell'app e una decisione di Davide su quale delle tre 
 
 Provato: `DailyEnergyServiceTest.theDayIsNotLessThanThePhonesOwnWorkout`, con i numeri di oggi (264 dal telefono, la palestra
 da 472 kcal in 69 minuti): rossa senza la correzione (264), verde con.
+
+## 2026-11-20 (5) — Il Cestino: quello che l'atleta elimina resta 30 giorni, e si ripristina com'era
+
+Davide, 20/11: *«Metti uno storico delle sedute eliminate che per sbaglio ho cancellato una seduta e ho perso tonnellaggio e
+serie eseguite»*, poi *«mettere una voce a parte nel menu laterale, chiamarla cestino, in cui si memorizza tutto ciò che è stato
+eliminato negli ultimi 30 giorni, compresi piani di allenamento, piani alimentari, pasti stimati che poi vengono eliminati,
+attività eseguite»*, e sulla proposta *«Piani di allenamento eliminiamolo, per il resto procedi come hai proposto»*; *«Mock ok»*.
+
+**Prima.** Eliminare una cosa la cancellava subito, con le righe figlie (`ON DELETE CASCADE`): una seduta eliminata per sbaglio
+perdeva serie, carichi e tonnellaggio, senza ritorno. La seduta persa il 20/11 non si recupera dall'app: solo da un backup del
+database, e decide Luca.
+
+**Ora.**
+- **Prima di eliminare, Myono copia** (`TrashService`, `TrashRepository`, V242 `trash_items`): un allenamento (la riga dello
+  storico con le sue fonti e i giri, e la seduta dell'app con esercizi, serie, blocchi e ripetute), un pasto con i suoi alimenti,
+  una scheda con esercizi, serie, blocchi e i suoi posti nei piani e nei test, il piano alimentare. Poi elimina come prima, nella
+  stessa transazione: **le query di storico, settimana, record e calorie non cambiano**, nessuna deve filtrare niente.
+- **La copia la fa PostgreSQL** (`to_jsonb`, e al ripristino `jsonb_populate_recordset`), colonna per colonna dal catalogo: una
+  copia di venti giorni fa si rimette con lo schema di oggi. Quello che nel frattempo è sparito non ferma il ripristino: una
+  colonna che punta a una riga tolta torna vuota, una riga che non può stare senza (il giorno di un piano cancellato) non torna.
+  Le righe di fuori che puntavano dentro - le sedute storiche di una scheda, il risultato di una gara legato a un allenamento -
+  si ricollegano dove il collegamento è ancora vuoto; la seduta in programma la richiude l'evento dell'allenamento ripristinato.
+- **Il Cestino nel menu laterale**, da solo in fondo, e la pagina `/cestino` del mock: per tipo, una riga per cosa (il nome, quando
+  era e i suoi numeri - «1:15:53 · 18 serie · 6.078 kg» -, quanti giorni restano), «Ripristina», e in fondo «Svuota il cestino».
+- **Dopo ogni eliminazione** la frase «Eliminato. Per 30 giorni lo ritrovi nel Cestino» con «Ripristina», sopra a ogni pagina a cui
+  si torna (il layout, `trashedId`), e con lo script nella lista dello storico e nella carta del cibo (`trashedInPlace`). Prende il
+  posto di «Attività eliminata.» e «Piano alimentare eliminato…».
+- **Dopo 30 giorni** la pulizia della notte la toglie (`app.trash.purge-cron`, a fette). Il reset e la cancellazione dell'account
+  la svuotano. L'informativa passa alla **1.33**.
+
+**Non fatto, di proposito.** I **piani di allenamento** no (Davide): rimessi dopo giorni si sovrapporrebbero al piano aperto nel
+frattempo. Il **secondo per secondo** di un orologio no: è il dato più pesante, e si ricarica dal `.FIT`. **«Elimina subito» su una
+riga** no: non era nel mock, c'è «Svuota il cestino». Fuori anche quello che non chiede l'atleta (la seduta dimenticata aperta, la
+scheda scritta due volte da un doppio tocco), i dati di un consenso ritirato e l'account, che vanno via subito; e le cose piccole
+(una serie, un esercizio, un valore di un referto), e referti, dolori, infortuni e record, che sono dati di salute. **Un allenamento
+che il telefono rimanda dopo l'eliminazione** torna da solo nello storico come prima, e il suo ripristino dice «C'è già di nuovo».
+
+**E SpotBugs, a zero** (la regola del 13/11). La CI non parte da giorni, e il lavoro spinto oggi ne aveva lasciate undici: i
+collaboratori presi con un setter (`HeavyLegs`, `WorkoutSessionService`, `MedicalReportService`, la home e lo storico) tornano nel
+costruttore, con il costruttore di prima per le prove - l'eccezione di SpotBugs vale per i costruttori, non per i setter (Luca); le
+liste di tre record si copiano. Le query del Cestino costruite con il nome di una tabella hanno tre eccezioni nuove, con la firma, e
+la prova che ogni valore passa come «?» (`TheExceptedQueriesGlueNoTextTest`): **da approvare da Luca**. E due buchi del lavoro sui
+referti, trovati facendo girare le IT sul banco: l'esportazione dei dati dell'atleta (`scripts/export-athlete.sql`) non aveva
+`medical_reports` né `report_consents`, e ora ha anche il Cestino; e le tre colonne a elenco di `medical_reports` non le confrontava
+nessuno (`EveryStoredEnumFitsItsCheckIT`). La riga del Cestino ha i numeri sotto il nome e la data nella riga piccola («20 NOV ·
+ANCORA 30 GIORNI»): nel mock andavano a capo, e su una riga sola a 390 punti si perdevano («18 se…»).
+
+Provato: `TheBinRestoresWhatItKeptIT` sul PostgreSQL del banco - gli alberi contro il catalogo (rossa togliendo i giri), i
+collegamenti contro il catalogo, una seduta che torna con serie, carichi e riga dello storico, un pasto che un altro atleta non
+vede né ripristina, una scheda che le sedute storiche ritrovano (rossa con un filtro sbagliato), il piano alimentare solo da solo, la
+pulizia dopo trenta giorni; le prove delle pagine con la frase del layout; suite e SpotBugs verdi.
 

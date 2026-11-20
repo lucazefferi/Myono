@@ -120,19 +120,22 @@ public class WorkoutSessionController {
     private final app.myono.service.EffortAsk efforts;
     /** Il nome di una «Palestra libera» nella lingua dell'atleta (14/11); nullo nelle prove, e il servizio ha il suo. */
     private final org.springframework.context.MessageSource messages;
+    /** Il Cestino (20/11): una seduta eliminata dallo storico ci passa, e si ripristina per trenta giorni. */
+    private final app.myono.service.TrashService trash;
 
     /** Senza la domanda dello sforzo e senza le frasi: le prove che costruiscono il controller a mano. */
     public WorkoutSessionController(WorkoutSessionService sessions, TrainingHistoryService history,
             CurrentUserProvider currentUser, WatchLaps watchLaps, app.myono.service.TrainingPlanService plans,
             app.myono.service.ActivityService activities) {
-        this(sessions, history, currentUser, watchLaps, plans, activities, null, null);
+        this(sessions, history, currentUser, watchLaps, plans, activities, null, null, null);
     }
 
     @org.springframework.beans.factory.annotation.Autowired
     public WorkoutSessionController(WorkoutSessionService sessions, TrainingHistoryService history,
             CurrentUserProvider currentUser, WatchLaps watchLaps, app.myono.service.TrainingPlanService plans,
             app.myono.service.ActivityService activities, app.myono.service.EffortAsk efforts,
-            org.springframework.context.MessageSource messages) {
+            org.springframework.context.MessageSource messages, app.myono.service.TrashService trash) {
+        this.trash = trash;
         this.messages = messages;
         this.efforts = efforts;
         this.sessions = sessions;
@@ -197,13 +200,17 @@ public class WorkoutSessionController {
             @RequestParam(required = false) String sport,
             @RequestParam(required = false) String from,
             @RequestHeader(value = "HX-Request", required = false) String htmx,
-            Model model) {
+            Model model, RedirectAttributes redirect) {
 
-        sessions.delete(currentUser.get().id(), sessionId);
+        // Dal Cestino (20/11): copiata, poi eliminata come prima. La frase con «Ripristina» la disegna il layout dopo un
+        // rimando; con lo script la porta la lista scambiata (fragments/workout-history :: historyList).
+        java.util.Optional<UUID> kept = trash.throwAwaySession(currentUser.get().id(), sessionId);
         if (htmx != null) {
             addHistory(model, page, sport);
+            kept.ifPresent(id -> model.addAttribute("trashedInPlace", id));
             return "fragments/workout-history :: historyList";
         }
+        kept.ifPresent(id -> redirect.addFlashAttribute("trashedId", id));
         // Deleted from inside the workout itself: home, not the history list. The workout the
         // athlete was standing in no longer exists, and the page that shows it is gone with it —
         // the home is where the "in esecuzione" reminder was, so it is where they can see that the

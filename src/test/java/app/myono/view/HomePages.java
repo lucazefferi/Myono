@@ -67,6 +67,8 @@ final class HomePages {
     final CurrentAthlete athlete = BodyPages.athlete();
     /** Le gambe pesanti di oggi, che una prova può accendere (20/11). */
     final HeavyLegs heavyLegs = mock(HeavyLegs.class);
+    /** I referti (20/11): la carta «Novità» chiede a lui se è dovuta. */
+    final app.myono.service.MedicalReportService medicalReports = mock(app.myono.service.MedicalReportService.class);
     final DashboardService dashboard = mock(DashboardService.class);
     final PlannedSessionService planned = mock(PlannedSessionService.class);
     final DailyEnergyService dailyEnergy = mock(DailyEnergyService.class);
@@ -121,7 +123,7 @@ final class HomePages {
                 racesWaiting, mock(AthleteEventService.class), mock(MacroCycleService.class),
                 heavyLegs, painFollowUp, mock(app.myono.service.SchedulePlanService.class), org.mockito.Mockito.mock(app.myono.service.WeekAvailabilityService.class), mock(app.myono.service.AdaptedWeekService.class),
                 planNudge,
-                app.myono.view.TheHomeRendersWholeTest.comingUpLine(), nudges, efforts, agreements);
+                app.myono.view.TheHomeRendersWholeTest.comingUpLine(), nudges, efforts, agreements, medicalReports);
         when(athlete.profile()).thenReturn(Optional.empty());
     }
 

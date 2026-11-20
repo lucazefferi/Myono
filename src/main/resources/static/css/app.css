@@ -20315,6 +20315,33 @@ a.workout-load { display: flex; align-items: center; justify-content: center; ga
 .keyboard-bridge { position: fixed; top: 0; left: -100vw; width: 1px; height: 1px; opacity: 0; font-size: 16px; }
 
 /*
+  Il Cestino (20/11, il mock approvato). La pagina: i gruppi con il titolo in maiuscoletto, una carta per gruppo con una
+  riga per cosa - il nome su una riga, i numeri su una riga, quanti giorni restano in piccolo, tutti con i puntini se non
+  ci stanno, e «Ripristina» a destra - e «Svuota il cestino» a tutta larghezza in fondo. E la frase dopo un'eliminazione,
+  in cima alla pagina come gli avvisi (.setup-banners), con «Ripristina» accanto.
+*/
+.trash-group { margin: 24px 0 8px; font-family: var(--cond); font-size: 12px; font-weight: 400; letter-spacing: 1.2px;
+  text-transform: uppercase; color: var(--mut); }
+.card.trash-list { margin: 0; padding: 4px 16px; list-style: none; }
+.trash-row { display: flex; align-items: center; gap: 16px; padding: 16px 0; border-bottom: 1px solid var(--line-soft); }
+.trash-row:last-child { border-bottom: 0; }
+.trash-what { display: flex; flex: 1 1 0; flex-direction: column; gap: 4px; min-width: 0; }
+.trash-name, .trash-figures, .trash-left { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.trash-name { font-size: 16px; }
+.trash-figures { font-size: 14px; }
+.trash-left { font-family: var(--cond); font-size: 11.5px; letter-spacing: 1px; text-transform: uppercase; color: var(--mut); }
+.trash-when::after { content: " · "; }
+.trash-restore { flex: none; margin: 0; }
+.trash-empty-all { margin: 24px 0 0; }
+.trash-empty-all .btn { width: 100%; }
+.trash-foot { margin: 16px 0 0; font-size: 13px; line-height: 1.5; }
+.trash-empty a { white-space: nowrap; }
+.trash-kept-row { max-width: 520px; margin: 16px auto 0; padding: 0 16px; }
+.card.trash-kept { display: flex; align-items: center; gap: 16px; margin: 0 0 16px; padding: 16px; }
+.trash-kept > span { flex: 1 1 0; min-width: 0; font-size: 14.5px; line-height: 1.45; }
+.trash-kept form { flex: none; margin: 0; }
+
+/*
   ========== GALASSIA ==========
 
   Il secondo stile dell'interfaccia, accanto a Bento (Luca, 12/11, sui mock dell'anello e di «Myono dice»: «imposta un selettore

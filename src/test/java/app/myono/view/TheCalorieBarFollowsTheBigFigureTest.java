@@ -164,7 +164,7 @@ class TheCalorieBarFollowsTheBigFigureTest {
                 new NutritionCardModel(nutrition, users, energy, current, mock(app.myono.service.DashboardCommentService.class),
                         mock(app.myono.service.DietPlanStore.class), mock(app.myono.service.NutritionTrendService.class)),
                 signedIn,
-                mock(PhotoUploadLimit.class), photos, org.mockito.Mockito.mock(app.myono.service.DashboardService.class));
+                mock(PhotoUploadLimit.class), photos, org.mockito.Mockito.mock(app.myono.service.DashboardService.class), org.mockito.Mockito.mock(app.myono.service.TrashService.class));
 
         ExtendedModelMap model = new ExtendedModelMap();
         String view = controller.logMeal("pasta al pomodoro e pollo", null, null, null, null, "true", model,

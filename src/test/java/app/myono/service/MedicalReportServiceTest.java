@@ -43,12 +43,15 @@ class MedicalReportServiceTest {
     private ApplicationEventPublisher events;
     private MedicalReportService service;
 
+    /** I pacchetti veri, per i servizi costruiti dentro una prova. */
+    private ResourceBundleMessageSource messages;
+
     @BeforeEach
     void setUp() {
         repository = mock(MedicalReportRepository.class);
         coach = mock(OneShotCoach.class);
         events = mock(ApplicationEventPublisher.class);
-        ResourceBundleMessageSource messages = new ResourceBundleMessageSource();
+        messages = new ResourceBundleMessageSource();
         messages.setBasename("messages");
         messages.setDefaultEncoding("UTF-8");
         service = new MedicalReportService(repository, coach, messages, events);
@@ -219,7 +222,7 @@ class MedicalReportServiceTest {
         when(repository.injuryChoices(eq(ATHLETE), org.mockito.ArgumentMatchers.anyInt())).thenReturn(List.of(
                 new MedicalReportRepository.InjuryChoice(menisco, "Menisco destro", false),
                 new MedicalReportRepository.InjuryChoice(UUID.randomUUID(), "Spalla vecchia", true)));
-        service.setUsers(users);
+        MedicalReportService service = new MedicalReportService(repository, coach, messages, events, users);
         MedicalReport linked = new MedicalReport(UUID.randomUUID(), "RM", MedicalReport.Kind.MRI, BodyArea.KNEE,
                 BodyArea.Side.RIGHT, TODAY, null, null, BODY, null, null, null, menisco, "Menisco destro");
 

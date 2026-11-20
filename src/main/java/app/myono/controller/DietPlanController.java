@@ -56,6 +56,8 @@ import app.myono.service.DietVisionService;
 public class DietPlanController {
 
     private final DietVisionService scanner;
+    /** Il Cestino (20/11): il piano alimentare eliminato ci passa, e si ripristina per trenta giorni. */
+    private final app.myono.service.TrashService trash;
     private final PhotoUploadLimit photoLimit;
     private final PhotoIntake intake;
     private final DietPlanStore store;
@@ -68,7 +70,8 @@ public class DietPlanController {
             CurrentUserProvider currentUser, CurrentAthlete athlete,
             NutritionCardModel cardModel, DashboardCommentService comments,
             PhotoUploadLimit photoLimit,
-            PhotoIntake intake) {
+            PhotoIntake intake, app.myono.service.TrashService trash) {
+        this.trash = trash;
         this.photoLimit = photoLimit;
         this.intake = intake;
         this.scanner = scanner;
@@ -178,8 +181,8 @@ public class DietPlanController {
      */
     @PostMapping("/diet/plan/delete")
     public String forget(RedirectAttributes redirect) {
-        store.forget(currentUser.get().id());
-        redirect.addFlashAttribute("dietSuccess", "diet.plan.deleted");
+        // Dal Cestino (20/11): copiato, poi eliminato come prima; la frase con «Ripristina» la disegna il layout.
+        trash.throwAwayDietPlan(currentUser.get().id()).ifPresent(id -> redirect.addFlashAttribute("trashedId", id));
         return "redirect:/diet#piano";
     }
 

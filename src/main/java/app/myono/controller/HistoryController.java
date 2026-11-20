@@ -65,14 +65,18 @@ public class HistoryController {
     /** I referti medici (20/11): quelli collegati a un infortunio si elencano nel suo foglio; null nelle prove, e allora non ci sono. */
     private app.myono.service.MedicalReportService medicalReports;
 
-    @org.springframework.beans.factory.annotation.Autowired(required = false)
-    public void setMedicalReports(app.myono.service.MedicalReportService medicalReports) {
-        this.medicalReports = medicalReports;
-    }
 
     public HistoryController(HistoryAndRecordsService history, AthleteEventService events,
             AthleteResultService results, app.myono.service.RaceRuns raceRuns, CurrentUserProvider currentUser,
             CurrentAthlete athlete, app.myono.service.PainFollowUp pains, ChatService chat) {
+        this(history, events, results, raceRuns, currentUser, athlete, pains, chat, null);
+    }
+
+    @org.springframework.beans.factory.annotation.Autowired
+    public HistoryController(HistoryAndRecordsService history, AthleteEventService events,
+            AthleteResultService results, app.myono.service.RaceRuns raceRuns, CurrentUserProvider currentUser,
+            CurrentAthlete athlete, app.myono.service.PainFollowUp pains, ChatService chat, app.myono.service.MedicalReportService medicalReports) {
+        this.medicalReports = medicalReports;
         this.pains = pains;
         this.chat = chat;
         this.history = history;

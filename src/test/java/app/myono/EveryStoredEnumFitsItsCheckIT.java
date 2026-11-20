@@ -90,6 +90,12 @@ class EveryStoredEnumFitsItsCheckIT extends DatabaseIntegrationTestBase {
             Map.entry("week_adaptations.state", ids(app.myono.model.MorningCheckState.values(), Enum::name)),
             // I motivi dei messaggi del coach (V206): scritti da JDBC con name().
             Map.entry("coach_nudges.kind", ids(app.myono.service.CoachNudges.Kind.values(), Enum::name)),
+            // I referti medici (V237): tipo, zona e lato scritti da MedicalReportRepository con name().
+            Map.entry("medical_reports.kind", ids(app.myono.dto.MedicalReport.Kind.values(), Enum::name)),
+            Map.entry("medical_reports.area", ids(app.myono.model.BodyArea.values(), Enum::name)),
+            Map.entry("medical_reports.side", ids(app.myono.model.BodyArea.Side.values(), Enum::name)),
+            // Il tipo di una riga del Cestino (V242): scritto da TrashRepository con name().
+            Map.entry("trash_items.kind", ids(app.myono.service.TrashService.Kind.values(), Enum::name)),
             Map.entry("open_live_recordings.sport", app.myono.service.LiveWorkoutService.LIVE_SPORTS.stream()
                     .map(app.myono.model.SportType::id).toList()),
             // La lettura del nome di uno sport «Altro» (V233): la scrive NamedSportLoadRepository con name().
