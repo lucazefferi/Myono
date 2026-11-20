@@ -503,7 +503,10 @@ again - see the consent paragraph above.
    type/range, then copies only known fields. Since 2026-09-24 the plugins no longer read the source
    application or the modification time, and the page drops them if an older plugin still sends
    them: the server kept them for nothing (scan S-164), and which app or watch an athlete uses is
-   data not to ask for. It sends groups of at most 100;
+   data not to ask for. **Since 2026-11-20 the iOS plugin sends one yes/no instead, `inThePhoneDay`**: whether Apple recorded
+   the workout (`sourceRevision` starting with `com.apple.`), so that Apple Health already counts it in the day's active
+   calories and the server does not add it again (V243, `DECISIONI.md` 2026-11-20 (6)); never the app's name. Android does
+   not send it. It reaches the phones only with a new build from the `mobile` workflow. It sends groups of at most 100;
    `POST /api/health/workouts` repeats strict validation under a 64 KiB per-request cap. The server
    derives tenant, pace and TRIMP, normalizes sport/cadence and enters the same provider-neutral
    activity path used by `.FIT` files.

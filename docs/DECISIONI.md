@@ -634,6 +634,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-11-14 (3) — Registra un pasto passato: un bottone sotto la casella, Ieri o il calendario fino a tre giorni indietro, e il parere del cibo che non resta a dire il falso
 - 2026-11-20 (4) — Le attive del giorno dal telefono non valgono meno degli allenamenti che il telefono ha portato
 - 2026-11-20 (5) — Il Cestino: quello che l'atleta elimina resta 30 giorni, e si ripristina com'era
+- 2026-11-20 (6) — Le attive di oggi sono la giornata del telefono più gli allenamenti, e il telefono dice quali ha già
 
 ### Interfaccia e marchio
 
@@ -51152,3 +51153,40 @@ prima di spingere:
 E nelle altre due voci di oggi, (3) e (4), le correzioni scritte lì. Provato: tre IT nuove in `TheBinRestoresWhatItKeptIT` (la copia
 senza `created_at` e con il secondo per secondo, rossa senza il filtro delle colonne; il consenso ritirato; la stessa disciplina
 nell'ora), sul PostgreSQL del banco.
+
+## 2026-11-20 (6) — Le attive di oggi sono la giornata del telefono più gli allenamenti, e il telefono dice quali ha già
+
+Davide, la sera, con la Home in v1.14.0 («Bruciate oggi» 369 attive): *«Le attive di tutto il giorno corrispondono alle sole attive
+dell'allenamento non va bene. Alimentazione e home devono mostrare il totale delle attive della giornata+allenamenti fatti»*. Alla
+domanda su chi registra con l'Apple Watch (che Salute conta già nella giornata, e che sommato sarebbe contato due volte) ha scelto
+*«Somma, e app ora»*: sommare subito, e far dire al telefono quali allenamenti ha già.
+
+**Prima** (la voce (4), in produzione da un'ora): le attive del giorno erano la più alta fra la giornata del telefono e gli
+allenamenti arrivati da lui. Con Salute a ~200 e la palestra del Garmin a 369, la carta diceva 369: la giornata spariva.
+
+**Ora.**
+- **Si sommano**: le attive della giornata del telefono più quelle di ogni allenamento di oggi, arrivato dal telefono o no
+  (`DailyEnergyService`). Resta fuori solo l'allenamento che il telefono dice già dentro la sua giornata, e per quelli vale il
+  pavimento della voce (4).
+- **Il telefono lo dice con un sì o un no** (`inThePhoneDay` nell'allenamento, `activity_sources.in_phone_day`, V243): su iPhone
+  sì quando l'allenamento l'ha registrato Apple (l'Apple Watch, Fitness: `sourceRevision` con `com.apple.`), perché Salute somma la
+  giornata tenendo una fonte sola per minuto e la fonte di Apple è di solito in cima; no per un'altra app (Garmin Connect, Strava),
+  che di solito resta fuori. **Mai il nome dell'app**: S-164 l'aveva tolto perché quale app usa l'atleta è un dato da non chiedere,
+  e un sì o un no non lo dice. Un'app di prima non manda il segno, e allora si somma; un segno assente non cancella quello scritto.
+- **Android non lo manda**: Health Connect non ha una fonte «di sistema» che si riconosca allo stesso modo, e lì si somma sempre.
+- **Un caso che il segno sbaglia, scritto**: un'app non di Apple che registra *con* l'Apple Watch (Strava sul Watch) manda «no», ma
+  il Watch misura comunque i minuti e Salute li tiene nella giornata: quell'allenamento si conta due volte. Il segno guarda chi ha
+  scritto l'allenamento, non chi ha scritto le calorie di quei minuti; saperlo vorrebbe una lettura dei campioni per minuto.
+
+**Il prezzo, scelto sapendolo.** Finché l'app sul telefono non è la build nuova, chi registra con l'Apple Watch vede l'allenamento
+contato due volte (nella giornata di Salute e di nuovo da solo); su Android sempre, per un allenamento che Health Connect conta già.
+La build nuova si lancia dal workflow `mobile` (iPhone su TestFlight; Android aspetta i segreti della firma, DA-FARE §64).
+
+**Non fatto, di proposito.** Togliere dalla giornata del telefono i minuti dell'allenamento (la somma esatta): il telefono manda il
+totale del giorno, non i minuti, e chiederli è un'altra build e un'altra lettura. La voce (4) diceva il contrario («sommare la
+seduta alla giornata conterebbe due volte»): vale ancora per gli allenamenti con il segno.
+
+Provato: `DailyEnergyServiceTest.theDayAndThePhonesWorkoutAddUp` (264 di giornata più la palestra, rossa con la regola di prima),
+le prove di prima riscritte sul segno; `ThePhoneSaysWhatIsInItsDayIT` (scritto, letto, non cancellato da un'app di prima) e
+`HealthSyncIT.theSignOfThePhoneDayReachesTheObservation` (solo un booleano JSON) sul PostgreSQL del banco; la pagina in
+`mobile/tests/protocol.test.mjs`.
