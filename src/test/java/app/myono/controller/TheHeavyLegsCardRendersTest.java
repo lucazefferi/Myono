@@ -60,7 +60,7 @@ class TheHeavyLegsCardRendersTest {
 
         String brief = html.substring(card, html.indexOf("</section>", card));
         assertThat(brief).contains("Cosa ti consiglio di modificare").contains("In ogni esercizio trovi la rispettiva modifica.")
-                .contains("Questi esercizi caricano le gambe, ginocchio destro.")
+                .contains("Questi esercizi caricano le gambe, il ginocchio destro.")
                 .contains("proposal-row").contains("Goblet squat").contains("tolto per oggi").contains("alleggerisci")
                 .contains("Ho capito").contains("/changes/seen")
                 .as("i comandi non sono nell'elenco").doesNotContain("Togli per oggi").doesNotContain("value=\"LIGHTEN\"");
@@ -69,7 +69,7 @@ class TheHeavyLegsCardRendersTest {
         // I comandi di sempre, dentro la carta del loro esercizio.
         String squatCard = cardOf(html, SQUAT);
         assertThat(squatCard).contains("Carica le gambe").contains("Fai Goblet squat").contains("Togli per oggi")
-                .contains("Lascia com&#39;è").contains("value=\"LIGHTEN\"").contains("/exercises/" + SQUAT + "/legs");
+                .contains("Lascialo così").contains("value=\"LIGHTEN\"").contains("/exercises/" + SQUAT + "/legs");
         assertThat(cardOf(html, STACCO)).contains("Rimetti");
         assertThat(cardOf(html, PRESSA)).contains("Al posto di Leg press").contains("Torna a Leg press");
     }
@@ -194,7 +194,7 @@ class TheHeavyLegsCardRendersTest {
                 new HeavyLegsBrief.Row(STACCO, "Stacco", "Glute bridge", true, null),
                 new HeavyLegsBrief.Row(PRESSA, "Leg extension", "Leg extension", false, "Leg press")), List.of()));
         context.setVariable("changes", new app.myono.service.WorkoutSessionService.ChangesBrief(
-                List.of("le gambe", "ginocchio destro"), List.of(
+                List.of("le gambe", "il ginocchio destro"), List.of(
                 new app.myono.service.WorkoutSessionService.ChangesBrief.Row(SQUAT, "Squat", "le gambe", "Squat",
                         "Goblet squat", null),
                 new app.myono.service.WorkoutSessionService.ChangesBrief.Row(STACCO, "Stacco", "le gambe", null, null,

@@ -2042,11 +2042,16 @@ public class WorkoutSessionService {
      * @param zones le zone dette a parole, senza doppioni: «le gambe, ginocchio destro»
      * @param rows  una riga per esercizio, nell'ordine della scheda
      */
-    public record ChangesBrief(List<String> zones, List<Row> rows) {
+    public record ChangesBrief(List<String> zones, List<Row> rows, String zonesText) {
         /** Le collezioni ricevute, copiate: il record non cambia con chi le ha passate (DECISIONI 2026-11-13 (17)). */
         public ChangesBrief {
             zones = zones == null ? null : java.util.Collections.unmodifiableList(new java.util.ArrayList<>(zones));
             rows = rows == null ? null : java.util.Collections.unmodifiableList(new java.util.ArrayList<>(rows));
+        }
+
+        /** Con le zone unite da virgole: le prove che non passano da {@link GymPain#inWords}. */
+        public ChangesBrief(List<String> zones, List<Row> rows) {
+            this(zones, rows, zones == null ? "" : String.join(", ", zones));
         }
 
         /**
@@ -2064,7 +2069,7 @@ public class WorkoutSessionService {
          * @return vuoto quando non c'è niente da consigliare
          */
         public static Optional<ChangesBrief> of(List<app.myono.dto.WorkoutExerciseLogView> exercises, HeavyLegsBrief legs,
-                Map<UUID, GymPain.Advice> advice, String legsWord) {
+                Map<UUID, GymPain.Advice> advice, String legsWord, java.util.function.Function<List<String>, String> inWords) {
             Map<UUID, Row> rows = new java.util.LinkedHashMap<>();
             java.util.LinkedHashSet<String> zones = new java.util.LinkedHashSet<>();
             for (app.myono.dto.WorkoutExerciseLogView exercise : exercises) {
@@ -2083,8 +2088,8 @@ public class WorkoutSessionService {
                 if (heavy != null) {
                     here.add(legsWord);
                 }
-                if (pain != null && pain.zone() != null) {
-                    here.add(pain.zone());
+                if (pain != null) {
+                    here.addAll(pain.zones());
                 }
                 zones.addAll(here);
                 String name = exercise.exerciseName();
@@ -2110,15 +2115,13 @@ public class WorkoutSessionService {
                         word = heavy != null ? "session.changes.word.avoid" : "session.changes.word.lighten";
                     }
                 }
-                rows.put(exercise.id(), new Row(exercise.id(), name, String.join(", ", here), before, after, word));
+                rows.put(exercise.id(), new Row(exercise.id(), name, inWords.apply(here), before, after, word));
             }
-            return rows.isEmpty() ? Optional.empty() : Optional.of(new ChangesBrief(List.copyOf(zones), List.copyOf(rows.values())));
+            return rows.isEmpty() ? Optional.empty()
+                    : Optional.of(new ChangesBrief(List.copyOf(zones), List.copyOf(rows.values()), inWords.apply(List.copyOf(zones))));
         }
 
-        /** Le zone, per la frase «Questi esercizi caricano …». */
-        public String zonesText() {
-            return String.join(", ", zones);
-        }
+
     }
 
     /** Il segno «Lascia com'è» su un esercizio di una seduta (20/11): una riga per atleta ed esercizio, come i «Ho capito» (V240). */
@@ -2162,7 +2165,7 @@ public class WorkoutSessionService {
                 changesSubject(workout.id()))) {
             return Optional.empty();
         }
-        return ChangesBrief.of(workout.exercises(), legs, advice, gymPain.legsWord(locale));
+        return ChangesBrief.of(workout.exercises(), legs, advice, gymPain.legsWord(locale), items -> gymPain.inWords(items, locale));
     }
 
     /** «Ho capito» sull'elenco di questa seduta: la chiude, e non torna. La seduta dev'essere dell'atleta. */

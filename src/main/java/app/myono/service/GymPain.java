@@ -252,13 +252,14 @@ public class GymPain {
      *                ({@code TrainingPlanExercise#getLighterAlternative}). Dal 06/11 la frase la nomina, e la sostituzione
      *                passa da «Sostituisci con un altro esercizio». Senza una lettura non se ne inventa una.
      */
-    public record Advice(String text, List<Button> buttons, String lighter, String zone) {
+    public record Advice(String text, List<Button> buttons, String lighter, List<String> zones) {
         /** Le collezioni ricevute, copiate: il record non cambia con chi le ha passate (DECISIONI 2026-11-13 (17)). */
         public Advice {
             buttons = buttons == null ? null : java.util.Collections.unmodifiableList(new java.util.ArrayList<>(buttons));
+            zones = zones == null ? List.of() : java.util.Collections.unmodifiableList(new java.util.ArrayList<>(zones));
         }
 
-        /** Un avviso senza la zona detta a parole (20/11): come fino ad allora. */
+        /** Un avviso senza le zone dette a parole (20/11): come fino ad allora. */
         public Advice(String text, List<Button> buttons, String lighter) {
             this(text, buttons, lighter, null);
         }
@@ -642,9 +643,8 @@ public class GymPain {
         String how = howMuch(toDo, planned, worst.keeps(), bodyweight, last, locale);
         String swapTo = lighter == null ? "" : text("pain.gym.ask.lighter", locale, lighter);
         // La zona a parole, per l'elenco in cima alla scheda (20/11): «ginocchio destro», «spalla sinistra», i DOMS del check-up.
-        String zone = zoneOf(worst, locale);
         return new Advice(text("pain.gym.ask", locale, capitalized(cause, locale), how, swapTo) + skip,
-                List.of(lower, mine), lighter, zone);
+                List.of(lower, mine), lighter, zonesOf(worst, locale));
     }
 
     /**
@@ -733,15 +733,32 @@ public class GymPain {
                 RecentlyTrained.zonesInWords(zones, messages, locale), what);
     }
 
-    /** La zona a parole di quello che pesa su un esercizio: «ginocchio destro», i DOMS del check-up, le zone stanche. */
-    private String zoneOf(Worst worst, Locale locale) {
-        return worst.pain() != null
-                ? PainAdaptation.label(messages, worst.pain().area(), worst.pain().side(), locale)
-                : worst.injury() != null
-                        ? PainAdaptation.label(messages, worst.injury().area(), worst.injury().side(), locale)
-                        : worst.sore() != null
-                                ? messages.getMessage(worst.sore().messageKey(), null, locale).toLowerCase(locale)
-                                : RecentlyTrained.zonesInWords(worst.tired(), messages, locale);
+    /**
+     * Le zone a parole di quello che pesa su un esercizio, ognuna con il suo articolo («la spalla sinistra», «il ginocchio
+     * destro», «le spalle» per i DOMS, «i polpacci» per la stanchezza): per le frasi in elenco, dove l'articolo o c'è su tutte o
+     * non c'è su nessuna (20/11, Davide: «se metti un articolo poi lo metti sempre»).
+     */
+    private List<String> zonesOf(Worst worst, Locale locale) {
+        if (worst.pain() != null) {
+            return List.of(PainAdaptation.zonePhrase(messages, worst.pain().area(), worst.pain().side(), locale));
+        }
+        if (worst.injury() != null) {
+            return List.of(PainAdaptation.zonePhrase(messages, worst.injury().area(), worst.injury().side(), locale));
+        }
+        if (worst.sore() != null) {
+            return List.of(messages.getMessage("session.zone.sore." + worst.sore().name().toLowerCase(Locale.ROOT), null, locale));
+        }
+        return worst.tired().stream().sorted().limit(3)
+                .map(area -> PainAdaptation.zonePhrase(messages, area, BodyArea.Side.NONE, locale)).toList();
+    }
+
+    /** Un elenco a parole: «A», «A e B», «A, B e C». */
+    public String inWords(List<String> items, Locale locale) {
+        if (items.size() < 2) {
+            return String.join("", items);
+        }
+        return String.join(", ", items.subList(0, items.size() - 1)) + " "
+                + messages.getMessage("session.changes.and", null, locale) + " " + items.get(items.size() - 1);
     }
 
     /**
@@ -761,7 +778,7 @@ public class GymPain {
         }
         java.util.LinkedHashSet<String> zones = new java.util.LinkedHashSet<>();
         for (TrainingPlanExercise exercise : exercises.inPlans(userId, List.of(planId))) {
-            worst(causes, zonesOf(exercise), now).ifPresent(worst -> zones.add(zoneOf(worst, locale)));
+            worst(causes, zonesOf(exercise), now).ifPresent(worst -> zones.addAll(zonesOf(worst, locale)));
         }
         return List.copyOf(zones);
     }

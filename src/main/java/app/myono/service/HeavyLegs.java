@@ -195,7 +195,10 @@ public class HeavyLegs {
             List<String> others = pain == null ? List.of() : pain.zonesFor(userId, gym.getPlanId(), now, locale);
             zones.addAll(others);
             if (!zones.isEmpty()) {
-                return Optional.of(new Notice(gym.getPlanId(), List.copyOf(zones), legs && others.isEmpty()));
+                // «le gambe, la spalla sinistra e il gomito destro»: l'articolo su tutte, e la «e» prima dell'ultima.
+                List<String> all = List.copyOf(zones);
+                return Optional.of(new Notice(gym.getPlanId(), all, legs && others.isEmpty(),
+                        pain == null ? String.join(", ", all) : pain.inWords(all, locale)));
             }
         }
         return Optional.empty();
@@ -206,15 +209,15 @@ public class HeavyLegs {
      *
      * @param onlyLegs solo le gambe, senza altre zone: il titolo di sempre, «Attenzione alle gambe»
      */
-    public record Notice(UUID planId, List<String> zones, boolean onlyLegs) {
+    public record Notice(UUID planId, List<String> zones, boolean onlyLegs, String zonesText) {
         /** Le collezioni ricevute, copiate: il record non cambia con chi le ha passate (DECISIONI 2026-11-13 (17)). */
         public Notice {
             zones = zones == null ? null : java.util.Collections.unmodifiableList(new java.util.ArrayList<>(zones));
         }
 
-        /** Le zone per la frase: «le gambe, ginocchio destro». */
-        public String zonesText() {
-            return String.join(", ", zones);
+        /** Con le zone unite da virgole: le prove che non passano da {@link GymPain#inWords}. */
+        public Notice(UUID planId, List<String> zones, boolean onlyLegs) {
+            this(planId, zones, onlyLegs, zones == null ? "" : String.join(", ", zones));
         }
     }
 

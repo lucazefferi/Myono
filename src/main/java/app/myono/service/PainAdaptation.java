@@ -141,6 +141,17 @@ final class PainAdaptation {
                         new Object[] {name}, locale);
     }
 
+    /**
+     * La zona con il suo articolo e il suo lato, per le frasi in elenco (20/11): «la spalla sinistra», «il ginocchio destro»,
+     * «entrambe le spalle», «il collo». Una chiave per zona e lato (`session.zone.<zona>.<lato>`), perché il lato si accorda
+     * con il genere e il «tutti e due» cambia l'articolo.
+     */
+    static String zonePhrase(org.springframework.context.MessageSource messages, BodyArea area, BodyArea.Side side,
+            java.util.Locale locale) {
+        return messages.getMessage("session.zone." + area.name().toLowerCase(java.util.Locale.ROOT) + "."
+                + (side == null ? BodyArea.Side.NONE : side).name().toLowerCase(java.util.Locale.ROOT), null, locale);
+    }
+
     /** «gambe, polpacci»: le zone del check-up come le legge una frase. */
     static String soreLabel(org.springframework.context.MessageSource messages, Sore sore, java.util.Locale locale) {
         return sore.areas().stream().map(area -> messages.getMessage(area.messageKey(), null, locale).toLowerCase(locale))
