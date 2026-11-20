@@ -10513,7 +10513,9 @@ body.is-dragging-session * {
   display: flex;
   align-items: center;
   gap: 8px;
-  width: min(430px, calc(100vw - 32px));
+  /* Larga come la barra in basso (Davide, 20/11: «deve essere allineato alla barra sotto»): stessi margini laterali, stesso tetto. */
+  width: calc(100% - 44px);
+  max-width: 460px;
   box-sizing: border-box;
   /* "Lo renderei leggermente piu' grande": un gradino, non una scatola nuova - il numero da 19 a
      22, l'anello da 36 a 40, e l'aria che serve a tenerli. Piu' di cosi' e la pillola comincia a
@@ -10591,7 +10593,8 @@ body.is-dragging-session * {
   font-family: var(--sans);
   /* 30, non 22 (02/11, Luca: «ingrandisci font del timer riposo»): si legge da terra, con il telefono sul pavimento. */
   font-size: 30px;
-  font-weight: 400;
+  /* In grassetto (Davide, 20/11): il secondo peso di Jost, 500 - un 600 non ha il suo file (TwoWeightsPerFontTest). */
+  font-weight: 500;
   line-height: 1;
   font-variant-numeric: tabular-nums;
   color: var(--ink);
@@ -10625,7 +10628,9 @@ body.is-dragging-session * {
      Sessantaquattro e non settantadue: quello che si toglie qui e' larghezza che va al nome
      dell'esercizio, e il bersaglio resta sopra i quaranta pixel per lato. */
   width: auto;
-  min-width: 64px;
+  /* Ottanta (Davide, 20/11: «i bottoni +30 e Salta più larghi per riempire lo spazio vuoto rimasto»): lo spazio fra la serie e
+     i comandi c'era vuoto, e il nome dell'esercizio ha comunque quello che resta. */
+  min-width: 80px;
   min-height: 36px;
   margin-top: 0;
   padding: 0 8px;
