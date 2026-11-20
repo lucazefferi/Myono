@@ -241,3 +241,4 @@ V237__medical_reports.sql -2002769656
 V238__the_report_notice_is_answered_once.sql -656056746
 V239__a_report_can_name_its_injury.sql 355914230
 V240__the_plan_changes_are_said_once.sql 1895056663
+V241__the_athletes_correction_is_gone.sql 1542182703

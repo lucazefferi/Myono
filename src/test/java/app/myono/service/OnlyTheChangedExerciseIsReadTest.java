@@ -84,30 +84,6 @@ class OnlyTheChangedExerciseIsReadTest {
     }
 
     @Test
-    @DisplayName("la correzione dell'atleta resta finché l'esercizio non viene rinominato")
-    void theAthleteHasTheLastWord() {
-        TrainingPlanExercise exercise = exercise("Hip thrust");
-        exercise.read("Hip thrust", ExerciseLoad.HEAVY_LEGS, "Glute bridge");
-        exercise.notHeavyLegs();
-
-        assertThat(exercise.getMuscleLoad()).isEqualTo(ExerciseLoad.OTHER);
-        assertThat(exercise.needsReading()).isFalse();
-        assertThat(exercise.read("Hip thrust", ExerciseLoad.HEAVY_LEGS, "Glute bridge"))
-                .as("una rilettura non la sovrascrive").isFalse();
-
-        exercise.update("HIP THRUST", null);
-        assertThat(exercise.getMuscleLoad()).as("le maiuscole non sono un nome nuovo").isEqualTo(ExerciseLoad.OTHER);
-        assertThat(exercise.read("Hip thrust", ExerciseLoad.HEAVY_LEGS, "Glute bridge")).isFalse();
-
-        exercise.update("Stacco", null);
-        assertThat(exercise.needsReading()).as("un nome nuovo è un esercizio nuovo").isTrue();
-    }
-
-    /**
-     * Il nome standard del catalogo al posto di quello scritto (Luca, 05/10): è lo stesso esercizio, quindi la lettura
-     * fatta per il nome scritto resta, e non si paga una seconda volta.
-     */
-    @Test
     @DisplayName("il nome standard al posto di quello scritto non è un esercizio nuovo: la lettura resta")
     void theStandardNameKeepsTheReading() {
         TrainingPlanExercise bench = exercise("panca piana");

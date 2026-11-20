@@ -1900,14 +1900,13 @@ public class WorkoutSessionService {
      * Cosa fare di un esercizio di gambe pesanti in questa seduta.
      *
      * <p><b>Solo per questa seduta</b>: <i>«proporre di eliminare esercizi di gambe pesanti da quella
-     * scheda solo per quella seduta»</i>. La scheda non cambia, tranne che con {@code NOT_HEAVY},
-     * che è l'atleta che corregge la lettura - e quella vale per la scheda, perché è un fatto
-     * sull'esercizio e non sulla giornata.
+     * scheda solo per quella seduta»</i>. La scheda non cambia mai (dal 20/11 nemmeno per «non carica le
+     * gambe», che è stato tolto: le condizioni cambiano, e la proposta deve tornare ogni volta).
      *
      * <p>L'alternativa la prende il server dalla scheda, non dal modulo: un nome arrivato dal
      * browser sarebbe un nome qualunque scritto nello storico.
      */
-    public enum HeavyLegsAction { LEAVE_OUT, PUT_BACK, LIGHTEN, UNDO_LIGHTEN, NOT_HEAVY, KEEP }
+    public enum HeavyLegsAction { LEAVE_OUT, PUT_BACK, LIGHTEN, UNDO_LIGHTEN, KEEP }
 
     @Transactional
     public void heavyLegs(UUID userId, UUID sessionId, UUID exerciseLogId, HeavyLegsAction action) {
@@ -1932,20 +1931,13 @@ public class WorkoutSessionService {
                                         .map(app.myono.model.TrainingPlanExercise::getLighterAlternative)
                                         .ifPresent(lighter -> putInPlace(exercise, lighter,
                                                 links.of(lighter, null).catalogId()));
-                                // «Lascia com'è» (20/11): solo per oggi, e la scheda non cambia - a differenza di NOT_HEAVY, che
-                                // corregge la lettura per sempre. L'elenco in cima tiene la riga, con lo stato.
+                                // «Lascialo così» (20/11): solo per oggi, e la scheda non cambia mai: la proposta torna ogni volta, perché le
+                                // condizioni cambiano. L'elenco in cima tiene la riga, con lo stato.
                                 case KEEP -> {
                                     if (changesSeen != null) {
                                         changesSeen.claim(userId, CoachNudges.Kind.CHANGES_SEEN.name(),
                                                 keptSubject(exercise.getId()));
                                     }
-                                }
-                                case NOT_HEAVY -> {
-                                    planExercise(userId, session, exercise)
-                                            .ifPresent(app.myono.model.TrainingPlanExercise::notHeavyLegs);
-                                    // Se non carica le gambe, non c'era motivo di toglierlo.
-                                    undoSwap(userId, exercise);
-                                    exercise.putBack();
                                 }
                             }
                         }));

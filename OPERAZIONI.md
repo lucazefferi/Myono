@@ -3106,6 +3106,8 @@ Le chiamate al modello nuove si leggono nel registro `ai_calls`: `photo:reports-
 
 **Carta delle gambe e elenco in scheda, migrazione V240** (20/11, DECISIONI 2026-11-20 (2), ultima aggiunta). Solo il `CHECK` di `coach_nudges.kind` si allarga di un valore, `CHANGES_SEEN`: la migrazione si applica sola al deploy (`lock_timeout` di 5 s, la tabella è piccola). Un rollback a un'immagine di prima lascia le righe `CHANGES_SEEN` dov'erano, senza che il codice vecchio le legga. Niente da fare a mano.
 
+**La correzione «non carica le gambe» tolta, migrazione V241** (20/11, DECISIONI 2026-11-20 (2), ultima aggiunta). Un `UPDATE` di dati su `training_plan_exercises` (le voci con `load_set_by_athlete`, poche): carico e letture azzerati, tornano da leggere, e al primo giro il lavoro di lettura le rilegge - una chiamata al modello ciascuna, nella corsia del servizio. La colonna **non** si toglie in questo rilascio: il `DROP COLUMN` è un rilascio dopo, `docs/lavoro/DA-FARE.md`. Niente da fare a mano.
+
     SELECT feature, count(*), sum(total_tokens) FROM ai_calls WHERE feature IN ('photo:reports-scan', 'report-explain')
     GROUP BY feature;
 

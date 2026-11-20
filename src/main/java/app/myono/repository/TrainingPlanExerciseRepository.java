@@ -34,7 +34,6 @@ public interface TrainingPlanExerciseRepository extends JpaRepository<TrainingPl
     @Query("""
             SELECT e FROM TrainingPlanExercise e JOIN e.plan p
             WHERE p.userId = :userId
-              AND e.loadSetByAthlete = false
               AND (e.muscleLoad IS NULL OR e.readName IS NULL OR LOWER(e.readName) <> LOWER(e.name)
                    OR (e.catalogId IS NULL AND e.loadedZones IS NULL))
               AND e.name <> :placeholder

@@ -100,9 +100,9 @@ public class TrainingPlanExercise {
     @Column(name = "lighter_alternative", length = 120)
     private String lighterAlternative;
 
-    /** L'atleta ha corretto la lettura: una rilettura non la sovrascrive. */
-    @Column(name = "load_set_by_athlete", nullable = false)
-    private boolean loadSetByAthlete;
+    // La colonna load_set_by_athlete (V107) non è più mappata (20/11, Davide: «non serve correggere la lettura, deve proporla
+    // sempre e nel tempo le condizioni cambiano»): la correzione «non carica le gambe» non c'è più, e V241 ha rimesso da leggere
+    // quelle già date. La colonna si toglie nel rilascio dopo questo (DA-FARE), non in questo: la versione di prima la legge ancora.
 
     /**
      * The increment the coach will suggest adding to this exercise's load the next time the schedule
@@ -193,7 +193,7 @@ public class TrainingPlanExercise {
      * rileggerlo poteva costare una chiamata al modello. La stessa regola nella query di {@code toRead}.
      */
     public boolean needsReading() {
-        return !loadSetByAthlete && (muscleLoad == null || readName == null || !readName.equalsIgnoreCase(name));
+        return muscleLoad == null || readName == null || !readName.equalsIgnoreCase(name);
     }
 
     /**
@@ -218,7 +218,7 @@ public class TrainingPlanExercise {
      * @return false quando il nome nel frattempo è cambiato, e non si è scritto niente
      */
     public boolean read(String forName, ExerciseLoad load, String alternative, java.util.Set<BodyArea> zones) {
-        if (loadSetByAthlete || forName == null || !forName.equalsIgnoreCase(name) || load == null) {
+        if (forName == null || !forName.equalsIgnoreCase(name) || load == null) {
             return false;
         }
         this.muscleLoad = load;
@@ -235,7 +235,7 @@ public class TrainingPlanExercise {
      * {@code toRead}.
      */
     public boolean needsZones() {
-        return catalogId == null && !loadSetByAthlete && (loadedZones == null || needsReading());
+        return catalogId == null && (loadedZones == null || needsReading());
     }
 
     /**
@@ -251,20 +251,6 @@ public class TrainingPlanExercise {
             BodyArea.from(zone).ifPresent(zones::add);
         }
         return zones.isEmpty() ? java.util.Optional.empty() : java.util.Optional.of(zones);
-    }
-
-    /**
-     * L'atleta dice che non carica le gambe: vale finché non lo rinomina. Le zone lette per un altro nome se ne vanno: da
-     * qui in avanti {@link #readName} è il nome di adesso, e le farebbe valere per lui.
-     */
-    public void notHeavyLegs() {
-        if (readName == null || !readName.equalsIgnoreCase(name)) {
-            this.loadedZones = null;
-        }
-        this.muscleLoad = ExerciseLoad.OTHER;
-        this.readName = name;
-        this.lighterAlternative = null;
-        this.loadSetByAthlete = true;
     }
 
     public ExerciseLoad getMuscleLoad() {
@@ -295,10 +281,6 @@ public class TrainingPlanExercise {
 
     /** Renames the exercise and rewrites its note. Both may be blank; neither may be dropped. */
     public void update(String name, String notes) {
-        // Un nome nuovo è un esercizio nuovo: la correzione dell'atleta valeva per quello di prima. Le maiuscole no.
-        if (name != null && !name.equalsIgnoreCase(this.name)) {
-            this.loadSetByAthlete = false;
-        }
         this.name = name;
         this.notes = notes;
         plan.touch();

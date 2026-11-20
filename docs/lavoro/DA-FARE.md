@@ -4954,3 +4954,9 @@ conservazione, un consenso separato, e la certezza che non raggiunga mai il mode
 stretta non lascia prendere da una CDN — e leva bassa: nessuno si iscrive per la mappa.
 
 **Si sblocca quando:** qualcuno decide che vale quel prezzo. Non prima.
+
+## Togliere la colonna `training_plan_exercises.load_set_by_athlete` — *nel rilascio dopo la V241 (20/11)*
+
+**Cosa.** «Non carica le gambe» non esiste più (Davide, 20/11, DECISIONI 2026-11-20 (2)): il codice non mappa né legge più la colonna e la V241 ha rimesso da leggere le voci su cui era stata data. La colonna resta, `NOT NULL DEFAULT FALSE`, perché la versione di prima la legge ancora durante l'avvio (`src/main/resources/db/CLAUDE.md`: una colonna si toglie nel rilascio **dopo** quello che smette di leggerla).
+
+**Da fare.** Dopo il deploy `SUCCESS` della V241, una migrazione `ALTER TABLE training_plan_exercises DROP COLUMN load_set_by_athlete;` da sola, con il suo `lock_timeout` e la sua riga nel registro dei checksum.

@@ -138,17 +138,6 @@ class ALighterExerciseForTodayTest {
         assertThat(squat.getMuscleLoad()).isEqualTo(ExerciseLoad.HEAVY_LEGS);
     }
 
-    @Test
-    @DisplayName("«non carica le gambe» corregge la scheda, e rimette l'esercizio com'era")
-    void theAthleteCorrectsTheReading() {
-        act(HeavyLegsAction.LEAVE_OUT);
-        act(HeavyLegsAction.NOT_HEAVY);
-
-        assertThat(squat.getMuscleLoad()).isEqualTo(ExerciseLoad.OTHER);
-        assertThat(squat.needsReading()).as("e una rilettura non la cambia").isFalse();
-        assertThat(todaySquat.isLeftOut()).isFalse();
-    }
-
     /**
      * «Come si esegue» della scheda arriva nell'esecuzione, uguale (Luca, 12/10: <i>«durante la creazione di una scheda
      * di allenamento c'è la spiegazione di come eseguire l'allenamento. Inserisci un comando rapido per ottenere la
