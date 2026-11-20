@@ -231,4 +231,31 @@ class MedicalReportServiceTest {
         assertThat(new MedicalReportService(repository, coach, null, events).athleteLine(ATHLETE, linked))
                 .as("senza lo strato degli sport, restano gli infortuni").doesNotContain("ATHLETE TRAINS");
     }
+
+    @Test
+    @DisplayName("l'infortunio si preseleziona solo se è uno, sulla zona del referto, e il lato non lo contraddice")
+    void theLikelyInjuryIsPreselectedOnlyWhenThereIsNoDoubt() {
+        HistoryAndRecordsService history = mock(HistoryAndRecordsService.class);
+        service.setHistory(history);
+        app.myono.model.AthleteInjury menisco = new app.myono.model.AthleteInjury(ATHLETE, "Menisco ginocchio destro", TODAY.minusDays(9), null);
+        app.myono.model.AthleteInjury spalla = new app.myono.model.AthleteInjury(ATHLETE, "Spalla sinistra", TODAY.minusDays(40), null);
+        ReportDraft knee = new ReportDraft("RM", MedicalReport.Kind.MRI, BodyArea.KNEE, BodyArea.Side.RIGHT, TODAY, null, null, BODY);
+
+        when(history.openInjuries(ATHLETE)).thenReturn(List.of(menisco, spalla));
+        assertThat(service.withTheLikelyInjury(ATHLETE, knee).injuryId()).as("uno solo sul ginocchio destro").isEqualTo(menisco.getId());
+
+        ReportDraft leftKnee = new ReportDraft("RM", MedicalReport.Kind.MRI, BodyArea.KNEE, BodyArea.Side.LEFT, TODAY, null, null, BODY);
+        assertThat(service.withTheLikelyInjury(ATHLETE, leftKnee).injuryId()).as("destro contro sinistro: no").isNull();
+
+        ReportDraft noArea = new ReportDraft("RM", MedicalReport.Kind.OTHER, null, BodyArea.Side.NONE, TODAY, null, null, BODY);
+        assertThat(service.withTheLikelyInjury(ATHLETE, noArea).injuryId()).as("senza zona, niente").isNull();
+
+        app.myono.model.AthleteInjury second = new app.myono.model.AthleteInjury(ATHLETE, "Rotula ginocchio destro", TODAY.minusDays(3), null);
+        when(history.openInjuries(ATHLETE)).thenReturn(List.of(menisco, second));
+        assertThat(service.withTheLikelyInjury(ATHLETE, knee).injuryId()).as("due candidati: niente").isNull();
+
+        assertThat(MedicalReportService.sidesAgree(BodyArea.Side.NONE, BodyArea.Side.LEFT)).isTrue();
+        assertThat(MedicalReportService.sidesAgree(BodyArea.Side.BOTH, BodyArea.Side.RIGHT)).isTrue();
+        assertThat(MedicalReportService.sidesAgree(BodyArea.Side.LEFT, BodyArea.Side.RIGHT)).isFalse();
+    }
 }

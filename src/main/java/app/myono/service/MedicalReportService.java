@@ -44,6 +44,14 @@ public class MedicalReportService {
     private final MessageSource messages;
     private final ApplicationEventPublisher events;
 
+    /** Gli infortuni aperti, per la preselezione del collegamento (20/11); null nelle prove che non li vogliono. */
+    private HistoryAndRecordsService history;
+
+    @org.springframework.beans.factory.annotation.Autowired(required = false)
+    public void setHistory(HistoryAndRecordsService history) {
+        this.history = history;
+    }
+
     /** Gli sport dell'atleta, per la spiegazione (20/11); null nelle prove che non li vogliono, e allora non si scrivono. */
     private UserService users;
 
@@ -136,6 +144,31 @@ public class MedicalReportService {
         reports.grantConsent(userId, when);
         log.info("Medical reports consent given by user {}", userId);
         return true;
+    }
+
+    /**
+     * La bozza di un referto appena letto, con l'infortunio già scelto quando non c'è dubbio (20/11, Luca: «fallo ora»): uno
+     * solo fra quelli aperti dell'atleta tocca la zona del referto, e il lato non lo contraddice (destro contro sinistro è un
+     * no; un lato che manca da una parte o dall'altra, o «entrambi», non lo è). Due candidati, o nessuno, o un referto senza
+     * zona: niente, e la tendina parte su «Nessuno». È una proposta nel foglio - si vede e si cambia - e non un
+     * collegamento scritto: lo scrive il salvataggio, con quello che l'atleta ha lasciato.
+     */
+    public ReportDraft withTheLikelyInjury(UUID userId, ReportDraft draft) {
+        if (history == null || draft == null || draft.area() == null || draft.injuryId() != null) {
+            return draft;
+        }
+        List<app.myono.model.AthleteInjury> likely = history.openInjuries(userId).stream()
+                .filter(injury -> injury.zones().contains(draft.area()) && sidesAgree(injury.side(), draft.side())).toList();
+        return likely.size() == 1 ? new ReportDraft(draft.name(), draft.kind(), draft.area(), draft.side(), draft.takenOn(),
+                draft.reportedOn(), draft.center(), draft.body(), likely.get(0).getId()) : draft;
+    }
+
+    /** Due lati si contraddicono solo se sono tutti e due uno preciso e diversi. */
+    static boolean sidesAgree(BodyArea.Side injury, BodyArea.Side report) {
+        boolean precise = injury != null && report != null
+                && (injury == BodyArea.Side.LEFT || injury == BodyArea.Side.RIGHT)
+                && (report == BodyArea.Side.LEFT || report == BodyArea.Side.RIGHT);
+        return !precise || injury == report;
     }
 
     /** Gli infortuni tra cui scegliere nel foglio del referto: gli ultimi venti, il più recente per primo. */

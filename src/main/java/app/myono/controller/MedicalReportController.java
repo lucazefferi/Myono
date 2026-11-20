@@ -127,7 +127,7 @@ public class MedicalReportController {
         if (read.errorKey() != null) {
             return refusedScan(read.errorKey(), redirect);
         }
-        redirect.addFlashAttribute("reportSheet", read.draft());
+        redirect.addFlashAttribute("reportSheet", reports.withTheLikelyInjury(userId, read.draft()));
         return "redirect:/referti?controlla#controlla";
     }
 
