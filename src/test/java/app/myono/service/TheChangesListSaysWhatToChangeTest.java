@@ -51,8 +51,9 @@ class TheChangesListSaysWhatToChangeTest {
         assertThat(brief.rows()).extracting(ChangesBrief.Row::name).as("nell'ordine della scheda, senza il curl")
                 .containsExactly("Split squat bulgaro", "Stacco", "Military press");
         ChangesBrief.Row squat = brief.rows().get(0);
-        assertThat(squat.before()).isEqualTo("Split squat bulgaro");
+        assertThat(squat.before()).as("il nome è già a sinistra").isNull();
         assertThat(squat.after()).isEqualTo("Goblet squat");
+        assertThat(squat.wordKey()).isEqualTo("session.changes.word.swap");
         assertThat(squat.zone()).isEqualTo("le gambe, ginocchio destro");
         assertThat(brief.rows().get(1).wordKey()).as("gambe pesanti senza alternativa: evita")
                 .isEqualTo("session.changes.word.avoid");
@@ -72,6 +73,7 @@ class TheChangesListSaysWhatToChangeTest {
         assertThat(brief.rows().get(0).wordKey()).isEqualTo("session.changes.word.leftOut");
         assertThat(brief.rows().get(1).before()).isEqualTo("Leg press");
         assertThat(brief.rows().get(1).after()).isEqualTo("Leg extension");
+        assertThat(brief.rows().get(1).wordKey()).isEqualTo("session.changes.word.replaced");
 
         assertThat(ChangesBrief.of(exercises, null, Map.of(), "le gambe")).isEmpty();
         assertThat(ChangesBrief.of(exercises, new HeavyLegsBrief(null, List.of(), List.of(

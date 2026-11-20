@@ -2035,7 +2035,7 @@ public class WorkoutSessionService {
         }
 
         /**
-         * Una riga come quelle della carta di una proposta in chat: l'esercizio, la zona che carica, a destra «prima → dopo»
+         * Una riga come quelle della carta di una proposta in chat: l'esercizio, la zona che carica, a destra l'alternativa e «sostituisci»
          * o la parola ({@code wordKey}, una chiave dei messaggi).
          */
         public record Row(UUID exerciseLogId, String name, String zone, String before, String after, String wordKey) {
@@ -2043,7 +2043,7 @@ public class WorkoutSessionService {
 
         /**
          * Le righe, dagli esercizi della seduta nell'ordine della scheda: uno con una proposta delle gambe pesanti o un avviso
-         * del dolore ancora da decidere. Con un'alternativa più leggera «prima → dopo»; senza, la parola - «evita» per le
+         * del dolore ancora da decidere. Con un'alternativa più leggera quella e «sostituisci»; senza, la parola - «evita» per le
          * gambe pesanti, «alleggerisci» per il dolore; già tolto o sostituito, com'è adesso.
          *
          * @return vuoto quando non c'è niente da consigliare
@@ -2075,12 +2075,14 @@ public class WorkoutSessionService {
                 } else if (heavy != null && heavy.replaced()) {
                     before = heavy.replacedFrom();
                     after = heavy.name();
+                    word = "session.changes.word.replaced";
                 } else {
                     String lighter = heavy != null && heavy.lighter() != null ? heavy.lighter()
                             : pain != null ? pain.lighter() : null;
                     if (lighter != null) {
-                        before = name;
+                        // Il nome dell'esercizio è già a sinistra: a destra solo quello che prende il suo posto.
                         after = lighter;
+                        word = "session.changes.word.swap";
                     } else {
                         word = heavy != null ? "session.changes.word.avoid" : "session.changes.word.lighten";
                     }
