@@ -120,6 +120,11 @@ class TheCoachWritesFirstTest {
         CoachNudges.Facts enough = new CoachNudges.Facts(new AthleteNow(ROME, THURSDAY, LocalTime.of(7, 0)), null,
                 null, null, List.of(), 7 * 60, 4, List.of(), List.of(), 0, false, List.of(), null, List.of());
         assertThat(CoachNudges.due(enough)).isEmpty();
+
+        // Di notte no (20/11): a mezzanotte e un quarto «oggi un sonnellino» parlerebbe di un giorno appena cominciato.
+        CoachNudges.Facts atNight = new CoachNudges.Facts(new AthleteNow(ROME, THURSDAY, LocalTime.of(0, 15)), null, null,
+                null, List.of(), 5 * 60, 2, List.of(), List.of("Ripetute"), 0, false, List.of(), null, List.of());
+        assertThat(CoachNudges.due(atNight)).as("la notte corta aspetta il mattino").isEmpty();
     }
 
     @Test
@@ -391,7 +396,7 @@ class TheCoachWritesFirstTest {
         PlannedSession intervals = new PlannedSession(ATHLETE);
         intervals.describe(SportType.RUNNING, THURSDAY, null, null, null, null, "Ripetute · 6 × 800 m");
         when(sessions.between(ATHLETE, THURSDAY, THURSDAY.plusDays(1))).thenReturn(List.of(intervals));
-        when(claims.claim(ATHLETE, "FUEL_FOR_TODAY", "2026-11-05")).thenReturn(true, false);
+        when(claims.claim(ATHLETE, "TODAY_PLAN", "2026-11-05")).thenReturn(true, false);
         app.myono.repository.UserAccountRepository accounts = mock(app.myono.repository.UserAccountRepository.class);
         CoachNudges nudges = new CoachNudges(claims, chat, clock, pains, results, sleep, checkIns, meals, sessions,
                 words, accounts, mock(ChatTurnContexts.class));
@@ -399,9 +404,10 @@ class TheCoachWritesFirstTest {
         assertThat(nudges.catchUp(ATHLETE, Locale.ITALIAN)).isEqualTo(1);
         assertThat(nudges.catchUp(ATHLETE, Locale.ITALIAN)).isZero();
 
-        verify(chat, times(1)).fromTheCoach(eq(ATHLETE), eq("Oggi hai in programma Ripetute. Ricordati di assumere i "
-                + "macronutrienti e le calorie sufficienti a supportare il tuo allenamento."), eq(List.of(AppSection.DIET)),
-                org.mockito.ArgumentMatchers.isNull());
+        // Un messaggio solo per la seduta e per il cibo, con tutti e due i collegamenti (20/11).
+        verify(chat, times(1)).fromTheCoach(eq(ATHLETE), org.mockito.ArgumentMatchers.argThat((String text) ->
+                        text.startsWith("Ciao, oggi hai in programma") && text.contains("tieni d'occhio in Alimentazione")),
+                eq(List.of(AppSection.TODAY, AppSection.DIET)), org.mockito.ArgumentMatchers.isNull());
         verify(chat, never()).fromTheCoach(eq(ATHLETE), anyString(), eq(List.of(AppSection.PROPOSALS)), any());
     }
 
@@ -473,7 +479,7 @@ class TheCoachWritesFirstTest {
                 mock(app.myono.repository.UserAccountRepository.class), mock(ChatTurnContexts.class));
 
         assertThat(nudges.catchUp(ATHLETE, Locale.ITALIAN)).isZero();
-        verify(claims, never()).claim(ATHLETE, "FUEL_FOR_TODAY", "2026-11-05");
+        verify(claims, never()).claim(ATHLETE, "TODAY_PLAN", "2026-11-05");
         verify(chat, never()).fromTheCoach(any(), anyString(), any(), any());
     }
 
@@ -540,11 +546,21 @@ class TheCoachWritesFirstTest {
         assertThat(today.args()).containsExactly("Luca", "il test di forza e un allenamento di corsa");
         assertThat(today.links()).containsExactly(AppSection.TODAY);
         assertThat(words().getMessage(today.key(), today.args().toArray(), Locale.ITALIAN))
-                .isEqualTo("Ciao Luca, oggi hai in programma il test di forza e un allenamento di corsa. Mi raccomando, dacci"
-                        + " dentro!");
+                .isEqualTo("Ciao Luca, oggi hai in programma il test di forza e un allenamento di corsa.");
 
         assertThat(kinds(quiet(LocalTime.of(4, 0)).withHome(CoachNudges.Home.NONE.planning("un allenamento di corsa"))))
                 .as("non di notte").doesNotContain(Kind.TODAY_PLAN);
+
+        // Con una seduta da sostenere il messaggio del cibo è lo stesso messaggio, con i due collegamenti: uno solo (20/11).
+        CoachNudges.Facts withFuel = new CoachNudges.Facts(new AthleteNow(ROME, THURSDAY, LocalTime.of(7, 0)), null, null, null,
+                List.of(), null, null, List.of("Lungo"), List.of(), 0, false, List.of(), "Davide", List.of())
+                .withHome(CoachNudges.Home.NONE.planning("un allenamento di corsa"));
+        assertThat(kinds(withFuel)).as("un messaggio solo, non due").containsExactly(Kind.TODAY_PLAN);
+        CoachNudges.Nudge both = CoachNudges.due(withFuel).get(0);
+        assertThat(both.key()).isEqualTo("nudge.today.fuel");
+        assertThat(both.links()).containsExactly(AppSection.TODAY, AppSection.DIET);
+        assertThat(words().getMessage(both.key(), both.args().toArray(), Locale.ITALIAN)).startsWith("Ciao Davide, oggi hai in programma"
+                + " un allenamento di corsa. Per arrivarci bene tieni d'occhio in Alimentazione");
         assertThat(kinds(quiet(LocalTime.of(9, 0)))).as("senza niente in programma, niente").doesNotContain(Kind.TODAY_PLAN);
     }
 

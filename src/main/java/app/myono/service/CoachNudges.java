@@ -498,13 +498,19 @@ public class CoachNudges {
             due.add(new Nudge(Kind.WEEK_SETUP, facts.home().weekToSet().toString(), "nudge.weekSetup." + which,
                     List.of(facts.home().weekSessions(), facts.home().weekKey()), List.of(AppSection.HOURS)));
         }
-        // Il giorno di una seduta, di un test o di una gara (08/11): solo in chat, una volta al giorno, dal mattino.
-        if (facts.home().plannedToday() != null && !time.isBefore(MORNING)) {
-            due.add(name.isEmpty()
-                    ? new Nudge(Kind.TODAY_PLAN, day, "nudge.today.noName", List.of(facts.home().plannedToday()),
-                            List.of(AppSection.TODAY))
-                    : new Nudge(Kind.TODAY_PLAN, day, "nudge.today", List.of(name, facts.home().plannedToday()),
-                            List.of(AppSection.TODAY)));
+        // Il giorno di una seduta, di un test o di una gara (08/11): solo in chat, una volta al giorno, dal mattino. Con una seduta
+        // da sostenere (facts.today() non vuoto) è anche il messaggio del cibo: uno solo, con i due collegamenti (20/11, Davide,
+        // sulla chat del mattino: «Oggi hai in programma Lungo» e «Oggi hai in programma Lungo. Ricordati di assumere i
+        // macronutrienti» alla stessa ora erano la stessa cosa detta due volte, e «dacci dentro» non diceva niente).
+        boolean planned = facts.home().plannedToday() != null && !time.isBefore(MORNING);
+        if (planned) {
+            boolean fuel = !facts.today().isEmpty();
+            String key = name.isEmpty() ? (fuel ? "nudge.today.fuel.noName" : "nudge.today.noName")
+                    : (fuel ? "nudge.today.fuel" : "nudge.today");
+            List<Object> args = name.isEmpty() ? List.of(facts.home().plannedToday())
+                    : List.of(name, facts.home().plannedToday());
+            due.add(new Nudge(Kind.TODAY_PLAN, day, key, args,
+                    fuel ? List.of(AppSection.TODAY, AppSection.DIET) : List.of(AppSection.TODAY)));
         }
         if (facts.effort() != null) {
             // «Quanto hai spinto?» anche in chat (07/11): il nome dell'allenamento e il giorno, e la barra sulla Home.
@@ -514,7 +520,9 @@ public class CoachNudges {
         boolean shortNight = facts.nightMinutes() != null && facts.nightMinutes() > 0
                 && facts.nightMinutes() < SHORT_NIGHT_MINUTES;
         boolean poorNight = facts.sleepQuality() != null && facts.sleepQuality() <= POOR_SLEEP;
-        if (shortNight || poorNight) {
+        // Di notte no (20/11): a mezzanotte e un quarto «oggi un sonnellino» e «stasera a letto presto» parlano di un giorno che
+        // è appena cominciato. Dal mattino, quando lo si legge.
+        if ((shortNight || poorNight) && !time.isBefore(MORNING)) {
             String how = shortNight ? "short" : "poor";
             List<Object> args = shortNight ? List.of(facts.nightMinutes() / 60, facts.nightMinutes() % 60)
                     : List.of(0, 0);
@@ -527,7 +535,8 @@ public class CoachNudges {
                 due.add(new Nudge(Kind.SHORT_NIGHT, day, "nudge.night." + how, shortNight ? args : List.of(), List.of()));
             }
         }
-        if (!facts.today().isEmpty() && !time.isBefore(MORNING)) {
+        // Il cibo da solo, quando non c'è una carta «In programma» che lo porta con sé (sopra).
+        if (!facts.today().isEmpty() && !time.isBefore(MORNING) && !planned) {
             due.add(new Nudge(Kind.FUEL_FOR_TODAY, day, "nudge.fuel", List.of(String.join(", ", facts.today())),
                     List.of(AppSection.DIET)));
         }
