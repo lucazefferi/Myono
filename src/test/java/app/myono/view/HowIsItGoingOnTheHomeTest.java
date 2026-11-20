@@ -88,7 +88,7 @@ class HowIsItGoingOnTheHomeTest {
     @DisplayName("i DOMS sulla home: una riga di «Myono propone», in «Oggi» con il posto del mattino, che va in chat")
     void theDomsLine() throws Exception {
         HomePages home = new HomePages();
-        when(home.painFollowUp.domsLine(any(), any(), any()))
+        when(home.painFollowUp.domsLine(any(), any(), any(), any()))
                 .thenReturn(Optional.of("Nel check-up di martedì 06/10 hai segnato DOMS 4 su 5 (gambe)."));
 
         String page = home.render(Map.of());

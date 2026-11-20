@@ -265,7 +265,7 @@ public class WeekRearrangementService {
         List<PlannedSession> rows = sessions.between(userId,
                 today.minusWeeks(WeekHabits.WEEKS_FOR_THE_SPLIT), week.sunday().plusDays(7));
         UserService.WeekPreferences stated = users.getWeekPreferences(userId);
-        Limits limits = limitsOf(userId, week, unavailable);
+        Limits limits = limitsOf(userId, week, unavailable, null);
         WeekRearranger.Habits habits = habitsOf(userId, rows, today, stated, limits.days());
 
         List<PlannedSession> theWeek = rows.stream()
@@ -297,7 +297,7 @@ public class WeekRearrangementService {
                 asSessions(weekAfter, heavy), habits,
                 new WeekRearranger.Ask(firstDay, week.sunday(), limits.cannot(), pinned, pinnedDay, limits.minutes(),
                         raceDays(userId, week.monday().minusDays(1), week.sunday().plusDays(1)))
-                        .withTired(tiredDays(userId))
+                        .withTired(tiredDays(userId, null))
                         .withTests(testDays(userId, week.monday().minusDays(1), week.sunday().plusDays(1), Map.of())));
         return new Proposal(plan, habits, stated.separateRunAndGym(), null, next ? week.monday() : null);
     }
@@ -328,7 +328,7 @@ public class WeekRearrangementService {
         WeekRearranger.Habits habits = new WeekRearranger.Habits(Boolean.TRUE.equals(stated.separateRunAndGym()), false,
                 Set.of(), Set.of(), false, stated.neverAlikeBackToBack());
         WeekRearranger.Ask ask = new WeekRearranger.Ask(day, day, Set.of(), Map.of(), Map.of(),
-                raceDays(userId, day.minusDays(1), day.plusDays(1))).withTired(tiredDays(userId))
+                raceDays(userId, day.minusDays(1), day.plusDays(1))).withTired(tiredDays(userId, null))
                 .withTests(testDays(userId, day.minusDays(1), day.plusDays(1), Map.of()));
         return WeekRearranger.breaks(moved, day, read, habits, ask);
     }
@@ -356,8 +356,8 @@ public class WeekRearrangementService {
      * gestione degli orari»</i>): fino ad allora una seduta più lunga delle ore del suo giorno di «Stile di vita e orari» non
      * ci andava. I minuti restano solo quelli detti a parole in una richiesta («giovedì ho mezz'ora»), stretti da chi chiama.
      */
-    private Limits limitsOf(UUID userId, TrainingWeek week, Set<LocalDate> unavailable) {
-        app.myono.dto.AvailableWeek days = availability.week(userId, week.monday());
+    private Limits limitsOf(UUID userId, TrainingWeek week, Set<LocalDate> unavailable, OnePageReads reads) {
+        app.myono.dto.AvailableWeek days = availability.week(userId, week.monday(), reads);
         Set<LocalDate> cannot = new java.util.HashSet<>(unavailable);
         for (LocalDate day = week.monday(); !day.isAfter(week.sunday()); day = day.plusDays(1)) {
             if (!days.day(day.getDayOfWeek()).trains()) {
@@ -494,7 +494,18 @@ public class WeekRearrangementService {
      */
     @Transactional(readOnly = true)
     public ForTheWeek forTheWeek(UUID userId, LocalDate monday) {
-        return forTheWeek(userId, monday, null);
+        return forTheWeek(userId, monday, null, null);
+    }
+
+    /**
+     * La stessa settimana, con la settimana dei giorni e l'ultimo check-up letti una volta per la pagina (20/11, {@link
+     * OnePageReads}): la carta «Sistema la settimana» della Home li rileggeva.
+     *
+     * @param reads le letture di questa pagina, o null per leggere qui
+     */
+    @Transactional(readOnly = true)
+    public ForTheWeek forTheWeek(UUID userId, LocalDate monday, OnePageReads reads) {
+        return forTheWeek(userId, monday, null, OnePageReads.forThe(reads, userId));
     }
 
     /**
@@ -506,7 +517,7 @@ public class WeekRearrangementService {
      */
     @Transactional(readOnly = true)
     public ForTheWeek forTheRequest(UUID userId, LocalDate monday, app.myono.dto.WeekRequest request) {
-        return forTheWeek(userId, monday, request);
+        return forTheWeek(userId, monday, request, null);
     }
 
     /**
@@ -526,7 +537,7 @@ public class WeekRearrangementService {
      * giorno e la stessa disciplina - va con lui (Luca, 04/11: «test corsa sabato»; il test restava mercoledì, perché la
      * richiesta nominava solo sedute). Una seduta che la richiesta mette già in un giorno resta dove la richiesta la mette.
      */
-    private ForTheWeek forTheWeek(UUID userId, LocalDate monday, app.myono.dto.WeekRequest request) {
+    private ForTheWeek forTheWeek(UUID userId, LocalDate monday, app.myono.dto.WeekRequest request, OnePageReads reads) {
         TrainingWeek week = TrainingWeek.containing(monday);
         List<MarkedTest> tests = events.findByUserIdAndEventOnBetweenOrderByEventOnAsc(userId, week.monday(), week.sunday())
                 .stream().filter(event -> event.getKind() == app.myono.model.EventKind.TEST)
@@ -546,20 +557,20 @@ public class WeekRearrangementService {
             }
             asked = request.moving(sessionsToo);
         }
-        ForTheWeek computed = arrange(userId, monday, asked);
+        ForTheWeek computed = arrange(userId, monday, asked, reads);
         return new ForTheWeek(computed.rows(), computed.plan(), computed.days(), computed.sessions(), computed.firstDay(),
                 computed.minutes(), computed.races(), computed.skipped(), computed.doublesWouldKeep(), tests,
                 computed.alikeWouldKeep(), computed.back());
     }
 
-    private ForTheWeek arrange(UUID userId, LocalDate monday, app.myono.dto.WeekRequest request) {
+    private ForTheWeek arrange(UUID userId, LocalDate monday, app.myono.dto.WeekRequest request, OnePageReads reads) {
         LocalDate today = clock.today(userId);
         TrainingWeek week = TrainingWeek.containing(monday);
         LocalDate firstDay = today.isAfter(week.monday()) ? today : week.monday();
         // Le settimane impostabili partono da questa: otto settimane indietro da oggi coprono anche la domenica prima.
         List<PlannedSession> rows = sessions.between(userId, today.minusWeeks(WeekHabits.WEEKS_FOR_THE_SPLIT),
                 week.sunday());
-        Limits limits = limitsOf(userId, week, request == null ? Set.of() : request.cannot());
+        Limits limits = limitsOf(userId, week, request == null ? Set.of() : request.cannot(), reads);
         if (request != null && !request.minutes().isEmpty()) {
             Map<LocalDate, Integer> tighter = new java.util.HashMap<>(limits.minutes());
             request.minutes().forEach((day, room) -> tighter.merge(day, room, Math::min));
@@ -627,7 +638,7 @@ public class WeekRearrangementService {
         Set<UUID> done = around.stream().filter(s -> s.getStatus() == PlannedStatus.DONE).map(PlannedSession::getId)
                 .collect(Collectors.toSet());
         WeekRearranger.Ask ask = new WeekRearranger.Ask(firstDay, week.sunday(), limits.cannot(), pins, limits.minutes(),
-                raceSports).withTired(tiredDays(userId)).withDone(done)
+                raceSports).withTired(tiredDays(userId, reads)).withDone(done)
                 .withTests(testDays(userId, week.monday().minusDays(1), week.sunday().plusDays(1),
                         request == null ? Map.of() : request.tests()))
                 .withOff(request == null ? Map.of() : request.off());
@@ -872,10 +883,16 @@ public class WeekRearrangementService {
     /**
      * I distretti stanchi giorno per giorno, per il riorganizzatore (M3, 01/11): i DOMS dell'ultimo check-up valgono il suo
      * giorno e tutto il giorno dopo; un check-up nuovo senza DOMS li chiude (Davide: «salvo diverse comunicazioni da utente o
-     * da check-up»). Vuoto senza DOMS che contano ({@link PainAdaptation.Sore#of}).
+     * da check-up»). Vuoto senza DOMS che contano ({@link PainAdaptation.Sore#of}). Il check-up dalle letture della pagina
+     * quando ci sono ({@link OnePageReads}), o letto qui.
      */
-    private Map<LocalDate, Set<SessionLoads.Region>> tiredDays(UUID userId) {
-        return tiredDays(PainAdaptation.Sore.of(checkIns.findLatestByUserId(userId), java.time.Instant.now()));
+    private Map<LocalDate, Set<SessionLoads.Region>> tiredDays(UUID userId, OnePageReads reads) {
+        return tiredDays(PainAdaptation.Sore.of(latestCheckIn(userId, reads), java.time.Instant.now()));
+    }
+
+    private java.util.Optional<app.myono.model.DailyCheckIn> latestCheckIn(UUID userId, OnePageReads reads) {
+        OnePageReads page = OnePageReads.forThe(reads, userId);
+        return page == null ? checkIns.findLatestByUserId(userId) : page.latestCheckIn();
     }
 
     static Map<LocalDate, Set<SessionLoads.Region>> tiredDays(java.util.Optional<PainAdaptation.Sore> sore) {
@@ -903,7 +920,18 @@ public class WeekRearrangementService {
      */
     @Transactional(readOnly = true)
     java.util.Optional<DomsWeek> forDoms(UUID userId, LocalDate today, java.time.Instant now) {
-        return PainAdaptation.Sore.of(checkIns.findLatestByUserId(userId), now).map(sore -> {
+        return forDoms(userId, today, now, null);
+    }
+
+    /**
+     * Gli stessi DOMS, con il check-up letto una volta per la pagina (20/11, {@link OnePageReads}): la Home lo leggeva anche
+     * per la settimana della carta «Sistema la settimana».
+     *
+     * @param reads le letture di questa pagina, o null per leggere qui
+     */
+    @Transactional(readOnly = true)
+    java.util.Optional<DomsWeek> forDoms(UUID userId, LocalDate today, java.time.Instant now, OnePageReads reads) {
+        return PainAdaptation.Sore.of(latestCheckIn(userId, reads), now).map(sore -> {
             List<PlannedSession> rows = sessions.between(userId, today, sore.day().plusDays(1)).stream()
                     .filter(s -> s.getStatus() == PlannedStatus.PLANNED).toList();
             List<PainAdaptation.Planned> planned = plannedFrom(userId, rows);

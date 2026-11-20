@@ -153,11 +153,16 @@ class TheHomeCountsItsQueriesIT extends DatabaseIntegrationTestBase {
         // (DashboardCommentService.needingAdvice, OpenInjuries.fingerprint). Misurata la settimana intera spostando
         // l'orologio della JVM (faketime): domenica e lunedì 64, da martedì a sabato 54. Il tetto scende a 64, il giorno più
         // caro. Restano doppi l'ultimo check-up e le settimane degli orari: DA-FARE §83.
+        // Il 20/11 anche quelle (Luca: «Fai la fix doppia lettura home»): la domenica e il lunedì la settimana della carta
+        // «Sistema la settimana» si leggeva per la carta, per la sua settimana del piano e per i giorni di riposo dei riquadri,
+        // i giorni «no» dei piani tre volte e l'ultimo check-up due (la settimana del piano e la riga dei DOMS). Ora li legge
+        // una volta OnePageReads, creata dalla home e passata ai servizi. Con faketime: domenica 63 → 59, lunedì 64 → 60, gli
+        // altri giorni 54 come prima (la carta non c'è). Il tetto scende a 60.
         assertThat(second).as("query della seconda apertura della home").isLessThanOrEqualTo(HOME_CEILING);
     }
 
     /** Il tetto della seconda apertura: il giorno più caro della settimana, com'è misurato qui sopra. */
-    private static final int HOME_CEILING = 64;
+    private static final int HOME_CEILING = 60;
 
     /**
      * La stessa atleta con uno sport «Altro» col suo nome (15/11): «Motocross» in programma domani, e ieri un'ora di

@@ -105,6 +105,11 @@ public class DailyCheckInService {
         return requestedDays == 7 || requestedDays == 90 ? requestedDays : 30;
     }
 
+    /** L'ultimo check-up, come lo legge il repository: per {@link OnePageReads}, che lo legge una volta per pagina. */
+    Optional<app.myono.model.DailyCheckIn> latest(UUID userId) {
+        return checkIns.findLatestByUserId(userId);
+    }
+
     /** Returns the latest record only while its server update time is strictly under 48 hours old. */
     @Transactional(readOnly = true)
     public Optional<DailyCheckInView> recent(UUID userId) {

@@ -73,8 +73,18 @@ public class AdaptedWeekService {
      */
     @Transactional(readOnly = true)
     public PlannedWeek plannedOf(UUID userId, LocalDate monday) {
+        return plannedOf(userId, monday, null);
+    }
+
+    /**
+     * Lo stesso conto, con la settimana dei giorni e l'ultimo check-up che la Home ha già letto (20/11, {@link OnePageReads}).
+     *
+     * @param reads le letture di questa pagina, o null per leggere qui
+     */
+    @Transactional(readOnly = true)
+    public PlannedWeek plannedOf(UUID userId, LocalDate monday, OnePageReads reads) {
         LocalDate sunday = monday.plusDays(6);
-        List<app.myono.model.PlannedSession> ofThePlan = rearrangement.forTheWeek(userId, monday).rows().stream()
+        List<app.myono.model.PlannedSession> ofThePlan = rearrangement.forTheWeek(userId, monday, reads).rows().stream()
                 .filter(row -> row.getMacroCycleId() != null && !row.getPlannedOn().isBefore(monday)
                         && !row.getPlannedOn().isAfter(sunday))
                 .toList();

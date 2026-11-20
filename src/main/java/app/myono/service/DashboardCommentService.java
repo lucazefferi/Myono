@@ -560,6 +560,18 @@ public class DashboardCommentService {
     public Set<DashboardBox> needingAdvice(UUID userId, DashboardSummary summary, Map<DashboardBox, BoxAdvice> onFile,
             Supplier<List<TrainingPlanView>> allPlans,
             List<app.myono.repository.PainReportRepository.PainReport> openPains) {
+        return needingAdvice(userId, summary, onFile, allPlans, openPains, null);
+    }
+
+    /**
+     * The same question over the weeks the home has already read for «Sistema la settimana» (20/11, DA-FARE §83, {@link
+     * OnePageReads}): the days off in the fingerprint read them again on Sundays and Mondays.
+     *
+     * @param reads this page's reads, or null to read them here
+     */
+    public Set<DashboardBox> needingAdvice(UUID userId, DashboardSummary summary, Map<DashboardBox, BoxAdvice> onFile,
+            Supplier<List<TrainingPlanView>> allPlans,
+            List<app.myono.repository.PainReportRepository.PainReport> openPains, OnePageReads reads) {
         // Un istante solo per tutto il giro: la data che decide quali riquadri sono da riscrivere e
         // quella che finisce nella loro impronta devono essere la stessa, o un riquadro si dichiara
         // da riscrivere e poi si riscrive datato a ieri.
@@ -582,7 +594,7 @@ public class DashboardCommentService {
         // E per la stessa ragione le note e gli infortuni: erano dentro factsFor, quindi dentro il
         // ciclo, e si leggevano quattro volte per pagina (scan S-042, otto istruzioni su 53).
         Shared shared = sharedFacts(userId, now, summaryFacts, plannedFacts, agenda.todayAndTomorrow(),
-                summary.checkUpMark(), openPains);
+                summary.checkUpMark(), openPains, reads);
         Set<DashboardBox> pending = EnumSet.noneOf(DashboardBox.class);
         for (DashboardBox box : DashboardBox.values()) {
             if (!box.writesUnprompted()) {
@@ -781,7 +793,7 @@ public class DashboardCommentService {
      */
     private Shared sharedFacts(UUID userId, AthleteNow now, String summaryFacts, String plannedFacts,
             List<app.myono.model.PlannedSession> todayAndTomorrow, String checkUp,
-            List<app.myono.repository.PainReportRepository.PainReport> openPains) {
+            List<app.myono.repository.PainReportRepository.PainReport> openPains, OnePageReads reads) {
         // The dated sessions are in EVERY box's fingerprint, unlike the schedules (factsFor, the PLANS
         // box only), and the difference is that every box is told about them. They are shared context: what to do now,
         // what today's eating has to cover, whether the gym routine is due. So planning Thursday,
@@ -825,7 +837,7 @@ public class DashboardCommentService {
         // una seduta cambiata li riscrive. Insieme ai giorni: l'ultima sessione non la legge, e non la porta nell'impronta.
         // Vuota senza sedute oggi e domani, e allora l'impronta resta quella di prima.
         String schedule = scheduled == null ? "" : scheduled.fingerprint(userId, todayAndTomorrow);
-        String withDays = "-" + shortDigest(daysOff.fingerprint(userId, now.today()))
+        String withDays = "-" + shortDigest(daysOff.fingerprint(userId, now.today(), reads))
                 + (schedule.isEmpty() ? "" : "-" + shortDigest(schedule));
         return new Shared(before + withDays + after, before + after,
                 checkUp == null || checkUp.isEmpty() ? "" : "-" + checkUp);
@@ -1090,7 +1102,7 @@ public class DashboardCommentService {
         DashboardSummary summary = dashboard.summaryFor(userId);
         PlannedSessionService.Agenda agenda = planned.agenda(userId);
         String facts = factsFor(box, sharedFacts(userId, now, summary.factsFingerprint(),
-                shortDigest(agenda.fingerprint()), agenda.todayAndTomorrow(), summary.checkUpMark(), null),
+                shortDigest(agenda.fingerprint()), agenda.todayAndTomorrow(), summary.checkUpMark(), null, null),
                 () -> plans.all(userId));
         BoxAdvice existing = comments.advice(userId).get(box);
 

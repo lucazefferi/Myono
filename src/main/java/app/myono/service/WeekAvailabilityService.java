@@ -43,7 +43,22 @@ public class WeekAvailabilityService {
         return week(monday, weeks.read(userId, monday), planDaysOff(userId, monday));
     }
 
-    private static AvailableWeek week(LocalDate monday, Optional<WeekAvailabilityRepository.Stored> stored,
+    /**
+     * La stessa settimana, letta da quello che la pagina ha già letto (20/11, {@link OnePageReads}); senza, da sé.
+     *
+     * @param reads le letture di questa pagina, o null
+     */
+    public AvailableWeek week(UUID userId, LocalDate monday, OnePageReads reads) {
+        OnePageReads page = OnePageReads.forThe(reads, userId);
+        return page == null ? week(userId, monday) : page.week(monday);
+    }
+
+    /** La riga di «Riorganizza» della settimana, per {@link OnePageReads}. */
+    Optional<WeekAvailabilityRepository.Stored> stored(UUID userId, LocalDate monday) {
+        return weeks.read(userId, monday);
+    }
+
+    static AvailableWeek week(LocalDate monday, Optional<WeekAvailabilityRepository.Stored> stored,
             Set<DayOfWeek> planDaysOff) {
         Map<DayOfWeek, Boolean> touched = stored.map(WeekAvailabilityRepository.Stored::touched).orElse(Map.of());
         List<DayAvailability> days = new ArrayList<>(7);
@@ -56,7 +71,7 @@ public class WeekAvailabilityService {
     }
 
     /** I giorni «no» di tutti i piani in corso in quella settimana: un giorno detto da uno vale per tutti. */
-    private Set<DayOfWeek> planDaysOff(UUID userId, LocalDate monday) {
+    Set<DayOfWeek> planDaysOff(UUID userId, LocalDate monday) {
         Set<DayOfWeek> off = EnumSet.noneOf(DayOfWeek.class);
         weeks.planDaysOff(userId, monday).forEach(column -> off.addAll(ProgrammeService.readDays(column)));
         return off;
@@ -112,12 +127,25 @@ public class WeekAvailabilityService {
      */
     @Transactional(readOnly = true)
     public Optional<LocalDate> toAskOnTheHome(UUID userId, LocalDate today) {
+        return toAskOnTheHome(userId, today, null);
+    }
+
+    /**
+     * La stessa domanda, con la riga letta una volta per la pagina (20/11, {@link OnePageReads}): la Home la rileggeva per la
+     * settimana del piano e per i giorni di riposo dei riquadri.
+     *
+     * @param reads le letture di questa pagina, o null per leggere qui
+     */
+    @Transactional(readOnly = true)
+    public Optional<LocalDate> toAskOnTheHome(UUID userId, LocalDate today, OnePageReads reads) {
         DayOfWeek day = today.getDayOfWeek();
         if (day != DayOfWeek.SUNDAY && day != DayOfWeek.MONDAY) {
             return Optional.empty();
         }
         LocalDate monday = weekToSet(today);
-        boolean done = weeks.read(userId, monday).map(WeekAvailabilityRepository.Stored::confirmed).orElse(false);
+        OnePageReads page = OnePageReads.forThe(reads, userId);
+        Optional<WeekAvailabilityRepository.Stored> stored = page == null ? weeks.read(userId, monday) : page.stored(monday);
+        boolean done = stored.map(WeekAvailabilityRepository.Stored::confirmed).orElse(false);
         return done ? Optional.empty() : Optional.of(monday);
     }
 }

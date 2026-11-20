@@ -1078,6 +1078,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-11-15 (1) — Il resto del lotto B, i primi due passi: nessuna foto si legge con il disco quasi pieno, e le richieste di ogni atleta si contano senza rifiutare
 - 2026-11-15 (2) — I rifiuti che si vedono: un 429 o un 503 a una richiesta htmx dice cosa è successo, e il tracker riprova da solo
 - 2026-11-15 (3) — La Home della domenica di nuovo sotto il tetto: quattro letture di cose che aveva già in mano, e il tetto scende a 64
+- 2026-11-20 (7) — La Home legge una volta la settimana della carta e l'ultimo check-up: quattro letture in meno, e il tetto scende a 60
 - 2026-11-15 (9) — Il blocco del disco esce dall'app: a guardare il volume del database è un monitor su Railway
 - 2026-11-13 (27) — Strava se ne va del tutto: gli allenamenti importati si cancellano, e il nome resta solo nella storia
 
@@ -51190,3 +51191,30 @@ Provato: `DailyEnergyServiceTest.theDayAndThePhonesWorkoutAddUp` (264 di giornat
 le prove di prima riscritte sul segno; `ThePhoneSaysWhatIsInItsDayIT` (scritto, letto, non cancellato da un'app di prima) e
 `HealthSyncIT.theSignOfThePhoneDayReachesTheObservation` (solo un booleano JSON) sul PostgreSQL del banco; la pagina in
 `mobile/tests/protocol.test.mjs`.
+
+## 2026-11-20 (7) — La Home legge una volta la settimana della carta e l'ultimo check-up: quattro letture in meno, e il tetto scende a 60
+
+**Cosa restava** (DA-FARE §83, lasciato in lista il 15/11; Luca il 20/11: *«Fai la fix doppia lettura home, poi porta in
+main»*). La domenica e il lunedì la Home leggeva la settimana della carta «Sistema la settimana» tre volte - per la carta, per la
+sua settimana del piano (`AdaptedWeekService.plannedOf`, cioè il riorganizzatore) e per i giorni di riposo nell'impronta dei
+riquadri (`DaysOff.fingerprint`) - i giorni «no» dei piani della stessa settimana due volte, e l'ultimo check-up due (i giorni
+stanchi del riorganizzatore e la riga dei DOMS). Lo dice la pila delle chiamate stampata dal contatore della prova, per una
+corsa e senza lasciarlo nel codice.
+
+**Cosa si fa.** `OnePageReads`: la crea la Home, una per apertura, e legge alla prima domanda la riga di «Riorganizza» di un
+lunedì, i giorni «no» dei piani di quella settimana e l'ultimo check-up; chi chiede dopo riceve lo stesso valore. Arriva ai
+servizi come argomento, con un sovraccarico: `toAskOnTheHome`, `plannedOf` → `forTheWeek` → `arrange` (`limitsOf` e
+`tiredDays`), `needingAdvice` → `DaysOff.fingerprint`, `domsLine` → `forDoms`. Senza (`null`) ogni servizio legge da sé come
+prima: la chat, il mattino, «Riorganizza» e il giro dei messaggi del coach non cambiano. Le letture di un atleta passate per un
+altro sono un errore, che si solleva (`OnePageReads.forThe`).
+
+**Misurato** con l'orologio della JVM spostato (`faketime`) e la stessa prova sul PostgreSQL del banco: domenica 63 → 59, lunedì
+64 → 60; gli altri giorni 54 come prima, perché la carta non c'è e la sua settimana non si legge. **Il tetto scende da 64 a
+60.** `OnePageReadsTest` chiede le stesse cose che chiede la Home e conta le letture: rossa togliendo la memoria (la settimana
+letta cinque volte invece di tre, il check-up due invece di una).
+
+**Deliberatamente non fatto.** Una memoria dentro ai servizi, per richiesta: i servizi girano anche di notte e dalla chat, e un
+valore tenuto lì si vedrebbe vecchio dopo un salvataggio nella stessa richiesta. Questa vive quanto una pagina che non scrive
+niente di quello che tiene. Non tolte, perché fuori da §83: le sedute in programma, le attività e l'account letti più volte con
+argomenti diversi o in transazioni diverse, e la lettura per riga delle ultime sessioni (`WorkoutEffectivenessService.ratingFor`),
+che resta da decidere in §83.

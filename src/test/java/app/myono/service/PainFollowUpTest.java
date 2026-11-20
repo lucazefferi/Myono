@@ -114,20 +114,21 @@ class PainFollowUpTest {
                 app.myono.model.SessionKind.EASY_RUN, NOW.today(), new java.math.BigDecimal("10"), null, null);
         PainAdaptation.Row row = PainAdaptation.domsRows(sore, NOW.today(), List.of(run)).get(0);
         org.mockito.Mockito.when(rearrangements.forDoms(org.mockito.ArgumentMatchers.eq(ATHLETE),
-                org.mockito.ArgumentMatchers.eq(NOW.today()), org.mockito.ArgumentMatchers.any()))
+                org.mockito.ArgumentMatchers.eq(NOW.today()), org.mockito.ArgumentMatchers.any(),
+                org.mockito.ArgumentMatchers.isNull()))
                 .thenReturn(java.util.Optional.of(new WeekRearrangementService.DomsWeek(sore, List.of(row), List.of(), List.of())));
 
         assertThat(followUp.domsLine(ATHLETE, NOW, Locale.ITALIAN)).contains("Nel check-up di martedì 06/10 hai"
                 + " segnato i muscoli indolenziti (gambe), e una seduta in arrivo li carica: te la propongo più leggera.");
 
         org.mockito.Mockito.when(rearrangements.forDoms(org.mockito.ArgumentMatchers.any(),
-                org.mockito.ArgumentMatchers.any(), org.mockito.ArgumentMatchers.any()))
+                org.mockito.ArgumentMatchers.any(), org.mockito.ArgumentMatchers.any(), org.mockito.ArgumentMatchers.any()))
                 .thenReturn(java.util.Optional.of(new WeekRearrangementService.DomsWeek(sore, List.of(row, row), List.of(), List.of())));
         assertThat(followUp.domsLine(ATHLETE, NOW, Locale.ITALIAN)).hasValueSatisfying(line -> assertThat(line)
                 .contains("2 sedute in arrivo li caricano: te le propongo più leggere"));
 
         org.mockito.Mockito.when(rearrangements.forDoms(org.mockito.ArgumentMatchers.any(),
-                org.mockito.ArgumentMatchers.any(), org.mockito.ArgumentMatchers.any()))
+                org.mockito.ArgumentMatchers.any(), org.mockito.ArgumentMatchers.any(), org.mockito.ArgumentMatchers.any()))
                 .thenReturn(java.util.Optional.of(new WeekRearrangementService.DomsWeek(sore, List.of(), List.of(), List.of())));
         assertThat(followUp.domsLine(ATHLETE, NOW, Locale.ITALIAN)).isEmpty();
     }
