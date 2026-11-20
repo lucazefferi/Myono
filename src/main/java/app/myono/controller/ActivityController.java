@@ -44,13 +44,17 @@ public class ActivityController {
     private final DashboardService dashboard;
     private final TelemetryQueryService telemetryQueries;
     private final CurrentUserProvider currentUserProvider;
+    /** Il Cestino (20/11): un allenamento eliminato ci passa, e si ripristina per trenta giorni. */
+    private final app.myono.service.TrashService trash;
 
     public ActivityController(
             ActivityQueryService activityQueries,
             ActivityService activities,
             DashboardService dashboard,
             TelemetryQueryService telemetryQueries,
-            CurrentUserProvider currentUserProvider) {
+            CurrentUserProvider currentUserProvider,
+            app.myono.service.TrashService trash) {
+        this.trash = trash;
         this.activityQueries = activityQueries;
         this.activities = activities;
         this.dashboard = dashboard;
@@ -138,9 +142,11 @@ public class ActivityController {
             @RequestParam(name = "back", required = false) String back,
             RedirectAttributes redirectAttributes) {
         CurrentUser user = currentUserProvider.get();
-        activities.delete(id, user.id());
+        // Dal Cestino (20/11): copiato, poi eliminato come prima; la frase con «Ripristina» la disegna il layout.
+        UUID kept = trash.throwAwayActivity(user.id(), id)
+                .orElseThrow(() -> new app.myono.exception.NotFoundException("No activity " + id + " for this user"));
         dashboard.invalidate(user.id());
-        redirectAttributes.addFlashAttribute("successKey", "activity.deleted");
+        redirectAttributes.addFlashAttribute("trashedId", kept);
         return "redirect:" + returnTo(back);
     }
 

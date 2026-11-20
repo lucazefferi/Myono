@@ -223,6 +223,12 @@ reason, and that the value is derived from those texts rather than written down.
 
 ## Il dominio
 
+**Un'eliminazione che chiede l'atleta passa dal Cestino** (20/11, `TrashService`): un allenamento, un pasto, una scheda, il piano
+alimentare si copiano e poi si eliminano come prima, e per trenta giorni si ripristinano. Una strada nuova con cui l'atleta elimina
+una di queste chiama `TrashService.throwAway*`, non il `delete` del servizio; un'eliminazione che non chiede l'atleta (un doppio
+tocco annullato, una seduta dimenticata) no. Una tabella figlia nuova di quelle radici va nel suo albero (`TrashRepository`), e una
+chiave da fuori che si svuota nei collegamenti: `TheBinRestoresWhatItKeptIT` le confronta con il catalogo.
+
 **Una seduta fatta con «Esegui» decide lo sport dell'allenamento a cui si unisce un dispositivo** (10/10). Lo sport, il
 nome, la durata della palestra e - fra sport diversi, tranne l'OCR all'aperto - metri e passo li decide `DuplicateWorkoutMerge.schedaDecides`, una
 regola per la fusione e per la ricostruzione dopo aver tolto una fonte (`ActivityService`): scritta in una strada sola,

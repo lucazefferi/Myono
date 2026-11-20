@@ -44,7 +44,7 @@ class TheEffectiveTimeFormTest {
         CurrentUserProvider users = mock(CurrentUserProvider.class);
         when(users.get()).thenReturn(new CurrentUser(athlete, "a@example.com", "A", null));
         return new ActivityController(mock(ActivityQueryService.class), activities, dashboard,
-                mock(TelemetryQueryService.class), users);
+                mock(TelemetryQueryService.class), users, org.mockito.Mockito.mock(app.myono.service.TrashService.class));
     }
 
     @Test

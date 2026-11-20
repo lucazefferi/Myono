@@ -33,9 +33,7 @@ class TheReportNoticeIsOnTheHomeTest {
     @DisplayName("la carta ha le tre risposte, la casella del consenso e il rimando all'informativa")
     void theCardAsksForTheConsent() throws Exception {
         HomePages home = new HomePages();
-        MedicalReportService reports = mock(MedicalReportService.class);
-        when(reports.noticeDue(BodyPages.ATHLETE)).thenReturn(true);
-        home.controller.setMedicalReports(reports);
+        when(home.medicalReports.noticeDue(BodyPages.ATHLETE)).thenReturn(true);
 
         String page = home.render(Map.of());
 
@@ -58,9 +56,7 @@ class TheReportNoticeIsOnTheHomeTest {
     @DisplayName("senza novità da dire la carta non c'è")
     void noCardWhenAnswered() throws Exception {
         HomePages home = new HomePages();
-        MedicalReportService reports = mock(MedicalReportService.class);
-        when(reports.noticeDue(BodyPages.ATHLETE)).thenReturn(false);
-        home.controller.setMedicalReports(reports);
+        when(home.medicalReports.noticeDue(BodyPages.ATHLETE)).thenReturn(false);
 
         assertThat(home.render(Map.of())).doesNotContain("novita-referti");
     }

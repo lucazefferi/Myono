@@ -41,6 +41,8 @@ class TheResetSaysWhatItErasesTest {
         GOES.put("health_consents", List.of("consenso", "consent"));
         GOES.put("import_jobs", List.of("file caricati", "uploaded files"));
         GOES.put("planned_sessions", List.of("attività programmate", "scheduled activities"));
+        // Il Cestino (V242, 20/11): le copie di quello che l'atleta ha eliminato.
+        GOES.put("trash_items", List.of("il cestino", "the bin"));
         // La lettura del nome di uno sport «Altro» (V233) è delle sedute che lo nominano: la stessa frase.
         GOES.put("named_sport_loads", List.of("attività programmate", "scheduled activities"));
         // Il promemoria di una registrazione dal vivo aperta sul telefono (V234): e' degli allenamenti.

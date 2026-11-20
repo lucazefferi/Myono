@@ -13,6 +13,11 @@
 
 <div th:fragment="historyList" id="workout-history" hx-disabled-elt="find button">
 
+    <!--/* Dopo una X con lo script, la frase del Cestino con «Ripristina» (20/11): il layout non si ridisegna. */-->
+    <th:block th:if="${trashedInPlace != null}" th:with="keptDays=${T(app.myono.service.TrashService).KEPT_DAYS}">
+        <section th:replace="~{fragments/trash :: kept(${trashedInPlace})}">Deleted.</section>
+    </th:block>
+
     <!--/*
       LE DISCIPLINE IN PASTIGLIE (24/10, Luca: «deve essere come la pagina schede, quindi pillole in alto per filtrare»):
       quelle di «Scegli la scheda», nella stessa fila che scorre di lato, con «Tutti» per prima e il numero di ognuna.

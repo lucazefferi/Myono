@@ -159,6 +159,8 @@ public class TrainingPlanController {
     private final app.myono.service.ScheduleTemplates templates;
     /** Il piano dell'atleta che prende le schede della creazione guidata (03/11, «Mettila anche in calendario»). */
     private final app.myono.service.PlanBookService book;
+    /** Il Cestino (20/11): una scheda eliminata ci passa, e si ripristina per trenta giorni. */
+    private final app.myono.service.TrashService trash;
 
     public TrainingPlanController(
             TrainingPlanService plans, WorkoutSessionService sessions,
@@ -168,7 +170,8 @@ public class TrainingPlanController {
             PhotoIntake intake,
             GymBuilder builder,
             app.myono.service.ScheduleTemplates templates,
-            app.myono.service.PlanBookService book) {
+            app.myono.service.PlanBookService book, app.myono.service.TrashService trash) {
+        this.trash = trash;
         this.book = book;
         this.builder = builder;
         this.templates = templates;
@@ -993,10 +996,14 @@ public class TrainingPlanController {
         UUID userId = currentUser.get().id();
         // Lo sport prima di cancellare: «Scegli la scheda» si riapre su quello (24/10), dove la scheda non c'e' piu'.
         SportType sport = plans.find(userId, planId).map(app.myono.dto.TrainingPlanView::sport).orElse(null);
-        if (!plans.delete(userId, planId)) {
+        // Dal Cestino (20/11): copiata, poi eliminata come prima; la frase con «Ripristina» la disegna il layout. Vuoto vuol
+        // dire che non c'era, o che un piano aperto la usa: nel secondo caso la scheda c'è ancora, e la sua pagina lo dice.
+        java.util.Optional<UUID> kept = trash.throwAwayCard(userId, planId);
+        if (kept.isEmpty() && plans.find(userId, planId).isPresent()) {
             redirect.addFlashAttribute(BUILDER_ERROR, "plan.error.inAPlan");
             return "redirect:/plans/" + planId;
         }
+        kept.ifPresent(id -> redirect.addFlashAttribute("trashedId", id));
         return toTheChoice(sport);
     }
 

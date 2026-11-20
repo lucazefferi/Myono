@@ -40,6 +40,11 @@
 */-->
 <div th:fragment="nutritionCard" id="nutrition" class="nutrition-page" th:data-on-home="${foodPage == '/dashboard'} ? 'si' : null"
      th:with="mealFold=${nutritionEstimateAvailable and foodPage == '/dashboard'}">
+
+    <!--/* Dopo una X con lo script, la frase del Cestino con «Ripristina» (20/11): il layout non si ridisegna. */-->
+    <th:block th:if="${trashedInPlace != null}" th:with="keptDays=${T(app.myono.service.TrashService).KEPT_DAYS}">
+        <section th:replace="~{fragments/trash :: kept(${trashedInPlace})}">Deleted.</section>
+    </th:block>
     <section class="nutrition-today">
         <!--/* In cima alla carta solo un rifiuto che non ha un foglio suo (la X non ne ha): quelli del
              pasto, di una correzione e degli obiettivi si leggono dentro al foglio che li ha fatti. */-->

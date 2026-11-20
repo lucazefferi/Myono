@@ -40,11 +40,14 @@ class AnEatingPlanCanBeDeletedTest {
     @DisplayName("eliminare toglie il piano dell'atleta della sessione e torna a «Fotografa o carica il piano»")
     void deletingForgetsTheAthletesPlan() {
         BodyPages.Diet diet = new BodyPages.Diet();
+        java.util.UUID kept = java.util.UUID.randomUUID();
+        org.mockito.Mockito.when(diet.trash.throwAwayDietPlan(BodyPages.ATHLETE)).thenReturn(java.util.Optional.of(kept));
         var answer = BodyPages.perform(diet.mvc, MockMvcRequestBuilders.post("/diet/plan/delete"));
 
-        verify(diet.store).forget(BodyPages.ATHLETE);
+        // Dal Cestino (20/11): il piano passa da lì, e la frase con «Ripristina» la disegna il layout.
+        verify(diet.trash).throwAwayDietPlan(BodyPages.ATHLETE);
         assertThat(answer.redirect()).isEqualTo("/diet#piano");
-        assertThat(answer.flash()).containsEntry("dietSuccess", "diet.plan.deleted");
+        assertThat(answer.flash()).containsEntry("trashedId", kept);
         verify(diet.store, never()).replace(org.mockito.ArgumentMatchers.any(), org.mockito.ArgumentMatchers.any(),
                 org.mockito.ArgumentMatchers.any());
     }

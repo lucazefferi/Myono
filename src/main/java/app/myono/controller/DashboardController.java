@@ -140,10 +140,6 @@ public class DashboardController {
     /** I referti medici (20/11): la carta «Novità» per chi non ha ancora risposto; null nelle prove, e allora la carta non c'è. */
     private app.myono.service.MedicalReportService medicalReports;
 
-    @org.springframework.beans.factory.annotation.Autowired(required = false)
-    public void setMedicalReports(app.myono.service.MedicalReportService medicalReports) {
-        this.medicalReports = medicalReports;
-    }
 
     @org.springframework.beans.factory.annotation.Autowired
     public DashboardController(
@@ -177,7 +173,8 @@ public class DashboardController {
             app.myono.service.ComingUpLine comingUpLine,
             app.myono.service.CoachNudges nudges,
             app.myono.service.EffortAsk efforts,
-            app.myono.service.TesterAgreements agreements) {
+            app.myono.service.TesterAgreements agreements, app.myono.service.MedicalReportService medicalReports) {
+        this.medicalReports = medicalReports;
         this.agreements = agreements;
         this.efforts = efforts;
         this.nudges = nudges;
@@ -241,7 +238,7 @@ public class DashboardController {
             app.myono.service.AdaptedWeekService adaptedWeeks,
             app.myono.service.PlanNudge planNudge,
             app.myono.service.ComingUpLine comingUpLine) {
-        this(dashboard, memory, cardModel, nextWorkout, planned, dailyEnergy, healthSteps, healthConsent, healthSleep, checkIns, lastSessions, boxComments, weights, users, plans, workouts, currentUserProvider, athlete, racesWaiting, athleteEvents, cycles, heavyLegs, painFollowUp, schedulePlans, weekAvailability, adaptedWeeks, planNudge, comingUpLine, null, null, null);
+        this(dashboard, memory, cardModel, nextWorkout, planned, dailyEnergy, healthSteps, healthConsent, healthSleep, checkIns, lastSessions, boxComments, weights, users, plans, workouts, currentUserProvider, athlete, racesWaiting, athleteEvents, cycles, heavyLegs, painFollowUp, schedulePlans, weekAvailability, adaptedWeeks, planNudge, comingUpLine, null, null, null, null);
     }
 
     /**

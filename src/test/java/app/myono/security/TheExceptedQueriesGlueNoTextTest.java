@@ -35,6 +35,7 @@ import app.myono.repository.NutritionHistoryRepository;
 import app.myono.repository.PhoneHistoryRepository;
 import app.myono.repository.TelemetryQueryRepository;
 import app.myono.repository.TrainingHistoryRepository;
+import app.myono.repository.TrashRepository;
 
 /**
  * Un'eccezione di SpotBugs per una query costruita vale solo se i dati passano come segnaposto (13/11). Luca, alla
@@ -71,6 +72,9 @@ class TheExceptedQueriesGlueNoTextTest {
     private static final Instant FROM = Instant.parse("2031-03-17T05:43:21Z");
     private static final int LIMIT = 987_651;
     private static final int OFFSET = 123_457;
+    private static final String PAYLOAD = "{\"tables\":[],\"links\":[],\"sentinella\":\"COPIA_SENTINELLA\"}";
+    private static final String LINKED = "5e471e11-c000-4000-8000-0000000000c3";
+    private static final String LINKED_IDS = "[\"5e471e11-d000-4000-8000-0000000000d4\"]";
 
     /** Una chiamata: il metodo, come il filtro lo nomina, e i valori che gli si danno. */
     private record Call(String method, Function<JdbcTemplate, Object> run, List<Object> values) {
@@ -116,6 +120,17 @@ class TheExceptedQueriesGlueNoTextTest {
                     jdbc -> new TelemetryQueryRepository(jdbc).readSeries(ACTIVITY, ATHLETE, metric),
                     List.of(ACTIVITY, ATHLETE)));
         }
+        // Il Cestino (20/11): la copia di un albero, il ripristino di una copia, un collegamento rimesso.
+        calls.add(new Call("TrashRepository.captureInto(app.myono.repository.TrashRepository$Tree,java.util.List,"
+                + "java.util.List,java.util.List)",
+                jdbc -> new TrashRepository(jdbc).capture(TrashRepository.ACTIVITY, List.of(ACTIVITY)),
+                List.of(ACTIVITY.toString())));
+        calls.add(new Call("TrashRepository.restore(java.util.UUID,java.lang.String)",
+                jdbc -> { new TrashRepository(jdbc).restore(ATHLETE, PAYLOAD); return null; }, List.of(PAYLOAD)));
+        calls.add(new Call("TrashRepository.relink(java.util.UUID,java.lang.String,java.lang.String,java.lang.String,"
+                + "java.lang.String)",
+                jdbc -> { new TrashRepository(jdbc).relink(ATHLETE, "workout_sessions", "plan_id", LINKED, LINKED_IDS);
+                    return null; }, List.of(ATHLETE, LINKED, LINKED_IDS)));
         return calls;
     }
 

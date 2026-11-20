@@ -669,6 +669,14 @@
            th:text="#{menu.tester}">The test</a>
     </details>
 
+    <!--/* Il Cestino (20/11, Davide: «una voce a parte nel menu laterale, chiamarla cestino»): da solo in fondo, come la home
+         in cima, perché chi ha eliminato una cosa per sbaglio lo cerca per nome, non dentro a un gruppo. */-->
+    <a class="menu-top" th:href="@{/cestino}"
+       th:attr="aria-current=${currentPath == '/cestino'} ? 'page' : null">
+        <span th:replace="~{fragments/icons :: icon('trash')}"></span>
+        <span class="menu-label" th:text="#{menu.trash}">Bin</span>
+    </a>
+
     <span class="menu-sep"></span>
 
     <!--/*
@@ -742,6 +750,16 @@
         <a class="btn btn-primary nudge-card-go" th:href="@{${banner.href()}}" th:text="#{${banner.ctaKey()}}">Open</a>
     </div>
     </th:block>
+</div>
+
+<!--/*
+  «Eliminato. Per 30 giorni lo ritrovi nel Cestino», con «Ripristina» (20/11, il mock del Cestino): su ogni pagina a cui torna
+  un'eliminazione - la home, lo storico, le schede, l'alimentazione -, una volta, dal flash (trashedId). Qui e non in ogni
+  pagina, come gli avvisi qui sopra: una frase che una pagina si dimentica di disegnare è un'eliminazione senza una parola.
+*/-->
+<div class="trash-kept-row" th:fragment="trashKept" th:if="${fullScreen == null and trashedId != null}"
+     th:with="keptDays=${T(app.myono.service.TrashService).KEPT_DAYS}">
+    <section th:replace="~{fragments/trash :: kept(${trashedId})}">Deleted.</section>
 </div>
 
 <main class="app-shell" th:replace="${content}">

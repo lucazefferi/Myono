@@ -51,13 +51,18 @@ public final class ActivityPages {
         public final ActivityService activities = mock(ActivityService.class);
         public final DashboardService dashboard = mock(DashboardService.class);
         public final TelemetryQueryService telemetry = mock(TelemetryQueryService.class);
+        /** Il Cestino (20/11): ogni allenamento eliminato ci finisce, con questa riga. */
+        public final app.myono.service.TrashService trash = mock(app.myono.service.TrashService.class);
+        public static final java.util.UUID KEPT = java.util.UUID.fromString("00000000-0000-0000-0000-00000000ce57");
         public final ActivityController controller;
         public final MockMvc mvc;
 
         public Server() {
             CurrentUserProvider current = mock(CurrentUserProvider.class);
             when(current.get()).thenReturn(new CurrentUser(ATHLETE, "a@b.c", "A", Role.USER));
-            controller = new ActivityController(queries, activities, dashboard, telemetry, current);
+            when(trash.throwAwayActivity(org.mockito.ArgumentMatchers.any(), org.mockito.ArgumentMatchers.any()))
+                    .thenReturn(java.util.Optional.of(KEPT));
+            controller = new ActivityController(queries, activities, dashboard, telemetry, current, trash);
             mvc = MockMvcBuilders.standaloneSetup(controller)
                     .setControllerAdvice(new GlobalMvcExceptionHandler(app.myono.controller.LayoutModels.anonymous()))
                     .build();

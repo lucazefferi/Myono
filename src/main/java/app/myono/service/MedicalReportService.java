@@ -55,13 +55,16 @@ public class MedicalReportService {
     /** Gli sport dell'atleta, per la spiegazione (20/11); null nelle prove che non li vogliono, e allora non si scrivono. */
     private UserService users;
 
-    @org.springframework.beans.factory.annotation.Autowired(required = false)
-    public void setUsers(UserService users) {
-        this.users = users;
-    }
 
     public MedicalReportService(MedicalReportRepository reports, OneShotCoach coach, MessageSource messages,
             ApplicationEventPublisher events) {
+        this(reports, coach, messages, events, null);
+    }
+
+    @org.springframework.beans.factory.annotation.Autowired
+    public MedicalReportService(MedicalReportRepository reports, OneShotCoach coach, MessageSource messages,
+            ApplicationEventPublisher events, UserService users) {
+        this.users = users;
         this.reports = reports;
         this.coach = coach;
         this.messages = messages;
@@ -75,10 +78,19 @@ public class MedicalReportService {
 
     /** Una zona della pagina con i suoi referti, il più recente per primo. */
     public record Group(String label, List<MedicalReport> reports) {
+        /** La lista ricevuta, copiata: il record non cambia con chi l'ha passata (DECISIONI 2026-11-13 (17)). */
+        public Group {
+            reports = reports == null ? null : java.util.Collections.unmodifiableList(new java.util.ArrayList<>(reports));
+        }
     }
 
     /** La pagina: le zone, e se il consenso c'è già. */
     public record Overview(List<Group> groups, boolean consentGiven, int total) {
+        /** La lista ricevuta, copiata. */
+        public Overview {
+            groups = groups == null ? null : java.util.Collections.unmodifiableList(new java.util.ArrayList<>(groups));
+        }
+
         public boolean isEmpty() {
             return total == 0;
         }

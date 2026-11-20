@@ -256,7 +256,7 @@ public class GymPain {
         /** Le collezioni ricevute, copiate: il record non cambia con chi le ha passate (DECISIONI 2026-11-13 (17)). */
         public Advice {
             buttons = buttons == null ? null : java.util.Collections.unmodifiableList(new java.util.ArrayList<>(buttons));
-            zones = zones == null ? List.of() : java.util.Collections.unmodifiableList(new java.util.ArrayList<>(zones));
+            zones = java.util.Collections.unmodifiableList(new java.util.ArrayList<>(zones == null ? List.of() : zones));
         }
 
         /** Un avviso senza le zone dette a parole (20/11): come fino ad allora. */

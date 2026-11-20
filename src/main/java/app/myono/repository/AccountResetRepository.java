@@ -80,6 +80,9 @@ public class AccountResetRepository {
         // cancellarle dopo lascerebbe per un istante righe che indicano il nulla. L'ordine costa
         // niente e toglie il dubbio.
         "planned_sessions",
+        // Il Cestino (V242, 20/11): le copie di quello che l'atleta ha eliminato. Ricominciando da capo non resta
+        // niente da ripristinare, o «Ripristina» rimetterebbe una seduta nell'account appena svuotato.
+        "trash_items",
         // Cosa carica uno sport «Altro» per il nome scritto in una seduta (V233): se ne va con le sedute che lo
         // nominavano. Riscritto lo stesso nome, si rilegge.
         "named_sport_loads",

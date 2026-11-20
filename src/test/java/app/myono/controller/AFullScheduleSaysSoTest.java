@@ -52,7 +52,7 @@ class AFullScheduleSaysSoTest {
                 mock(PhotoUploadLimit.class),
                 mock(PhotoIntake.class),
                 mock(GymBuilder.class),
-                mock(app.myono.service.ScheduleTemplates.class), mock(app.myono.service.PlanBookService.class));
+                mock(app.myono.service.ScheduleTemplates.class), mock(app.myono.service.PlanBookService.class), org.mockito.Mockito.mock(app.myono.service.TrashService.class));
         ExtendedModelMap model = new ExtendedModelMap();
 
         controller.addExercise(PLAN, "true", model, new RedirectAttributesModelMap(),

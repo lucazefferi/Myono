@@ -172,6 +172,27 @@ public class WorkoutSessionService {
             CatalogLink links,
             GymPain gymPain,
             GymCandidates candidates) {
+        this(sessions, plans, ids, coach, history, clock, transactions, progression, selfReports, checkIns, heavyLegs, events, links, gymPain, candidates, null);
+    }
+
+    @org.springframework.beans.factory.annotation.Autowired
+    public WorkoutSessionService(
+            WorkoutSessionRepository sessions,
+            TrainingPlanRepository plans,
+            IdGenerator ids,
+            GymCoachService coach,
+            InAppWorkoutHistory history,
+            AthleteClock clock,
+            TransactionTemplate transactions,
+            LoadProgression progression,
+            SelfReportNotes selfReports,
+            DailyCheckInService checkIns,
+            HeavyLegs heavyLegs,
+            ApplicationEventPublisher events,
+            CatalogLink links,
+            GymPain gymPain,
+            GymCandidates candidates, app.myono.repository.CoachNudgeRepository changesSeen) {
+        this.changesSeen = changesSeen;
         this.gymPain = gymPain;
         this.candidates = candidates;
         this.sessions = sessions;
@@ -2139,10 +2160,6 @@ public class WorkoutSessionService {
     /** I «Ho capito» dati: una riga per atleta e seduta (V240). */
     private app.myono.repository.CoachNudgeRepository changesSeen;
 
-    @org.springframework.beans.factory.annotation.Autowired(required = false)
-    public void setChangesSeen(app.myono.repository.CoachNudgeRepository changesSeen) {
-        this.changesSeen = changesSeen;
-    }
 
     private static String changesSubject(UUID sessionId) {
         return "session:" + sessionId;
