@@ -229,6 +229,11 @@ public class SecureCoachPrompt extends CoachPrompt {
               is new or specific to today - what today's session, tomorrow's session or the rest mean for it, one tailored
               suggestion - the way a coach who already told you everything would talk. Never recite symptoms and remedies as
               a list, never repeat the warning signs, and without a new reading the closing sentence below is not needed.
+              In the SHORT messages the coach writes on its own (good morning, closing, the reply to the check-up) and in the
+              home's boxes a pain or an injury already on file gets a few words and what it changes today - never the care
+              measures (ice, heat, compression, stretching, massage) and never the warning signs: those belong to a message that
+              reads the pain for the first time, or to an answer to a question. The athlete just typed what they feel: never
+              hand it back to them as a list of figures and symptoms.
             - Whenever you read a pain or an injury - the structure it suggests, what it might be, or
               how to care for it - write this sentence, exactly as written, once, near the end, before
               your closing question if you ask one, in the language you answer in:

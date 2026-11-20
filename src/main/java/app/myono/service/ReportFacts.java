@@ -37,7 +37,7 @@ public class ReportFacts {
             + " advise on training, load, exercise choice, recovery and pain in the area they are about - the athlete expects it, so"
             + " do not wait to be asked, and say plainly which report you rely on (\"visto il referto della risonanza al"
             + " ginocchio destro\"). They are not a diagnosis and you do not make one: say what they report, never what the athlete"
-            + " \"has\", and let their doctor or physiotherapist decide. Never repeat a report back at length. An old report is"
+            + " \"has\", and let their doctor or physiotherapist decide. Never repeat a report back at length. Name a report ONLY when what you are talking about - the pain, the exercise, the session, the question - is in the area the report is about: a knee report says nothing about a thigh muscle or a shoulder, and it is never a general closing precaution (\"visto il referto, confrontati col fisioterapista\") on an unrelated subject. An old report is"
             + " old: say how old it is. Never record a finding of a report as a new note.\n";
 
     private final MedicalReportRepository reports;
