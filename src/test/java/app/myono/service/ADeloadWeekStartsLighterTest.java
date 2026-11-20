@@ -48,6 +48,7 @@ class ADeloadWeekStartsLighterTest {
     private static final LocalDate TODAY = LocalDate.of(2026, 11, 3);
 
     private final UUID athlete = UUID.randomUUID();
+    private final HeavyLegs heavyLegs = mock(HeavyLegs.class);
     private WorkoutSessionRepository sessions;
     private WorkoutSessionService service;
     private TrainingPlan plan;
@@ -71,7 +72,7 @@ class ADeloadWeekStartsLighterTest {
         DailyCheckInService checkIns = mock(DailyCheckInService.class);
         when(checkIns.recent(any())).thenReturn(Optional.empty());
         service = new WorkoutSessionService(sessions, plans, ids, coach, mock(InAppWorkoutHistory.class), clock,
-                transactions, new LoadProgression(), mock(SelfReportNotes.class), checkIns, mock(HeavyLegs.class),
+                transactions, new LoadProgression(), mock(SelfReportNotes.class), checkIns, heavyLegs,
                 mock(org.springframework.context.ApplicationEventPublisher.class), CatalogLinks.on(CATALOG),
                 mock(GymPain.class), mock(GymCandidates.class));
 
@@ -128,6 +129,23 @@ class ADeloadWeekStartsLighterTest {
         assertThat(loads(started, curl)).as("12 più l'aumento lasciato pronto").containsExactly("14", "14");
         assertThat(loads(started, bench)).containsExactly("62.5");
         assertThat(line(started, curl).isRaisePending()).isTrue();
+    }
+
+    /**
+     * Davide, 20/11, con la cattura di uno split squat bulgaro: <i>«prima consiglia di abbassare, poi di aumentare il carico?»</i>.
+     * Un esercizio che il coach propone di alleggerire per una corsa dura non parte con un aumento, come uno sotto un dolore.
+     */
+    @Test
+    @DisplayName("un esercizio di gambe pesanti prima di una corsa dura non ha l'aumento del coach")
+    void aHeavyLegExerciseIsNotRaised() {
+        when(heavyLegs.forSession(athlete, plan.getId(), TODAY)).thenReturn(Optional.of(new HeavyLegs.Warning(plan.getId(),
+                "Spinta", app.myono.model.SessionKind.LONG_RUN, false,
+                List.of(new HeavyLegs.Exercise(curl.getId(), "Curl con manubri", "Curl seduto")))));
+
+        WorkoutSession started = started();
+
+        assertThat(loads(started, curl)).as("niente +2: resta il carico della scheda").containsExactly("12", "12");
+        assertThat(line(started, curl).isRaisePending()).isFalse();
     }
 
     @Test

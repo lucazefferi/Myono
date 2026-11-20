@@ -1151,7 +1151,8 @@
         </th:block>
 
         <div class="coach-raise-ask"
-             th:if="${exercise.coachRaisePending() and (painAdvice == null or painAdvice.get(exercise.id()) == null)}">
+             th:if="${exercise.coachRaisePending() and (painAdvice == null or painAdvice.get(exercise.id()) == null)
+                      and (heavyLegs == null or heavyLegs.rowOf(exercise.id()) == null)}">
             <p class="coach-raise-ask-text"
                th:text="#{session.raise.ask(${exercise.coachRaiseLabel(#locale)})}">
                 The coach raised the load by 2.5 kg. Keep it?

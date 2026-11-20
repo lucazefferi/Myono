@@ -75,11 +75,12 @@ class TheRestStartsByItselfTest {
         String css = read(CSS);
         String pillola = rule(css, "\n.rest-timer {");
 
-        // Stessa formula della barra rapida: la sua altezza, la tastiera e l'inserto di sicurezza
-        // di iOS. Due oggetti nello stesso angolo misurati in due modi si sovrappongono il giorno
-        // che uno dei due cresce.
-        for (String pezzo : new String[] {"var(--bar-h)", "var(--viewport-bottom, 0px)",
-                                          "env(safe-area-inset-bottom, 0px)"}) {
+        // Stessa formula della barra in basso: il suo fondo (--barra-giu, che porta l'inserto di sicurezza di iOS), la
+        // tastiera e la sua altezza. Due oggetti nello stesso angolo misurati in due modi si sovrappongono il giorno che uno
+        // dei due cresce - o restano lontani: con la zona sicura intera più trenta, su iPhone c'erano quaranta punti vuoti
+        // fra la pillola e la barra (Davide, 20/11: «più bassa, vicino alla barra comandi»).
+        assertThat(rule(css, "\n.bottom-bar {")).contains("var(--barra-giu)");
+        for (String pezzo : new String[] {"var(--bar-h)", "var(--viewport-bottom, 0px)", "var(--barra-giu)"}) {
             assertThat(pillola).as("il fondo della pillola tiene conto di " + pezzo).contains(pezzo);
         }
 

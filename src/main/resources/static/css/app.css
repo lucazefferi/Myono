@@ -10508,7 +10508,10 @@ body.is-dragging-session * {
   position: fixed;
   left: 50%;
   transform: translateX(-50%);
-  bottom: calc(var(--bar-h) + 30px + var(--viewport-bottom, 0px) + env(safe-area-inset-bottom, 0px));
+  /* Appena sopra la barra in basso (Davide, 20/11: «deve essere più bassa, vicino alla barra comandi»): lo stesso fondo della
+     barra (--barra-giu) più la sua altezza e otto punti d'aria. Prima contava la zona sicura intera più trenta, e su iPhone
+     restavano quaranta punti vuoti fra le due. */
+  bottom: calc(var(--barra-giu) + var(--viewport-bottom, 0px) + var(--bar-h) + 8px);
   z-index: 7;
   display: flex;
   align-items: center;

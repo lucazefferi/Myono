@@ -333,6 +333,12 @@ public class WorkoutSessionService {
         // Le voci che caricano una zona che fa male (06/10), o stanca da una gara o da una seduta dei giorni prima (02/11):
         // niente aumento del coach, l'avviso propone di scendere.
         java.util.Set<UUID> underPain = gymPain.linesUnderPain(session.getUserId(), plan.getExercises(), Instant.now());
+        // E quelle che il coach propone di alleggerire per una corsa dura (20/11, Davide: «prima consiglia di abbassare poi di
+        // aumentare il carico?»): la stessa regola, un esercizio con una proposta di ridurre non ha un aumento.
+        java.util.Set<UUID> heavyToday = heavyLegs.forSession(session.getUserId(), plan.getId(), clock.today(session.getUserId()))
+                .map(warning -> warning.heavy().stream().map(HeavyLegs.Exercise::planExerciseId)
+                        .collect(java.util.stream.Collectors.toSet()))
+                .orElse(java.util.Set.of());
         Map<UUID, Lighter> lighter = session.isLighter() ? lighterLoads(session.getUserId(), plan) : Map.of();
         plan.getExercises().forEach(exercise -> {
             WorkoutExerciseLog exerciseLog =
@@ -347,7 +353,7 @@ public class WorkoutSessionService {
             // confirmation. Nothing is computed here - the verdict was worked out on finishing, so
             // "Esegui" stays instant. Nella settimana di scarico non si sale: il consiglio resta sulla scheda per la
             // settimana dopo.
-            if (!underPain.contains(exercise.getId()) && !session.isLighter()) {
+            if (!underPain.contains(exercise.getId()) && !heavyToday.contains(exercise.getId()) && !session.isLighter()) {
                 exerciseLog.suggestRaise(exercise.getCoachRaiseStepKg());
             }
         });
