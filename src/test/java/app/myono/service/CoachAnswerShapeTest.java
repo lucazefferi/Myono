@@ -112,7 +112,7 @@ class CoachAnswerShapeTest {
                 .isGreaterThanOrEqualTo(3000);
         assertThat(read(CHAT))
                 .as("applicato sulla chiamata, non sulla configurazione condivisa")
-                .contains(".options(ChatOptions.builder().maxTokens(MAX_REPLY_TOKENS))");
+                .contains(".maxTokens(MAX_REPLY_TOKENS)");
 
         assertThat(read(PROPERTIES))
                 .as("il tetto condiviso non si e' mosso: e' quello dei commenti brevi")

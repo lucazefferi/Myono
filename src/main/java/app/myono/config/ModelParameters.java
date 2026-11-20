@@ -128,11 +128,12 @@ final class ModelParameters implements ChatModel {
 
     @Override
     public ChatResponse call(Prompt prompt) {
+        String asked = askedEffort(prompt.getOptions());
         Prompt fitted = new Prompt(prompt.getInstructions(),
                 prompt.getOptions() == null ? defaults : fit(prompt.getOptions()));
         if (responses != null && reasonsAbout(fitted.getOptions())) {
             try {
-                return responses.call(fitted);
+                return responses.call(fitted, asked);
             } catch (ResponsesChatModel.Refused refused) {
                 // Una volta, dalla strada di prima: un turno con gli strumenti ricomincia da capo, e gli strumenti di
                 // lettura si rileggono. Nel registro, perché un rifiuto ripetuto è un campo da correggere qui.
@@ -140,6 +141,19 @@ final class ModelParameters implements ChatModel {
             }
         }
         return model.call(fitted);
+    }
+
+    /**
+     * Il livello di ragionamento che il chiamante ha chiesto per la sua chiamata (20/11: la chat ne vuole uno più basso di
+     * quello del piano di una settimana), letto PRIMA di {@link #fit}, che sulle opzioni scrive quello di Chat Completions.
+     * Un livello che la Responses API non conosce, o nessuno, lascia il livello di tutti.
+     */
+    static String askedEffort(ChatOptions options) {
+        if (options instanceof OpenAiChatOptions openAi && openAi.getReasoningEffort() != null
+                && EFFORTS.contains(openAi.getReasoningEffort())) {
+            return openAi.getReasoningEffort();
+        }
+        return null;
     }
 
     /** Se questa chiamata va al ragionamento: un tetto da {@link #SHORTEST_THAT_REASONS} in su, o nessun tetto suo. */

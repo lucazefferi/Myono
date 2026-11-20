@@ -16,7 +16,6 @@ import org.springframework.ai.chat.messages.AssistantMessage;
 import org.springframework.ai.chat.messages.Message;
 import org.springframework.ai.chat.messages.UserMessage;
 import org.springframework.ai.chat.model.ChatResponse;
-import org.springframework.ai.chat.prompt.ChatOptions;
 import org.springframework.ai.content.Media;
 import org.springframework.core.io.ByteArrayResource;
 import org.springframework.data.domain.PageRequest;
@@ -112,6 +111,14 @@ public class ChatService {
      * le zone e la forma, sono sette-novecento parole, e in italiano una parola costa più di un token.
      */
     static final int MAX_REPLY_TOKENS = 3000;
+
+    /** Il livello di ragionamento delle risposte della chat (20/11): una proprietà sua, {@code app.ai.reasoning.chat}. */
+    private String reasoningEffort = "low";
+
+    @org.springframework.beans.factory.annotation.Autowired(required = false)
+    public void setReasoningEffort(@org.springframework.beans.factory.annotation.Value("${app.ai.reasoning.chat:low}") String effort) {
+        this.reasoningEffort = effort == null || effort.isBlank() ? "low" : effort.strip();
+    }
 
     private final CoachPrompt prompt;
     private final CoachReplyRenderer renderer;
@@ -1068,7 +1075,11 @@ public class ChatService {
                 // Il tetto e' per la risposta piu' lunga che il prompt chiede (MAX_REPLY_TOKENS). E' un
                 // tetto, non una quota: si paga quello che il modello scrive davvero, e a una
                 // domanda breve continua a rispondere breve perche' e' il prompt a chiederlo.
-                .options(ChatOptions.builder().maxTokens(MAX_REPLY_TOKENS))
+                // Il ragionamento della chat più basso di quello del resto (20/11, «ci mette davvero troppo tempo a
+                // rispondere in chat»): a medium la risposta di una domanda semplice aspettava il ragionamento prima di
+                // scrivere la prima parola. app.ai.reasoning.chat (low di partenza); medium resta agli altri.
+                .options(org.springframework.ai.openai.OpenAiChatOptions.builder().maxTokens(MAX_REPLY_TOKENS)
+                        .reasoningEffort(reasoningEffort))
                 .system(system)
                 .messages(modelHistory)
                 // The question, with the photographs attached to it when there are any. Media on the

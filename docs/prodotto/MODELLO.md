@@ -168,7 +168,7 @@ sono fatti per un modello che non ragiona. I parametri della chiamata li adatta 
 solo; accendere il ragionamento è `docs/lavoro/DA-FARE.md` §34 (`docs/DECISIONI.md` 2026-10-05 (18)).
 > **[16/10]** **Il ragionamento è acceso** (§34, Luca: *«Fai punto 34»*; `docs/DECISIONI.md` 2026-10-16 (2)). Ogni chiamata
 > che chiede almeno 400 token - la chat con i suoi strumenti, i riquadri, le foto, la stima di un pasto, le schede - va alla
-> **Responses API** con il ragionamento a `APP_AI_REASONING` (`medium` di default): un client nostro dietro la stessa
+> **Responses API** con il ragionamento a `APP_AI_REASONING` (`medium` di default; la chat a `APP_AI_REASONING_CHAT`, `low` di default, dal 20/11): un client nostro dietro la stessa
 > interfaccia (`ResponsesChatModel`), così strumenti, tetti, farmaci tolti e registro restano quelli di sempre. Il
 > ragionamento di un giro con gli strumenti torna al modello cifrato, e niente si salva da OpenAI (`store: false`). Al tetto
 > di ogni chiamata si aggiungono 8.000 token per il ragionamento. Le chiamate più corte (il secondo controllo, la lettura di

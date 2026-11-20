@@ -107,7 +107,15 @@ final class ResponsesChatModel implements ChatModel {
      */
     @Override
     public ChatResponse call(Prompt prompt) {
+        return call(prompt, null);
+    }
+
+    /** Lo stesso, con il livello di ragionamento che il chiamante ha chiesto per questa chiamata, o nullo per quello di tutti. */
+    ChatResponse call(Prompt prompt, String askedEffort) {
         ObjectNode request = request(prompt);
+        if (askedEffort != null) {
+            ((ObjectNode) request.get("reasoning")).put("effort", askedEffort);
+        }
         JsonNode answer = retries.invoke(() -> post(request));
         return response(answer, null);
     }

@@ -189,4 +189,21 @@ class TheChatReasonsThroughTheResponsesApiTest {
         assertThat(ask(client("none"), 3000).getResult().getOutput().getText()).isEqualTo("Senza ragionamento.");
         assertThat(provider.responsesAsked()).isEmpty();
     }
+
+    @Test
+    @DisplayName("una chiamata che chiede il suo livello (la chat, a low) lo ottiene; chi non lo chiede resta al livello di tutti")
+    void aCallCanAskForItsOwnEffort() {
+        responsesReply(round -> ANSWERS);
+        client("medium").prompt()
+                .options(org.springframework.ai.openai.OpenAiChatOptions.builder().maxTokens(3000).reasoningEffort("low"))
+                .system("You are Myono.").user("Ciao").call().content();
+        client("medium").prompt().options(ChatOptions.builder().maxTokens(3000)).system("You are Myono.").user("Ciao")
+                .call().content();
+
+        assertThat(provider.responsesAsked().get(0).path("reasoning").path("effort").asString("")).isEqualTo("low");
+        assertThat(provider.responsesAsked().get(1).path("reasoning").path("effort").asString("")).as("senza richiesta: il livello di tutti")
+                .isEqualTo("medium");
+        assertThat(ModelParameters.askedEffort(org.springframework.ai.openai.OpenAiChatOptions.builder().reasoningEffort("none").build()))
+                .as("un livello che la Responses API non ha, non conta").isNull();
+    }
 }
