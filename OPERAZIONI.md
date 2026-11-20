@@ -2443,9 +2443,11 @@ Nothing to configure. Two things worth knowing when reading the data:
 - Every recording folded into a row is one row of `activity_sources` (provider, its id, what it
   said), with no limit on how many: a watch, the phone and the app can all be the same workout.
   The leftover from before V88, `activities.merged_external_id`, is read by nothing since 19/10 and dropped by V167 (scan S-021, S-164).
-- Only recordings of the *same* workout are merged: same sport, different sources, twenty minutes
-  apart at most. Two workouts of one sport on one day are never folded together — they are two
-  workouts. Merges are logged: `Merged an incoming MANUAL workout into activity <id> for user <id>`.
+- Only recordings of the *same* workout are merged. Since 20/11 that is **the same discipline starting less than an hour
+  apart**, always, whatever the duration, the distance or the source (two recordings of one external source become one
+  row, the second without an observation). Two app sessions, two hand-written entries or two photos stay two, and two
+  workouts of one sport an hour or more apart are never folded together. Duplicates stored before 20/11 are not
+  touched: a re-sent workout is recognised by its id before any merge. Merges are logged: `Merged an incoming MANUAL workout into activity <id> for user <id>`.
 - **Except a schedule run with «Esegui» and its watch** (since 2026-10-10). A gym, Hyrox, OCR or
   CrossFit session finished in the app joins the watch or phone recording of it even when the
   device names it another sport (gym, generic training, "other", CrossFit; Hyrox also running, OCR also

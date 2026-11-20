@@ -537,7 +537,8 @@ again - see the consent paragraph above.
    so every sync matches it again, and when it brings nothing new it writes nothing and publishes no
    event. Erasure removes the phone's observations and rebuilds from the rest, so nothing of it stays
    (`DuplicateWorkoutMerge`, `OnePhoneTwoAppsIsOneWorkoutIT`; the reasoning in `docs/DECISIONI.md`,
-   2026-09-25 (25)). Duplicates stored before that date are not touched: `OPERAZIONI.md`,
+   2026-09-25 (25)). **Since 2026-11-20** the overlap is no longer needed within the hour: the same discipline starting
+   less than an hour apart is one workout, always (`docs/DECISIONI.md`, 2026-11-20 (3)). Duplicates stored before that date are not touched: `OPERAZIONI.md`,
    «Duplicate workouts».
 
 7. **The laps, since 2026-09-25.** Asked as *«I lap servono assolutamente anche con healthkit e

@@ -160,9 +160,10 @@ della casa; le decisioni sono in `docs/DECISIONI.md` 2026-10-10 (11). I lotti do
   sempre su ogni altra risposta. La pagina si apre e si chiude con un caricamento intero: un collegamento htmx la
   lascerebbe con le regole della pagina di prima.
 - **L'orologio**, se c'era: vince lui su durata, distanza, passo, battito, calorie e carico (`DuplicateWorkoutMerge`); si
-  unisce se parte entro venti minuti e ha in comune almeno metà della registrazione più corta, così un riscaldamento
-  registrato a parte resta un allenamento suo e uno STOP premuto tardi non separa la corsa dal suo orologio. Myono porta
-  lo sport. Lo storico, la cartolina e la corona del record leggono l'allenamento, quindi i numeri dell'orologio, e la
+  unisce se parte a meno di un'ora con lo stesso sport (dal 20/11; prima, entro venti minuti e con almeno metà della
+  registrazione più corta in comune), così uno STOP premuto tardi non separa la corsa dal suo orologio. Un riscaldamento
+  registrato a parte si unisce anche lui, ma non prende i numeri della corsa: con lunghe molto diverse contano quelli della
+  più lunga. Myono porta lo sport. Lo storico, la cartolina e la corona del record leggono l'allenamento, quindi i numeri dell'orologio, e la
   carta «Dall'orologio» della seduta lo dice. Una riga dello storico prende distanza, tempo e passo da una fonte sola:
   l'allenamento, o la seduta quando l'allenamento non c'è (con il passo entro l'ora al chilometro).
 

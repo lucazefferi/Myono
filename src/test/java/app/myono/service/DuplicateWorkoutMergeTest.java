@@ -163,20 +163,24 @@ class DuplicateWorkoutMergeTest {
     }
 
     /**
-     * Two records from the same source are two records that source knows about separately, and its
-     * own external ids already keep them apart. Merging them would be this class inventing a
-     * duplicate that the provider never reported.
+     * Fino al 20/11 due registrazioni della stessa fonte restavano due: la fonte le conosce separate. Luca, 20/11: <i>«Se
+     * entrano stesse discipline con meno di 1 ora di differenza di orario tra loro deve unirle SEMPRE»</i>. Una riga sola,
+     * senza un'osservazione per la seconda (una per fonte per allenamento, V89).
      */
     @Test
-    @DisplayName("two activities from the same source are never merged into each other")
-    void theSameSourceIsNeverItsOwnDuplicate() {
+    @DisplayName("due palestre dalla stessa fonte a dieci minuti sono un allenamento solo")
+    void theSameSourceWithinTheHourIsOne() {
         Activity earlierWatch = new Activity(UUID.randomUUID(), ATHLETE, EIGHT_AM,
                 SportType.STRENGTH.id());
         earlierWatch.setSource("watch");
         earlierWatch.setExternalId("watch-990");
         onFile(earlierWatch);
 
-        assertThat(merge.mergeInto(ATHLETE, providerGym(EIGHT_AM.plusSeconds(600)))).isNull();
+        DuplicateWorkoutMerge.Merged merged = merge.merge(ATHLETE, providerGym(EIGHT_AM.plusSeconds(600)), null);
+
+        assertThat(merged.activityId()).isEqualTo(earlierWatch.getId());
+        assertThat(merged.observed()).as("una osservazione per fonte per allenamento").isFalse();
+        verify(sources, never()).record(any(), any(), any());
     }
 
     @Test
@@ -213,13 +217,14 @@ class DuplicateWorkoutMergeTest {
                 .isNull();
     }
 
+    /** Dal 20/11 la distanza non veta più dentro l'ora: la stessa corsa dalla stessa fonte è una. */
     @Test
-    @DisplayName("contradictory distance prevents a time-only false merge")
-    void contradictoryDistanceDoesNotMerge() {
-        onFile(watchRow(EIGHT_AM, 1_000));
+    @DisplayName("una distanza diversa non tiene due la stessa disciplina a un minuto")
+    void aDifferentDistanceDoesNotKeepTheHourApart() {
+        Activity first = watchRow(EIGHT_AM, 1_000);
+        onFile(first);
 
-        assertThat(merge.mergeInto(ATHLETE, watchRun(EIGHT_AM.plusSeconds(60), 10_000))).isNull();
-        verify(activities, never()).save(any());
+        assertThat(merge.mergeInto(ATHLETE, watchRun(EIGHT_AM.plusSeconds(60), 10_000))).isEqualTo(first.getId());
     }
 
     /**
@@ -291,33 +296,32 @@ class DuplicateWorkoutMergeTest {
     }
 
     /**
-     * Due corse vere nello stesso giorno non si sovrappongono mai: una persona non corre due volte
-     * nello stesso minuto. E' la prova che tiene la sovrapposizione nella regola - senza, un
-     * riscaldamento e la corsa che parte due minuti dopo diventerebbero una.
+     * Fino al 20/11 il riscaldamento e la corsa dallo stesso telefono, a dodici minuti, restavano due: non si
+     * sovrappongono. Dal 20/11 la stessa disciplina entro l'ora è una sola, sempre (Luca).
      */
     @Test
-    @DisplayName("due corse vere dallo stesso telefono, una dopo l'altra, restano due")
-    void twoRealRunsFromOnePhoneStayTwo() {
-        onFile(phoneRun("HEALTH_CONNECT", "hc-warmup", SEVEN_AM, 600, 2_000));
+    @DisplayName("due corse dallo stesso telefono a dodici minuti sono una")
+    void twoRunsFromOnePhoneWithinTheHourAreOne() {
+        Activity warmUp = phoneRun("HEALTH_CONNECT", "hc-warmup", SEVEN_AM, 600, 2_000);
+        onFile(warmUp);
 
         assertThat(merge.mergeInto(ATHLETE,
                 phoneSession("HEALTH_CONNECT", "hc-run", SEVEN_AM.plusSeconds(12 * 60), 600, 2_000)))
-                .isNull();
-        verify(activities, never()).save(any());
+                .isEqualTo(warmUp.getId());
     }
 
-    /**
-     * La soglia: l'80% della piu' corta. Venti minuti spostati di cinque ai due capi si
-     * sovrappongono per il 75%, e restano due.
-     */
+    /** Strettamente meno di un'ora: a un'ora esatta, o dopo, restano due (20/11). */
     @Test
-    @DisplayName("sovrapposte per meno dell'80% della piu' corta restano due")
-    void lessThanEightyPercentStaysTwo() {
+    @DisplayName("la stessa disciplina a un'ora esatta resta due allenamenti")
+    void anHourApartStaysTwo() {
         onFile(phoneRun("HEALTH_CONNECT", "hc-a", SEVEN_AM, 1200, 4_000));
 
         assertThat(merge.mergeInto(ATHLETE,
-                phoneSession("HEALTH_CONNECT", "hc-b", SEVEN_AM.plusSeconds(300), 1200, 4_000)))
+                phoneSession("HEALTH_CONNECT", "hc-b", SEVEN_AM.plusSeconds(3600), 1200, 4_000)))
                 .isNull();
+        assertThat(merge.mergeInto(ATHLETE,
+                phoneSession("HEALTH_CONNECT", "hc-c", SEVEN_AM.plusSeconds(3599), 1200, 4_000)))
+                .as("un secondo prima dell'ora").isNotNull();
     }
 
     /**
@@ -361,14 +365,15 @@ class DuplicateWorkoutMergeTest {
     }
 
     @Test
-    @DisplayName("due attivita' dell'orologio a dieci minuti restano due: per una fonte esterna non cambia niente")
-    void twoWatchRunsTenMinutesApartStayTwo() {
-        onFile(watchRow(SEVEN_AM, 8_000));
+    @DisplayName("due corse dell'orologio a dieci minuti sono una (20/11)")
+    void twoWatchRunsTenMinutesApartAreOne() {
+        Activity first = watchRow(SEVEN_AM, 8_000);
+        onFile(first);
 
         assertThat(merge.mergeInto(ATHLETE,
                 new NewActivity(SEVEN_AM.plusSeconds(600), SportType.RUNNING.id(), 2700, 2650, 8_000.0,
                         141, 167, null, null, null, null, null, 612, null, "watch-992", "watch")))
-                .isNull();
+                .isEqualTo(first.getId());
     }
 
     // ---------- una scheda eseguita e il suo orologio (10/10) ----------
@@ -496,16 +501,21 @@ class DuplicateWorkoutMergeTest {
         assertThat(watch.getSportType()).isEqualTo(SportType.HYROX.id());
     }
 
-    /** Restano due: un orologio dimenticato acceso tre ore ha in comune con la seduta un terzo del suo tempo. */
+    /**
+     * Fino al 20/11 restavano due: l'orologio dimenticato acceso tre ore ha in comune con la seduta un terzo del suo tempo.
+     * Dal 20/11 partono a dieci minuti e sono la stessa disciplina: uno, e la scheda decide sport e durata.
+     */
     @Test
-    @DisplayName("l'orologio dimenticato acceso tre ore non si unisce alla scheda")
-    void aWatchForgottenOnForThreeHoursStaysApart() {
-        onFile(schedaRow(SportType.HYROX, EIGHT_AM, 3600, 8_000));
+    @DisplayName("l'orologio dimenticato acceso tre ore si unisce alla scheda, che tiene sport e durata")
+    void aWatchForgottenOnForThreeHoursJoinsTheScheda() {
+        Activity hyrox = schedaRow(SportType.HYROX, EIGHT_AM, 3600, 8_000);
+        onFile(hyrox);
 
         assertThat(merge.mergeInto(ATHLETE,
                 device("HEALTH_CONNECT", SportType.STRENGTH, EIGHT_AM.minusSeconds(10 * 60), 3 * 3600, null)))
-                .isNull();
-        verify(activities, never()).save(any());
+                .isEqualTo(hyrox.getId());
+        assertThat(hyrox.getSportType()).isEqualTo(SportType.HYROX.id());
+        assertThat(hyrox.getDurationSeconds()).isEqualTo(3600);
     }
 
     /** Restano due: la corsa di riscaldamento registrata a parte finisce cinque minuti dopo «Esegui». */
@@ -568,20 +578,74 @@ class DuplicateWorkoutMergeTest {
     }
 
     /**
-     * Restano due: il riscaldamento registrato a parte sull'orologio, partito un quarto d'ora prima della corsa dal vivo.
-     * Lo sport e i venti minuti bastavano, e i suoi 2 km prendevano il posto dei 10 del telefono (revisione
-     * dell'architetto del lotto 1): decide il tratto in comune, metà della più lunga.
+     * Il riscaldamento registrato a parte sull'orologio, partito un quarto d'ora prima della corsa dal vivo. Fino al 20/11
+     * restavano due; dal 20/11 sono una (Luca: «deve unirle SEMPRE»), ma i 2 km del riscaldamento non prendono il posto
+     * dei 10 della corsa: con lunghe molto diverse contano i numeri della più lunga.
      */
     @Test
-    @DisplayName("il riscaldamento registrato a parte non si unisce alla corsa dal vivo")
-    void aWarmUpApartDoesNotJoinTheLiveRun() {
+    @DisplayName("il riscaldamento registrato a parte si unisce alla corsa dal vivo, senza prenderne i metri")
+    void aWarmUpApartJoinsTheLiveRunWithoutItsMetres() {
         Activity live = schedaRow(SportType.RUNNING, EIGHT_AM, 50 * 60, 10_000);
         onFile(live);
 
         assertThat(merge.mergeInto(ATHLETE,
                 device("watch", SportType.RUNNING, EIGHT_AM.minusSeconds(15 * 60), 12 * 60, 2_000.0)))
-                .isNull();
+                .isEqualTo(live.getId());
         assertThat(live.getDistanceMeters().intValue()).isEqualTo(10_000);
+        assertThat(live.getDurationSeconds()).isEqualTo(50 * 60);
+    }
+
+    /** L'altro ordine: il riscaldamento è arrivato prima, e la corsa che arriva dopo porta i suoi numeri (20/11). */
+    @Test
+    @DisplayName("la corsa arrivata dopo il suo riscaldamento porta i suoi metri nella riga")
+    void theRunAfterItsWarmUpBringsItsMetres() {
+        Activity warmUp = deviceRow("watch", SportType.RUNNING, EIGHT_AM, 12 * 60, 2_000);
+        onFile(warmUp);
+
+        assertThat(merge.mergeInto(ATHLETE,
+                device("HEALTHKIT", SportType.RUNNING, EIGHT_AM.plusSeconds(15 * 60), 50 * 60, 10_000.0)))
+                .isEqualTo(warmUp.getId());
+        assertThat(warmUp.getDistanceMeters().intValue()).isEqualTo(10_000);
+        assertThat(warmUp.getDurationSeconds()).isEqualTo(50 * 60);
+    }
+
+    /**
+     * Il caso da cui è nata la regola (20/11): la palestra chiusa con «Termina» e la «Palestra» di Apple Salute, partite a
+     * quaranta minuti - fuori dai trenta della regola di una scheda e del suo orologio. Erano due allenamenti nello storico.
+     */
+    @Test
+    @DisplayName("la palestra dell'app e la Palestra di Salute a quaranta minuti sono una")
+    void theAppsGymAndHealthsGymFortyMinutesApartAreOne() {
+        Activity fromTheApp = inApp(EIGHT_AM);
+        fromTheApp.setDurationSeconds(75 * 60);
+        onFile(fromTheApp);
+
+        assertThat(merge.mergeInto(ATHLETE,
+                device("HEALTHKIT", SportType.STRENGTH, EIGHT_AM.plusSeconds(40 * 60), 69 * 60, null)))
+                .isEqualTo(fromTheApp.getId());
+        assertThat(fromTheApp.getCalories()).as("misurato batte stimato").isEqualTo(720);
+    }
+
+    /** Due sedute dell'app restano due anche entro l'ora: la seconda l'ha aperta l'atleta, e porta le sue serie. */
+    @Test
+    @DisplayName("due sedute fatte nell'app a venti minuti restano due")
+    void twoAppSessionsStayTwo() {
+        onFile(inApp(EIGHT_AM));
+
+        assertThat(merge.mergeInto(ATHLETE, new NewActivity(EIGHT_AM.plusSeconds(20 * 60), SportType.STRENGTH.id(),
+                1800, null, null, null, null, null, null, null, null, null, 200, null,
+                "another-session-id", Activity.SOURCE_IN_APP))).isNull();
+    }
+
+    /** La disciplina conta anche entro l'ora: la corsa di riscaldamento prima di un Hyrox è una corsa. */
+    @Test
+    @DisplayName("una corsa a venti minuti da un Hyrox resta una corsa")
+    void aRunNearAHyroxIsStillARun() {
+        onFile(schedaRow(SportType.HYROX, EIGHT_AM, 3600, 8_000));
+
+        assertThat(merge.mergeInto(ATHLETE,
+                device("watch", SportType.RUNNING, EIGHT_AM.minusSeconds(20 * 60), 15 * 60, 2_500.0)))
+                .isNull();
     }
 
     /**
