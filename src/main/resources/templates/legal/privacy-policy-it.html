@@ -62,7 +62,7 @@
             teniamo e cosa puoi chiederci in qualsiasi momento. È scritta per essere letta, non per essere
             spuntata.
         </p>
-        <p class="lp-legal__updated">Ultimo aggiornamento: 20 novembre 2026 · versione 1.33</p>
+        <p class="lp-legal__updated">Ultimo aggiornamento: 21 novembre 2026 · versione 1.34</p>
 
         <section>
             <h2>1. Chi tratta i tuoi dati</h2>
@@ -288,7 +288,9 @@
                 Per far funzionare la sessione e la sicurezza dell'accesso trattiamo l'indirizzo IP nel
                 momento dell'accesso (per limitare i tentativi di password a forza bruta), i cookie del
                 punto 9 e i log applicativi. Nei log non finiscono né password né contenuti delle
-                conversazioni.
+                conversazioni. Dalla versione 1.34 l'indirizzo IP di <strong>ogni richiesta</strong>, con
+                l'ora, l'indirizzo della pagina e il tipo di browser, lo vede anche Cloudflare, che protegge
+                l'accesso al servizio (punto 6).
             </p>
         </section>
 
@@ -389,6 +391,16 @@
                     acceda dagli Stati Uniti il trasferimento si fonda sulle clausole contrattuali
                     standard della Commissione europea.</li>
                 <li><strong>OpenAI</strong>, per quanto scritto al punto 5.</li>
+                <li><strong>Cloudflare, Inc.</strong> (dalla versione 1.34), che sta fra il tuo dispositivo e
+                    Myono: filtra gli attacchi, limita i tentativi di accesso e cifra il collegamento. Per farlo
+                    <strong>vede in chiaro tutto il traffico</strong> che passa, compresi i dati sanitari che
+                    scrivi o leggi in quel momento, e l'indirizzo IP di ogni richiesta; non conserva i tuoi
+                    dati nell'applicazione, che restano su Railway. Cloudflare è una società statunitense e il
+                    traffico può passare da suoi server fuori dallo Spazio economico europeo: il trasferimento
+                    si fonda sul quadro UE-USA per la protezione dei dati (Data Privacy Framework), a cui
+                    Cloudflare aderisce, e sulle clausole contrattuali standard della Commissione europea del
+                    suo accordo sul trattamento dei dati. La base è il nostro interesse legittimo a tenere il
+                    servizio in piedi e sicuro (punto 4).</li>
             </ul>
             <p>
                 I tuoi dati possono inoltre essere comunicati all'autorità giudiziaria o ad altre autorità
@@ -486,6 +498,10 @@
                     scelto perché le pagine prima dell'accesso li mantengano. Contiene due sole
                     parole — per esempio <span class="lp-legal__nowrap">dark.tiffany</span> — e
                     nient'altro: nessun identificatore, niente che dica chi sei. Dura un anno.</li>
+                <li><strong>Il cookie di controllo di Cloudflare</strong> (<span class="lp-legal__nowrap">cf_clearance</span>),
+                    solo se Cloudflare ti fa una verifica che non sei un programma automatico: ricorda che
+                    l'hai superata, per non chiedertela di nuovo. Lo scrive Cloudflare, non contiene chi sei e
+                    dura al più qualche ora.</li>
             </ul>
             <p>
                 Nessuno di questi richiede un banner di consenso, perché sono strettamente necessari a

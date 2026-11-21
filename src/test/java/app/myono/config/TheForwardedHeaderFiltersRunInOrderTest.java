@@ -24,4 +24,18 @@ class TheForwardedHeaderFiltersRunInOrderTest {
         assertThat(config.forwardedHeaderHygiene("https://www.hybrx.it").getOrder())
                 .isLessThan(config.forwardedHeaders().getOrder());
     }
+
+    /**
+     * La porta di Cloudflare prima di tutti (21/11): dopo il tetto delle pagine di salute, una richiesta che deve
+     * passare da Cloudflare e non ci passa sarebbe già stata contata, e l'indirizzo di Cloudflare letto per primo.
+     */
+    @Test
+    @DisplayName("la porta di Cloudflare viene prima dell'igiene, del filtro di Spring e del tetto della salute")
+    void theGateRunsFirst() {
+        SecurityConfig config = new SecurityConfig();
+        int gate = config.originGate("", false).getOrder();
+
+        assertThat(gate).isLessThan(config.forwardedHeaderHygiene("https://www.myono.it").getOrder());
+        assertThat(gate).isLessThan(config.healthPageThrottle(null, null).getOrder());
+    }
 }

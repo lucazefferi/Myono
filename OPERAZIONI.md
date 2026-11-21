@@ -1671,6 +1671,8 @@ found in the wrong place on the day it is needed (scan S-036); `EveryVariableIsD
 | `UPLOAD_TMP_DIR` | Where Tomcat spools an uploaded file before the controller sees it. The image sets `/dev/shm/myono-uploads` (memory); empty means the system temp directory, i.e. the disk. See *Uploads never touch the disk* below. |
 | `APP_RATELIMIT_REGISTRATIONS_PER_HOUR` | `50`: sign-ups per hour across the whole platform, counted in the database before the password is hashed. Past it the form says to try again in an hour, and the security log says `Registration refused: the platform's hourly ceiling`. Raise it for the hour of a wave of invitations (scan round 3, GDPR-2). **It can also be filled from outside**: at three an hour per network, seventeen networks fill fifty, and every real sign-up then reads «try again in an hour» for as long as that lasts (scan round 4). If the security log shows the ceiling hour after hour with no invitations out, it is an attack: raising the ceiling only raises what the attacker must fill - block the networks, and look at the `PENDING` rows it left (`created_at` in that window). |
 | `PORT` | Injected by Railway; `8080` locally (§6.4). |
+| `APP_ORIGIN_AUTH_SECRET` | Empty (switched off). The secret that Cloudflare's Transform Rule «Myono production X-Origin-Auth» adds as `X-Origin-Auth` on `www.myono.it`: copy it from Cloudflare (Rules → Transform Rules → that rule → the header's value), never from a chat. With it, a request that carries it takes the athlete's address from `CF-Connecting-IP`; the others are read as before. At least 32 characters among letters, digits, `-` and `_`, or the application does not start; two values separated by a comma while it changes. Step 4 of §10ter. |
+| `APP_ORIGIN_AUTH_REQUIRED` | `false`. `true` only at step 8 of §10ter: once `www` answers through Cloudflare, the secret is proven to match, and **the build 55 no longer opens `www.hybrx.it`**, which does not pass through Cloudflare and would get 403 on everything. Every request without the secret then gets 403, without a page, except the GET of the three health pages. With `true` and no secret the application does not start. |
 
 Replace `Postgres` with the actual Railway database service name. Keep references rather than copying
 rotatable credentials where the platform supports references.
@@ -2863,6 +2865,11 @@ Before opening public registration, verify from the deployed environment rather 
   assumption: send seven sign-in attempts for one address, each with a different
   `Forwarded: for=…` and `X-Forwarded-For: …` value, and expect a 429 by the sixth. If a 429 never
   comes, the edge is not appending and the assumption is wrong — say so here before anything else.
+  **Behind Cloudflare (§10ter)** the last hop is Cloudflare's, and the address comes from `CF-Connecting-IP`, only on a request
+  that carries the secret of `APP_ORIGIN_AUTH_SECRET` (`OriginGate`). Two checks then: the same seven attempts through
+  `www.myono.it`, with a different `CF-Connecting-IP` on each, still give a 429 by the sixth (Cloudflare overwrites that header
+  with the real address); and the `Login failed ip=…` line of a wrong sign-in names your own address, not one of Cloudflare's
+  (§10ter, step 7) - a 429 alone does not tell a working gate from a broken one.
 - **The host of a redirect is ours, whatever the request says** (scan S-111). `X-Forwarded-Host`
   counts only when every value in it is a host of `app.public-base-url` (two since 12/11), and `X-Forwarded-Port`
   never does. Railway sets `X-Forwarded-Host` itself, with the original host (its "Specs & Limits"
@@ -2931,6 +2938,98 @@ says, all without personal data:
   created_at)`, for the counts that fill the disk: seconds, with its own `statement_timeout` of 10 minutes.
 - **After V230 and this release**, going back to a version up to v1.13.26 is not possible (they map the old column);
   going back to v1.13.27 works, but the sessions of anonymous visitors and the CSRF token change shape again.
+
+## 10ter. Cloudflare davanti a `www.myono.it` (dal 21/11, DA-FARE §95)
+
+Come Fedelix: Cloudflare davanti, Railway dietro, e l'app che risponde solo a chi passa da Cloudflare. Riletto il 21/11 da tre
+revisioni indipendenti (codice, sistemista, sicurezza), e il piano qui sotto è quello corretto da loro.
+
+### Cosa c'è già su Cloudflare (fatto il 21/11 dall'API, con il token «Claude myono.it» di Luca, che scade il 21/12)
+
+- **La zona `myono.it`** nell'account di Fedelix, piano Free, **in attesa dei nameserver** (`destiny.ns.cloudflare.com` e
+  `lou.ns.cloudflare.com`): finché Aruba non li cambia, non vale niente e non rompe niente. Una zona lasciata in attesa per
+  settimane Cloudflare può cancellarla.
+- **I record DNS**, letti da Aruba, **tutti grigi** (solo DNS, nessun proxy), `www` compreso: oggi la zona dice esattamente
+  quello che dice Aruba. `www` diventa arancione solo al passo 4, quando il certificato di Cloudflare c'è (prima, chi arriva da
+  Cloudflare vedrebbe un errore di certificato, e con l'HSTS dell'app non si aggira). La posta di Aruba (`mx`, `mail`, `pop3`,
+  `smtp`, `imap`, `autoconfig`, `webmail`, l'MX, l'SPF, il DMARC) resta grigia sempre: arancione, si ferma. Tolti perché
+  inutili o pericolosi: `localhost` (127.0.0.1: rendeva «stesso sito» qualunque servizio sul computer di chi visita), `ftp`
+  (puntava a `www`), `_domainconnect` (serve solo con il DNS su Aruba), e come su Fedelix `admin` (la scorciatoia al
+  pannello di Aruba) e i due SRV della chat XMPP di Aruba (Luca: *«ok togli»*). La webmail resta. **La scansione non vede tutto**: un DKIM di Aruba o un TXT di verifica con un nome non comune non ci sono.
+- **Le impostazioni**, uguali a `fedelix.it`: SSL «Full» (non «Full (strict)», vedi sotto), HTTPS sempre, TLS minimo 1.2,
+  offuscamento delle email spento (riscrive le pagine con uno script, che la CSP blocca), Bot Fight Mode spento (fermerebbe
+  l'app sul telefono), HSTS di Cloudflare spento (lo manda l'app), Pseudo IPv4 spento (con lui `CF-Connecting-IP` di un IPv6
+  diventa un 240.x.x.x, e il conto per /64 si perde). Livello di sicurezza «medium» e controllo del browser accesi come su
+  Fedelix: dopo il passaggio si guardano gli eventi di sicurezza, perché una richiesta htmx o il telefono non risolvono una
+  sfida.
+- **Il limite** «Login e registrazione»: `/login` e `/register`, 20 richieste in 10 secondi per indirizzo, poi blocco per 10
+  secondi. È la rete sotto ai limiti dell'app (10 al minuto per rete), che mordono prima.
+- **La regola** «Myono production X-Origin-Auth»: su `www.myono.it` *imposta* (`set`, non `add`) `X-Origin-Auth` con un
+  segreto di 64 caratteri, generato e scritto su Cloudflare senza passare da una chat. Si legge solo dal pannello (Rules →
+  Transform Rules → la regola → il valore dell'intestazione).
+- **Il widget Turnstile** «Myono» per `myono.it`, modalità Managed, chiave pubblica `0x4AAAAAAGL-TY-UsMFKtqbl`. La chiave
+  segreta è nel pannello (Turnstile → Myono). Nessuna pagina lo usa ancora.
+
+**Rischio accettato, come in Fedelix: SSL «Full».** Fra Cloudflare e Railway il traffico è cifrato, ma Cloudflare non verifica il
+certificato di Railway: lo chiede Railway, perché con «Full (strict)» durante il rinnovo del suo certificato gli atleti vedrebbero
+un errore 526. Chi stesse su quel tratto leggerebbe il segreto e il traffico; l'accesso diretto a Railway lo chiude il segreto.
+
+### Prima del passaggio, una volta
+
+0. **L'informativa privacy nomina Cloudflare.** Cloudflare termina il TLS: vede in chiaro tutto il traffico, dati sanitari
+   compresi, e l'indirizzo di ogni richiesta, anche fuori dallo SEE (piano Free). Va nel §6 dei fornitori (responsabile art. 28
+   con il DPA di Cloudflare, DPF e clausole tipo), nei dati tecnici, e nei cookie (`cf_clearance`, se una sfida lo scrive), con
+   una versione nuova del testo; Fedelix lo fa nei suoi testi legali (nel suo repository). **Senza questo i nameserver non si cambiano.**
+   **Scritta il 21/11: la versione 1.34** (Luca: *«Scrivila ora»*), pubblicata con l'unione della PR #150. Nessun consenso
+   nuovo da chiedere: Cloudflare è un fornitore che tratta per conto nostro, sull'interesse legittimo alla sicurezza, non
+   uno scopo nuovo. Il suo accordo sul trattamento dei dati vale per ogni account Cloudflare, piano Free compreso: non c'è
+   niente da firmare.
+1. **Le chiamate lunghe.** Cloudflare chiude una richiesta dopo 100-125 secondi (524), e sul piano Free non si cambia: l'atleta
+   vede un errore e il modello si paga lo stesso. Si guarda su Railway quante richieste passano i 90 secondi (`SlowRequestLog`);
+   se ce ne sono, le chiamate al modello che una pagina aspetta vanno tenute sotto i 95 secondi in tutto, o in sottofondo.
+2. **Una cattura di «Gestione DNS» su Aruba**, intera: si confronta con Cloudflare (un DKIM o un TXT che manca si aggiunge,
+   grigio) e serve per tornare indietro.
+3. **Il DNSSEC su Aruba**: se è acceso (un record DS al registro), si spegne e si aspetta che scada **prima** del passo 5, o il
+   dominio intero - sito e posta - non risponde più ai resolver che lo controllano.
+
+### Il passaggio, in quest'ordine
+
+L'ordine conta: dietro Cloudflare l'ultimo passaggio di `X-Forwarded-For` è Cloudflare, e senza il passo 4 i limiti per rete di
+accesso e registrazione scatterebbero per tutti gli atleti insieme.
+
+4. **`APP_ORIGIN_AUTH_SECRET` su Railway**, con il valore della regola di Cloudflare (almeno 32 caratteri fra lettere, cifre,
+   `-` e `_`: un valore diverso, virgolette comprese, ferma l'avvio e Railway tiene il deploy di prima). Da solo non cambia
+   niente: nessuna richiesta porta ancora il segreto.
+5. **I nameserver su Aruba**: `destiny.ns.cloudflare.com` e `lou.ns.cloudflare.com`. Fino a 72 ore di propagazione, con
+   richieste dalle due strade: tutto il DNS è ancora grigio, quindi gli atleti vanno a Railway come prima.
+6. **Quando Cloudflare scrive «Active» sulla zona e il certificato è attivo** (SSL/TLS → Edge Certificates, «Active»; o la GET
+   di `ssl/certificate_packs`), **`www` arancione**. Da qui gli atleti passano da Cloudflare.
+7. **La prova che il segreto combacia**, entro un'ora: un accesso sbagliato da `www.myono.it` deve lasciare nel registro
+   `SECURITY` una riga `Login failed ip=…` con il proprio indirizzo, non uno di Cloudflare (104.16.0.0/13, 172.64.0.0/13 e
+   gli altri della sua pagina «IP ranges»). Una riga `Origin secret did not match` vuol dire valore sbagliato su Railway: si
+   corregge subito, o `www` torna grigio.
+8. **`APP_ORIGIN_AUTH_REQUIRED=true` su Railway, solo quando sono vere tre cose**: la build 55 non è più in uso (l'app vecchia
+   apre `www.hybrx.it`, che non passa da Cloudflare, e prenderebbe 403 su tutto: prima va tolto `www.hybrx.it`, passo 10, o
+   messo anche il dominio di `www.hybrx.it` dietro Cloudflare con la stessa regola); i registri HTTP di Railway da indirizzi fuori da Cloudflare
+   mostrano solo pagine di salute e scanner; e sono passate 72 ore dal passo 6. Da qui chi chiama Railway direttamente riceve
+   403, senza pagina, e il registro dice `Origin gate refused N requests` al più una volta al minuto.
+9. **Il DNSSEC** su Cloudflare, poi il record DS su Aruba (prima si verifica che Aruba accetti un DS con nameserver esterni).
+10. **Via da Railway `www.hybrx.it`**, quando la build 55 non c'è più (§95).
+
+### Tornare indietro
+
+- **La strada veloce: `www` grigio** su Cloudflare (pochi minuti, il TTL è 300 secondi), o «Pause Cloudflare». **Dopo il passo
+  8, prima `APP_ORIGIN_AUTH_REQUIRED=false`**: tutte e due mandano gli atleti direttamente a Railway, che darebbe 403 a tutti.
+  Cambiare una variabile riavvia il servizio: minuti, non un istante.
+- **I nameserver di Aruba** rimessi su Aruba riportano tutto com'era, con un'altra propagazione (fino a un giorno). Aruba
+  potrebbe aver rifatto la sua zona con i record di serie: la cattura del passo 2 serve a rimetterla com'era. **Dopo il passo
+  9**, prima si toglie il DS su Aruba, si aspetta, e solo dopo si cambiano i nameserver.
+
+### Cambiare il segreto
+
+`APP_ORIGIN_AUTH_SECRET` accetta due valori separati da una virgola. Quattro passi, senza un minuto di 403: su Railway il vecchio
+e il nuovo (`vecchio,nuovo`); su Cloudflare la regola con il nuovo; un'ora dopo, su Railway solo il nuovo; e il vecchio non vale
+più da nessuna parte.
 
 ## 11. Privacy/legal launch checks
 

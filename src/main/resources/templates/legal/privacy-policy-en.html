@@ -43,7 +43,7 @@
             long we keep it and what you can ask us for at any time. It is written to be read, not to be
             ticked.
         </p>
-        <p class="lp-legal__updated">Last updated: 20 November 2026 · version 1.33</p>
+        <p class="lp-legal__updated">Last updated: 21 November 2026 · version 1.34</p>
 
         <section>
             <h2>1. Who handles your data</h2>
@@ -260,7 +260,10 @@
             <p>
                 To run your session and keep sign-in safe we handle your IP address at the moment you sign
                 in (to throttle brute-force attempts at passwords), the cookies in section 9, and
-                application logs. Neither passwords nor the contents of conversations reach the logs.
+                application logs. Neither passwords nor the contents of conversations reach the logs. Since
+                version 1.34 the IP address of <strong>every request</strong>, with the time, the address of
+                the page and the type of browser, is also seen by Cloudflare, which protects access to the
+                service (section 6).
             </p>
         </section>
 
@@ -358,6 +361,15 @@
                     a US company, so in so far as its personnel access it from the United States, that
                     transfer rests on the European Commission's standard contractual clauses.</li>
                 <li><strong>OpenAI</strong>, for what is described in section 5.</li>
+                <li><strong>Cloudflare, Inc.</strong> (since version 1.34), which sits between your device and
+                    Myono: it filters attacks, throttles sign-in attempts and encrypts the connection. To do so
+                    it <strong>sees all the traffic that passes in clear</strong>, including the health data you
+                    write or read at that moment, and the IP address of every request; it does not keep your
+                    data in the application, which stays on Railway. Cloudflare is a US company and the traffic
+                    may pass through its servers outside the European Economic Area: that transfer rests on the
+                    EU-US Data Privacy Framework, to which Cloudflare adheres, and on the European Commission's
+                    standard contractual clauses in its data processing agreement. The basis is our legitimate
+                    interest in keeping the service up and safe (section 4).</li>
             </ul>
             <p>
                 Your data may also be disclosed to judicial or other authorities where the law requires it.
@@ -452,6 +464,10 @@
                     you chose so that the pages before sign-in keep them. It holds two words —
                     <span class="lp-legal__nowrap">dark.tiffany</span>, for instance — and nothing
                     else: no identifier, nothing that says who you are. It lasts a year.</li>
+                <li><strong>Cloudflare's check cookie</strong> (<span class="lp-legal__nowrap">cf_clearance</span>),
+                    only if Cloudflare asks you to prove you are not an automated program: it remembers that you
+                    passed, so as not to ask again. Cloudflare writes it, it holds nothing about who you are,
+                    and it lasts a few hours at most.</li>
             </ul>
             <p>
                 None of these needs a consent banner, because all of them are strictly necessary to provide
