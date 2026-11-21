@@ -65,6 +65,27 @@ class TheBeansHaveNoCycleTest {
         assertThat(cycles).as("cerchi fra i bean: Spring non avvia l'applicazione").isEmpty();
     }
 
+    /**
+     * Un componente con più costruttori dice a Spring quale usare: con {@code @Autowired}, o con uno senza argomenti. Senza,
+     * Spring cerca quello senza argomenti, non lo trova, e l'applicazione non parte (21/11, {@code Turnstile}: visto solo
+     * dalle IT, che senza Docker si saltano, e in produzione sarebbe stato un deploy fallito).
+     */
+    @Test
+    @DisplayName("ogni componente con più costruttori dice a Spring quale usare")
+    void everyBeanHasAConstructorSpringCanChoose() throws ClassNotFoundException {
+        List<String> undecided = new ArrayList<>();
+        for (var definition : new ClassPathScanningCandidateComponentProvider(true).findCandidateComponents("app.myono")) {
+            Class<?> type = Class.forName(definition.getBeanClassName());
+            Constructor<?>[] all = type.getDeclaredConstructors();
+            boolean chosen = all.length == 1
+                    || Arrays.stream(all).anyMatch(c -> c.isAnnotationPresent(Autowired.class) || c.getParameterCount() == 0);
+            if (!chosen) {
+                undecided.add(type.getName());
+            }
+        }
+        assertThat(undecided).as("più costruttori e nessun @Autowired: l'applicazione non parte").isEmpty();
+    }
+
     /** Ogni tipo che produce un bean, con i tipi di cui ha bisogno per nascere. */
     private static Map<Class<?>, List<Type>> graph() throws ClassNotFoundException {
         ClassPathScanningCandidateComponentProvider scanner =

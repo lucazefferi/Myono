@@ -129,6 +129,16 @@
         </div>
         <div class="field-error" th:if="${#fields.hasErrors('healthConsent')}" th:errors="*{healthConsent}" data-arrive-here></div>
 
+        <!--/* La verifica di Cloudflare (21/11, Turnstile), solo quando è accesa: il server lascia vuota la chiave quando
+             manca il segreto, e allora qui non c'è niente. Managed: di solito non chiede niente all'atleta, e il riquadro
+             si spunta da solo. Scuro sempre, come Myono: «auto» segue il tema del telefono, e su un telefono chiaro era un
+             riquadro bianco sulla pagina scura. Il gettone entra nel modulo come campo nascosto, e il server lo chiede a Cloudflare. */-->
+        <th:block th:if="${turnstileSiteKey != null and !#strings.isEmpty(turnstileSiteKey)}">
+            <div class="cf-turnstile auth-check" th:attr="data-sitekey=${turnstileSiteKey},data-language=${#locale.language}"
+                 data-theme="dark" data-size="flexible"></div>
+            <script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
+        </th:block>
+
         <button class="btn btn-primary auth-go" type="submit" th:text="#{register.submit}">Create account</button>
     </form>
 
