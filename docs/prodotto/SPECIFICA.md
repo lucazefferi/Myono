@@ -228,6 +228,10 @@ informativo senza vendor lock-in.
   > dire una cosa sola, e il ramo «libera» impiegava ~250 ms di BCrypt in più. Scan S-026.
 - Accettazione: dato inserito → record in `users` con hash BCrypt, redirect al login
   con esito; l'utente non è autenticato automaticamente.
+- **[v4.581]** Verifica di Cloudflare Turnstile, quando su Railway c'è `APP_TURNSTILE_SECRET`: il widget sopra «Crea
+  account», e un modulo senza un gettone che Cloudflare conferma non passa («Non siamo riusciti a completare la verifica di
+  sicurezza. Riprova.»), **prima** del limite per rete e del tetto della piattaforma; ogni verifica spende un posto del tetto
+  dei rifiuti della rete, e quella passata lo restituisce. Senza la chiave, niente verifica (DECISIONI 2026-11-21 (4)).
 - **[v4.73]** Limite: tre registrazioni all'ora per rete, contate sui **moduli che
   arrivano al database**; un modulo rifiutato prima (password diverse, meno di sedici
   anni, password comune, un consenso mancante) non spende il posto, e i rifiuti hanno un
@@ -4490,11 +4494,17 @@ come header tramite listener `htmx:configRequest`.
 Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self';
   img-src 'self' data:; connect-src 'self'; object-src 'none'; frame-ancestors 'none';
   base-uri 'self'; form-action 'self'
+  (su /register e /register/expired: script-src 'self' https://challenges.cloudflare.com
+   e frame-src https://challenges.cloudflare.com, per la verifica di Turnstile)
 Strict-Transport-Security: max-age=31536000; includeSubDomains
 X-Content-Type-Options: nosniff
 Referrer-Policy: no-referrer
 Permissions-Policy: microphone=(self), geolocation=(), camera=()
 ```
+
+> **[v4.581] (2026-11-21)** La CSP era una sola per tutte le pagine. Dal 21/11 la registrazione la apre allo script e al riquadro
+> di Cloudflare Turnstile (`PageContentSecurity`, che sceglie dal percorso); ogni altra pagina tiene quella sopra (DECISIONI
+> 2026-11-21 (4)).
 
 > **[v4.193] (2026-10-10)** La `Permissions-Policy` sceglie dal percorso (`PagePermissions`): sul solo `GET
 > /allenamento/corsa`, la corsa dal vivo, `geolocation=(self), microphone=(), camera=()`; su ogni altra risposta quella
@@ -6187,7 +6197,7 @@ l'identità applicativa resta il record `users`.
 | ADR-11 | Output LLM: Markdown → sanitizer server-side | Render client con lib JS | XSS chiuso alla radice, CSP intatta (§7.8) |
 | ADR-12 | Modello LLM di classe mini, configurabile | Modello top di gamma fisso | Qualità guidata dai dati, costi molto inferiori (§9.2) |
 | ADR-13 | BCrypt(12) con DelegatingPasswordEncoder | Argon2id | Nativo, zero dipendenze, migrabile in modo trasparente (§7.2) |
-| ADR-14 | Asset self-hosted, no CDN | CDN pubbliche | CSP severa, no dipendenze terze, GDPR (§5.2) |
+| ADR-14 | Asset self-hosted, no CDN | CDN pubbliche | CSP severa, no dipendenze terze, GDPR (§5.2). **[v4.581]** Un'eccezione, scritta: lo script di Cloudflare Turnstile sulla sola registrazione, che non è un asset ma la verifica stessa (§7.5) |
 | ADR-15 | Virtual threads on; no WebFlux | Stack reactive | Scalabilità I/O con codice imperativo (§8.7) |
 | ADR-16 | Flyway unica autorità sullo schema | hibernate ddl-auto | Estensioni non esprimibili da ORM, schema riproducibile (§6.5) |
 | **ADR-17 [v1.1]** | UI bilingue EN/IT con preferenza sull'account | Solo italiano | Codice e documentazione in inglese; utenti italiani serviti comunque (§3.5) |

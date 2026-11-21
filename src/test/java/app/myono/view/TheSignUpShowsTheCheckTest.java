@@ -14,7 +14,7 @@ import app.myono.security.Turnstiles;
 
 /**
  * La verifica di Cloudflare sulla pagina di registrazione (21/11, Turnstile): accesa, il riquadro sta dentro al modulo,
- * sopra «Crea l'account», con la chiave pubblica e la lingua della pagina, e lo script viene da Cloudflare; spenta, la pagina
+ * sopra «Crea account», con la chiave pubblica e la lingua della pagina, e lo script viene da Cloudflare; spenta, la pagina
  * è quella di prima, senza niente di Cloudflare.
  */
 class TheSignUpShowsTheCheckTest {
@@ -32,7 +32,7 @@ class TheSignUpShowsTheCheckTest {
         Matcher check = Pattern.compile("<div[^>]*class=\"cf-turnstile[^\"]*\"[^>]*>").matcher(inside);
         assertThat(check.find()).as("il riquadro dentro al modulo, così il gettone parte con lui").isTrue();
         assertThat(check.group()).contains("data-sitekey=\"chiave-pubblica-di-prova\"").contains("data-language=\"it\"");
-        assertThat(inside.indexOf("cf-turnstile")).as("sopra «Crea l'account»")
+        assertThat(inside.indexOf("cf-turnstile")).as("sopra «Crea account»")
                 .isLessThan(inside.indexOf("type=\"submit\""));
         assertThat(page).contains("<script src=\"https://challenges.cloudflare.com/turnstile/v0/api.js\" async defer>");
     }

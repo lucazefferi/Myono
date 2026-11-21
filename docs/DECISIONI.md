@@ -1076,7 +1076,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-11-13 (21) — La CI di Fedelix per intero, per main: Dependency-Check solo quando cambia il pom, il giro notturno del database NVD, la guida
 - 2026-11-14 (9) — Il database NVD dai file statici per anno, come in Fedelix: la prima copia in pochi minuti, e la chiave non serve più
 - 2026-11-21 (3) — Il controllo delle vulnerabilità il lunedì, come Fedelix; il resto della CI com'è
-- 2026-11-22 (1) — Turnstile sulla registrazione, come Fedelix: un programma non arriva al conto della rete né al tetto dell'ora
+- 2026-11-21 (4) — Turnstile sulla registrazione, come Fedelix: un programma non arriva al conto della rete né al tetto dell'ora
 - 2026-11-14 (10) — Le reti di sicurezza senza Cloudflare: chi non è entrato non occupa memoria, uno solo non satura il server né riempie il disco, la bolletta del modello si prenota e si annuncia
 - 2026-11-21 (2) — Cloudflare davanti a www.myono.it, come Fedelix: la zona pronta, e la porta dell'app che legge l'indirizzo da Cloudflare solo con il segreto
 - 2026-11-15 (1) — Il resto del lotto B, i primi due passi: nessuna foto si legge con il disco quasi pieno, e le richieste di ogni atleta si contano senza rifiutare
@@ -51356,7 +51356,7 @@ lunedì dopo, o alla prima PR che cambia il `pom.xml`; e la copia del database N
 Se nessuno la legge per sette giorni GitHub la butta, e la volta dopo si riscarica dai file per anno in pochi minuti. **Restano
 come sono**: la CI completa su ogni PR, le prove dell'app mobile, e il workflow `mobile` sulle PR che toccano l'app.
 
-## 2026-11-22 (1) — Turnstile sulla registrazione, come Fedelix: un programma non arriva al conto della rete né al tetto dell'ora
+## 2026-11-21 (4) — Turnstile sulla registrazione, come Fedelix: un programma non arriva al conto della rete né al tetto dell'ora
 
 **Chiesto** (Luca, 21/11 sera: *«Faccio subito turnstile, possiamo?»*; DA-FARE §95, deciso il 14/11). **Cosa non andava**: la
 registrazione ha un tetto della piattaforma, cinquanta all'ora, e lo scan del giro 4 l'aveva detto: si riempie da diciassette reti,
@@ -51366,7 +51366,7 @@ e da lì ogni iscrizione vera legge «riprova fra un'ora». Il limite per rete n
 un altro tentativo con la stessa chiave, e mai «passa lo stesso». In `AuthController.register` la verifica sta dopo i rifiuti che non
 costano niente (le password diverse, i consensi) e **prima** del conto della rete e del tetto dell'ora: un programma che non la passa
 non spende i tre posti di una famiglia né i cinquanta di tutti. Ogni verifica è una chiamata a Cloudflare, quindi passa dal tetto dei
-rifiuti della rete (20 all'ora): un ciclo di gettoni falsi non diventa un ciclo di chiamate. Il widget sta sopra «Crea l'account»,
+rifiuti della rete (20 all'ora): un ciclo di gettoni falsi non diventa un ciclo di chiamate. Il widget sta sopra «Crea account»,
 Managed (di solito non chiede niente), largo quanto il modulo. La CSP si apre a `https://challenges.cloudflare.com` (script e
 riquadro) **solo** sulle pagine della registrazione: `PageContentSecurity` sceglie dal percorso, come `PagePermissions`, e ogni altra
 pagina tiene la politica di sempre. Il widget vale per `myono.it` e per il dominio di `www.hybrx.it`, perché la build 55 apre il dominio di prima.
@@ -51384,6 +51384,25 @@ registro); `ARobotDoesNotFillTheHourTest` (un programma non spende i posti della
 all'ora per rete, spenta come prima); `TheCheckOpensOnlyItsPagesTest` (la CSP larga solo sulla registrazione). Viste rosse togliendo
 il controllo dalla registrazione, la CSP per pagina e la lettura severa di `success`.
 
+**Dalla revisione indipendente** (21/11), corretto prima della PR:
+- **l'app non sarebbe partita**: `Turnstile` aveva due costruttori e nessun `@Autowired`, e Spring cercava quello senza argomenti.
+  Le prove di unità costruiscono la classe a mano e non lo vedono; le IT sì, e senza Docker si saltano. Ora c'è
+  `TheBeansHaveNoCycleTest.everyBeanHasAConstructorSpringCanChoose`, veloce, rossa senza l'annotazione;
+- **un rifiuto non lasciava traccia**: con un segreto sbagliato su Railway ogni iscrizione vera leggeva «Non siamo riusciti…» e il
+  registro restava vuoto. Ora i rifiuti di Cloudflare si scrivono al più una volta al minuto con i loro codici (non segreti), un
+  gettone vuoto - il widget che non si è caricato - anche lui, e un segreto che Cloudflare dice sbagliato è una riga ERROR;
+- **una verifica passata restituisce il suo posto** del tetto dei rifiuti: su un indirizzo condiviso, un operatore mobile, le
+  iscrizioni vere di tutti lo spendevano;
+- **la CSP larga provata sulla catena vera** (`WebSecurityIT`): con l'intestazione di Spring ancora registrata lo scrittore nuovo non
+  avrebbe scritto niente, e la prova di prima sarebbe rimasta verde;
+- la prova dei programmi ne manda tre prima della persona vera (con due passava anche con la verifica dopo il conto); niente secondo
+  tentativo dopo un'interruzione; niente client HTTP aperto da spenta; «Crea account», il nome vero del bottone; la specifica
+  (§7.5, RF-02, ADR-14), `LIMITI.md` e la regola della CSP in `static/CLAUDE.md` dicono l'eccezione.
+
 **Non fatto, di proposito**: la verifica sull'accesso oltre i limiti, il secondo passo, con la pagina del rifiuto da ridisegnare;
-viene dopo. E se la verifica rifiuta una persona vera - un telefono con un indirizzo dalla cattiva reputazione, l'app su un sistema
-vecchio - si toglie la variabile, e si torna a prima in un minuto.
+viene dopo. Lo script che ferma l'invio finché il gettone non c'è (oggi un modulo partito troppo presto torna con la frase, e le
+password vanno riscritte); il confronto dell'`hostname` nella risposta di Cloudflare (la chiave è già legata ai domini); un telefono
+largo 320 punti, dove il riquadro (minimo 300) esce di 12. **Da provare appena è acceso: l'app Android della build 55.** Capacitor
+manda fuori dall'app le navigazioni che non riconosce, e se il riquadro di Cloudflare ne fa una, la verifica si apre nel browser e
+il gettone non arriva; iPhone le lascia passare. Se la registrazione dall'app Android non va, o la verifica rifiuta una persona vera
+(un indirizzo dalla cattiva reputazione), si toglie la variabile, e si torna a prima in un minuto.

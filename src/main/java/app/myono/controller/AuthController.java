@@ -285,6 +285,10 @@ public class AuthController {
                 model.addAttribute("errorKey", "registration.failed.check");
                 return "auth/register";
             }
+            // Passata: il posto torna, il tetto dei rifiuti conta i rifiuti (revisione del 21/11). Su un indirizzo condiviso
+            // da tanti, un operatore mobile, le iscrizioni vere di tutti lo spendevano.
+            rateLimiter.giveBack("register:refused:" + network, Duration.ofHours(1));
+            rateLimiter.giveBack("register:refused:site:" + site, Duration.ofHours(1));
         }
 
         // Rate limit per network (spec §7.9) — counted on the forms that go to the database, and checked

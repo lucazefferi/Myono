@@ -2972,7 +2972,7 @@ revisioni indipendenti (codice, sistemista, sicurezza), e il piano qui sotto è 
   Transform Rules → la regola → il valore dell'intestazione).
 - **Il widget Turnstile** «Myono prod» per `myono.it` e per il dominio di `www.hybrx.it` (la build 55 apre il dominio di prima), modalità Managed, chiave
   pubblica `0x4AAAAAAGL-TY-UsMFKtqbl` (in `application-prod.properties`). La chiave segreta è nel pannello (Turnstile → Myono prod) e
-  va su Railway come `APP_TURNSTILE_SECRET`: da lì la registrazione mostra la verifica sopra «Crea l'account» e rifiuta un modulo
+  va su Railway come `APP_TURNSTILE_SECRET`: da lì la registrazione mostra la verifica sopra «Crea account» e rifiuta un modulo
   senza un gettone buono, **prima** del conto della rete e del tetto della piattaforma, con la frase «Non siamo riusciti a
   completare la verifica di sicurezza. Riprova.»; se Cloudflare non risponde, la registrazione non passa. Le verifiche di una
   rete passano dal tetto dei suoi rifiuti (20 all'ora). La CSP si apre a `challenges.cloudflare.com` solo sulla registrazione

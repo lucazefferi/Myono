@@ -80,6 +80,10 @@ public class SecurityConfig {
      * re-encoded as JPEG before storage and are served only through the authenticated owner-scoped
      * controller; meal and schedule images are not stored. None becomes a same-origin script asset.
      * Nonces would therefore add response-wide complexity without permitting any inline script.
+     *
+     * <p>Written by {@link PageContentSecurity} since 21/11, which keeps this policy for every page but the registration:
+     * there the Turnstile check needs Cloudflare's script and frame, and the policy names {@code challenges.cloudflare.com}
+     * for those two directives and nothing else.
      */
     private static final String CONTENT_SECURITY_POLICY =
             "default-src 'self'; script-src 'self'; style-src 'self'; "

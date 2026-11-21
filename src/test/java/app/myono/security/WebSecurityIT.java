@@ -195,6 +195,24 @@ class WebSecurityIT extends DatabaseIntegrationTestBase {
         assertThat(choice.getHeaders("Permissions-Policy")).containsExactly("microphone=(self), geolocation=(), camera=()");
     }
 
+    /**
+     * La registrazione apre la CSP a Cloudflare Turnstile (21/11), sulla catena vera: con l'intestazione di Spring ancora
+     * registrata, lo scrittore che sceglie dal percorso non avrebbe scritto niente, e il widget non si sarebbe caricato
+     * senza un errore a schermo. Una politica sola per risposta, e l'accesso resta quello di sempre.
+     */
+    @Test
+    @DisplayName("the registration page opens the CSP to Cloudflare's check, and only it; one policy per response")
+    void onlyTheRegistrationOpensTheCspToTheCheck() throws Exception {
+        var register = mockMvc.perform(get("/register")).andReturn().getResponse();
+        assertThat(register.getHeaders("Content-Security-Policy")).singleElement().satisfies(policy -> assertThat(policy)
+                .contains("script-src 'self' https://challenges.cloudflare.com;")
+                .endsWith("; frame-src https://challenges.cloudflare.com")
+                .doesNotContain("unsafe-inline"));
+        var login = mockMvc.perform(get("/login")).andReturn().getResponse();
+        assertThat(login.getHeaders("Content-Security-Policy")).singleElement()
+                .satisfies(policy -> assertThat(policy).doesNotContain("cloudflare"));
+    }
+
     @Test
     @DisplayName("the CSP allows no unsafe-inline: templates must not carry inline scripts or styles")
     void contentSecurityPolicyForbidsInlineCode() throws Exception {

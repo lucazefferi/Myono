@@ -125,6 +125,27 @@ class TurnstileTest {
     }
 
     @Test
+    @DisplayName("i rifiuti si scrivono una volta al minuto con il motivo, e un segreto sbagliato è un errore che si legge")
+    void theRefusalsAreTold() {
+        answers = n -> new Answer(200, "{\"success\":false,\"error-codes\":[\"invalid-input-response\"]}");
+        Turnstile turnstile = on();
+        for (int i = 0; i < 5; i++) {
+            turnstile.check("gettone-falso", "198.51.100.7");
+        }
+        turnstile.check(null, "198.51.100.7");
+        assertThat(lines.list).as("una riga sola nel minuto").filteredOn(line -> line.getFormattedMessage().contains("refused"))
+                .singleElement().satisfies(line -> assertThat(line.getFormattedMessage()).contains("invalid-input-response"));
+
+        answers = n -> new Answer(200, "{\"success\":false,\"error-codes\":[\"invalid-input-secret\"]}");
+        turnstile.check("gettone", "198.51.100.7");
+        assertThat(lines.list).anySatisfy(line -> {
+            assertThat(line.getLevel()).isEqualTo(ch.qos.logback.classic.Level.ERROR);
+            assertThat(line.getFormattedMessage()).contains("private key on Railway is wrong");
+        });
+        assertThat(lines.list).noneMatch(line -> line.getFormattedMessage().contains("segreto-di-prova"));
+    }
+
+    @Test
     @DisplayName("una risposta che non è il JSON di Cloudflare non lascia passare")
     void aStrangeAnswerIsRefused() {
         answers = n -> new Answer(200, "{\"success\":\"true\"}");

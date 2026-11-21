@@ -50,10 +50,19 @@ public class Turnstile {
     private final String siteKey;
     private final String secret;
     private final URI verifyUrl;
+    /** Solo quando la verifica è accesa: spenta non chiama nessuno, e non tiene un client aperto. */
     private final HttpClient http;
     private final Duration timeout;
     private final ObjectMapper json = new ObjectMapper();
+    /** I rifiuti si scrivono al più una volta al minuto, con quanti: un programma ne manda a migliaia. */
+    private final java.util.concurrent.atomic.AtomicLong lastRefusalTold = new java.util.concurrent.atomic.AtomicLong(Long.MIN_VALUE);
+    private final java.util.concurrent.atomic.AtomicLong refusalsSince = new java.util.concurrent.atomic.AtomicLong();
 
+    /**
+     * Quello di Spring: due costruttori senza {@code @Autowired} e il contesto non parte (21/11, visto dalle IT, invisibile
+     * alle prove di unità che costruiscono la classe a mano).
+     */
+    @org.springframework.beans.factory.annotation.Autowired
     public Turnstile(@Value("${app.turnstile.site-key:}") String siteKey,
             @Value("${app.turnstile.secret:}") String secret,
             @Value("${app.turnstile.verify-url:https://challenges.cloudflare.com/turnstile/v0/siteverify}") String verifyUrl) {
@@ -66,7 +75,8 @@ public class Turnstile {
         this.secret = secret == null ? "" : secret.strip();
         this.verifyUrl = URI.create(verifyUrl.strip());
         this.timeout = timeout;
-        this.http = HttpClient.newBuilder().connectTimeout(timeout).build();
+        this.http = this.siteKey.isEmpty() || this.secret.isEmpty() ? null
+                : HttpClient.newBuilder().connectTimeout(timeout).build();
         if (this.siteKey.isEmpty() != this.secret.isEmpty()) {
             log.warn("Turnstile is off: it needs both keys, the public one and the private one from the environment");
         }
@@ -91,12 +101,15 @@ public class Turnstile {
             return Result.PASSED;
         }
         if (token == null || token.isBlank() || token.length() > MAX_TOKEN_LENGTH) {
+            // Il gettone vuoto è anche quello di un widget che non si è caricato (un blocco della pubblicità, un dominio
+            // che il widget non ha): si conta, perché se succede a tutti il registro lo deve dire.
+            refused(token == null || token.isBlank() ? "no token" : "token too long");
             return Result.REFUSED;
         }
         // La stessa chiave ai due tentativi: se la prima risposta si è persa, Cloudflare la ripete invece di dire che il
         // gettone è già stato usato.
         String idempotencyKey = UUID.randomUUID().toString();
-        for (int attempt = 1; attempt <= TRIES; attempt++) {
+        for (int attempt = 1; attempt <= TRIES && !Thread.currentThread().isInterrupted(); attempt++) {
             Result result = ask(token, clientIp, idempotencyKey);
             if (result != Result.NO_ANSWER) {
                 return result;
@@ -118,8 +131,20 @@ public class Turnstile {
                 log.warn("Turnstile siteverify answered {}", answer.statusCode());
                 return Result.NO_ANSWER;
             }
-            JsonNode success = json.readTree(answer.body()).path("success");
-            return success.isBoolean() && success.booleanValue() ? Result.PASSED : Result.REFUSED;
+            JsonNode read = json.readTree(answer.body());
+            JsonNode success = read.path("success");
+            if (success.isBoolean() && success.booleanValue()) {
+                return Result.PASSED;
+            }
+            // I codici d'errore di Cloudflare non sono segreti, e sono l'unico modo di sapere perché: un segreto sbagliato su
+            // Railway rifiuterebbe ogni iscrizione vera, e senza questa riga il registro resterebbe vuoto (revisione del 21/11).
+            String codes = read.path("error-codes").toString();
+            if (codes.contains("input-secret")) {
+                log.error("Turnstile refuses every form: Cloudflare says the private key on Railway is wrong ({})", codes);
+            } else {
+                refused(codes);
+            }
+            return Result.REFUSED;
         } catch (InterruptedException interrupted) {
             Thread.currentThread().interrupt();
             return Result.NO_ANSWER;
@@ -127,6 +152,17 @@ public class Turnstile {
             // Solo il nome della classe: il messaggio potrebbe contenere la richiesta, e con lei il segreto.
             log.warn("Turnstile siteverify did not answer: {}", e.getClass().getSimpleName());
             return Result.NO_ANSWER;
+        }
+    }
+
+    /** Una riga al minuto al più per i gettoni rifiutati, con quanti sono arrivati da quella prima e l'ultimo motivo. */
+    private void refused(String why) {
+        long seen = refusalsSince.incrementAndGet();
+        long now = System.currentTimeMillis();
+        long last = lastRefusalTold.get();
+        if ((last == Long.MIN_VALUE || now - last >= 60_000) && lastRefusalTold.compareAndSet(last, now)) {
+            refusalsSince.addAndGet(-seen);
+            log.warn("Turnstile refused {} forms in the last minute (last: {})", seen, why);
         }
     }
 

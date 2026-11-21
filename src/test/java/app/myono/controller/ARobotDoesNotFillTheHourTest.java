@@ -35,8 +35,10 @@ import app.myono.util.RateLimiter;
 
 /**
  * La verifica di Cloudflare sulla registrazione (21/11, Turnstile): un modulo che non la passa non arriva al conto della
- * rete né al tetto della piattaforma, e un'iscrizione vera dalla stessa rete passa dopo cento programmi rifiutati. Il tetto
- * dell'ora di tutti si riempiva da fuori da diciassette reti (scan giro 4).
+ * rete né al tetto della piattaforma, e un'iscrizione vera dalla stessa rete passa dopo tre programmi rifiutati, i tre posti
+ * dell'ora che senza la verifica avrebbero già speso. Le verifiche di una rete hanno il tetto dei suoi rifiuti, venti all'ora,
+ * e una verifica passata restituisce il suo posto. Il tetto dell'ora di tutti si riempiva da fuori da diciassette reti (scan
+ * giro 4).
  */
 class ARobotDoesNotFillTheHourTest {
 
@@ -91,7 +93,9 @@ class ARobotDoesNotFillTheHourTest {
         AuthController controller = controller(on());
 
         assertThat(send(controller, null).getAttribute("errorKey")).isEqualTo("registration.failed.check");
-        assertThat(send(controller, "gettone-falso").getAttribute("errorKey")).isEqualTo("registration.failed.check");
+        for (int i = 0; i < 3; i++) {
+            assertThat(send(controller, "gettone-falso").getAttribute("errorKey")).isEqualTo("registration.failed.check");
+        }
         verify(registrations, never()).register(any());
 
         verdict.set("true");
@@ -111,6 +115,22 @@ class ARobotDoesNotFillTheHourTest {
 
         assertThat(send(controller, "gettone-falso").getAttribute("errorKey")).isEqualTo("registration.failed.rate-limited");
         verify(registrations, never()).register(any());
+    }
+
+    @Test
+    @DisplayName("una verifica passata restituisce il suo posto: il tetto dei rifiuti conta i rifiuti")
+    void aPassedCheckGivesItsPlaceBack() {
+        AuthController controller = controller(on());
+        for (int i = 0; i < 19; i++) {
+            send(controller, "gettone-falso");
+        }
+        verdict.set("true");
+        assertThat(send(controller, "gettone-buono").getAttribute("errorKey")).isNull();
+
+        verdict.set("false");
+        assertThat(send(controller, "gettone-falso").getAttribute("errorKey")).as("il ventesimo rifiuto, non il ventunesimo")
+                .isEqualTo("registration.failed.check");
+        assertThat(send(controller, "gettone-falso").getAttribute("errorKey")).isEqualTo("registration.failed.rate-limited");
     }
 
     @Test
