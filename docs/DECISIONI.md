@@ -1017,6 +1017,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-11-07 (27) — I prezzi: si vende l'annuale. Pro 99 € e Premium 149 € all'anno, il mensile fa da àncora
 - 2026-11-21 (6) — I piani: il Gratuito senza foto di prova, 14 giorni di Premium e poi 3 foto al mese; analisi, referti e integrazione anche nel Gratuito
 - 2026-11-21 (7) — La riorganizzazione in tutti i piani, cambia quanto è automatica; e un tetto di spesa al mese per atleta, diviso per settimane e per giorni
+- 2026-11-21 (8) — I tetti dell'AI, tutti insieme: il mese in euro per piano, il giorno in token per piano, i contatori di oggi con i numeri del piano; Pro a 1 € e nessuna barra dell'utilizzo
 - 2026-09-13 — Il 500 che teneva fermo il commento, ed era mio
 - 2026-09-13 (6) — La pagina che si fermava a metà, con stato 200
 - 2026-09-13 (14) — L'heap ha un tetto suo, e il limite del container non è la bolletta
@@ -51542,6 +51543,7 @@ aggiunge la gara, che è già la sua caratteristica.
 
 **Il tetto di spesa al mese, per atleta.** I tetti di oggi sono al giorno (le domande, le foto, il secchio che si riempie,
 il fusibile di tutta l'applicazione: `docs/prodotto/LIMITI.md`); nessuno dice quanto può costare un atleta in un mese.
+- > **[21/11, dopo]** Il Pro scende a **1 €** e i tetti si conciliano con quelli che c'erano: 2026-11-21 (8).
 - **Quanto**: **3 € al mese per il Premium e 2 € per il Pro** (Luca, poco dopo, sul business plan: *«mi sembra poco
   sensato lasciare 3 euro sia al Pro che al Premium. A sto punto farei 3 euro al Premium e 2 euro al Pro»*; prima erano
   3 € per tutti e due). Per il Premium è poco sopra il costo del business plan (2,50 €); per il Pro resta molto sopra
@@ -51567,6 +51569,7 @@ il fusibile di tutta l'applicazione: `docs/prodotto/LIMITI.md`); nessuno dice qu
   giorni dopo della stessa settimana, non alla settimana dopo; quello che il mese non usa non passa al mese dopo. Così
   nessuno consuma il mese in due settimane e resta con l'app ferma. Prima di questa frase la regola era «il 75% nelle
   prime tre settimane, il 25% nell'ultima»: la sostituisce.
+- > **[21/11, dopo]** La sezione dell'utilizzo non si fa: solo un avviso vicino al limite (2026-11-21 (8)).
 - **Una sezione che mostra l'utilizzo**, come in quelle app: quanto è usato di oggi, della settimana e del mese, in
   percentuale e non in euro, e quando si rinnova ciascuno.
 - **Quando il tetto si raggiunge l'app continua**: i testi automatici li scrive il codice, come nel Gratuito, e la chat
@@ -51574,3 +51577,62 @@ il fusibile di tutta l'applicazione: `docs/prodotto/LIMITI.md`); nessuno dice qu
   cinquantotto minuti) resta com'è, sotto il limite del giorno.
 
 **Cosa non è fatto.** Niente di questo è nel codice: è in `docs/lavoro/DA-FARE.md` §97, con il resto dei piani.
+
+## 2026-11-21 (8) — I tetti dell'AI, tutti insieme: il mese in euro per piano, il giorno in token per piano, i contatori di oggi con i numeri del piano; Pro a 1 € e nessuna barra dell'utilizzo
+
+Luca, 21/11, dopo aver riletto il business plan e i tetti che la produzione ha già: *«Non so se mettere la sezione
+sull'utilizzo sia utile, perché se noi mettiamo dei tetti così alti, l'utente tramite utilizzo vede che ne sta usando poco,
+oppure vede che tra poco li si rinnova ed è incentivato a usarla a stecca»*; poi *«Fai una rivalutazione dei tetti alla luce
+di queste informazioni [...] Dimmi te se ha senso sovrascrivere i dati che ci sono ora su Railway con quelli che abbiamo
+creato noi, oppure conciliarli»*, e sulla proposta: *«Sì, va bene. [...] una riconciliazione, scrivi tutte le regole»*.
+
+**Cosa c'era.** Su Railway nessun tetto: solo le due liste di email (`AI_UNLIMITED_ACCOUNTS`, `AI_CONTEXT_ACCOUNTS`). I
+tetti stanno in `application-prod.properties` e `application.properties` (dal 23/10, DA-FARE §44), tutti **al giorno** e
+uguali per ogni piano: 500.000 token per atleta (`app.ai.daily-athlete-token-cap`, circa 0,05 € al giorno, quindi al più
+~1,60 € al mese), 25 domande, 10 foto, 16 commenti della Home, 30 letture di note; per tutta l'applicazione 10 milioni di
+token e 1.000 chiamate. Le variabili per piano esistono (`app.ai.free.*`, `app.ai.paid.*`) ma ricadono sugli stessi numeri.
+La decisione (7) aveva aggiunto un tetto al mese, 3 € Premium e 2 € Pro, senza dire come stava con questi.
+
+**Si conciliano, non si sostituiscono**, perché fanno tre lavori diversi: il mese protegge i soldi, il giorno impedisce di
+consumare tutto in un giorno, i contatori danno al piano la sua forma. Il prezzo medio misurato è 0,106 € per milione di
+token (2,00 € per 18,87 milioni: il menu «Uso di oggi» di Davide, 21/11); i token qui sotto sono l'equivalente a quel
+prezzo, e la regola resta in euro (`AiSpendMeter`).
+
+| | Gratuito | Pro | Premium | Prova di 14 giorni |
+|---|---|---|---|---|
+| **Tetto al mese** (dal giorno del rinnovo; per il Gratuito dall'iscrizione) | 0,20 € | **1 €** | 3 € | 1,50 € in tutto |
+| Quota della settimana (25%) | 0,05 € | 0,25 € | 0,75 € | 0,75 € |
+| **Quota del giorno** (un settimo della settimana) | ~0,007 €, ~65.000 token | ~0,036 €, ~330.000 token | ~0,107 €, ~1.000.000 token | come il Premium |
+| Domande al coach | 5 a settimana | 15 al giorno | 50 al giorno | come il Premium |
+| Foto (schede, piatti, piani, referti) | 3 al mese | 3 al giorno | 15 al giorno | come il Premium |
+| Commenti automatici della Home | nessuno: li scrive il codice | 16 al giorno | 16 al giorno | come il Premium |
+| Letture di note, chiamate al minuto | 30 al giorno, 10 al minuto, come oggi | uguale | uguale | uguale |
+
+**Le regole.**
+1. **Il mese in euro è il livello più alto**, e da lui escono la settimana e il giorno (2026-11-21 (7): un quarto a
+   settimana, un settimo della settimana al giorno, la quarta settimana fino al rinnovo; il giorno non usato passa ai
+   giorni dopo della stessa settimana).
+2. **Il tetto di token al giorno per atleta resta e diventa per piano**: `app.ai.daily-athlete-token-cap`, oggi 500.000
+   per tutti, è la quota del giorno del piano. Non è un secondo tetto accanto a quello in euro: è lo stesso, detto in
+   token per il fusibile che c'è già.
+3. **I contatori di oggi restano, con i numeri del piano** (la tabella). Il Premium non ha ancora le sue variabili: si
+   aggiungono accanto a `free` e `paid`. Il secchio delle domande (dieci di fila, una ogni cinquantotto minuti) è
+   calcolato sulle 25 di oggi: si ricalcola sul numero del piano.
+4. **Il Pro scende da 2 € a 1 €**: il doppio del costo atteso (0,50 €) e tre volte quello degli utenti regolari
+   (0,26–0,30 € al mese, 0,013 € nel giorno d'uso), ma più stretto dell'1,60 € che il tetto di oggi lascia. Il Premium
+   resta a 3 €: a 2,50 € l'utente più pesante misurato (2,58 € al mese, 0,086 € al giorno) verrebbe fermato. Il Gratuito
+   resta a 0,20 €: cinque domande a settimana e tre foto al mese costano 0,10–0,13 €.
+5. **Nessuna sezione dell'utilizzo sempre visibile.** Chi vede che ne usa poco, o che fra poco si rinnova, è spinto a
+   consumare. L'utilizzo si dice solo quando serve: un avviso all'80% della settimana, e al limite la frase di Java con
+   quando si riparte (il giorno, la settimana o il rinnovo). **E mai un numero diverso dal vero**: sovrastimare l'uso a
+   chi paga è un'informazione falsa, scartata.
+6. **Il fusibile di tutta l'applicazione resta** (10 milioni di token e 1.000 chiamate al giorno), ma è misurato su
+   sette utenti: prima di aprire gli abbonamenti va rialzato sul numero dei paganti, o spegne il coach a tutti
+   (`TheFuseHasAPriceInEurosTest` fa ridecidere il prezzo quando si tocca).
+7. **Gli account senza limiti restano i due dei fondatori** (`AI_UNLIMITED_ACCOUNTS`). **I tester hanno il Premium**: così
+   il loro consumo dice quanto costa davvero un Premium, che oggi si misura su una persona sola.
+8. **Oltre un limite l'app continua**: i testi automatici li scrive il codice, come nel Gratuito, e nessuna pagina si
+   ferma.
+
+**Cosa non è fatto.** Niente di questo è nel codice né nei file di configurazione: è in `docs/lavoro/DA-FARE.md` §97, e
+`docs/prodotto/LIMITI.md` cambia nello stesso commit che cambia un limite (`TheLimitsPageIsCurrentTest`).
