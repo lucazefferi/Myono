@@ -17,17 +17,26 @@ import org.springframework.stereotype.Component;
  * before the framework's filter: it removes {@code Forwarded} and keeps only the last hop of
  * {@code X-Forwarded-For} - the one appended by the edge proxy, the only hop we can vouch for.
  * This class stays the one place the address is read, so the rule has one home.
+ *
+ * <p>Behind Cloudflare (21/11, DA-FARE §95) that last hop is Cloudflare's, the same few addresses for every
+ * athlete. A request that came through Cloudflare with the right secret carries the athlete's address as an
+ * attribute set by {@code OriginGate}, from {@code CF-Connecting-IP}, and that wins; any other request is read as
+ * before.
  */
 @Component
 public class ClientIpResolver {
 
     /**
-     * The client's address, an IPv6 one without brackets. Spring Framework 7 (Spring Boot 4, 18/10) writes the
+     * The client's address, an IPv6 one without brackets: Cloudflare's {@code CF-Connecting-IP} when {@code OriginGate}
+     * vouched for the request, the address Spring made of the last forwarded hop otherwise. Spring Framework 7 (Spring Boot 4, 18/10) writes the
      * address it takes from {@code X-Forwarded-For} as {@code [2001:db8::1]}: {@link #networkOf} did not read that as
      * an address, and every address of a /64 was a bucket of its own again - the login throttle and the
      * registration limit counted the exact address (S-025, S-152), and {@code ALoginIsLimitedPerAccountTest} went red.
      */
     public String resolve(HttpServletRequest request) {
+        if (request.getAttribute(app.myono.config.OriginGate.CLIENT_IP) instanceof String fromCloudflare) {
+            return fromCloudflare;
+        }
         String remoteAddr = request.getRemoteAddr();
         if (remoteAddr == null) {
             return "unknown";

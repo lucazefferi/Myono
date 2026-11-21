@@ -4444,7 +4444,7 @@ il lavoro su `main` che tiene la copia del database NVD l'ha chiesto Luca la ser
 Dependency-Check nelle PR parte solo se cambia il pom; la guida è `docs/ci.md` (il promemoria di rileggere quella di
 Fedelix è chiuso: è stata copiata).
 
-## 95. Cloudflare davanti e l'app nuova: un passaggio unico — *deciso (14/11), dopo il lotto B delle reti di sicurezza*
+## 95. Cloudflare davanti e l'app nuova: un passaggio unico — *deciso (14/11); dal 21/11 la zona è pronta e la porta è su main, spenta*
 
 **Chiesto** (Luca, 14/11): *«mi devo mettere con calma e fare Cloudflare e build nativa iOS e Android, quindi poi nuova app su
 TestFlight [...] eliminando la vecchia app, cambiando il bundle ID [...] facciamo tutto su un branch apposito, quando poi anch'io
@@ -4475,6 +4475,15 @@ e del sito da Cloudflare, con i log aperti. Chi aveva «Mantieni l'accesso» con
 
 **Se non si fa.** L'IP del client resta forse falsificabile, i file statici costano senza tetto, Cloudflare si aggira dall'indirizzo
 di Railway, e il nome di prima resta in vita per la build 55.
+
+**Il 21/11** (Luca: *«Iniziamo a sistemare cloudflare, come fatto per fedelix»*, e *«devi farlo tu»*): i passi 1 e 2 fatti
+dall'API, con un token di Luca, tranne i nameserver su Aruba; e la porta del lotto A (`OriginGate`: il segreto e
+`CF-Connecting-IP`) su `main`, **spenta finché su Railway non c'è `APP_ORIGIN_AUTH_SECRET`**, non in un ramo (Luca: *«Su main,
+spento»*). Il passaggio si fa in tre passi di configurazione, in quest'ordine: il segreto su Railway, i nameserver su Aruba,
+dopo 72 ore l'obbligo (`APP_ORIGIN_AUTH_REQUIRED=true`); dettagli in `OPERAZIONI.md` §10ter e in DECISIONI 2026-11-21 (2).
+**Restano:** il reindirizzamento di `myono.it` verso `www` (Luca: *«Miono dovrà funzionare anche solo scrivendo miono.it»*;
+serve il permesso dei reindirizzamenti sul token); il DNSSEC dopo i nameserver; Turnstile sulla registrazione e sul login,
+con le catture prima; la pulizia della build 55 e l'app nuova.
 
 ## 96. Il resto del lotto B: il tetto di richieste per atleta, e i rifiuti che si vedono — *15/11: il disco sulle foto, il conto in misura e i rifiuti che si vedono fatti; resta il rifiuto acceso, dopo una settimana di misura*
 
@@ -4557,7 +4566,7 @@ ragione va in `docs/DECISIONI.md`. Il dettaglio di ogni sessione è nella §6, s
 | **§87** | Una regola fissa per una disciplina in un giorno | «la domenica mai palestra» in «Organizza», per tutte le settimane | il mock, poi Luca | mock prima (08/11) |
 | **§88** | La frase del mattino | le cinquanta frasi di `FRASI-DEL-MATTINO.md`, una al giorno, nella notifica (dopo la §75) o sulla Home; le «estratto» da controllare sulla fonte, la 43 a Davide | Luca: dove e come gira | in lista (09/11) |
 | **§89** | Il bundle id a Myono | app nuova su App Store Connect e Google Play, profilo di firma nuovo, segreti `HYBRX_*` ricreati con il nome nuovo | Luca | per Luca |
-| **§95** | Cloudflare davanti e l'app nuova, in un passaggio unico | DNS e regole su Cloudflare, app nuova su TestFlight, il ramo con il lotto A e la pulizia della build 55 | il lotto B in `main`; i passi di Luca | deciso, dopo il lotto B
+| **§95** | Cloudflare davanti e l'app nuova, in un passaggio unico | zona, regole e Turnstile su Cloudflare fatti (21/11); la porta su main, spenta; restano i nameserver, il reindirizzamento di `myono.it`, il DNSSEC, Turnstile nelle pagine, l'app nuova e la pulizia della build 55 | Luca: il segreto su Railway, i nameserver su Aruba, il permesso dei reindirizzamenti | in corso (21/11) |
 | **§96** | Il resto del lotto B | ~~il disco sulle altre foto, il conto in misura, i 429 e 503 che si vedono~~ fatti il 15/11; resta il rifiuto acceso sui numeri misurati | una settimana di registri (dal 22/11) | in corso
 | **§91** | La CI come in Fedelix, il resto | la protezione di `main` su GitHub (GitHub Pro); il ramo `develop` con l'ambiente di test | il conto di GitHub Actions; GitHub Pro | controlli e SpotBugs bloccante fatti (13/11), il resto in lista |
 | ~~**§50**~~ | Niente grassetto fuori dai titoli | fatta: i titoli a 500, tutto il resto a 400 (`NothingIsBoldButTitlesTest`) | — | fatta il 31/10 |

@@ -452,10 +452,22 @@ public class SecurityConfig {
     }
 
     /**
+     * La porta di Cloudflare, prima di tutto (21/11, DA-FARE §95): decide se la richiesta è passata da Cloudflare e,
+     * quando non lo è e deve esserlo, la ferma prima che qualunque altro filtro la conti o la legga.
+     */
+    @Bean
+    FilterRegistrationBean<OriginGate> originGate(@Value("${app.origin.auth-secret:}") String secret,
+            @Value("${app.origin.auth-required:false}") boolean required) {
+        FilterRegistrationBean<OriginGate> registration = new FilterRegistrationBean<>(new OriginGate(secret, required));
+        registration.setOrder(org.springframework.core.Ordered.HIGHEST_PRECEDENCE);
+        return registration;
+    }
+
+    /**
      * The two forwarded-header filters, in an order that is certain.
      *
      * <p>Hygiene first, then the framework's own. With {@code server.forward-headers-strategy=none}
-     * Boot registers neither, so the order is ours: hygiene at the highest precedence, the framework
+     * Boot registers neither, so the order is ours: hygiene right after the gate of Cloudflare, the framework
      * one right after it. Security audit of September 2026, A-2.
      */
     @Bean
@@ -463,7 +475,7 @@ public class SecurityConfig {
             @Value("${app.public-base-url:}") String publicBaseUrl) {
         FilterRegistrationBean<ForwardedHeaderHygieneFilter> registration =
                 new FilterRegistrationBean<>(new ForwardedHeaderHygieneFilter(publicBaseUrl));
-        registration.setOrder(org.springframework.core.Ordered.HIGHEST_PRECEDENCE);
+        registration.setOrder(org.springframework.core.Ordered.HIGHEST_PRECEDENCE + 1);
         return registration;
     }
 
@@ -471,7 +483,7 @@ public class SecurityConfig {
     FilterRegistrationBean<org.springframework.web.filter.ForwardedHeaderFilter> forwardedHeaders() {
         FilterRegistrationBean<org.springframework.web.filter.ForwardedHeaderFilter> registration =
                 new FilterRegistrationBean<>(new org.springframework.web.filter.ForwardedHeaderFilter());
-        registration.setOrder(org.springframework.core.Ordered.HIGHEST_PRECEDENCE + 1);
+        registration.setOrder(org.springframework.core.Ordered.HIGHEST_PRECEDENCE + 2);
         return registration;
     }
 
@@ -485,7 +497,7 @@ public class SecurityConfig {
         FilterRegistrationBean<HealthPageThrottle> registration =
                 new FilterRegistrationBean<>(new HealthPageThrottle(limiter, clientIp));
         registration.addUrlPatterns(HealthPageThrottle.PAGES.toArray(String[]::new));
-        registration.setOrder(org.springframework.core.Ordered.HIGHEST_PRECEDENCE + 2);
+        registration.setOrder(org.springframework.core.Ordered.HIGHEST_PRECEDENCE + 3);
         return registration;
     }
 

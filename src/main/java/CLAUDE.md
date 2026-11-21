@@ -123,6 +123,10 @@ non è più controllata, e i default dell'applicazione restano quelli di Jackson
 con quelli di Jackson 3 il catalogo degli esercizi non si leggeva). Una prova che costruisce un mapper a mano usa
 `TestJson.mapper()`.
 
+**Dietro Cloudflare l'indirizzo è `CF-Connecting-IP`, e solo con il segreto** (21/11, `OriginGate`): l'ultimo passaggio di
+`X-Forwarded-For` è Cloudflare per tutti. Chi legge l'indirizzo passa da `ClientIpResolver.resolve`, che lo prende dalla porta;
+`CF-Connecting-IP` letto altrove lo scrive chiunque chiami Railway direttamente (`OriginGateTest`).
+
 **Un indirizzo IPv6 arriva fra parentesi quadre** (Spring Framework 7): `getRemoteAddr()` dà `[2001:db8::1]`, e si legge
 solo da `ClientIpResolver.resolve`, che le toglie. Letto altrove, ogni indirizzo di una /64 diventava un secchio suo
 (`ALoginIsLimitedPerAccountTest`, 18/10).

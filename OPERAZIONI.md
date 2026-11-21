@@ -1671,6 +1671,8 @@ found in the wrong place on the day it is needed (scan S-036); `EveryVariableIsD
 | `UPLOAD_TMP_DIR` | Where Tomcat spools an uploaded file before the controller sees it. The image sets `/dev/shm/myono-uploads` (memory); empty means the system temp directory, i.e. the disk. See *Uploads never touch the disk* below. |
 | `APP_RATELIMIT_REGISTRATIONS_PER_HOUR` | `50`: sign-ups per hour across the whole platform, counted in the database before the password is hashed. Past it the form says to try again in an hour, and the security log says `Registration refused: the platform's hourly ceiling`. Raise it for the hour of a wave of invitations (scan round 3, GDPR-2). **It can also be filled from outside**: at three an hour per network, seventeen networks fill fifty, and every real sign-up then reads «try again in an hour» for as long as that lasts (scan round 4). If the security log shows the ceiling hour after hour with no invitations out, it is an attack: raising the ceiling only raises what the attacker must fill - block the networks, and look at the `PENDING` rows it left (`created_at` in that window). |
 | `PORT` | Injected by Railway; `8080` locally (§6.4). |
+| `APP_ORIGIN_AUTH_SECRET` | Empty (switched off). The secret that Cloudflare's Transform Rule «Myono production X-Origin-Auth» adds as `X-Origin-Auth` on `www.myono.it`: copy it from Cloudflare (Rules → Transform Rules → that rule → the header's value), never from a chat. With it, a request that carries it takes the athlete's address from `CF-Connecting-IP`; the others are read as before. Step 1 of §10ter. |
+| `APP_ORIGIN_AUTH_REQUIRED` | `false`. `true` only once the nameservers point to Cloudflare and the site answers through it (§10ter, step 3): every request without the secret then gets 403, except the GET of the three health pages. With `true` and no secret the application does not start. |
 
 Replace `Postgres` with the actual Railway database service name. Keep references rather than copying
 rotatable credentials where the platform supports references.
@@ -2863,6 +2865,9 @@ Before opening public registration, verify from the deployed environment rather 
   assumption: send seven sign-in attempts for one address, each with a different
   `Forwarded: for=…` and `X-Forwarded-For: …` value, and expect a 429 by the sixth. If a 429 never
   comes, the edge is not appending and the assumption is wrong — say so here before anything else.
+  **Behind Cloudflare (§10ter)** the last hop is Cloudflare's, and the address comes from `CF-Connecting-IP`, only on a request
+  that carries the secret of `APP_ORIGIN_AUTH_SECRET` (`OriginGate`). The same check, through `www.myono.it`, with a different
+  `CF-Connecting-IP` on each attempt: still a 429 by the sixth, because Cloudflare overwrites that header with the real address.
 - **The host of a redirect is ours, whatever the request says** (scan S-111). `X-Forwarded-Host`
   counts only when every value in it is a host of `app.public-base-url` (two since 12/11), and `X-Forwarded-Port`
   never does. Railway sets `X-Forwarded-Host` itself, with the original host (its "Specs & Limits"
@@ -2890,6 +2895,47 @@ Before opening public registration, verify from the deployed environment rather 
 - upload validation and image re-encoding remain enabled.
 
 ---
+
+## 10ter. Cloudflare davanti a `www.myono.it` (dal 21/11, DA-FARE §95)
+
+Come Fedelix: Cloudflare davanti, Railway dietro, e l'app che risponde solo a chi passa da Cloudflare. **Fatto il 21/11**
+dall'API, con il token «Claude myono.it» di Luca (scade il 21/12):
+
+- **la zona `myono.it`** nell'account di Fedelix, piano Free, **in attesa dei nameserver** (`destiny.ns.cloudflare.com` e
+  `lou.ns.cloudflare.com`): finché Aruba non li cambia, non vale niente e non rompe niente;
+- **i record DNS**, letti da Aruba: arancione solo `www` (il CNAME verso Railway, l'unico che Railway chiede); grigi tutti
+  gli altri - la posta di Aruba (`mx`, `mail`, `pop3`, `smtp`, `imap`, `autoconfig`, `webmail`, l'MX, l'SPF, il DMARC) e
+  gli altri servizi di Aruba, `myono.it` compreso. Un record della posta arancione blocca la posta;
+- **le impostazioni**, uguali a `fedelix.it`: SSL «Full» (non «Full (strict)»: lo chiede Railway, per il rinnovo dei
+  certificati), HTTPS sempre, TLS minimo 1.2, offuscamento delle email spento (riscrive le pagine con uno script, che la
+  CSP blocca), Bot Fight Mode spento (fermerebbe l'app sul telefono), HSTS di Cloudflare spento (lo manda l'app);
+- **il limite** «Login e registrazione»: `/login` e `/register`, 20 richieste in 10 secondi per indirizzo, poi blocco per
+  10 secondi. È la rete sotto ai limiti dell'app, non al loro posto;
+- **la regola** «Myono production X-Origin-Auth»: su `www.myono.it` aggiunge `X-Origin-Auth` con un segreto lungo, generato
+  e scritto su Cloudflare senza passare da una chat. Si legge solo dal pannello;
+- **il widget Turnstile** «Myono» per `myono.it`, modalità Managed, chiave pubblica `0x4AAAAAAGL-TY-UsMFKtqbl`. La chiave
+  segreta è nel pannello (Turnstile → Myono). Nessuna pagina lo usa ancora.
+
+**Manca:** il reindirizzamento di `myono.it` verso `https://www.myono.it` (serve il permesso dei reindirizzamenti sul token),
+e il DNSSEC (si accende dopo il cambio dei nameserver, poi il record DS va su Aruba: un DS sbagliato rende il dominio
+irraggiungibile). Su `fedelix.it` il DNSSEC è ancora spento.
+
+**Il passaggio, in quest'ordine** (l'ordine conta: dietro Cloudflare l'ultimo passaggio di `X-Forwarded-For` è l'indirizzo di
+Cloudflare, e senza il passo 1 i limiti per rete di accesso e registrazione scatterebbero per tutti gli atleti insieme):
+
+1. **`APP_ORIGIN_AUTH_SECRET` su Railway**, con il valore della regola di Cloudflare. Da solo non cambia niente: nessuna
+   richiesta porta ancora il segreto.
+2. **I nameserver su Aruba**: `destiny.ns.cloudflare.com` e `lou.ns.cloudflare.com` al posto di quelli di Aruba. Fino a 72
+   ore di propagazione, in cui arrivano richieste dalle due strade: quelle da Cloudflare con l'indirizzo giusto da
+   `CF-Connecting-IP`, le altre come prima. Cloudflare scrive «Active» sulla zona quando li vede.
+3. **`APP_ORIGIN_AUTH_REQUIRED=true` su Railway**, dopo almeno 72 ore e dopo aver visto il sito rispondere da Cloudflare
+   (una risposta di `www.myono.it` con l'intestazione `cf-ray`). Da lì chi chiama Railway direttamente riceve 403, tranne le
+   pagine di salute.
+4. **Il DNSSEC** su Cloudflare, poi il record DS su Aruba.
+5. Via da Railway `www.hybrx.it`, quando la build 55 non c'è più (§95).
+
+**Per tornare indietro:** `APP_ORIGIN_AUTH_REQUIRED=false` riapre la strada diretta subito, senza deploy di codice; i
+nameserver di Aruba rimessi su Aruba riportano tutto com'era (con la stessa propagazione).
 
 ## 10bis. The safety nets of 2026-11-14 (lotto B): what to watch
 
