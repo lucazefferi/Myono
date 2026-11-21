@@ -1,5 +1,7 @@
-# Il controllo delle vulnerabilità delle librerie (Dependency-Check), ogni notte e a mano: la logica di Fedelix, copiata
-# il 13/11 (Luca: «copia la logica ci di fedelix [...] ovviamente per il momento vale solo per main»). Aggiorna una volta
+# Il controllo delle vulnerabilità delle librerie (Dependency-Check), ogni lunedì notte e a mano: la logica di Fedelix,
+# copiata il 13/11 (Luca: «copia la logica ci di fedelix [...] ovviamente per il momento vale solo per main»). Ogni
+# settimana invece che ogni notte dal 21/11, come Fedelix lo stesso giorno, per restare nei minuti gratuiti di GitHub
+# (Luca: «cambia solo lo Scan il lunedì»). Aggiorna una volta
 # il database NVD e lo salva subito, anche se poi il controllo trova una vulnerabilità; poi controlla main. Le corse
 # notturne appartengono a main, il ramo principale, quindi la copia salvata la vedono tutte le PR, che la riprendono
 # senza scaricare niente (ci.yml, lavoro Dependency-Check). In Fedelix controlla anche develop, che qui non c'è.
@@ -9,7 +11,7 @@ name: Vulnerabilità
 
 on:
   schedule:
-    - cron: "17 2 * * *"
+    - cron: "17 2 * * 1"
   workflow_dispatch:
 
 permissions:

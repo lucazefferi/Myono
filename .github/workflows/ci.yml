@@ -118,8 +118,8 @@ jobs:
 
   # Le librerie del pom contro il database delle vulnerabilità NVD: rosso da un punteggio 7 in su (failBuildOnCVSS nel
   # pom). Come in Fedelix dal 13/11 (Luca: «copia la logica ci di fedelix»), solo quando serve: parte se la PR cambia le
-  # librerie (il pom), altrimenti il lavoro resta verde e il log dice «controllo saltato»; e ogni notte
-  # vulnerabilities.yml controlla comunque main. Il database NVD lo aggiorna e lo salva solo il giro notturno: le PR
+  # librerie (il pom), altrimenti il lavoro resta verde e il log dice «controllo saltato»; e ogni lunedì
+  # vulnerabilities.yml controlla comunque main. Il database NVD lo aggiorna e lo salva solo il giro del lunedì: le PR
   # riprendono la sua copia e non la salvano mai, quindi una PR non scarica niente e un guasto di NVD non la ferma. Dal
   # 14/11 il database arriva dai file statici per anno di NVD (nvdDatafeedUrl nel pom), come in Fedelix: il segreto
   # NVD_API_KEY resta su GitHub, fra quelli di Actions e di Dependabot, ma con i file non serve (OPERAZIONI §6.4b; docs/ci.md).
@@ -147,7 +147,7 @@ jobs:
           if printf '%s\n' "$changed" | grep -qE '^(pom\.xml|\.mvn/|src/main/resources/static/vendor/|tools/vendor/)'; then
             echo "run=true" >> "$GITHUB_OUTPUT"
           else
-            echo "Nessuna libreria cambiata: controllo saltato (lo fa il giro notturno, vulnerabilities.yml)."
+            echo "Nessuna libreria cambiata: controllo saltato (lo fa il giro del lunedì, vulnerabilities.yml)."
             echo "run=false" >> "$GITHUB_OUTPUT"
           fi
           pom=$(git diff "origin/$BASE...HEAD" -- pom.xml)
@@ -174,9 +174,9 @@ jobs:
           key: dependency-check-nvd-${{ github.run_id }}
           restore-keys: dependency-check-nvd-
 
-      # Con la copia della notte il controllo non scarica niente; senza (la prima volta, o dopo sette giorni in cui nessuno
+      # Con la copia del lunedì il controllo non scarica niente; senza (la prima volta, o dopo sette giorni in cui nessuno
       # l'ha letta né salvata, quando GitHub la butta) la scarica tutta, dai file per anno di NVD, in pochi minuti. Una copia
-      # che le PR continuano a leggere resta, anche se la notte non la rinnova più: per questo un giro notturno rosso si
+      # che le PR continuano a leggere resta, anche se il lunedì non la rinnova più: per questo un giro del lunedì rosso si
       # guarda (OPERAZIONI §6.4b). -C come ogni download (audit di settembre, B-12). Il nome intero del plugin, perché sta
       # in pluginManagement (pom.xml).
       - if: steps.need.outputs.run == 'true'
