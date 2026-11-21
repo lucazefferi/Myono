@@ -1016,7 +1016,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-09-06 — Chi paga e chi no, prima dei piani
 - 2026-11-07 (27) — I prezzi: si vende l'annuale. Pro 99 € e Premium 149 € all'anno, il mensile fa da àncora
 - 2026-11-21 (6) — I piani: il Gratuito senza foto di prova, 14 giorni di Premium e poi 3 foto al mese; analisi, referti e integrazione anche nel Gratuito
-- 2026-11-21 (7) — La riorganizzazione in tutti i piani, cambia quanto è automatica; e un tetto di spesa al mese per atleta, con un quarto tenuto per l'ultima settimana
+- 2026-11-21 (7) — La riorganizzazione in tutti i piani, cambia quanto è automatica; e un tetto di spesa al mese per atleta, diviso per settimane e per giorni
 - 2026-09-13 — Il 500 che teneva fermo il commento, ed era mio
 - 2026-09-13 (6) — La pagina che si fermava a metà, con stato 200
 - 2026-09-13 (14) — L'heap ha un tetto suo, e il limite del container non è la bolletta
@@ -51468,7 +51468,7 @@ mano, e l'app ricorda ogni giorno cosa prendere. Registra e ricorda: non prescri
 dei piani sono uguali, la prova di 14 giorni e le foto al mese non ci sono, e oggi tutti hanno tutto. È in
 `docs/lavoro/DA-FARE.md` §97. Quale piano avranno i tester non è deciso.
 
-## 2026-11-21 (7) — La riorganizzazione in tutti i piani, cambia quanto è automatica; e un tetto di spesa al mese per atleta, con un quarto tenuto per l'ultima settimana
+## 2026-11-21 (7) — La riorganizzazione in tutti i piani, cambia quanto è automatica; e un tetto di spesa al mese per atleta, diviso per settimane e per giorni
 
 Luca, 21/11, dopo la decisione sui piani (2026-11-21 (6)): *«nei piani non abbiamo ancora parlato della [...]
 riorganizzazione adattiva della settimana. Dove la mettiamo? [...] Quella è una core feature»*; sulla proposta, *«Sì, va
@@ -51504,10 +51504,17 @@ il fusibile di tutta l'applicazione: `docs/prodotto/LIMITI.md`); nessuno dice qu
   dell'atleta, comprese quelle che fa l'app da sola per lui (i commenti, la carta del mattino).
 - **Il mese è quello che paga l'atleta**: dal giorno del rinnovo, non dal 1° del mese; per il Gratuito dal giorno
   dell'iscrizione.
-- **Un quarto resta per l'ultima settimana**: nelle prime tre settimane si usa al più il 75%; il 25% si sblocca nei
-  7 giorni prima del rinnovo. Quello che non si usa resta disponibile fino al rinnovo e non passa al mese dopo. Così
-  nessuno resta con l'app ferma per due settimane.
+- **Diviso per settimane e per giorni, come fanno le app di AI che lo hanno già risolto** (Luca, 21/11: *«copiare
+  quello che funziona va sempre bene, non c'è bisogno di reinventare la ruota. Quindi un tetto massimo mensile suddiviso
+  a settimane [...] 25% settimanale, a sua volta suddiviso in 7 limiti giornalieri»*). Ogni settimana del mese del
+  rinnovo ha il **25%** del tetto, e ogni giorno **un settimo della sua settimana**. Quello che un giorno non usa passa ai
+  giorni dopo della stessa settimana, non alla settimana dopo; quello che il mese non usa non passa al mese dopo. Così
+  nessuno consuma il mese in due settimane e resta con l'app ferma. Prima di questa frase la regola era «il 75% nelle
+  prime tre settimane, il 25% nell'ultima»: la sostituisce.
+- **Una sezione che mostra l'utilizzo**, come in quelle app: quanto è usato di oggi, della settimana e del mese, in
+  percentuale e non in euro, e quando si rinnova ciascuno.
 - **Quando il tetto si raggiunge l'app continua**: i testi automatici li scrive il codice, come nel Gratuito, e la chat
-  dice con una frase di Java quando torna (la data). Il secchio di ogni giorno resta com'è, sotto il tetto del mese.
+  dice con una frase di Java quando torna (il giorno, la settimana o il rinnovo). Il secchio di oggi (dieci di fila, una ogni
+  cinquantotto minuti) resta com'è, sotto il limite del giorno.
 
 **Cosa non è fatto.** Niente di questo è nel codice: è in `docs/lavoro/DA-FARE.md` §97, con il resto dei piani.
