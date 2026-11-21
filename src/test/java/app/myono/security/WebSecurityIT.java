@@ -36,6 +36,9 @@ class WebSecurityIT extends DatabaseIntegrationTestBase {
     private MockMvc mockMvc;
 
     @Autowired
+    private org.springframework.jdbc.core.JdbcTemplate jdbc;
+
+    @Autowired
     private RateLimiter rateLimiter;
 
     @Autowired
@@ -211,6 +214,27 @@ class WebSecurityIT extends DatabaseIntegrationTestBase {
         var login = mockMvc.perform(get("/login")).andReturn().getResponse();
         assertThat(login.getHeaders("Content-Security-Policy")).singleElement()
                 .satisfies(policy -> assertThat(policy).doesNotContain("cloudflare"));
+    }
+
+    /**
+     * Chi è già entrato e apre l'accesso o la registrazione va alla Home (21/11), sulla catena vera: il collegamento lo
+     * riconosce Spring Security, non la prova.
+     */
+    @Test
+    @DisplayName("a signed-in athlete opening the sign-in or the sign-up page is sent to the Home")
+    void whoIsInIsSentHome() throws Exception {
+        java.util.UUID id = app.myono.ItUsers.insert(jdbc, "dentro");
+        jdbc.update("UPDATE users SET onboarding_done_at = now() WHERE id = ?", id);
+        String email = jdbc.queryForObject("SELECT email FROM users WHERE id = ?", String.class, id);
+        CurrentUserPrincipal athlete = new CurrentUserPrincipal(new CurrentUser(id, email, "Atleta",
+                app.myono.model.Role.USER), "x", app.myono.model.AccountStatus.ACTIVE);
+        mockMvc.perform(get("/login").with(org.springframework.security.test.web.servlet.request
+                        .SecurityMockMvcRequestPostProcessors.user(athlete)))
+                .andExpect(status().is3xxRedirection()).andExpect(redirectedUrl("/dashboard"));
+        mockMvc.perform(get("/register").with(org.springframework.security.test.web.servlet.request
+                        .SecurityMockMvcRequestPostProcessors.user(athlete)))
+                .andExpect(status().is3xxRedirection()).andExpect(redirectedUrl("/dashboard"));
+        mockMvc.perform(get("/register")).andExpect(status().isOk());
     }
 
     @Test

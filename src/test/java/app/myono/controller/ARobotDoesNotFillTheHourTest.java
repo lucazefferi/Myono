@@ -68,7 +68,7 @@ class ARobotDoesNotFillTheHourTest {
     }
 
     private AuthController controller(Turnstile turnstile) {
-        return new AuthController(registrations, mock(PasswordPolicy.class), new RateLimiter(), ips, 3, 20, turnstile);
+        return new AuthController(registrations, mock(PasswordPolicy.class), new RateLimiter(), ips, 3, 20, turnstile, new app.myono.security.CurrentUserProvider());
     }
 
     private Turnstile on() {

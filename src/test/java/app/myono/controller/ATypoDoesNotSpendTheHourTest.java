@@ -52,7 +52,7 @@ class ATypoDoesNotSpendTheHourTest {
     private final RegistrationService registration = new RegistrationService(users, encoder,
             new PasswordPolicy(), AthleteClockForTests.rome(), 1_000);
     private final AuthController controller = new AuthController(registration, new PasswordPolicy(),
-            new RateLimiter(), sameNetwork(), 3, 20, app.myono.security.Turnstiles.off());
+            new RateLimiter(), sameNetwork(), 3, 20, app.myono.security.Turnstiles.off(), new app.myono.security.CurrentUserProvider());
 
     @Test
     @DisplayName("tre moduli rifiutati e poi quello giusto: l'account nasce, niente «troppi tentativi»")

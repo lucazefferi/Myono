@@ -1077,6 +1077,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-11-14 (9) — Il database NVD dai file statici per anno, come in Fedelix: la prima copia in pochi minuti, e la chiave non serve più
 - 2026-11-21 (3) — Il controllo delle vulnerabilità il lunedì, come Fedelix; il resto della CI com'è
 - 2026-11-21 (4) — Turnstile sulla registrazione, come Fedelix: un programma non arriva al conto della rete né al tetto dell'ora
+- 2026-11-21 (5) — Chi è già entrato e apre l'accesso o la registrazione va alla Home
 - 2026-11-14 (10) — Le reti di sicurezza senza Cloudflare: chi non è entrato non occupa memoria, uno solo non satura il server né riempie il disco, la bolletta del modello si prenota e si annuncia
 - 2026-11-21 (2) — Cloudflare davanti a www.myono.it, come Fedelix: la zona pronta, e la porta dell'app che legge l'indirizzo da Cloudflare solo con il segreto
 - 2026-11-15 (1) — Il resto del lotto B, i primi due passi: nessuna foto si legge con il disco quasi pieno, e le richieste di ogni atleta si contano senza rifiutare
@@ -51405,4 +51406,27 @@ password vanno riscritte); il confronto dell'`hostname` nella risposta di Cloudf
 largo 320 punti, dove il riquadro (minimo 300) esce di 12. **Da provare appena è acceso: l'app Android della build 55.** Capacitor
 manda fuori dall'app le navigazioni che non riconosce, e se il riquadro di Cloudflare ne fa una, la verifica si apre nel browser e
 il gettone non arriva; iPhone le lascia passare. Se la registrazione dall'app Android non va, o la verifica rifiuta una persona vera
-(un indirizzo dalla cattiva reputazione), si toglie la variabile, e si torna a prima in un minuto.
+(un indirizzo dalla cattiva reputazione), si toglie la variabile, e si torna a prima in un minuto. **Provato da Luca la sera
+stessa, dopo il deploy**: il riquadro si spunta da solo nel browser del telefono e anche dentro l'app Android, senza aprire il
+browser esterno.
+
+## 2026-11-21 (5) — Chi è già entrato e apre l'accesso o la registrazione va alla Home
+
+**Notato** (Luca, 21/11: *«riesca a raggiungere register anche quando sono loggato [...] ha senso?»*): `/login` e `/register` si
+aprivano anche a chi era già dentro. **Non era un buco**: le due pagine sono pubbliche e non mostrano niente di nessuno, e dal
+modulo si creava al più un secondo account, separato e sotto gli stessi limiti, o si entrava con un altro. Ma era una porta
+d'ingresso per chi è già in casa. Luca: *«Fallo ora»*.
+
+**Cosa si fa**: la `GET` delle due pagine, da collegato, rimanda a `/dashboard` (`AuthController.ALREADY_IN`); chi è collegato lo
+dice `CurrentUserProvider`, come per la pagina iniziale (`LandingController`): una domanda che aveva già una risposta. **Solo le pagine**: un invio che
+arriva da collegato (un doppio tocco su «Accedi», una scheda rimasta aperta) fa quello che faceva, perché rimandarlo alla Home a metà
+confonderebbe. Provato da `WhoIsInIsSentHomeTest` (collegato alla Home, anonimo e non collegato alle pagine) e da `WebSecurityIT`
+sulla catena vera, con un atleta nel database: tutte e due rosse senza il cambio.
+
+**Cosa cambia di lato, e va bene così** (revisione indipendente del 21/11, nessun difetto bloccante):
+- chi ha «Mantieni l'accesso» e apre `/login?expired` (la sessione scaduta) rientra dal cookie e finisce sulla Home, non sulla
+  pagina che dice «sessione scaduta»: è già dentro, ed è quello che vuole;
+- una scheda rimasta aperta su `/login?registered` e ricaricata da collegato perde l'avviso «account creato»: l'account c'è e
+  l'atleta è dentro;
+- `/login/refused` e `/register/expired` sono inoltri di un invio, non pagine che si aprono: restano come sono.
+La specifica lo dice nella tabella delle pagine (**[v4.582]**).

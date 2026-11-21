@@ -45,6 +45,17 @@ public class AuthController {
     private final long registrationsPerHour;
     private final long refusalsPerHour;
     private final app.myono.security.Turnstile turnstile;
+    private final app.myono.security.CurrentUserProvider currentUserProvider;
+
+    /**
+     * Chi è già entrato e apre l'accesso o la registrazione va alla Home (21/11, Luca: *«riesca a raggiungere register anche
+     * quando sono loggato»*). Non era un buco - le due pagine sono pubbliche, e da lì si creava al più un secondo account o si
+     * entrava con un altro - ma una porta d'ingresso per chi è già dentro. Chi è dentro lo dice {@code CurrentUserProvider},
+     * come per la pagina iniziale ({@code LandingController}): una domanda, una risposta. Solo le due pagine: un invio che
+     * arriva da collegato (un doppio tocco su «Accedi», una scheda rimasta aperta) fa quello che faceva, perché rimandarlo
+     * alla Home a metà confonderebbe.
+     */
+    static final String ALREADY_IN = "redirect:/dashboard";
 
     public AuthController(
             RegistrationService registrationService,
@@ -53,7 +64,8 @@ public class AuthController {
             ClientIpResolver clientIpResolver,
             @Value("${app.ratelimit.registration-per-hour-per-ip:3}") long registrationsPerHour,
             @Value("${app.ratelimit.registration-refusals-per-hour-per-ip:20}") long refusalsPerHour,
-            app.myono.security.Turnstile turnstile) {
+            app.myono.security.Turnstile turnstile,
+            app.myono.security.CurrentUserProvider currentUserProvider) {
         this.registrationService = registrationService;
         this.passwordPolicy = passwordPolicy;
         this.rateLimiter = rateLimiter;
@@ -61,6 +73,7 @@ public class AuthController {
         this.registrationsPerHour = registrationsPerHour;
         this.refusalsPerHour = refusalsPerHour;
         this.turnstile = turnstile;
+        this.currentUserProvider = currentUserProvider;
     }
 
     /**
@@ -69,6 +82,9 @@ public class AuthController {
      */
     @GetMapping("/login")
     public String loginPage(HttpServletRequest request, Model model) {
+        if (currentUserProvider.find().isPresent()) {
+            return ALREADY_IN;
+        }
         chooseTheNotice(request, model);
         // Sempre magenta e ciano, come la vetrina (Luca, 09/11: «Anche questa pagina deve avere colore vincolato magenta
         // ciano»): la porta d'ingresso e' del marchio, non della tavolozza che il browser ricorda dall'ultima volta
@@ -179,6 +195,9 @@ public class AuthController {
     /** The registration page. */
     @GetMapping("/register")
     public String registerPage(Model model) {
+        if (currentUserProvider.find().isPresent()) {
+            return ALREADY_IN;
+        }
         model.addAttribute("form", new RegistrationForm());
         addFormLimits(model);
         return "auth/register";
