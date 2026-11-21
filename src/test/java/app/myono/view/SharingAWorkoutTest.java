@@ -345,6 +345,26 @@ class SharingAWorkoutTest {
      * uscirebbe stampato sulla cartolina. E il piu' apre lo stesso identico campo del tasto sotto:
      * due campi file vorrebbero dire due stati da tenere in passo.
      */
+    /**
+     * Davide, 21/11, con la schermata del carosello: sotto la cartolina i due bottoni affiancati, «Salva l'immagine» e
+     * «Condividi»; poi «Modifica la card», che si apre e si richiude; poi «Cambia foto».
+     */
+    @Test
+    @DisplayName("sotto la cartolina salva e condividi affiancati, poi la piega, poi la foto")
+    void saveAndShareSitUnderTheCard() {
+        String html = render();
+
+        int fila = html.indexOf("class=\"story-out\"");
+        int piega = html.indexOf("class=\"story-edit\"");
+        int foto = html.indexOf("class=\"btn btn-secondary story-pick\"");
+        assertThat(fila).as("la fila dei due bottoni").isGreaterThan(html.indexOf("class=\"story-frame\""));
+        String inFila = html.substring(fila, piega);
+        assertThat(inFila.indexOf("data-story-save")).as("salva a sinistra").isPositive()
+                .isLessThan(inFila.indexOf("data-story-share"));
+        assertThat(piega).as("la piega sotto la fila").isGreaterThan(fila);
+        assertThat(foto).as("e la foto sotto la piega").isGreaterThan(piega);
+    }
+
     @Test
     @DisplayName("il riquadro vuoto sta sopra la tela, e il piu' apre lo stesso campo")
     void theEmptyBoxSitsOverTheCanvas() {

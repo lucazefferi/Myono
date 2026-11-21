@@ -119,6 +119,17 @@
          scritte chiare, in riga, al centro - e le scelte si aprono e si chiudono con un bottone della casa. Senza script la
          piega funziona lo stesso: è un <details>. Dentro anche il nome dell'allenamento e i «Rimetti» (12/11, Luca: «Nome e
          rimetti tutto dentro la piega»): sotto la cartolina resta solo il bottone. */-->
+    <!--/* I DUE COMANDI SOTTO LA CARTOLINA, AFFIANCATI (21/11, Davide, con la schermata del carosello: «deve presentare i due
+         bottoni come nella schermata che c'è nel carosello. Sotto il bottone modifica card [...] e il bottone cambia foto»).
+         «Salva l'immagine» a sinistra, con il filo; «Condividi» a destra, pieno nell'accento: è l'azione del foglio, e il
+         salvataggio la via d'uscita per chi non ha la condivisione di sistema. Dove condividere non c'è (un computer),
+         «Salva l'immagine» prende la riga intera. */-->
+    <div class="story-out">
+        <button class="btn btn-secondary" type="button" data-story-save th:text="#{story.save}">Save</button>
+        <button class="btn btn-primary" type="button" data-story-share hidden
+                th:text="#{story.shareNative}">Share</button>
+    </div>
+
     <details class="story-edit">
         <summary class="btn btn-secondary story-edit-toggle">
             <span th:text="#{story.edit}">Edit the card</span>
@@ -278,11 +289,6 @@
         <label class="btn btn-secondary story-pick" for="story-photo"
                th:data-again="#{story.change}"
                th:text="#{story.pick}">Choose a photo</label>
-        <button class="btn" type="button" data-story-save th:text="#{story.save}">Save</button>
-        <!--/* Il riempimento d'accento sta su questo, che e' l'azione del foglio: il salvataggio
-             e' la via d'uscita per chi non ha la condivisione di sistema. */-->
-        <button class="btn btn-primary" type="button" data-story-share hidden
-                th:text="#{story.shareNative}">Share</button>
     </div>
 
     <p class="muted story-note" th:text="#{story.privacy}">

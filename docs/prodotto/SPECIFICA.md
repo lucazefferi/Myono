@@ -864,6 +864,9 @@ informativo senza vendor lock-in.
 > mesi del piano (al più tre) come il calendario di «Attività programmate», e in fondo «Sì, metti a calendario» o «No, cambio
 > qualcosa», con un riquadro: le parole rifanno la proposta, che torna lì, e niente va nel calendario finché non arriva il sì.
 > Sostituisce la lista delle settimane del 06/11 (`docs/DECISIONI.md`, 2026-11-07 (25)).
+> **[v4.584] (2026-11-21)** **Sotto la cartolina «Salva l'immagine» e «Condividi» affiancati**, come nel carosello; sotto,
+> «Modifica la card» e «Cambia foto». Dove condividere non c'è, «Salva l'immagine» prende la riga (`docs/DECISIONI.md`,
+> 2026-11-21 (9)).
 > **[v4.537] (2026-11-12)** **La cartolina parte già fatta, e le scelte si aprono da «Modifica la card»**: pulito, logo
 > chiaro a destra, scritte chiare, in riga, al centro; il nome dell'allenamento, i «Rimetti» e le sei righe di scelte in una
 > piega che si apre e si richiude con un bottone (`docs/DECISIONI.md`, 2026-11-12 (5)).
