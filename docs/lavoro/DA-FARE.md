@@ -4530,7 +4530,7 @@ Luca, 21/11: i piani del business plan (`docs/DECISIONI.md`, 2026-11-07 (27) e 2
   integrazione a tutti.
 - **La riorganizzazione per piano** (2026-11-21 (7)): «Riorganizza la settimana» a mano per tutti; la carta del mattino
   che si riadatta da sola, i dolori e le sedute saltate dal Pro; la gara nel Premium.
-- **Il tetto di spesa al mese per atleta** (2026-11-21 (7)): 3 € Pro e Premium, 0,20 € Gratuito, 1,50 € nella prova;
+- **Il tetto di spesa al mese per atleta** (2026-11-21 (7)): 3 € Premium, 2 € Pro, 0,20 € Gratuito, 1,50 € nella prova;
   contato in euro dai token, sul mese del rinnovo; il 25% per settimana e un settimo della settimana per giorno; una
   sezione che mostra l'utilizzo di oggi, della settimana e del mese; oltre il limite l'app continua con le frasi di
   Java. Una riga in `docs/prodotto/LIMITI.md` quando c'è.
