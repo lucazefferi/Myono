@@ -2315,6 +2315,49 @@ of model.
 The nightly purge keeps **90 days**, so that is the depth of the cost history. Raising it is one
 constant (`KEEP_AI_CALLS_FOR` in `NightlyJobs`).
 
+#### Il costo misurato per utente (21/11/2026)
+
+Letto da Luca sulla scheda «Data» del database di produzione, il 21/11/2026, per il business plan (Luca: *«Salva
+questi dati dei costi per poterli recuperare all'occorrenza»*). Ultimi 30 giorni, gpt-6-luna, prezzi di
+`AiSpendMeter` e 1 € = 1,124 $. Sono **7 utenti con almeno una chiamata, tutti `FREE` in `users.plan`** (il
+`PAID` non lo scrive nessuno, sopra), e ricevono tutto: i commenti automatici della Home, la chat, le foto.
+
+| Chi | € in 30 giorni | Giorni attivi | € per giorno attivo |
+|---|---|---|---|
+| Il primo, senza limiti, ogni giorno (Davide) | 2,581 | 30 | 0,0860 |
+| Il secondo | 0,304 | 24 | 0,0127 |
+| Il terzo | 0,263 | 21 | 0,0125 |
+| Il quarto | 0,109 | 17 | 0,0064 |
+| Il quinto | 0,096 | 16 | 0,0060 |
+| Tutti e 7 | ~3,44 (media 0,492, mediana 0,109) | media 17,6 | 0,0280 |
+
+Dove va la spesa (le cinque funzioni più care): `advice:box-load` 1,30 € (481 chiamate), `advice:box-last_session`
+0,61 € (368), `chat` 0,47 € (99), `advice:box-plans` 0,25 € (162), `advice:box-nutrition` 0,18 € (109). **I
+commenti automatici della Home sono circa due terzi della spesa, la chat un settimo.** Il menu «Uso di oggi» di
+Davide diceva lo stesso giorno 2,00 € per lui e 2,70 € per tutti dal 1° del mese.
+
+Nel business plan diventano: Premium 2,50 € al mese (un uso come quello del primo), Pro 0,50 € (gli utenti
+regolari stanno a 0,26–0,30 €, 0,38 € se usassero l'app ogni giorno), Gratuito 0,10 € se perde i commenti automatici. Il campione è di 7 persone: con gli
+abbonamenti veri si rilegge. La query, che non restituisce né email né id; i prezzi sono quelli di gpt-6-luna,
+quindi vale solo per le sue righe (`AND model LIKE 'gpt-6-luna%'` se nella finestra ce ne sono altre):
+
+```sql
+WITH c AS (
+  SELECT user_id, (created_at AT TIME ZONE 'Europe/Rome')::date AS giorno,
+         (GREATEST(COALESCE(input_tokens,0) - COALESCE(cached_input_tokens,0), 0) * 0.10
+          + LEAST(COALESCE(cached_input_tokens,0), COALESCE(input_tokens,0)) * 0.01
+          + COALESCE(output_tokens,0) * 0.50) / 1e6 / 1.124 AS eur
+  FROM ai_calls WHERE created_at > now() - interval '30 days'
+)
+SELECT ROW_NUMBER() OVER (ORDER BY SUM(eur) DESC) AS posizione,
+       ROUND(SUM(eur)::numeric, 3) AS eur_30g, COUNT(DISTINCT giorno) AS giorni_attivi,
+       ROUND((SUM(eur) / COUNT(DISTINCT giorno))::numeric, 4) AS eur_per_giorno_attivo
+FROM c GROUP BY user_id ORDER BY SUM(eur) DESC;
+```
+
+Per piano basta unire `users` su `user_id` e raggruppare per `plan`; per funzione, aggiungere `feature` alla `WITH`
+e raggruppare per quella.
+
 ### The second check (since 25/09/2026)
 
 Every answer written as advice - chat, home boxes and the gym coach, the two plan writers, the nightly
