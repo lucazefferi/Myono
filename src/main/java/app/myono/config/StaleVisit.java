@@ -158,8 +158,11 @@ public final class StaleVisit implements InvalidSessionStrategy {
         app.myono.security.Redirects.TO_THIS_SITE.sendRedirect(request, response, "/login?expired");
     }
 
-    /** Whether somebody is signed in on this request: the question both doors ask first. */
-    static boolean signedIn() {
+    /**
+     * Whether somebody is signed in on this request: the question both doors ask first, and since 21/11 the sign-in and
+     * sign-up pages too ({@code AuthController}).
+     */
+    public static boolean signedIn() {
         org.springframework.security.core.Authentication who =
                 org.springframework.security.core.context.SecurityContextHolder.getContext().getAuthentication();
         return who != null && who.isAuthenticated()

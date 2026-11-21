@@ -1077,6 +1077,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-11-14 (9) — Il database NVD dai file statici per anno, come in Fedelix: la prima copia in pochi minuti, e la chiave non serve più
 - 2026-11-21 (3) — Il controllo delle vulnerabilità il lunedì, come Fedelix; il resto della CI com'è
 - 2026-11-21 (4) — Turnstile sulla registrazione, come Fedelix: un programma non arriva al conto della rete né al tetto dell'ora
+- 2026-11-21 (5) — Chi è già entrato e apre l'accesso o la registrazione va alla Home
 - 2026-11-14 (10) — Le reti di sicurezza senza Cloudflare: chi non è entrato non occupa memoria, uno solo non satura il server né riempie il disco, la bolletta del modello si prenota e si annuncia
 - 2026-11-21 (2) — Cloudflare davanti a www.myono.it, come Fedelix: la zona pronta, e la porta dell'app che legge l'indirizzo da Cloudflare solo con il segreto
 - 2026-11-15 (1) — Il resto del lotto B, i primi due passi: nessuna foto si legge con il disco quasi pieno, e le richieste di ogni atleta si contano senza rifiutare
@@ -51408,3 +51409,16 @@ il gettone non arriva; iPhone le lascia passare. Se la registrazione dall'app An
 (un indirizzo dalla cattiva reputazione), si toglie la variabile, e si torna a prima in un minuto. **Provato da Luca la sera
 stessa, dopo il deploy**: il riquadro si spunta da solo nel browser del telefono e anche dentro l'app Android, senza aprire il
 browser esterno.
+
+## 2026-11-21 (5) — Chi è già entrato e apre l'accesso o la registrazione va alla Home
+
+**Notato** (Luca, 21/11: *«riesca a raggiungere register anche quando sono loggato [...] ha senso?»*): `/login` e `/register` si
+aprivano anche a chi era già dentro. **Non era un buco**: le due pagine sono pubbliche e non mostrano niente di nessuno, e dal
+modulo si creava al più un secondo account, separato e sotto gli stessi limiti, o si entrava con un altro. Ma era una porta
+d'ingresso per chi è già in casa. Luca: *«Fallo ora»*.
+
+**Cosa si fa**: la `GET` delle due pagine, da collegato, rimanda a `/dashboard` (`AuthController.ALREADY_IN`); chi è collegato lo
+dice `StaleVisit.signedIn`, la stessa domanda delle due porte del modulo scaduto, un posto solo. **Solo le pagine**: un invio che
+arriva da collegato (un doppio tocco su «Accedi», una scheda rimasta aperta) fa quello che faceva, perché rimandarlo alla Home a metà
+confonderebbe. Provato da `WhoIsInIsSentHomeTest` (collegato alla Home, anonimo e non collegato alle pagine) e da `WebSecurityIT`
+sulla catena vera, con un atleta nel database: tutte e due rosse senza il cambio.

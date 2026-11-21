@@ -46,6 +46,15 @@ public class AuthController {
     private final long refusalsPerHour;
     private final app.myono.security.Turnstile turnstile;
 
+    /**
+     * Chi è già entrato e apre l'accesso o la registrazione va alla Home (21/11, Luca: *«riesca a raggiungere register anche
+     * quando sono loggato»*). Non era un buco - le due pagine sono pubbliche, e da lì si creava al più un secondo account o si
+     * entrava con un altro - ma una porta d'ingresso per chi è già dentro. Solo le due pagine: un invio che arriva da
+     * collegato (un doppio tocco su «Accedi», una scheda rimasta aperta) fa quello che faceva, perché rimandarlo alla Home a
+     * metà confonderebbe.
+     */
+    static final String ALREADY_IN = "redirect:/dashboard";
+
     public AuthController(
             RegistrationService registrationService,
             PasswordPolicy passwordPolicy,
@@ -69,6 +78,9 @@ public class AuthController {
      */
     @GetMapping("/login")
     public String loginPage(HttpServletRequest request, Model model) {
+        if (app.myono.config.StaleVisit.signedIn()) {
+            return ALREADY_IN;
+        }
         chooseTheNotice(request, model);
         // Sempre magenta e ciano, come la vetrina (Luca, 09/11: «Anche questa pagina deve avere colore vincolato magenta
         // ciano»): la porta d'ingresso e' del marchio, non della tavolozza che il browser ricorda dall'ultima volta
@@ -179,6 +191,9 @@ public class AuthController {
     /** The registration page. */
     @GetMapping("/register")
     public String registerPage(Model model) {
+        if (app.myono.config.StaleVisit.signedIn()) {
+            return ALREADY_IN;
+        }
         model.addAttribute("form", new RegistrationForm());
         addFormLimits(model);
         return "auth/register";
