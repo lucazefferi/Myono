@@ -51431,7 +51431,9 @@ rispetto al suo oggi, letto una volta quando si raggruppa (`TheChatDaysAreTheAth
 data di Roma e poi decide per ognuno con il giorno dell'atleta (`SchedulePlanService.topUp`). Alle 3:10 di Roma nessun fuso del
 mondo è già al giorno dopo (a Sydney sono le 13:10, a Kiritimati le 16:10), quindi la data di Roma è la più avanti e i piani che
 sceglie comprendono quelli di tutti. Lo tiene `TheNightWindowSeesEveryZoneTest`, che per ogni notte dell'anno e ogni fuso guarda
-l'ora a cui il lavoro gira davvero: con il lavoro spostato alle 23 diventa rossa (Asia/Aden è già al giorno dopo).
+l'ora a cui il lavoro gira davvero: con il lavoro spostato alle 23 diventa rossa (un fuso dell'Asia è già al giorno dopo).
+La prova guarda l'orario predefinito, e su Railway l'orario si può cambiare: `OPERAZIONI.md` dice di tenerlo fra mezzanotte
+e le 10:59 di Roma (revisione del 22/11).
 
 **Non fatto**: i lavori notturni di pulizia restano alle 3 di Roma, e vanno bene ovunque (cancellano per età, non per giorno
 dell'atleta).
