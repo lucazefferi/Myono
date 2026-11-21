@@ -3006,12 +3006,18 @@ accesso e registrazione scatterebbero per tutti gli atleti insieme.
 4. **`APP_ORIGIN_AUTH_SECRET` su Railway** (**fatto il 21/11**, il deploy delle 20:05 è partito: il valore è stato accettato), con il valore della regola di Cloudflare (almeno 32 caratteri fra lettere, cifre,
    `-` e `_`: un valore diverso, virgolette comprese, ferma l'avvio e Railway tiene il deploy di prima). Da solo non cambia
    niente: nessuna richiesta porta ancora il segreto.
-5. **I nameserver su Aruba**: `destiny.ns.cloudflare.com` e `lou.ns.cloudflare.com`. Fino a 72 ore di propagazione, con
+5. **I nameserver su Aruba** (**fatto il 21/11** alle 21:35 circa, con la posta lasciata su Aruba; il DNSSEC di Aruba era spento, e
+   i tre record che la scansione non aveva visto - la firma DKIM `a1._domainkey`, `_railway-verify.www`, `_autodiscover._tcp` -
+   copiati prima a mano dalle catture di Luca): `destiny.ns.cloudflare.com` e `lou.ns.cloudflare.com`. Fino a 72 ore di propagazione, con
    richieste dalle due strade: tutto il DNS è ancora grigio, quindi gli atleti vanno a Railway come prima.
 6. **Quando Cloudflare scrive «Active» sulla zona e il certificato è attivo** (SSL/TLS → Edge Certificates, «Active»; o la GET
    di `ssl/certificate_packs`), **`www` arancione**, e **`myono.it` diventa `A 192.0.2.1` arancione** (il reindirizzamento a
-   `www` si accende). Da qui gli atleti passano da Cloudflare.
-7. **La prova che il segreto combacia**, entro un'ora: un accesso sbagliato da `www.myono.it` deve lasciare nel registro
+   `www` si accende). Da qui gli atleti passano da Cloudflare. **Fatto il 21/11 alle 22:10**: zona attiva, certificato di Let's
+   Encrypt (con quello di riserva di Google) per `myono.it` e `*.myono.it`. Nella prima ora le richieste arrivavano ancora
+   dirette a Railway (nei registri http l'indirizzo è quello del telefono, non di Cloudflare): i resolver tengono la risposta di
+   Aruba fino a un giorno.
+7. **La prova che il segreto combacia** (un primo accesso sbagliato di Luca il 21/11, `Login failed` con il suo indirizzo, era
+   ancora arrivato diretto: la prova vera è quando i registri http mostrano indirizzi di Cloudflare), entro un'ora: un accesso sbagliato da `www.myono.it` deve lasciare nel registro
    `SECURITY` una riga `Login failed ip=…` con il proprio indirizzo, non uno di Cloudflare (104.16.0.0/13, 172.64.0.0/13 e
    gli altri della sua pagina «IP ranges»). Una riga `Origin secret did not match` vuol dire valore sbagliato su Railway: si
    corregge subito, o `www` torna grigio.
