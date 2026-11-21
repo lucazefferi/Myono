@@ -90,6 +90,9 @@ times in the same room. **Two instants from the real clock are two days for a co
 fa» cadevano su giorni diversi fra mezzanotte e le 2 di Roma, e la foto non trovava la corsa dello stesso giorno -
 `main` rosso alle 00:08 del 12/10, ora di Roma, su un commit che non la toccava (`AWorkoutFromAPhotoGivesWayToTheWatchIT`). Quando
 una prova confronta giorni, si fissa l'ora: ieri alle 20, non «adesso».
+**E il `current_date` del database è in UTC**: una riga datata «oggi» con lui, e l'app che chiede l'oggi dell'atleta (il suo
+fuso, o Roma), sono due giorni fra mezzanotte e l'una di Roma (le due con l'ora legale). `AFreeGymBecomesItsScheduleIT` era
+rossa così alle 00:21 del 22/11. Il giorno di una riga che l'app confronta con «oggi» si chiede ad `AthleteClock.today`.
 
 **A test that pins a moving constant breaks itself.** `assertThat(source).contains("ADVICE_GENERATION
 = \"g12\"")` passes once and then fails on the next bump, over a change it has nothing to do with —
