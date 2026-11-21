@@ -53,7 +53,7 @@ public class DaysOff {
 
     /** Il blocco per questo atleta, sempre: anche senza un giorno di riposo, e allora lo dice. */
     public void appendTo(StringBuilder text, UUID userId, LocalDate today) {
-        text.append(render(weeksFrom(userId, today)));
+        text.append(render(weeksFrom(userId, today, null)));
     }
 
     /**
@@ -61,7 +61,17 @@ public class DaysOff {
      * scritto sui giorni di prima va riscritto. Le date non entrano: un lunedì nuovo con gli stessi giorni non riscrive niente.
      */
     public String fingerprint(UUID userId, LocalDate today) {
-        return weeksFrom(userId, today).stream()
+        return fingerprint(userId, today, null);
+    }
+
+    /**
+     * La stessa impronta sulle settimane che la pagina ha già letto (20/11, {@link OnePageReads}): la domenica e il lunedì la
+     * Home le leggeva anche per la carta «Sistema la settimana».
+     *
+     * @param reads le letture di questa pagina, o null per leggere qui
+     */
+    public String fingerprint(UUID userId, LocalDate today, OnePageReads reads) {
+        return weeksFrom(userId, today, reads).stream()
                 .map(week -> week.days().stream().map(DaysOff::keyOf).collect(Collectors.joining(",")))
                 .collect(Collectors.joining("|"));
     }
@@ -71,11 +81,11 @@ public class DaysOff {
         return weeks.week(userId, monday).restDays();
     }
 
-    private List<AvailableWeek> weeksFrom(UUID userId, LocalDate today) {
+    private List<AvailableWeek> weeksFrom(UUID userId, LocalDate today, OnePageReads reads) {
         LocalDate monday = TrainingWeek.containing(today).monday();
         List<AvailableWeek> written = new ArrayList<>(WEEKS_WRITTEN);
         for (int i = 0; i < WEEKS_WRITTEN; i++) {
-            written.add(weeks.week(userId, monday.plusWeeks(i)));
+            written.add(weeks.week(userId, monday.plusWeeks(i), reads));
         }
         return written;
     }

@@ -91,7 +91,18 @@ public class PainFollowUp {
      */
     @Transactional(readOnly = true)
     public Optional<String> domsLine(UUID userId, AthleteNow now, Locale locale) {
-        return rearrangements.forDoms(userId, now.today(), java.time.Instant.now())
+        return domsLine(userId, now, locale, null);
+    }
+
+    /**
+     * La stessa riga, con il check-up che la Home ha già letto per la carta «Sistema la settimana» (20/11, {@link
+     * OnePageReads}).
+     *
+     * @param reads le letture di questa pagina, o null per leggere qui
+     */
+    @Transactional(readOnly = true)
+    public Optional<String> domsLine(UUID userId, AthleteNow now, Locale locale, OnePageReads reads) {
+        return rearrangements.forDoms(userId, now.today(), java.time.Instant.now(), reads)
                 .filter(week -> !week.rows().isEmpty())
                 .map(week -> messages.getMessage("home.doms", new Object[] {
                         CoachOperations.dayLabel(week.sore().day(), locale),

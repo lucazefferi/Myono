@@ -322,11 +322,14 @@ public class DashboardController {
         // «Sistema la settimana»: la domenica la prossima, il lunedì questa, finché non è sistemata in «Riorganizza» (Luca,
         // 29/10; dal 13/11 la carta porta lì, e senza un piano non compare). Una lettura, e solo in quei due giorni.
         java.time.LocalDate dayOfTheCard = athlete.now().today();
-        weekAvailability.toAskOnTheHome(user.id(), dayOfTheCard).ifPresent(toSet -> {
+        // La settimana dei giorni e l'ultimo check-up, letti una volta per tutta la pagina (20/11, DA-FARE §83): la carta qui,
+        // la sua settimana del piano, i giorni di riposo dei riquadri e la riga dei DOMS li leggevano ognuno per sé.
+        var pageReads = app.myono.service.OnePageReads.of(user.id(), weekAvailability, checkIns);
+        weekAvailability.toAskOnTheHome(user.id(), dayOfTheCard, pageReads).ifPresent(toSet -> {
             model.addAttribute("weekToSet", toSet);
             model.addAttribute("weekToSetIsNext", toSet.isAfter(dayOfTheCard));
             // Quante sedute del piano e quante chiave (31/10, F4): con nessuna, la carta non compare.
-            model.addAttribute("weekToSetPlan", adaptedWeeks.plannedOf(user.id(), toSet));
+            model.addAttribute("weekToSetPlan", adaptedWeeks.plannedOf(user.id(), toSet, pageReads));
         });
         trace.mark("summary");
         // A selected local weekday produces one top-level reminder until the weight row itself was
@@ -678,7 +681,7 @@ public class DashboardController {
         var allPlans = org.springframework.util.function.SingletonSupplier.of(() -> plans.all(user.id()));
         model.addAttribute("boxComments", boxComments.stored(user.id(), onFile));
         model.addAttribute("boxPending", painAsk != null ? java.util.EnumSet.noneOf(app.myono.model.DashboardBox.class)
-                : boxComments.needingAdvice(user.id(), summary, onFile, allPlans, openPains));
+                : boxComments.needingAdvice(user.id(), summary, onFile, allPlans, openPains, pageReads));
         trace.mark("advice");
 
         // Gym routine. On the home page only on a day the athlete planned to lift, and reachable
@@ -712,7 +715,7 @@ public class DashboardController {
         // «Come va?» (lotto 3, 06/10) e i dolori aperti sono letti sopra, prima dei consigli del coach (14/10).
         // E i DOMS del check-up su una seduta di oggi o di domani fuori dalla palestra: la riga, e la proposta in chat.
         model.addAttribute("domsLine", painFollowUp.domsLine(user.id(), athlete.now(),
-                org.springframework.context.i18n.LocaleContextHolder.getLocale()).orElse(null));
+                org.springframework.context.i18n.LocaleContextHolder.getLocale(), pageReads).orElse(null));
         // E le sedute aggiunte dopo l'ultimo numero di un dolore, che si possono alleggerire (06/10): la riga, e la
         // proposta in chat. Nessuna lettura senza un dolore da 3 in su.
         model.addAttribute("painAdded", painFollowUp.addedFor(user.id(), openPains, athlete.now(),
