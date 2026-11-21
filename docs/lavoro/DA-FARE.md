@@ -4519,8 +4519,10 @@ Luca, 21/11: i piani del business plan (`docs/DECISIONI.md`, 2026-11-07 (27) e 2
 
 **Cosa serve.**
 - **Il Premium nel codice**, accanto a `FREE` e `PAID` (che diventa Pro), con la sua riga nel `CHECK` di `users.plan`.
-- **I tetti per piano** in `AiBudgetGuard`: Pro 15 domande e 3 foto al giorno, Premium 50 e 15; il Gratuito «qualche
-  domanda» (il numero è da decidere) e **3 foto al mese**, per tutto quello che si legge da una foto.
+- **I tetti per piano** in `AiBudgetGuard` (la tabella di 2026-11-21 (8)): Pro 15 domande e 3 foto al giorno, Premium
+  50 e 15, 16 commenti della Home per tutti e due; il Gratuito **5 domande a settimana**, **3 foto al mese** e nessun
+  commento automatico. Le variabili del Premium accanto a `app.ai.free.*` e `app.ai.paid.*`, e il secchio delle domande
+  ricalcolato sul numero del piano.
 - **Il Gratuito senza AI automatica**: i commenti della Home, l'apertura e la chiusura della giornata li scrive il codice
   (`CoachNudges`, frasi `messages*.properties`), non il modello. È due terzi della spesa misurata il 21/11
   (`OPERAZIONI.md`, «Il costo misurato per utente»).
@@ -4529,11 +4531,16 @@ Luca, 21/11: i piani del business plan (`docs/DECISIONI.md`, 2026-11-07 (27) e 2
   integrazione a tutti.
 - **La riorganizzazione per piano** (2026-11-21 (7)): «Riorganizza la settimana» a mano per tutti; la carta del mattino
   che si riadatta da sola, i dolori e le sedute saltate dal Pro; la gara nel Premium.
-- **Il tetto di spesa al mese per atleta** (2026-11-21 (7)): 3 € Premium, 2 € Pro, 0,20 € Gratuito, 1,50 € nella prova;
-  contato in euro dai token, sul mese del rinnovo; il 25% per settimana e un settimo della settimana per giorno; una
-  sezione che mostra l'utilizzo di oggi, della settimana e del mese; oltre il limite l'app continua con le frasi di
-  Java. Una riga in `docs/prodotto/LIMITI.md` quando c'è.
-- **I tester**: quale piano hanno, è da decidere.
+- **Il tetto di spesa al mese per atleta** (2026-11-21 (7) e (8)): 3 € Premium, **1 € Pro**, 0,20 € Gratuito, 1,50 €
+  nella prova; contato in euro dai token, sul mese del rinnovo; il 25% per settimana e un settimo della settimana per
+  giorno. `app.ai.daily-athlete-token-cap` diventa per piano ed è la quota del giorno (~1.000.000, ~337.000 e ~67.000
+  token). **Nessuna sezione dell'utilizzo**: un avviso all'80% della settimana e la frase di Java al limite. Una riga in
+  `docs/prodotto/LIMITI.md` nello stesso commit.
+- **Oltre un limite si ferma l'AI, e si vede** (2026-11-21 (8), regola 8): in chat la frase con quando torna e il
+  bottone per il piano sopra; il bottone delle foto spento; i commenti della Home come testo di base, senza «Myono
+  dice»; tutto quello che non chiama il modello continua. È un'interfaccia nuova: catture prima, nei due stili.
+- **Il fusibile di tutta l'applicazione** rialzato sul numero dei paganti, prima di aprire gli abbonamenti.
+- **I tester hanno il Premium** (2026-11-21 (8)); gli account senza limiti restano i due dei fondatori.
 
 **Si sblocca** con i pagamenti veri (§41 dipende dalla stessa cosa). *Se non si fa:* il business plan descrive dei piani
 che l'app non ha, e il costo dell'AI del Gratuito resta quello di oggi.
