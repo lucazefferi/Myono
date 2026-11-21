@@ -42,7 +42,7 @@ public final class AuthPages {
         ClientIpResolver ips = mock(ClientIpResolver.class);
         when(ips.resolve(any())).thenReturn("203.0.113.9");
         mvc = MockMvcBuilders.standaloneSetup(new AuthController(registration, new PasswordPolicy(),
-                new RateLimiter(), ips, 3, 20, turnstile)).setValidator(TestValidators.withTheMessages()).build();
+                new RateLimiter(), ips, 3, 20, turnstile, new app.myono.security.CurrentUserProvider())).setValidator(TestValidators.withTheMessages()).build();
     }
 
     /** {@code /login} con questi parametri a coppie e questo flash, resa intera. */

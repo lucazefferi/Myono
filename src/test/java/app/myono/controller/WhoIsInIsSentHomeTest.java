@@ -26,7 +26,7 @@ import app.myono.util.RateLimiter;
 class WhoIsInIsSentHomeTest {
 
     private final AuthController controller = new AuthController(mock(RegistrationService.class), new PasswordPolicy(),
-            new RateLimiter(), new ClientIpResolver(), 3, 20, Turnstiles.off());
+            new RateLimiter(), new ClientIpResolver(), 3, 20, Turnstiles.off(), new app.myono.security.CurrentUserProvider());
 
     @AfterEach
     void forget() {
@@ -36,8 +36,11 @@ class WhoIsInIsSentHomeTest {
     @Test
     @DisplayName("collegato: l'accesso e la registrazione portano alla Home")
     void signedInGoesHome() {
+        app.myono.security.CurrentUserPrincipal athlete = new app.myono.security.CurrentUserPrincipal(
+                new app.myono.security.CurrentUser(java.util.UUID.randomUUID(), "atleta@example.test", "Atleta",
+                        app.myono.model.Role.USER), "x", app.myono.model.AccountStatus.ACTIVE);
         SecurityContextHolder.getContext().setAuthentication(UsernamePasswordAuthenticationToken.authenticated(
-                "atleta@example.test", null, AuthorityUtils.createAuthorityList("ROLE_USER")));
+                athlete, null, athlete.getAuthorities()));
 
         assertThat(controller.loginPage(new MockHttpServletRequest(), new ExtendedModelMap())).isEqualTo("redirect:/dashboard");
         assertThat(controller.registerPage(new ExtendedModelMap())).isEqualTo("redirect:/dashboard");

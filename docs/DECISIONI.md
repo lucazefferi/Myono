@@ -51418,7 +51418,15 @@ modulo si creava al più un secondo account, separato e sotto gli stessi limiti,
 d'ingresso per chi è già in casa. Luca: *«Fallo ora»*.
 
 **Cosa si fa**: la `GET` delle due pagine, da collegato, rimanda a `/dashboard` (`AuthController.ALREADY_IN`); chi è collegato lo
-dice `StaleVisit.signedIn`, la stessa domanda delle due porte del modulo scaduto, un posto solo. **Solo le pagine**: un invio che
+dice `CurrentUserProvider`, come per la pagina iniziale (`LandingController`): una domanda che aveva già una risposta. **Solo le pagine**: un invio che
 arriva da collegato (un doppio tocco su «Accedi», una scheda rimasta aperta) fa quello che faceva, perché rimandarlo alla Home a metà
 confonderebbe. Provato da `WhoIsInIsSentHomeTest` (collegato alla Home, anonimo e non collegato alle pagine) e da `WebSecurityIT`
 sulla catena vera, con un atleta nel database: tutte e due rosse senza il cambio.
+
+**Cosa cambia di lato, e va bene così** (revisione indipendente del 21/11, nessun difetto bloccante):
+- chi ha «Mantieni l'accesso» e apre `/login?expired` (la sessione scaduta) rientra dal cookie e finisce sulla Home, non sulla
+  pagina che dice «sessione scaduta»: è già dentro, ed è quello che vuole;
+- una scheda rimasta aperta su `/login?registered` e ricaricata da collegato perde l'avviso «account creato»: l'account c'è e
+  l'atleta è dentro;
+- `/login/refused` e `/register/expired` sono inoltri di un invio, non pagine che si aprono: restano come sono.
+La specifica lo dice nella tabella delle pagine (**[v4.582]**).
