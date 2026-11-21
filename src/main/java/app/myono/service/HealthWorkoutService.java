@@ -107,10 +107,8 @@ public class HealthWorkoutService {
         var known = activities.alreadyObserved(userId, upload.provider(), seen);
         AthleteProfile profile = users.getProfile(userId);
         Map<UUID, List<ActivityLap>> lapsByWorkout = new LinkedHashMap<>();
-        List<HealthWorkoutUpload.Workout> markThePhoneDayAfter = new java.util.ArrayList<>();
         for (var workout : upload.workouts()) {
             NewActivity normalized = normalize(upload.provider(), workout, profile);
-            markThePhoneDayAfter.add(workout);
             var before = known.get(workout.externalId());
             if (before != null) {
                 // Gia' arrivato: il telefono rilegge sempre gli ultimi trenta giorni. Quello che porta
@@ -133,9 +131,6 @@ public class HealthWorkoutService {
             lapsOf(workout).ifPresent(laps -> lapsByWorkout.putIfAbsent(written.activityId(), laps));
         }
         writeLaps(userId, upload.provider(), lapsByWorkout);
-        // Dopo il giro, quando ogni allenamento ha la sua osservazione: già arrivato, nuovo o unito a un altro.
-        markThePhoneDayAfter.forEach(workout -> activities.markThePhoneDay(userId, upload.provider(), workout.externalId(),
-                workout.inThePhoneDay()));
         return upload.workouts().size();
     }
 

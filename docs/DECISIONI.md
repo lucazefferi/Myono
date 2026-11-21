@@ -635,6 +635,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-11-20 (4) — Le attive del giorno dal telefono non valgono meno degli allenamenti che il telefono ha portato
 - 2026-11-20 (5) — Il Cestino: quello che l'atleta elimina resta 30 giorni, e si ripristina com'era
 - 2026-11-20 (6) — Le attive di oggi sono la giornata del telefono più gli allenamenti, e il telefono dice quali ha già
+- 2026-11-21 — Le attive di oggi tornano la più alta fra giornata e allenamenti: la somma sbagliava di centinaia
 
 ### Interfaccia e marchio
 
@@ -51225,3 +51226,27 @@ valore tenuto lì si vedrebbe vecchio dopo un salvataggio nella stessa richiesta
 niente di quello che tiene. Non tolte, perché fuori da §83: le sedute in programma, le attività e l'account letti più volte con
 argomenti diversi o in transazioni diverse, e la lettura per riga delle ultime sessioni (`WorkoutEffectivenessService.ratingFor`),
 che resta da decidere in §83.
+
+## 2026-11-21 — Le attive di oggi tornano la più alta fra giornata e allenamenti: la somma sbagliava di centinaia
+
+Davide, 21/11, con le catture di Salute (Movimento 990), Garmin Connect (808 attive in tutto il giorno) e Myono (1381):
+*«Calorie attive sballate»*. Alla proposta di tornare alla regola della voce 2026-11-20 (4): *«Torna al più alto»*.
+
+**Cosa è successo.** La somma della voce 2026-11-20 (6) partiva da un'osservazione di un giorno: il 20 Salute aveva lasciato fuori
+dalla giornata la palestra del Garmin (264 attive di giornata, 472 kcal di palestra). Il 21, con lo stesso Garmin, Salute la corsa
+l'aveva contata: 864 di giornata con dentro la corsa da 574 kcal, e la somma diceva 1381. Salute tiene una fonte per minuto secondo
+l'ordine delle fonti, e quale fonte vince in quei minuti cambia da un giorno all'altro (l'iPhone in tasca o no): dal server non si
+sa. **Contro Garmin, che conta tutto il giorno**: la somma 633 e 1381 contro 392 e 808; la più alta 369 e 864. Sbaglia di poche
+decine, la somma di centinaia.
+
+**Ora.** Le attive di oggi sono la più alta fra la giornata del telefono e gli allenamenti arrivati da lui, più quelli che il
+telefono non ha visto (la voce (4), con il pavimento di sole calorie misurate). Il segno «già nella giornata» (V243) se ne va con
+la sua colonna (V244), il campo del caricamento, la pagina e il plugin iOS: con la più alta non serve, e nessuna build l'aveva
+ancora mandato. La riga del plugin sull'Apple Watch (chiesta la sera del 20) non è entrata, per lo stesso motivo.
+
+**La misura giusta resta in Salute**, ed è di Davide: in «Energia attiva» → «Origine dati e accesso», Garmin Connect in cima. Allora
+la giornata di Salute è quella di Garmin, con dentro gli allenamenti, e Myono la legge com'è.
+
+Provato: `DailyEnergyServiceTest.aRunAlreadyInTheDayIsNotAddedAgain` con i numeri del 21 (864, la corsa da 574 kcal): 864 e non 1381;
+le prove della voce (4) di nuovo verdi.
+

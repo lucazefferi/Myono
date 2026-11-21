@@ -86,14 +86,6 @@ test('the source app and the modification time do not leave the page', () => {
   assert.deepEqual(validateWorkoutResult(input, 'HEALTHKIT', workoutWindow), [workout]);
 });
 
-// 20/11 (V243): solo il si' o il no «gia' nelle attive del giorno del telefono», un booleano.
-test('the sign of the phone day passes, and only as a boolean', () => {
-  const input = { version: 1, provider: 'HEALTHKIT', workouts: [{ ...workout, inThePhoneDay: true }] };
-  assert.deepEqual(validateWorkoutResult(input, 'HEALTHKIT', workoutWindow), [{ ...workout, inThePhoneDay: true }]);
-  assert.throws(() => validateWorkoutResult({ ...input, workouts: [{ ...workout, inThePhoneDay: 'true' }] },
-    'HEALTHKIT', workoutWindow));
-});
-
 test('rejects unsafe, duplicate, contradictory and out-of-window workouts', () => {
   const good = { version: 1, provider: 'HEALTH_CONNECT', workouts: [workout] };
   const bad = [

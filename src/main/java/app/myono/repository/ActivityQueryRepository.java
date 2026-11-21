@@ -288,10 +288,7 @@ public class ActivityQueryRepository {
                        (a.source IN ('HEALTHKIT', 'HEALTH_CONNECT')
                         OR EXISTS (SELECT 1 FROM activity_sources s
                                    WHERE s.activity_id = a.id AND s.user_id = a.user_id
-                                     AND s.provider IN ('HEALTHKIT', 'HEALTH_CONNECT'))) AS from_phone,
-                       EXISTS (SELECT 1 FROM activity_sources s
-                               WHERE s.activity_id = a.id AND s.user_id = a.user_id
-                                 AND s.provider IN ('HEALTHKIT', 'HEALTH_CONNECT') AND s.in_phone_day) AS in_phone_day
+                                     AND s.provider IN ('HEALTHKIT', 'HEALTH_CONNECT'))) AS from_phone
                 FROM activities a
                 WHERE a.user_id = ? AND a.start_time >= ?
                 """,
@@ -303,8 +300,7 @@ public class ActivityQueryRepository {
                         rs.getString("source"),
                         decimal(rs, "distance_m"),
                         decimal(rs, "elevation_gain_m"),
-                        rs.getBoolean("from_phone"),
-                        rs.getBoolean("in_phone_day")),
+                        rs.getBoolean("from_phone")),
                 userId, java.sql.Timestamp.from(since));
     }
 
@@ -318,24 +314,16 @@ public class ActivityQueryRepository {
      *                        measured by anything
      * @param distanceMeters  the distance, for pricing a run or a walk by the road it covered
      * @param elevationGainMeters the climb, which that same equation charges for
-     * @param fromPhone       whether it also arrived from the phone (Apple Health, Health Connect) (20/10)
-     * @param inThePhoneDay   whether the phone said its calories are already inside the phone's total of the day - on
-     *                        an iPhone, a workout Apple recorded (V243, 20/11); false when the phone did not say
+     * @param fromPhone       whether it also arrived from the phone (Apple Health, Health Connect): its calories are then
+     *                        already inside the phone's total of the day (20/10)
      */
     public record TrainedEnergy(SportType sport, Integer durationSeconds, Integer providerKcal,
-            String source, Double distanceMeters, Double elevationGainMeters, boolean fromPhone,
-            boolean inThePhoneDay) {
+            String source, Double distanceMeters, Double elevationGainMeters, boolean fromPhone) {
 
         /** Senza sapere se è arrivato dal telefono: un allenamento che non c'è arrivato. */
         public TrainedEnergy(SportType sport, Integer durationSeconds, Integer providerKcal, String source,
                 Double distanceMeters, Double elevationGainMeters) {
-            this(sport, durationSeconds, providerKcal, source, distanceMeters, elevationGainMeters, false, false);
-        }
-
-        /** Arrivato dal telefono, o no, senza il segno del giorno: un'app di prima della build del 20/11. */
-        public TrainedEnergy(SportType sport, Integer durationSeconds, Integer providerKcal, String source,
-                Double distanceMeters, Double elevationGainMeters, boolean fromPhone) {
-            this(sport, durationSeconds, providerKcal, source, distanceMeters, elevationGainMeters, fromPhone, false);
+            this(sport, durationSeconds, providerKcal, source, distanceMeters, elevationGainMeters, false);
         }
 
         /**

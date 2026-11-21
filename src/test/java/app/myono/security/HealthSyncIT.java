@@ -279,29 +279,6 @@ class HealthSyncIT extends DatabaseIntegrationTestBase {
                 .as("sempre un allenamento solo").isEqualTo(1);
     }
 
-    /**
-     * Il segno «già nelle attive del giorno del telefono» (V243, 20/11): arriva sull'osservazione del telefono, anche
-     * per un allenamento già arrivato; solo un booleano JSON.
-     */
-    @Test
-    void theSignOfThePhoneDayReachesTheObservation() throws Exception {
-        var read = context(first);
-        String full = workoutBody(read, "HEALTHKIT", "watch-gym");
-        mvc.perform(uploadWorkouts(read, first, full)).andExpect(status().isOk());
-        String inTheDay = """
-                SELECT in_phone_day FROM activity_sources
-                WHERE user_id = ? AND provider = 'HEALTHKIT' AND external_id = 'watch-gym'
-                """;
-        assertThat(jdbc.queryForObject(inTheDay, Boolean.class, first.userId())).as("un'app di prima: niente").isNull();
-
-        mvc.perform(uploadWorkouts(read, first, withWorkout(full, workout -> workout.put("inThePhoneDay", true))))
-                .andExpect(status().isOk());
-        assertThat(jdbc.queryForObject(inTheDay, Boolean.class, first.userId())).isTrue();
-
-        mvc.perform(uploadWorkouts(read, first, withWorkout(full, workout -> workout.put("inThePhoneDay", "true"))))
-                .andExpect(status().isBadRequest());
-    }
-
     /** Il corpo di una lettura con il primo allenamento cambiato. */
     private String withWorkout(String body, java.util.function.Consumer<tools.jackson.databind.node.ObjectNode> change)
             throws Exception {
