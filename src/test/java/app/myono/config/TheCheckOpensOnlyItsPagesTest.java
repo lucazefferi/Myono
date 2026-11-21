@@ -9,7 +9,8 @@ import org.springframework.mock.web.MockHttpServletResponse;
 
 /**
  * La CSP si apre a Cloudflare solo sulle pagine della verifica (21/11, Turnstile): lo script e il riquadro di
- * {@code challenges.cloudflare.com} sulla registrazione, e su ogni altra pagina la politica di sempre, solo {@code 'self'}.
+ * {@code challenges.cloudflare.com} sulla registrazione e, dal 21/11 sera, sull'accesso (il widget oltre i dieci tentativi
+ * della rete), e su ogni altra pagina la politica di sempre, solo {@code 'self'}.
  */
 class TheCheckOpensOnlyItsPagesTest {
 
@@ -26,9 +27,11 @@ class TheCheckOpensOnlyItsPagesTest {
     }
 
     @Test
-    @DisplayName("la registrazione, il suo invio e la registrazione scaduta ammettono lo script e il riquadro di Cloudflare")
-    void theRegistrationAllowsTheCheck() {
-        for (String[] page : new String[][] {{"GET", "/register"}, {"POST", "/register"}, {"POST", "/register/expired"}}) {
+    @DisplayName("la registrazione e l'accesso, i loro invii e i loro rifiuti ammettono lo script e il riquadro di Cloudflare")
+    void theEntranceAllowsTheCheck() {
+        for (String[] page : new String[][] {{"GET", "/register"}, {"POST", "/register"}, {"POST", "/register/expired"},
+                {"GET", "/login"}, {"POST", "/login"}, {"GET", "/login/throttled"}, {"POST", "/login/throttled"},
+                {"POST", "/login/refused"}}) {
             String policy = policyOf(page[0], page[1]);
             assertThat(policy).as(page[1]).contains("script-src 'self' https://challenges.cloudflare.com;")
                     .endsWith("; frame-src https://challenges.cloudflare.com")
@@ -37,9 +40,9 @@ class TheCheckOpensOnlyItsPagesTest {
     }
 
     @Test
-    @DisplayName("ogni altra pagina, l'accesso compreso, ha la politica di sempre")
+    @DisplayName("ogni altra pagina ha la politica di sempre")
     void everyOtherPageIsAsBefore() {
-        for (String path : new String[] {"/", "/login", "/dashboard", "/registerx", "/register/other", "/api/health/steps"}) {
+        for (String path : new String[] {"/", "/loginx", "/login/other", "/dashboard", "/registerx", "/register/other", "/api/health/steps"}) {
             assertThat(policyOf("GET", path)).as(path).isEqualTo(SEMPRE);
         }
     }

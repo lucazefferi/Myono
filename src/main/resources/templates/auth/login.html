@@ -88,6 +88,15 @@
             <input type="checkbox" id="remember-me" name="remember-me" th:checked="${signInRemember != null ? signInRemember : nativeApp == true}">
         </label>
 
+        <!--/* La verifica di Cloudflare (21/11), solo quando il prossimo invio la deve portare: la rete ha speso i dieci
+             accessi liberi del quarto d'ora (SignInCheck), e il server lascia la chiave vuota negli altri casi. La stessa
+             della registrazione: Managed, scura sempre, il gettone nel modulo come campo nascosto. */-->
+        <th:block th:if="${turnstileSiteKey != null and !#strings.isEmpty(turnstileSiteKey)}">
+            <div class="cf-turnstile auth-check" th:attr="data-sitekey=${turnstileSiteKey},data-language=${#locale.language}"
+                 data-theme="dark" data-size="flexible"></div>
+            <script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
+        </th:block>
+
         <button class="btn btn-primary auth-go" type="submit" th:text="#{login.submit}">Sign in</button>
     </form>
 

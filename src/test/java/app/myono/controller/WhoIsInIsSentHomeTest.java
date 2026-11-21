@@ -26,7 +26,7 @@ import app.myono.util.RateLimiter;
 class WhoIsInIsSentHomeTest {
 
     private final AuthController controller = new AuthController(mock(RegistrationService.class), new PasswordPolicy(),
-            new RateLimiter(), new ClientIpResolver(), 3, 20, Turnstiles.off(), new app.myono.security.CurrentUserProvider());
+            new RateLimiter(), new ClientIpResolver(), 3, 20, Turnstiles.off(), new app.myono.security.CurrentUserProvider(), new app.myono.security.SignInCheck(new app.myono.util.RateLimiter(), app.myono.security.Turnstiles.off()));
 
     @AfterEach
     void forget() {

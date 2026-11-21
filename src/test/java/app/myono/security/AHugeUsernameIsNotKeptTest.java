@@ -39,7 +39,7 @@ class AHugeUsernameIsNotKeptTest {
                 return super.consume(key, capacity, window);
             }
         };
-        LoginThrottleFilter throttle = new LoginThrottleFilter(recording, new ClientIpResolver(), 5, 30);
+        LoginThrottleFilter throttle = new LoginThrottleFilter(recording, new ClientIpResolver(), 5, 30, new app.myono.security.SignInCheck(new app.myono.util.RateLimiter(), app.myono.security.Turnstiles.off()));
 
         attempt(throttle, "a".repeat(MEGABYTE) + "@example.com");
         attempt(throttle, "mario@example.com");
@@ -52,7 +52,7 @@ class AHugeUsernameIsNotKeptTest {
     @Test
     @DisplayName("lo stesso indirizzo, scritto in un altro modo, è ancora lo stesso account")
     void theSameAddressStillCountsOnce() throws Exception {
-        LoginThrottleFilter throttle = new LoginThrottleFilter(new RateLimiter(), new ClientIpResolver(), 5, 30);
+        LoginThrottleFilter throttle = new LoginThrottleFilter(new RateLimiter(), new ClientIpResolver(), 5, 30, new app.myono.security.SignInCheck(new app.myono.util.RateLimiter(), app.myono.security.Turnstiles.off()));
         List<Integer> statuses = new ArrayList<>();
 
         for (int i = 0; i < 6; i++) {

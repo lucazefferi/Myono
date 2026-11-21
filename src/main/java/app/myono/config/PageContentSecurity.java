@@ -16,8 +16,13 @@ import jakarta.servlet.http.HttpServletResponse;
  *
  * <p>Uno scrittore solo, come {@link PagePermissions}: quello di Spring scrive un valore per tutte le risposte, e uno
  * scrittore accanto non avrebbe potuto cambiarlo. Le pagine del widget sono la registrazione - la pagina, il suo invio
- * rifiutato e l'inoltro della registrazione scaduta - e il loro rifiuto, che si disegna con un inoltro della stessa
- * richiesta: l'intestazione la decide il percorso della richiesta che arriva, e l'inoltro la tiene.
+ * rifiutato e l'inoltro della registrazione scaduta - e, dal 21/11 sera, l'accesso: la pagina, il suo invio (ogni rifiuto
+ * si disegna con un inoltro della stessa richiesta: l'intestazione la decide il percorso della richiesta che arriva, e
+ * l'inoltro la tiene) e {@code /login/throttled} aperta a mano. E i due percorsi d'inoltro dei rifiuti,
+ * {@code /login/refused} e {@code /login/throttled}, per nome (revisione del 21/11): la pagina disegnata da un inoltro passa
+ * gli 8 KB del buffer, e l'intestazione si scrive mentre si disegna, quando il percorso è già quello dell'inoltro. Senza,
+ * il widget non si sarebbe caricato proprio sulla pagina dove compare per la prima volta, dopo il decimo tentativo. Sull'accesso il widget c'è solo oltre i dieci tentativi
+ * della rete ({@code SignInCheck}), ma la politica non lo sa, e non serve: apre a Cloudflare e a nient'altro.
  */
 final class PageContentSecurity implements HeaderWriter {
 
@@ -29,7 +34,10 @@ final class PageContentSecurity implements HeaderWriter {
     /** Le pagine che mostrano la verifica, con qualunque metodo. */
     static final RequestMatcher WITH_THE_CHECK = new OrRequestMatcher(
             PathPatternRequestMatcher.withDefaults().matcher("/register"),
-            PathPatternRequestMatcher.withDefaults().matcher("/register/expired"));
+            PathPatternRequestMatcher.withDefaults().matcher("/register/expired"),
+            PathPatternRequestMatcher.withDefaults().matcher("/login"),
+            PathPatternRequestMatcher.withDefaults().matcher("/login/throttled"),
+            PathPatternRequestMatcher.withDefaults().matcher(app.myono.security.FailedLoginHandler.REFUSED_VIEW));
 
     private final String everywhere;
     private final String withTheCheck;

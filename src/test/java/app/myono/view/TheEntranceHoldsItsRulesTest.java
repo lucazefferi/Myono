@@ -85,7 +85,7 @@ class TheEntranceHoldsItsRulesTest {
     @DisplayName("«troppi tentativi» con un indirizzo enorme: tagliato al campo")
     void theThrottledPageCutsTheAddress() throws Exception {
         var model = MockMvcBuilders.standaloneSetup(new AuthController(mock(RegistrationService.class),
-                new PasswordPolicy(), new RateLimiter(), new ClientIpResolver(), 3, 20, app.myono.security.Turnstiles.off(), new app.myono.security.CurrentUserProvider())).build()
+                new PasswordPolicy(), new RateLimiter(), new ClientIpResolver(), 3, 20, app.myono.security.Turnstiles.off(), new app.myono.security.CurrentUserProvider(), new app.myono.security.SignInCheck(new app.myono.util.RateLimiter(), app.myono.security.Turnstiles.off()))).build()
                 .perform(MockMvcRequestBuilders.post("/login/throttled").param("username", "a".repeat(100_000))
                         .with(request -> {
                             // Come arriva dal filtro: lo stesso POST, inoltrato.
@@ -104,7 +104,7 @@ class TheEntranceHoldsItsRulesTest {
                 new PasswordPolicy(), AthleteClockForTests.rome(), 1_000);
         ClientIpResolver ips = mock(ClientIpResolver.class);
         when(ips.resolve(any())).thenReturn("203.0.113.9");
-        AuthController controller = new AuthController(registration, new PasswordPolicy(), new RateLimiter(), ips, 3, 20, app.myono.security.Turnstiles.off(), new app.myono.security.CurrentUserProvider());
+        AuthController controller = new AuthController(registration, new PasswordPolicy(), new RateLimiter(), ips, 3, 20, app.myono.security.Turnstiles.off(), new app.myono.security.CurrentUserProvider(), new app.myono.security.SignInCheck(new app.myono.util.RateLimiter(), app.myono.security.Turnstiles.off()));
         for (int i = 1; i <= 21; i++) {
             RegistrationForm form = new RegistrationForm();
             form.setEmail("giulia@example.com");

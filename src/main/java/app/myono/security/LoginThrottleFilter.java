@@ -41,6 +41,10 @@ import org.springframework.web.util.UrlPathHelper;
  *
  * <p>And the visits to the two public forms, counted per network before the form is drawn
  * ({@link #PAGE_VIEWS_PER_MINUTE}).
+ *
+ * <p>And since 21/11 a network's attempts in a quarter of an hour ({@link SignInCheck}), those past the minute's limits
+ * and not counting the ones that worked: from the eleventh the form carries Cloudflare's check, and without a token
+ * Cloudflare confirms the password is not looked at; past the thirtieth the network waits for the quarter to end.
  */
 @Component
 public class LoginThrottleFilter extends OncePerRequestFilter {
@@ -70,16 +74,22 @@ public class LoginThrottleFilter extends OncePerRequestFilter {
     private final ClientIpResolver clientIpResolver;
     private final long perIpAndEmail;
     private final long perIp;
+    private final SignInCheck signInCheck;
+
+    /** The request attribute with the sentence of a refusal, when it is not «wait a minute». */
+    public static final String THROTTLED_NOTICE = LoginThrottleFilter.class.getName() + ".notice";
 
     public LoginThrottleFilter(
             RateLimiter rateLimiter,
             ClientIpResolver clientIpResolver,
             @Value("${app.ratelimit.login-per-minute-per-ip-email:5}") long perIpAndEmail,
-            @Value("${app.ratelimit.login-per-minute-per-ip:10}") long perIp) {
+            @Value("${app.ratelimit.login-per-minute-per-ip:10}") long perIp,
+            SignInCheck signInCheck) {
         this.rateLimiter = rateLimiter;
         this.clientIpResolver = clientIpResolver;
         this.perIpAndEmail = perIpAndEmail;
         this.perIp = perIp;
+        this.signInCheck = signInCheck;
     }
 
     /** A bucket a request is counted in: its key, how many it holds, and its window. */
@@ -127,21 +137,42 @@ public class LoginThrottleFilter extends OncePerRequestFilter {
                 new Counted("login:site:" + ClientIpResolver.siteOf(ip), PER_SITE, WINDOW),
                 new Counted("login:ip-email:" + network + "|" + account, perIpAndEmail, WINDOW),
                 new Counted("login:account:" + account, PER_ACCOUNT, ACCOUNT_WINDOW));
+        // Asked before this attempt is counted: the page drew the widget on the same question (SignInCheck.asked).
+        boolean checkAsked = signInCheck.asked(network);
         RateLimiter.Answer answer = countIn(attempt);
+        // The quarter counts only what got past the minute's limits (revisione del 21/11): a burst of thirty in a second
+        // from a shared address - a gym, a phone operator - is the minute's to stop, and charged here it closed the
+        // sign-in to the whole network for a quarter of an hour instead of a minute.
+        RateLimiter.Answer quarter = answer.allowed() ? signInCheck.count(network) : RateLimiter.Answer.ALLOWED;
 
-        if (!answer.allowed()) {
+        if (!answer.allowed() || !quarter.allowed()) {
             // Audit trail carries the IP but never the submitted password (spec §7.10). Only the first refusal of a
             // bucket in its window (14/11): a refused attempt costs its sender nothing, and a line for each one was a
             // way to fill the log - the refusals after it say nothing the first did not.
-            if (answer == RateLimiter.Answer.FIRST_REFUSAL) {
-                securityLog.warn("Login rate limit exceeded ip={} emailHash={}", ip, account);
+            if (answer == RateLimiter.Answer.FIRST_REFUSAL || quarter == RateLimiter.Answer.FIRST_REFUSAL) {
+                securityLog.warn("Login rate limit exceeded ip={} emailHash={} quarter={}", ip, account,
+                        !quarter.allowed());
             }
-            refuse(request, response);
+            refuse(request, response, !quarter.allowed());
+            return;
+        }
+
+        // Cloudflare's check, past the free attempts of the quarter (21/11): before the password, so a program that does
+        // not pass it never reaches the BCrypt. A Cloudflare that does not answer lets nothing through, as on the
+        // registration; the attempt stays counted.
+        if (checkAsked && signInCheck.check(request.getParameter(Turnstile.FIELD), ip) != Turnstile.Result.PASSED) {
+            refuseTheCheck(request, response);
             return;
         }
 
         try {
             chain.doFilter(request, response);
+            // A sign-in that worked answers with a redirect (to the Home, or where the athlete was going), and its place
+            // in the quarter comes back (revisione del 21/11): thirty athletes signing in from the same gym's wifi are not
+            // thirty attempts, and the check is for the passwords that did not match. A refused one answers 401.
+            if (response.getStatus() >= 300 && response.getStatus() < 400) {
+                signInCheck.giveBack(network);
+            }
         } catch (ServerBusyException busy) {
             // The password was never looked at: not an attempt on the account, and nobody's five a minute are spent on
             // it (14/11). The busy refusal has a limit of its own - one hashing in line per network - so giving the
@@ -149,6 +180,7 @@ public class LoginThrottleFilter extends OncePerRequestFilter {
             for (Counted bucket : attempt) {
                 rateLimiter.giveBack(bucket.key(), bucket.window());
             }
+            signInCheck.giveBack(network);
             answerBusy(request, response);
         }
     }
@@ -218,12 +250,30 @@ public class LoginThrottleFilter extends OncePerRequestFilter {
      * <p>The forward goes to its own path because the dispatcher keeps the method: this is a POST,
      * and the sign-in page is a {@code @GetMapping}. {@code Retry-After} says how long in the one
      * place a machine will look for it.
+     *
+     * <p>{@code quarter}: the network spent its attempts of the quarter of an hour ({@link SignInCheck#MOST}), and the
+     * page says a quarter of an hour, not a minute (21/11).
      */
-    private void refuse(HttpServletRequest request, HttpServletResponse response)
+    private void refuse(HttpServletRequest request, HttpServletResponse response, boolean quarter)
             throws ServletException, IOException {
         response.setStatus(HttpStatus.TOO_MANY_REQUESTS.value());
-        response.setHeader("Retry-After", String.valueOf(WINDOW.toSeconds()));
+        response.setHeader("Retry-After", String.valueOf((quarter ? SignInCheck.WINDOW : WINDOW).toSeconds()));
+        if (quarter) {
+            request.setAttribute(THROTTLED_NOTICE, "login.throttled.quarter");
+        }
         request.getRequestDispatcher(THROTTLED_VIEW).forward(request, response);
+    }
+
+    /**
+     * The sign-in page again, with «Non siamo riusciti a completare la verifica di sicurezza»: a 400, the form came without
+     * what it had to carry. A forward of the same POST, like every refusal here, so the address stays in its field, and
+     * the page draws a new widget (a token is good once).
+     */
+    private static void refuseTheCheck(HttpServletRequest request, HttpServletResponse response)
+            throws ServletException, IOException {
+        response.setStatus(HttpStatus.BAD_REQUEST.value());
+        request.setAttribute(FailedLoginHandler.NOTICE, "login.failed.check");
+        request.getRequestDispatcher(FailedLoginHandler.REFUSED_VIEW).forward(request, response);
     }
 
     /**
