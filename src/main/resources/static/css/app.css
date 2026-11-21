@@ -1420,6 +1420,9 @@ input[type="file"] {
 /* Il marchio porta alla vetrina: 44 punti di bersaglio anche dove il disegno e' alto 34. */
 .auth .brand.auth-mark > a { min-height: 44px; }
 .auth .auth-form { margin-top: 4px; }
+/* La verifica di Cloudflare sopra «Crea l'account» (21/11, Turnstile): il riquadro lo disegna Cloudflare, largo quanto
+   il modulo (data-size="flexible"); qui solo l'aria sopra, e il bottone gli sta sotto con la sua. */
+.auth .auth-check { margin-top: 24px; }
 .auth .auth-go {
   display: flex;
   margin-top: 24px;

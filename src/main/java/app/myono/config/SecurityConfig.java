@@ -302,7 +302,9 @@ public class SecurityConfig {
                         // has closed. Two doors, and taglio 10 works on the first.
                         .expiredSessionStrategy(expiredSession()))
                 .headers(headers -> headers
-                        .contentSecurityPolicy(csp -> csp.policyDirectives(CONTENT_SECURITY_POLICY))
+                        // La CSP di sempre, e sulle pagine con la verifica di Cloudflare anche il suo script e il suo
+                        // riquadro (21/11, Turnstile): uno scrittore solo, che sceglie dal percorso.
+                        .addHeaderWriter(new PageContentSecurity(CONTENT_SECURITY_POLICY))
                         .httpStrictTransportSecurity(hsts -> hsts
                                 .maxAgeInSeconds(31_536_000)
                                 .includeSubDomains(true))

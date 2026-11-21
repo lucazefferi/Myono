@@ -44,6 +44,7 @@ public class AuthController {
     private final ClientIpResolver clientIpResolver;
     private final long registrationsPerHour;
     private final long refusalsPerHour;
+    private final app.myono.security.Turnstile turnstile;
 
     public AuthController(
             RegistrationService registrationService,
@@ -51,13 +52,15 @@ public class AuthController {
             RateLimiter rateLimiter,
             ClientIpResolver clientIpResolver,
             @Value("${app.ratelimit.registration-per-hour-per-ip:3}") long registrationsPerHour,
-            @Value("${app.ratelimit.registration-refusals-per-hour-per-ip:20}") long refusalsPerHour) {
+            @Value("${app.ratelimit.registration-refusals-per-hour-per-ip:20}") long refusalsPerHour,
+            app.myono.security.Turnstile turnstile) {
         this.registrationService = registrationService;
         this.passwordPolicy = passwordPolicy;
         this.rateLimiter = rateLimiter;
         this.clientIpResolver = clientIpResolver;
         this.registrationsPerHour = registrationsPerHour;
         this.refusalsPerHour = refusalsPerHour;
+        this.turnstile = turnstile;
     }
 
     /**
@@ -213,6 +216,8 @@ public class AuthController {
     private void addFormLimits(Model model) {
         model.addAttribute("passwordMinLength", passwordPolicy.minLength());
         model.addAttribute("latestBirthDate", registrationService.latestBirthDate());
+        // La chiave pubblica del widget di Cloudflare, vuota quando la verifica è spenta: allora la pagina non lo mostra.
+        model.addAttribute("turnstileSiteKey", turnstile.siteKey());
     }
 
     /**
@@ -262,6 +267,24 @@ public class AuthController {
                 model.addAttribute("errorKey", refused);
             }
             return "auth/register";
+        }
+
+        // La verifica di Cloudflare (21/11, Turnstile), prima del conto della rete e del tetto della piattaforma: un
+        // programma che non la passa non spende i tre posti di una famiglia, né i cinquanta dell'ora di tutti (scan giro 4).
+        // Ogni verifica è una chiamata a Cloudflare, quindi passa prima dal tetto dei rifiuti della rete: un ciclo di
+        // gettoni falsi non diventa un ciclo di chiamate. Cloudflare che non risponde non lascia passare niente.
+        if (turnstile.enabled()) {
+            boolean asked = rateLimiter.tryConsume("register:refused:" + network, refusalsPerHour, Duration.ofHours(1))
+                    & rateLimiter.tryConsume("register:refused:site:" + site, REFUSALS_PER_SITE, Duration.ofHours(1));
+            if (!asked) {
+                model.addAttribute("errorKey", "registration.failed.rate-limited");
+                return "auth/register";
+            }
+            if (turnstile.check(request.getParameter(app.myono.security.Turnstile.FIELD), ip)
+                    != app.myono.security.Turnstile.Result.PASSED) {
+                model.addAttribute("errorKey", "registration.failed.check");
+                return "auth/register";
+            }
         }
 
         // Rate limit per network (spec §7.9) — counted on the forms that go to the database, and checked

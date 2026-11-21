@@ -4482,8 +4482,8 @@ dall'API, con un token di Luca, tranne i nameserver su Aruba; e la porta del lot
 spento»*). Il passaggio si fa in tre passi di configurazione, in quest'ordine: il segreto su Railway, i nameserver su Aruba,
 dopo 72 ore l'obbligo (`APP_ORIGIN_AUTH_REQUIRED=true`); dettagli in `OPERAZIONI.md` §10ter e in DECISIONI 2026-11-21 (2).
 **Restano:** le chiamate lunghe al modello contro il tetto di 100-125 secondi di Cloudflare; il DNSSEC
-di Aruba da controllare prima e quello di Cloudflare dopo; Turnstile sulla
-registrazione e sul login, con le catture prima; l'obbligo (`APP_ORIGIN_AUTH_REQUIRED`) solo dopo l'uscita della build 55, che apre
+di Aruba da controllare prima e quello di Cloudflare dopo; Turnstile sul login
+oltre i limiti (la registrazione è fatta il 22/11, spenta finché non c'è `APP_TURNSTILE_SECRET`); l'obbligo (`APP_ORIGIN_AUTH_REQUIRED`) solo dopo l'uscita della build 55, che apre
 `www.hybrx.it`; la pulizia della build 55 e l'app nuova. Il piano intero, rivisto da tre revisioni il 21/11, è in `OPERAZIONI.md`
 §10ter. L'informativa che nomina Cloudflare (la 1.34) è scritta e va in produzione con la PR #150, prima dei nameserver.
 
