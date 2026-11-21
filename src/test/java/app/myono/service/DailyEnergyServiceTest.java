@@ -319,9 +319,9 @@ class DailyEnergyServiceTest {
     }
 
     @Test
-    @DisplayName("con il telefono e un allenamento: quello che il telefono dice già suo è dentro, uno che non ha visto si aggiunge")
+    @DisplayName("con il telefono e un allenamento: quello del telefono è già dentro, uno che non ha visto si aggiunge")
     void aWorkoutThePhoneDidNotSeeIsAdded() {
-        given(new TrainedEnergy(SportType.WALKING, 1800, 150, "HEALTHKIT", null, null, true, true),
+        given(new TrainedEnergy(SportType.WALKING, 1800, 150, "HEALTHKIT", null, null, true),
                 new TrainedEnergy(SportType.RUNNING, 3600, 700, WATCH, null, null, false));
         phoneSays(420, 1350);
 
@@ -336,31 +336,14 @@ class DailyEnergyServiceTest {
     /**
      * Davide, 20/11, con Apple Salute e Garmin Connect accanto a Myono: la palestra registrata con il Garmin arriva da Salute
      * con 472 kcal in 69 minuti, ma le «Dispendio calorie attive» di Salute per tutta la giornata sono 264 - Salute tiene, per
-     * ogni minuto, una fonte sola, e le calorie della seduta non ci sono. Con il pavimento la carta diceva 369, la sola
-     * palestra: *«Alimentazione e home devono mostrare il totale delle attive della giornata + allenamenti fatti»*. Un
-     * allenamento del telefono senza il segno «già nel mio giorno» si somma.
+     * ogni minuto, una fonte sola, e le calorie della seduta non ci sono. Myono le dava per incluse e non le contava: le attive
+     * di oggi dicevano 261, meno della seduta da sola. La giornata del telefono non può valere meno degli allenamenti che il
+     * telefono stesso ha portato.
      */
     @Test
-    @DisplayName("la giornata del telefono e la palestra arrivata da Salute si sommano")
-    void theDayAndThePhonesWorkoutAddUp() {
-        given(new TrainedEnergy(SportType.STRENGTH, 69 * 60, 472, "HEALTHKIT", null, null, true));
-        phoneSays(264, 1235);
-
-        DailyEnergy energy = service.today(ATHLETE, PROFILE);
-
-        int workout = (int) Math.max(0, Math.round(472 - RESTING_HOUR * 69 / 60.0));
-        assertThat(energy.trainedKcal()).isEqualTo(264 + workout);
-        assertThat(energy.totalKcal()).isEqualTo(264 + workout + 1235);
-    }
-
-    /**
-     * Un allenamento che il telefono dice già nel suo giorno (registrato dall'Apple Watch, V243) non si somma; ma la giornata
-     * non vale meno di lui, se Salute l'ha contato a metà.
-     */
-    @Test
-    @DisplayName("le attive del giorno non valgono meno dell'allenamento che il telefono dice già suo")
+    @DisplayName("le attive del giorno non valgono meno dell'allenamento arrivato dal telefono")
     void theDayIsNotLessThanThePhonesOwnWorkout() {
-        given(new TrainedEnergy(SportType.STRENGTH, 69 * 60, 472, "HEALTHKIT", null, null, true, true));
+        given(new TrainedEnergy(SportType.STRENGTH, 69 * 60, 472, "HEALTHKIT", null, null, true));
         phoneSays(264, 1235);
 
         DailyEnergy energy = service.today(ATHLETE, PROFILE);
@@ -371,11 +354,28 @@ class DailyEnergyServiceTest {
         assertThat(energy.totalKcal()).isEqualTo(workout + 1235);
     }
 
+    /**
+     * Davide, 21/11, «Calorie attive sballate»: la corsa del Garmin da 574 kcal in 38 minuti arriva da Salute, e questa volta
+     * Salute l'ha già contata nella giornata (864 attive; Garmin, per tutto il giorno, 808). Con la somma della sera prima
+     * Myono diceva 1381: la giornata resta la giornata.
+     */
+    @Test
+    @DisplayName("una corsa che Salute ha già contato non si somma alla giornata")
+    void aRunAlreadyInTheDayIsNotAddedAgain() {
+        given(new TrainedEnergy(SportType.RUNNING, 38 * 60 + 13, 574, "HEALTHKIT", 7000.0, null, true));
+        phoneSays(864, 1360);
+
+        DailyEnergy energy = service.today(ATHLETE, PROFILE);
+
+        assertThat(energy.trainedKcal()).isEqualTo(864);
+        assertThat(energy.totalKcal()).isEqualTo(864 + 1360);
+    }
+
     /** La revisione del 20/11: il pavimento si fa con le calorie misurate, non con la nostra stima mostrata come misura. */
     @Test
     @DisplayName("una seduta del telefono senza calorie, stimata qui, non alza le attive del giorno")
     void anEstimatedPhoneWorkoutIsNotTheFloor() {
-        given(new TrainedEnergy(SportType.STRENGTH, 69 * 60, null, "HEALTHKIT", null, null, true, true));
+        given(new TrainedEnergy(SportType.STRENGTH, 69 * 60, null, "HEALTHKIT", null, null, true));
         phoneSays(100, 1235);
 
         DailyEnergy energy = service.today(ATHLETE, PROFILE);

@@ -144,18 +144,16 @@
             workout.averagePowerWatts > workout.maxPowerWatts ||
           workout.averageCadenceSpm !== undefined && !decimal(workout.averageCadenceSpm, 0, 500, true) ||
           workout.elevationGainMeters !== undefined && !decimal(workout.elevationGainMeters, 0, 100000, false) ||
-          workout.calories !== undefined && !integer(workout.calories, 1, 50000) ||
-          workout.inThePhoneDay !== undefined && typeof workout.inThePhoneDay !== 'boolean') throw new Error('INVALID');
+          workout.calories !== undefined && !integer(workout.calories, 1, 50000)) throw new Error('INVALID');
       var clean = {
         externalId: workout.externalId, startTime: workout.startTime, endTime: workout.endTime,
         sportType: workout.sportType
       };
       // Non l'app che l'ha registrato ne' l'ora dell'ultima modifica: un plugin di prima le manda
-      // ancora, e il server non le tiene (scan S-164). Solo il si' o il no «gia' nelle attive del giorno del
-      // telefono» (inThePhoneDay, 20/11), che il plugin nuovo calcola lui e il server usa per le calorie.
+      // ancora, e il server non le tiene (scan S-164).
       ['title', 'movingTimeSeconds', 'distanceMeters', 'averageHeartRate',
         'maxHeartRate', 'averagePowerWatts', 'maxPowerWatts', 'averageCadenceSpm',
-        'elevationGainMeters', 'calories', 'inThePhoneDay'].forEach(function (key) {
+        'elevationGainMeters', 'calories'].forEach(function (key) {
         if (workout[key] !== undefined) clean[key] = workout[key];
       });
       var laps = cleanLaps(workout.laps, end - start);

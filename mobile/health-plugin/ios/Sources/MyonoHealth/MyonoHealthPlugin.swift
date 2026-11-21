@@ -608,11 +608,8 @@ public class MyonoHealthPlugin: CAPPlugin, CAPBridgedPlugin {
         if let title = workout.metadata?[HKMetadataKeyWorkoutBrandName] as? String, !title.isEmpty {
             row["title"] = String(title.prefix(120))
         }
-        // L'app che l'ha registrato non si manda: quale app usa l'atleta e' un dato in piu' da non
-        // chiedere (scan S-164). Si manda solo se e' di Apple (l'Apple Watch, Fitness): Salute la conta
-        // allora nelle attive del giorno, mentre quella di un'altra app (Garmin Connect) di solito resta
-        // fuori, e il server la somma alla giornata (V243, Davide 20/11).
-        row["inThePhoneDay"] = workout.sourceRevision.source.bundleIdentifier.hasPrefix("com.apple.")
+        // L'app che l'ha registrato non si legge piu': il server non la teneva per niente (scan
+        // S-164), e quale app usa l'atleta e' un dato in piu' da non chiedere.
         let moving = Int(workout.duration.rounded())
         if moving >= 1, moving <= Int(elapsed.rounded(.down)) { row["movingTimeSeconds"] = moving }
         if let distance = workout.totalDistance?.doubleValue(for: .meter()),
