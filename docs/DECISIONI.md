@@ -1016,6 +1016,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-09-06 — Chi paga e chi no, prima dei piani
 - 2026-11-07 (27) — I prezzi: si vende l'annuale. Pro 99 € e Premium 149 € all'anno, il mensile fa da àncora
 - 2026-11-21 (6) — I piani: il Gratuito senza foto di prova, 14 giorni di Premium e poi 3 foto al mese; analisi, referti e integrazione anche nel Gratuito
+- 2026-11-21 (7) — La riorganizzazione in tutti i piani, cambia quanto è automatica; e un tetto di spesa al mese per atleta, con un quarto tenuto per l'ultima settimana
 - 2026-09-13 — Il 500 che teneva fermo il commento, ed era mio
 - 2026-09-13 (6) — La pagina che si fermava a metà, con stato 200
 - 2026-09-13 (14) — L'heap ha un tetto suo, e il limite del container non è la bolletta
@@ -51466,3 +51467,47 @@ mano, e l'app ricorda ogni giorno cosa prendere. Registra e ricorda: non prescri
 **Cosa non è fatto.** Niente di questo è nel codice: `AthletePlan` ha `FREE` e `PAID`, il Premium non esiste, i tetti
 dei piani sono uguali, la prova di 14 giorni e le foto al mese non ci sono, e oggi tutti hanno tutto. È in
 `docs/lavoro/DA-FARE.md` §97. Quale piano avranno i tester non è deciso.
+
+## 2026-11-21 (7) — La riorganizzazione in tutti i piani, cambia quanto è automatica; e un tetto di spesa al mese per atleta, con un quarto tenuto per l'ultima settimana
+
+Luca, 21/11, dopo la decisione sui piani (2026-11-21 (6)): *«nei piani non abbiamo ancora parlato della [...]
+riorganizzazione adattiva della settimana. Dove la mettiamo? [...] Quella è una core feature»*; sulla proposta, *«Sì, va
+bene così»*. E subito dopo: *«dobbiamo pensare a mettere comunque un tetto mensile di token, in modo da essere sicuri che
+ogni utente con ogni piano non possa sforare una determinata cifra. Io direi di stare sui massimo 3 euro al mese il premium
+e il pro [...] e il free, valutate quanti token devono usare di costo reale [...] almeno un 25% del totale token
+utilizzabili deve rimanere, che si sblocca all'ultima settimana del mese che paga lui»*.
+
+**La riorganizzazione della settimana: in tutti i piani, cambia quanto è automatica.** «Riorganizza la settimana» è tutta
+di Java, anche il perché e le parole che l'atleta scrive (`AdaptedWeekService`: *«Niente passa dal modello»*), quindi non
+costa niente; la carta del mattino decide in Java e chiama il modello al più una volta al giorno per la frase
+(`MorningCheck`).
+
+| | Gratuito | Pro | Premium |
+|---|---|---|---|
+| «Riorganizza la settimana» a mano | sì, senza limiti | sì | sì |
+| La settimana che si riadatta da sola: la carta del mattino con condizione, sonno e Salute, i dolori, le sedute saltate recuperate | no | sì | sì |
+| Riorganizzare parlando con il coach in chat | no (qualche domanda) | sì | sì |
+| Riorganizzare tenendo conto della gara, con avvicinamento e scarico | no | no | sì |
+
+Il Gratuito ce l'ha a mano perché è quello che distingue Myono e non costa; il Pro è «se ne accorge l'app»; il Premium
+aggiunge la gara, che è già la sua caratteristica.
+
+**Il tetto di spesa al mese, per atleta.** I tetti di oggi sono al giorno (le domande, le foto, il secchio che si riempie,
+il fusibile di tutta l'applicazione: `docs/prodotto/LIMITI.md`); nessuno dice quanto può costare un atleta in un mese.
+- **Quanto**: **3 € al mese** per il Pro e per il Premium. Per il Premium è poco sopra il costo del business plan
+  (2,50 €); per il Pro è molto sopra (0,50 €, gli utenti regolari 0,26–0,30 €): lì è un tetto di sicurezza, non il costo
+  atteso (misurati il 21/11: `OPERAZIONI.md`, «Il costo misurato per utente»). Per il **Gratuito 0,20 €**: senza i
+  commenti automatici gli restano qualche domanda e 3 foto al mese, che costano circa 0,10 € (una domanda in chat costa
+  circa mezzo centesimo: 0,47 € per 99 domande in 30 giorni); il doppio per stare larghi. Durante la **prova di 14
+  giorni** di Premium, metà del Premium: 1,50 €.
+- **In euro, contati dai token**: con i prezzi di `AiSpendMeter`, come il menu «Uso di oggi», e su tutte le chiamate
+  dell'atleta, comprese quelle che fa l'app da sola per lui (i commenti, la carta del mattino).
+- **Il mese è quello che paga l'atleta**: dal giorno del rinnovo, non dal 1° del mese; per il Gratuito dal giorno
+  dell'iscrizione.
+- **Un quarto resta per l'ultima settimana**: nelle prime tre settimane si usa al più il 75%; il 25% si sblocca nei
+  7 giorni prima del rinnovo. Quello che non si usa resta disponibile fino al rinnovo e non passa al mese dopo. Così
+  nessuno resta con l'app ferma per due settimane.
+- **Quando il tetto si raggiunge l'app continua**: i testi automatici li scrive il codice, come nel Gratuito, e la chat
+  dice con una frase di Java quando torna (la data). Il secchio di ogni giorno resta com'è, sotto il tetto del mese.
+
+**Cosa non è fatto.** Niente di questo è nel codice: è in `docs/lavoro/DA-FARE.md` §97, con il resto dei piani.
