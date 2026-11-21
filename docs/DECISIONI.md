@@ -1015,6 +1015,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-09-02 (3) — Scan di sicurezza su main: il reset lasciava in piedi lo storico del peso
 - 2026-09-06 — Chi paga e chi no, prima dei piani
 - 2026-11-07 (27) — I prezzi: si vende l'annuale. Pro 99 € e Premium 149 € all'anno, il mensile fa da àncora
+- 2026-11-21 (6) — I piani: il Gratuito senza foto di prova, 14 giorni di Premium e poi 3 foto al mese; analisi, referti e integrazione anche nel Gratuito
 - 2026-09-13 — Il 500 che teneva fermo il commento, ed era mio
 - 2026-09-13 (6) — La pagina che si fermava a metà, con stato 200
 - 2026-09-13 (14) — L'heap ha un tetto suo, e il limite del container non è la bolletta
@@ -47121,6 +47122,8 @@ totale.
 **Cosa dà ogni piano** (il copy del mock, da portare nella landing):
 - **Gratuito**: schede, piani e calendario per tutti gli sport; l'allenamento dal vivo e lo storico; l'alimentazione a parole;
   3 foto per provare; qualche domanda al coach.
+  > **[21/11]** Le 3 foto per provare escono: si entra con 14 giorni di Premium e poi restano 3 foto al mese; analisi,
+  > referti e integrazione anche nel Gratuito (2026-11-21 (6)).
 - **Pro**: la giornata che si adatta ogni mattina; Salute e Health Connect nel piano; il coach, 15 domande al giorno; 3 foto al
   giorno (schede, piani alimentari, piatti, referti); l'alimentazione inclusa.
 - **Premium**: tutto il Pro; i piani gara con avvicinamento e scarico; spiegazioni più approfondite; 50 domande e 15 foto al
@@ -51430,3 +51433,36 @@ sulla catena vera, con un atleta nel database: tutte e due rosse senza il cambio
   l'atleta è dentro;
 - `/login/refused` e `/register/expired` sono inoltri di un invio, non pagine che si aprono: restano come sono.
 La specifica lo dice nella tabella delle pagine (**[v4.582]**).
+
+## 2026-11-21 (6) — I piani: il Gratuito senza foto di prova, 14 giorni di Premium e poi 3 foto al mese; analisi, referti e integrazione anche nel Gratuito
+
+Luca, 21/11, sul business plan: *«toglierei le 3 foto per provare del free, perché il free entra, utilizza immediatamente
+per 14 giorni il piano Pro o Premium [...] le foto per provare ce le ha automaticamente lì e basta. Quando torna free o gli
+diamo 3 foto al mese oppure niente foto»*; poi, sulla proposta: *«confermo, niente foto per provare. Prova di 14 giorni
+premium e 3 foto al mese dopo la prova»*. E su analisi, referti e integrazione: *«non costano nulla [...] costano la
+lettura delle foto, li lasciamo anche nel free»*.
+
+Prima (2026-11-07 (27)) il Gratuito aveva «3 foto per provare», una volta sola, e la prova di 14 giorni di Premium gli
+stava accanto: due modi di far provare la stessa cosa. Analisi, referti e integrazione non erano assegnati a nessun piano.
+
+**I piani, da oggi.**
+- **Gratuito**: schede, piani e calendario per tutti gli sport; l'allenamento dal vivo e lo storico; l'alimentazione a
+  parole; qualche domanda al coach; **analisi e referti** con lo storico e i grafici, e il **piano di integrazione**
+  quando ci sarà. **Niente foto di prova**: si entra con **14 giorni di Premium**, e dopo restano **3 foto al mese**, per
+  tutto quello che si legge da una foto (schede, piatti, piani, referti). I commenti della Home li scrive il codice,
+  senza il modello (la leva 1 del business plan, scelta da Luca lo stesso giorno).
+- **Pro** e **Premium** come il 07/11.
+
+**Perché così.** Chi prova tutto e poi scende sente quello che perde, e il Pro è il passo naturale; una prova di solo Pro
+non fa mai vedere i piani gara. Tre foto al mese costano quasi niente e riportano l'atleta ogni mese al momento in cui
+vede il valore; zero foto farebbero del Gratuito un diario. Analisi, referti e integrazione restano a tutti perché
+scritti a mano non chiamano il modello, e letti da una foto contano nelle tre del mese. Il costo che decide è quello
+misurato il 21/11 (`OPERAZIONI.md`, «Il costo misurato per utente»): i commenti automatici della Home sono due terzi
+della spesa, la chat un settimo.
+
+**Il piano di integrazione** (quando si farà) funziona come quello alimentare: lo si carica con una foto o scritto a
+mano, e l'app ricorda ogni giorno cosa prendere. Registra e ricorda: non prescrive (il confine di `HEALTH_BOUNDARY`).
+
+**Cosa non è fatto.** Niente di questo è nel codice: `AthletePlan` ha `FREE` e `PAID`, il Premium non esiste, i tetti
+dei piani sono uguali, la prova di 14 giorni e le foto al mese non ci sono, e oggi tutti hanno tutto. È in
+`docs/lavoro/DA-FARE.md` §97. Quale piano avranno i tester non è deciso.
