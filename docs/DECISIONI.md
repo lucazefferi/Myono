@@ -1075,6 +1075,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-11-13 (20) — SpotBugs a zero e bloccante: 22 eccezioni approvate, una per campo o per metodo
 - 2026-11-13 (21) — La CI di Fedelix per intero, per main: Dependency-Check solo quando cambia il pom, il giro notturno del database NVD, la guida
 - 2026-11-14 (9) — Il database NVD dai file statici per anno, come in Fedelix: la prima copia in pochi minuti, e la chiave non serve più
+- 2026-11-21 (3) — Il controllo delle vulnerabilità il lunedì, come Fedelix; il resto della CI com'è
 - 2026-11-14 (10) — Le reti di sicurezza senza Cloudflare: chi non è entrato non occupa memoria, uno solo non satura il server né riempie il disco, la bolletta del modello si prenota e si annuncia
 - 2026-11-21 (2) — Cloudflare davanti a www.myono.it, come Fedelix: la zona pronta, e la porta dell'app che legge l'indirizzo da Cloudflare solo con il segreto
 - 2026-11-15 (1) — Il resto del lotto B, i primi due passi: nessuna foto si legge con il disco quasi pieno, e le richieste di ogni atleta si contano senza rifiutare
@@ -51338,3 +51339,18 @@ cookie `cf_clearance`, solo dopo una verifica. Il modello è il testo di Fedelix
 tratta per conto nostro non è uno scopo nuovo, e il §12 dell'informativa chiede di nuovo il consenso solo per quello. Pubblicata
 con l'unione della PR: per qualche giorno, finché i nameserver non cambiano, nomina un fornitore che ancora non vede niente, che
 è il lato sicuro dell'errore.
+
+## 2026-11-21 (3) — Il controllo delle vulnerabilità il lunedì, come Fedelix; il resto della CI com'è
+
+**Chiesto** (Luca, 21/11: *«su fedelix ho fatto delle fix alla ci per risparmiare minuti [...] allinea anche questa ci, tieni
+conto ovviamente tu per ora hai solo main»*). Fedelix, lo stesso giorno, per restare nei minuti gratuiti di GitHub: sulle PR verso
+`develop` solo gitleaks, la CI completa sulle PR verso `main` e a mano, il controllo delle vulnerabilità il lunedì invece che ogni
+notte. In Myono ogni PR va verso `main` ed è già un rilascio, quindi la prima metà non farebbe risparmiare niente presa alla lettera,
+e toglierla vorrebbe dire unire senza i test su GitHub. Proposte due strade (solo gitleaks sulle PR, o la CI completa solo sulle
+PR di codice), e la build nativa su macOS solo a mano. Luca: *«No, cambia solo lo Scan il lunedì»*.
+
+**Cosa cambia:** `vulnerabilities.yml` gira il lunedì alle 2:17 UTC (`17 2 * * 1`) e a mano; i commenti di `ci.yml` e
+`OPERAZIONI.md` §6.4b dicono il lunedì. **Il prezzo, scritto:** una vulnerabilità pubblicata il martedì si vede al più tardi il
+lunedì dopo, o alla prima PR che cambia il `pom.xml`; e la copia del database NVD che le PR leggono può avere fino a una settimana.
+Se nessuno la legge per sette giorni GitHub la butta, e la volta dopo si riscarica dai file per anno in pochi minuti. **Restano
+come sono**: la CI completa su ogni PR, le prove dell'app mobile, e il workflow `mobile` sulle PR che toccano l'app.

@@ -4481,8 +4481,7 @@ dall'API, con un token di Luca, tranne i nameserver su Aruba; e la porta del lot
 `CF-Connecting-IP`) su `main`, **spenta finché su Railway non c'è `APP_ORIGIN_AUTH_SECRET`**, non in un ramo (Luca: *«Su main,
 spento»*). Il passaggio si fa in tre passi di configurazione, in quest'ordine: il segreto su Railway, i nameserver su Aruba,
 dopo 72 ore l'obbligo (`APP_ORIGIN_AUTH_REQUIRED=true`); dettagli in `OPERAZIONI.md` §10ter e in DECISIONI 2026-11-21 (2).
-**Restano:** il reindirizzamento di `myono.it` verso `www` (Luca: *«Miono dovrà funzionare anche solo scrivendo miono.it»*; serve il
-permesso dei reindirizzamenti sul token); le chiamate lunghe al modello contro il tetto di 100-125 secondi di Cloudflare; il DNSSEC
+**Restano:** le chiamate lunghe al modello contro il tetto di 100-125 secondi di Cloudflare; il DNSSEC
 di Aruba da controllare prima e quello di Cloudflare dopo; Turnstile sulla
 registrazione e sul login, con le catture prima; l'obbligo (`APP_ORIGIN_AUTH_REQUIRED`) solo dopo l'uscita della build 55, che apre
 `www.hybrx.it`; la pulizia della build 55 e l'app nuova. Il piano intero, rivisto da tre revisioni il 21/11, è in `OPERAZIONI.md`
@@ -4569,7 +4568,7 @@ ragione va in `docs/DECISIONI.md`. Il dettaglio di ogni sessione è nella §6, s
 | **§87** | Una regola fissa per una disciplina in un giorno | «la domenica mai palestra» in «Organizza», per tutte le settimane | il mock, poi Luca | mock prima (08/11) |
 | **§88** | La frase del mattino | le cinquanta frasi di `FRASI-DEL-MATTINO.md`, una al giorno, nella notifica (dopo la §75) o sulla Home; le «estratto» da controllare sulla fonte, la 43 a Davide | Luca: dove e come gira | in lista (09/11) |
 | **§89** | Il bundle id a Myono | app nuova su App Store Connect e Google Play, profilo di firma nuovo, segreti `HYBRX_*` ricreati con il nome nuovo | Luca | per Luca |
-| **§95** | Cloudflare davanti e l'app nuova, in un passaggio unico | zona, regole e Turnstile su Cloudflare fatti (21/11); la porta su main, spenta; restano i nameserver, il reindirizzamento di `myono.it`, il DNSSEC, Turnstile nelle pagine, l'app nuova e la pulizia della build 55 | Luca: il segreto su Railway, i nameserver su Aruba, il permesso dei reindirizzamenti | in corso (21/11) |
+| **§95** | Cloudflare davanti e l'app nuova, in un passaggio unico | zona, regole, reindirizzamento e Turnstile su Cloudflare fatti (21/11); la porta su main con il segreto su Railway, l'informativa 1.34; restano i nameserver, `www` e `myono.it` arancioni dopo il certificato, il DNSSEC, Turnstile nelle pagine, l'app nuova e la pulizia della build 55 | Luca: i nameserver su Aruba | in corso (21/11) |
 | **§96** | Il resto del lotto B | ~~il disco sulle altre foto, il conto in misura, i 429 e 503 che si vedono~~ fatti il 15/11; resta il rifiuto acceso sui numeri misurati | una settimana di registri (dal 22/11) | in corso
 | **§91** | La CI come in Fedelix, il resto | la protezione di `main` su GitHub (GitHub Pro); il ramo `develop` con l'ambiente di test | il conto di GitHub Actions; GitHub Pro | controlli e SpotBugs bloccante fatti (13/11), il resto in lista |
 | ~~**§50**~~ | Niente grassetto fuori dai titoli | fatta: i titoli a 500, tutto il resto a 400 (`NothingIsBoldButTitlesTest`) | — | fatta il 31/10 |

@@ -1862,11 +1862,13 @@ un ambiente di test arriverà dopo (`docs/lavoro/DA-FARE.md` §91).
   rosso), `.gitleaksignore` (un falso allarme per riga, nella forma `commit:file:regola:riga`), `spotbugs-exclude.xml`.
   Per Dependency-Check un file non c'è ancora, come in Fedelix: al primo falso allarme si aggiunge
   `dependency-check-suppressions.xml` con la stessa regola, e la riga `suppressionFile` nel pom.
-- **Dependency-Check solo quando la PR cambia il `pom.xml`, e ogni notte** (dal 13/11, come in Fedelix): il giro
-  notturno `vulnerabilities.yml` (2:17 UTC, o a mano da Actions → «Vulnerabilità» → «Run workflow») aggiorna il
-  database NVD, lo salva e controlla `main`; le PR riprendono la sua copia. Un giro notturno rosso vuol dire una
+- **Dependency-Check solo quando la PR cambia il `pom.xml`, e ogni lunedì** (dal 13/11, come in Fedelix; ogni notte fino
+  al 21/11, poi il lunedì come Fedelix, per i minuti gratuiti di GitHub - Luca: *«cambia solo lo Scan il lunedì»*): il giro
+  `vulnerabilities.yml` (il lunedì alle 2:17 UTC, o a mano da Actions → «Vulnerabilità» → «Run workflow») aggiorna il
+  database NVD, lo salva e controlla `main`; le PR riprendono la sua copia. Una vulnerabilità uscita il martedì si vede
+  quindi al più tardi il lunedì dopo, o alla prima PR che cambia il `pom.xml`. Un giro del lunedì rosso vuol dire una
   vulnerabilità da 7 in su in una libreria già in produzione, o un aggiornamento del database fallito: si legge il log,
-  e si aggiorna la libreria con una PR. Va guardato subito anche per un altro motivo: finché la notte non rinnova la
+  e si aggiorna la libreria con una PR. Va guardato subito anche per un altro motivo: finché il lunedì non rinnova la
   copia, le PR controllano con quella vecchia, senza avvisare. GitHub manda l'avviso di un giro rosso a chi ha cambiato
   per ultimo la riga del `cron`; chi guarda davvero è Luca, da Actions → «Vulnerabilità».
 - **Il segreto `NVD_API_KEY`, in due posti**: Settings → Secrets and variables → **Actions** e → **Dependabot**, perché
@@ -2969,6 +2971,10 @@ revisioni indipendenti (codice, sistemista, sicurezza), e il piano qui sotto è 
   Transform Rules → la regola → il valore dell'intestazione).
 - **Il widget Turnstile** «Myono» per `myono.it`, modalità Managed, chiave pubblica `0x4AAAAAAGL-TY-UsMFKtqbl`. La chiave
   segreta è nel pannello (Turnstile → Myono). Nessuna pagina lo usa ancora.
+- **Il reindirizzamento** «myono.it -> www.myono.it» (Luca: *«Miono dovrà funzionare anche solo scrivendo miono.it»*): 301 verso
+  `https://www.myono.it` con lo stesso percorso e i parametri, come su Fedelix. Vale solo su un record arancione: si accende al
+  passo 6, quando `myono.it` passa da Aruba (`A 62.149.128.40`, grigio) a `A 192.0.2.1` arancione, l'indirizzo finto che usa
+  anche Fedelix.
 
 **Rischio accettato, come in Fedelix: SSL «Full».** Fra Cloudflare e Railway il traffico è cifrato, ma Cloudflare non verifica il
 certificato di Railway: lo chiede Railway, perché con «Full (strict)» durante il rinnovo del suo certificato gli atleti vedrebbero
@@ -2997,14 +3003,21 @@ un errore 526. Chi stesse su quel tratto leggerebbe il segreto e il traffico; l'
 L'ordine conta: dietro Cloudflare l'ultimo passaggio di `X-Forwarded-For` è Cloudflare, e senza il passo 4 i limiti per rete di
 accesso e registrazione scatterebbero per tutti gli atleti insieme.
 
-4. **`APP_ORIGIN_AUTH_SECRET` su Railway**, con il valore della regola di Cloudflare (almeno 32 caratteri fra lettere, cifre,
+4. **`APP_ORIGIN_AUTH_SECRET` su Railway** (**fatto il 21/11**, il deploy delle 20:05 è partito: il valore è stato accettato), con il valore della regola di Cloudflare (almeno 32 caratteri fra lettere, cifre,
    `-` e `_`: un valore diverso, virgolette comprese, ferma l'avvio e Railway tiene il deploy di prima). Da solo non cambia
    niente: nessuna richiesta porta ancora il segreto.
-5. **I nameserver su Aruba**: `destiny.ns.cloudflare.com` e `lou.ns.cloudflare.com`. Fino a 72 ore di propagazione, con
+5. **I nameserver su Aruba** (**fatto il 21/11** alle 21:35 circa, con la posta lasciata su Aruba; il DNSSEC di Aruba era spento, e
+   i tre record che la scansione non aveva visto - la firma DKIM `a1._domainkey`, `_railway-verify.www`, `_autodiscover._tcp` -
+   copiati prima a mano dalle catture di Luca): `destiny.ns.cloudflare.com` e `lou.ns.cloudflare.com`. Fino a 72 ore di propagazione, con
    richieste dalle due strade: tutto il DNS è ancora grigio, quindi gli atleti vanno a Railway come prima.
 6. **Quando Cloudflare scrive «Active» sulla zona e il certificato è attivo** (SSL/TLS → Edge Certificates, «Active»; o la GET
-   di `ssl/certificate_packs`), **`www` arancione**. Da qui gli atleti passano da Cloudflare.
-7. **La prova che il segreto combacia**, entro un'ora: un accesso sbagliato da `www.myono.it` deve lasciare nel registro
+   di `ssl/certificate_packs`), **`www` arancione**, e **`myono.it` diventa `A 192.0.2.1` arancione** (il reindirizzamento a
+   `www` si accende). Da qui gli atleti passano da Cloudflare. **Fatto il 21/11 alle 22:10**: zona attiva, certificato di Let's
+   Encrypt (con quello di riserva di Google) per `myono.it` e `*.myono.it`. Nella prima ora le richieste arrivavano ancora
+   dirette a Railway (nei registri http l'indirizzo è quello del telefono, non di Cloudflare): i resolver tengono la risposta di
+   Aruba fino a un giorno.
+7. **La prova che il segreto combacia** (un primo accesso sbagliato di Luca il 21/11, `Login failed` con il suo indirizzo, era
+   ancora arrivato diretto: la prova vera è quando i registri http mostrano indirizzi di Cloudflare), entro un'ora: un accesso sbagliato da `www.myono.it` deve lasciare nel registro
    `SECURITY` una riga `Login failed ip=…` con il proprio indirizzo, non uno di Cloudflare (104.16.0.0/13, 172.64.0.0/13 e
    gli altri della sua pagina «IP ranges»). Una riga `Origin secret did not match` vuol dire valore sbagliato su Railway: si
    corregge subito, o `www` torna grigio.
