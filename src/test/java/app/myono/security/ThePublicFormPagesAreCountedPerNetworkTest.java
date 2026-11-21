@@ -41,7 +41,7 @@ class ThePublicFormPagesAreCountedPerNetworkTest {
     private static LoginThrottleFilter from(String address, RateLimiter limiter) {
         ClientIpResolver ips = mock(ClientIpResolver.class);
         when(ips.resolve(any())).thenReturn(address);
-        return new LoginThrottleFilter(limiter, ips, 5, 10);
+        return new LoginThrottleFilter(limiter, ips, 5, 10, new app.myono.security.SignInCheck(new app.myono.util.RateLimiter(), app.myono.security.Turnstiles.off()));
     }
 
     private static MockHttpServletRequest visit(String method, String path) {

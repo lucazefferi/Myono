@@ -50,7 +50,7 @@ class ALoginIsLimitedPerAccountTest {
     @Test
     @DisplayName("ventuno tentativi da ventuno indirizzi sullo stesso account: il ventunesimo è 429")
     void manyAddressesOneAccount() throws Exception {
-        LoginThrottleFilter throttle = new LoginThrottleFilter(new RateLimiter(), new ClientIpResolver(), 5, 30);
+        LoginThrottleFilter throttle = new LoginThrottleFilter(new RateLimiter(), new ClientIpResolver(), 5, 30, new app.myono.security.SignInCheck(new app.myono.util.RateLimiter(), app.myono.security.Turnstiles.off()));
         List<Integer> statuses = new ArrayList<>();
 
         for (int i = 1; i <= LoginThrottleFilter.PER_ACCOUNT + 1; i++) {
@@ -64,7 +64,7 @@ class ALoginIsLimitedPerAccountTest {
     @Test
     @DisplayName("sei indirizzi IPv6 della stessa /64 sono uno solo: il sesto è 429")
     void oneIpv6NetworkIsOneAddress() throws Exception {
-        LoginThrottleFilter throttle = new LoginThrottleFilter(new RateLimiter(), new ClientIpResolver(), 5, 30);
+        LoginThrottleFilter throttle = new LoginThrottleFilter(new RateLimiter(), new ClientIpResolver(), 5, 30, new app.myono.security.SignInCheck(new app.myono.util.RateLimiter(), app.myono.security.Turnstiles.off()));
         List<Integer> statuses = new ArrayList<>();
 
         for (int i = 1; i <= 6; i++) {

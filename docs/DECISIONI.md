@@ -1005,7 +1005,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-11-09 (9) — Il telefono sempre in verticale, il tablet gira con il dispositivo: l'app Android e iPhone e la webapp installata
 - 2026-11-13 (7) — Nell'app nativa «Mantieni l'accesso» parte spuntato; la password salvata aspetta il collegamento app-sito
 - 2026-11-16 (1) — «Salva immagine» della cartolina chiude l'app su iPhone: l'app non dice a iOS perché aggiunge alle Foto
-- 2026-11-21 (3) — La cartolina: «Salva l'immagine» e «Condividi» affiancati subito sotto, poi «Modifica la card» e «Cambia foto»
+- 2026-11-21 (9) — La cartolina: «Salva l'immagine» e «Condividi» affiancati subito sotto, poi «Modifica la card» e «Cambia foto»
 
 ### Sicurezza, dati e produzione
 
@@ -1016,6 +1016,9 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-09-02 (3) — Scan di sicurezza su main: il reset lasciava in piedi lo storico del peso
 - 2026-09-06 — Chi paga e chi no, prima dei piani
 - 2026-11-07 (27) — I prezzi: si vende l'annuale. Pro 99 € e Premium 149 € all'anno, il mensile fa da àncora
+- 2026-11-21 (6) — I piani: il Gratuito senza foto di prova, 14 giorni di Premium e poi 3 foto al mese; analisi, referti e integrazione anche nel Gratuito
+- 2026-11-21 (7) — La riorganizzazione in tutti i piani, cambia quanto è automatica; e un tetto di spesa al mese per atleta, diviso per settimane e per giorni
+- 2026-11-21 (8) — I tetti dell'AI, tutti insieme: il mese in euro per piano, il giorno in token per piano, i contatori di oggi con i numeri del piano; Pro a 1 € e nessuna barra dell'utilizzo
 - 2026-09-13 — Il 500 che teneva fermo il commento, ed era mio
 - 2026-09-13 (6) — La pagina che si fermava a metà, con stato 200
 - 2026-09-13 (14) — L'heap ha un tetto suo, e il limite del container non è la bolletta
@@ -1076,6 +1079,10 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-11-13 (20) — SpotBugs a zero e bloccante: 22 eccezioni approvate, una per campo o per metodo
 - 2026-11-13 (21) — La CI di Fedelix per intero, per main: Dependency-Check solo quando cambia il pom, il giro notturno del database NVD, la guida
 - 2026-11-14 (9) — Il database NVD dai file statici per anno, come in Fedelix: la prima copia in pochi minuti, e la chiave non serve più
+- 2026-11-21 (3) — Il controllo delle vulnerabilità il lunedì, come Fedelix; il resto della CI com'è
+- 2026-11-21 (4) — Turnstile sulla registrazione, come Fedelix: un programma non arriva al conto della rete né al tetto dell'ora
+- 2026-11-21 (5) — Chi è già entrato e apre l'accesso o la registrazione va alla Home
+- 2026-11-21 (6) — Turnstile anche sull'accesso, oltre i dieci tentativi della rete in un quarto d'ora, come il pannello di Fedelix
 - 2026-11-14 (10) — Le reti di sicurezza senza Cloudflare: chi non è entrato non occupa memoria, uno solo non satura il server né riempie il disco, la bolletta del modello si prenota e si annuncia
 - 2026-11-21 (2) — Cloudflare davanti a www.myono.it, come Fedelix: la zona pronta, e la porta dell'app che legge l'indirizzo da Cloudflare solo con il segreto
 - 2026-11-15 (1) — Il resto del lotto B, i primi due passi: nessuna foto si legge con il disco quasi pieno, e le richieste di ogni atleta si contano senza rifiutare
@@ -47119,6 +47126,8 @@ totale.
 **Cosa dà ogni piano** (il copy del mock, da portare nella landing):
 - **Gratuito**: schede, piani e calendario per tutti gli sport; l'allenamento dal vivo e lo storico; l'alimentazione a parole;
   3 foto per provare; qualche domanda al coach.
+  > **[21/11]** Le 3 foto per provare escono: si entra con 14 giorni di Premium e poi restano 3 foto al mese; analisi,
+  > referti e integrazione anche nel Gratuito (2026-11-21 (6)).
 - **Pro**: la giornata che si adatta ogni mattina; Salute e Health Connect nel piano; il coach, 15 domande al giorno; 3 foto al
   giorno (schede, piani alimentari, piatti, referti); l'alimentazione inclusa.
 - **Premium**: tutto il Pro; i piani gara con avvicinamento e scarico; spiegazioni più approfondite; 50 domande e 15 foto al
@@ -51340,7 +51349,296 @@ tratta per conto nostro non è uno scopo nuovo, e il §12 dell'informativa chied
 con l'unione della PR: per qualche giorno, finché i nameserver non cambiano, nomina un fornitore che ancora non vede niente, che
 è il lato sicuro dell'errore.
 
-## 2026-11-21 (3) — La cartolina: «Salva l'immagine» e «Condividi» affiancati subito sotto, poi «Modifica la card» e «Cambia foto»
+## 2026-11-21 (3) — Il controllo delle vulnerabilità il lunedì, come Fedelix; il resto della CI com'è
+
+**Chiesto** (Luca, 21/11: *«su fedelix ho fatto delle fix alla ci per risparmiare minuti [...] allinea anche questa ci, tieni
+conto ovviamente tu per ora hai solo main»*). Fedelix, lo stesso giorno, per restare nei minuti gratuiti di GitHub: sulle PR verso
+`develop` solo gitleaks, la CI completa sulle PR verso `main` e a mano, il controllo delle vulnerabilità il lunedì invece che ogni
+notte. In Myono ogni PR va verso `main` ed è già un rilascio, quindi la prima metà non farebbe risparmiare niente presa alla lettera,
+e toglierla vorrebbe dire unire senza i test su GitHub. Proposte due strade (solo gitleaks sulle PR, o la CI completa solo sulle
+PR di codice), e la build nativa su macOS solo a mano. Luca: *«No, cambia solo lo Scan il lunedì»*.
+
+**Cosa cambia:** `vulnerabilities.yml` gira il lunedì alle 2:17 UTC (`17 2 * * 1`) e a mano; i commenti di `ci.yml` e
+`OPERAZIONI.md` §6.4b dicono il lunedì. **Il prezzo, scritto:** una vulnerabilità pubblicata il martedì si vede al più tardi il
+lunedì dopo, o alla prima PR che cambia il `pom.xml`; e la copia del database NVD che le PR leggono può avere fino a una settimana.
+Se nessuno la legge per sette giorni GitHub la butta, e la volta dopo si riscarica dai file per anno in pochi minuti. **Restano
+come sono**: la CI completa su ogni PR, le prove dell'app mobile, e il workflow `mobile` sulle PR che toccano l'app.
+
+## 2026-11-21 (4) — Turnstile sulla registrazione, come Fedelix: un programma non arriva al conto della rete né al tetto dell'ora
+
+**Chiesto** (Luca, 21/11 sera: *«Faccio subito turnstile, possiamo?»*; DA-FARE §95, deciso il 14/11). **Cosa non andava**: la
+registrazione ha un tetto della piattaforma, cinquanta all'ora, e lo scan del giro 4 l'aveva detto: si riempie da diciassette reti,
+e da lì ogni iscrizione vera legge «riprova fra un'ora». Il limite per rete non basta contro chi ne ha tante.
+
+**Cosa si fa, come Fedelix.** `Turnstile` chiede a Cloudflare (`siteverify`) del gettone che il widget mette nel modulo: tre secondi,
+un altro tentativo con la stessa chiave, e mai «passa lo stesso». In `AuthController.register` la verifica sta dopo i rifiuti che non
+costano niente (le password diverse, i consensi) e **prima** del conto della rete e del tetto dell'ora: un programma che non la passa
+non spende i tre posti di una famiglia né i cinquanta di tutti. Ogni verifica è una chiamata a Cloudflare, quindi passa dal tetto dei
+rifiuti della rete (20 all'ora): un ciclo di gettoni falsi non diventa un ciclo di chiamate. Il widget sta sopra «Crea account»,
+Managed (di solito non chiede niente), largo quanto il modulo. La CSP si apre a `https://challenges.cloudflare.com` (script e
+riquadro) **solo** sulle pagine della registrazione: `PageContentSecurity` sceglie dal percorso, come `PagePermissions`, e ogni altra
+pagina tiene la politica di sempre. Il widget vale per `myono.it` e per il dominio di `www.hybrx.it`, perché la build 55 apre il dominio di prima.
+
+**Diverso da Fedelix, apposta**: senza la chiave segreta (`APP_TURNSTILE_SECRET`) la verifica è **spenta** - niente widget, tutto
+come prima - mentre Fedelix rifiuta tutto. Lì il widget è nato con il servizio; qui il servizio c'è già, e la chiave arriva dopo il
+codice, come il segreto della porta.
+
+**L'informativa passa alla 1.35**: la verifica legge alcuni dati tecnici del browser di chi si iscrive, e Cloudflare lo fa per noi;
+il §6 lo dice. Nessun consenso nuovo.
+
+**Provato**: `TurnstileTest` contro un Cloudflare finto (gettone buono, rifiutato, mancante o lunghissimo senza chiamata, 500 e
+nessuna risposta con il secondo tentativo, una risposta strana che non passa, spenta senza una delle due chiavi, mai il segreto nel
+registro); `ARobotDoesNotFillTheHourTest` (un programma non spende i posti della rete, la persona vera passa dopo, venti verifiche
+all'ora per rete, spenta come prima); `TheCheckOpensOnlyItsPagesTest` (la CSP larga solo sulla registrazione). Viste rosse togliendo
+il controllo dalla registrazione, la CSP per pagina e la lettura severa di `success`.
+
+**Dalla revisione indipendente** (21/11), corretto prima della PR:
+- **l'app non sarebbe partita**: `Turnstile` aveva due costruttori e nessun `@Autowired`, e Spring cercava quello senza argomenti.
+  Le prove di unità costruiscono la classe a mano e non lo vedono; le IT sì, e senza Docker si saltano. Ora c'è
+  `TheBeansHaveNoCycleTest.everyBeanHasAConstructorSpringCanChoose`, veloce, rossa senza l'annotazione;
+- **un rifiuto non lasciava traccia**: con un segreto sbagliato su Railway ogni iscrizione vera leggeva «Non siamo riusciti…» e il
+  registro restava vuoto. Ora i rifiuti di Cloudflare si scrivono al più una volta al minuto con i loro codici (non segreti), un
+  gettone vuoto - il widget che non si è caricato - anche lui, e un segreto che Cloudflare dice sbagliato è una riga ERROR;
+- **una verifica passata restituisce il suo posto** del tetto dei rifiuti: su un indirizzo condiviso, un operatore mobile, le
+  iscrizioni vere di tutti lo spendevano;
+- **la CSP larga provata sulla catena vera** (`WebSecurityIT`): con l'intestazione di Spring ancora registrata lo scrittore nuovo non
+  avrebbe scritto niente, e la prova di prima sarebbe rimasta verde;
+- la prova dei programmi ne manda tre prima della persona vera (con due passava anche con la verifica dopo il conto); niente secondo
+  tentativo dopo un'interruzione; niente client HTTP aperto da spenta; «Crea account», il nome vero del bottone; la specifica
+  (§7.5, RF-02, ADR-14), `LIMITI.md` e la regola della CSP in `static/CLAUDE.md` dicono l'eccezione.
+
+**Non fatto, di proposito**: la verifica sull'accesso oltre i limiti, il secondo passo, con la pagina del rifiuto da ridisegnare;
+viene dopo. Lo script che ferma l'invio finché il gettone non c'è (oggi un modulo partito troppo presto torna con la frase, e le
+password vanno riscritte); il confronto dell'`hostname` nella risposta di Cloudflare (la chiave è già legata ai domini); un telefono
+largo 320 punti, dove il riquadro (minimo 300) esce di 12. **Da provare appena è acceso: l'app Android della build 55.** Capacitor
+manda fuori dall'app le navigazioni che non riconosce, e se il riquadro di Cloudflare ne fa una, la verifica si apre nel browser e
+il gettone non arriva; iPhone le lascia passare. Se la registrazione dall'app Android non va, o la verifica rifiuta una persona vera
+(un indirizzo dalla cattiva reputazione), si toglie la variabile, e si torna a prima in un minuto. **Provato da Luca la sera
+stessa, dopo il deploy**: il riquadro si spunta da solo nel browser del telefono e anche dentro l'app Android, senza aprire il
+browser esterno.
+
+## 2026-11-21 (6) — Turnstile anche sull'accesso, oltre i dieci tentativi della rete in un quarto d'ora, come il pannello di Fedelix
+
+**Prima**: l'accesso aveva solo i limiti al minuto (10 per rete, 30 per /48, 5 per rete ed email, 20 per account in un quarto
+d'ora) e la regola di Cloudflare (20 richieste in 10 secondi). Un programma che prova le password piano ci stava sotto senza
+fine, e quando li superava chiudeva l'accesso a tutti quelli della stessa rete. Luca, sulla voce «Turnstile anche sull'accesso»:
+*«In che senso?»*, poi *«Fallo ora»*.
+
+**Cosa si fa** (`SignInCheck`, i gradini del login del pannello di Fedelix): gli accessi di una rete in un quarto d'ora -
+quelli passati dai limiti al minuto, e senza quelli riusciti -,
+- i primi dieci passano come sempre, e la pagina non mostra niente;
+- dall'undicesimo la pagina mostra la verifica sopra «Accedi», e un invio senza un gettone che Cloudflare conferma risponde 400
+  con la frase della registrazione, **prima della password**: un programma che non la passa non arriva al BCrypt;
+- oltre il trentesimo la rete aspetta la fine del quarto d'ora (429, «Riprova fra un quarto d'ora», `Retry-After: 900`).
+
+I limiti al minuto restano tutti, e ogni tentativo li paga come prima, rifiutato o no; il BCrypt occupato restituisce anche il
+posto del quarto d'ora.
+
+**Dalla revisione indipendente** (21/11), tre correzioni prima del commit:
+- il quarto d'ora contava anche i tentativi già fermati dal minuto: una raffica di trenta in un secondo da un indirizzo condiviso
+  (una palestra, un operatore mobile) chiudeva l'accesso a tutta la rete per un quarto d'ora invece che per un minuto. Ora conta
+  solo quelli passati dal minuto;
+- contava anche gli accessi riusciti: trenta atleti dalla stessa rete in un quarto d'ora prendevano il 429. Un accesso riuscito
+  (il rimando alla Home) restituisce il suo posto, e il quarto d'ora conta le password che non combaciano;
+- la CSP si apriva su `/login` e `/login/throttled` ma non su `/login/refused`, dove il widget compare per la prima volta: la
+  pagina disegnata da un inoltro supera il buffer e l'intestazione si scrive con il percorso dell'inoltro. Ora c'è anche lui.
+
+Accettati, e scritti qui: il gettone non è legato alla pagina (un gettone del widget della registrazione vale anche
+sull'accesso: è monouso, e va risolto lo stesso); due invii nello stesso istante al confine dei dieci possono passare tutti e due
+senza verifica; il secchio del quarto d'ora sta nella cache dei secchi al minuto, come quello per account; Cloudflare che non
+risponde dà la frase della verifica, come sulla registrazione. La pagina decide il widget con la stessa domanda del filtro (`SignInCheck.asked`, che legge e non
+spende: `RateLimiter.available`). La CSP si apre a Cloudflare anche su `/login` e `/login/throttled`. Senza la chiave di
+Turnstile il gradino di mezzo non c'è e restano i trenta. L'informativa passa alla **1.36**: Cloudflare legge i dati tecnici
+del browser anche sull'accesso, quando arriva la verifica.
+
+**Non fatto, di proposito**: il conto è per rete e non per /48. Da un /48 ci sono molte reti, e ognuna avrebbe i suoi dieci
+liberi; lì il tetto resta quello al minuto del /48 (30), che il BCrypt a un posto regge. Niente script che ferma «Accedi»
+finché il gettone non c'è, come sulla registrazione: chi preme prima legge la frase e riprova (in DA-FARE §95).
+
+Provato da `PastTenTheSignInAsksTheCheckTest` (i tre gradini, la pagina che chiede dall'undicesimo, la verifica spenta, l'accesso
+riuscito che restituisce il posto, la raffica fermata dal minuto che non lo spende) e da
+`TheSignInShowsTheCheckTest` (il riquadro dentro al modulo, sopra «Accedi», solo quando è chiesto); rosse tutte e due senza il
+cambio. `TheCheckOpensOnlyItsPagesTest` e `WebSecurityIT` hanno l'accesso fra le pagine della verifica.
+
+**E un difetto della (5), trovato qui**: la #153 aveva lasciato rossa `ASessionOpensOnlyWhereItIsCountedIT` su `main`. La prova
+apriva `/login` con la sessione in mano per prendere un gettone nuovo, e da collegati `/login` ora porta alla Home; il gettone lo
+prende dal profilo. Con la #153 avevo eseguito solo `WebSecurityIT`: da qui, le IT dell'accesso si eseguono tutte.
+
+## 2026-11-21 (5) — Chi è già entrato e apre l'accesso o la registrazione va alla Home
+
+**Notato** (Luca, 21/11: *«riesca a raggiungere register anche quando sono loggato [...] ha senso?»*): `/login` e `/register` si
+aprivano anche a chi era già dentro. **Non era un buco**: le due pagine sono pubbliche e non mostrano niente di nessuno, e dal
+modulo si creava al più un secondo account, separato e sotto gli stessi limiti, o si entrava con un altro. Ma era una porta
+d'ingresso per chi è già in casa. Luca: *«Fallo ora»*.
+
+**Cosa si fa**: la `GET` delle due pagine, da collegato, rimanda a `/dashboard` (`AuthController.ALREADY_IN`); chi è collegato lo
+dice `CurrentUserProvider`, come per la pagina iniziale (`LandingController`): una domanda che aveva già una risposta. **Solo le pagine**: un invio che
+arriva da collegato (un doppio tocco su «Accedi», una scheda rimasta aperta) fa quello che faceva, perché rimandarlo alla Home a metà
+confonderebbe. Provato da `WhoIsInIsSentHomeTest` (collegato alla Home, anonimo e non collegato alle pagine) e da `WebSecurityIT`
+sulla catena vera, con un atleta nel database: tutte e due rosse senza il cambio.
+
+**Cosa cambia di lato, e va bene così** (revisione indipendente del 21/11, nessun difetto bloccante):
+- chi ha «Mantieni l'accesso» e apre `/login?expired` (la sessione scaduta) rientra dal cookie e finisce sulla Home, non sulla
+  pagina che dice «sessione scaduta»: è già dentro, ed è quello che vuole;
+- una scheda rimasta aperta su `/login?registered` e ricaricata da collegato perde l'avviso «account creato»: l'account c'è e
+  l'atleta è dentro;
+- `/login/refused` e `/register/expired` sono inoltri di un invio, non pagine che si aprono: restano come sono.
+La specifica lo dice nella tabella delle pagine (**[v4.582]**).
+
+## 2026-11-21 (6) — I piani: il Gratuito senza foto di prova, 14 giorni di Premium e poi 3 foto al mese; analisi, referti e integrazione anche nel Gratuito
+
+Luca, 21/11, sul business plan: *«toglierei le 3 foto per provare del free, perché il free entra, utilizza immediatamente
+per 14 giorni il piano Pro o Premium [...] le foto per provare ce le ha automaticamente lì e basta. Quando torna free o gli
+diamo 3 foto al mese oppure niente foto»*; poi, sulla proposta: *«confermo, niente foto per provare. Prova di 14 giorni
+premium e 3 foto al mese dopo la prova»*. E su analisi, referti e integrazione: *«non costano nulla [...] costano la
+lettura delle foto, li lasciamo anche nel free»*.
+
+Prima (2026-11-07 (27)) il Gratuito aveva «3 foto per provare», una volta sola, e la prova di 14 giorni di Premium gli
+stava accanto: due modi di far provare la stessa cosa. Analisi, referti e integrazione non erano assegnati a nessun piano.
+
+**I piani, da oggi.**
+- **Gratuito**: schede, piani e calendario per tutti gli sport; l'allenamento dal vivo e lo storico; l'alimentazione a
+  parole; qualche domanda al coach; **analisi e referti** con lo storico e i grafici, e il **piano di integrazione**
+  quando ci sarà. **Niente foto di prova**: si entra con **14 giorni di Premium**, e dopo restano **3 foto al mese**, per
+  tutto quello che si legge da una foto (schede, piatti, piani, referti). I commenti della Home li scrive il codice,
+  senza il modello (la leva 1 del business plan, scelta da Luca lo stesso giorno).
+- **Pro** e **Premium** come il 07/11.
+
+**Perché così.** Chi prova tutto e poi scende sente quello che perde, e il Pro è il passo naturale; una prova di solo Pro
+non fa mai vedere i piani gara. Tre foto al mese costano quasi niente e riportano l'atleta ogni mese al momento in cui
+vede il valore; zero foto farebbero del Gratuito un diario. Analisi, referti e integrazione restano a tutti perché
+scritti a mano non chiamano il modello, e letti da una foto contano nelle tre del mese. Il costo che decide è quello
+misurato il 21/11 (`OPERAZIONI.md`, «Il costo misurato per utente»): i commenti automatici della Home sono due terzi
+della spesa, la chat un settimo.
+
+**Il piano di integrazione** (quando si farà) funziona come quello alimentare: lo si carica con una foto o scritto a
+mano, e l'app ricorda ogni giorno cosa prendere. Registra e ricorda: non prescrive (il confine di `HEALTH_BOUNDARY`).
+
+**Cosa non è fatto.** Niente di questo è nel codice: `AthletePlan` ha `FREE` e `PAID`, il Premium non esiste, i tetti
+dei piani sono uguali, la prova di 14 giorni e le foto al mese non ci sono, e oggi tutti hanno tutto. È in
+`docs/lavoro/DA-FARE.md` §97. Quale piano avranno i tester non è deciso.
+
+## 2026-11-21 (7) — La riorganizzazione in tutti i piani, cambia quanto è automatica; e un tetto di spesa al mese per atleta, diviso per settimane e per giorni
+
+Luca, 21/11, dopo la decisione sui piani (2026-11-21 (6)): *«nei piani non abbiamo ancora parlato della [...]
+riorganizzazione adattiva della settimana. Dove la mettiamo? [...] Quella è una core feature»*; sulla proposta, *«Sì, va
+bene così»*. E subito dopo: *«dobbiamo pensare a mettere comunque un tetto mensile di token, in modo da essere sicuri che
+ogni utente con ogni piano non possa sforare una determinata cifra. Io direi di stare sui massimo 3 euro al mese il premium
+e il pro [...] e il free, valutate quanti token devono usare di costo reale [...] almeno un 25% del totale token
+utilizzabili deve rimanere, che si sblocca all'ultima settimana del mese che paga lui»*.
+
+**La riorganizzazione della settimana: in tutti i piani, cambia quanto è automatica.** «Riorganizza la settimana» è tutta
+di Java, anche il perché e le parole che l'atleta scrive (`AdaptedWeekService`: *«Niente passa dal modello»*), quindi non
+costa niente; la carta del mattino decide in Java e chiama il modello al più una volta al giorno per la frase
+(`MorningCheck`).
+
+| | Gratuito | Pro | Premium |
+|---|---|---|---|
+| «Riorganizza la settimana» a mano | sì, senza limiti | sì | sì |
+| La settimana che si riadatta da sola: la carta del mattino con condizione, sonno e Salute, i dolori, le sedute saltate recuperate | no | sì | sì |
+| Riorganizzare parlando con il coach in chat | no (qualche domanda) | sì | sì |
+| Riorganizzare tenendo conto della gara, con avvicinamento e scarico | no | no | sì |
+
+Il Gratuito ce l'ha a mano perché è quello che distingue Myono e non costa; il Pro è «se ne accorge l'app»; il Premium
+aggiunge la gara, che è già la sua caratteristica.
+
+**Il tetto di spesa al mese, per atleta.** I tetti di oggi sono al giorno (le domande, le foto, il secchio che si riempie,
+il fusibile di tutta l'applicazione: `docs/prodotto/LIMITI.md`); nessuno dice quanto può costare un atleta in un mese.
+- **Quanto**: **3 € al mese per il Premium e 2 € per il Pro** (Luca, poco dopo, sul business plan: *«mi sembra poco
+  sensato lasciare 3 euro sia al Pro che al Premium. A sto punto farei 3 euro al Premium e 2 euro al Pro»*; prima erano
+  3 € per tutti e due). Per il Premium è poco sopra il costo del business plan (2,50 €); per il Pro resta molto sopra
+  (0,50 €, gli utenti regolari 0,26–0,30 €): è un tetto di sicurezza, non il costo atteso (misurati il 21/11:
+  `OPERAZIONI.md`, «Il costo misurato per utente»), e un piano che costa meno ha un tetto più basso. Per il **Gratuito 0,20 €**: senza i
+  commenti automatici gli restano qualche domanda e 3 foto al mese, che costano 0,10–0,13 € (una domanda in chat costa
+  circa mezzo centesimo: 0,47 € per 99 domande in 30 giorni); il doppio per stare larghi. Durante la **prova di 14
+  giorni** di Premium, metà del Premium: 1,50 €.
+  > **[21/11, dopo]** Il Pro scende a **1 €** e i tetti si conciliano con quelli che c'erano: 2026-11-21 (8).
+- **Le domande al coach del Gratuito: 5 a settimana, 20 al mese** (Luca, 21/11: *«stimale te, deve stare nei 20
+  centesimi al mese, ma comunque non devono essere troppe, se no non è incentivato a passare al pro»*). Venti domande
+  costano circa 0,10 €, le 3 foto del mese qualche centesimo: si sta sotto i 0,20 € con margine. Il Pro ne ha 15 al
+  giorno, circa 450 al mese, più di venti volte tanto: la differenza si sente dalla prima settimana. A settimana e non al
+  giorno, perché chi usa poco l'app fa due o tre domande insieme quando la apre, non una al giorno.
+- **In euro, contati dai token**: con i prezzi di `AiSpendMeter`, come il menu «Uso di oggi», e su tutte le chiamate
+  dell'atleta, comprese quelle che fa l'app da sola per lui (i commenti, la carta del mattino).
+- **Il mese è quello che paga l'atleta**: dal giorno del rinnovo, non dal 1° del mese; per il Gratuito dal giorno
+  dell'iscrizione.
+- **Diviso per settimane e per giorni, come fanno le app di AI che lo hanno già risolto** (Luca, 21/11: *«copiare
+  quello che funziona va sempre bene, non c'è bisogno di reinventare la ruota. Quindi un tetto massimo mensile suddiviso
+  a settimane [...] 25% settimanale, a sua volta suddiviso in 7 limiti giornalieri»*). Ogni settimana del mese del
+  rinnovo ha il **25%** del tetto, e ogni giorno **un settimo della sua settimana**; la quarta arriva fino al rinnovo
+  (fino a 10 giorni nei mesi lunghi), e il suo quarto si divide per i giorni che ha. Quello che un giorno non usa passa ai
+  giorni dopo della stessa settimana, non alla settimana dopo; quello che il mese non usa non passa al mese dopo. Così
+  nessuno consuma il mese in due settimane e resta con l'app ferma. Prima di questa frase la regola era «il 75% nelle
+  prime tre settimane, il 25% nell'ultima»: la sostituisce.
+- **Una sezione che mostra l'utilizzo**, come in quelle app: quanto è usato di oggi, della settimana e del mese, in
+  percentuale e non in euro, e quando si rinnova ciascuno.
+  > **[21/11, dopo]** La sezione dell'utilizzo non si fa: solo un avviso vicino al limite (2026-11-21 (8)).
+- **Quando il tetto si raggiunge l'app continua**: i testi automatici li scrive il codice, come nel Gratuito, e la chat
+  dice con una frase di Java quando torna (il giorno, la settimana o il rinnovo). Il secchio di oggi (dieci di fila, una ogni
+  cinquantotto minuti) resta com'è, sotto il limite del giorno.
+
+**Cosa non è fatto.** Niente di questo è nel codice: è in `docs/lavoro/DA-FARE.md` §97, con il resto dei piani.
+
+## 2026-11-21 (8) — I tetti dell'AI, tutti insieme: il mese in euro per piano, il giorno in token per piano, i contatori di oggi con i numeri del piano; Pro a 1 € e nessuna barra dell'utilizzo
+
+Luca, 21/11, dopo aver riletto il business plan e i tetti che la produzione ha già: *«Non so se mettere la sezione
+sull'utilizzo sia utile, perché se noi mettiamo dei tetti così alti, l'utente tramite utilizzo vede che ne sta usando poco,
+oppure vede che tra poco li si rinnova ed è incentivato a usarla a stecca»*; poi *«Fai una rivalutazione dei tetti alla luce
+di queste informazioni [...] Dimmi te se ha senso sovrascrivere i dati che ci sono ora su Railway con quelli che abbiamo
+creato noi, oppure conciliarli»*, e sulla proposta: *«Sì, va bene. [...] una riconciliazione, scrivi tutte le regole»*.
+
+**Cosa c'era.** Su Railway nessun tetto: solo le due liste di email (`AI_UNLIMITED_ACCOUNTS`, `AI_CONTEXT_ACCOUNTS`). I
+tetti stanno in `application-prod.properties` e `application.properties` (dal 23/10, DA-FARE §44), tutti **al giorno** e
+uguali per ogni piano: 500.000 token per atleta (`app.ai.daily-athlete-token-cap`, circa 0,05 € al giorno, quindi al più
+~1,60 € al mese), 25 domande, 10 foto, 16 commenti della Home, 30 letture di note; per tutta l'applicazione 10 milioni di
+token e 1.000 chiamate. Le variabili per piano esistono (`app.ai.free.*`, `app.ai.paid.*`) ma ricadono sugli stessi numeri.
+La decisione (7) aveva aggiunto un tetto al mese, 3 € Premium e 2 € Pro, senza dire come stava con questi.
+
+**Si conciliano, non si sostituiscono**, perché fanno tre lavori diversi: il mese protegge i soldi, il giorno impedisce di
+consumare tutto in un giorno, i contatori danno al piano la sua forma. Il prezzo medio misurato è 0,106 € per milione di
+token (2,00 € per 18,87 milioni: il menu «Uso di oggi» di Davide, 21/11); i token qui sotto sono l'equivalente a quel
+prezzo, e la regola resta in euro (`AiSpendMeter`).
+
+| | Gratuito | Pro | Premium | Prova di 14 giorni |
+|---|---|---|---|---|
+| **Tetto al mese** (dal giorno del rinnovo; per il Gratuito dall'iscrizione) | 0,20 € | **1 €** | 3 € | 1,50 € in tutto |
+| Quota della settimana (25%) | 0,05 € | 0,25 € | 0,75 € | 0,75 € |
+| **Quota del giorno** (un settimo della settimana) | ~0,007 €, ~67.000 token | ~0,036 €, ~337.000 token | ~0,107 €, ~1.000.000 token | come il Premium |
+| Domande al coach | 5 a settimana | 15 al giorno | 50 al giorno | come il Premium |
+| Foto (schede, piatti, piani, referti) | 3 al mese | 3 al giorno | 15 al giorno | come il Premium |
+| Commenti automatici della Home | nessuno: li scrive il codice | 16 al giorno | 16 al giorno | come il Premium |
+| Letture di note, chiamate al minuto | 30 al giorno, 10 al minuto, come oggi | uguale | uguale | uguale |
+
+**Le regole.**
+1. **Il mese in euro è il livello più alto**, e da lui escono la settimana e il giorno (2026-11-21 (7): un quarto a
+   settimana, un settimo della settimana al giorno, la quarta settimana fino al rinnovo; il giorno non usato passa ai
+   giorni dopo della stessa settimana).
+2. **Il tetto di token al giorno per atleta resta e diventa per piano**: `app.ai.daily-athlete-token-cap`, oggi 500.000
+   per tutti, è la quota del giorno del piano. Non è un secondo tetto accanto a quello in euro: è lo stesso, detto in
+   token per il fusibile che c'è già.
+3. **I contatori di oggi restano, con i numeri del piano** (la tabella). Il Premium non ha ancora le sue variabili: si
+   aggiungono accanto a `free` e `paid`. Il secchio delle domande (dieci di fila, una ogni cinquantotto minuti) è
+   calcolato sulle 25 di oggi: si ricalcola sul numero del piano.
+4. **Il Pro scende da 2 € a 1 €**: il doppio del costo atteso (0,50 €) e tre volte quello degli utenti regolari
+   (0,26–0,30 € al mese, 0,013 € nel giorno d'uso), ma più stretto dell'1,60 € che il tetto di oggi lascia. Il Premium
+   resta a 3 €: a 2,50 € l'utente più pesante misurato (2,58 € al mese, 0,086 € al giorno) verrebbe fermato. Il Gratuito
+   resta a 0,20 €: cinque domande a settimana e tre foto al mese costano 0,10–0,13 €.
+5. **Nessuna sezione dell'utilizzo sempre visibile.** Chi vede che ne usa poco, o che fra poco si rinnova, è spinto a
+   consumare. L'utilizzo si dice solo quando serve: un avviso all'80% della settimana, e al limite la frase di Java con
+   quando si riparte (il giorno, la settimana o il rinnovo). **E mai un numero diverso dal vero**: sovrastimare l'uso a
+   chi paga è un'informazione falsa, scartata.
+6. **Il fusibile di tutta l'applicazione resta** (10 milioni di token e 1.000 chiamate al giorno), ma è misurato su
+   sette utenti: prima di aprire gli abbonamenti va rialzato sul numero dei paganti, o spegne il coach a tutti
+   (`TheFuseHasAPriceInEurosTest` fa ridecidere il prezzo quando si tocca).
+7. **Gli account senza limiti restano i due dei fondatori** (`AI_UNLIMITED_ACCOUNTS`). **I tester hanno il Premium**: così
+   il loro consumo dice quanto costa davvero un Premium, che oggi si misura su una persona sola.
+8. **Oltre un limite l'app continua**: i testi automatici li scrive il codice, come nel Gratuito, e nessuna pagina si
+   ferma.
+
+**Cosa non è fatto.** Niente di questo è nel codice né nei file di configurazione: è in `docs/lavoro/DA-FARE.md` §97, e
+`docs/prodotto/LIMITI.md` cambia nello stesso commit che cambia un limite (`TheLimitsPageIsCurrentTest`).
+
+## 2026-11-21 (9) — La cartolina: «Salva l'immagine» e «Condividi» affiancati subito sotto, poi «Modifica la card» e «Cambia foto»
 
 Davide, 21/11, con una cattura della cartolina e la schermata del carosello accanto: *«la schermata per creare la carta da
 condividere deve presentare i due bottoni come nella schermata che c'è nel carosello. Sotto il bottone modifica card che si apre e

@@ -1672,6 +1672,7 @@ found in the wrong place on the day it is needed (scan S-036); `EveryVariableIsD
 | `APP_RATELIMIT_REGISTRATIONS_PER_HOUR` | `50`: sign-ups per hour across the whole platform, counted in the database before the password is hashed. Past it the form says to try again in an hour, and the security log says `Registration refused: the platform's hourly ceiling`. Raise it for the hour of a wave of invitations (scan round 3, GDPR-2). **It can also be filled from outside**: at three an hour per network, seventeen networks fill fifty, and every real sign-up then reads «try again in an hour» for as long as that lasts (scan round 4). If the security log shows the ceiling hour after hour with no invitations out, it is an attack: raising the ceiling only raises what the attacker must fill - block the networks, and look at the `PENDING` rows it left (`created_at` in that window). |
 | `PORT` | Injected by Railway; `8080` locally (§6.4). |
 | `APP_ORIGIN_AUTH_SECRET` | Empty (switched off). The secret that Cloudflare's Transform Rule «Myono production X-Origin-Auth» adds as `X-Origin-Auth` on `www.myono.it`: copy it from Cloudflare (Rules → Transform Rules → that rule → the header's value), never from a chat. With it, a request that carries it takes the athlete's address from `CF-Connecting-IP`; the others are read as before. At least 32 characters among letters, digits, `-` and `_`, or the application does not start; two values separated by a comma while it changes. Step 4 of §10ter. |
+| `APP_TURNSTILE_SECRET` | Empty (the check is off). The secret key of Cloudflare's Turnstile widget «Myono prod»: copy it from Cloudflare (Turnstile → Myono prod → Settings → Secret key), never from a chat. With it, the registration shows the security check and refuses a form whose token Cloudflare does not confirm, before the network's and the platform's hourly counts; the public key is `app.turnstile.site-key` in `application-prod.properties`. Without it, everything as before. §10ter. |
 | `APP_ORIGIN_AUTH_REQUIRED` | `false`. `true` only at step 8 of §10ter: once `www` answers through Cloudflare, the secret is proven to match, and **the build 55 no longer opens `www.hybrx.it`**, which does not pass through Cloudflare and would get 403 on everything. Every request without the secret then gets 403, without a page, except the GET of the three health pages. With `true` and no secret the application does not start. |
 
 Replace `Postgres` with the actual Railway database service name. Keep references rather than copying
@@ -1862,11 +1863,13 @@ un ambiente di test arriverà dopo (`docs/lavoro/DA-FARE.md` §91).
   rosso), `.gitleaksignore` (un falso allarme per riga, nella forma `commit:file:regola:riga`), `spotbugs-exclude.xml`.
   Per Dependency-Check un file non c'è ancora, come in Fedelix: al primo falso allarme si aggiunge
   `dependency-check-suppressions.xml` con la stessa regola, e la riga `suppressionFile` nel pom.
-- **Dependency-Check solo quando la PR cambia il `pom.xml`, e ogni notte** (dal 13/11, come in Fedelix): il giro
-  notturno `vulnerabilities.yml` (2:17 UTC, o a mano da Actions → «Vulnerabilità» → «Run workflow») aggiorna il
-  database NVD, lo salva e controlla `main`; le PR riprendono la sua copia. Un giro notturno rosso vuol dire una
+- **Dependency-Check solo quando la PR cambia il `pom.xml`, e ogni lunedì** (dal 13/11, come in Fedelix; ogni notte fino
+  al 21/11, poi il lunedì come Fedelix, per i minuti gratuiti di GitHub - Luca: *«cambia solo lo Scan il lunedì»*): il giro
+  `vulnerabilities.yml` (il lunedì alle 2:17 UTC, o a mano da Actions → «Vulnerabilità» → «Run workflow») aggiorna il
+  database NVD, lo salva e controlla `main`; le PR riprendono la sua copia. Una vulnerabilità uscita il martedì si vede
+  quindi al più tardi il lunedì dopo, o alla prima PR che cambia il `pom.xml`. Un giro del lunedì rosso vuol dire una
   vulnerabilità da 7 in su in una libreria già in produzione, o un aggiornamento del database fallito: si legge il log,
-  e si aggiorna la libreria con una PR. Va guardato subito anche per un altro motivo: finché la notte non rinnova la
+  e si aggiorna la libreria con una PR. Va guardato subito anche per un altro motivo: finché il lunedì non rinnova la
   copia, le PR controllano con quella vecchia, senza avvisare. GitHub manda l'avviso di un giro rosso a chi ha cambiato
   per ultimo la riga del `cron`; chi guarda davvero è Luca, da Actions → «Vulnerabilità».
 - **Il segreto `NVD_API_KEY`, in due posti**: Settings → Secrets and variables → **Actions** e → **Dependabot**, perché
@@ -2311,6 +2314,49 @@ of model.
 
 The nightly purge keeps **90 days**, so that is the depth of the cost history. Raising it is one
 constant (`KEEP_AI_CALLS_FOR` in `NightlyJobs`).
+
+#### Il costo misurato per utente (21/11/2026)
+
+Letto da Luca sulla scheda «Data» del database di produzione, il 21/11/2026, per il business plan (Luca: *«Salva
+questi dati dei costi per poterli recuperare all'occorrenza»*). Ultimi 30 giorni, gpt-6-luna, prezzi di
+`AiSpendMeter` e 1 € = 1,124 $. Sono **7 utenti con almeno una chiamata, tutti `FREE` in `users.plan`** (il
+`PAID` non lo scrive nessuno, sopra), e ricevono tutto: i commenti automatici della Home, la chat, le foto.
+
+| Chi | € in 30 giorni | Giorni attivi | € per giorno attivo |
+|---|---|---|---|
+| Il primo, senza limiti, ogni giorno (Davide) | 2,581 | 30 | 0,0860 |
+| Il secondo | 0,304 | 24 | 0,0127 |
+| Il terzo | 0,263 | 21 | 0,0125 |
+| Il quarto | 0,109 | 17 | 0,0064 |
+| Il quinto | 0,096 | 16 | 0,0060 |
+| Tutti e 7 | ~3,44 (media 0,492, mediana 0,109) | media 17,6 | 0,0280 |
+
+Dove va la spesa (le cinque funzioni più care): `advice:box-load` 1,30 € (481 chiamate), `advice:box-last_session`
+0,61 € (368), `chat` 0,47 € (99), `advice:box-plans` 0,25 € (162), `advice:box-nutrition` 0,18 € (109). **I
+commenti automatici della Home sono circa due terzi della spesa, la chat un settimo.** Il menu «Uso di oggi» di
+Davide diceva lo stesso giorno 2,00 € per lui e 2,70 € per tutti dal 1° del mese.
+
+Nel business plan diventano: Premium 2,50 € al mese (un uso come quello del primo), Pro 0,50 € (gli utenti
+regolari stanno a 0,26–0,30 €, 0,38 € se usassero l'app ogni giorno), Gratuito 0,10 € se perde i commenti automatici. Il campione è di 7 persone: con gli
+abbonamenti veri si rilegge. La query, che non restituisce né email né id; i prezzi sono quelli di gpt-6-luna,
+quindi vale solo per le sue righe (`AND model LIKE 'gpt-6-luna%'` se nella finestra ce ne sono altre):
+
+```sql
+WITH c AS (
+  SELECT user_id, (created_at AT TIME ZONE 'Europe/Rome')::date AS giorno,
+         (GREATEST(COALESCE(input_tokens,0) - COALESCE(cached_input_tokens,0), 0) * 0.10
+          + LEAST(COALESCE(cached_input_tokens,0), COALESCE(input_tokens,0)) * 0.01
+          + COALESCE(output_tokens,0) * 0.50) / 1e6 / 1.124 AS eur
+  FROM ai_calls WHERE created_at > now() - interval '30 days'
+)
+SELECT ROW_NUMBER() OVER (ORDER BY SUM(eur) DESC) AS posizione,
+       ROUND(SUM(eur)::numeric, 3) AS eur_30g, COUNT(DISTINCT giorno) AS giorni_attivi,
+       ROUND((SUM(eur) / COUNT(DISTINCT giorno))::numeric, 4) AS eur_per_giorno_attivo
+FROM c GROUP BY user_id ORDER BY SUM(eur) DESC;
+```
+
+Per piano basta unire `users` su `user_id` e raggruppare per `plan`; per funzione, aggiungere `feature` alla `WITH`
+e raggruppare per quella.
 
 ### The second check (since 25/09/2026)
 
@@ -2967,8 +3013,25 @@ revisioni indipendenti (codice, sistemista, sicurezza), e il piano qui sotto è 
 - **La regola** «Myono production X-Origin-Auth»: su `www.myono.it` *imposta* (`set`, non `add`) `X-Origin-Auth` con un
   segreto di 64 caratteri, generato e scritto su Cloudflare senza passare da una chat. Si legge solo dal pannello (Rules →
   Transform Rules → la regola → il valore dell'intestazione).
-- **Il widget Turnstile** «Myono» per `myono.it`, modalità Managed, chiave pubblica `0x4AAAAAAGL-TY-UsMFKtqbl`. La chiave
-  segreta è nel pannello (Turnstile → Myono). Nessuna pagina lo usa ancora.
+- **Il widget Turnstile** «Myono prod» per `myono.it` e per il dominio di `www.hybrx.it` (la build 55 apre il dominio di prima), modalità Managed, chiave
+  pubblica `0x4AAAAAAGL-TY-UsMFKtqbl` (in `application-prod.properties`). La chiave segreta è nel pannello (Turnstile → Myono prod) e
+  va su Railway come `APP_TURNSTILE_SECRET`: da lì la registrazione mostra la verifica sopra «Crea account» e rifiuta un modulo
+  senza un gettone buono, **prima** del conto della rete e del tetto della piattaforma, con la frase «Non siamo riusciti a
+  completare la verifica di sicurezza. Riprova.»; se Cloudflare non risponde, la registrazione non passa. Le verifiche di una
+  rete passano dal tetto dei suoi rifiuti (20 all'ora). **Dal 21/11 sera anche l'accesso** (`SignInCheck`): i primi dieci
+  tentativi di una rete in un quarto d'ora (quelli passati dai limiti al minuto; un accesso riuscito restituisce il suo posto)
+  passano come sempre; dall'undicesimo la pagina mostra la verifica sopra «Accedi» e un
+  invio senza un gettone buono non arriva alla password (400, la stessa frase); oltre il trentesimo la rete aspetta il quarto
+  d'ora (429, «Riprova fra un quarto d'ora»), accanto ai limiti al minuto di prima. Senza la chiave il gradino di mezzo non c'è,
+  e restano i trenta. La CSP si apre a `challenges.cloudflare.com` sulla registrazione e sull'accesso, con i suoi inoltri
+  (`PageContentSecurity`). Senza la chiave, tutto come prima. **Accesa il 21/11** (chiave su Railway, deploy della PR #152): il
+  riquadro si spunta da solo nel browser del telefono e nell'app Android (provato da Luca). **Da guardare**: le righe `Turnstile
+  refused N forms` nel registro, e un `ERROR` «private key on Railway is wrong» vuol dire chiave sbagliata; se la frase della
+  verifica compare a qualcuno che non è un programma, si toglie la variabile.
+- **Il reindirizzamento** «myono.it -> www.myono.it» (Luca: *«Miono dovrà funzionare anche solo scrivendo miono.it»*): 301 verso
+  `https://www.myono.it` con lo stesso percorso e i parametri, come su Fedelix. Vale solo su un record arancione: si accende al
+  passo 6, quando `myono.it` passa da Aruba (`A 62.149.128.40`, grigio) a `A 192.0.2.1` arancione, l'indirizzo finto che usa
+  anche Fedelix.
 
 **Rischio accettato, come in Fedelix: SSL «Full».** Fra Cloudflare e Railway il traffico è cifrato, ma Cloudflare non verifica il
 certificato di Railway: lo chiede Railway, perché con «Full (strict)» durante il rinnovo del suo certificato gli atleti vedrebbero
@@ -2997,14 +3060,21 @@ un errore 526. Chi stesse su quel tratto leggerebbe il segreto e il traffico; l'
 L'ordine conta: dietro Cloudflare l'ultimo passaggio di `X-Forwarded-For` è Cloudflare, e senza il passo 4 i limiti per rete di
 accesso e registrazione scatterebbero per tutti gli atleti insieme.
 
-4. **`APP_ORIGIN_AUTH_SECRET` su Railway**, con il valore della regola di Cloudflare (almeno 32 caratteri fra lettere, cifre,
+4. **`APP_ORIGIN_AUTH_SECRET` su Railway** (**fatto il 21/11**, il deploy delle 20:05 è partito: il valore è stato accettato), con il valore della regola di Cloudflare (almeno 32 caratteri fra lettere, cifre,
    `-` e `_`: un valore diverso, virgolette comprese, ferma l'avvio e Railway tiene il deploy di prima). Da solo non cambia
    niente: nessuna richiesta porta ancora il segreto.
-5. **I nameserver su Aruba**: `destiny.ns.cloudflare.com` e `lou.ns.cloudflare.com`. Fino a 72 ore di propagazione, con
+5. **I nameserver su Aruba** (**fatto il 21/11** alle 21:35 circa, con la posta lasciata su Aruba; il DNSSEC di Aruba era spento, e
+   i tre record che la scansione non aveva visto - la firma DKIM `a1._domainkey`, `_railway-verify.www`, `_autodiscover._tcp` -
+   copiati prima a mano dalle catture di Luca): `destiny.ns.cloudflare.com` e `lou.ns.cloudflare.com`. Fino a 72 ore di propagazione, con
    richieste dalle due strade: tutto il DNS è ancora grigio, quindi gli atleti vanno a Railway come prima.
 6. **Quando Cloudflare scrive «Active» sulla zona e il certificato è attivo** (SSL/TLS → Edge Certificates, «Active»; o la GET
-   di `ssl/certificate_packs`), **`www` arancione**. Da qui gli atleti passano da Cloudflare.
-7. **La prova che il segreto combacia**, entro un'ora: un accesso sbagliato da `www.myono.it` deve lasciare nel registro
+   di `ssl/certificate_packs`), **`www` arancione**, e **`myono.it` diventa `A 192.0.2.1` arancione** (il reindirizzamento a
+   `www` si accende). Da qui gli atleti passano da Cloudflare. **Fatto il 21/11 alle 22:10**: zona attiva, certificato di Let's
+   Encrypt (con quello di riserva di Google) per `myono.it` e `*.myono.it`. Nella prima ora le richieste arrivavano ancora
+   dirette a Railway (nei registri http l'indirizzo è quello del telefono, non di Cloudflare): i resolver tengono la risposta di
+   Aruba fino a un giorno.
+7. **La prova che il segreto combacia** (un primo accesso sbagliato di Luca il 21/11, `Login failed` con il suo indirizzo, era
+   ancora arrivato diretto: la prova vera è quando i registri http mostrano indirizzi di Cloudflare), entro un'ora: un accesso sbagliato da `www.myono.it` deve lasciare nel registro
    `SECURITY` una riga `Login failed ip=…` con il proprio indirizzo, non uno di Cloudflare (104.16.0.0/13, 172.64.0.0/13 e
    gli altri della sua pagina «IP ranges»). Una riga `Origin secret did not match` vuol dire valore sbagliato su Railway: si
    corregge subito, o `www` torna grigio.

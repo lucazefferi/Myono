@@ -113,7 +113,7 @@ class ARefusedSignInKeepsTheAddressTest {
 
     private static MockMvc mvc() {
         return MockMvcBuilders.standaloneSetup(new AuthController(mock(RegistrationService.class),
-                new PasswordPolicy(), new RateLimiter(), new ClientIpResolver(), 3, 20)).build();
+                new PasswordPolicy(), new RateLimiter(), new ClientIpResolver(), 3, 20, app.myono.security.Turnstiles.off(), new app.myono.security.CurrentUserProvider(), new app.myono.security.SignInCheck(new app.myono.util.RateLimiter(), app.myono.security.Turnstiles.off()))).build();
     }
 
     /** The opening tag of the field with this id. */

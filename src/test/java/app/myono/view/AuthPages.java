@@ -32,12 +32,22 @@ public final class AuthPages {
     private final MockMvc mvc;
 
     public AuthPages() {
+        this(app.myono.security.Turnstiles.off());
+    }
+
+    /** Con la verifica di Cloudflare data: spenta, o accesa con una chiave pubblica (21/11, Turnstile). */
+    public AuthPages(app.myono.security.Turnstile turnstile) {
+        this(turnstile, new app.myono.security.SignInCheck(new RateLimiter(), app.myono.security.Turnstiles.off()));
+    }
+
+    /** E con il conto degli accessi della rete dato: quando la pagina d'accesso mostra la verifica (21/11). */
+    public AuthPages(app.myono.security.Turnstile turnstile, app.myono.security.SignInCheck signInCheck) {
         when(registration.register(any())).thenReturn(RegistrationResult.ok());
         when(registration.latestBirthDate()).thenReturn(LocalDate.of(2010, 9, 27));
         ClientIpResolver ips = mock(ClientIpResolver.class);
         when(ips.resolve(any())).thenReturn("203.0.113.9");
         mvc = MockMvcBuilders.standaloneSetup(new AuthController(registration, new PasswordPolicy(),
-                new RateLimiter(), ips, 3, 20)).setValidator(TestValidators.withTheMessages()).build();
+                new RateLimiter(), ips, 3, 20, turnstile, new app.myono.security.CurrentUserProvider(), signInCheck)).setValidator(TestValidators.withTheMessages()).build();
     }
 
     /** {@code /login} con questi parametri a coppie e questo flash, resa intera. */

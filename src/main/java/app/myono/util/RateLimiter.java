@@ -165,6 +165,15 @@ public class RateLimiter {
     }
 
     /**
+     * How many requests a stranger's key still has in its window, without spending one: {@code capacity} for a key that
+     * is not there yet. For a page that draws differently once a limit is half spent ({@code SignInCheck}, 21/11).
+     */
+    public long available(String key, long capacity, Duration window) {
+        Limit limit = strangers.forWindow(window).getIfPresent(key);
+        return limit == null ? capacity : limit.bucket().getAvailableTokens();
+    }
+
+    /**
      * Consumes one token of a signed-in athlete's own limit, on the athletes' shelf.
      *
      * @param resource what is limited, e.g. {@code "chat"}; the key is the resource and the athlete

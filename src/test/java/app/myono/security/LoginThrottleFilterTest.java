@@ -46,7 +46,7 @@ class LoginThrottleFilterTest {
         chain = mock(FilterChain.class);
         ClientIpResolver ips = mock(ClientIpResolver.class);
         when(ips.resolve(any())).thenReturn("203.0.113.7");
-        filter = new LoginThrottleFilter(rateLimiter, ips, 5, 30);
+        filter = new LoginThrottleFilter(rateLimiter, ips, 5, 30, new app.myono.security.SignInCheck(new app.myono.util.RateLimiter(), app.myono.security.Turnstiles.off()));
     }
 
     @Test

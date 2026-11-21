@@ -228,6 +228,10 @@ informativo senza vendor lock-in.
   > dire una cosa sola, e il ramo «libera» impiegava ~250 ms di BCrypt in più. Scan S-026.
 - Accettazione: dato inserito → record in `users` con hash BCrypt, redirect al login
   con esito; l'utente non è autenticato automaticamente.
+- **[v4.581]** Verifica di Cloudflare Turnstile, quando su Railway c'è `APP_TURNSTILE_SECRET`: il widget sopra «Crea
+  account», e un modulo senza un gettone che Cloudflare conferma non passa («Non siamo riusciti a completare la verifica di
+  sicurezza. Riprova.»), **prima** del limite per rete e del tetto della piattaforma; ogni verifica spende un posto del tetto
+  dei rifiuti della rete, e quella passata lo restituisce. Senza la chiave, niente verifica (DECISIONI 2026-11-21 (4)).
 - **[v4.73]** Limite: tre registrazioni all'ora per rete, contate sui **moduli che
   arrivano al database**; un modulo rifiutato prima (password diverse, meno di sedici
   anni, password comune, un consenso mancante) non spende il posto, e i rifiuti hanno un
@@ -860,9 +864,9 @@ informativo senza vendor lock-in.
 > mesi del piano (al più tre) come il calendario di «Attività programmate», e in fondo «Sì, metti a calendario» o «No, cambio
 > qualcosa», con un riquadro: le parole rifanno la proposta, che torna lì, e niente va nel calendario finché non arriva il sì.
 > Sostituisce la lista delle settimane del 06/11 (`docs/DECISIONI.md`, 2026-11-07 (25)).
-> **[v4.581] (2026-11-21)** **Sotto la cartolina «Salva l'immagine» e «Condividi» affiancati**, come nel carosello; sotto,
+> **[v4.584] (2026-11-21)** **Sotto la cartolina «Salva l'immagine» e «Condividi» affiancati**, come nel carosello; sotto,
 > «Modifica la card» e «Cambia foto». Dove condividere non c'è, «Salva l'immagine» prende la riga (`docs/DECISIONI.md`,
-> 2026-11-21 (3)).
+> 2026-11-21 (9)).
 > **[v4.537] (2026-11-12)** **La cartolina parte già fatta, e le scelte si aprono da «Modifica la card»**: pulito, logo
 > chiaro a destra, scritte chiare, in riga, al centro; il nome dell'allenamento, i «Rimetti» e le sei righe di scelte in una
 > piega che si apre e si richiude con un bottone (`docs/DECISIONI.md`, 2026-11-12 (5)).
@@ -4414,6 +4418,13 @@ insider infrastrutturale.
 
 - **Throttling login**: filtro Bucket4j *prima* dell'autenticazione — 5 tentativi/min
   per chiave IP+email e 30/min per solo IP; superata la soglia, risposta 429.
+  > **[v4.583] (2026-11-21)** I numeri di oggi sono in `docs/prodotto/LIMITI.md` (10 al minuto per rete dal 14/11). In più,
+  > gli accessi di una rete in un quarto d'ora (`SignInCheck`; quelli passati dai limiti al minuto, e un accesso riuscito
+  > restituisce il suo posto): i primi dieci come sempre; dall'undicesimo la pagina mostra la
+  > verifica di Cloudflare Turnstile sopra «Accedi», e un invio senza un gettone che Cloudflare conferma risponde 400 («Non
+  > siamo riusciti a completare la verifica di sicurezza. Riprova.») senza che la password si guardi; oltre il trentesimo 429
+  > per il resto del quarto d'ora («Riprova fra un quarto d'ora»). Senza la chiave di Turnstile il gradino di mezzo non c'è
+  > (DECISIONI 2026-11-21 (6)).
 - Niente remember-me nell'MVP.
 - Cambio password: richiede la password attuale.
 
@@ -4493,11 +4504,20 @@ come header tramite listener `htmx:configRequest`.
 Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self';
   img-src 'self' data:; connect-src 'self'; object-src 'none'; frame-ancestors 'none';
   base-uri 'self'; form-action 'self'
+  (su /register, /register/expired, /login, /login/throttled e /login/refused: script-src 'self' https://challenges.cloudflare.com
+   e frame-src https://challenges.cloudflare.com, per la verifica di Turnstile)
 Strict-Transport-Security: max-age=31536000; includeSubDomains
 X-Content-Type-Options: nosniff
 Referrer-Policy: no-referrer
 Permissions-Policy: microphone=(self), geolocation=(), camera=()
 ```
+
+> **[v4.583] (2026-11-21)** Anche l'accesso apre la CSP a Turnstile: il widget compare lì oltre i dieci tentativi della rete in
+> un quarto d'ora (§7.2, DECISIONI 2026-11-21 (6)).
+
+> **[v4.581] (2026-11-21)** La CSP era una sola per tutte le pagine. Dal 21/11 la registrazione la apre allo script e al riquadro
+> di Cloudflare Turnstile (`PageContentSecurity`, che sceglie dal percorso); ogni altra pagina tiene quella sopra (DECISIONI
+> 2026-11-21 (4)).
 
 > **[v4.193] (2026-10-10)** La `Permissions-Policy` sceglie dal percorso (`PagePermissions`): sul solo `GET
 > /allenamento/corsa`, la corsa dal vivo, `geolocation=(self), microphone=(), camera=()`; su ogni altra risposta quella
@@ -5383,7 +5403,7 @@ modifica di dipendenza+config, non di codice.
 |---|---|---|---|
 | **[v1.1]** `/` | landing | Vetrina pubblica: cosa fa il prodotto, i piani, le due porte | pubblico |
 | **[v1.1]** `/privacy-policy` | legal/privacy | Informativa, collegata da dove si dà il consenso | pubblico |
-| `/login`, `/register` | auth/login, auth/register | Form con CSRF, errori inline, **[v1.1]** selettore lingua. **[v4.73]** `/login?suspended`; `/register?scaduta` (il modulo scaduto torna com'era scritto); da anonimi il piè di pagina porta all'informativa | pubblico |
+| `/login`, `/register` | auth/login, auth/register | Form con CSRF, errori inline, **[v1.1]** selettore lingua. **[v4.73]** `/login?suspended`; `/register?scaduta` (il modulo scaduto torna com'era scritto); da anonimi il piè di pagina porta all'informativa. **[v4.582]** Da collegati la `GET` delle due pagine rimanda a `/dashboard` (21/11, DECISIONI 2026-11-21 (5)); l'invio dei due moduli no | pubblico |
 | **[v1.1]** `/welcome/{step}` | onboarding/* | Primo accesso: ~~corpo, discipline, obiettivi, foto, prima scheda~~ **[v4.75]** corpo, misure, discipline, obiettivi, la scheda della palestra (a chi alza pesi), ~~la settimana proposta (dove c'è un modello)~~ (**[v4.171]** tolta il 09/10), le note, la foto, la sincronizzazione. **[v4.323]** Dal 31/10: corpo, discipline e livello di ognuna, la settimana tipo, l'obiettivo di peso, le note, la sincronizzazione (telefono e `.FIT`), il piano con le schede della palestra. **[v4.73]** I numeri con la virgola, e il server che guarda la forma (i campi che si possono nascondere senza vincoli del browser); ogni passo scrive solo i suoi campi; le note che non si salvano tornano nella casella (PRG) **[v4.74]** Le barre in quattro stati (fatta, saltata, questa, da fare); il benvenuto nomina solo i passi che l'atleta farà; alla fine ogni uscita - ~~la settimana proposta,~~ il profilo, la home - chiude la configurazione (`POST /welcome/close` con `to` fra `/dashboard`, ~~`/planned`,~~ `/profile`) **[v4.76]** e `/goals`, e sulla fine anche il marchio e il profilo della barra in alto chiudono; la data di nascita nella piega del nome è un campo di testo (gg/mm/aaaa) | USER |
 | `/dashboard` | dashboard/index | **[v4.23]** La data e il saluto, la condizione fisica con il check-up e il coach, l'allenamento in corso, i tuoi numeri, «Oggi», la settimana, l'ultima seduta, **[v4.33]** la porta dell'alimentazione (`?pasto` apre il foglio del pasto), **[v4.44]** il monitor del cibo, **[v4.48]** con il pasto nella piega in fondo alle cifre (`?pasto` apre la piega), sette giorni, ~~volume~~ **[v4.80]**, note. **[v4.149]** `?seduta=ID&foglio=quando` (o `allenamento`, `nota`) apre il foglio di una casella di una seduta delle tre settimane; i fogli mandano `back=dashboard` a `POST /planned/{id}`, che torna qui | USER |
 | `/activities/{id}` | activity/detail | Un allenamento importato in dettaglio: metriche, grafici, zone FC. **[v1.1]** Non c'è più un elenco: lo storico li elenca già, e ci si arriva da lì. **[v4.31]** Il nome dell'attività come titolo, la disciplina e la data nell'occhiello, il tempo effettivo, i lap, «Elimina attività» in fondo | USER (owner) |
@@ -6190,7 +6210,7 @@ l'identità applicativa resta il record `users`.
 | ADR-11 | Output LLM: Markdown → sanitizer server-side | Render client con lib JS | XSS chiuso alla radice, CSP intatta (§7.8) |
 | ADR-12 | Modello LLM di classe mini, configurabile | Modello top di gamma fisso | Qualità guidata dai dati, costi molto inferiori (§9.2) |
 | ADR-13 | BCrypt(12) con DelegatingPasswordEncoder | Argon2id | Nativo, zero dipendenze, migrabile in modo trasparente (§7.2) |
-| ADR-14 | Asset self-hosted, no CDN | CDN pubbliche | CSP severa, no dipendenze terze, GDPR (§5.2) |
+| ADR-14 | Asset self-hosted, no CDN | CDN pubbliche | CSP severa, no dipendenze terze, GDPR (§5.2). **[v4.581]** Un'eccezione, scritta: lo script di Cloudflare Turnstile sulla sola registrazione, che non è un asset ma la verifica stessa (§7.5); **[v4.583]** e sull'accesso, oltre i dieci tentativi della rete (§7.2) |
 | ADR-15 | Virtual threads on; no WebFlux | Stack reactive | Scalabilità I/O con codice imperativo (§8.7) |
 | ADR-16 | Flyway unica autorità sullo schema | hibernate ddl-auto | Estensioni non esprimibili da ORM, schema riproducibile (§6.5) |
 | **ADR-17 [v1.1]** | UI bilingue EN/IT con preferenza sull'account | Solo italiano | Codice e documentazione in inglese; utenti italiani serviti comunque (§3.5) |

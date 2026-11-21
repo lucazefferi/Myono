@@ -44,6 +44,19 @@ public class AuthController {
     private final ClientIpResolver clientIpResolver;
     private final long registrationsPerHour;
     private final long refusalsPerHour;
+    private final app.myono.security.Turnstile turnstile;
+    private final app.myono.security.CurrentUserProvider currentUserProvider;
+    private final app.myono.security.SignInCheck signInCheck;
+
+    /**
+     * Chi è già entrato e apre l'accesso o la registrazione va alla Home (21/11, Luca: *«riesca a raggiungere register anche
+     * quando sono loggato»*). Non era un buco - le due pagine sono pubbliche, e da lì si creava al più un secondo account o si
+     * entrava con un altro - ma una porta d'ingresso per chi è già dentro. Chi è dentro lo dice {@code CurrentUserProvider},
+     * come per la pagina iniziale ({@code LandingController}): una domanda, una risposta. Solo le due pagine: un invio che
+     * arriva da collegato (un doppio tocco su «Accedi», una scheda rimasta aperta) fa quello che faceva, perché rimandarlo
+     * alla Home a metà confonderebbe.
+     */
+    static final String ALREADY_IN = "redirect:/dashboard";
 
     public AuthController(
             RegistrationService registrationService,
@@ -51,13 +64,19 @@ public class AuthController {
             RateLimiter rateLimiter,
             ClientIpResolver clientIpResolver,
             @Value("${app.ratelimit.registration-per-hour-per-ip:3}") long registrationsPerHour,
-            @Value("${app.ratelimit.registration-refusals-per-hour-per-ip:20}") long refusalsPerHour) {
+            @Value("${app.ratelimit.registration-refusals-per-hour-per-ip:20}") long refusalsPerHour,
+            app.myono.security.Turnstile turnstile,
+            app.myono.security.CurrentUserProvider currentUserProvider,
+            app.myono.security.SignInCheck signInCheck) {
         this.registrationService = registrationService;
         this.passwordPolicy = passwordPolicy;
         this.rateLimiter = rateLimiter;
         this.clientIpResolver = clientIpResolver;
         this.registrationsPerHour = registrationsPerHour;
         this.refusalsPerHour = refusalsPerHour;
+        this.turnstile = turnstile;
+        this.currentUserProvider = currentUserProvider;
+        this.signInCheck = signInCheck;
     }
 
     /**
@@ -66,7 +85,11 @@ public class AuthController {
      */
     @GetMapping("/login")
     public String loginPage(HttpServletRequest request, Model model) {
+        if (currentUserProvider.find().isPresent()) {
+            return ALREADY_IN;
+        }
         chooseTheNotice(request, model);
+        showTheCheckIfAsked(request, model);
         // Sempre magenta e ciano, come la vetrina (Luca, 09/11: «Anche questa pagina deve avere colore vincolato magenta
         // ciano»): la porta d'ingresso e' del marchio, non della tavolozza che il browser ricorda dall'ultima volta
         // (ThemeAdvice.currentAccent, che qui e' scritta sopra: il gestore viene dopo i @ModelAttribute).
@@ -91,7 +114,9 @@ public class AuthController {
         String key = null;
         boolean alert = false;
         if (Boolean.TRUE.equals(model.getAttribute("throttled"))) {
-            key = "login.throttled";
+            // Un minuto, o il quarto d'ora della rete (SignInCheck): lo dice il filtro che ha rifiutato.
+            key = request.getAttribute(app.myono.security.LoginThrottleFilter.THROTTLED_NOTICE) instanceof String told
+                    ? told : "login.throttled";
             alert = true;
         } else if (request.getAttribute(app.myono.security.FailedLoginHandler.NOTICE) instanceof String refused) {
             key = refused;
@@ -110,7 +135,16 @@ public class AuthController {
 
     /** The refusals that ask for something now: type again, wait a few seconds. Pending and suspended are to know. */
     private static final java.util.Set<String> ALERTS = java.util.Set.of(
-            "login.error", app.myono.exception.ServerBusyException.SENTENCE);
+            "login.error", "login.failed.check", app.myono.exception.ServerBusyException.SENTENCE);
+
+    /**
+     * Il widget di Cloudflare sulla pagina d'accesso, solo quando il prossimo invio lo deve portare: la rete ha speso i
+     * dieci accessi liberi del quarto d'ora ({@code SignInCheck}, 21/11). Chi entra come sempre non lo vede mai.
+     */
+    private void showTheCheckIfAsked(HttpServletRequest request, Model model) {
+        String network = ClientIpResolver.networkOf(clientIpResolver.resolve(request));
+        model.addAttribute("turnstileSiteKey", signInCheck.siteKeyFor(network));
+    }
 
     /**
      * The sign-in page, saying that too many attempts have been made.
@@ -160,6 +194,7 @@ public class AuthController {
 
     private String drawnAgain(String username, String remember, HttpServletRequest request, Model model) {
         chooseTheNotice(request, model);
+        showTheCheckIfAsked(request, model);
         // The forward is the refused POST itself, so what was typed is still in it: the address goes back
         // into its field, cut where the field stops, and never anything from the password (D2). Only from the
         // forward: the page opens with a GET too, and /login/throttled?username=… opened by hand - a link anybody
@@ -176,6 +211,9 @@ public class AuthController {
     /** The registration page. */
     @GetMapping("/register")
     public String registerPage(Model model) {
+        if (currentUserProvider.find().isPresent()) {
+            return ALREADY_IN;
+        }
         model.addAttribute("form", new RegistrationForm());
         addFormLimits(model);
         return "auth/register";
@@ -213,6 +251,8 @@ public class AuthController {
     private void addFormLimits(Model model) {
         model.addAttribute("passwordMinLength", passwordPolicy.minLength());
         model.addAttribute("latestBirthDate", registrationService.latestBirthDate());
+        // La chiave pubblica del widget di Cloudflare, vuota quando la verifica è spenta: allora la pagina non lo mostra.
+        model.addAttribute("turnstileSiteKey", turnstile.siteKey());
     }
 
     /**
@@ -262,6 +302,28 @@ public class AuthController {
                 model.addAttribute("errorKey", refused);
             }
             return "auth/register";
+        }
+
+        // La verifica di Cloudflare (21/11, Turnstile), prima del conto della rete e del tetto della piattaforma: un
+        // programma che non la passa non spende i tre posti di una famiglia, né i cinquanta dell'ora di tutti (scan giro 4).
+        // Ogni verifica è una chiamata a Cloudflare, quindi passa prima dal tetto dei rifiuti della rete: un ciclo di
+        // gettoni falsi non diventa un ciclo di chiamate. Cloudflare che non risponde non lascia passare niente.
+        if (turnstile.enabled()) {
+            boolean asked = rateLimiter.tryConsume("register:refused:" + network, refusalsPerHour, Duration.ofHours(1))
+                    & rateLimiter.tryConsume("register:refused:site:" + site, REFUSALS_PER_SITE, Duration.ofHours(1));
+            if (!asked) {
+                model.addAttribute("errorKey", "registration.failed.rate-limited");
+                return "auth/register";
+            }
+            if (turnstile.check(request.getParameter(app.myono.security.Turnstile.FIELD), ip)
+                    != app.myono.security.Turnstile.Result.PASSED) {
+                model.addAttribute("errorKey", "registration.failed.check");
+                return "auth/register";
+            }
+            // Passata: il posto torna, il tetto dei rifiuti conta i rifiuti (revisione del 21/11). Su un indirizzo condiviso
+            // da tanti, un operatore mobile, le iscrizioni vere di tutti lo spendevano.
+            rateLimiter.giveBack("register:refused:" + network, Duration.ofHours(1));
+            rateLimiter.giveBack("register:refused:site:" + site, Duration.ofHours(1));
         }
 
         // Rate limit per network (spec §7.9) — counted on the forms that go to the database, and checked

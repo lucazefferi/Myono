@@ -80,6 +80,10 @@ public class SecurityConfig {
      * re-encoded as JPEG before storage and are served only through the authenticated owner-scoped
      * controller; meal and schedule images are not stored. None becomes a same-origin script asset.
      * Nonces would therefore add response-wide complexity without permitting any inline script.
+     *
+     * <p>Written by {@link PageContentSecurity} since 21/11, which keeps this policy for every page but the registration:
+     * there the Turnstile check needs Cloudflare's script and frame, and the policy names {@code challenges.cloudflare.com}
+     * for those two directives and nothing else.
      */
     private static final String CONTENT_SECURITY_POLICY =
             "default-src 'self'; script-src 'self'; style-src 'self'; "
@@ -302,7 +306,9 @@ public class SecurityConfig {
                         // has closed. Two doors, and taglio 10 works on the first.
                         .expiredSessionStrategy(expiredSession()))
                 .headers(headers -> headers
-                        .contentSecurityPolicy(csp -> csp.policyDirectives(CONTENT_SECURITY_POLICY))
+                        // La CSP di sempre, e sulle pagine con la verifica di Cloudflare anche il suo script e il suo
+                        // riquadro (21/11, Turnstile): uno scrittore solo, che sceglie dal percorso.
+                        .addHeaderWriter(new PageContentSecurity(CONTENT_SECURITY_POLICY))
                         .httpStrictTransportSecurity(hsts -> hsts
                                 .maxAgeInSeconds(31_536_000)
                                 .includeSubDomains(true))

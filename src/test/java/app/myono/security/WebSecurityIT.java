@@ -36,6 +36,9 @@ class WebSecurityIT extends DatabaseIntegrationTestBase {
     private MockMvc mockMvc;
 
     @Autowired
+    private org.springframework.jdbc.core.JdbcTemplate jdbc;
+
+    @Autowired
     private RateLimiter rateLimiter;
 
     @Autowired
@@ -167,12 +170,14 @@ class WebSecurityIT extends DatabaseIntegrationTestBase {
     @Test
     @DisplayName("the login page is public and carries the security headers")
     void loginPageIsPublicAndHardened() throws Exception {
+        // Dal 21/11 la politica della pagina d'accesso apre a Cloudflare Turnstile, e a nient'altro (SignInCheck).
         mockMvc.perform(get("/login"))
                 .andExpect(status().isOk())
                 .andExpect(header().string("Content-Security-Policy",
-                        "default-src 'self'; script-src 'self'; style-src 'self'; "
+                        "default-src 'self'; script-src 'self' https://challenges.cloudflare.com; style-src 'self'; "
                                 + "img-src 'self' data:; connect-src 'self'; object-src 'none'; "
-                                + "frame-ancestors 'none'; base-uri 'self'; form-action 'self'"))
+                                + "frame-ancestors 'none'; base-uri 'self'; form-action 'self'; "
+                                + "frame-src https://challenges.cloudflare.com"))
                 .andExpect(header().string("X-Content-Type-Options", "nosniff"))
                 .andExpect(header().string("Referrer-Policy", "no-referrer"))
                 .andExpect(header().string("X-Frame-Options", "DENY"))
@@ -193,6 +198,49 @@ class WebSecurityIT extends DatabaseIntegrationTestBase {
         assertThat(login.getHeaders("Permissions-Policy")).containsExactly("microphone=(self), geolocation=(), camera=()");
         var choice = mockMvc.perform(get("/allenamento")).andReturn().getResponse();
         assertThat(choice.getHeaders("Permissions-Policy")).containsExactly("microphone=(self), geolocation=(), camera=()");
+    }
+
+    /**
+     * La registrazione apre la CSP a Cloudflare Turnstile (21/11), sulla catena vera: con l'intestazione di Spring ancora
+     * registrata, lo scrittore che sceglie dal percorso non avrebbe scritto niente, e il widget non si sarebbe caricato
+     * senza un errore a schermo. Una politica sola per risposta. Dal 21/11 sera anche l'accesso, dove il widget compare
+     * oltre i dieci tentativi della rete; la vetrina resta quella di sempre.
+     */
+    @Test
+    @DisplayName("the sign-up and sign-in pages open the CSP to Cloudflare's check, and only they; one policy per response")
+    void onlyTheEntranceOpensTheCspToTheCheck() throws Exception {
+        var register = mockMvc.perform(get("/register")).andReturn().getResponse();
+        assertThat(register.getHeaders("Content-Security-Policy")).singleElement().satisfies(policy -> assertThat(policy)
+                .contains("script-src 'self' https://challenges.cloudflare.com;")
+                .endsWith("; frame-src https://challenges.cloudflare.com")
+                .doesNotContain("unsafe-inline"));
+        var login = mockMvc.perform(get("/login")).andReturn().getResponse();
+        assertThat(login.getHeaders("Content-Security-Policy")).singleElement()
+                .satisfies(policy -> assertThat(policy).endsWith("; frame-src https://challenges.cloudflare.com"));
+        var landing = mockMvc.perform(get("/")).andReturn().getResponse();
+        assertThat(landing.getHeaders("Content-Security-Policy")).singleElement()
+                .satisfies(policy -> assertThat(policy).doesNotContain("cloudflare"));
+    }
+
+    /**
+     * Chi è già entrato e apre l'accesso o la registrazione va alla Home (21/11), sulla catena vera: il collegamento lo
+     * riconosce Spring Security, non la prova.
+     */
+    @Test
+    @DisplayName("a signed-in athlete opening the sign-in or the sign-up page is sent to the Home")
+    void whoIsInIsSentHome() throws Exception {
+        java.util.UUID id = app.myono.ItUsers.insert(jdbc, "dentro");
+        jdbc.update("UPDATE users SET onboarding_done_at = now() WHERE id = ?", id);
+        String email = jdbc.queryForObject("SELECT email FROM users WHERE id = ?", String.class, id);
+        CurrentUserPrincipal athlete = new CurrentUserPrincipal(new CurrentUser(id, email, "Atleta",
+                app.myono.model.Role.USER), "x", app.myono.model.AccountStatus.ACTIVE);
+        mockMvc.perform(get("/login").with(org.springframework.security.test.web.servlet.request
+                        .SecurityMockMvcRequestPostProcessors.user(athlete)))
+                .andExpect(status().is3xxRedirection()).andExpect(redirectedUrl("/dashboard"));
+        mockMvc.perform(get("/register").with(org.springframework.security.test.web.servlet.request
+                        .SecurityMockMvcRequestPostProcessors.user(athlete)))
+                .andExpect(status().is3xxRedirection()).andExpect(redirectedUrl("/dashboard"));
+        mockMvc.perform(get("/register")).andExpect(status().isOk());
     }
 
     @Test

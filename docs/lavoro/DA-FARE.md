@@ -4481,10 +4481,10 @@ dall'API, con un token di Luca, tranne i nameserver su Aruba; e la porta del lot
 `CF-Connecting-IP`) su `main`, **spenta finché su Railway non c'è `APP_ORIGIN_AUTH_SECRET`**, non in un ramo (Luca: *«Su main,
 spento»*). Il passaggio si fa in tre passi di configurazione, in quest'ordine: il segreto su Railway, i nameserver su Aruba,
 dopo 72 ore l'obbligo (`APP_ORIGIN_AUTH_REQUIRED=true`); dettagli in `OPERAZIONI.md` §10ter e in DECISIONI 2026-11-21 (2).
-**Restano:** il reindirizzamento di `myono.it` verso `www` (Luca: *«Miono dovrà funzionare anche solo scrivendo miono.it»*; serve il
-permesso dei reindirizzamenti sul token); le chiamate lunghe al modello contro il tetto di 100-125 secondi di Cloudflare; il DNSSEC
-di Aruba da controllare prima e quello di Cloudflare dopo; Turnstile sulla
-registrazione e sul login, con le catture prima; l'obbligo (`APP_ORIGIN_AUTH_REQUIRED`) solo dopo l'uscita della build 55, che apre
+**Restano:** le chiamate lunghe al modello contro il tetto di 100-125 secondi di Cloudflare; il DNSSEC
+di Aruba da controllare prima e quello di Cloudflare dopo (fedelix.it fatto il 21/11; myono.it da martedì); uno script
+che tiene spento «Crea account» e «Accedi» finché il gettone di Turnstile non c'è (Turnstile è sulla registrazione e, oltre i dieci
+tentativi della rete, sull'accesso: fatti il 21/11); l'obbligo (`APP_ORIGIN_AUTH_REQUIRED`) solo dopo l'uscita della build 55, che apre
 `www.hybrx.it`; la pulizia della build 55 e l'app nuova. Il piano intero, rivisto da tre revisioni il 21/11, è in `OPERAZIONI.md`
 §10ter. L'informativa che nomina Cloudflare (la 1.34) è scritta e va in produzione con la PR #150, prima dei nameserver.
 
@@ -4513,6 +4513,36 @@ riga di ogni ora, `Request budget (measuring), last hour` - proporre i numeri a 
 
 **Se non si fa.** Un account solo può ancora tenere le 10 connessioni del database con molte richieste insieme, e un rifiuto
 dei limiti di oggi, raro, non si vede sulla pagina.
+
+## 97. I piani nell'app: Gratuito, Pro e Premium con le loro regole — *deciso (21/11), da fare*
+
+Luca, 21/11: i piani del business plan (`docs/DECISIONI.md`, 2026-11-07 (27) e 2026-11-21 (6)). Oggi tutti hanno tutto:
+`AthletePlan` ha `FREE` e `PAID` (scritto a mano), i tetti dei due piani sono uguali, il Premium non esiste.
+
+**Cosa serve.**
+- **Il Premium nel codice**, accanto a `FREE` e `PAID` (che diventa Pro), con la sua riga nel `CHECK` di `users.plan`.
+- **I tetti per piano** in `AiBudgetGuard` (la tabella di 2026-11-21 (8)): Pro 15 domande e 3 foto al giorno, Premium
+  50 e 15, 16 commenti della Home per tutti e due; il Gratuito **5 domande a settimana**, **3 foto al mese** e nessun
+  commento automatico. Le variabili del Premium accanto a `app.ai.free.*` e `app.ai.paid.*`, e il secchio delle domande
+  ricalcolato sul numero del piano.
+- **Il Gratuito senza AI automatica**: i commenti della Home, l'apertura e la chiusura della giornata li scrive il codice
+  (`CoachNudges`, frasi `messages*.properties`), non il modello. È due terzi della spesa misurata il 21/11
+  (`OPERAZIONI.md`, «Il costo misurato per utente»).
+- **La prova di 14 giorni di Premium** per ogni iscritto nuovo, e cosa vede quando finisce.
+- **Le funzioni per piano**: la giornata che si adatta e Salute nel Pro, i piani gara nel Premium; analisi, referti e
+  integrazione a tutti.
+- **La riorganizzazione per piano** (2026-11-21 (7)): «Riorganizza la settimana» a mano per tutti; la carta del mattino
+  che si riadatta da sola, i dolori e le sedute saltate dal Pro; la gara nel Premium.
+- **Il tetto di spesa al mese per atleta** (2026-11-21 (7) e (8)): 3 € Premium, **1 € Pro**, 0,20 € Gratuito, 1,50 €
+  nella prova; contato in euro dai token, sul mese del rinnovo; il 25% per settimana e un settimo della settimana per
+  giorno. `app.ai.daily-athlete-token-cap` diventa per piano ed è la quota del giorno (~1.000.000, ~337.000 e ~67.000
+  token). **Nessuna sezione dell'utilizzo**: un avviso all'80% della settimana e la frase di Java al limite; oltre il
+  limite l'app continua. Una riga in `docs/prodotto/LIMITI.md` nello stesso commit.
+- **Il fusibile di tutta l'applicazione** rialzato sul numero dei paganti, prima di aprire gli abbonamenti.
+- **I tester hanno il Premium** (2026-11-21 (8)); gli account senza limiti restano i due dei fondatori.
+
+**Si sblocca** con i pagamenti veri (§41 dipende dalla stessa cosa). *Se non si fa:* il business plan descrive dei piani
+che l'app non ha, e il costo dell'AI del Gratuito resta quello di oggi.
 
 ## 13. Promemoria — tutto quello che resta, in una tabella
 
@@ -4569,8 +4599,9 @@ ragione va in `docs/DECISIONI.md`. Il dettaglio di ogni sessione è nella §6, s
 | **§87** | Una regola fissa per una disciplina in un giorno | «la domenica mai palestra» in «Organizza», per tutte le settimane | il mock, poi Luca | mock prima (08/11) |
 | **§88** | La frase del mattino | le cinquanta frasi di `FRASI-DEL-MATTINO.md`, una al giorno, nella notifica (dopo la §75) o sulla Home; le «estratto» da controllare sulla fonte, la 43 a Davide | Luca: dove e come gira | in lista (09/11) |
 | **§89** | Il bundle id a Myono | app nuova su App Store Connect e Google Play, profilo di firma nuovo, segreti `HYBRX_*` ricreati con il nome nuovo | Luca | per Luca |
-| **§95** | Cloudflare davanti e l'app nuova, in un passaggio unico | zona, regole e Turnstile su Cloudflare fatti (21/11); la porta su main, spenta; restano i nameserver, il reindirizzamento di `myono.it`, il DNSSEC, Turnstile nelle pagine, l'app nuova e la pulizia della build 55 | Luca: il segreto su Railway, i nameserver su Aruba, il permesso dei reindirizzamenti | in corso (21/11) |
+| **§95** | Cloudflare davanti e l'app nuova, in un passaggio unico | zona, regole, reindirizzamento e Turnstile su Cloudflare fatti (21/11); la porta su main con il segreto su Railway, l'informativa 1.34; restano i nameserver, `www` e `myono.it` arancioni dopo il certificato, il DNSSEC, Turnstile nelle pagine, l'app nuova e la pulizia della build 55 | Luca: i nameserver su Aruba | in corso (21/11) |
 | **§96** | Il resto del lotto B | ~~il disco sulle altre foto, il conto in misura, i 429 e 503 che si vedono~~ fatti il 15/11; resta il rifiuto acceso sui numeri misurati | una settimana di registri (dal 22/11) | in corso
+| **§97** | I piani nell'app | il Premium nel codice, i tetti per piano, il Gratuito senza AI automatica con 3 foto al mese, la prova di 14 giorni, la riorganizzazione per piano, il tetto di spesa al mese | i pagamenti veri | deciso (21/11), da fare |
 | **§91** | La CI come in Fedelix, il resto | la protezione di `main` su GitHub (GitHub Pro); il ramo `develop` con l'ambiente di test | il conto di GitHub Actions; GitHub Pro | controlli e SpotBugs bloccante fatti (13/11), il resto in lista |
 | ~~**§50**~~ | Niente grassetto fuori dai titoli | fatta: i titoli a 500, tutto il resto a 400 (`NothingIsBoldButTitlesTest`) | — | fatta il 31/10 |
 | **§51** | Alleggerire il codice senza cambiare quello che fa | il CSS diviso e potato, le quattro classi più grandi spezzate, l'archivio delle decisioni | nessuno | deciso il 31/10, in lista |
