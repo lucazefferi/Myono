@@ -2969,6 +2969,10 @@ revisioni indipendenti (codice, sistemista, sicurezza), e il piano qui sotto è 
   Transform Rules → la regola → il valore dell'intestazione).
 - **Il widget Turnstile** «Myono» per `myono.it`, modalità Managed, chiave pubblica `0x4AAAAAAGL-TY-UsMFKtqbl`. La chiave
   segreta è nel pannello (Turnstile → Myono). Nessuna pagina lo usa ancora.
+- **Il reindirizzamento** «myono.it -> www.myono.it» (Luca: *«Miono dovrà funzionare anche solo scrivendo miono.it»*): 301 verso
+  `https://www.myono.it` con lo stesso percorso e i parametri, come su Fedelix. Vale solo su un record arancione: si accende al
+  passo 6, quando `myono.it` passa da Aruba (`A 62.149.128.40`, grigio) a `A 192.0.2.1` arancione, l'indirizzo finto che usa
+  anche Fedelix.
 
 **Rischio accettato, come in Fedelix: SSL «Full».** Fra Cloudflare e Railway il traffico è cifrato, ma Cloudflare non verifica il
 certificato di Railway: lo chiede Railway, perché con «Full (strict)» durante il rinnovo del suo certificato gli atleti vedrebbero
@@ -2997,13 +3001,14 @@ un errore 526. Chi stesse su quel tratto leggerebbe il segreto e il traffico; l'
 L'ordine conta: dietro Cloudflare l'ultimo passaggio di `X-Forwarded-For` è Cloudflare, e senza il passo 4 i limiti per rete di
 accesso e registrazione scatterebbero per tutti gli atleti insieme.
 
-4. **`APP_ORIGIN_AUTH_SECRET` su Railway**, con il valore della regola di Cloudflare (almeno 32 caratteri fra lettere, cifre,
+4. **`APP_ORIGIN_AUTH_SECRET` su Railway** (**fatto il 21/11**, il deploy delle 20:05 è partito: il valore è stato accettato), con il valore della regola di Cloudflare (almeno 32 caratteri fra lettere, cifre,
    `-` e `_`: un valore diverso, virgolette comprese, ferma l'avvio e Railway tiene il deploy di prima). Da solo non cambia
    niente: nessuna richiesta porta ancora il segreto.
 5. **I nameserver su Aruba**: `destiny.ns.cloudflare.com` e `lou.ns.cloudflare.com`. Fino a 72 ore di propagazione, con
    richieste dalle due strade: tutto il DNS è ancora grigio, quindi gli atleti vanno a Railway come prima.
 6. **Quando Cloudflare scrive «Active» sulla zona e il certificato è attivo** (SSL/TLS → Edge Certificates, «Active»; o la GET
-   di `ssl/certificate_packs`), **`www` arancione**. Da qui gli atleti passano da Cloudflare.
+   di `ssl/certificate_packs`), **`www` arancione**, e **`myono.it` diventa `A 192.0.2.1` arancione** (il reindirizzamento a
+   `www` si accende). Da qui gli atleti passano da Cloudflare.
 7. **La prova che il segreto combacia**, entro un'ora: un accesso sbagliato da `www.myono.it` deve lasciare nel registro
    `SECURITY` una riga `Login failed ip=…` con il proprio indirizzo, non uno di Cloudflare (104.16.0.0/13, 172.64.0.0/13 e
    gli altri della sua pagina «IP ranges»). Una riga `Origin secret did not match` vuol dire valore sbagliato su Railway: si
