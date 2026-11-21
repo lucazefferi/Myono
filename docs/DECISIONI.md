@@ -51494,9 +51494,11 @@ aggiunge la gara, che è già la sua caratteristica.
 
 **Il tetto di spesa al mese, per atleta.** I tetti di oggi sono al giorno (le domande, le foto, il secchio che si riempie,
 il fusibile di tutta l'applicazione: `docs/prodotto/LIMITI.md`); nessuno dice quanto può costare un atleta in un mese.
-- **Quanto**: **3 € al mese** per il Pro e per il Premium. Per il Premium è poco sopra il costo del business plan
-  (2,50 €); per il Pro è molto sopra (0,50 €, gli utenti regolari 0,26–0,30 €): lì è un tetto di sicurezza, non il costo
-  atteso (misurati il 21/11: `OPERAZIONI.md`, «Il costo misurato per utente»). Per il **Gratuito 0,20 €**: senza i
+- **Quanto**: **3 € al mese per il Premium e 2 € per il Pro** (Luca, poco dopo, sul business plan: *«mi sembra poco
+  sensato lasciare 3 euro sia al Pro che al Premium. A sto punto farei 3 euro al Premium e 2 euro al Pro»*; prima erano
+  3 € per tutti e due). Per il Premium è poco sopra il costo del business plan (2,50 €); per il Pro resta molto sopra
+  (0,50 €, gli utenti regolari 0,26–0,30 €): è un tetto di sicurezza, non il costo atteso (misurati il 21/11:
+  `OPERAZIONI.md`, «Il costo misurato per utente»), e un piano che costa meno ha un tetto più basso. Per il **Gratuito 0,20 €**: senza i
   commenti automatici gli restano qualche domanda e 3 foto al mese, che costano circa 0,10 € (una domanda in chat costa
   circa mezzo centesimo: 0,47 € per 99 domande in 30 giorni); il doppio per stare larghi. Durante la **prova di 14
   giorni** di Premium, metà del Premium: 1,50 €.
