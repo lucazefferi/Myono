@@ -1080,6 +1080,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-11-21 (3) — Il controllo delle vulnerabilità il lunedì, come Fedelix; il resto della CI com'è
 - 2026-11-21 (4) — Turnstile sulla registrazione, come Fedelix: un programma non arriva al conto della rete né al tetto dell'ora
 - 2026-11-21 (5) — Chi è già entrato e apre l'accesso o la registrazione va alla Home
+- 2026-11-21 (6) — Turnstile anche sull'accesso, oltre i dieci tentativi della rete in un quarto d'ora, come il pannello di Fedelix
 - 2026-11-14 (10) — Le reti di sicurezza senza Cloudflare: chi non è entrato non occupa memoria, uno solo non satura il server né riempie il disco, la bolletta del modello si prenota e si annuncia
 - 2026-11-21 (2) — Cloudflare davanti a www.myono.it, come Fedelix: la zona pronta, e la porta dell'app che legge l'indirizzo da Cloudflare solo con il segreto
 - 2026-11-15 (1) — Il resto del lotto B, i primi due passi: nessuna foto si legge con il disco quasi pieno, e le richieste di ogni atleta si contano senza rifiutare
@@ -51413,6 +51414,53 @@ il gettone non arriva; iPhone le lascia passare. Se la registrazione dall'app An
 (un indirizzo dalla cattiva reputazione), si toglie la variabile, e si torna a prima in un minuto. **Provato da Luca la sera
 stessa, dopo il deploy**: il riquadro si spunta da solo nel browser del telefono e anche dentro l'app Android, senza aprire il
 browser esterno.
+
+## 2026-11-21 (6) — Turnstile anche sull'accesso, oltre i dieci tentativi della rete in un quarto d'ora, come il pannello di Fedelix
+
+**Prima**: l'accesso aveva solo i limiti al minuto (10 per rete, 30 per /48, 5 per rete ed email, 20 per account in un quarto
+d'ora) e la regola di Cloudflare (20 richieste in 10 secondi). Un programma che prova le password piano ci stava sotto senza
+fine, e quando li superava chiudeva l'accesso a tutti quelli della stessa rete. Luca, sulla voce «Turnstile anche sull'accesso»:
+*«In che senso?»*, poi *«Fallo ora»*.
+
+**Cosa si fa** (`SignInCheck`, i gradini del login del pannello di Fedelix): gli accessi di una rete in un quarto d'ora -
+quelli passati dai limiti al minuto, e senza quelli riusciti -,
+- i primi dieci passano come sempre, e la pagina non mostra niente;
+- dall'undicesimo la pagina mostra la verifica sopra «Accedi», e un invio senza un gettone che Cloudflare conferma risponde 400
+  con la frase della registrazione, **prima della password**: un programma che non la passa non arriva al BCrypt;
+- oltre il trentesimo la rete aspetta la fine del quarto d'ora (429, «Riprova fra un quarto d'ora», `Retry-After: 900`).
+
+I limiti al minuto restano tutti, e ogni tentativo li paga come prima, rifiutato o no; il BCrypt occupato restituisce anche il
+posto del quarto d'ora.
+
+**Dalla revisione indipendente** (21/11), tre correzioni prima del commit:
+- il quarto d'ora contava anche i tentativi già fermati dal minuto: una raffica di trenta in un secondo da un indirizzo condiviso
+  (una palestra, un operatore mobile) chiudeva l'accesso a tutta la rete per un quarto d'ora invece che per un minuto. Ora conta
+  solo quelli passati dal minuto;
+- contava anche gli accessi riusciti: trenta atleti dalla stessa rete in un quarto d'ora prendevano il 429. Un accesso riuscito
+  (il rimando alla Home) restituisce il suo posto, e il quarto d'ora conta le password che non combaciano;
+- la CSP si apriva su `/login` e `/login/throttled` ma non su `/login/refused`, dove il widget compare per la prima volta: la
+  pagina disegnata da un inoltro supera il buffer e l'intestazione si scrive con il percorso dell'inoltro. Ora c'è anche lui.
+
+Accettati, e scritti qui: il gettone non è legato alla pagina (un gettone del widget della registrazione vale anche
+sull'accesso: è monouso, e va risolto lo stesso); due invii nello stesso istante al confine dei dieci possono passare tutti e due
+senza verifica; il secchio del quarto d'ora sta nella cache dei secchi al minuto, come quello per account; Cloudflare che non
+risponde dà la frase della verifica, come sulla registrazione. La pagina decide il widget con la stessa domanda del filtro (`SignInCheck.asked`, che legge e non
+spende: `RateLimiter.available`). La CSP si apre a Cloudflare anche su `/login` e `/login/throttled`. Senza la chiave di
+Turnstile il gradino di mezzo non c'è e restano i trenta. L'informativa passa alla **1.36**: Cloudflare legge i dati tecnici
+del browser anche sull'accesso, quando arriva la verifica.
+
+**Non fatto, di proposito**: il conto è per rete e non per /48. Da un /48 ci sono molte reti, e ognuna avrebbe i suoi dieci
+liberi; lì il tetto resta quello al minuto del /48 (30), che il BCrypt a un posto regge. Niente script che ferma «Accedi»
+finché il gettone non c'è, come sulla registrazione: chi preme prima legge la frase e riprova (in DA-FARE §95).
+
+Provato da `PastTenTheSignInAsksTheCheckTest` (i tre gradini, la pagina che chiede dall'undicesimo, la verifica spenta, l'accesso
+riuscito che restituisce il posto, la raffica fermata dal minuto che non lo spende) e da
+`TheSignInShowsTheCheckTest` (il riquadro dentro al modulo, sopra «Accedi», solo quando è chiesto); rosse tutte e due senza il
+cambio. `TheCheckOpensOnlyItsPagesTest` e `WebSecurityIT` hanno l'accesso fra le pagine della verifica.
+
+**E un difetto della (5), trovato qui**: la #153 aveva lasciato rossa `ASessionOpensOnlyWhereItIsCountedIT` su `main`. La prova
+apriva `/login` con la sessione in mano per prendere un gettone nuovo, e da collegati `/login` ora porta alla Home; il gettone lo
+prende dal profilo. Con la #153 avevo eseguito solo `WebSecurityIT`: da qui, le IT dell'accesso si eseguono tutte.
 
 ## 2026-11-21 (5) — Chi è già entrato e apre l'accesso o la registrazione va alla Home
 

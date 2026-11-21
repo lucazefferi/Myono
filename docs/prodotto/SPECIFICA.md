@@ -4415,6 +4415,13 @@ insider infrastrutturale.
 
 - **Throttling login**: filtro Bucket4j *prima* dell'autenticazione — 5 tentativi/min
   per chiave IP+email e 30/min per solo IP; superata la soglia, risposta 429.
+  > **[v4.583] (2026-11-21)** I numeri di oggi sono in `docs/prodotto/LIMITI.md` (10 al minuto per rete dal 14/11). In più,
+  > gli accessi di una rete in un quarto d'ora (`SignInCheck`; quelli passati dai limiti al minuto, e un accesso riuscito
+  > restituisce il suo posto): i primi dieci come sempre; dall'undicesimo la pagina mostra la
+  > verifica di Cloudflare Turnstile sopra «Accedi», e un invio senza un gettone che Cloudflare conferma risponde 400 («Non
+  > siamo riusciti a completare la verifica di sicurezza. Riprova.») senza che la password si guardi; oltre il trentesimo 429
+  > per il resto del quarto d'ora («Riprova fra un quarto d'ora»). Senza la chiave di Turnstile il gradino di mezzo non c'è
+  > (DECISIONI 2026-11-21 (6)).
 - Niente remember-me nell'MVP.
 - Cambio password: richiede la password attuale.
 
@@ -4494,13 +4501,16 @@ come header tramite listener `htmx:configRequest`.
 Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self';
   img-src 'self' data:; connect-src 'self'; object-src 'none'; frame-ancestors 'none';
   base-uri 'self'; form-action 'self'
-  (su /register e /register/expired: script-src 'self' https://challenges.cloudflare.com
+  (su /register, /register/expired, /login, /login/throttled e /login/refused: script-src 'self' https://challenges.cloudflare.com
    e frame-src https://challenges.cloudflare.com, per la verifica di Turnstile)
 Strict-Transport-Security: max-age=31536000; includeSubDomains
 X-Content-Type-Options: nosniff
 Referrer-Policy: no-referrer
 Permissions-Policy: microphone=(self), geolocation=(), camera=()
 ```
+
+> **[v4.583] (2026-11-21)** Anche l'accesso apre la CSP a Turnstile: il widget compare lì oltre i dieci tentativi della rete in
+> un quarto d'ora (§7.2, DECISIONI 2026-11-21 (6)).
 
 > **[v4.581] (2026-11-21)** La CSP era una sola per tutte le pagine. Dal 21/11 la registrazione la apre allo script e al riquadro
 > di Cloudflare Turnstile (`PageContentSecurity`, che sceglie dal percorso); ogni altra pagina tiene quella sopra (DECISIONI
@@ -6197,7 +6207,7 @@ l'identità applicativa resta il record `users`.
 | ADR-11 | Output LLM: Markdown → sanitizer server-side | Render client con lib JS | XSS chiuso alla radice, CSP intatta (§7.8) |
 | ADR-12 | Modello LLM di classe mini, configurabile | Modello top di gamma fisso | Qualità guidata dai dati, costi molto inferiori (§9.2) |
 | ADR-13 | BCrypt(12) con DelegatingPasswordEncoder | Argon2id | Nativo, zero dipendenze, migrabile in modo trasparente (§7.2) |
-| ADR-14 | Asset self-hosted, no CDN | CDN pubbliche | CSP severa, no dipendenze terze, GDPR (§5.2). **[v4.581]** Un'eccezione, scritta: lo script di Cloudflare Turnstile sulla sola registrazione, che non è un asset ma la verifica stessa (§7.5) |
+| ADR-14 | Asset self-hosted, no CDN | CDN pubbliche | CSP severa, no dipendenze terze, GDPR (§5.2). **[v4.581]** Un'eccezione, scritta: lo script di Cloudflare Turnstile sulla sola registrazione, che non è un asset ma la verifica stessa (§7.5); **[v4.583]** e sull'accesso, oltre i dieci tentativi della rete (§7.2) |
 | ADR-15 | Virtual threads on; no WebFlux | Stack reactive | Scalabilità I/O con codice imperativo (§8.7) |
 | ADR-16 | Flyway unica autorità sullo schema | hibernate ddl-auto | Estensioni non esprimibili da ORM, schema riproducibile (§6.5) |
 | **ADR-17 [v1.1]** | UI bilingue EN/IT con preferenza sull'account | Solo italiano | Codice e documentazione in inglese; utenti italiani serviti comunque (§3.5) |

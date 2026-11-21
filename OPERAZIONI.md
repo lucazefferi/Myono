@@ -3018,7 +3018,12 @@ revisioni indipendenti (codice, sistemista, sicurezza), e il piano qui sotto è 
   va su Railway come `APP_TURNSTILE_SECRET`: da lì la registrazione mostra la verifica sopra «Crea account» e rifiuta un modulo
   senza un gettone buono, **prima** del conto della rete e del tetto della piattaforma, con la frase «Non siamo riusciti a
   completare la verifica di sicurezza. Riprova.»; se Cloudflare non risponde, la registrazione non passa. Le verifiche di una
-  rete passano dal tetto dei suoi rifiuti (20 all'ora). La CSP si apre a `challenges.cloudflare.com` solo sulla registrazione
+  rete passano dal tetto dei suoi rifiuti (20 all'ora). **Dal 21/11 sera anche l'accesso** (`SignInCheck`): i primi dieci
+  tentativi di una rete in un quarto d'ora (quelli passati dai limiti al minuto; un accesso riuscito restituisce il suo posto)
+  passano come sempre; dall'undicesimo la pagina mostra la verifica sopra «Accedi» e un
+  invio senza un gettone buono non arriva alla password (400, la stessa frase); oltre il trentesimo la rete aspetta il quarto
+  d'ora (429, «Riprova fra un quarto d'ora»), accanto ai limiti al minuto di prima. Senza la chiave il gradino di mezzo non c'è,
+  e restano i trenta. La CSP si apre a `challenges.cloudflare.com` sulla registrazione e sull'accesso, con i suoi inoltri
   (`PageContentSecurity`). Senza la chiave, tutto come prima. **Accesa il 21/11** (chiave su Railway, deploy della PR #152): il
   riquadro si spunta da solo nel browser del telefono e nell'app Android (provato da Luca). **Da guardare**: le righe `Turnstile
   refused N forms` nel registro, e un `ERROR` «private key on Railway is wrong» vuol dire chiave sbagliata; se la frase della

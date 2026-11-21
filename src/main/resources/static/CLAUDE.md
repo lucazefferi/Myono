@@ -176,8 +176,9 @@ is the cause; the meta tag is not.
 
 **The CSP is strict and fails silently.** `default-src 'self'; img-src 'self' data:` — no inline
 scripts or styles, no external images, no CDN. A blocked resource does not error visibly; it simply
-never appears. **L'eccezione è una, scritta** (21/11): la registrazione carica lo script e il riquadro di Cloudflare Turnstile, e
-la CSP si apre a `https://challenges.cloudflare.com` solo lì (`PageContentSecurity`). Un'altra pagina che ne avesse bisogno si
+never appears. **L'eccezione è una, scritta** (21/11): la registrazione e l'accesso caricano lo script e il riquadro di Cloudflare
+Turnstile (l'accesso solo oltre i dieci tentativi della rete in un quarto d'ora, `SignInCheck`), e la CSP si apre a
+`https://challenges.cloudflare.com` solo lì (`PageContentSecurity`). Un'altra pagina che ne avesse bisogno si
 aggiunge a quel matcher, con la sua prova (`TheCheckOpensOnlyItsPagesTest`), non con una CSP sua.
 
 **No `transform` on the fixed bottom bar.** It is correct CSS and it also hands the element to the

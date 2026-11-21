@@ -170,12 +170,14 @@ class WebSecurityIT extends DatabaseIntegrationTestBase {
     @Test
     @DisplayName("the login page is public and carries the security headers")
     void loginPageIsPublicAndHardened() throws Exception {
+        // Dal 21/11 la politica della pagina d'accesso apre a Cloudflare Turnstile, e a nient'altro (SignInCheck).
         mockMvc.perform(get("/login"))
                 .andExpect(status().isOk())
                 .andExpect(header().string("Content-Security-Policy",
-                        "default-src 'self'; script-src 'self'; style-src 'self'; "
+                        "default-src 'self'; script-src 'self' https://challenges.cloudflare.com; style-src 'self'; "
                                 + "img-src 'self' data:; connect-src 'self'; object-src 'none'; "
-                                + "frame-ancestors 'none'; base-uri 'self'; form-action 'self'"))
+                                + "frame-ancestors 'none'; base-uri 'self'; form-action 'self'; "
+                                + "frame-src https://challenges.cloudflare.com"))
                 .andExpect(header().string("X-Content-Type-Options", "nosniff"))
                 .andExpect(header().string("Referrer-Policy", "no-referrer"))
                 .andExpect(header().string("X-Frame-Options", "DENY"))
@@ -201,11 +203,12 @@ class WebSecurityIT extends DatabaseIntegrationTestBase {
     /**
      * La registrazione apre la CSP a Cloudflare Turnstile (21/11), sulla catena vera: con l'intestazione di Spring ancora
      * registrata, lo scrittore che sceglie dal percorso non avrebbe scritto niente, e il widget non si sarebbe caricato
-     * senza un errore a schermo. Una politica sola per risposta, e l'accesso resta quello di sempre.
+     * senza un errore a schermo. Una politica sola per risposta. Dal 21/11 sera anche l'accesso, dove il widget compare
+     * oltre i dieci tentativi della rete; la vetrina resta quella di sempre.
      */
     @Test
-    @DisplayName("the registration page opens the CSP to Cloudflare's check, and only it; one policy per response")
-    void onlyTheRegistrationOpensTheCspToTheCheck() throws Exception {
+    @DisplayName("the sign-up and sign-in pages open the CSP to Cloudflare's check, and only they; one policy per response")
+    void onlyTheEntranceOpensTheCspToTheCheck() throws Exception {
         var register = mockMvc.perform(get("/register")).andReturn().getResponse();
         assertThat(register.getHeaders("Content-Security-Policy")).singleElement().satisfies(policy -> assertThat(policy)
                 .contains("script-src 'self' https://challenges.cloudflare.com;")
@@ -213,6 +216,9 @@ class WebSecurityIT extends DatabaseIntegrationTestBase {
                 .doesNotContain("unsafe-inline"));
         var login = mockMvc.perform(get("/login")).andReturn().getResponse();
         assertThat(login.getHeaders("Content-Security-Policy")).singleElement()
+                .satisfies(policy -> assertThat(policy).endsWith("; frame-src https://challenges.cloudflare.com"));
+        var landing = mockMvc.perform(get("/")).andReturn().getResponse();
+        assertThat(landing.getHeaders("Content-Security-Policy")).singleElement()
                 .satisfies(policy -> assertThat(policy).doesNotContain("cloudflare"));
     }
 

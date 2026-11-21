@@ -46,6 +46,7 @@ public class AuthController {
     private final long refusalsPerHour;
     private final app.myono.security.Turnstile turnstile;
     private final app.myono.security.CurrentUserProvider currentUserProvider;
+    private final app.myono.security.SignInCheck signInCheck;
 
     /**
      * Chi è già entrato e apre l'accesso o la registrazione va alla Home (21/11, Luca: *«riesca a raggiungere register anche
@@ -65,7 +66,8 @@ public class AuthController {
             @Value("${app.ratelimit.registration-per-hour-per-ip:3}") long registrationsPerHour,
             @Value("${app.ratelimit.registration-refusals-per-hour-per-ip:20}") long refusalsPerHour,
             app.myono.security.Turnstile turnstile,
-            app.myono.security.CurrentUserProvider currentUserProvider) {
+            app.myono.security.CurrentUserProvider currentUserProvider,
+            app.myono.security.SignInCheck signInCheck) {
         this.registrationService = registrationService;
         this.passwordPolicy = passwordPolicy;
         this.rateLimiter = rateLimiter;
@@ -74,6 +76,7 @@ public class AuthController {
         this.refusalsPerHour = refusalsPerHour;
         this.turnstile = turnstile;
         this.currentUserProvider = currentUserProvider;
+        this.signInCheck = signInCheck;
     }
 
     /**
@@ -86,6 +89,7 @@ public class AuthController {
             return ALREADY_IN;
         }
         chooseTheNotice(request, model);
+        showTheCheckIfAsked(request, model);
         // Sempre magenta e ciano, come la vetrina (Luca, 09/11: «Anche questa pagina deve avere colore vincolato magenta
         // ciano»): la porta d'ingresso e' del marchio, non della tavolozza che il browser ricorda dall'ultima volta
         // (ThemeAdvice.currentAccent, che qui e' scritta sopra: il gestore viene dopo i @ModelAttribute).
@@ -110,7 +114,9 @@ public class AuthController {
         String key = null;
         boolean alert = false;
         if (Boolean.TRUE.equals(model.getAttribute("throttled"))) {
-            key = "login.throttled";
+            // Un minuto, o il quarto d'ora della rete (SignInCheck): lo dice il filtro che ha rifiutato.
+            key = request.getAttribute(app.myono.security.LoginThrottleFilter.THROTTLED_NOTICE) instanceof String told
+                    ? told : "login.throttled";
             alert = true;
         } else if (request.getAttribute(app.myono.security.FailedLoginHandler.NOTICE) instanceof String refused) {
             key = refused;
@@ -129,7 +135,16 @@ public class AuthController {
 
     /** The refusals that ask for something now: type again, wait a few seconds. Pending and suspended are to know. */
     private static final java.util.Set<String> ALERTS = java.util.Set.of(
-            "login.error", app.myono.exception.ServerBusyException.SENTENCE);
+            "login.error", "login.failed.check", app.myono.exception.ServerBusyException.SENTENCE);
+
+    /**
+     * Il widget di Cloudflare sulla pagina d'accesso, solo quando il prossimo invio lo deve portare: la rete ha speso i
+     * dieci accessi liberi del quarto d'ora ({@code SignInCheck}, 21/11). Chi entra come sempre non lo vede mai.
+     */
+    private void showTheCheckIfAsked(HttpServletRequest request, Model model) {
+        String network = ClientIpResolver.networkOf(clientIpResolver.resolve(request));
+        model.addAttribute("turnstileSiteKey", signInCheck.siteKeyFor(network));
+    }
 
     /**
      * The sign-in page, saying that too many attempts have been made.
@@ -179,6 +194,7 @@ public class AuthController {
 
     private String drawnAgain(String username, String remember, HttpServletRequest request, Model model) {
         chooseTheNotice(request, model);
+        showTheCheckIfAsked(request, model);
         // The forward is the refused POST itself, so what was typed is still in it: the address goes back
         // into its field, cut where the field stops, and never anything from the password (D2). Only from the
         // forward: the page opens with a GET too, and /login/throttled?username=… opened by hand - a link anybody

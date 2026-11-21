@@ -154,7 +154,7 @@ class AccountStatusTest {
         // «in attesa» non c'è (TheEntranceHoldsItsRulesTest lo rende).
         assertThat(read(Path.of("src/main/java/app/myono/controller/AuthController.java")))
                 .contains("alert = ALERTS.contains(refused);")
-                .contains("\"login.error\", app.myono.exception.ServerBusyException.SENTENCE);");
+                .contains("\"login.error\", \"login.failed.check\", app.myono.exception.ServerBusyException.SENTENCE);");
         /*
          * SENZA I COMMENTI. Questa e' un'asserzione di ASSENZA - ".alert-notice" non deve comparire
          * in un selettore raggruppato, o si prenderebbe la posizione e l'animazione del gruppo - e le

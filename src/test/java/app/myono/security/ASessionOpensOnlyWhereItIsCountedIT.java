@@ -202,8 +202,9 @@ class ASessionOpensOnlyWhereItIsCountedIT extends DatabaseIntegrationTestBase {
         assertThat(signedIn.headers().allValues("Set-Cookie")).as("il gettone di prima dell'accesso si cancella")
                 .anySatisfy(cookie -> assertThat(cookie).startsWith(FormTokens.COOKIE + "=;"));
 
-        // Un secondo accesso con la sessione in mano: l'id cambia anche lui.
-        Page signedInPage = page("/login", "JSESSIONID=" + session);
+        // Un secondo accesso con la sessione in mano: l'id cambia anche lui. Il gettone lo dà una pagina dell'atleta, il
+        // profilo: dal 21/11 chi è dentro e apre /login va alla Home, e il rimando non disegna un modulo.
+        Page signedInPage = page("/profile", "JSESSIONID=" + session);
         assertThat(signedInPage.cookie()).as("un gettone nuovo").isNotBlank().isNotEqualTo(first.cookie());
         HttpResponse<String> again = send(postWithCookies("/login", signedInPage, "JSESSIONID=" + session + "; ",
                 "username", email, "password", PASSWORD));

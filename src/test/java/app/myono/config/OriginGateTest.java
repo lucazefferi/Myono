@@ -292,7 +292,7 @@ class OriginGateTest {
     void sixAthletesBehindCloudflareAreSixNetworks() throws Exception {
         List<Integer> sixAthletes = new ArrayList<>();
         // Cinque per rete: dalla stessa rete, il sesto tentativo sarebbe un 429.
-        LoginThrottleFilter throttle = new LoginThrottleFilter(new RateLimiter(), new ClientIpResolver(), 5, 5);
+        LoginThrottleFilter throttle = new LoginThrottleFilter(new RateLimiter(), new ClientIpResolver(), 5, 5, new app.myono.security.SignInCheck(new app.myono.util.RateLimiter(), app.myono.security.Turnstiles.off()));
         OriginGate gate = new OriginGate(SECRET, true);
         for (int i = 1; i <= 6; i++) {
             sixAthletes.add(login(gate, throttle, "198.51.100." + i));

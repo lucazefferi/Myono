@@ -130,6 +130,8 @@ I valori delle corsie:
 | Accessi al minuto per rete ed email | | `app.ratelimit.login-per-minute-per-ip-email = 5` | 5 |
 | Accessi al minuto per rete | dieci dal 14/11 (erano trenta): con il BCrypt a un posto, trenta bastavano a sette reti per occuparlo | `app.ratelimit.login-per-minute-per-ip = 10` | 10 |
 | Accessi al minuto per /48 | tutte le /64 di un /48 IPv6 insieme (dal 14/11): un tunnel dà un /48 a chiunque | `LoginThrottleFilter.PER_SITE = 30` | 30 |
+| Accessi per rete in 15 minuti senza la verifica | contati quelli passati dai limiti al minuto, e un accesso riuscito restituisce il posto; dall'undicesimo il modulo porta Turnstile, e senza un gettone buono la password non si guarda (dal 21/11) | `SignInCheck.FREE = 10` | 10 |
+| Accessi per rete in 15 minuti | oltre, la rete aspetta il quarto d'ora, verifica o no (dal 21/11) | `SignInCheck.MOST = 30` | 30 |
 | Accessi per account in 15 minuti | un accesso rifiutato perché il BCrypt era occupato non conta, né qui né nei secchi sopra | `LoginThrottleFilter.PER_ACCOUNT = 20` | 20 |
 | Pagine di accesso e registrazione al minuto per rete | `GET` e `HEAD`; dal 14/11 non aprono più una sessione, resta il lavoro di disegnarle | `LoginThrottleFilter.PAGE_VIEWS_PER_MINUTE = 30` | 30 |
 | Pagine di accesso e registrazione al minuto per /48 | (dal 14/11) | `LoginThrottleFilter.PAGE_VIEWS_PER_SITE = 90` | 90 |
