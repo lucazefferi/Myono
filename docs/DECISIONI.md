@@ -51474,7 +51474,10 @@ del browser anche sull'accesso, quando arriva la verifica.
 
 **Non fatto, di proposito**: il conto è per rete e non per /48. Da un /48 ci sono molte reti, e ognuna avrebbe i suoi dieci
 liberi; lì il tetto resta quello al minuto del /48 (30), che il BCrypt a un posto regge. Niente script che ferma «Accedi»
-finché il gettone non c'è, come sulla registrazione: chi preme prima legge la frase e riprova (in DA-FARE §95).
+finché il gettone non c'è, come sulla registrazione: chi preme prima legge la frase e riprova. **Ed è com'è in Fedelix** (22/11):
+i login del pannello e dell'admin hanno il widget senza script, e il server rifiuta l'invio senza gettone; l'iscrizione alla carta
+guarda il gettone solo per decidere se chiedere la conferma del numero, che Myono non ha. Era in DA-FARE §95 come idea mia, e
+Luca l'ha tolta: *«Togli dalla lista»*.
 
 Provato da `PastTenTheSignInAsksTheCheckTest` (i tre gradini, la pagina che chiede dall'undicesimo, la verifica spenta, l'accesso
 riuscito che restituisce il posto, la raffica fermata dal minuto che non lo spende) e da
