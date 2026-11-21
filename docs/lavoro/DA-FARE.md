@@ -4514,6 +4514,32 @@ riga di ogni ora, `Request budget (measuring), last hour` - proporre i numeri a 
 **Se non si fa.** Un account solo può ancora tenere le 10 connessioni del database con molte richieste insieme, e un rifiuto
 dei limiti di oggi, raro, non si vede sulla pagina.
 
+## 97. I piani nell'app: Gratuito, Pro e Premium con le loro regole — *deciso (21/11), da fare*
+
+Luca, 21/11: i piani del business plan (`docs/DECISIONI.md`, 2026-11-07 (27) e 2026-11-21 (6)). Oggi tutti hanno tutto:
+`AthletePlan` ha `FREE` e `PAID` (scritto a mano), i tetti dei due piani sono uguali, il Premium non esiste.
+
+**Cosa serve.**
+- **Il Premium nel codice**, accanto a `FREE` e `PAID` (che diventa Pro), con la sua riga nel `CHECK` di `users.plan`.
+- **I tetti per piano** in `AiBudgetGuard`: Pro 15 domande e 3 foto al giorno, Premium 50 e 15; il Gratuito «qualche
+  domanda» (il numero è da decidere) e **3 foto al mese**, per tutto quello che si legge da una foto.
+- **Il Gratuito senza AI automatica**: i commenti della Home, l'apertura e la chiusura della giornata li scrive il codice
+  (`CoachNudges`, frasi `messages*.properties`), non il modello. È due terzi della spesa misurata il 21/11
+  (`OPERAZIONI.md`, «Il costo misurato per utente»).
+- **La prova di 14 giorni di Premium** per ogni iscritto nuovo, e cosa vede quando finisce.
+- **Le funzioni per piano**: la giornata che si adatta e Salute nel Pro, i piani gara nel Premium; analisi, referti e
+  integrazione a tutti.
+- **La riorganizzazione per piano** (2026-11-21 (7)): «Riorganizza la settimana» a mano per tutti; la carta del mattino
+  che si riadatta da sola, i dolori e le sedute saltate dal Pro; la gara nel Premium.
+- **Il tetto di spesa al mese per atleta** (2026-11-21 (7)): 3 € Premium, 2 € Pro, 0,20 € Gratuito, 1,50 € nella prova;
+  contato in euro dai token, sul mese del rinnovo; il 25% per settimana e un settimo della settimana per giorno; una
+  sezione che mostra l'utilizzo di oggi, della settimana e del mese; oltre il limite l'app continua con le frasi di
+  Java. Una riga in `docs/prodotto/LIMITI.md` quando c'è.
+- **I tester**: quale piano hanno, è da decidere.
+
+**Si sblocca** con i pagamenti veri (§41 dipende dalla stessa cosa). *Se non si fa:* il business plan descrive dei piani
+che l'app non ha, e il costo dell'AI del Gratuito resta quello di oggi.
+
 ## 13. Promemoria — tutto quello che resta, in una tabella
 
 **Questa sezione sta in fondo e ci resta.** È la prima cosa da leggere aprendo il file e l'ultima
@@ -4571,6 +4597,7 @@ ragione va in `docs/DECISIONI.md`. Il dettaglio di ogni sessione è nella §6, s
 | **§89** | Il bundle id a Myono | app nuova su App Store Connect e Google Play, profilo di firma nuovo, segreti `HYBRX_*` ricreati con il nome nuovo | Luca | per Luca |
 | **§95** | Cloudflare davanti e l'app nuova, in un passaggio unico | zona, regole, reindirizzamento e Turnstile su Cloudflare fatti (21/11); la porta su main con il segreto su Railway, l'informativa 1.34; restano i nameserver, `www` e `myono.it` arancioni dopo il certificato, il DNSSEC, Turnstile nelle pagine, l'app nuova e la pulizia della build 55 | Luca: i nameserver su Aruba | in corso (21/11) |
 | **§96** | Il resto del lotto B | ~~il disco sulle altre foto, il conto in misura, i 429 e 503 che si vedono~~ fatti il 15/11; resta il rifiuto acceso sui numeri misurati | una settimana di registri (dal 22/11) | in corso
+| **§97** | I piani nell'app | il Premium nel codice, i tetti per piano, il Gratuito senza AI automatica con 3 foto al mese, la prova di 14 giorni, la riorganizzazione per piano, il tetto di spesa al mese | i pagamenti veri | deciso (21/11), da fare |
 | **§91** | La CI come in Fedelix, il resto | la protezione di `main` su GitHub (GitHub Pro); il ramo `develop` con l'ambiente di test | il conto di GitHub Actions; GitHub Pro | controlli e SpotBugs bloccante fatti (13/11), il resto in lista |
 | ~~**§50**~~ | Niente grassetto fuori dai titoli | fatta: i titoli a 500, tutto il resto a 400 (`NothingIsBoldButTitlesTest`) | — | fatta il 31/10 |
 | **§51** | Alleggerire il codice senza cambiare quello che fa | il CSS diviso e potato, le quattro classi più grandi spezzate, l'archivio delle decisioni | nessuno | deciso il 31/10, in lista |
