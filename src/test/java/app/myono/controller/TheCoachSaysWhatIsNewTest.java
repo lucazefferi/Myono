@@ -85,7 +85,7 @@ class TheCoachSaysWhatIsNewTest {
                 new ChatMessageView(true, "Oggi hai in programma Palestra.", BEFORE.plusSeconds(120), List.of(), null, null));
         Consumer<WebContext> thread = model -> {
             model.setVariable("messages", shown);
-            model.setVariable("chatDays", ChatDay.group(shown));
+            model.setVariable("chatDays", ChatDay.group(shown, java.time.ZoneId.of("Europe/Rome")));
             model.setVariable("when", new AthleteTimeFormat(ZoneId.of("Europe/Rome"), Locale.ITALIAN));
         };
 
@@ -113,7 +113,7 @@ class TheCoachSaysWhatIsNewTest {
                 BEFORE, List.of(), null, null, null, test));
         String html = render("fragments/chat-messages", Set.of("thread"), model -> {
             model.setVariable("messages", shown);
-            model.setVariable("chatDays", ChatDay.group(shown));
+            model.setVariable("chatDays", ChatDay.group(shown, java.time.ZoneId.of("Europe/Rome")));
             model.setVariable("when", new AthleteTimeFormat(ZoneId.of("Europe/Rome"), Locale.ITALIAN));
         });
         assertThat(html).contains("href=\"/programma?risultato=" + test + "#gare\"").contains(">Scrivi il risultato<");
@@ -134,7 +134,7 @@ class TheCoachSaysWhatIsNewTest {
         ChatController controller = new ChatController(chat, history, currentUser, mock(MessageSource.class),
                 mock(CoachActionTurns.class), mock(PhotoUploadLimit.class), mock(PhotoIntake.class),
                 mock(DashboardCommentService.class, RETURNS_DEEP_STUBS), new app.myono.util.RateLimiter(), 300,
-                mock(app.myono.service.ActivityService.class), new PhotoBatches(), mock(CoachNudges.class), unread);
+                mock(app.myono.service.ActivityService.class), new PhotoBatches(), mock(CoachNudges.class), unread, null);
 
         String view = controller.sendMessage(null, null, null, "yes", "true", new ExtendedModelMap(),
                 new RedirectAttributesModelMap());
@@ -158,7 +158,7 @@ class TheCoachSaysWhatIsNewTest {
         ChatController controller = new ChatController(mock(ChatService.class), history, currentUser,
                 mock(MessageSource.class), mock(CoachActionTurns.class), mock(PhotoUploadLimit.class), mock(PhotoIntake.class),
                 mock(DashboardCommentService.class, RETURNS_DEEP_STUBS), new app.myono.util.RateLimiter(), 300,
-                mock(app.myono.service.ActivityService.class), new PhotoBatches(), mock(CoachNudges.class), unread);
+                mock(app.myono.service.ActivityService.class), new PhotoBatches(), mock(CoachNudges.class), unread, null);
 
         ExtendedModelMap ahead = new ExtendedModelMap();
         assertThat(controller.chatPage(ahead, "1")).isEqualTo("chat/index");

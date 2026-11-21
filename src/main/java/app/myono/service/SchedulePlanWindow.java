@@ -26,7 +26,9 @@ import app.myono.util.SlicedPurge;
  * lavori notturni ({@link SlicedPurge#BUDGET}), e la notte dopo riprende. Niente modello: costo zero.
  *
  * <p>Il giorno di riferimento della query e' quello di Roma, il fuso del lavoro; quello di ogni atleta lo rilegge
- * {@code topUp}, che decide per lui.
+ * {@code topUp}, che decide per lui. Va bene anche per un atleta all'estero (22/11): alle 3:10 di Roma nessun fuso del mondo e'
+ * gia' al giorno dopo, quindi la data di Roma e' la piu' avanti e i piani che sceglie comprendono quelli di tutti. Spostato
+ * di sera non sarebbe piu' cosi' ({@code TheNightWindowSeesEveryZoneTest}).
  */
 @Component
 public class SchedulePlanWindow {

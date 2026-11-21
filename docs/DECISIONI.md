@@ -212,6 +212,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-11-20 — La riga «Calorie» della carta Alimentazione mostra il totale delle assunte
 - 2026-11-20 (2) — I referti medici: per zona, il testo e non l'anagrafica, il coach li conosce sempre e la home si riscrive a ogni referto
 - 2026-11-17 — La carta Oggi si riscrive solo quando la condizione cambia fascia, ha sempre la riga «Chiedi», e la frase di riserva è un consiglio
+- 2026-11-22 — Gli atleti all'estero: la chat divide i giorni con la loro mezzanotte; il lavoro notturno dei piani andava già bene
 
 ### Allenamenti, schede, programmi, calendario e percorso dell'atleta
 
@@ -51414,6 +51415,26 @@ il gettone non arriva; iPhone le lascia passare. Se la registrazione dall'app An
 (un indirizzo dalla cattiva reputazione), si toglie la variabile, e si torna a prima in un minuto. **Provato da Luca la sera
 stessa, dopo il deploy**: il riquadro si spunta da solo nel browser del telefono e anche dentro l'app Android, senza aprire il
 browser esterno.
+
+## 2026-11-22 — Gli atleti all'estero: la chat divide i giorni con la loro mezzanotte; il lavoro notturno dei piani andava già bene
+
+**Chiesto** da Luca, pensando a quando l'app andrà anche all'estero: *«cambia qualcosa?»*, e sulle due cose fisse su Roma
+*«Come mi sistemi?»*, poi *«Ok fallo»*. L'app dà già a ogni atleta il suo giorno (`AthleteClock`: il fuso che manda il suo
+browser, o Roma); restavano fissi su Roma la chat e il lavoro notturno dei piani di schede.
+
+**La chat** divideva i messaggi per giorno con la mezzanotte di Roma (`ChatDay`, che lo diceva nel suo commento: *«if the app
+ever ships beyond one zone this is the line to change»*). Un atleta a New York che scrive alle otto di sera leggeva il messaggio
+sotto il giorno dopo, perché a Roma erano le due. Ora `ChatDay.group` prende il fuso dell'atleta, e «Oggi» e «Ieri» si dicono
+rispetto al suo oggi, letto una volta quando si raggruppa (`TheChatDaysAreTheAthletesTest`, rossa con il fuso di Roma).
+
+**Il lavoro notturno dei piani** non aveva niente da correggere, contro quello che avevo detto a Luca: sceglie i piani con la
+data di Roma e poi decide per ognuno con il giorno dell'atleta (`SchedulePlanService.topUp`). Alle 3:10 di Roma nessun fuso del
+mondo è già al giorno dopo (a Sydney sono le 13:10, a Kiritimati le 16:10), quindi la data di Roma è la più avanti e i piani che
+sceglie comprendono quelli di tutti. Lo tiene `TheNightWindowSeesEveryZoneTest`, che per ogni notte dell'anno e ogni fuso guarda
+l'ora a cui il lavoro gira davvero: con il lavoro spostato alle 23 diventa rossa (Asia/Aden è già al giorno dopo).
+
+**Non fatto**: i lavori notturni di pulizia restano alle 3 di Roma, e vanno bene ovunque (cancellano per età, non per giorno
+dell'atleta).
 
 ## 2026-11-21 (6) — Turnstile anche sull'accesso, oltre i dieci tentativi della rete in un quarto d'ora, come il pannello di Fedelix
 
