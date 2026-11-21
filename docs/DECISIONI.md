@@ -51329,3 +51329,12 @@ traffico; la strada diretta a Railway la chiude il segreto.
 **L'informativa (blocca il passaggio).** Cloudflare termina il TLS e vede in chiaro tutto, dati sanitari compresi, anche fuori dallo
 SEE sul piano Free; l'informativa di Myono oggi nomina solo Railway e OpenAI. Una versione nuova va pubblicata prima del cambio dei
 nameserver: è in `OPERAZIONI.md` §10ter, passo 0.
+
+**L'informativa passa alla 1.34** (21/11, Luca: *«Scrivila ora»*), nelle due lingue: Cloudflare fra i fornitori del §6 (cosa vede
+- tutto il traffico in chiaro, dati sanitari compresi, e l'indirizzo di ogni richiesta -, che non conserva i dati
+dell'applicazione, il trasferimento fuori dallo SEE sul Data Privacy Framework e le clausole tipo del suo accordo, la base
+dell'interesse legittimo alla sicurezza); fra i dati tecnici l'indirizzo di ogni richiesta, non più solo all'accesso; fra i
+cookie `cf_clearance`, solo dopo una verifica. Il modello è il testo di Fedelix. **Nessun consenso nuovo**: un fornitore che
+tratta per conto nostro non è uno scopo nuovo, e il §12 dell'informativa chiede di nuovo il consenso solo per quello. Pubblicata
+con l'unione della PR: per qualche giorno, finché i nameserver non cambiano, nomina un fornitore che ancora non vede niente, che
+è il lato sicuro dell'errore.

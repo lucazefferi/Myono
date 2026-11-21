@@ -2954,8 +2954,8 @@ revisioni indipendenti (codice, sistemista, sicurezza), e il piano qui sotto è 
   Cloudflare vedrebbe un errore di certificato, e con l'HSTS dell'app non si aggira). La posta di Aruba (`mx`, `mail`, `pop3`,
   `smtp`, `imap`, `autoconfig`, `webmail`, l'MX, l'SPF, il DMARC) resta grigia sempre: arancione, si ferma. Tolti perché
   inutili o pericolosi: `localhost` (127.0.0.1: rendeva «stesso sito» qualunque servizio sul computer di chi visita), `ftp`
-  (puntava a `www`), `_domainconnect` (serve solo con il DNS su Aruba). Restano da decidere `admin` e i due SRV della chat
-  XMPP di Aruba. **La scansione non vede tutto**: un DKIM di Aruba o un TXT di verifica con un nome non comune non ci sono.
+  (puntava a `www`), `_domainconnect` (serve solo con il DNS su Aruba), e come su Fedelix `admin` (la scorciatoia al
+  pannello di Aruba) e i due SRV della chat XMPP di Aruba (Luca: *«ok togli»*). La webmail resta. **La scansione non vede tutto**: un DKIM di Aruba o un TXT di verifica con un nome non comune non ci sono.
 - **Le impostazioni**, uguali a `fedelix.it`: SSL «Full» (non «Full (strict)», vedi sotto), HTTPS sempre, TLS minimo 1.2,
   offuscamento delle email spento (riscrive le pagine con uno script, che la CSP blocca), Bot Fight Mode spento (fermerebbe
   l'app sul telefono), HSTS di Cloudflare spento (lo manda l'app), Pseudo IPv4 spento (con lui `CF-Connecting-IP` di un IPv6
@@ -2980,6 +2980,10 @@ un errore 526. Chi stesse su quel tratto leggerebbe il segreto e il traffico; l'
    compresi, e l'indirizzo di ogni richiesta, anche fuori dallo SEE (piano Free). Va nel §6 dei fornitori (responsabile art. 28
    con il DPA di Cloudflare, DPF e clausole tipo), nei dati tecnici, e nei cookie (`cf_clearance`, se una sfida lo scrive), con
    una versione nuova del testo; Fedelix lo fa nei suoi testi legali (nel suo repository). **Senza questo i nameserver non si cambiano.**
+   **Scritta il 21/11: la versione 1.34** (Luca: *«Scrivila ora»*), pubblicata con l'unione della PR #150. Nessun consenso
+   nuovo da chiedere: Cloudflare è un fornitore che tratta per conto nostro, sull'interesse legittimo alla sicurezza, non
+   uno scopo nuovo. Il suo accordo sul trattamento dei dati vale per ogni account Cloudflare, piano Free compreso: non c'è
+   niente da firmare.
 1. **Le chiamate lunghe.** Cloudflare chiude una richiesta dopo 100-125 secondi (524), e sul piano Free non si cambia: l'atleta
    vede un errore e il modello si paga lo stesso. Si guarda su Railway quante richieste passano i 90 secondi (`SlowRequestLog`);
    se ce ne sono, le chiamate al modello che una pagina aspetta vanno tenute sotto i 95 secondi in tutto, o in sottofondo.
