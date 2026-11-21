@@ -4535,7 +4535,7 @@ Luca, 21/11: i piani del business plan (`docs/DECISIONI.md`, 2026-11-07 (27) e 2
   che si riadatta da sola, i dolori e le sedute saltate dal Pro; la gara nel Premium.
 - **Il tetto di spesa al mese per atleta** (2026-11-21 (7) e (8)): 3 € Premium, **1 € Pro**, 0,20 € Gratuito, 1,50 €
   nella prova; contato in euro dai token, sul mese del rinnovo; il 25% per settimana e un settimo della settimana per
-  giorno. `app.ai.daily-athlete-token-cap` diventa per piano ed è la quota del giorno (~1.000.000, ~330.000 e ~65.000
+  giorno. `app.ai.daily-athlete-token-cap` diventa per piano ed è la quota del giorno (~1.000.000, ~337.000 e ~67.000
   token). **Nessuna sezione dell'utilizzo**: un avviso all'80% della settimana e la frase di Java al limite; oltre il
   limite l'app continua. Una riga in `docs/prodotto/LIMITI.md` nello stesso commit.
 - **Il fusibile di tutta l'applicazione** rialzato sul numero dei paganti, prima di aprire gli abbonamenti.

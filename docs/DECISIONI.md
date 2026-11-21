@@ -51543,7 +51543,6 @@ aggiunge la gara, che è già la sua caratteristica.
 
 **Il tetto di spesa al mese, per atleta.** I tetti di oggi sono al giorno (le domande, le foto, il secchio che si riempie,
 il fusibile di tutta l'applicazione: `docs/prodotto/LIMITI.md`); nessuno dice quanto può costare un atleta in un mese.
-- > **[21/11, dopo]** Il Pro scende a **1 €** e i tetti si conciliano con quelli che c'erano: 2026-11-21 (8).
 - **Quanto**: **3 € al mese per il Premium e 2 € per il Pro** (Luca, poco dopo, sul business plan: *«mi sembra poco
   sensato lasciare 3 euro sia al Pro che al Premium. A sto punto farei 3 euro al Premium e 2 euro al Pro»*; prima erano
   3 € per tutti e due). Per il Premium è poco sopra il costo del business plan (2,50 €); per il Pro resta molto sopra
@@ -51552,6 +51551,7 @@ il fusibile di tutta l'applicazione: `docs/prodotto/LIMITI.md`); nessuno dice qu
   commenti automatici gli restano qualche domanda e 3 foto al mese, che costano 0,10–0,13 € (una domanda in chat costa
   circa mezzo centesimo: 0,47 € per 99 domande in 30 giorni); il doppio per stare larghi. Durante la **prova di 14
   giorni** di Premium, metà del Premium: 1,50 €.
+  > **[21/11, dopo]** Il Pro scende a **1 €** e i tetti si conciliano con quelli che c'erano: 2026-11-21 (8).
 - **Le domande al coach del Gratuito: 5 a settimana, 20 al mese** (Luca, 21/11: *«stimale te, deve stare nei 20
   centesimi al mese, ma comunque non devono essere troppe, se no non è incentivato a passare al pro»*). Venti domande
   costano circa 0,10 €, le 3 foto del mese qualche centesimo: si sta sotto i 0,20 € con margine. Il Pro ne ha 15 al
@@ -51569,9 +51569,9 @@ il fusibile di tutta l'applicazione: `docs/prodotto/LIMITI.md`); nessuno dice qu
   giorni dopo della stessa settimana, non alla settimana dopo; quello che il mese non usa non passa al mese dopo. Così
   nessuno consuma il mese in due settimane e resta con l'app ferma. Prima di questa frase la regola era «il 75% nelle
   prime tre settimane, il 25% nell'ultima»: la sostituisce.
-- > **[21/11, dopo]** La sezione dell'utilizzo non si fa: solo un avviso vicino al limite (2026-11-21 (8)).
 - **Una sezione che mostra l'utilizzo**, come in quelle app: quanto è usato di oggi, della settimana e del mese, in
   percentuale e non in euro, e quando si rinnova ciascuno.
+  > **[21/11, dopo]** La sezione dell'utilizzo non si fa: solo un avviso vicino al limite (2026-11-21 (8)).
 - **Quando il tetto si raggiunge l'app continua**: i testi automatici li scrive il codice, come nel Gratuito, e la chat
   dice con una frase di Java quando torna (il giorno, la settimana o il rinnovo). Il secchio di oggi (dieci di fila, una ogni
   cinquantotto minuti) resta com'è, sotto il limite del giorno.
@@ -51602,7 +51602,7 @@ prezzo, e la regola resta in euro (`AiSpendMeter`).
 |---|---|---|---|---|
 | **Tetto al mese** (dal giorno del rinnovo; per il Gratuito dall'iscrizione) | 0,20 € | **1 €** | 3 € | 1,50 € in tutto |
 | Quota della settimana (25%) | 0,05 € | 0,25 € | 0,75 € | 0,75 € |
-| **Quota del giorno** (un settimo della settimana) | ~0,007 €, ~65.000 token | ~0,036 €, ~330.000 token | ~0,107 €, ~1.000.000 token | come il Premium |
+| **Quota del giorno** (un settimo della settimana) | ~0,007 €, ~67.000 token | ~0,036 €, ~337.000 token | ~0,107 €, ~1.000.000 token | come il Premium |
 | Domande al coach | 5 a settimana | 15 al giorno | 50 al giorno | come il Premium |
 | Foto (schede, piatti, piani, referti) | 3 al mese | 3 al giorno | 15 al giorno | come il Premium |
 | Commenti automatici della Home | nessuno: li scrive il codice | 16 al giorno | 16 al giorno | come il Premium |
