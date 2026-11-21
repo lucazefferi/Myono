@@ -4521,8 +4521,8 @@ Luca, 21/11: i piani del business plan (`docs/DECISIONI.md`, 2026-11-07 (27) e 2
 
 **Cosa serve.**
 - **Il Premium nel codice**, accanto a `FREE` e `PAID` (che diventa Pro), con la sua riga nel `CHECK` di `users.plan`.
-- **I tetti per piano** in `AiBudgetGuard`: Pro 15 domande e 3 foto al giorno, Premium 50 e 15; il Gratuito «qualche
-  domanda» (il numero è da decidere) e **3 foto al mese**, per tutto quello che si legge da una foto.
+- **I tetti per piano** in `AiBudgetGuard`: Pro 15 domande e 3 foto al giorno, Premium 50 e 15; il Gratuito **5
+  domande a settimana** (2026-11-21 (7)) e **3 foto al mese**, per tutto quello che si legge da una foto.
 - **Il Gratuito senza AI automatica**: i commenti della Home, l'apertura e la chiusura della giornata li scrive il codice
   (`CoachNudges`, frasi `messages*.properties`), non il modello. È due terzi della spesa misurata il 21/11
   (`OPERAZIONI.md`, «Il costo misurato per utente»).

@@ -51550,6 +51550,11 @@ il fusibile di tutta l'applicazione: `docs/prodotto/LIMITI.md`); nessuno dice qu
   commenti automatici gli restano qualche domanda e 3 foto al mese, che costano circa 0,10 € (una domanda in chat costa
   circa mezzo centesimo: 0,47 € per 99 domande in 30 giorni); il doppio per stare larghi. Durante la **prova di 14
   giorni** di Premium, metà del Premium: 1,50 €.
+- **Le domande al coach del Gratuito: 5 a settimana, 20 al mese** (Luca, 21/11: *«stimale te, deve stare nei 20
+  centesimi al mese, ma comunque non devono essere troppe, se no non è incentivato a passare al pro»*). Venti domande
+  costano circa 0,10 €, le 3 foto del mese qualche centesimo: si sta sotto i 0,20 € con margine. Il Pro ne ha 15 al
+  giorno, circa 450 al mese, più di venti volte tanto: la differenza si sente dalla prima settimana. A settimana e non al
+  giorno, perché chi usa poco l'app fa due o tre domande insieme quando la apre, non una al giorno.
 - **In euro, contati dai token**: con i prezzi di `AiSpendMeter`, come il menu «Uso di oggi», e su tutte le chiamate
   dell'atleta, comprese quelle che fa l'app da sola per lui (i commenti, la carta del mattino).
 - **Il mese è quello che paga l'atleta**: dal giorno del rinnovo, non dal 1° del mese; per il Gratuito dal giorno
