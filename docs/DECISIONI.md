@@ -1005,6 +1005,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-11-09 (9) — Il telefono sempre in verticale, il tablet gira con il dispositivo: l'app Android e iPhone e la webapp installata
 - 2026-11-13 (7) — Nell'app nativa «Mantieni l'accesso» parte spuntato; la password salvata aspetta il collegamento app-sito
 - 2026-11-16 (1) — «Salva immagine» della cartolina chiude l'app su iPhone: l'app non dice a iOS perché aggiunge alle Foto
+- 2026-11-21 (3) — La cartolina: «Salva l'immagine» e «Condividi» affiancati subito sotto, poi «Modifica la card» e «Cambia foto»
 
 ### Sicurezza, dati e produzione
 
@@ -51338,3 +51339,24 @@ cookie `cf_clearance`, solo dopo una verifica. Il modello è il testo di Fedelix
 tratta per conto nostro non è uno scopo nuovo, e il §12 dell'informativa chiede di nuovo il consenso solo per quello. Pubblicata
 con l'unione della PR: per qualche giorno, finché i nameserver non cambiano, nomina un fornitore che ancora non vede niente, che
 è il lato sicuro dell'errore.
+
+## 2026-11-21 (3) — La cartolina: «Salva l'immagine» e «Condividi» affiancati subito sotto, poi «Modifica la card» e «Cambia foto»
+
+Davide, 21/11, con una cattura della cartolina e la schermata del carosello accanto: *«la schermata per creare la carta da
+condividere deve presentare i due bottoni come nella schermata che c'è nel carosello. Sotto il bottone modifica card che si apre e
+si chiude come avevamo detto e il bottone cambia foto»*.
+
+**Prima.** Sotto la cartolina c'era «Modifica la card», e in fondo, in fila, «Cambia foto», «Salva l'immagine» e «Condividi»: i due
+comandi per cui si apre il foglio stavano sotto a tutto, e a 390 punti fuori dallo schermo.
+
+**Ora** (`fragments/story.html`, `.story-out`): subito sotto la cartolina «Salva l'immagine» con il filo e «Condividi» pieno
+nell'accento, affiancati e larghi uguali (una griglia a due colonne: con due fianchi diversi, due bottoni elastici differivano di due
+punti); dove condividere non c'è, «Salva l'immagine» prende la riga. Sotto, «Modifica la card» come il 12/11, e «Cambia foto». Le
+righe a passo uguale: «Cambia foto» è una `<label>` e prendeva il margine di ogni etichetta dei moduli, il doppio d'aria.
+
+**Scostamenti dal carosello, di proposito**: i bottoni hanno il raggio di tutti i bottoni dell'app (16, la regola del 12/11) e non la
+pastiglia, e le parole come le altre, non in maiuscoletto; il colore è l'accento della tavolozza scelta.
+
+Provato: `SharingAWorkoutTest.saveAndShareSitUnderTheCard`, rossa sul template di prima; il foglio reso in Chromium a 360 e 390, in
+Galassia e in Bento, con e senza «Condividi» (righe a 60 punti di passo, i due bottoni uguali).
+

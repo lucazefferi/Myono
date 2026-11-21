@@ -15458,11 +15458,16 @@ button.plan-create-remove-exercise.badge-delete {
 @media (prefers-reduced-motion: reduce) {
   .story-edit-chev { transition: none; }
 }
+/* Sotto la cartolina, «Salva l'immagine» e «Condividi» affiancati e larghi uguali (21/11, il carosello); uno solo prende la riga. */
+.story-out { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px; margin-top: 16px; }
+.story-out:has(> [data-story-share][hidden]) > [data-story-save] { grid-column: 1 / -1; }
 .story-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
 .story-actions .btn { flex: 1 1 auto; }
 /* Il selettore di file e' una <label> travestita da bottone: il campo vero e' nascosto, perche'
    "Scegli file / Nessun file selezionato" non e' ne' tradotto ne' della stessa famiglia del resto. */
 .story-pick { display: inline-flex; align-items: center; justify-content: center; text-align: center; }
+/* E una <label>: senza, prende il margine di ogni etichetta dei moduli, e sotto «Modifica la card» c'era il doppio d'aria (21/11). */
+.story-actions > .story-pick { margin: 0; }
 .story-note { margin: 8px 0 0; font-size: 12px; }
 
 /* ---------- perché questa scheda ----------
