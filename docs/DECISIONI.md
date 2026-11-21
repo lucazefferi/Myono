@@ -51210,8 +51210,15 @@ altro sono un errore, che si solleva (`OnePageReads.forThe`).
 
 **Misurato** con l'orologio della JVM spostato (`faketime`) e la stessa prova sul PostgreSQL del banco: domenica 63 → 59, lunedì
 64 → 60; gli altri giorni 54 come prima, perché la carta non c'è e la sua settimana non si legge. **Il tetto scende da 64 a
-60.** `OnePageReadsTest` chiede le stesse cose che chiede la Home e conta le letture: rossa togliendo la memoria (la settimana
-letta cinque volte invece di tre, il check-up due invece di una).
+60.** `OnePageReadsTest` fa le domande della carta e dell'impronta dei riquadri sulle stesse letture e le conta (rossa togliendo
+la memoria: la settimana letta cinque volte invece di tre, il check-up due invece di una), e controlla che la settimana del
+piano e la riga dei DOMS passino le letture al riorganizzatore (rossa scollegandole). Che dentro al riorganizzatore arrivino
+fino a `limitsOf` e ai giorni stanchi lo vede solo `TheHomeCountsItsQueriesIT`, la domenica e il lunedì: costruire il
+riorganizzatore in una prova di unità vuol dire una dozzina di finti, per un passaggio di argomenti.
+**Dalla revisione indipendente**: le letture tenute come funzioni e non come servizi (un servizio in un campo di un oggetto che
+non è un bean SpotBugs lo legge come stato condiviso, `EI_EXPOSE_REP2`, e da SpotBugs bloccante la CI sarebbe stata rossa); la
+transazione di sola lettura anche sul sovraccarico nuovo di `WeekAvailabilityService.week`, che ora usano anche il blocco dei
+riposi della chat e il riorganizzatore; tre conteggi sbagliati nei commenti.
 
 **Deliberatamente non fatto.** Una memoria dentro ai servizi, per richiesta: i servizi girano anche di notte e dalla chat, e un
 valore tenuto lì si vedrebbe vecchio dopo un salvataggio nella stessa richiesta. Questa vive quanto una pagina che non scrive

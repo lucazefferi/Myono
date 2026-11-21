@@ -21,9 +21,9 @@ import app.myono.model.DailyCheckIn;
 import app.myono.repository.WeekAvailabilityRepository;
 
 /**
- * Le letture di una pagina (20/11, DA-FARE §83): la domenica la Home leggeva la settimana dopo tre volte, i giorni «no» dei
- * piani tre volte e l'ultimo check-up due. Qui le stesse domande della Home, sulle stesse letture: ognuna una volta, e le
- * risposte quelle di chi legge da sé.
+ * Le letture di una pagina (20/11, DA-FARE §83): la domenica la Home leggeva la settimana della carta tre volte, i giorni «no»
+ * dei piani due e l'ultimo check-up due. Qui le domande della carta e dell'impronta dei riquadri sulle stesse letture: ognuna
+ * una volta, e le risposte quelle di chi legge da sé; e chi passa le letture ai servizi più in fondo le passa davvero.
  */
 class OnePageReadsTest {
 
@@ -48,7 +48,7 @@ class OnePageReadsTest {
         when(checkIns.latest(ATHLETE)).thenReturn(Optional.of(latest));
         String readAlone = daysOff.fingerprint(ATHLETE, SUNDAY);
 
-        OnePageReads page = new OnePageReads(ATHLETE, weeks, checkIns);
+        OnePageReads page = OnePageReads.of(ATHLETE, weeks, checkIns);
         assertThat(weeks.toAskOnTheHome(ATHLETE, SUNDAY, page)).contains(NEXT_MONDAY);
         assertThat(weeks.week(ATHLETE, NEXT_MONDAY, page)).as("la settimana del piano per la carta")
                 .isEqualTo(weeks.week(ATHLETE, NEXT_MONDAY));
@@ -67,7 +67,7 @@ class OnePageReadsTest {
     @DisplayName("un giorno senza la carta non legge niente in più, e un check-up che non c'è si legge una volta")
     void nothingIsReadUntilAsked() {
         when(checkIns.latest(ATHLETE)).thenReturn(Optional.empty());
-        OnePageReads page = new OnePageReads(ATHLETE, weeks, checkIns);
+        OnePageReads page = OnePageReads.of(ATHLETE, weeks, checkIns);
 
         assertThat(weeks.toAskOnTheHome(ATHLETE, LocalDate.of(2026, 11, 19), page)).isEmpty();
         assertThat(page.latestCheckIn()).isEmpty();
@@ -78,9 +78,26 @@ class OnePageReadsTest {
     }
 
     @Test
+    @DisplayName("la settimana della carta e la riga dei DOMS ricevono le letture della pagina, non le rileggono")
+    void theReadsReachTheServicesBelow() {
+        OnePageReads page = OnePageReads.of(ATHLETE, weeks, checkIns);
+        WeekRearrangementService rearrangement = mock(WeekRearrangementService.class);
+        when(rearrangement.forTheWeek(ATHLETE, NEXT_MONDAY, page)).thenReturn(new WeekRearrangementService.ForTheWeek(
+                List.of(), null, null, List.of(), NEXT_MONDAY, Map.of(), java.util.Set.of()));
+        new AdaptedWeekService(rearrangement, null, null, null).plannedOf(ATHLETE, NEXT_MONDAY, page);
+        verify(rearrangement).forTheWeek(ATHLETE, NEXT_MONDAY, page);
+
+        app.myono.dto.AthleteNow now = new app.myono.dto.AthleteNow(java.time.ZoneId.of("Europe/Rome"), SUNDAY,
+                java.time.LocalTime.of(9, 0));
+        new PainFollowUp(null, null, rearrangement).domsLine(ATHLETE, now, java.util.Locale.ITALIAN, page);
+        verify(rearrangement).forDoms(org.mockito.ArgumentMatchers.eq(ATHLETE), org.mockito.ArgumentMatchers.eq(SUNDAY),
+                org.mockito.ArgumentMatchers.any(), org.mockito.ArgumentMatchers.same(page));
+    }
+
+    @Test
     @DisplayName("le letture di un atleta non entrano nella pagina di un altro")
     void oneAthleteOnly() {
-        OnePageReads page = new OnePageReads(ATHLETE, weeks, checkIns);
+        OnePageReads page = OnePageReads.of(ATHLETE, weeks, checkIns);
         assertThatThrownBy(() -> weeks.week(UUID.randomUUID(), NEXT_MONDAY, page))
                 .isInstanceOf(IllegalArgumentException.class);
         assertThatThrownBy(() -> weeks.toAskOnTheHome(UUID.randomUUID(), SUNDAY, page))

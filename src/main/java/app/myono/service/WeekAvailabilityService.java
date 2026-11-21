@@ -48,6 +48,7 @@ public class WeekAvailabilityService {
      *
      * @param reads le letture di questa pagina, o null
      */
+    @Transactional(readOnly = true)
     public AvailableWeek week(UUID userId, LocalDate monday, OnePageReads reads) {
         OnePageReads page = OnePageReads.forThe(reads, userId);
         return page == null ? week(userId, monday) : page.week(monday);

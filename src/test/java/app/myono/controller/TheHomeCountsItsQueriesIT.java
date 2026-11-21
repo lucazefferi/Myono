@@ -155,9 +155,11 @@ class TheHomeCountsItsQueriesIT extends DatabaseIntegrationTestBase {
         // caro. Restano doppi l'ultimo check-up e le settimane degli orari: DA-FARE §83.
         // Il 20/11 anche quelle (Luca: «Fai la fix doppia lettura home»): la domenica e il lunedì la settimana della carta
         // «Sistema la settimana» si leggeva per la carta, per la sua settimana del piano e per i giorni di riposo dei riquadri,
-        // i giorni «no» dei piani tre volte e l'ultimo check-up due (la settimana del piano e la riga dei DOMS). Ora li legge
-        // una volta OnePageReads, creata dalla home e passata ai servizi. Con faketime: domenica 63 → 59, lunedì 64 → 60, gli
-        // altri giorni 54 come prima (la carta non c'è). Il tetto scende a 60.
+        // i giorni «no» dei piani due volte e l'ultimo check-up due (la settimana del piano e la riga dei DOMS). Ora li legge
+        // una volta OnePageReads, creata dalla home e passata ai servizi. Con faketime: domenica 63 (rimisurata su main il
+        // 20/11, una in meno del 15/11) → 59, lunedì 64 → 60, gli altri giorni 54 come prima (la carta non c'è). Il tetto
+        // scende a 60. Che le letture arrivino fino in fondo al riorganizzatore lo vede solo questa prova, la domenica e il
+        // lunedì: gli altri giorni conta 54.
         assertThat(second).as("query della seconda apertura della home").isLessThanOrEqualTo(HOME_CEILING);
     }
 

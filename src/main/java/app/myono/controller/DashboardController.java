@@ -324,7 +324,7 @@ public class DashboardController {
         java.time.LocalDate dayOfTheCard = athlete.now().today();
         // La settimana dei giorni e l'ultimo check-up, letti una volta per tutta la pagina (20/11, DA-FARE §83): la carta qui,
         // la sua settimana del piano, i giorni di riposo dei riquadri e la riga dei DOMS li leggevano ognuno per sé.
-        var pageReads = new app.myono.service.OnePageReads(user.id(), weekAvailability, checkIns);
+        var pageReads = app.myono.service.OnePageReads.of(user.id(), weekAvailability, checkIns);
         weekAvailability.toAskOnTheHome(user.id(), dayOfTheCard, pageReads).ifPresent(toSet -> {
             model.addAttribute("weekToSet", toSet);
             model.addAttribute("weekToSetIsNext", toSet.isAfter(dayOfTheCard));

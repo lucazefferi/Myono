@@ -53,9 +53,11 @@ class NoAdviceBeforeThePainIsToldTest {
         String page = home.render(Map.of());
 
         assertThat(page).as("nessun riquadro chiede il suo consiglio al caricamento").doesNotContain("load delay:");
-        // La firma che il controller chiama: con quella a due argomenti il controllo guardava un metodo che la home non usa
-        // dal 19/10, ed era verde comunque (23/10).
+        // Su ogni forma: con quella a due argomenti il controllo guardava un metodo che la home non usa dal 19/10, ed era verde
+        // comunque (23/10); e il 20/11 la home è passata da cinque a sei argomenti. Una forma sola torna vacua al prossimo cambio.
         verify(home.comments, never()).needingAdvice(any(), any(), any(), any(), any(), any());
+        verify(home.comments, never()).needingAdvice(any(), any(), any(), any(), any());
+        verify(home.comments, never()).needingAdvice(any(), any());
     }
 
     private static DashboardCommentController controller(DashboardCommentService comments, boolean painDue) {

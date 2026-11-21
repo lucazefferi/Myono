@@ -7,6 +7,8 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
+import java.util.function.Function;
+import java.util.function.Supplier;
 
 import app.myono.dto.AvailableWeek;
 import app.myono.model.DailyCheckIn;
@@ -16,29 +18,40 @@ import app.myono.repository.WeekAvailabilityRepository;
  * Quello che più parti della stessa apertura della Home leggono dell'atleta, letto una volta (20/11, DA-FARE §83): la
  * settimana di un lunedì - la riga di «Riorganizza» e i giorni «no» dei piani - e l'ultimo check-up.
  *
- * <p>La domenica la Home leggeva la settimana dopo tre volte (la carta «Sistema la settimana», la settimana del piano per la
- * stessa carta, i giorni di riposo nell'impronta dei riquadri), i giorni «no» dei piani tre volte e l'ultimo check-up due
- * (la settimana del piano e la riga dei DOMS): 64 istruzioni, sette di troppo. Ogni pezzo si legge alla prima domanda, così
- * un giorno in cui nessuno lo chiede non lo legge affatto.
+ * <p>La domenica e il lunedì la Home leggeva la settimana della carta «Sistema la settimana» tre volte (la carta, la settimana
+ * del piano per la stessa carta, i giorni di riposo nell'impronta dei riquadri), i giorni «no» dei piani di quella settimana
+ * due e l'ultimo check-up due (la settimana del piano e la riga dei DOMS): 63 istruzioni la domenica e 64 il lunedì, quattro
+ * di troppo. Ogni pezzo si legge alla prima domanda, così un giorno in cui nessuno lo chiede non lo legge affatto.
  *
  * <p>Vive quanto una pagina, e la crea chi la disegna: non è una cache. Una scrittura dopo non la vede, e non serve, perché
  * la pagina è già resa. I servizi la ricevono come argomento, con un sovraccarico che senza ({@code null}) legge da sé: così
  * restano gli stessi per la notte, la chat e le altre pagine. Una classe a sé perché le due letture appartengono a due servizi
- * diversi ({@link WeekAvailabilityService}, {@link DailyCheckInService}) e chi le usa è un terzo.
+ * diversi ({@link WeekAvailabilityService}, {@link DailyCheckInService}) e chi le usa è un terzo. Tiene le tre letture come
+ * funzioni e non i servizi: un servizio in un campo di un oggetto che non è un bean SpotBugs lo legge come stato condiviso
+ * ({@code EI_EXPOSE_REP2}, revisione del 20/11).
  */
 public final class OnePageReads {
 
     private final UUID userId;
-    private final WeekAvailabilityService weeks;
-    private final DailyCheckInService checkIns;
+    private final Function<LocalDate, Optional<WeekAvailabilityRepository.Stored>> readStored;
+    private final Function<LocalDate, Set<DayOfWeek>> readPlanDaysOff;
+    private final Supplier<Optional<DailyCheckIn>> readLatestCheckIn;
     private final Map<LocalDate, Optional<WeekAvailabilityRepository.Stored>> stored = new HashMap<>();
     private final Map<LocalDate, Set<DayOfWeek>> planDaysOff = new HashMap<>();
     private Optional<DailyCheckIn> latestCheckIn;
 
-    public OnePageReads(UUID userId, WeekAvailabilityService weeks, DailyCheckInService checkIns) {
+    private OnePageReads(UUID userId, Function<LocalDate, Optional<WeekAvailabilityRepository.Stored>> readStored,
+            Function<LocalDate, Set<DayOfWeek>> readPlanDaysOff, Supplier<Optional<DailyCheckIn>> readLatestCheckIn) {
         this.userId = userId;
-        this.weeks = weeks;
-        this.checkIns = checkIns;
+        this.readStored = readStored;
+        this.readPlanDaysOff = readPlanDaysOff;
+        this.readLatestCheckIn = readLatestCheckIn;
+    }
+
+    /** Le letture di una pagina di questo atleta, che leggono da {@code weeks} e da {@code checkIns} alla prima domanda. */
+    public static OnePageReads of(UUID userId, WeekAvailabilityService weeks, DailyCheckInService checkIns) {
+        return new OnePageReads(userId, monday -> weeks.stored(userId, monday), monday -> weeks.planDaysOff(userId, monday),
+                () -> checkIns.latest(userId));
     }
 
     /**
@@ -54,19 +67,19 @@ public final class OnePageReads {
 
     /** La riga di «Riorganizza» del lunedì {@code monday}, com'è in {@link WeekAvailabilityRepository#read}. */
     Optional<WeekAvailabilityRepository.Stored> stored(LocalDate monday) {
-        return stored.computeIfAbsent(monday, day -> weeks.stored(userId, day));
+        return stored.computeIfAbsent(monday, readStored);
     }
 
     /** La settimana del lunedì {@code monday}, com'è in {@link WeekAvailabilityService#week(UUID, LocalDate)}. */
     AvailableWeek week(LocalDate monday) {
-        Set<DayOfWeek> off = planDaysOff.computeIfAbsent(monday, day -> weeks.planDaysOff(userId, day));
+        Set<DayOfWeek> off = planDaysOff.computeIfAbsent(monday, readPlanDaysOff);
         return WeekAvailabilityService.week(monday, stored(monday), off);
     }
 
     /** L'ultimo check-up, com'è in {@code DailyCheckInRepository.findLatestByUserId}. */
     Optional<DailyCheckIn> latestCheckIn() {
         if (latestCheckIn == null) {
-            latestCheckIn = checkIns.latest(userId);
+            latestCheckIn = readLatestCheckIn.get();
         }
         return latestCheckIn;
     }
