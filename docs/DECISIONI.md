@@ -51507,7 +51507,8 @@ il fusibile di tutta l'applicazione: `docs/prodotto/LIMITI.md`); nessuno dice qu
 - **Diviso per settimane e per giorni, come fanno le app di AI che lo hanno già risolto** (Luca, 21/11: *«copiare
   quello che funziona va sempre bene, non c'è bisogno di reinventare la ruota. Quindi un tetto massimo mensile suddiviso
   a settimane [...] 25% settimanale, a sua volta suddiviso in 7 limiti giornalieri»*). Ogni settimana del mese del
-  rinnovo ha il **25%** del tetto, e ogni giorno **un settimo della sua settimana**. Quello che un giorno non usa passa ai
+  rinnovo ha il **25%** del tetto, e ogni giorno **un settimo della sua settimana**; la quarta arriva fino al rinnovo
+  (fino a 10 giorni nei mesi lunghi), e il suo quarto si divide per i giorni che ha. Quello che un giorno non usa passa ai
   giorni dopo della stessa settimana, non alla settimana dopo; quello che il mese non usa non passa al mese dopo. Così
   nessuno consuma il mese in due settimane e resta con l'app ferma. Prima di questa frase la regola era «il 75% nelle
   prime tre settimane, il 25% nell'ultima»: la sostituisce.
