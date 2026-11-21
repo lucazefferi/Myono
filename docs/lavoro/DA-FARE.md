@@ -4536,8 +4536,11 @@ Luca, 21/11: i piani del business plan (`docs/DECISIONI.md`, 2026-11-07 (27) e 2
 - **Il tetto di spesa al mese per atleta** (2026-11-21 (7) e (8)): 3 € Premium, **1 € Pro**, 0,20 € Gratuito, 1,50 €
   nella prova; contato in euro dai token, sul mese del rinnovo; il 25% per settimana e un settimo della settimana per
   giorno. `app.ai.daily-athlete-token-cap` diventa per piano ed è la quota del giorno (~1.000.000, ~337.000 e ~67.000
-  token). **Nessuna sezione dell'utilizzo**: un avviso all'80% della settimana e la frase di Java al limite; oltre il
-  limite l'app continua. Una riga in `docs/prodotto/LIMITI.md` nello stesso commit.
+  token). **Nessuna sezione dell'utilizzo**: un avviso all'80% della settimana e la frase di Java al limite. Una riga in
+  `docs/prodotto/LIMITI.md` nello stesso commit.
+- **Oltre un limite si ferma l'AI, e si vede** (2026-11-21 (8), regola 8): in chat la frase con quando torna e il
+  bottone per il piano sopra; il bottone delle foto spento; i commenti della Home come testo di base, senza «Myono
+  dice»; tutto quello che non chiama il modello continua. È un'interfaccia nuova: catture prima, nei due stili.
 - **Il fusibile di tutta l'applicazione** rialzato sul numero dei paganti, prima di aprire gli abbonamenti.
 - **I tester hanno il Premium** (2026-11-21 (8)); gli account senza limiti restano i due dei fondatori.
 

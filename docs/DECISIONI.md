@@ -51576,6 +51576,8 @@ il fusibile di tutta l'applicazione: `docs/prodotto/LIMITI.md`); nessuno dice qu
 - **Quando il tetto si raggiunge l'app continua**: i testi automatici li scrive il codice, come nel Gratuito, e la chat
   dice con una frase di Java quando torna (il giorno, la settimana o il rinnovo). Il secchio di oggi (dieci di fila, una ogni
   cinquantotto minuti) resta com'è, sotto il limite del giorno.
+  > **[21/11, dopo]** Non in silenzio: l'AI si ferma in modo evidente, con il bottone per il piano sopra, e l'app
+  > continua (2026-11-21 (8), regola 8).
 
 **Cosa non è fatto.** Niente di questo è nel codice: è in `docs/lavoro/DA-FARE.md` §97, con il resto dei piani.
 
@@ -51632,8 +51634,21 @@ prezzo, e la regola resta in euro (`AiSpendMeter`).
    (`TheFuseHasAPriceInEurosTest` fa ridecidere il prezzo quando si tocca).
 7. **Gli account senza limiti restano i due dei fondatori** (`AI_UNLIMITED_ACCOUNTS`). **I tester hanno il Premium**: così
    il loro consumo dice quanto costa davvero un Premium, che oggi si misura su una persona sola.
-8. **Oltre un limite l'app continua**: i testi automatici li scrive il codice, come nel Gratuito, e nessuna pagina si
-   ferma.
+8. **Oltre un limite si ferma l'AI, e si vede; l'app no** (Luca, 21/11: *«deve essere evidente il fatto che sia un
+   downgrade, se non addirittura forse è più giusto bloccarli»*; sulla proposta, *«Sì, aggiungi questi consigli di cosa si
+   blocca alle regole»*). La prima stesura di questa regola diceva solo «l'app continua», in silenzio.
+   - **La chat del coach**: al posto della risposta una frase di Java che dice cosa è finito e quando torna («Hai finito
+     le domande di questa settimana, tornano lunedì»), con il bottone per il piano sopra: il Pro per il Gratuito, il
+     Premium per il Pro. Il Premium vede solo quando torna.
+   - **Le foto**: il bottone è spento, con la stessa frase e lo stesso bottone.
+   - **I commenti automatici della Home**: non si firmano più «Myono dice»; resta il testo di base scritto dal codice,
+     con scritto che il coach torna (il giorno, la settimana o il rinnovo).
+   - **Continua a funzionare tutto quello che non chiama il modello**: schede, calendario, allenamento dal vivo,
+     storico, «Riorganizza la settimana» a mano, analisi e referti scritti a mano.
+   - **Il blocco di tutta l'app è scartato**: chi ha pagato l'anno e non può registrare un allenamento disdice, e ha
+     ragione a chiedere il rimborso; non fa risparmiare niente, perché costa solo l'AI; e il momento in cui il coach si
+     ferma vende il piano sopra solo se l'app è ancora aperta. Lo vedrà quasi solo il Gratuito (5 domande a settimana): un
+     Pro regolare consuma 0,30 € su 1 €.
 
 **Cosa non è fatto.** Niente di questo è nel codice né nei file di configurazione: è in `docs/lavoro/DA-FARE.md` §97, e
 `docs/prodotto/LIMITI.md` cambia nello stesso commit che cambia un limite (`TheLimitsPageIsCurrentTest`).
