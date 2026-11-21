@@ -4481,9 +4481,13 @@ dall'API, con un token di Luca, tranne i nameserver su Aruba; e la porta del lot
 `CF-Connecting-IP`) su `main`, **spenta finché su Railway non c'è `APP_ORIGIN_AUTH_SECRET`**, non in un ramo (Luca: *«Su main,
 spento»*). Il passaggio si fa in tre passi di configurazione, in quest'ordine: il segreto su Railway, i nameserver su Aruba,
 dopo 72 ore l'obbligo (`APP_ORIGIN_AUTH_REQUIRED=true`); dettagli in `OPERAZIONI.md` §10ter e in DECISIONI 2026-11-21 (2).
-**Restano:** il reindirizzamento di `myono.it` verso `www` (Luca: *«Miono dovrà funzionare anche solo scrivendo miono.it»*;
-serve il permesso dei reindirizzamenti sul token); il DNSSEC dopo i nameserver; Turnstile sulla registrazione e sul login,
-con le catture prima; la pulizia della build 55 e l'app nuova.
+**Restano:** l'informativa privacy con Cloudflare, prima dei nameserver (blocca il passaggio: Cloudflare vede in chiaro i dati
+sanitari); il reindirizzamento di `myono.it` verso `www` (Luca: *«Miono dovrà funzionare anche solo scrivendo miono.it»*; serve il
+permesso dei reindirizzamenti sul token); le chiamate lunghe al modello contro il tetto di 100-125 secondi di Cloudflare; il DNSSEC
+di Aruba da controllare prima e quello di Cloudflare dopo; `admin` e la chat XMPP di Aruba, da tenere o togliere; Turnstile sulla
+registrazione e sul login, con le catture prima; l'obbligo (`APP_ORIGIN_AUTH_REQUIRED`) solo dopo l'uscita della build 55, che apre
+`www.hybrx.it`; la pulizia della build 55 e l'app nuova. Il piano intero, rivisto da tre revisioni il 21/11, è in `OPERAZIONI.md`
+§10ter.
 
 ## 96. Il resto del lotto B: il tetto di richieste per atleta, e i rifiuti che si vedono — *15/11: il disco sulle foto, il conto in misura e i rifiuti che si vedono fatti; resta il rifiuto acceso, dopo una settimana di misura*
 

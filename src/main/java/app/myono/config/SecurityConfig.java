@@ -452,13 +452,15 @@ public class SecurityConfig {
     }
 
     /**
-     * La porta di Cloudflare, prima di tutto (21/11, DA-FARE §95): decide se la richiesta è passata da Cloudflare e,
-     * quando non lo è e deve esserlo, la ferma prima che qualunque altro filtro la conti o la legga.
+     * La porta di Cloudflare, prima dei filtri nostri (21/11, DA-FARE §95): decide se la richiesta è passata da
+     * Cloudflare e, quando non lo è e deve esserlo, la ferma prima che un filtro nostro la conti o ne legga l'indirizzo.
+     * Anche sul giro della pagina d'errore, dove nasconde soltanto il segreto.
      */
     @Bean
     FilterRegistrationBean<OriginGate> originGate(@Value("${app.origin.auth-secret:}") String secret,
             @Value("${app.origin.auth-required:false}") boolean required) {
         FilterRegistrationBean<OriginGate> registration = new FilterRegistrationBean<>(new OriginGate(secret, required));
+        registration.setDispatcherTypes(jakarta.servlet.DispatcherType.REQUEST, jakarta.servlet.DispatcherType.ERROR);
         registration.setOrder(org.springframework.core.Ordered.HIGHEST_PRECEDENCE);
         return registration;
     }

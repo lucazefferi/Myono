@@ -51281,7 +51281,9 @@ segreto non arriva a nessuno dopo il filtro. Due variabili, **spente per default
 
 Diverso da Fedelix, che rifiutava dal primo giorno su domini nuovi: qui il dominio è in uso, e per fino a 72 ore dopo il cambio
 dei nameserver arrivano richieste dalle due strade. Quindi tre passi, in `OPERAZIONI.md` §10ter: il segreto, i nameserver, poi
-l'obbligo. Fedelix controlla anche quale host serve quali percorsi; Myono ha un host solo, e quel controllo non serve.
+l'obbligo. Fedelix controlla anche quale host serve quali percorsi. Myono non lo fa: serve le stesse pagine su `www.myono.it` e,
+per la build 55, su `www.hybrx.it`, che non passa da Cloudflare. Per questo l'obbligo aspetta che la build 55 non ci sia più
+(sotto).
 
 **Provato:** `OriginGateTest` sulla catena vera (la porta, l'igiene, il filtro di Spring, il limite dell'accesso con il
 risolutore e il limitatore veri). Sei atleti dietro Cloudflare con lo stesso ultimo passaggio non si rubano il limite, sei
@@ -51293,3 +51295,37 @@ nascondere il segreto; `TheForwardedHeaderFiltersRunInOrderTest` rossa con la po
 c'è già. Il reindirizzamento di `myono.it` verso `www` (Luca: *«Miono dovrà funzionare anche solo scrivendo miono.it»*):
 manca il permesso dei reindirizzamenti sul token. Il DNSSEC, che si accende solo dopo il cambio dei nameserver. La pulizia della
 build 55, che resta nel §95.
+
+**Le tre revisioni** (21/11, Luca: *«Poi ricontrolla con un team di sistemisti e sec analis»*): una del codice, un sistemista e
+un analista di sicurezza, separati, in sola lettura. Sul codice della porta nessuno ha trovato un modo di scegliere il proprio
+indirizzo. Hanno trovato, e si è corretto nello stesso giro:
+- **la build 55 avrebbe preso 403 su tutto** con l'obbligo acceso, perché apre `www.hybrx.it`, che non passa da Cloudflare:
+  tutte e tre. L'obbligo viene ora dopo l'uscita della build 55; un'esenzione per host no, perché l'`Host` lo scrive chi chiama;
+- **un segreto copiato male non si vedeva**: gli atleti avrebbero preso 429 l'uno per l'altro, e con l'obbligo il sito sarebbe
+  stato giù con la salute verde. Ora un segreto sbagliato, una richiesta verificata senza indirizzo e un rifiuto lasciano una
+  riga `SECURITY` al più al minuto, con quante ne sono arrivate e mai il valore; e il piano ha una prova esplicita (un accesso
+  sbagliato deve mostrare il proprio indirizzo, non quello di Cloudflare);
+- **il segreto all'avvio**: almeno 32 caratteri fra lettere, cifre, `-` e `_`, o l'app non parte. Uno corto si indovinava
+  chiamando Railway, e con lui si sceglieva l'indirizzo con cui consumare i limiti di un altro; uno con caratteri non ASCII non
+  avrebbe mai combaciato (Tomcat legge le intestazioni come ISO-8859-1). **Due segreti** separati da una virgola, per cambiarlo
+  senza un'ora di 403 (OPERAZIONI §10ter);
+- **il 403 senza pagina**, con `no-store`: ogni colpo diretto a Railway costava un giro di Spring Security e di Thymeleaf, senza
+  tetto;
+- **il segreto nascosto anche nel giro della pagina d'errore**: il filtro ora gira anche lì, solo per nasconderlo (oggi nessuno
+  lo leggeva, ma la frase «non arriva a nessuno» non era vera);
+- **le pagine di salute da un elenco solo** (`HealthPageThrottle.PAGES`), e la metà vacua di una prova tolta (sei tentativi con
+  la stessa email davano 429 anche con la porta rotta); aggiunte le varianti del percorso di salute, il nome in minuscolo, l'IPv4
+  dentro un IPv6 e lo zone id;
+- **su Cloudflare**: `www` grigio fino al certificato di Cloudflare (nasce solo dopo l'attivazione, e prima gli atleti avrebbero
+  visto un errore di certificato che l'HSTS non lascia aggirare); tolti `localhost` (127.0.0.1, «stesso sito» con `www`), `ftp` e
+  `_domainconnect`;
+- **il piano**: l'informativa privacy prima dei nameserver, le chiamate lunghe al modello contro il tetto di Cloudflare (524), la
+  cattura del DNS di Aruba, il DNSSEC di Aruba da spegnere prima, il ritorno indietro nell'ordine giusto, la rotazione del segreto.
+
+**Rischio accettato, come in Fedelix: SSL «Full»**, non «Full (strict)». Cloudflare non verifica il certificato di Railway, perché
+durante il rinnovo di Railway la verifica darebbe 526 agli atleti. Chi stesse fra Cloudflare e Railway leggerebbe il segreto e il
+traffico; la strada diretta a Railway la chiude il segreto.
+
+**L'informativa (blocca il passaggio).** Cloudflare termina il TLS e vede in chiaro tutto, dati sanitari compresi, anche fuori dallo
+SEE sul piano Free; l'informativa di Myono oggi nomina solo Railway e OpenAI. Una versione nuova va pubblicata prima del cambio dei
+nameserver: è in `OPERAZIONI.md` §10ter, passo 0.

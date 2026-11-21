@@ -27,8 +27,9 @@ import org.springframework.stereotype.Component;
 public class ClientIpResolver {
 
     /**
-     * The client's address, an IPv6 one without brackets: Cloudflare's {@code CF-Connecting-IP} when {@code OriginGate}
-     * vouched for the request, the address Spring made of the last forwarded hop otherwise. Spring Framework 7 (Spring Boot 4, 18/10) writes the
+     * The client's address, an IPv6 one without brackets: Cloudflare's {@code CF-Connecting-IP} when
+     * {@code OriginGate} vouched for the request, the address Spring made of the last forwarded hop otherwise.
+     * Spring Framework 7 (Spring Boot 4, 18/10) writes the
      * address it takes from {@code X-Forwarded-For} as {@code [2001:db8::1]}: {@link #networkOf} did not read that as
      * an address, and every address of a /64 was a bucket of its own again - the login throttle and the
      * registration limit counted the exact address (S-025, S-152), and {@code ALoginIsLimitedPerAccountTest} went red.
