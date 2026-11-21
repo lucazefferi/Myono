@@ -51405,4 +51405,6 @@ password vanno riscritte); il confronto dell'`hostname` nella risposta di Cloudf
 largo 320 punti, dove il riquadro (minimo 300) esce di 12. **Da provare appena è acceso: l'app Android della build 55.** Capacitor
 manda fuori dall'app le navigazioni che non riconosce, e se il riquadro di Cloudflare ne fa una, la verifica si apre nel browser e
 il gettone non arriva; iPhone le lascia passare. Se la registrazione dall'app Android non va, o la verifica rifiuta una persona vera
-(un indirizzo dalla cattiva reputazione), si toglie la variabile, e si torna a prima in un minuto.
+(un indirizzo dalla cattiva reputazione), si toglie la variabile, e si torna a prima in un minuto. **Provato da Luca la sera
+stessa, dopo il deploy**: il riquadro si spunta da solo nel browser del telefono e anche dentro l'app Android, senza aprire il
+browser esterno.

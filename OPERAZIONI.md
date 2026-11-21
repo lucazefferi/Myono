@@ -2976,8 +2976,10 @@ revisioni indipendenti (codice, sistemista, sicurezza), e il piano qui sotto è 
   senza un gettone buono, **prima** del conto della rete e del tetto della piattaforma, con la frase «Non siamo riusciti a
   completare la verifica di sicurezza. Riprova.»; se Cloudflare non risponde, la registrazione non passa. Le verifiche di una
   rete passano dal tetto dei suoi rifiuti (20 all'ora). La CSP si apre a `challenges.cloudflare.com` solo sulla registrazione
-  (`PageContentSecurity`). Senza la chiave, tutto come prima. **Da guardare dopo averla messa**: una registrazione vera dal
-  telefono e dall'app; se la frase della verifica compare a qualcuno che non è un programma, si toglie la variabile.
+  (`PageContentSecurity`). Senza la chiave, tutto come prima. **Accesa il 21/11** (chiave su Railway, deploy della PR #152): il
+  riquadro si spunta da solo nel browser del telefono e nell'app Android (provato da Luca). **Da guardare**: le righe `Turnstile
+  refused N forms` nel registro, e un `ERROR` «private key on Railway is wrong» vuol dire chiave sbagliata; se la frase della
+  verifica compare a qualcuno che non è un programma, si toglie la variabile.
 - **Il reindirizzamento** «myono.it -> www.myono.it» (Luca: *«Miono dovrà funzionare anche solo scrivendo miono.it»*): 301 verso
   `https://www.myono.it` con lo stesso percorso e i parametri, come su Fedelix. Vale solo su un record arancione: si accende al
   passo 6, quando `myono.it` passa da Aruba (`A 62.149.128.40`, grigio) a `A 192.0.2.1` arancione, l'indirizzo finto che usa
