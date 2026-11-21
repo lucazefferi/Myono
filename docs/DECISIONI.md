@@ -51547,7 +51547,7 @@ il fusibile di tutta l'applicazione: `docs/prodotto/LIMITI.md`); nessuno dice qu
   3 € per tutti e due). Per il Premium è poco sopra il costo del business plan (2,50 €); per il Pro resta molto sopra
   (0,50 €, gli utenti regolari 0,26–0,30 €): è un tetto di sicurezza, non il costo atteso (misurati il 21/11:
   `OPERAZIONI.md`, «Il costo misurato per utente»), e un piano che costa meno ha un tetto più basso. Per il **Gratuito 0,20 €**: senza i
-  commenti automatici gli restano qualche domanda e 3 foto al mese, che costano circa 0,10 € (una domanda in chat costa
+  commenti automatici gli restano qualche domanda e 3 foto al mese, che costano 0,10–0,13 € (una domanda in chat costa
   circa mezzo centesimo: 0,47 € per 99 domande in 30 giorni); il doppio per stare larghi. Durante la **prova di 14
   giorni** di Premium, metà del Premium: 1,50 €.
 - **Le domande al coach del Gratuito: 5 a settimana, 20 al mese** (Luca, 21/11: *«stimale te, deve stare nei 20
