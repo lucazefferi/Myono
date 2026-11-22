@@ -51836,8 +51836,10 @@ dell'architettura ha trovato otto punti che le regole non decidevano. Luca, 22/1
 
 1. **Il mese segue i giorni del calendario, dal giorno del rinnovo** (Luca: *«l'abbonamento seguirà il numero dei giorni del
    mese»*): dal 10 al 9 del mese dopo, 28-31 giorni. Le prime tre settimane hanno 7 giorni, la quarta arriva fino al
-   rinnovo (7-10 giorni), e ognuna ha il 25% del tetto. Scartato: le settimane da lunedì, che danno mesi da quattro o
-   cinque settimane e un 25% che non torna.
+   rinnovo (7-10 giorni), e ognuna ha il 25% del tetto. **Un giorno che il mese non ha diventa l'ultimo del mese**, come
+   fa Stripe (Luca: *«Sì, ultimo giorno del mese come Stripe»*): chi parte il 31 gennaio rinnova il 28 febbraio (29 nei
+   bisestili) e torna al 31 nei mesi che ce l'hanno; il prezzo e il tetto non cambiano con la lunghezza del mese.
+   Scartato: le settimane da lunedì, che danno mesi da quattro o cinque settimane e un 25% che non torna.
 2. **L'avanzo dei giorni prima si usa**: il tetto in token del giorno di ogni piano (regola 2 della (8)) si allarga a tre
    settimi della settimana, e resta un freno contro un giorno esagerato invece di cancellare quello che un atleta non ha
    usato lunedì e martedì.
