@@ -39,11 +39,34 @@ public class AdminGate implements HandlerInterceptor {
 
     @Override
     public boolean preHandle(HttpServletRequest request, HttpServletResponse response, Object handler) {
-        boolean admin = currentUser.find().map(user -> admins.isAdmin(user.id())).orElse(false);
-        if (!admin) {
+        if (!viewerIsAdmin()) {
             throw new NotFoundException("No admin page for this account");
         }
         response.setHeader("Cache-Control", "no-store");
         return true;
+    }
+
+    /**
+     * Se questa richiesta va sotto {@code /admin/} e chi la fa non è admin: allora anche un errore che arriva prima del
+     * cancello va detto «Non trovato».
+     *
+     * <p>Il cancello è un intercettore, e gira solo quando un gestore è stato scelto. Un metodo sbagliato (un GET su una
+     * rotta solo POST, un PUT) si ferma prima, nella scelta del gestore, e rispondeva 405: a chi non è admin diceva che
+     * la pagina esiste (revisione del 22/11). {@code GlobalMvcExceptionHandler} chiede qui, e risponde 404.
+     */
+    public boolean hides(HttpServletRequest request) {
+        String path = request.getRequestURI();
+        String context = request.getContextPath();
+        if (path == null) {
+            return false;
+        }
+        if (context != null && !context.isEmpty() && path.startsWith(context)) {
+            path = path.substring(context.length());
+        }
+        return (path.equals("/admin") || path.startsWith("/admin/")) && !viewerIsAdmin();
+    }
+
+    private boolean viewerIsAdmin() {
+        return currentUser.find().map(user -> admins.isAdmin(user.id())).orElse(false);
     }
 }

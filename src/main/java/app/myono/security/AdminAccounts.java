@@ -41,7 +41,10 @@ import app.myono.repository.UserAccountRepository;
  * per gli admin chiede qui, mai a {@code hasRole("ADMIN")}.
  *
  * <p>La risposta per un atleta si tiene in una cache con un tetto e una scadenza, come ogni cache: è una lettura che non
- * si vuole a ogni chiamata del modello. Una variabile cambiata su Railway riavvia il servizio, e la cache con lui.
+ * si vuole a ogni chiamata del modello. Una variabile cambiata su Railway riavvia il servizio, e la cache con lui. <b>Dieci
+ * minuti dalla lettura</b> ({@link #REMEMBERED_FOR}), non dodici ore dall'ultimo uso (revisione del 22/11): con la
+ * scadenza dall'ultimo uso un admin che lavora non usciva mai dalla cache, e sospeso con un comando SQL teneva i poteri
+ * finché il servizio non ripartiva. Ora li perde entro dieci minuti, come un piano cambiato a mano ({@code AthletePlans}).
  */
 @Component
 public class AdminAccounts {
@@ -51,10 +54,20 @@ public class AdminAccounts {
     private final UserAccountRepository accounts;
     /** Minuscole e senza spazi: le email si salvano minuscole, e l'elenco si scrive a mano. */
     private final Set<String> emails;
-    private final Cache<UUID, Boolean> adminById = Caffeine.newBuilder()
-            .maximumSize(10_000).expireAfterAccess(Duration.ofHours(12)).build();
+    /** Quanto resta in memoria una risposta, dalla lettura: un admin sospeso con SQL perde i poteri entro questo tempo. */
+    static final Duration REMEMBERED_FOR = Duration.ofMinutes(10);
 
+    private final Cache<UUID, Boolean> adminById;
+
+    @org.springframework.beans.factory.annotation.Autowired
     public AdminAccounts(UserAccountRepository accounts, @Value("${app.admin-accounts:}") String configured) {
+        this(accounts, configured, com.github.benmanes.caffeine.cache.Ticker.systemTicker());
+    }
+
+    /** Con l'orologio della cache che si vuole: per le prove, che fanno passare i dieci minuti. */
+    AdminAccounts(UserAccountRepository accounts, String configured, com.github.benmanes.caffeine.cache.Ticker ticker) {
+        this.adminById = Caffeine.newBuilder().ticker(ticker)
+                .maximumSize(10_000).expireAfterWrite(REMEMBERED_FOR).build();
         this.accounts = accounts;
         this.emails = configured == null ? Set.of() : Arrays.stream(configured.split(","))
                 .map(String::strip)
@@ -81,6 +94,16 @@ public class AdminAccounts {
     }
 
     /**
+     * Se questa email è nell'elenco, qualunque sia lo stato dell'account, con il confronto di {@link #isAdmin} (minuscole):
+     * per «Attiva» della pagina «Utenti», che rifiuta un account in attesa con l'email di un admin. La registrazione non
+     * verifica l'email, e uno sconosciuto può registrarsi con quella di un admin non ancora iscritto: attivato dalla
+     * pagina, sarebbe admin (Luca, 22/11). Quell'attivazione resta un comando SQL ({@code OPERAZIONI.md} §1.1).
+     */
+    public boolean listed(String email) {
+        return email != null && emails.contains(email.toLowerCase(Locale.ROOT));
+    }
+
+    /**
      * Se un account con questa email e questo stato è admin, senza leggere niente: la stessa regola di {@link #isAdmin}
      * (in elenco e attivo), per chi ha già la riga in mano - la pagina «Utenti», che ne ha una per atleta.
      */
@@ -91,7 +114,7 @@ public class AdminAccounts {
 
     /**
      * Dimentica la risposta per questo atleta: la chiama chi cambia il suo stato (la pagina «Utenti» che attiva un
-     * account), perché un'email in elenco attivata adesso sia admin subito e non fra dodici ore.
+     * account), perché un account attivato adesso abbia la risposta giusta subito e non fra dieci minuti.
      */
     public void forget(UUID userId) {
         if (userId != null) {

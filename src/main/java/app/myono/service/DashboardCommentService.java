@@ -1166,7 +1166,7 @@ public class DashboardCommentService {
      * @return the sanitised HTML, or the reason there is none
      */
     public GymCoachReply generate(UUID userId, DashboardBox box, boolean automatic) {
-        // Il Gratuito non chiama il modello per la Home (22/11, lotto 6; DECISIONI 2026-11-21 (6)), qualunque sia la strada:
+        // Il Gratuito non chiama il modello per la Home (22/11, lotto 6; DECISIONI 2026-11-21 (6) «I piani»), qualunque sia la strada:
         // la pagina non lo chiede, e una richiesta scritta a mano, una pagina rimasta aperta da prima, il buongiorno o un
         // referto salvato si fermano qui, prima di ogni lettura. La risposta è la frase del piano, che il riquadro non
         // mostra come un errore (DashboardCommentController).

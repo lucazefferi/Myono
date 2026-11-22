@@ -6,7 +6,7 @@ import java.util.Locale;
 /**
  * Il piano salvato di un atleta, in {@code users.plan}: Gratuito, Pro o Premium.
  *
- * <p><b>I tre piani sono decisi</b> ({@code docs/DECISIONI.md} 2026-11-21 (6) e (8)): fino al 22/11 qui c'erano solo
+ * <p><b>I tre piani sono decisi</b> ({@code docs/DECISIONI.md} 2026-11-21 (6) «I piani» e (8)): fino al 22/11 qui c'erano solo
  * {@code FREE} e {@code PAID}, chi paga e chi no, perché i piani non c'erano ancora. {@code PAID} è diventato
  * {@link #PRO} (V245, la scelta di Luca del 22/11). Quello che un piano può fare - i tetti, le funzioni - non sta qui:
  * sta in chi lo legge ({@code AiBudgetGuard}), e le cifre in {@code docs/prodotto/LIMITI.md}.

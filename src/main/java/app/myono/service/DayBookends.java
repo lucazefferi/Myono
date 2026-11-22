@@ -263,7 +263,7 @@ public class DayBookends {
      * Dopo {@link #ATTEMPTS_PER_DAY} tentativi di oggi lascia il motivo senza chiedere: il giorno resta senza quel messaggio.
      */
     boolean write(UUID userId, AthleteNow now, Moment moment) {
-        // Scritti dal modello, quindi da Pro in su (22/11, lotto 6; DECISIONI 2026-11-21 (6)): per il Gratuito niente, prima
+        // Scritti dal modello, quindi da Pro in su (22/11, lotto 6; DECISIONI 2026-11-21 (6) «I piani»): per il Gratuito niente, prima
         // del motivo e di ogni lettura. Al mattino arrivano i messaggi di Java ({@link #openingExpected} è falso); la sera e
         // dopo il check-up niente, perché Java una chiusura sua non ce l'ha.
         if (!features.allows(userId, PlanFeatures.Feature.DAY_MESSAGES)) {

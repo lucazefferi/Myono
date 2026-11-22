@@ -213,14 +213,17 @@ public interface AiCallRepository extends JpaRepository<AiCall, UUID> {
      * Tokens spent by everybody since the instant, per feature, for the platform's token ceiling; and, apart, how many rows
      * written after {@code inFlightSince} have none yet - a call that may still be in flight - which the ceiling counts at
      * their lane's estimate ({@code AiBudgetGuard.estimateOf}, 14/11). An older row without tokens is a call that failed
-     * and weighs nothing: an hour of the provider down left a day of estimates and switched the coach off for everybody. It used to be one sum in which those rows were zero, so twenty calls in
+     * and weighs nothing: an hour of the provider down left a day of estimates and switched the coach off for everybody.
+     * A row with a model and no tokens is an answer that came without its usage block, and counts at the estimate however
+     * old (22/11, {@code AiBudgetGuard.weighsItsEstimate}): it was paid for. It used to be one sum in which those rows were zero, so twenty calls in
      * flight weighed nothing. Grouped in the database: a few dozen features, never the rows. Like
      * {@link #countCappedAcrossAllUsers} it is not scoped to a tenant on purpose, and returns sums and nothing else.
      */
     @Query("""
             SELECT c.feature AS feature,
                    COALESCE(SUM(COALESCE(c.inputTokens, 0) + COALESCE(c.outputTokens, 0)), 0) AS spent,
-                   SUM(CASE WHEN c.inputTokens IS NULL AND c.outputTokens IS NULL AND c.createdAt > :inFlightSince
+                   SUM(CASE WHEN c.inputTokens IS NULL AND c.outputTokens IS NULL
+                                 AND (c.createdAt > :inFlightSince OR c.model IS NOT NULL)
                             THEN 1 ELSE 0 END) AS unanswered
             FROM AiCall c WHERE c.createdAt > :since
             GROUP BY c.feature

@@ -18,6 +18,8 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.transaction.PlatformTransactionManager;
+import org.springframework.transaction.support.TransactionTemplate;
 
 import app.myono.DatabaseIntegrationTestBase;
 import app.myono.ItUsers;
@@ -41,6 +43,7 @@ class TheTrialStartsOnceIT extends DatabaseIntegrationTestBase {
     @Autowired private JdbcTemplate jdbc;
     @Autowired private UserAccountRepository users;
     @Autowired private AthletePlans plans;
+    @Autowired private PlatformTransactionManager transactions;
 
     private Instant trialEndsAt(UUID id) {
         java.sql.Timestamp at = jdbc.queryForObject("SELECT trial_ends_at FROM users WHERE id = ?",
@@ -129,6 +132,28 @@ class TheTrialStartsOnceIT extends DatabaseIntegrationTestBase {
         readBefore.setDisplayName("Rinominato");
         users.save(readBefore);
 
+        assertThat(trialEndsAt(id)).isNotNull();
+        assertThat(trialOwed(id)).isFalse();
+    }
+
+    /**
+     * La lettura del piano arriva anche da dentro una transazione in sola lettura (revisione del 22/11). Unito a quella,
+     * l'UPDATE della prova falliva, la segnava da annullare, e al commit di chi chiamava arrivava
+     * {@code UnexpectedRollbackException}: il {@code catch} di {@code AthletePlans} non la evitava. Con una transazione sua
+     * ({@code REQUIRES_NEW}) la prova parte e la transazione di chi chiama finisce pulita.
+     */
+    @Test
+    @DisplayName("dentro una transazione in sola lettura la prova parte, e chi chiama non viene annullato")
+    void insideAReadOnlyTransaction() {
+        UUID id = ItUsers.insert(jdbc, "trial-read-only");
+        jdbc.update("UPDATE users SET trial_owed = true WHERE id = ?", id);
+        plans.forget(id);
+        TransactionTemplate readOnly = new TransactionTemplate(transactions);
+        readOnly.setReadOnly(true);
+
+        PlanInForce seen = readOnly.execute(status -> plans.of(id));
+
+        assertThat(seen).isEqualTo(PlanInForce.TRIAL);
         assertThat(trialEndsAt(id)).isNotNull();
         assertThat(trialOwed(id)).isFalse();
     }

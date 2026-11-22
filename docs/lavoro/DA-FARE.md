@@ -4520,9 +4520,9 @@ stata rifiutata. Proposti i tetti di prima, senza cambiarli; Luca: *«Ok metti q
 **Se non si fa.** Un account solo può ancora tenere le 10 connessioni del database con molte richieste insieme, e un rifiuto
 dei limiti di oggi, raro, non si vede sulla pagina.
 
-## 97. I piani nell'app: Gratuito, Pro e Premium con le loro regole — *deciso (21/11), da fare*
+## 97. I piani nell'app: Gratuito, Pro e Premium con le loro regole — *deciso (21/11), lotti 2-7 fatti (22/11); restano i pagamenti e la fine della prova*
 
-Luca, 21/11: i piani del business plan (`docs/DECISIONI.md`, 2026-11-07 (27) e 2026-11-21 (6)). Oggi tutti hanno tutto:
+Luca, 21/11: i piani del business plan (`docs/DECISIONI.md`, 2026-11-07 (27) e 2026-11-21 (6) «I piani»). Fino al 22/11 tutti avevano tutto:
 dal 22/11 `AthletePlan` ha `FREE`, `PRO` e `PREMIUM` (scritti a mano), c'è la prova di 14 giorni (lotto 3, sotto) e
 ogni piano ha i suoi tetti, con il tetto di spesa al mese (lotto 4, sotto); dal 22/11 sera l'atleta vede il limite (lotto
 5, sotto).

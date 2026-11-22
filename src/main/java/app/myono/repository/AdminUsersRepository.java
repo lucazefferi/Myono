@@ -53,8 +53,9 @@ public class AdminUsersRepository {
      * @param viewer      l'admin che guarda: la sua riga viene per prima fra gli iscritti
      * @param adminEmails le email di {@code ADMIN_ACCOUNTS}, minuscole: le righe degli altri admin vengono subito dopo
      * @param today       oggi, nel fuso della pagina
+     * @param offset      quante righe saltare: un {@code long}, perché il numero di pagina viene dall'indirizzo
      */
-    public List<Row> page(UUID viewer, List<String> adminEmails, LocalDate today, int limit, int offset) {
+    public List<Row> page(UUID viewer, List<String> adminEmails, LocalDate today, int limit, long offset) {
         return jdbc.query("""
                 WITH opens AS (
                     SELECT user_id,
@@ -225,13 +226,29 @@ public class AdminUsersRepository {
     }
 
     /**
-     * Il piano salvato, da adesso: il piano, il giorno da cui parte il suo mese (DECISIONI 2026-11-22 (10), punto 4) e, per
-     * un admin, che lo vive com'è. Un'istruzione sola e non il salvataggio dell'entità, che {@code plan_since} non lo
-     * scrive (S-101).
+     * Il piano salvato, da adesso: il piano e il giorno da cui parte il suo mese (DECISIONI 2026-11-22 (10), punto 4).
+     * Un'istruzione sola e non il salvataggio dell'entità, che {@code plan_since} non lo scrive (S-101). Con il piano, le
+     * scelte di Luca del 22/11 (la nota «[22/11, dopo]» delle sue risposte):
+     * <ul>
+     *   <li><b>la prova non ancora partita si consuma</b> ({@code trial_owed = false}): un piano assegnato a mano prende il
+     *       suo posto, e non arriva dopo, sopra a un Gratuito scelto più avanti;</li>
+     *   <li><b>il Gratuito chiude una prova in corso</b>, adesso ({@code trial_ends_at = since}): fino ad allora la prova
+     *       restava in vigore sopra al Gratuito scelto, e il registro diceva un cambio che non c'era;</li>
+     *   <li><b>{@code admin_lives_plan} diventa vero solo per il proprio piano</b> ({@code ownPlan}): per un atleta resta
+     *       com'è. Scritto vero per tutti, un atleta che un giorno entra in {@code ADMIN_ACCOUNTS} viveva il piano invece
+     *       di «Senza limiti».</li>
+     * </ul>
+     *
+     * @param ownPlan se l'admin cambia il proprio piano, e quindi lo vive com'è
      */
-    public void setPlan(UUID id, String plan, boolean livesPlan, Instant since) {
-        jdbc.update("UPDATE users SET plan = ?, plan_since = ?, admin_lives_plan = ? WHERE id = ?",
-                plan, Timestamp.from(since), livesPlan, id);
+    public void setPlan(UUID id, String plan, boolean ownPlan, Instant since) {
+        Timestamp at = Timestamp.from(since);
+        jdbc.update("""
+                UPDATE users SET plan = ?, plan_since = ?, trial_owed = false,
+                       admin_lives_plan = (admin_lives_plan OR ?),
+                       trial_ends_at = CASE WHEN ? = 'FREE' AND trial_ends_at > ? THEN ? ELSE trial_ends_at END
+                 WHERE id = ?
+                """, plan, at, ownPlan, plan, at, at, id);
     }
 
     /** L'admin torna «Senza limiti»: il piano salvato resta com'è, per quando sceglierà di nuovo di viverlo. */

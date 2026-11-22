@@ -28,7 +28,7 @@ import app.myono.repository.UserAccountRepository;
 import app.myono.security.AdminAccounts;
 
 /**
- * Il piano in vigore, ramo per ramo (DECISIONI 2026-11-21 (6) e (8), regola 9; 2026-11-22 (10), punto 3): l'admin
+ * Il piano in vigore, ramo per ramo (DECISIONI 2026-11-21 (6) «I piani» e (8), regola 9; 2026-11-22 (10), punto 3): l'admin
  * «Senza limiti», l'admin che vive un piano, la prova che parte una volta sola e solo per un account attivo che la
  * aspetta, la prova che finisce, l'iscritto di prima della V245 che non la riceve.
  *
@@ -225,6 +225,30 @@ class AthletePlansTest {
 
         plans.forget(athlete);
         assertThat(plans.of(athlete)).as("dimenticata").isEqualTo(PlanInForce.PREMIUM);
+    }
+
+    /**
+     * Il mese del Gratuito parte dall'istante più tardi fra {@code plan_since}, la fine di una prova passata e l'iscrizione
+     * (revisione del 22/11): passare a Gratuito fa ripartire il mese (punto 4 della 2026-11-22 (10)), e un Gratuito di
+     * prima dei piani lo comincia dal deploy che gli scrive {@code plan_since} (V245). Prima contava solo la prova o
+     * l'iscrizione: il mese restava quello del Pro di prima, o quello dall'iscrizione con la spesa di prima del deploy.
+     */
+    @Test
+    @DisplayName("il mese del Gratuito parte dal più tardi fra il cambio di piano, la fine della prova e l'iscrizione")
+    void theFreeMonthStartsAtTheLatest() {
+        Instant joined = MONDAY.minus(Duration.ofDays(90));
+        Instant trialOver = MONDAY.minus(Duration.ofDays(60));
+        Instant backToFree = MONDAY.minus(Duration.ofDays(3));
+        AthletePlans plans = plans(AdminAccounts.none());
+
+        assertThat(plans.inForce(new AthletePlans.Saved(AthletePlan.FREE, false, trialOver, backToFree, joined), false)
+                .monthFrom()).as("da Pro a Gratuito dopo la prova: dal cambio").isEqualTo(backToFree);
+        assertThat(plans.inForce(new AthletePlans.Saved(AthletePlan.FREE, false, null, backToFree, joined), false)
+                .monthFrom()).as("un Gratuito di prima dei piani: dal deploy, non dall'iscrizione").isEqualTo(backToFree);
+        assertThat(plans.inForce(new AthletePlans.Saved(AthletePlan.FREE, false, trialOver, joined, joined), false)
+                .monthFrom()).as("la prova finita dopo il piano scritto").isEqualTo(trialOver);
+        assertThat(plans.inForce(new AthletePlans.Saved(AthletePlan.FREE, false, null, null, joined), false)
+                .monthFrom()).as("un account nuovo, senza piano scritto né prova").isEqualTo(joined);
     }
 
     /** Un orologio che la prova fa avanzare. */

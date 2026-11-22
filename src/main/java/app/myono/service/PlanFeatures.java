@@ -12,7 +12,7 @@ import app.myono.model.PlanInForce;
  *
  * <p><b>Perché una classe.</b> I tetti di un piano li conta {@link AiBudgetGuard}; le funzioni che un piano ha o non ha
  * non sono un tetto - non si consumano, ci sono o no - e prima di qui non le decideva nessuno: oggi tutti avevano tutto
- * (DECISIONI 2026-11-21 (6) e (7), 2026-11-07 (27)). Ogni superficie che chiude una funzione - un servizio, uno strumento
+ * (DECISIONI 2026-11-21 (6) «I piani» e (7), 2026-11-07 (27)). Ogni superficie che chiude una funzione - un servizio, uno strumento
  * del coach, un controller - chiede qui, e mai solo il template: la pagina che nasconde un comando è una comodità, il
  * confine è il server, che rifiuta la richiesta scritta a mano con la stessa frase.
  *

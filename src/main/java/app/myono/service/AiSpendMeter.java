@@ -77,8 +77,8 @@ public class AiSpendMeter {
     }
 
     /**
-     * I modelli che questa applicazione chiama, per prefisso: OpenAI risponde con il nome della versione
-     * («gpt-4.1-mini-2025-04-14»). gpt-4o-mini e gpt-4.1-mini ci sono perché il mese di ottobre è cominciato
+     * I modelli che questa applicazione chiama, per nome: OpenAI risponde con il nome della versione
+     * («gpt-4.1-mini-2025-04-14»), che prende il prezzo del suo nome ({@link #priceOf}). gpt-4o-mini e gpt-4.1-mini ci sono perché il mese di ottobre è cominciato
      * con loro: il modello è passato a gpt-4.1-mini il 04/10, e il 05/10 a gpt-6-luna. Il prezzo di
      * gpt-6-luna è quello dei listini pubblicati al lancio (22/09), letto il 05/10 senza la pagina di OpenAI,
      * che da dove si lavorava non si apriva: va confrontato con lei.
@@ -153,7 +153,8 @@ public class AiSpendMeter {
             todayTokens += todayIn + todayOut;
             monthTokens += monthIn + monthOut;
             // Una riga senza modello è un turno della chat interrotto fra un giro di strumenti e l'altro
-            // (AiBudgetGuard.recordRounds): ha risposto il modello della chat.
+            // (AiBudgetGuard.recordRounds): ha risposto il modello della chat. O una nota corretta, il suo embedding
+            // (AiBudgetGuard.recordInputTokens): contato al prezzo della chat, per eccesso, su poche centinaia di token.
             String model = row.getModel() == null ? chatModel : row.getModel();
             BigDecimal today = euros(model, todayIn, value(row.getTodayCached()), todayOut);
             if (today == null) {
@@ -185,13 +186,48 @@ public class AiSpendMeter {
         return price == null ? null : euros(price.dollars(input, cached, output));
     }
 
-    /** Il prezzo del modello, per prefisso del nome; null per un modello che la tabella non ha. */
+    /**
+     * Una versione datata di un modello della tabella: il nome, un trattino e la data, come OpenAI risponde
+     * («gpt-4.1-mini-2025-04-14»).
+     */
+    private static final java.util.regex.Pattern DATED = java.util.regex.Pattern.compile("-\\d{4}-\\d{2}-\\d{2}");
+
+    /**
+     * Il prezzo del modello: il nome della tabella, o lo stesso nome con la data della versione; null per un modello che
+     * la tabella non ha.
+     *
+     * <p><b>Non un prefisso qualunque</b> (revisione del 22/11): «gpt-6-luna-pro» prendeva il prezzo di «gpt-6-luna», e un
+     * modello nuovo che costa dieci volte tanto si contava come quello vecchio, senza che niente lo dicesse. Il prefisso
+     * serve solo alle versioni datate, e vale solo per quella forma.
+     */
     static Price priceOf(String model) {
         if (model == null) {
             return null;
         }
-        return PRICES.entrySet().stream().filter(entry -> model.startsWith(entry.getKey()))
+        Price exact = PRICES.get(model);
+        if (exact != null) {
+            return exact;
+        }
+        return PRICES.entrySet().stream()
+                .filter(entry -> model.startsWith(entry.getKey())
+                        && DATED.matcher(model.substring(entry.getKey().length())).matches())
                 .map(Map.Entry::getValue).findFirst().orElse(null);
+    }
+
+    /**
+     * Il modello della chat deve avere un prezzo, o l'applicazione non parte (revisione del 22/11). Il tetto al mese dei
+     * piani è in euro ({@link MonthlySpend}), e una chiamata di un modello senza prezzo valeva zero: un modello nuovo
+     * scritto in {@code spring.ai.openai.chat.options.model} prima della sua riga in {@link #PRICES} spegneva i tetti in
+     * euro di tutti, in silenzio.
+     *
+     * @throws IllegalStateException per un modello che la tabella non ha, con il nome e cosa fare
+     */
+    static void requirePrice(String chatModel) {
+        if (priceOf(chatModel) == null) {
+            throw new IllegalStateException("spring.ai.openai.chat.options.model is '" + chatModel
+                    + "', which has no price in AiSpendMeter.PRICES: the monthly caps in euros would count its calls as"
+                    + " free. Add its price (and PRICES_OF) before switching to it.");
+        }
     }
 
     private static BigDecimal euros(BigDecimal dollars) {

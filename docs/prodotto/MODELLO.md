@@ -35,7 +35,7 @@ Il dettaglio di come la chat rifiuta gli argomenti fuori tema, con i casi di pro
 > la riga «Chiedi» c'è sempre. Nessuna chiamata in più, nessun tetto cambiato (`docs/DECISIONI.md`, 2026-11-17).
 
 > **[22/11] Il Gratuito non ha il modello che scrive da solo** (lotto 6 di `docs/lavoro/DA-FARE.md` §97, `PlanFeatures`;
-> `docs/DECISIONI.md` 2026-11-21 (6), la leva 1 del business plan: i commenti automatici erano due terzi della spesa
+> `docs/DECISIONI.md` 2026-11-21 (6) «I piani», la leva 1 del business plan: i commenti automatici erano due terzi della spesa
 > misurata). Per chi è sul Gratuito: **i riquadri della Home non chiamano il modello** per nessuna strada - né la pagina, né
 > «Come sto andando finora?», né il buongiorno o un referto salvato, né una richiesta scritta a mano
 > (`DashboardCommentService.generate` si ferma prima di ogni lettura) - e la carta «Oggi» mostra la nota di Java sulla

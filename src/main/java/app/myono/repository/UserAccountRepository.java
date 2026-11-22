@@ -82,14 +82,20 @@ public interface UserAccountRepository extends JpaRepository<UserAccount, UUID> 
      * istruzione toglie {@code trial_owed}. Lo stato è nella condizione e non letto prima in Java, così vale per
      * un'attivazione a mano con SQL come per il link di conferma di domani: chi attiva non deve ricordarsi della prova.
      *
-     * <p>{@code @Transactional} qui, perché la chiama anche chi non è in una transazione (la pagina «I tuoi consensi»);
-     * dentro una transazione si unisce a quella. Senza {@code clearAutomatically}: chi la chiama dentro una sua
-     * transazione può avere entità in mano, e le colonne della prova l'entità non le riscrive (non aggiornabili).
+     * <p><b>In una transazione sua</b> ({@code REQUIRES_NEW}), mai in quella di chi chiama. La lettura del piano arriva
+     * anche da dentro una transazione in sola lettura, dove l'UPDATE fallisce: unito a quella, il suo errore la segnava
+     * da annullare, e il {@code catch} di {@code AthletePlans} non bastava, perché al commit di chi chiama arrivava
+     * {@code UnexpectedRollbackException} - un 500 al posto della prova rimandata (revisione del 22/11,
+     * {@code TheTrialStartsOnceIT.insideAReadOnlyTransaction}). Da sola la prova parte anche lì, e un suo errore resta
+     * suo. Il costo è una seconda connessione per un istante, una volta per account. Senza {@code clearAutomatically}:
+     * chi la chiama dentro una sua transazione può avere entità in mano, e le colonne della prova l'entità non le
+     * riscrive (non aggiornabili).
      *
      * @return 1 se la prova è partita adesso, 0 se non spettava, era già partita o l'account non è attivo
      */
     @Modifying
-    @org.springframework.transaction.annotation.Transactional
+    @org.springframework.transaction.annotation.Transactional(
+            propagation = org.springframework.transaction.annotation.Propagation.REQUIRES_NEW)
     @Query(value = """
             UPDATE users SET trial_ends_at = :until, trial_owed = false
             WHERE id = :id AND trial_owed AND trial_ends_at IS NULL AND account_status = 'ACTIVE'

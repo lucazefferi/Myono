@@ -50,9 +50,14 @@ import app.myono.repository.AiCallRepository;
  * <p><b>Tutto nel fuso {@link RenewalMonth#ZONE}</b>, e da quando parte il piano ({@link AthletePlans.InForce#monthFrom}):
  * nel giorno in cui un admin assegna il Pro, quello che si è speso prima da Gratuito non conta nel mese del Pro, e quello
  * che si spende in prova non conta nei 0,20 € del Gratuito.
+ *
+ * <p><b>Il modello della chat ha un prezzo, o l'applicazione non parte</b> ({@link AiSpendMeter#requirePrice}, revisione
+ * del 22/11): qui una chiamata di un modello senza prezzo si conta al prezzo del modello della chat, e se nemmeno quello
+ * ce l'ha vale zero, e i tetti in euro di tutti si spengono senza dirlo. {@code final} perché il costruttore rifiuta una
+ * configurazione sbagliata (SpotBugs, {@code CT_CONSTRUCTOR_THROW}, come {@link AthletePlans}).
  */
 @Service
-public class MonthlySpend {
+public final class MonthlySpend {
 
     /** Quanti atleti si ricordano. */
     static final int REMEMBERED = 10_000;
@@ -77,6 +82,7 @@ public class MonthlySpend {
 
     /** Con l'orologio che si vuole: per le prove, che fissano il giorno del mese. */
     MonthlySpend(AiCallRepository calls, String chatModel, Clock clock) {
+        AiSpendMeter.requirePrice(chatModel);
         this.calls = calls;
         this.chatModel = chatModel;
         this.clock = clock;
@@ -211,14 +217,14 @@ public class MonthlySpend {
 
     /**
      * Quanto costa in euro una chiamata di oggi: i suoi token al prezzo del suo modello; una senza token, finché può essere
-     * in volo, la stima della sua corsia al prezzo dell'uscita; dopo, niente (una chiamata fallita). Un modello che la tabella
+     * in volo o se ha risposto senza dire quanto è costata, la stima della sua corsia al prezzo dell'uscita
+     * ({@link AiBudgetGuard#weighsItsEstimate}); altrimenti niente (una chiamata fallita). Un modello che la tabella
      * non ha si conta al prezzo del modello della chat, come una riga senza modello: il tetto non lascia passare gratis
      * quello che non sa prezzare.
      */
     BigDecimal eurosOf(AiCallMoment call, Instant now) {
         if (call.tokens() == null) {
-            long estimate = call.at().isAfter(now.minus(AiBudgetGuard.IN_FLIGHT)) ? AiBudgetGuard.estimateOf(call.feature())
-                    : 0;
+            long estimate = AiBudgetGuard.weighsItsEstimate(call, now) ? AiBudgetGuard.estimateOf(call.feature()) : 0;
             return estimate == 0 ? BigDecimal.ZERO : priced(chatModel, 0, 0, estimate);
         }
         long cached = call.cachedTokens() == null ? 0 : call.cachedTokens();

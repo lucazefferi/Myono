@@ -91,7 +91,8 @@ class TokensAreReservedBeforeTheCallTest {
 
         // Il secchio ne tiene i tre ottavi di fila; ognuna passa finché qualcosa resta, quindi l'ultima sfora di una stima.
         long bucket = AllowanceBucket.daily(CAP).capacity();
-        long fit = (bucket + AiBudgetGuard.QUESTION_ESTIMATE - 1) / AiBudgetGuard.QUESTION_ESTIMATE;
+        long turn = AiBudgetGuard.estimateOf("chat");
+        long fit = (bucket + turn - 1) / turn;
         assertThat(granted.get()).as("senza la stima passavano tutte e venti").isEqualTo((int) fit).isLessThan(attempts);
         assertThat(refusalLines.of("athlete_token_cap")).isEqualTo(attempts - fit);
     }
@@ -102,9 +103,14 @@ class TokensAreReservedBeforeTheCallTest {
         Instant now = Instant.now();
         assertThat(AiBudgetGuard.tokensOf(new AiCallMoment(now, "chat", 1_200L, null, null, null))).as("finita: i suoi token").isEqualTo(1_200);
         assertThat(AiBudgetGuard.tokensOf(new AiCallMoment(now, "chat", null, null, null, null)))
-                .as("in volo o fallita: la stima della corsia").isEqualTo(AiBudgetGuard.QUESTION_ESTIMATE);
+                .as("in volo o fallita: la stima del turno della chat, sette completamenti")
+                .isEqualTo(AiBudgetGuard.QUESTION_ESTIMATE * AiBudgetGuard.TOOL_TURN_COMPLETIONS);
         assertThat(AiBudgetGuard.tokensOf(new AiCallMoment(now, AiBudgetGuard.PHOTO_PREFIX + "chat", null, null, null, null)))
-                .isEqualTo(AiBudgetGuard.PHOTO_ESTIMATE);
+                .isEqualTo(AiBudgetGuard.PHOTO_ESTIMATE * AiBudgetGuard.TOOL_TURN_COMPLETIONS);
+        assertThat(AiBudgetGuard.tokensOf(new AiCallMoment(now, AiBudgetGuard.PHOTO_PREFIX + "meal-estimate", null, null,
+                null, null))).as("una foto senza strumenti, un completamento").isEqualTo(AiBudgetGuard.PHOTO_ESTIMATE);
+        assertThat(AiBudgetGuard.tokensOf(new AiCallMoment(now, "note", null, null, null, null)))
+                .isEqualTo(AiBudgetGuard.QUESTION_ESTIMATE);
         assertThat(AiBudgetGuard.tokensOf(new AiCallMoment(now, AiBudgetGuard.CHECK_PREFIX + "chat rewrite", null, null, null, null)))
                 .isEqualTo(AiBudgetGuard.REWRITE_ESTIMATE);
         assertThat(AiBudgetGuard.tokensOf(new AiCallMoment(now, AiBudgetGuard.UNCAPPED_PREFIX + "recall", null, null, null, null)))
@@ -122,18 +128,115 @@ class TokensAreReservedBeforeTheCallTest {
         UUID failing = UUID.randomUUID();
         ledger.inFlight(failing, AiBudgetGuard.PHOTO_PREFIX + "chat", 5);
         assertThat(guard("", 0).reserve(failing, "chat").refused())
-                .as("cinque foto fallite pesano la loro stima: 200.000 sui 187.500 di fila").isTrue();
+                .as("cinque foto in chat fallite pesano la loro stima, oltre i 187.500 di fila").isTrue();
     }
 
     @Test
     @DisplayName("il tetto in token della piattaforma conta le chiamate in volo alla stima")
     void thePlatformCountsTheCallsInFlight() {
         when(calls.tokensByFeatureSince(any(Instant.class), any(Instant.class))).thenReturn(List.of(
-                TestLedger.tokensOf("chat", 100_000, 12), TestLedger.tokensOf(AiBudgetGuard.UNCAPPED_PREFIX + "recall", 0, 500)));
+                TestLedger.tokensOf("chat", 100_000, 2), TestLedger.tokensOf("meal-estimate", 0, 4),
+                TestLedger.tokensOf(AiBudgetGuard.UNCAPPED_PREFIX + "recall", 0, 500)));
 
-        // 100.000 scritti e dodici domande in volo: 400.000, al tetto. Gli embedding non pesano.
-        assertThat(guard("", 400_000).reserve(athlete, "chat").refusal()).isEqualTo(AiBudgetGuard.Refusal.DAILY_CAP_REACHED);
-        assertThat(guard("", 400_001).reserve(athlete, "chat").refused()).isFalse();
+        // 100.000 scritti, due turni della chat in volo (175.000 l'uno) e quattro pasti (25.000): 550.000, al tetto. Gli
+        // embedding non pesano.
+        assertThat(guard("", 550_000).reserve(athlete, "chat").refusal()).isEqualTo(AiBudgetGuard.Refusal.DAILY_CAP_REACHED);
+        assertThat(guard("", 550_001).reserve(athlete, "chat").refused()).isFalse();
+    }
+
+    /**
+     * Un turno della chat è una riga sola e fino a sette completamenti (revisione del 22/11). Con la stima di uno, cinque
+     * domande insieme di un Gratuito all'ultimo giorno della settimana passavano finché la loro stima ci stava, e poi
+     * ognuna spendeva fino a sette volte tanto. Con la stima del turno passa una sola chiamata oltre quello che resta.
+     *
+     * <p>Il Gratuito qui ha solo il mese in euro (0,20 €, un quarto a settimana) e le cinque domande della settimana: niente
+     * tetto in token, perché si misura la parte in euro. Oggi è il settimo giorno della prima settimana del suo mese, e ha
+     * già speso 0,03 € dei 0,05 € della settimana: restano 0,02 €, meno di un turno (0,078 €) e più di un completamento
+     * (0,011 €).
+     */
+    @Test
+    @DisplayName("cinque domande insieme di un Gratuito all'ultimo giorno della settimana: ne passa una sola")
+    void fiveQuestionsAtOnceOnTheLastDayOfTheWeek() throws Exception {
+        theLedgerKeepsWhatIsWritten();
+        UserAccount account = mock(UserAccount.class);
+        when(account.getPlan()).thenReturn(app.myono.model.AthletePlan.FREE);
+        java.time.LocalDate today = RenewalMonth.dayOf(Instant.now());
+        when(account.getCreatedAt()).thenReturn(RenewalMonth.startOf(today.minusDays(6)));
+        when(accounts.findById(athlete)).thenReturn(Optional.of(account));
+        PlanCaps.Caps free = new PlanCaps.Caps(0, 5, 16, 0, 3, 0, new java.math.BigDecimal("0.20"));
+        PlanCaps.Caps paid = TestCaps.daily(1000, 16, 1000, 0);
+        AiBudgetGuard guard = new AiBudgetGuard(calls, new RateLimiter(), new IdGenerator(), TestClocks.utc(),
+                TestPlans.of(accounts, AdminAccounts.none()), new PlanCaps(free, paid, paid, paid, paid),
+                TestCaps.monthly(calls), 1000, 0, 50, 0, 30);
+        // Tre centesimi spesi stamattina in un pasto scritto: 67.440 token in uscita, non una domanda della settimana.
+        ledger.called(athlete, "meal-estimate", 1, java.time.Duration.ofMinutes(1), 3 * 22_480);
+        assertThat(AiSpendMeter.euros("gpt-6-luna", 0, 0, AiBudgetGuard.QUESTION_ESTIMATE))
+                .as("un completamento ci starebbe").isLessThan(new java.math.BigDecimal("0.02"));
+
+        int attempts = 5;
+        CountDownLatch start = new CountDownLatch(1);
+        CountDownLatch done = new CountDownLatch(attempts);
+        AtomicInteger granted = new AtomicInteger();
+        for (int i = 0; i < attempts; i++) {
+            Thread.ofVirtual().start(() -> {
+                try {
+                    start.await();
+                    if (!guard.reserve(athlete, AiBudgetGuard.CHAT_FEATURE).refused()) {
+                        granted.incrementAndGet();
+                    }
+                } catch (InterruptedException interrupted) {
+                    Thread.currentThread().interrupt();
+                } finally {
+                    done.countDown();
+                }
+            });
+        }
+        start.countDown();
+        assertThat(done.await(30, TimeUnit.SECONDS)).isTrue();
+
+        assertThat(granted.get()).as("con la stima di un completamento ne passavano due").isEqualTo(1);
+        assertThat(AiBudgetGuard.IN_FLIGHT).as("la riga resta in volo quanto un turno intero può durare")
+                .isGreaterThanOrEqualTo(app.myono.config.AiConfig.REASONING_READ_TIMEOUT
+                        .multipliedBy(AiBudgetGuard.TOOL_TURN_COMPLETIONS));
+        assertThat(refusalLines.of("spend_day_reached") + refusalLines.of("spend_week_reached")).isEqualTo(attempts - 1);
+    }
+
+    /**
+     * Una risposta senza il blocco {@code usage} (revisione del 22/11): scriveva zero token, e una chiamata pagata pesava
+     * niente per sempre. Ora lascia i token nulli con il modello, e la riga pesa la stima anche dopo il volo; senza modello
+     * e passato il volo resta una chiamata fallita.
+     */
+    @Test
+    @DisplayName("una risposta senza usage lascia i token nulli con il modello, e la riga pesa la sua stima")
+    void anAnswerWithoutUsageWeighsItsEstimate() {
+        UUID callId = UUID.randomUUID();
+        AiBudgetGuard guard = guard("", 0);
+        guard.recordSpend(callId, answer(new org.springframework.ai.chat.metadata.EmptyUsage(), "gpt-6-luna-2026-09-22"));
+        org.mockito.Mockito.verify(calls).recordSpend(callId, null, null, null, "gpt-6-luna-2026-09-22");
+        UUID zero = UUID.randomUUID();
+        guard.recordSpend(zero, answer(new org.springframework.ai.chat.metadata.DefaultUsage(0, 0), "gpt-6-luna"));
+        org.mockito.Mockito.verify(calls).recordSpend(zero, null, null, null, "gpt-6-luna");
+        UUID real = UUID.randomUUID();
+        guard.recordSpend(real, answer(new org.springframework.ai.chat.metadata.DefaultUsage(900, 100), "gpt-6-luna"));
+        org.mockito.Mockito.verify(calls).recordSpend(real, 900, 100, null, "gpt-6-luna");
+
+        Instant old = Instant.now().minus(AiBudgetGuard.IN_FLIGHT).minusSeconds(60);
+        assertThat(AiBudgetGuard.tokensOf(new AiCallMoment(old, "meal-estimate", null, "gpt-6-luna", null, null)))
+                .as("ha risposto senza dire quanto: la stima, anche passato il volo").isEqualTo(AiBudgetGuard.QUESTION_ESTIMATE);
+        assertThat(AiBudgetGuard.tokensOf(new AiCallMoment(old, "meal-estimate", null, null, null, null)))
+                .as("senza modello: fallita").isZero();
+        assertThat(TestCaps.monthly(calls).eurosOf(new AiCallMoment(old, "meal-estimate", null, "gpt-6-luna", null, null),
+                Instant.now())).isPositive();
+    }
+
+    private static org.springframework.ai.chat.model.ChatResponse answer(org.springframework.ai.chat.metadata.Usage usage,
+            String model) {
+        return org.springframework.ai.chat.model.ChatResponse.builder()
+                .generations(List.of(new org.springframework.ai.chat.model.Generation(
+                        org.springframework.ai.chat.messages.AssistantMessage.builder().content("ok").build())))
+                .metadata(org.springframework.ai.chat.metadata.ChatResponseMetadata.builder().model(model).usage(usage)
+                        .build())
+                .build();
     }
 
     @Test

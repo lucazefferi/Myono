@@ -146,7 +146,8 @@ solo da `ClientIpResolver.resolve`, che le toglie. Letto altrove, ogni indirizzo
 - **Una pagina degli admin sta sotto `/admin/`, e basta** (22/11, «Utenti» e «App»): `AdminGate`, registrato sul percorso,
   chiede ad `AdminAccounts` con l'id della sessione e per chiunque altro risponde «Non trovato», come un indirizzo che non
   c'è. Una rotta nuova lì sotto è chiusa da sé; un controllo per metodo, `hasRole("ADMIN")` o un comando in chat sono le
-  strade che questa scelta chiude (`TheAdminPagesIT`). Un dato di più atleti che quelle pagine mostrano non va in cache.
+  strade che questa scelta chiude (`TheAdminPagesIT`). Un errore che arriva prima del cancello - il metodo sbagliato, un 405
+  - per chi non è admin è «Non trovato» anche lui (`AdminGate.hides`, in `GlobalMvcExceptionHandler`). Un dato di più atleti che quelle pagine mostrano non va in cache.
 - **Un limite si conta sul soggetto giusto.** Un atleta con `RateLimiter.tryConsumeFor(id, ...)`,
   sul ripiano degli atleti; uno sconosciuto con `tryConsume` e la sua **rete**
   (`ClientIpResolver.networkOf`: un IPv6 è un /64 intero). Una chiave di atleta fra quelle degli

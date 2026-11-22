@@ -16,6 +16,7 @@ import org.springframework.ai.chat.messages.UserMessage;
 import org.springframework.ai.chat.metadata.ChatGenerationMetadata;
 import org.springframework.ai.chat.metadata.ChatResponseMetadata;
 import org.springframework.ai.chat.metadata.DefaultUsage;
+import org.springframework.ai.chat.metadata.EmptyUsage;
 import org.springframework.ai.chat.metadata.Usage;
 import org.springframework.ai.chat.model.ChatModel;
 import org.springframework.ai.chat.model.ChatResponse;
@@ -309,10 +310,14 @@ final class ResponsesChatModel implements ChatModel {
     /**
      * Il costo nella forma di Chat Completions, così il registro lo legge come sempre: i token in entrata con quelli
      * dalla cache ({@code AiBudgetGuard.cachedTokensOf}), e in uscita quelli del ragionamento compresi - si pagano.
+     *
+     * <p>Una risposta senza il blocco {@code usage} è un uso vuoto ({@link EmptyUsage}), non zero token: il registro lascia
+     * i token nulli con il modello, e la riga pesa la stima della sua corsia ({@code AiBudgetGuard.weighsItsEstimate}).
+     * Fino al 22/11 scriveva {@code DefaultUsage(0, 0)}, e una chiamata pagata pesava niente sui tetti.
      */
-    private static Usage usage(JsonNode usage) {
-        if (usage.isMissingNode()) {
-            return new DefaultUsage(0, 0);
+    static Usage usage(JsonNode usage) {
+        if (usage.isMissingNode() || usage.isNull()) {
+            return new EmptyUsage();
         }
         int in = usage.path("input_tokens").asInt(0);
         int out = usage.path("output_tokens").asInt(0);

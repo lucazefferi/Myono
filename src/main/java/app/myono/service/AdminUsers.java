@@ -115,7 +115,10 @@ public class AdminUsers {
     public AdminUsersPage page(UUID viewer, int page) {
         int index = Math.max(0, page);
         LocalDate today = LocalDate.now(clock);
-        List<AdminUsersRepository.Row> found = rows.page(viewer, admins.emails(), today, A_PAGE + 1, index * A_PAGE);
+        // In long: il numero viene dall'indirizzo, e ?p=2147483647 per dieci traboccava in un OFFSET negativo, un 500
+        // (revisione del 22/11). Una pagina oltre la fine torna alla prima, qui sotto.
+        List<AdminUsersRepository.Row> found = rows.page(viewer, admins.emails(), today, A_PAGE + 1,
+                (long) index * A_PAGE);
         boolean more = found.size() > A_PAGE;
         List<AdminUsersRepository.Row> shown = more ? found.subList(0, A_PAGE) : found;
         if (shown.isEmpty() && index > 0) {
@@ -162,11 +165,12 @@ public class AdminUsers {
                     caps.of(plan).monthEuros(), row.todayOpens(), monthOpens.getOrDefault(row.id(), 0L),
                     row.lastDay() == null ? null : ChronoUnit.DAYS.between(row.lastDay(), today),
                     Math.max(0, ChronoUnit.DAYS.between(row.createdAt().atZone(AppOpens.ZONE).toLocalDate(), today)),
-                    status == AccountStatus.SUSPENDED);
+                    status == AccountStatus.SUSPENDED,
+                    status == AccountStatus.PENDING && admins.listed(row.email()));
             (status == AccountStatus.PENDING ? waiting : members).add(line);
         }
         return new AdminUsersPage(pending, enrolled, waiting, members, index, index > 0 ? index - 1 : null,
-                more ? index + 1 : null);
+                more && index < Integer.MAX_VALUE ? index + 1 : null);
     }
 
     /**
@@ -200,7 +204,9 @@ public class AdminUsers {
     /**
      * Cambia il piano di un account: per un atleta Gratuito, Pro o Premium; per sé anche «Senza limiti». Il piano scritto
      * vale da adesso, con il suo mese che parte oggi (DECISIONI 2026-11-22 (10), punto 4); per sé un piano vuol dire
-     * viverlo com'è, «Senza limiti» tornare senza tetti con il piano salvato lasciato com'è.
+     * viverlo com'è, «Senza limiti» tornare senza tetti con il piano salvato lasciato com'è. Un piano scritto consuma la
+     * prova non ancora partita, e il Gratuito chiude quella in corso ({@link AdminUsersRepository#setPlan}, Luca 22/11):
+     * la riga del registro dice il cambio che c'è stato davvero, dalla prova al Gratuito.
      *
      * @throws NotFoundException       per un account che non c'è
      * @throws Refused                 per l'altro admin; per un valore che non è un piano, o «Senza limiti» per un
@@ -222,7 +228,7 @@ public class AdminUsers {
         if (chosen == PlanInForce.UNLIMITED) {
             rows.liveWithoutLimits(target);
         } else {
-            rows.setPlan(target, chosen.name(), true, clock.instant());
+            rows.setPlan(target, chosen.name(), self, clock.instant());
         }
         rows.recordChange(ids.newId(), actor, target, PLAN, before.name(), chosen.name());
         // Due valori e non quattro: gli id della riga e della sessione, il resto nel testo (src/main/java/CLAUDE.md, SpotBugs).
@@ -233,18 +239,29 @@ public class AdminUsers {
     /**
      * Attiva un account in attesa. Un account già attivo o sospeso non cambia, e non lascia righe.
      *
+     * <p><b>Mai un account con l'email di un admin</b> ({@link AdminAccounts#listed}, Luca 22/11): la registrazione non
+     * verifica l'email, e chi si registra con quella di un admin non ancora iscritto, attivato da qui, sarebbe admin. La
+     * pagina lo dice sulla riga invece di «Attiva», e il server rifiuta lo stesso (un 403); quell'attivazione resta un
+     * comando SQL, dopo aver chiesto all'admin se l'account è suo ({@code OPERAZIONI.md} §1.1).
+     *
      * @throws NotFoundException       per un account che non c'è
-     * @throws Refused                 per l'altro admin
+     * @throws Refused                 per l'altro admin, e per un account con l'email di un admin
      */
     @Transactional
     public void activate(UUID actor, UUID target) {
         AdminUsersRepository.Account account = lockedForChange(actor, target);
+        if (admins.listed(account.email())) {
+            securityLog.warn("Admin {} refused the activation of an account with an admin email, user {}", actor,
+                    account.id());
+            throw new Refused(true);
+        }
         if (!rows.activate(target)) {
             return;
         }
         rows.recordChange(ids.newId(), actor, target, STATUS, AccountStatus.PENDING.id(), AccountStatus.ACTIVE.id());
         securityLog.info("Account activated by admin {}: user {}", actor, account.id());
-        // Un'email in elenco diventa admin adesso, e la prova parte alla prima lettura del piano: tutte e due subito.
+        // Le due risposte in memoria valgono da adesso: chi è admin (in attesa non lo era) e la prova, che parte alla prima
+        // lettura del piano.
         afterCommit(() -> {
             admins.forget(target);
             plans.forget(target);

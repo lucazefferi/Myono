@@ -47137,7 +47137,7 @@ totale.
 - **Gratuito**: schede, piani e calendario per tutti gli sport; l'allenamento dal vivo e lo storico; l'alimentazione a parole;
   3 foto per provare; qualche domanda al coach.
   > **[21/11]** Le 3 foto per provare escono: si entra con 14 giorni di Premium e poi restano 3 foto al mese; analisi,
-  > referti e integrazione anche nel Gratuito (2026-11-21 (6)).
+  > referti e integrazione anche nel Gratuito (2026-11-21 (6) «I piani»).
 - **Pro**: la giornata che si adatta ogni mattina; Salute e Health Connect nel piano; il coach, 15 domande al giorno; 3 foto al
   giorno (schede, piani alimentari, piatti, referti); l'alimentazione inclusa.
 - **Premium**: tutto il Pro; i piani gara con avvicinamento e scarico; spiegazioni più approfondite; 50 domande e 15 foto al
@@ -51619,7 +51619,7 @@ dei piani sono uguali, la prova di 14 giorni e le foto al mese non ci sono, e og
 
 ## 2026-11-21 (7) — La riorganizzazione in tutti i piani, cambia quanto è automatica; e un tetto di spesa al mese per atleta, diviso per settimane e per giorni
 
-Luca, 21/11, dopo la decisione sui piani (2026-11-21 (6)): *«nei piani non abbiamo ancora parlato della [...]
+Luca, 21/11, dopo la decisione sui piani (2026-11-21 (6) «I piani»): *«nei piani non abbiamo ancora parlato della [...]
 riorganizzazione adattiva della settimana. Dove la mettiamo? [...] Quella è una core feature»*; sulla proposta, *«Sì, va
 bene così»*. E subito dopo: *«dobbiamo pensare a mettere comunque un tetto mensile di token, in modo da essere sicuri che
 ogni utente con ogni piano non possa sforare una determinata cifra. Io direi di stare sui massimo 3 euro al mese il premium
@@ -51868,10 +51868,11 @@ stesso commit che cambia un limite (`TheLimitsPageIsCurrentTest`).
 ## 2026-11-22 (10) — I piani nel codice, le scelte che le regole lasciavano aperte: il mese dal giorno dato, l'avanzo che si usa, la prova dall'attivazione, il fusibile in token
 
 *Fino all'unione con `main` del 22/11 era la «2026-11-22 (6)», un numero che `main` aveva dato nel frattempo ai prompt in
-sinergia: così la citano ancora i commenti di V245 e V246, che non si cambiano (`AppliedMigrationChecksumTest`). Per la stessa
+sinergia: così la cita ancora il commento di V246, che non si cambia (`AppliedMigrationChecksumTest`); V245, mai arrivata in
+produzione, è cambiata con le scelte di Luca della nota in fondo e dice il numero nuovo. Per la stessa
 ragione le note della specifica dei piani sono passate da [v4.587]-[v4.594] a [v4.590]-[v4.597], dopo le tre di `main`.*
 
-Prima di scrivere i piani e i tetti nel codice (2026-11-21 (6)-(8), `docs/lavoro/DA-FARE.md` §97), la revisione
+Prima di scrivere i piani e i tetti nel codice (2026-11-21 (6) «I piani» e (7)-(8), `docs/lavoro/DA-FARE.md` §97), la revisione
 dell'architettura ha trovato otto punti che le regole non decidevano. Luca, 22/11, ha scelto su ognuno fra le proposte
 (*«fammi delle domande capibili, proponendo delle soluzioni per tutti i punti»*):
 
@@ -52036,7 +52037,7 @@ PAID che diventa PRO** (in produzione sono tutti FREE).
 > per gli altri riquadri il testo di base è il lotto 6. *(Fatto all'unione con il lotto 6: la nota sotto.)* Il secchio delle domande del giorno (Pro e Premium) resta la sua
 > frase in rosso, «se ne libera una ogni ora»: non è un limite che torna domani.
 
-> **[22/11, dopo] Fatto il lotto 6, «le funzioni per piano»** (2026-11-21 (6) e (7); 2026-11-07 (27) per Pro e Premium).
+> **[22/11, dopo] Fatto il lotto 6, «le funzioni per piano»** (2026-11-21 (6) «I piani» e (7); 2026-11-07 (27) per Pro e Premium).
 > **Una classe sola decide**, `PlanFeatures`, sul piano in vigore (`AthletePlans`: la prova come il Premium, «Senza limiti»
 > tutto), con un `enum` di funzioni e il piano più basso di ognuna; la chiamano le superfici dal server, e il template legge
 > lo stesso posto (`PlanFeaturesAdvice`) solo per mettere la frase al posto del comando. Prima **tutti avevano tutto**.
@@ -52100,6 +52101,60 @@ PAID che diventa PRO** (in produzione sono tutti FREE).
 > cui il riquadro aspetta la sua risposta: saperlo prima di disegnare la pagina vorrebbe dire leggere i limiti a ogni
 > apertura della Home, la lettura che il lotto 5 ha tolto. Gli altri riquadri al tetto non hanno un testo di base loro:
 > niente commento e la riga grigia, come il Gratuito, che lì non ha niente.
+
+> **[22/11, dopo] Le risposte di Luca alla revisione dei tre revisori, e le correzioni.** Tre revisori indipendenti hanno letto
+> il ramo prima dell'unione e trovato quindici punti; su quattro ha deciso Luca, gli altri si correggono.
+> - **D1. Il mese dei Gratuito di oggi parte dal giorno del deploy**, non dall'iscrizione: contato dall'iscrizione, la spesa
+>   dell'AI di prima, quando un tetto in euro non c'era, li fermava dal primo minuto. V245, non ancora in produzione, scrive
+>   `plan_since = now()` a ogni account che c'è (il suo registro dei checksum cambia con lei), e **il mese del Gratuito parte
+>   dal più tardi fra `plan_since`, la fine di una prova passata e l'iscrizione** (`AthletePlans.monthFrom`): prima contavano
+>   solo la prova e l'iscrizione, e chi passava da Pro a Gratuito restava nel mese del Pro, contro il punto 4.
+> - **D2. «Gratuito» scelto su un atleta in prova chiude la prova adesso** (`trial_ends_at = now()`): prima la prova restava
+>   in vigore sopra al Gratuito, e il registro dei cambi diceva «da prova a Gratuito» per un cambio che non c'era.
+> - **D3. Un piano assegnato a mano consuma la prova non ancora usata** (`trial_owed = false`), perché non arrivi dopo,
+>   sopra a un Gratuito scelto più avanti.
+> - **D4. «Attiva» rifiuta un account con l'email di un admin** (`AdminAccounts.listed`, in minuscole): 403 dal server, e
+>   la riga dice «Email admin: si attiva solo a mano». La registrazione non verifica l'email, e uno sconosciuto registrato con
+>   quella di un admin non ancora iscritto, attivato dalla pagina, era admin. Quell'attivazione resta un comando SQL
+>   (`OPERAZIONI.md` §1.1).
+> - **Le cinque scelte prudenti del lotto 6 sono confermate** - il voto del dolore per tutti, Salute che arriva per tutti, i
+>   piani che ci sono che restano, spostare o togliere una seduta in chat per tutti, il commento del singolo allenamento per
+>   tutti - con la sua regola: *«l'importante è che non si possano sfruttare dei buchi per scavalcare il piano o per
+>   consumare più di quanto tu possa in realtà consumare o per farci consumare di più»*.
+>
+> **E le correzioni**, ognuna con la sua prova vista rossa togliendola.
+> - **I buchi per scavalcare il piano.** Un piano gara nasceva anche dalla settimana tipo: «Modifica il piano» con una gara
+>   (il campo `evento`) faceva diventare «Gara» qualunque piano, e «Nuovo piano» con le schede e una gara lo creava, senza
+>   passare da `PlanBookService.create` (la seconda strada l'ha trovata questo giro). Ora `SchedulePlanService` chiede
+>   `RACE_PLANS` sulle due, e un piano gara che c'è già cambia gara anche negli altri piani (`ASchedulePlanLandsOnTheCalendarIT`).
+>   Sotto `/admin/`, per chi non è admin, anche il metodo sbagliato è «Non trovato»: il 405 arriva prima del cancello e diceva
+>   che la pagina c'è (`AdminGate.hides`, chiesto da `GlobalMvcExceptionHandler`). Un admin sospeso con SQL perde i poteri
+>   entro dieci minuti dalla lettura (`AdminAccounts`, `expireAfterWrite`), non dodici ore dopo l'ultimo uso, cioè mai per
+>   chi lavora. `admin_lives_plan` lo scrive vero solo l'admin che cambia il proprio piano: per un atleta resta com'è.
+> - **Consumare più di quanto si può.** Un turno della chat è una riga e fino a sette completamenti (`BoundedToolRounds`: cinque
+>   giri, la nota, la risposta), e la riga pesava la stima di uno: cinque domande insieme di un Gratuito all'ultimo giorno
+>   della settimana passavano finché la stima ci stava, e poi spendevano fino a sette volte tanto. Ora le righe `chat` e
+>   `photo:chat` pesano il turno (`AiBudgetGuard.TOOL_TURN_COMPLETIONS`), una riga resta in volo quindici minuti (sette
+>   letture da 120 secondi e un minuto, non cinque), e `app.ai.max-tool-rounds` sopra 5 non fa partire l'applicazione. **Una
+>   risposta senza il blocco `usage`** scriveva zero token, una chiamata pagata che pesava niente: ora lascia i token nulli
+>   con il modello, e una riga così pesa la sua stima finché il registro la legge (`weighsItsEstimate`). La nota corretta
+>   dall'atleta (`note`) scrive i token del suo embedding. **Il modello della chat senza prezzo non fa partire
+>   l'applicazione** (`AiSpendMeter.requirePrice`, da `MonthlySpend`): le sue chiamate valevano zero e i tetti in euro si
+>   spegnevano in silenzio; e il prezzo vale per il nome e per le versioni datate, non per «gpt-6-luna-pro» che comincia come
+>   «gpt-6-luna».
+> - **E tre che rompevano.** La prova che parte dentro una transazione in sola lettura segnava da annullare quella di chi
+>   chiama, e il `catch` non evitava `UnexpectedRollbackException`: l'UPDATE ha una transazione sua (`REQUIRES_NEW`).
+>   `/admin/utenti?p=2147483647` traboccava in un `OFFSET` negativo, un 500: l'offset è un `long`. E i documenti che dicevano
+>   il falso: il cassetto che legge il piano (lo legge `PlanFeaturesAdvice`), «oggi i piani non differiscono in niente», «la
+>   pagina Utenti lo farà», le dodici ore della cache degli admin, il titolo di §97; e i rimandi del ramo a «2026-11-21 (6)»,
+>   che sono due sezioni (quella dei piani e quella di Turnstile), ora dicono quale.
+>
+> **Non fatto, di proposito**: il caso peggiore del fusibile in euro di `docs/prodotto/LIMITI.md` (5 € al giorno) conta le
+> venti chiamate in volo alla stima di una foto; con i turni interi della chat sarebbero sette volte tanto, circa 7 €, e il
+> tetto va deciso di nuovo con Luca, non ritoccato (`TheFuseHasAPriceInEurosTest` resta sul conto di prima). Il mese prima di
+> oggi (`spentInTheMonthBefore`) non vede le risposte senza `usage`: sono rare, e contarle vorrebbe la stima per funzione in
+> una query che somma per modello. Con il fornitore giù, una domanda in chat fallita ferma l'AI di un Gratuito per un
+> quarto d'ora (prima cinque minuti per tre): il prezzo di non sapere quanto il fornitore abbia fatto pagare.
 
 ## 2026-11-21 (9) — La cartolina: «Salva l'immagine» e «Condividi» affiancati subito sotto, poi «Modifica la card» e «Cambia foto»
 

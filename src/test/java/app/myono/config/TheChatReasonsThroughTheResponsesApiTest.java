@@ -206,4 +206,42 @@ class TheChatReasonsThroughTheResponsesApiTest {
         assertThat(ModelParameters.askedEffort(org.springframework.ai.openai.OpenAiChatOptions.builder().reasoningEffort("none").build()))
                 .as("un livello che la Responses API non ha, non conta").isNull();
     }
+
+    /**
+     * Una risposta senza il blocco {@code usage} è un uso vuoto, non zero token (revisione del 22/11): con lo zero il
+     * registro scriveva una chiamata pagata che sui tetti non pesava niente; con l'uso vuoto lascia i token nulli e la riga
+     * pesa la stima della sua corsia ({@code AiBudgetGuard.weighsItsEstimate}).
+     */
+    @Test
+    @DisplayName("una risposta senza usage è un uso vuoto, non zero token")
+    void anAnswerWithoutUsageIsNotZero() {
+        ObjectMapper json = tools.jackson.databind.json.JsonMapper.builder().build();
+        assertThat(ResponsesChatModel.usage(json.readTree("{}").path("usage")))
+                .isInstanceOf(org.springframework.ai.chat.metadata.EmptyUsage.class);
+        assertThat(ResponsesChatModel.usage(json.readTree("{\"usage\":{\"input_tokens\":12,\"output_tokens\":3}}")
+                .path("usage")).getPromptTokens()).isEqualTo(12);
+    }
+
+    /**
+     * La stima di un turno della chat in volo conta al più {@link BoundedToolRounds#MOST_ROUNDS} giri (revisione del
+     * 22/11): con più giri i tetti prenoterebbero meno di quanto un turno spende, quindi l'applicazione non parte.
+     */
+    @Test
+    @DisplayName("più giri di strumenti di quanti la stima di un turno ne conta: l'applicazione non parte")
+    @SuppressWarnings("unchecked")
+    void moreRoundsThanTheEstimateCountsStopTheStart() {
+        org.springframework.beans.factory.ObjectProvider<org.springframework.ai.tool.resolution.ToolCallbackResolver> none =
+                org.mockito.Mockito.mock(org.springframework.beans.factory.ObjectProvider.class);
+        org.springframework.beans.factory.ObjectProvider<
+                org.springframework.ai.tool.execution.ToolExecutionExceptionProcessor> noExceptions =
+                org.mockito.Mockito.mock(org.springframework.beans.factory.ObjectProvider.class);
+        org.springframework.beans.factory.ObjectProvider<io.micrometer.observation.ObservationRegistry> noObservations =
+                org.mockito.Mockito.mock(org.springframework.beans.factory.ObjectProvider.class);
+        AiConfig config = new AiConfig();
+        assertThat(config.toolCallingManager(none, noExceptions, noObservations, BoundedToolRounds.MOST_ROUNDS))
+                .isNotNull();
+        org.assertj.core.api.Assertions.assertThatThrownBy(() -> config.toolCallingManager(none, noExceptions,
+                noObservations, BoundedToolRounds.MOST_ROUNDS + 1))
+                .isInstanceOf(IllegalStateException.class).hasMessageContaining("app.ai.max-tool-rounds");
+    }
 }

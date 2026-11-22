@@ -27,7 +27,7 @@ import app.myono.security.AdminAccounts;
  * Il piano in vigore di un atleta ({@link PlanInForce}), e il solo posto che lo calcola.
  *
  * <p><b>Perché una classe.</b> Il piano salvato ({@code users.plan}) non basta più a dire cosa vale: dal 22/11 ci sono
- * la prova di 14 giorni di Premium e l'admin che sceglie fra «Senza limiti» e un piano vero (DECISIONI 2026-11-21 (6) e
+ * la prova di 14 giorni di Premium e l'admin che sceglie fra «Senza limiti» e un piano vero (DECISIONI 2026-11-21 (6) «I piani» e
  * (8), regola 9; 2026-11-22 (10), punto 3). Chi decide un tetto ({@link AiBudgetGuard}) e chi mostra il piano (la pagina
  * «I tuoi consensi») chiedono qui, così le due risposte non possono differire.
  *
@@ -80,9 +80,9 @@ public final class AthletePlans {
      * @param plan        il piano che vale adesso
      * @param trialEndsAt la fine della prova se {@code plan} è {@link PlanInForce#TRIAL}, altrimenti null
      * @param monthFrom   l'istante da cui parte il mese del piano ({@link RenewalMonth}, lotto 4): per Pro e Premium
-     *                    {@code plan_since}, o l'iscrizione se è vuoto; per il Gratuito la fine della prova se c'è stata,
-     *                    altrimenti l'iscrizione; per la prova il suo inizio. Null per {@link PlanInForce#UNLIMITED}, che
-     *                    non ha un mese, e per un account che non c'è
+     *                    {@code plan_since}, o l'iscrizione se è vuoto; per il Gratuito il più tardi fra
+     *                    {@code plan_since}, la fine di una prova passata e l'iscrizione; per la prova il suo inizio. Null
+     *                    per {@link PlanInForce#UNLIMITED}, che non ha un mese, e per un account che non c'è
      */
     public record InForce(PlanInForce plan, Instant trialEndsAt, Instant monthFrom) {
     }
@@ -194,16 +194,35 @@ public final class AthletePlans {
 
     /**
      * Da quando parte il mese di un piano salvato (DECISIONI 2026-11-22 (10), punti 3 e 4): Pro e Premium dal giorno in cui
-     * un admin l'ha assegnato, il Gratuito dalla fine della prova, perché quello che si spende in prova non conta nei suoi
-     * 0,20 €; senza nessuno dei due, dall'iscrizione. Una prova finita è nel passato: una ancora in corso qui non arriva
-     * (sopra è {@link PlanInForce#TRIAL}), tranne per l'admin che vive il Gratuito, che la prova non ce l'ha.
+     * un admin l'ha assegnato, o dall'iscrizione se non c'è.
+     *
+     * <p><b>Il Gratuito dall'istante più tardi</b> fra il giorno in cui il piano è stato scritto ({@code plan_since}), la
+     * fine di una prova già passata e l'iscrizione: quello che si spende in prova o su un altro piano non conta nei suoi
+     * 0,20 €. Fino alla revisione del 22/11 era la fine della prova o l'iscrizione, e {@code plan_since} non contava: chi
+     * passava da Pro a Gratuito restava nel mese del Pro, contro il punto 4 («un cambio di piano lo fa ripartire»), e un
+     * Gratuito di prima dei piani aveva il mese dall'iscrizione, con la spesa di prima del deploy dentro (V245 scrive
+     * {@code plan_since} al giorno del deploy per gli account che c'erano: la [22/11, dopo] di Luca). Una prova ancora in
+     * corso qui non arriva (sopra è {@link PlanInForce#TRIAL}), tranne per l'admin che vive il Gratuito, che la prova non
+     * ce l'ha: per lui non conta.
      */
     private static Instant monthFrom(Saved saved, PlanInForce plan, Instant now) {
         if (plan == PlanInForce.FREE) {
+            Instant from = saved.createdAt();
             Instant trialEnds = saved.trialEndsAt();
-            return trialEnds != null && !trialEnds.isAfter(now) ? trialEnds : saved.createdAt();
+            if (trialEnds != null && !trialEnds.isAfter(now)) {
+                from = later(from, trialEnds);
+            }
+            return later(from, saved.planSince());
         }
         return saved.planSince() != null ? saved.planSince() : saved.createdAt();
+    }
+
+    /** Il più tardi dei due istanti, quello che c'è se l'altro manca. */
+    private static Instant later(Instant one, Instant other) {
+        if (one == null || other == null) {
+            return one == null ? other : one;
+        }
+        return other.isAfter(one) ? other : one;
     }
 
     /** La fine della prova appena partita, o di quella che un'altra richiesta ha fatto partire un istante prima. */
@@ -217,8 +236,9 @@ public final class AthletePlans {
             }
             return accounts.findTrialEndsAt(userId).orElse(null);
         } catch (DataAccessException e) {
-            // Degrada, non rompe (revisione del 22/11): un UPDATE dentro una transazione in sola lettura di chi chiama, o
-            // il database che inciampa, non diventano un 500 su ogni pagina. La prova partirà alla prossima lettura.
+            // Degrada, non rompe (revisione del 22/11): il database che inciampa non diventa un 500 su ogni pagina, e la
+            // prova partirà alla prossima lettura. L'UPDATE ha una transazione sua (REQUIRES_NEW), così il suo errore non
+            // segna da annullare quella di chi chiama, anche in sola lettura.
             log.warn("Trial not started for user {}: {}", userId, e.getClass().getSimpleName());
             return null;
         }

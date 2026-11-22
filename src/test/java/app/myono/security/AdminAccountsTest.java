@@ -114,4 +114,36 @@ class AdminAccountsTest {
                     .doesNotContain("app.ai.context-accounts");
         }
     }
+
+    /**
+     * Un admin sospeso con un comando SQL perde i poteri entro dieci minuti (revisione del 22/11): la cache scadeva dodici
+     * ore dopo l'ultimo uso, e un admin che lavora non ne usciva mai. Ora dieci minuti dalla lettura, anche letto di
+     * continuo.
+     */
+    @Test
+    @DisplayName("un admin sospeso a mano perde i poteri entro dieci minuti, anche se la risposta si legge di continuo")
+    void aSuspendedAdminLosesThePowersWithinTenMinutes() {
+        java.util.concurrent.atomic.AtomicLong nanos = new java.util.concurrent.atomic.AtomicLong();
+        UserAccount luca = active(LUCA, "luca@example.com");
+        when(accounts.findById(LUCA)).thenReturn(Optional.of(luca));
+        AdminAccounts admins = new AdminAccounts(accounts, "luca@example.com", nanos::get);
+        assertThat(admins.isAdmin(LUCA)).isTrue();
+
+        luca.setAccountStatus(AccountStatus.SUSPENDED);
+        for (int minute = 1; minute < 10; minute++) {
+            nanos.addAndGet(java.time.Duration.ofMinutes(1).toNanos());
+            assertThat(admins.isAdmin(LUCA)).as("ancora in memoria al minuto %d", minute).isTrue();
+        }
+        nanos.addAndGet(java.time.Duration.ofMinutes(1).plusSeconds(1).toNanos());
+        assertThat(admins.isAdmin(LUCA)).as("dieci minuti dalla lettura, non dall'ultimo uso").isFalse();
+    }
+
+    @Test
+    @DisplayName("l'email di un admin si riconosce in minuscole, qualunque sia lo stato dell'account")
+    void anAdminEmailIsListed() {
+        AdminAccounts admins = new AdminAccounts(accounts, "Luca@Example.com");
+        assertThat(admins.listed("LUCA@example.COM")).isTrue();
+        assertThat(admins.listed("atleta@example.com")).isFalse();
+        assertThat(admins.listed(null)).isFalse();
+    }
 }

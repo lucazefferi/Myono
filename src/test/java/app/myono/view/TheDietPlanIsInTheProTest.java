@@ -28,7 +28,7 @@ import app.myono.service.DietVisionService;
 import app.myono.service.TestPlans;
 
 /**
- * Il monitor del piano alimentare è da Pro in su (22/11, lotto 6; DECISIONI 2026-11-21 (6)): il Gratuito non carica né
+ * Il monitor del piano alimentare è da Pro in su (22/11, lotto 6; DECISIONI 2026-11-21 (6) «I piani»): il Gratuito non carica né
  * corregge un piano, e «Oggi mangi» non c'è. Il confine è il server - una richiesta scritta a mano si ferma con la frase,
  * prima di leggere una foto - e l'alimentazione a parole resta a tutti (un'altra pagina, che questa prova non tocca).
  */

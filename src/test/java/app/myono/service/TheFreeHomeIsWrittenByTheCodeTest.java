@@ -22,7 +22,7 @@ import app.myono.repository.DashboardCommentRepository;
 import app.myono.repository.UserGoalRepository;
 
 /**
- * I commenti della Home del Gratuito li scrive il codice, senza il modello (22/11, lotto 6; DECISIONI 2026-11-21 (6), la
+ * I commenti della Home del Gratuito li scrive il codice, senza il modello (22/11, lotto 6; DECISIONI 2026-11-21 (6) «I piani», la
  * leva 1 del business plan: i commenti automatici erano due terzi della spesa misurata). Il servizio non chiede niente,
  * non mostra niente di scritto dal modello prima, e una richiesta scritta a mano si ferma prima di ogni lettura; da Pro in
  * su la strada è quella di sempre.

@@ -245,5 +245,5 @@ V241__the_athletes_correction_is_gone.sql 1542182703
 V242__the_bin.sql -411441980
 V243__in_the_phone_day.sql 1975842688
 V244__the_phone_day_sign_is_gone.sql -221264023
-V245__three_plans_and_the_trial.sql 593103765
+V245__three_plans_and_the_trial.sql 1262041876
 V246__the_admin_pages.sql 1753356719

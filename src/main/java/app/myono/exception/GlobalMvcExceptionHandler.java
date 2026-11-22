@@ -4,6 +4,7 @@ package app.myono.exception;
 
 import app.myono.config.CorrelationIdFilter;
 import app.myono.controller.LayoutModel;
+import app.myono.security.AdminGate;
 
 import jakarta.servlet.http.HttpServletRequest;
 
@@ -47,9 +48,18 @@ public class GlobalMvcExceptionHandler {
     private static final Logger log = LoggerFactory.getLogger(GlobalMvcExceptionHandler.class);
 
     private final LayoutModel layout;
+    /** Il cancello delle pagine degli admin, per gli errori che arrivano prima di lui; null nelle prove a mano. */
+    private final AdminGate adminGate;
 
+    /** Senza il cancello: per le prove che costruiscono la catena a mano, senza pagine degli admin. */
     public GlobalMvcExceptionHandler(LayoutModel layout) {
+        this(layout, null);
+    }
+
+    @org.springframework.beans.factory.annotation.Autowired
+    public GlobalMvcExceptionHandler(LayoutModel layout, AdminGate adminGate) {
         this.layout = layout;
+        this.adminGate = adminGate;
     }
 
     /** A page for a client's mistake, with everything the layout draws for this athlete. */
@@ -83,6 +93,9 @@ public class GlobalMvcExceptionHandler {
      * <p>Four exceptions, one page, honest statuses. A malformed identifier is reported as 404
      * rather than 400 on purpose: from the browser's side that URL simply is not a page, and saying
      * "your id did not parse" describes our internals rather than their problem.
+     *
+     * <p><b>Sotto {@code /admin/}, per chi non è admin, sempre 404</b> (revisione del 22/11): il metodo sbagliato si
+     * ferma prima del cancello ({@link AdminGate#hides}), e il 405 diceva che la pagina c'è.
      */
     @ExceptionHandler({
             NoResourceFoundException.class,
@@ -92,7 +105,7 @@ public class GlobalMvcExceptionHandler {
     public ModelAndView handleClientError(Exception ex, HttpServletRequest request) {
         // info, not error, and no stack trace: this is a client mistake, not a fault of ours.
         log.info("Nothing to serve for this request: {}", ex.getClass().getSimpleName());
-        return page("error/404", ex instanceof HttpRequestMethodNotSupportedException
+        return page("error/404", ex instanceof HttpRequestMethodNotSupportedException && !hiddenAdminPage(request)
                 ? HttpStatus.METHOD_NOT_ALLOWED
                 : HttpStatus.NOT_FOUND, request);
     }
@@ -155,9 +168,18 @@ public class GlobalMvcExceptionHandler {
             HttpMediaTypeNotSupportedException.class})
     public ModelAndView handleBadRequest(Exception ex, HttpServletRequest request) {
         log.info("Unreadable request: {}", ex.getClass().getSimpleName());
+        if (hiddenAdminPage(request)) {
+            // Anche un tipo di contenuto rifiutato si decide nella scelta del gestore, prima del cancello degli admin.
+            return page("error/404", HttpStatus.NOT_FOUND, request);
+        }
         return page("error/404", ex instanceof HttpMediaTypeNotSupportedException
                 ? HttpStatus.UNSUPPORTED_MEDIA_TYPE
                 : HttpStatus.BAD_REQUEST, request);
+    }
+
+    /** Una pagina degli admin chiesta da chi non lo è: per lui non c'è ({@link AdminGate#hides}). */
+    private boolean hiddenAdminPage(HttpServletRequest request) {
+        return adminGate != null && adminGate.hides(request);
     }
 
     /**

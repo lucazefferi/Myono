@@ -315,11 +315,27 @@ public class AiBudgetGuard {
     // a medium dal 16/10 ogni chiamata da almeno 400 token ragiona) più un'entrata tipica. Una stima più alta del vero
     // ferma prima chi ha tante chiamate in volo; una più bassa lascia sforare di meno di prima, mai di più.
 
+    // UN TURNO DELLA CHAT È FINO A SETTE CHIAMATE (revisione del 22/11). La riga della chat è una per turno, e un turno con
+    // gli strumenti fa fino a TOOL_TURN_COMPLETIONS completamenti, ognuno con tutto il contesto: la stima di una chiamata
+    // sola lasciava passare cinque domande insieme di un Gratuito all'ultimo giorno della settimana, che insieme
+    // spendevano fino a sette volte la loro stima, e la riga restava «in volo» per cinque minuti quando un turno può
+    // durarne quattordici. Ora la riga di una corsia con gli strumenti pesa il turno intero (toolTurn), e IN_FLIGHT copre un
+    // turno intero alla lettura più lunga.
+
     /**
-     * Per quanto una riga senza token può essere una chiamata in volo: più dei 125 secondi del client del modello
-     * ({@code spring.ai.openai.timeout}) con i suoi tentativi. Dopo, è una chiamata fallita.
+     * Quanti completamenti fa al più un turno con gli strumenti: {@link BoundedToolRounds#MOST_ROUNDS} giri, quello con la
+     * nota che il budget è finito, e la risposta (o il fermo) dopo la nota.
      */
-    static final java.time.Duration IN_FLIGHT = java.time.Duration.ofMinutes(5);
+    static final int TOOL_TURN_COMPLETIONS = BoundedToolRounds.MOST_ROUNDS + 2;
+
+    /**
+     * Per quanto una riga senza token può essere una chiamata in volo: un turno intero della chat, ogni completamento alla
+     * lettura più lunga del client del modello ({@code AiConfig.REASONING_READ_TIMEOUT}, 120 secondi; un'attesa scaduta
+     * non si ritenta), più un minuto per il collegamento e i ritentativi di un 5xx: quindici minuti. Fino al 22/11 erano
+     * cinque, cioè poco più di due completamenti. Dopo, è una chiamata fallita.
+     */
+    static final java.time.Duration IN_FLIGHT = app.myono.config.AiConfig.REASONING_READ_TIMEOUT
+            .multipliedBy(TOOL_TURN_COMPLETIONS).plusMinutes(1);
 
     /** Una domanda: 4.200 della scheda scritta dal coach (la più lunga), 8.000 di ragionamento, ~12.800 di entrata. */
     static final long QUESTION_ESTIMATE = 25_000;
@@ -343,11 +359,26 @@ public class AiBudgetGuard {
     static final long REWRITE_ESTIMATE = 15_000;
 
     /**
-     * Quanto vale una riga del registro che non ha ancora i suoi token: la stima della sua corsia. Zero per un embedding,
-     * che non scrive mai i suoi token (costa circa un cinquecentesimo di una domanda, e il registro ne tiene la riga, non
-     * il prezzo): contato a una stima, peserebbe sul tetto più di quanto pesa sul conto.
+     * Quanto vale una riga del registro che non ha ancora i suoi token: la stima della sua corsia, e per una corsia con gli
+     * strumenti quella del turno intero ({@link #toolTurn}). Zero per un embedding, che non scrive mai i suoi token (costa
+     * circa un cinquecentesimo di una domanda, e il registro ne tiene la riga, non il prezzo): contato a una stima,
+     * peserebbe sul tetto più di quanto pesa sul conto.
      */
     static long estimateOf(String feature) {
+        long one = oneCallEstimateOf(feature);
+        return toolTurn(feature) ? one * TOOL_TURN_COMPLETIONS : one;
+    }
+
+    /**
+     * Se la riga è un turno della chat, che chiama gli strumenti: un messaggio, con o senza foto. Le altre superfici
+     * chiamano il client senza strumenti ({@code CoachClient.withoutTools}), un completamento per riga.
+     */
+    static boolean toolTurn(String feature) {
+        return CHAT_FEATURE.equals(feature) || (PHOTO_PREFIX + CHAT_FEATURE).equals(feature);
+    }
+
+    /** La stima di un completamento solo della corsia. */
+    private static long oneCallEstimateOf(String feature) {
         if (feature == null || feature.startsWith(UNCAPPED_PREFIX)) {
             return 0;
         }
@@ -369,12 +400,27 @@ public class AiBudgetGuard {
         return QUESTION_ESTIMATE;
     }
 
-    /** I token di una riga: quelli veri, o la stima della sua corsia finché la chiamata non li ha scritti. */
+    /**
+     * I token di una riga: quelli veri, o la stima della sua corsia finché la chiamata non li ha scritti; e la stima
+     * sempre per una riga che ha risposto senza dire quanto è costata ({@link #weighsItsEstimate}).
+     */
     static long tokensOf(AiCallMoment call) {
         if (call.tokens() != null) {
             return call.tokens();
         }
-        return call.at().isAfter(Instant.now().minus(IN_FLIGHT)) ? estimateOf(call.feature()) : 0;
+        return weighsItsEstimate(call, Instant.now()) ? estimateOf(call.feature()) : 0;
+    }
+
+    /**
+     * Se una riga senza token pesa la stima della sua corsia: finché la chiamata può essere in volo ({@link #IN_FLIGHT}),
+     * e sempre se ha il modello, cioè una risposta che non aveva il blocco {@code usage} (revisione del 22/11). Fino ad
+     * allora una risposta così scriveva zero token, e una chiamata pagata pesava niente per sempre; ora lascia i token
+     * nulli con il modello ({@link #recordSpend}), e pesa come prenotata. Senza modello e passato il volo è una chiamata
+     * fallita, che non pesa. Una sola regola per il secchio, il mese in euro ({@code MonthlySpend.eurosOf}) e il fusibile
+     * ({@code AiCallRepository.tokensByFeatureSince}).
+     */
+    static boolean weighsItsEstimate(AiCallMoment call, Instant now) {
+        return call.tokens() == null && (call.model() != null || call.at().isAfter(now.minus(IN_FLIGHT)));
     }
 
     /**
@@ -652,6 +698,10 @@ public class AiBudgetGuard {
 
     private static long valueOf(Long sum) {
         return sum == null ? 0 : sum;
+    }
+
+    private static long valueOf(Integer tokens) {
+        return tokens == null ? 0 : tokens;
     }
 
     /**
@@ -1279,8 +1329,10 @@ public class AiBudgetGuard {
      *
      * <p>Best effort, deliberately: failing to record what something cost must never be the reason somebody does not get
      * their answer. The token ceilings read these columns, and until they are written the row counts at its lane's
-     * estimate ({@link #estimateOf}, 14/11) for as long as the call may be in flight ({@link #IN_FLIGHT}): a response with
-     * no usage block, or an update that fails, leaves the estimate in place that long, and then nothing.
+     * estimate ({@link #estimateOf}, 14/11) for as long as the call may be in flight ({@link #IN_FLIGHT}): an update that
+     * fails leaves the estimate in place that long, and then nothing. A response with no usage block writes its model
+     * and no tokens, and weighs its estimate for as long as the ledger is read ({@link #weighsItsEstimate}, 22/11): it
+     * used to write zero, a paid call that weighed nothing.
      *
      * @param callId what {@link #recordCall} returned, or null when the caller has no row to fill
      */
@@ -1303,15 +1355,19 @@ public class AiBudgetGuard {
         }
         var usage = response.getMetadata().getUsage();
         String model = response.getMetadata().getModel();
-        if (usage == null && (model == null || model.isBlank())) {
+        // Una risposta senza il blocco usage arriva come un uso vuoto, a zero (EmptyUsage, o lo zero di
+        // ResponsesChatModel): zero token scritti erano una chiamata pagata che non pesava niente. Si lasciano nulli, con
+        // il modello, e la riga pesa la stima della sua corsia (weighsItsEstimate, revisione del 22/11).
+        boolean measured = usage != null && valueOf(usage.getPromptTokens()) + valueOf(usage.getCompletionTokens()) > 0;
+        if (!measured && (model == null || model.isBlank())) {
             return;
         }
-        Integer cached = cachedTokensOf(usage);
+        Integer cached = measured ? cachedTokensOf(usage) : null;
         try {
             calls.recordSpend(callId,
-                    usage == null ? null : usage.getPromptTokens(),
-                    usage == null ? null : usage.getCompletionTokens(),
-                    cached != null ? cached : cachedInFirstRound,
+                    measured ? usage.getPromptTokens() : null,
+                    measured ? usage.getCompletionTokens() : null,
+                    cached != null ? cached : measured ? cachedInFirstRound : null,
                     model == null || model.isBlank() ? null : model);
         } catch (RuntimeException e) {
             // The answer is already on its way to the athlete; only the accounting is lost.
@@ -1339,6 +1395,24 @@ public class AiBudgetGuard {
                     .orElse(null);
         }
         return null;
+    }
+
+    /**
+     * Quello che è costato un embedding con una riga sua (la nota corretta dall'atleta, {@code MemoryService.editNote}): i
+     * token in entrata, nessuna uscita, senza modello - un embedding costa meno di un completamento, e il mese in euro lo
+     * conta al prezzo del modello della chat, per eccesso. Fino al 22/11 la riga non li scriveva: pesava la stima di una
+     * domanda mentre era in volo, e poi niente. Niente da scrivere se il fornitore non li dice: resta la stima, finché la
+     * riga può essere in volo.
+     */
+    public void recordInputTokens(UUID callId, Integer inputTokens) {
+        if (callId == null || inputTokens == null || inputTokens <= 0) {
+            return;
+        }
+        try {
+            calls.recordSpend(callId, inputTokens, 0, null, null);
+        } catch (RuntimeException e) {
+            log.warn("Could not record what call {} cost: {}", callId, e.toString());
+        }
     }
 
     /**

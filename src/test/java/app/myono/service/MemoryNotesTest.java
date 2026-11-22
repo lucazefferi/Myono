@@ -52,6 +52,7 @@ class MemoryNotesTest {
         memories = mock(AiMemoryRepository.class);
         embeddings = mock(EmbeddingModel.class);
         when(embeddings.embed(anyString())).thenReturn(new float[] {0.1f, 0.2f});
+        when(embeddings.embedForResponse(org.mockito.ArgumentMatchers.anyList())).thenReturn(embedded(7));
 
         provider = mock(ObjectProvider.class);
         when(provider.getIfAvailable()).thenReturn(embeddings);
@@ -127,9 +128,41 @@ class MemoryNotesTest {
 
         assertThat(service.editNote(athlete, noteId, "Il ginocchio sta bene ora")).isNull();
 
-        verify(embeddings).embed("Il ginocchio sta bene ora");
+        verify(embeddings).embedForResponse(List.of("Il ginocchio sta bene ora"));
         verify(memories).updateContent(eq(noteId), eq(athlete),
                 eq("Il ginocchio sta bene ora"), any());
+    }
+
+    /** Un embedding con i token che il fornitore dice, come li scrive OpenAI. */
+    private static org.springframework.ai.embedding.EmbeddingResponse embedded(int promptTokens) {
+        return new org.springframework.ai.embedding.EmbeddingResponse(
+                List.of(new org.springframework.ai.embedding.Embedding(new float[] {0.1f, 0.2f}, 0)),
+                new org.springframework.ai.embedding.EmbeddingResponseMetadata("text-embedding-3-small",
+                        new org.springframework.ai.chat.metadata.DefaultUsage(promptTokens, 0)));
+    }
+
+    /**
+     * La riga {@code note} di una nota corretta scrive i token del suo embedding (revisione del 22/11): prima restava
+     * senza, pesava la stima di una domanda mentre era in volo, e poi niente sui tetti.
+     */
+    @Test
+    @DisplayName("una nota corretta scrive sulla sua riga i token dell'embedding")
+    void anEditedNoteWritesItsTokens() {
+        app.myono.repository.AiCallRepository calls = mock(app.myono.repository.AiCallRepository.class);
+        UUID noteId = UUID.randomUUID();
+        when(memories.contentOf(noteId, athlete)).thenReturn(java.util.Optional.of("Il ginocchio fa male"));
+
+        AiBudgetGuard guard = new AiBudgetGuard(calls, new RateLimiter(), new IdGenerator(), TestClocks.utc(),
+                TestPlans.of(mock(app.myono.repository.UserAccountRepository.class), AdminAccounts.none()),
+                TestCaps.same(100, 10, 100, 0), TestCaps.monthly(calls), 10, 0, 5, 0, 30);
+        MemoryService edits = new MemoryService(memories, provider, guard, new IdGenerator(), 0.70,
+                mock(org.springframework.context.ApplicationEventPublisher.class));
+
+        assertThat(edits.editNote(athlete, noteId, "Il ginocchio sta bene ora")).isNull();
+
+        verify(calls).save(any(app.myono.model.AiCall.class));
+        verify(calls).recordSpend(org.mockito.ArgumentMatchers.notNull(), eq(7), eq(0),
+                org.mockito.ArgumentMatchers.isNull(), org.mockito.ArgumentMatchers.isNull());
     }
 
     /**
@@ -148,6 +181,7 @@ class MemoryNotesTest {
         verify(memories).contentOf(somebodyElses, athlete);
         verify(memories, never()).updateContent(any(), any(), any(), any());
         verify(embeddings, never()).embed(anyString());
+        verify(embeddings, never()).embedForResponse(org.mockito.ArgumentMatchers.anyList());
         verify(calls, never()).save(any());
     }
 
@@ -166,6 +200,7 @@ class MemoryNotesTest {
         assertThat(ledgered(calls).editNote(athlete, noteId, "  Il ginocchio fa male")).isNull();
         verify(memories, never()).updateContent(any(), any(), any(), any());
         verify(embeddings, never()).embed(anyString());
+        verify(embeddings, never()).embedForResponse(org.mockito.ArgumentMatchers.anyList());
         verify(calls, never()).save(any());
     }
 

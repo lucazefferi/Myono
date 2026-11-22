@@ -50,10 +50,12 @@ public record AdminUsersPage(long pending, long enrolled, List<Line> waiting, Li
      * @param daysSinceOpen da quanti giorni l'ultima apertura (0 oggi), o null se nei novanta giorni non ce n'è
      * @param daysSinceJoined da quanti giorni l'account c'è, per chi è in attesa
      * @param suspended   se l'account è sospeso
+     * @param adminEmail  se l'account è in attesa con l'email di un admin: la riga non ha «Attiva» e dice che si attiva
+     *                    solo a mano (Luca, 22/11; {@code AdminUsers#activate} lo rifiuta comunque)
      */
     public record Line(UUID id, String name, Who who, PlanInForce plan, BigDecimal todayEuros, BigDecimal monthEuros,
             BigDecimal capEuros, long todayOpens, long monthOpens, Long daysSinceOpen, long daysSinceJoined,
-            boolean suspended) {
+            boolean suspended, boolean adminEmail) {
 
         /** Se la riga apre il foglio del piano: la propria e quella di un atleta, mai quella di un altro admin. */
         public boolean changeable() {

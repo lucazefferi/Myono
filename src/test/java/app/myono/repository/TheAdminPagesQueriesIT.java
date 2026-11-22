@@ -150,6 +150,40 @@ class TheAdminPagesQueriesIT extends DatabaseIntegrationTestBase {
                 .isZero();
     }
 
+    /**
+     * Le scelte di Luca del 22/11 sul piano scritto a mano, sulla riga vera: il piano consuma la prova non ancora partita
+     * ({@code trial_owed} falso), il Gratuito chiude quella in corso adesso, e {@code admin_lives_plan} diventa vero solo
+     * per il proprio piano. Prima la prova restava in vigore sopra al Gratuito, e restava dovuta sotto un Pro.
+     */
+    @Test
+    @DisplayName("il piano scritto consuma la prova dovuta, il Gratuito chiude quella in corso, l'atleta non vive il piano")
+    void aWrittenPlanAndTheTrial() {
+        UUID owed = athlete("prova-dovuta", "ACTIVE", "FREE");
+        jdbc.update("UPDATE users SET trial_owed = true WHERE id = ?", owed);
+        users.setPlan(owed, "PRO", false, FUTURE);
+        assertThat(jdbc.queryForMap("SELECT trial_owed, trial_ends_at, admin_lives_plan FROM users WHERE id = ?", owed))
+                .containsEntry("trial_owed", false).containsEntry("trial_ends_at", null)
+                .containsEntry("admin_lives_plan", false);
+
+        UUID onTrial = athlete("in-prova", "ACTIVE", "FREE");
+        Instant later = FUTURE.plus(java.time.Duration.ofDays(10));
+        jdbc.update("UPDATE users SET trial_ends_at = ? WHERE id = ?", Timestamp.from(later), onTrial);
+        users.setPlan(onTrial, "PRO", false, FUTURE);
+        assertThat(jdbc.queryForObject("SELECT trial_ends_at FROM users WHERE id = ?", Timestamp.class, onTrial)
+                .toInstant()).as("il Pro vince sulla prova, che resta com'è").isEqualTo(later);
+        users.setPlan(onTrial, "FREE", false, FUTURE);
+        assertThat(jdbc.queryForObject("SELECT trial_ends_at FROM users WHERE id = ?", Timestamp.class, onTrial)
+                .toInstant()).as("il Gratuito la chiude adesso").isEqualTo(FUTURE);
+        users.setPlan(onTrial, "FREE", false, later);
+        assertThat(jdbc.queryForObject("SELECT trial_ends_at FROM users WHERE id = ?", Timestamp.class, onTrial)
+                .toInstant()).as("una prova già finita non si sposta").isEqualTo(FUTURE);
+
+        users.setPlan(owed, "PREMIUM", true, FUTURE);
+        assertThat(users.lockForChange(owed).adminLivesPlan()).as("il proprio piano si vive").isTrue();
+        users.setPlan(owed, "FREE", false, FUTURE);
+        assertThat(users.lockForChange(owed).adminLivesPlan()).as("e un cambio d'altri non lo toglie").isTrue();
+    }
+
     @Test
     @DisplayName("le aperture: una riga per giorno che cresce, e la notte toglie i giorni vecchi")
     void theOpenings() {

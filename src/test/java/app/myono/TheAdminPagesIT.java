@@ -5,6 +5,7 @@ import static org.springframework.security.test.web.servlet.request.SecurityMock
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.user;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.redirectedUrl;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -178,6 +179,80 @@ class TheAdminPagesIT extends DatabaseIntegrationTestBase {
         assertThat(plans.of(me)).isEqualTo(PlanInForce.UNLIMITED);
         assertThat(jdbc.queryForObject("SELECT plan FROM users WHERE id = ?", String.class, me))
                 .as("il piano salvato resta per la prossima volta").isEqualTo("PRO");
+    }
+
+    /**
+     * Sotto {@code /admin/} il metodo sbagliato è «Non trovato» come il resto, per chi non è admin (revisione del 22/11): il
+     * 405 arriva dalla scelta del gestore, prima del cancello, e diceva che la pagina c'è. Per un admin resta un 405.
+     */
+    @Test
+    @DisplayName("chi non è admin trova «Non trovato» anche con il metodo sbagliato; un admin il 405")
+    void theWrongMethodDoesNotTellThePageExists() throws Exception {
+        CurrentUserPrincipal plain = who(athlete);
+        mvc.perform(get("/admin/utenti/{id}/piano", athlete).with(user(plain)))
+                .andExpect(status().isNotFound()).andExpect(view().name("error/404"));
+        mvc.perform(post("/admin/utenti").with(user(plain)).with(csrf()))
+                .andExpect(status().isNotFound()).andExpect(view().name("error/404"));
+        mvc.perform(put("/admin/utenti").with(user(plain)).with(csrf()))
+                .andExpect(status().isNotFound()).andExpect(view().name("error/404"));
+        mvc.perform(put("/admin/app").with(user(plain)).with(csrf())).andExpect(status().isNotFound());
+
+        CurrentUserPrincipal admin = who(me);
+        mvc.perform(get("/admin/utenti/{id}/piano", athlete).with(user(admin))).andExpect(status().isMethodNotAllowed());
+        mvc.perform(put("/admin/utenti").with(user(admin)).with(csrf())).andExpect(status().isMethodNotAllowed());
+    }
+
+    /** Un numero di pagina enorme nell'indirizzo traboccava in un OFFSET negativo: un 500 (revisione del 22/11). */
+    @Test
+    @DisplayName("una pagina enorme nell'indirizzo è la prima, non un 500")
+    void aHugePageIsTheFirst() throws Exception {
+        String page = mvc.perform(get("/admin/utenti").param("p", String.valueOf(Integer.MAX_VALUE)).with(user(who(me))))
+                .andExpect(status().isOk()).andReturn().getResponse().getContentAsString();
+        assertThat(page).contains("Giulia Atleta");
+    }
+
+    /**
+     * «Gratuito» su un atleta in prova chiude la prova adesso (Luca, 22/11): prima la prova restava in vigore sopra al
+     * Gratuito scelto, e la riga del registro diceva «da prova a Gratuito» per un cambio che non c'era.
+     */
+    @Test
+    @DisplayName("«Gratuito» su un atleta in prova chiude la prova: vale subito, e il registro dice il cambio vero")
+    void freeEndsTheTrial() throws Exception {
+        jdbc.update("UPDATE users SET trial_ends_at = now() + interval '10 days' WHERE id = ?", athlete);
+        plans.forget(athlete);
+        assertThat(plans.of(athlete)).isEqualTo(PlanInForce.TRIAL);
+
+        mvc.perform(post("/admin/utenti/{id}/piano", athlete).param("piano", "FREE").with(user(who(me))).with(csrf()))
+                .andExpect(status().is3xxRedirection());
+
+        assertThat(plans.of(athlete)).as("la prova non c'è più").isEqualTo(PlanInForce.FREE);
+        assertThat(jdbc.queryForObject("SELECT trial_ends_at <= now() FROM users WHERE id = ?", Boolean.class, athlete))
+                .isTrue();
+        assertThat(jdbc.queryForMap("SELECT before_value, after_value FROM account_changes WHERE user_id = ?", athlete))
+                .containsEntry("before_value", "TRIAL").containsEntry("after_value", "FREE");
+    }
+
+    /**
+     * Un account in attesa con l'email di un admin non si attiva dalla pagina (Luca, 22/11): la registrazione non verifica
+     * l'email, e uno sconosciuto registrato con quella di un admin non ancora iscritto, attivato da qui, era admin. Qui
+     * l'altro admin è rimesso in attesa: prima «Attiva» lo attivava, perché un account in attesa non è admin.
+     */
+    @Test
+    @DisplayName("«Attiva» rifiuta un account in attesa con l'email di un admin, e la riga lo dice")
+    void anAdminEmailIsActivatedOnlyByHand() throws Exception {
+        jdbc.update("UPDATE users SET account_status = 'PENDING' WHERE id = ?", other);
+        CurrentUserPrincipal admin = who(me);
+        String page = mvc.perform(get("/admin/utenti").with(user(admin))).andExpect(status().isOk())
+                .andReturn().getResponse().getContentAsString();
+        assertThat(page).as("la riga non ha «Attiva»").doesNotContain("/admin/utenti/" + other + "/attiva")
+                .contains("/admin/utenti/" + waiting + "/attiva");
+
+        mvc.perform(post("/admin/utenti/{id}/attiva", other).with(user(admin)).with(csrf()))
+                .andExpect(status().isForbidden());
+        assertThat(jdbc.queryForObject("SELECT account_status FROM users WHERE id = ?", String.class, other))
+                .isEqualTo("PENDING");
+        assertThat(jdbc.queryForObject("SELECT count(*) FROM account_changes WHERE user_id = ?", Integer.class, other))
+                .isZero();
     }
 
     @Test

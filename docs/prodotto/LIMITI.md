@@ -91,7 +91,12 @@ l'admin **«Senza limiti»** non ha né le corsie né il mese, solo il suo tetto
   la settimana non usa non passa alla dopo. Il Pro, a 1 €, ha 0,25 € a settimana e 3,6 centesimi il primo giorno.
   Quello che si spende prima che il piano parta non conta (la prova non pesa sui 0,20 € del Gratuito). **Una chiamata in
   volo** pesa la stima della sua corsia (sotto) al prezzo dell'uscita, il più alto; una riga senza modello, o con un modello
-  che la tabella non ha, al prezzo del modello della chat. Il registro tiene 90 giorni, e il mese ci sta.
+  che la tabella non ha, al prezzo del modello della chat. **Il modello della chat ha un prezzo, o l'applicazione non
+  parte** (dal 22/11, `AiSpendMeter.requirePrice`): con un modello senza prezzo le sue chiamate valevano zero, e i tetti in
+  euro si spegnevano in silenzio; e il prezzo di un modello vale per il suo nome e per le sue versioni datate
+  («gpt-6-luna-2026-10-05»), non per un altro nome che comincia uguale («gpt-6-luna-pro»). **Il mese del Gratuito** parte
+  dal più tardi fra il giorno in cui il piano è stato scritto (`plan_since`), la fine della prova e l'iscrizione: passare a
+  Gratuito lo fa ripartire, e gli account di prima dei piani lo cominciano il giorno del deploy di V245. Il registro tiene 90 giorni, e il mese ci sta.
 - **Che cosa vede l'atleta** (dal 22/11, lotto 5; DECISIONI 2026-11-21 (8), regole 5 e 8). **Al limite**: in chat un fumetto
   di Myono, non salvato, con che cosa si è fermato e il giorno vero in cui torna («Hai finito le domande di questa
   settimana: tornano lunedì 24.», «…torna il 10 dicembre.»; `PlanLimit`, `ai.plan.limit.*`) e «Vedi i piani», che porta a
@@ -149,12 +154,21 @@ l'admin **«Senza limiti»** non ha né le corsie né il mese, solo il suo tetto
   ogni chiamata da almeno 400 token), più un'entrata tipica. Domande `AiBudgetGuard.QUESTION_ESTIMATE = 25_000`, foto
   `AiBudgetGuard.PHOTO_ESTIMATE = 40_000`, commenti `AiBudgetGuard.ADVICE_ESTIMATE = 15_000`, riletture per le note
   `AiBudgetGuard.NOTES_ESTIMATE = 12_000`, servizio `AiBudgetGuard.SERVICE_ESTIMATE = 20_000`, secondi controlli
-  `AiBudgetGuard.CHECK_ESTIMATE = 3_000`, riscritture `AiBudgetGuard.REWRITE_ESTIMATE = 15_000`, embedding zero. I due
+  `AiBudgetGuard.CHECK_ESTIMATE = 3_000`, riscritture `AiBudgetGuard.REWRITE_ESTIMATE = 15_000`, embedding zero. **Un turno
+  della chat pesa il turno intero** (dal 22/11): è una riga sola e fino a sette completamenti (`AiBudgetGuard.TOOL_TURN_COMPLETIONS`:
+  `BoundedToolRounds.MOST_ROUNDS = 5` giri, la nota che il budget è finito e la risposta), quindi la riga
+  `chat` vale 175.000 e `photo:chat` 280.000; con la stima di uno solo cinque domande insieme di un Gratuito all'ultimo
+  giorno della settimana passavano tutte quelle che ci stavano, e ognuna spendeva fino a sette volte tanto. La riga resta
+  «in volo» quindici minuti (`AiBudgetGuard.IN_FLIGHT`: sette completamenti alla lettura più lunga, 120 secondi, più un
+  minuto; fino al 22/11 cinque), e `app.ai.max-tool-rounds` sopra 5 non fa partire l'applicazione. **Una risposta senza
+  il blocco `usage`** scrive il modello e nessun token, e pesa la stima per tutto il tempo che il registro si legge (fino al
+  22/11 scriveva zero, una chiamata pagata che non pesava niente); una nota corretta (`note`) scrive i token del suo
+  embedding. I due
   tetti in token, dell'atleta e dell'applicazione, la vedono subito: otto chiamate in volo dello stesso atleta non passano
   più tutte su un tetto che insieme sfondano, e l'ultima che passa sfora al più della sua stima. A chiamata finita i token
   veri prendono il suo posto; una chiamata fallita o scaduta la tiene, perché non si sa quanto il fornitore abbia già fatto
-  pagare. Il prezzo: con il fornitore giù, quindici domande fallite di fila svuotano il secchio dei token di un Pro, e da
-  lì ogni domanda aspetta circa 36 minuti (25.000 token, a 694 al minuto); al Gratuito ne bastano tre, e poi tre ore.
+  pagare, finché può essere in volo. Il prezzo: con il fornitore giù, tre domande in chat fallite di fila svuotano il
+  secchio dei token di un Pro (375.000 di fila) per un quarto d'ora; al Gratuito ne basta una.
 - **Le descrizioni degli strumenti della chat viaggiano in ogni chiamata**, a ogni giro: per questo si tengono corte. Il
   04/11 ne sono arrivati cinque (DA-FARE §54: l'infortunio guarito, il dolore passato, la nota riscritta, il risultato di una
   gara, la pesata), circa 1.500 caratteri in più, poco meno di 500 token per chiamata, quasi sempre nella parte in cache del

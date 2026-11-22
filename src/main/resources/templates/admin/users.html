@@ -43,7 +43,12 @@
                                            : #{admin.users.joinedDaysAgo(${line.daysSinceJoined()})})">Joined yesterday</span>
                         </span>
                     </div>
-                    <form class="record-erase" method="post" th:action="@{'/admin/utenti/' + ${line.id()} + '/attiva'}">
+                    <!--/* Un account con l'email di un admin non si attiva da qui (Luca, 22/11): la registrazione non verifica
+                         l'email, e il server lo rifiuta comunque (AdminUsers.activate). Si attiva con un comando SQL. */-->
+                    <span class="record-state" th:if="${line.adminEmail()}"
+                          th:text="#{admin.users.adminEmail}">Admin email: activated only by hand</span>
+                    <form class="record-erase" method="post" th:unless="${line.adminEmail()}"
+                          th:action="@{'/admin/utenti/' + ${line.id()} + '/attiva'}">
                         <input type="hidden" name="p" th:value="${users.page()}">
                         <button class="btn btn-primary btn-small" type="submit" th:text="#{admin.users.activate}">Activate</button>
                     </form>

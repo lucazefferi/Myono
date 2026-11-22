@@ -19,7 +19,7 @@ import app.myono.service.PlanFeatures;
  * in fondo - l'abbonamento arriva presto, oggi non si paga e il piano non si cambia da qui
  * ({@code TheSubscriptionDoesNotLookLikeItWorksTest}). <b>I numeri vengono dai tetti veri</b> ({@link PlanCaps}, le
  * proprietà {@code app.ai.*}) e dalla prova ({@code app.plan.trial-days}): una pagina che li scrivesse a mano direbbe il
- * falso il giorno in cui un tetto cambia. Quello che ogni piano fa è delle decisioni 2026-11-21 (6) e (7), nel pacchetto
+ * falso il giorno in cui un tetto cambia. Quello che ogni piano fa è delle decisioni 2026-11-21 (6) «I piani» e (7), nel pacchetto
  * dei messaggi ({@code plans.*}).
  *
  * <p><b>L'indirizzo è {@link PlanFeatures#PLANS_PAGE}</b>, lo stesso a cui portano le frasi delle funzioni chiuse (lotto 6)

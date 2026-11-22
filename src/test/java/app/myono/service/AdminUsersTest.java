@@ -87,7 +87,7 @@ class AdminUsersTest {
     void aPlanIsWrittenRecordedAndForgotten() {
         exists(athlete, "atleta@example.test", "FREE");
         users.changePlan(me, athlete, "PREMIUM");
-        verify(rows).setPlan(athlete, "PREMIUM", true, NOW);
+        verify(rows).setPlan(athlete, "PREMIUM", false, NOW);
         verify(rows).recordChange(any(), org.mockito.ArgumentMatchers.eq(me), org.mockito.ArgumentMatchers.eq(athlete),
                 org.mockito.ArgumentMatchers.eq("PLAN"), org.mockito.ArgumentMatchers.eq("FREE"),
                 org.mockito.ArgumentMatchers.eq("PREMIUM"));
@@ -120,7 +120,7 @@ class AdminUsersTest {
         Instant proSince = Instant.parse("2026-11-10T08:00:00Z");
         // Il Gratuito iscritto il 25/09 senza prova: il suo mese va dal 25/10 al 25/11, dalla mezzanotte di Roma.
         Instant freeJoined = Instant.parse("2026-09-25T12:00:00Z");
-        when(rows.page(any(), any(), any(), org.mockito.ArgumentMatchers.anyInt(), org.mockito.ArgumentMatchers.anyInt()))
+        when(rows.page(any(), any(), any(), org.mockito.ArgumentMatchers.anyInt(), org.mockito.ArgumentMatchers.anyLong()))
                 .thenReturn(java.util.List.of(
                         row(me, "luca@example.test", "PRO", false, null, null, freeJoined),
                         row(pro, "pro@example.test", "PRO", false, null, proSince, freeJoined),
@@ -137,6 +137,60 @@ class AdminUsersTest {
         assertThat(page.members()).extracting(app.myono.dto.AdminUsersPage.Line::capEuros)
                 .as("«Senza limiti» senza tetto, poi Pro e Gratuito dai tetti del piano")
                 .containsExactly(null, new java.math.BigDecimal("1.00"), new java.math.BigDecimal("0.20"));
+    }
+
+    /**
+     * Un admin vive il piano che sceglie per sé, un atleta no (revisione del 22/11): {@code admin_lives_plan} scritto vero
+     * per ogni atleta faceva vivere il piano, invece di «Senza limiti», a chi un giorno entra in {@code ADMIN_ACCOUNTS}.
+     */
+    @Test
+    @DisplayName("il proprio piano lo si vive com'è, quello di un atleta non tocca admin_lives_plan")
+    void onlyMyOwnPlanIsLived() {
+        exists(me, "luca@example.test", "FREE");
+        users.changePlan(me, me, "PRO");
+        verify(rows).setPlan(me, "PRO", true, NOW);
+        exists(athlete, "atleta@example.test", "FREE");
+        users.changePlan(me, athlete, "PRO");
+        verify(rows).setPlan(athlete, "PRO", false, NOW);
+    }
+
+    /**
+     * «Attiva» rifiuta un account in attesa con l'email di un admin (Luca, 22/11): la registrazione non verifica l'email, e
+     * uno sconosciuto registrato con quella di un admin non ancora iscritto, attivato dalla pagina, sarebbe admin. Il
+     * confronto è quello di {@code AdminAccounts}, in minuscole.
+     */
+    @Test
+    @DisplayName("un account in attesa con l'email di un admin non si attiva dalla pagina: 403, e niente scritto")
+    void anAdminEmailIsNotActivatedHere() {
+        UUID stranger = UUID.randomUUID();
+        when(rows.lockForChange(stranger)).thenReturn(
+                new AdminUsersRepository.Account(stranger, "Davide@Example.test", "PENDING", "FREE", false, null));
+        assertThatThrownBy(() -> users.activate(me, stranger))
+                .isInstanceOfSatisfying(AdminUsers.Refused.class, refused -> assertThat(refused.forbidden()).isTrue());
+        verify(rows, never()).activate(any());
+        verify(rows, never()).recordChange(any(), any(), any(), anyString(), any(), anyString());
+
+        when(rows.page(any(), any(), any(), org.mockito.ArgumentMatchers.anyInt(), org.mockito.ArgumentMatchers.anyLong()))
+                .thenReturn(java.util.List.of(new AdminUsersRepository.Row(stranger, "Sconosciuto", "davide@example.test",
+                        "PENDING", "FREE", false, null, null, NOW, 0, null, 2, 3),
+                        new AdminUsersRepository.Row(athlete, "Paolo", "paolo@example.test", "PENDING", "FREE", false,
+                                null, null, NOW, 0, null, 2, 3)));
+        assertThat(users.page(me, 0).waiting()).extracting(app.myono.dto.AdminUsersPage.Line::adminEmail)
+                .as("la riga lo dice, quella di un altro no").containsExactly(true, false);
+    }
+
+    /**
+     * Il numero di pagina viene dall'indirizzo: {@code ?p=2147483647} per dieci righe traboccava in un {@code OFFSET}
+     * negativo, che PostgreSQL rifiuta, e la pagina era un 500 (revisione del 22/11).
+     */
+    @Test
+    @DisplayName("una pagina enorme nell'indirizzo non trabocca: l'offset resta positivo, e si torna alla prima")
+    void aHugePageDoesNotOverflow() {
+        users.page(me, Integer.MAX_VALUE);
+        verify(rows).page(any(), any(), any(), org.mockito.ArgumentMatchers.eq(AdminUsers.A_PAGE + 1),
+                org.mockito.ArgumentMatchers.eq((long) Integer.MAX_VALUE * AdminUsers.A_PAGE));
+        verify(rows).page(any(), any(), any(), org.mockito.ArgumentMatchers.eq(AdminUsers.A_PAGE + 1),
+                org.mockito.ArgumentMatchers.eq(0L));
     }
 
     private static AdminUsersRepository.Row row(UUID id, String email, String plan, boolean livesPlan, Instant trialEnds,

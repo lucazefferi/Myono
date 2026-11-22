@@ -192,8 +192,9 @@ class MonthlySpendTest {
         AiCallMoment inFlight = new AiCallMoment(now.minusSeconds(60), "photo:chat", null, null, null, null);
         AiCallMoment failed = new AiCallMoment(now.minusSeconds(3_600), "photo:chat", null, null, null, null);
 
-        // 40.000 token di una foto a 0,50 $ al milione: 0,02 $, 0,0178 €.
-        assertThat(spend.eurosOf(inFlight, now)).isEqualByComparingTo(AiSpendMeter.euros("gpt-6-luna", 0, 0, 40_000));
+        // Una foto in chat è un turno con gli strumenti: sette volte i 40.000 token di una foto, a 0,50 $ al milione,
+        // 0,14 $, 0,1246 € (revisione del 22/11: con la stima di un completamento solo erano 0,0178 €).
+        assertThat(spend.eurosOf(inFlight, now)).isEqualByComparingTo(AiSpendMeter.euros("gpt-6-luna", 0, 0, 280_000));
         assertThat(spend.eurosOf(inFlight, now)).isPositive();
         assertThat(spend.eurosOf(failed, now)).isZero();
         AiCallMoment unknownModel = new AiCallMoment(now, "chat", A_CENT, "un-modello-nuovo", 0L, A_CENT);

@@ -33,7 +33,7 @@ import app.myono.util.RateLimiter;
  * Which plan is in force, and what that is allowed to change.
  *
  * <p>First asked for in one line: <i>"per ora separa solo utente con abbonamento / utente senza abbonamento, poi
- * decidiamo i piani"</i>. Since 22/11 the plans are three and a trial (DECISIONI 2026-11-21 (6) and (8)), and with lotto 4
+ * decidiamo i piani"</i>. Since 22/11 the plans are three and a trial (DECISIONI 2026-11-21 (6) «I piani» and (8)), and with lotto 4
  * every plan has its own ceilings ({@link PlanCaps}): the trial those of the Premium with its own month, the Gratuito
  * questions a week and photos a month instead of a bucket a day. What is pinned here is that the plan in force picks the
  * group, that the shipped configuration says the numbers decided, and that the guard asks the month of the plan.
@@ -115,7 +115,7 @@ class AthletePlanCapsTest {
     }
 
     /**
-     * La prova vale come il Premium (DECISIONI 2026-11-21 (6)): un Gratuito con la prova in corso ha i tetti del Premium,
+     * La prova vale come il Premium (DECISIONI 2026-11-21 (6) «I piani»): un Gratuito con la prova in corso ha i tetti del Premium,
      * e finita la prova torna ai suoi.
      */
     @Test
