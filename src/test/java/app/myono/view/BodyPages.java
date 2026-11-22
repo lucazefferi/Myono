@@ -230,6 +230,9 @@ public final class BodyPages {
      * 2.200, il modello configurato.
      */
     public static final class Food {
+        /** Lo storico dei pasti, per «Pasti e nutrizione» e il foglio «Il tuo storico». */
+        public final app.myono.service.NutritionTrendService trends = mock(app.myono.service.NutritionTrendService.class);
+
         public static final UUID YOGURT = UUID.randomUUID();
         public static final UUID RISO = UUID.randomUUID();
         public final app.myono.service.NutritionService nutrition = mock(app.myono.service.NutritionService.class);
@@ -262,8 +265,15 @@ public final class BodyPages {
                     .thenReturn(new app.myono.dto.DailyEnergy(0, false));
             CurrentAthlete athlete = athlete();
             when(photos.from(any())).thenReturn(new app.myono.controller.PhotoIntake.Taken(List.of(), null));
+            // Lo storico dei pasti (22/11): una settimana con un giorno, per le pagine che lo disegnano.
+            LocalDate yesterday = LocalDate.of(2026, 9, 25);
+            when(trends.of(any(), any(), any(), any())).thenReturn(new app.myono.dto.NutritionTrendView(
+                    app.myono.dto.NutritionTrendView.Figure.MACRO, app.myono.dto.PhoneHistoryView.Range.WEEK,
+                    app.myono.dto.PhoneHistoryView.Unit.DAY, yesterday.minusDays(6), yesterday,
+                    List.of(new app.myono.dto.NutritionTrendView.Point(yesterday, 1, new java.math.BigDecimal("2400"),
+                            new java.math.BigDecimal("280"), new java.math.BigDecimal("150"), new java.math.BigDecimal("70")))));
             filler = new app.myono.controller.NutritionCardModel(nutrition, users, energy, athlete, comments, dietPlans,
-                    mock(app.myono.service.NutritionTrendService.class));
+                    trends);
             controller = new app.myono.controller.NutritionController(nutrition, users, filler, signedIn(),
                     mock(app.myono.controller.PhotoUploadLimit.class), photos, org.mockito.Mockito.mock(app.myono.service.DashboardService.class), org.mockito.Mockito.mock(app.myono.service.TrashService.class));
             mvc = MockMvcBuilders.standaloneSetup(controller).build();
@@ -306,9 +316,18 @@ public final class BodyPages {
             mvc = MockMvcBuilders.standaloneSetup(controller).build();
         }
 
+        /** «Piano alimentare», la pagina sua dal 22/11. */
+        public Answer plan(Map<String, Object> flash, String... params) {
+            return at("/diet/piano", flash, params);
+        }
+
         public Answer get(Map<String, Object> flash, String... params) {
+            return at("/diet", flash, params);
+        }
+
+        private Answer at(String path, Map<String, Object> flash, String... params) {
             AbstractMockHttpServletRequestBuilder<?> get = org.springframework.test.web.servlet.request
-                    .MockMvcRequestBuilders.get("/diet");
+                    .MockMvcRequestBuilders.get(path);
             if (!flash.isEmpty()) {
                 get = get.flashAttrs(new HashMap<>(flash));
             }

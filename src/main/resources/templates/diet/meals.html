@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<!--/*
+  «Pasti e nutrizione» (22/11, Davide: «nella barra laterale pasti e nutrizione deve aprire lo storico con il comando per
+  impostare i tetti [...] Dobbiamo compartimentare ogni sezione»). Lo storico dei pasti è la pagina: le stesse pastiglie e lo
+  stesso grafico del foglio «Il tuo storico» (fragments/nutrition-card :: history), che qui si scambiano in #storico. La riga
+  degli obiettivi apre il loro foglio qui (Davide, 22/11: «Insegna terza pagina a cui tornare»): il modulo parte senza htmx, perché
+  qui non c'è la carta del giorno da scambiare, e il server torna a questa pagina.
+*/-->
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout :: page(~{::title}, ~{::main})}" lang="en">
+<head>
+    <title th:text="#{meals.title}">Meals and nutrition</title>
+</head>
+<body>
+<main class="app-shell meals-page">
+    <div th:replace="~{fragments/back-link :: back(@{/dashboard})}">Back.</div>
+
+    <header class="page-top">
+        <h1 class="page-title" th:text="#{meals.title}">Meals and nutrition</h1>
+        <p class="muted" th:text="#{meals.intro}">What you have eaten day by day, and your targets.</p>
+    </header>
+
+    <div class="card profile-rows meals-targets">
+        <ul class="record-list">
+            <li class="record-tile body-row">
+                <a class="record-open" th:href="@{/diet/pasti(obiettivi=true)} + '#obiettivi'" data-sheet-open="obiettivi">
+                    <span class="record-ico" aria-hidden="true"><span th:replace="~{fragments/icons :: icon('edit')}"></span></span>
+                    <span class="record-head">
+                        <span class="record-what" th:text="#{nutrition.targets.edit}">Set my targets</span>
+                        <span class="record-sub" th:text="#{meals.targets.sub}">Calories, carbohydrates, protein and fat for each day</span>
+                    </span>
+                    <span class="record-state record-go" aria-hidden="true">&#8250;</span>
+                </a>
+            </li>
+        </ul>
+    </div>
+
+    <section class="card meals-history" id="andamento">
+        <div class="checkin-form" id="storico">
+            <th:block th:replace="~{fragments/nutrition-card :: history}"></th:block>
+        </div>
+    </section>
+
+    <dialog th:replace="~{fragments/nutrition-card :: targetsSheet}"></dialog>
+</main>
+</body>
+</html>

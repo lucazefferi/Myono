@@ -961,6 +961,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-11-22 (7) — I grafici: periodi, medie, fasce e il dito, una regola per ogni grafico, anche futuro
 - 2026-11-22 (8) — I grafici, lotto 1: il dito, il peso con i periodi, il check-up con le medie e il sonno rilevato
 - 2026-11-22 (9) — I grafici, lotto 2: il dito su Salute, alimentazione, esami, carichi, schede a blocchi e allenamento
+- 2026-11-22 (10) — «Pasti e nutrizione» è lo storico dei pasti con gli obiettivi; il monitor ha la sua voce
 
 ### Mobile e integrazioni
 
@@ -52545,3 +52546,32 @@ Provato: `ThePhoneTrendPageRendersTest`, `TheNutritionHistoryIsDrawnTest`, `TheL
 `TheLoadTrendOpensFromTheCardTest`, `ABlockShowsItsTrendTest` (il contenitore, il fumetto, la riga e il punto acceso, i punti con le
 parole); `LoadTrendViewTest.aSessionStandsOnItsDay`, vista fallire a passi uguali; le cinque pagine rese in Chromium con il foglio e
 lo script veri, il dito simulato, in Galassia e in Bento, senza errori nella pagina.
+
+## 2026-11-22 (10) — «Pasti e nutrizione» è lo storico dei pasti con gli obiettivi; il monitor ha la sua voce
+
+Davide, 22/11, con lo screenshot del monitor aperto dal menu: *«L'azione nella barra laterale pasti nutrizione apre il monitor
+nutrizionale, invece deve aprire la pagina dello storico dei pasti con in più il bottone per impostare i propri tetti [...]
+Dobbiamo compartimentare ogni sezione [...] poi deve esserci una voce piano alimentare che c'è già [...] e invece il monitor
+nutrizionale, mettici anche una voce monitor nutrizionale, ma comunque l'utente lo trova in home»*.
+
+**Ora.** In «Corpo e nutrizione» tre voci, una per cosa:
+- **«Pasti e nutrizione»** apre `/diet/pasti`, una pagina nuova: «Imposta i miei obiettivi» in cima, e sotto lo storico intero -
+  Macro / Kcal, S · M · Tutto, il grafico con il dito, i giorni. È lo stesso frammento del foglio «Il tuo storico»
+  (`fragments/nutrition-card :: history`), senza la X; le pastiglie restano sulla pagina (`/diet/storico?da=pasti`).
+- **«Piano alimentare»** apre `/diet/piano`, una pagina sua (Davide: *«Piano alimentare pagina sua»*): il messaggio sul piano
+  serio, «Oggi mangi», la scheda intera e la scansione, tolti dal fondo del monitor. La scansione, l'eliminazione e la modifica
+  di un pasto del piano tornano lì.
+- **«Monitor nutrizionale»** apre `/diet`, la pagina che prima apriva «Pasti e nutrizione».
+
+**Il foglio degli obiettivi sta sulla pagina** (Davide, alla domanda se aprirlo sul monitor: *«Insegna terza pagina a cui
+tornare»*). «Imposta i miei obiettivi» apre lo stesso foglio del monitor (`fragments/nutrition-card :: targetsSheet`, un frammento
+suo), e i moduli del cibo tornano a tre pagine invece di due (`NutritionController.pageOf`: la Home, «Pasti e nutrizione», il
+monitor per tutto il resto - un elenco chiuso, un indirizzo che non c'è torna al monitor). Sulla pagina dello storico il modulo
+parte senza htmx, perché non c'è la carta del giorno da scambiare: salvato torna a `/diet/pasti#andamento`, rifiutato si riapre lì
+con quello che era scritto.
+
+Provato: `ARefusedTargetComesBackAsTypedTest.theMealsPageIsAThirdWayBack` (la pagina con la riga, lo storico e il foglio aperto
+senza htmx; salvato e rifiutato tornano lì; un indirizzo fuori elenco torna al monitor), vista fallire con due pagine sole;
+`TheDrawerHasTheMockGroupsTest` (le tre voci in quest'ordine); `TheFoodPageHoldsTheMonitorTest.theOrder` (il monitor senza il
+piano, il piano nella sua pagina) e le prove del piano spostate su `/diet/piano`; la pagina, il foglio e il menu in Chromium, nei
+due stili.

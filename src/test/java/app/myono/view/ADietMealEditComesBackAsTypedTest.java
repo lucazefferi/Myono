@@ -46,8 +46,8 @@ class ADietMealEditComesBackAsTypedTest {
                 .param("food", "Riso integrale", "").param("amount", "100 g", "120 g")
                 .param("alternative", "x".repeat(10_000)));
 
-        assertThat(answer.redirect()).isEqualTo("/diet#pasto-MONDAY-1");
-        String page = BodyPages.render("diet/index", diet.get(answer.flash()).model());
+        assertThat(answer.redirect()).isEqualTo("/diet/piano#pasto-MONDAY-1");
+        String page = BodyPages.render("diet/plan", diet.plan(answer.flash()).model());
 
         int at = page.indexOf("id=\"pasto-MONDAY-1\"");
         assertThat(at).as("l'ancora del pasto c'è").isGreaterThan(-1);
@@ -77,9 +77,9 @@ class ADietMealEditComesBackAsTypedTest {
     @DisplayName("l'ancora del redirect: un giorno vero, e mai il testo scritto o un indice negativo")
     void theAnchorIsNeverTyped() {
         for (String[] sent : new String[][] {
-                {"<b>domenica</b>", "-3", "/diet#pasto-ogni-0"},
-                {" friday ", "2", "/diet#pasto-FRIDAY-2"},
-                {"", "1", "/diet#pasto-ogni-1"}}) {
+                {"<b>domenica</b>", "-3", "/diet/piano#pasto-ogni-0"},
+                {" friday ", "2", "/diet/piano#pasto-FRIDAY-2"},
+                {"", "1", "/diet/piano#pasto-ogni-1"}}) {
             BodyPages.Diet diet = new BodyPages.Diet();
             when(diet.store.updateMeal(eq(BodyPages.ATHLETE), any(), any(), anyInt(), any(), any(), any(), any()))
                     .thenReturn(null);
@@ -101,10 +101,10 @@ class ADietMealEditComesBackAsTypedTest {
     void aRefusedScanReopensItsSheet() {
         BodyPages.Diet diet = new BodyPages.Diet();
 
-        var page = diet.get(Map.of("dietScanError", "diet.error.unavailable"), "obiettivi", "true");
+        var page = diet.plan(Map.of("dietScanError", "diet.error.unavailable"), "obiettivi", "true");
 
         assertThat(page.model()).containsEntry("openSheet", "scheda");
-        String sheet = TheWeightSheetComesBackAsTypedTest.sheet(BodyPages.render("diet/index", page.model()), "scheda");
+        String sheet = TheWeightSheetComesBackAsTypedTest.sheet(BodyPages.render("diet/plan", page.model()), "scheda");
         assertThat(TheWeightSheetComesBackAsTypedTest.opening(sheet)).contains("open");
         assertThat(sheet).contains("La lettura delle foto non è disponibile");
     }
@@ -115,7 +115,7 @@ class ADietMealEditComesBackAsTypedTest {
         BodyPages.Diet diet = new BodyPages.Diet();
         when(diet.store.current(BodyPages.ATHLETE)).thenReturn(BodyPages.Diet.plan());
 
-        String page = BodyPages.render("diet/index", diet.get(Map.of()).model());
+        String page = BodyPages.render("diet/plan", diet.plan(Map.of()).model());
 
         assertThat(page).containsPattern("name=\"writtenAt\"\\s+value=\""
                 + java.util.regex.Pattern.quote(BodyPages.Diet.WRITTEN.toString()) + "\"");

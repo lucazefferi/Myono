@@ -94,10 +94,31 @@ public class DietPlanController {
     @GetMapping("/diet")
     public String page(@RequestParam Map<String, String> asked, Model model) {
         UUID userId = currentUser.get().id();
-        // One moment for what this page decides: the meal «Oggi mangi» marks as next and whether the
-        // coach's morning advice is due come from the same instant, so they cannot straddle 04:00 between
-        // them (src/main/java/app/myono/service/CLAUDE.md, AthleteNow). The card's figures still read the
-        // day of eating in their own services, as they did on the home (verifica del server, M2).
+        // One moment for what this page decides: whether the coach's morning advice is due (src/main/java/app/myono/service/
+        // CLAUDE.md, AthleteNow). The card's figures read the day of eating in their own services, as they do on the home.
+        AthleteNow now = athlete.now();
+
+        // The food of the day, through the one filler the swaps use too; and the coach's reading of
+        // it, asked for as the page paints when it is due. The filler never writes boxPending: that is
+        // this page's to say, and a swapped card must not ask again (critica del server, E1).
+        cardModel.putOn(model, userId);
+        model.addAttribute("boxPending", comments.nutritionAdviceDue(userId, now)
+                ? EnumSet.of(DashboardBox.NUTRITION) : EnumSet.noneOf(DashboardBox.class));
+        String open = NutritionCardModel.sheetToOpen(model, asked);
+        model.addAttribute("openSheet", open);
+        if ("settimana".equals(open)) {
+            cardModel.putTrendOn(model, userId, asked);
+        }
+        return "diet/index";
+    }
+
+    /**
+     * «Piano alimentare» (22/11, Davide: «Piano alimentare pagina sua»): il piano della nutrizionista, quello che dice per oggi e
+     * la scansione, in una pagina sua. Fino ad allora stava in fondo al monitor ({@code /diet}).
+     */
+    @GetMapping("/diet/piano")
+    public String plan(@RequestParam Map<String, String> asked, Model model) {
+        UUID userId = currentUser.get().id();
         AthleteNow now = athlete.now();
         WrittenDiet plan = store.current(userId);
         model.addAttribute("diet", plan);
@@ -110,19 +131,30 @@ public class DietPlanController {
         model.addAttribute("dietToday", monitored ? DietToday.of(plan,
                 AthleteClock.dayOfEatingAt(now.moment()).getDayOfWeek(), now.time()) : null);
         model.addAttribute("dietScanAvailable", monitored && scanner.isAvailable());
+        // Il solo foglio della pagina è la scansione: rifiutata, o chiesta con ?scheda.
+        model.addAttribute("openSheet", model.getAttribute("dietScanError") != null || asked.containsKey("scheda")
+                ? "scheda" : null);
+        return "diet/plan";
+    }
 
-        // The food of the day, through the one filler the swaps use too; and the coach's reading of
-        // it, asked for as the page paints when it is due. The filler never writes boxPending: that is
-        // this page's to say, and a swapped card must not ask again (critica del server, E1).
+    /**
+     * «Pasti e nutrizione» (22/11, Davide: *«compartimentare ogni sezione [...] pasti e nutrizione deve aprire lo storico con il
+     * comando per impostare i tetti»*): lo storico dei pasti in una pagina sua, con le stesse pastiglie del foglio (Macro / Kcal,
+     * S · M · Tutto) e la riga degli obiettivi, con il loro foglio. Il monitor di oggi resta {@code /diet}, e il piano alimentare
+     * la sua voce.
+     */
+    @GetMapping("/diet/pasti")
+    public String meals(@RequestParam Map<String, String> asked, Model model) {
+        UUID userId = currentUser.get().id();
+        // Il foglio degli obiettivi vive anche qui (22/11): il riempitore della carta gli dà i tetti, la stima e un rifiuto
+        // tornato nel flash; poi la pagina dice che è lei, perché il modulo torni qui e non al monitor.
         cardModel.putOn(model, userId);
-        model.addAttribute("boxPending", comments.nutritionAdviceDue(userId, now)
-                ? EnumSet.of(DashboardBox.NUTRITION) : EnumSet.noneOf(DashboardBox.class));
-        String open = sheetToOpen(model, asked);
-        model.addAttribute("openSheet", open);
-        if ("settimana".equals(open)) {
-            cardModel.putTrendOn(model, userId, asked);
-        }
-        return "diet/index";
+        model.addAttribute("foodPage", NutritionCardModel.MEALS_PAGE);
+        // Il solo foglio di questa pagina è quello degli obiettivi: ?settimana delle pastiglie o ?pasto non aprono niente qui.
+        String open = NutritionCardModel.sheetToOpen(model, asked);
+        model.addAttribute("openSheet", "obiettivi".equals(open) ? open : null);
+        cardModel.putTrendOn(model, userId, asked);
+        return "diet/meals";
     }
 
     /**
@@ -132,25 +164,10 @@ public class DietPlanController {
      */
     @GetMapping("/diet/storico")
     public String history(@RequestParam Map<String, String> asked, Model model) {
-        model.addAttribute("foodPage", "home".equals(asked.get("da")) ? NutritionCardModel.HOME : NutritionCardModel.FOOD_PAGE);
+        model.addAttribute("foodPage", "home".equals(asked.get("da")) ? NutritionCardModel.HOME
+                : "pasti".equals(asked.get("da")) ? NutritionCardModel.MEALS_PAGE : NutritionCardModel.FOOD_PAGE);
         cardModel.putTrendOn(model, currentUser.get().id(), asked);
         return "fragments/nutrition-card :: history";
-    }
-
-    /**
-     * Which sheet the page arrives with open, if any: the food's, as the home decides it too
-     * ({@link NutritionCardModel#sheetToOpen}: a refusal's own, then the address), and this page's scan -
-     * a refused scan first, then {@code ?scheda}. The order is fixed, so two parameters open one sheet.
-     */
-    private static String sheetToOpen(Model model, Map<String, String> asked) {
-        if (model.getAttribute("dietScanError") != null && model.getAttribute("nutritionSheet") == null) {
-            return "scheda";
-        }
-        String food = NutritionCardModel.sheetToOpen(model, asked);
-        if (food != null) {
-            return food;
-        }
-        return asked.containsKey("scheda") ? "scheda" : null;
     }
 
     /**
@@ -187,7 +204,7 @@ public class DietPlanController {
             return refusedScan(errorKey, redirect);
         }
         redirect.addFlashAttribute("dietSuccess", "diet.scan.saved");
-        return "redirect:/diet#piano";
+        return "redirect:/diet/piano#piano";
     }
 
     /**
@@ -200,7 +217,7 @@ public class DietPlanController {
     public String forget(RedirectAttributes redirect) {
         // Dal Cestino (20/11): copiato, poi eliminato come prima; la frase con «Ripristina» la disegna il layout.
         trash.throwAwayDietPlan(currentUser.get().id()).ifPresent(id -> redirect.addFlashAttribute("trashedId", id));
-        return "redirect:/diet#piano";
+        return "redirect:/diet/piano#piano";
     }
 
     /**
@@ -237,7 +254,7 @@ public class DietPlanController {
         } else {
             redirect.addFlashAttribute("dietSuccess", "diet.edit.saved");
         }
-        return "redirect:/diet#pasto-" + at;
+        return "redirect:/diet/piano#pasto-" + at;
     }
 
     /**
@@ -263,7 +280,7 @@ public class DietPlanController {
      */
     private static String refusedScan(String errorKey, RedirectAttributes redirect) {
         redirect.addFlashAttribute("dietScanError", errorKey);
-        return "redirect:/diet?scheda=true#scheda";
+        return "redirect:/diet/piano?scheda=true#scheda";
     }
 
     /**
