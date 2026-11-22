@@ -5346,13 +5346,26 @@ che quel conto la vedesse — ma su `ai_calls`, un registro unico a cui ogni chi
 | Livello | Meccanismo | Valore |
 |---|---|---|
 | Utente/minuto | Bucket4j | 10 chiamate |
-| Utente/giorno | Contatore su `ai_calls` in una finestra che si apre alla prima chiamata e dura fino alla mezzanotte locale, mai meno di 20 ore (V71) | 25 interazioni |
-| **Foto/giorno** | Lo stesso registro, con il proprio prefisso, sulla stessa finestra | 5 invii |
-| **Commenti non richiesti/giorno** | Lo stesso registro, con il proprio prefisso, dalla mezzanotte dell'atleta | 16 |
+| **Utente/mese, in euro** | La spesa dei token su `ai_calls` ai prezzi di `AiSpendMeter`, nel mese del piano (dal giorno di partenza, fuso di Roma), divisa in settimane uguali e con il riporto dei giorni nella settimana (`MonthlySpend`, `RenewalMonth`) | 0,20 € Gratuito, 1 € Pro, 3 € Premium, 1,50 € la prova |
+| Utente/giorno | Un secchio su `ai_calls` per piano (`AllowanceBucket`, `PlanCaps`); il Gratuito a settimana | 15 Pro, 50 Premium e prova; 5 a settimana Gratuito |
+| **Foto/giorno** | Lo stesso registro, con il proprio prefisso, per piano; il Gratuito a mese | 3 Pro, 15 Premium e prova; 3 al mese Gratuito |
+| **Commenti non richiesti/giorno** | Lo stesso registro, con il proprio prefisso, come secchio | 16 |
+| **Utente/giorno, in token** | La somma dei token dell'atleta, tutte le corsie, per piano | 200.000 Gratuito, 1.000.000 Pro, 3.000.000 Premium e prova |
 | Processo | Semaforo LLM concorrenti | 20 |
 | Piattaforma/giorno | Lo stesso registro, su tutti gli atleti | 2000 chiamate; **1000 in produzione** |
 | **Piattaforma/giorno, in token** | La somma dei token sul registro, su tutti gli atleti | spento fuori produzione; **10 milioni in produzione** |
 
+> **[v4.589] (2026-11-22)** **I tetti sono del piano, e il primo è il mese in euro** (lotto 4 di DA-FARE §97, DECISIONI
+> 2026-11-21 (8) e 2026-11-22 (6)). La tabella diceva «25 interazioni», «5 invii» di foto e 16 commenti per tutti, contati
+> in una finestra dalla prima chiamata alla mezzanotte (la V71, che dal 04/11 resta solo al lavoro notturno: le corsie sono
+> secchi), e non aveva un tetto in euro né quello in token per atleta. Ora ogni numero è del piano in vigore
+> (`AthletePlans`), e sopra le corsie c'è il tetto di spesa al mese: in euro dai token del registro, dal giorno di partenza
+> del piano allo stesso giorno del mese dopo (un giorno che il mese non ha è l'ultimo, come Stripe), quattro settimane con
+> la quarta fino al rinnovo, ognuna con un quarto del tetto, e il giorno *i* di una settimana di *L* fermo quando la
+> settimana ha speso quarto × *i* / *L*; quello che una settimana non usa non passa alla dopo. Al tetto l'atleta legge una
+> frase che dice quando torna (domani, con la settimana nuova, con il rinnovo). I due della piattaforma restano com'erano.
+> Le regole intere: `docs/prodotto/LIMITI.md`.
+>
 > **[v4.252] (2026-10-23)** La tabella diceva il valore del codice e «spento per default (`AI_DAILY_PLATFORM_TOKEN_CAP`)»:
 > i due tetti della piattaforma erano variabili di Railway, e quello in vigore si sapeva solo da lì. Da oggi i valori di
 > produzione stanno in `application-prod.properties` (DA-FARE §44), e `docs/prodotto/LIMITI.md` li confronta con il codice.

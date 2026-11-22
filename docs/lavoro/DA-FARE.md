@@ -4523,34 +4523,37 @@ dei limiti di oggi, raro, non si vede sulla pagina.
 ## 97. I piani nell'app: Gratuito, Pro e Premium con le loro regole — *deciso (21/11), da fare*
 
 Luca, 21/11: i piani del business plan (`docs/DECISIONI.md`, 2026-11-07 (27) e 2026-11-21 (6)). Oggi tutti hanno tutto:
-dal 22/11 `AthletePlan` ha `FREE`, `PRO` e `PREMIUM` (scritti a mano) e c'è la prova di 14 giorni (lotto 3, sotto), ma i
-tetti dei piani sono ancora uguali.
+dal 22/11 `AthletePlan` ha `FREE`, `PRO` e `PREMIUM` (scritti a mano), c'è la prova di 14 giorni (lotto 3, sotto) e
+ogni piano ha i suoi tetti, con il tetto di spesa al mese (lotto 4, sotto); manca quello che l'atleta vede al limite.
 
 **Cosa serve.**
 - ~~**Il Premium nel codice**, accanto a `FREE` e `PAID` (che diventa Pro), con la sua riga nel `CHECK` di `users.plan`.~~
   **Fatto il 22/11 (lotto 3, V245)**: `FREE`, `PRO`, `PREMIUM`, con `plan_since`, `trial_ends_at`, `trial_owed` e
   `admin_lives_plan`; il piano in vigore (`PlanInForce`: anche la prova e «Senza limiti») lo calcola `AthletePlans`, e lo
   leggono `AiBudgetGuard` e «I tuoi consensi».
-- **I tetti per piano** in `AiBudgetGuard` (la tabella di 2026-11-21 (8)): Pro 15 domande e 3 foto al giorno, Premium
+- ~~**I tetti per piano** in `AiBudgetGuard` (la tabella di 2026-11-21 (8)): Pro 15 domande e 3 foto al giorno, Premium
   50 e 15, 16 commenti della Home per tutti e due; il Gratuito **5 domande a settimana**, **3 foto al mese** e nessun
-  commento automatico. Le variabili del Premium accanto a `app.ai.free.*` e `app.ai.paid.*`, e il secchio delle domande
-  ricalcolato sul numero del piano.
+  commento automatico.~~ **Fatto il 22/11 (lotto 4)**: `PlanCaps` con i gruppi `free`, `pro`, `premium` (la prova come
+  il Premium), i secchi sul numero del piano, il Gratuito contato sulla settimana e sul mese del suo piano
+  (`MonthlySpend`). I commenti della Home del Gratuito restano sedici: il testo del codice al loro posto è il punto sotto.
 - **Il Gratuito senza AI automatica**: i commenti della Home, l'apertura e la chiusura della giornata li scrive il codice
   (`CoachNudges`, frasi `messages*.properties`), non il modello. È due terzi della spesa misurata il 21/11
   (`OPERAZIONI.md`, «Il costo misurato per utente»).
 - **La prova di 14 giorni di Premium** per ogni iscritto nuovo, e cosa vede quando finisce. **Fatto il 22/11 (lotto 3)
   l'avvio**: all'attivazione, una volta, solo per chi si iscrive dopo la V245 (`AthletePlans`); «I tuoi consensi» dice
-  «Prova Premium fino al …». Resta cosa vede quando finisce (oggi niente: torna al piano salvato), e i suoi 1,50 €
-  (lotto 4).
+  «Prova Premium fino al …». Resta cosa vede quando finisce (oggi niente: torna al piano salvato); i suoi 1,50 € ci sono
+  dal lotto 4.
 - **Le funzioni per piano**: la giornata che si adatta e Salute nel Pro, i piani gara nel Premium; analisi, referti e
   integrazione a tutti.
 - **La riorganizzazione per piano** (2026-11-21 (7)): «Riorganizza la settimana» a mano per tutti; la carta del mattino
   che si riadatta da sola, i dolori e le sedute saltate dal Pro; la gara nel Premium.
-- **Il tetto di spesa al mese per atleta** (2026-11-21 (7) e (8)): 3 € Premium, **1 € Pro**, 0,20 € Gratuito, 1,50 €
+- ~~**Il tetto di spesa al mese per atleta** (2026-11-21 (7) e (8)): 3 € Premium, **1 € Pro**, 0,20 € Gratuito, 1,50 €
   nella prova; contato in euro dai token, sul mese del rinnovo; il 25% per settimana e un settimo della settimana per
-  giorno. `app.ai.daily-athlete-token-cap` diventa per piano ed è la quota del giorno (~1.000.000, ~337.000 e ~67.000
-  token). **Nessuna sezione dell'utilizzo**: un avviso all'80% della settimana e la frase di Java al limite. Una riga in
-  `docs/prodotto/LIMITI.md` nello stesso commit.
+  giorno.~~ **Fatto il 22/11 (lotto 4)**, nel server: `MonthlySpend` e `RenewalMonth` (il mese dal giorno di partenza come
+  Stripe, quattro settimane, il riporto dei giorni nella settimana), in `AiBudgetGuard` prima del tetto in token; i token al
+  giorno per piano a tre settimi della settimana (200.000, 1.000.000, 3.000.000; 2026-11-22 (6), punto 2); al limite una
+  frase provvisoria che dice quando torna (`ai.plan.*`). Resta al lotto 5: **nessuna sezione dell'utilizzo**, un avviso
+  all'80% della settimana e la frase definitiva con il bottone (i dati ci sono già, `MonthlySpend.Standing`).
 - **Oltre un limite si ferma l'AI, e si vede** (2026-11-21 (8), regola 8): in chat la frase con quando torna e il
   bottone per il piano sopra; il bottone delle foto spento; i commenti della Home come testo di base, senza «Myono
   dice»; tutto quello che non chiama il modello continua. È un'interfaccia nuova: catture prima, nei due stili.
@@ -4636,7 +4639,7 @@ ragione va in `docs/DECISIONI.md`. Il dettaglio di ogni sessione è nella §6, s
 | **§89** | Il bundle id a Myono | app nuova su App Store Connect e Google Play, profilo di firma nuovo, segreti `HYBRX_*` ricreati con il nome nuovo | Luca | per Luca |
 | **§95** | Cloudflare davanti e l'app nuova, in un passaggio unico | zona, regole, reindirizzamento e Turnstile su Cloudflare fatti (21/11); la porta su main con il segreto su Railway, l'informativa 1.34; restano i nameserver, `www` e `myono.it` arancioni dopo il certificato, il DNSSEC, Turnstile nelle pagine, l'app nuova e la pulizia della build 55 | Luca: i nameserver su Aruba | in corso (21/11) |
 | **§96** | Il resto del lotto B | ~~il disco sulle altre foto, il conto in misura, i 429 e 503 che si vedono~~ fatti il 15/11; ~~il rifiuto acceso~~ fatto il 22/11, con i tetti di prima | — | fatto (22/11) |
-| **§97** | I piani nell'app | il Premium nel codice, i tetti per piano, il Gratuito senza AI automatica con 3 foto al mese, la prova di 14 giorni, la riorganizzazione per piano, il tetto di spesa al mese, la pagina «Utenti» per scegliere il piano dei tester | i pagamenti veri (la pagina «Utenti» no) | deciso (21/11), da fare |
+| **§97** | I piani nell'app | ~~il Premium nel codice~~, ~~i tetti per piano~~, il Gratuito senza AI automatica, la prova di 14 giorni (cosa vede quando finisce), la riorganizzazione per piano, ~~il tetto di spesa al mese~~ (l'avviso e il blocco visibile: lotto 5), la pagina «Utenti» per scegliere il piano dei tester | i pagamenti veri (la pagina «Utenti» no) | lotti 3 e 4 fatti (22/11), il resto da fare |
 | **§91** | La CI come in Fedelix, il resto | la protezione di `main` su GitHub (GitHub Pro); il ramo `develop` con l'ambiente di test | il conto di GitHub Actions; GitHub Pro | controlli e SpotBugs bloccante fatti (13/11), il resto in lista |
 | ~~**§50**~~ | Niente grassetto fuori dai titoli | fatta: i titoli a 500, tutto il resto a 400 (`NothingIsBoldButTitlesTest`) | — | fatta il 31/10 |
 | **§51** | Alleggerire il codice senza cambiare quello che fa | il CSS diviso e potato, le quattro classi più grandi spezzate, l'archivio delle decisioni | nessuno | deciso il 31/10, in lista |

@@ -51896,6 +51896,38 @@ PAID che diventa PRO** (in produzione sono tutti FREE).
 > `plan_since` e `admin_lives_plan` (lotto 2), il mese dal giorno del rinnovo (punti 1 e 4). **E una prova per persona,
 > non per account**: chi cancella l'account e si riscrive riceve un'altra prova, perché dell'account cancellato non resta
 > niente. Oggi la frena l'attivazione a mano; con il link di conferma e i 1,50 € della prova diventa un costo da decidere.
+>
+> **[22/11, dopo] Fatto il lotto 4, «i tetti per piano», nel server** (nessuna interfaccia nuova: l'avviso all'80% e il
+> blocco visibile della regola 8 sono il lotto 5).
+> - **I numeri sono del piano** (`PlanCaps`, tre gruppi `app.ai.free.*`, `pro.*`, `premium.*` al posto di `paid` e `free`,
+>   che non erano su Railway; la prova come il Premium, «Senza limiti» senza corsie): Pro 15 domande e 3 foto al giorno,
+>   Premium 50 e 15, 16 commenti a tutti; il Gratuito **5 domande nella settimana** e **3 foto nel mese** del suo piano,
+>   senza un secchio al giorno. **Un numero a zero vuol dire «questo periodo non conta»** e non si passa al secchio, che da
+>   zero farebbe un secchio da uno. I token al giorno, tre settimi della settimana (punto 2): 200.000, 1.000.000,
+>   3.000.000; la base dell'admin resta 500.000, per quattro.
+> - **Il mese in euro** (`MonthlySpend`), prima del tetto in token in ogni corsia che si prenota, il servizio compreso: la
+>   settimana ha la sua parte uguale, e il giorno *i* di *L* si ferma a parte × *i* / *L*; il mese al suo tetto. Il mese lo
+>   calcola una classe sola, `RenewalMonth` (punto 1): dal giorno d'origine come Stripe, nel fuso di Roma per tutti (il
+>   fuso dell'atleta lo manda il browser), quattro settimane con la quarta fino al rinnovo; la prova è un mese di due
+>   settimane. Il giorno di partenza lo dà `AthletePlans` (`InForce.monthFrom`): `plan_since` o l'iscrizione per Pro e
+>   Premium, la fine della prova o l'iscrizione per il Gratuito, l'inizio della prova per la prova; e conta l'istante, così
+>   quello che si spende in prova non pesa sui 0,20 € del Gratuito (punto 3).
+> - **Il costo in query**: nessuna in più per chiamata. La spesa di oggi dalla lettura che i secchi fanno già (`momentsFor`
+>   porta ora il modello, la cache e l'uscita), quella di prima di oggi da una query per atleta tenuta fino a mezzanotte
+>   (10.000 atleti, sei ore; non nei primi cinque minuti dopo mezzanotte, quando una chiamata delle 23:59 non ha ancora i
+>   suoi token). In euro con un prezzo solo, `AiSpendMeter.euros`; una chiamata in volo alla stima della sua corsia, al
+>   prezzo dell'uscita.
+> - **Tre motivi di rifiuto nuovi, uno per quando torna** (`PLAN_DAY_REACHED`, `PLAN_WEEK_REACHED`, `PLAN_MONTH_REACHED`),
+>   con una frase provvisoria uguale su ogni superficie (`ai.plan.*`): il secchio di oggi dice «fra un'ora», e per il
+>   Gratuito a fine settimana sarebbe stato falso. Nel registro la riga dice cosa si è fermato (`spend_day_reached`,
+>   `questions_week_reached`…), senza l'atleta. Per il lotto 5 `Allowance.plan` dice cosa si è fermato, il giorno in cui
+>   torna e se la settimana è oltre l'80%.
+>
+> **Non fatto, di proposito**: il fusibile resta in token (decisione di Luca); i commenti della Home del Gratuito restano
+> del modello (lotto 6). **Un dubbio, da decidere**: le 5 domande a settimana del Gratuito sono tutte le righe senza corsia,
+> quindi anche un pasto scritto, una nota o una scheda scritta dal coach - con l'alimentazione a parole nel Gratuito, cinque
+> pasti scritti finiscono la settimana. **E un compromesso**: la barra «Uso di oggi» del Gratuito dice le domande rimaste
+> della settimana, finché il lotto 5 non la lascia ai soli admin.
 
 ## 2026-11-21 (9) — La cartolina: «Salva l'immagine» e «Condividi» affiancati subito sotto, poi «Modifica la card» e «Cambia foto»
 

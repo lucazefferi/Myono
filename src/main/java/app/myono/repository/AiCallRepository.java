@@ -19,12 +19,14 @@ public interface AiCallRepository extends JpaRepository<AiCall, UUID> {
      *
      * <p>I token sono null per una riga che non li ha ancora scritti - una chiamata in volo, o una fallita - e non zero
      * (14/11): il tetto le conta alla stima della loro corsia ({@code AiBudgetGuard.estimateOf}), e uno zero le avrebbe
-     * fatte passare per gratis.
+     * fatte passare per gratis. Con il modello, la cache e l'uscita (22/11): la spesa in euro di oggi per il tetto del
+     * piano ({@code MonthlySpend}) si calcola da qui, senza un'altra lettura.
      */
     @Query("""
             SELECT new app.myono.repository.AiCallMoment(c.createdAt, c.feature,
                        CASE WHEN c.inputTokens IS NULL AND c.outputTokens IS NULL THEN CAST(NULL AS Long)
-                            ELSE CAST(COALESCE(c.inputTokens, 0) + COALESCE(c.outputTokens, 0) AS Long) END)
+                            ELSE CAST(COALESCE(c.inputTokens, 0) + COALESCE(c.outputTokens, 0) AS Long) END,
+                       c.model, CAST(c.cachedInputTokens AS Long), CAST(c.outputTokens AS Long))
             FROM AiCall c WHERE c.userId = :userId AND c.createdAt > :since
             ORDER BY c.createdAt
             """)
@@ -131,6 +133,62 @@ public interface AiCallRepository extends JpaRepository<AiCall, UUID> {
             """)
     java.util.List<ModelSpend> spendByModelAcrossAllUsers(@Param("month") Instant month,
             @Param("day") Instant day);
+
+    /**
+     * Quello che {@link #spentInTheMonthBefore} restituisce: un modello, quanto hanno speso le sue righe nel mese e nella
+     * settimana (in entrata, di cui in cache, in uscita), e quante domande nella settimana e foto nel mese.
+     */
+    interface MonthSpend {
+        String getModel();
+
+        Long getMonthInput();
+
+        Long getMonthCached();
+
+        Long getMonthOutput();
+
+        Long getWeekInput();
+
+        Long getWeekCached();
+
+        Long getWeekOutput();
+
+        Long getWeekQuestions();
+
+        Long getMonthPhotos();
+    }
+
+    /**
+     * Quello che un atleta ha speso nel mese del suo piano prima di oggi, per modello, con la parte della settimana a parte;
+     * e quante domande ha fatto nella settimana e quante foto nel mese (lotto 4, i tetti per piano: DECISIONI 2026-11-21
+     * (8)). Le righe di oggi non ci sono ({@code < :day}): quelle le legge {@link #momentsFor}, che il guardiano legge
+     * comunque, e la parte prima di oggi non cambia più, quindi chi chiama la tiene in memoria (una lettura al giorno per
+     * atleta, non una per chiamata).
+     *
+     * <p>Una domanda è una riga senza corsia, senza i due punti ({@link AiCallMoment#isQuestion}); una foto una riga della
+     * corsia {@code photo:}. Una chiamata fallita è una domanda o una foto tentata, come nei secchi, e non costa niente
+     * (nessun token). Sull'indice {@code (user_id, created_at)}: un mese di un atleta, sommato nel database.
+     *
+     * @param month l'inizio del mese (il più tardi fra il primo giorno e la partenza del piano)
+     * @param week  l'inizio della settimana, mai prima di {@code month}
+     * @param day   l'inizio di oggi, escluso
+     */
+    @Query("""
+            SELECT c.model AS model,
+                   COALESCE(SUM(c.inputTokens), 0) AS monthInput,
+                   COALESCE(SUM(c.cachedInputTokens), 0) AS monthCached,
+                   COALESCE(SUM(c.outputTokens), 0) AS monthOutput,
+                   COALESCE(SUM(CASE WHEN c.createdAt >= :week THEN c.inputTokens END), 0) AS weekInput,
+                   COALESCE(SUM(CASE WHEN c.createdAt >= :week THEN c.cachedInputTokens END), 0) AS weekCached,
+                   COALESCE(SUM(CASE WHEN c.createdAt >= :week THEN c.outputTokens END), 0) AS weekOutput,
+                   SUM(CASE WHEN c.createdAt >= :week AND c.feature NOT LIKE '%:%' THEN 1 ELSE 0 END) AS weekQuestions,
+                   SUM(CASE WHEN c.feature LIKE 'photo:%' THEN 1 ELSE 0 END) AS monthPhotos
+            FROM AiCall c
+            WHERE c.userId = :userId AND c.createdAt >= :month AND c.createdAt < :day
+            GROUP BY c.model
+            """)
+    java.util.List<MonthSpend> spentInTheMonthBefore(@Param("userId") UUID userId, @Param("month") Instant month,
+            @Param("week") Instant week, @Param("day") Instant day);
 
     /** What {@link #tokensByFeatureSince} returns: one feature, the tokens its rows wrote, and its rows without any. */
     interface FeatureTokens {

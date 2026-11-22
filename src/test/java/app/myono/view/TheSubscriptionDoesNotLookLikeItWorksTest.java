@@ -40,7 +40,7 @@ class TheSubscriptionDoesNotLookLikeItWorksTest {
             var privacy = new AccountPages.Privacy();
             Instant ends = plan == PlanInForce.TRIAL ? TRIAL_ENDS : null;
             org.mockito.Mockito.when(privacy.plans.inForce(AccountPages.ATHLETE))
-                    .thenReturn(new AthletePlans.InForce(plan, ends));
+                    .thenReturn(new AthletePlans.InForce(plan, ends, null));
             String card = TemplatePages.element(privacy.page(Map.of()), "class=\"card soon-card\"");
 
             assertThat(card).as("la carta c'è").contains("In arrivo").contains("Oggi Myono non si paga");

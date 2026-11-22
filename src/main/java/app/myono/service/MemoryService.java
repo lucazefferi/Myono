@@ -863,6 +863,10 @@ public class MemoryService {
         if (!reservation.refused()) {
             return null;
         }
+        if (reservation.refusal().planMessageKey() != null) {
+            // Un tetto del piano (lotto 4) torna domani, con la settimana o con il rinnovo: «per oggi» direbbe il falso.
+            return reservation.refusal().planMessageKey();
+        }
         return reservation.refusal() == AiBudgetGuard.Refusal.SYSTEM_BUSY
                 ? "memory.error.unavailable" : "memory.error.dailyLimit";
     }
@@ -884,6 +888,9 @@ public class MemoryService {
         AiBudgetGuard.Refusal refusal = budget.checkAllowance(userId);
         if (refusal == null) {
             return null;
+        }
+        if (refusal.planMessageKey() != null) {
+            return refusal.planMessageKey();
         }
         return refusal == AiBudgetGuard.Refusal.TOO_FAST
                 ? "memory.error.tooFast"

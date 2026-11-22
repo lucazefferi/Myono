@@ -50,7 +50,9 @@ class AiBudgetGuardTest {
         ledger = TestLedger.on(calls);
         // 3 a minute, 5 a day each, 50 across the platform, 2 at once.
         guard = new AiBudgetGuard(
-                calls, new RateLimiter(), new IdGenerator(), TestClocks.utc(), TestPlans.of(accounts, AdminAccounts.none()), 3, 5, 4, 5, 5, 4, 5, 50, 2, 0, 30, 0);
+                calls, new RateLimiter(), new IdGenerator(), TestClocks.utc(), TestPlans.of(accounts, AdminAccounts.none()),
+                TestCaps.same(5, 4, 5, 0), TestCaps.monthly(calls),
+                3, 50, 2, 0, 30);
     }
 
     @Test
@@ -224,7 +226,9 @@ class AiBudgetGuardTest {
         when(account.getEmail()).thenReturn("Founder@Example.com");
         when(accounts.findById(founder)).thenReturn(Optional.of(account));
         AiBudgetGuard esente = new AiBudgetGuard(
-                calls, new RateLimiter(), new IdGenerator(), TestClocks.utc(), TestPlans.of(accounts, new AdminAccounts(accounts, "founder@example.com")), 3, 5, 4, 5, 5, 4, 5, 50, 2, 0, 30, 0);
+                calls, new RateLimiter(), new IdGenerator(), TestClocks.utc(), TestPlans.of(accounts, new AdminAccounts(accounts, "founder@example.com")),
+                TestCaps.same(5, 4, 5, 0), TestCaps.monthly(calls),
+                3, 50, 2, 0, 30);
 
         AiBudgetGuard.Allowance left = esente.allowance(founder);
         assertThat(left.unlimited()).isTrue();
@@ -313,7 +317,9 @@ class AiBudgetGuardTest {
         ledger.called(founder, "chat", 50);
 
         var exempt = new AiBudgetGuard(calls, new RateLimiter(), new IdGenerator(),
-                TestClocks.utc(), TestPlans.of(accounts, new AdminAccounts(accounts, " founder@example.com , tester@example.com ")), 3, 5, 4, 5, 5, 4, 5, 0, 2, 0, 30, 0);
+                TestClocks.utc(), TestPlans.of(accounts, new AdminAccounts(accounts, " founder@example.com , tester@example.com ")),
+                TestCaps.same(5, 4, 5, 0), TestCaps.monthly(calls),
+                3, 0, 2, 0, 30);
 
         assertThat(exempt.checkAllowance(founder))
                 .as("the address is matched case-insensitively and trimmed")
@@ -331,7 +337,9 @@ class AiBudgetGuardTest {
         ledger.called(other, "chat", 50);
 
         var exempt = new AiBudgetGuard(calls, new RateLimiter(), new IdGenerator(),
-                TestClocks.utc(), TestPlans.of(accounts, new AdminAccounts(accounts, "founder@example.com")), 3, 5, 4, 5, 5, 4, 5, 0, 2, 0, 30, 0);
+                TestClocks.utc(), TestPlans.of(accounts, new AdminAccounts(accounts, "founder@example.com")),
+                TestCaps.same(5, 4, 5, 0), TestCaps.monthly(calls),
+                3, 0, 2, 0, 30);
 
         assertThat(exempt.checkAllowance(other)).isEqualTo(AiBudgetGuard.Refusal.DAILY_CAP_REACHED);
     }
@@ -367,7 +375,9 @@ class AiBudgetGuardTest {
         when(calls.countCappedAcrossAllUsers(any(Instant.class), anyString(), anyString())).thenReturn(50L);
 
         var exempt = new AiBudgetGuard(calls, new RateLimiter(), new IdGenerator(),
-                TestClocks.utc(), TestPlans.of(accounts, new AdminAccounts(accounts, "founder@example.com")), 3, 5, 4, 5, 5, 4, 5, 50, 2, 0, 30, 0);
+                TestClocks.utc(), TestPlans.of(accounts, new AdminAccounts(accounts, "founder@example.com")),
+                TestCaps.same(5, 4, 5, 0), TestCaps.monthly(calls),
+                3, 50, 2, 0, 30);
 
         // Exemption used to return early and skip the ceiling with it, so the one limit that bounds
         // the bill however many accounts exist did not apply to the accounts allowed to call freely.
@@ -383,7 +393,9 @@ class AiBudgetGuardTest {
     @DisplayName("a platform cap of zero means no platform cap")
     void zeroDisablesThePlatformCap() {
         var unlimited = new AiBudgetGuard(calls, new RateLimiter(), new IdGenerator(),
-                TestClocks.utc(), TestPlans.of(accounts, AdminAccounts.none()), 3, 5, 4, 5, 5, 4, 5, 0, 2, 0, 30, 0);
+                TestClocks.utc(), TestPlans.of(accounts, AdminAccounts.none()),
+                TestCaps.same(5, 4, 5, 0), TestCaps.monthly(calls),
+                3, 0, 2, 0, 30);
         when(calls.countCappedAcrossAllUsers(any(Instant.class), anyString(), anyString())).thenReturn(999_999L);
 
         assertThat(unlimited.checkAllowance(athlete)).isNull();
@@ -409,7 +421,8 @@ class AiBudgetGuardTest {
 
         var capped = new AiBudgetGuard(calls, new RateLimiter(), new IdGenerator(),
                 TestClocks.utc(), TestPlans.of(accounts, AdminAccounts.none()),
-                3, 5, 4, 5, 5, 4, 5, 50, 2, 400_000, 30, 0);
+                TestCaps.same(5, 4, 5, 0), TestCaps.monthly(calls),
+                3, 50, 2, 400_000, 30);
 
         assertThat(capped.checkAllowance(athlete))
                 .as("dentro la propria quota, e la piattaforma ha comunque speso la giornata")
@@ -447,7 +460,7 @@ class AiBudgetGuardTest {
         java.util.concurrent.atomic.AtomicInteger ledger =
                 new java.util.concurrent.atomic.AtomicInteger();
         when(calls.momentsFor(any(), any())).thenAnswer(invocation -> java.util.Collections.nCopies(ledger.get(),
-                new AiCallMoment(Instant.now().minusSeconds(1), "chat", 0L)));
+                new AiCallMoment(Instant.now().minusSeconds(1), "chat", 0L, null, null, null)));
         when(calls.countCappedAcrossAllUsers(any(Instant.class), anyString(), anyString())).thenReturn(0L);
         when(calls.save(any(AiCall.class))).thenAnswer(invocation -> {
             Thread.sleep(2);

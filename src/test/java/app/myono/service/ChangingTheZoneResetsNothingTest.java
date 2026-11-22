@@ -39,7 +39,9 @@ class ChangingTheZoneResetsNothingTest {
         when(clock.allowanceWindowStart(any(UUID.class))).thenReturn(midnightJustPassed);
         // 5 al giorno, 4 consigli, 50 in piattaforma: i numeri di AiBudgetGuardTest.
         return new AiBudgetGuard(calls, new RateLimiter(), new IdGenerator(),
-                clock, TestPlans.of(mock(UserAccountRepository.class), AdminAccounts.none()), 3, 5, 4, 5, 5, 4, 5, 50, 2, 0, 30, 0);
+                clock, TestPlans.of(mock(UserAccountRepository.class), AdminAccounts.none()),
+                TestCaps.same(5, 4, 5, 0), TestCaps.monthly(calls),
+                3, 50, 2, 0, 30);
     }
 
     @Test

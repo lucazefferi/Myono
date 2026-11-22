@@ -49,7 +49,8 @@ class TokensAreReservedBeforeTheCallTest {
     /** Mille domande e mille foto al giorno, perché qui decidono i token; nessun tetto della piattaforma. */
     private AiBudgetGuard guard(String unlimited, long platformTokens) {
         return new AiBudgetGuard(calls, new RateLimiter(), new IdGenerator(), TestClocks.utc(), TestPlans.of(accounts, new AdminAccounts(accounts, unlimited)),
-                1000, 1000, 16, 1000, 1000, 16, 1000, 0, 50, platformTokens, 30, CAP);
+                TestCaps.same(1000, 16, 1000, CAP), TestCaps.monthly(calls),
+                1000, 0, 50, platformTokens, 30);
     }
 
     /** Ogni riga scritta dal registro finto entra nel secchio come la scrive il vero: senza token, finché la chiamata è in volo. */
@@ -99,20 +100,20 @@ class TokensAreReservedBeforeTheCallTest {
     @DisplayName("i token veri prendono il posto della stima, e una chiamata fallita la tiene finché potrebbe essere in volo")
     void theRealSpendReplacesTheEstimate() {
         Instant now = Instant.now();
-        assertThat(AiBudgetGuard.tokensOf(new AiCallMoment(now, "chat", 1_200L))).as("finita: i suoi token").isEqualTo(1_200);
-        assertThat(AiBudgetGuard.tokensOf(new AiCallMoment(now, "chat", null)))
+        assertThat(AiBudgetGuard.tokensOf(new AiCallMoment(now, "chat", 1_200L, null, null, null))).as("finita: i suoi token").isEqualTo(1_200);
+        assertThat(AiBudgetGuard.tokensOf(new AiCallMoment(now, "chat", null, null, null, null)))
                 .as("in volo o fallita: la stima della corsia").isEqualTo(AiBudgetGuard.QUESTION_ESTIMATE);
-        assertThat(AiBudgetGuard.tokensOf(new AiCallMoment(now, AiBudgetGuard.PHOTO_PREFIX + "chat", null)))
+        assertThat(AiBudgetGuard.tokensOf(new AiCallMoment(now, AiBudgetGuard.PHOTO_PREFIX + "chat", null, null, null, null)))
                 .isEqualTo(AiBudgetGuard.PHOTO_ESTIMATE);
-        assertThat(AiBudgetGuard.tokensOf(new AiCallMoment(now, AiBudgetGuard.CHECK_PREFIX + "chat rewrite", null)))
+        assertThat(AiBudgetGuard.tokensOf(new AiCallMoment(now, AiBudgetGuard.CHECK_PREFIX + "chat rewrite", null, null, null, null)))
                 .isEqualTo(AiBudgetGuard.REWRITE_ESTIMATE);
-        assertThat(AiBudgetGuard.tokensOf(new AiCallMoment(now, AiBudgetGuard.UNCAPPED_PREFIX + "recall", null)))
+        assertThat(AiBudgetGuard.tokensOf(new AiCallMoment(now, AiBudgetGuard.UNCAPPED_PREFIX + "recall", null, null, null, null)))
                 .as("un embedding non scrive mai i suoi token, e non pesa").isZero();
         // Passato il tempo in cui una chiamata può essere in volo, una riga senza token è una chiamata fallita - un fornitore
         // giù, il credito finito - che non ha fatto pagare niente: un'ora di guasto spegneva il coach a tutti per un giorno.
         Instant stale = now.minus(AiBudgetGuard.IN_FLIGHT).minusSeconds(1);
-        assertThat(AiBudgetGuard.tokensOf(new AiCallMoment(stale, "chat", null))).as("vecchia e senza token").isZero();
-        assertThat(AiBudgetGuard.tokensOf(new AiCallMoment(stale, "chat", 900L))).as("vecchia e finita").isEqualTo(900);
+        assertThat(AiBudgetGuard.tokensOf(new AiCallMoment(stale, "chat", null, null, null, null))).as("vecchia e senza token").isZero();
+        assertThat(AiBudgetGuard.tokensOf(new AiCallMoment(stale, "chat", 900L, null, null, null))).as("vecchia e finita").isEqualTo(900);
 
         // Sul secchio: le stesse otto chiamate, finite con poco, lasciano passare quella dopo; fallite, no.
         ledger.called(athlete, AiBudgetGuard.ADVICE_PREFIX + "box-run", 8, java.time.Duration.ZERO, 2_000);

@@ -28,7 +28,8 @@ class OneAthleteCannotTakeEveryCallSlotTest {
 
     private final AiBudgetGuard guard = new AiBudgetGuard(Mockito.mock(AiCallRepository.class),
             new RateLimiter(), new IdGenerator(), TestClocks.utc(), TestPlans.of(Mockito.mock(UserAccountRepository.class), AdminAccounts.none()),
-            3, 5, 4, 5, 5, 4, 5, 50, 20, 0, 30, 0);
+                TestCaps.same(5, 4, 5, 0), TestCaps.monthly(Mockito.mock(AiCallRepository.class)),
+                3, 50, 20, 0, 30);
 
     @Test
     @DisplayName("un atleta arriva al suo tetto, e gli altri trovano ancora posto")

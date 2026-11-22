@@ -46,7 +46,9 @@ class TheLedgerKnowsWhatWasCachedTest {
     private final AiCallRepository calls = mock(AiCallRepository.class);
     private final AiBudgetGuard guard = new AiBudgetGuard(
             calls, new RateLimiter(), new IdGenerator(),
-            TestClocks.utc(), TestPlans.of(mock(UserAccountRepository.class), AdminAccounts.none()), 100, 10, 10, 10, 10, 10, 10, 1000, 20, 0, 30, 0);
+            TestClocks.utc(), TestPlans.of(mock(UserAccountRepository.class), AdminAccounts.none()),
+                TestCaps.same(10, 10, 10, 0), TestCaps.monthly(calls),
+                100, 1000, 20, 0, 30);
     private final UUID call = UUID.randomUUID();
 
     @Test

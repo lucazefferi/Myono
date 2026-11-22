@@ -1293,6 +1293,8 @@ public class ChatService {
             case DAILY_CAP_REACHED -> "chat.error.dailyCap";
             case PHOTO_CAP_REACHED -> "chat.error.photoCap";
             case SYSTEM_BUSY -> "chat.error.busy";
+            // Un tetto del piano (lotto 4): una frase sola, che dice quando torna.
+            case PLAN_DAY_REACHED, PLAN_WEEK_REACHED, PLAN_MONTH_REACHED -> refusal.planMessageKey();
         };
     }
 }

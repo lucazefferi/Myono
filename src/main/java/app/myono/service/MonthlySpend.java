@@ -1,0 +1,293 @@
+package app.myono.service;
+
+import java.math.BigDecimal;
+import java.math.RoundingMode;
+import java.time.Clock;
+import java.time.Duration;
+import java.time.Instant;
+import java.time.LocalDate;
+import java.util.List;
+import java.util.UUID;
+
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.stereotype.Service;
+
+import com.github.benmanes.caffeine.cache.Cache;
+import com.github.benmanes.caffeine.cache.Caffeine;
+
+import app.myono.repository.AiCallMoment;
+import app.myono.repository.AiCallRepository;
+
+/**
+ * Dove sta un atleta nel mese del suo piano: quanto ha speso in euro nel mese, nella settimana e oggi, e quante domande e
+ * foto ha usato dove il piano le conta a settimana o a mese (lotto 4 di DA-FARE §97; DECISIONI 2026-11-21 (7) e (8),
+ * 2026-11-22 (6)). Decide {@link AiBudgetGuard}: questa classe misura e dice che cosa è finito, e quando torna.
+ *
+ * <p><b>Le regole.</b> Il tetto al mese del piano ({@link PlanCaps.Caps#monthEuros}) si divide in parti uguali fra le
+ * settimane del mese ({@link RenewalMonth}: un quarto ciascuna, metà nella prova); <b>il giorno i di una settimana di L
+ * giorni si ferma quando la spesa della settimana arriva a quota × i / L</b>, quindi quello che lunedì e martedì non usano
+ * resta a mercoledì (il riporto nella settimana, 2026-11-21 (7): «il giorno non usato passa ai giorni dopo della stessa
+ * settimana»), e l'ultimo giorno ha la settimana intera. Quello che la settimana non usa <b>non</b> passa alla settimana
+ * dopo: la sua spesa non entra nella settimana nuova. Il mese si ferma comunque al suo tetto.
+ *
+ * <p><b>Da dove viene la spesa, senza una query in più per chiamata.</b> In euro dai token del registro {@code ai_calls}
+ * con i prezzi di {@link AiSpendMeter#euros} (un prezzo solo). Due parti:
+ * <ul>
+ *   <li><b>oggi</b>, dalle chiamate delle ultime ventiquattro ore che il guardiano ha già letto per i secchi
+ *       ({@link AiCallRepository#momentsFor}): nessuna lettura in più. Una chiamata ancora senza token, finché può essere in
+ *       volo ({@link AiBudgetGuard#IN_FLIGHT}), vale la stima della sua corsia al prezzo dell'uscita, il più alto: la
+ *       prenotazione del 14/11 detta in euro;</li>
+ *   <li><b>prima di oggi</b>, da una query sola per atleta ({@link AiCallRepository#spentInTheMonthBefore}), che una volta
+ *       letta non cambia più fino a mezzanotte: si tiene in memoria con la chiave dell'atleta, dell'inizio del mese, della
+ *       settimana e di oggi (al più {@link #REMEMBERED} atleti, per {@link #REMEMBERED_FOR}). Con mille atleti è una query
+ *       al giorno ciascuno, non una per chiamata. Nei primi minuti dopo mezzanotte non si tiene: una chiamata partita alle
+ *       23:59 scrive i suoi token dopo, e la somma di ieri letta prima non li avrebbe.</li>
+ * </ul>
+ * Il registro tiene novanta giorni: il mese più lungo ci sta.
+ *
+ * <p><b>Tutto nel fuso {@link RenewalMonth#ZONE}</b>, e da quando parte il piano ({@link AthletePlans.InForce#monthFrom}):
+ * nel giorno in cui un admin assegna il Pro, quello che si è speso prima da Gratuito non conta nel mese del Pro, e quello
+ * che si spende in prova non conta nei 0,20 € del Gratuito.
+ */
+@Service
+public class MonthlySpend {
+
+    /** Quanti atleti si ricordano. */
+    static final int REMEMBERED = 10_000;
+
+    /** Per quanto si ricorda la spesa prima di oggi: la chiave cambia comunque a mezzanotte. */
+    static final Duration REMEMBERED_FOR = Duration.ofHours(6);
+
+    /** Dalla soglia di questa percentuale della settimana l'atleta va avvisato (regola 5 della 2026-11-21 (8)). */
+    static final int WARN_PERCENT = 80;
+
+    private final AiCallRepository calls;
+    private final Clock clock;
+    private final String chatModel;
+    private final Cache<Key, Before> before = Caffeine.newBuilder()
+            .maximumSize(REMEMBERED).expireAfterWrite(REMEMBERED_FOR).build();
+
+    @Autowired
+    public MonthlySpend(AiCallRepository calls,
+            @Value("${spring.ai.openai.chat.options.model:gpt-6-luna}") String chatModel) {
+        this(calls, chatModel, Clock.systemUTC());
+    }
+
+    /** Con l'orologio che si vuole: per le prove, che fissano il giorno del mese. */
+    MonthlySpend(AiCallRepository calls, String chatModel, Clock clock) {
+        this.calls = calls;
+        this.chatModel = chatModel;
+        this.clock = clock;
+    }
+
+    /** Che cosa si è fermato: la spesa del giorno, della settimana o del mese, le domande della settimana, le foto del mese. */
+    public enum Stop {
+        SPEND_DAY_REACHED(Period.DAY),
+        SPEND_WEEK_REACHED(Period.WEEK),
+        SPEND_MONTH_REACHED(Period.MONTH),
+        QUESTIONS_WEEK_REACHED(Period.WEEK),
+        PHOTOS_MONTH_REACHED(Period.MONTH);
+
+        private final Period period;
+
+        Stop(Period period) {
+            this.period = period;
+        }
+
+        /** Quando torna: domani, con la settimana dopo, o con il rinnovo. */
+        public Period period() {
+            return period;
+        }
+    }
+
+    /** Quando torna quello che si è fermato. */
+    public enum Period {
+        DAY, WEEK, MONTH
+    }
+
+    /**
+     * Dove sta l'atleta adesso, per il guardiano che decide e per il lotto 5, che lo dirà.
+     *
+     * @param month          il mese del piano
+     * @param today          oggi, nel fuso dei confini
+     * @param spend          la spesa che si è fermata, o null
+     * @param questions      le domande della settimana finite (il Gratuito), o null
+     * @param photos         le foto del mese finite (il Gratuito), o null
+     * @param weekNearlySpent la spesa della settimana è almeno all'{@link #WARN_PERCENT}% della sua parte
+     * @param questionsThisWeek le domande della settimana
+     * @param photosThisMonth le foto del mese
+     */
+    public record Standing(RenewalMonth month, LocalDate today, Stop spend, Stop questions, Stop photos,
+            boolean weekNearlySpent, long questionsThisWeek, long photosThisMonth) {
+
+        /** Cosa ferma le domande: le domande della settimana o la spesa, quello che torna più tardi; null se niente. */
+        public Stop forQuestions() {
+            return later(questions, spend);
+        }
+
+        /** Cosa ferma le foto: le foto del mese o la spesa, quello che torna più tardi; null se niente. */
+        public Stop forPhotos() {
+            return later(photos, spend);
+        }
+
+        /** Il giorno in cui torna quello che si è fermato: domani, il primo della settimana dopo, il rinnovo. */
+        public LocalDate backOn(Stop stop) {
+            return switch (stop.period()) {
+                case DAY -> today.plusDays(1);
+                case WEEK -> month.weekOf(today).end();
+                case MONTH -> month.renewal();
+            };
+        }
+
+        private Stop later(Stop one, Stop other) {
+            if (one == null || other == null) {
+                return one == null ? other : one;
+            }
+            return backOn(other).isAfter(backOn(one)) ? other : one;
+        }
+    }
+
+    /**
+     * Dove sta l'atleta nel mese del suo piano.
+     *
+     * @param plan    il piano in vigore, con da quando parte il suo mese
+     * @param caps    i tetti di quel piano
+     * @param moments le chiamate dell'atleta da almeno l'inizio di oggi ({@link AiCallRepository#momentsFor}): la spesa di
+     *                oggi si conta da qui
+     */
+    public Standing standing(UUID userId, AthletePlans.InForce plan, PlanCaps.Caps caps, List<AiCallMoment> moments) {
+        Instant now = clock.instant();
+        LocalDate today = RenewalMonth.dayOf(now);
+        RenewalMonth month = RenewalMonth.of(plan, today);
+        RenewalMonth.Week week = month.weekOf(today);
+        Instant from = plan.monthFrom();
+        Instant dayStart = RenewalMonth.startOf(today);
+        Instant todayFrom = later(dayStart, from);
+        Before earlier = before(userId, later(RenewalMonth.startOf(month.start()), from),
+                later(RenewalMonth.startOf(week.start()), from), dayStart, now);
+
+        BigDecimal todayEuros = BigDecimal.ZERO;
+        long todayQuestions = 0;
+        long todayPhotos = 0;
+        for (AiCallMoment call : moments) {
+            if (call.at() == null || call.at().isBefore(todayFrom)) {
+                continue;
+            }
+            todayEuros = todayEuros.add(eurosOf(call, now));
+            todayQuestions += call.isQuestion() ? 1 : 0;
+            todayPhotos += call.isOf(AiBudgetGuard.PHOTO_PREFIX) ? 1 : 0;
+        }
+        long questions = earlier.weekQuestions() + todayQuestions;
+        long photos = earlier.monthPhotos() + todayPhotos;
+
+        Stop spend = null;
+        boolean nearly = false;
+        BigDecimal cap = caps.monthEuros();
+        if (cap != null && cap.signum() > 0) {
+            BigDecimal monthSpent = earlier.monthEuros().add(todayEuros);
+            BigDecimal weekSpent = earlier.weekEuros().add(todayEuros);
+            BigDecimal weekShare = cap.divide(BigDecimal.valueOf(month.weeks().size()), 10, RoundingMode.HALF_UP);
+            BigDecimal todayShare = weekShare.multiply(BigDecimal.valueOf(week.dayNumber(today)))
+                    .divide(BigDecimal.valueOf(week.days()), 10, RoundingMode.HALF_UP);
+            if (monthSpent.compareTo(cap) >= 0) {
+                spend = Stop.SPEND_MONTH_REACHED;
+            } else if (weekSpent.compareTo(weekShare) >= 0) {
+                spend = Stop.SPEND_WEEK_REACHED;
+            } else if (weekSpent.compareTo(todayShare) >= 0) {
+                spend = Stop.SPEND_DAY_REACHED;
+            }
+            nearly = weekSpent.multiply(BigDecimal.valueOf(100))
+                    .compareTo(weekShare.multiply(BigDecimal.valueOf(WARN_PERCENT))) >= 0;
+        }
+        Stop questionsStop = caps.questionsPerWeek() > 0 && questions >= caps.questionsPerWeek()
+                ? Stop.QUESTIONS_WEEK_REACHED : null;
+        Stop photosStop = caps.photosPerMonth() > 0 && photos >= caps.photosPerMonth()
+                ? Stop.PHOTOS_MONTH_REACHED : null;
+        return new Standing(month, today, spend, questionsStop, photosStop, nearly, questions, photos);
+    }
+
+    /**
+     * Quanto costa in euro una chiamata di oggi: i suoi token al prezzo del suo modello; una senza token, finché può essere
+     * in volo, la stima della sua corsia al prezzo dell'uscita; dopo, niente (una chiamata fallita). Un modello che la tabella
+     * non ha si conta al prezzo del modello della chat, come una riga senza modello: il tetto non lascia passare gratis
+     * quello che non sa prezzare.
+     */
+    BigDecimal eurosOf(AiCallMoment call, Instant now) {
+        if (call.tokens() == null) {
+            long estimate = call.at().isAfter(now.minus(AiBudgetGuard.IN_FLIGHT)) ? AiBudgetGuard.estimateOf(call.feature())
+                    : 0;
+            return estimate == 0 ? BigDecimal.ZERO : priced(chatModel, 0, 0, estimate);
+        }
+        long cached = call.cachedTokens() == null ? 0 : call.cachedTokens();
+        long output = call.outputTokens() == null ? 0 : call.outputTokens();
+        BigDecimal euros = call.model() == null ? null
+                : AiSpendMeter.euros(call.model(), call.inputTokens(), cached, output);
+        return euros != null ? euros : priced(chatModel, call.inputTokens(), cached, output);
+    }
+
+    private static BigDecimal priced(String model, long input, long cached, long output) {
+        BigDecimal euros = AiSpendMeter.euros(model, input, cached, output);
+        return euros == null ? BigDecimal.ZERO : euros;
+    }
+
+    /** La spesa e i contatori prima di oggi, dalla memoria o da una lettura sola. */
+    private Before before(UUID userId, Instant monthFrom, Instant weekFrom, Instant dayStart, Instant now) {
+        if (!monthFrom.isBefore(dayStart)) {
+            // Il piano è partito oggi: prima di oggi non c'è niente del suo mese, e niente da leggere.
+            return Before.NOTHING;
+        }
+        Key key = new Key(userId, monthFrom, weekFrom, dayStart);
+        Before remembered = before.getIfPresent(key);
+        if (remembered != null) {
+            return remembered;
+        }
+        Before read = read(userId, monthFrom, weekFrom, dayStart);
+        if (now.isAfter(dayStart.plus(AiBudgetGuard.IN_FLIGHT))) {
+            before.put(key, read);
+        }
+        return read;
+    }
+
+    private Before read(UUID userId, Instant monthFrom, Instant weekFrom, Instant dayStart) {
+        BigDecimal month = BigDecimal.ZERO;
+        BigDecimal week = BigDecimal.ZERO;
+        long questions = 0;
+        long photos = 0;
+        for (AiCallRepository.MonthSpend row : calls.spentInTheMonthBefore(userId, monthFrom, weekFrom, dayStart)) {
+            String model = row.getModel() == null || AiSpendMeter.priceOf(row.getModel()) == null ? chatModel
+                    : row.getModel();
+            month = month.add(priced(model, value(row.getMonthInput()), value(row.getMonthCached()),
+                    value(row.getMonthOutput())));
+            week = week.add(priced(model, value(row.getWeekInput()), value(row.getWeekCached()),
+                    value(row.getWeekOutput())));
+            questions += value(row.getWeekQuestions());
+            photos += value(row.getMonthPhotos());
+        }
+        return new Before(month, week, questions, photos);
+    }
+
+    private static Instant later(Instant boundary, Instant planFrom) {
+        return planFrom != null && planFrom.isAfter(boundary) ? planFrom : boundary;
+    }
+
+    private static long value(Long sum) {
+        return sum == null ? 0 : sum;
+    }
+
+    /** Quante voci ricorda: per le prove, che vedono una lettura tenuta o non tenuta. */
+    long remembered() {
+        before.cleanUp();
+        return before.estimatedSize();
+    }
+
+    /** La chiave della memoria: l'atleta, e i tre confini che decidono la somma. */
+    private record Key(UUID userId, Instant monthFrom, Instant weekFrom, Instant dayStart) {
+    }
+
+    /** La spesa e i contatori prima di oggi. */
+    private record Before(BigDecimal monthEuros, BigDecimal weekEuros, long weekQuestions, long monthPhotos) {
+
+        static final Before NOTHING = new Before(BigDecimal.ZERO, BigDecimal.ZERO, 0, 0);
+    }
+}

@@ -1,0 +1,222 @@
+package app.myono.service;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.times;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
+
+import java.math.BigDecimal;
+import java.time.Clock;
+import java.time.Instant;
+import java.time.LocalDate;
+import java.time.ZoneOffset;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.UUID;
+
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
+
+import app.myono.model.PlanInForce;
+import app.myono.repository.AiCallMoment;
+import app.myono.repository.AiCallRepository;
+
+/**
+ * Il tetto al mese in euro diviso per settimane e per giorni, con il riporto nella settimana, e i contatori del Gratuito
+ * (lotto 4; DECISIONI 2026-11-21 (7) e (8), 2026-11-22 (6)).
+ *
+ * <p>Un orologio fisso e chiamate a istanti fissi, nessun orologio vero (src/test/CLAUDE.md). I prezzi sono quelli di
+ * {@link AiSpendMeter}: con gpt-6-luna un milione di token in uscita costa 0,50 $, e a 1,124 $ per euro 224.800 token in
+ * uscita sono 0,10 € esatti.
+ */
+class MonthlySpendTest {
+
+    private static final String MODEL = "gpt-6-luna-2026-09-22";
+    /** Token in uscita che costano un centesimo di euro. */
+    private static final long A_CENT = 22_480;
+
+    private final AiCallRepository calls = mock(AiCallRepository.class);
+    private final UUID athlete = UUID.randomUUID();
+
+    /** Il Pro, 1 € al mese: un quarto, 0,25 €, a settimana. */
+    private static final PlanCaps.Caps PRO = new PlanCaps.Caps(15, 0, 16, 3, 0, 1_000_000, new BigDecimal("1.00"));
+    /** Il Gratuito: 5 domande a settimana, 3 foto al mese, 0,20 €. */
+    private static final PlanCaps.Caps FREE = new PlanCaps.Caps(0, 5, 16, 0, 3, 200_000, new BigDecimal("0.20"));
+
+    /** Il Pro assegnato il 10 novembre alle 10 di Roma: il mese va dal 10/11 al 10/12, la prima settimana dal 10 al 16. */
+    private static final Instant PRO_SINCE = Instant.parse("2026-11-10T09:00:00Z");
+
+    private MonthlySpend at(String instant) {
+        return new MonthlySpend(calls, "gpt-6-luna", Clock.fixed(Instant.parse(instant), ZoneOffset.UTC));
+    }
+
+    private static AthletePlans.InForce pro() {
+        return new AthletePlans.InForce(PlanInForce.PRO, null, PRO_SINCE);
+    }
+
+    /** Una chiamata della chat di oggi che è costata {@code cents} centesimi. */
+    private static AiCallMoment spent(String at, long cents) {
+        return new AiCallMoment(Instant.parse(at), "chat", cents * A_CENT, MODEL, 0L, cents * A_CENT);
+    }
+
+    /** Quello che la query dice di prima di oggi: euro del mese e della settimana, domande della settimana, foto del mese. */
+    private void before(long monthCents, long weekCents, long weekQuestions, long monthPhotos) {
+        when(calls.spentInTheMonthBefore(eq(athlete), any(), any(), any())).thenReturn(List.of(
+                new Row(MODEL, 0L, 0L, monthCents * A_CENT, 0L, 0L, weekCents * A_CENT, weekQuestions, monthPhotos)));
+    }
+
+    @Test
+    @DisplayName("il terzo giorno della settimana spende anche quello che il primo e il secondo non hanno usato")
+    void whatADayDoesNotUseGoesToTheNextOnes() {
+        // 12/11 alle 16 di Roma: il terzo giorno di sette, quindi la settimana si ferma a 0,25 * 3/7 = 0,107 €.
+        MonthlySpend spend = at("2026-11-12T15:00:00Z");
+        before(0, 0, 0, 0);
+
+        MonthlySpend.Standing ten = spend.standing(athlete, pro(), PRO, List.of(spent("2026-11-12T14:00:00Z", 10)));
+        assertThat(ten.spend()).as("dieci centesimi: più di un settimo (3,6), dentro i tre settimi").isNull();
+
+        MonthlySpend.Standing eleven = spend.standing(athlete, pro(), PRO, List.of(spent("2026-11-12T14:00:00Z", 11)));
+        assertThat(eleven.spend()).isEqualTo(MonthlySpend.Stop.SPEND_DAY_REACHED);
+        assertThat(eleven.backOn(eleven.spend())).as("torna domani").isEqualTo(LocalDate.of(2026, 11, 13));
+    }
+
+    @Test
+    @DisplayName("la settimana si ferma alla sua parte, e torna con la settimana dopo")
+    void theWeekStopsAtItsShare() {
+        MonthlySpend spend = at("2026-11-12T15:00:00Z");
+        before(20, 20, 0, 0);
+
+        MonthlySpend.Standing nearly = spend.standing(athlete, pro(), PRO, List.of());
+        assertThat(nearly.weekNearlySpent()).as("20 centesimi su 25: l'80%").isTrue();
+        assertThat(nearly.spend()).as("e oltre i tre settimi del giorno").isEqualTo(MonthlySpend.Stop.SPEND_DAY_REACHED);
+
+        MonthlySpend.Standing full = spend.standing(athlete, pro(), PRO, List.of(spent("2026-11-12T14:00:00Z", 5)));
+        assertThat(full.spend()).isEqualTo(MonthlySpend.Stop.SPEND_WEEK_REACHED);
+        assertThat(full.backOn(full.spend())).isEqualTo(LocalDate.of(2026, 11, 17));
+
+        before(5, 5, 0, 0);
+        assertThat(at("2026-11-12T15:00:00Z").standing(athlete, pro(), PRO, List.of()).weekNearlySpent())
+                .as("5 su 25, letti da un altro giro: il primo li ricorda").isFalse();
+    }
+
+    @Test
+    @DisplayName("quello che una settimana non usa non passa alla settimana dopo")
+    void theWeekDoesNotCarryOver() {
+        // 17/11, il primo giorno della seconda settimana: della prima si sono spesi 5 centesimi su 25, e il resto è perso.
+        MonthlySpend spend = at("2026-11-17T10:00:00Z");
+        Instant dayStart = Instant.parse("2026-11-16T23:00:00Z");
+        before(5, 0, 0, 0);
+
+        MonthlySpend.Standing four = spend.standing(athlete, pro(), PRO, List.of(spent("2026-11-17T09:00:00Z", 4)));
+        assertThat(four.spend()).as("quattro centesimi oltre il settimo, 3,6").isEqualTo(MonthlySpend.Stop.SPEND_DAY_REACHED);
+        assertThat(spend.standing(athlete, pro(), PRO, List.of(spent("2026-11-17T09:00:00Z", 3))).spend()).isNull();
+        verify(calls, times(1)).spentInTheMonthBefore(athlete, PRO_SINCE, dayStart, dayStart);
+    }
+
+    @Test
+    @DisplayName("il mese si ferma al suo tetto, e torna con il rinnovo")
+    void theMonthStopsAtItsCap() {
+        MonthlySpend spend = at("2026-12-08T10:00:00Z");
+        before(100, 0, 0, 0);
+
+        MonthlySpend.Standing standing = spend.standing(athlete, pro(), PRO, List.of());
+        assertThat(standing.spend()).isEqualTo(MonthlySpend.Stop.SPEND_MONTH_REACHED);
+        assertThat(standing.backOn(standing.spend())).isEqualTo(LocalDate.of(2026, 12, 10));
+        assertThat(standing.month()).isEqualTo(new RenewalMonth(LocalDate.of(2026, 11, 10), LocalDate.of(2026, 12, 10)));
+    }
+
+    /**
+     * Il Gratuito iscritto il primo ottobre: il mese va dal primo al primo, e il 12 novembre è nella seconda settimana
+     * (8-14). Tre domande prima di oggi più due oggi fanno le cinque della settimana; due foto prima più una oggi le tre del
+     * mese.
+     */
+    @Test
+    @DisplayName("il Gratuito ha cinque domande nella settimana e tre foto nel mese, contate anche da oggi")
+    void theFreeCountsItsWeekAndItsMonth() {
+        AthletePlans.InForce free = new AthletePlans.InForce(PlanInForce.FREE, null,
+                Instant.parse("2026-10-01T08:00:00Z"));
+        MonthlySpend spend = at("2026-11-12T15:00:00Z");
+        before(0, 0, 3, 2);
+        List<AiCallMoment> today = new ArrayList<>(List.of(question("2026-11-12T09:00:00Z")));
+
+        MonthlySpend.Standing four = spend.standing(athlete, free, FREE, today);
+        assertThat(four.questions()).as("quattro").isNull();
+        assertThat(four.questionsThisWeek()).isEqualTo(4);
+        assertThat(four.photos()).isNull();
+
+        today.add(question("2026-11-12T10:00:00Z"));
+        today.add(new AiCallMoment(Instant.parse("2026-11-12T11:00:00Z"), "photo:meal-estimate", 0L, MODEL, 0L, 0L));
+        MonthlySpend.Standing five = spend.standing(athlete, free, FREE, today);
+        assertThat(five.questions()).isEqualTo(MonthlySpend.Stop.QUESTIONS_WEEK_REACHED);
+        assertThat(five.backOn(five.forQuestions())).isEqualTo(LocalDate.of(2026, 11, 15));
+        assertThat(five.photos()).isEqualTo(MonthlySpend.Stop.PHOTOS_MONTH_REACHED);
+        assertThat(five.backOn(five.forPhotos())).isEqualTo(LocalDate.of(2026, 12, 1));
+        assertThat(five.spend()).as("nessun token speso").isNull();
+
+        // Le domande di ieri non sono di oggi: vengono dalla query, non dalle chiamate delle ventiquattro ore.
+        MonthlySpend.Standing yesterday = spend.standing(athlete, free, FREE,
+                List.of(question("2026-11-11T20:00:00Z"), question("2026-11-11T21:00:00Z")));
+        assertThat(yesterday.questionsThisWeek()).isEqualTo(3);
+    }
+
+    @Test
+    @DisplayName("quello che si spende prima che il piano parta non conta nel suo mese")
+    void nothingBeforeThePlanStartsCounts() {
+        // La prova è finita alle 13 di Roma: la domanda delle 12 era della prova, e non conta nei 0,20 € del Gratuito.
+        AthletePlans.InForce free = new AthletePlans.InForce(PlanInForce.FREE, null,
+                Instant.parse("2026-11-12T12:00:00Z"));
+        MonthlySpend spend = at("2026-11-12T15:00:00Z");
+
+        MonthlySpend.Standing standing = spend.standing(athlete, free, FREE,
+                List.of(spent("2026-11-12T11:00:00Z", 10), question("2026-11-12T11:30:00Z")));
+        assertThat(standing.spend()).isNull();
+        assertThat(standing.questionsThisWeek()).isZero();
+        verify(calls, never()).spentInTheMonthBefore(any(), any(), any(), any());
+    }
+
+    @Test
+    @DisplayName("una chiamata in volo pesa la stima della sua corsia, al prezzo dell'uscita; una fallita niente")
+    void aCallInFlightWeighsItsEstimate() {
+        MonthlySpend spend = at("2026-11-12T15:00:00Z");
+        Instant now = Instant.parse("2026-11-12T15:00:00Z");
+        AiCallMoment inFlight = new AiCallMoment(now.minusSeconds(60), "photo:chat", null, null, null, null);
+        AiCallMoment failed = new AiCallMoment(now.minusSeconds(3_600), "photo:chat", null, null, null, null);
+
+        // 40.000 token di una foto a 0,50 $ al milione: 0,02 $, 0,0178 €.
+        assertThat(spend.eurosOf(inFlight, now)).isEqualByComparingTo(AiSpendMeter.euros("gpt-6-luna", 0, 0, 40_000));
+        assertThat(spend.eurosOf(inFlight, now)).isPositive();
+        assertThat(spend.eurosOf(failed, now)).isZero();
+        AiCallMoment unknownModel = new AiCallMoment(now, "chat", A_CENT, "un-modello-nuovo", 0L, A_CENT);
+        assertThat(spend.eurosOf(unknownModel, now)).as("un modello senza prezzo costa come la chat")
+                .isEqualByComparingTo(new BigDecimal("0.01"));
+    }
+
+    @Test
+    @DisplayName("la spesa di prima di oggi si legge una volta, e non nei primi minuti dopo mezzanotte")
+    void theDaysBeforeAreReadOnce() {
+        before(0, 0, 0, 0);
+        MonthlySpend spend = at("2026-11-12T15:00:00Z");
+        spend.standing(athlete, pro(), PRO, List.of());
+        spend.standing(athlete, pro(), PRO, List.of());
+        verify(calls, times(1)).spentInTheMonthBefore(any(), any(), any(), any());
+        assertThat(spend.remembered()).isEqualTo(1);
+
+        // Le 00:02 di Roma: una chiamata partita alle 23:59 può non avere ancora i suoi token.
+        MonthlySpend afterMidnight = at("2026-11-12T23:02:00Z");
+        afterMidnight.standing(athlete, pro(), PRO, List.of());
+        assertThat(afterMidnight.remembered()).isZero();
+    }
+
+    private static AiCallMoment question(String at) {
+        return new AiCallMoment(Instant.parse(at), "chat", 0L, MODEL, 0L, 0L);
+    }
+
+    private record Row(String getModel, Long getMonthInput, Long getMonthCached, Long getMonthOutput, Long getWeekInput,
+            Long getWeekCached, Long getWeekOutput, Long getWeekQuestions, Long getMonthPhotos)
+            implements AiCallRepository.MonthSpend {
+    }
+}

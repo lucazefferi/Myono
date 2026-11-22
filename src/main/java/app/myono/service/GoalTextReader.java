@@ -122,6 +122,8 @@ public class GoalTextReader {
                 case TOO_FAST -> "onboarding.goals.error.tooFast";
                 case DAILY_CAP_REACHED, PHOTO_CAP_REACHED -> "onboarding.goals.error.dailyCap";
                 case SYSTEM_BUSY -> "onboarding.goals.error.busy";
+                // Un tetto del piano (lotto 4): una frase sola, che dice quando torna.
+                case PLAN_DAY_REACHED, PLAN_WEEK_REACHED, PLAN_MONTH_REACHED -> refusal.planMessageKey();
             });
         }
         if (!budget.tryAcquireCallSlot(userId)) {

@@ -54,9 +54,12 @@ import app.myono.security.AdminAccounts;
  *
  * <p>Dipende dal repository degli account, da {@link AdminAccounts} e da un orologio, e da niente che porti al modello:
  * {@link AiBudgetGuard} dipende da lei (il cerchio fra bean di {@code TheBeansHaveNoCycleTest}).
+ *
+ * <p>{@code final} perché il costruttore rifiuta una configurazione sbagliata, e una sottoclasse potrebbe tenere l'oggetto
+ * a metà (SpotBugs, {@code CT_CONSTRUCTOR_THROW}); Spring non la avvolge in un proxy, e Mockito la finge lo stesso.
  */
 @Service
-public class AthletePlans {
+public final class AthletePlans {
 
     private static final Logger log = LoggerFactory.getLogger(AthletePlans.class);
 
@@ -71,12 +74,16 @@ public class AthletePlans {
             .maximumSize(10_000).expireAfterWrite(REMEMBERED_FOR).build();
 
     /**
-     * Il piano in vigore e, per una prova, quando finisce.
+     * Il piano in vigore, per una prova quando finisce, e da quando parte il suo mese.
      *
      * @param plan        il piano che vale adesso
      * @param trialEndsAt la fine della prova se {@code plan} è {@link PlanInForce#TRIAL}, altrimenti null
+     * @param monthFrom   l'istante da cui parte il mese del piano ({@link RenewalMonth}, lotto 4): per Pro e Premium
+     *                    {@code plan_since}, o l'iscrizione se è vuoto; per il Gratuito la fine della prova se c'è stata,
+     *                    altrimenti l'iscrizione; per la prova il suo inizio. Null per {@link PlanInForce#UNLIMITED}, che
+     *                    non ha un mese, e per un account che non c'è
      */
-    public record InForce(PlanInForce plan, Instant trialEndsAt) {
+    public record InForce(PlanInForce plan, Instant trialEndsAt, Instant monthFrom) {
     }
 
     @Autowired
@@ -105,7 +112,7 @@ public class AthletePlans {
     /** Il piano in vigore con la fine della prova, per chi la mostra («I tuoi consensi»). */
     public InForce inForce(UUID userId) {
         if (userId == null) {
-            return new InForce(PlanInForce.FREE, null);
+            return new InForce(PlanInForce.FREE, null, null);
         }
         InForce remembered = inForceById.getIfPresent(userId);
         if (remembered != null && !over(remembered)) {
@@ -130,12 +137,12 @@ public class AthletePlans {
     private InForce read(UUID userId) {
         Optional<UserAccount> found = accounts.findById(userId);
         if (found.isEmpty()) {
-            return new InForce(PlanInForce.FREE, null);
+            return new InForce(PlanInForce.FREE, null, null);
         }
         UserAccount account = found.get();
         boolean admin = admins.isAdmin(userId);
         if (admin && !account.isAdminLivesPlan()) {
-            return new InForce(PlanInForce.UNLIMITED, null);
+            return new InForce(PlanInForce.UNLIMITED, null, null);
         }
         // La prova è di chi è sul Gratuito e non è admin (revisione del 22/11): un piano assegnato a mano - Pro o
         // Premium a un tester - vince sulla prova, e un admin che sceglie un piano per provarlo lo vive com'è (regola
@@ -147,10 +154,25 @@ public class AthletePlans {
                 trialEnds = startTrial(userId, now);
             }
             if (trialEnds != null && trialEnds.isAfter(now)) {
-                return new InForce(PlanInForce.TRIAL, trialEnds);
+                return new InForce(PlanInForce.TRIAL, trialEnds, trialEnds.minus(trialLength));
             }
         }
-        return new InForce(PlanInForce.of(account.getPlan()), null);
+        PlanInForce plan = PlanInForce.of(account.getPlan());
+        return new InForce(plan, null, monthFrom(account, plan));
+    }
+
+    /**
+     * Da quando parte il mese di un piano salvato (DECISIONI 2026-11-22 (6), punti 3 e 4): Pro e Premium dal giorno in cui
+     * un admin l'ha assegnato, il Gratuito dalla fine della prova, perché quello che si spende in prova non conta nei suoi
+     * 0,20 €; senza nessuno dei due, dall'iscrizione. Una prova finita è nel passato: una ancora in corso qui non arriva
+     * (sopra è {@link PlanInForce#TRIAL}), tranne per l'admin che vive il Gratuito, che la prova non ce l'ha.
+     */
+    private Instant monthFrom(UserAccount account, PlanInForce plan) {
+        if (plan == PlanInForce.FREE) {
+            Instant trialEnds = account.getTrialEndsAt();
+            return trialEnds != null && !trialEnds.isAfter(clock.instant()) ? trialEnds : account.getCreatedAt();
+        }
+        return account.getPlanSince() != null ? account.getPlanSince() : account.getCreatedAt();
     }
 
     /** La fine della prova appena partita, o di quella che un'altra richiesta ha fatto partire un istante prima. */

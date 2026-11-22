@@ -123,8 +123,8 @@ public class AiSpendMeter {
     private AiSpend.Spent spentOf(List<AiCallRepository.ModelSpend> rows, TreeSet<String> unpriced) {
         long todayTokens = 0;
         long monthTokens = 0;
-        BigDecimal todayDollars = BigDecimal.ZERO;
-        BigDecimal monthDollars = BigDecimal.ZERO;
+        BigDecimal todayEuros = BigDecimal.ZERO;
+        BigDecimal monthEuros = BigDecimal.ZERO;
         for (AiCallRepository.ModelSpend row : rows) {
             long todayIn = value(row.getTodayInput());
             long todayOut = value(row.getTodayOutput());
@@ -135,18 +135,34 @@ public class AiSpendMeter {
             // Una riga senza modello è un turno della chat interrotto fra un giro di strumenti e l'altro
             // (AiBudgetGuard.recordRounds): ha risposto il modello della chat.
             String model = row.getModel() == null ? chatModel : row.getModel();
-            Price price = priceOf(model);
-            if (price == null) {
+            BigDecimal today = euros(model, todayIn, value(row.getTodayCached()), todayOut);
+            if (today == null) {
                 if (monthIn + monthOut > 0) {
                     unpriced.add(model);
                 }
                 continue;
             }
-            todayDollars = todayDollars.add(price.dollars(todayIn, value(row.getTodayCached()), todayOut));
-            monthDollars = monthDollars.add(price.dollars(monthIn, value(row.getMonthCached()), monthOut));
+            todayEuros = todayEuros.add(today);
+            monthEuros = monthEuros.add(euros(model, monthIn, value(row.getMonthCached()), monthOut));
         }
-        return new AiSpend.Spent(new AiSpend.Figure(todayTokens, euros(todayDollars)),
-                new AiSpend.Figure(monthTokens, euros(monthDollars)));
+        return new AiSpend.Spent(new AiSpend.Figure(todayTokens, todayEuros),
+                new AiSpend.Figure(monthTokens, monthEuros));
+    }
+
+    /**
+     * Quanto costa in euro una chiamata, o una somma di chiamate dello stesso modello: la tabella {@link #PRICES} e il
+     * cambio {@link #USD_PER_EUR}, l'unico posto dove un prezzo diventa euro. Lo legge anche il tetto al mese dei piani
+     * ({@link MonthlySpend}, lotto 4): un prezzo solo, perché il menu degli admin e il tetto non dicano due cifre per la
+     * stessa spesa.
+     *
+     * @param input  i token in entrata, compresi quelli in cache
+     * @param cached quanti dell'entrata erano in cache
+     * @param output i token in uscita
+     * @return gli euro, o null per un modello che la tabella non ha
+     */
+    public static BigDecimal euros(String model, long input, long cached, long output) {
+        Price price = priceOf(model);
+        return price == null ? null : euros(price.dollars(input, cached, output));
     }
 
     /** Il prezzo del modello, per prefisso del nome; null per un modello che la tabella non ha. */

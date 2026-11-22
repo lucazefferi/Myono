@@ -2032,6 +2032,18 @@ DELETE FROM persistent_logins;
 
 ## 8. AI budgets and operational limits
 
+> **[2026-11-22] The caps are the plan's, and above them a month in euros** (lotto 4, DECISIONI 2026-11-22 (6), the note
+> «dopo»). Every per-athlete number is now chosen by the plan in force (`PlanCaps`): Pro 15 questions and 3 photos a day,
+> Premium and the trial 50 and 15, the Gratuito 5 questions **a week** and 3 photos **a month**; 16 home comments a day for
+> all. Above the lanes, a **spend ceiling a month in euros** (Premium 3 €, Pro 1 €, Gratuito 0,20 €, the trial 1,50 € for its
+> 14 days), split in equal weeks and, inside a week, with what a day leaves going to the next days (`MonthlySpend`,
+> `RenewalMonth`). The platform fuse stays in tokens and is untouched. The old single caps (`app.ai.daily-user-call-cap`,
+> `app.ai.daily-box-advice-cap` / `AI_DAILY_BOX_ADVICE_CAP`, `app.ai.daily-photo-cap` / `AI_DAILY_PHOTO_CAP`) and the
+> `paid`/`free` groups are gone: none of them was set on Railway. **What to read in the log**: `AI request refused:
+> spend_day_reached` (or `spend_week_reached`, `spend_month_reached`, `questions_week_reached`, `photos_month_reached`) is
+> an athlete at a ceiling of the plan, with no id; a run of them for paying athletes means the numbers need deciding again.
+> What follows below the dated notes is older and is read with this one on top.
+
 > **[2026-11-14] What changed, in short** (DECISIONI 2026-11-14 (10)).
 > **The reasoning is on since 16/10, and it costs.** With `APP_AI_REASONING=medium` every call of at least 400 tokens goes
 > to the Responses API, and up to 8,000 reasoning tokens are added to its ceiling (`ModelParameters.REASONING_ROOM`), paid
@@ -2058,11 +2070,12 @@ shorter than 20 hours. Nothing to operate here; it matters when reading the ledg
 The application has per-user, per-feature and platform-wide limits so one account cannot consume
 unbounded provider capacity.
 
-`app.ai.daily-user-call-cap` covers athlete-triggered AI interactions. `AI_DAILY_BOX_ADVICE_CAP`
+The plan's questions (`app.ai.<plan>.daily-user-call-cap`, the Gratuito's `app.ai.free.weekly-question-cap`) cover
+athlete-triggered AI interactions. `app.ai.<plan>.daily-box-advice-cap` (`AI_DAILY_BOX_ADVICE_CAP` until 22/11)
 controls the cards' advice separately: the home's cards and the food card, on «Alimentazione» (`/diet`)
 since 26/09/2026 and on the home again since 27/09/2026 (one advice a day for both pages). `ADMIN_ACCOUNTS` (since
 22/11/2026, in place of `AI_UNLIMITED_ACCOUNTS`) exempts the admins from the daily user cap, but rate/concurrency/platform
-protections still apply.
+protections still apply, and they have no month of the plan.
 
 Example:
 
@@ -2245,18 +2258,38 @@ became `PRO`). **Nothing writes it automatically** — payments are a placeholde
 way `account_status` is set to `ACTIVE` while the beta is closed. What decides the caps is the plan **in force**
 (`AthletePlans`): the saved plan, the 14-day trial, or «Senza limiti» for an admin who has not chosen to live a plan.
 
-The AI caps come in two groups until the ceilings per plan arrive (lotto 4): **`paid` for Pro, Premium and the trial,
-`free` for Gratuito**. Every one falls back to the single cap that existed before the split, so
-**out of the box the groups are identical and nothing changes**:
+The AI caps are the plan's since 22/11 (lotto 4, `PlanCaps`; the numbers are DECISIONI 2026-11-21 (8), the token caps
+its rule 2 widened by 2026-11-22 (6), point 2). The trial has the Premium's numbers and its own month; an admin «Senza
+limiti» has no lanes and no month, only a token ceiling. A number at zero means "this period does not count this lane"
+(the Gratuito has no questions or photos a day): it is never a bucket of one. All are plain values in
+`application.properties`, none set on Railway; changing one is a release, and `docs/prodotto/LIMITI.md` changes with it.
 
-| Property | Env var | Falls back to |
-|---|---|---|
-| `app.ai.paid.daily-user-call-cap` | `AI_PAID_DAILY_USER_CALL_CAP` | `app.ai.daily-user-call-cap` (25) |
-| `app.ai.paid.daily-box-advice-cap` | `AI_PAID_DAILY_BOX_ADVICE_CAP` | `app.ai.daily-box-advice-cap` (16) |
-| `app.ai.free.daily-user-call-cap` | `AI_FREE_DAILY_USER_CALL_CAP` | `app.ai.daily-user-call-cap` (25) |
-| `app.ai.free.daily-box-advice-cap` | `AI_FREE_DAILY_BOX_ADVICE_CAP` | `app.ai.daily-box-advice-cap` (16) |
-| `app.ai.paid.daily-photo-cap` | `AI_PAID_DAILY_PHOTO_CAP` | `app.ai.daily-photo-cap` (10) |
-| `app.ai.free.daily-photo-cap` | `AI_FREE_DAILY_PHOTO_CAP` | `app.ai.daily-photo-cap` (10) |
+| Property | Gratuito | Pro | Premium (and the trial) |
+|---|---|---|---|
+| `app.ai.month-euro.<plan>` — spend ceiling a month, in euros | `free` 0.20 | `pro` 1.00 | `premium` 3.00; `trial` 1.50 for its 14 days |
+| `app.ai.<plan>.daily-user-call-cap` — questions a day | — | 15 | 50 |
+| `app.ai.free.weekly-question-cap` — questions in the week of the plan's month | 5 | — | — |
+| `app.ai.<plan>.daily-photo-cap` — photos a day | — | 3 | 15 |
+| `app.ai.free.monthly-photo-cap` — photos in the plan's month | 3 | — | — |
+| `app.ai.<plan>.daily-box-advice-cap` — home comments a day | 16 | 16 | 16 |
+| `app.ai.<plan>.daily-athlete-token-cap` — tokens a day, every lane | 200,000 | 1,000,000 | 3,000,000 |
+
+`app.ai.daily-athlete-token-cap` (`AI_DAILY_ATHLETE_TOKEN_CAP`, 500,000) is now only the base of the admin «Senza limiti»,
+who has four times it (2,000,000 a day).
+
+**The month of a plan** (`RenewalMonth`) runs from its starting day to the same day of the next month, on calendar days
+(28-31), in the **Europe/Rome** zone for everybody (not the athlete's zone, which the browser sends); a day the month does
+not have becomes its last, like Stripe, and every renewal is computed from the original day. The starting day: for Pro and
+Premium `users.plan_since` (empty: `created_at`); for the Gratuito the end of the trial if there was one, else
+`created_at`; for the trial its start. **To restart a Pro's month by hand** (a plan given with SQL), write `plan_since =
+now()` with the plan: the month counts from that instant, and the spend before it does not. Three weeks of 7 days and a
+fourth up to the renewal (7-10), each with an equal share of the ceiling; inside a week, day *i* of *L* stops when the week
+has spent share × *i* / *L*. Nothing carries over to the next week or month.
+
+**What it costs the database**: today's spend comes from the read the buckets already do (`momentsFor`); the days before
+from one query per athlete (`spentInTheMonthBefore`, on the `(user_id, created_at)` index), kept in memory until midnight
+(at most 10,000 athletes, six hours). A thousand athletes are a thousand small queries a day, not one per call. The ledger
+keeps 90 days, so a month always fits.
 
 One more lane sits outside the plans: `app.ai.daily-note-read-cap` (`AI_DAILY_NOTE_READ_CAP`, 30),
 the reading of what an athlete writes for a note to remember. It used to be counted among the
@@ -2273,8 +2306,9 @@ An unrecognised plan value, or an account that cannot be read, is treated as `FR
 
 Per athlete, per day, counted in three lanes that do not borrow from each other:
 
-- **25 questions** — everything the athlete starts by typing: chat, meal estimates, gym-card and
-  training-plan generation, the two nightly jobs.
+- **The questions of the plan** (since 22/11: 15 a day on Pro, 50 on Premium and the trial, 5 a week on the Gratuito; 25
+  for everybody before) — everything the athlete starts by typing: chat, meal estimates, gym-card and training-plan
+  generation.
 - **16 card comments** (`advice:*`) — the four cards that write on their own: three on the home, with no
   ceiling per card (a workout recorded rewrites them), and, since 26/09/2026, the food card
   (`advice:box-nutrition`), at most 6 a day, on «Alimentazione» (`/diet`), where the food monitor moved. It is written the first time that page is opened after 04:00, no longer on the
@@ -2283,12 +2317,13 @@ Per athlete, per day, counted in three lanes that do not borrow from each other:
   coach card included), and the morning advice is written on the first opening after 04:00 of the home *or*
   of `/diet`, once a day - the same rule on both pages, and the same re-check before paying: **expect
   `advice:box-nutrition` to rise back** after that deploy to about one a day per athlete who opens the home,
-  which is what it was before 26/09. Still nothing to set; `AI_DAILY_BOX_ADVICE_CAP` still bounds it.
-- **5 photographs** (`photo:*`) — `diet-scan`, `gym-scan`, `blocks-scan`, `meal-estimate`, and a chat message that
+  which is what it was before 26/09. Still nothing to set; the plan's `daily-box-advice-cap` still bounds it.
+- **The photographs of the plan** (`photo:*`; since 22/11 3 a day on Pro, 15 on Premium and the trial, 3 a month on the
+  Gratuito) — `diet-scan`, `gym-scan`, `blocks-scan`, `meal-estimate`, and a chat message that
   carries images. An image is folded into the prompt as tokens and costs several times a sentence,
   so counting one as a question bounded the number of requests and not the bill.
 
-Running out of photographs does not touch the 25: the athlete is told they can keep asking in
+Running out of photographs does not touch the questions: the athlete is told they can keep asking in
 writing, and they can. Embeddings and note extraction are outside all three.
 
 ### Reading what the AI actually costs

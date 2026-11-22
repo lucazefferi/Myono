@@ -39,7 +39,8 @@ class ReadingANoteIsNotAQuestionTest {
     // no token cap, 30 note readings.
     private final AiBudgetGuard guard = new AiBudgetGuard(
             calls, new RateLimiter(), new IdGenerator(), TestClocks.utc(), TestPlans.of(mock(UserAccountRepository.class), AdminAccounts.none()),
-            10, 25, 16, 5, 25, 16, 5, 2000, 20, 0, 30, 0);
+                TestCaps.same(25, 16, 5, 0), TestCaps.monthly(calls),
+                10, 2000, 20, 0, 30);
 
     /**
      * The questions are the rows that name no lane - no colon in the tag - and a lane is a prefix

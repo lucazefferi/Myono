@@ -35,7 +35,9 @@ class AiBatchSlotTest {
         return new AiBudgetGuard(
                 mock(AiCallRepository.class), new RateLimiter(), mock(IdGenerator.class),
                 TestClocks.utc(),
-                TestPlans.of(mock(UserAccountRepository.class), AdminAccounts.none()), 10, 100, 10, 5, 100, 10, 5, 0, sharedSlots, 0, 30, 0);
+                TestPlans.of(mock(UserAccountRepository.class), AdminAccounts.none()),
+                TestCaps.same(100, 10, 5, 0), TestCaps.monthly(mock(AiCallRepository.class)),
+                10, 0, sharedSlots, 0, 30);
     }
 
     @Test

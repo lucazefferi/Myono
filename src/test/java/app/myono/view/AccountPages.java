@@ -207,7 +207,7 @@ public final class AccountPages {
             CurrentUserProvider current = mock(CurrentUserProvider.class);
             when(current.get()).thenReturn(new CurrentUser(ATHLETE, "giulia@example.com", "Giulia", Role.USER));
             when(plans.inForce(ATHLETE)).thenReturn(
-                    new app.myono.service.AthletePlans.InForce(app.myono.model.PlanInForce.FREE, null));
+                    new app.myono.service.AthletePlans.InForce(app.myono.model.PlanInForce.FREE, null, null));
             mvc = MockMvcBuilders.standaloneSetup(new app.myono.controller.PrivacyController(gdpr, plans, current,
                     mock(app.myono.security.SessionTerminator.class),
                     new app.myono.security.PasswordAttempts(new RateLimiter()))).build();

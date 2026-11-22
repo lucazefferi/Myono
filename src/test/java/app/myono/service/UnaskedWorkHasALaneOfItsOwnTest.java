@@ -42,7 +42,8 @@ class UnaskedWorkHasALaneOfItsOwnTest {
     // no token cap, 30 note readings.
     private final AiBudgetGuard guard = new AiBudgetGuard(
             calls, new RateLimiter(), new IdGenerator(), TestClocks.utc(), TestPlans.of(mock(UserAccountRepository.class), AdminAccounts.none()),
-            10, 25, 16, 5, 25, 16, 5, 100, 20, 0, 30, 0);
+                TestCaps.same(25, 16, 5, 0), TestCaps.monthly(calls),
+                10, 100, 20, 0, 30);
 
     private long refusals(String reason) {
         return refusalLines.of(reason);
