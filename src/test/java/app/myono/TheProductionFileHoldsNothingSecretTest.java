@@ -61,7 +61,7 @@ class TheProductionFileHoldsNothingSecretTest {
                 "spring.ai.openai.api-key=nothing",
                 "app.alert.email-api-key=nothing",
                 "app.client-secret=nothing",
-                "app.ai.unlimited-accounts=someone@example.com",
+                "app.admin-accounts=someone@example.com",
                 "# scrivere a someone@example.com",
                 "app.ai.daily-platform-call-cap=${AI_DAILY_PLATFORM_CALL_CAP:1000}",
                 "app.token=sk-proj1",

@@ -85,101 +85,93 @@
     </section>
 
     <!--/* ---------- what it has been doing ---------- */-->
-    <section class="card weight-trend" th:if="${trend.exists()}">
-        <h2 class="card-h" th:text="#{weight.trend.heading}">The trend</h2>
-
+    <section class="card weight-trend" id="andamento" th:if="${trend.exists()}">
         <!--/*
-          Le pesate, la piu' vecchia a sinistra: un punto ciascuna e una linea che li unisce.
+          L'andamento (22/11, DECISIONI 2026-11-22 (7) e la regola dei grafici in src/main/resources/CLAUDE.md): i periodi
+          come pulsanti - 30, 90, 180 giorni e tutto -, la media con la fascia, le pesate come puntini solo a 30 giorni, e il
+          dito che dice data e valore sopra al grafico. Fino ad allora ogni pesata era un punto alla stessa distanza dalla
+          precedente, e l'oscillazione di ogni giorno sembrava l'andamento: Davide, «diventa un grafico tutto a punte».
 
-          Erano colonne alte quanto il posto della lettura fra la piu' leggera e la piu' pesante
-          della finestra, e con tre pesate dentro mezzo chilo disegnavano un crollo: "non ha senso
-          cosi', metti grafico a punti con linea che li unisce e metti in scala da 0 a 100 con
-          scarti di 20 kg". Poi, su richiesta, l'asse e' diventato ±15, ±10 e infine ±5 kg attorno
-          al peso di oggi, con una riga ogni 2 (WeightChart.HALF_RANGE_KG): un asse che non si
-          adatta alle pesate e' la parte che conta - mezzo chilo si vede per quello che e'.
-
-          Le coordinate arrivano gia' calcolate come attributi: la nostra Content-Security-Policy non
-          ammette ne' stile ne' script in linea, quindi un SVG i cui numeri stanno negli attributi e'
-          l'unico disegnabile - la stessa ragione per cui l'anello porta il suo scostamento come
-          attributo.
-
-          Nessuna data sotto ogni punto: trenta pesate su uno schermo da 390 pixel sono una data ogni
-          dodici, e la prima versione le stampava ruotate finche' non diventavano una macchia grigia.
-          I due estremi sono scritti sotto, che e' quanto serve per collocare il disegno nel tempo.
-
-          E nessun <title> dentro ai punti, che sarebbe stata la scorciatoia per un suggerimento al
-          tocco: il parser di Thymeleaf tratta <title> come elemento speciale dell'intestazione e la
-          variabile del ciclo non arriva dentro - pagina 500, verificata. Non e' una perdita: su un
-          telefono non esiste il passaggio del dito sopra un punto da tre pixel, e le cifre che
-          contano - il peso di oggi, i due scarti, la distanza dall'obiettivo - sono scritte sopra
-          al disegno a caratteri interi.
+          Le coordinate le calcola WeightChart e arrivano come attributi: la Content-Security-Policy non ammette stile ne'
+          script in linea. Le date sotto sono due, gli estremi: trenta date su 390 pixel erano una macchia grigia.
         */-->
-        <!--/* data-when-seen: la linea comincia a correre quando il grafico e' inquadrato. La carta
-             sta sotto la carta di oggi, quindi spesso e' fuori schermo al caricamento - senza questo
-             l'atleta ci arriverebbe scorrendo e la troverebbe gia' disegnata. */-->
-        <svg class="weight-chart" th:unless="${weightHistory.isEmpty()}" data-when-seen
-             th:attr="viewBox=${weightHistory.viewBox()}" role="img" focusable="false"
-             th:attrappend="aria-label=#{weight.trend.heading}">
-            <!--/* Le righe dell'asse e il numero al loro capo sinistro. */-->
-            <g th:each="rule : ${weightHistory.grid()}">
-                <line class="weight-grid"
+        <div class="phone-trend-top weight-trend-top">
+            <h2 class="card-h" th:text="#{weight.trend.heading}">The trend</h2>
+            <nav class="phone-ranges weight-ranges" th:attr="aria-label=#{weight.range}">
+                <a th:each="r : ${T(app.myono.dto.WeightChart.Range).values()}" class="phone-range"
+                   th:href="@{/weight(periodo=${r.code()})} + '#andamento'"
+                   th:attr="aria-current=${r == weightHistory.range()} ? 'page' : null,
+                            aria-label=#{${'weight.range.' + r.code() + '.long'}}"
+                   th:text="#{${'weight.range.' + r.code()}}">30 D</a>
+            </nav>
+        </div>
+
+        <!--/* Un periodo senza pesate (revisione del 22/11): la carta c'è perché una pesata c'è, ma non in questi giorni,
+              e senza questa riga restavano il titolo e i pulsanti. «Tutto» non è mai vuoto qui. */-->
+        <p class="muted weight-range-empty" th:if="${weightHistory.isEmpty()}" th:text="#{weight.chart.none}">No
+            weigh-ins in this period.</p>
+        <div class="chart-touch" data-chart-touch th:unless="${weightHistory.isEmpty()}"
+             th:with="d30=${weightHistory.range().name() == 'D30'}, grain=${weightHistory.grain().name()}">
+            <!--/* Il fumetto del dito: lo riempie app.js («Il dito sui grafici») dall'elenco dei punti qui sotto. */-->
+            <div class="chart-bubble" hidden aria-live="polite">
+                <span class="chart-bubble-when"></span>
+                <span class="chart-bubble-values"><b class="chart-bubble-value"></b></span>
+                <span class="chart-bubble-sub"></span>
+            </div>
+            <!--/* data-when-seen: la linea comincia a correre quando il grafico e' inquadrato. */-->
+            <svg class="weight-chart" data-when-seen tabindex="0"
+                 th:attr="viewBox=${weightHistory.viewBox()}" role="img"
+                 th:attrappend="aria-label=#{weight.trend.heading}">
+                <g th:each="rule : ${weightHistory.grid()}">
+                    <line class="weight-grid"
+                          th:attr="x1=${weightHistory.gridLeft()}, x2=${weightHistory.gridRight()},
+                                   y1=${rule.y()}, y2=${rule.y()}"/>
+                    <text class="weight-grid-label" x="26" th:attr="y=${rule.y()}"
+                          text-anchor="end" dominant-baseline="middle"
+                          th:text="${rule.kgLabel(#locale)}">78</text>
+                </g>
+                <!--/* L'obiettivo, verde e tratteggiato, solo quando cade nell'asse: piu' lontano lo dice la frase sopra. */-->
+                <line class="weight-target-line" th:if="${weightHistory.hasTarget()}"
+                      pathLength="100" stroke-dasharray="100" stroke-dashoffset="0"
                       th:attr="x1=${weightHistory.gridLeft()}, x2=${weightHistory.gridRight()},
-                               y1=${rule.y()}, y2=${rule.y()}"/>
-                <text class="weight-grid-label" x="26" th:attr="y=${rule.y()}"
-                      text-anchor="end" dominant-baseline="middle"
-                      th:text="${rule.kgLabel(#locale)}">77,5</text>
-            </g>
-            <!--/*
-              La riga dell'obiettivo, verde, per tutta la larghezza del grafico.
-
-              Corre da sinistra a destra come quella del peso e nello stesso tempo: sono la stessa
-              cosa vista due volte - dove sei e dove volevi essere - e disegnarle con due andature
-              diverse le farebbe leggere come due grafici sovrapposti. Stesso espediente, per la
-              stessa ragione: pathLength="100" rende il tratteggio indipendente dalla lunghezza vera,
-              e lo scostamento a zero nell'attributo tiene giusta la riga da ferma.
-
-              Solo quando l'obiettivo cade dentro all'asse. Fuori, sarebbe una riga schiacciata
-              contro un bordo che dice "e' da quella parte" invece di dire dov'e', e la frase sopra
-              al grafico lo dice gia' in chilogrammi.
-            */-->
-            <line class="weight-target-line" th:if="${weightHistory.hasTarget()}"
-                  pathLength="100" stroke-dasharray="100" stroke-dashoffset="0"
-                  th:attr="x1=${weightHistory.gridLeft()}, x2=${weightHistory.gridRight()},
-                           y1=${weightHistory.targetY()}, y2=${weightHistory.targetY()}"/>
-
-            <!--/*
-              Solo da due pesate in su: una linea orizzontale tirata attraverso un punto solo
-              racconterebbe una stabilita' che nessuno ha misurato.
-
-              pathLength="100" e' quello che rende animabile il disegno senza sapere quanto e' lunga
-              la linea. La lunghezza vera dipende da quante pesate ci sono e da quanto salgono e
-              scendono, cioe' cambia da un atleta all'altro e da un giorno all'altro, e un fotogramma
-              CSS non puo' conoscerla. Dichiarando che il percorso "e' lungo 100", tratteggio e
-              scostamento si calcolano su quella scala per chiunque.
-
-              Lo scostamento a zero sta nell'attributo, quindi il disegno fermo e' quello giusto: chi
-              ha chiesto meno movimento, chi ha gli script spenti e chi arriva a pagina gia' scorsa
-              vede la linea intera. L'animazione parte da 100 e arriva li'.
-            */-->
-            <!--/* Una CURVA e non una spezzata: "tutti i grafici periodizzati in app devono
-                 avere andamento tangenziale curvo, non a linee rette". <path> e non <polyline>,
-                 quindi il disegno e' una cubica per intervallo; pathLength="100" continua a valere
-                 - e' cio' che rende animabile il tratteggio senza sapere quanto e' lunga la linea,
-                 e su un <path> funziona esattamente come prima. */-->
-            <path class="weight-line" th:if="${!weightHistory.line().isEmpty()}"
-                  pathLength="100" stroke-dasharray="100" stroke-dashoffset="0"
-                  th:attr="d=${weightHistory.line()}"/>
-            <!--/* Ogni punto si accende quando la linea lo raggiunge. Il ritardo e' una classe e non
-                 uno stile in linea: la nostra Content-Security-Policy non ammette il secondo, ed e'
-                 lo stesso espediente delle altezze "line-N" di tutti gli altri grafici. */-->
-            <circle class="weight-dot" th:each="dot : ${weightHistory.dots()}" r="3.5"
-                    th:classappend="${dot.lightsAt()}"
-                    th:attr="cx=${dot.cx()}, cy=${dot.cy()}"/>
-        </svg>
-        <p class="weight-span" th:unless="${weightHistory.isEmpty()}">
-            <span th:text="${weightHistory.dots()[0].day()}">16/07</span>
-            <span th:text="${weightHistory.dots()[weightHistory.dots().size() - 1].day()}">15/08</span>
-        </p>
+                               y1=${weightHistory.targetY()}, y2=${weightHistory.targetY()}"/>
+                <!--/* La fascia: dalla pesata piu' bassa alla piu' alta dei 7 giorni, della settimana o del mese. */-->
+                <path class="chart-band" th:if="${!weightHistory.band().isEmpty()}" th:attr="d=${weightHistory.band()}"/>
+                <!--/* Le pesate, solo a 30 giorni («il peso solo a 30 giorni»): ognuna si accende quando la linea la raggiunge. */-->
+                <circle class="weight-dot chart-reading" th:each="dot : ${weightHistory.readings()}" r="2.5"
+                        th:classappend="${dot.lightsAt()}" th:attr="cx=${dot.cx()}, cy=${dot.cy()}"/>
+                <!--/* La media, una curva che non inventa (SmoothPath); pathLength="100" rende animabile il tratteggio. */-->
+                <path class="weight-line" th:if="${!weightHistory.line().isEmpty()}"
+                      pathLength="100" stroke-dasharray="100" stroke-dashoffset="0"
+                      th:attr="d=${weightHistory.line()}"/>
+                <circle class="weight-dot chart-last" r="4.5" th:classappend="${weightHistory.last().lightsAt()}"
+                        th:attr="cx=${weightHistory.last().cx()}, cy=${weightHistory.last().cy()}"/>
+                <line class="chart-guide" hidden th:attr="y1=${weightHistory.guideTop()}, y2=${weightHistory.guideBottom()}"
+                      x1="0" x2="0"/>
+                <circle class="chart-hit" r="6" hidden cx="0" cy="0"/>
+            </svg>
+            <!--/* I punti che il dito trova, con le parole del fumetto nella lingua della pagina. */-->
+            <ol class="chart-points" hidden>
+                <li th:each="p : ${weightHistory.points()}" th:attr="data-x=${p.x()}, data-y=${p.y()}">
+                    <span data-when th:text="${grain == 'MONTH'} ? ${when.formatDate(p.day(), 'MMMM yyyy')}
+                            : (${grain == 'WEEK'} ? #{weight.chart.week(${when.formatDate(p.day(), 'd MMM')})}
+                            : ${when.formatDate(p.day(), 'EEE d MMM')})">sab 7 nov</span>
+                    <span data-value th:text="${#numbers.formatDecimal(d30 and p.reading() != null ? p.reading() : p.mean(), 1, 1)} + ' kg'">82,9 kg</span>
+                    <span data-sub th:if="${grain == 'MEAN7' and d30}"
+                          th:text="#{weight.chart.mean7(${#numbers.formatDecimal(p.mean(), 1, 1)})}">media 7 giorni 82,9 kg</span>
+                    <span data-sub th:if="${grain == 'MEAN7' and !d30 and p.reading() != null}"
+                          th:text="#{weight.chart.reading(${#numbers.formatDecimal(p.reading(), 1, 1)})}">pesata 82,6 kg</span>
+                    <span data-sub th:if="${grain != 'MEAN7'}"
+                          th:text="#{weight.chart.spread(${#numbers.formatDecimal(p.low(), 1, 1)}, ${#numbers.formatDecimal(p.high(), 1, 1)}, ${p.count()})}">da 81,9 a 83,4 kg · 5 pesate</span>
+                </li>
+            </ol>
+            <p class="weight-span">
+                <span th:text="${when.formatDate(weightHistory.from(), grain == 'MONTH' ? 'MMM yyyy' : 'd MMM')}">24 ott</span>
+                <span th:text="${when.formatDate(weightHistory.to(), grain == 'MONTH' ? 'MMM yyyy' : 'd MMM')}">22 nov</span>
+            </p>
+            <p class="chart-foot" th:text="#{${d30 ? 'weight.chart.foot.D30' : 'weight.chart.foot.' + grain}}">
+                The line is the 7-day average.</p>
+        </div>
     </section>
 
     <!--/* Nothing yet: the command is right above, and the sentence says what the page becomes. */-->

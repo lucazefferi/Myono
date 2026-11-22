@@ -45,10 +45,19 @@ class AChartSpeaksWhereTouchedTest {
                 .replaceAll("(?m)^\\s*//.*$", "");
     }
 
+    /**
+     * Dal 22/11 il dito tenuto e spostato di lato aggiorna il valore (Davide, la regola dei grafici), e lo scorrimento resta
+     * muto in un altro modo: il canvas lascia la verticale alla pagina ({@code touch-action: pan-y}), il browser manda
+     * {@code pointercancel} quando il dito scorre, e senza uno spostamento di lato il valore se ne va.
+     */
     @Test
-    @DisplayName("un valore compare a un tocco, non a un dito che scorre la pagina")
+    @DisplayName("il dito di lato aggiorna il valore, un dito che scorre la pagina non lo lascia")
     void onlyATapShowsAValue() throws IOException {
-        assertThat(theChartsCode()).containsPattern("events:\\s*\\[\\s*'click'\\s*\\]");
+        String code = theChartsCode();
+        assertThat(code).containsPattern("events:\\s*\\[\\s*'pointerdown',\\s*'pointermove',\\s*'click'\\s*\\]");
+        assertThat(code).contains("canvas.addEventListener('pointercancel'").contains("!start.side");
+        assertThat(Files.readString(Path.of("src/main/resources/static/css/app.css")))
+                .contains(".chart-box canvas { touch-action: pan-y; }");
     }
 
     @Test

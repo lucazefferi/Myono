@@ -95,18 +95,21 @@ class TheResetSaysWhatItErasesTest {
     }
 
     /** Ogni tabella tenuta di proposito, e la parola che la nomina in quello che resta. */
-    private static final Map<String, List<String>> STAYS = Map.of(
-            "ai_calls", List.of("uso del coach", "coach use"),
-            "health_request_limits", List.of("limiti del giorno", "day's limits"),
-            "user_disciplines", List.of("discipline", "disciplines"),
-            "user_goals", List.of("obiettivi", "goals"),
-            "user_photos", List.of("foto", "photo"),
-            "athlete_weeks", List.of("Riorganizza la settimana", "Rearrange the week"),
-            "athlete_week_days", List.of("Riorganizza la settimana", "Rearrange the week"),
+    private static final Map<String, List<String>> STAYS = Map.ofEntries(
+            Map.entry("ai_calls", List.of("uso del coach", "coach use")),
+            Map.entry("health_request_limits", List.of("limiti del giorno", "day's limits")),
+            Map.entry("user_disciplines", List.of("discipline", "disciplines")),
+            Map.entry("user_goals", List.of("obiettivi", "goals")),
+            Map.entry("user_photos", List.of("foto", "photo")),
+            Map.entry("athlete_weeks", List.of("Riorganizza la settimana", "Rearrange the week")),
+            Map.entry("athlete_week_days", List.of("Riorganizza la settimana", "Rearrange the week")),
             // Le letture spente da «I tuoi consensi» (V172): una scelta, come i giorni toccati in «Riorganizza».
-            "phone_reads_off", List.of("letture spente", "readings switched off"),
+            Map.entry("phone_reads_off", List.of("letture spente", "readings switched off")),
             // Quello che ha accettato entrando (V214, 07/11): un accordo detto resta detto.
-            "agreements", List.of("accordo del test", "test agreement"));
+            Map.entry("agreements", List.of("accordo del test", "test agreement")),
+            // Le aperture dell'app e i cambi di piano (V246): conti dell'uso, come quelli del coach.
+            Map.entry("app_opens", List.of("aperture dell'app", "app openings")),
+            Map.entry("account_changes", List.of("cambi di piano", "plan changes")));
 
     @Test
     @DisplayName("ogni tabella che il reset svuota ha la sua parola in «cosa se ne va», nei due pacchetti")

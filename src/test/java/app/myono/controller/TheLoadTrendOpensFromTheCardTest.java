@@ -191,6 +191,10 @@ class TheLoadTrendOpensFromTheCardTest {
                 .as("e ogni seduta le sue ripetizioni: 65 per 6 dopo 60 per 8 non e' una salita")
                 .contains("\u00d7 6")
                 .contains("La serie più pesante di ogni seduta");
+        assertThat(html).as("il dito (22/11): il contenitore, il fumetto, il grafico che prende il fuoco, la riga e il punto acceso, i punti")
+                .contains("data-chart-touch").contains("class=\"chart-bubble\"").contains("tabindex=\"0\"")
+                .contains("class=\"chart-guide\"").contains("class=\"chart-hit\"").contains("<ol class=\"chart-points\" hidden>")
+                .contains("<span data-value>65 kg</span>").contains("<span data-sub>× 6</span>");
     }
 
     /**

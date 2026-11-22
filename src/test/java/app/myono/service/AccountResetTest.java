@@ -73,7 +73,11 @@ public class AccountResetTest {
             "phone_reads_off",
             // Quello che ha accettato entrando (V214, 07/11): l'NDA e il messaggio del test. Un accordo detto resta detto, e
             // ricominciare da capo non deve riportare al percorso del test.
-            "agreements");
+            "agreements",
+            // Le aperture dell'app e i cambi di piano o di stato fatti da un admin (V246): conti dell'uso e del conto, come
+            // il registro delle chiamate, non dati che l'atleta ha scritto; e un reset che li togliesse cancellerebbe chi
+            // gli ha dato il piano.
+            "app_opens", "account_changes");
 
     /**
      * Che il lettore delle migrazioni stia davvero leggendo.

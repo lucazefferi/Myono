@@ -52,6 +52,16 @@ class ASchedulePlanLandsOnTheCalendarIT extends DatabaseIntegrationTestBase {
     @Autowired private TrainingPlanService library;
     @Autowired private ProgrammeService programme;
     @Autowired private AthleteClock clock;
+    @Autowired private AthletePlans athletePlans;
+
+    /**
+     * Mette l'atleta sul Premium, che ha i piani gara (22/11, lotto 6): un piano con la gara, nuovo o diventato tale da
+     * «Modifica il piano», è suo, e il Gratuito di un account appena inserito riceve la frase del piano.
+     */
+    private void onPremium(UUID athlete) {
+        jdbc.update("UPDATE users SET plan = 'PREMIUM' WHERE id = ?", athlete);
+        athletePlans.forget(athlete);
+    }
 
     private UUID aRun(UUID athlete, String name, int metres) {
         UUID id = UUID.randomUUID();
@@ -163,6 +173,13 @@ class ASchedulePlanLandsOnTheCalendarIT extends DatabaseIntegrationTestBase {
         for (DayOfWeek day : DayOfWeek.values()) {
             everyDay.add(new Entry(day, run));
         }
+
+        // Il Gratuito non apre un piano gara (revisione del 22/11): la settimana tipo non passava dal controllo del piano.
+        assertThat(plans.create(athlete, new SchedulePlanService.Request(null, everyDay, 8, event, false, false)).error())
+                .isEqualTo(PlanFeatures.Feature.RACE_PLANS.messageKey());
+        assertThat(jdbc.queryForObject("SELECT count(*) FROM macro_cycles WHERE user_id = ?", Long.class, athlete))
+                .isZero();
+        onPremium(athlete);
 
         var outcome = plans.create(athlete, new SchedulePlanService.Request(null, everyDay, 8, event, false, false));
 
@@ -334,6 +351,11 @@ class ASchedulePlanLandsOnTheCalendarIT extends DatabaseIntegrationTestBase {
         UUID race = UUID.randomUUID();
         jdbc.update("INSERT INTO athlete_events (id, user_id, event_on, kind, title) VALUES (?, ?, ?, 'RACE', 'Dieci')",
                 race, athlete, raceDay);
+        // «Modifica il piano» con una gara fa diventare il piano un piano gara: per il Gratuito no (revisione del 22/11).
+        assertThat(plans.edit(athlete, plan, new SchedulePlanService.Edit(null, everyDay(run), false, null, false,
+                race)).error()).isEqualTo(PlanFeatures.Feature.RACE_PLANS.messageKey());
+        assertThat(jdbc.queryForList("SELECT event_id FROM plan_events WHERE cycle_id = ?", UUID.class, plan)).isEmpty();
+        onPremium(athlete);
         for (int twice = 0; twice < 2; twice++) {
             assertThat(plans.edit(athlete, plan, new SchedulePlanService.Edit(null, everyDay(run), false, null, false,
                     race)).error()).isNull();
@@ -402,6 +424,7 @@ class ASchedulePlanLandsOnTheCalendarIT extends DatabaseIntegrationTestBase {
         UUID event = UUID.randomUUID();
         jdbc.update("INSERT INTO athlete_events (id, user_id, event_on, kind, title) VALUES (?, ?, ?, 'RACE', 'Maratona')",
                 event, athlete, race);
+        onPremium(athlete);
 
         var outcome = plans.create(athlete, new SchedulePlanService.Request(null,
                 List.of(new Entry(DayOfWeek.SUNDAY, run)), 8, event, false, false));

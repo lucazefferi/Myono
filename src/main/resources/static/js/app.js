@@ -1051,8 +1051,10 @@ window.myonoSchermoAcceso = (function () {
         // A value shows where a finger asks for it, and nowhere else. With Chart.js's default events
         // a finger scrolling the page was a touchmove on every chart it crossed, and each one kept
         // a label nobody had asked for: «queste scritte non devono apparire di default ma solo quando
-        // utente clicca un punto» (25/09). A tap is a click; a scroll is not.
-        events: ['click'],
+        // utente clicca un punto» (25/09). Dal 22/11 il dito tenuto e spostato di lato aggiorna il valore (la regola
+        // dei grafici, «Il dito sui grafici»): il canvas ha touch-action: pan-y, quindi in verticale la pagina scorre e
+        // il browser manda pointercancel, che qui sotto toglie il valore se il dito non si era mosso di lato.
+        events: ['pointerdown', 'pointermove', 'click'],
         interaction: { mode: 'index', intersect: false },
         scales: {
           x: { ticks: { maxTicksLimit: 6, color: muted }, grid: { display: false } },
@@ -1062,9 +1064,27 @@ window.myonoSchermoAcceso = (function () {
         },
         plugins: {
           legend: { labels: { color: ink } },
-          tooltip: asRead ? { callbacks: { label: (item) => `${item.dataset.label}: ${asRead(item.parsed.y)}` } } : {},
+          // Sopra al punto, non sopra al dito: il dito copre quello che sta sotto (22/11).
+          tooltip: { yAlign: 'bottom', ...(asRead ? { callbacks: { label: (item) => `${item.dataset.label}: ${asRead(item.parsed.y)}` } } : {}) },
         },
       },
+    });
+    // Un dito che parte sul grafico e scorre la pagina non è una domanda: il browser prende il gesto (pointercancel), e
+    // senza uno spostamento di lato il valore se ne va, come in «Il dito sui grafici».
+    let start = null;
+    canvas.addEventListener('pointerdown', (event) => { start = { x: event.clientX, side: false }; });
+    canvas.addEventListener('pointermove', (event) => {
+      if (start && Math.abs(event.clientX - start.x) > 10) start.side = true;
+    });
+    canvas.addEventListener('pointerup', () => { start = null; });
+    canvas.addEventListener('pointercancel', () => {
+      const chart = Chart.getChart(canvas);
+      if (chart && start && !start.side) {
+        chart.setActiveElements([]);
+        chart.tooltip.setActiveElements([], { x: 0, y: 0 });
+        chart.update();
+      }
+      start = null;
     });
   }
 
@@ -7941,7 +7961,7 @@ window.myonoDito = (function () {
       img.src = img.getAttribute('data-src');
       img.removeAttribute('data-src');
     });
-    // E il consumo del modello si rilegge (04/10, solo per gli account di AI_CONTEXT_ACCOUNTS): una risposta
+    // E il consumo del modello si rilegge (04/10, solo per gli admin (ADMIN_ACCOUNTS)): una risposta
     // della chat arriva senza una pagina nuova, e il menu avrebbe ancora le cifre di prima.
     var spend = document.getElementById('ai-spend');
     if (spend && window.htmx) {
@@ -11765,5 +11785,135 @@ document.addEventListener('toggle', function (event) {
     var riquadro = document.getElementById('comment-load');
     if (!riquadro || riquadro.classList.contains('htmx-request') || !window.htmx) return;
     window.htmx.ajax('POST', '/dashboard/comment/load?auto=true', { target: '#comment-load', swap: 'outerHTML' });
+  });
+})();
+
+
+/* ---------------------------------------------------------------------------
+ * Il dito sui grafici (22/11, la regola dei grafici in src/main/resources/CLAUDE.md, DECISIONI 2026-11-22 (7)).
+ *
+ * Davide: «toccando un punto del grafico appare sopra la data precisa e il valore corrispondente, spostando il dito mentre
+ * tengo premuto aggiorna automaticamente il valore mostrato. Per qualsiasi grafico in app». Un grafico porta
+ * [data-chart-touch] attorno al suo SVG, e dentro: il fumetto (.chart-bubble), la riga e il punto acceso nell'SVG
+ * (.chart-guide, .chart-hit, .chart-hit-2 per una seconda serie), e l'elenco nascosto dei punti (.chart-points > li con
+ * data-x, data-y, data-y2 nelle coordinate del viewBox, e le parole del fumetto scritte dal server nella lingua della pagina:
+ * [data-when], [data-value], [data-value-2], [data-sub]). Lo script non scrive una parola sua.
+ *
+ * Il fumetto resta dopo aver alzato il dito (Davide: «quando alzi il dito il riquadro resta») e se ne va toccando fuori dai
+ * grafici o un altro grafico: un valore a schermo alla volta. In verticale il dito fa scorrere la pagina (touch-action:
+ * pan-y nel foglio): il browser manda pointercancel, e se il dito non si era mosso di lato il fumetto se ne va - era uno
+ * scorrimento, non una domanda. Ascolti sul documento: un grafico arrivato con uno scambio o con la pagina nuova è coperto.
+ * ------------------------------------------------------------------------- */
+(function () {
+  "use strict";
+
+  var DI_LATO_PX = 10;
+  var tenuto = null;
+
+  function puntoVicino(box, svg, clientX) {
+    var rect = svg.getBoundingClientRect();
+    var vb = svg.viewBox && svg.viewBox.baseVal;
+    if (!vb || !rect.width) return null;
+    var x = (clientX - rect.left) * vb.width / rect.width + vb.x;
+    var migliore = null;
+    var distanza = Infinity;
+    box.querySelectorAll('.chart-points > li').forEach(function (li) {
+      var d = Math.abs(parseFloat(li.getAttribute('data-x')) - x);
+      if (d < distanza) { distanza = d; migliore = li; }
+    });
+    return migliore;
+  }
+
+  function scrivi(box, selettore, li, campo) {
+    var dove = box.querySelector(selettore);
+    if (!dove) return;
+    var da = li.querySelector(campo);
+    dove.textContent = da ? da.textContent.trim() : '';
+  }
+
+  function accendi(svg, selettore, x, y) {
+    var punto = svg.querySelector(selettore);
+    if (!punto) return;
+    if (y === null || y === '' || isNaN(parseFloat(y))) { punto.setAttribute('hidden', ''); return; }
+    punto.setAttribute('cx', x);
+    punto.setAttribute('cy', y);
+    punto.removeAttribute('hidden');
+  }
+
+  function mostra(box, svg, li) {
+    if (!li || box._chartAt === li) return;
+    box._chartAt = li;
+    var x = li.getAttribute('data-x');
+    var riga = svg.querySelector('.chart-guide');
+    if (riga) { riga.setAttribute('x1', x); riga.setAttribute('x2', x); riga.removeAttribute('hidden'); }
+    accendi(svg, '.chart-hit:not(.chart-hit-2)', x, li.getAttribute('data-y'));
+    accendi(svg, '.chart-hit-2', x, li.getAttribute('data-y2'));
+    var fumetto = box.querySelector('.chart-bubble');
+    if (!fumetto) return;
+    scrivi(box, '.chart-bubble-when', li, '[data-when]');
+    scrivi(box, '.chart-bubble-value', li, '[data-value]');
+    scrivi(box, '.chart-bubble-value-2', li, '[data-value-2]');
+    scrivi(box, '.chart-bubble-sub', li, '[data-sub]');
+    fumetto.removeAttribute('hidden');
+    box.classList.add('is-touched');
+    // Sopra al punto, e dentro al riquadro del grafico anche vicino ai bordi.
+    var rect = svg.getBoundingClientRect();
+    var vb = svg.viewBox.baseVal;
+    var sinistra = rect.left - box.getBoundingClientRect().left + (parseFloat(x) - vb.x) * rect.width / vb.width;
+    var meta = fumetto.offsetWidth / 2;
+    fumetto.style.left = Math.max(meta, Math.min(box.clientWidth - meta, sinistra)) + 'px';
+  }
+
+  function nascondi(box) {
+    box._chartAt = null;
+    box.classList.remove('is-touched');
+    box.querySelectorAll('.chart-bubble, .chart-guide, .chart-hit').forEach(function (el) {
+      el.setAttribute('hidden', '');
+    });
+  }
+
+  document.addEventListener('pointerdown', function (event) {
+    var svg = event.target.closest ? event.target.closest('[data-chart-touch] svg') : null;
+    var box = svg ? svg.closest('[data-chart-touch]') : null;
+    document.querySelectorAll('[data-chart-touch].is-touched').forEach(function (altro) {
+      if (altro !== box) nascondi(altro);
+    });
+    if (!box) return;
+    // Niente fuoco al tocco: il bordo del fuoco è per la tastiera, e al dito resta un riquadro attorno al grafico.
+    event.preventDefault();
+    tenuto = { box: box, svg: svg, id: event.pointerId, x0: event.clientX, diLato: false };
+    mostra(box, svg, puntoVicino(box, svg, event.clientX));
+  });
+
+  document.addEventListener('pointermove', function (event) {
+    if (!tenuto || event.pointerId !== tenuto.id) return;
+    if (Math.abs(event.clientX - tenuto.x0) > DI_LATO_PX) tenuto.diLato = true;
+    mostra(tenuto.box, tenuto.svg, puntoVicino(tenuto.box, tenuto.svg, event.clientX));
+  });
+
+  document.addEventListener('pointerup', function (event) {
+    if (tenuto && event.pointerId === tenuto.id) tenuto = null;
+  });
+
+  document.addEventListener('pointercancel', function (event) {
+    if (!tenuto || event.pointerId !== tenuto.id) return;
+    if (!tenuto.diLato) nascondi(tenuto.box);
+    tenuto = null;
+  });
+
+  // Con la tastiera: il grafico prende il fuoco (tabindex nel markup), le frecce scorrono i punti, Esc toglie il fumetto.
+  // Era il modo di leggere un check-up punto per punto senza il dito, e resta per ogni grafico.
+  document.addEventListener('keydown', function (event) {
+    var svg = event.target.closest ? event.target.closest('[data-chart-touch] svg') : null;
+    if (!svg) return;
+    var box = svg.closest('[data-chart-touch]');
+    var punti = Array.prototype.slice.call(box.querySelectorAll('.chart-points > li'));
+    if (!punti.length) return;
+    if (event.key === 'Escape') { nascondi(box); return; }
+    if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
+    event.preventDefault();
+    var at = punti.indexOf(box._chartAt);
+    var dopo = at < 0 ? punti.length - 1 : Math.max(0, Math.min(punti.length - 1, at + (event.key === 'ArrowRight' ? 1 : -1)));
+    mostra(box, svg, punti[dopo]);
   });
 })();

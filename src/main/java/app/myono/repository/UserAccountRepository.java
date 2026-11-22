@@ -72,6 +72,40 @@ public interface UserAccountRepository extends JpaRepository<UserAccount, UUID> 
     int replacePasswordHash(@Param("id") UUID id, @Param("checked") String checked,
             @Param("replacement") String replacement);
 
+    /**
+     * Fa partire la prova di 14 giorni di Premium, se spetta e l'account è attivo (V245; DECISIONI 2026-11-22 (10),
+     * punto 3: dall'attivazione, non dall'iscrizione), e dice se l'ha fatta partire lei.
+     *
+     * <p>Un'istruzione sola e condizionata, come {@link #openAllowanceWindow}: due richieste dello stesso atleta che
+     * leggono insieme «la prova spetta» la fanno partire una volta - la seconda aspetta la riga, vede
+     * {@code trial_owed} già falso e non cambia niente - e una prova partita non riparte mai, perché la stessa
+     * istruzione toglie {@code trial_owed}. Lo stato è nella condizione e non letto prima in Java, così vale per
+     * un'attivazione a mano con SQL come per il link di conferma di domani: chi attiva non deve ricordarsi della prova.
+     *
+     * <p><b>In una transazione sua</b> ({@code REQUIRES_NEW}), mai in quella di chi chiama. La lettura del piano arriva
+     * anche da dentro una transazione in sola lettura, dove l'UPDATE fallisce: unito a quella, il suo errore la segnava
+     * da annullare, e il {@code catch} di {@code AthletePlans} non bastava, perché al commit di chi chiama arrivava
+     * {@code UnexpectedRollbackException} - un 500 al posto della prova rimandata (revisione del 22/11,
+     * {@code TheTrialStartsOnceIT.insideAReadOnlyTransaction}). Da sola la prova parte anche lì, e un suo errore resta
+     * suo. Il costo è una seconda connessione per un istante, una volta per account. Senza {@code clearAutomatically}:
+     * chi la chiama dentro una sua transazione può avere entità in mano, e le colonne della prova l'entità non le
+     * riscrive (non aggiornabili).
+     *
+     * @return 1 se la prova è partita adesso, 0 se non spettava, era già partita o l'account non è attivo
+     */
+    @Modifying
+    @org.springframework.transaction.annotation.Transactional(
+            propagation = org.springframework.transaction.annotation.Propagation.REQUIRES_NEW)
+    @Query(value = """
+            UPDATE users SET trial_ends_at = :until, trial_owed = false
+            WHERE id = :id AND trial_owed AND trial_ends_at IS NULL AND account_status = 'ACTIVE'
+            """, nativeQuery = true)
+    int startTrial(@Param("id") UUID id, @Param("until") Instant until);
+
+    /** La fine della prova come la tiene il database, per chi ha perso la gara di {@link #startTrial}. */
+    @Query("SELECT u.trialEndsAt FROM UserAccount u WHERE u.id = :id")
+    Optional<Instant> findTrialEndsAt(@Param("id") UUID id);
+
     /** Where the open window started, as the database holds it - not as a copy in memory remembers it. */
     @Query("SELECT u.aiAllowanceFrom FROM UserAccount u WHERE u.id = :id")
     Optional<java.time.Instant> findAllowanceFrom(@Param("id") UUID id);

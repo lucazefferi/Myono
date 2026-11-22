@@ -27,9 +27,10 @@ import app.myono.model.UserAccount;
 import app.myono.repository.AiCallRepository;
 import app.myono.repository.ChatTurnContextRepository;
 import app.myono.repository.UserAccountRepository;
+import app.myono.security.AdminAccounts;
 
 /**
- * <b>Il contatore del menu: token e euro, oggi e nel mese, solo per chi è in {@code AI_CONTEXT_ACCOUNTS}</b>
+ * <b>Il contatore del menu: token e euro, oggi e nel mese, solo per chi è admin ({@code ADMIN_ACCOUNTS})</b>
  * (04/10, Luca: «solo per Davide e Luca metterei un conteggio nel menu laterale di token giornalieri spesi e
  * token mensili spesi, ovviamente calcolando anche il costo»; «usa la stessa variabile»).
  */
@@ -75,10 +76,10 @@ class AiSpendMeterTest {
     private static ChatTurnContexts listing(String emails) {
         UserAccountRepository accounts = mock(UserAccountRepository.class);
         when(accounts.findById(LUCA)).thenReturn(Optional.of(
-                new UserAccount(LUCA, "luca@example.com", "hash", "Luca", Instant.now())));
+                app.myono.TestAccounts.active(new UserAccount(LUCA, "luca@example.com", "hash", "Luca", Instant.now()))));
         when(accounts.findById(SOMEBODY)).thenReturn(Optional.of(
-                new UserAccount(SOMEBODY, "altro@example.com", "hash", "Altro", Instant.now())));
-        return new ChatTurnContexts(mock(ChatTurnContextRepository.class), app.myono.TestJson.mapper(), accounts, emails);
+                app.myono.TestAccounts.active(new UserAccount(SOMEBODY, "altro@example.com", "hash", "Altro", Instant.now()))));
+        return new ChatTurnContexts(mock(ChatTurnContextRepository.class), app.myono.TestJson.mapper(), new AdminAccounts(accounts, emails));
     }
 
     @Test
@@ -94,6 +95,34 @@ class AiSpendMeterTest {
         assertThat(AiSpendMeter.priceOf("gpt-4o-mini-2024-07-18").dollars(1_000_000, 0, 1_000_000))
                 .isEqualByComparingTo("0.75");
         assertThat(AiSpendMeter.priceOf("gpt-5-mini")).as("un modello che la tabella non ha").isNull();
+    }
+
+    /**
+     * Il prefisso vale solo per la versione datata (revisione del 22/11): «gpt-6-luna-pro» prendeva il prezzo di
+     * «gpt-6-luna», e un modello che costa di più si contava come quello di prima.
+     */
+    @Test
+    @DisplayName("un modello che comincia come uno della tabella non ne prende il prezzo; la sua versione datata sì")
+    void onlyTheDatedVersionTakesThePrice() {
+        assertThat(AiSpendMeter.priceOf("gpt-6-luna")).isNotNull();
+        assertThat(AiSpendMeter.priceOf("gpt-6-luna-2026-10-05")).isNotNull();
+        assertThat(AiSpendMeter.priceOf("gpt-6-luna-pro")).as("un altro modello").isNull();
+        assertThat(AiSpendMeter.priceOf("gpt-6-luna-pro-2026-10-05")).isNull();
+        assertThat(AiSpendMeter.priceOf("gpt-6-luna-2026-10")).as("una data a metà").isNull();
+    }
+
+    /**
+     * Un modello della chat senza prezzo spegneva i tetti in euro in silenzio: le sue chiamate valevano zero. Ora
+     * l'applicazione non parte, con un messaggio che dice il nome e cosa fare (revisione del 22/11).
+     */
+    @Test
+    @DisplayName("con un modello della chat senza prezzo il mese in euro non si costruisce, e dice perché")
+    void anUnpricedChatModelStopsTheStart() {
+        AiCallRepository ledger = mock(AiCallRepository.class);
+        org.assertj.core.api.Assertions.assertThatThrownBy(() -> new MonthlySpend(ledger, "gpt-6-luna-pro"))
+                .isInstanceOf(IllegalStateException.class)
+                .hasMessageContaining("gpt-6-luna-pro").hasMessageContaining("AiSpendMeter.PRICES");
+        new MonthlySpend(ledger, "gpt-6-luna");
     }
 
     @Test

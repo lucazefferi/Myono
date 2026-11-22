@@ -288,6 +288,30 @@ test('the iOS package is built unsigned and published only on demand', () => {
  * repository, non lancia npm - e che e' l'unico a vedere il certificato, il profilo e la chiave di App Store Connect.
  * E' la regola della chiave di Android (scan S-020), letta dal workflow come la prova sopra.
  */
+/*
+ * Le due spunte (Luca, 22/11: «crea la spunta anche per Android e per iOS»): a mano da main si sceglie la piattaforma.
+ * L'APK si pubblica solo con «android», TestFlight solo con «testflight», e una spunta sola compila solo la sua
+ * piattaforma; nessuna spunta compila tutte e due e non pubblica niente, come una pull request.
+ */
+test('each platform is built and published only when its box is ticked', () => {
+  const workflow = readFileSync('../.github/workflows/mobile.yml', 'utf8');
+  assert.match(workflow, /workflow_dispatch:\s*\n(?:\s*#.*\n)*\s*inputs:[\s\S]*\n\s*android:\s*\n/);
+  const jobs = Object.fromEntries(workflow.split(/\njobs:\n/)[1]
+    .split(/\n(?=  [a-z][a-z-]*:\n)/)
+    .map(job => [job.trim().split(':')[0], job.replace(/^\s*#.*$/gm, '')]));
+  assert.match(jobs['publish-android'], /if: github\.event_name == 'workflow_dispatch' && github\.ref == 'refs\/heads\/main' && inputs\.android/);
+  const passi = workflow.split('- name: ');
+  for (const [nome, spunta] of [['Android release build', 'android'], ['iOS device build', 'testflight'],
+      ['Package the unsigned .ipa', 'testflight']]) {
+    const passo = passi.find(p => p.startsWith(nome));
+    assert.ok(passo, nome);
+    assert.match(passo, new RegExp(`&& inputs\\.${spunta}`), `${nome} senza la sua spunta`);
+  }
+  // La matrice: una spunta sola, una piattaforma; altrimenti tutte e due.
+  assert.match(workflow, /inputs\.android && !inputs\.testflight\)\s*\n\s*&& '\[\{"platform":"android"/);
+  assert.match(workflow, /!inputs\.android && inputs\.testflight\)\s*\n\s*&& '\[\{"platform":"ios"/);
+});
+
 test('TestFlight is signed and uploaded only by a job that runs Apple tools', () => {
   const workflow = readFileSync('../.github/workflows/mobile.yml', 'utf8');
   const jobs = Object.fromEntries(workflow.split(/\njobs:\n/)[1]

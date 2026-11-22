@@ -1,0 +1,271 @@
+package app.myono;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.user;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.redirectedUrl;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.view;
+
+import java.util.Map;
+import java.util.UUID;
+
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
+import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.test.web.servlet.MockMvc;
+
+import app.myono.model.AccountStatus;
+import app.myono.model.PlanInForce;
+import app.myono.model.Role;
+import app.myono.security.CurrentUser;
+import app.myono.security.CurrentUserPrincipal;
+import app.myono.service.AthletePlans;
+
+/**
+ * Le pagine «Utenti» e «App» sulla catena vera, con i filtri di Spring (DECISIONI 2026-11-21 (8), regole 9 e 10;
+ * 2026-11-22 (10), punto 7): per chi non è admin ogni rotta sotto {@code /admin/} è un indirizzo che non c'è, per chi non
+ * ha fatto l'accesso il rimando all'accesso; un admin non cambia l'altro admin; un cambio di piano scrive il piano, il
+ * registro, e vale subito.
+ *
+ * <p>Un contesto suo, perché {@code ADMIN_ACCOUNTS} è una proprietà dell'avvio: le due email qui sotto, e nessun'altra.
+ */
+@SpringBootTest(properties = "app.admin-accounts=it-admin-uno@admin.test,it-admin-due@admin.test")
+@AutoConfigureMockMvc
+@RequiresDocker
+class TheAdminPagesIT extends DatabaseIntegrationTestBase {
+
+    @Autowired private MockMvc mvc;
+    @Autowired private JdbcTemplate jdbc;
+    @Autowired private AthletePlans plans;
+
+    private UUID me;
+    private UUID other;
+    private UUID athlete;
+    private UUID waiting;
+
+    @BeforeEach
+    void fourAccounts() {
+        me = account("it-admin-uno@admin.test", "Luca Admin", "ACTIVE");
+        other = account("it-admin-due@admin.test", "Davide Admin", "ACTIVE");
+        athlete = account(null, "Giulia Atleta", "ACTIVE");
+        waiting = account(null, "Paolo Attesa", "PENDING");
+    }
+
+    @AfterEach
+    void gone() {
+        for (UUID id : new UUID[] {me, other, athlete, waiting}) {
+            jdbc.update("DELETE FROM users WHERE id = ?", id);
+        }
+    }
+
+    private UUID account(String email, String name, String status) {
+        UUID id = ItUsers.insert(jdbc, "admin-pages");
+        jdbc.update("UPDATE users SET display_name = ?, account_status = ?, onboarding_done_at = now(),"
+                + " email = COALESCE(?, email) WHERE id = ?", name, status, email, id);
+        return id;
+    }
+
+    private CurrentUserPrincipal who(UUID id) {
+        String email = jdbc.queryForObject("SELECT email FROM users WHERE id = ?", String.class, id);
+        return new CurrentUserPrincipal(new CurrentUser(id, email, "Atleta", Role.USER), "x", AccountStatus.ACTIVE);
+    }
+
+    @Test
+    @DisplayName("chi non è admin trova «Non trovato» su ogni rotta, come un indirizzo che non c'è; un anonimo l'accesso")
+    void forEverybodyElseThePagesDoNotExist() throws Exception {
+        CurrentUserPrincipal plain = who(athlete);
+        mvc.perform(get("/non-esiste").with(user(plain))).andExpect(status().isNotFound()).andExpect(view().name("error/404"));
+        for (String path : new String[] {"/admin/utenti", "/admin/app", "/admin/app?giorni=7", "/admin/qualcosa"}) {
+            mvc.perform(get(path).with(user(plain))).andExpect(status().isNotFound()).andExpect(view().name("error/404"));
+        }
+        mvc.perform(post("/admin/utenti/{id}/piano", athlete).param("piano", "PREMIUM").with(user(plain)).with(csrf()))
+                .andExpect(status().isNotFound());
+        mvc.perform(post("/admin/utenti/{id}/attiva", waiting).with(user(plain)).with(csrf()))
+                .andExpect(status().isNotFound());
+        assertThat(jdbc.queryForObject("SELECT plan FROM users WHERE id = ?", String.class, athlete)).isEqualTo("FREE");
+        assertThat(jdbc.queryForObject("SELECT account_status FROM users WHERE id = ?", String.class, waiting))
+                .isEqualTo("PENDING");
+
+        mvc.perform(get("/admin/utenti")).andExpect(status().is3xxRedirection()).andExpect(redirectedUrl("/login"));
+        mvc.perform(get("/admin/app")).andExpect(status().is3xxRedirection()).andExpect(redirectedUrl("/login"));
+
+        String page = mvc.perform(get("/profile").with(user(plain))).andExpect(status().isOk())
+                .andReturn().getResponse().getContentAsString();
+        assertThat(page).as("il cassetto di un atleta non ha le voci").doesNotContain("/admin/utenti");
+    }
+
+    @Test
+    @DisplayName("un admin vede le due pagine, senza cache, e le voci nel cassetto")
+    void anAdminSeesThem() throws Exception {
+        CurrentUserPrincipal admin = who(me);
+        String users = mvc.perform(get("/admin/utenti").with(user(admin))).andExpect(status().isOk())
+                .andExpect(header().string("Cache-Control", "no-store"))
+                .andReturn().getResponse().getContentAsString();
+        assertThat(users).as("la pagina intera, non fermata a metà").contains("</main>", "/js/app-")
+                .contains("Luca Admin", "Davide Admin", "Giulia Atleta", "Paolo Attesa")
+                .contains("/admin/utenti/" + waiting + "/attiva")
+                .as("la riga dell'altro admin non apre il foglio").doesNotContain("piano=" + other);
+        String sheet = mvc.perform(get("/admin/utenti").param("piano", athlete.toString()).with(user(admin)))
+                .andExpect(status().isOk()).andReturn().getResponse().getContentAsString();
+        assertThat(sheet).contains("id=\"piano\"", "/admin/utenti/" + athlete + "/piano", "value=\"PREMIUM\"", "/js/app-")
+                .as("«Senza limiti» è solo per sé").doesNotContain("value=\"UNLIMITED\"");
+        String mine = mvc.perform(get("/admin/utenti").param("piano", me.toString()).with(user(admin)))
+                .andReturn().getResponse().getContentAsString();
+        assertThat(mine).contains("value=\"UNLIMITED\"");
+        String app = mvc.perform(get("/admin/app").param("giorni", "90").with(user(admin))).andExpect(status().isOk())
+                .andExpect(header().string("Cache-Control", "no-store")).andReturn().getResponse().getContentAsString();
+        assertThat(app).contains("</main>", "/js/app-", "zone-list");
+        mvc.perform(get("/admin/app").param("giorni", "boh").with(user(admin))).andExpect(status().isOk());
+        String drawer = mvc.perform(get("/profile").with(user(admin))).andReturn().getResponse().getContentAsString();
+        assertThat(drawer).contains("/admin/utenti", "/admin/app");
+    }
+
+    @Test
+    @DisplayName("un admin non cambia il piano né lo stato dell'altro admin: il server rifiuta, non solo il bottone")
+    void theOtherAdminIsRefused() throws Exception {
+        CurrentUserPrincipal admin = who(me);
+        mvc.perform(post("/admin/utenti/{id}/piano", other).param("piano", "FREE").with(user(admin)).with(csrf()))
+                .andExpect(status().isForbidden());
+        mvc.perform(post("/admin/utenti/{id}/piano", other).param("piano", "UNLIMITED").with(user(admin)).with(csrf()))
+                .andExpect(status().isForbidden());
+        mvc.perform(post("/admin/utenti/{id}/attiva", other).with(user(admin)).with(csrf()))
+                .andExpect(status().isForbidden());
+        assertThat(jdbc.queryForMap("SELECT plan, admin_lives_plan, plan_since FROM users WHERE id = ?", other))
+                .containsEntry("plan", "FREE").containsEntry("admin_lives_plan", false).containsEntry("plan_since", null);
+        assertThat(jdbc.queryForObject("SELECT count(*) FROM account_changes WHERE user_id = ?", Integer.class, other))
+                .isZero();
+    }
+
+    @Test
+    @DisplayName("il piano di un atleta: scritto con il suo giorno, una riga nel registro, e vale subito")
+    void aPlanChangeIsWrittenRecordedAndLive() throws Exception {
+        assertThat(plans.of(athlete)).as("letto, e tenuto in memoria").isEqualTo(PlanInForce.FREE);
+        CurrentUserPrincipal admin = who(me);
+        mvc.perform(post("/admin/utenti/{id}/piano", athlete).param("piano", "PREMIUM").with(user(admin)).with(csrf()))
+                .andExpect(status().is3xxRedirection()).andExpect(redirectedUrl("/admin/utenti?p=0"));
+
+        Map<String, Object> row = jdbc.queryForMap("SELECT plan, plan_since FROM users WHERE id = ?", athlete);
+        assertThat(row.get("plan")).isEqualTo("PREMIUM");
+        assertThat(row.get("plan_since")).isNotNull();
+        assertThat(jdbc.queryForMap("SELECT actor_id, what, before_value, after_value FROM account_changes WHERE user_id = ?",
+                athlete)).containsEntry("actor_id", me).containsEntry("what", "PLAN")
+                .containsEntry("before_value", "FREE").containsEntry("after_value", "PREMIUM");
+        assertThat(plans.of(athlete)).as("senza aspettare i dieci minuti della cache").isEqualTo(PlanInForce.PREMIUM);
+
+        mvc.perform(post("/admin/utenti/{id}/piano", athlete).param("piano", "PAID").with(user(admin)).with(csrf()))
+                .andExpect(status().isBadRequest());
+        assertThat(jdbc.queryForObject("SELECT plan FROM users WHERE id = ?", String.class, athlete)).isEqualTo("PREMIUM");
+    }
+
+    @Test
+    @DisplayName("per sé: un piano lo vive com'è, «Senza limiti» lo riporta senza tetti")
+    void mineToo() throws Exception {
+        CurrentUserPrincipal admin = who(me);
+        mvc.perform(post("/admin/utenti/{id}/piano", me).param("piano", "PRO").with(user(admin)).with(csrf()))
+                .andExpect(status().is3xxRedirection());
+        assertThat(plans.of(me)).isEqualTo(PlanInForce.PRO);
+        mvc.perform(post("/admin/utenti/{id}/piano", me).param("piano", "UNLIMITED").with(user(admin)).with(csrf()))
+                .andExpect(status().is3xxRedirection());
+        assertThat(plans.of(me)).isEqualTo(PlanInForce.UNLIMITED);
+        assertThat(jdbc.queryForObject("SELECT plan FROM users WHERE id = ?", String.class, me))
+                .as("il piano salvato resta per la prossima volta").isEqualTo("PRO");
+    }
+
+    /**
+     * Sotto {@code /admin/} il metodo sbagliato è «Non trovato» come il resto, per chi non è admin (revisione del 22/11): il
+     * 405 arriva dalla scelta del gestore, prima del cancello, e diceva che la pagina c'è. Per un admin resta un 405.
+     */
+    @Test
+    @DisplayName("chi non è admin trova «Non trovato» anche con il metodo sbagliato; un admin il 405")
+    void theWrongMethodDoesNotTellThePageExists() throws Exception {
+        CurrentUserPrincipal plain = who(athlete);
+        mvc.perform(get("/admin/utenti/{id}/piano", athlete).with(user(plain)))
+                .andExpect(status().isNotFound()).andExpect(view().name("error/404"));
+        mvc.perform(post("/admin/utenti").with(user(plain)).with(csrf()))
+                .andExpect(status().isNotFound()).andExpect(view().name("error/404"));
+        mvc.perform(put("/admin/utenti").with(user(plain)).with(csrf()))
+                .andExpect(status().isNotFound()).andExpect(view().name("error/404"));
+        mvc.perform(put("/admin/app").with(user(plain)).with(csrf())).andExpect(status().isNotFound());
+
+        CurrentUserPrincipal admin = who(me);
+        mvc.perform(get("/admin/utenti/{id}/piano", athlete).with(user(admin))).andExpect(status().isMethodNotAllowed());
+        mvc.perform(put("/admin/utenti").with(user(admin)).with(csrf())).andExpect(status().isMethodNotAllowed());
+    }
+
+    /** Un numero di pagina enorme nell'indirizzo traboccava in un OFFSET negativo: un 500 (revisione del 22/11). */
+    @Test
+    @DisplayName("una pagina enorme nell'indirizzo è la prima, non un 500")
+    void aHugePageIsTheFirst() throws Exception {
+        String page = mvc.perform(get("/admin/utenti").param("p", String.valueOf(Integer.MAX_VALUE)).with(user(who(me))))
+                .andExpect(status().isOk()).andReturn().getResponse().getContentAsString();
+        assertThat(page).contains("Giulia Atleta");
+    }
+
+    /**
+     * «Gratuito» su un atleta in prova chiude la prova adesso (Luca, 22/11): prima la prova restava in vigore sopra al
+     * Gratuito scelto, e la riga del registro diceva «da prova a Gratuito» per un cambio che non c'era.
+     */
+    @Test
+    @DisplayName("«Gratuito» su un atleta in prova chiude la prova: vale subito, e il registro dice il cambio vero")
+    void freeEndsTheTrial() throws Exception {
+        jdbc.update("UPDATE users SET trial_ends_at = now() + interval '10 days' WHERE id = ?", athlete);
+        plans.forget(athlete);
+        assertThat(plans.of(athlete)).isEqualTo(PlanInForce.TRIAL);
+
+        mvc.perform(post("/admin/utenti/{id}/piano", athlete).param("piano", "FREE").with(user(who(me))).with(csrf()))
+                .andExpect(status().is3xxRedirection());
+
+        assertThat(plans.of(athlete)).as("la prova non c'è più").isEqualTo(PlanInForce.FREE);
+        assertThat(jdbc.queryForObject("SELECT trial_ends_at <= now() FROM users WHERE id = ?", Boolean.class, athlete))
+                .isTrue();
+        assertThat(jdbc.queryForMap("SELECT before_value, after_value FROM account_changes WHERE user_id = ?", athlete))
+                .containsEntry("before_value", "TRIAL").containsEntry("after_value", "FREE");
+    }
+
+    /**
+     * Un account in attesa con l'email di un admin non si attiva dalla pagina (Luca, 22/11): la registrazione non verifica
+     * l'email, e uno sconosciuto registrato con quella di un admin non ancora iscritto, attivato da qui, era admin. Qui
+     * l'altro admin è rimesso in attesa: prima «Attiva» lo attivava, perché un account in attesa non è admin.
+     */
+    @Test
+    @DisplayName("«Attiva» rifiuta un account in attesa con l'email di un admin, e la riga lo dice")
+    void anAdminEmailIsActivatedOnlyByHand() throws Exception {
+        jdbc.update("UPDATE users SET account_status = 'PENDING' WHERE id = ?", other);
+        CurrentUserPrincipal admin = who(me);
+        String page = mvc.perform(get("/admin/utenti").with(user(admin))).andExpect(status().isOk())
+                .andReturn().getResponse().getContentAsString();
+        assertThat(page).as("la riga non ha «Attiva»").doesNotContain("/admin/utenti/" + other + "/attiva")
+                .contains("/admin/utenti/" + waiting + "/attiva");
+
+        mvc.perform(post("/admin/utenti/{id}/attiva", other).with(user(admin)).with(csrf()))
+                .andExpect(status().isForbidden());
+        assertThat(jdbc.queryForObject("SELECT account_status FROM users WHERE id = ?", String.class, other))
+                .isEqualTo("PENDING");
+        assertThat(jdbc.queryForObject("SELECT count(*) FROM account_changes WHERE user_id = ?", Integer.class, other))
+                .isZero();
+    }
+
+    @Test
+    @DisplayName("«Attiva» porta un account in attesa ad attivo, una volta, con la sua riga")
+    void activation() throws Exception {
+        CurrentUserPrincipal admin = who(me);
+        mvc.perform(post("/admin/utenti/{id}/attiva", waiting).with(user(admin)).with(csrf()))
+                .andExpect(status().is3xxRedirection());
+        mvc.perform(post("/admin/utenti/{id}/attiva", waiting).with(user(admin)).with(csrf()))
+                .andExpect(status().is3xxRedirection());
+        assertThat(jdbc.queryForObject("SELECT account_status FROM users WHERE id = ?", String.class, waiting))
+                .isEqualTo("ACTIVE");
+        assertThat(jdbc.queryForObject("SELECT count(*) FROM account_changes WHERE user_id = ? AND what = 'STATUS'",
+                Integer.class, waiting)).as("il doppio tocco non scrive due righe").isEqualTo(1);
+    }
+}

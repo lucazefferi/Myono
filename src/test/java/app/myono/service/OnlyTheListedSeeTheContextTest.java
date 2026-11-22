@@ -27,11 +27,12 @@ import app.myono.dto.ChatTurnContext;
 import app.myono.model.UserAccount;
 import app.myono.repository.ChatTurnContextRepository;
 import app.myono.repository.UserAccountRepository;
+import app.myono.security.AdminAccounts;
 
 /**
  * <b>Il contesto di una risposta lo vedono solo gli account elencati</b> (04/10, Luca: <i>«crea una nuova var,
- * solo le email li vedranno il contesto»</i>): {@code AI_CONTEXT_ACCOUNTS}, una variabile sua, separata da
- * {@code AI_UNLIMITED_ACCOUNTS}. Per gli altri non si scrive niente e non si legge niente;
+ * solo le email li vedranno il contesto»</i>): dal 22/11 gli admin, {@code ADMIN_ACCOUNTS} ({@link AdminAccounts}), al
+ * posto di {@code AI_CONTEXT_ACCOUNTS}. Per gli altri non si scrive niente e non si legge niente;
  * vuoto, il default, è la funzione spenta e non costa nemmeno una lettura dell'account. E si tiene quattordici
  * giorni.
  */
@@ -45,10 +46,10 @@ class OnlyTheListedSeeTheContextTest {
 
     private ChatTurnContexts listing(String emails) {
         when(accounts.findById(LISTED)).thenReturn(Optional.of(
-                new UserAccount(LISTED, "luca@example.com", "hash", "Luca", Instant.now())));
+                app.myono.TestAccounts.active(new UserAccount(LISTED, "luca@example.com", "hash", "Luca", Instant.now()))));
         when(accounts.findById(OTHER)).thenReturn(Optional.of(
-                new UserAccount(OTHER, "atleta@example.com", "hash", "Atleta", Instant.now())));
-        return new ChatTurnContexts(rows, app.myono.TestJson.mapper(), accounts, emails);
+                app.myono.TestAccounts.active(new UserAccount(OTHER, "atleta@example.com", "hash", "Atleta", Instant.now()))));
+        return new ChatTurnContexts(rows, app.myono.TestJson.mapper(), new AdminAccounts(accounts, emails));
     }
 
     private static ChatTurnContext context() {
@@ -68,7 +69,8 @@ class OnlyTheListedSeeTheContextTest {
     @Test
     @DisplayName("vuoto, il default: spento, e nemmeno una lettura dell'account")
     void emptyIsOff() {
-        ChatTurnContexts contexts = new ChatTurnContexts(rows, app.myono.TestJson.mapper(), accounts, "");
+        ChatTurnContexts contexts = new ChatTurnContexts(rows, app.myono.TestJson.mapper(),
+                new AdminAccounts(accounts, ""));
 
         assertThat(contexts.shownTo(LISTED)).isFalse();
         contexts.keep(UUID.randomUUID(), LISTED, context());

@@ -140,11 +140,15 @@ class EveryStoredEnumFitsItsCheckIT extends DatabaseIntegrationTestBase {
                     app.myono.model.BodyArea.Side::name)),
             Map.entry("health_consents.scope", List.of(HealthConsentRepository.STEPS, HealthConsentRepository.ENERGY,
                     HealthConsentRepository.WORKOUTS, HealthConsentRepository.SLEEP)),
+            // I contatori anonimi della pagina «App» (V246): li scrive AppUsageRepository.addUses con name().
+            Map.entry("feature_uses.feature", ids(app.myono.model.UsedFeature.values(), Enum::name)),
             // Da JDBC, con id() (HealthConsentRepository.switchTo, V172).
             Map.entry("phone_reads_off.what", ids(app.myono.model.PhoneRead.values(), app.myono.model.PhoneRead::id)));
 
     /** Le colonne con un {@code CHECK} a elenco che nessun enum scrive, con il posto che le scrive. */
     private static final Map<String, String> LITERALS = Map.of(
+            // V246: cosa cambia una riga del registro dei cambi, scritto solo da AdminUsers (PLAN, STATUS).
+            "account_changes.what", "AdminUsers.PLAN e AdminUsers.STATUS",
             "health_daily_steps.provider", "il @Pattern di HealthStepsUpload",
             "health_sleep_nights.provider", "il @Pattern di HealthSleepUpload",
             "user_photos.content_type", "ProfilePhotoService.STORED_TYPE",

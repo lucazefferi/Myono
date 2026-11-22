@@ -213,18 +213,22 @@ class DailyCheckInComponentTest {
                 .contains("th:each=\"series : ${checkInHistory.series()}\"")
                 .contains("<path class=\"checkin-chart-line\"")
                 .contains("<table class=\"sr-only\"")
-                .contains("data-checkin-trend-point")
-                .contains("aria-label=|${point.accessibleLabel()} · ${point.value()}/5|")
+                .as("il dito e la tastiera del modulo comune (22/11), con l'elenco dei punti e la tabella per chi legge")
+                .contains("data-chart-touch")
+                .contains("tabindex=\"0\"")
+                .contains("<ol class=\"chart-points\" hidden>")
                 .doesNotContain("<title th:text=\"|${point.day()}")
                 .doesNotContain("combinedScore");
         assertThat(css)
                 .contains(".checkin-trend--sleep")
                 .contains(".checkin-trend--soreness")
                 .contains("@media (max-width: 620px)");
-        assertThat(script)
-                .contains("initialiseTrendSeries")
-                .contains("event.key === 'Enter'")
-                .contains("event.key === ' '");
+        assertThat(script).as("il fumetto sotto al grafico e i punti da toccare uno per uno sono andati (22/11)")
+                .doesNotContain("initialiseTrendSeries");
+        String app = java.nio.file.Files.readString(java.nio.file.Path.of("src/main/resources/static/js/app.js"));
+        assertThat(app.substring(app.indexOf("Il dito sui grafici")))
+                .as("le frecce scorrono i punti, Esc toglie il fumetto")
+                .contains("'ArrowLeft'").contains("'ArrowRight'").contains("event.key === 'Escape'");
     }
 
     private static String read(Path path) throws IOException {

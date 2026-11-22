@@ -108,6 +108,8 @@ public class WeekRequestReader {
                 case TOO_FAST -> "plan.write.error.tooFast";
                 case DAILY_CAP_REACHED, PHOTO_CAP_REACHED -> "plan.write.error.dailyCap";
                 case SYSTEM_BUSY -> "plan.write.error.busy";
+                // Un tetto del piano (lotto 4): una frase sola, che dice quando torna.
+                case PLAN_DAY_REACHED, PLAN_WEEK_REACHED, PLAN_MONTH_REACHED -> refusal.planMessageKey();
             });
         }
         if (!budget.tryAcquireCallSlot(userId)) {

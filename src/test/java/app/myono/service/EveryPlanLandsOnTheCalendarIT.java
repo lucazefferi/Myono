@@ -54,7 +54,7 @@ class EveryPlanLandsOnTheCalendarIT extends DatabaseIntegrationTestBase {
     @Test
     @DisplayName("un piano per migliorare scrive tutte le settimane, con la spiegazione di ogni seduta")
     void anImprovingPlanWritesEveryWeek() {
-        UUID athlete = ItUsers.insert(jdbc, "plan-writes");
+        UUID athlete = ItUsers.premium(jdbc, "plan-writes");
 
         var outcome = book.create(athlete, plan(PlanPurpose.IMPROVE_SPORT, SportType.SWIMMING, 8, 3));
 
@@ -74,7 +74,7 @@ class EveryPlanLandsOnTheCalendarIT extends DatabaseIntegrationTestBase {
     @Test
     @DisplayName("un secondo piano non scrive sui giorni del primo")
     void aSecondPlanLeavesTheFirstItsDays() {
-        UUID athlete = ItUsers.insert(jdbc, "plan-two");
+        UUID athlete = ItUsers.premium(jdbc, "plan-two");
         var first = book.create(athlete, plan(PlanPurpose.IMPROVE_SPORT, SportType.RUNNING, 6, 4));
         var second = book.create(athlete, plan(PlanPurpose.ACTIVITY_RETURN, SportType.STRENGTH, 6, 4));
 
@@ -85,7 +85,7 @@ class EveryPlanLandsOnTheCalendarIT extends DatabaseIntegrationTestBase {
     @Test
     @DisplayName("un blocco verso una maratona si scrive da solo, e «Sostituisci» toglie le sedute di quello prima")
     void aRaceBlockWritesItselfAndReplacingClearsTheOld() {
-        UUID athlete = ItUsers.insert(jdbc, "plan-block");
+        UUID athlete = ItUsers.premium(jdbc, "plan-block");
         var marathon = book.create(athlete, new PlanBookService.Request(EnumSet.of(PlanPurpose.RACE), null, null,
                 null, null, null, null, "Roma", TODAY.plusWeeks(16), RaceGoal.MARATHON, (short) 5, null, null, false,
                 Set.of(), PlanBookService.Choice.ASK));
@@ -106,7 +106,7 @@ class EveryPlanLandsOnTheCalendarIT extends DatabaseIntegrationTestBase {
     @Test
     @DisplayName("chiudere un piano toglie le sue sedute da fare da oggi, e tiene il piano e le fatte")
     void closingForgetsWhatIsAhead() {
-        UUID athlete = ItUsers.insert(jdbc, "plan-close");
+        UUID athlete = ItUsers.premium(jdbc, "plan-close");
         var first = book.create(athlete, plan(PlanPurpose.IMPROVE_SPORT, SportType.WALKING, 4, 3));
         assertThat(daysOf(first.planId())).isNotEmpty();
         jdbc.update("UPDATE planned_sessions SET status = 'DONE' WHERE id = (SELECT id FROM planned_sessions "

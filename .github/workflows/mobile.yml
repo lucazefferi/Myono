@@ -6,10 +6,17 @@ on:
     # not run when it changed (scan S-020, live run 10/10).
     paths: ['mobile/**', 'src/**/health*', 'src/main/resources/static/js/run.js',
             '.github/workflows/mobile.yml']
+  # A mano da main (Luca, 22/11: «crea la spunta anche per Android e per iOS»): si sceglie quale piattaforma
+  # costruire e pubblicare. Una sola spunta compila solo quella (i minuti macOS sono i piu' cari); nessuna spunta
+  # compila e controlla tutte e due, come una pull request, e non pubblica niente.
   workflow_dispatch:
     inputs:
       testflight:
-        description: 'Carica anche la build iOS su TestFlight (servono i segreti di Apple: docs/prodotto/APP-MOBILE.md, TestFlight)'
+        description: 'iOS: costruisce, firma e carica la build su TestFlight (servono i segreti di Apple: docs/prodotto/APP-MOBILE.md, TestFlight)'
+        type: boolean
+        default: false
+      android:
+        description: 'Android: costruisce, firma e pubblica l''APK del pilota (servono i segreti della chiave: docs/prodotto/APP-MOBILE.md)'
         type: boolean
         default: false
 
@@ -24,11 +31,14 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        include:
-          - platform: android
-            runner: ubuntu-latest
-          - platform: ios
-            runner: macos-15
+        # Una pull request, o «Run workflow» senza spunte o con tutte e due: le due piattaforme. Con una spunta
+        # sola, solo quella. Gli input non esistono su una pull request (null), quindi lì vale l'ultima riga.
+        include: ${{ fromJSON(
+          (github.event_name == 'workflow_dispatch' && inputs.android && !inputs.testflight)
+            && '[{"platform":"android","runner":"ubuntu-latest"}]'
+          || (github.event_name == 'workflow_dispatch' && !inputs.android && inputs.testflight)
+            && '[{"platform":"ios","runner":"macos-15"}]'
+          || '[{"platform":"android","runner":"ubuntu-latest"},{"platform":"ios","runner":"macos-15"}]') }}
     runs-on: ${{ matrix.runner }}
     timeout-minutes: 30
     # Sola lettura, anche qui (scan S-020). Questo job esegue codice di terzi - npm, gradle, i
@@ -74,10 +84,10 @@ jobs:
       # made here UNSIGNED and signed in publish-android, so the key never enters a job that runs
       # npm and Gradle - third-party code (scan S-020).
       - name: Android release build, unsigned (signed in the publishing job)
-        if: matrix.platform == 'android' && github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'
+        if: matrix.platform == 'android' && github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && inputs.android
         run: cd android && ./gradlew :app:assembleRelease --no-daemon
       - name: Keep the unsigned release APK for the publishing job
-        if: matrix.platform == 'android' && github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'
+        if: matrix.platform == 'android' && github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && inputs.android
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: myono-android-release-unsigned
@@ -111,7 +121,7 @@ jobs:
       # niente Salute): tolto quando e' arrivato TestFlight (Luca: «toglilo adesso»).
       # Release, not Debug (scan S-030): nothing of Debug's is shipped from here.
       - name: iOS device build, unsigned
-        if: matrix.platform == 'ios' && github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'
+        if: matrix.platform == 'ios' && github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && inputs.testflight
         run: |
           xcodebuild -project ios/App/App.xcodeproj -scheme App -configuration Release \
             -sdk iphoneos -destination 'generic/platform=iOS' \
@@ -121,7 +131,7 @@ jobs:
             build
       # Un .ipa e' uno zip con dentro una cartella Payload e l'app: niente di piu'.
       - name: Package the unsigned .ipa
-        if: matrix.platform == 'ios' && github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'
+        if: matrix.platform == 'ios' && github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && inputs.testflight
         run: |
           app=$(find "$RUNNER_TEMP/ios-build/Build/Products/Release-iphoneos" \
                 -maxdepth 1 -name '*.app' | head -1)
@@ -130,7 +140,7 @@ jobs:
           cp -R "$app" "$RUNNER_TEMP/Payload/"
           cd "$RUNNER_TEMP" && zip -qry myono-unsigned-needs-your-own-signature.ipa Payload
       - name: Keep the unsigned .ipa for the publishing job
-        if: matrix.platform == 'ios' && github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'
+        if: matrix.platform == 'ios' && github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && inputs.testflight
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: myono-ios-unsigned
@@ -158,7 +168,7 @@ jobs:
   # si pubblica firmato o non si pubblica. Il vecchio pilota di debug si toglie.
   publish-android:
     needs: native
-    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'
+    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && inputs.android
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:

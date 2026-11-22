@@ -154,6 +154,17 @@ public class ScheduleVisionService {
     /** What checks every answer before the athlete reads it (see CoachTopicPolicy#screen). */
     private final CoachTopicPolicy topicPolicy;
 
+    /**
+     * Chi conta le schede lette bene da una foto per la pagina «App» degli admin, senza chi (V246, {@link FeatureUses}). Dal
+     * setter: non decide niente di questa pagina, e le prove che la costruiscono a mano non ne hanno bisogno.
+     */
+    @org.springframework.beans.factory.annotation.Autowired(required = false)
+    void countUsesWith(FeatureUses uses) {
+        this.uses = uses;
+    }
+
+    private FeatureUses uses;
+
     public ScheduleVisionService(
             CoachClient coach, AiBudgetGuard budget, ObjectMapper json, CoachTopicPolicy topicPolicy) {
         this.topicPolicy = topicPolicy;
@@ -184,6 +195,7 @@ public class ScheduleVisionService {
         }
         log.info("Schedule scan read {} exercises from {} photo(s) for user {}",
                 exercises.size(), photos.size(), userId);
+        countARead();
         return ScannedSchedule.read(exercises);
     }
 
@@ -212,7 +224,15 @@ public class ScheduleVisionService {
         }
         log.info("Blocks scan read {} blocks from {} photo(s) for user {}",
                 form.getBlocks().size(), photos.size(), userId);
+        countARead();
         return ScannedBlocks.read(form);
+    }
+
+    /** Una scheda letta bene, per «Iniziate e finite» della pagina «App»: le foto mandate le dice il registro. */
+    private void countARead() {
+        if (uses != null) {
+            uses.count(app.myono.model.UsedFeature.CARD_PHOTO_READ);
+        }
     }
 
     /** The instructions for one sport: its name in English, and the stations only where they exist. */
@@ -353,6 +373,8 @@ public class ScheduleVisionService {
             case DAILY_CAP_REACHED -> "plan.scan.error.dailyCap";
                 case PHOTO_CAP_REACHED -> "plan.scan.error.photoCap";
             case SYSTEM_BUSY -> "plan.scan.error.busy";
+            // Un tetto del piano (lotto 4): una frase sola, che dice quando torna.
+            case PLAN_DAY_REACHED, PLAN_WEEK_REACHED, PLAN_MONTH_REACHED -> refusal.planMessageKey();
         };
     }
 }

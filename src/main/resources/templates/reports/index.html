@@ -64,6 +64,7 @@
             th:attr="open=${apre} ? 'open' : null, data-sheet-autoopen=${apre} ? '1' : null,
                      data-sheet-autoopen-drop=${apre} ? 'carica' : null, aria-label=#{reports.load}">
         <form class="checkin-form" th:action="@{/referti/leggi}" method="post" enctype="multipart/form-data"
+              th:with="photosOff=${aiLimits == null ? null : aiLimits.photos()}"
               th:hx-post="@{/referti/leggi}" hx-encoding="multipart/form-data" hx-swap="none"
               hx-indicator="#report-wait" hx-disabled-elt="find button[type='submit']" data-photo-watch data-read-seconds="10"
               th:attr="data-photo-sending=#{photo.sending},data-photo-lost=#{photo.lost}">
@@ -83,8 +84,9 @@
                     <p class="alert alert-error" th:text="#{reports.scan.photoAgain}">Choose the photos again.</p>
                 </th:block>
                 <p class="muted diet-lead" th:text="#{reports.scan.lead(${reportMaxPages})}">Photograph the report.</p>
-                <label class="btn btn-secondary" for="report-photo" th:text="#{reports.scan.choose}">Choose the photos</label>
-                <input type="file" id="report-photo" name="photo" accept="image/*" multiple hidden>
+                <label class="btn btn-secondary" for="report-photo" th:text="#{reports.scan.choose}" th:classappend="${photosOff != null} ? 'photo-off'" th:attr="aria-disabled=${photosOff != null} ? 'true' : null">Choose the photos</label>
+                <input type="file" id="report-photo" name="photo" accept="image/*" multiple hidden th:disabled="${photosOff != null}">
+                <th:block th:if="${photosOff != null}"><div th:replace="~{fragments/plan-limit :: photos(${photosOff})}"></div></th:block>
                 <p class="magic-fill-chosen" hidden th:attr="data-many=#{photo.chosen.many}"></p>
                 <span class="muted box-ask-cost" th:text="#{diet.scan.cost}">uses one AI interaction</span>
                 <p class="magic-fill-status waiting-wrap htmx-indicator" id="report-wait">
@@ -101,7 +103,8 @@
                     The photos are processed once and are not stored.</p>
             </div>
             <div class="checkin-save-row">
-                <button class="btn btn-primary checkin-submit" type="submit" th:text="#{reports.scan.action}">Read it</button>
+                <button class="btn btn-primary checkin-submit" type="submit" th:text="#{reports.scan.action}"
+                        th:disabled="${photosOff != null}">Read it</button>
             </div>
         </form>
     </dialog>

@@ -71,6 +71,13 @@ public class BoundedToolRounds implements ToolCallingManager {
      */
     static final int MOST_CALLS_PER_ROUND = 6;
 
+    /**
+     * Il numero di giri più alto che {@code app.ai.max-tool-rounds} può dire: la stima di un turno della chat in volo
+     * ({@code AiBudgetGuard.TOOL_TURN_COMPLETIONS}, questi giri più due) lo conta, e con un numero più alto l'applicazione
+     * non parte ({@code AiConfig.toolCallingManager}). Più basso va bene: la stima resta sopra il vero.
+     */
+    public static final int MOST_ROUNDS = 5;
+
     private final ToolCallingManager delegate;
     private final int maxRounds;
     private final Cache<UUID, Spent> turns = Caffeine.newBuilder()

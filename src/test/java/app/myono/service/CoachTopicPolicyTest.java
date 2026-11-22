@@ -148,7 +148,7 @@ class CoachTopicPolicyTest {
                 StandardCharsets.UTF_8);
 
         int fence = source.indexOf("topicPolicy.gate(cleaned)");
-        int budget = source.indexOf("budget.checkAllowance(userId)");
+        int budget = source.indexOf("budget.chatAllowance(userId)");
         int provider = source.indexOf("coach.get().orElse(null)");
 
         assertThat(fence).isNotNegative().isLessThan(budget).isLessThan(provider);

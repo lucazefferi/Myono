@@ -115,6 +115,15 @@ class AiConfigTest {
             return mock(CoachOperations.class);
         }
 
+        /**
+         * Il finto di {@code CoachOperations} eredita il suo {@code @Autowired setPlanFeatures} (22/11, lotto 6), e Spring
+         * lo chiama anche su un oggetto di un metodo {@code @Bean}: senza questa, il contesto non parte.
+         */
+        @Bean
+        app.myono.service.PlanFeatures planFeatures() {
+            return app.myono.service.PlanFeatures.everything();
+        }
+
         @Bean
         CoachLongView coachLongView() {
             return mock(CoachLongView.class);

@@ -2001,6 +2001,14 @@ input[type="file"] {
 .onboarding-gym-count { display: flex; flex-wrap: wrap; gap: 8px; }
 .onboarding-gym-count .programme-pill { min-width: 44px; padding: 8px; text-decoration: none; color: inherit; }
 .onboarding-gym-count .programme-pill.is-on { border-color: var(--accent-line); color: var(--accent-text); }
+/* Il periodo della pagina «App» degli admin (22/11): tre collegamenti a ?giorni=, accesi con la classe come i giorni qui
+   sopra. Il resto - la larghezza di un terzo, il fianco - e' quello di ogni pastiglia di .programme-kinds. */
+.admin-periods .programme-pill { text-decoration: none; color: inherit; }
+.admin-periods .programme-pill.is-on { border-color: var(--accent-line); color: var(--accent-text); }
+/* Il piano a destra delle righe di «Utenti» (22/11, la cattura approvata): una colonna larga uguale su ogni riga, e le due
+   parole di «Senza limiti» e «Prova Premium» vanno a capo dentro di lei, come nel mock - su una riga sola si prendevano
+   i punti della riga piccola, che a 360 finiva nei puntini. */
+.admin-users .record-tile.body-row .record-state { width: 72px; min-width: 72px; white-space: normal; }
 .onboarding-gym-day { display: grid; gap: 8px; }
 .onboarding-gym-day-name { margin: 0; }
 
@@ -4255,6 +4263,8 @@ a.memory-card:hover .memory-more { color: var(--accent-text); }
    Una definizione sola, e sta dove sta il componente: cerca `.metric-grid` nella sezione
    "ultima seduta". Qui non resta niente. */
 .chart-box { position: relative; height: 210px; margin-top: 16px; }
+/* Il dito di lato legge il valore, in verticale la pagina scorre (22/11, la regola dei grafici). */
+.chart-box canvas { touch-action: pan-y; }
 .chart-hint { font-size: 12.5px; margin-top: 16px; }
 
 /* I lap: la tabella di Garmin, righe sottili e numeri incolonnati a destra, il totale in grassetto
@@ -7471,7 +7481,7 @@ details.explain.readiness-state[open] > summary { margin-left: 0; padding-left: 
 /*
   ---------- quanto ha speso il modello, oggi e nel mese (04/10) ----------
 
-  Sotto le due riserve, nello stesso riquadro chiaro, solo per gli account di AI_CONTEXT_ACCOUNTS: una
+  Sotto le due riserve, nello stesso riquadro chiaro, solo per gli admin (ADMIN_ACCOUNTS): una
   tabella di due righe (chi guarda, tutti gli utenti) e due colonne (oggi, mese), i token sopra e gli euro
   sotto. Cifre a larghezza fissa, allineate a destra, perche' due colonne di numeri si confrontano.
 */
@@ -9468,6 +9478,66 @@ body.is-dragging-session * {
   font-size: 12px;
   color: var(--mut);
 }
+
+/*
+  ---------- i grafici: la fascia, i puntini, il dito ----------
+
+  La regola dei grafici (22/11, src/main/resources/CLAUDE.md, DECISIONI 2026-11-22 (7)): attorno alla media una fascia, nei
+  periodi corti le rilevazioni come puntini piccoli dietro alla linea, e il dito che dice data e valore sopra al grafico.
+  Le classi sono di tutti i grafici: chi ne aggiunge uno le usa, non se ne disegna di sue.
+*/
+/* I quattro periodi del peso stanno sotto al titolo, a tutta riga: accanto, a 360 non ci stanno. */
+.weight-trend-top { flex-wrap: wrap; gap: 8px; }
+.weight-trend-top .weight-ranges { flex: 1 1 100%; }
+.weight-trend-top .weight-ranges .phone-range { flex: 1 1 0; }
+.chart-band { fill: var(--accent); opacity: .16; stroke: none; }
+.chart-band-2 { fill: var(--accent-2); opacity: .14; stroke: none; }
+/* Una rilevazione: piccola e mezza trasparente, dietro alla linea che la riassume. */
+.weight-dot.chart-reading { stroke: none; opacity: .55; }
+.chart-last { stroke: var(--bg); stroke-width: 2; }
+.chart-foot { margin: 8px 0 0; font-size: 13px; line-height: 1.35; color: var(--mut2); }
+/*
+  Il dito. Il fumetto sta sopra al grafico, appoggiato su quello che c'è sopra (i periodi, l'intestazione) e non sulla
+  linea: un posto vuoto riservato sopra a ogni grafico era una fascia vuota a pagina ferma. Non prende il dito
+  (pointer-events: none), quindi un periodo sotto di lui si tocca lo stesso. In verticale il dito fa scorrere la pagina, in
+  orizzontale sceglie il punto (touch-action: pan-y). Niente selezione e niente menu al dito tenuto.
+*/
+.chart-touch { position: relative; }
+.chart-touch svg { touch-action: pan-y; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+.chart-touch svg:focus-visible { outline: 2px solid var(--accent-text); outline-offset: 4px; border-radius: 8px; }
+.chart-guide { stroke: var(--ink); stroke-width: 1; opacity: .45; }
+.chart-hit { fill: var(--accent-text); stroke: var(--bg); stroke-width: 2.5; }
+.chart-hit.chart-hit-2 { fill: var(--accent-2); }
+/* Sulle pagine dell'andamento del telefono il punto acceso ha il colore della sua linea (23/10, «Calorie arancione»). */
+.phone-history .chart-hit:not(.chart-hit-2) { fill: var(--phone-line); }
+.phone-history .chart-bubble-value { color: var(--phone-line); }
+.chart-bubble {
+  position: absolute;
+  bottom: calc(100% - 8px);
+  z-index: 2;
+  translate: -50% 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 4px 16px;
+  border-radius: 12px;
+  background: var(--surface-2);
+  border: 1px solid var(--line-soft);
+  box-shadow: var(--edge-lit), var(--shadow-tile);
+  white-space: nowrap;
+  pointer-events: none;
+}
+.chart-bubble-when { font-family: var(--cond); font-size: 11px; letter-spacing: 1px; text-transform: uppercase; color: var(--mut2); }
+.chart-bubble-values { display: flex; gap: 8px; align-items: baseline; }
+.chart-bubble-value { font-weight: 400; font-size: 18px; line-height: 1.15; color: var(--accent-text); }
+.chart-bubble-value-2 { font-weight: 400; font-size: 18px; line-height: 1.15; color: var(--accent-2-text); }
+.chart-bubble-value-2:empty, .chart-bubble-sub:empty { display: none; }
+.chart-bubble-sub { font-size: 11px; color: var(--mut2); }
+/* La legenda di un grafico con due serie: il pallino ha il colore, la parola resta del testo. */
+.chart-legend { display: flex; flex-wrap: wrap; gap: 4px 16px; margin: 4px 0 0; padding: 0; list-style: none; font-size: 13px; color: var(--mut2); }
+.chart-legend li { display: flex; align-items: center; gap: 8px; }
+.chart-legend li::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--accent-text); }
+.chart-legend li.is-detail::before { background: var(--accent-2); }
 
 /*
   ---------- the written eating plan ----------
@@ -14450,6 +14520,26 @@ button:not([class]):active,
   opacity: .72;
 }
 
+/* Le foto spente (lotto 5, 22/11): le foto del piano finite, o l'AI ferma. Il bottone delle foto e' quasi sempre una <label>
+   con il campo dentro (la macchina fotografica della chat e del pasto, «Scegli le foto», la sagoma di una scheda, la riga
+   dello screenshot), e una <label> non ha :disabled: la spegne aria-disabled, con il campo `disabled` che non apre niente.
+   L'aspetto e' quello di .btn:disabled - faccia grigia e piatta, niente ombra, inchiostro spento, il cursore che dice no -
+   e si distingue dal grigio di riposo della graffetta (il campo e l'inchiostro attenuato) per la faccia, l'inchiostro piu'
+   spento e la velatura. Anche sotto il dito e al fuoco: una cosa spenta non si accende. */
+label.photo-off[aria-disabled="true"],
+label.photo-off[aria-disabled="true"]:hover,
+label.photo-off[aria-disabled="true"]:focus-within {
+  border-color: var(--line);
+  background: var(--surface-2);
+  box-shadow: none;
+  color: var(--mut2);
+  cursor: not-allowed;
+  opacity: .72;
+}
+/* Sotto: la frase con il giorno in cui tornano, e «Vedi i piani» (fragments/plan-limit :: photos). */
+.plan-limit-line { margin: 8px 0; }
+.plan-limit-line p { margin: 0 0 8px; font-size: 13.5px; line-height: 1.45; }
+
 /* ---------- tutti i segni sono una X, un + o un'icona su una tessera piccola ----------
    Il bersaglio resta 44x44 per essere comodo da toccare, e l'elemento stesso non disegna niente: ne'
    fondo, ne' bordo, ne' la materia metallica globale dei button, nemmeno premuto. Il disegno e' la
@@ -17192,6 +17282,13 @@ input.meal-past-date { margin: 8px 0 0; }
   color: var(--mut);
 }
 .soon-card-plan b { color: var(--ink); font-weight: 400; }
+/* «Vedi i piani» (lotto 5): un collegamento di testo sotto la riga del piano, nell'accento da leggere; porta a una pagina
+   che descrive, non a un acquisto. */
+.soon-card-link { display: inline-block; margin-top: 8px; font-size: 14px; color: var(--accent-text); }
+/* «I piani» (lotto 5): l'occhiello della carta in vigore e il titolo, poi la frase e l'elenco come la cattura. */
+.plan-tier .record-sub { margin: 0 0 8px; }
+.plan-tier h2 { margin: 0 0 4px; }
+.plans-soon .ico { display: block; margin-bottom: 8px; color: var(--mut); }
 .privacy-erase { margin-top: 24px; }
 
 /* Le pagine d'errore (mock 30): il numero sbiadito nell'accento, il segno a cavallo del numero, la frase, e i
@@ -19291,7 +19388,7 @@ label.plan-conflict-option { display: flex; align-items: center; gap: 16px; min-
 .plan-link-name { font-weight: 400; color: var(--ink); }
 .plan-link-sub { font-size: 13px; color: var(--mut); }
 
-/* ---------- il contesto di una risposta della chat (04/10, per gli account di AI_CONTEXT_ACCOUNTS) ----------
+/* ---------- il contesto di una risposta della chat (04/10, per gli admin (ADMIN_ACCOUNTS)) ----------
 
    Sopra il testo della risposta, sotto «MYONO 15:06»: una piega chiusa, e dentro un pezzo per piega, ognuno
    chiuso. Il testo del prompt in un <pre> che va a capo (pre-wrap, anywhere: una riga di JSON e' lunga mille

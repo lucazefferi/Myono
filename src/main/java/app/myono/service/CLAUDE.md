@@ -6,9 +6,10 @@ Si carica quando Claude Code lavora in `src/main/java/app/myono/service/`, insie
 ### What does it cost when the model is involved?
 
 The expected bill is a few euros a month, and it stays there because four independent limits say
-so. They live in `AiBudgetGuard`: ten calls a minute per athlete, twenty-five interactions a day
-per athlete counted from the `AiCall` ledger as a bucket since 04/11 (`AllowanceBucket`: ten in a row, one back every
-fifty-eight minutes, every lane of the athlete the same way; until then a window from the first call to midnight, and
+so. They live in `AiBudgetGuard`: ten calls a minute per athlete, the plan's interactions a day
+per athlete (since 22/11 `PlanCaps`: 15 Pro, 50 Premium, the Gratuito 5 a week; twenty-five for all before) counted from
+the `AiCall` ledger as a bucket since 04/11 (`AllowanceBucket`: three eighths of the number in a row, one back every
+day divided by the number, every lane of the athlete the same way; until then a window from the first call to midnight, and
 whoever ran out in the morning waited for tomorrow), twenty concurrent calls
 across the process (eight of them at most for one athlete, S-216), and a daily cap for the whole
 deployment. Four, and not one, so that no single mistake removes them all.
@@ -49,6 +50,19 @@ deployment. Four, and not one, so that no single mistake removes them all.
   di nuovo non si ricalcola, e la riga che scrive il server per una foto sola non si legge per le note (26-27/09,
   taglio 7). Un campo multipart non ha il tetto di un modulo: il testo che va al modello si taglia alla lunghezza
   della sua casella.
+- **Il piano che decide un tetto è quello in vigore, e lo dice `AthletePlans`** (22/11, V245): la prova di 14 giorni e
+  l'admin «Senza limiti» non sono in `users.plan`, quindi chi legge `UserAccount.getPlan()` per un tetto o una funzione
+  sbaglia la prova e gli admin. Chi cambia un piano chiama `AthletePlans.forget`, o vale dopo dieci minuti.
+  **E il mese di un piano lo calcola solo `RenewalMonth`** (22/11, lotto 4): dal giorno di partenza come Stripe, nel fuso
+  di Roma per tutti, mai in quello dell'atleta; la spesa in euro e i contatori del mese li conta `MonthlySpend`, con i prezzi
+  di `AiSpendMeter.euros`. Chi ha bisogno del mese del rinnovo (la pagina «Utenti», il costo del mese) chiede lì, non
+  rifà il conto dal primo del mese. Un numero di `PlanCaps` a zero vuol dire «questo periodo non conta», e non va a un
+  `AllowanceBucket`, che da zero fa un secchio da uno.
+  **E cosa può fare un piano lo dice solo `PlanFeatures`** (22/11, lotto 6): una funzione che un piano non ha si chiude nel
+  server, dove la superficie la esegue (il servizio, lo strumento del coach, il controller), con la frase della funzione
+  (`Feature.messageKey`) e mai con un errore; il template mette la stessa frase al posto del comando, e basta. Un servizio
+  che la usa la riceve con un setter `@Autowired` e parte da `PlanFeatures.everything()`, così le prove che lo costruiscono a
+  mano restano com'erano; una prova sui piani usa `TestPlans.on(piano)`.
 - **Ogni tetto è in `docs/prodotto/LIMITI.md`**, con la corsia di ogni funzione: un tetto nuovo, o una funzione nuova
   che chiama il modello, va scritta lì nello stesso commit (`TheLimitsPageIsCurrentTest`).
 - **A refusal leaves a line in the log, and that is how any of this is known to be true** (`AI request refused:
@@ -181,6 +195,14 @@ check-ups - *«quando costruisce un piano o una scheda deve tenere conto di tutt
 called `AthletePortrait`, and `EveryPlanWriterSeesTheWholePortraitTest` refuses a copy of one of its
 pieces inside a card writer (`GymPlanWriter`, `GymPlanFromCatalog`; the week writer left on 09/10, L7).
 
+**Come si legge un dato e cosa si dicono le superfici sono due classi, non due frasi** (22/11, Davide: *«Ogni funzione deve
+avere contezza [...] di quello che dice e che consiglia nelle altre sezioni»*). `TheReading` è la regola della lettura - le cifre
+dove portano il ragionamento, mai elencate, profondo quanto i dati permettono - nella chat e in ogni riquadro; la lunghezza resta
+della superficie. `HomeAndChat` porta i riquadri di oggi alla chat e l'ultima risposta della chat ai riquadri. Una superficie nuova
+che commenta i dati dell'atleta prende la prima; una che consiglia accanto alle altre sa cosa dicono, o le contraddice senza
+saperlo. Le regole della chat sugli screenshot (`PHOTOS`) e quelle generali (A, B, la lunghezza) non si dicono il contrario:
+`CoachAnswerShapeTest` lo guarda (DECISIONI 2026-11-22 (6)).
+
 **Un'abitudine ha una chiave, una nota ha delle parole** (03/10, Luca: *«le note devono diventare delle
 abitudini che il coach ha capito da te, una derivata calcolata dai dati strutturati»*). Chi scrive in
 `ai_memory` un fatto che un'altra tabella già tiene sta copiando, e la copia invecchia mentendo: la
@@ -212,7 +234,8 @@ itself: `PROMPT_FINGERPRINT` is eight hex digits of the instruction texts (`COMM
 **Un'istruzione fuori dal prompt di sistema entra anche lei**: una frase che dice al modello come
 rispondere dentro alla riga di una seduta o alla forma di un riquadro si scrive come costante e si
 aggiunge all'impronta (10/10, «1+4+1» e «Lettura della settimana»: senza, i commenti vecchi restavano
-finché non si muoveva un fatto). Reword an instruction and the key moves in the same commit; rename a method or
+finché non si muoveva un fatto). Anche la forma del consiglio in testa e l'argomento di ogni riquadro (`HEADLINE_SECTION`,
+`everySubjectRule`, 22/11): scritti nel codice che costruisce il prompt, ne erano rimasti fuori. Reword an instruction and the key moves in the same commit; rename a method or
 write a comment and nothing moves, so nobody's advice is rewritten for nothing.
 
 The thing to protect now is the other direction: **the fingerprint must not depend on anything that

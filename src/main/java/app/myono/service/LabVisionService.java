@@ -117,6 +117,8 @@ public class LabVisionService {
                 case DAILY_CAP_REACHED -> "diet.error.dailyCap";
                 case PHOTO_CAP_REACHED -> "diet.error.photoCap";
                 case SYSTEM_BUSY -> "diet.error.busy";
+                // Un tetto del piano (lotto 4): una frase sola, che dice quando torna.
+                case PLAN_DAY_REACHED, PLAN_WEEK_REACHED, PLAN_MONTH_REACHED -> refusal.planMessageKey();
             });
         }
         if (!budget.tryAcquireCallSlot(userId)) {

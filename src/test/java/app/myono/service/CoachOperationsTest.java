@@ -6,6 +6,7 @@ import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 
 import java.math.BigDecimal;
@@ -2307,5 +2308,53 @@ class CoachOperationsTest {
                         List.of(), null)), 3)));
         assertThat(operations.confirmPendingChange(context("Sì"))).containsEntry("reason", "schedule_changed");
         verify(trainingPlans, never()).removeExercise(any(), any(), any());
+    }
+
+    @Test
+    @DisplayName("Gratuito (22/11, lotto 6): riorganizzare in chat rifiuta con la frase del piano, e niente si calcola")
+    void theFreePlanDoesNotRearrangeInTheChat() {
+        operations.setPlanFeatures(TestPlans.on(app.myono.model.PlanInForce.FREE));
+
+        Map<String, Object> answer = operations.proposeWeekRearrangement(List.of("2026-08-27"), null, null, null, null,
+                context("giovedì non riesco"));
+
+        assertThat(answer).containsEntry("status", "not_in_plan").containsEntry("needs", "PRO");
+        assertThat(answer.get("say").toString()).startsWith("Riorganizzare la settimana parlando con il coach è nel piano Pro.");
+        verifyNoInteractions(rearrangements);
+        assertThat(conversation.getPendingActionType()).isNull();
+    }
+
+    @Test
+    @DisplayName("Pro, Premium, prova e Senza limiti: lo strumento calcola la settimana come sempre")
+    void thePaidPlansRearrangeInTheChat() {
+        for (app.myono.model.PlanInForce plan : TestPlans.FROM_PRO) {
+            operations.setPlanFeatures(TestPlans.on(plan));
+            Map<String, Object> answer;
+            try {
+                answer = operations.proposeWeekRearrangement(List.of("2026-08-27"), null, null, null, null,
+                        context("giovedì non riesco"));
+            } catch (RuntimeException deeperThanThisTest) {
+                answer = Map.of();
+            }
+            assertThat(answer.get("status")).as("%s", plan).isNotEqualTo("not_in_plan");
+        }
+    }
+
+    @Test
+    @DisplayName("Gratuito (22/11, lotto 6): il numero del dolore si segna, le sedute non si alleggeriscono da sole, e la frase lo dice")
+    void theFreePlanNotesThePainWithoutAdapting() {
+        operations.setPlanFeatures(TestPlans.on(app.myono.model.PlanInForce.FREE));
+        operations.reportPain("CALF", "RIGHT", false, null, context("mi fa male il polpaccio destro"));
+
+        Map<String, Object> rated = operations.ratePain(athlete, conversationId, 4);
+
+        assertThat(rated).containsEntry("status", "rated");
+        assertThat(rated.get("reply").toString()).startsWith("Segnato: polpaccio, lato destro, 4/10.")
+                .contains("è nel piano Pro").contains("Riorganizza la settimana");
+        verify(pains).save(athlete, app.myono.model.BodyArea.CALF, app.myono.model.BodyArea.Side.RIGHT, 4, PAIN_DAY);
+        verify(rearrangements, never()).forPain(any(), any(), org.mockito.ArgumentMatchers.anyInt(), any());
+        assertThat(conversation.getPendingActionType()).as("nessuna proposta").isNull();
+        assertThat(operations.proposeDoms(athlete, conversationId)).isEmpty();
+        verify(rearrangements, never()).forDoms(any(), any(), any());
     }
 }
