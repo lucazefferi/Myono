@@ -150,8 +150,7 @@ public class DashboardCommentController {
      * il rifiuto e adesso è cambiato qualcosa) «torna presto», senza un giorno che non si sa.
      */
     private PlanLimit coachBack(UUID userId) {
-        AiBudgetGuard.Allowance now = budget.allowance(userId);
-        PlanLimit limit = now == null ? null : now.adviceLimit();
+        PlanLimit limit = budget.allowance(userId).adviceLimit();
         return limit != null ? limit : new PlanLimit("SPEND", null, null, false);
     }
 

@@ -1310,9 +1310,6 @@ public class ChatService {
             return refused;
         }
         AiBudgetGuard.Allowance now = budget.allowance(userId);
-        if (now == null) {
-            return refused;
-        }
         return refused.atThePlanLimit(withPhotos ? now.photosLimit() : now.questionsLimit());
     }
 
