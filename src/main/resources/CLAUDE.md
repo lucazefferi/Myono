@@ -682,7 +682,8 @@ documento faceva scorrere la pagina fino in fondo (`TheActionsBarTest`).
 **Un elenco si sfoglia, e dieci righe sono una pagina.** Gare, record, infortuni e allenamenti
 usano lo stesso numero (`HistoryAndRecordsService.A_PAGE`) e lo stesso pager
 (`fragments/pager :: pager`), perche' un pager che conta dieci di qua e trenta di la' e' un pager da
-imparare due volte. Tre cose, e ognuna e' costata:
+imparare due volte. **Un'eccezione sola**: «Utenti» degli admin ha cinquanta righe (`AdminUsers.A_PAGE`, Luca 22/11:
+l'atleta cercato stava a pagina 2), con lo stesso pager e una ricerca. Tre cose, e ognuna e' costata:
 
 - **Un tetto senza pager e' peggio della paginazione.** Gli infortuni si leggevano `PageRequest.of(0,
   50)` e basta: il cinquantunesimo non esisteva per nessuno, e niente lo diceva. Un tetto che

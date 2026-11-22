@@ -60,8 +60,15 @@ public class AdminUsers {
 
     private static final Logger securityLog = LoggerFactory.getLogger("SECURITY");
 
-    /** Dieci righe sono una pagina, come ogni elenco (src/main/resources/CLAUDE.md). */
-    public static final int A_PAGE = HistoryAndRecordsService.A_PAGE;
+    /**
+     * Cinquanta righe sono una pagina, e non le dieci degli altri elenchi (src/main/resources/CLAUDE.md): Luca, 22/11,
+     * <i>«Utenti 50 righe per pagina»</i>, perché con dieci l'atleta cercato era a pagina 2 e non si vedeva. Il pager è lo
+     * stesso; la pagina è solo più lunga, ed è di due admin, non degli atleti.
+     */
+    public static final int A_PAGE = 50;
+
+    /** Quante parole della ricerca contano: nome, cognome e qualcosa; le altre si lasciano, come i caratteri oltre il tetto. */
+    static final int SEARCH_WORDS = 5;
 
     /**
      * Un cambio rifiutato, senza scrivere niente: l'altro admin ({@code forbidden}, che la pagina dice con un 403) o un
@@ -129,20 +136,27 @@ public class AdminUsers {
     /**
      * Una pagina dell'elenco per l'admin che guarda: tre query, l'elenco, le aperture e la spesa del mese delle sue righe,
      * ognuna dal mese del piano di quell'atleta.
+     *
+     * @param query la ricerca scritta nel campo in cima (Luca, 22/11), o null: ogni parola nel nome o nell'email
+     *              ({@link AdminUsersRepository#page}); si legge con {@link #searched}
      */
     @Transactional(readOnly = true)
-    public AdminUsersPage page(UUID viewer, int page) {
+    public AdminUsersPage page(UUID viewer, int page, String query) {
         int index = Math.max(0, page);
+        String search = searched(query);
+        List<String> words = search == null ? List.of()
+                : java.util.Arrays.stream(search.split(" ")).limit(SEARCH_WORDS).map(AdminUsersRepository::containing)
+                        .toList();
         LocalDate today = LocalDate.now(clock);
         // In long: il numero viene dall'indirizzo, e ?p=2147483647 per dieci traboccava in un OFFSET negativo, un 500
         // (revisione del 22/11). Una pagina oltre la fine torna alla prima, qui sotto.
-        List<AdminUsersRepository.Row> found = rows.page(viewer, admins.emails(), today, A_PAGE + 1,
+        List<AdminUsersRepository.Row> found = rows.page(viewer, admins.emails(), today, words, A_PAGE + 1,
                 (long) index * A_PAGE);
         boolean more = found.size() > A_PAGE;
         List<AdminUsersRepository.Row> shown = more ? found.subList(0, A_PAGE) : found;
         if (shown.isEmpty() && index > 0) {
-            // Una pagina oltre la fine (un indirizzo vecchio): i totali li dà la prima.
-            return page(viewer, 0);
+            // Una pagina oltre la fine (un indirizzo vecchio, o una ricerca che trova meno): i totali li dà la prima.
+            return page(viewer, 0, search);
         }
 
         List<UUID> ids = new ArrayList<>(shown.size());
@@ -166,12 +180,14 @@ public class AdminUsers {
 
         List<AdminUsersPage.Line> waiting = new ArrayList<>();
         List<AdminUsersPage.Line> members = new ArrayList<>();
-        long pending = 0;
-        long enrolled = 0;
+        long pending = shown.isEmpty() ? rows.totals().pending() : 0;
+        long enrolled = shown.isEmpty() ? rows.totals().enrolled() : 0;
+        long matches = 0;
         for (int i = 0; i < shown.size(); i++) {
             AdminUsersRepository.Row row = shown.get(i);
             pending = row.pending();
             enrolled = row.enrolled();
+            matches = row.matches();
             AccountStatus status = AccountStatus.fromIdOrPending(row.status());
             boolean admin = admins.isAdmin(row.email(), status);
             PlanInForce plan = inForce.get(i).plan();
@@ -190,8 +206,23 @@ public class AdminUsers {
                     status == AccountStatus.PENDING && admins.listed(row.email()));
             (status == AccountStatus.PENDING ? waiting : members).add(line);
         }
-        return new AdminUsersPage(pending, enrolled, waiting, members, index, index > 0 ? index - 1 : null,
-                more && index < Integer.MAX_VALUE ? index + 1 : null);
+        return new AdminUsersPage(pending, enrolled, matches, search, waiting, members, index,
+                index > 0 ? index - 1 : null, more && index < Integer.MAX_VALUE ? index + 1 : null);
+    }
+
+    /**
+     * La ricerca come la pagina la usa: senza gli spazi in più, fino a {@link app.myono.dto.TextLimits#ADMIN_SEARCH}
+     * caratteri (il campo ha lo stesso tetto, e una richiesta scritta a mano si taglia qui), o null se non c'è niente.
+     */
+    public static String searched(String query) {
+        if (query == null) {
+            return null;
+        }
+        String clean = query.strip().replaceAll("\\s+", " ");
+        if (clean.length() > app.myono.dto.TextLimits.ADMIN_SEARCH) {
+            clean = clean.substring(0, app.myono.dto.TextLimits.ADMIN_SEARCH).strip();
+        }
+        return clean.isEmpty() ? null : clean;
     }
 
     /** L'ora dell'ultimo accesso, come la pagina la scrive: «18:42», a Roma. */

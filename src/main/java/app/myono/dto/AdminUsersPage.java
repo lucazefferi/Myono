@@ -14,18 +14,36 @@ import app.myono.model.PlanInForce;
  *
  * @param pending   quanti account sono in attesa, in tutto
  * @param enrolled  quanti sono iscritti, in tutto
+ * @param matches   quante righe trova la ricerca in tutte le pagine (senza ricerca, tutto l'elenco)
+ * @param query     la ricerca scritta in cima, ripulita ({@code AdminUsers#searched}), o null
  * @param waiting   le righe in attesa di questa pagina
  * @param members   le righe degli iscritti di questa pagina
  * @param page      il numero di questa pagina, da zero
  * @param previous  il numero della pagina prima, o null
  * @param next      il numero della pagina dopo, o null
  */
-public record AdminUsersPage(long pending, long enrolled, List<Line> waiting, List<Line> members, int page,
-        Integer previous, Integer next) {
+public record AdminUsersPage(long pending, long enrolled, long matches, String query, List<Line> waiting,
+        List<Line> members, int page, Integer previous, Integer next) {
 
     public AdminUsersPage {
         waiting = waiting == null ? null : Collections.unmodifiableList(new ArrayList<>(waiting));
         members = members == null ? null : Collections.unmodifiableList(new ArrayList<>(members));
+    }
+
+    /**
+     * La ricerca in coda a un indirizzo della pagina, {@code &q=…} codificata, o niente: ogni collegamento (i fogli, il
+     * pager, la X) la porta con sé, o aprire una riga trovata riportava all'elenco intero. Qui e non nel template perché
+     * un {@code @{…(q=${null})}} di Thymeleaf scrive {@code ?q} senza valore, invece di toglierlo. Il {@code +} si
+     * codifica a mano: {@code UriUtils} lo lascia, e il server lo legge come uno spazio («luca+prova@…» non si trovava).
+     */
+    public String queryTail() {
+        return query == null ? "" : "&q=" + encoded(query);
+    }
+
+    /** Un valore per la query di un indirizzo, con il {@code +} codificato (vedi {@link #queryTail}). */
+    public static String encoded(String value) {
+        return org.springframework.web.util.UriUtils.encodeQueryParam(value, java.nio.charset.StandardCharsets.UTF_8)
+                .replace("+", "%2B");
     }
 
     /** Chi guarda la riga, e quindi cosa ci può fare. */

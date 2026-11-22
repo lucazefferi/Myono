@@ -154,6 +154,35 @@ class TheAdminPagesIT extends DatabaseIntegrationTestBase {
                 .isZero();
     }
 
+    /**
+     * La ricerca sulla catena vera (Luca, 22/11): il campo, i trovati, e la ricerca che viaggia con ogni collegamento e
+     * modulo della pagina, e con il ritorno dopo un cambio - o aprire una riga trovata riportava all'elenco intero. Il
+     * {@code +} di un'email arriva come {@code +}, non come uno spazio.
+     */
+    @Test
+    @DisplayName("la ricerca: trova per nome, la tengono i fogli, il pager e il ritorno dopo un cambio; un + resta un +")
+    void theSearchTravels() throws Exception {
+        CurrentUserPrincipal admin = who(me);
+        String page = mvc.perform(get("/admin/utenti").param("q", "  atleta   GIULIA ").with(user(admin)))
+                .andExpect(status().isOk()).andReturn().getResponse().getContentAsString();
+        assertThat(page).contains("name=\"q\"", "value=\"atleta GIULIA\"", "Giulia Atleta")
+                .as("chi non ha quelle parole non c'è").doesNotContain("Paolo Attesa", "Davide Admin")
+                .as("la riga apre il foglio con la ricerca")
+                .contains("/admin/utenti?p=0&amp;piano=" + athlete + "&amp;q=atleta%20GIULIA#piano");
+
+        String sheet = mvc.perform(get("/admin/utenti").param("q", "giulia").param("piano", athlete.toString())
+                .with(user(admin))).andExpect(status().isOk()).andReturn().getResponse().getContentAsString();
+        assertThat(sheet).as("il modulo del foglio la porta").contains("name=\"q\" value=\"giulia\"")
+                .as("la X torna ai trovati").contains("href=\"/admin/utenti?p=0&amp;q=giulia\"");
+
+        mvc.perform(post("/admin/utenti/{id}/piano", athlete).param("piano", "PRO").param("q", "luca+prova@x")
+                .with(user(admin)).with(csrf()))
+                .andExpect(status().is3xxRedirection()).andExpect(redirectedUrl("/admin/utenti?p=0&q=luca%2Bprova@x"));
+        String plus = mvc.perform(get("/admin/utenti").param("q", "luca+prova@x").with(user(admin)))
+                .andExpect(status().isOk()).andReturn().getResponse().getContentAsString();
+        assertThat(plus).contains("value=\"luca+prova@x\"");
+    }
+
     @Test
     @DisplayName("il piano di un atleta: scritto con il suo giorno, una riga nel registro, e vale subito")
     void aPlanChangeIsWrittenRecordedAndLive() throws Exception {

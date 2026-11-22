@@ -38,12 +38,13 @@ public class AdminUsersRepository {
      * @param todayOpens le aperture di oggi
      * @param lastSeenAt l'ora dell'ultimo accesso ({@code users.last_seen_at}, V247: l'ultima apertura contata o l'ultimo
      *                   accesso con la password), o null se non è mai stata registrata
-     * @param pending    quanti account sono in attesa, in tutto l'elenco
-     * @param enrolled   quanti sono iscritti (tutti gli altri), in tutto l'elenco
+     * @param pending    quanti account sono in attesa, in tutto l'elenco (anche con una ricerca)
+     * @param enrolled   quanti sono iscritti (tutti gli altri), in tutto l'elenco (anche con una ricerca)
+     * @param matches    quante righe trova la ricerca, in tutte le pagine (senza ricerca, tutto l'elenco)
      */
     public record Row(UUID id, String displayName, String email, String status, String plan, boolean adminLivesPlan,
             Instant trialEndsAt, Instant planSince, Instant createdAt, long todayOpens, Instant lastSeenAt,
-            long pending, long enrolled) {
+            long pending, long enrolled, long matches) {
     }
 
     /**
@@ -53,20 +54,34 @@ public class AdminUsersRepository {
      *
      * @param viewer      l'admin che guarda: la sua riga viene per prima fra gli iscritti
      * @param adminEmails le email di {@code ADMIN_ACCOUNTS}, minuscole: le righe degli altri admin vengono subito dopo
+     * <p><b>La ricerca</b> (Luca, 22/11: <i>«metti anche campo per inserire nome da cercare»</i>): ogni parola deve stare nel
+     * nome o nell'email, in qualunque ordine, senza badare alle maiuscole - «zefferi luca» trova «Luca Zefferi». Le parole
+     * arrivano come pattern già pronti ({@link #containing}), con {@code %} e {@code _} protetti: una parola è un pezzo di
+     * testo, non un pattern. Nessun indice: {@code ILIKE '%…%'} legge la tabella, che per la pagina di due admin con
+     * qualche migliaio di account è niente. I due totali restano quelli di tutto l'elenco; {@code matches} conta i trovati.
+     *
      * @param today       oggi, nel fuso della pagina
+     * @param words       le parole da cercare, come le dà {@link #containing}; vuota per tutto l'elenco
      * @param offset      quante righe saltare: un {@code long}, perché il numero di pagina viene dall'indirizzo
      */
-    public List<Row> page(UUID viewer, List<String> adminEmails, LocalDate today, int limit, long offset) {
+    public List<Row> page(UUID viewer, List<String> adminEmails, LocalDate today, List<String> words, int limit,
+            long offset) {
         return jdbc.query("""
                 WITH opens AS (
                     SELECT user_id, sum(opens) AS today_opens
-                      FROM app_opens WHERE day = ? GROUP BY user_id)
+                      FROM app_opens WHERE day = ? GROUP BY user_id),
+                totals AS (
+                    SELECT count(*) FILTER (WHERE account_status = 'PENDING') AS pending,
+                           count(*) FILTER (WHERE account_status <> 'PENDING') AS enrolled
+                      FROM users)
                 SELECT u.id, u.display_name, u.email, u.account_status, u.plan, u.admin_lives_plan, u.trial_ends_at,
                        u.plan_since, u.created_at, u.last_seen_at,
-                       COALESCE(o.today_opens, 0) AS today_opens,
-                       count(*) FILTER (WHERE u.account_status = 'PENDING') OVER () AS pending,
-                       count(*) FILTER (WHERE u.account_status <> 'PENDING') OVER () AS enrolled
-                  FROM users u LEFT JOIN opens o ON o.user_id = u.id
+                       COALESCE(o.today_opens, 0) AS today_opens, t.pending, t.enrolled,
+                       count(*) OVER () AS matches
+                  FROM users u LEFT JOIN opens o ON o.user_id = u.id CROSS JOIN totals t
+                 WHERE NOT EXISTS (
+                       SELECT 1 FROM unnest(CAST(? AS text[])) AS w(pattern)
+                        WHERE NOT (u.display_name ILIKE w.pattern ESCAPE '\\' OR u.email ILIKE w.pattern ESCAPE '\\'))
                  ORDER BY CASE WHEN u.account_status = 'PENDING' THEN 0 ELSE 1 END,
                           CASE WHEN u.id = ? THEN 0 WHEN lower(u.email) = ANY(CAST(? AS text[])) THEN 1 ELSE 2 END,
                           CASE u.plan WHEN 'PREMIUM' THEN 0 WHEN 'PRO' THEN 1 ELSE 2 END,
@@ -77,7 +92,29 @@ public class AdminUsersRepository {
                         rs.getBoolean("admin_lives_plan"), instant(rs.getTimestamp("trial_ends_at")),
                         instant(rs.getTimestamp("plan_since")), rs.getTimestamp("created_at").toInstant(),
                         rs.getLong("today_opens"), instant(rs.getTimestamp("last_seen_at")), rs.getLong("pending"),
-                        rs.getLong("enrolled")), Date.valueOf(today), viewer, adminEmails.toArray(String[]::new), limit, offset);
+                        rs.getLong("enrolled"), rs.getLong("matches")), Date.valueOf(today),
+                words.toArray(String[]::new), viewer, adminEmails.toArray(String[]::new), limit, offset);
+    }
+
+    /** I due totali dell'elenco intero, per la pagina di una ricerca che non trova nessuno (le righe non ci sono). */
+    public record Totals(long pending, long enrolled) {
+    }
+
+    /** I due totali, da soli: quelli che {@link #page} scrive su ogni riga. */
+    public Totals totals() {
+        return jdbc.queryForObject("""
+                SELECT count(*) FILTER (WHERE account_status = 'PENDING') AS pending,
+                       count(*) FILTER (WHERE account_status <> 'PENDING') AS enrolled
+                  FROM users
+                """, (rs, n) -> new Totals(rs.getLong("pending"), rs.getLong("enrolled")));
+    }
+
+    /**
+     * Una parola della ricerca come pattern di {@code ILIKE}: contenuta ovunque, con la barra rovescia, {@code %} e {@code _}
+     * protetti, così «a_b» cerca «a_b» e «%» non trova tutti.
+     */
+    public static String containing(String word) {
+        return "%" + word.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_") + "%";
     }
 
     /**

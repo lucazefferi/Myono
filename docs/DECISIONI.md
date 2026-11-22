@@ -52249,6 +52249,18 @@ PAID che diventa PRO** (in produzione sono tutti FREE).
 > lo ricalcola per quelle righe dalle aperture, dal rientro con «ricordami» e dalle chiamate che l'atleta fa stando nell'app
 > (non `service:`, `embed:`, `check:`, `notes:`); chi non ha niente legge «Nessun accesso registrato». Gli accessi scritti dopo
 > V247 sono veri e non si toccano (`TheLastSeenHourIsTheAthletesIT`).
+>
+> **[22/11, sera] «Utenti»: cinquanta righe per pagina, e la ricerca.** Luca: *«Utenti 50 righe per pagina e metti anche campo
+> per inserire nome da cercare»*, dopo aver cercato un atleta che con dieci righe stava a pagina 2. **Cinquanta e non dieci**
+> (`AdminUsers.A_PAGE`): l'eccezione alla regola dei dieci per pagina degli elenchi (`src/main/resources/CLAUDE.md`), perché la
+> pagina è di due admin e serve vedere l'elenco, non sfogliarlo; il pager è lo stesso. **La ricerca** (`?q=`) cerca ogni parola nel
+> nome **o nell'email**, in qualunque ordine e senza le maiuscole: «zefferi luca» trova «Luca Zefferi», un pezzo d'email trova
+> l'account. `%` e `_` sono caratteri, non un pattern (`AdminUsersRepository.containing`); il testo si taglia a 100 caratteri e
+> cinque parole, sul server come nel campo (`TextLimits.ADMIN_SEARCH`). La ricerca viaggia con ogni collegamento, modulo e ritorno
+> della pagina (i fogli, la X, il pager, il ritorno dopo un cambio di piano): senza, aprire una riga trovata riportava all'elenco
+> intero. I due totali in testa restano quelli di tutto l'elenco; sotto il campo, quanti ne trova e «Mostra tutti».
+> **Non fatto, di proposito:** nessun indice per `ILIKE '%…%'` (una tabella di qualche migliaio di righe, letta da due persone) e
+> niente accenti ignorati (servirebbe l'estensione `unaccent`): «Nicolo» non trova «Nicolò».
 ## 2026-11-21 (9) — La cartolina: «Salva l'immagine» e «Condividi» affiancati subito sotto, poi «Modifica la card» e «Cambia foto»
 
 Davide, 21/11, con una cattura della cartolina e la schermata del carosello accanto: *«la schermata per creare la carta da

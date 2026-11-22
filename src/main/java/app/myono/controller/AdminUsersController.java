@@ -44,9 +44,10 @@ public class AdminUsersController {
 
     @GetMapping("/admin/utenti")
     public String page(@RequestParam(name = "p", defaultValue = "0") int page,
+            @RequestParam(name = "q", required = false) String query,
             @RequestParam(name = "piano", required = false) UUID sheet,
             @RequestParam(name = "elimina", required = false) UUID erase, Model model) {
-        AdminUsersPage shown = users.page(currentUser.get().id(), page);
+        AdminUsersPage shown = users.page(currentUser.get().id(), page, query);
         model.addAttribute("users", shown);
         // Niente barra in basso sulle pagine degli admin (Luca, 22/11): si torna con «Indietro» in cima (layout.html).
         model.addAttribute("barHidden", true);
@@ -79,47 +80,59 @@ public class AdminUsersController {
      */
     @PostMapping("/admin/utenti/{id}/elimina")
     public String delete(@PathVariable UUID id, @RequestParam(name = "email", required = false) String email,
-            @RequestParam(name = "p", defaultValue = "0") int page, RedirectAttributes flash) {
+            @RequestParam(name = "p", defaultValue = "0") int page,
+            @RequestParam(name = "q", required = false) String query, RedirectAttributes flash) {
         AdminUsers.Deletion done;
         try {
             done = users.deleteAccount(currentUser.get().id(), id, email);
         } catch (AdminUsers.Refused refused) {
             throw statusOf(refused);
         }
-        int at = Math.max(0, page);
         if (done == AdminUsers.Deletion.DELETED) {
             flash.addFlashAttribute("deleted", true);
-            return "redirect:/admin/utenti?p=" + at;
+            return back(page, query);
         }
         flash.addFlashAttribute("deleteError",
                 done == AdminUsers.Deletion.TOO_MANY ? "admin.delete.tooMany" : "admin.delete.wrongEmail");
         if (email != null && email.length() <= app.myono.dto.TextLimits.EMAIL) {
             flash.addFlashAttribute("deleteTyped", email);
         }
-        return "redirect:/admin/utenti?p=" + at + "&elimina=" + id + "#elimina";
+        return back(page, query) + "&elimina=" + id + "#elimina";
     }
 
     /** Il piano scelto nel foglio. Un valore che non è un piano è un 400, l'altro admin un 403 ({@link AdminUsers}). */
     @PostMapping("/admin/utenti/{id}/piano")
     public String plan(@PathVariable UUID id, @RequestParam(name = "piano", required = false) String plan,
-            @RequestParam(name = "p", defaultValue = "0") int page) {
+            @RequestParam(name = "p", defaultValue = "0") int page,
+            @RequestParam(name = "q", required = false) String query) {
         try {
             users.changePlan(currentUser.get().id(), id, plan);
         } catch (AdminUsers.Refused refused) {
             throw statusOf(refused);
         }
-        return "redirect:/admin/utenti?p=" + Math.max(0, page);
+        return back(page, query);
     }
 
     /** «Attiva», su un account in attesa. L'altro admin è un 403. */
     @PostMapping("/admin/utenti/{id}/attiva")
-    public String activate(@PathVariable UUID id, @RequestParam(name = "p", defaultValue = "0") int page) {
+    public String activate(@PathVariable UUID id, @RequestParam(name = "p", defaultValue = "0") int page,
+            @RequestParam(name = "q", required = false) String query) {
         try {
             users.activate(currentUser.get().id(), id);
         } catch (AdminUsers.Refused refused) {
             throw statusOf(refused);
         }
-        return "redirect:/admin/utenti?p=" + Math.max(0, page);
+        return back(page, query);
+    }
+
+    /**
+     * Di nuovo alla pagina da cui si è partiti, con la sua ricerca (22/11): cambiato il piano di una riga trovata, si resta
+     * fra i trovati. La ricerca si ripulisce come nella pagina, e si codifica: è testo scritto da chi guarda.
+     */
+    private static String back(int page, String query) {
+        String search = AdminUsers.searched(query);
+        return "redirect:/admin/utenti?p=" + Math.max(0, page)
+                + (search == null ? "" : "&q=" + AdminUsersPage.encoded(search));
     }
 
     /** Il rifiuto del servizio, detto con il suo stato: la pagina «Accesso negato» o quella del modulo sbagliato. */

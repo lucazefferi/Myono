@@ -1153,7 +1153,7 @@ label { display: block; margin: 16px 0 8px; }
 /* datetime-local era l'unico campo fuori da questo elenco, quindi l'unico disegnato dal sistema:
    "input data non e' coerente con lo stile". Su Android usciva grigio con la freccina nativa in
    mezzo a campi con il bordo, il fondo e il raggio di questa interfaccia. */
-input[type="text"], input[type="email"], input[type="password"],
+input[type="text"], input[type="email"], input[type="password"], input[type="search"],
 input[type="date"], input[type="time"], input[type="datetime-local"],
 input[type="number"], textarea, select {
   width: 100%;
@@ -2015,6 +2015,11 @@ input[type="file"] {
 .admin-users .record-sub.admin-email { text-transform: none; letter-spacing: 0; font-size: 12.5px; }
 .admin-users .admin-sheet-email { margin: 4px 0 0; overflow-wrap: anywhere; }
 .admin-users .admin-erase { margin-top: 16px; }
+/* La ricerca in cima a «Utenti» (22/11, Luca: «metti anche campo per inserire nome da cercare»): il campo prende la riga,
+   il bottone la sua parola; sotto, quanti ne trova e il ritorno all'elenco intero. */
+.admin-users .admin-search { display: flex; gap: 8px; align-items: center; margin: 0 0 16px; }
+.admin-users .admin-search input { flex: 1; min-width: 0; }
+.admin-users .admin-search-found { display: flex; flex-wrap: wrap; gap: 8px 16px; margin: 0 0 16px; }
 .onboarding-gym-day { display: grid; gap: 8px; }
 .onboarding-gym-day-name { margin: 0; }
 

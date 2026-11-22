@@ -28,6 +28,11 @@ public final class TextLimits {
     public static final int EMAIL = 320;
     /** {@code users.display_name VARCHAR(80)}. */
     public static final int DISPLAY_NAME = 80;
+    /**
+     * La ricerca di «Utenti», degli admin (22/11): un nome e un cognome, o un'email, con spazio d'avanzo. Non va in una
+     * colonna: il server taglia il resto ({@code AdminUsers#searched}), così un indirizzo lungo non fa una query lunga.
+     */
+    public static final int ADMIN_SEARCH = 100;
     /** Nome e cognome di chi accetta l'NDA (V214): {@code agreements.first_name} e {@code last_name VARCHAR(60)}. */
     public static final int PERSON_NAME = 60;
     /**

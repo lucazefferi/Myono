@@ -66,7 +66,7 @@ class TheAdminPagesQueriesIT extends DatabaseIntegrationTestBase {
         usage.countAnOpening(premium, DAY.minusDays(3), SEEN);
         usage.countAnOpening(premium, DAY.minusMonths(1), SEEN);
 
-        List<AdminUsersRepository.Row> rows = users.page(viewer, List.of(adminEmail), DAY, 100_000, 0);
+        List<AdminUsersRepository.Row> rows = users.page(viewer, List.of(adminEmail), DAY, List.of(), 100_000, 0);
         List<UUID> order = rows.stream().map(AdminUsersRepository.Row::id).toList();
         assertThat(order.indexOf(pending)).isLessThan(order.indexOf(viewer));
         assertThat(order.indexOf(viewer)).isLessThan(order.indexOf(otherAdmin));
@@ -88,7 +88,48 @@ class TheAdminPagesQueriesIT extends DatabaseIntegrationTestBase {
         Long all = jdbc.queryForObject("SELECT count(*) FROM users", Long.class);
         assertThat(row.pending()).isEqualTo(pendingAll);
         assertThat(row.pending() + row.enrolled()).isEqualTo(all);
-        assertThat(users.page(viewer, List.of(adminEmail), DAY, 2, 0)).hasSize(2);
+        assertThat(users.page(viewer, List.of(adminEmail), DAY, List.of(), 2, 0)).hasSize(2);
+    }
+
+    /**
+     * La ricerca di «Utenti» (Luca, 22/11: <i>«metti anche campo per inserire nome da cercare»</i>): ogni parola nel nome o
+     * nell'email, in qualunque ordine e senza le maiuscole; {@code %} e {@code _} sono caratteri, non un pattern; i due
+     * totali restano quelli dell'elenco intero, e {@code matches} conta i trovati in tutte le pagine.
+     */
+    @Test
+    @DisplayName("«Utenti»: la ricerca trova per nome ed email, parole in qualunque ordine; % e _ sono testo; i totali restano")
+    void theSearch() {
+        UUID viewer = athlete("guarda", "ACTIVE", "FREE");
+        UUID luca = athlete("cerca-uno", "ACTIVE", "FREE");
+        UUID lucia = athlete("cerca-due", "PENDING", "FREE");
+        UUID marked = athlete("cerca-tre", "ACTIVE", "FREE");
+        String tag = Long.toHexString(System.nanoTime());
+        jdbc.update("UPDATE users SET display_name = ? WHERE id = ?", "Luca Zefferi" + tag, luca);
+        jdbc.update("UPDATE users SET display_name = ? WHERE id = ?", "Lucia Zefferi" + tag, lucia);
+        jdbc.update("UPDATE users SET display_name = ?, email = ? WHERE id = ?", "Altro", "per_cento" + tag + "@example.com",
+                marked);
+
+        assertThat(ids(viewer, "zefferi" + tag, "LUCA")).as("le parole in qualunque ordine, senza maiuscole")
+                .containsExactly(luca);
+        assertThat(ids(viewer, "zefferi" + tag)).containsExactlyInAnyOrder(luca, lucia);
+        assertThat(ids(viewer, "per_cento" + tag)).as("l'email, con il trattino basso come carattere").containsExactly(marked);
+        assertThat(ids(viewer, "per%cento" + tag)).as("% non trova tutto").isEmpty();
+        assertThat(ids(viewer, "perXcento" + tag)).as("_ non è un carattere qualunque").isEmpty();
+
+        List<AdminUsersRepository.Row> found = users.page(viewer, List.of(), DAY,
+                List.of(AdminUsersRepository.containing("zefferi" + tag)), 1, 0);
+        assertThat(found).hasSize(1);
+        assertThat(found.get(0).matches()).as("i trovati in tutte le pagine, non in questa").isEqualTo(2);
+        Long all = jdbc.queryForObject("SELECT count(*) FROM users", Long.class);
+        assertThat(found.get(0).pending() + found.get(0).enrolled()).as("i totali dell'elenco intero").isEqualTo(all);
+        assertThat(users.totals()).isEqualTo(new AdminUsersRepository.Totals(found.get(0).pending(),
+                found.get(0).enrolled()));
+    }
+
+    private List<UUID> ids(UUID viewer, String... words) {
+        return users.page(viewer, List.of(), DAY,
+                java.util.Arrays.stream(words).map(AdminUsersRepository::containing).toList(), 100, 0).stream()
+                .map(AdminUsersRepository.Row::id).toList();
     }
 
     @Test
