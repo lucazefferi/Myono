@@ -4482,7 +4482,7 @@ dall'API, con un token di Luca, tranne i nameserver su Aruba; e la porta del lot
 spento»*). Il passaggio si fa in tre passi di configurazione, in quest'ordine: il segreto su Railway, i nameserver su Aruba,
 dopo 72 ore l'obbligo (`APP_ORIGIN_AUTH_REQUIRED=true`); dettagli in `OPERAZIONI.md` §10ter e in DECISIONI 2026-11-21 (2).
 **Restano:** le chiamate lunghe al modello contro il tetto di 100-125 secondi di Cloudflare; il DNSSEC
-di Aruba da controllare prima e quello di Cloudflare dopo (fedelix.it fatto il 21/11; myono.it acceso su Cloudflare il 22/11, manca il DS su Aruba); **il controllo da fuori, da Claude desktop sul computer di Luca**
+di Aruba da controllare prima e quello di Cloudflare dopo (fedelix.it fatto il 21/11; myono.it attivo il 22/11, con il DS su Aruba); **il controllo da fuori, da Claude desktop sul computer di Luca**
 (Luca, 22/11: *«Metti in da fare controllo DNS su cloude desktop»*): la sessione nel cloud non raggiunge myono.it né i DNS
 pubblici, e i registri di Railway non lo dicono (il loro `srcIp` è l'indirizzo dell'atleta anche dietro Cloudflare, come per
 Fedelix). Da lì: che `myono.it` abbia i nameserver di Cloudflare per i DNS pubblici (`dig NS myono.it @1.1.1.1` e `@8.8.8.8`),

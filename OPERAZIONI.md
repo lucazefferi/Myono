@@ -3092,7 +3092,7 @@ accesso e registrazione scatterebbero per tutti gli atleti insieme.
    **Acceso su Cloudflare il 22/11** (Luca: *«Non possiamo accendere subito DNSsec?»*), 27 ore dopo che la zona era attiva: le
    cache con i nameserver di Aruba erano scadute, e fedelix.it aveva già fatto la stessa strada. Il record da mettere su Aruba è
    `myono.it. 3600 IN DS 2371 13 2 3AC978B46AAEDFDCAA7174C17DC4458D4A1C2166884FFE5A5B0F355CFDD7A9D0` (pubblico: è nel DNS di
-   tutti). Finché il DS non c'è, Cloudflare dice `pending` e nessuno controlla le firme; dopo, `active`. Se qualcosa va storto
+   tutti). Finché il DS non c'è, Cloudflare dice `pending` e nessuno controlla le firme; dopo, `active`. **Attivo il 22/11**: Luca ha messo il DS su Aruba, e Cloudflare dice `active`. Se qualcosa va storto
    si toglie il DS su Aruba **prima** di spegnere il DNSSEC su Cloudflare, mai il contrario: senza le firme e con il DS, i
    resolver che controllano non trovano più myono.it.
 10. **Via da Railway `www.hybrx.it`**, quando la build 55 non c'è più (§95).
