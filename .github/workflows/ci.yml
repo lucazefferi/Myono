@@ -26,11 +26,6 @@ name: CI
 on:
   pull_request:
     branches: [main]
-    # Una PR di soli documenti non la fa partire (22/11, Luca: «che senso ha far partire la CI se tocca solo
-    # documenti?»): l'app non legge nessun file .md, e le prove che leggono i documenti (il sommario di DECISIONI, la
-    # pagina dei limiti, il memo dello scan) girano nell'hook prima di ogni commit di Claude Code. Basta un file d'altro
-    # tipo nella PR, e la CI parte intera.
-    paths-ignore: ['docs/**', '**/*.md']
 
 # The token this workflow runs with can read the repository and nothing else. Without this block it
 # inherits the organisation default, which may be read-and-write - for the whole duration of a
@@ -44,9 +39,40 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  # Una PR di soli documenti (docs/** e i file .md) salta i lavori pesanti (22/11, Luca: «che senso ha far partire la CI
+  # se tocca solo documenti?»): l'app non legge nessun file .md, e le prove che leggono i documenti (il sommario di
+  # DECISIONI, la pagina dei limiti, il memo dello scan) girano nell'hook prima di ogni commit di Claude Code. Gitleaks no:
+  # gira sempre, perché un segreto si può incollare anche in un documento. Basta un file d'altro tipo, e parte tutto.
+  changes:
+    name: Cosa cambia
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    outputs:
+      code: ${{ steps.what.outputs.code }}
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - name: Solo documenti?
+        id: what
+        env:
+          BASE: ${{ github.base_ref }}
+        run: |
+          # Se il confronto fallisce, il passo fallisce: mai un controllo saltato per errore.
+          changed=$(git diff --name-only "origin/$BASE...HEAD")
+          if printf '%s\n' "$changed" | grep -qvE '^docs/|\.md$'; then
+            echo "code=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "Solo documenti: test, Dependency-Check e prove dell'app saltati (Gitleaks gira)."
+            echo "code=false" >> "$GITHUB_OUTPUT"
+          fi
+
   # I nomi dei lavori sono i controlli da rendere obbligatori nella protezione di main, il giorno che c'è.
   build:
     name: Test, SpotBugs, immagine e Trivy
+    needs: changes
+    if: needs.changes.outputs.code == 'true'
     # Una versione scritta, non «latest»: l'immagine non cambia sotto ai piedi senza una PR che lo dica.
     runs-on: ubuntu-24.04
     # Trenta per le prime corse, poi si misura e si abbassa (revisione del 13/11): la suite dura da 5 a 8 minuti con la
@@ -130,6 +156,8 @@ jobs:
   # NVD_API_KEY resta su GitHub, fra quelli di Actions e di Dependabot, ma con i file non serve (OPERAZIONI §6.4b; docs/ci.md).
   dependency-check:
     name: Dependency-Check
+    needs: changes
+    if: needs.changes.outputs.code == 'true'
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     steps:
@@ -222,6 +250,8 @@ jobs:
   # project is generated, not compiled.
   mobile:
     name: Prove dell'app mobile
+    needs: changes
+    if: needs.changes.outputs.code == 'true'
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     defaults:

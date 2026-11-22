@@ -1850,8 +1850,8 @@ un ambiente di test arriverà dopo (`docs/lavoro/DA-FARE.md` §91).
 
 | Situazione | La CI parte? |
 |---|---|
-| Si apre una pull request verso `main` | sì, se tocca almeno un file che non è un documento |
-| Una pull request di soli documenti (`docs/**` e i file `.md`) | no, dal 22/11 (Luca): l'app non legge nessun `.md`, e le prove dei documenti girano nell'hook prima di ogni commit; si unisce con l'ok di Luca |
+| Si apre una pull request verso `main` | sì |
+| Una pull request di soli documenti (`docs/**` e i file `.md`) | solo Gitleaks, dal 22/11 (Luca): i lavori pesanti si saltano, perché l'app non legge nessun `.md` e le prove dei documenti girano nell'hook prima di ogni commit; si unisce con l'ok di Luca |
 | Nuovo push sul ramo di una PR aperta | sì, ogni volta, e annulla la corsa di prima |
 | Push su un ramo senza PR | no |
 | Merge su `main` | no: GitHub ha già provato il ramo unito a `main` nella PR |
