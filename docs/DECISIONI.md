@@ -51689,8 +51689,8 @@ prezzo, e la regola resta in euro (`AiSpendMeter`).
      di account admin, che sono gli unici che possono vedere i dati degli altri utenti e cambiare lo stato degli altri
      utenti»*, poi *«attualmente ci sono due variabili col nome di Luca e Davide, una per il tetto illimitato e una per la
      possibilità di vedere il consumo AI. Io le unificherei, renderei un solo ruolo admin, adesso solo per Davide e Luca»*).
-     `ADMIN_ACCOUNTS` prende il posto di `AI_UNLIMITED_ACCOUNTS` e di `AI_CONTEXT_ACCOUNTS`, che oggi hanno le stesse due
-     email e si tolgono quando il ruolo c'è. Un admin: non ha tetti all'AI; vede il menu «Uso di oggi» e il contesto
+     `ADMIN_ACCOUNTS` prende il posto di `AI_UNLIMITED_ACCOUNTS` e di `AI_CONTEXT_ACCOUNTS`, che oggi hanno tutte e due le
+     email di Luca e Davide (lo dice Luca: i valori su Railway da qui non si leggono) e si tolgono quando il ruolo c'è. Un admin: non ha tetti all'AI; vede il menu «Uso di oggi» e il contesto
      della chat; vede la pagina «Utenti», i dati degli altri e ne cambia lo stato (piano, attivazione). Un account diventa
      admin solo aggiungendo la sua email lì: nessuna pagina e nessuna richiesta dall'app lo può fare, così un account
      rubato non si promuove da solo. Il server lo controlla a ogni richiesta, e per chiunque altro la pagina non esiste
