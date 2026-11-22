@@ -693,6 +693,48 @@ window.myonoSchermoAcceso = (function () {
   })();
 
   /*
+   * Il ritorno all'app (22/11 sera, DECISIONI 2026-11-22 (10)).
+   *
+   * Nell'app per iPhone e Android tornare dal multitasking non ricarica la pagina, e le aperture le contava solo una pagina
+   * intera: Davide, entrato sei o sette volte in un giorno, risultava entrato una. Quando la pagina torna visibile dopo
+   * almeno mezz'ora nascosta lo dice al server, che decide con la stessa regola delle pagine (AppOpens: la mezz'ora per
+   * atleta e dispositivo). Nessun dato dal browser, solo il gettone; una risposta che non arriva non cambia niente.
+   * `redirect: 'manual'`: con la sessione scaduta il server rimanda all'accesso, e seguirlo sarebbe una pagina scaricata
+   * per niente.
+   */
+  (function countTheReturn() {
+    var body = document.body;
+    if (!body || !body.dataset || body.dataset.zone === undefined) {
+      return; // chi non e' entrato non ha aperture
+    }
+    var SILENCE_MS = 30 * 60 * 1000;
+    var hiddenAt = document.visibilityState === 'hidden' ? Date.now() : null;
+    document.addEventListener('visibilitychange', function () {
+      if (document.visibilityState === 'hidden') {
+        hiddenAt = Date.now();
+        return;
+      }
+      var away = hiddenAt === null ? 0 : Date.now() - hiddenAt;
+      hiddenAt = null;
+      if (away < SILENCE_MS) {
+        return;
+      }
+      var c = csrf();
+      if (!c) {
+        return;
+      }
+      var headers = {};
+      headers[c.header] = c.token;
+      fetch("/api/apertura", {
+        method: "POST",
+        headers: headers,
+        credentials: "same-origin",
+        redirect: "manual"
+      }).catch(function () { /* senza rete: un'apertura non contata, nient'altro */ });
+    });
+  })();
+
+  /*
    * Show the question immediately, and empty the box immediately - and give it back if the server
    * did not keep it.
    *

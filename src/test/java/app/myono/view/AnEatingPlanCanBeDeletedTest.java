@@ -24,7 +24,7 @@ class AnEatingPlanCanBeDeletedTest {
     void theCardOffersIt() {
         BodyPages.Diet diet = new BodyPages.Diet();
         when(diet.store.current(BodyPages.ATHLETE)).thenReturn(BodyPages.Diet.plan());
-        String page = BodyPages.render("diet/index", diet.get(Map.of()).model());
+        String page = BodyPages.render("diet/plan", diet.plan(Map.of()).model());
 
         String card = page.substring(page.indexOf("id=\"scheda-alimentare\""));
         card = card.substring(0, card.indexOf("</section>"));
@@ -33,7 +33,7 @@ class AnEatingPlanCanBeDeletedTest {
                 .contains(">Elimina il piano</button>");
 
         BodyPages.Diet none = new BodyPages.Diet();
-        assertThat(BodyPages.render("diet/index", none.get(Map.of()).model())).doesNotContain("/diet/plan/delete");
+        assertThat(BodyPages.render("diet/plan", none.plan(Map.of()).model())).doesNotContain("/diet/plan/delete");
     }
 
     @Test
@@ -46,7 +46,7 @@ class AnEatingPlanCanBeDeletedTest {
 
         // Dal Cestino (20/11): il piano passa da lì, e la frase con «Ripristina» la disegna il layout.
         verify(diet.trash).throwAwayDietPlan(BodyPages.ATHLETE);
-        assertThat(answer.redirect()).isEqualTo("/diet#piano");
+        assertThat(answer.redirect()).isEqualTo("/diet/piano#piano");
         assertThat(answer.flash()).containsEntry("trashedId", kept);
         verify(diet.store, never()).replace(org.mockito.ArgumentMatchers.any(), org.mockito.ArgumentMatchers.any(),
                 org.mockito.ArgumentMatchers.any());

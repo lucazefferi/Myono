@@ -81,6 +81,42 @@ class ARefusedTargetComesBackAsTypedTest {
         assertThat(TheBodyWeightTakesACommaTest.field(sheet, "proteinG")).contains("value=\"150\"");
     }
 
+    /**
+     * «Pasti e nutrizione» ha il suo foglio degli obiettivi (22/11, Davide: «Insegna terza pagina a cui tornare»): il modulo
+     * parte senza htmx, e salvato o rifiutato torna lì, non al monitor.
+     */
+    @Test
+    @DisplayName("da «Pasti e nutrizione»: il foglio sulla pagina, senza htmx; salvato torna allo storico, rifiutato si riapre lì")
+    void theMealsPageIsAThirdWayBack() {
+        BodyPages.Diet diet = new BodyPages.Diet();
+        BodyPages.Answer page = BodyPages.perform(diet.mvc, MockMvcRequestBuilders.get("/diet/pasti").param("obiettivi", "true"));
+        assertThat(page.view()).isEqualTo("diet/meals");
+        assertThat(page.model()).containsEntry("foodPage", "/diet/pasti").containsEntry("openSheet", "obiettivi");
+        String html = BodyPages.render("diet/meals", page.model());
+        String sheet = TheWeightSheetComesBackAsTypedTest.sheet(html, "obiettivi");
+        assertThat(TheWeightSheetComesBackAsTypedTest.opening(sheet)).contains("open");
+        assertThat(sheet).contains("name=\"back\" value=\"/diet/pasti\"").doesNotContain("hx-post")
+                .contains("href=\"/diet/pasti\"");
+        assertThat(html).as("la pagina: il titolo, la riga degli obiettivi, lo storico intero con il dito, le pastiglie verso se stessa")
+                .contains("<h1 class=\"page-title\">Pasti e nutrizione</h1>")
+                .contains("href=\"/diet/pasti?obiettivi=true#obiettivi\" data-sheet-open=\"obiettivi\"")
+                .contains("id=\"storico\"").contains("class=\"macro-dot").contains("data-chart-touch")
+                .contains("hx-get=\"/diet/storico?da=pasti&amp;vista=s&amp;grafico=kcal\"");
+        assertThat(BodyPages.perform(diet.mvc, MockMvcRequestBuilders.get("/diet/pasti").param("settimana", "true"))
+                .model()).as("le pastiglie dello storico non aprono un foglio").containsEntry("openSheet", null);
+
+        BodyPages.Food food = new BodyPages.Food();
+        when(food.users.updateMacroTargets(eq(BodyPages.ATHLETE), any())).thenReturn(null);
+        assertThat(BodyPages.perform(food.mvc, MockMvcRequestBuilders.post("/nutrition/targets")
+                .param("kcal", "2600").param("back", "/diet/pasti")).redirect()).isEqualTo("/diet/pasti#andamento");
+        when(food.users.updateMacroTargets(eq(BodyPages.ATHLETE), any())).thenReturn("nutrition.targets.error.range");
+        assertThat(BodyPages.perform(food.mvc, MockMvcRequestBuilders.post("/nutrition/targets")
+                .param("kcal", "90000").param("back", "/diet/pasti")).redirect()).isEqualTo("/diet/pasti?obiettivi=true#obiettivi");
+        assertThat(BodyPages.perform(food.mvc, MockMvcRequestBuilders.post("/nutrition/targets")
+                .param("kcal", "90000").param("back", "https://altro.example")).redirect())
+                .as("un indirizzo che non è nell'elenco torna al monitor").isEqualTo("/diet?obiettivi=true#obiettivi");
+    }
+
     @Test
     @DisplayName("il rifiuto non tocca l'account: i bersagli restano quelli di prima")
     void aRefusalWritesNothing() {

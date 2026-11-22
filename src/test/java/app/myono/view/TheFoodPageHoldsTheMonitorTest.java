@@ -29,7 +29,7 @@ import org.junit.jupiter.api.Test;
 class TheFoodPageHoldsTheMonitorTest {
 
     @Test
-    @DisplayName("la testata, il comando, il monitor, gli obiettivi, il coach, i pasti, i sette giorni, il piano: in quest'ordine")
+    @DisplayName("la testata, il comando, il monitor, gli obiettivi, il coach, i pasti, i sette giorni; il piano nella sua pagina")
     void theOrder() {
         BodyPages.Diet diet = new BodyPages.Diet();
         when(diet.store.current(BodyPages.ATHLETE)).thenReturn(BodyPages.Diet.plan());
@@ -46,12 +46,18 @@ class TheFoodPageHoldsTheMonitorTest {
                 "Imposta i miei obiettivi",
                 "id=\"comment-nutrition\"",
                 "id=\"pasti\"",
-                "Il tuo storico",
+                "Il tuo storico");
+        assertThat(page).as("il piano ha una pagina sua dal 22/11 («Piano alimentare pagina sua»)")
+                .doesNotContain("class=\"card diet-professional\"").doesNotContain("class=\"card diet-plan\"");
+        String plan = BodyPages.render("diet/plan", diet.plan(Map.of()).model());
+        assertThat(plan).containsPattern("<header class=\"page-top\">\\s*<h1 class=\"page-title\">Piano alimentare</h1>");
+        TheWeightPageReadsLikeTheMockTest.assertInOrder(plan,
+                "class=\"page-top\"",
                 "Il piano del nutrizionista",
                 "class=\"card diet-professional\"",
                 "class=\"card diet-today\"",
                 "class=\"card diet-plan\"");
-        assertThat(TemplatePages.element(page, "class=\"card diet-professional\""))
+        assertThat(TemplatePages.element(plan, "class=\"card diet-professional\""))
                 .as("il messaggio di Davide come la pagina lo dice oggi: si cambia solo con una sua risposta")
                 .contains(DAVIDE_TODAY);
     }
@@ -71,12 +77,12 @@ class TheFoodPageHoldsTheMonitorTest {
     void withoutTheScanTheCardDoesNotContradictItself() {
         BodyPages.Diet diet = new BodyPages.Diet();
         when(diet.scanner.isAvailable()).thenReturn(false);
-        String without = TemplatePages.element(BodyPages.render("diet/index", diet.get(Map.of()).model()),
+        String without = TemplatePages.element(BodyPages.render("diet/plan", diet.plan(Map.of()).model()),
                 "class=\"card diet-professional\"");
         assertThat(without).contains(DAVIDE_TODAY).doesNotContain("Qui puoi caricare")
                 .contains("La lettura delle foto non è disponibile");
 
-        String with = TemplatePages.element(BodyPages.render("diet/index", new BodyPages.Diet().get(Map.of()).model()),
+        String with = TemplatePages.element(BodyPages.render("diet/plan", new BodyPages.Diet().plan(Map.of()).model()),
                 "class=\"card diet-professional\"");
         assertThat(with).contains(DAVIDE_TODAY).contains("Qui puoi caricare o fotografare il piano");
     }

@@ -146,7 +146,7 @@ class DietTodayTest {
     @DisplayName("the page hides the box when there is no plan")
     void thePageAsksBeforeDrawing() throws IOException {
         assertThat(Files.readString(
-                        Path.of("src/main/resources/templates/diet/index.html"),
+                        Path.of("src/main/resources/templates/diet/plan.html"),
                         StandardCharsets.UTF_8))
                 .contains("th:if=\"${dietToday != null and !dietToday.isEmpty()}\"");
     }

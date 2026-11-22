@@ -68,14 +68,14 @@ class TheDietPlanIsInTheProTest {
     @DisplayName("Gratuito: la pagina non ha «Oggi mangi» né il comando per caricare; da Pro in su sì, e la correzione si scrive")
     void thePageSaysWhatThePlanHas() {
         ExtendedModelMap free = new ExtendedModelMap();
-        on(PlanInForce.FREE).page(Map.of(), free);
+        on(PlanInForce.FREE).plan(Map.of(), free);
         assertThat(free.getAttribute("dietPlanInThePlan")).isEqualTo(false);
         assertThat(free.getAttribute("dietToday")).isNull();
         assertThat(free.getAttribute("dietScanAvailable")).isEqualTo(false);
 
         for (PlanInForce plan : TestPlans.FROM_PRO) {
             ExtendedModelMap paid = new ExtendedModelMap();
-            on(plan).page(Map.of(), paid);
+            on(plan).plan(Map.of(), paid);
             assertThat(paid.getAttribute("dietPlanInThePlan")).as("%s", plan).isEqualTo(true);
             on(plan).updateMeal(null, "MONDAY", 0, "Colazione", "", List.of("pane"), List.of("50 g"),
                     new RedirectAttributesModelMap());
@@ -93,17 +93,20 @@ class TheDietPlanIsInTheProTest {
     @DisplayName("Gratuito: /diet dice il piano che serve, con il collegamento, al posto del caricamento e del parere del coach")
     void theFreePageSaysWhichPlan() {
         BodyPages.Diet diet = new BodyPages.Diet();
-        Map<String, Object> model = new java.util.HashMap<>(diet.get(Map.of()).model());
+        Map<String, Object> model = new java.util.HashMap<>(diet.plan(Map.of()).model());
         model.put("dietPlanInThePlan", false);
         model.put("dietScanAvailable", false);
         model.put("planFeatures", TestPlans.on(PlanInForce.FREE).of(BodyPages.ATHLETE));
 
-        String page = BodyPages.render("diet/index", model);
+        String page = BodyPages.render("diet/plan", model);
 
         String professional = TemplatePages.element(page, "class=\"card diet-professional\"");
         assertThat(professional).contains("Caricare il piano alimentare e seguirlo giorno per giorno è nel piano Pro.")
                 .contains("href=\"/abbonamento\"").doesNotContain("diet-scan-open");
-        String ask = TemplatePages.element(page, "class=\"nutrition-ask\"");
+        // Il parere del coach sta sul monitor (/diet); il piano, dal 22/11, nella sua pagina (/diet/piano).
+        Map<String, Object> monitor = new java.util.HashMap<>(diet.get(Map.of()).model());
+        monitor.put("planFeatures", TestPlans.on(PlanInForce.FREE).of(BodyPages.ATHLETE));
+        String ask = TemplatePages.element(BodyPages.render("diet/index", monitor), "class=\"nutrition-ask\"");
         assertThat(ask).contains("I commenti del coach scritti su misura per te sono nel piano Pro.")
                 .doesNotContain("/dashboard/comment/nutrition");
     }

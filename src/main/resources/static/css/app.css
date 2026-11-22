@@ -1153,7 +1153,7 @@ label { display: block; margin: 16px 0 8px; }
 /* datetime-local era l'unico campo fuori da questo elenco, quindi l'unico disegnato dal sistema:
    "input data non e' coerente con lo stile". Su Android usciva grigio con la freccina nativa in
    mezzo a campi con il bordo, il fondo e il raggio di questa interfaccia. */
-input[type="text"], input[type="email"], input[type="password"],
+input[type="text"], input[type="email"], input[type="password"], input[type="search"],
 input[type="date"], input[type="time"], input[type="datetime-local"],
 input[type="number"], textarea, select {
   width: 100%;
@@ -2009,6 +2009,17 @@ input[type="file"] {
    parole di «Senza limiti» e «Prova Premium» vanno a capo dentro di lei, come nel mock - su una riga sola si prendevano
    i punti della riga piccola, che a 360 finiva nei puntini. */
 .admin-users .record-tile.body-row .record-state { width: 72px; min-width: 72px; white-space: normal; }
+/* L'email di ogni riga (22/11, Luca: «nel pannello admin devi mettere anche l'email»): la riga piccola, tagliata con i
+   puntini come le altre, ma com'e' scritta - in maiuscolo un'email e' un'altra email da leggere. Intera nei fogli, dove
+   va a capo dove serve. La riga di pericolo in fondo al foglio del piano sta staccata dal resto del corpo. */
+.admin-users .record-sub.admin-email { text-transform: none; letter-spacing: 0; font-size: 12.5px; }
+.admin-users .admin-sheet-email { margin: 4px 0 0; overflow-wrap: anywhere; }
+.admin-users .admin-erase { margin-top: 16px; }
+/* La ricerca in cima a «Utenti» (22/11, Luca: «metti anche campo per inserire nome da cercare»): il campo prende la riga,
+   il bottone la sua parola; sotto, quanti ne trova e il ritorno all'elenco intero. */
+.admin-users .admin-search { display: flex; gap: 8px; align-items: center; margin: 0 0 16px; }
+.admin-users .admin-search input { flex: 1; min-width: 0; }
+.admin-users .admin-search-found { display: flex; flex-wrap: wrap; gap: 8px 16px; margin: 0 0 16px; }
 .onboarding-gym-day { display: grid; gap: 8px; }
 .onboarding-gym-day-name { margin: 0; }
 
@@ -15790,6 +15801,9 @@ button.plan-create-remove-exercise.badge-delete {
 .record-tile > .add-data-form > .record-open,
 .record-tile > .consent-withdraw > .record-open,
 .record-tile > .record-open {
+  /* Una riga non e' un collegamento di testo: senza, `a:hover` la sottolineava tutta, e su iPhone il :hover resta sulla
+     riga toccata anche dopo aver chiuso il suo foglio (22/11, la quinta riga di «Utenti» nella cattura di Luca). */
+  text-decoration: none;
   flex: 1 1 0;
   min-width: 0;
   display: flex;

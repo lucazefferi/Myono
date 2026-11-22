@@ -37,7 +37,7 @@ class TheEatingPlanDaysAreFoldedTest {
         BodyPages.Diet diet = new BodyPages.Diet();
         when(diet.store.current(BodyPages.ATHLETE)).thenReturn(BodyPages.Diet.plan());
 
-        String page = BodyPages.render("diet/index", diet.get(Map.of()).model());
+        String page = BodyPages.render("diet/plan", diet.plan(Map.of()).model());
 
         assertThat(day(page, "Lunedì")).as("chiusa").doesNotContain(" open");
         assertThat(day(page, "Sabato")).doesNotContain(" open");
@@ -59,7 +59,7 @@ class TheEatingPlanDaysAreFoldedTest {
                     .param("writtenAt", BodyPages.Diet.WRITTEN.toString())
                     .param("day", "MONDAY").param("mealIndex", "1").param("name", "Pranzo")
                     .param("food", "Riso", "Tonno").param("amount", "100 g", "120 g"));
-            String page = BodyPages.render("diet/index", diet.get(answer.flash()).model());
+            String page = BodyPages.render("diet/plan", diet.plan(answer.flash()).model());
 
             assertThat(day(page, "Lunedì")).as("respinto: %s", refused).contains(" open");
             assertThat(day(page, "Sabato")).doesNotContain(" open");
@@ -76,7 +76,7 @@ class TheEatingPlanDaysAreFoldedTest {
                 null, app.myono.model.DietPlanSource.SCANNED);
         when(diet.store.current(BodyPages.ATHLETE)).thenReturn(oneDay);
 
-        String page = BodyPages.render("diet/index", diet.get(Map.of()).model());
+        String page = BodyPages.render("diet/plan", diet.plan(Map.of()).model());
 
         assertThat(page).contains("Yogurt").doesNotContain("<details class=\"diet-plan-day\"");
     }
@@ -91,11 +91,11 @@ class TheEatingPlanDaysAreFoldedTest {
     void theMenuLandsOnThePlan() {
         BodyPages.Diet withPlan = new BodyPages.Diet();
         when(withPlan.store.current(BodyPages.ATHLETE)).thenReturn(BodyPages.Diet.plan());
-        assertThat(BodyPages.render("diet/index", withPlan.get(Map.of()).model()))
+        assertThat(BodyPages.render("diet/plan", withPlan.plan(Map.of()).model()))
                 .containsPattern("<section class=\"card diet-plan\" id=\"scheda-alimentare\"");
 
         BodyPages.Diet none = new BodyPages.Diet();
-        String empty = BodyPages.render("diet/index", none.get(Map.of()).model());
+        String empty = BodyPages.render("diet/plan", none.plan(Map.of()).model());
         assertThat(empty).containsPattern("<section class=\"card diet-professional\" id=\"scheda-alimentare\"");
         assertThat(empty.split("id=\"scheda-alimentare\"", -1)).as("una volta sola").hasSize(2);
     }
@@ -110,7 +110,7 @@ class TheEatingPlanDaysAreFoldedTest {
     void theEditIsAPen() throws java.io.IOException {
         BodyPages.Diet diet = new BodyPages.Diet();
         when(diet.store.current(BodyPages.ATHLETE)).thenReturn(BodyPages.Diet.plan());
-        String page = BodyPages.render("diet/index", diet.get(Map.of()).model());
+        String page = BodyPages.render("diet/plan", diet.plan(Map.of()).model());
         String fold = TemplatePages.element(page, "<details class=\"diet-edit\"");
         String summary = fold.substring(fold.indexOf("<summary"), fold.indexOf("</summary>"));
         assertThat(summary).contains("class=\"diet-edit-pen\"").contains("Modifica").doesNotContain("session-detail-mark");

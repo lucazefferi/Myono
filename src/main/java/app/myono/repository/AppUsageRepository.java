@@ -32,14 +32,22 @@ public class AppUsageRepository {
     // ---------- le scritture ----------
 
     /**
-     * Un'apertura dell'app di questo atleta in questo giorno: la riga nasce con 1, o cresce di uno. La crea il database
-     * (ON CONFLICT), perché due aperture insieme - due schede del browser - non la possono creare tutte e due.
+     * Un'apertura dell'app di questo atleta in questo giorno: la riga nasce con 1, o cresce di uno, e l'ora dell'ultimo
+     * accesso dell'account ({@code users.last_seen_at}, V247) diventa adesso. Un'istruzione sola, una andata e ritorno. La
+     * riga la crea il database (ON CONFLICT), perché due aperture insieme - due schede del browser - non la possono creare
+     * tutte e due.
      */
-    public void countAnOpening(java.util.UUID userId, LocalDate day) {
+    public void countAnOpening(java.util.UUID userId, LocalDate day, Instant at) {
         jdbc.update("""
+                WITH seen AS (UPDATE users SET last_seen_at = ? WHERE id = ?)
                 INSERT INTO app_opens (user_id, day, opens) VALUES (?, ?, 1)
                 ON CONFLICT (user_id, day) DO UPDATE SET opens = app_opens.opens + 1
-                """, userId, Date.valueOf(day));
+                """, java.sql.Timestamp.from(at), userId, userId, Date.valueOf(day));
+    }
+
+    /** L'ora dell'ultimo accesso, adesso: un accesso con la password, che non è un'apertura contata (V247). */
+    public void markSeen(java.util.UUID userId, Instant at) {
+        jdbc.update("UPDATE users SET last_seen_at = ? WHERE id = ?", java.sql.Timestamp.from(at), userId);
     }
 
     /**

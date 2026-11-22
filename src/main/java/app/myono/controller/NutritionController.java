@@ -140,7 +140,7 @@ public class NutritionController {
         typed.put("mealTyped", cut(meal));
         typed.put("mealWhen", cut(when, CHOICE));
         typed.put("mealDay", cut(day, CHOICE));
-        Answer answer = new Answer(MEAL, fromTheHome(back), sentAPhoto(photos), typed, htmx, model, redirect, response);
+        Answer answer = new Answer(MEAL, pageOf(back), sentAPhoto(photos), typed, htmx, model, redirect, response);
         java.time.LocalDate on = nutrition.dayOfMeal(userId, when, day);
         if (on == null) {
             return answer.with("nutrition.error.dayOutOfReach");
@@ -178,7 +178,7 @@ public class NutritionController {
 
         String errorKey = users.updateMacroTargets(currentUser.get().id(), form);
         dashboard.invalidate(currentUser.get().id());
-        return new Answer(TARGETS, fromTheHome(back), false, Map.of("macroTyped", form), htmx, model, redirect,
+        return new Answer(TARGETS, pageOf(back), false, Map.of("macroTyped", form), htmx, model, redirect,
                 response).with(errorKey);
     }
 
@@ -199,7 +199,7 @@ public class NutritionController {
             }
         });
         dashboard.invalidate(currentUser.get().id());
-        return new Answer(null, fromTheHome(back), false, Map.of(), htmx, model, redirect, response)
+        return new Answer(null, pageOf(back), false, Map.of(), htmx, model, redirect, response)
                 .with(null);
     }
 
@@ -223,7 +223,7 @@ public class NutritionController {
 
         MealLogged corrected = nutrition.correct(currentUser.get().id(), entryId, form);
         dashboard.invalidate(currentUser.get().id());
-        return new Answer(FIX + entryId, fromTheHome(back), false,
+        return new Answer(FIX + entryId, pageOf(back), false,
                 java.util.Collections.singletonMap("fixTyped", cut(form.getDescription())),
                 htmx, model, redirect, response).with(corrected.errorKey());
     }
@@ -239,9 +239,12 @@ public class NutritionController {
         return intake.from(photos);
     }
 
-    /** Whether the form was the home's: a closed list of one, like the manual activity's. */
-    private static boolean fromTheHome(String back) {
-        return HOME.equals(back);
+    /**
+     * The page the form was sent from, from a closed list: the home, «Pasti e nutrizione» (22/11, Davide: «Insegna terza pagina a
+     * cui tornare» - the targets' sheet lives on the meals history too), or {@code /diet} for anything else.
+     */
+    private static String pageOf(String back) {
+        return HOME.equals(back) ? HOME : NutritionCardModel.MEALS_PAGE.equals(back) ? NutritionCardModel.MEALS_PAGE : FOOD_PAGE;
     }
 
     /** Whether a file was chosen at all: an empty file input still sends one empty part. */
@@ -276,6 +279,7 @@ public class NutritionController {
     private final class Answer {
         private final String sheet;
         private final boolean fromHome;
+        private final String page;
         private final boolean withPhoto;
         private final Map<String, Object> typed;
         private final String htmx;
@@ -286,15 +290,16 @@ public class NutritionController {
         /**
          * @param sheet     the sheet whose refusal this is ({@link #MEAL}, {@link #TARGETS}, {@link #FIX}
          *                  and the row), or null for an action that has none (the X)
-         * @param fromHome  the form was the home's
+         * @param page      the page the form was sent from ({@link #pageOf})
          * @param withPhoto a photograph was sent: it has to be chosen again after a refusal
          * @param typed     what the athlete wrote, under the name the sheet reads it by; it comes back
          *                  only with a refusal
          */
-        Answer(String sheet, boolean fromHome, boolean withPhoto, Map<String, Object> typed,
+        Answer(String sheet, String page, boolean withPhoto, Map<String, Object> typed,
                 String htmx, Model model, RedirectAttributes redirect, HttpServletResponse response) {
             this.sheet = sheet;
-            this.fromHome = fromHome;
+            this.page = page;
+            this.fromHome = HOME.equals(page);
             this.withPhoto = withPhoto;
             this.typed = typed;
             this.htmx = htmx;
@@ -325,12 +330,16 @@ public class NutritionController {
             // A meal lands on the meals on /diet, and on the card on the home, where its figures moved. Until
             // 02/10 it landed on the coach's sentence about it, in the meal's fold on the home: the sentence
             // is gone (MealLogged), and the fold stays closed.
+            // «Pasti e nutrizione» non ha la carta: si torna allo storico, sotto alla riga degli obiettivi.
+            if (NutritionCardModel.MEALS_PAGE.equals(page)) {
+                return "redirect:" + page() + "#andamento";
+            }
             return "redirect:" + page() + (MEAL.equals(sheet) && !fromHome ? "#pasti" : "#nutrition");
         }
 
-        /** The page the form was sent from: the home, or {@code /diet}. */
+        /** The page the form was sent from: the home, «Pasti e nutrizione», or {@code /diet}. */
         private String page() {
-            return fromHome ? HOME : FOOD_PAGE;
+            return page;
         }
 
         /**

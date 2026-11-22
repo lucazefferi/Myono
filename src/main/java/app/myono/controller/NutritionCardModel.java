@@ -56,6 +56,12 @@ public class NutritionCardModel {
     public static final String FOOD_PAGE = "/diet";
 
     /**
+     * «Pasti e nutrizione» del menu (22/11, Davide: «nella barra laterale pasti e nutrizione deve aprire lo storico con il comando
+     * per impostare i tetti»): lo storico dei pasti in una pagina sua. Il monitor resta {@link #FOOD_PAGE}.
+     */
+    public static final String MEALS_PAGE = "/diet/pasti";
+
+    /**
      * The card's sheets that an address opens without a script, in the order a clash is settled:
      * {@code ?pasto}, {@code ?obiettivi}, {@code ?settimana}; {@code ?correggi=id} after them. On the home
      * {@code ?pasto} opens the meal's fold of the monitor, which is where a meal is logged there (27/09).

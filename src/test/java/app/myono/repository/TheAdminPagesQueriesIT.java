@@ -32,6 +32,8 @@ class TheAdminPagesQueriesIT extends DatabaseIntegrationTestBase {
 
     private static final Instant FUTURE = Instant.parse("2099-03-10T10:00:00Z");
     private static final LocalDate DAY = LocalDate.of(2099, 3, 10);
+    /** L'ora di un'apertura, che diventa l'ora dell'ultimo accesso: al microsecondo, come la tiene PostgreSQL. */
+    private static final java.time.Instant SEEN = java.time.Instant.parse("2099-03-10T17:42:00Z");
 
     @Autowired private JdbcTemplate jdbc;
     @Autowired private AdminUsersRepository users;
@@ -59,12 +61,12 @@ class TheAdminPagesQueriesIT extends DatabaseIntegrationTestBase {
         UUID free = athlete("gratuito", "ACTIVE", "FREE");
         UUID pending = athlete("attesa", "PENDING", "FREE");
         String adminEmail = jdbc.queryForObject("SELECT email FROM users WHERE id = ?", String.class, otherAdmin);
-        usage.countAnOpening(premium, DAY);
-        usage.countAnOpening(premium, DAY);
-        usage.countAnOpening(premium, DAY.minusDays(3));
-        usage.countAnOpening(premium, DAY.minusMonths(1));
+        usage.countAnOpening(premium, DAY, SEEN);
+        usage.countAnOpening(premium, DAY, SEEN);
+        usage.countAnOpening(premium, DAY.minusDays(3), SEEN);
+        usage.countAnOpening(premium, DAY.minusMonths(1), SEEN);
 
-        List<AdminUsersRepository.Row> rows = users.page(viewer, List.of(adminEmail), DAY, 100_000, 0);
+        List<AdminUsersRepository.Row> rows = users.page(viewer, List.of(adminEmail), DAY, List.of(), 100_000, 0);
         List<UUID> order = rows.stream().map(AdminUsersRepository.Row::id).toList();
         assertThat(order.indexOf(pending)).isLessThan(order.indexOf(viewer));
         assertThat(order.indexOf(viewer)).isLessThan(order.indexOf(otherAdmin));
@@ -78,13 +80,56 @@ class TheAdminPagesQueriesIT extends DatabaseIntegrationTestBase {
         assertThat(users.monthOpens(List.of(premium, free), List.of(DAY.minusDays(5), DAY.minusDays(1))))
                 .containsExactly(Map.entry(premium, 3L));
         assertThat(users.monthOpens(List.of(premium), List.of(DAY.minusDays(2)))).containsEntry(premium, 2L);
-        assertThat(row.lastDay()).isEqualTo(DAY);
-        assertThat(rows.get(order.indexOf(free)).lastDay()).isNull();
+        assertThat(row.lastSeenAt()).as("l'ultima apertura scrive l'ora dell'ultimo accesso (V247)").isEqualTo(SEEN);
+        assertThat(rows.get(order.indexOf(free)).lastSeenAt()).isNull();
+        assertThat(row.email()).isEqualTo(jdbc.queryForObject("SELECT email FROM users WHERE id = ?", String.class,
+                premium));
         Long pendingAll = jdbc.queryForObject("SELECT count(*) FROM users WHERE account_status = 'PENDING'", Long.class);
         Long all = jdbc.queryForObject("SELECT count(*) FROM users", Long.class);
         assertThat(row.pending()).isEqualTo(pendingAll);
         assertThat(row.pending() + row.enrolled()).isEqualTo(all);
-        assertThat(users.page(viewer, List.of(adminEmail), DAY, 2, 0)).hasSize(2);
+        assertThat(users.page(viewer, List.of(adminEmail), DAY, List.of(), 2, 0)).hasSize(2);
+    }
+
+    /**
+     * La ricerca di «Utenti» (Luca, 22/11: <i>«metti anche campo per inserire nome da cercare»</i>): ogni parola nel nome o
+     * nell'email, in qualunque ordine e senza le maiuscole; {@code %} e {@code _} sono caratteri, non un pattern; i due
+     * totali restano quelli dell'elenco intero, e {@code matches} conta i trovati in tutte le pagine.
+     */
+    @Test
+    @DisplayName("«Utenti»: la ricerca trova per nome ed email, parole in qualunque ordine; % e _ sono testo; i totali restano")
+    void theSearch() {
+        UUID viewer = athlete("guarda", "ACTIVE", "FREE");
+        UUID luca = athlete("cerca-uno", "ACTIVE", "FREE");
+        UUID lucia = athlete("cerca-due", "PENDING", "FREE");
+        UUID marked = athlete("cerca-tre", "ACTIVE", "FREE");
+        String tag = Long.toHexString(System.nanoTime());
+        jdbc.update("UPDATE users SET display_name = ? WHERE id = ?", "Luca Zefferi" + tag, luca);
+        jdbc.update("UPDATE users SET display_name = ? WHERE id = ?", "Lucia Zefferi" + tag, lucia);
+        jdbc.update("UPDATE users SET display_name = ?, email = ? WHERE id = ?", "Altro", "per_cento" + tag + "@example.com",
+                marked);
+
+        assertThat(ids(viewer, "zefferi" + tag, "LUCA")).as("le parole in qualunque ordine, senza maiuscole")
+                .containsExactly(luca);
+        assertThat(ids(viewer, "zefferi" + tag)).containsExactlyInAnyOrder(luca, lucia);
+        assertThat(ids(viewer, "per_cento" + tag)).as("l'email, con il trattino basso come carattere").containsExactly(marked);
+        assertThat(ids(viewer, "per%cento" + tag)).as("% non trova tutto").isEmpty();
+        assertThat(ids(viewer, "perXcento" + tag)).as("_ non è un carattere qualunque").isEmpty();
+
+        List<AdminUsersRepository.Row> found = users.page(viewer, List.of(), DAY,
+                List.of(AdminUsersRepository.containing("zefferi" + tag)), 1, 0);
+        assertThat(found).hasSize(1);
+        assertThat(found.get(0).matches()).as("i trovati in tutte le pagine, non in questa").isEqualTo(2);
+        Long all = jdbc.queryForObject("SELECT count(*) FROM users", Long.class);
+        assertThat(found.get(0).pending() + found.get(0).enrolled()).as("i totali dell'elenco intero").isEqualTo(all);
+        assertThat(users.totals()).isEqualTo(new AdminUsersRepository.Totals(found.get(0).pending(),
+                found.get(0).enrolled()));
+    }
+
+    private List<UUID> ids(UUID viewer, String... words) {
+        return users.page(viewer, List.of(), DAY,
+                java.util.Arrays.stream(words).map(AdminUsersRepository::containing).toList(), 100, 0).stream()
+                .map(AdminUsersRepository.Row::id).toList();
     }
 
     @Test
@@ -188,9 +233,9 @@ class TheAdminPagesQueriesIT extends DatabaseIntegrationTestBase {
     @DisplayName("le aperture: una riga per giorno che cresce, e la notte toglie i giorni vecchi")
     void theOpenings() {
         UUID athlete = athlete("apre", "ACTIVE", "FREE");
-        usage.countAnOpening(athlete, DAY);
-        usage.countAnOpening(athlete, DAY);
-        usage.countAnOpening(athlete, DAY.minusYears(1));
+        usage.countAnOpening(athlete, DAY, SEEN);
+        usage.countAnOpening(athlete, DAY, SEEN);
+        usage.countAnOpening(athlete, DAY.minusYears(1), SEEN);
         assertThat(jdbc.queryForList("SELECT opens FROM app_opens WHERE user_id = ? ORDER BY day DESC", Integer.class,
                 athlete)).containsExactly(2, 1);
         int removed = 0;
@@ -252,8 +297,8 @@ class TheAdminPagesQueriesIT extends DatabaseIntegrationTestBase {
                 Timestamp.from(Instant.parse("2098-06-03T09:00:00Z")), back);
         jdbc.update("UPDATE users SET created_at = ? WHERE id = ?",
                 Timestamp.from(Instant.parse("2098-06-05T09:00:00Z")), gone);
-        usage.countAnOpening(back, LocalDate.of(2098, 6, 11));
-        usage.countAnOpening(gone, LocalDate.of(2098, 6, 5));
+        usage.countAnOpening(back, LocalDate.of(2098, 6, 11), SEEN);
+        usage.countAnOpening(gone, LocalDate.of(2098, 6, 5), SEEN);
 
         AppUsageRepository.Returning returning = usage.returningOf(LocalDate.of(2098, 6, 1), LocalDate.of(2098, 6, 7),
                 "Europe/Rome");

@@ -17,6 +17,8 @@ import app.myono.repository.AccountResetRepository;
  *
  * <p>Both destructive operations require the athlete to be signed in and to confirm their
  * password. A borrowed unlocked device should not be enough to erase someone's training history.
+ * The one other way an account goes is an admin's, from the «Utenti» page, with the athlete's email
+ * typed again ({@link AdminUsers#deleteAccount}, 22/11): it goes down the same road, {@link #erase}.
  */
 @Service
 public class GdprService {
@@ -139,7 +141,19 @@ public class GdprService {
             securityLog.info("Account deletion refused, wrong password userId={}", userId);
             return Deletion.WRONG_PASSWORD;
         }
+        return erase(userId);
+    }
 
+    /**
+     * The one road that deletes an account and everything under it, after the caller has decided it may: the athlete with
+     * the password ({@link #deleteAccount}), an admin from the «Utenti» page with the email typed again
+     * ({@link AdminUsers#deleteAccount}, 22/11). Package-private on purpose: nothing outside the services can reach a
+     * deletion without a confirmation. The gates, then the one cascading {@code DELETE} with the remembered devices, then
+     * what is kept in memory, then the files - see {@link #deleteAccount} for why in that order.
+     *
+     * @return {@link Deletion#DELETED}, or {@link Deletion#ALREADY_GONE} when another request got there first
+     */
+    Deletion erase(UUID userId) {
         boolean deleted = Boolean.TRUE.equals(inOneTransaction.execute(status -> {
             // One DELETE that cascades to every table, the telemetry of a year of training
             // included: past the thirty seconds every connection has, and it must not fail (S-135).

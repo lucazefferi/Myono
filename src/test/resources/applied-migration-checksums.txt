@@ -247,3 +247,5 @@ V243__in_the_phone_day.sql 1975842688
 V244__the_phone_day_sign_is_gone.sql -221264023
 V245__three_plans_and_the_trial.sql 1262041876
 V246__the_admin_pages.sql 1753356719
+V247__the_last_seen_hour.sql -1644132321
+V248__the_last_seen_hour_without_the_automatic_calls.sql -1273947053
