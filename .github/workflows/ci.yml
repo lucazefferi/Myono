@@ -26,6 +26,11 @@ name: CI
 on:
   pull_request:
     branches: [main]
+    # Una PR di soli documenti non la fa partire (22/11, Luca: «che senso ha far partire la CI se tocca solo
+    # documenti?»): l'app non legge nessun file .md, e le prove che leggono i documenti (il sommario di DECISIONI, la
+    # pagina dei limiti, il memo dello scan) girano nell'hook prima di ogni commit di Claude Code. Basta un file d'altro
+    # tipo nella PR, e la CI parte intera.
+    paths-ignore: ['docs/**', '**/*.md']
 
 # The token this workflow runs with can read the repository and nothing else. Without this block it
 # inherits the organisation default, which may be read-and-write - for the whole duration of a

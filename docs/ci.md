@@ -21,7 +21,8 @@ valgono i file: `.github/workflows/ci.yml`, `.github/workflows/vulnerabilities.y
 
 | Situazione | La CI parte? |
 | --- | --- |
-| Si apre una PR da un ramo B verso `main` | sì |
+| Si apre una PR da un ramo B verso `main` | sì, se tocca almeno un file che non è un documento |
+| La PR cambia solo documenti (`docs/**` e i file `.md`) | no, dal 22/11: le prove dei documenti girano nell'hook del commit (DECISIONI 2026-11-22 (5)) |
 | Nuovo push su B mentre la PR è aperta | sì, ogni volta, e annulla la corsa di prima (`concurrency`) |
 | La PR viene riaperta | sì |
 | Push su un ramo senza PR | no |
