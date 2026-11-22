@@ -15,7 +15,7 @@ import app.myono.dto.WeightChart.Range;
 
 /**
  * Il grafico del peso dal 22/11: periodi, medie, fascia, i puntini a 30 giorni, ogni punto al suo giorno (Davide, con lo
- * screenshot del suo peso a punte; DECISIONI 2026-11-22 (5)).
+ * screenshot del suo peso a punte; DECISIONI 2026-11-22 (7)).
  */
 class WeightChartTest {
 

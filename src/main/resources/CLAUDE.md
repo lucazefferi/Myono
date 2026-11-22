@@ -96,7 +96,7 @@ importati)»*, poi *«prendi una regola anche per grafici futuri»*). Un grafico
   lo script è «Il dito sui grafici» in `app.js`, e non scrive una parola sua. La fascia e i puntini sono `.chart-band` e
   `.chart-reading` (`app.css`). L'ultimo periodo si chiama «Tutto», «All» in inglese. **Fatti**: il peso (`WeightChart`) e il
   check-up (`DailyCheckInTrendView`); gli altri - Salute, alimentazione, esami, carichi, schede a blocchi, allenamento - sono la
-  DA-FARE §98.
+  DA-FARE §99.
 
 **Una foto sfumata in una carta e' piena dal 60% della larghezza della carta** (Luca, 03/11: *«tutte le immagini sfumate nelle
 card dell'applicazione devono avere le sfumature che ricadono nello stesso punto orizzontalmente e, dove possibile, anche

@@ -215,7 +215,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-11-22 — Gli atleti all'estero: la chat divide i giorni con la loro mezzanotte; il lavoro notturno dei piani andava già bene
 - 2026-11-22 (2) — Un allenamento si legge con i dati che ha: in chat la lettura senza ripetere lo schermo, in Home il commento ragionato e la richiesta degli screenshot
 - 2026-11-22 (3) — «Attività recenti»: «Carica foto, screen o file .FIT» è la tessera di «Avvia o registra», il commento sta sopra «Il giorno prima», via «Registra un allenamento» e «programma»
-- 2026-11-22 (4) — I prompt in sinergia: una lettura per ogni superficie, la Home e la chat si conoscono, il consiglio in testa tocca tutte le aree
+- 2026-11-22 (6) — I prompt in sinergia: una lettura per ogni superficie, la Home e la chat si conoscono, il consiglio in testa tocca tutte le aree
 
 ### Allenamenti, schede, programmi, calendario e percorso dell'atleta
 
@@ -958,8 +958,8 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-11-12 (2) — I 35 esercizi di casa cambiano id nel catalogo: dal prefisso con il nome vecchio dell'app a `own_…`, con il nome di prima
 - 2026-11-14 (2) — Solo Myono: il nome di prima esce dal codice, dai documenti, dal database e dalle prove, tranne quello che la build installata usa ancora
 - 2026-11-16 (2) — In «In programma» il giorno dopo non tocca più la seduta in cima, e sotto «Registra un pasto» non c'è più la frase del costo
-- 2026-11-22 (5) — I grafici: periodi, medie, fasce e il dito, una regola per ogni grafico, anche futuro
-- 2026-11-22 (6) — I grafici, lotto 1: il dito, il peso con i periodi, il check-up con le medie e il sonno rilevato
+- 2026-11-22 (7) — I grafici: periodi, medie, fasce e il dito, una regola per ogni grafico, anche futuro
+- 2026-11-22 (8) — I grafici, lotto 1: il dito, il peso con i periodi, il check-up con le medie e il sonno rilevato
 
 ### Mobile e integrazioni
 
@@ -1086,9 +1086,11 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-11-13 (21) — La CI di Fedelix per intero, per main: Dependency-Check solo quando cambia il pom, il giro notturno del database NVD, la guida
 - 2026-11-14 (9) — Il database NVD dai file statici per anno, come in Fedelix: la prima copia in pochi minuti, e la chiave non serve più
 - 2026-11-21 (3) — Il controllo delle vulnerabilità il lunedì, come Fedelix; il resto della CI com'è
+- 2026-11-22 (5) — Una PR di soli documenti salta i lavori pesanti della CI, Gitleaks no: i minuti di Actions vanno al codice e alle build
 - 2026-11-21 (4) — Turnstile sulla registrazione, come Fedelix: un programma non arriva al conto della rete né al tetto dell'ora
 - 2026-11-21 (5) — Chi è già entrato e apre l'accesso o la registrazione va alla Home
 - 2026-11-21 (6) — Turnstile anche sull'accesso, oltre i dieci tentativi della rete in un quarto d'ora, come il pannello di Fedelix
+- 2026-11-22 (4) — Il conto delle richieste per atleta rifiuta: i tetti proposti il 15/11 reggono una settimana di uso vero
 - 2026-11-14 (10) — Le reti di sicurezza senza Cloudflare: chi non è entrato non occupa memoria, uno solo non satura il server né riempie il disco, la bolletta del modello si prenota e si annuncia
 - 2026-11-21 (2) — Cloudflare davanti a www.myono.it, come Fedelix: la zona pronta, e la porta dell'app che legge l'indirizzo da Cloudflare solo con il segreto
 - 2026-11-15 (1) — Il resto del lotto B, i primi due passi: nessuna foto si legge con il disco quasi pieno, e le richieste di ogni atleta si contano senza rifiutare
@@ -51423,6 +51425,70 @@ il gettone non arriva; iPhone le lascia passare. Se la registrazione dall'app An
 stessa, dopo il deploy**: il riquadro si spunta da solo nel browser del telefono e anche dentro l'app Android, senza aprire il
 browser esterno.
 
+## 2026-11-22 (5) — Una PR di soli documenti salta i lavori pesanti della CI, Gitleaks no: i minuti di Actions vanno al codice e alle build
+
+**Perché**: i minuti di GitHub Actions (2.000 al mese per i repository privati, in comune fra Myono e Fedelix) erano finiti, e
+le build dell'app non partivano. Li consumava soprattutto la CI, che partiva intera - quattro lavori, Docker e TimescaleDB
+compresi - anche sulle PR che cambiavano solo documenti: il 21 e il 22/11 una mezza dozzina. Luca, chiedendo come far partire
+le build senza pagare, e sulla proposta di saltarla lì: *«che senso ha aprire, far partire la CI se tocca solo documenti?»*.
+
+**Cosa si fa**: in `ci.yml` un lavoro piccolo, «Cosa cambia», guarda i file della PR; se sono tutti documenti (`docs/**` e i
+file `.md`) i test, Dependency-Check e le prove dell'app si saltano, e **Gitleaks gira lo stesso**. Basta un file d'altro tipo e
+parte tutto. La prima versione (`paths-ignore`, unita con la #173) saltava la CI intera, Gitleaks compreso: un segreto incollato
+in un documento - OPERAZIONI parla di segreti - arrivava su `main` senza controllo. Visto preparando la stessa regola per
+Fedelix, e corretto subito. E la #174 aveva lasciato rossa su `main` la prova dell'app mobile che tiene i controlli di sicurezza
+della CI (`native-projects.test.mjs`, «the security checks of the CI cannot be switched off quietly»): chiedeva che il lavoro di
+Dependency-Check non avesse un `if:`, e la #174 gliene aveva messo uno. La CI non partiva per i minuti finiti, e l'ho vista
+lanciando le prove dell'app a mano per il ramo dell'app nuova. Ora la prova ammette quel solo `if:`, chiede che il lavoro
+«Cosa cambia» ci sia, guardi solo `docs/` e i `.md` e non abbia scappatoie, e che Gitleaks non abbia né `if:` né `needs:`. L'app non legge nessun file `.md` (cercato il 22/11 in `src/main`), quindi un documento non
+cambia quello che arriva agli atleti. **La rete che resta**: le prove che leggono i documenti (il sommario di DECISIONI, la
+pagina dei limiti, il memo dello scan, l'indice dei documenti) girano nell'hook prima di ogni commit di Claude Code; una
+PR di soli documenti si unisce con l'ok di Luca come le altre.
+
+**Non cambiato, di proposito** (Luca: *«è corretto che se hai toccato un file di mobile parta la CI»*): il workflow mobile parte
+ancora sulle PR che toccano l'app, con la build iPhone sul Mac, che costa dieci volte. Un errore dell'app si vede prima del
+merge, non dopo. Per le build da mandare su TestFlight senza aspettare il mese nuovo resta Codemagic, gratuito, se servirà.
+
+## 2026-11-22 (4) — Il conto delle richieste per atleta rifiuta: i tetti proposti il 15/11 reggono una settimana di uso vero
+
+**Prima**: dal 15/11 `AthleteRequestBudget` contava le richieste di ogni atleta (in volo, dieci secondi, un minuto, le scritture
+dell'ora e del giorno) e scriveva quando un tetto sarebbe stato passato, senza rifiutare (DECISIONI 2026-11-15 (1)); i rifiuti
+si vedevano già nelle pagine (2026-11-15 (2)). Luca aveva chiesto una settimana di misura: *«Dopo una settimana»*.
+
+**Cosa dicono i registri** (148 riepiloghi orari dal 15/11 alle 14 al 22/11 alle 9:31; 59 ore con traffico; una ventina di ore
+perse ai riavvii, e il conto del giorno riparte a ogni rilascio, quindi quello è un minimo): il più attivo ha avuto al più
+**8** richieste in volo su 12 (**4** in sottofondo su 6), **22** in dieci secondi su 60, **47** al minuto su 240, **107**
+scritture in un'ora su 900 e **181** in un giorno su 3.000. Nessun tetto passato, nessuna richiesta che sarebbe stata
+rifiutata.
+
+**Cosa si fa**: i tetti restano quelli del 15/11 (Luca: *«Ok metti quelli»*, dopo *«Ma questi tetti sono per persona?»* - sì,
+per account, non per rete). Il più vicino, le richieste in volo, ha metà di margine; quelli a tempo da tre a quindici volte, e
+abbassarli su una settimana di pochi tester sarebbe stato indovinare. Oltre un tetto la richiesta non arriva all'applicazione:
+429, `Retry-After` (due secondi per le richieste in volo, il minimo che `app.js` aspetta; il resto della finestra piena per le
+altre). A una richiesta htmx o di uno script una riga di testo, e la frase la mette `app.js` (il tracker riprova da solo); a
+una pagina aperta una pagina con l'aspetto dell'accesso (il marchio, «Un attimo di pausa», la frase e il bottone, dal foglio
+di stile dell'app), scritta dal filtro senza Thymeleaf - disegnare la pagina vera è il lavoro che il tetto risparmia - e che
+si ricarica da sola con l'intestazione `Refresh`: la stessa pagina finita l'attesa per una lettura, la Home dopo cinque
+secondi per un invio, la cui attesa può essere di un'ora. La prima versione era testo nudo (Luca: *«Che brutta questa
+pagina»*). Le quattro pagine (due lingue, lettura o invio) sono costanti di solo testo: niente della richiesta ci entra, e
+SpotBugs lo vede. Una richiesta
+rifiutata non resta in volo, ma le finestre la contano: chi insiste aspetta la fine della finestra. **L'uscita passa sempre**:
+`POST /logout` lo risponde il `LogoutFilter` di Spring, prima nella catena, e `TheRequestBudgetSitsAfterSignInIT` tiene
+quell'ordine. Un errore del conto non diventa né un 500 né un rifiuto. **`APP_REQUEST_BUDGET_REFUSE=false`** su Railway torna alla sola misura senza un
+rilascio, se un tetto fermasse l'uso vero; i numeri si cambiano nel codice, con la loro prova.
+
+Provato da `PastALimitTheRequestIsRefusedTest` (la sessantunesima in dieci secondi con i secondi che restano, la tredicesima
+in volo, la novecentounesima scrittura dell'ora mentre le letture passano, la pagina che si ricarica, il riepilogo), rossa con il
+rifiuto spento e con la riga di testo al posto della pagina; `AthleteRequestBudgetTest` resta per la sola misura.
+
+**Dalla revisione indipendente** (22/11), nessun difetto bloccante: le richieste in volo non perdono il conto (niente richieste
+asincrone nell'app), nessun flusso vero si avvicina ai tetti (la sincronizzazione del telefono e le dieci foto vanno una alla
+volta, la corsa dal vivo salva alla fine), e a un 429 lo script del telefono e la corsa tengono i dati sul telefono. Corretti:
+l'eccezione per l'uscita non girava mai (la risponde Spring prima, ora lo prova l'ordine della catena), e una pagina intera
+rifiutata era una riga di testo nudo, un vicolo cieco anche nell'app nativa. Accettati: la frase del telefono dice «aspetta
+un minuto» anche quando l'attesa è di un'ora (il tetto delle scritture, mai visto oltre il 12%); la pagina del rifiuto è
+senza lo stile dell'app, perché lo stile costerebbe proprio il lavoro che il tetto risparmia.
+
 ## 2026-11-22 — Gli atleti all'estero: la chat divide i giorni con la loro mezzanotte; il lavoro notturno dei piani andava già bene
 
 **Chiesto** da Luca, pensando a quando l'app andrà anche all'estero: *«cambia qualcosa?»*, e sulle due cose fisse su Roma
@@ -51855,7 +51921,7 @@ sull'ordine di prima); `TheLastSessionTakesAFingerTest` chiede alla cascata la t
 due strade; la carta resa a 360 e 390, in Galassia e in Bento.
 
 
-## 2026-11-22 (4) — I prompt in sinergia: una lettura per ogni superficie, la Home e la chat si conoscono, il consiglio in testa tocca tutte le aree
+## 2026-11-22 (6) — I prompt in sinergia: una lettura per ogni superficie, la Home e la chat si conoscono, il consiglio in testa tocca tutte le aree
 
 Davide, 22/11, dopo le voci (2) e (3): *«Verifica che il nuovo prompt sulle risposte ai dati caricati e agli elementi entrati
 si concili perfettamente con tutti gli altri prompt [...] Ogni funzione deve avere contezza e conoscenza di quello che ha letto e
@@ -51926,7 +51992,7 @@ chiamata vera); `TheLastSessionCardAgreesWithItselfTest` (il programma del giorn
 consiglio in testa); `TheCoachReadsTheLapsTest.theMarkIsOnlyWhereTheLapsWereLookedFor`; `BoxAdviceFreshnessTest.lapsMakeTheLastSessionStale`;
 `CoachAnswerShapeTest` (le frasi che si contraddicevano non ci sono più). Le tre correzioni viste fallire togliendole.
 
-## 2026-11-22 (5) — I grafici: periodi, medie, fasce e il dito, una regola per ogni grafico, anche futuro
+## 2026-11-22 (7) — I grafici: periodi, medie, fasce e il dito, una regola per ogni grafico, anche futuro
 
 Davide, 22/11, con lo screenshot del peso: *«anche la sezione peso deve essere suddivisa [...] bisogna fare una media, perché [con] il
 totale ci sono troppe rilevazioni, come nel mio screenshot, poi il grafico diventa brutto. E la stessa identica cosa va fatta anche
@@ -51953,13 +52019,13 @@ di ora»*). La fascia del check-up è media ± scarto e non il più basso e il p
 peso stanno sotto al titolo, perché accanto a 360 non ci stanno. Galassia e Bento qui sono uguali: questi grafici non hanno regole
 di Galassia.
 
-**Quello che non è ancora fatto, di proposito**: il codice, che è la DA-FARE §98 e aspetta tre risposte (i puntini del peso a 90 G,
+**Quello che non è ancora fatto, di proposito**: il codice, che è la DA-FARE §99 e aspetta tre risposte (i puntini del peso a 90 G,
 il fumetto che resta o sparisce al dito alzato, «All» o «Tutto»). La regola è scritta prima, perché valga anche per un grafico che
 nasce nel frattempo.
 
-## 2026-11-22 (6) — I grafici, lotto 1: il dito, il peso con i periodi, il check-up con le medie e il sonno rilevato
+## 2026-11-22 (8) — I grafici, lotto 1: il dito, il peso con i periodi, il check-up con le medie e il sonno rilevato
 
-Le risposte di Davide alle domande del mock (voce (5)): *«Letture sopra ok, puntini. El peso solo a 30 giorni, quando alzi il dito
+Le risposte di Davide alle domande del mock (voce (7)): *«Letture sopra ok, puntini. El peso solo a 30 giorni, quando alzi il dito
 il riquadro resta, tutto in italiano all in inglese»*; e prima, sulla qualità del sonno: *«puoi mettere anche il grafico del sonno
 rilevato da app esterne/orologi, color dettaglio e sopra la legenda [...] (Color dettaglio e accento devono essere pallini o
 trattini col colore non il testo)»*.
@@ -51987,7 +52053,7 @@ il pallino di «Dai tuoi check-up» prende il colore della voce, e il dettaglio 
 descrizione del suo strumento non dice più che sono quelle disegnate nella pagina. Una scelta di periodo nella pagina non
 cambia quello che legge.
 
-**Quello che non è fatto, di proposito**: il lotto 2 (DA-FARE §98), il dito sugli altri grafici e su quelli dell'allenamento.
+**Quello che non è fatto, di proposito**: il lotto 2 (DA-FARE §99), il dito sugli altri grafici e su quelli dell'allenamento.
 
 Provato: `WeightChartTest` (le medie, le settimane, i mesi, ogni punto al suo giorno, l'asse di almeno 8 kg, l'obiettivo vicino);
 `DailyCheckInTrendViewTest` (le medie a 30, le settimane a 90, il sonno rilevato solo sulla qualità del sonno e solo nel

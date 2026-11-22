@@ -684,7 +684,7 @@ degli screenshot. **La Home e la chat si conoscono** (`HomeAndChat`): la chat ri
 risposta della chat di oggi; non sono fatti, e non si contraddicono senza dire perché. **Le forme della Home**: il commento
 dell'ultima sessione può essere più lungo (fino a circa 250 parole con dati ricchi), il consiglio in testa tocca da tre a sei aree
 (allenamenti fatti, programma, condizione, dolori, alimentazione - la direzione, non i grammi - e quello che viene) in 200-250
-parole, il commento sui pasti ragiona sul giorno in 80-140 parole. `docs/DECISIONI.md` 2026-11-22 (4).
+parole, il commento sui pasti ragiona sul giorno in 80-140 parole. `docs/DECISIONI.md` 2026-11-22 (6).
 **Come lo commenta (17/10).** Luca, con la risposta di Gemini accanto: *«Deve commentare i dati come gemini»*. Il coach
 chiama sempre lo strumento, anche quando l'allenamento gli sembra già registrato (decide il server), e poi legge lo screen
 in tre passi, in ordine: **i tempi**, uno per riga (totale, in movimento, corsa, camminata, fermo); **quale media racconta
@@ -692,7 +692,7 @@ il vero** e cosa la annacqua (il riscaldamento e il defaticamento); **la parte d
 ripetuta o l'intervallo e il picco, il battito, i recuperi). I passi li cita come li mostrano lo screen o i giri, non li
 calcola. Se lo strumento rifiuta, dice in una frase cosa non si è letto. `docs/DECISIONI.md` 2026-10-17 (1).
 > **[22/11]** «I tempi, uno per riga» non c'è più: era l'elenco che ripeteva lo schermo. Restano quale media dice il vero, la
-> parte di lavoro e le dinamiche, in prosa, con le cifre dove portano il ragionamento (sopra, e `docs/DECISIONI.md` 2026-11-22 (2) e (4)).
+> parte di lavoro e le dinamiche, in prosa, con le cifre dove portano il ragionamento (sopra, e `docs/DECISIONI.md` 2026-11-22 (2) e (6)).
 
 **Legge i giorni attorno, e dice il collegamento** (30/10, `CoachPrompt`, «READ THE DAYS AROUND IT»). Luca: *«coach deve
 sempre analizzare con cognizione di causa gli allenamenti dei giorni passati e futuri, entrare nel dettaglio e creare

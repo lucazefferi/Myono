@@ -2852,7 +2852,7 @@ informativo senza vendor lock-in.
 > consiglio in testa tocca da tre a sei aree (allenamenti fatti, programma, condizione, dolori, alimentazione, quello che viene) in
 > 200-250 parole; il commento sui pasti ragiona sul giorno in 80-140 parole; la chat sa cosa dicono oggi i riquadri e i riquadri
 > l'ultima risposta della chat; gli screenshot che portano i giri fanno riscrivere il commento dell'ultima sessione
-> (`docs/DECISIONI.md`, 2026-11-22 (4)).
+> (`docs/DECISIONI.md`, 2026-11-22 (6)).
 > **[v4.586] (2026-11-22)** **«Attività recenti»**: in cima «Avvia o registra un allenamento» (il foglio ha Avvia e Registra;
 > programmare sta nel Calendario); sotto l'ultima seduta «Carica foto, screen o file .FIT», la stessa tessera
 > con il caricamento nel quadrato di dettaglio al posto del «+», poi «Myono dice» e la richiesta
@@ -3403,7 +3403,7 @@ informativo senza vendor lock-in.
   > per mese (con poche pesate per settimana o per 7 giorni); ogni punto al suo giorno, l'asse che si adatta ai valori (almeno
   > 8 kg). Il dito mostra sopra al grafico la data e il valore, e trascinando lo aggiorna; il fumetto resta finché non si tocca
   > altrove. Lo stesso nell'andamento del check-up (7, 30 e 90 giorni come prima, con le medie e la fascia, e la qualità del
-  > sonno con le ore rilevate dall'orologio o da Salute nel colore di dettaglio). `docs/DECISIONI.md`, 2026-11-22 (5) e (6).
+  > sonno con le ore rilevate dall'orologio o da Salute nel colore di dettaglio). `docs/DECISIONI.md`, 2026-11-22 (7) e (8).
   > **[v4.34] (2026-09-26)** Dopo le verifiche: i km di una disciplina passano per la forma del server a
   > qualunque indice del modulo (prima un indice di tre cifre, scritto a mano, la saltava e «٦٢» si salvava
   > come 62). La carta «Chi scrive un piano» dice che qui si carica un piano solo dove la lettura delle foto

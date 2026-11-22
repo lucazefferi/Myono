@@ -187,7 +187,7 @@ dove portano il ragionamento, mai elencate, profondo quanto i dati permettono - 
 della superficie. `HomeAndChat` porta i riquadri di oggi alla chat e l'ultima risposta della chat ai riquadri. Una superficie nuova
 che commenta i dati dell'atleta prende la prima; una che consiglia accanto alle altre sa cosa dicono, o le contraddice senza
 saperlo. Le regole della chat sugli screenshot (`PHOTOS`) e quelle generali (A, B, la lunghezza) non si dicono il contrario:
-`CoachAnswerShapeTest` lo guarda (DECISIONI 2026-11-22 (4)).
+`CoachAnswerShapeTest` lo guarda (DECISIONI 2026-11-22 (6)).
 
 **Un'abitudine ha una chiave, una nota ha delle parole** (03/10, Luca: *«le note devono diventare delle
 abitudini che il coach ha capito da te, una derivata calcolata dai dati strutturati»*). Chi scrive in

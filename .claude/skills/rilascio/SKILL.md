@@ -57,7 +57,9 @@ description: Portare un cambiamento di Myono dal codice alla produzione - suite 
    - **Una PR di Dependabot** segue le stesse quattro condizioni di ogni altra.
    - Se la rete cade, si riprova con attese crescenti (2, 4, 8, 16 secondi).
 5. **La CI**: il workflow `CI` parte **solo sulle pull request verso `main`**, e a ogni push sul ramo della PR; non parte sul
-   merge, perché prova già il ramo unito a `main`. Dal 13/11 quattro controlli, i tre di Fedelix e il nostro: `Test,
+   merge, perché prova già il ramo unito a `main`; e dal 22/11 su una PR di **soli documenti** (`docs/**` e i file `.md`)
+   gira solo Gitleaks (il lavoro «Cosa cambia» salta gli altri; Luca: *«saltare la CI di soli documenti va bene»*): le
+   prove dei documenti le ha già fatte l'hook del commit, e si unisce con l'ok di Luca. Dal 13/11 quattro controlli, i tre di Fedelix e il nostro: `Test,
    SpotBugs, immagine e Trivy` (le prove su TimescaleDB vera, poi l'immagine dal `Dockerfile` e Trivy),
    `Dependency-Check`, `Gitleaks (tutta la storia)` e `Prove dell'app mobile`. SpotBugs blocca dal 13/11, a zero segnalazioni. Un'eccezione nuova in
    `.trivyignore.yaml`, `.gitleaksignore` o `spotbugs-exclude.xml` si scrive con il motivo e solo con l'ok di Luca.

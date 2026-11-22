@@ -24,7 +24,7 @@ import app.myono.util.SmoothPath;
  * sleep and motivation improve as they rise, while fatigue, DOMS and stress become more adverse.
  *
  * <p><b>Dal 22/11 medie, fascia e il dito</b> (Davide: <i>«Troppi valori, diventa un grafico tutto a punte»</i>; la
- * regola dei grafici in {@code src/main/resources/CLAUDE.md}, DECISIONI 2026-11-22 (5)). I periodi restano 7, 30 e 90
+ * regola dei grafici in {@code src/main/resources/CLAUDE.md}, DECISIONI 2026-11-22 (7)). I periodi restano 7, 30 e 90
  * giorni (<i>«check-up rimane con gli intervalli di ora»</i>):
  * <ul>
  *   <li><b>7 giorni</b>: un punto per check-up, come prima;</li>

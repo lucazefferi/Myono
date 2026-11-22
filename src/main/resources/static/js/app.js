@@ -11770,7 +11770,7 @@ document.addEventListener('toggle', function (event) {
 
 
 /* ---------------------------------------------------------------------------
- * Il dito sui grafici (22/11, la regola dei grafici in src/main/resources/CLAUDE.md, DECISIONI 2026-11-22 (5)).
+ * Il dito sui grafici (22/11, la regola dei grafici in src/main/resources/CLAUDE.md, DECISIONI 2026-11-22 (7)).
  *
  * Davide: «toccando un punto del grafico appare sopra la data precisa e il valore corrispondente, spostando il dito mentre
  * tengo premuto aggiorna automaticamente il valore mostrato. Per qualsiasi grafico in app». Un grafico porta

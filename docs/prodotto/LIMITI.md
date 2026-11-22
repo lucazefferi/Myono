@@ -191,7 +191,7 @@ limitano l'accesso, il gettone CSRF, la proprietà nella query e la lunghezza de
 sedute nuove, che hanno il loro tetto al giorno contato dal database (`WorkoutStarts`). **Il disco del database non ha un
 blocco nell'app** dal 15/11 (Luca, *«Toglilo»*): fino ad allora sopra l'85% del volume si rifiutavano le scritture che fanno
 crescere i dati; ora lo guarda un monitor su Railway (`OPERAZIONI.md` §6.3bis, S-008). Il tetto delle scritture per atleta su tutte le
-richieste **si misura e non rifiuta ancora** (§3, `AthleteRequestBudget`).
+richieste **si misura dal 15/11 e rifiuta dal 22/11** (§3, `AthleteRequestBudget`).
 
 ## 3. Il server: quanto prende uno solo, e quanto lavoro pesante insieme
 
@@ -223,10 +223,15 @@ codice e ogni `server.tomcat.*`, e va rossa quando uno nasce senza la sua riga q
   sessione scaduta, mai «file troppo grande»), e solo verso gli indirizzi che prendono file (altrimenti 415; l'elenco lo
   tiene `EveryUploadIsBehindTheGateTest`). Uno senza `Content-Length` conta per la richiesta più grande, 48 MB
   (`UploadGate.UNKNOWN_LENGTH_KB`).
-- **Le richieste di un atleta, tutte insieme** (`AthleteRequestBudget`, dal 15/11): **in misura, non rifiuta niente**.
-  Una riga nel registro quando un atleta passerebbe un tetto, una per finestra, e un riepilogo ogni ora con i massimi visti
-  fra tutti, senza nomi; dai registri si scelgono i numeri, e il rifiuto si accende con la sua interfaccia
-  (`docs/lavoro/DA-FARE.md` §96). I tetti proposti: `AthleteRequestBudget.IN_FLIGHT = 12` richieste in volo
+- **Le richieste di un atleta, tutte insieme** (`AthleteRequestBudget`): in misura dal 15/11, **rifiutate oltre un tetto dal
+  22/11** con 429 e `Retry-After` (due secondi per le richieste in volo, il resto della finestra per le altre); a una
+  richiesta htmx il rifiuto lo mostra `app.js`, e il tracker riprova da solo; una pagina aperta si ricarica da sola finita
+  l'attesa. Per atleta, non per rete. L'uscita passa sempre (la risponde Spring prima del conto).
+  Una riga nel registro quando un atleta passa un tetto, una per finestra, e un riepilogo ogni ora con i massimi visti
+  fra tutti, senza nomi. I tetti sono quelli proposti il 15/11, tenuti dopo una settimana di misura in cui il più attivo ha
+  avuto al più 8 in volo, 22 in dieci secondi, 47 al minuto, 107 scritture in un'ora e 181 in un giorno, e nessun rifiuto
+  (`docs/lavoro/DA-FARE.md` §96); `APP_REQUEST_BUDGET_REFUSE=false` torna alla sola misura. I tetti:
+  `AthleteRequestBudget.IN_FLIGHT = 12` richieste in volo
   (`AthleteRequestBudget.AHEAD_IN_FLIGHT = 6` per le pagine preparate in sottofondo), `AthleteRequestBudget.PER_TEN_SECONDS = 60`
   in dieci secondi, `AthleteRequestBudget.PER_MINUTE = 240` al minuto, `AthleteRequestBudget.WRITES_PER_HOUR = 900` scritture
   all'ora e `AthleteRequestBudget.WRITES_PER_DAY = 3_000` al giorno. Chi non è entrato e i file statici non contano.

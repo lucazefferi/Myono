@@ -19,7 +19,7 @@ import app.myono.util.SmoothPath;
  *
  * <p><b>Dal 22/11 periodi, medie e fascia</b> (Davide, con lo screenshot del suo peso a punte: <i>«bisogna fare una
  * media, perché [con] il totale ci sono troppe rilevazioni [...] poi il grafico diventa brutto»</i>; la regola dei grafici
- * in {@code src/main/resources/CLAUDE.md}, DECISIONI 2026-11-22 (5)). Fino ad allora ogni pesata era un punto alla stessa
+ * in {@code src/main/resources/CLAUDE.md}, DECISIONI 2026-11-22 (7)). Fino ad allora ogni pesata era un punto alla stessa
  * distanza dalla precedente - cinque giorni vuoti erano uno -, senza media, nelle ultime 40 pesate dei 120 giorni, su un
  * asse fisso di cinque chili sopra e sotto il peso di oggi. Ora:
  * <ul>
