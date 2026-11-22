@@ -10,6 +10,7 @@ import org.mockito.Mockito;
 
 import app.myono.repository.AiCallRepository;
 import app.myono.repository.UserAccountRepository;
+import app.myono.security.AdminAccounts;
 import app.myono.util.IdGenerator;
 import app.myono.util.RateLimiter;
 
@@ -26,7 +27,7 @@ import app.myono.util.RateLimiter;
 class OneAthleteCannotTakeEveryCallSlotTest {
 
     private final AiBudgetGuard guard = new AiBudgetGuard(Mockito.mock(AiCallRepository.class),
-            new RateLimiter(), new IdGenerator(), TestClocks.utc(), Mockito.mock(UserAccountRepository.class), "",
+            new RateLimiter(), new IdGenerator(), TestClocks.utc(), Mockito.mock(UserAccountRepository.class), AdminAccounts.none(),
             3, 5, 4, 5, 5, 4, 5, 50, 20, 0, 30, 0);
 
     @Test

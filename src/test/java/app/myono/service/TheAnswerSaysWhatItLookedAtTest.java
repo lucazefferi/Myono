@@ -42,6 +42,7 @@ import app.myono.repository.ChatMessageRepository;
 import app.myono.repository.ChatRepository;
 import app.myono.repository.ChatTurnContextRepository;
 import app.myono.repository.UserAccountRepository;
+import app.myono.security.AdminAccounts;
 import app.myono.util.IdGenerator;
 
 /**
@@ -101,7 +102,7 @@ class TheAnswerSaysWhatItLookedAtTest {
     }
 
     /**
-     * <b>Per un account di {@code AI_CONTEXT_ACCOUNTS} la risposta tiene il contesto che il modello ha avuto</b>
+     * <b>Per un admin ({@code ADMIN_ACCOUNTS}) la risposta tiene il contesto che il modello ha avuto</b>
      * (04/10, «solo le email li vedranno il contesto»): i dati dell'atleta fra i loro segni, il messaggio di
      * sistema intero, quanti messaggi di storia; per chiunque altro non si scrive niente.
      */
@@ -110,11 +111,11 @@ class TheAnswerSaysWhatItLookedAtTest {
     void theReplyKeepsItsContextForTheListed() {
         ChatTurnContextRepository rows = mock(ChatTurnContextRepository.class);
         UserAccountRepository accounts = mock(UserAccountRepository.class);
-        when(accounts.findById(any())).thenAnswer(call -> Optional.of(new app.myono.model.UserAccount(
-                call.getArgument(0), "luca@example.com", "hash", "Luca", java.time.Instant.now())));
+        when(accounts.findById(any())).thenAnswer(call -> Optional.of(app.myono.TestAccounts.active(new app.myono.model.UserAccount(
+                call.getArgument(0), "luca@example.com", "hash", "Luca", java.time.Instant.now()))));
 
         replyTo("Nelle ultime sedute il passo medio è 5:10 min/km.",
-                new ChatTurnContexts(rows, app.myono.TestJson.mapper(), accounts, "luca@example.com"));
+                new ChatTurnContexts(rows, app.myono.TestJson.mapper(), new AdminAccounts(accounts, "luca@example.com")));
 
         ArgumentCaptor<ChatTurnContextRepository.Row> row = ArgumentCaptor.forClass(ChatTurnContextRepository.Row.class);
         verify(rows).save(any(), any(), row.capture());
@@ -124,7 +125,7 @@ class TheAnswerSaysWhatItLookedAtTest {
 
         ChatTurnContextRepository nobody = mock(ChatTurnContextRepository.class);
         replyTo("Nelle ultime sedute il passo medio è 5:10 min/km.",
-                new ChatTurnContexts(nobody, app.myono.TestJson.mapper(), accounts, "altro@example.com"));
+                new ChatTurnContexts(nobody, app.myono.TestJson.mapper(), new AdminAccounts(accounts, "altro@example.com")));
         verify(nobody, never()).save(any(), any(), any());
     }
 

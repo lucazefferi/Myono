@@ -3148,8 +3148,8 @@ connettore dà - i nomi, i log, il dominio - e i due che non si vedevano chiesti
 - `application-prod.properties` scrive fissi i cinque valori che in produzione sono diversi (le 1000 chiamate, i 10
   milioni di token, il pilota della Salute acceso, `https://www.myono.it,https://www.hybrx.it`, `/data/fit`); il modello, l'orario della notte
   e la soglia delle richieste lente, uguali al codice, stanno in `application.properties`.
-- Su Railway restano `OPENAI_API_KEY`, `DB_URL`, `DB_USER`, `DB_PASSWORD`, le tre email (`SUPPORT_EMAIL`,
-  `AI_UNLIMITED_ACCOUNTS`, `AI_CONTEXT_ACCOUNTS`) e le `RAILWAY_*`.
+- Su Railway restano `OPENAI_API_KEY`, `DB_URL`, `DB_USER`, `DB_PASSWORD`, le email (`SUPPORT_EMAIL` e, dal 22/11,
+  `ADMIN_ACCOUNTS` al posto di `AI_UNLIMITED_ACCOUNTS` e `AI_CONTEXT_ACCOUNTS`) e le `RAILWAY_*`.
 - `TheProductionFileHoldsNothingSecretTest` rifiuta nel file di produzione una chiave, una password, un'email o una
   variabile; `TheLimitsPageIsCurrentTest` legge la colonna «Produzione» di `LIMITI.md` come la legge la produzione.
 - `OPERAZIONI.md` §6.3 dice cosa sta sul server e cosa nei due file.
@@ -4558,11 +4558,11 @@ Luca, 21/11: i piani del business plan (`docs/DECISIONI.md`, 2026-11-07 (27) e 2
   percentuale sugli atleti attivi, dalle preferenze salvate; e chi usa ogni funzione, iniziate e finite, il dispositivo, i
   limiti toccati per piano, chi torna dopo 1, 7 e 30 giorni. Gli usi si contano senza chi, un contatore per funzione e
   per giorno, tenuto 90 giorni: è la S7, con la voce nell'informativa. Catture prima.
-- **Il ruolo admin** (2026-11-21 (8), regola 9): `ADMIN_ACCOUNTS` su Railway, Luca e Davide, al posto di
-  `AI_UNLIMITED_ACCOUNTS` e `AI_CONTEXT_ACCOUNTS` (si tolgono quando il ruolo c'è, insieme alle loro righe in
-  `OPERAZIONI.md`): senza tetti, il menu «Uso di oggi» e il contesto della chat, la pagina «Utenti». Controllato a ogni
-  richiesta; nessuno diventa admin dall'app. Un admin si può dare un piano per provarlo («Senza limiti» di partenza).
-  Oggi piano e attivazione si cambiano con un comando SQL su Railway. È un'interfaccia nuova: catture prima.
+- **Il ruolo admin** (2026-11-21 (8), regola 9): **fatto il 22/11 senza interfaccia** - `ADMIN_ACCOUNTS` (`AdminAccounts`)
+  al posto di `AI_UNLIMITED_ACCOUNTS` e `AI_CONTEXT_ACCOUNTS`, senza ripiego: senza tetti, il menu «Uso di oggi» e il
+  contesto della chat. Restano: togliere da Railway le due variabili vecchie (Luca), la pagina «Utenti» e il piano che un
+  admin si dà per provarlo («Senza limiti» di partenza). Oggi piano e attivazione si cambiano con un comando SQL su
+  Railway. È un'interfaccia nuova: catture prima.
   *Se non si fa:* ogni tester va messo nel suo piano a mano, sul database di produzione.
 
 **Si sblocca** con i pagamenti veri (§41 dipende dalla stessa cosa). *Se non si fa:* il business plan descrive dei piani

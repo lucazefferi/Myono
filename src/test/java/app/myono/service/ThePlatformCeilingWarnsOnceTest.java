@@ -18,6 +18,7 @@ import org.slf4j.LoggerFactory;
 
 import app.myono.repository.AiCallRepository;
 import app.myono.repository.UserAccountRepository;
+import app.myono.security.AdminAccounts;
 import app.myono.util.IdGenerator;
 import app.myono.util.RateLimiter;
 import ch.qos.logback.classic.Level;
@@ -54,7 +55,7 @@ class ThePlatformCeilingWarnsOnceTest {
     /** Cento chiamate e un milione di token al giorno per la piattaforma; per l'atleta niente che fermi prima. */
     private AiBudgetGuard guard() {
         return new AiBudgetGuard(calls, new RateLimiter(), new IdGenerator(), TestClocks.utc(),
-                mock(UserAccountRepository.class), "", 1000, 1000, 1000, 1000, 1000, 1000, 1000, 100, 50, 1_000_000, 30, 0);
+                mock(UserAccountRepository.class), AdminAccounts.none(), 1000, 1000, 1000, 1000, 1000, 1000, 1000, 100, 50, 1_000_000, 30, 0);
     }
 
     private List<String> warnings(String containing) {

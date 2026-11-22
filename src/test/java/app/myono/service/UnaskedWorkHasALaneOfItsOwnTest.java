@@ -19,6 +19,7 @@ import org.mockito.ArgumentCaptor;
 import app.myono.model.AiCall;
 import app.myono.repository.AiCallRepository;
 import app.myono.repository.UserAccountRepository;
+import app.myono.security.AdminAccounts;
 import app.myono.util.IdGenerator;
 import app.myono.util.RateLimiter;
 
@@ -40,7 +41,7 @@ class UnaskedWorkHasALaneOfItsOwnTest {
     // 10 a minute, 25 questions, 16 advice, 5 photos (both plans), 100 platform, 20 at once,
     // no token cap, 30 note readings.
     private final AiBudgetGuard guard = new AiBudgetGuard(
-            calls, new RateLimiter(), new IdGenerator(), TestClocks.utc(), mock(UserAccountRepository.class), "",
+            calls, new RateLimiter(), new IdGenerator(), TestClocks.utc(), mock(UserAccountRepository.class), AdminAccounts.none(),
             10, 25, 16, 5, 25, 16, 5, 100, 20, 0, 30, 0);
 
     private long refusals(String reason) {

@@ -14,6 +14,7 @@ import org.springframework.dao.DataAccessResourceFailureException;
 
 import app.myono.repository.AiCallRepository;
 import app.myono.repository.UserAccountRepository;
+import app.myono.security.AdminAccounts;
 import app.myono.util.IdGenerator;
 import app.myono.util.RateLimiter;
 
@@ -40,7 +41,7 @@ class ADatabaseHiccupDoesNotLeakASlotTest {
         when(calls.countWithPrefixFor(any(), any(), anyString())).thenThrow(down);
         AiBudgetGuard guard = new AiBudgetGuard(calls, new RateLimiter(), mock(IdGenerator.class),
                 TestClocks.utc(),
-                mock(UserAccountRepository.class), "", 10, 100, 10, 5, 100, 10, 5, 0, SLOTS, 0, 30, 0);
+                mock(UserAccountRepository.class), AdminAccounts.none(), 10, 100, 10, 5, 100, 10, 5, 0, SLOTS, 0, 30, 0);
         UUID athlete = UUID.randomUUID();
 
         for (int i = 0; i < 30; i++) {

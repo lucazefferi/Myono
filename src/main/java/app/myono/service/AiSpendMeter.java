@@ -20,7 +20,7 @@ import app.myono.repository.AiCallRepository;
 
 /**
  * Quanto hanno speso le chiamate al modello, in token e in euro, per il menu laterale di chi è in
- * {@code AI_CONTEXT_ACCOUNTS}.
+ * {@code ADMIN_ACCOUNTS}.
  *
  * <p><b>Perché esiste.</b> Luca, 04/10: <i>«solo per Davide e Luca metterei un conteggio nel menu laterale
  * di token giornalieri spesi e token mensili spesi, ovviamente calcolando anche il costo in centesimi o in
@@ -103,7 +103,7 @@ public class AiSpendMeter {
     }
 
     /**
-     * Il contatore del menu, o null per chi non è in {@code AI_CONTEXT_ACCOUNTS}: per loro nessuna query.
+     * Il contatore del menu, o null per chi non è admin ({@code ADMIN_ACCOUNTS}): per loro nessuna query.
      *
      * @param now il momento della pagina: oggi comincia alla mezzanotte dell'atleta, il mese il primo
      */

@@ -27,9 +27,10 @@ import app.myono.model.UserAccount;
 import app.myono.repository.AiCallRepository;
 import app.myono.repository.ChatTurnContextRepository;
 import app.myono.repository.UserAccountRepository;
+import app.myono.security.AdminAccounts;
 
 /**
- * <b>Il contatore del menu: token e euro, oggi e nel mese, solo per chi è in {@code AI_CONTEXT_ACCOUNTS}</b>
+ * <b>Il contatore del menu: token e euro, oggi e nel mese, solo per chi è admin ({@code ADMIN_ACCOUNTS})</b>
  * (04/10, Luca: «solo per Davide e Luca metterei un conteggio nel menu laterale di token giornalieri spesi e
  * token mensili spesi, ovviamente calcolando anche il costo»; «usa la stessa variabile»).
  */
@@ -75,10 +76,10 @@ class AiSpendMeterTest {
     private static ChatTurnContexts listing(String emails) {
         UserAccountRepository accounts = mock(UserAccountRepository.class);
         when(accounts.findById(LUCA)).thenReturn(Optional.of(
-                new UserAccount(LUCA, "luca@example.com", "hash", "Luca", Instant.now())));
+                app.myono.TestAccounts.active(new UserAccount(LUCA, "luca@example.com", "hash", "Luca", Instant.now()))));
         when(accounts.findById(SOMEBODY)).thenReturn(Optional.of(
-                new UserAccount(SOMEBODY, "altro@example.com", "hash", "Altro", Instant.now())));
-        return new ChatTurnContexts(mock(ChatTurnContextRepository.class), app.myono.TestJson.mapper(), accounts, emails);
+                app.myono.TestAccounts.active(new UserAccount(SOMEBODY, "altro@example.com", "hash", "Altro", Instant.now()))));
+        return new ChatTurnContexts(mock(ChatTurnContextRepository.class), app.myono.TestJson.mapper(), new AdminAccounts(accounts, emails));
     }
 
     @Test

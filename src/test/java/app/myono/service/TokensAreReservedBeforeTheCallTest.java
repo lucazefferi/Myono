@@ -23,6 +23,7 @@ import app.myono.model.UserAccount;
 import app.myono.repository.AiCallMoment;
 import app.myono.repository.AiCallRepository;
 import app.myono.repository.UserAccountRepository;
+import app.myono.security.AdminAccounts;
 import app.myono.util.IdGenerator;
 import app.myono.util.RateLimiter;
 
@@ -31,7 +32,7 @@ import app.myono.util.RateLimiter;
  *
  * <p>Fino ad allora i token si scrivevano a chiamata finita: le otto chiamate che un atleta può avere in volo
  * ({@code SLOTS_PER_ATHLETE}) leggevano tutte lo stesso secchio, e passavano tutte su un tetto che insieme sfondavano; una
- * chiamata fallita non costava niente al tetto. E un account di {@code AI_UNLIMITED_ACCOUNTS} saltava, con le corsie, anche
+ * chiamata fallita non costava niente al tetto. E un admin ({@code ADMIN_ACCOUNTS}) saltava, con le corsie, anche
  * il tetto in token: da solo poteva spendere il fusibile di tutti.
  */
 class TokensAreReservedBeforeTheCallTest {
@@ -47,7 +48,7 @@ class TokensAreReservedBeforeTheCallTest {
 
     /** Mille domande e mille foto al giorno, perché qui decidono i token; nessun tetto della piattaforma. */
     private AiBudgetGuard guard(String unlimited, long platformTokens) {
-        return new AiBudgetGuard(calls, new RateLimiter(), new IdGenerator(), TestClocks.utc(), accounts, unlimited,
+        return new AiBudgetGuard(calls, new RateLimiter(), new IdGenerator(), TestClocks.utc(), accounts, new AdminAccounts(accounts, unlimited),
                 1000, 1000, 16, 1000, 1000, 16, 1000, 0, 50, platformTokens, 30, CAP);
     }
 
@@ -138,6 +139,7 @@ class TokensAreReservedBeforeTheCallTest {
     @DisplayName("un account illimitato salta le corsie ma ha un tetto in token, quattro volte quello normale")
     void anUnlimitedAccountHasATokenCap() {
         UserAccount account = mock(UserAccount.class);
+        when(account.isEnabled()).thenReturn(true);
         when(account.getEmail()).thenReturn("founder@example.com");
         when(accounts.findById(athlete)).thenReturn(Optional.of(account));
         assertThat(AiBudgetGuard.UNLIMITED_TOKEN_MULTIPLE * CAP).isEqualTo(2_000_000);
@@ -163,6 +165,7 @@ class TokensAreReservedBeforeTheCallTest {
     @DisplayName("un account illimitato resta senza il secchio delle domande e il tetto di servizio")
     void anUnlimitedAccountSkipsTheLanes() {
         UserAccount account = mock(UserAccount.class);
+        when(account.isEnabled()).thenReturn(true);
         when(account.getEmail()).thenReturn("founder@example.com");
         when(accounts.findById(athlete)).thenReturn(Optional.of(account));
         UUID everybody = UUID.randomUUID();

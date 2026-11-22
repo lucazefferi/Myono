@@ -1056,7 +1056,7 @@ public class ChatService {
         logThePromptsWeight(rulesAndTone, speak, athleteFacts, untrustedContext, history, question);
         String system = rulesAndTone + speak + language.registerFor(speaks) + athleteFacts + speak;
         if (turnContexts.shownTo(userId)) {
-            // Solo per gli account di AI_CONTEXT_ACCOUNTS (Luca, 04/10), e come lo legge il modello: i dati
+            // Solo per gli admin (ADMIN_ACCOUNTS) (Luca, 04/10), e come lo legge il modello: i dati
             // dell'atleta con i farmaci senza nome, come li riscrive UnnamedMedicines alla partenza, e le
             // regole - il messaggio di sistema intero.
             given.add(new ChatTurnContext(CoachTopicPolicy.withoutMedicineNames(untrustedContext),

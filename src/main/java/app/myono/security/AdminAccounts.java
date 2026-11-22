@@ -1,0 +1,93 @@
+package app.myono.security;
+
+import java.time.Duration;
+import java.util.Arrays;
+import java.util.Locale;
+import java.util.Set;
+import java.util.UUID;
+import java.util.stream.Collectors;
+
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.stereotype.Component;
+
+import com.github.benmanes.caffeine.cache.Cache;
+import com.github.benmanes.caffeine.cache.Caffeine;
+
+import app.myono.repository.UserAccountRepository;
+
+/**
+ * Chi è admin: le email di {@code ADMIN_ACCOUNTS}, e nessun altro.
+ *
+ * <p><b>Perché esiste.</b> Fino al 22/11 erano due liste con le stesse due email: {@code AI_UNLIMITED_ACCOUNTS} per gli
+ * account senza tetti all'AI e {@code AI_CONTEXT_ACCOUNTS} per chi vede il contesto della chat e il consumo nel menu.
+ * Luca, 22/11: <i>«Io le unificherei, renderei un solo ruolo admin, adesso solo per Davide e Luca»</i>, e poi <i>«il
+ * codice deve leggere subito admin account. Se manca quella variabile, semplicemente nessun account è admin, stop. Le
+ * variabili vecchie le toglierò»</i>. Quindi un ruolo, una variabile, e nessun ripiego sulle due di prima
+ * ({@code docs/DECISIONI.md} 2026-11-21 (8), regola 9).
+ *
+ * <p><b>Una variabile e non una colonna, di proposito.</b> È una proprietà del deployment, non della persona: nessuna
+ * pagina, nessuna richiesta e nessuna sessione rubata dell'app può aggiungere un account all'elenco, e chi gestisce
+ * Railway lo vede intero in un posto solo. Chi lo chiede passa sempre da qui, con l'id della sessione: mai da un
+ * parametro del browser.
+ *
+ * <p><b>Solo un account attivo.</b> Un'email in elenco che non ha ancora un account - un refuso, un admin futuro, un
+ * account cancellato e riaperto - la può registrare chiunque, perché la registrazione non verifica l'email: un account
+ * in attesa o sospeso non è admin, e lo diventa solo quando qualcuno lo attiva (revisione del 22/11).
+ *
+ * <p><b>{@code Role.ADMIN} non conta niente.</b> La colonna {@code users.role} diventa un {@code ROLE_ADMIN} di Spring,
+ * che nessuna regola guarda e che si scrive con un comando SQL: chi è admin lo dice soltanto questa classe, e una pagina
+ * per gli admin chiede qui, mai a {@code hasRole("ADMIN")}.
+ *
+ * <p>La risposta per un atleta si tiene in una cache con un tetto e una scadenza, come ogni cache: è una lettura che non
+ * si vuole a ogni chiamata del modello. Una variabile cambiata su Railway riavvia il servizio, e la cache con lui.
+ */
+@Component
+public class AdminAccounts {
+
+    private static final Logger securityLog = LoggerFactory.getLogger("SECURITY");
+
+    private final UserAccountRepository accounts;
+    /** Minuscole e senza spazi: le email si salvano minuscole, e l'elenco si scrive a mano. */
+    private final Set<String> emails;
+    private final Cache<UUID, Boolean> adminById = Caffeine.newBuilder()
+            .maximumSize(10_000).expireAfterAccess(Duration.ofHours(12)).build();
+
+    public AdminAccounts(UserAccountRepository accounts, @Value("${app.admin-accounts:}") String configured) {
+        this.accounts = accounts;
+        this.emails = configured == null ? Set.of() : Arrays.stream(configured.split(","))
+                .map(String::strip)
+                .filter(entry -> !entry.isEmpty())
+                .map(entry -> entry.toLowerCase(Locale.ROOT))
+                .collect(Collectors.toUnmodifiableSet());
+        if (!emails.isEmpty()) {
+            // Il numero, mai gli indirizzi: un'email è una persona, e questo registro va dove vanno i registri.
+            securityLog.warn("{} admin account(s) configured", emails.size());
+        }
+    }
+
+    /** Nessun admin: per le prove che costruiscono le classi a mano. */
+    public static AdminAccounts none() {
+        return new AdminAccounts(null, "");
+    }
+
+    /**
+     * Se questo atleta è admin. Falso per un id che manca, per un account che non c'è o che non può entrare (in attesa,
+     * sospeso), e per tutti quando {@code ADMIN_ACCOUNTS} è vuota: in quel caso non legge niente.
+     */
+    public boolean isAdmin(UUID userId) {
+        if (emails.isEmpty() || userId == null) {
+            return false;
+        }
+        return adminById.get(userId, id -> accounts.findById(id)
+                .map(account -> account.isEnabled() && account.getEmail() != null
+                        && emails.contains(account.getEmail().toLowerCase(Locale.ROOT)))
+                .orElse(false));
+    }
+
+    /** Quanti sono in elenco, per il registro all'avvio dei servizi che li esentano. */
+    public int configured() {
+        return emails.size();
+    }
+}

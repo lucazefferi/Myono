@@ -75,7 +75,7 @@ public interface AiCallRepository extends JpaRepository<AiCall, UUID> {
      * What the calls cost per model, since the start of a month, with the part since the start of a
      * day apart: tokens in (the cached ones included), of which cached, and out.
      *
-     * <p>For the menu of the accounts in {@code AI_CONTEXT_ACCOUNTS} (04/10, Luca: «un conteggio nel menu
+     * <p>For the menu of the admins ({@code ADMIN_ACCOUNTS}) (04/10, Luca: «un conteggio nel menu
      * laterale di token giornalieri spesi e token mensili spesi»). One query for the two periods - the
      * day is inside the month - on the {@code (user_id, created_at)} index. A failed call wrote no
      * tokens and adds nothing.

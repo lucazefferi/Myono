@@ -14,6 +14,7 @@ import static org.mockito.Mockito.when;
 import app.myono.dto.MemoryEntry;
 import app.myono.model.MemorySource;
 import app.myono.repository.AiMemoryRepository;
+import app.myono.security.AdminAccounts;
 import app.myono.util.IdGenerator;
 import app.myono.util.RateLimiter;
 import java.time.Instant;
@@ -61,7 +62,7 @@ class MemoryNotesTest {
         // A real guard rather than a mock, so the tests below measure the allowance that actually
         // runs in production: ten a minute, and the shared daily cap.
         budget = new AiBudgetGuard(mock(app.myono.repository.AiCallRepository.class),
-                new RateLimiter(), ids, TestClocks.utc(), mock(app.myono.repository.UserAccountRepository.class), "", 10, 100, 10, 100, 100, 10, 100, 0, 5, 0, 30, 0);
+                new RateLimiter(), ids, TestClocks.utc(), mock(app.myono.repository.UserAccountRepository.class), AdminAccounts.none(), 10, 100, 10, 100, 100, 10, 100, 0, 5, 0, 30, 0);
         service = new MemoryService(memories, provider, budget, ids, 0.70,
                 mock(org.springframework.context.ApplicationEventPublisher.class));
     }
@@ -169,7 +170,7 @@ class MemoryNotesTest {
     /** The service with a ledger the test can read. */
     private MemoryService ledgered(app.myono.repository.AiCallRepository calls) {
         AiBudgetGuard guard = new AiBudgetGuard(calls, new RateLimiter(), mock(IdGenerator.class),
-                TestClocks.utc(), mock(app.myono.repository.UserAccountRepository.class), "", 10, 100, 10, 100, 100, 10, 100, 0, 5, 0, 30, 0);
+                TestClocks.utc(), mock(app.myono.repository.UserAccountRepository.class), AdminAccounts.none(), 10, 100, 10, 100, 100, 10, 100, 0, 5, 0, 30, 0);
         return new MemoryService(memories, provider, guard, mock(IdGenerator.class), 0.70,
                 mock(org.springframework.context.ApplicationEventPublisher.class));
     }

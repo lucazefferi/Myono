@@ -63,7 +63,7 @@ I valori delle corsie:
 | Foto al giorno | `app.ai.daily-photo-cap = 10` | 10 |
 | Riletture per le note al giorno | `app.ai.daily-note-read-cap = 30` | 30 |
 | Token al giorno, per atleta, tutte le corsie insieme | `app.ai.daily-athlete-token-cap = 500000` | 500.000 |
-| Token al giorno di un account di `AI_UNLIMITED_ACCOUNTS`, in volte quelli di un atleta | `AiBudgetGuard.UNLIMITED_TOKEN_MULTIPLE = 4` | 4 (2.000.000 al giorno) |
+| Token al giorno di un admin (`ADMIN_ACCOUNTS`), in volte quelli di un atleta | `AiBudgetGuard.UNLIMITED_TOKEN_MULTIPLE = 4` | 4 (2.000.000 al giorno) |
 | Riscritture al giorno del riquadro del cibo | `DashboardBox.ASKABLE_WRITES_PER_DAY = 6` | 6 |
 | Chiamate al minuto, per atleta | `app.ratelimit.ai-per-minute = 10` | 10 |
 | Chiamate contemporanee, per atleta | `AiBudgetGuard.SLOTS_PER_ATHLETE = 8` | 8 |
@@ -84,7 +84,7 @@ I valori delle corsie:
   no, perché la home ne apre cinque insieme.
 - **I due piani** (`app.ai.paid.*`, `app.ai.free.*`) per ora ricadono sugli stessi valori: abbonati e non abbonati hanno
   gli stessi limiti.
-- **`AI_UNLIMITED_ACCOUNTS`** è esente dalle corsie per atleta (domande, commenti, foto, letture, note dai moduli,
+- **Gli admin, `ADMIN_ACCOUNTS`** (dal 22/11 al posto di `AI_UNLIMITED_ACCOUNTS`, `AdminAccounts`), sono esenti dalle corsie per atleta (domande, commenti, foto, letture, note dai moduli,
   servizio), non dal limite al minuto né da quelli dell'applicazione intera, e dal 14/11 nemmeno dal tetto in token: il
   suo è quattro volte quello di un atleta, 2.000.000 al giorno (750.000 di fila). Fino ad allora lo saltava, e un account
   illimitato poteva spendere da solo il fusibile di tutti.

@@ -6054,7 +6054,8 @@ mai pubblicata. Vedi [`OPERAZIONI.md §6`](../../OPERAZIONI.md).
 
 Variabili sensibili via environment: `DB_URL`, `DB_USER`, `DB_PASSWORD`,
 `OPENAI_API_KEY` (**[v4.240]** le chiavi del collegamento esterno sono uscite con lui, il 19/10), e le email: `SUPPORT_EMAIL`,
-`AI_UNLIMITED_ACCOUNTS`, `AI_CONTEXT_ACCOUNTS`. **[v4.252]** Tutto il resto è nel repository: su Railway restano solo
+`ADMIN_ACCOUNTS`. **[v4.587] (2026-11-22)** `ADMIN_ACCOUNTS` (gli admin, `AdminAccounts`) ha preso il posto di
+`AI_UNLIMITED_ACCOUNTS` e `AI_CONTEXT_ACCOUNTS`, che non legge più nessuno. **[v4.252]** Tutto il resto è nel repository: su Railway restano solo
 queste (`OPERAZIONI.md` §6.3).
 
 Le tre del database **non hanno default**: senza, l'applicazione si ferma durante l'avvio invece di

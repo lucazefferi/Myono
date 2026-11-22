@@ -1608,8 +1608,9 @@ a variable restarted the service just the same, so the only thing given up is th
 | `DB_PASSWORD` | `${{Postgres.PGPASSWORD}}` |
 | `OPENAI_API_KEY` | OpenAI provider key |
 | `SUPPORT_EMAIL` | Reachable support address, set by Luca on 2026-10-03 (scan S-243); `info@myono.it` since 2026-11-12. An email, so on Railway and not in the repository. |
-| `AI_UNLIMITED_ACCOUNTS` | Optional comma-separated developer/test accounts, exempt from the per-athlete caps (§8). |
-| `AI_CONTEXT_ACCOUNTS` | Empty by default, which is the feature off (04/10/2026, Luca: *«crea una nuova var, solo le email li vedranno il contesto»*). Comma-separated emails, read like `AI_UNLIMITED_ACCOUNTS` but **separate from it**: the accounts that see, in a fold above every chat reply, the context the model was given - their data as the model read it, the server's figures, the tools it called and what they returned, and the whole system message, which is the model's security perimeter. For nobody else is anything kept. **The same accounts see, in the menu under «Uso di oggi», what the model has spent** - tokens and an estimate in euros, theirs and the whole app's, today and this month (04/10, `AiSpendMeter`; see *What a call costs, in the menu* below). Kept fourteen days in `chat_turn_contexts` (V136), removed at 03:55 by `ChatTurnContexts.purgeOld` in slices, and with its reply or the account before that; 45-60 KB per reply. Taking an email off the list hides its contexts at once; the rows leave with the night. **Set in production on 2026-10-04 with two accounts, Luca's and Davide's** (set without a redeploy: it took effect with the deploy that brought the feature). |
+| `ADMIN_ACCOUNTS` | **The admins**, comma-separated emails (22/11/2026, Luca: one role in place of `AI_UNLIMITED_ACCOUNTS` and `AI_CONTEXT_ACCOUNTS`, *«se manca quella variabile, semplicemente nessun account è admin, stop»*). Missing or empty is nobody, and the two old variables are read by nothing, even if they are still on Railway: **Luca removes them by hand** after the deploy that brought `AdminAccounts`. An admin is exempt from the per-athlete caps (§8) and sees, in a fold above every chat reply, the context the model was given and, in the menu, what the model has spent (below). Nothing in the app adds an account here, and **only an active account counts**: registration does not verify the email, so an address listed before its account exists could be taken by whoever registers it first - it becomes admin only once somebody activates it. **Put an email here only when its account is already active.** `users.role` (`ROLE_ADMIN`) grants nothing: only `AdminAccounts` decides. A change to the variable restarts the service and counts at once; a listed account activated by hand afterwards becomes admin within twelve hours at most, because the answer is kept per account (`AdminAccounts`). **Set in production on 2026-11-22 with two accounts, Luca's and Davide's**, without a redeploy (the code before `AdminAccounts` does not read it). Until then the same two lists were: |
+| `AI_UNLIMITED_ACCOUNTS` | *Read by nothing since `AdminAccounts`; to remove.* Was: optional comma-separated developer/test accounts, exempt from the per-athlete caps (§8). |
+| `AI_CONTEXT_ACCOUNTS` | *Read by nothing since `AdminAccounts`; to remove.* Was: empty by default, which is the feature off (04/10/2026, Luca: *«crea una nuova var, solo le email li vedranno il contesto»*). Comma-separated emails, read like `AI_UNLIMITED_ACCOUNTS` but **separate from it**: the accounts that see, in a fold above every chat reply, the context the model was given - their data as the model read it, the server's figures, the tools it called and what they returned, and the whole system message, which is the model's security perimeter. For nobody else is anything kept. **The same accounts see, in the menu under «Uso di oggi», what the model has spent** - tokens and an estimate in euros, theirs and the whole app's, today and this month (04/10, `AiSpendMeter`; see *What a call costs, in the menu* below). Kept fourteen days in `chat_turn_contexts` (V136), removed at 03:55 by `ChatTurnContexts.purgeOld` in slices, and with its reply or the account before that; 45-60 KB per reply. Taking an email off the list hides its contexts at once; the rows leave with the night. **Set in production on 2026-10-04 with two accounts, Luca's and Davide's** (set without a redeploy: it took effect with the deploy that brought the feature). |
 | `RAILWAY_*` | Injected by Railway. None is set by hand since 2026-11-12: the draining time is a setting of the service (§6.4). |
 
 `SPRING_PROFILES_ACTIVE=prod` is not a Railway variable: the image sets it (`Dockerfile`), and with it Spring reads
@@ -2023,13 +2024,14 @@ unbounded provider capacity.
 
 `app.ai.daily-user-call-cap` covers athlete-triggered AI interactions. `AI_DAILY_BOX_ADVICE_CAP`
 controls the cards' advice separately: the home's cards and the food card, on «Alimentazione» (`/diet`)
-since 26/09/2026 and on the home again since 27/09/2026 (one advice a day for both pages). `AI_UNLIMITED_ACCOUNTS` may exempt selected development/test
-accounts from the daily user cap, but rate/concurrency/platform protections still apply.
+since 26/09/2026 and on the home again since 27/09/2026 (one advice a day for both pages). `ADMIN_ACCOUNTS` (since
+22/11/2026, in place of `AI_UNLIMITED_ACCOUNTS`) exempts the admins from the daily user cap, but rate/concurrency/platform
+protections still apply.
 
 Example:
 
 ```text
-AI_UNLIMITED_ACCOUNTS=founder@example.com,tester@example.com
+ADMIN_ACCOUNTS=founder@example.com,cofounder@example.com
 ```
 
 This is configuration, not an account privilege that can be granted from the UI.
@@ -2263,7 +2265,7 @@ hours on 2026-10-04 the reply held the whole turn instead (shown under it), and 
 `dashboard_comments.tokens_used` existed for the same hours (V135) and was dropped by V137, a metadata-only
 `DROP COLUMN`, nothing to watch on deploy.
 
-**What a call costs, in the menu** (04/10, for the accounts in `AI_CONTEXT_ACCOUNTS`): tokens and an estimate in
+**What a call costs, in the menu** (04/10, for the accounts in `AI_CONTEXT_ACCOUNTS`; since 22/11 the admins, `ADMIN_ACCOUNTS`): tokens and an estimate in
 euros, the viewer's and all users' together (the bill), today (from the athlete's midnight) and this month (from the 1st), summed
 per model from `ai_calls` by `AiSpendMeter`. **The prices live in the code**, in `AiSpendMeter.PRICES` with the day
 they were read (`PRICES_OF`) and the exchange rate (`USD_PER_EUR`, 1.124 on 2026-10-04): when OpenAI changes a

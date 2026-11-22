@@ -1,11 +1,7 @@
 package app.myono.service;
 
 import java.time.Duration;
-import java.util.Arrays;
 import java.util.List;
-import java.util.Locale;
-import java.util.Set;
-import java.util.stream.Collectors;
 import java.time.Instant;
 import java.util.Objects;
 import java.util.UUID;
@@ -14,8 +10,6 @@ import java.util.concurrent.Semaphore;
 import java.util.concurrent.locks.ReentrantLock;
 import java.util.function.ToLongFunction;
 
-import com.github.benmanes.caffeine.cache.Cache;
-import com.github.benmanes.caffeine.cache.Caffeine;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
@@ -27,6 +21,7 @@ import app.myono.model.AiCall;
 import app.myono.repository.AiCallRepository;
 import app.myono.repository.AiCallMoment;
 import app.myono.repository.UserAccountRepository;
+import app.myono.security.AdminAccounts;
 import app.myono.util.IdGenerator;
 import app.myono.util.OncePerWindow;
 import app.myono.util.RateLimiter;
@@ -82,14 +77,7 @@ public class AiBudgetGuard {
     private final IdGenerator ids;
     private final AthleteClock clock;
     private final UserAccountRepository accounts;
-    private final Set<String> unlimitedEmails;
-    /**
-     * Resolved once per account and kept for a while: the lookup below is a read we do not want per
-     * call. A cache with a ceiling and an expiry, like every other: it was a map that grew with every
-     * athlete seen since start-up, deleted ones included (scan, giro 3, S-178).
-     */
-    private final Cache<UUID, Boolean> unlimitedByUser = Caffeine.newBuilder()
-            .maximumSize(10_000).expireAfterAccess(Duration.ofHours(12)).build();
+    private final AdminAccounts admins;
     private final long callsPerMinute;
     private final Caps paid;
     private final Caps free;
@@ -141,7 +129,7 @@ public class AiBudgetGuard {
             IdGenerator ids,
             AthleteClock clock,
             UserAccountRepository accounts,
-            @Value("${app.ai.unlimited-accounts:}") String unlimitedAccounts,
+            AdminAccounts admins,
             @Value("${app.ratelimit.ai-per-minute:10}") long callsPerMinute,
             @Value("${app.ai.paid.daily-user-call-cap:${app.ai.daily-user-call-cap:25}}")
                     long paidCallsPerDay,
@@ -165,14 +153,12 @@ public class AiBudgetGuard {
         this.ids = ids;
         this.clock = clock;
         this.accounts = accounts;
-        this.unlimitedEmails = parseEmails(unlimitedAccounts);
+        this.admins = admins;
         this.callsPerMinute = callsPerMinute;
-        if (!unlimitedEmails.isEmpty()) {
-            // The count, never the addresses: this log goes wherever logs go, and an email is a
-            // person. An operator who needs to check which accounts they listed can read their own
-            // configuration.
-            securityLog.warn("AI daily cap disabled for {} configured account(s), token cap {} times the normal one",
-                    unlimitedEmails.size(), UNLIMITED_TOKEN_MULTIPLE);
+        if (admins.configured() > 0) {
+            // The count, never the addresses: this log goes wherever logs go, and an email is a person.
+            securityLog.warn("AI daily cap disabled for {} admin account(s), token cap {} times the normal one",
+                    admins.configured(), UNLIMITED_TOKEN_MULTIPLE);
         }
         this.paid = new Caps(paidCallsPerDay, paidAdvicePerDay, paidPhotosPerDay, athleteTokensPerDay);
         this.free = new Caps(freeCallsPerDay, freeAdvicePerDay, freePhotosPerDay, athleteTokensPerDay);
@@ -444,7 +430,7 @@ public class AiBudgetGuard {
     /**
      * Il percorso di ogni corsia che si prenota: il secchio della corsia, poi i token dell'atleta, poi la piattaforma.
      *
-     * <p>Un account di {@code AI_UNLIMITED_ACCOUNTS} salta il secchio della corsia e nient'altro (14/11). Fino ad allora sei
+     * <p>Un admin ({@code ADMIN_ACCOUNTS}) salta il secchio della corsia e nient'altro (14/11). Fino ad allora sei
      * rami uguali - le domande, i commenti e le foto, e le loro prenotazioni - andavano dritti al tetto della piattaforma, e
      * saltavano con il secchio anche il tetto in token dell'atleta: un account illimitato poteva spendere da solo i dieci
      * milioni del fusibile, e spegnere il coach a tutti per un giorno. Adesso ha il suo tetto in token, più alto
@@ -1141,14 +1127,14 @@ public class AiBudgetGuard {
      */
     private record Caps(long calls, long advice, long photos, long tokens) {
 
-        /** The same ceilings for an account in {@code AI_UNLIMITED_ACCOUNTS}: the lanes it skips, the tokens multiplied. */
+        /** The same ceilings for an admin ({@code ADMIN_ACCOUNTS}): the lanes it skips, the tokens multiplied. */
         Caps unlimited() {
             return new Caps(calls, advice, photos, tokens * UNLIMITED_TOKEN_MULTIPLE);
         }
     }
 
     /**
-     * Quante volte il tetto in token normale ha un account di {@code AI_UNLIMITED_ACCOUNTS}: quattro, cioè 2.000.000 al
+     * Quante volte il tetto in token normale ha un admin ({@code ADMIN_ACCOUNTS}): quattro, cioè 2.000.000 al
      * giorno con i 500.000 di oggi (14/11). Chi costruisce l'applicazione la prova senza contare le domande, e una giornata
      * di prove pesanti sta sotto i due milioni; uno script, o un account illimitato rubato, si ferma lì e non ai dieci
      * milioni del fusibile di tutti.
@@ -1201,11 +1187,9 @@ public class AiBudgetGuard {
      * twenty-five interactions is an afternoon — a founder who cannot exercise their own product
      * without waiting for tomorrow will end up testing it less than they should.
      *
-     * <p>Configured by email, in {@code AI_UNLIMITED_ACCOUNTS}, comma separated. Configuration
-     * rather than a column, deliberately: this is a property of the deployment, not of the person,
-     * and an operator can see the whole list in one place instead of querying for it. It also
-     * cannot be granted by anything the application itself does — there is no code path, and no
-     * compromised session, that adds an account to it.
+     * <p>Since 22/11 these are the admins, {@code ADMIN_ACCOUNTS} ({@link AdminAccounts}): one role in place of
+     * {@code AI_UNLIMITED_ACCOUNTS} and {@code AI_CONTEXT_ACCOUNTS}, and no fallback on either. Configuration rather
+     * than a column, deliberately: nothing the application itself does can add an account to it.
      *
      * <p>Exempt from the <em>per-athlete</em> lanes - questions, advice, photographs, note readings, notes from a form,
      * the service lane - and nothing else. The per-minute limiter and the concurrency slots still apply, because those
@@ -1215,26 +1199,7 @@ public class AiBudgetGuard {
      * account's real spend is as visible as anyone else's.
      */
     private boolean isUnlimited(UUID userId) {
-        if (unlimitedEmails.isEmpty()) {
-            // The common case, and it costs nothing: no configuration, no lookup.
-            return false;
-        }
-        return unlimitedByUser.get(userId, id -> accounts.findById(id)
-                .map(account -> unlimitedEmails.contains(
-                        account.getEmail().toLowerCase(Locale.ROOT)))
-                .orElse(false));
-    }
-
-    /** Lower-cased, blanks dropped — emails are stored lower-cased and typed by hand here. */
-    private static Set<String> parseEmails(String configured) {
-        if (configured == null || configured.isBlank()) {
-            return Set.of();
-        }
-        return Arrays.stream(configured.split(","))
-                .map(String::strip)
-                .filter(entry -> !entry.isEmpty())
-                .map(entry -> entry.toLowerCase(Locale.ROOT))
-                .collect(Collectors.toUnmodifiableSet());
+        return admins.isAdmin(userId);
     }
 
     /**

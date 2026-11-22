@@ -18,6 +18,7 @@ import app.myono.model.AthletePlan;
 import app.myono.model.UserAccount;
 import app.myono.repository.AiCallRepository;
 import app.myono.repository.UserAccountRepository;
+import app.myono.security.AdminAccounts;
 import app.myono.util.IdGenerator;
 import app.myono.util.RateLimiter;
 
@@ -41,7 +42,7 @@ class AthletePlanCapsTest {
     private AiBudgetGuard guardWhereFreeGets(long free) {
         return new AiBudgetGuard(
                 calls, new RateLimiter(), new IdGenerator(),
-                TestClocks.utc(), accounts, "",
+                TestClocks.utc(), accounts, AdminAccounts.none(),
                 100, 10, 10, 10, free, free, free, 1000, 20, 0, 30, 0);
     }
 
@@ -149,7 +150,7 @@ class AthletePlanCapsTest {
     void noSeparationNoLookup() {
         AiBudgetGuard guard = new AiBudgetGuard(
                 calls, new RateLimiter(), new IdGenerator(),
-                TestClocks.utc(), accounts, "",
+                TestClocks.utc(), accounts, AdminAccounts.none(),
                 100, 10, 10, 10, 10, 10, 10, 1000, 20, 0, 30, 0);
         alreadySpent(0);
 

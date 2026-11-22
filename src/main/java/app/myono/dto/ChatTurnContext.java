@@ -5,13 +5,13 @@ import java.util.List;
 /**
  * What the model was given for one reply of the chat, shown in a fold above it (04/10, Luca: <i>«sarebbe
  * bello che sopra ogni messaggio della chat ci sia il contesto che il modello ha usato per rispondere»</i>).
- * Kept fourteen days, and only for the accounts in {@code AI_CONTEXT_ACCOUNTS} ({@code ChatTurnContexts}).
+ * Kept fourteen days, and only for the admins ({@code ADMIN_ACCOUNTS}) ({@code ChatTurnContexts}).
  *
  * @param athleteData     the athlete's data as the model read it, between its markers, medicines unnamed
  * @param serverFacts     the figures the server computed (weight trend, recovery, energy), or null
  * @param rules           the system message the model was given whole: the rules, the tone, the language and
  *                        the server's figures. Kept, like everything here, only for the accounts listed in
- *                        {@code AI_CONTEXT_ACCOUNTS}
+ *                        {@code ADMIN_ACCOUNTS}
  * @param historyMessages how many earlier messages of the conversation went with it
  * @param tools           the tools the model called, in order, with what they returned
  */

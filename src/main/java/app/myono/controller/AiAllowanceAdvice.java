@@ -21,7 +21,7 @@ import app.myono.service.AiSpendMeter;
  * drawer opens with no request, which is the whole reason the menu works with a blocked script.
  *
  * <p>Since 04/10 the drawer also says what the model calls have cost, in tokens and euros, to the
- * accounts of {@code AI_CONTEXT_ACCOUNTS} ({@link #spend}); and it says it again each time the drawer
+ * admins ({@code ADMIN_ACCOUNTS}) ({@link #spend}); and it says it again each time the drawer
  * opens, through {@link AiSpendController}, because a chat reply arrives without a new page.
  *
  * <p>Null for anybody not signed in, which is also every page that has no drawer to draw.
@@ -51,7 +51,7 @@ public class AiAllowanceAdvice {
 
     /**
      * I token spesi e quanto costano, oggi e nel mese, sotto le due riserve: solo per gli account di
-     * {@code AI_CONTEXT_ACCOUNTS} (04/10), null per tutti gli altri, che non pagano nessuna query.
+     * {@code ADMIN_ACCOUNTS} (04/10), null per tutti gli altri, che non pagano nessuna query.
      */
     @ModelAttribute("aiSpend")
     public AiSpend spend() {

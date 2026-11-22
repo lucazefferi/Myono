@@ -51759,6 +51759,12 @@ prezzo, e la regola resta in euro (`AiSpendMeter`).
      admin solo aggiungendo la sua email lì: nessuna pagina e nessuna richiesta dall'app lo può fare, così un account
      rubato non si promuove da solo. Il server lo controlla a ogni richiesta, e per chiunque altro la pagina non esiste
      (risponde «Non trovato»).
+     > **[22/11, dopo] Fatto il ruolo, senza ripiego** (Luca: *«il codice deve leggere subito admin account. Se mancano
+     > le variabili [...] semplicemente nessun account è admin, stop. Le variabili vecchie le toglierò»*). Una classe sola,
+     > `AdminAccounts`, legge `app.admin-accounts=${ADMIN_ACCOUNTS:}` e dice chi è admin ad `AiBudgetGuard` (senza tetti) e
+     > a `ChatTurnContexts` (il contesto della chat e il consumo nel menu); le due variabili di prima non le legge più
+     > nessuno, nemmeno se restano su Railway (`AdminAccountsTest`). `ADMIN_ACCOUNTS` è su Railway dal 22/11 con le due
+     > email che ha dato Luca. Le pagine «Utenti» e «App» vengono dopo, con le loro catture.
    - **Un admin si può dare da solo un piano, per provarlo** (Luca, 22/11: *«anche l'admin deve potersi impostare da solo
      il tipo di account, perché [...] vorrò cambiarmi l'account nel premium reale, nel pro, nel free per testarli»*). Sulla
      sua riga c'è una scelta in più, «Senza limiti», che è quella di partenza. Con Gratuito, Pro o Premium l'admin vive
@@ -51815,8 +51821,9 @@ prezzo, e la regola resta in euro (`AiSpendMeter`).
     - **Leggibile, non un cruscotto**: una colonna, barre orizzontali con la percentuale scritta accanto, la funzione più
       usata in cima, niente grafici a torta. Catture prima, nei due stili.
 
-**Cosa non è fatto.** Niente di questo è nel codice né nei file di configurazione: è in `docs/lavoro/DA-FARE.md` §97, e
-`docs/prodotto/LIMITI.md` cambia nello stesso commit che cambia un limite (`TheLimitsPageIsCurrentTest`).
+**Cosa non è fatto.** Del ruolo admin della regola 9 c'è la parte senza interfaccia (22/11, sopra); il resto non è
+nel codice né nei file di configurazione: è in `docs/lavoro/DA-FARE.md` §97, e `docs/prodotto/LIMITI.md` cambia nello
+stesso commit che cambia un limite (`TheLimitsPageIsCurrentTest`).
 
 ## 2026-11-21 (9) — La cartolina: «Salva l'immagine» e «Condividi» affiancati subito sotto, poi «Modifica la card» e «Cambia foto»
 

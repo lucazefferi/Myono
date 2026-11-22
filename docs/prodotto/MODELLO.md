@@ -883,8 +883,8 @@ passano dal lettore come il check-up. L'atleta toglie, corregge, chiude; il serv
 `docs/DECISIONI.md` 2026-10-03 (31).
 **Sopra ogni risposta, per chi è nell'elenco, il contesto che il modello ha avuto** (04/10, Luca: *«sarebbe bello
 che sopra ogni messaggio della chat ci sia il contesto che il modello ha usato per rispondere»*, e *«crea una nuova
-var, solo le email li vedranno il contesto»*). Per gli account di `AI_CONTEXT_ACCOUNTS` - una variabile sua, separata
-da `AI_UNLIMITED_ACCOUNTS` - la risposta tiene quello che il modello ha ricevuto (`ChatTurnContexts`): i dati
+var, solo le email li vedranno il contesto»*). Per gli admin - `ADMIN_ACCOUNTS` dal 22/11, che ha preso il posto di
+`AI_CONTEXT_ACCOUNTS` (una variabile sua fino ad allora, separata da `AI_UNLIMITED_ACCOUNTS`) - la risposta tiene quello che il modello ha ricevuto (`ChatTurnContexts`): i dati
 dell'atleta come li ha letti, con i farmaci senza nome; le cifre del server; quanti messaggi della conversazione
 sono andati con la domanda (la conversazione non si copia, è già nella chat); gli strumenti chiamati, con quello che
 hanno chiesto e quello che hanno restituito, tagliato a tremila caratteri; e il messaggio di sistema intero, cioè le
@@ -1488,7 +1488,7 @@ l'atleta legge un messaggio gentile e riprova più tardi: un rifiuto è meglio d
 fine.
 
 **Quanto spende il modello si legge nel menu, e solo lì** (04/10, Luca: *«l'unico punto dove poter vedere i
-token utilizzati e il costo deve essere il menù laterale»*). Per gli account di `AI_CONTEXT_ACCOUNTS`, sotto
+token utilizzati e il costo deve essere il menù laterale»*). Per gli admin (`ADMIN_ACCOUNTS`, dal 22/11; prima `AI_CONTEXT_ACCOUNTS`), sotto
 «Uso di oggi»: il modello che risponde in chat, e i token con la loro stima in euro, di chi guarda e di tutta
 l'app, oggi e nel mese (`AiSpendMeter`, dal registro `ai_calls`). I prezzi sono una tabella nostra (gpt-6-luna
 0,10 / 0,01 in cache / 0,50 dollari per milione dal 05/10; gpt-4.1-mini 0,40 / 0,10 / 1,60 e gpt-4o-mini, che hanno

@@ -20,7 +20,7 @@ import app.myono.dto.ChatTurnContext;
 /**
  * <b>Sopra la risposta, il contesto che il modello ha avuto</b> (04/10, Luca: <i>«sarebbe bello che sopra
  * ogni messaggio della chat ci sia il contesto che il modello ha usato per rispondere»</i>), per gli account
- * di {@code AI_CONTEXT_ACCOUNTS}: una piega chiusa sotto «Myono 15:06» e sopra il testo, ogni pezzo chiuso a
+ * di {@code ADMIN_ACCOUNTS}: una piega chiusa sotto «Myono 15:06» e sopra il testo, ogni pezzo chiuso a
  * sua volta. Testo e mai HTML: dentro ci sono le parole dell'atleta e quello che gli strumenti hanno
  * restituito.
  */
