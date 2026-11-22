@@ -32,7 +32,7 @@ import app.myono.service.AthletePlans;
 
 /**
  * Le pagine «Utenti» e «App» sulla catena vera, con i filtri di Spring (DECISIONI 2026-11-21 (8), regole 9 e 10;
- * 2026-11-22 (6), punto 7): per chi non è admin ogni rotta sotto {@code /admin/} è un indirizzo che non c'è, per chi non
+ * 2026-11-22 (10), punto 7): per chi non è admin ogni rotta sotto {@code /admin/} è un indirizzo che non c'è, per chi non
  * ha fatto l'accesso il rimando all'accesso; un admin non cambia l'altro admin; un cambio di piano scrive il piano, il
  * registro, e vale subito.
  *

@@ -4537,7 +4537,7 @@ ogni piano ha i suoi tetti, con il tetto di spesa al mese (lotto 4, sotto); dal 
   commento automatico.~~ **Fatto il 22/11 (lotto 4)**: `PlanCaps` con i gruppi `free`, `pro`, `premium` (la prova come
   il Premium), i secchi sul numero del piano, il Gratuito contato sulla settimana e sul mese del suo piano
   (`MonthlySpend`). I commenti della Home del Gratuito restano sedici: il testo del codice al loro posto è il punto sotto.
-  Le 5 domande della settimana del Gratuito sono **solo i messaggi in chat** (Luca, 22/11; DECISIONI 2026-11-22 (6),
+  Le 5 domande della settimana del Gratuito sono **solo i messaggi in chat** (Luca, 22/11; DECISIONI 2026-11-22 (10),
   l'ultima nota): le altre funzioni si fermano al tetto in euro.
 - ~~**Il Gratuito senza AI automatica**: i commenti della Home, l'apertura e la chiusura della giornata li scrive il codice
   (`CoachNudges`, frasi `messages*.properties`), non il modello. È due terzi della spesa misurata il 21/11
@@ -4550,7 +4550,7 @@ ogni piano ha i suoi tetti, con il tetto di spesa al mese (lotto 4, sotto); dal 
 - ~~**Le funzioni per piano**: la giornata che si adatta e Salute nel Pro, i piani gara nel Premium; analisi, referti e
   integrazione a tutti.~~ ~~**La riorganizzazione per piano** (2026-11-21 (7)): «Riorganizza la settimana» a mano per tutti;
   la carta del mattino che si riadatta da sola, i dolori e le sedute saltate dal Pro; la gara nel Premium.~~ **Fatto il
-  22/11 (lotto 6)**, nel server (`PlanFeatures`; DECISIONI 2026-11-22 (6), l'ultima nota): da Pro la carta del mattino, le
+  22/11 (lotto 6)**, nel server (`PlanFeatures`; DECISIONI 2026-11-22 (10), l'ultima nota): da Pro la carta del mattino, le
   proposte per i dolori e i DOMS, le corse saltate riprese, la riorganizzazione in chat e il piano alimentare caricato; solo
   Premium un piano nuovo verso una gara. Salute si legge per tutti (nel piano entra dalla carta del mattino). Ogni funzione
   chiusa dice il piano che serve, con il collegamento a `/abbonamento` (`PlanFeatures.PLANS_PAGE`), la pagina «I piani» del
@@ -4560,7 +4560,7 @@ ogni piano ha i suoi tetti, con il tetto di spesa al mese (lotto 4, sotto); dal 
   nella prova; contato in euro dai token, sul mese del rinnovo; il 25% per settimana e un settimo della settimana per
   giorno.~~ **Fatto il 22/11 (lotto 4)**, nel server: `MonthlySpend` e `RenewalMonth` (il mese dal giorno di partenza come
   Stripe, quattro settimane, il riporto dei giorni nella settimana), in `AiBudgetGuard` prima del tetto in token; i token al
-  giorno per piano a tre settimi della settimana (200.000, 1.000.000, 3.000.000; 2026-11-22 (6), punto 2); al limite una
+  giorno per piano a tre settimi della settimana (200.000, 1.000.000, 3.000.000; 2026-11-22 (10), punto 2); al limite una
   frase che dice quando torna (`ai.plan.*`). L'avviso all'80% e la frase definitiva con il bottone: **fatti il 22/11 sera
   (lotto 5)**, sotto.
 - ~~**Oltre un limite si ferma l'AI, e si vede** (2026-11-21 (8), regola 8): in chat la frase con quando torna e il
@@ -4571,7 +4571,7 @@ ogni piano ha i suoi tetti, con il tetto di spesa al mese (lotto 4, sotto); dal 
   modello, con la frase sotto; la Home al tetto dice in grigio quando il coach torna, senza «Riprova»;
   l'avviso all'80% della settimana nella casella della chat; la pagina «I piani» (`/abbonamento`, dalla chat e da «I tuoi
   consensi»), senza prezzi; «Uso adesso» nel menu solo agli admin. Scostamenti e cosa resta: `docs/DECISIONI.md`
-  2026-11-22 (6), le ultime note. All'unione con il lotto 6 (22/11) la Home al limite è il testo di base del Gratuito, senza
+  2026-11-22 (10), le ultime note. All'unione con il lotto 6 (22/11) la Home al limite è il testo di base del Gratuito, senza
   il consiglio di prima firmato «Myono dice», con «Il coach torna …».
 - **Il fusibile di tutta l'applicazione** rialzato sul numero dei paganti, prima di aprire gli abbonamenti.
 - **I tester hanno il Premium** (2026-11-21 (8)); gli account senza limiti sono gli admin (sotto).
@@ -4583,7 +4583,7 @@ ogni piano ha i suoi tetti, con il tetto di spesa al mese (lotto 4, sotto); dal 
   funzioni dalle tabelle dell'atleta, «Riorganizza», le letture riuscite delle schede, i piani aperti, il dispositivo e i
   limiti toccati da `feature_uses` (senza chi, 90 giorni), chi torna, temi e palette. È anche la S7. Dall'unione con il
   lotto 4 (22/11) i limiti toccati contano anche il mese del piano: la settimana e le foto del Gratuito, la spesa in euro.
-- **Le scelte aperte, decise il 22/11** (2026-11-22 (6)): il mese dal giorno del rinnovo sui giorni del calendario, l'avanzo
+- **Le scelte aperte, decise il 22/11** (2026-11-22 (10)): il mese dal giorno del rinnovo sui giorni del calendario, l'avanzo
   dei giorni prima che si usa, la prova dall'attivazione e solo per i nuovi, il mese di Pro e Premium dal giorno
   dell'assegnazione, la pagina «I piani» con «presto», «Rimasti oggi» solo agli admin, un admin non tocca l'altro, le
   persone della pagina «App» dalle tabelle che ci sono; il fusibile in token, PAID che diventa PRO.

@@ -274,9 +274,9 @@ informativo senza vendor lock-in.
 > domani lo farà il collegamento in un'email di conferma, senza che cambi nient'altro
 > intorno. Vedi DECISIONI.md, 2026-08-31.
 
-> **[v4.588] (2026-11-22)** **Il piano dell'account e la prova di Premium** (V245, DECISIONI 2026-11-22 (6), lotto 3 di
+> **[v4.591] (2026-11-22)** **Il piano dell'account e la prova di Premium** (V245, DECISIONI 2026-11-22 (10), lotto 3 di
 > DA-FARE §97). `users.plan` è `FREE`, `PRO` o `PREMIUM` (era `FREE`/`PAID` da V73: `PAID` è diventato `PRO`), e lo
-> scrive un admin dalla pagina «Utenti» (*[v4.590] fino al 22/11 a mano, con SQL*); accanto, `plan_since` (il giorno da cui parte il mese del
+> scrive un admin dalla pagina «Utenti» (*[v4.593] fino al 22/11 a mano, con SQL*); accanto, `plan_since` (il giorno da cui parte il mese del
 > piano), `trial_ends_at` (la fine della prova), `trial_owed` (la prova spetta e non è partita: vero per un account nuovo,
 > falso per gli iscritti di prima della V245, che non la ricevono) e `admin_lives_plan` (un admin che vive il piano salvato
 > invece di «Senza limiti»). **La prova di 14 giorni parte all'attivazione**: alla prima lettura del piano di un account
@@ -285,10 +285,10 @@ informativo senza vendor lock-in.
 > salva**: un admin con `admin_lives_plan` falso è «Senza limiti», una prova in corso è «Prova Premium», altrimenti il
 > piano salvato. Decide chi non ha tetti all'AI (`AiBudgetGuard`) e cosa dice la carta dell'abbonamento; i tetti per piano
 > non ci sono ancora (lotto 4): Pro, Premium e la prova hanno quelli `paid`, il Gratuito quelli `free`, oggi uguali.
-> *[v4.589] Ora ci sono, ognuno del suo piano, con il mese in euro: §9, la nota [v4.589].*
+> *[v4.592] Ora ci sono, ognuno del suo piano, con il mese in euro: §9, la nota [v4.592].*
 
-> **[v4.590] (2026-11-22)** **Le pagine degli admin, «Utenti» e «App»** (V246, DECISIONI 2026-11-21 (8), regole 9 e 10;
-> 2026-11-22 (6), punti 7 e 8; lotti 2 e 7 di DA-FARE §97). Il piano e l'attivazione non si scrivono più a mano: li cambia un
+> **[v4.593] (2026-11-22)** **Le pagine degli admin, «Utenti» e «App»** (V246, DECISIONI 2026-11-21 (8), regole 9 e 10;
+> 2026-11-22 (10), punti 7 e 8; lotti 2 e 7 di DA-FARE §97). Il piano e l'attivazione non si scrivono più a mano: li cambia un
 > admin da «Utenti» (sotto, §14.3). Ogni cambio lascia una riga in **`account_changes`** (chi, `actor_id`; a chi,
 > `user_id`; cosa, `PLAN` o `STATUS`; prima, dopo, quando): se ne va con l'account dell'atleta, chi l'ha fatto diventa nullo
 > quando l'admin cancella il suo, e l'export dell'atleta non lo nomina. **`app_opens`** tiene quante volte al giorno (giorno
@@ -296,8 +296,8 @@ informativo senza vendor lock-in.
 > 90 giorni; **`feature_uses`** i contatori senza chi della pagina «App» (giorno, funzione da `UsedFeature`, usi), 90
 > giorni. Le due pulizie sono della notte, a fette.
 
-> **[v4.592] (2026-11-22)** **Le funzioni per piano** (lotto 6 di DA-FARE §97, DECISIONI 2026-11-21 (6) e (7), la nota del
-> 22/11 in 2026-11-22 (6)). Una classe sola decide cosa può fare il piano in vigore (`PlanFeatures`, su `AthletePlans`), e
+> **[v4.595] (2026-11-22)** **Le funzioni per piano** (lotto 6 di DA-FARE §97, DECISIONI 2026-11-21 (6) e (7), la nota del
+> 22/11 in 2026-11-22 (10)). Una classe sola decide cosa può fare il piano in vigore (`PlanFeatures`, su `AthletePlans`), e
 > ogni superficie la chiama dal server; la prova vale come il Premium, «Senza limiti» ha tutto. **Da Pro in su**: i commenti
 > della Home scritti dal modello (per il Gratuito nessuna richiesta e nessuna chiamata: la carta «Oggi» ha la nota di Java
 > sulla condizione, senza «Myono dice», con sotto la frase del Pro; «Come sto andando finora?» lascia il posto alla frase;
@@ -310,7 +310,7 @@ informativo senza vendor lock-in.
 > (`PlanBookService.create`); i piani gara che ci sono restano. **Di tutti**: «Riorganizza la settimana» a mano, analisi,
 > referti, integrazione, l'alimentazione a parole, la lettura di Salute e Health Connect (i dati arrivano e si vedono; nel
 > piano entrano dalla carta del mattino, che è del Pro). Ogni funzione chiusa dice il piano che serve, con il collegamento
-> a «I piani» (`PlanFeatures.PLANS_PAGE`, `/abbonamento`, la pagina di §9.9; *[v4.594] fino all'unione con il lotto 5
+> a «I piani» (`PlanFeatures.PLANS_PAGE`, `/abbonamento`, la pagina di §9.9; *[v4.597] fino all'unione con il lotto 5
 > la pagina non c'era*); una richiesta diretta ha la frase, mai un errore del server.
 
 > **Perché questa scelta.** Niente verifica email nell'MVP: richiederebbe un provider
@@ -5382,20 +5382,20 @@ che quel conto la vedesse — ma su `ai_calls`, un registro unico a cui ogni chi
 | Piattaforma/giorno | Lo stesso registro, su tutti gli atleti | 2000 chiamate; **1000 in produzione** |
 | **Piattaforma/giorno, in token** | La somma dei token sul registro, su tutti gli atleti | spento fuori produzione; **10 milioni in produzione** |
 
-> **[v4.589] (2026-11-22)** **I tetti sono del piano, e il primo è il mese in euro** (lotto 4 di DA-FARE §97, DECISIONI
-> 2026-11-21 (8) e 2026-11-22 (6)). La tabella diceva «25 interazioni», «5 invii» di foto e 16 commenti per tutti, contati
+> **[v4.592] (2026-11-22)** **I tetti sono del piano, e il primo è il mese in euro** (lotto 4 di DA-FARE §97, DECISIONI
+> 2026-11-21 (8) e 2026-11-22 (10)). La tabella diceva «25 interazioni», «5 invii» di foto e 16 commenti per tutti, contati
 > in una finestra dalla prima chiamata alla mezzanotte (la V71, che dal 04/11 resta solo al lavoro notturno: le corsie sono
 > secchi), e non aveva un tetto in euro né quello in token per atleta. Ora ogni numero è del piano in vigore
 > (`AthletePlans`), e sopra le corsie c'è il tetto di spesa al mese: in euro dai token del registro, dal giorno di partenza
 > del piano allo stesso giorno del mese dopo (un giorno che il mese non ha è l'ultimo, come Stripe), quattro settimane con
 > la quarta fino al rinnovo, ognuna con un quarto del tetto, e il giorno *i* di una settimana di *L* fermo quando la
 > settimana ha speso quarto × *i* / *L*; quello che una settimana non usa non passa alla dopo. Al tetto l'atleta legge una
-> frase che dice che cosa si è fermato e il giorno in cui torna (*[v4.593] fino al lotto 5 «torna con la settimana nuova»,
+> frase che dice che cosa si è fermato e il giorno in cui torna (*[v4.596] fino al lotto 5 «torna con la settimana nuova»,
 > senza il giorno: la nota sotto*). I due della piattaforma restano com'erano.
 > Le regole intere: `docs/prodotto/LIMITI.md`.
 >
-> **[v4.593] (2026-11-22)** **Il limite si vede** (lotto 5 di DA-FARE §97; DECISIONI 2026-11-21 (8), regole 5 e 8;
-> 2026-11-22 (6), punti 5 e 6). **In chat, al limite del piano**, al posto della frase in rosso un fumetto di Myono, non
+> **[v4.596] (2026-11-22)** **Il limite si vede** (lotto 5 di DA-FARE §97; DECISIONI 2026-11-21 (8), regole 5 e 8;
+> 2026-11-22 (10), punti 5 e 6). **In chat, al limite del piano**, al posto della frase in rosso un fumetto di Myono, non
 > salvato, che dice che cosa è finito e il giorno vero in cui torna, scritto nella lingua dell'atleta: «Per oggi hai usato
 > l'AI che il tuo piano ti dà: torna domani.», «Hai finito le domande di questa settimana: tornano lunedì 24.», «…torna il
 > 10 dicembre.»; sotto, «Vedi i piani» (non al Premium, che vede solo quando torna). La domanda torna nella casella, come a
@@ -5405,7 +5405,7 @@ che quel conto la vedesse — ma su `ai_calls`, un registro unico a cui ogni chi
 > allenamento il bottone con sotto la stessa frase e «Vedi i piani»; il server rifiuta comunque. Non i `.FIT`. **Sulla
 > Home**, al tetto di spesa del piano, i riquadri del coach non dicono più la frase come un errore con «Riprova»: sono come
 > quelli del Gratuito, senza commento del modello e senza «Myono dice» - sulla carta Oggi la nota scritta dal codice -, e in
-> fondo, in grigio, «Il coach torna lunedì 24.» (*[v4.594] fino all'unione con il lotto 6 tenevano il consiglio di prima,
+> fondo, in grigio, «Il coach torna lunedì 24.» (*[v4.597] fino all'unione con il lotto 6 tenevano il consiglio di prima,
 > firmato dal coach*). **All'80% della settimana** una riga nella casella della chat, sopra «Scrivi a Myono…»: «Quasi finita
 > l'AI della settimana: si rinnova lunedì 24.», mai una barra o una percentuale, e non per l'admin «Senza limiti».
 >
@@ -5449,17 +5449,17 @@ che quel conto la vedesse — ma su `ai_calls`, un registro unico a cui ogni chi
 > esattamente il buco che questa classe esiste per chiudere, e una schermata non deve diventarne
 > l'unico chiamante.
 >
-> **[v4.593] (2026-11-22)** **I contatori del menu sono solo degli admin** (`ADMIN_ACCOUNTS`; DECISIONI 2026-11-22 (6), punto
-> 6): per gli altri il menu non li ha e la pagina non li legge. *Fino alla v4.591 erano di tutti.* Agli atleti l'utilizzo si
-> dice solo quando serve: l'avviso all'80% della settimana e la frase al limite (§9.9, la nota [v4.593] sopra), letti solo
+> **[v4.596] (2026-11-22)** **I contatori del menu sono solo degli admin** (`ADMIN_ACCOUNTS`; DECISIONI 2026-11-22 (10), punto
+> 6): per gli altri il menu non li ha e la pagina non li legge. *Fino alla v4.594 erano di tutti.* Agli atleti l'utilizzo si
+> dice solo quando serve: l'avviso all'80% della settimana e la frase al limite (§9.9, la nota [v4.596] sopra), letti solo
 > dalle pagine che li mostrano (la chat, le pagine con le foto).
 
-> **[v4.594] (2026-11-22)** **I lotti 5 e 6 uniti.** «I piani» ha un indirizzo solo, `PlanFeatures.PLANS_PAGE`
+> **[v4.597] (2026-11-22)** **I lotti 5 e 6 uniti.** «I piani» ha un indirizzo solo, `PlanFeatures.PLANS_PAGE`
 > (`/abbonamento`): ci portano «Vedi i piani» al limite e sotto un bottone delle foto spento, la carta dell'abbonamento e la
 > frase di ogni funzione chiusa, con lo stesso collegamento. **Sulla Home al tetto del piano** il riquadro non tiene più il
 > consiglio di prima: è il testo di base del Gratuito (sulla carta Oggi la nota sulla condizione, il consiglio per la fascia
 > e il dolore aperto, senza «Myono dice») con la riga grigia «Il coach torna …»; il consiglio di prima si vede, attenuato,
-> solo per i secondi in cui il riquadro aspetta la risposta. *Fino alla v4.593 il riquadro al tetto teneva il consiglio
+> solo per i secondi in cui il riquadro aspetta la risposta. *Fino alla v4.596 il riquadro al tetto teneva il consiglio
 > firmato dal coach.*
 
 > **[v4.103] (2026-10-04)** **Sotto i due contatori, per gli account di `AI_CONTEXT_ACCOUNTS`, quanto ha
@@ -5524,10 +5524,10 @@ modifica di dipendenza+config, non di codice.
 | **[v1.1]** `/connections` | connections/* | **[v4.240] (2026-10-19)** Il telefono e la via a mano per i `.FIT`; la carta del servizio esterno (collega, sincronizza, disconnetti) è uscita il 19/10. **[v4.41]** Il telefono a pilota acceso (**[v4.43]** in cima, T9-D8); «Elimina i dati importati» quando c'è qualcosa da cancellare, anche a pilota spento: `?elimina-dati` apre il suo foglio. **[v4.42]** Quello che il telefono ha letto lo scrive il server (i passi dell'ultimo giorno, la media del sonno; `?dati` apre «I dati letti», una riga per giorno e sorgente), e dopo una lettura lo script chiede `GET /connections/phone-fragment`; le due tabelle dello script non ci sono più | USER |
 | `/profile` | user/profile | Dati atleta, **[v1.1]** lingua, foto, cambio password (*[v4.41] il tema sta nella barra in alto, non qui*). **[v4.41]** Peso, altezza e circonferenze con la virgola; un rifiuto torna con un redirect, com'era scritto e con la frase in vista. **[v4.42]** Righe e un foglio per ogni cosa (`?corpo`, `?eta`, `?fc`, `?circonferenze`, `?tipo`, `?attivita`, `?lingua`, `?nome`, `?foto`, `?password`, `?ricomincia`), aperto anche dal server; un rifiuto torna nel suo foglio | USER |
 | `/memory` | ai/memory | Ricordi del coach: scriverne uno, correggerlo, cancellarlo, proporlo da una foto. **[v4.37]** `?aggiungi=true` apre il foglio «Aggiungi una nota», `?nota={id}` «Modifica la nota» con quella nota (una nota non sua non apre niente) | USER |
-| `/privacy` | user/privacy | Cancellazione account (*[v4.6] l'export ZIP non c'è, RF-12*). **[v4.42]** «I tuoi dati e abbonamento»: la copia dei dati si chiede per email (un `mailto:` all'indirizzo dei diritti, `PRIVACY_EMAIL`), l'informativa, i termini, la carta dell'abbonamento «In arrivo» (niente prezzo, niente da premere), e «Elimina l'account» in un foglio (`?elimina`). **[v4.43]** La carta dice il piano di chi guarda (`users.plan`, con la parola di ogni valore, T9-D10); il foglio dice tutto quello che se ne va e cosa resta. **[v4.588] (2026-11-22)** Il piano è quello in vigore (`AthletePlans`): «Gratuito», «Pro», «Premium», «Prova Premium fino al 6 dic» con il giorno in cui finisce, «Senza limiti» per un admin; la sola cifra della carta è quel giorno. **[v4.593] (2026-11-22)** Sotto il piano, «Vedi i piani» porta a `/abbonamento`: il solo collegamento della carta | USER |
-| **[v4.593] (2026-11-22)** `/abbonamento` | user/plans | «I piani», dove porta «Vedi i piani» al limite: Gratuito, Pro e Premium con quello che fa ognuno (DECISIONI 2026-11-21 (6) e (7)) e i numeri dai tetti veri (`PlanCaps`, `app.plan.trial-days`), «Il tuo piano» sulla carta in vigore (la prova: «In prova fino al …» sul Premium; «Senza limiti» nessuna), e in fondo che l'abbonamento arriva presto. **Nessun prezzo e niente da comprare** | USER |
-| **[v4.590] (2026-11-22)** `/admin/utenti`, `POST /admin/utenti/{id}/piano`, `POST /admin/utenti/{id}/attiva` | admin/users | «Utenti», **solo per gli admin** (`ADMIN_ACCOUNTS`): «In attesa» con «Attiva» e «Iscritti», dieci per pagina (`?p=`), con il piano in vigore a destra, la spesa dell'AI di oggi e del mese «su» il tetto del piano (Premium 3 €, Pro 1 €, Gratuito 0,20 €, prova 1,50 €) e l'ultimo accesso con le aperture di oggi e del mese. **[v4.591] (2026-11-22)** Il mese di ogni riga è quello del piano di quell'atleta, dal suo rinnovo (`RenewalMonth`, come lo conta il tetto; «Senza limiti» dal primo del mese), e il tetto è quello di `PlanCaps` (`app.ai.month-euro.*`): *fino alla v4.590 il mese di calendario per tutti, e i tetti scritti nella pagina.* La riga apre il foglio del piano (`?piano=<id>`): Gratuito, Pro, Premium, e per sé anche «Senza limiti»; il piano vale da subito, con `plan_since` adesso. La riga dell'altro admin si legge e non si cambia, e il server rifiuta il cambio (403); un valore che non è un piano è un 400. Per chiunque non sia admin ogni rotta sotto `/admin/` risponde «Non trovato» (`AdminGate`), `Cache-Control: no-store` | ADMIN |
-| **[v4.590] (2026-11-22)** `/admin/app` | admin/app | «App», **solo per gli admin**: il periodo (`?giorni=7\|30\|90`, 30 di partenza), le funzioni con la percentuale sugli usi del periodo e «N usi · M persone» (le persone dalle tabelle dell'atleta; «Riorganizza» solo gli usi, da un contatore), iniziate e finite, il dispositivo delle aperture, i limiti toccati per piano, chi torna dopo 1, 7 e 30 giorni (gli iscritti della settimana finita 31 giorni fa), stili e palette degli atleti attivi (chi ha aperto l'app nel periodo). Contato senza sapere chi, niente cache | ADMIN |
+| `/privacy` | user/privacy | Cancellazione account (*[v4.6] l'export ZIP non c'è, RF-12*). **[v4.42]** «I tuoi dati e abbonamento»: la copia dei dati si chiede per email (un `mailto:` all'indirizzo dei diritti, `PRIVACY_EMAIL`), l'informativa, i termini, la carta dell'abbonamento «In arrivo» (niente prezzo, niente da premere), e «Elimina l'account» in un foglio (`?elimina`). **[v4.43]** La carta dice il piano di chi guarda (`users.plan`, con la parola di ogni valore, T9-D10); il foglio dice tutto quello che se ne va e cosa resta. **[v4.591] (2026-11-22)** Il piano è quello in vigore (`AthletePlans`): «Gratuito», «Pro», «Premium», «Prova Premium fino al 6 dic» con il giorno in cui finisce, «Senza limiti» per un admin; la sola cifra della carta è quel giorno. **[v4.596] (2026-11-22)** Sotto il piano, «Vedi i piani» porta a `/abbonamento`: il solo collegamento della carta | USER |
+| **[v4.596] (2026-11-22)** `/abbonamento` | user/plans | «I piani», dove porta «Vedi i piani» al limite: Gratuito, Pro e Premium con quello che fa ognuno (DECISIONI 2026-11-21 (6) e (7)) e i numeri dai tetti veri (`PlanCaps`, `app.plan.trial-days`), «Il tuo piano» sulla carta in vigore (la prova: «In prova fino al …» sul Premium; «Senza limiti» nessuna), e in fondo che l'abbonamento arriva presto. **Nessun prezzo e niente da comprare** | USER |
+| **[v4.593] (2026-11-22)** `/admin/utenti`, `POST /admin/utenti/{id}/piano`, `POST /admin/utenti/{id}/attiva` | admin/users | «Utenti», **solo per gli admin** (`ADMIN_ACCOUNTS`): «In attesa» con «Attiva» e «Iscritti», dieci per pagina (`?p=`), con il piano in vigore a destra, la spesa dell'AI di oggi e del mese «su» il tetto del piano (Premium 3 €, Pro 1 €, Gratuito 0,20 €, prova 1,50 €) e l'ultimo accesso con le aperture di oggi e del mese. **[v4.594] (2026-11-22)** Il mese di ogni riga è quello del piano di quell'atleta, dal suo rinnovo (`RenewalMonth`, come lo conta il tetto; «Senza limiti» dal primo del mese), e il tetto è quello di `PlanCaps` (`app.ai.month-euro.*`): *fino alla v4.593 il mese di calendario per tutti, e i tetti scritti nella pagina.* La riga apre il foglio del piano (`?piano=<id>`): Gratuito, Pro, Premium, e per sé anche «Senza limiti»; il piano vale da subito, con `plan_since` adesso. La riga dell'altro admin si legge e non si cambia, e il server rifiuta il cambio (403); un valore che non è un piano è un 400. Per chiunque non sia admin ogni rotta sotto `/admin/` risponde «Non trovato» (`AdminGate`), `Cache-Control: no-store` | ADMIN |
+| **[v4.593] (2026-11-22)** `/admin/app` | admin/app | «App», **solo per gli admin**: il periodo (`?giorni=7\|30\|90`, 30 di partenza), le funzioni con la percentuale sugli usi del periodo e «N usi · M persone» (le persone dalle tabelle dell'atleta; «Riorganizza» solo gli usi, da un contatore), iniziate e finite, il dispositivo delle aperture, i limiti toccati per piano, chi torna dopo 1, 7 e 30 giorni (gli iscritti della settimana finita 31 giorni fa), stili e palette degli atleti attivi (chi ha aperto l'app nel periodo). Contato senza sapere chi, niente cache | ADMIN |
 | `/error/*` | error/403\|404\|500 | Pagine errore pulite. **[v4.41]** Con l'aspetto dell'atleta (tema, colore, cassetto; sul 500 senza chiedere niente al database), il marchio grande solo per chi non ha fatto l'accesso; `/error/403` è servita (il rifiuto dei filtri di sicurezza per chi ha l'accesso). **[v4.42]** Il disegno del mock 30: il numero (404, 403), la frase, «Torna alla home» e, con l'accesso, «Oppure apri il menu» | — |
 
 > **[v2.5] (2026-09-22)** **«Storico e record» è un gruppo del cassetto, non una schermata sola.**
@@ -6138,7 +6138,7 @@ mai pubblicata. Vedi [`OPERAZIONI.md §6`](../../OPERAZIONI.md).
 
 Variabili sensibili via environment: `DB_URL`, `DB_USER`, `DB_PASSWORD`,
 `OPENAI_API_KEY` (**[v4.240]** le chiavi del collegamento esterno sono uscite con lui, il 19/10), e le email: `SUPPORT_EMAIL`,
-`ADMIN_ACCOUNTS`. **[v4.587] (2026-11-22)** `ADMIN_ACCOUNTS` (gli admin, `AdminAccounts`) ha preso il posto di
+`ADMIN_ACCOUNTS`. **[v4.590] (2026-11-22)** `ADMIN_ACCOUNTS` (gli admin, `AdminAccounts`) ha preso il posto di
 `AI_UNLIMITED_ACCOUNTS` e `AI_CONTEXT_ACCOUNTS`, che non legge più nessuno. **[v4.252]** Tutto il resto è nel repository: su Railway restano solo
 queste (`OPERAZIONI.md` §6.3).
 

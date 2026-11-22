@@ -28,7 +28,7 @@ import app.myono.security.AdminAccounts;
  *
  * <p><b>Perché una classe.</b> Il piano salvato ({@code users.plan}) non basta più a dire cosa vale: dal 22/11 ci sono
  * la prova di 14 giorni di Premium e l'admin che sceglie fra «Senza limiti» e un piano vero (DECISIONI 2026-11-21 (6) e
- * (8), regola 9; 2026-11-22 (6), punto 3). Chi decide un tetto ({@link AiBudgetGuard}) e chi mostra il piano (la pagina
+ * (8), regola 9; 2026-11-22 (10), punto 3). Chi decide un tetto ({@link AiBudgetGuard}) e chi mostra il piano (la pagina
  * «I tuoi consensi») chiedono qui, così le due risposte non possono differire.
  *
  * <p><b>La regola, nell'ordine.</b>
@@ -193,7 +193,7 @@ public final class AthletePlans {
     }
 
     /**
-     * Da quando parte il mese di un piano salvato (DECISIONI 2026-11-22 (6), punti 3 e 4): Pro e Premium dal giorno in cui
+     * Da quando parte il mese di un piano salvato (DECISIONI 2026-11-22 (10), punti 3 e 4): Pro e Premium dal giorno in cui
      * un admin l'ha assegnato, il Gratuito dalla fine della prova, perché quello che si spende in prova non conta nei suoi
      * 0,20 €; senza nessuno dei due, dall'iscrizione. Una prova finita è nel passato: una ancora in corso qui non arriva
      * (sopra è {@link PlanInForce#TRIAL}), tranne per l'admin che vive il Gratuito, che la prova non ce l'ha.

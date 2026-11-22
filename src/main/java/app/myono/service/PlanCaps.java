@@ -9,7 +9,7 @@ import org.springframework.stereotype.Component;
 import app.myono.model.PlanInForce;
 
 /**
- * I tetti dell'AI di ogni piano, come li scrive la configurazione (DECISIONI 2026-11-21 (8), la tabella; 2026-11-22 (6),
+ * I tetti dell'AI di ogni piano, come li scrive la configurazione (DECISIONI 2026-11-21 (8), la tabella; 2026-11-22 (10),
  * punto 2; lotto 4 di DA-FARE §97).
  *
  * <p><b>Perché una classe.</b> Sono diciassette numeri in quattro gruppi, e {@link AiBudgetGuard} - che decide - ne

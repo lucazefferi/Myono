@@ -13,7 +13,7 @@ import app.myono.service.AiBudgetGuard;
  * <p><b>Perché pigro.</b> È nel modello di ogni pagina ({@link AiAllowanceAdvice}), perché le foto si caricano da otto
  * superfici - la chat, il pasto sulla home e su «Alimentazione», la scheda, il piano alimentare, analisi, referti,
  * l'ingresso, lo screenshot di un allenamento - e alcune arrivano come frammenti HTMX da controller che non le
- * conoscono. Ma la lettura costa una query, e la decisione 2026-11-22 (6), punto 6, vuole che chi non è admin non paghi
+ * conoscono. Ma la lettura costa una query, e la decisione 2026-11-22 (10), punto 6, vuole che chi non è admin non paghi
  * niente per un contatore che non vede: l'oggetto nasce vuoto, e legge {@link AiBudgetGuard#allowance} la prima volta
  * che un template chiede, una volta sola per richiesta. Una pagina senza foto né chat non legge niente.
  */

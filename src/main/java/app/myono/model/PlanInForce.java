@@ -4,7 +4,7 @@ package app.myono.model;
  * Il piano che un atleta vive adesso: calcolato a ogni lettura da {@code AthletePlans}, mai salvato.
  *
  * <p>Il piano salvato ({@link AthletePlan}, {@code users.plan}) dice cosa l'atleta ha; questo dice cosa vale oggi, e le
- * due cose differiscono in due casi soltanto ({@code docs/DECISIONI.md} 2026-11-21 (6) e (8), 2026-11-22 (6)):
+ * due cose differiscono in due casi soltanto ({@code docs/DECISIONI.md} 2026-11-21 (6) e (8), 2026-11-22 (10)):
  * <ul>
  *   <li>{@link #TRIAL}: i 14 giorni di Premium che un account nuovo riceve all'attivazione;</li>
  *   <li>{@link #UNLIMITED}: un admin ({@code ADMIN_ACCOUNTS}) che non ha scelto di vivere un piano, «Senza limiti».</li>

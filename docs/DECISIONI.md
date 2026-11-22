@@ -1022,7 +1022,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-11-21 (6) — I piani: il Gratuito senza foto di prova, 14 giorni di Premium e poi 3 foto al mese; analisi, referti e integrazione anche nel Gratuito
 - 2026-11-21 (7) — La riorganizzazione in tutti i piani, cambia quanto è automatica; e un tetto di spesa al mese per atleta, diviso per settimane e per giorni
 - 2026-11-21 (8) — I tetti dell'AI, tutti insieme: il mese in euro per piano, il giorno in token per piano, i contatori di oggi con i numeri del piano; Pro a 1 € e nessuna barra dell'utilizzo
-- 2026-11-22 (6) — I piani nel codice, le scelte che le regole lasciavano aperte: il mese dal giorno dato, l'avanzo che si usa, la prova dall'attivazione, il fusibile in token
+- 2026-11-22 (10) — I piani nel codice, le scelte che le regole lasciavano aperte: il mese dal giorno dato, l'avanzo che si usa, la prova dall'attivazione, il fusibile in token
 - 2026-09-13 — Il 500 che teneva fermo il commento, ed era mio
 - 2026-09-13 (6) — La pagina che si fermava a metà, con stato 200
 - 2026-09-13 (14) — L'heap ha un tetto suo, e il limite del container non è la bolletta
@@ -51785,12 +51785,12 @@ prezzo, e la regola resta in euro (`AiSpendMeter`).
      > solo, `AdminGate`, registrato sul percorso, che chiede ad `AdminAccounts` con l'id della sessione (`no-store`). La voce
      > «Admin» del cassetto la decide il server (`AdminPagesAdvice`). Il piano si sceglie nel foglio dal basso (`?piano=`, uno
      > per pagina, scelto dal server) e vale subito (`AthletePlans.forget`); l'altro admin si legge e basta, e il server
-     > rifiuta un cambio sulla sua riga (403) - punto 7 della 2026-11-22 (6). Ogni cambio in `account_changes` (per id; chi l'ha
+     > rifiuta un cambio sulla sua riga (403) - punto 7 della 2026-11-22 (10). Ogni cambio in `account_changes` (per id; chi l'ha
      > fatto non esce nell'export dell'atleta) e una riga `SECURITY`. Le aperture in `app_opens`: la prima pagina intera dopo
      > mezz'ora di silenzio, ricordata in memoria, una scrittura per apertura; il giorno è quello di Roma, per tutte le righe.
      > **Il mese della spesa e delle aperture era quello di calendario**, dal primo, come il menu «Uso di oggi», con i tetti al
      > mese scritti nella pagina (3, 1, 0,20 e 1,50 €), in attesa del lotto 4. *Dall'unione con il lotto 4 (22/11) è il mese
-     > del rinnovo di ogni atleta, e i tetti vengono da `PlanCaps`: 2026-11-22 (6), l'ultima nota.*
+     > del rinnovo di ogni atleta, e i tetti vengono da `PlanCaps`: 2026-11-22 (10), l'ultima nota.*
      > **Scostamenti dalla cattura**: il nome è quello che l'atleta ha scritto, intero (la cattura aveva nomi finti); dieci righe
      > per pagina con il pager di casa, come ogni elenco; chi non ha aperto l'app nei 90 giorni che si tengono legge «Mai negli
      > ultimi 90 giorni»; un account sospeso dice «Sospeso» al posto del piano; la colonna del piano è larga uguale su ogni riga
@@ -51833,7 +51833,7 @@ prezzo, e la regola resta in euro (`AiSpendMeter`).
     - **Come si contano gli usi**: un contatore per funzione e per giorno, **senza chi**: nessun id, nessuna email, solo
       «oggi, pasto in foto, +1», e quante persone diverse in quel giorno contate senza tenerle.
       > **[22/11, dopo]** Le persone si contano dalle tabelle che hanno già l'atleta, e dove una riga non c'è solo gli usi:
-      > 2026-11-22 (6), punto 8. È la S7 di
+      > 2026-11-22 (10), punto 8. È la S7 di
       `docs/lavoro/DA-FARE.md` («aggregati pseudonimi con un tetto, non una traccia per persona»): si fa con lei, e
       l'informativa la nomina prima che parta. Tenuti 90 giorni.
     - **Leggibile, non un cruscotto**: una colonna, barre orizzontali con la percentuale scritta accanto, la funzione più
@@ -51846,7 +51846,7 @@ prezzo, e la regola resta in euro (`AiSpendMeter`).
       > senza chi e con le chiavi di un enum (`UsedFeature`), contato in memoria e scritto una volta al minuto: i piani
       > aperti, le schede lette bene, il dispositivo di ogni apertura e **i limiti toccati, che il registro non sa** (un rifiuto
       > non scrive una riga): le domande, le foto e la spesa (fino al lotto 4 il solo tetto in token del giorno; dall'unione anche i
-      > tetti del mese del piano: 2026-11-22 (6), l'ultima nota). Chi torna: gli iscritti
+      > tetti del mese del piano: 2026-11-22 (10), l'ultima nota). Chi torna: gli iscritti
       > della settimana finita 31 giorni fa, con un'apertura 1, 7 o 30 giorni dopo l'iscrizione o più tardi. Gli atleti
       > attivi sono chi ha aperto l'app nel periodo. Niente cache. **Scostamenti dalla cattura**: le palette hanno il loro nome
       > intero (la cattura li accorciava), che a 360 va a capo; «N persone» è un numero, come nella cattura, e non la
@@ -51857,7 +51857,11 @@ pagine «Utenti» e «App» delle regole 9 e 10 (le note qui sopra); il resto no
 nel codice né nei file di configurazione: è in `docs/lavoro/DA-FARE.md` §97, e `docs/prodotto/LIMITI.md` cambia nello
 stesso commit che cambia un limite (`TheLimitsPageIsCurrentTest`).
 
-## 2026-11-22 (6) — I piani nel codice, le scelte che le regole lasciavano aperte: il mese dal giorno dato, l'avanzo che si usa, la prova dall'attivazione, il fusibile in token
+## 2026-11-22 (10) — I piani nel codice, le scelte che le regole lasciavano aperte: il mese dal giorno dato, l'avanzo che si usa, la prova dall'attivazione, il fusibile in token
+
+*Fino all'unione con `main` del 22/11 era la «2026-11-22 (6)», un numero che `main` aveva dato nel frattempo ai prompt in
+sinergia: così la citano ancora i commenti di V245 e V246, che non si cambiano (`AppliedMigrationChecksumTest`). Per la stessa
+ragione le note della specifica dei piani sono passate da [v4.587]-[v4.594] a [v4.590]-[v4.597], dopo le tre di `main`.*
 
 Prima di scrivere i piani e i tetti nel codice (2026-11-21 (6)-(8), `docs/lavoro/DA-FARE.md` §97), la revisione
 dell'architettura ha trovato otto punti che le regole non decidevano. Luca, 22/11, ha scelto su ognuno fra le proposte

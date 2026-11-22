@@ -309,7 +309,7 @@ public class UserAccount {
     private String plan = AthletePlan.FREE.id();
 
     /**
-     * Il giorno da cui parte il mese di Pro e Premium (V245; DECISIONI 2026-11-22 (6), punto 4), o null. Lo scriverà
+     * Il giorno da cui parte il mese di Pro e Premium (V245; DECISIONI 2026-11-22 (10), punto 4), o null. Lo scriverà
      * chi assegna il piano - la pagina «Utenti», un comando SQL, i pagamenti - mai un salvataggio dell'account: per
      * questo non è aggiornabile da qui, come la finestra dell'AI sopra (S-101).
      */

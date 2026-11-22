@@ -27,7 +27,7 @@ import app.myono.model.UserAccount;
 import app.myono.repository.UserAccountRepository;
 
 /**
- * La prova di 14 giorni su PostgreSQL (V245; DECISIONI 2026-11-22 (6), punto 3): l'UPDATE che la fa partire è uno solo e
+ * La prova di 14 giorni su PostgreSQL (V245; DECISIONI 2026-11-22 (10), punto 3): l'UPDATE che la fa partire è uno solo e
  * condizionato, e la migrazione dà la prova agli account nuovi e non agli iscritti di prima.
  *
  * <p>Su un repository finto ({@code AthletePlansTest}) si prova chi chiede l'avvio e quando; qui che l'istruzione faccia

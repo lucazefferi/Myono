@@ -43,7 +43,7 @@ SELECT email, account_status, created_at FROM users WHERE account_status = 'PEND
 UPDATE users SET account_status = 'ACTIVE' WHERE email = 'someone@example.com';
 ```
 
-**Activating an account starts its 14-day Premium trial** (since V245, DECISIONI 2026-11-22 (6), punto 3), for accounts
+**Activating an account starts its 14-day Premium trial** (since V245, DECISIONI 2026-11-22 (10), punto 3), for accounts
 created after V245 only: they are born with `users.trial_owed = true`, and the first time the application reads the plan
 of the account once it is `ACTIVE` - in practice the first sign-in after the activation, since every page draws the
 drawer and asks for the plan - it writes
@@ -60,7 +60,7 @@ sets it from «Utenti»**: the athlete's row opens the sheet with Gratuito, Pro 
 «Senza limiti» (a plan writes `admin_lives_plan = true`, «Senza limiti» writes it `false` and leaves the saved plan). It
 writes `plan` and `plan_since = now()`, counts at once (`AthletePlans.forget`), leaves a line in `account_changes`
 (`PLAN`, before and after) and a `SECURITY` line `Plan changed by admin <id> for user <id>: <before> -> <after>`. **The other
-admin's row is read-only**, and the server refuses a change to it with a 403 (DECISIONI 2026-11-22 (6), punto 7): an admin
+admin's row is read-only**, and the server refuses a change to it with a 403 (DECISIONI 2026-11-22 (10), punto 7): an admin
 changes the other admin only by hand. Every row says the AI spend of today and of **the month of that athlete's plan**,
 from its renewal day (`RenewalMonth`, Europe/Rome, the same month the cap counts; «Senza limiti» from the 1st), against the
 plan's month cap from `app.ai.month-euro.*` (§8: 3 € Premium, 1 € Pro, 0,20 € Gratuito, 1,50 € the trial) - and the last
@@ -2046,7 +2046,7 @@ DELETE FROM persistent_logins;
 
 ## 8. AI budgets and operational limits
 
-> **[2026-11-22] The caps are the plan's, and above them a month in euros** (lotto 4, DECISIONI 2026-11-22 (6), the note
+> **[2026-11-22] The caps are the plan's, and above them a month in euros** (lotto 4, DECISIONI 2026-11-22 (10), the note
 > «dopo»). Every per-athlete number is now chosen by the plan in force (`PlanCaps`): Pro 15 questions and 3 photos a day,
 > Premium and the trial 50 and 15, the Gratuito 5 questions **a week** and 3 photos **a month**; 16 home comments a day for
 > all. Above the lanes, a **spend ceiling a month in euros** (Premium 3 €, Pro 1 €, Gratuito 0,20 €, the trial 1,50 € for its
@@ -2277,7 +2277,7 @@ way `account_status` is set to `ACTIVE` while the beta is closed. What decides t
 (`AthletePlans`): the saved plan, the 14-day trial, or «Senza limiti» for an admin who has not chosen to live a plan.
 
 The AI caps are the plan's since 22/11 (lotto 4, `PlanCaps`; the numbers are DECISIONI 2026-11-21 (8), the token caps
-its rule 2 widened by 2026-11-22 (6), point 2). The trial has the Premium's numbers and its own month; an admin «Senza
+its rule 2 widened by 2026-11-22 (10), point 2). The trial has the Premium's numbers and its own month; an admin «Senza
 limiti» has no lanes and no month, only a token ceiling. A number at zero means "this period does not count this lane"
 (the Gratuito has no questions or photos a day): it is never a bucket of one. All are plain values in
 `application.properties`, none set on Railway; changing one is a release, and `docs/prodotto/LIMITI.md` changes with it.
@@ -3350,7 +3350,7 @@ primi giorni la pagina «App» ha pochi atleti attivi e «chi torna» a zero: le
 passa alla **1.37** (le aperture e i contatori anonimi, 90 giorni). Tornare a una versione di prima regge: le tabelle nuove
 non le legge nessuno.
 
-**V245: tre piani e la prova** (22/11, DECISIONI 2026-11-22 (6), lotto 3 di DA-FARE §97). Il `CHECK` di `users.plan`
+**V245: tre piani e la prova** (22/11, DECISIONI 2026-11-22 (10), lotto 3 di DA-FARE §97). Il `CHECK` di `users.plan`
 passa a `FREE`, `PRO`, `PREMIUM` (`PAID` diventa `PRO`: in produzione sono tutti `FREE`, l'`UPDATE` non tocca nessuno), e
 quattro colonne nuove su `users`: `plan_since` e `trial_ends_at` vuote, `trial_owed` e `admin_lives_plan` false. Colonne
 con un default costante: nessuna riscrittura della tabella. **Durante il deploy** la versione di prima legge un `PRO` come

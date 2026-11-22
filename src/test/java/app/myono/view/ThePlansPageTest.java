@@ -28,7 +28,7 @@ import app.myono.service.PlanCaps;
 import app.myono.service.PlanFeatures;
 
 /**
- * «I piani», dove porta «Vedi i piani» al limite (lotto 5; DECISIONI 2026-11-22 (6), punto 5; la cattura approvata
+ * «I piani», dove porta «Vedi i piani» al limite (lotto 5; DECISIONI 2026-11-22 (10), punto 5; la cattura approvata
  * 0-piani): tre carte, «Il tuo piano» su quella in vigore, i numeri dai tetti veri e niente che sembri un pagamento.
  *
  * <p>I tetti qui sono diversi da quelli di produzione di proposito - 7 domande a settimana, 4 foto al mese, 12 e 2 al giorno

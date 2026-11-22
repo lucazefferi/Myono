@@ -3,7 +3,7 @@ package app.myono.model;
 /**
  * Le chiavi dei contatori anonimi di {@code feature_uses} (V246): quante volte al giorno, senza chi.
  *
- * <p><b>Perché un enum.</b> La pagina «App» degli admin (DECISIONI 2026-11-21 (8), regola 10; 2026-11-22 (6), punto 8)
+ * <p><b>Perché un enum.</b> La pagina «App» degli admin (DECISIONI 2026-11-21 (8), regola 10; 2026-11-22 (10), punto 8)
  * conta le persone dalle tabelle che hanno già l'atleta; qui c'è solo quello che non lascia una riga sua. La chiave la
  * sceglie il codice che conta, mai un valore che arriva da una richiesta: un contatore che prendesse il nome dal browser
  * sarebbe una tabella che chiunque riempie di righe nuove. Il {@code CHECK} della colonna tiene lo stesso elenco

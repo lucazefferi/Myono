@@ -23,7 +23,7 @@ import app.myono.repository.AiCallRepository;
  * Dove sta un atleta nel mese del suo piano: quanto ha speso in euro nel mese, nella settimana e oggi, e quante domande e
  * foto ha usato dove il piano le conta a settimana o a mese - una domanda è un messaggio in chat
  * ({@link AiBudgetGuard#CHAT_FEATURE}, Luca 22/11: <i>«Solo i messaggi in chat»</i>), una foto una riga {@code photo:} (lotto 4 di DA-FARE §97; DECISIONI 2026-11-21 (7) e (8),
- * 2026-11-22 (6)). Decide {@link AiBudgetGuard}: questa classe misura e dice che cosa è finito, e quando torna.
+ * 2026-11-22 (10)). Decide {@link AiBudgetGuard}: questa classe misura e dice che cosa è finito, e quando torna.
  *
  * <p><b>Le regole.</b> Il tetto al mese del piano ({@link PlanCaps.Caps#monthEuros}) si divide in parti uguali fra le
  * settimane del mese ({@link RenewalMonth}: un quarto ciascuna, metà nella prova); <b>il giorno i di una settimana di L

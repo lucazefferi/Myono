@@ -11,7 +11,7 @@ import java.util.List;
 import app.myono.model.PlanInForce;
 
 /**
- * Il mese di un piano, con le sue settimane: il solo posto che lo calcola (DECISIONI 2026-11-21 (7) e (8), 2026-11-22 (6),
+ * Il mese di un piano, con le sue settimane: il solo posto che lo calcola (DECISIONI 2026-11-21 (7) e (8), 2026-11-22 (10),
  * punto 1; lotto 4 di DA-FARE §97).
  *
  * <p><b>Il mese segue i giorni del calendario, dal giorno di partenza</b> (Luca: <i>«l'abbonamento seguirà il numero dei

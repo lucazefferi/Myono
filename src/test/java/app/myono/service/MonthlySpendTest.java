@@ -27,7 +27,7 @@ import app.myono.repository.AiCallRepository;
 
 /**
  * Il tetto al mese in euro diviso per settimane e per giorni, con il riporto nella settimana, e i contatori del Gratuito
- * (lotto 4; DECISIONI 2026-11-21 (7) e (8), 2026-11-22 (6)).
+ * (lotto 4; DECISIONI 2026-11-21 (7) e (8), 2026-11-22 (10)).
  *
  * <p>Un orologio fisso e chiamate a istanti fissi, nessun orologio vero (src/test/CLAUDE.md). I prezzi sono quelli di
  * {@link AiSpendMeter}: con gpt-6-luna un milione di token in uscita costa 0,50 $, e a 1,124 $ per euro 224.800 token in

@@ -25,7 +25,7 @@ import app.myono.security.AdminAccounts;
 import app.myono.util.IdGenerator;
 
 /**
- * Chi può cambiare cosa dalla pagina «Utenti» (DECISIONI 2026-11-21 (8), regola 9; 2026-11-22 (6), punto 7), deciso nel
+ * Chi può cambiare cosa dalla pagina «Utenti» (DECISIONI 2026-11-21 (8), regola 9; 2026-11-22 (10), punto 7), deciso nel
  * server: mai l'altro admin, «Senza limiti» solo per sé, un valore che non è un piano è un 400 e non un Gratuito. Sulla
  * catena vera lo prova {@code TheAdminPagesIT}.
  */

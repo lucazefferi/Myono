@@ -56,7 +56,7 @@ euro del piano (22/11, sotto).
 | Ricerca e scrittura delle note (embedding) | Chat, coach | `embed:recall`, `embed:write` | senza tetto: circa 1/500 di una domanda; la riga c'è, i token no, e nessun tetto in token li conta | nessuno | — |
 | Seconda lettura e riscrittura delle risposte | Ogni risposta scritta per l'atleta | `check:…` | senza tetto: segue la risposta che controlla; una risposta fermata si riscrive al più `SafeRewrite.ATTEMPTS = 2` volte, quindi fino a tre chiamate grandi per una risposta (la risposta e due riscritture, `check:… rewrite`, ognuna da 3.000 token più il ragionamento), e un secondo controllo dopo ognuna. Dal 15/11 anche una lettura del dolore senza la chiusura «Ricorda che non sono un dispositivo medico…» (`DIAGNOSIS`): una riscrittura (circa 15.000 token con il prompt) e un controllo (circa 3.000), fino a due e due, senza un tetto per atleta - con un infortunio aperto, a ogni riscrittura del giorno dei riquadri che ne parlano. Cosa guardare e quando conviene il quinto verdetto: `OPERAZIONI.md` §8 | nessuno | `SecondCheck.ROOM_FOR_A_VERDICT = 32` |
 
-I valori delle corsie, per piano (dal 22/11, lotto 4 di DA-FARE §97; DECISIONI 2026-11-21 (8) e 2026-11-22 (6)). Il
+I valori delle corsie, per piano (dal 22/11, lotto 4 di DA-FARE §97; DECISIONI 2026-11-21 (8) e 2026-11-22 (10)). Il
 piano è quello in vigore (`AthletePlans`): la **prova di 14 giorni** ha i numeri del Premium e il suo tetto al mese;
 l'admin **«Senza limiti»** non ha né le corsie né il mese, solo il suo tetto in token.
 
@@ -102,7 +102,7 @@ l'admin **«Senza limiti»** non ha né le corsie né il mese, solo il suo tetto
   testo fuori dalla chat, se arrivano al server lo stesso, dicono il motivo senza il giorno (`ai.plan.dayReached` e
   sorelle). **Prima del limite**: all'80% della spesa della settimana una riga nella casella della chat, «Quasi finita l'AI
   della settimana: si rinnova lunedì 24.», mai una barra o una percentuale. **Il contatore «Uso adesso» del menu è solo
-  degli admin** (punto 6 della 2026-11-22 (6)): per gli altri non si legge niente, e la chat e le pagine con le foto
+  degli admin** (punto 6 della 2026-11-22 (10)): per gli altri non si legge niente, e la chat e le pagine con le foto
   leggono i limiti solo quando li mostrano (`AiLimits`, una lettura per pagina).
 - **Il costo in query**: la spesa di oggi si conta dalle chiamate delle ultime ventiquattro ore che i secchi leggono già
   (`AiCallRepository.momentsFor`, con il modello, la cache e l'uscita); quella di prima di oggi da una query sola per

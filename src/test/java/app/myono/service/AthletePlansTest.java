@@ -28,7 +28,7 @@ import app.myono.repository.UserAccountRepository;
 import app.myono.security.AdminAccounts;
 
 /**
- * Il piano in vigore, ramo per ramo (DECISIONI 2026-11-21 (6) e (8), regola 9; 2026-11-22 (6), punto 3): l'admin
+ * Il piano in vigore, ramo per ramo (DECISIONI 2026-11-21 (6) e (8), regola 9; 2026-11-22 (10), punto 3): l'admin
  * «Senza limiti», l'admin che vive un piano, la prova che parte una volta sola e solo per un account attivo che la
  * aspetta, la prova che finisce, l'iscritto di prima della V245 che non la riceve.
  *

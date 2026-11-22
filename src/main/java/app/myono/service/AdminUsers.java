@@ -30,7 +30,7 @@ import app.myono.util.IdGenerator;
 
 /**
  * La pagina «Utenti» degli admin: chi c'è, quanto spende, quanto entra, e il piano e l'attivazione di ognuno
- * (DECISIONI 2026-11-21 (8), regola 9; 2026-11-22 (6), punti 4 e 7; lotto 2 di DA-FARE §97).
+ * (DECISIONI 2026-11-21 (8), regola 9; 2026-11-22 (10), punti 4 e 7; lotto 2 di DA-FARE §97).
  *
  * <p><b>Chi può cosa.</b> Arriva qui solo un admin ({@code AdminGate}, a ogni richiesta). Un admin cambia il piano e lo
  * stato degli atleti e il proprio piano - anche «Senza limiti», che è solo suo -, **mai quello dell'altro admin**: il
@@ -41,7 +41,7 @@ import app.myono.util.IdGenerator;
  * <p><b>Ogni cambio lascia una riga</b> in {@code account_changes} (chi, a chi, cosa, prima, dopo; per id) e una riga
  * {@code SECURITY} nel registro con i soli id, e vale subito: {@link AthletePlans#forget} dopo il commit.
  *
- * <p><b>Il mese di ogni riga è quello del piano di quell'atleta</b>, dal giorno del suo rinnovo (DECISIONI 2026-11-22 (6),
+ * <p><b>Il mese di ogni riga è quello del piano di quell'atleta</b>, dal giorno del suo rinnovo (DECISIONI 2026-11-22 (10),
  * punto 1; {@link RenewalMonth} con il piano in vigore di {@link AthletePlans}), per la spesa e per le aperture: la cifra
  * «su» il tetto è quella che il tetto conta ({@link MonthlySpend}), e il tetto è quello del piano ({@link PlanCaps}), un
  * posto solo. Fino al lotto 4 era il mese di calendario e una tabella di tetti scritta qui. Gli inizi sono diversi per ogni
@@ -199,7 +199,7 @@ public class AdminUsers {
 
     /**
      * Cambia il piano di un account: per un atleta Gratuito, Pro o Premium; per sé anche «Senza limiti». Il piano scritto
-     * vale da adesso, con il suo mese che parte oggi (DECISIONI 2026-11-22 (6), punto 4); per sé un piano vuol dire
+     * vale da adesso, con il suo mese che parte oggi (DECISIONI 2026-11-22 (10), punto 4); per sé un piano vuol dire
      * viverlo com'è, «Senza limiti» tornare senza tetti con il piano salvato lasciato com'è.
      *
      * @throws NotFoundException       per un account che non c'è

@@ -5,7 +5,7 @@ import java.time.LocalDate;
 
 /**
  * Un limite del piano che l'atleta ha toccato, detto come lo legge: che cosa si è fermato e il giorno in cui torna (lotto 5
- * di DA-FARE §97; DECISIONI 2026-11-21 (8), regole 5 e 8, e 2026-11-22 (6), punto 5).
+ * di DA-FARE §97; DECISIONI 2026-11-21 (8), regole 5 e 8, e 2026-11-22 (10), punto 5).
  *
  * <p><b>Perché un valore e non una chiave.</b> Fino al lotto 4 un tetto del piano era una frase provvisoria uguale su ogni
  * superficie ({@code ai.plan.*}), che diceva «torna con la settimana nuova» senza il giorno: il motivo del rifiuto sa solo

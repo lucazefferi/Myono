@@ -225,7 +225,7 @@ public class AdminUsersRepository {
     }
 
     /**
-     * Il piano salvato, da adesso: il piano, il giorno da cui parte il suo mese (DECISIONI 2026-11-22 (6), punto 4) e, per
+     * Il piano salvato, da adesso: il piano, il giorno da cui parte il suo mese (DECISIONI 2026-11-22 (10), punto 4) e, per
      * un admin, che lo vive com'è. Un'istruzione sola e non il salvataggio dell'entità, che {@code plan_since} non lo
      * scrive (S-101).
      */

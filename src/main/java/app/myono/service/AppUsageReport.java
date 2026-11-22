@@ -20,7 +20,7 @@ import app.myono.repository.AppUsageRepository;
 
 /**
  * La pagina «App» degli admin: per cosa si usa Myono, contato senza sapere chi (DECISIONI 2026-11-21 (8), regola 10;
- * 2026-11-22 (6), punto 8; lotto 7 di DA-FARE §97).
+ * 2026-11-22 (10), punto 8; lotto 7 di DA-FARE §97).
  *
  * <p><b>Da dove viene ogni numero.</b> Le funzioni che lasciano una riga con l'atleta si contano dalla loro tabella - gli
  * usi e le persone diverse ({@link AppUsageRepository#featuresSince}); quella che non ne lascia (aprire «Riorganizza la

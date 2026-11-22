@@ -32,7 +32,7 @@ public record AdminUsersPage(long pending, long enrolled, List<Line> waiting, Li
     public enum Who {
         /** L'admin che guarda: il suo piano, con «Senza limiti». */
         ME,
-        /** Un altro admin: in sola lettura (DECISIONI 2026-11-22 (6), punto 7). */
+        /** Un altro admin: in sola lettura (DECISIONI 2026-11-22 (10), punto 7). */
         OTHER_ADMIN,
         /** Un atleta: il piano si cambia. */
         ATHLETE

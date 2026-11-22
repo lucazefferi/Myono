@@ -12,7 +12,7 @@ import org.junit.jupiter.api.Test;
 import app.myono.model.PlanInForce;
 
 /**
- * Il mese di un piano sui bordi (DECISIONI 2026-11-22 (6), punto 1): il giorno che il mese non ha, il bisestile, la quarta
+ * Il mese di un piano sui bordi (DECISIONI 2026-11-22 (10), punto 1): il giorno che il mese non ha, il bisestile, la quarta
  * settimana lunga, la prova, il fuso di Roma. Date fisse, nessun orologio.
  */
 class RenewalMonthTest {

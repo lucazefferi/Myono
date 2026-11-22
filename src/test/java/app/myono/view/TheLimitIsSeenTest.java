@@ -44,7 +44,7 @@ import app.myono.service.MonthlySpend;
 import app.myono.service.RenewalMonth;
 
 /**
- * Il limite che si vede (lotto 5 di DA-FARE §97; DECISIONI 2026-11-21 (8), regole 5 e 8; 2026-11-22 (6), punti 5 e 6; le
+ * Il limite che si vede (lotto 5 di DA-FARE §97; DECISIONI 2026-11-21 (8), regole 5 e 8; 2026-11-22 (10), punti 5 e 6; le
  * catture approvate 0-limite, 0-avviso).
  *
  * <p><b>Prima</b> (lotto 4): al limite la chat scriveva in rosso una frase provvisoria senza il giorno («torna con la

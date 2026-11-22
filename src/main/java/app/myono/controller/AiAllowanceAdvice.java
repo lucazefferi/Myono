@@ -25,7 +25,7 @@ import app.myono.service.AiSpendMeter;
  * admins ({@code ADMIN_ACCOUNTS}) ({@link #spend}); and it says it again each time the drawer
  * opens, through {@link AiSpendController}, because a chat reply arrives without a new page.
  *
- * <p><b>Dal 22/11 sera solo agli admin</b> (DECISIONI 2026-11-22 (6), punto 6; lotto 5): per gli altri nessun contatore
+ * <p><b>Dal 22/11 sera solo agli admin</b> (DECISIONI 2026-11-22 (10), punto 6; lotto 5): per gli altri nessun contatore
  * e nessuna lettura - l'utilizzo si dice solo quando serve, con l'avviso all'80% della settimana e la frase al limite
  * (regola 5 della 2026-11-21 (8): chi vede che ne usa poco è spinto a consumare). Quelli li legge {@link AiLimits}, solo
  * sulle pagine che li mostrano. Chi è admin lo dice {@link AdminAccounts}, in memoria dopo la prima lettura.

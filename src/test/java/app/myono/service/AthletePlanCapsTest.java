@@ -216,7 +216,7 @@ class AthletePlanCapsTest {
     }
 
     /**
-     * I numeri decisi (DECISIONI 2026-11-21 (8), la tabella; 2026-11-22 (6), punto 2), letti come li legge la produzione:
+     * I numeri decisi (DECISIONI 2026-11-21 (8), la tabella; 2026-11-22 (10), punto 2), letti come li legge la produzione:
      * Spring con il profilo {@code prod} su {@code application.properties}. Un numero scritto male nel file, o un default
      * nel codice che non è quello del file, si vede qui e non nel conto.
      */

@@ -23,7 +23,7 @@ import jakarta.annotation.PreDestroy;
 /**
  * I contatori anonimi della pagina «App» ({@code feature_uses}, V246): quante volte al giorno, senza chi.
  *
- * <p><b>Perché esiste.</b> La pagina conta le persone dalle tabelle che hanno già l'atleta (DECISIONI 2026-11-22 (6),
+ * <p><b>Perché esiste.</b> La pagina conta le persone dalle tabelle che hanno già l'atleta (DECISIONI 2026-11-22 (10),
  * punto 8); quello che non lascia una riga - aprire «Riorganizza la settimana», aprire «Nuovo piano», una scheda letta da
  * una foto, il dispositivo di un'apertura, un limite toccato - si conta qui, con una chiave di {@link UsedFeature} e il
  * giorno. Nessun id e nessuna email, né qui né in memoria.

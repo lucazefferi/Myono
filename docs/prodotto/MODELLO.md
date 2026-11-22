@@ -1498,7 +1498,7 @@ il lavoro notturno prende al più il 30% del tetto di piattaforma, così la nott
 > controlli; i conti e le eccezioni sono in `docs/prodotto/LIMITI.md`, `docs/DECISIONI.md` 2026-10-23 (9). Un pasto scritto senza foto è una domanda, non una foto (S-092). Al tetto
 l'atleta legge un messaggio gentile e riprova più tardi: un rifiuto è meglio di una fattura senza
 fine.
-> **[22/11] I tetti sono del piano, e sopra le corsie c'è il mese in euro** (lotto 4, `docs/DECISIONI.md` 2026-11-22 (6),
+> **[22/11] I tetti sono del piano, e sopra le corsie c'è il mese in euro** (lotto 4, `docs/DECISIONI.md` 2026-11-22 (10),
 > la nota «dopo»). Le 25 domande e le 10 foto di sopra erano di tutti: ora il Pro ha 15 domande e 3 foto al giorno, il
 > Premium e la prova 50 e 15, il Gratuito 5 domande **a settimana** (i soli messaggi in chat, Luca 22/11) e 3 foto **al
 > mese**, e i token al giorno sono del
