@@ -4375,9 +4375,10 @@ si riusa, perché è intestato all'account e non all'app). In tre tempi:
    se Luca lo lascia scadere); su Apple la scheda vecchia (*Remove App*, se non è mai andata in revisione), l'App ID
    `app.hybrx.mobile`, il suo profilo e la chiave `.p8` vecchia revocata; su GitHub i segreti `HYBRX_*` e la variabile
    `HYBRX_IOS_TEAM_ID`. Nella stessa PR **via la variabile `APP_ORIGIN_AUTH_REQUIRED`, come in Fedelix** (Luca, 22/11: *«su
-Fedelix non c'è quindi non ci deve essere nemmeno qui»*): in produzione il segreto è obbligatorio e chi non lo porta prende
-sempre 403, tranne le pagine di salute; spento solo in locale e nelle prove, dove Cloudflare non c'è (in Fedelix
-`EdgeSettings` e il profilo local). Niente interruttore: il giorno che Cloudflare avesse un guasto, si rimedia con un rilascio.
+Fedelix non c'è quindi non ci deve essere nemmeno qui»*): il controllo si accende **con il profilo `prod`**, quello con cui l'app
+parte su Railway: lì il segreto è obbligatorio (senza `APP_ORIGIN_AUTH_SECRET` l'app non parte) e chi non lo porta prende
+sempre 403, tranne le pagine di salute. Senza il profilo, sul computer di sviluppo, è spento; le prove lo costruiscono acceso
+(in Fedelix `WebConfig.edgeSettings`, con i profili `test` e `production`, decisione del 7/11). Niente interruttore: il giorno che Cloudflare avesse un guasto, si rimedia con un rilascio.
 3. **Gli store**: la beta esterna, la revisione dell'App Store, il Play Store (`APP-MOBILE.md`).
 
 **Se non si fa.** Niente che un atleta veda: il bundle id si legge solo su App Store Connect e nelle impostazioni di firma.
