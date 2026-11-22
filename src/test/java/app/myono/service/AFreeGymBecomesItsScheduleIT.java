@@ -34,6 +34,7 @@ class AFreeGymBecomesItsScheduleIT extends DatabaseIntegrationTestBase {
     @Autowired private WorkoutSessionService workouts;
     @Autowired private org.springframework.transaction.support.TransactionTemplate transactions;
     @Autowired private app.myono.repository.WorkoutSessionRepository sessions;
+    @Autowired private AthleteClock clock;
 
     @Test
     @DisplayName("una nota salvata mentre la seduta diventa la scheda non le toglie la scheda")
@@ -82,8 +83,11 @@ class AFreeGymBecomesItsScheduleIT extends DatabaseIntegrationTestBase {
     void theFreeGymBecomesItsSchedule() {
         UUID athlete = app.myono.ItUsers.insert(jdbc, "free-gym");
         UUID planned = UUID.randomUUID();
-        jdbc.update("INSERT INTO planned_sessions (id, user_id, sport_type, planned_on) VALUES (?, ?, 'STRENGTH', current_date)",
-                planned, athlete);
+        // «Oggi» è quello dell'atleta (AthleteClock: il suo fuso, o Roma), lo stesso che l'app usa per chiudere la seduta, e
+        // non il current_date del database, che è in UTC: fra mezzanotte e l'una di Roma erano due giorni, e la prova
+        // diventava rossa su qualunque commit (21/11, 00:21).
+        jdbc.update("INSERT INTO planned_sessions (id, user_id, sport_type, planned_on) VALUES (?, ?, 'STRENGTH', ?)",
+                planned, athlete, java.sql.Date.valueOf(clock.today(athlete)));
 
         UUID session = workouts.startFree(athlete, "Palestra libera").sessionId();
         assertThat(jdbc.queryForObject("SELECT plan_id FROM workout_sessions WHERE id = ?", UUID.class, session)).isNull();

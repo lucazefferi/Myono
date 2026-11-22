@@ -64,6 +64,8 @@ public class ChatController {
     private final app.myono.service.CoachNudges nudges;
     /** Fin dove l'atleta ha visto la chat (05/11): aprirla lo segna, e i messaggi del coach di dopo portano «Nuovo». */
     private final app.myono.service.CoachUnread unread;
+    /** Il giorno dell'atleta, per dividere la conversazione per giorni con la sua mezzanotte (22/11). */
+    private final app.myono.service.AthleteClock clock;
 
     @org.springframework.beans.factory.annotation.Autowired
     public ChatController(ChatService chat, ChatHistoryService history,
@@ -78,7 +80,9 @@ public class ChatController {
             ActivityService activities,
             PhotoBatches batches,
             app.myono.service.CoachNudges nudges,
-            app.myono.service.CoachUnread unread) {
+            app.myono.service.CoachUnread unread,
+            app.myono.service.AthleteClock clock) {
+        this.clock = clock;
         this.nudges = nudges;
         this.unread = unread;
         this.activities = activities;
@@ -108,7 +112,7 @@ public class ChatController {
             ActivityService activities,
             PhotoBatches batches) {
         this(chat, history, currentUserProvider, messages, actionTurns, photoLimit, intake, comments, rateLimiter,
-                messagesPerDay, activities, batches, null, null);
+                messagesPerDay, activities, batches, null, null, null);
     }
 
     /**
@@ -704,7 +708,10 @@ public class ChatController {
         // ran twice on every render). Over the whole set rather than per page, which is why "show
         // earlier" re-renders the thread instead of prepending a chunk: a page boundary in the
         // middle of a day would print that day's heading twice.
-        var days = app.myono.dto.ChatDay.group(shown);
+        // I giorni con la mezzanotte dell'atleta (22/11): senza l'orologio, le prove che costruiscono il controller a mano,
+        // quella di Roma, il fuso di chi non l'ha ancora detto.
+        java.time.ZoneId zone = clock == null ? java.time.ZoneId.of("Europe/Rome") : clock.zoneOf(userId);
+        var days = app.myono.dto.ChatDay.group(shown, zone);
         model.addAttribute("chatDays", days);
         // Il messaggio della giornata di oggi, richiamato in cima alla chat e segnato nel filo (10/11).
         model.addAttribute("dayMessage", app.myono.dto.ChatDay.lastOfToday(days));

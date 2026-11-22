@@ -72,11 +72,11 @@ class TheDayMessageIsRecalledTest {
         ChatMessageView checkUp = coach("Visto che hai dormito poco…", now, ChatMessage.OfTheDay.CHECKUP);
         ChatMessageView answer = coach("Una risposta", now, null);
 
-        assertThat(ChatDay.lastOfToday(ChatDay.group(List.of(opening, athlete("Ok", now), checkUp, answer))))
+        assertThat(ChatDay.lastOfToday(ChatDay.group(List.of(opening, athlete("Ok", now), checkUp, answer), java.time.ZoneId.of("Europe/Rome"))))
                 .as("l'ultimo dei messaggi della giornata, non l'ultima risposta").isSameAs(checkUp);
-        assertThat(ChatDay.lastOfToday(ChatDay.group(List.of(answer)))).isNull();
+        assertThat(ChatDay.lastOfToday(ChatDay.group(List.of(answer), java.time.ZoneId.of("Europe/Rome")))).isNull();
         ChatMessageView yesterday = coach("Buonanotte", now.minus(Duration.ofDays(1)), ChatMessage.OfTheDay.CLOSING);
-        assertThat(ChatDay.lastOfToday(ChatDay.group(List.of(yesterday)))).as("solo di oggi").isNull();
+        assertThat(ChatDay.lastOfToday(ChatDay.group(List.of(yesterday), java.time.ZoneId.of("Europe/Rome")))).as("solo di oggi").isNull();
     }
 
     @Test

@@ -130,7 +130,7 @@ class ChatActionButtonsTest {
                 "<p>Il nuoto di giovedì resta com'è.</p>", true);
         java.util.Map<String, Object> model = new java.util.HashMap<>();
         model.put("messages", java.util.List.of(said));
-        model.put("chatDays", app.myono.dto.ChatDay.group(java.util.List.of(said)));
+        model.put("chatDays", app.myono.dto.ChatDay.group(java.util.List.of(said), java.time.ZoneId.of("Europe/Rome")));
         model.put("hasPendingAction", true);
         model.put("pendingAsksARating", false);
         model.put("pendingOffersTwoWays", false);
@@ -167,7 +167,7 @@ class ChatActionButtonsTest {
                 java.time.Instant.now(), java.util.List.of(), null, null, null, null);
         java.util.Map<String, Object> model = new java.util.HashMap<>();
         model.put("messages", java.util.List.of(said));
-        model.put("chatDays", app.myono.dto.ChatDay.group(java.util.List.of(said)));
+        model.put("chatDays", app.myono.dto.ChatDay.group(java.util.List.of(said), java.time.ZoneId.of("Europe/Rome")));
         model.put("hasPendingAction", true);
         model.put("pendingAsksARating", false);
         model.put("pendingOffersTwoWays", false);
@@ -203,7 +203,7 @@ class ChatActionButtonsTest {
                 null, app.myono.model.AppSection.PAINS, "Apri «Dolori e infortuni»", "", "", true);
         java.util.Map<String, Object> model = new java.util.HashMap<>();
         model.put("messages", java.util.List.of(said));
-        model.put("chatDays", app.myono.dto.ChatDay.group(java.util.List.of(said)));
+        model.put("chatDays", app.myono.dto.ChatDay.group(java.util.List.of(said), java.time.ZoneId.of("Europe/Rome")));
         model.put("hasPendingAction", true);
         model.put("pendingAsksARating", false);
         model.put("pendingOffersTwoWays", false);
