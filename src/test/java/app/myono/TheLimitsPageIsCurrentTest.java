@@ -46,9 +46,9 @@ class TheLimitsPageIsCurrentTest {
     /**
      * {@code `chiave = valore`}: una proprietà ({@code app.…}, {@code server.tomcat.…}, {@code spring.servlet.multipart.…})
      * o una costante ({@code Classe.COSTANTE}). Il valore di una proprietà di Spring può avere la sua unità, come nel file:
-     * {@code 20s}, {@code 48MB}.
+     * {@code 20s}, {@code 48MB}; e i decimali di un tetto in euro, {@code 0.20} (22/11, lotto 4).
      */
-    private static final Pattern SOURCE = Pattern.compile("`([A-Za-z][\\w.\\-]*) = ([0-9][0-9_]*(?:[A-Za-z]+)?)`");
+    private static final Pattern SOURCE = Pattern.compile("`([A-Za-z][\\w.\\-]*) = ([0-9][0-9_]*(?:\\.[0-9]+)?(?:[A-Za-z]+)?)`");
 
     /**
      * Le proprietà che sono limiti del server, oltre a quelle {@code app.}: il connettore di Tomcat e le misure del
@@ -87,7 +87,8 @@ class TheLimitsPageIsCurrentTest {
         String page = read(PAGE);
         List<String> missing = properties().keySet().stream()
                 .filter(key -> key.startsWith("app.ratelimit.")
-                        || key.matches("app\\.ai\\.(daily-[\\w-]+-cap|max-[\\w-]+)")
+                        || key.matches("app\\.ai\\.((free|pro|premium)\\.)?((daily|weekly|monthly)-[\\w-]+-cap|max-[\\w-]+)")
+                        || key.startsWith("app.ai.month-euro.")
                         || SERVER_LIMIT.matcher(key).matches())
                 .filter(key -> !page.contains("`" + key + " = "))
                 .toList();
@@ -233,10 +234,11 @@ class TheLimitsPageIsCurrentTest {
             if (expected.isEmpty()) {
                 continue;
             }
-            // «**10.000.000** (dal 24/09)», «30%», «10 / 20»: i numeri fuori dalle parentesi, senza i punti delle migliaia.
-            List<String> written = Pattern.compile("\\d+(?:\\.\\d{3})*")
+            // «**10.000.000** (dal 24/09)», «30%», «10 / 20», «0,20 €»: i numeri fuori dalle parentesi, senza i punti delle
+            // migliaia, con la virgola dei decimali che diventa il punto del file.
+            List<String> written = Pattern.compile("\\d+(?:\\.\\d{3})*(?:,\\d+)?")
                     .matcher(last.replaceAll("\\([^)]*\\)", ""))
-                    .results().map(number -> number.group().replace(".", "")).toList();
+                    .results().map(number -> number.group().replace(".", "").replace(",", ".")).toList();
             if (!written.equals(expected)) {
                 wrong.add(cells.getFirst().strip() + ": la pagina dice " + written + ", la produzione " + expected);
             }

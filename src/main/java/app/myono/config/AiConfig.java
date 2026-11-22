@@ -61,9 +61,10 @@ public class AiConfig {
     /**
      * Lo stesso, per una chiamata che ragiona (DA-FARE §34, 16/10): a {@code medium} il modello pensa prima di scrivere, e
      * una domanda della chat con due giri di strumenti può passare il minuto. Il doppio, e non di più: è anche quanto una
-     * chiamata appesa tiene uno dei venti permessi.
+     * chiamata appesa tiene uno dei venti permessi. Pubblico perché è anche la misura di un completamento in volo per il
+     * guardiano ({@code AiBudgetGuard.IN_FLIGHT}, un turno intero della chat).
      */
-    static final Duration REASONING_READ_TIMEOUT = Duration.ofSeconds(120);
+    public static final Duration REASONING_READ_TIMEOUT = Duration.ofSeconds(120);
 
     /**
      * Timeouts on the HTTP client the model is called through, which it had none of.
@@ -260,6 +261,12 @@ public class AiConfig {
         resolvers.ifAvailable(delegate::toolCallbackResolver);
         exceptions.ifAvailable(delegate::toolExecutionExceptionProcessor);
         observations.ifAvailable(delegate::observationRegistry);
+        if (maxRounds > BoundedToolRounds.MOST_ROUNDS) {
+            // La stima di un turno in volo (AiBudgetGuard.TOOL_TURN_COMPLETIONS) conta al più questi giri: con di più i
+            // tetti lascerebbero passare turni più cari di quanto prenotano (revisione del 22/11).
+            throw new IllegalStateException("app.ai.max-tool-rounds is " + maxRounds + ", above "
+                    + BoundedToolRounds.MOST_ROUNDS + ", the most the estimate of a chat turn in flight counts");
+        }
         return new BoundedToolRounds(delegate.build(), maxRounds);
     }
 }

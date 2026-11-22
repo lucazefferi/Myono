@@ -34,6 +34,18 @@ Il dettaglio di come la chat rifiuta gli argomenti fuori tema, con i casi di pro
 > nota sulla condizione, un consiglio tecnico per la fascia e, con un dolore aperto, la zona con un invito alla prudenza; e
 > la riga «Chiedi» c'è sempre. Nessuna chiamata in più, nessun tetto cambiato (`docs/DECISIONI.md`, 2026-11-17).
 
+> **[22/11] Il Gratuito non ha il modello che scrive da solo** (lotto 6 di `docs/lavoro/DA-FARE.md` §97, `PlanFeatures`;
+> `docs/DECISIONI.md` 2026-11-21 (6) «I piani», la leva 1 del business plan: i commenti automatici erano due terzi della spesa
+> misurata). Per chi è sul Gratuito: **i riquadri della Home non chiamano il modello** per nessuna strada - né la pagina, né
+> «Come sto andando finora?», né il buongiorno o un referto salvato, né una richiesta scritta a mano
+> (`DashboardCommentService.generate` si ferma prima di ogni lettura) - e la carta «Oggi» mostra la nota di Java sulla
+> condizione (quella del 17/11), senza «Myono dice», con sotto la frase che dice che i commenti del coach sono nel Pro; un
+> commento scritto prima del piano non si mostra più. **Niente apertura, chiusura e risposta al check-up del modello**
+> (`DayBookends`): al mattino arrivano i messaggi di Java (`CoachNudges`), la sera niente. **Niente carta del mattino**
+> (`MorningCheck`), quindi nemmeno la sua frase. In chat lo strumento che riorganizza la settimana risponde `not_in_plan` con
+> una frase di Java che il coach ripete, e un dolore detto in chat si segna senza proposta. Da Pro in su, la prova e «Senza
+> limiti»: tutto come prima. Le domande in chat del Gratuito restano (5 a settimana, `docs/prodotto/LIMITI.md`).
+
 > **[18/11]** Il commento alla seduta di palestra giudica e non riepiloga (regola nel prompt di `GymCoachPrompt`: mai
 > rileggere serie, ripetizioni e carichi; una valutazione e una cosa da fare). La lettura di un dolore, le cure e i segnali si
 > dicono una volta (`SecureCoachPrompt.WHEN_IT_HURTS`), e i messaggi del mattino e della sera non le ripetono per un dolore già
@@ -895,8 +907,8 @@ passano dal lettore come il check-up. L'atleta toglie, corregge, chiude; il serv
 `docs/DECISIONI.md` 2026-10-03 (31).
 **Sopra ogni risposta, per chi è nell'elenco, il contesto che il modello ha avuto** (04/10, Luca: *«sarebbe bello
 che sopra ogni messaggio della chat ci sia il contesto che il modello ha usato per rispondere»*, e *«crea una nuova
-var, solo le email li vedranno il contesto»*). Per gli account di `AI_CONTEXT_ACCOUNTS` - una variabile sua, separata
-da `AI_UNLIMITED_ACCOUNTS` - la risposta tiene quello che il modello ha ricevuto (`ChatTurnContexts`): i dati
+var, solo le email li vedranno il contesto»*). Per gli admin - `ADMIN_ACCOUNTS` dal 22/11, che ha preso il posto di
+`AI_CONTEXT_ACCOUNTS` (una variabile sua fino ad allora, separata da `AI_UNLIMITED_ACCOUNTS`) - la risposta tiene quello che il modello ha ricevuto (`ChatTurnContexts`): i dati
 dell'atleta come li ha letti, con i farmaci senza nome; le cifre del server; quanti messaggi della conversazione
 sono andati con la domanda (la conversazione non si copia, è già nella chat); gli strumenti chiamati, con quello che
 hanno chiesto e quello che hanno restituito, tagliato a tremila caratteri; e il messaggio di sistema intero, cioè le
@@ -1498,9 +1510,25 @@ il lavoro notturno prende al più il 30% del tetto di piattaforma, così la nott
 > controlli; i conti e le eccezioni sono in `docs/prodotto/LIMITI.md`, `docs/DECISIONI.md` 2026-10-23 (9). Un pasto scritto senza foto è una domanda, non una foto (S-092). Al tetto
 l'atleta legge un messaggio gentile e riprova più tardi: un rifiuto è meglio di una fattura senza
 fine.
+> **[22/11] I tetti sono del piano, e sopra le corsie c'è il mese in euro** (lotto 4, `docs/DECISIONI.md` 2026-11-22 (10),
+> la nota «dopo»). Le 25 domande e le 10 foto di sopra erano di tutti: ora il Pro ha 15 domande e 3 foto al giorno, il
+> Premium e la prova 50 e 15, il Gratuito 5 domande **a settimana** (i soli messaggi in chat, Luca 22/11) e 3 foto **al
+> mese**, e i token al giorno sono del
+> piano (200.000, 1.000.000, 3.000.000; `PlanCaps`). Sopra a tutte le corsie dell'atleta, il lavoro dell'app per lui
+> compreso, un **tetto di spesa al mese in euro** - Premium 3 €, Pro 1 €, Gratuito 0,20 €, la prova 1,50 € - contato dai
+> token del registro con i prezzi di `AiSpendMeter`, diviso in settimane uguali e, nella settimana, con il riporto dei
+> giorni (`MonthlySpend`, `RenewalMonth`; le regole intere in `docs/prodotto/LIMITI.md`). Il modello non sa niente di
+> questi numeri, e il fusibile di tutta l'app resta in token. Al tetto del piano l'atleta legge una frase di Java che dice
+> che cosa si è fermato e il giorno in cui torna, mai scritta dal modello: in chat in un fumetto di Myono con «Vedi i
+> piani», e il bottone delle foto spento (lotto 5, sotto).
+> **[22/11, lotto 5] Il limite si vede, e il modello non c'entra.** Il fumetto al limite non si salva nel filo, quindi non
+> torna al modello come storia; il commento della Home al tetto non è un errore: il riquadro è il testo di base del Gratuito
+> (sulla carta Oggi la nota di Java, senza «Myono dice») con «Il coach torna lunedì 24.» - fino all'unione con il lotto 6
+> teneva il consiglio di prima; l'avviso all'80% della settimana è una riga di Java nella casella. Nessuna di queste frasi passa dal
+> modello, e nessuna gli dice i tetti (`docs/prodotto/LIMITI.md`, «Che cosa vede l'atleta»).
 
 **Quanto spende il modello si legge nel menu, e solo lì** (04/10, Luca: *«l'unico punto dove poter vedere i
-token utilizzati e il costo deve essere il menù laterale»*). Per gli account di `AI_CONTEXT_ACCOUNTS`, sotto
+token utilizzati e il costo deve essere il menù laterale»*). Per gli admin (`ADMIN_ACCOUNTS`, dal 22/11; prima `AI_CONTEXT_ACCOUNTS`), sotto
 «Uso di oggi»: il modello che risponde in chat, e i token con la loro stima in euro, di chi guarda e di tutta
 l'app, oggi e nel mese (`AiSpendMeter`, dal registro `ai_calls`). I prezzi sono una tabella nostra (gpt-6-luna
 0,10 / 0,01 in cache / 0,50 dollari per milione dal 05/10; gpt-4.1-mini 0,40 / 0,10 / 1,60 e gpt-4o-mini, che hanno

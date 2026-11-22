@@ -7961,7 +7961,7 @@ window.myonoDito = (function () {
       img.src = img.getAttribute('data-src');
       img.removeAttribute('data-src');
     });
-    // E il consumo del modello si rilegge (04/10, solo per gli account di AI_CONTEXT_ACCOUNTS): una risposta
+    // E il consumo del modello si rilegge (04/10, solo per gli admin (ADMIN_ACCOUNTS)): una risposta
     // della chat arriva senza una pagina nuova, e il menu avrebbe ancora le cifre di prima.
     var spend = document.getElementById('ai-spend');
     if (spend && window.htmx) {

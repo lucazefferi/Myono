@@ -130,7 +130,7 @@ public class ChatHistoryService {
         Collections.reverse(chronological);
 
         // Il contesto che il modello ha avuto per ogni risposta della pagina, in una lettura sola, e solo per
-        // gli account di AI_CONTEXT_ACCOUNTS (04/10, ChatTurnContexts): per tutti gli altri nessuna query.
+        // gli admin (ADMIN_ACCOUNTS) (04/10, ChatTurnContexts): per tutti gli altri nessuna query.
         Map<UUID, ChatTurnContext> contexts = turnContexts.forReplies(userId, chronological.stream()
                 .filter(message -> message.getRole() == ChatMessage.Role.ASSISTANT)
                 .map(ChatMessage::getId)

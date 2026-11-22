@@ -25,7 +25,7 @@ class AllowanceBucketTest {
     private List<AiCallMoment> calls(int times, Instant at) {
         List<AiCallMoment> made = new ArrayList<>();
         for (int i = 0; i < times; i++) {
-            made.add(new AiCallMoment(at, "chat", 0L));
+            made.add(new AiCallMoment(at, "chat", 0L, null, null, null));
         }
         return made;
     }
@@ -70,7 +70,7 @@ class AllowanceBucketTest {
     void anHourlyUseNeverEmptiesIt() {
         List<AiCallMoment> made = new ArrayList<>();
         for (int hour = 16; hour >= 1; hour--) {
-            made.add(new AiCallMoment(now.minus(Duration.ofHours(hour)), "chat", 0L));
+            made.add(new AiCallMoment(now.minus(Duration.ofHours(hour)), "chat", 0L, null, null, null));
         }
         assertThat(questions.left(level(made, now))).isGreaterThanOrEqualTo(9);
     }

@@ -104,6 +104,18 @@
               th:action="@{/chat/messages}" method="post"
               enctype="multipart/form-data" hx-encoding="multipart/form-data">
 
+            <!--/*
+              L'avviso all'80% della settimana (lotto 5, la cattura approvata 0-avviso): una riga sola, dentro alla casella e
+              sopra a «Scrivi a Myono…», con la misura e il colore delle foto scelte (.chat-chosen). Niente barre né
+              percentuali (DECISIONI 2026-11-21 (8), regola 5: chi vede quanto gli resta è spinto a consumare); solo il giorno
+              in cui la settimana si rinnova. Non per l'admin «Senza limiti», e non quando la settimana è già finita: lì parla
+              il fumetto al limite. Lo legge aiLimits, solo qui e sulle pagine con le foto.
+            */-->
+            <th:block th:with="renews=${aiLimits == null ? null : aiLimits.weekRenewsSoon()}">
+                <p class="chat-chosen chat-nearly" th:if="${renews != null}"
+                   th:text="#{ai.plan.nearly(${when.formatDate(renews, 'EEEE d')})}">Quasi finita l'AI della settimana: si rinnova lunedì 24.</p>
+            </th:block>
+
             <label class="sr-only" for="chat-input" th:text="#{chat.label}">Your question</label>
             <!--/*
               No longer `required`. A photograph with nothing written is a whole turn - "guarda qui" is
@@ -137,11 +149,23 @@
               capped again by the service; ten pages of a schedule belong to the scan on the schedules
               page, which is a different question with a different answer.
             -->
-            <label class="chat-clip" th:if="${canSendPhotos}" th:title="#{chat.photo.attach}">
-                <span th:replace="~{fragments/icons :: icon('camera')}"></span>
-                <span class="sr-only" th:text="#{chat.photo.attach}">Attach a photo</span>
-                <input type="file" name="photo" accept="image/*" multiple>
-            </label>
+            <!--/*
+              Spenta quando le foto del piano sono finite (il giorno, il mese) o l'AI è ferma (lotto 5): una <label> non ha
+              :disabled, quindi aria-disabled sulla graffetta e disabled sul campo, che così non apre niente nemmeno senza
+              script; l'aspetto è quello di .btn:disabled (app.css, «Le foto spente»). Il perché lo dice il titolo, e il
+              fumetto al limite quando si scrive; il server rifiuta comunque (AiBudgetGuard.photoAllowance).
+            */-->
+            <th:block th:if="${canSendPhotos}"
+                      th:with="photosOff=${aiLimits == null ? null : aiLimits.photos()},
+                               offDay=${photosOff != null and photosOff.saysTheDay() and when != null} ? ${when.formatDate(photosOff.backOn(), photosOff.dayPattern())} : '',
+                               clipSays=${photosOff != null} ? ${#messages.msg(photosOff.messageKey(), offDay)} : ${#messages.msg('chat.photo.attach')}">
+                <label class="chat-clip" th:classappend="${photosOff != null} ? 'photo-off'" th:title="${clipSays}"
+                       th:attr="aria-disabled=${photosOff != null} ? 'true' : null">
+                    <span th:replace="~{fragments/icons :: icon('camera')}"></span>
+                    <span class="sr-only" th:text="${clipSays}">Attach a photo</span>
+                    <input type="file" name="photo" accept="image/*" multiple th:disabled="${photosOff != null}">
+                </label>
+            </th:block>
 
             <!--/* Dictation lives in the bottom bar, not here. There used to be a
                  second microphone button next to Send, which duplicated the id

@@ -469,10 +469,10 @@ public class ChatService {
         // venticinque avrebbe tolto il senso a tutto: il tetto delle foto sarebbe stato quello di
         // una schermata sola.
         AiBudgetGuard.Refusal refusal = photos.isEmpty()
-                ? budget.checkAllowance(userId)
+                ? budget.chatAllowance(userId)
                 : budget.photoAllowance(userId);
         if (refusal != null) {
-            return ChatReply.unavailable(messageKeyFor(refusal));
+            return atTheLimit(userId, ChatReply.unavailable(messageKeyFor(refusal)), refusal, !photos.isEmpty());
         }
 
         ChatClient client = coach.get().orElse(null);
@@ -530,12 +530,12 @@ public class ChatService {
         // athlete with two tabs open used to be counted twice at the same number. Security audit of
         // September 2026, M-7.
         AiBudgetGuard.Reservation reservation = photos.isEmpty()
-                ? budget.reserve(userId, "chat")
-                : budget.reservePhoto(userId, AiBudgetGuard.PHOTO_PREFIX + "chat");
+                ? budget.reserve(userId, AiBudgetGuard.CHAT_FEATURE)
+                : budget.reservePhoto(userId, AiBudgetGuard.PHOTO_PREFIX + AiBudgetGuard.CHAT_FEATURE);
         if (reservation.refused()) {
             budget.releaseCallSlot(userId);
-            return ChatReply.unavailableInThread(
-                    conversation.getId(), messageKeyFor(reservation.refusal()));
+            return atTheLimit(userId, ChatReply.unavailableInThread(
+                    conversation.getId(), messageKeyFor(reservation.refusal())), reservation.refusal(), !photos.isEmpty());
         }
         UUID callId = reservation.callId();
 
@@ -1068,7 +1068,7 @@ public class ChatService {
         logThePromptsWeight(rulesAndTone, speak, athleteFacts, untrustedContext, history, question);
         String system = rulesAndTone + speak + language.registerFor(speaks) + athleteFacts + speak;
         if (turnContexts.shownTo(userId)) {
-            // Solo per gli account di AI_CONTEXT_ACCOUNTS (Luca, 04/10), e come lo legge il modello: i dati
+            // Solo per gli admin (ADMIN_ACCOUNTS) (Luca, 04/10), e come lo legge il modello: i dati
             // dell'atleta con i farmaci senza nome, come li riscrive UnnamedMedicines alla partenza, e le
             // regole - il messaggio di sistema intero.
             given.add(new ChatTurnContext(CoachTopicPolicy.withoutMedicineNames(untrustedContext),
@@ -1299,12 +1299,28 @@ public class ChatService {
         return value == null ? Integer.valueOf(0) : value;
     }
 
+    /**
+     * Al limite del piano la risposta dice che cosa si è fermato e il giorno in cui torna (lotto 5, DECISIONI 2026-11-21 (8),
+     * regola 8): il motivo del rifiuto sa solo quando torna, e la frase deve dire anche che cosa - le domande della
+     * settimana e la spesa della settimana sono lo stesso motivo. Si legge solo qui, a rifiuto avvenuto: una lettura in
+     * più per chi è al limite, nessuna per gli altri. Un altro motivo passa com'è.
+     */
+    private ChatReply atTheLimit(UUID userId, ChatReply refused, AiBudgetGuard.Refusal refusal, boolean withPhotos) {
+        if (refusal.planMessageKey() == null) {
+            return refused;
+        }
+        AiBudgetGuard.Allowance now = budget.allowance(userId);
+        return refused.atThePlanLimit(withPhotos ? now.photosLimit() : now.questionsLimit());
+    }
+
     private String messageKeyFor(AiBudgetGuard.Refusal refusal) {
         return switch (refusal) {
             case TOO_FAST -> "chat.error.tooFast";
             case DAILY_CAP_REACHED -> "chat.error.dailyCap";
             case PHOTO_CAP_REACHED -> "chat.error.photoCap";
             case SYSTEM_BUSY -> "chat.error.busy";
+            // Un tetto del piano (lotto 4): una frase sola, che dice quando torna.
+            case PLAN_DAY_REACHED, PLAN_WEEK_REACHED, PLAN_MONTH_REACHED -> refusal.planMessageKey();
         };
     }
 }

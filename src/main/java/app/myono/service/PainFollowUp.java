@@ -76,6 +76,14 @@ public class PainFollowUp {
 
     private final PainReportRepository pains;
     private final MessageSource messages;
+
+    /** Cosa può il piano dell'atleta (22/11, lotto 6); tutto aperto nelle prove che costruiscono la classe a mano. */
+    private PlanFeatures features = PlanFeatures.everything();
+
+    @org.springframework.beans.factory.annotation.Autowired
+    public void setPlanFeatures(PlanFeatures features) {
+        this.features = features;
+    }
     private final WeekRearrangementService rearrangements;
 
     public PainFollowUp(PainReportRepository pains, MessageSource messages, WeekRearrangementService rearrangements) {
@@ -102,6 +110,10 @@ public class PainFollowUp {
      */
     @Transactional(readOnly = true)
     public Optional<String> domsLine(UUID userId, AthleteNow now, Locale locale, OnePageReads reads) {
+        // Una proposta che la settimana fa da sola: da Pro in su (22/11, lotto 6). Senza la riga, nemmeno il messaggio in chat.
+        if (!features.allows(userId, PlanFeatures.Feature.ADAPTIVE_WEEK)) {
+            return Optional.empty();
+        }
         return rearrangements.forDoms(userId, now.today(), java.time.Instant.now(), reads)
                 .filter(week -> !week.rows().isEmpty())
                 .map(week -> messages.getMessage("home.doms", new Object[] {
@@ -168,6 +180,10 @@ public class PainFollowUp {
      */
     @Transactional(readOnly = true)
     public Optional<Added> addedFor(UUID userId, List<PainReport> open, AthleteNow now, Locale locale) {
+        // Come i DOMS: alleggerire da sé le sedute nuove è la settimana che si riadatta, da Pro in su (22/11, lotto 6).
+        if (!features.allows(userId, PlanFeatures.Feature.ADAPTIVE_WEEK)) {
+            return Optional.empty();
+        }
         LocalDate today = now.today();
         List<PainReport> strong = open.stream()
                 .filter(pain -> PainAdaptation.Band.of(pain.intensity()) != PainAdaptation.Band.MILD)

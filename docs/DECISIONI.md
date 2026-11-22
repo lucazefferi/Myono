@@ -1026,6 +1026,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-11-21 (6) — I piani: il Gratuito senza foto di prova, 14 giorni di Premium e poi 3 foto al mese; analisi, referti e integrazione anche nel Gratuito
 - 2026-11-21 (7) — La riorganizzazione in tutti i piani, cambia quanto è automatica; e un tetto di spesa al mese per atleta, diviso per settimane e per giorni
 - 2026-11-21 (8) — I tetti dell'AI, tutti insieme: il mese in euro per piano, il giorno in token per piano, i contatori di oggi con i numeri del piano; Pro a 1 € e nessuna barra dell'utilizzo
+- 2026-11-22 (10) — I piani nel codice, le scelte che le regole lasciavano aperte: il mese dal giorno dato, l'avanzo che si usa, la prova dall'attivazione, il fusibile in token
 - 2026-09-13 — Il 500 che teneva fermo il commento, ed era mio
 - 2026-09-13 (6) — La pagina che si fermava a metà, con stato 200
 - 2026-09-13 (14) — L'heap ha un tetto suo, e il limite del container non è la bolletta
@@ -47136,7 +47137,7 @@ totale.
 - **Gratuito**: schede, piani e calendario per tutti gli sport; l'allenamento dal vivo e lo storico; l'alimentazione a parole;
   3 foto per provare; qualche domanda al coach.
   > **[21/11]** Le 3 foto per provare escono: si entra con 14 giorni di Premium e poi restano 3 foto al mese; analisi,
-  > referti e integrazione anche nel Gratuito (2026-11-21 (6)).
+  > referti e integrazione anche nel Gratuito (2026-11-21 (6) «I piani»).
 - **Pro**: la giornata che si adatta ogni mattina; Salute e Health Connect nel piano; il coach, 15 domande al giorno; 3 foto al
   giorno (schede, piani alimentari, piatti, referti); l'alimentazione inclusa.
 - **Premium**: tutto il Pro; i piani gara con avvicinamento e scarico; spiegazioni più approfondite; 50 domande e 15 foto al
@@ -51618,7 +51619,7 @@ dei piani sono uguali, la prova di 14 giorni e le foto al mese non ci sono, e og
 
 ## 2026-11-21 (7) — La riorganizzazione in tutti i piani, cambia quanto è automatica; e un tetto di spesa al mese per atleta, diviso per settimane e per giorni
 
-Luca, 21/11, dopo la decisione sui piani (2026-11-21 (6)): *«nei piani non abbiamo ancora parlato della [...]
+Luca, 21/11, dopo la decisione sui piani (2026-11-21 (6) «I piani»): *«nei piani non abbiamo ancora parlato della [...]
 riorganizzazione adattiva della settimana. Dove la mettiamo? [...] Quella è una core feature»*; sulla proposta, *«Sì, va
 bene così»*. E subito dopo: *«dobbiamo pensare a mettere comunque un tetto mensile di token, in modo da essere sicuri che
 ogni utente con ogni piano non possa sforare una determinata cifra. Io direi di stare sui massimo 3 euro al mese il premium
@@ -51767,6 +51768,12 @@ prezzo, e la regola resta in euro (`AiSpendMeter`).
      admin solo aggiungendo la sua email lì: nessuna pagina e nessuna richiesta dall'app lo può fare, così un account
      rubato non si promuove da solo. Il server lo controlla a ogni richiesta, e per chiunque altro la pagina non esiste
      (risponde «Non trovato»).
+     > **[22/11, dopo] Fatto il ruolo, senza ripiego** (Luca: *«il codice deve leggere subito admin account. Se mancano
+     > le variabili [...] semplicemente nessun account è admin, stop. Le variabili vecchie le toglierò»*). Una classe sola,
+     > `AdminAccounts`, legge `app.admin-accounts=${ADMIN_ACCOUNTS:}` e dice chi è admin ad `AiBudgetGuard` (senza tetti) e
+     > a `ChatTurnContexts` (il contesto della chat e il consumo nel menu); le due variabili di prima non le legge più
+     > nessuno, nemmeno se restano su Railway (`AdminAccountsTest`). `ADMIN_ACCOUNTS` è su Railway dal 22/11 con le due
+     > email che ha dato Luca. Le pagine «Utenti» e «App» vengono dopo, con le loro catture.
    - **Un admin si può dare da solo un piano, per provarlo** (Luca, 22/11: *«anche l'admin deve potersi impostare da solo
      il tipo di account, perché [...] vorrò cambiarmi l'account nel premium reale, nel pro, nel free per testarli»*). Sulla
      sua riga c'è una scelta in più, «Senza limiti», che è quella di partenza. Con Gratuito, Pro o Premium l'admin vive
@@ -51781,6 +51788,21 @@ prezzo, e la regola resta in euro (`AiSpendMeter`).
      questo è scritto: serve una tabella piccola, una riga per atleta e per giorno con il numero di aperture, senza ora,
      indirizzo né dispositivo, tenuta 90 giorni come il registro delle chiamate e cancellata con l'account; l'ultimo
      accesso è il suo giorno più recente. L'informativa la nomina prima che parta.
+     > **[22/11, dopo] Fatta la pagina «Utenti»** (lotto 2, V246), come le catture approvate. `/admin/utenti`, e per
+     > chiunque non sia admin ogni rotta sotto `/admin/` risponde «Non trovato» come un indirizzo che non c'è: un controllo
+     > solo, `AdminGate`, registrato sul percorso, che chiede ad `AdminAccounts` con l'id della sessione (`no-store`). La voce
+     > «Admin» del cassetto la decide il server (`AdminPagesAdvice`). Il piano si sceglie nel foglio dal basso (`?piano=`, uno
+     > per pagina, scelto dal server) e vale subito (`AthletePlans.forget`); l'altro admin si legge e basta, e il server
+     > rifiuta un cambio sulla sua riga (403) - punto 7 della 2026-11-22 (10). Ogni cambio in `account_changes` (per id; chi l'ha
+     > fatto non esce nell'export dell'atleta) e una riga `SECURITY`. Le aperture in `app_opens`: la prima pagina intera dopo
+     > mezz'ora di silenzio, ricordata in memoria, una scrittura per apertura; il giorno è quello di Roma, per tutte le righe.
+     > **Il mese della spesa e delle aperture era quello di calendario**, dal primo, come il menu «Uso di oggi», con i tetti al
+     > mese scritti nella pagina (3, 1, 0,20 e 1,50 €), in attesa del lotto 4. *Dall'unione con il lotto 4 (22/11) è il mese
+     > del rinnovo di ogni atleta, e i tetti vengono da `PlanCaps`: 2026-11-22 (10), l'ultima nota.*
+     > **Scostamenti dalla cattura**: il nome è quello che l'atleta ha scritto, intero (la cattura aveva nomi finti); dieci righe
+     > per pagina con il pager di casa, come ogni elenco; chi non ha aperto l'app nei 90 giorni che si tengono legge «Mai negli
+     > ultimi 90 giorni»; un account sospeso dice «Sospeso» al posto del piano; la colonna del piano è larga uguale su ogni riga
+     > e «Senza limiti» e «Prova Premium» vanno a capo dentro di lei, come nel mock.
 10. **Una pagina «App» per gli admin: per cosa viene usata l'app** (Luca, 22/11: *«voglio anche un comando, a parte
     utenti, un comando che si chiama app, che mi mostra le funzioni principali dell'app e la percentuale di utilizzo, e
     anche la percentuale di utilizzo dei temi e delle palette [...] così da poter vedere effettivamente per cosa viene
@@ -51817,14 +51839,322 @@ prezzo, e la regola resta in euro (`AiSpendMeter`).
       atleti attivi. Si leggono dalle preferenze che l'app salva già (`users.preferred_accent` e lo stile), non serve
       contare niente di nuovo.
     - **Come si contano gli usi**: un contatore per funzione e per giorno, **senza chi**: nessun id, nessuna email, solo
-      «oggi, pasto in foto, +1», e quante persone diverse in quel giorno contate senza tenerle. È la S7 di
+      «oggi, pasto in foto, +1», e quante persone diverse in quel giorno contate senza tenerle.
+      > **[22/11, dopo]** Le persone si contano dalle tabelle che hanno già l'atleta, e dove una riga non c'è solo gli usi:
+      > 2026-11-22 (10), punto 8. È la S7 di
       `docs/lavoro/DA-FARE.md` («aggregati pseudonimi con un tetto, non una traccia per persona»): si fa con lei, e
       l'informativa la nomina prima che parta. Tenuti 90 giorni.
     - **Leggibile, non un cruscotto**: una colonna, barre orizzontali con la percentuale scritta accanto, la funzione più
       usata in cima, niente grafici a torta. Catture prima, nei due stili.
+      > **[22/11, dopo] Fatta la pagina «App»** (lotto 7, V246), come la cattura approvata: `/admin/app?giorni=7|30|90`.
+      > Le persone di ogni funzione vengono dalle tabelle dell'atleta (la domanda al coach è un messaggio dell'atleta in chat;
+      > i pasti dalla loro fonte; gli allenamenti avviati dalle sedute, quelli a mano dalle attività scritte a mano; schede,
+      > piani, piano alimentare, analisi e referti, peso e check-up dalle loro righe; la scheda in foto dal registro delle
+      > chiamate), una query sola; «Riorganizza» non lascia una riga e dice solo gli usi. Il resto viene da `feature_uses`,
+      > senza chi e con le chiavi di un enum (`UsedFeature`), contato in memoria e scritto una volta al minuto: i piani
+      > aperti, le schede lette bene, il dispositivo di ogni apertura e **i limiti toccati, che il registro non sa** (un rifiuto
+      > non scrive una riga): le domande, le foto e la spesa (fino al lotto 4 il solo tetto in token del giorno; dall'unione anche i
+      > tetti del mese del piano: 2026-11-22 (10), l'ultima nota). Chi torna: gli iscritti
+      > della settimana finita 31 giorni fa, con un'apertura 1, 7 o 30 giorni dopo l'iscrizione o più tardi. Gli atleti
+      > attivi sono chi ha aperto l'app nel periodo. Niente cache. **Scostamenti dalla cattura**: le palette hanno il loro nome
+      > intero (la cattura li accorciava), che a 360 va a capo; «N persone» è un numero, come nella cattura, e non la
+      > percentuale sugli attivi del primo elenco qui sopra.
 
-**Cosa non è fatto.** Niente di questo è nel codice né nei file di configurazione: è in `docs/lavoro/DA-FARE.md` §97, e
-`docs/prodotto/LIMITI.md` cambia nello stesso commit che cambia un limite (`TheLimitsPageIsCurrentTest`).
+**Cosa non è fatto.** Del ruolo admin della regola 9 c'è la parte senza interfaccia (22/11, sopra), e dal 22/11 sera le
+pagine «Utenti» e «App» delle regole 9 e 10 (le note qui sopra); il resto non è
+nel codice né nei file di configurazione: è in `docs/lavoro/DA-FARE.md` §97, e `docs/prodotto/LIMITI.md` cambia nello
+stesso commit che cambia un limite (`TheLimitsPageIsCurrentTest`).
+
+## 2026-11-22 (10) — I piani nel codice, le scelte che le regole lasciavano aperte: il mese dal giorno dato, l'avanzo che si usa, la prova dall'attivazione, il fusibile in token
+
+*Fino all'unione con `main` del 22/11 era la «2026-11-22 (6)», un numero che `main` aveva dato nel frattempo ai prompt in
+sinergia: così la cita ancora il commento di V246, che non si cambia (`AppliedMigrationChecksumTest`); V245, mai arrivata in
+produzione, è cambiata con le scelte di Luca della nota in fondo e dice il numero nuovo. Per la stessa
+ragione le note della specifica dei piani sono passate da [v4.587]-[v4.594] a [v4.590]-[v4.597], dopo le tre di `main`.*
+
+Prima di scrivere i piani e i tetti nel codice (2026-11-21 (6) «I piani» e (7)-(8), `docs/lavoro/DA-FARE.md` §97), la revisione
+dell'architettura ha trovato otto punti che le regole non decidevano. Luca, 22/11, ha scelto su ognuno fra le proposte
+(*«fammi delle domande capibili, proponendo delle soluzioni per tutti i punti»*):
+
+1. **Il mese segue i giorni del calendario, dal giorno del rinnovo** (Luca: *«l'abbonamento seguirà il numero dei giorni del
+   mese»*): dal 10 al 9 del mese dopo, 28-31 giorni. Le prime tre settimane hanno 7 giorni, la quarta arriva fino al
+   rinnovo (7-10 giorni), e ognuna ha il 25% del tetto. **Un giorno che il mese non ha diventa l'ultimo del mese**, come
+   fa Stripe (Luca: *«Sì, ultimo giorno del mese come Stripe»*): chi parte il 31 gennaio rinnova il 28 febbraio (29 nei
+   bisestili) e torna al 31 nei mesi che ce l'hanno; il prezzo e il tetto non cambiano con la lunghezza del mese.
+   Scartato: le settimane da lunedì, che danno mesi da quattro o cinque settimane e un 25% che non torna.
+2. **L'avanzo dei giorni prima si usa**: il tetto in token del giorno di ogni piano (regola 2 della (8)) si allarga a tre
+   settimi della settimana, e resta un freno contro un giorno esagerato invece di cancellare quello che un atleta non ha
+   usato lunedì e martedì.
+3. **La prova di 14 giorni parte dall'attivazione dell'account**, non dall'iscrizione (un account può restare in attesa
+   giorni), e solo per chi si iscrive da qui in poi: gli iscritti di oggi non la ricevono, i tester li mette un admin sul
+   Premium. Quello che si spende in prova non conta nei 0,20 € del Gratuito, il cui mese parte alla fine della prova.
+4. **Il mese di Pro e Premium parte il giorno in cui un admin assegna il piano**; un cambio di piano lo fa ripartire da quel
+   giorno, con il tetto nuovo. Con i pagamenti il giorno lo darà l'abbonamento.
+5. **Il bottone del piano, al limite, porta a una pagina «I piani»** che descrive Gratuito, Pro e Premium e dice che
+   l'abbonamento arriva presto: nessun prezzo da pagare e niente che sembri un pagamento che funziona (`CLAUDE.md`: i
+   pagamenti sono un segnaposto).
+6. **Il contatore «Rimasti oggi» del menu laterale resta solo agli admin**: agli altri l'avviso all'80% della settimana e il
+   messaggio al limite (regola 5 della (8): nessuna barra dell'utilizzo).
+7. **Un admin cambia solo il proprio piano, mai quello o lo stato dell'altro admin**: la sua riga nella pagina «Utenti» si
+   vede in sola lettura, così un account admin rubato non toglie i poteri all'altro.
+8. **Le persone di ogni funzione, nella pagina «App», si contano dalle tabelle che hanno già l'atleta** (pasti, allenamenti,
+   registro delle chiamate al modello), senza nessuna traccia nuova; dove una funzione non lascia una riga (aprire e chiudere
+   «Riorganizza») si contano solo gli usi. Sostituisce, nella regola 10 della (8), le «persone diverse in quel giorno contate
+   senza tenerle». Scartato il codice anonimo che cambia ogni giorno: più lavoro, e a un riavvio una persona conta due volte.
+
+E due scelte dette prima, lo stesso giorno: **il fusibile dell'applicazione resta in token** (`app.ai.daily-platform-token-cap`,
+che non dipende da una tabella di prezzi da tenere aggiornata), e **`users.plan` passa da FREE/PAID a FREE/PRO/PREMIUM con
+PAID che diventa PRO** (in produzione sono tutti FREE).
+
+**Cosa non è fatto.** Niente di questo è ancora nel codice: sono i lotti 3-7 di §97, e ognuno cambia `LIMITI.md`,
+`OPERAZIONI.md` e la specifica nello stesso commit.
+
+> **[22/11, dopo] Fatto il lotto 3, «tre piani e la prova»**, senza i tetti per piano e senza interfacce nuove.
+> - **V245**: `users.plan` è `FREE`, `PRO` o `PREMIUM` (`PAID` diventa `PRO`), e quattro colonne: `plan_since` (il punto 4,
+>   vuota finché un admin non assegna il piano), `trial_ends_at`, `trial_owed` (default **falso**: gli iscritti di oggi non
+>   ricevono la prova, punto 3; un account nuovo nasce con `true` dall'entità) e `admin_lives_plan` (regola 9 della (8):
+>   falso è «Senza limiti»).
+> - **Il piano in vigore si calcola e non si salva** (`PlanInForce`: `FREE`, `PRO`, `PREMIUM`, `TRIAL`, `UNLIMITED`), in
+>   una classe sola, `AthletePlans`: l'admin con `admin_lives_plan` falso è senza limiti; una prova in corso è `TRIAL`;
+>   altrimenti il piano salvato. Una cache per atleta (10.000, dieci minuti) con `forget` per la pagina «Utenti».
+> - **La prova parte alla prima lettura del piano di un account attivo che la aspetta**, con un `UPDATE` condizionato solo
+>   (`UserAccountRepository.startTrial`): «dall'attivazione» senza che chi attiva lo sappia, oggi il comando SQL, domani il
+>   link di conferma; due richieste insieme la fanno partire una volta, e non riparte. In pratica parte **al primo accesso
+>   dopo l'attivazione** (ogni pagina chiede il piano per il cassetto): chi viene attivato lunedì ed entra venerdì comincia
+>   venerdì. 14 giorni, `app.plan.trial-days`.
+> - **La prova è solo di chi è sul Gratuito e non è admin** (dalla revisione indipendente): un piano assegnato a mano - Pro
+>   a un tester che è in prova - vince sulla prova e vale subito, e un admin che sceglie un piano per provarlo lo vive com'è,
+>   senza quattordici giorni di Premium sopra (regola 9 della (8)). Se l'`UPDATE` non riesce, la pagina non si rompe: vale il
+>   piano salvato, e la prova parte a una lettura dopo.
+> - **`AiBudgetGuard` chiede il piano in vigore**: senza tetti solo `UNLIMITED` (un admin che vive un piano ha i tetti di
+>   quel piano), e per i tetti Pro, Premium e prova prendono i `paid`, il Gratuito i `free`, che restano uguali. Il
+>   contesto della chat e il consumo nel menu restano dell'elenco degli admin: sono poteri, non tetti.
+> - **«I tuoi consensi» dice il piano in vigore**: Gratuito, Pro, Premium, «Prova Premium fino al 6 dic», «Senza limiti».
+>
+> **Un compromesso, detto**: il guardiano leggeva il piano a ogni chiamata (nessuna lettura con i piani uguali), ora una
+> volta ogni dieci minuti per atleta, sempre, perché il piano in vigore decide anche chi è senza limiti e la sua lettura è
+> quella che fa partire la prova. Un piano cambiato a mano con SQL vale quindi entro dieci minuti. **Non fatto**: i tetti
+> per piano e i 1,50 € della prova (lotto 4), cosa vede chi finisce la prova, la pagina «Utenti» che scrive piano,
+> `plan_since` e `admin_lives_plan` (lotto 2), il mese dal giorno del rinnovo (punti 1 e 4). **E una prova per persona,
+> non per account**: chi cancella l'account e si riscrive riceve un'altra prova, perché dell'account cancellato non resta
+> niente. Oggi la frena l'attivazione a mano; con il link di conferma e i 1,50 € della prova diventa un costo da decidere.
+>
+> **[22/11, dopo] Fatto il lotto 4, «i tetti per piano», nel server** (nessuna interfaccia nuova: l'avviso all'80% e il
+> blocco visibile della regola 8 sono il lotto 5).
+> - **I numeri sono del piano** (`PlanCaps`, tre gruppi `app.ai.free.*`, `pro.*`, `premium.*` al posto di `paid` e `free`,
+>   che non erano su Railway; la prova come il Premium, «Senza limiti» senza corsie): Pro 15 domande e 3 foto al giorno,
+>   Premium 50 e 15, 16 commenti a tutti; il Gratuito **5 domande nella settimana** e **3 foto nel mese** del suo piano,
+>   senza un secchio al giorno. **Un numero a zero vuol dire «questo periodo non conta»** e non si passa al secchio, che da
+>   zero farebbe un secchio da uno. I token al giorno, tre settimi della settimana (punto 2): 200.000, 1.000.000,
+>   3.000.000; la base dell'admin resta 500.000, per quattro.
+> - **Il mese in euro** (`MonthlySpend`), prima del tetto in token in ogni corsia che si prenota, il servizio compreso: la
+>   settimana ha la sua parte uguale, e il giorno *i* di *L* si ferma a parte × *i* / *L*; il mese al suo tetto. Il mese lo
+>   calcola una classe sola, `RenewalMonth` (punto 1): dal giorno d'origine come Stripe, nel fuso di Roma per tutti (il
+>   fuso dell'atleta lo manda il browser), quattro settimane con la quarta fino al rinnovo; la prova è un mese di due
+>   settimane. Il giorno di partenza lo dà `AthletePlans` (`InForce.monthFrom`): `plan_since` o l'iscrizione per Pro e
+>   Premium, la fine della prova o l'iscrizione per il Gratuito, l'inizio della prova per la prova; e conta l'istante, così
+>   quello che si spende in prova non pesa sui 0,20 € del Gratuito (punto 3).
+> - **Il costo in query**: nessuna in più per chiamata. La spesa di oggi dalla lettura che i secchi fanno già (`momentsFor`
+>   porta ora il modello, la cache e l'uscita), quella di prima di oggi da una query per atleta tenuta fino a mezzanotte
+>   (10.000 atleti, sei ore; non nei primi cinque minuti dopo mezzanotte, quando una chiamata delle 23:59 non ha ancora i
+>   suoi token). In euro con un prezzo solo, `AiSpendMeter.euros`; una chiamata in volo alla stima della sua corsia, al
+>   prezzo dell'uscita.
+> - **Tre motivi di rifiuto nuovi, uno per quando torna** (`PLAN_DAY_REACHED`, `PLAN_WEEK_REACHED`, `PLAN_MONTH_REACHED`),
+>   con una frase provvisoria uguale su ogni superficie (`ai.plan.*`): il secchio di oggi dice «fra un'ora», e per il
+>   Gratuito a fine settimana sarebbe stato falso. Nel registro la riga dice cosa si è fermato (`spend_day_reached`,
+>   `questions_week_reached`…), senza l'atleta. Per il lotto 5 `Allowance.plan` dice cosa si è fermato, il giorno in cui
+>   torna e se la settimana è oltre l'80%.
+>
+> **Non fatto, di proposito**: il fusibile resta in token (decisione di Luca); i commenti della Home del Gratuito restano
+> del modello (lotto 6). **Un dubbio, da decidere** (*deciso il 22/11: solo i messaggi in chat, la nota sotto*): le 5 domande a settimana del Gratuito sono tutte le righe senza corsia,
+> quindi anche un pasto scritto, una nota o una scheda scritta dal coach - con l'alimentazione a parole nel Gratuito, cinque
+> pasti scritti finiscono la settimana. **E un compromesso**: la barra «Uso di oggi» del Gratuito dice le domande rimaste
+> della settimana, finché il lotto 5 non la lascia ai soli admin.
+
+> **[22/11, dopo] Le 5 domande a settimana del Gratuito sono solo i messaggi in chat**, e le pagine degli admin leggono i
+> tetti del lotto 4. Luca, alla domanda «cosa contiamo come domanda?», ha scelto *«Solo i messaggi in chat»*.
+> - **Prima**: le 5 contavano ogni riga senza corsia del registro (il dubbio della nota sopra), e con l'alimentazione a
+>   parole nel Gratuito cinque pasti scritti - o una nota, una scheda o un piano scritti dal coach - finivano la settimana
+>   del coach. **Ora** conta e ferma solo la riga `chat` (`AiBudgetGuard.CHAT_FEATURE`): la chat chiede
+>   `chatAllowance` prima di scrivere il messaggio nel filo, e la prenotazione `reserve(…, "chat")` decide; le altre
+>   funzioni senza corsia non hanno un numero loro nel Gratuito e si fermano al tetto in euro del piano, al tetto in token
+>   del giorno e al minuto. Un messaggio con una foto resta una delle 3 foto del mese. La barra «Uso di oggi» del Gratuito
+>   dice i messaggi rimasti della settimana. Provato: `AthletePlanCapsTest.theFreeCountersStopTheirLane` e
+>   `MonthlySpendTest.theFreeCountsItsWeekAndItsMonth`, rosse con il conto di prima; `TheMonthOfAPlanIsSummedIT`.
+> - **Le pagine degli admin (lotti 2 e 7) unite al lotto 4, senza i loro provvisori.** In «Utenti» il tetto «su X €» è
+>   quello di `PlanCaps` (`app.ai.month-euro.*`, un posto solo: via la tabella `AdminUsers.MONTH_CAP_EUROS`), e la spesa e
+>   le aperture del mese di ogni riga sono quelle **del mese del piano di quell'atleta**, dal suo rinnovo
+>   (`RenewalMonth.countsFrom`, lo stesso istante da cui conta il tetto), non dal primo del mese. Sempre per pagina e mai
+>   per riga: tre query, l'elenco, poi le aperture e la spesa con gli atleti e i loro inizi come due array letti da
+>   `unnest` (`AdminUsersRepository.monthOpens`, `spendFrom`; gli istanti come testo ISO, non come `Timestamp` del driver).
+>   «Senza limiti» non ha un mese: per lui il primo del mese. In «App» i limiti toccati contano anche i rifiuti del mese del
+>   piano, per piano: i messaggi in chat della settimana come domande, le foto del mese come foto, la spesa del giorno,
+>   della settimana o del mese in euro come spesa, accanto ai secchi e al tetto in token di prima. La regola del piano in
+>   vigore resta una (`AthletePlans.inForce(Saved, admin)`), per l'atleta e per le righe della pagina.
+>
+> **Non fatto, di proposito**: le tre colonne di «App» non dicono quale periodo ha fermato la spesa (giorno, settimana,
+> mese): servirebbero sei chiavi in più nel `CHECK` di `feature_uses` per ogni piano, e il periodo lo dice già il registro
+> (`AI request refused: spend_week_reached`). E **la spesa del mese in «Utenti» ha i prezzi del menu**
+> (`AiSpendMeter`): un modello che la tabella dei prezzi non ha non si conta lì, mentre il tetto lo conta al prezzo del
+> modello della chat (`MonthlySpend`): le due cifre differiscono solo per un modello nuovo non ancora nella tabella.
+
+> **[22/11, dopo] Fatto il lotto 5, «il limite che si vede»** (regole 5 e 8 della 2026-11-21 (8), punti 5 e 6 qui sopra), come
+> le catture approvate 0-limite, 0-avviso e 0-piani.
+> - **In chat, al limite del piano**, un fumetto di Myono al posto della frase in rosso: che cosa si è fermato e il giorno vero
+>   in cui torna, scritto nella lingua dell'atleta («Hai finito le domande di questa settimana: tornano lunedì 24.», «Per oggi
+>   hai usato l'AI che il tuo piano ti dà: torna domani.», «…torna il 10 dicembre.»), e «Vedi i piani». Il motivo del rifiuto
+>   sa solo *quando* torna; *che cosa* lo sa `MonthlySpend.Standing`, e la chat lo chiede a rifiuto avvenuto
+>   (`ChatService.atTheLimit`, `PlanLimit`, `Allowance.questionsLimit`/`photosLimit`): una lettura in più solo per chi è al
+>   limite. Le frasi `ai.plan.*` sono definitive, senza il giorno, per le letture di foto e di testo fuori dalla chat.
+> - **Il bottone delle foto spento** quando le foto del piano sono finite (il secchio del giorno del Pro e del Premium, le 3
+>   del mese del Gratuito) o l'AI è ferma (la spesa, i token del giorno), su tutte e nove le superfici che mandano una foto al
+>   modello: la chat, il pasto (Home e «Alimentazione»), il piano alimentare, la scheda da foto, l'ingresso, analisi, il
+>   referto da integrare, i referti, lo screenshot di un allenamento; non i `.FIT`, la foto del profilo, la cartolina. Una
+>   `<label>` non ha `:disabled`: `aria-disabled` e il campo `disabled`, con l'aspetto di `.btn:disabled` («Le foto spente»,
+>   `app.css`). `TheLimitIsSeenTest.everyPhotoFieldGoesOff` rifiuta un campo nuovo che se ne dimentica.
+> - **La Home al tetto di spesa** non dice più la frase come un errore con «Riprova» (fino al lotto 4 sì): il riquadro tiene
+>   quello che ha e in fondo, in grigio, «Il coach torna lunedì 24.», come al tetto del giorno del 04/11.
+> - **L'avviso all'80% della settimana** nella casella della chat (`Allowance.weekRenewsSoon`): solo oltre la soglia, non a
+>   settimana o a mese già fermi, non per «Senza limiti».
+> - **«I piani» su `/abbonamento`**, non `/piani`, che è dei piani di allenamento dal 06/11: due gestori sulla stessa strada e
+>   Spring non parte, con la suite verde (ogni prova costruisce il suo controller). L'ha trovato il primo avvio per le
+>   catture; ora lo trova `EveryRouteHasOneHandlerTest`. Tre carte, i numeri da `PlanCaps` e `app.plan.trial-days`, nessun
+>   prezzo né bottone; ci portano «Vedi i piani» e la carta dell'abbonamento in «I tuoi consensi».
+> - **«Uso adesso» nel menu solo agli admin** (`AiAllowanceAdvice`); la chat e le pagine con le foto leggono i limiti solo
+>   quando li mostrano (`AiLimits`, una lettura per pagina). E il contatore non conta più come un rifiuto: la sua lettura al
+>   tetto in token scriveva la riga `SECURITY` e un «limite toccato» della pagina «App» a ogni pagina aperta.
+>
+> **Scostamenti dalle catture**: **la domanda rifiutata torna nella casella**, non resta come fumetto nel filo (la regola del
+> 26/09, `data-question-kept`/`chatDraft`: rifiutata prima di salvarla, è solo nel modulo); **il fumetto al limite non si
+> salva**, perché domani «torna domani» sarebbe falso nel filo e tornerebbe al modello come storia; **il Premium non ha «Vedi
+> i piani»** (regola 8: vede solo quando torna); **fuori dalla chat** la frase con «Vedi i piani» sta sotto il bottone spento
+> (regola 8, senza cattura), mentre in chat la macchina fotografica spenta dice il perché nel titolo, come nella cattura;
+> **in «I piani» «Il tuo piano» è sulla carta in vigore** (la cattura lo metteva sul Gratuito), la prova dice «In prova fino al
+> …» sul Premium, «Senza limiti» nessuna, e «Indietro» senza script torna a «I tuoi consensi».
+>
+> **Non fatto, di proposito**: sulla Home il riquadro al tetto tiene il consiglio di prima firmato «Myono dice» - la regola 8
+> diceva il testo di base del codice, e c'è solo dove la Home lo ha già (la nota della carta Oggi quando il commento manca);
+> per gli altri riquadri il testo di base è il lotto 6. *(Fatto all'unione con il lotto 6: la nota sotto.)* Il secchio delle domande del giorno (Pro e Premium) resta la sua
+> frase in rosso, «se ne libera una ogni ora»: non è un limite che torna domani.
+
+> **[22/11, dopo] Fatto il lotto 6, «le funzioni per piano»** (2026-11-21 (6) «I piani» e (7); 2026-11-07 (27) per Pro e Premium).
+> **Una classe sola decide**, `PlanFeatures`, sul piano in vigore (`AthletePlans`: la prova come il Premium, «Senza limiti»
+> tutto), con un `enum` di funzioni e il piano più basso di ognuna; la chiamano le superfici dal server, e il template legge
+> lo stesso posto (`PlanFeaturesAdvice`) solo per mettere la frase al posto del comando. Prima **tutti avevano tutto**.
+> - **I commenti della Home del Gratuito li scrive il codice**: `DashboardCommentService` non chiede, non mostra e non scrive
+>   (`needingAdvice`, `stored`, `nutritionAdviceDue`, `generate`, che ferma anche il buongiorno, un referto salvato e una
+>   richiesta scritta a mano prima di ogni lettura); la carta «Oggi» ha la nota di Java del 17/11, senza «Myono dice», con la
+>   frase del Pro sotto, e «Come sto andando finora?» lascia il posto alla frase. **L'apertura, la chiusura e la risposta al
+>   check-up** (`DayBookends`) non partono: al mattino parlano i messaggi di Java (`openingExpected` falso), la sera niente,
+>   perché Java una chiusura sua non ce l'ha.
+> - **La riorganizzazione, la tabella della (7)**: «Riorganizza la settimana» a mano a tutti. Da Pro: la carta del mattino
+>   (`MorningCheck.card`, e «Approva» scritto a mano rifiuta), le proposte per un dolore e per i DOMS (`CoachOperations`, la
+>   riga della Home e il messaggio in chat da `PainFollowUp`), le corse saltate riprese sui lenti (`AdaptedWeekService.reconcile`),
+>   riorganizzare in chat (`proposeWeekRearrangement` risponde `not_in_plan` con la frase). Solo Premium: un piano nuovo con
+>   lo scopo «Gara» (`PlanBookService.create`, da cui passano la proposta e la conferma).
+> - **Il piano alimentare caricato** da Pro: caricarlo, correggerlo e «Oggi mangi» (Home e `/diet`); l'alimentazione a
+>   parole resta a tutti.
+> - **Analisi, referti e integrazione** non sono toccati.
+>
+> **Le scelte prudenti, per chi oggi usa l'app** (in produzione tutti `FREE`): **il numero di un dolore si segna sempre**,
+> anche nel Gratuito, con la frase che alleggerire da sé è nel Pro - è un dato dell'atleta, non una proposta; **la lettura
+> di Salute e Health Connect resta a tutti** (gli allenamenti del telefono arrivano nello storico, il sonno e i passi si
+> vedono): «nel piano» entrano dalla carta del mattino, che è del Pro, e la condizione della Home resta com'è; **il piano
+> alimentare già caricato resta**, si legge e si elimina; **i piani gara che ci sono restano**, con le loro sedute, e la
+> riorganizzazione a mano continua a non mettere niente sul giorno di una gara (è un fatto del calendario, non
+> l'avvicinamento); **una seduta sola spostata o annullata in chat** (`proposePlannedSessionChange`) resta a tutti, come lo
+> spostamento a mano nell'agenda, e **«annulla la riorganizzazione»** pure.
+>
+> **Non fatto, di proposito**: «spiegazioni più approfondite» del Premium (nessun modo chiaro e piccolo: un tetto di token
+> più alto nella chat cambierebbe la lunghezza a tutti i piani pagati); la riga nel prompt della chat che dice al modello il
+> piano dell'atleta - lo strumento rifiuta con la frase, e una riga nel prompt è un costo per ogni domanda; il commento
+> sull'efficacia di un allenamento (pagina dell'allenamento, non la Home) resta a tutti; la carta del mattino del Gratuito
+> non dice «nel Pro avresti...» ogni mattina: niente carta. **La pagina «I piani» non c'è in questo ramo**: le frasi portano
+> a `PlanFeatures.PLANS_PAGE`, `/abbonamento` e non `/piani`, che sono i piani di allenamento; la serve il lotto 5. *(Unito
+> al lotto 5 lo stesso giorno, la nota sotto: la serve `PlansController`, sulla stessa costante.)*
+> Provato: `PlanFeaturesTest`, `TheFreeHomeIsWrittenByTheCodeTest`, `TheDietPlanIsInTheProTest` e le prove nuove in
+> `TheMorningCheckTest`, `PainFollowUpTest`, `APlanMarksItsRaceTest`, `CoachOperationsTest`, `DayBookendsTest`,
+> `ThePlanFitsTheDaysTest`, `TheConditionSaysWhatItTakesTest`: rosse con la regola aperta a tutti, e quelle dei piani pagati
+> rosse con la regola chiusa a tutti.
+
+> **[22/11, dopo] I lotti 5 e 6 uniti: una rotta sola per «I piani», e la Home al tetto come il Gratuito.**
+> - **Una rotta sola.** Il lotto 5 aveva scritto `/abbonamento` nel gestore e in tre template (il fumetto al limite, la riga
+>   sotto un bottone delle foto spento, la carta dell'abbonamento), il lotto 6 in `PlanFeatures.PLANS_PAGE`: due copie, e un
+>   indirizzo cambiato in una sola diventava un collegamento a «Non trovato». Ora `PlansController` risponde alla costante e
+>   ogni «Vedi i piani» è un frammento solo (`fragments/plan-needed :: seePlans`, con la classe di chi lo usa) con una chiave
+>   sola, `ai.plan.seePlans` (via il doppione `plan.feature.seePlans`, stessa frase). `ThePlansPageTest.oneAddress` rifiuta
+>   l'indirizzo scritto fuori da `PlanFeatures`, rossa sul codice di prima.
+> - **La Home al tetto** (regola 8 della 2026-11-21 (8): «i commenti della Home diventano testo di base»). **Prima** il
+>   riquadro teneva il consiglio di prima, firmato «Myono dice», con sotto «Il coach torna lunedì 24.»: un commento del coach
+>   che diceva che il coach non c'era (il «Non fatto» del lotto 5). **Ora** è il riquadro del Gratuito: torna senza commento
+>   (`DashboardCommentController`, il ramo del tetto del piano) con la riga grigia di quando il coach torna, e sulla carta Oggi
+>   si legge la nota di Java del 17/11. La nota sta ora **sempre** nella pagina, subito prima del riquadro, e il foglio la
+>   nasconde finché il riquadro ha un commento (`.readiness-fallback:has(+ .box-comment .ai-feedback)`, la regola che c'era):
+>   prima c'era solo dove il commento mancava, e al tetto con un commento salvato la carta sarebbe rimasta con la sola riga
+>   grigia. Il Gratuito resta com'era, con la frase del Pro e senza la riga di quando torna (non è un tetto: il coach non
+>   c'è). Provato: `TheLimitIsSeenTest.theHomeSaysWhenTheCoachIsBack` e `theTodayCardKeepsItsNoteUnderTheComment`, rosse
+>   sul codice di prima.
+> - **E il javadoc della prova**: `AthletePlans` diceva che la prova parte al primo accesso perché ogni pagina legge il piano
+>   per il cassetto; dal lotto 5 il cassetto lo legge solo per gli admin, e la lettura di ogni pagina è `PlanFeaturesAdvice`.
+>
+> **Non fatto, di proposito**: la Home al tetto mostra ancora il consiglio di prima, attenuato come superato, per i secondi in
+> cui il riquadro aspetta la sua risposta: saperlo prima di disegnare la pagina vorrebbe dire leggere i limiti a ogni
+> apertura della Home, la lettura che il lotto 5 ha tolto. Gli altri riquadri al tetto non hanno un testo di base loro:
+> niente commento e la riga grigia, come il Gratuito, che lì non ha niente.
+
+> **[22/11, dopo] Le risposte di Luca alla revisione dei tre revisori, e le correzioni.** Tre revisori indipendenti hanno letto
+> il ramo prima dell'unione e trovato quindici punti; su quattro ha deciso Luca, gli altri si correggono.
+> - **D1. Il mese dei Gratuito di oggi parte dal giorno del deploy**, non dall'iscrizione: contato dall'iscrizione, la spesa
+>   dell'AI di prima, quando un tetto in euro non c'era, li fermava dal primo minuto. V245, non ancora in produzione, scrive
+>   `plan_since = now()` a ogni account che c'è (il suo registro dei checksum cambia con lei), e **il mese del Gratuito parte
+>   dal più tardi fra `plan_since`, la fine di una prova passata e l'iscrizione** (`AthletePlans.monthFrom`): prima contavano
+>   solo la prova e l'iscrizione, e chi passava da Pro a Gratuito restava nel mese del Pro, contro il punto 4.
+> - **D2. «Gratuito» scelto su un atleta in prova chiude la prova adesso** (`trial_ends_at = now()`): prima la prova restava
+>   in vigore sopra al Gratuito, e il registro dei cambi diceva «da prova a Gratuito» per un cambio che non c'era.
+> - **D3. Un piano assegnato a mano consuma la prova non ancora usata** (`trial_owed = false`), perché non arrivi dopo,
+>   sopra a un Gratuito scelto più avanti.
+> - **D4. «Attiva» rifiuta un account con l'email di un admin** (`AdminAccounts.listed`, in minuscole): 403 dal server, e
+>   la riga dice «Email admin: si attiva solo a mano». La registrazione non verifica l'email, e uno sconosciuto registrato con
+>   quella di un admin non ancora iscritto, attivato dalla pagina, era admin. Quell'attivazione resta un comando SQL
+>   (`OPERAZIONI.md` §1.1).
+> - **Le cinque scelte prudenti del lotto 6 sono confermate** - il voto del dolore per tutti, Salute che arriva per tutti, i
+>   piani che ci sono che restano, spostare o togliere una seduta in chat per tutti, il commento del singolo allenamento per
+>   tutti - con la sua regola: *«l'importante è che non si possano sfruttare dei buchi per scavalcare il piano o per
+>   consumare più di quanto tu possa in realtà consumare o per farci consumare di più»*.
+>
+> **E le correzioni**, ognuna con la sua prova vista rossa togliendola.
+> - **I buchi per scavalcare il piano.** Un piano gara nasceva anche dalla settimana tipo: «Modifica il piano» con una gara
+>   (il campo `evento`) faceva diventare «Gara» qualunque piano, e «Nuovo piano» con le schede e una gara lo creava, senza
+>   passare da `PlanBookService.create` (la seconda strada l'ha trovata questo giro). Ora `SchedulePlanService` chiede
+>   `RACE_PLANS` sulle due, e un piano gara che c'è già cambia gara anche negli altri piani (`ASchedulePlanLandsOnTheCalendarIT`).
+>   Sotto `/admin/`, per chi non è admin, anche il metodo sbagliato è «Non trovato»: il 405 arriva prima del cancello e diceva
+>   che la pagina c'è (`AdminGate.hides`, chiesto da `GlobalMvcExceptionHandler`). Un admin sospeso con SQL perde i poteri
+>   entro dieci minuti dalla lettura (`AdminAccounts`, `expireAfterWrite`), non dodici ore dopo l'ultimo uso, cioè mai per
+>   chi lavora. `admin_lives_plan` lo scrive vero solo l'admin che cambia il proprio piano: per un atleta resta com'è.
+> - **Consumare più di quanto si può.** Un turno della chat è una riga e fino a sette completamenti (`BoundedToolRounds`: cinque
+>   giri, la nota, la risposta), e la riga pesava la stima di uno: cinque domande insieme di un Gratuito all'ultimo giorno
+>   della settimana passavano finché la stima ci stava, e poi spendevano fino a sette volte tanto. Ora le righe `chat` e
+>   `photo:chat` pesano il turno (`AiBudgetGuard.TOOL_TURN_COMPLETIONS`), una riga resta in volo quindici minuti (sette
+>   letture da 120 secondi e un minuto, non cinque), e `app.ai.max-tool-rounds` sopra 5 non fa partire l'applicazione. **Una
+>   risposta senza il blocco `usage`** scriveva zero token, una chiamata pagata che pesava niente: ora lascia i token nulli
+>   con il modello, e una riga così pesa la sua stima finché il registro la legge (`weighsItsEstimate`). La nota corretta
+>   dall'atleta (`note`) scrive i token del suo embedding. **Il modello della chat senza prezzo non fa partire
+>   l'applicazione** (`AiSpendMeter.requirePrice`, da `MonthlySpend`): le sue chiamate valevano zero e i tetti in euro si
+>   spegnevano in silenzio; e il prezzo vale per il nome e per le versioni datate, non per «gpt-6-luna-pro» che comincia come
+>   «gpt-6-luna».
+> - **E tre che rompevano.** La prova che parte dentro una transazione in sola lettura segnava da annullare quella di chi
+>   chiama, e il `catch` non evitava `UnexpectedRollbackException`: l'UPDATE ha una transazione sua (`REQUIRES_NEW`).
+>   `/admin/utenti?p=2147483647` traboccava in un `OFFSET` negativo, un 500: l'offset è un `long`. E i documenti che dicevano
+>   il falso: il cassetto che legge il piano (lo legge `PlanFeaturesAdvice`), «oggi i piani non differiscono in niente», «la
+>   pagina Utenti lo farà», le dodici ore della cache degli admin, il titolo di §97; e i rimandi del ramo a «2026-11-21 (6)»,
+>   che sono due sezioni (quella dei piani e quella di Turnstile), ora dicono quale.
+>
+> **Non fatto, di proposito**: il caso peggiore del fusibile in euro di `docs/prodotto/LIMITI.md` (5 € al giorno) conta le
+> venti chiamate in volo alla stima di una foto; con i turni interi della chat sarebbero sette volte tanto, circa 7 €, e il
+> tetto va deciso di nuovo con Luca, non ritoccato (`TheFuseHasAPriceInEurosTest` resta sul conto di prima). Il mese prima di
+> oggi (`spentInTheMonthBefore`) non vede le risposte senza `usage`: sono rare, e contarle vorrebbe la stima per funzione in
+> una query che somma per modello. Con il fornitore giù, una domanda in chat fallita ferma l'AI di un Gratuito per un
+> quarto d'ora (prima cinque minuti per tre): il prezzo di non sapere quanto il fornitore abbia fatto pagare.
 
 ## 2026-11-21 (9) — La cartolina: «Salva l'immagine» e «Condividi» affiancati subito sotto, poi «Modifica la card» e «Cambia foto»
 

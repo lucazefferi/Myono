@@ -36,6 +36,8 @@ INSERT INTO daily_check_ins (user_id, check_in_date, sleep_quality, fatigue_leve
 INSERT INTO dashboard_comments (user_id, box, comment, day) VALUES ('{A}', 'load', '{MARK} consiglio', current_date);
 INSERT INTO week_adaptations (user_id, day, fingerprint, why, state) VALUES ('{A}', current_date, 'abc', '{MARK} perché', 'PROPOSED');
 INSERT INTO coach_nudges (user_id, kind, subject) VALUES ('{A}', 'FUEL_FOR_TODAY', '{MARK}');
+INSERT INTO app_opens (user_id, day, opens) VALUES ('{A}', current_date, 3);
+INSERT INTO account_changes (id, user_id, actor_id, what, before_value, after_value) VALUES (gen_random_uuid(), '{A}', '{B}', 'PLAN', 'FREE', 'PREMIUM');
 INSERT INTO agreements (user_id, email, first_name, last_name, birth_date, kind, version) VALUES ('{A}', '{MARK}@example.test', '{MARK}', 'Rossi', '1991-02-03', 'NDA', 1);
 INSERT INTO diet_plans (id, user_id, plan_json, source) VALUES (gen_random_uuid(), '{A}', '{"notes":"{MARK}"}', 'SCANNED');
 INSERT INTO health_consents (user_id, scope, granted_at) VALUES ('{A}', 'sleep', now());

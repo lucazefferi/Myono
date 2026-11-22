@@ -22,6 +22,7 @@ import app.myono.model.AiCall;
 import app.myono.model.UserAccount;
 import app.myono.repository.AiCallRepository;
 import app.myono.repository.UserAccountRepository;
+import app.myono.security.AdminAccounts;
 import app.myono.util.IdGenerator;
 import app.myono.util.RateLimiter;
 
@@ -48,7 +49,9 @@ class AnAthleteHasATokenCeilingTest {
     // 10 al minuto, 25 domande, 16 commenti, 5 foto, 100 per la piattaforma, 20 insieme, nessun tetto
     // in token di piattaforma, 30 riletture, e il tetto in token dell'atleta.
     private AiBudgetGuard guard(String unlimited, long cap) {
-        return new AiBudgetGuard(calls, new RateLimiter(), new IdGenerator(), TestClocks.utc(), accounts, unlimited, 10, 25, 16, 5, 25, 16, 5, 100, 20, 0, 30, cap);
+        return new AiBudgetGuard(calls, new RateLimiter(), new IdGenerator(), TestClocks.utc(), TestPlans.of(accounts, new AdminAccounts(accounts, unlimited)),
+                TestCaps.same(25, 16, 5, cap), TestCaps.monthly(calls),
+                10, 100, 20, 0, 30);
     }
 
     private final TestLedger ledger = TestLedger.on(calls);
@@ -124,6 +127,7 @@ class AnAthleteHasATokenCeilingTest {
     @DisplayName("un account illimitato passa dove gli altri si fermano: il suo tetto in token è quattro volte questo (14/11)")
     void anUnlimitedAccountHasAHigherCeiling() {
         UserAccount account = mock(UserAccount.class);
+        when(account.isEnabled()).thenReturn(true);
         when(account.getEmail()).thenReturn("founder@example.com");
         when(accounts.findById(athlete)).thenReturn(Optional.of(account));
         // Fino al 14/11 qui c'era CAP * 10, e passava: l'illimitato non aveva tetto in token (TokensAreReservedBeforeTheCallTest).

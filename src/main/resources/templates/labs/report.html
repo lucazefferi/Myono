@@ -96,7 +96,7 @@
             th:with="apre=${openSheet == 'integra'}"
             th:attr="open=${apre} ? 'open' : null, data-sheet-autoopen=${apre} ? '1' : null,
                      data-sheet-autoopen-drop=${apre} ? 'integra' : null, aria-label=#{labs.report.add.title}">
-        <form class="checkin-form" method="post" enctype="multipart/form-data"
+        <form class="checkin-form" method="post" enctype="multipart/form-data" th:with="photosOff=${aiLimits == null ? null : aiLimits.photos()}"
               th:action="@{'/analisi/referto/' + ${head.id()} + '/leggi'}"
               th:hx-post="@{'/analisi/referto/' + ${head.id()} + '/leggi'}" hx-encoding="multipart/form-data" hx-swap="none"
               hx-indicator="#integra-wait" hx-disabled-elt="find button[type='submit']" data-photo-watch data-read-seconds="10"
@@ -119,14 +119,16 @@
                 </th:block>
                 <p class="muted diet-lead" th:text="#{labs.report.add.lead}">Add the missing values to this entry.</p>
                 <th:block th:if="${labScanAvailable}">
-                    <label class="btn btn-secondary" for="integra-photo" th:text="#{labs.scan.choose}">Choose the photos</label>
-                    <input type="file" id="integra-photo" name="photo" accept="image/*" multiple hidden>
+                    <label class="btn btn-secondary" for="integra-photo" th:text="#{labs.scan.choose}" th:classappend="${photosOff != null} ? 'photo-off'" th:attr="aria-disabled=${photosOff != null} ? 'true' : null">Choose the photos</label>
+                    <input type="file" id="integra-photo" name="photo" accept="image/*" multiple hidden th:disabled="${photosOff != null}">
+                    <th:block th:if="${photosOff != null}"><div th:replace="~{fragments/plan-limit :: photos(${photosOff})}"></div></th:block>
                     <p class="magic-fill-chosen" hidden th:attr="data-many=#{photo.chosen.many}"></p>
                     <span class="muted box-ask-cost" th:text="#{diet.scan.cost}">uses one AI interaction</span>
                     <p class="magic-fill-status waiting-wrap htmx-indicator" id="integra-wait">
                         <th:block th:replace="~{fragments/waiting :: wait('sheet', #{labs.scan.waiting})}"></th:block>
                     </p>
-                    <button class="btn btn-primary lab-add-read" type="submit" th:text="#{labs.report.add.photo}">Read the photos</button>
+                    <button class="btn btn-primary lab-add-read" type="submit" th:text="#{labs.report.add.photo}"
+                            th:disabled="${photosOff != null}">Read the photos</button>
                     <p class="muted lab-add-or" th:text="#{labs.report.add.or}">or</p>
                 </th:block>
                 <a class="btn btn-secondary lab-add-manual"

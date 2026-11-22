@@ -200,7 +200,7 @@ class TheConsentsPageTest {
     void itOpensOnlyFromSync() {
         assertThat(render("user/privacy", Set.of("main"), model -> {
             model.setVariable("privacyEmail", "privacy@example.com");
-            model.setVariable("plan", app.myono.model.AthletePlan.FREE);
+            model.setVariable("plan", app.myono.model.PlanInForce.FREE);
         })).as("«I tuoi dati» non porta agli interruttori").doesNotContain("/consensi").doesNotContain("I tuoi consensi");
         assertThat(render("connections/index", Set.of("main"), model -> {
             model.setVariable("healthEnabled", true);

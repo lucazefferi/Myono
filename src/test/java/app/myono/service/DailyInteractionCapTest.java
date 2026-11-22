@@ -14,7 +14,7 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
 /**
- * Twenty-five AI interactions per athlete per day, and what counts as one.
+ * The AI interactions an athlete has - since 22/11 the plan's (lotto 4) - and what counts as one.
  *
  * <p>An interaction is a completion — one call to the model, whatever it produced. A question in
  * the chat, a question under a dashboard box, a note written by hand, a meal read from a
@@ -39,18 +39,37 @@ class DailyInteractionCapTest {
             Path.of("src/main/java/app/myono/service/ScheduleVisionService.java"),
             Path.of("src/main/java/app/myono/service/MealEstimateService.java"));
 
+    /**
+     * Dal 22/11 i numeri sono per piano (lotto 4, {@link PlanCaps}): le domande al giorno del Pro e del Premium, e le cinque
+     * a settimana del Gratuito. I numeri interi li tiene {@code AthletePlanCapsTest}; qui che il file li dica.
+     */
     @Test
-    @DisplayName("the daily allowance is twenty-five interactions")
-    void theCapIsTwentyFive() throws IOException {
-        assertThat(read(CONFIG)).contains("app.ai.daily-user-call-cap=25");
+    @DisplayName("the allowance is the plan's: 15 a day on Pro, 50 on Premium, 5 a week on the Gratuito")
+    void theCapIsThePlans() throws IOException {
+        assertThat(read(CONFIG)).contains("app.ai.pro.daily-user-call-cap=15")
+                .contains("app.ai.premium.daily-user-call-cap=50")
+                .contains("app.ai.free.weekly-question-cap=5");
     }
 
+    /**
+     * A property that fails to load must not hand out a different allowance: every default written in {@link PlanCaps}
+     * is the value of the file.
+     */
     @Test
     @DisplayName("the fallback in code agrees with the configuration")
     void theFallbackAgrees() throws IOException {
-        // A property that fails to load must not hand out the old allowance of a hundred.
-        assertThat(read(Path.of("src/main/java/app/myono/service/AiBudgetGuard.java")))
-                .contains("${app.ai.daily-user-call-cap:25}");
+        String config = read(CONFIG);
+        Matcher fallback = Pattern.compile("\\$\\{(app\\.ai\\.[\\w.-]+):([^}]+)}")
+                .matcher(read(Path.of("src/main/java/app/myono/service/PlanCaps.java")));
+        int seen = 0;
+        while (fallback.find()) {
+            Matcher line = Pattern.compile("(?m)^" + Pattern.quote(fallback.group(1)) + "=(?:\\$\\{[A-Z_]+:)?([^}\\s]+)")
+                    .matcher(config);
+            assertThat(line.find()).as("%s is in application.properties", fallback.group(1)).isTrue();
+            assertThat(line.group(1)).as(fallback.group(1)).isEqualTo(fallback.group(2));
+            seen++;
+        }
+        assertThat(seen).as("the defaults are found").isGreaterThanOrEqualTo(17);
     }
 
     @Test

@@ -58,6 +58,14 @@ public class AdaptedWeekService {
         return broken.stream().map(rule -> "planned.broken." + rule.name()).toList();
     }
 
+    /** Cosa può il piano dell'atleta (22/11, lotto 6); tutto aperto nelle prove che costruiscono la classe a mano. */
+    private PlanFeatures features = PlanFeatures.everything();
+
+    @org.springframework.beans.factory.annotation.Autowired
+    public void setPlanFeatures(PlanFeatures features) {
+        this.features = features;
+    }
+
     public AdaptedWeekService(WeekRearrangementService rearrangement,
             PlanCalendar calendar, MessageSource messages, app.myono.repository.PlannedSessionRepository sessions) {
         this.rearrangement = rearrangement;
@@ -315,8 +323,12 @@ public class AdaptedWeekService {
         BigDecimal asks = PlanReconciliation.runKm(inTheWeek(week.sessions(), week, monday, sunday));
         // I km delle corse di un piano saltate in settimana e non ancora ripresi (M1, 30/10, DA-FARE §49): un lento saltato
         // martedì si riprende sugli altri lenti, come quelli che toglie la riorganizzazione.
-        List<WeekRearranger.Session> recovered = new ArrayList<>(week.skipped());
-        BigDecimal lost = week.skipped().stream().map(WeekRearranger.Session::km).reduce(BigDecimal.ZERO, BigDecimal::add);
+        // Da Pro in su (22/11, lotto 6; DECISIONI 2026-11-21 (7)): le sedute saltate riprese sono la settimana che si riadatta
+        // da sola. Nel Gratuito «Riorganizza» riprende solo i km che toglie lei stessa, e una seduta saltata resta saltata.
+        List<WeekRearranger.Session> skipped = features.allows(userId, PlanFeatures.Feature.ADAPTIVE_WEEK)
+                ? week.skipped() : List.of();
+        List<WeekRearranger.Session> recovered = new ArrayList<>(skipped);
+        BigDecimal lost = skipped.stream().map(WeekRearranger.Session::km).reduce(BigDecimal.ZERO, BigDecimal::add);
         WeekRearranger.Session key = null;
         for (Change change : changes.stream().sorted(Comparator.comparing(c -> c.session().day())).toList()) {
             WeekRearranger.Session was = change.session();
@@ -349,7 +361,7 @@ public class AdaptedWeekService {
         // Una seduta chiave saltata (M1b, 02/11, DA-FARE §49): non km sparsi sui lenti, ma «Il piano non torna», con rifarla in un
         // giorno libero o la settimana più leggera - sceglie l'atleta (Luca: «Tutte e due»).
         if (key == null) {
-            WeekRearranger.Session skippedKey = week.skipped().stream().filter(PlanReconciliation::isKey).findFirst().orElse(null);
+            WeekRearranger.Session skippedKey = skipped.stream().filter(PlanReconciliation::isKey).findFirst().orElse(null);
             if (skippedKey != null) {
                 key = skippedKey;
                 recovered.remove(skippedKey);

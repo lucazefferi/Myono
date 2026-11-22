@@ -47,7 +47,9 @@ class ThePasswordDeletesEverythingIT extends DatabaseIntegrationTestBase {
             "planned_session_eases", "planned_session_drops", "workout_blocks",
             "workout_block_reps",
             // Il numero della versione accanto al logo (V202): una riga per rilascio, di nessun atleta; la scrive l'avvio.
-            "app_releases");
+            "app_releases",
+            // I contatori della pagina «App» (V246): per funzione e giorno, senza chi.
+            "feature_uses");
 
     /**
      * Il testo che resta di proposito, con il perché: la prova degli accordi del test (V214, 07/11, Luca: «i dati di chi ha

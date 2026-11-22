@@ -244,7 +244,7 @@ public class CoachNudges {
 
     /**
      * L'annuncio di nuovo (06/11, Davide: «rimanda messaggio solo a me per permettermi di testare il pallino», e poi «rimanda a
-     * entrambi va bene»): agli account di {@code AI_CONTEXT_ACCOUNTS}, che in produzione sono Davide e Luca, letti da
+     * entrambi va bene»): agli admin ({@code ADMIN_ACCOUNTS}), che in produzione sono Davide e Luca, letti da
      * {@link ChatTurnContexts#shownTo}. Il nome di nessuno nel codice.
      */
     static final String ANNOUNCED_AGAIN_SUBJECT = "2026-11-06:prova";

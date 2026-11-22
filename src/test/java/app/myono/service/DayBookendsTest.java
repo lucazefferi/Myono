@@ -290,4 +290,31 @@ class DayBookendsTest {
 
         org.mockito.Mockito.verify(events).publishEvent(new DayMessageWritten(ATHLETE));
     }
+
+    @Test
+    @DisplayName("Gratuito (22/11, lotto 6): né apertura né chiusura né risposta al check-up dal modello; al mattino parlano i messaggi di Java")
+    void theFreePlanHasNoModelInTheDay() {
+        bookends.setPlanFeatures(TestPlans.on(app.myono.model.PlanInForce.FREE));
+        when(active.isEngagedSince(any(), any(), any())).thenReturn(true);
+        for (Moment moment : Moment.values()) {
+            assertThat(bookends.write(ATHLETE, new AthleteNow(ROME, MONDAY, LocalTime.of(8, 5)), moment)).isFalse();
+        }
+        assertThat(bookends.openingExpected(ATHLETE, new AthleteNow(ROME, MONDAY, LocalTime.of(7, 0))))
+                .as("il buongiorno del modello non arriva: i messaggi del mattino non lo aspettano").isFalse();
+        verify(coach, never()).writeForTheChat(any(), anyString(), anyString(), anyString());
+        verify(claims, never()).claim(any(), anyString(), anyString());
+    }
+
+    @Test
+    @DisplayName("Pro, Premium, prova e Senza limiti: il buongiorno lo scrive il modello come sempre")
+    void thePaidPlansHaveTheModelInTheDay() {
+        at(8, 5);
+        when(claims.claim(ATHLETE, "DAY_OPEN", "2026-11-09")).thenReturn(true);
+        when(coach.writeForTheChat(eq(ATHLETE), eq("day-open"), anyString(), anyString()))
+                .thenReturn(Optional.of("Buongiorno! ☀️"));
+        for (app.myono.model.PlanInForce plan : TestPlans.FROM_PRO) {
+            bookends.setPlanFeatures(TestPlans.on(plan));
+            assertThat(bookends.writeDueFor(ATHLETE)).as("%s", plan).isTrue();
+        }
+    }
 }
