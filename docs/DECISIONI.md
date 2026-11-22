@@ -51686,6 +51686,12 @@ prezzo, e la regola resta in euro (`AiSpendMeter`).
      scegliere (Gratuito, Pro, Premium) e l'attivazione di chi è in attesa. Chi la vede lo dice il server, da un elenco
      chiuso come `AI_CONTEXT_ACCOUNTS`, e a chiunque altro la pagina non esiste.
    - **Ogni cambio lascia una riga**: chi l'ha fatto, a chi e quando, per id e mai con l'email nel registro.
+   - **Ogni riga dice il consumo dell'AI del mese e l'ultimo accesso** (Luca, 22/11, sulle catture: *«aggiungilo alle
+     regole con consumo AI e se puoi anche ultimo accesso»*). Il consumo in euro dal registro delle chiamate
+     (`AiSpendMeter`, sul mese del rinnovo, accanto al tetto del piano); l'ultimo accesso come giorno, non come ora
+     («oggi», «ieri», «12 giorni fa»). Oggi l'ultimo accesso non è scritto da nessuna parte: serve una colonna sola su
+     `users`, solo la data, aggiornata al più una volta al giorno alla prima pagina aperta, senza indirizzo né
+     dispositivo, e cancellata con l'account.
    - **Scartata: una lista di email su Railway per piano**, come quella degli account senza limiti. Si fa in poco, ma va
      riscritta a ogni tester, mette un altro elenco di persone fuori dal database, e non serve più il giorno dei
      pagamenti.
