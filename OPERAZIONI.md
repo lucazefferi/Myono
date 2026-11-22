@@ -2320,6 +2320,24 @@ reading it is what starts a trial), not before every call; a plan changed by han
 
 An unrecognised plan value, or an account that cannot be read, is treated as `FREE`.
 
+**What each plan can do** (since 22/11, lotto 6 of DA-FARE §97, `PlanFeatures`; DECISIONI 2026-11-21 (6) and (7)). From
+Pro up — the trial counts as Premium, «Senza limiti» has everything: the home comments written by the model, the
+good-morning / good-night / check-up reply written by the model in the chat, the morning card, the session proposals for a
+pain or for DOMS, the skipped runs won back in «Riorganizza», rearranging the week through the coach in the chat, and the
+uploaded eating plan (upload, edit, «Oggi mangi»). Premium only: a **new** plan with the purpose «Gara». Everybody keeps
+«Riorganizza la settimana» by hand, analyses, reports, supplements, food in words, and the phone reading (Salute / Health
+Connect: the data still arrive and show; they reach the plan through the morning card).
+
+> **At the deploy that brings this, every account in production is `FREE`, and loses those functions at once**: no
+> home comments from the model (the «Oggi» card shows the Java note), no morning card and no pain proposals, no
+> good-morning from the model (the Java morning messages come back), no chat rearranging, no new race plan, and the
+> uploaded eating plan becomes read-only (it is not deleted). Nothing is lost from the database, and existing race plans
+> keep their sessions. **Right after the deploy, put each tester on their plan from the «Utenti» page** (Premium, rule 7
+> of DECISIONI 2026-11-21 (8)); the admins in `ADMIN_ACCOUNTS` are «Senza limiti» already. The plan counts at once from
+> «Utenti» (`AthletePlans.forget`); one written with SQL within ten minutes. A refused function says which plan it needs
+> and links to `PlanFeatures.PLANS_PAGE` (`/abbonamento`), which the «I piani» page of lotto 5 must serve: until it is
+> merged, that link is a «Non trovato».
+
 ### Three separate AI allowances
 
 Per athlete, per day, counted in three lanes that do not borrow from each other:

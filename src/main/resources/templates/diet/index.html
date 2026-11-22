@@ -96,14 +96,21 @@
             <a class="btn btn-secondary diet-scan-open" th:if="${dietScanAvailable}"
                th:href="@{/diet(scheda=true)} + '#scheda'" data-sheet-open="scheda"
                th:text="#{diet.scan.open}">Photograph or upload the plan</a>
-            <p class="muted diet-scan-unavailable" th:unless="${dietScanAvailable}"
+            <p class="muted diet-scan-unavailable" th:unless="${dietScanAvailable or dietPlanInThePlan == false}"
                th:text="#{diet.error.unavailable}">Reading photos is not available on this installation.</p>
+            <!--/* Il Gratuito (22/11, lotto 6): caricare un piano e il suo monitor sono da Pro, e la frase sta al posto del
+                 comando. Una richiesta scritta a mano torna qui con la frase, perché il foglio della scansione non c'è. */-->
+            <th:block th:if="${dietPlanInThePlan == false}">
+                <p class="alert alert-error" data-arrive-here th:if="${dietScanError}" th:text="#{${dietScanError}}">Not in
+                    your plan.</p>
+                <p th:replace="~{fragments/plan-needed :: line('DIET_PLAN')}"></p>
+            </th:block>
         </section>
 
         <!--/* Due forme: la prima nomina il comando della scansione, e senza la lettura delle foto quel
              comando non c'e' - la frase diceva «con il bottone qui sopra» sopra a niente (26/09, taglio 6,
              D5). */-->
-        <p class="muted diet-empty" th:if="${diet == null or !diet.exists()}"
+        <p class="muted diet-empty" th:if="${(diet == null or !diet.exists()) and dietPlanInThePlan != false}"
            th:text="${dietScanAvailable} ? #{diet.empty} : #{diet.empty.noScan}">
             No plan yet.
         </p>
@@ -338,7 +345,8 @@
              current plan and rewrites the normalized JSON atomically. Si apre con la penna in alto a destra del
          pasto, sulla riga del nome (25/10, Luca: «Togli scritta modifica e metti icona penna»): la parola resta nel
          sommario, a corpo zero, per chi legge con lo schermo. */-->
-        <details class="diet-edit" th:attr="open=${typed != null} ? 'open' : null">
+        <!--/* Correggere un pasto del piano è il monitor, da Pro in su (22/11, lotto 6): il server lo rifiuta comunque. */-->
+        <details class="diet-edit" th:if="${dietPlanInThePlan != false}" th:attr="open=${typed != null} ? 'open' : null">
             <summary class="diet-edit-pen">
                 <span th:text="#{diet.edit.action}">Edit</span>
             </summary>

@@ -102,6 +102,14 @@ public class DayBookends {
         this.enabled = enabled;
     }
 
+    /** Cosa può il piano dell'atleta (22/11, lotto 6); tutto aperto nelle prove che costruiscono la classe a mano. */
+    private PlanFeatures features = PlanFeatures.everything();
+
+    @org.springframework.beans.factory.annotation.Autowired
+    public void setPlanFeatures(PlanFeatures features) {
+        this.features = features;
+    }
+
     /** Quale dei tre messaggi, con il suo motivo in {@code coach_nudges}, il nome nel registro e le sue regole. */
     enum Moment {
         OPENING(CoachNudges.Kind.DAY_OPEN, ChatMessage.OfTheDay.OPENING, "day-open", """
@@ -209,7 +217,8 @@ public class DayBookends {
      * mezzogiorno: allora parlano loro, come prima.
      */
     boolean openingExpected(UUID userId, AthleteNow now) {
-        if (!enabled || !now.time().isBefore(OPENING_UNTIL)) {
+        // Il Gratuito non riceve il buongiorno del modello (22/11, lotto 6): i messaggi di Java del mattino parlano loro.
+        if (!enabled || !now.time().isBefore(OPENING_UNTIL) || !features.allows(userId, PlanFeatures.Feature.DAY_MESSAGES)) {
             return false;
         }
         if (claims.taken(userId, CoachNudges.Kind.DAY_OPEN.name(), now.today().toString())) {
@@ -254,6 +263,12 @@ public class DayBookends {
      * Dopo {@link #ATTEMPTS_PER_DAY} tentativi di oggi lascia il motivo senza chiedere: il giorno resta senza quel messaggio.
      */
     boolean write(UUID userId, AthleteNow now, Moment moment) {
+        // Scritti dal modello, quindi da Pro in su (22/11, lotto 6; DECISIONI 2026-11-21 (6)): per il Gratuito niente, prima
+        // del motivo e di ogni lettura. Al mattino arrivano i messaggi di Java ({@link #openingExpected} è falso); la sera e
+        // dopo il check-up niente, perché Java una chiusura sua non ce l'ha.
+        if (!features.allows(userId, PlanFeatures.Feature.DAY_MESSAGES)) {
+            return false;
+        }
         String day = now.today().toString();
         if (!claims.claim(userId, moment.kind.name(), day)) {
             return false;

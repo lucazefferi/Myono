@@ -34,6 +34,18 @@ Il dettaglio di come la chat rifiuta gli argomenti fuori tema, con i casi di pro
 > nota sulla condizione, un consiglio tecnico per la fascia e, con un dolore aperto, la zona con un invito alla prudenza; e
 > la riga «Chiedi» c'è sempre. Nessuna chiamata in più, nessun tetto cambiato (`docs/DECISIONI.md`, 2026-11-17).
 
+> **[22/11] Il Gratuito non ha il modello che scrive da solo** (lotto 6 di `docs/lavoro/DA-FARE.md` §97, `PlanFeatures`;
+> `docs/DECISIONI.md` 2026-11-21 (6), la leva 1 del business plan: i commenti automatici erano due terzi della spesa
+> misurata). Per chi è sul Gratuito: **i riquadri della Home non chiamano il modello** per nessuna strada - né la pagina, né
+> «Come sto andando finora?», né il buongiorno o un referto salvato, né una richiesta scritta a mano
+> (`DashboardCommentService.generate` si ferma prima di ogni lettura) - e la carta «Oggi» mostra la nota di Java sulla
+> condizione (quella del 17/11), senza «Myono dice», con sotto la frase che dice che i commenti del coach sono nel Pro; un
+> commento scritto prima del piano non si mostra più. **Niente apertura, chiusura e risposta al check-up del modello**
+> (`DayBookends`): al mattino arrivano i messaggi di Java (`CoachNudges`), la sera niente. **Niente carta del mattino**
+> (`MorningCheck`), quindi nemmeno la sua frase. In chat lo strumento che riorganizza la settimana risponde `not_in_plan` con
+> una frase di Java che il coach ripete, e un dolore detto in chat si segna senza proposta. Da Pro in su, la prova e «Senza
+> limiti»: tutto come prima. Le domande in chat del Gratuito restano (5 a settimana, `docs/prodotto/LIMITI.md`).
+
 > **[18/11]** Il commento alla seduta di palestra giudica e non riepiloga (regola nel prompt di `GymCoachPrompt`: mai
 > rileggere serie, ripetizioni e carichi; una valutazione e una cosa da fare). La lettura di un dolore, le cure e i segnali si
 > dicono una volta (`SecureCoachPrompt.WHEN_IT_HURTS`), e i messaggi del mattino e della sera non le ripetono per un dolore già

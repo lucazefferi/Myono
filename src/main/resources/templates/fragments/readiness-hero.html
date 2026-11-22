@@ -294,6 +294,11 @@
                 <span th:if="${fallbackPains != null and !fallbackPains.isEmpty()}"
                       th:text="#{dashboard.readiness.tip.pain(${fallbackPains})}">Keep an eye on the pain.</span>
             </p>
+            <!--/* Il Gratuito (22/11, lotto 6): questa nota di Java è il suo commento, sempre, e sotto una riga dice dove sta
+                 quello scritto dal coach. Senza «Myono dice»: non l'ha scritta il modello. */-->
+            <th:block th:if="${planFeatures != null and !planFeatures.allows('HOME_COMMENTS')}">
+                <p th:replace="~{fragments/plan-needed :: line('HOME_COMMENTS')}"></p>
+            </th:block>
             <th:block th:if="${loadAdvicePending}">
                 <th:block th:replace="~{fragments/box-comment :: forBox('LOAD')}"></th:block>
             </th:block>

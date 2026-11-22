@@ -1059,6 +1059,11 @@ public class CoachOperations {
             String pinnedSessionId, String pinnedDate, Boolean alikeInARow, List<String> disciplineOffDays,
             ToolContext context) {
         UUID userId = userIdFrom(context);
+        // Riorganizzare parlando con il coach è da Pro in su (22/11, lotto 6; DECISIONI 2026-11-21 (7)): lo strumento rifiuta
+        // con la frase di Java, che il coach ripete, e niente si calcola. «Riorganizza la settimana» a mano resta a tutti.
+        if (!features.allows(userId, PlanFeatures.Feature.COACH_REARRANGES)) {
+            return notInThePlan(userId, PlanFeatures.Feature.COACH_REARRANGES);
+        }
         Map<LocalDate, Set<SportType>> off = new java.util.HashMap<>();
         for (String raw : disciplineOffDays == null ? List.<String>of() : disciplineOffDays) {
             int colon = raw == null ? -1 : raw.indexOf(':');
@@ -1462,6 +1467,9 @@ public class CoachOperations {
      */
     @Transactional
     public java.util.Optional<HomeTurn> proposeDoms(UUID userId, UUID conversationId) {
+        if (!adapts(userId)) {
+            return java.util.Optional.empty();
+        }
         Locale locale = localeFor(userId);
         WeekRearrangementService.DomsWeek week = rearrangements.forDoms(userId, clock.today(userId), Instant.now())
                 .orElse(null);
@@ -1499,7 +1507,7 @@ public class CoachOperations {
             BodyArea.Side side) {
         PainReportRepository.PainReport pain = pains.openFor(userId).stream()
                 .filter(open -> open.area() == area && open.side() == side).findFirst().orElse(null);
-        if (pain == null || PainAdaptation.Band.of(pain.intensity()) == PainAdaptation.Band.MILD) {
+        if (pain == null || PainAdaptation.Band.of(pain.intensity()) == PainAdaptation.Band.MILD || !adapts(userId)) {
             return java.util.Optional.empty();
         }
         PainAdaptation.Week week = rearrangements.forPainSince(userId, area, pain.intensity(), clock.today(userId),
@@ -1619,6 +1627,10 @@ public class CoachOperations {
         if (band == PainAdaptation.Band.MILD) {
             return rated(message(locale, "pain.mild", where, rating) + back(userId, area, side, rating, today, locale)
                     + doctor);
+        }
+        if (!adapts(userId)) {
+            // Il Gratuito (22/11, lotto 6): il numero è segnato, le sedute non si alleggeriscono da sole, e la frase lo dice.
+            return rated(message(locale, NOTED_WITHOUT_ADAPTING, where, rating) + doctor);
         }
         PainAdaptation.Week week = rearrangements.forPain(userId, area, rating, today);
         List<PainAdaptation.Row> rows = week.rows();
@@ -1823,6 +1835,10 @@ public class CoachOperations {
                 }
                 mild.add(message(locale, "pain.round.mildOne", where, answer.rating()));
                 backs.append(back);
+                continue;
+            }
+            if (!adapts(userId)) {
+                lines.add(message(locale, NOTED_WITHOUT_ADAPTING, where, answer.rating()) + doctor);
                 continue;
             }
             PainAdaptation.Week week = rearrangements.forPain(userId, area, answer.rating(), today);
@@ -2783,6 +2799,38 @@ public class CoachOperations {
 
     private Locale localeFor(UUID userId) {
         return language.of(userId).toLocale();
+    }
+
+    /** La frase di un dolore segnato senza proposta, perché il piano non riadatta la settimana da solo (22/11, lotto 6). */
+    static final String NOTED_WITHOUT_ADAPTING = "pain.noted.notInThePlan";
+
+    /** Cosa può il piano dell'atleta (22/11, lotto 6); tutto aperto nelle prove che costruiscono la classe a mano. */
+    private PlanFeatures features = PlanFeatures.everything();
+
+    @org.springframework.beans.factory.annotation.Autowired
+    public void setPlanFeatures(PlanFeatures features) {
+        this.features = features;
+    }
+
+    /**
+     * Se le sedute si alleggeriscono da sole per un dolore o per i DOMS: la settimana che si riadatta da sola, da Pro in su
+     * (DECISIONI 2026-11-21 (7)). Il numero del dolore si segna per tutti: è un dato dell'atleta, non una proposta.
+     */
+    private boolean adapts(UUID userId) {
+        return features.allows(userId, PlanFeatures.Feature.ADAPTIVE_WEEK);
+    }
+
+    /**
+     * La risposta di uno strumento che il piano dell'atleta non ha: il coach dice la frase com'è, e non propone altro al suo
+     * posto. Uguale per ogni strumento chiuso, con la funzione e il piano che serve.
+     */
+    private Map<String, Object> notInThePlan(UUID userId, PlanFeatures.Feature feature) {
+        Locale locale = localeFor(userId);
+        return Map.of("status", "not_in_plan", "needs", feature.from().name(),
+                "say", message(locale, feature.messageKey()),
+                "note", "Tell the athlete exactly the sentence in 'say', in the conversation's language, and propose "
+                        + "nothing in its place; if it helps, remind them they can rearrange the week by hand with "
+                        + "'Riorganizza la settimana' on the home.");
     }
 
     private String message(Locale locale, String key, Object... arguments) {

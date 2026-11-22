@@ -51985,6 +51985,45 @@ PAID che diventa PRO** (in produzione sono tutti FREE).
 > (`AiSpendMeter`): un modello che la tabella dei prezzi non ha non si conta lì, mentre il tetto lo conta al prezzo del
 > modello della chat (`MonthlySpend`): le due cifre differiscono solo per un modello nuovo non ancora nella tabella.
 
+> **[22/11, dopo] Fatto il lotto 6, «le funzioni per piano»** (2026-11-21 (6) e (7); 2026-11-07 (27) per Pro e Premium).
+> **Una classe sola decide**, `PlanFeatures`, sul piano in vigore (`AthletePlans`: la prova come il Premium, «Senza limiti»
+> tutto), con un `enum` di funzioni e il piano più basso di ognuna; la chiamano le superfici dal server, e il template legge
+> lo stesso posto (`PlanFeaturesAdvice`) solo per mettere la frase al posto del comando. Prima **tutti avevano tutto**.
+> - **I commenti della Home del Gratuito li scrive il codice**: `DashboardCommentService` non chiede, non mostra e non scrive
+>   (`needingAdvice`, `stored`, `nutritionAdviceDue`, `generate`, che ferma anche il buongiorno, un referto salvato e una
+>   richiesta scritta a mano prima di ogni lettura); la carta «Oggi» ha la nota di Java del 17/11, senza «Myono dice», con la
+>   frase del Pro sotto, e «Come sto andando finora?» lascia il posto alla frase. **L'apertura, la chiusura e la risposta al
+>   check-up** (`DayBookends`) non partono: al mattino parlano i messaggi di Java (`openingExpected` falso), la sera niente,
+>   perché Java una chiusura sua non ce l'ha.
+> - **La riorganizzazione, la tabella della (7)**: «Riorganizza la settimana» a mano a tutti. Da Pro: la carta del mattino
+>   (`MorningCheck.card`, e «Approva» scritto a mano rifiuta), le proposte per un dolore e per i DOMS (`CoachOperations`, la
+>   riga della Home e il messaggio in chat da `PainFollowUp`), le corse saltate riprese sui lenti (`AdaptedWeekService.reconcile`),
+>   riorganizzare in chat (`proposeWeekRearrangement` risponde `not_in_plan` con la frase). Solo Premium: un piano nuovo con
+>   lo scopo «Gara» (`PlanBookService.create`, da cui passano la proposta e la conferma).
+> - **Il piano alimentare caricato** da Pro: caricarlo, correggerlo e «Oggi mangi» (Home e `/diet`); l'alimentazione a
+>   parole resta a tutti.
+> - **Analisi, referti e integrazione** non sono toccati.
+>
+> **Le scelte prudenti, per chi oggi usa l'app** (in produzione tutti `FREE`): **il numero di un dolore si segna sempre**,
+> anche nel Gratuito, con la frase che alleggerire da sé è nel Pro - è un dato dell'atleta, non una proposta; **la lettura
+> di Salute e Health Connect resta a tutti** (gli allenamenti del telefono arrivano nello storico, il sonno e i passi si
+> vedono): «nel piano» entrano dalla carta del mattino, che è del Pro, e la condizione della Home resta com'è; **il piano
+> alimentare già caricato resta**, si legge e si elimina; **i piani gara che ci sono restano**, con le loro sedute, e la
+> riorganizzazione a mano continua a non mettere niente sul giorno di una gara (è un fatto del calendario, non
+> l'avvicinamento); **una seduta sola spostata o annullata in chat** (`proposePlannedSessionChange`) resta a tutti, come lo
+> spostamento a mano nell'agenda, e **«annulla la riorganizzazione»** pure.
+>
+> **Non fatto, di proposito**: «spiegazioni più approfondite» del Premium (nessun modo chiaro e piccolo: un tetto di token
+> più alto nella chat cambierebbe la lunghezza a tutti i piani pagati); la riga nel prompt della chat che dice al modello il
+> piano dell'atleta - lo strumento rifiuta con la frase, e una riga nel prompt è un costo per ogni domanda; il commento
+> sull'efficacia di un allenamento (pagina dell'allenamento, non la Home) resta a tutti; la carta del mattino del Gratuito
+> non dice «nel Pro avresti...» ogni mattina: niente carta. **La pagina «I piani» non c'è in questo ramo**: le frasi portano
+> a `PlanFeatures.PLANS_PAGE`, `/abbonamento` e non `/piani`, che sono i piani di allenamento; la serve il lotto 5.
+> Provato: `PlanFeaturesTest`, `TheFreeHomeIsWrittenByTheCodeTest`, `TheDietPlanIsInTheProTest` e le prove nuove in
+> `TheMorningCheckTest`, `PainFollowUpTest`, `APlanMarksItsRaceTest`, `CoachOperationsTest`, `DayBookendsTest`,
+> `ThePlanFitsTheDaysTest`, `TheConditionSaysWhatItTakesTest`: rosse con la regola aperta a tutti, e quelle dei piani pagati
+> rosse con la regola chiusa a tutti.
+
 ## 2026-11-21 (9) — La cartolina: «Salva l'immagine» e «Condividi» affiancati subito sotto, poi «Modifica la card» e «Cambia foto»
 
 Davide, 21/11, con una cattura della cartolina e la schermata del carosello accanto: *«la schermata per creare la carta da

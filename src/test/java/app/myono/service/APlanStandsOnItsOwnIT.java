@@ -71,7 +71,7 @@ class APlanStandsOnItsOwnIT extends DatabaseIntegrationTestBase {
     @Test
     @DisplayName("un piano per migliorare si crea senza una gara, e accanto a un blocco verso una gara")
     void anImprovingPlanLivesBesideARaceBlock() {
-        UUID athlete = ItUsers.insert(jdbc, "plan-alone");
+        UUID athlete = ItUsers.premium(jdbc, "plan-alone");
 
         var swim = book.create(athlete, swimming(8));
         var marathon = book.create(athlete, race(RaceGoal.MARATHON, TODAY.plusWeeks(16), "Roma",
@@ -96,7 +96,7 @@ class APlanStandsOnItsOwnIT extends DatabaseIntegrationTestBase {
     @Test
     @DisplayName("un secondo blocco verso una gara chiede, e «collegali» ne fa uno verso la gara piu' lontana")
     void aSecondRaceAsksAndMergeKeepsOneBlock() {
-        UUID athlete = ItUsers.insert(jdbc, "plan-merge-race");
+        UUID athlete = ItUsers.premium(jdbc, "plan-merge-race");
         var half = book.create(athlete, race(RaceGoal.HALF_MARATHON, TODAY.plusWeeks(6), "Firenze",
                 PlanBookService.Choice.ASK));
 
@@ -120,7 +120,7 @@ class APlanStandsOnItsOwnIT extends DatabaseIntegrationTestBase {
     @Test
     @DisplayName("«sostituisci» chiude il blocco di prima e apre il nuovo")
     void replaceClosesTheOldBlock() {
-        UUID athlete = ItUsers.insert(jdbc, "plan-replace");
+        UUID athlete = ItUsers.premium(jdbc, "plan-replace");
         var half = book.create(athlete, race(RaceGoal.HALF_MARATHON, TODAY.plusWeeks(6), "Firenze",
                 PlanBookService.Choice.ASK));
 
@@ -135,7 +135,7 @@ class APlanStandsOnItsOwnIT extends DatabaseIntegrationTestBase {
     @Test
     @DisplayName("collegare due piani li fonde: resta il blocco, l'altro e' MERGED e le sue date passano")
     void linkingTwoPlansMergesThem() {
-        UUID athlete = ItUsers.insert(jdbc, "plan-merge-plans");
+        UUID athlete = ItUsers.premium(jdbc, "plan-merge-plans");
         UUID rientro = events.add(athlete, TODAY.plusWeeks(2), EventKind.RETURN, "Rientro", null,
                 SportType.RUNNING, null, null).orElseThrow();
         var swim = book.create(athlete, swimming(8));
@@ -158,8 +158,8 @@ class APlanStandsOnItsOwnIT extends DatabaseIntegrationTestBase {
     @Test
     @DisplayName("una data o un piano di un altro atleta non si collegano e non si leggono")
     void somebodyElsesRowsAreNothing() {
-        UUID mine = ItUsers.insert(jdbc, "plan-owner");
-        UUID theirs = ItUsers.insert(jdbc, "plan-other");
+        UUID mine = ItUsers.premium(jdbc, "plan-owner");
+        UUID theirs = ItUsers.premium(jdbc, "plan-other");
         UUID theirRace = events.add(theirs, TODAY.plusWeeks(3), EventKind.RACE, "Loro", null,
                 SportType.RUNNING, null, null).orElseThrow();
         var theirPlan = book.create(theirs, swimming(4));
@@ -178,7 +178,7 @@ class APlanStandsOnItsOwnIT extends DatabaseIntegrationTestBase {
     @Test
     @DisplayName("cancellare la data toglie il legame, e il piano resta")
     void deletingTheDateDropsTheLink() {
-        UUID athlete = ItUsers.insert(jdbc, "plan-cascade");
+        UUID athlete = ItUsers.premium(jdbc, "plan-cascade");
         UUID test = events.add(athlete, TODAY.plusWeeks(3), EventKind.TEST, "Test 5 km", null,
                 SportType.RUNNING, null, null).orElseThrow();
         var plan = book.create(athlete, swimming(6));
@@ -194,7 +194,7 @@ class APlanStandsOnItsOwnIT extends DatabaseIntegrationTestBase {
     @Test
     @DisplayName("oltre sei piani aperti non se ne apre un settimo")
     void theOpenPlansHaveACap() {
-        UUID athlete = ItUsers.insert(jdbc, "plan-cap");
+        UUID athlete = ItUsers.premium(jdbc, "plan-cap");
         for (int i = 0; i < PlanBookService.MOST_OPEN; i++) {
             assertThat(book.create(athlete, swimming(4)).created()).isTrue();
         }

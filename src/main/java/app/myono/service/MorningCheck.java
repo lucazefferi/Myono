@@ -116,6 +116,14 @@ public class MorningCheck {
         this.messages = messages;
     }
 
+    /** Cosa può il piano dell'atleta (22/11, lotto 6); tutto aperto nelle prove che costruiscono la classe a mano. */
+    private PlanFeatures features = PlanFeatures.everything();
+
+    @org.springframework.beans.factory.annotation.Autowired
+    public void setPlanFeatures(PlanFeatures features) {
+        this.features = features;
+    }
+
     /** Tutti i fatti di stamattina, letti una volta: la decisione, la carta e il modello li leggono da qui. */
     record Facts(LocalDate today, int condition, ConditionToday conditionToday, Worked worked,
             RecentlyTrained.Done yesterday, RecentlyTrained.Done dayBefore, List<PainReport> pains,
@@ -189,6 +197,11 @@ public class MorningCheck {
      * frase di Java - il modello al più una volta al giorno (§5.1).
      */
     public Optional<MorningCard> card(UUID userId, AthleteNow now, Locale locale) {
+        // La settimana che si riadatta da sola è da Pro in su (22/11, lotto 6; DECISIONI 2026-11-21 (7)): per il Gratuito
+        // nessuna carta, e nessun calcolo né chiamata. Gli resta «Riorganizza la settimana» a mano.
+        if (!features.allows(userId, PlanFeatures.Feature.ADAPTIVE_WEEK)) {
+            return Optional.empty();
+        }
         Facts facts = facts(userId, now).orElse(null);
         if (facts == null || facts.decisions().isEmpty()) {
             return Optional.empty();
@@ -272,6 +285,10 @@ public class MorningCheck {
      */
     @org.springframework.transaction.annotation.Transactional
     public String approve(UUID userId, AthleteNow now, String seen, String choice, Locale locale) {
+        // Una pagina rimasta aperta da prima, o una richiesta scritta a mano: niente si applica, con la frase del piano.
+        if (!features.allows(userId, PlanFeatures.Feature.ADAPTIVE_WEEK)) {
+            return PlanFeatures.Feature.ADAPTIVE_WEEK.messageKey();
+        }
         Facts facts = facts(userId, now).orElse(null);
         if (facts == null || facts.decisions().isEmpty() || !facts.fingerprint().equals(seen)) {
             return "morning.error.changed";

@@ -4538,17 +4538,23 @@ ogni piano ha i suoi tetti, con il tetto di spesa al mese (lotto 4, sotto); manc
   (`MonthlySpend`). I commenti della Home del Gratuito restano sedici: il testo del codice al loro posto è il punto sotto.
   Le 5 domande della settimana del Gratuito sono **solo i messaggi in chat** (Luca, 22/11; DECISIONI 2026-11-22 (6),
   l'ultima nota): le altre funzioni si fermano al tetto in euro.
-- **Il Gratuito senza AI automatica**: i commenti della Home, l'apertura e la chiusura della giornata li scrive il codice
+- ~~**Il Gratuito senza AI automatica**: i commenti della Home, l'apertura e la chiusura della giornata li scrive il codice
   (`CoachNudges`, frasi `messages*.properties`), non il modello. È due terzi della spesa misurata il 21/11
-  (`OPERAZIONI.md`, «Il costo misurato per utente»).
+  (`OPERAZIONI.md`, «Il costo misurato per utente»).~~ **Fatto il 22/11 (lotto 6)**: `PlanFeatures`; la carta «Oggi» con
+  la nota di Java, nessuna chiamata dai riquadri, niente `DayBookends` (al mattino i messaggi di Java).
 - **La prova di 14 giorni di Premium** per ogni iscritto nuovo, e cosa vede quando finisce. **Fatto il 22/11 (lotto 3)
   l'avvio**: all'attivazione, una volta, solo per chi si iscrive dopo la V245 (`AthletePlans`); «I tuoi consensi» dice
   «Prova Premium fino al …». Resta cosa vede quando finisce (oggi niente: torna al piano salvato); i suoi 1,50 € ci sono
   dal lotto 4.
-- **Le funzioni per piano**: la giornata che si adatta e Salute nel Pro, i piani gara nel Premium; analisi, referti e
-  integrazione a tutti.
-- **La riorganizzazione per piano** (2026-11-21 (7)): «Riorganizza la settimana» a mano per tutti; la carta del mattino
-  che si riadatta da sola, i dolori e le sedute saltate dal Pro; la gara nel Premium.
+- ~~**Le funzioni per piano**: la giornata che si adatta e Salute nel Pro, i piani gara nel Premium; analisi, referti e
+  integrazione a tutti.~~ ~~**La riorganizzazione per piano** (2026-11-21 (7)): «Riorganizza la settimana» a mano per tutti;
+  la carta del mattino che si riadatta da sola, i dolori e le sedute saltate dal Pro; la gara nel Premium.~~ **Fatto il
+  22/11 (lotto 6)**, nel server (`PlanFeatures`; DECISIONI 2026-11-22 (6), l'ultima nota): da Pro la carta del mattino, le
+  proposte per i dolori e i DOMS, le corse saltate riprese, la riorganizzazione in chat e il piano alimentare caricato; solo
+  Premium un piano nuovo verso una gara. Salute si legge per tutti (nel piano entra dalla carta del mattino). Ogni funzione
+  chiusa dice il piano che serve, con il collegamento a `/abbonamento` (`PlanFeatures.PLANS_PAGE`), **che la pagina «I piani»
+  del lotto 5 deve servire**. Restano: le «spiegazioni più approfondite» del Premium (da decidere come), e cosa vede chi
+  finisce la prova.
 - ~~**Il tetto di spesa al mese per atleta** (2026-11-21 (7) e (8)): 3 € Premium, **1 € Pro**, 0,20 € Gratuito, 1,50 €
   nella prova; contato in euro dai token, sul mese del rinnovo; il 25% per settimana e un settimo della settimana per
   giorno.~~ **Fatto il 22/11 (lotto 4)**, nel server: `MonthlySpend` e `RenewalMonth` (il mese dal giorno di partenza come
@@ -4639,7 +4645,7 @@ ragione va in `docs/DECISIONI.md`. Il dettaglio di ogni sessione è nella §6, s
 | **§89** | Il bundle id a Myono | app nuova su App Store Connect e Google Play, profilo di firma nuovo, segreti `HYBRX_*` ricreati con il nome nuovo | Luca | per Luca |
 | **§95** | Cloudflare davanti e l'app nuova, in un passaggio unico | zona, regole, reindirizzamento e Turnstile su Cloudflare fatti (21/11); la porta su main con il segreto su Railway, l'informativa 1.34; restano i nameserver, `www` e `myono.it` arancioni dopo il certificato, il DNSSEC, Turnstile nelle pagine, l'app nuova e la pulizia della build 55 | Luca: i nameserver su Aruba | in corso (21/11) |
 | **§96** | Il resto del lotto B | ~~il disco sulle altre foto, il conto in misura, i 429 e 503 che si vedono~~ fatti il 15/11; ~~il rifiuto acceso~~ fatto il 22/11, con i tetti di prima | — | fatto (22/11) |
-| **§97** | I piani nell'app | ~~il Premium nel codice~~, ~~i tetti per piano~~ (con le 3 foto al mese del Gratuito), il Gratuito senza AI automatica, ~~la prova di 14 giorni~~ (lotto 3; resta cosa vede quando finisce), la riorganizzazione per piano, ~~il tetto di spesa al mese~~ (l'avviso e il blocco visibile: lotto 5), ~~la pagina «Utenti»~~ e ~~la pagina «App»~~ (lotti 2 e 7, 22/11) | i pagamenti veri | in corso (22/11): lotti 2, 3, 4 e 7 fatti |
+| **§97** | I piani nell'app | ~~il Premium nel codice~~, ~~i tetti per piano~~ (con le 3 foto al mese del Gratuito), ~~il Gratuito senza AI automatica~~, ~~la prova di 14 giorni~~ (lotto 3; resta cosa vede quando finisce), ~~la riorganizzazione per piano~~ e ~~le funzioni per piano~~ (lotto 6), ~~il tetto di spesa al mese~~ (l'avviso e il blocco visibile: lotto 5), ~~la pagina «Utenti»~~ e ~~la pagina «App»~~ (lotti 2 e 7, 22/11) | i pagamenti veri | in corso (22/11): lotti 2, 3, 4, 6 e 7 fatti |
 | **§91** | La CI come in Fedelix, il resto | la protezione di `main` su GitHub (GitHub Pro); il ramo `develop` con l'ambiente di test | il conto di GitHub Actions; GitHub Pro | controlli e SpotBugs bloccante fatti (13/11), il resto in lista |
 | ~~**§50**~~ | Niente grassetto fuori dai titoli | fatta: i titoli a 500, tutto il resto a 400 (`NothingIsBoldButTitlesTest`) | — | fatta il 31/10 |
 | **§51** | Alleggerire il codice senza cambiare quello che fa | il CSS diviso e potato, le quattro classi più grandi spezzate, l'archivio delle decisioni | nessuno | deciso il 31/10, in lista |
