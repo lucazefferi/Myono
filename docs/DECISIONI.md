@@ -1022,6 +1022,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-11-21 (6) — I piani: il Gratuito senza foto di prova, 14 giorni di Premium e poi 3 foto al mese; analisi, referti e integrazione anche nel Gratuito
 - 2026-11-21 (7) — La riorganizzazione in tutti i piani, cambia quanto è automatica; e un tetto di spesa al mese per atleta, diviso per settimane e per giorni
 - 2026-11-21 (8) — I tetti dell'AI, tutti insieme: il mese in euro per piano, il giorno in token per piano, i contatori di oggi con i numeri del piano; Pro a 1 € e nessuna barra dell'utilizzo
+- 2026-11-22 (6) — I piani nel codice, le scelte che le regole lasciavano aperte: il mese dal giorno dato, l'avanzo che si usa, la prova dall'attivazione, il fusibile in token
 - 2026-09-13 — Il 500 che teneva fermo il commento, ed era mio
 - 2026-09-13 (6) — La pagina che si fermava a metà, con stato 200
 - 2026-09-13 (14) — L'heap ha un tetto suo, e il limite del container non è la bolletta
@@ -51815,7 +51816,9 @@ prezzo, e la regola resta in euro (`AiSpendMeter`).
       atleti attivi. Si leggono dalle preferenze che l'app salva già (`users.preferred_accent` e lo stile), non serve
       contare niente di nuovo.
     - **Come si contano gli usi**: un contatore per funzione e per giorno, **senza chi**: nessun id, nessuna email, solo
-      «oggi, pasto in foto, +1», e quante persone diverse in quel giorno contate senza tenerle. È la S7 di
+      «oggi, pasto in foto, +1», e quante persone diverse in quel giorno contate senza tenerle.
+      > **[22/11, dopo]** Le persone si contano dalle tabelle che hanno già l'atleta, e dove una riga non c'è solo gli usi:
+      > 2026-11-22 (6), punto 8. È la S7 di
       `docs/lavoro/DA-FARE.md` («aggregati pseudonimi con un tetto, non una traccia per persona»): si fa con lei, e
       l'informativa la nomina prima che parta. Tenuti 90 giorni.
     - **Leggibile, non un cruscotto**: una colonna, barre orizzontali con la percentuale scritta accanto, la funzione più
@@ -51824,6 +51827,43 @@ prezzo, e la regola resta in euro (`AiSpendMeter`).
 **Cosa non è fatto.** Del ruolo admin della regola 9 c'è la parte senza interfaccia (22/11, sopra); il resto non è
 nel codice né nei file di configurazione: è in `docs/lavoro/DA-FARE.md` §97, e `docs/prodotto/LIMITI.md` cambia nello
 stesso commit che cambia un limite (`TheLimitsPageIsCurrentTest`).
+
+## 2026-11-22 (6) — I piani nel codice, le scelte che le regole lasciavano aperte: il mese dal giorno dato, l'avanzo che si usa, la prova dall'attivazione, il fusibile in token
+
+Prima di scrivere i piani e i tetti nel codice (2026-11-21 (6)-(8), `docs/lavoro/DA-FARE.md` §97), la revisione
+dell'architettura ha trovato otto punti che le regole non decidevano. Luca, 22/11, ha scelto su ognuno fra le proposte
+(*«fammi delle domande capibili, proponendo delle soluzioni per tutti i punti»*):
+
+1. **Il mese segue i giorni del calendario, dal giorno del rinnovo** (Luca: *«l'abbonamento seguirà il numero dei giorni del
+   mese»*): dal 10 al 9 del mese dopo, 28-31 giorni. Le prime tre settimane hanno 7 giorni, la quarta arriva fino al
+   rinnovo (7-10 giorni), e ognuna ha il 25% del tetto. Scartato: le settimane da lunedì, che danno mesi da quattro o
+   cinque settimane e un 25% che non torna.
+2. **L'avanzo dei giorni prima si usa**: il tetto in token del giorno di ogni piano (regola 2 della (8)) si allarga a tre
+   settimi della settimana, e resta un freno contro un giorno esagerato invece di cancellare quello che un atleta non ha
+   usato lunedì e martedì.
+3. **La prova di 14 giorni parte dall'attivazione dell'account**, non dall'iscrizione (un account può restare in attesa
+   giorni), e solo per chi si iscrive da qui in poi: gli iscritti di oggi non la ricevono, i tester li mette un admin sul
+   Premium. Quello che si spende in prova non conta nei 0,20 € del Gratuito, il cui mese parte alla fine della prova.
+4. **Il mese di Pro e Premium parte il giorno in cui un admin assegna il piano**; un cambio di piano lo fa ripartire da quel
+   giorno, con il tetto nuovo. Con i pagamenti il giorno lo darà l'abbonamento.
+5. **Il bottone del piano, al limite, porta a una pagina «I piani»** che descrive Gratuito, Pro e Premium e dice che
+   l'abbonamento arriva presto: nessun prezzo da pagare e niente che sembri un pagamento che funziona (`CLAUDE.md`: i
+   pagamenti sono un segnaposto).
+6. **Il contatore «Rimasti oggi» del menu laterale resta solo agli admin**: agli altri l'avviso all'80% della settimana e il
+   messaggio al limite (regola 5 della (8): nessuna barra dell'utilizzo).
+7. **Un admin cambia solo il proprio piano, mai quello o lo stato dell'altro admin**: la sua riga nella pagina «Utenti» si
+   vede in sola lettura, così un account admin rubato non toglie i poteri all'altro.
+8. **Le persone di ogni funzione, nella pagina «App», si contano dalle tabelle che hanno già l'atleta** (pasti, allenamenti,
+   registro delle chiamate al modello), senza nessuna traccia nuova; dove una funzione non lascia una riga (aprire e chiudere
+   «Riorganizza») si contano solo gli usi. Sostituisce, nella regola 10 della (8), le «persone diverse in quel giorno contate
+   senza tenerle». Scartato il codice anonimo che cambia ogni giorno: più lavoro, e a un riavvio una persona conta due volte.
+
+E due scelte dette prima, lo stesso giorno: **il fusibile dell'applicazione resta in token** (`app.ai.daily-platform-token-cap`,
+che non dipende da una tabella di prezzi da tenere aggiornata), e **`users.plan` passa da FREE/PAID a FREE/PRO/PREMIUM con
+PAID che diventa PRO** (in produzione sono tutti FREE).
+
+**Cosa non è fatto.** Niente di questo è ancora nel codice: sono i lotti 3-7 di §97, e ognuno cambia `LIMITI.md`,
+`OPERAZIONI.md` e la specifica nello stesso commit.
 
 ## 2026-11-21 (9) — La cartolina: «Salva l'immagine» e «Condividi» affiancati subito sotto, poi «Modifica la card» e «Cambia foto»
 

@@ -4558,6 +4558,10 @@ Luca, 21/11: i piani del business plan (`docs/DECISIONI.md`, 2026-11-07 (27) e 2
   percentuale sugli atleti attivi, dalle preferenze salvate; e chi usa ogni funzione, iniziate e finite, il dispositivo, i
   limiti toccati per piano, chi torna dopo 1, 7 e 30 giorni. Gli usi si contano senza chi, un contatore per funzione e
   per giorno, tenuto 90 giorni: è la S7, con la voce nell'informativa. Catture prima.
+- **Le scelte aperte, decise il 22/11** (2026-11-22 (6)): il mese dal giorno del rinnovo sui giorni del calendario, l'avanzo
+  dei giorni prima che si usa, la prova dall'attivazione e solo per i nuovi, il mese di Pro e Premium dal giorno
+  dell'assegnazione, la pagina «I piani» con «presto», «Rimasti oggi» solo agli admin, un admin non tocca l'altro, le
+  persone della pagina «App» dalle tabelle che ci sono; il fusibile in token, PAID che diventa PRO.
 - **Il ruolo admin** (2026-11-21 (8), regola 9): **fatto il 22/11 senza interfaccia** - `ADMIN_ACCOUNTS` (`AdminAccounts`)
   al posto di `AI_UNLIMITED_ACCOUNTS` e `AI_CONTEXT_ACCOUNTS`, senza ripiego: senza tetti, il menu «Uso di oggi» e il
   contesto della chat. Restano: togliere da Railway le due variabili vecchie (Luca), la pagina «Utenti» e il piano che un
