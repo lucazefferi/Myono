@@ -4373,9 +4373,15 @@ si riusa, perché è intestato all'account e non all'app). In tre tempi:
    la build 55 si ferma lì. Restano, alla fine: su Railway il dominio `www.‹nome-di-prima›.it`, e ogni variabile il cui nome o valore ha ancora il nome di prima (le guarda Luca: Claude non
    legge le variabili); su Cloudflare il dominio di prima fra quelli del widget Turnstile; su Aruba i DNS del dominio di prima (e il dominio,
    se Luca lo lascia scadere); su Apple la scheda vecchia (*Remove App*, se non è mai andata in revisione), l'App ID
-   `app.‹nome-di-prima›.mobile`, il suo profilo e la chiave `.p8` vecchia revocata (la chiave «GitHub»). **Su GitHub è
-   fatto il 22/11** (Luca: *«cancella tutto»*): i segreti `‹NOME_DI_PRIMA›_*` e la variabile `‹NOME_DI_PRIMA›_IOS_TEAM_ID` non ci sono più, e
-   fino all'unione di `mobile-myono` il workflow `mobile` di `main`, che li legge ancora, non pubblica. Dopo, l'obbligo di passare da Cloudflare (`OPERAZIONI.md` §10ter, passo 8).
+   `app.‹nome-di-prima›.mobile`. **Fatti il 22–23/11**: su GitHub i segreti `‹NOME_DI_PRIMA›_*` e la variabile
+   `‹NOME_DI_PRIMA›_IOS_TEAM_ID` cancellati (Luca: *«cancella tutto»*; fino all'unione di `mobile-myono` il workflow `mobile` di
+   `main`, che li legge ancora, non pubblica); su Apple la chiave «GitHub» revocata e il profilo vecchio tolto (23/11). Restano la
+   scheda vecchia e l'App ID, che vanno con la build 55. Nella stessa PR **via la variabile `APP_ORIGIN_AUTH_REQUIRED`, come in
+   Fedelix** (Luca, 22/11: *«su Fedelix non c'è quindi non ci deve essere nemmeno qui»*): il controllo si accende **con il profilo
+   `prod`**, quello con cui l'app parte su Railway: lì il segreto è obbligatorio (senza `APP_ORIGIN_AUTH_SECRET` l'app non parte)
+   e chi non lo porta prende sempre 403, tranne le pagine di salute. Senza il profilo, sul computer di sviluppo, è spento; le prove
+   lo costruiscono acceso (in Fedelix `WebConfig.edgeSettings`, con i profili `test` e `production`, decisione del 7/11). Niente
+   interruttore: il giorno che Cloudflare avesse un guasto, si rimedia con un rilascio.
 3. **Gli store**: la beta esterna, la revisione dell'App Store, il Play Store (`APP-MOBILE.md`).
 
 **Se non si fa.** Niente che un atleta veda: il bundle id si legge solo su App Store Connect e nelle impostazioni di firma.
