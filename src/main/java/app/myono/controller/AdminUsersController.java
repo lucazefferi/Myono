@@ -48,6 +48,8 @@ public class AdminUsersController {
             @RequestParam(name = "elimina", required = false) UUID erase, Model model) {
         AdminUsersPage shown = users.page(currentUser.get().id(), page);
         model.addAttribute("users", shown);
+        // Niente barra in basso sulle pagine degli admin (Luca, 22/11): si torna con «Indietro» in cima (layout.html).
+        model.addAttribute("barHidden", true);
         if (sheet != null && erase == null) {
             shown.members().stream().filter(line -> line.id().equals(sheet) && line.changeable()).findFirst()
                     .ifPresent(line -> {
