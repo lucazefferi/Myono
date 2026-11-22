@@ -26,7 +26,11 @@ test('generated iOS project contains root-level read consent and entitlements fo
     const entitlements = plist.parse(readFileSync('ios/App/App/App.entitlements', 'utf8'));
     assert.equal(entitlements['com.apple.developer.healthkit'], true);
     assert.equal(entitlements['com.apple.developer.healthkit.background-delivery'], undefined);
-    assert.equal(entitlements['com.apple.developer.associated-domains'], undefined);
+    // Il sito e l'app si dichiarano a vicenda solo per le password (§92, 22/11): iOS propone di salvare e di riempire
+    // quella di www.myono.it dentro l'app. Solo webcredentials: con applinks i link del sito si aprirebbero nell'app.
+    const domains = entitlements['com.apple.developer.associated-domains'];
+    assert.equal(domains.length, 1);
+    assert.match(domains[0], /^webcredentials:[a-z0-9.-]+$/);
     // Apple refuses a submission without a privacy manifest, and a manifest the project does not
     // bundle is a file nobody reads - so both halves are checked, the content and the membership.
     const privacy = plist.parse(readFileSync('ios/App/App/PrivacyInfo.xcprivacy', 'utf8'));
@@ -343,10 +347,14 @@ test('TestFlight is signed and uploaded only by a job that runs Apple tools', ()
   assert.match(job, /xcrun altool --upload-app/);
   // Il portachiavi e la chiave non restano sul runner, anche quando un passo fallisce.
   assert.match(job, /if: always\(\)[\s\S]*security delete-keychain/);
-  // I link verificati se ne sono andati il 19/10: la build non chiede piu' il Team ID, e il profilo non deve
-  // avere Associated Domains.
+  // I link verificati se ne sono andati il 19/10, e la build non chiede il Team ID. Associated Domains e' tornato il
+  // 22/11 per le password soltanto (§92): il profilo deve averlo, la firma lo dichiara con webcredentials e la
+  // firma fatta lo deve contenere. Un profilo senza firmerebbe lo stesso, e l'iPhone non proporrebbe la password.
   assert.doesNotMatch(jobs.native, /MYONO_IOS_TEAM_ID/);
-  assert.doesNotMatch(job, /associated-domains/);
+  assert.match(job, /profile Entitlements:com\.apple\.developer\.associated-domains/);
+  assert.match(job, /Add :com\.apple\.developer\.associated-domains:0 string webcredentials:\$host/);
+  assert.match(job, /grep -q 'webcredentials:' "\$RUNNER_TEMP\/signed\.plist"/);
+  assert.doesNotMatch(job, /applinks:/);
 });
 
 /**

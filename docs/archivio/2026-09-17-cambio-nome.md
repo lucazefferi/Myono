@@ -2,7 +2,7 @@
 
 > **Archivio — checklist del 17/09/2026, non aggiornata.** È il cambio di nome di settembre, verso il nome che l'app ha
 > avuto fino al 09/11/2026 (da allora si chiama Myono: `docs/lavoro/REBRANDING.md`). Letto il 24/09: su Railway il
-> progetto e il servizio avevano il nome nuovo di allora, e il dominio era `www.hybrx.it`; il repository GitHub si chiama ancora
+> progetto e il servizio avevano il nome nuovo di allora, e il dominio era `www.‹nome-di-prima›.it`; il repository GitHub si chiama ancora
 > `Koraei`. Gli altri passi non sono verificati da qui. Lo stato vero della configurazione è in
 > `OPERAZIONI.md`.
 

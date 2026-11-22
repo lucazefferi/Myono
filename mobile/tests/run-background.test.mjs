@@ -162,19 +162,6 @@ test('a closed page asks whether the phone still follows its run', () =>
     assert.deepEqual(answers, [true, false, false], 'without the native piece: no');
   }));
 
-// Il plugin si chiamava HybrxHealth fino al cambio di nome del 12/11, e le build installate prima lo espongono ancora
-// con quel nome: la pagina, che arriva dal server ed e' la stessa per tutte, lo cerca con il nuovo e poi con il vecchio.
-test('a build from before the change of name still follows a run, under the old name of the native piece', () =>
-  withPhone(null, async () => {
-    const { phone } = fakePhone([]);
-    globalThis.Capacitor = { Plugins: { HybrxHealth: phone } };
-    const gps = source(() => {}, () => {}, () => {});
-    const answers = [];
-    gps.following(KEY, yes => answers.push(yes));
-    await settle();
-    assert.deepEqual(answers, [true]);
-  }));
-
 test('the copy on the phone keeps the last point counted, never a position', () => {
   assert.equal(run.DRAFT_KEYS.includes('phoneSeq'), true);
   assert.equal(run.DRAFT_KEYS.some(key => /lat|lon|coord|position/i.test(key)), false);

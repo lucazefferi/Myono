@@ -18,7 +18,6 @@ import org.springframework.security.web.util.matcher.RequestMatcher;
 import com.github.benmanes.caffeine.cache.Cache;
 import com.github.benmanes.caffeine.cache.Caffeine;
 
-import jakarta.servlet.http.Cookie;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 
@@ -40,13 +39,6 @@ public class GracefulRememberMeServices extends PersistentTokenBasedRememberMeSe
 
     /** The cookie's name: of ours, so that a cookie jar says whose it is and not what it is. */
     public static final String COOKIE = "myono-remember";
-
-    /**
-     * The name it had until the app changed its own, on 12/11. Still read when the new one is missing, so that
-     * nobody is signed out by a rename, and thrown away the first time it is seen (see {@link #forgetTheOldName}).
-     * It leaves the code when the cookies of that day have expired: thirty days after the release.
-     */
-    public static final String COOKIE_BEFORE = "hybrx-remember";
 
     /** Long enough for a page's requests in flight; short enough that a copied cookie is stale. */
     static final Duration GRACE = Duration.ofSeconds(30);
@@ -196,66 +188,6 @@ public class GracefulRememberMeServices extends PersistentTokenBasedRememberMeSe
             return java.util.Optional.of(current.getUsername());
         }
         return java.util.Optional.empty();
-    }
-
-    /** The cookie under its name, or - for a browser that was last here before 12/11 - under the old one. */
-    @Override
-    protected String extractRememberMeCookie(HttpServletRequest request) {
-        String current = super.extractRememberMeCookie(request);
-        if (current != null) {
-            return current;
-        }
-        Cookie before = oldCookie(request);
-        return before == null ? null : before.getValue();
-    }
-
-    @Override
-    protected void setCookie(String[] cookieTokens, int maxAge, HttpServletRequest request,
-            HttpServletResponse response) {
-        super.setCookie(cookieTokens, maxAge, request, response);
-        forgetTheOldName(request, response);
-    }
-
-    @Override
-    protected void cancelCookie(HttpServletRequest request, HttpServletResponse response) {
-        super.cancelCookie(request, response);
-        forgetTheOldName(request, response);
-    }
-
-    /**
-     * Tells the browser to drop the cookie with the old name, when it sent one.
-     *
-     * <p>Not tidiness. The token rotates at every entry, so an old cookie left behind keeps the value of
-     * the day it was replaced; read again the day the new one is gone, it would be a token reused, which
-     * is how a theft looks - and the answer to a theft is to delete the athlete's tokens on every device.
-     */
-    private void forgetTheOldName(HttpServletRequest request, HttpServletResponse response) {
-        if (oldCookie(request) == null) {
-            return;
-        }
-        Cookie gone = new Cookie(COOKIE_BEFORE, null);
-        gone.setMaxAge(0);
-        String context = request.getContextPath();
-        gone.setPath(context == null || context.isEmpty() ? "/" : context);
-        gone.setHttpOnly(true);
-        // Secure sempre (13/11, SpotBugs): prendeva request.isSecure(), unico fra i cookie di questa classe, e un
-        // cookie che cancella non porta niente. Su un'origine http che non sia localhost il browser lo scarta, e il nome
-        // vecchio resta: il nuovo vince comunque in lettura (extractRememberMeCookie).
-        gone.setSecure(true);
-        gone.setAttribute("SameSite", "Lax");
-        response.addCookie(gone);
-    }
-
-    private static Cookie oldCookie(HttpServletRequest request) {
-        if (request.getCookies() == null) {
-            return null;
-        }
-        for (Cookie cookie : request.getCookies()) {
-            if (COOKIE_BEFORE.equals(cookie.getName())) {
-                return cookie;
-            }
-        }
-        return null;
     }
 
     private static boolean same(String a, String b) {

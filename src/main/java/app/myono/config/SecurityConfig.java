@@ -126,7 +126,8 @@ public class SecurityConfig {
     public static final List<String> PUBLIC_PAGES = java.util.stream.Stream.concat(
             java.util.stream.Stream.of("/", "/login", "/login/throttled",
                     app.myono.security.FailedLoginHandler.REFUSED_VIEW, "/register", StaleVisit.SIGN_UP_AGAIN,
-                    "/privacy-policy", "/terms", "/error/**", "/actuator/health", "/actuator/health/liveness", "/actuator/health/readiness"),
+                    "/privacy-policy", "/terms", "/error/**", "/actuator/health", "/actuator/health/liveness", "/actuator/health/readiness",
+                    "/.well-known/apple-app-site-association"),
             staticFiles().stream()).toList();
 
     /**
@@ -201,6 +202,9 @@ public class SecurityConfig {
                         // chiama "/actuator/health/readiness" a ogni deploy (S-004), senza credenziali; dicono solo lo
                         // stato. Dal 12/11 al posto di "/healthz". I tre percorsi esatti, non tutto quello che sta
                         // sotto, e con un tetto (HealthPageThrottle).
+                        // "/.well-known/apple-app-site-association" (22/11, §92): lo legge Apple senza credenziali per
+                        // lasciare che l'app iPhone riempia la password del sito; nomina solo l'app, che sta scritta su
+                        // ogni sua copia (AppAssociationController).
                         .requestMatchers(PUBLIC_PAGES.toArray(String[]::new))
                         .permitAll()
                         .anyRequest().authenticated())
@@ -425,8 +429,8 @@ public class SecurityConfig {
      *
      * <p><b>A name of our own.</b> The default is "remember-me", which says what it is to anybody
      * reading a cookie jar; "myono-remember" says whose it is, and the logout handler above clears
-     * the same name. It was "hybrx-remember" until 12/11: {@code GracefulRememberMeServices} still reads that
-     * one when the new one is missing, and replaces it, so that the rename signs nobody out.
+     * the same name. Until 22/11 the name of before the change of name was still read; a browser that has only that
+     * one signs in again (DECISIONI 2026-11-22 (14)).
      */
     @Bean
     PersistentTokenBasedRememberMeServices rememberMeServices(

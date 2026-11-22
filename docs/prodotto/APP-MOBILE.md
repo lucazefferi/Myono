@@ -223,10 +223,11 @@ only uploads: the **App Manager** role is enough.
 
 **What the job checks before it signs**, each with its own sentence in the log: every secret is set;
 the build is `app.myono.mobile` with a numeric build number; the profile is for
-`TEAMID.app.myono.mobile`, carries **HealthKit**, and is an App Store one
+`TEAMID.app.myono.mobile`, carries **HealthKit** and **Associated Domains** (since 22/11, §92), and is an App Store one
 (no device list). A profile without HealthKit signs without complaint, and the app would reach the
 testers with the health card saying the data is unavailable — so after signing the job also reads
-the entitlements back from the signed app. The keychain and the key are deleted from the runner even
+the entitlements back from the signed app: HealthKit, and `webcredentials:` with the host of the site the app opens, read
+from the `capacitor.config.json` inside it. The keychain and the key are deleted from the runner even
 when a step fails.
 
 **The build number** is the workflow's run number (`MYONO_VERSION_CODE`, as on Android), written by
@@ -237,7 +238,7 @@ it already has, and Capacitor's template says 1.
 exhausted: its first run is its test. What it can get wrong is in the log, step by step.
 
 > **Dal 22/11 l'identificativo è `app.myono.mobile`** (ramo `mobile-myono`, DECISIONI 2026-11-22 (12)): per Apple e Google è
-> un'app nuova, non un aggiornamento della build 55 (`app.hybrx.mobile`). I passi qui sotto valgono con i nomi nuovi; quello
+> un'app nuova, non un aggiornamento della build 55 (`app.‹nome-di-prima›.mobile`). I passi qui sotto valgono con i nomi nuovi; quello
 > che si riusa e quello che si rifà è nella sezione «L'app nuova, dalla beta all'App Store e al Play Store».
 
 ### What Luca does, once
@@ -246,8 +247,9 @@ At [developer.apple.com](https://developer.apple.com/account) and App Store Conn
 
 1. **The Team ID**: *Membership details*, ten characters.
 2. **The App ID**: *Certificates, Identifiers & Profiles* → *Identifiers* → **+** → *App IDs* →
-   *App*, explicit Bundle ID `app.myono.mobile`, the **HealthKit** capability only. (Associated Domains served the return
-   from the external connection until 2026-10-19: not needed, and a profile with it still signs.)
+   *App*, explicit Bundle ID `app.myono.mobile`, the **HealthKit** and **Associated Domains** capabilities. Associated
+   Domains served the return from the external connection until 2026-10-19; since 22/11 it is there for the passwords only
+   (`webcredentials`, «No deep links» below, DECISIONI 2026-11-22 (13)), and the TestFlight job stops without it.
 3. **The distribution certificate.** The request (CSR) is made on any Mac, however old: *Keychain
    Access* → *Certificate Assistant* → *Request a Certificate From a Certificate Authority*, saved to
    disk. Or with `openssl`:
@@ -264,7 +266,7 @@ At [developer.apple.com](https://developer.apple.com/account) and App Store Conn
    openssl pkcs12 -export -legacy -inkey myono-dist.key -in myono-dist.pem -out myono-dist.p12
    ```
 4. **The App Store profile**: *Profiles* → **+** → *Distribution* → *App Store Connect*, the App ID
-   above, the certificate above. Made **after** HealthKit is enabled on the App ID, or it lacks it.
+   above, the certificate above. Made **after** HealthKit and Associated Domains are enabled on the App ID, or it lacks them.
 5. **The app** in App Store Connect: *My Apps* → **+** → *New App*, iOS, name Myono, Bundle ID
    `app.myono.mobile`, any SKU.
 6. **The upload key**: *Users and Access* → *Integrations* → *App Store Connect API* → **+**, role
@@ -307,14 +309,22 @@ dei segreti sono quelli del workflow `mobile`, i valori non passano mai da una c
 
 ### iPhone: l'app nuova e TestFlight
 
+> **Fatti il 22/11**, da Claude nel browser con l'accesso di Luca: l'App ID `app.myono.mobile` (Myono) con HealthKit e
+> Associated Domains; il profilo «Myono App Store» con il certificato del 19/10 (scadono tutti e due il 19/10/2027); la
+> scheda «Myono» su App Store Connect (SKU `myono-ios`, italiano); la chiave «Myono» (App Manager), con il `.p8` scaricato
+> da Luca; la variabile `MYONO_IOS_TEAM_ID` su GitHub. Il passo 1 non è servito: la scheda della build 55 porta
+> il nome di prima, e il nome «Myono» era libero. **Restano a Luca i sei segreti `MYONO_*` dell'iPhone** (passo 7): i valori non
+> passano da Claude.
+
 1. **Il nome «Myono» su App Store Connect.** Il nome di un'app è unico in tutto l'App Store, e la scheda della build 55
-   (`app.hybrx.mobile`) lo tiene già. Prima di creare quella nuova si rinomina la vecchia (*App Information* → *Name*, per
+   (`app.‹nome-di-prima›.mobile`) lo tiene già. Prima di creare quella nuova si rinomina la vecchia (*App Information* → *Name*, per
    esempio «Myono vecchia»); una scheda mai mandata in revisione si può anche togliere (*App Information* → *Remove App*),
    ma solo quando i tester sono passati alla nuova.
-2. **L'App ID** `app.myono.mobile`, con la sola capacità **HealthKit** (passo 2 di «What Luca does, once»).
+2. **L'App ID** `app.myono.mobile`, con le capacità **HealthKit** e **Associated Domains** (passo 2 di «What Luca does,
+   once»; Associated Domains per le password, §92).
 3. **Il certificato di distribuzione** è della squadra, non dell'app: se quello del 19/10 non è scaduto (dura un anno) si
    riusa il suo `.p12`; altrimenti se ne fa uno nuovo (passo 3).
-4. **Il profilo App Store** si rifà per forza: è legato all'App ID. Fatto **dopo** aver acceso HealthKit (passo 4).
+4. **Il profilo App Store** si rifà per forza: è legato all'App ID. Fatto **dopo** aver acceso le due capacità (passo 4).
 5. **La scheda nuova** in App Store Connect: *New App*, iOS, nome Myono, Bundle ID `app.myono.mobile` (passo 5).
 6. **La chiave di App Store Connect è nuova**, chiamata «Myono» (*Users and Access* → *Integrations* → *App Store Connect
    API* → *Team Keys* → **+**, ruolo **App Manager**; passo 6 di «What Luca does, once»): il `.p8` si scarica una volta sola,
@@ -324,17 +334,20 @@ dei segreti sono quelli del workflow `mobile`, i valori non passano mai da una c
 7. **I segreti su GitHub con il nome nuovo**: GitHub non rinomina un segreto e non ne mostra il valore, quindi si
    ricreano incollando di nuovo i file. La variabile `MYONO_IOS_TEAM_ID`; i segreti `MYONO_IOS_CERT_P12_BASE64`,
    `MYONO_IOS_CERT_PASSWORD`, `MYONO_IOS_PROFILE_BASE64` (il profilo nuovo), `MYONO_ASC_KEY_ID`, `MYONO_ASC_ISSUER_ID`,
-   `MYONO_ASC_KEY_P8_BASE64` (la chiave nuova del passo 6). Quelli `HYBRX_*`, che dopo l'unione nessun workflow legge più,
-   restano come tutto il vecchio finché la build 55 è sui telefoni, e si cancellano con la sua pulizia (`DA-FARE.md` §89).
+   `MYONO_ASC_KEY_P8_BASE64` (la chiave nuova del passo 6). Per Android `MYONO_KEYSTORE_BASE64`, `MYONO_KEYSTORE_PASSWORD`,
+   `MYONO_KEY_ALIAS` (`myono`) e `MYONO_KEY_PASSWORD`. Quelli `‹NOME_DI_PRIMA›_*` e la variabile `‹NOME_DI_PRIMA›_IOS_TEAM_ID` li ha cancellati
+   Luca il 22/11, prima della pulizia del §89: da quel giorno il workflow `mobile` di `main`, che li legge, non pubblica
+   finché `mobile-myono` non è unito. I file da cui erano fatti restano a Luca, se mai servissero.
 8. **La build**: il ramo `mobile-myono` unito a `main`, poi *Actions* → *Mobile validation* → *Run workflow* da `main`
    con **testflight** spuntato, e **android** per l'APK del pilota (una spunta sola costruisce solo quella piattaforma;
    servono i minuti di GitHub Actions: la build iPhone costa dieci volte).
 9. **I tester interni** si invitano di nuovo nella scheda nuova (*TestFlight* → *Internal Testing*). Ognuno installa l'app
    nuova, accede, dà di nuovo i permessi di Salute, e **cancella la vecchia a mano**: un identificativo nuovo non arriva
-   come aggiornamento. Per qualche giorno le due app funzionano insieme: il server riconosce tutte e due.
-10. **Quando nessuno usa più la build 55**: via `www.hybrx.it` da Railway e dai DNS di Aruba, via dal server quello che
-    tiene per lei (`TheOldNameIsGoneTest.KEPT_FOR_THE_BUILD`), e si può accendere l'obbligo di passare da Cloudflare
-    (`OPERAZIONI.md` §10ter, passo 8).
+   come aggiornamento. **La build 55 smette di funzionare con l'unione del ramo** (Luca, 22/11: *«di perdere l'app vecchia non
+   mi frega»*): sul ramo il server non riconosce più il marcatore, il plugin, i cookie e il dominio di prima (DECISIONI
+   2026-11-22 (14)), quindi si unisce quando si può lanciare subito la build nuova.
+10. **Dopo**: via `www.‹nome-di-prima›.it` da Railway e dai DNS di Aruba, la scheda, l'App ID e la chiave vecchi su Apple, e si
+    può accendere l'obbligo di passare da Cloudflare (`OPERAZIONI.md` §10ter, passo 8).
 
 ### iPhone: la beta per esterni (TestFlight External Testing)
 
@@ -403,6 +416,13 @@ service's authorization back into the app. That connection left the application 
 and they went with it, together with `native-oauth.js` and the server's `/.well-known/assetlinks.json`
 and `/apple-app-site-association`. The only plugin the app carries is `@myono/health`; a new deep link
 needs its own decision.
+
+**The passwords are not links** (22/11, `DA-FARE.md` §92, DECISIONI 2026-11-22 (13)). iOS offers to save and fill a site's
+password inside an app only when each names the other: the app asks for Associated Domains with
+`webcredentials:www.myono.it` (the host of `MYONO_APP_URL`, in `prepare.mjs` and in the TestFlight signature), and the
+server answers `/.well-known/apple-app-site-association` with `{"webcredentials":{"apps":["X83GFRVSRX.app.myono.mobile"]}}`
+(`AppAssociationController`, `app.mobile.apple-app-id`), public and without a redirect. No `applinks`: the site's links
+still open in the browser. Android's half, `/.well-known/assetlinks.json`, waits for the signing key (§64).
 
 The new mobile workflow installs the locked npm tree, audits it, generates each platform, runs JS
 tests, compiles Android with lint and compiles iOS for the simulator without signing. The existing

@@ -73,14 +73,8 @@ public class ThemeAdvice {
                     .filter(look -> look.theme() == profile.preferredTheme()
                             && look.accent() == profile.preferredAccent())
                     .isPresent();
-            // A browser that was last here before the change of name (12/11) has the look under the old one:
-            // it gets the new cookie and the order to drop the old, once.
-            boolean oldName = LookCookie.onlyUnderTheOldName(request);
-            if (!agrees || oldName) {
+            if (!agrees) {
                 LookCookie.write(response, profile.preferredTheme(), profile.preferredAccent());
-            }
-            if (oldName) {
-                LookCookie.forgetTheOldName(response);
             }
         });
     }

@@ -4488,6 +4488,10 @@ insider infrastrutturale.
 > c'è una build firmata da nominare. `PublicPathsTest` li ha nell'elenco.
 > **[v4.240] (2026-10-19)** Tolti tutti e due, con il webhook del collegamento esterno: servivano solo al ritorno da quel
 > collegamento, uscito dall'applicazione.
+> **[v4.600] (2026-11-22)** Torna `/.well-known/apple-app-site-association`, solo per le password: dice
+> `webcredentials` con l'app iPhone `app.myono.mobile`, così iOS propone dentro l'app la password salvata per il sito
+> (`AppAssociationController`, DECISIONI 2026-11-22 (13)). Nessun `applinks`: i link del sito restano del browser.
+> `PublicPathsTest` lo ha nell'elenco.
 
 - **Throttling login**: filtro Bucket4j *prima* dell'autenticazione — 5 tentativi/min
   per chiave IP+email e 30/min per solo IP; superata la soglia, risposta 429.
@@ -4511,13 +4515,15 @@ insider infrastrutturale.
 ## 7.3 Gestione della sessione
 
 - Cookie `JSESSIONID`: `HttpOnly`, `Secure`, `SameSite=Lax`.
-  > **[v1.5] (2026-09-20)** Anche `hybrx-remember` («mantieni l'accesso», 30 giorni) con gli
+  > **[v1.5] (2026-09-20)** Anche `‹nome-di-prima›-remember` («mantieni l'accesso», 30 giorni) con gli
   > stessi tre attributi: il `SameSite` era dichiarato nel javadoc e non impostato, e il test che
   > portava quel nome leggeva il sorgente senza cercarlo (audit di settembre 2026, M-1).
   > `CookieFlagsTest` adesso scrive il cookie e rilegge l'attributo.
   > **[v4.532] (2026-11-12)** Il cookie si chiama `myono-remember`, e quello del tema `myono_look`: i nomi di prima
-  > (`hybrx-remember`, `hybrx_look`) si leggono ancora quando il nuovo manca e si sostituiscono al primo passaggio, così
+  > (`‹nome-di-prima›-remember`, `‹nome-di-prima›_look`) si leggono ancora quando il nuovo manca e si sostituiscono al primo passaggio, così
   > il cambio di nome non fa uscire nessuno (DECISIONI 2026-11-12 (1)).
+  > **[v4.601] (2026-11-22)** I nomi di prima non si leggono più: un browser che ha solo quelli rifà l'accesso una volta
+  > (DECISIONI 2026-11-22 (14)).
 - Session fixation protection: nuova sessione al login, esplicitata in configurazione.
 - Timeout di inattività 30 minuti; massimo 3 sessioni concorrenti per utente.
   > **[v4.43] (2026-09-27)** Una sessione chiusa dal registro - la quarta, il cambio della password, l'account

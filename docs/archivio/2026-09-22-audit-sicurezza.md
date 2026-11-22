@@ -578,7 +578,7 @@ effettivamente iniettato in `OpenAiApi`.
 
 ### MEDIO
 
-#### M-1 — Il cookie `hybrx-remember` esce senza `SameSite`, e il test che dovrebbe garantirlo non lo controlla
+#### M-1 — Il cookie `‹nome-di-prima›-remember` esce senza `SameSite`, e il test che dovrebbe garantirlo non lo controlla
 
 **Severità: Medio.** La difesa in profondità manca su una credenziale persistente a 30 giorni. Non è
 sfruttabile oggi per CSRF — il token regge e nessun GET scrive — ma tre documenti affermano il
@@ -620,11 +620,11 @@ Legge il sorgente come testo e cerca tre stringhe, nessuna delle quali è `SameS
 la trappola già scritta in `CLAUDE.md` — un test che legge il sorgente invece di eseguirlo — ed è
 tanto più notevole perché `CookieFlagsTest`, nello stesso progetto, verifica la stessa proprietà
 **eseguendo** (`assertThat(cookie.getAttribute("SameSite")).isEqualTo("Lax")`), ma solo per `LANG` e
-`hybrx_look`. Il cookie che è davvero una credenziale è l'unico dei tre non coperto.
+`‹nome-di-prima›_look`. Il cookie che è davvero una credenziale è l'unico dei tre non coperto.
 
 **Scenario.** Firefox non applica il default `SameSite=Lax` ai cookie che non lo dichiarano. Una
 vittima con "mantieni l'accesso" attivo e sessione scaduta visita una pagina ostile contenente
-`<img src="https://www.myono.it/dashboard">`: il browser allega `hybrx-remember` (non `JSESSIONID`, che è
+`<img src="https://www.myono.it/dashboard">`: il browser allega `‹nome-di-prima›-remember` (non `JSESSIONID`, che è
 Lax), il filtro remember-me autentica la richiesta, apre una sessione e ruota il token. Oggi il danno
 diretto è nullo perché **nessun `@GetMapping` scrive** — l'ho verificato su tutti e 37. Ma l'intera
 tenuta poggia su due invarianti che nessun test protegge: che nessun GET scriva mai, e che nessuna
@@ -673,7 +673,7 @@ classe sa come si fa: `UserService.java:551`, dentro `changePassword`, chiama
    `PrivacyController` esiste per garantire il contrario. L'informativa promette *«Alla cancellazione
    dell'account: subito»*.
 2. Se lo stesso indirizzo si registra di nuovo entro i 30 giorni di validità — un indirizzo aziendale
-   riassegnato, o semplicemente la stessa persona che ricrea l'account — un cookie `hybrx-remember`
+   riassegnato, o semplicemente la stessa persona che ricrea l'account — un cookie `‹nome-di-prima›-remember`
    rimasto su un vecchio dispositivo trova ancora la sua serie in tabella, supera il controllo del
    token, e `loadUserByUsername(email)` risolve verso il **nuovo** account. Chi aveva quel telefono in
    mano entra in un account che non è quello per cui il cookie era stato emesso, senza password.

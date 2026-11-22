@@ -398,7 +398,13 @@ for (const platform of platforms) {
     info.UISupportedInterfaceOrientations = ['UIInterfaceOrientationPortrait'];
     await writeFile(plistPath, plist.build(info) + '\n');
     await configureIosItalian();
-    const entitlements = { 'com.apple.developer.healthkit': true };
+    // Associated Domains for the passwords only (§92, 22/11): with webcredentials iOS offers to save and fill the
+    // password of the site the app opens, which it does not do inside an app the site has not named. Not applinks:
+    // that would open the site's links in the app. The site's half is /.well-known/apple-app-site-association.
+    const entitlements = {
+      'com.apple.developer.healthkit': true,
+      'com.apple.developer.associated-domains': [`webcredentials:${new URL(config.server.url).host}`],
+    };
     await writeFile('ios/App/App/App.entitlements', plist.build(entitlements) + '\n');
     await configureIosPrivacyManifest();
     await configureIosBridge();

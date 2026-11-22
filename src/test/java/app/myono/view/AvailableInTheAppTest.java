@@ -497,24 +497,24 @@ class AvailableInTheAppTest {
     @DisplayName("il contenitore si riconosce dal proprio marcatore, non da qualcosa che gli somiglia")
     void theContainerIsRecognisedByItsOwnMarker() {
         assertThat(insideTheApp(
-                "Mozilla/5.0 (Linux; Android 14) AppleWebKit/537.36 Chrome/131 Mobile HybrxApp/1"))
+                "Mozilla/5.0 (Linux; Android 14) AppleWebKit/537.36 Chrome/131 Mobile MyonoApp/1"))
                 .isTrue();
-        assertThat(insideTheApp("Mozilla/5.0 (iPhone; CPU iPhone OS 18_0) HybrxApp/2")).isTrue();
+        assertThat(insideTheApp("Mozilla/5.0 (iPhone; CPU iPhone OS 18_0) MyonoApp/2")).isTrue();
         assertThat(insideTheApp("Mozilla/5.0 (Macintosh) Safari/605.1.15")).isFalse();
         assertThat(insideTheApp("MyonoAppleFanSite/1")).isFalse();
-        assertThat(insideTheApp("HybrxApp/")).isFalse();
+        assertThat(insideTheApp("MyonoApp/")).isFalse();
         assertThat(insideTheApp(null)).isFalse();
     }
 
     /**
-     * Dal 12/11 il contenitore dice {@code MyonoApp}; le build installate prima del cambio di nome dicono ancora
-     * {@code HybrxApp}, e chi non ha aggiornato deve continuare a trovare i bottoni di Salute.
+     * Dal 22/11 il contenitore ha un nome solo, {@code MyonoApp}: le build di prima del cambio di nome, con un marcatore
+     * loro, non si riconoscono più (DECISIONI 2026-11-22 (14)). Un'altra app non passa per la nostra.
      */
     @Test
-    @DisplayName("il contenitore si riconosce con il nome nuovo, e quello di prima del cambio di nome continua a valere")
-    void theContainerHasTwoNamesWhileOldBuildsAreAround() {
+    @DisplayName("il contenitore si riconosce solo con il suo nome")
+    void theContainerHasOneName() {
         assertThat(insideTheApp("Mozilla/5.0 (iPhone; CPU iPhone OS 18_0) MyonoApp/1")).isTrue();
-        assertThat(insideTheApp("Mozilla/5.0 (iPhone; CPU iPhone OS 18_0) HybrxApp/1")).isTrue();
+        assertThat(insideTheApp("Mozilla/5.0 (iPhone; CPU iPhone OS 18_0) OtherApp/1")).isFalse();
         assertThat(insideTheApp("MyonoAppleFanSite/1")).isFalse();
         assertThat(insideTheApp("NotMyonoApp/1")).isFalse();
         assertThat(insideTheApp("MyonoApp/")).isFalse();

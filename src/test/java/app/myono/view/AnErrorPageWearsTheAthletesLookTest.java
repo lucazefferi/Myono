@@ -150,7 +150,7 @@ class AnErrorPageWearsTheAthletesLookTest {
         CurrentAthlete athlete = mock(CurrentAthlete.class);
         when(athlete.profile()).thenThrow(new IllegalStateException("il database"));
         MvcResult result = get(LayoutModels.of(athlete, GIULIA), "/pagina-che-non-c-e",
-                new Cookie("hybrx_look", "dark.neon"));
+                new Cookie("myono_look", "dark.neon"));
 
         assertThat(result.getResponse().getStatus()).isEqualTo(404);
         String page = rendered(result, true);

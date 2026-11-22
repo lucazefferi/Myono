@@ -58,6 +58,8 @@ class PublicPathsTest {
      *
      * <p>Until 19/10 there were three more: an outside provider's webhook, and the two files Android and iOS read
      * to let the installed app open that provider's authorization return. They went with it (DECISIONI 2026-10-19 (9)).
+     * The iOS one came back on 22/11 for the passwords only ({@code AppAssociationController}, §92): Apple fetches it
+     * without credentials, by specification, and it names the app, which is printed on any copy of it.
      *
      * <p>{@code /login/refused} and {@code /register/expired} since 14/11: where a refused sign-in and a refused
      * sign-up are drawn again, from a forward of the refused request - no redirect and no session. Both answer a
@@ -74,7 +76,8 @@ class PublicPathsTest {
             "/terms",
             "/css/**", "/js/**", "/vendor/**", "/fonts/**", "/img/**",
             "/manifest*.json", "/favicon.ico", "/error/**",
-            "/actuator/health", "/actuator/health/liveness", "/actuator/health/readiness");
+            "/actuator/health", "/actuator/health/liveness", "/actuator/health/readiness",
+            "/.well-known/apple-app-site-association");
 
     /**
      * The list is a constant since taglio 10 (27/09): {@code StaleVisit} reads it too, to send a visit with a
