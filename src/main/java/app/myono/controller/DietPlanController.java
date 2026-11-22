@@ -113,13 +113,26 @@ public class DietPlanController {
     }
 
     /**
+     * «Pasti e nutrizione» (22/11, Davide: *«compartimentare ogni sezione [...] pasti e nutrizione deve aprire lo storico con il
+     * comando per impostare i tetti»*): lo storico dei pasti in una pagina sua, con le stesse pastiglie del foglio (Macro / Kcal,
+     * S · M · Tutto) e la riga degli obiettivi. Il monitor di oggi resta {@code /diet}, e il piano alimentare la sua voce.
+     */
+    @GetMapping("/diet/pasti")
+    public String meals(@RequestParam Map<String, String> asked, Model model) {
+        model.addAttribute("foodPage", NutritionCardModel.MEALS_PAGE);
+        cardModel.putTrendOn(model, currentUser.get().id(), asked);
+        return "diet/meals";
+    }
+
+    /**
      * Il contenuto del foglio «Il tuo storico», per lo scambio: quando il foglio si apre, e a ogni pastiglia (Macro / Kcal,
      * S · M · All). {@code da} dice da quale pagina - la home o questa - perché i collegamenti senza script tornino lì; il
      * server lo legge da un elenco di due, non lo scrive chi chiede.
      */
     @GetMapping("/diet/storico")
     public String history(@RequestParam Map<String, String> asked, Model model) {
-        model.addAttribute("foodPage", "home".equals(asked.get("da")) ? NutritionCardModel.HOME : NutritionCardModel.FOOD_PAGE);
+        model.addAttribute("foodPage", "home".equals(asked.get("da")) ? NutritionCardModel.HOME
+                : "pasti".equals(asked.get("da")) ? NutritionCardModel.MEALS_PAGE : NutritionCardModel.FOOD_PAGE);
         cardModel.putTrendOn(model, currentUser.get().id(), asked);
         return "fragments/nutrition-card :: history";
     }

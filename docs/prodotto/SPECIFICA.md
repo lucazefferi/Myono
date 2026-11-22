@@ -3408,6 +3408,9 @@ informativo senza vendor lock-in.
   > un esame, il trend carichi e quello dei blocchi mostrano sopra al grafico la data e il valore del punto toccato, e trascinando
   > lo aggiornano; nei due trend ogni seduta sta al suo giorno. I grafici dell'allenamento seguono il dito di lato.
   > `docs/DECISIONI.md`, 2026-11-22 (9).
+  > **[v4.590] (2026-11-22)** **«Pasti e nutrizione» del menu apre lo storico dei pasti** (`/diet/pasti`), con «Imposta i miei
+  > obiettivi» in cima; il monitor di oggi ha la sua voce, «Monitor nutrizionale» (`/diet`), e «Piano alimentare» resta alla
+  > scheda. `docs/DECISIONI.md`, 2026-11-22 (10).
   > **[v4.34] (2026-09-26)** Dopo le verifiche: i km di una disciplina passano per la forma del server a
   > qualunque indice del modulo (prima un indice di tre cifre, scritto a mano, la saltava e «٦٢» si salvava
   > come 62). La carta «Chi scrive un piano» dice che qui si carica un piano solo dove la lettura delle foto

@@ -549,7 +549,7 @@
 
     <!--/* Il corpo: come sta oggi, quello che mangia, quanto pesa, dove fa male. */-->
     <details class="menu-group"
-             th:attr="open=${currentPath == '/check-up' or currentPath == '/diet' or currentPath == '/weight'
+             th:attr="open=${currentPath == '/check-up' or currentPath == '/diet' or currentPath == '/diet/pasti' or currentPath == '/weight'
                       or currentPath == '/storico/infortuni'} ? 'open' : null">
         <summary class="menu-top">
             <span th:replace="~{fragments/icons :: icon('nutrition')}"></span>
@@ -558,13 +558,19 @@
         <a th:href="@{/check-up}"
            th:attr="aria-current=${currentPath == '/check-up'} ? 'page' : null"
            th:text="#{menu.checkIn}">Daily check-up</a>
-        <a th:href="@{/diet}"
-           th:attr="aria-current=${currentPath == '/diet'} ? 'page' : null"
+        <!--/* Tre voci, una per cosa (22/11, Davide: «Dobbiamo compartimentare ogni sezione»): lo storico dei pasti con gli
+             obiettivi, il piano alimentare, il monitor di oggi (che l'atleta trova anche in Home). Fino ad allora «Pasti e
+             nutrizione» apriva il monitor. */-->
+        <a th:href="@{/diet/pasti}"
+           th:attr="aria-current=${currentPath == '/diet/pasti'} ? 'page' : null"
            th:text="#{menu.diet}">Meals and nutrition</a>
         <!--/* La scheda della nutrizionista, dritta (25/10, Luca: «Raggiungi voce qua "piano alimentare"»): è in fondo a
              /diet, sotto al cibo di oggi, e il menu ci arriva con l'ancora (la scheda, o dove si carica quando non c'è). Mai
-             accesa: la pagina è quella della voce sopra. */-->
+             accesa: la pagina è quella del monitor. */-->
         <a th:href="@{/diet} + '#scheda-alimentare'" th:text="#{menu.dietPlan}">Eating plan</a>
+        <a th:href="@{/diet}"
+           th:attr="aria-current=${currentPath == '/diet'} ? 'page' : null"
+           th:text="#{menu.dietMonitor}">Nutrition monitor</a>
         <a th:href="@{/weight}"
            th:attr="aria-current=${currentPath == '/weight'} ? 'page' : null"
            th:text="#{menu.weight}">Weight and body composition</a>

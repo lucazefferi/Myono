@@ -1009,13 +1009,15 @@
   Senza parametri, i dati nel modello: nutritionTrend, foodPage.
 */-->
 <th:block th:fragment="history"
-          th:with="t=${nutritionTrend}, da=${foodPage == '/dashboard'} ? 'home' : 'diet'">
-    <header class="checkin-dialog-head">
+          th:with="t=${nutritionTrend}, onPage=${foodPage == '/diet/pasti'},
+                   da=${foodPage == '/dashboard'} ? 'home' : (${foodPage == '/diet/pasti'} ? 'pasti' : 'diet')">
+    <!--/* Sulla pagina «Pasti e nutrizione» (22/11) lo storico è la pagina, non un foglio: la testata c'è, la X no. */-->
+    <header class="checkin-dialog-head" th:classappend="${onPage} ? 'meals-history-head'">
         <div>
             <p class="eyebrow" th:text="#{${'phone.history.range.' + t.range().code() + '.long'}}">The last 7 days</p>
             <h2 th:text="#{nutrition.trend.title}">Your history</h2>
         </div>
-        <a class="orb-x" data-sheet-close th:href="@{${foodPage}}" th:attr="aria-label=#{records.edit.close}">
+        <a class="orb-x" data-sheet-close th:unless="${onPage}" th:href="@{${foodPage}}" th:attr="aria-label=#{records.edit.close}">
             <span th:replace="~{fragments/icons :: icon('remove')}"></span>
         </a>
     </header>
