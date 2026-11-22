@@ -4576,6 +4576,14 @@ a livelli indescrivibili»*): **solo girato vero**, mani e telefono veri, come l
   conferma, un tocco su «Sì» e la cosa è fatta, senza menu. Da girare: il microfono tenuto, la frase, la conferma, il
   calendario cambiato. Prima di girare si provano le 2-3 frasi da usare: si mostra solo quello che riesce sempre al primo colpo.
 
+**Il formato** (Davide, 22/11, da un annuncio di un'app per Apple Watch che gli è passato davanti): una faccia vera che parla in
+camera girata col telefono per 3-4 secondi, una sola scritta per tutto il video con la promessa (*«la funzione che vorrei aver
+scoperto prima»*), poi 8-10 secondi del telefono tenuto in mano e ripreso da un altro telefono, a tagli veloci fra le schermate;
+alla fine si torna alla faccia, così il video gira in loop senza stacco. Sembra il video di un utente e non una pubblicità. Le
+scritte d'attacco proposte: A *«L'app di allenamento che si sistema da sola quando salti un giorno»*, B *«Ho smesso di tenere i
+referti nel cassetto»*, C *«Non tocco più niente nella mia app. Le parlo.»* (in C si sente la voce che dà il comando). Da girare
+per ognuno: la faccia e il telefono in mano.
+
 **Le regole del test.** Stessa durata (8-15 s), stesso formato, stessa chiusura; la domanda nel primo secondo, scritte grandi;
 almeno 7 giorni. Si conta chi si **registra** da ogni reel, non chi clicca: serve un link diverso per reel (`?da=a`, `?da=b`,
 `?da=c`) e l'app che si ricordi da quale si è arrivati — una modifica al codice, che decide Luca. Finché l'iscrizione resta in
@@ -4641,7 +4649,7 @@ ragione va in `docs/DECISIONI.md`. Il dettaglio di ogni sessione è nella §6, s
 | **§95** | Cloudflare davanti e l'app nuova, in un passaggio unico | zona, regole, reindirizzamento e Turnstile su Cloudflare fatti (21/11); la porta su main con il segreto su Railway, l'informativa 1.34; restano i nameserver, `www` e `myono.it` arancioni dopo il certificato, il DNSSEC, Turnstile nelle pagine, l'app nuova e la pulizia della build 55 | Luca: i nameserver su Aruba | in corso (21/11) |
 | **§96** | Il resto del lotto B | ~~il disco sulle altre foto, il conto in misura, i 429 e 503 che si vedono~~ fatti il 15/11; resta il rifiuto acceso sui numeri misurati | una settimana di registri (dal 22/11) | in corso
 | **§97** | I piani nell'app | il Premium nel codice, i tetti per piano, il Gratuito senza AI automatica con 3 foto al mese, la prova di 14 giorni, la riorganizzazione per piano, il tetto di spesa al mese, la pagina «Utenti» per scegliere il piano dei tester | i pagamenti veri (la pagina «Utenti» no) | deciso (21/11), da fare |
-| **§98** | Tre reel per il test A/B/C | adattività · foto digitalizzate · l'app che esegue quello che le dici; solo girato vero; un link per reel e l'iscrizione che ricorda da dove si arriva | le clip di B e C (Davide); il link per reel (Luca) | in lista (22/11) |
+| **§98** | Tre reel per il test A/B/C | adattività · foto digitalizzate · l'app che esegue quello che le dici; una faccia che parla in camera e poi il telefono in mano, solo girato vero; un link per reel e l'iscrizione che ricorda da dove si arriva | le clip di B e C (Davide); il link per reel (Luca) | in lista (22/11) |
 | **§91** | La CI come in Fedelix, il resto | la protezione di `main` su GitHub (GitHub Pro); il ramo `develop` con l'ambiente di test | il conto di GitHub Actions; GitHub Pro | controlli e SpotBugs bloccante fatti (13/11), il resto in lista |
 | ~~**§50**~~ | Niente grassetto fuori dai titoli | fatta: i titoli a 500, tutto il resto a 400 (`NothingIsBoldButTitlesTest`) | — | fatta il 31/10 |
 | **§51** | Alleggerire il codice senza cambiare quello che fa | il CSS diviso e potato, le quattro classi più grandi spezzate, l'archivio delle decisioni | nessuno | deciso il 31/10, in lista |
