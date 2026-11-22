@@ -123,12 +123,14 @@ public class DashboardCommentController {
             return render(model, section, storedAdvice(userId, section), null);
         }
         if (DashboardCommentService.isThePlanLimit(reply)) {
-            // Il tetto del piano (lotto 5; DECISIONI 2026-11-21 (8), regola 8): niente di rosso e niente «Riprova», che fino al
-            // giorno del ritorno rifiuterebbe ancora. Il riquadro tiene quello che ha - il consiglio di prima, o nella carta
-            // Oggi la nota scritta dal codice, che resta dove il commento non c'è (readiness-hero) - e in fondo, in grigio,
-            // quando il coach torna. Fino al lotto 5 la frase del piano usciva qui come un errore, con «Riprova».
+            // Il tetto del piano (lotto 5; DECISIONI 2026-11-21 (8), regola 8: «i commenti della Home diventano testo di base»):
+            // niente di rosso e niente «Riprova», che fino al giorno del ritorno rifiuterebbe ancora, e niente consiglio di
+            // prima. Il riquadro è come quello del Gratuito (lotto 6): senza commento del modello e senza «Myono dice» - sulla
+            // carta Oggi resta la nota scritta da Java, che la pagina ha già sopra il riquadro (readiness-hero) -, e in fondo,
+            // in grigio, quando il coach torna. Fino al lotto 5 la frase del piano usciva qui come un errore, con «Riprova»;
+            // fino all'unione con il lotto 6 il riquadro teneva il consiglio di prima, firmato dal coach che non c'era.
             model.addAttribute("boxCoachBack", coachBack(userId));
-            return render(model, section, storedAdvice(userId, section), null);
+            return render(model, section, null, null);
         }
         if (DashboardCommentService.isBusy(reply)) {
             // «Occupato» non si scrive (10/11, Luca: «Che cazzo vuol dire che è occupato??»): il riquadro resta in attesa, con il

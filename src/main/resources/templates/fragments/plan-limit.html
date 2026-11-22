@@ -32,8 +32,9 @@
 */-->
 <div th:fragment="photos(limit)" class="plan-limit-line">
     <p class="muted"><th:block th:replace="~{fragments/plan-limit :: say(${limit}, null)}"></th:block></p>
-    <a class="btn btn-primary btn-small" th:if="${limit.offersPlans()}" th:href="@{/abbonamento}"
-       th:text="#{ai.plan.seePlans}">See the plans</a>
+    <th:block th:if="${limit.offersPlans()}">
+        <a th:replace="~{fragments/plan-needed :: seePlans('btn btn-primary btn-small')}">See the plans</a>
+    </th:block>
 </div>
 
 </body>

@@ -8,6 +8,7 @@ import app.myono.model.PlanInForce;
 import app.myono.security.CurrentUserProvider;
 import app.myono.service.AthletePlans;
 import app.myono.service.PlanCaps;
+import app.myono.service.PlanFeatures;
 
 /**
  * «I piani»: Gratuito, Pro e Premium, e quale vale per chi guarda (lotto 5 di DA-FARE §97; DECISIONI 2026-11-22 (6), punto
@@ -20,6 +21,11 @@ import app.myono.service.PlanCaps;
  * proprietà {@code app.ai.*}) e dalla prova ({@code app.plan.trial-days}): una pagina che li scrivesse a mano direbbe il
  * falso il giorno in cui un tetto cambia. Quello che ogni piano fa è delle decisioni 2026-11-21 (6) e (7), nel pacchetto
  * dei messaggi ({@code plans.*}).
+ *
+ * <p><b>L'indirizzo è {@link PlanFeatures#PLANS_PAGE}</b>, lo stesso a cui portano le frasi delle funzioni chiuse (lotto 6)
+ * e ogni «Vedi i piani» ({@code fragments/plan-needed :: seePlans}): una costante sola, perché il lotto 5 e il lotto 6
+ * l'avevano scritta ognuno per sé, e un indirizzo cambiato in un posto solo è un collegamento a «Non trovato»
+ * ({@code ThePlansPageTest.oneAddress}).
  */
 @Controller
 public class PlansController {
@@ -35,7 +41,7 @@ public class PlansController {
     }
 
     /** La pagina, con il piano in vigore di chi guarda: «Il tuo piano», o per la prova «In prova fino al …» sul Premium. */
-    @GetMapping("/abbonamento")
+    @GetMapping(PlanFeatures.PLANS_PAGE)
     public String plans(Model model) {
         AthletePlans.InForce inForce = plans.inForce(currentUser.get().id());
         model.addAttribute("plan", inForce.plan());

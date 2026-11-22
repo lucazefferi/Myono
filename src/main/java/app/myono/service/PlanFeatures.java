@@ -42,8 +42,9 @@ import app.myono.model.PlanInForce;
 public final class PlanFeatures {
 
     /**
-     * La pagina «I piani», dove porta ogni frase di una funzione chiusa (2026-11-22 (6), punto 5). Un posto solo: la fa il
-     * lotto 5, e se il suo indirizzo è un altro cambia questa riga. Non {@code /piani}, che sono i piani di allenamento.
+     * La pagina «I piani», dove porta ogni frase di una funzione chiusa e ogni «Vedi i piani» al limite (2026-11-22 (6),
+     * punto 5). Un posto solo: la serve {@code PlansController} su questa costante, e i template la leggono da qui
+     * ({@code fragments/plan-needed}). Non {@code /piani}, che sono i piani di allenamento.
      */
     public static final String PLANS_PAGE = "/abbonamento";
 

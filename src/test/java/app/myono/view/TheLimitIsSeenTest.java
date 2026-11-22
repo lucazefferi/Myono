@@ -216,14 +216,23 @@ class TheLimitIsSeenTest {
         assertThat(unlimited.weekRenewsSoon()).as("l'admin «Senza limiti»").isNull();
     }
 
+    /**
+     * La Home al tetto del piano (regola 8 della 2026-11-21 (8): «i commenti della Home diventano testo di base»). Fino
+     * all'unione con il lotto 6 il riquadro teneva il consiglio di prima, firmato «Myono dice», con sotto «Il coach torna…»:
+     * un commento del coach che diceva che il coach non c'era. Ora è come il Gratuito - niente commento del modello, e
+     * sulla carta Oggi la nota scritta da Java (sotto) - con la riga grigia di quando torna.
+     */
     @Test
-    @DisplayName("la Home al tetto del piano: niente rosso e niente «Riprova», il consiglio di prima e quando il coach torna")
+    @DisplayName("la Home al tetto del piano: niente rosso, niente «Riprova» e niente consiglio di prima; quando il coach torna")
     void theHomeSaysWhenTheCoachIsBack() {
         UUID athlete = UUID.randomUUID();
         DashboardCommentService comments = mock(DashboardCommentService.class);
         when(comments.generate(eq(athlete), eq(DashboardBox.LOAD), anyBoolean()))
                 .thenReturn(GymCoachReply.unavailable("ai.plan.weekReached"));
-        when(comments.stored(any())).thenReturn(new HashMap<>());
+        Map<DashboardBox, app.myono.dto.BoxAdvice> onFile = new HashMap<>();
+        onFile.put(DashboardBox.LOAD, new app.myono.dto.BoxAdvice("Ieri hai spinto: oggi un lento corto.",
+                java.time.Instant.parse("2026-11-21T07:00:00Z"), LocalDate.of(2026, 11, 21), true, 1, null));
+        when(comments.stored(any())).thenReturn(onFile);
         CurrentUserProvider currentUser = mock(CurrentUserProvider.class);
         when(currentUser.get()).thenReturn(new CurrentUser(athlete, "d@example.com", "Davide", app.myono.model.Role.USER));
         AiBudgetGuard budget = mock(AiBudgetGuard.class);
@@ -240,6 +249,41 @@ class TheLimitIsSeenTest {
 
         assertThat(markup).doesNotContain("alert-error").doesNotContain("action=\"/dashboard/comment/load\"");
         assertThat(read(markup)).contains("Il coach torna martedì 24.").doesNotContain("hai usato l'AI");
+        assertThat(markup).as("il consiglio di prima non resta, e nemmeno la firma del coach")
+                .doesNotContain("Ieri hai spinto").doesNotContain("ai-feedback").doesNotContain("Myono dice");
+    }
+
+    /**
+     * Il rovescio sulla carta Oggi: il riquadro al tetto arriva vuoto (sopra), e la nota di Java deve essere già nella
+     * pagina per vedersi. Prima stava solo dove il commento mancava; con un commento salvato la pagina non l'aveva, e al
+     * tetto la carta restava con la sola riga grigia. Ora c'è sempre, subito prima del riquadro, e il foglio la nasconde
+     * finché il riquadro ha un commento ({@code .readiness-fallback:has(+ .box-comment .ai-feedback)}).
+     */
+    @Test
+    @DisplayName("la carta Oggi ha la nota di Java anche con un commento salvato, subito prima del riquadro che la nasconde")
+    void theTodayCardKeepsItsNoteUnderTheComment() {
+        Map<String, Object> model = new HashMap<>();
+        model.put("summary", new app.myono.dto.DashboardSummary(100, 1.0, java.util.List.of(), java.util.List.of(),
+                java.util.List.of(), app.myono.dto.DashboardSummary.PlannedWeek.none(),
+                app.myono.dto.ConditionToday.none()));
+        model.put("energy", new app.myono.dto.DailyEnergy(232, false, 353));
+        model.put("checkInForm", new app.myono.dto.DailyCheckInForm());
+        model.put("boxComments", Map.of(DashboardBox.LOAD, new app.myono.dto.BoxAdvice("Ieri hai spinto: oggi un lento corto.",
+                java.time.Instant.parse("2026-11-22T07:00:00Z"), LocalDate.of(2026, 11, 22), false, 1, null)));
+        model.put("boxPending", java.util.Set.of(DashboardBox.LOAD));
+        model.put("when", new AvailableInTheAppTest.Clock(java.time.ZoneId.of("Europe/Rome")));
+        String page = TemplatePages.view("fragments/readiness-hero :: hero", model);
+
+        assertThat(page).contains("Ieri hai spinto");
+        assertThat(page).as("la nota, e subito dopo il riquadro: il foglio la nasconde con il commento, la mostra senza")
+                .containsPattern("(?s)<p class=\"muted readiness-note readiness-fallback\">.*?</p>\\s*<div class=\"box-comment\"");
+        String css;
+        try {
+            css = Files.readString(Path.of("src/main/resources/static/css/app.css"), StandardCharsets.UTF_8);
+        } catch (IOException e) {
+            throw new java.io.UncheckedIOException(e);
+        }
+        assertThat(css).contains(".readiness-fallback:has(+ .box-comment .ai-feedback) { display: none; }");
     }
 
     @Test

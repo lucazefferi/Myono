@@ -4,9 +4,15 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
+import java.io.IOException;
+import java.io.UncheckedIOException;
 import java.math.BigDecimal;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.time.Instant;
+import java.util.List;
 import java.util.Map;
+import java.util.stream.Stream;
 
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -19,6 +25,7 @@ import app.myono.controller.PlansController;
 import app.myono.model.PlanInForce;
 import app.myono.service.AthletePlans;
 import app.myono.service.PlanCaps;
+import app.myono.service.PlanFeatures;
 
 /**
  * «I piani», dove porta «Vedi i piani» al limite (lotto 5; DECISIONI 2026-11-22 (6), punto 5; la cattura approvata
@@ -99,5 +106,47 @@ class ThePlansPageTest {
         // Il mese lo scrive l'orologio della pagina nella lingua dell'atleta; quello delle prove è in inglese.
         assertThat(trial).containsPattern("In prova fino al 6 \\S+ Premium").doesNotContain("Il tuo piano");
         assertThat(read(page(PlanInForce.UNLIMITED))).doesNotContain("Il tuo piano").doesNotContain("In prova");
+    }
+
+    /**
+     * Una rotta sola per «I piani» (22/11, unione dei lotti 5 e 6): il lotto 5 aveva scritto {@code /abbonamento} nel
+     * controller e in tre template, il lotto 6 in {@link PlanFeatures#PLANS_PAGE}; cambiato in un posto, le altre frasi
+     * portavano a «Non trovato». Il gestore risponde alla costante (per riflessione, com'è dichiarato), e nessun altro file
+     * del codice scrive l'indirizzo: i commenti non contano, perché lì l'indirizzo si nomina per spiegare.
+     */
+    @Test
+    @DisplayName("«I piani» ha un indirizzo solo: il gestore e ogni collegamento leggono PlanFeatures.PLANS_PAGE")
+    void oneAddress() throws NoSuchMethodException {
+        String[] mapped = PlansController.class.getMethod("plans", org.springframework.ui.Model.class)
+                .getAnnotation(org.springframework.web.bind.annotation.GetMapping.class).value();
+        assertThat(mapped).containsExactly(PlanFeatures.PLANS_PAGE);
+
+        String address = PlanFeatures.PLANS_PAGE;
+        List<String> writers;
+        try (Stream<Path> java = Files.walk(Path.of("src/main/java"));
+                Stream<Path> templates = Files.walk(Path.of("src/main/resources/templates"))) {
+            writers = Stream.concat(
+                    java.filter(f -> f.toString().endsWith(".java"))
+                            .filter(f -> !f.endsWith(Path.of("app/myono/service/PlanFeatures.java")))
+                            .filter(f -> withoutJavaComments(read(f)).contains("\"" + address)),
+                    templates.filter(f -> f.toString().endsWith(".html"))
+                            .filter(f -> read(f).replaceAll("(?s)<!--.*?-->", "").contains(address)))
+                    .map(Path::toString).sorted().toList();
+        } catch (IOException e) {
+            throw new UncheckedIOException(e);
+        }
+        assertThat(writers).as("l'indirizzo di «I piani» scritto fuori da PlanFeatures").isEmpty();
+    }
+
+    private static String read(Path file) {
+        try {
+            return Files.readString(file);
+        } catch (IOException e) {
+            throw new UncheckedIOException(e);
+        }
+    }
+
+    private static String withoutJavaComments(String source) {
+        return source.replaceAll("(?s)/\\*.*?\\*/", "").replaceAll("(?m)^\\s*//.*$", "");
     }
 }

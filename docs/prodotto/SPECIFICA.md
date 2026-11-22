@@ -310,8 +310,8 @@ informativo senza vendor lock-in.
 > (`PlanBookService.create`); i piani gara che ci sono restano. **Di tutti**: «Riorganizza la settimana» a mano, analisi,
 > referti, integrazione, l'alimentazione a parole, la lettura di Salute e Health Connect (i dati arrivano e si vedono; nel
 > piano entrano dalla carta del mattino, che è del Pro). Ogni funzione chiusa dice il piano che serve, con il collegamento
-> a «I piani» (`PlanFeatures.PLANS_PAGE`, `/abbonamento`: la pagina la fa il lotto 5); una richiesta diretta ha la frase,
-> mai un errore del server.
+> a «I piani» (`PlanFeatures.PLANS_PAGE`, `/abbonamento`, la pagina di §9.9; *[v4.594] fino all'unione con il lotto 5
+> la pagina non c'era*); una richiesta diretta ha la frase, mai un errore del server.
 
 > **Perché questa scelta.** Niente verifica email nell'MVP: richiederebbe un provider
 > SMTP, template, flussi di ripristino — costo alto per valore basso con una base
@@ -5403,9 +5403,10 @@ che quel conto la vedesse — ma su `ai_calls`, un registro unico a cui ogni chi
 > giorno, le 3 del mese del Gratuito) o l'AI è ferma (la spesa, i token del giorno): in chat la macchina fotografica, e sul
 > pasto, sul piano alimentare, sulla scheda da foto, su analisi e referti, nell'ingresso e sullo screenshot di un
 > allenamento il bottone con sotto la stessa frase e «Vedi i piani»; il server rifiuta comunque. Non i `.FIT`. **Sulla
-> Home**, al tetto di spesa del piano, i riquadri del coach non dicono più la frase come un errore con «Riprova»: tengono
-> quello che hanno (il consiglio di prima, o sulla carta Oggi la nota scritta dal codice) e in fondo, in grigio, «Il coach
-> torna lunedì 24.». **All'80% della settimana** una riga nella casella della chat, sopra «Scrivi a Myono…»: «Quasi finita
+> Home**, al tetto di spesa del piano, i riquadri del coach non dicono più la frase come un errore con «Riprova»: sono come
+> quelli del Gratuito, senza commento del modello e senza «Myono dice» - sulla carta Oggi la nota scritta dal codice -, e in
+> fondo, in grigio, «Il coach torna lunedì 24.» (*[v4.594] fino all'unione con il lotto 6 tenevano il consiglio di prima,
+> firmato dal coach*). **All'80% della settimana** una riga nella casella della chat, sopra «Scrivi a Myono…»: «Quasi finita
 > l'AI della settimana: si rinnova lunedì 24.», mai una barra o una percentuale, e non per l'admin «Senza limiti».
 >
 > **[v4.252] (2026-10-23)** La tabella diceva il valore del codice e «spento per default (`AI_DAILY_PLATFORM_TOKEN_CAP`)»:
@@ -5452,6 +5453,14 @@ che quel conto la vedesse — ma su `ai_calls`, un registro unico a cui ogni chi
 > 6): per gli altri il menu non li ha e la pagina non li legge. *Fino alla v4.591 erano di tutti.* Agli atleti l'utilizzo si
 > dice solo quando serve: l'avviso all'80% della settimana e la frase al limite (§9.9, la nota [v4.593] sopra), letti solo
 > dalle pagine che li mostrano (la chat, le pagine con le foto).
+
+> **[v4.594] (2026-11-22)** **I lotti 5 e 6 uniti.** «I piani» ha un indirizzo solo, `PlanFeatures.PLANS_PAGE`
+> (`/abbonamento`): ci portano «Vedi i piani» al limite e sotto un bottone delle foto spento, la carta dell'abbonamento e la
+> frase di ogni funzione chiusa, con lo stesso collegamento. **Sulla Home al tetto del piano** il riquadro non tiene più il
+> consiglio di prima: è il testo di base del Gratuito (sulla carta Oggi la nota sulla condizione, il consiglio per la fascia
+> e il dolore aperto, senza «Myono dice») con la riga grigia «Il coach torna …»; il consiglio di prima si vede, attenuato,
+> solo per i secondi in cui il riquadro aspetta la risposta. *Fino alla v4.593 il riquadro al tetto teneva il consiglio
+> firmato dal coach.*
 
 > **[v4.103] (2026-10-04)** **Sotto i due contatori, per gli account di `AI_CONTEXT_ACCOUNTS`, quanto ha
 > speso il modello**: il modello che risponde in chat, e i token e la loro stima in euro di chi guarda e di

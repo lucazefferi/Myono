@@ -52021,7 +52021,7 @@ PAID che diventa PRO** (in produzione sono tutti FREE).
 >
 > **Non fatto, di proposito**: sulla Home il riquadro al tetto tiene il consiglio di prima firmato «Myono dice» - la regola 8
 > diceva il testo di base del codice, e c'è solo dove la Home lo ha già (la nota della carta Oggi quando il commento manca);
-> per gli altri riquadri il testo di base è il lotto 6. Il secchio delle domande del giorno (Pro e Premium) resta la sua
+> per gli altri riquadri il testo di base è il lotto 6. *(Fatto all'unione con il lotto 6: la nota sotto.)* Il secchio delle domande del giorno (Pro e Premium) resta la sua
 > frase in rosso, «se ne libera una ogni ora»: non è un limite che torna domani.
 
 > **[22/11, dopo] Fatto il lotto 6, «le funzioni per piano»** (2026-11-21 (6) e (7); 2026-11-07 (27) per Pro e Premium).
@@ -52057,11 +52057,37 @@ PAID che diventa PRO** (in produzione sono tutti FREE).
 > piano dell'atleta - lo strumento rifiuta con la frase, e una riga nel prompt è un costo per ogni domanda; il commento
 > sull'efficacia di un allenamento (pagina dell'allenamento, non la Home) resta a tutti; la carta del mattino del Gratuito
 > non dice «nel Pro avresti...» ogni mattina: niente carta. **La pagina «I piani» non c'è in questo ramo**: le frasi portano
-> a `PlanFeatures.PLANS_PAGE`, `/abbonamento` e non `/piani`, che sono i piani di allenamento; la serve il lotto 5.
+> a `PlanFeatures.PLANS_PAGE`, `/abbonamento` e non `/piani`, che sono i piani di allenamento; la serve il lotto 5. *(Unito
+> al lotto 5 lo stesso giorno, la nota sotto: la serve `PlansController`, sulla stessa costante.)*
 > Provato: `PlanFeaturesTest`, `TheFreeHomeIsWrittenByTheCodeTest`, `TheDietPlanIsInTheProTest` e le prove nuove in
 > `TheMorningCheckTest`, `PainFollowUpTest`, `APlanMarksItsRaceTest`, `CoachOperationsTest`, `DayBookendsTest`,
 > `ThePlanFitsTheDaysTest`, `TheConditionSaysWhatItTakesTest`: rosse con la regola aperta a tutti, e quelle dei piani pagati
 > rosse con la regola chiusa a tutti.
+
+> **[22/11, dopo] I lotti 5 e 6 uniti: una rotta sola per «I piani», e la Home al tetto come il Gratuito.**
+> - **Una rotta sola.** Il lotto 5 aveva scritto `/abbonamento` nel gestore e in tre template (il fumetto al limite, la riga
+>   sotto un bottone delle foto spento, la carta dell'abbonamento), il lotto 6 in `PlanFeatures.PLANS_PAGE`: due copie, e un
+>   indirizzo cambiato in una sola diventava un collegamento a «Non trovato». Ora `PlansController` risponde alla costante e
+>   ogni «Vedi i piani» è un frammento solo (`fragments/plan-needed :: seePlans`, con la classe di chi lo usa) con una chiave
+>   sola, `ai.plan.seePlans` (via il doppione `plan.feature.seePlans`, stessa frase). `ThePlansPageTest.oneAddress` rifiuta
+>   l'indirizzo scritto fuori da `PlanFeatures`, rossa sul codice di prima.
+> - **La Home al tetto** (regola 8 della 2026-11-21 (8): «i commenti della Home diventano testo di base»). **Prima** il
+>   riquadro teneva il consiglio di prima, firmato «Myono dice», con sotto «Il coach torna lunedì 24.»: un commento del coach
+>   che diceva che il coach non c'era (il «Non fatto» del lotto 5). **Ora** è il riquadro del Gratuito: torna senza commento
+>   (`DashboardCommentController`, il ramo del tetto del piano) con la riga grigia di quando il coach torna, e sulla carta Oggi
+>   si legge la nota di Java del 17/11. La nota sta ora **sempre** nella pagina, subito prima del riquadro, e il foglio la
+>   nasconde finché il riquadro ha un commento (`.readiness-fallback:has(+ .box-comment .ai-feedback)`, la regola che c'era):
+>   prima c'era solo dove il commento mancava, e al tetto con un commento salvato la carta sarebbe rimasta con la sola riga
+>   grigia. Il Gratuito resta com'era, con la frase del Pro e senza la riga di quando torna (non è un tetto: il coach non
+>   c'è). Provato: `TheLimitIsSeenTest.theHomeSaysWhenTheCoachIsBack` e `theTodayCardKeepsItsNoteUnderTheComment`, rosse
+>   sul codice di prima.
+> - **E il javadoc della prova**: `AthletePlans` diceva che la prova parte al primo accesso perché ogni pagina legge il piano
+>   per il cassetto; dal lotto 5 il cassetto lo legge solo per gli admin, e la lettura di ogni pagina è `PlanFeaturesAdvice`.
+>
+> **Non fatto, di proposito**: la Home al tetto mostra ancora il consiglio di prima, attenuato come superato, per i secondi in
+> cui il riquadro aspetta la sua risposta: saperlo prima di disegnare la pagina vorrebbe dire leggere i limiti a ogni
+> apertura della Home, la lettura che il lotto 5 ha tolto. Gli altri riquadri al tetto non hanno un testo di base loro:
+> niente commento e la riga grigia, come il Gratuito, che lì non ha niente.
 
 ## 2026-11-21 (9) — La cartolina: «Salva l'immagine» e «Condividi» affiancati subito sotto, poi «Modifica la card» e «Cambia foto»
 

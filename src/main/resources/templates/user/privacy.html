@@ -84,7 +84,7 @@
                th:text="#{privacy.plan.trialUntil(${until})}">Premium trial until 6 Dec</b>
         </p>
         <!--/* «I piani» (lotto 5): cosa fa ogni piano, senza prezzi; il solo collegamento della carta, e non si compra niente. */-->
-        <a class="soon-card-link" th:href="@{/abbonamento}" th:text="#{ai.plan.seePlans}">See the plans</a>
+        <a th:replace="~{fragments/plan-needed :: seePlans('soon-card-link')}">See the plans</a>
     </section>
 
     <div class="card profile-rows privacy-erase">

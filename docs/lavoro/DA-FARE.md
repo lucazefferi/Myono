@@ -4553,8 +4553,8 @@ ogni piano ha i suoi tetti, con il tetto di spesa al mese (lotto 4, sotto); dal 
   22/11 (lotto 6)**, nel server (`PlanFeatures`; DECISIONI 2026-11-22 (6), l'ultima nota): da Pro la carta del mattino, le
   proposte per i dolori e i DOMS, le corse saltate riprese, la riorganizzazione in chat e il piano alimentare caricato; solo
   Premium un piano nuovo verso una gara. Salute si legge per tutti (nel piano entra dalla carta del mattino). Ogni funzione
-  chiusa dice il piano che serve, con il collegamento a `/abbonamento` (`PlanFeatures.PLANS_PAGE`), **che la pagina «I piani»
-  del lotto 5 deve servire**. Restano: le «spiegazioni più approfondite» del Premium (da decidere come), e cosa vede chi
+  chiusa dice il piano che serve, con il collegamento a `/abbonamento` (`PlanFeatures.PLANS_PAGE`), la pagina «I piani» del
+  lotto 5, che dall'unione dei due lotti risponde alla stessa costante. Restano: le «spiegazioni più approfondite» del Premium (da decidere come), e cosa vede chi
   finisce la prova.
 - ~~**Il tetto di spesa al mese per atleta** (2026-11-21 (7) e (8)): 3 € Premium, **1 € Pro**, 0,20 € Gratuito, 1,50 €
   nella prova; contato in euro dai token, sul mese del rinnovo; il 25% per settimana e un settimo della settimana per
@@ -4568,12 +4568,11 @@ ogni piano ha i suoi tetti, con il tetto di spesa al mese (lotto 4, sotto); dal 
   dice»; tutto quello che non chiama il modello continua. È un'interfaccia nuova: catture prima, nei due stili.~~
   **Fatto il 22/11 sera (lotto 5)**, come le catture approvate: in chat il fumetto di Myono con che cosa si è fermato, il
   giorno vero e «Vedi i piani» (non al Premium); il bottone delle foto spento sulle nove superfici che mandano una foto al
-  modello, con la frase sotto; la Home al tetto tiene quello che ha e dice in grigio quando il coach torna, senza «Riprova»;
+  modello, con la frase sotto; la Home al tetto dice in grigio quando il coach torna, senza «Riprova»;
   l'avviso all'80% della settimana nella casella della chat; la pagina «I piani» (`/abbonamento`, dalla chat e da «I tuoi
   consensi»), senza prezzi; «Uso adesso» nel menu solo agli admin. Scostamenti e cosa resta: `docs/DECISIONI.md`
-  2026-11-22 (6), l'ultima nota. **Resta**: il commento della Home al limite tiene il consiglio di prima firmato «Myono
-  dice» (la regola diceva il testo di base anche lì: sulla carta Oggi c'è, sulle altre no) - da decidere con il lotto 6, che
-  dà al Gratuito i commenti scritti dal codice.
+  2026-11-22 (6), le ultime note. All'unione con il lotto 6 (22/11) la Home al limite è il testo di base del Gratuito, senza
+  il consiglio di prima firmato «Myono dice», con «Il coach torna …».
 - **Il fusibile di tutta l'applicazione** rialzato sul numero dei paganti, prima di aprire gli abbonamenti.
 - **I tester hanno il Premium** (2026-11-21 (8)); gli account senza limiti sono gli admin (sotto).
 - ~~**La pagina «Utenti» per gli admin**~~ (2026-11-21 (8), regola 9). **Fatta il 22/11 (lotto 2, V246)**, come le catture

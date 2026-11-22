@@ -2335,8 +2335,8 @@ Connect: the data still arrive and show; they reach the plan through the morning
 > keep their sessions. **Right after the deploy, put each tester on their plan from the «Utenti» page** (Premium, rule 7
 > of DECISIONI 2026-11-21 (8)); the admins in `ADMIN_ACCOUNTS` are «Senza limiti» already. The plan counts at once from
 > «Utenti» (`AthletePlans.forget`); one written with SQL within ten minutes. A refused function says which plan it needs
-> and links to `PlanFeatures.PLANS_PAGE` (`/abbonamento`), which the «I piani» page of lotto 5 must serve: until it is
-> merged, that link is a «Non trovato».
+> and links to `PlanFeatures.PLANS_PAGE` (`/abbonamento`), the «I piani» page (`PlansController` answers on the same
+> constant, and every «Vedi i piani» reads it).
 
 ### Three separate AI allowances
 

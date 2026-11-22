@@ -97,7 +97,8 @@ l'admin **«Senza limiti»** non ha né le corsie né il mese, solo il suo tetto
   settimana: tornano lunedì 24.», «…torna il 10 dicembre.»; `PlanLimit`, `ai.plan.limit.*`) e «Vedi i piani», che porta a
   `/abbonamento` (non al Premium); il bottone delle foto spento quando le foto del piano sono finite (il secchio del giorno, le 3
   del mese) o l'AI è ferma (la spesa, i token del giorno), con la stessa frase sotto sulle pagine fuori dalla chat; sulla
-  Home i riquadri tengono quello che hanno e dicono in grigio quando il coach torna, senza «Riprova». Le letture di foto e di
+  Home i riquadri sono il testo di base del Gratuito (sulla carta Oggi la nota di Java, senza «Myono dice») e dicono in grigio
+  quando il coach torna, senza «Riprova» e senza il consiglio di prima. Le letture di foto e di
   testo fuori dalla chat, se arrivano al server lo stesso, dicono il motivo senza il giorno (`ai.plan.dayReached` e
   sorelle). **Prima del limite**: all'80% della spesa della settimana una riga nella casella della chat, «Quasi finita l'AI
   della settimana: si rinnova lunedì 24.», mai una barra o una percentuale. **Il contatore «Uso adesso» del menu è solo

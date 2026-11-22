@@ -1510,8 +1510,9 @@ fine.
 > che cosa si è fermato e il giorno in cui torna, mai scritta dal modello: in chat in un fumetto di Myono con «Vedi i
 > piani», e il bottone delle foto spento (lotto 5, sotto).
 > **[22/11, lotto 5] Il limite si vede, e il modello non c'entra.** Il fumetto al limite non si salva nel filo, quindi non
-> torna al modello come storia; il commento della Home al tetto non è un errore ma il consiglio di prima con «Il coach torna
-> lunedì 24.»; l'avviso all'80% della settimana è una riga di Java nella casella. Nessuna di queste frasi passa dal
+> torna al modello come storia; il commento della Home al tetto non è un errore: il riquadro è il testo di base del Gratuito
+> (sulla carta Oggi la nota di Java, senza «Myono dice») con «Il coach torna lunedì 24.» - fino all'unione con il lotto 6
+> teneva il consiglio di prima; l'avviso all'80% della settimana è una riga di Java nella casella. Nessuna di queste frasi passa dal
 > modello, e nessuna gli dice i tetti (`docs/prodotto/LIMITI.md`, «Che cosa vede l'atleta»).
 
 **Quanto spende il modello si legge nel menu, e solo lì** (04/10, Luca: *«l'unico punto dove poter vedere i
