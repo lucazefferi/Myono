@@ -52240,6 +52240,14 @@ PAID che diventa PRO** (in produzione sono tutti FREE).
 > nel modello e il guscio toglie la barra in basso e quella delle azioni, come fa già la configurazione iniziale
 > (`duringSetup`): la strada è la stessa, già provata, e la pagina ha il suo «Indietro» in cima. Le altre pagine la tengono
 > (`TheAdminPagesIT`).
+
+> **[22/11, sera] L'ultimo accesso non è il messaggio della sera** (Luca, con una cattura di «Utenti» dove due atleti
+> risultavano entrati «oggi 20:03» con 0 aperture nel mese: *«Due persone entrambe alle 20:03? Verifica sia corretto o un
+> errore»*). Era un errore: V247 aveva riempito l'ultimo accesso degli account di prima con l'ultima riga del registro delle
+> chiamate, compresa la chiusura della giornata delle 20:00 che scrive l'app da sola (`DayBookends`, corsia `service:`). V248
+> lo ricalcola per quelle righe dalle aperture, dal rientro con «ricordami» e dalle chiamate che l'atleta fa stando nell'app
+> (non `service:`, `embed:`, `check:`, `notes:`); chi non ha niente legge «Nessun accesso registrato». Gli accessi scritti dopo
+> V247 sono veri e non si toccano (`TheLastSeenHourIsTheAthletesIT`).
 ## 2026-11-21 (9) — La cartolina: «Salva l'immagine» e «Condividi» affiancati subito sotto, poi «Modifica la card» e «Cambia foto»
 
 Davide, 21/11, con una cattura della cartolina e la schermata del carosello accanto: *«la schermata per creare la carta da
