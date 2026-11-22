@@ -42,11 +42,15 @@ UPDATE users SET account_status = 'ACTIVE' WHERE email = 'someone@example.com';
 
 **Activating an account starts its 14-day Premium trial** (since V245, DECISIONI 2026-11-22 (6), punto 3), for accounts
 created after V245 only: they are born with `users.trial_owed = true`, and the first time the application reads the plan
-of the account once it is `ACTIVE` - the first page that calls the coach, or «I tuoi consensi» - it writes
+of the account once it is `ACTIVE` - in practice the first sign-in after the activation, since every page draws the
+drawer and asks for the plan - it writes
 `trial_ends_at = now + 14 days` and `trial_owed = false` in one statement (`AthletePlans`, `UserAccountRepository.startTrial`).
 Nothing to do by hand, and it starts once: an account deactivated and reactivated does not get a second one. The accounts
 that existed before V245 have `trial_owed = false` and get no trial (Luca: the testers are put on Premium by an admin).
 The length is `app.plan.trial-days` (`APP_PLAN_TRIAL_DAYS`, 14). The log says `Trial started for user <id> until <instant>`.
+**The trial is only for an athlete on `FREE` who is not an admin**: a plan given by hand (`PRO`, `PREMIUM`) wins over it, so
+putting a tester on Premium or Pro during the trial gives them that plan at once. If the write fails (the log says `Trial not
+started for user <id>`), the page still works and the trial starts at a later read.
 
 **The plan of an account** is `users.plan`: `FREE`, `PRO` or `PREMIUM` (V245; `PAID` became `PRO`). Until the «Utenti»
 page exists (DA-FARE §97, lotto 2) it is set by hand, with the day the month of the plan starts:
@@ -3268,7 +3272,10 @@ con un default costante: nessuna riscrittura della tabella. **Durante il deploy*
 `FREE` (il lato chiuso), e non scrive mai il piano: niente si rompe nel minuto dell'avvio. **Dopo il deploy**: gli iscritti
 di oggi restano senza prova (`trial_owed` falso); un account registrato da qui in poi la riceve all'attivazione (§1.1); il
 piano dei tester si dà con il comando di §1.1. Niente da fare su Railway; una variabile nuova facoltativa,
-`APP_PLAN_TRIAL_DAYS` (14). Tornare a una versione di prima dopo V245 regge (le colonne nuove non le mappa nessuno), ma un
+`APP_PLAN_TRIAL_DAYS` (14). **Un account registrato nel minuto del deploy** dalla versione di prima nasce con
+`trial_owed` falso (il default) e non riceve la prova: dopo il deploy, `SELECT id FROM users WHERE created_at > '<ora del
+deploy>' AND NOT trial_owed AND trial_ends_at IS NULL;`, e per quelle righe `UPDATE users SET trial_owed = true WHERE id =
+'<id>';`. Tornare a una versione di prima dopo V245 regge (le colonne nuove non le mappa nessuno), ma un
 `PREMIUM` scritto a mano la versione di prima lo legge `FREE`.
 
 **V236: ogni quanti giorni chiedere un infortunio** (16/11, DECISIONI 2026-11-16 (4)). Due colonne nuove e vuote su

@@ -10,12 +10,14 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.dao.DataAccessException;
 import org.springframework.stereotype.Service;
 
 import com.github.benmanes.caffeine.cache.Cache;
 import com.github.benmanes.caffeine.cache.Caffeine;
 
 import app.myono.model.AccountStatus;
+import app.myono.model.AthletePlan;
 import app.myono.model.PlanInForce;
 import app.myono.model.UserAccount;
 import app.myono.repository.UserAccountRepository;
@@ -40,8 +42,9 @@ import app.myono.security.AdminAccounts;
  *
  * <p><b>La prova parte qui, alla prima lettura del piano di un account attivo che la aspetta</b>
  * ({@link UserAccountRepository#startTrial}): «dall'attivazione», senza che chi attiva - oggi un comando SQL, domani il
- * link di conferma - debba saperlo. La prima lettura arriva con la prima pagina che chiama il coach (la Home) o con «I
- * tuoi consensi». Un admin «Senza limiti» non la consuma: la sua parte quando sceglie di vivere un piano.
+ * link di conferma - debba saperlo. In pratica parte al primo accesso dopo l'attivazione: ogni pagina disegna il cassetto
+ * con «Uso di oggi», che chiede il piano. **È solo di chi è sul Gratuito e non è admin** (revisione del 22/11): un piano
+ * assegnato a mano vince sulla prova, e un admin che vive un piano lo vive com'è.
  *
  * <p><b>La cache.</b> Una risposta per atleta, con un tetto e una scadenza breve come ogni cache (dieci minuti): la
  * chiede ogni chiamata al modello, e una lettura della riga a ogni chiamata non serve. Una prova finita non resta in
@@ -130,16 +133,22 @@ public class AthletePlans {
             return new InForce(PlanInForce.FREE, null);
         }
         UserAccount account = found.get();
-        if (!account.isAdminLivesPlan() && admins.isAdmin(userId)) {
+        boolean admin = admins.isAdmin(userId);
+        if (admin && !account.isAdminLivesPlan()) {
             return new InForce(PlanInForce.UNLIMITED, null);
         }
-        Instant now = clock.instant();
-        Instant trialEnds = account.getTrialEndsAt();
-        if (trialEnds == null && account.isTrialOwed() && account.getAccountStatus() == AccountStatus.ACTIVE) {
-            trialEnds = startTrial(userId, now);
-        }
-        if (trialEnds != null && trialEnds.isAfter(now)) {
-            return new InForce(PlanInForce.TRIAL, trialEnds);
+        // La prova è di chi è sul Gratuito e non è admin (revisione del 22/11): un piano assegnato a mano - Pro o
+        // Premium a un tester - vince sulla prova, e un admin che sceglie un piano per provarlo lo vive com'è (regola
+        // 9 della 2026-11-21 (8)), senza quattordici giorni di Premium sopra.
+        if (!admin && account.getPlan() == AthletePlan.FREE) {
+            Instant now = clock.instant();
+            Instant trialEnds = account.getTrialEndsAt();
+            if (trialEnds == null && account.isTrialOwed() && account.getAccountStatus() == AccountStatus.ACTIVE) {
+                trialEnds = startTrial(userId, now);
+            }
+            if (trialEnds != null && trialEnds.isAfter(now)) {
+                return new InForce(PlanInForce.TRIAL, trialEnds);
+            }
         }
         return new InForce(PlanInForce.of(account.getPlan()), null);
     }
@@ -147,11 +156,18 @@ public class AthletePlans {
     /** La fine della prova appena partita, o di quella che un'altra richiesta ha fatto partire un istante prima. */
     private Instant startTrial(UUID userId, Instant now) {
         Instant until = now.plus(trialLength);
-        if (accounts.startTrial(userId, until) == 1) {
-            // L'id e la fine, mai l'email: una riga che dice quando è partita, per chi chiede «da quando sono in prova?».
-            log.info("Trial started for user {} until {}", userId, until);
-            return until;
+        try {
+            if (accounts.startTrial(userId, until) == 1) {
+                // L'id e la fine, mai l'email: una riga che dice quando è partita, per chi chiede «da quando sono in prova?».
+                log.info("Trial started for user {} until {}", userId, until);
+                return until;
+            }
+            return accounts.findTrialEndsAt(userId).orElse(null);
+        } catch (DataAccessException e) {
+            // Degrada, non rompe (revisione del 22/11): un UPDATE dentro una transazione in sola lettura di chi chiama, o
+            // il database che inciampa, non diventano un 500 su ogni pagina. La prova partirà alla prossima lettura.
+            log.warn("Trial not started for user {}: {}", userId, e.getClass().getSimpleName());
+            return null;
         }
-        return accounts.findTrialEndsAt(userId).orElse(null);
     }
 }

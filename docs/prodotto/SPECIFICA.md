@@ -280,7 +280,8 @@ informativo senza vendor lock-in.
 > piano), `trial_ends_at` (la fine della prova), `trial_owed` (la prova spetta e non è partita: vero per un account nuovo,
 > falso per gli iscritti di prima della V245, che non la ricevono) e `admin_lives_plan` (un admin che vive il piano salvato
 > invece di «Senza limiti»). **La prova di 14 giorni parte all'attivazione**: alla prima lettura del piano di un account
-> `ACTIVE` che la aspetta, con un `UPDATE` solo, una volta (`AthletePlans`). **Il piano in vigore si calcola e non si
+> `ACTIVE` che la aspetta (il primo accesso dopo l'attivazione), con un `UPDATE` solo, una volta (`AthletePlans`); è solo
+> di chi è sul Gratuito e non è admin: un piano assegnato a mano vince sulla prova. **Il piano in vigore si calcola e non si
 > salva**: un admin con `admin_lives_plan` falso è «Senza limiti», una prova in corso è «Prova Premium», altrimenti il
 > piano salvato. Decide chi non ha tetti all'AI (`AiBudgetGuard`) e cosa dice la carta dell'abbonamento; i tetti per piano
 > non ci sono ancora (lotto 4): Pro, Premium e la prova hanno quelli `paid`, il Gratuito quelli `free`, oggi uguali.

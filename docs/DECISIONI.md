@@ -51877,8 +51877,13 @@ PAID che diventa PRO** (in produzione sono tutti FREE).
 >   altrimenti il piano salvato. Una cache per atleta (10.000, dieci minuti) con `forget` per la pagina «Utenti».
 > - **La prova parte alla prima lettura del piano di un account attivo che la aspetta**, con un `UPDATE` condizionato solo
 >   (`UserAccountRepository.startTrial`): «dall'attivazione» senza che chi attiva lo sappia, oggi il comando SQL, domani il
->   link di conferma; due richieste insieme la fanno partire una volta, e non riparte. Un admin «Senza limiti» non la
->   consuma. 14 giorni, `app.plan.trial-days`.
+>   link di conferma; due richieste insieme la fanno partire una volta, e non riparte. In pratica parte **al primo accesso
+>   dopo l'attivazione** (ogni pagina chiede il piano per il cassetto): chi viene attivato lunedì ed entra venerdì comincia
+>   venerdì. 14 giorni, `app.plan.trial-days`.
+> - **La prova è solo di chi è sul Gratuito e non è admin** (dalla revisione indipendente): un piano assegnato a mano - Pro
+>   a un tester che è in prova - vince sulla prova e vale subito, e un admin che sceglie un piano per provarlo lo vive com'è,
+>   senza quattordici giorni di Premium sopra (regola 9 della (8)). Se l'`UPDATE` non riesce, la pagina non si rompe: vale il
+>   piano salvato, e la prova parte a una lettura dopo.
 > - **`AiBudgetGuard` chiede il piano in vigore**: senza tetti solo `UNLIMITED` (un admin che vive un piano ha i tetti di
 >   quel piano), e per i tetti Pro, Premium e prova prendono i `paid`, il Gratuito i `free`, che restano uguali. Il
 >   contesto della chat e il consumo nel menu restano dell'elenco degli admin: sono poteri, non tetti.
@@ -51888,7 +51893,9 @@ PAID che diventa PRO** (in produzione sono tutti FREE).
 > volta ogni dieci minuti per atleta, sempre, perché il piano in vigore decide anche chi è senza limiti e la sua lettura è
 > quella che fa partire la prova. Un piano cambiato a mano con SQL vale quindi entro dieci minuti. **Non fatto**: i tetti
 > per piano e i 1,50 € della prova (lotto 4), cosa vede chi finisce la prova, la pagina «Utenti» che scrive piano,
-> `plan_since` e `admin_lives_plan` (lotto 2), il mese dal giorno del rinnovo (punti 1 e 4).
+> `plan_since` e `admin_lives_plan` (lotto 2), il mese dal giorno del rinnovo (punti 1 e 4). **E una prova per persona,
+> non per account**: chi cancella l'account e si riscrive riceve un'altra prova, perché dell'account cancellato non resta
+> niente. Oggi la frena l'attivazione a mano; con il link di conferma e i 1,50 € della prova diventa un costo da decidere.
 
 ## 2026-11-21 (9) — La cartolina: «Salva l'immagine» e «Condividi» affiancati subito sotto, poi «Modifica la card» e «Cambia foto»
 

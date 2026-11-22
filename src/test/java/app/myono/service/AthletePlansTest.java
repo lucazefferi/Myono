@@ -93,15 +93,38 @@ class AthletePlansTest {
     }
 
     @Test
-    @DisplayName("un admin che vive un piano ha quel piano, come un atleta qualunque: prova compresa")
+    @DisplayName("un admin che vive un piano ha quel piano com'è: Gratuito compreso, senza la prova sopra")
     void anAdminLivingAPlanHasIt() {
         UserAccount admin = account(AthletePlan.PRO, AccountStatus.ACTIVE, false, null);
         when(admin.isAdminLivesPlan()).thenReturn(true);
         assertThat(plans(new AdminAccounts(accounts, ADMIN)).of(athlete)).isEqualTo(PlanInForce.PRO);
 
-        when(admin.isTrialOwed()).thenReturn(true);
+        UserAccount free = account(AthletePlan.FREE, AccountStatus.ACTIVE, true, null);
+        when(free.isAdminLivesPlan()).thenReturn(true);
         when(accounts.startTrial(eq(athlete), any())).thenReturn(1);
-        assertThat(plans(new AdminAccounts(accounts, ADMIN)).of(athlete)).isEqualTo(PlanInForce.TRIAL);
+        assertThat(plans(new AdminAccounts(accounts, ADMIN)).of(athlete)).isEqualTo(PlanInForce.FREE);
+        verify(accounts, never()).startTrial(any(), any());
+    }
+
+    @Test
+    @DisplayName("un piano assegnato a mano vince sulla prova: Pro a un tester in prova è Pro, e la prova non parte")
+    void anAssignedPlanWinsOverTheTrial() {
+        account(AthletePlan.PRO, AccountStatus.ACTIVE, false, MONDAY.plus(Duration.ofDays(5)));
+        assertThat(plans(AdminAccounts.none()).of(athlete)).isEqualTo(PlanInForce.PRO);
+
+        account(AthletePlan.PREMIUM, AccountStatus.ACTIVE, true, null);
+        assertThat(plans(AdminAccounts.none()).of(athlete)).isEqualTo(PlanInForce.PREMIUM);
+        verify(accounts, never()).startTrial(any(), any());
+    }
+
+    @Test
+    @DisplayName("se la prova non si può scrivere, la pagina non si rompe: vale il piano salvato, e riprova dopo")
+    void aFailedStartDegrades() {
+        account(AthletePlan.FREE, AccountStatus.ACTIVE, true, null);
+        when(accounts.startTrial(eq(athlete), any()))
+                .thenThrow(new org.springframework.dao.InvalidDataAccessResourceUsageException("read-only"));
+
+        assertThat(plans(AdminAccounts.none()).of(athlete)).isEqualTo(PlanInForce.FREE);
     }
 
     @Test
