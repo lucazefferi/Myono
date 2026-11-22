@@ -465,13 +465,20 @@
         <a class="manual-entry manual-entry-open" data-sheet-open="add-activity"
            th:href="@{/dashboard(aggiungi='')} + '#aggiungi-attivita'">
             <span class="manual-entry-plus" aria-hidden="true">+</span>
-            <span class="manual-entry-what" th:text="#{home.recent.add}">Start, log or plan an activity</span>
+            <span class="manual-entry-what" th:text="#{home.recent.add}">Start or log a workout</span>
         </a>
     </div>
     <div th:replace="~{fragments/last-session :: lastSession}"></div>
-    <div class="next-commands next-commands-one">
-        <div th:replace="~{fragments/manual-activity :: manualActivity}"></div>
-    </div>
+    <!--/* «Registra un allenamento» qui sotto non c'è più (22/11, Davide: «ridondante»): resta il suo foglio, che apre «Avvia o
+         registra un allenamento» in cima, e la conferma dopo il salvataggio, che sola ha la sua riga. */-->
+    <th:block th:with="manualButtonHidden=true">
+        <div class="next-commands next-commands-one" th:if="${manualSaved != null}">
+            <div th:replace="~{fragments/manual-activity :: manualActivity}"></div>
+        </div>
+        <th:block th:if="${manualSaved == null}">
+            <th:block th:replace="~{fragments/manual-activity :: manualActivity}"></th:block>
+        </th:block>
+    </th:block>
     <!--/* «I tuoi ultimi sette giorni» non sta più qui (Luca, 02/11: «toglilo dalla home e metti solo una voce in storico
          allenamento che apre il grafico»): è la pagina /sessions/settimana, fragments/seven-days :: chart. */-->
     </section>

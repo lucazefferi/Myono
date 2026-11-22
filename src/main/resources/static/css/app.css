@@ -19651,14 +19651,7 @@ details.plan-create-exercise-card[data-block-kind][open] {
 /* «+ Aggiungi una scheda a un giorno»: un antenato nel selettore, perche' button[class] pesa quanto una classe e un
    elemento. */
 .schedule-plan .schedule-plan-add,
-.schedule-plan .schedule-plan-add:active,
-/* La richiesta degli screenshot sotto il commento dell'ultima seduta (22/11): una riga che apre il foglio del caricamento, con
-   la sagoma del caricamento davanti; la sua frase va a capo, è il solo invito della carta. */
-.last-session-ask { display: flex; align-items: flex-start; gap: 8px; margin-top: 8px; font-size: 14px; line-height: 1.4;
-  color: var(--accent-text); text-decoration: none; }
-.last-session-ask .ico { flex: none; width: 18px; height: 18px; margin-top: 1px; }
-a.workout-load,
-a.workout-load:active {
+.schedule-plan .schedule-plan-add:active {
   display: block;
   width: 100%;
   min-height: 52px;
@@ -19674,7 +19667,17 @@ a.workout-load:active {
 }
 /* «Carica foto o file .FIT» sotto alle caselle di un allenamento (24/10, mock A), e nella pagina dell'allenamento: il
    tratteggiato dei comandi che aggiungono, con la sagoma del caricamento davanti alla parola. */
-a.workout-load { display: flex; align-items: center; justify-content: center; gap: 8px; text-decoration: none; }
+/* «Carica foto o file .FIT» è un bottone della casa dal 22/11 (Davide: «rendilo un bottone più evidente, perché addirittura anche
+   io mi ero dimenticato che era lì»): la faccia, il bordino e lo spessore di .btn, la parola e la sagoma nell'accento. Era una
+   scritta su un tratteggio, che si leggeva come un posto vuoto. */
+a.workout-load { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; margin-top: 16px;
+  text-decoration: none; color: var(--accent-text); }
+/* La richiesta degli screenshot sotto il commento dell'ultima seduta (22/11); fuori dai gruppi di selettori, dove una regola nel mezzo ne ruba la metà: una riga che apre il foglio del caricamento, con
+   la sagoma del caricamento davanti; la sua frase va a capo, è il solo invito della carta. */
+.last-session-ask { display: flex; align-items: flex-start; gap: 8px; margin-top: 8px; font-size: 14px; line-height: 1.4;
+  color: var(--accent-text); text-decoration: none; }
+.last-session-ask .ico { flex: none; width: 18px; height: 18px; margin-top: 1px; }
+
 .workout-load .ico { display: block; width: 18px; height: 18px; flex: none; }
 .schedule-plan-weeks { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; margin-top: 0; }
 /* Quattro in una riga anche a 360: «12 sett.» andava a capo dentro alla sua pastiglia (catture del 09/10). */

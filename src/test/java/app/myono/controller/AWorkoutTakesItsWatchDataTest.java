@@ -130,7 +130,7 @@ class AWorkoutTakesItsWatchDataTest {
         // Dal 24/10 (mock A di Luca) il caricamento e' sotto alle caselle, e la X e' l'ultima della colonna dei comandi.
         assertThat(html).as("niente piu' grafici con il «+»").doesNotContain("has-data-plus")
                 .doesNotContain("session-add-data");
-        assertThat(html.indexOf("class=\"workout-load\"")).as("il caricamento sotto alle caselle")
+        assertThat(html.indexOf("class=\"btn btn-secondary workout-load\"")).as("il caricamento sotto alle caselle")
                 .isGreaterThan(html.indexOf("class=\"metric-grid\""));
         int tools = html.indexOf("last-session-tools");
         assertThat(html.indexOf("<form class=\"session-delete\"")).as("la X nella colonna dei comandi, dopo i grafici")
@@ -152,6 +152,11 @@ class AWorkoutTakesItsWatchDataTest {
         assertThat(link).contains("data-sheet-open=\"carica-" + today + "\"")
                 .contains("Carica gli screenshot del tuo dispositivo");
         assertThat(html.indexOf("id=\"carica-" + today + "\"")).as("e il foglio che apre c'è").isPositive();
+        // Davide, 22/11: «Il commento nella home deve stare sopra alla carta che dice [...] la volta precedente».
+        int giornoPrima = html.indexOf("<details class=\"last-session-more\"");
+        assertThat(html.indexOf("id=\"comment-last_session\"")).as("il commento sopra «Il giorno prima»").isPositive()
+                .isLessThan(giornoPrima);
+        assertThat(ask).as("e la richiesta con lui").isLessThan(giornoPrima);
 
         ActivitySummary measured = new ActivitySummary(today, Instant.parse("2026-10-13T16:33:00Z"), SportType.RUNNING.id(),
                 null, 2029, 6000.0, 338.2, 150, 172, null, 170, null, 500, "WATCH", null, null, null, null);

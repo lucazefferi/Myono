@@ -32,19 +32,22 @@
 
 <th:block th:fragment="manualActivity">
 
-<div class="manual-entry">
+<!--/* manualButtonHidden (22/11, la Home): Davide, «Elimina il bottone di sotto registra un allenamento, perché è ridondante»: lo
+     apre «Avvia o registra un allenamento» in cima alla carta. Resta il foglio, che quel comando apre, e la conferma dopo il
+     salvataggio. */-->
+<div class="manual-entry" th:if="${manualButtonHidden != true or manualSaved != null}">
     <!--/* Sullo storico un collegamento a ?inserisci, con cui il server manda il foglio aperto: senza
          script un bottone qui non fa niente (26/09, taglio 5). Con lo script data-sheet-open lo apre
          come prima, e l'indirizzo non cambia. Sulla home il bottone di sempre: la home non cambia in
          questo taglio. Le due forme sotto un th:block ciascuna, con la condizione attorno. */-->
-    <th:block th:if="${manualBack != null}">
+    <th:block th:if="${manualBack != null and manualButtonHidden != true}">
         <a class="manual-entry-open" th:href="@{${manualBack}(inserisci=true)}" data-sheet-open="manual-sheet">
             <span class="manual-entry-plus manual-entry-done" aria-hidden="true"><span th:replace="~{fragments/icons :: icon('check')}"></span></span>
             <span class="manual-entry-kicker" th:text="#{manual.kicker}">Already done</span>
             <span class="manual-entry-what" th:text="#{manual.open}">Log a workout</span>
         </a>
     </th:block>
-    <th:block th:unless="${manualBack != null}">
+    <th:block th:if="${manualBack == null and manualButtonHidden != true}">
         <button class="manual-entry-open" type="button" data-sheet-open="manual-sheet">
             <span class="manual-entry-plus manual-entry-done" aria-hidden="true"><span th:replace="~{fragments/icons :: icon('check')}"></span></span>
             <span class="manual-entry-kicker" th:text="#{manual.kicker}">Already done</span>

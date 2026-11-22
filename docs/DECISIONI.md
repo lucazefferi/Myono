@@ -214,6 +214,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-11-17 — La carta Oggi si riscrive solo quando la condizione cambia fascia, ha sempre la riga «Chiedi», e la frase di riserva è un consiglio
 - 2026-11-22 — Gli atleti all'estero: la chat divide i giorni con la loro mezzanotte; il lavoro notturno dei piani andava già bene
 - 2026-11-22 (2) — Un allenamento si legge con i dati che ha: in chat la lettura senza ripetere lo schermo, in Home il commento ragionato e la richiesta degli screenshot
+- 2026-11-22 (3) — «Attività recenti»: «Carica foto o file .FIT» è un bottone, il commento sta sopra «Il giorno prima», via «Registra un allenamento» e «programma»
 
 ### Allenamenti, schede, programmi, calendario e percorso dell'atleta
 
@@ -51815,4 +51816,32 @@ numero: un tetto taglierebbe proprio le analisi lunghe che Davide vuole tenere.
 Provato: `CoachAnswerShapeTest` sulla forma nuova; `TheCoachReadsTheLapsTest.aRunWithOnlyTheBasicsSaysSo` (la riga sui dati c'è con
 la sola distanza e manca con battito e giri); `AWorkoutTakesItsWatchDataTest.aBareWorkoutAsksForTheScreenshots`, sulla carta resa;
 la carta resa in Chromium a 360 e 390, in Galassia e in Bento.
+
+## 2026-11-22 (3) — «Attività recenti»: «Carica foto o file .FIT» è un bottone, il commento sta sopra «Il giorno prima», via «Registra un allenamento» e «programma»
+
+Davide, 22/11, con due catture della carta cerchiate: *«Carica foto file fit, rendilo un bottone più evidente, perché addirittura
+anche io mi ero dimenticato che era lì. Mentre il commento nella home deve stare sopra alla carta che dice [...] la volta precedente,
+Elimina il bottone di sotto registra un allenamento, perché è ridondante che c'è già la voce sopra, e la voce sopra togli programma e
+lascia solo avvia o registra un allenamento»*.
+
+**Ora.**
+- **«Carica foto o file .FIT» è un bottone della casa** (`btn btn-secondary workout-load`): la faccia, il bordino e lo spessore di ogni
+  bottone, la parola e la sagoma nell'accento. Era una scritta su un tratteggio, come «+ Aggiungi una scheda a un giorno» (24/10, mock
+  A), e si leggeva come un posto vuoto. Vale anche in fondo alla pagina dell'allenamento: è lo stesso frammento.
+- **«Myono dice» sta subito sotto l'ultima seduta, sopra «Il giorno prima»**, con la richiesta degli screenshot sotto (la voce (2)):
+  sotto al giorno prima si leggeva come suo.
+- **Via «Registra un allenamento» in fondo alla carta** (`manualButtonHidden` sulla Home): lo apre già il comando in cima. Restano il
+  suo foglio, che quel comando apre, e la conferma dopo un salvataggio, che sola ha la sua riga.
+- **In cima «Avvia o registra un allenamento»**, e dal foglio che apre esce «Programma un'attività» (le sue due chiavi con lei):
+  programmare sta nel Calendario. Il foglio si apriva solo da qui.
+
+**E un difetto della voce (2), trovato qui e mai andato in produzione**: la regola di `.last-session-ask` era entrata in mezzo al
+gruppo di selettori di «+ Aggiungi una scheda a un giorno» e di «Carica foto o file .FIT», e il primo prendeva il suo stile al posto
+del tratteggio. È la trappola scritta in `static/CLAUDE.md` («deleting one selector from a grouped rule»): una regola nuova sta fuori
+dai gruppi.
+
+Provato: `AWorkoutTakesItsWatchDataTest.aBareWorkoutAsksForTheScreenshots` chiede il commento sopra «Il giorno prima» (rossa
+sull'ordine di prima); `TheLastSessionTakesAFingerTest` chiede alla cascata il bottone (niente tratteggio, l'ombra dei bottoni);
+`TheAddActivityAsksFirstTest`, `TheHomeTellsPlanningFromRecordingTest`, `TheLiveRunPagesRenderTest` e `TheDatesTheyMarkedTest` sulle
+due strade; la carta resa a 360 e 390, in Galassia e in Bento.
 

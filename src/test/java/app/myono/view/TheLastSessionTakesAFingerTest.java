@@ -199,16 +199,19 @@ class TheLastSessionTakesAFingerTest {
      * giorno», a tutta larghezza, senza la faccia dei bottoni: un comando che aggiunge, non il comando della pagina.
      */
     @Test
-    @DisplayName("«Carica foto o file .FIT» e' un tratteggiato a tutta larghezza sotto alle caselle")
+    @DisplayName("«Carica foto o file .FIT» e' un bottone della casa a tutta larghezza sotto alle caselle (22/11)")
     void theUploadIsADashedCommand() throws IOException {
+        // Dal 22/11 non piu' tratteggiato (Davide: «rendilo un bottone più evidente, perché addirittura anche io mi ero
+        // dimenticato che era lì»): la faccia e lo spessore di .btn, la parola nell'accento.
         Cascade css = Cascade.app();
-        List<El> load = with(with(CARD, El.of("div.last-session-block")), El.of("a.workout-load").at(false, true));
+        List<El> load = with(with(CARD, El.of("div.last-session-block")),
+                El.of("a.btn.btn-secondary.workout-load").at(false, true));
         for (Context context : List.of(Context.PHONE, Context.PHONE_WITHOUT_SCRIPT)) {
-            assertThat(value(css, load, "border", context)).isEqualTo("1.5px dashed var(--line)");
+            assertThat(String.valueOf(value(css, load, "border", context))).doesNotContain("dashed");
             assertThat(value(css, load, "width", context)).isEqualTo("100%");
             assertThat(value(css, load, "display", context)).isEqualTo("flex");
-            assertThat(value(css, load, "box-shadow", context)).isEqualTo("none");
-            assertThat(px(css, load, "min-height", context)).isGreaterThanOrEqualTo(44);
+            assertThat(value(css, load, "color", context)).isEqualTo("var(--accent-text)");
+            assertThat(String.valueOf(value(css, load, "box-shadow", context))).isNotEqualTo("none");
         }
     }
 
