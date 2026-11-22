@@ -417,9 +417,17 @@ test('the security checks of the CI cannot be switched off quietly', () => {
   assert.match(gate, /\^\(pom\\\.xml\|/, 'una PR che cambia il pom fa il controllo');
   assert.ok(steps(job(/name: Dependency-Check/)).some(step => step.includes(onlyWhenLibrariesChange)
       && /name: Dependency-Check\n/.test(step + '\n')), 'il controllo vero è dietro il passo che decide');
-  for (const text of [job(/name: Dependency-Check/), job(/name: Gitleaks/)]) {
-    assert.doesNotMatch(text, /^    if:|continue-on-error/m, 'il lavoro intero non si salta');
-  }
+  // Dal 22/11 una PR di soli documenti salta Dependency-Check (DECISIONI 2026-11-22 (5)): l'unico if ammesso sul lavoro
+  // intero è quello, dietro il lavoro «Cosa cambia», che legge i file della PR e fallisce se il confronto fallisce.
+  // Gitleaks non si salta mai, nemmeno lì: un segreto si può incollare anche in un documento.
+  const onlyWithCode = "if: needs.changes.outputs.code == 'true'";
+  const wholeCheck = job(/name: Dependency-Check/).split('\n').filter(line => line.trim() !== onlyWithCode).join('\n');
+  assert.doesNotMatch(wholeCheck, /^    if:|continue-on-error/m, 'il lavoro intero non si salta');
+  assert.doesNotMatch(job(/name: Gitleaks/), /^    (?:if|needs):|continue-on-error/m, 'Gitleaks non si salta mai');
+  const changes = job(/name: Cosa cambia/);
+  assert.ok(changes, 'il lavoro che decide se la PR è di soli documenti');
+  assert.match(changes, /grep -qvE '\^docs\/\|\\\.md\$'/, 'solo docs/ e i file .md sono documenti');
+  assert.doesNotMatch(changes, /continue-on-error|\|\| *true/, 'un confronto che fallisce non salta niente');
 
   for (const step of guarded.filter(step => /Trivy \(/.test(step))) {
     assert.match(step, /--skip-files \/app\/BOOT-INF\/classes\/META-INF\/sbom\/application\.cdx\.json/,

@@ -51433,7 +51433,11 @@ le build senza pagare, e sulla proposta di saltarla lì: *«che senso ha aprire,
 file `.md`) i test, Dependency-Check e le prove dell'app si saltano, e **Gitleaks gira lo stesso**. Basta un file d'altro tipo e
 parte tutto. La prima versione (`paths-ignore`, unita con la #173) saltava la CI intera, Gitleaks compreso: un segreto incollato
 in un documento - OPERAZIONI parla di segreti - arrivava su `main` senza controllo. Visto preparando la stessa regola per
-Fedelix, e corretto subito. L'app non legge nessun file `.md` (cercato il 22/11 in `src/main`), quindi un documento non
+Fedelix, e corretto subito. E la #174 aveva lasciato rossa su `main` la prova dell'app mobile che tiene i controlli di sicurezza
+della CI (`native-projects.test.mjs`, «the security checks of the CI cannot be switched off quietly»): chiedeva che il lavoro di
+Dependency-Check non avesse un `if:`, e la #174 gliene aveva messo uno. La CI non partiva per i minuti finiti, e l'ho vista
+lanciando le prove dell'app a mano per il ramo dell'app nuova. Ora la prova ammette quel solo `if:`, chiede che il lavoro
+«Cosa cambia» ci sia, guardi solo `docs/` e i `.md` e non abbia scappatoie, e che Gitleaks non abbia né `if:` né `needs:`. L'app non legge nessun file `.md` (cercato il 22/11 in `src/main`), quindi un documento non
 cambia quello che arriva agli atleti. **La rete che resta**: le prove che leggono i documenti (il sommario di DECISIONI, la
 pagina dei limiti, il memo dello scan, l'indice dei documenti) girano nell'hook prima di ogni commit di Claude Code; una
 PR di soli documenti si unisce con l'ok di Luca come le altre.
