@@ -115,12 +115,20 @@ public class DietPlanController {
     /**
      * «Pasti e nutrizione» (22/11, Davide: *«compartimentare ogni sezione [...] pasti e nutrizione deve aprire lo storico con il
      * comando per impostare i tetti»*): lo storico dei pasti in una pagina sua, con le stesse pastiglie del foglio (Macro / Kcal,
-     * S · M · Tutto) e la riga degli obiettivi. Il monitor di oggi resta {@code /diet}, e il piano alimentare la sua voce.
+     * S · M · Tutto) e la riga degli obiettivi, con il loro foglio. Il monitor di oggi resta {@code /diet}, e il piano alimentare
+     * la sua voce.
      */
     @GetMapping("/diet/pasti")
     public String meals(@RequestParam Map<String, String> asked, Model model) {
+        UUID userId = currentUser.get().id();
+        // Il foglio degli obiettivi vive anche qui (22/11): il riempitore della carta gli dà i tetti, la stima e un rifiuto
+        // tornato nel flash; poi la pagina dice che è lei, perché il modulo torni qui e non al monitor.
+        cardModel.putOn(model, userId);
         model.addAttribute("foodPage", NutritionCardModel.MEALS_PAGE);
-        cardModel.putTrendOn(model, currentUser.get().id(), asked);
+        // Il solo foglio di questa pagina è quello degli obiettivi: ?settimana delle pastiglie o ?pasto non aprono niente qui.
+        String open = NutritionCardModel.sheetToOpen(model, asked);
+        model.addAttribute("openSheet", "obiettivi".equals(open) ? open : null);
+        cardModel.putTrendOn(model, userId, asked);
         return "diet/meals";
     }
 

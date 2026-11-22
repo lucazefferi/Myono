@@ -52139,12 +52139,15 @@ nutrizionale, mettici anche una voce monitor nutrizionale, ma comunque l'utente 
 - **«Piano alimentare»** come prima, alla scheda della nutrizionista in fondo a `/diet`.
 - **«Monitor nutrizionale»** apre `/diet`, la pagina che prima apriva «Pasti e nutrizione».
 
-**Una scelta, da dire**: «Imposta i miei obiettivi» apre il foglio degli obiettivi sul monitor (`/diet?obiettivi`), non sulla
-pagina dello storico. Il foglio salva e ridisegna la carta del giorno, che sta sul monitor: lì i tetti nuovi si vedono subito
-contro quello che si è mangiato oggi. Portarlo sulla pagina dello storico vuol dire una terza pagina di ritorno per tutti i moduli
-del cibo (`NutritionController.Answer`), che oggi ne conosce due.
+**Il foglio degli obiettivi sta sulla pagina** (Davide, alla domanda se aprirlo sul monitor: *«Insegna terza pagina a cui
+tornare»*). «Imposta i miei obiettivi» apre lo stesso foglio del monitor (`fragments/nutrition-card :: targetsSheet`, un frammento
+suo), e i moduli del cibo tornano a tre pagine invece di due (`NutritionController.pageOf`: la Home, «Pasti e nutrizione», il
+monitor per tutto il resto - un elenco chiuso, un indirizzo che non c'è torna al monitor). Sulla pagina dello storico il modulo
+parte senza htmx, perché non c'è la carta del giorno da scambiare: salvato torna a `/diet/pasti#andamento`, rifiutato si riapre lì
+con quello che era scritto.
 
 **Non fatto**: il piano alimentare non ha una pagina sua; resta in fondo al monitor, con l'ancora.
 
-Provato: `TheNutritionHistoryIsDrawnTest.theMealsPage` (la pagina con gli obiettivi, lo storico, le pastiglie verso se stessa,
-senza X), `TheDrawerHasTheMockGroupsTest` (le tre voci in quest'ordine); la pagina e il menu in Chromium, nei due stili.
+Provato: `ARefusedTargetComesBackAsTypedTest.theMealsPageIsAThirdWayBack` (la pagina con la riga, lo storico e il foglio aperto
+senza htmx; salvato e rifiutato tornano lì; un indirizzo fuori elenco torna al monitor), vista fallire con due pagine sole;
+`TheDrawerHasTheMockGroupsTest` (le tre voci in quest'ordine); la pagina, il foglio e il menu in Chromium, nei due stili.

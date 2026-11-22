@@ -422,14 +422,16 @@
       NutritionCardModel), with the sentence in its slot; with a script the slot is filled in place and
       the sheet is not swapped.
     */-->
-    <dialog class="checkin-dialog" id="obiettivi"
-            th:with="apre=${openSheet == 'obiettivi'}"
+    <!--/* Un frammento suo dal 22/11: lo usa anche «Pasti e nutrizione» (diet/meals), che non ha la carta da scambiare -
+         lì il modulo parte senza htmx e il server torna alla pagina (NutritionController.pageOf). */-->
+    <dialog th:fragment="targetsSheet" class="checkin-dialog" id="obiettivi"
+            th:with="apre=${openSheet == 'obiettivi'}, onMeals=${foodPage == '/diet/pasti'}"
             th:attr="open=${apre} ? 'open' : null, data-sheet-autoopen=${apre} ? '1' : null,
                      data-sheet-autoopen-drop=${apre} ? 'obiettivi' : null, aria-label=#{nutrition.targets.edit}">
         <form class="checkin-form macro-edit-form" th:action="@{/nutrition/targets}" method="post"
               th:object="${macroTargets}"
-              th:hx-post="@{/nutrition/targets}" hx-target="#nutrition" hx-swap="outerHTML"
-              hx-disabled-elt="find .checkin-submit">
+              th:attr="hx-post=${onMeals} ? null : @{/nutrition/targets}, hx-target=${onMeals} ? null : '#nutrition',
+                       hx-swap=${onMeals} ? null : 'outerHTML', hx-disabled-elt=${onMeals} ? null : 'find .checkin-submit'">
             <input type="hidden" name="back" th:value="${foodPage}">
             <header class="checkin-dialog-head">
                 <div>

@@ -104,25 +104,4 @@ class TheNutritionHistoryIsDrawnTest {
 
         assertThat(sheet).contains("Nessun pasto registrato in questo periodo").doesNotContain("<svg class=\"trend-chart");
     }
-
-    /**
-     * «Pasti e nutrizione» del menu (22/11, Davide: «deve aprire lo storico con il comando per impostare i tetti»): lo storico
-     * è la pagina, con la riga degli obiettivi sopra, le pastiglie che restano sulla pagina e niente X.
-     */
-    @Test
-    @DisplayName("la pagina «Pasti e nutrizione»: gli obiettivi, lo storico intero, le pastiglie verso se stessa, senza X")
-    void theMealsPage() {
-        Map<String, Object> model = new HashMap<>();
-        model.put("nutritionTrend", week(Figure.MACRO));
-        model.put("foodPage", "/diet/pasti");
-        model.put("when", new AvailableInTheAppTest.Clock(java.time.ZoneId.of("Europe/Rome")));
-        String page = TemplatePages.view("diet/meals :: main", model);
-
-        assertThat(page).contains("<h1 class=\"page-title\">Pasti e nutrizione</h1>")
-                .contains("href=\"/diet?obiettivi=true#obiettivi\"").contains(">Imposta i miei obiettivi<")
-                .contains("id=\"storico\"").contains("class=\"macro-line\"").contains("data-chart-touch")
-                .contains("href=\"/diet/pasti?settimana=true&amp;vista=m&amp;grafico=macro\"")
-                .contains("hx-get=\"/diet/storico?da=pasti&amp;vista=m&amp;grafico=macro\"")
-                .doesNotContain("data-sheet-close");
-    }
 }
