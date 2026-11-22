@@ -1051,8 +1051,10 @@ window.myonoSchermoAcceso = (function () {
         // A value shows where a finger asks for it, and nowhere else. With Chart.js's default events
         // a finger scrolling the page was a touchmove on every chart it crossed, and each one kept
         // a label nobody had asked for: «queste scritte non devono apparire di default ma solo quando
-        // utente clicca un punto» (25/09). A tap is a click; a scroll is not.
-        events: ['click'],
+        // utente clicca un punto» (25/09). Dal 22/11 il dito tenuto e spostato di lato aggiorna il valore (la regola
+        // dei grafici, «Il dito sui grafici»): il canvas ha touch-action: pan-y, quindi in verticale la pagina scorre e
+        // il browser manda pointercancel, che qui sotto toglie il valore se il dito non si era mosso di lato.
+        events: ['pointerdown', 'pointermove', 'click'],
         interaction: { mode: 'index', intersect: false },
         scales: {
           x: { ticks: { maxTicksLimit: 6, color: muted }, grid: { display: false } },
@@ -1062,9 +1064,27 @@ window.myonoSchermoAcceso = (function () {
         },
         plugins: {
           legend: { labels: { color: ink } },
-          tooltip: asRead ? { callbacks: { label: (item) => `${item.dataset.label}: ${asRead(item.parsed.y)}` } } : {},
+          // Sopra al punto, non sopra al dito: il dito copre quello che sta sotto (22/11).
+          tooltip: { yAlign: 'bottom', ...(asRead ? { callbacks: { label: (item) => `${item.dataset.label}: ${asRead(item.parsed.y)}` } } : {}) },
         },
       },
+    });
+    // Un dito che parte sul grafico e scorre la pagina non è una domanda: il browser prende il gesto (pointercancel), e
+    // senza uno spostamento di lato il valore se ne va, come in «Il dito sui grafici».
+    let start = null;
+    canvas.addEventListener('pointerdown', (event) => { start = { x: event.clientX, side: false }; });
+    canvas.addEventListener('pointermove', (event) => {
+      if (start && Math.abs(event.clientX - start.x) > 10) start.side = true;
+    });
+    canvas.addEventListener('pointerup', () => { start = null; });
+    canvas.addEventListener('pointercancel', () => {
+      const chart = Chart.getChart(canvas);
+      if (chart && start && !start.side) {
+        chart.setActiveElements([]);
+        chart.tooltip.setActiveElements([], { x: 0, y: 0 });
+        chart.update();
+      }
+      start = null;
     });
   }
 

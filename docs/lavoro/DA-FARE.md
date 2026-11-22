@@ -4605,7 +4605,7 @@ di Sentry (`SENTRY_DSN`) e la ping key di Healthchecks; l'ok all'informativa con
 **Se non si fa.** Si continua a sapere dei guasti dagli atleti o leggendo i registri, e un lavoro della notte che si ferma
 si vede solo quando manca quello che produce.
 
-## 99. I grafici: periodi, medie, fasce e il dito, su tutti — *lotto 1 fatto il 22/11 (il dito, il peso, il check-up con il sonno rilevato); resta il lotto 2*
+## 99. I grafici: periodi, medie, fasce e il dito, su tutti — *fatto il 22/11: lotto 1 (il dito, il peso, il check-up con il sonno rilevato) e lotto 2 (il dito su tutti gli altri)*
 
 Davide, 22/11, con il grafico del peso a punte: *«bisogna fare una media, perché [con] il totale ci sono troppe rilevazioni [...] e
 la stessa identica cosa va fatta anche nel riepilogo delle voci del checkup [...] non deve essere tutto punte»*; poi, visti i mock:
@@ -4617,13 +4617,12 @@ ha i suoi periodi, le medie, la fascia e il dito»); il mock in DECISIONI 2026-1
 medie, la fascia e le pesate come puntini a 30 giorni (`WeightChart`); il check-up con 7 · 30 · 90 come prima, le medie, la fascia,
 i puntini a 7 e 30, e la qualità del sonno con le ore rilevate (`DailyCheckInTrendView`, `HealthSleepRepository.nightsBetween`).
 
-**Resta, lotto 2.** Il dito, e dove servono i periodi e le medie, sugli altri grafici: Salute (calorie, passi, sonno), lo storico
-dell'alimentazione, gli esami, i carichi degli esercizi, le schede a blocchi, e i grafici dell'allenamento (Chart.js: oggi un tocco
-secco, `events: ['click']`). Si misura col dito vero via CDP, per il gesto e per lo scorrimento della pagina
-(`src/main/resources/static/CLAUDE.md`, «Due gesti su un dito solo»).
+**Fatto, lotto 2 (22/11).** Il dito su Salute (calorie, passi, sonno), lo storico dell'alimentazione, gli esami, i carichi degli
+esercizi e le schede a blocchi, con il fumetto comune (`fragments/chart-touch`); le sedute dei carichi e dei blocchi al loro giorno; i
+grafici dell'allenamento (Chart.js) con il dito di lato e il valore sopra al punto (DECISIONI 2026-11-22 (9)). Resta da provare col
+dito vero di un telefono, dopo il deploy.
 
-*Se non si fa:* gli altri grafici restano senza il valore sotto al dito, e la regola scritta descrive grafici che l'app non ha
-ancora tutti.
+*Chiusa*: la regola vale per i grafici nuovi.
 
 ## 13. Promemoria — tutto quello che resta, in una tabella
 
@@ -4684,7 +4683,7 @@ ragione va in `docs/DECISIONI.md`. Il dettaglio di ogni sessione è nella §6, s
 | **§96** | Il resto del lotto B | ~~il disco sulle altre foto, il conto in misura, i 429 e 503 che si vedono~~ fatti il 15/11; ~~il rifiuto acceso~~ fatto il 22/11, con i tetti di prima | — | fatto (22/11) |
 | **§97** | I piani nell'app | il Premium nel codice, i tetti per piano, il Gratuito senza AI automatica con 3 foto al mese, la prova di 14 giorni, la riorganizzazione per piano, il tetto di spesa al mese, la pagina «Utenti» per scegliere il piano dei tester | i pagamenti veri (la pagina «Utenti» no) | deciso (21/11), da fare |
 | **§98** | Gli avvisi come in Fedelix | Sentry per gli errori del server (senza dati personali, informativa nuova), Healthchecks.io per le cose che si fermano in silenzio, UptimeRobot per il sito da fuori, le notifiche di Railway | gli account e le chiavi su Railway, l'ok all'informativa | in lista (22/11) |
-| **§99** | I grafici: periodi, medie, fasce e il dito | lotto 1 fatto (il dito, il peso, il check-up con il sonno rilevato); lotto 2: il dito su Salute, alimentazione, esami, carichi, schede a blocchi e allenamento | — | in corso (22/11) |
+| ~~**§99**~~ | ~~I grafici: periodi, medie, fasce e il dito~~ | fatti i due lotti il 22/11: il peso e il check-up con periodi e medie, il dito su tutti i grafici | — | **fatta (22/11)** |
 | **§91** | La CI come in Fedelix, il resto | la protezione di `main` su GitHub (GitHub Pro); il ramo `develop` con l'ambiente di test | il conto di GitHub Actions; GitHub Pro | controlli e SpotBugs bloccante fatti (13/11), il resto in lista |
 | ~~**§50**~~ | Niente grassetto fuori dai titoli | fatta: i titoli a 500, tutto il resto a 400 (`NothingIsBoldButTitlesTest`) | — | fatta il 31/10 |
 | **§51** | Alleggerire il codice senza cambiare quello che fa | il CSS diviso e potato, le quattro classi più grandi spezzate, l'archivio delle decisioni | nessuno | deciso il 31/10, in lista |

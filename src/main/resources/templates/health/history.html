@@ -116,7 +116,9 @@
         <!--/* La curva si disegna da sinistra e accende i pallini che incontra, ogni volta che la pagina si apre (23/10: «I
              grafici e i valori devono sempre presentare animazione di crescita»): data-when-seen senza data-seen-once,
              il disegno del grafico del peso. Da ferma è intera. */-->
-        <svg class="trend-chart" viewBox="0 0 320 108" role="img" data-when-seen
+        <div class="chart-touch" data-chart-touch>
+        <div th:replace="~{fragments/chart-touch :: bubble}"></div>
+        <svg class="trend-chart" viewBox="0 0 320 108" role="img" data-when-seen tabindex="0"
              th:with="named=#{${figure.messageKey('title')}}"
              th:attr="aria-label=#{phone.history.chartLabel(${named})}">
             <g th:each="rule : ${history.grid(#locale)}">
@@ -135,7 +137,22 @@
                     th:attr="cx=${dot.x()}, cy=${dot.y()}"/>
             <circle class="trend-dot is-last" r="4" th:with="last=${history.lastDot()}"
                     th:classappend="${history.lightsAt(last)}" th:attr="cx=${last.x()}, cy=${last.y()}"/>
+            <line class="chart-guide" hidden x1="0" x2="0" y1="6" y2="100"/>
+            <circle class="chart-hit" r="6" hidden cx="0" cy="0"/>
         </svg>
+        <!--/* I punti che il dito trova (22/11): uno per pallino, nello stesso ordine, con le parole della riga sotto. */-->
+        <ol class="chart-points" hidden>
+            <li th:each="dot, at : ${history.dots()}" th:with="point=${history.points()[at.index]}"
+                th:attr="data-x=${dot.x()}, data-y=${dot.y()}">
+                <span data-when th:text="${history.periodLabel(point, #locale)}">ven 23 ott</span>
+                <span data-value th:text="${history.isSleep()} ? ${history.label(point.value(), #locale)}
+                        : ${history.label(point.value(), #locale)} + ' ' + #{${figure.messageKey('unit')}}">8.607 passi</span>
+                <span data-sub th:if="${point.active() != null}"
+                      th:text="#{phone.history.calories.active(${history.label(point.active(), #locale)})}">708 attive</span>
+                <span data-sub th:unless="${history.byDay()}" th:text="#{phone.history.days(${point.days()})}">· 4 giorni</span>
+            </li>
+        </ol>
+        </div>
         <p class="trend-span">
             <span th:text="${history.spanFromLabel(#locale)}">17 Oct</span>
             <span th:text="${history.spanToLabel(#locale)}">22 Oct</span>

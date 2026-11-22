@@ -94,9 +94,10 @@ importati)»*, poi *«prendi una regola anche per grafici futuri»*). Un grafico
   (`.chart-bubble`), la riga e il punto acceso (`.chart-guide`, `.chart-hit`, `.chart-hit-2`) e l'elenco nascosto dei punti
   (`.chart-points > li` con `data-x`, `data-y`, `data-y2` e le parole del fumetto scritte dal server nella lingua della pagina);
   lo script è «Il dito sui grafici» in `app.js`, e non scrive una parola sua. La fascia e i puntini sono `.chart-band` e
-  `.chart-reading` (`app.css`). L'ultimo periodo si chiama «Tutto», «All» in inglese. **Fatti**: il peso (`WeightChart`) e il
-  check-up (`DailyCheckInTrendView`); gli altri - Salute, alimentazione, esami, carichi, schede a blocchi, allenamento - sono la
-  DA-FARE §99.
+  `.chart-reading` (`app.css`). L'ultimo periodo si chiama «Tutto», «All» in inglese. **Fatti tutti** (22/11): il peso
+  (`WeightChart`) e il check-up (`DailyCheckInTrendView`) con i periodi e le medie; Salute, alimentazione, esami, carichi, schede a
+  blocchi con il dito, e il fumetto da `fragments/chart-touch :: bubble`; l'allenamento (Chart.js) con il dito di lato e il valore
+  sopra al punto (DECISIONI 2026-11-22 (9)). Un grafico nuovo nasce con tutto questo.
 
 **Una foto sfumata in una carta e' piena dal 60% della larghezza della carta** (Luca, 03/11: *«tutte le immagini sfumate nelle
 card dell'applicazione devono avere le sfumature che ricadono nello stesso punto orizzontalmente e, dove possibile, anche

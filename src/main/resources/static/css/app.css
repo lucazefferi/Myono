@@ -4255,6 +4255,8 @@ a.memory-card:hover .memory-more { color: var(--accent-text); }
    Una definizione sola, e sta dove sta il componente: cerca `.metric-grid` nella sezione
    "ultima seduta". Qui non resta niente. */
 .chart-box { position: relative; height: 210px; margin-top: 16px; }
+/* Il dito di lato legge il valore, in verticale la pagina scorre (22/11, la regola dei grafici). */
+.chart-box canvas { touch-action: pan-y; }
 .chart-hint { font-size: 12.5px; margin-top: 16px; }
 
 /* I lap: la tabella di Garmin, righe sottili e numeri incolonnati a destra, il totale in grassetto
@@ -9498,6 +9500,9 @@ body.is-dragging-session * {
 .chart-guide { stroke: var(--ink); stroke-width: 1; opacity: .45; }
 .chart-hit { fill: var(--accent-text); stroke: var(--bg); stroke-width: 2.5; }
 .chart-hit.chart-hit-2 { fill: var(--accent-2); }
+/* Sulle pagine dell'andamento del telefono il punto acceso ha il colore della sua linea (23/10, «Calorie arancione»). */
+.phone-history .chart-hit:not(.chart-hit-2) { fill: var(--phone-line); }
+.phone-history .chart-bubble-value { color: var(--phone-line); }
 .chart-bubble {
   position: absolute;
   bottom: calc(100% - 8px);

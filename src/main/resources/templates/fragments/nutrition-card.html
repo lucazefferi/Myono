@@ -1071,7 +1071,9 @@
                  vista (Luca, 23/10: «I grafici e i valori devono sempre presentare animazione di crescita»; 07/11: «non carica
                  più il grafico con l'animazione nel tempo»): data-when-seen senza data-seen-once, il disegno del grafico del
                  telefono. Da ferme sono intere. */-->
-            <svg class="trend-chart nutrition-chart" viewBox="0 0 320 138" role="img" data-when-seen
+            <div class="chart-touch" data-chart-touch>
+            <div th:replace="~{fragments/chart-touch :: bubble}"></div>
+            <svg class="trend-chart nutrition-chart" viewBox="0 0 320 138" role="img" data-when-seen tabindex="0"
                  th:attr="aria-label=${t.isMacro()} ? #{nutrition.trend.chartMacro} : #{nutrition.trend.chartKcal}">
                 <g th:each="rule : ${t.grid()}">
                     <line class="trend-grid" x1="36" x2="300" th:attr="y1=${rule.y()}, y2=${rule.y()}"/>
@@ -1096,7 +1098,20 @@
                 </th:block>
                 <text class="trend-grid-label" y="134" text-anchor="middle" th:each="tick : ${t.ticks()}"
                       th:attr="x=${tick.x()}" th:text="${#strings.toUpperCase(when.formatDate(tick.from(), t.tickPattern()))}">VEN</text>
+                <line class="chart-guide" hidden x1="0" x2="0" y1="6" y2="122"/>
+                <circle class="chart-hit" r="6" hidden cx="0" cy="0"/>
             </svg>
+            <!--/* I punti che il dito trova (22/11): il giorno, la settimana o il mese, le kcal, e con i macro i tre grammi. */-->
+            <ol class="chart-points" hidden>
+                <li th:each="dot, at : ${t.dots(t.isMacro() ? 'carbs' : 'kcal')}" th:with="p=${t.points()[at.index]}"
+                    th:attr="data-x=${dot.x()}, data-y=${dot.y()}">
+                    <span data-when th:text="${when.formatDate(p.from(), t.rowPattern())}">lun 03/08</span>
+                    <span data-value th:text="${p.kcalRounded()} + ' kcal'">2100 kcal</span>
+                    <span data-sub th:if="${t.isMacro()}"
+                          th:text="${p.carbsRounded()} + ' C · ' + ${p.proteinRounded()} + ' P · ' + ${p.fatRounded()} + ' G'">250 C · 150 P · 60 G</span>
+                </li>
+            </ol>
+            </div>
         </th:block>
 
         <th:block th:if="${t.hasData()}">

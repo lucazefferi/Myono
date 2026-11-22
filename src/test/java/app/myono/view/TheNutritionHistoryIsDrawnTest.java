@@ -92,6 +92,9 @@ class TheNutritionHistoryIsDrawnTest {
                 .contains(">Le settimane<").contains("media al giorno").doesNotContain(" C</span>")
                 .contains("href=\"/diet?settimana=true&amp;vista=m&amp;grafico=macro\"")
                 .contains("hx-get=\"/diet/storico?da=diet&amp;vista=m&amp;grafico=macro\"");
+        assertThat(sheet).as("il dito (22/11): il fumetto, il grafico che prende il fuoco, un punto per settimana con le kcal")
+                .contains("data-chart-touch").contains("class=\"chart-bubble\"").contains("tabindex=\"0\"")
+                .contains("class=\"chart-hit\"").contains("<span data-value>3426 kcal</span>");
     }
 
     @Test

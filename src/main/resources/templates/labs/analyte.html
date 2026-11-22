@@ -55,7 +55,9 @@
 
         <th:block th:if="${trend.hasTrend()}">
         <!--/* Si disegna da sinistra quando la pagina si apre, come gli altri andamenti (data-when-seen). */-->
-        <svg class="trend-chart lab-chart" viewBox="0 0 320 108" role="img" data-when-seen
+        <div class="chart-touch" data-chart-touch>
+        <div th:replace="~{fragments/chart-touch :: bubble}"></div>
+        <svg class="trend-chart lab-chart" viewBox="0 0 320 108" role="img" data-when-seen tabindex="0"
              th:attr="aria-label=#{labs.analyte.chartLabel(${latest.name()})}">
             <rect class="lab-band" x="36" width="264" th:if="${trend.bandHeight() != null}"
                   th:attr="y=${trend.bandTop()}, height=${trend.bandHeight()}"/>
@@ -74,7 +76,20 @@
                     th:attr="cx=${dot.x()}, cy=${dot.y()}"/>
             <circle class="trend-dot is-last" r="4" th:with="last=${trend.lastDot()}"
                     th:classappend="${last.out()} ? 'is-out'" th:attr="cx=${last.x()}, cy=${last.y()}"/>
+            <line class="chart-guide" hidden x1="0" x2="0" y1="6" y2="100"/>
+            <circle class="chart-hit" r="6" hidden cx="0" cy="0"/>
         </svg>
+        <!--/* I punti che il dito trova (22/11): il prelievo, il suo valore nell'unità della curva, e com'era giudicato. */-->
+        <ol class="chart-points" hidden>
+            <li th:each="dot, at : ${trend.dots()}"
+                th:with="point=${trend.points()[at.index]}, line=${point.reading().line()}"
+                th:attr="data-x=${dot.x()}, data-y=${dot.y()}">
+                <span data-when th:text="${trend.dayLabel(point, #locale)}">21 ott 2026</span>
+                <span data-value th:text="${trend.valueLabel(point, #locale)} + ' ' + ${trend.unit()}">28 ng/mL</span>
+                <span data-sub th:text="#{${'labs.flag.' + line.flag().id()}}">basso</span>
+            </li>
+        </ol>
+        </div>
         <p class="trend-span">
             <span th:text="${trend.fromLabel(#locale)}">15 Mar 26</span>
             <span th:text="${trend.toLabel(#locale)}">21 Oct 26</span>
