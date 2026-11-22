@@ -4491,7 +4491,7 @@ insider infrastrutturale.
 > c'è una build firmata da nominare. `PublicPathsTest` li ha nell'elenco.
 > **[v4.240] (2026-10-19)** Tolti tutti e due, con il webhook del collegamento esterno: servivano solo al ritorno da quel
 > collegamento, uscito dall'applicazione.
-> **[v4.600] (2026-11-22)** Torna `/.well-known/apple-app-site-association`, solo per le password: dice
+> **[v4.601] (2026-11-22)** Torna `/.well-known/apple-app-site-association`, solo per le password: dice
 > `webcredentials` con l'app iPhone `app.myono.mobile`, così iOS propone dentro l'app la password salvata per il sito
 > (`AppAssociationController`, DECISIONI 2026-11-22 (13)). Nessun `applinks`: i link del sito restano del browser.
 > `PublicPathsTest` lo ha nell'elenco.
@@ -4525,7 +4525,7 @@ insider infrastrutturale.
   > **[v4.532] (2026-11-12)** Il cookie si chiama `myono-remember`, e quello del tema `myono_look`: i nomi di prima
   > (`‹nome-di-prima›-remember`, `‹nome-di-prima›_look`) si leggono ancora quando il nuovo manca e si sostituiscono al primo passaggio, così
   > il cambio di nome non fa uscire nessuno (DECISIONI 2026-11-12 (1)).
-  > **[v4.601] (2026-11-22)** I nomi di prima non si leggono più: un browser che ha solo quelli rifà l'accesso una volta
+  > **[v4.602] (2026-11-22)** I nomi di prima non si leggono più: un browser che ha solo quelli rifà l'accesso una volta
   > (DECISIONI 2026-11-22 (14)).
 - Session fixation protection: nuova sessione al login, esplicitata in configurazione.
 - Timeout di inattività 30 minuti; massimo 3 sessioni concorrenti per utente.
