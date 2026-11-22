@@ -3070,18 +3070,22 @@ accesso e registrazione scatterebbero per tutti gli atleti insieme.
 6. **Quando Cloudflare scrive «Active» sulla zona e il certificato è attivo** (SSL/TLS → Edge Certificates, «Active»; o la GET
    di `ssl/certificate_packs`), **`www` arancione**, e **`myono.it` diventa `A 192.0.2.1` arancione** (il reindirizzamento a
    `www` si accende). Da qui gli atleti passano da Cloudflare. **Fatto il 21/11 alle 22:10**: zona attiva, certificato di Let's
-   Encrypt (con quello di riserva di Google) per `myono.it` e `*.myono.it`. Nella prima ora le richieste arrivavano ancora
-   dirette a Railway (nei registri http l'indirizzo è quello del telefono, non di Cloudflare): i resolver tengono la risposta di
-   Aruba fino a un giorno.
-7. **La prova che il segreto combacia** (un primo accesso sbagliato di Luca il 21/11, `Login failed` con il suo indirizzo, era
-   ancora arrivato diretto: la prova vera è quando i registri http mostrano indirizzi di Cloudflare), entro un'ora: un accesso sbagliato da `www.myono.it` deve lasciare nel registro
+   Encrypt (con quello di riserva di Google) per `myono.it` e `*.myono.it`. **I registri http di Railway non dicono quale strada
+   ha fatto una richiesta** (verifica del 22/11): il loro `srcIp` è l'indirizzo dell'atleta anche dietro Cloudflare - Fedelix,
+   tutto dietro Cloudflare, ha nei suoi solo indirizzi di telefoni. Quello che si era letto qui il 21/11 («arrivavano ancora
+   dirette») non si poteva dire da lì.
+7. **La prova che il segreto combacia**, entro un'ora: un accesso sbagliato da `www.myono.it` deve lasciare nel registro
    `SECURITY` una riga `Login failed ip=…` con il proprio indirizzo, non uno di Cloudflare (104.16.0.0/13, 172.64.0.0/13 e
    gli altri della sua pagina «IP ranges»). Una riga `Origin secret did not match` vuol dire valore sbagliato su Railway: si
-   corregge subito, o `www` torna grigio.
+   corregge subito, o `www` torna grigio. **Visto il 22/11 alle 7:40 UTC**, dalle 21:10 del 21/11: tre `Login failed`, tutti con
+   indirizzi di atleti (nessuno di Cloudflare), nessun `Origin secret did not match` né `matched without a readable
+   CF-Connecting-IP`, nessun `Login rate limit`. Con www arancione da dieci ore è il segno che il segreto combacia; la prova
+   che le richieste passano davvero da Cloudflare (`cf-ray` e `server: cloudflare` nella risposta) si fa da fuori, da Claude
+   desktop (DA-FARE §95), perché la sessione nel cloud non raggiunge myono.it.
 8. **`APP_ORIGIN_AUTH_REQUIRED=true` su Railway, solo quando sono vere tre cose**: la build 55 non è più in uso (l'app vecchia
    apre `www.hybrx.it`, che non passa da Cloudflare, e prenderebbe 403 su tutto: prima va tolto `www.hybrx.it`, passo 10, o
-   messo anche il dominio di `www.hybrx.it` dietro Cloudflare con la stessa regola); i registri HTTP di Railway da indirizzi fuori da Cloudflare
-   mostrano solo pagine di salute e scanner; e sono passate 72 ore dal passo 6. Da qui chi chiama Railway direttamente riceve
+   messo anche il dominio di `www.hybrx.it` dietro Cloudflare con la stessa regola); il controllo da fuori (DA-FARE §95) ha visto
+   `cf-ray` sulle risposte di `www.myono.it` (i registri HTTP di Railway non lo dicono, passo 6); e sono passate 72 ore dal passo 6. Da qui chi chiama Railway direttamente riceve
    403, senza pagina, e il registro dice `Origin gate refused N requests` al più una volta al minuto.
 9. **Il DNSSEC** su Cloudflare, poi il record DS su Aruba (prima si verifica che Aruba accetti un DS con nameserver esterni).
    **Acceso su Cloudflare il 22/11** (Luca: *«Non possiamo accendere subito DNSsec?»*), 27 ore dopo che la zona era attiva: le

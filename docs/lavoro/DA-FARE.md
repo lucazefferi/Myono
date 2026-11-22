@@ -4486,7 +4486,8 @@ di Aruba da controllare prima e quello di Cloudflare dopo (fedelix.it fatto il 2
 (Luca, 22/11: *«Metti in da fare controllo DNS su cloude desktop»*): la sessione nel cloud non raggiunge myono.it né i DNS
 pubblici, e i registri di Railway non lo dicono (il loro `srcIp` è l'indirizzo dell'atleta anche dietro Cloudflare, come per
 Fedelix). Da lì: che `myono.it` abbia i nameserver di Cloudflare per i DNS pubblici (`dig NS myono.it @1.1.1.1` e `@8.8.8.8`),
-che `www.myono.it` e `myono.it` rispondano con indirizzi di Cloudflare, che una risposta porti `cf-ray` e `server: cloudflare`,
+che `www.myono.it` e `myono.it` rispondano con indirizzi di Cloudflare, che una risposta porti `cf-ray` e `server: cloudflare` (la prova dai registri del 22/11 mattina: segreto che combacia, nessun
+`did not match`, `Login failed` con indirizzi di atleti; la strada non la dicono),
 il 301 da `myono.it` a `www` con il percorso, e la CSP con Cloudflare su `/login`; è anche la prova che il traffico passa da
 Cloudflare, prima dell'obbligo; l'obbligo (`APP_ORIGIN_AUTH_REQUIRED`) solo dopo l'uscita della build 55, che apre
 `www.hybrx.it`; la pulizia della build 55 e l'app nuova. Il piano intero, rivisto da tre revisioni il 21/11, è in `OPERAZIONI.md`
