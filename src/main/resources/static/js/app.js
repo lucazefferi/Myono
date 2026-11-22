@@ -11767,3 +11767,133 @@ document.addEventListener('toggle', function (event) {
     window.htmx.ajax('POST', '/dashboard/comment/load?auto=true', { target: '#comment-load', swap: 'outerHTML' });
   });
 })();
+
+
+/* ---------------------------------------------------------------------------
+ * Il dito sui grafici (22/11, la regola dei grafici in src/main/resources/CLAUDE.md, DECISIONI 2026-11-22 (5)).
+ *
+ * Davide: «toccando un punto del grafico appare sopra la data precisa e il valore corrispondente, spostando il dito mentre
+ * tengo premuto aggiorna automaticamente il valore mostrato. Per qualsiasi grafico in app». Un grafico porta
+ * [data-chart-touch] attorno al suo SVG, e dentro: il fumetto (.chart-bubble), la riga e il punto acceso nell'SVG
+ * (.chart-guide, .chart-hit, .chart-hit-2 per una seconda serie), e l'elenco nascosto dei punti (.chart-points > li con
+ * data-x, data-y, data-y2 nelle coordinate del viewBox, e le parole del fumetto scritte dal server nella lingua della pagina:
+ * [data-when], [data-value], [data-value-2], [data-sub]). Lo script non scrive una parola sua.
+ *
+ * Il fumetto resta dopo aver alzato il dito (Davide: «quando alzi il dito il riquadro resta») e se ne va toccando fuori dai
+ * grafici o un altro grafico: un valore a schermo alla volta. In verticale il dito fa scorrere la pagina (touch-action:
+ * pan-y nel foglio): il browser manda pointercancel, e se il dito non si era mosso di lato il fumetto se ne va - era uno
+ * scorrimento, non una domanda. Ascolti sul documento: un grafico arrivato con uno scambio o con la pagina nuova è coperto.
+ * ------------------------------------------------------------------------- */
+(function () {
+  "use strict";
+
+  var DI_LATO_PX = 10;
+  var tenuto = null;
+
+  function puntoVicino(box, svg, clientX) {
+    var rect = svg.getBoundingClientRect();
+    var vb = svg.viewBox && svg.viewBox.baseVal;
+    if (!vb || !rect.width) return null;
+    var x = (clientX - rect.left) * vb.width / rect.width + vb.x;
+    var migliore = null;
+    var distanza = Infinity;
+    box.querySelectorAll('.chart-points > li').forEach(function (li) {
+      var d = Math.abs(parseFloat(li.getAttribute('data-x')) - x);
+      if (d < distanza) { distanza = d; migliore = li; }
+    });
+    return migliore;
+  }
+
+  function scrivi(box, selettore, li, campo) {
+    var dove = box.querySelector(selettore);
+    if (!dove) return;
+    var da = li.querySelector(campo);
+    dove.textContent = da ? da.textContent.trim() : '';
+  }
+
+  function accendi(svg, selettore, x, y) {
+    var punto = svg.querySelector(selettore);
+    if (!punto) return;
+    if (y === null || y === '' || isNaN(parseFloat(y))) { punto.setAttribute('hidden', ''); return; }
+    punto.setAttribute('cx', x);
+    punto.setAttribute('cy', y);
+    punto.removeAttribute('hidden');
+  }
+
+  function mostra(box, svg, li) {
+    if (!li || box._chartAt === li) return;
+    box._chartAt = li;
+    var x = li.getAttribute('data-x');
+    var riga = svg.querySelector('.chart-guide');
+    if (riga) { riga.setAttribute('x1', x); riga.setAttribute('x2', x); riga.removeAttribute('hidden'); }
+    accendi(svg, '.chart-hit:not(.chart-hit-2)', x, li.getAttribute('data-y'));
+    accendi(svg, '.chart-hit-2', x, li.getAttribute('data-y2'));
+    var fumetto = box.querySelector('.chart-bubble');
+    if (!fumetto) return;
+    scrivi(box, '.chart-bubble-when', li, '[data-when]');
+    scrivi(box, '.chart-bubble-value', li, '[data-value]');
+    scrivi(box, '.chart-bubble-value-2', li, '[data-value-2]');
+    scrivi(box, '.chart-bubble-sub', li, '[data-sub]');
+    fumetto.removeAttribute('hidden');
+    box.classList.add('is-touched');
+    // Sopra al punto, e dentro al riquadro del grafico anche vicino ai bordi.
+    var rect = svg.getBoundingClientRect();
+    var vb = svg.viewBox.baseVal;
+    var sinistra = rect.left - box.getBoundingClientRect().left + (parseFloat(x) - vb.x) * rect.width / vb.width;
+    var meta = fumetto.offsetWidth / 2;
+    fumetto.style.left = Math.max(meta, Math.min(box.clientWidth - meta, sinistra)) + 'px';
+  }
+
+  function nascondi(box) {
+    box._chartAt = null;
+    box.classList.remove('is-touched');
+    box.querySelectorAll('.chart-bubble, .chart-guide, .chart-hit').forEach(function (el) {
+      el.setAttribute('hidden', '');
+    });
+  }
+
+  document.addEventListener('pointerdown', function (event) {
+    var svg = event.target.closest ? event.target.closest('[data-chart-touch] svg') : null;
+    var box = svg ? svg.closest('[data-chart-touch]') : null;
+    document.querySelectorAll('[data-chart-touch].is-touched').forEach(function (altro) {
+      if (altro !== box) nascondi(altro);
+    });
+    if (!box) return;
+    // Niente fuoco al tocco: il bordo del fuoco è per la tastiera, e al dito resta un riquadro attorno al grafico.
+    event.preventDefault();
+    tenuto = { box: box, svg: svg, id: event.pointerId, x0: event.clientX, diLato: false };
+    mostra(box, svg, puntoVicino(box, svg, event.clientX));
+  });
+
+  document.addEventListener('pointermove', function (event) {
+    if (!tenuto || event.pointerId !== tenuto.id) return;
+    if (Math.abs(event.clientX - tenuto.x0) > DI_LATO_PX) tenuto.diLato = true;
+    mostra(tenuto.box, tenuto.svg, puntoVicino(tenuto.box, tenuto.svg, event.clientX));
+  });
+
+  document.addEventListener('pointerup', function (event) {
+    if (tenuto && event.pointerId === tenuto.id) tenuto = null;
+  });
+
+  document.addEventListener('pointercancel', function (event) {
+    if (!tenuto || event.pointerId !== tenuto.id) return;
+    if (!tenuto.diLato) nascondi(tenuto.box);
+    tenuto = null;
+  });
+
+  // Con la tastiera: il grafico prende il fuoco (tabindex nel markup), le frecce scorrono i punti, Esc toglie il fumetto.
+  // Era il modo di leggere un check-up punto per punto senza il dito, e resta per ogni grafico.
+  document.addEventListener('keydown', function (event) {
+    var svg = event.target.closest ? event.target.closest('[data-chart-touch] svg') : null;
+    if (!svg) return;
+    var box = svg.closest('[data-chart-touch]');
+    var punti = Array.prototype.slice.call(box.querySelectorAll('.chart-points > li'));
+    if (!punti.length) return;
+    if (event.key === 'Escape') { nascondi(box); return; }
+    if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
+    event.preventDefault();
+    var at = punti.indexOf(box._chartAt);
+    var dopo = at < 0 ? punti.length - 1 : Math.max(0, Math.min(punti.length - 1, at + (event.key === 'ArrowRight' ? 1 : -1)));
+    mostra(box, svg, punti[dopo]);
+  });
+})();

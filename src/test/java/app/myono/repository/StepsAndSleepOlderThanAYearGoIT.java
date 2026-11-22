@@ -90,4 +90,28 @@ class StepsAndSleepOlderThanAYearGoIT extends DatabaseIntegrationTestBase {
         assertThat(sleep.averageSince(athlete, aYearAgo)).contains(new SleepAverage(450, 2));
         assertThat(sleep.averageSince(UUID.randomUUID(), aYearAgo)).isEmpty();
     }
+
+    /**
+     * Le notti di un intervallo per il grafico del check-up (22/11): una per giorno, la piu' recente quando due telefoni
+     * hanno letto la stessa notte, solo dell'atleta e solo dentro all'intervallo.
+     */
+    @Test
+    @DisplayName("the nights of a range: one a day, the latest reading, only this athlete's")
+    void theNightsOfARange() {
+        UUID other = app.myono.ItUsers.insert(jdbc, "altro");
+        night(today.minusDays(10), "HEALTHKIT", 400, Instant.parse("2026-09-15T06:00:00Z"));
+        night(today.minusDays(2), "HEALTHKIT", 380, Instant.parse("2026-09-23T06:00:00Z"));
+        night(today.minusDays(2), "HEALTH_CONNECT", 430, Instant.parse("2026-09-23T07:00:00Z"));
+        night(today, "HEALTHKIT", 450, Instant.parse("2026-09-25T06:00:00Z"));
+        jdbc.update("""
+                INSERT INTO health_sleep_nights (user_id, provider, day, time_zone, minutes_asleep, observed_at)
+                VALUES (?, 'HEALTHKIT', ?, 'Europe/Rome', 300, now())
+                """, other, today.minusDays(1));
+
+        var nights = sleep.nightsBetween(athlete, today.minusDays(6), today);
+
+        assertThat(nights).extracting(app.myono.dto.HealthSleepView::date)
+                .containsExactly(today.minusDays(2), today);
+        assertThat(nights.get(0).minutes()).as("la lettura piu' recente della stessa notte").isEqualTo(430);
+    }
 }

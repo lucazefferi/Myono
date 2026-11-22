@@ -68,6 +68,11 @@ public class HealthSleepService {
     @Transactional(readOnly = true)
     public List<HealthSleepView> recent(UUID userId) { return repository.recent(userId); }
 
+    /** Le notti di un intervallo, una per giorno: il sonno rilevato nel grafico del check-up (22/11). */
+    public List<HealthSleepView> nightsBetween(UUID userId, LocalDate from, LocalDate to) {
+        return repository.nightsBetween(userId, from, to);
+    }
+
     /**
      * The average night over the twelve months kept, for the Connections page: Davide, 25/09
      * (S-188), «si mostra la media del sonno sui 12 mesi». Empty with the pilot off, like

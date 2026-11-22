@@ -959,6 +959,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-11-14 (2) — Solo Myono: il nome di prima esce dal codice, dai documenti, dal database e dalle prove, tranne quello che la build installata usa ancora
 - 2026-11-16 (2) — In «In programma» il giorno dopo non tocca più la seduta in cima, e sotto «Registra un pasto» non c'è più la frase del costo
 - 2026-11-22 (5) — I grafici: periodi, medie, fasce e il dito, una regola per ogni grafico, anche futuro
+- 2026-11-22 (6) — I grafici, lotto 1: il dito, il peso con i periodi, il check-up con le medie e il sonno rilevato
 
 ### Mobile e integrazioni
 
@@ -51955,3 +51956,41 @@ di Galassia.
 **Quello che non è ancora fatto, di proposito**: il codice, che è la DA-FARE §98 e aspetta tre risposte (i puntini del peso a 90 G,
 il fumetto che resta o sparisce al dito alzato, «All» o «Tutto»). La regola è scritta prima, perché valga anche per un grafico che
 nasce nel frattempo.
+
+## 2026-11-22 (6) — I grafici, lotto 1: il dito, il peso con i periodi, il check-up con le medie e il sonno rilevato
+
+Le risposte di Davide alle domande del mock (voce (5)): *«Letture sopra ok, puntini. El peso solo a 30 giorni, quando alzi il dito
+il riquadro resta, tutto in italiano all in inglese»*; e prima, sulla qualità del sonno: *«puoi mettere anche il grafico del sonno
+rilevato da app esterne/orologi, color dettaglio e sopra la legenda [...] (Color dettaglio e accento devono essere pallini o
+trattini col colore non il testo)»*.
+
+**Ora.**
+- **Il dito, un modulo solo** (`app.js`, «Il dito sui grafici»): il fumetto sopra al grafico con la data e il valore del punto
+  più vicino, la riga verticale e il punto acceso; scorrendo di lato si aggiorna, in verticale la pagina scorre (e un tocco che
+  diventa uno scorrimento non lascia il fumetto); resta dopo aver alzato il dito, fino a un tocco altrove; con la tastiera le
+  frecce. Le parole le scrive il server in un elenco nascosto, nella lingua della pagina: lo script non ne ha di sue.
+- **Il peso**: 30 G · 90 G · 180 G · Tutto. A 30 e 90 la media dei 7 giorni fino a ogni pesata (con i sei giorni prima letti
+  apposta) e la fascia dalla più bassa alla più alta; a 30 le pesate come puntini; a 180 un punto per settimana; a «Tutto» uno
+  per mese, o per settimana o per 7 giorni con poche pesate. Ogni punto al suo giorno; l'asse si adatta, mai sotto gli 8 kg
+  (la ragione per cui era fisso: mezzo chilo non deve sembrare un crollo); l'obiettivo entra se è a 4 kg dai valori.
+- **Il check-up**: 7 · 30 · 90 come prima. A 7 un punto per check-up, a 30 la media dei 7 giorni con la fascia (media ± scarto)
+  e i check-up come puntini, a 90 la media di ogni settimana. In alto l'ultimo voto e la media del periodo.
+- **La qualità del sonno porta le ore rilevate** dall'orologio o da Salute, nel colore di dettaglio, su un asse suo a destra
+  (4-10 ore, le 7 all'altezza del 3), con le stesse medie e fasce, e la legenda a pallini sopra. Il fumetto dice voto e ore.
+- **«Tutto» in italiano, «All» in inglese**, anche nell'andamento del telefono, che diceva «All» in italiano.
+
+**Uno scostamento dal mock, detto prima delle catture**: nel mock la linea del check-up era nell'accento, e la legenda diceva
+«accento = dai tuoi check-up». Nella pagina ogni voce ha il suo colore di significato (il sonno è verde), una decisione presa;
+il pallino di «Dai tuoi check-up» prende il colore della voce, e il dettaglio resta per il rilevato.
+
+**Il coach non cambia**: legge le stesse pesate di prima (`WeightLogService.readingsOnChart`, 120 giorni, al più 40), e la
+descrizione del suo strumento non dice più che sono quelle disegnate nella pagina. Una scelta di periodo nella pagina non
+cambia quello che legge.
+
+**Quello che non è fatto, di proposito**: il lotto 2 (DA-FARE §98), il dito sugli altri grafici e su quelli dell'allenamento.
+
+Provato: `WeightChartTest` (le medie, le settimane, i mesi, ogni punto al suo giorno, l'asse di almeno 8 kg, l'obiettivo vicino);
+`DailyCheckInTrendViewTest` (le medie a 30, le settimane a 90, il sonno rilevato solo sulla qualità del sonno e solo nel
+periodo); `StepsAndSleepOlderThanAYearGoIT.theNightsOfARange` sul PostgreSQL locale (una notte per giorno, la più recente, solo
+dell'atleta), vista fallire; le pagine rese dalle prove di sempre; le due pagine aperte in Chromium con il foglio di stile e lo
+script veri, il dito simulato, a 390 in Galassia e in Bento, senza errori nella pagina.

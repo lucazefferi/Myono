@@ -1,132 +1,152 @@
 package app.myono.dto;
 
 import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.time.LocalDate;
-import java.time.format.DateTimeFormatter;
+import java.time.YearMonth;
+import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Locale;
+import java.util.Map;
 
 import app.myono.util.SmoothPath;
-import java.util.Locale;
 
 /**
- * The weigh-ins as dots joined by a line, on an axis five kilogrammes either side of the athlete, with a
- * rule every two ({@link #HALF_RANGE_KG}, {@link #STEP_KG}).
+ * Il grafico del peso, con le coordinate già calcolate: la Content-Security-Policy non ammette stile o script in linea,
+ * quindi un SVG i cui numeri stanno negli attributi è l'unico disegnabile.
  *
- * <p>It was bars, each one as tall as its reading's place between the lightest and the heaviest in
- * the window. That is a defensible chart and it was the wrong one here: with three readings inside
- * half a kilo it drew a full-height column, a slightly taller one and a stub, so half a kilo looked
- * like a collapse. Reported in exactly those terms — <i>"non ha senso così, metti grafico a punti con
- * linea che li unisce e metti in scala da 0 a 100 con scarti di 20 kg"</i>.
+ * <p><b>Dal 22/11 periodi, medie e fascia</b> (Davide, con lo screenshot del suo peso a punte: <i>«bisogna fare una
+ * media, perché [con] il totale ci sono troppe rilevazioni [...] poi il grafico diventa brutto»</i>; la regola dei grafici
+ * in {@code src/main/resources/CLAUDE.md}, DECISIONI 2026-11-22 (5)). Fino ad allora ogni pesata era un punto alla stessa
+ * distanza dalla precedente - cinque giorni vuoti erano uno -, senza media, nelle ultime 40 pesate dei 120 giorni, su un
+ * asse fisso di cinque chili sopra e sotto il peso di oggi. Ora:
+ * <ul>
+ *   <li><b>30 e 90 giorni</b>: la linea è la media delle pesate dei 7 giorni fino a ognuna, la fascia va dalla più bassa
+ *       alla più alta degli stessi 7 giorni; a 30 giorni le pesate sono puntini dietro alla linea (a 90 sarebbero una
+ *       sessantina: Davide, <i>«il peso solo a 30 giorni»</i>).</li>
+ *   <li><b>180 giorni</b>: un punto per settimana, la media delle sue pesate, con la fascia della settimana.</li>
+ *   <li><b>Tutto</b>: un punto per mese; con meno di sette mesi di pesate uno per settimana, con meno di un mese e mezzo la
+ *       media dei 7 giorni - un grafico di due punti mensili non dice niente.</li>
+ * </ul>
+ * Ogni punto sta al suo giorno, e l'asse si adatta ai valori del periodo con un'ampiezza di almeno {@link #MIN_SPAN_KG}:
+ * mezzo chilo non deve diventare un crollo, che è la ragione per cui l'asse era fisso.
  *
- * <p><b>An axis that does not scale itself to the readings is the point of the change, not a detail
- * of it.</b> It was 0–100 kg with a line every 20 when this was written; the athlete then asked for
- * ±15, ±10 and finally ±5 kg around their weight with a rule every 2 (see {@link #HALF_RANGE_KG}).
- * Half a kilo still looks like half a kilo, and the line joining a steady week is almost flat, which is
- * what the week actually was. The card already prints the
- * figure, the change over seven and thirty days and the distance from the target — the numbers are
- * where the precision lives, and the drawing is there to say "steady", "climbing" or "falling"
- * without lying about the size of it.
- *
- * <p><b>Geometry computed here, not in the template and not in a script.</b> Our Content-Security
- * Policy allows neither inline styles nor inline JavaScript, so an SVG whose coordinates arrive as
- * plain attributes is the only kind that can be drawn at all — the same reason the readiness ring
- * carries its arc offset as an attribute. Every value in this record is a string already formatted
- * for the attribute it goes into, with {@link Locale#ROOT} so a comma from an Italian locale can
- * never reach a coordinate.
+ * @param range     il periodo disegnato
+ * @param grain     cosa vuol dire un punto: la media dei 7 giorni, la settimana, il mese
+ * @param line      la curva delle medie, vuota con meno di due punti
+ * @param band      la fascia, vuota con meno di due punti
+ * @param readings  le pesate come puntini: solo a 30 giorni
+ * @param last      il punto più recente della linea, acceso; null senza pesate
+ * @param grid      le righe dell'asse
+ * @param targetY   la riga dell'obiettivo, o null quando l'obiettivo non cade nell'asse
+ * @param points    i punti che il dito trova, con quello che il fumetto dice
+ * @param from      il primo giorno del disegno, per la data sotto a sinistra
+ * @param to        l'ultimo, per la data sotto a destra
  */
-public record WeightChart(List<Dot> dots, String line, List<Grid> grid, String targetY) {
+public record WeightChart(Range range, Grain grain, String line, String band, List<Dot> readings, Dot last,
+        List<Grid> grid, String targetY, List<Point> points, LocalDate from, LocalDate to) {
+
     /** Le collezioni ricevute, copiate: il record non cambia con chi le ha passate (DECISIONI 2026-11-13 (17)). */
     public WeightChart {
-        dots = dots == null ? null : java.util.Collections.unmodifiableList(new java.util.ArrayList<>(dots));
-        grid = grid == null ? null : java.util.Collections.unmodifiableList(new java.util.ArrayList<>(grid));
+        readings = readings == null ? null : java.util.Collections.unmodifiableList(new ArrayList<>(readings));
+        grid = grid == null ? null : java.util.Collections.unmodifiableList(new ArrayList<>(grid));
+        points = points == null ? null : java.util.Collections.unmodifiableList(new ArrayList<>(points));
     }
-
-    private static final DateTimeFormatter DAY = DateTimeFormatter.ofPattern("dd/MM");
 
     /** The drawing's own coordinate space. Wider than tall, like the card it sits in. */
     private static final int WIDTH = 320;
     private static final int HEIGHT = 140;
-    /** Room on the left for "77,5" — four glyphs, not two — and air at top and bottom for the dots. */
+    /** Room on the left for the axis figures, and air at top and bottom for the dots. */
     private static final double LEFT = 34;
     private static final double RIGHT = WIDTH - 8;
     private static final double TOP = 12;
     private static final double BOTTOM = HEIGHT - 22;
 
-    /**
-     * The axis: five kilogrammes either side of where the athlete is now (26/09: the sentence said
-     * fifteen, three requests after it stopped being true).
-     *
-     * <p>Three goes at this, and the last one is the right one. It began by scaling itself to the
-     * lightest and heaviest reading in the window, which turned half a kilo into a cliff. Then it was
-     * pinned at 0–100, which is honest and mostly empty — nought is a weight nobody has. Then 40–100,
-     * which is still forty kilogrammes of nothing under the line for somebody at eighty-two.
-     *
-     * <p>Now it follows the athlete: <i>"uno scarto da -15 kg a +15 kg del peso attuale"</i>, then
-     * <i>"anzi ±10 kg con scarti da 2,5 kg"</i>, and finally <i>"imposta limiti a ±5 kg con
-     * intervalli da 2 kg"</i>. The middle of the drawing is where they are, and ten kilogrammes is
-     * the width at which a week's worth of change is legible without being invented.
-     *
-     * <p><b>Rounded, so the axis holds still.</b> A median taken straight from the scales would
-     * shift by a hundred grammes every morning, so the same week would be drawn against a different
-     * set of rules from one day to the next and two screenshots could not be compared. Rounding is
-     * what stops that: it moves only when the athlete has genuinely moved.
-     *
-     * <p><b>To the nearest two, and that had to change with the range.</b> It was tens, which was
-     * right for an axis thirty or twenty kilogrammes wide and is wrong for one that is ten: somebody
-     * at 84,9 kg would get a median of 80 and sit on the very top rule of their own chart, and a
-     * hundred grammes more would flip the whole drawing to 85–95 and put them on the bottom one. On
-     * twos the athlete is never more than a kilogramme from the middle, the axis still moves in
-     * steps rather than continuously, and the median always lands exactly on a rule — because the
-     * rules are on the same two-kilogramme grid.
-     *
-     * <p>The rules are drawn every two across the ten: five of them, the middle one under the
-     * athlete, and a kilogramme of air above the top rule and below the bottom one so the dots never
-     * touch the edge of the drawing.
-     */
-    public static final BigDecimal HALF_RANGE_KG = new BigDecimal("5");
-    /** The median is rounded to a multiple of this, which is also the spacing of the rules. */
-    public static final int MEDIAN_STEP_KG = 2;
-    /** And the rules are drawn every this many kilogrammes across the range. */
-    public static final BigDecimal STEP_KG = new BigDecimal("2");
+    /** I giorni della media che fa la linea a 30 e 90 giorni. */
+    public static final int MEAN_DAYS = 7;
+    /** L'asse non è mai più stretto di così: con due pesate a mezzo chilo l'una dall'altra il disegno resta piatto. */
+    public static final BigDecimal MIN_SPAN_KG = new BigDecimal("8");
+    /** L'obiettivo entra nell'asse se dista al più tanto dai valori del periodo; più lontano lo dice la frase sopra. */
+    public static final BigDecimal TARGET_REACH_KG = new BigDecimal("4");
+    /** «Tutto» guarda al più dieci anni: una finestra, non una lettura senza fine. */
+    public static final int ALL_DAYS = 3650;
 
-    /**
-     * One weigh-in: a dot on the line, its day and figure, and when it lights up.
-     *
-     * @param lightsAt the class carrying this dot's share of the two seconds the line takes to run,
-     *                 so it appears as the line arrives at it rather than before
-     */
-    public record Dot(String cx, String cy, String day, String lightsAt) {}
+    /** I periodi, nell'ordine dei pulsanti. */
+    public enum Range {
+        D30("30", 30), D90("90", 90), D180("180", 180), ALL("all", ALL_DAYS);
 
-    /**
-     * One horizontal rule and the number printed at its left end.
-     *
-     * <p>The figure is kept as a number rather than pre-printed, because a rule every two and a half
-     * kilogrammes puts halves on the axis — "77,5" for one athlete and "77.5" for another — and the
-     * separator belongs to the language of whoever is looking, which is a property of the request
-     * and not of the chart.
-     */
+        private final String code;
+        private final int days;
+
+        Range(String code, int days) {
+            this.code = code;
+            this.days = days;
+        }
+
+        /** Il valore di {@code ?periodo=} e la fine della chiave del suo nome ({@code weight.range.30}). */
+        public String code() {
+            return code;
+        }
+
+        public int days() {
+            return days;
+        }
+
+        /** Il periodo chiesto, e 30 giorni per tutto quello che non lo è. */
+        public static Range from(String code) {
+            for (Range range : values()) {
+                if (range.code.equals(code)) {
+                    return range;
+                }
+            }
+            return D30;
+        }
+
+        /** Il primo giorno da leggere: a 30 e 90 sei giorni prima, per la media del primo giorno disegnato. */
+        public LocalDate readFrom(LocalDate today) {
+            int back = this == D30 || this == D90 ? days + MEAN_DAYS - 1 : days;
+            return today.minusDays(back - 1L);
+        }
+    }
+
+    /** Cosa vuol dire un punto della linea. */
+    public enum Grain { MEAN7, WEEK, MONTH }
+
+    /** Un puntino: una pesata, o l'ultimo punto della linea. */
+    public record Dot(String cx, String cy, String lightsAt) {}
+
+    /** One horizontal rule of the axis, and the kilogrammes it marks. */
     public record Grid(BigDecimal kg, String y) {
 
         /** Written the way distances are written everywhere else here: one decimal, none if whole. */
-        public String kgLabel(java.util.Locale locale) {
+        public String kgLabel(Locale locale) {
             return PlannedSessionView.kilometres(kg, locale);
         }
     }
 
+    /**
+     * Un punto per il dito: dove sta, e i numeri che il fumetto scrive. Le parole le scrive il template, nella lingua di
+     * chi guarda.
+     *
+     * @param day     il giorno della pesata, il primo della settimana o un giorno del mese
+     * @param reading la pesata di quel giorno (null per una settimana o un mese)
+     * @param mean    la media: dei 7 giorni, della settimana o del mese
+     * @param low     la più bassa dello stesso periodo
+     * @param high    la più alta
+     * @param count   quante pesate
+     */
+    public record Point(String x, String y, LocalDate day, BigDecimal reading, BigDecimal mean, BigDecimal low,
+            BigDecimal high, int count) {}
+
+    /** Le pesate di un periodo, per costruire il disegno. */
+    public record Reading(LocalDate day, BigDecimal kg) {}
+
     public boolean isEmpty() {
-        return dots.isEmpty();
+        return points.isEmpty();
     }
 
-    /**
-     * Whether there is a goal to draw across the chart.
-     *
-     * <p>False when none is set, and also when the goal is outside the twenty kilogrammes on show:
-     * a line pinned to the top edge would read as "the goal is up there somewhere", which is a claim
-     * about the distance rather than a drawing of it. Somebody thirty kilogrammes from their goal
-     * has the figure written above the chart, in words, where it can say how far without pretending
-     * to be a position.
-     */
     public boolean hasTarget() {
         return targetY != null;
     }
@@ -136,7 +156,6 @@ public record WeightChart(List<Dot> dots, String line, List<Grid> grid, String t
         return "0 0 " + WIDTH + " " + HEIGHT;
     }
 
-    /** Where the rules start and end, which is also where the plot does. */
     public String gridLeft() {
         return coordinate(LEFT);
     }
@@ -145,109 +164,200 @@ public record WeightChart(List<Dot> dots, String line, List<Grid> grid, String t
         return coordinate(RIGHT);
     }
 
+    /** Dove si appoggiano la riga del dito: in cima e in fondo al disegno. */
+    public String guideTop() {
+        return coordinate(TOP - 6);
+    }
+
+    public String guideBottom() {
+        return coordinate(BOTTOM);
+    }
+
     /**
-     * Builds the drawing from the readings, oldest first.
+     * Il disegno di un periodo.
      *
-     * <p>A single reading gets a dot in the middle and no line: two points make a line, one makes a
-     * measurement, and a horizontal stroke drawn through one dot would claim a week of stability
-     * that has not been observed.
+     * @param range    il periodo
+     * @param readings le pesate lette per quel periodo ({@link Range#readFrom}), in qualunque ordine
+     * @param targetKg l'obiettivo, o null
+     * @param today    il giorno dell'atleta
      */
-    public static WeightChart of(List<LocalDate> days, List<BigDecimal> kilos, BigDecimal targetKg) {
-        if (days.isEmpty() || days.size() != kilos.size()) {
-            // No axis either: without a reading there is no "now" to centre it on, and a chart of
-            // rules around a weight nobody has entered would be furniture.
-            return new WeightChart(List.of(), "", List.of(), null);
+    public static WeightChart of(Range range, List<Reading> readings, BigDecimal targetKg, LocalDate today) {
+        List<Reading> sorted = readings == null ? List.of() : readings.stream()
+                .filter(r -> r != null && r.day() != null && r.kg() != null && !r.day().isAfter(today))
+                .sorted(java.util.Comparator.comparing(Reading::day)).toList();
+        LocalDate windowFrom = range == Range.ALL ? null : today.minusDays(range.days() - 1L);
+        List<Reading> shown = windowFrom == null ? sorted
+                : sorted.stream().filter(r -> !r.day().isBefore(windowFrom)).toList();
+        if (shown.isEmpty()) {
+            return new WeightChart(range, Grain.MEAN7, "", "", List.of(), null, List.of(), null, List.of(), today, today);
         }
 
-        // "Il peso attuale": the newest reading, which is the last one in a list that arrives oldest
-        // first. Not the mean of the window - the athlete is standing at the latest figure, and that
-        // is the one the drawing should be built around.
-        BigDecimal median = roundToStep(kilos.get(kilos.size() - 1));
-        BigDecimal bottom = median.subtract(HALF_RANGE_KG);
-        BigDecimal top = median.add(HALF_RANGE_KG);
+        Grain grain = grainOf(range, shown);
+        List<Mean> means = switch (grain) {
+            case MEAN7 -> rolling(sorted, shown);
+            // Le settimane finiscono oggi: quella di oggi e dei sei giorni prima, poi le sette prima ancora.
+            case WEEK -> buckets(shown, r -> ChronoUnit.DAYS.between(r.day(), today) / 7);
+            case MONTH -> buckets(shown, r -> YearMonth.from(r.day()).getYear() * 12L + YearMonth.from(r.day()).getMonthValue());
+        };
 
-        // In BigDecimal and not in doubles: stepping by 2,5 in floating point drifts, and the axis
-        // would print "77,499999" on the day the drift crossed a rounding boundary.
-        // Dalla mediana in fuori, non dal limite in dentro: cosi' la riga centrale cade sempre
-        // esattamente sulla mediana, e i limiti restano quelli chiesti anche quando non sono
-        // multipli del passo - sopra la riga piu' alta e sotto la piu' bassa resta un chilo d'aria,
-        // che e' anche cio' che tiene i punti staccati dal bordo del disegno.
-        List<Grid> grid = new ArrayList<>();
-        for (BigDecimal kg = median.add(HALF_RANGE_KG.divideToIntegralValue(STEP_KG).multiply(STEP_KG));
-                kg.compareTo(bottom) >= 0; kg = kg.subtract(STEP_KG)) {
-            grid.add(new Grid(kg.stripTrailingZeros(),
-                    coordinate(yOf(kg.doubleValue(), bottom, top))));
+        LocalDate from = windowFrom != null ? windowFrom : grain == Grain.MEAN7 ? shown.get(0).day() : means.get(0).day();
+        LocalDate to = windowFrom != null ? today : grain == Grain.MEAN7 ? shown.get(shown.size() - 1).day()
+                : means.get(means.size() - 1).day();
+        if (!to.isAfter(from)) {
+            from = to.minusDays(1);
+        }
+
+        // L'asse: i valori del periodo (la fascia, e a 30 giorni le pesate), l'obiettivo se è vicino, mai meno di otto chili.
+        BigDecimal lo = means.stream().map(Mean::low).min(BigDecimal::compareTo).orElseThrow();
+        BigDecimal hi = means.stream().map(Mean::high).max(BigDecimal::compareTo).orElseThrow();
+        if (targetKg != null && targetKg.compareTo(lo.subtract(TARGET_REACH_KG)) >= 0
+                && targetKg.compareTo(hi.add(TARGET_REACH_KG)) <= 0) {
+            lo = lo.min(targetKg);
+            hi = hi.max(targetKg);
+        }
+        Axis axis = Axis.around(lo, hi);
+
+        LocalDate start = from;
+        long span = ChronoUnit.DAYS.between(from, to);
+        java.util.function.Function<LocalDate, Double> xOf = day ->
+                LEFT + (RIGHT - LEFT) * ChronoUnit.DAYS.between(start, day) / (double) span;
+
+        List<SmoothPath.Point> line = new ArrayList<>();
+        List<SmoothPath.Point> upper = new ArrayList<>();
+        List<SmoothPath.Point> lower = new ArrayList<>();
+        List<Point> points = new ArrayList<>();
+        for (Mean mean : means) {
+            double x = xOf.apply(mean.day());
+            line.add(new SmoothPath.Point(x, axis.y(mean.mean())));
+            upper.add(new SmoothPath.Point(x, axis.y(mean.high())));
+            lower.add(new SmoothPath.Point(x, axis.y(mean.low())));
+            // A 30 giorni il dito trova la pesata, che è il puntino; altrove la linea.
+            double y = range == Range.D30 && mean.reading() != null ? axis.y(mean.reading()) : axis.y(mean.mean());
+            points.add(new Point(coordinate(x), coordinate(y), mean.day(), mean.reading(), round(mean.mean()),
+                    mean.low(), mean.high(), mean.count()));
         }
 
         List<Dot> dots = new ArrayList<>();
-        List<SmoothPath.Point> punti = new ArrayList<>();
-        for (int i = 0; i < days.size(); i++) {
-            double x = xOf(i, days.size());
-            double y = yOf(kilos.get(i).doubleValue(), bottom, top);
-            dots.add(new Dot(coordinate(x), coordinate(y), DAY.format(days.get(i)),
-                    lightsAt(i, days.size())));
-            punti.add(new SmoothPath.Point(x, y));
+        if (range == Range.D30) {
+            for (int i = 0; i < shown.size(); i++) {
+                Reading r = shown.get(i);
+                dots.add(new Dot(coordinate(xOf.apply(r.day())), coordinate(axis.y(r.kg())), lightsAt(i, shown.size())));
+            }
         }
-        // La riga dell'obiettivo, verde, per tutta la larghezza - ma solo se l'obiettivo cade
-        // dentro all'asse. Fuori, la si disegnerebbe schiacciata contro un bordo, dove direbbe
-        // "l'obiettivo e' da quella parte" invece di dire dov'e': la frase sopra al grafico lo dice
-        // in chilogrammi, che e' il modo giusto di dire una distanza che non ci sta nel disegno.
-        String targetY = null;
-        if (targetKg != null && targetKg.compareTo(bottom) >= 0 && targetKg.compareTo(top) <= 0) {
-            targetY = coordinate(yOf(targetKg.doubleValue(), bottom, top));
-        }
+        Mean newest = means.get(means.size() - 1);
+        Dot last = new Dot(coordinate(xOf.apply(newest.day())), coordinate(axis.y(newest.mean())), "lights-100");
 
-        // UNA CURVA E NON UNA SPEZZATA: "tutti i grafici periodizzati in app devono avere andamento
-        // tangenziale curvo, non a linee rette". Monotona, quindi fra due pesate non disegna un
-        // peso che non e' mai stato sulla bilancia - vedi SmoothPath.
-        return new WeightChart(List.copyOf(dots), SmoothPath.through(punti),
-                List.copyOf(grid), targetY);
+        String targetY = targetKg != null && axis.holds(targetKg) ? coordinate(axis.y(targetKg)) : null;
+        return new WeightChart(range, grain, SmoothPath.through(line), SmoothPath.band(upper, lower), dots, last,
+                axis.grid(), targetY, points, from, to);
     }
 
-    /** To the nearest ten, away from zero, which for a body weight is simply "up on a five". */
-    private static BigDecimal roundToStep(BigDecimal kg) {
-        return BigDecimal.valueOf(
-                Math.round(kg.doubleValue() / MEDIAN_STEP_KG) * (long) MEDIAN_STEP_KG);
+    /** «Tutto» con poche pesate non si raggruppa per mese: due punti mensili non dicono niente. */
+    private static Grain grainOf(Range range, List<Reading> shown) {
+        return switch (range) {
+            case D30, D90 -> Grain.MEAN7;
+            case D180 -> Grain.WEEK;
+            case ALL -> {
+                long days = ChronoUnit.DAYS.between(shown.get(0).day(), shown.get(shown.size() - 1).day());
+                yield days <= 45 ? Grain.MEAN7 : days <= 210 ? Grain.WEEK : Grain.MONTH;
+            }
+        };
+    }
+
+    /** Una media della linea: il giorno dove sta, la media, la più bassa, la più alta, quante, e la pesata del giorno. */
+    private record Mean(LocalDate day, BigDecimal mean, BigDecimal low, BigDecimal high, int count, BigDecimal reading) {}
+
+    /** Per ogni pesata del periodo, le pesate dei 7 giorni fino a lei - anche quelle prima del periodo, lette apposta. */
+    private static List<Mean> rolling(List<Reading> all, List<Reading> shown) {
+        List<Mean> means = new ArrayList<>();
+        for (Reading r : shown) {
+            LocalDate first = r.day().minusDays(MEAN_DAYS - 1L);
+            List<BigDecimal> week = all.stream()
+                    .filter(o -> !o.day().isBefore(first) && !o.day().isAfter(r.day()))
+                    .map(Reading::kg).toList();
+            means.add(new Mean(r.day(), average(week), min(week), max(week), week.size(), r.kg()));
+        }
+        return means;
+    }
+
+    /** Le pesate a gruppi (la settimana, il mese): ogni gruppo al giorno medio delle sue pesate. */
+    private static List<Mean> buckets(List<Reading> shown, java.util.function.ToLongFunction<Reading> keyOf) {
+        Map<Long, List<Reading>> groups = new LinkedHashMap<>();
+        for (Reading r : shown) {
+            groups.computeIfAbsent(keyOf.applyAsLong(r), k -> new ArrayList<>()).add(r);
+        }
+        List<Mean> means = new ArrayList<>();
+        for (List<Reading> group : groups.values()) {
+            List<BigDecimal> kilos = group.stream().map(Reading::kg).toList();
+            long middle = Math.round(group.stream().mapToLong(r -> r.day().toEpochDay()).average().orElseThrow());
+            means.add(new Mean(LocalDate.ofEpochDay(middle), average(kilos), min(kilos), max(kilos), kilos.size(), null));
+        }
+        return means;
+    }
+
+    /** L'asse: dal basso in alto, con una riga ogni {@code step} chili. */
+    private record Axis(BigDecimal bottom, BigDecimal top, BigDecimal step) {
+
+        static Axis around(BigDecimal lo, BigDecimal hi) {
+            BigDecimal span = hi.subtract(lo);
+            if (span.compareTo(MIN_SPAN_KG) < 0) {
+                BigDecimal pad = MIN_SPAN_KG.subtract(span).divide(BigDecimal.TWO, 2, RoundingMode.HALF_UP);
+                lo = lo.subtract(pad);
+                hi = hi.add(pad);
+                span = MIN_SPAN_KG;
+            }
+            BigDecimal step = span.compareTo(new BigDecimal("12")) <= 0 ? BigDecimal.TWO
+                    : span.compareTo(new BigDecimal("24")) <= 0 ? new BigDecimal("4") : BigDecimal.TEN;
+            // Mezzo chilo d'aria sopra e sotto, poi al multiplo del passo.
+            BigDecimal bottom = lo.subtract(new BigDecimal("0.5")).divide(step, 0, RoundingMode.FLOOR).multiply(step);
+            BigDecimal top = hi.add(new BigDecimal("0.5")).divide(step, 0, RoundingMode.CEILING).multiply(step);
+            return new Axis(bottom, top, step);
+        }
+
+        double y(BigDecimal kg) {
+            double low = bottom.doubleValue();
+            double share = (kg.doubleValue() - low) / (top.doubleValue() - low);
+            return BOTTOM - (BOTTOM - TOP) * Math.max(0, Math.min(1, share));
+        }
+
+        boolean holds(BigDecimal kg) {
+            return kg.compareTo(bottom) >= 0 && kg.compareTo(top) <= 0;
+        }
+
+        List<Grid> grid() {
+            List<Grid> rules = new ArrayList<>();
+            for (BigDecimal kg = top; kg.compareTo(bottom) >= 0; kg = kg.subtract(step)) {
+                rules.add(new Grid(kg.stripTrailingZeros(), coordinate(y(kg))));
+            }
+            return rules;
+        }
+    }
+
+    private static BigDecimal average(List<BigDecimal> kilos) {
+        return kilos.stream().reduce(BigDecimal.ZERO, BigDecimal::add)
+                .divide(BigDecimal.valueOf(kilos.size()), 3, RoundingMode.HALF_UP);
+    }
+
+    private static BigDecimal min(List<BigDecimal> kilos) {
+        return kilos.stream().min(BigDecimal::compareTo).orElseThrow();
+    }
+
+    private static BigDecimal max(List<BigDecimal> kilos) {
+        return kilos.stream().max(BigDecimal::compareTo).orElseThrow();
+    }
+
+    /** Una cifra decimale, come si scrive un peso. */
+    private static BigDecimal round(BigDecimal kg) {
+        return kg.setScale(1, RoundingMode.HALF_UP);
     }
 
     /**
-     * The class that says when this dot lights up, in twentieths of the line's run.
-     *
-     * <p>A delay per dot cannot be a style attribute — our Content-Security Policy forbids those —
-     * so it is a class, and the stylesheet holds twenty-one of them. It is the same device as the
-     * {@code line-N} heights used by every other chart here, and for exactly the same reason.
-     *
-     * <p>Twentieths because the dots are evenly spaced across the drawing and the line is close to
-     * horizontal, so how far along the line a dot sits is very nearly how far across it sits. Five
-     * per cent of two seconds is a tenth of a second: finer than that is below what anybody sees.
+     * The class that says when this dot lights up, in twentieths of the line's run: a delay per dot cannot be a style
+     * attribute (CSP), so it is a class, and the stylesheet holds twenty-one of them.
      */
     private static String lightsAt(int index, int count) {
         int percent = count <= 1 ? 0 : (int) Math.round(index * 100.0 / (count - 1));
         return "lights-" + (Math.round(percent / 5.0) * 5);
-    }
-
-    private static double xOf(int index, int count) {
-        return count == 1 ? (LEFT + RIGHT) / 2
-                : LEFT + (RIGHT - LEFT) * index / (double) (count - 1);
-    }
-
-    /**
-     * Kilogrammes to a vertical coordinate, against the axis this athlete's chart was built with.
-     *
-     * <p>Clamped at both ends rather than allowed off the drawing: a reading outside the axis would
-     * otherwise be plotted above or below the box and clipped away, which draws a line that appears
-     * to stop for no reason. A dot outside sits on the nearest rule instead, and the figure printed
-     * above the chart — which is the exact one — says what it really was.
-     *
-     * <p>Outside is a real case now that the axis is twenty kilogrammes wide: somebody who has lost
-     * twenty since the first reading in the window will have that first dot on the top rule. It is
-     * the price of an axis that shows this week rather than this year, and the two dates under the
-     * chart say which window is being drawn.
-     */
-    private static double yOf(double kg, BigDecimal bottomKg, BigDecimal topKg) {
-        double low = bottomKg.doubleValue();
-        double share = (kg - low) / (topKg.doubleValue() - low);
-        return BOTTOM - (BOTTOM - TOP) * Math.max(0, Math.min(1, share));
     }
 
     /** Two decimals is plenty for a 320-unit box, and the root locale keeps the dot a dot. */

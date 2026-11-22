@@ -71,63 +71,108 @@
             </p>
         </div>
 
-        <!--/* One card, a row per signal: the tile of the mock, with the curve under the row rather than
-             a 156-point sparkline beside it - the points are touched, and at 156 points they would be
-             four millimetres apart. The signals keep their colours of meaning (.checkin-trend--sleep and
-             company), which is what the colours of the sheet's scales say too. */-->
-        <div class="card checkin-trend-card" th:if="${checkInHistory.hasData()}">
+        <!--/* One card, a row per signal: the curve under the row. The signals keep their colours of meaning
+             (.checkin-trend--sleep and company), which is what the colours of the sheet's scales say too.
+
+             Dal 22/11 la regola dei grafici (src/main/resources/CLAUDE.md, DECISIONI 2026-11-22 (5)): a 7 giorni un punto
+             per check-up, a 30 la media dei 7 giorni con la fascia e i check-up come puntini, a 90 la media di ogni
+             settimana con la fascia; e il dito che dice data e valore sopra al grafico (app.js, «Il dito sui grafici").
+             La qualita' del sonno porta anche il sonno rilevato dall'orologio o da Salute, nel colore di dettaglio, con
+             le ore sull'asse di destra e la legenda a pallini sopra. */-->
+        <div class="card checkin-trend-card" th:if="${checkInHistory.hasData()}"
+             th:with="grain=${checkInHistory.grain().name()}">
             <article class="checkin-trend"
                      th:each="series : ${checkInHistory.series()}"
-                     th:classappend="${' checkin-trend--' + series.metric().cssName()}"
-                     data-checkin-trend-series>
+                     th:classappend="${' checkin-trend--' + series.metric().cssName()}">
                 <header class="checkin-trend-head">
                     <div class="checkin-trend-name">
-                        <h3 th:text="${#messages.msg(series.metric().messageKey())}">
-                            Sleep quality
-                        </h3>
+                        <h3 th:text="${#messages.msg(series.metric().messageKey())}">Sleep quality</h3>
                         <span th:text="${series.metric().positive()
                                 ? #messages.msg('checkin.trend.higherBetter')
-                                : #messages.msg('checkin.trend.higherWorse')}">
-                            Higher is better
-                        </span>
+                                : #messages.msg('checkin.trend.higherWorse')}">Higher is better</span>
                     </div>
                     <p class="checkin-trend-latest" th:if="${series.latest() != null}">
-                        <strong><span th:text="${series.latest().value()}">4</span><small>/5</small></strong>
+                        <strong><span th:text="${series.latest().value()}">4</span><small>/5</small><b class="checkin-trend-night"
+                                th:if="${series.lastNightLabel() != null}" th:text="${series.lastNightLabel()}">7h 20m</b></strong>
                         <span th:text="${when.formatDate(series.latest().day(), 'd MMM')}">24 Sep</span>
+                        <span class="checkin-trend-mean" th:if="${series.mean() != null}"
+                              th:text="${series.meanNightLabel() != null}
+                                    ? #{checkin.trend.mean.both(${#numbers.formatDecimal(series.mean(), 1, 1)}, ${series.meanNightLabel()})}
+                                    : #{checkin.trend.mean(${#numbers.formatDecimal(series.mean(), 1, 1)})}">media 3,4</span>
                     </p>
                 </header>
+                <!--/* La legenda, solo con due serie: il pallino ha il colore, la parola resta del testo (Davide, 22/11). */-->
+                <ul class="chart-legend" th:if="${series.hasDetected()}">
+                    <li th:text="#{checkin.trend.legend.checkUps}">From your check-ups</li>
+                    <li class="is-detail" th:text="#{checkin.trend.legend.detected}">Measured by your watch</li>
+                </ul>
 
-                <div class="checkin-chart-wrap">
-                    <svg class="checkin-chart" viewBox="0 0 320 100"
-                         role="img"
+                <div class="checkin-chart-wrap chart-touch" data-chart-touch>
+                    <div class="chart-bubble" hidden aria-live="polite">
+                        <span class="chart-bubble-when"></span>
+                        <span class="chart-bubble-values"><b class="chart-bubble-value"></b><b class="chart-bubble-value-2"></b></span>
+                        <span class="chart-bubble-sub"></span>
+                    </div>
+                    <svg class="checkin-chart" viewBox="0 0 320 100" role="img" tabindex="0"
                          th:attr="aria-label=${#messages.msg(series.metric().messageKey())}">
-                        <line class="checkin-chart-grid" x1="20" x2="300" y1="14" y2="14"></line>
-                        <line class="checkin-chart-grid" x1="20" x2="300" y1="50" y2="50"></line>
-                        <line class="checkin-chart-grid" x1="20" x2="300" y1="86" y2="86"></line>
+                        <line class="checkin-chart-grid" x1="20" x2="292" y1="14" y2="14"></line>
+                        <line class="checkin-chart-grid" x1="20" x2="292" y1="50" y2="50"></line>
+                        <line class="checkin-chart-grid" x1="20" x2="292" y1="86" y2="86"></line>
                         <text class="checkin-chart-axis" x="3" y="18">5</text>
                         <text class="checkin-chart-axis" x="3" y="54">3</text>
                         <text class="checkin-chart-axis" x="3" y="90">1</text>
-                        <!--/* Una CURVA e non una spezzata: "tutti i grafici periodizzati in app
-                             devono avere andamento tangenziale curvo, non a linee rette". <path>
-                             e non <polyline>; il disegno resta senza riempimento perche' lo dice
-                             il foglio di stile (fill: none), che e' anche il motivo per cui
-                             passare da uno all'altro non riempie di colore meta' grafico. */-->
-                        <path class="checkin-chart-line" th:attr="d=${series.path()}"></path>
-                        <g class="checkin-chart-point"
-                           th:each="point, pointState : ${series.points()}"
-                           th:classappend="${pointState.last} ? ' is-selected'"
-                           tabindex="0" role="button" data-checkin-trend-point
-                           th:attr="data-point-index=${pointState.index},
-                                    aria-pressed=${pointState.last},
-                                    aria-label=|${point.accessibleLabel()} · ${point.value()}/5|">
-                            <circle class="checkin-chart-point-hit"
-                                    th:attr="cx=${point.x()},cy=${point.y()}" r="10"></circle>
-                            <circle class="checkin-chart-point-core"
-                                    th:attr="cx=${point.x()},cy=${point.y()}" r="3.2"></circle>
-                        </g>
+                        <th:block th:if="${series.hasDetected()}">
+                            <text class="checkin-chart-axis" x="298" y="18">10h</text>
+                            <text class="checkin-chart-axis" x="298" y="54">7h</text>
+                            <text class="checkin-chart-axis" x="298" y="90">4h</text>
+                            <path class="chart-band-2" th:if="${!series.detected().band().isEmpty()}"
+                                  th:attr="d=${series.detected().band()}"></path>
+                        </th:block>
+                        <path class="checkin-chart-band" th:if="${!series.checkUps().band().isEmpty()}"
+                              th:attr="d=${series.checkUps().band()}"></path>
+                        <th:block th:if="${series.hasDetected()}">
+                            <circle class="chart-dot-2" th:each="dot : ${series.detected().dots()}"
+                                    th:classappend="${grain == 'DAY'} ? ' is-day' : ''"
+                                    th:attr="cx=${dot.cx()}, cy=${dot.cy()}, r=${grain == 'DAY' ? 3.5 : 2.2}"></circle>
+                            <path class="chart-line-2" th:attr="d=${series.detected().line()}"></path>
+                        </th:block>
+                        <circle class="checkin-chart-dot" th:each="dot : ${series.checkUps().dots()}"
+                                th:classappend="${grain == 'DAY'} ? ' is-day' : ''"
+                                th:attr="cx=${dot.cx()}, cy=${dot.cy()}, r=${grain == 'DAY' ? 3.5 : 2.2}"></circle>
+                        <!--/* Una CURVA e non una spezzata: "tutti i grafici periodizzati in app devono avere andamento
+                             tangenziale curvo, non a linee rette" (SmoothPath). */-->
+                        <path class="checkin-chart-line" th:attr="d=${series.checkUps().line()}"></path>
+                        <circle class="chart-dot-2 chart-last" r="4" th:if="${series.lastDetected() != null}"
+                                th:attr="cx=${series.lastDetected().cx()}, cy=${series.lastDetected().cy()}"></circle>
+                        <circle class="checkin-chart-dot chart-last" r="4" th:if="${series.last() != null}"
+                                th:attr="cx=${series.last().cx()}, cy=${series.last().cy()}"></circle>
+                        <line class="chart-guide" hidden x1="0" x2="0" y1="8" y2="86"></line>
+                        <circle class="chart-hit" r="5" hidden cx="0" cy="0"></circle>
+                        <circle class="chart-hit chart-hit-2" r="5" hidden cx="0" cy="0" th:if="${series.hasDetected()}"></circle>
                     </svg>
-                    <!--/* Date scritte per le persone, nella lingua della pagina: erano
-                         «2026-08-28», il toString() di un LocalDate (taglio 7, D11). */-->
+                    <!--/* I punti del dito, con le parole del fumetto nella lingua della pagina. */-->
+                    <ol class="chart-points" hidden>
+                        <li th:each="p : ${series.points()}" th:attr="data-x=${p.x()}, data-y=${p.y()}, data-y2=${p.y2()}">
+                            <span data-when th:text="${grain == 'WEEK'}
+                                    ? #{checkin.trend.week(${when.formatDate(p.day(), 'd MMM')})}
+                                    : ${when.formatDate(p.day(), 'EEE d MMM')}">sab 14 nov</span>
+                            <span data-value th:if="${grain != 'WEEK' and p.value() != null}" th:text="|${p.value()}/5|">4/5</span>
+                            <span data-value th:if="${grain == 'WEEK' and p.mean() != null}"
+                                  th:text="${#numbers.formatDecimal(p.mean(), 1, 1)} + '/5'">3,4/5</span>
+                            <span data-value-2 th:if="${p.minutesLabel() != null}" th:text="${p.minutesLabel()}">7h 20m</span>
+                            <span data-sub th:if="${grain == 'MEAN7' and p.mean() != null}"
+                                  th:text="${p.meanMinutesLabel() != null}
+                                        ? #{checkin.trend.mean7.both(${#numbers.formatDecimal(p.mean(), 1, 1)}, ${p.meanMinutesLabel()})}
+                                        : #{checkin.trend.mean7(${#numbers.formatDecimal(p.mean(), 1, 1)})}">media 7 giorni 3,4/5</span>
+                            <span data-sub th:if="${grain == 'WEEK' and p.low() != null}"
+                                  th:text="#{checkin.trend.spread(${p.low()}, ${p.high()})}">voti da 2 a 5</span>
+                            <span data-sub th:if="${grain == 'DAY' and series.metric().cssName() == 'soreness' and p.hasSorenessAreas()}">
+                                <th:block th:each="area, areaState : ${p.sorenessAreas()}"
+                                          th:text="${#messages.msg(area.messageKey()) + (areaState.last ? '' : ', ')}">Legs</th:block>
+                            </span>
+                        </li>
+                    </ol>
+                    <!--/* Date scritte per le persone, nella lingua della pagina (taglio 7, D11). */-->
                     <div class="checkin-trend-dates" aria-hidden="true">
                         <span th:text="${when.formatDate(checkInHistory.startDate(), 'd MMM')}">29 Jul</span>
                         <span th:text="${when.formatDate(checkInHistory.middleDate(), 'd MMM')}">12 Aug</span>
@@ -135,51 +180,17 @@
                     </div>
                 </div>
 
-                <div class="checkin-trend-tooltip" data-checkin-trend-output aria-live="polite">
-                    <span data-checkin-trend-output-date
-                          th:text="${when.formatDate(series.latest().day(), 'd MMM')}">26 Aug</span>
-                    <strong data-checkin-trend-output-value
-                            th:text="|${series.latest().value()}/5|">3/5</strong>
-                    <span data-checkin-trend-output-detail
-                          th:hidden="${series.metric().cssName() != 'soreness'
-                                  or !series.latest().hasSorenessAreas()}">
-                        <span th:each="area, areaState : ${series.latest().sorenessAreas()}"
-                              th:text="${#messages.msg(area.messageKey())
-                                      + (areaState.last ? '' : ', ')}">Legs</span>
-                    </span>
-                </div>
-
-                <div hidden>
-                    <div data-checkin-trend-copy
-                         th:each="point, pointState : ${series.points()}"
-                         th:attr="data-point-index=${pointState.index}">
-                        <span data-copy-date
-                              th:text="${when.formatDate(point.day(), 'd MMM')}">26 Aug</span>
-                        <span data-copy-value th:text="|${point.value()}/5|">3/5</span>
-                        <span data-copy-detail
-                              th:if="${series.metric().cssName() == 'soreness'
-                                      and point.hasSorenessAreas()}">
-                            <span th:each="area, areaState : ${point.sorenessAreas()}"
-                                  th:text="${#messages.msg(area.messageKey())
-                                          + (areaState.last ? '' : ', ')}">Legs</span>
-                        </span>
-                    </div>
-                </div>
-
                 <table class="sr-only">
-                    <caption th:text="${#messages.msg(series.metric().messageKey())}">
-                        Sleep quality
-                    </caption>
+                    <caption th:text="${#messages.msg(series.metric().messageKey())}">Sleep quality</caption>
                     <tbody>
-                    <tr th:each="point : ${series.points()}">
-                        <th scope="row" th:text="${when.formatDate(point.day(), 'd MMMM yyyy')}">
-                            26 Aug 2026
-                        </th>
-                        <td th:text="|${point.value()}/5|">3/5</td>
+                    <tr th:each="p : ${series.points()}" th:if="${p.value() != null or p.mean() != null}">
+                        <th scope="row" th:text="${when.formatDate(p.day(), 'd MMMM yyyy')}">26 Aug 2026</th>
+                        <td th:text="${p.value() != null} ? |${p.value()}/5| : ${#numbers.formatDecimal(p.mean(), 1, 1)} + '/5'">3/5</td>
                     </tr>
                     </tbody>
                 </table>
             </article>
+            <p class="chart-foot" th:text="#{${'checkin.trend.foot.' + grain}}">One point per check-up</p>
         </div>
     </section>
 </main>

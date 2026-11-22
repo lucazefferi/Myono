@@ -141,7 +141,8 @@ class TheWeightPageReadsLikeTheMockTest {
 
         BodyPages.Weight empty = new BodyPages.Weight();
         when(empty.weights.trendFor(BodyPages.ATHLETE)).thenReturn(WeightTrend.none());
-        when(empty.weights.history(BodyPages.ATHLETE)).thenReturn(WeightChart.of(List.of(), List.of(), null));
+        when(empty.weights.history(org.mockito.ArgumentMatchers.eq(BodyPages.ATHLETE), org.mockito.ArgumentMatchers.any()))
+                .thenReturn(WeightChart.of(WeightChart.Range.D30, List.of(), null, java.time.LocalDate.of(2026, 9, 26)));
         String page = BodyPages.render("weight/index", empty.get(Map.of()).model());
         assertThat(page).doesNotContain("weight-today").doesNotContain("weight-trend")
                 .contains("weight-new").contains("class=\"muted weight-empty\"")

@@ -740,33 +740,24 @@
   vector-effect: non-scaling-stroke;
 }
 
-.checkin-chart-point {
-  color: var(--trend-color);
-  cursor: pointer;
-  outline: none;
-}
-
-.checkin-chart-point-hit {
-  fill: transparent;
-  pointer-events: all;
-}
-
-.checkin-chart-point-core {
-  fill: var(--panel);
-  stroke: currentColor;
-  stroke-width: 2;
-  transition: r 120ms ease, fill 120ms ease, stroke-width 120ms ease;
-  vector-effect: non-scaling-stroke;
-}
-
-.checkin-chart-point:hover .checkin-chart-point-core,
-.checkin-chart-point:focus .checkin-chart-point-core,
-.checkin-chart-point.is-selected .checkin-chart-point-core {
-  r: 4.5px;
-  fill: currentColor;
-  stroke: var(--ink);
-  stroke-width: 1.5;
-}
+/* Dal 22/11 la regola dei grafici (src/main/resources/CLAUDE.md): la fascia e i puntini nel colore della voce, il sonno
+   rilevato nel colore di dettaglio; il dito e il fumetto sono quelli di tutti i grafici (app.css, «i grafici: la fascia, i
+   puntini, il dito»), con il colore della voce. Il fumetto sotto al grafico e i punti da toccare uno per uno non ci sono più. */
+.checkin-chart-band { fill: var(--trend-color); opacity: .16; stroke: none; }
+.checkin-chart-dot { fill: var(--trend-color); opacity: .55; }
+.checkin-chart-dot.is-day,
+.checkin-chart-dot.chart-last { opacity: 1; stroke: var(--bg); stroke-width: 1.5; }
+.chart-line-2 { fill: none; stroke: var(--accent-2); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
+.chart-dot-2 { fill: var(--accent-2); opacity: .55; }
+.chart-dot-2.is-day,
+.chart-dot-2.chart-last { opacity: 1; stroke: var(--bg); stroke-width: 1.5; }
+.checkin-trend .chart-hit:not(.chart-hit-2) { fill: var(--trend-color); }
+.checkin-trend .chart-bubble-value { color: var(--trend-color); }
+.checkin-trend .chart-legend li:not(.is-detail)::before { background: var(--trend-color); }
+.checkin-trend .chart-legend { margin: 0 0 4px; }
+.checkin-trend-night { margin-left: 8px; font-weight: 400; color: var(--accent-2-text); }
+.checkin-trend-mean { color: var(--mut2); text-transform: none; letter-spacing: 0; }
+.checkin-trend-card .chart-foot { margin-top: 16px; }
 
 .checkin-trend-dates {
   display: flex;
@@ -777,29 +768,6 @@
   font-size: 10px;
   letter-spacing: .5px;
   text-transform: uppercase;
-}
-
-.checkin-trend-tooltip {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: 4px 8px;
-  width: fit-content;
-  max-width: 100%;
-  margin: 8px 0 0 auto;
-  padding: 8px 8px;
-  border: 1px solid color-mix(in srgb, var(--trend-color) 44%, var(--line));
-  border-radius: 9px;
-  color: var(--mut);
-  background: color-mix(in srgb, var(--surface-2) 92%, transparent);
-  font-size: 12px;
-}
-
-.checkin-trend-tooltip strong { color: var(--trend-color); }
-
-.checkin-trend-tooltip [data-checkin-trend-output-detail] {
-  flex-basis: 100%;
-  color: var(--ink);
 }
 
 @media (max-width: 620px) {
@@ -815,8 +783,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .checkin-range a,
-  .checkin-chart-point-core {
+  .checkin-range a {
     transition: none;
   }
 }

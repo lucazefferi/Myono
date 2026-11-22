@@ -91,4 +91,27 @@ public final class SmoothPath {
         }
         return d.toString();
     }
+
+    /**
+     * La fascia attorno a una media (22/11, la regola dei grafici in {@code src/main/resources/CLAUDE.md}): il bordo
+     * di sopra da sinistra a destra, quello di sotto da destra a sinistra, chiusa. Tutti e due i bordi con la stessa
+     * curva della linea, così la fascia e la media non si incrociano dove la linea non lo fa.
+     *
+     * @param upper il bordo alto, da sinistra
+     * @param lower il bordo basso, da sinistra, con gli stessi x
+     * @return vuoto con meno di due punti, come {@link #through}
+     */
+    public static String band(List<Point> upper, List<Point> lower) {
+        if (upper == null || lower == null || upper.size() < 2 || upper.size() != lower.size()) {
+            return "";
+        }
+        List<Point> back = new java.util.ArrayList<>(lower);
+        java.util.Collections.reverse(back);
+        String bottom = through(back);
+        // Il bordo di sotto comincia dove finisce quello di sopra con una retta verticale, e i suoi archi seguono.
+        String afterMove = bottom.substring(bottom.indexOf(" C"));
+        return through(upper)
+                + String.format(Locale.ROOT, " L %.2f %.2f", back.get(0).x(), back.get(0).y())
+                + afterMove + " Z";
+    }
 }

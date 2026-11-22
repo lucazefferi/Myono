@@ -85,11 +85,18 @@ importati)»*, poi *«prendi una regola anche per grafici futuri»*). Un grafico
   **L'asse si adatta ai valori del periodo**, e la linea resta una curva che non inventa (`SmoothPath`).
 - **Il dito**: appoggiato sul grafico mostra **sopra** il grafico la data e il valore del punto più vicino, con una riga verticale e
   il punto acceso; **tenuto premuto e spostato in orizzontale aggiorna il valore**, in verticale la pagina scorre (`touch-action:
-  pan-y`). Un valore a schermo alla volta. Dove c'è una media, il fumetto dice anche di cosa (la media dei 7 giorni, la settimana
+  pan-y`). Un valore a schermo alla volta, e **resta dopo aver alzato il dito** finché non si tocca altrove (Davide); con la
+  tastiera le frecce scorrono i punti. Dove c'è una media, il fumetto dice anche di cosa (la media dei 7 giorni, la settimana
   con il più basso e il più alto). Vale anche per i grafici dell'allenamento (Chart.js), da un `.FIT` o da uno screen.
-- Il mock è del 22/11, la proposta B scelta da Davide (DECISIONI 2026-11-22 (5)). **I grafici di oggi non ci sono ancora arrivati**: peso, check-up,
-  Salute, alimentazione, esami, carichi, schede a blocchi e allenamento sono la DA-FARE §98, con le scelte ancora aperte. Quando
-  il modulo comune del dito c'è, un grafico nuovo usa quello, e questa riga dice il suo nome.
+- **Due serie su un grafico hanno la legenda sopra, a pallini**: il pallino ha il colore, la parola resta del testo
+  (`.chart-legend`, `is-detail` per la seconda). Una serie misurata da un dispositivo è nel colore di dettaglio.
+- **Il modulo è uno** (22/11): `[data-chart-touch]` attorno all'SVG, che ha `tabindex="0"`, e dentro il fumetto
+  (`.chart-bubble`), la riga e il punto acceso (`.chart-guide`, `.chart-hit`, `.chart-hit-2`) e l'elenco nascosto dei punti
+  (`.chart-points > li` con `data-x`, `data-y`, `data-y2` e le parole del fumetto scritte dal server nella lingua della pagina);
+  lo script è «Il dito sui grafici» in `app.js`, e non scrive una parola sua. La fascia e i puntini sono `.chart-band` e
+  `.chart-reading` (`app.css`). L'ultimo periodo si chiama «Tutto», «All» in inglese. **Fatti**: il peso (`WeightChart`) e il
+  check-up (`DailyCheckInTrendView`); gli altri - Salute, alimentazione, esami, carichi, schede a blocchi, allenamento - sono la
+  DA-FARE §98.
 
 **Una foto sfumata in una carta e' piena dal 60% della larghezza della carta** (Luca, 03/11: *«tutte le immagini sfumate nelle
 card dell'applicazione devono avere le sfumature che ricadono nello stesso punto orizzontalmente e, dove possibile, anche
