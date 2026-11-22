@@ -34,7 +34,7 @@ class AppOpensTest {
     private final AppUsageRepository usage = mock(AppUsageRepository.class);
     private final FeatureUses uses = mock(FeatureUses.class);
     private final AtomicLong nanos = new AtomicLong();
-    private final Cache<UUID, Boolean> heard = Caffeine.newBuilder().maximumSize(100)
+    private final Cache<AppOpens.Visit, Boolean> heard = Caffeine.newBuilder().maximumSize(100)
             .expireAfterWrite(AppOpens.SILENCE).ticker(nanos::get).build();
     private final AppOpens opens = new AppOpens(usage, uses,
             Clock.fixed(Instant.parse("2026-11-22T10:00:00Z"), AppOpens.ZONE), heard);
@@ -55,7 +55,7 @@ class AppOpensTest {
         wait(Duration.ofMinutes(31));
         assertThat(opens.heard(athlete, true, AppOpens.Device.WEB)).isTrue();
 
-        verify(usage, times(2)).countAnOpening(athlete, LocalDate.of(2026, 11, 22));
+        verify(usage, times(2)).countAnOpening(athlete, LocalDate.of(2026, 11, 22), Instant.parse("2026-11-22T10:00:00Z"));
         verify(uses).count(UsedFeature.OPEN_IPHONE);
         verify(uses).count(UsedFeature.OPEN_WEB);
     }
@@ -64,7 +64,7 @@ class AppOpensTest {
     @DisplayName("uno scambio o una richiesta dello script dopo il silenzio non è un'apertura, e non la consuma")
     void aSwapIsNotAnOpening() {
         assertThat(opens.heard(athlete, false, AppOpens.Device.WEB)).isFalse();
-        verify(usage, never()).countAnOpening(any(), any());
+        verify(usage, never()).countAnOpening(any(), any(), any());
         assertThat(opens.heard(athlete, true, AppOpens.Device.WEB)).as("la pagina subito dopo sì").isTrue();
     }
 
@@ -77,13 +77,42 @@ class AppOpensTest {
             opens.heard(athlete, false, AppOpens.Device.WEB);
         }
         assertThat(opens.heard(athlete, true, AppOpens.Device.WEB)).isFalse();
-        verify(usage, times(1)).countAnOpening(any(), any());
+        verify(usage, times(1)).countAnOpening(any(), any(), any());
+    }
+
+    /**
+     * Lo stesso iPhone di Davide alternava Safari e l'app (22/11 sera, i log HTTP di Railway: Safari alle 19:36, l'app alle
+     * 19:41): con la mezz'ora per atleta l'app aperta cinque minuti dopo non contava, e la pagina «App» diceva iPhone 0.
+     */
+    @Test
+    @DisplayName("la mezz'ora è per atleta e dispositivo: l'app aperta dopo Safari conta, come iPhone")
+    void theSilenceIsPerDevice() {
+        assertThat(opens.heard(athlete, true, AppOpens.Device.WEB)).isTrue();
+        wait(Duration.ofMinutes(5));
+        assertThat(opens.heard(athlete, true, AppOpens.Device.IPHONE)).as("l'app, cinque minuti dopo Safari").isTrue();
+        wait(Duration.ofMinutes(5));
+        assertThat(opens.heard(athlete, true, AppOpens.Device.IPHONE)).as("la stessa app, ancora dentro").isFalse();
+        assertThat(opens.heard(athlete, true, AppOpens.Device.WEB)).isFalse();
+
+        verify(uses).count(UsedFeature.OPEN_WEB);
+        verify(uses).count(UsedFeature.OPEN_IPHONE);
+        verify(usage, times(2)).countAnOpening(any(), any(), any());
+    }
+
+    @Test
+    @DisplayName("un accesso con la password scrive l'ora dell'ultimo accesso, e un errore non lo ferma")
+    void aSignInIsSeen() {
+        opens.signedIn(athlete);
+        verify(usage).markSeen(athlete, Instant.parse("2026-11-22T10:00:00Z"));
+        doThrow(new QueryTimeoutException("lento")).when(usage).markSeen(any(), any());
+        opens.signedIn(athlete);
+        verify(usage, never()).countAnOpening(any(), any(), any());
     }
 
     @Test
     @DisplayName("un database che non risponde non rompe la pagina")
     void aFailureIsNotAPageError() {
-        doThrow(new QueryTimeoutException("lento")).when(usage).countAnOpening(any(), any());
+        doThrow(new QueryTimeoutException("lento")).when(usage).countAnOpening(any(), any(), any());
         assertThat(opens.heard(athlete, true, AppOpens.Device.ANDROID)).isFalse();
         verify(uses, never()).count(any());
     }

@@ -52182,6 +52182,57 @@ PAID che diventa PRO** (in produzione sono tutti FREE).
 > caso peggiore di una giornata, al prezzo di gpt-6-luna, sale da circa 5 € a circa 7 €: 10 milioni di token più venti
 > chiamate in volo pesate come turni interi. `docs/prodotto/LIMITI.md` dice 7 € e `TheFuseHasAPriceInEurosTest` rifà il conto
 > con la stima nuova.
+
+> **[22/11, sera] «Utenti»: l'email, «Elimina l'account», e le aperture che uscivano basse.** Luca: *«nel pannello admin devi
+> mettere anche l'email e la possibilità di eliminare account (droppa tutti i suoi dati)»*; poi, con una cattura di produzione,
+> *«il tracking degli accessi non torna, dice quasi tutti mai negli ultimi 90 giorni e Davide che oggi sarà entrato almeno 6 o
+> 7 volte dice 1 solo accesso. Non dice ora degli ultimi accessi»*; e dai log HTTP di Railway, *«Davide accede da iPhone»*, con
+> la pagina «App» a iPhone 0 e sito 2.
+> - **L'email** di ogni riga sotto il nome, tagliata con i puntini e scritta com'è (non in maiuscoletto), intera nei due fogli;
+>   solo agli admin, con `th:text`, mai nel registro.
+> - **«Elimina l'account»** è la riga di pericolo in fondo al foglio del piano di un atleta, e apre il foglio della conferma
+>   (`?elimina=<id>`); chi il foglio del piano non ce l'ha, in attesa o sospeso, ci arriva dalla sua riga. **La conferma è
+>   l'email dell'account riscritta** (senza badare a spazi e maiuscole), come la password per l'atleta, e poi la domanda di
+>   casa «Sì, eliminalo». `POST /admin/utenti/{id}/elimina`, con il gettone. **Chi non si elimina**: sé stessi (per il proprio
+>   account c'è «I tuoi dati», con la password) e l'altro admin, un 403 dal server; un id che non c'è è un 404. Un account in
+>   attesa con l'email di un admin *si* elimina: non è admin finché non è attivo, ed è lo sconosciuto che l'ha presa. **La
+>   strada è una**: `GdprService.erase`, la stessa di «Elimina l'account» dell'atleta - i cancelli prima, la `DELETE` che porta
+>   via ogni tabella e i dispositivi ricordati, la memoria, i file dopo il commit - e in più le sessioni dell'account chiuse
+>   subito (`SessionTerminator.endSessionsOf`), non al giro del minuto. Al più dieci eliminazioni all'ora per admin
+>   (`AdminUsers.DELETIONS_PER_HOUR`); una conferma sbagliata non conta e non tocca niente, e torna al foglio con la frase e
+>   quello che era scritto.
+> - **La traccia** è una riga `SECURITY`, `Account deleted by admin <id>: user <id> (DELETED)`, con i soli id. **Nessuna riga
+>   che sopravviva all'account, di proposito**: quella di `account_changes` è dell'atleta e se ne va con lui (V246); una con
+>   `user_id` vuoto sarebbe una tabella con una terza risposta a «chi cancella, e quando», e con l'id dell'account dentro il
+>   dato di una persona che l'informativa dice cancellata. **E il numero di righe non c'è**: la `DELETE` è una sola e le
+>   cascate PostgreSQL non le conta; contarle prima vorrebbe una query per tabella. Il registro dice se l'ha cancellato questa
+>   richiesta o un'altra (`DELETED`, `ALREADY_GONE`).
+> - **Le aperture sottostimate, tre cause** (riprodotte, una prova per ognuna). (a) `app_opens` c'è da V246, cioè da stasera:
+>   chi non era entrato da allora leggeva «Mai negli ultimi 90 giorni». (b) Un'apertura era solo una pagina intera dopo mezz'ora
+>   di silenzio, e nell'app tornare dal multitasking non ricarica la pagina: ora `app.js` lo dice al server quando la pagina
+>   torna visibile dopo almeno mezz'ora nascosta (`POST /api/apertura`, 204, solo il gettone, l'atleta dalla sessione), e decide
+>   la stessa regola (`AppOpens.heard`). (c) **La mezz'ora era per atleta**: lo stesso iPhone alternava Safari (19:36) e l'app
+>   (19:41), e la prima pagina dopo il silenzio decideva il dispositivo - l'app non contava mai. Ora è **per atleta e
+>   dispositivo** (`AppOpens.Visit`): l'app aperta dopo Safari è un'apertura sua, come iPhone; Safari su iPhone resta «sito».
+> - **L'ora dell'ultimo accesso** (V247, `users.last_seen_at`): scritta da ogni apertura contata, nella stessa istruzione, e da
+>   ogni accesso con la password; la riga dice «Oggi 18:42 · 35 nel mese», «Ieri 09:10 · …», «12 giorni fa · …», nel
+>   fuso di Roma. **Le aperture di oggi sono passate nel foglio** («Entrato oggi 3 volte, 8 nel mese»): con l'ora, «Oggi
+>   18:42, 3 volte · 8 nel mese» a 360 finiva nei puntini, e il mese è il numero che dice chi torna. La migrazione la riempie dall'ultimo segno con un'ora che il database ha (l'ultima apertura di V246,
+>   «Mantieni l'accesso», l'ultima chiamata al modello); chi non ne ha nessuno legge «Nessun accesso registrato», non «mai».
+>   L'informativa passa alla **1.38**: l'ora dell'ultimo accesso si tiene, una per atleta, e anche gli admin possono eliminare
+>   un account.
+> - **La riga sottolineata** della cattura (la quinta, nome, cifre e piano) era `a:hover { text-decoration: underline }`, che
+>   vale per ogni collegamento: su iPhone il `:hover` resta sulla riga toccata dopo aver chiuso il suo foglio. Una riga di elenco
+>   non si sottolinea più, in tutta l'app (`.record-tile > .record-open`).
+>
+> **Non fatto, di proposito**: il ritorno all'app conta solo con lo script e con la sessione viva o «Mantieni l'accesso»; con
+> la sessione scaduta e senza il cookie la pagina dopo è l'accesso, che conta da sé. Una riga «Elimina» sulla riga stessa non
+> c'è: passa dal foglio, come ogni riga di pericolo.
+> Provato, ognuna rossa togliendo la correzione: `AppOpensTest.theSilenceIsPerDevice` e `aSignInIsSeen`,
+> `AdminUsersTest` (chi non si elimina, l'email che conferma, il limite, l'ora di Roma), `ARowIsNotUnderlinedTest` alla
+> cascata, e sulla catena vera `TheAdminPagesIT` (l'email solo come testo, l'eliminazione con le righe, i dispositivi e le
+> sessioni, la conferma sbagliata, i quattro rifiuti) e `ThePasswordDeletesEverythingIT.nothingIsLeftWhenAnAdminDeletes`,
+> le due domande di ogni tabella sulla strada dell'admin.
 ## 2026-11-21 (9) — La cartolina: «Salva l'immagine» e «Condividi» affiancati subito sotto, poi «Modifica la card» e «Cambia foto»
 
 Davide, 21/11, con una cattura della cartolina e la schermata del carosello accanto: *«la schermata per creare la carta da

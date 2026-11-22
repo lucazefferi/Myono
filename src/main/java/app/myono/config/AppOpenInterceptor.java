@@ -62,7 +62,7 @@ public class AppOpenInterceptor implements HandlerInterceptor {
     }
 
     /** Da dove arriva: l'app di casa su un telefono Apple, l'app su Android, o il sito. */
-    static AppOpens.Device deviceOf(HttpServletRequest request) {
+    public static AppOpens.Device deviceOf(HttpServletRequest request) {
         String agent = request.getHeader("User-Agent");
         // L'app di casa la riconosce il segno del suo User-Agent, uno solo per tutta l'applicazione.
         if (!app.myono.controller.NativeAppAdvice.isNative(agent)) {

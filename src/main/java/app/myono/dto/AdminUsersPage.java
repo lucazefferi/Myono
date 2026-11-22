@@ -41,25 +41,37 @@ public record AdminUsersPage(long pending, long enrolled, List<Line> waiting, Li
     /**
      * Una riga.
      *
+     * @param email       l'email dell'account, che la pagina scrive solo agli admin (Luca, 22/11: «nel pannello admin devi
+     *                    mettere anche l'email»), con {@code th:text}, e mai nel registro
      * @param plan        il piano in vigore
      * @param todayEuros  la spesa dell'AI di oggi
      * @param monthEuros  la spesa nel mese del piano, dal suo rinnovo (per «Senza limiti» dal primo del mese)
      * @param capEuros    il tetto al mese del piano, o null per «Senza limiti»
      * @param todayOpens  le aperture di oggi
      * @param monthOpens  le aperture nello stesso mese
-     * @param daysSinceOpen da quanti giorni l'ultima apertura (0 oggi), o null se nei novanta giorni non ce n'è
+     * @param daysSinceSeen da quanti giorni l'ultimo accesso (0 oggi), nel giorno di Roma, o null se non è mai stato
+     *                    registrato ({@code users.last_seen_at}, V247)
+     * @param seenTime    l'ora dell'ultimo accesso a Roma, «18:42», o null con {@code daysSinceSeen}
      * @param daysSinceJoined da quanti giorni l'account c'è, per chi è in attesa
      * @param suspended   se l'account è sospeso
      * @param adminEmail  se l'account è in attesa con l'email di un admin: la riga non ha «Attiva» e dice che si attiva
      *                    solo a mano (Luca, 22/11; {@code AdminUsers#activate} lo rifiuta comunque)
      */
-    public record Line(UUID id, String name, Who who, PlanInForce plan, BigDecimal todayEuros, BigDecimal monthEuros,
-            BigDecimal capEuros, long todayOpens, long monthOpens, Long daysSinceOpen, long daysSinceJoined,
-            boolean suspended, boolean adminEmail) {
+    public record Line(UUID id, String name, String email, Who who, PlanInForce plan, BigDecimal todayEuros,
+            BigDecimal monthEuros, BigDecimal capEuros, long todayOpens, long monthOpens, Long daysSinceSeen,
+            String seenTime, long daysSinceJoined, boolean suspended, boolean adminEmail) {
 
         /** Se la riga apre il foglio del piano: la propria e quella di un atleta, mai quella di un altro admin. */
         public boolean changeable() {
             return who != Who.OTHER_ADMIN && !suspended;
+        }
+
+        /**
+         * Se la riga si può eliminare dalla pagina: un atleta, in attesa, iscritto o sospeso. Mai la propria (si elimina da
+         * «I tuoi dati», con la password) né quella di un altro admin; {@code AdminUsers#deleteAccount} lo rifiuta comunque.
+         */
+        public boolean deletable() {
+            return who == Who.ATHLETE;
         }
 
         /** Se il tetto è un numero intero di euro, che si scrive senza decimali («su 3 €», ma «su 1,50 €»). */

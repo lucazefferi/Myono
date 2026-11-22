@@ -26,7 +26,9 @@ import app.myono.model.AthletePlan;
 import app.myono.model.PlanInForce;
 import app.myono.repository.AdminUsersRepository;
 import app.myono.security.AdminAccounts;
+import app.myono.security.SessionTerminator;
 import app.myono.util.IdGenerator;
+import app.myono.util.RateLimiter;
 
 /**
  * La pagina «Utenti» degli admin: chi c'è, quanto spende, quanto entra, e il piano e l'attivazione di ognuno
@@ -48,6 +50,10 @@ import app.myono.util.IdGenerator;
  * riga, ma le query restano per pagina: tre, l'elenco, le aperture del mese e la spesa, con gli inizi come array
  * ({@link AdminUsersRepository#monthOpens}, {@link AdminUsersRepository#spendFrom}). «Senza limiti» non ha un mese suo:
  * per lui il mese di calendario, dal primo.
+ *
+ * <p><b>Eliminare un account</b> (Luca, 22/11: «nel pannello admin devi mettere anche l'email e la possibilità di
+ * eliminare account (droppa tutti i suoi dati)»): {@link #deleteAccount}, con l'email riscritta, per la strada sola di
+ * {@link GdprService#erase}. Mai un altro admin, mai sé stessi.
  */
 @Service
 public class AdminUsers {
@@ -72,7 +78,7 @@ public class AdminUsers {
             this.forbidden = forbidden;
         }
 
-        /** Vero per l'altro admin, falso per un valore che non si legge. */
+        /** Vero per l'altro admin (e per sé, nell'eliminazione), falso per un valore che non si legge. */
         public boolean forbidden() {
             return forbidden;
         }
@@ -89,15 +95,27 @@ public class AdminUsers {
     private final AiSpendMeter spend;
     private final IdGenerator ids;
     private final Clock clock;
+    private final Erasure erasure;
+
+    /**
+     * Chi elimina un account, per {@link #deleteAccount}: la strada sola di {@link GdprService#erase}, le sessioni di chi se
+     * ne va, e il limite delle eliminazioni di ogni admin. Tre collaboratori di una cosa sola, insieme.
+     */
+    record Erasure(GdprService gdpr, SessionTerminator sessions, RateLimiter limits) {
+    }
+
+    /** Quante eliminazioni un admin fa in un'ora: abbastanza per pulire un elenco a mano, poche per un account rubato. */
+    static final int DELETIONS_PER_HOUR = 10;
 
     @Autowired
     public AdminUsers(AdminUsersRepository rows, AdminAccounts admins, AthletePlans plans, PlanCaps caps,
-            AiSpendMeter spend, IdGenerator ids) {
-        this(rows, admins, plans, caps, spend, ids, Clock.systemUTC().withZone(AppOpens.ZONE));
+            AiSpendMeter spend, IdGenerator ids, GdprService gdpr, SessionTerminator sessions, RateLimiter limits) {
+        this(rows, admins, plans, caps, spend, ids, Clock.systemUTC().withZone(AppOpens.ZONE),
+                new Erasure(gdpr, sessions, limits));
     }
 
     AdminUsers(AdminUsersRepository rows, AdminAccounts admins, AthletePlans plans, PlanCaps caps, AiSpendMeter spend,
-            IdGenerator ids, Clock clock) {
+            IdGenerator ids, Clock clock, Erasure erasure) {
         this.rows = rows;
         this.admins = admins;
         this.plans = plans;
@@ -105,6 +123,7 @@ public class AdminUsers {
         this.spend = spend;
         this.ids = ids;
         this.clock = clock;
+        this.erasure = erasure;
     }
 
     /**
@@ -159,11 +178,13 @@ public class AdminUsers {
             AdminUsersPage.Who who = row.id().equals(viewer) ? AdminUsersPage.Who.ME
                     : admin ? AdminUsersPage.Who.OTHER_ADMIN : AdminUsersPage.Who.ATHLETE;
             AiSpend.Spent mine = spent.get(row.id());
-            AdminUsersPage.Line line = new AdminUsersPage.Line(row.id(), row.displayName(), who, plan,
+            java.time.ZonedDateTime seen = row.lastSeenAt() == null ? null : row.lastSeenAt().atZone(AppOpens.ZONE);
+            AdminUsersPage.Line line = new AdminUsersPage.Line(row.id(), row.displayName(), row.email(), who, plan,
                     mine == null ? BigDecimal.ZERO : mine.today().euros(),
                     mine == null ? BigDecimal.ZERO : mine.month().euros(),
                     caps.of(plan).monthEuros(), row.todayOpens(), monthOpens.getOrDefault(row.id(), 0L),
-                    row.lastDay() == null ? null : ChronoUnit.DAYS.between(row.lastDay(), today),
+                    seen == null ? null : Math.max(0, ChronoUnit.DAYS.between(seen.toLocalDate(), today)),
+                    seen == null ? null : SEEN_AT.format(seen),
                     Math.max(0, ChronoUnit.DAYS.between(row.createdAt().atZone(AppOpens.ZONE).toLocalDate(), today)),
                     status == AccountStatus.SUSPENDED,
                     status == AccountStatus.PENDING && admins.listed(row.email()));
@@ -172,6 +193,9 @@ public class AdminUsers {
         return new AdminUsersPage(pending, enrolled, waiting, members, index, index > 0 ? index - 1 : null,
                 more && index < Integer.MAX_VALUE ? index + 1 : null);
     }
+
+    /** L'ora dell'ultimo accesso, come la pagina la scrive: «18:42», a Roma. */
+    private static final java.time.format.DateTimeFormatter SEEN_AT = java.time.format.DateTimeFormatter.ofPattern("HH:mm");
 
     /**
      * Da quando conta il mese di una riga: quello del piano, dal suo rinnovo ({@link RenewalMonth#countsFrom}), come lo
@@ -266,6 +290,80 @@ public class AdminUsers {
             admins.forget(target);
             plans.forget(target);
         });
+    }
+
+    /** Com'è finita un'eliminazione chiesta dalla pagina, quando non è un rifiuto ({@link Refused}). */
+    public enum Deletion {
+        /** L'account e tutti i suoi dati non ci sono più, e le sue sessioni sono chiuse. */
+        DELETED,
+        /** L'email riscritta non è quella dell'account: niente è stato toccato. */
+        WRONG_CONFIRMATION,
+        /** Troppe eliminazioni di questo admin nell'ultima ora: niente è stato toccato. */
+        TOO_MANY
+    }
+
+    /**
+     * Elimina un account e tutti i suoi dati, dalla pagina «Utenti» (Luca, 22/11: «la possibilità di eliminare account
+     * (droppa tutti i suoi dati)»).
+     *
+     * <p><b>La strada è quella dell'atleta</b>, {@link GdprService#erase}: i cancelli prima (un caricamento o un
+     * {@code .FIT} in corso finisce e se ne va con lui), una {@code DELETE} che porta via ogni tabella per cascata e i
+     * dispositivi ricordati, poi quello che è in memoria, e i file dopo il commit. Qui, in più, le sessioni dell'account
+     * si chiudono subito ({@link SessionTerminator#endSessionsOf}): l'atleta che elimina sé stesso chiude la propria, un
+     * admin no. Fuori da ogni transazione: la cancellazione ha la sua, e un lucchetto preso qui sulla riga, prima dei
+     * cancelli, sarebbe il deadlock che quella strada ha chiuso.
+     *
+     * <p><b>Chi no</b>: un altro admin e sé stessi sono un {@link Refused} (403) - per il proprio account c'è «Elimina
+     * l'account» in «I tuoi dati», con la password. Un account in attesa con l'email di un admin <i>si</i> elimina: non è
+     * admin finché non è attivo, ed è proprio lo sconosciuto che si è registrato con quell'indirizzo.
+     *
+     * <p><b>La conferma</b> è l'email dell'account riscritta, come la password per l'atleta: senza, un tocco sulla riga
+     * sbagliata basterebbe. Una conferma sbagliata non tocca niente e non consuma il limite; le eliminazioni sono al più
+     * {@link #DELETIONS_PER_HOUR} all'ora per admin.
+     *
+     * <p><b>La traccia</b> è una riga {@code SECURITY} con i soli id, mai l'email o il nome. La riga di
+     * {@code account_changes} non resta: è dell'atleta e se ne va con lui (V246), e una riga senza atleta sarebbe una tabella
+     * con una terza risposta a «chi cancella, e quando» (DECISIONI 2026-11-22 (10), la nota della sera).
+     *
+     * @throws NotFoundException per un account che non c'è (anche il secondo tocco di un doppio tocco senza script)
+     * @throws Refused           per sé stessi e per un altro admin
+     */
+    public Deletion deleteAccount(UUID actor, UUID target, String typedEmail) {
+        if (target == null || target.equals(actor)) {
+            securityLog.warn("Admin {} refused the deletion of their own account from the users page", actor);
+            throw new Refused(true);
+        }
+        AdminUsersRepository.Account account = rows.find(target);
+        if (account == null) {
+            throw new NotFoundException("No account to delete");
+        }
+        if (admins.isAdmin(account.email(), AccountStatus.fromIdOrPending(account.status()))) {
+            securityLog.warn("Admin {} refused the deletion of another admin, user {}", actor, account.id());
+            throw new Refused(true);
+        }
+        if (!confirms(typedEmail, account.email())) {
+            return Deletion.WRONG_CONFIRMATION;
+        }
+        if (!erasure.limits().tryConsumeFor(actor, "admin-delete", DELETIONS_PER_HOUR, java.time.Duration.ofHours(1))) {
+            return Deletion.TOO_MANY;
+        }
+        // Un doppio tocco che arriva insieme: il secondo trova l'account già andato, e la pagina dopo è la stessa. L'id è
+        // quello della riga letta, non quello dell'indirizzo: è lo stesso, ma solo il primo arriva da noi (SpotBugs, CRLF).
+        GdprService.Deletion done = erasure.gdpr().erase(account.id());
+        erasure.sessions().endSessionsOf(account.id());
+        securityLog.warn("Account deleted by admin {}: user {} ({})", actor, account.id(), done);
+        return Deletion.DELETED;
+    }
+
+    /**
+     * Se l'email riscritta è quella dell'account: senza gli spazi ai lati e senza badare alle maiuscole, come l'accesso; più
+     * lunga di un'email non è un'email, e non si confronta.
+     */
+    static boolean confirms(String typed, String email) {
+        if (typed == null || email == null || typed.length() > app.myono.dto.TextLimits.EMAIL) {
+            return false;
+        }
+        return typed.strip().equalsIgnoreCase(email.strip());
     }
 
     /** L'account da cambiare, con il lucchetto; mai l'altro admin. */

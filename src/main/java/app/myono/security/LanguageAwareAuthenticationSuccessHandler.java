@@ -3,6 +3,7 @@ package app.myono.security;
 
 
 import app.myono.model.SupportedLanguage;
+import app.myono.service.AppOpens;
 import app.myono.service.OnboardingService;
 import app.myono.service.UserService;
 
@@ -48,6 +49,9 @@ import org.springframework.web.servlet.LocaleResolver;
  * <p>It is also where the guided setup begins. An athlete who has never been through it is sent to
  * {@code /welcome} rather than to a dashboard with nothing in it - which was the first thing every new
  * account used to see.
+ *
+ * <p>And it writes the hour of the last access ({@link AppOpens#signedIn}, V247), for the admins' «Utenti» page: the
+ * page after is an opening only after half an hour of silence, and a sign-in is an access all the same.
  */
 @Component
 public class LanguageAwareAuthenticationSuccessHandler extends SavedRequestAwareAuthenticationSuccessHandler {
@@ -57,12 +61,14 @@ public class LanguageAwareAuthenticationSuccessHandler extends SavedRequestAware
     private final UserService userService;
     private final LocaleResolver localeResolver;
     private final OnboardingService onboarding;
+    private final AppOpens opens;
 
     public LanguageAwareAuthenticationSuccessHandler(
-            UserService userService, LocaleResolver localeResolver, OnboardingService onboarding) {
+            UserService userService, LocaleResolver localeResolver, OnboardingService onboarding, AppOpens opens) {
         this.userService = userService;
         this.localeResolver = localeResolver;
         this.onboarding = onboarding;
+        this.opens = opens;
         setDefaultTargetUrl("/dashboard");
         // Nothing is saved to clear: the chain keeps no request cache (SecurityConfig), because
         // nothing followed a saved request and saving it cost a session per anonymous refusal
@@ -80,6 +86,7 @@ public class LanguageAwareAuthenticationSuccessHandler extends SavedRequestAware
 
         if (authentication.getPrincipal() instanceof CurrentUserPrincipal principal) {
             securityLog.info("Successful login userId={}", principal.userId());
+            opens.signedIn(principal.userId());
             applyPreferredLanguage(request, response, principal);
 
             if (onboarding.isOpen(principal.userId())) {
