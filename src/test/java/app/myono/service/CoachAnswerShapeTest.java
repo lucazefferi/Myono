@@ -41,7 +41,7 @@ class CoachAnswerShapeTest {
         String prompt = read(PROMPT);
 
         assertThat(prompt)
-                .contains("OPEN BY READING THEIR OWN NUMBERS BACK")
+                .contains("OPEN WITH WHAT THEIR OWN NUMBERS MEAN")
                 .contains("SAY WHY, IN WORDS")
                 .contains("CLOSE WITH ONE QUESTION")
                 .as("ogni punto porta una cifra di cosa fare, o e' un'opinione")
@@ -67,6 +67,21 @@ class CoachAnswerShapeTest {
                 .as("la vecchia forma e' andata, non e' rimasta accanto alla nuova a contraddirla")
                 .doesNotContain("at most 6-8 sentences")
                 .doesNotContain("No numbered lists of tips, no headings");
+
+        assertThat(prompt)
+                .as("le regole generali non contraddicono quelle degli screenshot (22/11, Davide: «prolissa», ripeteva i"
+                        + " dati del grafico): niente «rileggi i numeri», niente giro per giro, e lo screenshot e' il dato")
+                .doesNotContain("READING THEIR OWN NUMBERS BACK")
+                .doesNotContain("lap by lap")
+                .doesNotContain("say briefly what you see")
+                .contains("SCREENSHOTS ARE THE DATA OF THAT SESSION")
+                .contains("Never say the data lacks a figure the screenshot shows");
+
+        assertThat(prompt)
+                .as("la seduta con pochi dati e' la stessa della Home: non solo quella scritta a mano")
+                .doesNotContain("source MANUAL, with no heart rate and no laps")
+                .contains("A WORKOUT WITH ONLY DISTANCE, TIME AND PACE")
+                .contains("The workout card on their home asks for the same screenshots");
 
         assertThat(prompt)
                 .as("piu' lunga non vuol dire generica: e' il modo in cui una risposta generica si "

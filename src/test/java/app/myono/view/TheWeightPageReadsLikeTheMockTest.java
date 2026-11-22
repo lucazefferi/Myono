@@ -141,11 +141,28 @@ class TheWeightPageReadsLikeTheMockTest {
 
         BodyPages.Weight empty = new BodyPages.Weight();
         when(empty.weights.trendFor(BodyPages.ATHLETE)).thenReturn(WeightTrend.none());
-        when(empty.weights.history(BodyPages.ATHLETE)).thenReturn(WeightChart.of(List.of(), List.of(), null));
+        when(empty.weights.history(org.mockito.ArgumentMatchers.eq(BodyPages.ATHLETE), org.mockito.ArgumentMatchers.any()))
+                .thenReturn(WeightChart.of(WeightChart.Range.D30, List.of(), null, java.time.LocalDate.of(2026, 9, 26)));
         String page = BodyPages.render("weight/index", empty.get(Map.of()).model());
         assertThat(page).doesNotContain("weight-today").doesNotContain("weight-trend")
                 .contains("weight-new").contains("class=\"muted weight-empty\"")
                 .doesNotContain("qui sopra");
+    }
+
+    /** Revisione del 22/11: l'ultima pesata di 45 giorni fa, e a 30 giorni la carta aveva il titolo e i pulsanti, nient'altro. */
+    @Test
+    @DisplayName("un periodo senza pesate lo dice, e i pulsanti per sceglierne un altro restano")
+    void anEmptyPeriodSaysSo() {
+        BodyPages.Weight server = new BodyPages.Weight();
+        when(server.weights.history(org.mockito.ArgumentMatchers.eq(BodyPages.ATHLETE), org.mockito.ArgumentMatchers.any()))
+                .thenReturn(WeightChart.of(WeightChart.Range.D30, List.of(new WeightChart.Reading(
+                        LocalDate.of(2026, 8, 12), new BigDecimal("62.0"))), null, LocalDate.of(2026, 9, 26)));
+        String trend = TemplatePages.element(BodyPages.render("weight/index", server.get(Map.of()).model()),
+                "class=\"card weight-trend\"");
+
+        assertThat(trend).contains("class=\"muted weight-range-empty\"")
+                .contains("Nessuna pesata in questo periodo").contains("weight-ranges")
+                .doesNotContain("data-chart-touch");
     }
 
     static void assertInOrder(String page, String... markers) {

@@ -102,7 +102,7 @@ class ScheduleFingerprintTest {
                 mock(HealthStepsService.class),
                 mock(AthleteEventService.class, RETURNS_DEEP_STUBS), new OpenInjuries(mock(HistoryAndRecordsService.class), org.mockito.Mockito.mock(app.myono.repository.PainReportRepository.class)), new CoachTopicPolicy(),
                 mock(ActivityQueryService.class), new DaysOff(new app.myono.service.WeekAvailabilityService(mock(app.myono.repository.WeekAvailabilityRepository.class))),
-                scheduled);
+                scheduled, null);
         // Oggi e domani niente: l'impronta di prima, e le prove sotto restano quelle di sempre.
         when(scheduled.fingerprint(any(UUID.class), org.mockito.ArgumentMatchers.anyList())).thenReturn("");
     }

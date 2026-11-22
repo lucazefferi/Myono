@@ -3,6 +3,7 @@ package app.myono.service;
 import java.time.Clock;
 import java.time.Duration;
 import java.time.Instant;
+import java.time.LocalDate;
 import java.util.EnumSet;
 import java.util.List;
 import java.util.Optional;
@@ -34,14 +35,23 @@ public class DailyCheckInService {
     private final AthleteClock athleteClock;
     private final Clock wallClock;
     private final SelfReportNotes selfReports;
+    /** Il sonno rilevato dall'orologio o da Salute, per la qualita' del sonno nel grafico (22/11), o null nelle prove. */
+    private HealthSleepService sleepNights;
     /** Chi sente un check-up salvato (09/11: la risposta del coach dopo l'apertura, {@link DayBookends}), o null. */
     private org.springframework.context.ApplicationEventPublisher events;
 
     @Autowired
     public DailyCheckInService(DailyCheckInRepository checkIns, AthleteClock athleteClock,
-            SelfReportNotes selfReports, org.springframework.context.ApplicationEventPublisher events) {
+            SelfReportNotes selfReports, org.springframework.context.ApplicationEventPublisher events,
+            HealthSleepService sleepNights) {
         this(checkIns, athleteClock, Clock.systemUTC(), selfReports);
         this.events = events;
+        this.sleepNights = sleepNights;
+    }
+
+    public DailyCheckInService(DailyCheckInRepository checkIns, AthleteClock athleteClock,
+            SelfReportNotes selfReports, org.springframework.context.ApplicationEventPublisher events) {
+        this(checkIns, athleteClock, selfReports, events, null);
     }
 
     public DailyCheckInService(DailyCheckInRepository checkIns, AthleteClock athleteClock,
@@ -85,7 +95,13 @@ public class DailyCheckInService {
     @Transactional(readOnly = true)
     public DailyCheckInTrendView history(UUID userId, int requestedDays) {
         int days = allowedRange(requestedDays);
-        return DailyCheckInTrendView.of(days, athleteClock.wakingDay(userId), days(userId, days));
+        LocalDate end = athleteClock.wakingDay(userId);
+        // Sei giorni prima del periodo, per la media dei 7 giorni del primo giorno disegnato (22/11).
+        LocalDate from = end.minusDays(days + DailyCheckInTrendView.MEAN_DAYS - 2L);
+        List<DailyCheckInView> rows = checkIns.findHistory(userId, from, end).stream().map(this::viewOf).toList();
+        List<app.myono.dto.HealthSleepView> nights = sleepNights == null ? List.of()
+                : sleepNights.nightsBetween(userId, from, end);
+        return DailyCheckInTrendView.of(days, end, rows, nights);
     }
 
     /**

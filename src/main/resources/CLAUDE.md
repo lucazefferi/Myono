@@ -73,6 +73,31 @@ decrescere»*): davanti alla parola sotto l'anello, un colore per fascia dai get
 tavolozza; la fascia la scrive il server sulla parola (`is-ready`, `is-good`…). Una fascia nuova prende un gettone suo
 (`TheConditionWordHasItsDotTest`).
 
+**Ogni grafico ha i suoi periodi, le medie, la fascia e il dito** (Davide, 22/11, sul peso e sul check-up tutti a punte: *«quando ci
+sono molte variabili [il grafico] non deve essere tutto punte»*, e *«per qualsiasi grafico in app (anche quelli creati da screen o
+importati)»*, poi *«prendi una regola anche per grafici futuri»*). Un grafico nuovo, e ogni grafico che si ritocca:
+- **I periodi sono pulsanti** (`.phone-ranges`, il più corto a sinistra), e **un periodo con troppi valori per un punto a testa
+  disegna le medie**: nei periodi corti la media degli ultimi 7 giorni, nei lunghi un punto per settimana o per mese. **Attorno
+  alla media una fascia**: dal valore più basso al più alto per una misura continua (il peso), «dove cadono di solito» (media ±
+  scarto) per i voti interi (il check-up), che col più basso e il più alto vanno a gradini. **Nei periodi corti restano i punti
+  delle rilevazioni vere**, piccoli, dietro alla linea.
+- **Un punto sta al suo giorno**, non accanto al precedente: con le pesate una accanto all'altra cinque giorni vuoti erano uno.
+  **L'asse si adatta ai valori del periodo**, e la linea resta una curva che non inventa (`SmoothPath`).
+- **Il dito**: appoggiato sul grafico mostra **sopra** il grafico la data e il valore del punto più vicino, con una riga verticale e
+  il punto acceso; **tenuto premuto e spostato in orizzontale aggiorna il valore**, in verticale la pagina scorre (`touch-action:
+  pan-y`). Un valore a schermo alla volta, e **resta dopo aver alzato il dito** finché non si tocca altrove (Davide); con la
+  tastiera le frecce scorrono i punti. Dove c'è una media, il fumetto dice anche di cosa (la media dei 7 giorni, la settimana
+  con il più basso e il più alto). Vale anche per i grafici dell'allenamento (Chart.js), da un `.FIT` o da uno screen.
+- **Due serie su un grafico hanno la legenda sopra, a pallini**: il pallino ha il colore, la parola resta del testo
+  (`.chart-legend`, `is-detail` per la seconda). Una serie misurata da un dispositivo è nel colore di dettaglio.
+- **Il modulo è uno** (22/11): `[data-chart-touch]` attorno all'SVG, che ha `tabindex="0"`, e dentro il fumetto
+  (`.chart-bubble`), la riga e il punto acceso (`.chart-guide`, `.chart-hit`, `.chart-hit-2`) e l'elenco nascosto dei punti
+  (`.chart-points > li` con `data-x`, `data-y`, `data-y2` e le parole del fumetto scritte dal server nella lingua della pagina);
+  lo script è «Il dito sui grafici» in `app.js`, e non scrive una parola sua. La fascia e i puntini sono `.chart-band` e
+  `.chart-reading` (`app.css`). L'ultimo periodo si chiama «Tutto», «All» in inglese. **Fatti**: il peso (`WeightChart`) e il
+  check-up (`DailyCheckInTrendView`); gli altri - Salute, alimentazione, esami, carichi, schede a blocchi, allenamento - sono la
+  DA-FARE §99.
+
 **Una foto sfumata in una carta e' piena dal 60% della larghezza della carta** (Luca, 03/11: *«tutte le immagini sfumate nelle
 card dell'applicazione devono avere le sfumature che ricadono nello stesso punto orizzontalmente e, dove possibile, anche
 verticalmente»*): le carte delle sedute, del check-up, della gara e della testata «In programma» con `.week-plan[data-photo]::before`;
