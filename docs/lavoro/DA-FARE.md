@@ -4540,7 +4540,7 @@ Luca, 21/11: i piani del business plan (`docs/DECISIONI.md`, 2026-11-07 (27) e 2
   bottone per il piano sopra; il bottone delle foto spento; i commenti della Home come testo di base, senza «Myono
   dice»; tutto quello che non chiama il modello continua. È un'interfaccia nuova: catture prima, nei due stili.
 - **Il fusibile di tutta l'applicazione** rialzato sul numero dei paganti, prima di aprire gli abbonamenti.
-- **I tester hanno il Premium** (2026-11-21 (8)); gli account senza limiti restano i due dei fondatori.
+- **I tester hanno il Premium** (2026-11-21 (8)); gli account senza limiti sono gli admin (sotto).
 - **La pagina «Utenti» per gli admin** (2026-11-21 (8), regola 9; Luca, 22/11: prima le catture, poi il via): l'elenco
   degli iscritti, il piano di ognuno da scegliere e l'attivazione di chi è in attesa, con una riga di registro per ogni
   cambio; su ogni riga il costo dell'AI di oggi e del mese, l'ultimo accesso, le aperture di oggi e quelle del mese
