@@ -30,7 +30,10 @@ registrations than before, and a line «Registration refused: below the minimum 
 counted, at most twenty an hour from a network: past the ceiling the visitor reads «Troppi tentativi» and no
 line is written. Until 2026-10-02 the line was written before the ceiling, and a hundred forms wrote a hundred
 lines.) Every new account is created `PENDING` and cannot sign in until somebody sets
-`users.account_status` to `ACTIVE`. Today that is a manual step:
+`users.account_status` to `ACTIVE`. **Since V246 an admin does it from the app**: menu «Admin» → «Utenti», the row under «In
+attesa», «Attiva» (`/admin/utenti`, only for `ADMIN_ACCOUNTS`; DECISIONI 2026-11-21 (8), regola 9). It writes one line in
+`account_changes` (who, to whom, `STATUS`, `PENDING` → `ACTIVE`, when; ids only) and one `SECURITY` line
+`Account activated by admin <id>: user <id>`. The SQL below is the fallback, for when the app is down:
 
 ```sql
 -- who is waiting
@@ -52,8 +55,16 @@ The length is `app.plan.trial-days` (`APP_PLAN_TRIAL_DAYS`, 14). The log says `T
 putting a tester on Premium or Pro during the trial gives them that plan at once. If the write fails (the log says `Trial not
 started for user <id>`), the page still works and the trial starts at a later read.
 
-**The plan of an account** is `users.plan`: `FREE`, `PRO` or `PREMIUM` (V245; `PAID` became `PRO`). Until the «Utenti»
-page exists (DA-FARE §97, lotto 2) it is set by hand, with the day the month of the plan starts:
+**The plan of an account** is `users.plan`: `FREE`, `PRO` or `PREMIUM` (V245; `PAID` became `PRO`). **Since V246 an admin
+sets it from «Utenti»**: the athlete's row opens the sheet with Gratuito, Pro and Premium, and the admin's own row also has
+«Senza limiti» (a plan writes `admin_lives_plan = true`, «Senza limiti» writes it `false` and leaves the saved plan). It
+writes `plan` and `plan_since = now()`, counts at once (`AthletePlans.forget`), leaves a line in `account_changes`
+(`PLAN`, before and after) and a `SECURITY` line `Plan changed by admin <id> for user <id>: <before> -> <after>`. **The other
+admin's row is read-only**, and the server refuses a change to it with a 403 (DECISIONI 2026-11-22 (6), punto 7): an admin
+changes the other admin only by hand. Every row says the AI spend of today and of the calendar month (Europe/Rome) against
+the plan's month cap - 3 € Premium, 1 € Pro, 0,20 € Gratuito, 1,50 € the trial, written in `AdminUsers` until the caps per
+plan arrive (lotto 4) - and the last day the app was opened, the openings of today and of the month (`app_opens`, below).
+The SQL below is the fallback, with the day the month of the plan starts:
 
 ```sql
 -- give a tester Premium, from today
@@ -1643,7 +1654,7 @@ a variable restarted the service just the same, so the only thing given up is th
 | `DB_PASSWORD` | `${{Postgres.PGPASSWORD}}` |
 | `OPENAI_API_KEY` | OpenAI provider key |
 | `SUPPORT_EMAIL` | Reachable support address, set by Luca on 2026-10-03 (scan S-243); `info@myono.it` since 2026-11-12. An email, so on Railway and not in the repository. |
-| `ADMIN_ACCOUNTS` | **The admins**, comma-separated emails (22/11/2026, Luca: one role in place of `AI_UNLIMITED_ACCOUNTS` and `AI_CONTEXT_ACCOUNTS`, *«se manca quella variabile, semplicemente nessun account è admin, stop»*). Missing or empty is nobody, and the two old variables are read by nothing, even if they are still on Railway: **Luca removes them by hand** after the deploy that brought `AdminAccounts`. An admin is exempt from the per-athlete caps (§8) - since V245 only while `users.admin_lives_plan` is false, «Senza limiti»; with it true the admin has the caps of its saved plan, to try it (§1.1) - and sees, in a fold above every chat reply, the context the model was given and, in the menu, what the model has spent (below). Nothing in the app adds an account here, and **only an active account counts**: registration does not verify the email, so an address listed before its account exists could be taken by whoever registers it first - it becomes admin only once somebody activates it. **Put an email here only when its account is already active.** `users.role` (`ROLE_ADMIN`) grants nothing: only `AdminAccounts` decides. A change to the variable restarts the service and counts at once; a listed account activated by hand afterwards becomes admin within twelve hours at most, because the answer is kept per account (`AdminAccounts`). **Set in production on 2026-11-22 with two accounts, Luca's and Davide's**, without a redeploy (the code before `AdminAccounts` does not read it). Until then the same two lists were: |
+| `ADMIN_ACCOUNTS` | **The admins**, comma-separated emails (22/11/2026, Luca: one role in place of `AI_UNLIMITED_ACCOUNTS` and `AI_CONTEXT_ACCOUNTS`, *«se manca quella variabile, semplicemente nessun account è admin, stop»*). Missing or empty is nobody, and the two old variables are read by nothing, even if they are still on Railway: **Luca removes them by hand** after the deploy that brought `AdminAccounts`. An admin is exempt from the per-athlete caps (§8) - since V245 only while `users.admin_lives_plan` is false, «Senza limiti»; with it true the admin has the caps of its saved plan, to try it (§1.1) - and sees, in a fold above every chat reply, the context the model was given and, in the menu, what the model has spent (below). Nothing in the app adds an account here, and **only an active account counts**: registration does not verify the email, so an address listed before its account exists could be taken by whoever registers it first - it becomes admin only once somebody activates it. **Put an email here only when its account is already active.** `users.role` (`ROLE_ADMIN`) grants nothing: only `AdminAccounts` decides. A change to the variable restarts the service and counts at once; a listed account activated by hand afterwards becomes admin within twelve hours at most, because the answer is kept per account (`AdminAccounts`) - activated from «Utenti» (V246) it becomes admin at once. **Since V246 an admin sees the menu «Admin» with «Utenti» and «App»** (§1.1); for anybody else every address under `/admin/` answers «Non trovato». **Set in production on 2026-11-22 with two accounts, Luca's and Davide's**, without a redeploy (the code before `AdminAccounts` does not read it). Until then the same two lists were: |
 | `APP_PLAN_TRIAL_DAYS` | Optional, default `14`: how many days the Premium trial of a new account lasts (V245, §1.1). It starts at activation, once, and only for accounts created after V245; a change counts for the trials that start after it. At least 1, or the application does not start. |
 | `AI_UNLIMITED_ACCOUNTS` | *Read by nothing since `AdminAccounts`; to remove.* Was: optional comma-separated developer/test accounts, exempt from the per-athlete caps (§8). |
 | `AI_CONTEXT_ACCOUNTS` | *Read by nothing since `AdminAccounts`; to remove.* Was: empty by default, which is the feature off (04/10/2026, Luca: *«crea una nuova var, solo le email li vedranno il contesto»*). Comma-separated emails, read like `AI_UNLIMITED_ACCOUNTS` but **separate from it**: the accounts that see, in a fold above every chat reply, the context the model was given - their data as the model read it, the server's figures, the tools it called and what they returned, and the whole system message, which is the model's security perimeter. For nobody else is anything kept. **The same accounts see, in the menu under «Uso di oggi», what the model has spent** - tokens and an estimate in euros, theirs and the whole app's, today and this month (04/10, `AiSpendMeter`; see *What a call costs, in the menu* below). Kept fourteen days in `chat_turn_contexts` (V136), removed at 03:55 by `ChatTurnContexts.purgeOld` in slices, and with its reply or the account before that; 45-60 KB per reply. Taking an email off the list hides its contexts at once; the rows leave with the night. **Set in production on 2026-10-04 with two accounts, Luca's and Davide's** (set without a redeploy: it took effect with the deploy that brought the feature). |
@@ -3264,6 +3275,21 @@ qualcuno lo segnali come difetto.
 La scheda del browser prende la favicon nuova da sola, perche' dal 22/10 le pagine la nominano con un nome nuovo
 sotto `/img`. Fa eccezione `/favicon.ico`, un indirizzo fisso che i browser chiedono da soli: chi non apre mai una
 nostra pagina puo' tenere quella vecchia in cache fino a un anno.
+
+**V246: le pagine degli admin** (22/11, DECISIONI 2026-11-21 (8), regole 9 e 10; lotti 2 e 7 di DA-FARE §97). Tre tabelle
+nuove e vuote, nessuna colonna su una tabella che c'è: `account_changes` (i cambi di piano e di stato fatti da un admin, per
+id, che se ne vanno con l'account), `app_opens` (una riga per atleta e per giorno di Roma, con il numero di aperture) e
+`feature_uses` (contatori per giorno e funzione, senza chi). **Il numero è V246 e non V246** perché il lotto 4, in parallelo,
+può prendere la V246: finché non c'è, `TwoMigrationsCannotShareANumberTest.thereAreNoHoles` è rossa su questo ramo, e il ramo
+si unisce **dopo** quello con la V246 (o si rinumera a V246 se il lotto 4 non ne usa una). **Niente da fare su Railway** e
+nessuna variabile nuova; le pagine le vedono le email di `ADMIN_ACCOUNTS` (§6.3). **Cosa guardare dopo il deploy**: le
+due pulizie della notte, a fette, alle 04:20 (`Purged N feature-use counters older than 90 days`) e alle 04:25 (`Purged N
+app-open days older than 90 days`), che i primi novanta giorni non tolgono niente; una riga `Feature uses not written, kept for
+the next round` vuol dire il database che non risponde (i contatori si scrivono una volta al minuto da memoria, e un riavvio
+brusco perde al più l'ultimo minuto); `App opening not counted for user <id>` un'apertura persa, mai una pagina rotta. Nei
+primi giorni la pagina «App» ha pochi atleti attivi e «chi torna» a zero: le aperture partono con il deploy. L'informativa
+passa alla **1.37** (le aperture e i contatori anonimi, 90 giorni). Tornare a una versione di prima regge: le tabelle nuove
+non le legge nessuno.
 
 **V245: tre piani e la prova** (22/11, DECISIONI 2026-11-22 (6), lotto 3 di DA-FARE §97). Il `CHECK` di `users.plan`
 passa a `FREE`, `PRO`, `PREMIUM` (`PAID` diventa `PRO`: in produzione sono tutti `FREE`, l'`UPDATE` non tocca nessuno), e

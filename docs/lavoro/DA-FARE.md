@@ -4556,24 +4556,22 @@ tetti dei piani sono ancora uguali.
   dice»; tutto quello che non chiama il modello continua. È un'interfaccia nuova: catture prima, nei due stili.
 - **Il fusibile di tutta l'applicazione** rialzato sul numero dei paganti, prima di aprire gli abbonamenti.
 - **I tester hanno il Premium** (2026-11-21 (8)); gli account senza limiti sono gli admin (sotto).
-- **La pagina «Utenti» per gli admin** (2026-11-21 (8), regola 9; Luca, 22/11: prima le catture, poi il via): l'elenco
-  degli iscritti, il piano di ognuno da scegliere e l'attivazione di chi è in attesa, con una riga di registro per ogni
-  cambio; su ogni riga il costo dell'AI di oggi e del mese, l'ultimo accesso, le aperture di oggi e quelle del mese
-  (una tabella nuova, una riga per atleta e per giorno, 90 giorni; l'informativa la nomina).
-- **La pagina «App» per gli admin** (2026-11-21 (8), regola 10): nel menu laterale accanto a «Utenti», le funzioni
-  principali con la percentuale d'uso sul totale (e numero di usi e di persone), su 7, 30 o 90 giorni; temi e palette in
-  percentuale sugli atleti attivi, dalle preferenze salvate; e chi usa ogni funzione, iniziate e finite, il dispositivo, i
-  limiti toccati per piano, chi torna dopo 1, 7 e 30 giorni. Gli usi si contano senza chi, un contatore per funzione e
-  per giorno, tenuto 90 giorni: è la S7, con la voce nell'informativa. Catture prima.
+- ~~**La pagina «Utenti» per gli admin**~~ (2026-11-21 (8), regola 9). **Fatta il 22/11 (lotto 2, V246)**, come le catture
+  approvate: `/admin/utenti`, l'attivazione, il piano (e «Senza limiti» per sé), l'altro admin in sola lettura anche nel
+  server, il registro `account_changes`, le aperture in `app_opens` (90 giorni), l'informativa 1.37. **Resta**: il mese
+  della spesa è quello di calendario e i tetti al mese sono scritti nella pagina, finché il lotto 4 non porta i suoi.
+- ~~**La pagina «App» per gli admin**~~ (2026-11-21 (8), regola 10). **Fatta il 22/11 (lotto 7, V246)**: `/admin/app`, le
+  funzioni dalle tabelle dell'atleta, «Riorganizza», le letture riuscite delle schede, i piani aperti, il dispositivo e i
+  limiti toccati da `feature_uses` (senza chi, 90 giorni), chi torna, temi e palette. È anche la S7. **Resta**: la «spesa»
+  dei limiti toccati oggi è il tetto in token del giorno; il tetto in euro del mese la aggiunge il lotto 4.
 - **Le scelte aperte, decise il 22/11** (2026-11-22 (6)): il mese dal giorno del rinnovo sui giorni del calendario, l'avanzo
   dei giorni prima che si usa, la prova dall'attivazione e solo per i nuovi, il mese di Pro e Premium dal giorno
   dell'assegnazione, la pagina «I piani» con «presto», «Rimasti oggi» solo agli admin, un admin non tocca l'altro, le
   persone della pagina «App» dalle tabelle che ci sono; il fusibile in token, PAID che diventa PRO.
 - **Il ruolo admin** (2026-11-21 (8), regola 9): **fatto il 22/11 senza interfaccia** - `ADMIN_ACCOUNTS` (`AdminAccounts`)
   al posto di `AI_UNLIMITED_ACCOUNTS` e `AI_CONTEXT_ACCOUNTS`, senza ripiego: senza tetti, il menu «Uso di oggi» e il
-  contesto della chat. Restano: togliere da Railway le due variabili vecchie (Luca), la pagina «Utenti» e il piano che un
-  admin si dà per provarlo («Senza limiti» di partenza). Oggi piano e attivazione si cambiano con un comando SQL su
-  Railway. È un'interfaccia nuova: catture prima.
+  contesto della chat. Resta togliere da Railway le due variabili vecchie (Luca); la pagina «Utenti» e il piano che un
+  admin si dà per provarlo sono fatti il 22/11 (lotto 2).
   *Se non si fa:* ogni tester va messo nel suo piano a mano, sul database di produzione.
 
 **Si sblocca** con i pagamenti veri (§41 dipende dalla stessa cosa). *Se non si fa:* il business plan descrive dei piani
@@ -4594,7 +4592,7 @@ ragione va in `docs/DECISIONI.md`. Il dettaglio di ogni sessione è nella §6, s
 | **S4** | La seduta strutturata (§3.1) | blocchi impilabili: il collo di bottiglia | — | da fare |
 | **S5** | Il coach | legge gli esercizi della scheda (**il carico di ogni esercizio sì, dal 23/09**) · rimescolamento adattivo (§3.3): **il motore c'è dal 23/09**, resta la tabella per gara | S3, S4 | in parte |
 | **S6** | Due anelli, non tre | condizione · prestazione (solo livello) · aderenza dentro alla tile che esiste | S1, S2 | da fare |
-| **S7** | Contatori beta | aggregati pseudonimi + voce nell'informativa | — | da fare |
+| ~~**S7**~~ | ~~Contatori beta~~ | fatta con la pagina «App» (§97, lotto 7, V246): contatori senza chi e voce nell'informativa 1.37 | — | **fatta (22/11)** |
 | **§7** | La seduta cronometrata | stima (intervallo) · confronto scomposto · riapertura. **Il timer del recupero è fatto** | — | da fare |
 | **§8** | Obiettivi da sbloccare | traguardi cumulativi dai dati che ci sono. Il percentile solo su tabelle pubbliche | — | da fare |
 | **§9** | Il trend vede la seduta in corso | punto «in corso» nell'andamento del carico. Da decidere: sedute abbandonate, dove vale il filtro, come si disegna | — | da fare |
@@ -4636,7 +4634,7 @@ ragione va in `docs/DECISIONI.md`. Il dettaglio di ogni sessione è nella §6, s
 | **§89** | Il bundle id a Myono | app nuova su App Store Connect e Google Play, profilo di firma nuovo, segreti `HYBRX_*` ricreati con il nome nuovo | Luca | per Luca |
 | **§95** | Cloudflare davanti e l'app nuova, in un passaggio unico | zona, regole, reindirizzamento e Turnstile su Cloudflare fatti (21/11); la porta su main con il segreto su Railway, l'informativa 1.34; restano i nameserver, `www` e `myono.it` arancioni dopo il certificato, il DNSSEC, Turnstile nelle pagine, l'app nuova e la pulizia della build 55 | Luca: i nameserver su Aruba | in corso (21/11) |
 | **§96** | Il resto del lotto B | ~~il disco sulle altre foto, il conto in misura, i 429 e 503 che si vedono~~ fatti il 15/11; ~~il rifiuto acceso~~ fatto il 22/11, con i tetti di prima | — | fatto (22/11) |
-| **§97** | I piani nell'app | il Premium nel codice, i tetti per piano, il Gratuito senza AI automatica con 3 foto al mese, la prova di 14 giorni, la riorganizzazione per piano, il tetto di spesa al mese, la pagina «Utenti» per scegliere il piano dei tester | i pagamenti veri (la pagina «Utenti» no) | deciso (21/11), da fare |
+| **§97** | I piani nell'app | il Premium nel codice, i tetti per piano, il Gratuito senza AI automatica con 3 foto al mese, ~~la prova di 14 giorni~~ (lotto 3), la riorganizzazione per piano, il tetto di spesa al mese, ~~la pagina «Utenti»~~ e ~~la pagina «App»~~ (lotti 2 e 7, 22/11) | i pagamenti veri | in corso (22/11): lotti 2, 3 e 7 fatti |
 | **§91** | La CI come in Fedelix, il resto | la protezione di `main` su GitHub (GitHub Pro); il ramo `develop` con l'ambiente di test | il conto di GitHub Actions; GitHub Pro | controlli e SpotBugs bloccante fatti (13/11), il resto in lista |
 | ~~**§50**~~ | Niente grassetto fuori dai titoli | fatta: i titoli a 500, tutto il resto a 400 (`NothingIsBoldButTitlesTest`) | — | fatta il 31/10 |
 | **§51** | Alleggerire il codice senza cambiare quello che fa | il CSS diviso e potato, le quattro classi più grandi spezzate, l'archivio delle decisioni | nessuno | deciso il 31/10, in lista |

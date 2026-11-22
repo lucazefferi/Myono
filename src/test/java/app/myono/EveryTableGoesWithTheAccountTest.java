@@ -59,7 +59,9 @@ public class EveryTableGoesWithTheAccountTest {
             "app_releases", "niente di personale: una riga per ogni versione del sito che parte",
             // La prova degli accordi del test (V214, 07/11): ON DELETE SET NULL di proposito, perché resti dopo l'account
             // (Luca: «devono rimanere anche a noi disponibili per tutelarci»); la toglie la pulizia dieci anni dopo.
-            "agreements", "TesterAgreements.purgeOld, dieci anni dopo l'accettazione");
+            "agreements", "TesterAgreements.purgeOld, dieci anni dopo l'accettazione",
+            // I contatori della pagina «App» (V246): per funzione e giorno, senza chi. Li toglie la notte a novanta giorni.
+            "feature_uses", "niente di personale: contatori senza chi, FeatureUses.purgeAtNight a novanta giorni");
 
     @Test
     @DisplayName("ogni tabella cade con l'account, o è nell'elenco di chi la cancella a mano")

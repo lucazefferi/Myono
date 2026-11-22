@@ -73,6 +73,33 @@ public class AdminAccounts {
     }
 
     /**
+     * Le email dell'elenco, minuscole e in ordine: per la pagina «Utenti», che mette le righe degli admin in cima con una
+     * query sola invece di chiederlo riga per riga. Mai nel registro, mai in una pagina.
+     */
+    public java.util.List<String> emails() {
+        return emails.stream().sorted().toList();
+    }
+
+    /**
+     * Se un account con questa email e questo stato è admin, senza leggere niente: la stessa regola di {@link #isAdmin}
+     * (in elenco e attivo), per chi ha già la riga in mano - la pagina «Utenti», che ne ha una per atleta.
+     */
+    public boolean isAdmin(String email, app.myono.model.AccountStatus status) {
+        return email != null && status != null && status.canSignIn()
+                && emails.contains(email.toLowerCase(Locale.ROOT));
+    }
+
+    /**
+     * Dimentica la risposta per questo atleta: la chiama chi cambia il suo stato (la pagina «Utenti» che attiva un
+     * account), perché un'email in elenco attivata adesso sia admin subito e non fra dodici ore.
+     */
+    public void forget(UUID userId) {
+        if (userId != null) {
+            adminById.invalidate(userId);
+        }
+    }
+
+    /**
      * Se questo atleta è admin. Falso per un id che manca, per un account che non c'è o che non può entrare (in attesa,
      * sospeso), e per tutti quando {@code ADMIN_ACCOUNTS} è vuota: in quel caso non legge niente.
      */

@@ -119,6 +119,28 @@ public class AiSpendMeter {
         return new AiSpend(chatModel, mine, all, PRICES_OF, USD_PER_EUR, new ArrayList<>(unpriced));
     }
 
+    /**
+     * Quanto ha speso ogni atleta di un elenco, oggi e dal primo del mese: per la pagina «Utenti» degli admin (22/11,
+     * DECISIONI 2026-11-21 (8), regola 9). Una query per tutti gli atleti dell'elenco, mai una per atleta, con gli stessi
+     * prezzi del menu: due cifre diverse per la stessa spesa sarebbero una delle due falsa. Chi non ha speso niente non è
+     * nella mappa. Un modello che la tabella non ha non si conta, come nel menu.
+     *
+     * @param month l'inizio del mese
+     * @param day   l'inizio di oggi
+     */
+    public Map<UUID, AiSpend.Spent> forAthletes(java.util.Collection<UUID> userIds, Instant month, Instant day) {
+        if (userIds == null || userIds.isEmpty()) {
+            return Map.of();
+        }
+        Map<UUID, List<AiCallRepository.ModelSpend>> byAthlete = new LinkedHashMap<>();
+        for (AiCallRepository.UserModelSpend row : calls.spendByUserAndModel(userIds, month, day)) {
+            byAthlete.computeIfAbsent(row.getUserId(), id -> new ArrayList<>()).add(row);
+        }
+        Map<UUID, AiSpend.Spent> spent = new LinkedHashMap<>();
+        byAthlete.forEach((id, rows) -> spent.put(id, spentOf(rows, new TreeSet<>())));
+        return spent;
+    }
+
     /** Le righe del registro, una per modello, sommate in una cifra per oggi e una per il mese. */
     private AiSpend.Spent spentOf(List<AiCallRepository.ModelSpend> rows, TreeSet<String> unpriced) {
         long todayTokens = 0;

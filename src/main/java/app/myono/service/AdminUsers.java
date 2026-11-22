@@ -1,0 +1,270 @@
+package app.myono.service;
+
+import java.math.BigDecimal;
+import java.time.Clock;
+import java.time.Instant;
+import java.time.LocalDate;
+import java.time.temporal.ChronoUnit;
+import java.util.ArrayList;
+import java.util.EnumMap;
+import java.util.List;
+import java.util.Map;
+import java.util.UUID;
+
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+import org.springframework.transaction.support.TransactionSynchronization;
+import org.springframework.transaction.support.TransactionSynchronizationManager;
+
+import app.myono.dto.AdminUsersPage;
+import app.myono.dto.AiSpend;
+import app.myono.exception.NotFoundException;
+import app.myono.model.AccountStatus;
+import app.myono.model.AthletePlan;
+import app.myono.model.PlanInForce;
+import app.myono.repository.AdminUsersRepository;
+import app.myono.security.AdminAccounts;
+import app.myono.util.IdGenerator;
+
+/**
+ * La pagina «Utenti» degli admin: chi c'è, quanto spende, quanto entra, e il piano e l'attivazione di ognuno
+ * (DECISIONI 2026-11-21 (8), regola 9; 2026-11-22 (6), punti 4 e 7; lotto 2 di DA-FARE §97).
+ *
+ * <p><b>Chi può cosa.</b> Arriva qui solo un admin ({@code AdminGate}, a ogni richiesta). Un admin cambia il piano e lo
+ * stato degli atleti e il proprio piano - anche «Senza limiti», che è solo suo -, **mai quello dell'altro admin**: il
+ * rifiuto è qui, nel server, e non solo un bottone che manca, così un account admin rubato non toglie i poteri all'altro.
+ * Il valore del piano si legge severo ({@link #planOf}): uno che non si riconosce si rifiuta ({@link Refused}, un 400), non
+ * è un Gratuito.
+ *
+ * <p><b>Ogni cambio lascia una riga</b> in {@code account_changes} (chi, a chi, cosa, prima, dopo; per id) e una riga
+ * {@code SECURITY} nel registro con i soli id, e vale subito: {@link AthletePlans#forget} dopo il commit.
+ *
+ * <p><b>Il mese della pagina è quello del calendario</b>, dal primo, nel fuso di Roma ({@link AppOpens#ZONE}), per la
+ * spesa e per le aperture: come il menu «Uso di oggi» ({@code AiSpendMeter.forDrawer}). Il mese dal giorno del rinnovo
+ * (DECISIONI 2026-11-22 (6), punto 1) arriva con i tetti per piano, nel lotto 4, e allora si prende da lì.
+ */
+@Service
+public class AdminUsers {
+
+    private static final Logger securityLog = LoggerFactory.getLogger("SECURITY");
+
+    /** Dieci righe sono una pagina, come ogni elenco (src/main/resources/CLAUDE.md). */
+    public static final int A_PAGE = HistoryAndRecordsService.A_PAGE;
+
+    /**
+     * Il tetto al mese in euro di ogni piano, come la decisione 2026-11-21 (8): Gratuito 0,20, Pro 1, Premium 3, la prova
+     * 1,50 in tutto. **Provvisorio**: il lotto 4 di DA-FARE §97 porta i tetti per piano nel codice che li fa rispettare, e
+     * allora questa pagina li legge da lì e questa tabella se ne va - due copie dello stesso numero sono due numeri.
+     */
+    static final Map<PlanInForce, BigDecimal> MONTH_CAP_EUROS = new EnumMap<>(Map.of(
+            PlanInForce.FREE, new BigDecimal("0.20"),
+            PlanInForce.PRO, new BigDecimal("1"),
+            PlanInForce.PREMIUM, new BigDecimal("3"),
+            PlanInForce.TRIAL, new BigDecimal("1.50")));
+
+    /**
+     * Un cambio rifiutato, senza scrivere niente: l'altro admin ({@code forbidden}, che la pagina dice con un 403) o un
+     * valore che non è un piano (un 400). Un'eccezione del servizio e non una del web: il controller la traduce.
+     */
+    public static final class Refused extends RuntimeException {
+
+        private static final long serialVersionUID = 1L;
+
+        private final boolean forbidden;
+
+        Refused(boolean forbidden) {
+            super(forbidden ? "Another admin cannot be changed" : "Not a plan");
+            this.forbidden = forbidden;
+        }
+
+        /** Vero per l'altro admin, falso per un valore che non si legge. */
+        public boolean forbidden() {
+            return forbidden;
+        }
+    }
+
+    /** Cosa cambia una riga del registro. */
+    static final String PLAN = "PLAN";
+    static final String STATUS = "STATUS";
+
+    private final AdminUsersRepository rows;
+    private final AdminAccounts admins;
+    private final AthletePlans plans;
+    private final AiSpendMeter spend;
+    private final IdGenerator ids;
+    private final Clock clock;
+
+    @Autowired
+    public AdminUsers(AdminUsersRepository rows, AdminAccounts admins, AthletePlans plans, AiSpendMeter spend,
+            IdGenerator ids) {
+        this(rows, admins, plans, spend, ids, Clock.systemUTC().withZone(AppOpens.ZONE));
+    }
+
+    AdminUsers(AdminUsersRepository rows, AdminAccounts admins, AthletePlans plans, AiSpendMeter spend,
+            IdGenerator ids, Clock clock) {
+        this.rows = rows;
+        this.admins = admins;
+        this.plans = plans;
+        this.spend = spend;
+        this.ids = ids;
+        this.clock = clock;
+    }
+
+    /** Una pagina dell'elenco per l'admin che guarda: due query, l'elenco e la spesa delle sue righe. */
+    @Transactional(readOnly = true)
+    public AdminUsersPage page(UUID viewer, int page) {
+        int index = Math.max(0, page);
+        LocalDate today = LocalDate.now(clock);
+        LocalDate monthStart = today.withDayOfMonth(1);
+        Instant now = clock.instant();
+        List<AdminUsersRepository.Row> found = rows.page(viewer, admins.emails(), today, monthStart, A_PAGE + 1,
+                index * A_PAGE);
+        boolean more = found.size() > A_PAGE;
+        List<AdminUsersRepository.Row> shown = more ? found.subList(0, A_PAGE) : found;
+        Map<UUID, AiSpend.Spent> spent = spend.forAthletes(shown.stream().map(AdminUsersRepository.Row::id).toList(),
+                monthStart.atStartOfDay(AppOpens.ZONE).toInstant(), today.atStartOfDay(AppOpens.ZONE).toInstant());
+
+        List<AdminUsersPage.Line> waiting = new ArrayList<>();
+        List<AdminUsersPage.Line> members = new ArrayList<>();
+        long pending = 0;
+        long enrolled = 0;
+        for (AdminUsersRepository.Row row : shown) {
+            pending = row.pending();
+            enrolled = row.enrolled();
+            AccountStatus status = AccountStatus.fromIdOrPending(row.status());
+            boolean admin = admins.isAdmin(row.email(), status);
+            PlanInForce plan = AthletePlans.of(AthletePlan.fromIdOrFree(row.plan()), admin, row.adminLivesPlan(),
+                    row.trialEndsAt(), now).plan();
+            AdminUsersPage.Who who = row.id().equals(viewer) ? AdminUsersPage.Who.ME
+                    : admin ? AdminUsersPage.Who.OTHER_ADMIN : AdminUsersPage.Who.ATHLETE;
+            AiSpend.Spent mine = spent.get(row.id());
+            AdminUsersPage.Line line = new AdminUsersPage.Line(row.id(), row.displayName(), who, plan,
+                    mine == null ? BigDecimal.ZERO : mine.today().euros(),
+                    mine == null ? BigDecimal.ZERO : mine.month().euros(),
+                    MONTH_CAP_EUROS.get(plan), row.todayOpens(), row.monthOpens(),
+                    row.lastDay() == null ? null : ChronoUnit.DAYS.between(row.lastDay(), today),
+                    Math.max(0, ChronoUnit.DAYS.between(row.createdAt().atZone(AppOpens.ZONE).toLocalDate(), today)),
+                    status == AccountStatus.SUSPENDED);
+            (status == AccountStatus.PENDING ? waiting : members).add(line);
+        }
+        if (shown.isEmpty() && index > 0) {
+            // Una pagina oltre la fine (un indirizzo vecchio): i totali li dà la prima.
+            return page(viewer, 0);
+        }
+        return new AdminUsersPage(pending, enrolled, waiting, members, index, index > 0 ? index - 1 : null,
+                more ? index + 1 : null);
+    }
+
+    /**
+     * Il valore del piano scritto nel modulo, letto severo: {@code FREE}, {@code PRO}, {@code PREMIUM} o
+     * {@code UNLIMITED}, e nient'altro. Non {@link AthletePlan#fromIdOrFree}, che di un valore sbagliato fa un Gratuito:
+     * qui un valore sbagliato è un modulo che non abbiamo scritto noi, e si rifiuta senza scrivere niente.
+     */
+    static PlanInForce planOf(String value) {
+        if (value != null) {
+            for (PlanInForce plan : List.of(PlanInForce.FREE, PlanInForce.PRO, PlanInForce.PREMIUM,
+                    PlanInForce.UNLIMITED)) {
+                if (plan.name().equals(value)) {
+                    return plan;
+                }
+            }
+        }
+        throw new Refused(false);
+    }
+
+    /**
+     * Cambia il piano di un account: per un atleta Gratuito, Pro o Premium; per sé anche «Senza limiti». Il piano scritto
+     * vale da adesso, con il suo mese che parte oggi (DECISIONI 2026-11-22 (6), punto 4); per sé un piano vuol dire
+     * viverlo com'è, «Senza limiti» tornare senza tetti con il piano salvato lasciato com'è.
+     *
+     * @throws NotFoundException       per un account che non c'è
+     * @throws Refused                 per l'altro admin; per un valore che non è un piano, o «Senza limiti» per un
+     *                                 altro
+     */
+    @Transactional
+    public void changePlan(UUID actor, UUID target, String value) {
+        PlanInForce chosen = planOf(value);
+        AdminUsersRepository.Account account = lockedForChange(actor, target);
+        boolean self = target.equals(actor);
+        if (chosen == PlanInForce.UNLIMITED && !self) {
+            throw new Refused(false);
+        }
+        AccountStatus status = AccountStatus.fromIdOrPending(account.status());
+        PlanInForce before = AthletePlans.of(AthletePlan.fromIdOrFree(account.plan()),
+                admins.isAdmin(account.email(), status), account.adminLivesPlan(), account.trialEndsAt(),
+                clock.instant()).plan();
+        if (chosen == PlanInForce.UNLIMITED) {
+            rows.liveWithoutLimits(target);
+        } else {
+            rows.setPlan(target, chosen.name(), true, clock.instant());
+        }
+        rows.recordChange(ids.newId(), actor, target, PLAN, before.name(), chosen.name());
+        // Due valori e non quattro: gli id della riga e della sessione, il resto nel testo (src/main/java/CLAUDE.md, SpotBugs).
+        securityLog.info("Plan changed by admin {} for user {}", actor, account.id() + ": " + before + " -> " + chosen);
+        afterCommit(() -> plans.forget(target));
+    }
+
+    /**
+     * Attiva un account in attesa. Un account già attivo o sospeso non cambia, e non lascia righe.
+     *
+     * @throws NotFoundException       per un account che non c'è
+     * @throws Refused                 per l'altro admin
+     */
+    @Transactional
+    public void activate(UUID actor, UUID target) {
+        AdminUsersRepository.Account account = lockedForChange(actor, target);
+        if (!rows.activate(target)) {
+            return;
+        }
+        rows.recordChange(ids.newId(), actor, target, STATUS, AccountStatus.PENDING.id(), AccountStatus.ACTIVE.id());
+        securityLog.info("Account activated by admin {}: user {}", actor, account.id());
+        // Un'email in elenco diventa admin adesso, e la prova parte alla prima lettura del piano: tutte e due subito.
+        afterCommit(() -> {
+            admins.forget(target);
+            plans.forget(target);
+        });
+    }
+
+    /** L'account da cambiare, con il lucchetto; mai l'altro admin. */
+    private AdminUsersRepository.Account lockedForChange(UUID actor, UUID target) {
+        AdminUsersRepository.Account account = target == null ? null : rows.lockForChange(target);
+        if (account == null) {
+            throw new NotFoundException("No account to change");
+        }
+        if (!target.equals(actor)
+                && admins.isAdmin(account.email(), AccountStatus.fromIdOrPending(account.status()))) {
+            securityLog.warn("Admin {} refused a change to another admin, user {}", actor, account.id());
+            throw new Refused(true);
+        }
+        return account;
+    }
+
+    /** Dopo il commit, o subito senza una transazione (le prove che chiamano a mano). */
+    private static void afterCommit(Runnable action) {
+        if (TransactionSynchronizationManager.isSynchronizationActive()) {
+            TransactionSynchronizationManager.registerSynchronization(new TransactionSynchronization() {
+                @Override
+                public void afterCommit() {
+                    action.run();
+                }
+            });
+        } else {
+            action.run();
+        }
+    }
+
+    /** Per il foglio del piano: le scelte di una riga, nell'ordine della cattura. */
+    public static List<PlanInForce> choicesFor(AdminUsersPage.Who who) {
+        return who == AdminUsersPage.Who.ME
+                ? List.of(PlanInForce.UNLIMITED, PlanInForce.FREE, PlanInForce.PRO, PlanInForce.PREMIUM)
+                : List.of(PlanInForce.FREE, PlanInForce.PRO, PlanInForce.PREMIUM);
+    }
+
+    /** Il valore spuntato nel foglio: la prova non è una scelta, e chi è in prova parte dal suo Gratuito. */
+    public static PlanInForce checkedFor(PlanInForce plan) {
+        return plan == PlanInForce.TRIAL ? PlanInForce.FREE : plan;
+    }
+}
