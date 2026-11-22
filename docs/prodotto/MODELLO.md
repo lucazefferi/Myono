@@ -1495,7 +1495,12 @@ fine.
 > token del registro con i prezzi di `AiSpendMeter`, diviso in settimane uguali e, nella settimana, con il riporto dei
 > giorni (`MonthlySpend`, `RenewalMonth`; le regole intere in `docs/prodotto/LIMITI.md`). Il modello non sa niente di
 > questi numeri, e il fusibile di tutta l'app resta in token. Al tetto del piano l'atleta legge una frase di Java che dice
-> quando torna (domani, con la settimana nuova, con il rinnovo): provvisoria, quella con il bottone del piano è il lotto 5.
+> che cosa si è fermato e il giorno in cui torna, mai scritta dal modello: in chat in un fumetto di Myono con «Vedi i
+> piani», e il bottone delle foto spento (lotto 5, sotto).
+> **[22/11, lotto 5] Il limite si vede, e il modello non c'entra.** Il fumetto al limite non si salva nel filo, quindi non
+> torna al modello come storia; il commento della Home al tetto non è un errore ma il consiglio di prima con «Il coach torna
+> lunedì 24.»; l'avviso all'80% della settimana è una riga di Java nella casella. Nessuna di queste frasi passa dal
+> modello, e nessuna gli dice i tetti (`docs/prodotto/LIMITI.md`, «Che cosa vede l'atleta»).
 
 **Quanto spende il modello si legge nel menu, e solo lì** (04/10, Luca: *«l'unico punto dove poter vedere i
 token utilizzati e il costo deve essere il menù laterale»*). Per gli admin (`ADMIN_ACCOUNTS`, dal 22/11; prima `AI_CONTEXT_ACCOUNTS`), sotto

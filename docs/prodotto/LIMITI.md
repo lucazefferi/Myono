@@ -91,9 +91,18 @@ l'admin **«Senza limiti»** non ha né le corsie né il mese, solo il suo tetto
   la settimana non usa non passa alla dopo. Il Pro, a 1 €, ha 0,25 € a settimana e 3,6 centesimi il primo giorno.
   Quello che si spende prima che il piano parta non conta (la prova non pesa sui 0,20 € del Gratuito). **Una chiamata in
   volo** pesa la stima della sua corsia (sotto) al prezzo dell'uscita, il più alto; una riga senza modello, o con un modello
-  che la tabella non ha, al prezzo del modello della chat. Al tetto l'atleta legge una frase provvisoria che dice quando
-  torna - domani, con la settimana nuova, con il rinnovo (`ai.plan.*`); quella definitiva con il bottone del piano è il
-  lotto 5. Il registro tiene 90 giorni, e il mese ci sta.
+  che la tabella non ha, al prezzo del modello della chat. Il registro tiene 90 giorni, e il mese ci sta.
+- **Che cosa vede l'atleta** (dal 22/11, lotto 5; DECISIONI 2026-11-21 (8), regole 5 e 8). **Al limite**: in chat un fumetto
+  di Myono, non salvato, con che cosa si è fermato e il giorno vero in cui torna («Hai finito le domande di questa
+  settimana: tornano lunedì 24.», «…torna il 10 dicembre.»; `PlanLimit`, `ai.plan.limit.*`) e «Vedi i piani», che porta a
+  `/abbonamento` (non al Premium); il bottone delle foto spento quando le foto del piano sono finite (il secchio del giorno, le 3
+  del mese) o l'AI è ferma (la spesa, i token del giorno), con la stessa frase sotto sulle pagine fuori dalla chat; sulla
+  Home i riquadri tengono quello che hanno e dicono in grigio quando il coach torna, senza «Riprova». Le letture di foto e di
+  testo fuori dalla chat, se arrivano al server lo stesso, dicono il motivo senza il giorno (`ai.plan.dayReached` e
+  sorelle). **Prima del limite**: all'80% della spesa della settimana una riga nella casella della chat, «Quasi finita l'AI
+  della settimana: si rinnova lunedì 24.», mai una barra o una percentuale. **Il contatore «Uso adesso» del menu è solo
+  degli admin** (punto 6 della 2026-11-22 (6)): per gli altri non si legge niente, e la chat e le pagine con le foto
+  leggono i limiti solo quando li mostrano (`AiLimits`, una lettura per pagina).
 - **Il costo in query**: la spesa di oggi si conta dalle chiamate delle ultime ventiquattro ore che i secchi leggono già
   (`AiCallRepository.momentsFor`, con il modello, la cache e l'uscita); quella di prima di oggi da una query sola per
   atleta (`AiCallRepository.spentInTheMonthBefore`), tenuta in memoria fino a mezzanotte (al più `MonthlySpend.REMEMBERED =
@@ -131,7 +140,8 @@ l'admin **«Senza limiti»** non ha né le corsie né il mese, solo il suo tetto
   prezzo medio di 0,106 € per milione) sta sopra ai contatori: i contatori dicono quante volte, lui quanto. Somma tutte le righe dell'atleta nella sua finestra, i controlli compresi, e ferma ogni corsia che si
   prenota (domande, foto, commenti, riletture, lavori notturni) con il messaggio del tetto giornaliero; non ferma mai un
   embedding, un controllo o una nota da un modulo. **Gli embedding non ci sono**: la loro riga non scrive i token (fino al
-  14/11 questa pagina diceva il contrario). Al tetto «Uso di oggi» dice zero domande e zero commenti. Una giornata tipica
+  14/11 questa pagina diceva il contrario). Al tetto «Uso di oggi» (solo agli admin dal 22/11) dice zero domande e zero
+  commenti. Una giornata tipica
   è circa 230.000 token, una domanda con gli strumenti 43.000-65.000.
 - **I token si prenotano prima della chiamata** (dal 14/11): la riga del registro nasce senza token, e finché non li ha
   vale la stima della sua corsia - il tetto più alto della corsia, più gli 8.000 del ragionamento (acceso dal 16/10 per

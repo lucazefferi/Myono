@@ -108,7 +108,8 @@ public class MonthlySpend {
     }
 
     /**
-     * Dove sta l'atleta adesso, per il guardiano che decide e per il lotto 5, che lo dirà.
+     * Dove sta l'atleta adesso, per il guardiano che decide e per le pagine che lo dicono (lotto 5, attraverso
+     * {@link AiBudgetGuard.Allowance}: il limite con il giorno, l'avviso all'80%).
      *
      * @param month          il mese del piano
      * @param today          oggi, nel fuso dei confini

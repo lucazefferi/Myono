@@ -552,22 +552,23 @@
           Il server risponde HX-Redirect; senza script e' il post normale di prima.
         */-->
         <form th:action="${blocks} ? @{/plans/import/blocks} : @{/plans/import}" method="post"
-              enctype="multipart/form-data" class="magic-fill-form"
+              enctype="multipart/form-data" class="magic-fill-form" th:with="photosOff=${aiLimits == null ? null : aiLimits.photos()}"
               th:hx-post="${blocks} ? @{/plans/import/blocks} : @{/plans/import}" hx-encoding="multipart/form-data" hx-swap="none"
               hx-indicator="#plan-import-wait" hx-disabled-elt="find button[type='submit']" data-photo-watch
               th:attr="data-photo-sending=#{photo.sending},data-photo-lost=#{photo.lost}">
             <input type="hidden" name="sport" th:if="${blocks}" th:value="${scheduleSport.id()}">
-            <label class="magic-fill-drop" for="plan-import-photo">
+            <label class="magic-fill-drop" for="plan-import-photo" th:classappend="${photosOff != null} ? 'photo-off'" th:attr="aria-disabled=${photosOff != null} ? 'true' : null">
                 <input type="file" id="plan-import-photo" name="photo"
-                       accept="image/*" multiple required>
+                       accept="image/*" multiple required th:disabled="${photosOff != null}">
                 <span th:text="#{plan.scan.upload}">Choose one or more photos</span>
             </label>
             <p class="magic-fill-chosen" hidden th:attr="data-many=#{photo.chosen.many}"></p>
             <p class="magic-fill-hint muted" th:text="#{plan.scan.hint}">
                 Up to 10 images. They are read once and never saved.
             </p>
+            <th:block th:if="${photosOff != null}"><div th:replace="~{fragments/plan-limit :: photos(${photosOff})}"></div></th:block>
             <div id="plan-import-error" data-photo-lost-here></div>
-            <button class="btn btn-secondary" type="submit"
+            <button class="btn btn-secondary" type="submit" th:disabled="${photosOff != null}"
                     th:text="#{plan.scan.submit}">Analyse</button>
             <p class="magic-fill-status waiting-wrap htmx-indicator" id="plan-import-wait">
                 <th:block th:replace="~{fragments/waiting :: wait('runner', #{plan.scan.analyzing})}"></th:block>

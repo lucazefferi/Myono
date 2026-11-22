@@ -26,7 +26,7 @@ import app.myono.service.AiBudgetGuard.Allowance;
 class AllowanceBarsTest {
 
     private static Allowance allowance(long left, long cap, long adviceLeft, long adviceCap) {
-        return new Allowance(left, cap, adviceLeft, adviceCap, false, null);
+        return new Allowance(left, cap, adviceLeft, adviceCap, false, null, null, true, true);
     }
 
     @Test

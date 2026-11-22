@@ -5,6 +5,7 @@ import org.springframework.web.bind.annotation.ControllerAdvice;
 import org.springframework.web.bind.annotation.ModelAttribute;
 
 import app.myono.dto.AiSpend;
+import app.myono.security.AdminAccounts;
 import app.myono.security.CurrentUserProvider;
 import app.myono.service.AiBudgetGuard;
 import app.myono.service.AiSpendMeter;
@@ -24,6 +25,11 @@ import app.myono.service.AiSpendMeter;
  * admins ({@code ADMIN_ACCOUNTS}) ({@link #spend}); and it says it again each time the drawer
  * opens, through {@link AiSpendController}, because a chat reply arrives without a new page.
  *
+ * <p><b>Dal 22/11 sera solo agli admin</b> (DECISIONI 2026-11-22 (6), punto 6; lotto 5): per gli altri nessun contatore
+ * e nessuna lettura - l'utilizzo si dice solo quando serve, con l'avviso all'80% della settimana e la frase al limite
+ * (regola 5 della 2026-11-21 (8): chi vede che ne usa poco è spinto a consumare). Quelli li legge {@link AiLimits}, solo
+ * sulle pagine che li mostrano. Chi è admin lo dice {@link AdminAccounts}, in memoria dopo la prima lettura.
+ *
  * <p>Null for anybody not signed in, which is also every page that has no drawer to draw.
  * Restricted to {@code @Controller} so the JSON endpoints do not pay for a figure they never
  * render, matching {@link ThemeAdvice}.
@@ -35,18 +41,31 @@ public class AiAllowanceAdvice {
     private final AiBudgetGuard budget;
     private final AiSpendMeter spend;
     private final CurrentAthlete athlete;
+    private final AdminAccounts admins;
 
     public AiAllowanceAdvice(CurrentUserProvider currentUser, AiBudgetGuard budget, AiSpendMeter spend,
-            CurrentAthlete athlete) {
+            CurrentAthlete athlete, AdminAccounts admins) {
         this.currentUser = currentUser;
         this.budget = budget;
         this.spend = spend;
         this.athlete = athlete;
+        this.admins = admins;
     }
 
+    /** «Rimasti oggi» nel menu: solo per gli admin, null per tutti gli altri, che non pagano la lettura. */
     @ModelAttribute("aiAllowance")
     public AiBudgetGuard.Allowance allowance() {
-        return currentUser.find().map(user -> budget.allowance(user.id())).orElse(null);
+        return currentUser.find().filter(user -> admins.isAdmin(user.id()))
+                .map(user -> budget.allowance(user.id())).orElse(null);
+    }
+
+    /**
+     * L'AI del piano per le pagine che la dicono - le foto spente, l'avviso all'80% - letta solo se una la chiede
+     * ({@link AiLimits}); null per chi non è entrato.
+     */
+    @ModelAttribute("aiLimits")
+    public AiLimits limits() {
+        return currentUser.find().map(user -> new AiLimits(() -> budget.allowance(user.id()))).orElse(null);
     }
 
     /**

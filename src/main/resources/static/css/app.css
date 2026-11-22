@@ -14458,6 +14458,26 @@ button:not([class]):active,
   opacity: .72;
 }
 
+/* Le foto spente (lotto 5, 22/11): le foto del piano finite, o l'AI ferma. Il bottone delle foto e' quasi sempre una <label>
+   con il campo dentro (la macchina fotografica della chat e del pasto, «Scegli le foto», la sagoma di una scheda, la riga
+   dello screenshot), e una <label> non ha :disabled: la spegne aria-disabled, con il campo `disabled` che non apre niente.
+   L'aspetto e' quello di .btn:disabled - faccia grigia e piatta, niente ombra, inchiostro spento, il cursore che dice no -
+   e si distingue dal grigio di riposo della graffetta (il campo e l'inchiostro attenuato) per la faccia, l'inchiostro piu'
+   spento e la velatura. Anche sotto il dito e al fuoco: una cosa spenta non si accende. */
+label.photo-off[aria-disabled="true"],
+label.photo-off[aria-disabled="true"]:hover,
+label.photo-off[aria-disabled="true"]:focus-within {
+  border-color: var(--line);
+  background: var(--surface-2);
+  box-shadow: none;
+  color: var(--mut2);
+  cursor: not-allowed;
+  opacity: .72;
+}
+/* Sotto: la frase con il giorno in cui tornano, e «Vedi i piani» (fragments/plan-limit :: photos). */
+.plan-limit-line { margin: 8px 0; }
+.plan-limit-line p { margin: 0 0 8px; font-size: 13.5px; line-height: 1.45; }
+
 /* ---------- tutti i segni sono una X, un + o un'icona su una tessera piccola ----------
    Il bersaglio resta 44x44 per essere comodo da toccare, e l'elemento stesso non disegna niente: ne'
    fondo, ne' bordo, ne' la materia metallica globale dei button, nemmeno premuto. Il disegno e' la
@@ -17200,6 +17220,13 @@ input.meal-past-date { margin: 8px 0 0; }
   color: var(--mut);
 }
 .soon-card-plan b { color: var(--ink); font-weight: 400; }
+/* «Vedi i piani» (lotto 5): un collegamento di testo sotto la riga del piano, nell'accento da leggere; porta a una pagina
+   che descrive, non a un acquisto. */
+.soon-card-link { display: inline-block; margin-top: 8px; font-size: 14px; color: var(--accent-text); }
+/* «I piani» (lotto 5): l'occhiello della carta in vigore e il titolo, poi la frase e l'elenco come la cattura. */
+.plan-tier .record-sub { margin: 0 0 8px; }
+.plan-tier h2 { margin: 0 0 4px; }
+.plans-soon .ico { display: block; margin-bottom: 8px; color: var(--mut); }
 .privacy-erase { margin-top: 24px; }
 
 /* Le pagine d'errore (mock 30): il numero sbiadito nell'accento, il segno a cavallo del numero, la frase, e i

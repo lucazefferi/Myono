@@ -51985,6 +51985,45 @@ PAID che diventa PRO** (in produzione sono tutti FREE).
 > (`AiSpendMeter`): un modello che la tabella dei prezzi non ha non si conta lì, mentre il tetto lo conta al prezzo del
 > modello della chat (`MonthlySpend`): le due cifre differiscono solo per un modello nuovo non ancora nella tabella.
 
+> **[22/11, dopo] Fatto il lotto 5, «il limite che si vede»** (regole 5 e 8 della 2026-11-21 (8), punti 5 e 6 qui sopra), come
+> le catture approvate 0-limite, 0-avviso e 0-piani.
+> - **In chat, al limite del piano**, un fumetto di Myono al posto della frase in rosso: che cosa si è fermato e il giorno vero
+>   in cui torna, scritto nella lingua dell'atleta («Hai finito le domande di questa settimana: tornano lunedì 24.», «Per oggi
+>   hai usato l'AI che il tuo piano ti dà: torna domani.», «…torna il 10 dicembre.»), e «Vedi i piani». Il motivo del rifiuto
+>   sa solo *quando* torna; *che cosa* lo sa `MonthlySpend.Standing`, e la chat lo chiede a rifiuto avvenuto
+>   (`ChatService.atTheLimit`, `PlanLimit`, `Allowance.questionsLimit`/`photosLimit`): una lettura in più solo per chi è al
+>   limite. Le frasi `ai.plan.*` sono definitive, senza il giorno, per le letture di foto e di testo fuori dalla chat.
+> - **Il bottone delle foto spento** quando le foto del piano sono finite (il secchio del giorno del Pro e del Premium, le 3
+>   del mese del Gratuito) o l'AI è ferma (la spesa, i token del giorno), su tutte e nove le superfici che mandano una foto al
+>   modello: la chat, il pasto (Home e «Alimentazione»), il piano alimentare, la scheda da foto, l'ingresso, analisi, il
+>   referto da integrare, i referti, lo screenshot di un allenamento; non i `.FIT`, la foto del profilo, la cartolina. Una
+>   `<label>` non ha `:disabled`: `aria-disabled` e il campo `disabled`, con l'aspetto di `.btn:disabled` («Le foto spente»,
+>   `app.css`). `TheLimitIsSeenTest.everyPhotoFieldGoesOff` rifiuta un campo nuovo che se ne dimentica.
+> - **La Home al tetto di spesa** non dice più la frase come un errore con «Riprova» (fino al lotto 4 sì): il riquadro tiene
+>   quello che ha e in fondo, in grigio, «Il coach torna lunedì 24.», come al tetto del giorno del 04/11.
+> - **L'avviso all'80% della settimana** nella casella della chat (`Allowance.weekRenewsSoon`): solo oltre la soglia, non a
+>   settimana o a mese già fermi, non per «Senza limiti».
+> - **«I piani» su `/abbonamento`**, non `/piani`, che è dei piani di allenamento dal 06/11: due gestori sulla stessa strada e
+>   Spring non parte, con la suite verde (ogni prova costruisce il suo controller). L'ha trovato il primo avvio per le
+>   catture; ora lo trova `EveryRouteHasOneHandlerTest`. Tre carte, i numeri da `PlanCaps` e `app.plan.trial-days`, nessun
+>   prezzo né bottone; ci portano «Vedi i piani» e la carta dell'abbonamento in «I tuoi consensi».
+> - **«Uso adesso» nel menu solo agli admin** (`AiAllowanceAdvice`); la chat e le pagine con le foto leggono i limiti solo
+>   quando li mostrano (`AiLimits`, una lettura per pagina). E il contatore non conta più come un rifiuto: la sua lettura al
+>   tetto in token scriveva la riga `SECURITY` e un «limite toccato» della pagina «App» a ogni pagina aperta.
+>
+> **Scostamenti dalle catture**: **la domanda rifiutata torna nella casella**, non resta come fumetto nel filo (la regola del
+> 26/09, `data-question-kept`/`chatDraft`: rifiutata prima di salvarla, è solo nel modulo); **il fumetto al limite non si
+> salva**, perché domani «torna domani» sarebbe falso nel filo e tornerebbe al modello come storia; **il Premium non ha «Vedi
+> i piani»** (regola 8: vede solo quando torna); **fuori dalla chat** la frase con «Vedi i piani» sta sotto il bottone spento
+> (regola 8, senza cattura), mentre in chat la macchina fotografica spenta dice il perché nel titolo, come nella cattura;
+> **in «I piani» «Il tuo piano» è sulla carta in vigore** (la cattura lo metteva sul Gratuito), la prova dice «In prova fino al
+> …» sul Premium, «Senza limiti» nessuna, e «Indietro» senza script torna a «I tuoi consensi».
+>
+> **Non fatto, di proposito**: sulla Home il riquadro al tetto tiene il consiglio di prima firmato «Myono dice» - la regola 8
+> diceva il testo di base del codice, e c'è solo dove la Home lo ha già (la nota della carta Oggi quando il commento manca);
+> per gli altri riquadri il testo di base è il lotto 6. Il secchio delle domande del giorno (Pro e Premium) resta la sua
+> frase in rosso, «se ne libera una ogni ora»: non è un limite che torna domani.
+
 ## 2026-11-21 (9) — La cartolina: «Salva l'immagine» e «Condividi» affiancati subito sotto, poi «Modifica la card» e «Cambia foto»
 
 Davide, 21/11, con una cattura della cartolina e la schermata del carosello accanto: *«la schermata per creare la carta da

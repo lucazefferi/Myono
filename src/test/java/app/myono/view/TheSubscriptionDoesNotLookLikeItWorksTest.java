@@ -23,7 +23,8 @@ import app.myono.service.AthletePlans;
  * <p><b>Prima</b> la carta non diceva il piano: il mock aveva «Il tuo piano · Gratuito», ed esistevano account
  * pagati scritti a mano, per cui «Gratuito» sarebbe stato falso. Ora il piano è quello in vigore
  * ({@code AthletePlans}: il piano salvato, la prova, «Senza limiti» per un admin), con il nome vero di ogni valore:
- * «Gratuito» solo per chi lo è. Il resto com'era: «In arrivo», nessun prezzo, niente da premere, nessun rinnovo -
+ * «Gratuito» solo per chi lo è. Il resto com'era: «In arrivo», nessun prezzo, niente da premere salvo «Vedi i piani»
+ * (dal 22/11, lotto 5: porta a una pagina che descrive, {@code ThePlansPageTest}), nessun rinnovo -
  * guardato sulla pagina resa, non sul sorgente, per ogni valore del piano. <b>L'unica cifra è il giorno in cui finisce
  * la prova</b> (dal 22/11): la prova esiste davvero, e la sua fine è un fatto, non un prezzo.
  */
@@ -46,7 +47,11 @@ class TheSubscriptionDoesNotLookLikeItWorksTest {
             assertThat(card).as("la carta c'è").contains("In arrivo").contains("Oggi Myono non si paga");
             String word = plan == PlanInForce.TRIAL ? "Prova Premium fino al" : it.getProperty("privacy.plan." + plan.id());
             assertThat(card).as("%s: il piano, con la sua parola", plan).contains("Il tuo piano").contains(word);
-            assertThat(card).doesNotContain("<form", "<button", "<a ", "<input");
+            assertThat(card).doesNotContain("<form", "<button", "<input");
+            // Un collegamento solo, a «I piani» (lotto 5): una pagina che descrive i piani, senza prezzi né acquisti
+            // (ThePlansPageTest). Un altro collegamento nella carta è un'altra cosa da premere.
+            assertThat(card).as("«Vedi i piani», e nient'altro da premere").contains("href=\"/abbonamento\"");
+            assertThat(card.replaceFirst("<a class=\"soon-card-link\" href=\"/abbonamento\">", "")).doesNotContain("<a ");
             // Il testo che si legge, senza i tag: il disegno della stella ha le sue cifre, e una cifra in un
             // tracciato non è un prezzo. Né lo è il giorno in cui la prova finisce, la sola cifra ammessa.
             String read = card.replaceAll("(?s)<svg.*?</svg>", "").replaceAll("<[^>]*>", " ");

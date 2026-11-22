@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<!--
+  «I piani» (lotto 5, 22/11; la cattura approvata 0-piani): dove porta «Vedi i piani» al limite, e la carta dell'abbonamento
+  in «I tuoi consensi». Tre carte - Gratuito, Pro, Premium - con «Il tuo piano» su quella in vigore (la prova: «In prova
+  fino al …» sul Premium; l'admin «Senza limiti» non ne ha una), quello che ogni piano fa dalle decisioni 2026-11-21 (6) e
+  (7), e i numeri dai tetti veri (PlanCaps, le proprietà app.ai.*): se un tetto cambia, la pagina cambia con lui.
+
+  NESSUN PREZZO, NIENTE DA COMPRARE: i pagamenti sono un segnaposto, e l'ultima carta lo dice con la «i»
+  (TheSubscriptionDoesNotLookLikeItWorksTest guarda anche questa pagina). Nessun bottone: qui non si cambia niente.
+-->
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout :: page(~{::title}, ~{::main})}" lang="en">
+<head>
+    <title th:text="#{plans.title}">Plans</title>
+</head>
+<body>
+<main class="app-shell">
+    <div th:replace="~{fragments/back-link :: back(@{/privacy})}">Back.</div>
+
+    <header class="page-top">
+        <h1 class="page-title" th:text="#{plans.title}">Plans</h1>
+        <p class="muted" th:text="#{plans.intro}">Three plans, and the app stays yours in all three.</p>
+    </header>
+
+    <section class="card pain-back plan-tier">
+        <p class="record-sub" th:if="${plan != null and plan.name() == 'FREE'}" th:text="#{plans.yours}">Your plan</p>
+        <h2 th:text="#{privacy.plan.FREE}">Free</h2>
+        <p class="muted" th:text="#{plans.FREE.lead}">To train in order, with the AI when it helps.</p>
+        <ul>
+            <li th:text="#{plans.FREE.1}">Schedules, plans and calendar for every sport</li>
+            <li th:text="#{plans.FREE.2}">Live training and history</li>
+            <li th:text="#{plans.FREE.3}">Eating, written in words</li>
+            <li th:text="#{plans.FREE.4}">Lab tests and reports, with the charts</li>
+            <li th:text="#{plans.FREE.5}">«Rearrange the week» whenever you like</li>
+            <li th:text="#{plans.FREE.ai(${freeCaps.questionsPerWeek()}, ${freeCaps.photosPerMonth()})}">5 questions a week, 3 photos a month</li>
+        </ul>
+    </section>
+
+    <section class="card pain-back plan-tier">
+        <p class="record-sub" th:if="${plan != null and plan.name() == 'PRO'}" th:text="#{plans.yours}">Your plan</p>
+        <h2 th:text="#{privacy.plan.PRO}">Pro</h2>
+        <p class="muted" th:text="#{plans.PRO.lead}">The week adapts to you, every morning.</p>
+        <ul>
+            <li th:text="#{plans.PRO.1}">All of Free</li>
+            <li th:text="#{plans.PRO.2}">The day that adapts again</li>
+            <li th:text="#{plans.PRO.3}">Health and Health Connect in the plan</li>
+            <li th:text="#{plans.PRO.questions(${proCaps.questionsPerDay()})}">The coach in chat, 15 questions a day</li>
+            <li th:text="#{plans.PRO.photos(${proCaps.photosPerDay()})}">3 photos a day</li>
+        </ul>
+    </section>
+
+    <section class="card pain-back plan-tier">
+        <p class="record-sub" th:if="${plan != null and plan.name() == 'PREMIUM'}" th:text="#{plans.yours}">Your plan</p>
+        <p class="record-sub" th:if="${trialEndsAt != null}"
+           th:text="#{plans.trialUntil(${when.format(trialEndsAt, 'd MMM')})}">On trial until 6 Dec</p>
+        <h2 th:text="#{privacy.plan.PREMIUM}">Premium</h2>
+        <p class="muted" th:text="#{plans.PREMIUM.lead}">For whoever is preparing a race.</p>
+        <ul>
+            <li th:text="#{plans.PREMIUM.1}">All of Pro</li>
+            <li th:text="#{plans.PREMIUM.2}">Race plans with build-up and taper</li>
+            <li th:text="#{plans.PREMIUM.3}">Deeper explanations</li>
+            <li th:text="#{plans.PREMIUM.ai(${premiumCaps.questionsPerDay()}, ${premiumCaps.photosPerDay()})}">50 questions and 15 photos a day</li>
+        </ul>
+    </section>
+
+    <div class="card disclaimer plans-soon">
+        <span th:replace="~{fragments/icons :: icon('info')}"></span>
+        <p th:text="#{plans.soon(${trialDays})}">The subscription is coming soon.</p>
+    </div>
+</main>
+</body>
+</html>

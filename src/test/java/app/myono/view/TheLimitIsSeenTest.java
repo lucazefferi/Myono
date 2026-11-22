@@ -1,0 +1,276 @@
+package app.myono.view;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyBoolean;
+import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
+
+import java.io.IOException;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.time.LocalDate;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import java.util.UUID;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
+
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
+import org.springframework.ui.ExtendedModelMap;
+import org.springframework.web.util.HtmlUtils;
+
+import app.myono.controller.AiAllowanceAdvice;
+import app.myono.controller.AiLimits;
+import app.myono.controller.DashboardCommentController;
+import app.myono.dto.ChatReply;
+import app.myono.dto.GymCoachReply;
+import app.myono.dto.PlanLimit;
+import app.myono.model.DashboardBox;
+import app.myono.model.PlanInForce;
+import app.myono.security.AdminAccounts;
+import app.myono.security.CurrentUser;
+import app.myono.security.CurrentUserProvider;
+import app.myono.service.AiBudgetGuard;
+import app.myono.service.DashboardCommentService;
+import app.myono.service.MonthlySpend;
+import app.myono.service.RenewalMonth;
+
+/**
+ * Il limite che si vede (lotto 5 di DA-FARE §97; DECISIONI 2026-11-21 (8), regole 5 e 8; 2026-11-22 (6), punti 5 e 6; le
+ * catture approvate 0-limite, 0-avviso).
+ *
+ * <p><b>Prima</b> (lotto 4): al limite la chat scriveva in rosso una frase provvisoria senza il giorno («torna con la
+ * settimana nuova»), il bottone delle foto restava acceso fino al rifiuto del server, la home mostrava la frase del piano
+ * come un errore con «Riprova», nessuno avvisava all'80% della settimana, e «Rimasti oggi» con le sue barre era nel menu di
+ * tutti. Qui ogni pezzo, reso: il mese del piano va dal 10 novembre al 10 dicembre e oggi è venerdì 20, quindi la
+ * settimana si rinnova martedì 24 e il mese il 10 dicembre.
+ */
+class TheLimitIsSeenTest {
+
+    private static final LocalDate ORIGIN = LocalDate.of(2026, 11, 10);
+    private static final LocalDate TODAY = LocalDate.of(2026, 11, 20);
+
+    private static MonthlySpend.Standing standing(MonthlySpend.Stop spend, MonthlySpend.Stop questions,
+            MonthlySpend.Stop photos, boolean nearly) {
+        return new MonthlySpend.Standing(RenewalMonth.containing(ORIGIN, TODAY), TODAY, spend, questions, photos, nearly,
+                0, 0);
+    }
+
+    private static AiBudgetGuard.Allowance allowance(PlanInForce plan, MonthlySpend.Standing standing,
+            boolean photosLeft) {
+        return new AiBudgetGuard.Allowance(3, 15, 10, 16, plan == PlanInForce.UNLIMITED, standing, plan, photosLeft, true);
+    }
+
+    /** Il testo che si legge: senza i tag, con gli apostrofi veri. */
+    private static String read(String markup) {
+        return HtmlUtils.htmlUnescape(markup.replaceAll("(?s)<svg.*?</svg>", "").replaceAll("<[^>]*>", " "))
+                .replaceAll("\\s+", " ");
+    }
+
+    /** Il filo che la chat rende a htmx dopo un rifiuto del piano con questo limite. */
+    private static String threadAt(PlanLimit limit, String reasonKey) {
+        CoachPages.Chat chat = new CoachPages.Chat().answering(ChatReply.unavailable(reasonKey).atThePlanLimit(limit));
+        return CoachPages.render(chat.send(true, null, "message", "Ho mangiato tardi, posso spostare il lungo a stasera?"));
+    }
+
+    @Test
+    @DisplayName("in chat, ogni stop del piano dice che cosa e il giorno vero, in un fumetto di Myono con «Vedi i piani»")
+    void theChatSaysTheDayOfEveryStop() {
+        Map<String, AiBudgetGuard.Allowance> stops = Map.of(
+                "Per oggi hai usato l'AI che il tuo piano ti dà: torna domani.",
+                allowance(PlanInForce.PRO, standing(MonthlySpend.Stop.SPEND_DAY_REACHED, null, null, true), true),
+                "Per questa settimana hai usato l'AI che il tuo piano ti dà: torna martedì 24.",
+                allowance(PlanInForce.PRO, standing(MonthlySpend.Stop.SPEND_WEEK_REACHED, null, null, true), true),
+                "Per questo mese hai usato l'AI che il tuo piano ti dà: torna il 10 dicembre.",
+                allowance(PlanInForce.PRO, standing(MonthlySpend.Stop.SPEND_MONTH_REACHED, null, null, true), true),
+                "Hai finito le domande di questa settimana: tornano martedì 24.",
+                allowance(PlanInForce.FREE, standing(null, MonthlySpend.Stop.QUESTIONS_WEEK_REACHED, null, false), true));
+        stops.forEach((sentence, now) -> {
+            String thread = threadAt(now.questionsLimit(), "ai.plan.weekReached");
+            assertThat(read(thread)).as(sentence).contains(sentence);
+            assertThat(thread).contains("bubble bubble-coach plan-limit-bubble").doesNotContain("alert-error");
+            assertThat(thread).as("«Vedi i piani» porta a «I piani»").contains("href=\"/abbonamento\"").contains("Vedi i piani");
+            assertThat(thread).as("la domanda torna nella casella").contains("data-question-kept=\"false\"");
+        });
+
+        PlanLimit photos = allowance(PlanInForce.FREE, standing(null, null, MonthlySpend.Stop.PHOTOS_MONTH_REACHED, false),
+                true).photosLimit();
+        assertThat(read(threadAt(photos, "ai.plan.monthReached")))
+                .contains("Hai finito le foto di questo mese: tornano il 10 dicembre.");
+
+        PlanLimit premium = allowance(PlanInForce.PREMIUM,
+                standing(MonthlySpend.Stop.SPEND_WEEK_REACHED, null, null, true), true).questionsLimit();
+        assertThat(threadAt(premium, "ai.plan.weekReached")).as("il Premium vede solo quando torna")
+                .contains("torna martedì 24").doesNotContain("/abbonamento");
+    }
+
+    @Test
+    @DisplayName("le foto spente: la graffetta della chat ha l'aspetto e lo stato dello spento, e dice perché")
+    void thePhotoButtonIsOff() {
+        CoachPages.Chat chat = new CoachPages.Chat();
+        AiBudgetGuard.Allowance off = allowance(PlanInForce.FREE,
+                standing(null, null, MonthlySpend.Stop.PHOTOS_MONTH_REACHED, false), true);
+        String clip = clip(CoachPages.render(chat.get("/chat", Map.of("aiLimits", new AiLimits(() -> off)))));
+        assertThat(clip).contains("aria-disabled=\"true\"").contains("photo-off").contains("disabled=\"disabled\"");
+        assertThat(read(clip)).contains("Hai finito le foto di questo mese: tornano il 10 dicembre.");
+
+        AiBudgetGuard.Allowance today = allowance(PlanInForce.PRO, standing(null, null, null, false), false);
+        assertThat(clip(CoachPages.render(chat.get("/chat", Map.of("aiLimits", new AiLimits(() -> today))))))
+                .as("le foto del giorno del Pro finite: spenta anche lei").contains("aria-disabled=\"true\"");
+
+        AiBudgetGuard.Allowance on = allowance(PlanInForce.PRO, standing(null, null, null, false), true);
+        String lit = clip(CoachPages.render(chat.get("/chat", Map.of("aiLimits", new AiLimits(() -> on)))));
+        assertThat(lit).doesNotContain("aria-disabled").doesNotContain("photo-off").doesNotContain("disabled=");
+    }
+
+    private static String clip(String page) {
+        Matcher m = Pattern.compile("(?s)<label class=\"chat-clip[^>]*>.*?</label>").matcher(page);
+        assertThat(m.find()).as("la graffetta c'è").isTrue();
+        return m.group();
+    }
+
+    @Test
+    @DisplayName("lo spento della graffetta è quello di .btn:disabled, e non il grigio di riposo")
+    void theOffClipLooksOff() throws IOException {
+        Cascade css = Cascade.app();
+        for (String style : List.of("bento", "galassia")) {
+            List<Cascade.El> off = Cascade.chain("html[data-style=" + style + "]", "body", "main.app-shell",
+                    "form.chat-form", "label.chat-clip.photo-off[aria-disabled=true]");
+            assertThat(css.winner(off, "background", Cascade.Context.PHONE).value()).as(style).isEqualTo("var(--surface-2)");
+            assertThat(css.winner(off, "color", Cascade.Context.PHONE).value()).as(style).isEqualTo("var(--mut2)");
+            assertThat(css.winner(off, "cursor", Cascade.Context.PHONE).value()).as(style).isEqualTo("not-allowed");
+            assertThat(css.winner(off, "opacity", Cascade.Context.PHONE).value()).as(style).isEqualTo(".72");
+            List<Cascade.El> on = Cascade.chain("html[data-style=" + style + "]", "body", "main.app-shell",
+                    "form.chat-form", "label.chat-clip");
+            assertThat(css.winner(on, "background", Cascade.Context.PHONE).value()).as(style).isEqualTo("var(--field)");
+        }
+    }
+
+    /**
+     * Ogni campo che manda una foto al modello si spegne con le foto del piano, e porta la frase: un campo nuovo che se ne
+     * dimentica resterebbe acceso fino al rifiuto del server. Non il caricamento dei {@code .FIT} (non chiama il modello),
+     * né la foto del profilo e la cartolina, che restano sul telefono o nel profilo.
+     */
+    @Test
+    @DisplayName("ogni campo che manda una foto al modello si spegne con il piano, e dice perché")
+    void everyPhotoFieldGoesOff() throws IOException {
+        List<String> notTheModel = List.of("user/profile.html", "fragments/story.html");
+        Path root = Path.of("src/main/resources/templates");
+        List<Path> pages;
+        try (var walk = Files.walk(root)) {
+            pages = walk.filter(p -> p.toString().endsWith(".html")).toList();
+        }
+        int seen = 0;
+        for (Path page : pages) {
+            String name = root.relativize(page).toString().replace('\\', '/');
+            String source = Files.readString(page, StandardCharsets.UTF_8).replaceAll("(?s)<!--.*?-->", "");
+            Matcher field = Pattern.compile("(?s)<input type=\"file\"[^>]*>").matcher(source);
+            while (field.find()) {
+                String tag = field.group();
+                if (!tag.contains("accept=\"image/*\"") || notTheModel.contains(name)) {
+                    continue;
+                }
+                seen++;
+                assertThat(tag).as(name + ": il campo si spegne").contains("th:disabled=\"${photosOff != null}\"");
+                assertThat(source).as(name + ": la ragione la legge aiLimits").contains("aiLimits.photos()");
+                if (!name.equals("chat/index.html")) {
+                    assertThat(source).as(name + ": e sotto c'è la frase con «Vedi i piani»")
+                            .contains("fragments/plan-limit :: photos(${photosOff})");
+                }
+            }
+        }
+        assertThat(seen).as("la chat, il pasto, la scheda, il piano alimentare, analisi, referti, l'ingresso, lo screenshot")
+                .isGreaterThanOrEqualTo(9);
+    }
+
+    @Test
+    @DisplayName("l'avviso all'80% della settimana: oltre la soglia sì, sotto no, a settimana finita no, «Senza limiti» no")
+    void theWarningIsOnlyPastTheThreshold() {
+        CoachPages.Chat chat = new CoachPages.Chat();
+        String warning = "Quasi finita l'AI della settimana: si rinnova martedì 24.";
+
+        AiBudgetGuard.Allowance nearly = allowance(PlanInForce.PRO, standing(null, null, null, true), true);
+        String page = read(CoachPages.render(chat.get("/chat", Map.of("aiLimits", new AiLimits(() -> nearly)))));
+        assertThat(page).contains(warning).doesNotContain("%");
+
+        AiBudgetGuard.Allowance under = allowance(PlanInForce.PRO, standing(null, null, null, false), true);
+        assertThat(read(CoachPages.render(chat.get("/chat", Map.of("aiLimits", new AiLimits(() -> under))))))
+                .doesNotContain("Quasi finita");
+
+        AiBudgetGuard.Allowance over = allowance(PlanInForce.PRO,
+                standing(MonthlySpend.Stop.SPEND_WEEK_REACHED, null, null, true), true);
+        assertThat(over.weekRenewsSoon()).as("a settimana finita parla il fumetto, non «quasi»").isNull();
+        AiBudgetGuard.Allowance dayOnly = allowance(PlanInForce.PRO,
+                standing(MonthlySpend.Stop.SPEND_DAY_REACHED, null, null, true), true);
+        assertThat(dayOnly.weekRenewsSoon()).as("il giorno fermo, la settimana quasi finita: vero").isEqualTo(
+                LocalDate.of(2026, 11, 24));
+        AiBudgetGuard.Allowance unlimited = allowance(PlanInForce.UNLIMITED, standing(null, null, null, true), true);
+        assertThat(unlimited.weekRenewsSoon()).as("l'admin «Senza limiti»").isNull();
+    }
+
+    @Test
+    @DisplayName("la Home al tetto del piano: niente rosso e niente «Riprova», il consiglio di prima e quando il coach torna")
+    void theHomeSaysWhenTheCoachIsBack() {
+        UUID athlete = UUID.randomUUID();
+        DashboardCommentService comments = mock(DashboardCommentService.class);
+        when(comments.generate(eq(athlete), eq(DashboardBox.LOAD), anyBoolean()))
+                .thenReturn(GymCoachReply.unavailable("ai.plan.weekReached"));
+        when(comments.stored(any())).thenReturn(new HashMap<>());
+        CurrentUserProvider currentUser = mock(CurrentUserProvider.class);
+        when(currentUser.get()).thenReturn(new CurrentUser(athlete, "d@example.com", "Davide", app.myono.model.Role.USER));
+        AiBudgetGuard budget = mock(AiBudgetGuard.class);
+        when(budget.allowance(athlete)).thenReturn(allowance(PlanInForce.PRO,
+                standing(MonthlySpend.Stop.SPEND_WEEK_REACHED, null, null, true), true));
+        ExtendedModelMap model = new ExtendedModelMap();
+
+        String view = new DashboardCommentController(comments, currentUser, mock(app.myono.service.PainFollowUp.class),
+                mock(app.myono.service.AthleteClock.class), new app.myono.service.AthleteTouches(), budget)
+                .comment("load", true, model);
+        Map<String, Object> rendered = new HashMap<>(model);
+        rendered.put("when", new AvailableInTheAppTest.Clock(java.time.ZoneId.of("Europe/Rome")));
+        String markup = TemplatePages.view(view, rendered);
+
+        assertThat(markup).doesNotContain("alert-error").doesNotContain("action=\"/dashboard/comment/load\"");
+        assertThat(read(markup)).contains("Il coach torna martedì 24.").doesNotContain("hai usato l'AI");
+    }
+
+    @Test
+    @DisplayName("«Rimasti oggi» solo agli admin: per gli altri nessun contatore e nessuna lettura, aiLimits solo se chiesto")
+    void theCounterIsTheAdminsOnly() {
+        UUID athlete = UUID.randomUUID();
+        CurrentUserProvider current = mock(CurrentUserProvider.class);
+        when(current.find()).thenReturn(Optional.of(new CurrentUser(athlete, "g@example.com", "Giulia",
+                app.myono.model.Role.USER)));
+        AiBudgetGuard budget = mock(AiBudgetGuard.class);
+        AdminAccounts admins = mock(AdminAccounts.class);
+        AiAllowanceAdvice advice = new AiAllowanceAdvice(current, budget, mock(app.myono.service.AiSpendMeter.class),
+                mock(app.myono.controller.CurrentAthlete.class), admins);
+
+        assertThat(advice.allowance()).as("un atleta: niente contatore").isNull();
+        AiLimits limits = advice.limits();
+        verify(budget, never()).allowance(athlete);
+        assertThat(limits).as("pronto, e vuoto finché una pagina non chiede").isNotNull();
+
+        when(admins.isAdmin(athlete)).thenReturn(true);
+        when(budget.allowance(athlete)).thenReturn(allowance(PlanInForce.UNLIMITED, null, true));
+        assertThat(advice.allowance()).as("un admin: il contatore").isNotNull();
+    }
+
+    @Test
+    @DisplayName("il menu di un atleta non ha «Rimasti oggi»; quello di un admin che vive un piano sì")
+    void theDrawerOfAnAthleteHasNoCounter() {
+        Map<String, Object> model = new HashMap<>();
+        model.put("aiAllowance", null);
+        assertThat(TemplatePages.view("fragments/ai-allowance :: counters", model)).doesNotContain("ai-left");
+        model.put("aiAllowance", allowance(PlanInForce.PRO, null, true));
+        assertThat(TemplatePages.view("fragments/ai-allowance :: counters", model)).contains("ai-left");
+    }
+}

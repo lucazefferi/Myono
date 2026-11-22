@@ -104,6 +104,11 @@ public final class AthletePlans {
         this.clock = clock;
     }
 
+    /** Quanti giorni dura la prova di Premium ({@code app.plan.trial-days}): la pagina «I piani» lo dice (lotto 5). */
+    public int trialDays() {
+        return (int) trialLength.toDays();
+    }
+
     /** Il piano in vigore di questo atleta; {@link PlanInForce#FREE} per un id che manca o un account che non c'è. */
     public PlanInForce of(UUID userId) {
         return inForce(userId).plan();

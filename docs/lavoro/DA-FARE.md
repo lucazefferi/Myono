@@ -4524,7 +4524,8 @@ dei limiti di oggi, raro, non si vede sulla pagina.
 
 Luca, 21/11: i piani del business plan (`docs/DECISIONI.md`, 2026-11-07 (27) e 2026-11-21 (6)). Oggi tutti hanno tutto:
 dal 22/11 `AthletePlan` ha `FREE`, `PRO` e `PREMIUM` (scritti a mano), c'è la prova di 14 giorni (lotto 3, sotto) e
-ogni piano ha i suoi tetti, con il tetto di spesa al mese (lotto 4, sotto); manca quello che l'atleta vede al limite.
+ogni piano ha i suoi tetti, con il tetto di spesa al mese (lotto 4, sotto); dal 22/11 sera l'atleta vede il limite (lotto
+5, sotto).
 
 **Cosa serve.**
 - ~~**Il Premium nel codice**, accanto a `FREE` e `PAID` (che diventa Pro), con la sua riga nel `CHECK` di `users.plan`.~~
@@ -4554,11 +4555,19 @@ ogni piano ha i suoi tetti, con il tetto di spesa al mese (lotto 4, sotto); manc
   giorno.~~ **Fatto il 22/11 (lotto 4)**, nel server: `MonthlySpend` e `RenewalMonth` (il mese dal giorno di partenza come
   Stripe, quattro settimane, il riporto dei giorni nella settimana), in `AiBudgetGuard` prima del tetto in token; i token al
   giorno per piano a tre settimi della settimana (200.000, 1.000.000, 3.000.000; 2026-11-22 (6), punto 2); al limite una
-  frase provvisoria che dice quando torna (`ai.plan.*`). Resta al lotto 5: **nessuna sezione dell'utilizzo**, un avviso
-  all'80% della settimana e la frase definitiva con il bottone (i dati ci sono già, `MonthlySpend.Standing`).
-- **Oltre un limite si ferma l'AI, e si vede** (2026-11-21 (8), regola 8): in chat la frase con quando torna e il
+  frase che dice quando torna (`ai.plan.*`). L'avviso all'80% e la frase definitiva con il bottone: **fatti il 22/11 sera
+  (lotto 5)**, sotto.
+- ~~**Oltre un limite si ferma l'AI, e si vede** (2026-11-21 (8), regola 8): in chat la frase con quando torna e il
   bottone per il piano sopra; il bottone delle foto spento; i commenti della Home come testo di base, senza «Myono
-  dice»; tutto quello che non chiama il modello continua. È un'interfaccia nuova: catture prima, nei due stili.
+  dice»; tutto quello che non chiama il modello continua. È un'interfaccia nuova: catture prima, nei due stili.~~
+  **Fatto il 22/11 sera (lotto 5)**, come le catture approvate: in chat il fumetto di Myono con che cosa si è fermato, il
+  giorno vero e «Vedi i piani» (non al Premium); il bottone delle foto spento sulle nove superfici che mandano una foto al
+  modello, con la frase sotto; la Home al tetto tiene quello che ha e dice in grigio quando il coach torna, senza «Riprova»;
+  l'avviso all'80% della settimana nella casella della chat; la pagina «I piani» (`/abbonamento`, dalla chat e da «I tuoi
+  consensi»), senza prezzi; «Uso adesso» nel menu solo agli admin. Scostamenti e cosa resta: `docs/DECISIONI.md`
+  2026-11-22 (6), l'ultima nota. **Resta**: il commento della Home al limite tiene il consiglio di prima firmato «Myono
+  dice» (la regola diceva il testo di base anche lì: sulla carta Oggi c'è, sulle altre no) - da decidere con il lotto 6, che
+  dà al Gratuito i commenti scritti dal codice.
 - **Il fusibile di tutta l'applicazione** rialzato sul numero dei paganti, prima di aprire gli abbonamenti.
 - **I tester hanno il Premium** (2026-11-21 (8)); gli account senza limiti sono gli admin (sotto).
 - ~~**La pagina «Utenti» per gli admin**~~ (2026-11-21 (8), regola 9). **Fatta il 22/11 (lotto 2, V246)**, come le catture
@@ -4639,7 +4648,7 @@ ragione va in `docs/DECISIONI.md`. Il dettaglio di ogni sessione è nella §6, s
 | **§89** | Il bundle id a Myono | app nuova su App Store Connect e Google Play, profilo di firma nuovo, segreti `HYBRX_*` ricreati con il nome nuovo | Luca | per Luca |
 | **§95** | Cloudflare davanti e l'app nuova, in un passaggio unico | zona, regole, reindirizzamento e Turnstile su Cloudflare fatti (21/11); la porta su main con il segreto su Railway, l'informativa 1.34; restano i nameserver, `www` e `myono.it` arancioni dopo il certificato, il DNSSEC, Turnstile nelle pagine, l'app nuova e la pulizia della build 55 | Luca: i nameserver su Aruba | in corso (21/11) |
 | **§96** | Il resto del lotto B | ~~il disco sulle altre foto, il conto in misura, i 429 e 503 che si vedono~~ fatti il 15/11; ~~il rifiuto acceso~~ fatto il 22/11, con i tetti di prima | — | fatto (22/11) |
-| **§97** | I piani nell'app | ~~il Premium nel codice~~, ~~i tetti per piano~~ (con le 3 foto al mese del Gratuito), il Gratuito senza AI automatica, ~~la prova di 14 giorni~~ (lotto 3; resta cosa vede quando finisce), la riorganizzazione per piano, ~~il tetto di spesa al mese~~ (l'avviso e il blocco visibile: lotto 5), ~~la pagina «Utenti»~~ e ~~la pagina «App»~~ (lotti 2 e 7, 22/11) | i pagamenti veri | in corso (22/11): lotti 2, 3, 4 e 7 fatti |
+| **§97** | I piani nell'app | ~~il Premium nel codice~~, ~~i tetti per piano~~ (con le 3 foto al mese del Gratuito), il Gratuito senza AI automatica, ~~la prova di 14 giorni~~ (lotto 3; resta cosa vede quando finisce), la riorganizzazione per piano, ~~il tetto di spesa al mese~~, ~~l'avviso e il blocco visibile, «I piani»~~ (lotto 5, 22/11), ~~la pagina «Utenti»~~ e ~~la pagina «App»~~ (lotti 2 e 7, 22/11) | i pagamenti veri | in corso (22/11): lotti 2, 3, 4, 5 e 7 fatti |
 | **§91** | La CI come in Fedelix, il resto | la protezione di `main` su GitHub (GitHub Pro); il ramo `develop` con l'ambiente di test | il conto di GitHub Actions; GitHub Pro | controlli e SpotBugs bloccante fatti (13/11), il resto in lista |
 | ~~**§50**~~ | Niente grassetto fuori dai titoli | fatta: i titoli a 500, tutto il resto a 400 (`NothingIsBoldButTitlesTest`) | — | fatta il 31/10 |
 | **§51** | Alleggerire il codice senza cambiare quello che fa | il CSS diviso e potato, le quattro classi più grandi spezzate, l'archivio delle decisioni | nessuno | deciso il 31/10, in lista |

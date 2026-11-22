@@ -467,7 +467,7 @@ public class ChatService {
                 ? budget.chatAllowance(userId)
                 : budget.photoAllowance(userId);
         if (refusal != null) {
-            return ChatReply.unavailable(messageKeyFor(refusal));
+            return atTheLimit(userId, ChatReply.unavailable(messageKeyFor(refusal)), refusal, !photos.isEmpty());
         }
 
         ChatClient client = coach.get().orElse(null);
@@ -529,8 +529,8 @@ public class ChatService {
                 : budget.reservePhoto(userId, AiBudgetGuard.PHOTO_PREFIX + AiBudgetGuard.CHAT_FEATURE);
         if (reservation.refused()) {
             budget.releaseCallSlot(userId);
-            return ChatReply.unavailableInThread(
-                    conversation.getId(), messageKeyFor(reservation.refusal()));
+            return atTheLimit(userId, ChatReply.unavailableInThread(
+                    conversation.getId(), messageKeyFor(reservation.refusal())), reservation.refusal(), !photos.isEmpty());
         }
         UUID callId = reservation.callId();
 
@@ -1285,6 +1285,23 @@ public class ChatService {
 
     private Integer toInt(Integer value) {
         return value == null ? Integer.valueOf(0) : value;
+    }
+
+    /**
+     * Al limite del piano la risposta dice che cosa si è fermato e il giorno in cui torna (lotto 5, DECISIONI 2026-11-21 (8),
+     * regola 8): il motivo del rifiuto sa solo quando torna, e la frase deve dire anche che cosa - le domande della
+     * settimana e la spesa della settimana sono lo stesso motivo. Si legge solo qui, a rifiuto avvenuto: una lettura in
+     * più per chi è al limite, nessuna per gli altri. Un altro motivo passa com'è.
+     */
+    private ChatReply atTheLimit(UUID userId, ChatReply refused, AiBudgetGuard.Refusal refusal, boolean withPhotos) {
+        if (refusal.planMessageKey() == null) {
+            return refused;
+        }
+        AiBudgetGuard.Allowance now = budget.allowance(userId);
+        if (now == null) {
+            return refused;
+        }
+        return refused.atThePlanLimit(withPhotos ? now.photosLimit() : now.questionsLimit());
     }
 
     private String messageKeyFor(AiBudgetGuard.Refusal refusal) {

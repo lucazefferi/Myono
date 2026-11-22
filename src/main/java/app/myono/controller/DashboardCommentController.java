@@ -10,8 +10,10 @@ import org.springframework.web.bind.annotation.RequestParam;
 
 import app.myono.dto.BoxAdvice;
 import app.myono.dto.GymCoachReply;
+import app.myono.dto.PlanLimit;
 import app.myono.model.DashboardBox;
 import app.myono.security.CurrentUserProvider;
+import app.myono.service.AiBudgetGuard;
 import app.myono.service.AthleteClock;
 import app.myono.service.CoachTopicPolicy;
 import app.myono.service.DashboardCommentService;
@@ -45,15 +47,18 @@ public class DashboardCommentController {
     private final PainFollowUp pains;
     private final AthleteClock clock;
     private final app.myono.service.AthleteTouches touches;
+    /** Al tetto del piano, il giorno in cui il coach torna (lotto 5): letto solo allora. */
+    private final AiBudgetGuard budget;
 
     public DashboardCommentController(DashboardCommentService comments,
             CurrentUserProvider currentUser, PainFollowUp pains, AthleteClock clock,
-            app.myono.service.AthleteTouches touches) {
+            app.myono.service.AthleteTouches touches, AiBudgetGuard budget) {
         this.comments = comments;
         this.currentUser = currentUser;
         this.pains = pains;
         this.clock = clock;
         this.touches = touches;
+        this.budget = budget;
     }
 
     /** Today's advice for one section, generated if it does not exist yet. */
@@ -112,6 +117,14 @@ public class DashboardCommentController {
             model.addAttribute("boxCommentCapped", true);
             return render(model, section, storedAdvice(userId, section), null);
         }
+        if (DashboardCommentService.isThePlanLimit(reply)) {
+            // Il tetto del piano (lotto 5; DECISIONI 2026-11-21 (8), regola 8): niente di rosso e niente «Riprova», che fino al
+            // giorno del ritorno rifiuterebbe ancora. Il riquadro tiene quello che ha - il consiglio di prima, o nella carta
+            // Oggi la nota scritta dal codice, che resta dove il commento non c'è (readiness-hero) - e in fondo, in grigio,
+            // quando il coach torna. Fino al lotto 5 la frase del piano usciva qui come un errore, con «Riprova».
+            model.addAttribute("boxCoachBack", coachBack(userId));
+            return render(model, section, storedAdvice(userId, section), null);
+        }
         if (DashboardCommentService.isBusy(reply)) {
             // «Occupato» non si scrive (10/11, Luca: «Che cazzo vuol dire che è occupato??»): il riquadro resta in attesa, con il
             // consiglio di prima se c'è, e richiede da solo fra poco.
@@ -123,6 +136,16 @@ public class DashboardCommentController {
             return "fragments/box-comment :: comment";
         }
         return render(model, section, storedAdvice(userId, section), notice(reply));
+    }
+
+    /**
+     * Quando torna il coach: il giorno del limite della spesa che ha fermato i commenti; se la lettura non lo trova più (fra
+     * il rifiuto e adesso è cambiato qualcosa) «torna presto», senza un giorno che non si sa.
+     */
+    private PlanLimit coachBack(UUID userId) {
+        AiBudgetGuard.Allowance now = budget.allowance(userId);
+        PlanLimit limit = now == null ? null : now.adviceLimit();
+        return limit != null ? limit : new PlanLimit("SPEND", null, null, false);
     }
 
     /** Fra quanto un riquadro rimasto senza posto richiede: abbastanza perché le chiamate in volo finiscano. */

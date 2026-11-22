@@ -1177,6 +1177,15 @@ public class DashboardCommentService {
     }
 
     /**
+     * Se una risposta è un tetto del piano (lotto 5): la spesa del giorno, della settimana o del mese. La home non lo dice in
+     * rosso e non offre «Riprova» - riprovare non serve fino al giorno in cui torna -, ma tiene quello che ha e scrive in
+     * grigio quando il coach torna (DECISIONI 2026-11-21 (8), regola 8).
+     */
+    public static boolean isThePlanLimit(GymCoachReply reply) {
+        return reply != null && reply.messageKey() != null && reply.messageKey().startsWith("ai.plan.");
+    }
+
+    /**
      * Se una risposta è «occupato» (10/11): nessun posto libero per la chiamata, o la scrittura dello stesso riquadro non è
      * finita in tempo. Il riquadro non lo dice: resta in attesa e richiede.
      */

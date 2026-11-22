@@ -381,9 +381,10 @@ public class AiBudgetGuard {
      * Why a request was refused, so the caller can show the right message.
      *
      * <p>Tre motivi del piano dal 22/11 (lotto 4), uno per quando torna, perché la frase deve dire il vero: il secchio di
-     * oggi torna in un'ora, il piano domani, con la settimana nuova o con il rinnovo. Ognuno ha la sua frase provvisoria,
-     * la stessa su ogni superficie ({@link #planMessageKey}); quella definitiva, con il giorno e il bottone del piano, è
-     * il lotto 5, e il giorno lo sa già {@link MonthlySpend.Standing#backOn}.
+     * oggi torna in un'ora, il piano domani, con la settimana nuova o con il rinnovo. Ognuno ha la sua frase senza il giorno,
+     * la stessa su ogni superficie ({@link #planMessageKey}); dal lotto 5 la chat, la home e le foto spente dicono anche che
+     * cosa si è fermato e il giorno in cui torna ({@link Allowance#questionsLimit}, {@link Allowance#photosLimit},
+     * {@link Allowance#adviceLimit}, da {@link MonthlySpend.Standing#backOn}).
      */
     public enum Refusal {
         /** Too many calls in the last minute. */
@@ -681,13 +682,18 @@ public class AiBudgetGuard {
      * @param moments le chiamate dell'atleta delle ultime ventiquattro ore ({@link #momentsOf})
      */
     private Refusal athleteTokens(UUID userId, PlanCaps.Caps caps, List<AiCallMoment> moments) {
-        if (caps.tokensPerDay() <= 0 || AllowanceBucket.daily(caps.tokensPerDay())
-                .level(moments, AiBudgetGuard::tokensOf, Instant.now()) > 0) {
+        if (tokensLeftIn(caps, moments)) {
             return null;
         }
         securityLog.info("AI athlete token cap reached userId={}", userId);
         limitTouched(userId, UsedFeature.Limit.SPEND);
         return laneFull("athlete_token_cap", Refusal.DAILY_CAP_REACHED);
+    }
+
+    /** Se il tetto in token del giorno ha ancora posto, senza scrivere niente: la domanda di {@link #athleteTokens}. */
+    private static boolean tokensLeftIn(PlanCaps.Caps caps, List<AiCallMoment> moments) {
+        return caps.tokensPerDay() <= 0 || AllowanceBucket.daily(caps.tokensPerDay())
+                .level(moments, AiBudgetGuard::tokensOf, Instant.now()) > 0;
     }
 
     /**
@@ -730,10 +736,75 @@ public class AiBudgetGuard {
      * @param adviceCap that allowance
      * @param unlimited true for a configured account, which has no ceiling of its own to show
      * @param plan      dove sta l'atleta nel mese del suo piano (22/11, lotto 4): cosa si è fermato, quando torna, e se la
-     *                  settimana è oltre l'80%, per l'avviso e il blocco del lotto 5; null senza un mese da contare
+     *                  settimana è oltre l'80%, per l'avviso e il blocco del lotto 5 ({@link #questionsLimit},
+     *                  {@link #weekRenewsSoon}); null senza un mese da contare
+     * @param inForce   il piano in vigore: «Vedi i piani» non va al Premium (lotto 5)
+     * @param photosLeft se il secchio delle foto del giorno ha una foto (Pro e Premium; vero dove il piano non le conta al
+     *                  giorno): spento, il bottone delle foto si spegne (lotto 5)
+     * @param tokensLeft se il tetto in token del giorno ha ancora posto: pieno, l'AI è ferma per qualche ora
      */
     public record Allowance(long left, long cap, long adviceLeft, long adviceCap,
-            boolean unlimited, MonthlySpend.Standing plan) {
+            boolean unlimited, MonthlySpend.Standing plan, PlanInForce inForce, boolean photosLeft,
+            boolean tokensLeft) {
+
+        /**
+         * Il limite del piano che ferma le domande in chat, con il giorno in cui tornano: le domande della settimana del
+         * Gratuito o la spesa, quella che torna più tardi ({@link MonthlySpend.Standing#forQuestions}); null se non c'è.
+         * Il secchio delle domande del giorno no: torna in un'ora, e ha la sua frase (lotto 5).
+         */
+        public app.myono.dto.PlanLimit questionsLimit() {
+            return plan == null ? null : limitOf(plan.forQuestions());
+        }
+
+        /**
+         * Perché il bottone delle foto è spento, o null se non lo è (lotto 5): le foto del mese del Gratuito o la spesa,
+         * con il giorno; poi il tetto in token del giorno e il secchio delle foto del giorno, che tornano da soli.
+         */
+        public app.myono.dto.PlanLimit photosLimit() {
+            if (unlimited) {
+                return null;
+            }
+            app.myono.dto.PlanLimit stopped = plan == null ? null : limitOf(plan.forPhotos());
+            if (stopped != null) {
+                return stopped;
+            }
+            if (!tokensLeft) {
+                return new app.myono.dto.PlanLimit(app.myono.dto.PlanLimit.AI_FOR_NOW, null, null, offersPlans());
+            }
+            return photosLeft ? null
+                    : new app.myono.dto.PlanLimit(app.myono.dto.PlanLimit.PHOTOS_FOR_NOW, null, null, offersPlans());
+        }
+
+        /** Il limite che ferma i commenti della home: la spesa del piano, con il giorno; null se non c'è (lotto 5). */
+        public app.myono.dto.PlanLimit adviceLimit() {
+            return plan == null ? null : limitOf(plan.spend());
+        }
+
+        /**
+         * Il giorno in cui si rinnova la settimana, se la sua spesa è oltre l'80% e niente l'ha ancora fermata; altrimenti
+         * null (regola 5 della 2026-11-21 (8): l'avviso, mai una barra né una percentuale). Al limite della settimana o del
+         * mese l'avviso tace: «quasi finita» sopra a una cosa finita direbbe il falso.
+         */
+        public java.time.LocalDate weekRenewsSoon() {
+            if (unlimited || plan == null || !plan.weekNearlySpent()) {
+                return null;
+            }
+            MonthlySpend.Stop stop = plan.spend();
+            if (stop == MonthlySpend.Stop.SPEND_WEEK_REACHED || stop == MonthlySpend.Stop.SPEND_MONTH_REACHED) {
+                return null;
+            }
+            return plan.month().weekOf(plan.today()).end();
+        }
+
+        private app.myono.dto.PlanLimit limitOf(MonthlySpend.Stop stop) {
+            return stop == null ? null
+                    : new app.myono.dto.PlanLimit(stop.name(), stop.period().name(), plan.backOn(stop), offersPlans());
+        }
+
+        /** «Vedi i piani» sotto la frase: non al Premium, che non ha un piano sopra (regola 8 della 2026-11-21 (8)). */
+        private boolean offersPlans() {
+            return inForce != PlanInForce.PREMIUM;
+        }
 
         /**
          * How much of each allowance has been <b>spent</b>, as a percentage, for the two bars.
@@ -809,7 +880,7 @@ public class AiBudgetGuard {
         if (plan.plan() == PlanInForce.UNLIMITED) {
             return new Allowance(caps.questionsPerDay(), caps.questionsPerDay(),
                     caps.advicePerDay(), caps.advicePerDay(),
-                    true, null);
+                    true, null, plan.plan(), true, true);
         }
         // I due secchi, dalla stessa lettura dei rifiuti (04/11): la barra dice quanto c'è adesso nel secchio, e un secchio
         // che si riempie risale da solo. Una lettura sola per i tre numeri: la barra e' su ogni pagina
@@ -822,18 +893,20 @@ public class AiBudgetGuard {
         long questionCap = weekly ? caps.questionsPerWeek() : questions.capacity();
         boolean questionsStopped = standing != null && standing.forQuestions() != null;
         boolean adviceStopped = standing != null && standing.spend() != null;
-        if (athleteTokens(userId, caps, moments) != null) {
+        if (!tokensLeftIn(caps, moments)) {
             // Al tetto in token le domande e i commenti sono finiti anche se i secchi no: la barra che dice
-            // «ne restano 10» sopra a un rifiuto dice il falso.
-            return new Allowance(0, questionCap, 0, advice.capacity(), false, standing);
+            // «ne restano 10» sopra a un rifiuto dice il falso. Senza la riga del rifiuto e senza contare un limite
+            // toccato (athleteTokens): questa è una pagina che guarda, non una chiamata rifiutata (lotto 5).
+            return new Allowance(0, questionCap, 0, advice.capacity(), false, standing, plan.plan(), false, false);
         }
         Instant now = Instant.now();
+        boolean photosLeft = caps.photosPerDay() <= 0 || roomIn(caps.photosPerDay(), moments, PHOTO_PREFIX);
         long questionsLeft = weekly ? Math.max(0, caps.questionsPerWeek() - standing.questionsThisWeek())
                 : questions.left(questions.level(lane(moments, null), one -> 1, now));
         return new Allowance(
                 questionsStopped ? 0 : questionsLeft, questionCap,
                 adviceStopped ? 0 : advice.left(advice.level(lane(moments, ADVICE_PREFIX), one -> 1, now)),
-                advice.capacity(), false, standing);
+                advice.capacity(), false, standing, plan.plan(), photosLeft, true);
     }
 
     /**
