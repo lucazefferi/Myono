@@ -323,7 +323,8 @@ public class SecurityConfig {
                 .addFilterBefore(new UploadGate(sessionRegistry, expiredSession(), rememberedBy(rememberMeServices)),
                         org.springframework.security.web.csrf.CsrfFilter.class)
                 // How many requests an athlete makes, together and over time, once signed in - the cookie of «Mantieni
-                // l'accesso» included: measured and logged, nothing refused yet (AthleteRequestBudget, 15/11).
+                // l'accesso» included: measured since 15/11, and past a limit refused with a 429 since 22/11
+                // (AthleteRequestBudget).
                 .addFilterAfter(requestBudget,
                         org.springframework.security.web.authentication.AnonymousAuthenticationFilter.class)
                 .build();

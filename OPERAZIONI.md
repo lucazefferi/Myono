@@ -1672,6 +1672,7 @@ found in the wrong place on the day it is needed (scan S-036); `EveryVariableIsD
 | `APP_RATELIMIT_REGISTRATIONS_PER_HOUR` | `50`: sign-ups per hour across the whole platform, counted in the database before the password is hashed. Past it the form says to try again in an hour, and the security log says `Registration refused: the platform's hourly ceiling`. Raise it for the hour of a wave of invitations (scan round 3, GDPR-2). **It can also be filled from outside**: at three an hour per network, seventeen networks fill fifty, and every real sign-up then reads «try again in an hour» for as long as that lasts (scan round 4). If the security log shows the ceiling hour after hour with no invitations out, it is an attack: raising the ceiling only raises what the attacker must fill - block the networks, and look at the `PENDING` rows it left (`created_at` in that window). |
 | `PORT` | Injected by Railway; `8080` locally (§6.4). |
 | `APP_ORIGIN_AUTH_SECRET` | Empty (switched off). The secret that Cloudflare's Transform Rule «Myono production X-Origin-Auth» adds as `X-Origin-Auth` on `www.myono.it`: copy it from Cloudflare (Rules → Transform Rules → that rule → the header's value), never from a chat. With it, a request that carries it takes the athlete's address from `CF-Connecting-IP`; the others are read as before. At least 32 characters among letters, digits, `-` and `_`, or the application does not start; two values separated by a comma while it changes. Step 4 of §10ter. |
+| `APP_REQUEST_BUDGET_REFUSE` | `true`. Since 22/11 the requests of one athlete past their limits get a 429 (`AthleteRequestBudget`, `docs/prodotto/LIMITI.md` §3); `false` only measures, as from 15/11 to 22/11. The switch for a limit that stops real use: off here at once, then the number is fixed in the code. |
 | `APP_TURNSTILE_SECRET` | Empty (the check is off). The secret key of Cloudflare's Turnstile widget «Myono prod»: copy it from Cloudflare (Turnstile → Myono prod → Settings → Secret key), never from a chat. With it, the registration shows the security check and refuses a form whose token Cloudflare does not confirm, before the network's and the platform's hourly counts; the public key is `app.turnstile.site-key` in `application-prod.properties`. Without it, everything as before. §10ter. |
 | `APP_ORIGIN_AUTH_REQUIRED` | `false`. `true` only at step 8 of §10ter: once `www` answers through Cloudflare, the secret is proven to match, and **the build 55 no longer opens `www.hybrx.it`**, which does not pass through Cloudflare and would get 403 on everything. Every request without the secret then gets 403, without a page, except the GET of the three health pages. With `true` and no secret the application does not start. |
 
@@ -2969,15 +2970,15 @@ says, all without personal data:
 - `AI platform calls/tokens past 80% of the 24h ceiling` and `… at the 24h ceiling … the coach is off for everybody`:
   the coach's fuse, once per threshold every 24 hours. `AI credito del fornitore finito`: OpenAI refuses every call for
   credit or spending limit; it does not pass by itself, the account is topped up.
-- `Request budget (measuring, nothing refused): athlete … past …` and, once an hour, `Request budget (measuring), last
-  hour: most in flight …` (since 15/11, `AthleteRequestBudget`): how many requests one athlete makes, together and over
-  time. **Nothing is refused yet.** The hourly line is the one to read: after a week of real use it says whether the
-  proposed limits (12 in flight and 6 of them prepared ahead, 60 in ten seconds, 240 a minute, 900 writes an hour, 3,000
-  a day; `docs/prodotto/LIMITI.md` §3) would have stopped anybody, and how many requests would have been refused; a
-  `past` line for a real athlete in a normal session means a number is too low. A `past` line is written once per limit
-  and window, so one athlete writes at most about eight a minute. `Request budget not measured` means the counter itself
-  failed: the request went through. The refusal is
-  switched on later, with its interface (`docs/lavoro/DA-FARE.md` §96).
+- `Request budget: athlete … refused, past …` and, once an hour, `Request budget (refusing), last hour: most in flight …`
+  (`AthleteRequestBudget`, measured since 15/11, **refusing since 22/11**): how many requests one athlete makes, together and
+  over time, and the ones past a limit answered 429 with `Retry-After` (12 in flight and 6 of them prepared ahead, 60 in ten
+  seconds, 240 a minute, 900 writes an hour, 3,000 a day; `docs/prodotto/LIMITI.md` §3). In the week of measuring the busiest
+  athlete reached 8, 4, 22, 47, 107 and 181, and nobody would have been refused. **A `refused` line for a real athlete in a
+  normal session means a number is too low**: set `APP_REQUEST_BUDGET_REFUSE=false` on Railway (measuring only, no release),
+  then the number is changed in the code. A `refused` line is written once per limit and window, so one athlete writes at
+  most about eight a minute. `Request budget not measured` means the counter itself failed: the request went through, never
+  refused.
 - Tomcat waits 20 s for the bytes of a request (`connection-timeout`) and 20 s between two requests (`keep-alive-timeout`):
   a client still for 20 s in the middle of an upload loses the connection. 8192 connections, on purpose high.
 - **V231** creates two indexes, on `workout_sessions (user_id, created_at)` and `activity_laps (user_id, source,
@@ -3070,20 +3071,30 @@ accesso e registrazione scatterebbero per tutti gli atleti insieme.
 6. **Quando Cloudflare scrive «Active» sulla zona e il certificato è attivo** (SSL/TLS → Edge Certificates, «Active»; o la GET
    di `ssl/certificate_packs`), **`www` arancione**, e **`myono.it` diventa `A 192.0.2.1` arancione** (il reindirizzamento a
    `www` si accende). Da qui gli atleti passano da Cloudflare. **Fatto il 21/11 alle 22:10**: zona attiva, certificato di Let's
-   Encrypt (con quello di riserva di Google) per `myono.it` e `*.myono.it`. Nella prima ora le richieste arrivavano ancora
-   dirette a Railway (nei registri http l'indirizzo è quello del telefono, non di Cloudflare): i resolver tengono la risposta di
-   Aruba fino a un giorno.
-7. **La prova che il segreto combacia** (un primo accesso sbagliato di Luca il 21/11, `Login failed` con il suo indirizzo, era
-   ancora arrivato diretto: la prova vera è quando i registri http mostrano indirizzi di Cloudflare), entro un'ora: un accesso sbagliato da `www.myono.it` deve lasciare nel registro
+   Encrypt (con quello di riserva di Google) per `myono.it` e `*.myono.it`. **I registri http di Railway non dicono quale strada
+   ha fatto una richiesta** (verifica del 22/11): il loro `srcIp` è l'indirizzo dell'atleta anche dietro Cloudflare - Fedelix,
+   tutto dietro Cloudflare, ha nei suoi solo indirizzi di telefoni. Quello che si era letto qui il 21/11 («arrivavano ancora
+   dirette») non si poteva dire da lì.
+7. **La prova che il segreto combacia**, entro un'ora: un accesso sbagliato da `www.myono.it` deve lasciare nel registro
    `SECURITY` una riga `Login failed ip=…` con il proprio indirizzo, non uno di Cloudflare (104.16.0.0/13, 172.64.0.0/13 e
    gli altri della sua pagina «IP ranges»). Una riga `Origin secret did not match` vuol dire valore sbagliato su Railway: si
-   corregge subito, o `www` torna grigio.
+   corregge subito, o `www` torna grigio. **Visto il 22/11 alle 7:40 UTC**, dalle 21:10 del 21/11: tre `Login failed`, tutti con
+   indirizzi di atleti (nessuno di Cloudflare), nessun `Origin secret did not match` né `matched without a readable
+   CF-Connecting-IP`, nessun `Login rate limit`. Con www arancione da dieci ore è il segno che il segreto combacia; la prova
+   che le richieste passano davvero da Cloudflare (`cf-ray` e `server: cloudflare` nella risposta) si fa da fuori, da Claude
+   desktop (DA-FARE §95), perché la sessione nel cloud non raggiunge myono.it.
 8. **`APP_ORIGIN_AUTH_REQUIRED=true` su Railway, solo quando sono vere tre cose**: la build 55 non è più in uso (l'app vecchia
    apre `www.hybrx.it`, che non passa da Cloudflare, e prenderebbe 403 su tutto: prima va tolto `www.hybrx.it`, passo 10, o
-   messo anche il dominio di `www.hybrx.it` dietro Cloudflare con la stessa regola); i registri HTTP di Railway da indirizzi fuori da Cloudflare
-   mostrano solo pagine di salute e scanner; e sono passate 72 ore dal passo 6. Da qui chi chiama Railway direttamente riceve
+   messo anche il dominio di `www.hybrx.it` dietro Cloudflare con la stessa regola); il controllo da fuori (DA-FARE §95) ha visto
+   `cf-ray` sulle risposte di `www.myono.it` (i registri HTTP di Railway non lo dicono, passo 6); e sono passate 72 ore dal passo 6. Da qui chi chiama Railway direttamente riceve
    403, senza pagina, e il registro dice `Origin gate refused N requests` al più una volta al minuto.
 9. **Il DNSSEC** su Cloudflare, poi il record DS su Aruba (prima si verifica che Aruba accetti un DS con nameserver esterni).
+   **Acceso su Cloudflare il 22/11** (Luca: *«Non possiamo accendere subito DNSsec?»*), 27 ore dopo che la zona era attiva: le
+   cache con i nameserver di Aruba erano scadute, e fedelix.it aveva già fatto la stessa strada. Il record da mettere su Aruba è
+   `myono.it. 3600 IN DS 2371 13 2 3AC978B46AAEDFDCAA7174C17DC4458D4A1C2166884FFE5A5B0F355CFDD7A9D0` (pubblico: è nel DNS di
+   tutti). Finché il DS non c'è, Cloudflare dice `pending` e nessuno controlla le firme; dopo, `active`. **Attivo il 22/11**: Luca ha messo il DS su Aruba, e Cloudflare dice `active`. Se qualcosa va storto
+   si toglie il DS su Aruba **prima** di spegnere il DNSSEC su Cloudflare, mai il contrario: senza le firme e con il DS, i
+   resolver che controllano non trovano più myono.it.
 10. **Via da Railway `www.hybrx.it`**, quando la build 55 non c'è più (§95).
 
 ### Tornare indietro

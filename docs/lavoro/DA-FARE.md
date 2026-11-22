@@ -4482,11 +4482,18 @@ dall'API, con un token di Luca, tranne i nameserver su Aruba; e la porta del lot
 spento»*). Il passaggio si fa in tre passi di configurazione, in quest'ordine: il segreto su Railway, i nameserver su Aruba,
 dopo 72 ore l'obbligo (`APP_ORIGIN_AUTH_REQUIRED=true`); dettagli in `OPERAZIONI.md` §10ter e in DECISIONI 2026-11-21 (2).
 **Restano:** le chiamate lunghe al modello contro il tetto di 100-125 secondi di Cloudflare; il DNSSEC
-di Aruba da controllare prima e quello di Cloudflare dopo (fedelix.it fatto il 21/11; myono.it da martedì); l'obbligo (`APP_ORIGIN_AUTH_REQUIRED`) solo dopo l'uscita della build 55, che apre
+di Aruba da controllare prima e quello di Cloudflare dopo (fedelix.it fatto il 21/11; myono.it attivo il 22/11, con il DS su Aruba); **il controllo da fuori, da Claude desktop sul computer di Luca**
+(Luca, 22/11: *«Metti in da fare controllo DNS su cloude desktop»*): la sessione nel cloud non raggiunge myono.it né i DNS
+pubblici, e i registri di Railway non lo dicono (il loro `srcIp` è l'indirizzo dell'atleta anche dietro Cloudflare, come per
+Fedelix). Da lì: che `myono.it` abbia i nameserver di Cloudflare per i DNS pubblici (`dig NS myono.it @1.1.1.1` e `@8.8.8.8`),
+che `www.myono.it` e `myono.it` rispondano con indirizzi di Cloudflare, che una risposta porti `cf-ray` e `server: cloudflare` (la prova dai registri del 22/11 mattina: segreto che combacia, nessun
+`did not match`, `Login failed` con indirizzi di atleti; la strada non la dicono),
+il 301 da `myono.it` a `www` con il percorso, e la CSP con Cloudflare su `/login`; è anche la prova che il traffico passa da
+Cloudflare, prima dell'obbligo; l'obbligo (`APP_ORIGIN_AUTH_REQUIRED`) solo dopo l'uscita della build 55, che apre
 `www.hybrx.it`; la pulizia della build 55 e l'app nuova. Il piano intero, rivisto da tre revisioni il 21/11, è in `OPERAZIONI.md`
 §10ter. L'informativa che nomina Cloudflare (la 1.34) è scritta e va in produzione con la PR #150, prima dei nameserver.
 
-## 96. Il resto del lotto B: il tetto di richieste per atleta, e i rifiuti che si vedono — *15/11: il disco sulle foto, il conto in misura e i rifiuti che si vedono fatti; resta il rifiuto acceso, dopo una settimana di misura*
+## 96. Il resto del lotto B: il tetto di richieste per atleta, e i rifiuti che si vedono — *fatto: il 15/11 il disco sulle foto, il conto in misura e i rifiuti che si vedono; il 22/11 il rifiuto acceso*
 
 **Cos'è.** Il lotto B (DECISIONI 2026-11-14 (10)) ha chiuso quello che fa cadere il server o riempie il disco. Restano due cose
 che il team di revisione (architetto, analista di sicurezza, sviluppatore senior) ha chiesto di fare in due passi, perché
@@ -4508,6 +4515,11 @@ toccano l'uso vero e l'interfaccia:
 coach e nei moduli (DECISIONI 2026-11-15 (2), dal mock approvato). Resta, **dal 22/11**: leggere una settimana di registri - la
 riga di ogni ora, `Request budget (measuring), last hour` - proporre i numeri a Luca e, con il suo ok, accendere il rifiuto
 (Luca, 15/11: *«Dopo una settimana»*). Cloudflare non lo sostituisce: vede gli indirizzi, non gli atleti.
+
+**Il 22/11, fatto.** Una settimana di registri (148 riepiloghi orari dal 15/11): il più attivo ha avuto al più 8 richieste in volo
+(4 in sottofondo), 22 in dieci secondi, 47 al minuto, 107 scritture in un'ora e 181 in un giorno, e nessuna richiesta sarebbe
+stata rifiutata. Proposti i tetti di prima, senza cambiarli; Luca: *«Ok metti quelli»*. Il rifiuto è acceso, con l'interruttore
+`APP_REQUEST_BUDGET_REFUSE` per tornare alla sola misura (DECISIONI 2026-11-22 (4)).
 
 **Se non si fa.** Un account solo può ancora tenere le 10 connessioni del database con molte richieste insieme, e un rifiuto
 dei limiti di oggi, raro, non si vede sulla pagina.
@@ -4616,7 +4628,7 @@ ragione va in `docs/DECISIONI.md`. Il dettaglio di ogni sessione è nella §6, s
 | **§88** | La frase del mattino | le cinquanta frasi di `FRASI-DEL-MATTINO.md`, una al giorno, nella notifica (dopo la §75) o sulla Home; le «estratto» da controllare sulla fonte, la 43 a Davide | Luca: dove e come gira | in lista (09/11) |
 | **§89** | Il bundle id a Myono | app nuova su App Store Connect e Google Play, profilo di firma nuovo, segreti `HYBRX_*` ricreati con il nome nuovo | Luca | per Luca |
 | **§95** | Cloudflare davanti e l'app nuova, in un passaggio unico | zona, regole, reindirizzamento e Turnstile su Cloudflare fatti (21/11); la porta su main con il segreto su Railway, l'informativa 1.34; restano i nameserver, `www` e `myono.it` arancioni dopo il certificato, il DNSSEC, Turnstile nelle pagine, l'app nuova e la pulizia della build 55 | Luca: i nameserver su Aruba | in corso (21/11) |
-| **§96** | Il resto del lotto B | ~~il disco sulle altre foto, il conto in misura, i 429 e 503 che si vedono~~ fatti il 15/11; resta il rifiuto acceso sui numeri misurati | una settimana di registri (dal 22/11) | in corso
+| **§96** | Il resto del lotto B | ~~il disco sulle altre foto, il conto in misura, i 429 e 503 che si vedono~~ fatti il 15/11; ~~il rifiuto acceso~~ fatto il 22/11, con i tetti di prima | — | fatto (22/11) |
 | **§97** | I piani nell'app | il Premium nel codice, i tetti per piano, il Gratuito senza AI automatica con 3 foto al mese, la prova di 14 giorni, la riorganizzazione per piano, il tetto di spesa al mese, la pagina «Utenti» per scegliere il piano dei tester | i pagamenti veri (la pagina «Utenti» no) | deciso (21/11), da fare |
 | **§91** | La CI come in Fedelix, il resto | la protezione di `main` su GitHub (GitHub Pro); il ramo `develop` con l'ambiente di test | il conto di GitHub Actions; GitHub Pro | controlli e SpotBugs bloccante fatti (13/11), il resto in lista |
 | ~~**§50**~~ | Niente grassetto fuori dai titoli | fatta: i titoli a 500, tutto il resto a 400 (`NothingIsBoldButTitlesTest`) | — | fatta il 31/10 |

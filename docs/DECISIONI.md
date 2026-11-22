@@ -1086,6 +1086,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-11-21 (4) — Turnstile sulla registrazione, come Fedelix: un programma non arriva al conto della rete né al tetto dell'ora
 - 2026-11-21 (5) — Chi è già entrato e apre l'accesso o la registrazione va alla Home
 - 2026-11-21 (6) — Turnstile anche sull'accesso, oltre i dieci tentativi della rete in un quarto d'ora, come il pannello di Fedelix
+- 2026-11-22 (4) — Il conto delle richieste per atleta rifiuta: i tetti proposti il 15/11 reggono una settimana di uso vero
 - 2026-11-14 (10) — Le reti di sicurezza senza Cloudflare: chi non è entrato non occupa memoria, uno solo non satura il server né riempie il disco, la bolletta del modello si prenota e si annuncia
 - 2026-11-21 (2) — Cloudflare davanti a www.myono.it, come Fedelix: la zona pronta, e la porta dell'app che legge l'indirizzo da Cloudflare solo con il segreto
 - 2026-11-15 (1) — Il resto del lotto B, i primi due passi: nessuna foto si legge con il disco quasi pieno, e le richieste di ogni atleta si contano senza rifiutare
@@ -51419,6 +51420,46 @@ il gettone non arriva; iPhone le lascia passare. Se la registrazione dall'app An
 (un indirizzo dalla cattiva reputazione), si toglie la variabile, e si torna a prima in un minuto. **Provato da Luca la sera
 stessa, dopo il deploy**: il riquadro si spunta da solo nel browser del telefono e anche dentro l'app Android, senza aprire il
 browser esterno.
+
+## 2026-11-22 (4) — Il conto delle richieste per atleta rifiuta: i tetti proposti il 15/11 reggono una settimana di uso vero
+
+**Prima**: dal 15/11 `AthleteRequestBudget` contava le richieste di ogni atleta (in volo, dieci secondi, un minuto, le scritture
+dell'ora e del giorno) e scriveva quando un tetto sarebbe stato passato, senza rifiutare (DECISIONI 2026-11-15 (1)); i rifiuti
+si vedevano già nelle pagine (2026-11-15 (2)). Luca aveva chiesto una settimana di misura: *«Dopo una settimana»*.
+
+**Cosa dicono i registri** (148 riepiloghi orari dal 15/11 alle 14 al 22/11 alle 9:31; 59 ore con traffico; una ventina di ore
+perse ai riavvii, e il conto del giorno riparte a ogni rilascio, quindi quello è un minimo): il più attivo ha avuto al più
+**8** richieste in volo su 12 (**4** in sottofondo su 6), **22** in dieci secondi su 60, **47** al minuto su 240, **107**
+scritture in un'ora su 900 e **181** in un giorno su 3.000. Nessun tetto passato, nessuna richiesta che sarebbe stata
+rifiutata.
+
+**Cosa si fa**: i tetti restano quelli del 15/11 (Luca: *«Ok metti quelli»*, dopo *«Ma questi tetti sono per persona?»* - sì,
+per account, non per rete). Il più vicino, le richieste in volo, ha metà di margine; quelli a tempo da tre a quindici volte, e
+abbassarli su una settimana di pochi tester sarebbe stato indovinare. Oltre un tetto la richiesta non arriva all'applicazione:
+429, `Retry-After` (due secondi per le richieste in volo, il minimo che `app.js` aspetta; il resto della finestra piena per le
+altre). A una richiesta htmx o di uno script una riga di testo, e la frase la mette `app.js` (il tracker riprova da solo); a
+una pagina aperta una pagina con l'aspetto dell'accesso (il marchio, «Un attimo di pausa», la frase e il bottone, dal foglio
+di stile dell'app), scritta dal filtro senza Thymeleaf - disegnare la pagina vera è il lavoro che il tetto risparmia - e che
+si ricarica da sola con l'intestazione `Refresh`: la stessa pagina finita l'attesa per una lettura, la Home dopo cinque
+secondi per un invio, la cui attesa può essere di un'ora. La prima versione era testo nudo (Luca: *«Che brutta questa
+pagina»*). Le quattro pagine (due lingue, lettura o invio) sono costanti di solo testo: niente della richiesta ci entra, e
+SpotBugs lo vede. Una richiesta
+rifiutata non resta in volo, ma le finestre la contano: chi insiste aspetta la fine della finestra. **L'uscita passa sempre**:
+`POST /logout` lo risponde il `LogoutFilter` di Spring, prima nella catena, e `TheRequestBudgetSitsAfterSignInIT` tiene
+quell'ordine. Un errore del conto non diventa né un 500 né un rifiuto. **`APP_REQUEST_BUDGET_REFUSE=false`** su Railway torna alla sola misura senza un
+rilascio, se un tetto fermasse l'uso vero; i numeri si cambiano nel codice, con la loro prova.
+
+Provato da `PastALimitTheRequestIsRefusedTest` (la sessantunesima in dieci secondi con i secondi che restano, la tredicesima
+in volo, la novecentounesima scrittura dell'ora mentre le letture passano, la pagina che si ricarica, il riepilogo), rossa con il
+rifiuto spento e con la riga di testo al posto della pagina; `AthleteRequestBudgetTest` resta per la sola misura.
+
+**Dalla revisione indipendente** (22/11), nessun difetto bloccante: le richieste in volo non perdono il conto (niente richieste
+asincrone nell'app), nessun flusso vero si avvicina ai tetti (la sincronizzazione del telefono e le dieci foto vanno una alla
+volta, la corsa dal vivo salva alla fine), e a un 429 lo script del telefono e la corsa tengono i dati sul telefono. Corretti:
+l'eccezione per l'uscita non girava mai (la risponde Spring prima, ora lo prova l'ordine della catena), e una pagina intera
+rifiutata era una riga di testo nudo, un vicolo cieco anche nell'app nativa. Accettati: la frase del telefono dice «aspetta
+un minuto» anche quando l'attesa è di un'ora (il tetto delle scritture, mai visto oltre il 12%); la pagina del rifiuto è
+senza lo stile dell'app, perché lo stile costerebbe proprio il lavoro che il tetto risparmia.
 
 ## 2026-11-22 — Gli atleti all'estero: la chat divide i giorni con la loro mezzanotte; il lavoro notturno dei piani andava già bene
 
