@@ -51709,6 +51709,28 @@ prezzo, e la regola resta in euro (`AiSpendMeter`).
      questo è scritto: serve una tabella piccola, una riga per atleta e per giorno con il numero di aperture, senza ora,
      indirizzo né dispositivo, tenuta 90 giorni come il registro delle chiamate e cancellata con l'account; l'ultimo
      accesso è il suo giorno più recente. L'informativa la nomina prima che parta.
+10. **Una pagina «App» per gli admin: per cosa viene usata l'app** (Luca, 22/11: *«voglio anche un comando, a parte
+    utenti, un comando che si chiama app, che mi mostra le funzioni principali dell'app e la percentuale di utilizzo, e
+    anche la percentuale di utilizzo dei temi e delle palette [...] così da poter vedere effettivamente per cosa viene
+    usata maggiormente l'app [...] questi comandi laterali devono aprire delle schermate a parte, complete, fruibili e non
+    troppo confusionarie»*).
+    - **Nel menu laterale, solo per gli admin**, accanto a «Utenti»: due voci, ognuna una pagina sua. Per chiunque altro
+      non esistono, con lo stesso controllo della regola 9.
+    - **Le funzioni, ognuna con la sua percentuale sul totale degli usi del periodo**, dalla più usata alla meno usata:
+      registrare un pasto (a parole e in foto), avviare un allenamento, registrarne uno a mano, creare una scheda,
+      fotografare una scheda, creare un piano, riorganizzare la settimana, il check-up del mattino, la domanda al coach,
+      il peso, caricare un'analisi o un referto, caricare il piano alimentare, e le altre funzioni principali che ci
+      sono quando la pagina si costruisce. Accanto alla percentuale il numero degli usi e quante persone l'hanno usata.
+      Il periodo si sceglie in alto: 7 giorni, 30 giorni, 90 giorni.
+    - **I temi e le palette**: quanti atleti hanno ogni stile (Bento, Galassia) e ogni palette, in percentuale sugli
+      atleti attivi. Si leggono dalle preferenze che l'app salva già (`users.preferred_accent` e lo stile), non serve
+      contare niente di nuovo.
+    - **Come si contano gli usi**: un contatore per funzione e per giorno, **senza chi**: nessun id, nessuna email, solo
+      «oggi, pasto in foto, +1», e quante persone diverse in quel giorno contate senza tenerle. È la S7 di
+      `docs/lavoro/DA-FARE.md` («aggregati pseudonimi con un tetto, non una traccia per persona»): si fa con lei, e
+      l'informativa la nomina prima che parta. Tenuti 90 giorni.
+    - **Leggibile, non un cruscotto**: una colonna, barre orizzontali con la percentuale scritta accanto, la funzione più
+      usata in cima, niente grafici a torta. Catture prima, nei due stili.
 
 **Cosa non è fatto.** Niente di questo è nel codice né nei file di configurazione: è in `docs/lavoro/DA-FARE.md` §97, e
 `docs/prodotto/LIMITI.md` cambia nello stesso commit che cambia un limite (`TheLimitsPageIsCurrentTest`).
