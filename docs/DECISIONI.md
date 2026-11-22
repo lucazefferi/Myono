@@ -51675,6 +51675,20 @@ prezzo, e la regola resta in euro (`AiSpendMeter`).
      ragione a chiedere il rimborso; non fa risparmiare niente, perché costa solo l'AI; e il momento in cui il coach si
      ferma vende il piano sopra solo se l'app è ancora aperta. Lo vedrà quasi solo il Gratuito (5 domande a settimana): un
      Pro regolare consuma 0,30 € su 1 €.
+9. **Il piano di un atleta sta in una colonna sola, e per i tester lo scegliamo noi da una pagina** (Luca, 21/11: *«noi
+   da dove li impostiamo i tier degli utenti? [...] in futuro ci saranno i pagamenti [...] e sarà automatico. Però adesso
+   che abbiamo i tester, da dove li impostiamo?»*; sulla proposta, 22/11: non si costruisce adesso, si scrive nelle
+   regole e va in lista).
+   - **`users.plan` è l'unica fonte**: i pagamenti, quando ci saranno, scriveranno lì da soli. Oggi la colonna si cambia
+     solo a mano, con un comando SQL sul database di produzione, come l'attivazione di un account in attesa
+     (`OPERAZIONI.md` §1.1), e ha due valori (`FREE`, `PAID`).
+   - **Una pagina «Utenti» dentro l'app, solo per i due fondatori**: l'elenco degli iscritti, il piano di ognuno da
+     scegliere (Gratuito, Pro, Premium) e l'attivazione di chi è in attesa. Chi la vede lo dice il server, da un elenco
+     chiuso come `AI_CONTEXT_ACCOUNTS`, e a chiunque altro la pagina non esiste.
+   - **Ogni cambio lascia una riga**: chi l'ha fatto, a chi e quando, per id e mai con l'email nel registro.
+   - **Scartata: una lista di email su Railway per piano**, come quella degli account senza limiti. Si fa in poco, ma va
+     riscritta a ogni tester, mette un altro elenco di persone fuori dal database, e non serve più il giorno dei
+     pagamenti.
 
 **Cosa non è fatto.** Niente di questo è nel codice né nei file di configurazione: è in `docs/lavoro/DA-FARE.md` §97, e
 `docs/prodotto/LIMITI.md` cambia nello stesso commit che cambia un limite (`TheLimitsPageIsCurrentTest`).
