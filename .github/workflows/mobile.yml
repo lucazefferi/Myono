@@ -42,10 +42,10 @@ jobs:
         working-directory: mobile
     env:
       # Pinned origin for the installable pilot artifact; CI does not log in or read health data.
-      HYBRX_APP_URL: https://www.myono.it
+      MYONO_APP_URL: https://www.myono.it
       # A pilot that updates the one already installed needs a version code that only goes up.
-      HYBRX_VERSION_CODE: ${{ github.run_number }}
-      HYBRX_VERSION_NAME: 0.1.${{ github.run_number }}
+      MYONO_VERSION_CODE: ${{ github.run_number }}
+      MYONO_VERSION_NAME: 0.1.${{ github.run_number }}
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
         with:
@@ -167,25 +167,25 @@ jobs:
     env:
       GH_TOKEN: ${{ github.token }}
       GH_REPO: ${{ github.repository }}
-      HYBRX_KEYSTORE_BASE64: ${{ secrets.HYBRX_KEYSTORE_BASE64 }}
-      HYBRX_KEYSTORE_PASSWORD: ${{ secrets.HYBRX_KEYSTORE_PASSWORD }}
-      HYBRX_KEY_ALIAS: ${{ secrets.HYBRX_KEY_ALIAS }}
-      HYBRX_KEY_PASSWORD: ${{ secrets.HYBRX_KEY_PASSWORD }}
+      MYONO_KEYSTORE_BASE64: ${{ secrets.MYONO_KEYSTORE_BASE64 }}
+      MYONO_KEYSTORE_PASSWORD: ${{ secrets.MYONO_KEYSTORE_PASSWORD }}
+      MYONO_KEY_ALIAS: ${{ secrets.MYONO_KEY_ALIAS }}
+      MYONO_KEY_PASSWORD: ${{ secrets.MYONO_KEY_PASSWORD }}
     steps:
       - name: Publish the signed release APK to the fixed pilot release
         run: |
-          test -n "$HYBRX_KEYSTORE_BASE64" || {
-            echo "HYBRX_KEYSTORE_BASE64 is not set: the pilot is published signed or not at all."
+          test -n "$MYONO_KEYSTORE_BASE64" || {
+            echo "MYONO_KEYSTORE_BASE64 is not set: the pilot is published signed or not at all."
             echo "See docs/prodotto/APP-MOBILE.md, 'Release build and signing'."
             exit 1
           }
           gh run download "$GITHUB_RUN_ID" -n myono-android-release-unsigned -D "$RUNNER_TEMP/apk"
-          echo "$HYBRX_KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/release.jks"
+          echo "$MYONO_KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/release.jks"
           tools=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
           "$tools/zipalign" -p -f 4 "$RUNNER_TEMP/apk/app-release-unsigned.apk" "$RUNNER_TEMP/aligned.apk"
           "$tools/apksigner" sign --ks "$RUNNER_TEMP/release.jks" \
-            --ks-pass env:HYBRX_KEYSTORE_PASSWORD --ks-key-alias "$HYBRX_KEY_ALIAS" \
-            --key-pass env:HYBRX_KEY_PASSWORD \
+            --ks-pass env:MYONO_KEYSTORE_PASSWORD --ks-key-alias "$MYONO_KEY_ALIAS" \
+            --key-pass env:MYONO_KEY_PASSWORD \
             --out "$RUNNER_TEMP/myono-pilot.apk" "$RUNNER_TEMP/aligned.apk"
           rm -f "$RUNNER_TEMP/release.jks"
           "$tools/apksigner" verify "$RUNNER_TEMP/myono-pilot.apk"
@@ -230,30 +230,30 @@ jobs:
     env:
       GH_TOKEN: ${{ github.token }}
       GH_REPO: ${{ github.repository }}
-      HYBRX_APP_ID: app.hybrx.mobile
-      TEAM_ID: ${{ vars.HYBRX_IOS_TEAM_ID }}
-      HYBRX_IOS_CERT_P12_BASE64: ${{ secrets.HYBRX_IOS_CERT_P12_BASE64 }}
-      HYBRX_IOS_CERT_PASSWORD: ${{ secrets.HYBRX_IOS_CERT_PASSWORD }}
-      HYBRX_IOS_PROFILE_BASE64: ${{ secrets.HYBRX_IOS_PROFILE_BASE64 }}
-      HYBRX_ASC_KEY_ID: ${{ secrets.HYBRX_ASC_KEY_ID }}
-      HYBRX_ASC_ISSUER_ID: ${{ secrets.HYBRX_ASC_ISSUER_ID }}
-      HYBRX_ASC_KEY_P8_BASE64: ${{ secrets.HYBRX_ASC_KEY_P8_BASE64 }}
+      MYONO_APP_ID: app.myono.mobile
+      TEAM_ID: ${{ vars.MYONO_IOS_TEAM_ID }}
+      MYONO_IOS_CERT_P12_BASE64: ${{ secrets.MYONO_IOS_CERT_P12_BASE64 }}
+      MYONO_IOS_CERT_PASSWORD: ${{ secrets.MYONO_IOS_CERT_PASSWORD }}
+      MYONO_IOS_PROFILE_BASE64: ${{ secrets.MYONO_IOS_PROFILE_BASE64 }}
+      MYONO_ASC_KEY_ID: ${{ secrets.MYONO_ASC_KEY_ID }}
+      MYONO_ASC_ISSUER_ID: ${{ secrets.MYONO_ASC_ISSUER_ID }}
+      MYONO_ASC_KEY_P8_BASE64: ${{ secrets.MYONO_ASC_KEY_P8_BASE64 }}
     steps:
       - name: Check that everything Apple needs is set
         run: |
           missing=""
-          for name in TEAM_ID HYBRX_IOS_CERT_P12_BASE64 HYBRX_IOS_CERT_PASSWORD HYBRX_IOS_PROFILE_BASE64 \
-                      HYBRX_ASC_KEY_ID HYBRX_ASC_ISSUER_ID HYBRX_ASC_KEY_P8_BASE64; do
+          for name in TEAM_ID MYONO_IOS_CERT_P12_BASE64 MYONO_IOS_CERT_PASSWORD MYONO_IOS_PROFILE_BASE64 \
+                      MYONO_ASC_KEY_ID MYONO_ASC_ISSUER_ID MYONO_ASC_KEY_P8_BASE64; do
             [ -n "${!name}" ] || missing="$missing $name"
           done
           if [ -n "$missing" ]; then
-            echo "Missing:$missing (TEAM_ID is the repository variable HYBRX_IOS_TEAM_ID)."
+            echo "Missing:$missing (TEAM_ID is the repository variable MYONO_IOS_TEAM_ID)."
             echo "See docs/prodotto/APP-MOBILE.md, 'TestFlight'."
             exit 1
           fi
           # Formats before use: the key id becomes a file name, the team id part of an identifier.
-          echo "$TEAM_ID" | grep -Eq '^[A-Z0-9]{10}$' || { echo "HYBRX_IOS_TEAM_ID is not a Team ID"; exit 1; }
-          echo "$HYBRX_ASC_KEY_ID" | grep -Eq '^[A-Z0-9]{10}$' || { echo "HYBRX_ASC_KEY_ID is not a key id"; exit 1; }
+          echo "$TEAM_ID" | grep -Eq '^[A-Z0-9]{10}$' || { echo "MYONO_IOS_TEAM_ID is not a Team ID"; exit 1; }
+          echo "$MYONO_ASC_KEY_ID" | grep -Eq '^[A-Z0-9]{10}$' || { echo "MYONO_ASC_KEY_ID is not a key id"; exit 1; }
 
       # Il profilo si controlla prima di firmare: un profilo senza HealthKit, o Ad Hoc, firma lo stesso, e l'app
       # arriverebbe ai tester con la carta Salute che dice «non disponibile», senza un errore da nessuna parte.
@@ -266,16 +266,16 @@ jobs:
           app=$(find "$RUNNER_TEMP/sign/Payload" -maxdepth 1 -name '*.app' | head -1)
           test -n "$app" || { echo "no .app in the unsigned build"; exit 1; }
           info() { /usr/libexec/PlistBuddy -c "Print :$1" "$app/Info.plist"; }
-          [ "$(info CFBundleIdentifier)" = "$HYBRX_APP_ID" ] || { echo "the build is not $HYBRX_APP_ID"; exit 1; }
+          [ "$(info CFBundleIdentifier)" = "$MYONO_APP_ID" ] || { echo "the build is not $MYONO_APP_ID"; exit 1; }
           build=$(info CFBundleVersion)
           echo "$build" | grep -Eq '^[0-9]+$' || { echo "build number '$build' is not a number"; exit 1; }
-          echo "HYBRX_BUILD=$build" >> "$GITHUB_ENV"
+          echo "MYONO_BUILD=$build" >> "$GITHUB_ENV"
 
-          echo "$HYBRX_IOS_PROFILE_BASE64" | base64 --decode > "$RUNNER_TEMP/profile.mobileprovision"
+          echo "$MYONO_IOS_PROFILE_BASE64" | base64 --decode > "$RUNNER_TEMP/profile.mobileprovision"
           security cms -D -i "$RUNNER_TEMP/profile.mobileprovision" > "$RUNNER_TEMP/profile.plist"
           profile() { /usr/libexec/PlistBuddy -c "Print :$1" "$RUNNER_TEMP/profile.plist" 2>/dev/null; }
-          [ "$(profile Entitlements:application-identifier)" = "$TEAM_ID.$HYBRX_APP_ID" ] \
-            || { echo "the profile is not for $TEAM_ID.$HYBRX_APP_ID"; exit 1; }
+          [ "$(profile Entitlements:application-identifier)" = "$TEAM_ID.$MYONO_APP_ID" ] \
+            || { echo "the profile is not for $TEAM_ID.$MYONO_APP_ID"; exit 1; }
           [ "$(profile Entitlements:com.apple.developer.healthkit)" = "true" ] \
             || { echo "the profile has no HealthKit: enable it on the App ID, then make the profile again"; exit 1; }
           if profile ProvisionedDevices >/dev/null; then
@@ -286,8 +286,8 @@ jobs:
           security create-keychain -p "$pass" "$keychain"
           security set-keychain-settings -lut 3600 "$keychain"
           security unlock-keychain -p "$pass" "$keychain"
-          echo "$HYBRX_IOS_CERT_P12_BASE64" | base64 --decode > "$RUNNER_TEMP/dist.p12"
-          security import "$RUNNER_TEMP/dist.p12" -k "$keychain" -P "$HYBRX_IOS_CERT_PASSWORD" -T /usr/bin/codesign
+          echo "$MYONO_IOS_CERT_P12_BASE64" | base64 --decode > "$RUNNER_TEMP/dist.p12"
+          security import "$RUNNER_TEMP/dist.p12" -k "$keychain" -P "$MYONO_IOS_CERT_PASSWORD" -T /usr/bin/codesign
           rm -f "$RUNNER_TEMP/dist.p12"
           security set-key-partition-list -S apple-tool:,apple: -s -k "$pass" "$keychain" > /dev/null
           # In the search list, ahead of the ones already there, so codesign finds the identity.
@@ -304,7 +304,7 @@ jobs:
           entitlements="$RUNNER_TEMP/entitlements.plist"
           rm -f "$entitlements"
           /usr/libexec/PlistBuddy \
-            -c "Add :application-identifier string $TEAM_ID.$HYBRX_APP_ID" \
+            -c "Add :application-identifier string $TEAM_ID.$MYONO_APP_ID" \
             -c "Add :com.apple.developer.team-identifier string $TEAM_ID" \
             -c "Add :get-task-allow bool false" \
             -c "Add :beta-reports-active bool true" \
@@ -333,14 +333,14 @@ jobs:
         run: |
           key_dir="$HOME/.appstoreconnect/private_keys"
           mkdir -p "$key_dir"
-          echo "$HYBRX_ASC_KEY_P8_BASE64" | base64 --decode > "$key_dir/AuthKey_$HYBRX_ASC_KEY_ID.p8"
-          chmod 600 "$key_dir/AuthKey_$HYBRX_ASC_KEY_ID.p8"
+          echo "$MYONO_ASC_KEY_P8_BASE64" | base64 --decode > "$key_dir/AuthKey_$MYONO_ASC_KEY_ID.p8"
+          chmod 600 "$key_dir/AuthKey_$MYONO_ASC_KEY_ID.p8"
           xcrun altool --validate-app -f "$RUNNER_TEMP/Myono.ipa" -t ios \
-            --apiKey "$HYBRX_ASC_KEY_ID" --apiIssuer "$HYBRX_ASC_ISSUER_ID"
+            --apiKey "$MYONO_ASC_KEY_ID" --apiIssuer "$MYONO_ASC_ISSUER_ID"
           xcrun altool --upload-app -f "$RUNNER_TEMP/Myono.ipa" -t ios \
-            --apiKey "$HYBRX_ASC_KEY_ID" --apiIssuer "$HYBRX_ASC_ISSUER_ID"
+            --apiKey "$MYONO_ASC_KEY_ID" --apiIssuer "$MYONO_ASC_ISSUER_ID"
           {
-            echo "### Build $HYBRX_BUILD caricata su App Store Connect"
+            echo "### Build $MYONO_BUILD caricata su App Store Connect"
             echo "Fra qualche minuto, dopo l'elaborazione di Apple, compare in TestFlight."
             echo "Commit: $GITHUB_SHA"
           } >> "$GITHUB_STEP_SUMMARY"

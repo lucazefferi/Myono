@@ -31,8 +31,6 @@ class RunTrackingService : Service(), LocationListener {
 
     companion object {
         private const val CHANNEL = "myono-run"
-        /** Il canale di prima del cambio di nome del 12/11: resterebbe nelle impostazioni del telefono, vuoto. */
-        private const val CHANNEL_BEFORE = "hybrx-run"
         private const val NOTIFICATION = 4107
 
         fun canTrack(context: Context): Boolean =
@@ -102,7 +100,6 @@ class RunTrackingService : Service(), LocationListener {
     /** «Corsa in corso»: toccandola si torna all'app. Senza azioni: la corsa si ferma dalla sua pagina. */
     private fun notification(): Notification {
         val manager = getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
-        manager.deleteNotificationChannel(CHANNEL_BEFORE)
         manager.createNotificationChannel(
             NotificationChannel(CHANNEL, "Corsa in corso", NotificationManager.IMPORTANCE_LOW))
         val open = packageManager.getLaunchIntentForPackage(packageName)?.let {

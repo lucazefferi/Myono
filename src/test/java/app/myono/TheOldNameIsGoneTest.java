@@ -29,9 +29,10 @@ import org.junit.jupiter.api.Test;
  * riconoscere finché Luca non pubblica la build nuova con il bundle id nuovo (<i>«lo toccheremo insieme quando faccio la
  * build»</i>, <i>«l'app attualmente deve funzionare»</i>). Valgono solo nei file che li usano ({@link #WHERE_THE_BUILD_NAMES_LIVE})
  * e nei documenti, che li descrivono: altrove anche un nome della build è un residuo (la revisione del 14/11: un
- * {@code HYBRX_…} in un SQL, o il dominio in un collegamento, sarebbero passati). Con loro il progetto {@code mobile/} e i
- * due workflow, che fanno la build e leggono i segreti di GitHub che solo Luca può ricreare; di {@code mobile/scripts}
- * si guarda comunque che non scriva un indirizzo di prima ({@link #OLD_ADDRESS}). Vanno via tutti insieme (DA-FARE §89);</li>
+ * {@code HYBRX_…} in un SQL, o il dominio in un collegamento, sarebbero passati). Il progetto {@code mobile/} e i due
+ * workflow non ci sono più dal 22/11: l'app nuova ha l'identificativo {@code app.myono.mobile} e i segreti {@code MYONO_*}, e
+ * li si legge come tutto il resto (DA-FARE §89). Resta la prova della pagina della corsa che cerca il plugin anche con il
+ * nome di prima, finché la build 55 c'è;</li>
  * <li>{@link #HISTORY}: le migrazioni già eseguite, immutabili (<i>«lo storico può anche rimanere»</i>); le tre nuove che
  * tolgono gli id e la colonna di prima (V228, V229, V230), che devono nominarli; le versioni 1 e 2 dell'accordo dei tester, che sono i testi
  * firmati (la pagina rende la 3); e le impronte di {@code .gitleaksignore}, che sono di commit vecchi e smettono di valere
@@ -50,9 +51,6 @@ class TheOldNameIsGoneTest {
      * veloce. «Hybrid» e «hubris» no: finiscono in un'altra lettera, o hanno la «u» e la «s» insieme.
      */
     private static final Pattern OLD = Pattern.compile("h(?:[iy]br(?:[iy]?x|is\\b)|ubr[iy]?x)", Pattern.CASE_INSENSITIVE);
-
-    /** Un indirizzo con il nome di prima: la casella e l'account Instagram (DECISIONI 2026-11-12 (8)), anche come entità HTML. */
-    private static final Pattern OLD_ADDRESS = Pattern.compile("(?:@|&#64;|&#x40;)hybrx(?!/health)", Pattern.CASE_INSENSITIVE);
 
     /** I nomi che la build installata usa ancora, scritti esatti: il dominio, il marcatore, il plugin, i cookie, i segreti. */
     static final List<Pattern> KEPT_FOR_THE_BUILD = List.of(
@@ -82,10 +80,8 @@ class TheOldNameIsGoneTest {
             "src/test/java/app/myono/security/TheHostIsTheOneWeServeTest.java",
             "src/test/java/app/myono/util/TheLookSurvivesTheNewNameTest.java",
             "src/test/java/app/myono/view/AnErrorPageWearsTheAthletesLookTest.java",
-            "src/test/java/app/myono/view/AvailableInTheAppTest.java");
-
-    /** Le cartelle e i file della build, dove il nome resta per intero fino a lei. */
-    static final List<String> BUILD_FILES = List.of("mobile/", ".github/workflows/ci.yml", ".github/workflows/mobile.yml");
+            "src/test/java/app/myono/view/AvailableInTheAppTest.java",
+            "mobile/tests/run-background.test.mjs");
 
     /** Lo storico che non si riscrive, e le tre migrazioni che tolgono quello che nominano. */
     static final Set<String> HISTORY = Set.of(
@@ -138,11 +134,10 @@ class TheOldNameIsGoneTest {
     void theOldNameIsGone() throws Exception {
         List<String> offenders = new ArrayList<>();
         for (String file : repositoryFiles()) {
-            if (OLD.matcher(file).find() && BUILD_FILES.stream().noneMatch(file::startsWith)) {
+            if (OLD.matcher(file).find()) {
                 offenders.add(file + " (il nome del file)");
             }
-            boolean build = BUILD_FILES.stream().anyMatch(file::startsWith);
-            if (HISTORY.contains(file) || (build && !file.startsWith("mobile/scripts/"))) {
+            if (HISTORY.contains(file)) {
                 continue;
             }
             Path path = Path.of(file);
@@ -153,12 +148,6 @@ class TheOldNameIsGoneTest {
             try {
                 text = Files.readString(path, StandardCharsets.UTF_8);
             } catch (MalformedInputException binary) {
-                continue;
-            }
-            if (build) {
-                if (OLD_ADDRESS.matcher(text).find()) {
-                    offenders.add(file + " (un indirizzo di prima)");
-                }
                 continue;
             }
             String found = oldNameIn(text, describesTheBuild(file) || WHERE_THE_BUILD_NAMES_LIVE.contains(file));

@@ -20,7 +20,7 @@ test('generated iOS project contains root-level read consent and entitlements fo
     assert.deepEqual(info.UISupportedInterfaceOrientations, ['UIInterfaceOrientationPortrait']);
     // E l'iPad resta libero (Luca, 09/11: «iPad e desktop ovviamente no»): la sua riga, quella del modello di Capacitor, gira.
     assert.ok((info['UISupportedInterfaceOrientations~ipad'] || []).includes('UIInterfaceOrientationLandscapeLeft'));
-    // Lo schema hybrx:// e i link verificati servivano solo al ritorno da un collegamento esterno, tolto il 19/10: un'app non apre un
+    // Uno schema dell'app e i link verificati servivano solo al ritorno da un collegamento esterno, tolto il 19/10: un'app non apre un
     // indirizzo che nessuno le manda.
     assert.equal(info.CFBundleURLTypes, undefined);
     const entitlements = plist.parse(readFileSync('ios/App/App/App.entitlements', 'utf8'));
@@ -69,9 +69,9 @@ test('generated iOS project contains root-level read consent and entitlements fo
     const project = readFileSync('ios/App/App.xcodeproj/project.pbxproj', 'utf8');
     assert.equal((project.match(/CODE_SIGN_ENTITLEMENTS = App\/App.entitlements/g) || []).length, 2);
     // TestFlight rifiuta un secondo caricamento con lo stesso numero di build (19/10): il modello di
-    // Capacitor scrive 1 e 1.0, e il numero lo da' la CI come ad Android (HYBRX_VERSION_CODE).
-    const build = String(Number(process.env.HYBRX_VERSION_CODE || 1));
-    const version = (process.env.HYBRX_VERSION_NAME || '0.1.0').replace(/[^0-9.]/g, '');
+    // Capacitor scrive 1 e 1.0, e il numero lo da' la CI come ad Android (MYONO_VERSION_CODE).
+    const build = String(Number(process.env.MYONO_VERSION_CODE || 1));
+    const version = (process.env.MYONO_VERSION_NAME || '0.1.0').replace(/[^0-9.]/g, '');
     assert.equal((project.match(/CURRENT_PROJECT_VERSION = (\d+);/g) || []).length, 2);
     assert.ok([...project.matchAll(/CURRENT_PROJECT_VERSION = (\d+);/g)].every(m => m[1] === build),
       `il numero di build e' ${build}, in tutte e due le configurazioni`);
@@ -125,7 +125,7 @@ test('generated Android application cannot back up the session or allow cleartex
     // il manifest non blocca niente, o bloccherebbe anche i tablet fino ad Android 15.
     assert.doesNotMatch(manifest, /screenOrientation/);
     // Scan S-035: the cookie-writing bridge Capacitor registers is taken off before any page loads.
-    const activity = readFileSync('android/app/src/main/java/app/hybrx/mobile/MainActivity.java', 'utf8');
+    const activity = readFileSync('android/app/src/main/java/app/myono/mobile/MainActivity.java', 'utf8');
     assert.match(activity, /smallestScreenWidthDp >= 600\s*\?\s*ActivityInfo\.SCREEN_ORIENTATION_FULL_USER\s*:\s*ActivityInfo\.SCREEN_ORIENTATION_PORTRAIT/);
     assert.match(activity, /removeJavascriptInterface\("CapacitorCookiesAndroidInterface"\)/);
     // And the two core plugins behind it, callable from the page even when disabled: a plugin
@@ -148,7 +148,7 @@ test('generated Android application cannot back up the session or allow cleartex
         assert.match(block, new RegExp(`<exclude domain="${domain}" />`), `${section} excludes ${domain}`);
     }
     // Nessun indirizzo che apre l'app: lo schema e il link verificato erano il ritorno da un collegamento esterno (19/10).
-    assert.doesNotMatch(manifest, /android:scheme="hybrx"|android:autoVerify/);
+    assert.doesNotMatch(manifest, /android:scheme="(?!https?")|android:autoVerify/);
     const pluginManifest = readFileSync('health-plugin/android/src/main/AndroidManifest.xml', 'utf8');
     for (const permission of ['READ_EXERCISE', 'READ_DISTANCE', 'READ_HEART_RATE', 'READ_POWER',
       'READ_STEPS_CADENCE', 'READ_CYCLING_PEDALING_CADENCE', 'READ_ELEVATION_GAINED',
@@ -157,7 +157,7 @@ test('generated Android application cannot back up the session or allow cleartex
     // The release build must not be able to go out signed with the debug key every Android SDK
     // ships, and it must not carry Capacitor's placeholder version either.
     const gradle = readFileSync('android/app/build.gradle', 'utf8');
-    assert.match(gradle, /signingConfig System\.getenv\("HYBRX_KEYSTORE_PATH"\)/);
+    assert.match(gradle, /signingConfig System\.getenv\("MYONO_KEYSTORE_PATH"\)/);
     assert.match(gradle, /storeFile file\(store\)/);
     assert.doesNotMatch(gradle, /versionName "1\.0"/);
     const plugins = JSON.parse(readFileSync('android/app/src/main/assets/capacitor.plugins.json', 'utf8'));
@@ -273,7 +273,7 @@ test('the iOS package is built unsigned and published only on demand', () => {
   assert.match(jobs.native, /assembleRelease/);
   assert.match(jobs['publish-android'], /apksigner" sign/);
   // La chiave entra solo nel job che non esegue codice di terzi (scan S-020).
-  assert.match(jobs['publish-android'], /secrets\.HYBRX_KEYSTORE_BASE64/);
+  assert.match(jobs['publish-android'], /secrets\.MYONO_KEYSTORE_BASE64/);
   assert.doesNotMatch(jobs.native, /secrets\./);
   // Il pacchetto iOS da rifirmare con un Apple ID gratuito non si pubblica piu' (19/10, Luca: «toglilo adesso»): sette
   // giorni e niente Salute, contro i novanta e la Salute di TestFlight. La build senza firma resta: la firma
@@ -306,7 +306,7 @@ test('TestFlight is signed and uploaded only by a job that runs Apple tools', ()
   assert.doesNotMatch(job, /actions\/checkout|npm |npx |pod |gradle/);
   assert.doesNotMatch(job, /contents: write/);
   // I segreti di Apple stanno qui e in nessun altro job.
-  for (const name of ['HYBRX_IOS_CERT_P12_BASE64', 'HYBRX_IOS_PROFILE_BASE64', 'HYBRX_ASC_KEY_P8_BASE64'])
+  for (const name of ['MYONO_IOS_CERT_P12_BASE64', 'MYONO_IOS_PROFILE_BASE64', 'MYONO_ASC_KEY_P8_BASE64'])
     for (const [other, text] of Object.entries(jobs))
       if (other !== 'publish-testflight') assert.doesNotMatch(text, new RegExp(name), `${name} in «${other}»`);
 
@@ -321,7 +321,7 @@ test('TestFlight is signed and uploaded only by a job that runs Apple tools', ()
   assert.match(job, /if: always\(\)[\s\S]*security delete-keychain/);
   // I link verificati se ne sono andati il 19/10: la build non chiede piu' il Team ID, e il profilo non deve
   // avere Associated Domains.
-  assert.doesNotMatch(jobs.native, /HYBRX_IOS_TEAM_ID/);
+  assert.doesNotMatch(jobs.native, /MYONO_IOS_TEAM_ID/);
   assert.doesNotMatch(job, /associated-domains/);
 });
 

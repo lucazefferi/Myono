@@ -20,14 +20,14 @@ export const MIN_WEBVIEW_VERSION = 120;
 
 /** URL and app identity are build inputs, never arguments accepted from a web page or deep link. */
 export function configuration(env) {
-  const url = new URL(env.HYBRX_APP_URL || '');
+  const url = new URL(env.MYONO_APP_URL || '');
   if (url.protocol !== 'https:' || url.username || url.password || url.search || url.hash ||
       url.pathname !== '/' || url.port || !url.hostname.includes('.') ||
       url.hostname === 'localhost' || /^\d+(\.\d+){3}$/.test(url.hostname)) {
-    throw new Error('HYBRX_APP_URL must be a public HTTPS origin with no path, credentials, query or fragment');
+    throw new Error('MYONO_APP_URL must be a public HTTPS origin with no path, credentials, query or fragment');
   }
-  const appId = env.HYBRX_APP_ID || 'app.hybrx.mobile';
-  if (!/^[a-z][a-z0-9]*(\.[a-z][a-z0-9]*){2,}$/.test(appId)) throw new Error('Invalid HYBRX_APP_ID');
+  const appId = env.MYONO_APP_ID || 'app.myono.mobile';
+  if (!/^[a-z][a-z0-9]*(\.[a-z][a-z0-9]*){2,}$/.test(appId)) throw new Error('Invalid MYONO_APP_ID');
   return {
     appId, appName: 'Myono', webDir: 'www', loggingBehavior: 'none',
     includePlugins: ['@myono/health'],

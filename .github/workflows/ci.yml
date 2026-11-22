@@ -258,7 +258,7 @@ jobs:
       run:
         working-directory: mobile
     env:
-      HYBRX_APP_URL: https://www.myono.it
+      MYONO_APP_URL: https://www.myono.it
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
         with:
