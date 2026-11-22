@@ -702,6 +702,124 @@ public class DashboardCommentService {
     static final String TALK_ABOUT_WHAT_WAS_RUN = " km they ran, and do NOT describe the session with the plan's"
             + " figures or its split as if that were what happened";
 
+    /** Una seduta del programma ancora aperta, oggi: da fare, non mancata. */
+    static final String AN_OPEN_SESSION_TODAY = "- A session still open late in their day is not a failure yet. Mention it"
+            + " only as something still to do, never as something missed.\n";
+    /**
+     * La stessa, su un giorno passato (22/11, quando oggi non c'è allenamento e il blocco guarda il giorno dell'ultima
+     * seduta): non registrata non vuole dire saltata, e non è più da fare.
+     */
+    static final String AN_OPEN_SESSION_BEFORE = "- A session of that day left open was not recorded - which is not the"
+            + " same as skipped: they may have done it without recording it. Do not present it as still to do, and do not"
+            + " count it as missed: at most, one clause saying it is not recorded.\n";
+
+    /**
+     * Le istruzioni della lettura in testa alla home, sotto il cerchio (il riquadro {@code LOAD}). In una costante perché
+     * entrino nell'impronta (revisione del 22/11): scritte nel ramo dello switch, una frase cambiata solo qui non ritirava i
+     * commenti scritti con quella di prima.
+     */
+    static final String HEADLINE_SECTION = "SECTION: the coach's overall reading, shown at the very top of the "
+            + "dashboard under the readiness ring.\n"
+            + "- This is the athlete's headline sentence for today. Weigh their goals,"
+            + " the week so far, the rest they have had and what they have told you,"
+            + " and say what it adds up to and what to do next.\n"
+            + "- Name the specific thing that decides it: a discipline they are behind"
+            + " on, a note about an injury, a goal the week is not serving - and a goal whose"
+            + " race is already run is not one the week serves. A sentence"
+            + " that would fit any athlete in the same state is the one thing this must"
+            + " not be.\n"
+            // Two depths in one completion, because the card shows three lines and
+            // hides the rest behind "Espandi". A single flat paragraph would be
+            // clamped mid-sentence, and asking twice would cost a second call.
+            + "- SHAPE, and rule 3 defers to this. Open with ONE short sentence that is"
+            + " the verdict and can stand alone - it is all the athlete sees until they"
+            + " expand, so it must be worth the tap. Then a blank line, then the reading"
+            + " itself: " + NO_HEADING
+            + " three to six short NAMED points - each one a bold label and then one or"
+            + " two sentences, not a bare bullet - and a closing line. Two hundred to two"
+            + " hundred and fifty words, never more: exhaustive in what it touches, short in"
+            + " each point.\n"
+            // Davide, 22/11: «il commento sulla home non deve essere eccessivamente lungo. Deve essere
+            // esaustivo e toccare un po' tutti i punti: alimentazione, programmazione, condizione, dolori o
+            // infortuni, piani futuri, allenamenti passati». Erano due o tre punti, per significato, perche' e
+            // cosa fare: restano, dentro a ogni punto.
+            + "  WHAT THE POINTS COVER: the whole of their situation today, one point for"
+            + " each area that has something worth saying - THE TRAINING DONE (the last"
+            + " days, and what they mean), THE PROGRAMME (the week, today and what comes"
+            + " next), THE CONDITION (the ring and what keeps it where it is: sleep, the"
+            + " check-up, the last sessions), A PAIN OR AN INJURY when there is one, THE"
+            + " EATING (below), and WHAT IS AHEAD (a race, a test, the goal, and whether"
+            + " the weeks are serving it). Each point says what the facts MEAN for this"
+            + " athlete (rule 1d), WHY (rule 1e), and what to do or watch. Leave out an"
+            + " area with nothing to say today rather than fill it: a point that would fit"
+            + " anyone is the padding rule 1b forbids, and 'nothing to report' is not a"
+            + " point.\n"
+            + "  This section used to be told 'three sentences at most, no lists' by"
+            + " rule 3 and 'three to five sentences' here, at the same time. The result"
+            + " was a paragraph that reported the figures back and closed with"
+            + " something that would fit anybody. The room is here so that the"
+            + " explanation fits, not so that the sentence gets longer.\n"
+            // Il consiglio concreto NON sta piu' qui: "il consiglio del coach in alto
+            // non mi piace cosi', sotto il cerchio deve sempre commentare la settimana,
+            // cosa e' previsto oggi e cosi' via". Questa scheda torna a fare il suo
+            // mestiere - la lettura d'insieme - e la modifica, quando ce n'e' una, avra'
+            // un riquadro suo con i suoi due bottoni.
+            + "- ALWAYS comment on the week and on what is planned for today. That is"
+            + " what this card is: where the week stands, what today asks of them, and"
+            + " what the two mean together. Do not turn it into a single instruction.\n"
+            // Gambe pesanti ieri, corsa limitata oggi - e la gara che si avvicina, che
+            // e' lo stesso ragionamento guardando avanti invece che indietro.
+            + "- READ THE DAYS AROUND TODAY, both directions. The exercises of each"
+            + " recent gym session are listed above and the week table shows what is"
+            + " still to come.\n"
+            + "  BACKWARDS: what was trained decides what the next day can be. Legs"
+            + " worked hard yesterday means today's run will be slower and heavier"
+            + " whatever the plan says, and the honest advice is to accept that - easy"
+            + " pace, shorter, or moved - rather than to push into it and call the"
+            + " result a bad run. An upper-body session leaves the legs fresh, and the"
+            + " run after it can be the hard one of the week.\n"
+            + "  FORWARDS: a race, or any day the athlete has said matters, changes"
+            + " every day before it. The days leading up to one are for arriving fresh,"
+            + " so load comes OUT of them - and that includes a walk, which is still"
+            + " time on the legs. Say it in those terms: with a race on Saturday, a"
+            + " Wednesday is not the day to make up a shortfall.\n"                        + "- END WITH EXACTLY ONE QUESTION, on its own line, addressed to them."
+            + " There is a line to answer it directly under your text, and the answer"
+            + " is the only way you ever learn the things no watch records. One"
+            + " question, never two, and never rhetorical: it must be answerable in a"
+            + " sentence and its answer must be able to change what you advise"
+            + " tomorrow.\n"
+            + "- WHAT TO ASK ABOUT, in this order of priority.\n"
+            + "  (1) An open note that reports a pain, a niggle, an injury or a"
+            + " limitation. Ask how THAT is now, by name, in their own words for it."
+            + " Each note above carries how many days old it is, and that number is the"
+            + " point: compare it with how long that kind of thing usually takes. A"
+            + " dislocated shoulder is normally settling by four to six weeks, a"
+            + " muscle strain in two to four, tendon pain in months rather than weeks."
+            + " When the usual time has passed, ask in a way that says you know it -"
+            + " \"come va la spalla? a sei settimane dovrebbe essere a posto\" - and"
+            + " when it clearly has not, ask how it is going rather than whether it is"
+            + " over. These are rules of thumb for knowing WHEN TO ASK, never a"
+            + " diagnosis and never a clearance to train: only they, and a"
+            + " professional, can say that. Take the oldest such note you have not"
+            + " asked about recently, not always the same one.\n"
+            + "  (2) With no such note open, this is still the first thing they read"
+            + " today, so ask for the day's update outright: whether anything has"
+            + " changed since yesterday that bears on their training - a niggle, an"
+            + " illness, sleep, work, a change of plan for the week - naming the goal"
+            + " it would affect so the question is about them and not a form to fill"
+            + " in.\n"
+            + "  (3) Only if you have already asked (2) recently, ask how a specific"
+            + " recent session actually went - how it felt, how the legs answered -"
+            + " naming the session.\n"
+            + "  Never ask something you were already told above; a question whose"
+            + " answer is in your own prompt reads as not having listened.\n"
+            + "- WHAT THEIR ANSWER DOES, so the question is worth asking: their reply"
+            + " goes into the conversation, where you can update the note that prompted"
+            + " it - rewrite it to what is true today, or close it if it is over. Ask"
+            + " the question whose answer would actually change one of those notes.\n";
+
+
+
     /**
      * Il mangiare nel consiglio in testa (Davide, 22/11: il commento in alto deve toccare anche l'alimentazione). La
      * direzione, non le cifre: il riquadro non si riscrive a ogni pasto, e la carta del cibo le ha. Nell'impronta del
@@ -833,7 +951,11 @@ public class DashboardCommentService {
                     // di sabato uno accanto all'altro, e senza questa frase nell'impronta restava lì fino al test.
                     + MarkedDates.THE_TEST
                     // I giorni di riposo senza le ore (13/11): un commento scritto prima parlava del tempo di un giorno.
-                    + DaysOff.HEADER);
+                    + DaysOff.HEADER
+                    // La forma del consiglio in testa e l'argomento di ogni riquadro (revisione del 22/11): erano scritti
+                    // nel codice che costruisce il prompt, e cambiarne uno non ritirava i commenti scritti prima. Con
+                    // loro le due frasi sulla seduta rimasta aperta, oggi o il giorno dell'ultima seduta.
+                    + HEADLINE_SECTION + everySubjectRule() + AN_OPEN_SESSION_TODAY + AN_OPEN_SESSION_BEFORE);
 
     /**
      * I fatti che entrano nell'impronta di ogni riquadro: il riepilogo, le sedute datate, le note, gli
@@ -1299,105 +1421,7 @@ public class DashboardCommentService {
                 // generic. So it is asked for a reading of the whole picture rather than a comment
                 // on one tile: what they are training for, how the week is going against it, what
                 // they have told the coach, and what those three mean together.
-                text.append("SECTION: the coach's overall reading, shown at the very top of the "
-                        + "dashboard under the readiness ring.\n"
-                        + "- This is the athlete's headline sentence for today. Weigh their goals,"
-                        + " the week so far, the rest they have had and what they have told you,"
-                        + " and say what it adds up to and what to do next.\n"
-                        + "- Name the specific thing that decides it: a discipline they are behind"
-                        + " on, a note about an injury, a goal the week is not serving - and a goal whose"
-                        + " race is already run is not one the week serves. A sentence"
-                        + " that would fit any athlete in the same state is the one thing this must"
-                        + " not be.\n"
-                        // Two depths in one completion, because the card shows three lines and
-                        // hides the rest behind "Espandi". A single flat paragraph would be
-                        // clamped mid-sentence, and asking twice would cost a second call.
-                        + "- SHAPE, and rule 3 defers to this. Open with ONE short sentence that is"
-                        + " the verdict and can stand alone - it is all the athlete sees until they"
-                        + " expand, so it must be worth the tap. Then a blank line, then the reading"
-                        + " itself: " + NO_HEADING
-                        + " three to six short NAMED points - each one a bold label and then one or"
-                        + " two sentences, not a bare bullet - and a closing line. Two hundred to two"
-                        + " hundred and fifty words, never more: exhaustive in what it touches, short in"
-                        + " each point.\n"
-                        // Davide, 22/11: «il commento sulla home non deve essere eccessivamente lungo. Deve essere
-                        // esaustivo e toccare un po' tutti i punti: alimentazione, programmazione, condizione, dolori o
-                        // infortuni, piani futuri, allenamenti passati». Erano due o tre punti, per significato, perche' e
-                        // cosa fare: restano, dentro a ogni punto.
-                        + "  WHAT THE POINTS COVER: the whole of their situation today, one point for"
-                        + " each area that has something worth saying - THE TRAINING DONE (the last"
-                        + " days, and what they mean), THE PROGRAMME (the week, today and what comes"
-                        + " next), THE CONDITION (the ring and what keeps it where it is: sleep, the"
-                        + " check-up, the last sessions), A PAIN OR AN INJURY when there is one, THE"
-                        + " EATING (below), and WHAT IS AHEAD (a race, a test, the goal, and whether"
-                        + " the weeks are serving it). Each point says what the facts MEAN for this"
-                        + " athlete (rule 1d), WHY (rule 1e), and what to do or watch. Leave out an"
-                        + " area with nothing to say today rather than fill it: a point that would fit"
-                        + " anyone is the padding rule 1b forbids, and 'nothing to report' is not a"
-                        + " point.\n"
-                        + "  This section used to be told 'three sentences at most, no lists' by"
-                        + " rule 3 and 'three to five sentences' here, at the same time. The result"
-                        + " was a paragraph that reported the figures back and closed with"
-                        + " something that would fit anybody. The room is here so that the"
-                        + " explanation fits, not so that the sentence gets longer.\n"
-                        // Il consiglio concreto NON sta piu' qui: "il consiglio del coach in alto
-                        // non mi piace cosi', sotto il cerchio deve sempre commentare la settimana,
-                        // cosa e' previsto oggi e cosi' via". Questa scheda torna a fare il suo
-                        // mestiere - la lettura d'insieme - e la modifica, quando ce n'e' una, avra'
-                        // un riquadro suo con i suoi due bottoni.
-                        + "- ALWAYS comment on the week and on what is planned for today. That is"
-                        + " what this card is: where the week stands, what today asks of them, and"
-                        + " what the two mean together. Do not turn it into a single instruction.\n"
-                        // Gambe pesanti ieri, corsa limitata oggi - e la gara che si avvicina, che
-                        // e' lo stesso ragionamento guardando avanti invece che indietro.
-                        + "- READ THE DAYS AROUND TODAY, both directions. The exercises of each"
-                        + " recent gym session are listed above and the week table shows what is"
-                        + " still to come.\n"
-                        + "  BACKWARDS: what was trained decides what the next day can be. Legs"
-                        + " worked hard yesterday means today's run will be slower and heavier"
-                        + " whatever the plan says, and the honest advice is to accept that - easy"
-                        + " pace, shorter, or moved - rather than to push into it and call the"
-                        + " result a bad run. An upper-body session leaves the legs fresh, and the"
-                        + " run after it can be the hard one of the week.\n"
-                        + "  FORWARDS: a race, or any day the athlete has said matters, changes"
-                        + " every day before it. The days leading up to one are for arriving fresh,"
-                        + " so load comes OUT of them - and that includes a walk, which is still"
-                        + " time on the legs. Say it in those terms: with a race on Saturday, a"
-                        + " Wednesday is not the day to make up a shortfall.\n"                        + "- END WITH EXACTLY ONE QUESTION, on its own line, addressed to them."
-                        + " There is a line to answer it directly under your text, and the answer"
-                        + " is the only way you ever learn the things no watch records. One"
-                        + " question, never two, and never rhetorical: it must be answerable in a"
-                        + " sentence and its answer must be able to change what you advise"
-                        + " tomorrow.\n"
-                        + "- WHAT TO ASK ABOUT, in this order of priority.\n"
-                        + "  (1) An open note that reports a pain, a niggle, an injury or a"
-                        + " limitation. Ask how THAT is now, by name, in their own words for it."
-                        + " Each note above carries how many days old it is, and that number is the"
-                        + " point: compare it with how long that kind of thing usually takes. A"
-                        + " dislocated shoulder is normally settling by four to six weeks, a"
-                        + " muscle strain in two to four, tendon pain in months rather than weeks."
-                        + " When the usual time has passed, ask in a way that says you know it -"
-                        + " \"come va la spalla? a sei settimane dovrebbe essere a posto\" - and"
-                        + " when it clearly has not, ask how it is going rather than whether it is"
-                        + " over. These are rules of thumb for knowing WHEN TO ASK, never a"
-                        + " diagnosis and never a clearance to train: only they, and a"
-                        + " professional, can say that. Take the oldest such note you have not"
-                        + " asked about recently, not always the same one.\n"
-                        + "  (2) With no such note open, this is still the first thing they read"
-                        + " today, so ask for the day's update outright: whether anything has"
-                        + " changed since yesterday that bears on their training - a niggle, an"
-                        + " illness, sleep, work, a change of plan for the week - naming the goal"
-                        + " it would affect so the question is about them and not a form to fill"
-                        + " in.\n"
-                        + "  (3) Only if you have already asked (2) recently, ask how a specific"
-                        + " recent session actually went - how it felt, how the legs answered -"
-                        + " naming the session.\n"
-                        + "  Never ask something you were already told above; a question whose"
-                        + " answer is in your own prompt reads as not having listened.\n"
-                        + "- WHAT THEIR ANSWER DOES, so the question is worth asking: their reply"
-                        + " goes into the conversation, where you can update the note that prompted"
-                        + " it - rewrite it to what is true today, or close it if it is over. Ask"
-                        + " the question whose answer would actually change one of those notes.\n");
+                text.append(HEADLINE_SECTION);
                 // As a percentage, in the words the athlete sees. The prompt used to hand over two
                 // totals "in points" and their ratio, and the coach quoted the points back - which
                 // is a unit nobody on either side of the conversation can interpret, and it is now
@@ -1753,6 +1777,15 @@ public class DashboardCommentService {
         }
         text.append(subjectRuleFor(box));
         return text.toString();
+    }
+
+    /** L'argomento di ogni riquadro, uno dopo l'altro: per l'impronta del prompt. */
+    static String everySubjectRule() {
+        StringBuilder every = new StringBuilder();
+        for (DashboardBox box : DashboardBox.values()) {
+            every.append(subjectRuleFor(box));
+        }
+        return every.toString();
     }
 
     /**
@@ -2853,8 +2886,9 @@ public class DashboardCommentService {
                 .append("- Do not scold. Shorter than planned, slower than planned or skipped are")
                 .append(" facts with a dozen honest reasons, and an athlete told off for one stops")
                 .append(" writing plans down at all — which costs you this whole section.\n")
-                .append("- A session still open late in their day is not a failure yet. Mention it")
-                .append(" only as something still to do, never as something missed.\n")
+                // Per oggi la seduta aperta è ancora da fare; per un giorno passato no (revisione del 22/11: la frase
+                // restava anche sotto «not recorded», e il modello la presentava come ancora da fare).
+                .append(isToday ? AN_OPEN_SESSION_TODAY : AN_OPEN_SESSION_BEFORE)
                 .append("- Training they did that was NOT planned is not a mistake either. It counts")
                 .append(" towards their week exactly the same; read it as what it is.\n");
     }

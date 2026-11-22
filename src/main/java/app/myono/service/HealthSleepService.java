@@ -68,9 +68,14 @@ public class HealthSleepService {
     @Transactional(readOnly = true)
     public List<HealthSleepView> recent(UUID userId) { return repository.recent(userId); }
 
-    /** Le notti di un intervallo, una per giorno: il sonno rilevato nel grafico del check-up (22/11). */
+    /**
+     * Le notti di un intervallo, una per giorno: il sonno rilevato nel grafico del check-up (22/11). Vuote a pilota
+     * spento, come {@link #latest}: chi ha sincronizzato prima della chiusura ha ancora le sue righe, e il grafico
+     * continuava a dire «Rilevato dall'orologio» (revisione del 22/11).
+     */
+    @Transactional(readOnly = true)
     public List<HealthSleepView> nightsBetween(UUID userId, LocalDate from, LocalDate to) {
-        return repository.nightsBetween(userId, from, to);
+        return enabled ? repository.nightsBetween(userId, from, to) : List.of();
     }
 
     /**

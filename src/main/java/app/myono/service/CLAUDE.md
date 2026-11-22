@@ -220,7 +220,8 @@ itself: `PROMPT_FINGERPRINT` is eight hex digits of the instruction texts (`COMM
 **Un'istruzione fuori dal prompt di sistema entra anche lei**: una frase che dice al modello come
 rispondere dentro alla riga di una seduta o alla forma di un riquadro si scrive come costante e si
 aggiunge all'impronta (10/10, «1+4+1» e «Lettura della settimana»: senza, i commenti vecchi restavano
-finché non si muoveva un fatto). Reword an instruction and the key moves in the same commit; rename a method or
+finché non si muoveva un fatto). Anche la forma del consiglio in testa e l'argomento di ogni riquadro (`HEADLINE_SECTION`,
+`everySubjectRule`, 22/11): scritti nel codice che costruisce il prompt, ne erano rimasti fuori. Reword an instruction and the key moves in the same commit; rename a method or
 write a comment and nothing moves, so nobody's advice is rewritten for nothing.
 
 The thing to protect now is the other direction: **the fingerprint must not depend on anything that

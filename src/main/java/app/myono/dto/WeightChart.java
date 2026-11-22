@@ -130,7 +130,8 @@ public record WeightChart(Range range, Grain grain, String line, String band, Li
      * Un punto per il dito: dove sta, e i numeri che il fumetto scrive. Le parole le scrive il template, nella lingua di
      * chi guarda.
      *
-     * @param day     il giorno della pesata, il primo della settimana o un giorno del mese
+     * @param day     il giorno che il fumetto dice: quello della pesata, il primo giorno della settimana (il punto sta a
+ *                metà dei suoi sette giorni), o un giorno del mese, che si scrive come mese
      * @param reading la pesata di quel giorno (null per una settimana o un mese)
      * @param mean    la media: dei 7 giorni, della settimana o del mese
      * @param low     la più bassa dello stesso periodo
@@ -196,7 +197,7 @@ public record WeightChart(Range range, Grain grain, String line, String band, Li
         List<Mean> means = switch (grain) {
             case MEAN7 -> rolling(sorted, shown);
             // Le settimane finiscono oggi: quella di oggi e dei sei giorni prima, poi le sette prima ancora.
-            case WEEK -> buckets(shown, r -> ChronoUnit.DAYS.between(r.day(), today) / 7);
+            case WEEK -> weeks(shown, today, windowFrom);
             case MONTH -> buckets(shown, r -> YearMonth.from(r.day()).getYear() * 12L + YearMonth.from(r.day()).getMonthValue());
         };
 
@@ -233,7 +234,7 @@ public record WeightChart(Range range, Grain grain, String line, String band, Li
             lower.add(new SmoothPath.Point(x, axis.y(mean.low())));
             // A 30 giorni il dito trova la pesata, che è il puntino; altrove la linea.
             double y = range == Range.D30 && mean.reading() != null ? axis.y(mean.reading()) : axis.y(mean.mean());
-            points.add(new Point(coordinate(x), coordinate(y), mean.day(), mean.reading(), round(mean.mean()),
+            points.add(new Point(coordinate(x), coordinate(y), mean.said(), mean.reading(), round(mean.mean()),
                     mean.low(), mean.high(), mean.count()));
         }
 
@@ -264,8 +265,17 @@ public record WeightChart(Range range, Grain grain, String line, String band, Li
         };
     }
 
-    /** Una media della linea: il giorno dove sta, la media, la più bassa, la più alta, quante, e la pesata del giorno. */
-    private record Mean(LocalDate day, BigDecimal mean, BigDecimal low, BigDecimal high, int count, BigDecimal reading) {}
+    /**
+     * Una media della linea: il giorno dove sta, la media, la più bassa, la più alta, quante, la pesata del giorno, e il
+     * giorno che il fumetto dice - per una settimana il suo primo, mentre il punto sta a metà.
+     */
+    private record Mean(LocalDate day, BigDecimal mean, BigDecimal low, BigDecimal high, int count, BigDecimal reading,
+            LocalDate said) {
+
+        Mean(LocalDate day, BigDecimal mean, BigDecimal low, BigDecimal high, int count, BigDecimal reading) {
+            this(day, mean, low, high, count, reading, day);
+        }
+    }
 
     /** Per ogni pesata del periodo, le pesate dei 7 giorni fino a lei - anche quelle prima del periodo, lette apposta. */
     private static List<Mean> rolling(List<Reading> all, List<Reading> shown) {
@@ -280,7 +290,31 @@ public record WeightChart(Range range, Grain grain, String line, String band, Li
         return means;
     }
 
-    /** Le pesate a gruppi (la settimana, il mese): ogni gruppo al giorno medio delle sue pesate. */
+    /**
+     * Le pesate a settimane che finiscono oggi: quella di oggi e dei sei giorni prima, poi le sette prima ancora. Ogni
+     * settimana sta a metà dei suoi sette giorni e il fumetto la dice dal primo, o dal primo del periodo se il periodo la
+     * taglia (revisione del 22/11: stava al giorno medio delle pesate, e «settimana del 16 nov» era una settimana iniziata
+     * il 10). Con la stessa x per tutte le settimane, il punto acceso sta sulla linea.
+     */
+    private static List<Mean> weeks(List<Reading> shown, LocalDate today, LocalDate windowFrom) {
+        Map<Long, List<Reading>> groups = new LinkedHashMap<>();
+        for (Reading r : shown) {
+            groups.computeIfAbsent(ChronoUnit.DAYS.between(r.day(), today) / 7, k -> new ArrayList<>()).add(r);
+        }
+        List<Mean> means = new ArrayList<>();
+        groups.forEach((week, group) -> {
+            LocalDate last = today.minusDays(7 * week);
+            LocalDate first = last.minusDays(6);
+            if (windowFrom != null && first.isBefore(windowFrom)) {
+                first = windowFrom;
+            }
+            List<BigDecimal> kilos = group.stream().map(Reading::kg).toList();
+            means.add(new Mean(last.minusDays(3), average(kilos), min(kilos), max(kilos), kilos.size(), null, first));
+        });
+        return means;
+    }
+
+    /** Le pesate a mesi: ogni mese al giorno medio delle sue pesate, e il fumetto dice il mese. */
     private static List<Mean> buckets(List<Reading> shown, java.util.function.ToLongFunction<Reading> keyOf) {
         Map<Long, List<Reading>> groups = new LinkedHashMap<>();
         for (Reading r : shown) {

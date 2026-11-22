@@ -51992,6 +51992,23 @@ chiamata vera); `TheLastSessionCardAgreesWithItselfTest` (il programma del giorn
 consiglio in testa); `TheCoachReadsTheLapsTest.theMarkIsOnlyWhereTheLapsWereLookedFor`; `BoxAdviceFreshnessTest.lapsMakeTheLastSessionStale`;
 `CoachAnswerShapeTest` (le frasi che si contraddicevano non ci sono più). Le tre correzioni viste fallire togliendole.
 
+**Dalla revisione indipendente, prima dell'unione** (22/11): tre frasi che si dicevano il contrario, e due testi fuori
+dall'impronta.
+- **La seduta rimasta aperta di un giorno passato.** Quando oggi non c'è allenamento il blocco del programma guarda il giorno
+  dell'ultima seduta, e scriveva «not recorded» accanto alla regola di oggi, «mention it only as something still to do»: una
+  seduta di giovedì letta la domenica era «ancora da fare». Ora le frasi sono due (`AN_OPEN_SESSION_TODAY`,
+  `AN_OPEN_SESSION_BEFORE`): per un giorno passato non registrata non vuol dire saltata, e non è più da fare.
+- **L'esempio della lettura citava i grammi** («40 g of protein out of 150»), e `TheReading` va anche nel consiglio in testa,
+  a cui `EATING_ON_THE_HEADLINE` dice «never the grams or the calories». L'esempio ora è sul sonno prima del lungo; le cifre
+  del mangiare restano al riquadro dell'alimentazione, che ha le sue.
+- **La forma del consiglio in testa e l'argomento di ogni riquadro entrano nell'impronta** (`HEADLINE_SECTION`,
+  `everySubjectRule`): erano scritti nel codice che costruisce il prompt, e una frase cambiata solo lì non ritirava i commenti
+  scritti prima. Questo rilascio sposta comunque l'impronta; il prossimo cambio di quei testi la sposterà da solo.
+- **Il taglio della risposta della chat per i riquadri** (`HomeAndChat.cut`) non spezza più un'emoji a metà.
+
+Provato: `ThePromptDecidesItsOwnGenerationTest`, `PostWorkoutAssessmentTest.everyOutcomeIsStated`,
+`TheHomeAndTheChatKnowEachOtherTest.aCutDoesNotSplitAnEmoji`, viste fallire togliendo le correzioni.
+
 ## 2026-11-22 (7) — I grafici: periodi, medie, fasce e il dito, una regola per ogni grafico, anche futuro
 
 Davide, 22/11, con lo screenshot del peso: *«anche la sezione peso deve essere suddivisa [...] bisogna fare una media, perché [con] il
@@ -52060,3 +52077,19 @@ Provato: `WeightChartTest` (le medie, le settimane, i mesi, ogni punto al suo gi
 periodo); `StepsAndSleepOlderThanAYearGoIT.theNightsOfARange` sul PostgreSQL locale (una notte per giorno, la più recente, solo
 dell'atleta), vista fallire; le pagine rese dalle prove di sempre; le due pagine aperte in Chromium con il foglio di stile e lo
 script veri, il dito simulato, a 390 in Galassia e in Bento, senza errori nella pagina.
+
+**Dalla revisione indipendente, prima dell'unione** (22/11):
+- **Un periodo senza pesate lo dice.** Con l'ultima pesata di 45 giorni fa la carta si apriva a 30 giorni con il titolo e i
+  pulsanti, e nient'altro (prima il grafico guardava 120 giorni): ora una riga dice di scegliere un periodo più lungo, o
+  «Tutto», che qui non è mai vuoto.
+- **Una settimana sta a metà dei suoi sette giorni, e si dice dal primo.** Stava al giorno medio delle sue rilevazioni, e
+  «settimana del 16 nov» era una settimana iniziata il 10; nel check-up a 90 giorni il voto e le ore della stessa settimana
+  stavano su due x, e il pallino delle ore cadeva fuori dalla sua curva. La settimana tagliata dal periodo si dice dal primo
+  giorno del periodo.
+- **Il sonno rilevato segue l'interruttore del pilota Salute** (`app.health.enabled`), come la casella della Home: a pilota
+  spento chi aveva sincronizzato prima continuava a vedere «Rilevato dall'orologio». **E una notte da zero minuti non si
+  disegna**: stava in fondo all'asse, alle 4 ore, e abbassava la media.
+
+Provato: `WeightChartTest.aWeekIsNamedByItsFirstDay`, `DailyCheckInTrendViewTest.aWeekStandsInItsMiddleForBothSeries` e
+`aNightOfZeroMinutesIsNotDrawn`, `StepsAndSleepAreKeptTwelveMonthsTest.theChartNightsFollowThePilot`,
+`TheWeightPageReadsLikeTheMockTest.anEmptyPeriodSaysSo`, viste fallire togliendo le correzioni.

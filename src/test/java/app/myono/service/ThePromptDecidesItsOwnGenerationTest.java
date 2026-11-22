@@ -91,7 +91,11 @@ class ThePromptDecidesItsOwnGenerationTest {
                 // La seduta che è il test del suo giorno (13/11): in MarkedDates.
                 + MarkedDates.THE_TEST
                 // I giorni di riposo senza le ore (13/11): in DaysOff.
-                + DaysOff.HEADER);
+                + DaysOff.HEADER
+                // La forma del consiglio in testa, l'argomento di ogni riquadro e la seduta rimasta aperta (revisione
+                // del 22/11): scritti nel codice che costruisce il prompt, ne erano fuori.
+                + DashboardCommentService.HEADLINE_SECTION + DashboardCommentService.everySubjectRule()
+                + DashboardCommentService.AN_OPEN_SESSION_TODAY + DashboardCommentService.AN_OPEN_SESSION_BEFORE);
 
         assertThat(read("PROMPT_FINGERPRINT"))
                 .as("l'impronta deve venire dalle istruzioni, altrimenti è di nuovo un numero"

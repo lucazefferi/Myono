@@ -99,6 +99,10 @@ final class HomeAndChat {
             return flat;
         }
         String head = flat.substring(0, max);
+        // Un'emoji è due caratteri: tagliata fra i due, al fornitore arrivava mezza (revisione del 22/11).
+        if (Character.isHighSurrogate(head.charAt(head.length() - 1))) {
+            head = head.substring(0, head.length() - 1);
+        }
         int end = Math.max(head.lastIndexOf(". "), Math.max(head.lastIndexOf("? "), head.lastIndexOf("! ")));
         return (end > max / 2 ? head.substring(0, end + 1) : head.strip()) + " …";
     }

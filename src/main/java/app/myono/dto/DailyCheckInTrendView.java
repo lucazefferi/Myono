@@ -83,7 +83,9 @@ public record DailyCheckInTrendView(
         Map<LocalDate, Integer> slept = new TreeMap<>();
         if (nights != null) {
             for (HealthSleepView night : nights) {
-                if (night != null && !night.date().isAfter(endDate)
+                // Una notte da zero minuti non è una notte dormita: il telefono la manda, e disegnata stava in fondo
+                // all'asse, alle 4 ore, e abbassava la media (revisione del 22/11).
+                if (night != null && night.minutes() > 0 && !night.date().isAfter(endDate)
                         && !night.date().isBefore(startDate.minusDays(MEAN_DAYS - 1L))) {
                     slept.put(night.date(), night.minutes());
                 }
@@ -126,6 +128,21 @@ public record DailyCheckInTrendView(
         long week(LocalDate day) {
             return ChronoUnit.DAYS.between(day, end) / 7;
         }
+
+        /**
+         * Dove sta una settimana: a metà dei suoi sette giorni, per tutte e due le serie (revisione del 22/11: al giorno
+         * medio dei valori, il voto e le ore della stessa settimana stavano su due x, e il pallino delle ore cadeva fuori
+         * dalla sua curva).
+         */
+        LocalDate middleOf(long week) {
+            return end.minusDays(7 * week + 3);
+        }
+
+        /** Come il fumetto dice una settimana: dal suo primo giorno, o dal primo del periodo se il periodo la taglia. */
+        LocalDate firstOf(long week) {
+            LocalDate first = end.minusDays(7 * week + 6);
+            return first.isBefore(start) ? start : first;
+        }
     }
 
     private static double voteY(double value) {
@@ -162,10 +179,8 @@ public record DailyCheckInTrendView(
             Map<Long, List<Map.Entry<LocalDate, Integer>>> weeks = new LinkedHashMap<>();
             values.entrySet().stream().filter(e -> frame.holds(e.getKey()))
                     .forEach(e -> weeks.computeIfAbsent(frame.week(e.getKey()), k -> new ArrayList<>()).add(e));
-            for (List<Map.Entry<LocalDate, Integer>> week : weeks.values()) {
-                long middle = Math.round(week.stream().mapToLong(e -> e.getKey().toEpochDay()).average().orElseThrow());
-                means.add(mean(LocalDate.ofEpochDay(middle), week.stream().map(Map.Entry::getValue).toList(), floor, ceiling));
-            }
+            weeks.forEach((week, entries) -> means.add(
+                    mean(frame.middleOf(week), entries.stream().map(Map.Entry::getValue).toList(), floor, ceiling)));
             return means;
         }
         for (Map.Entry<LocalDate, Integer> e : values.entrySet()) {
@@ -252,9 +267,9 @@ public record DailyCheckInTrendView(
             for (long week : weeks) {
                 Mean vote = votesByWeek.get(week);
                 Mean night = nightsByWeek.get(week);
-                LocalDate day = vote != null ? vote.day() : night.day();
-                points.add(new Point(coordinate(frame.x(day)), vote == null ? null : coordinate(voteY(vote.mean())),
-                        night == null ? null : coordinate(minutesY(night.mean())), day, null,
+                points.add(new Point(coordinate(frame.x(frame.middleOf(week))),
+                        vote == null ? null : coordinate(voteY(vote.mean())),
+                        night == null ? null : coordinate(minutesY(night.mean())), frame.firstOf(week), null,
                         vote == null ? null : oneDecimal(vote.mean()), vote == null ? null : vote.min(),
                         vote == null ? null : vote.max(), night == null ? null : (int) Math.round(night.mean()), null,
                         Set.of()));
@@ -371,6 +386,7 @@ public record DailyCheckInTrendView(
      *
      * @param y         il voto nel disegno, o null in un giorno senza check-up
      * @param y2        le ore nel disegno, o null in un giorno senza notte rilevata
+     * @param day       il giorno; per una settimana il suo primo giorno, mentre il punto sta a metà della settimana
      * @param value     il voto di quel giorno (null per una settimana)
      * @param mean      la media: dei 7 giorni a 30 giorni, della settimana a 90; null a 7 giorni
      * @param low       il voto più basso della settimana, a 90 giorni

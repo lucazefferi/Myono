@@ -24,7 +24,7 @@ final class TheReading {
               page, on the card above your text. Never list them back with nothing read into them. A
               figure belongs in a sentence where it carries the reasoning: "the overall 5:27 mixes the
               first 2 km of warm-up at 6:30 with the quality work at 4:30: it was a hard session",
-              "you are at 40 g of protein out of 150 with the gym still ahead: lunch has to carry it".
+              "three nights under six hours before the long run: that is why the last 5 km felt heavy".
             - Go as deep as the data allows. What the figures mean together, against this athlete's
               own history and against what is generally known; why, in words; and what to do next,
               concrete and theirs. Depth is more reasoning about THEM - never more figures, never more

@@ -70,6 +70,18 @@ class TheHomeAndTheChatKnowEachOtherTest {
         assertThat(cut).endsWith("sull'atleta. …");
     }
 
+    /** Revisione del 22/11: tagliata fra i due caratteri di un'emoji, al fornitore arrivava mezza. */
+    @Test
+    @DisplayName("un taglio che cade dentro a un'emoji la lascia fuori intera, non a metà")
+    void aCutDoesNotSplitAnEmoji() {
+        String text = "a".repeat(9) + "\uD83C\uDFC3" + "b".repeat(20);
+
+        String cut = HomeAndChat.cut(text, 10);
+
+        assertThat(cut).isEqualTo("a".repeat(9) + " …");
+        assertThat(cut.chars().noneMatch(c -> Character.isSurrogate((char) c))).isTrue();
+    }
+
     @Test
     @DisplayName("ogni riquadro della home riceve l'ultima risposta della chat di oggi, chiesta dall'inizio del suo giorno")
     void everyCardReadsTheChat() {

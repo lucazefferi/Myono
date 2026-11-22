@@ -106,6 +106,10 @@
             </nav>
         </div>
 
+        <!--/* Un periodo senza pesate (revisione del 22/11): la carta c'è perché una pesata c'è, ma non in questi giorni,
+              e senza questa riga restavano il titolo e i pulsanti. «Tutto» non è mai vuoto qui. */-->
+        <p class="muted weight-range-empty" th:if="${weightHistory.isEmpty()}" th:text="#{weight.chart.none}">No
+            weigh-ins in this period.</p>
         <div class="chart-touch" data-chart-touch th:unless="${weightHistory.isEmpty()}"
              th:with="d30=${weightHistory.range().name() == 'D30'}, grain=${weightHistory.grain().name()}">
             <!--/* Il fumetto del dito: lo riempie app.js («Il dito sui grafici») dall'elenco dei punti qui sotto. */-->

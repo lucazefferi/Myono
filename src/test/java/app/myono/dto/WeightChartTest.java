@@ -81,6 +81,23 @@ class WeightChartTest {
         assertThat(week.high()).isEqualByComparingTo("80.6");
     }
 
+    /** Revisione del 22/11: la settimana stava al giorno medio delle sue pesate, e «settimana del 16 nov» iniziava il 10. */
+    @Test
+    @DisplayName("una settimana si dice dal suo primo giorno e sta a meta' dei suoi sette giorni")
+    void aWeekIsNamedByItsFirstDay() {
+        WeightChart chart = WeightChart.of(Range.D180, List.of(at(8, "80.0"), at(1, "80.4"), at(0, "80.2")), null, TODAY);
+
+        List<WeightChart.Point> p = chart.points();
+        assertThat(p).hasSize(2);
+        assertThat(p.get(1).day()).as("dal 16 al 22").isEqualTo(TODAY.minusDays(6));
+        assertThat(p.get(0).day()).isEqualTo(TODAY.minusDays(13));
+        double oneDay = (Double.parseDouble(chart.gridRight()) - Double.parseDouble(chart.gridLeft())) / 179;
+        assertThat(x(p.get(1)) - x(p.get(0))).isCloseTo(7 * oneDay, org.assertj.core.data.Offset.offset(0.05));
+        WeightChart.Point first = WeightChart.of(Range.D180, everyDay(180, 80.0), null, TODAY).points().get(0);
+        assertThat(first.day()).as("la settimana tagliata dal periodo si dice dal primo giorno del periodo")
+                .isEqualTo(TODAY.minusDays(179));
+    }
+
     @Test
     @DisplayName("tutto: un punto per mese; con poche settimane di pesate uno per settimana, con pochi giorni la media dei 7")
     void allIsMonthsUnlessThereIsLittle() {

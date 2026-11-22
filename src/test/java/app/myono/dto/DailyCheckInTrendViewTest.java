@@ -116,6 +116,35 @@ class DailyCheckInTrendViewTest {
         assertThat(none.series().get(0).hasDetected()).as("una notte fuori dal periodo non disegna niente").isFalse();
     }
 
+    /** Revisione del 22/11: il voto e le ore della stessa settimana stavano su due x, e «settimana del» non era il primo. */
+    @Test
+    @DisplayName("a 90 giorni una settimana sta a meta', per il voto e per le ore, e si dice dal suo primo giorno")
+    void aWeekStandsInItsMiddleForBothSeries() {
+        LocalDate end = LocalDate.of(2026, 11, 22);
+        var trend = DailyCheckInTrendView.of(90, end, List.of(checkUp(end.minusDays(1), 4, 3, 2, 2, 4, Set.of())),
+                List.of(new app.myono.dto.HealthSleepView("HEALTHKIT", end.minusDays(5), "Europe/Rome", 420)));
+        var sleep = trend.series().get(0);
+
+        assertThat(sleep.points()).hasSize(1);
+        var week = sleep.points().get(0);
+        assertThat(week.day()).as("la settimana dal 16 al 22").isEqualTo(end.minusDays(6));
+        assertThat(week.y()).isNotNull();
+        assertThat(week.y2()).isNotNull();
+        assertThat(sleep.lastDetected().cx()).as("il pallino delle ore sulla sua curva").isEqualTo(week.x());
+        assertThat(sleep.last().cx()).isEqualTo(week.x());
+    }
+
+    /** Revisione del 22/11: una notte da zero minuti stava in fondo all'asse, alle 4 ore, e abbassava la media. */
+    @Test
+    @DisplayName("una notte da zero minuti non e' una notte dormita: non si disegna")
+    void aNightOfZeroMinutesIsNotDrawn() {
+        LocalDate end = LocalDate.of(2026, 11, 22);
+        var sleep = DailyCheckInTrendView.of(7, end, everyDay(end, 7),
+                List.of(new app.myono.dto.HealthSleepView("HEALTHKIT", end, "Europe/Rome", 0))).series().get(0);
+
+        assertThat(sleep.hasDetected()).isFalse();
+    }
+
     private static DailyCheckInView checkUp(
             LocalDate day,
             int sleep,

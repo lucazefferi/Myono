@@ -184,6 +184,10 @@ class PostWorkoutAssessmentTest {
         assertThat(comments).contains("-> done, with no figures recorded against it");
         assertThat(comments).contains("-> still open: not recorded yet today");
         assertThat(comments).contains("-> they skipped it deliberately");
+        // Revisione del 22/11: «ancora da fare» valeva anche sotto «not recorded» di un giorno passato.
+        assertThat(comments).contains(".append(isToday ? AN_OPEN_SESSION_TODAY : AN_OPEN_SESSION_BEFORE)");
+        assertThat(DashboardCommentService.AN_OPEN_SESSION_BEFORE).doesNotContain("something still to do")
+                .contains("Do not present it as still to do");
         assertThat(read(SERVICE))
                 .as("read without a status filter, which is what makes that possible")
                 .contains("return view(userId, sessions.between(userId, day, day));");

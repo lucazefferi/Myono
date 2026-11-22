@@ -3400,8 +3400,8 @@ informativo senza vendor lock-in.
   > **[v4.588] (2026-11-22)** **L'andamento del peso ha i periodi, le medie e il dito**, e sostituisce «il grafico com'era»:
   > 30 G · 90 G · 180 G · Tutto (`?periodo=30|90|180|all`, «All» in inglese); a 30 e 90 giorni la media dei 7 giorni con la
   > fascia dalla pesata più bassa alla più alta, a 30 anche le pesate come puntini; a 180 un punto per settimana, a «Tutto» uno
-  > per mese (con poche pesate per settimana o per 7 giorni); ogni punto al suo giorno, l'asse che si adatta ai valori (almeno
-  > 8 kg). Il dito mostra sopra al grafico la data e il valore, e trascinando lo aggiorna; il fumetto resta finché non si tocca
+  > per mese (con poche pesate per settimana o per 7 giorni); ogni punto al suo giorno (una settimana a metà dei suoi sette,
+  > detta dal primo), l'asse che si adatta ai valori (almeno 8 kg); un periodo senza pesate lo dice. Il dito mostra sopra al grafico la data e il valore, e trascinando lo aggiorna; il fumetto resta finché non si tocca
   > altrove. Lo stesso nell'andamento del check-up (7, 30 e 90 giorni come prima, con le medie e la fascia, e la qualità del
   > sonno con le ore rilevate dall'orologio o da Salute nel colore di dettaglio). `docs/DECISIONI.md`, 2026-11-22 (7) e (8).
   > **[v4.34] (2026-09-26)** Dopo le verifiche: i km di una disciplina passano per la forma del server a
