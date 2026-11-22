@@ -51729,6 +51729,18 @@ prezzo, e la regola resta in euro (`AiSpendMeter`).
       il peso, caricare un'analisi o un referto, caricare il piano alimentare, e le altre funzioni principali che ci
       sono quando la pagina si costruisce. Accanto alla percentuale il numero degli usi e quante persone l'hanno usata.
       Il periodo si sceglie in alto: 7 giorni, 30 giorni, 90 giorni.
+    - **Quattro misure in più, per capire l'uso** (Luca, 22/11, sulla proposta: *«Ok inserisci quelle nelle regole»*):
+      - **chi la usa**: per ogni funzione, oltre alla quota sul totale degli usi, quanti atleti l'hanno usata almeno una
+        volta nel periodo, in percentuale sugli attivi. Una funzione usata tanto da due persone non è una usata da tutti;
+      - **iniziate e finite**: allenamenti avviati e chiusi, schede fotografate e lette bene, piani aperti e salvati,
+        pasti fotografati e stimati. Dove la differenza è grande, la funzione ha un intoppo;
+      - **il dispositivo**: quante aperture dall'app iPhone, dall'app Android e dal sito;
+      - **i limiti toccati**: quante volte, per piano, qualcuno arriva al tetto di domande, foto o spesa (regole 3, 4 e 8),
+        per tarare i piani prima dei pagamenti;
+      - **chi torna**: degli iscritti di una settimana, quanti rientrano dopo 1, 7 e 30 giorni, dalla tabella delle
+        aperture della regola 9.
+      Tutte contate senza chi, come gli usi. Scartate per ora, da riprendere: da dove parte un'azione (il «+», la Home, il
+      coach) e di cosa si parla col coach, in percentuale per argomento.
     - **I temi e le palette**: quanti atleti hanno ogni stile (Bento, Galassia) e ogni palette, in percentuale sugli
       atleti attivi. Si leggono dalle preferenze che l'app salva già (`users.preferred_accent` e lo stile), non serve
       contare niente di nuovo.
