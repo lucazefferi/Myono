@@ -49,6 +49,9 @@ deployment. Four, and not one, so that no single mistake removes them all.
   di nuovo non si ricalcola, e la riga che scrive il server per una foto sola non si legge per le note (26-27/09,
   taglio 7). Un campo multipart non ha il tetto di un modulo: il testo che va al modello si taglia alla lunghezza
   della sua casella.
+- **Il piano che decide un tetto è quello in vigore, e lo dice `AthletePlans`** (22/11, V245): la prova di 14 giorni e
+  l'admin «Senza limiti» non sono in `users.plan`, quindi chi legge `UserAccount.getPlan()` per un tetto o una funzione
+  sbaglia la prova e gli admin. Chi cambia un piano chiama `AthletePlans.forget`, o vale dopo dieci minuti.
 - **Ogni tetto è in `docs/prodotto/LIMITI.md`**, con la corsia di ogni funzione: un tetto nuovo, o una funzione nuova
   che chiama il modello, va scritta lì nello stesso commit (`TheLimitsPageIsCurrentTest`).
 - **A refusal leaves a line in the log, and that is how any of this is known to be true** (`AI request refused:

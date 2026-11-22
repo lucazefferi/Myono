@@ -48,7 +48,7 @@ class TokensAreReservedBeforeTheCallTest {
 
     /** Mille domande e mille foto al giorno, perché qui decidono i token; nessun tetto della piattaforma. */
     private AiBudgetGuard guard(String unlimited, long platformTokens) {
-        return new AiBudgetGuard(calls, new RateLimiter(), new IdGenerator(), TestClocks.utc(), accounts, new AdminAccounts(accounts, unlimited),
+        return new AiBudgetGuard(calls, new RateLimiter(), new IdGenerator(), TestClocks.utc(), TestPlans.of(accounts, new AdminAccounts(accounts, unlimited)),
                 1000, 1000, 16, 1000, 1000, 16, 1000, 0, 50, platformTokens, 30, CAP);
     }
 

@@ -57,7 +57,6 @@ class AdminAccountsTest {
         assertThat(admins.isAdmin(ATHLETE)).isFalse();
         assertThat(admins.isAdmin(UUID.randomUUID())).as("un account che non c'è").isFalse();
         assertThat(admins.isAdmin(null)).isFalse();
-        assertThat(admins.configured()).isEqualTo(1);
     }
 
     @Test

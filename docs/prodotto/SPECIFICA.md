@@ -274,6 +274,17 @@ informativo senza vendor lock-in.
 > domani lo farà il collegamento in un'email di conferma, senza che cambi nient'altro
 > intorno. Vedi DECISIONI.md, 2026-08-31.
 
+> **[v4.588] (2026-11-22)** **Il piano dell'account e la prova di Premium** (V245, DECISIONI 2026-11-22 (6), lotto 3 di
+> DA-FARE §97). `users.plan` è `FREE`, `PRO` o `PREMIUM` (era `FREE`/`PAID` da V73: `PAID` è diventato `PRO`), e lo
+> scrive a mano un admin finché non c'è la pagina «Utenti»; accanto, `plan_since` (il giorno da cui parte il mese del
+> piano), `trial_ends_at` (la fine della prova), `trial_owed` (la prova spetta e non è partita: vero per un account nuovo,
+> falso per gli iscritti di prima della V245, che non la ricevono) e `admin_lives_plan` (un admin che vive il piano salvato
+> invece di «Senza limiti»). **La prova di 14 giorni parte all'attivazione**: alla prima lettura del piano di un account
+> `ACTIVE` che la aspetta, con un `UPDATE` solo, una volta (`AthletePlans`). **Il piano in vigore si calcola e non si
+> salva**: un admin con `admin_lives_plan` falso è «Senza limiti», una prova in corso è «Prova Premium», altrimenti il
+> piano salvato. Decide chi non ha tetti all'AI (`AiBudgetGuard`) e cosa dice la carta dell'abbonamento; i tetti per piano
+> non ci sono ancora (lotto 4): Pro, Premium e la prova hanno quelli `paid`, il Gratuito quelli `free`, oggi uguali.
+
 > **Perché questa scelta.** Niente verifica email nell'MVP: richiederebbe un provider
 > SMTP, template, flussi di ripristino — costo alto per valore basso con una base
 > utenti iniziale ristretta e su invito. Lo stato dell'account è già una colonna,
@@ -5443,7 +5454,7 @@ modifica di dipendenza+config, non di codice.
 | **[v1.1]** `/connections` | connections/* | **[v4.240] (2026-10-19)** Il telefono e la via a mano per i `.FIT`; la carta del servizio esterno (collega, sincronizza, disconnetti) è uscita il 19/10. **[v4.41]** Il telefono a pilota acceso (**[v4.43]** in cima, T9-D8); «Elimina i dati importati» quando c'è qualcosa da cancellare, anche a pilota spento: `?elimina-dati` apre il suo foglio. **[v4.42]** Quello che il telefono ha letto lo scrive il server (i passi dell'ultimo giorno, la media del sonno; `?dati` apre «I dati letti», una riga per giorno e sorgente), e dopo una lettura lo script chiede `GET /connections/phone-fragment`; le due tabelle dello script non ci sono più | USER |
 | `/profile` | user/profile | Dati atleta, **[v1.1]** lingua, foto, cambio password (*[v4.41] il tema sta nella barra in alto, non qui*). **[v4.41]** Peso, altezza e circonferenze con la virgola; un rifiuto torna con un redirect, com'era scritto e con la frase in vista. **[v4.42]** Righe e un foglio per ogni cosa (`?corpo`, `?eta`, `?fc`, `?circonferenze`, `?tipo`, `?attivita`, `?lingua`, `?nome`, `?foto`, `?password`, `?ricomincia`), aperto anche dal server; un rifiuto torna nel suo foglio | USER |
 | `/memory` | ai/memory | Ricordi del coach: scriverne uno, correggerlo, cancellarlo, proporlo da una foto. **[v4.37]** `?aggiungi=true` apre il foglio «Aggiungi una nota», `?nota={id}` «Modifica la nota» con quella nota (una nota non sua non apre niente) | USER |
-| `/privacy` | user/privacy | Cancellazione account (*[v4.6] l'export ZIP non c'è, RF-12*). **[v4.42]** «I tuoi dati e abbonamento»: la copia dei dati si chiede per email (un `mailto:` all'indirizzo dei diritti, `PRIVACY_EMAIL`), l'informativa, i termini, la carta dell'abbonamento «In arrivo» (niente prezzo, niente da premere), e «Elimina l'account» in un foglio (`?elimina`). **[v4.43]** La carta dice il piano di chi guarda (`users.plan`, con la parola di ogni valore, T9-D10); il foglio dice tutto quello che se ne va e cosa resta | USER |
+| `/privacy` | user/privacy | Cancellazione account (*[v4.6] l'export ZIP non c'è, RF-12*). **[v4.42]** «I tuoi dati e abbonamento»: la copia dei dati si chiede per email (un `mailto:` all'indirizzo dei diritti, `PRIVACY_EMAIL`), l'informativa, i termini, la carta dell'abbonamento «In arrivo» (niente prezzo, niente da premere), e «Elimina l'account» in un foglio (`?elimina`). **[v4.43]** La carta dice il piano di chi guarda (`users.plan`, con la parola di ogni valore, T9-D10); il foglio dice tutto quello che se ne va e cosa resta. **[v4.588] (2026-11-22)** Il piano è quello in vigore (`AthletePlans`): «Gratuito», «Pro», «Premium», «Prova Premium fino al 6 dic» con il giorno in cui finisce, «Senza limiti» per un admin; la sola cifra della carta è quel giorno | USER |
 | `/error/*` | error/403\|404\|500 | Pagine errore pulite. **[v4.41]** Con l'aspetto dell'atleta (tema, colore, cassetto; sul 500 senza chiedere niente al database), il marchio grande solo per chi non ha fatto l'accesso; `/error/403` è servita (il rifiuto dei filtri di sicurezza per chi ha l'accesso). **[v4.42]** Il disegno del mock 30: il numero (404, 403), la frase, «Torna alla home» e, con l'accesso, «Oppure apri il menu» | — |
 
 > **[v2.5] (2026-09-22)** **«Storico e record» è un gruppo del cassetto, non una schermata sola.**

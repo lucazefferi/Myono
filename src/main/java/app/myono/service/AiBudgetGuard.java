@@ -18,10 +18,9 @@ import org.springframework.stereotype.Service;
 import org.springframework.ai.chat.model.ChatResponse;
 
 import app.myono.model.AiCall;
+import app.myono.model.PlanInForce;
 import app.myono.repository.AiCallRepository;
 import app.myono.repository.AiCallMoment;
-import app.myono.repository.UserAccountRepository;
-import app.myono.security.AdminAccounts;
 import app.myono.util.IdGenerator;
 import app.myono.util.OncePerWindow;
 import app.myono.util.RateLimiter;
@@ -76,8 +75,8 @@ public class AiBudgetGuard {
     private final RateLimiter rateLimiter;
     private final IdGenerator ids;
     private final AthleteClock clock;
-    private final UserAccountRepository accounts;
-    private final AdminAccounts admins;
+    /** Il piano in vigore, che decide i tetti e chi non ne ha: una domanda sola, a {@link AthletePlans}. */
+    private final AthletePlans plans;
     private final long callsPerMinute;
     private final Caps paid;
     private final Caps free;
@@ -128,8 +127,7 @@ public class AiBudgetGuard {
             RateLimiter rateLimiter,
             IdGenerator ids,
             AthleteClock clock,
-            UserAccountRepository accounts,
-            AdminAccounts admins,
+            AthletePlans plans,
             @Value("${app.ratelimit.ai-per-minute:10}") long callsPerMinute,
             @Value("${app.ai.paid.daily-user-call-cap:${app.ai.daily-user-call-cap:25}}")
                     long paidCallsPerDay,
@@ -152,14 +150,8 @@ public class AiBudgetGuard {
         this.rateLimiter = rateLimiter;
         this.ids = ids;
         this.clock = clock;
-        this.accounts = accounts;
-        this.admins = admins;
+        this.plans = plans;
         this.callsPerMinute = callsPerMinute;
-        if (admins.configured() > 0) {
-            // The count, never the addresses: this log goes wherever logs go, and an email is a person.
-            securityLog.warn("AI daily cap disabled for {} admin account(s), token cap {} times the normal one",
-                    admins.configured(), UNLIMITED_TOKEN_MULTIPLE);
-        }
         this.paid = new Caps(paidCallsPerDay, paidAdvicePerDay, paidPhotosPerDay, athleteTokensPerDay);
         this.free = new Caps(freeCallsPerDay, freeAdvicePerDay, freePhotosPerDay, athleteTokensPerDay);
         this.platformCallsPerDay = platformCallsPerDay;
@@ -430,8 +422,8 @@ public class AiBudgetGuard {
     /**
      * Il percorso di ogni corsia che si prenota: il secchio della corsia, poi i token dell'atleta, poi la piattaforma.
      *
-     * <p>Un admin ({@code ADMIN_ACCOUNTS}) salta il secchio della corsia e nient'altro (14/11). Fino ad allora sei
-     * rami uguali - le domande, i commenti e le foto, e le loro prenotazioni - andavano dritti al tetto della piattaforma, e
+     * <p>Un admin «Senza limiti» ({@link PlanInForce#UNLIMITED}) salta il secchio della corsia e nient'altro (14/11).
+     * Fino ad allora sei rami uguali - le domande, i commenti e le foto, e le loro prenotazioni - andavano dritti al tetto della piattaforma, e
      * saltavano con il secchio anche il tetto in token dell'atleta: un account illimitato poteva spendere da solo i dieci
      * milioni del fusibile, e spegnere il coach a tutti per un giorno. Adesso ha il suo tetto in token, più alto
      * ({@link #UNLIMITED_TOKEN_MULTIPLE}), in un ramo solo.
@@ -1127,14 +1119,14 @@ public class AiBudgetGuard {
      */
     private record Caps(long calls, long advice, long photos, long tokens) {
 
-        /** The same ceilings for an admin ({@code ADMIN_ACCOUNTS}): the lanes it skips, the tokens multiplied. */
+        /** The same ceilings for an admin «Senza limiti» ({@link PlanInForce#UNLIMITED}): lanes skipped, tokens multiplied. */
         Caps unlimited() {
             return new Caps(calls, advice, photos, tokens * UNLIMITED_TOKEN_MULTIPLE);
         }
     }
 
     /**
-     * Quante volte il tetto in token normale ha un admin ({@code ADMIN_ACCOUNTS}): quattro, cioè 2.000.000 al
+     * Quante volte il tetto in token normale ha un admin «Senza limiti»: quattro, cioè 2.000.000 al
      * giorno con i 500.000 di oggi (14/11). Chi costruisce l'applicazione la prova senza contare le domande, e una giornata
      * di prove pesanti sta sotto i due milioni; uno script, o un account illimitato rubato, si ferma lì e non ai dieci
      * milioni del fusibile di tutti.
@@ -1142,54 +1134,49 @@ public class AiBudgetGuard {
     static final long UNLIMITED_TOKEN_MULTIPLE = 4;
 
     /**
-     * The ceilings that apply to this athlete, by whether they are paying.
+     * The ceilings that apply to this athlete, by the plan in force ({@link AthletePlans}).
      *
-     * <p>Read every time rather than cached. An account that has just been marked PAID has to be
-     * paying <em>now</em> — somebody who has upgraded and is still being refused is the worst
-     * possible first minute of a subscription — and this runs before a call that takes seconds, so
-     * one indexed read by primary key is not the cost worth saving. {@link #isUnlimited} caches and
-     * that is a separate wart, not a precedent.
+     * <p>Asked of {@link AthletePlans}, which remembers the answer for ten minutes and forgets it when the plan changes
+     * ({@link AthletePlans#forget}): until 22/11 this read the account at every call, so that an account just marked
+     * paying would be paying <em>now</em>. The page that changes a plan («Utenti», lotto 2) forgets the answer, and a
+     * plan written by hand with SQL holds within ten minutes - a cost worth a read less on every call to the model.
      *
-     * <p>An account that cannot be found, or one whose plan reads as nothing at all, gets the free
-     * ceilings. The same closed-direction rule as
-     * {@link app.myono.model.AthletePlan#fromIdOrFree}: the larger allowance is never the answer to
-     * a question we could not answer.
+     * <p>An account that cannot be found, or one whose plan reads as nothing at all, gets the free ceilings: the same
+     * closed-direction rule as {@link app.myono.model.AthletePlan#fromIdOrFree}, the larger allowance is never the answer
+     * to a question we could not answer.
      *
-     * <p><b>The two are identical until the plans are decided.</b> Each property falls back to the
-     * single cap that existed before this split, so shipping the distinction changes nothing for
-     * anybody. What it buys is the seam: when the numbers are chosen, they are six properties and
-     * no code.
+     * <p><b>Two groups of ceilings for three plans and the trial, until lotto 4.</b> Pro, Premium and the trial take the
+     * {@code paid} ones, the Gratuito the {@code free} ones; each property falls back to the single cap that existed before
+     * the split, so the plan changes nothing for anybody until the numbers per plan arrive (DECISIONI 2026-11-21 (8), the
+     * table; DA-FARE §97). An admin «Senza limiti» takes the {@code paid} ones, multiplied.
      */
     private Caps capsFor(UUID userId, boolean unlimited) {
         Caps plan = planCapsFor(userId);
         return unlimited ? plan.unlimited() : plan;
     }
 
-    /** I tetti del piano dell'atleta, pagante o no, senza guardare se l'account è illimitato. */
+    /** I tetti del piano in vigore dell'atleta, senza guardare se è senza limiti. */
     private Caps planCapsFor(UUID userId) {
         if (paid.equals(free)) {
-            // Finche' i due piani hanno gli stessi numeri la domanda non ha due risposte, e questa
-            // riga tiene la promessa che c'era prima: senza configurazione, nessuna lettura. Il
-            // giorno in cui i piani si separano la lettura comincia, e la paga chi la rende
-            // necessaria.
+            // Finche' i due gruppi hanno gli stessi numeri la domanda non ha due risposte: nessuna lettura qui. Il
+            // piano in vigore lo legge comunque isUnlimited, una volta ogni dieci minuti (AthletePlans).
             return free;
         }
-        return accounts.findById(userId)
-                .map(account -> account.getPlan() != null && account.getPlan().isPaying()
-                        ? paid : free)
-                .orElse(free);
+        return plans.of(userId) == PlanInForce.FREE ? free : paid;
     }
 
     /**
-     * Whether this account is exempt from its own caps.
+     * Whether this account is exempt from its own caps: an admin «Senza limiti», {@link PlanInForce#UNLIMITED}.
      *
      * <p>For the people building the application. Testing a coach means asking it things, and
      * twenty-five interactions is an afternoon — a founder who cannot exercise their own product
      * without waiting for tomorrow will end up testing it less than they should.
      *
-     * <p>Since 22/11 these are the admins, {@code ADMIN_ACCOUNTS} ({@link AdminAccounts}): one role in place of
-     * {@code AI_UNLIMITED_ACCOUNTS} and {@code AI_CONTEXT_ACCOUNTS}, and no fallback on either. Configuration rather
-     * than a column, deliberately: nothing the application itself does can add an account to it.
+     * <p>The admins are {@code ADMIN_ACCOUNTS} ({@link app.myono.security.AdminAccounts}), and since 22/11 an admin is
+     * unlimited only while it has not chosen to live a plan ({@code users.admin_lives_plan}, DECISIONI 2026-11-21 (8),
+     * regola 9): an admin on Gratuito, Pro or Premium has that plan's ceilings like anybody else, to try it. So the
+     * question goes to {@link AthletePlans}, not to the admin list. The admin's powers that are not ceilings - the chat's
+     * context, the spend in the menu - stay with the list ({@code ChatTurnContexts}).
      *
      * <p>Exempt from the <em>per-athlete</em> lanes - questions, advice, photographs, note readings, notes from a form,
      * the service lane - and nothing else. The per-minute limiter and the concurrency slots still apply, because those
@@ -1199,7 +1186,7 @@ public class AiBudgetGuard {
      * account's real spend is as visible as anyone else's.
      */
     private boolean isUnlimited(UUID userId) {
-        return admins.isAdmin(userId);
+        return plans.of(userId) == PlanInForce.UNLIMITED;
     }
 
     /**

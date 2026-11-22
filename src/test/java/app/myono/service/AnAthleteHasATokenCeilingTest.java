@@ -49,7 +49,7 @@ class AnAthleteHasATokenCeilingTest {
     // 10 al minuto, 25 domande, 16 commenti, 5 foto, 100 per la piattaforma, 20 insieme, nessun tetto
     // in token di piattaforma, 30 riletture, e il tetto in token dell'atleta.
     private AiBudgetGuard guard(String unlimited, long cap) {
-        return new AiBudgetGuard(calls, new RateLimiter(), new IdGenerator(), TestClocks.utc(), accounts, new AdminAccounts(accounts, unlimited), 10, 25, 16, 5, 25, 16, 5, 100, 20, 0, 30, cap);
+        return new AiBudgetGuard(calls, new RateLimiter(), new IdGenerator(), TestClocks.utc(), TestPlans.of(accounts, new AdminAccounts(accounts, unlimited)), 10, 25, 16, 5, 25, 16, 5, 100, 20, 0, 30, cap);
     }
 
     private final TestLedger ledger = TestLedger.on(calls);

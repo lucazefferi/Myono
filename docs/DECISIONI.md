@@ -51867,6 +51867,29 @@ PAID che diventa PRO** (in produzione sono tutti FREE).
 **Cosa non è fatto.** Niente di questo è ancora nel codice: sono i lotti 3-7 di §97, e ognuno cambia `LIMITI.md`,
 `OPERAZIONI.md` e la specifica nello stesso commit.
 
+> **[22/11, dopo] Fatto il lotto 3, «tre piani e la prova»**, senza i tetti per piano e senza interfacce nuove.
+> - **V245**: `users.plan` è `FREE`, `PRO` o `PREMIUM` (`PAID` diventa `PRO`), e quattro colonne: `plan_since` (il punto 4,
+>   vuota finché un admin non assegna il piano), `trial_ends_at`, `trial_owed` (default **falso**: gli iscritti di oggi non
+>   ricevono la prova, punto 3; un account nuovo nasce con `true` dall'entità) e `admin_lives_plan` (regola 9 della (8):
+>   falso è «Senza limiti»).
+> - **Il piano in vigore si calcola e non si salva** (`PlanInForce`: `FREE`, `PRO`, `PREMIUM`, `TRIAL`, `UNLIMITED`), in
+>   una classe sola, `AthletePlans`: l'admin con `admin_lives_plan` falso è senza limiti; una prova in corso è `TRIAL`;
+>   altrimenti il piano salvato. Una cache per atleta (10.000, dieci minuti) con `forget` per la pagina «Utenti».
+> - **La prova parte alla prima lettura del piano di un account attivo che la aspetta**, con un `UPDATE` condizionato solo
+>   (`UserAccountRepository.startTrial`): «dall'attivazione» senza che chi attiva lo sappia, oggi il comando SQL, domani il
+>   link di conferma; due richieste insieme la fanno partire una volta, e non riparte. Un admin «Senza limiti» non la
+>   consuma. 14 giorni, `app.plan.trial-days`.
+> - **`AiBudgetGuard` chiede il piano in vigore**: senza tetti solo `UNLIMITED` (un admin che vive un piano ha i tetti di
+>   quel piano), e per i tetti Pro, Premium e prova prendono i `paid`, il Gratuito i `free`, che restano uguali. Il
+>   contesto della chat e il consumo nel menu restano dell'elenco degli admin: sono poteri, non tetti.
+> - **«I tuoi consensi» dice il piano in vigore**: Gratuito, Pro, Premium, «Prova Premium fino al 6 dic», «Senza limiti».
+>
+> **Un compromesso, detto**: il guardiano leggeva il piano a ogni chiamata (nessuna lettura con i piani uguali), ora una
+> volta ogni dieci minuti per atleta, sempre, perché il piano in vigore decide anche chi è senza limiti e la sua lettura è
+> quella che fa partire la prova. Un piano cambiato a mano con SQL vale quindi entro dieci minuti. **Non fatto**: i tetti
+> per piano e i 1,50 € della prova (lotto 4), cosa vede chi finisce la prova, la pagina «Utenti» che scrive piano,
+> `plan_since` e `admin_lives_plan` (lotto 2), il mese dal giorno del rinnovo (punti 1 e 4).
+
 ## 2026-11-21 (9) — La cartolina: «Salva l'immagine» e «Condividi» affiancati subito sotto, poi «Modifica la card» e «Cambia foto»
 
 Davide, 21/11, con una cattura della cartolina e la schermata del carosello accanto: *«la schermata per creare la carta da

@@ -1,0 +1,157 @@
+package app.myono.service;
+
+import java.time.Clock;
+import java.time.Duration;
+import java.time.Instant;
+import java.util.Optional;
+import java.util.UUID;
+
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.stereotype.Service;
+
+import com.github.benmanes.caffeine.cache.Cache;
+import com.github.benmanes.caffeine.cache.Caffeine;
+
+import app.myono.model.AccountStatus;
+import app.myono.model.PlanInForce;
+import app.myono.model.UserAccount;
+import app.myono.repository.UserAccountRepository;
+import app.myono.security.AdminAccounts;
+
+/**
+ * Il piano in vigore di un atleta ({@link PlanInForce}), e il solo posto che lo calcola.
+ *
+ * <p><b>Perché una classe.</b> Il piano salvato ({@code users.plan}) non basta più a dire cosa vale: dal 22/11 ci sono
+ * la prova di 14 giorni di Premium e l'admin che sceglie fra «Senza limiti» e un piano vero (DECISIONI 2026-11-21 (6) e
+ * (8), regola 9; 2026-11-22 (6), punto 3). Chi decide un tetto ({@link AiBudgetGuard}) e chi mostra il piano (la pagina
+ * «I tuoi consensi») chiedono qui, così le due risposte non possono differire.
+ *
+ * <p><b>La regola, nell'ordine.</b>
+ * <ol>
+ *   <li>un account che manca è {@link PlanInForce#FREE}, il lato chiuso;</li>
+ *   <li>un admin ({@link AdminAccounts}) con {@code admin_lives_plan} falso è {@link PlanInForce#UNLIMITED}; con il vero
+ *       vive il suo piano salvato come un atleta qualunque, prova compresa se ce l'ha;</li>
+ *   <li>una prova in corso ({@code trial_ends_at} nel futuro) è {@link PlanInForce#TRIAL};</li>
+ *   <li>altrimenti il piano salvato.</li>
+ * </ol>
+ *
+ * <p><b>La prova parte qui, alla prima lettura del piano di un account attivo che la aspetta</b>
+ * ({@link UserAccountRepository#startTrial}): «dall'attivazione», senza che chi attiva - oggi un comando SQL, domani il
+ * link di conferma - debba saperlo. La prima lettura arriva con la prima pagina che chiama il coach (la Home) o con «I
+ * tuoi consensi». Un admin «Senza limiti» non la consuma: la sua parte quando sceglie di vivere un piano.
+ *
+ * <p><b>La cache.</b> Una risposta per atleta, con un tetto e una scadenza breve come ogni cache (dieci minuti): la
+ * chiede ogni chiamata al modello, e una lettura della riga a ogni chiamata non serve. Una prova finita non resta in
+ * vigore fino alla scadenza della voce: la risposta porta la fine della prova, e passata quella si ricalcola. Chi cambia
+ * il piano (la pagina «Utenti», lotto 2) chiama {@link #forget}; un piano cambiato a mano con SQL vale entro dieci
+ * minuti, o al riavvio.
+ *
+ * <p>Dipende dal repository degli account, da {@link AdminAccounts} e da un orologio, e da niente che porti al modello:
+ * {@link AiBudgetGuard} dipende da lei (il cerchio fra bean di {@code TheBeansHaveNoCycleTest}).
+ */
+@Service
+public class AthletePlans {
+
+    private static final Logger log = LoggerFactory.getLogger(AthletePlans.class);
+
+    /** Quanto resta in memoria una risposta. Breve: un piano cambiato a mano vale entro questo tempo. */
+    static final Duration REMEMBERED_FOR = Duration.ofMinutes(10);
+
+    private final UserAccountRepository accounts;
+    private final AdminAccounts admins;
+    private final Clock clock;
+    private final Duration trialLength;
+    private final Cache<UUID, InForce> inForceById = Caffeine.newBuilder()
+            .maximumSize(10_000).expireAfterWrite(REMEMBERED_FOR).build();
+
+    /**
+     * Il piano in vigore e, per una prova, quando finisce.
+     *
+     * @param plan        il piano che vale adesso
+     * @param trialEndsAt la fine della prova se {@code plan} è {@link PlanInForce#TRIAL}, altrimenti null
+     */
+    public record InForce(PlanInForce plan, Instant trialEndsAt) {
+    }
+
+    @Autowired
+    public AthletePlans(UserAccountRepository accounts, AdminAccounts admins,
+            @Value("${app.plan.trial-days:14}") int trialDays) {
+        this(accounts, admins, trialDays, Clock.systemUTC());
+    }
+
+    /** Con l'orologio che si vuole: per le prove, che fanno passare i giorni della prova. */
+    AthletePlans(UserAccountRepository accounts, AdminAccounts admins, int trialDays, Clock clock) {
+        if (trialDays < 1) {
+            // Una prova da zero giorni partirebbe finita: meglio non partire che dire «prova» a chi non l'ha.
+            throw new IllegalStateException("app.plan.trial-days must be at least 1");
+        }
+        this.accounts = accounts;
+        this.admins = admins;
+        this.trialLength = Duration.ofDays(trialDays);
+        this.clock = clock;
+    }
+
+    /** Il piano in vigore di questo atleta; {@link PlanInForce#FREE} per un id che manca o un account che non c'è. */
+    public PlanInForce of(UUID userId) {
+        return inForce(userId).plan();
+    }
+
+    /** Il piano in vigore con la fine della prova, per chi la mostra («I tuoi consensi»). */
+    public InForce inForce(UUID userId) {
+        if (userId == null) {
+            return new InForce(PlanInForce.FREE, null);
+        }
+        InForce remembered = inForceById.getIfPresent(userId);
+        if (remembered != null && !over(remembered)) {
+            return remembered;
+        }
+        InForce now = read(userId);
+        inForceById.put(userId, now);
+        return now;
+    }
+
+    /** Dimentica la risposta di questo atleta: la chiama chi cambia il suo piano, perché valga subito. */
+    public void forget(UUID userId) {
+        if (userId != null) {
+            inForceById.invalidate(userId);
+        }
+    }
+
+    private boolean over(InForce remembered) {
+        return remembered.trialEndsAt() != null && !remembered.trialEndsAt().isAfter(clock.instant());
+    }
+
+    private InForce read(UUID userId) {
+        Optional<UserAccount> found = accounts.findById(userId);
+        if (found.isEmpty()) {
+            return new InForce(PlanInForce.FREE, null);
+        }
+        UserAccount account = found.get();
+        if (!account.isAdminLivesPlan() && admins.isAdmin(userId)) {
+            return new InForce(PlanInForce.UNLIMITED, null);
+        }
+        Instant now = clock.instant();
+        Instant trialEnds = account.getTrialEndsAt();
+        if (trialEnds == null && account.isTrialOwed() && account.getAccountStatus() == AccountStatus.ACTIVE) {
+            trialEnds = startTrial(userId, now);
+        }
+        if (trialEnds != null && trialEnds.isAfter(now)) {
+            return new InForce(PlanInForce.TRIAL, trialEnds);
+        }
+        return new InForce(PlanInForce.of(account.getPlan()), null);
+    }
+
+    /** La fine della prova appena partita, o di quella che un'altra richiesta ha fatto partire un istante prima. */
+    private Instant startTrial(UUID userId, Instant now) {
+        Instant until = now.plus(trialLength);
+        if (accounts.startTrial(userId, until) == 1) {
+            // L'id e la fine, mai l'email: una riga che dice quando è partita, per chi chiede «da quando sono in prova?».
+            log.info("Trial started for user {} until {}", userId, until);
+            return until;
+        }
+        return accounts.findTrialEndsAt(userId).orElse(null);
+    }
+}

@@ -85,9 +85,4 @@ public class AdminAccounts {
                         && emails.contains(account.getEmail().toLowerCase(Locale.ROOT)))
                 .orElse(false));
     }
-
-    /** Quanti sono in elenco, per il registro all'avvio dei servizi che li esentano. */
-    public int configured() {
-        return emails.size();
-    }
 }

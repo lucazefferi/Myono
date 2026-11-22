@@ -2,8 +2,8 @@ package app.myono.service;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.atMost;
 import static org.mockito.Mockito.mock;
-import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
@@ -23,12 +23,13 @@ import app.myono.util.IdGenerator;
 import app.myono.util.RateLimiter;
 
 /**
- * Who is paying, and what that is allowed to change.
+ * Which plan is in force, and what that is allowed to change.
  *
- * <p>Asked for in one line: <i>"per ora separa solo utente con abbonamento / utente senza
- * abbonamento, poi decidiamo i piani"</i>. So what is pinned here is the distinction and the two
- * properties that keep it honest — not the numbers, which are not decided and are deliberately
- * equal in the shipped configuration.
+ * <p>First asked for in one line: <i>"per ora separa solo utente con abbonamento / utente senza abbonamento, poi
+ * decidiamo i piani"</i>. Since 22/11 the plans are three and a trial (DECISIONI 2026-11-21 (6) and (8)), and until
+ * the ceilings per plan arrive (lotto 4) they fall into the same two groups: Pro, Premium and the trial take the
+ * {@code paid} ceilings, the Gratuito the {@code free} ones. What is pinned here is that split and the properties that
+ * keep it honest — not the numbers, which are deliberately equal in the shipped configuration.
  */
 class AthletePlanCapsTest {
 
@@ -37,19 +38,23 @@ class AthletePlanCapsTest {
     private final UUID athlete = UUID.randomUUID();
     /** Le chiamate come le leggono i secchi (04/11). */
     private final TestLedger ledger = TestLedger.on(calls);
+    /** Il piano in vigore, che il guardiano chiede: si dimentica a ogni cambio, come farà la pagina «Utenti». */
+    private final AthletePlans plans = TestPlans.of(accounts, AdminAccounts.none());
 
     /** @param free the free plan's three ceilings; the paid ones are fixed at ten */
     private AiBudgetGuard guardWhereFreeGets(long free) {
         return new AiBudgetGuard(
                 calls, new RateLimiter(), new IdGenerator(),
-                TestClocks.utc(), accounts, AdminAccounts.none(),
+                TestClocks.utc(), plans,
                 100, 10, 10, 10, free, free, free, 1000, 20, 0, 30, 0);
     }
 
-    private void onPlan(AthletePlan plan) {
+    private UserAccount onPlan(AthletePlan plan) {
         UserAccount account = mock(UserAccount.class);
         when(account.getPlan()).thenReturn(plan);
         when(accounts.findById(athlete)).thenReturn(Optional.of(account));
+        plans.forget(athlete);
+        return account;
     }
 
     private void alreadySpent(int spent) {
@@ -57,7 +62,7 @@ class AthletePlanCapsTest {
     }
 
     @Test
-    @DisplayName("the same athlete is refused on the free plan and served on the paid one")
+    @DisplayName("the same athlete is refused on the free plan and served on Pro and on Premium")
     void theplanDecidesTheCeiling() {
         // Tre al giorno sono due di fila, dieci sono quattro (04/11, i secchi): tre domande di fila stanno solo nel secondo.
         AiBudgetGuard guard = guardWhereFreeGets(3);
@@ -67,10 +72,32 @@ class AthletePlanCapsTest {
         assertThat(guard.checkAllowance(athlete))
                 .isEqualTo(AiBudgetGuard.Refusal.DAILY_CAP_REACHED);
 
-        onPlan(AthletePlan.PAID);
-        assertThat(guard.checkAllowance(athlete))
-                .as("three in a row are inside the paid bucket of four")
-                .isNull();
+        for (AthletePlan paying : new AthletePlan[] {AthletePlan.PRO, AthletePlan.PREMIUM}) {
+            onPlan(paying);
+            assertThat(guard.checkAllowance(athlete))
+                    .as("%s: three in a row are inside the paid bucket of four", paying)
+                    .isNull();
+        }
+    }
+
+    /**
+     * La prova vale come il Premium (DECISIONI 2026-11-21 (6)): un Gratuito con la prova in corso ha i tetti dei piani
+     * pagati, e finita la prova torna ai suoi.
+     */
+    @Test
+    @DisplayName("a Gratuito on the trial has the paid ceilings, and the free ones when it is over")
+    void theTrialTakesThePaidCeilings() {
+        AiBudgetGuard guard = guardWhereFreeGets(3);
+        alreadySpent(3);
+
+        UserAccount onTrial = onPlan(AthletePlan.FREE);
+        when(onTrial.getTrialEndsAt()).thenReturn(Instant.now().plus(java.time.Duration.ofDays(3)));
+        assertThat(guard.checkAllowance(athlete)).as("in prova").isNull();
+
+        UserAccount trialOver = onPlan(AthletePlan.FREE);
+        when(trialOver.getTrialEndsAt()).thenReturn(Instant.now().minus(java.time.Duration.ofDays(1)));
+        assertThat(guard.checkAllowance(athlete)).as("prova finita")
+                .isEqualTo(AiBudgetGuard.Refusal.DAILY_CAP_REACHED);
     }
 
     /**
@@ -95,6 +122,7 @@ class AthletePlanCapsTest {
         UserAccount unreadable = mock(UserAccount.class);
         when(unreadable.getPlan()).thenReturn(null);
         when(accounts.findById(athlete)).thenReturn(Optional.of(unreadable));
+        plans.forget(athlete);
         assertThat(guard.checkAllowance(athlete))
                 .isEqualTo(AiBudgetGuard.Refusal.DAILY_CAP_REACHED);
     }
@@ -138,24 +166,26 @@ class AthletePlanCapsTest {
     }
 
     /**
-     * And while the two plans have the same numbers, nothing is read at all.
+     * And while the two groups have the same numbers, the account is read once, not at every call.
      *
-     * <p>The shipped configuration has them equal, so this distinction costs nothing until somebody
-     * decides the plans. It also keeps a promise that predates it — the guard used to make no
-     * lookup whatsoever without configuration, and adding a read to every AI call for a question
-     * with one answer would have quietly taken that away.
+     * <p>The shipped configuration has them equal, so the split costs nothing until the ceilings per plan arrive. It
+     * also keeps the spirit of a promise that predates it — the guard used to make no lookup at all without
+     * configuration. Since 22/11 the plan in force decides who is without limits, so it is read; but once for ten
+     * minutes ({@link AthletePlans}), not once per call to the model.
      */
     @Test
-    @DisplayName("identical plans ask the database nothing")
-    void noSeparationNoLookup() {
+    @DisplayName("identical plans read the account once, not at every call")
+    void noSeparationOneLookup() {
         AiBudgetGuard guard = new AiBudgetGuard(
                 calls, new RateLimiter(), new IdGenerator(),
-                TestClocks.utc(), accounts, AdminAccounts.none(),
+                TestClocks.utc(), plans,
                 100, 10, 10, 10, 10, 10, 10, 1000, 20, 0, 30, 0);
         alreadySpent(0);
 
         guard.checkAllowance(athlete);
+        guard.checkAllowance(athlete);
+        guard.photoAllowance(athlete);
 
-        verify(accounts, never()).findById(any(UUID.class));
+        verify(accounts, atMost(1)).findById(any(UUID.class));
     }
 }

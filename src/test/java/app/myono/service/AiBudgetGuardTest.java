@@ -6,7 +6,6 @@ import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
-import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 
 import java.time.Instant;
@@ -51,7 +50,7 @@ class AiBudgetGuardTest {
         ledger = TestLedger.on(calls);
         // 3 a minute, 5 a day each, 50 across the platform, 2 at once.
         guard = new AiBudgetGuard(
-                calls, new RateLimiter(), new IdGenerator(), TestClocks.utc(), accounts, AdminAccounts.none(), 3, 5, 4, 5, 5, 4, 5, 50, 2, 0, 30, 0);
+                calls, new RateLimiter(), new IdGenerator(), TestClocks.utc(), TestPlans.of(accounts, AdminAccounts.none()), 3, 5, 4, 5, 5, 4, 5, 50, 2, 0, 30, 0);
     }
 
     @Test
@@ -225,7 +224,7 @@ class AiBudgetGuardTest {
         when(account.getEmail()).thenReturn("Founder@Example.com");
         when(accounts.findById(founder)).thenReturn(Optional.of(account));
         AiBudgetGuard esente = new AiBudgetGuard(
-                calls, new RateLimiter(), new IdGenerator(), TestClocks.utc(), accounts, new AdminAccounts(accounts, "founder@example.com"), 3, 5, 4, 5, 5, 4, 5, 50, 2, 0, 30, 0);
+                calls, new RateLimiter(), new IdGenerator(), TestClocks.utc(), TestPlans.of(accounts, new AdminAccounts(accounts, "founder@example.com")), 3, 5, 4, 5, 5, 4, 5, 50, 2, 0, 30, 0);
 
         AiBudgetGuard.Allowance left = esente.allowance(founder);
         assertThat(left.unlimited()).isTrue();
@@ -314,7 +313,7 @@ class AiBudgetGuardTest {
         ledger.called(founder, "chat", 50);
 
         var exempt = new AiBudgetGuard(calls, new RateLimiter(), new IdGenerator(),
-                TestClocks.utc(), accounts, new AdminAccounts(accounts, " founder@example.com , tester@example.com "), 3, 5, 4, 5, 5, 4, 5, 0, 2, 0, 30, 0);
+                TestClocks.utc(), TestPlans.of(accounts, new AdminAccounts(accounts, " founder@example.com , tester@example.com ")), 3, 5, 4, 5, 5, 4, 5, 0, 2, 0, 30, 0);
 
         assertThat(exempt.checkAllowance(founder))
                 .as("the address is matched case-insensitively and trimmed")
@@ -332,21 +331,28 @@ class AiBudgetGuardTest {
         ledger.called(other, "chat", 50);
 
         var exempt = new AiBudgetGuard(calls, new RateLimiter(), new IdGenerator(),
-                TestClocks.utc(), accounts, new AdminAccounts(accounts, "founder@example.com"), 3, 5, 4, 5, 5, 4, 5, 0, 2, 0, 30, 0);
+                TestClocks.utc(), TestPlans.of(accounts, new AdminAccounts(accounts, "founder@example.com")), 3, 5, 4, 5, 5, 4, 5, 0, 2, 0, 30, 0);
 
         assertThat(exempt.checkAllowance(other)).isEqualTo(AiBudgetGuard.Refusal.DAILY_CAP_REACHED);
     }
 
+    /**
+     * Until 22/11 this said «with nothing configured, no account is looked up at all». Since then the plan in force
+     * decides the ceilings and who is without limits, and reading it is what starts a new account's trial
+     * ({@link AthletePlans}), so the account is read; but once for ten minutes, never before every call.
+     */
     @Test
-    @DisplayName("with nothing configured, no account is looked up at all")
-    void noConfigurationMeansNoLookup() {
+    @DisplayName("an account is looked up once, not before every model call")
+    void oneLookupNotOnePerCall() {
+        UUID someone = UUID.randomUUID();
 
-        guard.checkAllowance(UUID.randomUUID());
+        guard.checkAllowance(someone);
+        guard.adviceAllowance(someone);
+        guard.checkAllowance(someone);
 
-        // The common case in production, and it must cost nothing: an extra read of the users
-        // table before every model call, to support a feature nobody has switched on, is the kind
-        // of thing that is invisible until it is the reason a page is slow.
-        verifyNoInteractions(accounts);
+        // An extra read of the users table before every model call is the kind of thing that is invisible until it
+        // is the reason a page is slow.
+        Mockito.verify(accounts, Mockito.atMost(1)).findById(any(UUID.class));
     }
 
     @Test
@@ -361,7 +367,7 @@ class AiBudgetGuardTest {
         when(calls.countCappedAcrossAllUsers(any(Instant.class), anyString(), anyString())).thenReturn(50L);
 
         var exempt = new AiBudgetGuard(calls, new RateLimiter(), new IdGenerator(),
-                TestClocks.utc(), accounts, new AdminAccounts(accounts, "founder@example.com"), 3, 5, 4, 5, 5, 4, 5, 50, 2, 0, 30, 0);
+                TestClocks.utc(), TestPlans.of(accounts, new AdminAccounts(accounts, "founder@example.com")), 3, 5, 4, 5, 5, 4, 5, 50, 2, 0, 30, 0);
 
         // Exemption used to return early and skip the ceiling with it, so the one limit that bounds
         // the bill however many accounts exist did not apply to the accounts allowed to call freely.
@@ -377,7 +383,7 @@ class AiBudgetGuardTest {
     @DisplayName("a platform cap of zero means no platform cap")
     void zeroDisablesThePlatformCap() {
         var unlimited = new AiBudgetGuard(calls, new RateLimiter(), new IdGenerator(),
-                TestClocks.utc(), accounts, AdminAccounts.none(), 3, 5, 4, 5, 5, 4, 5, 0, 2, 0, 30, 0);
+                TestClocks.utc(), TestPlans.of(accounts, AdminAccounts.none()), 3, 5, 4, 5, 5, 4, 5, 0, 2, 0, 30, 0);
         when(calls.countCappedAcrossAllUsers(any(Instant.class), anyString(), anyString())).thenReturn(999_999L);
 
         assertThat(unlimited.checkAllowance(athlete)).isNull();
@@ -402,7 +408,7 @@ class AiBudgetGuardTest {
                 .thenReturn(java.util.List.of(TestLedger.tokensOf("chat", 400_000, 0)));
 
         var capped = new AiBudgetGuard(calls, new RateLimiter(), new IdGenerator(),
-                TestClocks.utc(), accounts, AdminAccounts.none(),
+                TestClocks.utc(), TestPlans.of(accounts, AdminAccounts.none()),
                 3, 5, 4, 5, 5, 4, 5, 50, 2, 400_000, 30, 0);
 
         assertThat(capped.checkAllowance(athlete))

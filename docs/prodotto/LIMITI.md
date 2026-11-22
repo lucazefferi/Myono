@@ -82,9 +82,12 @@ I valori delle corsie:
   riscrive subito, una volta per check-up (`AthleteTouches.settled`, 2026-11-04 (11)).
 - **«Al minuto»** è un contatore solo per tutte le funzioni che l'atleta chiede in quel momento; i commenti della home
   no, perché la home ne apre cinque insieme.
-- **I due piani** (`app.ai.paid.*`, `app.ai.free.*`) per ora ricadono sugli stessi valori: abbonati e non abbonati hanno
-  gli stessi limiti.
-- **Gli admin, `ADMIN_ACCOUNTS`** (dal 22/11 al posto di `AI_UNLIMITED_ACCOUNTS`, `AdminAccounts`), sono esenti dalle corsie per atleta (domande, commenti, foto, letture, note dai moduli,
+- **I due gruppi di tetti** (`app.ai.paid.*`, `app.ai.free.*`) per ora ricadono sugli stessi valori. Dal 22/11 (V245) i
+  piani sono tre più la prova, e il gruppo lo sceglie il piano in vigore (`AthletePlans`): `paid` per Pro, Premium e la
+  prova di 14 giorni, `free` per il Gratuito. Tutti hanno ancora gli stessi limiti: i numeri per piano decisi il 21/11
+  (DECISIONI 2026-11-21 (8)) arrivano con il lotto 4 di DA-FARE §97.
+- **Gli admin «Senza limiti»** (`ADMIN_ACCOUNTS`, dal 22/11 al posto di `AI_UNLIMITED_ACCOUNTS`, `AdminAccounts`; e dal 22/11
+  solo finché non scelgono di vivere un piano, `users.admin_lives_plan`: allora hanno i tetti di quel piano) sono esenti dalle corsie per atleta (domande, commenti, foto, letture, note dai moduli,
   servizio), non dal limite al minuto né da quelli dell'applicazione intera, e dal 14/11 nemmeno dal tetto in token: il
   suo è quattro volte quello di un atleta, 2.000.000 al giorno (750.000 di fila). Fino ad allora lo saltava, e un account
   illimitato poteva spendere da solo il fusibile di tutti.

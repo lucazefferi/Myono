@@ -4523,10 +4523,14 @@ dei limiti di oggi, raro, non si vede sulla pagina.
 ## 97. I piani nell'app: Gratuito, Pro e Premium con le loro regole — *deciso (21/11), da fare*
 
 Luca, 21/11: i piani del business plan (`docs/DECISIONI.md`, 2026-11-07 (27) e 2026-11-21 (6)). Oggi tutti hanno tutto:
-`AthletePlan` ha `FREE` e `PAID` (scritto a mano), i tetti dei due piani sono uguali, il Premium non esiste.
+dal 22/11 `AthletePlan` ha `FREE`, `PRO` e `PREMIUM` (scritti a mano) e c'è la prova di 14 giorni (lotto 3, sotto), ma i
+tetti dei piani sono ancora uguali.
 
 **Cosa serve.**
-- **Il Premium nel codice**, accanto a `FREE` e `PAID` (che diventa Pro), con la sua riga nel `CHECK` di `users.plan`.
+- ~~**Il Premium nel codice**, accanto a `FREE` e `PAID` (che diventa Pro), con la sua riga nel `CHECK` di `users.plan`.~~
+  **Fatto il 22/11 (lotto 3, V245)**: `FREE`, `PRO`, `PREMIUM`, con `plan_since`, `trial_ends_at`, `trial_owed` e
+  `admin_lives_plan`; il piano in vigore (`PlanInForce`: anche la prova e «Senza limiti») lo calcola `AthletePlans`, e lo
+  leggono `AiBudgetGuard` e «I tuoi consensi».
 - **I tetti per piano** in `AiBudgetGuard` (la tabella di 2026-11-21 (8)): Pro 15 domande e 3 foto al giorno, Premium
   50 e 15, 16 commenti della Home per tutti e due; il Gratuito **5 domande a settimana**, **3 foto al mese** e nessun
   commento automatico. Le variabili del Premium accanto a `app.ai.free.*` e `app.ai.paid.*`, e il secchio delle domande
@@ -4534,7 +4538,10 @@ Luca, 21/11: i piani del business plan (`docs/DECISIONI.md`, 2026-11-07 (27) e 2
 - **Il Gratuito senza AI automatica**: i commenti della Home, l'apertura e la chiusura della giornata li scrive il codice
   (`CoachNudges`, frasi `messages*.properties`), non il modello. È due terzi della spesa misurata il 21/11
   (`OPERAZIONI.md`, «Il costo misurato per utente»).
-- **La prova di 14 giorni di Premium** per ogni iscritto nuovo, e cosa vede quando finisce.
+- **La prova di 14 giorni di Premium** per ogni iscritto nuovo, e cosa vede quando finisce. **Fatto il 22/11 (lotto 3)
+  l'avvio**: all'attivazione, una volta, solo per chi si iscrive dopo la V245 (`AthletePlans`); «I tuoi consensi» dice
+  «Prova Premium fino al …». Resta cosa vede quando finisce (oggi niente: torna al piano salvato), e i suoi 1,50 €
+  (lotto 4).
 - **Le funzioni per piano**: la giornata che si adatta e Salute nel Pro, i piani gara nel Premium; analisi, referti e
   integrazione a tutti.
 - **La riorganizzazione per piano** (2026-11-21 (7)): «Riorganizza la settimana» a mano per tutti; la carta del mattino

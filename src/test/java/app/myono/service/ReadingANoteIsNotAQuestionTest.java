@@ -38,7 +38,7 @@ class ReadingANoteIsNotAQuestionTest {
     // 10 a minute, 25 questions, 16 advice, 5 photos (both plans), 2000 platform, 20 at once,
     // no token cap, 30 note readings.
     private final AiBudgetGuard guard = new AiBudgetGuard(
-            calls, new RateLimiter(), new IdGenerator(), TestClocks.utc(), mock(UserAccountRepository.class), AdminAccounts.none(),
+            calls, new RateLimiter(), new IdGenerator(), TestClocks.utc(), TestPlans.of(mock(UserAccountRepository.class), AdminAccounts.none()),
             10, 25, 16, 5, 25, 16, 5, 2000, 20, 0, 30, 0);
 
     /**

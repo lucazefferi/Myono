@@ -73,7 +73,7 @@ class TheNotesFromAFormHaveACeilingTest {
         // insieme, nessun tetto di token, 30 letture di note.
         AiBudgetGuard budget = new AiBudgetGuard(ledger(), new RateLimiter(), new IdGenerator(),
                 TestClocks.utc(),
-                mock(UserAccountRepository.class), AdminAccounts.none(), 10, 25, 16, 5, 25, 16, 5, 2000, 20, 0, 30, 0);
+                TestPlans.of(mock(UserAccountRepository.class), AdminAccounts.none()), 10, 25, 16, 5, 25, 16, 5, 2000, 20, 0, 30, 0);
         MemoryService memory = new MemoryService(mock(AiMemoryRepository.class), provider, budget,
                 new IdGenerator(), 0.70, mock(ApplicationEventPublisher.class));
 
