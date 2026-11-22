@@ -36,7 +36,6 @@ class TheAdminPagesQueriesIT extends DatabaseIntegrationTestBase {
     @Autowired private JdbcTemplate jdbc;
     @Autowired private AdminUsersRepository users;
     @Autowired private AppUsageRepository usage;
-    @Autowired private AiCallRepository calls;
 
     /** Le aperture e i contatori di queste prove stanno nel futuro, e se ne vanno dopo ognuna: le altre li conterebbero. */
     @org.junit.jupiter.api.AfterEach
@@ -65,7 +64,7 @@ class TheAdminPagesQueriesIT extends DatabaseIntegrationTestBase {
         usage.countAnOpening(premium, DAY.minusDays(3));
         usage.countAnOpening(premium, DAY.minusMonths(1));
 
-        List<AdminUsersRepository.Row> rows = users.page(viewer, List.of(adminEmail), DAY, DAY.withDayOfMonth(1), 100_000, 0);
+        List<AdminUsersRepository.Row> rows = users.page(viewer, List.of(adminEmail), DAY, 100_000, 0);
         List<UUID> order = rows.stream().map(AdminUsersRepository.Row::id).toList();
         assertThat(order.indexOf(pending)).isLessThan(order.indexOf(viewer));
         assertThat(order.indexOf(viewer)).isLessThan(order.indexOf(otherAdmin));
@@ -74,18 +73,22 @@ class TheAdminPagesQueriesIT extends DatabaseIntegrationTestBase {
 
         AdminUsersRepository.Row row = rows.get(order.indexOf(premium));
         assertThat(row.todayOpens()).isEqualTo(2);
-        assertThat(row.monthOpens()).isEqualTo(3);
+        // Le aperture del mese dal primo giorno del mese di ogni atleta, diverso per ognuno: il Premium dal 5, il Gratuito
+        // dal 9, e chi non ha aperto non c'è.
+        assertThat(users.monthOpens(List.of(premium, free), List.of(DAY.minusDays(5), DAY.minusDays(1))))
+                .containsExactly(Map.entry(premium, 3L));
+        assertThat(users.monthOpens(List.of(premium), List.of(DAY.minusDays(2)))).containsEntry(premium, 2L);
         assertThat(row.lastDay()).isEqualTo(DAY);
         assertThat(rows.get(order.indexOf(free)).lastDay()).isNull();
         Long pendingAll = jdbc.queryForObject("SELECT count(*) FROM users WHERE account_status = 'PENDING'", Long.class);
         Long all = jdbc.queryForObject("SELECT count(*) FROM users", Long.class);
         assertThat(row.pending()).isEqualTo(pendingAll);
         assertThat(row.pending() + row.enrolled()).isEqualTo(all);
-        assertThat(users.page(viewer, List.of(adminEmail), DAY, DAY.withDayOfMonth(1), 2, 0)).hasSize(2);
+        assertThat(users.page(viewer, List.of(adminEmail), DAY, 2, 0)).hasSize(2);
     }
 
     @Test
-    @DisplayName("«Utenti»: la spesa di ogni atleta della pagina in una query, oggi e nel mese, per modello")
+    @DisplayName("«Utenti»: la spesa di ogni atleta della pagina in una query, oggi e dal mese del suo piano, per modello")
     void theSpendOfAPage() {
         UUID one = athlete("spende", "ACTIVE", "FREE");
         UUID two = athlete("spende-poco", "ACTIVE", "FREE");
@@ -98,11 +101,21 @@ class TheAdminPagesQueriesIT extends DatabaseIntegrationTestBase {
         Instant month = Instant.parse("2099-03-01T00:00:00Z");
         Instant day = Instant.parse("2099-03-10T00:00:00Z");
         Map<UUID, AiCallRepository.UserModelSpend> byAthlete = new java.util.HashMap<>();
-        calls.spendByUserAndModel(List.of(one, two), month, day).forEach(spend -> byAthlete.put(spend.getUserId(), spend));
+        users.spendFrom(List.of(one, two), List.of(month, month), day)
+                .forEach(spend -> byAthlete.put(spend.getUserId(), spend));
         assertThat(byAthlete).containsOnlyKeys(one, two);
         assertThat(byAthlete.get(one).getTodayInput()).isEqualTo(1000);
         assertThat(byAthlete.get(one).getMonthInput()).isEqualTo(1500);
         assertThat(byAthlete.get(one).getMonthOutput()).isEqualTo(300);
+
+        // Il mese di ognuno parte dal suo rinnovo: per il primo da tre giorni fa, e la chiamata di cinque giorni fa non è
+        // del suo mese; un mese partito oggi dopo le chiamate di oggi ha zero, e oggi resta oggi.
+        byAthlete.clear();
+        users.spendFrom(List.of(one, two), List.of(day.minusSeconds(86_400 * 3), FUTURE.plusSeconds(60)), day)
+                .forEach(spend -> byAthlete.put(spend.getUserId(), spend));
+        assertThat(byAthlete.get(one).getMonthInput()).isEqualTo(1000);
+        assertThat(byAthlete.get(two).getMonthInput()).isZero();
+        assertThat(byAthlete.get(two).getTodayInput()).isEqualTo(10);
     }
 
     private void call(UUID athlete, Instant at, int in, int out) {

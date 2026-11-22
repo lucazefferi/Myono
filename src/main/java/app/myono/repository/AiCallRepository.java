@@ -165,13 +165,14 @@ public interface AiCallRepository extends JpaRepository<AiCall, UUID> {
      * comunque, e la parte prima di oggi non cambia più, quindi chi chiama la tiene in memoria (una lettura al giorno per
      * atleta, non una per chiamata).
      *
-     * <p>Una domanda è una riga senza corsia, senza i due punti ({@link AiCallMoment#isQuestion}); una foto una riga della
-     * corsia {@code photo:}. Una chiamata fallita è una domanda o una foto tentata, come nei secchi, e non costa niente
+     * <p>Una domanda della settimana è un messaggio in chat, la riga {@code chat} ({@code AiBudgetGuard.CHAT_FEATURE}; Luca,
+     * 22/11: «Solo i messaggi in chat»), non ogni riga senza corsia; una foto una riga della corsia {@code photo:}. Una chiamata fallita è una domanda o una foto tentata, come nei secchi, e non costa niente
      * (nessun token). Sull'indice {@code (user_id, created_at)}: un mese di un atleta, sommato nel database.
      *
      * @param month l'inizio del mese (il più tardi fra il primo giorno e la partenza del piano)
      * @param week  l'inizio della settimana, mai prima di {@code month}
      * @param day   l'inizio di oggi, escluso
+     * @param chat  la funzione dei messaggi in chat, le sole righe che contano fra le domande della settimana
      */
     @Query("""
             SELECT c.model AS model,
@@ -181,40 +182,23 @@ public interface AiCallRepository extends JpaRepository<AiCall, UUID> {
                    COALESCE(SUM(CASE WHEN c.createdAt >= :week THEN c.inputTokens END), 0) AS weekInput,
                    COALESCE(SUM(CASE WHEN c.createdAt >= :week THEN c.cachedInputTokens END), 0) AS weekCached,
                    COALESCE(SUM(CASE WHEN c.createdAt >= :week THEN c.outputTokens END), 0) AS weekOutput,
-                   SUM(CASE WHEN c.createdAt >= :week AND c.feature NOT LIKE '%:%' THEN 1 ELSE 0 END) AS weekQuestions,
+                   SUM(CASE WHEN c.createdAt >= :week AND c.feature = :chat THEN 1 ELSE 0 END) AS weekQuestions,
                    SUM(CASE WHEN c.feature LIKE 'photo:%' THEN 1 ELSE 0 END) AS monthPhotos
             FROM AiCall c
             WHERE c.userId = :userId AND c.createdAt >= :month AND c.createdAt < :day
             GROUP BY c.model
             """)
     java.util.List<MonthSpend> spentInTheMonthBefore(@Param("userId") UUID userId, @Param("month") Instant month,
-            @Param("week") Instant week, @Param("day") Instant day);
+            @Param("week") Instant week, @Param("day") Instant day, @Param("chat") String chat);
 
-    /** {@link ModelSpend} with the athlete it belongs to, for the «Utenti» page of the admins. */
+    /**
+     * {@link ModelSpend} with the athlete it belongs to, for the «Utenti» page of the admins: read per page and from each
+     * athlete's own month by {@code AdminUsersRepository.spendFrom}, which needs an array per athlete that JPQL cannot
+     * take, and priced by {@code AiSpendMeter.forAthletes}.
+     */
     interface UserModelSpend extends ModelSpend {
         UUID getUserId();
     }
-
-    /**
-     * {@link ModelSpend} per athlete and model, for the athletes of one page of «Utenti» (22/11, DECISIONI 2026-11-21 (8),
-     * regola 9: «ogni riga degli utenti deve mostrare il costo AI di oggi, il costo AI del mese»). One query for the page,
-     * never one per row, on the {@code (user_id, created_at)} index. Not one athlete's on purpose, like
-     * {@link #spendByModelAcrossAllUsers}: only an admin reaches it ({@code AdminGate}).
-     */
-    @Query("""
-            SELECT c.userId AS userId, c.model AS model,
-                   COALESCE(SUM(CASE WHEN c.createdAt >= :day THEN c.inputTokens END), 0) AS todayInput,
-                   COALESCE(SUM(CASE WHEN c.createdAt >= :day THEN c.cachedInputTokens END), 0) AS todayCached,
-                   COALESCE(SUM(CASE WHEN c.createdAt >= :day THEN c.outputTokens END), 0) AS todayOutput,
-                   COALESCE(SUM(c.inputTokens), 0) AS monthInput,
-                   COALESCE(SUM(c.cachedInputTokens), 0) AS monthCached,
-                   COALESCE(SUM(c.outputTokens), 0) AS monthOutput
-            FROM AiCall c
-            WHERE c.userId IN :userIds AND c.createdAt >= :month
-            GROUP BY c.userId, c.model
-            """)
-    java.util.List<UserModelSpend> spendByUserAndModel(@Param("userIds") java.util.Collection<UUID> userIds,
-            @Param("month") Instant month, @Param("day") Instant day);
 
     /** What {@link #tokensByFeatureSince} returns: one feature, the tokens its rows wrote, and its rows without any. */
     interface FeatureTokens {

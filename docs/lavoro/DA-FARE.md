@@ -4536,6 +4536,8 @@ ogni piano ha i suoi tetti, con il tetto di spesa al mese (lotto 4, sotto); manc
   commento automatico.~~ **Fatto il 22/11 (lotto 4)**: `PlanCaps` con i gruppi `free`, `pro`, `premium` (la prova come
   il Premium), i secchi sul numero del piano, il Gratuito contato sulla settimana e sul mese del suo piano
   (`MonthlySpend`). I commenti della Home del Gratuito restano sedici: il testo del codice al loro posto è il punto sotto.
+  Le 5 domande della settimana del Gratuito sono **solo i messaggi in chat** (Luca, 22/11; DECISIONI 2026-11-22 (6),
+  l'ultima nota): le altre funzioni si fermano al tetto in euro.
 - **Il Gratuito senza AI automatica**: i commenti della Home, l'apertura e la chiusura della giornata li scrive il codice
   (`CoachNudges`, frasi `messages*.properties`), non il modello. È due terzi della spesa misurata il 21/11
   (`OPERAZIONI.md`, «Il costo misurato per utente»).
@@ -4561,12 +4563,12 @@ ogni piano ha i suoi tetti, con il tetto di spesa al mese (lotto 4, sotto); manc
 - **I tester hanno il Premium** (2026-11-21 (8)); gli account senza limiti sono gli admin (sotto).
 - ~~**La pagina «Utenti» per gli admin**~~ (2026-11-21 (8), regola 9). **Fatta il 22/11 (lotto 2, V246)**, come le catture
   approvate: `/admin/utenti`, l'attivazione, il piano (e «Senza limiti» per sé), l'altro admin in sola lettura anche nel
-  server, il registro `account_changes`, le aperture in `app_opens` (90 giorni), l'informativa 1.37. **Resta**: il mese
-  della spesa è quello di calendario e i tetti al mese sono scritti nella pagina, finché il lotto 4 non porta i suoi.
+  server, il registro `account_changes`, le aperture in `app_opens` (90 giorni), l'informativa 1.37. Dall'unione con il
+  lotto 4 (22/11) la spesa e le aperture sono del mese del rinnovo di ogni atleta, sui tetti di `PlanCaps`.
 - ~~**La pagina «App» per gli admin**~~ (2026-11-21 (8), regola 10). **Fatta il 22/11 (lotto 7, V246)**: `/admin/app`, le
   funzioni dalle tabelle dell'atleta, «Riorganizza», le letture riuscite delle schede, i piani aperti, il dispositivo e i
-  limiti toccati da `feature_uses` (senza chi, 90 giorni), chi torna, temi e palette. È anche la S7. **Resta**: la «spesa»
-  dei limiti toccati oggi è il tetto in token del giorno; il tetto in euro del mese la aggiunge il lotto 4.
+  limiti toccati da `feature_uses` (senza chi, 90 giorni), chi torna, temi e palette. È anche la S7. Dall'unione con il
+  lotto 4 (22/11) i limiti toccati contano anche il mese del piano: la settimana e le foto del Gratuito, la spesa in euro.
 - **Le scelte aperte, decise il 22/11** (2026-11-22 (6)): il mese dal giorno del rinnovo sui giorni del calendario, l'avanzo
   dei giorni prima che si usa, la prova dall'attivazione e solo per i nuovi, il mese di Pro e Premium dal giorno
   dell'assegnazione, la pagina «I piani» con «presto», «Rimasti oggi» solo agli admin, un admin non tocca l'altro, le

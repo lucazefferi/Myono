@@ -65,7 +65,7 @@ class MonthlySpendTest {
 
     /** Quello che la query dice di prima di oggi: euro del mese e della settimana, domande della settimana, foto del mese. */
     private void before(long monthCents, long weekCents, long weekQuestions, long monthPhotos) {
-        when(calls.spentInTheMonthBefore(eq(athlete), any(), any(), any())).thenReturn(List.of(
+        when(calls.spentInTheMonthBefore(eq(athlete), any(), any(), any(), eq("chat"))).thenReturn(List.of(
                 new Row(MODEL, 0L, 0L, monthCents * A_CENT, 0L, 0L, weekCents * A_CENT, weekQuestions, monthPhotos)));
     }
 
@@ -114,7 +114,7 @@ class MonthlySpendTest {
         MonthlySpend.Standing four = spend.standing(athlete, pro(), PRO, List.of(spent("2026-11-17T09:00:00Z", 4)));
         assertThat(four.spend()).as("quattro centesimi oltre il settimo, 3,6").isEqualTo(MonthlySpend.Stop.SPEND_DAY_REACHED);
         assertThat(spend.standing(athlete, pro(), PRO, List.of(spent("2026-11-17T09:00:00Z", 3))).spend()).isNull();
-        verify(calls, times(1)).spentInTheMonthBefore(athlete, PRO_SINCE, dayStart, dayStart);
+        verify(calls, times(1)).spentInTheMonthBefore(athlete, PRO_SINCE, dayStart, dayStart, "chat");
     }
 
     @Test
@@ -148,6 +148,12 @@ class MonthlySpendTest {
         assertThat(four.questionsThisWeek()).isEqualTo(4);
         assertThat(four.photos()).isNull();
 
+        // Un pasto scritto, una nota, una scheda: righe senza corsia, ma non messaggi in chat (Luca, 22/11).
+        today.add(new AiCallMoment(Instant.parse("2026-11-12T09:30:00Z"), "meal-estimate", 0L, MODEL, 0L, 0L));
+        today.add(new AiCallMoment(Instant.parse("2026-11-12T09:40:00Z"), "note", 0L, MODEL, 0L, 0L));
+        today.add(new AiCallMoment(Instant.parse("2026-11-12T09:50:00Z"), "gym-plan", 0L, MODEL, 0L, 0L));
+        assertThat(spend.standing(athlete, free, FREE, today).questionsThisWeek())
+                .as("solo i messaggi in chat sono domande della settimana").isEqualTo(4);
         today.add(question("2026-11-12T10:00:00Z"));
         today.add(new AiCallMoment(Instant.parse("2026-11-12T11:00:00Z"), "photo:meal-estimate", 0L, MODEL, 0L, 0L));
         MonthlySpend.Standing five = spend.standing(athlete, free, FREE, today);
@@ -175,7 +181,7 @@ class MonthlySpendTest {
                 List.of(spent("2026-11-12T11:00:00Z", 10), question("2026-11-12T11:30:00Z")));
         assertThat(standing.spend()).isNull();
         assertThat(standing.questionsThisWeek()).isZero();
-        verify(calls, never()).spentInTheMonthBefore(any(), any(), any(), any());
+        verify(calls, never()).spentInTheMonthBefore(any(), any(), any(), any(), any());
     }
 
     @Test
@@ -202,7 +208,7 @@ class MonthlySpendTest {
         MonthlySpend spend = at("2026-11-12T15:00:00Z");
         spend.standing(athlete, pro(), PRO, List.of());
         spend.standing(athlete, pro(), PRO, List.of());
-        verify(calls, times(1)).spentInTheMonthBefore(any(), any(), any(), any());
+        verify(calls, times(1)).spentInTheMonthBefore(any(), any(), any(), any(), any());
         assertThat(spend.remembered()).isEqualTo(1);
 
         // Le 00:02 di Roma: una chiamata partita alle 23:59 può non avere ancora i suoi token.

@@ -61,9 +61,12 @@ sets it from «Utenti»**: the athlete's row opens the sheet with Gratuito, Pro 
 writes `plan` and `plan_since = now()`, counts at once (`AthletePlans.forget`), leaves a line in `account_changes`
 (`PLAN`, before and after) and a `SECURITY` line `Plan changed by admin <id> for user <id>: <before> -> <after>`. **The other
 admin's row is read-only**, and the server refuses a change to it with a 403 (DECISIONI 2026-11-22 (6), punto 7): an admin
-changes the other admin only by hand. Every row says the AI spend of today and of the calendar month (Europe/Rome) against
-the plan's month cap - 3 € Premium, 1 € Pro, 0,20 € Gratuito, 1,50 € the trial, written in `AdminUsers` until the caps per
-plan arrive (lotto 4) - and the last day the app was opened, the openings of today and of the month (`app_opens`, below).
+changes the other admin only by hand. Every row says the AI spend of today and of **the month of that athlete's plan**,
+from its renewal day (`RenewalMonth`, Europe/Rome, the same month the cap counts; «Senza limiti» from the 1st), against the
+plan's month cap from `app.ai.month-euro.*` (§8: 3 € Premium, 1 € Pro, 0,20 € Gratuito, 1,50 € the trial) - and the last
+day the app was opened, the openings of today and of the same month (`app_opens`, below). Three queries a page, never one
+a row. Until the merge with the caps per plan (22/11) it was the calendar month for everybody, with the caps written in
+`AdminUsers`.
 The SQL below is the fallback, with the day the month of the plan starts:
 
 ```sql
@@ -2050,7 +2053,8 @@ DELETE FROM persistent_logins;
 > 14 days), split in equal weeks and, inside a week, with what a day leaves going to the next days (`MonthlySpend`,
 > `RenewalMonth`). The platform fuse stays in tokens and is untouched. The old single caps (`app.ai.daily-user-call-cap`,
 > `app.ai.daily-box-advice-cap` / `AI_DAILY_BOX_ADVICE_CAP`, `app.ai.daily-photo-cap` / `AI_DAILY_PHOTO_CAP`) and the
-> `paid`/`free` groups are gone: none of them was set on Railway. **What to read in the log**: `AI request refused:
+> `paid`/`free` groups are gone: none of them was set on Railway. The Gratuito's 5 questions a week are **chat messages
+> only** (22/11, below). **What to read in the log**: `AI request refused:
 > spend_day_reached` (or `spend_week_reached`, `spend_month_reached`, `questions_week_reached`, `photos_month_reached`) is
 > an athlete at a ceiling of the plan, with no id; a run of them for paying athletes means the numbers need deciding again.
 > What follows below the dated notes is older and is read with this one on top.
@@ -2082,7 +2086,10 @@ The application has per-user, per-feature and platform-wide limits so one accoun
 unbounded provider capacity.
 
 The plan's questions (`app.ai.<plan>.daily-user-call-cap`, the Gratuito's `app.ai.free.weekly-question-cap`) cover
-athlete-triggered AI interactions. `app.ai.<plan>.daily-box-advice-cap` (`AI_DAILY_BOX_ADVICE_CAP` until 22/11)
+athlete-triggered AI interactions. **On the Gratuito the 5 a week are chat messages only** (ledger rows `chat`; Luca, 22/11:
+*«Solo i messaggi in chat»*): a meal typed in words, a note, a card or a plan written by the coach have no number of their
+own on the Gratuito and stop only at the plan's month in euros (and the token cap of the day); a chat message with a photo
+is one of the 3 photos. So `questions_week_reached` in the log is always the chat. `app.ai.<plan>.daily-box-advice-cap` (`AI_DAILY_BOX_ADVICE_CAP` until 22/11)
 controls the cards' advice separately: the home's cards and the food card, on «Alimentazione» (`/diet`)
 since 26/09/2026 and on the home again since 27/09/2026 (one advice a day for both pages). `ADMIN_ACCOUNTS` (since
 22/11/2026, in place of `AI_UNLIMITED_ACCOUNTS`) exempts the admins from the daily user cap, but rate/concurrency/platform
@@ -3314,9 +3321,8 @@ nostra pagina puo' tenere quella vecchia in cache fino a un anno.
 **V246: le pagine degli admin** (22/11, DECISIONI 2026-11-21 (8), regole 9 e 10; lotti 2 e 7 di DA-FARE §97). Tre tabelle
 nuove e vuote, nessuna colonna su una tabella che c'è: `account_changes` (i cambi di piano e di stato fatti da un admin, per
 id, che se ne vanno con l'account), `app_opens` (una riga per atleta e per giorno di Roma, con il numero di aperture) e
-`feature_uses` (contatori per giorno e funzione, senza chi). **Il numero è V246 e non V246** perché il lotto 4, in parallelo,
-può prendere la V246: finché non c'è, `TwoMigrationsCannotShareANumberTest.thereAreNoHoles` è rossa su questo ramo, e il ramo
-si unisce **dopo** quello con la V246 (o si rinumera a V246 se il lotto 4 non ne usa una). **Niente da fare su Railway** e
+`feature_uses` (contatori per giorno e funzione, senza chi). Viene dopo la V245 (lotto 3); il lotto 4, i tetti per piano,
+non ha migrazioni, e i due rami sono uniti (22/11). **Niente da fare su Railway** e
 nessuna variabile nuova; le pagine le vedono le email di `ADMIN_ACCOUNTS` (§6.3). **Cosa guardare dopo il deploy**: le
 due pulizie della notte, a fette, alle 04:20 (`Purged N feature-use counters older than 90 days`) e alle 04:25 (`Purged N
 app-open days older than 90 days`), che i primi novanta giorni non tolgono niente; una riga `Feature uses not written, kept for

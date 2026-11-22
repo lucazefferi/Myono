@@ -464,7 +464,7 @@ public class ChatService {
         // venticinque avrebbe tolto il senso a tutto: il tetto delle foto sarebbe stato quello di
         // una schermata sola.
         AiBudgetGuard.Refusal refusal = photos.isEmpty()
-                ? budget.checkAllowance(userId)
+                ? budget.chatAllowance(userId)
                 : budget.photoAllowance(userId);
         if (refusal != null) {
             return ChatReply.unavailable(messageKeyFor(refusal));
@@ -525,8 +525,8 @@ public class ChatService {
         // athlete with two tabs open used to be counted twice at the same number. Security audit of
         // September 2026, M-7.
         AiBudgetGuard.Reservation reservation = photos.isEmpty()
-                ? budget.reserve(userId, "chat")
-                : budget.reservePhoto(userId, AiBudgetGuard.PHOTO_PREFIX + "chat");
+                ? budget.reserve(userId, AiBudgetGuard.CHAT_FEATURE)
+                : budget.reservePhoto(userId, AiBudgetGuard.PHOTO_PREFIX + AiBudgetGuard.CHAT_FEATURE);
         if (reservation.refused()) {
             budget.releaseCallSlot(userId);
             return ChatReply.unavailableInThread(

@@ -83,6 +83,18 @@ public record RenewalMonth(LocalDate start, LocalDate renewal) {
         return containing(plan.monthFrom() == null ? today : dayOf(plan.monthFrom()), today);
     }
 
+    /**
+     * L'istante da cui conta il mese di questo piano: il primo giorno del mese, o la partenza del piano se è più tardi -
+     * nel giorno in cui un admin assegna il Pro, quello che si è speso prima da Gratuito non è del mese del Pro, e quello
+     * che si spende in prova non è dei 0,20 € del Gratuito. Lo chiedono il guardiano ({@link MonthlySpend}) e la pagina
+     * «Utenti», così la cifra «su» il tetto è quella che il tetto conta.
+     */
+    public Instant countsFrom(AthletePlans.InForce plan) {
+        Instant first = startOf(start);
+        Instant from = plan == null ? null : plan.monthFrom();
+        return from != null && from.isAfter(first) ? from : first;
+    }
+
     /** Il giorno di un istante, nel fuso dei confini. */
     public static LocalDate dayOf(Instant at) {
         return LocalDate.ofInstant(at, ZONE);

@@ -4,7 +4,9 @@ import java.sql.Date;
 import java.sql.Timestamp;
 import java.time.Instant;
 import java.time.LocalDate;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.UUID;
 
 import org.springframework.jdbc.core.JdbcTemplate;
@@ -28,16 +30,18 @@ public class AdminUsersRepository {
     }
 
     /**
-     * Una riga dell'elenco: l'account com'è salvato, le sue aperture, e i due totali di tutto l'elenco.
+     * Una riga dell'elenco: l'account com'è salvato, le sue aperture di oggi, e i due totali di tutto l'elenco. Le aperture
+     * e la spesa del mese no: il mese è quello del piano di ogni atleta (dal suo rinnovo), che si calcola in Java
+     * ({@code RenewalMonth}), e arrivano dopo con una query per pagina ({@link #monthOpens}, {@link #spendFrom}).
      *
+     * @param planSince  il giorno in cui un admin ha assegnato il piano, o null
      * @param todayOpens le aperture di oggi
-     * @param monthOpens le aperture dal primo giorno del mese
      * @param lastDay    l'ultimo giorno con un'apertura nei novanta che si tengono, o null
      * @param pending    quanti account sono in attesa, in tutto l'elenco
      * @param enrolled   quanti sono iscritti (tutti gli altri), in tutto l'elenco
      */
     public record Row(UUID id, String displayName, String email, String status, String plan, boolean adminLivesPlan,
-            Instant trialEndsAt, Instant createdAt, long todayOpens, long monthOpens, LocalDate lastDay,
+            Instant trialEndsAt, Instant planSince, Instant createdAt, long todayOpens, LocalDate lastDay,
             long pending, long enrolled) {
     }
 
@@ -49,20 +53,17 @@ public class AdminUsersRepository {
      * @param viewer      l'admin che guarda: la sua riga viene per prima fra gli iscritti
      * @param adminEmails le email di {@code ADMIN_ACCOUNTS}, minuscole: le righe degli altri admin vengono subito dopo
      * @param today       oggi, nel fuso della pagina
-     * @param monthStart  il primo giorno del mese, nel fuso della pagina
      */
-    public List<Row> page(UUID viewer, List<String> adminEmails, LocalDate today, LocalDate monthStart, int limit,
-            int offset) {
+    public List<Row> page(UUID viewer, List<String> adminEmails, LocalDate today, int limit, int offset) {
         return jdbc.query("""
                 WITH opens AS (
                     SELECT user_id,
                            COALESCE(sum(opens) FILTER (WHERE day = ?), 0) AS today_opens,
-                           COALESCE(sum(opens) FILTER (WHERE day >= ?), 0) AS month_opens,
                            max(day) AS last_day
                       FROM app_opens GROUP BY user_id)
                 SELECT u.id, u.display_name, u.email, u.account_status, u.plan, u.admin_lives_plan, u.trial_ends_at,
-                       u.created_at,
-                       COALESCE(o.today_opens, 0) AS today_opens, COALESCE(o.month_opens, 0) AS month_opens,
+                       u.plan_since, u.created_at,
+                       COALESCE(o.today_opens, 0) AS today_opens,
                        o.last_day,
                        count(*) FILTER (WHERE u.account_status = 'PENDING') OVER () AS pending,
                        count(*) FILTER (WHERE u.account_status <> 'PENDING') OVER () AS enrolled
@@ -73,15 +74,136 @@ public class AdminUsersRepository {
                           u.created_at DESC, u.id
                  LIMIT ? OFFSET ?
                 """, (rs, n) -> {
-                    Timestamp trial = rs.getTimestamp("trial_ends_at");
                     Date last = rs.getDate("last_day");
                     return new Row(rs.getObject("id", UUID.class), rs.getString("display_name"), rs.getString("email"),
                             rs.getString("account_status"), rs.getString("plan"), rs.getBoolean("admin_lives_plan"),
-                            trial == null ? null : trial.toInstant(), rs.getTimestamp("created_at").toInstant(),
-                            rs.getLong("today_opens"), rs.getLong("month_opens"),
+                            instant(rs.getTimestamp("trial_ends_at")), instant(rs.getTimestamp("plan_since")),
+                            rs.getTimestamp("created_at").toInstant(), rs.getLong("today_opens"),
                             last == null ? null : last.toLocalDate(), rs.getLong("pending"), rs.getLong("enrolled"));
-                }, Date.valueOf(today), Date.valueOf(monthStart), viewer, adminEmails.toArray(String[]::new), limit,
-                offset);
+                }, Date.valueOf(today), viewer, adminEmails.toArray(String[]::new), limit, offset);
+    }
+
+    /**
+     * Le aperture di ogni atleta di una pagina dal primo giorno del suo mese, in una query sola (mai una per riga): gli
+     * atleti e i loro primi giorni arrivano come due array della stessa lunghezza, letti insieme da {@code unnest}. Chi non
+     * ha aperto l'app non è nella mappa.
+     *
+     * @param ids   gli atleti della pagina
+     * @param froms il primo giorno del mese di ognuno, nello stesso ordine (il giorno di Roma, come {@code app_opens.day})
+     */
+    public Map<UUID, Long> monthOpens(List<UUID> ids, List<LocalDate> froms) {
+        Map<UUID, Long> opens = new HashMap<>();
+        if (ids.isEmpty()) {
+            return opens;
+        }
+        jdbc.query("""
+                WITH starts AS (
+                    SELECT * FROM unnest(CAST(? AS uuid[]), CAST(? AS date[])) AS s(user_id, month_day))
+                SELECT o.user_id, sum(o.opens) AS opens
+                  FROM starts s JOIN app_opens o ON o.user_id = s.user_id AND o.day >= s.month_day
+                 GROUP BY o.user_id
+                """, statement -> {
+                    var connection = statement.getConnection();
+                    statement.setArray(1, connection.createArrayOf("uuid", ids.toArray()));
+                    statement.setArray(2, connection.createArrayOf("date", froms.stream().map(Date::valueOf).toArray()));
+                }, (java.sql.ResultSet rs) -> {
+                    opens.put(rs.getObject("user_id", UUID.class), rs.getLong("opens"));
+                });
+        return opens;
+    }
+
+    /**
+     * Quello che {@link #spendFrom} restituisce: un atleta, un modello, i token di oggi e quelli del mese del suo piano.
+     * Le stesse cifre di {@link AiCallRepository.ModelSpend}, che {@code AiSpendMeter} mette in euro.
+     */
+    public record Spend(UUID userId, String model, long todayIn, long todayCached, long todayOut, long monthIn,
+            long monthCached, long monthOut) implements AiCallRepository.UserModelSpend {
+
+        @Override
+        public UUID getUserId() {
+            return userId;
+        }
+
+        @Override
+        public String getModel() {
+            return model;
+        }
+
+        @Override
+        public Long getTodayInput() {
+            return todayIn;
+        }
+
+        @Override
+        public Long getTodayCached() {
+            return todayCached;
+        }
+
+        @Override
+        public Long getTodayOutput() {
+            return todayOut;
+        }
+
+        @Override
+        public Long getMonthInput() {
+            return monthIn;
+        }
+
+        @Override
+        public Long getMonthCached() {
+            return monthCached;
+        }
+
+        @Override
+        public Long getMonthOutput() {
+            return monthOut;
+        }
+    }
+
+    /**
+     * La spesa di ogni atleta di una pagina, per modello: oggi, e dall'istante da cui conta il mese del suo piano
+     * ({@code RenewalMonth.countsFrom}), che per ognuno è diverso - per questo non il primo del mese uguale per tutti. Una
+     * query sola per la pagina: gli atleti e i loro inizi come due array letti insieme da {@code unnest}, sull'indice
+     * {@code (user_id, created_at)} di {@code ai_calls}. Non di un atleta, di proposito: la vede solo un admin.
+     *
+     * <p>Gli istanti viaggiano come testo ISO ({@code 2026-11-10T08:00:00Z}) e li legge PostgreSQL: un array di
+     * {@code Timestamp} del driver passerebbe per il fuso della JVM.
+     *
+     * @param ids   gli atleti della pagina
+     * @param froms l'inizio del mese di ognuno, nello stesso ordine
+     * @param day   l'inizio di oggi
+     */
+    public List<Spend> spendFrom(List<UUID> ids, List<Instant> froms, Instant day) {
+        if (ids.isEmpty()) {
+            return List.of();
+        }
+        return jdbc.query("""
+                WITH starts AS (
+                    SELECT s.user_id, s.month_from, CAST(? AS timestamptz) AS day
+                      FROM unnest(CAST(? AS uuid[]), CAST(CAST(? AS text[]) AS timestamptz[])) AS s(user_id, month_from))
+                SELECT c.user_id, c.model,
+                       COALESCE(sum(c.input_tokens) FILTER (WHERE c.created_at >= s.day), 0) AS today_in,
+                       COALESCE(sum(c.cached_input_tokens) FILTER (WHERE c.created_at >= s.day), 0) AS today_cached,
+                       COALESCE(sum(c.output_tokens) FILTER (WHERE c.created_at >= s.day), 0) AS today_out,
+                       COALESCE(sum(c.input_tokens) FILTER (WHERE c.created_at >= s.month_from), 0) AS month_in,
+                       COALESCE(sum(c.cached_input_tokens) FILTER (WHERE c.created_at >= s.month_from), 0) AS month_cached,
+                       COALESCE(sum(c.output_tokens) FILTER (WHERE c.created_at >= s.month_from), 0) AS month_out
+                  FROM starts s
+                  JOIN ai_calls c ON c.user_id = s.user_id AND c.created_at >= LEAST(s.month_from, s.day)
+                 GROUP BY c.user_id, c.model
+                """, statement -> {
+                    var connection = statement.getConnection();
+                    statement.setTimestamp(1, Timestamp.from(day));
+                    statement.setArray(2, connection.createArrayOf("uuid", ids.toArray()));
+                    statement.setArray(3, connection.createArrayOf("text",
+                            froms.stream().map(Instant::toString).toArray()));
+                }, (rs, n) -> new Spend(rs.getObject("user_id", UUID.class), rs.getString("model"),
+                        rs.getLong("today_in"), rs.getLong("today_cached"), rs.getLong("today_out"),
+                        rs.getLong("month_in"), rs.getLong("month_cached"), rs.getLong("month_out")));
+    }
+
+    private static Instant instant(Timestamp at) {
+        return at == null ? null : at.toInstant();
     }
 
     /** L'account di un id, com'è salvato, per chi lo cambia; null se non c'è. */

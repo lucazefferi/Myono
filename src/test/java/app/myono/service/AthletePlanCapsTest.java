@@ -278,14 +278,23 @@ class AthletePlanCapsTest {
 
         when(monthly.standing(any(), any(), any(), anyList()))
                 .thenReturn(standing(null, MonthlySpend.Stop.QUESTIONS_WEEK_REACHED, null));
-        assertThat(guard.checkAllowance(athlete)).isEqualTo(AiBudgetGuard.Refusal.PLAN_WEEK_REACHED);
+        assertThat(guard.chatAllowance(athlete)).isEqualTo(AiBudgetGuard.Refusal.PLAN_WEEK_REACHED);
+        assertThat(guard.reserve(athlete, AiBudgetGuard.CHAT_FEATURE).refusal())
+                .isEqualTo(AiBudgetGuard.Refusal.PLAN_WEEK_REACHED);
         assertThat(guard.photoAllowance(athlete)).as("le domande finite non fermano le foto").isNull();
-        assertThat(refusalLines.of("questions_week_reached")).isEqualTo(1);
+        assertThat(refusalLines.of("questions_week_reached")).isEqualTo(2);
+        // Solo i messaggi in chat sono domande della settimana (Luca, 22/11): un pasto scritto, una nota, una scheda
+        // scritta dal coach passano, sotto il solo tetto in euro del piano.
+        assertThat(guard.checkAllowance(athlete)).as("un pasto scritto, con le domande finite").isNull();
+        for (String other : new String[] {"meal-estimate", "note", "gym-plan"}) {
+            assertThat(guard.reserve(athlete, other).refusal()).as(other).isNull();
+        }
+        assertThat(refusalLines.of("questions_week_reached")).isEqualTo(2);
 
         when(monthly.standing(any(), any(), any(), anyList()))
                 .thenReturn(standing(null, null, MonthlySpend.Stop.PHOTOS_MONTH_REACHED));
         assertThat(guard.photoAllowance(athlete)).isEqualTo(AiBudgetGuard.Refusal.PLAN_MONTH_REACHED);
-        assertThat(guard.checkAllowance(athlete)).as("le foto finite non fermano le domande").isNull();
+        assertThat(guard.chatAllowance(athlete)).as("le foto finite non fermano le domande").isNull();
         assertThat(refusalLines.of("photos_month_reached")).isEqualTo(1);
     }
 

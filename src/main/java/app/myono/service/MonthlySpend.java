@@ -21,7 +21,8 @@ import app.myono.repository.AiCallRepository;
 
 /**
  * Dove sta un atleta nel mese del suo piano: quanto ha speso in euro nel mese, nella settimana e oggi, e quante domande e
- * foto ha usato dove il piano le conta a settimana o a mese (lotto 4 di DA-FARE §97; DECISIONI 2026-11-21 (7) e (8),
+ * foto ha usato dove il piano le conta a settimana o a mese - una domanda è un messaggio in chat
+ * ({@link AiBudgetGuard#CHAT_FEATURE}, Luca 22/11: <i>«Solo i messaggi in chat»</i>), una foto una riga {@code photo:} (lotto 4 di DA-FARE §97; DECISIONI 2026-11-21 (7) e (8),
  * 2026-11-22 (6)). Decide {@link AiBudgetGuard}: questa classe misura e dice che cosa è finito, e quando torna.
  *
  * <p><b>Le regole.</b> Il tetto al mese del piano ({@link PlanCaps.Caps#monthEuros}) si divide in parti uguali fra le
@@ -112,10 +113,10 @@ public class MonthlySpend {
      * @param month          il mese del piano
      * @param today          oggi, nel fuso dei confini
      * @param spend          la spesa che si è fermata, o null
-     * @param questions      le domande della settimana finite (il Gratuito), o null
+     * @param questions      le domande della settimana finite (il Gratuito: i messaggi in chat), o null
      * @param photos         le foto del mese finite (il Gratuito), o null
      * @param weekNearlySpent la spesa della settimana è almeno all'{@link #WARN_PERCENT}% della sua parte
-     * @param questionsThisWeek le domande della settimana
+     * @param questionsThisWeek i messaggi in chat della settimana
      * @param photosThisMonth le foto del mese
      */
     public record Standing(RenewalMonth month, LocalDate today, Stop spend, Stop questions, Stop photos,
@@ -164,8 +165,8 @@ public class MonthlySpend {
         Instant from = plan.monthFrom();
         Instant dayStart = RenewalMonth.startOf(today);
         Instant todayFrom = later(dayStart, from);
-        Before earlier = before(userId, later(RenewalMonth.startOf(month.start()), from),
-                later(RenewalMonth.startOf(week.start()), from), dayStart, now);
+        Before earlier = before(userId, month.countsFrom(plan), later(RenewalMonth.startOf(week.start()), from),
+                dayStart, now);
 
         BigDecimal todayEuros = BigDecimal.ZERO;
         long todayQuestions = 0;
@@ -175,7 +176,7 @@ public class MonthlySpend {
                 continue;
             }
             todayEuros = todayEuros.add(eurosOf(call, now));
-            todayQuestions += call.isQuestion() ? 1 : 0;
+            todayQuestions += AiBudgetGuard.CHAT_FEATURE.equals(call.feature()) ? 1 : 0;
             todayPhotos += call.isOf(AiBudgetGuard.PHOTO_PREFIX) ? 1 : 0;
         }
         long questions = earlier.weekQuestions() + todayQuestions;
@@ -254,7 +255,8 @@ public class MonthlySpend {
         BigDecimal week = BigDecimal.ZERO;
         long questions = 0;
         long photos = 0;
-        for (AiCallRepository.MonthSpend row : calls.spentInTheMonthBefore(userId, monthFrom, weekFrom, dayStart)) {
+        for (AiCallRepository.MonthSpend row : calls.spentInTheMonthBefore(userId, monthFrom, weekFrom, dayStart,
+                AiBudgetGuard.CHAT_FEATURE)) {
             String model = row.getModel() == null || AiSpendMeter.priceOf(row.getModel()) == null ? chatModel
                     : row.getModel();
             month = month.add(priced(model, value(row.getMonthInput()), value(row.getMonthCached()),

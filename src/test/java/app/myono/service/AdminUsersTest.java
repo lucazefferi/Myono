@@ -38,11 +38,18 @@ class AdminUsersTest {
             "luca@example.test, davide@example.test");
     private final AthletePlans plans = spy(new AthletePlans(mock(UserAccountRepository.class), admins, 14,
             Clock.fixed(NOW, AppOpens.ZONE)));
-    private final AdminUsers users = new AdminUsers(rows, admins, plans, mock(AiSpendMeter.class), new IdGenerator(),
-            Clock.fixed(NOW, AppOpens.ZONE));
+    /** I tetti al mese dei piani come la configurazione (DECISIONI 2026-11-21 (8)), dal posto che li fa rispettare. */
+    private final PlanCaps caps = new PlanCaps(month("0.20"), month("1.00"), month("3.00"), month("1.50"),
+            TestCaps.daily(10, 10, 10, 0));
+    private final AdminUsers users = new AdminUsers(rows, admins, plans, caps, mock(AiSpendMeter.class),
+            new IdGenerator(), Clock.fixed(NOW, AppOpens.ZONE));
     private final UUID me = UUID.randomUUID();
     private final UUID other = UUID.randomUUID();
     private final UUID athlete = UUID.randomUUID();
+
+    private static PlanCaps.Caps month(String euros) {
+        return TestCaps.withMonth(TestCaps.daily(10, 10, 10, 0), euros);
+    }
 
     private void exists(UUID id, String email, String plan) {
         when(rows.lockForChange(id)).thenReturn(new AdminUsersRepository.Account(id, email, "ACTIVE", plan, false, null));
@@ -97,5 +104,44 @@ class AdminUsersTest {
         verify(rows).recordChange(any(), org.mockito.ArgumentMatchers.eq(me), org.mockito.ArgumentMatchers.eq(me),
                 org.mockito.ArgumentMatchers.eq("PLAN"), org.mockito.ArgumentMatchers.eq(PlanInForce.UNLIMITED.name()),
                 org.mockito.ArgumentMatchers.eq("UNLIMITED"));
+    }
+
+    /**
+     * Il mese di ogni riga è quello del piano di quell'atleta, dal suo rinnovo, come lo conta il guardiano, e il tetto è
+     * quello di {@link PlanCaps}: fino al lotto 4 era il mese di calendario per tutti e una tabella di tetti in
+     * {@code AdminUsers}. Le query restano per pagina, con gli inizi di ogni riga come array.
+     */
+    @Test
+    @DisplayName("«Utenti»: la spesa e le aperture di ogni riga dal mese del suo piano, «su» il tetto del piano")
+    void eachRowHasTheMonthOfItsPlan() {
+        UUID pro = UUID.randomUUID();
+        UUID free = UUID.randomUUID();
+        // Il Pro dal 10/11 alle 9 di Roma: il suo mese parte lì, non il primo e non a mezzanotte.
+        Instant proSince = Instant.parse("2026-11-10T08:00:00Z");
+        // Il Gratuito iscritto il 25/09 senza prova: il suo mese va dal 25/10 al 25/11, dalla mezzanotte di Roma.
+        Instant freeJoined = Instant.parse("2026-09-25T12:00:00Z");
+        when(rows.page(any(), any(), any(), org.mockito.ArgumentMatchers.anyInt(), org.mockito.ArgumentMatchers.anyInt()))
+                .thenReturn(java.util.List.of(
+                        row(me, "luca@example.test", "PRO", false, null, null, freeJoined),
+                        row(pro, "pro@example.test", "PRO", false, null, proSince, freeJoined),
+                        row(free, "free@example.test", "FREE", false, null, null, freeJoined)));
+
+        app.myono.dto.AdminUsersPage page = users.page(me, 0);
+
+        Instant romeMidnight = Instant.parse("2026-11-21T23:00:00Z");
+        verify(rows).spendFrom(java.util.List.of(me, pro, free), java.util.List.of(
+                Instant.parse("2026-10-31T23:00:00Z"), proSince, Instant.parse("2026-10-24T22:00:00Z")), romeMidnight);
+        verify(rows).monthOpens(java.util.List.of(me, pro, free), java.util.List.of(
+                java.time.LocalDate.of(2026, 11, 1), java.time.LocalDate.of(2026, 11, 10),
+                java.time.LocalDate.of(2026, 10, 25)));
+        assertThat(page.members()).extracting(app.myono.dto.AdminUsersPage.Line::capEuros)
+                .as("«Senza limiti» senza tetto, poi Pro e Gratuito dai tetti del piano")
+                .containsExactly(null, new java.math.BigDecimal("1.00"), new java.math.BigDecimal("0.20"));
+    }
+
+    private static AdminUsersRepository.Row row(UUID id, String email, String plan, boolean livesPlan, Instant trialEnds,
+            Instant planSince, Instant createdAt) {
+        return new AdminUsersRepository.Row(id, "Nome", email, "ACTIVE", plan, livesPlan, trialEnds, planSince, createdAt,
+                0, null, 0, 3);
     }
 }

@@ -6,7 +6,6 @@ import java.time.Instant;
 import java.time.LocalDate;
 import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
-import java.util.EnumMap;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
@@ -42,9 +41,13 @@ import app.myono.util.IdGenerator;
  * <p><b>Ogni cambio lascia una riga</b> in {@code account_changes} (chi, a chi, cosa, prima, dopo; per id) e una riga
  * {@code SECURITY} nel registro con i soli id, e vale subito: {@link AthletePlans#forget} dopo il commit.
  *
- * <p><b>Il mese della pagina è quello del calendario</b>, dal primo, nel fuso di Roma ({@link AppOpens#ZONE}), per la
- * spesa e per le aperture: come il menu «Uso di oggi» ({@code AiSpendMeter.forDrawer}). Il mese dal giorno del rinnovo
- * (DECISIONI 2026-11-22 (6), punto 1) arriva con i tetti per piano, nel lotto 4, e allora si prende da lì.
+ * <p><b>Il mese di ogni riga è quello del piano di quell'atleta</b>, dal giorno del suo rinnovo (DECISIONI 2026-11-22 (6),
+ * punto 1; {@link RenewalMonth} con il piano in vigore di {@link AthletePlans}), per la spesa e per le aperture: la cifra
+ * «su» il tetto è quella che il tetto conta ({@link MonthlySpend}), e il tetto è quello del piano ({@link PlanCaps}), un
+ * posto solo. Fino al lotto 4 era il mese di calendario e una tabella di tetti scritta qui. Gli inizi sono diversi per ogni
+ * riga, ma le query restano per pagina: tre, l'elenco, le aperture del mese e la spesa, con gli inizi come array
+ * ({@link AdminUsersRepository#monthOpens}, {@link AdminUsersRepository#spendFrom}). «Senza limiti» non ha un mese suo:
+ * per lui il mese di calendario, dal primo.
  */
 @Service
 public class AdminUsers {
@@ -53,17 +56,6 @@ public class AdminUsers {
 
     /** Dieci righe sono una pagina, come ogni elenco (src/main/resources/CLAUDE.md). */
     public static final int A_PAGE = HistoryAndRecordsService.A_PAGE;
-
-    /**
-     * Il tetto al mese in euro di ogni piano, come la decisione 2026-11-21 (8): Gratuito 0,20, Pro 1, Premium 3, la prova
-     * 1,50 in tutto. **Provvisorio**: il lotto 4 di DA-FARE §97 porta i tetti per piano nel codice che li fa rispettare, e
-     * allora questa pagina li legge da lì e questa tabella se ne va - due copie dello stesso numero sono due numeri.
-     */
-    static final Map<PlanInForce, BigDecimal> MONTH_CAP_EUROS = new EnumMap<>(Map.of(
-            PlanInForce.FREE, new BigDecimal("0.20"),
-            PlanInForce.PRO, new BigDecimal("1"),
-            PlanInForce.PREMIUM, new BigDecimal("3"),
-            PlanInForce.TRIAL, new BigDecimal("1.50")));
 
     /**
      * Un cambio rifiutato, senza scrivere niente: l'altro admin ({@code forbidden}, che la pagina dice con un 403) o un
@@ -93,68 +85,99 @@ public class AdminUsers {
     private final AdminUsersRepository rows;
     private final AdminAccounts admins;
     private final AthletePlans plans;
+    private final PlanCaps caps;
     private final AiSpendMeter spend;
     private final IdGenerator ids;
     private final Clock clock;
 
     @Autowired
-    public AdminUsers(AdminUsersRepository rows, AdminAccounts admins, AthletePlans plans, AiSpendMeter spend,
-            IdGenerator ids) {
-        this(rows, admins, plans, spend, ids, Clock.systemUTC().withZone(AppOpens.ZONE));
+    public AdminUsers(AdminUsersRepository rows, AdminAccounts admins, AthletePlans plans, PlanCaps caps,
+            AiSpendMeter spend, IdGenerator ids) {
+        this(rows, admins, plans, caps, spend, ids, Clock.systemUTC().withZone(AppOpens.ZONE));
     }
 
-    AdminUsers(AdminUsersRepository rows, AdminAccounts admins, AthletePlans plans, AiSpendMeter spend,
+    AdminUsers(AdminUsersRepository rows, AdminAccounts admins, AthletePlans plans, PlanCaps caps, AiSpendMeter spend,
             IdGenerator ids, Clock clock) {
         this.rows = rows;
         this.admins = admins;
         this.plans = plans;
+        this.caps = caps;
         this.spend = spend;
         this.ids = ids;
         this.clock = clock;
     }
 
-    /** Una pagina dell'elenco per l'admin che guarda: due query, l'elenco e la spesa delle sue righe. */
+    /**
+     * Una pagina dell'elenco per l'admin che guarda: tre query, l'elenco, le aperture e la spesa del mese delle sue righe,
+     * ognuna dal mese del piano di quell'atleta.
+     */
     @Transactional(readOnly = true)
     public AdminUsersPage page(UUID viewer, int page) {
         int index = Math.max(0, page);
         LocalDate today = LocalDate.now(clock);
-        LocalDate monthStart = today.withDayOfMonth(1);
-        List<AdminUsersRepository.Row> found = rows.page(viewer, admins.emails(), today, monthStart, A_PAGE + 1,
-                index * A_PAGE);
+        List<AdminUsersRepository.Row> found = rows.page(viewer, admins.emails(), today, A_PAGE + 1, index * A_PAGE);
         boolean more = found.size() > A_PAGE;
         List<AdminUsersRepository.Row> shown = more ? found.subList(0, A_PAGE) : found;
-        Map<UUID, AiSpend.Spent> spent = spend.forAthletes(shown.stream().map(AdminUsersRepository.Row::id).toList(),
-                monthStart.atStartOfDay(AppOpens.ZONE).toInstant(), today.atStartOfDay(AppOpens.ZONE).toInstant());
+        if (shown.isEmpty() && index > 0) {
+            // Una pagina oltre la fine (un indirizzo vecchio): i totali li dà la prima.
+            return page(viewer, 0);
+        }
+
+        List<UUID> ids = new ArrayList<>(shown.size());
+        List<Instant> monthFroms = new ArrayList<>(shown.size());
+        List<LocalDate> monthDays = new ArrayList<>(shown.size());
+        List<AthletePlans.InForce> inForce = new ArrayList<>(shown.size());
+        for (AdminUsersRepository.Row row : shown) {
+            AccountStatus status = AccountStatus.fromIdOrPending(row.status());
+            AthletePlans.InForce plan = plans.inForce(new AthletePlans.Saved(AthletePlan.fromIdOrFree(row.plan()),
+                    row.adminLivesPlan(), row.trialEndsAt(), row.planSince(), row.createdAt()),
+                    admins.isAdmin(row.email(), status));
+            Instant from = monthFrom(plan, today);
+            ids.add(row.id());
+            inForce.add(plan);
+            monthFroms.add(from);
+            monthDays.add(RenewalMonth.dayOf(from));
+        }
+        Map<UUID, AiSpend.Spent> spent = spend.forAthletes(
+                rows.spendFrom(ids, monthFroms, RenewalMonth.startOf(today)));
+        Map<UUID, Long> monthOpens = rows.monthOpens(ids, monthDays);
 
         List<AdminUsersPage.Line> waiting = new ArrayList<>();
         List<AdminUsersPage.Line> members = new ArrayList<>();
         long pending = 0;
         long enrolled = 0;
-        for (AdminUsersRepository.Row row : shown) {
+        for (int i = 0; i < shown.size(); i++) {
+            AdminUsersRepository.Row row = shown.get(i);
             pending = row.pending();
             enrolled = row.enrolled();
             AccountStatus status = AccountStatus.fromIdOrPending(row.status());
             boolean admin = admins.isAdmin(row.email(), status);
-            PlanInForce plan = plans.inForce(new AthletePlans.Saved(AthletePlan.fromIdOrFree(row.plan()),
-                    row.adminLivesPlan(), row.trialEndsAt(), null, row.createdAt()), admin).plan();
+            PlanInForce plan = inForce.get(i).plan();
             AdminUsersPage.Who who = row.id().equals(viewer) ? AdminUsersPage.Who.ME
                     : admin ? AdminUsersPage.Who.OTHER_ADMIN : AdminUsersPage.Who.ATHLETE;
             AiSpend.Spent mine = spent.get(row.id());
             AdminUsersPage.Line line = new AdminUsersPage.Line(row.id(), row.displayName(), who, plan,
                     mine == null ? BigDecimal.ZERO : mine.today().euros(),
                     mine == null ? BigDecimal.ZERO : mine.month().euros(),
-                    MONTH_CAP_EUROS.get(plan), row.todayOpens(), row.monthOpens(),
+                    caps.of(plan).monthEuros(), row.todayOpens(), monthOpens.getOrDefault(row.id(), 0L),
                     row.lastDay() == null ? null : ChronoUnit.DAYS.between(row.lastDay(), today),
                     Math.max(0, ChronoUnit.DAYS.between(row.createdAt().atZone(AppOpens.ZONE).toLocalDate(), today)),
                     status == AccountStatus.SUSPENDED);
             (status == AccountStatus.PENDING ? waiting : members).add(line);
         }
-        if (shown.isEmpty() && index > 0) {
-            // Una pagina oltre la fine (un indirizzo vecchio): i totali li dà la prima.
-            return page(viewer, 0);
-        }
         return new AdminUsersPage(pending, enrolled, waiting, members, index, index > 0 ? index - 1 : null,
                 more ? index + 1 : null);
+    }
+
+    /**
+     * Da quando conta il mese di una riga: quello del piano, dal suo rinnovo ({@link RenewalMonth#countsFrom}), come lo
+     * conta il guardiano; per «Senza limiti», che un mese non ce l'ha, il primo del mese di calendario.
+     */
+    static Instant monthFrom(AthletePlans.InForce plan, LocalDate today) {
+        if (plan.plan() == PlanInForce.UNLIMITED) {
+            return RenewalMonth.startOf(today.withDayOfMonth(1));
+        }
+        return RenewalMonth.of(plan, today).countsFrom(plan);
     }
 
     /**
@@ -192,6 +215,7 @@ public class AdminUsers {
             throw new Refused(false);
         }
         AccountStatus status = AccountStatus.fromIdOrPending(account.status());
+        // Il piano soltanto, per la riga del registro: il suo mese qui non serve, e l'account non lo porta.
         PlanInForce before = plans.inForce(new AthletePlans.Saved(AthletePlan.fromIdOrFree(account.plan()),
                 account.adminLivesPlan(), account.trialEndsAt(), null, null),
                 admins.isAdmin(account.email(), status)).plan();

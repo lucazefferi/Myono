@@ -51788,8 +51788,9 @@ prezzo, e la regola resta in euro (`AiSpendMeter`).
      > rifiuta un cambio sulla sua riga (403) - punto 7 della 2026-11-22 (6). Ogni cambio in `account_changes` (per id; chi l'ha
      > fatto non esce nell'export dell'atleta) e una riga `SECURITY`. Le aperture in `app_opens`: la prima pagina intera dopo
      > mezz'ora di silenzio, ricordata in memoria, una scrittura per apertura; il giorno è quello di Roma, per tutte le righe.
-     > **Il mese della spesa e delle aperture è quello di calendario**, dal primo, come il menu «Uso di oggi»: il mese del
-     > rinnovo arriva con il lotto 4, e con lui i tetti al mese, che la pagina scrive per ora da sé (3, 1, 0,20 e 1,50 €).
+     > **Il mese della spesa e delle aperture era quello di calendario**, dal primo, come il menu «Uso di oggi», con i tetti al
+     > mese scritti nella pagina (3, 1, 0,20 e 1,50 €), in attesa del lotto 4. *Dall'unione con il lotto 4 (22/11) è il mese
+     > del rinnovo di ogni atleta, e i tetti vengono da `PlanCaps`: 2026-11-22 (6), l'ultima nota.*
      > **Scostamenti dalla cattura**: il nome è quello che l'atleta ha scritto, intero (la cattura aveva nomi finti); dieci righe
      > per pagina con il pager di casa, come ogni elenco; chi non ha aperto l'app nei 90 giorni che si tengono legge «Mai negli
      > ultimi 90 giorni»; un account sospeso dice «Sospeso» al posto del piano; la colonna del piano è larga uguale su ogni riga
@@ -51844,7 +51845,8 @@ prezzo, e la regola resta in euro (`AiSpendMeter`).
       > chiamate), una query sola; «Riorganizza» non lascia una riga e dice solo gli usi. Il resto viene da `feature_uses`,
       > senza chi e con le chiavi di un enum (`UsedFeature`), contato in memoria e scritto una volta al minuto: i piani
       > aperti, le schede lette bene, il dispositivo di ogni apertura e **i limiti toccati, che il registro non sa** (un rifiuto
-      > non scrive una riga): le domande, le foto e, per ora, il tetto in token del giorno come «spesa». Chi torna: gli iscritti
+      > non scrive una riga): le domande, le foto e la spesa (fino al lotto 4 il solo tetto in token del giorno; dall'unione anche i
+      > tetti del mese del piano: 2026-11-22 (6), l'ultima nota). Chi torna: gli iscritti
       > della settimana finita 31 giorni fa, con un'apertura 1, 7 o 30 giorni dopo l'iscrizione o più tardi. Gli atleti
       > attivi sono chi ha aperto l'app nel periodo. Niente cache. **Scostamenti dalla cattura**: le palette hanno il loro nome
       > intero (la cattura li accorciava), che a 360 va a capo; «N persone» è un numero, come nella cattura, e non la
@@ -51951,10 +51953,37 @@ PAID che diventa PRO** (in produzione sono tutti FREE).
 >   torna e se la settimana è oltre l'80%.
 >
 > **Non fatto, di proposito**: il fusibile resta in token (decisione di Luca); i commenti della Home del Gratuito restano
-> del modello (lotto 6). **Un dubbio, da decidere**: le 5 domande a settimana del Gratuito sono tutte le righe senza corsia,
+> del modello (lotto 6). **Un dubbio, da decidere** (*deciso il 22/11: solo i messaggi in chat, la nota sotto*): le 5 domande a settimana del Gratuito sono tutte le righe senza corsia,
 > quindi anche un pasto scritto, una nota o una scheda scritta dal coach - con l'alimentazione a parole nel Gratuito, cinque
 > pasti scritti finiscono la settimana. **E un compromesso**: la barra «Uso di oggi» del Gratuito dice le domande rimaste
 > della settimana, finché il lotto 5 non la lascia ai soli admin.
+
+> **[22/11, dopo] Le 5 domande a settimana del Gratuito sono solo i messaggi in chat**, e le pagine degli admin leggono i
+> tetti del lotto 4. Luca, alla domanda «cosa contiamo come domanda?», ha scelto *«Solo i messaggi in chat»*.
+> - **Prima**: le 5 contavano ogni riga senza corsia del registro (il dubbio della nota sopra), e con l'alimentazione a
+>   parole nel Gratuito cinque pasti scritti - o una nota, una scheda o un piano scritti dal coach - finivano la settimana
+>   del coach. **Ora** conta e ferma solo la riga `chat` (`AiBudgetGuard.CHAT_FEATURE`): la chat chiede
+>   `chatAllowance` prima di scrivere il messaggio nel filo, e la prenotazione `reserve(…, "chat")` decide; le altre
+>   funzioni senza corsia non hanno un numero loro nel Gratuito e si fermano al tetto in euro del piano, al tetto in token
+>   del giorno e al minuto. Un messaggio con una foto resta una delle 3 foto del mese. La barra «Uso di oggi» del Gratuito
+>   dice i messaggi rimasti della settimana. Provato: `AthletePlanCapsTest.theFreeCountersStopTheirLane` e
+>   `MonthlySpendTest.theFreeCountsItsWeekAndItsMonth`, rosse con il conto di prima; `TheMonthOfAPlanIsSummedIT`.
+> - **Le pagine degli admin (lotti 2 e 7) unite al lotto 4, senza i loro provvisori.** In «Utenti» il tetto «su X €» è
+>   quello di `PlanCaps` (`app.ai.month-euro.*`, un posto solo: via la tabella `AdminUsers.MONTH_CAP_EUROS`), e la spesa e
+>   le aperture del mese di ogni riga sono quelle **del mese del piano di quell'atleta**, dal suo rinnovo
+>   (`RenewalMonth.countsFrom`, lo stesso istante da cui conta il tetto), non dal primo del mese. Sempre per pagina e mai
+>   per riga: tre query, l'elenco, poi le aperture e la spesa con gli atleti e i loro inizi come due array letti da
+>   `unnest` (`AdminUsersRepository.monthOpens`, `spendFrom`; gli istanti come testo ISO, non come `Timestamp` del driver).
+>   «Senza limiti» non ha un mese: per lui il primo del mese. In «App» i limiti toccati contano anche i rifiuti del mese del
+>   piano, per piano: i messaggi in chat della settimana come domande, le foto del mese come foto, la spesa del giorno,
+>   della settimana o del mese in euro come spesa, accanto ai secchi e al tetto in token di prima. La regola del piano in
+>   vigore resta una (`AthletePlans.inForce(Saved, admin)`), per l'atleta e per le righe della pagina.
+>
+> **Non fatto, di proposito**: le tre colonne di «App» non dicono quale periodo ha fermato la spesa (giorno, settimana,
+> mese): servirebbero sei chiavi in più nel `CHECK` di `feature_uses` per ogni piano, e il periodo lo dice già il registro
+> (`AI request refused: spend_week_reached`). E **la spesa del mese in «Utenti» ha i prezzi del menu**
+> (`AiSpendMeter`): un modello che la tabella dei prezzi non ha non si conta lì, mentre il tetto lo conta al prezzo del
+> modello della chat (`MonthlySpend`): le due cifre differiscono solo per un modello nuovo non ancora nella tabella.
 
 ## 2026-11-21 (9) — La cartolina: «Salva l'immagine» e «Condividi» affiancati subito sotto, poi «Modifica la card» e «Cambia foto»
 

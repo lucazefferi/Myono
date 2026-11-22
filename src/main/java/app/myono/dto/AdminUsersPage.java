@@ -43,10 +43,10 @@ public record AdminUsersPage(long pending, long enrolled, List<Line> waiting, Li
      *
      * @param plan        il piano in vigore
      * @param todayEuros  la spesa dell'AI di oggi
-     * @param monthEuros  la spesa dal primo del mese
+     * @param monthEuros  la spesa nel mese del piano, dal suo rinnovo (per «Senza limiti» dal primo del mese)
      * @param capEuros    il tetto al mese del piano, o null per «Senza limiti»
      * @param todayOpens  le aperture di oggi
-     * @param monthOpens  le aperture del mese
+     * @param monthOpens  le aperture nello stesso mese
      * @param daysSinceOpen da quanti giorni l'ultima apertura (0 oggi), o null se nei novanta giorni non ce n'è
      * @param daysSinceJoined da quanti giorni l'account c'è, per chi è in attesa
      * @param suspended   se l'account è sospeso

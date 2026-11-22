@@ -1488,7 +1488,8 @@ l'atleta legge un messaggio gentile e riprova più tardi: un rifiuto è meglio d
 fine.
 > **[22/11] I tetti sono del piano, e sopra le corsie c'è il mese in euro** (lotto 4, `docs/DECISIONI.md` 2026-11-22 (6),
 > la nota «dopo»). Le 25 domande e le 10 foto di sopra erano di tutti: ora il Pro ha 15 domande e 3 foto al giorno, il
-> Premium e la prova 50 e 15, il Gratuito 5 domande **a settimana** e 3 foto **al mese**, e i token al giorno sono del
+> Premium e la prova 50 e 15, il Gratuito 5 domande **a settimana** (i soli messaggi in chat, Luca 22/11) e 3 foto **al
+> mese**, e i token al giorno sono del
 > piano (200.000, 1.000.000, 3.000.000; `PlanCaps`). Sopra a tutte le corsie dell'atleta, il lavoro dell'app per lui
 > compreso, un **tetto di spesa al mese in euro** - Premium 3 €, Pro 1 €, Gratuito 0,20 €, la prova 1,50 € - contato dai
 > token del registro con i prezzi di `AiSpendMeter`, diviso in settimane uguali e, nella settimana, con il riporto dei

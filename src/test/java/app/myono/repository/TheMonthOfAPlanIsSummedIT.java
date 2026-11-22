@@ -62,7 +62,7 @@ class TheMonthOfAPlanIsSummedIT extends DatabaseIntegrationTestBase {
         call(me, DAY, "chat", MINI, 7_000, 0, 700);
         call(other, WEEK.plusSeconds(60), "chat", MINI, 4_000, 0, 400);
 
-        Map<String, AiCallRepository.MonthSpend> mine = calls.spentInTheMonthBefore(me, MONTH, WEEK, DAY).stream()
+        Map<String, AiCallRepository.MonthSpend> mine = calls.spentInTheMonthBefore(me, MONTH, WEEK, DAY, "chat").stream()
                 .collect(Collectors.toMap(row -> String.valueOf(row.getModel()), Function.identity()));
 
         assertThat(mine).containsOnlyKeys(MINI, LUNA, "null");
@@ -77,7 +77,7 @@ class TheMonthOfAPlanIsSummedIT extends DatabaseIntegrationTestBase {
 
         long questions = mine.values().stream().mapToLong(AiCallRepository.MonthSpend::getWeekQuestions).sum();
         long photos = mine.values().stream().mapToLong(AiCallRepository.MonthSpend::getMonthPhotos).sum();
-        assertThat(questions).as("le righe senza corsia della settimana, anche una fallita: chat e note").isEqualTo(2);
+        assertThat(questions).as("i messaggi in chat della settimana, non la nota (Luca, 22/11)").isEqualTo(1);
         assertThat(photos).as("le foto del mese, anche una senza risposta").isEqualTo(2);
         assertThat(mine.get("null").getMonthInput()).isZero();
     }

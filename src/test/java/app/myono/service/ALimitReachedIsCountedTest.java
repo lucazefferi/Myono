@@ -1,6 +1,8 @@
 package app.myono.service;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyList;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
@@ -23,8 +25,9 @@ import app.myono.util.RateLimiter;
 
 /**
  * I limiti toccati si contano per piano, senza chi, per la pagina «App» degli admin (22/11, DECISIONI 2026-11-21 (8),
- * regola 10): il registro delle chiamate non li sa, perché un rifiuto non scrive una riga. Le domande, le foto, e il piano
- * in vigore dell'atleta che li tocca; una chiamata che passa non conta niente.
+ * regola 10): il registro delle chiamate non li sa, perché un rifiuto non scrive una riga. Le domande, le foto e la spesa -
+ * i secchi del giorno, e dal lotto 4 il mese del piano -, e il piano in vigore dell'atleta che li tocca; una chiamata che
+ * passa non conta niente.
  */
 class ALimitReachedIsCountedTest {
 
@@ -63,6 +66,42 @@ class ALimitReachedIsCountedTest {
         ledger.called(athlete, "photo:chat", 5);
         assertThat(guard.photoAllowance(athlete)).isEqualTo(AiBudgetGuard.Refusal.PHOTO_CAP_REACHED);
         verify(uses).count(UsedFeature.LIMIT_PRO_PHOTOS);
+    }
+
+    /**
+     * I rifiuti del mese del piano (lotto 4) contano anche loro (22/11): i messaggi in chat della settimana del Gratuito
+     * come domande, le foto del mese come foto, la spesa in euro del giorno, della settimana o del mese come spesa.
+     */
+    @Test
+    @DisplayName("i tetti del mese del piano contano: le domande della settimana, le foto del mese, la spesa in euro")
+    void thePlanMonthCountsToo() {
+        PlanCaps.Caps free = TestCaps.withMonth(new PlanCaps.Caps(0, 5, 16, 0, 3, 0, null), "0.20");
+        PlanCaps.Caps pro = TestCaps.withMonth(TestCaps.daily(10, 10, 10, 0), "1.00");
+        MonthlySpend monthly = mock(MonthlySpend.class);
+        AiBudgetGuard guard = new AiBudgetGuard(calls, new RateLimiter(), new IdGenerator(), TestClocks.utc(), plans,
+                new PlanCaps(free, pro, pro, pro, TestCaps.daily(10, 10, 10, 0)), monthly, 100, 1000, 20, 0, 30);
+        guard.countLimitsWith(uses);
+
+        onPlan(AthletePlan.FREE);
+        when(monthly.standing(any(), any(), any(), anyList())).thenReturn(standing(null,
+                MonthlySpend.Stop.QUESTIONS_WEEK_REACHED, MonthlySpend.Stop.PHOTOS_MONTH_REACHED));
+        assertThat(guard.chatAllowance(athlete)).isEqualTo(AiBudgetGuard.Refusal.PLAN_WEEK_REACHED);
+        verify(uses).count(UsedFeature.LIMIT_FREE_QUESTIONS);
+        assertThat(guard.photoAllowance(athlete)).isEqualTo(AiBudgetGuard.Refusal.PLAN_MONTH_REACHED);
+        verify(uses).count(UsedFeature.LIMIT_FREE_PHOTOS);
+
+        onPlan(AthletePlan.PRO);
+        when(monthly.standing(any(), any(), any(), anyList()))
+                .thenReturn(standing(MonthlySpend.Stop.SPEND_WEEK_REACHED, null, null));
+        assertThat(guard.checkAllowance(athlete)).isEqualTo(AiBudgetGuard.Refusal.PLAN_WEEK_REACHED);
+        verify(uses).count(UsedFeature.LIMIT_PRO_SPEND);
+    }
+
+    private static MonthlySpend.Standing standing(MonthlySpend.Stop spend, MonthlySpend.Stop questions,
+            MonthlySpend.Stop photos) {
+        java.time.LocalDate today = java.time.LocalDate.of(2026, 11, 22);
+        return new MonthlySpend.Standing(RenewalMonth.containing(today, today), today, spend, questions, photos, false,
+                0, 0);
     }
 
     @Test

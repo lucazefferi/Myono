@@ -18,11 +18,13 @@ allarmi, il fusibile in euro e la sezione 3 il 14/11/2026; i tetti per piano e i
 
 Ogni chiamata è una riga del registro `ai_calls`, con il nome della sua funzione («Nel registro»). Il nome dice la
 corsia: senza prefisso è una delle **domande**; `advice:`, `photo:`, `notes:`, `service:`, `embed:`, `check:` sono le
-corsie separate.
+corsie separate. Per il Gratuito, che le domande le conta a settimana, **fra le 5 della settimana c'è solo `chat`**: le
+altre righe senza prefisso («domande, come la chat» qui sotto) non hanno un numero suo nel Gratuito e si fermano al tetto in
+euro del piano (22/11, sotto).
 
 | Funzione | Dove nell'app | Nel registro | Corsia e limite (i numeri del piano sono sotto) | Al minuto | Risposta al massimo (token) |
 |---|---|---|---|---|---|
-| Domanda al coach in chat | Chat, barra del microfono | `chat` | domande: **15** al giorno Pro, **50** Premium e prova, **5 a settimana** Gratuito | 10 | `ChatService.MAX_REPLY_TOKENS = 3000` |
+| Domanda al coach in chat | Chat, barra del microfono | `chat` | domande: **15** al giorno Pro, **50** Premium e prova, **5 a settimana** Gratuito (i soli messaggi in chat) | 10 | `ChatService.MAX_REPLY_TOKENS = 3000` |
 | Domanda in chat con foto, screenshot dell'orologio o dei grafici | Chat, «+» dei grafici dell'allenamento | `photo:chat` | foto: **3** invii al giorno Pro, **15** Premium e prova, **3 al mese** Gratuito (fino a `ChatService.MAX_PHOTOS = 5` foto, `ChatService.MAX_WORKOUT_PHOTOS = 10` dai grafici) | 10 | come la chat |
 | Pasto scritto | Alimentazione, home | `meal-estimate` | domande, come la chat; stesse parole già stimate: gratis | 10 | `MealEstimateService.MAX_REPLY_TOKENS = 1000` (con gli alimenti uno per uno, al più `MealEstimate.MAX_ITEMS = 15`) |
 | Pasto con foto | Alimentazione, home | `photo:meal-estimate` | foto, come in chat | 10 | come sopra |
@@ -64,7 +66,7 @@ l'admin **«Senza limiti»** non ha né le corsie né il mese, solo il suo tetto
 | Tetto di spesa al mese, Pro (dal giorno in cui è assegnato, `plan_since`) | `app.ai.month-euro.pro = 1.00` | 1,00 € |
 | Tetto di spesa al mese, Premium | `app.ai.month-euro.premium = 3.00` | 3,00 € |
 | Tetto di spesa della prova, per i suoi 14 giorni | `app.ai.month-euro.trial = 1.50` | 1,50 € |
-| Domande alla settimana, Gratuito (nessun secchio al giorno) | `app.ai.free.weekly-question-cap = 5` | 5 |
+| Domande alla settimana, Gratuito: i soli messaggi in chat (nessun secchio al giorno) | `app.ai.free.weekly-question-cap = 5` | 5 |
 | Domande al giorno, Pro e Premium (la prova come il Premium) | `app.ai.pro.daily-user-call-cap = 15`, `app.ai.premium.daily-user-call-cap = 50` | 15 / 50 |
 | Foto al mese, Gratuito (nessun secchio al giorno) | `app.ai.free.monthly-photo-cap = 3` | 3 |
 | Foto al giorno, Pro e Premium | `app.ai.pro.daily-photo-cap = 3`, `app.ai.premium.daily-photo-cap = 15` | 3 / 15 |
@@ -98,9 +100,13 @@ l'admin **«Senza limiti»** non ha né le corsie né il mese, solo il suo tetto
   10_000` atleti, sei ore). Una chiamata al modello non costa una query in più; la prima del giorno di un atleta ne costa
   una.
 - **Il Gratuito conta a settimana e a mese, non al giorno**: le 5 domande sono quelle della settimana del suo mese, le 3
-  foto quelle del mese, contate dal registro come le righe senza corsia e le righe `photo:` (una chiamata fallita conta,
-  come nei secchi). Una domanda è ogni riga senza corsia: la chat, ma anche un pasto scritto, una nota, una scheda o un
-  piano scritti dal coach (la colonna «Corsia» sopra).
+  foto quelle del mese, contate dal registro come le righe `chat` e le righe `photo:` (una chiamata fallita conta, come nei
+  secchi). **Una domanda è un messaggio in chat, e solo quello** (Luca, 22/11, alla domanda «cosa contiamo come
+  domanda?»: *«Solo i messaggi in chat»*; `AiBudgetGuard.CHAT_FEATURE`): un pasto scritto, una nota, una scheda o un piano
+  scritti dal coach, e le altre righe senza corsia della colonna «Corsia» sopra, non tolgono niente alle 5 e si fermano solo
+  al tetto in euro del piano e ai loro contatori (il tetto in token del giorno, il minuto). Un messaggio con una foto è una
+  delle 3 foto. Fino alla correzione del 22/11 le 5 contavano ogni riga senza corsia: cinque pasti scritti finivano la
+  settimana del coach.
 - **«Al giorno» è un secchio, non una finestra** (dal 04/11, Luca: *«Applica secchio a tutto»*; `AllowanceBucket`): ogni
   corsia dell'atleta - domande, foto, commenti, riletture, note dai moduli, token - tiene di fila i tre ottavi del suo numero
   al giorno e ne restituisce uno ogni giorno diviso quel numero, contati dal registro delle ultime 24 ore. Le domande del

@@ -36,7 +36,8 @@ public final class PlanCaps {
      * I tetti di un piano.
      *
      * @param questionsPerDay le domande al giorno, come secchio ({@link AllowanceBucket}); zero: non contate al giorno
-     * @param questionsPerWeek le domande nella settimana del mese del piano ({@link RenewalMonth}); zero: non contate
+     * @param questionsPerWeek i messaggi in chat nella settimana del mese del piano ({@link RenewalMonth}; le altre righe
+     *                         senza corsia no, Luca 22/11); zero: non contati
      * @param advicePerDay   i commenti della home al giorno, come secchio
      * @param photosPerDay   le foto al giorno, come secchio; zero: non contate al giorno
      * @param photosPerMonth le foto nel mese del piano; zero: non contate

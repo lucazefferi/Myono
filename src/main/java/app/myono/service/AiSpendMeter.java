@@ -120,24 +120,22 @@ public class AiSpendMeter {
     }
 
     /**
-     * Quanto ha speso ogni atleta di un elenco, oggi e dal primo del mese: per la pagina «Utenti» degli admin (22/11,
-     * DECISIONI 2026-11-21 (8), regola 9). Una query per tutti gli atleti dell'elenco, mai una per atleta, con gli stessi
-     * prezzi del menu: due cifre diverse per la stessa spesa sarebbero una delle due falsa. Chi non ha speso niente non è
-     * nella mappa. Un modello che la tabella non ha non si conta, come nel menu.
-     *
-     * @param month l'inizio del mese
-     * @param day   l'inizio di oggi
+     * Quanto ha speso ogni atleta di un elenco, oggi e nel mese del suo piano: per la pagina «Utenti» degli admin (22/11,
+     * DECISIONI 2026-11-21 (8), regola 9). Le righe le legge chi ha la pagina, una query per tutti gli atleti dell'elenco e
+     * mai una per atleta ({@code AdminUsersRepository.spendFrom}, dal mese del rinnovo di ognuno); qui si mettono in euro,
+     * con gli stessi prezzi del menu: due cifre diverse per la stessa spesa sarebbero una delle due falsa. Chi non ha speso
+     * niente non è nella mappa. Un modello che la tabella non ha non si conta, come nel menu.
      */
-    public Map<UUID, AiSpend.Spent> forAthletes(java.util.Collection<UUID> userIds, Instant month, Instant day) {
-        if (userIds == null || userIds.isEmpty()) {
+    public Map<UUID, AiSpend.Spent> forAthletes(List<? extends AiCallRepository.UserModelSpend> rows) {
+        if (rows == null || rows.isEmpty()) {
             return Map.of();
         }
         Map<UUID, List<AiCallRepository.ModelSpend>> byAthlete = new LinkedHashMap<>();
-        for (AiCallRepository.UserModelSpend row : calls.spendByUserAndModel(userIds, month, day)) {
+        for (AiCallRepository.UserModelSpend row : rows) {
             byAthlete.computeIfAbsent(row.getUserId(), id -> new ArrayList<>()).add(row);
         }
         Map<UUID, AiSpend.Spent> spent = new LinkedHashMap<>();
-        byAthlete.forEach((id, rows) -> spent.put(id, spentOf(rows, new TreeSet<>())));
+        byAthlete.forEach((id, mine) -> spent.put(id, spentOf(mine, new TreeSet<>())));
         return spent;
     }
 
