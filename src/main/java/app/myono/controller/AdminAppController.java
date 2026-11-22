@@ -32,6 +32,8 @@ public class AdminAppController {
         }
         model.addAttribute("usage", report.of(AppUsageReport.periodOf(asked)));
         model.addAttribute("periods", AppUsageReport.PERIODS);
+        // Niente barra in basso sulle pagine degli admin (Luca, 22/11): si torna con «Indietro» in cima (layout.html).
+        model.addAttribute("barHidden", true);
         return "admin/app";
     }
 }

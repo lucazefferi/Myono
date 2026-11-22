@@ -853,6 +853,10 @@
   puo' dire niente. La configurazione si attraversa, che e' come la si e' voluta: "lo user deve
   attraversare tutto, al massimo skippa le parti non obbligatorie".
 
+  E le pagine degli admin (22/11, Luca: «la barra non serve sulla pagina admin, falla sparire quando si aprono le voci
+  della sezione admin»): barHidden lo mettono AdminUsersController e AdminAppController, con lo stesso effetto - niente
+  barra in basso, niente barra delle azioni - e la pagina ha il suo «Indietro» in cima.
+
   duringSetup lo mette OnboardingController.render(), ed e' un attributo esplicito e non "esiste la
   variabile step": un nome generico letto dal guscio e' una condizione che si accende il giorno che
   una pagina qualunque mette nel modello una variabile chiamata allo stesso modo.
@@ -860,8 +864,8 @@
 <!--/* La casella della barra delle azioni (02/11): prima delle due barre, perche' «~» guarda solo avanti - accende il «+»
      nella barra in basso e mostra la seconda barra dopo. Fuori schermo e non hidden, come quella del cassetto. */-->
 <input type="checkbox" id="actions-toggle" class="actions-toggle" aria-controls="actions-bar"
-       th:if="${chrome == true and duringSetup == null}">
-<nav class="bottom-bar" th:if="${chrome == true and duringSetup == null}">
+       th:if="${chrome == true and duringSetup == null and barHidden == null}">
+<nav class="bottom-bar" th:if="${chrome == true and duringSetup == null and barHidden == null}">
     <a class="bar-icon" th:href="@{/dashboard}" th:attr="aria-label=#{nav.home},aria-current=${currentPath == '/dashboard'} ? 'page' : null">
         <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor"
              stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -1019,7 +1023,7 @@
   (il ::before con il raggio e il filo della barra) e senza la campana, perche' non e' una pagina. Tre azioni su tre
   tessere: il pasto, il microfono al centro com'era, l'allenamento. Collegamenti veri, che funzionano senza script.
 */-->
-<nav class="actions-bar" id="actions-bar" th:if="${chrome == true and duringSetup == null}"
+<nav class="actions-bar" id="actions-bar" th:if="${chrome == true and duringSetup == null and barHidden == null}"
      th:attr="aria-label=#{nav.actions}">
     <!--/* Il pasto: la piega del pasto nel monitor della home, con il testo e la foto (Luca: «inserisci un pasto > rimanda
          a scheda per inserire testo o foto del pasto»), aperta e con sopra le quattro caselle di oggi (#macro-oggi):

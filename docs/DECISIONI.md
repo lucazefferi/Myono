@@ -52233,6 +52233,13 @@ PAID che diventa PRO** (in produzione sono tutti FREE).
 > cascata, e sulla catena vera `TheAdminPagesIT` (l'email solo come testo, l'eliminazione con le righe, i dispositivi e le
 > sessioni, la conferma sbagliata, i quattro rifiuti) e `ThePasswordDeletesEverythingIT.nothingIsLeftWhenAnAdminDeletes`,
 > le due domande di ogni tabella sulla strada dell'admin.
+
+> **[22/11, sera] Le pagine degli admin senza la barra in basso** (Luca, con una cattura della pagina «App» in cui la barra
+> stava a metà schermo: *«la barra bugga e comunque non serve sulla pagina admin, falla sparire quando si aprono le voci della
+> sezione admin, ma verifica che non causi problemi sennò tienila ma fissala sotto»*). «Utenti» e «App» mettono `barHidden`
+> nel modello e il guscio toglie la barra in basso e quella delle azioni, come fa già la configurazione iniziale
+> (`duringSetup`): la strada è la stessa, già provata, e la pagina ha il suo «Indietro» in cima. Le altre pagine la tengono
+> (`TheAdminPagesIT`).
 ## 2026-11-21 (9) — La cartolina: «Salva l'immagine» e «Condividi» affiancati subito sotto, poi «Modifica la card» e «Cambia foto»
 
 Davide, 21/11, con una cattura della cartolina e la schermata del carosello accanto: *«la schermata per creare la carta da

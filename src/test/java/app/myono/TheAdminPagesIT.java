@@ -127,9 +127,15 @@ class TheAdminPagesIT extends DatabaseIntegrationTestBase {
         String app = mvc.perform(get("/admin/app").param("giorni", "90").with(user(admin))).andExpect(status().isOk())
                 .andExpect(header().string("Cache-Control", "no-store")).andReturn().getResponse().getContentAsString();
         assertThat(app).contains("</main>", "/js/app-", "zone-list");
+        // Luca, 22/11: la barra in basso non serve sulle pagine degli admin, e lì si fermava a metà schermo.
+        assertThat(users).as("«Utenti» senza la barra in basso").doesNotContain("class=\"bottom-bar\"")
+                .doesNotContain("id=\"actions-bar\"");
+        assertThat(app).as("«App» senza la barra in basso").doesNotContain("class=\"bottom-bar\"")
+                .doesNotContain("id=\"actions-bar\"");
         mvc.perform(get("/admin/app").param("giorni", "boh").with(user(admin))).andExpect(status().isOk());
         String drawer = mvc.perform(get("/profile").with(user(admin))).andReturn().getResponse().getContentAsString();
-        assertThat(drawer).contains("/admin/utenti", "/admin/app");
+        assertThat(drawer).contains("/admin/utenti", "/admin/app").as("le altre pagine la tengono")
+                .contains("class=\"bottom-bar\"");
     }
 
     @Test
