@@ -4560,6 +4560,35 @@ Luca, 21/11: i piani del business plan (`docs/DECISIONI.md`, 2026-11-07 (27) e 2
 **Si sblocca** con i pagamenti veri (§41 dipende dalla stessa cosa). *Se non si fa:* il business plan descrive dei piani
 che l'app non ha, e il costo dell'AI del Gratuito resta quello di oggi.
 
+## 98. I grafici: periodi, medie, fasce e il dito, su tutti — *mock del 22/11, regola scritta; da fare dopo quattro risposte*
+
+Davide, 22/11, con il grafico del peso a punte: *«bisogna fare una media, perché [con] il totale ci sono troppe rilevazioni [...] e
+la stessa identica cosa va fatta anche nel riepilogo delle voci del checkup [...] non deve essere tutto punte»*; poi, visti i mock:
+la proposta B con le fasce e i punti delle rilevazioni nei periodi corti, il valore sopra al punto toccato che segue il dito, *«per
+qualsiasi grafico in app (anche quelli creati da screen o importati)»*. La regola è in `src/main/resources/CLAUDE.md` («Ogni grafico
+ha i suoi periodi, le medie, la fascia e il dito»); il mock in DECISIONI 2026-11-22 (5).
+
+**Il difetto, misurato.** Il peso disegna ogni pesata alla stessa distanza dalla precedente (`WeightChart.xOf` per indice, non per
+giorno), senza media, in una finestra fissa di 120 giorni e 40 pesate (`WeightLogService.DAYS_ON_CHART`, `MOST_POINTS`) e su un asse
+fisso di ±5 kg (`WeightChart.HALF_RANGE_KG`). Il check-up disegna un voto intero al giorno: a 90 giorni sono punti a 3 pixel l'uno
+dall'altro, con un bersaglio di 10 pixel ciascuno.
+
+**Cosa serve.**
+- **Peso**: 30 G · 90 G · 180 G · All; a 30 e 90 la media di 7 giorni con la fascia e i puntini delle pesate, a 180 un punto per
+  settimana, ad All uno per mese. Il coach resta sulla sua finestra (`readingsOnChart`), non su quella scelta nella pagina.
+- **Check-up**: 7 G · 30 G · 90 G come ora; a 7 un punto per check-up, a 30 la media di 7 giorni con la fascia e i puntini, a 90
+  la media di ogni settimana. Accanto all'ultimo voto la media del periodo.
+- **Il dito**, un modulo solo in `app.js`, su tutti i grafici: peso, check-up, Salute (calorie, passi, sonno), lo storico
+  dell'alimentazione, gli esami, i carichi degli esercizi, le schede a blocchi e i grafici dell'allenamento (Chart.js: oggi un tocco
+  secco, `events: ['click']`). Si misura col dito vero via CDP, per il gesto e per lo scorrimento della pagina (`src/main/resources/static/CLAUDE.md`,
+  «Due gesti su un dito solo»).
+
+**Da decidere** (le domande del 22/11): i puntini del peso anche a 90 G (circa 60 pesate) o solo a 30; il fumetto che resta dopo
+aver alzato il dito o che sparisce; «All» o «Tutto».
+
+*Se non si fa:* il peso e il check-up restano a punte, i grafici dell'allenamento si leggono solo un tocco alla volta, e la regola
+scritta descrive grafici che l'app non ha ancora.
+
 ## 13. Promemoria — tutto quello che resta, in una tabella
 
 **Questa sezione sta in fondo e ci resta.** È la prima cosa da leggere aprendo il file e l'ultima
@@ -4617,6 +4646,7 @@ ragione va in `docs/DECISIONI.md`. Il dettaglio di ogni sessione è nella §6, s
 | **§89** | Il bundle id a Myono | app nuova su App Store Connect e Google Play, profilo di firma nuovo, segreti `HYBRX_*` ricreati con il nome nuovo | Luca | per Luca |
 | **§95** | Cloudflare davanti e l'app nuova, in un passaggio unico | zona, regole, reindirizzamento e Turnstile su Cloudflare fatti (21/11); la porta su main con il segreto su Railway, l'informativa 1.34; restano i nameserver, `www` e `myono.it` arancioni dopo il certificato, il DNSSEC, Turnstile nelle pagine, l'app nuova e la pulizia della build 55 | Luca: i nameserver su Aruba | in corso (21/11) |
 | **§96** | Il resto del lotto B | ~~il disco sulle altre foto, il conto in misura, i 429 e 503 che si vedono~~ fatti il 15/11; resta il rifiuto acceso sui numeri misurati | una settimana di registri (dal 22/11) | in corso
+| **§98** | I grafici: periodi, medie, fasce e il dito | peso 30/90/180/All, check-up 7/30/90 con le medie e le fasce, il valore sotto al dito su tutti i grafici, anche dell'allenamento | quattro risposte di Davide sul mock del 22/11 | mock fatto, da fare |
 | **§97** | I piani nell'app | il Premium nel codice, i tetti per piano, il Gratuito senza AI automatica con 3 foto al mese, la prova di 14 giorni, la riorganizzazione per piano, il tetto di spesa al mese, la pagina «Utenti» per scegliere il piano dei tester | i pagamenti veri (la pagina «Utenti» no) | deciso (21/11), da fare |
 | **§91** | La CI come in Fedelix, il resto | la protezione di `main` su GitHub (GitHub Pro); il ramo `develop` con l'ambiente di test | il conto di GitHub Actions; GitHub Pro | controlli e SpotBugs bloccante fatti (13/11), il resto in lista |
 | ~~**§50**~~ | Niente grassetto fuori dai titoli | fatta: i titoli a 500, tutto il resto a 400 (`NothingIsBoldButTitlesTest`) | — | fatta il 31/10 |

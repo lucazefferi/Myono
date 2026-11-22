@@ -958,6 +958,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-11-12 (2) — I 35 esercizi di casa cambiano id nel catalogo: dal prefisso con il nome vecchio dell'app a `own_…`, con il nome di prima
 - 2026-11-14 (2) — Solo Myono: il nome di prima esce dal codice, dai documenti, dal database e dalle prove, tranne quello che la build installata usa ancora
 - 2026-11-16 (2) — In «In programma» il giorno dopo non tocca più la seduta in cima, e sotto «Registra un pasto» non c'è più la frase del costo
+- 2026-11-22 (5) — I grafici: periodi, medie, fasce e il dito, una regola per ogni grafico, anche futuro
 
 ### Mobile e integrazioni
 
@@ -51923,3 +51924,34 @@ riquadro, chiesta dalla mezzanotte dell'atleta); `TheRecentTrainingIsTheAthletes
 chiamata vera); `TheLastSessionCardAgreesWithItselfTest` (il programma del giorno della seduta, la regola del dolore, il mangiare nel
 consiglio in testa); `TheCoachReadsTheLapsTest.theMarkIsOnlyWhereTheLapsWereLookedFor`; `BoxAdviceFreshnessTest.lapsMakeTheLastSessionStale`;
 `CoachAnswerShapeTest` (le frasi che si contraddicevano non ci sono più). Le tre correzioni viste fallire togliendole.
+
+## 2026-11-22 (5) — I grafici: periodi, medie, fasce e il dito, una regola per ogni grafico, anche futuro
+
+Davide, 22/11, con lo screenshot del peso: *«anche la sezione peso deve essere suddivisa [...] bisogna fare una media, perché [con] il
+totale ci sono troppe rilevazioni, come nel mio screenshot, poi il grafico diventa brutto. E la stessa identica cosa va fatta anche
+nel riepilogo delle voci del checkup [...] non deve essere tutto punte»*. Visti i mock (A con media e puntini, B con media e
+fascia): *«Fai opzione b con fasce, ma negli intervalli più piccoli lascerei i punti relativi ai rilievi. Inoltre deve funzionare
+come nei grafici delle app economiche, toccando un punto del grafico appare sopra la data precisa e il valore corrispondente,
+spostando il dito mentre tengo premuto aggiorna automaticamente il valore mostrato. Per qualsiasi grafico in app (anche quelli
+creati da screen o importati)»*, e poi *«prendi una regola anche per grafici futuri»*.
+
+**Cosa non andava.** Il peso disegna ogni pesata alla stessa distanza dalla precedente (per indice, non per giorno), senza
+media, in 120 giorni e 40 pesate al più, su un asse fisso di ±5 kg: l'oscillazione di ogni giorno (acqua, sale, carboidrati)
+sembrava l'andamento, e il totale non c'era. Il check-up disegna un voto intero al giorno: a 90 giorni un pettine, con punti a 3
+pixel l'uno dall'altro e un bersaglio di 10 pixel ciascuno.
+
+**La regola** (in `src/main/resources/CLAUDE.md`, «Ogni grafico ha i suoi periodi, le medie, la fascia e il dito»): i periodi come
+pulsanti; le medie dove i valori sono troppi (7 giorni nei periodi corti, la settimana o il mese nei lunghi); attorno alla media
+una fascia - dal più basso al più alto per una misura continua, «dove cadono di solito» (media ± scarto) per i voti interi, che col
+più basso e il più alto vanno a gradini; i punti delle rilevazioni vere nei periodi corti; ogni punto al suo giorno; l'asse che si
+adatta; e il dito che mostra sopra al grafico la data e il valore, e lo aggiorna scorrendo in orizzontale. Su ogni grafico, anche
+quelli dell'allenamento.
+
+**Le scelte del mock**: peso 30 G · 90 G · 180 G · All; check-up 7 · 30 · 90 come ora (*«No check-up rimane con gli intervalli
+di ora»*). La fascia del check-up è media ± scarto e non il più basso e il più alto: provato, a gradini. I quattro pulsanti del
+peso stanno sotto al titolo, perché accanto a 360 non ci stanno. Galassia e Bento qui sono uguali: questi grafici non hanno regole
+di Galassia.
+
+**Quello che non è ancora fatto, di proposito**: il codice, che è la DA-FARE §98 e aspetta tre risposte (i puntini del peso a 90 G,
+il fumetto che resta o sparisce al dito alzato, «All» o «Tutto»). La regola è scritta prima, perché valga anche per un grafico che
+nasce nel frattempo.

@@ -73,6 +73,24 @@ decrescere»*): davanti alla parola sotto l'anello, un colore per fascia dai get
 tavolozza; la fascia la scrive il server sulla parola (`is-ready`, `is-good`…). Una fascia nuova prende un gettone suo
 (`TheConditionWordHasItsDotTest`).
 
+**Ogni grafico ha i suoi periodi, le medie, la fascia e il dito** (Davide, 22/11, sul peso e sul check-up tutti a punte: *«quando ci
+sono molte variabili [il grafico] non deve essere tutto punte»*, e *«per qualsiasi grafico in app (anche quelli creati da screen o
+importati)»*, poi *«prendi una regola anche per grafici futuri»*). Un grafico nuovo, e ogni grafico che si ritocca:
+- **I periodi sono pulsanti** (`.phone-ranges`, il più corto a sinistra), e **un periodo con troppi valori per un punto a testa
+  disegna le medie**: nei periodi corti la media degli ultimi 7 giorni, nei lunghi un punto per settimana o per mese. **Attorno
+  alla media una fascia**: dal valore più basso al più alto per una misura continua (il peso), «dove cadono di solito» (media ±
+  scarto) per i voti interi (il check-up), che col più basso e il più alto vanno a gradini. **Nei periodi corti restano i punti
+  delle rilevazioni vere**, piccoli, dietro alla linea.
+- **Un punto sta al suo giorno**, non accanto al precedente: con le pesate una accanto all'altra cinque giorni vuoti erano uno.
+  **L'asse si adatta ai valori del periodo**, e la linea resta una curva che non inventa (`SmoothPath`).
+- **Il dito**: appoggiato sul grafico mostra **sopra** il grafico la data e il valore del punto più vicino, con una riga verticale e
+  il punto acceso; **tenuto premuto e spostato in orizzontale aggiorna il valore**, in verticale la pagina scorre (`touch-action:
+  pan-y`). Un valore a schermo alla volta. Dove c'è una media, il fumetto dice anche di cosa (la media dei 7 giorni, la settimana
+  con il più basso e il più alto). Vale anche per i grafici dell'allenamento (Chart.js), da un `.FIT` o da uno screen.
+- Il mock è del 22/11, la proposta B scelta da Davide (DECISIONI 2026-11-22 (5)). **I grafici di oggi non ci sono ancora arrivati**: peso, check-up,
+  Salute, alimentazione, esami, carichi, schede a blocchi e allenamento sono la DA-FARE §98, con le scelte ancora aperte. Quando
+  il modulo comune del dito c'è, un grafico nuovo usa quello, e questa riga dice il suo nome.
+
 **Una foto sfumata in una carta e' piena dal 60% della larghezza della carta** (Luca, 03/11: *«tutte le immagini sfumate nelle
 card dell'applicazione devono avere le sfumature che ricadono nello stesso punto orizzontalmente e, dove possibile, anche
 verticalmente»*): le carte delle sedute, del check-up, della gara e della testata «In programma» con `.week-plan[data-photo]::before`;
