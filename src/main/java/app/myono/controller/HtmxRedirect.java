@@ -23,7 +23,7 @@ final class HtmxRedirect {
     }
 
     /**
-     * @param view la vista che l'handler darebbe a un invio normale: {@code "redirect:/diet#piano"}; una vista che non
+     * @param view la vista che l'handler darebbe a un invio normale: {@code "redirect:/diet/piano#piano"}; una vista che non
      *             è un redirect torna com'è
      * @return la stessa vista senza HTMX, o null con l'{@code HX-Redirect} già scritto nella risposta
      */

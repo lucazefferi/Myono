@@ -50,7 +50,7 @@ class APhotoFormAnswersHtmxTest {
                 mock(DietPlanStore.class), BodyPages.signedIn(), BodyPages.athlete(), mock(NutritionCardModel.class),
                 mock(DashboardCommentService.class), limit, mock(PhotoIntake.class), org.mockito.Mockito.mock(app.myono.service.TrashService.class))).build();
 
-        sameWay(htmx -> BodyPages.perform(mvc, send("/diet/scan", htmx)), "/diet?scheda=true#scheda");
+        sameWay(htmx -> BodyPages.perform(mvc, send("/diet/scan", htmx)), "/diet/piano?scheda=true#scheda");
     }
 
     @Test

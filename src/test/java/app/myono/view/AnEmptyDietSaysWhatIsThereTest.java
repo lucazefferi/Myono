@@ -24,7 +24,7 @@ class AnEmptyDietSaysWhatIsThereTest {
         BodyPages.Diet diet = new BodyPages.Diet();
         when(diet.scanner.isAvailable()).thenReturn(false);
 
-        String page = BodyPages.render("diet/index", diet.get(Map.of()).model());
+        String page = BodyPages.render("diet/plan", diet.plan(Map.of()).model());
 
         assertThat(page).doesNotContain("bottone qui sopra")
                 .contains("La lettura delle foto non è disponibile su questa installazione");
@@ -35,7 +35,7 @@ class AnEmptyDietSaysWhatIsThereTest {
     void withTheScanItPointsAtIt() {
         BodyPages.Diet diet = new BodyPages.Diet();
 
-        String page = BodyPages.render("diet/index", diet.get(Map.of()).model());
+        String page = BodyPages.render("diet/plan", diet.plan(Map.of()).model());
 
         assertThat(page).contains("Fotografa quello che ti ha dato il tuo nutrizionista")
                 .doesNotContain("non è disponibile su questa installazione");

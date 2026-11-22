@@ -52136,7 +52136,9 @@ nutrizionale, mettici anche una voce monitor nutrizionale, ma comunque l'utente 
 - **«Pasti e nutrizione»** apre `/diet/pasti`, una pagina nuova: «Imposta i miei obiettivi» in cima, e sotto lo storico intero -
   Macro / Kcal, S · M · Tutto, il grafico con il dito, i giorni. È lo stesso frammento del foglio «Il tuo storico»
   (`fragments/nutrition-card :: history`), senza la X; le pastiglie restano sulla pagina (`/diet/storico?da=pasti`).
-- **«Piano alimentare»** come prima, alla scheda della nutrizionista in fondo a `/diet`.
+- **«Piano alimentare»** apre `/diet/piano`, una pagina sua (Davide: *«Piano alimentare pagina sua»*): il messaggio sul piano
+  serio, «Oggi mangi», la scheda intera e la scansione, tolti dal fondo del monitor. La scansione, l'eliminazione e la modifica
+  di un pasto del piano tornano lì.
 - **«Monitor nutrizionale»** apre `/diet`, la pagina che prima apriva «Pasti e nutrizione».
 
 **Il foglio degli obiettivi sta sulla pagina** (Davide, alla domanda se aprirlo sul monitor: *«Insegna terza pagina a cui
@@ -52146,8 +52148,8 @@ monitor per tutto il resto - un elenco chiuso, un indirizzo che non c'è torna a
 parte senza htmx, perché non c'è la carta del giorno da scambiare: salvato torna a `/diet/pasti#andamento`, rifiutato si riapre lì
 con quello che era scritto.
 
-**Non fatto**: il piano alimentare non ha una pagina sua; resta in fondo al monitor, con l'ancora.
-
 Provato: `ARefusedTargetComesBackAsTypedTest.theMealsPageIsAThirdWayBack` (la pagina con la riga, lo storico e il foglio aperto
 senza htmx; salvato e rifiutato tornano lì; un indirizzo fuori elenco torna al monitor), vista fallire con due pagine sole;
-`TheDrawerHasTheMockGroupsTest` (le tre voci in quest'ordine); la pagina, il foglio e il menu in Chromium, nei due stili.
+`TheDrawerHasTheMockGroupsTest` (le tre voci in quest'ordine); `TheFoodPageHoldsTheMonitorTest.theOrder` (il monitor senza il
+piano, il piano nella sua pagina) e le prove del piano spostate su `/diet/piano`; la pagina, il foglio e il menu in Chromium, nei
+due stili.

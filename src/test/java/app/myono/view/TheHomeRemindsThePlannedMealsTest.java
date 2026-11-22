@@ -74,7 +74,7 @@ class TheHomeRemindsThePlannedMealsTest {
         when(diet.store.current(BodyPages.ATHLETE)).thenReturn(BodyPages.Diet.plan());
 
         for (String list : List.of(reminderOn(home),
-                TemplatePages.element(BodyPages.render("diet/index", diet.get(Map.of()).model()), "class=\"card diet-today\""))) {
+                TemplatePages.element(BodyPages.render("diet/plan", diet.plan(Map.of()).model()), "class=\"card diet-today\""))) {
             java.util.regex.Matcher fold = java.util.regex.Pattern.compile(
                     "<details class=\"diet-today-fold\"( open)?>\\s*<summary class=\"diet-today-when\">(.*?)</summary>(.*?)</details>",
                     java.util.regex.Pattern.DOTALL).matcher(list);

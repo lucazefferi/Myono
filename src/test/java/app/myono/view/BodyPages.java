@@ -316,9 +316,18 @@ public final class BodyPages {
             mvc = MockMvcBuilders.standaloneSetup(controller).build();
         }
 
+        /** «Piano alimentare», la pagina sua dal 22/11. */
+        public Answer plan(Map<String, Object> flash, String... params) {
+            return at("/diet/piano", flash, params);
+        }
+
         public Answer get(Map<String, Object> flash, String... params) {
+            return at("/diet", flash, params);
+        }
+
+        private Answer at(String path, Map<String, Object> flash, String... params) {
             AbstractMockHttpServletRequestBuilder<?> get = org.springframework.test.web.servlet.request
-                    .MockMvcRequestBuilders.get("/diet");
+                    .MockMvcRequestBuilders.get(path);
             if (!flash.isEmpty()) {
                 get = get.flashAttrs(new HashMap<>(flash));
             }
