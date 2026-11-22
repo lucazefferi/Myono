@@ -51729,7 +51729,7 @@ prezzo, e la regola resta in euro (`AiSpendMeter`).
       il peso, caricare un'analisi o un referto, caricare il piano alimentare, e le altre funzioni principali che ci
       sono quando la pagina si costruisce. Accanto alla percentuale il numero degli usi e quante persone l'hanno usata.
       Il periodo si sceglie in alto: 7 giorni, 30 giorni, 90 giorni.
-    - **Quattro misure in più, per capire l'uso** (Luca, 22/11, sulla proposta: *«Ok inserisci quelle nelle regole»*):
+    - **Cinque misure in più, per capire l'uso** (Luca, 22/11, sulla proposta: *«Ok inserisci quelle nelle regole»*):
       - **chi la usa**: per ogni funzione, oltre alla quota sul totale degli usi, quanti atleti l'hanno usata almeno una
         volta nel periodo, in percentuale sugli attivi. Una funzione usata tanto da due persone non è una usata da tutti;
       - **iniziate e finite**: allenamenti avviati e chiusi, schede fotografate e lette bene, piani aperti e salvati,
