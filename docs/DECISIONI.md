@@ -51658,7 +51658,8 @@ prezzo, e la regola resta in euro (`AiSpendMeter`).
 6. **Il fusibile di tutta l'applicazione resta** (10 milioni di token e 1.000 chiamate al giorno), ma è misurato su
    sette utenti: prima di aprire gli abbonamenti va rialzato sul numero dei paganti, o spegne il coach a tutti
    (`TheFuseHasAPriceInEurosTest` fa ridecidere il prezzo quando si tocca).
-7. **Gli account senza limiti restano i due dei fondatori** (`AI_UNLIMITED_ACCOUNTS`). **I tester hanno il Premium**: così
+7. **Gli account senza limiti sono gli admin** (regola 9: un ruolo solo, che prende il posto di `AI_UNLIMITED_ACCOUNTS`).
+   **I tester hanno il Premium**: così
    il loro consumo dice quanto costa davvero un Premium, che oggi si misura su una persona sola.
 8. **Oltre un limite si ferma l'AI, e si vede; l'app no** (Luca, 21/11: *«deve essere evidente il fatto che sia un
    downgrade, se non addirittura forse è più giusto bloccarli»*; sulla proposta, *«Sì, aggiungi questi consigli di cosa si
@@ -51684,23 +51685,30 @@ prezzo, e la regola resta in euro (`AiSpendMeter`).
      (`OPERAZIONI.md` §1.1), e ha due valori (`FREE`, `PAID`).
    - **Una pagina «Utenti» dentro l'app, solo per gli admin**: l'elenco degli iscritti, il piano di ognuno da scegliere
      (Gratuito, Pro, Premium) e l'attivazione di chi è in attesa.
-   - **Gli admin sono una lista di email su Railway, `ADMIN_ACCOUNTS`** (Luca, 22/11: *«Metti anche la creazione di
-     account admin, che sono gli unici che possono vedere i dati degli altri utenti e cambiare lo stato degli altri
-     utenti. Fondamentalmente, come è adesso, chi può vedere il consumo delle AI, cioè solamente Luca e Davide»*). Si parte
-     con le stesse due email di `AI_CONTEXT_ACCOUNTS`, Luca e Davide. Un account diventa admin solo aggiungendo la sua
-     email lì: nessuna pagina e nessuna richiesta dall'app lo può fare, così un account rubato non si promuove da solo.
-     Il server lo controlla a ogni richiesta, e per chiunque altro la pagina non esiste (risponde «Non trovato»).
-     Solo un admin vede i dati degli altri (piano, costo, accessi) e cambia il loro stato (piano, attivazione). Il menu
-     «Uso di oggi» resta su `AI_CONTEXT_ACCOUNTS`, che dice anche chi vede il contesto della chat: sono la stessa coppia
-     oggi, ma due permessi diversi.
+   - **Admin è un ruolo solo, una lista di email su Railway, `ADMIN_ACCOUNTS`** (Luca, 22/11: *«Metti anche la creazione
+     di account admin, che sono gli unici che possono vedere i dati degli altri utenti e cambiare lo stato degli altri
+     utenti»*, poi *«attualmente ci sono due variabili col nome di Luca e Davide, una per il tetto illimitato e una per la
+     possibilità di vedere il consumo AI. Io le unificherei, renderei un solo ruolo admin, adesso solo per Davide e Luca»*).
+     `ADMIN_ACCOUNTS` prende il posto di `AI_UNLIMITED_ACCOUNTS` e di `AI_CONTEXT_ACCOUNTS`, che oggi hanno le stesse due
+     email e si tolgono quando il ruolo c'è. Un admin: non ha tetti all'AI; vede il menu «Uso di oggi» e il contesto
+     della chat; vede la pagina «Utenti», i dati degli altri e ne cambia lo stato (piano, attivazione). Un account diventa
+     admin solo aggiungendo la sua email lì: nessuna pagina e nessuna richiesta dall'app lo può fare, così un account
+     rubato non si promuove da solo. Il server lo controlla a ogni richiesta, e per chiunque altro la pagina non esiste
+     (risponde «Non trovato»).
+   - **Un admin si può dare da solo un piano, per provarlo** (Luca, 22/11: *«anche l'admin deve potersi impostare da solo
+     il tipo di account, perché [...] vorrò cambiarmi l'account nel premium reale, nel pro, nel free per testarli»*). Sulla
+     sua riga c'è una scelta in più, «Senza limiti», che è quella di partenza. Con Gratuito, Pro o Premium l'admin vive
+     quel piano com'è: i tetti, il tetto al mese, le funzioni e i blocchi della regola 8, come un utente vero; i poteri da
+     admin (la pagina, il menu) restano, così può sempre tornare a «Senza limiti».
    - **Ogni cambio lascia una riga**: chi l'ha fatto, a chi e quando, per id e mai con l'email nel registro.
-   - **Ogni riga dice quanto costa e quanto entra** (Luca, 22/11, sulle catture: *«Anche costo giornalieri e mensile,
-     ultimo accesso»* e *«Metti ultimo accesso e numero di aperture oggi»*). Quattro cose: il **costo dell'AI di oggi** e
-     quello **del mese** del rinnovo, in euro dal registro delle chiamate (`AiSpendMeter`), accanto al tetto del piano;
-     l'**ultimo accesso**, come giorno e non come ora («oggi», «ieri», «12 giorni fa»); il **numero di aperture di
-     oggi**, cioè quante volte ha aperto l'app. Oggi né l'uno né l'altro sono scritti da nessuna parte: serve una tabella
-     piccola, una riga per atleta e per giorno con il numero di aperture, senza ora, indirizzo né dispositivo, tenuta
-     90 giorni come il registro delle chiamate e cancellata con l'account. L'informativa la nomina prima che parta.
+   - **Ogni riga dice quanto costa e quanto entra** (Luca, 22/11: *«ogni riga degli utenti deve mostrare il costo AI di
+     oggi, il costo AI del mese, l'ultimo accesso, le aperture dell'app di oggi e il totale degli accessi nel mese»*).
+     Cinque cose: il **costo dell'AI di oggi** e quello **del mese** del rinnovo, in euro dal registro delle chiamate
+     (`AiSpendMeter`), accanto al tetto del piano; l'**ultimo accesso**, come giorno e non come ora («oggi», «ieri», «12
+     giorni fa»); le **aperture dell'app di oggi**; il **totale delle aperture nel mese** del rinnovo. Oggi niente di
+     questo è scritto: serve una tabella piccola, una riga per atleta e per giorno con il numero di aperture, senza ora,
+     indirizzo né dispositivo, tenuta 90 giorni come il registro delle chiamate e cancellata con l'account; l'ultimo
+     accesso è il suo giorno più recente. L'informativa la nomina prima che parta.
 
 **Cosa non è fatto.** Niente di questo è nel codice né nei file di configurazione: è in `docs/lavoro/DA-FARE.md` §97, e
 `docs/prodotto/LIMITI.md` cambia nello stesso commit che cambia un limite (`TheLimitsPageIsCurrentTest`).
