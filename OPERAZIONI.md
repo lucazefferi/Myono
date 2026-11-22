@@ -3081,13 +3081,14 @@ accesso e registrazione scatterebbero per tutti gli atleti insieme.
    gli altri della sua pagina «IP ranges»). Una riga `Origin secret did not match` vuol dire valore sbagliato su Railway: si
    corregge subito, o `www` torna grigio. **Visto il 22/11 alle 7:40 UTC**, dalle 21:10 del 21/11: tre `Login failed`, tutti con
    indirizzi di atleti (nessuno di Cloudflare), nessun `Origin secret did not match` né `matched without a readable
-   CF-Connecting-IP`, nessun `Login rate limit`. Con www arancione da dieci ore è il segno che il segreto combacia; la prova
-   che le richieste passano davvero da Cloudflare (`cf-ray` e `server: cloudflare` nella risposta) si fa da fuori, da Claude
-   desktop (DA-FARE §95), perché la sessione nel cloud non raggiunge myono.it.
+   CF-Connecting-IP`, nessun `Login rate limit`. Con www arancione da dieci ore è il segno che il segreto combacia. **La prova
+   da fuori, fatta il 22/11 dal telefono di Luca**: `https://myono.it/cdn-cgi/trace` risponde da Cloudflare con
+   `h=www.myono.it` (passato dal reindirizzamento), `colo=MXP`, `visit_scheme=https`; e DNSViz vede `myono.it` delegato ai
+   nameserver di Cloudflare, firmato. Le richieste passano da Cloudflare, e il segreto combacia.
 8. **`APP_ORIGIN_AUTH_REQUIRED=true` su Railway, solo quando sono vere tre cose**: la build 55 non è più in uso (l'app vecchia
    apre `www.hybrx.it`, che non passa da Cloudflare, e prenderebbe 403 su tutto: prima va tolto `www.hybrx.it`, passo 10, o
-   messo anche il dominio di `www.hybrx.it` dietro Cloudflare con la stessa regola); il controllo da fuori (DA-FARE §95) ha visto
-   `cf-ray` sulle risposte di `www.myono.it` (i registri HTTP di Railway non lo dicono, passo 6); e sono passate 72 ore dal passo 6. Da qui chi chiama Railway direttamente riceve
+   messo anche il dominio di `www.hybrx.it` dietro Cloudflare con la stessa regola); il controllo da fuori ha visto la
+   risposta di Cloudflare su `www.myono.it` (fatto il 22/11, passo 7; i registri HTTP di Railway non lo dicono, passo 6); e sono passate 72 ore dal passo 6. Da qui chi chiama Railway direttamente riceve
    403, senza pagina, e il registro dice `Origin gate refused N requests` al più una volta al minuto.
 9. **Il DNSSEC** su Cloudflare, poi il record DS su Aruba (prima si verifica che Aruba accetti un DS con nameserver esterni).
    **Acceso su Cloudflare il 22/11** (Luca: *«Non possiamo accendere subito DNSsec?»*), 27 ore dopo che la zona era attiva: le

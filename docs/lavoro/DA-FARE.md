@@ -4482,14 +4482,10 @@ dall'API, con un token di Luca, tranne i nameserver su Aruba; e la porta del lot
 spento»*). Il passaggio si fa in tre passi di configurazione, in quest'ordine: il segreto su Railway, i nameserver su Aruba,
 dopo 72 ore l'obbligo (`APP_ORIGIN_AUTH_REQUIRED=true`); dettagli in `OPERAZIONI.md` §10ter e in DECISIONI 2026-11-21 (2).
 **Restano:** le chiamate lunghe al modello contro il tetto di 100-125 secondi di Cloudflare; il DNSSEC
-di Aruba da controllare prima e quello di Cloudflare dopo (fedelix.it fatto il 21/11; myono.it attivo il 22/11, con il DS su Aruba); **il controllo da fuori, da Claude desktop sul computer di Luca**
-(Luca, 22/11: *«Metti in da fare controllo DNS su cloude desktop»*): la sessione nel cloud non raggiunge myono.it né i DNS
-pubblici, e i registri di Railway non lo dicono (il loro `srcIp` è l'indirizzo dell'atleta anche dietro Cloudflare, come per
-Fedelix). Da lì: che `myono.it` abbia i nameserver di Cloudflare per i DNS pubblici (`dig NS myono.it @1.1.1.1` e `@8.8.8.8`),
-che `www.myono.it` e `myono.it` rispondano con indirizzi di Cloudflare, che una risposta porti `cf-ray` e `server: cloudflare` (la prova dai registri del 22/11 mattina: segreto che combacia, nessun
-`did not match`, `Login failed` con indirizzi di atleti; la strada non la dicono),
-il 301 da `myono.it` a `www` con il percorso, e la CSP con Cloudflare su `/login`; è anche la prova che il traffico passa da
-Cloudflare, prima dell'obbligo; l'obbligo (`APP_ORIGIN_AUTH_REQUIRED`) solo dopo l'uscita della build 55, che apre
+di Aruba da controllare prima e quello di Cloudflare dopo (fedelix.it fatto il 21/11; myono.it attivo il 22/11, con il DS su Aruba); ~~il controllo da fuori, da Claude desktop~~ **fatto il 22/11 dal telefono di Luca**: DNSViz vede `myono.it` delegato ai
+nameserver di Cloudflare con tutti i record firmati, e `myono.it/cdn-cgi/trace` risponde da Cloudflare (`h=www.myono.it`, cioè
+passato dal reindirizzamento, `colo=MXP`, `visit_scheme=https`, HTTP/3); con nessun `Origin secret did not match` nei registri,
+il segreto combacia; l'obbligo (`APP_ORIGIN_AUTH_REQUIRED`) solo dopo l'uscita della build 55, che apre
 `www.hybrx.it`; la pulizia della build 55 e l'app nuova. Il piano intero, rivisto da tre revisioni il 21/11, è in `OPERAZIONI.md`
 §10ter. L'informativa che nomina Cloudflare (la 1.34) è scritta e va in produzione con la PR #150, prima dei nameserver.
 
