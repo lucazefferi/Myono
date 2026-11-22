@@ -4361,6 +4361,22 @@ che non ci sono. I passi di Luca, dalla scheda nuova all'App Store e al Play Sto
 workflow che costruisce e firma l'`.aab`, che il Play Store vuole al posto dell'`.apk` del pilota. E, quando la build 55 non
 c'è più, la pulizia del server nell'elenco qui sopra.
 
+**Hybrx non deve comparire più da nessuna parte** (Luca, 22/11: *«l'importante è che non compaia mai [Hybrx], quindi poi dobbiamo
+far sparire da tutte le parti Hybrix, anche variabili d'ambiente, segreti GitHub, su Apple»*; il certificato di distribuzione
+si riusa, perché è intestato all'account e non all'app). In tre tempi:
+1. **L'app nuova** (con Claude collegato a Claude desktop): la scheda vecchia su App Store Connect rinominata, l'App ID
+   `app.myono.mobile`, il profilo «Myono App Store», la scheda nuova, una chiave di App Store Connect nuova chiamata «Myono»,
+   la variabile e i segreti `MYONO_*` su GitHub; poi il ramo `mobile-myono` su `main` e la build su TestFlight; i tester
+   installano l'app nuova e cancellano la vecchia (anche l'`.apk` di prova su Android, `app.hybrx.mobile`).
+2. **La pulizia, quando nessuno usa più la build 55**: sul server la PR di Claude che toglie `KEPT_FOR_THE_BUILD` (il dominio
+   in `app.public-base-url`, il marcatore `HybrxApp`, il plugin `HybrxHealth`, i cookie `hybrx-remember` e `hybrx_look`);
+   su Railway il dominio `www.hybrx.it`, e ogni variabile il cui nome o valore dice ancora hybrx (le guarda Luca: Claude non
+   legge le variabili); su Cloudflare `hybrx.it` dai domini del widget Turnstile; su Aruba i DNS di `hybrx.it` (e il dominio,
+   se Luca lo lascia scadere); su Apple la scheda vecchia (*Remove App*, se non è mai andata in revisione), l'App ID
+   `app.hybrx.mobile`, il suo profilo e la chiave `.p8` vecchia revocata; su GitHub i segreti `HYBRX_*` e la variabile
+   `HYBRX_IOS_TEAM_ID`. Dopo, l'obbligo di passare da Cloudflare (`OPERAZIONI.md` §10ter, passo 8).
+3. **Gli store**: la beta esterna, la revisione dell'App Store, il Play Store (`APP-MOBILE.md`).
+
 **Se non si fa.** Niente che un atleta veda: il bundle id si legge solo su App Store Connect e nelle impostazioni di firma.
 Resta l'ultimo posto dove c'è scritto il nome di prima.
 
