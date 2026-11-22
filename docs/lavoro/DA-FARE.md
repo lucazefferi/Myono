@@ -4374,7 +4374,10 @@ si riusa, perché è intestato all'account e non all'app). In tre tempi:
    legge le variabili); su Cloudflare il dominio di prima fra quelli del widget Turnstile; su Aruba i DNS del dominio di prima (e il dominio,
    se Luca lo lascia scadere); su Apple la scheda vecchia (*Remove App*, se non è mai andata in revisione), l'App ID
    `app.hybrx.mobile`, il suo profilo e la chiave `.p8` vecchia revocata; su GitHub i segreti `HYBRX_*` e la variabile
-   `HYBRX_IOS_TEAM_ID`. Dopo, l'obbligo di passare da Cloudflare (`OPERAZIONI.md` §10ter, passo 8).
+   `HYBRX_IOS_TEAM_ID`. Nella stessa PR **via la variabile `APP_ORIGIN_AUTH_REQUIRED`, come in Fedelix** (Luca, 22/11: *«su
+Fedelix non c'è quindi non ci deve essere nemmeno qui»*): in produzione il segreto è obbligatorio e chi non lo porta prende
+sempre 403, tranne le pagine di salute; spento solo in locale e nelle prove, dove Cloudflare non c'è (in Fedelix
+`EdgeSettings` e il profilo local). Niente interruttore: il giorno che Cloudflare avesse un guasto, si rimedia con un rilascio.
 3. **Gli store**: la beta esterna, la revisione dell'App Store, il Play Store (`APP-MOBILE.md`).
 
 **Se non si fa.** Niente che un atleta veda: il bundle id si legge solo su App Store Connect e nelle impostazioni di firma.
