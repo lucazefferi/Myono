@@ -296,6 +296,23 @@ informativo senza vendor lock-in.
 > 90 giorni; **`feature_uses`** i contatori senza chi della pagina «App» (giorno, funzione da `UsedFeature`, usi), 90
 > giorni. Le due pulizie sono della notte, a fette.
 
+> **[v4.592] (2026-11-22)** **Le funzioni per piano** (lotto 6 di DA-FARE §97, DECISIONI 2026-11-21 (6) e (7), la nota del
+> 22/11 in 2026-11-22 (6)). Una classe sola decide cosa può fare il piano in vigore (`PlanFeatures`, su `AthletePlans`), e
+> ogni superficie la chiama dal server; la prova vale come il Premium, «Senza limiti» ha tutto. **Da Pro in su**: i commenti
+> della Home scritti dal modello (per il Gratuito nessuna richiesta e nessuna chiamata: la carta «Oggi» ha la nota di Java
+> sulla condizione, senza «Myono dice», con sotto la frase del Pro; «Come sto andando finora?» lascia il posto alla frase;
+> un commento scritto prima non si mostra più); l'apertura, la chiusura e la risposta al check-up scritte dal modello in
+> chat (al Gratuito restano i messaggi del mattino di Java); la settimana che si riadatta da sola - la carta del mattino, le
+> proposte per un dolore e per i DOMS (il numero del dolore si segna per tutti, con la frase che dice che alleggerire da sé
+> è nel Pro), le corse saltate riprese sui lenti in «Riorganizza»; riorganizzare la settimana parlando con il coach (lo
+> strumento risponde `not_in_plan` con la frase); il piano alimentare caricato (caricarlo, correggerlo, «Oggi mangi» in Home
+> e su `/diet`; quello già caricato si legge e si elimina). **Solo Premium**: un piano nuovo con lo scopo «Gara»
+> (`PlanBookService.create`); i piani gara che ci sono restano. **Di tutti**: «Riorganizza la settimana» a mano, analisi,
+> referti, integrazione, l'alimentazione a parole, la lettura di Salute e Health Connect (i dati arrivano e si vedono; nel
+> piano entrano dalla carta del mattino, che è del Pro). Ogni funzione chiusa dice il piano che serve, con il collegamento
+> a «I piani» (`PlanFeatures.PLANS_PAGE`, `/abbonamento`: la pagina la fa il lotto 5); una richiesta diretta ha la frase,
+> mai un errore del server.
+
 > **Perché questa scelta.** Niente verifica email nell'MVP: richiederebbe un provider
 > SMTP, template, flussi di ripristino — costo alto per valore basso con una base
 > utenti iniziale ristretta e su invito. Lo stato dell'account è già una colonna,

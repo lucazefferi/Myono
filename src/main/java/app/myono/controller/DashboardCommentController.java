@@ -112,6 +112,11 @@ public class DashboardCommentController {
         // Re-read rather than trusting the reply: the row carries the time it was written, which
         // the page prints under the advice, and a stored answer returned unchanged has an older
         // one than now.
+        if (DashboardCommentService.isNotInThePlan(reply)) {
+            // Il Gratuito (22/11, lotto 6): niente commento e niente errore, il riquadro vuoto; la carta «Oggi» ha il suo
+            // testo di base e la frase del piano, che la pagina disegna.
+            return render(model, section, null, null);
+        }
         if (DashboardCommentService.isTheDailyCap(reply)) {
             // Il tetto del giorno (04/11): l'ultimo consiglio resta com'è, con la riga del tetto in fondo, e niente di rosso.
             model.addAttribute("boxCommentCapped", true);

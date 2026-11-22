@@ -379,8 +379,16 @@
           card that is on the page, with its request, by id. Once written, the swap brings the new one. Not
           moved out of the container: it sits between the figures and the meals, both swapped.
         */-->
-        <div class="nutrition-ask">
-            <th:block th:replace="~{fragments/box-comment :: ask}"></th:block>
+        <!--/* «Come sto andando finora?» chiama il modello: nel Gratuito al suo posto la frase del piano (22/11, lotto 6), e il
+             server rifiuta comunque la richiesta (DashboardCommentService.generate). */-->
+        <div class="nutrition-ask"
+             th:with="homeComments=${planFeatures == null or planFeatures.allows('HOME_COMMENTS')}">
+            <th:block th:if="${homeComments}">
+                <th:block th:replace="~{fragments/box-comment :: ask}"></th:block>
+            </th:block>
+            <th:block th:unless="${homeComments}">
+                <p th:replace="~{fragments/plan-needed :: line('HOME_COMMENTS')}"></p>
+            </th:block>
         </div>
         <div id="nutrition-coach"
              th:attr="hx-preserve=${nutritionCoachKept == true} ? 'true' : null">

@@ -491,6 +491,11 @@ public class DashboardCommentService {
 
     /** {@link #stored(UUID)} over rows already read with {@link #onFile}; the map handed in is not changed. */
     public Map<DashboardBox, BoxAdvice> stored(UUID userId, Map<DashboardBox, BoxAdvice> onFile) {
+        // Il Gratuito non ha i commenti del modello (22/11, lotto 6): nemmeno quelli scritti prima del suo piano, che
+        // resterebbero firmati «Myono dice» finché il loro giorno non passa. Al loro posto il testo di base di Java.
+        if (!features.allows(userId, PlanFeatures.Feature.HOME_COMMENTS)) {
+            return new java.util.EnumMap<>(DashboardBox.class);
+        }
         Days days = daysFor(clock.now(userId));
         Map<DashboardBox, BoxAdvice> stored = new java.util.EnumMap<>(DashboardBox.class);
         stored.putAll(onFile);
@@ -572,6 +577,11 @@ public class DashboardCommentService {
     public Set<DashboardBox> needingAdvice(UUID userId, DashboardSummary summary, Map<DashboardBox, BoxAdvice> onFile,
             Supplier<List<TrainingPlanView>> allPlans,
             List<app.myono.repository.PainReportRepository.PainReport> openPains, OnePageReads reads) {
+        // Il Gratuito non chiede niente: i commenti della Home li scrive il codice (22/11, lotto 6), e nessuna lettura
+        // dell'impronta serve a chi non riscrive.
+        if (!features.allows(userId, PlanFeatures.Feature.HOME_COMMENTS)) {
+            return EnumSet.noneOf(DashboardBox.class);
+        }
         // Un istante solo per tutto il giro: la data che decide quali riquadri sono da riscrivere e
         // quella che finisce nella loro impronta devono essere la stessa, o un riquadro si dichiara
         // da riscrivere e poi si riscrive datato a ieri.
@@ -642,6 +652,9 @@ public class DashboardCommentService {
      * @param now the moment the page was drawn at ({@code CurrentAthlete.now()})
      */
     public boolean nutritionAdviceDue(UUID userId, AthleteNow now) {
+        if (!features.allows(userId, PlanFeatures.Feature.HOME_COMMENTS)) {
+            return false;
+        }
         return eatingAdviceDue(comments.advice(userId).get(DashboardBox.NUTRITION),
                 daysFor(now).of(DashboardBox.NUTRITION));
     }
@@ -1002,6 +1015,14 @@ public class DashboardCommentService {
      * @return the sanitised HTML, or the reason there is none
      */
     public GymCoachReply generate(UUID userId, DashboardBox box, boolean automatic) {
+        // Il Gratuito non chiama il modello per la Home (22/11, lotto 6; DECISIONI 2026-11-21 (6)), qualunque sia la strada:
+        // la pagina non lo chiede, e una richiesta scritta a mano, una pagina rimasta aperta da prima, il buongiorno o un
+        // referto salvato si fermano qui, prima di ogni lettura. La risposta è la frase del piano, che il riquadro non
+        // mostra come un errore (DashboardCommentController).
+        if (!features.allows(userId, PlanFeatures.Feature.HOME_COMMENTS)) {
+            decided(userId, box, "not written: not in the plan", automatic);
+            return GymCoachReply.unavailable(PlanFeatures.Feature.HOME_COMMENTS.messageKey());
+        }
         // Una scrittura per riquadro alla volta (10/11, Luca sulla Home di Davide: «Che cazzo vuol dire che è occupato??»).
         // La Home ridisegnata - dopo il check-up, dopo la lettura di Salute - chiedeva di nuovo i riquadri ancora in attesa
         // mentre quelli di prima scrivevano (fino a un minuto, con le riscritture del controllo): in tre minuti quindici
@@ -1047,6 +1068,22 @@ public class DashboardCommentService {
     private static void decided(UUID userId, DashboardBox box, String what, boolean automatic) {
         org.slf4j.LoggerFactory.getLogger(DashboardCommentService.class)
                 .info("Home advice {} for user {} ({}): {}", box.id(), userId, automatic ? "page" : "button", what);
+    }
+
+    /**
+     * Cosa può il piano dell'atleta (22/11, lotto 6): i commenti del modello sono da Pro in su. Tutto aperto nelle prove che
+     * costruiscono il servizio a mano, come prima dei piani; Spring dà quella vera.
+     */
+    private PlanFeatures features = PlanFeatures.everything();
+
+    @org.springframework.beans.factory.annotation.Autowired
+    public void setPlanFeatures(PlanFeatures features) {
+        this.features = features;
+    }
+
+    /** Se una risposta dice che il piano non ha i commenti della Home: il riquadro resta al testo di base, senza errore. */
+    public static boolean isNotInThePlan(GymCoachReply reply) {
+        return reply != null && PlanFeatures.Feature.HOME_COMMENTS.messageKey().equals(reply.messageKey());
     }
 
     /** I referti medici (20/11), per il consiglio di «Oggi» e delle schede; nullo nelle prove che costruiscono il servizio a mano. */

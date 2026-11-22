@@ -58,6 +58,11 @@ deployment. Four, and not one, so that no single mistake removes them all.
   di `AiSpendMeter.euros`. Chi ha bisogno del mese del rinnovo (la pagina «Utenti», il costo del mese) chiede lì, non
   rifà il conto dal primo del mese. Un numero di `PlanCaps` a zero vuol dire «questo periodo non conta», e non va a un
   `AllowanceBucket`, che da zero fa un secchio da uno.
+  **E cosa può fare un piano lo dice solo `PlanFeatures`** (22/11, lotto 6): una funzione che un piano non ha si chiude nel
+  server, dove la superficie la esegue (il servizio, lo strumento del coach, il controller), con la frase della funzione
+  (`Feature.messageKey`) e mai con un errore; il template mette la stessa frase al posto del comando, e basta. Un servizio
+  che la usa la riceve con un setter `@Autowired` e parte da `PlanFeatures.everything()`, così le prove che lo costruiscono a
+  mano restano com'erano; una prova sui piani usa `TestPlans.on(piano)`.
 - **Ogni tetto è in `docs/prodotto/LIMITI.md`**, con la corsia di ogni funzione: un tetto nuovo, o una funzione nuova
   che chiama il modello, va scritta lì nello stesso commit (`TheLimitsPageIsCurrentTest`).
 - **A refusal leaves a line in the log, and that is how any of this is known to be true** (`AI request refused:

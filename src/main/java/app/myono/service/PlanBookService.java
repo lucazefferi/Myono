@@ -102,6 +102,14 @@ public class PlanBookService {
     private final SessionLoads loads;
     private final UserAccountRepository users;
 
+    /** Cosa può il piano dell'atleta (22/11, lotto 6); tutto aperto nelle prove che costruiscono la classe a mano. */
+    private PlanFeatures features = PlanFeatures.everything();
+
+    @org.springframework.beans.factory.annotation.Autowired
+    public void setPlanFeatures(PlanFeatures features) {
+        this.features = features;
+    }
+
     public PlanBookService(MacroCycleRepository plans, PlanEventRepository links,
             MacroCycleService cycles, ProgrammeService programme, AthleteEventService events,
             PlannedSessionService agenda, PlanCalendar calendar, AthleteClock clock, MessageSource messages,
@@ -282,6 +290,12 @@ public class PlanBookService {
         // richiesta scritta a mano, e un piano non nasce con una scelta che la pagina non sa fare.
         if (purposes.size() != 1) {
             return Outcome.refused("trainingPlan.error.purpose");
+        }
+        // Un piano verso una gara, con avvicinamento e scarico, è del Premium (22/11, lotto 6; DECISIONI 2026-11-21 (7) e
+        // 2026-11-07 (27)): qui, perché la proposta e la conferma passano tutte e due da create. I piani gara che ci sono
+        // restano, con le loro sedute: si chiude solo il nuovo.
+        if (purposes.contains(PlanPurpose.RACE) && !features.allows(userId, PlanFeatures.Feature.RACE_PLANS)) {
+            return Outcome.refused(PlanFeatures.Feature.RACE_PLANS.messageKey());
         }
         LocalDate today = clock.now(userId).today();
 

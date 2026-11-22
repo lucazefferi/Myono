@@ -42,8 +42,9 @@ import app.myono.security.AdminAccounts;
  *
  * <p><b>La prova parte qui, alla prima lettura del piano di un account attivo che la aspetta</b>
  * ({@link UserAccountRepository#startTrial}): «dall'attivazione», senza che chi attiva - oggi un comando SQL, domani il
- * link di conferma - debba saperlo. In pratica parte al primo accesso dopo l'attivazione: ogni pagina disegna il cassetto
- * con «Uso di oggi», che chiede il piano. **È solo di chi è sul Gratuito e non è admin** (revisione del 22/11): un piano
+ * link di conferma - debba saperlo. In pratica parte al primo accesso dopo l'attivazione: ogni pagina chiede il piano per
+ * le funzioni che mostra ({@code PlanFeaturesAdvice}; fino al lotto 5 era il cassetto con «Uso di oggi», che ora è solo
+ * degli admin). **È solo di chi è sul Gratuito e non è admin** (revisione del 22/11): un piano
  * assegnato a mano vince sulla prova, e un admin che vive un piano lo vive com'è.
  *
  * <p><b>La cache.</b> Una risposta per atleta, con un tetto e una scadenza breve come ogni cache (dieci minuti): la
