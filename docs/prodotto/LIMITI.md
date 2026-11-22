@@ -162,6 +162,10 @@ l'admin **«Senza limiti»** non ha né le corsie né il mese, solo il suo tetto
   embedding, nella corsia `note` qui sopra. Lo stesso giorno il secondo giro (una data, una seduta, un piano, un allenamento
   scritto, gli esercizi di una scheda): circa 1.700 caratteri, con lo schema circa 550 token per chiamata, e nessuna chiamata
   al modello in più.
+- **La Home e la chat si leggono a vicenda** (22/11, `HomeAndChat`), senza chiamate in più: la chat porta i riquadri scritti oggi,
+  al più `HomeAndChat.HOME_CHARS_FOR_THE_CHAT = 600` caratteri l'uno (fino a circa 800 token per domanda con tutti i riquadri), e ogni
+  riquadro l'ultima risposta della chat di oggi, al più `HomeAndChat.CHAT_CHARS_FOR_THE_HOME = 1200` (circa 350 token). La regola della
+  lettura (`TheReading`) è circa 300 token nel prompt di sistema di tutte e due, nella parte uguale per tutti.
 
 ## 2. I contatori dell'applicazione intera, e le azioni senza modello
 

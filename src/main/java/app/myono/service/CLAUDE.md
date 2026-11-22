@@ -195,6 +195,14 @@ check-ups - *«quando costruisce un piano o una scheda deve tenere conto di tutt
 called `AthletePortrait`, and `EveryPlanWriterSeesTheWholePortraitTest` refuses a copy of one of its
 pieces inside a card writer (`GymPlanWriter`, `GymPlanFromCatalog`; the week writer left on 09/10, L7).
 
+**Come si legge un dato e cosa si dicono le superfici sono due classi, non due frasi** (22/11, Davide: *«Ogni funzione deve
+avere contezza [...] di quello che dice e che consiglia nelle altre sezioni»*). `TheReading` è la regola della lettura - le cifre
+dove portano il ragionamento, mai elencate, profondo quanto i dati permettono - nella chat e in ogni riquadro; la lunghezza resta
+della superficie. `HomeAndChat` porta i riquadri di oggi alla chat e l'ultima risposta della chat ai riquadri. Una superficie nuova
+che commenta i dati dell'atleta prende la prima; una che consiglia accanto alle altre sa cosa dicono, o le contraddice senza
+saperlo. Le regole della chat sugli screenshot (`PHOTOS`) e quelle generali (A, B, la lunghezza) non si dicono il contrario:
+`CoachAnswerShapeTest` lo guarda (DECISIONI 2026-11-22 (6)).
+
 **Un'abitudine ha una chiave, una nota ha delle parole** (03/10, Luca: *«le note devono diventare delle
 abitudini che il coach ha capito da te, una derivata calcolata dai dati strutturati»*). Chi scrive in
 `ai_memory` un fatto che un'altra tabella già tiene sta copiando, e la copia invecchia mentendo: la
@@ -226,7 +234,8 @@ itself: `PROMPT_FINGERPRINT` is eight hex digits of the instruction texts (`COMM
 **Un'istruzione fuori dal prompt di sistema entra anche lei**: una frase che dice al modello come
 rispondere dentro alla riga di una seduta o alla forma di un riquadro si scrive come costante e si
 aggiunge all'impronta (10/10, «1+4+1» e «Lettura della settimana»: senza, i commenti vecchi restavano
-finché non si muoveva un fatto). Reword an instruction and the key moves in the same commit; rename a method or
+finché non si muoveva un fatto). Anche la forma del consiglio in testa e l'argomento di ogni riquadro (`HEADLINE_SECTION`,
+`everySubjectRule`, 22/11): scritti nel codice che costruisce il prompt, ne erano rimasti fuori. Reword an instruction and the key moves in the same commit; rename a method or
 write a comment and nothing moves, so nobody's advice is rewritten for nothing.
 
 The thing to protect now is the other direction: **the fingerprint must not depend on anything that

@@ -12,6 +12,7 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
+import app.myono.dto.WeightChart;
 import app.myono.dto.BodyWeightField;
 import app.myono.security.CurrentUserProvider;
 import app.myono.service.UserService;
@@ -57,7 +58,8 @@ public class WeightController {
     public String page(@RequestParam Map<String, String> asked, Model model) {
         UUID userId = currentUser.get().id();
         model.addAttribute("trend", weights.trendFor(userId));
-        model.addAttribute("weightHistory", weights.history(userId));
+        // Il periodo del grafico (22/11): ?periodo=30|90|180|all, e 30 giorni per tutto il resto.
+        model.addAttribute("weightHistory", weights.history(userId, WeightChart.Range.from(asked.get("periodo"))));
         Set<DayOfWeek> days = weights.reminderDays(userId);
         model.addAttribute("weightReminderDays", days);
         // In the week's order, for the row that says them short: «Lun, Gio».

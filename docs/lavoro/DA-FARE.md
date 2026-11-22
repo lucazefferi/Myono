@@ -4596,6 +4596,62 @@ ogni piano ha i suoi tetti, con il tetto di spesa al mese (lotto 4, sotto); dal 
 **Si sblocca** con i pagamenti veri (§41 dipende dalla stessa cosa). *Se non si fa:* il business plan descrive dei piani
 che l'app non ha, e il costo dell'AI del Gratuito resta quello di oggi.
 
+## 98. Gli avvisi come in Fedelix: Sentry, Healthchecks.io e UptimeRobot — *in lista (22/11)*
+
+**Chiesto** (Luca, 22/11): *«Su Fedelix, se non sbaglio, ci sono anche delle observability, giusto? Cosa usiamo? Probabilmente
+lo vorrò mettere anche su Myono. Metterlo in da fare.»*
+
+**Cosa c'è in Fedelix** (la sua specifica, «Operatività»), tutto su piani gratuiti:
+- **Sentry** (Developer, dati in Germania, `de.sentry.io`): le eccezioni del server, senza dati degli utenti, con un avviso
+  per ogni errore nuovo. Gli errori del browser sono rimandati.
+- **Healthchecks.io** (Hobbyist): un lavoro dell'applicazione ogni minuto manda un segnale per categoria - che il server è
+  vivo, e una per ogni cosa che può fermarsi senza che nessuno se ne accorga -; se un segnale manca o dice «fail», arriva
+  un'email. Un controllo per categoria, perché uno solo, rimasto giù per una cosa, nasconderebbe tutte le altre.
+- **UptimeRobot** (Free, ogni 5 minuti): il sito visto da fuori - la pagina di salute e una pagina pubblica -, avviso dopo
+  due errori di fila.
+- **Railway**: email per un deploy fallito o un crash, e i monitor di CPU, memoria e disco.
+
+**Cosa ha Myono oggi**: i registri su Railway, letti a mano; il monitor del disco del database (S-008); i riepiloghi nel
+registro (il conto delle richieste, i costi del modello). **Nessun avviso automatico**: un errore in produzione lo vede chi
+legge i registri o l'atleta che lo segnala, un lavoro notturno fermo (i consigli delle 3, la finestra dei piani delle 3:10,
+le pulizie) passa inosservato, e un sito giù lo scopre un atleta. Le metriche di Actuator sono state tolte il 12/11 perché
+nessuno le leggeva (DECISIONI 2026-11-12 (3)).
+
+**Come sarebbe su Myono:**
+- **Sentry** solo per le eccezioni del server, in UE, **senza niente di personale**: qui passano dati di salute, quindi
+  niente utente, niente corpo delle richieste, niente parametri, e un filtro prima dell'invio (`beforeSend`) che lo
+  garantisce, con la sua prova. È un fornitore nuovo che vede gli errori: un'informativa nuova, che lo nomina.
+- **Healthchecks.io**, le categorie di Myono: il server vivo; gli import `.FIT` fermi; i lavori della notte; il credito e
+  il tetto del modello; i riepiloghi del conto delle richieste con rifiuti.
+- **UptimeRobot**: `/actuator/health/readiness`, la vetrina e `/login`, da fuori e quindi da Cloudflare. Le pagine di
+  salute passano anche con l'obbligo del segreto acceso.
+- **Railway**: le notifiche dei deploy e dei crash, se non sono già accese.
+
+**Cosa serve da Luca**: gli account (quelli di Fedelix vanno bene, con un progetto nuovo ciascuno); su Railway la chiave
+di Sentry (`SENTRY_DSN`) e la ping key di Healthchecks; l'ok all'informativa con Sentry.
+
+**Se non si fa.** Si continua a sapere dei guasti dagli atleti o leggendo i registri, e un lavoro della notte che si ferma
+si vede solo quando manca quello che produce.
+
+## 99. I grafici: periodi, medie, fasce e il dito, su tutti — *fatto il 22/11: lotto 1 (il dito, il peso, il check-up con il sonno rilevato) e lotto 2 (il dito su tutti gli altri)*
+
+Davide, 22/11, con il grafico del peso a punte: *«bisogna fare una media, perché [con] il totale ci sono troppe rilevazioni [...] e
+la stessa identica cosa va fatta anche nel riepilogo delle voci del checkup [...] non deve essere tutto punte»*; poi, visti i mock:
+la proposta B con le fasce e i punti delle rilevazioni nei periodi corti, il valore sopra al punto toccato che segue il dito, *«per
+qualsiasi grafico in app (anche quelli creati da screen o importati)»*. La regola è in `src/main/resources/CLAUDE.md` («Ogni grafico
+ha i suoi periodi, le medie, la fascia e il dito»); il mock in DECISIONI 2026-11-22 (7), il lotto 1 in 2026-11-22 (8).
+
+**Fatto, lotto 1 (22/11).** Il modulo del dito (`app.js`, «Il dito sui grafici»); il peso con 30 G · 90 G · 180 G · Tutto, le
+medie, la fascia e le pesate come puntini a 30 giorni (`WeightChart`); il check-up con 7 · 30 · 90 come prima, le medie, la fascia,
+i puntini a 7 e 30, e la qualità del sonno con le ore rilevate (`DailyCheckInTrendView`, `HealthSleepRepository.nightsBetween`).
+
+**Fatto, lotto 2 (22/11).** Il dito su Salute (calorie, passi, sonno), lo storico dell'alimentazione, gli esami, i carichi degli
+esercizi e le schede a blocchi, con il fumetto comune (`fragments/chart-touch`); le sedute dei carichi e dei blocchi al loro giorno; i
+grafici dell'allenamento (Chart.js) con il dito di lato e il valore sopra al punto (DECISIONI 2026-11-22 (9)). Resta da provare col
+dito vero di un telefono, dopo il deploy.
+
+*Chiusa*: la regola vale per i grafici nuovi.
+
 ## 13. Promemoria — tutto quello che resta, in una tabella
 
 **Questa sezione sta in fondo e ci resta.** È la prima cosa da leggere aprendo il file e l'ultima
@@ -4654,6 +4710,8 @@ ragione va in `docs/DECISIONI.md`. Il dettaglio di ogni sessione è nella §6, s
 | **§95** | Cloudflare davanti e l'app nuova, in un passaggio unico | zona, regole, reindirizzamento e Turnstile su Cloudflare fatti (21/11); la porta su main con il segreto su Railway, l'informativa 1.34; restano i nameserver, `www` e `myono.it` arancioni dopo il certificato, il DNSSEC, Turnstile nelle pagine, l'app nuova e la pulizia della build 55 | Luca: i nameserver su Aruba | in corso (21/11) |
 | **§96** | Il resto del lotto B | ~~il disco sulle altre foto, il conto in misura, i 429 e 503 che si vedono~~ fatti il 15/11; ~~il rifiuto acceso~~ fatto il 22/11, con i tetti di prima | — | fatto (22/11) |
 | **§97** | I piani nell'app | ~~il Premium nel codice~~, ~~i tetti per piano~~ (con le 3 foto al mese del Gratuito), ~~il Gratuito senza AI automatica~~, ~~la prova di 14 giorni~~ (lotto 3; resta cosa vede quando finisce), ~~la riorganizzazione per piano~~ e ~~le funzioni per piano~~ (lotto 6), ~~il tetto di spesa al mese~~, ~~l'avviso e il blocco visibile, «I piani»~~ (lotto 5, 22/11), ~~la pagina «Utenti»~~ e ~~la pagina «App»~~ (lotti 2 e 7, 22/11) | i pagamenti veri | in corso (22/11): lotti 2, 3, 4, 5, 6 e 7 fatti |
+| **§98** | Gli avvisi come in Fedelix | Sentry per gli errori del server (senza dati personali, informativa nuova), Healthchecks.io per le cose che si fermano in silenzio, UptimeRobot per il sito da fuori, le notifiche di Railway | gli account e le chiavi su Railway, l'ok all'informativa | in lista (22/11) |
+| ~~**§99**~~ | ~~I grafici: periodi, medie, fasce e il dito~~ | fatti i due lotti il 22/11: il peso e il check-up con periodi e medie, il dito su tutti i grafici | — | **fatta (22/11)** |
 | **§91** | La CI come in Fedelix, il resto | la protezione di `main` su GitHub (GitHub Pro); il ramo `develop` con l'ambiente di test | il conto di GitHub Actions; GitHub Pro | controlli e SpotBugs bloccante fatti (13/11), il resto in lista |
 | ~~**§50**~~ | Niente grassetto fuori dai titoli | fatta: i titoli a 500, tutto il resto a 400 (`NothingIsBoldButTitlesTest`) | — | fatta il 31/10 |
 | **§51** | Alleggerire il codice senza cambiare quello che fa | il CSS diviso e potato, le quattro classi più grandi spezzate, l'archivio delle decisioni | nessuno | deciso il 31/10, in lista |

@@ -300,6 +300,15 @@ public record LabTrendView(String unit, List<Point> points, List<Row> rows) {
         return DateTimeFormatter.ofPattern("d MMM yy", locale).format(points.get(0).reading().takenOn());
     }
 
+    /** Il giorno di un prelievo e il suo valore sulla curva, per il fumetto del dito (22/11), come li scrive la pagina. */
+    public String dayLabel(Point point, Locale locale) {
+        return DateTimeFormatter.ofPattern("d MMM yyyy", locale).format(point.reading().takenOn());
+    }
+
+    public String valueLabel(Point point, Locale locale) {
+        return LabLine.label(point.value(), locale);
+    }
+
     public String toLabel(Locale locale) {
         return DateTimeFormatter.ofPattern("d MMM yy", locale).format(latest().takenOn());
     }

@@ -73,8 +73,11 @@ class ThePhoneTrendPageRendersTest {
         String html = page(PhoneFigure.STEPS, history(PhoneFigure.STEPS, 7132, 8607),
                 model -> model.setVariable("todaySteps",
                         new HealthStepsView("HEALTHKIT", TODAY, "Europe/Rome", 2134)));
+
         assertThat(html)
                 .contains("2.134")
+                .contains("data-chart-touch").contains("class=\"chart-bubble\"").contains("tabindex=\"0\"")
+                .contains("<ol class=\"chart-points\" hidden>").contains("passi</span>")
                 .as("la pagina dice il suo numero, e la linea ne prende il colore")
                 .contains("class=\"app-shell phone-history is-passi\"")
                 .contains("Settimana").contains("Mese").contains("Storica")

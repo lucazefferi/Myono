@@ -162,8 +162,8 @@ class PostWorkoutAssessmentTest {
     void theCardIsGivenTheDaysPlan() throws IOException {
         String comments = read(COMMENTS);
 
-        assertThat(comments).contains("appendAgainstThePlan(text, userId, today);");
-        assertThat(comments).contains("WHAT THEY HAD PLANNED FOR TODAY");
+        assertThat(comments).contains("appendAgainstThePlan(text, userId, today, today);");
+        assertThat(comments).contains("WHAT THEY HAD PLANNED FOR ");
         assertThat(comments)
                 .as("with the figures, so the reading can be specific rather than approving")
                 .contains("% of what was planned");
@@ -184,6 +184,10 @@ class PostWorkoutAssessmentTest {
         assertThat(comments).contains("-> done, with no figures recorded against it");
         assertThat(comments).contains("-> still open: not recorded yet today");
         assertThat(comments).contains("-> they skipped it deliberately");
+        // Revisione del 22/11: «ancora da fare» valeva anche sotto «not recorded» di un giorno passato.
+        assertThat(comments).contains(".append(isToday ? AN_OPEN_SESSION_TODAY : AN_OPEN_SESSION_BEFORE)");
+        assertThat(DashboardCommentService.AN_OPEN_SESSION_BEFORE).doesNotContain("something still to do")
+                .contains("Do not present it as still to do");
         assertThat(read(SERVICE))
                 .as("read without a status filter, which is what makes that possible")
                 .contains("return view(userId, sessions.between(userId, day, day));");
@@ -199,7 +203,7 @@ class PostWorkoutAssessmentTest {
     @DisplayName("with nothing planned, the coach is told there was no plan to depart from")
     void anUnplannedDayIsNotADeparture() throws IOException {
         assertThat(read(COMMENTS))
-                .contains("Nothing was planned for today, so what they did was their own call")
+                .contains("Nothing was planned for ").contains(", so what they did was their own call")
                 .contains("Do not imply they departed from a plan; there was none");
     }
 
@@ -240,9 +244,11 @@ class PostWorkoutAssessmentTest {
         String comments = read(COMMENTS);
         int calls = comments.split("appendAgainstThePlan\\(", -1).length - 1;
 
+        // Dal 22/11 due chiamate, tutte e due nella carta dell'ultima sessione: oggi, e il giorno della seduta piu' recente
+        // quando oggi non c'e' niente (la lettura confrontava il fatto con un programma che non aveva).
         assertThat(calls)
-                .as("one definition and one call site")
-                .isEqualTo(2);
+                .as("one definition and two call sites, both on the last-session card")
+                .isEqualTo(3);
     }
 
     // ---------- fixtures ----------

@@ -71,6 +71,18 @@ public class HealthSleepRepository {
                 HealthConsentRepository.STILL_VALID_FROM);
     }
 
+    /**
+     * Le notti dal {@code from} al {@code to}, una per giorno - la piu' recente se due telefoni hanno letto la stessa - per
+     * il grafico della qualita' del sonno nel check-up (22/11): al piu' 96 righe, su un intervallo di giorni.
+     */
+    public List<HealthSleepView> nightsBetween(UUID userId, LocalDate from, LocalDate to) {
+        return jdbc.query("""
+                SELECT DISTINCT ON (day) provider, day, time_zone, minutes_asleep
+                FROM health_sleep_nights WHERE user_id = ? AND day BETWEEN ? AND ?
+                ORDER BY day, observed_at DESC
+                """, HealthSleepRepository::read, userId, from, to);
+    }
+
     /** L'ultima notte, per la home: una riga sull'indice con cui la tabella e' nata. */
     public java.util.Optional<HealthSleepView> latest(UUID userId) {
         return jdbc.query("""

@@ -33,7 +33,9 @@ class EveryTapIsFeltTest {
         String source = Files.readString(Path.of("src/main/resources/static/js/app.js"), StandardCharsets.UTF_8);
         int start = source.indexOf("Il tocco si sente e si vede");
         assertThat(start).as("il blocco del tocco in app.js").isPositive();
-        return source.substring(start).replaceAll("(?s)/\\*.*?\\*/", "");
+        // Fino al modulo dopo, e non alla fine del file: il dito sui grafici (22/11) sta in fondo e mette il fumetto dove va.
+        int end = source.indexOf("\n/* ------", start);
+        return source.substring(start, end > 0 ? end : source.length()).replaceAll("(?s)/\\*.*?\\*/", "");
     }
 
     @Test

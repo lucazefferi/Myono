@@ -47,7 +47,11 @@ public class WeightLogService {
 
     private static final Logger log = LoggerFactory.getLogger(WeightLogService.class);
 
-    /** How far back the chart looks. Long enough to show a direction, short enough to read. */
+    /**
+     * How far back the coach's weight readings look. Long enough to show a direction, short enough to read. Fino al 22/11
+     * era anche la finestra del grafico, che da allora ha i suoi periodi ({@link WeightChart.Range}): il nome è rimasto,
+     * la finestra ora è solo del coach, e una scelta di periodo nella pagina non cambia quello che legge.
+     */
     public static final int DAYS_ON_CHART = 120;
 
     /** The two spans the trend is stated over: a week smooths the noise, a month shows the drift. */
@@ -57,15 +61,11 @@ public class WeightLogService {
     static final int SIX_MONTHS_DAYS = LongMemory.DAYS;
 
     /**
-     * How many readings the chart draws at most.
+     * How many readings the coach reads at most: the newest, never every other one, because a list that quietly drops
+     * every other Tuesday lies about when the drop happened. Era anche il tetto dei punti del grafico fino al 22/11.
      *
-     * <p>Somebody who weighs in every morning has 120 of them in the window, which on a 390px screen
-     * is a column two pixels wide. Past this many the oldest are dropped rather than thinned: the
-     * recent weeks are what the athlete is looking at, and a chart that quietly drops every other
-     * Tuesday is a chart that lies about when the drop happened.
-     *
-     * <p>Not private: the coach reads these same readings, and the description of its tool states
-     * this number and {@link #DAYS_ON_CHART} ({@code AiCoachToolCatalog.getWeightHistory}, 04/10).
+     * <p>Not private: the description of the coach's tool states this number and {@link #DAYS_ON_CHART}
+     * ({@code AiCoachToolCatalog.getWeightHistory}, 04/10).
      */
     static final int MOST_POINTS = 40;
 
@@ -165,20 +165,24 @@ public class WeightLogService {
                 .orElse(true);
     }
 
-    /** Every reading in the chart's window, oldest first, capped so the dots stay readable. */
+    /**
+     * Il grafico della pagina per un periodo (22/11: 30, 90, 180 giorni o tutto, con le medie e la fascia, {@link WeightChart}).
+     * Legge le pesate da {@link WeightChart.Range#readFrom}: a 30 e 90 giorni anche i sei giorni prima, per la media del
+     * primo giorno disegnato; per «Tutto» al più dieci anni. Una pesata al giorno, quindi al più 3.650 righe.
+     */
     @Transactional(readOnly = true)
-    public WeightChart history(UUID userId) {
-        List<WeightEntry> oldestFirst = readingsOnChart(userId);
-        return WeightChart.of(
-                oldestFirst.stream().map(WeightEntry::getWeighedOn).toList(),
-                oldestFirst.stream().map(WeightEntry::getWeightKg).toList(),
-                targetOf(userId));
+    public WeightChart history(UUID userId, WeightChart.Range range) {
+        LocalDate today = clock.today(userId);
+        List<WeightChart.Reading> readings = entries
+                .findByKeyUserIdAndKeyWeighedOnGreaterThanEqualOrderByKeyWeighedOnDesc(userId, range.readFrom(today))
+                .stream().map(entry -> new WeightChart.Reading(entry.getWeighedOn(), entry.getWeightKg())).toList();
+        return WeightChart.of(range, readings, targetOf(userId), today);
     }
 
     /**
-     * The readings the chart draws: the last {@value #DAYS_ON_CHART} days, at most
-     * {@value #MOST_POINTS} of them, oldest first. The coach reads the same ones (contesto del
-     * coach, passo 3), so the page and the answer talk about the same weigh-ins.
+     * The readings the coach reads: the last {@value #DAYS_ON_CHART} days, at most {@value #MOST_POINTS} of them, oldest
+     * first (contesto del coach, passo 3). Il nome viene da quando erano anche quelle del grafico; dal 22/11 il grafico
+     * legge le sue con {@link #history}.
      */
     @Transactional(readOnly = true)
     public List<WeightEntry> readingsOnChart(UUID userId) {
@@ -194,18 +198,13 @@ public class WeightLogService {
     }
 
     /*
-     * ---------- rimosso: le colonne scalate fra la piu' leggera e la piu' pesante ----------
+     * ---------- la storia del disegno ----------
      *
-     * Ogni barra era alta quanto il posto della sua lettura fra la minima e la massima della
-     * finestra. E' un grafico difendibile - un asse da zero schiaccerebbe quattro mesi di pesate in
-     * quattro mesi di colonne identiche - ma qui era quello sbagliato: con tre letture dentro mezzo
-     * chilo disegnava una colonna piena, una un po' piu' alta e un mozzicone, cioe' un crollo che
-     * non c'e' stato. Detto guardandolo: "non ha senso cosi'".
-     *
-     * Adesso l'asse e' fisso da 0 a 100 con una riga ogni 20, e la geometria la calcola
-     * WeightChart. Le cifre esatte - il peso, i due scarti, la distanza dall'obiettivo - stanno
-     * scritte sopra al disegno: il disegno serve a dire "fermo", "sale" o "scende" senza mentire
-     * sulla misura.
+     * Erano colonne scalate fra la piu' leggera e la piu' pesante della finestra: con tre letture dentro mezzo chilo
+     * disegnavano un crollo che non c'era ("non ha senso cosi'"). Poi un asse fisso, poi cinque chili sopra e sotto il
+     * peso di oggi con una pesata per punto; dal 22/11 i periodi con le medie e la fascia, su un asse che si adatta ma
+     * non scende sotto gli otto chili (WeightChart). Le cifre esatte - il peso, i due scarti, la distanza
+     * dall'obiettivo - restano scritte sopra al disegno, e il dito dice quella di ogni punto.
      */
 
     /**

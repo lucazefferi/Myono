@@ -193,4 +193,20 @@ class LoadTrendViewTest {
                 .extracting(seduta -> seduta.kg().toPlainString())
                 .containsExactly("70", "65", "60");
     }
+
+    /** 22/11, la regola dei grafici: tre settimane di pausa erano un passo come gli altri. */
+    @Test
+    @DisplayName("ogni seduta sta al suo giorno: tre settimane di pausa sono tre settimane di spazio")
+    void aSessionStandsOnItsDay() {
+        java.time.Instant day1 = java.time.Instant.parse("2026-10-01T17:00:00Z");
+        LoadTrendView trend = LoadTrendView.fromSets("Panca piana", List.of(
+                new LoadSet(java.util.UUID.randomUUID(), day1, new BigDecimal("60"), "8"),
+                new LoadSet(java.util.UUID.randomUUID(), day1.plus(java.time.Duration.ofDays(1)), new BigDecimal("62.5"), "8"),
+                new LoadSet(java.util.UUID.randomUUID(), day1.plus(java.time.Duration.ofDays(22)), new BigDecimal("65"), "6")),
+                java.time.ZoneId.of("Europe/Rome"), 8);
+
+        var dots = trend.dots();
+        double oneDay = dots.get(1).x() - dots.get(0).x();
+        assertThat(dots.get(2).x() - dots.get(1).x()).isCloseTo(21 * oneDay, org.assertj.core.data.Offset.offset(0.01));
+    }
 }

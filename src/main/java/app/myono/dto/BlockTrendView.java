@@ -157,8 +157,12 @@ public record BlockTrendView(Metric metric, List<Session> sessions) {
     public List<SmoothPath.Point> dots() {
         int n = sessions.size();
         List<SmoothPath.Point> out = new ArrayList<>(n);
+        // Ogni seduta al suo giorno (22/11, la regola dei grafici), come il trend carichi.
+        long span = n < 2 ? 0 : java.time.Duration.between(sessions.get(0).when(), sessions.get(n - 1).when()).getSeconds();
         for (int i = 0; i < n; i++) {
-            double x = n == 1 ? (LEFT + RIGHT) / 2 : LEFT + (RIGHT - LEFT) * i / (n - 1.0);
+            double share = n == 1 ? 0.5 : span <= 0 ? i / (n - 1.0)
+                    : java.time.Duration.between(sessions.get(0).when(), sessions.get(i).when()).getSeconds() / (double) span;
+            double x = LEFT + (RIGHT - LEFT) * share;
             out.add(new SmoothPath.Point(x, y(sessions.get(i).value())));
         }
         return out;

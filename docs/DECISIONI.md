@@ -215,6 +215,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-11-22 — Gli atleti all'estero: la chat divide i giorni con la loro mezzanotte; il lavoro notturno dei piani andava già bene
 - 2026-11-22 (2) — Un allenamento si legge con i dati che ha: in chat la lettura senza ripetere lo schermo, in Home il commento ragionato e la richiesta degli screenshot
 - 2026-11-22 (3) — «Attività recenti»: «Carica foto, screen o file .FIT» è la tessera di «Avvia o registra», il commento sta sopra «Il giorno prima», via «Registra un allenamento» e «programma»
+- 2026-11-22 (6) — I prompt in sinergia: una lettura per ogni superficie, la Home e la chat si conoscono, il consiglio in testa tocca tutte le aree
 
 ### Allenamenti, schede, programmi, calendario e percorso dell'atleta
 
@@ -957,6 +958,9 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-11-12 (2) — I 35 esercizi di casa cambiano id nel catalogo: dal prefisso con il nome vecchio dell'app a `own_…`, con il nome di prima
 - 2026-11-14 (2) — Solo Myono: il nome di prima esce dal codice, dai documenti, dal database e dalle prove, tranne quello che la build installata usa ancora
 - 2026-11-16 (2) — In «In programma» il giorno dopo non tocca più la seduta in cima, e sotto «Registra un pasto» non c'è più la frase del costo
+- 2026-11-22 (7) — I grafici: periodi, medie, fasce e il dito, una regola per ogni grafico, anche futuro
+- 2026-11-22 (8) — I grafici, lotto 1: il dito, il peso con i periodi, il check-up con le medie e il sonno rilevato
+- 2026-11-22 (9) — I grafici, lotto 2: il dito su Salute, alimentazione, esami, carichi, schede a blocchi e allenamento
 
 ### Mobile e integrazioni
 
@@ -51434,7 +51438,11 @@ le build senza pagare, e sulla proposta di saltarla lì: *«che senso ha aprire,
 file `.md`) i test, Dependency-Check e le prove dell'app si saltano, e **Gitleaks gira lo stesso**. Basta un file d'altro tipo e
 parte tutto. La prima versione (`paths-ignore`, unita con la #173) saltava la CI intera, Gitleaks compreso: un segreto incollato
 in un documento - OPERAZIONI parla di segreti - arrivava su `main` senza controllo. Visto preparando la stessa regola per
-Fedelix, e corretto subito. L'app non legge nessun file `.md` (cercato il 22/11 in `src/main`), quindi un documento non
+Fedelix, e corretto subito. E la #174 aveva lasciato rossa su `main` la prova dell'app mobile che tiene i controlli di sicurezza
+della CI (`native-projects.test.mjs`, «the security checks of the CI cannot be switched off quietly»): chiedeva che il lavoro di
+Dependency-Check non avesse un `if:`, e la #174 gliene aveva messo uno. La CI non partiva per i minuti finiti, e l'ho vista
+lanciando le prove dell'app a mano per il ramo dell'app nuova. Ora la prova ammette quel solo `if:`, chiede che il lavoro
+«Cosa cambia» ci sia, guardi solo `docs/` e i `.md` e non abbia scappatoie, e che Gitleaks non abbia né `if:` né `needs:`. L'app non legge nessun file `.md` (cercato il 22/11 in `src/main`), quindi un documento non
 cambia quello che arriva agli atleti. **La rete che resta**: le prove che leggono i documenti (il sommario di DECISIONI, la
 pagina dei limiti, il memo dello scan, l'indice dei documenti) girano nell'hook prima di ogni commit di Claude Code; una
 PR di soli documenti si unisce con l'ok di Luca come le altre.
@@ -52188,3 +52196,205 @@ sull'ordine di prima); `TheLastSessionTakesAFingerTest` chiede alla cascata la t
 `TheAddActivityAsksFirstTest`, `TheHomeTellsPlanningFromRecordingTest`, `TheLiveRunPagesRenderTest` e `TheDatesTheyMarkedTest` sulle
 due strade; la carta resa a 360 e 390, in Galassia e in Bento.
 
+
+## 2026-11-22 (6) — I prompt in sinergia: una lettura per ogni superficie, la Home e la chat si conoscono, il consiglio in testa tocca tutte le aree
+
+Davide, 22/11, dopo le voci (2) e (3): *«Verifica che il nuovo prompt sulle risposte ai dati caricati e agli elementi entrati
+si concili perfettamente con tutti gli altri prompt [...] Ogni funzione deve avere contezza e conoscenza di quello che ha letto e
+che dice e che consiglia nelle altre sezioni, e non devono esserci buchi, zone grigie o possibili conflitti»*. La verifica ha
+trovato sette punti; poi, *«Implementali tutti, però mi raccomando che non si deve banalizzare [...] quello che abbiamo
+implementato per il commento sugli allenamenti [deve andare] un po' ovunque, quindi anche il commento sui pasti, così come il
+commento in alto nella home [...] il commento sotto un singolo allenamento può essere anche più lungo [...] il commento sulla
+home non deve essere eccessivamente lungo. Deve essere esaustivo e toccare un po' tutti i punti: alimentazione, programmazione,
+condizione, dolori o infortuni, piani futuri, allenamenti passati»*.
+
+**Cosa non andava.**
+1. **Gli screenshot non facevano riscrivere il commento in Home.** I giri letti da uno screenshot su un allenamento che c'era
+   già pubblicano `ActivityLapsWritten`, che ascoltava solo `WatchLaps`; l'impronta del riquadro guarda id, inizio e durata, che
+   non si muovono. Il commento «posso giudicare solo distanza e passo, carica gli screenshot» restava lì dopo gli screenshot.
+2. **In chat le regole generali contraddicevano quelle degli screenshot**: «apri rileggendo i loro numeri», «come il passo si è
+   mosso giro per giro», «fino a 900 parole», e con una foto senza domanda «dì brevemente cosa vedi» - accanto a «mai ripetere
+   quello che lo schermo mostra». Probabilmente la causa del «prolisso».
+3. **La chat chiedeva gli screenshot solo per un allenamento scritto a mano**, la Home per ogni corsa, trail, bici o nuoto senza
+   battito, cadenza e potenza; e la lettura con pochi dati c'era solo in Home.
+4. **Due regole sul dolore nello stesso prompt della Home**: l'ultima sessione diceva «nemmeno come possibilità», e `WHEN_IT_HURTS`
+   (15/11), che ogni riquadro riceve, chiede di dirlo come possibilità.
+5. **In chat, quale fonte vale fra lo screenshot e l'allenamento salvato** non era detto: gli screenshot non sono ancora salvati
+   quando la chat risponde.
+6. **La carta dell'ultima sessione** diceva «il programma di oggi» anche quando leggeva l'allenamento di ieri (e il programma di
+   ieri non arrivava), e segnava «niente giri» anche sulle sedute di cui i giri non erano stati cercati.
+7. **La chat non sapeva cosa diceva la Home, e la Home non sapeva cosa diceva la chat**: solo i riquadri si leggevano fra loro.
+
+**Ora.**
+- **Una lettura per tutte le superfici** (`TheReading`, nella chat e in ogni riquadro, nell'impronta del prompt): le cifre stanno
+  dove portano il ragionamento e mai elencate senza una lettura; profondo quanto i dati permettono, sull'atleta e mai generico;
+  con pochi dati si ragiona lo stesso e si dice cosa non si può dire; nessuna cifra calcolata dal modello. La lunghezza resta di
+  ogni superficie.
+- **Chat** (`CoachPrompt`): la A apre con *cosa vogliono dire* i numeri, la B dice come il passo si è mosso nominando i giri che
+  lo mostrano, **lo screenshot è il dato di quella seduta** (lo strumento dà quello salvato e le corse di prima), la lunghezza si
+  riempie di lettura e non di cifre; la seduta con pochi dati è la stessa della Home (niente battito, cadenza e potenza, di
+  qualunque fonte), letta allo stesso modo, e chiede gli screenshot come la carta.
+- **Commento dell'ultima sessione**: può essere più lungo degli altri (un verdetto, poi la lettura in paragrafi: circa 100
+  parole con pochi dati, fino a circa 250 con battito, giri e dinamica) e chiude con una o due cose concrete per le prossime
+  sedute; il programma è quello del giorno della seduta; il segno «pochi dati» solo dove i giri sono stati cercati, la stessa
+  regola della riga che chiede gli screenshot; sul dolore rimanda a `WHEN_IT_HURTS`, e la lettura di cosa potrebbe essere solo
+  dove il lato e il punto sono scritti nei fatti, perché la carta non può chiederli.
+- **Consiglio in testa**: il verdetto in una frase, poi da tre a sei punti brevi, uno per area che ha qualcosa da dire oggi -
+  allenamenti fatti, programma, condizione, dolori o infortuni, alimentazione, quello che viene (gara, test, obiettivo) - con
+  significato, perché e cosa fare dentro a ogni punto; fra 200 e 250 parole. Un'area senza niente da dire si lascia fuori.
+  **Per l'alimentazione** riceve il mangiare di oggi (e ieri, se oggi non c'è niente) con la regola di dire la direzione e non i
+  grammi: non si riscrive a ogni pasto, e le cifre le ha la carta del cibo.
+- **Commento sui pasti**: una forma sua, il verdetto e il ragionamento sul giorno (allenamento fatto e da fare, recupero,
+  obiettivo) e cosa deve fare il prossimo pasto, 80-140 parole in prosa.
+- **La Home e la chat si conoscono** (`HomeAndChat`): la chat riceve i riquadri scritti oggi (600 caratteri l'uno, fra i dati
+  dell'atleta), ogni riquadro l'ultima risposta della chat di oggi (1.200 caratteri); né l'uno né l'altro sono fatti, e non si
+  contraddicono senza dire perché.
+- **I giri arrivati su un allenamento fanno riscrivere il commento dell'ultima sessione** (`BoxAdviceFreshness.onLapsWritten`), e
+  solo quello: gli altri riquadri i giri non li leggono.
+
+**Quello che resta fuori, di proposito.**
+- **Un messaggio in chat non fa riscrivere la Home**, e il mangiare non entra nell'impronta del consiglio in testa: sarebbero una
+  riscrittura per riquadro a ogni risposta o a ogni pasto. La Home legge la chat quando si riscrive per un'altra ragione; quello
+  che la chat cambia davvero (un dolore, una seduta spostata, una nota) muove già l'impronta.
+- **Il voto dell'allenamento** (`WorkoutEffectivenessService`) non ha la regola nuova: è una scala con una riga. I messaggi del
+  mattino e della sera (`DayBookends`) hanno la loro forma, ma leggono i dati dell'atleta come la chat, e quindi anche i
+  riquadri di oggi.
+- **Costo**: niente chiamate in più. La chat porta fino a circa 1.000 token in più per domanda (la lettura e i riquadri di oggi),
+  ogni riquadro circa 700 (la lettura e la risposta della chat): `docs/prodotto/LIMITI.md`.
+
+Provato: `TheHomeAndTheChatKnowEachOtherTest` (i riquadri di oggi nella chat, non quelli di ieri; la risposta della chat in ogni
+riquadro, chiesta dalla mezzanotte dell'atleta); `TheRecentTrainingIsTheAthletesDataTest` (i riquadri fra i dati dell'atleta, sulla
+chiamata vera); `TheLastSessionCardAgreesWithItselfTest` (il programma del giorno della seduta, la regola del dolore, il mangiare nel
+consiglio in testa); `TheCoachReadsTheLapsTest.theMarkIsOnlyWhereTheLapsWereLookedFor`; `BoxAdviceFreshnessTest.lapsMakeTheLastSessionStale`;
+`CoachAnswerShapeTest` (le frasi che si contraddicevano non ci sono più). Le tre correzioni viste fallire togliendole.
+
+**Dalla revisione indipendente, prima dell'unione** (22/11): tre frasi che si dicevano il contrario, e due testi fuori
+dall'impronta.
+- **La seduta rimasta aperta di un giorno passato.** Quando oggi non c'è allenamento il blocco del programma guarda il giorno
+  dell'ultima seduta, e scriveva «not recorded» accanto alla regola di oggi, «mention it only as something still to do»: una
+  seduta di giovedì letta la domenica era «ancora da fare». Ora le frasi sono due (`AN_OPEN_SESSION_TODAY`,
+  `AN_OPEN_SESSION_BEFORE`): per un giorno passato non registrata non vuol dire saltata, e non è più da fare.
+- **L'esempio della lettura citava i grammi** («40 g of protein out of 150»), e `TheReading` va anche nel consiglio in testa,
+  a cui `EATING_ON_THE_HEADLINE` dice «never the grams or the calories». L'esempio ora è sul sonno prima del lungo; le cifre
+  del mangiare restano al riquadro dell'alimentazione, che ha le sue.
+- **La forma del consiglio in testa e l'argomento di ogni riquadro entrano nell'impronta** (`HEADLINE_SECTION`,
+  `everySubjectRule`): erano scritti nel codice che costruisce il prompt, e una frase cambiata solo lì non ritirava i commenti
+  scritti prima. Questo rilascio sposta comunque l'impronta; il prossimo cambio di quei testi la sposterà da solo.
+- **Il taglio della risposta della chat per i riquadri** (`HomeAndChat.cut`) non spezza più un'emoji a metà.
+
+Provato: `ThePromptDecidesItsOwnGenerationTest`, `PostWorkoutAssessmentTest.everyOutcomeIsStated`,
+`TheHomeAndTheChatKnowEachOtherTest.aCutDoesNotSplitAnEmoji`, viste fallire togliendo le correzioni.
+
+## 2026-11-22 (7) — I grafici: periodi, medie, fasce e il dito, una regola per ogni grafico, anche futuro
+
+Davide, 22/11, con lo screenshot del peso: *«anche la sezione peso deve essere suddivisa [...] bisogna fare una media, perché [con] il
+totale ci sono troppe rilevazioni, come nel mio screenshot, poi il grafico diventa brutto. E la stessa identica cosa va fatta anche
+nel riepilogo delle voci del checkup [...] non deve essere tutto punte»*. Visti i mock (A con media e puntini, B con media e
+fascia): *«Fai opzione b con fasce, ma negli intervalli più piccoli lascerei i punti relativi ai rilievi. Inoltre deve funzionare
+come nei grafici delle app economiche, toccando un punto del grafico appare sopra la data precisa e il valore corrispondente,
+spostando il dito mentre tengo premuto aggiorna automaticamente il valore mostrato. Per qualsiasi grafico in app (anche quelli
+creati da screen o importati)»*, e poi *«prendi una regola anche per grafici futuri»*.
+
+**Cosa non andava.** Il peso disegna ogni pesata alla stessa distanza dalla precedente (per indice, non per giorno), senza
+media, in 120 giorni e 40 pesate al più, su un asse fisso di ±5 kg: l'oscillazione di ogni giorno (acqua, sale, carboidrati)
+sembrava l'andamento, e il totale non c'era. Il check-up disegna un voto intero al giorno: a 90 giorni un pettine, con punti a 3
+pixel l'uno dall'altro e un bersaglio di 10 pixel ciascuno.
+
+**La regola** (in `src/main/resources/CLAUDE.md`, «Ogni grafico ha i suoi periodi, le medie, la fascia e il dito»): i periodi come
+pulsanti; le medie dove i valori sono troppi (7 giorni nei periodi corti, la settimana o il mese nei lunghi); attorno alla media
+una fascia - dal più basso al più alto per una misura continua, «dove cadono di solito» (media ± scarto) per i voti interi, che col
+più basso e il più alto vanno a gradini; i punti delle rilevazioni vere nei periodi corti; ogni punto al suo giorno; l'asse che si
+adatta; e il dito che mostra sopra al grafico la data e il valore, e lo aggiorna scorrendo in orizzontale. Su ogni grafico, anche
+quelli dell'allenamento.
+
+**Le scelte del mock**: peso 30 G · 90 G · 180 G · All; check-up 7 · 30 · 90 come ora (*«No check-up rimane con gli intervalli
+di ora»*). La fascia del check-up è media ± scarto e non il più basso e il più alto: provato, a gradini. I quattro pulsanti del
+peso stanno sotto al titolo, perché accanto a 360 non ci stanno. Galassia e Bento qui sono uguali: questi grafici non hanno regole
+di Galassia.
+
+**Quello che non è ancora fatto, di proposito**: il codice, che è la DA-FARE §99 e aspetta tre risposte (i puntini del peso a 90 G,
+il fumetto che resta o sparisce al dito alzato, «All» o «Tutto»). La regola è scritta prima, perché valga anche per un grafico che
+nasce nel frattempo.
+
+## 2026-11-22 (8) — I grafici, lotto 1: il dito, il peso con i periodi, il check-up con le medie e il sonno rilevato
+
+Le risposte di Davide alle domande del mock (voce (7)): *«Letture sopra ok, puntini. El peso solo a 30 giorni, quando alzi il dito
+il riquadro resta, tutto in italiano all in inglese»*; e prima, sulla qualità del sonno: *«puoi mettere anche il grafico del sonno
+rilevato da app esterne/orologi, color dettaglio e sopra la legenda [...] (Color dettaglio e accento devono essere pallini o
+trattini col colore non il testo)»*.
+
+**Ora.**
+- **Il dito, un modulo solo** (`app.js`, «Il dito sui grafici»): il fumetto sopra al grafico con la data e il valore del punto
+  più vicino, la riga verticale e il punto acceso; scorrendo di lato si aggiorna, in verticale la pagina scorre (e un tocco che
+  diventa uno scorrimento non lascia il fumetto); resta dopo aver alzato il dito, fino a un tocco altrove; con la tastiera le
+  frecce. Le parole le scrive il server in un elenco nascosto, nella lingua della pagina: lo script non ne ha di sue.
+- **Il peso**: 30 G · 90 G · 180 G · Tutto. A 30 e 90 la media dei 7 giorni fino a ogni pesata (con i sei giorni prima letti
+  apposta) e la fascia dalla più bassa alla più alta; a 30 le pesate come puntini; a 180 un punto per settimana; a «Tutto» uno
+  per mese, o per settimana o per 7 giorni con poche pesate. Ogni punto al suo giorno; l'asse si adatta, mai sotto gli 8 kg
+  (la ragione per cui era fisso: mezzo chilo non deve sembrare un crollo); l'obiettivo entra se è a 4 kg dai valori.
+- **Il check-up**: 7 · 30 · 90 come prima. A 7 un punto per check-up, a 30 la media dei 7 giorni con la fascia (media ± scarto)
+  e i check-up come puntini, a 90 la media di ogni settimana. In alto l'ultimo voto e la media del periodo.
+- **La qualità del sonno porta le ore rilevate** dall'orologio o da Salute, nel colore di dettaglio, su un asse suo a destra
+  (4-10 ore, le 7 all'altezza del 3), con le stesse medie e fasce, e la legenda a pallini sopra. Il fumetto dice voto e ore.
+- **«Tutto» in italiano, «All» in inglese**, anche nell'andamento del telefono, che diceva «All» in italiano.
+
+**Uno scostamento dal mock, detto prima delle catture**: nel mock la linea del check-up era nell'accento, e la legenda diceva
+«accento = dai tuoi check-up». Nella pagina ogni voce ha il suo colore di significato (il sonno era verde), una decisione presa;
+il pallino di «Dai tuoi check-up» prendeva il colore della voce, e il dettaglio restava per il rilevato. Viste le catture,
+Davide: *«La linea del sonno va in accento per il check-up e dettaglio per il rilevato»*: il sonno ora è nell'accento (la linea,
+la fascia, i puntini, il pallino della legenda e il valore nel fumetto), e le altre voci tengono il loro colore.
+
+**Il coach non cambia**: legge le stesse pesate di prima (`WeightLogService.readingsOnChart`, 120 giorni, al più 40), e la
+descrizione del suo strumento non dice più che sono quelle disegnate nella pagina. Una scelta di periodo nella pagina non
+cambia quello che legge.
+
+**Quello che non è fatto, di proposito**: il lotto 2 (DA-FARE §99), il dito sugli altri grafici e su quelli dell'allenamento.
+
+Provato: `WeightChartTest` (le medie, le settimane, i mesi, ogni punto al suo giorno, l'asse di almeno 8 kg, l'obiettivo vicino);
+`DailyCheckInTrendViewTest` (le medie a 30, le settimane a 90, il sonno rilevato solo sulla qualità del sonno e solo nel
+periodo); `StepsAndSleepOlderThanAYearGoIT.theNightsOfARange` sul PostgreSQL locale (una notte per giorno, la più recente, solo
+dell'atleta), vista fallire; le pagine rese dalle prove di sempre; le due pagine aperte in Chromium con il foglio di stile e lo
+script veri, il dito simulato, a 390 in Galassia e in Bento, senza errori nella pagina.
+
+**Dalla revisione indipendente, prima dell'unione** (22/11):
+- **Un periodo senza pesate lo dice.** Con l'ultima pesata di 45 giorni fa la carta si apriva a 30 giorni con il titolo e i
+  pulsanti, e nient'altro (prima il grafico guardava 120 giorni): ora una riga dice di scegliere un periodo più lungo, o
+  «Tutto», che qui non è mai vuoto.
+- **Una settimana sta a metà dei suoi sette giorni, e si dice dal primo.** Stava al giorno medio delle sue rilevazioni, e
+  «settimana del 16 nov» era una settimana iniziata il 10; nel check-up a 90 giorni il voto e le ore della stessa settimana
+  stavano su due x, e il pallino delle ore cadeva fuori dalla sua curva. La settimana tagliata dal periodo si dice dal primo
+  giorno del periodo.
+- **Il sonno rilevato segue l'interruttore del pilota Salute** (`app.health.enabled`), come la casella della Home: a pilota
+  spento chi aveva sincronizzato prima continuava a vedere «Rilevato dall'orologio». **E una notte da zero minuti non si
+  disegna**: stava in fondo all'asse, alle 4 ore, e abbassava la media.
+
+Provato: `WeightChartTest.aWeekIsNamedByItsFirstDay`, `DailyCheckInTrendViewTest.aWeekStandsInItsMiddleForBothSeries` e
+`aNightOfZeroMinutesIsNotDrawn`, `StepsAndSleepAreKeptTwelveMonthsTest.theChartNightsFollowThePilot`,
+`TheWeightPageReadsLikeTheMockTest.anEmptyPeriodSaysSo`, viste fallire togliendo le correzioni.
+
+## 2026-11-22 (9) — I grafici, lotto 2: il dito su Salute, alimentazione, esami, carichi, schede a blocchi e allenamento
+
+Davide, il 22/11 a lotto 1 unito: *«Non hai ancora implementato i grafici? Fallo subito»*. È la DA-FARE §99, il resto della regola
+dei grafici (voce (7)): il dito su ogni grafico dell'app.
+
+**Ora.**
+- **Il dito sugli altri sei grafici**, con il modulo del lotto 1 («Il dito sui grafici» in `app.js`) e un pezzo comune per il
+  fumetto (`fragments/chart-touch :: bubble`): l'andamento del telefono (calorie, passi, sonno: il giorno, la settimana o il mese,
+  il valore, le attive o i giorni), lo storico dell'alimentazione (le kcal, e con i macro i tre grammi), la voce di un esame (il
+  prelievo, il valore nell'unità della curva, il giudizio), il trend carichi (il carico e le ripetizioni) e il trend di un blocco
+  (la media e la più veloce o la più lunga). Le parole del fumetto sono quelle delle righe sotto ogni grafico. Sulle pagine del
+  telefono il punto acceso e il valore prendono il colore della linea (`--phone-line`).
+- **Ogni seduta al suo giorno** nel trend carichi e in quello dei blocchi: stavano a passi uguali, e tre settimane di pausa erano
+  un passo come gli altri. Sedute tutte nello stesso istante restano a passi uguali.
+- **I grafici dell'allenamento (Chart.js)**: il dito tenuto e spostato di lato aggiorna il valore (`pointerdown`, `pointermove`
+  oltre al tocco), il valore sta sopra al punto, e in verticale la pagina scorre (`touch-action: pan-y` sul canvas); un dito che
+  parte sul grafico e scorre la pagina non lascia il valore (`pointercancel` senza spostamento di lato), come nel modulo comune.
+
+**Quello che non è fatto, di proposito.** I periodi e le medie: l'andamento del telefono e lo storico dell'alimentazione hanno già
+i loro periodi (S, M, Storica) con un punto per giorno, settimana o mese; esami, carichi e blocchi hanno pochi punti, uno per
+prelievo o per seduta, e una media li nasconderebbe. Sui grafici dell'allenamento il fumetto è quello di Chart.js, non il nostro.
+
+Provato: `ThePhoneTrendPageRendersTest`, `TheNutritionHistoryIsDrawnTest`, `TheLabPagesRenderTest.theAnalytePageRenders`,
+`TheLoadTrendOpensFromTheCardTest`, `ABlockShowsItsTrendTest` (il contenitore, il fumetto, la riga e il punto acceso, i punti con le
+parole); `LoadTrendViewTest.aSessionStandsOnItsDay`, vista fallire a passi uguali; le cinque pagine rese in Chromium con il foglio e
+lo script veri, il dito simulato, in Galassia e in Bento, senza errori nella pagina.
