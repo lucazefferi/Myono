@@ -51780,6 +51780,20 @@ prezzo, e la regola resta in euro (`AiSpendMeter`).
      questo è scritto: serve una tabella piccola, una riga per atleta e per giorno con il numero di aperture, senza ora,
      indirizzo né dispositivo, tenuta 90 giorni come il registro delle chiamate e cancellata con l'account; l'ultimo
      accesso è il suo giorno più recente. L'informativa la nomina prima che parta.
+     > **[22/11, dopo] Fatta la pagina «Utenti»** (lotto 2, V246), come le catture approvate. `/admin/utenti`, e per
+     > chiunque non sia admin ogni rotta sotto `/admin/` risponde «Non trovato» come un indirizzo che non c'è: un controllo
+     > solo, `AdminGate`, registrato sul percorso, che chiede ad `AdminAccounts` con l'id della sessione (`no-store`). La voce
+     > «Admin» del cassetto la decide il server (`AdminPagesAdvice`). Il piano si sceglie nel foglio dal basso (`?piano=`, uno
+     > per pagina, scelto dal server) e vale subito (`AthletePlans.forget`); l'altro admin si legge e basta, e il server
+     > rifiuta un cambio sulla sua riga (403) - punto 7 della 2026-11-22 (6). Ogni cambio in `account_changes` (per id; chi l'ha
+     > fatto non esce nell'export dell'atleta) e una riga `SECURITY`. Le aperture in `app_opens`: la prima pagina intera dopo
+     > mezz'ora di silenzio, ricordata in memoria, una scrittura per apertura; il giorno è quello di Roma, per tutte le righe.
+     > **Il mese della spesa e delle aperture è quello di calendario**, dal primo, come il menu «Uso di oggi»: il mese del
+     > rinnovo arriva con il lotto 4, e con lui i tetti al mese, che la pagina scrive per ora da sé (3, 1, 0,20 e 1,50 €).
+     > **Scostamenti dalla cattura**: il nome è quello che l'atleta ha scritto, intero (la cattura aveva nomi finti); dieci righe
+     > per pagina con il pager di casa, come ogni elenco; chi non ha aperto l'app nei 90 giorni che si tengono legge «Mai negli
+     > ultimi 90 giorni»; un account sospeso dice «Sospeso» al posto del piano; la colonna del piano è larga uguale su ogni riga
+     > e «Senza limiti» e «Prova Premium» vanno a capo dentro di lei, come nel mock.
 10. **Una pagina «App» per gli admin: per cosa viene usata l'app** (Luca, 22/11: *«voglio anche un comando, a parte
     utenti, un comando che si chiama app, che mi mostra le funzioni principali dell'app e la percentuale di utilizzo, e
     anche la percentuale di utilizzo dei temi e delle palette [...] così da poter vedere effettivamente per cosa viene
@@ -51823,8 +51837,21 @@ prezzo, e la regola resta in euro (`AiSpendMeter`).
       l'informativa la nomina prima che parta. Tenuti 90 giorni.
     - **Leggibile, non un cruscotto**: una colonna, barre orizzontali con la percentuale scritta accanto, la funzione più
       usata in cima, niente grafici a torta. Catture prima, nei due stili.
+      > **[22/11, dopo] Fatta la pagina «App»** (lotto 7, V246), come la cattura approvata: `/admin/app?giorni=7|30|90`.
+      > Le persone di ogni funzione vengono dalle tabelle dell'atleta (la domanda al coach è un messaggio dell'atleta in chat;
+      > i pasti dalla loro fonte; gli allenamenti avviati dalle sedute, quelli a mano dalle attività scritte a mano; schede,
+      > piani, piano alimentare, analisi e referti, peso e check-up dalle loro righe; la scheda in foto dal registro delle
+      > chiamate), una query sola; «Riorganizza» non lascia una riga e dice solo gli usi. Il resto viene da `feature_uses`,
+      > senza chi e con le chiavi di un enum (`UsedFeature`), contato in memoria e scritto una volta al minuto: i piani
+      > aperti, le schede lette bene, il dispositivo di ogni apertura e **i limiti toccati, che il registro non sa** (un rifiuto
+      > non scrive una riga): le domande, le foto e, per ora, il tetto in token del giorno come «spesa». Chi torna: gli iscritti
+      > della settimana finita 31 giorni fa, con un'apertura 1, 7 o 30 giorni dopo l'iscrizione o più tardi. Gli atleti
+      > attivi sono chi ha aperto l'app nel periodo. Niente cache. **Scostamenti dalla cattura**: le palette hanno il loro nome
+      > intero (la cattura li accorciava), che a 360 va a capo; «N persone» è un numero, come nella cattura, e non la
+      > percentuale sugli attivi del primo elenco qui sopra.
 
-**Cosa non è fatto.** Del ruolo admin della regola 9 c'è la parte senza interfaccia (22/11, sopra); il resto non è
+**Cosa non è fatto.** Del ruolo admin della regola 9 c'è la parte senza interfaccia (22/11, sopra), e dal 22/11 sera le
+pagine «Utenti» e «App» delle regole 9 e 10 (le note qui sopra); il resto non è
 nel codice né nei file di configurazione: è in `docs/lavoro/DA-FARE.md` §97, e `docs/prodotto/LIMITI.md` cambia nello
 stesso commit che cambia un limite (`TheLimitsPageIsCurrentTest`).
 

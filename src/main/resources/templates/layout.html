@@ -677,6 +677,23 @@
         <span class="menu-label" th:text="#{menu.trash}">Bin</span>
     </a>
 
+    <!--/* «Utenti» e «App», solo per gli admin (22/11, DECISIONI 2026-11-21 (8), regole 9 e 10): due voci, ognuna una pagina
+         sua. Lo decide il server dalla sessione (AdminPagesAdvice, adminPages); per chiunque altro le voci non ci sono, e
+         le pagine rispondono «Non trovato» (AdminGate). Mai un comando in chat: il coach queste pagine non le vede. */-->
+    <details class="menu-group" th:if="${adminPages == true}"
+             th:attr="open=${#strings.startsWith(currentPath ?: '', '/admin/')} ? 'open' : null">
+        <summary class="menu-top">
+            <span th:replace="~{fragments/icons :: icon('shield')}"></span>
+            <span class="menu-label" th:text="#{menu.group.admin}">Admin</span>
+        </summary>
+        <a th:href="@{/admin/utenti}"
+           th:attr="aria-current=${currentPath == '/admin/utenti'} ? 'page' : null"
+           th:text="#{menu.admin.users}">Users</a>
+        <a th:href="@{/admin/app}"
+           th:attr="aria-current=${currentPath == '/admin/app'} ? 'page' : null"
+           th:text="#{menu.admin.app}">App</a>
+    </details>
+
     <span class="menu-sep"></span>
 
     <!--/*

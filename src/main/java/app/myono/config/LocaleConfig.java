@@ -80,12 +80,16 @@ public class LocaleConfig implements WebMvcConfigurer {
     private final PersistLanguageInterceptor persistLanguage;
     private final OnboardingGate onboardingGate;
     private final TouchInterceptor touches;
+    private final app.myono.security.AdminGate adminGate;
+    private final AppOpenInterceptor opens;
 
     public LocaleConfig(PersistLanguageInterceptor persistLanguage, OnboardingGate onboardingGate,
-            TouchInterceptor touches) {
+            TouchInterceptor touches, app.myono.security.AdminGate adminGate, AppOpenInterceptor opens) {
         this.persistLanguage = persistLanguage;
         this.onboardingGate = onboardingGate;
         this.touches = touches;
+        this.adminGate = adminGate;
+        this.opens = opens;
     }
 
     @Bean
@@ -122,6 +126,11 @@ public class LocaleConfig implements WebMvcConfigurer {
         // they just picked - a gate that fired first would redirect before ?lang= had been read, and
         // the athlete would answer the first question in the wrong language.
         registry.addInterceptor(onboardingGate);
+        // Le pagine degli admin, dopo il cancello dell'onboarding: per chi non è admin rispondono come un indirizzo che non
+        // c'è, e un indirizzo che non c'è passa anche lui dal cancello dell'onboarding (22/11, AdminGate).
+        registry.addInterceptor(adminGate).addPathPatterns(app.myono.security.AdminGate.PATHS);
+        // Le aperture dell'app, per la pagina «Utenti» (V246): mai i file, /api, le pagine degli admin (AppOpenInterceptor).
+        registry.addInterceptor(opens).excludePathPatterns(AppOpenInterceptor.NOT_AN_OPENING);
         // I gesti che salvano qualcosa: i consigli della home aspettano che l'atleta abbia smesso (04/11).
         registry.addInterceptor(touches);
     }

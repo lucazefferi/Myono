@@ -1,0 +1,225 @@
+package app.myono.repository;
+
+import static org.assertj.core.api.Assertions.assertThat;
+
+import java.sql.Timestamp;
+import java.time.Instant;
+import java.time.LocalDate;
+import java.util.List;
+import java.util.Map;
+import java.util.UUID;
+
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.jdbc.core.JdbcTemplate;
+
+import app.myono.DatabaseIntegrationTestBase;
+import app.myono.ItUsers;
+import app.myono.RequiresDocker;
+
+/**
+ * Le query delle pagine «Utenti» e «App» degli admin (V246) su PostgreSQL: una per pagina, mai una per riga, e quello
+ * che contano è quello che c'è.
+ *
+ * <p>Le righe di «App» contano tutti gli atleti del database, e il database delle IT lo condividono tutte le classi: per
+ * questo le righe di queste prove stanno nel 2099, e la finestra della domanda parte da lì.
+ */
+@SpringBootTest
+@RequiresDocker
+class TheAdminPagesQueriesIT extends DatabaseIntegrationTestBase {
+
+    private static final Instant FUTURE = Instant.parse("2099-03-10T10:00:00Z");
+    private static final LocalDate DAY = LocalDate.of(2099, 3, 10);
+
+    @Autowired private JdbcTemplate jdbc;
+    @Autowired private AdminUsersRepository users;
+    @Autowired private AppUsageRepository usage;
+    @Autowired private AiCallRepository calls;
+
+    /** Le aperture e i contatori di queste prove stanno nel futuro, e se ne vanno dopo ognuna: le altre li conterebbero. */
+    @org.junit.jupiter.api.AfterEach
+    void forgetTheFuture() {
+        jdbc.update("DELETE FROM app_opens WHERE day >= '2098-01-01'");
+        jdbc.update("DELETE FROM feature_uses WHERE day >= '2098-01-01'");
+    }
+
+    private UUID athlete(String tag, String status, String plan) {
+        UUID id = ItUsers.insert(jdbc, tag);
+        jdbc.update("UPDATE users SET account_status = ?, plan = ? WHERE id = ?", status, plan, id);
+        return id;
+    }
+
+    @Test
+    @DisplayName("«Utenti»: in attesa prima, poi chi guarda, l'altro admin, Premium, Pro; le aperture e i totali nella stessa query")
+    void theUsersPage() {
+        UUID viewer = athlete("guarda", "ACTIVE", "FREE");
+        UUID otherAdmin = athlete("altro-admin", "ACTIVE", "FREE");
+        UUID premium = athlete("premium", "ACTIVE", "PREMIUM");
+        UUID free = athlete("gratuito", "ACTIVE", "FREE");
+        UUID pending = athlete("attesa", "PENDING", "FREE");
+        String adminEmail = jdbc.queryForObject("SELECT email FROM users WHERE id = ?", String.class, otherAdmin);
+        usage.countAnOpening(premium, DAY);
+        usage.countAnOpening(premium, DAY);
+        usage.countAnOpening(premium, DAY.minusDays(3));
+        usage.countAnOpening(premium, DAY.minusMonths(1));
+
+        List<AdminUsersRepository.Row> rows = users.page(viewer, List.of(adminEmail), DAY, DAY.withDayOfMonth(1), 100_000, 0);
+        List<UUID> order = rows.stream().map(AdminUsersRepository.Row::id).toList();
+        assertThat(order.indexOf(pending)).isLessThan(order.indexOf(viewer));
+        assertThat(order.indexOf(viewer)).isLessThan(order.indexOf(otherAdmin));
+        assertThat(order.indexOf(otherAdmin)).isLessThan(order.indexOf(premium));
+        assertThat(order.indexOf(premium)).isLessThan(order.indexOf(free));
+
+        AdminUsersRepository.Row row = rows.get(order.indexOf(premium));
+        assertThat(row.todayOpens()).isEqualTo(2);
+        assertThat(row.monthOpens()).isEqualTo(3);
+        assertThat(row.lastDay()).isEqualTo(DAY);
+        assertThat(rows.get(order.indexOf(free)).lastDay()).isNull();
+        Long pendingAll = jdbc.queryForObject("SELECT count(*) FROM users WHERE account_status = 'PENDING'", Long.class);
+        Long all = jdbc.queryForObject("SELECT count(*) FROM users", Long.class);
+        assertThat(row.pending()).isEqualTo(pendingAll);
+        assertThat(row.pending() + row.enrolled()).isEqualTo(all);
+        assertThat(users.page(viewer, List.of(adminEmail), DAY, DAY.withDayOfMonth(1), 2, 0)).hasSize(2);
+    }
+
+    @Test
+    @DisplayName("«Utenti»: la spesa di ogni atleta della pagina in una query, oggi e nel mese, per modello")
+    void theSpendOfAPage() {
+        UUID one = athlete("spende", "ACTIVE", "FREE");
+        UUID two = athlete("spende-poco", "ACTIVE", "FREE");
+        UUID notOnThePage = athlete("non-in-pagina", "ACTIVE", "FREE");
+        call(one, FUTURE, 1000, 200);
+        call(one, FUTURE.minusSeconds(86_400 * 5), 500, 100);
+        call(two, FUTURE, 10, 1);
+        call(notOnThePage, FUTURE, 99, 9);
+
+        Instant month = Instant.parse("2099-03-01T00:00:00Z");
+        Instant day = Instant.parse("2099-03-10T00:00:00Z");
+        Map<UUID, AiCallRepository.UserModelSpend> byAthlete = new java.util.HashMap<>();
+        calls.spendByUserAndModel(List.of(one, two), month, day).forEach(spend -> byAthlete.put(spend.getUserId(), spend));
+        assertThat(byAthlete).containsOnlyKeys(one, two);
+        assertThat(byAthlete.get(one).getTodayInput()).isEqualTo(1000);
+        assertThat(byAthlete.get(one).getMonthInput()).isEqualTo(1500);
+        assertThat(byAthlete.get(one).getMonthOutput()).isEqualTo(300);
+    }
+
+    private void call(UUID athlete, Instant at, int in, int out) {
+        jdbc.update("INSERT INTO ai_calls (id, user_id, feature, created_at, input_tokens, output_tokens, model)"
+                + " VALUES (?, ?, 'chat', ?, ?, ?, 'gpt-6-luna')", UUID.randomUUID(), athlete, Timestamp.from(at), in, out);
+    }
+
+    @Test
+    @DisplayName("«Utenti»: il piano si scrive con il suo giorno, l'attivazione una volta, il registro per id")
+    void theWrites() {
+        UUID admin = athlete("admin-scrive", "ACTIVE", "FREE");
+        UUID target = athlete("cambiato", "PENDING", "FREE");
+        assertThat(users.lockForChange(UUID.randomUUID())).isNull();
+        assertThat(users.activate(target)).isTrue();
+        assertThat(users.activate(target)).as("già attivo").isFalse();
+        users.setPlan(target, "PRO", true, FUTURE);
+        users.recordChange(UUID.randomUUID(), admin, target, "PLAN", "FREE", "PRO");
+        AdminUsersRepository.Account account = users.lockForChange(target);
+        assertThat(account.plan()).isEqualTo("PRO");
+        assertThat(account.status()).isEqualTo("ACTIVE");
+        assertThat(account.adminLivesPlan()).isTrue();
+        assertThat(jdbc.queryForObject("SELECT plan_since FROM users WHERE id = ?", Timestamp.class, target).toInstant())
+                .isEqualTo(FUTURE);
+        users.liveWithoutLimits(target);
+        assertThat(users.lockForChange(target).adminLivesPlan()).isFalse();
+
+        jdbc.update("DELETE FROM users WHERE id = ?", admin);
+        assertThat(jdbc.queryForObject("SELECT count(*) FROM account_changes WHERE user_id = ? AND actor_id IS NULL",
+                Integer.class, target)).as("chi l'ha fatto se ne va, la riga resta all'atleta").isEqualTo(1);
+        jdbc.update("DELETE FROM users WHERE id = ?", target);
+        assertThat(jdbc.queryForObject("SELECT count(*) FROM account_changes WHERE user_id = ?", Integer.class, target))
+                .isZero();
+    }
+
+    @Test
+    @DisplayName("le aperture: una riga per giorno che cresce, e la notte toglie i giorni vecchi")
+    void theOpenings() {
+        UUID athlete = athlete("apre", "ACTIVE", "FREE");
+        usage.countAnOpening(athlete, DAY);
+        usage.countAnOpening(athlete, DAY);
+        usage.countAnOpening(athlete, DAY.minusYears(1));
+        assertThat(jdbc.queryForList("SELECT opens FROM app_opens WHERE user_id = ? ORDER BY day DESC", Integer.class,
+                athlete)).containsExactly(2, 1);
+        int removed = 0;
+        int slice;
+        do {
+            slice = usage.deleteOpensBefore(DAY.minusDays(90), 1);
+            removed += slice;
+        } while (slice > 0);
+        assertThat(removed).isGreaterThanOrEqualTo(1);
+        assertThat(jdbc.queryForList("SELECT opens FROM app_opens WHERE user_id = ?", Integer.class, athlete))
+                .containsExactly(2);
+    }
+
+    @Test
+    @DisplayName("i contatori: un'istruzione per tutti, che crea o fa crescere, e la somma dal giorno dato")
+    void theCounters() {
+        usage.addUses(List.of(DAY, DAY, DAY.plusDays(1)), List.of("REPLAN_OPENED", "OPEN_WEB", "OPEN_WEB"),
+                List.of(2, 3, 4));
+        usage.addUses(List.of(DAY), List.of("REPLAN_OPENED"), List.of(5));
+        usage.addUses(List.of(), List.of(), List.of());
+        Map<String, Long> since = usage.usesSince(DAY);
+        assertThat(since).containsEntry("REPLAN_OPENED", 7L).containsEntry("OPEN_WEB", 7L);
+        assertThat(usage.usesSince(DAY.plusDays(1))).containsEntry("OPEN_WEB", 4L).doesNotContainKey("REPLAN_OPENED");
+        assertThat(usage.deleteUsesBefore(DAY.plusDays(1), 100)).isEqualTo(2);
+        usage.deleteUsesBefore(DAY.plusDays(2), 100);
+    }
+
+    @Test
+    @DisplayName("«App»: le funzioni dalle loro tabelle, usi e persone, in una query")
+    void theFeatures() {
+        UUID one = athlete("usa", "ACTIVE", "FREE");
+        UUID two = athlete("usa-anche", "ACTIVE", "FREE");
+        int n = 0;
+        for (UUID id : List.of(one, one, two)) {
+            jdbc.update("INSERT INTO weight_entries (user_id, weighed_on, weight_kg, created_at) VALUES (?, ?, 70, ?)",
+                    id, java.sql.Date.valueOf(DAY.minusDays(n++)), Timestamp.from(FUTURE));
+        }
+        jdbc.update("INSERT INTO ai_calls (id, user_id, feature, created_at) VALUES (?, ?, 'photo:gym-scan', ?)",
+                UUID.randomUUID(), one, Timestamp.from(FUTURE));
+        List<AppUsageRepository.FeatureCount> counted = usage.featuresSince(FUTURE.minusSeconds(3600));
+        assertThat(counted).extracting(AppUsageRepository.FeatureCount::feature)
+                .containsExactlyInAnyOrder("WEIGHT", "CARD_PHOTO");
+        AppUsageRepository.FeatureCount weight = counted.stream().filter(c -> c.feature().equals("WEIGHT")).findFirst()
+                .orElseThrow();
+        assertThat(weight.uses()).isEqualTo(3);
+        assertThat(weight.people()).isEqualTo(2);
+
+        AppUsageRepository.StartedAndFinished pairs = usage.startedAndFinishedSince(FUTURE.minusSeconds(3600));
+        assertThat(pairs.cardPhotos()).isEqualTo(1);
+        assertThat(pairs.workoutsStarted()).isZero();
+    }
+
+    @Test
+    @DisplayName("«App»: chi torna dalla data d'iscrizione e dalle aperture; temi e palette degli attivi")
+    void returningAndLooks() {
+        UUID back = athlete("torna", "ACTIVE", "FREE");
+        UUID gone = athlete("sparisce", "ACTIVE", "FREE");
+        jdbc.update("UPDATE users SET created_at = ?, preferred_style = 'galassia', preferred_accent = 'neon' WHERE id = ?",
+                Timestamp.from(Instant.parse("2098-06-03T09:00:00Z")), back);
+        jdbc.update("UPDATE users SET created_at = ? WHERE id = ?",
+                Timestamp.from(Instant.parse("2098-06-05T09:00:00Z")), gone);
+        usage.countAnOpening(back, LocalDate.of(2098, 6, 11));
+        usage.countAnOpening(gone, LocalDate.of(2098, 6, 5));
+
+        AppUsageRepository.Returning returning = usage.returningOf(LocalDate.of(2098, 6, 1), LocalDate.of(2098, 6, 7),
+                "Europe/Rome");
+        assertThat(returning.enrolled()).isEqualTo(2);
+        assertThat(returning.afterOne()).isEqualTo(1);
+        assertThat(returning.afterSeven()).isEqualTo(1);
+        assertThat(returning.afterThirty()).isZero();
+
+        List<AppUsageRepository.LookCount> looks = usage.looksOfTheActiveSince(LocalDate.of(2098, 6, 10));
+        assertThat(looks).singleElement().satisfies(look -> {
+            assertThat(look.style()).isEqualTo("galassia");
+            assertThat(look.accent()).isEqualTo("neon");
+            assertThat(look.athletes()).isEqualTo(1);
+        });
+    }
+}

@@ -141,24 +141,49 @@ public final class AthletePlans {
         }
         UserAccount account = found.get();
         boolean admin = admins.isAdmin(userId);
-        if (admin && !account.isAdminLivesPlan()) {
+        Instant trialEnds = account.getTrialEndsAt();
+        if (!admin && account.getPlan() == AthletePlan.FREE && trialEnds == null && account.isTrialOwed()
+                && account.getAccountStatus() == AccountStatus.ACTIVE) {
+            trialEnds = startTrial(userId, clock.instant());
+        }
+        return inForce(new Saved(account.getPlan(), account.isAdminLivesPlan(), trialEnds, account.getPlanSince(),
+                account.getCreatedAt()), admin);
+    }
+
+    /**
+     * Un account com'è salvato, con quello che decide il piano in vigore e il suo mese: per chi ha già le righe in mano.
+     *
+     * @param plan           il piano salvato
+     * @param adminLivesPlan se un admin vive il piano salvato invece di «Senza limiti»
+     * @param trialEndsAt    la fine della prova, o null
+     * @param planSince      il giorno in cui un admin ha assegnato il piano, o null
+     * @param createdAt      l'iscrizione
+     */
+    public record Saved(AthletePlan plan, boolean adminLivesPlan, Instant trialEndsAt, Instant planSince,
+            Instant createdAt) {
+    }
+
+    /**
+     * La regola del piano in vigore, senza leggere e senza scrivere niente: per {@link #read}, e per chi ha già le righe
+     * in mano - la pagina «Utenti», che ne ha una per atleta e non chiede il piano riga per riga. Una prova che spetta e
+     * non è ancora partita qui non c'è: parte solo dalla lettura del piano dell'atleta.
+     *
+     * @param admin se l'account è admin ({@link AdminAccounts})
+     */
+    public InForce inForce(Saved saved, boolean admin) {
+        if (admin && !saved.adminLivesPlan()) {
             return new InForce(PlanInForce.UNLIMITED, null, null);
         }
         // La prova è di chi è sul Gratuito e non è admin (revisione del 22/11): un piano assegnato a mano - Pro o
         // Premium a un tester - vince sulla prova, e un admin che sceglie un piano per provarlo lo vive com'è (regola
         // 9 della 2026-11-21 (8)), senza quattordici giorni di Premium sopra.
-        if (!admin && account.getPlan() == AthletePlan.FREE) {
-            Instant now = clock.instant();
-            Instant trialEnds = account.getTrialEndsAt();
-            if (trialEnds == null && account.isTrialOwed() && account.getAccountStatus() == AccountStatus.ACTIVE) {
-                trialEnds = startTrial(userId, now);
-            }
-            if (trialEnds != null && trialEnds.isAfter(now)) {
-                return new InForce(PlanInForce.TRIAL, trialEnds, trialEnds.minus(trialLength));
-            }
+        Instant now = clock.instant();
+        Instant trialEnds = saved.trialEndsAt();
+        if (!admin && saved.plan() == AthletePlan.FREE && trialEnds != null && trialEnds.isAfter(now)) {
+            return new InForce(PlanInForce.TRIAL, trialEnds, trialEnds.minus(trialLength));
         }
-        PlanInForce plan = PlanInForce.of(account.getPlan());
-        return new InForce(plan, null, monthFrom(account, plan));
+        PlanInForce plan = PlanInForce.of(saved.plan());
+        return new InForce(plan, null, monthFrom(saved, plan, now));
     }
 
     /**
@@ -167,12 +192,12 @@ public final class AthletePlans {
      * 0,20 €; senza nessuno dei due, dall'iscrizione. Una prova finita è nel passato: una ancora in corso qui non arriva
      * (sopra è {@link PlanInForce#TRIAL}), tranne per l'admin che vive il Gratuito, che la prova non ce l'ha.
      */
-    private Instant monthFrom(UserAccount account, PlanInForce plan) {
+    private static Instant monthFrom(Saved saved, PlanInForce plan, Instant now) {
         if (plan == PlanInForce.FREE) {
-            Instant trialEnds = account.getTrialEndsAt();
-            return trialEnds != null && !trialEnds.isAfter(clock.instant()) ? trialEnds : account.getCreatedAt();
+            Instant trialEnds = saved.trialEndsAt();
+            return trialEnds != null && !trialEnds.isAfter(now) ? trialEnds : saved.createdAt();
         }
-        return account.getPlanSince() != null ? account.getPlanSince() : account.getCreatedAt();
+        return saved.planSince() != null ? saved.planSince() : saved.createdAt();
     }
 
     /** La fine della prova appena partita, o di quella che un'altra richiesta ha fatto partire un istante prima. */

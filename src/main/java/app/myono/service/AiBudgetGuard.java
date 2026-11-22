@@ -19,6 +19,7 @@ import org.springframework.ai.chat.model.ChatResponse;
 
 import app.myono.model.AiCall;
 import app.myono.model.PlanInForce;
+import app.myono.model.UsedFeature;
 import app.myono.repository.AiCallRepository;
 import app.myono.repository.AiCallMoment;
 import app.myono.util.IdGenerator;
@@ -479,6 +480,7 @@ public class AiBudgetGuard {
             if (daily > 0 && !roomIn(daily, moments, prefix)) {
                 if (prefix == null || PHOTO_PREFIX.equals(prefix)) {
                     securityLog.info("AI {} bucket empty userId={}", prefix == null ? "question" : "photo", userId);
+                    limitTouched(userId, prefix == null ? UsedFeature.Limit.QUESTIONS : UsedFeature.Limit.PHOTOS);
                 }
                 return laneFull(reason, full);
             }
@@ -638,6 +640,7 @@ public class AiBudgetGuard {
             return null;
         }
         securityLog.info("AI athlete token cap reached userId={}", userId);
+        limitTouched(userId, UsedFeature.Limit.SPEND);
         return laneFull("athlete_token_cap", Refusal.DAILY_CAP_REACHED);
     }
 
@@ -1031,6 +1034,27 @@ public class AiBudgetGuard {
             }
         }
         return platformCeiling();
+    }
+
+    /**
+     * Chi conta i limiti toccati per la pagina «App» degli admin (V246; DECISIONI 2026-11-21 (8), regola 10: «quante
+     * volte, per piano, qualcuno arriva al tetto di domande, foto o spesa»). Il registro delle chiamate non lo sa: un
+     * rifiuto non scrive una riga. Un contatore senza chi, per piano in vigore e per limite, in memoria
+     * ({@link FeatureUses}). Dal setter e non dal costruttore, di proposito: è un'aggiunta che non decide niente, e le
+     * prove che costruiscono il guardiano a mano non ne hanno bisogno. Senza, non si conta niente.
+     */
+    @org.springframework.beans.factory.annotation.Autowired(required = false)
+    void countLimitsWith(FeatureUses uses) {
+        this.limitUses = uses;
+    }
+
+    private FeatureUses limitUses;
+
+    /** Un limite toccato, contato per il piano in vigore: un admin «Senza limiti» non ne ha uno da contare. */
+    private void limitTouched(UUID userId, UsedFeature.Limit limit) {
+        if (limitUses != null) {
+            limitUses.count(UsedFeature.limitOf(plans.of(userId), limit));
+        }
     }
 
     /**

@@ -2001,6 +2001,14 @@ input[type="file"] {
 .onboarding-gym-count { display: flex; flex-wrap: wrap; gap: 8px; }
 .onboarding-gym-count .programme-pill { min-width: 44px; padding: 8px; text-decoration: none; color: inherit; }
 .onboarding-gym-count .programme-pill.is-on { border-color: var(--accent-line); color: var(--accent-text); }
+/* Il periodo della pagina «App» degli admin (22/11): tre collegamenti a ?giorni=, accesi con la classe come i giorni qui
+   sopra. Il resto - la larghezza di un terzo, il fianco - e' quello di ogni pastiglia di .programme-kinds. */
+.admin-periods .programme-pill { text-decoration: none; color: inherit; }
+.admin-periods .programme-pill.is-on { border-color: var(--accent-line); color: var(--accent-text); }
+/* Il piano a destra delle righe di «Utenti» (22/11, la cattura approvata): una colonna larga uguale su ogni riga, e le due
+   parole di «Senza limiti» e «Prova Premium» vanno a capo dentro di lei, come nel mock - su una riga sola si prendevano
+   i punti della riga piccola, che a 360 finiva nei puntini. */
+.admin-users .record-tile.body-row .record-state { width: 72px; min-width: 72px; white-space: normal; }
 .onboarding-gym-day { display: grid; gap: 8px; }
 .onboarding-gym-day-name { margin: 0; }
 

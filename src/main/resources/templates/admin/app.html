@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<!--
+  «App», solo per gli admin (22/11, DECISIONI 2026-11-21 (8), regola 10; 2026-11-22 (6), punto 8; DA-FARE §97, lotto 7),
+  come la cattura approvata da Luca: il periodo in alto (7, 30, 90 giorni), poi una colonna di barre orizzontali con la
+  percentuale scritta accanto, la piu' usata in cima, niente torte. Le barre sono quelle delle zone del battito
+  (.zone-list, .zone-fill con le classi fill-N), dentro a una .card.
+
+  Il periodo e' fatto di collegamenti (?giorni=), non di caselle: funziona senza script, e la pastiglia accesa e' quella
+  del periodo che il server ha usato (is-on, come i giorni della configurazione).
+
+  Contato senza sapere chi (AppUsageReport): le persone vengono dalle tabelle che hanno gia' l'atleta, e la riga che non
+  ne ha una («Riorganizza») dice solo gli usi.
+-->
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout :: page(~{::title}, ~{::main})}" lang="en">
+<head>
+    <title th:text="#{admin.app.title}">App</title>
+</head>
+<body>
+<main class="app-shell admin-app">
+    <div th:replace="~{fragments/back-link :: back(@{/dashboard})}">Back.</div>
+
+    <header class="page-top">
+        <h1 class="page-title" th:text="#{admin.app.title}">App</h1>
+        <p class="muted" th:text="#{admin.app.lead}">What Myono is used for.</p>
+    </header>
+
+    <nav class="programme-kinds admin-periods" aria-label="Periodo">
+        <a class="programme-pill" th:each="days : ${periods}" th:href="@{/admin/app(giorni=${days})}"
+           th:classappend="${days == usage.days()} ? 'is-on'"
+           th:attr="aria-current=${days == usage.days()} ? 'page' : null"
+           th:text="#{admin.app.period(${days})}">30 days</a>
+    </nav>
+    <p class="muted profile-sheet-note"
+       th:text="#{admin.app.summary(${usage.days()}, ${usage.active()}, ${usage.uses()})}">Last 30 days.</p>
+
+    <h2 class="page-section-h" th:text="#{admin.app.features}">The features</h2>
+    <div class="card" th:unless="${usage.features().isEmpty()}">
+        <ul class="zone-list">
+            <li class="zone" th:each="bar : ${usage.features()}">
+                <th:block th:replace="~{admin/app :: bar(${bar})}"></th:block>
+            </li>
+        </ul>
+    </div>
+    <p class="muted" th:if="${usage.features().isEmpty()}" th:text="#{admin.app.featuresEmpty}">No feature used.</p>
+
+    <h2 class="page-section-h" th:text="#{admin.app.pairs}">Started and finished</h2>
+    <div class="card">
+        <ul class="zone-list">
+            <li class="zone" th:each="bar : ${usage.pairs()}">
+                <th:block th:replace="~{admin/app :: bar(${bar})}"></th:block>
+            </li>
+        </ul>
+    </div>
+
+    <h2 class="page-section-h" th:text="#{admin.app.devices}">Device</h2>
+    <div class="card">
+        <ul class="zone-list">
+            <li class="zone" th:each="bar : ${usage.devices()}">
+                <th:block th:replace="~{admin/app :: bar(${bar})}"></th:block>
+            </li>
+        </ul>
+    </div>
+
+    <h2 class="page-section-h" th:text="#{admin.app.limits}">Limits reached</h2>
+    <div class="card profile-rows">
+        <ul class="record-list">
+            <li class="record-tile body-row" th:each="plan : ${usage.limits()}">
+                <div class="record-open">
+                    <span class="record-head">
+                        <span class="record-what" th:text="#{${plan.planKey()}}">Free</span>
+                        <span class="record-sub"
+                              th:text="#{admin.app.limits.sub(${plan.questions()}, ${plan.photos()}, ${plan.spend()})}">Questions 23</span>
+                    </span>
+                    <span class="record-state" th:text="${plan.total()}">27</span>
+                </div>
+            </li>
+        </ul>
+    </div>
+
+    <h2 class="page-section-h" th:text="#{admin.app.back}">Who comes back</h2>
+    <p class="muted profile-sheet-note"
+       th:text="#{admin.app.back.cohort(${usage.enrolled()}, ${when.formatDate(usage.cohortFrom(), 'd MMMM')},
+                ${when.formatDate(usage.cohortTo(), 'd MMMM')})}">The 23 members.</p>
+    <div class="card">
+        <ul class="zone-list">
+            <li class="zone" th:each="bar : ${usage.returning()}">
+                <th:block th:replace="~{admin/app :: bar(${bar})}"></th:block>
+            </li>
+        </ul>
+    </div>
+
+    <h2 class="page-section-h" th:text="#{admin.app.looks}">Themes and palettes</h2>
+    <p class="muted profile-sheet-note" th:text="#{admin.app.looks.styles(${usage.active()})}">The style.</p>
+    <div class="card">
+        <ul class="zone-list">
+            <li class="zone" th:each="bar : ${usage.styles()}">
+                <th:block th:replace="~{admin/app :: bar(${bar})}"></th:block>
+            </li>
+        </ul>
+    </div>
+    <p class="muted profile-sheet-note" th:text="#{admin.app.looks.accents}">The palette.</p>
+    <div class="card">
+        <ul class="zone-list">
+            <li class="zone" th:each="bar : ${usage.accents()}">
+                <th:block th:replace="~{admin/app :: bar(${bar})}"></th:block>
+            </li>
+        </ul>
+    </div>
+</main>
+
+<!--/* Una barra: il nome, la riga piccola con i suoi numeri, la barra e la percentuale. Dopo </main>, perche' ha un
+     parametro (src/main/resources/templates/CLAUDE.md). */-->
+<th:block th:fragment="bar(bar)">
+    <span class="zone-name"><span th:text="#{${bar.nameKey()}}">Question to the coach</span><br><span class="zone-range"
+          th:text="${bar.second() == null} ? #{${bar.subKey()}(${bar.first()})}
+                   : #{${bar.subKey()}(${bar.first()}, ${bar.second()})}">812 uses · 41 people</span></span>
+    <span class="zone-bar"><span class="zone-fill" th:classappend="${bar.fill()}"></span></span>
+    <span class="zone-pct" th:text="${bar.percent()} + '%'">21%</span>
+</th:block>
+</body>
+</html>

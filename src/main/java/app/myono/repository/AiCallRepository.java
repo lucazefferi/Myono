@@ -190,6 +190,32 @@ public interface AiCallRepository extends JpaRepository<AiCall, UUID> {
     java.util.List<MonthSpend> spentInTheMonthBefore(@Param("userId") UUID userId, @Param("month") Instant month,
             @Param("week") Instant week, @Param("day") Instant day);
 
+    /** {@link ModelSpend} with the athlete it belongs to, for the «Utenti» page of the admins. */
+    interface UserModelSpend extends ModelSpend {
+        UUID getUserId();
+    }
+
+    /**
+     * {@link ModelSpend} per athlete and model, for the athletes of one page of «Utenti» (22/11, DECISIONI 2026-11-21 (8),
+     * regola 9: «ogni riga degli utenti deve mostrare il costo AI di oggi, il costo AI del mese»). One query for the page,
+     * never one per row, on the {@code (user_id, created_at)} index. Not one athlete's on purpose, like
+     * {@link #spendByModelAcrossAllUsers}: only an admin reaches it ({@code AdminGate}).
+     */
+    @Query("""
+            SELECT c.userId AS userId, c.model AS model,
+                   COALESCE(SUM(CASE WHEN c.createdAt >= :day THEN c.inputTokens END), 0) AS todayInput,
+                   COALESCE(SUM(CASE WHEN c.createdAt >= :day THEN c.cachedInputTokens END), 0) AS todayCached,
+                   COALESCE(SUM(CASE WHEN c.createdAt >= :day THEN c.outputTokens END), 0) AS todayOutput,
+                   COALESCE(SUM(c.inputTokens), 0) AS monthInput,
+                   COALESCE(SUM(c.cachedInputTokens), 0) AS monthCached,
+                   COALESCE(SUM(c.outputTokens), 0) AS monthOutput
+            FROM AiCall c
+            WHERE c.userId IN :userIds AND c.createdAt >= :month
+            GROUP BY c.userId, c.model
+            """)
+    java.util.List<UserModelSpend> spendByUserAndModel(@Param("userIds") java.util.Collection<UUID> userIds,
+            @Param("month") Instant month, @Param("day") Instant day);
+
     /** What {@link #tokensByFeatureSince} returns: one feature, the tokens its rows wrote, and its rows without any. */
     interface FeatureTokens {
         String getFeature();
