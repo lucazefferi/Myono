@@ -134,6 +134,19 @@
       in the tone the athlete chose.
     */-->
     <th:block th:replace="~{fragments/box-comment :: forBox('LAST_SESSION')}"></th:block>
+    <!--/* SOTTO IL COMMENTO, LA RICHIESTA DEGLI SCREENSHOT (Davide, 22/11: «quando entra un allenamento e lui non ha i dati
+         precisi, soprattutto nella corsa, deve fare un commento in home sotto dicendo sempre carica gli screenshot del tuo
+         dispositivo di rilevamento, così posso approfondire maggiormente il tuo allenamento»). La scrive il server, non il
+         modello: c'è sempre, non costa niente, e apre lo stesso foglio di «Carica foto o file .FIT». Solo per l'allenamento più
+         recente con la sola distanza, il tempo e il passo (ActivitySummary.onlyTheBasics). */-->
+    <th:block th:with="newest=${#lists.isEmpty(latest.sessions()) ? null : latest.sessions()[0].activity()}">
+        <a th:if="${newest != null and newest.onlyTheBasics()}" class="last-session-ask"
+           th:href="@{/dashboard(dati=${newest.id()})} + '#carica-' + ${newest.id()}"
+           th:attr="data-sheet-open=${'carica-' + newest.id()}">
+            <span th:replace="~{fragments/icons :: icon('upload')}"></span>
+            <span th:text="#{lastSession.askScreenshots}">Upload your device's screenshots, so I can go deeper into this workout.</span>
+        </a>
+    </th:block>
 </section>
 
 

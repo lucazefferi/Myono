@@ -2846,6 +2846,10 @@ informativo senza vendor lock-in.
 > misura**: tessera da 28 (sulla home era 22, nello storico 32), con le icone di prima (`docs/DECISIONI.md`, 2026-10-24 (11)).
 > **[v4.267] (2026-10-24)** **Tutti i bottoni a icona hanno la stessa tessera, da 27, con il segno da 17**: sostituisce il
 > 28 del [v4.266] e il 32 di prima (`docs/DECISIONI.md`, 2026-10-24 (12)).
+> **[v4.585] (2026-11-22)** **Sotto il commento di «Ultima sessione», la richiesta degli screenshot**: quando l'ultimo
+> allenamento di corsa, trail, bici o nuoto ha solo distanza, tempo e passo, sotto il commento *«Carica gli screenshot del tuo
+> dispositivo di rilevamento: così posso approfondire il tuo allenamento.»*, che apre il foglio del caricamento; e il commento lo
+> legge comunque contro il programma e i passi di sempre (`docs/DECISIONI.md`, 2026-11-22 (2)).
 > **[v4.268] (2026-10-24)** **«Ultima sessione»: condividi, grafici e la X nella riga; «Carica foto o file .FIT» sotto
 > alle caselle**, al posto dei grafici con il «+» e della X nell'angolo della carta (`docs/DECISIONI.md`, 2026-10-24 (15)).
 > **[v4.269] (2026-10-24)** **«Carica foto o file .FIT» anche nella pagina dell'allenamento** (quella di un'attività e

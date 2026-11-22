@@ -19652,6 +19652,11 @@ details.plan-create-exercise-card[data-block-kind][open] {
    elemento. */
 .schedule-plan .schedule-plan-add,
 .schedule-plan .schedule-plan-add:active,
+/* La richiesta degli screenshot sotto il commento dell'ultima seduta (22/11): una riga che apre il foglio del caricamento, con
+   la sagoma del caricamento davanti; la sua frase va a capo, è il solo invito della carta. */
+.last-session-ask { display: flex; align-items: flex-start; gap: 8px; margin-top: 8px; font-size: 14px; line-height: 1.4;
+  color: var(--accent-text); text-decoration: none; }
+.last-session-ask .ico { flex: none; width: 18px; height: 18px; margin-top: 1px; }
 a.workout-load,
 a.workout-load:active {
   display: block;

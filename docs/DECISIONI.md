@@ -213,6 +213,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-11-20 (2) — I referti medici: per zona, il testo e non l'anagrafica, il coach li conosce sempre e la home si riscrive a ogni referto
 - 2026-11-17 — La carta Oggi si riscrive solo quando la condizione cambia fascia, ha sempre la riga «Chiedi», e la frase di riserva è un consiglio
 - 2026-11-22 — Gli atleti all'estero: la chat divide i giorni con la loro mezzanotte; il lavoro notturno dei piani andava già bene
+- 2026-11-22 (2) — Un allenamento si legge con i dati che ha: in chat la lettura senza ripetere lo schermo, in Home il commento ragionato e la richiesta degli screenshot
 
 ### Allenamenti, schede, programmi, calendario e percorso dell'atleta
 
@@ -51773,4 +51774,41 @@ pastiglia, e le parole come le altre, non in maiuscoletto; il colore è l'accent
 
 Provato: `SharingAWorkoutTest.saveAndShareSitUnderTheCard`, rossa sul template di prima; il foglio reso in Chromium a 360 e 390, in
 Galassia e in Bento, con e senza «Condividi» (righe a 60 punti di passo, i due bottoni uguali).
+
+## 2026-11-22 (2) — Un allenamento si legge con i dati che ha: in chat la lettura senza ripetere lo schermo, in Home il commento ragionato e la richiesta degli screenshot
+
+Davide, 22/11 notte, con cinque catture della chat sull'analisi di una corsa da screenshot Garmin e una della Home: *«fa una
+disamina estremamente approfondita e tecnica e va benissimo, è un po' prolissa e ripete quelli che sono i dati che sono già
+evidenti dal grafico [...] non semplificarlo [...] deve evitare di ripetere dati che sono già evidenti»*; e della Home: *«quando
+entra un allenamento e lui non ha i dati precisi [...] fa un commento [...] estremamente generico e inutile. [...] deve fare un
+commento in home sotto dicendo sempre carica gli screenshot del tuo dispositivo di rilevamento, così posso approfondire maggiormente
+il tuo allenamento, e deve comunque in ogni modo dare un messaggio che è un po' ragionato»*.
+
+**Prima.** Il blocco `PHOTOS` della chat chiedeva la forma del 17/10 (Luca, con Gemini accanto): i tempi uno per riga, poi quale
+media dice il vero, poi la parte di lavoro. Il modello ripeteva l'elenco dei tempi, dei passi e delle medie che l'atleta ha sullo
+schermo, e la risposta arrivava a sei schermate. In Home la carta dell'ultima seduta non sapeva quando una corsa aveva solo distanza
+e tempo (Garmin a Salute non manda battito, cadenza, giri), e il commento parlava della settimana e del dolore, non della corsa.
+
+**Ora.**
+- **In chat** (`CoachPrompt`, blocco `PHOTOS`): le stesse letture - quale media dice il vero, la parte di lavoro, e le dinamiche lette
+  insieme (cadenza, contatto col suolo, rapporto verticale, potenza, zone) - in prosa, e mai l'elenco di quello che lo schermo
+  mostra: una cifra solo come prova di una lettura, una volta. Profonda quanto i dati, non più lunga.
+- **In Home, la regola dei dati la dice Java** (`ActivitySummary.onlyTheBasics`): corsa, trail, bici o nuoto senza battito, cadenza
+  né potenza. Sotto quella seduta la carta scrive al modello `DETAIL: only distance, time and pace`, e la regola `READ_THE_DETAIL`
+  gli chiede comunque una lettura da allenatore: il programma contro il fatto, il passo contro i suoi passi di sempre per quel tipo
+  di seduta (il facile era facile?), cosa vuol dire per i giorni dopo, e in poche parole cosa non si può dire senza il resto. Con i
+  dati, la seduta smontata come in chat, senza ripetere lo schermo. La regola entra nell'impronta del prompt: i commenti scritti
+  prima si riscrivono.
+- **Sotto il commento, la richiesta degli screenshot la scrive la pagina, non il modello** (`fragments/last-session`,
+  `.last-session-ask`): *«Carica gli screenshot del tuo dispositivo di rilevamento: così posso approfondire il tuo allenamento.»*, che
+  apre il foglio di «Carica foto o file .FIT» di quell'allenamento. C'è sempre quando l'ultimo allenamento ha solo le basi, non costa
+  niente, e il modello non la deve ricordare.
+
+**La forma del 17/10 è superata**, per la parte dell'elenco: era di Luca, e la sostituisce la richiesta di Davide; le tre letture
+restano. **Non fatto**: un tetto di parole alla risposta in chat. Lo chiede la regola («profonda quanto i dati, non più lunga»), non un
+numero: un tetto taglierebbe proprio le analisi lunghe che Davide vuole tenere.
+
+Provato: `CoachAnswerShapeTest` sulla forma nuova; `TheCoachReadsTheLapsTest.aRunWithOnlyTheBasicsSaysSo` (la riga sui dati c'è con
+la sola distanza e manca con battito e giri); `AWorkoutTakesItsWatchDataTest.aBareWorkoutAsksForTheScreenshots`, sulla carta resa;
+la carta resa in Chromium a 360 e 390, in Galassia e in Bento.
 

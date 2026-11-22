@@ -137,6 +137,32 @@ class AWorkoutTakesItsWatchDataTest {
                 .isGreaterThan(html.indexOf("last-session-charts", tools)).isLessThan(html.indexOf("class=\"metric-grid\""));
     }
 
+    /**
+     * Davide, 22/11: sotto il commento dell'ultima seduta, quando l'allenamento ha solo distanza e tempo, sempre la richiesta
+     * degli screenshot del dispositivo, che apre il foglio di quell'allenamento; con il battito no.
+     */
+    @Test
+    @DisplayName("sotto il commento la richiesta degli screenshot, solo per l'ultimo allenamento senza i dati del dispositivo")
+    void aBareWorkoutAsksForTheScreenshots() {
+        UUID today = UUID.randomUUID();
+        String html = card(today, UUID.randomUUID(), context -> { });
+        int ask = html.indexOf("class=\"last-session-ask\"");
+        assertThat(ask).as("la richiesta c'è").isPositive();
+        String link = html.substring(ask, html.indexOf("</a>", ask));
+        assertThat(link).contains("data-sheet-open=\"carica-" + today + "\"")
+                .contains("Carica gli screenshot del tuo dispositivo");
+        assertThat(html.indexOf("id=\"carica-" + today + "\"")).as("e il foglio che apre c'è").isPositive();
+
+        ActivitySummary measured = new ActivitySummary(today, Instant.parse("2026-10-13T16:33:00Z"), SportType.RUNNING.id(),
+                null, 2029, 6000.0, 338.2, 150, 172, null, 170, null, 500, "WATCH", null, null, null, null);
+        String rich = TheGymCardAlwaysHasFourTilesTest.process("fragments/last-session", "lastSession", context -> {
+            context.setVariable("trainingDays", List.of(new TrainingDay(LocalDate.parse("2026-10-13"),
+                    List.of(new LastSessionCard(measured, null, WorkoutRating.none(), null)), List.of())));
+            context.setVariable("when", new AthleteTimeFormat(java.time.ZoneId.of("Europe/Rome")));
+        });
+        assertThat(rich).as("con il battito e la cadenza la richiesta non c'è").doesNotContain("last-session-ask");
+    }
+
     @Test
     @DisplayName("?dati=id manda aperto il foglio di quell'allenamento, e solo quello")
     void theAddressOpensOneSheet() {

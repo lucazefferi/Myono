@@ -203,6 +203,33 @@ class TheCoachReadsTheLapsTest {
                 new CoachTopicPolicy(), activities, new DaysOff(new app.myono.service.WeekAvailabilityService(mock(app.myono.repository.WeekAvailabilityRepository.class))));
     }
 
+    /**
+     * Davide, 22/11: la corsa arrivata da Salute con la sola distanza e il tempo, e un commento in Home «estremamente generico e
+     * inutile». La carta dice al modello che la seduta ha solo quello, e lui la legge con quello (READ_THE_DETAIL); una corsa
+     * con battito e giri no, e quella si smonta.
+     */
+    @Test
+    @DisplayName("una corsa con la sola distanza e il tempo lo dice alla carta; una con battito e giri no")
+    void aRunWithOnlyTheBasicsSaysSo() {
+        ActivityQueryService activities = mock(ActivityQueryService.class);
+        ActivitySummary bare = new ActivitySummary(UUID.randomUUID(), Instant.parse("2026-11-21T14:44:00Z"),
+                SportType.RUNNING.id(), null, 2293, 7010.0, 327.0, null, null, null, null, null, 574,
+                "HEALTHKIT", null, null, null, null);
+        when(activities.lapsOf(eq(ATHLETE), any())).thenReturn(Map.of());
+
+        StringBuilder text = new StringBuilder();
+        home(activities).appendSessions(text, ATHLETE, List.of(bare), 1, ROME, LocalDate.of(2026, 11, 21));
+        assertThat(bare.onlyTheBasics()).isTrue();
+        assertThat(text.toString()).contains(DashboardCommentService.ONLY_THE_BASICS);
+
+        ActivityQueryService withLaps = aRunWithLaps();
+        ActivitySummary measured = withLaps.newest(ATHLETE, null).get(0);
+        StringBuilder rich = new StringBuilder();
+        home(withLaps).appendSessions(rich, ATHLETE, List.of(measured), 1, ROME, LocalDate.of(2026, 9, 25));
+        assertThat(measured.onlyTheBasics()).isFalse();
+        assertThat(rich.toString()).doesNotContain(DashboardCommentService.ONLY_THE_BASICS);
+    }
+
     @Test
     @DisplayName("la carta dell'ultima seduta legge i lap della seduta, sotto al suo riepilogo")
     void theLastSessionCardReadsTheLaps() {

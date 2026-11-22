@@ -118,4 +118,19 @@ public record ActivitySummary(
     public String describePace() {
         return Pace.perKm(paceSecondsPerKm);
     }
+
+    /** Le discipline in cui un dispositivo misura il battito, la cadenza o la potenza, e lo screenshot li porta. */
+    private static final java.util.Set<app.myono.model.SportType> MEASURED_ON_THE_WRIST = java.util.EnumSet.of(
+            app.myono.model.SportType.RUNNING, app.myono.model.SportType.TRAIL, app.myono.model.SportType.CYCLING,
+            app.myono.model.SportType.SWIMMING);
+
+    /**
+     * Un allenamento di corsa, trail, bici o nuoto arrivato con la sola distanza, il tempo e il passo: niente battito,
+     * cadenza né potenza (Davide, 22/11: Garmin a Salute non li manda). Il commento in Home lo legge con quello che c'è e
+     * sotto chiede gli screenshot del dispositivo; con quei dati lo smonta. Una regola sola per la pagina e per il prompt.
+     */
+    public boolean onlyTheBasics() {
+        return MEASURED_ON_THE_WRIST.contains(app.myono.model.SportType.normalize(sportType))
+                && avgHeartRate == null && avgCadence == null && avgPowerWatts == null;
+    }
 }
