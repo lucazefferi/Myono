@@ -163,7 +163,7 @@ class TheLiveRunPagesRenderTest {
     void theHomeStartsAWorkout() throws Exception {
         String sheet = TemplatePages.element(new HomePages().render(Map.of()), "id=\"add-activity\"");
         assertThat(sheet).contains("Inizia un allenamento").contains("href=\"/allenamento\"");
-        assertThat(sheet.indexOf("href=\"/allenamento\"")).as("prima di «Programma» e «Registra»")
-                .isLessThan(sheet.indexOf("/planned"));
+        assertThat(sheet.indexOf("href=\"/allenamento\"")).as("prima di «Registra»")
+                .isLessThan(sheet.indexOf("data-sheet-open=\"manual-sheet\""));
     }
 }

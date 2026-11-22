@@ -31,7 +31,7 @@
                th:if="${dataFor != null and dataKey != null and dataFor == loadOnto}"
                th:classappend="${dataKey == 'activity.addData.fit.queued'} ? 'alert-success' : 'alert-error'"
                th:text="#{${dataKey}}">File received.</p>
-            <a th:replace="~{fragments/last-session :: workoutLoad(${loadOnto}, '/sessions/' + ${workout.id()})}"></a>
+            <div th:replace="~{fragments/last-session :: workoutLoad(${loadOnto}, '/sessions/' + ${workout.id()})}"></div>
         </div>
         <th:block th:with="sportName=${workout.sport() != null ? workout.sport().name() : 'STRENGTH'}">
             <th:block th:replace="~{fragments/last-session :: addDataSheet(${loadOnto}, ${sportName}, ${workout.startedAt()},

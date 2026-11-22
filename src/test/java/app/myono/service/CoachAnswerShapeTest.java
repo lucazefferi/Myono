@@ -121,23 +121,25 @@ class CoachAnswerShapeTest {
 
     /**
      * Luca, 17/10, con la risposta del coach a cinque screenshot Garmin di un 4x800 accanto a quella di Gemini: <i>«Deve
-     * commentare i dati come gemini»</i>. Il coach aveva tutti i numeri in un blocco solo, la media 5:44 accanto al picco
-     * 3:38 senza il passo delle ripetute, e in fondo una frase di sistema («l'associazione dei dettagli non e' stata
-     * completata in questo passaggio»). Gemini separa i tempi, dice quale media racconta il vero e cosa la sporca, e legge
-     * le ripetute da sole. Il prompt chiede quei tre passi, in quell'ordine; e la nota di uno screen gia' registrato chiede
-     * una frase che l'atleta capisca.
+     * commentare i dati come gemini»</i> - dire quale media racconta il vero e cosa la sporca, e leggere le ripetute da sole.
+     * Davide, 22/11, con l'analisi di una corsa da cinque screenshot: approfondita e giusta, ma <i>«un po' prolissa e ripete
+     * quelli che sono i dati che sono già evidenti dal grafico»</i>. Il prompt tiene le letture e toglie l'elenco: niente
+     * tempi uno per riga, nessun riepilogo delle medie, una cifra solo come prova di una lettura.
      */
     @Test
-    @DisplayName("uno screen dell'allenamento si legge come un allenatore: i tempi, la media vera, la parte di lavoro")
+    @DisplayName("uno screen dell'allenamento si legge come un allenatore, senza ripetere quello che l'atleta vede")
     void aWatchScreenshotIsReadPartByPart() throws IOException {
         String prompt = read(PROMPT);
 
-        int times = prompt.indexOf("1. THE TIMES");
-        int average = prompt.indexOf("2. WHICH AVERAGE TELLS THE TRUTH");
-        int work = prompt.indexOf("3. THE WORK ITSELF");
-        assertThat(times).as("i tempi, uno per riga").isPositive();
-        assertThat(average).as("la media vera, dopo i tempi").isGreaterThan(times);
+        assertThat(prompt).as("i tempi non si elencano più").doesNotContain("1. THE TIMES");
+        int never = prompt.indexOf("NEVER list back what it shows");
+        int average = prompt.indexOf("WHICH AVERAGE TELLS THE TRUTH");
+        int work = prompt.indexOf("THE WORK ITSELF");
+        int dynamics = prompt.indexOf("THE DYNAMICS");
+        assertThat(never).as("prima di tutto, non ripetere lo schermo").isPositive();
+        assertThat(average).as("la media vera").isGreaterThan(never);
         assertThat(work).as("la parte di lavoro, dopo la media").isGreaterThan(average);
+        assertThat(dynamics).as("e le dinamiche lette insieme").isGreaterThan(work);
         assertThat(prompt).as("i passi si leggono, non si calcolano").contains("Quote only paces the screen or the laps show");
 
         assertThat(read(Path.of("src/main/java/app/myono/service/CoachOperations.java")))

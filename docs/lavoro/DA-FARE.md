@@ -4552,6 +4552,11 @@ Luca, 21/11: i piani del business plan (`docs/DECISIONI.md`, 2026-11-07 (27) e 2
   degli iscritti, il piano di ognuno da scegliere e l'attivazione di chi è in attesa, con una riga di registro per ogni
   cambio; su ogni riga il costo dell'AI di oggi e del mese, l'ultimo accesso, le aperture di oggi e quelle del mese
   (una tabella nuova, una riga per atleta e per giorno, 90 giorni; l'informativa la nomina).
+- **La pagina «App» per gli admin** (2026-11-21 (8), regola 10): nel menu laterale accanto a «Utenti», le funzioni
+  principali con la percentuale d'uso sul totale (e numero di usi e di persone), su 7, 30 o 90 giorni; temi e palette in
+  percentuale sugli atleti attivi, dalle preferenze salvate; e chi usa ogni funzione, iniziate e finite, il dispositivo, i
+  limiti toccati per piano, chi torna dopo 1, 7 e 30 giorni. Gli usi si contano senza chi, un contatore per funzione e
+  per giorno, tenuto 90 giorni: è la S7, con la voce nell'informativa. Catture prima.
 - **Il ruolo admin** (2026-11-21 (8), regola 9): `ADMIN_ACCOUNTS` su Railway, Luca e Davide, al posto di
   `AI_UNLIMITED_ACCOUNTS` e `AI_CONTEXT_ACCOUNTS` (si tolgono quando il ruolo c'è, insieme alle loro righe in
   `OPERAZIONI.md`): senza tetti, il menu «Uso di oggi» e il contesto della chat, la pagina «Utenti». Controllato a ogni

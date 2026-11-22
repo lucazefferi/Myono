@@ -62,6 +62,8 @@ class ThePromptDecidesItsOwnGenerationTest {
     void theGenerationIsDerivedFromThePrompt() throws Exception {
         String atteso = "p" + digest((String) read("COMMENT_RULES")
                 + (String) read("JUDGE_BY_EXERCISES")
+                // Come si legge una seduta secondo quanti dati ha (22/11): in DashboardCommentService.
+                + (String) read("READ_THE_DETAIL") + (String) read("ONLY_THE_BASICS")
                 + EnergyBalanceFacts.INSTRUCTIONS
                 + RecoveryFacts.INSTRUCTIONS
                 // Le regole che restano dentro (02/11): un riquadro scritto prima poteva ancora citarne una.

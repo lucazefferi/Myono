@@ -194,21 +194,27 @@ class TheLastSessionTakesAFingerTest {
     }
 
     /**
-     * <b>«Carica foto o file .FIT» sotto alle caselle</b> (24/10, mock A): era l'icona dei grafici con il «+», l'ultima della
-     * riga e attaccata al bordo (<i>«troppo attaccata al bordo destro»</i>). Tratteggiato come «+ Aggiungi una scheda a un
-     * giorno», a tutta larghezza, senza la faccia dei bottoni: un comando che aggiunge, non il comando della pagina.
+     * <b>«Carica foto, screen o file .FIT» sotto alle caselle</b> (24/10, mock A): era l'icona dei grafici con il «+», l'ultima
+     * della riga e attaccata al bordo. Tratteggiato dal 24/10, un bottone secondario per un giorno, e dal 22/11 la tessera di
+     * «Avvia o registra un allenamento» (Luca: <i>«stesso stile del bottone che c'è ora in alto [...] ma anziché l'icona del
+     * più c'è l'icona del caricamento in color dettaglio»</i>): il quadrato da 32 nel colore di dettaglio, senza le barre del
+     * «+», e la frase su una riga.
      */
     @Test
-    @DisplayName("«Carica foto o file .FIT» e' un tratteggiato a tutta larghezza sotto alle caselle")
+    @DisplayName("«Carica foto, screen o file .FIT» e' la tessera di «Avvia o registra», con il caricamento nel quadrato di dettaglio (22/11)")
     void theUploadIsADashedCommand() throws IOException {
         Cascade css = Cascade.app();
-        List<El> load = with(with(CARD, El.of("div.last-session-block")), El.of("a.workout-load").at(false, true));
+        List<El> row = with(with(CARD, El.of("div.last-session-block")), El.of("div.next-commands.next-commands-one.workout-load-row"));
+        List<El> open = with(row, El.of("a.manual-entry.manual-entry-open.workout-load").at(false, true));
+        List<El> square = with(open, El.of("span.manual-entry-plus.manual-entry-upload"));
         for (Context context : List.of(Context.PHONE, Context.PHONE_WITHOUT_SCRIPT)) {
-            assertThat(value(css, load, "border", context)).isEqualTo("1.5px dashed var(--line)");
-            assertThat(value(css, load, "width", context)).isEqualTo("100%");
-            assertThat(value(css, load, "display", context)).isEqualTo("flex");
-            assertThat(value(css, load, "box-shadow", context)).isEqualTo("none");
-            assertThat(px(css, load, "min-height", context)).isGreaterThanOrEqualTo(44);
+            assertThat(value(css, open, "display", context)).isEqualTo("grid");
+            assertThat(value(css, open, "grid-template-columns", context)).isEqualTo("32px minmax(0, 1fr)");
+            assertThat(String.valueOf(value(css, open, "border", context))).doesNotContain("dashed");
+            assertThat(value(css, square, "background", context)).isEqualTo("var(--accent-2)");
+            assertThat(value(css, square, "color", context)).isEqualTo("var(--on-accent-2)");
+            assertThat(value(css, square, "width", context)).isEqualTo("32px");
+            assertThat(css.winner(square, "content", context, "::before").value()).isEqualTo("none");
         }
     }
 

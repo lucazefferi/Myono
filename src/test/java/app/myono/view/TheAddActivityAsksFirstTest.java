@@ -23,13 +23,13 @@ class TheAddActivityAsksFirstTest {
     }
 
     @Test
-    @DisplayName("il foglio di scelta ha due righe: programma (Nuova seduta dell'agenda, torna qui) e registra (?inserisci)")
+    @DisplayName("il foglio di scelta ha due strade, avvia e registra (?inserisci); programmare sta nel Calendario (22/11)")
     void twoWaysIn() throws Exception {
         String sheet = choice(new HomePages().render(Map.of()));
 
         assertThat(sheet).contains(">Che attività aggiungi?<");
-        String plan = TemplatePages.element(sheet, "href=\"/planned?nuova=&amp;da=dashboard#new-session\"");
-        assertThat(plan).contains("Programma un&#39;attività");
+        assertThat(sheet).as("Davide, 22/11: «togli programma e lascia solo avvia o registra»")
+                .doesNotContain("/planned?nuova").doesNotContain("Programma un&#39;attività");
         String done = TemplatePages.element(sheet, "href=\"/dashboard?inserisci=#sezione-allenamenti\"");
         assertThat(done).contains("Registra un&#39;attività").contains("data-sheet-open=\"manual-sheet\"")
                 .as("con lo script chiude la scelta prima di aprire l'altro foglio, senza impilarli")
@@ -42,7 +42,7 @@ class TheAddActivityAsksFirstTest {
      * «Crea un piano».
      */
     @Test
-    @DisplayName("il foglio ha tre righe, avvia, programma e registra: niente gare né eventi (03/11)")
+    @DisplayName("il foglio ha avvia e registra: niente gare né eventi (03/11)")
     void noRaceOrEvent() throws Exception {
         String page = new HomePages().render(Map.of());
         String sheet = choice(page);
