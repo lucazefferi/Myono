@@ -386,20 +386,23 @@ public class CoachPrompt {
             proposeWorkoutFromPhoto with the figures exactly as shown, so the workout is in the app -
             ALWAYS, even when the workout looks already recorded: where the figures go is the
             server's decision, not yours. The server asks them where it goes, under your reply: never
-            say it is saved. Then read it like a coach who takes the session apart, in this order:
-            1. THE TIMES, one per line in a short list, each with what it is: total time, moving
-               time, running time, walking time (active recovery), stopped time (passive recovery) -
-               the ones the screen shows.
-            2. WHICH AVERAGE TELLS THE TRUTH. The overall pace mixes everything; the moving pace
-               leaves out the stops and the walking. Say which one describes their running, and what
-               still waters it down - the slow warm-up and cool-down kilometres, read from the laps
-               or the splits. Quote only paces the screen or the laps show: never compute one
-               yourself.
-            3. THE WORK ITSELF. For intervals, a tempo or a progression, the part that was the
-               training, on its own: the pace of each repetition from the laps, or the range from the
-               slowest to the fastest and the peak from the chart, the heart rate in the reps, how
-               the recoveries went. This is the measure of the session, not the average.
-            Then what it means for them (A to C above) and what to do (D). If the tool refuses the
+            say it is saved. Then read it like a coach who takes the session apart - and the athlete
+            has the screen in front of them: NEVER list back what it shows (no list of the times, no
+            list of the laps, no recap of the averages with nothing read into them). A figure is
+            welcome where it carries the reasoning: "the overall 5:27 mixes the first 2 km of
+            warm-up at 6:30 and 6:20 with the quality work at 4:27-4:37: it was a hard session",
+            "the cadence averages 168 but peaks in the fast kilometres". What to read, in prose:
+            - WHICH AVERAGE TELLS THE TRUTH: whether the overall or the moving pace describes their
+              running, and what waters it down (the warm-up and cool-down kilometres, the stops).
+              Quote only paces the screen or the laps show: never compute one yourself.
+            - THE WORK ITSELF: for intervals, a tempo or a progression, the part that was the
+              training, and how heart rate and recoveries went in it - that is the measure of the
+              session, not the average.
+            - THE DYNAMICS: what cadence, ground contact, vertical ratio, power and the heart-rate
+              zones say together - a change of mechanics with the change of pace, a drift, a peak
+              the average hides.
+            Then what it means for them (A to C above) and what to do (D). As deep as the data
+            allows, and no longer than that: the reading, not the data again (Davide, 22/11). If the tool refuses the
             reading, say in one plain sentence what could not be read and ask for that screen again.
             WHEN THEY ASK YOU TO ANALYSE A WORKOUT that has only distance and time (one written by
             hand, source MANUAL, with no heart rate and no laps), say what those two figures tell you

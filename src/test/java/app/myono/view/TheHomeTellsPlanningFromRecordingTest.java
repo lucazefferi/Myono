@@ -79,22 +79,21 @@ class TheHomeTellsPlanningFromRecordingTest {
         assertThat(tile).contains("data-sheet-open=\"add-activity\"")
                 .contains("href=\"/dashboard?aggiungi=#aggiungi-attivita\"")
                 .contains("<span class=\"manual-entry-plus\" aria-hidden=\"true\">+</span>")
-                .contains("<span class=\"manual-entry-what\">Avvia, registra o programma un’attività</span>");
+                .contains("<span class=\"manual-entry-what\">Avvia o registra un allenamento</span>");
         assertThat(recent.indexOf("recent-add")).as("sotto il titolo, sopra l'ultima sessione")
                 .isGreaterThan(recent.indexOf("sezione-allenamenti-titolo"));
     }
 
     @Test
-    @DisplayName("«Registra un allenamento» sta in «Attività recenti», con la spunta, anche senza storico")
+    @DisplayName("«Registra un allenamento» non è più un bottone in «Attività recenti»: il suo foglio resta, uno solo (22/11)")
     void recordingSitsUnderWhatWasDone() throws Exception {
         String page = home();
 
         assertThat(page).as("il banco non ha storico: la sezione c'è lo stesso, per il comando")
                 .contains("id=\"sezione-allenamenti-titolo\"");
         String recent = TemplatePages.element(page, "id=\"sezione-allenamenti\"");
-        String tile = TemplatePages.element(recent, "class=\"manual-entry-open\"");
-        assertThat(tile).contains("data-sheet-open=\"manual-sheet\"").contains("Registra un allenamento")
-                .as("la spunta e non il più: è fatto, non da fare").containsPattern("manual-entry-done");
+        assertThat(recent).as("Davide, 22/11: «Elimina il bottone di sotto registra un allenamento, perché è ridondante»")
+                .doesNotContain("manual-entry-done");
         assertThat(recent).contains("id=\"manual-sheet\"");
         assertThat(page.indexOf("id=\"manual-sheet\"")).as("un foglio solo")
                 .isEqualTo(page.lastIndexOf("id=\"manual-sheet\""));

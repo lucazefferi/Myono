@@ -699,6 +699,29 @@ public class DashboardCommentService {
     static final String TALK_ABOUT_WHAT_WAS_RUN = " km they ran, and do NOT describe the session with the plan's"
             + " figures or its split as if that were what happened";
 
+    /** Sotto una seduta che ha solo distanza, tempo e passo ({@link ActivitySummary#onlyTheBasics}). */
+    static final String ONLY_THE_BASICS = "- DETAIL: only distance, time and pace were recorded for this session - no heart"
+            + " rate, no cadence, no power, no laps.\n";
+
+    /**
+     * Come si legge una seduta secondo quello che ha (Davide, 22/11: con la sola distanza il commento in Home era «estremamente
+     * generico e inutile»; con gli screenshot la chat era approfondita ma «prolissa», ripeteva i dati del grafico). Con la sola
+     * distanza: il fatto contro il programma e contro i passi di sempre, e quello che non si può dire - la richiesta degli
+     * screenshot la scrive la pagina sotto il commento. Con i dati: la seduta smontata, una cifra solo come prova di una
+     * lettura. Nell'impronta del prompt: riscriverla ritira i commenti scritti contro quella di prima.
+     */
+    static final String READ_THE_DETAIL = """
+            HOW MUCH THE DATA SAYS. A session marked DETAIL has only distance, time and pace: still read it as a coach -
+            what was planned for today against what was done (the distance met or not), the pace against this athlete's
+            own recent paces for the same kind of session (was the easy run really easy, the long run really long), and
+            what it means for the next days; then say in one short clause what cannot be judged without the rest
+            (effort, how the pace was spread). Do not ask for screenshots: the card asks for them below your text.
+            A session with heart rate, cadence, power or laps: take it apart - which figure explains what, what the
+            spread or the peaks say that the average hides - and never list back figures the athlete has on the screen
+            with nothing read into them: a figure belongs where it carries the reasoning ("the 5:27 mixes a warm-up at
+            6:30 with the work at 4:30: a hard session").
+            """;
+
     /**
      * L'impronta del testo del prompt, e quindi la generazione del consiglio. <b>Si calcola da sé.</b>
      *
@@ -749,7 +772,7 @@ public class DashboardCommentService {
      * riscrittura per casella per atleta dopo un rilascio che ha davvero cambiato le istruzioni.
      */
     private static final String PROMPT_FINGERPRINT = "p" + shortDigest(
-            COMMENT_RULES + JUDGE_BY_EXERCISES
+            COMMENT_RULES + JUDGE_BY_EXERCISES + READ_THE_DETAIL + ONLY_THE_BASICS
                     + EnergyBalanceFacts.INSTRUCTIONS + RecoveryFacts.INSTRUCTIONS
                     // The health boundary travels with every box (OneShotCoach adds it); in the
                     // key too, so advice written before it is rewritten under it. The same for the
@@ -1696,7 +1719,7 @@ public class DashboardCommentService {
                     FOR, and whether it did it. Be concrete and technical - a target pace, a rep
                     range, a number of steps per minute, a load to add - and never trade a specific
                     instruction for a general encouragement.""";
-            case LAST_SESSION -> """
+            case LAST_SESSION -> READ_THE_DETAIL + """
                     the training done today, and how it sits against the rest: the rest taken before
                     it, the sessions of the days before, and how the week is going. If there were
                     two sessions today, they are one day's training and you talk about the day, not
@@ -3336,6 +3359,9 @@ public class DashboardCommentService {
         for (ActivitySummary session : sessions) {
             appendSession(text, session, zone, today);
             text.append(LapsForTheCoach.promptLines(laps.get(session.id())));
+            if (session.onlyTheBasics() && laps.get(session.id()) == null) {
+                text.append(ONLY_THE_BASICS);
+            }
         }
     }
 

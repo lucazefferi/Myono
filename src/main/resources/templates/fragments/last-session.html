@@ -82,6 +82,28 @@
       The link out is inside, at the foot: /sessions is where the rest of the history is, and it is
       the answer to "and before these" rather than to "what did I just do".
     */-->
+    <!--/* SUBITO SOTTO L'ULTIMA SEDUTA, SOPRA «IL GIORNO PRIMA» (Davide, 22/11: «Il commento nella home deve stare sopra alla
+         carta che dice [...] la volta precedente»): il commento è di questa seduta, e sotto al giorno prima si leggeva come suo. */-->
+    <!--/*
+      The coach on this workout. Not a reading of what happened - the nightly job writes one of those
+      as memory, in the third person, and printing it here made the card say "the athlete has
+      completed 59% of the sessions planned this week" under a single run. This is what to do next,
+      in the tone the athlete chose.
+    */-->
+    <th:block th:replace="~{fragments/box-comment :: forBox('LAST_SESSION')}"></th:block>
+    <!--/* SOTTO IL COMMENTO, LA RICHIESTA DEGLI SCREENSHOT (Davide, 22/11: «quando entra un allenamento e lui non ha i dati
+         precisi, soprattutto nella corsa, deve fare un commento in home sotto dicendo sempre carica gli screenshot del tuo
+         dispositivo di rilevamento, così posso approfondire maggiormente il tuo allenamento»). La scrive il server, non il
+         modello: c'è sempre, non costa niente, e apre lo stesso foglio di «Carica foto o file .FIT». Solo per l'allenamento più
+         recente con la sola distanza, il tempo e il passo (ActivitySummary.onlyTheBasics). */-->
+    <th:block th:with="newest=${#lists.isEmpty(latest.sessions()) ? null : latest.sessions()[0].activity()}">
+        <a th:if="${newest != null and newest.onlyTheBasics()}" class="last-session-ask"
+           th:href="@{/dashboard(dati=${newest.id()})} + '#carica-' + ${newest.id()}"
+           th:attr="data-sheet-open=${'carica-' + newest.id()}">
+            <span th:replace="~{fragments/icons :: icon('upload')}"></span>
+            <span th:text="#{lastSession.askScreenshots}">Upload your device's screenshots, so I can go deeper into this workout.</span>
+        </a>
+    </th:block>
     <details class="last-session-more" th:if="${earlier != null}">
         <summary>
             <span class="last-session-fold">
@@ -127,13 +149,6 @@
         </th:block>
     </th:block>
 
-    <!--/*
-      The coach on this workout. Not a reading of what happened - the nightly job writes one of those
-      as memory, in the third person, and printing it here made the card say "the athlete has
-      completed 59% of the sessions planned this week" under a single run. This is what to do next,
-      in the tone the athlete chose.
-    */-->
-    <th:block th:replace="~{fragments/box-comment :: forBox('LAST_SESSION')}"></th:block>
 </section>
 
 
@@ -357,7 +372,7 @@
       foglio del caricamento (addDataSheet); senza script e' un collegamento a ?dati=id, che il server manda aperto. Sulla
       riga di una gara non c'e': la corsa collegata ha gia' i suoi dati.
     */-->
-    <a th:replace="~{fragments/last-session :: workoutLoad(${block.activity().id()}, '/dashboard')}"></a>
+    <div th:replace="~{fragments/last-session :: workoutLoad(${block.activity().id()}, '/dashboard')}"></div>
 </div>
 
 
@@ -416,16 +431,19 @@
 
 
 <!--/*
-  «Carica foto o file .FIT» (24/10): sotto alle caselle di un allenamento sulla home, e in fondo alla pagina
+  «Carica foto, screen o file .FIT» (24/10; dal 22/11 la tessera di «Avvia o registra un allenamento», con il caricamento al
+  posto del «+»): sotto alle caselle di un allenamento sulla home, e in fondo alla pagina
   dell'allenamento. Apre il suo foglio (addDataSheet, sotto); senza script e' un collegamento alla stessa pagina con
   ?dati=id, che il server manda aperto. page e' la pagina, senza parametri.
 */-->
-<a th:fragment="workoutLoad(sid, page)" class="workout-load"
-   th:href="@{${page}(dati=${sid})} + '#carica-' + ${sid}"
-   th:attr="data-sheet-open=${'carica-' + sid},aria-label=#{lastSession.addData}">
-    <span th:replace="~{fragments/icons :: icon('upload')}"></span>
-    <span th:text="#{lastSession.load}">Upload a photo or a .FIT file</span>
-</a>
+<div th:fragment="workoutLoad(sid, page)" class="next-commands next-commands-one workout-load-row">
+    <a class="manual-entry manual-entry-open workout-load"
+       th:href="@{${page}(dati=${sid})} + '#carica-' + ${sid}"
+       th:attr="data-sheet-open=${'carica-' + sid},aria-label=#{lastSession.addData}">
+        <span class="manual-entry-plus manual-entry-upload" aria-hidden="true"><span th:replace="~{fragments/icons :: icon('upload')}"></span></span>
+        <span class="manual-entry-what" th:text="#{lastSession.load}">Upload a photo, a screenshot or a .FIT file</span>
+    </a>
+</div>
 
 
 <!--/*
