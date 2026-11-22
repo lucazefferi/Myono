@@ -1083,7 +1083,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-11-13 (21) — La CI di Fedelix per intero, per main: Dependency-Check solo quando cambia il pom, il giro notturno del database NVD, la guida
 - 2026-11-14 (9) — Il database NVD dai file statici per anno, come in Fedelix: la prima copia in pochi minuti, e la chiave non serve più
 - 2026-11-21 (3) — Il controllo delle vulnerabilità il lunedì, come Fedelix; il resto della CI com'è
-- 2026-11-22 (5) — Una PR di soli documenti non fa partire la CI: i minuti di Actions vanno al codice e alle build
+- 2026-11-22 (5) — Una PR di soli documenti salta i lavori pesanti della CI, Gitleaks no: i minuti di Actions vanno al codice e alle build
 - 2026-11-21 (4) — Turnstile sulla registrazione, come Fedelix: un programma non arriva al conto della rete né al tetto dell'ora
 - 2026-11-21 (5) — Chi è già entrato e apre l'accesso o la registrazione va alla Home
 - 2026-11-21 (6) — Turnstile anche sull'accesso, oltre i dieci tentativi della rete in un quarto d'ora, come il pannello di Fedelix
@@ -51422,15 +51422,18 @@ il gettone non arriva; iPhone le lascia passare. Se la registrazione dall'app An
 stessa, dopo il deploy**: il riquadro si spunta da solo nel browser del telefono e anche dentro l'app Android, senza aprire il
 browser esterno.
 
-## 2026-11-22 (5) — Una PR di soli documenti non fa partire la CI: i minuti di Actions vanno al codice e alle build
+## 2026-11-22 (5) — Una PR di soli documenti salta i lavori pesanti della CI, Gitleaks no: i minuti di Actions vanno al codice e alle build
 
 **Perché**: i minuti di GitHub Actions (2.000 al mese per i repository privati, in comune fra Myono e Fedelix) erano finiti, e
 le build dell'app non partivano. Li consumava soprattutto la CI, che partiva intera - quattro lavori, Docker e TimescaleDB
 compresi - anche sulle PR che cambiavano solo documenti: il 21 e il 22/11 una mezza dozzina. Luca, chiedendo come far partire
 le build senza pagare, e sulla proposta di saltarla lì: *«che senso ha aprire, far partire la CI se tocca solo documenti?»*.
 
-**Cosa si fa**: `paths-ignore: ['docs/**', '**/*.md']` in `ci.yml`. Una PR che cambia solo quei file non la fa partire; basta un
-file d'altro tipo e parte intera. L'app non legge nessun file `.md` (cercato il 22/11 in `src/main`), quindi un documento non
+**Cosa si fa**: in `ci.yml` un lavoro piccolo, «Cosa cambia», guarda i file della PR; se sono tutti documenti (`docs/**` e i
+file `.md`) i test, Dependency-Check e le prove dell'app si saltano, e **Gitleaks gira lo stesso**. Basta un file d'altro tipo e
+parte tutto. La prima versione (`paths-ignore`, unita con la #173) saltava la CI intera, Gitleaks compreso: un segreto incollato
+in un documento - OPERAZIONI parla di segreti - arrivava su `main` senza controllo. Visto preparando la stessa regola per
+Fedelix, e corretto subito. L'app non legge nessun file `.md` (cercato il 22/11 in `src/main`), quindi un documento non
 cambia quello che arriva agli atleti. **La rete che resta**: le prove che leggono i documenti (il sommario di DECISIONI, la
 pagina dei limiti, il memo dello scan, l'indice dei documenti) girano nell'hook prima di ogni commit di Claude Code; una
 PR di soli documenti si unisce con l'ok di Luca come le altre.

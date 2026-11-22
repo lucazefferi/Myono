@@ -61,7 +61,7 @@ Chiesto il 24/09: *«mi interessa creare un flusso di lavoro standard»*. Vale p
 5. **Documentare nello stesso commit**, con la tabella qui sopra.
 6. **Un ramo nuovo da `main` per ogni sviluppo nuovo**; una richiesta semplice o legata alla precedente resta sul ramo
    in corso. **Su `main` si arriva solo con una pull request, mai con un push diretto** (Luca, 12/11, come in Fedelix): la CI parte sulla PR, e si unisce
-   solo con la CI verde sull'ultimo commit, il ramo aggiornato a `main`, la revisione indipendente fatta e l'ok di Luca; CI rossa o non partita, non si unisce, o si chiede a Luca (skill `rilascio`); una PR di soli documenti non la fa partire (22/11). Poi deploy `SUCCESS`, che arriva a webapp, iOS e Android. **Un lavoro finito si committa subito** sul
+   solo con la CI verde sull'ultimo commit, il ramo aggiornato a `main`, la revisione indipendente fatta e l'ok di Luca; CI rossa o non partita, non si unisce, o si chiede a Luca (skill `rilascio`); una PR di soli documenti fa solo Gitleaks (22/11). Poi deploy `SUCCESS`, che arriva a webapp, iOS e Android. **Un lavoro finito si committa subito** sul
    suo ramo (27/09). **Un'interfaccia nuova si mostra prima** (30/09: *«attendi mia
    conferma per fare push e merge su main, prima voglio i mockup»*): mock o catture, poi si aspetta il via.
    **Prima di ogni push, una revisione del codice** di quello che si spinge, e i dubbi si dicono (Luca, 08/11; skill `rilascio`, passo 3b).
