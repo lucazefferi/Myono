@@ -4388,16 +4388,18 @@ dalla pagina: il campo è già `autocomplete="current-password"`. iOS propone di
 un'app solo se l'app e il sito si dichiarano a vicenda; Android lo stesso, per usare quella già salvata in Chrome.
 
 **Cosa c'è da fare.**
-- **Apple, un passo di Luca.** Sull'App ID `app.hybrx.mobile` (developer.apple.com, Identifiers) si accende la capacità
-  **Associated Domains**, e si rigenera il profilo App Store; il profilo nuovo va nel segreto `HYBRX_IOS_PROFILE_BASE64`.
-  Senza la capacità nel profilo la firma fallisce: per questo il resto non parte prima.
+- **Apple, un passo di Luca.** Sull'App ID `app.myono.mobile` (developer.apple.com, Identifiers) si spunta la capacità
+  **Associated Domains**, e si rigenera il profilo App Store; il profilo nuovo va nel segreto `MYONO_IOS_PROFILE_BASE64`.
+  Senza la capacità nel profilo la firma fallisce: per questo il resto non parte prima. Fino al 22/11 qui c'era l'App ID
+  della build 55 con i suoi segreti: con l'app nuova (§89) la capacità va su quello nuovo.
 - **Claude, dopo.** L'entitlement `com.apple.developer.associated-domains` con `webcredentials:www.myono.it` in
   `mobile/scripts/prepare.mjs` e nel `codesign` del workflow `mobile`; il server pubblica
-  `/.well-known/apple-app-site-association` con `TEAMID.app.hybrx.mobile` (il Team ID è già nella variabile
-  `HYBRX_IOS_TEAM_ID`), pubblico e senza accesso.
+  `/.well-known/apple-app-site-association` con `TEAMID.app.myono.mobile` (il Team ID è nella variabile
+  `MYONO_IOS_TEAM_ID`), pubblico e senza accesso.
 - **Android, con il §64.** `/.well-known/assetlinks.json` con l'impronta SHA-256 della chiave di firma, che arriva con le
   chiavi Android.
-- Da fare insieme al §89 se il bundle id cambia: l'App ID nuovo nasce già con la capacità.
+- Con il §89 l'App ID nuovo può nascere già con la capacità, e il profilo non si rifà dopo. Il 22/11 Luca non l'ha ancora
+  deciso: il piano del §89 dice solo HealthKit, e un profilo con una capacità in più firma lo stesso.
 
 **Se non si fa.** Nell'app si scrive la password a mano ogni volta che si esce; con «Mantieni l'accesso» spuntato succede di
 rado (cambio password, un altro telefono, trenta giorni senza aprire l'app).
