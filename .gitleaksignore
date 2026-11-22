@@ -9,3 +9,7 @@
 5a4ed0c15f8c2e8f77d044b744fd951d413838f9:src/test/java/app/hybrx/controller/ALiveRunSavesOnlyWhatThePageSendsTest.java:generic-api-key:37
 # Le password finte di una prova del cambio password: due valori sulla stessa riga, una sola impronta.
 88c324a32961dc075c4dac2f01317105f6751c8c:src/test/java/app/hybrx/view/TheProfileRefusalsAreInViewTest.java:generic-api-key:35
+# Il segreto finto della rotazione in una prova della porta di Cloudflare (OriginGateTest, 21/11): una stringa di prova,
+# non una chiave. Trovato il 23/11 dalla CI della PR di mobile-myono, rosso anche sulle PR prima. Ok di Luca del 23/11
+# («Sì, aggiungila»).
+8ac8efb6d0e9ac05688f734024bc7812edc317c4:src/test/java/app/myono/config/OriginGateTest.java:generic-api-key:41
