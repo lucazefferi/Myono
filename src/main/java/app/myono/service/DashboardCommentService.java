@@ -717,8 +717,9 @@ public class DashboardCommentService {
             what it means for the next days; then say in one short clause what cannot be judged without the rest
             (effort, how the pace was spread). Do not ask for screenshots: the card asks for them below your text.
             A session with heart rate, cadence, power or laps: take it apart - which figure explains what, what the
-            spread or the peaks say that the average hides - and never list back figures the athlete has on the screen:
-            name a figure only as the evidence of a reading, once.
+            spread or the peaks say that the average hides - and never list back figures the athlete has on the screen
+            with nothing read into them: a figure belongs where it carries the reasoning ("the 5:27 mixes a warm-up at
+            6:30 with the work at 4:30: a hard session").
             """;
 
     /**

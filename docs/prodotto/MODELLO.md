@@ -671,7 +671,8 @@ come lo screen li mostra, a `proposeWorkoutFromPhoto`, che lo mette nell'app (§
 e tempo, scritto a mano, chiede lo screen. Luca: *«deve anche chiedere "mandami screen o foto dei dati" e analizzarli,
 oltre che creare lui stesso una copia dei dati»*. `docs/DECISIONI.md` 2026-10-10 (8).
 **Dal 22/11 la lettura non ripete lo schermo** (Davide: *«prolissa [...] ripete i dati già evidenti dal grafico»*): quale media dice
-il vero, la parte di lavoro e le dinamiche insieme, in prosa; una cifra solo come prova di una lettura. E in Home la carta dell'ultima
+il vero, la parte di lavoro e le dinamiche insieme, in prosa; le cifre dove portano il ragionamento, mai elencate senza una
+lettura, e prese dai giri come sono (la media di due giri non la calcola il modello). E in Home la carta dell'ultima
 seduta sa quando una corsa ha solo distanza e tempo (`ActivitySummary.onlyTheBasics`): la legge contro il programma e i passi di
 sempre, e sotto il commento la pagina chiede gli screenshot del dispositivo. `docs/DECISIONI.md` 2026-11-22 (2).
 **Come lo commenta (17/10).** Luca, con la risposta di Gemini accanto: *«Deve commentare i dati come gemini»*. Il coach

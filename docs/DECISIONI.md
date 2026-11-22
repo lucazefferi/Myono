@@ -51792,7 +51792,11 @@ e tempo (Garmin a Salute non manda battito, cadenza, giri), e il commento parlav
 **Ora.**
 - **In chat** (`CoachPrompt`, blocco `PHOTOS`): le stesse letture - quale media dice il vero, la parte di lavoro, e le dinamiche lette
   insieme (cadenza, contatto col suolo, rapporto verticale, potenza, zone) - in prosa, e mai l'elenco di quello che lo schermo
-  mostra: una cifra solo come prova di una lettura, una volta. Profonda quanto i dati, non più lunga.
+  mostra senza una lettura. Le cifre ci sono dove portano il ragionamento (Davide, subito dopo: *«le cifre può ripeterle se ha
+  senso logico [...] hai fatto i primi 2 chilometri una media di 6 al chilometro e poi il lavoro di qualità una media di 4,30,
+  quindi è stata una seduta forte»*), dai giri come lo schermo li mostra: la media di due giri non la calcola il modello (la
+  regola «Do not make the model derive a number», e il 5:11 scritto per un 4:49), quindi dice «6:30 e 6:20» o «fra 4:27 e 4:37».
+  Profonda quanto i dati, non più lunga.
 - **In Home, la regola dei dati la dice Java** (`ActivitySummary.onlyTheBasics`): corsa, trail, bici o nuoto senza battito, cadenza
   né potenza. Sotto quella seduta la carta scrive al modello `DETAIL: only distance, time and pace`, e la regola `READ_THE_DETAIL`
   gli chiede comunque una lettura da allenatore: il programma contro il fatto, il passo contro i suoi passi di sempre per quel tipo
