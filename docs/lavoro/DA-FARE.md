@@ -4541,10 +4541,11 @@ Luca, 21/11: i piani del business plan (`docs/DECISIONI.md`, 2026-11-07 (27) e 2
   dice»; tutto quello che non chiama il modello continua. È un'interfaccia nuova: catture prima, nei due stili.
 - **Il fusibile di tutta l'applicazione** rialzato sul numero dei paganti, prima di aprire gli abbonamenti.
 - **I tester hanno il Premium** (2026-11-21 (8)); gli account senza limiti restano i due dei fondatori.
-- **La pagina «Utenti» per i due fondatori** (2026-11-21 (8), regola 9; Luca, 22/11: prima le catture, poi il via): l'elenco
+- **La pagina «Utenti» per gli admin** (2026-11-21 (8), regola 9; Luca, 22/11: prima le catture, poi il via): l'elenco
   degli iscritti, il piano di ognuno da scegliere e l'attivazione di chi è in attesa, con una riga di registro per ogni
-  cambio; su ogni riga il costo dell'AI di oggi e del mese, l'ultimo accesso e i giorni di accesso nel mese (una tabella
-  nuova, una riga per atleta e per giorno, 90 giorni; l'informativa la nomina). Oggi piano e attivazione si cambiano con un comando SQL su Railway. È un'interfaccia nuova: catture prima.
+  cambio; su ogni riga il costo dell'AI di oggi e del mese, l'ultimo accesso e le aperture di oggi (una tabella
+  nuova, una riga per atleta e per giorno, 90 giorni; l'informativa la nomina). Gli admin sono la variabile
+  `ADMIN_ACCOUNTS` su Railway (Luca e Davide), controllata a ogni richiesta; nessuno diventa admin dall'app. Oggi piano e attivazione si cambiano con un comando SQL su Railway. È un'interfaccia nuova: catture prima.
   *Se non si fa:* ogni tester va messo nel suo piano a mano, sul database di produzione.
 
 **Si sblocca** con i pagamenti veri (§41 dipende dalla stessa cosa). *Se non si fa:* il business plan descrive dei piani

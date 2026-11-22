@@ -51682,18 +51682,25 @@ prezzo, e la regola resta in euro (`AiSpendMeter`).
    - **`users.plan` è l'unica fonte**: i pagamenti, quando ci saranno, scriveranno lì da soli. Oggi la colonna si cambia
      solo a mano, con un comando SQL sul database di produzione, come l'attivazione di un account in attesa
      (`OPERAZIONI.md` §1.1), e ha due valori (`FREE`, `PAID`).
-   - **Una pagina «Utenti» dentro l'app, solo per i due fondatori**: l'elenco degli iscritti, il piano di ognuno da
-     scegliere (Gratuito, Pro, Premium) e l'attivazione di chi è in attesa. Chi la vede lo dice il server, da un elenco
-     chiuso come `AI_CONTEXT_ACCOUNTS`, e a chiunque altro la pagina non esiste.
+   - **Una pagina «Utenti» dentro l'app, solo per gli admin**: l'elenco degli iscritti, il piano di ognuno da scegliere
+     (Gratuito, Pro, Premium) e l'attivazione di chi è in attesa.
+   - **Gli admin sono una lista di email su Railway, `ADMIN_ACCOUNTS`** (Luca, 22/11: *«Metti anche la creazione di
+     account admin, che sono gli unici che possono vedere i dati degli altri utenti e cambiare lo stato degli altri
+     utenti. Fondamentalmente, come è adesso, chi può vedere il consumo delle AI, cioè solamente Luca e Davide»*). Si parte
+     con le stesse due email di `AI_CONTEXT_ACCOUNTS`, Luca e Davide. Un account diventa admin solo aggiungendo la sua
+     email lì: nessuna pagina e nessuna richiesta dall'app lo può fare, così un account rubato non si promuove da solo.
+     Il server lo controlla a ogni richiesta, e per chiunque altro la pagina non esiste (risponde «Non trovato»).
+     Solo un admin vede i dati degli altri (piano, costo, accessi) e cambia il loro stato (piano, attivazione). Il menu
+     «Uso di oggi» resta su `AI_CONTEXT_ACCOUNTS`, che dice anche chi vede il contesto della chat: sono la stessa coppia
+     oggi, ma due permessi diversi.
    - **Ogni cambio lascia una riga**: chi l'ha fatto, a chi e quando, per id e mai con l'email nel registro.
-   - **Ogni riga dice quanto costa e quanto entra** (Luca, 22/11, sulle catture: *«aggiungilo alle regole con consumo
-     AI e se puoi anche ultimo accesso»*, poi *«Anche costo giornalieri e mensile, ultimo accesso e numero di accessi nel
-     mese»*). Quattro cose: il **costo dell'AI di oggi** e quello **del mese** del rinnovo, in euro dal registro delle
-     chiamate (`AiSpendMeter`), accanto al tetto del piano; l'**ultimo accesso**, come giorno e non come ora («oggi»,
-     «ieri», «12 giorni fa»); il **numero di accessi nel mese**, contati come giorni in cui è entrato almeno una volta.
-     Oggi gli accessi non sono scritti da nessuna parte: serve una tabella piccola, una riga per atleta e per giorno,
-     scritta alla prima pagina aperta del giorno, senza ora, indirizzo né dispositivo, tenuta 90 giorni come il registro
-     delle chiamate e cancellata con l'account. L'informativa la nomina prima che parta.
+   - **Ogni riga dice quanto costa e quanto entra** (Luca, 22/11, sulle catture: *«Anche costo giornalieri e mensile,
+     ultimo accesso»* e *«Metti ultimo accesso e numero di aperture oggi»*). Quattro cose: il **costo dell'AI di oggi** e
+     quello **del mese** del rinnovo, in euro dal registro delle chiamate (`AiSpendMeter`), accanto al tetto del piano;
+     l'**ultimo accesso**, come giorno e non come ora («oggi», «ieri», «12 giorni fa»); il **numero di aperture di
+     oggi**, cioè quante volte ha aperto l'app. Oggi né l'uno né l'altro sono scritti da nessuna parte: serve una tabella
+     piccola, una riga per atleta e per giorno con il numero di aperture, senza ora, indirizzo né dispositivo, tenuta
+     90 giorni come il registro delle chiamate e cancellata con l'account. L'informativa la nomina prima che parta.
 
 **Cosa non è fatto.** Niente di questo è nel codice né nei file di configurazione: è in `docs/lavoro/DA-FARE.md` §97, e
 `docs/prodotto/LIMITI.md` cambia nello stesso commit che cambia un limite (`TheLimitsPageIsCurrentTest`).
