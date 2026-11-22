@@ -236,9 +236,10 @@ l'admin **«Senza limiti»** non ha né le corsie né il mese, solo il suo tetto
   più e lascia una riga `SECURITY` WARN, «credito del fornitore finito», una volta ogni ventiquattro ore; l'atleta legge
   «non disponibile», come per ogni altro errore del fornitore.
 - **Il fusibile in euro**: con il fusibile in token di produzione, il modello configurato e la tabella dei prezzi di
-  `AiSpendMeter`, il caso peggiore di una giornata è al più **5 €** al giorno: tutti i 10.000.000 di token al prezzo
-  dell'uscita di gpt-6-luna (0,50 $ al milione), più le 20 chiamate contemporanee alla stima delle foto, cioè 10.800.000
-  token, 5,40 $, circa 4,80 €. `TheFuseHasAPriceInEurosTest` rifà il conto e va rossa sopra questo numero, o con un
+  `AiSpendMeter`, il caso peggiore di una giornata è al più **7 €** al giorno: tutti i 10.000.000 di token al prezzo
+  dell'uscita di gpt-6-luna (0,50 $ al milione), più le 20 chiamate contemporanee alla stima più grande, una foto in chat
+  pesata come un turno intero (40.000 × 7), cioè 15.600.000 token, 7,80 $, circa 6,94 €. Erano 5 € fino al 22/11, quando
+  il turno della chat ha cominciato a pesare intero: Luca, *«lascia così il fusibile»*. `TheFuseHasAPriceInEurosTest` rifà il conto e va rossa sopra questo numero, o con un
   modello senza prezzo: alzare il fusibile o cambiare modello vuol dire decidere di nuovo questo tetto.
 
 **Una raccolta di foto del «+» dei grafici prenota tutte le sue foto alla prima** (14/11): dieci screenshot prendono dieci

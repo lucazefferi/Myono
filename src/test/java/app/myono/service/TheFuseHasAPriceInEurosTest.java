@@ -51,7 +51,8 @@ class TheFuseHasAPriceInEurosTest {
                 + "quanto costa", model).isNotNull();
         assertThat(fuse).as("senza fusibile in token il caso peggiore non ha fine").isPositive();
 
-        long worstTokens = fuse + inFlight * AiBudgetGuard.PHOTO_ESTIMATE;
+        // Le chiamate in volo alla stima più grande: una foto in chat è un turno intero (22/11, revisione completa).
+        long worstTokens = fuse + inFlight * AiBudgetGuard.PHOTO_ESTIMATE * AiBudgetGuard.TOOL_TURN_COMPLETIONS;
         BigDecimal euros = price.output().multiply(BigDecimal.valueOf(worstTokens))
                 .divide(BigDecimal.valueOf(1_000_000), 10, RoundingMode.HALF_UP)
                 .divide(AiSpendMeter.USD_PER_EUR, 2, RoundingMode.HALF_UP);

@@ -52177,6 +52177,11 @@ PAID che diventa PRO** (in produzione sono tutti FREE).
 > una query che somma per modello. Con il fornitore giù, una domanda in chat fallita ferma l'AI di un Gratuito per un
 > quarto d'ora (prima cinque minuti per tre): il prezzo di non sapere quanto il fornitore abbia fatto pagare.
 
+
+> **[22/11, sera] Il fusibile resta com'è** (Luca: *«lascia così il fusibile»*). Con il turno della chat prenotato intero il
+> caso peggiore di una giornata, al prezzo di gpt-6-luna, sale da circa 5 € a circa 7 €: 10 milioni di token più venti
+> chiamate in volo pesate come turni interi. `docs/prodotto/LIMITI.md` dice 7 € e `TheFuseHasAPriceInEurosTest` rifà il conto
+> con la stima nuova.
 ## 2026-11-21 (9) — La cartolina: «Salva l'immagine» e «Condividi» affiancati subito sotto, poi «Modifica la card» e «Cambia foto»
 
 Davide, 21/11, con una cattura della cartolina e la schermata del carosello accanto: *«la schermata per creare la carta da
