@@ -4323,7 +4323,7 @@ queste sessioni alcuni siti non si aprono); la 43, di Michael Pollan, è un cons
 
 **Se non si fa.** Le frasi restano un file.
 
-## 89. Il bundle id da `app.hybrx.mobile` a Myono: un'app nuova, il profilo di firma e i segreti — *per Luca (12/11)*
+## 89. Il bundle id da `app.hybrx.mobile` a Myono: un'app nuova, il profilo di firma e i segreti — *il codice è pronto sul ramo `mobile-myono` (22/11); restano i passi di Luca*
 
 **Chiesto** (Luca, 12/11): *«Ok quindi poi dovrò rifare i certificati, fare una nuova app su TestFlight e rinominare i
 segreti»*, *«mettilo in da fare per Luca»*. Il 12/11 è cominciato il cambio dei nomi interni al nome nuovo (DECISIONI
@@ -4350,6 +4350,16 @@ nuova.
   servizio di Railway; il marcatore dell'app di prima in `NativeAppAdvice.CONTAINER`; il plugin della salute di prima,
   cercato in `app.js`, `health-sync.js` e `run.js`; i due cookie di prima (`GracefulRememberMeServices.COOKIE_BEFORE`,
   `LookCookie.NAME_BEFORE`); il progetto `mobile/` e i workflow `ci.yml` e `mobile.yml`, con i nomi dei segreti.
+
+**Il 22/11, la parte di Claude, sul ramo `mobile-myono`** (Luca: *«Crea un branch dove applichi tutta la modifica mobile di
+capacitor per togliere tutti i vecchi riferimenti [...] Tienilo lì»*): l'identificativo `app.myono.mobile` (iPhone e Android),
+il pacchetto Android `app.myono.mobile`, le variabili e i segreti dei workflow `MYONO_*`, e tolto dal plugin quello che portava
+dentro i file del nome di prima (un'app nuova non li ha mai). `TheOldNameIsGoneTest` legge ora anche `mobile/` e i workflow.
+Il ramo **resta lì** finché Luca non ha fatto i suoi passi su Apple e GitHub: unito prima, il workflow cercherebbe segreti
+che non ci sono. I passi di Luca, dalla scheda nuova all'App Store e al Play Store, sono in `docs/prodotto/APP-MOBILE.md`,
+«L'app nuova, dalla beta all'App Store e al Play Store». **Resta di Claude**, quando si arriva al Play Store: il lavoro del
+workflow che costruisce e firma l'`.aab`, che il Play Store vuole al posto dell'`.apk` del pilota. E, quando la build 55 non
+c'è più, la pulizia del server nell'elenco qui sopra.
 
 **Se non si fa.** Niente che un atleta veda: il bundle id si legge solo su App Store Connect e nelle impostazioni di firma.
 Resta l'ultimo posto dove c'è scritto il nome di prima.
@@ -4659,7 +4669,7 @@ ragione va in `docs/DECISIONI.md`. Il dettaglio di ogni sessione è nella §6, s
 | **§86** | Niente più ricaricamenti | fatto il nero fra due pagine; restano i moduli di Home, Calendario e Chat, poi le altre pagine una alla volta | — | in corso (08/11) |
 | **§87** | Una regola fissa per una disciplina in un giorno | «la domenica mai palestra» in «Organizza», per tutte le settimane | il mock, poi Luca | mock prima (08/11) |
 | **§88** | La frase del mattino | le cinquanta frasi di `FRASI-DEL-MATTINO.md`, una al giorno, nella notifica (dopo la §75) o sulla Home; le «estratto» da controllare sulla fonte, la 43 a Davide | Luca: dove e come gira | in lista (09/11) |
-| **§89** | Il bundle id a Myono | app nuova su App Store Connect e Google Play, profilo di firma nuovo, segreti `HYBRX_*` ricreati con il nome nuovo | Luca | per Luca |
+| **§89** | Il bundle id a Myono | il codice pronto sul ramo `mobile-myono` (22/11): `app.myono.mobile`, i segreti `MYONO_*`; restano l'App ID, il profilo, la scheda nuova su App Store Connect e i segreti su GitHub; poi l'`.aab` per il Play Store | Luca | codice pronto (22/11) |
 | **§95** | Cloudflare davanti e l'app nuova, in un passaggio unico | zona, regole, reindirizzamento e Turnstile su Cloudflare fatti (21/11); la porta su main con il segreto su Railway, l'informativa 1.34; restano i nameserver, `www` e `myono.it` arancioni dopo il certificato, il DNSSEC, Turnstile nelle pagine, l'app nuova e la pulizia della build 55 | Luca: i nameserver su Aruba | in corso (21/11) |
 | **§96** | Il resto del lotto B | ~~il disco sulle altre foto, il conto in misura, i 429 e 503 che si vedono~~ fatti il 15/11; ~~il rifiuto acceso~~ fatto il 22/11, con i tetti di prima | — | fatto (22/11) |
 | **§97** | I piani nell'app | il Premium nel codice, i tetti per piano, il Gratuito senza AI automatica con 3 foto al mese, la prova di 14 giorni, la riorganizzazione per piano, il tetto di spesa al mese, la pagina «Utenti» per scegliere il piano dei tester | i pagamenti veri (la pagina «Utenti» no) | deciso (21/11), da fare |

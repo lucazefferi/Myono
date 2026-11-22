@@ -114,7 +114,7 @@ resta il disegno minuscolo.
 > | i cookie del «ricordami» e del tema, una chiave del browser | **fatto**: `myono-remember`, `myono_look`, `myonoSeen`. **I due cookie di prima, `hybrx-remember` e `hybrx_look`, si leggono ancora** e si sostituiscono al primo passaggio, finché c'è la build 55 (`DA-FARE.md` §89) |
 > | marcatore `HybrxApp/1`, plugin `HybrxHealth` | **fatto**: la build nuova dice `MyonoApp/1` e `MyonoHealth`. **Server e pagine accettano ancora i nomi di prima** finché c'è la build 55 (`DA-FARE.md` §89) |
 > | *namespace* del plugin della salute | **fatto** nel progetto `mobile/`: `app.myono.health`, `@myono/health`; arriva sui telefoni con la build nuova. La build 55 ha ancora `app.hybrx.health`/`@hybrx/health`. Non compilato qui: lo compila il workflow `mobile` |
-> | variabili e segreti `HYBRX_*` dei workflow | **restano** fino al cambio del bundle id (Luca, 12/11): GitHub non rinomina un segreto, va ricreato (`DA-FARE.md` §89) |
+> | variabili e segreti `HYBRX_*` dei workflow | **sul ramo `mobile-myono`** (22/11): i workflow leggono `MYONO_*`; i segreti si ricreano con il nome nuovo, GitHub non ne rinomina uno (`DA-FARE.md` §89) |
 > | progetto e servizio Railway | **fatto** da Luca il 12/11: tutti e due «Myono». Gli indirizzi interni (`koraei`, `timescaledb`) non sono cambiati |
 > | nome del database dentro Postgres | **resta** (Luca, 12/11: *«Nome del db è ok»*): non si rinomina |
 > | la casella di prima | **fatto** il 12/11: `info@myono.it`, la casella creata da Luca; informativa 1.28 e termini 1.3 (DECISIONI 2026-11-12 (7)). La casella vecchia non si legge più da nessuna parte dell'app (DECISIONI 2026-11-12 (8)); la sua chiusura su Aruba non è più un passo da seguire (Luca, 13/11: *«dimentica»*) |
@@ -122,7 +122,7 @@ resta il disegno minuscolo.
 > | i documenti, i `CLAUDE.md` e le skill | **fatto** il 14/11, anche la storia, il registro dello scan, l'archivio e le citazioni; i deck e i file con il nome di prima nel nome hanno un nome nuovo |
 > | le migrazioni già applicate, da V82 a V225 | **restano** com'erano, come storia (Luca, 14/11: *«lo storico può anche rimanere»*): Flyway controlla l'impronta di una migrazione applicata, e una riscritta non fa partire l'applicazione |
 > | le conversazioni e le note scritte dagli atleti e dal coach | **restano**: sono dati loro (Luca: *«No, sono dati loro»*) |
-> | *bundle id* e `applicationId` `app.hybrx.mobile`, con il progetto `mobile/` | **resta** fino alla build nuova con il *bundle id* nuovo, che fa Luca (`DA-FARE.md` §89) |
+> | *bundle id* e `applicationId` `app.hybrx.mobile`, con il progetto `mobile/` | **sul ramo `mobile-myono`** (22/11): `app.myono.mobile`; arriva sui telefoni con l'app nuova, dopo i passi di Luca su Apple e Google (`DA-FARE.md` §89) |
 
 | Cosa | Perché lasciarlo |
 |---|---|

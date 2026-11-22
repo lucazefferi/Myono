@@ -21,8 +21,8 @@ installed version exactly.
 ```sh
 cd mobile
 npm ci --ignore-scripts
-export HYBRX_APP_URL=https://your-owned-staging.example.com
-export HYBRX_APP_ID=com.yourcompany.myono
+export MYONO_APP_URL=https://your-owned-staging.example.com
+export MYONO_APP_ID=com.yourcompany.myono
 npm run native:prepare
 npm test
 # Open just the platform being tested:
@@ -85,8 +85,8 @@ S-122) builds the release APK *unsigned* in the build job and signs it in `publi
 `android-pilot` and removes the old `android-debug` one. The link is
 `https://github.com/<owner>/<repo>/releases/download/android-pilot/myono-pilot.apk` — on a private
 repository it still asks the browser to be signed in to GitHub. It needs four repository secrets,
-names only here: `HYBRX_KEYSTORE_BASE64` (the keystore, base64), `HYBRX_KEYSTORE_PASSWORD`,
-`HYBRX_KEY_ALIAS`, `HYBRX_KEY_PASSWORD`. Without them the publishing job stops and says so: the
+names only here: `MYONO_KEYSTORE_BASE64` (the keystore, base64), `MYONO_KEYSTORE_PASSWORD`,
+`MYONO_KEY_ALIAS`, `MYONO_KEY_PASSWORD`. Without them the publishing job stops and says so: the
 pilot is published signed or not at all. **Whoever has the old debug pilot uninstalls it first** —
 the signature is different, and Android does not install an app over one signed with another key.
 The version code is the run number, so each pilot installs over the one before.
@@ -136,18 +136,18 @@ and neither is a number somebody forgets to change:
 
 ```sh
 cd mobile
-export HYBRX_APP_URL=https://www.your-origin.example
-export HYBRX_VERSION_CODE=2            # monotonic, Play rejects a repeat
-export HYBRX_VERSION_NAME=0.2.0
-export HYBRX_KEYSTORE_PATH=/secure/path/myono-release.jks
-export HYBRX_KEYSTORE_PASSWORD=…       # from a secret store, never a shell history
-export HYBRX_KEY_ALIAS=myono
-export HYBRX_KEY_PASSWORD=…
+export MYONO_APP_URL=https://www.your-origin.example
+export MYONO_VERSION_CODE=2            # monotonic, Play rejects a repeat
+export MYONO_VERSION_NAME=0.2.0
+export MYONO_KEYSTORE_PATH=/secure/path/myono-release.jks
+export MYONO_KEYSTORE_PASSWORD=…       # from a secret store, never a shell history
+export MYONO_KEY_ALIAS=myono
+export MYONO_KEY_PASSWORD=…
 npm run native:prepare -- android
 cd android && ./gradlew :app:bundleRelease
 ```
 
-With `HYBRX_KEYSTORE_PATH` unset the release build is simply **unsigned**: it fails at upload
+With `MYONO_KEYSTORE_PATH` unset the release build is simply **unsigned**: it fails at upload
 rather than quietly shipping a debug key. Keep the keystore and its passwords wherever the rest of
 the deployment's secrets live; losing it means the listing can never be updated again.
 
@@ -218,19 +218,23 @@ runs third-party code. Here the certificate and the profile are made once in the
 only uploads: the **App Manager** role is enough.
 
 **What the job checks before it signs**, each with its own sentence in the log: every secret is set;
-the build is `app.hybrx.mobile` with a numeric build number; the profile is for
-`TEAMID.app.hybrx.mobile`, carries **HealthKit**, and is an App Store one
+the build is `app.myono.mobile` with a numeric build number; the profile is for
+`TEAMID.app.myono.mobile`, carries **HealthKit**, and is an App Store one
 (no device list). A profile without HealthKit signs without complaint, and the app would reach the
 testers with the health card saying the data is unavailable — so after signing the job also reads
 the entitlements back from the signed app. The keychain and the key are deleted from the runner even
 when a step fails.
 
-**The build number** is the workflow's run number (`HYBRX_VERSION_CODE`, as on Android), written by
+**The build number** is the workflow's run number (`MYONO_VERSION_CODE`, as on Android), written by
 `npm run native:prepare -- ios` into the project: TestFlight refuses a second upload with a number
 it already has, and Capacitor's template says 1.
 
 **Not run yet.** The job was written on 2026-10-19 without a Mac and with the GitHub Actions minutes
 exhausted: its first run is its test. What it can get wrong is in the log, step by step.
+
+> **Dal 22/11 l'identificativo è `app.myono.mobile`** (ramo `mobile-myono`, DECISIONI 2026-11-22 (6)): per Apple e Google è
+> un'app nuova, non un aggiornamento della build 55 (`app.hybrx.mobile`). I passi qui sotto valgono con i nomi nuovi; quello
+> che si riusa e quello che si rifà è nella sezione «L'app nuova, dalla beta all'App Store e al Play Store».
 
 ### What Luca does, once
 
@@ -238,7 +242,7 @@ At [developer.apple.com](https://developer.apple.com/account) and App Store Conn
 
 1. **The Team ID**: *Membership details*, ten characters.
 2. **The App ID**: *Certificates, Identifiers & Profiles* → *Identifiers* → **+** → *App IDs* →
-   *App*, explicit Bundle ID `app.hybrx.mobile`, the **HealthKit** capability only. (Associated Domains served the return
+   *App*, explicit Bundle ID `app.myono.mobile`, the **HealthKit** capability only. (Associated Domains served the return
    from the external connection until 2026-10-19: not needed, and a profile with it still signs.)
 3. **The distribution certificate.** The request (CSR) is made on any Mac, however old: *Keychain
    Access* → *Certificate Assistant* → *Request a Certificate From a Certificate Authority*, saved to
@@ -258,15 +262,15 @@ At [developer.apple.com](https://developer.apple.com/account) and App Store Conn
 4. **The App Store profile**: *Profiles* → **+** → *Distribution* → *App Store Connect*, the App ID
    above, the certificate above. Made **after** HealthKit is enabled on the App ID, or it lacks it.
 5. **The app** in App Store Connect: *My Apps* → **+** → *New App*, iOS, name Myono, Bundle ID
-   `app.hybrx.mobile`, any SKU.
+   `app.myono.mobile`, any SKU.
 6. **The upload key**: *Users and Access* → *Integrations* → *App Store Connect API* → **+**, role
    **App Manager**. The `.p8` downloads once; note the *Key ID* and the *Issuer ID*.
 7. **In GitHub**, *Settings* → *Secrets and variables* → *Actions*. A **variable**
-   `HYBRX_IOS_TEAM_ID` (the Team ID is not a secret: it is in every signed app), and these
+   `MYONO_IOS_TEAM_ID` (the Team ID is not a secret: it is in every signed app), and these
    **secrets**, names only here:
-   `HYBRX_IOS_CERT_P12_BASE64` (`base64 -i myono-dist.p12`), `HYBRX_IOS_CERT_PASSWORD`,
-   `HYBRX_IOS_PROFILE_BASE64` (`base64 -i Myono_App_Store.mobileprovision`), `HYBRX_ASC_KEY_ID`,
-   `HYBRX_ASC_ISSUER_ID`, `HYBRX_ASC_KEY_P8_BASE64` (`base64 -i AuthKey_XXXXXXXXXX.p8`).
+   `MYONO_IOS_CERT_P12_BASE64` (`base64 -i myono-dist.p12`), `MYONO_IOS_CERT_PASSWORD`,
+   `MYONO_IOS_PROFILE_BASE64` (`base64 -i Myono_App_Store.mobileprovision`), `MYONO_ASC_KEY_ID`,
+   `MYONO_ASC_ISSUER_ID`, `MYONO_ASC_KEY_P8_BASE64` (`base64 -i AuthKey_XXXXXXXXXX.p8`).
    Keep the originals wherever the other secrets live. Unlike the Android keystore, losing them is
    recoverable — revoke and make new ones — but the certificate and the profile **expire after a
    year**, and so does the upload until they are renewed.
@@ -289,6 +293,97 @@ renders it full-bleed from `docs/lavoro/logo-myono/ufficiale/icona-rosa.svg`, an
 Android `mobile/assets/android-icons/`, five densities of the square, the round and the adaptive foreground, which
 `npm run native:prepare -- android` copies over the template's, with the adaptive background set to the tile's dark
 ground (`configureAndroidIcon`). Before 22/10 Android still had Capacitor's icon.
+
+## L'app nuova, dalla beta all'App Store e al Play Store (22/11)
+
+Chiesto da Luca il 22/11, con il ramo `mobile-myono`: *«come rigenerare tutti i certificati e poi come caricare su TestFlight
+[...] e poi come finalmente fare la beta per esterni che poi ci servirà per essere approvati su Apple Store, e poi [...] i
+passaggi che dovrò fare per Android per andare su Play Store»*. Sono i passi di Luca, su account che ha solo lui; i nomi
+dei segreti sono quelli del workflow `mobile`, i valori non passano mai da una chat.
+
+### iPhone: l'app nuova e TestFlight
+
+1. **Il nome «Myono» su App Store Connect.** Il nome di un'app è unico in tutto l'App Store, e la scheda della build 55
+   (`app.hybrx.mobile`) lo tiene già. Prima di creare quella nuova si rinomina la vecchia (*App Information* → *Name*, per
+   esempio «Myono vecchia»); una scheda mai mandata in revisione si può anche togliere (*App Information* → *Remove App*),
+   ma solo quando i tester sono passati alla nuova.
+2. **L'App ID** `app.myono.mobile`, con la sola capacità **HealthKit** (passo 2 di «What Luca does, once»).
+3. **Il certificato di distribuzione** è della squadra, non dell'app: se quello del 19/10 non è scaduto (dura un anno) si
+   riusa il suo `.p12`; altrimenti se ne fa uno nuovo (passo 3).
+4. **Il profilo App Store** si rifà per forza: è legato all'App ID. Fatto **dopo** aver acceso HealthKit (passo 4).
+5. **La scheda nuova** in App Store Connect: *New App*, iOS, nome Myono, Bundle ID `app.myono.mobile` (passo 5).
+6. **La chiave di App Store Connect** (`.p8`, ruolo App Manager) è della squadra: si riusa quella del 19/10.
+7. **I segreti su GitHub con il nome nuovo**: GitHub non rinomina un segreto e non ne mostra il valore, quindi si
+   ricreano incollando di nuovo i file. La variabile `MYONO_IOS_TEAM_ID`; i segreti `MYONO_IOS_CERT_P12_BASE64`,
+   `MYONO_IOS_CERT_PASSWORD`, `MYONO_IOS_PROFILE_BASE64` (il profilo nuovo), `MYONO_ASC_KEY_ID`, `MYONO_ASC_ISSUER_ID`,
+   `MYONO_ASC_KEY_P8_BASE64`. Quelli `HYBRX_*` si cancellano dopo la prima build riuscita.
+8. **La build**: il ramo `mobile-myono` unito a `main`, poi *Actions* → *Mobile validation* → *Run workflow* da `main`
+   con **testflight** spuntato (servono i minuti di GitHub Actions: la build iPhone costa dieci volte).
+9. **I tester interni** si invitano di nuovo nella scheda nuova (*TestFlight* → *Internal Testing*). Ognuno installa l'app
+   nuova, accede, dà di nuovo i permessi di Salute, e **cancella la vecchia a mano**: un identificativo nuovo non arriva
+   come aggiornamento. Per qualche giorno le due app funzionano insieme: il server riconosce tutte e due.
+10. **Quando nessuno usa più la build 55**: via `www.hybrx.it` da Railway e dai DNS di Aruba, via dal server quello che
+    tiene per lei (`TheOldNameIsGoneTest.KEPT_FOR_THE_BUILD`), e si può accendere l'obbligo di passare da Cloudflare
+    (`OPERAZIONI.md` §10ter, passo 8).
+
+### iPhone: la beta per esterni (TestFlight External Testing)
+
+La beta esterna è il passo prima dell'App Store: fino a 10.000 tester con un invito per email o un link pubblico, e la
+**Beta App Review** di Apple sulla prima build (di solito uno o due giorni; le build dopo, della stessa versione, spesso
+passano da sole).
+
+1. **Un account dimostrativo** per chi fa la revisione: un atleta finto (dati inventati, nessuna persona vera), attivato a
+   mano come i tester, con qualche allenamento così le pagine non sono vuote. La sua email e la password vanno in
+   App Store Connect, non in una chat.
+2. **Le informazioni del test** (*TestFlight* → *Test Information*): cosa provare, l'email per i commenti, l'indirizzo
+   dell'informativa (`https://www.myono.it/privacy-policy`), e l'account dimostrativo in *Beta App Review Information*.
+3. **Un gruppo esterno** (*External Testing* → **+**), la build, e *Submit for Review*. Approvata, si invita per email o si
+   accende il link pubblico.
+
+### iPhone: la revisione per l'App Store
+
+Si prepara nella scheda *App Store* della stessa app, con la build già passata da TestFlight:
+- **le schermate**: iPhone da 6,9" (1320 × 2868) e, perché l'app gira anche sull'iPad, iPad da 13" (2064 × 2752);
+- **la descrizione**, le parole chiave, la categoria (*Salute e fitness*), l'indirizzo di assistenza e quello
+  dell'informativa;
+- **la privacy dell'app** (*App Privacy*): i dati raccolti e perché - salute e fitness (letti da Salute), dati di contatto
+  (l'email), contenuti dell'utente (le foto, lette e buttate) -, legati all'account, mai per pubblicità né per tracciare;
+- **la classificazione per età**, il prezzo (gratuito), e l'account dimostrativo con una nota che dice cosa fa
+  l'integrazione con Salute.
+
+**Le regole di Apple che ci riguardano, da guardare prima di mandarla:**
+- **niente acquisti fuori dall'App Store**: un'app che mostra piani a pagamento (Pro, Premium) con un prezzo e un modo di
+  pagare che non è l'acquisto nell'app viene rifiutata (3.1.1). Oggi i pagamenti non ci sono (sono segnaposto); il giorno che
+  ci saranno, sull'iPhone passano dagli acquisti di Apple o non si mostrano;
+- **non un sito in una cornice** (4.2): un'app che carica il sito deve dare qualcosa in più, e qui sono la lettura di Salute
+  e la corsa con il GPS in sottofondo; si dice nelle note per la revisione;
+- **la cancellazione dell'account dall'app** (5.1.1): c'è, in «Privacy»;
+- **i dati di Salute** non vanno a pubblicità né a terzi che non servono il servizio, e l'informativa lo dice (5.1.3);
+- **consigli di salute**: il coach dà indicazioni di allenamento e alimentazione, non diagnosi; la descrizione non deve
+  promettere risultati medici.
+
+### Android: il Play Store
+
+1. **L'account sviluppatore Google Play** (25 $ una volta, con la verifica dell'identità). **Un account personale nuovo deve
+   fare un test chiuso con almeno 12 tester per 14 giorni di fila** prima di poter chiedere la pubblicazione: si conta dal
+   primo giorno, quindi conviene partire presto.
+2. **L'app nella Play Console**: *Crea app*, nome Myono, gratuita; il nome del pacchetto `app.myono.mobile` si fissa con il
+   primo caricamento e non cambia più.
+3. **La chiave**: una chiave di caricamento (`keytool -genkeypair -v -keystore myono-upload.jks -alias myono -keyalg RSA
+   -keysize 2048 -validity 10000`), tenuta dove stanno gli altri segreti; con la *Firma dell'app di Google Play* (accesa di
+   default) Google tiene la chiave vera, e una chiave di caricamento persa si rifà. Su GitHub i segreti `MYONO_KEYSTORE_BASE64`,
+   `MYONO_KEYSTORE_PASSWORD`, `MYONO_KEY_ALIAS`, `MYONO_KEY_PASSWORD`.
+4. **Il formato**: il Play Store vuole un `.aab` (Android App Bundle), e oggi il workflow fa solo l'`.apk` del pilota. Il
+   lavoro che costruisce e firma l'`.aab` è di Claude, quando si arriva qui (`DA-FARE.md` §89).
+5. **La scheda del negozio**: descrizione, icona 512 × 512, immagine in evidenza 1024 × 500, schermate del telefono,
+   l'indirizzo dell'informativa.
+6. **I moduli della Play Console**: la classificazione dei contenuti; il pubblico (adulti); la **sicurezza dei dati** (le
+   stesse risposte della privacy di Apple); l'accesso all'app (l'account dimostrativo); la **dichiarazione dei permessi di
+   Health Connect** (ogni permesso di lettura chiesto, con il perché: senza approvazione l'app non può leggerli); il
+   **servizio in primo piano per la posizione** (la corsa), con un breve video che lo mostra; e la dichiarazione delle app
+   di salute.
+7. **I test**: *Test interno* (fino a 100 persone, subito), poi *Test chiuso* con i 12 tester per 14 giorni, poi la richiesta
+   di accesso alla *Produzione* e la revisione di Google (qualche giorno).
 
 ## No deep links
 

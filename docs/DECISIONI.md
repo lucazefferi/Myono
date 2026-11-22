@@ -1009,6 +1009,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-11-13 (7) — Nell'app nativa «Mantieni l'accesso» parte spuntato; la password salvata aspetta il collegamento app-sito
 - 2026-11-16 (1) — «Salva immagine» della cartolina chiude l'app su iPhone: l'app non dice a iOS perché aggiunge alle Foto
 - 2026-11-21 (9) — La cartolina: «Salva l'immagine» e «Condividi» affiancati subito sotto, poi «Modifica la card» e «Cambia foto»
+- 2026-11-22 (6) — L'app nuova `app.myono.mobile` su un ramo suo: il progetto mobile senza il nome di prima, e la strada fino agli store
 
 ### Sicurezza, dati e produzione
 
@@ -51421,6 +51422,29 @@ il gettone non arriva; iPhone le lascia passare. Se la registrazione dall'app An
 (un indirizzo dalla cattiva reputazione), si toglie la variabile, e si torna a prima in un minuto. **Provato da Luca la sera
 stessa, dopo il deploy**: il riquadro si spunta da solo nel browser del telefono e anche dentro l'app Android, senza aprire il
 browser esterno.
+
+## 2026-11-22 (6) — L'app nuova `app.myono.mobile` su un ramo suo: il progetto mobile senza il nome di prima, e la strada fino agli store
+
+**Chiesto** (Luca, 22/11): *«Crea un branch dove applichi tutta la modifica mobile di capacitor per togliere tutti i vecchi
+riferimenti [...] Tienilo lì»*, e poi i passi per i certificati, TestFlight, la beta esterna, l'App Store e il Play Store.
+
+**Cosa c'è sul ramo `mobile-myono`**: l'identificativo dell'app `app.myono.mobile` (era `app.hybrx.mobile`), su iPhone e
+Android; il pacchetto Android della `MainActivity` uguale; le variabili e i segreti dei due workflow `MYONO_*` (erano
+`HYBRX_*`); e tolto dal plugin della salute il passaggio dei permessi già chiesti dal file del nome di prima e il canale di
+notifica di prima, che servivano a chi aggiornava la stessa app - con l'identificativo nuovo l'app è un'altra, nuova sul
+telefono, e quei file non ci sono mai. Il nome di prima in `mobile/` e nei workflow non c'è più, e `TheOldNameIsGoneTest`, che
+li saltava, ora li legge (vista rossa con un residuo in uno script). Le prove dell'app: 149 su 149.
+
+**Perché un ramo e non `main`**: unito prima che Luca abbia rifatto App ID, profilo e segreti, il workflow `mobile` cercherebbe
+segreti `MYONO_*` che non ci sono, e la build si fermerebbe. Il ramo aspetta i passi di Luca (`APP-MOBILE.md`, «L'app nuova,
+dalla beta all'App Store e al Play Store»).
+
+**Cosa resta apposta, sul server**: il marcatore `HybrxApp`, il plugin `HybrxHealth`, i due cookie e il dominio di prima.
+La build 55 è sui telefoni dei tester, e per qualche giorno le due app devono funzionare insieme; vanno via quando la
+build 55 non c'è più, insieme a `www.hybrx.it` (`DA-FARE.md` §89).
+
+**Non fatto**: l'`.aab` per il Play Store. Il workflow costruisce l'`.apk` del pilota; il lavoro che fa e firma l'`.aab` si
+scrive quando si arriva al Play Store.
 
 ## 2026-11-22 (5) — Una PR di soli documenti salta i lavori pesanti della CI, Gitleaks no: i minuti di Actions vanno al codice e alle build
 
