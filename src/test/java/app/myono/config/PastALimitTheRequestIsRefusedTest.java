@@ -31,7 +31,8 @@ import ch.qos.logback.core.read.ListAppender;
 /**
  * Il conto delle richieste di un atleta con il rifiuto acceso (22/11, Luca: *«Ok metti quelli»*, DA-FARE §96): oltre un
  * tetto la richiesta non arriva all'applicazione, risponde 429 con fra quanti secondi riprovare, e non resta in volo; sotto i
- * tetti passa tutto; l'uscita passa sempre.
+ * tetti passa tutto; a una pagina aperta la risposta si ricarica da sola. L'uscita non arriva al filtro: lo prova
+ * {@code TheRequestBudgetSitsAfterSignInIT} sull'ordine vero della catena.
  */
 class PastALimitTheRequestIsRefusedTest {
 
@@ -114,16 +115,39 @@ class PastALimitTheRequestIsRefusedTest {
     }
 
     @Test
-    @DisplayName("l'uscita passa sempre, anche oltre un tetto")
-    void signingOutIsNeverRefused() throws Exception {
-        for (int i = 0; i <= AthleteRequestBudget.PER_TEN_SECONDS; i++) {
+    @DisplayName("una pagina aperta: una pagina che si ricarica da sola; dopo un invio la Home; htmx e script una riga")
+    void anOpenedPageReloadsByItself() throws Exception {
+        for (int i = 0; i < AthleteRequestBudget.PER_TEN_SECONDS; i++) {
             budget.doFilter(new MockHttpServletRequest("GET", "/dashboard"), new MockHttpServletResponse(), (req, res) -> { });
         }
-        AtomicInteger out = new AtomicInteger();
-        MockHttpServletResponse response = new MockHttpServletResponse();
-        budget.doFilter(new MockHttpServletRequest("POST", "/logout"), response, (req, res) -> out.incrementAndGet());
-        assertThat(out.get()).isEqualTo(1);
-        assertThat(response.getStatus()).isEqualTo(200);
+        MockHttpServletRequest page = new MockHttpServletRequest("GET", "/planned");
+        page.setQueryString("seduta=1&x=\"><b>");
+        page.addHeader("Accept", "text/html,application/xhtml+xml");
+        page.addPreferredLocale(java.util.Locale.ITALIAN);
+        MockHttpServletResponse opened = new MockHttpServletResponse();
+        budget.doFilter(page, opened, (req, res) -> { });
+        assertThat(opened.getStatus()).isEqualTo(429);
+        assertThat(opened.getContentType()).startsWith("text/html");
+        assertThat(opened.getHeader("Refresh")).as("si ricarica da sola, la stessa pagina, finita l'attesa").isEqualTo("10");
+        assertThat(opened.getContentAsString()).isEqualTo(AthleteRequestBudget.PAGE_IT_READ)
+                .contains("<link rel=\"stylesheet\" href=\"/css/app.css\">").contains("Un attimo di pausa")
+                .as("niente di quello che arriva nell'indirizzo finisce nella pagina").doesNotContain("seduta");
+
+        MockHttpServletRequest sent = new MockHttpServletRequest("POST", "/planned/1");
+        sent.addHeader("Accept", "text/html");
+        sent.addPreferredLocale(java.util.Locale.ENGLISH);
+        MockHttpServletResponse afterASend = new MockHttpServletResponse();
+        budget.doFilter(sent, afterASend, (req, res) -> { });
+        assertThat(afterASend.getHeader("Refresh")).as("un invio non si ricarica: la Home").isEqualTo("5;url=/dashboard");
+        assertThat(afterASend.getContentAsString()).isEqualTo(AthleteRequestBudget.PAGE_EN_SENT);
+
+        MockHttpServletRequest htmx = new MockHttpServletRequest("GET", "/dashboard/box");
+        htmx.addHeader("Accept", "text/html");
+        htmx.addHeader("HX-Request", "true");
+        MockHttpServletResponse swapped = new MockHttpServletResponse();
+        budget.doFilter(htmx, swapped, (req, res) -> { });
+        assertThat(swapped.getContentType()).startsWith("text/plain");
+        assertThat(swapped.getContentAsString()).isEqualTo(AthleteRequestBudget.REFUSAL);
     }
 
     @Test

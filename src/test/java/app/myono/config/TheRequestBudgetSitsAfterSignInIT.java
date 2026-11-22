@@ -43,6 +43,9 @@ class TheRequestBudgetSitsAfterSignInIT extends DatabaseIntegrationTestBase {
         assertThat(order.indexOf(RememberMeAuthenticationFilter.class)).isLessThan(budget);
         assertThat(order.indexOf(AnonymousAuthenticationFilter.class)).isLessThan(budget);
         assertThat(order.indexOf(AuthorizationFilter.class)).isGreaterThan(budget);
+        // L'uscita la risponde il LogoutFilter, prima: chi ha passato un tetto esce lo stesso (22/11, rifiuto acceso).
+        assertThat(order.indexOf(org.springframework.security.web.authentication.logout.LogoutFilter.class))
+                .as("l'uscita prima del conto").isBetween(0, budget - 1);
         assertThat(order.stream().filter(AthleteRequestBudget.class::equals).count()).as("una volta").isEqualTo(1);
         assertThat(disableRequestBudgetRegistration.isEnabled()).as("non anche come filtro del servlet").isFalse();
     }

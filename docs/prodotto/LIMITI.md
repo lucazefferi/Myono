@@ -221,7 +221,8 @@ codice e ogni `server.tomcat.*`, e va rossa quando uno nasce senza la sua riga q
   (`UploadGate.UNKNOWN_LENGTH_KB`).
 - **Le richieste di un atleta, tutte insieme** (`AthleteRequestBudget`): in misura dal 15/11, **rifiutate oltre un tetto dal
   22/11** con 429 e `Retry-After` (due secondi per le richieste in volo, il resto della finestra per le altre); a una
-  richiesta htmx il rifiuto lo mostra `app.js`, e il tracker riprova da solo. Per atleta, non per rete. L'uscita passa sempre.
+  richiesta htmx il rifiuto lo mostra `app.js`, e il tracker riprova da solo; una pagina aperta si ricarica da sola finita
+  l'attesa. Per atleta, non per rete. L'uscita passa sempre (la risponde Spring prima del conto).
   Una riga nel registro quando un atleta passa un tetto, una per finestra, e un riepilogo ogni ora con i massimi visti
   fra tutti, senza nomi. I tetti sono quelli proposti il 15/11, tenuti dopo una settimana di misura in cui il più attivo ha
   avuto al più 8 in volo, 22 in dieci secondi, 47 al minuto, 107 scritture in un'ora e 181 in un giorno, e nessun rifiuto

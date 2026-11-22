@@ -51437,15 +51437,29 @@ rifiutata.
 per account, non per rete). Il più vicino, le richieste in volo, ha metà di margine; quelli a tempo da tre a quindici volte, e
 abbassarli su una settimana di pochi tester sarebbe stato indovinare. Oltre un tetto la richiesta non arriva all'applicazione:
 429, `Retry-After` (due secondi per le richieste in volo, il minimo che `app.js` aspetta; il resto della finestra piena per le
-altre) e una riga di testo, senza pagina - disegnarla è il lavoro che il tetto risparmia; a una richiesta htmx la frase la
-mette `app.js`. Una richiesta rifiutata non resta in volo, ma le finestre la contano: chi insiste aspetta la fine della
-finestra. **L'uscita passa sempre** (`POST /logout`): chi ha esagerato deve poter chiudere la sessione. Un errore del conto
-non diventa né un 500 né un rifiuto. **`APP_REQUEST_BUDGET_REFUSE=false`** su Railway torna alla sola misura senza un
+altre). A una richiesta htmx o di uno script una riga di testo, e la frase la mette `app.js` (il tracker riprova da solo); a
+una pagina aperta una pagina con l'aspetto dell'accesso (il marchio, «Un attimo di pausa», la frase e il bottone, dal foglio
+di stile dell'app), scritta dal filtro senza Thymeleaf - disegnare la pagina vera è il lavoro che il tetto risparmia - e che
+si ricarica da sola con l'intestazione `Refresh`: la stessa pagina finita l'attesa per una lettura, la Home dopo cinque
+secondi per un invio, la cui attesa può essere di un'ora. La prima versione era testo nudo (Luca: *«Che brutta questa
+pagina»*). Le quattro pagine (due lingue, lettura o invio) sono costanti di solo testo: niente della richiesta ci entra, e
+SpotBugs lo vede. Una richiesta
+rifiutata non resta in volo, ma le finestre la contano: chi insiste aspetta la fine della finestra. **L'uscita passa sempre**:
+`POST /logout` lo risponde il `LogoutFilter` di Spring, prima nella catena, e `TheRequestBudgetSitsAfterSignInIT` tiene
+quell'ordine. Un errore del conto non diventa né un 500 né un rifiuto. **`APP_REQUEST_BUDGET_REFUSE=false`** su Railway torna alla sola misura senza un
 rilascio, se un tetto fermasse l'uso vero; i numeri si cambiano nel codice, con la loro prova.
 
 Provato da `PastALimitTheRequestIsRefusedTest` (la sessantunesima in dieci secondi con i secondi che restano, la tredicesima
-in volo, la novecentounesima scrittura dell'ora mentre le letture passano, l'uscita oltre un tetto, il riepilogo), rossa con il
-rifiuto spento e con l'uscita contata; `AthleteRequestBudgetTest` resta per la sola misura.
+in volo, la novecentounesima scrittura dell'ora mentre le letture passano, la pagina che si ricarica, il riepilogo), rossa con il
+rifiuto spento e con la riga di testo al posto della pagina; `AthleteRequestBudgetTest` resta per la sola misura.
+
+**Dalla revisione indipendente** (22/11), nessun difetto bloccante: le richieste in volo non perdono il conto (niente richieste
+asincrone nell'app), nessun flusso vero si avvicina ai tetti (la sincronizzazione del telefono e le dieci foto vanno una alla
+volta, la corsa dal vivo salva alla fine), e a un 429 lo script del telefono e la corsa tengono i dati sul telefono. Corretti:
+l'eccezione per l'uscita non girava mai (la risponde Spring prima, ora lo prova l'ordine della catena), e una pagina intera
+rifiutata era una riga di testo nudo, un vicolo cieco anche nell'app nativa. Accettati: la frase del telefono dice «aspetta
+un minuto» anche quando l'attesa è di un'ora (il tetto delle scritture, mai visto oltre il 12%); la pagina del rifiuto è
+senza lo stile dell'app, perché lo stile costerebbe proprio il lavoro che il tetto risparmia.
 
 ## 2026-11-22 — Gli atleti all'estero: la chat divide i giorni con la loro mezzanotte; il lavoro notturno dei piani andava già bene
 

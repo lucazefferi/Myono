@@ -48,8 +48,11 @@ import app.myono.security.CurrentUserPrincipal;
  * <p><b>Acceso il 22/11</b> (Luca: *«Ok metti quelli»*), con i tetti proposti e senza cambiarli: in una settimana di misura
  * (148 riepiloghi) il più attivo ha avuto al più 8 richieste in volo (4 in sottofondo), 22 in dieci secondi, 47 in un
  * minuto, 107 scritture in un'ora e 181 in un giorno, e nessuna richiesta sarebbe stata rifiutata. Un rifiuto è un 429 con
- * {@code Retry-After} e una riga di testo: a una richiesta htmx lo mostra {@code app.js} («I rifiuti che si vedono», 15/11),
- * e il tracker riprova da solo. Non conta né rifiuta l'uscita ({@code POST /logout}): chi ha esagerato deve poter uscire.
+ * {@code Retry-After}: a una richiesta htmx lo mostra {@code app.js} («I rifiuti che si vedono», 15/11), e il tracker riprova
+ * da solo; a una pagina aperta una pagina minima che si ricarica da sola finita l'attesa (revisione del 22/11: una riga di
+ * testo nudo, nell'app nativa, era un vicolo cieco; e brutta). L'uscita ({@code POST /logout}) non arriva qui: la risponde il
+ * {@code LogoutFilter} di Spring, prima nella catena, e chi ha esagerato esce comunque
+ * ({@code TheRequestBudgetSitsAfterSignInIT}).
  * {@code app.request-budget.refuse=false} (su Railway {@code APP_REQUEST_BUDGET_REFUSE}) torna alla sola misura senza un
  * rilascio.
  *
@@ -70,7 +73,10 @@ public class AthleteRequestBudget extends OncePerRequestFilter {
     /** Le richieste in volo di un atleta, insieme. */
     static final int IN_FLIGHT = 12;
 
-    /** Di quelle, le pagine preparate in sottofondo ({@code X-Myono-Ahead}): cedono il posto a quello che l'atleta tocca. */
+    /**
+     * Di quelle, le pagine preparate in sottofondo ({@code X-Myono-Ahead}): un tetto loro, più basso, così non prendono tutti
+     * i posti di quello che l'atleta tocca (oggi lo script ne prepara al più due).
+     */
     static final int AHEAD_IN_FLIGHT = 6;
 
     /** Le richieste in un minuto. */
@@ -136,7 +142,7 @@ public class AthleteRequestBudget extends OncePerRequestFilter {
         // nemmeno un rifiuto.
         try {
             UUID athlete = athleteOf();
-            if (athlete != null && !staticFiles.matches(request) && !leaving(request)) {
+            if (athlete != null && !staticFiles.matches(request)) {
                 ahead = request.getHeader(app.myono.controller.ChatController.PREPARED_AHEAD) != null;
                 boolean write = !READS.contains(request.getMethod());
                 // Il riferimento resta in mano alla richiesta: se la cache lo dimentica mentre è in volo, l'uscita torna su
@@ -157,7 +163,7 @@ public class AthleteRequestBudget extends OncePerRequestFilter {
             log.warn("Request budget not measured: {}", measuring.getClass().getSimpleName());
         }
         if (retryAfter > 0) {
-            refuse(response, retryAfter);
+            refuse(request, response, retryAfter);
             return;
         }
         try {
@@ -169,22 +175,68 @@ public class AthleteRequestBudget extends OncePerRequestFilter {
         }
     }
 
-    /** L'uscita passa sempre: chi ha esagerato deve poter chiudere la sessione. */
-    private static boolean leaving(HttpServletRequest request) {
-        return "POST".equals(request.getMethod())
-                && "/logout".equals(request.getRequestURI().substring(request.getContextPath().length()));
-    }
-
     /**
-     * Il rifiuto: 429, quanti secondi aspettare, e una riga di testo. Niente pagina: disegnarla è il lavoro che il tetto
-     * risparmia, e a una richiesta htmx la frase la mette {@code app.js}.
+     * Il rifiuto: 429 e quanti secondi aspettare. A una richiesta htmx o di uno script una riga di testo, perché la frase la
+     * mette {@code app.js}; a una pagina aperta nel browser o nell'app una pagina con l'aspetto dell'accesso, che si ricarica da sola
+     * finita l'attesa: la stessa pagina per una lettura, la Home dopo un invio, che ricaricato non si rimanda.
      */
-    private static void refuse(HttpServletResponse response, long seconds) throws IOException {
+    private static void refuse(HttpServletRequest request, HttpServletResponse response, long seconds) throws IOException {
         response.setStatus(429);
         response.setHeader("Retry-After", String.valueOf(seconds));
         response.setHeader("Cache-Control", "no-store");
-        response.setContentType("text/plain;charset=UTF-8");
-        response.getWriter().write(REFUSAL);
+        if (!aPageOpened(request)) {
+            response.setContentType("text/plain;charset=UTF-8");
+            response.getWriter().write(REFUSAL);
+            return;
+        }
+        // Una lettura si ricarica da sé finita l'attesa (sotto il minuto: le letture passano solo i tetti in volo, dei dieci
+        // secondi e del minuto); un invio, che ricaricato non si rimanderebbe, torna alla Home dopo un momento, perché la sua
+        // attesa può essere di un'ora. L'attesa sta nell'intestazione Refresh, che il browser rispetta come il <meta>: così la
+        // pagina è solo testo fisso, e niente di variabile ci finisce dentro.
+        boolean read = READS.contains(request.getMethod());
+        boolean italian = request.getLocale() == null || !"en".equals(request.getLocale().getLanguage());
+        response.setHeader("Refresh", read ? Long.toString(seconds) : "5;url=/dashboard");
+        response.setContentType("text/html;charset=UTF-8");
+        response.getWriter().write(italian ? (read ? PAGE_IT_READ : PAGE_IT_SENT) : (read ? PAGE_EN_READ : PAGE_EN_SENT));
+    }
+
+    /**
+     * La pagina del rifiuto, con l'aspetto dell'accesso: il foglio di stile dell'app (già nella cache del browser), il
+     * marchio, il titolo, la frase e il bottone, magenta e ciano come la porta d'ingresso (Luca, 22/11: *«Che brutta questa
+     * pagina»*, sulla prima versione, testo nudo). Scritta qui e non con Thymeleaf: disegnare una pagina vera è il lavoro che
+     * il tetto risparmia. Quattro, costanti di solo testo: la lingua, e se il bottone ricarica la pagina o porta alla Home.
+     */
+    private static final String HEAD = "<head><meta charset=\"utf-8\">"
+            + "<meta name=\"viewport\" content=\"width=device-width, initial-scale=1, viewport-fit=cover\">"
+            + "<title>Myono</title>"
+            + "<link rel=\"icon\" href=\"/img/favicon-myono-pink-32.png\" type=\"image/png\" sizes=\"32x32\">"
+            + "<link rel=\"stylesheet\" href=\"/css/app.css\"></head><body class=\"no-chrome\">"
+            + "<main class=\"app-shell auth\"><div class=\"brand auth-mark\"><span class=\"logo-mark\" role=\"img\" "
+            + "aria-label=\"Myono\"></span></div><header class=\"page-top\"><h1 class=\"page-title\">";
+    private static final String MIDDLE = "</h1><p class=\"muted\">";
+    private static final String FOOT = "</a></main></body></html>";
+
+    static final String PAGE_IT_READ = "<!DOCTYPE html><html lang=\"it\" data-accent=\"pink\">" + HEAD
+            + "Un attimo di pausa" + MIDDLE
+            + "Troppe richieste in questo momento. La pagina si ricarica da sola fra poco."
+            + "</p></header><a class=\"btn btn-primary auth-go\" href=\"\">Riprova adesso" + FOOT;
+    static final String PAGE_IT_SENT = "<!DOCTYPE html><html lang=\"it\" data-accent=\"pink\">" + HEAD
+            + "Un attimo di pausa" + MIDDLE
+            + "Troppe richieste in questo momento: questo invio non è passato. Fra poco torni alla Home."
+            + "</p></header><a class=\"btn btn-primary auth-go\" href=\"/dashboard\">Torna alla Home" + FOOT;
+    static final String PAGE_EN_READ = "<!DOCTYPE html><html lang=\"en\" data-accent=\"pink\">" + HEAD
+            + "Just a moment" + MIDDLE
+            + "Too many requests right now. The page reloads by itself shortly."
+            + "</p></header><a class=\"btn btn-primary auth-go\" href=\"\">Try again now" + FOOT;
+    static final String PAGE_EN_SENT = "<!DOCTYPE html><html lang=\"en\" data-accent=\"pink\">" + HEAD
+            + "Just a moment" + MIDDLE
+            + "Too many requests right now: this was not sent. You will be back on the Home shortly."
+            + "</p></header><a class=\"btn btn-primary auth-go\" href=\"/dashboard\">Back to the Home" + FOOT;
+
+    /** Una pagina aperta: chiede HTML e non è htmx. Uno script ({@code fetch}) e htmx leggono lo stato, non il corpo. */
+    private static boolean aPageOpened(HttpServletRequest request) {
+        String accept = request.getHeader("Accept");
+        return request.getHeader("HX-Request") == null && accept != null && accept.contains("text/html");
     }
 
     /**
