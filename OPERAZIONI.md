@@ -3383,6 +3383,11 @@ La scheda del browser prende la favicon nuova da sola, perche' dal 22/10 le pagi
 sotto `/img`. Fa eccezione `/favicon.ico`, un indirizzo fisso che i browser chiedono da soli: chi non apre mai una
 nostra pagina puo' tenere quella vecchia in cache fino a un anno.
 
+**V248: l'ultimo accesso senza le chiamate dell'app** (22/11 sera, DECISIONI 2026-11-22 (10)). Ricalcola `users.last_seen_at`
+solo per le righe riempite da V247 (scritte prima della sua installazione), senza le chiamate al modello che l'app fa da
+sola (`service:`, `embed:`, `check:`, `notes:`): V247 dava a chi aveva ricevuto il messaggio della sera l'ora delle 20:03.
+Un solo `UPDATE` su `users`, istantaneo; chi resta senza niente legge «Nessun accesso registrato». Nessun passo a mano.
+
 **V247: l'ora dell'ultimo accesso** (22/11 sera, DECISIONI 2026-11-22 (10), la nota della sera). Una colonna nuova e vuota
 su `users`, `last_seen_at` (`TIMESTAMPTZ`, nullable: nessuna riscrittura della tabella), e un `UPDATE` che la riempie per chi
 c'è già dall'ultimo segno con un'ora: l'ultima apertura di V246, l'ultimo uso di «Mantieni l'accesso»
