@@ -415,6 +415,8 @@ public class DashboardCommentService {
      * nelle prove che costruiscono il servizio senza.
      */
     private final ScheduledSessions scheduled;
+    /** L'ultima risposta della chat di oggi, per non contraddirla (22/11, {@link HomeAndChat}); null nelle prove. */
+    private final ChatHistoryService chats;
 
     /** Senza il blocco delle sedute: per le prove che costruiscono il servizio a mano e non lo guardano. */
     public DashboardCommentService(DashboardCommentRepository comments, OneShotCoach oneShot,
@@ -428,7 +430,7 @@ public class DashboardCommentService {
             DaysOff daysOff) {
         this(comments, oneShot, dashboard, nutrition, energy, plans, workouts, goals, memory, clock, users, history,
                 nextWorkout, planned, weights, sleepReadings, stepReadings, athleteEvents, injuries, topicPolicy,
-                activityQueries, daysOff, null);
+                activityQueries, daysOff, null, null);
     }
 
     @org.springframework.beans.factory.annotation.Autowired
@@ -440,7 +442,8 @@ public class DashboardCommentService {
             PlannedSessionService planned, WeightLogService weights, HealthSleepService sleepReadings, HealthStepsService stepReadings,
             AthleteEventService athleteEvents, OpenInjuries injuries, CoachTopicPolicy topicPolicy,
             ActivityQueryService activityQueries,
-            DaysOff daysOff, ScheduledSessions scheduled) {
+            DaysOff daysOff, ScheduledSessions scheduled, ChatHistoryService chats) {
+        this.chats = chats;
         this.scheduled = scheduled;
         this.comments = comments;
         this.daysOff = daysOff;
@@ -695,31 +698,54 @@ public class DashboardCommentService {
      */
     static final String SPLIT_IS_THE_PLAN = " - that is the PLAN, not what they ran)";
     static final String NO_HEADING = "NO heading or title (never write \"Lettura della settimana\" or any label above"
-            + " the points - Luca, 10/10: \"togli sempre la frase\"), just two or three";
+            + " the points - Luca, 10/10: \"togli sempre la frase\"), just";
     static final String TALK_ABOUT_WHAT_WAS_RUN = " km they ran, and do NOT describe the session with the plan's"
             + " figures or its split as if that were what happened";
 
-    /** Sotto una seduta che ha solo distanza, tempo e passo ({@link ActivitySummary#onlyTheBasics}). */
-    static final String ONLY_THE_BASICS = "- DETAIL: only distance, time and pace were recorded for this session - no heart"
-            + " rate, no cadence, no power, no laps.\n";
+    /**
+     * Il mangiare nel consiglio in testa (Davide, 22/11: il commento in alto deve toccare anche l'alimentazione). La
+     * direzione, non le cifre: il riquadro non si riscrive a ogni pasto, e la carta del cibo le ha. Nell'impronta del
+     * prompt.
+     */
+    static final String EATING_ON_THE_HEADLINE = "\nTHEIR EATING TODAY, for THE EATING point: say the direction - whether"
+            + " the day is fuelling the training done and ahead, and what the next meal has to do - and never the grams or"
+            + " the calories: this card is not rewritten at every meal, and the eating card under it carries the figures.\n";
 
     /**
-     * Come si legge una seduta secondo quello che ha (Davide, 22/11: con la sola distanza il commento in Home era «estremamente
-     * generico e inutile»; con gli screenshot la chat era approfondita ma «prolissa», ripeteva i dati del grafico). Con la sola
-     * distanza: il fatto contro il programma e contro i passi di sempre, e quello che non si può dire - la richiesta degli
-     * screenshot la scrive la pagina sotto il commento. Con i dati: la seduta smontata, una cifra solo come prova di una
-     * lettura. Nell'impronta del prompt: riscriverla ritira i commenti scritti contro quella di prima.
+     * Sotto una seduta che ha solo distanza, tempo e passo ({@link ActivitySummary#onlyTheBasics}), e solo dove i suoi giri
+     * sono stati cercati: la stessa regola della riga che chiede gli screenshot sotto la carta, così il commento e la carta
+     * dicono la stessa cosa della stessa seduta. I giri, quando ci sono, stanno sopra (22/11: diceva «niente giri» anche
+     * dove i giri non erano stati cercati).
+     */
+    static final String ONLY_THE_BASICS = "- DETAIL: no heart rate, no cadence and no power were recorded for this session -"
+            + " only distance, time and pace, and the laps above when there are any.\n";
+
+    /**
+     * Come si legge una seduta secondo quello che ha, e quanto può essere lungo il riquadro (Davide, 22/11: con la sola
+     * distanza il commento in Home era «estremamente generico e inutile»; poi, viste le risposte nuove, <i>«il commento sotto
+     * un singolo allenamento può essere anche più lungo. Lì all'utente interessa approfondire quell'allenamento»</i>). La regola
+     * generale della lettura è di tutte le superfici ({@link TheReading}); qui resta quello che è di questo riquadro: i dati
+     * pochi o tanti, la forma, la richiesta degli screenshot che la scrive la carta. Nell'impronta del prompt: riscriverla
+     * ritira i commenti scritti contro quella di prima.
      */
     static final String READ_THE_DETAIL = """
-            HOW MUCH THE DATA SAYS. A session marked DETAIL has only distance, time and pace: still read it as a coach -
-            what was planned for today against what was done (the distance met or not), the pace against this athlete's
-            own recent paces for the same kind of session (was the easy run really easy, the long run really long), and
-            what it means for the next days; then say in one short clause what cannot be judged without the rest
-            (effort, how the pace was spread). Do not ask for screenshots: the card asks for them below your text.
-            A session with heart rate, cadence, power or laps: take it apart - which figure explains what, what the
-            spread or the peaks say that the average hides - and never list back figures the athlete has on the screen
-            with nothing read into them: a figure belongs where it carries the reasoning ("the 5:27 mixes a warm-up at
-            6:30 with the work at 4:30: a hard session").
+            HOW MUCH THE DATA SAYS, AND THE SHAPE - rule 3 defers to this.
+            - This card is where they come to understand the workout, so it may be longer than the others. Open with
+              ONE short sentence that is the verdict and can stand alone - it is what shows until they expand - then
+              a blank line and the reading, in short paragraphs, no headings and no lists of figures: about a hundred
+              words when there is little to read, up to about two hundred and fifty when the session has heart rate,
+              laps and running dynamics. As long as the data has things worth saying, and no longer.
+            - A session marked DETAIL has no heart rate, no cadence and no power. Still read it as a coach: what was
+              planned for that day against what was done (the distance met or not), the pace against this athlete's
+              own recent paces for the same kind of session (was the easy run really easy, the long run really long),
+              how the laps spread it when there are laps, and what it means for the next days; then say in one clause
+              what cannot be judged without the rest (the effort, above all). Do not ask for screenshots: the card
+              asks for them under your text.
+            - A session with heart rate, cadence, power or laps: take it apart - which figure explains what, what the
+              spread or the peaks say that the average hides, the part that was the work and how the heart answered
+              in it, the mechanics against the pace.
+            - Then what it means for the next sessions in their calendar, and what to do in them: one or two concrete
+              recommendations, rule 2 notwithstanding.
             """;
 
     /**
@@ -773,6 +799,9 @@ public class DashboardCommentService {
      */
     private static final String PROMPT_FINGERPRINT = "p" + shortDigest(
             COMMENT_RULES + JUDGE_BY_EXERCISES + READ_THE_DETAIL + ONLY_THE_BASICS
+                    // La lettura di ogni superficie (22/11) e quello che la home sa della chat: un commento scritto prima
+                    // ripeteva le cifre dello schermo, e non sapeva cosa la chat aveva consigliato.
+                    + TheReading.INSTRUCTIONS + HomeAndChat.CHAT_FOR_THE_HOME + EATING_ON_THE_HEADLINE
                     + EnergyBalanceFacts.INSTRUCTIONS + RecoveryFacts.INSTRUCTIONS
                     // The health boundary travels with every box (OneShotCoach adds it); in the
                     // key too, so advice written before it is rewritten under it. The same for the
@@ -1152,7 +1181,7 @@ public class DashboardCommentService {
         }
 
         GymCoachReply reply = oneShot.askForAdvice(userId, "box-" + box.id(),
-                COMMENT_RULES + TrailReading.INSTRUCTIONS + toneFor(userId, box), contextFor(userId, now, box), ERRORS);
+                COMMENT_RULES + TrailReading.INSTRUCTIONS + TheReading.INSTRUCTIONS + toneFor(userId, box), contextFor(userId, now, box), ERRORS);
         decided(userId, box, reply.isAnswered() ? "written" : "not written: " + reply.messageKey(), automatic);
         if (reply.isAnswered()) {
             comments.write(userId, box, day, reply.safeHtml(), facts);
@@ -1253,6 +1282,11 @@ public class DashboardCommentService {
             scheduled.appendTo(text, userId, now.today(), now.zone(), MarkedDates.racesOf(marked));
         }
         appendOtherBoxes(text, userId, now, box);
+        // Cosa la chat ha detto oggi (22/11, HomeAndChat): non un fatto, la parola del coach da non contraddire senza dirlo.
+        if (chats != null) {
+            chats.latestFromTheCoach(userId, now.today().atStartOfDay(now.zone()).toInstant())
+                    .ifPresent(reply -> HomeAndChat.chatForTheHome(text, reply));
+        }
         appendPreviousAdvice(text, userId, now, box);
         text.append('\n');
 
@@ -1281,14 +1315,26 @@ public class DashboardCommentService {
                         + "- SHAPE, and rule 3 defers to this. Open with ONE short sentence that is"
                         + " the verdict and can stand alone - it is all the athlete sees until they"
                         + " expand, so it must be worth the tap. Then a blank line, then the reading"
-                        + " itself, and here you HAVE room: " + NO_HEADING
-                        + " NAMED points - each one a bold label and then the explanation, not a"
-                        + " bare bullet - and a closing line. Around two hundred words.\n"
-                        + "  WHAT EACH POINT IS FOR: one says what their figures MEAN (rule 1d -"
-                        + " their data judged against what is generally known), one says WHY, in"
-                        + " words, behind your recommendation (rule 1e), and one says what to do"
-                        + " next or what to watch. If you only have two, write two: a third point"
-                        + " invented to fill the shape is exactly the padding rule 1b forbids.\n"
+                        + " itself: " + NO_HEADING
+                        + " three to six short NAMED points - each one a bold label and then one or"
+                        + " two sentences, not a bare bullet - and a closing line. Two hundred to two"
+                        + " hundred and fifty words, never more: exhaustive in what it touches, short in"
+                        + " each point.\n"
+                        // Davide, 22/11: «il commento sulla home non deve essere eccessivamente lungo. Deve essere
+                        // esaustivo e toccare un po' tutti i punti: alimentazione, programmazione, condizione, dolori o
+                        // infortuni, piani futuri, allenamenti passati». Erano due o tre punti, per significato, perche' e
+                        // cosa fare: restano, dentro a ogni punto.
+                        + "  WHAT THE POINTS COVER: the whole of their situation today, one point for"
+                        + " each area that has something worth saying - THE TRAINING DONE (the last"
+                        + " days, and what they mean), THE PROGRAMME (the week, today and what comes"
+                        + " next), THE CONDITION (the ring and what keeps it where it is: sleep, the"
+                        + " check-up, the last sessions), A PAIN OR AN INJURY when there is one, THE"
+                        + " EATING (below), and WHAT IS AHEAD (a race, a test, the goal, and whether"
+                        + " the weeks are serving it). Each point says what the facts MEAN for this"
+                        + " athlete (rule 1d), WHY (rule 1e), and what to do or watch. Leave out an"
+                        + " area with nothing to say today rather than fill it: a point that would fit"
+                        + " anyone is the padding rule 1b forbids, and 'nothing to report' is not a"
+                        + " point.\n"
                         + "  This section used to be told 'three sentences at most, no lists' by"
                         + " rule 3 and 'three to five sentences' here, at the same time. The result"
                         + " was a paragraph that reported the figures back and closed with"
@@ -1456,6 +1502,26 @@ public class DashboardCommentService {
                 if (today != null) {
                     EnergyBalanceFacts.appendSpendOnly(text, today.trainedKcal(), today.measured(), today.wholeDay());
                 }
+                // Il mangiare di oggi, per il punto THE EATING (22/11). La direzione e non i grammi: questo riquadro non si
+                // riscrive a ogni pasto (il pasto non e' nella sua impronta, e non ci entra: sarebbe una riscrittura del
+                // consiglio in testa a ogni foto), quindi una cifra scritta qui alle nove sarebbe falsa a pranzo. Le cifre
+                // le ha la carta del cibo, che si riscrive col suo giorno e col suo bottone.
+                NutritionDay eating = nutrition.today(userId);
+                if (eating != null) {
+                    text.append(EATING_ON_THE_HEADLINE)
+                            .append("- Eaten so far today: ").append(eating.totalKcal()).append(" kcal, ")
+                            .append(eating.totalProteinG()).append(" g protein, ")
+                            .append(eating.totalCarbsG()).append(" g carbohydrate");
+                    if (eating.targets().exist()) {
+                        text.append(", against targets of ").append(eating.targets().kcal()).append(" kcal, ")
+                                .append(eating.targets().proteinG()).append(" g protein, ")
+                                .append(eating.targets().carbsG()).append(" g carbohydrate");
+                    }
+                    text.append(eating.isEmpty() ? " - nothing logged yet today\n" : "\n");
+                    if (eating.isEmpty()) {
+                        appendYesterdaysEating(text, userId, eating.day());
+                    }
+                }
             }
             case VOLUME -> {
                 DashboardSummary summary = dashboard.summaryFor(userId);
@@ -1483,7 +1549,7 @@ public class DashboardCommentService {
                             .append(todays.size()).append(todays.size() == 1 ? " session" : " sessions")
                             .append(", newest first)\n");
                     appendSessions(text, userId, todays, todays.size(), zone, today);
-                    appendAgainstThePlan(text, userId, today);
+                    appendAgainstThePlan(text, userId, today, today);
                     // The days before it, so the reading can place today against them rather than
                     // describing it in isolation - which is the difference between a report and
                     // coaching.
@@ -1512,6 +1578,9 @@ public class DashboardCommentService {
                             .append(" just done, and do not ask how they feel \"after today's")
                             .append(" session\" - there was not one.\n");
                     appendSessions(text, userId, recent, 1, zone, today);
+                    // Il programma di quel giorno (22/11): la lettura confronta il fatto con il programmato, e senza la
+                    // riga il modello lo confrontava con quello di oggi, o con niente.
+                    appendAgainstThePlan(text, userId, newest, today);
                 }
             }
             case NUTRITION -> {
@@ -1728,9 +1797,10 @@ public class DashboardCommentService {
                     the only one that sees them all. A pain or an injury in the facts: say what it
                     changes in the training - lighter, shorter, a rest, a professional if it
                     persists - and, in a few words, how to ease it meanwhile (ice or heat, what to
-                    avoid); and nothing about what it is or where it comes from: no tissue, no
-                    cause, no name of a condition, not even as a possibility. That reading belongs
-                    to the chat, where they can tell you the side and the place.""";
+                    avoid), as WHEN IT HURTS says. What it might be, only as WHEN IT HURTS allows -
+                    a possibility, never a diagnosis - and only where the side and the place are
+                    written in the facts: this card cannot ask them, so where they are not, leave
+                    that reading to the chat, where they can tell you.""";
             case PLANS -> """
                     GYM TRAINING and nothing else: the schedules, which to run next, what was
                     completed and what was skipped, and how the weights are progressing. Do not
@@ -1750,7 +1820,12 @@ public class DashboardCommentService {
                     in macronutrients and general terms ("a source of protein"); one food around ONE
                     session may be named ("a banana before your run"). Inside the HEALTH BOUNDARY:
                     no recipe, no list of foods, no menu, no named diet, and never a food fixed on
-                    every session.""";
+                    every session.
+                    SHAPE, and rule 3 defers to this: a first sentence that is the verdict on the
+                    day, then the reasoning - what the day so far means against the training done
+                    and still ahead, how they are recovering, and their goal - and what the next
+                    meal or the rest of the day has to do. About eighty to a hundred and forty
+                    words, in prose, no lists: deep about THEIR day, never a lesson on nutrition.""";
             case VOLUME -> """
                     the volume trend across the weeks shown, and nothing narrower.""";
         };
@@ -2715,7 +2790,8 @@ public class DashboardCommentService {
      * "Nine kilometres" is a fact they already know; "nine where you had written eight, third day
      * running, and your easy day is tomorrow" is coaching.
      *
-     * <p>Only on the card about the last session, and only for today. This is a reading of one day,
+     * <p>Only on the card about the last session, and only for the day it reads: today, or - since 22/11 - the day of
+     * the most recent session when nothing was trained today, which the reading compared with nothing. One day,
      * and the same comparison on the eating card or the load card would be the same sentence written
      * three times from three separate completions — the mistake the per-card subjects exist to stop.
      *
@@ -2723,15 +2799,18 @@ public class DashboardCommentService {
      * and an athlete who is told off for it stops writing plans down, which costs the coach the very
      * thing this block reads.
      */
-    private void appendAgainstThePlan(StringBuilder text, UUID userId, LocalDate today) {
-        List<PlannedSessionView> plannedToday = planned.plannedFor(userId, today);
+    private void appendAgainstThePlan(StringBuilder text, UUID userId, LocalDate day, LocalDate today) {
+        boolean isToday = day.equals(today);
+        String theDay = isToday ? "today" : "that day (" + day + ", the day of the session above)";
+        List<PlannedSessionView> plannedToday = planned.plannedFor(userId, day);
         if (plannedToday.isEmpty()) {
-            text.append("\n- Nothing was planned for today, so what they did was their own call.")
+            text.append("\n- Nothing was planned for ").append(theDay).append(", so what they did was their own call.")
                     .append(" Do not imply they departed from a plan; there was none.\n");
             return;
         }
 
-        text.append("\nWHAT THEY HAD PLANNED FOR TODAY, to read the above against:\n");
+        text.append("\nWHAT THEY HAD PLANNED FOR ").append(theDay.toUpperCase(Locale.ROOT))
+                .append(", to read the above against:\n");
         Map<UUID, ScheduleText> contents = scheduleContents(userId, plannedToday);
         for (PlannedSessionView session : plannedToday) {
             appendPlannedLine(text, session, today, contents);
@@ -2761,7 +2840,8 @@ public class DashboardCommentService {
             } else if (session.isDone()) {
                 text.append("  -> done, with no figures recorded against it\n");
             } else if (session.isOpen()) {
-                text.append("  -> still open: not recorded yet today\n");
+                text.append(isToday ? "  -> still open: not recorded yet today\n"
+                        : "  -> not recorded: nothing on that day closed it\n");
             } else {
                 text.append("  -> they skipped it deliberately\n");
             }
@@ -3359,7 +3439,7 @@ public class DashboardCommentService {
         for (ActivitySummary session : sessions) {
             appendSession(text, session, zone, today);
             text.append(LapsForTheCoach.promptLines(laps.get(session.id())));
-            if (session.onlyTheBasics() && laps.get(session.id()) == null) {
+            if (session.onlyTheBasics() && lapped.contains(session)) {
                 text.append(ONLY_THE_BASICS);
             }
         }

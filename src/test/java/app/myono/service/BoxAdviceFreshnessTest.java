@@ -13,6 +13,7 @@ import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
 
 import app.myono.event.ActivityImportedEvent;
+import app.myono.event.ActivityLapsWritten;
 import app.myono.model.DashboardBox;
 
 /**
@@ -111,5 +112,21 @@ class BoxAdviceFreshnessTest {
                 .allSatisfy(box -> assertThat(box.isAskable())
                         .as("%s has its own button; marking it spends a completion unasked", box)
                         .isFalse());
+    }
+
+    /**
+     * I giri arrivati dopo, da uno screenshot o dal telefono (22/11): l'impronta guarda id, inizio e durata, che non si
+     * muovono, e il commento che chiedeva gli screenshot restava lì anche dopo averli caricati. Solo l'ultima sessione: gli
+     * altri riquadri i giri non li leggono, e riscriverli costerebbe senza cambiare niente.
+     */
+    @Test
+    @DisplayName("i giri arrivati su un allenamento fanno riscrivere il commento dell'ultima sessione, e solo quello")
+    @SuppressWarnings("unchecked")
+    void lapsMakeTheLastSessionStale() {
+        freshness.onLapsWritten(new ActivityLapsWritten(athlete, UUID.randomUUID()));
+
+        ArgumentCaptor<DashboardBox[]> boxes = ArgumentCaptor.forClass(DashboardBox[].class);
+        verify(advice).markStale(eq(athlete), boxes.capture());
+        assertThat(List.of(boxes.getValue())).containsExactly(DashboardBox.LAST_SESSION);
     }
 }

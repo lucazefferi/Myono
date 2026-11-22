@@ -7,6 +7,7 @@ import org.springframework.stereotype.Component;
 
 import app.myono.event.ActivityImportedEvent;
 import app.myono.event.ActivityChangedEvent;
+import app.myono.event.ActivityLapsWritten;
 import app.myono.model.DashboardBox;
 
 /**
@@ -74,6 +75,20 @@ public class BoxAdviceFreshness {
     public void onActivityImported(ActivityImportedEvent event) {
         advice.markStale(event.userId(), INVALIDATED_BY_A_WORKOUT);
         log.debug("Box advice marked stale for user {} after activity {}",
+                event.userId(), event.activityId());
+    }
+
+    /**
+     * I giri arrivati su un allenamento che c'era già - da uno screenshot, o dal telefono dopo - cambiano quello che il
+     * riquadro dell'ultima sessione legge, e nient'altro: gli altri riquadri non leggono i giri (22/11). Fino ad allora
+     * l'evento lo ascoltava solo {@link WatchLaps}, e il commento che diceva «posso leggere solo distanza e passo,
+     * carica gli screenshot» restava lì anche dopo gli screenshot: id, inizio e durata, che l'impronta guarda, non si
+     * muovono.
+     */
+    @EventListener
+    public void onLapsWritten(ActivityLapsWritten event) {
+        advice.markStale(event.userId(), DashboardBox.LAST_SESSION);
+        log.debug("Last-session advice marked stale for user {} after laps on activity {}",
                 event.userId(), event.activityId());
     }
 

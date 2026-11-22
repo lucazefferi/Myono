@@ -64,6 +64,8 @@ class ThePromptDecidesItsOwnGenerationTest {
                 + (String) read("JUDGE_BY_EXERCISES")
                 // Come si legge una seduta secondo quanti dati ha (22/11): in DashboardCommentService.
                 + (String) read("READ_THE_DETAIL") + (String) read("ONLY_THE_BASICS")
+                // La lettura di ogni superficie, la chat vista dalla home, il mangiare nel consiglio in testa (22/11).
+                + TheReading.INSTRUCTIONS + HomeAndChat.CHAT_FOR_THE_HOME + (String) read("EATING_ON_THE_HEADLINE")
                 + EnergyBalanceFacts.INSTRUCTIONS
                 + RecoveryFacts.INSTRUCTIONS
                 // Le regole che restano dentro (02/11): un riquadro scritto prima poteva ancora citarne una.

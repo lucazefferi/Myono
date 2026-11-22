@@ -215,6 +215,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-11-22 — Gli atleti all'estero: la chat divide i giorni con la loro mezzanotte; il lavoro notturno dei piani andava già bene
 - 2026-11-22 (2) — Un allenamento si legge con i dati che ha: in chat la lettura senza ripetere lo schermo, in Home il commento ragionato e la richiesta degli screenshot
 - 2026-11-22 (3) — «Attività recenti»: «Carica foto, screen o file .FIT» è la tessera di «Avvia o registra», il commento sta sopra «Il giorno prima», via «Registra un allenamento» e «programma»
+- 2026-11-22 (4) — I prompt in sinergia: una lettura per ogni superficie, la Home e la chat si conoscono, il consiglio in testa tocca tutte le aree
 
 ### Allenamenti, schede, programmi, calendario e percorso dell'atleta
 
@@ -51851,3 +51852,74 @@ sull'ordine di prima); `TheLastSessionTakesAFingerTest` chiede alla cascata la t
 `TheAddActivityAsksFirstTest`, `TheHomeTellsPlanningFromRecordingTest`, `TheLiveRunPagesRenderTest` e `TheDatesTheyMarkedTest` sulle
 due strade; la carta resa a 360 e 390, in Galassia e in Bento.
 
+
+## 2026-11-22 (4) — I prompt in sinergia: una lettura per ogni superficie, la Home e la chat si conoscono, il consiglio in testa tocca tutte le aree
+
+Davide, 22/11, dopo le voci (2) e (3): *«Verifica che il nuovo prompt sulle risposte ai dati caricati e agli elementi entrati
+si concili perfettamente con tutti gli altri prompt [...] Ogni funzione deve avere contezza e conoscenza di quello che ha letto e
+che dice e che consiglia nelle altre sezioni, e non devono esserci buchi, zone grigie o possibili conflitti»*. La verifica ha
+trovato sette punti; poi, *«Implementali tutti, però mi raccomando che non si deve banalizzare [...] quello che abbiamo
+implementato per il commento sugli allenamenti [deve andare] un po' ovunque, quindi anche il commento sui pasti, così come il
+commento in alto nella home [...] il commento sotto un singolo allenamento può essere anche più lungo [...] il commento sulla
+home non deve essere eccessivamente lungo. Deve essere esaustivo e toccare un po' tutti i punti: alimentazione, programmazione,
+condizione, dolori o infortuni, piani futuri, allenamenti passati»*.
+
+**Cosa non andava.**
+1. **Gli screenshot non facevano riscrivere il commento in Home.** I giri letti da uno screenshot su un allenamento che c'era
+   già pubblicano `ActivityLapsWritten`, che ascoltava solo `WatchLaps`; l'impronta del riquadro guarda id, inizio e durata, che
+   non si muovono. Il commento «posso giudicare solo distanza e passo, carica gli screenshot» restava lì dopo gli screenshot.
+2. **In chat le regole generali contraddicevano quelle degli screenshot**: «apri rileggendo i loro numeri», «come il passo si è
+   mosso giro per giro», «fino a 900 parole», e con una foto senza domanda «dì brevemente cosa vedi» - accanto a «mai ripetere
+   quello che lo schermo mostra». Probabilmente la causa del «prolisso».
+3. **La chat chiedeva gli screenshot solo per un allenamento scritto a mano**, la Home per ogni corsa, trail, bici o nuoto senza
+   battito, cadenza e potenza; e la lettura con pochi dati c'era solo in Home.
+4. **Due regole sul dolore nello stesso prompt della Home**: l'ultima sessione diceva «nemmeno come possibilità», e `WHEN_IT_HURTS`
+   (15/11), che ogni riquadro riceve, chiede di dirlo come possibilità.
+5. **In chat, quale fonte vale fra lo screenshot e l'allenamento salvato** non era detto: gli screenshot non sono ancora salvati
+   quando la chat risponde.
+6. **La carta dell'ultima sessione** diceva «il programma di oggi» anche quando leggeva l'allenamento di ieri (e il programma di
+   ieri non arrivava), e segnava «niente giri» anche sulle sedute di cui i giri non erano stati cercati.
+7. **La chat non sapeva cosa diceva la Home, e la Home non sapeva cosa diceva la chat**: solo i riquadri si leggevano fra loro.
+
+**Ora.**
+- **Una lettura per tutte le superfici** (`TheReading`, nella chat e in ogni riquadro, nell'impronta del prompt): le cifre stanno
+  dove portano il ragionamento e mai elencate senza una lettura; profondo quanto i dati permettono, sull'atleta e mai generico;
+  con pochi dati si ragiona lo stesso e si dice cosa non si può dire; nessuna cifra calcolata dal modello. La lunghezza resta di
+  ogni superficie.
+- **Chat** (`CoachPrompt`): la A apre con *cosa vogliono dire* i numeri, la B dice come il passo si è mosso nominando i giri che
+  lo mostrano, **lo screenshot è il dato di quella seduta** (lo strumento dà quello salvato e le corse di prima), la lunghezza si
+  riempie di lettura e non di cifre; la seduta con pochi dati è la stessa della Home (niente battito, cadenza e potenza, di
+  qualunque fonte), letta allo stesso modo, e chiede gli screenshot come la carta.
+- **Commento dell'ultima sessione**: può essere più lungo degli altri (un verdetto, poi la lettura in paragrafi: circa 100
+  parole con pochi dati, fino a circa 250 con battito, giri e dinamica) e chiude con una o due cose concrete per le prossime
+  sedute; il programma è quello del giorno della seduta; il segno «pochi dati» solo dove i giri sono stati cercati, la stessa
+  regola della riga che chiede gli screenshot; sul dolore rimanda a `WHEN_IT_HURTS`, e la lettura di cosa potrebbe essere solo
+  dove il lato e il punto sono scritti nei fatti, perché la carta non può chiederli.
+- **Consiglio in testa**: il verdetto in una frase, poi da tre a sei punti brevi, uno per area che ha qualcosa da dire oggi -
+  allenamenti fatti, programma, condizione, dolori o infortuni, alimentazione, quello che viene (gara, test, obiettivo) - con
+  significato, perché e cosa fare dentro a ogni punto; fra 200 e 250 parole. Un'area senza niente da dire si lascia fuori.
+  **Per l'alimentazione** riceve il mangiare di oggi (e ieri, se oggi non c'è niente) con la regola di dire la direzione e non i
+  grammi: non si riscrive a ogni pasto, e le cifre le ha la carta del cibo.
+- **Commento sui pasti**: una forma sua, il verdetto e il ragionamento sul giorno (allenamento fatto e da fare, recupero,
+  obiettivo) e cosa deve fare il prossimo pasto, 80-140 parole in prosa.
+- **La Home e la chat si conoscono** (`HomeAndChat`): la chat riceve i riquadri scritti oggi (600 caratteri l'uno, fra i dati
+  dell'atleta), ogni riquadro l'ultima risposta della chat di oggi (1.200 caratteri); né l'uno né l'altro sono fatti, e non si
+  contraddicono senza dire perché.
+- **I giri arrivati su un allenamento fanno riscrivere il commento dell'ultima sessione** (`BoxAdviceFreshness.onLapsWritten`), e
+  solo quello: gli altri riquadri i giri non li leggono.
+
+**Quello che resta fuori, di proposito.**
+- **Un messaggio in chat non fa riscrivere la Home**, e il mangiare non entra nell'impronta del consiglio in testa: sarebbero una
+  riscrittura per riquadro a ogni risposta o a ogni pasto. La Home legge la chat quando si riscrive per un'altra ragione; quello
+  che la chat cambia davvero (un dolore, una seduta spostata, una nota) muove già l'impronta.
+- **Il voto dell'allenamento** (`WorkoutEffectivenessService`) non ha la regola nuova: è una scala con una riga. I messaggi del
+  mattino e della sera (`DayBookends`) hanno la loro forma, ma leggono i dati dell'atleta come la chat, e quindi anche i
+  riquadri di oggi.
+- **Costo**: niente chiamate in più. La chat porta fino a circa 1.000 token in più per domanda (la lettura e i riquadri di oggi),
+  ogni riquadro circa 700 (la lettura e la risposta della chat): `docs/prodotto/LIMITI.md`.
+
+Provato: `TheHomeAndTheChatKnowEachOtherTest` (i riquadri di oggi nella chat, non quelli di ieri; la risposta della chat in ogni
+riquadro, chiesta dalla mezzanotte dell'atleta); `TheRecentTrainingIsTheAthletesDataTest` (i riquadri fra i dati dell'atleta, sulla
+chiamata vera); `TheLastSessionCardAgreesWithItselfTest` (il programma del giorno della seduta, la regola del dolore, il mangiare nel
+consiglio in testa); `TheCoachReadsTheLapsTest.theMarkIsOnlyWhereTheLapsWereLookedFor`; `BoxAdviceFreshnessTest.lapsMakeTheLastSessionStale`;
+`CoachAnswerShapeTest` (le frasi che si contraddicevano non ci sono più). Le tre correzioni viste fallire togliendole.

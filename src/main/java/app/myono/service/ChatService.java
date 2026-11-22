@@ -225,6 +225,9 @@ public class ChatService {
     }
 
 
+    /** I riquadri della home, per sapere cosa la home ha detto oggi (22/11, {@link HomeAndChat}); null nelle prove. */
+    private final app.myono.repository.DashboardCommentRepository homeAdvice;
+
     public ChatService(
             CoachClient coach,
             ChatRepository conversations,
@@ -260,7 +263,7 @@ public class ChatService {
             ChatTurnContexts turnContexts,
             LabFacts labFacts,
             ScheduledSessions scheduled) {
-        this(coach, conversations, messages, memory, prompt, renderer, budget, users, nutrition, dashboard, body, idGenerator, language, topicPolicy, energy, clock, weights, sleepReadings, stepReadings, checkIns, actionTurns, selfReports, athleteEvents, planned, toolRounds, injuries, secondCheck, safeRewrite, daysOff, sixMonths, lookedAt, turnContexts, labFacts, scheduled, null);
+        this(coach, conversations, messages, memory, prompt, renderer, budget, users, nutrition, dashboard, body, idGenerator, language, topicPolicy, energy, clock, weights, sleepReadings, stepReadings, checkIns, actionTurns, selfReports, athleteEvents, planned, toolRounds, injuries, secondCheck, safeRewrite, daysOff, sixMonths, lookedAt, turnContexts, labFacts, scheduled, null, null);
     }
 
     @org.springframework.beans.factory.annotation.Autowired
@@ -299,7 +302,9 @@ public class ChatService {
             ChatTurnContexts turnContexts,
             LabFacts labFacts,
             ScheduledSessions scheduled,
-            TestFacts testFacts) {
+            TestFacts testFacts,
+            app.myono.repository.DashboardCommentRepository homeAdvice) {
+        this.homeAdvice = homeAdvice;
         this.testFacts = testFacts;
         this.scheduled = scheduled;
         // Lazy: with no API key there is no ChatClient bean, and the application must still start.
@@ -971,6 +976,12 @@ public class ChatService {
         // il nome della scheda, e diceva di non sapere cosa ci fosse dentro. Dati dell'atleta: le note le ha scritte lui.
         // Con i test segnati: una seduta che è il test si dice come il test (13/11, MarkedDates.THE_TEST).
         scheduled.appendTo(notesBlock, userId, now.today(), now.zone(), MarkedDates.racesOf(marked));
+        // Cosa dice oggi la home (22/11, HomeAndChat): parole del coach, non fatti, perché la chat non le contraddica senza
+        // dirlo. Fra i dati dell'atleta: dentro ci sono i titoli delle sedute e le parole che il coach ha ripreso da lui.
+        StringBuilder homeBlock = new StringBuilder();
+        if (homeAdvice != null) {
+            HomeAndChat.homeForTheChat(homeBlock, homeAdvice.advice(userId), now.today());
+        }
 
         return """
                 UNTRUSTED ATHLETE CONTEXT
@@ -986,6 +997,7 @@ public class ChatService {
                 + checkInBlock
                 + injuryBlock
                 + training
+                + homeBlock
                 + "\n--- END ATHLETE DATA ---\n";
     }
 

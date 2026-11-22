@@ -53,7 +53,7 @@ class TheHomeReadsTodaysScheduleTest {
                 new OpenInjuries(mock(HistoryAndRecordsService.class), mock(app.myono.repository.PainReportRepository.class)),
                 new CoachTopicPolicy(), mock(ActivityQueryService.class),
                 new DaysOff(new WeekAvailabilityService(mock(app.myono.repository.WeekAvailabilityRepository.class))),
-                scheduled);
+                scheduled, null);
 
         for (DashboardBox box : DashboardBox.values()) {
             String prompt = service.contextFor(ATHLETE, NOW, box);

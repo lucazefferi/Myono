@@ -2846,6 +2846,13 @@ informativo senza vendor lock-in.
 > misura**: tessera da 28 (sulla home era 22, nello storico 32), con le icone di prima (`docs/DECISIONI.md`, 2026-10-24 (11)).
 > **[v4.267] (2026-10-24)** **Tutti i bottoni a icona hanno la stessa tessera, da 27, con il segno da 17**: sostituisce il
 > 28 del [v4.266] e il 32 di prima (`docs/DECISIONI.md`, 2026-10-24 (12)).
+> **[v4.587] (2026-11-22)** **I commenti della Home e la chat ragionano allo stesso modo e si conoscono**: una regola della lettura
+> per tutti (le cifre dove portano il ragionamento, mai elencate); il commento dell'ultima sessione può essere più lungo (un verdetto,
+> poi la lettura: fino a circa 250 parole con battito, giri e dinamica), letto contro il programma del giorno della seduta; il
+> consiglio in testa tocca da tre a sei aree (allenamenti fatti, programma, condizione, dolori, alimentazione, quello che viene) in
+> 200-250 parole; il commento sui pasti ragiona sul giorno in 80-140 parole; la chat sa cosa dicono oggi i riquadri e i riquadri
+> l'ultima risposta della chat; gli screenshot che portano i giri fanno riscrivere il commento dell'ultima sessione
+> (`docs/DECISIONI.md`, 2026-11-22 (4)).
 > **[v4.586] (2026-11-22)** **«Attività recenti»**: in cima «Avvia o registra un allenamento» (il foglio ha Avvia e Registra;
 > programmare sta nel Calendario); sotto l'ultima seduta «Carica foto, screen o file .FIT», la stessa tessera
 > con il caricamento nel quadrato di dettaglio al posto del «+», poi «Myono dice» e la richiesta

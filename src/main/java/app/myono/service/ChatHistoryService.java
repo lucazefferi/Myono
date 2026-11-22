@@ -145,6 +145,29 @@ public class ChatHistoryService {
         return conversations.findMostRecent(userId).map(conversation -> conversation.getId());
     }
 
+    /** Quante righe dalla coda della conversazione si guardano per trovare l'ultima del coach. */
+    static final int TAIL_FOR_THE_HOME = 6;
+
+    /**
+     * L'ultima risposta del coach nella conversazione più recente, se è arrivata dopo {@code since}: per i riquadri della
+     * home, che dal 22/11 sanno cosa la chat ha detto oggi ({@link HomeAndChat}). Il testo com'è salvato, il Markdown del
+     * coach; vuoto quando oggi la chat non ha parlato.
+     *
+     * <p>Due letture che c'erano già (la conversazione più recente e la sua coda), e solo quando un riquadro si riscrive:
+     * non a ogni apertura della home.
+     */
+    @Transactional(readOnly = true)
+    public Optional<String> latestFromTheCoach(UUID userId, java.time.Instant since) {
+        return mostRecentConversationId(userId)
+                .flatMap(id -> messages.findByConversationIdAndUserIdOrderByCreatedAtDesc(id, userId,
+                                PageRequest.of(0, TAIL_FOR_THE_HOME)).stream()
+                        .filter(message -> message.getRole() == ChatMessage.Role.ASSISTANT)
+                        .filter(message -> message.getCreatedAt() != null && message.getCreatedAt().isAfter(since))
+                        .map(ChatMessage::getContent)
+                        .filter(content -> content != null && !content.isBlank())
+                        .findFirst());
+    }
+
     private ChatMessageView toView(ChatMessage message, ChatTurnContext context) {
         boolean fromCoach = message.getRole() == ChatMessage.Role.ASSISTANT;
         return new ChatMessageView(

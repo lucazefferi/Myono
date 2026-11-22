@@ -10,6 +10,7 @@ import java.time.LocalDate;
 import java.time.LocalTime;
 import java.time.ZoneId;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
 import java.util.stream.Collectors;
@@ -107,6 +108,12 @@ class TheRecentTrainingIsTheAthletesDataTest {
                 .append("TODAY AND TOMORROW, IN DETAIL - schedule \"Gambe dal foglio\"\n"))
                 .when(scheduled).appendTo(any(StringBuilder.class), eq(athlete), eq(today), any(), any());
 
+        // Cosa dice oggi la home (22/11, HomeAndChat): parole del coach che riprendono i titoli dell'atleta, fra i suoi dati.
+        app.myono.repository.DashboardCommentRepository homeAdvice = mock(app.myono.repository.DashboardCommentRepository.class);
+        when(homeAdvice.advice(athlete)).thenReturn(Map.of(app.myono.model.DashboardBox.LOAD,
+                new app.myono.dto.BoxAdvice("<p>Verso la gara di domenica: oggi lento, le gambe hanno ancora la soglia.</p>",
+                        java.time.Instant.now(), today, false, 1, "x")));
+
         new ChatService(coach, conversations, messages, mock(MemoryService.class), prompt,
                 mock(CoachReplyRenderer.class), budget, users, nutrition,
                 AnEmptyHome.dashboard(), mock(BodyComposition.class), ids,
@@ -116,7 +123,7 @@ class TheRecentTrainingIsTheAthletesDataTest {
                 mock(SelfReportNotes.class), mock(AthleteEventService.class),
                 mock(PlannedSessionService.class),
                 new BoundedToolRounds(mock(org.springframework.ai.model.tool.ToolCallingManager.class), 5),
-                new OpenInjuries(mock(HistoryAndRecordsService.class), org.mockito.Mockito.mock(app.myono.repository.PainReportRepository.class)), SecondChecks.off(), SecondChecks.noRewrite(), mock(DaysOff.class), mock(SixMonths.class), mock(LookedAt.class), ChatTurnContexts.off(), new LabFacts(org.mockito.Mockito.mock(app.myono.repository.LabRepository.class)), scheduled)
+                new OpenInjuries(mock(HistoryAndRecordsService.class), org.mockito.Mockito.mock(app.myono.repository.PainReportRepository.class)), SecondChecks.off(), SecondChecks.noRewrite(), mock(DaysOff.class), mock(SixMonths.class), mock(LookedAt.class), ChatTurnContexts.off(), new LabFacts(org.mockito.Mockito.mock(app.myono.repository.LabRepository.class)), scheduled, null, homeAdvice)
                 .ask(athlete, conversationId, "Come arrivo alla gara di domenica?", List.of(), null);
 
         assertThat(model.seen).as("il turno è arrivato al modello").isNotNull();
@@ -138,6 +145,9 @@ class TheRecentTrainingIsTheAthletesDataTest {
                 .contains("Infiltrazione di " + CoachTopicPolicy.UNNAMED_MEDICINE + " al ginocchio")
                 .contains("Lento dopo il " + CoachTopicPolicy.UNNAMED_MEDICINE)
                 .as("e la scheda di oggi, letta per intero, sta anche lei fra i dati dell'atleta (31/10)")
-                .contains("TODAY AND TOMORROW, IN DETAIL - schedule \"Gambe dal foglio\"");
+                .contains("TODAY AND TOMORROW, IN DETAIL - schedule \"Gambe dal foglio\"")
+                .as("e quello che la home dice oggi, perché la chat non lo contraddica senza dirlo (22/11)")
+                .contains("WHAT THEIR HOME PAGE SAYS TODAY")
+                .contains("Verso la gara di domenica: oggi lento, le gambe hanno ancora la soglia.");
     }
 }
