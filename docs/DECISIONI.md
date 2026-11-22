@@ -214,7 +214,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-11-17 — La carta Oggi si riscrive solo quando la condizione cambia fascia, ha sempre la riga «Chiedi», e la frase di riserva è un consiglio
 - 2026-11-22 — Gli atleti all'estero: la chat divide i giorni con la loro mezzanotte; il lavoro notturno dei piani andava già bene
 - 2026-11-22 (2) — Un allenamento si legge con i dati che ha: in chat la lettura senza ripetere lo schermo, in Home il commento ragionato e la richiesta degli screenshot
-- 2026-11-22 (3) — «Attività recenti»: «Carica foto o file .FIT» è un bottone, il commento sta sopra «Il giorno prima», via «Registra un allenamento» e «programma»
+- 2026-11-22 (3) — «Attività recenti»: «Carica foto, screen o file .FIT» è la tessera di «Avvia o registra», il commento sta sopra «Il giorno prima», via «Registra un allenamento» e «programma»
 
 ### Allenamenti, schede, programmi, calendario e percorso dell'atleta
 
@@ -51817,7 +51817,7 @@ Provato: `CoachAnswerShapeTest` sulla forma nuova; `TheCoachReadsTheLapsTest.aRu
 la sola distanza e manca con battito e giri); `AWorkoutTakesItsWatchDataTest.aBareWorkoutAsksForTheScreenshots`, sulla carta resa;
 la carta resa in Chromium a 360 e 390, in Galassia e in Bento.
 
-## 2026-11-22 (3) — «Attività recenti»: «Carica foto o file .FIT» è un bottone, il commento sta sopra «Il giorno prima», via «Registra un allenamento» e «programma»
+## 2026-11-22 (3) — «Attività recenti»: «Carica foto, screen o file .FIT» è la tessera di «Avvia o registra», il commento sta sopra «Il giorno prima», via «Registra un allenamento» e «programma»
 
 Davide, 22/11, con due catture della carta cerchiate: *«Carica foto file fit, rendilo un bottone più evidente, perché addirittura
 anche io mi ero dimenticato che era lì. Mentre il commento nella home deve stare sopra alla carta che dice [...] la volta precedente,
@@ -51825,9 +51825,14 @@ Elimina il bottone di sotto registra un allenamento, perché è ridondante che c
 lascia solo avvia o registra un allenamento»*.
 
 **Ora.**
-- **«Carica foto o file .FIT» è un bottone della casa** (`btn btn-secondary workout-load`): la faccia, il bordino e lo spessore di ogni
-  bottone, la parola e la sagoma nell'accento. Era una scritta su un tratteggio, come «+ Aggiungi una scheda a un giorno» (24/10, mock
-  A), e si leggeva come un posto vuoto. Vale anche in fondo alla pagina dell'allenamento: è lo stesso frammento.
+- **«Carica foto, screen o file .FIT» è la tessera di «Avvia o registra un allenamento»** (`workout-load-row`): Luca, lo stesso
+  giorno, sul primo giro: *«fallo con lo stesso stile del bottone che c'è ora in alto [...] ma anziché l'icona del più c'è l'icona del
+  caricamento in color dettaglio e ci lascia scritto carica foto, screen o file fit»*. La tessera alta 48 con il quadrato da 32 nel
+  colore di dettaglio, il caricamento al posto delle due barre del «+», la frase su una riga (a 360 ci sta). Il primo giro era un
+  bottone secondario (la faccia e lo spessore di `.btn`, la parola nell'accento), mai andato in produzione; prima, dal 24/10, una
+  scritta su un tratteggio, che si leggeva come un posto vuoto. Vale anche in fondo alla pagina dell'allenamento e della seduta: è lo
+  stesso frammento. **Il quadrato nel colore di dettaglio non è più solo del «+»**: è il quarto comando che lo porta, per scelta di
+  Luca, e la regola del 05/11 in `src/main/resources/CLAUDE.md` lo dice.
 - **«Myono dice» sta subito sotto l'ultima seduta, sopra «Il giorno prima»**, con la richiesta degli screenshot sotto (la voce (2)):
   sotto al giorno prima si leggeva come suo.
 - **Via «Registra un allenamento» in fondo alla carta** (`manualButtonHidden` sulla Home): lo apre già il comando in cima. Restano il
@@ -51841,7 +51846,8 @@ del tratteggio. È la trappola scritta in `static/CLAUDE.md` («deleting one sel
 dai gruppi.
 
 Provato: `AWorkoutTakesItsWatchDataTest.aBareWorkoutAsksForTheScreenshots` chiede il commento sopra «Il giorno prima» (rossa
-sull'ordine di prima); `TheLastSessionTakesAFingerTest` chiede alla cascata il bottone (niente tratteggio, l'ombra dei bottoni);
+sull'ordine di prima); `TheLastSessionTakesAFingerTest` chiede alla cascata la tessera (la griglia da 32, il quadrato in `--accent-2` con l'inchiostro
+`--on-accent-2`, niente barre del «+»);
 `TheAddActivityAsksFirstTest`, `TheHomeTellsPlanningFromRecordingTest`, `TheLiveRunPagesRenderTest` e `TheDatesTheyMarkedTest` sulle
 due strade; la carta resa a 360 e 390, in Galassia e in Bento.
 

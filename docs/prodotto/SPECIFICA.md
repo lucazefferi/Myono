@@ -2847,7 +2847,8 @@ informativo senza vendor lock-in.
 > **[v4.267] (2026-10-24)** **Tutti i bottoni a icona hanno la stessa tessera, da 27, con il segno da 17**: sostituisce il
 > 28 del [v4.266] e il 32 di prima (`docs/DECISIONI.md`, 2026-10-24 (12)).
 > **[v4.586] (2026-11-22)** **«Attività recenti»**: in cima «Avvia o registra un allenamento» (il foglio ha Avvia e Registra;
-> programmare sta nel Calendario); sotto l'ultima seduta «Carica foto o file .FIT» come bottone, poi «Myono dice» e la richiesta
+> programmare sta nel Calendario); sotto l'ultima seduta «Carica foto, screen o file .FIT», la stessa tessera
+> con il caricamento nel quadrato di dettaglio al posto del «+», poi «Myono dice» e la richiesta
 > degli screenshot, poi «Il giorno prima»; in fondo alla carta non c'è più «Registra un allenamento» (`docs/DECISIONI.md`,
 > 2026-11-22 (3)).
 > **[v4.585] (2026-11-22)** **Sotto il commento di «Ultima sessione», la richiesta degli screenshot**: quando l'ultimo

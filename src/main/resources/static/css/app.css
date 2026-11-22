@@ -19665,20 +19665,30 @@ details.plan-create-exercise-card[data-block-kind][open] {
   font: inherit;
   font-weight: 400;
 }
-/* «Carica foto o file .FIT» sotto alle caselle di un allenamento (24/10, mock A), e nella pagina dell'allenamento: il
-   tratteggiato dei comandi che aggiungono, con la sagoma del caricamento davanti alla parola. */
-/* «Carica foto o file .FIT» è un bottone della casa dal 22/11 (Davide: «rendilo un bottone più evidente, perché addirittura anche
-   io mi ero dimenticato che era lì»): la faccia, il bordino e lo spessore di .btn, la parola e la sagoma nell'accento. Era una
-   scritta su un tratteggio, che si leggeva come un posto vuoto. */
-a.workout-load { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; margin-top: 16px;
-  text-decoration: none; color: var(--accent-text); }
+/* «Carica foto, screen o file .FIT» sotto alle caselle di un allenamento e nella pagina dell'allenamento: dal 22/11 la tessera di
+   «Avvia o registra un allenamento» in cima ad «Attività recenti» (Luca: «stesso stile del bottone che c'è ora in alto [...] ma
+   anziché l'icona del più c'è l'icona del caricamento in color dettaglio»), alta 48 con il quadrato da 32. Era tratteggiato dal
+   24/10, e per un giorno un bottone secondario. */
+.workout-load-row .manual-entry-open {
+  grid-template-columns: 32px minmax(0, 1fr);
+  column-gap: 8px;
+  min-height: 0;
+  padding: 8px 16px 8px 8px;
+  text-decoration: none;
+  color: var(--ink);
+}
+.workout-load-row .manual-entry-plus { display: grid; place-items: center; width: 32px; height: 32px; border-radius: 8px; }
+.workout-load-row .manual-entry-what { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+/* Il caricamento al posto delle due barre del «+». */
+.manual-entry-upload::before,
+.manual-entry-upload::after { content: none; }
+.manual-entry-upload .ico { display: block; width: 18px; height: 18px; }
 /* La richiesta degli screenshot sotto il commento dell'ultima seduta (22/11); fuori dai gruppi di selettori, dove una regola nel mezzo ne ruba la metà: una riga che apre il foglio del caricamento, con
    la sagoma del caricamento davanti; la sua frase va a capo, è il solo invito della carta. */
 .last-session-ask { display: flex; align-items: flex-start; gap: 8px; margin-top: 8px; font-size: 14px; line-height: 1.4;
   color: var(--accent-text); text-decoration: none; }
 .last-session-ask .ico { flex: none; width: 18px; height: 18px; margin-top: 1px; }
 
-.workout-load .ico { display: block; width: 18px; height: 18px; flex: none; }
 .schedule-plan-weeks { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; margin-top: 0; }
 /* Quattro in una riga anche a 360: «12 sett.» andava a capo dentro alla sua pastiglia (catture del 09/10). */
 .schedule-plan-weeks .programme-pill { min-width: 0; padding: 8px 4px; white-space: nowrap; }

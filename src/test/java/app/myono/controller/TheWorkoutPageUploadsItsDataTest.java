@@ -33,15 +33,15 @@ class TheWorkoutPageUploadsItsDataTest {
         UUID id = run.id();
         String page = ActivityPages.render(new ActivityPages.Server().open(run, Map.of()));
 
-        assertThat(TemplatePages.element(page, "class=\"btn btn-secondary workout-load\""))
+        assertThat(TemplatePages.element(page, "class=\"manual-entry manual-entry-open workout-load\""))
                 .contains("href=\"/activities/" + id + "?dati=" + id + "#carica-" + id + "\"")
-                .contains("data-sheet-open=\"carica-" + id + "\"").contains("Carica foto o file .FIT");
+                .contains("data-sheet-open=\"carica-" + id + "\"").contains("Carica foto, screen o file .FIT");
         String sheet = TemplatePages.element(page, "id=\"carica-" + id + "\"");
         assertThat(sheet).contains("action=\"/import/onto/" + id + "\"")
                 .contains("name=\"from\" value=\"attivita\"")
                 .contains("href=\"/activities/" + id + "\"")
                 .as("chiuso, se il server non l'ha scelto").doesNotContain(" open=\"open\"");
-        assertThat(page.indexOf("class=\"btn btn-secondary workout-load\"")).as("sopra a «Elimina attivita'», in fondo")
+        assertThat(page.indexOf("class=\"manual-entry manual-entry-open workout-load\"")).as("sopra a «Elimina attivita'», in fondo")
                 .isLessThan(page.indexOf("class=\"activity-delete\""));
     }
 
@@ -55,7 +55,7 @@ class TheWorkoutPageUploadsItsDataTest {
         when(pages.activities.activityOfSession(TrackerPages.ATHLETE, done.id())).thenReturn(Optional.of(activity));
 
         String page = main(pages.open(done.id()));
-        assertThat(TemplatePages.element(page, "class=\"btn btn-secondary workout-load\""))
+        assertThat(TemplatePages.element(page, "class=\"manual-entry manual-entry-open workout-load\""))
                 .contains("href=\"/sessions/" + done.id() + "?dati=" + activity + "#carica-" + activity + "\"");
         assertThat(TemplatePages.element(page, "id=\"carica-" + activity + "\""))
                 .contains("name=\"from\" value=\"seduta\"").contains("href=\"/sessions/" + done.id() + "\"");

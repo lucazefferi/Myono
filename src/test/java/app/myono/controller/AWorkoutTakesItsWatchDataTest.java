@@ -130,7 +130,7 @@ class AWorkoutTakesItsWatchDataTest {
         // Dal 24/10 (mock A di Luca) il caricamento e' sotto alle caselle, e la X e' l'ultima della colonna dei comandi.
         assertThat(html).as("niente piu' grafici con il «+»").doesNotContain("has-data-plus")
                 .doesNotContain("session-add-data");
-        assertThat(html.indexOf("class=\"btn btn-secondary workout-load\"")).as("il caricamento sotto alle caselle")
+        assertThat(html.indexOf("class=\"manual-entry manual-entry-open workout-load\"")).as("il caricamento sotto alle caselle")
                 .isGreaterThan(html.indexOf("class=\"metric-grid\""));
         int tools = html.indexOf("last-session-tools");
         assertThat(html.indexOf("<form class=\"session-delete\"")).as("la X nella colonna dei comandi, dopo i grafici")

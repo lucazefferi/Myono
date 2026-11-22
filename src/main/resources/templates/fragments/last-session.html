@@ -372,7 +372,7 @@
       foglio del caricamento (addDataSheet); senza script e' un collegamento a ?dati=id, che il server manda aperto. Sulla
       riga di una gara non c'e': la corsa collegata ha gia' i suoi dati.
     */-->
-    <a th:replace="~{fragments/last-session :: workoutLoad(${block.activity().id()}, '/dashboard')}"></a>
+    <div th:replace="~{fragments/last-session :: workoutLoad(${block.activity().id()}, '/dashboard')}"></div>
 </div>
 
 
@@ -431,16 +431,19 @@
 
 
 <!--/*
-  «Carica foto o file .FIT» (24/10): sotto alle caselle di un allenamento sulla home, e in fondo alla pagina
+  «Carica foto, screen o file .FIT» (24/10; dal 22/11 la tessera di «Avvia o registra un allenamento», con il caricamento al
+  posto del «+»): sotto alle caselle di un allenamento sulla home, e in fondo alla pagina
   dell'allenamento. Apre il suo foglio (addDataSheet, sotto); senza script e' un collegamento alla stessa pagina con
   ?dati=id, che il server manda aperto. page e' la pagina, senza parametri.
 */-->
-<a th:fragment="workoutLoad(sid, page)" class="btn btn-secondary workout-load"
-   th:href="@{${page}(dati=${sid})} + '#carica-' + ${sid}"
-   th:attr="data-sheet-open=${'carica-' + sid},aria-label=#{lastSession.addData}">
-    <span th:replace="~{fragments/icons :: icon('upload')}"></span>
-    <span th:text="#{lastSession.load}">Upload a photo or a .FIT file</span>
-</a>
+<div th:fragment="workoutLoad(sid, page)" class="next-commands next-commands-one workout-load-row">
+    <a class="manual-entry manual-entry-open workout-load"
+       th:href="@{${page}(dati=${sid})} + '#carica-' + ${sid}"
+       th:attr="data-sheet-open=${'carica-' + sid},aria-label=#{lastSession.addData}">
+        <span class="manual-entry-plus manual-entry-upload" aria-hidden="true"><span th:replace="~{fragments/icons :: icon('upload')}"></span></span>
+        <span class="manual-entry-what" th:text="#{lastSession.load}">Upload a photo, a screenshot or a .FIT file</span>
+    </a>
+</div>
 
 
 <!--/*
