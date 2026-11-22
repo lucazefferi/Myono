@@ -17,6 +17,7 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.security.crypto.password.PasswordEncoder;
 
+import app.myono.service.AdminUsers;
 import app.myono.service.GdprService;
 
 /**
@@ -29,6 +30,10 @@ import app.myono.service.GdprService;
  * vera con la password vera, e poi due domande. Nessuna riga con lo {@code user_id} di A, in nessuna
  * tabella; e il marcatore di A in nessuna colonna di testo di nessuna tabella - che prende anche le
  * tabelle figlie senza {@code user_id} e i dispositivi ricordati per email.
+ *
+ * <p><b>E la stessa domanda per l'admin</b> (22/11, Luca: «la possibilità di eliminare account (droppa tutti i suoi
+ * dati)»): l'eliminazione dalla pagina «Utenti» passa per la stessa strada ({@code GdprService.erase}), e qui si prova con
+ * lo stesso fixture e le stesse due domande. Una copia della strada che dimenticasse una tabella sarebbe rossa qui.
  */
 @SpringBootTest
 @RequiresDocker
@@ -47,7 +52,9 @@ class ThePasswordDeletesEverythingIT extends DatabaseIntegrationTestBase {
             "planned_session_eases", "planned_session_drops", "workout_blocks",
             "workout_block_reps",
             // Il numero della versione accanto al logo (V202): una riga per rilascio, di nessun atleta; la scrive l'avvio.
-            "app_releases");
+            "app_releases",
+            // I contatori della pagina «App» (V246): per funzione e giorno, senza chi.
+            "feature_uses");
 
     /**
      * Il testo che resta di proposito, con il perché: la prova degli accordi del test (V214, 07/11, Luca: «i dati di chi ha
@@ -63,10 +70,36 @@ class ThePasswordDeletesEverythingIT extends DatabaseIntegrationTestBase {
     private GdprService gdpr;
     @Autowired
     private PasswordEncoder passwords;
+    @Autowired
+    private AdminUsers adminUsers;
+
+    /** Chi cancella: l'atleta con la password, o un admin con l'email riscritta. */
+    private interface Deleter {
+        void delete(UUID athlete, String email);
+    }
 
     @Test
     @DisplayName("dopo la cancellazione non resta niente dell'atleta, in nessuna tabella e in nessun testo")
     void nothingOfTheAthleteIsLeft() throws IOException {
+        nothingIsLeftAfter((a, email) ->
+                assertThat(gdpr.deleteAccount(a, "la-password")).isEqualTo(GdprService.Deletion.DELETED));
+    }
+
+    @Test
+    @DisplayName("lo stesso quando elimina un admin dalla pagina «Utenti», con l'email riscritta")
+    void nothingIsLeftWhenAnAdminDeletes() throws IOException {
+        UUID admin = ItUsers.insert(jdbc, "admin-che-elimina");
+        try {
+            nothingIsLeftAfter((a, email) -> assertThat(adminUsers.deleteAccount(admin, a, email.toUpperCase()))
+                    .isEqualTo(AdminUsers.Deletion.DELETED));
+            assertThat(jdbc.queryForObject("SELECT count(*) FROM users WHERE id = ?", Integer.class, admin))
+                    .as("l'admin resta").isEqualTo(1);
+        } finally {
+            jdbc.update("DELETE FROM users WHERE id = ?", admin);
+        }
+    }
+
+    private void nothingIsLeftAfter(Deleter deleter) throws IOException {
         String mark = "zz" + UUID.randomUUID().toString().substring(0, 8);
         String email = mark + ".atleta@example.test";
         UUID a = ItUsers.insert(jdbc, mark);
@@ -93,7 +126,7 @@ class ThePasswordDeletesEverythingIT extends DatabaseIntegrationTestBase {
                 .isEqualTo(new TreeSet<>(WITHOUT_USER_ID));
         int bActivities = countOf("activities", b);
 
-        assertThat(gdpr.deleteAccount(a, "la-password")).isEqualTo(GdprService.Deletion.DELETED);
+        deleter.delete(a, email);
 
         List<String> left = new ArrayList<>();
         for (String table : withUserId) {

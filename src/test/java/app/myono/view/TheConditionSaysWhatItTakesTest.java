@@ -136,4 +136,27 @@ class TheConditionSaysWhatItTakesTest {
                 .contains("Consiglio");
         assertThat(page.split("class=\"box-chat-ask\"", -1).length - 1).as("una sola riga per chiedere").isEqualTo(1);
     }
+
+    /**
+     * Il Gratuito (22/11, lotto 6): la nota di Java è il suo commento, sempre, senza «Myono dice», e sotto una riga dice dove
+     * sta quello scritto dal coach, con il collegamento a «I piani». Da Pro in su la riga non c'è.
+     */
+    @Test
+    @DisplayName("Gratuito: sotto la nota di Java la frase del Pro e il collegamento, senza «Myono dice»; da Pro in su niente frase")
+    void theFreeCardSaysWhereTheCoachIs() {
+        Map<String, Object> model = new HashMap<>();
+        model.put("summary", new DashboardSummary(100, 1.0, List.of(), List.of(), List.of(),
+                DashboardSummary.PlannedWeek.none(), ConditionToday.none()));
+        model.put("energy", new app.myono.dto.DailyEnergy(232, false, 353));
+        model.put("checkInForm", new DailyCheckInForm());
+        model.put("planFeatures", app.myono.service.TestPlans.on(app.myono.model.PlanInForce.FREE).of(java.util.UUID.randomUUID()));
+        String free = TemplatePages.view("fragments/readiness-hero :: hero", model);
+
+        assertThat(free).contains("readiness-fallback").contains("class=\"muted plan-needed\"")
+                .contains("I commenti del coach scritti su misura per te sono nel piano Pro.")
+                .contains("href=\"/abbonamento\"").doesNotContain("Myono dice");
+
+        model.put("planFeatures", app.myono.service.TestPlans.on(app.myono.model.PlanInForce.PRO).of(java.util.UUID.randomUUID()));
+        assertThat(TemplatePages.view("fragments/readiness-hero :: hero", model)).doesNotContain("plan-needed");
+    }
 }

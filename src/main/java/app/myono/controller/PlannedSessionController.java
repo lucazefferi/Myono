@@ -66,6 +66,17 @@ public class PlannedSessionController {
     private final app.myono.service.WeekAvailabilityService availability;
     private final CurrentAthlete athlete;
 
+    /**
+     * Chi conta le aperture di «Riorganizza la settimana» per la pagina «App» degli admin, senza chi (V246, {@link app.myono.service.FeatureUses}). Dal
+     * setter: non decide niente di questa pagina, e le prove che la costruiscono a mano non ne hanno bisogno.
+     */
+    @org.springframework.beans.factory.annotation.Autowired(required = false)
+    void countUsesWith(app.myono.service.FeatureUses uses) {
+        this.uses = uses;
+    }
+
+    private app.myono.service.FeatureUses uses;
+
     public PlannedSessionController(PlannedSessionService planned,
             TrainingPlanService plans,
             AthleteEventService events, app.myono.service.ProgrammeService programme,
@@ -154,6 +165,12 @@ public class PlannedSessionController {
                 : newSession ? "new-session"
                 : replan ? "replan" : null);
         if ("replan".equals(model.getAttribute("openSheet"))) {
+            // Un'apertura chiesta, non il foglio che torna dopo un invio rifiutato: il foglio non salva niente finché non
+            // si applica, quindi questo contatore è l'unico segno che è stato aperto.
+            if (uses != null && ripianifica != null && !model.containsAttribute("replanRequest")
+                    && !model.containsAttribute("replanError")) {
+                uses.count(app.myono.model.UsedFeature.REPLAN_OPENED);
+            }
             replanSheet(user.id(), settimana, giorno, anteprima != null, locale, model);
         } else {
             model.addAttribute("replanMonday", WeekRequestController.mondayFor(athlete.now().today(), settimana));

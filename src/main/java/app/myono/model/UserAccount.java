@@ -164,7 +164,7 @@ public class UserAccount {
      * che le due pagine scrivono in cima ({@code TheConsentNamesTheTextItWasGivenToTest} le tiene
      * uguali). Chi cambia il testo la alza.
      */
-    public static final String POLICY_VERSION = "1.36";
+    public static final String POLICY_VERSION = "1.38";
 
     /**
      * La versione dell'informativa accettata alla registrazione, con il consenso di
@@ -297,14 +297,47 @@ public class UserAccount {
     private String accountStatus = AccountStatus.PENDING.id();
 
     /**
-     * Whether this athlete is paying, which decides how much AI they may spend.
+     * The saved plan - Gratuito, Pro or Premium (V245) - which decides how much AI this athlete may spend.
      *
      * <p>A string for the same reason the status above is one: the column is the truth, the enum
      * reads it defensively, and a value nobody recognises falls to the smaller allowance rather
-     * than the larger. Written by hand until there is a payment provider — see {@link AthletePlan}.
+     * than the larger. Written by hand until the «Utenti» page and, one day, a payment provider — see
+     * {@link AthletePlan}. The plan in force (a trial, an admin without limits) is computed from this row by
+     * {@code AthletePlans} and never stored.
      */
     @Column(name = "plan", nullable = false, length = 10)
     private String plan = AthletePlan.FREE.id();
+
+    /**
+     * Il giorno da cui parte il mese di Pro e Premium (V245; DECISIONI 2026-11-22 (10), punto 4), o null. Lo scriverà
+     * chi assegna il piano - la pagina «Utenti», un comando SQL, i pagamenti - mai un salvataggio dell'account: per
+     * questo non è aggiornabile da qui, come la finestra dell'AI sopra (S-101).
+     */
+    @Column(name = "plan_since", updatable = false)
+    private Instant planSince;
+
+    /**
+     * Quando finisce la prova di 14 giorni di Premium, o null se non c'è né c'è stata (V245). La scrive soltanto
+     * {@link app.myono.repository.UserAccountRepository#startTrial}, con un UPDATE condizionato: un salvataggio
+     * dell'account letto prima che la prova partisse non la può togliere.
+     */
+    @Column(name = "trial_ends_at", updatable = false)
+    private Instant trialEndsAt;
+
+    /**
+     * La prova spetta e non è ancora partita (V245). <b>Vero per un account nuovo</b>: è questo default, e non quello
+     * della colonna (falso, per gli iscritti di prima della V245, che per decisione di Luca non la ricevono), a darla a
+     * chi si iscrive. Parte all'attivazione, e da lì torna falso con lo stesso UPDATE di {@link #trialEndsAt}.
+     */
+    @Column(name = "trial_owed", nullable = false, updatable = false)
+    private boolean trialOwed = true;
+
+    /**
+     * Vale solo per un admin: falso è «Senza limiti», vero è l'admin che vive il piano salvato in {@link #plan}, con i
+     * suoi tetti, per provarlo (V245; DECISIONI 2026-11-21 (8), regola 9). Lo scriverà la pagina «Utenti».
+     */
+    @Column(name = "admin_lives_plan", nullable = false, updatable = false)
+    private boolean adminLivesPlan;
 
     @Column(name = "created_at", nullable = false, updatable = false)
     private Instant createdAt = Instant.now();
@@ -635,6 +668,26 @@ public class UserAccount {
 
     public AthletePlan getPlan() {
         return AthletePlan.fromIdOrFree(plan);
+    }
+
+    /** Il giorno da cui parte il mese del piano, o null: vedi il campo. */
+    public Instant getPlanSince() {
+        return planSince;
+    }
+
+    /** La fine della prova, o null: vedi il campo. */
+    public Instant getTrialEndsAt() {
+        return trialEndsAt;
+    }
+
+    /** Se la prova spetta e non è ancora partita: vedi il campo. */
+    public boolean isTrialOwed() {
+        return trialOwed;
+    }
+
+    /** Per un admin: se vive il suo piano salvato invece di «Senza limiti». */
+    public boolean isAdminLivesPlan() {
+        return adminLivesPlan;
     }
 
     /** Il consenso dell'iscrizione, per la pagina «I tuoi consensi» (23/10). */

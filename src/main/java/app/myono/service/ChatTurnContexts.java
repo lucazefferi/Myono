@@ -2,38 +2,31 @@ package app.myono.service;
 
 import java.time.Duration;
 import java.time.Instant;
-import java.util.Arrays;
 import java.util.Collection;
 import java.util.HashMap;
 import java.util.List;
-import java.util.Locale;
 import java.util.Map;
-import java.util.Set;
 import java.util.UUID;
-import java.util.stream.Collectors;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
 
 import tools.jackson.core.JacksonException;
-import com.github.benmanes.caffeine.cache.Cache;
-import com.github.benmanes.caffeine.cache.Caffeine;
 import tools.jackson.core.type.TypeReference;
 import tools.jackson.databind.ObjectMapper;
 
 import app.myono.dto.ChatTurnContext;
 import app.myono.repository.ChatTurnContextRepository;
-import app.myono.repository.UserAccountRepository;
+import app.myono.security.AdminAccounts;
 import app.myono.util.SlicedPurge;
 
 /**
  * The context the model was given for each chat reply, kept and shown above it (04/10, Luca: <i>«sarebbe
  * bello che sopra ogni messaggio della chat ci sia il contesto che il modello ha usato per rispondere»</i>).
  *
- * <p>Luca's decisions, the same day: <b>now</b>; <b>only the accounts listed in {@code AI_CONTEXT_ACCOUNTS}</b>
+ * <p>Luca's decisions, the same day: <b>now</b>; <b>only the admins, {@code ADMIN_ACCOUNTS}</b> (until 22/11 {@code AI_CONTEXT_ACCOUNTS})
  * see it - «crea una nuova var, solo le email li vedranno il contesto» - and for nobody else is it even
  * kept; they see all of it, the model's rules included, which were first meant for the developer accounts
  * alone because they are its security perimeter: whoever reads them knows how to try to get round them; and
@@ -67,44 +60,28 @@ public class ChatTurnContexts {
 
     private final ChatTurnContextRepository rows;
     private final ObjectMapper json;
-    private final UserAccountRepository accounts;
-    /** {@code AI_CONTEXT_ACCOUNTS}: lower-cased, blanks dropped - emails are stored lower-cased and typed by hand. */
-    private final Set<String> viewers;
-    /** Resolved once per account and kept for a while, with a ceiling and an expiry like every cache here. */
-    private final Cache<UUID, Boolean> viewerById = Caffeine.newBuilder()
-            .maximumSize(10_000).expireAfterAccess(Duration.ofHours(12)).build();
+    /** The admins see it ({@code ADMIN_ACCOUNTS}, since 22/11 in place of {@code AI_CONTEXT_ACCOUNTS}). */
+    private final AdminAccounts admins;
 
-    public ChatTurnContexts(ChatTurnContextRepository rows, ObjectMapper json, UserAccountRepository accounts,
-            @Value("${app.ai.context-accounts:}") String viewers) {
+    public ChatTurnContexts(ChatTurnContextRepository rows, ObjectMapper json, AdminAccounts admins) {
         this.rows = rows;
         this.json = json;
-        this.accounts = accounts;
-        this.viewers = viewers == null ? Set.of() : Arrays.stream(viewers.split(","))
-                .map(String::strip)
-                .filter(entry -> !entry.isEmpty())
-                .map(entry -> entry.toLowerCase(Locale.ROOT))
-                .collect(Collectors.toUnmodifiableSet());
+        this.admins = admins;
     }
 
     /** For the tests that build a chat by hand: nobody is listed, so nothing is kept or shown. */
     public static ChatTurnContexts off() {
         return new ChatTurnContexts(null,
-                tools.jackson.databind.json.JsonMapper.builder().configureForJackson2().build(), null, "");
+                tools.jackson.databind.json.JsonMapper.builder().configureForJackson2().build(), AdminAccounts.none());
     }
 
     /**
-     * Whether this athlete is one of the accounts that see the context ({@code AI_CONTEXT_ACCOUNTS}); for
-     * everybody else the chat does not even collect one. The same list decides who sees, in the menu, what
-     * the model has spent ({@link AiSpendMeter}, 04/10: «usa la stessa variabile»).
+     * Whether this athlete sees the context: the admins ({@link AdminAccounts}); for everybody else the chat does
+     * not even collect one. The same role decides who sees, in the menu, what the model has spent
+     * ({@link AiSpendMeter}, 04/10: «usa la stessa variabile»).
      */
     public boolean shownTo(UUID userId) {
-        if (viewers.isEmpty() || userId == null) {
-            // The default, and it costs nothing: nobody listed, no lookup.
-            return false;
-        }
-        return viewerById.get(userId, id -> accounts.findById(id)
-                .map(account -> viewers.contains(account.getEmail().toLowerCase(Locale.ROOT)))
-                .orElse(false));
+        return admins.isAdmin(userId);
     }
 
     /** Keeps the context of a reply just written, for an athlete on the list. */

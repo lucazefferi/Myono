@@ -129,7 +129,7 @@ class TheMonitorOnTheHomePaysNothingMoreTest {
                 mock(ActivityQueryService.class), new app.myono.service.DaysOff(new app.myono.service.WeekAvailabilityService(mock(app.myono.repository.WeekAvailabilityRepository.class))));
         when(provider.askForAdvice(any(), anyString(), anyString(), anyString(), any()))
                 .thenReturn(GymCoachReply.answered("<p>Colazione con le proteine, oggi.</p>"));
-        advice = MockMvcBuilders.standaloneSetup(new DashboardCommentController(service, BodyPages.signedIn(), org.mockito.Mockito.mock(app.myono.service.PainFollowUp.class), org.mockito.Mockito.mock(app.myono.service.AthleteClock.class), new app.myono.service.AthleteTouches())).build();
+        advice = MockMvcBuilders.standaloneSetup(new DashboardCommentController(service, BodyPages.signedIn(), org.mockito.Mockito.mock(app.myono.service.PainFollowUp.class), org.mockito.Mockito.mock(app.myono.service.AthleteClock.class), new app.myono.service.AthleteTouches(), org.mockito.Mockito.mock(app.myono.service.AiBudgetGuard.class))).build();
     }
 
     /** La home, con quello che il servizio vero dice dei pareri: cosa c'è, e cosa è da scrivere. */

@@ -76,6 +76,14 @@ public class NutritionCardModel {
     private final app.myono.service.DietPlanStore dietPlans;
     private final app.myono.service.NutritionTrendService trends;
 
+    /** Cosa può il piano dell'atleta (22/11, lotto 6); tutto aperto nelle prove che costruiscono la classe a mano. */
+    private app.myono.service.PlanFeatures features = app.myono.service.PlanFeatures.everything();
+
+    @org.springframework.beans.factory.annotation.Autowired
+    public void setPlanFeatures(app.myono.service.PlanFeatures features) {
+        this.features = features;
+    }
+
     public NutritionCardModel(NutritionService nutrition, UserService users,
             DailyEnergyService dailyEnergy, CurrentAthlete athlete, DashboardCommentService comments,
             app.myono.service.DietPlanStore dietPlans, app.myono.service.NutritionTrendService trends) {
@@ -216,6 +224,11 @@ public class NutritionCardModel {
      * piano che oggi non ha pasti.
      */
     private app.myono.dto.DietToday dietToday(UUID userId) {
+        // Il monitor del piano alimentare è da Pro in su (22/11, lotto 6): per il Gratuito la carta non ricorda i pasti del
+        // piano, e nemmeno legge la riga.
+        if (!features.allows(userId, app.myono.service.PlanFeatures.Feature.DIET_PLAN)) {
+            return null;
+        }
         app.myono.dto.WrittenDiet plan = dietPlans.current(userId);
         if (plan == null || !plan.exists()) {
             return null;

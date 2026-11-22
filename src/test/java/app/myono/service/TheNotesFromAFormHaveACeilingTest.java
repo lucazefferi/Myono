@@ -25,6 +25,7 @@ import app.myono.model.MemorySource;
 import app.myono.repository.AiCallRepository;
 import app.myono.repository.AiMemoryRepository;
 import app.myono.repository.UserAccountRepository;
+import app.myono.security.AdminAccounts;
 import app.myono.util.IdGenerator;
 import app.myono.util.RateLimiter;
 
@@ -55,7 +56,7 @@ class TheNotesFromAFormHaveACeilingTest {
         });
         // I secchi leggono le righe con il loro istante (04/11): quelle salvate qui, adesso.
         when(calls.momentsFor(any(UUID.class), any(Instant.class))).thenAnswer(call -> ledger.stream()
-                .map(row -> new app.myono.repository.AiCallMoment(Instant.now().minusSeconds(1), row.getFeature(), 0L))
+                .map(row -> new app.myono.repository.AiCallMoment(Instant.now().minusSeconds(1), row.getFeature(), 0L, null, null, null))
                 .toList());
         return calls;
     }
@@ -72,7 +73,9 @@ class TheNotesFromAFormHaveACeilingTest {
         // insieme, nessun tetto di token, 30 letture di note.
         AiBudgetGuard budget = new AiBudgetGuard(ledger(), new RateLimiter(), new IdGenerator(),
                 TestClocks.utc(),
-                mock(UserAccountRepository.class), "", 10, 25, 16, 5, 25, 16, 5, 2000, 20, 0, 30, 0);
+                TestPlans.of(mock(UserAccountRepository.class), AdminAccounts.none()),
+                TestCaps.same(25, 16, 5, 0), TestCaps.monthly(ledger()),
+                10, 2000, 20, 0, 30);
         MemoryService memory = new MemoryService(mock(AiMemoryRepository.class), provider, budget,
                 new IdGenerator(), 0.70, mock(ApplicationEventPublisher.class));
 

@@ -189,6 +189,10 @@ Asked by Luca once the Developer Program was paid for and his Mac turned out too
 Xcode: *«GitHub, procedi col job»*. Nobody here needs a Mac — the workflow's `macos-15` runner is the
 Mac.
 
+**Two boxes since 22/11** (DECISIONI 2026-11-22 (11)): *Run workflow* from `main` has **android** (build, sign and publish
+the pilot APK) and **testflight** (build, sign and upload to TestFlight). One box builds and publishes only that platform;
+both do both; none builds and checks both, like a pull request, and publishes nothing.
+
 **How it works.** Running the `mobile` workflow by hand from `main` with **testflight** ticked builds
 the same unsigned Release package, in the `native` job, **with Xcode 26** (the runner picks 16.4 by itself, and
 App Store Connect refuses anything not built with the iOS 26 SDK: 409 on the first upload, 19/10); then
@@ -271,7 +275,7 @@ At [developer.apple.com](https://developer.apple.com/account) and App Store Conn
    recoverable — revoke and make new ones — but the certificate and the profile **expire after a
    year**, and so does the upload until they are renewed.
 8. **Run it**: *Actions* → *Mobile validation* → *Run workflow*, branch `main`, tick
-   **testflight**.
+   **testflight** (and **android** too if the APK must be republished).
 9. **The testers**: App Store Connect → the app → *TestFlight*. Internal testers (up to 100, members
    of the team) need no review; external ones (up to 10,000, by email or public link) wait for Apple's
    Beta App Review on the first build, which asks for a demo account the reviewer can sign in with.

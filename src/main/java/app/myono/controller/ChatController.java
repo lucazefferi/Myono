@@ -343,6 +343,9 @@ public class ChatController {
         if (htmxRequest == null) {
             if (!reply.isAnswered()) {
                 redirect.addFlashAttribute("errorKey", reply.messageKey());
+                if (reply.planLimit() != null) {
+                    redirect.addFlashAttribute("planLimit", reply.planLimit());
+                }
             }
             String draft = tap == null && !reply.questionKept() ? draftOf(message) : null;
             if (draft != null) {
@@ -351,6 +354,8 @@ public class ChatController {
             return "redirect:/chat" + (reply.isAnswered() ? "#chat-ultimo" : "#chat-errore");
         }
         model.addAttribute("errorKey", reply.messageKey());
+        // Al limite del piano il filo finisce con il fumetto di Myono che dice quando torna, e «Vedi i piani» (lotto 5).
+        model.addAttribute("planLimit", reply.planLimit());
         if (!reply.questionKept()) {
             model.addAttribute("questionKept", false);
         }
@@ -400,6 +405,9 @@ public class ChatController {
         }
         if (!reply.isAnswered()) {
             redirect.addFlashAttribute("errorKey", reply.messageKey());
+            if (reply.planLimit() != null) {
+                redirect.addFlashAttribute("planLimit", reply.planLimit());
+            }
         }
         return HtmxRedirect.answer("redirect:/chat" + (reply.isAnswered() ? "#chat-ultimo" : "#chat-errore"),
                 redirect, request, response);
@@ -431,6 +439,9 @@ public class ChatController {
         ChatReply reply = chat.newPainFromPage(userId, where.get(), which.get(), Integer.parseInt(tap));
         if (!reply.isAnswered()) {
             redirect.addFlashAttribute("errorKey", reply.messageKey());
+            if (reply.planLimit() != null) {
+                redirect.addFlashAttribute("planLimit", reply.planLimit());
+            }
             return "redirect:/chat#chat-errore";
         }
         return "redirect:/chat#chat-ultimo";
@@ -457,6 +468,9 @@ public class ChatController {
         ChatReply reply = chat.injuryFromHome(userId, where.get(), which.get());
         if (!reply.isAnswered()) {
             redirect.addFlashAttribute("errorKey", reply.messageKey());
+            if (reply.planLimit() != null) {
+                redirect.addFlashAttribute("planLimit", reply.planLimit());
+            }
             return "redirect:/chat#chat-errore";
         }
         return "redirect:/chat#chat-ultimo";
@@ -483,6 +497,9 @@ public class ChatController {
         ChatReply reply = chat.addedSessionsFromHome(userId, where.get(), which.get());
         if (!reply.isAnswered()) {
             redirect.addFlashAttribute("errorKey", reply.messageKey());
+            if (reply.planLimit() != null) {
+                redirect.addFlashAttribute("planLimit", reply.planLimit());
+            }
             return "redirect:/chat#chat-errore";
         }
         return "redirect:/chat#chat-ultimo";
@@ -502,6 +519,9 @@ public class ChatController {
         ChatReply reply = chat.domsFromHome(userId);
         if (!reply.isAnswered()) {
             redirect.addFlashAttribute("errorKey", reply.messageKey());
+            if (reply.planLimit() != null) {
+                redirect.addFlashAttribute("planLimit", reply.planLimit());
+            }
             return "redirect:/chat#chat-errore";
         }
         return "redirect:/chat#chat-ultimo";

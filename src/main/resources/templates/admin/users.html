@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<!--
+  «Utenti», solo per gli admin (22/11, DECISIONI 2026-11-21 (8), regola 9; DA-FARE §97, lotto 2), come la cattura approvata
+  da Luca: la testata con i due totali, «In attesa» con «Attiva», «Iscritti» con il piano in vigore a destra e due righe
+  piccole - la spesa dell'AI di oggi e del mese sul tetto del piano, poi l'ultimo accesso e le aperture -, e sotto la frase
+  per l'altro admin. Le righe sono quelle dell'account (.record-tile.body-row in .card.profile-rows).
+
+  Chi arriva qui e' admin: lo dice AdminGate, prima del controller. La riga dell'altro admin non e' un collegamento, e il
+  server rifiuta comunque un cambio sulla sua riga (AdminUsers): il disegno non e' il confine.
+
+  IL FOGLIO DEL PIANO E' UNO, SCELTO DAL SERVER (?piano=<id>): la riga porta all'indirizzo con il foglio aperto, e senza
+  script il foglio e' un pannello nel flusso con la X che torna alla pagina. Uno per pagina e non uno per riga, perche'
+  l'elenco cresce con gli iscritti (src/main/resources/CLAUDE.md: si inietta quando l'elenco e' illimitato).
+
+  L'EMAIL E «ELIMINA L'ACCOUNT» (Luca, 22/11): l'email sotto il nome di ogni riga, tagliata con i puntini, e intera nei
+  fogli; solo th:text. In fondo al foglio del piano di un atleta la riga di pericolo apre il foglio della conferma
+  (?elimina=<id>), dove si riscrive l'email; chi il foglio del piano non ce l'ha (in attesa, sospeso) ci arriva dalla
+  riga. Mai sulla propria riga ne' su quella dell'altro admin, e il server rifiuta comunque (AdminUsers.deleteAccount).
+-->
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout :: page(~{::title}, ~{::main})}" lang="en">
+<head>
+    <title th:text="#{admin.users.title}">Users</title>
+</head>
+<body>
+<main class="app-shell admin-users">
+    <div th:replace="~{fragments/back-link :: back(@{/dashboard})}">Back.</div>
+
+    <header class="page-top">
+        <h1 class="page-title" th:text="#{admin.users.title}">Users</h1>
+        <p class="muted" th:text="#{admin.users.lead(${users.enrolled()}, ${users.pending()})}">9 members, 1 waiting.</p>
+    </header>
+
+    <p class="alert alert-success" th:if="${deleted}" th:text="#{admin.delete.done}">Account deleted, with all its data.</p>
+
+    <p class="muted" th:if="${users.waiting().isEmpty() and users.members().isEmpty()}"
+       th:text="#{admin.users.empty}">No accounts to show.</p>
+
+    <section th:unless="${users.waiting().isEmpty()}">
+        <h2 class="page-section-h" th:text="#{admin.users.waiting}">Waiting</h2>
+        <div class="card profile-rows">
+            <ul class="record-list">
+                <li class="record-tile body-row" th:each="line : ${users.waiting()}"
+                    th:with="joined=${line.daysSinceJoined() == 0} ? #{admin.users.joinedToday}
+                                    : (${line.daysSinceJoined() == 1} ? #{admin.users.joinedYesterday}
+                                    : #{admin.users.joinedDaysAgo(${line.daysSinceJoined()})})">
+                    <!--/* Chi e' in attesa non ha il foglio del piano: la riga porta a quello di «Elimina l'account». */-->
+                    <a class="record-open" th:if="${line.deletable()}"
+                       th:href="@{/admin/utenti(p=${users.page()}, elimina=${line.id()})} + '#elimina'" data-sheet-open="elimina">
+                        <span class="record-head">
+                            <span class="record-what" th:text="${line.name()}">Paolo M.</span>
+                            <span class="record-sub admin-email" th:text="${line.email()}">paolo@example.com</span>
+                            <span class="record-sub" th:text="${joined}">Joined yesterday</span>
+                        </span>
+                    </a>
+                    <div class="record-open" th:unless="${line.deletable()}">
+                        <span class="record-head">
+                            <span class="record-what" th:text="${line.name()}">Paolo M.</span>
+                            <span class="record-sub admin-email" th:text="${line.email()}">paolo@example.com</span>
+                            <span class="record-sub" th:text="${joined}">Joined yesterday</span>
+                        </span>
+                    </div>
+                    <!--/* Un account con l'email di un admin non si attiva da qui (Luca, 22/11): la registrazione non verifica
+                         l'email, e il server lo rifiuta comunque (AdminUsers.activate). Si attiva con un comando SQL. */-->
+                    <span class="record-state" th:if="${line.adminEmail()}"
+                          th:text="#{admin.users.adminEmail}">Admin email: activated only by hand</span>
+                    <form class="record-erase" method="post" th:unless="${line.adminEmail()}"
+                          th:action="@{'/admin/utenti/' + ${line.id()} + '/attiva'}">
+                        <input type="hidden" name="p" th:value="${users.page()}">
+                        <button class="btn btn-primary btn-small" type="submit" th:text="#{admin.users.activate}">Activate</button>
+                    </form>
+                </li>
+            </ul>
+        </div>
+    </section>
+
+    <section th:unless="${users.members().isEmpty()}">
+        <h2 class="page-section-h" th:text="#{admin.users.members}">Members</h2>
+        <div class="card profile-rows">
+            <ul class="record-list">
+                <li class="record-tile body-row" th:each="line : ${users.members()}"
+                    th:with="today=${#numbers.formatDecimal(line.todayEuros(), 1, 'DEFAULT', 2, 'DEFAULT')},
+                             month=${#numbers.formatDecimal(line.monthEuros(), 1, 'DEFAULT', 2, 'DEFAULT')},
+                             cap=${line.capEuros() == null} ? null : (${line.capWhole()}
+                                 ? ${#numbers.formatDecimal(line.capEuros(), 1, 0)}
+                                 : ${#numbers.formatDecimal(line.capEuros(), 1, 'DEFAULT', 2, 'DEFAULT')})">
+                    <th:block th:with="name=${line.who().name() == 'ME'} ? #{admin.users.me(${line.name()})} : ${line.name()},
+                                       spent=${cap == null} ? #{admin.users.spendFree(${today}, ${month})}
+                                           : #{admin.users.spendCap(${today}, ${month}, ${cap})},
+                                       opened=${line.daysSinceSeen() == null} ? #{admin.users.seenNotYet}
+                                           : (${line.daysSinceSeen() == 0} ? #{admin.users.seenToday(${line.seenTime()}, ${line.monthOpens()})}
+                                           : (${line.daysSinceSeen() == 1} ? #{admin.users.seenYesterday(${line.seenTime()}, ${line.monthOpens()})}
+                                           : #{admin.users.seenDaysAgo(${line.daysSinceSeen()}, ${line.monthOpens()})})),
+                                       state=${line.suspended()} ? #{admin.users.suspended} : #{${line.planKey()}}">
+                        <a class="record-open" th:if="${line.changeable()}"
+                           th:href="@{/admin/utenti(p=${users.page()}, piano=${line.id()})} + '#piano'"
+                           data-sheet-open="piano">
+                            <span class="record-head">
+                                <span class="record-what" th:text="${name}">Marco R.</span>
+                                <span class="record-sub admin-email" th:text="${line.email()}">marco@example.com</span>
+                                <span class="record-sub" th:text="${spent}">0,02 € oggi · 0,31 su 1 €</span>
+                                <span class="record-sub" th:text="${opened}">Oggi 18:42 · 35 nel mese</span>
+                            </span>
+                            <span class="record-state" th:text="${state}">Pro</span>
+                        </a>
+                        <!--/* Un atleta sospeso non cambia piano, ma si elimina: la riga porta al foglio della conferma. */-->
+                        <a class="record-open" th:if="${!line.changeable() and line.deletable()}"
+                           th:href="@{/admin/utenti(p=${users.page()}, elimina=${line.id()})} + '#elimina'"
+                           data-sheet-open="elimina">
+                            <span class="record-head">
+                                <span class="record-what" th:text="${name}">Sara B.</span>
+                                <span class="record-sub admin-email" th:text="${line.email()}">sara@example.com</span>
+                                <span class="record-sub" th:text="${spent}">0,00 € oggi · 0,00 su 0,20 €</span>
+                                <span class="record-sub" th:text="${opened}">12 giorni fa · 0 nel mese</span>
+                            </span>
+                            <span class="record-state" th:text="${state}">Sospeso</span>
+                        </a>
+                        <div class="record-open" th:if="${!line.changeable() and !line.deletable()}">
+                            <span class="record-head">
+                                <span class="record-what" th:text="${name}">Davide R.</span>
+                                <span class="record-sub admin-email" th:text="${line.email()}">davide@example.com</span>
+                                <span class="record-sub" th:text="${spent}">0,21 € oggi · 1,94 € nel mese</span>
+                                <span class="record-sub" th:text="${opened}">Oggi, 4 volte · 71 nel mese</span>
+                            </span>
+                            <span class="record-state" th:text="${state}">Senza limiti</span>
+                        </div>
+                    </th:block>
+                </li>
+            </ul>
+        </div>
+        <p class="muted profile-sheet-note" th:each="line : ${users.members()}" th:if="${line.who().name() == 'OTHER_ADMIN'}"
+           th:text="#{admin.users.otherAdmin(${line.name()})}">Davide R. is an admin like you.</p>
+    </section>
+
+    <th:block th:with="backWord=#{admin.users.newer}, forwardWord=#{admin.users.older},
+                       count=#{admin.users.count(${users.enrolled() + users.pending()})}">
+        <div th:replace="~{fragments/pager :: pager(
+                ${users.previous() != null} ? @{/admin/utenti(p=${users.previous()})} : null,
+                ${users.next() != null} ? @{/admin/utenti(p=${users.next()})} : null,
+                ${count}, ${backWord}, ${forwardWord})}"></div>
+    </th:block>
+
+    <!--/* Il foglio del piano, quando l'indirizzo ne chiede uno e la riga si puo' cambiare. Per se' l'admin ha anche
+         «Senza limiti», in cima; la prova non e' una scelta, e chi e' in prova parte dal suo Gratuito. */-->
+    <dialog class="checkin-dialog" id="piano" th:if="${sheetLine != null}"
+            open data-sheet-autoopen="1" data-sheet-autoopen-drop="piano"
+            th:with="mine=${sheetLine.who().name() == 'ME'},
+                     today=${#numbers.formatDecimal(sheetLine.todayEuros(), 1, 'DEFAULT', 2, 'DEFAULT')},
+                     month=${#numbers.formatDecimal(sheetLine.monthEuros(), 1, 'DEFAULT', 2, 'DEFAULT')},
+                     cap=${sheetLine.capEuros() == null} ? null : (${sheetLine.capWhole()}
+                         ? ${#numbers.formatDecimal(sheetLine.capEuros(), 1, 0)}
+                         : ${#numbers.formatDecimal(sheetLine.capEuros(), 1, 'DEFAULT', 2, 'DEFAULT')})"
+            th:attr="aria-label=${sheetLine.name()}">
+        <form class="checkin-form" method="post" th:action="@{'/admin/utenti/' + ${sheetLine.id()} + '/piano'}" data-send-once>
+            <input type="hidden" name="p" th:value="${users.page()}">
+            <header class="checkin-dialog-head">
+                <div>
+                    <p class="eyebrow" th:text="${mine} ? #{admin.sheet.eyebrowMine} : #{admin.sheet.eyebrow}">Users</p>
+                    <h2 th:text="${sheetLine.name()}">Marco R.</h2>
+                    <p class="muted admin-sheet-email" th:text="${sheetLine.email()}">marco@example.com</p>
+                </div>
+                <a class="orb-x" data-sheet-close th:href="@{/admin/utenti(p=${users.page()})}" th:attr="aria-label=#{records.edit.close}">
+                    <span th:replace="~{fragments/icons :: icon('remove')}"></span>
+                </a>
+            </header>
+            <div class="record-sheet-body">
+                <p class="muted profile-sheet-note" th:unless="${mine}"
+                   th:text="${cap == null}
+                            ? #{admin.sheet.summary(${today}, ${month}, ${sheetLine.todayOpens()}, ${sheetLine.monthOpens()})}
+                            : #{admin.sheet.summaryCap(${today}, ${month}, ${cap}, ${sheetLine.todayOpens()}, ${sheetLine.monthOpens()})}">AI: 0,02 € today.</p>
+                <p class="field-label" th:text="#{admin.sheet.plan}">Plan</p>
+                <fieldset class="programme-kinds profile-picks">
+                    <label class="programme-pill" th:each="choice : ${sheetChoices}">
+                        <input type="radio" name="piano" th:value="${choice.name()}" th:checked="${choice == sheetChecked}">
+                        <span th:text="#{${'privacy.plan.' + choice.id()}}">Pro</span>
+                    </label>
+                </fieldset>
+                <p class="muted profile-sheet-note" th:text="${mine} ? #{admin.sheet.noteMine} : #{admin.sheet.note}">It applies at once.</p>
+                <!--/* La riga che non si annulla, in fondo, e apre il foglio con la conferma (src/main/resources/CLAUDE.md).
+                     Un collegamento e non un modulo: dentro al modulo del piano e' markup valido, e senza script porta
+                     all'indirizzo con il foglio aperto. Con lo script chiude questo foglio e apre l'altro. */-->
+                <div class="card profile-rows admin-erase" th:if="${sheetLine.deletable()}">
+                    <ul class="record-list">
+                        <li class="record-tile body-row is-danger">
+                            <a class="record-open" data-sheet-open="elimina" data-sheet-replaces
+                               th:href="@{/admin/utenti(p=${users.page()}, elimina=${sheetLine.id()})} + '#elimina'">
+                                <span class="record-ico" aria-hidden="true"><span th:replace="~{fragments/icons :: icon('remove')}"></span></span>
+                                <span class="record-head">
+                                    <span class="record-what" th:text="#{admin.delete.heading}">Delete the account</span>
+                                    <span class="record-sub" th:text="#{admin.delete.sub}">It cannot be undone</span>
+                                </span>
+                            </a>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+            <div class="checkin-save-row">
+                <button class="btn btn-primary checkin-submit" type="submit" data-sheet-save
+                        th:attr="data-saving-label=#{records.saving}">
+                    <span data-sheet-save-label th:text="#{profile.sheet.save}">Save</span>
+                    <span class="checkin-save-mark" aria-hidden="true">&#10003;</span>
+                </button>
+            </div>
+        </form>
+    </dialog>
+
+    <!--/* «Elimina l'account» (22/11): chi se ne va, cosa se ne va, e l'email da riscrivere. Aperto dal server con
+         ?elimina=<id>, o chiuso accanto al foglio del piano, che lo apre con la riga di pericolo. Un rifiuto torna qui
+         con la frase e quello che era scritto. Il bottone chiede ancora, come «Elimina l'account» dell'atleta. */-->
+    <dialog class="checkin-dialog" id="elimina" th:if="${deleteLine != null}"
+            th:with="apre=${deleteOpen == true}"
+            th:attr="open=${apre} ? 'open' : null, data-sheet-autoopen=${apre} ? '1' : null,
+                     data-sheet-autoopen-drop=${apre} ? 'elimina' : null, aria-label=#{admin.delete.heading}">
+        <form class="checkin-form" method="post" th:action="@{'/admin/utenti/' + ${deleteLine.id()} + '/elimina'}" data-send-once>
+            <input type="hidden" name="p" th:value="${users.page()}">
+            <header class="checkin-dialog-head">
+                <div>
+                    <p class="eyebrow" th:text="#{admin.delete.heading}">Delete the account</p>
+                    <h2 th:text="${deleteLine.name()}">Marco R.</h2>
+                    <p class="muted admin-sheet-email" th:text="${deleteLine.email()}">marco@example.com</p>
+                </div>
+                <a class="orb-x" data-sheet-close th:href="@{/admin/utenti(p=${users.page()})}" th:attr="aria-label=#{records.edit.close}">
+                    <span th:replace="~{fragments/icons :: icon('remove')}"></span>
+                </a>
+            </header>
+            <div class="record-sheet-body">
+                <p th:text="#{admin.delete.body}">This removes the account for ever, with all its data.</p>
+                <ul class="reset-list">
+                    <li th:text="#{admin.delete.goes}">Erased: everything.</li>
+                    <li th:text="#{admin.delete.stays}">What remains: the backups.</li>
+                </ul>
+                <label class="field-label" for="delete-email" th:text="#{admin.delete.email}">Type the email again</label>
+                <input type="email" id="delete-email" name="email" required autocomplete="off" autocapitalize="none"
+                       spellcheck="false" th:maxlength="${T(app.myono.dto.TextLimits).EMAIL}" th:value="${deleteTyped}">
+                <p class="alert alert-error" data-arrive-here th:if="${deleteError}" th:text="#{${deleteError}}">Not the email.</p>
+            </div>
+            <div class="checkin-save-row">
+                <button class="btn btn-danger checkin-submit" type="submit" data-sheet-save
+                        th:attr="data-saving-label=#{records.saving}, data-confirm=#{admin.delete.confirm(${deleteLine.name()})},
+                                 data-confirm-yes=#{privacy.delete.confirm.yes}, data-confirm-no=#{privacy.delete.confirm.no}">
+                    <span data-sheet-save-label th:text="#{admin.delete.button}">Delete the account</span>
+                    <span class="checkin-save-mark" aria-hidden="true">&#10003;</span>
+                </button>
+            </div>
+        </form>
+    </dialog>
+</main>
+</body>
+</html>

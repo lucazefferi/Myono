@@ -192,4 +192,33 @@ class APlanMarksItsRaceTest {
                 .as("una gara gia' passata non si prepara")
                 .isEqualTo("trainingPlan.error.duration");
     }
+
+    @Test
+    @DisplayName("un piano verso una gara è del Premium (22/11, lotto 6): Gratuito e Pro si fermano con la frase, prima di segnare niente")
+    void aRacePlanIsPremium() {
+        for (app.myono.model.PlanInForce plan : java.util.List.of(app.myono.model.PlanInForce.FREE,
+                app.myono.model.PlanInForce.PRO)) {
+            book.setPlanFeatures(TestPlans.on(plan));
+            assertThat(book.create(ATHLETE, race(null, "Mezza di Firenze", TODAY.plusWeeks(10), RaceGoal.HALF_MARATHON))
+                    .error()).as("%s", plan).isEqualTo("plan.feature.racePlans");
+        }
+        verify(events, never()).markOnce(any(), any(), any(), any(), any(), any(), any(), any());
+        verify(links, never()).save(any());
+
+        when(events.markOnce(any(), any(), any(), any(), any(), any(), any(), any())).thenReturn(Optional.of(UUID.randomUUID()));
+        for (app.myono.model.PlanInForce plan : TestPlans.PREMIUM_AND_UP) {
+            book.setPlanFeatures(TestPlans.on(plan));
+            assertThat(book.create(ATHLETE, race(null, "Mezza di Firenze", TODAY.plusWeeks(10), RaceGoal.HALF_MARATHON))
+                    .created()).as("%s", plan).isTrue();
+        }
+    }
+
+    @Test
+    @DisplayName("e un piano che non è verso una gara resta di tutti: il Gratuito non si ferma alla frase del Premium")
+    void aPlanWithoutARaceIsForEveryone() {
+        book.setPlanFeatures(TestPlans.on(app.myono.model.PlanInForce.FREE));
+        assertThat(book.create(ATHLETE, new PlanBookService.Request(EnumSet.of(PlanPurpose.IMPROVE_SPORT), null,
+                null, null, 8, null, null, null, null, null, null, null, null, false, Set.of(),
+                PlanBookService.Choice.ASK)).error()).isNotEqualTo("plan.feature.racePlans");
+    }
 }

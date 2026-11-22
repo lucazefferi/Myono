@@ -18,7 +18,7 @@ import app.myono.model.ChatMessage;
  * @param lookedAt  what the coach looked at for this reply, written by the server and shown under it;
  *                  null on every message the model did not write
  * @param context   what the model was given for this reply, shown in a fold above it; null on a question,
- *                  for every athlete not in {@code AI_CONTEXT_ACCOUNTS}, and after fourteen days (04/10)
+ *                  for every athlete not in {@code ADMIN_ACCOUNTS}, and after fourteen days (04/10)
  * @param eventToEdit la data che il bottone «Correggi la data» apre, o null
  * @param resultFor   il test di cui il bottone «Scrivi il risultato» apre il foglio (06/11), o null
  * @param ofTheDay    il buongiorno, la buonanotte o la risposta al check-up (10/11), o null

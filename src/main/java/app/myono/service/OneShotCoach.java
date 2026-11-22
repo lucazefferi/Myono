@@ -284,6 +284,8 @@ public class OneShotCoach {
                 // uno switch esaustivo e' cio' che ha fatto trovare tutti questi punti.
                 case DAILY_CAP_REACHED, PHOTO_CAP_REACHED -> dailyCap;
                 case SYSTEM_BUSY -> busy;
+                // Un tetto del piano (lotto 4): una frase sola, che dice quando torna.
+                case PLAN_DAY_REACHED, PLAN_WEEK_REACHED, PLAN_MONTH_REACHED -> refusal.planMessageKey();
             };
         }
     }

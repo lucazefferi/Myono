@@ -5,6 +5,7 @@ import static org.mockito.Mockito.mock;
 
 import app.myono.repository.AiCallRepository;
 import app.myono.repository.UserAccountRepository;
+import app.myono.security.AdminAccounts;
 import app.myono.util.IdGenerator;
 import app.myono.util.RateLimiter;
 import org.junit.jupiter.api.DisplayName;
@@ -34,7 +35,9 @@ class AiBatchSlotTest {
         return new AiBudgetGuard(
                 mock(AiCallRepository.class), new RateLimiter(), mock(IdGenerator.class),
                 TestClocks.utc(),
-                mock(UserAccountRepository.class), "", 10, 100, 10, 5, 100, 10, 5, 0, sharedSlots, 0, 30, 0);
+                TestPlans.of(mock(UserAccountRepository.class), AdminAccounts.none()),
+                TestCaps.same(100, 10, 5, 0), TestCaps.monthly(mock(AiCallRepository.class)),
+                10, 0, sharedSlots, 0, 30);
     }
 
     @Test

@@ -19,7 +19,6 @@ import app.myono.model.CoachTone;
 import app.myono.model.Lifestyle;
 import app.myono.model.Sex;
 import app.myono.model.SupportedLanguage;
-import app.myono.model.AthletePlan;
 import app.myono.model.UserAccount;
 import app.myono.repository.UserAccountRepository;
 import app.myono.repository.UserDisciplineRepository;
@@ -173,15 +172,6 @@ public class UserService {
         users.findById(userId).ifPresent(account ->
                 rememberedDevices.removeUserTokens(account.getEmail()));
         return users.deleteTheAccountRow(userId) > 0;
-    }
-
-    /**
-     * The athlete's plan, for the subscription card on {@code /privacy} (T9-D10, 27/09): the value written by
-     * hand in {@code users.plan}, or {@link AthletePlan#FREE} - the closed side - for anything else.
-     */
-    @Transactional(readOnly = true)
-    public AthletePlan planOf(UUID userId) {
-        return users.findById(userId).map(UserAccount::getPlan).orElse(AthletePlan.FREE);
     }
 
     /**

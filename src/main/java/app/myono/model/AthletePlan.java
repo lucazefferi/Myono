@@ -4,46 +4,47 @@ import java.util.Arrays;
 import java.util.Locale;
 
 /**
- * Whether this athlete is paying, and therefore which set of AI limits applies to them.
+ * Il piano salvato di un atleta, in {@code users.plan}: Gratuito, Pro o Premium.
  *
- * <p>Two states and nothing else, deliberately. The plans themselves — how many questions, how many
- * photographs, what a subscription costs — are not decided yet, and encoding a guess at them here
- * would mean an enum value per pricing idea and a migration every time one changed. What is needed
- * first is the distinction: <i>"per ora separa solo utente con abbonamento / utente senza
- * abbonamento, poi decidiamo i piani"</i>.
+ * <p><b>I tre piani sono decisi</b> ({@code docs/DECISIONI.md} 2026-11-21 (6) «I piani» e (8)): fino al 22/11 qui c'erano solo
+ * {@code FREE} e {@code PAID}, chi paga e chi no, perché i piani non c'erano ancora. {@code PAID} è diventato
+ * {@link #PRO} (V245, la scelta di Luca del 22/11). Quello che un piano può fare - i tetti, le funzioni - non sta qui:
+ * sta in chi lo legge ({@code AiBudgetGuard}), e le cifre in {@code docs/prodotto/LIMITI.md}.
  *
- * <p><b>Nothing sets this yet.</b> Payments and subscriptions are placeholders in this application
- * and must not be presented as working, so {@link #PAID} is written by hand — exactly the way
- * {@link AccountStatus#ACTIVE} is written by hand while the beta is closed. When there is a payment
- * provider, the thing that changes is who writes the column, not what reads it.
+ * <p><b>Il piano salvato non è il piano in vigore.</b> Una prova di 14 giorni in corso, o un admin «Senza limiti»,
+ * cambiano quello che l'atleta vive senza toccare questa colonna: li calcola {@code AthletePlans}, l'unico che chi
+ * decide un tetto deve interrogare.
  *
- * <p>An enum and a CHECK constraint rather than a boolean, for the reason {@link AccountStatus}
- * gives: the value comes back out of the database and decides what somebody is allowed to spend, so
- * an unrecognised value must fall to the closed side. {@link #FREE} is the closed side.
+ * <p><b>Chi lo scrive.</b> Un admin, dalla pagina «Utenti» (DA-FARE §97, lotto 2), e finché la pagina non c'è un
+ * comando SQL a mano ({@code OPERAZIONI.md} §1.1), come si scrive a mano {@link AccountStatus#ACTIVE}. Un giorno i
+ * pagamenti, che restano un segnaposto e non si presentano come funzionanti: cambierà chi scrive la colonna, non chi la
+ * legge.
+ *
+ * <p>Un enum e un CHECK, non un booleano, per la ragione di {@link AccountStatus}: il valore torna dal database e decide
+ * quanto qualcuno può spendere, quindi un valore che non si riconosce cade dal lato chiuso, {@link #FREE}.
  */
 public enum AthletePlan {
 
-    /** No subscription. Where every account starts, and where anything unrecognised lands. */
+    /** Gratuito. Dove parte ogni account, e dove cade tutto quello che non si riconosce. */
     FREE,
 
-    /** Paying. Written by hand until there is a payment provider to write it. */
-    PAID;
+    /** Pro. Scritto a mano, o da un admin, finché non ci sono i pagamenti. */
+    PRO,
+
+    /** Premium. Il piano dei tester (DECISIONI 2026-11-21 (8), regola 7), e quello che la prova fa provare. */
+    PREMIUM;
 
     /** The value stored in {@code users.plan}, and the suffix of its message key. */
     public String id() {
         return name();
     }
 
-    public boolean isPaying() {
-        return this == PAID;
-    }
-
     /**
      * Parses a value read from the database.
      *
-     * <p>Falls back to {@link #FREE}, never to PAID, and the direction is the whole point: a row
-     * edited by hand into something this application does not recognise must not hand out the
-     * larger allowance. The same rule, and the same reason, as
+     * <p>Falls back to {@link #FREE}, never to a paying plan, and the direction is the whole point: a row edited by
+     * hand into something this application does not recognise - {@code PAID} included, which V245 turned into
+     * {@code PRO} - must not hand out the larger allowance. The same rule, and the same reason, as
      * {@link AccountStatus#fromIdOrPending}.
      */
     public static AthletePlan fromIdOrFree(String id) {

@@ -340,4 +340,25 @@ class TheMorningCheckTest {
                 .satisfies(change -> assertThat(change.sub()).isEqualTo("Allenato ieri: gambe · condizione 42"));
         assertThat(card.looked().get(0).text()).isEqualTo("ieri corsa");
     }
+
+    @Test
+    @DisplayName("Gratuito (22/11, lotto 6): niente carta e nessuna chiamata; «Approva» scritto a mano dice il piano che serve")
+    void theFreePlanHasNoMorningCard() {
+        morning.setPlanFeatures(TestPlans.on(app.myono.model.PlanInForce.FREE));
+
+        assertThat(morning.card(ATHLETE, NOW, Locale.ITALIAN)).isEmpty();
+        assertThat(morning.approve(ATHLETE, NOW, "qualunque", null, Locale.ITALIAN)).isEqualTo("plan.feature.adaptiveWeek");
+        verify(coach, never()).askForAdvice(any(), any(), any(), any(), any());
+        verify(store, never()).propose(any(), any(), any(), any());
+        verify(rearrangement, never()).apply(any(), any());
+    }
+
+    @Test
+    @DisplayName("Pro, Premium, prova e Senza limiti: la carta del mattino come sempre")
+    void thePaidPlansHaveTheMorningCard() {
+        for (app.myono.model.PlanInForce plan : TestPlans.FROM_PRO) {
+            morning.setPlanFeatures(TestPlans.on(plan));
+            assertThat(morning.card(ATHLETE, NOW, Locale.ITALIAN)).as("%s", plan).isPresent();
+        }
+    }
 }

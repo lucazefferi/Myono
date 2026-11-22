@@ -47,8 +47,9 @@ public final class LayoutModels {
         AiBudgetGuard budget = mock(AiBudgetGuard.class);
         return new LayoutModel(new ThemeAdvice(athlete, clock),
                 new ProfileSetupAdvice(athlete, messages()), new AiAllowanceAdvice(current, budget,
-                        mock(app.myono.service.AiSpendMeter.class), athlete),
-                new NativeAppAdvice(""), new SupportContactAdvice("", "info@myono.it"), current);
+                        mock(app.myono.service.AiSpendMeter.class), athlete, app.myono.security.AdminAccounts.none()),
+                new NativeAppAdvice(""), new SupportContactAdvice("", "info@myono.it"), current,
+                new AdminPagesAdvice(current, app.myono.security.AdminAccounts.none()));
     }
 
     /** I due pacchetti veri, come li legge l'applicazione. */

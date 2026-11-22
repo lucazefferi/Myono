@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<!--
+  La frase di una funzione che il piano dell'atleta non ha (22/11, lotto 6 di DA-FARE §97): al posto del comando, una riga
+  sobria che dice quale piano serve, e il collegamento a «I piani». Un frammento solo, perché le funzioni chiuse sono su
+  pagine diverse (la carta «Oggi», il monitor del cibo, il piano alimentare, il modulo di un piano) e la frase deve essere
+  la stessa. Il server rifiuta comunque la richiesta: questa riga è quello che la pagina mostra, non il confine
+  (PlanFeatures).
+
+  La frase viene dalla funzione (PlanFeatures.Feature.messageKey), l'indirizzo da PlanFeatures.PLANS_PAGE: due costanti,
+  un posto ciascuna. E «Vedi i piani» è uno solo (seePlans, sotto): lo usano anche il fumetto al limite, la riga sotto un
+  bottone delle foto spento e la carta dell'abbonamento in «I tuoi consensi», ognuno con la sua classe. Il nome della funzione arriva come testo, e la classe si legge qui dentro con th:with, mai negli
+  argomenti del frammento (src/main/resources/templates/CLAUDE.md, T(...) in modo ristretto).
+-->
+<html xmlns:th="http://www.thymeleaf.org" lang="it">
+<body>
+<p th:fragment="line(featureName)" class="muted plan-needed"
+   th:with="feature=${T(app.myono.service.PlanFeatures.Feature).valueOf(featureName)}">
+    <span th:text="#{${feature.messageKey()}}">It is in the Pro plan.</span>
+    <a th:replace="~{fragments/plan-needed :: seePlans(null)}">See the plans</a>
+</p>
+
+<!--/* «Vedi i piani», verso PlanFeatures.PLANS_PAGE: un collegamento solo per ogni pagina che lo mostra. La classe arriva
+     come testo (null: nessuna), e la costante si legge con th:with sul blocco intorno: sul tag stesso lasciava un a capo
+     fra gli attributi. */-->
+<th:block th:fragment="seePlans(linkClass)" th:with="plansPage=${T(app.myono.service.PlanFeatures).PLANS_PAGE}">
+    <a th:class="${linkClass}" th:href="@{${plansPage}}" th:text="#{ai.plan.seePlans}">See the plans</a>
+</th:block>
+</body>
+</html>

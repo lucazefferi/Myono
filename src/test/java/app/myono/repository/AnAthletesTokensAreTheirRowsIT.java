@@ -54,8 +54,9 @@ class AnAthletesTokensAreTheirRowsIT extends DatabaseIntegrationTestBase {
 
     /**
      * La somma della piattaforma per funzione (14/11): i token scritti, e a parte le righe che non ne hanno, che il tetto
-     * conta alla stima. I token veri prendono il posto della stima; una chiamata fallita, o una risposta senza l'uso, la
-     * tiene finché può essere in volo, e dopo non pesa più.
+     * conta alla stima. I token veri prendono il posto della stima; una chiamata fallita la tiene finché può essere in volo,
+     * e dopo non pesa più; una risposta senza l'uso, che ha il modello, la tiene sempre (revisione del 22/11: è stata
+     * pagata, e fino ad allora dopo il volo pesava zero).
      */
     @Test
     @DisplayName("la somma della piattaforma separa i token scritti dalle righe che li aspettano, e i veri prendono il posto")
@@ -79,7 +80,8 @@ class AnAthletesTokensAreTheirRowsIT extends DatabaseIntegrationTestBase {
         assertThat(calls.momentsFor(athlete, before)).extracting(AiCallMoment::tokens)
                 .containsExactlyInAnyOrder(1_250L, null, null);
         assertThat(rowOf(feature, before, Instant.now().plusSeconds(1)))
-                .as("passato il tempo del volo, quelle senza token sono fallite e non aspettano più").containsExactly(1_250L, 0L);
+                .as("passato il tempo del volo, la fallita non aspetta più; quella con il modello e senza uso sì")
+                .containsExactly(1_250L, 1L);
     }
 
     private java.util.List<Long> rowOf(String feature, Instant since) {

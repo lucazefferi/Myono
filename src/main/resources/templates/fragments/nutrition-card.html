@@ -379,8 +379,16 @@
           card that is on the page, with its request, by id. Once written, the swap brings the new one. Not
           moved out of the container: it sits between the figures and the meals, both swapped.
         */-->
-        <div class="nutrition-ask">
-            <th:block th:replace="~{fragments/box-comment :: ask}"></th:block>
+        <!--/* «Come sto andando finora?» chiama il modello: nel Gratuito al suo posto la frase del piano (22/11, lotto 6), e il
+             server rifiuta comunque la richiesta (DashboardCommentService.generate). */-->
+        <div class="nutrition-ask"
+             th:with="homeComments=${planFeatures == null or planFeatures.allows('HOME_COMMENTS')}">
+            <th:block th:if="${homeComments}">
+                <th:block th:replace="~{fragments/box-comment :: ask}"></th:block>
+            </th:block>
+            <th:block th:unless="${homeComments}">
+                <p th:replace="~{fragments/plan-needed :: line('HOME_COMMENTS')}"></p>
+            </th:block>
         </div>
         <div id="nutrition-coach"
              th:attr="hx-preserve=${nutritionCoachKept == true} ? 'true' : null">
@@ -581,7 +589,7 @@
   (mealTyped), and says the photo has to be chosen again.
 */-->
 <form th:fragment="mealForm(folded)" th:class="${folded} ? 'meal-form' : 'checkin-form meal-form'"
-      th:with="refused=${nutritionSheet == 'pasto'}"
+      th:with="refused=${nutritionSheet == 'pasto'}, photosOff=${aiLimits == null ? null : aiLimits.photos()}"
       th:action="@{/nutrition}" method="post" enctype="multipart/form-data"
       th:hx-post="@{/nutrition}" hx-encoding="multipart/form-data" hx-target="#nutrition" hx-swap="outerHTML"
       th:hx-disabled-elt="${folded} ? 'find .meal-send, find .meal-analyse' : 'find .meal-log-save, find .meal-analyse'"
@@ -613,8 +621,9 @@
              writes the photo's name - in the placeholder, never in the value, because the value travels to the
              model as what the athlete said they ate. */-->
         <div class="meal-row-fields">
-            <label class="meal-photo" for="meal-photo" th:attr="aria-label=#{nutrition.log.photo}">
-                <input type="file" id="meal-photo" name="photo" accept="image/*" multiple>
+            <label class="meal-photo" for="meal-photo" th:classappend="${photosOff != null} ? 'photo-off'"
+                   th:attr="aria-label=#{nutrition.log.photo},aria-disabled=${photosOff != null} ? 'true' : null">
+                <input type="file" id="meal-photo" name="photo" accept="image/*" multiple th:disabled="${photosOff != null}">
                 <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor"
                      stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"
                      aria-hidden="true">
@@ -659,6 +668,9 @@
                 </svg>
             </button>
         </div>
+        <!--/* Le foto del piano finite, o l'AI ferma (lotto 5): la macchina fotografica è spenta e qui la frase con il giorno in
+             cui tornano, e «Vedi i piani». Il pasto a parole resta: non è una foto. */-->
+        <th:block th:if="${photosOff != null}"><div th:replace="~{fragments/plan-limit :: photos(${photosOff})}"></div></th:block>
         <!--/* What to do with the photograph just chosen, in the fold: the arrow beside an empty field does not
              read as "now analyse this" (reported with a screenshot, before the taglio). */-->
         <button class="btn btn-primary meal-analyse" type="submit" hidden th:if="${folded}"
