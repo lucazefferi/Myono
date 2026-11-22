@@ -2922,7 +2922,7 @@ the plugin manifest, and Health Connect never grants a permission an app does no
 sleep read on Android failed silently — the page swallows a sleep failure on purpose, so that steps
 and workouts still land. It is a container change, not a server one: deploying this repository does
 nothing for it, and the currently installed APK will keep returning no nights however many times the
-athlete presses Sync. Publish a new pilot APK (the `mobile` workflow, run by hand from `main`)
+athlete presses Sync. Publish a new pilot APK (the `mobile` workflow, run by hand from `main` with **android** ticked)
 before telling anyone sleep is available on Android.
 
 **What the athletes have installed is still the 21/09 build, and none of the container fixes since
