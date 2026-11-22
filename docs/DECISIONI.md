@@ -1088,6 +1088,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-11-14 (9) — Il database NVD dai file statici per anno, come in Fedelix: la prima copia in pochi minuti, e la chiave non serve più
 - 2026-11-21 (3) — Il controllo delle vulnerabilità il lunedì, come Fedelix; il resto della CI com'è
 - 2026-11-22 (5) — Una PR di soli documenti salta i lavori pesanti della CI, Gitleaks no: i minuti di Actions vanno al codice e alle build
+- 2026-11-22 (11) — La build mobile a mano con due spunte, Android e iOS; e il sito non rompe mai un'app vecchia
 - 2026-11-21 (4) — Turnstile sulla registrazione, come Fedelix: un programma non arriva al conto della rete né al tetto dell'ora
 - 2026-11-21 (5) — Chi è già entrato e apre l'accesso o la registrazione va alla Home
 - 2026-11-21 (6) — Turnstile anche sull'accesso, oltre i dieci tentativi della rete in un quarto d'ora, come il pannello di Fedelix
@@ -51425,6 +51426,26 @@ il gettone non arriva; iPhone le lascia passare. Se la registrazione dall'app An
 (un indirizzo dalla cattiva reputazione), si toglie la variabile, e si torna a prima in un minuto. **Provato da Luca la sera
 stessa, dopo il deploy**: il riquadro si spunta da solo nel browser del telefono e anche dentro l'app Android, senza aprire il
 browser esterno.
+
+## 2026-11-22 (11) — La build mobile a mano con due spunte, Android e iOS; e il sito non rompe mai un'app vecchia
+
+Luca, 22/11: *«crea la spunta anche per Android e per iOS, e poi più in là capiremo come gestire il flusso di deploy sui
+store»*. Prima «Run workflow» del workflow mobile da `main` compilava sempre tutte e due le piattaforme e pubblicava sempre
+l'APK del pilota; TestFlight aveva la sua spunta. Ora le spunte sono due, **android** e **testflight** (iOS): con una sola si
+compila e si pubblica solo quella piattaforma (i minuti macOS sono i più cari), con tutte e due entrambe, con nessuna si
+compilano e si controllano tutte e due come in una pull request e non si pubblica niente (`.github/workflows/mobile.yml`,
+`mobile/tests/native-projects.test.mjs`).
+
+**Il flusso, come l'ha detto Luca e come resta**: le app sono un guscio che apre `www.myono.it`, quindi un merge su `main`
+che tocca il sito arriva a iPhone e Android con il deploy di Railway, senza una build nuova. La build mobile serve solo
+quando cambia la parte nativa (`mobile/`: un plugin, un permesso, l'icona, Capacitor), e la si lancia a mano. **La regola che
+ne viene**: finché una build nuova non è sui telefoni, il sito deve funzionare con l'app di prima; una funzione che usa un
+plugin nuovo controlla che l'app lo abbia e altrimenti fa senza. Oggi con i tester conta poco, con gli store sì (chi non
+aggiorna resta con l'app vecchia).
+
+**Non fatto, in lista** (`docs/lavoro/DA-FARE.md` §100): il caricamento sul Play Store (un AAB nella traccia di test interno
+della Play Console invece dell'APK su GitHub) e la spedizione agli store, che resta un passo a mano da App Store Connect e
+dalla Play Console.
 
 ## 2026-11-22 (5) — Una PR di soli documenti salta i lavori pesanti della CI, Gitleaks no: i minuti di Actions vanno al codice e alle build
 

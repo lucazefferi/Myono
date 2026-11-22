@@ -4624,6 +4624,17 @@ dito vero di un telefono, dopo il deploy.
 
 *Chiusa*: la regola vale per i grafici nuovi.
 
+## 100. Le app sugli store: il Play Store e la spedizione — *in lista (22/11)*
+
+**Cos'è.** Luca, 22/11: *«più in là capiremo come gestire il flusso di deploy sui store»* (DECISIONI 2026-11-22 (11)). Oggi
+«Run workflow» da `main` pubblica l'APK del pilota su GitHub (spunta **android**) e carica la build iOS su TestFlight
+(spunta **testflight**). Per gli store mancano: **Android**, un AAB caricato nella traccia di test interno della Play Console
+con una chiave di servizio di Google, al posto o accanto all'APK; **la spedizione**, che resta a mano (App Store Connect →
+revisione di Apple; Play Console → promozione in produzione); e **la regola delle app vecchie** messa alla prova: il sito che
+usa un plugin nuovo controlla che l'app lo abbia.
+**Si sblocca** con l'account della Play Console. *Se non si fa:* le app restano per i tester (APK e TestFlight), fuori dagli
+store.
+
 ## 13. Promemoria — tutto quello che resta, in una tabella
 
 **Questa sezione sta in fondo e ci resta.** È la prima cosa da leggere aprendo il file e l'ultima
@@ -4684,6 +4695,7 @@ ragione va in `docs/DECISIONI.md`. Il dettaglio di ogni sessione è nella §6, s
 | **§97** | I piani nell'app | il Premium nel codice, i tetti per piano, il Gratuito senza AI automatica con 3 foto al mese, la prova di 14 giorni, la riorganizzazione per piano, il tetto di spesa al mese, la pagina «Utenti» per scegliere il piano dei tester | i pagamenti veri (la pagina «Utenti» no) | deciso (21/11), da fare |
 | **§98** | Gli avvisi come in Fedelix | Sentry per gli errori del server (senza dati personali, informativa nuova), Healthchecks.io per le cose che si fermano in silenzio, UptimeRobot per il sito da fuori, le notifiche di Railway | gli account e le chiavi su Railway, l'ok all'informativa | in lista (22/11) |
 | ~~**§99**~~ | ~~I grafici: periodi, medie, fasce e il dito~~ | fatti i due lotti il 22/11: il peso e il check-up con periodi e medie, il dito su tutti i grafici | — | **fatta (22/11)** |
+| **§100** | Le app sugli store | l'AAB sulla Play Console, la spedizione a mano agli store, la regola delle app vecchie | l'account della Play Console | in lista (22/11) |
 | **§91** | La CI come in Fedelix, il resto | la protezione di `main` su GitHub (GitHub Pro); il ramo `develop` con l'ambiente di test | il conto di GitHub Actions; GitHub Pro | controlli e SpotBugs bloccante fatti (13/11), il resto in lista |
 | ~~**§50**~~ | Niente grassetto fuori dai titoli | fatta: i titoli a 500, tutto il resto a 400 (`NothingIsBoldButTitlesTest`) | — | fatta il 31/10 |
 | **§51** | Alleggerire il codice senza cambiare quello che fa | il CSS diviso e potato, le quattro classi più grandi spezzate, l'archivio delle decisioni | nessuno | deciso il 31/10, in lista |
