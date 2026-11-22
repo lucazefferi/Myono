@@ -652,7 +652,9 @@
 .checkin-trend:first-child { padding-top: 0; }
 .checkin-trend:last-child { padding-bottom: 0; }
 
-.checkin-trend--sleep,
+/* Il sonno nell'accento (Davide, 22/11: «la linea del sonno va in accento per il check-up e dettaglio per il rilevato»):
+   accanto alle ore dell'orologio, nel dettaglio, le due serie sono accento e dettaglio come dice la legenda. */
+.checkin-trend--sleep { --trend-color: var(--accent-text); }
 .checkin-trend--motivation { --trend-color: var(--ok); }
 
 .checkin-trend--fatigue,

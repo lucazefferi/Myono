@@ -52063,8 +52063,10 @@ trattini col colore non il testo)»*.
 - **«Tutto» in italiano, «All» in inglese**, anche nell'andamento del telefono, che diceva «All» in italiano.
 
 **Uno scostamento dal mock, detto prima delle catture**: nel mock la linea del check-up era nell'accento, e la legenda diceva
-«accento = dai tuoi check-up». Nella pagina ogni voce ha il suo colore di significato (il sonno è verde), una decisione presa;
-il pallino di «Dai tuoi check-up» prende il colore della voce, e il dettaglio resta per il rilevato.
+«accento = dai tuoi check-up». Nella pagina ogni voce ha il suo colore di significato (il sonno era verde), una decisione presa;
+il pallino di «Dai tuoi check-up» prendeva il colore della voce, e il dettaglio restava per il rilevato. Viste le catture,
+Davide: *«La linea del sonno va in accento per il check-up e dettaglio per il rilevato»*: il sonno ora è nell'accento (la linea,
+la fascia, i puntini, il pallino della legenda e il valore nel fumetto), e le altre voci tengono il loro colore.
 
 **Il coach non cambia**: legge le stesse pesate di prima (`WeightLogService.readingsOnChart`, 120 giorni, al più 40), e la
 descrizione del suo strumento non dice più che sono quelle disegnate nella pagina. Una scelta di periodo nella pagina non
