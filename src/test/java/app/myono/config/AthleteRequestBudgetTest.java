@@ -30,8 +30,10 @@ import ch.qos.logback.classic.spi.ILoggingEvent;
 import ch.qos.logback.core.read.ListAppender;
 
 /**
- * Il conto delle richieste di un atleta, in misura (15/11, DA-FARE §96): ogni richiesta passa, un tetto passato si scrive
- * una volta per finestra, il riepilogo dell'ora dice i massimi, e chi non è entrato o un file statico non contano.
+ * Il conto delle richieste di un atleta in sola misura (15/11, DA-FARE §96, e dal 22/11 con
+ * {@code app.request-budget.refuse=false}): ogni richiesta passa, un tetto passato si scrive una volta per finestra, il
+ * riepilogo dell'ora dice i massimi, e chi non è entrato o un file statico non contano. Il rifiuto acceso lo prova
+ * {@link PastALimitTheRequestIsRefusedTest}.
  *
  * <p>Il filtro vero, con richieste finte e un orologio in mano alla prova: il posto nella catena, dopo l'accesso, lo
  * provano le IT che girano sulla catena vera (la suite intera passa da lì a ogni richiesta).
@@ -39,7 +41,7 @@ import ch.qos.logback.core.read.ListAppender;
 class AthleteRequestBudgetTest {
 
     private final AtomicLong now = new AtomicLong(1_000_000);
-    private final AthleteRequestBudget budget = new AthleteRequestBudget(now::get);
+    private final AthleteRequestBudget budget = new AthleteRequestBudget(now::get, false);
     private final ListAppender<ILoggingEvent> lines = new ListAppender<>();
     private final Logger logger = (Logger) LoggerFactory.getLogger(AthleteRequestBudget.class);
     private final UUID athlete = UUID.randomUUID();
@@ -163,7 +165,7 @@ class AthleteRequestBudgetTest {
     void aFailingMeasureLetsTheRequestThrough() throws Exception {
         AthleteRequestBudget broken = new AthleteRequestBudget(() -> {
             throw new IllegalStateException("orologio rotto");
-        });
+        }, true);
         AtomicInteger served = new AtomicInteger();
         broken.doFilter(request("GET", "/dashboard"), new MockHttpServletResponse(), (req, res) -> served.incrementAndGet());
         assertThat(served.get()).isEqualTo(1);
