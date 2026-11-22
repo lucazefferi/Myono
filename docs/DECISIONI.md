@@ -51678,7 +51678,7 @@ prezzo, e la regola resta in euro (`AiSpendMeter`).
 9. **Il piano di un atleta sta in una colonna sola, e per i tester lo scegliamo noi da una pagina** (Luca, 21/11: *«noi
    da dove li impostiamo i tier degli utenti? [...] in futuro ci saranno i pagamenti [...] e sarà automatico. Però adesso
    che abbiamo i tester, da dove li impostiamo?»*; sulla proposta, 22/11: non si costruisce adesso, si scrive nelle
-   regole e va in lista).
+   regole e prima si guardano le catture).
    - **`users.plan` è l'unica fonte**: i pagamenti, quando ci saranno, scriveranno lì da soli. Oggi la colonna si cambia
      solo a mano, con un comando SQL sul database di produzione, come l'attivazione di un account in attesa
      (`OPERAZIONI.md` §1.1), e ha due valori (`FREE`, `PAID`).
