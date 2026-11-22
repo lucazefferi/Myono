@@ -102,6 +102,17 @@ public class PlanBookController {
             implements Serializable {
     }
 
+    /**
+     * Chi conta le aperture di «Nuovo piano» per la pagina «App» degli admin, senza chi (V246, {@link app.myono.service.FeatureUses}). Dal
+     * setter: non decide niente di questa pagina, e le prove che la costruiscono a mano non ne hanno bisogno.
+     */
+    @org.springframework.beans.factory.annotation.Autowired(required = false)
+    void countUsesWith(app.myono.service.FeatureUses uses) {
+        this.uses = uses;
+    }
+
+    private app.myono.service.FeatureUses uses;
+
     /** Senza la lettura del riquadro di «Nuovo piano»: le prove che non la guardano, e il piano nasce senza. */
     public PlanBookController(PlanBookService book, ProgrammeService programme,
             AthleteEventService events, PlannedSessionService planned,
@@ -192,6 +203,10 @@ public class PlanBookController {
             @RequestParam(required = false) List<String> scheda, @RequestParam(required = false) String sedute,
             Locale locale, Model model) {
         var user = currentUser.get();
+        // Il modulo aperto, non quello che torna dopo un rifiuto (che ha la bozza): i piani salvati sono in macro_cycles.
+        if (uses != null && !model.containsAttribute("draft")) {
+            uses.count(app.myono.model.UsedFeature.PLAN_FORM_OPENED);
+        }
         LocalDate today = athlete.now().today();
         var fromEvent = events.view(user.id(), evento, today).filter(found -> !found.isPast());
         fromEvent.ifPresent(found -> model.addAttribute("fromEvent", found));

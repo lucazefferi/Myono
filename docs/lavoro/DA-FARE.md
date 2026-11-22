@@ -3148,8 +3148,8 @@ connettore dà - i nomi, i log, il dominio - e i due che non si vedevano chiesti
 - `application-prod.properties` scrive fissi i cinque valori che in produzione sono diversi (le 1000 chiamate, i 10
   milioni di token, il pilota della Salute acceso, `https://www.myono.it,https://www.hybrx.it`, `/data/fit`); il modello, l'orario della notte
   e la soglia delle richieste lente, uguali al codice, stanno in `application.properties`.
-- Su Railway restano `OPENAI_API_KEY`, `DB_URL`, `DB_USER`, `DB_PASSWORD`, le tre email (`SUPPORT_EMAIL`,
-  `AI_UNLIMITED_ACCOUNTS`, `AI_CONTEXT_ACCOUNTS`) e le `RAILWAY_*`.
+- Su Railway restano `OPENAI_API_KEY`, `DB_URL`, `DB_USER`, `DB_PASSWORD`, le email (`SUPPORT_EMAIL` e, dal 22/11,
+  `ADMIN_ACCOUNTS` al posto di `AI_UNLIMITED_ACCOUNTS` e `AI_CONTEXT_ACCOUNTS`) e le `RAILWAY_*`.
 - `TheProductionFileHoldsNothingSecretTest` rifiuta nel file di produzione una chiave, una password, un'email o una
   variabile; `TheLimitsPageIsCurrentTest` legge la colonna «Produzione» di `LIMITI.md` come la legge la produzione.
 - `OPERAZIONI.md` §6.3 dice cosa sta sul server e cosa nei due file.
@@ -4520,49 +4520,77 @@ stata rifiutata. Proposti i tetti di prima, senza cambiarli; Luca: *«Ok metti q
 **Se non si fa.** Un account solo può ancora tenere le 10 connessioni del database con molte richieste insieme, e un rifiuto
 dei limiti di oggi, raro, non si vede sulla pagina.
 
-## 97. I piani nell'app: Gratuito, Pro e Premium con le loro regole — *deciso (21/11), da fare*
+## 97. I piani nell'app: Gratuito, Pro e Premium con le loro regole — *deciso (21/11), lotti 2-7 fatti (22/11); restano i pagamenti e la fine della prova*
 
-Luca, 21/11: i piani del business plan (`docs/DECISIONI.md`, 2026-11-07 (27) e 2026-11-21 (6)). Oggi tutti hanno tutto:
-`AthletePlan` ha `FREE` e `PAID` (scritto a mano), i tetti dei due piani sono uguali, il Premium non esiste.
+Luca, 21/11: i piani del business plan (`docs/DECISIONI.md`, 2026-11-07 (27) e 2026-11-21 (6) «I piani»). Fino al 22/11 tutti avevano tutto:
+dal 22/11 `AthletePlan` ha `FREE`, `PRO` e `PREMIUM` (scritti a mano), c'è la prova di 14 giorni (lotto 3, sotto) e
+ogni piano ha i suoi tetti, con il tetto di spesa al mese (lotto 4, sotto); dal 22/11 sera l'atleta vede il limite (lotto
+5, sotto).
 
 **Cosa serve.**
-- **Il Premium nel codice**, accanto a `FREE` e `PAID` (che diventa Pro), con la sua riga nel `CHECK` di `users.plan`.
-- **I tetti per piano** in `AiBudgetGuard` (la tabella di 2026-11-21 (8)): Pro 15 domande e 3 foto al giorno, Premium
+- ~~**Il Premium nel codice**, accanto a `FREE` e `PAID` (che diventa Pro), con la sua riga nel `CHECK` di `users.plan`.~~
+  **Fatto il 22/11 (lotto 3, V245)**: `FREE`, `PRO`, `PREMIUM`, con `plan_since`, `trial_ends_at`, `trial_owed` e
+  `admin_lives_plan`; il piano in vigore (`PlanInForce`: anche la prova e «Senza limiti») lo calcola `AthletePlans`, e lo
+  leggono `AiBudgetGuard` e «I tuoi consensi».
+- ~~**I tetti per piano** in `AiBudgetGuard` (la tabella di 2026-11-21 (8)): Pro 15 domande e 3 foto al giorno, Premium
   50 e 15, 16 commenti della Home per tutti e due; il Gratuito **5 domande a settimana**, **3 foto al mese** e nessun
-  commento automatico. Le variabili del Premium accanto a `app.ai.free.*` e `app.ai.paid.*`, e il secchio delle domande
-  ricalcolato sul numero del piano.
-- **Il Gratuito senza AI automatica**: i commenti della Home, l'apertura e la chiusura della giornata li scrive il codice
+  commento automatico.~~ **Fatto il 22/11 (lotto 4)**: `PlanCaps` con i gruppi `free`, `pro`, `premium` (la prova come
+  il Premium), i secchi sul numero del piano, il Gratuito contato sulla settimana e sul mese del suo piano
+  (`MonthlySpend`). I commenti della Home del Gratuito restano sedici: il testo del codice al loro posto è il punto sotto.
+  Le 5 domande della settimana del Gratuito sono **solo i messaggi in chat** (Luca, 22/11; DECISIONI 2026-11-22 (10),
+  l'ultima nota): le altre funzioni si fermano al tetto in euro.
+- ~~**Il Gratuito senza AI automatica**: i commenti della Home, l'apertura e la chiusura della giornata li scrive il codice
   (`CoachNudges`, frasi `messages*.properties`), non il modello. È due terzi della spesa misurata il 21/11
-  (`OPERAZIONI.md`, «Il costo misurato per utente»).
-- **La prova di 14 giorni di Premium** per ogni iscritto nuovo, e cosa vede quando finisce.
-- **Le funzioni per piano**: la giornata che si adatta e Salute nel Pro, i piani gara nel Premium; analisi, referti e
-  integrazione a tutti.
-- **La riorganizzazione per piano** (2026-11-21 (7)): «Riorganizza la settimana» a mano per tutti; la carta del mattino
-  che si riadatta da sola, i dolori e le sedute saltate dal Pro; la gara nel Premium.
-- **Il tetto di spesa al mese per atleta** (2026-11-21 (7) e (8)): 3 € Premium, **1 € Pro**, 0,20 € Gratuito, 1,50 €
+  (`OPERAZIONI.md`, «Il costo misurato per utente»).~~ **Fatto il 22/11 (lotto 6)**: `PlanFeatures`; la carta «Oggi» con
+  la nota di Java, nessuna chiamata dai riquadri, niente `DayBookends` (al mattino i messaggi di Java).
+- **La prova di 14 giorni di Premium** per ogni iscritto nuovo, e cosa vede quando finisce. **Fatto il 22/11 (lotto 3)
+  l'avvio**: all'attivazione, una volta, solo per chi si iscrive dopo la V245 (`AthletePlans`); «I tuoi consensi» dice
+  «Prova Premium fino al …». Resta cosa vede quando finisce (oggi niente: torna al piano salvato); i suoi 1,50 € ci sono
+  dal lotto 4.
+- ~~**Le funzioni per piano**: la giornata che si adatta e Salute nel Pro, i piani gara nel Premium; analisi, referti e
+  integrazione a tutti.~~ ~~**La riorganizzazione per piano** (2026-11-21 (7)): «Riorganizza la settimana» a mano per tutti;
+  la carta del mattino che si riadatta da sola, i dolori e le sedute saltate dal Pro; la gara nel Premium.~~ **Fatto il
+  22/11 (lotto 6)**, nel server (`PlanFeatures`; DECISIONI 2026-11-22 (10), l'ultima nota): da Pro la carta del mattino, le
+  proposte per i dolori e i DOMS, le corse saltate riprese, la riorganizzazione in chat e il piano alimentare caricato; solo
+  Premium un piano nuovo verso una gara. Salute si legge per tutti (nel piano entra dalla carta del mattino). Ogni funzione
+  chiusa dice il piano che serve, con il collegamento a `/abbonamento` (`PlanFeatures.PLANS_PAGE`), la pagina «I piani» del
+  lotto 5, che dall'unione dei due lotti risponde alla stessa costante. Restano: le «spiegazioni più approfondite» del Premium (da decidere come), e cosa vede chi
+  finisce la prova.
+- ~~**Il tetto di spesa al mese per atleta** (2026-11-21 (7) e (8)): 3 € Premium, **1 € Pro**, 0,20 € Gratuito, 1,50 €
   nella prova; contato in euro dai token, sul mese del rinnovo; il 25% per settimana e un settimo della settimana per
-  giorno. `app.ai.daily-athlete-token-cap` diventa per piano ed è la quota del giorno (~1.000.000, ~337.000 e ~67.000
-  token). **Nessuna sezione dell'utilizzo**: un avviso all'80% della settimana e la frase di Java al limite. Una riga in
-  `docs/prodotto/LIMITI.md` nello stesso commit.
-- **Oltre un limite si ferma l'AI, e si vede** (2026-11-21 (8), regola 8): in chat la frase con quando torna e il
+  giorno.~~ **Fatto il 22/11 (lotto 4)**, nel server: `MonthlySpend` e `RenewalMonth` (il mese dal giorno di partenza come
+  Stripe, quattro settimane, il riporto dei giorni nella settimana), in `AiBudgetGuard` prima del tetto in token; i token al
+  giorno per piano a tre settimi della settimana (200.000, 1.000.000, 3.000.000; 2026-11-22 (10), punto 2); al limite una
+  frase che dice quando torna (`ai.plan.*`). L'avviso all'80% e la frase definitiva con il bottone: **fatti il 22/11 sera
+  (lotto 5)**, sotto.
+- ~~**Oltre un limite si ferma l'AI, e si vede** (2026-11-21 (8), regola 8): in chat la frase con quando torna e il
   bottone per il piano sopra; il bottone delle foto spento; i commenti della Home come testo di base, senza «Myono
-  dice»; tutto quello che non chiama il modello continua. È un'interfaccia nuova: catture prima, nei due stili.
+  dice»; tutto quello che non chiama il modello continua. È un'interfaccia nuova: catture prima, nei due stili.~~
+  **Fatto il 22/11 sera (lotto 5)**, come le catture approvate: in chat il fumetto di Myono con che cosa si è fermato, il
+  giorno vero e «Vedi i piani» (non al Premium); il bottone delle foto spento sulle nove superfici che mandano una foto al
+  modello, con la frase sotto; la Home al tetto dice in grigio quando il coach torna, senza «Riprova»;
+  l'avviso all'80% della settimana nella casella della chat; la pagina «I piani» (`/abbonamento`, dalla chat e da «I tuoi
+  consensi»), senza prezzi; «Uso adesso» nel menu solo agli admin. Scostamenti e cosa resta: `docs/DECISIONI.md`
+  2026-11-22 (10), le ultime note. All'unione con il lotto 6 (22/11) la Home al limite è il testo di base del Gratuito, senza
+  il consiglio di prima firmato «Myono dice», con «Il coach torna …».
 - **Il fusibile di tutta l'applicazione** rialzato sul numero dei paganti, prima di aprire gli abbonamenti.
 - **I tester hanno il Premium** (2026-11-21 (8)); gli account senza limiti sono gli admin (sotto).
-- **La pagina «Utenti» per gli admin** (2026-11-21 (8), regola 9; Luca, 22/11: prima le catture, poi il via): l'elenco
-  degli iscritti, il piano di ognuno da scegliere e l'attivazione di chi è in attesa, con una riga di registro per ogni
-  cambio; su ogni riga il costo dell'AI di oggi e del mese, l'ultimo accesso, le aperture di oggi e quelle del mese
-  (una tabella nuova, una riga per atleta e per giorno, 90 giorni; l'informativa la nomina).
-- **La pagina «App» per gli admin** (2026-11-21 (8), regola 10): nel menu laterale accanto a «Utenti», le funzioni
-  principali con la percentuale d'uso sul totale (e numero di usi e di persone), su 7, 30 o 90 giorni; temi e palette in
-  percentuale sugli atleti attivi, dalle preferenze salvate; e chi usa ogni funzione, iniziate e finite, il dispositivo, i
-  limiti toccati per piano, chi torna dopo 1, 7 e 30 giorni. Gli usi si contano senza chi, un contatore per funzione e
-  per giorno, tenuto 90 giorni: è la S7, con la voce nell'informativa. Catture prima.
-- **Il ruolo admin** (2026-11-21 (8), regola 9): `ADMIN_ACCOUNTS` su Railway, Luca e Davide, al posto di
-  `AI_UNLIMITED_ACCOUNTS` e `AI_CONTEXT_ACCOUNTS` (si tolgono quando il ruolo c'è, insieme alle loro righe in
-  `OPERAZIONI.md`): senza tetti, il menu «Uso di oggi» e il contesto della chat, la pagina «Utenti». Controllato a ogni
-  richiesta; nessuno diventa admin dall'app. Un admin si può dare un piano per provarlo («Senza limiti» di partenza).
-  Oggi piano e attivazione si cambiano con un comando SQL su Railway. È un'interfaccia nuova: catture prima.
+- ~~**La pagina «Utenti» per gli admin**~~ (2026-11-21 (8), regola 9). **Fatta il 22/11 (lotto 2, V246)**, come le catture
+  approvate: `/admin/utenti`, l'attivazione, il piano (e «Senza limiti» per sé), l'altro admin in sola lettura anche nel
+  server, il registro `account_changes`, le aperture in `app_opens` (90 giorni), l'informativa 1.37. Dall'unione con il
+  lotto 4 (22/11) la spesa e le aperture sono del mese del rinnovo di ogni atleta, sui tetti di `PlanCaps`.
+- ~~**La pagina «App» per gli admin**~~ (2026-11-21 (8), regola 10). **Fatta il 22/11 (lotto 7, V246)**: `/admin/app`, le
+  funzioni dalle tabelle dell'atleta, «Riorganizza», le letture riuscite delle schede, i piani aperti, il dispositivo e i
+  limiti toccati da `feature_uses` (senza chi, 90 giorni), chi torna, temi e palette. È anche la S7. Dall'unione con il
+  lotto 4 (22/11) i limiti toccati contano anche il mese del piano: la settimana e le foto del Gratuito, la spesa in euro.
+- **Le scelte aperte, decise il 22/11** (2026-11-22 (10)): il mese dal giorno del rinnovo sui giorni del calendario, l'avanzo
+  dei giorni prima che si usa, la prova dall'attivazione e solo per i nuovi, il mese di Pro e Premium dal giorno
+  dell'assegnazione, la pagina «I piani» con «presto», «Rimasti oggi» solo agli admin, un admin non tocca l'altro, le
+  persone della pagina «App» dalle tabelle che ci sono; il fusibile in token, PAID che diventa PRO.
+- **Il ruolo admin** (2026-11-21 (8), regola 9): **fatto il 22/11 senza interfaccia** - `ADMIN_ACCOUNTS` (`AdminAccounts`)
+  al posto di `AI_UNLIMITED_ACCOUNTS` e `AI_CONTEXT_ACCOUNTS`, senza ripiego: senza tetti, il menu «Uso di oggi» e il
+  contesto della chat. Resta togliere da Railway le due variabili vecchie (Luca); la pagina «Utenti» e il piano che un
+  admin si dà per provarlo sono fatti il 22/11 (lotto 2).
   *Se non si fa:* ogni tester va messo nel suo piano a mano, sul database di produzione.
 
 **Si sblocca** con i pagamenti veri (§41 dipende dalla stessa cosa). *Se non si fa:* il business plan descrive dei piani
@@ -4650,7 +4678,7 @@ ragione va in `docs/DECISIONI.md`. Il dettaglio di ogni sessione è nella §6, s
 | **S4** | La seduta strutturata (§3.1) | blocchi impilabili: il collo di bottiglia | — | da fare |
 | **S5** | Il coach | legge gli esercizi della scheda (**il carico di ogni esercizio sì, dal 23/09**) · rimescolamento adattivo (§3.3): **il motore c'è dal 23/09**, resta la tabella per gara | S3, S4 | in parte |
 | **S6** | Due anelli, non tre | condizione · prestazione (solo livello) · aderenza dentro alla tile che esiste | S1, S2 | da fare |
-| **S7** | Contatori beta | aggregati pseudonimi + voce nell'informativa | — | da fare |
+| ~~**S7**~~ | ~~Contatori beta~~ | fatta con la pagina «App» (§97, lotto 7, V246): contatori senza chi e voce nell'informativa 1.37 | — | **fatta (22/11)** |
 | **§7** | La seduta cronometrata | stima (intervallo) · confronto scomposto · riapertura. **Il timer del recupero è fatto** | — | da fare |
 | **§8** | Obiettivi da sbloccare | traguardi cumulativi dai dati che ci sono. Il percentile solo su tabelle pubbliche | — | da fare |
 | **§9** | Il trend vede la seduta in corso | punto «in corso» nell'andamento del carico. Da decidere: sedute abbandonate, dove vale il filtro, come si disegna | — | da fare |
@@ -4692,7 +4720,7 @@ ragione va in `docs/DECISIONI.md`. Il dettaglio di ogni sessione è nella §6, s
 | **§89** | Il bundle id a Myono | app nuova su App Store Connect e Google Play, profilo di firma nuovo, segreti `HYBRX_*` ricreati con il nome nuovo | Luca | per Luca |
 | **§95** | Cloudflare davanti e l'app nuova, in un passaggio unico | zona, regole, reindirizzamento e Turnstile su Cloudflare fatti (21/11); la porta su main con il segreto su Railway, l'informativa 1.34; restano i nameserver, `www` e `myono.it` arancioni dopo il certificato, il DNSSEC, Turnstile nelle pagine, l'app nuova e la pulizia della build 55 | Luca: i nameserver su Aruba | in corso (21/11) |
 | **§96** | Il resto del lotto B | ~~il disco sulle altre foto, il conto in misura, i 429 e 503 che si vedono~~ fatti il 15/11; ~~il rifiuto acceso~~ fatto il 22/11, con i tetti di prima | — | fatto (22/11) |
-| **§97** | I piani nell'app | il Premium nel codice, i tetti per piano, il Gratuito senza AI automatica con 3 foto al mese, la prova di 14 giorni, la riorganizzazione per piano, il tetto di spesa al mese, la pagina «Utenti» per scegliere il piano dei tester | i pagamenti veri (la pagina «Utenti» no) | deciso (21/11), da fare |
+| **§97** | I piani nell'app | ~~il Premium nel codice~~, ~~i tetti per piano~~ (con le 3 foto al mese del Gratuito), ~~il Gratuito senza AI automatica~~, ~~la prova di 14 giorni~~ (lotto 3; resta cosa vede quando finisce), ~~la riorganizzazione per piano~~ e ~~le funzioni per piano~~ (lotto 6), ~~il tetto di spesa al mese~~, ~~l'avviso e il blocco visibile, «I piani»~~ (lotto 5, 22/11), ~~la pagina «Utenti»~~ e ~~la pagina «App»~~ (lotti 2 e 7, 22/11) | i pagamenti veri | in corso (22/11): lotti 2, 3, 4, 5, 6 e 7 fatti |
 | **§98** | Gli avvisi come in Fedelix | Sentry per gli errori del server (senza dati personali, informativa nuova), Healthchecks.io per le cose che si fermano in silenzio, UptimeRobot per il sito da fuori, le notifiche di Railway | gli account e le chiavi su Railway, l'ok all'informativa | in lista (22/11) |
 | ~~**§99**~~ | ~~I grafici: periodi, medie, fasce e il dito~~ | fatti i due lotti il 22/11: il peso e il check-up con periodi e medie, il dito su tutti i grafici | — | **fatta (22/11)** |
 | **§100** | Le app sugli store | l'AAB sulla Play Console, la spedizione a mano agli store, la regola delle app vecchie | l'account della Play Console | in lista (22/11) |

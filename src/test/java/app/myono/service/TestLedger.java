@@ -58,7 +58,7 @@ public final class TestLedger {
         Instant at = Instant.now();
         List<AiCallMoment> mine = rows.computeIfAbsent(userId, id -> new ArrayList<>());
         for (int i = 0; i < times; i++) {
-            mine.add(new AiCallMoment(at, feature, null));
+            mine.add(new AiCallMoment(at, feature, null, null, null, null));
         }
         return this;
     }
@@ -73,7 +73,7 @@ public final class TestLedger {
         Instant at = Instant.now().minus(ago);
         List<AiCallMoment> mine = rows.computeIfAbsent(userId, id -> new ArrayList<>());
         for (int i = 0; i < times; i++) {
-            mine.add(new AiCallMoment(at, feature, tokensEach));
+            mine.add(new AiCallMoment(at, feature, tokensEach, null, null, null));
         }
         return this;
     }

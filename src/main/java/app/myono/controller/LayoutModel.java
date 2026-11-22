@@ -49,9 +49,12 @@ public class LayoutModel {
     private final NativeAppAdvice nativeApp;
     private final SupportContactAdvice support;
     private final CurrentUserProvider currentUser;
+    private final AdminPagesAdvice adminPages;
 
     public LayoutModel(ThemeAdvice theme, ProfileSetupAdvice setup, AiAllowanceAdvice allowance,
-            NativeAppAdvice nativeApp, SupportContactAdvice support, CurrentUserProvider currentUser) {
+            NativeAppAdvice nativeApp, SupportContactAdvice support, CurrentUserProvider currentUser,
+            AdminPagesAdvice adminPages) {
+        this.adminPages = adminPages;
         this.theme = theme;
         this.setup = setup;
         this.allowance = allowance;
@@ -77,6 +80,7 @@ public class LayoutModel {
             page.addObject("setupBanners", setup.setupBanners(request));
             page.addObject("aiAllowance", allowance.allowance());
             page.addObject("aiSpend", allowance.spend());
+            page.addObject("adminPages", adminPages.adminPages());
         } catch (RuntimeException unreadable) {
             log.warn("Error page drawn with the layout's defaults: {}", unreadable.getClass().getSimpleName());
         }

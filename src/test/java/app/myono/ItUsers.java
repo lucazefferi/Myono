@@ -36,4 +36,14 @@ public final class ItUsers {
                 """, id, tag + "-" + id + "@example.com");
         return id;
     }
+
+    /**
+     * Lo stesso atleta, sul Premium (22/11, lotto 6): un piano verso una gara è del Premium ({@code PlanFeatures}), e un atleta
+     * scritto da {@link #insert} è sul Gratuito, il default della colonna. Per le IT che creano un piano gara.
+     */
+    public static UUID premium(JdbcTemplate jdbc, String tag) {
+        UUID id = insert(jdbc, tag);
+        jdbc.update("UPDATE users SET plan = 'PREMIUM' WHERE id = ?", id);
+        return id;
+    }
 }

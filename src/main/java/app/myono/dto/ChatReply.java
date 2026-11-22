@@ -16,15 +16,17 @@ import java.util.UUID;
  *                       a conversation the application had already started on their behalf. Null
  *                       only when the request was refused before any thread existed
  * @param messageKey     i18n key explaining why there is no answer; null on success
+ * @param planLimit      al limite del piano (lotto 5), che cosa si è fermato e il giorno in cui torna: la chat lo
+ *                       scrive in un fumetto di Myono con «Vedi i piani», al posto della frase in rosso; null altrimenti
  */
-public record ChatReply(UUID conversationId, String messageKey) {
+public record ChatReply(UUID conversationId, String messageKey, PlanLimit planLimit) {
 
     /**
      * An answer, stored in the thread. The reply itself is not carried here: the page draws the
      * thread from the stored messages, and nothing read a second copy.
      */
     public static ChatReply answered(UUID conversationId) {
-        return new ChatReply(conversationId, null);
+        return new ChatReply(conversationId, null, null);
     }
 
     /**
@@ -32,7 +34,7 @@ public record ChatReply(UUID conversationId, String messageKey) {
      * was created — a blank question, a cap reached, no provider configured.
      */
     public static ChatReply unavailable(String messageKey) {
-        return new ChatReply(null, messageKey);
+        return new ChatReply(null, messageKey, null);
     }
 
     /**
@@ -44,7 +46,15 @@ public record ChatReply(UUID conversationId, String messageKey) {
      * Four attempts produced four orphaned single-message conversations before this existed.
      */
     public static ChatReply unavailableInThread(UUID conversationId, String messageKey) {
-        return new ChatReply(conversationId, messageKey);
+        return new ChatReply(conversationId, messageKey, null);
+    }
+
+    /**
+     * Fermata da un tetto del piano (lotto 5): la chiave resta quella del motivo ({@code ai.plan.*}, la frase senza il
+     * giorno), e il limite dice il giorno quando si sa.
+     */
+    public ChatReply atThePlanLimit(PlanLimit limit) {
+        return new ChatReply(conversationId, messageKey, limit);
     }
 
     public boolean isAnswered() {

@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<body>
+
+<!--/*
+  ---------- il limite del piano, detto: che cosa si è fermato e quando torna (lotto 5, 22/11) ----------
+
+  DECISIONI 2026-11-21 (8), regola 8: oltre un limite l'AI si ferma e si vede, l'app no. In chat al posto della risposta, e
+  sotto un bottone delle foto spento, la stessa frase di Java con il giorno vero e lo stesso bottone, «Vedi i piani», che
+  porta alla pagina «I piani» (2026-11-22 (10), punto 5). Il Premium non ha un piano sopra: vede solo quando torna.
+
+  Il giorno lo scrive la pagina nella lingua dell'atleta (when.formatDate, «lunedì 24», «10 dicembre»), mai Java con una
+  lingua scelta lì; e mai #temporals, che stampa nel fuso del server (TemplateTimeZoneTest). Ogni frase ai.plan.limit.* riceve un argomento, anche quella di domani che non lo usa: con un argomento Spring
+  passa da MessageFormat, quindi l'apostrofo nel pacchetto è doppio in tutte (PlanLimitWordingTest le rende).
+
+  Senza il limite (una lettura che non ha trovato lo stop, fra il rifiuto e la pagina) resta la frase del motivo, senza il
+  giorno: ai.plan.dayReached e le sue sorelle.
+*/-->
+
+<!--/* La frase sola, come testo: dentro a un fumetto o a una riga. */-->
+<th:block th:fragment="say(limit, fallbackKey)">
+    <th:block th:if="${limit != null}"
+              th:with="day=${limit.saysTheDay() and when != null} ? ${when.formatDate(limit.backOn(), limit.dayPattern())} : ''"
+              th:text="#{${limit.messageKey()}(${day})}">Hai finito le domande di questa settimana: tornano lunedì 24.</th:block>
+    <th:block th:if="${limit == null and fallbackKey != null}" th:text="#{${fallbackKey}}">Per oggi hai usato l'AI.</th:block>
+</th:block>
+
+<!--/*
+  Sotto un bottone delle foto spento, su ogni superficie che manda una foto al modello (non la chat: lì il fumetto arriva
+  alla domanda, e la macchina fotografica spenta lo dice da sola, come nella cattura approvata). La frase e il bottone,
+  come in chat; il server rifiuta comunque (AiBudgetGuard.photoAllowance).
+*/-->
+<div th:fragment="photos(limit)" class="plan-limit-line">
+    <p class="muted"><th:block th:replace="~{fragments/plan-limit :: say(${limit}, null)}"></th:block></p>
+    <th:block th:if="${limit.offersPlans()}">
+        <a th:replace="~{fragments/plan-needed :: seePlans('btn btn-primary btn-small')}">See the plans</a>
+    </th:block>
+</div>
+
+</body>
+</html>

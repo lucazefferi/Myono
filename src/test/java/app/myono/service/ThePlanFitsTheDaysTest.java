@@ -705,4 +705,20 @@ class ThePlanFitsTheDaysTest {
                 .doesNotContain(walk.getId()).contains(quality.getId());
     }
 
+
+    @Test
+    @DisplayName("Gratuito (22/11, lotto 6): «Riorganizza» resta, ma una corsa saltata non si riprende sui lenti; da Pro in su sì")
+    void aSkippedRunIsWonBackFromThePro() {
+        PlannedSession skipped = row(SportType.RUNNING, SessionKind.EASY_RUN, MON, "6", 40, true);
+        skipped.skip(app.myono.model.SkipReason.CHOSE_NOT_TO);
+        rows.addAll(List.of(skipped, row(SportType.RUNNING, SessionKind.EASY_RUN, MON.plusDays(2), "6", 40, true)));
+
+        adapted.setPlanFeatures(TestPlans.on(app.myono.model.PlanInForce.FREE));
+        assertThat(week().changes()).as("Gratuito").noneMatch(c -> c.op() == AdaptedWeek.Op.EXTEND);
+
+        for (app.myono.model.PlanInForce plan : TestPlans.FROM_PRO) {
+            adapted.setPlanFeatures(TestPlans.on(plan));
+            assertThat(week().changes()).as("%s", plan).anyMatch(c -> c.op() == AdaptedWeek.Op.EXTEND && c.from() == 2);
+        }
+    }
 }

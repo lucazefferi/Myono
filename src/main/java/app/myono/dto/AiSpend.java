@@ -6,7 +6,7 @@ import java.util.List;
 
 /**
  * Quanto hanno speso le chiamate al modello, in token e in euro: il contatore del menu laterale per gli
- * account di {@code AI_CONTEXT_ACCOUNTS} (04/10, Luca: «un conteggio nel menu laterale di token giornalieri
+ * admin ({@code ADMIN_ACCOUNTS}) (04/10, Luca: «un conteggio nel menu laterale di token giornalieri
  * spesi e token mensili spesi, ovviamente calcolando anche il costo»).
  *
  * @param model     il modello che risponde in chat adesso ({@code spring.ai.openai.chat.options.model})

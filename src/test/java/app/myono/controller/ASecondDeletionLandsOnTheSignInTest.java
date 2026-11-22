@@ -60,7 +60,7 @@ class ASecondDeletionLandsOnTheSignInTest {
         when(attempts.allow(athlete)).thenReturn(true);
         SessionTerminator sessions = mock(SessionTerminator.class);
         MockMvc mvc = MockMvcBuilders.standaloneSetup(
-                new PrivacyController(gdpr, users, current, sessions, attempts)).build();
+                new PrivacyController(gdpr, mock(app.myono.service.AthletePlans.class), current, sessions, attempts)).build();
 
         mvc.perform(post("/privacy/delete-account").param("password", "la-stessa-di-prima"))
                 .andExpect(redirectedUrl("/login?deleted"));

@@ -19,7 +19,8 @@ production deployment configuration.
 Access is invite-only while Myono is in closed beta: anyone of 16 or older can register, but a new account
 is created `PENDING` and cannot sign in until `users.account_status` is set to `ACTIVE`. The sign-up page
 says so before the form, not only after it (since 27/09), and a pending account that signs in with the right
-password is told it is waiting. See [`OPERAZIONI.md` §1.1](OPERAZIONI.md) for how that is done.
+password is told it is waiting. An admin (`ADMIN_ACCOUNTS`) lets it in from the «Utenti» page of the side menu, which
+also sets the plan of each account (since 22/11); see [`OPERAZIONI.md` §1.1](OPERAZIONI.md) for that and the SQL fallback.
 
 Current production behaviour, including privacy/account controls, is documented in
 [`OPERAZIONI.md`](OPERAZIONI.md). Myono does **not** expose a self-service synchronous ZIP export

@@ -68,7 +68,7 @@ class NoAdviceBeforeThePainIsToldTest {
         when(clock.now(ATHLETE)).thenReturn(now);
         PainFollowUp pains = mock(PainFollowUp.class);
         when(pains.askDue(ATHLETE, now)).thenReturn(painDue);
-        return new DashboardCommentController(comments, current, pains, clock, new app.myono.service.AthleteTouches());
+        return new DashboardCommentController(comments, current, pains, clock, new app.myono.service.AthleteTouches(), org.mockito.Mockito.mock(app.myono.service.AiBudgetGuard.class));
     }
 
     @Test

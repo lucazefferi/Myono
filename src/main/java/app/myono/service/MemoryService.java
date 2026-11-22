@@ -11,6 +11,7 @@ import java.util.UUID;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.ai.embedding.EmbeddingModel;
+import org.springframework.ai.embedding.EmbeddingResponse;
 import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.ApplicationEventPublisher;
@@ -835,14 +836,27 @@ public class MemoryService {
         if (model == null) {
             return "memory.error.unavailable";
         }
-        String unreserved = reserved(userId);
-        if (unreserved != null) {
-            return unreserved;
+        // The note counted among the twenty-five, as one step under the athlete's lock - or why not. It was a check and
+        // then a separate write of the row, outside the lock the other callers take (the rule of the audit's M-7): ten
+        // saves in parallel at 24 of 25 all passed, and the ledger had 34 rows (scan S-116). The check in refusalFor
+        // stays, for the per-minute limit and the fast answer; this is the gate that decides.
+        AiBudgetGuard.Reservation reservation = budget.reserve(userId, "note");
+        if (reservation.refused()) {
+            return refusalKeyOf(reservation.refusal());
         }
 
         try {
+            EmbeddingResponse embedded = model.embedForResponse(List.of(cleaned));
+            // Quello che l'embedding è costato, sulla sua riga (revisione del 22/11): senza, la riga pesava la stima di
+            // una domanda mentre era in volo e poi niente. Se il fornitore non lo dice resta la stima, finché è in volo.
+            budget.recordInputTokens(reservation.callId(), promptTokensOf(embedded));
             // A false return is the note gone between the reading above and here: nothing to explain.
-            memories.updateContent(memoryId, userId, cleaned, model.embed(cleaned));
+            org.springframework.ai.embedding.Embedding vector = embedded.getResult();
+            if (vector == null) {
+                // Un embedding senza vettore non si salva: la nota resta com'era, come per un fornitore che non risponde.
+                throw new IllegalStateException("The embedding came back without a vector");
+            }
+            memories.updateContent(memoryId, userId, cleaned, vector.getOutput());
             return null;
         } catch (RuntimeException e) {
             log.warn("Could not edit a note for user {}: {}", userId, e.toString());
@@ -850,21 +864,19 @@ public class MemoryService {
         }
     }
 
-    /**
-     * The note counted among the twenty-five, as one step under the athlete's lock - or why not.
-     *
-     * <p>It was a check and then a separate write of the row, outside the lock the other callers
-     * take (the rule of the audit's M-7): ten saves in parallel at 24 of 25 all passed, and the
-     * ledger had 34 rows (scan S-116). The check in {@link #refusalFor} stays, for the per-minute
-     * limit and the fast answer; this is the gate that decides.
-     */
-    private String reserved(UUID userId) {
-        AiBudgetGuard.Reservation reservation = budget.reserve(userId, "note");
-        if (!reservation.refused()) {
-            return null;
+    /** Cosa dice la pagina di una nota rifiutata dalla prenotazione. */
+    private static String refusalKeyOf(AiBudgetGuard.Refusal refusal) {
+        if (refusal.planMessageKey() != null) {
+            // Un tetto del piano (lotto 4) torna domani, con la settimana o con il rinnovo: «per oggi» direbbe il falso.
+            return refusal.planMessageKey();
         }
-        return reservation.refusal() == AiBudgetGuard.Refusal.SYSTEM_BUSY
-                ? "memory.error.unavailable" : "memory.error.dailyLimit";
+        return refusal == AiBudgetGuard.Refusal.SYSTEM_BUSY ? "memory.error.unavailable" : "memory.error.dailyLimit";
+    }
+
+    /** I token in entrata di un embedding, come li dice il fornitore; null se non li dice. */
+    private static Integer promptTokensOf(EmbeddingResponse embedded) {
+        return embedded.getMetadata() == null || embedded.getMetadata().getUsage() == null ? null
+                : embedded.getMetadata().getUsage().getPromptTokens();
     }
 
     /**
@@ -884,6 +896,9 @@ public class MemoryService {
         AiBudgetGuard.Refusal refusal = budget.checkAllowance(userId);
         if (refusal == null) {
             return null;
+        }
+        if (refusal.planMessageKey() != null) {
+            return refusal.planMessageKey();
         }
         return refusal == AiBudgetGuard.Refusal.TOO_FAST
                 ? "memory.error.tooFast"

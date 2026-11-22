@@ -23,7 +23,7 @@ import app.myono.dto.AiSpend;
 /**
  * <b>I token e il loro costo si vedono in un posto solo: il menu laterale</b> (04/10, Luca: «togli l'avviso e
  * togli token sotto la card, l'unico punto dove poter vedere i token utilizzati e il costo deve essere il
- * menù laterale»), per gli account di {@code AI_CONTEXT_ACCOUNTS}, e si rilegge aprendo il menu.
+ * menù laterale»), per gli admin ({@code ADMIN_ACCOUNTS}), e si rilegge aprendo il menu.
  */
 class TheSpendIsInTheMenuTest {
 

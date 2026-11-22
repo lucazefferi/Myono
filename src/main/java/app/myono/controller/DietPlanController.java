@@ -25,6 +25,7 @@ import app.myono.service.AthleteClock;
 import app.myono.service.DashboardCommentService;
 import app.myono.service.DietPlanStore;
 import app.myono.service.DietVisionService;
+import app.myono.service.PlanFeatures;
 
 /**
  * «Alimentazione»: the food of today, and the plan a nutritionist wrote.
@@ -66,6 +67,14 @@ public class DietPlanController {
     private final NutritionCardModel cardModel;
     private final DashboardCommentService comments;
 
+    /** Cosa può il piano dell'atleta (22/11, lotto 6); tutto aperto nelle prove che costruiscono la classe a mano. */
+    private PlanFeatures features = PlanFeatures.everything();
+
+    @org.springframework.beans.factory.annotation.Autowired
+    public void setPlanFeatures(PlanFeatures features) {
+        this.features = features;
+    }
+
     public DietPlanController(DietVisionService scanner, DietPlanStore store,
             CurrentUserProvider currentUser, CurrentAthlete athlete,
             NutritionCardModel cardModel, DashboardCommentService comments,
@@ -92,11 +101,15 @@ public class DietPlanController {
         AthleteNow now = athlete.now();
         WrittenDiet plan = store.current(userId);
         model.addAttribute("diet", plan);
+        // Il monitor del piano alimentare è da Pro in su (22/11, lotto 6): al Gratuito non si carica né si corregge un piano, e
+        // «Oggi mangi» non c'è. Il piano già caricato resta suo: si legge, e si elimina.
+        boolean monitored = features.allows(userId, PlanFeatures.Feature.DIET_PLAN);
+        model.addAttribute("dietPlanInThePlan", monitored);
         // What to eat today, read against the athlete's own clock rather than the server's - the
         // whole point of the box is that it says which meal is next, and "next" is a local question.
-        model.addAttribute("dietToday", DietToday.of(plan,
-                AthleteClock.dayOfEatingAt(now.moment()).getDayOfWeek(), now.time()));
-        model.addAttribute("dietScanAvailable", scanner.isAvailable());
+        model.addAttribute("dietToday", monitored ? DietToday.of(plan,
+                AthleteClock.dayOfEatingAt(now.moment()).getDayOfWeek(), now.time()) : null);
+        model.addAttribute("dietScanAvailable", monitored && scanner.isAvailable());
 
         // The food of the day, through the one filler the swaps use too; and the coach's reading of
         // it, asked for as the page paints when it is due. The filler never writes boxPending: that is
@@ -156,6 +169,10 @@ public class DietPlanController {
     }
 
     private String scanned(List<MultipartFile> photos, RedirectAttributes redirect) {
+        // Prima di tutto, anche prima del tetto delle foto: una richiesta del Gratuito non legge niente (22/11, lotto 6).
+        if (!features.allows(currentUser.get().id(), PlanFeatures.Feature.DIET_PLAN)) {
+            return refusedScan(PlanFeatures.Feature.DIET_PLAN.messageKey(), redirect);
+        }
         // Prima di leggere il file, non dopo. Il tetto AI conta le chiamate al modello e arriva
         // quando la foto e' gia' tutta nell'heap; questo bounda proprio quei megabyte.
         if (photoLimit.blocks(currentUser.get().id(), photos)) {
@@ -207,8 +224,9 @@ public class DietPlanController {
             @RequestParam(value = "food", required = false) List<String> foods,
             @RequestParam(value = "amount", required = false) List<String> amounts,
             RedirectAttributes redirect) {
-        String errorKey = store.updateMeal(currentUser.get().id(), writtenAt, day, mealIndex, name,
-                alternative, foods, amounts);
+        String errorKey = features.allows(currentUser.get().id(), PlanFeatures.Feature.DIET_PLAN)
+                ? store.updateMeal(currentUser.get().id(), writtenAt, day, mealIndex, name, alternative, foods, amounts)
+                : PlanFeatures.Feature.DIET_PLAN.messageKey();
         String at = anchorOf(day, mealIndex);
         // La giornata del pasto si riapre, rifiuto o no: le giornate arrivano chiuse (25/10), e il redirect porta qui.
         redirect.addFlashAttribute("dietMealAt", at);

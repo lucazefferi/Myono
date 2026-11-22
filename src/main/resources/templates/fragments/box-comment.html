@@ -67,7 +67,7 @@
      ancora quello valido, con «si aggiorna fra poco» in fondo. */-->
 <div th:fragment="comment" class="box-comment" th:id="'comment-' + ${box.id()}"
      th:with="settling=${boxCommentPending and boxAdvice != null and boxQuietMs != null and boxQuietMs > 0}"
-     th:classappend="${boxAdvice == null and !boxCommentPending and boxCommentError == null} ? 'is-empty'"
+     th:classappend="${boxAdvice == null and !boxCommentPending and boxCommentError == null and boxCoachBack == null} ? 'is-empty'"
      th:attr="hx-post=${boxCommentPending} ? @{'/dashboard/comment/' + ${box.id()}(auto=true)} : null,
               hx-trigger=${boxCommentPending} ? 'load delay:' + (${boxQuietMs != null and boxQuietMs > 0} ? ${boxQuietMs} + 'ms' : ${box.loadDelay()}) : null,
               hx-swap=${boxCommentPending} ? 'outerHTML' : null">
@@ -224,6 +224,13 @@
          orribile!»): il consiglio si riscrive da se', e non serve dirlo. */-->
     <p class="muted box-comment-note" th:if="${boxCommentCapped == true}" th:text="#{dashboard.comment.capped}">Daily
         limit reached, please wait.</p>
+    <!--/* Al tetto del piano (lotto 5): una riga grigia come quella del tetto del giorno, che dice quando il coach torna -
+         «Il coach torna lunedì 24.» - e mai un avviso rosso con «Riprova» (DashboardCommentController). */-->
+    <th:block th:if="${boxCoachBack != null}"
+              th:with="backDay=${boxCoachBack.saysTheDay() and when != null} ? ${when.formatDate(boxCoachBack.backOn(), boxCoachBack.dayPattern())} : ''">
+        <p class="muted box-comment-note box-coach-back" th:text="#{${boxCoachBack.coachBackKey()}(${backDay})}">The coach is
+            back tomorrow.</p>
+    </th:block>
     <th:block th:if="${box.name() == 'LOAD'}">
         <th:block th:replace="~{fragments/box-comment :: loadAsk}"></th:block>
     </th:block>
