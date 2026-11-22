@@ -73,9 +73,32 @@ admin's row is read-only**, and the server refuses a change to it with a 403 (DE
 changes the other admin only by hand. Every row says the AI spend of today and of **the month of that athlete's plan**,
 from its renewal day (`RenewalMonth`, Europe/Rome, the same month the cap counts; «Senza limiti» from the 1st), against the
 plan's month cap from `app.ai.month-euro.*` (§8: 3 € Premium, 1 € Pro, 0,20 € Gratuito, 1,50 € the trial) - and the last
-day the app was opened, the openings of today and of the same month (`app_opens`, below). Three queries a page, never one
-a row. Until the merge with the caps per plan (22/11) it was the calendar month for everybody, with the caps written in
+access with its hour, Europe/Rome («Oggi 18:42 · 35 nel mese»; `users.last_seen_at`, V247, below), with the
+openings of today and of the same month (`app_opens`). Since 22/11 evening the row also shows **the account's email** (to the
+admins only). Three queries a page, never one a row. Until the merge with the caps per plan (22/11) it was the calendar month for everybody, with the caps written in
 `AdminUsers`.
+**Deleting an account from «Utenti»** (22/11, Luca: *«la possibilità di eliminare account (droppa tutti i suoi dati)»*;
+DECISIONI 2026-11-22 (10), the evening note). The athlete's plan sheet ends with the red row «Elimina l'account»; a row
+without the plan sheet (waiting, suspended) opens the confirmation directly. The admin **types the account's email again**,
+then answers «Sì, eliminalo». **It cannot be undone.** It goes down the athlete's own road (`GdprService.erase`): the import
+jobs and health consents are taken first, so work in flight finishes and goes with the account; one `DELETE` cascades to
+every table, with the remembered devices (`persistent_logins`, by email); the files after the commit; and the account's
+sessions end at once. What remains is the test-agreement proof (ten years) and the backups made before. **Refused with a
+403**: one's own account (that one goes from «I tuoi dati», with the password) and the other admin's; a pending account with
+an admin's email *can* be deleted. At most ten deletions an hour per admin (`AdminUsers.DELETIONS_PER_HOUR`); a wrong email
+deletes nothing and does not count. The `SECURITY` log says `Account deleted by admin <id>: user <id> (DELETED)` - ids only;
+the database keeps no row of it (the account's `account_changes` go with it). `Files left on disk after an erasure userId=…`
+means the same as for the athlete's deletion (below). The SQL fallback, for when the app is down, is two statements in one
+transaction - the remembered devices by email first, since nothing cascades to them - and the sessions end within a minute
+(`SessionTerminator`); a `.FIT` waiting in the queue stays on disk, under `/data/fit/<id>/`:
+
+```sql
+BEGIN;
+DELETE FROM persistent_logins WHERE lower(username) = lower('someone@example.com');
+DELETE FROM users WHERE email = 'someone@example.com';
+COMMIT;
+```
+
 The SQL below is the fallback, with the day the month of the plan starts:
 
 ```sql
@@ -163,6 +186,8 @@ The following self-service controls remain:
   hours, each for a reason stated in `AccountResetRepository`. *(This said "fifteen tables"
   until 2026-09-24, when they were twenty-six: scan S-129.)*
 - delete individual activities and AI-memory notes through their normal product controls.
+
+And an admin can delete an account from «Utenti», with the email typed again, by the same road (above).
 
 Removing the ZIP button does not remove an individual's legal rights. Requests for access or data
 portability are handled operationally through the contact channel stated in the privacy notice and
@@ -3357,6 +3382,22 @@ qualcuno lo segnali come difetto.
 La scheda del browser prende la favicon nuova da sola, perche' dal 22/10 le pagine la nominano con un nome nuovo
 sotto `/img`. Fa eccezione `/favicon.ico`, un indirizzo fisso che i browser chiedono da soli: chi non apre mai una
 nostra pagina puo' tenere quella vecchia in cache fino a un anno.
+
+**V247: l'ora dell'ultimo accesso** (22/11 sera, DECISIONI 2026-11-22 (10), la nota della sera). Una colonna nuova e vuota
+su `users`, `last_seen_at` (`TIMESTAMPTZ`, nullable: nessuna riscrittura della tabella), e un `UPDATE` che la riempie per chi
+c'è già dall'ultimo segno con un'ora: l'ultima apertura di V246, l'ultimo uso di «Mantieni l'accesso»
+(`persistent_logins.last_used`, letto in UTC) e l'ultima chiamata al modello. L'`UPDATE` tocca ogni riga di `users` (e il
+loro `updated_at`) e legge `ai_calls` per ogni account: ha `statement_timeout` di dieci minuti, e con le righe di oggi è
+questione di millisecondi. **Durante il deploy** la versione di prima non legge la colonna e non la scrive: niente si rompe.
+**Dopo**: la pagina «Utenti» dice l'ora dell'ultimo accesso, e chi non ha nessun segno «Nessun accesso registrato» (non
+più «Mai negli ultimi 90 giorni»). Si scrive a ogni apertura contata (nella stessa istruzione dell'apertura) e a ogni accesso
+con la password; un errore è `Last sign-in not written for user <id>` o `App opening not counted for user <id>`, mai una
+pagina rotta. Con lo stesso rilascio **le aperture si contano per dispositivo** (la mezz'ora di silenzio per atleta e
+dispositivo: Safari e l'app sullo stesso iPhone sono due aperture, e la pagina «App» vede l'iPhone) e **il ritorno all'app dal
+multitasking conta** (`POST /api/apertura`, dallo script, dopo mezz'ora nascosta): da qui i numeri di «Utenti» e «App»
+salgono, e non è un difetto. L'informativa passa alla **1.38** (l'ora dell'ultimo accesso; l'eliminazione dalla pagina
+«Utenti»). Niente da fare su Railway, nessuna variabile nuova. Tornare a una versione di prima regge: la colonna non la mappa
+nessuno.
 
 **V246: le pagine degli admin** (22/11, DECISIONI 2026-11-21 (8), regole 9 e 10; lotti 2 e 7 di DA-FARE §97). Tre tabelle
 nuove e vuote, nessuna colonna su una tabella che c'è: `account_changes` (i cambi di piano e di stato fatti da un admin, per

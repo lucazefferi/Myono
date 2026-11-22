@@ -36,12 +36,13 @@ public class AdminUsersRepository {
      *
      * @param planSince  il giorno in cui un admin ha assegnato il piano, o null
      * @param todayOpens le aperture di oggi
-     * @param lastDay    l'ultimo giorno con un'apertura nei novanta che si tengono, o null
+     * @param lastSeenAt l'ora dell'ultimo accesso ({@code users.last_seen_at}, V247: l'ultima apertura contata o l'ultimo
+     *                   accesso con la password), o null se non è mai stata registrata
      * @param pending    quanti account sono in attesa, in tutto l'elenco
      * @param enrolled   quanti sono iscritti (tutti gli altri), in tutto l'elenco
      */
     public record Row(UUID id, String displayName, String email, String status, String plan, boolean adminLivesPlan,
-            Instant trialEndsAt, Instant planSince, Instant createdAt, long todayOpens, LocalDate lastDay,
+            Instant trialEndsAt, Instant planSince, Instant createdAt, long todayOpens, Instant lastSeenAt,
             long pending, long enrolled) {
     }
 
@@ -58,14 +59,11 @@ public class AdminUsersRepository {
     public List<Row> page(UUID viewer, List<String> adminEmails, LocalDate today, int limit, long offset) {
         return jdbc.query("""
                 WITH opens AS (
-                    SELECT user_id,
-                           COALESCE(sum(opens) FILTER (WHERE day = ?), 0) AS today_opens,
-                           max(day) AS last_day
-                      FROM app_opens GROUP BY user_id)
+                    SELECT user_id, sum(opens) AS today_opens
+                      FROM app_opens WHERE day = ? GROUP BY user_id)
                 SELECT u.id, u.display_name, u.email, u.account_status, u.plan, u.admin_lives_plan, u.trial_ends_at,
-                       u.plan_since, u.created_at,
+                       u.plan_since, u.created_at, u.last_seen_at,
                        COALESCE(o.today_opens, 0) AS today_opens,
-                       o.last_day,
                        count(*) FILTER (WHERE u.account_status = 'PENDING') OVER () AS pending,
                        count(*) FILTER (WHERE u.account_status <> 'PENDING') OVER () AS enrolled
                   FROM users u LEFT JOIN opens o ON o.user_id = u.id
@@ -74,14 +72,12 @@ public class AdminUsersRepository {
                           CASE u.plan WHEN 'PREMIUM' THEN 0 WHEN 'PRO' THEN 1 ELSE 2 END,
                           u.created_at DESC, u.id
                  LIMIT ? OFFSET ?
-                """, (rs, n) -> {
-                    Date last = rs.getDate("last_day");
-                    return new Row(rs.getObject("id", UUID.class), rs.getString("display_name"), rs.getString("email"),
-                            rs.getString("account_status"), rs.getString("plan"), rs.getBoolean("admin_lives_plan"),
-                            instant(rs.getTimestamp("trial_ends_at")), instant(rs.getTimestamp("plan_since")),
-                            rs.getTimestamp("created_at").toInstant(), rs.getLong("today_opens"),
-                            last == null ? null : last.toLocalDate(), rs.getLong("pending"), rs.getLong("enrolled"));
-                }, Date.valueOf(today), viewer, adminEmails.toArray(String[]::new), limit, offset);
+                """, (rs, n) -> new Row(rs.getObject("id", UUID.class), rs.getString("display_name"),
+                        rs.getString("email"), rs.getString("account_status"), rs.getString("plan"),
+                        rs.getBoolean("admin_lives_plan"), instant(rs.getTimestamp("trial_ends_at")),
+                        instant(rs.getTimestamp("plan_since")), rs.getTimestamp("created_at").toInstant(),
+                        rs.getLong("today_opens"), instant(rs.getTimestamp("last_seen_at")), rs.getLong("pending"),
+                        rs.getLong("enrolled")), Date.valueOf(today), viewer, adminEmails.toArray(String[]::new), limit, offset);
     }
 
     /**
@@ -216,13 +212,25 @@ public class AdminUsersRepository {
     public Account lockForChange(UUID id) {
         List<Account> found = jdbc.query("""
                 SELECT id, email, account_status, plan, admin_lives_plan, trial_ends_at FROM users WHERE id = ? FOR UPDATE
-                """, (rs, n) -> {
-                    Timestamp trial = rs.getTimestamp("trial_ends_at");
-                    return new Account(rs.getObject("id", UUID.class), rs.getString("email"),
-                            rs.getString("account_status"), rs.getString("plan"), rs.getBoolean("admin_lives_plan"),
-                            trial == null ? null : trial.toInstant());
-                }, id);
+                """, AdminUsersRepository::account, id);
         return found.isEmpty() ? null : found.getFirst();
+    }
+
+    /**
+     * Legge l'account da eliminare, senza lucchetto: la cancellazione prende i suoi cancelli e la riga dopo, nella sua
+     * transazione ({@code GdprService}), e un lucchetto sulla riga preso prima dei cancelli è l'ordine del deadlock che
+     * quella strada ha già chiuso (verifiche del taglio 9). Null se l'account non c'è.
+     */
+    public Account find(UUID id) {
+        List<Account> found = jdbc.query("""
+                SELECT id, email, account_status, plan, admin_lives_plan, trial_ends_at FROM users WHERE id = ?
+                """, AdminUsersRepository::account, id);
+        return found.isEmpty() ? null : found.getFirst();
+    }
+
+    private static Account account(java.sql.ResultSet rs, int n) throws java.sql.SQLException {
+        return new Account(rs.getObject("id", UUID.class), rs.getString("email"), rs.getString("account_status"),
+                rs.getString("plan"), rs.getBoolean("admin_lives_plan"), instant(rs.getTimestamp("trial_ends_at")));
     }
 
     /**

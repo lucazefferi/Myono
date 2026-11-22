@@ -6,6 +6,7 @@ import static org.springframework.security.test.web.servlet.request.SecurityMock
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.flash;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.redirectedUrl;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -47,6 +48,7 @@ class TheAdminPagesIT extends DatabaseIntegrationTestBase {
     @Autowired private MockMvc mvc;
     @Autowired private JdbcTemplate jdbc;
     @Autowired private AthletePlans plans;
+    @Autowired private org.springframework.security.core.session.SessionRegistry sessionRegistry;
 
     private UUID me;
     private UUID other;
@@ -253,6 +255,134 @@ class TheAdminPagesIT extends DatabaseIntegrationTestBase {
                 .isEqualTo("PENDING");
         assertThat(jdbc.queryForObject("SELECT count(*) FROM account_changes WHERE user_id = ?", Integer.class, other))
                 .isZero();
+    }
+
+    /**
+     * L'email di ogni utente, solo agli admin (Luca, 22/11: «nel pannello admin devi mettere anche l'email»): nella riga e nel
+     * foglio, scritta con {@code th:text} - un apostrofo, che un'email può avere, esce come entità.
+     */
+    @Test
+    @DisplayName("l'email di ogni riga e del foglio, solo all'admin, scritta come testo")
+    void theEmailIsShown() throws Exception {
+        String email = "giulia.o'neill-" + athlete + "@example.test";
+        jdbc.update("UPDATE users SET email = ? WHERE id = ?", email, athlete);
+        String escaped = email.replace("'", "&#39;");
+        CurrentUserPrincipal admin = who(me);
+        String page = mvc.perform(get("/admin/utenti").with(user(admin))).andExpect(status().isOk())
+                .andReturn().getResponse().getContentAsString();
+        assertThat(page).contains(escaped).doesNotContain(email)
+                .contains(jdbc.queryForObject("SELECT email FROM users WHERE id = ?", String.class, waiting));
+        String sheet = mvc.perform(get("/admin/utenti").param("piano", athlete.toString()).with(user(admin)))
+                .andReturn().getResponse().getContentAsString();
+        assertThat(sheet).contains("admin-sheet-email", escaped)
+                .as("la riga di pericolo in fondo, e il foglio della conferma chiuso accanto")
+                .contains("is-danger", "id=\"elimina\"", "/admin/utenti/" + athlete + "/elimina");
+        String mine = mvc.perform(get("/admin/utenti").param("piano", me.toString()).with(user(admin)))
+                .andReturn().getResponse().getContentAsString();
+        assertThat(mine).as("la propria riga non si elimina da qui").doesNotContain("/elimina\"");
+    }
+
+    /**
+     * «Elimina l'account» dalla pagina (Luca, 22/11: «la possibilità di eliminare account (droppa tutti i suoi dati)»),
+     * sulla catena vera: con l'email riscritta l'account se ne va con le sue righe, i suoi dispositivi ricordati e le sue
+     * sessioni, e la pagina lo dice. Che non resti niente in nessuna tabella lo prova {@code ThePasswordDeletesEverythingIT}.
+     */
+    @Test
+    @DisplayName("con l'email riscritta l'account se ne va: le righe, «Mantieni l'accesso», le sessioni")
+    void anAdminDeletesAnAthlete() throws Exception {
+        String email = jdbc.queryForObject("SELECT email FROM users WHERE id = ?", String.class, athlete);
+        jdbc.update("INSERT INTO persistent_logins (username, series, token, last_used) VALUES (?, ?, 't', now())",
+                email, "serie-" + athlete);
+        jdbc.update("INSERT INTO account_changes (id, user_id, actor_id, what, before_value, after_value)"
+                + " VALUES (?, ?, ?, 'PLAN', 'FREE', 'PRO')", UUID.randomUUID(), athlete, me);
+        sessionRegistry.registerNewSession("sessione-" + athlete, who(athlete));
+
+        mvc.perform(post("/admin/utenti/{id}/elimina", athlete).param("email", " " + email.toUpperCase() + " ")
+                        .param("p", "0").with(user(who(me))).with(csrf()))
+                .andExpect(status().is3xxRedirection()).andExpect(redirectedUrl("/admin/utenti?p=0"))
+                .andExpect(flash().attribute("deleted", true));
+
+        assertThat(jdbc.queryForObject("SELECT count(*) FROM users WHERE id = ?", Integer.class, athlete)).isZero();
+        assertThat(jdbc.queryForObject("SELECT count(*) FROM account_changes WHERE user_id = ?", Integer.class, athlete))
+                .isZero();
+        assertThat(jdbc.queryForObject("SELECT count(*) FROM persistent_logins WHERE username = ?", Integer.class, email))
+                .isZero();
+        assertThat(sessionRegistry.getSessionInformation("sessione-" + athlete).isExpired())
+                .as("la sua sessione si chiude adesso, non al giro del minuto").isTrue();
+        assertThat(jdbc.queryForObject("SELECT count(*) FROM users WHERE id IN (?, ?)", Integer.class, me, other))
+                .isEqualTo(2);
+        sessionRegistry.removeSessionInformation("sessione-" + athlete);
+
+        String page = mvc.perform(get("/admin/utenti").with(user(who(me))).flashAttr("deleted", true))
+                .andReturn().getResponse().getContentAsString();
+        assertThat(page).contains("Account eliminato").doesNotContain("Giulia Atleta");
+    }
+
+    @Test
+    @DisplayName("un'email sbagliata torna al foglio con la frase e quello che era scritto, e non elimina niente")
+    void aWrongEmailDeletesNothing() throws Exception {
+        mvc.perform(post("/admin/utenti/{id}/elimina", athlete).param("email", "qualcun-altro@example.test")
+                        .param("p", "0").with(user(who(me))).with(csrf()))
+                .andExpect(status().is3xxRedirection())
+                .andExpect(redirectedUrl("/admin/utenti?p=0&elimina=" + athlete + "#elimina"))
+                .andExpect(flash().attribute("deleteError", "admin.delete.wrongEmail"))
+                .andExpect(flash().attribute("deleteTyped", "qualcun-altro@example.test"));
+        mvc.perform(post("/admin/utenti/{id}/elimina", athlete).with(user(who(me))).with(csrf()))
+                .andExpect(status().is3xxRedirection());
+        assertThat(jdbc.queryForObject("SELECT count(*) FROM users WHERE id = ?", Integer.class, athlete)).isEqualTo(1);
+
+        String sheet = mvc.perform(get("/admin/utenti").param("elimina", athlete.toString()).with(user(who(me)))
+                        .flashAttr("deleteError", "admin.delete.wrongEmail")
+                        .flashAttr("deleteTyped", "qualcun-altro@example.test"))
+                .andExpect(status().isOk()).andReturn().getResponse().getContentAsString();
+        assertThat(sheet).contains("id=\"elimina\"", "data-sheet-autoopen=\"1\"", "L&#39;email non è quella dell&#39;account",
+                "value=\"qualcun-altro@example.test\"", "</main>");
+    }
+
+    /**
+     * Chi non si elimina, e chi non elimina: sé stessi e l'altro admin sono un 403 (per il proprio account c'è «I tuoi dati»,
+     * con la password), un id che non c'è un 404, chi non è admin trova «Non trovato» come ogni rotta sotto {@code /admin/},
+     * e un invio senza il gettone CSRF è rifiutato prima del controller. Niente è eliminato.
+     */
+    @Test
+    @DisplayName("sé stessi e l'altro admin: 403; un id che non c'è: 404; chi non è admin: 404; senza CSRF: 403")
+    void theDeletionIsRefused() throws Exception {
+        String mine = jdbc.queryForObject("SELECT email FROM users WHERE id = ?", String.class, me);
+        String others = jdbc.queryForObject("SELECT email FROM users WHERE id = ?", String.class, other);
+        String athletes = jdbc.queryForObject("SELECT email FROM users WHERE id = ?", String.class, athlete);
+        mvc.perform(post("/admin/utenti/{id}/elimina", me).param("email", mine).with(user(who(me))).with(csrf()))
+                .andExpect(status().isForbidden());
+        mvc.perform(post("/admin/utenti/{id}/elimina", other).param("email", others).with(user(who(me))).with(csrf()))
+                .andExpect(status().isForbidden());
+        mvc.perform(post("/admin/utenti/{id}/elimina", UUID.randomUUID()).param("email", athletes).with(user(who(me)))
+                .with(csrf())).andExpect(status().isNotFound());
+        mvc.perform(post("/admin/utenti/{id}/elimina", waiting).param("email", athletes).with(user(who(athlete)))
+                .with(csrf())).andExpect(status().isNotFound()).andExpect(view().name("error/404"));
+        mvc.perform(post("/admin/utenti/{id}/elimina", athlete).param("email", athletes).with(user(who(me))))
+                .andExpect(status().isForbidden());
+        assertThat(jdbc.queryForObject("SELECT count(*) FROM users WHERE id IN (?, ?, ?, ?)", Integer.class,
+                me, other, athlete, waiting)).isEqualTo(4);
+    }
+
+    /**
+     * Il ritorno all'app (22/11 sera): nell'app tornare dal multitasking non ricarica la pagina, e lo script lo dice con
+     * {@code POST /api/apertura}. Conta con la regola delle pagine - una volta per mezz'ora di silenzio - e scrive l'ora
+     * dell'ultimo accesso; senza il gettone è rifiutato come ogni chiamata dello script.
+     */
+    @Test
+    @DisplayName("il ritorno all'app conta un'apertura, una per silenzio, con l'ora; senza il gettone no")
+    void theReturnToTheAppCounts() throws Exception {
+        CurrentUserPrincipal plain = who(athlete);
+        String app = "Mozilla/5.0 (iPhone; CPU iPhone OS 26_6 like Mac OS X) Mobile/15E148 MyonoApp/1";
+        mvc.perform(post("/api/apertura").header("User-Agent", app).with(user(plain))).andExpect(status().isForbidden());
+        for (int i = 0; i < 2; i++) {
+            mvc.perform(post("/api/apertura").header("User-Agent", app).with(user(plain)).with(csrf()))
+                    .andExpect(status().isNoContent());
+        }
+        assertThat(jdbc.queryForObject("SELECT COALESCE(sum(opens), 0) FROM app_opens WHERE user_id = ?", Integer.class,
+                athlete)).as("due ritorni nella stessa mezz'ora sono un'apertura").isEqualTo(1);
+        assertThat(jdbc.queryForObject("SELECT last_seen_at IS NOT NULL FROM users WHERE id = ?", Boolean.class, athlete))
+                .isTrue();
     }
 
     @Test

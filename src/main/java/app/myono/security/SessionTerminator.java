@@ -101,6 +101,20 @@ public class SessionTerminator {
     }
 
     /**
+     * Expires now every session of this account, wherever it is open: for an account an admin has just deleted
+     * ({@code AdminUsers.deleteAccount}, 22/11), which would otherwise go on with sessions pointing at rows that are gone
+     * until {@link #endSessionsOfClosedAccounts} came round, up to a minute later. The remembered devices are already
+     * gone with the account ({@code UserService.deleteAccount}), so the remember-me cannot bring a session back.
+     */
+    public void endSessionsOf(UUID userId) {
+        for (Object principal : sessions.getAllPrincipals()) {
+            if (principal instanceof CurrentUserPrincipal signedIn && signedIn.userId().equals(userId)) {
+                sessions.getAllSessions(principal, false).forEach(SessionInformation::expireNow);
+            }
+        }
+    }
+
+    /**
      * Expires every other session this athlete has open, and keeps the one making the request.
      *
      * <p>Changing the password used to revoke the remembered devices and nothing else: the session

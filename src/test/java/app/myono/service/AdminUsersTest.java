@@ -41,8 +41,11 @@ class AdminUsersTest {
     /** I tetti al mese dei piani come la configurazione (DECISIONI 2026-11-21 (8)), dal posto che li fa rispettare. */
     private final PlanCaps caps = new PlanCaps(month("0.20"), month("1.00"), month("3.00"), month("1.50"),
             TestCaps.daily(10, 10, 10, 0));
+    private final GdprService gdpr = mock(GdprService.class);
+    private final app.myono.security.SessionTerminator sessions = mock(app.myono.security.SessionTerminator.class);
+    private final app.myono.util.RateLimiter limits = new app.myono.util.RateLimiter();
     private final AdminUsers users = new AdminUsers(rows, admins, plans, caps, mock(AiSpendMeter.class),
-            new IdGenerator(), Clock.fixed(NOW, AppOpens.ZONE));
+            new IdGenerator(), Clock.fixed(NOW, AppOpens.ZONE), new AdminUsers.Erasure(gdpr, sessions, limits));
     private final UUID me = UUID.randomUUID();
     private final UUID other = UUID.randomUUID();
     private final UUID athlete = UUID.randomUUID();
@@ -191,6 +194,108 @@ class AdminUsersTest {
                 org.mockito.ArgumentMatchers.eq((long) Integer.MAX_VALUE * AdminUsers.A_PAGE));
         verify(rows).page(any(), any(), any(), org.mockito.ArgumentMatchers.eq(AdminUsers.A_PAGE + 1),
                 org.mockito.ArgumentMatchers.eq(0L));
+    }
+
+    private void findable(UUID id, String email, String status) {
+        when(rows.find(id)).thenReturn(new AdminUsersRepository.Account(id, email, status, "FREE", false, null));
+    }
+
+    /**
+     * Chi non si elimina dalla pagina (Luca, 22/11): sé stessi - per il proprio account c'è «I tuoi dati», con la password -
+     * e l'altro admin, così un account admin rubato non cancella l'altro. Un 403, e niente toccato.
+     */
+    @Test
+    @DisplayName("eliminare sé stessi o l'altro admin si rifiuta, senza toccare niente; un id che non c'è è un 404")
+    void notMeNotTheOtherAdmin() {
+        findable(me, "luca@example.test", "ACTIVE");
+        findable(other, "Davide@example.test", "ACTIVE");
+        assertThatThrownBy(() -> users.deleteAccount(me, me, "luca@example.test"))
+                .isInstanceOfSatisfying(AdminUsers.Refused.class, refused -> assertThat(refused.forbidden()).isTrue());
+        // Sé stessi anche dove l'elenco degli admin non lo direbbe: la regola è «non il proprio account», non «non un admin».
+        findable(athlete, "paolo@example.test", "ACTIVE");
+        assertThatThrownBy(() -> users.deleteAccount(athlete, athlete, "paolo@example.test"))
+                .isInstanceOfSatisfying(AdminUsers.Refused.class, refused -> assertThat(refused.forbidden()).isTrue());
+        assertThatThrownBy(() -> users.deleteAccount(me, other, "davide@example.test"))
+                .isInstanceOfSatisfying(AdminUsers.Refused.class, refused -> assertThat(refused.forbidden()).isTrue());
+        assertThatThrownBy(() -> users.deleteAccount(me, UUID.randomUUID(), "x@example.test"))
+                .isInstanceOf(app.myono.exception.NotFoundException.class);
+        verify(gdpr, never()).erase(any());
+        verify(sessions, never()).endSessionsOf(any());
+    }
+
+    @Test
+    @DisplayName("l'email riscritta decide: sbagliata non tocca niente; giusta, senza badare a maiuscole e spazi, elimina e chiude le sessioni")
+    void theEmailConfirms() {
+        findable(athlete, "paolo@example.test", "ACTIVE");
+        assertThat(users.deleteAccount(me, athlete, "paola@example.test")).isEqualTo(AdminUsers.Deletion.WRONG_CONFIRMATION);
+        assertThat(users.deleteAccount(me, athlete, null)).isEqualTo(AdminUsers.Deletion.WRONG_CONFIRMATION);
+        assertThat(users.deleteAccount(me, athlete, "paolo@example.test" + "x".repeat(400)))
+                .isEqualTo(AdminUsers.Deletion.WRONG_CONFIRMATION);
+        verify(gdpr, never()).erase(any());
+
+        when(gdpr.erase(athlete)).thenReturn(GdprService.Deletion.DELETED);
+        assertThat(users.deleteAccount(me, athlete, "  Paolo@Example.TEST ")).isEqualTo(AdminUsers.Deletion.DELETED);
+        org.mockito.InOrder order = org.mockito.Mockito.inOrder(gdpr, sessions);
+        order.verify(gdpr).erase(athlete);
+        order.verify(sessions).endSessionsOf(athlete);
+    }
+
+    /** Un account in attesa con l'email di un admin non è admin: è lo sconosciuto che l'ha presa, e si elimina. */
+    @Test
+    @DisplayName("un account in attesa con l'email di un admin si elimina")
+    void aSquatterGoes() {
+        UUID stranger = UUID.randomUUID();
+        findable(stranger, "davide@example.test", "PENDING");
+        when(gdpr.erase(stranger)).thenReturn(GdprService.Deletion.DELETED);
+        assertThat(users.deleteAccount(me, stranger, "davide@example.test")).isEqualTo(AdminUsers.Deletion.DELETED);
+    }
+
+    @Test
+    @DisplayName("al più dieci eliminazioni all'ora per admin: l'undicesima non tocca niente, e le conferme sbagliate non contano")
+    void aModestLimit() {
+        for (int i = 0; i < 30; i++) {
+            UUID one = UUID.randomUUID();
+            findable(one, "a" + i + "@example.test", "ACTIVE");
+            users.deleteAccount(me, one, "sbagliata@example.test");
+        }
+        for (int i = 0; i < AdminUsers.DELETIONS_PER_HOUR; i++) {
+            UUID one = UUID.randomUUID();
+            findable(one, "b" + i + "@example.test", "ACTIVE");
+            assertThat(users.deleteAccount(me, one, "b" + i + "@example.test")).isEqualTo(AdminUsers.Deletion.DELETED);
+        }
+        findable(athlete, "paolo@example.test", "ACTIVE");
+        assertThat(users.deleteAccount(me, athlete, "paolo@example.test")).isEqualTo(AdminUsers.Deletion.TOO_MANY);
+        verify(gdpr, never()).erase(athlete);
+    }
+
+    /**
+     * L'ultimo accesso con l'ora (Luca, 22/11: «Non dice ora degli ultimi accessi»), nel giorno e nell'ora di Roma: oggi
+     * con l'ora, ieri con l'ora, poi i giorni; e chi non l'ha mai avuto registrato non è «mai», è «non ancora».
+     */
+    @Test
+    @DisplayName("l'ultimo accesso: oggi e ieri con l'ora di Roma, poi i giorni; mai registrato è vuoto")
+    void theLastAccessHasItsHour() {
+        UUID today = UUID.randomUUID();
+        UUID yesterday = UUID.randomUUID();
+        UUID longAgo = UUID.randomUUID();
+        UUID never = UUID.randomUUID();
+        when(rows.page(any(), any(), any(), org.mockito.ArgumentMatchers.anyInt(), org.mockito.ArgumentMatchers.anyLong()))
+                .thenReturn(java.util.List.of(
+                        seen(today, Instant.parse("2026-11-22T08:42:00Z")),
+                        seen(yesterday, Instant.parse("2026-11-21T22:30:00Z")),
+                        seen(longAgo, Instant.parse("2026-11-10T09:00:00Z")),
+                        seen(never, null)));
+        java.util.List<app.myono.dto.AdminUsersPage.Line> lines = users.page(me, 0).members();
+        assertThat(lines).extracting(app.myono.dto.AdminUsersPage.Line::daysSinceSeen).containsExactly(0L, 1L, 12L, null);
+        assertThat(lines).extracting(app.myono.dto.AdminUsersPage.Line::seenTime)
+                .as("le 22:30 UTC del 21 sono le 23:30 di Roma del 21: ieri, con l'ora di Roma")
+                .containsExactly("09:42", "23:30", "10:00", null);
+        assertThat(lines).extracting(app.myono.dto.AdminUsersPage.Line::email).containsOnly("x@example.test");
+    }
+
+    private static AdminUsersRepository.Row seen(UUID id, Instant at) {
+        return new AdminUsersRepository.Row(id, "Nome", "x@example.test", "ACTIVE", "FREE", false, null, null,
+                Instant.parse("2026-10-01T10:00:00Z"), 0, at, 0, 4);
     }
 
     private static AdminUsersRepository.Row row(UUID id, String email, String plan, boolean livesPlan, Instant trialEnds,
