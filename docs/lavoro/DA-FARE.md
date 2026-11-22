@@ -4589,8 +4589,8 @@ ogni piano ha i suoi tetti, con il tetto di spesa al mese (lotto 4, sotto); dal 
   persone della pagina «App» dalle tabelle che ci sono; il fusibile in token, PAID che diventa PRO.
 - **Il ruolo admin** (2026-11-21 (8), regola 9): **fatto il 22/11 senza interfaccia** - `ADMIN_ACCOUNTS` (`AdminAccounts`)
   al posto di `AI_UNLIMITED_ACCOUNTS` e `AI_CONTEXT_ACCOUNTS`, senza ripiego: senza tetti, il menu «Uso di oggi» e il
-  contesto della chat. Resta togliere da Railway le due variabili vecchie (Luca); la pagina «Utenti» e il piano che un
-  admin si dà per provarlo sono fatti il 22/11 (lotto 2).
+  contesto della chat. Le due variabili vecchie le ha tolte Luca da Railway il 22/11; la pagina «Utenti» e il piano che
+  un admin si dà per provarlo sono fatti il 22/11 (lotto 2).
   *Se non si fa:* ogni tester va messo nel suo piano a mano, sul database di produzione.
 
 **Si sblocca** con i pagamenti veri (§41 dipende dalla stessa cosa). *Se non si fa:* il business plan descrive dei piani
