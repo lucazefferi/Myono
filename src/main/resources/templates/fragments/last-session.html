@@ -505,19 +505,22 @@
                 </li>
                 <li class="record-tile">
                     <form class="add-data-form" method="post" enctype="multipart/form-data" data-send-on-choose
+                          th:with="photosOff=${aiLimits == null ? null : aiLimits.photos()}"
                           th:action="@{'/chat/onto/' + ${sid}}"
                           th:hx-post="@{'/chat/onto/' + ${sid}}" hx-encoding="multipart/form-data" hx-swap="none"
                           th:hx-indicator="${'#carica-wait-' + sid}"
                           data-photo-watch data-photo-one-by-one data-read-seconds="4"
                           th:attr="data-photo-sending=#{photo.sending},data-photo-lost=#{photo.lost},data-photo-sending-many=#{photo.sending.many},data-photo-lost-many=#{photo.lost.many}">
-                        <label class="record-open" th:for="${'carica-foto-' + sid}">
+                        <label class="record-open" th:for="${'carica-foto-' + sid}" th:classappend="${photosOff != null} ? 'photo-off'" th:attr="aria-disabled=${photosOff != null} ? 'true' : null">
                             <span class="record-ico" aria-hidden="true"><span th:replace="~{fragments/icons :: icon('camera')}"></span></span>
                             <span class="record-head">
                                 <span class="record-what" th:text="#{lastSession.addData.screenshot}">Upload a screenshot of the data</span>
                                 <span class="record-sub" th:text="#{lastSession.addData.screenshot.sub}">From the watch or its app</span>
                             </span>
                         </label>
-                        <input type="file" name="photo" accept="image/*" multiple class="add-data-input" th:id="${'carica-foto-' + sid}">
+                        <input type="file" name="photo" accept="image/*" multiple class="add-data-input" th:id="${'carica-foto-' + sid}"
+                               th:disabled="${photosOff != null}">
+                        <th:block th:if="${photosOff != null}"><div th:replace="~{fragments/plan-limit :: photos(${photosOff})}"></div></th:block>
                         <noscript><button class="btn btn-primary" type="submit" th:text="#{lastSession.addData.send}">Send</button></noscript>
                         <div data-photo-lost-here></div>
                         <!--/* L'omino che corre accanto alla frase (Luca, 17/10: «Qua aggiungi icona animata dell'omino che

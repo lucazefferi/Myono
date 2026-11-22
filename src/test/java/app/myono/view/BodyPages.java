@@ -62,7 +62,7 @@ public final class BodyPages {
     /** Il convertitore dei decimali che l'applicazione registra per ogni modulo. */
     static FormattingConversionService conversions() {
         FormattingConversionService conversions = new FormattingConversionService();
-        new LocaleConfig(null, null, null).addFormatters(conversions);
+        new LocaleConfig(null, null, null, null, null).addFormatters(conversions);
         return conversions;
     }
 
@@ -131,7 +131,11 @@ public final class BodyPages {
             List<BigDecimal> kilos = java.util.stream.IntStream.range(0, 10)
                     .mapToObj(week -> new BigDecimal("64.00").subtract(new BigDecimal("0.22").multiply(BigDecimal.valueOf(week))))
                     .toList();
-            when(weights.history(ATHLETE)).thenReturn(WeightChart.of(days, kilos, new BigDecimal("60.00")));
+            List<WeightChart.Reading> readings = java.util.stream.IntStream.range(0, 10)
+                    .mapToObj(i -> new WeightChart.Reading(days.get(i), kilos.get(i))).toList();
+            // Ogni periodo, lo stesso disegno: le pagine guardano la pagina, il disegno lo prova WeightChartTest.
+            when(weights.history(org.mockito.ArgumentMatchers.eq(ATHLETE), org.mockito.ArgumentMatchers.any()))
+                    .thenAnswer(call -> WeightChart.of(call.getArgument(1), readings, new BigDecimal("60.00"), yesterday));
             when(weights.reminderDays(ATHLETE)).thenReturn(Set.of());
         }
 

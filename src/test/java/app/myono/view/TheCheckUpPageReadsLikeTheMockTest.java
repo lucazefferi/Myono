@@ -81,7 +81,8 @@ class TheCheckUpPageReadsLikeTheMockTest {
         String section = TemplatePages.element(main, "id=\"checkup-history\"");
         assertThat(section).contains("Andamento").contains("class=\"checkin-range\"");
         String card = TemplatePages.element(section, "class=\"card checkin-trend-card\"");
-        assertThat(count(card, "data-checkin-trend-series")).isEqualTo(5);
+        assertThat(count(card, "<article class=\"checkin-trend")).isEqualTo(5);
+        assertThat(count(card, "data-chart-touch")).as("il dito su ogni curva (22/11)").isEqualTo(5);
         assertThat(count(card, "class=\"checkin-trend-latest\"")).isEqualTo(5);
         assertThat(card).contains("<span>3</span><small>/5</small>").contains("26 set");
         Matcher path = Pattern.compile("class=\"checkin-chart-line\" d=\"([^\"]+)\"").matcher(card);

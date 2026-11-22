@@ -15,7 +15,7 @@ import org.springframework.web.server.ResponseStatusException;
  * Quindi {@code app.js}, aprendo il menu, chiede di nuovo il frammento.
  *
  * <p>Le cifre le mette sul modello {@link AiAllowanceAdvice#spend}, come per ogni pagina: qui non si
- * legge niente due volte. Per chi non è in {@code AI_CONTEXT_ACCOUNTS} non c'è niente da dire: 404.
+ * legge niente due volte. Per chi non è admin ({@code ADMIN_ACCOUNTS}) non c'è niente da dire: 404.
  */
 @Controller
 public class AiSpendController {

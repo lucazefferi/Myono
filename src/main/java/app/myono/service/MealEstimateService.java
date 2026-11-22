@@ -487,6 +487,8 @@ public class MealEstimateService {
             case DAILY_CAP_REACHED -> "nutrition.error.dailyCap";
                 case PHOTO_CAP_REACHED -> "nutrition.error.photoCap";
             case SYSTEM_BUSY -> "nutrition.error.busy";
+            // Un tetto del piano (lotto 4): una frase sola, che dice quando torna.
+            case PLAN_DAY_REACHED, PLAN_WEEK_REACHED, PLAN_MONTH_REACHED -> refusal.planMessageKey();
         };
     }
 

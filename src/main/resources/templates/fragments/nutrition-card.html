@@ -379,8 +379,16 @@
           card that is on the page, with its request, by id. Once written, the swap brings the new one. Not
           moved out of the container: it sits between the figures and the meals, both swapped.
         */-->
-        <div class="nutrition-ask">
-            <th:block th:replace="~{fragments/box-comment :: ask}"></th:block>
+        <!--/* «Come sto andando finora?» chiama il modello: nel Gratuito al suo posto la frase del piano (22/11, lotto 6), e il
+             server rifiuta comunque la richiesta (DashboardCommentService.generate). */-->
+        <div class="nutrition-ask"
+             th:with="homeComments=${planFeatures == null or planFeatures.allows('HOME_COMMENTS')}">
+            <th:block th:if="${homeComments}">
+                <th:block th:replace="~{fragments/box-comment :: ask}"></th:block>
+            </th:block>
+            <th:block th:unless="${homeComments}">
+                <p th:replace="~{fragments/plan-needed :: line('HOME_COMMENTS')}"></p>
+            </th:block>
         </div>
         <div id="nutrition-coach"
              th:attr="hx-preserve=${nutritionCoachKept == true} ? 'true' : null">
@@ -579,7 +587,7 @@
   (mealTyped), and says the photo has to be chosen again.
 */-->
 <form th:fragment="mealForm(folded)" th:class="${folded} ? 'meal-form' : 'checkin-form meal-form'"
-      th:with="refused=${nutritionSheet == 'pasto'}"
+      th:with="refused=${nutritionSheet == 'pasto'}, photosOff=${aiLimits == null ? null : aiLimits.photos()}"
       th:action="@{/nutrition}" method="post" enctype="multipart/form-data"
       th:hx-post="@{/nutrition}" hx-encoding="multipart/form-data" hx-target="#nutrition" hx-swap="outerHTML"
       th:hx-disabled-elt="${folded} ? 'find .meal-send, find .meal-analyse' : 'find .meal-log-save, find .meal-analyse'"
@@ -611,8 +619,9 @@
              writes the photo's name - in the placeholder, never in the value, because the value travels to the
              model as what the athlete said they ate. */-->
         <div class="meal-row-fields">
-            <label class="meal-photo" for="meal-photo" th:attr="aria-label=#{nutrition.log.photo}">
-                <input type="file" id="meal-photo" name="photo" accept="image/*" multiple>
+            <label class="meal-photo" for="meal-photo" th:classappend="${photosOff != null} ? 'photo-off'"
+                   th:attr="aria-label=#{nutrition.log.photo},aria-disabled=${photosOff != null} ? 'true' : null">
+                <input type="file" id="meal-photo" name="photo" accept="image/*" multiple th:disabled="${photosOff != null}">
                 <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor"
                      stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"
                      aria-hidden="true">
@@ -657,6 +666,9 @@
                 </svg>
             </button>
         </div>
+        <!--/* Le foto del piano finite, o l'AI ferma (lotto 5): la macchina fotografica è spenta e qui la frase con il giorno in
+             cui tornano, e «Vedi i piani». Il pasto a parole resta: non è una foto. */-->
+        <th:block th:if="${photosOff != null}"><div th:replace="~{fragments/plan-limit :: photos(${photosOff})}"></div></th:block>
         <!--/* What to do with the photograph just chosen, in the fold: the arrow beside an empty field does not
              read as "now analyse this" (reported with a screenshot, before the taglio). */-->
         <button class="btn btn-primary meal-analyse" type="submit" hidden th:if="${folded}"
@@ -1071,7 +1083,9 @@
                  vista (Luca, 23/10: «I grafici e i valori devono sempre presentare animazione di crescita»; 07/11: «non carica
                  più il grafico con l'animazione nel tempo»): data-when-seen senza data-seen-once, il disegno del grafico del
                  telefono. Da ferme sono intere. */-->
-            <svg class="trend-chart nutrition-chart" viewBox="0 0 320 138" role="img" data-when-seen
+            <div class="chart-touch" data-chart-touch>
+            <div th:replace="~{fragments/chart-touch :: bubble}"></div>
+            <svg class="trend-chart nutrition-chart" viewBox="0 0 320 138" role="img" data-when-seen tabindex="0"
                  th:attr="aria-label=${t.isMacro()} ? #{nutrition.trend.chartMacro} : #{nutrition.trend.chartKcal}">
                 <g th:each="rule : ${t.grid()}">
                     <line class="trend-grid" x1="36" x2="300" th:attr="y1=${rule.y()}, y2=${rule.y()}"/>
@@ -1096,7 +1110,20 @@
                 </th:block>
                 <text class="trend-grid-label" y="134" text-anchor="middle" th:each="tick : ${t.ticks()}"
                       th:attr="x=${tick.x()}" th:text="${#strings.toUpperCase(when.formatDate(tick.from(), t.tickPattern()))}">VEN</text>
+                <line class="chart-guide" hidden x1="0" x2="0" y1="6" y2="122"/>
+                <circle class="chart-hit" r="6" hidden cx="0" cy="0"/>
             </svg>
+            <!--/* I punti che il dito trova (22/11): il giorno, la settimana o il mese, le kcal, e con i macro i tre grammi. */-->
+            <ol class="chart-points" hidden>
+                <li th:each="dot, at : ${t.dots(t.isMacro() ? 'carbs' : 'kcal')}" th:with="p=${t.points()[at.index]}"
+                    th:attr="data-x=${dot.x()}, data-y=${dot.y()}">
+                    <span data-when th:text="${when.formatDate(p.from(), t.rowPattern())}">lun 03/08</span>
+                    <span data-value th:text="${p.kcalRounded()} + ' kcal'">2100 kcal</span>
+                    <span data-sub th:if="${t.isMacro()}"
+                          th:text="${p.carbsRounded()} + ' C · ' + ${p.proteinRounded()} + ' P · ' + ${p.fatRounded()} + ' G'">250 C · 150 P · 60 G</span>
+                </li>
+            </ol>
+            </div>
         </th:block>
 
         <th:block th:if="${t.hasData()}">

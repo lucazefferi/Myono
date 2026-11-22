@@ -86,7 +86,7 @@
             <!--/*
               Il contesto che il modello ha avuto per questa risposta, sopra di lei (04/10, Luca: «sarebbe bello che
               sopra ogni messaggio della chat ci sia il contesto che il modello ha usato per rispondere»), e solo per
-              gli account di AI_CONTEXT_ACCOUNTS: per gli altri non c'e' (ChatTurnContexts). Chiuso, e ogni pezzo
+              gli admin (ADMIN_ACCOUNTS): per gli altri non c'e' (ChatTurnContexts). Chiuso, e ogni pezzo
               chiuso a sua volta: sono decine di migliaia di caratteri. TESTO e mai HTML: dentro ci sono le parole
               dell'atleta e quello che hanno restituito gli strumenti. In inglese, come il prompt.
             */-->
@@ -270,8 +270,30 @@
         <th:block th:replace="~{fragments/chat-messages :: choices}"></th:block>
     </th:block>
 
+    <!--/*
+      Al limite del piano (lotto 5, 22/11, come la cattura approvata 0-limite): non la frase in rosso ma un fumetto di Myono,
+      con la frase di Java che dice che cosa è finito e il giorno in cui torna, e sotto «Vedi i piani» (DECISIONI 2026-11-21
+      (8), regola 8; 2026-11-22 (10), punto 5). Il fumetto non si salva: è la risposta di adesso, e domani «torna domani»
+      sarebbe falso nel filo. La domanda non si perde - rifiutata prima di salvarla, torna nella casella
+      (data-question-kept, chatDraft); rifiutata dopo, è già nel filo, sopra al fumetto. Il Premium non ha un piano sopra, e
+      vede solo quando torna. Prima del limite (planLimit) resta la frase del motivo, senza il giorno.
+    */-->
+    <th:block th:if="${errorKey != null and #strings.startsWith(errorKey, 'ai.plan.')}">
+        <div class="bubble bubble-coach plan-limit-bubble" id="chat-errore">
+            <span class="bubble-who">
+                <span th:text="#{chat.coach}">Myono</span>
+                <time class="bubble-time" th:if="${when != null}"
+                      th:text="${when.format(T(java.time.Instant).now(), 'HH:mm')}">12:41</time>
+            </span>
+            <div class="bubble-text"><p><th:block th:replace="~{fragments/plan-limit :: say(${planLimit}, ${errorKey})}"></th:block></p></div>
+            <div class="chat-action-choices" th:if="${planLimit == null or planLimit.offersPlans()}">
+                <a th:replace="~{fragments/plan-needed :: seePlans('btn btn-primary btn-small')}">See the plans</a>
+            </div>
+        </div>
+    </th:block>
     <!--/* id: the anchor of the way back without the script, under the bar with its margin. */-->
-    <p class="alert alert-error" id="chat-errore" th:if="${errorKey}" th:text="#{${errorKey}}">
+    <p class="alert alert-error" id="chat-errore" th:if="${errorKey != null and !#strings.startsWith(errorKey, 'ai.plan.')}"
+       th:text="#{${errorKey}}">
         The coach is unavailable right now.
     </p>
 </div>

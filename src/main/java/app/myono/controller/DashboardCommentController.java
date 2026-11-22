@@ -10,8 +10,10 @@ import org.springframework.web.bind.annotation.RequestParam;
 
 import app.myono.dto.BoxAdvice;
 import app.myono.dto.GymCoachReply;
+import app.myono.dto.PlanLimit;
 import app.myono.model.DashboardBox;
 import app.myono.security.CurrentUserProvider;
+import app.myono.service.AiBudgetGuard;
 import app.myono.service.AthleteClock;
 import app.myono.service.CoachTopicPolicy;
 import app.myono.service.DashboardCommentService;
@@ -45,15 +47,18 @@ public class DashboardCommentController {
     private final PainFollowUp pains;
     private final AthleteClock clock;
     private final app.myono.service.AthleteTouches touches;
+    /** Al tetto del piano, il giorno in cui il coach torna (lotto 5): letto solo allora. */
+    private final AiBudgetGuard budget;
 
     public DashboardCommentController(DashboardCommentService comments,
             CurrentUserProvider currentUser, PainFollowUp pains, AthleteClock clock,
-            app.myono.service.AthleteTouches touches) {
+            app.myono.service.AthleteTouches touches, AiBudgetGuard budget) {
         this.comments = comments;
         this.currentUser = currentUser;
         this.pains = pains;
         this.clock = clock;
         this.touches = touches;
+        this.budget = budget;
     }
 
     /** Today's advice for one section, generated if it does not exist yet. */
@@ -107,10 +112,25 @@ public class DashboardCommentController {
         // Re-read rather than trusting the reply: the row carries the time it was written, which
         // the page prints under the advice, and a stored answer returned unchanged has an older
         // one than now.
+        if (DashboardCommentService.isNotInThePlan(reply)) {
+            // Il Gratuito (22/11, lotto 6): niente commento e niente errore, il riquadro vuoto; la carta «Oggi» ha il suo
+            // testo di base e la frase del piano, che la pagina disegna.
+            return render(model, section, null, null);
+        }
         if (DashboardCommentService.isTheDailyCap(reply)) {
             // Il tetto del giorno (04/11): l'ultimo consiglio resta com'è, con la riga del tetto in fondo, e niente di rosso.
             model.addAttribute("boxCommentCapped", true);
             return render(model, section, storedAdvice(userId, section), null);
+        }
+        if (DashboardCommentService.isThePlanLimit(reply)) {
+            // Il tetto del piano (lotto 5; DECISIONI 2026-11-21 (8), regola 8: «i commenti della Home diventano testo di base»):
+            // niente di rosso e niente «Riprova», che fino al giorno del ritorno rifiuterebbe ancora, e niente consiglio di
+            // prima. Il riquadro è come quello del Gratuito (lotto 6): senza commento del modello e senza «Myono dice» - sulla
+            // carta Oggi resta la nota scritta da Java, che la pagina ha già sopra il riquadro (readiness-hero) -, e in fondo,
+            // in grigio, quando il coach torna. Fino al lotto 5 la frase del piano usciva qui come un errore, con «Riprova»;
+            // fino all'unione con il lotto 6 il riquadro teneva il consiglio di prima, firmato dal coach che non c'era.
+            model.addAttribute("boxCoachBack", coachBack(userId));
+            return render(model, section, null, null);
         }
         if (DashboardCommentService.isBusy(reply)) {
             // «Occupato» non si scrive (10/11, Luca: «Che cazzo vuol dire che è occupato??»): il riquadro resta in attesa, con il
@@ -123,6 +143,15 @@ public class DashboardCommentController {
             return "fragments/box-comment :: comment";
         }
         return render(model, section, storedAdvice(userId, section), notice(reply));
+    }
+
+    /**
+     * Quando torna il coach: il giorno del limite della spesa che ha fermato i commenti; se la lettura non lo trova più (fra
+     * il rifiuto e adesso è cambiato qualcosa) «torna presto», senza un giorno che non si sa.
+     */
+    private PlanLimit coachBack(UUID userId) {
+        PlanLimit limit = budget.allowance(userId).adviceLimit();
+        return limit != null ? limit : new PlanLimit("SPEND", null, null, false);
     }
 
     /** Fra quanto un riquadro rimasto senza posto richiede: abbastanza perché le chiamate in volo finiscano. */

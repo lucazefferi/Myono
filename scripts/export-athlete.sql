@@ -17,7 +17,8 @@
 --   - l'hash della password, il gettone di un lavoro di importazione: aprono qualcosa;
 --   - il percorso di un .FIT sul disco: e' nostro, e il file e' gia' stato cancellato;
 --   - il vettore di una nota: e' la nota ridotta a numeri, e la nota esce per intero;
---   - i dispositivi ricordati: non sono dati che l'atleta ci ha dato.
+--   - i dispositivi ricordati: non sono dati che l'atleta ci ha dato;
+--   - chi ha cambiato il piano o lo stato dell'account (account_changes.actor_id, V246): e' un admin, un'altra persona.
 --
 -- Una tabella nuova con i dati di un atleta va aggiunta qui: la prova e' rossa finche' manca.
 SELECT line FROM (
@@ -75,6 +76,11 @@ UNION ALL
 SELECT jsonb_build_object('table', 'week_adaptations', 'row', to_jsonb(t))::text FROM week_adaptations t JOIN me ON t.user_id = me.id
 UNION ALL
 SELECT jsonb_build_object('table', 'coach_nudges', 'row', to_jsonb(t))::text FROM coach_nudges t JOIN me ON t.user_id = me.id
+UNION ALL
+SELECT jsonb_build_object('table', 'app_opens', 'row', to_jsonb(t))::text FROM app_opens t JOIN me ON t.user_id = me.id
+UNION ALL
+SELECT jsonb_build_object('table', 'account_changes', 'row', to_jsonb(t) - 'actor_id')::text
+  FROM account_changes t JOIN me ON t.user_id = me.id
 UNION ALL
 SELECT jsonb_build_object('table', 'report_consents', 'row', to_jsonb(t))::text FROM report_consents t JOIN me ON t.user_id = me.id
 UNION ALL

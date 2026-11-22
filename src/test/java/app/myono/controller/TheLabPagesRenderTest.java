@@ -247,6 +247,12 @@ class TheLabPagesRenderTest {
                 .contains("Min 30 · Max 400 · basso")
                 .contains("href=\"/analisi/referto/" + REPORT + "\"")
                 .doesNotContain("convertiti").doesNotContain("Sulla curva");
+        assertThat(html).as("il dito (22/11): il contenitore, il fumetto, il grafico che prende il fuoco, la riga e il punto acceso, i punti")
+                .contains("data-chart-touch").contains("class=\"chart-bubble\"").contains("tabindex=\"0\"")
+                .contains("class=\"chart-guide\"").contains("class=\"chart-hit\"").contains("<ol class=\"chart-points\" hidden>")
+                .as("tre prelievi, tre punti, con la data, il valore e il giudizio")
+                .containsPattern("(?s)<ol class=\"chart-points\" hidden>(.*?<li data-x){3}")
+                .contains("<span data-value>28 ng/mL</span>").contains("<span data-sub>basso</span>");
     }
 
     private static LabService.Report autumn() {

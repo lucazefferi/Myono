@@ -4,8 +4,9 @@
 
   Era un collegamento all'informativa e, subito sotto, il modulo con la password e il bottone rosso in vista.
   Ora righe per quello che si fa con i propri dati; l'abbonamento come una tessera «In arrivo», senza prezzo,
-  senza bottone, e con il piano di chi guarda letto dal suo account (T9-D10, Luca: «Carta abbonamento deve dire
-  che abbonamento sei»: «Gratuito» solo per chi lo e', un account PAID scritto a mano legge il suo); «Elimina
+  senza bottone, e con il piano in vigore di chi guarda (T9-D10, Luca: «Carta abbonamento deve dire che abbonamento
+  sei»: «Gratuito» solo per chi lo e'; dal 22/11 Pro, Premium, la prova con il giorno in cui finisce, e «Senza limiti»
+  per un admin, da AthletePlans); «Elimina
   l'account» in fondo, in rosso, che apre il foglio con la password e la conferma, aperto anche dal server
   (?elimina).
 
@@ -64,9 +65,10 @@
         </ul>
     </div>
 
-    <!--/* L'abbonamento e' un segnaposto, e la carta lo dice: niente da premere, niente cifre. Dice il piano
-         (T9-D10), con la parola del suo valore: privacy.plan.<id>, una per ogni AthletePlan
-         (TheSubscriptionDoesNotLookLikeItWorksTest); non un rinnovo o una scadenza, che non esistono. */-->
+    <!--/* L'abbonamento e' un segnaposto, e la carta lo dice: niente da premere, niente prezzi. Dice il piano in
+         vigore (T9-D10), con la parola del suo valore: privacy.plan.<id>, una per ogni PlanInForce
+         (TheSubscriptionDoesNotLookLikeItWorksTest); non un rinnovo, che non esiste. L'unica data e' la fine della prova
+         di Premium, che esiste (dal 22/11): dentro alla parola, perche' la riga ha due posti, «Il tuo piano» e il piano. */-->
     <h2 class="page-section-h" th:text="#{privacy.plan.heading}">Subscription</h2>
     <section class="card soon-card">
         <p class="soon-card-top">
@@ -77,8 +79,12 @@
         <p class="muted" th:text="#{privacy.plan.body}">We do not ask for a card.</p>
         <p class="soon-card-plan" th:with="planKey=${'privacy.plan.' + plan.id()}">
             <span th:text="#{privacy.plan.yours}">Your plan</span>
-            <b th:text="#{${planKey}}">Free</b>
+            <b th:if="${trialEndsAt == null}" th:text="#{${planKey}}">Free</b>
+            <b th:if="${trialEndsAt != null}" th:with="until=${when.format(trialEndsAt, 'd MMM')}"
+               th:text="#{privacy.plan.trialUntil(${until})}">Premium trial until 6 Dec</b>
         </p>
+        <!--/* «I piani» (lotto 5): cosa fa ogni piano, senza prezzi; il solo collegamento della carta, e non si compra niente. */-->
+        <a th:replace="~{fragments/plan-needed :: seePlans('soon-card-link')}">See the plans</a>
     </section>
 
     <div class="card profile-rows privacy-erase">

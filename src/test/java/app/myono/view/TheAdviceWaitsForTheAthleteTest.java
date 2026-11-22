@@ -58,7 +58,7 @@ class TheAdviceWaitsForTheAthleteTest {
 
     private DashboardCommentController controller() {
         return new DashboardCommentController(comments, currentUser, mock(app.myono.service.PainFollowUp.class),
-                mock(app.myono.service.AthleteClock.class), touches);
+                mock(app.myono.service.AthleteClock.class), touches, mock(app.myono.service.AiBudgetGuard.class));
     }
 
     @Test

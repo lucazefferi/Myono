@@ -20,7 +20,7 @@ import app.myono.repository.AiCallRepository;
 
 /**
  * Quanto hanno speso le chiamate al modello, in token e in euro, per il menu laterale di chi è in
- * {@code AI_CONTEXT_ACCOUNTS}.
+ * {@code ADMIN_ACCOUNTS}.
  *
  * <p><b>Perché esiste.</b> Luca, 04/10: <i>«solo per Davide e Luca metterei un conteggio nel menu laterale
  * di token giornalieri spesi e token mensili spesi, ovviamente calcolando anche il costo in centesimi o in
@@ -77,8 +77,8 @@ public class AiSpendMeter {
     }
 
     /**
-     * I modelli che questa applicazione chiama, per prefisso: OpenAI risponde con il nome della versione
-     * («gpt-4.1-mini-2025-04-14»). gpt-4o-mini e gpt-4.1-mini ci sono perché il mese di ottobre è cominciato
+     * I modelli che questa applicazione chiama, per nome: OpenAI risponde con il nome della versione
+     * («gpt-4.1-mini-2025-04-14»), che prende il prezzo del suo nome ({@link #priceOf}). gpt-4o-mini e gpt-4.1-mini ci sono perché il mese di ottobre è cominciato
      * con loro: il modello è passato a gpt-4.1-mini il 04/10, e il 05/10 a gpt-6-luna. Il prezzo di
      * gpt-6-luna è quello dei listini pubblicati al lancio (22/09), letto il 05/10 senza la pagina di OpenAI,
      * che da dove si lavorava non si apriva: va confrontato con lei.
@@ -103,7 +103,7 @@ public class AiSpendMeter {
     }
 
     /**
-     * Il contatore del menu, o null per chi non è in {@code AI_CONTEXT_ACCOUNTS}: per loro nessuna query.
+     * Il contatore del menu, o null per chi non è admin ({@code ADMIN_ACCOUNTS}): per loro nessuna query.
      *
      * @param now il momento della pagina: oggi comincia alla mezzanotte dell'atleta, il mese il primo
      */
@@ -119,12 +119,32 @@ public class AiSpendMeter {
         return new AiSpend(chatModel, mine, all, PRICES_OF, USD_PER_EUR, new ArrayList<>(unpriced));
     }
 
+    /**
+     * Quanto ha speso ogni atleta di un elenco, oggi e nel mese del suo piano: per la pagina «Utenti» degli admin (22/11,
+     * DECISIONI 2026-11-21 (8), regola 9). Le righe le legge chi ha la pagina, una query per tutti gli atleti dell'elenco e
+     * mai una per atleta ({@code AdminUsersRepository.spendFrom}, dal mese del rinnovo di ognuno); qui si mettono in euro,
+     * con gli stessi prezzi del menu: due cifre diverse per la stessa spesa sarebbero una delle due falsa. Chi non ha speso
+     * niente non è nella mappa. Un modello che la tabella non ha non si conta, come nel menu.
+     */
+    public Map<UUID, AiSpend.Spent> forAthletes(List<? extends AiCallRepository.UserModelSpend> rows) {
+        if (rows == null || rows.isEmpty()) {
+            return Map.of();
+        }
+        Map<UUID, List<AiCallRepository.ModelSpend>> byAthlete = new LinkedHashMap<>();
+        for (AiCallRepository.UserModelSpend row : rows) {
+            byAthlete.computeIfAbsent(row.getUserId(), id -> new ArrayList<>()).add(row);
+        }
+        Map<UUID, AiSpend.Spent> spent = new LinkedHashMap<>();
+        byAthlete.forEach((id, mine) -> spent.put(id, spentOf(mine, new TreeSet<>())));
+        return spent;
+    }
+
     /** Le righe del registro, una per modello, sommate in una cifra per oggi e una per il mese. */
     private AiSpend.Spent spentOf(List<AiCallRepository.ModelSpend> rows, TreeSet<String> unpriced) {
         long todayTokens = 0;
         long monthTokens = 0;
-        BigDecimal todayDollars = BigDecimal.ZERO;
-        BigDecimal monthDollars = BigDecimal.ZERO;
+        BigDecimal todayEuros = BigDecimal.ZERO;
+        BigDecimal monthEuros = BigDecimal.ZERO;
         for (AiCallRepository.ModelSpend row : rows) {
             long todayIn = value(row.getTodayInput());
             long todayOut = value(row.getTodayOutput());
@@ -133,29 +153,81 @@ public class AiSpendMeter {
             todayTokens += todayIn + todayOut;
             monthTokens += monthIn + monthOut;
             // Una riga senza modello è un turno della chat interrotto fra un giro di strumenti e l'altro
-            // (AiBudgetGuard.recordRounds): ha risposto il modello della chat.
+            // (AiBudgetGuard.recordRounds): ha risposto il modello della chat. O una nota corretta, il suo embedding
+            // (AiBudgetGuard.recordInputTokens): contato al prezzo della chat, per eccesso, su poche centinaia di token.
             String model = row.getModel() == null ? chatModel : row.getModel();
-            Price price = priceOf(model);
-            if (price == null) {
+            BigDecimal today = euros(model, todayIn, value(row.getTodayCached()), todayOut);
+            if (today == null) {
                 if (monthIn + monthOut > 0) {
                     unpriced.add(model);
                 }
                 continue;
             }
-            todayDollars = todayDollars.add(price.dollars(todayIn, value(row.getTodayCached()), todayOut));
-            monthDollars = monthDollars.add(price.dollars(monthIn, value(row.getMonthCached()), monthOut));
+            todayEuros = todayEuros.add(today);
+            monthEuros = monthEuros.add(euros(model, monthIn, value(row.getMonthCached()), monthOut));
         }
-        return new AiSpend.Spent(new AiSpend.Figure(todayTokens, euros(todayDollars)),
-                new AiSpend.Figure(monthTokens, euros(monthDollars)));
+        return new AiSpend.Spent(new AiSpend.Figure(todayTokens, todayEuros),
+                new AiSpend.Figure(monthTokens, monthEuros));
     }
 
-    /** Il prezzo del modello, per prefisso del nome; null per un modello che la tabella non ha. */
+    /**
+     * Quanto costa in euro una chiamata, o una somma di chiamate dello stesso modello: la tabella {@link #PRICES} e il
+     * cambio {@link #USD_PER_EUR}, l'unico posto dove un prezzo diventa euro. Lo legge anche il tetto al mese dei piani
+     * ({@link MonthlySpend}, lotto 4): un prezzo solo, perché il menu degli admin e il tetto non dicano due cifre per la
+     * stessa spesa.
+     *
+     * @param input  i token in entrata, compresi quelli in cache
+     * @param cached quanti dell'entrata erano in cache
+     * @param output i token in uscita
+     * @return gli euro, o null per un modello che la tabella non ha
+     */
+    public static BigDecimal euros(String model, long input, long cached, long output) {
+        Price price = priceOf(model);
+        return price == null ? null : euros(price.dollars(input, cached, output));
+    }
+
+    /**
+     * Una versione datata di un modello della tabella: il nome, un trattino e la data, come OpenAI risponde
+     * («gpt-4.1-mini-2025-04-14»).
+     */
+    private static final java.util.regex.Pattern DATED = java.util.regex.Pattern.compile("-\\d{4}-\\d{2}-\\d{2}");
+
+    /**
+     * Il prezzo del modello: il nome della tabella, o lo stesso nome con la data della versione; null per un modello che
+     * la tabella non ha.
+     *
+     * <p><b>Non un prefisso qualunque</b> (revisione del 22/11): «gpt-6-luna-pro» prendeva il prezzo di «gpt-6-luna», e un
+     * modello nuovo che costa dieci volte tanto si contava come quello vecchio, senza che niente lo dicesse. Il prefisso
+     * serve solo alle versioni datate, e vale solo per quella forma.
+     */
     static Price priceOf(String model) {
         if (model == null) {
             return null;
         }
-        return PRICES.entrySet().stream().filter(entry -> model.startsWith(entry.getKey()))
+        Price exact = PRICES.get(model);
+        if (exact != null) {
+            return exact;
+        }
+        return PRICES.entrySet().stream()
+                .filter(entry -> model.startsWith(entry.getKey())
+                        && DATED.matcher(model.substring(entry.getKey().length())).matches())
                 .map(Map.Entry::getValue).findFirst().orElse(null);
+    }
+
+    /**
+     * Il modello della chat deve avere un prezzo, o l'applicazione non parte (revisione del 22/11). Il tetto al mese dei
+     * piani è in euro ({@link MonthlySpend}), e una chiamata di un modello senza prezzo valeva zero: un modello nuovo
+     * scritto in {@code spring.ai.openai.chat.options.model} prima della sua riga in {@link #PRICES} spegneva i tetti in
+     * euro di tutti, in silenzio.
+     *
+     * @throws IllegalStateException per un modello che la tabella non ha, con il nome e cosa fare
+     */
+    static void requirePrice(String chatModel) {
+        if (priceOf(chatModel) == null) {
+            throw new IllegalStateException("spring.ai.openai.chat.options.model is '" + chatModel
+                    + "', which has no price in AiSpendMeter.PRICES: the monthly caps in euros would count its calls as"
+                    + " free. Add its price (and PRICES_OF) before switching to it.");
+        }
     }
 
     private static BigDecimal euros(BigDecimal dollars) {

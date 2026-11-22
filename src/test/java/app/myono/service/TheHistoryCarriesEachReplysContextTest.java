@@ -29,6 +29,7 @@ import app.myono.repository.ChatMessageRepository;
 import app.myono.repository.ChatRepository;
 import app.myono.repository.ChatTurnContextRepository;
 import app.myono.repository.UserAccountRepository;
+import app.myono.security.AdminAccounts;
 
 /**
  * La pagina della chat porta a ogni risposta il suo contesto (04/10), letto in una query sola per tutte le
@@ -51,12 +52,12 @@ class TheHistoryCarriesEachReplysContextTest {
                 new ChatTurnContextRepository.Row("--- BEGIN ATHLETE DATA ---", null, "You are Myono.", 2, "[]")));
         UserAccountRepository accounts = mock(UserAccountRepository.class);
         when(accounts.findById(athlete)).thenReturn(Optional.of(
-                new UserAccount(athlete, "luca@example.com", "hash", "Luca", Instant.now())));
+                app.myono.TestAccounts.active(new UserAccount(athlete, "luca@example.com", "hash", "Luca", Instant.now()))));
         CoachReplyRenderer renderer = mock(CoachReplyRenderer.class);
         when(renderer.toSafeHtml(any())).thenAnswer(call -> call.getArgument(0));
 
         List<ChatMessageView> views = new ChatHistoryService(mock(ChatRepository.class), messages, renderer,
-                new ChatTurnContexts(rows, app.myono.TestJson.mapper(), accounts, "luca@example.com"))
+                new ChatTurnContexts(rows, app.myono.TestJson.mapper(), new AdminAccounts(accounts, "luca@example.com")))
                 .messagesOf(thread, athlete, 30);
 
         assertThat(views.get(0).context()).as("la domanda").isNull();

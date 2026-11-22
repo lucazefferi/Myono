@@ -189,6 +189,10 @@ Asked by Luca once the Developer Program was paid for and his Mac turned out too
 Xcode: *«GitHub, procedi col job»*. Nobody here needs a Mac — the workflow's `macos-15` runner is the
 Mac.
 
+**Two boxes since 22/11** (DECISIONI 2026-11-22 (11)): *Run workflow* from `main` has **android** (build, sign and publish
+the pilot APK) and **testflight** (build, sign and upload to TestFlight). One box builds and publishes only that platform;
+both do both; none builds and checks both, like a pull request, and publishes nothing.
+
 **How it works.** Running the `mobile` workflow by hand from `main` with **testflight** ticked builds
 the same unsigned Release package, in the `native` job, **with Xcode 26** (the runner picks 16.4 by itself, and
 App Store Connect refuses anything not built with the iOS 26 SDK: 409 on the first upload, 19/10); then
@@ -232,7 +236,7 @@ it already has, and Capacitor's template says 1.
 **Not run yet.** The job was written on 2026-10-19 without a Mac and with the GitHub Actions minutes
 exhausted: its first run is its test. What it can get wrong is in the log, step by step.
 
-> **Dal 22/11 l'identificativo è `app.myono.mobile`** (ramo `mobile-myono`, DECISIONI 2026-11-22 (6)): per Apple e Google è
+> **Dal 22/11 l'identificativo è `app.myono.mobile`** (ramo `mobile-myono`, DECISIONI 2026-11-22 (12)): per Apple e Google è
 > un'app nuova, non un aggiornamento della build 55 (`app.hybrx.mobile`). I passi qui sotto valgono con i nomi nuovi; quello
 > che si riusa e quello che si rifà è nella sezione «L'app nuova, dalla beta all'App Store e al Play Store».
 
@@ -275,7 +279,7 @@ At [developer.apple.com](https://developer.apple.com/account) and App Store Conn
    recoverable — revoke and make new ones — but the certificate and the profile **expire after a
    year**, and so does the upload until they are renewed.
 8. **Run it**: *Actions* → *Mobile validation* → *Run workflow*, branch `main`, tick
-   **testflight**.
+   **testflight** (and **android** too if the APK must be republished).
 9. **The testers**: App Store Connect → the app → *TestFlight*. Internal testers (up to 100, members
    of the team) need no review; external ones (up to 10,000, by email or public link) wait for Apple's
    Beta App Review on the first build, which asks for a demo account the reviewer can sign in with.
@@ -312,13 +316,19 @@ dei segreti sono quelli del workflow `mobile`, i valori non passano mai da una c
    riusa il suo `.p12`; altrimenti se ne fa uno nuovo (passo 3).
 4. **Il profilo App Store** si rifà per forza: è legato all'App ID. Fatto **dopo** aver acceso HealthKit (passo 4).
 5. **La scheda nuova** in App Store Connect: *New App*, iOS, nome Myono, Bundle ID `app.myono.mobile` (passo 5).
-6. **La chiave di App Store Connect** (`.p8`, ruolo App Manager) è della squadra: si riusa quella del 19/10.
+6. **La chiave di App Store Connect è nuova**, chiamata «Myono» (*Users and Access* → *Integrations* → *App Store Connect
+   API* → *Team Keys* → **+**, ruolo **App Manager**; passo 6 di «What Luca does, once»): il `.p8` si scarica una volta sola,
+   e si annotano *Key ID* e *Issuer ID*. Quella del 19/10 andrebbe ancora, perché è della squadra e non dell'app, ma porta il
+   nome di prima, e il nome di prima non deve comparire in niente di nuovo (Luca, 22/11). La vecchia si revoca con la pulizia
+   della build 55 (`DA-FARE.md` §89), insieme al resto del nome di prima, e non prima.
 7. **I segreti su GitHub con il nome nuovo**: GitHub non rinomina un segreto e non ne mostra il valore, quindi si
    ricreano incollando di nuovo i file. La variabile `MYONO_IOS_TEAM_ID`; i segreti `MYONO_IOS_CERT_P12_BASE64`,
    `MYONO_IOS_CERT_PASSWORD`, `MYONO_IOS_PROFILE_BASE64` (il profilo nuovo), `MYONO_ASC_KEY_ID`, `MYONO_ASC_ISSUER_ID`,
-   `MYONO_ASC_KEY_P8_BASE64`. Quelli `HYBRX_*` si cancellano dopo la prima build riuscita.
+   `MYONO_ASC_KEY_P8_BASE64` (la chiave nuova del passo 6). Quelli `HYBRX_*`, che dopo l'unione nessun workflow legge più,
+   restano come tutto il vecchio finché la build 55 è sui telefoni, e si cancellano con la sua pulizia (`DA-FARE.md` §89).
 8. **La build**: il ramo `mobile-myono` unito a `main`, poi *Actions* → *Mobile validation* → *Run workflow* da `main`
-   con **testflight** spuntato (servono i minuti di GitHub Actions: la build iPhone costa dieci volte).
+   con **testflight** spuntato, e **android** per l'APK del pilota (una spunta sola costruisce solo quella piattaforma;
+   servono i minuti di GitHub Actions: la build iPhone costa dieci volte).
 9. **I tester interni** si invitano di nuovo nella scheda nuova (*TestFlight* → *Internal Testing*). Ognuno installa l'app
    nuova, accede, dà di nuovo i permessi di Salute, e **cancella la vecchia a mano**: un identificativo nuovo non arriva
    come aggiornamento. Per qualche giorno le due app funzionano insieme: il server riconosce tutte e due.

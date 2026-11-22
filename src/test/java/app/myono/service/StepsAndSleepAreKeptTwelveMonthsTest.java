@@ -64,4 +64,21 @@ class StepsAndSleepAreKeptTwelveMonthsTest {
         assertThat(new SleepAverage(432, 200).hours()).isEqualTo(7);
         assertThat(new SleepAverage(432, 200).minutesPastTheHour()).isEqualTo(12);
     }
+
+    /** Revisione del 22/11: il grafico del check-up leggeva le notti anche a pilota spento, e diceva «Rilevato». */
+    @Test
+    @DisplayName("the nights of the check-up chart follow the pilot too: none with the pilot off")
+    void theChartNightsFollowThePilot() {
+        UUID athlete = UUID.randomUUID();
+        LocalDate from = LocalDate.of(2026, 11, 1);
+        LocalDate to = LocalDate.of(2026, 11, 22);
+        HealthSleepRepository sleep = mock(HealthSleepRepository.class);
+        when(sleep.nightsBetween(athlete, from, to))
+                .thenReturn(java.util.List.of(new app.myono.dto.HealthSleepView("apple-health", to, "Europe/Rome", 420)));
+
+        assertThat(new HealthSleepService(sleep, mock(HealthConsentRepository.class), true)
+                .nightsBetween(athlete, from, to)).hasSize(1);
+        assertThat(new HealthSleepService(sleep, mock(HealthConsentRepository.class), false)
+                .nightsBetween(athlete, from, to)).isEmpty();
+    }
 }

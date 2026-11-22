@@ -196,15 +196,19 @@
                       hx-encoding="multipart/form-data" hx-swap="none"
                       th:attr="hx-indicator=${'#gym-day-wait-' + k}, data-photo-sending=#{photo.sending},
                                data-photo-lost=#{photo.lost}"
-                      hx-disabled-elt="find button[type='submit']" data-photo-watch data-send-once>
+                      hx-disabled-elt="find button[type='submit']" data-photo-watch data-send-once
+                      th:with="photosOff=${aiLimits == null ? null : aiLimits.photos()}">
                     <p class="onboarding-gym-day-name" th:text="#{onboarding.gym.day(${k})}">Day 2</p>
-                    <label class="magic-fill-drop" th:for="${'gym-day-photo-' + k}">
-                        <input type="file" th:id="${'gym-day-photo-' + k}" name="photo" accept="image/*" multiple required>
+                    <label class="magic-fill-drop" th:for="${'gym-day-photo-' + k}" th:classappend="${photosOff != null} ? 'photo-off'" th:attr="aria-disabled=${photosOff != null} ? 'true' : null">
+                        <input type="file" th:id="${'gym-day-photo-' + k}" name="photo" accept="image/*" multiple required
+                               th:disabled="${photosOff != null}">
                         <span th:text="#{onboarding.gym.dayPhotos}">The photos of this day's schedule</span>
                     </label>
                     <p class="magic-fill-chosen" hidden th:attr="data-many=#{photo.chosen.many}"></p>
+                    <th:block th:if="${photosOff != null}"><div th:replace="~{fragments/plan-limit :: photos(${photosOff})}"></div></th:block>
                     <div th:id="${'gym-day-error-' + k}" data-photo-lost-here></div>
-                    <button class="btn btn-secondary" type="submit" th:text="#{plan.scan.submit}">Analyse</button>
+                    <button class="btn btn-secondary" type="submit" th:text="#{plan.scan.submit}"
+                            th:disabled="${photosOff != null}">Analyse</button>
                     <p class="magic-fill-status waiting-wrap htmx-indicator" th:id="${'gym-day-wait-' + k}">
                         <th:block th:replace="~{fragments/waiting :: wait('runner', #{plan.scan.analyzing})}"></th:block>
                     </p>

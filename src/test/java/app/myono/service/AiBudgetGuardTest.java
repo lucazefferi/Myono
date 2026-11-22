@@ -6,7 +6,6 @@ import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
-import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 
 import java.time.Instant;
@@ -23,6 +22,7 @@ import app.myono.model.UserAccount;
 import app.myono.repository.AiCallRepository;
 import app.myono.repository.AiCallMoment;
 import app.myono.repository.UserAccountRepository;
+import app.myono.security.AdminAccounts;
 import app.myono.util.IdGenerator;
 import app.myono.util.RateLimiter;
 
@@ -50,7 +50,9 @@ class AiBudgetGuardTest {
         ledger = TestLedger.on(calls);
         // 3 a minute, 5 a day each, 50 across the platform, 2 at once.
         guard = new AiBudgetGuard(
-                calls, new RateLimiter(), new IdGenerator(), TestClocks.utc(), accounts, "", 3, 5, 4, 5, 5, 4, 5, 50, 2, 0, 30, 0);
+                calls, new RateLimiter(), new IdGenerator(), TestClocks.utc(), TestPlans.of(accounts, AdminAccounts.none()),
+                TestCaps.same(5, 4, 5, 0), TestCaps.monthly(calls),
+                3, 50, 2, 0, 30);
     }
 
     @Test
@@ -220,10 +222,13 @@ class AiBudgetGuardTest {
     void anExemptAccountReadsFull() {
         UUID founder = UUID.randomUUID();
         UserAccount account = Mockito.mock(UserAccount.class);
+        when(account.isEnabled()).thenReturn(true);
         when(account.getEmail()).thenReturn("Founder@Example.com");
         when(accounts.findById(founder)).thenReturn(Optional.of(account));
         AiBudgetGuard esente = new AiBudgetGuard(
-                calls, new RateLimiter(), new IdGenerator(), TestClocks.utc(), accounts, "founder@example.com", 3, 5, 4, 5, 5, 4, 5, 50, 2, 0, 30, 0);
+                calls, new RateLimiter(), new IdGenerator(), TestClocks.utc(), TestPlans.of(accounts, new AdminAccounts(accounts, "founder@example.com")),
+                TestCaps.same(5, 4, 5, 0), TestCaps.monthly(calls),
+                3, 50, 2, 0, 30);
 
         AiBudgetGuard.Allowance left = esente.allowance(founder);
         assertThat(left.unlimited()).isTrue();
@@ -305,14 +310,16 @@ class AiBudgetGuardTest {
     void aConfiguredAccountIsExempt() {
         UUID founder = UUID.randomUUID();
         UserAccount account = Mockito.mock(UserAccount.class);
+        when(account.isEnabled()).thenReturn(true);
         when(account.getEmail()).thenReturn("Founder@Example.com");
         when(accounts.findById(founder)).thenReturn(Optional.of(account));
         // Far past any cap.
         ledger.called(founder, "chat", 50);
 
         var exempt = new AiBudgetGuard(calls, new RateLimiter(), new IdGenerator(),
-                TestClocks.utc(), accounts,
-                " founder@example.com , tester@example.com ", 3, 5, 4, 5, 5, 4, 5, 0, 2, 0, 30, 0);
+                TestClocks.utc(), TestPlans.of(accounts, new AdminAccounts(accounts, " founder@example.com , tester@example.com ")),
+                TestCaps.same(5, 4, 5, 0), TestCaps.monthly(calls),
+                3, 0, 2, 0, 30);
 
         assertThat(exempt.checkAllowance(founder))
                 .as("the address is matched case-insensitively and trimmed")
@@ -324,27 +331,36 @@ class AiBudgetGuardTest {
     void othersStillHitTheCap() {
         UUID other = UUID.randomUUID();
         UserAccount account = Mockito.mock(UserAccount.class);
+        when(account.isEnabled()).thenReturn(true);
         when(account.getEmail()).thenReturn("someone@example.com");
         when(accounts.findById(other)).thenReturn(Optional.of(account));
         ledger.called(other, "chat", 50);
 
         var exempt = new AiBudgetGuard(calls, new RateLimiter(), new IdGenerator(),
-                TestClocks.utc(), accounts,
-                "founder@example.com", 3, 5, 4, 5, 5, 4, 5, 0, 2, 0, 30, 0);
+                TestClocks.utc(), TestPlans.of(accounts, new AdminAccounts(accounts, "founder@example.com")),
+                TestCaps.same(5, 4, 5, 0), TestCaps.monthly(calls),
+                3, 0, 2, 0, 30);
 
         assertThat(exempt.checkAllowance(other)).isEqualTo(AiBudgetGuard.Refusal.DAILY_CAP_REACHED);
     }
 
+    /**
+     * Until 22/11 this said «with nothing configured, no account is looked up at all». Since then the plan in force
+     * decides the ceilings and who is without limits, and reading it is what starts a new account's trial
+     * ({@link AthletePlans}), so the account is read; but once for ten minutes, never before every call.
+     */
     @Test
-    @DisplayName("with nothing configured, no account is looked up at all")
-    void noConfigurationMeansNoLookup() {
+    @DisplayName("an account is looked up once, not before every model call")
+    void oneLookupNotOnePerCall() {
+        UUID someone = UUID.randomUUID();
 
-        guard.checkAllowance(UUID.randomUUID());
+        guard.checkAllowance(someone);
+        guard.adviceAllowance(someone);
+        guard.checkAllowance(someone);
 
-        // The common case in production, and it must cost nothing: an extra read of the users
-        // table before every model call, to support a feature nobody has switched on, is the kind
-        // of thing that is invisible until it is the reason a page is slow.
-        verifyNoInteractions(accounts);
+        // An extra read of the users table before every model call is the kind of thing that is invisible until it
+        // is the reason a page is slow.
+        Mockito.verify(accounts, Mockito.atMost(1)).findById(any(UUID.class));
     }
 
     @Test
@@ -352,14 +368,16 @@ class AiBudgetGuardTest {
     void exemptAccountsStillHitThePlatformCeiling() {
         UUID founder = UUID.randomUUID();
         UserAccount account = Mockito.mock(UserAccount.class);
+        when(account.isEnabled()).thenReturn(true);
         when(account.getEmail()).thenReturn("founder@example.com");
         when(accounts.findById(founder)).thenReturn(Optional.of(account));
         // Their own allowance is irrelevant - they are exempt from it. The deployment's is not.
         when(calls.countCappedAcrossAllUsers(any(Instant.class), anyString(), anyString())).thenReturn(50L);
 
         var exempt = new AiBudgetGuard(calls, new RateLimiter(), new IdGenerator(),
-                TestClocks.utc(), accounts,
-                "founder@example.com", 3, 5, 4, 5, 5, 4, 5, 50, 2, 0, 30, 0);
+                TestClocks.utc(), TestPlans.of(accounts, new AdminAccounts(accounts, "founder@example.com")),
+                TestCaps.same(5, 4, 5, 0), TestCaps.monthly(calls),
+                3, 50, 2, 0, 30);
 
         // Exemption used to return early and skip the ceiling with it, so the one limit that bounds
         // the bill however many accounts exist did not apply to the accounts allowed to call freely.
@@ -375,7 +393,9 @@ class AiBudgetGuardTest {
     @DisplayName("a platform cap of zero means no platform cap")
     void zeroDisablesThePlatformCap() {
         var unlimited = new AiBudgetGuard(calls, new RateLimiter(), new IdGenerator(),
-                TestClocks.utc(), accounts, "", 3, 5, 4, 5, 5, 4, 5, 0, 2, 0, 30, 0);
+                TestClocks.utc(), TestPlans.of(accounts, AdminAccounts.none()),
+                TestCaps.same(5, 4, 5, 0), TestCaps.monthly(calls),
+                3, 0, 2, 0, 30);
         when(calls.countCappedAcrossAllUsers(any(Instant.class), anyString(), anyString())).thenReturn(999_999L);
 
         assertThat(unlimited.checkAllowance(athlete)).isNull();
@@ -400,8 +420,9 @@ class AiBudgetGuardTest {
                 .thenReturn(java.util.List.of(TestLedger.tokensOf("chat", 400_000, 0)));
 
         var capped = new AiBudgetGuard(calls, new RateLimiter(), new IdGenerator(),
-                TestClocks.utc(), accounts, "",
-                3, 5, 4, 5, 5, 4, 5, 50, 2, 400_000, 30, 0);
+                TestClocks.utc(), TestPlans.of(accounts, AdminAccounts.none()),
+                TestCaps.same(5, 4, 5, 0), TestCaps.monthly(calls),
+                3, 50, 2, 400_000, 30);
 
         assertThat(capped.checkAllowance(athlete))
                 .as("dentro la propria quota, e la piattaforma ha comunque speso la giornata")
@@ -439,7 +460,7 @@ class AiBudgetGuardTest {
         java.util.concurrent.atomic.AtomicInteger ledger =
                 new java.util.concurrent.atomic.AtomicInteger();
         when(calls.momentsFor(any(), any())).thenAnswer(invocation -> java.util.Collections.nCopies(ledger.get(),
-                new AiCallMoment(Instant.now().minusSeconds(1), "chat", 0L)));
+                new AiCallMoment(Instant.now().minusSeconds(1), "chat", 0L, null, null, null)));
         when(calls.countCappedAcrossAllUsers(any(Instant.class), anyString(), anyString())).thenReturn(0L);
         when(calls.save(any(AiCall.class))).thenAnswer(invocation -> {
             Thread.sleep(2);

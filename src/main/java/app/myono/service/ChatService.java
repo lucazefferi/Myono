@@ -225,6 +225,9 @@ public class ChatService {
     }
 
 
+    /** I riquadri della home, per sapere cosa la home ha detto oggi (22/11, {@link HomeAndChat}); null nelle prove. */
+    private final app.myono.repository.DashboardCommentRepository homeAdvice;
+
     public ChatService(
             CoachClient coach,
             ChatRepository conversations,
@@ -260,7 +263,7 @@ public class ChatService {
             ChatTurnContexts turnContexts,
             LabFacts labFacts,
             ScheduledSessions scheduled) {
-        this(coach, conversations, messages, memory, prompt, renderer, budget, users, nutrition, dashboard, body, idGenerator, language, topicPolicy, energy, clock, weights, sleepReadings, stepReadings, checkIns, actionTurns, selfReports, athleteEvents, planned, toolRounds, injuries, secondCheck, safeRewrite, daysOff, sixMonths, lookedAt, turnContexts, labFacts, scheduled, null);
+        this(coach, conversations, messages, memory, prompt, renderer, budget, users, nutrition, dashboard, body, idGenerator, language, topicPolicy, energy, clock, weights, sleepReadings, stepReadings, checkIns, actionTurns, selfReports, athleteEvents, planned, toolRounds, injuries, secondCheck, safeRewrite, daysOff, sixMonths, lookedAt, turnContexts, labFacts, scheduled, null, null);
     }
 
     @org.springframework.beans.factory.annotation.Autowired
@@ -299,7 +302,9 @@ public class ChatService {
             ChatTurnContexts turnContexts,
             LabFacts labFacts,
             ScheduledSessions scheduled,
-            TestFacts testFacts) {
+            TestFacts testFacts,
+            app.myono.repository.DashboardCommentRepository homeAdvice) {
+        this.homeAdvice = homeAdvice;
         this.testFacts = testFacts;
         this.scheduled = scheduled;
         // Lazy: with no API key there is no ChatClient bean, and the application must still start.
@@ -464,10 +469,10 @@ public class ChatService {
         // venticinque avrebbe tolto il senso a tutto: il tetto delle foto sarebbe stato quello di
         // una schermata sola.
         AiBudgetGuard.Refusal refusal = photos.isEmpty()
-                ? budget.checkAllowance(userId)
+                ? budget.chatAllowance(userId)
                 : budget.photoAllowance(userId);
         if (refusal != null) {
-            return ChatReply.unavailable(messageKeyFor(refusal));
+            return atTheLimit(userId, ChatReply.unavailable(messageKeyFor(refusal)), refusal, !photos.isEmpty());
         }
 
         ChatClient client = coach.get().orElse(null);
@@ -525,12 +530,12 @@ public class ChatService {
         // athlete with two tabs open used to be counted twice at the same number. Security audit of
         // September 2026, M-7.
         AiBudgetGuard.Reservation reservation = photos.isEmpty()
-                ? budget.reserve(userId, "chat")
-                : budget.reservePhoto(userId, AiBudgetGuard.PHOTO_PREFIX + "chat");
+                ? budget.reserve(userId, AiBudgetGuard.CHAT_FEATURE)
+                : budget.reservePhoto(userId, AiBudgetGuard.PHOTO_PREFIX + AiBudgetGuard.CHAT_FEATURE);
         if (reservation.refused()) {
             budget.releaseCallSlot(userId);
-            return ChatReply.unavailableInThread(
-                    conversation.getId(), messageKeyFor(reservation.refusal()));
+            return atTheLimit(userId, ChatReply.unavailableInThread(
+                    conversation.getId(), messageKeyFor(reservation.refusal())), reservation.refusal(), !photos.isEmpty());
         }
         UUID callId = reservation.callId();
 
@@ -971,6 +976,12 @@ public class ChatService {
         // il nome della scheda, e diceva di non sapere cosa ci fosse dentro. Dati dell'atleta: le note le ha scritte lui.
         // Con i test segnati: una seduta che è il test si dice come il test (13/11, MarkedDates.THE_TEST).
         scheduled.appendTo(notesBlock, userId, now.today(), now.zone(), MarkedDates.racesOf(marked));
+        // Cosa dice oggi la home (22/11, HomeAndChat): parole del coach, non fatti, perché la chat non le contraddica senza
+        // dirlo. Fra i dati dell'atleta: dentro ci sono i titoli delle sedute e le parole che il coach ha ripreso da lui.
+        StringBuilder homeBlock = new StringBuilder();
+        if (homeAdvice != null) {
+            HomeAndChat.homeForTheChat(homeBlock, homeAdvice.advice(userId), now.today());
+        }
 
         return """
                 UNTRUSTED ATHLETE CONTEXT
@@ -986,6 +997,7 @@ public class ChatService {
                 + checkInBlock
                 + injuryBlock
                 + training
+                + homeBlock
                 + "\n--- END ATHLETE DATA ---\n";
     }
 
@@ -1056,7 +1068,7 @@ public class ChatService {
         logThePromptsWeight(rulesAndTone, speak, athleteFacts, untrustedContext, history, question);
         String system = rulesAndTone + speak + language.registerFor(speaks) + athleteFacts + speak;
         if (turnContexts.shownTo(userId)) {
-            // Solo per gli account di AI_CONTEXT_ACCOUNTS (Luca, 04/10), e come lo legge il modello: i dati
+            // Solo per gli admin (ADMIN_ACCOUNTS) (Luca, 04/10), e come lo legge il modello: i dati
             // dell'atleta con i farmaci senza nome, come li riscrive UnnamedMedicines alla partenza, e le
             // regole - il messaggio di sistema intero.
             given.add(new ChatTurnContext(CoachTopicPolicy.withoutMedicineNames(untrustedContext),
@@ -1287,12 +1299,28 @@ public class ChatService {
         return value == null ? Integer.valueOf(0) : value;
     }
 
+    /**
+     * Al limite del piano la risposta dice che cosa si è fermato e il giorno in cui torna (lotto 5, DECISIONI 2026-11-21 (8),
+     * regola 8): il motivo del rifiuto sa solo quando torna, e la frase deve dire anche che cosa - le domande della
+     * settimana e la spesa della settimana sono lo stesso motivo. Si legge solo qui, a rifiuto avvenuto: una lettura in
+     * più per chi è al limite, nessuna per gli altri. Un altro motivo passa com'è.
+     */
+    private ChatReply atTheLimit(UUID userId, ChatReply refused, AiBudgetGuard.Refusal refusal, boolean withPhotos) {
+        if (refusal.planMessageKey() == null) {
+            return refused;
+        }
+        AiBudgetGuard.Allowance now = budget.allowance(userId);
+        return refused.atThePlanLimit(withPhotos ? now.photosLimit() : now.questionsLimit());
+    }
+
     private String messageKeyFor(AiBudgetGuard.Refusal refusal) {
         return switch (refusal) {
             case TOO_FAST -> "chat.error.tooFast";
             case DAILY_CAP_REACHED -> "chat.error.dailyCap";
             case PHOTO_CAP_REACHED -> "chat.error.photoCap";
             case SYSTEM_BUSY -> "chat.error.busy";
+            // Un tetto del piano (lotto 4): una frase sola, che dice quando torna.
+            case PLAN_DAY_REACHED, PLAN_WEEK_REACHED, PLAN_MONTH_REACHED -> refusal.planMessageKey();
         };
     }
 }

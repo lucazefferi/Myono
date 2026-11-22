@@ -31,7 +31,7 @@ public record HealthSleepView(String provider, LocalDate date, String timeZone, 
      */
     public static final String NOT_YET = asHoursAndMinutes(0);
 
-    private static String asHoursAndMinutes(int minutes) {
+    public static String asHoursAndMinutes(int minutes) {
         return (minutes / 60) + "h " + String.format(Locale.ROOT, "%02d", minutes % 60) + "m";
     }
 }

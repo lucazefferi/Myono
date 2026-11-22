@@ -49,10 +49,11 @@ class AnAthletesDataLeavesWholeIT extends DatabaseIntegrationTestBase {
     /**
      * Le tabelle che non escono, e il perché: non sono dati che l'atleta ci ha dato, o sono una chiave.
      * {@code persistent_logins} è il segreto del «ricordami», {@code exercise_catalog} il catalogo degli
-     * esercizi, lo stesso per tutti, {@code app_releases} il numero delle versioni del sito (V202, 04/11).
+     * esercizi, lo stesso per tutti, {@code app_releases} il numero delle versioni del sito (V202, 04/11),
+     * {@code feature_uses} i contatori senza chi della pagina «App» (V246).
      */
     private static final Set<String> NOT_EXPORTED = Set.of("flyway_schema_history", "persistent_logins",
-            "exercise_catalog", "app_releases");
+            "exercise_catalog", "app_releases", "feature_uses");
 
     /**
      * Le colonne che non escono. L'hash della password e il gettone di un lavoro di
@@ -62,7 +63,9 @@ class AnAthletesDataLeavesWholeIT extends DatabaseIntegrationTestBase {
     private static final Map<String, Set<String>> OMITTED = Map.of(
             "users", Set.of("password_hash"),
             "import_jobs", Set.of("claim_token", "stored_path"),
-            "ai_memory", Set.of("embedding"));
+            "ai_memory", Set.of("embedding"),
+            // Chi ha cambiato il piano o lo stato (V246) è un admin, un'altra persona: la riga esce, il suo id no.
+            "account_changes", Set.of("actor_id"));
 
     /** La colonna di una tabella figlia che nomina la madre, e la madre. */
     private record Parent(String column, String table) {

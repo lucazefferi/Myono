@@ -230,6 +230,31 @@ class TheCoachReadsTheLapsTest {
         assertThat(rich.toString()).doesNotContain(DashboardCommentService.ONLY_THE_BASICS);
     }
 
+    /**
+     * Il segno solo sulle sedute di cui si sono cercati i giri (22/11): le altre, piu' vecchie, il riquadro le elenca per
+     * contesto senza i giri, e il segno diceva «niente giri» anche di una seduta che li aveva. E' la regola della riga che
+     * chiede gli screenshot sotto la carta, che guarda la seduta piu' recente.
+     */
+    @Test
+    @DisplayName("il segno «solo distanza, tempo e passo» va solo sulle sedute di cui si sono cercati i giri")
+    void theMarkIsOnlyWhereTheLapsWereLookedFor() {
+        ActivityQueryService activities = mock(ActivityQueryService.class);
+        ActivitySummary newest = new ActivitySummary(UUID.randomUUID(), Instant.parse("2026-11-21T14:44:00Z"),
+                SportType.RUNNING.id(), null, 2293, 7010.0, 327.0, null, null, null, null, null, 574,
+                "HEALTHKIT", null, null, null, null);
+        ActivitySummary older = new ActivitySummary(UUID.randomUUID(), Instant.parse("2026-11-19T14:44:00Z"),
+                SportType.RUNNING.id(), null, 1800, 5000.0, 360.0, null, null, null, null, null, 400,
+                "HEALTHKIT", null, null, null, null);
+        when(activities.lapsOf(eq(ATHLETE), any())).thenReturn(Map.of());
+
+        StringBuilder text = new StringBuilder();
+        home(activities).appendSessions(text, ATHLETE, List.of(newest, older), 1, ROME, LocalDate.of(2026, 11, 21));
+
+        assertThat(text.toString().split(java.util.regex.Pattern.quote(DashboardCommentService.ONLY_THE_BASICS), -1))
+                .as("una volta, sotto la seduta di cui si sono cercati i giri")
+                .hasSize(2);
+    }
+
     @Test
     @DisplayName("la carta dell'ultima seduta legge i lap della seduta, sotto al suo riepilogo")
     void theLastSessionCardReadsTheLaps() {

@@ -138,7 +138,8 @@ class DailyCheckInServiceTest {
     void readsBoundedTenantHistory() {
         UUID athlete = UUID.randomUUID();
         LocalDate end = LocalDate.of(2026, 8, 26);
-        LocalDate start = end.minusDays(89);
+        // Sei giorni prima del periodo, per la media del primo giorno disegnato (22/11).
+        LocalDate start = end.minusDays(89 + 6);
         DailyCheckIn stored = new DailyCheckIn(
                 athlete,
                 end.minusDays(2),
@@ -166,7 +167,7 @@ class DailyCheckInServiceTest {
     void normalisesHistoryRange() {
         UUID athlete = UUID.randomUUID();
         LocalDate end = LocalDate.of(2026, 8, 26);
-        LocalDate start = end.minusDays(29);
+        LocalDate start = end.minusDays(29 + 6);
 
         when(athleteClock.wakingDay(athlete)).thenReturn(end);
         when(repository.findHistory(athlete, start, end)).thenReturn(List.of());

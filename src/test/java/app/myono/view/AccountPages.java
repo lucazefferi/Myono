@@ -200,14 +200,15 @@ public final class AccountPages {
     /** {@code /privacy}: il controller vero, la cancellazione finta. */
     public static final class Privacy {
         public final app.myono.service.GdprService gdpr = mock(app.myono.service.GdprService.class);
-        public final app.myono.service.UserService users = mock(app.myono.service.UserService.class);
+        public final app.myono.service.AthletePlans plans = mock(app.myono.service.AthletePlans.class);
         private final MockMvc mvc;
 
         public Privacy() {
             CurrentUserProvider current = mock(CurrentUserProvider.class);
             when(current.get()).thenReturn(new CurrentUser(ATHLETE, "giulia@example.com", "Giulia", Role.USER));
-            when(users.planOf(ATHLETE)).thenReturn(app.myono.model.AthletePlan.FREE);
-            mvc = MockMvcBuilders.standaloneSetup(new app.myono.controller.PrivacyController(gdpr, users, current,
+            when(plans.inForce(ATHLETE)).thenReturn(
+                    new app.myono.service.AthletePlans.InForce(app.myono.model.PlanInForce.FREE, null, null));
+            mvc = MockMvcBuilders.standaloneSetup(new app.myono.controller.PrivacyController(gdpr, plans, current,
                     mock(app.myono.security.SessionTerminator.class),
                     new app.myono.security.PasswordAttempts(new RateLimiter()))).build();
         }

@@ -262,7 +262,7 @@ public class CoachLongView {
     }
 
     /**
-     * Le pesate che disegna la pagina del peso, dalla più vecchia: gli ultimi
+     * Le pesate che legge il coach, dalla più vecchia (fino al 22/11 le stesse del grafico della pagina): gli ultimi
      * {@value WeightLogService#DAYS_ON_CHART} giorni, al massimo le {@value WeightLogService#MOST_POINTS}
      * più recenti ({@link WeightLogService#readingsOnChart}).
      */

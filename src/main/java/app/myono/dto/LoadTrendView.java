@@ -214,8 +214,13 @@ public record LoadTrendView(String exerciseName, List<Session> sessions) {
     private List<SmoothPath.Point> points(double left, double right, double top, double bottom) {
         int n = sessions.size();
         List<SmoothPath.Point> out = new java.util.ArrayList<>(n);
+        // Ogni seduta al suo giorno (22/11, la regola dei grafici): una accanto all'altra, tre settimane di pausa erano un
+        // passo come gli altri. Sedute tutte nello stesso istante: a passi uguali.
+        long span = n < 2 ? 0 : java.time.Duration.between(sessions.get(0).when(), sessions.get(n - 1).when()).getSeconds();
         for (int i = 0; i < n; i++) {
-            double x = n == 1 ? (left + right) / 2 : left + (right - left) * i / (n - 1.0);
+            double share = n == 1 ? 0.5 : span <= 0 ? i / (n - 1.0)
+                    : java.time.Duration.between(sessions.get(0).when(), sessions.get(i).when()).getSeconds() / (double) span;
+            double x = left + (right - left) * share;
             out.add(new SmoothPath.Point(x, y(sessions.get(i).kg(), top, bottom)));
         }
         return out;

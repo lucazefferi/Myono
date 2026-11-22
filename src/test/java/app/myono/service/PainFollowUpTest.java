@@ -166,4 +166,22 @@ class PainFollowUpTest {
                 .extracting(PainFollowUp.Added::line).isEqualTo("Zona lombare, 7 su 10: da quando l'hai segnato hai"
                         + " aggiunto una seduta che carica la zona. Con questo dolore si fa più leggera.");
     }
+
+    @Test
+    @DisplayName("Gratuito (22/11, lotto 6): nessuna riga dei DOMS né delle sedute nuove sotto un dolore, e niente si calcola")
+    void theFreePlanProposesNothingForAPain() {
+        followUp.setPlanFeatures(TestPlans.on(app.myono.model.PlanInForce.FREE));
+
+        assertThat(followUp.domsLine(ATHLETE, NOW, Locale.ITALIAN)).isEmpty();
+        assertThat(followUp.addedFor(ATHLETE, List.of(), NOW, Locale.ITALIAN)).isEmpty();
+        org.mockito.Mockito.verifyNoInteractions(rearrangements);
+
+        for (app.myono.model.PlanInForce plan : TestPlans.FROM_PRO) {
+            followUp.setPlanFeatures(TestPlans.on(plan));
+            followUp.domsLine(ATHLETE, NOW, Locale.ITALIAN);
+        }
+        org.mockito.Mockito.verify(rearrangements, org.mockito.Mockito.times(TestPlans.FROM_PRO.size()))
+                .forDoms(org.mockito.ArgumentMatchers.eq(ATHLETE), org.mockito.ArgumentMatchers.any(),
+                        org.mockito.ArgumentMatchers.any(), org.mockito.ArgumentMatchers.any());
+    }
 }

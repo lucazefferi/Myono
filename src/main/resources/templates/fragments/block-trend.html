@@ -44,7 +44,9 @@
             <span class="trend-since" th:text="#{trend.since(${trend.first().dayLabel(#locale)})}">dal 4 ago</span>
         </p>
 
-        <svg class="trend-chart" viewBox="0 0 320 108" role="img"
+        <div class="chart-touch" data-chart-touch>
+        <div th:replace="~{fragments/chart-touch :: bubble}"></div>
+        <svg class="trend-chart" viewBox="0 0 320 108" role="img" tabindex="0"
              th:attr="aria-label=#{block.trend.chartLabel(${blockName},
                                                          ${trend.label(trend.first().value(), #locale)},
                                                          ${trend.label(trend.latest().value(), #locale)})}">
@@ -56,7 +58,20 @@
             <path class="trend-line" fill="none" th:attr="d=${trend.path()}"/>
             <circle class="trend-dot" r="4" th:each="dot : ${trend.dots()}" th:attr="cx=${dot.x()}, cy=${dot.y()}"/>
             <circle class="trend-dot is-last" r="4" th:attr="cx=${trend.lastDot().x()}, cy=${trend.lastDot().y()}"/>
+            <line class="chart-guide" hidden x1="0" x2="0" y1="6" y2="100"/>
+            <circle class="chart-hit" r="6" hidden cx="0" cy="0"/>
         </svg>
+        <!--/* I punti che il dito trova (22/11), con le parole delle righe sotto. */-->
+        <ol class="chart-points" hidden>
+            <li th:each="dot, at : ${trend.dots()}" th:with="seduta=${trend.sessions()[at.index]}"
+                th:attr="data-x=${dot.x()}, data-y=${dot.y()}">
+                <span data-when th:text="${seduta.dayLabel(#locale)}">20 set</span>
+                <span data-value th:text="${trend.label(seduta.value(), #locale)}">4:29</span>
+                <span data-sub th:text="${time} ? #{block.trend.best.time(${trend.label(seduta.best(), #locale)}, ${seduta.reps()})}
+                                       : #{block.trend.best.distance(${trend.label(seduta.best(), #locale)}, ${seduta.reps()})}">la più veloce 4:26 · 6 ripetute</span>
+            </li>
+        </ol>
+        </div>
         <p class="trend-span">
             <span th:text="${trend.first().dayLabel(#locale)}">4 ago</span>
             <span th:text="${trend.latest().dayLabel(#locale)}">20 set</span>

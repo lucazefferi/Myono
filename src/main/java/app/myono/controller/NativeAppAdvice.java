@@ -65,7 +65,7 @@ public class NativeAppAdvice {
     }
 
     /** Package-private so a test can ask the question without building a request. */
-    static boolean isNative(String userAgent) {
+    public static boolean isNative(String userAgent) {
         return userAgent != null && CONTAINER.matcher(userAgent).find();
     }
 }

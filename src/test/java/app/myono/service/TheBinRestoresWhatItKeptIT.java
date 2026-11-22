@@ -55,9 +55,14 @@ class TheBinRestoresWhatItKeptIT extends DatabaseIntegrationTestBase {
                 TrashRepository.CARD, TrashRepository.DIET_PLAN)) {
             Set<String> named = tree.inOrder().stream().map(TrashRepository.Tree::table).collect(Collectors.toSet());
             for (String table : named) {
+                // Senza i pezzi di un'ipertabella di TimescaleDB (22/11): ogni pezzo di telemetry_samples porta la sua copia
+                // della chiave verso activities, e c'è solo se un'altra IT ha già scritto una serie - la prova era rossa
+                // secondo l'ordine delle classi. Il pezzo è la stessa tabella, che l'albero ha già.
                 List<String> cascaded = jdbc.queryForList("""
-                        SELECT conrelid::regclass::text FROM pg_constraint
+                        SELECT conrelid::regclass::text FROM pg_constraint c
                         WHERE contype = 'f' AND confdeltype = 'c' AND confrelid = CAST(? AS regclass)
+                          AND NOT EXISTS (SELECT 1 FROM pg_class r JOIN pg_namespace n ON n.oid = r.relnamespace
+                                          WHERE r.oid = c.conrelid AND n.nspname = '_timescaledb_internal')
                         """, String.class, table);
                 assertThat(cascaded).as("le figlie di " + table)
                         .allMatch(child -> named.contains(child) || NOT_KEPT.containsKey(child));

@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<!--
+  «Utenti», solo per gli admin (22/11, DECISIONI 2026-11-21 (8), regola 9; DA-FARE §97, lotto 2), come la cattura approvata
+  da Luca: la testata con i due totali, «In attesa» con «Attiva», «Iscritti» con il piano in vigore a destra e due righe
+  piccole - la spesa dell'AI di oggi e del mese sul tetto del piano, poi l'ultimo accesso e le aperture -, e sotto la frase
+  per l'altro admin. Le righe sono quelle dell'account (.record-tile.body-row in .card.profile-rows).
+
+  Chi arriva qui e' admin: lo dice AdminGate, prima del controller. La riga dell'altro admin non e' un collegamento, e il
+  server rifiuta comunque un cambio sulla sua riga (AdminUsers): il disegno non e' il confine.
+
+  IL FOGLIO DEL PIANO E' UNO, SCELTO DAL SERVER (?piano=<id>): la riga porta all'indirizzo con il foglio aperto, e senza
+  script il foglio e' un pannello nel flusso con la X che torna alla pagina. Uno per pagina e non uno per riga, perche'
+  l'elenco cresce con gli iscritti (src/main/resources/CLAUDE.md: si inietta quando l'elenco e' illimitato).
+-->
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout :: page(~{::title}, ~{::main})}" lang="en">
+<head>
+    <title th:text="#{admin.users.title}">Users</title>
+</head>
+<body>
+<main class="app-shell admin-users">
+    <div th:replace="~{fragments/back-link :: back(@{/dashboard})}">Back.</div>
+
+    <header class="page-top">
+        <h1 class="page-title" th:text="#{admin.users.title}">Users</h1>
+        <p class="muted" th:text="#{admin.users.lead(${users.enrolled()}, ${users.pending()})}">9 members, 1 waiting.</p>
+    </header>
+
+    <p class="muted" th:if="${users.waiting().isEmpty() and users.members().isEmpty()}"
+       th:text="#{admin.users.empty}">No accounts to show.</p>
+
+    <section th:unless="${users.waiting().isEmpty()}">
+        <h2 class="page-section-h" th:text="#{admin.users.waiting}">Waiting</h2>
+        <div class="card profile-rows">
+            <ul class="record-list">
+                <li class="record-tile body-row" th:each="line : ${users.waiting()}">
+                    <div class="record-open">
+                        <span class="record-head">
+                            <span class="record-what" th:text="${line.name()}">Paolo M.</span>
+                            <span class="record-sub"
+                                  th:text="${line.daysSinceJoined() == 0} ? #{admin.users.joinedToday}
+                                           : (${line.daysSinceJoined() == 1} ? #{admin.users.joinedYesterday}
+                                           : #{admin.users.joinedDaysAgo(${line.daysSinceJoined()})})">Joined yesterday</span>
+                        </span>
+                    </div>
+                    <!--/* Un account con l'email di un admin non si attiva da qui (Luca, 22/11): la registrazione non verifica
+                         l'email, e il server lo rifiuta comunque (AdminUsers.activate). Si attiva con un comando SQL. */-->
+                    <span class="record-state" th:if="${line.adminEmail()}"
+                          th:text="#{admin.users.adminEmail}">Admin email: activated only by hand</span>
+                    <form class="record-erase" method="post" th:unless="${line.adminEmail()}"
+                          th:action="@{'/admin/utenti/' + ${line.id()} + '/attiva'}">
+                        <input type="hidden" name="p" th:value="${users.page()}">
+                        <button class="btn btn-primary btn-small" type="submit" th:text="#{admin.users.activate}">Activate</button>
+                    </form>
+                </li>
+            </ul>
+        </div>
+    </section>
+
+    <section th:unless="${users.members().isEmpty()}">
+        <h2 class="page-section-h" th:text="#{admin.users.members}">Members</h2>
+        <div class="card profile-rows">
+            <ul class="record-list">
+                <li class="record-tile body-row" th:each="line : ${users.members()}"
+                    th:with="today=${#numbers.formatDecimal(line.todayEuros(), 1, 'DEFAULT', 2, 'DEFAULT')},
+                             month=${#numbers.formatDecimal(line.monthEuros(), 1, 'DEFAULT', 2, 'DEFAULT')},
+                             cap=${line.capEuros() == null} ? null : (${line.capWhole()}
+                                 ? ${#numbers.formatDecimal(line.capEuros(), 1, 0)}
+                                 : ${#numbers.formatDecimal(line.capEuros(), 1, 'DEFAULT', 2, 'DEFAULT')})">
+                    <th:block th:with="name=${line.who().name() == 'ME'} ? #{admin.users.me(${line.name()})} : ${line.name()},
+                                       spent=${cap == null} ? #{admin.users.spendFree(${today}, ${month})}
+                                           : #{admin.users.spendCap(${today}, ${month}, ${cap})},
+                                       opened=${line.daysSinceOpen() == null} ? #{admin.users.opensNever}
+                                           : (${line.daysSinceOpen() == 0} ? #{admin.users.opensToday(${line.todayOpens()}, ${line.monthOpens()})}
+                                           : (${line.daysSinceOpen() == 1} ? #{admin.users.opensYesterday(${line.monthOpens()})}
+                                           : #{admin.users.opensDaysAgo(${line.daysSinceOpen()}, ${line.monthOpens()})})),
+                                       state=${line.suspended()} ? #{admin.users.suspended} : #{${line.planKey()}}">
+                        <a class="record-open" th:if="${line.changeable()}"
+                           th:href="@{/admin/utenti(p=${users.page()}, piano=${line.id()})} + '#piano'"
+                           data-sheet-open="piano">
+                            <span class="record-head">
+                                <span class="record-what" th:text="${name}">Marco R.</span>
+                                <span class="record-sub" th:text="${spent}">0,02 € oggi · 0,31 su 1 €</span>
+                                <span class="record-sub" th:text="${opened}">Oggi, 2 volte · 35 nel mese</span>
+                            </span>
+                            <span class="record-state" th:text="${state}">Pro</span>
+                        </a>
+                        <div class="record-open" th:unless="${line.changeable()}">
+                            <span class="record-head">
+                                <span class="record-what" th:text="${name}">Davide R.</span>
+                                <span class="record-sub" th:text="${spent}">0,21 € oggi · 1,94 € nel mese</span>
+                                <span class="record-sub" th:text="${opened}">Oggi, 4 volte · 71 nel mese</span>
+                            </span>
+                            <span class="record-state" th:text="${state}">Senza limiti</span>
+                        </div>
+                    </th:block>
+                </li>
+            </ul>
+        </div>
+        <p class="muted profile-sheet-note" th:each="line : ${users.members()}" th:if="${line.who().name() == 'OTHER_ADMIN'}"
+           th:text="#{admin.users.otherAdmin(${line.name()})}">Davide R. is an admin like you.</p>
+    </section>
+
+    <th:block th:with="backWord=#{admin.users.newer}, forwardWord=#{admin.users.older},
+                       count=#{admin.users.count(${users.enrolled() + users.pending()})}">
+        <div th:replace="~{fragments/pager :: pager(
+                ${users.previous() != null} ? @{/admin/utenti(p=${users.previous()})} : null,
+                ${users.next() != null} ? @{/admin/utenti(p=${users.next()})} : null,
+                ${count}, ${backWord}, ${forwardWord})}"></div>
+    </th:block>
+
+    <!--/* Il foglio del piano, quando l'indirizzo ne chiede uno e la riga si puo' cambiare. Per se' l'admin ha anche
+         «Senza limiti», in cima; la prova non e' una scelta, e chi e' in prova parte dal suo Gratuito. */-->
+    <dialog class="checkin-dialog" id="piano" th:if="${sheetLine != null}"
+            open data-sheet-autoopen="1" data-sheet-autoopen-drop="piano"
+            th:with="mine=${sheetLine.who().name() == 'ME'},
+                     today=${#numbers.formatDecimal(sheetLine.todayEuros(), 1, 'DEFAULT', 2, 'DEFAULT')},
+                     month=${#numbers.formatDecimal(sheetLine.monthEuros(), 1, 'DEFAULT', 2, 'DEFAULT')},
+                     cap=${sheetLine.capEuros() == null} ? null : (${sheetLine.capWhole()}
+                         ? ${#numbers.formatDecimal(sheetLine.capEuros(), 1, 0)}
+                         : ${#numbers.formatDecimal(sheetLine.capEuros(), 1, 'DEFAULT', 2, 'DEFAULT')})"
+            th:attr="aria-label=${sheetLine.name()}">
+        <form class="checkin-form" method="post" th:action="@{'/admin/utenti/' + ${sheetLine.id()} + '/piano'}" data-send-once>
+            <input type="hidden" name="p" th:value="${users.page()}">
+            <header class="checkin-dialog-head">
+                <div>
+                    <p class="eyebrow" th:text="${mine} ? #{admin.sheet.eyebrowMine} : #{admin.sheet.eyebrow}">Users</p>
+                    <h2 th:text="${sheetLine.name()}">Marco R.</h2>
+                </div>
+                <a class="orb-x" data-sheet-close th:href="@{/admin/utenti(p=${users.page()})}" th:attr="aria-label=#{records.edit.close}">
+                    <span th:replace="~{fragments/icons :: icon('remove')}"></span>
+                </a>
+            </header>
+            <div class="record-sheet-body">
+                <p class="muted profile-sheet-note" th:unless="${mine}"
+                   th:text="${cap == null}
+                            ? #{admin.sheet.summary(${today}, ${month}, ${sheetLine.todayOpens()}, ${sheetLine.monthOpens()})}
+                            : #{admin.sheet.summaryCap(${today}, ${month}, ${cap}, ${sheetLine.todayOpens()}, ${sheetLine.monthOpens()})}">AI: 0,02 € today.</p>
+                <p class="field-label" th:text="#{admin.sheet.plan}">Plan</p>
+                <fieldset class="programme-kinds profile-picks">
+                    <label class="programme-pill" th:each="choice : ${sheetChoices}">
+                        <input type="radio" name="piano" th:value="${choice.name()}" th:checked="${choice == sheetChecked}">
+                        <span th:text="#{${'privacy.plan.' + choice.id()}}">Pro</span>
+                    </label>
+                </fieldset>
+                <p class="muted profile-sheet-note" th:text="${mine} ? #{admin.sheet.noteMine} : #{admin.sheet.note}">It applies at once.</p>
+            </div>
+            <div class="checkin-save-row">
+                <button class="btn btn-primary checkin-submit" type="submit" data-sheet-save
+                        th:attr="data-saving-label=#{records.saving}">
+                    <span data-sheet-save-label th:text="#{profile.sheet.save}">Save</span>
+                    <span class="checkin-save-mark" aria-hidden="true">&#10003;</span>
+                </button>
+            </div>
+        </form>
+    </dialog>
+</main>
+</body>
+</html>
