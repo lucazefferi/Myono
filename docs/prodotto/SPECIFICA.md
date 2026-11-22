@@ -3404,6 +3404,10 @@ informativo senza vendor lock-in.
   > detta dal primo), l'asse che si adatta ai valori (almeno 8 kg); un periodo senza pesate lo dice. Il dito mostra sopra al grafico la data e il valore, e trascinando lo aggiorna; il fumetto resta finché non si tocca
   > altrove. Lo stesso nell'andamento del check-up (7, 30 e 90 giorni come prima, con le medie e la fascia, e la qualità del
   > sonno con le ore rilevate dall'orologio o da Salute nel colore di dettaglio). `docs/DECISIONI.md`, 2026-11-22 (7) e (8).
+  > **[v4.589] (2026-11-22)** **Il dito su tutti i grafici**: l'andamento del telefono, lo storico dell'alimentazione, la voce di
+  > un esame, il trend carichi e quello dei blocchi mostrano sopra al grafico la data e il valore del punto toccato, e trascinando
+  > lo aggiornano; nei due trend ogni seduta sta al suo giorno. I grafici dell'allenamento seguono il dito di lato.
+  > `docs/DECISIONI.md`, 2026-11-22 (9).
   > **[v4.34] (2026-09-26)** Dopo le verifiche: i km di una disciplina passano per la forma del server a
   > qualunque indice del modulo (prima un indice di tre cifre, scritto a mano, la saltava e «٦٢» si salvava
   > come 62). La carta «Chi scrive un piano» dice che qui si carica un piano solo dove la lettura delle foto

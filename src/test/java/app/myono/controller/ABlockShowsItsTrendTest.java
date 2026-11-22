@@ -79,10 +79,15 @@ class ABlockShowsItsTrendTest {
                         ZoneId.of("Europe/Rome"), 12)));
 
         TrackerPages.Answer sheet = pages.blockTrend(workout.id(), block.id());
+
         assertThat(sheet.view()).isEqualTo("fragments/block-trend :: sheet");
         assertThat(sheet.html()).contains("data-trend-sheet").contains("Ripetute · 3 × 1000 m")
                 .contains(">Trend tempi<").contains(">4:29<").contains("−0:09").contains("la più veloce 4:26 · 6 ripetute")
                 .contains("<path class=\"trend-line\"");
+        assertThat(sheet.html()).as("il dito (22/11): il contenitore, il fumetto, il grafico che prende il fuoco, la riga e il punto acceso, i punti")
+                .contains("data-chart-touch").contains("class=\"chart-bubble\"").contains("tabindex=\"0\"")
+                .contains("class=\"chart-guide\"").contains("class=\"chart-hit\"").contains("<ol class=\"chart-points\" hidden>")
+                .contains("<span data-value>4:29</span>").contains("<span data-sub>la più veloce 4:26 · 6 ripetute</span>");
 
         when(pages.sessions.blockTrend(TrackerPages.ATHLETE, workout.id(), block.id()))
                 .thenReturn(Optional.of(BlockTrendView.none(BlockTrendView.Metric.TIME)));

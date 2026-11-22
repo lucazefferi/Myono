@@ -1,0 +1,16 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<body>
+<!--/*
+  Il dito sui grafici (22/11, la regola dei grafici in src/main/resources/CLAUDE.md): i pezzi che ogni grafico ha uguali.
+  Il contenitore `[data-chart-touch]`, l'SVG con `tabindex="0"`, la riga e il punto acceso nell'SVG e l'elenco dei punti
+  restano nella pagina del grafico, perché dicono le sue coordinate e le sue parole; qui il fumetto, che lo script riempie
+  da quell'elenco («Il dito sui grafici» in app.js).
+*/-->
+<div th:fragment="bubble" class="chart-bubble" hidden aria-live="polite">
+    <span class="chart-bubble-when"></span>
+    <span class="chart-bubble-values"><b class="chart-bubble-value"></b></span>
+    <span class="chart-bubble-sub"></span>
+</div>
+</body>
+</html>

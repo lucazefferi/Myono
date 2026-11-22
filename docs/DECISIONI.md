@@ -960,6 +960,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-11-16 (2) — In «In programma» il giorno dopo non tocca più la seduta in cima, e sotto «Registra un pasto» non c'è più la frase del costo
 - 2026-11-22 (7) — I grafici: periodi, medie, fasce e il dito, una regola per ogni grafico, anche futuro
 - 2026-11-22 (8) — I grafici, lotto 1: il dito, il peso con i periodi, il check-up con le medie e il sonno rilevato
+- 2026-11-22 (9) — I grafici, lotto 2: il dito su Salute, alimentazione, esami, carichi, schede a blocchi e allenamento
 
 ### Mobile e integrazioni
 
@@ -52095,3 +52096,30 @@ script veri, il dito simulato, a 390 in Galassia e in Bento, senza errori nella 
 Provato: `WeightChartTest.aWeekIsNamedByItsFirstDay`, `DailyCheckInTrendViewTest.aWeekStandsInItsMiddleForBothSeries` e
 `aNightOfZeroMinutesIsNotDrawn`, `StepsAndSleepAreKeptTwelveMonthsTest.theChartNightsFollowThePilot`,
 `TheWeightPageReadsLikeTheMockTest.anEmptyPeriodSaysSo`, viste fallire togliendo le correzioni.
+
+## 2026-11-22 (9) — I grafici, lotto 2: il dito su Salute, alimentazione, esami, carichi, schede a blocchi e allenamento
+
+Davide, il 22/11 a lotto 1 unito: *«Non hai ancora implementato i grafici? Fallo subito»*. È la DA-FARE §99, il resto della regola
+dei grafici (voce (7)): il dito su ogni grafico dell'app.
+
+**Ora.**
+- **Il dito sugli altri sei grafici**, con il modulo del lotto 1 («Il dito sui grafici» in `app.js`) e un pezzo comune per il
+  fumetto (`fragments/chart-touch :: bubble`): l'andamento del telefono (calorie, passi, sonno: il giorno, la settimana o il mese,
+  il valore, le attive o i giorni), lo storico dell'alimentazione (le kcal, e con i macro i tre grammi), la voce di un esame (il
+  prelievo, il valore nell'unità della curva, il giudizio), il trend carichi (il carico e le ripetizioni) e il trend di un blocco
+  (la media e la più veloce o la più lunga). Le parole del fumetto sono quelle delle righe sotto ogni grafico. Sulle pagine del
+  telefono il punto acceso e il valore prendono il colore della linea (`--phone-line`).
+- **Ogni seduta al suo giorno** nel trend carichi e in quello dei blocchi: stavano a passi uguali, e tre settimane di pausa erano
+  un passo come gli altri. Sedute tutte nello stesso istante restano a passi uguali.
+- **I grafici dell'allenamento (Chart.js)**: il dito tenuto e spostato di lato aggiorna il valore (`pointerdown`, `pointermove`
+  oltre al tocco), il valore sta sopra al punto, e in verticale la pagina scorre (`touch-action: pan-y` sul canvas); un dito che
+  parte sul grafico e scorre la pagina non lascia il valore (`pointercancel` senza spostamento di lato), come nel modulo comune.
+
+**Quello che non è fatto, di proposito.** I periodi e le medie: l'andamento del telefono e lo storico dell'alimentazione hanno già
+i loro periodi (S, M, Storica) con un punto per giorno, settimana o mese; esami, carichi e blocchi hanno pochi punti, uno per
+prelievo o per seduta, e una media li nasconderebbe. Sui grafici dell'allenamento il fumetto è quello di Chart.js, non il nostro.
+
+Provato: `ThePhoneTrendPageRendersTest`, `TheNutritionHistoryIsDrawnTest`, `TheLabPagesRenderTest.theAnalytePageRenders`,
+`TheLoadTrendOpensFromTheCardTest`, `ABlockShowsItsTrendTest` (il contenitore, il fumetto, la riga e il punto acceso, i punti con le
+parole); `LoadTrendViewTest.aSessionStandsOnItsDay`, vista fallire a passi uguali; le cinque pagine rese in Chromium con il foglio e
+lo script veri, il dito simulato, in Galassia e in Bento, senza errori nella pagina.

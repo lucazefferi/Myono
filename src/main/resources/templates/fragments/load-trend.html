@@ -54,7 +54,9 @@
         <!--/* Le righe dell'asse, la curva, i pallini. La geometria arriva gia' calcolata: una
              vista che fa i conti nel template e' una vista che fa il lavoro del controller, e un
              numero sbagliato li' dentro non lo vede nessuno finche' non si guarda il disegno. */-->
-        <svg class="trend-chart" viewBox="0 0 320 108" role="img"
+        <div class="chart-touch" data-chart-touch>
+        <div th:replace="~{fragments/chart-touch :: bubble}"></div>
+        <svg class="trend-chart" viewBox="0 0 320 108" role="img" tabindex="0"
              th:attr="aria-label=#{trend.chartLabel(${trend.exerciseName()},
                                                     ${trend.first().kgLabel(#locale)},
                                                     ${trend.latest().kgLabel(#locale)})}">
@@ -69,7 +71,19 @@
                     th:attr="cx=${dot.x()}, cy=${dot.y()}"/>
             <circle class="trend-dot is-last" r="4"
                     th:attr="cx=${trend.lastDot().x()}, cy=${trend.lastDot().y()}"/>
+            <line class="chart-guide" hidden x1="0" x2="0" y1="6" y2="100"/>
+            <circle class="chart-hit" r="6" hidden cx="0" cy="0"/>
         </svg>
+        <!--/* I punti che il dito trova (22/11), con le parole delle righe sotto. */-->
+        <ol class="chart-points" hidden>
+            <li th:each="dot, at : ${trend.dots()}" th:with="seduta=${trend.sessions()[at.index]}"
+                th:attr="data-x=${dot.x()}, data-y=${dot.y()}">
+                <span data-when th:text="${seduta.dayLabel(#locale)}">20 set</span>
+                <span data-value th:text="#{trend.kg(${seduta.kgLabel(#locale)})}">70 kg</span>
+                <span data-sub th:if="${seduta.reps() != null}" th:text="'× ' + ${seduta.reps()}">× 8</span>
+            </li>
+        </ol>
+        </div>
         <p class="trend-span">
             <span th:text="${trend.first().dayLabel(#locale)}">4 ago</span>
             <span th:text="${trend.latest().dayLabel(#locale)}">20 set</span>
