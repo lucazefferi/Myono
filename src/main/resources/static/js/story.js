@@ -705,6 +705,9 @@
    */
   function comandi() {
     sheet.querySelectorAll("[data-story-tool]").forEach(function (bottone) {
+      // Il dito su un'icona non toglie il fuoco al campo del nome: senza, il campo perdeva il fuoco prima del clic, il vassoio
+      // si chiudeva da se' (blur) e il clic sulla stessa icona lo riapriva invece di chiuderlo.
+      bottone.addEventListener("pointerdown", function (e) { e.preventDefault(); });
       bottone.addEventListener("click", function () {
         var nome = bottone.dataset.storyTool;
         var era = vassoioAperto;
@@ -718,7 +721,7 @@
         vassoioAperto = nome;
         var campo = vassoio.querySelector("input[type=text]");
         if (campo) {
-          campo.focus();
+          scriviIlNome(campo);
         }
       });
     });
@@ -753,26 +756,101 @@
       e.preventDefault();
       chiudiVassoio();
     }, true);
-    // «Fatto» sulla tastiera chiude il vassoio del nome, e con lui la tastiera.
+    // «Fatto» sulla tastiera chiude il vassoio del nome, e con lui la tastiera; e cosi' la spunta sopra la tastiera di iOS e
+    // un tocco altrove, che tolgono il fuoco al campo (Luca, 23/11: «dopo aver cliccato conferma o aver cliccato fuori deve
+    // tornare a mostrare tutta la card»).
     var nome = sheet.querySelector("[data-story-name]");
     if (nome) {
       nome.addEventListener("keydown", function (e) {
         if (e.key === "Enter") {
           e.preventDefault();
-          nome.blur();
+          chiudiVassoio();
+        }
+      });
+      nome.addEventListener("blur", function () {
+        if (vassoioAperto === "titolo") {
           chiudiVassoio();
         }
       });
     }
+    // Una volta per pagina e non per foglio: il foglio si riapre a ogni condivisione, la vista e' sempre quella.
+    if (window.visualViewport && !vistaAscoltata) {
+      vistaAscoltata = true;
+      window.visualViewport.addEventListener("resize", sopraLaTastiera);
+      window.visualViewport.addEventListener("scroll", sopraLaTastiera);
+    }
+  }
+  var vistaAscoltata = false;
+
+  /*
+   * IL NOME SI SCRIVE SOPRA LA TASTIERA, COME NELLE STORIE (23/11, Luca, con la registrazione dello schermo: «se clicco sul
+   * titolo sposta male la schermata, tastiera deve essere allineata al box titolo»). Il vassoio del nome stava in fondo alla
+   * cartolina, e iOS, per mostrarlo, scorreva il foglio a modo suo: fra il campo e la tastiera restavano «Salva», «Condividi» e
+   * «Cambia foto», e a ogni lettera la vista saltava. Mentre si scrive il vassoio e' fisso e appoggiato sulla tastiera
+   * (sopraLaTastiera, dalla vista visibile, che e' cio' che la tastiera lascia); chiuso, il foglio e la pagina tornano dove
+   * erano, con la cartolina intera.
+   */
+  var primaDelNome = null;
+  /* La barra di iOS sopra la tastiera (le frecce e la spunta) sta dentro la vista visibile: il suo posto, come in app.js. */
+  var BARRA_TASTIERA = 60;
+
+  function scriviIlNome(campo) {
+    primaDelNome = { foglio: sheet.scrollTop, pagina: window.scrollY };
+    sheet.classList.add("is-naming");
+    sopraLaTastiera();
+    try {
+      campo.focus({ preventScroll: true });
+    } catch (e) {
+      campo.focus();
+    }
+  }
+
+  function sopraLaTastiera() {
+    if (!sheet || !sheet.classList.contains("is-naming")) {
+      return;
+    }
+    var vassoio = sheet.querySelector("[data-story-tray=\"titolo\"]");
+    var vista = window.visualViewport;
+    var fondo = vista ? vista.offsetTop + vista.height : window.innerHeight;
+    // La tastiera c'e' quando la vista visibile e' molto piu' bassa della finestra (iOS); dove la finestra si accorcia con
+    // lei (Android) le due coincidono, e la barra di iOS non c'e'.
+    var tastiera = vista && vista.height < window.innerHeight - 120;
+    vassoio.style.top = Math.max(0, fondo - (tastiera ? BARRA_TASTIERA : 0) - vassoio.offsetHeight) + "px";
+  }
+
+  function finitoIlNome() {
+    var vassoio = sheet.querySelector("[data-story-tray=\"titolo\"]");
+    vassoio.style.top = "";
+    sheet.classList.remove("is-naming");
+    var campo = sheet.querySelector("[data-story-name]");
+    if (document.activeElement === campo) {
+      campo.blur();
+    }
+    var dove = primaDelNome;
+    primaDelNome = null;
+    if (!dove) {
+      return;
+    }
+    // Due volte: subito, e quando la tastiera ha finito di scendere, che su iPhone sposta ancora la vista mentre si chiude.
+    function rimettiLaVista() {
+      sheet.scrollTop = dove.foglio;
+      window.scrollTo(0, dove.pagina);
+    }
+    rimettiLaVista();
+    setTimeout(rimettiLaVista, 350);
   }
 
   function chiudiVassoio() {
     if (!vassoioAperto) {
       return;
     }
-    sheet.querySelector("[data-story-tray=\"" + vassoioAperto + "\"]").hidden = true;
-    sheet.querySelector("[data-story-tool=\"" + vassoioAperto + "\"]").setAttribute("aria-expanded", "false");
+    var era = vassoioAperto;
     vassoioAperto = null;
+    sheet.querySelector("[data-story-tray=\"" + era + "\"]").hidden = true;
+    sheet.querySelector("[data-story-tool=\"" + era + "\"]").setAttribute("aria-expanded", "false");
+    if (era === "titolo") {
+      finitoIlNome();
+    }
   }
 
   function rimetti(nome) {
