@@ -146,7 +146,7 @@ public class ChatMessage {
      * chat corta ogni nuovo messaggio lo manda indietro e si perdono»).
      */
     public enum OfTheDay {
-        OPENING("sun"), CLOSING("moon"), CHECKUP("check");
+        OPENING("sun"), CLOSING("moon"), CHECKUP("check"), SLEEP("moon");
 
         private final String icon;
 
@@ -163,12 +163,17 @@ public class ChatMessage {
     /** Il segno del messaggio della giornata, accanto alle sezioni: lo scrive solo il server. */
     private static final String DAY_LINK = "DAY:";
 
+    /** Il segno che {@link #markOfTheDay} scrive fra i collegamenti, per chi cerca il messaggio della giornata (23/11). */
+    public static String markOf(OfTheDay which) {
+        return DAY_LINK + which.name();
+    }
+
     /** Segna questo messaggio come uno della giornata. */
     public void markOfTheDay(OfTheDay which) {
         if (which == null) {
             return;
         }
-        String mark = DAY_LINK + which.name();
+        String mark = markOf(which);
         this.links = links == null || links.isBlank() ? mark : links + "," + mark;
     }
 

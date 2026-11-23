@@ -119,7 +119,9 @@ motivo. Non costano niente e non passano dai controlli delle risposte, perché n
 la domanda va al modello come ogni altra, e quella riga è nella storia che legge (`docs/DECISIONI.md`, 2026-11-05 (14)).
 
 **Dal 09/11 l'apertura e la chiusura della giornata le scrive il modello** (`DayBookends`), l'eccezione alla regola qui sopra.
-Alle 8 il buongiorno, alle 20 la chiusura, e la risposta al check-up fatto dopo l'apertura: Luca, *«non devono essere tre
+Alle 8 il buongiorno, alle 20 la chiusura, la risposta al check-up fatto dopo l'apertura e, dal 23/11, il messaggio sul sonno
+di stanotte arrivato dopo il buongiorno, che conferma o cambia i consigli del mattino (il buongiorno senza la notte dice che non
+è arrivata e che la userà; `Moment.SLEEP`, `service:day-sleep`, DECISIONI 2026-11-23 (3)): Luca, *«non devono essere tre
 messaggi prestampati ma il mood e il tono e il contenuto dei messaggi deve sempre adattarsi agli allenamenti precedenti e alla
 condizione attuale e note e dolori e impegni futuri dell'utente»*, e *«i dati non devono semplicemente essere riassunti ma
 devono venire usati dal coach per consigliare e al tempo stesso deve farlo capire»*. Il modello riceve quello che riceve la
@@ -814,7 +816,9 @@ sanno: niente ora del giorno né durata presunte, si chiede. L'istruzione, `Days
 dal 29/10 i sette giorni con i minuti e la disciplina preferita, lo stato della settimana e la regola «niente più lungo dei suoi
 minuti»; DECISIONI 2026-11-13 (25)), gli obiettivi, le abitudini (al più 20) e le note aperte (al più 30; erano 60 in un blocco solo fino al 03/10), gli infortuni aperti (al più 12),
 il check-up delle ultime 48 ore, il cibo di oggi, la tendenza del peso (con la distanza dall'obiettivo già calcolata
-dal server, dal 04/10: «2.0 kg to lose to reach it»), sonno e passi della settimana,
+dal server, dal 04/10: «2.0 kg to lose to reach it»), sonno e passi della settimana (dal 23/11 la notte appena passata che il
+telefono non ha ancora mandato è detta «not received», e l'ultima misurata ha il suo nome, «the night before last», con il
+divieto di farla passare per stanotte: il buongiorno delle 8 la scambiava, `RecoveryFacts`; DECISIONI 2026-11-23 (3)),
 le ultime cinque sedute (dal 04/10 con ogni cifra dei grafici: frequenza media e massima, passo, cadenza,
 potenza, dislivello), otto settimane di volume e ventisei settimane di chilometri in una riga, la
 settimana in programma, le date segnate da 180 giorni fa a 180 avanti (erano 60 indietro fino al 03/10:

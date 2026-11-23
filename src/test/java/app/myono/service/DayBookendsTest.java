@@ -50,6 +50,8 @@ class DayBookendsTest {
     private UserActivitySummaryRepository active;
     private DayBookends bookends;
     private org.springframework.context.ApplicationEventPublisher events;
+    private app.myono.repository.ChatMessageRepository messages;
+    private HealthSleepService sleep;
 
     @BeforeEach
     void setUp() {
@@ -68,7 +70,10 @@ class DayBookendsTest {
         budget = mock(AiBudgetGuard.class);
         events = mock(org.springframework.context.ApplicationEventPublisher.class);
         active = mock(UserActivitySummaryRepository.class);
-        bookends = new DayBookends(active, clock, claims, coach, chat, users, checkIns, followUps, budget, events, true);
+        messages = mock(app.myono.repository.ChatMessageRepository.class);
+        sleep = mock(HealthSleepService.class);
+        bookends = new DayBookends(active, clock, claims, coach, chat, users, checkIns, followUps, budget, events, messages,
+                sleep, true);
     }
 
     private void at(int hour, int minute) {
@@ -195,11 +200,92 @@ class DayBookendsTest {
         verify(coach, org.mockito.Mockito.times(1)).writeForTheChat(any(), anyString(), anyString(), anyString());
     }
 
+    /**
+     * Il sonno di stanotte arrivato dopo il buongiorno (23/11, Luca: «appena entra sonno nuovo messaggio in chat che lo
+     * integra nei consigli che ha dato prima confermandoli o modificandoli»). Solo se il buongiorno l'ha promesso, solo la
+     * notte che finisce oggi, solo prima delle 20; e il coach legge il suo buongiorno per confermarlo o cambiarlo.
+     */
+    @Test
+    @DisplayName("il sonno arrivato dopo il buongiorno che l'ha promesso ha il suo messaggio, con il buongiorno davanti")
+    void theNightAfterTheMorning() {
+        app.myono.model.ChatMessage morning = mock(app.myono.model.ChatMessage.class);
+        when(morning.getContent()).thenReturn("Buongiorno ☀️ Oggi soglia: il sonno di stanotte non è ancora arrivato.");
+        when(messages.findFirstByUserIdAndRoleAndLinksContainingAndCreatedAtGreaterThanEqualOrderByCreatedAtDesc(
+                ATHLETE, app.myono.model.ChatMessage.Role.ASSISTANT, "DAY:OPENING", MONDAY.atStartOfDay(ROME).toInstant()))
+                .thenReturn(Optional.of(morning));
+        when(claims.claim(ATHLETE, "SLEEP_REPLY", "2026-11-09")).thenReturn(true);
+        when(coach.writeForTheChat(eq(ATHLETE), eq("day-sleep"), anyString(), anyString()))
+                .thenReturn(Optional.of("Cinque ore scarse: la soglia di oggi diventa un medio corto."));
+        when(sleep.nightForTheCondition(ATHLETE, MONDAY)).thenReturn(Optional.of(300));
+
+        at(9, 30);
+        bookends.onNightArrived(new HealthSleepService.NightsArrived(ATHLETE, java.util.Set.of(MONDAY)));
+        verify(coach, never()).writeForTheChat(any(), anyString(), anyString(), anyString());
+
+        when(claims.taken(ATHLETE, "SLEEP_REPLY", "promised:2026-11-09")).thenReturn(true);
+        bookends.onNightArrived(new HealthSleepService.NightsArrived(ATHLETE, java.util.Set.of(MONDAY.minusDays(1))));
+        verify(coach, never()).writeForTheChat(any(), anyString(), anyString(), anyString());
+
+        bookends.onNightArrived(new HealthSleepService.NightsArrived(ATHLETE, java.util.Set.of(MONDAY)));
+        org.mockito.ArgumentCaptor<String> context = org.mockito.ArgumentCaptor.forClass(String.class);
+        verify(coach).writeForTheChat(eq(ATHLETE), eq("day-sleep"), anyString(), context.capture());
+        assertThat(context.getValue()).contains("YOUR GOOD MORNING")
+                .contains("il sonno di stanotte non è ancora arrivato");
+        verify(chat).fromTheCoach(ATHLETE, "Cinque ore scarse: la soglia di oggi diventa un medio corto.", List.of(), null,
+                app.myono.model.ChatMessage.OfTheDay.SLEEP);
+
+        when(claims.taken(ATHLETE, "SLEEP_REPLY", "2026-11-09")).thenReturn(false);
+        at(20, 30);
+        bookends.onNightArrived(new HealthSleepService.NightsArrived(ATHLETE, java.util.Set.of(MONDAY)));
+        verify(coach, org.mockito.Mockito.times(1)).writeForTheChat(any(), anyString(), anyString(), anyString());
+    }
+
+    /**
+     * Il giro di ogni pochi minuti è la rete dell'evento (revisione del 23/11): un primo tentativo andato a vuoto, o la notte
+     * arrivata mentre il buongiorno si scriveva, e l'evento non torna più. Il giro riprova finché il messaggio è dovuto.
+     */
+    @Test
+    @DisplayName("il messaggio sul sonno si riprova al giro dopo, e il buongiorno senza la notte lo promette")
+    void theRoundRetriesTheNight() {
+        app.myono.model.ChatMessage morning = mock(app.myono.model.ChatMessage.class);
+        when(morning.getContent()).thenReturn("Buongiorno.");
+        when(messages.findFirstByUserIdAndRoleAndLinksContainingAndCreatedAtGreaterThanEqualOrderByCreatedAtDesc(
+                any(), any(), anyString(), any())).thenReturn(Optional.of(morning));
+
+        at(8, 5);
+        when(chat.measuredFactsFor(eq(ATHLETE), any())).thenReturn("- Sleep, " + RecoveryFacts.NOT_RECEIVED + ". Latest\n");
+        when(claims.claim(ATHLETE, "DAY_OPEN", "2026-11-09")).thenReturn(true);
+        when(coach.writeForTheChat(eq(ATHLETE), eq("day-open"), anyString(), anyString())).thenReturn(Optional.of("Buongiorno."));
+        assertThat(bookends.writeDueFor(ATHLETE)).isTrue();
+        verify(claims).claim(ATHLETE, "SLEEP_REPLY", "promised:2026-11-09");
+
+        at(15, 0);
+        when(claims.taken(ATHLETE, "SLEEP_REPLY", "promised:2026-11-09")).thenReturn(true);
+        when(sleep.nightForTheCondition(ATHLETE, MONDAY)).thenReturn(Optional.of(300));
+        when(claims.claim(ATHLETE, "SLEEP_REPLY", "2026-11-09")).thenReturn(true);
+        when(coach.writeForTheChat(eq(ATHLETE), eq("day-sleep"), anyString(), anyString()))
+                .thenReturn(Optional.empty(), Optional.of("Notte corta: oggi tieni la soglia breve."));
+        assertThat(bookends.writeDueFor(ATHLETE)).as("il primo tentativo va a vuoto").isFalse();
+        assertThat(bookends.writeDueFor(ATHLETE)).as("il giro dopo lo riprende").isTrue();
+        verify(chat).fromTheCoach(ATHLETE, "Notte corta: oggi tieni la soglia breve.", List.of(), null,
+                app.myono.model.ChatMessage.OfTheDay.SLEEP);
+    }
+
+    /** E il buongiorno senza la notte lo dice, invece di presentare quella prima come stanotte (23/11). */
+    @Test
+    @DisplayName("il buongiorno dice che il sonno di stanotte non è arrivato, e che lo userà appena arriva")
+    void theMorningSaysTheNightIsComing() {
+        assertThat(bookends.rulesFor(ATHLETE, Moment.OPENING))
+                .contains("last night's sleep has not been received from the phone yet")
+                .contains("as soon as last night's sleep arrives you will use it to")
+                .contains("Never present an older night as last night's sleep");
+    }
+
     @Test
     @DisplayName("spento dalla configurazione, non scrive niente")
     void switchedOff() {
         DayBookends off = new DayBookends(mock(UserActivitySummaryRepository.class), clock, claims, coach, chat, users,
-                checkIns, followUps, budget, events, false);
+                checkIns, followUps, budget, events, messages, sleep, false);
         at(9, 0);
         when(claims.taken(ATHLETE, "DAY_OPEN", "2026-11-09")).thenReturn(true);
         off.writeDue();
@@ -235,8 +321,9 @@ class DayBookendsTest {
         assertThat(Moment.OPENING.kind).isEqualTo(CoachNudges.Kind.DAY_OPEN);
         assertThat(Moment.CLOSING.kind).isEqualTo(CoachNudges.Kind.DAY_CLOSE);
         assertThat(Moment.CHECKUP.kind).isEqualTo(CoachNudges.Kind.CHECKUP_REPLY);
+        assertThat(Moment.SLEEP.kind).isEqualTo(CoachNudges.Kind.SLEEP_REPLY);
         assertThat(List.of(Moment.values())).extracting(m -> m.feature)
-                .containsExactly("day-open", "day-close", "day-checkup");
+                .containsExactly("day-open", "day-close", "day-checkup", "day-sleep");
     }
 
     /** La pagina dei tetti ha ogni nome del registro (la regola di {@code TheLimitsPageIsCurrentTest}, che qui non lo vede). */
