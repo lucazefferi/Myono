@@ -56,6 +56,81 @@ class ARememberedDeviceSurvivesARaceTest {
     }
 
     /**
+     * Tre richieste <b>insieme</b>, non una dopo l'altra (23/11, l'app di Davide riaperta dopo tre quarti d'ora: «La
+     * sessione è scaduta» con «Mantieni l'accesso» spuntato). La prima scriveva il token nuovo nel deposito e solo dopo si
+     * segnava quello vecchio nella memoria della grazia: in quel mezzo una richiesta partita insieme trovava il token
+     * nuovo, nessuna grazia, e Spring la prendeva per un furto - via tutti i token dell'atleta, e la pagina d'accesso.
+     * Qui il deposito si ferma dopo aver scritto, finché la prova non lo lascia andare: la seconda deve aspettare la
+     * prima, non leggere a metà.
+     */
+    @Test
+    @DisplayName("due richieste insieme: la seconda aspetta la rotazione della prima, ed entra")
+    void twoRequestsAtOnceDoNotLookLikeATheft() throws Exception {
+        HeldTokens held = new HeldTokens();
+        GracefulRememberMeServices racing = new GracefulRememberMeServices("chiave", users, held);
+        held.createNewToken(new PersistentRememberMeToken("atleta@b.c", shaped("serie"), shaped("vecchio"), new Date()));
+        java.util.concurrent.ExecutorService two = java.util.concurrent.Executors.newFixedThreadPool(2);
+        try {
+            var first = two.submit(() -> racing.autoLogin(withCookie("serie", "vecchio"), new MockHttpServletResponse()));
+            assertThat(held.written.await(5, java.util.concurrent.TimeUnit.SECONDS)).as("la prima ha scritto il token nuovo")
+                    .isTrue();
+            var second = two.submit(() -> racing.autoLogin(withCookie("serie", "vecchio"), new MockHttpServletResponse()));
+            boolean waited = false;
+            try {
+                second.get(300, java.util.concurrent.TimeUnit.MILLISECONDS);
+            } catch (java.util.concurrent.TimeoutException stillWaiting) {
+                waited = true;
+            }
+            assertThat(waited).as("la seconda aspetta la rotazione della prima, invece di leggerla a metà").isTrue();
+            held.release.countDown();
+            assertThat(first.get(5, java.util.concurrent.TimeUnit.SECONDS)).isNotNull();
+            assertThat(second.get(5, java.util.concurrent.TimeUnit.SECONDS)).as("la richiesta partita insieme entra")
+                    .isNotNull();
+            assertThat(held.getTokenForSeries(shaped("serie"))).as("nessun token cancellato").isNotNull();
+        } finally {
+            held.release.countDown();
+            two.shutdownNow();
+        }
+    }
+
+    /** Un deposito come quello vero, che alla prima rotazione si ferma dopo aver scritto finché la prova non lo libera. */
+    private static final class HeldTokens implements org.springframework.security.web.authentication.rememberme
+            .PersistentTokenRepository {
+        final java.util.concurrent.CountDownLatch written = new java.util.concurrent.CountDownLatch(1);
+        final java.util.concurrent.CountDownLatch release = new java.util.concurrent.CountDownLatch(1);
+        private final java.util.Map<String, PersistentRememberMeToken> rows = new java.util.concurrent.ConcurrentHashMap<>();
+
+        @Override
+        public void createNewToken(PersistentRememberMeToken token) {
+            rows.put(token.getSeries(), token);
+        }
+
+        @Override
+        public void updateToken(String series, String tokenValue, Date lastUsed) {
+            PersistentRememberMeToken old = rows.get(series);
+            rows.put(series, new PersistentRememberMeToken(old.getUsername(), series, tokenValue, lastUsed));
+            if (written.getCount() > 0) {
+                written.countDown();
+                try {
+                    release.await(5, java.util.concurrent.TimeUnit.SECONDS);
+                } catch (InterruptedException stop) {
+                    Thread.currentThread().interrupt();
+                }
+            }
+        }
+
+        @Override
+        public PersistentRememberMeToken getTokenForSeries(String seriesId) {
+            return rows.get(seriesId);
+        }
+
+        @Override
+        public void removeUserTokens(String username) {
+            rows.values().removeIf(row -> row.getUsername().equals(username));
+        }
+    }
+
+    /**
      * <b>Scan S-112.</b> La pazienza è per le richieste dello stesso dispositivo, non per un token
      * revocato: cambiare la password o uscire cancella le serie, e chi rimanda il valore appena
      * sostituito entro i trenta secondi entrava lo stesso, dalla memoria della grazia.
