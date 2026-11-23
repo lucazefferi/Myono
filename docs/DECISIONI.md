@@ -928,6 +928,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-11-07 (21) — Il bordo della carta «Alimentazione» è quello delle altre carte
 - 2026-11-07 (22) — La cartolina: prima il carattere, le informazioni anche in colonna come le schede di Strava, e i testi allineati a scelta
 - 2026-11-12 (5) — La cartolina parte già fatta, e le scelte stanno in «Modifica la card», che si apre e si richiude
+- 2026-11-23 (4) — La cartolina: i comandi in una colonna a destra come nelle storie, il carattere Racing, otto tinte per le scritte e le tavolozze per il logo, e l'allineamento che non sposta il blocco
 - 2026-11-13 (1) — Galassia: uno stile accanto alla tavolozza, con l'anello e «Myono dice» accesi; in tutti e due gli stili via le scintille, il check-up è una tessera e i bottoni hanno il raggio delle tessere
 - 2026-11-14 (1) — Galassia, il vetro: ogni bottone pieno e i quadratini diventano vetro nel loro colore con l'alone di quel colore, e l'anello delle calorie si accende come quello della condizione
 - 2026-11-14 (7) — La parola sotto l'anello della condizione: frase normale con un puntino del colore della fascia, dal verde al rosso; e in Galassia la condizione spessa e le calorie sottili con l'alone
@@ -51434,6 +51435,71 @@ il gettone non arriva; iPhone le lascia passare. Se la registrazione dall'app An
 (un indirizzo dalla cattiva reputazione), si toglie la variabile, e si torna a prima in un minuto. **Provato da Luca la sera
 stessa, dopo il deploy**: il riquadro si spunta da solo nel browser del telefono e anche dentro l'app Android, senza aprire il
 browser esterno.
+
+## 2026-11-23 (4) — La cartolina: i comandi in una colonna a destra come nelle storie, il carattere Racing, otto tinte per le scritte e le tavolozze per il logo, e l'allineamento che non sposta il blocco
+
+Chiesto da Luca il 23/11, con una schermata della fotocamera delle storie di Instagram: *«Card creazione e condivisione storie
+la voglio come quella di IG con icone dei comandi a destra e non più nella card richiudibile, trova icone adatte (inserimento
+titolo, colore e stile font, disposizione scritte oriz o vert, allineamenti informazioni)»*. Il mock in quattro stati, poi
+*«Salva e condividi restano sotto come è ora. Anche cambia foto»*, poi *«Ottimo così, aggiungi anche la possibilità di
+selezionare lo stile di font presente qua oltre a quello pulito e quello retro»*. E nello stesso giro, prima di unire: *«E i
+colori bianco, nero, verde fluo, giallo fluo, arancione atomico, magenta, ciano e Tiffany per le informazioni e i titoli, per il
+logo le rispettive varianti con sfumatura tra accenti e dettaglio come appaiono nell'app cambiando palette, diminuisci dimensione
+del logo dalle card e togli la scritta sotto "maggiori informazioni su myono.it ecc". Carattere selezionabile diventa pulito,
+pennello, racing le informazioni, per il logo ora rimane fisso quello del logo in app»*.
+
+**Prima.** Le scelte stavano in «Modifica la card», una piega sotto la cartolina (2026-11-12 (5)): per cambiare un colore si
+apriva la piega, si scorreva, e la cartolina usciva dallo schermo. E l'allineamento in colonna spostava il blocco: *«se sono
+verticali e allineo a sx o a dx me le sposta tutte come andassero automaticamente sul bordo sx e dx ma se ho già spostato le
+informazioni, cambiando allineamento a volte finiscono fuori dalla card, non deve modificarne la posizione nello spazio ma solo
+allineamenti del "paragrafo"»*. La causa: `inizioDi()` metteva la colonna al margine scelto, e lo spostamento fatto col dito si
+sommava a quello.
+
+**Adesso.**
+- **Una colonna di sette icone** sopra la cartolina, a destra sotto il logo, bianche con un'ombra, nell'ordine del mock: il
+  titolo, «Aa», il colore del logo (la ruota dei colori), riga o colonna, l'allineamento, dove sta il logo, rimetti. Quattro
+  aprono un vassoio in fondo alla cartolina, uno alla volta (il titolo con il campo del nome; «Aa» con il carattere e il colore
+  delle scritte; il colore del logo; i «Rimetti»); tre passano alla scelta dopo a ogni tocco, e l'icona disegna quella accesa.
+  Un tocco fuori dal vassoio lo richiude e non fa altro. La freccia di rimetti è spenta finché non c'è niente da rimettere.
+- **La colonna sta accanto alla cornice, non dentro** (un «palco» che le tiene insieme): il dito che trascina e il tocco che
+  cambia la maschera li ascolta la cornice, e un tocco su un'icona non ci arriva. E niente della colonna finisce nell'immagine.
+- **I campi sono quelli di prima**, spostati nei vassoi o nascosti: le icone che girano accendono il campo dopo e mandano lo
+  stesso «change», e il disegno non sa da dove arriva la scelta.
+- **Racing, il terzo carattere** (Pulito, Pennello, Racing): cifre e nome in Kanit 700 corsivo (il carattere del mock), le
+  etichette come il pulito. Kanit corsivo c'era già, per le etichette a pennello: nessun file nuovo. Il carattere vale per le
+  informazioni e il nome; **il logo è sempre quello dell'app**, con ogni carattere: il marchio a pennello, i suoi due attributi
+  e i due caricamenti (dal 09/11 lo stesso file) sono tolti.
+- **Le scritte in otto tinte piene**: bianco, nero, verde fluo, giallo fluo, arancio atomico, magenta, ciano, Tiffany, per le
+  informazioni, il nome e la coppa. Dove una tavolozza dell'app ha quel colore, è il suo codice (`#39ff14`, `#ff5c23`,
+  `#ff009f`, `#39cdfe`, `#14c8bf`); il giallo fluo è `#f0ff00`, che nessuna tavolozza ha. Via Retro80 e Vomer Green, le due
+  sfumate, e con loro il bagliore delle cifre sfumate.
+- **Il logo in bianco, nero o una delle cinque tavolozze** (Rosa e ciano, Atomic, Chrome, Neon, Tiffany e corallo), con la
+  sfumatura del marchio in alto nell'app (`.logo-mark`): l'accento pieno fino al 49,38% della larghezza, il dettaglio dal
+  72,94%. Il viola cromato è quello schiarito che l'app scrive come testo (`--accent-ink`), perché così appare il marchio sul
+  fondo scuro. I valori sono gli id delle tavolozze (`Accent`), e `TheStoryColoursAreTheAppsTest` confronta i codici dello
+  script con `app.css`: prende il posto della prova che rimisurava sul PNG il gradiente delle scritte, che non c'è più.
+- **Il logo è grande la metà** (larghezza 360 → 180 sulla tela da 1080: prima un quarto in meno, poi Luca: *«Logo più
+  piccolo del 50% anziché del 25%»*), e **la riga in fondo** («Allenamento adattivo
+  AI • Scopri di più su myono.it», con i due filetti) **non c'è più**: tolti il disegno, le misure e le due chiavi dei messaggi.
+  Il blocco delle informazioni resta alla sua altezza.
+- **L'allineamento allinea il paragrafo**: in colonna le righe si mettono in fila al bordo o al centro della colonna, e la
+  colonna sta al centro della cartolina qualunque sia la scelta, più lo spostamento del dito. In riga com'era.
+- Sotto la cartolina, come prima: «Salva l'immagine» e «Condividi», poi «Cambia foto».
+
+**Non fatto, di proposito.** Il claim sotto il marchio della maschera con gli aloni (nascosta dal 01/11) prende il colore del
+logo come prima, con la sfumatura della tavolozza. La colonna in verticale non parte più sul lato destro (*«a destra, come nel disegno di Luca»*, il
+07/11): parte al centro, perché a destra le icone le starebbero sopra, e un lato fisso dipendente dall'allineamento era proprio
+il difetto. Si porta di lato col dito. Le icone non hanno un nome scritto accanto (come nelle storie): il nome lo hanno per il
+lettore di schermo, con la scelta accesa.
+
+Provato: `SharingAWorkoutTest.theTextsAlign` (la colonna al centro, nessun blocco al margine), vista fallire con lo script di
+prima; `theToolsStandOnTheRight` (le sette icone nell'ordine, ogni gruppo nel suo vassoio, la freccia spenta),
+`theCardStartsMadeWithTheTraysClosed`, `saveAndShareSitUnderTheCard` (niente più piega), `theSheetRendersWhole` (i tre
+caratteri, le otto tinte, una voce di logo per ogni tavolozza di `Accent`); `TheStoryColoursAreTheAppsTest`, vista fallire con il
+viola cromato pieno al posto di quello schiarito; `TheMaskAlwaysCarriesTheLogoTest` (il marchio non guarda il carattere). In Chromium, Galassia e Bento: la
+colonna da 44 per 44, il vassoio di «Aa» con Racing e le otto tinte, il logo Atomic, Rosa, Tiffany e Chrome, la colonna allineata a sinistra e a destra, il tocco fuori che chiude senza
+cambiare la maschera; e la colonna spostata col dito verso destra resta dentro la cartolina, nello stesso posto, a ogni
+allineamento.
 
 ## 2026-11-23 (3) — Il sonno di stanotte nel buongiorno: se non è arrivato lo dice, e quando arriva il coach riprende i consigli
 

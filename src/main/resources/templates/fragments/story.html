@@ -15,12 +15,8 @@
 
 <dialog th:fragment="sheet" class="story-dialog" data-story
         th:data-logo="@{/img/myono-story.png}"
-        th:data-logo-brush="@{/img/myono-story.png}"
         th:data-wordmark="@{/img/myono-story.png}"
-        th:data-wordmark-brush="@{/img/myono-story.png}"
         th:data-claim="#{story.claim}"
-        th:data-foot="#{story.foot}"
-        th:data-foot-brand="#{story.foot.brand}"
         th:data-broken="#{story.noLogo}"
         th:attr="data-pb=${card.personalBest()} ? #{story.pb} : null,
                  aria-label=#{story.title}">
@@ -58,6 +54,7 @@
 
       Sopra la tela e non disegnato dentro: quello che sta sulla tela finisce nell'immagine salvata.
     */-->
+    <div class="story-stage">
     <div class="story-frame">
         <!--/* La foto, su una tela sua SOTTO alla cartolina (12/10): il dito la sposta e la ingrandisce come le scritte, e
              ridisegna solo lei. La cartolina sopra e' trasparente dove c'e' la foto, con i veli e il marchio. */-->
@@ -103,45 +100,90 @@
             </label>
         </div>
     </div>
-
     <!--/*
       Tre scelte, e nessuna cambia COSA c'e' scritto: dove sta il marchio, con quale carattere si
       scrivono i numeri, e di che colore. "Le maschere devono poter essere scelte sia coi due font
       che con colori delle scritte... mostrando stesse informazioni." Le cifre le decide il server;
       qui si decide soltanto come si dipingono.
 
-      Stesso disegno per i tre gruppi - la stessa pastiglia con il pallino - perche' sono tre
-      domande dello stesso tipo, e tre controlli diversi si imparerebbero tre volte.
+      Stesso disegno per i gruppi - la stessa pastiglia con il pallino - perche' sono domande dello
+      stesso tipo, e controlli diversi si imparerebbero una volta per uno.
     */-->
-    <!--/* LE SCELTE IN UNA PIEGA (12/11, Luca: «voglio che la card di condivisione presenti queste come impostazioni di
-         default, e che le impostazioni siano chiuse dentro un comando "modifica la card" con bottone con stessi raggi e gli
-         spigoli del resto dell'app. Espandibile e richiudibile»). La cartolina parte già fatta - pulito, logo chiaro a destra,
-         scritte chiare, in riga, al centro - e le scelte si aprono e si chiudono con un bottone della casa. Senza script la
-         piega funziona lo stesso: è un <details>. Dentro anche il nome dell'allenamento e i «Rimetti» (12/11, Luca: «Nome e
-         rimetti tutto dentro la piega»): sotto la cartolina resta solo il bottone. */-->
-    <!--/* I DUE COMANDI SOTTO LA CARTOLINA, AFFIANCATI (21/11, Davide, con la schermata del carosello: «deve presentare i due
-         bottoni come nella schermata che c'è nel carosello. Sotto il bottone modifica card [...] e il bottone cambia foto»).
-         «Salva l'immagine» a sinistra, con il filo; «Condividi» a destra, pieno nell'accento: è l'azione del foglio, e il
-         salvataggio la via d'uscita per chi non ha la condivisione di sistema. Dove condividere non c'è (un computer),
-         «Salva l'immagine» prende la riga intera. */-->
-    <div class="story-out">
-        <button class="btn btn-secondary" type="button" data-story-save th:text="#{story.save}">Save</button>
-        <button class="btn btn-primary" type="button" data-story-share hidden
-                th:text="#{story.shareNative}">Share</button>
+    <!--/* I COMANDI A DESTRA, COME NELLE STORIE (23/11, Luca, con una schermata di Instagram: «con icone dei comandi a destra e
+         non più nella card richiudibile»). Una colonna di icone sopra alla cartolina, fuori dalla tela: niente di qui finisce
+         nell'immagine salvata, e il dito che trascina le scritte non la tocca (sta accanto alla cornice, non dentro). Quattro
+         aprono un vassoio in fondo alla cartolina con le scelte di prima, le stesse pastiglie e gli stessi campi; tre passano
+         alla scelta dopo a ogni tocco (riga o colonna, allineamento, posto del logo), e l'icona dice quella accesa. I campi
+         sono quelli di sempre, nascosti dove non serve vederli: story.js ascolta i loro «change» come prima. «Salva»,
+         «Condividi» e «Cambia foto» restano sotto, come erano (Luca: «Salva e condividi restano sotto come è ora. Anche
+         cambia foto»). */-->
+    <div class="story-rail" data-story-rail role="toolbar" th:attr="aria-label=#{story.tools}">
+        <button type="button" class="story-tool" data-story-tool="titolo" aria-expanded="false"
+                th:attr="aria-label=#{story.name.label}"><svg class="story-tool-glyph" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 6h14M12 6v13"/><path d="M16.5 15.5l3.5 3.5"/></svg></button>
+        <button type="button" class="story-tool story-tool-aa" data-story-tool="carattere" aria-expanded="false"
+                th:attr="aria-label=#{story.tool.type}"><span aria-hidden="true">Aa</span></button>
+        <button type="button" class="story-tool" data-story-tool="marchio" aria-expanded="false"
+                th:attr="aria-label=#{story.logoInks}"><span class="story-tool-wheel" aria-hidden="true"></span></button>
+        <button type="button" class="story-tool" data-story-cycle="story-layout" data-now="orizzontali"
+                th:attr="aria-label=#{story.layouts}"><svg class="story-tool-glyph" data-when="orizzontali" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="9" width="4.5" height="6" rx="1.2"/><rect x="9.75" y="9" width="4.5" height="6" rx="1.2"/><rect x="15.5" y="9" width="4.5" height="6" rx="1.2"/></svg><svg class="story-tool-glyph" data-when="verticali" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="4" width="14" height="4.5" rx="1.2"/><rect x="5" y="9.75" width="14" height="4.5" rx="1.2"/><rect x="5" y="15.5" width="14" height="4.5" rx="1.2"/></svg></button>
+        <button type="button" class="story-tool" data-story-cycle="story-align" data-now="centro"
+                th:attr="aria-label=#{story.aligns}"><svg class="story-tool-glyph" data-when="sinistra" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16M4 10h10M4 14h16M4 18h10"/></svg><svg class="story-tool-glyph" data-when="centro" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16M7 10h10M4 14h16M7 18h10"/></svg><svg class="story-tool-glyph" data-when="destra" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16M10 10h10M4 14h16M10 18h10"/></svg></button>
+        <button type="button" class="story-tool" data-story-cycle="story-mask" data-now="destra"
+                th:attr="aria-label=#{story.masks}"><svg class="story-tool-glyph" data-when="sinistra" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="3" width="14" height="18" rx="2.5"/><path d="M8 7h3"/></svg><svg class="story-tool-glyph" data-when="centro" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="3" width="14" height="18" rx="2.5"/><path d="M10.5 7h3"/></svg><svg class="story-tool-glyph" data-when="destra" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="3" width="14" height="18" rx="2.5"/><path d="M13 7h3"/></svg></button>
+        <button type="button" class="story-tool" data-story-tool="rimetti" aria-expanded="false" disabled
+                th:attr="aria-label=#{story.reset}"><svg class="story-tool-glyph" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h11a5 5 0 0 1 0 10H8"/><path d="M8 5L4 9l4 4"/></svg></button>
     </div>
-
-    <details class="story-edit">
-        <summary class="btn btn-secondary story-edit-toggle">
-            <span th:text="#{story.edit}">Edit the card</span>
-            <svg class="story-edit-chev" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor"
-                 stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>
-        </summary>
-        <div class="story-edit-body">
-        <!--/* Il nome dell'allenamento, sotto alla cartolina (Luca, 01/10): lo scrive l'atleta, e si disegna centrato sotto alle cifre.
-             Non lascia il telefono, come la foto: non ha un nome di campo e non sta in un modulo. */-->
-        <!--/* Il cestino ha il suo ritorno (Luca, 08/10: «comandi sotto per rigenerarla nel caso di eliminazione erronea»): un
-             «Rimetti» per ogni pezzo tolto, e «Rimetti tutto com'era» per le posizioni e le misure. La riga compare quando c'e'
-             qualcosa da rimettere. */-->
+    <!--/* I vassoi: uno aperto alla volta, in fondo alla cartolina; un tocco fuori, o sulla stessa icona, lo richiude. Il
+         carattere e il colore delle scritte stanno insieme, come «Aa» nelle storie. */-->
+    <div class="story-tray" data-story-tray="titolo" hidden>
+        <input type="text" class="story-name" data-story-name autocomplete="off" enterkeyhint="done"
+               th:maxlength="${T(app.myono.dto.TextLimits).STORY_NAME}"
+               th:placeholder="#{story.name.placeholder}" th:attr="aria-label=#{story.name.label}">
+    </div>
+    <div class="story-tray" data-story-tray="carattere" hidden>
+        <fieldset class="story-masks">
+            <legend class="story-legend" th:text="#{story.fonts}">Typeface</legend>
+            <!--/* Il nome scritto nel suo carattere: il campione e' la risposta alla domanda, e
+                 "Pennello" scritto in Poppins costringerebbe a provarlo per sapere com'e'. */-->
+            <th:block th:each="font : ${ {'pulito', 'pennello', 'racing'} }">
+                <label class="story-mask">
+                    <input type="radio" name="story-font" data-story-font
+                           th:value="${font}" th:checked="${font == 'pulito'}">
+                    <span th:class="'story-font-sample story-font-' + ${font}"
+                          th:text="#{'story.font.' + ${font}}">Clean</span>
+                </label>
+            </th:block>
+        </fieldset>
+        <fieldset class="story-masks">
+            <legend class="story-legend" th:text="#{story.inks}">Text colour</legend>
+            <!--/* Otto tinte piene (23/11, Luca: «bianco, nero, verde fluo, giallo fluo, arancione atomico, magenta, ciano e
+                 Tiffany per le informazioni e i titoli»). */-->
+            <th:block th:each="tinta : ${ {'bianco', 'nero', 'verde', 'giallo', 'arancio', 'magenta', 'ciano', 'tiffany'} }">
+                <label class="story-mask">
+                    <input type="radio" name="story-ink" data-story-ink
+                           th:value="${tinta}" th:checked="${tinta == 'bianco'}">
+                    <span th:class="'story-ink-swatch story-ink-' + ${tinta}" aria-hidden="true"></span>
+                    <span th:text="#{'story.ink.' + ${tinta}}">Light</span>
+                </label>
+            </th:block>
+        </fieldset>
+    </div>
+    <div class="story-tray" data-story-tray="marchio" hidden>
+        <fieldset class="story-masks">
+            <legend class="story-legend" th:text="#{story.logoInks}">Logo colour</legend>
+            <!--/* Bianco, nero, e le cinque tavolozze dell'app con la sfumatura fra l'accento e il dettaglio, come il marchio in
+                 alto cambiando tavolozza (23/11, Luca). I valori sono gli id delle tavolozze (Accent), i nomi i loro, corti. */-->
+            <th:block th:each="tinta : ${ {'bianco', 'nero', 'pink', 'atomic', 'chrome', 'neon', 'tiffany'} }">
+                <label class="story-mask">
+                    <input type="radio" name="story-logo-ink" data-story-logo-ink
+                           th:value="${tinta}" th:checked="${tinta == 'bianco'}">
+                    <span th:class="'story-ink-swatch story-logo-ink-' + ${tinta}" aria-hidden="true"></span>
+                    <span th:text="#{'story.logoInk.' + ${tinta}}">Pink</span>
+                </label>
+            </th:block>
+        </fieldset>
+    </div>
+    <div class="story-tray" data-story-tray="rimetti" hidden>
         <div class="story-trashed" data-story-trashed hidden>
             <th:block th:each="pezzo : ${ {'info', 'titolo'} }">
                 <button type="button" class="btn btn-secondary btn-sm story-restore" hidden
@@ -152,47 +194,11 @@
             <button type="button" class="btn btn-secondary btn-sm story-reset" data-story-reset
                     th:text="#{story.reset}">Put everything back</button>
         </div>
-        <input type="text" class="story-name" data-story-name autocomplete="off" enterkeyhint="done"
-               th:maxlength="${T(app.myono.dto.TextLimits).STORY_NAME}"
-               th:placeholder="#{story.name.placeholder}" th:attr="aria-label=#{story.name.label}">
-
-        <!--/* L'ORDINE DELLE SCELTE (07/11, Luca: «La scelta del carattere mettila per prima, poi colore e posizione del logo e
-             delle informazioni sotto»): il carattere, che vale per tutte le scritte; poi il logo, colore e posto, che sta in
-             cima alla cartolina; poi le scritte, colore e disposizione, che stanno in fondo. */-->
-        <fieldset class="story-masks">
-            <legend class="story-legend" th:text="#{story.fonts}">Typeface</legend>
-            <!--/* Il nome scritto nel suo carattere: il campione e' la risposta alla domanda, e
-                 "Pennello" scritto in Poppins costringerebbe a provarlo per sapere com'e'. */-->
-            <th:block th:each="font : ${ {'pulito', 'pennello'} }">
-                <label class="story-mask">
-                    <input type="radio" name="story-font" data-story-font
-                           th:value="${font}" th:checked="${font == 'pulito'}">
-                    <span th:class="'story-font-sample story-font-' + ${font}"
-                          th:text="#{'story.font.' + ${font}}">Clean</span>
-                </label>
-            </th:block>
-        </fieldset>
-
-        <!--/* Il colore del marchio, a parte da quello delle scritte: "una sceglie il colore delle
-             scritte, l'altra il colore del logo". Le stesse tre parole, gli stessi campioni e LO
-             STESSO ORDINE, perche' sono gli stessi tre colori: in ordine diverso, lo stesso posto nelle
-             due righe voleva dire due colori diversi ("stesso ordine dei colori tra sopra e sotto").
-             Parte dal gradiente, che e' il marchio com'e'.
-
-             E sta SOPRA a quello delle scritte, come sulla cartolina: il marchio e' in cima e i numeri
-             in fondo, e le due righe si leggono nello stesso verso ("sopra il logo e sotto le info"). */-->
-        <fieldset class="story-masks">
-            <legend class="story-legend" th:text="#{story.logoInks}">Logo colour</legend>
-            <th:block th:each="tinta : ${ {'bianco', 'nero', 'gradiente', 'verde'} }">
-                <label class="story-mask">
-                    <input type="radio" name="story-logo-ink" data-story-logo-ink
-                           th:value="${tinta}" th:checked="${tinta == 'bianco'}">
-                    <span th:class="'story-ink-swatch story-ink-' + ${tinta}" aria-hidden="true"></span>
-                    <span th:text="#{'story.ink.' + ${tinta}}">Retro80</span>
-                </label>
-            </th:block>
-        </fieldset>
-
+    </div>
+    <!--/* Le tre scelte che si fanno a tocchi sull'icona: i campi restano, sono la scelta vera che story.js legge. L'allineamento
+         (07/11 sera, Luca: «Allineate a sinistra, al centro o a destra») sposta le righe dentro al blocco delle informazioni e
+         mai il blocco (23/11: «non deve modificarne la posizione nello spazio ma solo allineamenti del "paragrafo"»). */-->
+    <div class="story-cycled" hidden>
         <fieldset class="story-masks">
             <legend class="story-legend" th:text="#{story.masks}">Layout</legend>
             <th:block th:each="posto, riga : ${ {'sinistra', 'centro', 'destra'} }">
@@ -209,23 +215,6 @@
                 </label>
             </th:block>
         </fieldset>
-
-        <fieldset class="story-masks">
-            <legend class="story-legend" th:text="#{story.inks}">Text colour</legend>
-            <th:block th:each="tinta : ${ {'bianco', 'nero', 'gradiente', 'verde'} }">
-                <label class="story-mask">
-                    <input type="radio" name="story-ink" data-story-ink
-                           th:value="${tinta}" th:checked="${tinta == 'bianco'}">
-                    <span th:class="'story-ink-swatch story-ink-' + ${tinta}" aria-hidden="true"></span>
-                    <span th:text="#{'story.ink.' + ${tinta}}">Light</span>
-                </label>
-            </th:block>
-        </fieldset>
-
-        <!--/* LE INFORMAZIONI IN RIGA O IN COLONNA (07/11, Luca: «aggiungi una voce, informazioni orizzontali o verticali e
-             [...] le informazioni elencate verticalmente»). In riga, le tre colonne di sempre in
-             fondo; in colonna, una sotto l'altra sul lato destro, l'etichetta sopra la cifra. Si
-             trascinano come prima. */-->
         <fieldset class="story-masks">
             <legend class="story-legend" th:text="#{story.layouts}">Stats</legend>
             <th:block th:each="disposizione : ${ {'orizzontali', 'verticali'} }">
@@ -250,11 +239,6 @@
                 </label>
             </th:block>
         </fieldset>
-
-        <!--/* L'ALLINEAMENTO DEI TESTI (07/11 sera, Luca: «la possibilità di scegliere come centrare i testi, cioè come allinearli.
-             Allineate a sinistra, al centro o a destra»). In colonna sposta il blocco al margine o al centro; in riga allinea
-             l'etichetta al numero di ogni colonna («che non fa altro che allineare il titolo delle informazioni al numero
-             sotto»). Il nome dell'allenamento no: è un pezzo a sé, che si sposta col dito. Al centro, come sono sempre state. */-->
         <fieldset class="story-masks">
             <legend class="story-legend" th:text="#{story.aligns}">Alignment</legend>
             <th:block th:each="lato, riga : ${ {'sinistra', 'centro', 'destra'} }">
@@ -272,8 +256,19 @@
                 </label>
             </th:block>
         </fieldset>
-        </div>
-    </details>
+    </div>
+    </div>
+
+    <!--/* I DUE COMANDI SOTTO LA CARTOLINA, AFFIANCATI (21/11, Davide, con la schermata del carosello: «deve presentare i due
+         bottoni come nella schermata che c'è nel carosello. Sotto il bottone modifica card [...] e il bottone cambia foto»).
+         «Salva l'immagine» a sinistra, con il filo; «Condividi» a destra, pieno nell'accento: è l'azione del foglio, e il
+         salvataggio la via d'uscita per chi non ha la condivisione di sistema. Dove condividere non c'è (un computer),
+         «Salva l'immagine» prende la riga intera. */-->
+    <div class="story-out">
+        <button class="btn btn-secondary" type="button" data-story-save th:text="#{story.save}">Save</button>
+        <button class="btn btn-primary" type="button" data-story-share hidden
+                th:text="#{story.shareNative}">Share</button>
+    </div>
 
     <div class="story-actions">
         <!--/*

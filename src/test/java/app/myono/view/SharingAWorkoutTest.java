@@ -151,26 +151,22 @@ class SharingAWorkoutTest {
             }
             assertThat(quanti).as("una sola scelta accesa nel gruppo " + gruppo).isEqualTo(1);
         }
+        // 23/11, Luca: «carattere selezionabile diventa pulito, pennello, racing»; per le scritte «bianco, nero, verde fluo,
+        // giallo fluo, arancione atomico, magenta, ciano e Tiffany»; per il logo bianco, nero e le tavolozze dell'app.
+        assertThat(valoriDel(html, "story-font")).as("i tre caratteri, in quest'ordine")
+                .containsExactly("pulito", "pennello", "racing");
+        assertThat(valoriDel(html, "story-ink")).as("le otto tinte delle scritte")
+                .containsExactly("bianco", "nero", "verde", "giallo", "arancio", "magenta", "ciano", "tiffany");
+        assertThat(valoriDel(html, "story-logo-ink")).as("il logo: bianco, nero e le tavolozze, con i loro id")
+                .containsExactly("bianco", "nero", "pink", "atomic", "chrome", "neon", "tiffany");
+        for (app.myono.model.Accent tavolozza : app.myono.model.Accent.values()) {
+            assertThat(valoriDel(html, "story-logo-ink")).as("ogni tavolozza dell'app ha il suo logo")
+                    .contains(tavolozza.id());
+        }
         assertThat(html)
-                .as("i due caratteri e i tre inchiostri che lo script conosce")
-                .contains("value=\"pulito\"").contains("value=\"pennello\"")
-                .contains("value=\"bianco\"").contains("value=\"nero\"").contains("value=\"gradiente\"")
-                .contains("value=\"verde\"");
-        // "Stesso ordine dei colori tra sopra e sotto": sono gli stessi tre colori, e in ordine
-        // diverso lo stesso posto nelle due righe voleva dire due colori diversi.
-        assertThat(valoriDel(html, "story-logo-ink"))
-                .as("il colore del marchio si sceglie nello stesso ordine di quello delle scritte")
-                .containsExactlyElementsOf(valoriDel(html, "story-ink"))
-                .containsExactly("bianco", "nero", "gradiente", "verde");
-        // "Sopra il logo e sotto le info": le due righe nello stesso verso della cartolina.
-        assertThat(html.indexOf("name=\"story-logo-ink\""))
-                .as("il colore del marchio si sceglie prima di quello delle scritte")
-                .isPositive()
-                .isLessThan(html.indexOf("name=\"story-ink\""));
-        assertThat(html)
-                .as("e si chiamano chiaro, scuro, retro80, Vomer Green")
-                .contains(">Chiaro<").contains(">Scuro<").contains(">Retro80<").contains(">Vomer Green<")
-                .doesNotContain("Magenta-ciano");
+                .as("e si chiamano come li ha detti Luca")
+                .contains(">Verde fluo<").contains(">Giallo fluo<").contains(">Arancio atomico<").contains(">Tiffany<")
+                .doesNotContain("Retro80").doesNotContain("Vomer Green");
         assertThat(html)
                 .as("la chiusura e' la fine del documento: una resa troncata non ce l'ha")
                 .endsWith("</dialog>");
@@ -347,22 +343,23 @@ class SharingAWorkoutTest {
      */
     /**
      * Davide, 21/11, con la schermata del carosello: sotto la cartolina i due bottoni affiancati, «Salva l'immagine» e
-     * «Condividi»; poi «Modifica la card», che si apre e si richiude; poi «Cambia foto».
+     * «Condividi»; poi «Cambia foto». Dal 23/11 la piega «Modifica la card» non c'è più (i comandi stanno a destra, sulla
+     * cartolina), e sotto restano questi, come erano (Luca: «Salva e condividi restano sotto come è ora. Anche cambia foto»).
      */
     @Test
-    @DisplayName("sotto la cartolina salva e condividi affiancati, poi la piega, poi la foto")
+    @DisplayName("sotto la cartolina salva e condividi affiancati, poi la foto; la piega non c'è più")
     void saveAndShareSitUnderTheCard() {
         String html = render();
 
         int fila = html.indexOf("class=\"story-out\"");
-        int piega = html.indexOf("class=\"story-edit\"");
         int foto = html.indexOf("class=\"btn btn-secondary story-pick\"");
-        assertThat(fila).as("la fila dei due bottoni").isGreaterThan(html.indexOf("class=\"story-frame\""));
-        String inFila = html.substring(fila, piega);
+        assertThat(fila).as("la fila dei due bottoni, dopo i comandi della cartolina")
+                .isGreaterThan(html.indexOf("class=\"story-frame\"")).isGreaterThan(html.indexOf("data-story-rail"));
+        String inFila = html.substring(fila, foto);
         assertThat(inFila.indexOf("data-story-save")).as("salva a sinistra").isPositive()
                 .isLessThan(inFila.indexOf("data-story-share"));
-        assertThat(piega).as("la piega sotto la fila").isGreaterThan(fila);
-        assertThat(foto).as("e la foto sotto la piega").isGreaterThan(piega);
+        assertThat(foto).as("e la foto sotto la fila").isGreaterThan(fila);
+        assertThat(html).as("niente piu' piega").doesNotContain("<details").doesNotContain("story-edit");
     }
 
     @Test
@@ -413,61 +410,62 @@ class SharingAWorkoutTest {
      * riga si restringe invece di uscire.
      */
     /**
-     * <b>Prima il carattere, poi il logo, poi le scritte, e le informazioni in riga o in colonna</b> (07/11, Luca, con le
-     * frecce sulla cattura del foglio: <i>«La scelta del carattere mettila per prima, poi colore e posizione del logo e delle
-     * informazioni sotto, in più aggiungi una voce, informazioni orizzontali o verticali e implementa una maschera [...]
-     * con le informazioni elencate verticalmente»</i>). Le scelte nell'ordine in cui si legge la cartolina, dall'alto,
-     * dopo il carattere che vale per tutte; la voce nuova porta due parole che lo script confronta.
+     * <b>I comandi a destra, come nelle storie</b> (23/11, Luca, con una schermata di Instagram: <i>«con icone dei comandi a
+     * destra e non più nella card richiudibile, trova icone adatte (inserimento titolo, colore e stile font, disposizione
+     * scritte oriz o vert, allineamenti informazioni)»</i>; il mock approvato: <i>«Ottimo così»</i>). Una colonna di icone
+     * nell'ordine del mock: il titolo, «Aa», il colore del logo, riga o colonna, l'allineamento, il posto del logo, rimetti.
+     * Quattro aprono un vassoio, tre girano fra le scelte; ogni gruppo di campi sta dove la sua icona lo raggiunge.
      */
     @Test
-    @DisplayName("le scelte: carattere, colore e posto del logo, colore delle scritte, informazioni in riga o in colonna")
-    void theChoicesComeInOrder() throws IOException {
+    @DisplayName("i comandi a destra: titolo, Aa, colore del logo, riga o colonna, allineamento, posto del logo, rimetti")
+    void theToolsStandOnTheRight() throws IOException {
         String sheet = render();
-        int font = sheet.indexOf("name=\"story-font\"");
-        int logoInk = sheet.indexOf("name=\"story-logo-ink\"");
-        int mask = sheet.indexOf("name=\"story-mask\"");
-        int ink = sheet.indexOf("name=\"story-ink\"");
-        int layout = sheet.indexOf("name=\"story-layout\"");
-        assertThat(font).as("il carattere c'e'").isPositive();
-        assertThat(java.util.List.of(font, logoInk, mask, ink, layout)).as("in quest'ordine").isSorted()
-                .doesNotContain(-1);
-        assertThat(sheet).contains("value=\"orizzontali\"").contains("value=\"verticali\"")
-                .containsPattern("value=\"orizzontali\"[^>]*checked");
+        java.util.regex.Matcher comandi = java.util.regex.Pattern
+                .compile("data-story-(?:tool|cycle)=\"([a-z-]+)\"").matcher(sheet);
+        List<String> ordine = new java.util.ArrayList<>();
+        while (comandi.find()) {
+            ordine.add(comandi.group(1));
+        }
+        assertThat(ordine).containsExactly("titolo", "carattere", "marchio", "story-layout", "story-align", "story-mask",
+                "rimetti");
+        assertThat(sheet.indexOf("data-story-rail")).as("la colonna sta sulla cartolina, dopo la cornice")
+                .isGreaterThan(sheet.indexOf("class=\"story-frame\""));
+        for (String[] dove : List.of(new String[] {"titolo", "data-story-name"},
+                new String[] {"carattere", "name=\"story-font\""}, new String[] {"carattere", "name=\"story-ink\""},
+                new String[] {"marchio", "name=\"story-logo-ink\""}, new String[] {"rimetti", "data-story-reset"})) {
+            assertThat(vassoio(sheet, dove[0])).as(dove[1] + " nel vassoio " + dove[0]).contains(dove[1]);
+        }
+        for (String gruppo : List.of("story-layout", "story-align", "story-mask")) {
+            assertThat(sheet).as("le scelte di " + gruppo + " ci sono, e l'icona gira fra loro")
+                    .contains("name=\"" + gruppo + "\"").contains("data-story-cycle=\"" + gruppo + "\"");
+        }
+        // La freccia parte spenta: finche' non c'e' niente da rimettere, il suo vassoio sarebbe vuoto.
+        assertThat(sheet).containsPattern("data-story-tool=\"rimetti\"[^>]*disabled");
 
-        String script = Files.readString(Path.of("src/main/resources/static/js/story.js"), StandardCharsets.UTF_8);
+        String script = withoutJsComments(read(SCRIPT));
+        assertThat(script).as("l'icona accende la scelta dopo e manda il change che il disegno ascolta")
+                .contains("dopo.checked = true;")
+                .contains("dopo.dispatchEvent(new Event(\"change\", { bubbles: true }));");
         assertThat(script).contains("[data-story-layout]:checked").contains("disposizione === \"verticali\"")
                 .contains("function numeriInColonna(");
     }
 
     /**
-     * <b>Le scelte stanno in «Modifica la card», chiusa, e la cartolina parte già fatta</b> (12/11, Luca: <i>«voglio che la
-     * card di condivisione presenti queste come impostazioni di default, e che le impostazioni siano chiuse dentro un comando
-     * "modifica la card" con bottone con stessi raggi e gli spigoli del resto dell'app. Espandibile e richiudibile»</i>).
-     * Le sei scelte, il nome e i «Rimetti» dentro una piega che arriva chiusa, aperta da un sommario che è un bottone della casa; i pallini accesi
-     * sono quelli della sua cattura: pulito, logo chiaro a destra, scritte chiare, in riga, al centro.
+     * <b>La cartolina parte già fatta, e i vassoi arrivano chiusi</b> (12/11, Luca: <i>«voglio che la card di condivisione
+     * presenti queste come impostazioni di default»</i>): i pallini accesi sono quelli della sua cattura - pulito, logo chiaro
+     * a destra, scritte chiare, in riga, al centro - e nessun vassoio copre la foto prima di un tocco.
      */
     @Test
-    @DisplayName("le scelte stanno in «Modifica la card», chiusa, con le impostazioni di partenza della cattura di Luca")
-    void theChoicesAreFoldedAwayWithTheirDefaults() {
+    @DisplayName("le impostazioni di partenza della cattura di Luca, e i vassoi chiusi")
+    void theCardStartsMadeWithTheTraysClosed() {
         String sheet = render();
-        int open = sheet.indexOf("<details class=\"story-edit\"");
-        int close = sheet.indexOf("</details>", open);
-        assertThat(open).as("la piega c'è, e arriva chiusa").isPositive();
-        assertThat(sheet.substring(open, sheet.indexOf('>', open))).doesNotContain("open");
-        String fold = sheet.substring(open, close);
-        assertThat(fold).containsPattern("<summary class=\"btn btn-secondary story-edit-toggle\"")
-                .contains("Modifica la card");
-        for (String gruppo : List.of("story-font", "story-logo-ink", "story-mask", "story-ink", "story-layout",
-                "story-align")) {
-            assertThat(fold).as("la scelta " + gruppo + " sta nella piega").contains("name=\"" + gruppo + "\"");
-            assertThat(sheet.substring(0, open)).doesNotContain("name=\"" + gruppo + "\"");
+        java.util.regex.Matcher vassoi = java.util.regex.Pattern.compile("<div class=\"story-tray\"[^>]*>").matcher(sheet);
+        int quanti = 0;
+        while (vassoi.find()) {
+            quanti++;
+            assertThat(vassoi.group()).as("arriva chiuso").contains("hidden");
         }
-        // E dentro anche il nome e i «Rimetti» (12/11, Luca: «Nome e rimetti tutto dentro la piega»): sotto la cartolina,
-        // fuori dalla piega, resta solo il bottone.
-        assertThat(fold).as("il nome dell'allenamento e i «Rimetti» stanno nella piega, prima del carattere")
-                .contains("data-story-name").contains("data-story-trashed").contains("data-story-reset");
-        assertThat(fold.indexOf("data-story-name")).isLessThan(fold.indexOf("name=\"story-font\""));
-        assertThat(sheet.substring(0, open)).doesNotContain("data-story-name").doesNotContain("data-story-trashed");
+        assertThat(quanti).isEqualTo(4);
         for (String[] acceso : List.of(new String[] {"story-font", "pulito"}, new String[] {"story-logo-ink", "bianco"},
                 new String[] {"story-mask", "destra"}, new String[] {"story-ink", "bianco"},
                 new String[] {"story-layout", "orizzontali"}, new String[] {"story-align", "centro"})) {
@@ -476,11 +474,21 @@ class SharingAWorkoutTest {
         }
     }
 
+    /** Il vassoio con quel nome: dal suo attributo al vassoio dopo, o alle scelte nascoste dopo l'ultimo. */
+    private static String vassoio(String sheet, String nome) {
+        int inizio = sheet.indexOf("data-story-tray=\"" + nome + "\"");
+        assertThat(inizio).as("il vassoio " + nome).isPositive();
+        int fine = sheet.indexOf("data-story-tray=", inizio + 1);
+        return sheet.substring(inizio, fine < 0 ? sheet.indexOf("class=\"story-cycled\"", inizio) : fine);
+    }
+
     /**
      * <b>I testi si allineano a sinistra, al centro o a destra</b> (07/11 sera, Luca: <i>«per la scheda di condivisione voglio
      * che ci sia anche la possibilità di scegliere come centrare i testi, cioè come allinearli. Allineate a sinistra, al centro
-     * o a destra»</i>). Una scelta sola, dopo «Le informazioni»: in colonna sposta il blocco al margine o al centro, in riga
-     * allinea l'etichetta al numero di ogni colonna. Il nome dell'allenamento no: e' un pezzo a se', che si sposta col dito.
+     * o a destra»</i>). Una scelta sola, dopo «Le informazioni»: allinea le righe dentro al blocco e il blocco non si muove
+     * (23/11, Luca: <i>«non deve modificarne la posizione nello spazio ma solo allineamenti del "paragrafo"»</i>; prima la
+     * colonna andava al margine, e con lo spostamento del dito sommato usciva dalla cartolina). In riga allinea l'etichetta
+     * al numero di ogni colonna. Il nome dell'allenamento no: e' un pezzo a se', che si sposta col dito.
      */
     @Test
     @DisplayName("l'allineamento delle informazioni: sinistra, centro, destra; il nome resta slegato")
@@ -495,12 +503,15 @@ class SharingAWorkoutTest {
         String script = withoutJsComments(Files.readString(Path.of("src/main/resources/static/js/story.js"),
                 StandardCharsets.UTF_8));
         assertThat(script).contains("[data-story-align]:checked");
-        int inizio = script.indexOf("function inizioDi(largo)");
-        assertThat(script.substring(inizio, script.indexOf("\n  }\n", inizio))).as("il punto solo che legge la scelta")
+        int punto = script.indexOf("function puntoDi(x, largo)");
+        assertThat(script.substring(punto, script.indexOf("\n  }\n", punto))).as("la scelta sposta le righe dentro al blocco")
                 .contains("allineamento === \"sinistra\"").contains("allineamento === \"destra\"");
         int colonna = script.indexOf("function numeriInColonna(");
-        assertThat(script.substring(colonna, script.indexOf("\n  }\n", colonna))).as("la colonna dalla parte scelta")
-                .contains("inizioDi(");
+        assertThat(script.substring(colonna, script.indexOf("\n  }\n", colonna)))
+                .as("la colonna resta al centro, qualunque allineamento: si muove solo col dito")
+                .contains("var x = (G.W - largo) / 2;").contains("puntoDi(x, largo)")
+                .doesNotContain("G.MARGIN;").doesNotContain("G.W - G.MARGIN - largo");
+        assertThat(script).as("niente piu' blocco al margine").doesNotContain("function inizioDi(");
         // In riga l'allineamento mette in fila l'etichetta e il numero di ogni colonna, e nient'altro (la sera, Luca: «che non
         // fa altro che allineare il titolo delle informazioni al numero sotto»): la riga resta al centro.
         int riga = script.indexOf("function numeri(");
@@ -510,7 +521,7 @@ class SharingAWorkoutTest {
         // l'allineamento non lo tocca, parte al centro e si muove col dito per conto suo.
         int titolo = script.indexOf("function titoloECoppa(");
         assertThat(script.substring(titolo, script.indexOf("\n  }\n", titolo))).as("il nome non segue l'allineamento")
-                .doesNotContain("inizioDi(").doesNotContain("puntoDi(").contains("scritta(nome, G.W / 2, q.nome");
+                .doesNotContain("puntoDi(").contains("scritta(nome, G.W / 2, q.nome");
     }
 
     @Test
@@ -521,9 +532,8 @@ class SharingAWorkoutTest {
         assertThat(script)
                 .contains("[data-story-font]:checked").contains("[data-story-ink]:checked")
                 .contains("[data-story-logo-ink]:checked").contains("inchiostroMarchio === \"nero\"")
-                .contains("carattereScelto === \"pennello\"")
-                .contains("inchiostro === \"nero\"")
-                .contains("tinta === \"gradiente\"");
+                .contains("carattereScelto === \"pennello\"").contains("carattereScelto === \"racing\"")
+                .contains("inchiostro === \"nero\"");
 
         // "Il claim segue colore del logo": la riga sotto al marchio passa l'inchiostro del
         // marchio, e il colore di una scritta prende quello che la scritta porta prima di quello
@@ -541,8 +551,8 @@ class SharingAWorkoutTest {
                 .contains("var tinta = opzioni.inchiostro || inchiostro;");
         assertThat(render())
                 .contains("data-story-font").contains("data-story-ink").contains("data-story-logo-ink")
-                .contains("value=\"pennello\"").contains("value=\"nero\"")
-                .contains("value=\"gradiente\"");
+                .contains("value=\"pennello\"").contains("value=\"racing\"").contains("value=\"nero\"")
+                .contains("value=\"pink\"");
 
         assertThat(script)
                 .as("la riga si restringe fino a stare nei margini")

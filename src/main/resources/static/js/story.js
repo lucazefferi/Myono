@@ -39,13 +39,14 @@
     // misurare, il riquadro disegnato e' il disegno. Era l'SVG del sito, che ha un margine attorno
     // e un alone suo - "il logo e' diverso", detto guardandolo.
     // Dal 09/11 e' la parola «myono» (myono-story.png, da tools/render-myono.mjs), e il file e' uno per i quattro posti: il
-    // marchio con il cerchio e la sola parola erano due disegni del nome di prima, e myono il cerchio non ce l'ha; il pennello non ha
-    // ancora una sua «myono», e intanto porta quella ufficiale.
+    // marchio con il cerchio e la sola parola erano due disegni del nome di prima, e myono il cerchio non ce l'ha. Dal 23/11 e' lo
+    // stesso con ogni carattere: il logo dell'app.
     LOGO_RATIO: 312 / 1800,
     // 300 e non 344: "il logo in alto diminuisce un pelo". Un pelo e' un ottavo: abbastanza da
     // lasciare piu' foto, abbastanza poco da restare la firma della cartolina. Dal 09/11 360: «myono» e' una parola sola,
-    // lunga e bassa (5,8 a 1), e a 300 le sue lettere erano alte due terzi di quelle del nome di prima.
-    LOGO_W: 360,
+    // lunga e bassa (5,8 a 1), e a 300 le sue lettere erano alte due terzi di quelle del nome di prima. Dal 23/11 180 (Luca:
+    // «diminuisci dimensione del logo dalle card», poi «più piccolo del 50% anziché del 25%»): la meta', la firma e non il titolo.
+    LOGO_W: 180,
     // Il blocco sta piu' vicino all'angolo di quanto stiano i numeri al loro: chiesto due volte,
     // la seconda con una freccia verso il bordo. Quaranta e non sessanta - il margine della riga
     // dei numeri - perche' un marchio appoggiato all'angolo e' una firma, e una firma al centro
@@ -95,17 +96,12 @@
     // PB_GAP e' dalla riga di base del nome alla cima della coppa.
     PB_ICON: 44,
     PB_GAP: 40,
-    // Dove finisce il blocco, trenta pixel sopra al piede; e lo spazio fra la riga delle cifre e la cima di quello che sta
+    // Dove finisce il blocco, dove dal 01/10 al 23/11 cominciava il piede (la riga «Allenamento adattivo AI • Scopri di più su
+    // myono.it», tolta: Luca, «togli la scritta sotto»); e lo spazio fra la riga delle cifre e la cima di quello che sta
     // sotto - il nome o la coppa.
     BLOCK_BOTTOM: 1835,
     STACK_GAP: 44,
 
-    // Il piede sta a filo dell'area sicura in basso, alla stessa distanza dal fondo che ha il marchio dalla cima (LOGO_TOP, 40):
-    // la riga di base a 1877 e le gambe delle lettere a 1880 (Luca, 01/10: «margine verticale simmetrico»).
-    FOOT_BASE: 1877,
-    FOOT_SIZE: 16,
-    FOOT_RULE: 73,
-    FOOT_GAP: 26,
 
     // I veli scuri: sono cio' che rende leggibile una scritta bianca su QUALSIASI foto. Il buio
     // sta dove stanno le scritte - ricavato dalla caduta della luminanza mediana della colonna
@@ -148,27 +144,40 @@
   var NERO = "11, 12, 20";
 
   /*
-   * IL GRADIENTE DELLE SCRITTE E' QUELLO DEL MARCHIO, colore per colore.
-   *
-   * "I colori del font in magenta-ciano devono essere identici a quelli del logo, stesso codice
-   * colore." Erano due tappe, MAGENTA e CIANO, e il marchio non e' fatto cosi': passa per un magenta
-   * piu' freddo, poi per un viola e un azzurro prima di arrivare al ciano - e i due marchi non
-   * passano per gli stessi. Quindi cinque tappe per marchio, misurate sui file: la mediana dei pixel
-   * pieni della parola (con il nome di prima senza l'anello, che aveva una sfumatura sua, e senza il sottolineato)
-   * a 0, 1/4, 1/2, 3/4 e alla fine della sua larghezza. Le scritte prendono quelle del marchio che
-   * hanno accanto. TheStoryTextWearsTheLogoColoursTest le rimisura sui PNG e le confronta con queste:
-   * se il marchio cambia file, questi numeri devono cambiare con lui.
+   * I COLORI DELLE SCRITTE (23/11, Luca: «i colori bianco, nero, verde fluo, giallo fluo, arancione atomico, magenta, ciano e
+   * Tiffany per le informazioni e i titoli»): otto tinte piene, senza sfumatura. Quelle che una tavolozza dell'app ha, con il suo
+   * codice (TheStoryColoursAreTheAppsTest le confronta con app.css): il verde del neon, l'arancio dell'atomic, il magenta e il
+   * ciano del rosa, il Tiffany. Fino al 23/11 erano quattro, e due sfumate (Retro80 e Vomer Green).
    */
-  var GRADIENTE_PULITO = ["255, 0, 159", "255, 0, 159", "250, 6, 162", "57, 205, 254", "57, 205, 254"];
-  var GRADIENTE_PENNELLO = ["255, 0, 159", "255, 0, 159", "250, 6, 162", "57, 205, 254", "57, 205, 254"];
+  var TINTE = {
+    bianco: "255, 255, 255",
+    nero: NERO,
+    verde: "57, 255, 20",
+    giallo: "240, 255, 0",
+    arancio: "255, 92, 35",
+    magenta: "255, 0, 159",
+    ciano: "57, 205, 254",
+    tiffany: "20, 200, 191"
+  };
   var MAGENTA = "245, 59, 240";
   var CIANO = "43, 217, 240";
   /*
-   * VOMER GREEN, la quarta tinta (Luca, 01/10): dal verde al blu del tema neon dell'applicazione, gli stessi due codici
-   * (#39ff14, #2d7bff), per il marchio e per le scritte, con i due caratteri. Cinque tappe come gli altri gradienti, fatte
-   * scorrere in linea fra i due colori.
+   * IL LOGO NEI COLORI DELLE TAVOLOZZE (23/11, Luca: «per il logo le rispettive varianti con sfumatura tra accenti e dettaglio
+   * come appaiono nell'app cambiando palette»): l'accento e il dettaglio di ognuna, come li scrive app.css, e la sfumatura del
+   * marchio in alto nell'app (.logo-mark): pieno nell'accento fino a meta', il dettaglio dai tre quarti. Il viola cromato e'
+   * quello schiarito che l'app usa come testo (--accent-ink), perche' cosi' il marchio appare sul fondo scuro. Oltre a
+   * queste, il bianco e il nero pieni.
    */
-  var GRADIENTE_VERDE = ["57, 255, 20", "54, 225, 79", "51, 189, 138", "48, 156, 197", "45, 123, 255"];
+  var TAVOLOZZE = {
+    pink: ["255, 0, 159", "57, 205, 254"],
+    atomic: ["255, 92, 35", "200, 243, 255"],
+    chrome: ["167, 139, 255", "223, 246, 255"],
+    neon: ["57, 255, 20", "45, 123, 255"],
+    tiffany: ["20, 200, 191", "255, 138, 122"]
+  };
+  /* Dove la sfumatura del marchio passa dall'accento al dettaglio, in frazione della larghezza: le tappe di .logo-mark. */
+  var SFUMA_DA = 0.4938;
+  var SFUMA_A = 0.7294;
 
   /*
    * Le due maschere (Luca, 01/10): «aloni», quella di sempre - i veli, gli aloni d'angolo, il marchio con il cerchio e il
@@ -224,7 +233,6 @@
   /* Un trascinamento appena finito: il clic che il browser manda subito dopo non deve cambiare la maschera. */
   var appenaTrascinato = false;
   var parola = null;
-  var parolaPennello = null;
   /* La coppa del record, dal set di icone dell'applicazione: stesso disegno, in un box 0..24. */
   var COPPA = "M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0V4Z M7 6H5a2 2 0 0 0 0 4h2M17 6h2a2 2 0 0 1 0 4h-2";
 
@@ -232,16 +240,7 @@
   var canvas;
   var ctx;
   var logo = null;
-  /*
-   * Il marchio a pennello, e le sue tinte.
-   *
-   * "Se cambio stile di font deve cambiare anche il logo, e usare questo con le varianti uguali di
-   * colore del font." Il pennello ha il suo marchio - lo stesso gesto delle cifre - e prende lo
-   * stesso inchiostro delle scritte: com'e' con il gradiente, tinto di bianco o di nero con gli
-   * altri due. Le tinte si fanno qui una volta sola e si tengono: sono due tele da 760 px, non
-   * altri due file da scaricare e da tenere uguali al primo.
-   */
-  var logoPennello = null;
+  /* Il marchio nei colori scelti, fatto una volta per colore e tenuto: una tela da 1800 px, non un file da scaricare. */
   var tinteLogo = {};
   /* Vero solo se il marchio non e' arrivato: allora la cartolina non si disegna affatto. */
   var senzaMarchio = false;
@@ -250,8 +249,8 @@
   /*
    * Le altre due scelte della cartolina: il carattere e il colore delle scritte.
    *
-   * "Le maschere devono poter essere scelte sia coi due font che con colori delle scritte:
-   * bianco, nero, gradiente magenta-ciano" - e "mostrando stesse informazioni". Quindi nessuna
+   * "Le maschere devono poter essere scelte sia coi due font che con colori delle scritte" - dal 23/11 tre caratteri e
+   * otto tinte (TINTE) - e "mostrando stesse informazioni". Quindi nessuna
    * delle due tocca COSA c'e' scritto, che resta deciso dal server: cambiano solo come si dipinge.
    */
   var carattereScelto = "pulito";
@@ -259,8 +258,8 @@
   /*
    * E il colore del marchio, separato da quello delle scritte: "sdoppia la selezione del colore,
    * una sceglie il colore delle scritte, l'altra il colore del logo". Parte da Chiaro (12/11, Luca: le
-   * impostazioni di partenza della sua cattura; era il gradiente); bianco e nero sono tinte fatte qui, per
-   * tutti e due i marchi. Il valore vero lo dice il pallino acceso nel foglio (apri).
+   * impostazioni di partenza della sua cattura; era il gradiente); dal 23/11 bianco, nero o una delle cinque tavolozze
+   * dell'app (TAVOLOZZE). Il valore vero lo dice il pallino acceso nel foglio (apri).
    */
   var inchiostroMarchio = "bianco";
   /*
@@ -271,8 +270,10 @@
   var disposizione = "orizzontali";
   /*
    * E da che parte stanno le informazioni (07/11 sera, Luca: «la possibilità di scegliere come centrare i testi, cioè come
-   * allinearli. Allineate a sinistra, al centro o a destra»): in colonna il blocco va al margine o al centro (inizioDi), in
-   * riga l'etichetta si allinea alla cifra di ogni colonna. Il nome e la coppa no: sono un pezzo a se'.
+   * allinearli. Allineate a sinistra, al centro o a destra»): allinea le righe DENTRO al blocco, come un paragrafo, e il
+   * blocco resta dove sta (23/11, Luca: «non deve modificarne la posizione nello spazio ma solo allineamenti del
+   * "paragrafo"»). In colonna le etichette e le cifre si mettono in fila al bordo o al centro della colonna, in riga
+   * l'etichetta si allinea alla cifra di ogni colonna. Il nome e la coppa no: sono un pezzo a se'.
    */
   var allineamento = "centro";
 
@@ -376,6 +377,8 @@
     if (nome) {
       nome.addEventListener("input", disegna);
     }
+    vassoioAperto = null;
+    comandi();
     tocco(sheet.querySelector(".story-frame"));
     trascina(sheet.querySelector(".story-frame"));
     sheet.querySelector("[data-story-photo]").addEventListener("change", scegliFoto);
@@ -416,7 +419,7 @@
    * segnali l'errore.
    */
   function pronti() {
-    // Anche i due del pennello, sempre e non solo quando sono scelti: si cambia carattere dopo
+    // Anche quelli del pennello e del racing, sempre e non solo quando sono scelti: si cambia carattere dopo
     // aver aperto il foglio, e un ridisegno che trova il carattere non ancora arrivato dipinge con
     // quello di sistema senza dirlo.
     var caratteri = ["400 16px Poppins", "500 20px Poppins", "600 20px Poppins",
@@ -425,11 +428,7 @@
     var attese = caratteri.map(function (f) {
       return document.fonts ? document.fonts.load(f) : Promise.resolve();
     });
-    attese.push(carica(sheet.dataset.logoBrush, function (img) { logoPennello = img; },
-                       function () { return logoPennello; }));
     attese.push(carica(sheet.dataset.wordmark, function (img) { parola = img; }, function () { return parola; }));
-    attese.push(carica(sheet.dataset.wordmarkBrush, function (img) { parolaPennello = img; },
-                       function () { return parolaPennello; }));
     attese.push(new Promise(function (risolvi) {
       if (logo) {
         risolvi();
@@ -485,79 +484,61 @@
   }
 
   /*
-   * Il marchio da disegnare: quale lo dice il carattere, di che colore lo dice la sua scelta.
-   *
-   * Il carattere pulito ha il marchio approvato, il pennello il marchio a pennello. Il colore e' una
-   * scelta a parte da quello delle scritte, e vale per tutti e due: col gradiente il marchio e'
-   * com'e', con bianco e nero e' tinto. Le tinte si fanno una volta e si tengono per coppia.
+   * Il marchio da disegnare, nel colore della sua scelta. E' sempre quello dell'app, qualunque sia il carattere (23/11, Luca:
+   * «per il logo ora rimane fisso quello del logo in app»): fino ad allora il pennello aveva un marchio suo, che con il nome
+   * nuovo era lo stesso file. Bianco e nero lo tingono pieno, una tavolozza con la sua sfumatura. Le tinte si fanno una volta
+   * e si tengono per coppia.
    */
   function marchioScelto() {
-    var pennello = carattereScelto === "pennello";
     var trasparente = maschera === "trasparente";
-    var base = trasparente ? (pennello ? parolaPennello : parola) : (pennello ? logoPennello : logo);
-    if (!base || inchiostroMarchio === "gradiente") {
+    var base = trasparente ? parola : logo;
+    if (!base) {
       return base;
     }
-    var chiave = (trasparente ? "parola-" : "") + (pennello ? "pennello-" : "pulito-") + inchiostroMarchio;
-    if (inchiostroMarchio === "verde") {
-      if (!tinteLogo[chiave]) {
-        tinteLogo[chiave] = tingiSfumato(base, GRADIENTE_VERDE);
-      }
-      return tinteLogo[chiave];
-    }
+    var chiave = (trasparente ? "parola-" : "") + inchiostroMarchio;
     if (!tinteLogo[chiave]) {
-      // L'alone si toglie solo al pennello in nero: e' luce su fondo nero, e un alone scuro attorno
-      // a lettere scure si legge come sbavatura. Il marchio pulito un alone non ce l'ha, e una
-      // soglia sull'opacita' gli mangerebbe l'antialiasing dei bordi.
-      tinteLogo[chiave] = tingi(base, inchiostroMarchio === "nero" ? NERO : "255, 255, 255",
-                                pennello && inchiostroMarchio === "nero");
+      tinteLogo[chiave] = TAVOLOZZE[inchiostroMarchio]
+        ? tingiSfumato(base, inchiostroMarchio)
+        : tingi(base, TINTE[inchiostroMarchio] || TINTE.bianco);
     }
     return tinteLogo[chiave];
   }
 
-  /*
-   * Il marchio tinto di un colore solo, con la sua trasparenza.
-   *
-   * source-in tiene la forma e cambia il colore. Il nero in piu' perde il bagliore: il marchio a
-   * pennello e' luce su fondo nero, e un alone scuro attorno a lettere scure su un velo chiaro si
-   * legge come sbavatura, non come neon. La soglia sull'opacita' tiene il tratto e lascia cadere
-   * l'alone.
-   */
-  function tingi(img, colore, senzaAlone) {
+  /* Il marchio tinto di un colore solo, con la sua trasparenza: source-in tiene la forma e cambia il colore. */
+  function tingi(img, colore) {
     var tela = document.createElement("canvas");
     tela.width = img.naturalWidth;
     tela.height = img.naturalHeight;
     var c = tela.getContext("2d");
     c.drawImage(img, 0, 0);
-    if (senzaAlone) {
-      var dati = c.getImageData(0, 0, tela.width, tela.height);
-      for (var i = 3; i < dati.data.length; i += 4) {
-        var a = dati.data[i] / 255;
-        dati.data[i] = Math.round(Math.max(0, Math.min(1, (a - 0.35) / 0.4)) * 255);
-      }
-      c.putImageData(dati, 0, 0);
-    }
     c.globalCompositeOperation = "source-in";
     c.fillStyle = "rgb(" + colore + ")";
     c.fillRect(0, 0, tela.width, tela.height);
     return tela;
   }
 
-  /* Il marchio tinto con un gradiente da sinistra a destra, come il marchio com'e': la stessa forma, Vomer Green. */
-  function tingiSfumato(img, tappeColore) {
+  /* Il marchio tinto con la sfumatura di una tavolozza, da sinistra a destra, come il marchio in alto nell'app. */
+  function tingiSfumato(img, tavolozza) {
     var tela = document.createElement("canvas");
     tela.width = img.naturalWidth;
     tela.height = img.naturalHeight;
     var c = tela.getContext("2d");
     c.drawImage(img, 0, 0);
     c.globalCompositeOperation = "source-in";
-    var sfumatura = c.createLinearGradient(0, 0, tela.width, 0);
-    tappeColore.forEach(function (rgb, i) {
-      sfumatura.addColorStop(i / (tappeColore.length - 1), "rgb(" + rgb + ")");
-    });
-    c.fillStyle = sfumatura;
+    c.fillStyle = sfumaturaDi(c, tavolozza, 0, tela.width);
     c.fillRect(0, 0, tela.width, tela.height);
     return tela;
+  }
+
+  /* La sfumatura di una tavolozza su un tratto orizzontale: l'accento fino a SFUMA_DA, il dettaglio da SFUMA_A. */
+  function sfumaturaDi(c, tavolozza, da, larghezza) {
+    var due = TAVOLOZZE[tavolozza];
+    var sfumatura = c.createLinearGradient(da, 0, da + larghezza, 0);
+    sfumatura.addColorStop(0, "rgb(" + due[0] + ")");
+    sfumatura.addColorStop(SFUMA_DA, "rgb(" + due[0] + ")");
+    sfumatura.addColorStop(SFUMA_A, "rgb(" + due[1] + ")");
+    sfumatura.addColorStop(1, "rgb(" + due[1] + ")");
+    return sfumatura;
   }
 
   /*
@@ -712,6 +693,88 @@
     cestinati();
   }
 
+  /* Il vassoio aperto sotto alla colonna dei comandi, per nome («titolo», «carattere», «marchio», «rimetti»), o null. */
+  var vassoioAperto = null;
+
+  /*
+   * I COMANDI A DESTRA, COME NELLE STORIE (23/11, Luca: «con icone dei comandi a destra e non più nella card richiudibile»).
+   * Due specie di icona. Quelle con data-story-tool aprono il loro vassoio in fondo alla cartolina, uno alla volta, e un
+   * secondo tocco lo richiude. Quelle con data-story-cycle accendono la scelta dopo del loro gruppo di campi e mandano il
+   * «change» che story.js ascoltava gia' quando i campi stavano nella piega: chi disegna non sa da dove arriva la scelta.
+   * L'icona dice quella accesa (data-now) e il lettore di schermo la sente nel nome del bottone.
+   */
+  function comandi() {
+    sheet.querySelectorAll("[data-story-tool]").forEach(function (bottone) {
+      bottone.addEventListener("click", function () {
+        var nome = bottone.dataset.storyTool;
+        var era = vassoioAperto;
+        chiudiVassoio();
+        if (era === nome) {
+          return;
+        }
+        var vassoio = sheet.querySelector("[data-story-tray=\"" + nome + "\"]");
+        vassoio.hidden = false;
+        bottone.setAttribute("aria-expanded", "true");
+        vassoioAperto = nome;
+        var campo = vassoio.querySelector("input[type=text]");
+        if (campo) {
+          campo.focus();
+        }
+      });
+    });
+    sheet.querySelectorAll("[data-story-cycle]").forEach(function (bottone) {
+      var scelte = Array.prototype.slice.call(
+        sheet.querySelectorAll("input[name=\"" + bottone.dataset.storyCycle + "\"]"));
+      var nome = bottone.getAttribute("aria-label");
+      function mostra() {
+        var acceso = scelte.filter(function (c) { return c.checked; })[0];
+        if (acceso) {
+          bottone.dataset.now = acceso.value;
+          bottone.setAttribute("aria-label", nome + ": " + acceso.closest("label").textContent.trim());
+        }
+      }
+      mostra();
+      bottone.addEventListener("click", function () {
+        chiudiVassoio();
+        var i = scelte.map(function (c) { return c.checked; }).indexOf(true);
+        var dopo = scelte[(i + 1) % scelte.length];
+        dopo.checked = true;
+        dopo.dispatchEvent(new Event("change", { bubbles: true }));
+        mostra();
+      });
+    });
+    // Un tocco fuori dal vassoio aperto lo richiude e non fa altro: senza, lo stesso tocco sul fianco della cartolina
+    // cambierebbe anche la maschera (tocco). Nella fase di cattura, prima che arrivi alla cornice.
+    sheet.querySelector(".story-stage").addEventListener("click", function (e) {
+      if (!vassoioAperto || e.target.closest(".story-tray, .story-rail")) {
+        return;
+      }
+      e.stopPropagation();
+      e.preventDefault();
+      chiudiVassoio();
+    }, true);
+    // «Fatto» sulla tastiera chiude il vassoio del nome, e con lui la tastiera.
+    var nome = sheet.querySelector("[data-story-name]");
+    if (nome) {
+      nome.addEventListener("keydown", function (e) {
+        if (e.key === "Enter") {
+          e.preventDefault();
+          nome.blur();
+          chiudiVassoio();
+        }
+      });
+    }
+  }
+
+  function chiudiVassoio() {
+    if (!vassoioAperto) {
+      return;
+    }
+    sheet.querySelector("[data-story-tray=\"" + vassoioAperto + "\"]").hidden = true;
+    sheet.querySelector("[data-story-tool=\"" + vassoioAperto + "\"]").setAttribute("aria-expanded", "false");
+    vassoioAperto = null;
+  }
+
   function rimetti(nome) {
     spostamenti[nome] = { x: 0, y: 0, s: 1, via: false };
     disegnaPezzo(nome);
@@ -719,7 +782,10 @@
     cestinati();
   }
 
-  /* I «Rimetti» sotto alla cartolina: uno per pezzo nel cestino, e la riga sparisce quando il cestino e' vuoto. */
+  /*
+   * I «Rimetti», nel vassoio della freccia: uno per pezzo nel cestino, e la riga sparisce quando non c'e' niente da rimettere.
+   * Allora la freccia si spegne, e il vassoio, se era aperto, si chiude: aperto e vuoto sarebbe una striscia nera sulla foto.
+   */
   function cestinati() {
     var riga = sheet.querySelector("[data-story-trashed]");
     var qualcuno = false;
@@ -733,6 +799,13 @@
         var o = spostamenti[n];
         return o.x || o.y || o.s !== 1;
       });
+      var freccia = sheet.querySelector("[data-story-tool=\"rimetti\"]");
+      if (freccia) {
+        freccia.disabled = riga.hidden;
+      }
+      if (riga.hidden && vassoioAperto === "rimetti") {
+        chiudiVassoio();
+      }
     }
   }
 
@@ -1136,7 +1209,6 @@
     }
     marchio();
     q = quote();
-    piede();
     PEZZI.forEach(disegnaPezzo);
     posa();
     sheet.querySelector("[data-story-empty]").hidden = !!photo;
@@ -1273,8 +1345,8 @@
   /** Il marchio in alto, e sotto il claim, allineati tutti e due come vuole la variante. */
   function marchio() {
     var disegno = marchioScelto();
-    // L'altezza dal disegno vero: il marchio approvato ha il rapporto misurato, quello a pennello il
-    // suo, e un rapporto unico schiaccerebbe uno dei due.
+    // L'altezza dal disegno vero: il marchio approvato ha il rapporto misurato, una sua tinta (una tela) il
+    // suo, e un rapporto unico potrebbe schiacciarne uno.
     var trasparente = maschera === "trasparente";
     var altezza = disegno === logo || !disegno ? G.LOGO_W * G.LOGO_RATIO
       : G.LOGO_W * (disegno.height / disegno.width);
@@ -1360,12 +1432,11 @@
      * E il claim porta l'inchiostro del MARCHIO, non quello delle scritte: "il claim segue colore
      * del logo". Sono un blocco solo - la riga sotto al nome - e un marchio sfumato con sotto una
      * riga bianca, o un marchio nero con sotto una riga sfumata, erano due voci in una firma.
-     * Sfumato si', ma senza il bagliore dei numeri: a quindici pixel il neon impasta le lettere.
      */
     scritta(sheet.dataset.claim, x + G.LOGO_W / 2, baseClaim, {
       size: G.CLAIM_SIZE, weight: 500, track: G.CLAIM_TRACK,
       colore: "rgba(255,255,255,.92)", allinea: "center",
-      inchiostro: inchiostroMarchio, sfuma: true, bagliore: false
+      inchiostro: inchiostroMarchio, sfuma: true
     });
   }
 
@@ -1465,8 +1536,7 @@
    * Le cifre, e l'unita' piu' piccola sulla stessa riga di base, dal loro inizio a sinistra (inizioValore lo calcola
    * dall'allineamento): la riga in fondo e la colonna.
    *
-   * L'unita' prende il colore con cui finiscono le cifre: il gradiente si calcola su ogni scritta,
-   * e ripartito da capo su due lettere sembrerebbe un'altra parola.
+   * L'unita' prende il colore delle cifre.
    */
   function valoreDa(testo, inizio, base, scala) {
     var d = divisa(testo);
@@ -1478,19 +1548,16 @@
     if (!d.unita) {
       return;
     }
-    var tappe = tappeDi(inchiostro);
-    var gradiente = sfumata(inchiostro);
     scritta(d.unita, inizio + largheCifre, base, {
       size: G.UNIT_SIZE * scala, weight: 700, track: 0, allinea: "left", ombra: 18, ruolo: "numero",
-      colore: gradiente ? "rgb(" + tappe[tappe.length - 1] + ")" : "#fff", sfuma: !gradiente
+      colore: "#fff", sfuma: true
     });
   }
 
   /*
    * LE INFORMAZIONI IN COLONNA (07/11, Luca, con tre segni sul lato destro della foto: «[...] le informazioni elencate
-   * verticalmente»). Una voce sotto l'altra, l'etichetta sopra la cifra, dalla
-   * parte scelta in «Allineamento» (al margine sinistro, al centro, al margine destro); l'ultima cifra sulla riga dove stava la riga delle colonne, cosi' il nome e la coppa restano sotto
-   * come prima. Gli stessi corpi della riga, e se la voce piu' larga non ci sta nei margini si stringono tutte insieme.
+   * verticalmente»). Una voce sotto l'altra, l'etichetta sopra la cifra, la colonna al centro della cartolina; l'ultima
+   * cifra sulla riga dove stava la riga delle colonne, cosi' il nome e la coppa restano sotto come prima. Gli stessi corpi della riga, e se la voce piu' larga non ci sta nei margini si stringono tutte insieme.
    * Il pezzo si trascina e si ingrandisce col dito come l'altro (scatole.info).
    */
   function numeriInColonna(voci) {
@@ -1507,9 +1574,10 @@
     var passo = G.STACK_STEP * scala;                    // da una cifra alla cifra sotto
     var primo = q.value - (voci.length - 1) * passo;
     var cima = primo - sopra - G.LABEL_SIZE * scala - 14;
-    // La colonna al margine o al centro, secondo l'allineamento (07/11 sera); a destra, come nel disegno di Luca, quando
-    // l'allineamento è a destra.
-    var x = inizioDi(largo);
+    // La colonna sta al centro qualunque sia l'allineamento, che sposta solo le righe dentro di lei. Fino al 23/11 il blocco
+    // andava al margine scelto, e lo spostamento fatto col dito si sommava a quello: una colonna gia' portata verso un lato,
+    // allineata da quella parte, usciva dalla cartolina («a volte finiscono fuori dalla card»).
+    var x = (G.W - largo) / 2;
     var punto = puntoDi(x, largo);
     scatole.info = { x: x, y: cima, w: largo, h: q.value + 16 - cima };
     voci.forEach(function (v, i) {
@@ -1520,17 +1588,6 @@
       });
       valoreDa(v.value, inizioValore(v.value, punto, scala), base, scala);
     });
-  }
-
-  /* Dove comincia la colonna, larga «largo», secondo l'allineamento scelto: al margine sinistro, al centro, al margine destro. */
-  function inizioDi(largo) {
-    if (allineamento === "sinistra") {
-      return G.MARGIN;
-    }
-    if (allineamento === "destra") {
-      return G.W - G.MARGIN - largo;
-    }
-    return (G.W - largo) / 2;
   }
 
   /* Il punto a cui si appoggia una scritta dentro a un blocco: il suo bordo sinistro, il centro o il bordo destro. */
@@ -1551,7 +1608,7 @@
 
   /** Un filetto verticale fra due colonne, che sfuma in alto e in basso come quelli del piede. */
   function filettoVerticale(x, alto, basso) {
-    var tinta = inchiostro === "nero" ? NERO : "255,255,255";
+    var tinta = tintaDi(inchiostro);
     var sfumatura = ctx.createLinearGradient(0, alto, 0, basso);
     sfumatura.addColorStop(0, "rgba(" + tinta + ",0)");
     sfumatura.addColorStop(0.5, "rgba(" + tinta + ",.42)");
@@ -1650,56 +1707,15 @@
     ctx.save();
     ctx.translate(x, centro - G.PB_ICON / 2);
     ctx.scale(scala, scala);
-    // Nel colore delle scritte: nero, bianco, o il gradiente scelto lungo la sua larghezza.
-    if (sfumata(inchiostro)) {
-      var sfumatura = ctx.createLinearGradient(0, 0, 24, 0);
-      var tappe = tappeDi(inchiostro);
-      tappe.forEach(function (rgb, i) { sfumatura.addColorStop(i / (tappe.length - 1), "rgb(" + rgb + ")"); });
-      ctx.strokeStyle = sfumatura;
-      ctx.shadowColor = "rgba(" + tappe[0] + ", 0.55)";
-    } else {
-      ctx.strokeStyle = inchiostro === "nero" ? "rgb(" + NERO + ")" : "#fff";
-      ctx.shadowColor = inchiostro === "nero" ? "rgba(255,255,255,.7)" : "rgba(0,0,0,.85)";
-    }
+    // Nel colore delle scritte, con l'ombra che lo stacca dalla foto: chiara sotto il nero, scura sotto il resto.
+    ctx.strokeStyle = "rgb(" + tintaDi(inchiostro) + ")";
+    ctx.shadowColor = inchiostro === "nero" ? "rgba(255,255,255,.7)" : "rgba(0,0,0,.85)";
     ctx.shadowBlur = 12;
     ctx.lineWidth = 2;
     ctx.lineCap = "round";
     ctx.lineJoin = "round";
     ctx.stroke(new Path2D(COPPA));
     ctx.restore();
-  }
-
-  /** Due filetti e una riga: il dominio (story.foot.brand) dello stesso colore del resto, senza sfumature colorate. */
-  function piede() {
-    // Lo spazio fra la frase e il marchio lo mette qui e non il file dei messaggi: uno spazio in
-    // fondo a un valore di un .properties e' invisibile a chi legge il file e sopravvive solo
-    // finche' nessuno riallinea la riga.
-    var testo = sheet.dataset.foot + " ";
-    var marca = sheet.dataset.footBrand;
-    var largoTesto = misura(testo, G.FOOT_SIZE, 400, 0);
-    var largaMarca = misura(marca, G.FOOT_SIZE, 600, 0);
-    var totale = G.FOOT_RULE + G.FOOT_GAP + largoTesto + largaMarca + G.FOOT_GAP + G.FOOT_RULE;
-    var x = (G.W - totale) / 2;
-    var y = G.FOOT_BASE;
-
-    filetto(x, y - 5, G.FOOT_RULE, false);
-    x += G.FOOT_RULE + G.FOOT_GAP;
-    scritta(testo, x, y, { size: G.FOOT_SIZE, weight: 400, track: 0,
-      colore: "rgba(255,255,255,.86)", allinea: "left" });
-    x += largoTesto;
-    scritta(marca, x, y, { size: G.FOOT_SIZE, weight: 600, track: 0,
-      colore: "rgba(255,255,255,.86)", allinea: "left" });
-    x += largaMarca + G.FOOT_GAP;
-    filetto(x, y - 5, G.FOOT_RULE, true);
-  }
-
-  function filetto(x, y, larghezza, versoSinistra) {
-    var tinta = inchiostro === "nero" ? NERO : "255,255,255";
-    var sfumatura = ctx.createLinearGradient(x, 0, x + larghezza, 0);
-    sfumatura.addColorStop(0, "rgba(" + tinta + "," + (versoSinistra ? ".42" : "0") + ")");
-    sfumatura.addColorStop(1, "rgba(" + tinta + "," + (versoSinistra ? "0" : ".42") + ")");
-    ctx.fillStyle = sfumatura;
-    ctx.fillRect(x, y, larghezza, 1.5);
   }
 
   /* ---------------- testo ---------------- */
@@ -1716,7 +1732,7 @@
    *
    * Con il pennello i NUMERI prendono Knewave e le ETICHETTE Kanit corsivo, come sul riferimento;
    * il nome dell'allenamento prende Knewave come i numeri, perche' l'ha scritto l'atleta; il claim e
-   * il piede restano Poppins in tutte e due le scelte, perche' sono la voce del marchio. Knewave ha un peso solo, quindi il peso chiesto
+   * il piede restano Poppins in ogni scelta, perche' sono la voce del marchio. Con il racing le cifre e il nome in Kanit corsivo. Knewave ha un peso solo, quindi il peso chiesto
    * si ignora - chiedergliene un altro farebbe inventare al browser un grassetto finto.
    */
   function carattere(size, weight, ruolo) {
@@ -1731,6 +1747,12 @@
       return "400 " + Math.round(size * G.PENNELLO_SCALA) + "px Knewave, Poppins, sans-serif";
     }
     if (carattereScelto === "pennello" && ruolo === "etichetta") {
+      return "italic 700 " + size + "px Kanit, Poppins, sans-serif";
+    }
+    // Il racing (23/11, Luca, dal mock della card: «aggiungi anche la possibilità di selezionare lo stile di font presente
+    // qua»; poi «pulito, pennello, racing»): le cifre e il nome in Kanit corsivo grassetto, le etichette come il pulito. Kanit 700 corsivo c'e' gia', e' quello
+    // delle etichette a pennello: nessun file in piu'.
+    if (carattereScelto === "racing" && (ruolo === "numero" || ruolo === "titolo")) {
       return "italic 700 " + size + "px Kanit, Poppins, sans-serif";
     }
     // Il pulito: cifre, etichette e titolo in Inter Tight (Luca, 08/10, dal mockup: «font ok»); il claim e il piede restano
@@ -1774,15 +1796,6 @@
     // quello del marchio.
     var tinta = opzioni.inchiostro || inchiostro;
     ctx.shadowColor = tinta === "nero" ? "rgba(255,255,255,.7)" : "rgba(0,0,0,.85)";
-    // E il neon: con il gradiente i numeri hanno il loro bagliore, come sul riferimento. Solo su
-    // quelli sfumati, non sul claim - un claim che brilla come i numeri toglie ai numeri l'unica
-    // cosa che li distingue - e al posto dell'ombra scura, che sotto un colore acceso lo spegne.
-    if (sfumata(tinta) && opzioni.sfuma && opzioni.bagliore !== false) {
-      var primo = tappeDi(tinta)[0];
-      ctx.shadowColor = "rgba(" + primo + ", 0.55)";
-      ctx.shadowBlur = 22;
-      ctx.shadowOffsetY = 0;
-    }
     if (carattereScelto === "pennello" && opzioni.ruolo === "numero") {
       sottile(testo, inizio, base, opzioni, larghezza);
     } else if (!opzioni.track) {
@@ -1799,40 +1812,22 @@
   /*
    * Il colore di una scritta secondo l'inchiostro scelto.
    *
-   * Nero: lo stesso nero ovunque, con l'opacita' che la scritta aveva in bianco - il piede e le
-   * etichette restano un gradino sotto ai numeri anche in nero. Gradiente: solo sui NUMERI
-   * DELL'ATLETA (le colonne e il nome, quelli con sfuma), da magenta a ciano lungo la
-   * larghezza di ogni scritta, come sul riferimento; il piede resta chiaro, perche' una riga di
-   * servizio sfumata come i numeri toglie ai numeri l'unica cosa che li distingue. Il claim passa
-   * il suo inchiostro, che e' quello del marchio.
+   * Una tinta piena, con l'opacita' che la scritta ha in bianco: le etichette restano un gradino sotto ai numeri in ogni
+   * colore. Il claim passa il suo inchiostro, che e' quello del marchio: con una tavolozza, sfumato come lui lungo la sua
+   * larghezza (solo quello che porta sfuma, cioe' la voce dell'atleta e il claim).
    */
   function colore(opzioni, inizio, larghezza, c) {
     var tinta = opzioni.inchiostro || inchiostro;
-    if (tinta === "nero") {
-      var alfa = /rgba\([^)]*,\s*([\d.]+)\)/.exec(opzioni.colore);
-      return "rgba(" + NERO + ", " + (alfa ? alfa[1] : "1") + ")";
+    if (TAVOLOZZE[tinta] && opzioni.sfuma) {
+      return sfumaturaDi(c, tinta, inizio, larghezza);
     }
-    if (sfumata(tinta) && opzioni.sfuma) {
-      var sfumatura = c.createLinearGradient(inizio, 0, inizio + larghezza, 0);
-      var tappe = tappeDi(tinta);
-      tappe.forEach(function (rgb, i) {
-        sfumatura.addColorStop(i / (tappe.length - 1), "rgb(" + rgb + ")");
-      });
-      return sfumatura;
-    }
-    return opzioni.colore;
+    var alfa = /rgba\([^)]*,\s*([\d.]+)\)/.exec(opzioni.colore);
+    return "rgba(" + tintaDi(tinta) + ", " + (alfa ? alfa[1] : "1") + ")";
   }
 
-  /* Le tinte che sfumano: Retro80, il marchio com'e', e Vomer Green. */
-  function sfumata(tinta) {
-    return tinta === "gradiente" || tinta === "verde";
-  }
-
-  function tappeDi(tinta) {
-    if (tinta === "verde") {
-      return GRADIENTE_VERDE;
-    }
-    return carattereScelto === "pennello" ? GRADIENTE_PENNELLO : GRADIENTE_PULITO;
+  /* Il colore pieno di una tinta; una tavolozza, che e' del marchio, lo da' col suo accento. */
+  function tintaDi(tinta) {
+    return TINTE[tinta] || (TAVOLOZZE[tinta] ? TAVOLOZZE[tinta][0] : TINTE.bianco);
   }
 
   /*
@@ -1842,7 +1837,7 @@
    * sottile - lo sa fare solo piu' grasso, inventandolo. Quindi si toglie il bordo a mano: le cifre
    * si scrivono su una tela a parte, poi la stessa scritta si ripassa con un tratto largo il
    * doppio dell'erosione in "destination-out", che cancella quel tanto da ogni lato di ogni
-   * tratto. Quello che resta si posa sulla cartolina con l'ombra o il bagliore gia' impostati, che
+   * tratto. Quello che resta si posa sulla cartolina con l'ombra gia' impostata, che
    * cosi' seguono la forma sottile e non quella grassa.
    *
    * Il colore si ricalcola per la tela a parte: un gradiente vive nelle coordinate della tela su
