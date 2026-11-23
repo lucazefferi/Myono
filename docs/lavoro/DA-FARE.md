@@ -4097,24 +4097,10 @@ non vede la storia di git, quindi il messaggio degli altri commit non arriva.
 
 **Se non si fa.** Un rilascio con una funzionalità nuova a metà del push si numera come una correzione.
 
-## 75. Le notifiche del telefono per i messaggi del coach — *decise il 05/11, aspettano*
+## 75. ~~Le notifiche del telefono per i messaggi del coach~~ — *spostata nel §101 (23/11)*
 
-**Cos'è.** Luca, 05/11, sulla carta «Myono propone» che consigliava di alleggerire per un dolore: *«può essere una buona
-occasione per far mandare una notifica push e un messaggio in chat [...] Implementa subito i messaggi in chat. Per le
-notifiche push aspettiamo, poi man mano che mi verranno in mente altri messaggi te li dirò»*. I messaggi in chat ci sono
-(`CoachNudges`, DECISIONI 2026-11-05 (14)); la notifica è la stessa frase sul telefono, sugli stessi motivi.
-
-**Come, quando si fa.**
-- Il permesso delle notifiche nell'app (iPhone e Android), il registro dei gettoni dei telefoni per atleta, e l'invio dal
-  server (APNs e FCM): è un pezzo nativo, con un'app nuova sugli store.
-- I motivi oggi si scrivono all'apertura dell'app; con la notifica servono a un'ora loro (il mattino, le 13): un giro ogni
-  quarto d'ora con una query per motivo su tutti gli atleti nel loro fuso, che chiama la stessa `CoachNudges.due`.
-- Da decidere con Luca: quali motivi notificano (tutti o solo le proposte), le ore di silenzio, e se l'atleta li sceglie.
-
-**E i messaggi nuovi** che Luca dirà man mano: un motivo nuovo è una voce di `CoachNudges.Kind`, una regola in `due` con la
-sua prova in `TheCoachWritesFirstTest`, le chiavi `nudge.*` nelle due lingue e il valore nel `CHECK` di `coach_nudges.kind`.
-
-**Se non si fa.** Il coach scrive solo a chi apre l'app: una proposta per un dolore resta in chat finché l'atleta non entra.
+Davide, 23/11: *«Scrivi entrambi come due nuovi punti [...] (rinomina il 75)»*. Le notifiche push sono il §101, con quello che
+questa voce diceva dal 05/11 e quello che serve per farle; gli allenamenti sugli orologi sono il §102.
 
 ## 76. «Riorganizza»: mai due attività lo stesso giorno senza permesso, e «annulla» toglie — *chiesta da Davide il 06/11, da fare*
 
@@ -4695,6 +4681,70 @@ usa un plugin nuovo controlla che l'app lo abbia.
 **Si sblocca** con l'account della Play Console. *Se non si fa:* le app restano per i tester (APK e TestFlight), fuori dagli
 store.
 
+## 101. Le notifiche push su iPhone e Android — *in lista (23/11); era il §75, deciso il 05/11*
+
+**Cos'è.** Davide, 23/11: *«dimmi se sarebbe possibile iniziare a mandare notifiche push sulle build mobile iOS e android»*.
+Prima Luca, 05/11, sulla carta «Myono propone» che consigliava di alleggerire per un dolore: *«può essere una buona occasione per
+far mandare una notifica push e un messaggio in chat [...] Per le notifiche push aspettiamo, poi man mano che mi verranno in mente
+altri messaggi te li dirò»*. I messaggi in chat ci sono (`CoachNudges`, DECISIONI 2026-11-05 (14)); la notifica è la stessa frase
+sul telefono, sugli stessi motivi.
+
+**Come.**
+- **Nell'app**: un pezzo nativo che chiede il permesso delle notifiche e manda al server il gettone del telefono, come
+  `mobile/health-plugin` (il plugin di Capacitor l'app non lo porta). Toccata, la notifica apre la pagina giusta (`AppSection`).
+- **Sul server**: una tabella dei telefoni per atleta (gettone, sistema, ultima volta visto; si cancella con l'account e quando
+  Apple o Google dicono che il gettone non vale più), l'invio ad Apple (APNs, con la chiave `.p8`) e a Google (FCM HTTP v1), e un
+  giro ogni quarto d'ora che chiama `CoachNudges.due` per gli atleti nel loro fuso: i motivi oggi si scrivono all'apertura
+  dell'app, con la notifica servono a un'ora loro (il mattino, le 13). Una query per motivo su tutti gli atleti, mai una per riga.
+- **Una build nuova delle app** sugli store (§64, §100), perché il pezzo è nativo.
+
+**Cosa serve da Luca** (cose che non si annullano): la chiave APNs dall'account Apple Developer e un progetto Firebase per Android,
+i segreti su Railway; la voce nell'informativa; quali motivi notificano (tutti o solo le proposte), le ore di silenzio, e se
+l'atleta li sceglie in «I tuoi consensi». E i minuti di GitHub Actions, senza i quali la build non esce.
+
+**E i messaggi nuovi** che Luca dirà man mano: un motivo nuovo è una voce di `CoachNudges.Kind`, una regola in `due` con la sua
+prova in `TheCoachWritesFirstTest`, le chiavi `nudge.*` nelle due lingue e il valore nel `CHECK` di `coach_nudges.kind`.
+
+**Stima.** Due lotti, più i passi di Luca.
+
+*Se non si fa:* il coach scrive solo a chi apre l'app, e una proposta per un dolore resta in chat finché l'atleta non entra.
+
+## 102. Gli allenamenti sugli orologi: Garmin, Apple Watch, Suunto e gli altri — *in lista (23/11)*
+
+**Cos'è.** Davide, 23/11: *«se si può fare in modo che appaiano le esecuzioni di palestra e allenamenti vari direttamente sui vari
+Watch (soprattutto Apple Watch, Garmin, Suunto ecc) permettendo a utente di spuntare serie, verificare i recuperi e le varie fasi
+delle attività cardio e miste come corsa, ripetute, test di corsa, CrossFit, Hyrox ecc»*.
+
+**Il limite di partenza.** Una pagina web non arriva sull'orologio: ogni marca ha la sua strada, e non tutte chiedono un'app
+nostra sull'orologio.
+
+| Orologio | Strada | Cosa si ottiene | Costo |
+|---|---|---|---|
+| Garmin | Training API: l'allenamento va nel calendario di Garmin Connect e l'orologio lo esegue da sé | corsa, ripetute, test, bici, nuoto con passi, tempi e zone; palestra con esercizi, serie, ripetizioni e recupero guidato; il risultato torna col `.FIT` che già importiamo | medio, senza app per l'orologio; serve l'approvazione di Garmin al programma sviluppatori |
+| Apple Watch, cardio | WorkoutKit (iOS 17): l'app iPhone mette l'allenamento nell'app Allenamento dell'orologio | corsa, ripetute, test con fasi, tempi, obiettivi e avvisi | basso-medio, un'aggiunta al pezzo nativo dell'iPhone |
+| Apple Watch, palestra e misti | un'app watchOS nostra (SwiftUI) dentro l'app iPhone | spunta delle serie, recupero con vibrazione, fasi di Hyrox e CrossFit, battito dal vivo | alto: un'app nativa in più e build su Mac, che costano molti più minuti |
+| Suunto | il programma partner (SuuntoPlus, allenamenti strutturati) | passi e fasi del cardio; la palestra in modo limitato | medio, con l'approvazione di Suunto |
+| Wear OS (Samsung, Pixel) | un'app Kotlin per l'orologio | come l'app Apple Watch nostra | alto |
+| COROS, Polar | le API per i partner | più limitate, da verificare marca per marca | da valutare |
+
+Hyrox e CrossFit su Garmin e Suunto entrano come allenamento a passi (stazione, corsa, recupero), senza la logica di un WOD: un
+AMRAP o un EMOM contato bene vuole un'app nostra sull'orologio.
+
+**L'ordine proposto.**
+1. Le notifiche push (§101) prima: sono il pezzo nativo e la build che servono anche qui.
+2. Garmin con la Training API e Apple Watch con WorkoutKit: coprono la gran parte di chi ha un orologio senza app per l'orologio
+   - su Garmin anche la palestra con le serie, su Apple Watch corsa, ripetute e test. Le sedute le scrive già Java (`PlanWriter`,
+   le schede, i blocchi): si traducono nel formato della marca, e il risultato torna dall'import che c'è.
+3. Suunto, dopo l'approvazione.
+4. L'app Apple Watch nostra per palestra e misti, con la spunta delle serie: un progetto a sé, da valutare dopo aver visto quanti
+   usano i passi 2 e 3.
+
+**Cosa serve da Luca**: le iscrizioni ai programmi di Garmin e Suunto (come azienda), la voce nell'informativa per ogni fornitore
+nuovo che riceve le sedute, e i minuti di GitHub Actions (le build iOS su Mac costano dieci volte quelle su Linux).
+
+*Se non si fa:* l'atleta si allena con il telefono in mano o ricopia la seduta sull'orologio, e il coach legge l'allenamento solo
+dopo, dall'import.
+
 ## 13. Promemoria — tutto quello che resta, in una tabella
 
 **Questa sezione sta in fondo e ci resta.** È la prima cosa da leggere aprendo il file e l'ultima
@@ -4738,7 +4788,7 @@ ragione va in `docs/DECISIONI.md`. Il dettaglio di ogni sessione è nella §6, s
 | **§72** | I «?» che restano, e «Modifica» su un piano generato | sessanta frasi da accorciare; cosa vuol dire modificare un piano generato | Luca per la modifica | decisi (04/11), da fare |
 | **§73** | Due tavolozze rosa, «Synth chiaro» e «Synth scuro» | `#DE58A7` con l'inchiostro scuro e `#C0416B` con quello bianco, fondo e secondo colore come la rosa | Luca: se logo e saluto seguono l'accento | mock (05/11), in lista |
 | ~~**§74**~~ | ~~Il numero di versione conta solo l'ultimo commit~~ | non si corregge: basta che cambi e abbia la cifra dopo il punto (Luca, 05/11) | — | chiusa (05/11) |
-| **§75** | Le notifiche del telefono per i messaggi del coach | i messaggi in chat ci sono (`CoachNudges`); la notifica sugli stessi motivi, con un giro a ore fisse | Luca: quali motivi, le ore di silenzio; un'app nuova | decise (05/11), aspettano |
+| ~~**§75**~~ | ~~Le notifiche del telefono per i messaggi del coach~~ | spostata nel §101 (23/11) | — | spostata |
 | **§79** | Il coach scrive schede per Hyrox e CrossFit | i formati degli esempi di Luca (a tempo, AMRAP, EMOM, a giri, a scalare), Java imposta e il modello sceglie dal catalogo | durate e volumi per livello: li sceglie Claude, Luca li rivede (07/11) | approvata (07/11), da fare |
 | **§80** | Ogni proposta di modifica in Home e in chat | lo specchio di ogni proposta dall'altra parte, applicabile dalle due; un dolore da solo propone; la regola 8e solo quando c'è | — | decisa (07/11), da fare |
 | ~~**§81**~~ | ~~La proposta del piano come calendario del mese~~ | «Ti va bene?», i mesi del piano, «Sì» o «No, cambio qualcosa» con le parole | — | **fatta (07/11)**, v1.9.5 |
@@ -4756,6 +4806,8 @@ ragione va in `docs/DECISIONI.md`. Il dettaglio di ogni sessione è nella §6, s
 | **§98** | Gli avvisi come in Fedelix | Sentry per gli errori del server (senza dati personali, informativa nuova), Healthchecks.io per le cose che si fermano in silenzio, UptimeRobot per il sito da fuori, le notifiche di Railway | gli account e le chiavi su Railway, l'ok all'informativa | in lista (22/11) |
 | ~~**§99**~~ | ~~I grafici: periodi, medie, fasce e il dito~~ | fatti i due lotti il 22/11: il peso e il check-up con periodi e medie, il dito su tutti i grafici | — | **fatta (22/11)** |
 | **§100** | Le app sugli store | l'AAB sulla Play Console, la spedizione a mano agli store, la regola delle app vecchie | l'account della Play Console | in lista (22/11) |
+| **§101** | Le notifiche push su iPhone e Android | il pezzo nativo del permesso e del gettone, la tabella dei telefoni, l'invio APNs e FCM, il giro dei messaggi del coach nel fuso di ognuno, una build nuova | Luca: chiave APNs, progetto Firebase, informativa, quali motivi e le ore di silenzio; i minuti di Actions | in lista (23/11) |
+| **§102** | Gli allenamenti sugli orologi | Garmin (Training API) e Apple Watch (WorkoutKit) prima, senza app per l'orologio; poi Suunto; per ultima un'app Apple Watch nostra per palestra e misti | il §101; Luca: i programmi Garmin e Suunto, l'informativa, i minuti di Actions | in lista (23/11) |
 | **§91** | La CI come in Fedelix, il resto | la protezione di `main` su GitHub (GitHub Pro); il ramo `develop` con l'ambiente di test | il conto di GitHub Actions; GitHub Pro | controlli e SpotBugs bloccante fatti (13/11), il resto in lista |
 | ~~**§50**~~ | Niente grassetto fuori dai titoli | fatta: i titoli a 500, tutto il resto a 400 (`NothingIsBoldButTitlesTest`) | — | fatta il 31/10 |
 | **§51** | Alleggerire il codice senza cambiare quello che fa | il CSS diviso e potato, le quattro classi più grandi spezzate, l'archivio delle decisioni | nessuno | deciso il 31/10, in lista |
