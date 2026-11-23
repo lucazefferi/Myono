@@ -51478,7 +51478,8 @@ sommava a quello.
   72,94%. Il viola cromato è quello schiarito che l'app scrive come testo (`--accent-ink`), perché così appare il marchio sul
   fondo scuro. I valori sono gli id delle tavolozze (`Accent`), e `TheStoryColoursAreTheAppsTest` confronta i codici dello
   script con `app.css`: prende il posto della prova che rimisurava sul PNG il gradiente delle scritte, che non c'è più.
-- **Il logo è un quarto più piccolo** (larghezza 360 → 270 sulla tela da 1080), e **la riga in fondo** («Allenamento adattivo
+- **Il logo è grande la metà** (larghezza 360 → 180 sulla tela da 1080: prima un quarto in meno, poi Luca: *«Logo più
+  piccolo del 50% anziché del 25%»*), e **la riga in fondo** («Allenamento adattivo
   AI • Scopri di più su myono.it», con i due filetti) **non c'è più**: tolti il disegno, le misure e le due chiavi dei messaggi.
   Il blocco delle informazioni resta alla sua altezza.
 - **L'allineamento allinea il paragrafo**: in colonna le righe si mettono in fila al bordo o al centro della colonna, e la

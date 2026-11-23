@@ -917,7 +917,7 @@ informativo senza vendor lock-in.
 > **Tre caratteri, Pulito, Pennello e Racing** (cifre e nome in Kanit corsivo grassetto), per le scritte: il logo è sempre quello
 > dell'app. **Le scritte in otto tinte piene** (bianco, nero, verde fluo, giallo fluo, arancio atomico, magenta, ciano,
 > Tiffany), **il logo in bianco, nero o una delle cinque tavolozze**, con la sfumatura fra accento e dettaglio del marchio in
-> alto; Retro80 e Vomer Green non ci sono più. Il logo è un quarto più piccolo, e la riga in fondo («Allenamento adattivo AI •
+> alto; Retro80 e Vomer Green non ci sono più. Il logo è grande la metà, e la riga in fondo («Allenamento adattivo AI •
 > Scopri di più su myono.it») non c'è più. **L'allineamento non sposta più il blocco**: allinea
 > le righe dentro di lui, e la colonna parte al centro; sostituisce «in colonna sposta il blocco» del **[v4.501]**
 > (`docs/DECISIONI.md`, 2026-11-23 (4)).

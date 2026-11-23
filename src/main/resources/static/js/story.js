@@ -44,9 +44,9 @@
     LOGO_RATIO: 312 / 1800,
     // 300 e non 344: "il logo in alto diminuisce un pelo". Un pelo e' un ottavo: abbastanza da
     // lasciare piu' foto, abbastanza poco da restare la firma della cartolina. Dal 09/11 360: «myono» e' una parola sola,
-    // lunga e bassa (5,8 a 1), e a 300 le sue lettere erano alte due terzi di quelle del nome di prima. Dal 23/11 270 (Luca:
-    // «diminuisci dimensione del logo dalle card»): un quarto in meno, la firma e non il titolo.
-    LOGO_W: 270,
+    // lunga e bassa (5,8 a 1), e a 300 le sue lettere erano alte due terzi di quelle del nome di prima. Dal 23/11 180 (Luca:
+    // «diminuisci dimensione del logo dalle card», poi «più piccolo del 50% anziché del 25%»): la meta', la firma e non il titolo.
+    LOGO_W: 180,
     // Il blocco sta piu' vicino all'angolo di quanto stiano i numeri al loro: chiesto due volte,
     // la seconda con una freccia verso il bordo. Quaranta e non sessanta - il margine della riga
     // dei numeri - perche' un marchio appoggiato all'angolo e' una firma, e una firma al centro
