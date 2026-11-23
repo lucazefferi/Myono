@@ -51487,6 +51487,23 @@ sommava a quello.
   colonna sta al centro della cartolina qualunque sia la scelta, più lo spostamento del dito. In riga com'era.
 - Sotto la cartolina, come prima: «Salva l'immagine» e «Condividi», poi «Cambia foto».
 
+**Dopo il rilascio (#198), la prima cattura dal telefono**: *«Tiffany non è pieno ma è sfumato nelle info»*. «tiffany» è sia una
+tinta delle scritte sia una tavolozza del logo, e `colore()` chiedeva alle tavolozze con l'inchiostro delle scritte: le cifre
+in Tiffany uscivano sfumate di corallo. Ora sfuma solo l'inchiostro che una scritta porta con sé, quello del marchio (il claim);
+misurato in Chromium, prima un pixel su tre delle cifre era corallo, dopo nessuno
+(`TheStoryColoursAreTheAppsTest.aTextInkNamedLikeAPaletteStaysSolid`, vista fallire).
+
+E la seconda, con una registrazione dello schermo: *«se clicco sul titolo sposta male la schermata, tastiera deve essere
+allineata al box titolo e dopo aver cliccato conferma o aver cliccato fuori deve tornare a mostrare tutta la card»*. Il
+vassoio del nome stava in fondo alla cartolina, e iOS lo portava in vista scorrendo a modo suo: fra il campo e la tastiera
+restavano «Salva», «Condividi» e «Cambia foto», e la vista saltava. Ora, mentre si scrive, il vassoio è fisso, a tutta
+larghezza e su un fondo pieno, appoggiato sulla tastiera: la sua cima la calcola `sopraLaTastiera()` dalla vista visibile
+(`visualViewport`), lasciando i 60 punti della barra di iOS come fa già il pasto in `app.js`. La spunta, Invio, un tocco
+altrove o un'altra icona lo chiudono (il campo che perde il fuoco chiude il vassoio; un dito su un'icona non toglie il fuoco,
+o la stessa icona lo riaprirebbe), e il foglio e la pagina tornano dove erano, due volte: subito e a tastiera scesa
+(`SharingAWorkoutTest.theNameIsWrittenOverTheKeyboard`, vista fallire; in Chromium come un iPhone 13 le quattro chiusure e
+la vista rimessa). La tastiera vera di iOS qui non si apre: la prova sul telefono è dopo il deploy.
+
 **Non fatto, di proposito.** Il claim sotto il marchio della maschera con gli aloni (nascosta dal 01/11) prende il colore del
 logo come prima, con la sfumatura della tavolozza. La colonna in verticale non parte più sul lato destro (*«a destra, come nel disegno di Luca»*, il
 07/11): parte al centro, perché a destra le icone le starebbero sopra, e un lato fisso dipendente dall'allineamento era proprio

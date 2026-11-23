@@ -474,6 +474,31 @@ class SharingAWorkoutTest {
         }
     }
 
+    /**
+     * <b>Il nome si scrive sopra la tastiera, e chiuso torna la cartolina intera</b> (23/11, Luca, con la registrazione dello
+     * schermo: <i>«se clicco sul titolo sposta male la schermata, tastiera deve essere allineata al box titolo e dopo aver
+     * cliccato conferma o aver cliccato fuori deve tornare a mostrare tutta la card»</i>). La tastiera di iOS qui non si
+     * apre: la prova guarda i tre fatti nello script, e la posizione e le chiusure le ha guardate Chromium.
+     */
+    @Test
+    @DisplayName("il nome si scrive sopra la tastiera; la spunta o un tocco fuori lo chiudono e rimettono la vista")
+    void theNameIsWrittenOverTheKeyboard() throws IOException {
+        String script = withoutJsComments(read(SCRIPT));
+        int sopra = script.indexOf("function sopraLaTastiera(");
+        assertThat(script.substring(sopra, script.indexOf("\n  }\n", sopra)))
+                .as("il vassoio si appoggia al fondo della vista visibile, non alla finestra")
+                .contains("vista.offsetTop + vista.height").contains("vassoio.style.top");
+        assertThat(script).as("e la segue mentre la tastiera sale e la vista scorre")
+                .contains("window.visualViewport.addEventListener(\"resize\", sopraLaTastiera);")
+                .contains("window.visualViewport.addEventListener(\"scroll\", sopraLaTastiera);");
+        assertThat(script).as("perso il fuoco (la spunta di iOS, un tocco fuori), il vassoio si chiude")
+                .contains("nome.addEventListener(\"blur\", function () {");
+        int finito = script.indexOf("function finitoIlNome(");
+        assertThat(script.substring(finito, script.indexOf("\n  }\n", finito)))
+                .as("e il foglio e la pagina tornano dove erano")
+                .contains("sheet.scrollTop = dove.foglio;").contains("window.scrollTo(0, dove.pagina);");
+    }
+
     /** Il vassoio con quel nome: dal suo attributo al vassoio dopo, o alle scelte nascoste dopo l'ultimo. */
     private static String vassoio(String sheet, String nome) {
         int inizio = sheet.indexOf("data-story-tray=\"" + nome + "\"");
