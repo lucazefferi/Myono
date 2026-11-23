@@ -412,8 +412,32 @@ class MyonoHealthPlugin : Plugin() {
             // Fino al 20/10 qui c'era una conferma nostra, «Conferma accesso ai dati salute», prima di ogni lettura -
             // anche di quella automatica all'apertura: quattro popup a ogni sincronizzazione. Davide e Luca: «Non deve
             // apparire un pop-up ogni volta che importiamo un dato. Una volta che l'utente ha consentito, i pop-up
-            // rimangono in vigore per sempre». Il permesso lo chiede il sistema, una volta (authorizeRead).
-            authorizeRead(call, kind, requested)
+            // rimangono in vigore per sempre». Il permesso lo chiede il sistema, una volta (authorizeRead), e dal 23/11
+            // per tutta la sincronizzazione insieme (alsoAsked).
+            authorizeRead(call, kind, requested + alsoAsked(call))
+        }
+    }
+
+    /**
+     * I permessi del resto della sincronizzazione, dall'elenco `ask` della pagina (23/11): la prima lettura li chiede tutti in
+     * una schermata, invece di una per passi, calorie, sonno e allenamenti - un cambio di pagina fra l'una e l'altra perdeva
+     * la lettura, e il sonno di Davide al primo accesso non arrivava mai (Luca: «non è accettabile un processo così lento e
+     * macchinoso sopratutto al primo accesso»). Solo nomi da un elenco chiuso; una pagina di prima non lo manda.
+     * `continueRead` guarda poi solo i permessi della lettura in corso.
+     */
+    private fun alsoAsked(call: PluginCall): Set<String> {
+        // filterIsInstance: toList fa un cast che non controlla niente, e un numero nell'elenco fermava l'app piu' avanti.
+        val ask = try { call.getArray("ask")?.toList<Any>()?.filterIsInstance<String>() } catch (_: Exception) { null }
+            ?: return emptySet()
+        return buildSet {
+            ask.take(4).forEach { one ->
+                when (one) {
+                    "steps" -> addAll(stepPermissions)
+                    "energy" -> addAll(dayEnergyPermissions)
+                    "sleep" -> addAll(sleepPermissions)
+                    "workouts" -> addAll(workoutPermissions)
+                }
+            }
         }
     }
 

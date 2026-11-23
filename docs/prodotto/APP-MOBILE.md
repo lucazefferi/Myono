@@ -470,7 +470,18 @@ with the reading on opening it was four prompts at every sync. What asks now is 
 sheet, the Health Connect screen - once per data type, and again only for a type never asked. The price,
 written down: JavaScript running on the trusted origin can read what the athlete has already granted
 without a prompt; the gates left are the origin check in the plugin, the consent kept by the server and
-the OS permission. Browser users can inspect or erase
+the OS permission.
+
+> **[23/11/2026]** One sheet, not four: each read carries the list of everything this sync will ask (`ask`, only what is
+> consented and switched on), and the plugin asks the system for its own types together with those (`askedTypes` on iOS,
+> `alsoAsked` on Android), so the first read opens one Health sheet or one Health Connect screen with everything. And steps
+> and sleep are read in the order of `readOrder`, the one finished longest ago first, from instants kept on the phone
+> (`localStorage`, `myono-health-done`; a read the phone stopped because the page changed is not marked): a sync interrupted
+> by a page change starts again from what it did not finish; and each reading redraws the Home as soon as it is on the
+> server, steps first, without waiting for the sleep. On Davide's first sign-in the four sheets came one at a time,
+> a page change stopped the read between them, and the sleep never arrived. DECISIONI 2026-11-23.
+
+Browser users can inspect or erase
 existing imports, but cannot read a phone's health store: the page says so instead of showing them a
 button, and says it from the server rather than after a script has run.
 

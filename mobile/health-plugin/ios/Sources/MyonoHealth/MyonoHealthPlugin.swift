@@ -278,8 +278,9 @@ public class MyonoHealthPlugin: CAPPlugin, CAPBridgedPlugin {
     /// Fino al 20/10 qui c'era una conferma nostra, «Conferma accesso ai dati salute», prima di ogni lettura - anche di
     /// quella automatica all'apertura: quattro popup a ogni sincronizzazione. Davide e Luca: «Non deve apparire un pop-up
     /// ogni volta che importiamo un dato. Una volta che l'utente ha consentito, i pop-up rimangono in vigore per sempre».
-    /// Il permesso lo chiede il sistema, con il foglio di Salute, e HealthKit lo mostra solo per i tipi mai chiesti: un
-    /// dato nuovo fa comparire solo il suo. Restano l'origine della pagina qui sotto e il consenso tenuto dal server.
+    /// Il permesso lo chiede il sistema, con il foglio di Salute, e HealthKit lo mostra solo per i tipi mai chiesti: dal
+    /// 23/11 la prima lettura li chiede tutti in un foglio (`askedTypes`), e un dato nuovo fa comparire solo il suo.
+    /// Restano l'origine della pagina qui sotto e il consenso tenuto dal server.
     private func begin(_ call: CAPPluginCall, confirmed: @escaping () -> Void) -> Bool {
         guard trusted(bridge?.webView?.url) else { call.reject("Origin refused", "ORIGIN"); return false }
         guard pending == nil else { call.reject("Read already active", "BUSY"); return false }
@@ -292,9 +293,36 @@ public class MyonoHealthPlugin: CAPPlugin, CAPBridgedPlugin {
         return true
     }
 
+    /// I tipi da chiedere a Salute: quelli di questa lettura e quelli di tutto il resto della sincronizzazione, dall'elenco
+    /// `ask` della pagina (23/11). Erano quattro fogli, uno per lettura - passi, calorie, sonno, allenamenti - e un cambio di
+    /// pagina fra uno e l'altro perdeva la lettura: sul telefono di Davide, al primo accesso, il sonno non arrivava mai
+    /// (Luca: «non è accettabile un processo così lento e macchinoso sopratutto al primo accesso»). HealthKit mostra in un
+    /// foglio solo i tipi mai chiesti, quindi chiederli tutti a ogni lettura non mostra niente dalla seconda in poi. Solo
+    /// nomi da un elenco chiuso: la pagina sceglie fra le quattro letture, mai un tipo; un'app di prima della pagina non
+    /// manda l'elenco, e si chiede la lettura sola.
+    private func askedTypes(_ call: CAPPluginCall, own: Set<HKObjectType>) -> Set<HKObjectType> {
+        var result = own
+        for one in (call.getArray("ask", String.self) ?? []).prefix(4) {
+            switch one {
+            case "steps":
+                if let steps = HKQuantityType.quantityType(forIdentifier: .stepCount) { result.insert(steps) }
+            case "energy":
+                for kind in dayEnergyKinds() { result.insert(kind.type) }
+            case "sleep":
+                if let sleep = HKObjectType.categoryType(forIdentifier: .sleepAnalysis) { result.insert(sleep) }
+            case "workouts":
+                result.formUnion(workoutTypes())
+            default:
+                break
+            }
+        }
+        return result
+    }
+
     private func startStepRead(_ call: CAPPluginCall) {
         guard let plan = windows(call), let type = HKQuantityType.quantityType(forIdentifier: .stepCount)
             else { call.reject("Invalid read window", "INVALID"); return }
+        let asked = askedTypes(call, own: [type])
         // La chiusura passa per nome e non in coda: dentro alla condizione di un `guard` una
         // trailing closure non si puo' scrivere, perche' la graffa che apre il blocco e quella che
         // apre l'`else` sono la stessa cosa per il parser. Scritta in coda, questo file non
@@ -302,7 +330,7 @@ public class MyonoHealthPlugin: CAPPlugin, CAPBridgedPlugin {
         // scope" - e l'unico posto dove si vedeva era il job iOS della CI.
         guard begin(call,
                     confirmed: { [weak self] in
-            self?.store.requestAuthorization(toShare: [], read: [type]) { [weak self] completed, error in
+            self?.store.requestAuthorization(toShare: [], read: asked) { [weak self] completed, error in
                 DispatchQueue.main.async {
                     guard let self = self, self.pending === call else { return }
                     guard completed, error == nil else { self.cancelRead("PERMISSION"); return }
@@ -353,11 +381,11 @@ public class MyonoHealthPlugin: CAPPlugin, CAPBridgedPlugin {
         let energy = dayEnergyKinds()
         guard let plan = windows(call), !energy.isEmpty
             else { call.reject("Invalid read window", "INVALID"); return }
-        let readTypes = Set<HKObjectType>(energy.map { $0.type as HKObjectType })
+        let asked = askedTypes(call, own: Set<HKObjectType>(energy.map { $0.type as HKObjectType }))
         // La chiusura passa per nome, non in coda: vedi la nota in startStepRead.
         guard begin(call,
                     confirmed: { [weak self] in
-            self?.store.requestAuthorization(toShare: [], read: readTypes) { [weak self] completed, error in
+            self?.store.requestAuthorization(toShare: [], read: asked) { [weak self] completed, error in
                 DispatchQueue.main.async {
                     guard let self = self, self.pending === call else { return }
                     guard completed, error == nil else { self.cancelRead("PERMISSION"); return }
@@ -435,10 +463,11 @@ public class MyonoHealthPlugin: CAPPlugin, CAPBridgedPlugin {
         guard let plan = windows(call),
               let type = HKObjectType.categoryType(forIdentifier: .sleepAnalysis)
             else { call.reject("Invalid read window", "INVALID"); return }
+        let asked = askedTypes(call, own: [type])
         // La chiusura passa per nome, non in coda: vedi la nota in startStepRead.
         guard begin(call,
                     confirmed: { [weak self] in
-            self?.store.requestAuthorization(toShare: [], read: [type]) { [weak self] completed, error in
+            self?.store.requestAuthorization(toShare: [], read: asked) { [weak self] completed, error in
                 DispatchQueue.main.async {
                     guard let self = self, self.pending === call else { return }
                     guard completed, error == nil else { self.cancelRead("PERMISSION"); return }
@@ -548,11 +577,12 @@ public class MyonoHealthPlugin: CAPPlugin, CAPBridgedPlugin {
 
     private func startWorkoutRead(_ call: CAPPluginCall) {
         guard let window = workoutWindow(call) else { call.reject("Invalid read window", "INVALID"); return }
+        let asked = askedTypes(call, own: workoutTypes())
         // Per nome, come sopra.
         guard begin(call,
                     confirmed: { [weak self] in
             guard let self = self else { return }
-            self.store.requestAuthorization(toShare: [], read: self.workoutTypes()) { [weak self] completed, error in
+            self.store.requestAuthorization(toShare: [], read: asked) { [weak self] completed, error in
                 DispatchQueue.main.async {
                     guard let self = self, self.pending === call else { return }
                     guard completed, error == nil else { self.cancelRead("PERMISSION"); return }
