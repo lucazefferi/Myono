@@ -5509,7 +5509,9 @@ window.myonoDito = (function () {
   }
 
   // Le misure tutte insieme, le cifre e le figure, e le scritture dopo: la stessa ragione di guarda().
-  function animateFigures(root) {
+  // fermo: la pagina ridisegnata sul posto (scambia, 23/11). Quello che e' gia' sullo schermo l'atleta l'ha visto animarsi
+  // all'apertura, e resta finito con i numeri nuovi; quello sotto, che non ha ancora visto, si anima quando ci arriva.
+  function animateFigures(root, fermo) {
     if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
       return;
     }
@@ -5517,10 +5519,16 @@ window.myonoDito = (function () {
     var figure = Array.prototype.slice.call((root || document).querySelectorAll('[data-when-seen]'));
     var cifreAttese = cifre.map(daAspettare);
     var figureAttese = figure.map(function (element) { return !!osservatoreFigure && daAspettare(element); });
+    // Ridisegnata sul posto, una cifra gia' sullo schermo resta quella scritta dal server: si tengono solo quelle che aspettano.
+    if (fermo) {
+      cifre = cifre.filter(function (element, i) { return cifreAttese[i]; });
+      cifreAttese = cifreAttese.filter(Boolean);
+    }
     cifre.forEach(function (element, i) { guarda(element, cifreAttese[i]); });
     figure.forEach(function (element, i) {
       // Gia' vista: resta com'e', cioe' finita (il foglio di stile anima solo con is-visible).
       if (giaVisto(element)) return;
+      if (fermo && !figureAttese[i]) return;
       if (!figureAttese[i]) {
         element.classList.add('is-visible');
         ricordaVisto(element);
@@ -5533,9 +5541,12 @@ window.myonoDito = (function () {
   document.addEventListener('DOMContentLoaded', function () {
     animateFigures(document);
   });
-  // A swapped-in card brings its own figures, and they have never been animated.
+  // A swapped-in card brings its own figures, and they have never been animated. The page redrawn in place (scambia,
+  // fermo) brings the same figures with fresher numbers: the ones on screen stay finished, the ones below still wait to
+  // be seen. Before 23/11 the condition ring started again from zero at every Health reading that arrived - Luca: «la
+  // barra della condizione riparte 3/4 volte di fila».
   document.body.addEventListener('htmx:afterSwap', function (event) {
-    animateFigures(event.target);
+    animateFigures(event.target, !!(event.detail && event.detail.fermo));
   });
 })();
 
@@ -9599,6 +9610,8 @@ document.addEventListener('toggle', function (event) {
 
   // L'indirizzo del contenuto che si vede: «indietro» su un'ancora della stessa pagina non cambia pagina.
   var mostrato = window.location.pathname;
+  // Quando il contenuto di adesso e' arrivato: il ridisegno sul posto aspetta che l'anello abbia finito il suo primo giro.
+  var arrivatoAlle = Date.now();
 
   function suaPagina(percorso) {
     return PAGINE.indexOf(percorso) >= 0;
@@ -9725,6 +9738,20 @@ document.addEventListener('toggle', function (event) {
       var a = PAGINE.indexOf(new URL(url, window.location.href).pathname);
       if (da >= 0 && a >= 0 && da !== a) arrivato.setAttribute('data-arrive-from', a > da ? 'right' : 'left');
     }
+    // Sul posto, quello che la pagina chiede dopo l'arrivo (hx-trigger load: il controllo del mattino, la proposta di un
+    // test) arriva vuoto e si richiede: la carta spariva e tornava, e tutto sotto saltava (revisione del 23/11). Resta
+    // quella di prima finche' la nuova non la sostituisce.
+    if (fermo) {
+      Array.prototype.forEach.call(arrivato.querySelectorAll('[id][hx-trigger^="load"]'), function (posto) {
+        var prima = vecchio.querySelector('#' + CSS.escape(posto.id));
+        if (prima && !posto.children.length && prima.children.length) {
+          posto.innerHTML = prima.innerHTML;
+          posto.className = prima.className;
+        }
+      });
+    } else {
+      arrivatoAlle = Date.now();
+    }
     vecchio.replaceWith(arrivato);
     if (conStoria) window.history.pushState({ swapped: true }, '', url);
     mostrato = new URL(url, window.location.href).pathname;
@@ -9739,7 +9766,8 @@ document.addEventListener('toggle', function (event) {
       if (window.htmx) window.htmx.process(arrivato);
       window.myonoPagina.avvia(arrivato);
       ['htmx:afterSwap', 'htmx:afterSettle', 'htmx:load'].forEach(function (nome) {
-        arrivato.dispatchEvent(new CustomEvent(nome, { bubbles: true, detail: { elt: arrivato, target: arrivato } }));
+        // fermo nel segnale (23/11): chi anima le figure non riparte su una pagina ridisegnata sul posto.
+        arrivato.dispatchEvent(new CustomEvent(nome, { bubbles: true, detail: { elt: arrivato, target: arrivato, fermo: !!fermo } }));
       });
       // Uno script gia' caricato non riparte da solo: la lettura della salute si richiama sulla Home nuova (una caricata
       // adesso, sotto, si avvia da se'; tutte e due si agganciano una volta per contenitore).
@@ -9875,24 +9903,56 @@ document.addEventListener('toggle', function (event) {
    */
   var RIDISEGNA_OGNI_MS = 2000;
   var RIDISEGNA_ENTRO_MS = 60000;
+  // Le richieste vicine sono un ridisegno solo (23/11): la lettura di Salute chiede di ridisegnare dopo i passi e subito
+  // dopo il sonno, e ognuna era una Home intera chiesta al server e rimessa al suo posto. Si aspetta un attimo, e una
+  // richiesta arrivata nel frattempo prende il posto di quella di prima; una arrivata mentre un ridisegno e' gia' in corso
+  // lo rifa' una volta, quando quello ha finito. E non prima che l'anello abbia finito il suo primo giro (il disegno e il
+  // battito, 2,5 e 0,6 secondi in app.css): un ridisegno a meta' lo faceva saltare alla fine, senza il battito.
+  var RIDISEGNA_INSIEME_MS = 700;
+  var ANELLO_MS = 3100;
+  var ridisegnoInAttesa = null;
+  var ridisegnoInCorso = false;
+  var ridisegnoAncora = false;
   window.myonoRidisegnaQui = function () {
-    var dal = Date.now();
     // Le pagine preparate in sottofondo sono di prima della lettura (09/11): mostrate dalla barra, riportavano i passi vecchi
-    // per trenta secondi. Chi ridisegna perche' i dati sono cambiati le butta.
+    // per trenta secondi. Chi ridisegna perche' i dati sono cambiati le butta subito, non quando il ridisegno parte.
     dimentica();
+    if (ridisegnoInCorso) {
+      ridisegnoAncora = true;
+      return;
+    }
+    if (ridisegnoInAttesa) window.clearTimeout(ridisegnoInAttesa);
+    var attesa = Math.max(RIDISEGNA_INSIEME_MS, arrivatoAlle + ANELLO_MS - Date.now());
+    ridisegnoInAttesa = window.setTimeout(function () {
+      ridisegnoInAttesa = null;
+      ridisegnaOra();
+    }, attesa);
+  };
+  function ridisegnaOra() {
+    var dal = Date.now();
+    ridisegnoInCorso = true;
+    var finito = function () {
+      ridisegnoInCorso = false;
+      if (ridisegnoAncora) {
+        ridisegnoAncora = false;
+        window.myonoRidisegnaQui();
+      }
+    };
     var prova = function () {
-      if (!qui()) return;
+      if (!qui()) { finito(); return; }
       var occupata = typeof window.myonoLavoroInCorso === 'function' && window.myonoLavoroInCorso();
       if (occupata || document.hidden) {
         if (Date.now() - dal < RIDISEGNA_ENTRO_MS) window.setTimeout(prova, RIDISEGNA_OGNI_MS);
+        else finito();
         return;
       }
       var indirizzo = window.location.href;
       chiedi(indirizzo).then(function (testo) {
         // Nel frattempo l'atleta e' andato altrove, o si e' messo a scrivere: la pagina richiesta non e' piu' quella.
-        if (window.location.href !== indirizzo || !qui()) return;
+        if (window.location.href !== indirizzo || !qui()) { finito(); return; }
         if (typeof window.myonoLavoroInCorso === 'function' && window.myonoLavoroInCorso()) {
           if (Date.now() - dal < RIDISEGNA_ENTRO_MS) window.setTimeout(prova, RIDISEGNA_OGNI_MS);
+          else finito();
           return;
         }
         var doc = new DOMParser().parseFromString(testo, 'text/html');
@@ -9901,12 +9961,16 @@ document.addEventListener('toggle', function (event) {
           return !tag.getAttribute('src') || !noto(tag.getAttribute('src'));
         }) : [];
         // Una pagina che non si sa scambiare non si ricarica intera: chi legge non ha chiesto niente.
-        if (!nuovo || ignoti.length) return;
+        if (!nuovo || ignoti.length) { finito(); return; }
         scambia(doc, indirizzo, false, true);
-      }).catch(function () { /* Resta la pagina di prima: i dati sono salvati, li mostra la prossima apertura. */ });
+        finito();
+      }).catch(function () {
+        // Resta la pagina di prima: i dati sono salvati, li mostra la prossima apertura.
+        finito();
+      });
     };
     prova();
-  };
+  }
 
   // E la Home con un indirizzo suo (07/11, «Pasto» con la tastiera aperta): senza ricaricare, dalle tre pagine.
   window.myonoVersoLaHome = function (url) {

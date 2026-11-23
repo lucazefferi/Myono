@@ -964,6 +964,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-11-22 (8) — I grafici, lotto 1: il dito, il peso con i periodi, il check-up con le medie e il sonno rilevato
 - 2026-11-22 (9) — I grafici, lotto 2: il dito su Salute, alimentazione, esami, carichi, schede a blocchi e allenamento
 - 2026-11-22 (10) — «Pasti e nutrizione» è lo storico dei pasti con gli obiettivi; il monitor ha la sua voce
+- 2026-11-23 (6) — L'anello della condizione si anima una volta all'apertura, non a ogni dato di Salute che arriva
 
 ### Mobile e integrazioni
 
@@ -51436,6 +51437,28 @@ il gettone non arriva; iPhone le lascia passare. Se la registrazione dall'app An
 (un indirizzo dalla cattiva reputazione), si toglie la variabile, e si torna a prima in un minuto. **Provato da Luca la sera
 stessa, dopo il deploy**: il riquadro si spunta da solo nel browser del telefono e anche dentro l'app Android, senza aprire il
 browser esterno.
+
+## 2026-11-23 (6) — L'anello della condizione si anima una volta all'apertura, non a ogni dato di Salute che arriva
+
+**Riferito** (Luca, 23/11): *«Perché quando apro l'app fa 3 [ricaricamenti] consecutivi? Lo vedo dalla barra della condizione
+che riparte 3/4 volte di fila»*. **La causa**: la lettura di Salute all'apertura chiede di ridisegnare la Home dopo ogni dato
+arrivato (dalla mattina stessa, 2026-11-23: i passi, poi il sonno, poi gli allenamenti), e il ridisegno sul posto
+(`myonoRidisegnaQui`, `scambia` con `fermo`) doveva essere «senza animazione», ma mandava lo stesso `htmx:afterSwap` di una carta
+nuova: il modulo delle figure dava di nuovo `is-visible` all'anello, alla tessera delle calorie e ai numeri che crescono, e
+l'anello si ridisegnava da zero. L'apertura più tre ridisegni: tre o quattro anelli.
+
+**Ora** (`app.js`):
+- lo scambio sul posto dice `fermo` nel segnale, e `animateFigures(root, fermo)` lascia finito quello che è sullo schermo (l'atleta
+  l'ha visto animarsi all'apertura) e fa ancora aspettare quello sotto, che si anima quando ci arriva - la revisione indipendente
+  ha visto che saltarle tutte toglieva l'animazione alle carte sotto la piega su quasi ogni apertura;
+- le richieste vicine sono un ridisegno solo: si aspettano 0,7 secondi (`RIDISEGNA_INSIEME_MS`), e mai prima che l'anello abbia
+  finito il primo giro, disegno e battito (`ANELLO_MS`, 3,1 secondi dall'arrivo della pagina); una richiesta arrivata mentre un
+  ridisegno è in corso lo rifà una volta dopo, mai due in parallelo; le pagine preparate in sottofondo si buttano subito;
+- quello che la pagina chiede dopo l'arrivo (`hx-trigger="load"`: il controllo del mattino, la proposta di un test) arrivava vuoto e
+  si richiedeva: la carta spariva e tornava, e tutto sotto saltava. Resta quella di prima finché arriva la nuova.
+
+Provato: `TheBarPagesArriveWithoutReloadingTest.theHomeShowsWhatHealthBrought`, vista fallire prima del codice. Da vedere sul
+telefono dopo il deploy: l'anello una volta all'apertura, e le carte sotto che si animano scorrendo.
 
 ## 2026-11-23 (4) — La cartolina: i comandi in una colonna a destra come nelle storie, il carattere Racing, otto tinte per le scritte e le tavolozze per il logo, e l'allineamento che non sposta il blocco
 
