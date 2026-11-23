@@ -4761,6 +4761,10 @@ passare. Luca, 23/11: *«Sì, in lista»*.
 **Si sblocca** quando GitHub mette Xcode 27 sulle sue macchine macOS. *Se non si fa:* da aprile 2027 nessuna build iPhone
 nuova arriva su TestFlight o sull'App Store; quelle già pubblicate restano.
 
+## 104. Risolvere le falle trovate dal security audit — *per Luca (23/11)*
+
+I punti sono nel documento del report del security audit del 23/11 su `main` (`ee1bfe1`), fuori dal repository.
+
 ## 13. Promemoria — tutto quello che resta, in una tabella
 
 **Questa sezione sta in fondo e ci resta.** È la prima cosa da leggere aprendo il file e l'ultima
