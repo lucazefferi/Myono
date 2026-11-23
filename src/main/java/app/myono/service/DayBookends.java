@@ -45,7 +45,7 @@ import app.myono.repository.UserActivitySummaryRepository;
  * il gomito, fa ancora male dopo le partite?», con le parole del coach.
  *
  * <p>Solo per chi è attivo negli ultimi sette giorni ({@link UserActivitySummaryRepository#findEngagedSince}): le notifiche
- * non ci sono ancora (DA-FARE §75), quindi il messaggio lo trova chi apre l'app, e chi non la apre più non costa due chiamate
+ * non ci sono ancora (DA-FARE §101, che era il §75), quindi il messaggio lo trova chi apre l'app, e chi non la apre più non costa due chiamate
  * al giorno. Una riga di {@code coach_nudges} per atleta e giorno lo tiene scritto una volta sola; se il modello non risponde
  * la riga si toglie, e il giro dopo riprova, al più {@link #ATTEMPTS_PER_DAY} volte al giorno per messaggio (14/11), dentro
  * i tentativi del servizio ({@link AiBudgetGuard#SERVICE_CALLS_PER_DAY}).
