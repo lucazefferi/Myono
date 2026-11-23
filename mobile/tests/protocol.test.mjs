@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 const require = createRequire(import.meta.url);
 const { validateResult, validateWorkoutResult, validateSleepResult, validateEnergyResult, withEnergy, withTimeout,
-  dueForAutoSync, stamped, AUTO_WINDOW_MS, workoutBatches, readsOn } = require('../../src/main/resources/static/js/health-sync.js');
+  dueForAutoSync, stamped, AUTO_WINDOW_MS, workoutBatches, readsOn, askedOf, readOrder } = require('../../src/main/resources/static/js/health-sync.js');
 const windows = [{ date: '2026-09-14' }, { date: '2026-09-15' }];
 
 test('missing HealthKit read access is not turned into a zero step count', () => {
@@ -282,4 +282,27 @@ test('only what the server says is consented and on is asked of the phone', () =
   assert.equal(readsOn('', ['energy']).energy, false, 'calories ride the steps');
   assert.equal(readsOn('', []).any, false, 'nothing consented: no read starts');
   assert.equal(readsOn('sleep', ['sleep', 'steps']).sleep, false, 'switched off on this page wins over a stale list');
+});
+
+// Un foglio solo per i permessi (23/11, Luca: «non è accettabile un processo così lento e macchinoso sopratutto al primo
+// accesso»): ogni lettura porta al telefono l'elenco di tutto quello che questa lettura chiederà, e il telefono chiede
+// i permessi insieme. Solo quello che è concesso e acceso: una lettura spenta non si chiede nemmeno qui.
+test('every read carries the whole list of what this sync will ask, and nothing switched off', () => {
+  assert.deepEqual(askedOf(readsOn('', ['steps', 'energy', 'sleep', 'workouts'])), ['steps', 'energy', 'sleep', 'workouts']);
+  assert.deepEqual(askedOf(readsOn('sleep', ['steps', 'energy', 'sleep', 'workouts'])), ['steps', 'energy', 'workouts']);
+  assert.deepEqual(askedOf(readsOn('', ['sleep'])), ['sleep']);
+  assert.deepEqual(askedOf(readsOn('', [])), []);
+});
+
+// Una lettura interrotta riparte da dove si era fermata (23/11): Davide è passato ai consensi mentre si leggeva il sonno,
+// la pagina nuova ha ricominciato dai passi, e il sonno non è arrivato mai. Prima la lettura finita da più tempo.
+test('an interrupted sync starts again from the reading it did not finish', () => {
+  assert.deepEqual(readOrder({}), ['steps', 'sleep'], 'never read: the steps first, they are the quick answer');
+  assert.deepEqual(readOrder({ steps: 1000 }), ['sleep', 'steps'], 'the steps arrived, the sleep never did');
+  assert.deepEqual(readOrder({ steps: 1000, sleep: 2000 }), ['steps', 'sleep']);
+  assert.deepEqual(readOrder({ steps: 1000, sleep: 1000 }), ['steps', 'sleep'],
+    'both finished in the same sync carry its instant: the next one is the usual order again');
+  assert.deepEqual(readOrder({ steps: 3000, sleep: 2000 }), ['sleep', 'steps']);
+  assert.deepEqual(readOrder({ steps: 'x', sleep: -5 }), ['steps', 'sleep'], 'what is stored is not believed');
+  assert.deepEqual(readOrder(null), ['steps', 'sleep']);
 });

@@ -560,8 +560,9 @@ test('iPhone and Android send the same calories: the day, and the workout total'
 /**
  * Il permesso delle calorie si chiede con il suo popup di sistema, come passi, sonno e allenamenti (Luca, 20/10 sera:
  * «il permesso di leggere le calorie lo deve mostrare come i pop up dei passi, sonno, ecc»). Una lettura sua su tutti e
- * due i telefoni (readEnergy), che chiede al sistema i due tipi; i passi chiedono i passi soli. Il sistema mostra il
- * popup solo la prima volta: chi ha gia' dato passi e sonno vede solo quello delle calorie.
+ * due i telefoni (readEnergy), che chiede al sistema i due tipi. Il sistema mostra il popup solo la prima volta: chi ha
+ * gia' dato passi e sonno vede solo quello delle calorie. Dal 23/11 i tipi di tutta la sincronizzazione si chiedono
+ * insieme, alla prima lettura (la prova qui sotto).
  */
 test('the calories have their own read and their own system permission, on both phones', () => {
   const code = text => text.replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '');
@@ -570,9 +571,7 @@ test('the calories have their own read and their own system permission, on both 
   assert.match(swift, /CAPPluginMethod\(name: "readEnergy"/);
   assert.match(swift, /"reads": \["steps", "energy", "sleep", "workouts"\]/);
   const energyRead = swift.slice(swift.indexOf('func startEnergyRead'), swift.indexOf('func readNextEnergy'));
-  assert.match(energyRead, /requestAuthorization\(toShare: \[\], read: readTypes\)/);
-  const stepRead = swift.slice(swift.indexOf('func startStepRead'), swift.indexOf('func readNext('));
-  assert.match(stepRead, /read: \[type\]/, 'i passi chiedono i passi soli');
+  assert.match(energyRead, /requestAuthorization\(toShare: \[\], read: asked\)/);
   assert.match(kotlin, /fun readEnergy\(call: PluginCall\)/);
   assert.match(kotlin, /beginRead\(call, ReadKind\.ENERGY, dayEnergyPermissions\)/);
   assert.match(kotlin, /beginRead\(call, ReadKind\.STEPS, stepPermissions\)/);
@@ -638,4 +637,29 @@ test('iOS declares Italian, and every permission sentence has its Italian one', 
     const info = plist.parse(readFileSync('ios/App/App/Info.plist', 'utf8'));
     assert.deepEqual(info.CFBundleLocalizations, ['en', 'it']);
   }
+});
+
+/**
+ * Un foglio solo per tutti i permessi di Salute (23/11, Luca: «non è accettabile un processo così lento e macchinoso
+ * sopratutto al primo accesso»): erano quattro, uno per lettura, e un cambio di pagina fra l'uno e l'altro perdeva la
+ * lettura. Ogni lettura chiede al sistema i suoi tipi insieme a quelli dell'elenco `ask` della pagina, e il sistema li
+ * mostra in una schermata sola, la prima volta; poi non chiede più niente.
+ */
+test('the first read asks for every permission of the sync in one sheet, on both phones', () => {
+  const code = text => text.replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '');
+  const swift = code(readFileSync('health-plugin/ios/Sources/MyonoHealth/MyonoHealthPlugin.swift', 'utf8'));
+  const kotlin = code(readFileSync('health-plugin/android/src/main/java/app/myono/health/MyonoHealthPlugin.kt', 'utf8'));
+  const asked = swift.slice(swift.indexOf('func askedTypes'), swift.indexOf('func askedTypes') + 1200);
+  for (const one of ['steps', 'energy', 'sleep', 'workouts']) assert.match(asked, new RegExp('case "' + one + '"'));
+  assert.match(asked, /getArray\("ask", String\.self\)/);
+  for (const [start, end] of [['func startStepRead', 'func readNext('], ['func startEnergyRead', 'func readNextEnergy'],
+    ['func startSleepRead', 'func readNextNight'], ['func startWorkoutRead', 'func queryWorkouts']]) {
+    const read = swift.slice(swift.indexOf(start), swift.indexOf(end));
+    assert.match(read, /askedTypes\(call, own:/, start + ' chiede anche il resto della lettura');
+    assert.match(read, /requestAuthorization\(toShare: \[\], read: asked\)/, start);
+  }
+  const also = kotlin.slice(kotlin.indexOf('private fun alsoAsked'), kotlin.indexOf('private fun alsoAsked') + 1200);
+  for (const one of ['steps', 'energy', 'sleep', 'workouts']) assert.match(also, new RegExp('"' + one + '" ->'));
+  const begin = kotlin.slice(kotlin.indexOf('private fun beginRead'), kotlin.indexOf('private fun authorizeRead'));
+  assert.match(begin, /requested \+ alsoAsked\(call\)/, 'Android chiede in una schermata quello che la lettura chiederà');
 });
