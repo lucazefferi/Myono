@@ -4745,6 +4745,17 @@ nuovo che riceve le sedute, e i minuti di GitHub Actions (le build iOS su Mac co
 *Se non si fa:* l'atleta si allena con il telefono in mano o ricopia la seduta sull'orologio, e il coach legge l'allenamento solo
 dopo, dall'import.
 
+## 103. La build iPhone con Xcode 27 — *in lista (23/11), entro aprile 2027*
+
+**Cos'è.** Il 23/11 App Store Connect ha accettato la build 100 dell'app Myono con un avviso (ITMS-90725): costruita con l'SDK
+di iOS 26.2, mentre **da aprile 2027** le app si caricano su App Store Connect, e si mandano in revisione, solo se costruite
+con l'SDK di iOS 27, cioè con Xcode 27. Oggi il workflow `mobile` sceglie apposta Xcode 26 sul Mac di GitHub (`macos-15`, il
+passo «Use Xcode 26»), e la prova `the iOS package is built with Xcode 26` in `mobile/tests/native-projects.test.mjs` lo
+tiene: si passano tutti e due a Xcode 27, con la macchina di GitHub che lo porta, e si fa una build su TestFlight per vederla
+passare. Luca, 23/11: *«Sì, in lista»*.
+**Si sblocca** quando GitHub mette Xcode 27 sulle sue macchine macOS. *Se non si fa:* da aprile 2027 nessuna build iPhone
+nuova arriva su TestFlight o sull'App Store; quelle già pubblicate restano.
+
 ## 13. Promemoria — tutto quello che resta, in una tabella
 
 **Questa sezione sta in fondo e ci resta.** È la prima cosa da leggere aprendo il file e l'ultima
@@ -4808,6 +4819,7 @@ ragione va in `docs/DECISIONI.md`. Il dettaglio di ogni sessione è nella §6, s
 | **§100** | Le app sugli store | l'AAB sulla Play Console, la spedizione a mano agli store, la regola delle app vecchie | l'account della Play Console | in lista (22/11) |
 | **§101** | Le notifiche push su iPhone e Android | il pezzo nativo del permesso e del gettone, la tabella dei telefoni, l'invio APNs e FCM, il giro dei messaggi del coach nel fuso di ognuno, una build nuova | Luca: chiave APNs, progetto Firebase, informativa, quali motivi e le ore di silenzio; i minuti di Actions | in lista (23/11) |
 | **§102** | Gli allenamenti sugli orologi | Garmin (Training API) e Apple Watch (WorkoutKit) prima, senza app per l'orologio; poi Suunto; per ultima un'app Apple Watch nostra per palestra e misti | il §101; Luca: i programmi Garmin e Suunto, l'informativa, i minuti di Actions | in lista (23/11) |
+| **§103** | La build iPhone con Xcode 27 | il passo «Use Xcode 26» del workflow `mobile` e la sua prova a Xcode 27, poi una build su TestFlight, entro aprile 2027 (avviso ITMS-90725 del 23/11) | GitHub con Xcode 27 sulle macchine macOS | in lista (23/11) |
 | **§91** | La CI come in Fedelix, il resto | la protezione di `main` su GitHub (GitHub Pro); il ramo `develop` con l'ambiente di test | il conto di GitHub Actions; GitHub Pro | controlli e SpotBugs bloccante fatti (13/11), il resto in lista |
 | ~~**§50**~~ | Niente grassetto fuori dai titoli | fatta: i titoli a 500, tutto il resto a 400 (`NothingIsBoldButTitlesTest`) | — | fatta il 31/10 |
 | **§51** | Alleggerire il codice senza cambiare quello che fa | il CSS diviso e potato, le quattro classi più grandi spezzate, l'archivio delle decisioni | nessuno | deciso il 31/10, in lista |
