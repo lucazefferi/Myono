@@ -55,9 +55,13 @@ class TheDocsHaveAnIndexTest {
      * temporary copies of the repository that Claude Code's agents work in: the first run with
      * eight of them open found every document "missing" eight times over.
      */
+    /**
+     * Not scanned. The skill {@code security-audit} (23/11) is Cloudflare's, copied as it is from Fedelix: its pages name
+     * the report files a run writes outside the repository, which never exist here.
+     */
     private static final List<String> NOT_LIVE =
             List.of("docs/archivio/", "src/main/resources/db/migration/", "docs/DECISIONI.md",
-                    "node_modules/", "/target/", "/build/", ".claude/worktrees/");
+                    "node_modules/", "/target/", "/build/", ".claude/worktrees/", ".claude/skills/security-audit/");
 
     /** Names of a convention rather than of a file: the rules describe them before one exists. */
     private static final Set<String> CONVENTION_NAMES = Set.of("SKILL.md", "CLAUDE.local.md");
