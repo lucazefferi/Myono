@@ -51534,7 +51534,8 @@ voce di `.env.example` e quella della tabella delle variabili in `OPERAZIONI.md`
 
 **Prima del rilascio, una cosa sola**: il dominio di prima punta ancora a Railway, senza Cloudflare, e da questo rilascio prende
 403 su tutto (quella mattina Davide ci entrava da Safari). Va tolto da Railway (passo 10 di §10ter, DA-FARE §89) o messo dietro
-Cloudflare con un reindirizzamento a `www.myono.it`, che salva i segnalibri.
+Cloudflare con un reindirizzamento a `www.myono.it`, che salva i segnalibri. **Fatto da Luca prima di unire** (*«Ho tolto
+[il nome di prima] ovunque»*): su Railway resta solo `www.myono.it`.
 
 **Non fatto, di proposito**: nessun interruttore, nemmeno di emergenza (Luca, 22/11). Il giorno che Cloudflare avesse un guasto, si
 rimedia con un rilascio: è scritto in «Tornare indietro» di §10ter.

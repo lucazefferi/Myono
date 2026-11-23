@@ -4366,8 +4366,8 @@ si riusa, perché è intestato all'account e non all'app). In tre tempi:
    «GitHub» revocata, il profilo vecchio tolto e la scheda vecchia rimossa da App Store Connect. **L'App ID
    `app.‹nome-di-prima›.mobile` non si cancella**: Apple risponde *«appears to be in use by the App Store, so it can not be
    removed»*, perché un identificativo usato da una scheda resta legato a lei anche dopo la rimozione. Ha la descrizione «Vecchia
-   app». **Via la variabile `APP_ORIGIN_AUTH_REQUIRED`, come in Fedelix: fatto il 23/11** (DECISIONI 2026-11-23 (4)), e il
-   rilascio aspetta il dominio di prima tolto da Railway o dietro Cloudflare, perché da lì prende 403 su tutto (Luca, 22/11: *«su Fedelix non c'è quindi non ci deve essere nemmeno qui»*): il controllo si accende **con il profilo
+   app». **Via la variabile `APP_ORIGIN_AUTH_REQUIRED`, come in Fedelix: fatto il 23/11** (DECISIONI 2026-11-23 (4)), rilasciato
+   dopo che Luca ha tolto il dominio di prima da Railway (23/11: su Railway resta solo `www.myono.it`), che avrebbe preso 403 (Luca, 22/11: *«su Fedelix non c'è quindi non ci deve essere nemmeno qui»*): il controllo si accende **con il profilo
    `prod`**, quello con cui l'app parte su Railway: lì il segreto è obbligatorio (senza `APP_ORIGIN_AUTH_SECRET` l'app non parte)
    e chi non lo porta prende sempre 403, tranne le pagine di salute. Senza il profilo, sul computer di sviluppo, è spento; le prove
    lo costruiscono acceso (in Fedelix `WebConfig.edgeSettings`, con i profili `test` e `production`, decisione del 7/11). Niente
