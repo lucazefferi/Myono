@@ -28,8 +28,8 @@ import jakarta.servlet.http.HttpServletResponse;
  *   <li>{@code X-Forwarded-For} is reduced to its last element - the hop the edge proxy appended,
  *       the only one that can be vouched for. Anything before it was already in the request when it
  *       reached the edge;</li>
- *   <li>{@code X-Forwarded-Host} stays only when it names a public host (two since 12/11, the new
- *       domain and the one the apps installed before the change of name still open), and
+ *   <li>{@code X-Forwarded-Host} stays only when it names a public host ({@code app.public-base-url}, one
+ *       or more; from 12/11 to 22/11 also the domain of before the change of name), and
  *       {@code X-Forwarded-Port} never does (scan S-111). Both went through as they came, and the
  *       request decided the host of every absolute redirect. The host is not simply hidden because
  *       Railway sets it, with the original host (docs.railway.com, "Specs &amp; Limits"), and no

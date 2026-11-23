@@ -59,8 +59,7 @@ public class ThemeAdvice {
      * <p>Written here rather than where the selector posts, because the selector is not the only way
      * to have a theme: most athletes never touch it and wear what their profile says. This runs on
      * every rendered page, so the cookie exists from the first one, and it is rewritten only when it
-     * disagrees with the profile, or is still under the name it had before 12/11 — a Set-Cookie on every
-     * request would be noise in every response.
+     * disagrees with the profile — a Set-Cookie on every request would be noise in every response.
      *
      * <p>Void, and its own method: a model attribute that also had a side effect would be a method
      * whose name explains half of what it does.

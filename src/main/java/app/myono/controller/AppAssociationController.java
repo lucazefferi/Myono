@@ -33,13 +33,19 @@ public class AppAssociationController {
         this.appleAppId = appleAppId == null ? "" : appleAppId.strip();
     }
 
-    /** What iOS reads to let the app fill this site's passwords: the app, as team id and bundle id. */
-    @GetMapping(value = "/.well-known/apple-app-site-association", produces = MediaType.APPLICATION_JSON_VALUE)
+    /**
+     * What iOS reads to let the app fill this site's passwords: the app, as team id and bundle id.
+     *
+     * <p>JSON whatever the request asks for: with {@code produces} an {@code Accept} that does not include it would get a 406,
+     * and what Apple's servers send is not ours to choose (the independent review of 23/11).
+     */
+    @GetMapping("/.well-known/apple-app-site-association")
     public ResponseEntity<?> appleAppSiteAssociation() {
         if (appleAppId.isEmpty()) {
             return ResponseEntity.notFound().build();
         }
         return ResponseEntity.ok()
+                .contentType(MediaType.APPLICATION_JSON)
                 .cacheControl(CacheControl.maxAge(Duration.ofHours(1)).cachePublic())
                 .body(Map.of("webcredentials", Map.of("apps", List.of(appleAppId))));
     }

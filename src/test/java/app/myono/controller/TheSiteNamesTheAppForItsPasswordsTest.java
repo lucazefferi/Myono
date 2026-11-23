@@ -4,9 +4,13 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import java.io.IOException;
 import java.io.InputStream;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.List;
 import java.util.Map;
 import java.util.Properties;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -41,13 +45,21 @@ class TheSiteNamesTheAppForItsPasswordsTest {
     }
 
     @Test
-    @DisplayName("e l'app nominata è quella firmata dal workflow: il Team ID e app.myono.mobile")
+    @DisplayName("e l'app nominata è quella che il workflow firma: lo stesso bundle id, dopo un Team ID")
     void theDefaultIsTheSignedApp() throws IOException {
         Properties properties = new Properties();
         try (InputStream in = getClass().getResourceAsStream("/application.properties")) {
             properties.load(in);
         }
-        assertThat(properties.getProperty("app.mobile.apple-app-id"))
-                .isEqualTo("${MOBILE_APPLE_APP_ID:X83GFRVSRX.app.myono.mobile}");
+        String value = properties.getProperty("app.mobile.apple-app-id");
+        Matcher named = Pattern.compile("^\\$\\{MOBILE_APPLE_APP_ID:([A-Z0-9]{10})\\.([a-z0-9.]+)\\}$").matcher(value);
+        assertThat(named.matches()).as("un Team ID di dieci caratteri e un bundle id: " + value).isTrue();
+        // Il bundle id che la firma di TestFlight usa (MYONO_APP_ID nel job): cambiato lì e non qui, iOS non
+        // proporrebbe la password e niente direbbe perché. Il Team ID è la variabile MYONO_IOS_TEAM_ID su GitHub,
+        // che da qui non si legge: è scritto in OPERAZIONI.md e in APP-MOBILE.md.
+        String workflow = Files.readString(Path.of(".github/workflows/mobile.yml")).replace("\r\n", "\n");
+        Matcher signed = Pattern.compile("(?m)^\\s+MYONO_APP_ID: (\\S+)$").matcher(workflow);
+        assertThat(signed.find()).as("il job di TestFlight dichiara MYONO_APP_ID").isTrue();
+        assertThat(named.group(2)).isEqualTo(signed.group(1));
     }
 }

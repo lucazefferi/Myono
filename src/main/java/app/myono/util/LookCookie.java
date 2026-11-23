@@ -85,8 +85,8 @@ public final class LookCookie {
         cookie.setPath("/");
         cookie.setMaxAge(HALF_A_YEAR);
         cookie.setHttpOnly(true);
-        // Secure always (13/11, SpotBugs INSECURE_COOKIE), like the cookie that forgets the old name: over plain http, on
-        // a computer of whoever develops, the look is just not remembered.
+        // Secure always (13/11, SpotBugs INSECURE_COOKIE): over plain http, on a computer of whoever develops, the look is
+        // just not remembered.
         cookie.setSecure(true);
         cookie.setAttribute("SameSite", "Lax");
         response.addCookie(cookie);
