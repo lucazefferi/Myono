@@ -15632,6 +15632,18 @@ button.plan-create-remove-exercise.badge-delete {
   background: linear-gradient(rgba(0, 0, 0, .4), rgba(0, 0, 0, .84) 24px);
   color: #fff;
 }
+/* Il vassoio del nome mentre si scrive (23/11): fisso, a tutta larghezza, appoggiato sulla tastiera. Il «top» lo scrive
+   story.js (sopraLaTastiera) dalla vista visibile; senza tastiera, in fondo allo schermo. */
+.story-dialog.is-naming .story-tray[data-story-tray="titolo"] {
+  position: fixed;
+  top: auto;
+  bottom: auto;
+  z-index: 10;
+  padding: 16px;
+  border-radius: 0;
+  /* Pieno: velato, le cifre della cartolina sotto trasparivano dietro il campo. */
+  background: #07080d;
+}
 .story-tray .story-masks { justify-content: center; }
 .story-tray .story-masks + .story-masks { margin-top: 0; }
 .story-tray .story-legend { width: 100%; margin-bottom: 4px; text-align: center; color: rgba(255, 255, 255, .82); }

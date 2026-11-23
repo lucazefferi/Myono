@@ -64,6 +64,28 @@ class TheStoryColoursAreTheAppsTest {
         }
     }
 
+    /**
+     * <b>Una tinta delle scritte è sempre piena, anche quando si chiama come una tavolozza</b> (23/11, Luca, con la cattura:
+     * <i>«Tiffany non è pieno ma è sfumato nelle info»</i>). «tiffany» è sia una tinta delle scritte sia una tavolozza del
+     * logo, e il colore di una scritta guardava prima le tavolozze: le informazioni in Tiffany prendevano la sfumatura
+     * Tiffany-corallo del logo. Sfuma solo l'inchiostro che una scritta porta con sé, quello del marchio (il claim); quello
+     * delle scritte, mai. Nessun motore JavaScript qui: la prova guarda il ramo esatto, e la resa l'ha guardata Chromium.
+     */
+    @Test
+    @DisplayName("le scritte in Tiffany sono piene: sfuma solo l'inchiostro del marchio")
+    void aTextInkNamedLikeAPaletteStaysSolid() throws IOException {
+        String script = Files.readString(SCRIPT, StandardCharsets.UTF_8)
+                .replaceAll("(?s)/\\*.*?\\*/", "").replaceAll("(?m)//.*$", "");
+        int colore = script.indexOf("function colore(");
+        String corpo = script.substring(colore, script.indexOf("\n  }\n", colore));
+        assertThat(corpo).as("la sfumatura chiede l'inchiostro portato dalla scritta, non quello delle scritte")
+                .contains("TAVOLOZZE[opzioni.inchiostro] && opzioni.sfuma")
+                .doesNotContain("TAVOLOZZE[tinta]");
+        assertThat(script).as("e Tiffany e' davvero in tutti e due gli elenchi: e' il caso che si prova")
+                .containsPattern("\\n    tiffany: \"\\d+, \\d+, \\d+\"")
+                .containsPattern("\\n    tiffany: \\[");
+    }
+
     /** Il blocco di una tavolozza: il rosa sta in :root, le altre in :root[data-accent="…"]. */
     private static String blocco(String css, Accent tavolozza) {
         int inizio = tavolozza == Accent.PINK ? css.indexOf(":root {")

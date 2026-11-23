@@ -912,7 +912,8 @@ informativo senza vendor lock-in.
 > Sostituisce la lista delle settimane del 06/11 (`docs/DECISIONI.md`, 2026-11-07 (25)).
 > **[v4.603] (2026-11-23)** **I comandi della cartolina stanno in una colonna di icone a destra, come nelle storie**: il
 > titolo, «Aa» (carattere e colore delle scritte), il colore del logo, riga o colonna, l'allineamento, dove sta il logo,
-> rimetti. Il titolo, «Aa», il colore del logo e rimetti aprono un vassoio in fondo alla cartolina; gli altri tre passano alla
+> rimetti. Il titolo, «Aa», il colore del logo e rimetti aprono un vassoio in fondo alla cartolina (quello del titolo,
+> mentre si scrive, appoggiato sulla tastiera; chiuso, la cartolina torna intera); gli altri tre passano alla
 > scelta dopo a ogni tocco. «Modifica la card» non c'è più; sotto restano «Salva l'immagine», «Condividi» e «Cambia foto».
 > **Tre caratteri, Pulito, Pennello e Racing** (cifre e nome in Kanit corsivo grassetto), per le scritte: il logo è sempre quello
 > dell'app. **Le scritte in otto tinte piene** (bianco, nero, verde fluo, giallo fluo, arancio atomico, magenta, ciano,
