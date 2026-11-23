@@ -4366,8 +4366,8 @@ si riusa, perché è intestato all'account e non all'app). In tre tempi:
    «GitHub» revocata, il profilo vecchio tolto e la scheda vecchia rimossa da App Store Connect. **L'App ID
    `app.‹nome-di-prima›.mobile` non si cancella**: Apple risponde *«appears to be in use by the App Store, so it can not be
    removed»*, perché un identificativo usato da una scheda resta legato a lei anche dopo la rimozione. Ha la descrizione «Vecchia
-   app». Nella stessa PR **via la variabile `APP_ORIGIN_AUTH_REQUIRED`, come in
-   Fedelix** (Luca, 22/11: *«su Fedelix non c'è quindi non ci deve essere nemmeno qui»*): il controllo si accende **con il profilo
+   app». **Via la variabile `APP_ORIGIN_AUTH_REQUIRED`, come in Fedelix: fatto il 23/11** (DECISIONI 2026-11-23 (4)), rilasciato
+   dopo che Luca ha tolto il dominio di prima da Railway (23/11: su Railway resta solo `www.myono.it`), che avrebbe preso 403 (Luca, 22/11: *«su Fedelix non c'è quindi non ci deve essere nemmeno qui»*): il controllo si accende **con il profilo
    `prod`**, quello con cui l'app parte su Railway: lì il segreto è obbligatorio (senza `APP_ORIGIN_AUTH_SECRET` l'app non parte)
    e chi non lo porta prende sempre 403, tranne le pagine di salute. Senza il profilo, sul computer di sviluppo, è spento; le prove
    lo costruiscono acceso (in Fedelix `WebConfig.edgeSettings`, con i profili `test` e `production`, decisione del 7/11). Niente
@@ -4502,13 +4502,14 @@ di Railway, e il nome di prima resta in vita per la build 55.
 dall'API, con un token di Luca, tranne i nameserver su Aruba; e la porta del lotto A (`OriginGate`: il segreto e
 `CF-Connecting-IP`) su `main`, **spenta finché su Railway non c'è `APP_ORIGIN_AUTH_SECRET`**, non in un ramo (Luca: *«Su main,
 spento»*). Il passaggio si fa in tre passi di configurazione, in quest'ordine: il segreto su Railway, i nameserver su Aruba,
-dopo 72 ore l'obbligo (`APP_ORIGIN_AUTH_REQUIRED=true`); dettagli in `OPERAZIONI.md` §10ter e in DECISIONI 2026-11-21 (2).
+dopo 72 ore l'obbligo (dal 23/11 non è più una variabile: lo accende il profilo `prod`, DECISIONI 2026-11-23 (4)); dettagli in
+`OPERAZIONI.md` §10ter e in DECISIONI 2026-11-21 (2).
 **Restano:** le chiamate lunghe al modello contro il tetto di 100-125 secondi di Cloudflare; il DNSSEC
 di Aruba da controllare prima e quello di Cloudflare dopo (fedelix.it fatto il 21/11; myono.it attivo il 22/11, con il DS su Aruba); ~~il controllo da fuori, da Claude desktop~~ **fatto il 22/11 dal telefono di Luca**: DNSViz vede `myono.it` delegato ai
 nameserver di Cloudflare con tutti i record firmati, e `myono.it/cdn-cgi/trace` risponde da Cloudflare (`h=www.myono.it`, cioè
 passato dal reindirizzamento, `colo=MXP`, `visit_scheme=https`, HTTP/3); con nessun `Origin secret did not match` nei registri,
-il segreto combacia; l'obbligo (`APP_ORIGIN_AUTH_REQUIRED`) solo dopo l'uscita della build 55, che apre
-`www.‹nome-di-prima›.it`; la pulizia della build 55 e l'app nuova. Il piano intero, rivisto da tre revisioni il 21/11, è in `OPERAZIONI.md`
+il segreto combacia; l'obbligo (dal 23/11 il profilo `prod`, DECISIONI 2026-11-23 (4)) va in produzione solo con
+`www.‹nome-di-prima›.it` tolto da Railway o dietro Cloudflare, perché da lì prende 403; la pulizia della build 55 e l'app nuova. Il piano intero, rivisto da tre revisioni il 21/11, è in `OPERAZIONI.md`
 §10ter. L'informativa che nomina Cloudflare (la 1.34) è scritta e va in produzione con la PR #150, prima dei nameserver.
 
 ## 96. Il resto del lotto B: il tetto di richieste per atleta, e i rifiuti che si vedono — *fatto: il 15/11 il disco sulle foto, il conto in misura e i rifiuti che si vedono; il 22/11 il rifiuto acceso*

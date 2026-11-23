@@ -1103,6 +1103,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-11-22 (4) — Il conto delle richieste per atleta rifiuta: i tetti proposti il 15/11 reggono una settimana di uso vero
 - 2026-11-14 (10) — Le reti di sicurezza senza Cloudflare: chi non è entrato non occupa memoria, uno solo non satura il server né riempie il disco, la bolletta del modello si prenota e si annuncia
 - 2026-11-21 (2) — Cloudflare davanti a www.myono.it, come Fedelix: la zona pronta, e la porta dell'app che legge l'indirizzo da Cloudflare solo con il segreto
+- 2026-11-23 (4) — La porta di Cloudflare si accende con il profilo `prod`: via `APP_ORIGIN_AUTH_REQUIRED`, come in Fedelix
 - 2026-11-15 (1) — Il resto del lotto B, i primi due passi: nessuna foto si legge con il disco quasi pieno, e le richieste di ogni atleta si contano senza rifiutare
 - 2026-11-15 (2) — I rifiuti che si vedono: un 429 o un 503 a una richiesta htmx dice cosa è successo, e il tracker riprova da solo
 - 2026-11-15 (3) — La Home della domenica di nuovo sotto il tetto: quattro letture di cose che aveva già in mano, e il tetto scende a 64
@@ -51517,6 +51518,30 @@ viola cromato pieno al posto di quello schiarito; `TheMaskAlwaysCarriesTheLogoTe
 colonna da 44 per 44, il vassoio di «Aa» con Racing e le otto tinte, il logo Atomic, Rosa, Tiffany e Chrome, la colonna allineata a sinistra e a destra, il tocco fuori che chiude senza
 cambiare la maschera; e la colonna spostata col dito verso destra resta dentro la cartolina, nello stesso posto, a ogni
 allineamento.
+
+## 2026-11-23 (4) — La porta di Cloudflare si accende con il profilo `prod`: via `APP_ORIGIN_AUTH_REQUIRED`, come in Fedelix
+
+**Chiesto** (Luca, 22/11): *«su Fedelix non c'è quindi non ci deve essere nemmeno qui»*, *«la nuova build passa da myono quindi
+la var non serve»*; e il 23/11: *«APP_ORIGIN_AUTH_REQUIRED su Railway non c'è»*. Cioè l'obbligo del segreto era **spento in
+produzione**: `app.origin.auth-required=${APP_ORIGIN_AUTH_REQUIRED:false}`, e chi chiamava Railway saltando Cloudflare entrava,
+con l'indirizzo letto da `X-Forwarded-For` come prima.
+
+**Ora** (`SecurityConfig.originGate`): l'obbligo lo decide il profilo `prod`, che l'immagine mette (`Dockerfile`). Con il profilo
+chi non porta il segreto prende 403, senza pagina, tranne la GET delle tre pagine di salute; e senza `APP_ORIGIN_AUTH_SECRET`
+l'app non parte. Senza il profilo, sul computer di sviluppo, è spenta; le prove la costruiscono accesa (`OriginGateTest`). Come
+Fedelix (`WebConfig.edgeSettings`, profili `test` e `production`, decisione del 7/11). Via la riga di `application.properties`, la
+voce di `.env.example` e quella della tabella delle variabili in `OPERAZIONI.md`; il passo 8 di §10ter riscritto.
+
+**Prima del rilascio, una cosa sola**: il dominio di prima punta ancora a Railway, senza Cloudflare, e da questo rilascio prende
+403 su tutto (quella mattina Davide ci entrava da Safari). Va tolto da Railway (passo 10 di §10ter, DA-FARE §89) o messo dietro
+Cloudflare con un reindirizzamento a `www.myono.it`, che salva i segnalibri. **Fatto da Luca prima di unire** (*«Ho tolto
+[il nome di prima] ovunque»*): su Railway resta solo `www.myono.it`.
+
+**Non fatto, di proposito**: nessun interruttore, nemmeno di emergenza (Luca, 22/11). Il giorno che Cloudflare avesse un guasto, si
+rimedia con un rilascio: è scritto in «Tornare indietro» di §10ter.
+
+Provato: `TheOriginGateIsOnWithTheProdProfileTest` (con `prod` 403, senza il profilo 200, `prod` senza segreto non parte), vista
+fallire con l'obbligo spento.
 
 ## 2026-11-23 (3) — Il sonno di stanotte nel buongiorno: se non è arrivato lo dice, e quando arriva il coach riprende i consigli
 

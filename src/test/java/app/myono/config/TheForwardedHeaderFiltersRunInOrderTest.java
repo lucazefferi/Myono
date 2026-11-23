@@ -33,7 +33,7 @@ class TheForwardedHeaderFiltersRunInOrderTest {
     @DisplayName("la porta di Cloudflare viene prima dell'igiene, del filtro di Spring e del tetto della salute")
     void theGateRunsFirst() {
         SecurityConfig config = new SecurityConfig();
-        int gate = config.originGate("", false).getOrder();
+        int gate = config.originGate("", new org.springframework.mock.env.MockEnvironment()).getOrder();
 
         assertThat(gate).isLessThan(config.forwardedHeaderHygiene("https://www.myono.it").getOrder());
         assertThat(gate).isLessThan(config.healthPageThrottle(null, null).getOrder());
