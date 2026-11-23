@@ -1107,6 +1107,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-11-20 (7) — La Home legge una volta la settimana della carta e l'ultimo check-up: quattro letture in meno, e il tetto scende a 60
 - 2026-11-15 (9) — Il blocco del disco esce dall'app: a guardare il volume del database è un monitor su Railway
 - 2026-11-13 (27) — Strava se ne va del tutto: gli allenamenti importati si cancellano, e il nome resta solo nella storia
+- 2026-11-23 (2) — «Mantieni l'accesso» non si perde più dopo un deploy: tre richieste insieme non sembrano un furto
 
 ### Dalla specifica (agosto): le deviazioni e le decisioni di allora
 
@@ -51433,6 +51434,33 @@ il gettone non arriva; iPhone le lascia passare. Se la registrazione dall'app An
 stessa, dopo il deploy**: il riquadro si spunta da solo nel browser del telefono e anche dentro l'app Android, senza aprire il
 browser esterno.
 
+## 2026-11-23 (2) — «Mantieni l'accesso» non si perde più dopo un deploy: tre richieste insieme non sembrano un furto
+
+**Riferito** (Luca, 23/11): *«devo ogni volta reinserire a mano tutto dopo ogni push che disconnette sempre sia da webapp che da
+app»*; e quella mattina l'app di Davide, riaperta dopo tre quarti d'ora, mostrava «La sessione è scaduta» con «Mantieni
+l'accesso» spuntato. **La causa**, nei log di Railway alle 07:23:53: l'app riaperta manda tre richieste nello stesso istante
+(`/api/apertura`, il consiglio della Home, `/api/health/context`), con la sessione scaduta e il cookie del dispositivo
+ricordato. Le prime due sono entrate, la terza è finita su `/login?expired`. `GracefulRememberMeServices` (S-057) teneva per
+trenta secondi il token appena sostituito, ma lo segnava **dopo** aver scritto quello nuovo nel deposito: nel mezzo una
+richiesta partita insieme trovava il token nuovo, nessuna grazia, e Spring leggeva un furto - **via tutti i token
+dell'atleta, su ogni dispositivo**. Un deploy chiude ogni sessione, e la prima pagina riaperta dopo, con le sue richieste in
+parallelo, cadeva proprio lì: per questo uscivano insieme la webapp e l'app. La prova di S-057 mandava le richieste una dopo
+l'altra, e il mezzo non lo vedeva.
+
+**Corretto**: la rotazione e la memoria del valore sostituito sono un passo solo, sotto un lucchetto per serie (`lockFor`, 64
+`ReentrantLock` a strisce, non `synchronized`: le richieste girano su thread virtuali, S-054); una richiesta dello stesso dispositivo che arriva nel frattempo aspetta qualche millisecondo, poi trova
+la grazia ed entra. Anche la domanda di sola lettura di `UploadGate` (`rememberedUsername`) passa dallo stesso lucchetto. In
+memoria, perché il servizio è un'istanza sola, come la grazia stessa e `RateLimiter`; con più istanze il lucchetto va nel
+database insieme alla grazia.
+
+**Non è la password salvata.** Che l'app non proponga la password come Safari è un'altra cosa: iOS la propone nell'app solo
+per il sito a cui l'app è legata, www.myono.it, e le password salvate erano del sito di prima, che serve ancora il sito invece
+di rimandare a www.myono.it. Da sistemare con il rimando del dominio vecchio (la pulizia del nome, DA-FARE §89) e, per chi l'ha
+già salvata, aggiungendo myono.it alla voce nell'app Password.
+
+Provato: `ARememberedDeviceSurvivesARaceTest.twoRequestsAtOnceDoNotLookLikeATheft`, con un deposito che si ferma dopo aver
+scritto il token nuovo e una seconda richiesta partita in quel momento: rossa senza il lucchetto (la seconda fuori e i token
+cancellati), verde con; e la seconda deve essere ancora in attesa quando la prima finisce, o la prova non ha provato la gara.
 ## 2026-11-23 — I permessi di Salute in un foglio solo, e una lettura interrotta riparte da quella che non ha finito
 
 **Riferito** (Luca, 23/11, dal telefono di Davide al primo accesso con l'app nuova): *«mi ha chiesto di sincronizzare solo i

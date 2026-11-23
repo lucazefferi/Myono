@@ -4,6 +4,8 @@ import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
 import java.time.Duration;
 import java.util.Base64;
+import java.util.concurrent.locks.ReentrantLock;
+import java.util.stream.IntStream;
 
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.core.userdetails.UserDetailsService;
@@ -52,6 +54,23 @@ public class GracefulRememberMeServices extends PersistentTokenBasedRememberMeSe
             .maximumSize(10_000)
             .expireAfterWrite(GRACE)
             .build();
+
+    /**
+     * One lock per series, by stripe (23/11): the rotation and the memory of the value it replaced happen together, and a
+     * request of the same device that arrives meanwhile waits for both. They were two steps: the new token was written to
+     * the table and only then the old one remembered, and in between a request sent at the same moment found the new
+     * token, no grace, and Spring read a theft - every token of the athlete deleted, and the sign-in page («La sessione è
+     * scaduta») on an app reopened with «Mantieni l'accesso», which sends three requests at once. In the JVM, because the
+     * deployment is one instance, like the grace itself and {@code RateLimiter}. A {@link ReentrantLock} and not
+     * {@code synchronized}, as in {@code AiBudgetGuard} (S-054): the requests run on virtual threads, and a monitor held
+     * across a query pins the carrier of every thread that waits for it.
+     */
+    private final ReentrantLock[] locks = IntStream.range(0, 64)
+            .mapToObj(i -> new ReentrantLock()).toArray(ReentrantLock[]::new);
+
+    private ReentrantLock lockFor(String series) {
+        return locks[Math.floorMod(series.hashCode(), locks.length)];
+    }
 
     /** Where the cookie is not read at all: the files of {@code static/} ({@link #notOn}). None until it is set. */
     private RequestMatcher skipped = request -> false;
@@ -116,6 +135,9 @@ public class GracefulRememberMeServices extends PersistentTokenBasedRememberMeSe
      * changing the password deletes the series, and a value just replaced used to get in from the
      * memory alone for the rest of its thirty seconds - which is exactly the window in which somebody
      * who has noticed a stolen cookie changes their password.
+     *
+     * <p>All of it under the series' lock ({@link #lockFor}): the rotation and the memory of the replaced value are one
+     * step for any other request of the same series.
      */
     @Override
     protected UserDetails processAutoLoginCookie(String[] cookieTokens, HttpServletRequest request,
@@ -124,25 +146,31 @@ public class GracefulRememberMeServices extends PersistentTokenBasedRememberMeSe
                 || !couldBeOurs(cookieTokens[1], DEFAULT_TOKEN_LENGTH)) {
             throw new InvalidCookieException("remember-me cookie not in the shape this application writes");
         }
-        PersistentRememberMeToken current = tokens.getTokenForSeries(cookieTokens[0]);
-        if (current == null) {
-            throw new RememberMeAuthenticationException("no persistent token for this series");
-        }
-        Replaced replaced = justReplaced.getIfPresent(current.getSeries());
-        if (replaced != null && replaced.username().equals(current.getUsername())
-                && same(replaced.previousValue(), cookieTokens[1])) {
-            // A request that left before the rotation: the same device, not a thief. No new
-            // rotation, or the next request in flight would be the one that looks stolen.
-            return getUserDetailsService().loadUserByUsername(replaced.username());
-        }
+        ReentrantLock lock = lockFor(cookieTokens[0]);
+        lock.lock();
         try {
-            UserDetails user = super.processAutoLoginCookie(cookieTokens, request, response);
-            justReplaced.put(current.getSeries(), new Replaced(current.getTokenValue(), current.getUsername()));
-            return user;
-        } catch (CookieTheftException theft) {
-            // The tokens are already gone, which is right for a real theft. What is not right is the
-            // 500: an invalid cookie is cleared and the athlete is simply not signed in.
-            throw new InvalidCookieException("remember-me token reused outside the grace period");
+            PersistentRememberMeToken current = tokens.getTokenForSeries(cookieTokens[0]);
+            if (current == null) {
+                throw new RememberMeAuthenticationException("no persistent token for this series");
+            }
+            Replaced replaced = justReplaced.getIfPresent(current.getSeries());
+            if (replaced != null && replaced.username().equals(current.getUsername())
+                    && same(replaced.previousValue(), cookieTokens[1])) {
+                // A request that left before the rotation: the same device, not a thief. No new
+                // rotation, or the next request in flight would be the one that looks stolen.
+                return getUserDetailsService().loadUserByUsername(replaced.username());
+            }
+            try {
+                UserDetails user = super.processAutoLoginCookie(cookieTokens, request, response);
+                justReplaced.put(current.getSeries(), new Replaced(current.getTokenValue(), current.getUsername()));
+                return user;
+            } catch (CookieTheftException theft) {
+                // The tokens are already gone, which is right for a real theft. What is not right is the
+                // 500: an invalid cookie is cleared and the athlete is simply not signed in.
+                throw new InvalidCookieException("remember-me token reused outside the grace period");
+            }
+        } finally {
+            lock.unlock();
         }
     }
 
@@ -174,20 +202,27 @@ public class GracefulRememberMeServices extends PersistentTokenBasedRememberMeSe
                 || !couldBeOurs(parts[1], DEFAULT_TOKEN_LENGTH)) {
             return java.util.Optional.empty();
         }
-        PersistentRememberMeToken current = tokens.getTokenForSeries(parts[0]);
-        if (current == null
-                || current.getDate().getTime() + getTokenValiditySeconds() * 1000L < System.currentTimeMillis()) {
+        // Under the series' lock too: read in the middle of a rotation, the new token and no grace said «nobody».
+        ReentrantLock lock = lockFor(parts[0]);
+        lock.lock();
+        try {
+            PersistentRememberMeToken current = tokens.getTokenForSeries(parts[0]);
+            if (current == null
+                    || current.getDate().getTime() + getTokenValiditySeconds() * 1000L < System.currentTimeMillis()) {
+                return java.util.Optional.empty();
+            }
+            if (same(current.getTokenValue(), parts[1])) {
+                return java.util.Optional.of(current.getUsername());
+            }
+            Replaced replaced = justReplaced.getIfPresent(current.getSeries());
+            if (replaced != null && replaced.username().equals(current.getUsername())
+                    && same(replaced.previousValue(), parts[1])) {
+                return java.util.Optional.of(current.getUsername());
+            }
             return java.util.Optional.empty();
+        } finally {
+            lock.unlock();
         }
-        if (same(current.getTokenValue(), parts[1])) {
-            return java.util.Optional.of(current.getUsername());
-        }
-        Replaced replaced = justReplaced.getIfPresent(current.getSeries());
-        if (replaced != null && replaced.username().equals(current.getUsername())
-                && same(replaced.previousValue(), parts[1])) {
-            return java.util.Optional.of(current.getUsername());
-        }
-        return java.util.Optional.empty();
     }
 
     private static boolean same(String a, String b) {
