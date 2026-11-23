@@ -1103,7 +1103,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-11-22 (4) — Il conto delle richieste per atleta rifiuta: i tetti proposti il 15/11 reggono una settimana di uso vero
 - 2026-11-14 (10) — Le reti di sicurezza senza Cloudflare: chi non è entrato non occupa memoria, uno solo non satura il server né riempie il disco, la bolletta del modello si prenota e si annuncia
 - 2026-11-21 (2) — Cloudflare davanti a www.myono.it, come Fedelix: la zona pronta, e la porta dell'app che legge l'indirizzo da Cloudflare solo con il segreto
-- 2026-11-23 (4) — La porta di Cloudflare si accende con il profilo `prod`: via `APP_ORIGIN_AUTH_REQUIRED`, come in Fedelix
+- 2026-11-23 (5) — La porta di Cloudflare si accende con il profilo `prod`: via `APP_ORIGIN_AUTH_REQUIRED`, come in Fedelix
 - 2026-11-15 (1) — Il resto del lotto B, i primi due passi: nessuna foto si legge con il disco quasi pieno, e le richieste di ogni atleta si contano senza rifiutare
 - 2026-11-15 (2) — I rifiuti che si vedono: un 429 o un 503 a una richiesta htmx dice cosa è successo, e il tracker riprova da solo
 - 2026-11-15 (3) — La Home della domenica di nuovo sotto il tetto: quattro letture di cose che aveva già in mano, e il tetto scende a 64
@@ -51519,7 +51519,7 @@ colonna da 44 per 44, il vassoio di «Aa» con Racing e le otto tinte, il logo A
 cambiare la maschera; e la colonna spostata col dito verso destra resta dentro la cartolina, nello stesso posto, a ogni
 allineamento.
 
-## 2026-11-23 (4) — La porta di Cloudflare si accende con il profilo `prod`: via `APP_ORIGIN_AUTH_REQUIRED`, come in Fedelix
+## 2026-11-23 (5) — La porta di Cloudflare si accende con il profilo `prod`: via `APP_ORIGIN_AUTH_REQUIRED`, come in Fedelix
 
 **Chiesto** (Luca, 22/11): *«su Fedelix non c'è quindi non ci deve essere nemmeno qui»*, *«la nuova build passa da myono quindi
 la var non serve»*; e il 23/11: *«APP_ORIGIN_AUTH_REQUIRED su Railway non c'è»*. Cioè l'obbligo del segreto era **spento in
