@@ -4309,7 +4309,7 @@ queste sessioni alcuni siti non si aprono); la 43, di Michael Pollan, è un cons
 
 **Se non si fa.** Le frasi restano un file.
 
-## 89. Il bundle id da `app.‹nome-di-prima›.mobile` a Myono: un'app nuova, il profilo di firma e i segreti — *il codice è pronto sul ramo `mobile-myono` (22/11); restano i passi di Luca*
+## 89. Il bundle id da `app.‹nome-di-prima›.mobile` a Myono: un'app nuova, il profilo di firma e i segreti — *fatto il 23/11: l'app nuova su TestFlight e la pulizia del nome di prima; restano gli store*
 
 **Chiesto** (Luca, 12/11): *«Ok quindi poi dovrò rifare i certificati, fare una nuova app su TestFlight e rinominare i
 segreti»*, *«mettilo in da fare per Luca»*. Il 12/11 è cominciato il cambio dei nomi interni al nome nuovo (DECISIONI
@@ -4356,13 +4356,17 @@ si riusa, perché è intestato all'account e non all'app). In tre tempi:
    installano l'app nuova e cancellano la vecchia (anche l'`.apk` di prova su Android, `app.‹nome-di-prima›.mobile`).
 2. **La pulizia**: sul server è fatta il 22/11 sul ramo `mobile-myono` (il dominio in `app.public-base-url`, il marcatore, il
    plugin, i due cookie, i testi dell'accordo dei tester e i documenti: DECISIONI 2026-11-22 (14)), e arriva con l'unione;
-   la build 55 si ferma lì. Restano, alla fine: su Railway il dominio `www.‹nome-di-prima›.it`, e ogni variabile il cui nome o valore ha ancora il nome di prima (le guarda Luca: Claude non
-   legge le variabili); su Cloudflare il dominio di prima fra quelli del widget Turnstile; su Aruba i DNS del dominio di prima (e il dominio,
-   se Luca lo lascia scadere); su Apple la scheda vecchia (*Remove App*, se non è mai andata in revisione), l'App ID
-   `app.‹nome-di-prima›.mobile`. **Fatti il 22–23/11**: su GitHub i segreti `‹NOME_DI_PRIMA›_*` e la variabile
-   `‹NOME_DI_PRIMA›_IOS_TEAM_ID` cancellati (Luca: *«cancella tutto»*; fino all'unione di `mobile-myono` il workflow `mobile` di
-   `main`, che li legge ancora, non pubblica); su Apple la chiave «GitHub» revocata e il profilo vecchio tolto (23/11). Restano la
-   scheda vecchia e l'App ID, che vanno con la build 55. Nella stessa PR **via la variabile `APP_ORIGIN_AUTH_REQUIRED`, come in
+   la build 55 si ferma lì (unito il 23/11, PR #189: la build nuova è su TestFlight e l'APK nella release «android-pilot»).
+   **Fatto anche il resto, 22–23/11**: su GitHub i segreti `‹NOME_DI_PRIMA›_*` e la variabile `‹NOME_DI_PRIMA›_IOS_TEAM_ID`
+   cancellati (Luca: *«cancella tutto»*), e il repository rinominato `Myono`; su Railway il dominio `www.‹nome-di-prima›.it`
+   tolto dal servizio, e nessun nome di variabile con il nome di prima (i valori Claude non li legge; il nome del database dentro
+   Postgres resta, come deciso il 12/11: `REBRANDING.md`); su Cloudflare il dominio di prima tolto dal widget Turnstile «Myono
+   prod», che ha solo `myono.it`; su Aruba tolti i due record verso Railway (il CNAME `www` e la verifica), con i record di
+   default di Aruba lasciati (il dominio non ha caselle e scade il 28/08/2027, se Luca lo lascia scadere); su Apple la chiave
+   «GitHub» revocata, il profilo vecchio tolto e la scheda vecchia rimossa da App Store Connect. **L'App ID
+   `app.‹nome-di-prima›.mobile` non si cancella**: Apple risponde *«appears to be in use by the App Store, so it can not be
+   removed»*, perché un identificativo usato da una scheda resta legato a lei anche dopo la rimozione. Ha la descrizione «Vecchia
+   app». Nella stessa PR **via la variabile `APP_ORIGIN_AUTH_REQUIRED`, come in
    Fedelix** (Luca, 22/11: *«su Fedelix non c'è quindi non ci deve essere nemmeno qui»*): il controllo si accende **con il profilo
    `prod`**, quello con cui l'app parte su Railway: lì il segreto è obbligatorio (senza `APP_ORIGIN_AUTH_SECRET` l'app non parte)
    e chi non lo porta prende sempre 403, tranne le pagine di salute. Senza il profilo, sul computer di sviluppo, è spento; le prove
@@ -4810,7 +4814,7 @@ ragione va in `docs/DECISIONI.md`. Il dettaglio di ogni sessione è nella §6, s
 | **§86** | Niente più ricaricamenti | fatto il nero fra due pagine; restano i moduli di Home, Calendario e Chat, poi le altre pagine una alla volta | — | in corso (08/11) |
 | **§87** | Una regola fissa per una disciplina in un giorno | «la domenica mai palestra» in «Organizza», per tutte le settimane | il mock, poi Luca | mock prima (08/11) |
 | **§88** | La frase del mattino | le cinquanta frasi di `FRASI-DEL-MATTINO.md`, una al giorno, nella notifica (dopo la §75) o sulla Home; le «estratto» da controllare sulla fonte, la 43 a Davide | Luca: dove e come gira | in lista (09/11) |
-| **§89** | Il bundle id a Myono | il codice pronto sul ramo `mobile-myono` (22/11): `app.myono.mobile`, i segreti `MYONO_*`; restano l'App ID, il profilo, la scheda nuova su App Store Connect e i segreti su GitHub; poi l'`.aab` per il Play Store | Luca | codice pronto (22/11) |
+| **§89** | Il bundle id a Myono | ~~l'app nuova `app.myono.mobile`, i segreti `MYONO_*`, l'unione e la build~~ (23/11); ~~la pulizia del nome di prima su GitHub, Railway, Cloudflare, Aruba e Apple~~ (23/11; l'App ID vecchio Apple non lo lascia cancellare); restano gli store | Luca: gli account degli store | fatto (23/11), restano gli store |
 | **§95** | Cloudflare davanti e l'app nuova, in un passaggio unico | zona, regole, reindirizzamento e Turnstile su Cloudflare fatti (21/11); la porta su main con il segreto su Railway, l'informativa 1.34; restano i nameserver, `www` e `myono.it` arancioni dopo il certificato, il DNSSEC, Turnstile nelle pagine, l'app nuova e la pulizia della build 55 | Luca: i nameserver su Aruba | in corso (21/11) |
 | **§96** | Il resto del lotto B | ~~il disco sulle altre foto, il conto in misura, i 429 e 503 che si vedono~~ fatti il 15/11; ~~il rifiuto acceso~~ fatto il 22/11, con i tetti di prima | — | fatto (22/11) |
 | **§97** | I piani nell'app | ~~il Premium nel codice~~, ~~i tetti per piano~~ (con le 3 foto al mese del Gratuito), ~~il Gratuito senza AI automatica~~, ~~la prova di 14 giorni~~ (lotto 3; resta cosa vede quando finisce), ~~la riorganizzazione per piano~~ e ~~le funzioni per piano~~ (lotto 6), ~~il tetto di spesa al mese~~, ~~l'avviso e il blocco visibile, «I piani»~~ (lotto 5, 22/11), ~~la pagina «Utenti»~~ e ~~la pagina «App»~~ (lotti 2 e 7, 22/11) | i pagamenti veri | in corso (22/11): lotti 2, 3, 4, 5, 6 e 7 fatti |
