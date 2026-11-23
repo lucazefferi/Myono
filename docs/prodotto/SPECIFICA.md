@@ -910,6 +910,13 @@ informativo senza vendor lock-in.
 > mesi del piano (al più tre) come il calendario di «Attività programmate», e in fondo «Sì, metti a calendario» o «No, cambio
 > qualcosa», con un riquadro: le parole rifanno la proposta, che torna lì, e niente va nel calendario finché non arriva il sì.
 > Sostituisce la lista delle settimane del 06/11 (`docs/DECISIONI.md`, 2026-11-07 (25)).
+> **[v4.603] (2026-11-23)** **I comandi della cartolina stanno in una colonna di icone a destra, come nelle storie**: il
+> titolo, «Aa» (carattere e colore delle scritte), il colore del logo, riga o colonna, l'allineamento, dove sta il logo,
+> rimetti. Il titolo, «Aa», il colore del logo e rimetti aprono un vassoio in fondo alla cartolina; gli altri tre passano alla
+> scelta dopo a ogni tocco. «Modifica la card» non c'è più; sotto restano «Salva l'immagine», «Condividi» e «Cambia foto».
+> **Un terzo carattere, Sport**: cifre e nome in Kanit corsivo grassetto. **L'allineamento non sposta più il blocco**: allinea
+> le righe dentro di lui, e la colonna parte al centro; sostituisce «in colonna sposta il blocco» del **[v4.501]**
+> (`docs/DECISIONI.md`, 2026-11-23 (4)).
 > **[v4.584] (2026-11-21)** **Sotto la cartolina «Salva l'immagine» e «Condividi» affiancati**, come nel carosello; sotto,
 > «Modifica la card» e «Cambia foto». Dove condividere non c'è, «Salva l'immagine» prende la riga (`docs/DECISIONI.md`,
 > 2026-11-21 (9)).

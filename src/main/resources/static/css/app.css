@@ -15296,7 +15296,11 @@ button.plan-create-remove-exercise.badge-delete {
 }
 .story-fact-value { font-weight: 400; }
 
-.story-frame { position: relative; isolation: isolate; margin: 16px 0; cursor: pointer; overflow: hidden; border-radius: 14px; }
+/* Il palco: la cornice, e sopra di lei la colonna dei comandi e i vassoi (23/11). Fratelli della cornice e non figli: il dito
+   che trascina le scritte e il tocco che cambia la maschera sono ascoltati dalla cornice, e un tocco su un'icona non deve
+   arrivarci. */
+.story-stage { position: relative; margin: 16px 0; }
+.story-frame { position: relative; isolation: isolate; cursor: pointer; overflow: hidden; border-radius: 14px; }
 /* Il segno del tocco: una mano bianca per lato, quella di sinistra specchiata, e la frase una volta sola in mezzo. Sotto al
    «+» del vuoto e non alla sua altezza, o la frase gli finisce sopra. Non prende il dito: il tocco lo ascolta la cornice
    intera (story.js, tocco). Un'ombra sotto, perche' una foto chiara lo spegnerebbe. */
@@ -15325,19 +15329,21 @@ button.plan-create-remove-exercise.badge-delete {
 .story-frame.has-one-mask .story-hint { justify-content: center; }
 .story-frame.has-one-mask .story-hint-hand, .story-frame.has-one-mask .story-hint-tap { display: none; }
 .story-frame.has-one-mask .story-hint-drag { margin-top: 0; }
-/* Il nome dell'allenamento: un rettangolo smussato con il solo bordo, nel colore del testo del foglio - bianco nel tema scuro
-   (Luca, 01/10: «solo un bordo bianco, interno trasparente, testo e placeholder in bianco»; era una pillola bianca piena).
+/* Il nome dell'allenamento: un rettangolo smussato con il solo bordo, bianco (Luca, 01/10: «solo un bordo bianco, interno
+   trasparente, testo e placeholder in bianco»; era una pillola bianca piena). Dal 23/11 sta nel suo vassoio, sul velo scuro
+   sopra la foto: bianco in ogni tavolozza.
    Con la classe del foglio davanti: `input[type="text"]` pesa 0-1-1 e una classe sola perdeva. */
 .story-dialog input.story-name {
   display: block;
-  margin: 0 0 16px;
-  border: 1.5px solid var(--ink);
+  width: 100%;
+  margin: 0;
+  border: 1.5px solid rgba(255, 255, 255, .7);
   border-radius: 13px;
   background: transparent;
-  color: var(--ink);
+  color: #fff;
   text-align: center;
 }
-.story-dialog input.story-name::placeholder { color: color-mix(in srgb, var(--ink) 55%, transparent); }
+.story-dialog input.story-name::placeholder { color: rgba(255, 255, 255, .6); }
 .story-canvas {
   display: block;
   width: 100%;
@@ -15418,8 +15424,8 @@ button.plan-create-remove-exercise.badge-delete {
 .story-frame.is-dragging .story-trash { opacity: 1; translate: 0 0; scale: 1; }
 .story-trash.is-hot { background: var(--danger); border-color: var(--danger); scale: 1.28; }
 .story-frame.is-dragging .story-hint, .story-frame.has-touched .story-hint { opacity: 0; }
-/* I «Rimetti» sotto alla cartolina: una riga che va a capo, sotto al campo del nome. */
-.story-trashed { display: flex; flex-wrap: wrap; gap: 8px; margin: -4px 0 16px; }
+/* I «Rimetti», nel vassoio della freccia: una riga al centro che va a capo. */
+.story-trashed { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
 .story-trashed .btn { width: auto; }
 @media (prefers-reduced-motion: reduce) {
   .story-layer, .story-trash, .story-guide { transition: none; }
@@ -15526,6 +15532,7 @@ button.plan-create-remove-exercise.badge-delete {
 /* Il nome del carattere scritto nel carattere: il campione e' la risposta. */
 .story-font-pulito { font-family: 'Inter Tight', var(--sans); font-weight: 800; letter-spacing: -.02em; }
 .story-font-pennello { font-family: 'Knewave', var(--sans); font-size: 15px; letter-spacing: .3px; }
+.story-font-sport { font-family: 'Kanit', var(--sans); font-style: italic; font-weight: 700; }
 /* Il campione di colore: un pallino pieno, e il bianco con il suo filo, o su fondo chiaro sparisce. */
 .story-ink-swatch {
   display: block;
@@ -15540,28 +15547,94 @@ button.plan-create-remove-exercise.badge-delete {
 /* Vomer Green: il verde e il blu del tema neon della home, gli stessi due codici (Luca, 01/10). */
 .story-ink-verde { background: linear-gradient(90deg, #39ff14, #2d7bff); }
 
-/* «Modifica la card» (12/11, Luca): le scelte chiuse in una piega, aperta da un bottone della casa a tutta larghezza, con la
-   freccia che gira quando è aperta. Il sommario è un .btn: la faccia, il bordino, lo spessore e il raggio sono quelli di ogni
-   bottone; qui solo il segno della piega tolto e la freccia accanto alla parola. */
-.story-edit { margin-top: 16px; }
-.story-edit > summary.story-edit-toggle {
+/* ---------- i comandi a destra e i vassoi (23/11) ----------
+
+   Luca, con una schermata di Instagram: «con icone dei comandi a destra e non più nella card richiudibile». Icone bianche
+   senza faccia, con un'ombra sotto perche' una foto chiara non le spenga, come nelle storie; il tocco e' il quadrato da 44.
+   L'antenato nel selettore toglie la faccia metallica che button[class] da' a ogni bottone, anche alla pressione (pesano
+   uguale, e vince questa che viene dopo). La colonna non prende il dito: solo le icone, il resto resta della cartolina. */
+.story-rail {
+  position: absolute;
+  top: 12%;
+  right: 4px;
+  z-index: 3;
   display: flex;
+  flex-direction: column;
+  gap: 4px;
+  pointer-events: none;
+}
+.story-rail button.story-tool,
+.story-rail button.story-tool:active {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 12px;
+  background: none;
+  box-shadow: none;
+  color: #fff;
+  font-family: var(--sans);
+  font-size: 21px;
+  font-weight: 400;
+  letter-spacing: -.5px;
+  text-transform: none;
+  filter: drop-shadow(0 1px 3px rgba(0, 0, 0, .65));
+  pointer-events: auto;
+}
+/* Il vassoio aperto: l'icona su un velo chiaro, come la scelta accesa nelle storie. */
+.story-rail button.story-tool[aria-expanded="true"] { background: rgba(255, 255, 255, .18); }
+.story-rail button.story-tool:disabled { opacity: .4; cursor: default; }
+.story-tool-glyph { display: block; width: 24px; height: 24px; }
+/* Le icone che girano fra le scelte: si vede quella accesa (data-now, da story.js). */
+.story-tool[data-now] > .story-tool-glyph { display: none; }
+.story-tool[data-now="orizzontali"] > [data-when="orizzontali"],
+.story-tool[data-now="verticali"] > [data-when="verticali"],
+.story-tool[data-now="sinistra"] > [data-when="sinistra"],
+.story-tool[data-now="centro"] > [data-when="centro"],
+.story-tool[data-now="destra"] > [data-when="destra"] { display: block; }
+/* Il colore del logo: la ruota dei colori, il segno che le storie usano per «colore». */
+.story-tool-wheel {
+  display: block;
+  width: 22px;
+  height: 22px;
+  border: 2px solid #fff;
+  border-radius: 50%;
+  background: conic-gradient(#ff2d8a, #ffb23f, #c8ff3a, #3bf5c8, #2d7bff, #b04bff, #ff2d8a);
+}
+
+/* Il vassoio: in fondo alla cartolina, sopra la foto, su un velo scuro che copre le scritte sotto (trasparente, le cifre si
+   leggevano in mezzo alle pastiglie); le scelte al centro, chiare. */
+.story-tray {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 3;
+  display: flex;
+  flex-direction: column;
   align-items: center;
-  justify-content: center;
   gap: 8px;
-  width: 100%;
-  list-style: none;
-  cursor: pointer;
+  padding: 24px 16px 16px;
+  border-radius: 0 0 14px 14px;
+  background: linear-gradient(rgba(0, 0, 0, .4), rgba(0, 0, 0, .84) 24px);
+  color: #fff;
 }
-.story-edit > summary.story-edit-toggle::-webkit-details-marker { display: none; }
-.story-edit-chev { display: block; width: 18px; height: 18px; transition: rotate var(--motion-in) var(--ease-snap); }
-.story-edit[open] .story-edit-chev { rotate: 180deg; }
-.story-edit-body { margin-top: 16px; }
-/* Dentro la piega i «Rimetti» non stanno più attaccati alla cartolina: niente margine negativo in cima. */
-.story-edit-body .story-trashed { margin-top: 0; }
-@media (prefers-reduced-motion: reduce) {
-  .story-edit-chev { transition: none; }
+.story-tray .story-masks { justify-content: center; }
+.story-tray .story-masks + .story-masks { margin-top: 0; }
+.story-tray .story-legend { width: 100%; margin-bottom: 4px; text-align: center; color: rgba(255, 255, 255, .82); }
+.story-tray .story-mask {
+  border-color: rgba(255, 255, 255, .28);
+  background: rgba(255, 255, 255, .12);
+  color: #fff;
 }
+.story-tray .story-mask:has(input:checked) { border-color: #fff; background: #fff; color: #111; }
+.story-tray .story-ink-swatch { border-color: rgba(255, 255, 255, .5); }
+/* Sulla pastiglia accesa, bianca, il campione chiaro sparirebbe: il suo filo diventa scuro. */
+.story-tray .story-mask:has(input:checked) .story-ink-swatch { border-color: rgba(0, 0, 0, .35); }
+
 /* Sotto la cartolina, «Salva l'immagine» e «Condividi» affiancati e larghi uguali (21/11, il carosello); uno solo prende la riga. */
 .story-out { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px; margin-top: 16px; }
 .story-out:has(> [data-story-share][hidden]) > [data-story-save] { grid-column: 1 / -1; }
@@ -15570,7 +15643,7 @@ button.plan-create-remove-exercise.badge-delete {
 /* Il selettore di file e' una <label> travestita da bottone: il campo vero e' nascosto, perche'
    "Scegli file / Nessun file selezionato" non e' ne' tradotto ne' della stessa famiglia del resto. */
 .story-pick { display: inline-flex; align-items: center; justify-content: center; text-align: center; }
-/* E una <label>: senza, prende il margine di ogni etichetta dei moduli, e sotto «Modifica la card» c'era il doppio d'aria (21/11). */
+/* E una <label>: senza, prende il margine di ogni etichetta dei moduli, e sotto i due bottoni c'era il doppio d'aria (21/11). */
 .story-actions > .story-pick { margin: 0; }
 .story-note { margin: 8px 0 0; font-size: 12px; }
 

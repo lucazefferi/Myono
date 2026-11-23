@@ -271,8 +271,10 @@
   var disposizione = "orizzontali";
   /*
    * E da che parte stanno le informazioni (07/11 sera, Luca: «la possibilità di scegliere come centrare i testi, cioè come
-   * allinearli. Allineate a sinistra, al centro o a destra»): in colonna il blocco va al margine o al centro (inizioDi), in
-   * riga l'etichetta si allinea alla cifra di ogni colonna. Il nome e la coppa no: sono un pezzo a se'.
+   * allinearli. Allineate a sinistra, al centro o a destra»): allinea le righe DENTRO al blocco, come un paragrafo, e il
+   * blocco resta dove sta (23/11, Luca: «non deve modificarne la posizione nello spazio ma solo allineamenti del
+   * "paragrafo"»). In colonna le etichette e le cifre si mettono in fila al bordo o al centro della colonna, in riga
+   * l'etichetta si allinea alla cifra di ogni colonna. Il nome e la coppa no: sono un pezzo a se'.
    */
   var allineamento = "centro";
 
@@ -376,6 +378,8 @@
     if (nome) {
       nome.addEventListener("input", disegna);
     }
+    vassoioAperto = null;
+    comandi();
     tocco(sheet.querySelector(".story-frame"));
     trascina(sheet.querySelector(".story-frame"));
     sheet.querySelector("[data-story-photo]").addEventListener("change", scegliFoto);
@@ -712,6 +716,88 @@
     cestinati();
   }
 
+  /* Il vassoio aperto sotto alla colonna dei comandi, per nome («titolo», «carattere», «marchio», «rimetti»), o null. */
+  var vassoioAperto = null;
+
+  /*
+   * I COMANDI A DESTRA, COME NELLE STORIE (23/11, Luca: «con icone dei comandi a destra e non più nella card richiudibile»).
+   * Due specie di icona. Quelle con data-story-tool aprono il loro vassoio in fondo alla cartolina, uno alla volta, e un
+   * secondo tocco lo richiude. Quelle con data-story-cycle accendono la scelta dopo del loro gruppo di campi e mandano il
+   * «change» che story.js ascoltava gia' quando i campi stavano nella piega: chi disegna non sa da dove arriva la scelta.
+   * L'icona dice quella accesa (data-now) e il lettore di schermo la sente nel nome del bottone.
+   */
+  function comandi() {
+    sheet.querySelectorAll("[data-story-tool]").forEach(function (bottone) {
+      bottone.addEventListener("click", function () {
+        var nome = bottone.dataset.storyTool;
+        var era = vassoioAperto;
+        chiudiVassoio();
+        if (era === nome) {
+          return;
+        }
+        var vassoio = sheet.querySelector("[data-story-tray=\"" + nome + "\"]");
+        vassoio.hidden = false;
+        bottone.setAttribute("aria-expanded", "true");
+        vassoioAperto = nome;
+        var campo = vassoio.querySelector("input[type=text]");
+        if (campo) {
+          campo.focus();
+        }
+      });
+    });
+    sheet.querySelectorAll("[data-story-cycle]").forEach(function (bottone) {
+      var scelte = Array.prototype.slice.call(
+        sheet.querySelectorAll("input[name=\"" + bottone.dataset.storyCycle + "\"]"));
+      var nome = bottone.getAttribute("aria-label");
+      function mostra() {
+        var acceso = scelte.filter(function (c) { return c.checked; })[0];
+        if (acceso) {
+          bottone.dataset.now = acceso.value;
+          bottone.setAttribute("aria-label", nome + ": " + acceso.closest("label").textContent.trim());
+        }
+      }
+      mostra();
+      bottone.addEventListener("click", function () {
+        chiudiVassoio();
+        var i = scelte.map(function (c) { return c.checked; }).indexOf(true);
+        var dopo = scelte[(i + 1) % scelte.length];
+        dopo.checked = true;
+        dopo.dispatchEvent(new Event("change", { bubbles: true }));
+        mostra();
+      });
+    });
+    // Un tocco fuori dal vassoio aperto lo richiude e non fa altro: senza, lo stesso tocco sul fianco della cartolina
+    // cambierebbe anche la maschera (tocco). Nella fase di cattura, prima che arrivi alla cornice.
+    sheet.querySelector(".story-stage").addEventListener("click", function (e) {
+      if (!vassoioAperto || e.target.closest(".story-tray, .story-rail")) {
+        return;
+      }
+      e.stopPropagation();
+      e.preventDefault();
+      chiudiVassoio();
+    }, true);
+    // «Fatto» sulla tastiera chiude il vassoio del nome, e con lui la tastiera.
+    var nome = sheet.querySelector("[data-story-name]");
+    if (nome) {
+      nome.addEventListener("keydown", function (e) {
+        if (e.key === "Enter") {
+          e.preventDefault();
+          nome.blur();
+          chiudiVassoio();
+        }
+      });
+    }
+  }
+
+  function chiudiVassoio() {
+    if (!vassoioAperto) {
+      return;
+    }
+    sheet.querySelector("[data-story-tray=\"" + vassoioAperto + "\"]").hidden = true;
+    sheet.querySelector("[data-story-tool=\"" + vassoioAperto + "\"]").setAttribute("aria-expanded", "false");
+    vassoioAperto = null;
+  }
+
   function rimetti(nome) {
     spostamenti[nome] = { x: 0, y: 0, s: 1, via: false };
     disegnaPezzo(nome);
@@ -719,7 +805,10 @@
     cestinati();
   }
 
-  /* I «Rimetti» sotto alla cartolina: uno per pezzo nel cestino, e la riga sparisce quando il cestino e' vuoto. */
+  /*
+   * I «Rimetti», nel vassoio della freccia: uno per pezzo nel cestino, e la riga sparisce quando non c'e' niente da rimettere.
+   * Allora la freccia si spegne, e il vassoio, se era aperto, si chiude: aperto e vuoto sarebbe una striscia nera sulla foto.
+   */
   function cestinati() {
     var riga = sheet.querySelector("[data-story-trashed]");
     var qualcuno = false;
@@ -733,6 +822,13 @@
         var o = spostamenti[n];
         return o.x || o.y || o.s !== 1;
       });
+      var freccia = sheet.querySelector("[data-story-tool=\"rimetti\"]");
+      if (freccia) {
+        freccia.disabled = riga.hidden;
+      }
+      if (riga.hidden && vassoioAperto === "rimetti") {
+        chiudiVassoio();
+      }
     }
   }
 
@@ -1488,9 +1584,8 @@
 
   /*
    * LE INFORMAZIONI IN COLONNA (07/11, Luca, con tre segni sul lato destro della foto: «[...] le informazioni elencate
-   * verticalmente»). Una voce sotto l'altra, l'etichetta sopra la cifra, dalla
-   * parte scelta in «Allineamento» (al margine sinistro, al centro, al margine destro); l'ultima cifra sulla riga dove stava la riga delle colonne, cosi' il nome e la coppa restano sotto
-   * come prima. Gli stessi corpi della riga, e se la voce piu' larga non ci sta nei margini si stringono tutte insieme.
+   * verticalmente»). Una voce sotto l'altra, l'etichetta sopra la cifra, la colonna al centro della cartolina; l'ultima
+   * cifra sulla riga dove stava la riga delle colonne, cosi' il nome e la coppa restano sotto come prima. Gli stessi corpi della riga, e se la voce piu' larga non ci sta nei margini si stringono tutte insieme.
    * Il pezzo si trascina e si ingrandisce col dito come l'altro (scatole.info).
    */
   function numeriInColonna(voci) {
@@ -1507,9 +1602,10 @@
     var passo = G.STACK_STEP * scala;                    // da una cifra alla cifra sotto
     var primo = q.value - (voci.length - 1) * passo;
     var cima = primo - sopra - G.LABEL_SIZE * scala - 14;
-    // La colonna al margine o al centro, secondo l'allineamento (07/11 sera); a destra, come nel disegno di Luca, quando
-    // l'allineamento è a destra.
-    var x = inizioDi(largo);
+    // La colonna sta al centro qualunque sia l'allineamento, che sposta solo le righe dentro di lei. Fino al 23/11 il blocco
+    // andava al margine scelto, e lo spostamento fatto col dito si sommava a quello: una colonna gia' portata verso un lato,
+    // allineata da quella parte, usciva dalla cartolina («a volte finiscono fuori dalla card»).
+    var x = (G.W - largo) / 2;
     var punto = puntoDi(x, largo);
     scatole.info = { x: x, y: cima, w: largo, h: q.value + 16 - cima };
     voci.forEach(function (v, i) {
@@ -1520,17 +1616,6 @@
       });
       valoreDa(v.value, inizioValore(v.value, punto, scala), base, scala);
     });
-  }
-
-  /* Dove comincia la colonna, larga «largo», secondo l'allineamento scelto: al margine sinistro, al centro, al margine destro. */
-  function inizioDi(largo) {
-    if (allineamento === "sinistra") {
-      return G.MARGIN;
-    }
-    if (allineamento === "destra") {
-      return G.W - G.MARGIN - largo;
-    }
-    return (G.W - largo) / 2;
   }
 
   /* Il punto a cui si appoggia una scritta dentro a un blocco: il suo bordo sinistro, il centro o il bordo destro. */
@@ -1716,7 +1801,7 @@
    *
    * Con il pennello i NUMERI prendono Knewave e le ETICHETTE Kanit corsivo, come sul riferimento;
    * il nome dell'allenamento prende Knewave come i numeri, perche' l'ha scritto l'atleta; il claim e
-   * il piede restano Poppins in tutte e due le scelte, perche' sono la voce del marchio. Knewave ha un peso solo, quindi il peso chiesto
+   * il piede restano Poppins in ogni scelta, perche' sono la voce del marchio. Con lo sport le cifre e il nome in Kanit corsivo. Knewave ha un peso solo, quindi il peso chiesto
    * si ignora - chiedergliene un altro farebbe inventare al browser un grassetto finto.
    */
   function carattere(size, weight, ruolo) {
@@ -1731,6 +1816,12 @@
       return "400 " + Math.round(size * G.PENNELLO_SCALA) + "px Knewave, Poppins, sans-serif";
     }
     if (carattereScelto === "pennello" && ruolo === "etichetta") {
+      return "italic 700 " + size + "px Kanit, Poppins, sans-serif";
+    }
+    // Lo sport (23/11, Luca, dal mock della card: «aggiungi anche la possibilità di selezionare lo stile di font presente
+    // qua»): le cifre e il nome in Kanit corsivo grassetto, le etichette come il pulito. Kanit 700 corsivo c'e' gia', e' quello
+    // delle etichette a pennello: nessun file in piu'.
+    if (carattereScelto === "sport" && (ruolo === "numero" || ruolo === "titolo")) {
       return "italic 700 " + size + "px Kanit, Poppins, sans-serif";
     }
     // Il pulito: cifre, etichette e titolo in Inter Tight (Luca, 08/10, dal mockup: «font ok»); il claim e il piede restano

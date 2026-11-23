@@ -928,6 +928,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-11-07 (21) — Il bordo della carta «Alimentazione» è quello delle altre carte
 - 2026-11-07 (22) — La cartolina: prima il carattere, le informazioni anche in colonna come le schede di Strava, e i testi allineati a scelta
 - 2026-11-12 (5) — La cartolina parte già fatta, e le scelte stanno in «Modifica la card», che si apre e si richiude
+- 2026-11-23 (4) — La cartolina: i comandi in una colonna a destra come nelle storie, il carattere Sport, e l'allineamento che non sposta il blocco
 - 2026-11-13 (1) — Galassia: uno stile accanto alla tavolozza, con l'anello e «Myono dice» accesi; in tutti e due gli stili via le scintille, il check-up è una tessera e i bottoni hanno il raggio delle tessere
 - 2026-11-14 (1) — Galassia, il vetro: ogni bottone pieno e i quadratini diventano vetro nel loro colore con l'alone di quel colore, e l'anello delle calorie si accende come quello della condizione
 - 2026-11-14 (7) — La parola sotto l'anello della condizione: frase normale con un puntino del colore della fascia, dal verde al rosso; e in Galassia la condizione spessa e le calorie sottili con l'alone
@@ -51434,6 +51435,49 @@ il gettone non arriva; iPhone le lascia passare. Se la registrazione dall'app An
 (un indirizzo dalla cattiva reputazione), si toglie la variabile, e si torna a prima in un minuto. **Provato da Luca la sera
 stessa, dopo il deploy**: il riquadro si spunta da solo nel browser del telefono e anche dentro l'app Android, senza aprire il
 browser esterno.
+
+## 2026-11-23 (4) — La cartolina: i comandi in una colonna a destra come nelle storie, il carattere Sport, e l'allineamento che non sposta il blocco
+
+Chiesto da Luca il 23/11, con una schermata della fotocamera delle storie di Instagram: *«Card creazione e condivisione storie
+la voglio come quella di IG con icone dei comandi a destra e non più nella card richiudibile, trova icone adatte (inserimento
+titolo, colore e stile font, disposizione scritte oriz o vert, allineamenti informazioni)»*. Il mock in quattro stati, poi
+*«Salva e condividi restano sotto come è ora. Anche cambia foto»*, poi *«Ottimo così, aggiungi anche la possibilità di
+selezionare lo stile di font presente qua oltre a quello pulito e quello retro»*.
+
+**Prima.** Le scelte stavano in «Modifica la card», una piega sotto la cartolina (2026-11-12 (5)): per cambiare un colore si
+apriva la piega, si scorreva, e la cartolina usciva dallo schermo. E l'allineamento in colonna spostava il blocco: *«se sono
+verticali e allineo a sx o a dx me le sposta tutte come andassero automaticamente sul bordo sx e dx ma se ho già spostato le
+informazioni, cambiando allineamento a volte finiscono fuori dalla card, non deve modificarne la posizione nello spazio ma solo
+allineamenti del "paragrafo"»*. La causa: `inizioDi()` metteva la colonna al margine scelto, e lo spostamento fatto col dito si
+sommava a quello.
+
+**Adesso.**
+- **Una colonna di sette icone** sopra la cartolina, a destra sotto il logo, bianche con un'ombra, nell'ordine del mock: il
+  titolo, «Aa», il colore del logo (la ruota dei colori), riga o colonna, l'allineamento, dove sta il logo, rimetti. Quattro
+  aprono un vassoio in fondo alla cartolina, uno alla volta (il titolo con il campo del nome; «Aa» con il carattere e il colore
+  delle scritte; il colore del logo; i «Rimetti»); tre passano alla scelta dopo a ogni tocco, e l'icona disegna quella accesa.
+  Un tocco fuori dal vassoio lo richiude e non fa altro. La freccia di rimetti è spenta finché non c'è niente da rimettere.
+- **La colonna sta accanto alla cornice, non dentro** (un «palco» che le tiene insieme): il dito che trascina e il tocco che
+  cambia la maschera li ascolta la cornice, e un tocco su un'icona non ci arriva. E niente della colonna finisce nell'immagine.
+- **I campi sono quelli di prima**, spostati nei vassoi o nascosti: le icone che girano accendono il campo dopo e mandano lo
+  stesso «change», e il disegno non sa da dove arriva la scelta.
+- **Sport, il terzo carattere**: cifre e nome in Kanit 700 corsivo (il carattere del mock), le etichette come il pulito. Kanit
+  corsivo c'era già, per le etichette a pennello: nessun file nuovo. Il «retro» della richiesta è il pennello.
+- **L'allineamento allinea il paragrafo**: in colonna le righe si mettono in fila al bordo o al centro della colonna, e la
+  colonna sta al centro della cartolina qualunque sia la scelta, più lo spostamento del dito. In riga com'era.
+- Sotto la cartolina, come prima: «Salva l'immagine» e «Condividi», poi «Cambia foto».
+
+**Non fatto, di proposito.** La colonna in verticale non parte più sul lato destro (*«a destra, come nel disegno di Luca»*, il
+07/11): parte al centro, perché a destra le icone le starebbero sopra, e un lato fisso dipendente dall'allineamento era proprio
+il difetto. Si porta di lato col dito. Le icone non hanno un nome scritto accanto (come nelle storie): il nome lo hanno per il
+lettore di schermo, con la scelta accesa.
+
+Provato: `SharingAWorkoutTest.theTextsAlign` (la colonna al centro, nessun blocco al margine), vista fallire con lo script di
+prima; `theToolsStandOnTheRight` (le sette icone nell'ordine, ogni gruppo nel suo vassoio, la freccia spenta),
+`theCardStartsMadeWithTheTraysClosed`, `saveAndShareSitUnderTheCard` (niente più piega). In Chromium, Galassia e Bento: la
+colonna da 44 per 44, il vassoio di «Aa» con Sport, la colonna allineata a sinistra e a destra, il tocco fuori che chiude senza
+cambiare la maschera; e la colonna spostata col dito verso destra resta dentro la cartolina, nello stesso posto, a ogni
+allineamento.
 
 ## 2026-11-23 (3) — Il sonno di stanotte nel buongiorno: se non è arrivato lo dice, e quando arriva il coach riprende i consigli
 
