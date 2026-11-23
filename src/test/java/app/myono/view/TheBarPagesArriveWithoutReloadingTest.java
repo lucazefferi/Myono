@@ -126,15 +126,35 @@ class TheBarPagesArriveWithoutReloadingTest {
                 .contains("root.setInterval(function () { if (awake) awake(); }, POLL_MS)")
                 .contains("addEventListener('resume'");
         String js = withoutCodeComments(read(JS));
-        int da = js.indexOf("window.myonoRidisegnaQui = function");
-        assertThat(da).as("app.js sa ridisegnare la pagina dov'e'").isPositive();
-        String ridisegna = js.substring(da, js.indexOf("prova();\n  };", da));
+        int chiesto = js.indexOf("window.myonoRidisegnaQui = function");
+        assertThat(chiesto).as("app.js sa ridisegnare la pagina dov'e'").isPositive();
+        // Passi e sonno arrivati a pochi istanti l'uno dall'altro sono un ridisegno solo (23/11, Luca: «la barra della
+        // condizione riparte 3/4 volte di fila»): la richiesta aspetta un attimo, e una seconda nel frattempo la sostituisce.
+        assertThat(js.substring(chiesto, js.indexOf("};", chiesto))).as("le richieste vicine si uniscono")
+                .contains("window.clearTimeout(ridisegnoInAttesa)").contains("RIDISEGNA_INSIEME_MS")
+                .as("e le pagine preparate prima della lettura si buttano subito").contains("dimentica();")
+                .as("una richiesta durante un ridisegno lo rifa' dopo, mai due in parallelo").contains("ridisegnoAncora = true")
+                .as("e non prima che l'anello abbia finito il primo giro").contains("arrivatoAlle + ANELLO_MS");
+        int da = js.indexOf("function ridisegnaOra()");
+        assertThat(da).as("il ridisegno vero e proprio").isPositive();
+        String ridisegna = js.substring(da, js.indexOf("prova();\n  }", da));
         assertThat(ridisegna).as("sul posto, senza animazione e con la vista dov'era").contains("scambia(doc, indirizzo, false, true);")
-                .as("e le pagine preparate prima della lettura si buttano").contains("dimentica();")
                 .as("mai sopra a un foglio, un campo o una richiesta in volo: lo stesso controllo del tiro per ricaricare")
                 .contains("window.myonoLavoroInCorso()")
                 .as("e mai una pagina intera al posto di chi sta leggendo").doesNotContain("interaPagina(");
         assertThat(js).contains("window.myonoLavoroInCorso = lavoroInCorso;");
+        // E sul posto vuol dire senza animazione anche per l'anello e i numeri che crescono (23/11): lo scambio fermo dice
+        // fermo nel segnale che manda, e chi anima le figure non riparte. Prima l'anello della condizione si ridisegnava
+        // da zero a ogni lettura di Salute arrivata.
+        assertThat(js).as("lo scambio fermo lo dice nel segnale")
+                .containsPattern("detail: \\{ elt: arrivato, target: arrivato, fermo: !!fermo \\}")
+                .as("e le figure lo sanno")
+                .contains("animateFigures(event.target, !!(event.detail && event.detail.fermo));")
+                .as("quelle sullo schermo restano finite, quelle sotto aspettano ancora di essere viste")
+                .contains("if (fermo && !figureAttese[i]) return;")
+                .contains("cifre = cifre.filter(function (element, i) { return cifreAttese[i]; });")
+                .as("e il controllo del mattino resta quello di prima finche' arriva il nuovo")
+                .contains("arrivato.querySelectorAll('[id][hx-trigger^=\"load\"]')");
     }
 
     @Test
