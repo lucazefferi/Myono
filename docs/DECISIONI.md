@@ -216,6 +216,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-11-22 (2) — Un allenamento si legge con i dati che ha: in chat la lettura senza ripetere lo schermo, in Home il commento ragionato e la richiesta degli screenshot
 - 2026-11-22 (3) — «Attività recenti»: «Carica foto, screen o file .FIT» è la tessera di «Avvia o registra», il commento sta sopra «Il giorno prima», via «Registra un allenamento» e «programma»
 - 2026-11-22 (6) — I prompt in sinergia: una lettura per ogni superficie, la Home e la chat si conoscono, il consiglio in testa tocca tutte le aree
+- 2026-11-23 (3) — Il sonno di stanotte nel buongiorno: se non è arrivato lo dice, e quando arriva il coach riprende i consigli
 
 ### Allenamenti, schede, programmi, calendario e percorso dell'atleta
 
@@ -51431,6 +51432,49 @@ il gettone non arriva; iPhone le lascia passare. Se la registrazione dall'app An
 (un indirizzo dalla cattiva reputazione), si toglie la variabile, e si torna a prima in un minuto. **Provato da Luca la sera
 stessa, dopo il deploy**: il riquadro si spunta da solo nel browser del telefono e anche dentro l'app Android, senza aprire il
 browser esterno.
+
+## 2026-11-23 (3) — Il sonno di stanotte nel buongiorno: se non è arrivato lo dice, e quando arriva il coach riprende i consigli
+
+**Riferito** (Luca, 23/11, con il buongiorno delle 08:03 di Davide): *«Nel messaggio del buongiorno menziona il dato di sonno
+della notte precedente come se fosse l'attuale, non va bene»*. Il buongiorno diceva «il telefono rileva 4h49 di sonno», e la
+notte di stanotte (3h22) è arrivata alle 08:24, quando Davide ha aperto l'app: il telefono manda il sonno solo allora, e alle 8
+di solito non c'è. **La causa**: `RecoveryFacts` scriveva «Sleep, night ending 2026-11-22: 4h49» - la data giusta, ma il
+modello la leggeva come stanotte. Poi Luca: *«deve scrivere tipo "il sonno di stanotte non è ancora arrivato, per ora compila il
+check-up e appena arriva il sonno di stanotte lo considero per aggiustare la tua giornata" e appena entra sonno nuovo messaggio
+in chat che lo integra nei consigli che ha dato prima confermandoli o modificandoli»*.
+
+**La riga del sonno.** Stanotte è solo la notte che finisce oggi. Se non c'è: «last night: not received from the phone yet»
+(`RecoveryFacts.NOT_RECEIVED`), poi l'ultima misurata con il suo nome calcolato in Java («the night before last», «the night
+that ended 3 days ago») e «never present it as last night's sleep». Vale per ogni superficie che legge il blocco (chat, riquadri,
+buongiorno).
+
+**Il buongiorno lo dice.** Nelle regole dell'apertura (`DayBookends.Moment.OPENING`): con il sonno di stanotte non arrivato, una
+frase - appena arriva la notte la userà per aggiustare la giornata, e senza il check-up di oggi è il check-up che aiuta intanto.
+Un buongiorno scritto con quella riga nel contesto **segna la promessa** (`coach_nudges`, `SLEEP_REPLY`, `promised:` e il giorno).
+
+**E quando arriva, un messaggio.** `HealthSleepService.save` pubblica `NightsArrived` con le notti scritte per la prima volta
+(una lettura dell'intervallo prima di scrivere; una notte riletta a ogni apertura non conta più). `DayBookends.onNightArrived`
+scrive il quarto messaggio della giornata (`Moment.SLEEP`, `service:day-sleep`, il segno «Sonno» in cima alla chat) quando è
+dovuto (`sleepDue`): il buongiorno di oggi ha promesso la notte, la notte che finisce oggi c'è, il messaggio non è ancora scritto
+e sono prima delle 20 (dopo la legge la buonanotte); una volta al giorno (`coach_nudges`, `SLEEP_REPLY`, V249), con gli stessi due
+tentativi e il tetto di servizio degli altri. **Il giro di ogni cinque minuti (`writeDueFor`) è la rete dell'evento**: un tentativo
+andato a vuoto, o la notte arrivata mentre il buongiorno si scriveva (che l'evento vede senza promessa), li riprende lui - la
+revisione indipendente li aveva trovati persi tutti e due. E solo la promessa vera: un buongiorno senza la riga del sonno (nessuna
+notte nella settimana) non ha promesso niente, e il coach non ricorda una promessa mai fatta. Il coach riceve il suo
+buongiorno (`YOUR GOOD MORNING`, letto da `ChatMessageRepository`) e dice se la notte conferma i consigli o cosa cambia, in
+30-80 parole, senza ripetere il buongiorno; con il check-up già fatto legge i due insieme. Solo per i piani con i messaggi della
+giornata (Pro in su, `PlanFeatures`), come gli altri tre.
+
+**Non fatto, di proposito**: il buongiorno non aspetta il sonno - alle 8 il telefono non lo manda finché l'app non si apre, e
+aspettarlo vorrebbe dire nessun buongiorno per chi apre alle 10. E il messaggio di Java «notte corta» (`SHORT_NIGHT`) resta
+zitto quando il buongiorno è scritto, come prima: lo dice il messaggio sul sonno. E una notte mandata a metà (l'app aperta alle 3)
+vale come la notte di stanotte: il resto che arriva dopo la aggiorna, ma non è «nuova», e non c'è un secondo messaggio.
+
+Provato: `TheCoachKnowsHowTheySleptTest.lastNightNotYetSentIsNotTheNightBefore`, `ANightArrivesOnceTest` (solo le notti nuove),
+`DayBookendsTest.theNightAfterTheMorning` (senza promessa no, la notte di ieri no, dopo le 20 no, il buongiorno nel contesto),
+`theRoundRetriesTheNight` (la promessa segnata, il secondo giro che riprende un tentativo a vuoto) e
+`theMorningSaysTheNightIsComing`, viste fallire senza il codice; `TheGoodMorningIsFoundIT` (il buongiorno di oggi del coach, non
+quello di ieri, non un messaggio dell'atleta, non la buonanotte).
 
 ## 2026-11-22 (14) — Il nome di prima sparisce anche per l'app vecchia: il server riconosce solo l'app nuova, l'accordo dei tester e i documenti dicono Myono
 

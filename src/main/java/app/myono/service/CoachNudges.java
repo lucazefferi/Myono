@@ -120,6 +120,11 @@ public class CoachNudges {
         /** La risposta al check-up fatto dopo l'apertura, scritta dal modello ({@link DayBookends}). */
         CHECKUP_REPLY,
         /**
+         * Il sonno di stanotte arrivato dopo il buongiorno (23/11), scritto dal modello ({@link DayBookends}): conferma o
+         * cambia i consigli del mattino, una volta al giorno.
+         */
+        SLEEP_REPLY,
+        /**
          * Un allenamento rimasto aperto dopo la mezzanotte (15/11, Luca: «si deve mandare un messaggio anche in chat dicendo:
          * hai ancora questo allenamento aperto, se passata la mezzanotte. E col comando che rimanda a quell'allenamento
          * aperto, così l'utente può chiuderlo e modificarlo e inserire i dati giusti»): la palestra aperta, o la
