@@ -112,6 +112,9 @@ class GalassiaTest {
         // I due pannelli stanno nello stesso punto: con lo stesso nome si aprono uno alla volta (revisione del 13/11).
         assertThat(page).contains("<details class=\"appearance\" name=\"appearance\">")
                 .contains("<details class=\"appearance appearance-style\" name=\"appearance\">");
+        assertThat(page.indexOf("<details class=\"appearance appearance-style\""))
+                .as("lo stile prima della tavolozza (23/11, Davide: «Inverti queste due»)")
+                .isLessThan(page.indexOf("<details class=\"appearance\" name=\"appearance\">"));
     }
 
     @Test
