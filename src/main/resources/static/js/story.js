@@ -1814,12 +1814,15 @@
    *
    * Una tinta piena, con l'opacita' che la scritta ha in bianco: le etichette restano un gradino sotto ai numeri in ogni
    * colore. Il claim passa il suo inchiostro, che e' quello del marchio: con una tavolozza, sfumato come lui lungo la sua
-   * larghezza (solo quello che porta sfuma, cioe' la voce dell'atleta e il claim).
+   * larghezza. Le scritte dell'atleta, mai: le loro tinte sono piene.
    */
   function colore(opzioni, inizio, larghezza, c) {
     var tinta = opzioni.inchiostro || inchiostro;
-    if (TAVOLOZZE[tinta] && opzioni.sfuma) {
-      return sfumaturaDi(c, tinta, inizio, larghezza);
+    // Sfuma solo l'inchiostro che la scritta porta, quello del marchio: «tiffany» e' anche una tinta delle scritte, e chiesto
+    // alle tavolozze con quello delle scritte le informazioni in Tiffany uscivano sfumate di corallo (23/11, Luca: «Tiffany
+    // non è pieno ma è sfumato nelle info»).
+    if (TAVOLOZZE[opzioni.inchiostro] && opzioni.sfuma) {
+      return sfumaturaDi(c, opzioni.inchiostro, inizio, larghezza);
     }
     var alfa = /rgba\([^)]*,\s*([\d.]+)\)/.exec(opzioni.colore);
     return "rgba(" + tintaDi(tinta) + ", " + (alfa ? alfa[1] : "1") + ")";

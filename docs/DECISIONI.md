@@ -51486,6 +51486,12 @@ sommava a quello.
   colonna sta al centro della cartolina qualunque sia la scelta, più lo spostamento del dito. In riga com'era.
 - Sotto la cartolina, come prima: «Salva l'immagine» e «Condividi», poi «Cambia foto».
 
+**Dopo il rilascio (#198), la prima cattura dal telefono**: *«Tiffany non è pieno ma è sfumato nelle info»*. «tiffany» è sia una
+tinta delle scritte sia una tavolozza del logo, e `colore()` chiedeva alle tavolozze con l'inchiostro delle scritte: le cifre
+in Tiffany uscivano sfumate di corallo. Ora sfuma solo l'inchiostro che una scritta porta con sé, quello del marchio (il claim);
+misurato in Chromium, prima un pixel su tre delle cifre era corallo, dopo nessuno
+(`TheStoryColoursAreTheAppsTest.aTextInkNamedLikeAPaletteStaysSolid`, vista fallire).
+
 **Non fatto, di proposito.** Il claim sotto il marchio della maschera con gli aloni (nascosta dal 01/11) prende il colore del
 logo come prima, con la sfumatura della tavolozza. La colonna in verticale non parte più sul lato destro (*«a destra, come nel disegno di Luca»*, il
 07/11): parte al centro, perché a destra le icone le starebbero sopra, e un lato fisso dipendente dall'allineamento era proprio
