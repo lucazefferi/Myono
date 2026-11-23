@@ -40,13 +40,6 @@ public final class LookCookie {
     public static final String NAME = "myono_look";
 
     /**
-     * The name it had until the app changed its own, on 12/11. Read when the new one is missing - or the rename
-     * would have put everybody back on the default palette - and replaced the first time a signed-in athlete is
-     * seen with it ({@link #onlyUnderTheOldName}). A cookie of that day lasts a year: the name leaves the code after it.
-     */
-    static final String NAME_BEFORE = "hybrx_look";
-
-    /**
      * Half a year. It is a preference, not a session: a phone picked up after the summer should look the same. A year
      * until 13/11, when SpotBugs (COOKIE_PERSISTENT) asked for less; the page writes it again whenever it disagrees with
      * the profile, so one that has expired comes back on the next page a signed-in athlete opens.
@@ -61,9 +54,6 @@ public final class LookCookie {
             return Optional.empty();
         }
         Cookie cookie = named(request, NAME);
-        if (cookie == null) {
-            cookie = named(request, NAME_BEFORE);
-        }
         if (cookie != null) {
             String[] halves = String.valueOf(cookie.getValue()).split("\\.", 2);
             if (halves.length != 2) {
@@ -77,27 +67,6 @@ public final class LookCookie {
                     : Optional.of(new Look(accent.theme(), accent));
         }
         return Optional.empty();
-    }
-
-    /** Whether the browser still carries the look under the name of before 12/11, and not under today's. */
-    public static boolean onlyUnderTheOldName(HttpServletRequest request) {
-        return request.getCookies() != null && named(request, NAME) == null && named(request, NAME_BEFORE) != null;
-    }
-
-    /**
-     * Tells the browser to drop the cookie with the old name: the look has just been written under the new one. Secure
-     * always, not from the configuration (13/11, SpotBugs INSECURE_COOKIE): a cookie that only deletes carries nothing.
-     * On a plain-http origin other than localhost the browser drops a Secure cookie, so there the old name stays; the
-     * new one wins anyway when the look is read.
-     */
-    public static void forgetTheOldName(HttpServletResponse response) {
-        Cookie gone = new Cookie(NAME_BEFORE, "");
-        gone.setPath("/");
-        gone.setMaxAge(0);
-        gone.setHttpOnly(true);
-        gone.setSecure(true);
-        gone.setAttribute("SameSite", "Lax");
-        response.addCookie(gone);
     }
 
     private static Cookie named(HttpServletRequest request, String name) {
@@ -116,8 +85,8 @@ public final class LookCookie {
         cookie.setPath("/");
         cookie.setMaxAge(HALF_A_YEAR);
         cookie.setHttpOnly(true);
-        // Secure always (13/11, SpotBugs INSECURE_COOKIE), like the cookie that forgets the old name: over plain http, on
-        // a computer of whoever develops, the look is just not remembered.
+        // Secure always (13/11, SpotBugs INSECURE_COOKIE): over plain http, on a computer of whoever develops, the look is
+        // just not remembered.
         cookie.setSecure(true);
         cookie.setAttribute("SameSite", "Lax");
         response.addCookie(cookie);

@@ -445,21 +445,10 @@ class MyonoHealthPlugin : Plugin() {
     }
 
     /**
-     * Il file si chiamava "hybrx-health" fino al cambio di nome del 12/11. Chi aggiorna l'app porta con se' quello
-     * vecchio: i permessi gia' chiesti passano nel nuovo e il vecchio si cancella, altrimenti l'app li chiederebbe
-     * da capo a chi aveva gia' risposto.
+     * I permessi gia' chiesti. Fino al 22/11 qui si portava dentro anche il file del nome di prima: con l'identificativo
+     * nuovo (app.myono.mobile) l'app e' un'altra, nuova sul telefono, e quel file non c'e' mai.
      */
-    private val askedPrefs by lazy {
-        val prefs = context.getSharedPreferences("myono-health", Context.MODE_PRIVATE)
-        val before = context.getSharedPreferences("hybrx-health", Context.MODE_PRIVATE).getStringSet("asked", null)
-        // commit e non apply: il vecchio si cancella solo quando il nuovo e' scritto davvero, o un'app chiusa
-        // in mezzo perderebbe l'elenco e richiederebbe i permessi una volta di piu'.
-        if (before != null && prefs.edit()
-                .putStringSet("asked", prefs.getStringSet("asked", emptySet()).orEmpty() + before).commit()) {
-            context.deleteSharedPreferences("hybrx-health")
-        }
-        prefs
-    }
+    private val askedPrefs by lazy { context.getSharedPreferences("myono-health", Context.MODE_PRIVATE) }
 
     /** I permessi che questa app non ha mai chiesto: solo nomi di permesso, niente dati di salute. */
     private fun notYetAsked(missing: Set<String>): Set<String> =

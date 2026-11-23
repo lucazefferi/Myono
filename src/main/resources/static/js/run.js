@@ -948,7 +948,7 @@
 
     function phone() {
       var capacitor = root.Capacitor;
-      var found = capacitor && capacitor.Plugins && (capacitor.Plugins.MyonoHealth || capacitor.Plugins.HybrxHealth);
+      var found = capacitor && capacitor.Plugins && capacitor.Plugins.MyonoHealth;
       return found && typeof found.startRunTracking === 'function' && typeof found.runFixes === 'function'
         ? found : null;
     }

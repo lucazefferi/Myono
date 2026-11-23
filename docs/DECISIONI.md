@@ -1014,6 +1014,9 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-11-13 (7) — Nell'app nativa «Mantieni l'accesso» parte spuntato; la password salvata aspetta il collegamento app-sito
 - 2026-11-16 (1) — «Salva immagine» della cartolina chiude l'app su iPhone: l'app non dice a iOS perché aggiunge alle Foto
 - 2026-11-21 (9) — La cartolina: «Salva l'immagine» e «Condividi» affiancati subito sotto, poi «Modifica la card» e «Cambia foto»
+- 2026-11-22 (12) — L'app nuova `app.myono.mobile` su un ramo suo: il progetto mobile senza il nome di prima, e la strada fino agli store
+- 2026-11-22 (13) — La password del sito dentro l'app iPhone: Associated Domains per le sole password, e il file che nomina l'app
+- 2026-11-22 (14) — Il nome di prima sparisce anche per l'app vecchia: il server riconosce solo l'app nuova, l'accordo dei tester e i documenti dicono Myono
 
 ### Sicurezza, dati e produzione
 
@@ -12713,9 +12716,9 @@ resta il fallback per il browser, così la funzione mobile non cambia il flusso 
 ## 2026-09-20 — L’APK pilota punta a un solo origin e resta distinto dalla release store
 
 L’artefatto Android di prova viene compilato in CI con l’origin esatto
-`https://www.hybrx.it`, HTTPS obbligatorio, navigazioni aggiuntive vuote, contenuto misto e debug
+`https://www.‹nome-di-prima›.it`, HTTPS obbligatorio, navigazioni aggiuntive vuote, contenuto misto e debug
 WebView disattivati. Il manifest registra un solo callback
-`…://www.hybrx.it/connections/strava/callback` (lo schema con il nome di prima dell'app): la rigenerazione rimuove prima qualunque
+`…://www.‹nome-di-prima›.it/connections/strava/callback` (lo schema con il nome di prima dell'app): la rigenerazione rimuove prima qualunque
 callback prodotto da una build precedente, così cambiare ambiente non accumula host autorizzati.
 Una prova legge la configurazione generata e verifica sia l’host sia l’unicità dello schema.
 
@@ -12752,7 +12755,7 @@ sicurezza di settembre; il merge è stato fatto prima di qualunque altra cosa.
 che richiedono app nativa mi dicano disponibile in app"*. La carta salute mostrava titolo,
 introduzione e una riga di stato, e i comandi comparivano solo se uno script trovava il bridge: da un
 browser restava una sezione che non faceva niente e non diceva perché. Adesso la decisione è del
-server — `NativeAppAdvice` legge il marcatore `HybrxApp/1` che il contenitore aggiunge allo
+server — `NativeAppAdvice` legge il marcatore `‹NomeDiPrima›App/1` che il contenitore aggiunge allo
 User-Agent — quindi la metà giusta della pagina c'è dal primo pixel e c'è anche con gli script
 bloccati.
 
@@ -13168,7 +13171,7 @@ lettura, e una conferma non si risponde in un secondo. Quindi `readWorkouts` non
 viene rifiutato prima di disegnare qualcosa.
 
 E l'APK pubblicato quel metodo ce l'ha: scaricato, aperto, `readWorkouts` è in `classes2.dex` e
-`capacitor.plugins.json` registra `@hybrx/health`. Quindi le due ipotesi che restano — il ponte non
+`capacitor.plugins.json` registra `@‹nome-di-prima›/health`. Quindi le due ipotesi che restano — il ponte non
 espone il metodo al JavaScript, oppure lo espone e rifiuta — **non si distinguono da nessuno dei due
 posti da cui guardiamo**: il log del server vede solo le richieste che partono, e questa non parte;
 la console del telefono non la vediamo.
@@ -27513,7 +27516,7 @@ l'ultima pagina non abbia la freccia avanti. Gli stub di `startOfToday(AthletePr
 resta rossa se il servizio tornasse alla mezzanotte (il finto risponde null).
 
 Il ramo del plugin Haptics di `app.js` non poteva scattare: l'app nativa porta `@capacitor/app`, `@capacitor/browser`
-e `@hybrx/health` e nient'altro (`mobile/scripts/configure.mjs`). La vibrazione resta `navigator.vibrate` su Android e
+e `@‹nome-di-prima›/health` e nient'altro (`mobile/scripts/configure.mjs`). La vibrazione resta `navigator.vibrate` su Android e
 il tick dell'interruttore su iPhone; se un giorno il plugin entra nell'app, il ramo torna con lui. La pagina di prova
 della vibrazione (`haptic-test.html`, S-266) non è toccata: è una decisione di Luca.
 
@@ -35613,12 +35616,12 @@ Luca, una volta l'anno: il certificato e il profilo, che scadono dopo dodici mes
 
 **Quello che il job controlla prima di firmare, perché altrimenti nessuno se ne accorgerebbe:** un profilo senza
 HealthKit, o Ad Hoc, firma senza errori, e l'app arriverebbe ai tester con la carta Salute che dice «non disponibile».
-Il job rifiuta un profilo che non è App Store, che non è per `TEAMID.app.hybrx.mobile`, o che non ha HealthKit
+Il job rifiuta un profilo che non è App Store, che non è per `TEAMID.app.‹nome-di-prima›.mobile`, o che non ha HealthKit
 (fino al punto (9) anche Associated Domains, che servivano solo al ritorno da Strava); e dopo la firma rilegge le entitlement dall'app firmata. Le entitlement le scrive il job, non la
 build: un file che esce dal job con il codice di terzi non decide cosa l'app chiede.
 
 **E il numero di build**: il modello di Capacitor scrive 1, e TestFlight rifiuta un secondo caricamento con lo stesso
-numero. `prepare.mjs` scrive quello della CI (`HYBRX_VERSION_CODE`, il numero dell'esecuzione), come per Android; la
+numero. `prepare.mjs` scrive quello della CI (`‹NOME_DI_PRIMA›_VERSION_CODE`, il numero dell'esecuzione), come per Android; la
 prova che lo chiede è stata vista rossa prima della correzione.
 
 *Non fatto, di proposito, o non ancora.* **Il job non ha mai girato**: è scritto senza un Mac e con i minuti di GitHub
@@ -36661,7 +36664,7 @@ lo diceva. Due posti per lo stesso valore, e quello che decideva era il meno vis
 **Cosa si fa.**
 - `application-prod.properties`, letto solo con il profilo `prod` che mette il `Dockerfile`, scrive fissi i cinque
   valori che in produzione sono diversi: 1000 chiamate al modello in 24 ore, 10 milioni di token, il pilota della Salute
-  acceso, l'origine pubblica `https://www.hybrx.it`, la cartella `/data/fit`.
+  acceso, l'origine pubblica `https://www.‹nome-di-prima›.it`, la cartella `/data/fit`.
 - Il modello (`gpt-6-luna`), l'orario della notte (le 03:00) e la soglia delle richieste lente (2000 ms) erano su Railway
   con lo stesso valore del codice: stanno in `application.properties`, uguali ovunque, e cambiarli è una riga.
 - Le otto proprietà non leggono più una variabile: `AI_DAILY_PLATFORM_CALL_CAP`, `AI_DAILY_PLATFORM_TOKEN_CAP`,
@@ -36677,7 +36680,7 @@ lo diceva. Due posti per lo stesso valore, e quello che decideva era il meno vis
 **I valori si sono letti, non indovinati.** Il connettore di Railway, presente in questa sessione, dà i nomi delle
 variabili ma non i valori, e l'agente di Railway aveva finito la quota. Quindi, uno per uno: il modello dalla riga d'avvio
 (`Model gpt-6-luna: reasoning medium…`, letta il 23/10); il pilota dalle richieste del telefono a `/api/health/workouts`,
-che rispondono 200 (spento sarebbero 404); l'origine dal dominio del servizio, `www.hybrx.it`; l'orario della notte dal
+che rispondono 200 (spento sarebbero 404); l'origine dal dominio del servizio, `www.‹nome-di-prima›.it`; l'orario della notte dal
 lavoro delle abitudini, alle 01:00 UTC ogni giorno, cioè le 03:00 di Roma; la soglia dai log di sette giorni, dove la
 richiesta lenta più breve è di 2015 ms e una da 1913 ms non è registrata; la cartella dall'immagine, l'unica in cui
 l'applicazione può scrivere; i 10 milioni di token confermati da Luca lo stesso giorno (2026-10-23 (9)); e le 1000
@@ -42976,9 +42979,9 @@ iOS (in italiano e in inglese) e il suo nome (`appName`), la pagina senza rete d
 salvata (`myono.jpg`, minuscolo come tutti i nomi dei file), e **i prompt**: «You are Myono, the coach in the Myono app»,
 «HOW MYONO DECIDES STAYS INSIDE», la risposta di `CoachTopicPolicy` a «chi sei?». «Myono sta scrivendo…» è `chat.typing`.
 
-**Restano con il nome di prima i nomi che nessuno legge** (REBRANDING §3.2): il package Java, il cookie `hybrx-remember`, la chiave
-delle animazioni già viste nel browser, l'intestazione della chat preparata in sottofondo, il segno `HybrxApp/1`, il plugin `HybrxHealth`, l'id `app.hybrx.mobile`, le
-variabili `HYBRX_*`, il database e il servizio di Railway. Cambiarli vuol dire sessioni perse, un'app da ripubblicare con un
+**Restano con il nome di prima i nomi che nessuno legge** (REBRANDING §3.2): il package Java, il cookie `‹nome-di-prima›-remember`, la chiave
+delle animazioni già viste nel browser, l'intestazione della chat preparata in sottofondo, il segno `‹NomeDiPrima›App/1`, il plugin `‹NomeDiPrima›Health`, l'id `app.‹nome-di-prima›.mobile`, le
+variabili `‹NOME_DI_PRIMA›_*`, il database e il servizio di Railway. Cambiarli vuol dire sessioni perse, un'app da ripubblicare con un
 altro id e variabili da riscrivere, per niente che si veda. **E il dominio e gli indirizzi** (il dominio di prima, la casella di prima, il
 piede della cartolina, l'account Instagram di prima per i tester): restano finché il dominio nuovo non è comprato (REBRANDING §4, Luca).
 
@@ -47167,10 +47170,10 @@ testflight»*, *«una build la possiamo anche fare basta che non devo rifare i c
 nome che si legge (2026-11-09 (3)); i nomi interni erano rimasti per scelta (`docs/lavoro/REBRANDING.md` §3.2, «consiglio di
 lasciarlo»). Quella scelta è rovesciata: si rinomina tutto, tranne quello che chiede un'app nuova su App Store Connect.
 
-**Cosa lega davvero la build.** Una cosa sola in modo che non si annulla: il *bundle id* `app.hybrx.mobile`, con il profilo
+**Cosa lega davvero la build.** Una cosa sola in modo che non si annulla: il *bundle id* `app.‹nome-di-prima›.mobile`, con il profilo
 di firma fatto per lui. Cambiarlo è un'app nuova, tester da reinvitare e certificati da rifare: resta. Una build nuova della
 stessa app invece non costa niente di tutto questo. Tre nomi però la build **già installata** li porta scritti dentro:
-l'indirizzo `www.hybrx.it`, il marcatore `HybrxApp/1` nello *user agent*, il nome del plugin `HybrxHealth` che il JavaScript
+l'indirizzo `www.‹nome-di-prima›.it`, il marcatore `‹NomeDiPrima›App/1` nello *user agent*, il nome del plugin `‹NomeDiPrima›Health` che il JavaScript
 mandato dal server cerca. Si rinominano accettando anche il vecchio, e il vecchio si toglie quando non ci sono più build di
 prima.
 
@@ -47185,12 +47188,12 @@ prima.
 
 - **Il server risponde su due indirizzi, e l'app nuova apre `www.myono.it`** (Luca, 12/11: *«Ma nel capacitor non puoi
   puntare a myono?»*, e sì al server con due indirizzi come passo successivo). `app.public-base-url` era un indirizzo solo,
-  `www.hybrx.it`, e due controlli lo leggono: `ForwardedHeaderHygieneFilter` crede a un `X-Forwarded-Host` solo se nomina
+  `www.‹nome-di-prima›.it`, e due controlli lo leggono: `ForwardedHeaderHygieneFilter` crede a un `X-Forwarded-Host` solo se nomina
   quell'host (S-111), `StaleVisit` riconosce un modulo come «da qui» solo da quell'origine. Su `www.myono.it`, già
   agganciato al servizio su Railway, i redirect tornavano ad appoggiarsi sull'header `Host`, cioè a quello che S-111 aveva
   tolto, e un modulo scaduto mandato da un browser senza `Sec-Fetch-Site` era trattato come quello di un altro sito. Ora
   la proprietà è un elenco separato da virgole e ogni indirizzo vale allo stesso modo: in produzione
-  `https://www.myono.it,https://www.hybrx.it`. Ognuno resta sul suo: chi apre il vecchio non viene mandato al nuovo,
+  `https://www.myono.it,https://www.‹nome-di-prima›.it`. Ognuno resta sul suo: chi apre il vecchio non viene mandato al nuovo,
   perché le app installate prima aprono quello e lì hanno il loro accesso. Prove: `TheHostIsTheOneWeServeTest.
   bothPublicHostsCount` e `AStaleVisitAnswersByItsRulesTest.eitherPublicOriginIsOurs`, rosse con un indirizzo solo.
   I workflow `ci` e `mobile` passano `https://www.myono.it` alla build, e il piede delle storie condivise dice `myono.it`.
@@ -47201,7 +47204,7 @@ prima.
 
 - **Il marcatore e il plugin dell'app hanno due nomi, finché ci sono build di prima.** La build nuova dice `MyonoApp/1`
   nello *user agent* ed espone il plugin `MyonoHealth` (`@myono/health`, *namespace* `app.myono.health`); quelle
-  installate dicono ancora `HybrxApp/1` e `HybrxHealth`. Il server riconosce tutti e due i marcatori
+  installate dicono ancora `‹NomeDiPrima›App/1` e `‹NomeDiPrima›Health`. Il server riconosce tutti e due i marcatori
   (`NativeAppAdvice.CONTAINER`) e le pagine cercano il plugin con il nome nuovo e poi con il vecchio (`app.js`, `run.js`,
   `health-sync.js`): chi non aggiorna continua a trovare i bottoni di Salute e la corsa in sottofondo. Sul telefono
   Android i permessi già chiesti passano dal file con il nome di prima a `myono-health`, e il canale delle notifiche
@@ -47271,9 +47274,9 @@ prima.
 
 **Deliberatamente non fatto.** Il nome del database dentro Postgres resta com'è, e non è un lavoro rimandato (Luca,
 12/11: *«Nome del db è ok»*): rinominarlo chiederebbe di fermare l'applicazione e cambiare la variabile di connessione, e
-non lo vede nessuno. **E per ora:** `www.hybrx.it` non reindirizza a `www.myono.it`, e non esce dall'elenco: lo
+non lo vede nessuno. **E per ora:** `www.‹nome-di-prima›.it` non reindirizza a `www.myono.it`, e non esce dall'elenco: lo
 fa quando non ci sono più build di prima. La casella di prima e l'account Instagram restano quelli finché Luca e
-Davide non aprono i nuovi. I nomi `HYBRX_*` dei segreti su GitHub restano fino al cambio del bundle id (Luca, 12/11;
+Davide non aprono i nuovi. I nomi `‹NOME_DI_PRIMA›_*` dei segreti su GitHub restano fino al cambio del bundle id (Luca, 12/11;
 `DA-FARE.md` §89). Il resto è in `docs/lavoro/REBRANDING.md` §3.2 con il suo stato, una riga per nome:
 gli identificatori con dentro il nome di prima, la colonna di chi ha scritto la scheda e gli slug del catalogo con il nome di prima (sono dati: chiedono una
 migrazione), il cookie e le chiavi del browser, il marcatore e il plugin, le variabili dei workflow, Railway. Le migrazioni
@@ -50449,7 +50452,7 @@ toccando «Salva immagine» in cima al foglio. Nell'app quel foglio non è di Sa
 nelle Foto deve dire a iOS perché, con `NSPhotoLibraryAddUsageDescription` nell'Info.plist; senza, iOS la chiude al tocco.
 `mobile/scripts/prepare.mjs`, che scrive l'Info.plist, ha la fotocamera, il microfono, la voce, la posizione e Salute, e non
 questa: la build 55 non l'ha mai avuta. Safari la frase ce l'ha, ed è per questo che la stessa pagina, con lo stesso codice e
-sullo stesso indirizzo (`www.hybrx.it`), dal browser salva. Già il 01/11 Luca aveva scritto, con la cattura del foglio, che
+sullo stesso indirizzo (`www.‹nome-di-prima›.it`), dal browser salva. Già il 01/11 Luca aveva scritto, con la cattura del foglio, che
 «Salva immagine» *«non permette di salvare l'immagine nel telefono»*: la correzione di quel giorno ha fatto aprire il foglio
 anche a «Salva l'immagine», ma il guasto era nel tocco dentro al foglio, e quello è rimasto.
 
@@ -51304,7 +51307,7 @@ segreto non arriva a nessuno dopo il filtro. Due variabili, **spente per default
 Diverso da Fedelix, che rifiutava dal primo giorno su domini nuovi: qui il dominio è in uso, e per fino a 72 ore dopo il cambio
 dei nameserver arrivano richieste dalle due strade. Quindi tre passi, in `OPERAZIONI.md` §10ter: il segreto, i nameserver, poi
 l'obbligo. Fedelix controlla anche quale host serve quali percorsi. Myono non lo fa: serve le stesse pagine su `www.myono.it` e,
-per la build 55, su `www.hybrx.it`, che non passa da Cloudflare. Per questo l'obbligo aspetta che la build 55 non ci sia più
+per la build 55, su `www.‹nome-di-prima›.it`, che non passa da Cloudflare. Per questo l'obbligo aspetta che la build 55 non ci sia più
 (sotto).
 
 **Provato:** `OriginGateTest` sulla catena vera (la porta, l'igiene, il filtro di Spring, il limite dell'accesso con il
@@ -51321,7 +51324,7 @@ build 55, che resta nel §95.
 **Le tre revisioni** (21/11, Luca: *«Poi ricontrolla con un team di sistemisti e sec analis»*): una del codice, un sistemista e
 un analista di sicurezza, separati, in sola lettura. Sul codice della porta nessuno ha trovato un modo di scegliere il proprio
 indirizzo. Hanno trovato, e si è corretto nello stesso giro:
-- **la build 55 avrebbe preso 403 su tutto** con l'obbligo acceso, perché apre `www.hybrx.it`, che non passa da Cloudflare:
+- **la build 55 avrebbe preso 403 su tutto** con l'obbligo acceso, perché apre `www.‹nome-di-prima›.it`, che non passa da Cloudflare:
   tutte e tre. L'obbligo viene ora dopo l'uscita della build 55; un'esenzione per host no, perché l'`Host` lo scrive chi chiama;
 - **un segreto copiato male non si vedeva**: gli atleti avrebbero preso 429 l'uno per l'altro, e con l'obbligo il sito sarebbe
   stato giù con la salute verde. Ora un segreto sbagliato, una richiesta verificata senza indirizzo e un rifiuto lasciano una
@@ -51389,7 +51392,7 @@ non spende i tre posti di una famiglia né i cinquanta di tutti. Ogni verifica �
 rifiuti della rete (20 all'ora): un ciclo di gettoni falsi non diventa un ciclo di chiamate. Il widget sta sopra «Crea account»,
 Managed (di solito non chiede niente), largo quanto il modulo. La CSP si apre a `https://challenges.cloudflare.com` (script e
 riquadro) **solo** sulle pagine della registrazione: `PageContentSecurity` sceglie dal percorso, come `PagePermissions`, e ogni altra
-pagina tiene la politica di sempre. Il widget vale per `myono.it` e per il dominio di `www.hybrx.it`, perché la build 55 apre il dominio di prima.
+pagina tiene la politica di sempre. Il widget vale per `myono.it` e per il dominio di `www.‹nome-di-prima›.it`, perché la build 55 apre il dominio di prima.
 
 **Diverso da Fedelix, apposta**: senza la chiave segreta (`APP_TURNSTILE_SECRET`) la verifica è **spenta** - niente widget, tutto
 come prima - mentre Fedelix rifiuta tutto. Lì il widget è nato con il servizio; qui il servizio c'è già, e la chiave arriva dopo il
@@ -51428,6 +51431,97 @@ il gettone non arriva; iPhone le lascia passare. Se la registrazione dall'app An
 (un indirizzo dalla cattiva reputazione), si toglie la variabile, e si torna a prima in un minuto. **Provato da Luca la sera
 stessa, dopo il deploy**: il riquadro si spunta da solo nel browser del telefono e anche dentro l'app Android, senza aprire il
 browser esterno.
+
+## 2026-11-22 (14) — Il nome di prima sparisce anche per l'app vecchia: il server riconosce solo l'app nuova, l'accordo dei tester e i documenti dicono Myono
+
+**Chiesto** (Luca, 22/11): *«sul branch mobile-myono non ci deve essere più [il nome di prima]»*, *«non mi frega un cazzo dei tester,
+cambia i testi»*, *«porterò in main solo quando possiamo fare la build mobile, di perdere l'app vecchia non mi frega»*. Fino a quel
+giorno la prova del nome (`TheOldNameIsGoneTest`, 14/11) aveva due elenchi di eccezioni: i nomi che la build 55 porta dentro e che
+il server riconosceva, e la storia (le migrazioni, `.gitleaksignore`, le versioni 1 e 2 dell'accordo dei tester).
+
+**Cosa cambia, sul ramo `mobile-myono`.**
+- Il server **riconosce solo l'app nuova**: il marcatore `MyonoApp` (`NativeAppAdvice`), il plugin `MyonoHealth` (`app.js`,
+  `health-sync.js`, `run.js`), un dominio solo in `app.public-base-url` (`www.myono.it`).
+- **I due cookie di prima non si leggono più** (`GracefulRememberMeServices`, `LookCookie`, `ThemeAdvice`, `SessionTerminator`):
+  chi aveva «Mantieni l'accesso» o il tema solo con il nome di prima rifà l'accesso una volta, e il tema torna al suo al primo
+  passaggio da atleta. Via le due prove che tenevano la sostituzione.
+- **L'accordo dei tester**, versioni 1 e 2, dice Myono: dove la 2 diceva il nome di prima, ora dice «con la sua precedente
+  denominazione». Gli obblighi, le durate e le condizioni sono quelli accettati.
+- **I documenti** scrivono i nomi tecnici di prima con un segnaposto (`www.‹nome-di-prima›.it`, `‹NOME_DI_PRIMA›_*`): dicono cos'erano
+  senza scriverli. 136 citazioni in dieci file.
+- **La prova del nome** non ha più eccezioni per la build: restano le migrazioni già eseguite (cambiate, Flyway ferma l'avvio),
+  le tre che tolgono i nomi di prima, le impronte di `.gitleaksignore` e la prova stessa, che deve sapere cosa cercare.
+
+**Cosa comporta, scelto**: all'unione del ramo **la build 55 smette di funzionare** (Salute, il riconoscimento dell'app, e il
+dominio che apre non è più un'origine del server). Per questo il ramo va su `main` quando si lancia subito la build nuova.
+
+**Non ancora, alla fine**: il dominio di prima su Railway e i suoi DNS su Aruba, il widget Turnstile, e su Apple la scheda,
+l'App ID, il profilo e la chiave vecchi (`DA-FARE.md` §89, secondo tempo).
+
+**Provato**: `TheOldNameIsGoneTest` verde senza le eccezioni della build; le prove toccate (`AvailableInTheAppTest`,
+`TheHostIsTheOneWeServeTest`, `ADeletedAccountLeavesNothingInTheBrowserTest`, `RememberMeTest`) e la suite.
+
+## 2026-11-22 (13) — La password del sito dentro l'app iPhone: Associated Domains per le sole password, e il file che nomina l'app
+
+**Chiesto** (Luca, 13/11): *«Sarebbe mettere ricordami e la memorizzazione della password anche per l'app nativa»*. Il
+«ricordami» c'era dal 13/11; la password no. Il campo dice già `autocomplete="current-password"`, ma iOS propone di salvare
+e di riempire la password di un sito dentro un'app solo se l'app nomina il sito e il sito nomina l'app. Il 22/11, creando
+l'App ID nuovo `app.myono.mobile`, Luca ha scelto di accendere **Associated Domains insieme a HealthKit** (*«Sì, insieme»*):
+acceso dopo, il profilo App Store andava rifatto e il segreto rimesso.
+
+**Cosa c'è, sul ramo `mobile-myono`.**
+- L'app chiede `com.apple.developer.associated-domains` con **`webcredentials:`** e l'host del sito che apre, letto da
+  `MYONO_APP_URL`: in `mobile/scripts/prepare.mjs` e nella firma del job di TestFlight, che lo legge dal
+  `capacitor.config.json` dentro l'app. Il job si ferma se il profilo non ha Associated Domains o se l'app firmata non dice
+  `webcredentials:`, con la sua frase: un profilo senza firmerebbe lo stesso, e l'iPhone non proporrebbe niente.
+- Il server pubblica `/.well-known/apple-app-site-association` (`AppAssociationController`), aperto senza accesso, che dice
+  `{"webcredentials":{"apps":["X83GFRVSRX.app.myono.mobile"]}}`. Il valore è in `application.properties`
+  (`app.mobile.apple-app-id`, `MOBILE_APPLE_APP_ID` se mai cambiasse), non su Railway: non è un segreto, sta scritto in ogni
+  copia dell'app. Vuoto, il file risponde 404.
+
+**Cosa non si fa, apposta: gli `applinks`.** Erano il modo di aprire nell'app un link del sito, e se ne sono andati il 19/10
+con l'unico link che li usava (2026-10-19 (9)). Con loro ogni link di www.myono.it, anche da un'email o da una ricerca, si
+aprirebbe nell'app per chi ce l'ha: le prove lo rifiutano sui due lati.
+
+**Non ancora: Android.** Per usare in app la password salvata in Chrome serve `/.well-known/assetlinks.json` con l'impronta
+della chiave di firma, che non esiste finché non c'è il keystore (`DA-FARE.md` §64 e §92). E la prova della build iOS
+(l'entitlement nel progetto generato) gira solo su un Mac: su Windows il progetto iOS non si genera, quindi la vede il
+workflow `mobile` alla pull request.
+
+**Provato**: le prove dell'app, 149 su 149 su una copia con i fine riga Unix (su questo checkout Windows quelle che leggono
+il workflow sono rosse per i CRLF, anche su `HEAD`); quella del workflow vista rossa sul workflow di prima. Le pagine
+pubbliche (`PublicPathsTest`) viste rosse prima di aprire il percorso.
+
+## 2026-11-22 (12) — L'app nuova `app.myono.mobile` su un ramo suo: il progetto mobile senza il nome di prima, e la strada fino agli store
+
+*Fino all'unione con `main` del 22/11 era la «2026-11-22 (6)», un numero che `main` aveva dato nel frattempo ai prompt
+in sinergia.*
+
+**Chiesto** (Luca, 22/11): *«Crea un branch dove applichi tutta la modifica mobile di capacitor per togliere tutti i vecchi
+riferimenti [...] Tienilo lì»*, e poi i passi per i certificati, TestFlight, la beta esterna, l'App Store e il Play Store.
+
+**Cosa c'è sul ramo `mobile-myono`**: l'identificativo dell'app `app.myono.mobile` (era `app.‹nome-di-prima›.mobile`), su iPhone e
+Android; il pacchetto Android della `MainActivity` uguale; le variabili e i segreti dei due workflow `MYONO_*` (erano
+`‹NOME_DI_PRIMA›_*`); e tolto dal plugin della salute il passaggio dei permessi già chiesti dal file del nome di prima e il canale di
+notifica di prima, che servivano a chi aggiornava la stessa app - con l'identificativo nuovo l'app è un'altra, nuova sul
+telefono, e quei file non ci sono mai. Il nome di prima in `mobile/` e nei workflow non c'è più, e `TheOldNameIsGoneTest`, che
+li saltava, ora li legge (vista rossa con un residuo in uno script). Le prove dell'app: 149 su 149.
+
+**Perché un ramo e non `main`**: unito prima che Luca abbia rifatto App ID, profilo e segreti, il workflow `mobile` cercherebbe
+segreti `MYONO_*` che non ci sono, e la build si fermerebbe. Il ramo aspetta i passi di Luca (`APP-MOBILE.md`, «L'app nuova,
+dalla beta all'App Store e al Play Store»).
+
+**Cosa resta apposta, sul server**: il marcatore `‹NomeDiPrima›App`, il plugin `‹NomeDiPrima›Health`, i due cookie e il dominio di prima.
+La build 55 è sui telefoni dei tester, e per qualche giorno le due app devono funzionare insieme; vanno via quando la
+build 55 non c'è più, insieme a `www.‹nome-di-prima›.it` (`DA-FARE.md` §89).
+
+**Non fatto**: l'`.aab` per il Play Store. Il workflow costruisce l'`.apk` del pilota; il lavoro che fa e firma l'`.aab` si
+scrive quando si arriva al Play Store.
+
+**Cosa si riusa e cosa si rifà su Apple** (Luca, 22/11): il certificato Apple Distribution si riusa, perché è dell'account e
+non dell'app; la chiave di App Store Connect invece è nuova, chiamata «Myono», anche se quella del 19/10 andrebbe ancora: il
+nome di prima non deve comparire in niente di nuovo. Niente di vecchio si revoca o si cancella prima che la build 55 sia
+uscita dai telefoni dei tester. Fino a questa unione `APP-MOBILE.md` diceva che la chiave si riusava.
 
 ## 2026-11-22 (11) — La build mobile a mano con due spunte, Android e iOS; e il sito non rompe mai un'app vecchia
 

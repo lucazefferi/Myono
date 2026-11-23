@@ -41,8 +41,8 @@ class AStaleVisitAnswersByItsRulesTest {
     }
 
     /**
-     * Dal 12/11 gli indirizzi pubblici sono due, e le app installate prima del cambio di nome aprono ancora il
-     * vecchio: un modulo mandato da uno dei due è «da qui», e non «da un altro sito».
+     * Gli indirizzi pubblici possono essere più di uno (dal 12/11 al 22/11 erano due, con il dominio di prima del cambio
+     * di nome): un modulo mandato da uno qualsiasi di loro è «da qui», e non «da un altro sito».
      */
     @Test
     @DisplayName("con due indirizzi pubblici l'Origin di ognuno dei due vale «da qui», e un terzo no")

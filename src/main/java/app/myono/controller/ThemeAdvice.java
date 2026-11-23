@@ -59,8 +59,7 @@ public class ThemeAdvice {
      * <p>Written here rather than where the selector posts, because the selector is not the only way
      * to have a theme: most athletes never touch it and wear what their profile says. This runs on
      * every rendered page, so the cookie exists from the first one, and it is rewritten only when it
-     * disagrees with the profile, or is still under the name it had before 12/11 — a Set-Cookie on every
-     * request would be noise in every response.
+     * disagrees with the profile — a Set-Cookie on every request would be noise in every response.
      *
      * <p>Void, and its own method: a model attribute that also had a side effect would be a method
      * whose name explains half of what it does.
@@ -73,14 +72,8 @@ public class ThemeAdvice {
                     .filter(look -> look.theme() == profile.preferredTheme()
                             && look.accent() == profile.preferredAccent())
                     .isPresent();
-            // A browser that was last here before the change of name (12/11) has the look under the old one:
-            // it gets the new cookie and the order to drop the old, once.
-            boolean oldName = LookCookie.onlyUnderTheOldName(request);
-            if (!agrees || oldName) {
+            if (!agrees) {
                 LookCookie.write(response, profile.preferredTheme(), profile.preferredAccent());
-            }
-            if (oldName) {
-                LookCookie.forgetTheOldName(response);
             }
         });
     }

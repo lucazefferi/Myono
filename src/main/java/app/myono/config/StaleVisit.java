@@ -81,7 +81,7 @@ public final class StaleVisit implements InvalidSessionStrategy {
     private static final int A_DATE = 10;
 
     private final RequestMatcher publicPages;
-    /** The origins of {@code app.public-base-url}, lower case: the new address and, while old apps open it, the old. */
+    /** The origins of {@code app.public-base-url}, lower case: one or more addresses the site is reached through. */
     private final java.util.Set<String> publicOrigins;
 
     /**
@@ -239,8 +239,8 @@ public final class StaleVisit implements InvalidSessionStrategy {
     }
 
     /**
-     * The origin of every address in the list, without the ones that cannot be read. Two since 12/11: the app
-     * became Myono on a new domain, and the builds installed before that still open the old one.
+     * The origin of every address in the list, without the ones that cannot be read. There can be more than one: from
+     * 12/11 to 22/11 the domain of before the change of name was in the list too, for the app that opened it.
      */
     static java.util.Set<String> originsOf(String baseUrls) {
         if (baseUrls == null) {

@@ -66,7 +66,7 @@ window.myonoSchermoAcceso = (function () {
 
   function nativo() {
     var capacitor = window.Capacitor;
-    var plugin = capacitor && capacitor.Plugins && (capacitor.Plugins.MyonoHealth || capacitor.Plugins.HybrxHealth);
+    var plugin = capacitor && capacitor.Plugins && capacitor.Plugins.MyonoHealth;
     return plugin && typeof plugin.keepScreenOn === 'function' ? plugin : null;
   }
 
@@ -8404,7 +8404,7 @@ window.myonoDito = (function () {
      l'app c'e': un'app vecchia rifiuta, e chi chiama ricade sulla strada del browser. */
   function nativo() {
     var capacitor = window.Capacitor;
-    var plugin = capacitor && capacitor.Plugins && (capacitor.Plugins.MyonoHealth || capacitor.Plugins.HybrxHealth);
+    var plugin = capacitor && capacitor.Plugins && capacitor.Plugins.MyonoHealth;
     return plugin && typeof plugin.haptic === 'function' ? plugin : null;
   }
 
@@ -11138,7 +11138,7 @@ document.addEventListener('toggle', function (event) {
   });
 
   var capacitor = window.Capacitor;
-  var plugin = capacitor && capacitor.Plugins && (capacitor.Plugins.MyonoHealth || capacitor.Plugins.HybrxHealth);
+  var plugin = capacitor && capacitor.Plugins && capacitor.Plugins.MyonoHealth;
   var row = document.querySelector('[data-phone-settings-row]');
   if (!row || !plugin || typeof plugin.openHealthSettings !== 'function') return;
   row.hidden = false;

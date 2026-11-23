@@ -5,14 +5,14 @@ import { createRequire } from 'node:module';
 const require = createRequire(import.meta.url);
 
 test('only an exact HTTPS origin can be built into the app', () => {
-  for (const url of ['', 'http://hybrx.example.com', 'https://hybrx.example.com/path',
-    'https://user:secret@hybrx.example.com', 'https://hybrx.example.com?url=evil',
-    'https://hybrx.example.com#fragment', 'https://hybrx.example.com:8443',
+  for (const url of ['', 'http://myono.example.com', 'https://myono.example.com/path',
+    'https://user:secret@myono.example.com', 'https://myono.example.com?url=evil',
+    'https://myono.example.com#fragment', 'https://myono.example.com:8443',
     'javascript:alert(1)', 'https://localhost', 'https://127.0.0.1']) {
-    assert.throws(() => configuration({ HYBRX_APP_URL: url }), undefined, url);
+    assert.throws(() => configuration({ MYONO_APP_URL: url }), undefined, url);
   }
-  const config = configuration({ HYBRX_APP_URL: 'https://hybrx.example.com/' });
-  assert.equal(config.server.url, 'https://hybrx.example.com');
+  const config = configuration({ MYONO_APP_URL: 'https://myono.example.com/' });
+  assert.equal(config.server.url, 'https://myono.example.com');
   assert.equal(config.plugins.MyonoHealth.origin, config.server.url);
   assert.deepEqual(config.server.allowNavigation, []);
   assert.equal(config.server.cleartext, false);
@@ -23,7 +23,7 @@ test('only an exact HTTPS origin can be built into the app', () => {
 test('the container tells the server it is the container', () => {
   // The server draws "available in the app" for anything else, so a marker that goes missing on one
   // platform is a phone that is shown a page telling it to open the app it is already inside.
-  const config = configuration({ HYBRX_APP_URL: 'https://hybrx.example.com' });
+  const config = configuration({ MYONO_APP_URL: 'https://myono.example.com' });
   assert.match(NATIVE_MARKER, /^MyonoApp\/\d+$/);
   for (const value of [config.appendUserAgent, config.android.appendUserAgent,
     config.ios.appendUserAgent]) {
@@ -38,14 +38,14 @@ test('the container tells the server it is the container', () => {
  * container shows its own page and never opens our origin.
  */
 test('an old WebView gets the offline page, not our origin', () => {
-  const config = configuration({ HYBRX_APP_URL: 'https://hybrx.example.com' });
+  const config = configuration({ MYONO_APP_URL: 'https://myono.example.com' });
   assert.equal(config.android.minWebViewVersion, MIN_WEBVIEW_VERSION);
   assert.ok(MIN_WEBVIEW_VERSION >= 100, 'well above Capacitor\'s default of 60');
   assert.equal(config.server.errorPath, 'offline.html', 'what an old WebView is shown instead');
 });
 
 test('an invalid application identity cannot enter generated native project files', () => {
-  assert.throws(() => configuration({ HYBRX_APP_URL: 'https://hybrx.example.com', HYBRX_APP_ID: 'x;echo bad' }));
+  assert.throws(() => configuration({ MYONO_APP_URL: 'https://myono.example.com', MYONO_APP_ID: 'x;echo bad' }));
 });
 
 test('the patched xcode dependency still generates valid project identifiers', () => {

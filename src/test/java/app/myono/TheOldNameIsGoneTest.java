@@ -23,20 +23,14 @@ import org.junit.jupiter.api.Test;
  * modificarlo, in quel punto lo devi fare»</i>; DECISIONI 2026-11-14 (2)). È l'unica prova che lo scrive, come parola vietata:
  * <i>«Sì, una prova sola»</i>.
  *
- * <p><b>Cosa resta, e perché.</b> Due elenchi, e nient'altro:
- * <ul>
- * <li>{@link #KEPT_FOR_THE_BUILD}: i nomi che la build 55 installata sui telefoni porta scritti dentro, e che il server deve
- * riconoscere finché Luca non pubblica la build nuova con il bundle id nuovo (<i>«lo toccheremo insieme quando faccio la
- * build»</i>, <i>«l'app attualmente deve funzionare»</i>). Valgono solo nei file che li usano ({@link #WHERE_THE_BUILD_NAMES_LIVE})
- * e nei documenti, che li descrivono: altrove anche un nome della build è un residuo (la revisione del 14/11: un
- * {@code HYBRX_…} in un SQL, o il dominio in un collegamento, sarebbero passati). Con loro il progetto {@code mobile/} e i
- * due workflow, che fanno la build e leggono i segreti di GitHub che solo Luca può ricreare; di {@code mobile/scripts}
- * si guarda comunque che non scriva un indirizzo di prima ({@link #OLD_ADDRESS}). Vanno via tutti insieme (DA-FARE §89);</li>
- * <li>{@link #HISTORY}: le migrazioni già eseguite, immutabili (<i>«lo storico può anche rimanere»</i>); le tre nuove che
- * tolgono gli id e la colonna di prima (V228, V229, V230), che devono nominarli; le versioni 1 e 2 dell'accordo dei tester, che sono i testi
- * firmati (la pagina rende la 3); e le impronte di {@code .gitleaksignore}, che sono di commit vecchi e smettono di valere
- * se cambiano.</li>
- * </ul>
+ * <p><b>Cosa resta, e perché.</b> Un elenco solo, {@link #HISTORY}: le migrazioni già eseguite, immutabili (<i>«lo storico può
+ * anche rimanere»</i>: una migrazione cambiata ha un'altra impronta, e Flyway ferma l'avvio); le tre che tolgono gli id e la
+ * colonna di prima (V228, V229, V230), che devono nominarli; e le impronte di {@code .gitleaksignore}, che sono di commit
+ * vecchi e smettono di valere se cambiano. Fino al 22/11 c'era un secondo elenco, i nomi che la build 55 portava scritti
+ * dentro (il dominio, il marcatore, il plugin, i cookie, i segreti) e che il server riconosceva, e la storia valeva anche per
+ * le versioni 1 e 2 dell'accordo dei tester. Luca, 22/11: <i>«sul branch mobile-myono non ci deve essere più [il nome di
+ * prima]»</i>, <i>«cambia i testi»</i>: la build vecchia non si riconosce più, l'app nuova ha nomi suoi, e i documenti
+ * descrivono il passato senza scriverlo (DECISIONI 2026-11-22 (14)).
  * Fuori dal repository restano la storia di git e i dati degli atleti (le conversazioni e le note scritte prima del 09/11:
  * <i>«No, sono dati loro»</i>).
  *
@@ -50,42 +44,6 @@ class TheOldNameIsGoneTest {
      * veloce. «Hybrid» e «hubris» no: finiscono in un'altra lettera, o hanno la «u» e la «s» insieme.
      */
     private static final Pattern OLD = Pattern.compile("h(?:[iy]br(?:[iy]?x|is\\b)|ubr[iy]?x)", Pattern.CASE_INSENSITIVE);
-
-    /** Un indirizzo con il nome di prima: la casella e l'account Instagram (DECISIONI 2026-11-12 (8)), anche come entità HTML. */
-    private static final Pattern OLD_ADDRESS = Pattern.compile("(?:@|&#64;|&#x40;)hybrx(?!/health)", Pattern.CASE_INSENSITIVE);
-
-    /** I nomi che la build installata usa ancora, scritti esatti: il dominio, il marcatore, il plugin, i cookie, i segreti. */
-    static final List<Pattern> KEPT_FOR_THE_BUILD = List.of(
-            Pattern.compile("www\\.hybrx\\.it"),
-            Pattern.compile("HybrxApp\\b"),
-            Pattern.compile("HybrxHealth"),
-            Pattern.compile("hybrx-remember"),
-            Pattern.compile("hybrx_look"),
-            Pattern.compile("app\\.hybrx\\.(?:mobile|health)"),
-            Pattern.compile("@hybrx/health"),
-            Pattern.compile("HYBRX_[A-Z0-9_]*\\*?"));
-
-    /** I file di codice che usano un nome della build: il server che li riconosce, gli script che li cercano, le loro prove. */
-    static final Set<String> WHERE_THE_BUILD_NAMES_LIVE = Set.of(
-            "src/main/java/app/myono/config/SecurityConfig.java",
-            "src/main/java/app/myono/controller/NativeAppAdvice.java",
-            "src/main/java/app/myono/security/GracefulRememberMeServices.java",
-            "src/main/java/app/myono/util/LookCookie.java",
-            "src/main/resources/application-prod.properties",
-            "src/main/resources/static/js/app.js",
-            "src/main/resources/static/js/health-sync.js",
-            "src/main/resources/static/js/run.js",
-            "src/test/java/app/myono/TheProductionFileHoldsNothingSecretTest.java",
-            "src/test/java/app/myono/config/TheForwardedHeaderFiltersRunInOrderTest.java",
-            "src/test/java/app/myono/config/TheRememberedDeviceSurvivesTheNewNameTest.java",
-            "src/test/java/app/myono/security/ADeletedAccountLeavesNothingInTheBrowserTest.java",
-            "src/test/java/app/myono/security/TheHostIsTheOneWeServeTest.java",
-            "src/test/java/app/myono/util/TheLookSurvivesTheNewNameTest.java",
-            "src/test/java/app/myono/view/AnErrorPageWearsTheAthletesLookTest.java",
-            "src/test/java/app/myono/view/AvailableInTheAppTest.java");
-
-    /** Le cartelle e i file della build, dove il nome resta per intero fino a lei. */
-    static final List<String> BUILD_FILES = List.of("mobile/", ".github/workflows/ci.yml", ".github/workflows/mobile.yml");
 
     /** Lo storico che non si riscrive, e le tre migrazioni che tolgono quello che nominano. */
     static final Set<String> HISTORY = Set.of(
@@ -103,46 +61,28 @@ class TheOldNameIsGoneTest {
             "src/main/resources/db/migration/V228__the_retired_house_ids_leave.sql",
             "src/main/resources/db/migration/V229__who_wrote_a_card_says_myono.sql",
             "src/main/resources/db/migration/V230__the_old_writer_column_leaves.sql",
-            "src/main/resources/templates/fragments/tester-nda.html",
             "src/test/java/app/myono/TheOldNameIsGoneTest.java");
 
-    /** Un documento descrive i nomi della build, e può scriverli. */
-    static boolean describesTheBuild(String file) {
-        return file.endsWith(".md") || file.startsWith("docs/");
-    }
-
-    /** Il nome di prima rimasto in un testo, fuori dai nomi della build, o {@code null}. */
+    /** Il nome di prima rimasto in un testo, o {@code null}. */
     static String oldNameIn(String text) {
-        return oldNameIn(text, true);
-    }
-
-    /** Il nome di prima rimasto in un testo, o {@code null}; i nomi della build passano solo se {@code buildNames}. */
-    static String oldNameIn(String text, boolean buildNames) {
-        String rest = text;
-        if (buildNames) {
-            for (Pattern kept : KEPT_FOR_THE_BUILD) {
-                rest = kept.matcher(rest).replaceAll("");
-            }
-        }
-        Matcher found = OLD.matcher(rest);
+        Matcher found = OLD.matcher(text);
         if (!found.find()) {
             return null;
         }
         int from = Math.max(0, found.start() - 30);
-        int to = Math.min(rest.length(), found.end() + 30);
-        return rest.substring(from, to).replace('\n', ' ');
+        int to = Math.min(text.length(), found.end() + 30);
+        return text.substring(from, to).replace('\n', ' ');
     }
 
     @Test
-    @DisplayName("il nome di prima non c'è più, né nei file né nei loro nomi, fuori dalla build e dallo storico")
+    @DisplayName("il nome di prima non c'è più, né nei file né nei loro nomi, fuori dallo storico")
     void theOldNameIsGone() throws Exception {
         List<String> offenders = new ArrayList<>();
         for (String file : repositoryFiles()) {
-            if (OLD.matcher(file).find() && BUILD_FILES.stream().noneMatch(file::startsWith)) {
+            if (OLD.matcher(file).find()) {
                 offenders.add(file + " (il nome del file)");
             }
-            boolean build = BUILD_FILES.stream().anyMatch(file::startsWith);
-            if (HISTORY.contains(file) || (build && !file.startsWith("mobile/scripts/"))) {
+            if (HISTORY.contains(file)) {
                 continue;
             }
             Path path = Path.of(file);
@@ -155,13 +95,7 @@ class TheOldNameIsGoneTest {
             } catch (MalformedInputException binary) {
                 continue;
             }
-            if (build) {
-                if (OLD_ADDRESS.matcher(text).find()) {
-                    offenders.add(file + " (un indirizzo di prima)");
-                }
-                continue;
-            }
-            String found = oldNameIn(text, describesTheBuild(file) || WHERE_THE_BUILD_NAMES_LIVE.contains(file));
+            String found = oldNameIn(text);
             if (found != null) {
                 offenders.add(file + " -> «" + found + "»");
             }
@@ -170,20 +104,16 @@ class TheOldNameIsGoneTest {
     }
 
     @Test
-    @DisplayName("la guardia vede ogni grafia, anche dentro un nome, e lascia passare solo i nomi della build")
+    @DisplayName("la guardia vede ogni grafia, anche dentro un nome, e i nomi che erano della build vecchia")
     void theGuardSeesEverySpelling() {
         for (String spelling : List.of("Hybrx propone", "HYBRX DICE", "markWrittenByHybrx()", "app.hybrx.service",
                 "hybrx_wrote", "info@hybrx.it", "hybrx-production.up.railway.app", "X-Hybrx-Ahead", "Hybrix", "Hybris nella code base", "hibrx", "hubrx deve", "hybrx.it/x",
-                "HybrxAppleFanSite/1")) {
+                "HybrxAppleFanSite/1", "https://www.hybrx.it", "HybrxApp/1", "Plugins.HybrxHealth", "hybrx-remember", "hybrx_look",
+                "app.hybrx.mobile", "@hybrx/health", "HYBRX_KEYSTORE_PASSWORD", "HYBRX_*")) {
             assertThat(oldNameIn("a " + spelling + " b")).as(spelling).isNotNull();
         }
-        for (String kept : List.of("https://www.hybrx.it", "HybrxApp/1", "(?:MyonoApp|HybrxApp)/", "Plugins.HybrxHealth",
-                "hybrx-remember", "hybrx_look", "app.hybrx.mobile", "@hybrx/health", "HYBRX_KEYSTORE_PASSWORD", "HYBRX_*")) {
-            assertThat(oldNameIn("a " + kept + " b")).as(kept).isNull();
-            assertThat(oldNameIn("a " + kept + " b", false)).as(kept + " fuori dai file della build").isNotNull();
-        }
         for (String other : List.of("hybrid athlete", "Hybrid", "hubris", "Myono")) {
-            assertThat(oldNameIn("a " + other + " b", false)).as(other).isNull();
+            assertThat(oldNameIn("a " + other + " b")).as(other).isNull();
         }
     }
 

@@ -1680,8 +1680,11 @@ model and the switches were Railway variables overriding the code: `docs/prodott
 1000 in production», and the value in force was known only by opening Railway. A change is now a commit and a deploy;
 a variable restarted the service just the same, so the only thing given up is the second place.
 
+> **Since 22/11 (branch `mobile-myono`) the names of before are not read at all**: a browser that still has only them signs
+> in again once (DECISIONI 2026-11-22 (14)).
+>
 > **Rolling back across the release of 2026-11-12 (the cookies changed name).** The release before it reads only
-> `hybrx-remember`. A browser that has already been given `myono-remember` is not recognised by the older code, so
+> `‹nome-di-prima›-remember`. A browser that has already been given `myono-remember` is not recognised by the older code, so
 > after a rollback those athletes sign in once more. Nothing is deleted and it is not treated as a stolen cookie.
 > The same holds for the theme cookie (`myono_look`): the sign-in page goes back to the default palette until the
 > athlete signs in.
@@ -1711,7 +1714,7 @@ a variable restarted the service just the same, so the only thing given up is th
 | `app.ai.daily-platform-call-cap` | `1000` | `2000` | The whole deployment's AI calls in 24 hours. `1000` since 2026-09-23 for the beta (S-007 below), **confirmed by Luca on 2026-10-23**; a Railway variable, `AI_DAILY_PLATFORM_CALL_CAP`, until that day. At about 15 ledger rows per active athlete a day it runs out near **65 active athletes** (130 at `2000`), and past that chat, photos and plans are refused for everybody until enough of the day's calls are more than twenty-four hours old: the window rolls, it has no midnight (scan S-129). Raise it with the user base, together with the token ceiling (scan S-007); `0` switches it off. |
 | `app.ai.daily-platform-token-cap` | `10000000` | `0` (off) | The whole deployment's ceiling for a day **counted in tokens**: a fuse at ten million since 2026-09-24 (scan S-006), **kept there by Luca on 2026-10-23**, to be raised when the active athletes approach forty. See *A call is not a call* below. |
 | `app.health.enabled` | `true` | `false` | The single switch for the native health pilot: the Connections card, `/api/health/**` and its filter all read it, and with it off every one of them answers 404. **On in production since 2026-10-19** (Luca, *«attiva health»*), for the first TestFlight testers and before the signed-device matrix: DECISIONI 2026-10-19 (11). **Except the erasure** (27/09/2026, taglio 9): «Elimina i dati importati» on `/connections` and its route work with the pilot off too, so an athlete who synced before it was closed can still withdraw the consent and erase what the phone sent. |
-| `app.public-base-url` | `https://www.myono.it,https://www.hybrx.it` | empty | The public origins, no trailing path, separated by commas: two since 12/11, because the app is Myono on `www.myono.it` and the builds installed before the change of name still open `www.hybrx.it` (both are custom domains of the service on Railway; the old one leaves the list, and then Railway, when no such build is left). The application cannot infer it behind Railway's proxy, and two things read it: `ForwardedHeaderHygieneFilter` believes an `X-Forwarded-Host` only when it names one of these hosts (§12, scan S-111), and `StaleVisit` recognises a form sent from one of these origins. Empty means neither is believed, which is safe and leaves redirects on the `Host` header alone. |
+| `app.public-base-url` | `https://www.myono.it` | empty | The public origins, no trailing path, separated by commas: one since 22/11 (on the branch `mobile-myono`; two from 12/11, with the domain of before the change of name that the old build opened, which left with it: DECISIONI 2026-11-22 (14)). The old domain is still a custom domain of the service on Railway until Luca removes it, with the DNS, at the end of the cleanup. The application cannot infer it behind Railway's proxy, and two things read it: `ForwardedHeaderHygieneFilter` believes an `X-Forwarded-Host` only when it names one of these hosts (§12, scan S-111), and `StaleVisit` recognises a form sent from one of these origins. Empty means neither is believed, which is safe and leaves redirects on the `Host` header alone. |
 | `app.storage.path` | `/data/fit` | `./data/fit` | Where a `.FIT` waits for its import (§6.2): the folder the image creates and gives to the user the application runs as. |
 
 `TheProductionFileHoldsNothingSecretTest` refuses in that file a key, a password, an email or a value read from a
@@ -1767,7 +1770,7 @@ found in the wrong place on the day it is needed (scan S-036); `EveryVariableIsD
 | `APP_ORIGIN_AUTH_SECRET` | Empty (switched off). The secret that Cloudflare's Transform Rule «Myono production X-Origin-Auth» adds as `X-Origin-Auth` on `www.myono.it`: copy it from Cloudflare (Rules → Transform Rules → that rule → the header's value), never from a chat. With it, a request that carries it takes the athlete's address from `CF-Connecting-IP`; the others are read as before. At least 32 characters among letters, digits, `-` and `_`, or the application does not start; two values separated by a comma while it changes. Step 4 of §10ter. |
 | `APP_REQUEST_BUDGET_REFUSE` | `true`. Since 22/11 the requests of one athlete past their limits get a 429 (`AthleteRequestBudget`, `docs/prodotto/LIMITI.md` §3); `false` only measures, as from 15/11 to 22/11. The switch for a limit that stops real use: off here at once, then the number is fixed in the code. |
 | `APP_TURNSTILE_SECRET` | Empty (the check is off). The secret key of Cloudflare's Turnstile widget «Myono prod»: copy it from Cloudflare (Turnstile → Myono prod → Settings → Secret key), never from a chat. With it, the registration shows the security check and refuses a form whose token Cloudflare does not confirm, before the network's and the platform's hourly counts; the public key is `app.turnstile.site-key` in `application-prod.properties`. Without it, everything as before. §10ter. |
-| `APP_ORIGIN_AUTH_REQUIRED` | `false`. `true` only at step 8 of §10ter: once `www` answers through Cloudflare, the secret is proven to match, and **the build 55 no longer opens `www.hybrx.it`**, which does not pass through Cloudflare and would get 403 on everything. Every request without the secret then gets 403, without a page, except the GET of the three health pages. With `true` and no secret the application does not start. |
+| `APP_ORIGIN_AUTH_REQUIRED` | `false`. `true` only at step 8 of §10ter: once `www` answers through Cloudflare, the secret is proven to match, and **the build 55 no longer opens `www.‹nome-di-prima›.it`**, which does not pass through Cloudflare and would get 403 on everything. Every request without the secret then gets 403, without a page, except the GET of the three health pages. With `true` and no secret the application does not start. |
 
 Replace `Postgres` with the actual Railway database service name. Keep references rather than copying
 rotatable credentials where the platform supports references.
@@ -1889,8 +1892,8 @@ changes it. Each is a setting or a deletion, done once:
 | S-009 | ~~Remove the load-test runner service~~ (done 23/09). **Closed by the owner on 2026-09-24**: the load-test account and the `AI_UNLIMITED_ACCOUNTS` list stay as they are, by decision | nothing in production that was built to hit production |
 | S-117 | ~~After the next deploy, read the `Multipart uploads spool to …` line of the start-up log once~~ **read 2026-10-02**: `/dev/shm/myono-uploads (tmpfs)`, **61 MB free** - memory, and smaller than the 64 MB request limit of then; the limit is 48 MB since 2026-10-03 (S-241). Read the line again only if the platform or `max-request-size` changes: an ERROR or a WARN there means Railway's `/dev/shm` is not a tmpfs, or too small (§6.3, *Uploads never touch the disk*) | photographs are read in memory and never touch the container's disk |
 | S-094 | Turn on **Dependabot alerts** in the GitHub repository (Settings → Code security) | Dependabot proposes new versions; between one pull request and the next (where Dependency-Check and Trivy read them since 2026-11-13), only the alerts say that a version already in production has an advisory |
-| S-030 | Create a release keystore and load it into the **GitHub repository secrets** (names only: `HYBRX_KEYSTORE_BASE64`, `HYBRX_KEYSTORE_PASSWORD`, `HYBRX_KEY_ALIAS`, `HYBRX_KEY_PASSWORD`), keep a copy wherever the other secrets live, then run the `mobile` workflow by hand **from `main`**. The pilot link becomes `…/releases/download/android-pilot/myono-pilot.apk`; tell the pilot athletes to **uninstall the debug pilot first** (different signature, Android refuses to install over it). Until the secrets exist the publishing job stops and no pilot is published (§9bis) | the athletes' phones stop running a debuggable build whose session can be read over ADB |
-| — | **TestFlight (19/10):** on developer.apple.com and App Store Connect, the App ID `app.hybrx.mobile` with HealthKit only (no Associated Domains since 19/10: they served the return from the external connection, DECISIONI 2026-10-19 (9)), an Apple Distribution certificate, an App Store profile made after HealthKit, the app record and an App Store Connect key with the **App Manager** role; then the repository **variable** `HYBRX_IOS_TEAM_ID` and the **secrets** (names only) `HYBRX_IOS_CERT_P12_BASE64`, `HYBRX_IOS_CERT_PASSWORD`, `HYBRX_IOS_PROFILE_BASE64`, `HYBRX_ASC_KEY_ID`, `HYBRX_ASC_ISSUER_ID`, `HYBRX_ASC_KEY_P8_BASE64`, and run the `mobile` workflow from `main` with **testflight** ticked. Step by step in `docs/prodotto/APP-MOBILE.md`, «TestFlight». The certificate and the profile expire after a year | the iPhone app reaches testers signed, with Apple Health, without anybody owning a recent Mac |
+| S-030 | Create a release keystore and load it into the **GitHub repository secrets** (names only: `MYONO_KEYSTORE_BASE64`, `MYONO_KEYSTORE_PASSWORD`, `MYONO_KEY_ALIAS`, `MYONO_KEY_PASSWORD` (the names since the new app, 22/11)), keep a copy wherever the other secrets live, then run the `mobile` workflow by hand **from `main`**. The pilot link becomes `…/releases/download/android-pilot/myono-pilot.apk`; tell the pilot athletes to **uninstall the debug pilot first** (different signature, Android refuses to install over it). Until the secrets exist the publishing job stops and no pilot is published (§9bis) | the athletes' phones stop running a debuggable build whose session can be read over ADB |
+| — | **TestFlight (19/10):** on developer.apple.com and App Store Connect, the App ID `app.myono.mobile` (since 22/11; `app.‹nome-di-prima›.mobile` is build 55) with HealthKit and, since 22/11, Associated Domains for the passwords only (`webcredentials`, DECISIONI 2026-11-22 (13); the links that used it left on 19/10), an Apple Distribution certificate, an App Store profile made after both capabilities, the app record and an App Store Connect key with the **App Manager** role; then the repository **variable** `MYONO_IOS_TEAM_ID` and the **secrets** (names only) `MYONO_IOS_CERT_P12_BASE64`, `MYONO_IOS_CERT_PASSWORD`, `MYONO_IOS_PROFILE_BASE64`, `MYONO_ASC_KEY_ID`, `MYONO_ASC_ISSUER_ID`, `MYONO_ASC_KEY_P8_BASE64` (all set on 22/11; the `‹NOME_DI_PRIMA›_*` ones are deleted), and run the `mobile` workflow from `main` with **testflight** ticked. Step by step in `docs/prodotto/APP-MOBILE.md`, «TestFlight». The certificate and the profile expire after a year | the iPhone app reaches testers signed, with Apple Health, without anybody owning a recent Mac |
 
 ### 6.4 Port and health check
 
@@ -2840,7 +2843,7 @@ picked it up; if a push shows no «Myono - Myono» status within five minutes, d
 Build 51 or later is needed on both phones for the calories to have their own confirmation, like steps and sleep (the
 evening of 2026-10-20, `readEnergy`); builds 49 and 50 ask for them together with the steps, and keep working. The Android pilot
 was not published, because the four signing
-secrets (`HYBRX_KEYSTORE_*`, `HYBRX_KEY_*`, [APP-MOBILE.md](docs/prodotto/APP-MOBILE.md)) are not set in the
+secrets (`‹NOME_DI_PRIMA›_KEYSTORE_*`, `‹NOME_DI_PRIMA›_KEY_*`, [APP-MOBILE.md](docs/prodotto/APP-MOBILE.md)) are not set in the
 repository - the job stops at once and says so. Until a tester installs the new build, the home shows what it showed
 before: Luca's capture at 16:31 the same day, «Bruciate in allenamento 0 kcal» with 4587 steps, is the old app. The server
 side (V168, the tile, the food monitor) works as soon as it is deployed, and with the installed apps it changes nothing:
@@ -2982,7 +2985,7 @@ Apple ID is enough: HealthKit is not involved):
    `po try FileManager.default.urls(for: .libraryDirectory, in: .userDomainMask)[0].appendingPathComponent("Cookies").resourceValues(forKeys: [.isExcludedFromBackupKey]).isExcludedFromBackup`
    prints `Optional(true)`; the same for `WebKit`.
 3. **Without a Mac**: an unencrypted local backup of the iPhone (Finder/iTunes, or `idevicebackup2
-   backup` from libimobiledevice on Linux), then look inside it at the `AppDomain-app.hybrx.mobile`
+   backup` from libimobiledevice on Linux), then look inside it at the `AppDomain-app.myono.mobile` (`AppDomain-app.‹nome-di-prima›.mobile` for build 55)
    domain (`idevicebackup2 unback`, or any backup browser): **no file under `Library/Cookies/` or
    `Library/WebKit/`**. Both fixes are in the same method of our controller, so cookies found there
    mean the stock controller is on screen and the cookie plugins are callable too.
@@ -3173,7 +3176,7 @@ revisioni indipendenti (codice, sistemista, sicurezza), e il piano qui sotto è 
 - **La regola** «Myono production X-Origin-Auth»: su `www.myono.it` *imposta* (`set`, non `add`) `X-Origin-Auth` con un
   segreto di 64 caratteri, generato e scritto su Cloudflare senza passare da una chat. Si legge solo dal pannello (Rules →
   Transform Rules → la regola → il valore dell'intestazione).
-- **Il widget Turnstile** «Myono prod» per `myono.it` e per il dominio di `www.hybrx.it` (la build 55 apre il dominio di prima), modalità Managed, chiave
+- **Il widget Turnstile** «Myono prod» per `myono.it` e per il dominio di `www.‹nome-di-prima›.it` (la build 55 apre il dominio di prima), modalità Managed, chiave
   pubblica `0x4AAAAAAGL-TY-UsMFKtqbl` (in `application-prod.properties`). La chiave segreta è nel pannello (Turnstile → Myono prod) e
   va su Railway come `APP_TURNSTILE_SECRET`: da lì la registrazione mostra la verifica sopra «Crea account» e rifiuta un modulo
   senza un gettone buono, **prima** del conto della rete e del tetto della piattaforma, con la frase «Non siamo riusciti a
@@ -3244,8 +3247,8 @@ accesso e registrazione scatterebbero per tutti gli atleti insieme.
    `h=www.myono.it` (passato dal reindirizzamento), `colo=MXP`, `visit_scheme=https`; e DNSViz vede `myono.it` delegato ai
    nameserver di Cloudflare, firmato. Le richieste passano da Cloudflare, e il segreto combacia.
 8. **`APP_ORIGIN_AUTH_REQUIRED=true` su Railway, solo quando sono vere tre cose**: la build 55 non è più in uso (l'app vecchia
-   apre `www.hybrx.it`, che non passa da Cloudflare, e prenderebbe 403 su tutto: prima va tolto `www.hybrx.it`, passo 10, o
-   messo anche il dominio di `www.hybrx.it` dietro Cloudflare con la stessa regola); il controllo da fuori ha visto la
+   apre `www.‹nome-di-prima›.it`, che non passa da Cloudflare, e prenderebbe 403 su tutto: prima va tolto `www.‹nome-di-prima›.it`, passo 10, o
+   messo anche il dominio di `www.‹nome-di-prima›.it` dietro Cloudflare con la stessa regola); il controllo da fuori ha visto la
    risposta di Cloudflare su `www.myono.it` (fatto il 22/11, passo 7; i registri HTTP di Railway non lo dicono, passo 6); e sono passate 72 ore dal passo 6. Da qui chi chiama Railway direttamente riceve
    403, senza pagina, e il registro dice `Origin gate refused N requests` al più una volta al minuto.
 9. **Il DNSSEC** su Cloudflare, poi il record DS su Aruba (prima si verifica che Aruba accetti un DS con nameserver esterni).
@@ -3255,7 +3258,7 @@ accesso e registrazione scatterebbero per tutti gli atleti insieme.
    tutti). Finché il DS non c'è, Cloudflare dice `pending` e nessuno controlla le firme; dopo, `active`. **Attivo il 22/11**: Luca ha messo il DS su Aruba, e Cloudflare dice `active`. Se qualcosa va storto
    si toglie il DS su Aruba **prima** di spegnere il DNSSEC su Cloudflare, mai il contrario: senza le firme e con il DS, i
    resolver che controllano non trovano più myono.it.
-10. **Via da Railway `www.hybrx.it`**, quando la build 55 non c'è più (§95).
+10. **Via da Railway `www.‹nome-di-prima›.it`**, quando la build 55 non c'è più (§95).
 
 ### Tornare indietro
 

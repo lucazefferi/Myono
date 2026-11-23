@@ -1,6 +1,6 @@
 # Myono — AI Personal Training Coach
 
-Myono (renamed on 9 November 2026: the Java package is `app.myono` since 12 November, and since 14 November the old name is gone from the code and the documents, except what the installed build still needs until the new one, such as the mobile bundle id `app.hybrx.mobile`; see `docs/lavoro/REBRANDING.md` §3.2) is a server-rendered training application that imports workout data, combines it with the
+Myono (renamed on 9 November 2026: the Java package is `app.myono` since 12 November, and since 14 November the old name is gone from the code and the documents, except what the installed build still needs until the new one, such as the mobile bundle id `app.‹nome-di-prima›.mobile`; see `docs/lavoro/REBRANDING.md` §3.2) is a server-rendered training application that imports workout data, combines it with the
 athlete's profile and goals, and uses that context for training analytics and an AI coach.
 
 Current stack: Java 21 · Spring Boot 4 · Thymeleaf · PostgreSQL 16 · TimescaleDB · pgvector.

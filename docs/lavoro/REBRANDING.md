@@ -14,10 +14,10 @@ nativa.
 
 **Stato al 12/11: si rinominano anche i nomi interni** (Luca: *«voglio cambiare tutto quello che non intacca la build su
 testflight»*, e *«una build la possiamo anche fare basta che non devo rifare i certificati per ora»*). La §3.2 consigliava
-di lasciarli: da oggi vale la sua colonna «Stato», e resta com'è solo il *bundle id* `app.hybrx.mobile`, perché cambiarlo
+di lasciarli: da oggi vale la sua colonna «Stato», e resta com'è solo il *bundle id* `app.‹nome-di-prima›.mobile`, perché cambiarlo
 vuol dire un'app nuova e certificati nuovi (DECISIONI 2026-11-12 (1)). Fatti il 12/11: il pacchetto Java (`app.myono`,
 `MyonoApplication`, `pom.xml`) e la notifica Android della corsa, che diceva ancora il nome di prima («… · Corsa in corso»). Il dominio
-`www.myono.it` è già agganciato al servizio su Railway accanto a `www.hybrx.it` (letto da Railway il 12/11); dal 12/11 il
+`www.myono.it` è già agganciato al servizio su Railway accanto a `www.‹nome-di-prima›.it` (letto da Railway il 12/11); dal 12/11 il
 server li accetta tutti e due e la build nuova dell'app apre `www.myono.it`. **Provato da Luca il 12/11, con la v1.12.7 in
 produzione: su `www.myono.it` si accede.** Resta la build dell'app dal workflow `mobile`.
 
@@ -27,9 +27,9 @@ skill e i documenti, anche la storia, il registro dello scan, l'archivio e le ci
 Myono», `myono_wrote`, aperta da V229 in due rilasci (V230 ha tolto quella di prima, lo stesso giorno); i 35 id ritirati del catalogo
 esercizi, cancellati da V228 (DECISIONI 2026-11-14 (2)). Resta solo quello che la build 55, già installata sui telefoni,
 porta scritto dentro o usa, finché Luca non fa la build nuova con il *bundle id* nuovo (`DA-FARE.md` §89 ha l'elenco):
-il dominio `www.hybrx.it` che il server accetta, il marcatore `HybrxApp/1`, il plugin `HybrxHealth`, i due cookie di
-prima `hybrx-remember` e `hybrx_look`, il progetto `mobile/` con il *bundle id* `app.hybrx.mobile` (e, sulla build 55,
-il *namespace* del plugin `app.hybrx.health`/`@hybrx/health`), e i segreti GitHub `HYBRX_*` dei workflow. Le migrazioni
+il dominio `www.‹nome-di-prima›.it` che il server accetta, il marcatore `‹NomeDiPrima›App/1`, il plugin `‹NomeDiPrima›Health`, i due cookie di
+prima `‹nome-di-prima›-remember` e `‹nome-di-prima›_look`, il progetto `mobile/` con il *bundle id* `app.‹nome-di-prima›.mobile` (e, sulla build 55,
+il *namespace* del plugin `app.‹nome-di-prima›.health`/`@‹nome-di-prima›/health`), e i segreti GitHub `‹NOME_DI_PRIMA›_*` dei workflow. Le migrazioni
 già applicate, da V82 a V225, tengono il nome di prima nel loro testo, come storia (Luca, 14/11: *«lo storico può anche
 rimanere»*); le conversazioni e le note scritte dagli atleti e dal coach sono dati loro e non si riscrivono (Luca: *«No,
 sono dati loro»*). La prova `TheOldNameIsGoneTest` cerca il nome di prima in tutto il repository, con queste eccezioni.
@@ -89,7 +89,7 @@ resta il disegno minuscolo.
 | I prompt del modello | `CoachPrompt`, `DashboardCommentService`, `GymCoachPrompt`, `MorningCheck`, `SecureCoachPrompt` | dicono *«You are …»* con il nome dell'app. `SecureCoachPrompt` decide chi dice di essere il modello quando gli si chiede. I blocchi hanno un'impronta e delle prove (`src/main/java/app/myono/service/CLAUDE.md`) |
 | Il marchio grafico | `static/img/`: il logo, il marchio e le storie con il nome di prima (`…-logo.svg`, `…-mark-*.png`, `…-story-*.png`), `icon-anello-192/512/maskable-512.png`, `favicon-anello-32.png`, `apple-touch-icon-anello.png`; `static/favicon.ico`; `static/manifest.json` (`name`, `short_name`) | le storie da condividere hanno in fondo il dominio di prima (`story.foot.brand`, `story.js`) |
 | L'app iOS e Android | `mobile/capacitor.config.json` e `mobile/scripts/configure.mjs` (`appName`, la pagina offline); `mobile/scripts/prepare.mjs` (i testi dei permessi, in italiano e in inglese: Salute, fotocamera, microfono, dettatura, posizione); `mobile/assets/` (`AppIcon-1024.png`, `android-icons/`), costruite da `tools/build-icons.py` | i testi dei permessi li legge chi revisiona l'app su Apple: il nome deve essere quello dell'app |
-| Il dominio e gli indirizzi | il dominio di prima in `application-prod.properties` (`app.public-base-url`), in `capacitor.config.json` (`server.url` e l'`origin` del plugin della salute), in `.github/workflows/ci.yml` e `mobile.yml` (`HYBRX_APP_URL`); la casella di prima in `SupportContactAdvice` e `application.properties` (`PRIVACY_EMAIL`) | §4 passo 3: il server risponde su tutti e due i domini finché le app vecchie esistono |
+| Il dominio e gli indirizzi | il dominio di prima in `application-prod.properties` (`app.public-base-url`), in `capacitor.config.json` (`server.url` e l'`origin` del plugin della salute), in `.github/workflows/ci.yml` e `mobile.yml` (`‹NOME_DI_PRIMA›_APP_URL`); la casella di prima in `SupportContactAdvice` e `application.properties` (`PRIVACY_EMAIL`) | §4 passo 3: il server risponde su tutti e due i domini finché le app vecchie esistono |
 | Le prove | le prove che controllano un testo con il nome | cambiano con il testo, nello stesso commit |
 
 ### 3.2 Quello che non si vede: dal 12/11 si rinomina, tranne quello che serve alla build installata
@@ -97,8 +97,11 @@ resta il disegno minuscolo.
 > **[12/11]** Il titolo era «consiglio di lasciarlo». Luca ha deciso di rinominare tutto quello che non chiede un'app nuova
 > su TestFlight. La colonna di destra dice perché ogni nome era stato lasciato, cioè cosa costa cambiarlo: resta vera, ed è
 > il motivo per cui tre di questi nomi si cambiano accettando anche il vecchio. Tre cose la build già installata le porta
-> scritte dentro, e il server deve continuare a riconoscerle finché esistono build vecchie: l'indirizzo `www.hybrx.it`, il
-> marcatore `HybrxApp/1`, il nome del plugin `HybrxHealth`.
+> scritte dentro, e il server deve continuare a riconoscerle finché esistono build vecchie: l'indirizzo `www.‹nome-di-prima›.it`, il
+> marcatore `‹NomeDiPrima›App/1`, il nome del plugin `‹NomeDiPrima›Health`.
+>
+> **Dal 22/11, sul ramo `mobile-myono`, il server non riconosce più niente di questo**: la build 55 si ferma all'unione
+> (Luca: *«di perdere l'app vecchia non mi frega»*; DECISIONI 2026-11-22 (14)). Le righe qui sotto dicono com'era.
 >
 > **[14/11]** Luca: *«[il nome di prima] nella code base, nei documenti, non deve più apparire, deve essere solo myOno»*. La tabella
 > dice lo stato al 14/11: tutto rinominato, tranne quello che la build 55 già installata usa ancora, che va via con la
@@ -107,14 +110,14 @@ resta il disegno minuscolo.
 > | Nome | Stato al 14/11 |
 > |---|---|
 > | pacchetto Java, la classe dell'applicazione, `pom.xml` | **fatto** (12/11): `app.myono`, `MyonoApplication`, `app.myono:myono` |
-> | l'indirizzo `www.hybrx.it` nel server, nell'app e nelle storie | **fatto**: il server accetta `www.myono.it` e `www.hybrx.it`, la build nuova apre `www.myono.it`. **Il vecchio resta** in `app.public-base-url` e sul servizio di Railway finché c'è la build 55 (`DA-FARE.md` §89) |
+> | l'indirizzo `www.‹nome-di-prima›.it` nel server, nell'app e nelle storie | **fatto**: il server accetta `www.myono.it` e `www.‹nome-di-prima›.it`, la build nuova apre `www.myono.it`. **Il vecchio resta** in `app.public-base-url` e sul servizio di Railway finché c'è la build 55 (`DA-FARE.md` §89) |
 > | nomi di classi, metodi, chiavi dei testi, funzioni JavaScript con il nome di prima | **fatto**: circa 530 nomi; quello che il browser tiene salvato si legge anche con il nome di prima |
 > | la colonna di «l'ha scritta Myono» (`training_plans`, `macro_cycle_cards`) | **fatto** il 14/11 (Luca: *«né colonne, né tabelle»*): V229 apre `myono_wrote`, e un trigger la tiene in pari con quella di prima finché l'istanza di prima serve le pagine; il secondo rilascio, V230, ha tolto il trigger e la colonna di prima lo stesso giorno (DECISIONI 2026-11-14 (2)) |
 > | gli id di prima del catalogo esercizi (35) | **fatto** (Luca, 12/11): sono `own_…`, con il nome di prima; la migrazione V225 sposta le righe degli atleti (DECISIONI 2026-11-12 (2)). Nessuna riga è rimasta sull'id di prima: lo dicono i due avvii dopo la migrazione (era `DA-FARE.md` §90, chiusa il 12/11). **Il 14/11 V228 cancella i 35 ritirati** dal file e dal database (Luca: *«Sì, cancellali»*, DECISIONI 2026-11-14 (2)) |
-> | i cookie del «ricordami» e del tema, una chiave del browser | **fatto**: `myono-remember`, `myono_look`, `myonoSeen`. **I due cookie di prima, `hybrx-remember` e `hybrx_look`, si leggono ancora** e si sostituiscono al primo passaggio, finché c'è la build 55 (`DA-FARE.md` §89) |
-> | marcatore `HybrxApp/1`, plugin `HybrxHealth` | **fatto**: la build nuova dice `MyonoApp/1` e `MyonoHealth`. **Server e pagine accettano ancora i nomi di prima** finché c'è la build 55 (`DA-FARE.md` §89) |
-> | *namespace* del plugin della salute | **fatto** nel progetto `mobile/`: `app.myono.health`, `@myono/health`; arriva sui telefoni con la build nuova. La build 55 ha ancora `app.hybrx.health`/`@hybrx/health`. Non compilato qui: lo compila il workflow `mobile` |
-> | variabili e segreti `HYBRX_*` dei workflow | **restano** fino al cambio del bundle id (Luca, 12/11): GitHub non rinomina un segreto, va ricreato (`DA-FARE.md` §89) |
+> | i cookie del «ricordami» e del tema, una chiave del browser | **fatto**: `myono-remember`, `myono_look`, `myonoSeen`. **I due cookie di prima, `‹nome-di-prima›-remember` e `‹nome-di-prima›_look`, si leggono ancora** e si sostituiscono al primo passaggio, finché c'è la build 55 (`DA-FARE.md` §89) |
+> | marcatore `‹NomeDiPrima›App/1`, plugin `‹NomeDiPrima›Health` | **fatto**: la build nuova dice `MyonoApp/1` e `MyonoHealth`. **Server e pagine accettano ancora i nomi di prima** finché c'è la build 55 (`DA-FARE.md` §89) |
+> | *namespace* del plugin della salute | **fatto** nel progetto `mobile/`: `app.myono.health`, `@myono/health`; arriva sui telefoni con la build nuova. La build 55 ha ancora `app.‹nome-di-prima›.health`/`@‹nome-di-prima›/health`. Non compilato qui: lo compila il workflow `mobile` |
+> | variabili e segreti `‹NOME_DI_PRIMA›_*` dei workflow | **sul ramo `mobile-myono`** (22/11): i workflow leggono `MYONO_*`; i segreti si ricreano con il nome nuovo, GitHub non ne rinomina uno (`DA-FARE.md` §89) |
 > | progetto e servizio Railway | **fatto** da Luca il 12/11: tutti e due «Myono». Gli indirizzi interni (`koraei`, `timescaledb`) non sono cambiati |
 > | nome del database dentro Postgres | **resta** (Luca, 12/11: *«Nome del db è ok»*): non si rinomina |
 > | la casella di prima | **fatto** il 12/11: `info@myono.it`, la casella creata da Luca; informativa 1.28 e termini 1.3 (DECISIONI 2026-11-12 (7)). La casella vecchia non si legge più da nessuna parte dell'app (DECISIONI 2026-11-12 (8)); la sua chiusura su Aruba non è più un passo da seguire (Luca, 13/11: *«dimentica»*) |
@@ -122,17 +125,17 @@ resta il disegno minuscolo.
 > | i documenti, i `CLAUDE.md` e le skill | **fatto** il 14/11, anche la storia, il registro dello scan, l'archivio e le citazioni; i deck e i file con il nome di prima nel nome hanno un nome nuovo |
 > | le migrazioni già applicate, da V82 a V225 | **restano** com'erano, come storia (Luca, 14/11: *«lo storico può anche rimanere»*): Flyway controlla l'impronta di una migrazione applicata, e una riscritta non fa partire l'applicazione |
 > | le conversazioni e le note scritte dagli atleti e dal coach | **restano**: sono dati loro (Luca: *«No, sono dati loro»*) |
-> | *bundle id* e `applicationId` `app.hybrx.mobile`, con il progetto `mobile/` | **resta** fino alla build nuova con il *bundle id* nuovo, che fa Luca (`DA-FARE.md` §89) |
+> | *bundle id* e `applicationId` `app.‹nome-di-prima›.mobile`, con il progetto `mobile/` | **sul ramo `mobile-myono`** (22/11): `app.myono.mobile`; arriva sui telefoni con l'app nuova, dopo i passi di Luca su Apple e Google (`DA-FARE.md` §89) |
 
 | Cosa | Perché lasciarlo |
 |---|---|
 | il pacchetto Java, la classe dell'applicazione, i nomi delle classi (circa 1.900 file fra codice e prove) | non lo vede nessuno. Rinominarlo è un lavoro meccanico, ma tocca tutti i file e va in conflitto con ogni ramo aperto: se mai, si fa quando non c'è altro lavoro in corso |
-| il cookie `hybrx-remember` | rinominarlo fa uscire tutti dal «ricordami» |
+| il cookie `‹nome-di-prima›-remember` | rinominarlo fa uscire tutti dal «ricordami» |
 | una chiave del browser (oggi `myonoSeen`) | rinominarla fa perdere a tutti quello che il browser ricorda |
-| il marcatore `HybrxApp/1` nello *user agent* | il server riconosce l'app da lì (`NativeAppAdvice`). Se si cambia, il server deve accettare il vecchio e il nuovo finché tutte le app installate non sono aggiornate |
-| il *bundle id* e l'`applicationId` `app.hybrx.mobile` | si vedono solo in App Store Connect. Cambiarli vuol dire un'app nuova: TestFlight da rifare, tester da reinvitare, permessi di Salute richiesti di nuovo |
-| il plugin `HybrxHealth` / `@hybrx/health`, il *namespace* `app.hybrx.health` | interni all'app |
-| le variabili `HYBRX_*` nei workflow e i segreti GitHub `HYBRX_KEYSTORE_*` | interni alla CI: rinominarli vuol dire rifare i segreti |
+| il marcatore `‹NomeDiPrima›App/1` nello *user agent* | il server riconosce l'app da lì (`NativeAppAdvice`). Se si cambia, il server deve accettare il vecchio e il nuovo finché tutte le app installate non sono aggiornate |
+| il *bundle id* e l'`applicationId` `app.‹nome-di-prima›.mobile` | si vedono solo in App Store Connect. Cambiarli vuol dire un'app nuova: TestFlight da rifare, tester da reinvitare, permessi di Salute richiesti di nuovo |
+| il plugin `‹NomeDiPrima›Health` / `@‹nome-di-prima›/health`, il *namespace* `app.‹nome-di-prima›.health` | interni all'app |
+| le variabili `‹NOME_DI_PRIMA›_*` nei workflow e i segreti GitHub `‹NOME_DI_PRIMA›_KEYSTORE_*` | interni alla CI: rinominarli vuol dire rifare i segreti |
 | il nome del database in `.env.example`, il servizio Railway, il repository `Koraei`, i nomi degli artefatti | non li vede nessuno fuori dal team |
 
 ### 3.3 I documenti
@@ -161,7 +164,7 @@ riscritto e i numeri com'erano.
    - le icone in tutte le misure della §1, e l'app con il nome nuovo, i permessi, le icone e il dominio nuovo;
    - le prove e i documenti della §3.3.
 
-   Il server risponde su tutti e due i domini. **Le app già installate caricano il dominio di prima** (`server.url`, `www.hybrx.it`) e il plugin della
+   Il server risponde su tutti e due i domini. **Le app già installate caricano il dominio di prima** (`server.url`, `www.‹nome-di-prima›.it`) e il plugin della
    salute controlla quell'origine. Per questo il dominio di prima deve continuare a servire l'app così com'è, senza reindirizzare, finché
    tutti non hanno la build nuova.
 4. **Railway**: si aggiunge il dominio personalizzato nuovo e si cambiano le variabili dell'indirizzo della privacy e del mittente

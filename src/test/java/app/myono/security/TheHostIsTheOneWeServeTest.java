@@ -32,7 +32,7 @@ import jakarta.servlet.http.HttpServletResponse;
  */
 class TheHostIsTheOneWeServeTest {
 
-    private static final String PUBLIC = "https://www.hybrx.it";
+    private static final String PUBLIC = "https://www.myono.it";
 
     /** Where a redirect to /dashboard points, through the real chain. */
     private static String redirectFrom(String publicBaseUrl, MockHttpServletRequest request) throws Exception {
@@ -65,47 +65,47 @@ class TheHostIsTheOneWeServeTest {
     @Test
     @DisplayName("un X-Forwarded-Host scritto dal client non decide l'host del redirect")
     void aForgedHostIsIgnored() throws Exception {
-        assertThat(redirectFrom(PUBLIC, fromTheEdge("www.hybrx.it", "evil.example")))
-                .isEqualTo("https://www.hybrx.it/dashboard");
+        assertThat(redirectFrom(PUBLIC, fromTheEdge("www.myono.it", "evil.example")))
+                .isEqualTo("https://www.myono.it/dashboard");
     }
 
     @Test
     @DisplayName("quello che nomina l'host pubblico vale, anche se il contenitore riceve un altro Host")
     void theEdgeHeaderStillCounts() throws Exception {
-        assertThat(redirectFrom(PUBLIC, fromTheEdge("10.0.0.9", "www.hybrx.it")))
-                .isEqualTo("https://www.hybrx.it/dashboard");
+        assertThat(redirectFrom(PUBLIC, fromTheEdge("10.0.0.9", "www.myono.it")))
+                .isEqualTo("https://www.myono.it/dashboard");
     }
 
     @Test
     @DisplayName("un elenco con dentro un host estraneo non vale, nemmeno se l'ultimo è il nostro")
     void aListWithAStrangerIsIgnored() throws Exception {
-        assertThat(redirectFrom(PUBLIC, fromTheEdge("www.hybrx.it", "evil.example, www.hybrx.it")))
-                .isEqualTo("https://www.hybrx.it/dashboard");
+        assertThat(redirectFrom(PUBLIC, fromTheEdge("www.myono.it", "evil.example, www.myono.it")))
+                .isEqualTo("https://www.myono.it/dashboard");
     }
 
     @Test
     @DisplayName("X-Forwarded-Port non sposta la porta: dietro al proxy è quella di https")
     void theForwardedPortIsIgnored() throws Exception {
-        MockHttpServletRequest request = fromTheEdge("www.hybrx.it", "www.hybrx.it");
+        MockHttpServletRequest request = fromTheEdge("www.myono.it", "www.myono.it");
         request.addHeader("X-Forwarded-Port", "8443");
 
-        assertThat(redirectFrom(PUBLIC, request)).isEqualTo("https://www.hybrx.it/dashboard");
+        assertThat(redirectFrom(PUBLIC, request)).isEqualTo("https://www.myono.it/dashboard");
     }
 
     /**
-     * Dal 12/11 gli indirizzi sono due: {@code www.myono.it}, e {@code www.hybrx.it} che le app installate prima
-     * del cambio di nome aprono ancora. Con uno solo configurato, i redirect dell'altro tornavano ad appoggiarsi
-     * sull'header {@code Host}, che è quello che S-111 aveva tolto.
+     * L'indirizzo pubblico può essere più di uno, separati da una virgola: dal 12/11 al 22/11 erano due, il sito e il
+     * dominio di prima del cambio di nome, che l'app vecchia apriva. Con uno solo configurato, i redirect dell'altro
+     * tornavano ad appoggiarsi sull'header {@code Host}, che è quello che S-111 aveva tolto.
      */
     @Test
     @DisplayName("con due indirizzi pubblici vale l'X-Forwarded-Host di ognuno dei due, e ognuno resta sul suo")
     void bothPublicHostsCount() throws Exception {
-        String both = "https://www.myono.it, https://www.hybrx.it";
+        String both = "https://www.myono.it, https://app.myono.it";
 
         assertThat(redirectFrom(both, fromTheEdge("10.0.0.9", "www.myono.it")))
                 .isEqualTo("https://www.myono.it/dashboard");
-        assertThat(redirectFrom(both, fromTheEdge("10.0.0.9", "www.hybrx.it")))
-                .isEqualTo("https://www.hybrx.it/dashboard");
+        assertThat(redirectFrom(both, fromTheEdge("10.0.0.9", "app.myono.it")))
+                .isEqualTo("https://app.myono.it/dashboard");
         assertThat(redirectFrom(both, fromTheEdge("10.0.0.9", "evil.example")))
                 .isEqualTo("https://10.0.0.9/dashboard");
         assertThat(redirectFrom(both, fromTheEdge("10.0.0.9", "evil.example, www.myono.it")))

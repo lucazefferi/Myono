@@ -757,14 +757,14 @@ di GitHub Actions (S-002) e il conto del fornitore del modello (S-239).
 - **Sforzo**: piccolo.
 
 ### S-030 — L'APK distribuito agli atleti pilota è una build di debug
-**MEDIO · VERIFICATO (workflow) · CORRETTO (build di release senza firma nel job che esegue npm e Gradle, firmata (zipalign, apksigner) nel job di pubblicazione con i segreti HYBRX_KEYSTORE_BASE64, HYBRX_KEYSTORE_PASSWORD, HYBRX_KEY_ALIAS, HYBRX_KEY_PASSWORD; senza segreti il job si ferma; versione = numero dell'esecuzione; release android-pilot al posto di android-debug; IPA in Release; la frase falsa sul keystore corretta in APP-MOBILE, prepare.mjs e mobile.yml. native-projects.test.mjs, vista fallire. Workflow non eseguito (CI senza minuti): arriva ai telefoni quando Luca carica i segreti e lo lancia da main, OPERAZIONI 6.3bis)**
+**MEDIO · VERIFICATO (workflow) · CORRETTO (build di release senza firma nel job che esegue npm e Gradle, firmata (zipalign, apksigner) nel job di pubblicazione con i segreti ‹NOME_DI_PRIMA›_KEYSTORE_BASE64, ‹NOME_DI_PRIMA›_KEYSTORE_PASSWORD, ‹NOME_DI_PRIMA›_KEY_ALIAS, ‹NOME_DI_PRIMA›_KEY_PASSWORD; senza segreti il job si ferma; versione = numero dell'esecuzione; release android-pilot al posto di android-debug; IPA in Release; la frase falsa sul keystore corretta in APP-MOBILE, prepare.mjs e mobile.yml. native-projects.test.mjs, vista fallire. Workflow non eseguito (CI senza minuti): arriva ai telefoni quando Luca carica i segreti e lo lancia da main, OPERAZIONI 6.3bis)**
 
 - **Dove**: `.github/workflows/mobile.yml:84-92` pubblica `app-debug.apk` nella release fissa
   `android-debug`. Il nome del file dice `not-for-distribution`, ma lo usano atleti veri.
 - **Scenario**: con il telefono di un atleta in mano e il debug USB attivo, `adb shell run-as
-  app.hybrx.mobile` legge i cookie della WebView, compreso `hybrx-remember` (30 giorni): account e
+  app.‹nome-di-prima›.mobile` legge i cookie della WebView, compreso `‹nome-di-prima›-remember` (30 giorni): account e
   dati sanitari. Un'app debuggable accetta anche un debugger.
-- **Correzione proposta**: una build release firmata (`HYBRX_KEYSTORE_*` dai segreti di GitHub) in un
+- **Correzione proposta**: una build release firmata (`‹NOME_DI_PRIMA›_KEYSTORE_*` dai segreti di GitHub) in un
   job manuale, e smettere di pubblicare il debug.
 - **Sforzo**: medio.
 - **Giro 2 (24/09), tre fatti nuovi**: (a) l'IPA pilota è compilata in `Debug` (`mobile.yml:101`) e si rifirma con un profilo di sviluppo, che porta `get-task-allow`: su iOS la stessa classe di rischio; (b) la frase «the keystore every Android SDK ships, the same one on every machine» (`APP-MOBILE.md:44-46`, `prepare.mjs:102-103`, `mobile.yml:63-66`) è falsa: Gradle genera un keystore di debug su ogni macchina che non ne ha uno, quindi o ogni runner firma con una chiave diversa (il pilota dopo non si installa sopra al precedente) o l'immagine del runner ne ha già uno, condiviso da chi la usa (PLAUSIBILE: non ho potuto vedere quale); (c) la pubblicazione parte da qualunque ramo (S-122).
@@ -843,7 +843,7 @@ di GitHub Actions (S-002) e il conto del fornitore del modello (S-239).
 - **Effetto**: sull'iPhone il ponte visibile è `CAPBridgeViewController`: `capacitorDidLoad` di
   `MyonoBridgeViewController` non gira, quindi (a) `CapacitorCookies` e `CapacitorHttp` di core restano
   chiamabili da uno script dell'origine (S-035: fissazione di sessione, lettura di `Set-Cookie` con i
-  cookie `HttpOnly`), (b) i cookie di sessione e `hybrx-remember` finiscono nel backup iCloud/locale
+  cookie `HttpOnly`), (b) i cookie di sessione e `‹nome-di-prima›-remember` finiscono nel backup iCloud/locale
   (S-124).
 - **Perché la prova non l'ha visto**: `native-projects.test.mjs:46-52` guarda lo storyboard e
   `AppDelegate.swift`, non chi crea il controller radice (generato oggi: 37 prove verdi).
@@ -2236,7 +2236,7 @@ di GitHub Actions (S-002) e il conto del fornitore del modello (S-239).
 - **Dove**: `prepare.mjs:25-46` tratta solo Android (S-031). Su iOS i cookie persistenti stanno in
   `Library` e Capacitor li copia anche in `HTTPCookieStorage`; il backup iCloud o locale li include.
   `APP-MOBILE.md` dice «no Android backup» e niente su iOS.
-- **Scenario**: un backup locale non cifrato su un PC condiviso contiene `hybrx-remember` (30 giorni);
+- **Scenario**: un backup locale non cifrato su un PC condiviso contiene `‹nome-di-prima›-remember` (30 giorni);
   un ripristino su un altro iPhone parte già dentro l'account.
 - **Correzione proposta**: escludere dal backup le cartelle dei dati web all'avvio
   (`isExcludedFromBackup`), da un `AppDelegate` scritto da `prepare.mjs`.
@@ -2254,7 +2254,7 @@ di GitHub Actions (S-002) e il conto del fornitore del modello (S-239).
 - **Effetto**: sull'iPhone il ponte visibile è `CAPBridgeViewController`: `capacitorDidLoad` di
   `MyonoBridgeViewController` non gira, quindi (a) `CapacitorCookies` e `CapacitorHttp` di core restano
   chiamabili da uno script dell'origine (S-035: fissazione di sessione, lettura di `Set-Cookie` con i
-  cookie `HttpOnly`), (b) i cookie di sessione e `hybrx-remember` finiscono nel backup iCloud/locale
+  cookie `HttpOnly`), (b) i cookie di sessione e `‹nome-di-prima›-remember` finiscono nel backup iCloud/locale
   (S-124).
 - **Perché la prova non l'ha visto**: `native-projects.test.mjs:46-52` guarda lo storyboard e
   `AppDelegate.swift`, non chi crea il controller radice (generato oggi: 37 prove verdi).
@@ -4308,7 +4308,7 @@ Nessuna voce CRITICA, ALTA, MEDIA o MORTA in quest'area.
 **MORTO · VERIFICATO (giro 10, 03/10: dipendenze di `mobile/`) + PLAUSIBILE (non visto su un telefono) · CORRETTO (potatura del giro 10, 03/10: il ramo Haptics di app.js tolto, EveryTapIsFeltTest aggiornata. DECISIONI 2026-10-03 (9))**
 
 - **Dove**: `app.js:6098-6102` (`tick`) e la strategia E di `haptic-test.js:69-75`.
-- **Perché**: l'app nativa include solo `@capacitor/app`, `@capacitor/browser`, `@hybrx/health`
+- **Perché**: l'app nativa include solo `@capacitor/app`, `@capacitor/browser`, `@‹nome-di-prima›/health`
   (`mobile/scripts/configure.mjs:33`, fissato da `mobile/tests/configuration.test.mjs:20`); `@capacitor/haptics` non è
   in `mobile/package.json`. `isPluginAvailable('Haptics')` è sempre falso (il controllo stesso è del 29/09, proprio perché
   il ponte rispondeva a qualunque nome).

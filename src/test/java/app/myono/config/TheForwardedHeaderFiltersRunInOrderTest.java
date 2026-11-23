@@ -21,7 +21,7 @@ class TheForwardedHeaderFiltersRunInOrderTest {
     void theHygieneRunsFirst() {
         SecurityConfig config = new SecurityConfig();
 
-        assertThat(config.forwardedHeaderHygiene("https://www.hybrx.it").getOrder())
+        assertThat(config.forwardedHeaderHygiene("https://www.myono.it").getOrder())
                 .isLessThan(config.forwardedHeaders().getOrder());
     }
 

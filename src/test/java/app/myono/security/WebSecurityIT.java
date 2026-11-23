@@ -140,6 +140,24 @@ class WebSecurityIT extends DatabaseIntegrationTestBase {
     }
 
     /**
+     * Il file che lascia all'app iPhone la password del sito (§92, 22/11) si legge senza accesso, ed è JSON.
+     *
+     * <p>Apple lo chiede senza credenziali: dietro l'accesso tornerebbe un rimando alla pagina di accesso, e iOS non
+     * proporrebbe mai la password dentro l'app, senza un errore da nessuna parte. L'elenco di {@code PublicPathsTest} dice
+     * che il percorso è aperto; questa prova lo chiede alla catena vera.
+     */
+    @Test
+    @DisplayName("il file per le password dell'app iPhone si legge senza accesso, ed è JSON")
+    void theAppleAssociationIsPublic() throws Exception {
+        mockMvc.perform(get("/.well-known/apple-app-site-association"))
+                .andExpect(status().isOk())
+                .andExpect(org.springframework.test.web.servlet.result.MockMvcResultMatchers.content()
+                        .contentTypeCompatibleWith(org.springframework.http.MediaType.APPLICATION_JSON))
+                .andExpect(org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath(
+                        "$.webcredentials.apps[0]").value("X83GFRVSRX.app.myono.mobile"));
+    }
+
+    /**
      * Signing out lands on the public page, not on the sign-in form.
      *
      * <p>Somebody pressing "esci" is not trying to get back in — if they were, they would not have

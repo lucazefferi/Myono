@@ -37,10 +37,10 @@ public class NativeAppAdvice {
      * caught by — and because the day the bridge changes shape, the page has to be able to tell an
      * old container from a new one.
      *
-     * <p>Two names since 12/11: the container says {@code MyonoApp}, and the builds installed before the
-     * change of name still say {@code HybrxApp}. The old one leaves this pattern when no such build is left.
+     * <p>One name since 22/11: the builds of before the change of name, with a token of their own, are no longer
+     * recognised - the app with the new identifier is the only one (DECISIONI 2026-11-22 (14)).
      */
-    static final Pattern CONTAINER = Pattern.compile("\\b(?:MyonoApp|HybrxApp)/(\\d+)\\b");
+    static final Pattern CONTAINER = Pattern.compile("\\bMyonoApp/(\\d+)\\b");
 
     private final String downloadUrl;
 

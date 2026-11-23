@@ -45,8 +45,8 @@ import jakarta.servlet.http.HttpServletResponse;
  *       prima. È lo stato dei giorni in cui i nameserver cambiano, e arrivano richieste dalle due strade;</li>
  *   <li>con il segreto e {@code APP_ORIGIN_AUTH_REQUIRED=true}: chi non lo porta riceve 403, tranne la GET
  *       delle pagine di salute che Railway chiama da sé. Così Cloudflare non si aggira dall'indirizzo di
- *       Railway. Vale per ogni host: un dominio che non passa da Cloudflare (quello di prima, che apre la build 55)
- *       prende 403 anche lui, e non si esenta per host, perché l'{@code Host} lo scrive chi chiama.</li>
+ *       Railway. Vale per ogni host: un dominio che non passa da Cloudflare prende 403 anche lui, e non si esenta
+ *       per host, perché l'{@code Host} lo scrive chi chiama.</li>
  * </ul>
  *
  * <p>Il segreto può essere due, separati da una virgola: il vecchio e il nuovo, per cambiarlo senza un'ora di 403

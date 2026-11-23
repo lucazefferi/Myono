@@ -103,7 +103,7 @@ class RememberMeTest {
         assertThat(read(Path.of("src/main/java/app/myono/security/SessionTerminator.java")))
                 .contains("SESSION_COOKIE = \"JSESSIONID\";")
                 .contains("new CookieClearingLogoutHandler(SESSION_COOKIE,")
-                .contains("GracefulRememberMeServices.COOKIE, GracefulRememberMeServices.COOKIE_BEFORE)");
+                .contains("new CookieClearingLogoutHandler(SESSION_COOKIE, GracefulRememberMeServices.COOKIE)");
     }
 
     /**

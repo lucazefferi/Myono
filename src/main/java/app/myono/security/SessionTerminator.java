@@ -55,8 +55,7 @@ public class SessionTerminator {
      * giro 3, S-178).
      */
     public static final LogoutHandler FORGET_THE_BROWSER = new CompositeLogoutHandler(
-            new CookieClearingLogoutHandler(SESSION_COOKIE,
-                    GracefulRememberMeServices.COOKIE, GracefulRememberMeServices.COOKIE_BEFORE),
+            new CookieClearingLogoutHandler(SESSION_COOKIE, GracefulRememberMeServices.COOKIE),
             new HeaderWriterLogoutHandler(new ClearSiteDataHeaderWriter(ClearSiteDataHeaderWriter.Directive.STORAGE)));
 
     /** How many accounts one query asks about: PostgreSQL takes at most 32,767 parameters. */

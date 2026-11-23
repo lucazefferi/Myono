@@ -52,7 +52,7 @@ class ADeletedAccountLeavesNothingInTheBrowserTest {
         assertThat(response.getHeader("Clear-Site-Data")).isEqualTo("\"storage\"");
         assertThat(Arrays.stream(response.getCookies()).filter(c -> c.getMaxAge() == 0)
                 .map(jakarta.servlet.http.Cookie::getName))
-                .containsExactlyInAnyOrder("JSESSIONID", "myono-remember", "hybrx-remember");
+                .containsExactlyInAnyOrder("JSESSIONID", "myono-remember");
         assertThat(SecurityContextHolder.getContext().getAuthentication()).isNull();
     }
 }

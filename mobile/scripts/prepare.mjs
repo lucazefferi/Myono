@@ -52,7 +52,7 @@ async function configureAndroidDataExtraction(manifestPath) {
 // attacker's account - or a stolen session. A plugin registered under the same name replaces the
 // core one in the bridge's table (Bridge.registerAllPlugins: core first, ours after) and has no
 // method to call; the interface goes as soon as the bridge exists, before the first page commits.
-const MAIN_ACTIVITY = `package app.hybrx.mobile;
+const MAIN_ACTIVITY = `package app.myono.mobile;
 
 import android.content.pm.ActivityInfo;
 import android.os.Bundle;
@@ -106,7 +106,7 @@ async function configureAndroidIcon() {
 }
 
 async function configureAndroidMainActivity() {
-  const path = 'android/app/src/main/java/app/hybrx/mobile/MainActivity.java';
+  const path = 'android/app/src/main/java/app/myono/mobile/MainActivity.java';
   const current = await readFile(path, 'utf8');
   if (!current.includes('class MainActivity extends BridgeActivity')) {
     throw new Error(`Native template changed: ${path}`);
@@ -129,25 +129,25 @@ async function configureAndroidMainActivity() {
  */
 async function configureAndroidRelease(path, env) {
   await replace(path, '        versionCode 1\n        versionName "1.0"',
-    `        versionCode ${Number(env.HYBRX_VERSION_CODE || 1)}\n` +
-    `        versionName "${(env.HYBRX_VERSION_NAME || '0.1.0').replace(/[^0-9A-Za-z.\-]/g, '')}"`);
+    `        versionCode ${Number(env.MYONO_VERSION_CODE || 1)}\n` +
+    `        versionName "${(env.MYONO_VERSION_NAME || '0.1.0').replace(/[^0-9A-Za-z.\-]/g, '')}"`);
   await replace(path, `    buildTypes {
         release {
             minifyEnabled false`, `    signingConfigs {
         release {
             // Read at build time, never stored here. Absent means an unsigned release, on purpose.
-            def store = System.getenv("HYBRX_KEYSTORE_PATH")
+            def store = System.getenv("MYONO_KEYSTORE_PATH")
             if (store) {
                 storeFile file(store)
-                storePassword System.getenv("HYBRX_KEYSTORE_PASSWORD")
-                keyAlias System.getenv("HYBRX_KEY_ALIAS")
-                keyPassword System.getenv("HYBRX_KEY_PASSWORD")
+                storePassword System.getenv("MYONO_KEYSTORE_PASSWORD")
+                keyAlias System.getenv("MYONO_KEY_ALIAS")
+                keyPassword System.getenv("MYONO_KEY_PASSWORD")
             }
         }
     }
     buildTypes {
         release {
-            signingConfig System.getenv("HYBRX_KEYSTORE_PATH") ? signingConfigs.release : null
+            signingConfig System.getenv("MYONO_KEYSTORE_PATH") ? signingConfigs.release : null
             minifyEnabled false`);
 }
 
@@ -398,7 +398,13 @@ for (const platform of platforms) {
     info.UISupportedInterfaceOrientations = ['UIInterfaceOrientationPortrait'];
     await writeFile(plistPath, plist.build(info) + '\n');
     await configureIosItalian();
-    const entitlements = { 'com.apple.developer.healthkit': true };
+    // Associated Domains for the passwords only (§92, 22/11): with webcredentials iOS offers to save and fill the
+    // password of the site the app opens, which it does not do inside an app the site has not named. Not applinks:
+    // that would open the site's links in the app. The site's half is /.well-known/apple-app-site-association.
+    const entitlements = {
+      'com.apple.developer.healthkit': true,
+      'com.apple.developer.associated-domains': [`webcredentials:${new URL(config.server.url).host}`],
+    };
     await writeFile('ios/App/App/App.entitlements', plist.build(entitlements) + '\n');
     await configureIosPrivacyManifest();
     await configureIosBridge();
@@ -410,9 +416,9 @@ for (const platform of platforms) {
     // The build number and the version, as Android's (configureAndroidRelease): the template says 1 and 1.0, and
     // TestFlight refuses a second upload with a build number it already has (19/10). Apple wants the version as
     // up to three integers, so only digits and dots survive.
-    const build = Number(process.env.HYBRX_VERSION_CODE || 1);
-    if (!Number.isInteger(build) || build < 1) throw new Error('Invalid HYBRX_VERSION_CODE');
-    const version = (process.env.HYBRX_VERSION_NAME || '0.1.0').replace(/[^0-9.]/g, '');
+    const build = Number(process.env.MYONO_VERSION_CODE || 1);
+    if (!Number.isInteger(build) || build < 1) throw new Error('Invalid MYONO_VERSION_CODE');
+    const version = (process.env.MYONO_VERSION_NAME || '0.1.0').replace(/[^0-9.]/g, '');
     project = project.replace(/CURRENT_PROJECT_VERSION = [^;]+;/g, `CURRENT_PROJECT_VERSION = ${build};`)
       .replace(/MARKETING_VERSION = [^;]+;/g, `MARKETING_VERSION = ${version};`);
     await writeFile('ios/App/App.xcodeproj/project.pbxproj', project);

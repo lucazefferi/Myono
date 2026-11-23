@@ -3146,7 +3146,7 @@ interruttori di produzione erano variabili su Railway che scavalcavano il valore
 connettore dà - i nomi, i log, il dominio - e i due che non si vedevano chiesti a Luca: 1000 chiamate confermato, e
 `SUPPORT_EMAIL` resta su Railway (*«Ma non avevamo detto che le email rimangono su railway?»*).
 - `application-prod.properties` scrive fissi i cinque valori che in produzione sono diversi (le 1000 chiamate, i 10
-  milioni di token, il pilota della Salute acceso, `https://www.myono.it,https://www.hybrx.it`, `/data/fit`); il modello, l'orario della notte
+  milioni di token, il pilota della Salute acceso, `https://www.myono.it,https://www.‹nome-di-prima›.it`, `/data/fit`); il modello, l'orario della notte
   e la soglia delle richieste lente, uguali al codice, stanno in `application.properties`.
 - Su Railway restano `OPENAI_API_KEY`, `DB_URL`, `DB_USER`, `DB_PASSWORD`, le email (`SUPPORT_EMAIL` e, dal 22/11,
   `ADMIN_ACCOUNTS` al posto di `AI_UNLIMITED_ACCOUNTS` e `AI_CONTEXT_ACCOUNTS`) e le `RAILWAY_*`.
@@ -3655,7 +3655,7 @@ su molti telefoni non si sente.
 **Il 02/11, lanciato** (Luca: *«Allora lancia anche workflow mobile in main»*). Il primo giro si è fermato su `npm audit` (`glob` e
 `minimatch` con avvisi nuovi: due override esatti, `docs/prodotto/APP-MOBILE.md`); il secondo ha caricato la build 55 (0.1.55,
 commit `07cd7484`) su TestFlight. **Resta Android**: la pubblicazione dell'APK firmato si è fermata perché su GitHub mancano i
-segreti della chiave (`HYBRX_KEYSTORE_BASE64`, `HYBRX_KEYSTORE_PASSWORD`, `HYBRX_KEY_ALIAS`, `HYBRX_KEY_PASSWORD`): li aggiunge
+segreti della chiave (`‹NOME_DI_PRIMA›_KEYSTORE_BASE64`, `‹NOME_DI_PRIMA›_KEYSTORE_PASSWORD`, `‹NOME_DI_PRIMA›_KEY_ALIAS`, `‹NOME_DI_PRIMA›_KEY_PASSWORD`): li aggiunge
 Luca, poi si rilancia il workflow. Il conto dei minuti: un giro completo costa circa 35-40 centesimi dei $12 al mese del piano
 gratuito, quasi tutti per la build su Mac.
 
@@ -4323,12 +4323,12 @@ queste sessioni alcuni siti non si aprono); la 43, di Michael Pollan, è un cons
 
 **Se non si fa.** Le frasi restano un file.
 
-## 89. Il bundle id da `app.hybrx.mobile` a Myono: un'app nuova, il profilo di firma e i segreti — *per Luca (12/11)*
+## 89. Il bundle id da `app.‹nome-di-prima›.mobile` a Myono: un'app nuova, il profilo di firma e i segreti — *il codice è pronto sul ramo `mobile-myono` (22/11); restano i passi di Luca*
 
 **Chiesto** (Luca, 12/11): *«Ok quindi poi dovrò rifare i certificati, fare una nuova app su TestFlight e rinominare i
 segreti»*, *«mettilo in da fare per Luca»*. Il 12/11 è cominciato il cambio dei nomi interni al nome nuovo (DECISIONI
 2026-11-12 (1), stato nome per nome in [`REBRANDING.md`](REBRANDING.md) §3.2); l'unico nome lasciato apposta è il *bundle
-id* dell'app, `app.hybrx.mobile`, e su Android l'`applicationId` uguale, perché cambiarlo non è una build nuova: è un'app
+id* dell'app, `app.‹nome-di-prima›.mobile`, e su Android l'`applicationId` uguale, perché cambiarlo non è una build nuova: è un'app
 nuova.
 
 **Cosa c'è da fare, quando Luca decide di cambiarlo.** Sono passi suoi, su account che ha solo lui:
@@ -4337,41 +4337,73 @@ nuova.
   scaduto (dura un anno) si riusa, e si rifà solo il profilo. I tester si invitano di nuovo, e il telefono chiede di nuovo
   i permessi di Salute, perché per iOS è un'altra app. I passi sono quelli di `docs/prodotto/APP-MOBILE.md`, «TestFlight».
 - **Android.** Un'app nuova su Google Play con l'`applicationId` nuovo; la chiave di firma può restare la stessa.
-- **I segreti su GitHub.** GitHub non rinomina un segreto e non ne mostra il valore: quelli con il nome `HYBRX_*`
-  (`HYBRX_IOS_CERT_P12_BASE64`, `HYBRX_IOS_CERT_PASSWORD`, `HYBRX_IOS_PROFILE_BASE64`, `HYBRX_ASC_*`, `HYBRX_KEYSTORE_*`, e
-  la variabile `HYBRX_IOS_TEAM_ID`) si ricreano con il nome nuovo incollando di nuovo i file. Quel giorno il profilo è
+- **I segreti su GitHub.** GitHub non rinomina un segreto e non ne mostra il valore: quelli con il nome `‹NOME_DI_PRIMA›_*`
+  (`‹NOME_DI_PRIMA›_IOS_CERT_P12_BASE64`, `‹NOME_DI_PRIMA›_IOS_CERT_PASSWORD`, `‹NOME_DI_PRIMA›_IOS_PROFILE_BASE64`, `‹NOME_DI_PRIMA›_ASC_*`, `‹NOME_DI_PRIMA›_KEYSTORE_*`, e
+  la variabile `‹NOME_DI_PRIMA›_IOS_TEAM_ID`) si ricreano con il nome nuovo incollando di nuovo i file. Quel giorno il profilo è
   comunque nuovo, quindi è il momento giusto per farlo una volta sola. Claude cambia i nomi nel workflow `mobile` nello
-  stesso momento, e il valore di `HYBRX_APP_ID`.
-- **Il server.** Deve riconoscere per un periodo tutte e due le app; chi ha la vecchia la disinstalla a mano, perché un
-  bundle id nuovo non arriva come aggiornamento.
-- **Quello che il server tiene per la build di prima, da togliere insieme** (Luca, 14/11: *«lo toccheremo insieme quando
-  faccio la build»*). È l'elenco delle eccezioni della prova del nome (`TheOldNameIsGoneTest.KEPT_FOR_THE_BUILD`), e
-  ognuna va via con la sua riga: il dominio di prima in `app.public-base-url` (`application-prod.properties`) e sul
+  stesso momento, e il valore di `‹NOME_DI_PRIMA›_APP_ID`.
+- **Il server.** Riconosceva per un periodo tutte e due le app; dal 22/11, sul ramo `mobile-myono`, solo la nuova (Luca: *«sul
+  branch mobile-myono non ci deve essere più [il nome di prima]»*, DECISIONI 2026-11-22 (14)). Chi ha la vecchia la disinstalla
+  a mano, perché un bundle id nuovo non arriva come aggiornamento.
+- **Quello che il server teneva per la build di prima: tolto il 22/11 sul ramo** (era *«lo toccheremo insieme quando faccio
+  la build»*, 14/11). Erano le eccezioni della prova del nome, che ora non ne ha più per la build: il dominio di prima in `app.public-base-url` (`application-prod.properties`) e sul
   servizio di Railway; il marcatore dell'app di prima in `NativeAppAdvice.CONTAINER`; il plugin della salute di prima,
   cercato in `app.js`, `health-sync.js` e `run.js`; i due cookie di prima (`GracefulRememberMeServices.COOKIE_BEFORE`,
   `LookCookie.NAME_BEFORE`); il progetto `mobile/` e i workflow `ci.yml` e `mobile.yml`, con i nomi dei segreti.
 
+**Il 22/11, la parte di Claude, sul ramo `mobile-myono`** (Luca: *«Crea un branch dove applichi tutta la modifica mobile di
+capacitor per togliere tutti i vecchi riferimenti [...] Tienilo lì»*): l'identificativo `app.myono.mobile` (iPhone e Android),
+il pacchetto Android `app.myono.mobile`, le variabili e i segreti dei workflow `MYONO_*`, e tolto dal plugin quello che portava
+dentro i file del nome di prima (un'app nuova non li ha mai). `TheOldNameIsGoneTest` legge ora anche `mobile/` e i workflow.
+Il ramo **resta lì** finché Luca non ha fatto i suoi passi su Apple e GitHub: unito prima, il workflow cercherebbe segreti
+che non ci sono. I passi di Luca, dalla scheda nuova all'App Store e al Play Store, sono in `docs/prodotto/APP-MOBILE.md`,
+«L'app nuova, dalla beta all'App Store e al Play Store». **Resta di Claude**, quando si arriva al Play Store: il lavoro del
+workflow che costruisce e firma l'`.aab`, che il Play Store vuole al posto dell'`.apk` del pilota. E, quando la build 55 non
+c'è più, la pulizia del server nell'elenco qui sopra.
+
+**Il nome di prima non deve comparire più da nessuna parte** (Luca, 22/11: *«l'importante è che non compaia mai [il nome di
+prima], quindi poi dobbiamo far sparire da tutte le parti [il nome di prima], anche variabili d'ambiente, segreti GitHub, su Apple»*; il certificato di distribuzione
+si riusa, perché è intestato all'account e non all'app). In tre tempi:
+1. **L'app nuova** (con Claude collegato a Claude desktop): la scheda vecchia su App Store Connect rinominata, l'App ID
+   `app.myono.mobile`, il profilo «Myono App Store», la scheda nuova, una chiave di App Store Connect nuova chiamata «Myono»,
+   la variabile e i segreti `MYONO_*` su GitHub; poi il ramo `mobile-myono` su `main` e la build su TestFlight; i tester
+   installano l'app nuova e cancellano la vecchia (anche l'`.apk` di prova su Android, `app.‹nome-di-prima›.mobile`).
+2. **La pulizia**: sul server è fatta il 22/11 sul ramo `mobile-myono` (il dominio in `app.public-base-url`, il marcatore, il
+   plugin, i due cookie, i testi dell'accordo dei tester e i documenti: DECISIONI 2026-11-22 (14)), e arriva con l'unione;
+   la build 55 si ferma lì. Restano, alla fine: su Railway il dominio `www.‹nome-di-prima›.it`, e ogni variabile il cui nome o valore ha ancora il nome di prima (le guarda Luca: Claude non
+   legge le variabili); su Cloudflare il dominio di prima fra quelli del widget Turnstile; su Aruba i DNS del dominio di prima (e il dominio,
+   se Luca lo lascia scadere); su Apple la scheda vecchia (*Remove App*, se non è mai andata in revisione), l'App ID
+   `app.‹nome-di-prima›.mobile`. **Fatti il 22–23/11**: su GitHub i segreti `‹NOME_DI_PRIMA›_*` e la variabile
+   `‹NOME_DI_PRIMA›_IOS_TEAM_ID` cancellati (Luca: *«cancella tutto»*; fino all'unione di `mobile-myono` il workflow `mobile` di
+   `main`, che li legge ancora, non pubblica); su Apple la chiave «GitHub» revocata e il profilo vecchio tolto (23/11). Restano la
+   scheda vecchia e l'App ID, che vanno con la build 55. Nella stessa PR **via la variabile `APP_ORIGIN_AUTH_REQUIRED`, come in
+   Fedelix** (Luca, 22/11: *«su Fedelix non c'è quindi non ci deve essere nemmeno qui»*): il controllo si accende **con il profilo
+   `prod`**, quello con cui l'app parte su Railway: lì il segreto è obbligatorio (senza `APP_ORIGIN_AUTH_SECRET` l'app non parte)
+   e chi non lo porta prende sempre 403, tranne le pagine di salute. Senza il profilo, sul computer di sviluppo, è spento; le prove
+   lo costruiscono acceso (in Fedelix `WebConfig.edgeSettings`, con i profili `test` e `production`, decisione del 7/11). Niente
+   interruttore: il giorno che Cloudflare avesse un guasto, si rimedia con un rilascio.
+3. **Gli store**: la beta esterna, la revisione dell'App Store, il Play Store (`APP-MOBILE.md`).
+
 **Se non si fa.** Niente che un atleta veda: il bundle id si legge solo su App Store Connect e nelle impostazioni di firma.
 Resta l'ultimo posto dove c'è scritto il nome di prima.
 
-## 92. La password salvata nell'app nativa: il collegamento fra l'app e il sito — *per Luca (13/11)*
+## 92. La password salvata nell'app nativa: il collegamento fra l'app e il sito — *iPhone fatto sul ramo `mobile-myono` (22/11); Android aspetta il §64*
 
 **Chiesto** (Luca, 13/11): *«Sarebbe mettere ricordami e la memorizzazione della password anche per l'app nativa»*. Il
-«ricordami» è fatto: nell'app «Mantieni l'accesso» parte spuntato (DECISIONI 2026-11-13 (7)). La password no, e non dipende
+«ricordami» è fatto: nell'app «Mantieni l'accesso» parte spuntato (DECISIONI 2026-11-13 (7)). La password non dipende
 dalla pagina: il campo è già `autocomplete="current-password"`. iOS propone di salvare e di riempire una password dentro
 un'app solo se l'app e il sito si dichiarano a vicenda; Android lo stesso, per usare quella già salvata in Chrome.
 
-**Cosa c'è da fare.**
-- **Apple, un passo di Luca.** Sull'App ID `app.hybrx.mobile` (developer.apple.com, Identifiers) si accende la capacità
-  **Associated Domains**, e si rigenera il profilo App Store; il profilo nuovo va nel segreto `HYBRX_IOS_PROFILE_BASE64`.
-  Senza la capacità nel profilo la firma fallisce: per questo il resto non parte prima.
-- **Claude, dopo.** L'entitlement `com.apple.developer.associated-domains` con `webcredentials:www.myono.it` in
-  `mobile/scripts/prepare.mjs` e nel `codesign` del workflow `mobile`; il server pubblica
-  `/.well-known/apple-app-site-association` con `TEAMID.app.hybrx.mobile` (il Team ID è già nella variabile
-  `HYBRX_IOS_TEAM_ID`), pubblico e senza accesso.
+**Fatto il 22/11 (DECISIONI 2026-11-22 (13)).** L'App ID nuovo `app.myono.mobile` è nato con HealthKit **e** Associated
+Domains (*«Sì, insieme»*), e il profilo «Myono App Store» li ha tutti e due. Sul ramo `mobile-myono`: l'entitlement
+`webcredentials:www.myono.it` nella build e nella firma di TestFlight, e il server che pubblica
+`/.well-known/apple-app-site-association` con `X83GFRVSRX.app.myono.mobile`. Si vede funzionare con la prima build
+dell'app nuova su TestFlight, dopo l'unione a `main` e il deploy.
+
+**Cosa resta.**
 - **Android, con il §64.** `/.well-known/assetlinks.json` con l'impronta SHA-256 della chiave di firma, che arriva con le
   chiavi Android.
-- Da fare insieme al §89 se il bundle id cambia: l'App ID nuovo nasce già con la capacità.
+- **La prova sul telefono**, con la build nuova: uscire, rientrare, e vedere l'iPhone proporre la password di www.myono.it.
 
 **Se non si fa.** Nell'app si scrive la password a mano ogni volta che si esce; con «Mantieni l'accesso» spuntato succede di
 rado (cambio password, un altro telefono, trenta giorni senza aprire l'app).
@@ -4458,19 +4490,19 @@ sicurezza (DECISIONI 2026-11-14 (10)): la parte che solo Cloudflare chiude, e la
    del piano Free su `/login` e `/register` (20 richieste in 10 s per IP, come Fedelix); Bot Fight Mode **spento** (bloccherebbe
    l'app nativa).
 3. L'app nuova: App ID con HealthKit, profilo, app su App Store Connect e Google Play con il bundle id nuovo; i segreti GitHub
-   `MYONO_*` (§89). Il server di oggi riconosce già la build nuova (`MyonoApp/1`, `MyonoHealth`): si pubblica su TestFlight e si
-   invitano i tester prima del passaggio, e per qualche giorno le due app funzionano insieme.
+   `MYONO_*` (§89). Il server riconosce la build nuova (`MyonoApp/1`, `MyonoHealth`); dal 22/11, sul ramo, solo quella: la
+   build 55 si ferma all'unione.
 
 **Il ramo, Claude (spento finché non serve):**
 - il lotto A, copiato da Fedelix: `EdgeFilter` (403 senza `X-Origin-Auth`, tranne le pagine di salute di Railway),
   `ClientIpResolver` che legge `CF-Connecting-IP` solo con il segreto giusto e mai `X-Forwarded-For`, Turnstile sulla
   registrazione (Managed, `siteverify`, niente lasciapassare se Cloudflare non risponde) e sul login oltre i limiti;
-- la pulizia della build 55 (§89): via il dominio di prima, il marcatore, il plugin e i due cookie di prima; in `mobile/` il
+- la pulizia della build 55 (§89), **fatta il 22/11 sul ramo `mobile-myono`**: via il dominio di prima, il marcatore, il plugin e i due cookie di prima; in `mobile/` il
   bundle id `app.myono.mobile` e il namespace nuovo; nei workflow i segreti `MYONO_*`; `TheOldNameIsGoneTest` senza
   `KEPT_FOR_THE_BUILD`.
 
 **Il giorno del passaggio (mezz'ora):** copia del database; avviso ai tester; i segreti su Railway (`X-Origin-Auth`, Turnstile) e
-su GitHub; unione del ramo e deploy `SUCCESS`; via da Railway `www.hybrx.it` e il dominio `*.up.railway.app`; prova dell'app nuova
+su GitHub; unione del ramo e deploy `SUCCESS`; via da Railway `www.‹nome-di-prima›.it` e il dominio `*.up.railway.app`; prova dell'app nuova
 e del sito da Cloudflare, con i log aperti. Chi aveva «Mantieni l'accesso» con il cookie di prima rifà l'accesso una volta.
 
 **Se non si fa.** L'IP del client resta forse falsificabile, i file statici costano senza tetto, Cloudflare si aggira dall'indirizzo
@@ -4486,7 +4518,7 @@ di Aruba da controllare prima e quello di Cloudflare dopo (fedelix.it fatto il 2
 nameserver di Cloudflare con tutti i record firmati, e `myono.it/cdn-cgi/trace` risponde da Cloudflare (`h=www.myono.it`, cioè
 passato dal reindirizzamento, `colo=MXP`, `visit_scheme=https`, HTTP/3); con nessun `Origin secret did not match` nei registri,
 il segreto combacia; l'obbligo (`APP_ORIGIN_AUTH_REQUIRED`) solo dopo l'uscita della build 55, che apre
-`www.hybrx.it`; la pulizia della build 55 e l'app nuova. Il piano intero, rivisto da tre revisioni il 21/11, è in `OPERAZIONI.md`
+`www.‹nome-di-prima›.it`; la pulizia della build 55 e l'app nuova. Il piano intero, rivisto da tre revisioni il 21/11, è in `OPERAZIONI.md`
 §10ter. L'informativa che nomina Cloudflare (la 1.34) è scritta e va in produzione con la PR #150, prima dei nameserver.
 
 ## 96. Il resto del lotto B: il tetto di richieste per atleta, e i rifiuti che si vedono — *fatto: il 15/11 il disco sulle foto, il conto in misura e i rifiuti che si vedono; il 22/11 il rifiuto acceso*
@@ -4700,7 +4732,7 @@ ragione va in `docs/DECISIONI.md`. Il dettaglio di ogni sessione è nella §6, s
 | **§67** | Il messaggio per i tester | in tre card, una alla volta, con «Accetta e continua», le frecce per rileggere, la spunta finale con data e ora, **prima dell'onboarding** (§67b); la prima versione è sul ramo `messaggio-tester`, fuori da `main` | il via di Luca per spingerlo, e i valori del test | deciso il 04/11, da implementare |
 | **§68** | Le spunte di riservatezza e non concorrenza | due spunte al primo accesso, l'accettazione registrata con la versione | i testi da Luca, e un avvocato | decise (03/11), da fare |
 | **§69** | Le misure contro chi copia | il marchio registrato, la PEC a se stessi con i materiali, il segreto commerciale protetto, l'accordo con i coach, il tentativo di copia da un avvocato | Luca, e un avvocato | decise (03/11), da fare |
-| **§64** | La firma di Android | mancano su GitHub i quattro segreti della chiave (`HYBRX_KEYSTORE_BASE64`, `HYBRX_KEYSTORE_PASSWORD`, `HYBRX_KEY_ALIAS`, `HYBRX_KEY_PASSWORD`); poi si rilancia il workflow `mobile` | Luca, per i segreti | in lista (04/11) |
+| **§64** | La firma di Android | mancano su GitHub i quattro segreti della chiave (`‹NOME_DI_PRIMA›_KEYSTORE_BASE64`, `‹NOME_DI_PRIMA›_KEYSTORE_PASSWORD`, `‹NOME_DI_PRIMA›_KEY_ALIAS`, `‹NOME_DI_PRIMA›_KEY_PASSWORD`); poi si rilancia il workflow `mobile` | Luca, per i segreti | in lista (04/11) |
 | ~~**§70**~~ | ~~Il pallino sul fumetto di Myono quando il coach ha scritto~~ | fatta: ogni messaggio del coach non visto, anche di Java, con il rimbalzo ogni dieci secondi; si spegne aprendo la chat, dove i messaggi nuovi portano «Nuovo» (V207) | — | **fatta (05/11)** |
 | **§71** | ~~«La tua settimana tipo»~~, poi il rilascio dopo «Via gli orari» | la pagina degli orari se n'è andata il 13/11 (DECISIONI 2026-11-13 (25)); restano il `DROP` delle colonne delle ore e di `users.never_train_days`, e l'alias `POST /orari/giorno` | il via di Luca, dopo il deploy `SUCCESS` | superata (13/11), resta il rilascio dopo |
 | **§72** | I «?» che restano, e «Modifica» su un piano generato | sessanta frasi da accorciare; cosa vuol dire modificare un piano generato | Luca per la modifica | decisi (04/11), da fare |
@@ -4717,7 +4749,7 @@ ragione va in `docs/DECISIONI.md`. Il dettaglio di ogni sessione è nella §6, s
 | **§86** | Niente più ricaricamenti | fatto il nero fra due pagine; restano i moduli di Home, Calendario e Chat, poi le altre pagine una alla volta | — | in corso (08/11) |
 | **§87** | Una regola fissa per una disciplina in un giorno | «la domenica mai palestra» in «Organizza», per tutte le settimane | il mock, poi Luca | mock prima (08/11) |
 | **§88** | La frase del mattino | le cinquanta frasi di `FRASI-DEL-MATTINO.md`, una al giorno, nella notifica (dopo la §75) o sulla Home; le «estratto» da controllare sulla fonte, la 43 a Davide | Luca: dove e come gira | in lista (09/11) |
-| **§89** | Il bundle id a Myono | app nuova su App Store Connect e Google Play, profilo di firma nuovo, segreti `HYBRX_*` ricreati con il nome nuovo | Luca | per Luca |
+| **§89** | Il bundle id a Myono | il codice pronto sul ramo `mobile-myono` (22/11): `app.myono.mobile`, i segreti `MYONO_*`; restano l'App ID, il profilo, la scheda nuova su App Store Connect e i segreti su GitHub; poi l'`.aab` per il Play Store | Luca | codice pronto (22/11) |
 | **§95** | Cloudflare davanti e l'app nuova, in un passaggio unico | zona, regole, reindirizzamento e Turnstile su Cloudflare fatti (21/11); la porta su main con il segreto su Railway, l'informativa 1.34; restano i nameserver, `www` e `myono.it` arancioni dopo il certificato, il DNSSEC, Turnstile nelle pagine, l'app nuova e la pulizia della build 55 | Luca: i nameserver su Aruba | in corso (21/11) |
 | **§96** | Il resto del lotto B | ~~il disco sulle altre foto, il conto in misura, i 429 e 503 che si vedono~~ fatti il 15/11; ~~il rifiuto acceso~~ fatto il 22/11, con i tetti di prima | — | fatto (22/11) |
 | **§97** | I piani nell'app | ~~il Premium nel codice~~, ~~i tetti per piano~~ (con le 3 foto al mese del Gratuito), ~~il Gratuito senza AI automatica~~, ~~la prova di 14 giorni~~ (lotto 3; resta cosa vede quando finisce), ~~la riorganizzazione per piano~~ e ~~le funzioni per piano~~ (lotto 6), ~~il tetto di spesa al mese~~, ~~l'avviso e il blocco visibile, «I piani»~~ (lotto 5, 22/11), ~~la pagina «Utenti»~~ e ~~la pagina «App»~~ (lotti 2 e 7, 22/11) | i pagamenti veri | in corso (22/11): lotti 2, 3, 4, 5, 6 e 7 fatti |
