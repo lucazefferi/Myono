@@ -42,6 +42,26 @@ public class HealthSleepService {
         this.enabled = enabled;
     }
 
+    /**
+     * Le notti arrivate per la prima volta (23/11): chi le aspettava - il buongiorno scritto senza la notte appena passata,
+     * {@code DayBookends} - riprende i suoi consigli. Pubblicato dentro alla transazione del salvataggio, ascoltato dopo il
+     * commit. Un setter e non il costruttore, come {@code DayBookends.setPlanFeatures}: le prove che costruiscono la classe a
+     * mano restano com'erano, e senza Spring non si pubblica niente.
+     */
+    private org.springframework.context.ApplicationEventPublisher events = event -> { };
+
+    @org.springframework.beans.factory.annotation.Autowired
+    public void setEvents(org.springframework.context.ApplicationEventPublisher events) {
+        this.events = events;
+    }
+
+    /** Le notti scritte da una lettura che prima non c'erano, con almeno un minuto di sonno. */
+    public record NightsArrived(UUID userId, java.util.Set<LocalDate> dates) {
+        public NightsArrived {
+            dates = dates == null ? java.util.Set.of() : java.util.Set.copyOf(dates);
+        }
+    }
+
     @Transactional
     public void save(UUID userId, HealthSleepUpload upload, String zone, Instant observedAt,
             List<HealthReadWindow> plan) {
@@ -62,7 +82,23 @@ public class HealthSleepService {
         if (!consents.readUnderConsent(userId, HealthConsentRepository.SLEEP, observedAt)) {
             throw new NoHealthConsent();
         }
+        // Quali notti sono nuove, prima di scriverle: una lettura sola sull'intervallo della lettura.
+        java.util.Set<LocalDate> before = new HashSet<>();
+        if (!upload.nights().isEmpty()) {
+            LocalDate first = seen.stream().min(LocalDate::compareTo).orElseThrow();
+            LocalDate last = seen.stream().max(LocalDate::compareTo).orElseThrow();
+            repository.nightsBetween(userId, first, last).forEach(night -> before.add(night.date()));
+        }
         repository.save(userId, upload.provider(), zone, observedAt, upload.nights());
+        java.util.Set<LocalDate> arrived = new HashSet<>();
+        for (var night : upload.nights()) {
+            if (night.minutes() > 0 && !before.contains(night.date())) {
+                arrived.add(night.date());
+            }
+        }
+        if (!arrived.isEmpty()) {
+            events.publishEvent(new NightsArrived(userId, arrived));
+        }
     }
 
     @Transactional(readOnly = true)

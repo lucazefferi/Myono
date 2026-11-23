@@ -216,6 +216,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-11-22 (2) — Un allenamento si legge con i dati che ha: in chat la lettura senza ripetere lo schermo, in Home il commento ragionato e la richiesta degli screenshot
 - 2026-11-22 (3) — «Attività recenti»: «Carica foto, screen o file .FIT» è la tessera di «Avvia o registra», il commento sta sopra «Il giorno prima», via «Registra un allenamento» e «programma»
 - 2026-11-22 (6) — I prompt in sinergia: una lettura per ogni superficie, la Home e la chat si conoscono, il consiglio in testa tocca tutte le aree
+- 2026-11-23 (3) — Il sonno di stanotte nel buongiorno: se non è arrivato lo dice, e quando arriva il coach riprende i consigli
 
 ### Allenamenti, schede, programmi, calendario e percorso dell'atleta
 
@@ -1017,6 +1018,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-11-22 (12) — L'app nuova `app.myono.mobile` su un ramo suo: il progetto mobile senza il nome di prima, e la strada fino agli store
 - 2026-11-22 (13) — La password del sito dentro l'app iPhone: Associated Domains per le sole password, e il file che nomina l'app
 - 2026-11-22 (14) — Il nome di prima sparisce anche per l'app vecchia: il server riconosce solo l'app nuova, l'accordo dei tester e i documenti dicono Myono
+- 2026-11-23 — I permessi di Salute in un foglio solo, e una lettura interrotta riparte da quella che non ha finito
 
 ### Sicurezza, dati e produzione
 
@@ -1106,6 +1108,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-11-20 (7) — La Home legge una volta la settimana della carta e l'ultimo check-up: quattro letture in meno, e il tetto scende a 60
 - 2026-11-15 (9) — Il blocco del disco esce dall'app: a guardare il volume del database è un monitor su Railway
 - 2026-11-13 (27) — Strava se ne va del tutto: gli allenamenti importati si cancellano, e il nome resta solo nella storia
+- 2026-11-23 (2) — «Mantieni l'accesso» non si perde più dopo un deploy: tre richieste insieme non sembrano un furto
 
 ### Dalla specifica (agosto): le deviazioni e le decisioni di allora
 
@@ -51431,6 +51434,116 @@ il gettone non arriva; iPhone le lascia passare. Se la registrazione dall'app An
 (un indirizzo dalla cattiva reputazione), si toglie la variabile, e si torna a prima in un minuto. **Provato da Luca la sera
 stessa, dopo il deploy**: il riquadro si spunta da solo nel browser del telefono e anche dentro l'app Android, senza aprire il
 browser esterno.
+
+## 2026-11-23 (3) — Il sonno di stanotte nel buongiorno: se non è arrivato lo dice, e quando arriva il coach riprende i consigli
+
+**Riferito** (Luca, 23/11, con il buongiorno delle 08:03 di Davide): *«Nel messaggio del buongiorno menziona il dato di sonno
+della notte precedente come se fosse l'attuale, non va bene»*. Il buongiorno diceva «il telefono rileva 4h49 di sonno», e la
+notte di stanotte (3h22) è arrivata alle 08:24, quando Davide ha aperto l'app: il telefono manda il sonno solo allora, e alle 8
+di solito non c'è. **La causa**: `RecoveryFacts` scriveva «Sleep, night ending 2026-11-22: 4h49» - la data giusta, ma il
+modello la leggeva come stanotte. Poi Luca: *«deve scrivere tipo "il sonno di stanotte non è ancora arrivato, per ora compila il
+check-up e appena arriva il sonno di stanotte lo considero per aggiustare la tua giornata" e appena entra sonno nuovo messaggio
+in chat che lo integra nei consigli che ha dato prima confermandoli o modificandoli»*.
+
+**La riga del sonno.** Stanotte è solo la notte che finisce oggi. Se non c'è: «last night: not received from the phone yet»
+(`RecoveryFacts.NOT_RECEIVED`), poi l'ultima misurata con il suo nome calcolato in Java («the night before last», «the night
+that ended 3 days ago») e «never present it as last night's sleep». Vale per ogni superficie che legge il blocco (chat, riquadri,
+buongiorno).
+
+**Il buongiorno lo dice.** Nelle regole dell'apertura (`DayBookends.Moment.OPENING`): con il sonno di stanotte non arrivato, una
+frase - appena arriva la notte la userà per aggiustare la giornata, e senza il check-up di oggi è il check-up che aiuta intanto.
+Un buongiorno scritto con quella riga nel contesto **segna la promessa** (`coach_nudges`, `SLEEP_REPLY`, `promised:` e il giorno).
+
+**E quando arriva, un messaggio.** `HealthSleepService.save` pubblica `NightsArrived` con le notti scritte per la prima volta
+(una lettura dell'intervallo prima di scrivere; una notte riletta a ogni apertura non conta più). `DayBookends.onNightArrived`
+scrive il quarto messaggio della giornata (`Moment.SLEEP`, `service:day-sleep`, il segno «Sonno» in cima alla chat) quando è
+dovuto (`sleepDue`): il buongiorno di oggi ha promesso la notte, la notte che finisce oggi c'è, il messaggio non è ancora scritto
+e sono prima delle 20 (dopo la legge la buonanotte); una volta al giorno (`coach_nudges`, `SLEEP_REPLY`, V249), con gli stessi due
+tentativi e il tetto di servizio degli altri. **Il giro di ogni cinque minuti (`writeDueFor`) è la rete dell'evento**: un tentativo
+andato a vuoto, o la notte arrivata mentre il buongiorno si scriveva (che l'evento vede senza promessa), li riprende lui - la
+revisione indipendente li aveva trovati persi tutti e due. E solo la promessa vera: un buongiorno senza la riga del sonno (nessuna
+notte nella settimana) non ha promesso niente, e il coach non ricorda una promessa mai fatta. Il coach riceve il suo
+buongiorno (`YOUR GOOD MORNING`, letto da `ChatMessageRepository`) e dice se la notte conferma i consigli o cosa cambia, in
+30-80 parole, senza ripetere il buongiorno; con il check-up già fatto legge i due insieme. Solo per i piani con i messaggi della
+giornata (Pro in su, `PlanFeatures`), come gli altri tre.
+
+**Non fatto, di proposito**: il buongiorno non aspetta il sonno - alle 8 il telefono non lo manda finché l'app non si apre, e
+aspettarlo vorrebbe dire nessun buongiorno per chi apre alle 10. E il messaggio di Java «notte corta» (`SHORT_NIGHT`) resta
+zitto quando il buongiorno è scritto, come prima: lo dice il messaggio sul sonno. E una notte mandata a metà (l'app aperta alle 3)
+vale come la notte di stanotte: il resto che arriva dopo la aggiorna, ma non è «nuova», e non c'è un secondo messaggio.
+
+Provato: `TheCoachKnowsHowTheySleptTest.lastNightNotYetSentIsNotTheNightBefore`, `ANightArrivesOnceTest` (solo le notti nuove),
+`DayBookendsTest.theNightAfterTheMorning` (senza promessa no, la notte di ieri no, dopo le 20 no, il buongiorno nel contesto),
+`theRoundRetriesTheNight` (la promessa segnata, il secondo giro che riprende un tentativo a vuoto) e
+`theMorningSaysTheNightIsComing`, viste fallire senza il codice; `TheGoodMorningIsFoundIT` (il buongiorno di oggi del coach, non
+quello di ieri, non un messaggio dell'atleta, non la buonanotte).
+## 2026-11-23 (2) — «Mantieni l'accesso» non si perde più dopo un deploy: tre richieste insieme non sembrano un furto
+
+**Riferito** (Luca, 23/11): *«devo ogni volta reinserire a mano tutto dopo ogni push che disconnette sempre sia da webapp che da
+app»*; e quella mattina l'app di Davide, riaperta dopo tre quarti d'ora, mostrava «La sessione è scaduta» con «Mantieni
+l'accesso» spuntato. **La causa**, nei log di Railway alle 07:23:53: l'app riaperta manda tre richieste nello stesso istante
+(`/api/apertura`, il consiglio della Home, `/api/health/context`), con la sessione scaduta e il cookie del dispositivo
+ricordato. Le prime due sono entrate, la terza è finita su `/login?expired`. `GracefulRememberMeServices` (S-057) teneva per
+trenta secondi il token appena sostituito, ma lo segnava **dopo** aver scritto quello nuovo nel deposito: nel mezzo una
+richiesta partita insieme trovava il token nuovo, nessuna grazia, e Spring leggeva un furto - **via tutti i token
+dell'atleta, su ogni dispositivo**. Un deploy chiude ogni sessione, e la prima pagina riaperta dopo, con le sue richieste in
+parallelo, cadeva proprio lì: per questo uscivano insieme la webapp e l'app. La prova di S-057 mandava le richieste una dopo
+l'altra, e il mezzo non lo vedeva.
+
+**Corretto**: la rotazione e la memoria del valore sostituito sono un passo solo, sotto un lucchetto per serie (`lockFor`, 64
+`ReentrantLock` a strisce, non `synchronized`: le richieste girano su thread virtuali, S-054); una richiesta dello stesso dispositivo che arriva nel frattempo aspetta qualche millisecondo, poi trova
+la grazia ed entra. Anche la domanda di sola lettura di `UploadGate` (`rememberedUsername`) passa dallo stesso lucchetto. In
+memoria, perché il servizio è un'istanza sola, come la grazia stessa e `RateLimiter`; con più istanze il lucchetto va nel
+database insieme alla grazia.
+
+**Non è la password salvata.** Che l'app non proponga la password come Safari è un'altra cosa: iOS la propone nell'app solo
+per il sito a cui l'app è legata, www.myono.it, e le password salvate erano del sito di prima, che serve ancora il sito invece
+di rimandare a www.myono.it. Da sistemare con il rimando del dominio vecchio (la pulizia del nome, DA-FARE §89) e, per chi l'ha
+già salvata, aggiungendo myono.it alla voce nell'app Password.
+
+Provato: `ARememberedDeviceSurvivesARaceTest.twoRequestsAtOnceDoNotLookLikeATheft`, con un deposito che si ferma dopo aver
+scritto il token nuovo e una seconda richiesta partita in quel momento: rossa senza il lucchetto (la seconda fuori e i token
+cancellati), verde con; e la seconda deve essere ancora in attesa quando la prima finisce, o la prova non ha provato la gara.
+## 2026-11-23 — I permessi di Salute in un foglio solo, e una lettura interrotta riparte da quella che non ha finito
+
+**Riferito** (Luca, 23/11, dal telefono di Davide al primo accesso con l'app nuova): *«mi ha chiesto di sincronizzare solo i
+passi e comunque non sta sincronizzando ancora nulla»*, poi *«ora ha chiesto passi e calorie ma comunque non ha aggiornato
+nulla»*. I log di Railway: i passi con le calorie arrivati alle 07:39, il sonno mai. **La causa**: ogni lettura chiedeva il suo
+permesso a Salute nel momento in cui partiva - quattro fogli, passi, calorie, sonno, allenamenti, uno dopo l'altro - e il
+telefono ferma la lettura in corso quando la pagina cambia (`NAVIGATED`). Davide, fra un foglio e l'altro, è passato ai
+consensi e alle impostazioni: la pagina nuova ripartiva dai passi, e il sonno, che viene dopo, non arrivava mai a finire.
+Luca: *«Fai entrambe, non è accettabile un processo così lento e macchinoso sopratutto al primo accesso»*.
+
+**Un foglio solo.** Ogni lettura porta al telefono l'elenco di tutto quello che questa sincronizzazione chiederà (`ask`,
+`askedOf` in `health-sync.js`: solo quello concesso e acceso), e il pezzo nativo chiede a Salute i suoi tipi insieme a quelli
+dell'elenco (`askedTypes` su iPhone, `alsoAsked` su Android). Il sistema mostra in una schermata sola i tipi mai chiesti, quindi
+la prima lettura apre un foglio con tutto e le altre non chiedono niente. Solo nomi da un elenco chiuso: la pagina sceglie fra le
+quattro letture, mai un tipo. Un'app di prima l'elenco lo ignora e chiede come prima.
+
+**Riparte da dove si era fermata.** Passi e sonno si leggono nell'ordine di `readOrder`: prima quello finito da più tempo. Il
+telefono tiene in `localStorage` l'istante del giro in cui ogni lettura è finita l'ultima volta (`myono-health-done`: tre
+istanti, niente dati di salute); una lettura fermata dal cambio di pagina o dall'app chiusa (`NAVIGATED`, `CLOSED`), o con la
+pagina che se ne va, non si segna, ed è quella da cui la pagina dopo riparte. L'istante è quello d'inizio del giro e non quello di
+fine della singola lettura: due finite nello stesso giro sono pari, e il giro dopo torna a cominciare dai passi (con l'ora di
+fine, il sonno letto per primo dopo un'interruzione restava primo per sempre - revisione indipendente). Per il resto un
+`NAVIGATED` è un errore come gli altri: arriva anche per un collegamento esterno o una mail, con la pagina che resta, e lì i
+passi letti partono lo stesso.
+
+**E si vede subito.** Luca, la seconda volta, con il sonno arrivato: *«ci mette un sacco a mostrarlo in home ed è normale un
+utente chiuda o cambi pagina, dev'essere immediato l'import»*. Ogni lettura arrivata sul server ridisegna la Home da sola
+(`myonoRidisegnaQui`): i passi appena mandati, poi il sonno; prima la Home aspettava tutti e due. Nei log di quella mattina i
+passi erano sul server un quarto di secondo dopo l'inizio della lettura, il sonno sei secondi e mezzo dopo, il tempo del suo
+foglio di permessi. Gli allenamenti restano in fondo, la lettura lunga, e il loro istante sta lì
+anche lui: era in memoria, e ogni pagina caricata intera rileggeva trenta giorni di allenamenti.
+
+**Non fatto, di proposito**: l'istante è del telefono e non dell'atleta - un altro atleta sullo stesso telefono cambia solo
+l'ordine, e al più per mezz'ora non rilegge da solo gli allenamenti (il bottone li rilegge sempre). Un errore dei passi ferma
+ancora la lettura intera, come prima; con l'ordine nuovo il giro dopo comincia dal sonno. **Il foglio solo arriva con la
+prossima build** (TestFlight e Play): la ripresa invece è nella pagina, e vale dal deploy anche sulla build 100.
+
+Provato: `protocol.test.mjs` (`askedOf`: l'elenco senza le letture spente; `readOrder`: mai letti prima i passi, i passi finiti
+e il sonno no prima il sonno, un valore che non è un istante vale «mai») e `native-projects.test.mjs` (ogni lettura iOS chiede
+`askedTypes`, Android chiede `requested + alsoAsked`), viste fallire prima del codice.
 
 ## 2026-11-22 (14) — Il nome di prima sparisce anche per l'app vecchia: il server riconosce solo l'app nuova, l'accordo dei tester e i documenti dicono Myono
 

@@ -32,8 +32,9 @@ import app.myono.repository.UserActivitySummaryRepository;
  * usati dal coach per consigliare e al tempo stesso deve farlo capire»</i>; <i>«il tono deve adattarsi al tono del coach
  * scelto»</i>; e, sui pasti, <i>«assunto calorie, non mangiato»</i>.
  *
- * <p>Tre messaggi, uno per giorno ciascuno: l'apertura dalle 8 ({@link Moment#OPENING}), la chiusura dalle 20
- * ({@link Moment#CLOSING}), e la risposta al check-up fatto dopo l'apertura ({@link Moment#CHECKUP}). Li scrive il modello,
+ * <p>Quattro messaggi, uno per giorno ciascuno: l'apertura dalle 8 ({@link Moment#OPENING}), la chiusura dalle 20
+ * ({@link Moment#CLOSING}), la risposta al check-up fatto dopo l'apertura ({@link Moment#CHECKUP}) e, dal 23/11, il sonno di
+ * stanotte arrivato dopo l'apertura ({@link Moment#SLEEP}). Li scrive il modello,
  * con lo stesso contesto della chat ({@link ChatService#athleteDataFor}, {@link ChatService#measuredFactsFor}) e il tono
  * che l'atleta ha scelto ({@code CoachTone}); il giro è quello di ogni commento del coach, con il confine sulla salute e il
  * controllo del server ({@link OneShotCoach#writeForTheChat}). È l'eccezione scritta alla regola «quello che il coach scrive
@@ -83,13 +84,20 @@ public class DayBookends {
     private final NoteFollowUp followUps;
     private final AiBudgetGuard budget;
     private final org.springframework.context.ApplicationEventPublisher events;
+    /** Dove si legge il buongiorno di oggi, per il messaggio sul sonno (23/11). */
+    private final app.myono.repository.ChatMessageRepository messages;
+    /** Se la notte che finisce oggi c'è, per il messaggio sul sonno (23/11). */
+    private final HealthSleepService sleep;
     private final boolean enabled;
 
     public DayBookends(UserActivitySummaryRepository active, AthleteClock clock, CoachNudgeRepository claims,
             OneShotCoach coach, ChatService chat, UserService users, DailyCheckInService checkIns, NoteFollowUp followUps,
             AiBudgetGuard budget, org.springframework.context.ApplicationEventPublisher events,
+            app.myono.repository.ChatMessageRepository messages, HealthSleepService sleep,
             @Value("${app.day-bookends.enabled:true}") boolean enabled) {
         this.events = events;
+        this.messages = messages;
+        this.sleep = sleep;
         this.active = active;
         this.clock = clock;
         this.claims = claims;
@@ -110,7 +118,7 @@ public class DayBookends {
         this.features = features;
     }
 
-    /** Quale dei tre messaggi, con il suo motivo in {@code coach_nudges}, il nome nel registro e le sue regole. */
+    /** Quale dei quattro messaggi, con il suo motivo in {@code coach_nudges}, il nome nel registro e le sue regole. */
     enum Moment {
         OPENING(CoachNudges.Kind.DAY_OPEN, ChatMessage.OfTheDay.OPENING, "day-open", """
                 You are the athlete's coach, writing them the good-morning message in the chat, on your own, at eight in the
@@ -128,6 +136,9 @@ public class DayBookends {
                 matter most today. Never recite the data, and never give a number without what to do with it.
                 If CHECK-UP TODAY says no, ask them to do it - or to tell you here how they slept and how their legs and any
                 pain feel - and say why it matters for what they have today.
+                If MEASURED RECOVERY says last night's sleep has not been received from the phone yet, say so in one short
+                sentence, and that as soon as last night's sleep arrives you will use it to adjust today - if CHECK-UP TODAY
+                says no, the check-up is what helps until then. Never present an older night as last night's sleep.
                 Let the mood follow their situation: gentler after a bad night, with pain or after a heavy stretch; more of
                 a push before a key session when they are fresh. Never invent a fact, a session, a feeling or a number.
                 If the context has QUESTION TO ASK TODAY, ask it once, in your own words, as part of the message: it is
@@ -160,7 +171,17 @@ public class DayBookends {
                 with one concrete suggestion. A pain or an injury on file was already explained in earlier messages: mention it
                 in a few words and say only what it changes today, never its causes, its care measures or its warning signs. A
                 medical report is named only when today's subject is in its area. Never a diagnosis. Never invent a fact, a
-                session, a feeling or a number.""");
+                session, a feeling or a number."""),
+        SLEEP(CoachNudges.Kind.SLEEP_REPLY, ChatMessage.OfTheDay.SLEEP, "day-sleep", """
+                You are the athlete's coach. This morning you wrote them good morning in the chat before their phone had sent
+                last night's sleep, and you told them you would adjust the day once it arrived: it has just arrived, and it is
+                in MEASURED RECOVERY as last night. Your good-morning message is below, as YOUR GOOD MORNING. Write a short
+                message of at most 80 words, in flowing prose - no greeting, no lists, no bold, at most one emoji. Say whether
+                last night's sleep confirms what you advised this morning or changes it: if it changes something, the one
+                concrete change for today or tonight, and why; if it confirms it, one or two sentences and nothing more. Give the
+                hours of sleep at most once, together with what they mean for today. If today's check-up is already in, read
+                the two together. A pain or an injury on file was already explained: only what it changes today. Never repeat
+                the good morning, never a diagnosis. Never invent a fact, a session, a feeling or a number.""");
 
         final CoachNudges.Kind kind;
         /** Il segno sul messaggio, che la chat richiama in cima (10/11). */
@@ -232,11 +253,35 @@ public class DayBookends {
                 java.time.LocalDate.now(java.time.ZoneOffset.UTC).minusDays(ACTIVE_WINDOW.toDays() + 1));
     }
 
-    /** Il messaggio di quest'ora per un atleta, se c'è e non è ancora scritto; se l'ha scritto. */
+    /**
+     * Il messaggio di quest'ora per un atleta, se c'è e non è ancora scritto, e il messaggio sul sonno quando è dovuto
+     * ({@link #sleepDue}): il giro di ogni pochi minuti è la rete dell'evento, per un tentativo andato male o una notte
+     * arrivata mentre il buongiorno si scriveva. Se ne ha scritto uno.
+     */
     boolean writeDueFor(UUID userId) {
         AthleteNow now = clock.now(userId);
         Moment moment = momentAt(now.time());
-        return moment != null && write(userId, now, moment);
+        if (moment != null && write(userId, now, moment)) {
+            return true;
+        }
+        return sleepDue(userId, now) && write(userId, now, Moment.SLEEP);
+    }
+
+    /** Il segno che il buongiorno di quel giorno ha promesso di riprendere i consigli con la notte (23/11). */
+    static final String PROMISED = "promised:";
+
+    /**
+     * Se il messaggio sul sonno è dovuto adesso: il buongiorno di oggi è stato scritto senza la notte appena passata, e l'ha
+     * promessa ({@link #PROMISED}); il messaggio non è ancora scritto; la notte che finisce oggi c'è; è prima delle 20, quando
+     * la legge la buonanotte. Solo la promessa vera: un buongiorno scritto senza la riga del sonno (nessuna notte nella
+     * settimana) non ha promesso niente, e il coach non deve ricordare una promessa mai fatta (revisione del 23/11).
+     */
+    boolean sleepDue(UUID userId, AthleteNow now) {
+        String day = now.today().toString();
+        return now.time().isBefore(CLOSES_AT)
+                && claims.taken(userId, CoachNudges.Kind.SLEEP_REPLY.name(), PROMISED + day)
+                && !claims.taken(userId, CoachNudges.Kind.SLEEP_REPLY.name(), day)
+                && sleep.nightForTheCondition(userId, now.today()).isPresent();
     }
 
     /**
@@ -259,6 +304,27 @@ public class DayBookends {
     }
 
     /**
+     * La notte appena passata arrivata dopo il buongiorno (23/11, Luca: «nel buongiorno deve scrivere tipo "il sonno di
+     * stanotte non è ancora arrivato, per ora compila il check-up e appena arriva il sonno di stanotte lo considero per
+     * aggiustare la tua giornata" e appena entra sonno nuovo messaggio in chat che lo integra nei consigli che ha dato prima
+     * confermandoli o modificandoli»). Il telefono manda il sonno quando l'app si apre, e alle 8 di solito non c'è: il
+     * buongiorno lo dice ({@link Moment#OPENING}), e questo messaggio lo riprende subito, quando le condizioni di
+     * {@link #sleepDue} ci sono; se il tentativo non va, lo riprende il giro di {@link #writeDue}.
+     */
+    @Async
+    @TransactionalEventListener(fallbackExecution = true)
+    public void onNightArrived(HealthSleepService.NightsArrived arrived) {
+        if (!enabled || arrived == null || arrived.userId() == null) {
+            return;
+        }
+        UUID userId = arrived.userId();
+        AthleteNow now = clock.now(userId);
+        if (arrived.dates().contains(now.today()) && sleepDue(userId, now)) {
+            write(userId, now, Moment.SLEEP);
+        }
+    }
+
+    /**
      * Scrive il messaggio una volta per giorno: prende il motivo, chiede il testo, e se il testo non c'è lascia il motivo.
      * Dopo {@link #ATTEMPTS_PER_DAY} tentativi di oggi lascia il motivo senza chiedere: il giorno resta senza quel messaggio.
      */
@@ -274,6 +340,8 @@ public class DayBookends {
             return false;
         }
         boolean written = false;
+        // Il messaggio sul sonno senza un buongiorno da riprendere (la conversazione cancellata) resta preso: niente da dire.
+        boolean nothingToSay = false;
         try {
             if (budget.serviceCallsSince(userId, moment.feature, now.today().atStartOfDay(now.zone()).toInstant())
                     >= ATTEMPTS_PER_DAY) {
@@ -283,6 +351,15 @@ public class DayBookends {
             if (moment == Moment.OPENING) {
                 context += askedToday(userId, now);
             }
+            if (moment == Moment.SLEEP) {
+                String morning = goodMorningOf(userId, now);
+                if (morning == null) {
+                    nothingToSay = true;
+                    return false;
+                }
+                context += "\nYOUR GOOD MORNING (written at " + OPENS_AT + " or later, before last night's sleep arrived):\n"
+                        + morning + "\n";
+            }
             Optional<String> text = coach.writeForTheChat(userId, moment.feature, rulesFor(userId, moment), context);
             if (text.isPresent() && !text.get().isBlank()) {
                 chat.fromTheCoach(userId, text.get().strip(), List.of(), null, moment.mark);
@@ -290,14 +367,26 @@ public class DayBookends {
                 // Il consiglio della home si riscrive con il buongiorno (19/11, Davide): lo stesso giorno, gli stessi fatti.
                 if (moment == Moment.OPENING) {
                     events.publishEvent(new DayMessageWritten(userId));
+                    // Scritto senza la notte appena passata, ha promesso di riprendere i consigli quando arriva (23/11).
+                    if (context.contains(RecoveryFacts.NOT_RECEIVED)) {
+                        claims.claim(userId, CoachNudges.Kind.SLEEP_REPLY.name(), PROMISED + day);
+                    }
                 }
             }
         } finally {
-            if (!written) {
+            if (!written && !nothingToSay) {
                 claims.release(userId, moment.kind.name(), day);
             }
         }
         return written;
+    }
+
+    /** Il testo del buongiorno di oggi, o null: quello che il messaggio sul sonno conferma o cambia. */
+    private String goodMorningOf(UUID userId, AthleteNow now) {
+        return messages.findFirstByUserIdAndRoleAndLinksContainingAndCreatedAtGreaterThanEqualOrderByCreatedAtDesc(
+                        userId, ChatMessage.Role.ASSISTANT, ChatMessage.markOf(ChatMessage.OfTheDay.OPENING),
+                        now.today().atStartOfDay(now.zone()).toInstant())
+                .map(ChatMessage::getContent).orElse(null);
     }
 
     /**

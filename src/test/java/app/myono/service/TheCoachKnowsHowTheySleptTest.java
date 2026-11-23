@@ -60,6 +60,33 @@ class TheCoachKnowsHowTheySleptTest {
     }
 
     /**
+     * La notte appena finita che il telefono non ha ancora mandato non si scambia con quella prima (23/11, Luca sul
+     * buongiorno delle 08:03: <i>«menziona il dato di sonno della notte precedente come se fosse l'attuale, non va bene»</i>).
+     * Il sonno arriva quando l'app si apre: alle 08:03 la notte del 23 non c'era, c'era quella del 22, e la riga diceva
+     * «night ending 2026-11-22: 4h49» - il modello ha scritto «il telefono rileva 4h49 di sonno». Ora la riga dice che la
+     * notte appena passata non è arrivata, chiama l'altra «the night before last», e vieta di presentarla come stanotte.
+     */
+    @Test
+    @DisplayName("la notte appena passata non arrivata: l'ultima misurata non si presenta come stanotte")
+    void lastNightNotYetSentIsNotTheNightBefore() {
+        String text = blocco(List.of(
+                notte(OGGI.minusDays(1), 289, "HEALTHKIT"),
+                notte(OGGI.minusDays(2), 330, "HEALTHKIT")), List.of());
+
+        assertThat(text)
+                .as("la notte appena passata non c'è ancora, e lo dice")
+                .contains("Sleep, last night: not received from the phone yet")
+                .as("l'ultima misurata ha il suo nome, calcolato in Java")
+                .contains("the night before last (ending 2026-09-20): 4h49")
+                .as("e il divieto di farla passare per stanotte")
+                .contains("never present it as last night's sleep")
+                .doesNotContain("Sleep, night ending");
+        assertThat(blocco(List.of(notte(OGGI.minusDays(3), 300, "HEALTHKIT")), List.of()))
+                .as("più indietro, quante notti fa")
+                .contains("the night that ended 3 days ago (ending 2026-09-18): 5h00");
+    }
+
+    /**
      * Due sorgenti sullo stesso giorno sono una giornata, non due.
      *
      * <p>La tabella tiene una riga per atleta, <i>provider</i> e giorno: un telefono e un orologio

@@ -1,4 +1,5 @@
-/* A foreground read belongs to the session that requested it. No tokens or health data are persisted here. */
+/* A foreground read belongs to the session that requested it. No tokens or health data are persisted here: only when each
+   reading last finished (readOrder), so that an interrupted sync starts again from what it did not finish. */
 (function (root) {
   'use strict';
 
@@ -247,6 +248,31 @@
   }
 
   /**
+   * Le letture da chiedere al telefono insieme, alla prima (23/11, Luca: «non è accettabile un processo così lento e
+   * macchinoso sopratutto al primo accesso»). Erano quattro fogli di Salute, uno per lettura nel momento in cui partiva, e
+   * fra un foglio e l'altro bastava cambiare pagina per perdere la lettura: al primo accesso di Davide sono arrivati i passi
+   * e le calorie, il sonno mai. Ogni lettura porta l'elenco intero (`ask`), e il telefono chiede tutto in un foglio solo;
+   * un'app di prima l'elenco lo ignora e chiede come prima. Solo quello che e' concesso e acceso (readsOn).
+   */
+  function askedOf(wanted) {
+    return ['steps', 'energy', 'sleep', 'workouts'].filter(function (what) { return wanted[what] === true; });
+  }
+
+  /**
+   * In che ordine leggere passi e sonno: prima quello finito da piu' tempo (23/11). Un cambio di pagina interrompe la
+   * lettura in corso (il telefono la ferma, la pagina nuova riparte), e ripartendo sempre dai passi il sonno, dopo, non
+   * arrivava mai a finire. Cosi' una lettura interrotta riprende da quella che non ha finito. Mai letti: prima i passi,
+   * che sono la risposta veloce. Gli allenamenti restano in fondo, perche' sono la lettura lunga. `done` viene dal
+   * telefono, e un valore che non e' un istante vale «mai».
+   */
+  function readOrder(done) {
+    function when(value) { return Number.isFinite(value) && value > 0 ? value : 0; }
+    var steps = when(done && done.steps);
+    var sleep = when(done && done.sleep);
+    return sleep < steps ? ['sleep', 'steps'] : ['steps', 'sleep'];
+  }
+
+  /**
    * Un istante scritto come lo scrive il server nella stessa riga: 21/09 14:32.
    *
    * L'ora e' quella del telefono, che e' esattamente il posto da cui i passi vengono. La frase che
@@ -266,7 +292,7 @@
       validateSleepResult: validateSleepResult,
       validateEnergyResult: validateEnergyResult, withEnergy: withEnergy,
       withTimeout: withTimeout, dueForAutoSync: dueForAutoSync, stamped: stamped, readsOn: readsOn,
-      AUTO_WINDOW_MS: AUTO_WINDOW_MS, workoutBatches: workoutBatches };
+      askedOf: askedOf, readOrder: readOrder, AUTO_WINDOW_MS: AUTO_WINDOW_MS, workoutBatches: workoutBatches };
     return;
   }
   // Una radice sola per due pagine: la carta delle connessioni, che ha i comandi, e un elemento
@@ -284,6 +310,9 @@
   // automatica (sotto, maybeAuto: una Home ritrovata non riparte a leggere dopo un tentativo appena fallito) e l'ascolto
   // del ritorno in primo piano, uno solo, che sveglia il contenitore di adesso e non quelli delle Home di prima.
   var lastAttempt = 0;
+  // Una lettura alla volta per il documento, non per il contenitore (23/11): la Home si ridisegna dopo ogni lettura arrivata,
+  // e il contenitore nuovo partiva libero mentre quella di prima leggeva ancora il sonno - il telefono avrebbe risposto BUSY.
+  var busy = false;
   var awake = null;
   root.document.addEventListener('visibilitychange', function () { if (awake) awake(); });
   // E gli altri modi in cui l'app torna davanti (09/11, Luca: «La home non è aggiornata [...] continua ad esserci un ritardo
@@ -301,8 +330,43 @@
   if (typeof root.setInterval === 'function') root.setInterval(function () { if (awake) awake(); }, POLL_MS);
   // Quando gli allenamenti sono stati letti l'ultima volta: trenta giorni di allenamenti sono la lettura lunga (fino a 190
   // secondi), e fra un'apertura e l'altra bastano i passi e il sonno. Ogni mezz'ora, e a ogni lettura chiesta col bottone.
+  // Dal 23/11 l'istante sta sul telefono con quelli di passi e sonno (finished): era in memoria, e ogni pagina caricata
+  // intera rileggeva trenta giorni di allenamenti.
   var FULL_EVERY_MS = 30 * 60 * 1000;
-  var lastFull = 0;
+  // Quando ogni lettura e' finita l'ultima volta, sul telefono: solo istanti, niente dati di salute (readOrder). In
+  // localStorage perche' deve sopravvivere al cambio di pagina, che e' proprio quello che interrompe; e uno solo per il
+  // telefono, non per atleta: un altro atleta sullo stesso telefono cambia solo l'ordine delle letture, e al piu' per
+  // mezz'ora non rilegge da solo gli allenamenti (il bottone li rilegge sempre).
+  var DONE_KEY = 'myono-health-done';
+  function finishedAt() {
+    try {
+      var saved = JSON.parse(root.localStorage.getItem(DONE_KEY) || '{}');
+      return saved && typeof saved === 'object' ? saved : {};
+    } catch (unreadable) { return {}; }
+  }
+  // Una pagina che se ne va non segna niente: la lettura che il telefono ha fermato per il cambio di pagina non e' finita,
+  // ed e' quella da cui la pagina dopo deve ripartire.
+  var leaving = false;
+  if (typeof root.addEventListener === 'function') {
+    root.addEventListener('pagehide', function () { leaving = true; });
+    root.addEventListener('pageshow', function () { leaving = false; });
+  }
+  // L'istante e' quello in cui e' partita la lettura, non quello in cui la singola e' finita: due finite nello stesso giro
+  // hanno lo stesso istante, e il giro dopo torna all'ordine di sempre (prima i passi). Con l'ora di fine il sonno, letto
+  // per primo dopo un'interruzione, finiva prima dei passi e restava primo per sempre (revisione del 23/11).
+  function finished(what, startedAt) {
+    if (leaving) return;
+    var saved = finishedAt();
+    saved[what] = startedAt;
+    try { root.localStorage.setItem(DONE_KEY, JSON.stringify(saved)); } catch (full) { /* Resta l'ordine di sempre. */ }
+  }
+  // Il telefono ha fermato la lettura perche' la pagina se ne va (NAVIGATED) o l'app si chiude (CLOSED): non e' un esito, e
+  // non si segna. Per il resto si va avanti come per ogni errore: NAVIGATED arriva anche per un collegamento esterno o una
+  // mail, con la pagina che resta (revisione del 23/11), e li' i passi letti devono partire lo stesso.
+  function interrupted(error) {
+    var raw = String(error && (error.code || error.message) || '');
+    return raw === 'NAVIGATED' || raw === 'CLOSED';
+  }
   root.myonoHealthSync = start;
   start();
 
@@ -338,7 +402,6 @@
   }
   var native = root.Capacitor && root.Capacitor.Plugins && root.Capacitor.Plugins.MyonoHealth;
   var provider;
-  var busy = false;
   // Il consenso e' quello registrato sul server, uno per lettura, dato dagli interruttori di «I tuoi consensi» (25/10):
   // qui si sa solo se ce n'e' almeno uno. Cancellare una sorgente li ritira tutti.
   var consented = card.dataset.consented === 'true';
@@ -511,7 +574,61 @@
   }
 
   /**
-   * Una lettura sola: prima i passi, poi gli allenamenti, con lo stesso biglietto.
+   * I passi dei sette giorni, con le calorie dentro, e il loro invio: i giorni mandati. Un errore ferma la lettura intera,
+   * come sempre; finita bene o male, si segna (readOrder) - non se il telefono l'ha fermata per il cambio di pagina.
+   * Le calorie sono facoltative: un loro errore lascia partire i passi senza.
+   */
+  async function readDays(context, wanted, ask, startedAt) {
+    if (!wanted.steps) return [];
+    try {
+      var days = validateResult(
+        await withTimeout(native.readSteps({ windows: context.windows, ask: ask }), 130000),
+        provider, context.windows);
+      // Le calorie subito dopo, e dentro ai giorni dei passi. Un'app di prima non sa leggerle da sole (le manda con i
+      // passi), e un rifiuto o un errore non ferma i passi: sono facoltative come il sonno.
+      if (days.length && wanted.energy && canRead('energy', 'readEnergy')) {
+        try {
+          days = withEnergy(days, validateEnergyResult(
+            await withTimeout(native.readEnergy({ windows: context.windows, ask: ask }), 130000),
+            provider, context.windows));
+        } catch (error) { /* I passi partono senza calorie. */ }
+      }
+      if (days.length) {
+        await api('steps', 'POST', { ticket: context.ticket, consent: true,
+          provider: provider, days: days });
+      }
+      finished('steps', startedAt);
+      return days;
+    } catch (error) {
+      if (!interrupted(error)) finished('steps', startedAt);
+      throw error;
+    }
+  }
+
+  /**
+   * Le sette notti e il loro invio: quante ne sono arrivate. Il sonno non blocca il resto, e' la lettura piu' facoltativa:
+   * un errore vale zero notti, e si segna, tranne la lettura fermata dal cambio di pagina, che non e' finita.
+   */
+  async function readNights(context, wanted, ask, startedAt) {
+    if (!wanted.sleep || !context.sleepWindows || !canRead('sleep', 'readSleep')) return 0;
+    try {
+      var slept = validateSleepResult(
+        await withTimeout(native.readSleep({ windows: context.sleepWindows, ask: ask }), 130000),
+        provider, context.sleepWindows);
+      if (slept.length) {
+        await api('sleep', 'POST', { ticket: context.ticket, consent: true,
+          provider: provider, nights: slept });
+      }
+      finished('sleep', startedAt);
+      return slept.length;
+    } catch (error) {
+      if (!interrupted(error)) finished('sleep', startedAt);
+      return 0;
+    }
+  }
+
+  /**
+   * Una lettura sola: i passi e il sonno, nell'ordine di readOrder, poi gli allenamenti, con lo stesso biglietto.
    *
    * In quest'ordine perche' i passi sono sette righe e gli allenamenti fino a cento: il primo esito
    * arriva subito. E in una sola funzione perche' erano due bottoni e la separazione non serviva a
@@ -539,49 +656,35 @@
         wanted = readsOn(card.dataset.off, allowed);
         if (!wanted.any) throw new Error('CONSENT');
       }
-      var days = wanted.steps ? validateResult(
-        await withTimeout(native.readSteps({ windows: context.windows }), 130000),
-        provider, context.windows) : [];
-      // Le calorie subito dopo, con il loro popup, e dentro ai giorni dei passi. Un'app di prima non sa leggerle da sole
-      // (le manda con i passi), e un rifiuto o un errore non ferma i passi: sono facoltative come il sonno.
-      if (days.length && wanted.energy && canRead('energy', 'readEnergy')) {
-        try {
-          days = withEnergy(days, validateEnergyResult(
-            await withTimeout(native.readEnergy({ windows: context.windows }), 130000),
-            provider, context.windows));
-        } catch (error) { /* I passi partono senza calorie. */ }
-      }
-      if (days.length) {
-        await api('steps', 'POST', { ticket: context.ticket, consent: true,
-          provider: provider, days: days });
-      }
-      // Gli allenamenti hanno il loro try, e non e' pignoleria: quando fallivano si perdeva anche
-      // l'esito dei passi, che erano gia' salvati. Meta' lavoro riuscito riferito come un errore
-      // intero e' peggio di un errore - manda a cercare dove non c'e' niente da trovare.
-      // Il sonno subito dopo i passi: sono sette numeri come quelli, e leggerlo prima degli
-      // allenamenti - che sono fino a cento - tiene gli esiti brevi davanti a quello lungo.
+      // Tutto quello che questa lettura chiedera', in un foglio solo alla prima (askedOf); e prima la lettura finita da piu'
+      // tempo, cosi' una interrotta da un cambio di pagina riprende da dove si era fermata (readOrder).
+      var ask = askedOf(wanted);
+      var startedAt = Date.now();
+      var days = [];
       var nights = 0;
-      if (wanted.sleep && context.sleepWindows && canRead('sleep', 'readSleep')) {
-        try {
-          var slept = validateSleepResult(
-            await withTimeout(native.readSleep({ windows: context.sleepWindows }), 130000),
-            provider, context.sleepWindows);
-          if (slept.length) {
-            await api('sleep', 'POST', { ticket: context.ticket, consent: true,
-              provider: provider, nights: slept });
-          }
-          nights = slept.length;
-        } catch (error) { /* Il sonno non blocca il resto: e' la lettura piu' facoltativa. */ }
-      }
-      // I passi e il sonno sono gia' sul server: la pagina li mostra adesso, senza aspettare gli allenamenti (09/11). Prima
-      // la Home si ridisegnava solo alla fine, dopo la lettura di trenta giorni di allenamenti, e i passi restavano quelli
-      // di prima per minuti - o per sempre, se quella lettura falliva.
+      var order = readOrder(finishedAt());
+      // Ogni lettura arrivata sul server si vede subito sulla Home, senza aspettare le altre (23/11, Luca: «dev'essere
+      // immediato l'import»): i passi appena mandati, poi il sonno. Dal 09/11 la Home si ridisegnava dopo passi e sonno
+      // insieme, senza aspettare gli allenamenti; prima ancora solo alla fine, e i passi restavano quelli di prima per minuti.
       var drawn = false;
-      if (automatic && (days.length || nights) && typeof root.myonoRidisegnaQui === 'function') {
-        root.myonoRidisegnaQui();
-        drawn = true;
+      for (var o = 0; o < order.length; o++) {
+        var brought;
+        if (order[o] === 'steps') {
+          days = await readDays(context, wanted, ask, startedAt);
+          brought = days.length;
+        } else {
+          nights = await readNights(context, wanted, ask, startedAt);
+          brought = nights;
+        }
+        if (automatic && brought && typeof root.myonoRidisegnaQui === 'function') {
+          root.myonoRidisegnaQui();
+          drawn = true;
+        }
       }
-      var quick = automatic && Date.now() - lastFull < FULL_EVERY_MS;
+      // Un istante nel futuro (l'orologio del telefono spostato) non spegne gli allenamenti fino a quel giorno.
+      var lastFull = Number(finishedAt().workouts);
+      var quick = automatic && Number.isFinite(lastFull) && lastFull <= Date.now() &&
+        Date.now() - lastFull < FULL_EVERY_MS;
       var workouts = 0;
       var unfinished = 0;
       var failed = null;
@@ -599,7 +702,7 @@
         try {
           if (!automatic) message('workoutReading');
           var answer = await withTimeout(
-            native.readWorkouts({ window: context.workoutWindow }), 190000);
+            native.readWorkouts({ window: context.workoutWindow, ask: ask }), 190000);
           var read = validateWorkoutResult(answer, provider, context.workoutWindow);
           // Quante ne ha lasciate indietro perche' non ancora finite. Validato come tutto il resto
           // che arriva dal ponte: e' un numero che finisce sotto gli occhi dell'atleta.
@@ -613,7 +716,7 @@
             }, 60000);
           }
           workouts = read.length;
-          lastFull = Date.now();
+          finished('workouts', Date.now());
         } catch (error) { failed = codeOf(error); }
       }
       await refreshRead();

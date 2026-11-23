@@ -113,9 +113,12 @@ class TheBarPagesArriveWithoutReloadingTest {
     @DisplayName("la lettura all'apertura ridisegna la pagina dov'e', mai sopra a un lavoro e mai dal bottone")
     void theHomeShowsWhatHealthBrought() throws IOException {
         String salute = withoutCodeComments(read(HEALTH));
-        assertThat(salute).as("solo la lettura automatica che ha portato qualcosa chiede di ridisegnare")
-                .containsPattern("if \\(automatic && \\(days\\.length \\|\\| nights\\)"
-                        + " && typeof root\\.myonoRidisegnaQui === 'function'\\) \\{\\s*root\\.myonoRidisegnaQui\\(\\);");
+        // Ogni lettura che ha portato qualcosa ridisegna subito, dentro al giro di passi e sonno (23/11, Luca: «dev'essere
+        // immediato l'import»): prima si aspettavano tutti e due.
+        assertThat(salute).as("solo la lettura automatica che ha portato qualcosa chiede di ridisegnare, una per una")
+                .containsPattern("for \\(var o = 0; o < order\\.length; o\\+\\+\\) \\{[\\s\\S]*?"
+                        + "if \\(automatic && brought && typeof root\\.myonoRidisegnaQui === 'function'\\) \\{"
+                        + "\\s*root\\.myonoRidisegnaQui\\(\\);");
         // I passi e il sonno ridisegnano la Home prima della lettura lunga degli allenamenti (09/11, «La home non è aggiornata»).
         assertThat(salute.indexOf("root.myonoRidisegnaQui();")).as("il primo ridisegno viene prima degli allenamenti")
                 .isLessThan(salute.indexOf("native.readWorkouts("));

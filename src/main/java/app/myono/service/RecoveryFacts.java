@@ -78,6 +78,12 @@ final class RecoveryFacts {
     /**
      * La notte più recente e la media della settimana.
      *
+     * <p><b>Stanotte è solo la notte che finisce oggi</b> (23/11, Luca sul buongiorno: <i>«menziona il dato di sonno della
+     * notte precedente come se fosse l'attuale, non va bene»</i>). Il telefono manda il sonno quando l'app si apre, e alle 8
+     * la notte appena passata spesso non c'è: la riga diceva «night ending» con la data, e il modello scriveva «il
+     * telefono rileva 4h49» come se fosse stanotte. Ora dice che stanotte non è arrivata, nomina l'ultima misurata e vieta
+     * di scambiarle.
+     *
      * <p>La media dice <b>su quante notti</b> è calcolata. Senza, una media su due notti si legge
      * come una media su sette, ed è la differenza fra «dorme poco» e «ha dormito poco due volte».
      */
@@ -88,9 +94,15 @@ final class RecoveryFacts {
             return null;
         }
         LocalDate last = perDay.keySet().stream().max(LocalDate::compareTo).orElseThrow();
-        StringBuilder line = new StringBuilder("- Sleep, ")
-                .append(last.equals(today) ? "last night" : "night ending " + last)
-                .append(": ").append(asHours(perDay.get(last)));
+        StringBuilder line = new StringBuilder("- Sleep, ");
+        if (last.equals(today)) {
+            line.append("last night: ").append(asHours(perDay.get(last)));
+        } else {
+            line.append(NOT_RECEIVED).append(". Latest measured: ")
+                    .append(nightsAgo(last, today)).append(" (ending ").append(last).append("): ")
+                    .append(asHours(perDay.get(last)))
+                    .append(" - never present it as last night's sleep");
+        }
         if (perDay.size() > 1) {
             int average = perDay.values().stream().mapToInt(Integer::intValue).sum()
                     / perDay.size();
@@ -100,6 +112,20 @@ final class RecoveryFacts {
         }
         return line.append('\n').toString();
     }
+
+    /**
+     * Quale notte è, detto come lo direbbe l'atleta: il conto dei giorni lo fa Java, non il modello ({@code AthleteMoment}).
+     */
+    private static String nightsAgo(LocalDate last, LocalDate today) {
+        long ago = java.time.temporal.ChronoUnit.DAYS.between(last, today);
+        return ago == 1 ? "the night before last" : "the night that ended " + ago + " days ago";
+    }
+
+    /**
+     * Le parole della riga quando la notte appena passata non è arrivata (23/11): il buongiorno che le ha ricevute ha promesso
+     * di riprendere i consigli quando arriva, e {@code DayBookends} lo riconosce da qui.
+     */
+    static final String NOT_RECEIVED = "last night: not received from the phone yet";
 
     /**
      * I passi dell'ultimo giorno <b>finito</b>, e la media.
