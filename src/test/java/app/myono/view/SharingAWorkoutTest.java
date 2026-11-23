@@ -151,23 +151,22 @@ class SharingAWorkoutTest {
             }
             assertThat(quanti).as("una sola scelta accesa nel gruppo " + gruppo).isEqualTo(1);
         }
+        // 23/11, Luca: «carattere selezionabile diventa pulito, pennello, racing»; per le scritte «bianco, nero, verde fluo,
+        // giallo fluo, arancione atomico, magenta, ciano e Tiffany»; per il logo bianco, nero e le tavolozze dell'app.
+        assertThat(valoriDel(html, "story-font")).as("i tre caratteri, in quest'ordine")
+                .containsExactly("pulito", "pennello", "racing");
+        assertThat(valoriDel(html, "story-ink")).as("le otto tinte delle scritte")
+                .containsExactly("bianco", "nero", "verde", "giallo", "arancio", "magenta", "ciano", "tiffany");
+        assertThat(valoriDel(html, "story-logo-ink")).as("il logo: bianco, nero e le tavolozze, con i loro id")
+                .containsExactly("bianco", "nero", "pink", "atomic", "chrome", "neon", "tiffany");
+        for (app.myono.model.Accent tavolozza : app.myono.model.Accent.values()) {
+            assertThat(valoriDel(html, "story-logo-ink")).as("ogni tavolozza dell'app ha il suo logo")
+                    .contains(tavolozza.id());
+        }
         assertThat(html)
-                .as("i tre caratteri e gli inchiostri che lo script conosce")
-                .contains("value=\"pulito\"").contains("value=\"sport\"").contains("value=\"pennello\"")
-                .contains("value=\"bianco\"").contains("value=\"nero\"").contains("value=\"gradiente\"")
-                .contains("value=\"verde\"");
-        // "Stesso ordine dei colori tra sopra e sotto": sono gli stessi tre colori, e in ordine
-        // diverso lo stesso posto nelle due righe voleva dire due colori diversi.
-        assertThat(valoriDel(html, "story-logo-ink"))
-                .as("il colore del marchio si sceglie nello stesso ordine di quello delle scritte")
-                .containsExactlyElementsOf(valoriDel(html, "story-ink"))
-                .containsExactly("bianco", "nero", "gradiente", "verde");
-        // Dal 23/11 i due colori stanno in due vassoi: quello delle scritte con il carattere («Aa»), quello del logo sotto la
-        // sua icona. Lo stesso ordine dei campioni resta la regola che conta.
-        assertThat(html)
-                .as("e si chiamano chiaro, scuro, retro80, Vomer Green")
-                .contains(">Chiaro<").contains(">Scuro<").contains(">Retro80<").contains(">Vomer Green<")
-                .doesNotContain("Magenta-ciano");
+                .as("e si chiamano come li ha detti Luca")
+                .contains(">Verde fluo<").contains(">Giallo fluo<").contains(">Arancio atomico<").contains(">Tiffany<")
+                .doesNotContain("Retro80").doesNotContain("Vomer Green");
         assertThat(html)
                 .as("la chiusura e' la fine del documento: una resa troncata non ce l'ha")
                 .endsWith("</dialog>");
@@ -533,9 +532,8 @@ class SharingAWorkoutTest {
         assertThat(script)
                 .contains("[data-story-font]:checked").contains("[data-story-ink]:checked")
                 .contains("[data-story-logo-ink]:checked").contains("inchiostroMarchio === \"nero\"")
-                .contains("carattereScelto === \"pennello\"")
-                .contains("inchiostro === \"nero\"")
-                .contains("tinta === \"gradiente\"");
+                .contains("carattereScelto === \"pennello\"").contains("carattereScelto === \"racing\"")
+                .contains("inchiostro === \"nero\"");
 
         // "Il claim segue colore del logo": la riga sotto al marchio passa l'inchiostro del
         // marchio, e il colore di una scritta prende quello che la scritta porta prima di quello
@@ -553,8 +551,8 @@ class SharingAWorkoutTest {
                 .contains("var tinta = opzioni.inchiostro || inchiostro;");
         assertThat(render())
                 .contains("data-story-font").contains("data-story-ink").contains("data-story-logo-ink")
-                .contains("value=\"pennello\"").contains("value=\"nero\"")
-                .contains("value=\"gradiente\"");
+                .contains("value=\"pennello\"").contains("value=\"racing\"").contains("value=\"nero\"")
+                .contains("value=\"pink\"");
 
         assertThat(script)
                 .as("la riga si restringe fino a stare nei margini")

@@ -914,7 +914,11 @@ informativo senza vendor lock-in.
 > titolo, «Aa» (carattere e colore delle scritte), il colore del logo, riga o colonna, l'allineamento, dove sta il logo,
 > rimetti. Il titolo, «Aa», il colore del logo e rimetti aprono un vassoio in fondo alla cartolina; gli altri tre passano alla
 > scelta dopo a ogni tocco. «Modifica la card» non c'è più; sotto restano «Salva l'immagine», «Condividi» e «Cambia foto».
-> **Un terzo carattere, Sport**: cifre e nome in Kanit corsivo grassetto. **L'allineamento non sposta più il blocco**: allinea
+> **Tre caratteri, Pulito, Pennello e Racing** (cifre e nome in Kanit corsivo grassetto), per le scritte: il logo è sempre quello
+> dell'app. **Le scritte in otto tinte piene** (bianco, nero, verde fluo, giallo fluo, arancio atomico, magenta, ciano,
+> Tiffany), **il logo in bianco, nero o una delle cinque tavolozze**, con la sfumatura fra accento e dettaglio del marchio in
+> alto; Retro80 e Vomer Green non ci sono più. Il logo è un quarto più piccolo, e la riga in fondo («Allenamento adattivo AI •
+> Scopri di più su myono.it») non c'è più. **L'allineamento non sposta più il blocco**: allinea
 > le righe dentro di lui, e la colonna parte al centro; sostituisce «in colonna sposta il blocco» del **[v4.501]**
 > (`docs/DECISIONI.md`, 2026-11-23 (4)).
 > **[v4.584] (2026-11-21)** **Sotto la cartolina «Salva l'immagine» e «Condividi» affiancati**, come nel carosello; sotto,

@@ -106,31 +106,35 @@ class TheMaskAlwaysCarriesTheLogoTest {
     }
 
     /**
-     * Il pennello non ha ancora una sua «myono» (09/11): con il nome di prima aveva il marchio scritto a pennello (<i>«se cambio
-     * stile di font deve cambiare anche il logo, e usare questo»</i>), e quel marchio diceva il nome di prima. Intanto il carattere a
-     * pennello e la sola parola portano il marchio ufficiale, lo stesso file: un marchio a pennello nuovo e' un file nuovo
-     * in questi tre posti, e questa prova si riscrive con lui.
+     * Il logo della cartolina è quello dell'app, con ogni carattere (23/11, Luca: <i>«per il logo ora rimane fisso quello del
+     * logo in app»</i>). Fino ad allora il pennello portava un marchio suo, con due attributi e due caricamenti propri, che dal
+     * 09/11 erano lo stesso file: ora i marchi sono due, il logo e la sola parola, lo stesso file.
      */
     @Test
-    @DisplayName("finche' non c'e' una «Myono» a pennello, ogni marchio della cartolina e' quello ufficiale")
+    @DisplayName("ogni marchio della cartolina e' quello ufficiale, con ogni carattere")
     void everyMarkIsTheOfficialOne() throws Exception {
         String html = Files.readString(FOGLIO, StandardCharsets.UTF_8)
                 .replaceAll("(?s)<!--.*?-->", "");
         assertThat(html)
-                .contains("th:data-logo-brush=\"@{/img/myono-story.png}\"")
+                .contains("th:data-logo=\"@{/img/myono-story.png}\"")
                 .contains("th:data-wordmark=\"@{/img/myono-story.png}\"")
-                .contains("th:data-wordmark-brush=\"@{/img/myono-story.png}\"");
+                .doesNotContain("-brush=");
+        String script = Files.readString(SCRIPT, StandardCharsets.UTF_8)
+                .replaceAll("(?s)/\\*.*?\\*/", "")
+                .replaceAll("(?m)//.*$", "");
+        int scelto = script.indexOf("function marchioScelto(");
+        assertThat(script.substring(scelto, script.indexOf("\n  }\n", scelto)))
+                .as("il marchio non guarda il carattere").doesNotContain("carattereScelto");
     }
 
     /**
-     * <b>E senza il secondo marchio la cartolina non si disegna comunque.</b> Tutti e due si
-     * aspettano sempre, anche quello non scelto: si cambia carattere dopo aver aperto il foglio, e
-     * scoprire allora che il marchio a pennello non c'è vorrebbe dire una cartolina già disegnata
-     * che all'improvviso non ha più il nome.
+     * <b>E senza la sola parola la cartolina non si disegna comunque.</b> Tutti e due i marchi si aspettano sempre, anche quello
+     * della maschera non scelta: scoprire dopo che il secondo non c'è vorrebbe dire una cartolina già disegnata che
+     * all'improvviso non ha più il nome.
      */
     @Test
-    @DisplayName("il marchio a pennello passa dalla stessa porta dell'altro")
-    void theBrushMarkFollowsTheSameRule() throws IOException {
+    @DisplayName("la sola parola passa dalla stessa porta del logo")
+    void theWordmarkFollowsTheSameRule() throws IOException {
         String script = Files.readString(SCRIPT, StandardCharsets.UTF_8)
                 .replaceAll("(?s)/\\*.*?\\*/", "")
                 .replaceAll("(?m)//.*$", "");
@@ -141,8 +145,8 @@ class TheMaskAlwaysCarriesTheLogoTest {
                 .as("se non arriva, e' un guasto come per l'altro")
                 .contains("senzaMarchio = true");
         assertThat(script)
-                .as("e si aspetta sempre, non solo quando e' scelto")
-                .contains("carica(sheet.dataset.logoBrush");
+                .as("e si aspetta sempre, non solo quando e' scelta")
+                .contains("carica(sheet.dataset.wordmark");
     }
 
     private static boolean trasparenteAgliAngoli(BufferedImage image) {

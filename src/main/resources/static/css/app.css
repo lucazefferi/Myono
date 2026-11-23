@@ -15532,7 +15532,7 @@ button.plan-create-remove-exercise.badge-delete {
 /* Il nome del carattere scritto nel carattere: il campione e' la risposta. */
 .story-font-pulito { font-family: 'Inter Tight', var(--sans); font-weight: 800; letter-spacing: -.02em; }
 .story-font-pennello { font-family: 'Knewave', var(--sans); font-size: 15px; letter-spacing: .3px; }
-.story-font-sport { font-family: 'Kanit', var(--sans); font-style: italic; font-weight: 700; }
+.story-font-racing { font-family: 'Kanit', var(--sans); font-style: italic; font-weight: 700; }
 /* Il campione di colore: un pallino pieno, e il bianco con il suo filo, o su fondo chiaro sparisce. */
 .story-ink-swatch {
   display: block;
@@ -15541,11 +15541,21 @@ button.plan-create-remove-exercise.badge-delete {
   border-radius: 50%;
   border: 1px solid var(--line);
 }
-.story-ink-bianco { background: #fff; }
-.story-ink-nero { background: #0b0c14; }
-.story-ink-gradiente { background: linear-gradient(90deg, rgb(245, 59, 240), rgb(43, 217, 240)); }
-/* Vomer Green: il verde e il blu del tema neon della home, gli stessi due codici (Luca, 01/10). */
-.story-ink-verde { background: linear-gradient(90deg, #39ff14, #2d7bff); }
+/* Le otto tinte delle scritte (23/11), piene, con i codici delle tavolozze dove ne hanno una. */
+.story-ink-bianco, .story-logo-ink-bianco { background: #fff; }
+.story-ink-nero, .story-logo-ink-nero { background: #0b0c14; }
+.story-ink-verde { background: #39ff14; }
+.story-ink-giallo { background: #f0ff00; }
+.story-ink-arancio { background: #ff5c23; }
+.story-ink-magenta { background: #ff009f; }
+.story-ink-ciano { background: #39cdfe; }
+.story-ink-tiffany { background: #14c8bf; }
+/* Il logo nelle tavolozze: l'accento e il dettaglio di ognuna, la sfumatura del marchio in alto. */
+.story-logo-ink-pink { background: linear-gradient(90deg, #ff009f, #39cdfe); }
+.story-logo-ink-atomic { background: linear-gradient(90deg, #ff5c23, #c8f3ff); }
+.story-logo-ink-chrome { background: linear-gradient(90deg, #a78bff, #dff6ff); }
+.story-logo-ink-neon { background: linear-gradient(90deg, #39ff14, #2d7bff); }
+.story-logo-ink-tiffany { background: linear-gradient(90deg, #14c8bf, #ff8a7a); }
 
 /* ---------- i comandi a destra e i vassoi (23/11) ----------
 

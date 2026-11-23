@@ -15,12 +15,8 @@
 
 <dialog th:fragment="sheet" class="story-dialog" data-story
         th:data-logo="@{/img/myono-story.png}"
-        th:data-logo-brush="@{/img/myono-story.png}"
         th:data-wordmark="@{/img/myono-story.png}"
-        th:data-wordmark-brush="@{/img/myono-story.png}"
         th:data-claim="#{story.claim}"
-        th:data-foot="#{story.foot}"
-        th:data-foot-brand="#{story.foot.brand}"
         th:data-broken="#{story.noLogo}"
         th:attr="data-pb=${card.personalBest()} ? #{story.pb} : null,
                  aria-label=#{story.title}">
@@ -149,7 +145,7 @@
             <legend class="story-legend" th:text="#{story.fonts}">Typeface</legend>
             <!--/* Il nome scritto nel suo carattere: il campione e' la risposta alla domanda, e
                  "Pennello" scritto in Poppins costringerebbe a provarlo per sapere com'e'. */-->
-            <th:block th:each="font : ${ {'pulito', 'sport', 'pennello'} }">
+            <th:block th:each="font : ${ {'pulito', 'pennello', 'racing'} }">
                 <label class="story-mask">
                     <input type="radio" name="story-font" data-story-font
                            th:value="${font}" th:checked="${font == 'pulito'}">
@@ -160,7 +156,9 @@
         </fieldset>
         <fieldset class="story-masks">
             <legend class="story-legend" th:text="#{story.inks}">Text colour</legend>
-            <th:block th:each="tinta : ${ {'bianco', 'nero', 'gradiente', 'verde'} }">
+            <!--/* Otto tinte piene (23/11, Luca: «bianco, nero, verde fluo, giallo fluo, arancione atomico, magenta, ciano e
+                 Tiffany per le informazioni e i titoli»). */-->
+            <th:block th:each="tinta : ${ {'bianco', 'nero', 'verde', 'giallo', 'arancio', 'magenta', 'ciano', 'tiffany'} }">
                 <label class="story-mask">
                     <input type="radio" name="story-ink" data-story-ink
                            th:value="${tinta}" th:checked="${tinta == 'bianco'}">
@@ -173,12 +171,14 @@
     <div class="story-tray" data-story-tray="marchio" hidden>
         <fieldset class="story-masks">
             <legend class="story-legend" th:text="#{story.logoInks}">Logo colour</legend>
-            <th:block th:each="tinta : ${ {'bianco', 'nero', 'gradiente', 'verde'} }">
+            <!--/* Bianco, nero, e le cinque tavolozze dell'app con la sfumatura fra l'accento e il dettaglio, come il marchio in
+                 alto cambiando tavolozza (23/11, Luca). I valori sono gli id delle tavolozze (Accent), i nomi i loro, corti. */-->
+            <th:block th:each="tinta : ${ {'bianco', 'nero', 'pink', 'atomic', 'chrome', 'neon', 'tiffany'} }">
                 <label class="story-mask">
                     <input type="radio" name="story-logo-ink" data-story-logo-ink
                            th:value="${tinta}" th:checked="${tinta == 'bianco'}">
-                    <span th:class="'story-ink-swatch story-ink-' + ${tinta}" aria-hidden="true"></span>
-                    <span th:text="#{'story.ink.' + ${tinta}}">Retro80</span>
+                    <span th:class="'story-ink-swatch story-logo-ink-' + ${tinta}" aria-hidden="true"></span>
+                    <span th:text="#{'story.logoInk.' + ${tinta}}">Pink</span>
                 </label>
             </th:block>
         </fieldset>
