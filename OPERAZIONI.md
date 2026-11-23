@@ -1767,10 +1767,9 @@ found in the wrong place on the day it is needed (scan S-036); `EveryVariableIsD
 | `UPLOAD_TMP_DIR` | Where Tomcat spools an uploaded file before the controller sees it. The image sets `/dev/shm/myono-uploads` (memory); empty means the system temp directory, i.e. the disk. See *Uploads never touch the disk* below. |
 | `APP_RATELIMIT_REGISTRATIONS_PER_HOUR` | `50`: sign-ups per hour across the whole platform, counted in the database before the password is hashed. Past it the form says to try again in an hour, and the security log says `Registration refused: the platform's hourly ceiling`. Raise it for the hour of a wave of invitations (scan round 3, GDPR-2). **It can also be filled from outside**: at three an hour per network, seventeen networks fill fifty, and every real sign-up then reads «try again in an hour» for as long as that lasts (scan round 4). If the security log shows the ceiling hour after hour with no invitations out, it is an attack: raising the ceiling only raises what the attacker must fill - block the networks, and look at the `PENDING` rows it left (`created_at` in that window). |
 | `PORT` | Injected by Railway; `8080` locally (§6.4). |
-| `APP_ORIGIN_AUTH_SECRET` | Empty (switched off). The secret that Cloudflare's Transform Rule «Myono production X-Origin-Auth» adds as `X-Origin-Auth` on `www.myono.it`: copy it from Cloudflare (Rules → Transform Rules → that rule → the header's value), never from a chat. With it, a request that carries it takes the athlete's address from `CF-Connecting-IP`; the others are read as before. At least 32 characters among letters, digits, `-` and `_`, or the application does not start; two values separated by a comma while it changes. Step 4 of §10ter. |
+| `APP_ORIGIN_AUTH_SECRET` | **Required in production since 23/11**: with the `prod` profile - which the image sets, so also a `docker run` of the image on a laptop - the application does not start without it, and every request that does not carry it gets 403, without a page, except the GET of the three health pages (`SecurityConfig.originGate`; there is no `APP_ORIGIN_AUTH_REQUIRED` any more, as in Fedelix). Empty only locally. The secret that Cloudflare's Transform Rule «Myono production X-Origin-Auth» adds as `X-Origin-Auth` on `www.myono.it`: copy it from Cloudflare (Rules → Transform Rules → that rule → the header's value), never from a chat. With it, a request that carries it takes the athlete's address from `CF-Connecting-IP`; locally, without the profile, the others are read as before. At least 32 characters among letters, digits, `-` and `_`, or the application does not start; two values separated by a comma while it changes. Step 4 of §10ter. |
 | `APP_REQUEST_BUDGET_REFUSE` | `true`. Since 22/11 the requests of one athlete past their limits get a 429 (`AthleteRequestBudget`, `docs/prodotto/LIMITI.md` §3); `false` only measures, as from 15/11 to 22/11. The switch for a limit that stops real use: off here at once, then the number is fixed in the code. |
 | `APP_TURNSTILE_SECRET` | Empty (the check is off). The secret key of Cloudflare's Turnstile widget «Myono prod»: copy it from Cloudflare (Turnstile → Myono prod → Settings → Secret key), never from a chat. With it, the registration shows the security check and refuses a form whose token Cloudflare does not confirm, before the network's and the platform's hourly counts; the public key is `app.turnstile.site-key` in `application-prod.properties`. Without it, everything as before. §10ter. |
-| `APP_ORIGIN_AUTH_REQUIRED` | `false`. `true` only at step 8 of §10ter: once `www` answers through Cloudflare, the secret is proven to match, and **the build 55 no longer opens `www.‹nome-di-prima›.it`**, which does not pass through Cloudflare and would get 403 on everything. Every request without the secret then gets 403, without a page, except the GET of the three health pages. With `true` and no secret the application does not start. |
 
 Replace `Postgres` with the actual Railway database service name. Keep references rather than copying
 rotatable credentials where the platform supports references.
@@ -3246,7 +3245,11 @@ accesso e registrazione scatterebbero per tutti gli atleti insieme.
    da fuori, fatta il 22/11 dal telefono di Luca**: `https://myono.it/cdn-cgi/trace` risponde da Cloudflare con
    `h=www.myono.it` (passato dal reindirizzamento), `colo=MXP`, `visit_scheme=https`; e DNSViz vede `myono.it` delegato ai
    nameserver di Cloudflare, firmato. Le richieste passano da Cloudflare, e il segreto combacia.
-8. **`APP_ORIGIN_AUTH_REQUIRED=true` su Railway, solo quando sono vere tre cose**: la build 55 non è più in uso (l'app vecchia
+8. **L'obbligo del segreto** - **dal 23/11 lo accende il profilo `prod`, non una variabile** (come in Fedelix: Luca, *«su Fedelix
+   non c'è quindi non ci deve essere nemmeno qui»*; `APP_ORIGIN_AUTH_REQUIRED` non c'era su Railway, e l'obbligo era spento). Il
+   rilascio che lo porta si fa solo quando sono vere le tre cose scritte qui sotto: **il dominio di prima su Railway prende 403 su
+   tutto**, quindi prima va tolto (passo 10) o messo dietro Cloudflare con un reindirizzamento a `www.myono.it`. Le tre cose, come
+   erano scritte per la variabile: la build 55 non è più in uso (l'app vecchia
    apre `www.‹nome-di-prima›.it`, che non passa da Cloudflare, e prenderebbe 403 su tutto: prima va tolto `www.‹nome-di-prima›.it`, passo 10, o
    messo anche il dominio di `www.‹nome-di-prima›.it` dietro Cloudflare con la stessa regola); il controllo da fuori ha visto la
    risposta di Cloudflare su `www.myono.it` (fatto il 22/11, passo 7; i registri HTTP di Railway non lo dicono, passo 6); e sono passate 72 ore dal passo 6. Da qui chi chiama Railway direttamente riceve
@@ -3263,8 +3266,9 @@ accesso e registrazione scatterebbero per tutti gli atleti insieme.
 ### Tornare indietro
 
 - **La strada veloce: `www` grigio** su Cloudflare (pochi minuti, il TTL è 300 secondi), o «Pause Cloudflare». **Dopo il passo
-  8, prima `APP_ORIGIN_AUTH_REQUIRED=false`**: tutte e due mandano gli atleti direttamente a Railway, che darebbe 403 a tutti.
-  Cambiare una variabile riavvia il servizio: minuti, non un istante.
+  8 non basta**: tutte e due mandano gli atleti direttamente a Railway, che con il profilo `prod` dà 403 a tutti, e dal 23/11
+  non c'è una variabile che lo spenga (deciso come in Fedelix). Si torna indietro con un rilascio che spegne l'obbligo nel codice
+  (`SecurityConfig.originGate`): una PR, minuti e non un istante.
 - **I nameserver di Aruba** rimessi su Aruba riportano tutto com'era, con un'altra propagazione (fino a un giorno). Aruba
   potrebbe aver rifatto la sua zona con i record di serie: la cattura del passo 2 serve a rimetterla com'era. **Dopo il passo
   9**, prima si toglie il DS su Aruba, si aspetta, e solo dopo si cambiano i nameserver.

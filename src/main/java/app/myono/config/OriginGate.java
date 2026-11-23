@@ -38,12 +38,14 @@ import jakarta.servlet.http.HttpServletResponse;
  * tutti insieme. {@code CF-Connecting-IP} però lo può scrivere chiunque chiami Railway senza passare da
  * Cloudflare: vale solo con il segreto giusto, confrontato in tempo costante.
  *
- * <p>Tre stati, dalle due variabili:
+ * <p>Tre stati, dal segreto e dal profilo:
  * <ul>
- *   <li>senza {@code APP_ORIGIN_AUTH_SECRET}: spenta, tutto come prima;</li>
+ *   <li>senza {@code APP_ORIGIN_AUTH_SECRET}: spenta, tutto come prima - solo senza il profilo {@code prod}, sul computer
+ *       di sviluppo: con il profilo l'app non parte;</li>
  *   <li>con il segreto: una richiesta che lo porta prende l'indirizzo da Cloudflare, le altre restano come
  *       prima. È lo stato dei giorni in cui i nameserver cambiano, e arrivano richieste dalle due strade;</li>
- *   <li>con il segreto e {@code APP_ORIGIN_AUTH_REQUIRED=true}: chi non lo porta riceve 403, tranne la GET
+ *   <li>con il segreto e il profilo {@code prod} (dal 23/11; era la variabile {@code APP_ORIGIN_AUTH_REQUIRED}, mai
+ *       messa su Railway): chi non lo porta riceve 403, tranne la GET
  *       delle pagine di salute che Railway chiama da sé. Così Cloudflare non si aggira dall'indirizzo di
  *       Railway. Vale per ogni host: un dominio che non passa da Cloudflare prende 403 anche lui, e non si esenta
  *       per host, perché l'{@code Host} lo scrive chi chiama.</li>
@@ -88,7 +90,7 @@ public final class OriginGate extends OncePerRequestFilter {
 
     /**
      * @param secrets  {@code APP_ORIGIN_AUTH_SECRET}: uno o due segreti separati da una virgola; vuoto per spegnerla
-     * @param required {@code APP_ORIGIN_AUTH_REQUIRED}: 403 a chi non porta il segreto
+     * @param required il profilo {@code prod} ({@code SecurityConfig.originGate}): 403 a chi non porta il segreto
      */
     public OriginGate(String secrets, boolean required) {
         this(secrets, required, Clock.systemUTC());
@@ -97,7 +99,7 @@ public final class OriginGate extends OncePerRequestFilter {
     OriginGate(String secrets, boolean required, Clock clock) {
         this.secrets = read(secrets);
         if (required && this.secrets.isEmpty()) {
-            throw new IllegalStateException("APP_ORIGIN_AUTH_REQUIRED needs APP_ORIGIN_AUTH_SECRET");
+            throw new IllegalStateException("The prod profile needs APP_ORIGIN_AUTH_SECRET");
         }
         this.required = required;
         this.wrongSecret = new Told(clock, "Origin secret did not match: {} requests in the last minute"
