@@ -182,8 +182,8 @@ public class TestCalibration {
     static List<Row> rows(int before, int after, boolean swim) {
         List<Row> rows = new ArrayList<>();
         if (swim) {
-            rows.add(new Row("swim.pace", before - 5, after - 5));
-            rows.add(new Row("swim.easy", before + 10, after + 10));
+            rows.add(new Row("swim.pace", before + PlanWriter.SWIM_PACE_OFFSET, after + PlanWriter.SWIM_PACE_OFFSET));
+            rows.add(new Row("swim.easy", before + PlanWriter.SWIM_EASY_OFFSET, after + PlanWriter.SWIM_EASY_OFFSET));
             return rows;
         }
         rows.add(new Row("run.intervals", before + PlanWriter.INTERVALS_OFFSET, after + PlanWriter.INTERVALS_OFFSET));

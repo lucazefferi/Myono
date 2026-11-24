@@ -281,7 +281,7 @@ final class MixedWeeks {
             Map<Integer, List<PlanWriter.Week>> byTimes) {
         return byTimes.computeIfAbsent(times, n -> PlanWriter.writeFor(new PlanWriter.Spec(base.purpose(), part.sport(),
                 null, base.planStart(), base.writeFrom(), base.end(), base.raceDay(), Math.max(2, part.times()), Set.of(),
-                Set.of(), base.weeklyKm(), base.flatPace(), base.novice(), base.tested()), n));
+                Set.of(), base.weeklyKm(), base.flatPace(), base.novice(), base.tested(), base.levels()), n));
     }
 
     /**

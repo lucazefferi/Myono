@@ -18,6 +18,7 @@ import app.myono.dto.CycleWeek;
 import app.myono.model.CyclePhase;
 import app.myono.model.PlanPurpose;
 import app.myono.model.SessionKind;
+import app.myono.model.SkillLevel;
 import app.myono.model.SportType;
 
 /**
@@ -94,7 +95,85 @@ public final class PlanWriter {
     static final int INTERVALS_OFFSET = 10;
     static final int PROGRESSIVE_END_OFFSET = 55;
 
+    /**
+     * I cento metri in vasca di chi non li ha detti (DA-FARE §60): lo stesso ripiego dei modelli delle schede
+     * ({@code ScheduleTemplates}) e della ricalibrazione del test ({@code TestCalibration}), che leggono questo.
+     */
+    static final int SWIM_PACE_IF_UNSAID = 120;
+
+    /**
+     * I passi del nuoto, in secondi sui 100 m rispetto al passo dichiarato dell'atleta (V190, «Cosa alleni»): l'aerobico, il
+     * lungo, le 100 a ritmo e le 50 veloci (sui 100 m, la 50 ne fa la metà). Li leggono anche i modelli delle schede e la
+     * ricalibrazione del test di nuoto, cosi' una 100 a ritmo ha lo stesso tempo nel piano, nella scheda e nel test.
+     * Fino al 24/11 le sedute di nuoto del piano non avevano tempi: un nuotatore da 1:45 e uno da 2:30 leggevano la stessa
+     * seduta (DA-FARE §60).
+     */
+    static final int SWIM_EASY_OFFSET = 10;
+    static final int SWIM_LONG_OFFSET = 15;
+    static final int SWIM_PACE_OFFSET = -5;
+    static final int SWIM_SPEED_OFFSET = -15;
+
+    /**
+     * Quanto del tempo di un Hyrox e' corsa (DA-FARE §60): meta', il resto sono le stazioni e i cambi. Dal miglior tempo
+     * dichiarato si ricava il passo della corsa di gara, che e' quello della corsa sotto fatica: 1:25:00 su 8 km di corsa
+     * fa 5:19 al km. Il mezzo Hyrox ha 4 km. Senza un tempo resta il chilometro secco piu' {@link #HYROX_RUN_OVER_FLAT}.
+     */
+    static final double HYROX_RUN_SHARE = 0.50;
+    static final int HYROX_FULL_KM = 8;
+    static final int HYROX_HALF_KM = 4;
+    static final int HYROX_RUN_OVER_FLAT = 40;
+
+    /**
+     * Quanto lavoro ha un circuito o un WOD di CrossFit e OCR secondo il livello dichiarato (V190): un principiante ne fa un
+     * quinto di meno, un avanzato un quinto di piu'; intermedio, o non detto, come prima del 24/11 (DA-FARE §60).
+     */
+    static final double SKILL_BEGINNER = 0.80;
+    static final double SKILL_ADVANCED = 1.20;
+
     // ---------------------------------------------------------------- ingressi e uscite
+
+    /**
+     * Il livello che l'atleta ha dichiarato nelle discipline che non sono la corsa (V190, «Cosa alleni»; DA-FARE §60), per
+     * tutte le discipline di un piano: un piano misto ha il nuoto, l'Hyrox e il CrossFit nello stesso piano.
+     *
+     * @param swimHundred  il passo sui 100 m del nuoto, in secondi, o null
+     * @param hyroxRunPace il passo della corsa di gara dell'Hyrox, ricavato dal tempo dichiarato ({@link #hyroxRunPace}), o null
+     * @param skills       il livello dichiarato di CrossFit e OCR, per disciplina; chi non l'ha detto non c'e'
+     */
+    public record Levels(Integer swimHundred, Integer hyroxRunPace, Map<SportType, SkillLevel> skills) {
+
+        /** Nessun livello detto: le sedute come prima del 24/11, il nuoto con il ripiego. */
+        public static final Levels NONE = new Levels(null, null, Map.of());
+
+        public Levels {
+            skills = skills == null ? Map.of() : Map.copyOf(skills);
+        }
+
+        /** Il passo sui 100 m da usare: quello detto, o il ripiego. */
+        int swim() {
+            return swimHundred != null && swimHundred > 0 ? swimHundred : SWIM_PACE_IF_UNSAID;
+        }
+
+        /** Quanto pesa il lavoro di un circuito o di un WOD in {@code sport}: un quinto in meno, in piu', o uguale. */
+        double skillFactor(SportType sport) {
+            SkillLevel skill = sport == null ? null : skills.get(sport);
+            return skill == SkillLevel.BEGINNER ? SKILL_BEGINNER : skill == SkillLevel.ADVANCED ? SKILL_ADVANCED : 1.0;
+        }
+    }
+
+    /**
+     * Il passo della corsa di gara dell'Hyrox, in secondi al km, dal miglior tempo dichiarato ({@link #HYROX_RUN_SHARE}):
+     * l'intero se c'e', se no il mezzo; null senza nessuno dei due.
+     */
+    public static Integer hyroxRunPace(Integer fullSeconds, Integer halfSeconds) {
+        if (fullSeconds != null && fullSeconds > 0) {
+            return (int) Math.round(fullSeconds * HYROX_RUN_SHARE / HYROX_FULL_KM);
+        }
+        if (halfSeconds != null && halfSeconds > 0) {
+            return (int) Math.round(halfSeconds * HYROX_RUN_SHARE / HYROX_HALF_KM);
+        }
+        return null;
+    }
 
     /**
      * Il piano come lo legge il generatore, con i ripieghi gia' applicati da chi chiama.
@@ -111,13 +190,15 @@ public final class PlanWriter {
      * @param novice meno di un anno di allenamento nella disciplina
      * @param tested le settimane (il loro lunedì) in cui il test di uno sport del piano c'è già stato, prima di
      *               {@code writeFrom} o con un risultato: riscrivere quella settimana non lo rimette ({@link #roles})
+     * @param levels il livello dichiarato nel nuoto, nell'Hyrox, nel CrossFit e nell'OCR (DA-FARE §60); mai null
      */
     public record Spec(PlanPurpose purpose, SportType discipline, Family family, LocalDate planStart,
             LocalDate writeFrom, LocalDate end, LocalDate raceDay, int sessionsPerWeek,
             Set<DayOfWeek> unavailable, Set<LocalDate> taken, BigDecimal weeklyKm, int flatPace,
-            boolean novice, Map<SportType, Set<LocalDate>> tested) {
+            boolean novice, Map<SportType, Set<LocalDate>> tested, Levels levels) {
 
         public Spec {
+            levels = levels == null ? Levels.NONE : levels;
             tested = tested == null ? Map.of() : Map.copyOf(tested);
             taken = taken == null ? null : java.util.Collections.unmodifiableSet(new java.util.LinkedHashSet<>(taken));
             unavailable = unavailable == null ? null : java.util.Collections.unmodifiableSet(new java.util.LinkedHashSet<>(unavailable));
@@ -129,13 +210,28 @@ public final class PlanWriter {
                 Set<DayOfWeek> unavailable, Set<LocalDate> taken, BigDecimal weeklyKm, int flatPace,
                 boolean novice) {
             this(purpose, discipline, family, planStart, writeFrom, end, raceDay, sessionsPerWeek, unavailable, taken,
-                    weeklyKm, flatPace, novice, Map.of());
+                    weeklyKm, flatPace, novice, Map.of(), Levels.NONE);
+        }
+
+        /** Un piano che sa dei test ma non dei livelli delle altre discipline. */
+        public Spec(PlanPurpose purpose, SportType discipline, Family family, LocalDate planStart,
+                LocalDate writeFrom, LocalDate end, LocalDate raceDay, int sessionsPerWeek,
+                Set<DayOfWeek> unavailable, Set<LocalDate> taken, BigDecimal weeklyKm, int flatPace,
+                boolean novice, Map<SportType, Set<LocalDate>> tested) {
+            this(purpose, discipline, family, planStart, writeFrom, end, raceDay, sessionsPerWeek, unavailable, taken,
+                    weeklyKm, flatPace, novice, tested, Levels.NONE);
         }
 
         /** Lo stesso piano, sapendo in quali settimane i test ci sono già stati. */
         public Spec withTested(Map<SportType, Set<LocalDate>> weeks) {
             return new Spec(purpose, discipline, family, planStart, writeFrom, end, raceDay, sessionsPerWeek, unavailable,
-                    taken, weeklyKm, flatPace, novice, weeks);
+                    taken, weeklyKm, flatPace, novice, weeks, levels);
+        }
+
+        /** Lo stesso piano, con il livello delle altre discipline (DA-FARE §60). */
+        public Spec withLevels(Levels declared) {
+            return new Spec(purpose, discipline, family, planStart, writeFrom, end, raceDay, sessionsPerWeek, unavailable,
+                    taken, weeklyKm, flatPace, novice, tested, declared);
         }
 
         /** Se il test di {@code sport} nella settimana di {@code monday} c'è già stato. */
@@ -764,21 +860,29 @@ public final class PlanWriter {
                 yield new Session(day, sport, workout.kind(), workout, BigDecimal.valueOf(test + 4), null,
                         List.of(test));
             }
+            // I tempi del nuoto dal passo sui 100 m dichiarato, o dal ripiego (DA-FARE §60): la tecnica non ne ha, si nuota
+            // a sensazione.
             case SWIM_EASY, SWIM_LONG, SWIM_TECHNIQUE -> {
                 double base = spec.novice() ? 1.0 : 1.5;
                 double share = workout == Workout.SWIM_LONG ? 1.3 : workout == Workout.SWIM_TECHNIQUE ? 0.8 : 1.0;
                 BigDecimal total = tenths(base * f * share, 0.6, 4.0);
-                yield new Session(day, sport, workout.kind(), workout, total, null, List.of(metres(total)));
+                int swim = spec.levels().swim();
+                yield new Session(day, sport, workout.kind(), workout, total, null,
+                        workout == Workout.SWIM_TECHNIQUE ? List.of(metres(total))
+                                : List.of(metres(total), mmss(swim + (workout == Workout.SWIM_LONG
+                                        ? SWIM_LONG_OFFSET : SWIM_EASY_OFFSET))));
             }
             case SWIM_PACE -> {
                 int reps = new int[] {8, 10, 12}[level];
                 BigDecimal total = tenths(0.5 + reps * 0.1, 0.6, 4.0);
-                yield new Session(day, sport, workout.kind(), workout, total, null, List.of(reps, 15));
+                yield new Session(day, sport, workout.kind(), workout, total, null,
+                        List.of(reps, 15, mmss(spec.levels().swim() + SWIM_PACE_OFFSET)));
             }
             case SWIM_SPEED -> {
                 int reps = new int[] {6, 8, 10}[level];
                 BigDecimal total = tenths(0.6 + reps * 0.05, 0.6, 4.0);
-                yield new Session(day, sport, workout.kind(), workout, total, null, List.of(reps));
+                yield new Session(day, sport, workout.kind(), workout, total, null,
+                        List.of(reps, seconds((spec.levels().swim() + SWIM_SPEED_OFFSET) / 2)));
             }
             // Due prove, 400 e 200 m, per tutti (03/11): la velocità critica è (T400 − T200) / 2, e il modulo del risultato
             // chiede quei due tempi. Prima il testo diceva una prova sola - 200 m per chi comincia - e il modulo ne chiedeva due.
@@ -808,16 +912,20 @@ public final class PlanWriter {
             }
             case HIKE_TEST -> new Session(day, sport, workout.kind(), workout, null, 60, List.of());
             case HYB_STRENGTH -> gym(day, workout, sport, minutes(50 * f), null);
+            // Il lavoro del circuito e del WOD secondo il livello di CrossFit e OCR (DA-FARE §60); l'Hyrox non ha un livello a
+            // parole, ha il tempo, e il suo circuito resta quello della fase.
             case HYB_METCON -> {
-                int work = new int[] {20, 25, 30}[level];
+                int work = fives(new int[] {20, 25, 30}[level] * spec.levels().skillFactor(sport), 15, 40);
                 yield new Session(day, sport, workout.kind(), workout, null, work + 20, List.of(work));
             }
+            // La corsa sotto fatica al passo della corsa di gara, dal tempo di Hyrox dichiarato; senza, dal chilometro secco.
             case HYB_COMPROMISED -> {
                 int reps = new int[] {4, 6, 8}[level];
+                Integer race = spec.levels().hyroxRunPace();
                 yield new Session(day, sport, workout.kind(), workout, BigDecimal.valueOf(reps + 2), null,
-                        List.of(reps, mmss(spec.flatPace() + 40), STATION_ANY));
+                        List.of(reps, mmss(race != null ? race : spec.flatPace() + HYROX_RUN_OVER_FLAT), STATION_ANY));
             }
-            case HYB_WOD -> gym(day, workout, sport, minutes(45 * f), null);
+            case HYB_WOD -> gym(day, workout, sport, minutes(45 * f * spec.levels().skillFactor(sport)), null);
             case HYB_AEROBIC -> gym(day, workout, sport, minutes(40 * f), null);
             case HYB_TEST -> new Session(day, sport, workout.kind(), workout, null, 45, List.of());
             case SUPPORT_POWER -> new Session(day, sport, workout.kind(), workout, null, minutes(50 * f),
@@ -960,6 +1068,17 @@ public final class PlanWriter {
     private static String thousands(int metres) {
         return metres >= 1000 ? (metres / 1000) + "." + String.format("%03d", metres % 1000)
                 : String.valueOf(metres);
+    }
+
+    /** Minuti ai cinque, fra un minimo e un massimo. */
+    private static int fives(double value, int least, int most) {
+        return (int) Math.max(least, Math.min(most, Math.round(value / 5) * 5));
+    }
+
+    /** Il tempo di una 50 in vasca: «45"» sotto il minuto, «1:05» sopra. */
+    private static String seconds(int value) {
+        int at = Math.max(20, value);
+        return at < 60 ? at + "\"" : mmss(at);
     }
 
     private static String mmss(int seconds) {

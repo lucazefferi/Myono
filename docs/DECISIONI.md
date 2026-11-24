@@ -573,6 +573,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-11-15 (5) — Uno sport «Altro» si legge dal suo nome, una volta: il motocross non è più un carico leggero per le gambe
 - 2026-11-15 (8) — Le calorie degli allenamenti scritti a mano o dal vivo si vedono ovunque, il nome scritto resta il titolo, e un «Altro» non capito vale 6 MET finché la lettura del nome non lo ricalcola
 - 2026-11-20 (3) — La stessa disciplina a meno di un'ora è un allenamento solo, sempre
+- 2026-11-24 — I piani leggono il livello di nuoto, Hyrox, CrossFit e OCR: i tempi del nuoto, la corsa di gara dell'Hyrox, il lavoro secondo il livello
 
 ### Nutrizione, peso, check-up e salute
 
@@ -51437,6 +51438,36 @@ il gettone non arriva; iPhone le lascia passare. Se la registrazione dall'app An
 (un indirizzo dalla cattiva reputazione), si toglie la variabile, e si torna a prima in un minuto. **Provato da Luca la sera
 stessa, dopo il deploy**: il riquadro si spunta da solo nel browser del telefono e anche dentro l'app Android, senza aprire il
 browser esterno.
+
+## 2026-11-24 — I piani leggono il livello di nuoto, Hyrox, CrossFit e OCR: i tempi del nuoto, la corsa di gara dell'Hyrox, il lavoro secondo il livello
+
+DA-FARE §60, fatto il 24/11 (Davide: *«fai 60»*). Dal 31/10 «Cosa alleni» chiede il livello di ogni disciplina (V190): il passo
+sui 100 m del nuoto, il miglior tempo su Hyrox intero e mezzo, principiante, intermedio o avanzato per CrossFit e OCR. Il coach lo
+leggeva; il generatore dei piani (`PlanWriter`) no: usava solo il passo della corsa e gli anni. **Prima**: le sedute di nuoto
+del piano non avevano tempi, e *«un nuotatore che ha scritto 1:45 sui 100 m riceve gli stessi tempi di chi non ha scritto
+niente»*; la corsa sotto fatica dell'Hyrox andava al chilometro secco più 40", qualunque tempo di gara l'atleta avesse; il
+circuito e il WOD di CrossFit e OCR duravano uguale per il principiante e per l'avanzato.
+
+**Ora** (`PlanWriter.Levels`, letto da «Cosa alleni» in `PlanCalendar.levelsOf`, per tutte le discipline: un piano misto le usa
+insieme):
+
+- **Nuoto, dal passo sui 100 m** (o 2:00 se non l'ha detto, il ripiego che i modelli delle schede usavano già): l'aerobico 10"
+  sopra, il lungo 15" sopra, le 100 a ritmo 5" sotto, le 50 veloci a metà di 15" sotto (1:45 → 45" la 50); la tecnica resta
+  senza tempi. Sono gli scarti dei modelli delle schede e della ricalibrazione del test di nuoto, che ora li leggono da
+  `PlanWriter` (`SWIM_*_OFFSET`): una 100 a ritmo ha lo stesso tempo nel piano, nella scheda e nel test. Il nuoto salvato
+  prima del 31/10 aveva il passo sul km: diviso dieci.
+- **Hyrox, dal tempo dichiarato**: metà del tempo è corsa (`HYROX_RUN_SHARE`), su 8 km l'intero e 4 il mezzo, e quel passo è
+  la corsa sotto fatica: 1:25:00 fa 5:19 al km. L'intero prima del mezzo; senza nessuno dei due, il chilometro secco più 40"
+  come prima (`HYROX_RUN_OVER_FLAT`, che ora legge anche il programma verso la gara).
+- **CrossFit e OCR, dal livello**: il lavoro del circuito e del WOD un quinto in meno per il principiante, un quinto in più
+  per l'avanzato (`SKILL_BEGINNER`, `SKILL_ADVANCED`); intermedio, o non detto, come prima.
+
+**Non fatto, di proposito.** Il programma verso una gara Hyrox (`ProgrammeWriter`) resta sul passo che l'atleta scrive nel
+modulo del piano: ha la sua domanda, e quella vale per quel piano. I modelli delle schede Hyrox («Simulazione», «Stazioni»)
+restano sul chilometro secco. I piani già scritti cambiano quando si riscrivono (un nuovo piano, «Riorganizza», un test che
+ricalibra): non si riscrivono da soli. **I numeri sono da confermare con Davide**, che decide le regole di allenamento: la
+metà di corsa nell'Hyrox, gli scarti del nuoto, il quinto del livello; sono costanti in `PlanWriter`, con il perché
+(`APlanReadsTheLevelOfEachDisciplineTest`).
 
 ## 2026-11-23 (6) — L'anello della condizione si anima una volta all'apertura, non a ogni dato di Salute che arriva
 
