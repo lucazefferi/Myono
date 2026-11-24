@@ -4817,6 +4817,32 @@ presentazione B2C, fuori dal repository perché riservati, dicono già questi nu
 cui due di fila e poi una ogni otto ore, non basta per fotografare i pasti di una giornata; una foto che il modello non legge
 costa all'atleta una delle sue; e un referto caricato da «Analisi» non finisce in «Referti».
 
+## 105. I 78 esercizi di RepDB: la revisione di Davide e le loro discipline — *aspetta Davide (24/11)*
+
+**Cos'è.** Il 24/11 il catalogo è passato da 204 a 282 esercizi (*«Aggiungi gli 80 di CrossFit»*, `docs/DECISIONI.md`
+2026-11-24 (3)): kettlebell, anelli, L-sit, muscle snatch, battle rope e alcuni a corpo libero, con il disegno di RepDB. I
+nomi italiani, le istruzioni e la classificazione li ho scritti io; le discipline che ognuno serve sono vuote.
+
+**Cosa serve da Davide**, sul foglio di revisione generato dal catalogo (un esercizio per carta, con la proposta):
+1. i nomi italiani e i sinonimi, che l'atleta vede e scrive;
+2. le istruzioni brevi, nelle due lingue;
+3. la classificazione: tecnica, carico (le gambe pesanti il giorno prima delle ripetute), luogo, ruolo;
+4. le discipline, esercizio per esercizio: la proposta è sul foglio;
+5. un caso del costruttore: chi comincia a corpo libero, il terzo giorno, fa i piegamenti al muro, perché la regola non
+   ripete lo stesso esercizio nella settimana finché c'è un altro candidato.
+
+**Come, dopo il sì.** Le discipline si scrivono nel catalogo (`serves`), si toglie
+`TheExerciseCatalogTest.theRepDbExercisesWaitForTheirDisciplines`, e si rifà il confronto del 24/11: le schede di
+`GymCandidates.week` per gli stessi atleti tipo (i quattro luoghi, tre esperienze, due scopi, nessuna disciplina, CrossFit,
+Hyrox con la corsa, corsa, OCR, nuoto, camminata, con e senza spalla da proteggere), prima e dopo, contando gli spazi il cui
+primo candidato cambia e guardandoli uno per uno. Il 24/11, con le discipline proposte, erano 1.042 su 6.921, anche in
+peggio: una disciplina pesa tre punti e il ruolo uno, quindi un accessorio della disciplina batte un principale che non la
+serve (`GymCandidates.score`). Può darsi che la regola dei punti vada ritoccata prima, e anche questo è di Davide.
+
+**Se non si fa.** I 78 restano nella ricerca, in «Sostituisci» e nelle schede scritte a mano, ma il costruttore non li
+mette mai negli spazi della disciplina: a chi fa CrossFit o Hyrox la scheda automatica non propone i loro kettlebell e
+anelli. E i nomi e le istruzioni restano quelli che ho scritto io, senza la revisione che il 04/10 ha avuto ogni voce.
+
 ## 13. Promemoria — tutto quello che resta, in una tabella
 
 **Questa sezione sta in fondo e ci resta.** È la prima cosa da leggere aprendo il file e l'ultima

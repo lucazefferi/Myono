@@ -575,6 +575,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-11-20 (3) — La stessa disciplina a meno di un'ora è un allenamento solo, sempre
 - 2026-11-24 — Le immagini degli esercizi CrossFit: le illustrazioni di RepDB per i nostri, con la citazione nel piè di pagina
 - 2026-11-24 (2) — Uno stile solo: i disegni di RepDB al posto delle foto, e un'immagine per ogni esercizio, sempre
+- 2026-11-24 (3) — Settantotto esercizi nuovi da RepDB: kettlebell, anelli e CrossFit, senza discipline finché Davide non le decide
 
 ### Nutrizione, peso, check-up e salute
 
@@ -53049,3 +53050,61 @@ pagamento.
 **Prove.** `EveryCatalogPhotoIsThereTest`: ogni esercizio ha la sua immagine; ogni file sta nella cartella che il
 catalogo dice, nelle due misure, e nessuno è di nessuno; il disegno vince sulla foto. `AnExerciseShowsItsPhotosTest` e
 `ThePlanIsEditedWhereItIsReadTest` leggono i percorsi dal catalogo.
+
+## 2026-11-24 (3) — Settantotto esercizi nuovi da RepDB: kettlebell, anelli e CrossFit, senza discipline finché Davide non le decide
+
+**Cosa è stato chiesto.** Dopo le due sezioni di prima: *«Il numero di esercizi in app dovrebbe Aumentare, aggiungendo
+quelli del CrossFit»*, *«Non sarebbe meglio metterli tutti così l'app è più completa?»*, e sui 79 di RepDB che il catalogo
+non aveva - CrossFit, Hyrox, kettlebell e anelli - *«Aggiungi gli 80 di CrossFit»*.
+
+**Cosa cambia.**
+- **Il catalogo passa da 204 a 282 esercizi.** I 78 nuovi hanno `source` `repdb` e come id l'id di RepDB
+  (`kettlebell-swing-clean`), lo stesso del loro disegno: girate, strappi, jerk e push press con uno o due kettlebell,
+  stacchi, affondi, curl, rematori, scrollate, estensioni, trasporti e tenute con il kettlebell; agli anelli rematore,
+  piegamenti, face pull, tenuta in appoggio, L-sit, plank e sospensione; l'L-sit alla sbarra e alle parallele, il muscle
+  snatch, il double slam con le battle rope; e alcuni a corpo libero (squat al box, sedia al muro, piegamenti al muro ed
+  esplosivi, affondi saltati, squat su una gamba al box). Tutti con il disegno: 63 con partenza e arrivo, 15 con una posa.
+- **Cosa viene da RepDB e cosa è nostro.** Da RepDB, allo stesso commit dei disegni: il nome inglese, il livello, i
+  muscoli (portati sui nostri diciotto: i deltoidi e il dentato sulle spalle, i romboidi sul dorso, i flessori dell'anca
+  lasciati all'addome), un lato o due, le pose. Nostri: i nomi italiani, i sinonimi, le parole di ricerca, lo schema,
+  l'attrezzo, il ruolo, la tecnica, il carico, il luogo più povero, la misura e le istruzioni brevi nelle due lingue,
+  scritte da noi e non copiate dalle loro. I nomi e le istruzioni li rivede Davide, come quelli del 04/10.
+- **Uno lasciato fuori**: lo stacco rumeno su una gamba con un kettlebell a un braccio, che è lo stacco su una gamba con
+  kettlebell già nel catalogo (`Kettlebell_One-Legged_Deadlift`, con il disegno di RepDB dal 24/11).
+- **La licenza è la stessa dei disegni**, e copre anche i dati: l'uso nell'app con la citazione visibile, che dice già
+  «Exercise data by RepDB»; niente ridistribuzione come raccolta o come API. Il JSON che il menu a tendina legge
+  (`/esercizi/catalogo.json`) dà solo id e nomi, e solo a chi è entrato: è l'app che lo usa.
+- **I sedici nuovi che vanno sopra la testa** (gli strappi e la girata e spinta con due kettlebell, il muscle snatch, i
+  trasporti e la tenuta sopra la testa, i due affondi con la spinta, il windmill, le estensioni, la sospensione agli
+  anelli, l'L-sit alla sbarra, lo slam con le corde e l'halo) sono in `GymCandidates.OVERHEAD`, e non si propongono a chi
+  ha una spalla da proteggere. Le spinte e le tirate verticali si tolgono già da sole.
+
+**Senza discipline, per ora.** Il campo `serves` dei 78 è vuoto: non servono nessuna disciplina finché Davide non dice
+quali. Il perché è nel confronto fatto prima di scriverli: le schede del costruttore per 336 atleti tipo (luogo,
+esperienza, scopo, sette combinazioni di discipline, con e senza spalla da proteggere), prima e dopo. Con le discipline
+proposte il primo esercizio cambiava in **1.042 spazi su 6.921**, e non sempre in meglio: per chi fa OCR la sedia al muro
+al posto dello squat con il bilanciere, i curl con il kettlebell al posto della sospensione e dei burpee nello spazio
+dell'OCR, lo stacco sumo con kettlebell al posto dello stacco rumeno per chi fa CrossFit da meno di due anni. È la regola
+dei candidati: una disciplina dell'atleta vale tre punti, il ruolo giusto uno (`GymCandidates.score`). Senza discipline
+il primo esercizio cambia in **138 spazi**, tutti negli spazi per schema, per ruolo e per varietà, e da allenatore: lo
+stacco con kettlebell come stacco secondario di un principiante al posto del pull-through ai cavi o del superman, lo
+stacco kickstand con due manubri a casa. Uno da guardare: chi comincia a corpo libero, il terzo giorno, fa i piegamenti
+al muro, perché la regola non ripete lo stesso esercizio nella settimana finché c'è un altro candidato. Le discipline
+proposte per ognuno sono nel foglio per Davide; `TheExerciseCatalogTest.theRepDbExercisesWaitForTheirDisciplines` tiene
+il campo vuoto finché non le decide, e chi lo riempie rifà il confronto.
+
+**La guardia sopra la testa.** L'elenco si scrive a mano, e finora una prova controllava solo che i nomi esistessero:
+nel confronto l'affondo con la spinta sopra la testa arrivava nella scheda di chi doveva evitarlo. Adesso un esercizio
+il cui nome inglese dice sopra la testa o appeso (overhead, snatch ma non la sua tirata, jerk, windmill, halo, dead hang,
+hanging, thruster, wall ball, slam, una spinta dopo una girata o un affondo) è una spinta o una tirata verticale, o sta
+nell'elenco (`AGymWeekIsWrittenLikeATrainerWouldTest.anExerciseNamedOverheadIsKeptFromAShoulderToProtect`, vista rossa
+togliendo l'halo), e il pattern ha la sua prova con ogni forma che promette di vedere e con quelle che deve lasciare.
+
+**Cosa non si fa, e perché.** Gli altri esercizi di RepDB non entrano: questi sono quelli del CrossFit, dell'Hyrox, dei
+kettlebell e degli anelli che il catalogo non aveva. Le discipline dei nuovi le decide Davide. Le sedici foto senza
+disegno restano, come nella sezione di prima.
+
+**Prove.** `TheExerciseCatalogTest`: le fonti sono tre, un esercizio di RepDB ha il disegno con il suo id, e nessuno
+serve ancora una disciplina (tutte e due viste rosse con un esercizio guastato apposta); gli id pubblicati crescono di 78.
+`EveryCatalogPhotoIsThereTest`: le immagini dei 282, nelle due misure e nella cartella giusta.
+`AGymWeekIsWrittenLikeATrainerWouldTest`: la guardia sopra la testa e il suo pattern.

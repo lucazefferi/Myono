@@ -765,17 +765,18 @@ If step 4 fails, restore from step 1 on the old tag - which is why step 1 includ
 
 ### 6.1bis Il catalogo degli esercizi si scrive all'avvio (dal 04/10/2026)
 
-Il catalogo degli esercizi sta in un file del jar, `src/main/resources/catalogo/esercizi.json` (204 esercizi dal 10/10,
-circa 155 KB), importato una volta da free-exercise-db (licenza Unlicense, pubblico dominio: nessun obbligo di citarla;
-la fonte e il commit sono scritti in testa al file) più gli esercizi scritti da noi: **l'applicazione non chiama mai GitHub**, e non c'è nessuna variabile da
+Il catalogo degli esercizi sta in un file del jar, `src/main/resources/catalogo/esercizi.json` (282 esercizi dal 24/11,
+circa 270 KB), importato una volta da free-exercise-db (licenza Unlicense, pubblico dominio: nessun obbligo di citarla;
+la fonte e il commit sono scritti in testa al file) più gli esercizi scritti da noi e, dal 24/11, 78 presi da RepDB (sotto): **l'applicazione non chiama mai GitHub**, e non c'è nessuna variabile da
 impostare. A ogni avvio, dopo Flyway e prima di aprire la porta, `ExerciseCatalogLoader` scrive gli id e i due nomi
 nella tabella `exercise_catalog` (`V138`), e nel registro compare una riga:
 
-    Exercise catalogue: 204 exercises, 204 rows written
+    Exercise catalogue: 282 exercises, 78 rows written
 
-**Le immagini degli esercizi sono i disegni di RepDB (dal 24/11/2026)**: 188 dei 204 esercizi hanno il disegno, in
+**Le immagini degli esercizi sono i disegni di RepDB (dal 24/11/2026)**: 266 dei 282 esercizi hanno il disegno, in
 `static/img/esercizi/disegni/`; i sedici che in RepDB non hanno un equivalente tengono la foto di free-exercise-db, in
-`static/img/esercizi/`. In tutto 6 MB. Le immagini non si caricano a mano: le scarica `tools/exercise-photos.py` dal
+`static/img/esercizi/`. In tutto 8 MB. **Dal 24/11 anche 78 esercizi vengono da RepDB** (`source` `repdb`): i dati
+oltre ai disegni, con la stessa licenza e gli stessi obblighi. Le immagini non si caricano a mano: le scarica `tools/exercise-photos.py` dal
 catalogo, e `EveryCatalogPhotoIsThereTest` è rossa se un esercizio resta senza. La licenza di RepDB (Free Tier v1.0, in
 testa al catalogo) ha tre obblighi che reggono finché i file ci sono:
 - **la citazione resta visibile**: «Exercise data by RepDB (repdb.co)» nel piè di pagina dell'app. Chi ridisegna il piè
@@ -788,7 +789,8 @@ Le domande sulla licenza: support@repdb.co.
 **Al primo deploy le righe scritte erano 169, ai successivi 0**, finché il file non cambia: allora solo quelle cambiate. Al
 primo deploy dopo l'aggiunta del 10/10 (Hyrox e CrossFit) le righe scritte sono le 35 nuove: `Exercise catalogue: 204
 exercises, 35 rows written`. Le sette voci di prima ritoccate quel giorno non contano, perché nella tabella vanno solo l'id,
-i due nomi e il ritiro, e i nomi non sono cambiati.
+i due nomi e il ritiro, e i nomi non sono cambiati. Al primo deploy dopo l'aggiunta del 24/11 (RepDB) le righe scritte sono le
+78 nuove, la riga qui sopra; ai successivi `282 exercises, 0 rows written`.
 Cosa tenere d'occhio:
 - **Se il caricamento fallisce, l'applicazione non parte**, come con una migrazione sbagliata: il registro dice
   `catalogo: …` (il file) o l'errore del database. Il file lo controlla `TheExerciseCatalogTest`, nella suite: un

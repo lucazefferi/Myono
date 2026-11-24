@@ -1962,7 +1962,8 @@ informativo senza vendor lock-in.
   > plank sostituito con un dead bug restava «30-45"», scan del ramo, 05/10), ognuno con come si esegue, e il comando
   > in fondo. Serie, ripetizioni e recuperi restano; il carico si toglie, perché era dell'esercizio di prima ([v4.120]:
   > e prende quello dell'ultima seduta dell'esercizio nuovo, se c'è). Un
-  > esercizio che non ne ha (il farmer's walk) apre il foglio con la frase che lo dice. Un esercizio scritto a
+  > esercizio che non ne ha (il sollevamento del sandbag; **[v4.606] (2026-11-24)** *fino alla v4.605 il farmer's walk,
+  > che ora ha accanto quello con i kettlebell*) apre il foglio con la frase che lo dice. Un esercizio scritto a
   > mano fuori dalla lista non ha il comando. Senza script è un collegamento (`?sostituisci=`) e il foglio arriva
   > aperto. Nelle linguette della proposta no: le schede si creano insieme e si correggono dopo, una per una.
   > `docs/DECISIONI.md` 2026-10-05 (4).
@@ -2213,6 +2214,12 @@ informativo senza vendor lock-in.
     > nostri hanno il disegno, il più vicino dove l'esercizio esatto non c'è (il toes to bar, l'hollow hold, il kipping):
     > 188 esercizi su 204. I sedici che RepDB non ha tengono la foto. Il manubrio resta solo per i nomi scritti a mano, che
     > il catalogo non ha. `docs/DECISIONI.md` 2026-11-24 (2).
+    > **[v4.606] (2026-11-24)** **78 esercizi nuovi, da RepDB**: kettlebell (girate, strappi, jerk, push press, stacchi,
+    > affondi, curl, rematori, trasporti e tenute), anelli (rematore, piegamenti, face pull, tenuta, L-sit, plank,
+    > sospensione), L-sit alla sbarra e alle parallele, muscle snatch, double slam con le battle rope e alcuni a corpo
+    > libero: il catalogo passa da 204 a 282, e 266 hanno il disegno. Si trovano scrivendo il nome, nelle due lingue, e in
+    > «Sostituisci»; la scheda che costruisce Myono li propone per schema di movimento, non ancora per la disciplina
+    > dell'atleta, che decide Davide. `docs/DECISIONI.md` 2026-11-24 (3).
   - **Nella scatola il carico si legge come nella lingua**, «62,5», come il numero del piano sopra; il
     server legge virgola e punto, e salvare senza toccarlo non cambia niente. La spunta è alta come le
     scatole accanto.
@@ -4406,7 +4413,7 @@ una per riga: l'elenco autoritativo resta la cartella delle migrazioni, arrivata
 | Sincronizzazioni | — | **[v4.240] (2026-10-19)** Le tre tabelle del collegamento esterno (`provider_connections`, `provider_events` e quella dell'iscrizione al webhook) sono tolte da V167, con il collegamento; prima `provider_events` era la coda degli eventi (V55) |
 | Sessione | `persistent_logins` | «Ricordami», con il token ruotato a ogni uso |
 | Dolori | `pain_reports` | **[v4.129] (2026-10-05)** Un dolore detto alla chat (V143): zona e lato da un elenco chiuso, quanto fa male da 1 a 10, il primo giorno in cui l'ha detto. Una riga per zona e lato (`UNIQUE`), scritta con `ON CONFLICT`; «passato» la cancella, come il reset e l'account. Non è un infortunio: non sta in `athlete_injuries`. **[v4.136] (2026-10-06)** Al settimo giorno diventa un infortunio con zona e lato (`athlete_injuries.body_area`, `body_side`, V145), e la riga se ne va. **[v4.144] (2026-10-06)** `rated_at`, l'ultimo numero (era `updated_at`, che si sposta a ogni scrittura), e `added_proposed_at`, quando la home ne ha proposto le sedute aggiunte (V147) |
-| Catalogo degli esercizi | `exercise_catalog` | **[v4.106] (2026-10-04)** L'id e i due nomi (italiano, inglese) dei 204 esercizi (**[v4.186] (2026-10-10)** erano 169: 35 in più per l'Hyrox e il CrossFit) di `src/main/resources/catalogo/esercizi.json`, l'unica sorgente, importata una volta da free-exercise-db: la riempie l'avvio (`ExerciseCatalogLoader`), non una migrazione, e non si cancella mai (un esercizio tolto è `retired`). Uguale per tutti, nessun dato di un atleta. Il resto del catalogo sta in memoria (`ExerciseCatalog`); il piano è `docs/lavoro/CATALOGO-ESERCIZI.md` |
+| Catalogo degli esercizi | `exercise_catalog` | **[v4.106] (2026-10-04)** L'id e i due nomi (italiano, inglese) dei 282 esercizi (**[v4.186] (2026-10-10)** erano 169: 35 in più per l'Hyrox e il CrossFit; **[v4.606] (2026-11-24)** erano 204: 78 in più da RepDB) di `src/main/resources/catalogo/esercizi.json`, l'unica sorgente, importata una volta da free-exercise-db (**[v4.606]** e i 78 di RepDB): la riempie l'avvio (`ExerciseCatalogLoader`), non una migrazione, e non si cancella mai (un esercizio tolto è `retired`). Uguale per tutti, nessun dato di un atleta. Il resto del catalogo sta in memoria (`ExerciseCatalog`); il piano è `docs/lavoro/CATALOGO-ESERCIZI.md` |
 
 > **Perché l'indice `(user_id, start_time DESC)`.** Corrisponde esattamente al pattern
 > di accesso dominante ("le attività dell'utente X, più recenti prima, eventualmente

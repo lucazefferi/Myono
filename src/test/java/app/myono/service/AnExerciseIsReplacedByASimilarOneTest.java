@@ -125,8 +125,10 @@ class AnExerciseIsReplacedByASimilarOneTest {
     @DisplayName("collegato e senza simili contati allo stesso modo: il foglio c'è, vuoto, e lo dice")
     void aCarryHasAnEmptySheet() {
         aCardWithASquat();
-        TrainingPlanExercise carry = plan.addExercise(UUID.randomUUID(), "Farmer's walk", null);
-        carry.linkToCatalog("Farmers_Walk", CatalogLinkedBy.CHOICE);
+        // Il sollevamento del sandbag è il solo trasporto contato a ripetizioni. Fino al 24/11 la prova usava il farmer's
+        // walk, il solo a metri: da quel giorno ha accanto quello con i kettlebell e i trasporti sopra la testa.
+        TrainingPlanExercise carry = plan.addExercise(UUID.randomUUID(), "Sollevamento del sandbag", null);
+        carry.linkToCatalog("Sandbag_Load", CatalogLinkedBy.CHOICE);
 
         assertThat(service.swapsFor(ATHLETE, plan.getId(), carry.getId())).get()
                 .extracting(TrainingPlanService.Swap::options).asList().isEmpty();

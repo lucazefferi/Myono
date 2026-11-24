@@ -33,8 +33,8 @@ import app.myono.dto.CatalogExercise;
  * ne tiene solo gli id e i nomi ({@link ExerciseCatalogLoader}), per le chiavi esterne delle schede.
  *
  * <p><b>Non è una cache</b> nel senso di {@code CacheConfig} (un risultato ricalcolabile, con un tetto e una scadenza):
- * sono circa 170 righe fisse, meno di un megabyte, che cambiano solo con un rilascio, cioè con un riavvio. Nessuna query
- * per cercare, collegare o proporre.
+ * sono poche centinaia di righe fisse (282 dal 24/11), meno di un megabyte, che cambiano solo con un rilascio, cioè con
+ * un riavvio. Nessuna query per cercare, collegare o proporre.
  *
  * <p><b>Il file si controlla qui</b>, e se è sbagliato l'applicazione non parte, come con una migrazione sbagliata: per
  * questo {@code TheExerciseCatalogTest} lo legge prima di ogni push.

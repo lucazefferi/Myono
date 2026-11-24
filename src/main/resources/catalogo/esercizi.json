@@ -9,7 +9,8 @@
   "illustrationsUrl": "https://github.com/RepDB/exercise-dataset",
   "illustrationsCommit": "f12da458a90f353a86c953f204304d5a8bd98275",
   "illustrationsLicense": "RepDB Free Tier License v1.0: uso nelle app, anche a pagamento, con la citazione visibile «Exercise data by RepDB (repdb.co)»; niente ridistribuzione come raccolta, niente modelli generativi",
-  "illustrationsImported": "2026-11-24"
+  "illustrationsImported": "2026-11-24",
+  "exercisesFromRepdb": "dal 2026-11-24 anche esercizi interi di RepDB (source «repdb», id = l'id di RepDB), dallo stesso commit: nome inglese, livello, muscoli e pose dal dataset; nomi italiani, classificazione e istruzioni brevi scritti da noi"
  },
  "exercises": [
   {
@@ -8280,6 +8281,2863 @@
    "illustration": {
     "repdb": "jump-rope",
     "poses": 1
+   }
+  },
+  {
+   "id": "kettlebell-squat",
+   "source": "repdb",
+   "nameIt": "Squat con kettlebell a braccia tese",
+   "nameEn": "Kettlebell squat",
+   "aliases": [],
+   "searchWords": [
+    "squat",
+    "kettlebell"
+   ],
+   "pattern": "SQUAT",
+   "equipment": "KETTLEBELL",
+   "level": "BEGINNER",
+   "role": "ASSISTANCE",
+   "technique": 1,
+   "unilateral": false,
+   "load": "HEAVY_LEGS",
+   "minPlace": "BASIC_GYM",
+   "serves": [],
+   "primaryMuscles": [
+    "QUADRICEPS"
+   ],
+   "secondaryMuscles": [
+    "GLUTES"
+   ],
+   "cueIt": "Kettlebell a due mani, lasciato pendere tra le gambe: scendi con il petto alto e il peso vicino al corpo, poi risali spingendo con tutto il piede.",
+   "cueEn": "Hold the kettlebell with both hands, hanging between your legs: sit down with your chest up and the bell close to your body, then stand up through the whole foot.",
+   "dose": "REPS",
+   "illustration": {
+    "repdb": "kettlebell-squat",
+    "poses": 2
+   }
+  },
+  {
+   "id": "box-squat",
+   "source": "repdb",
+   "nameIt": "Squat al box a corpo libero",
+   "nameEn": "Bodyweight box squat",
+   "aliases": [
+    "box squat a corpo libero"
+   ],
+   "searchWords": [
+    "squat",
+    "corpo libero",
+    "box"
+   ],
+   "pattern": "SQUAT",
+   "equipment": "BODY_ONLY",
+   "level": "INTERMEDIATE",
+   "role": "ASSISTANCE",
+   "technique": 1,
+   "unilateral": false,
+   "load": "LIGHT_LEGS",
+   "minPlace": "BODYWEIGHT",
+   "serves": [],
+   "primaryMuscles": [
+    "GLUTES",
+    "QUADRICEPS"
+   ],
+   "secondaryMuscles": [
+    "LOWER_BACK",
+    "HAMSTRINGS"
+   ],
+   "cueIt": "Davanti a un box o a una sedia, braccia avanti: porta indietro il bacino, sfiora il box con i glutei senza sederti di peso e risali.",
+   "cueEn": "In front of a box or a chair, arms forward: push your hips back, touch the box lightly with your glutes without dropping onto it, and stand up.",
+   "dose": "REPS",
+   "illustration": {
+    "repdb": "box-squat",
+    "poses": 2
+   }
+  },
+  {
+   "id": "stability-ball-wall-squat",
+   "source": "repdb",
+   "nameIt": "Squat al muro con fitball",
+   "nameEn": "Stability ball wall squat",
+   "aliases": [
+    "wall squat con fitball",
+    "ball wall squat"
+   ],
+   "searchWords": [
+    "squat",
+    "fitball",
+    "corpo libero"
+   ],
+   "pattern": "SQUAT",
+   "equipment": "EXERCISE_BALL",
+   "level": "BEGINNER",
+   "role": "ASSISTANCE",
+   "technique": 1,
+   "unilateral": false,
+   "load": "LIGHT_LEGS",
+   "minPlace": "BASIC_GYM",
+   "serves": [],
+   "primaryMuscles": [
+    "GLUTES",
+    "QUADRICEPS"
+   ],
+   "secondaryMuscles": [
+    "HAMSTRINGS"
+   ],
+   "cueIt": "Fitball tra la zona lombare e il muro, piedi un passo avanti: scendi finché le cosce sono parallele al pavimento, lasciando rotolare la palla, e risali.",
+   "cueEn": "Ball between your lower back and the wall, feet a step forward: squat until your thighs are parallel to the floor, letting the ball roll, then stand up.",
+   "dose": "REPS",
+   "illustration": {
+    "repdb": "stability-ball-wall-squat",
+    "poses": 2
+   }
+  },
+  {
+   "id": "wall-sit",
+   "source": "repdb",
+   "nameIt": "Sedia al muro",
+   "nameEn": "Wall sit",
+   "aliases": [
+    "wall sits",
+    "squat isometrico al muro"
+   ],
+   "searchWords": [
+    "squat",
+    "isometria",
+    "corpo libero"
+   ],
+   "pattern": "SQUAT",
+   "equipment": "BODY_ONLY",
+   "level": "BEGINNER",
+   "role": "ACCESSORY",
+   "technique": 1,
+   "unilateral": false,
+   "load": "LIGHT_LEGS",
+   "minPlace": "BODYWEIGHT",
+   "serves": [],
+   "primaryMuscles": [
+    "GLUTES",
+    "QUADRICEPS"
+   ],
+   "secondaryMuscles": [
+    "HAMSTRINGS"
+   ],
+   "cueIt": "Schiena al muro, scendi finché le cosce sono parallele al pavimento con le ginocchia sopra le caviglie, e tieni la posizione respirando.",
+   "cueEn": "Back against the wall, slide down until your thighs are parallel to the floor with your knees over your ankles, and hold while you breathe.",
+   "dose": "SECONDS",
+   "illustration": {
+    "repdb": "wall-sit",
+    "poses": 1
+   }
+  },
+  {
+   "id": "kettlebell-deadlift",
+   "source": "repdb",
+   "nameIt": "Stacco con kettlebell",
+   "nameEn": "Kettlebell deadlift",
+   "aliases": [
+    "stacco da terra con kettlebell"
+   ],
+   "searchWords": [
+    "stacco",
+    "kettlebell"
+   ],
+   "pattern": "HINGE",
+   "equipment": "KETTLEBELL",
+   "level": "INTERMEDIATE",
+   "role": "ASSISTANCE",
+   "technique": 1,
+   "unilateral": false,
+   "load": "HEAVY_LEGS",
+   "minPlace": "BASIC_GYM",
+   "serves": [],
+   "primaryMuscles": [
+    "LOWER_BACK",
+    "GLUTES",
+    "HAMSTRINGS"
+   ],
+   "secondaryMuscles": [
+    "FOREARMS",
+    "QUADRICEPS"
+   ],
+   "cueIt": "Kettlebell tra i piedi: porta indietro il bacino con la schiena dritta, afferra la maniglia e alzati estendendo le anche, poi riportalo a terra.",
+   "cueEn": "Kettlebell between your feet: push your hips back with a flat back, grip the handle and stand up by extending your hips, then set it back down.",
+   "dose": "REPS",
+   "illustration": {
+    "repdb": "kettlebell-deadlift",
+    "poses": 2
+   }
+  },
+  {
+   "id": "kettlebell-sumo-deadlift",
+   "source": "repdb",
+   "nameIt": "Stacco sumo con kettlebell",
+   "nameEn": "Kettlebell sumo deadlift",
+   "aliases": [],
+   "searchWords": [
+    "stacco",
+    "sumo",
+    "kettlebell"
+   ],
+   "pattern": "HINGE",
+   "equipment": "KETTLEBELL",
+   "level": "BEGINNER",
+   "role": "ASSISTANCE",
+   "technique": 1,
+   "unilateral": false,
+   "load": "HEAVY_LEGS",
+   "minPlace": "BASIC_GYM",
+   "serves": [],
+   "primaryMuscles": [
+    "GLUTES",
+    "QUADRICEPS"
+   ],
+   "secondaryMuscles": [
+    "ADDUCTORS",
+    "LOWER_BACK",
+    "HAMSTRINGS",
+    "TRAPS"
+   ],
+   "cueIt": "Piedi larghi e punte in fuori, kettlebell al centro: scendi con il petto alto e le ginocchia verso l'esterno, e risali spingendo il pavimento.",
+   "cueEn": "Wide stance with your toes out, kettlebell in the middle: lower with your chest up and knees pushed out, then stand by pushing the floor away.",
+   "dose": "REPS",
+   "illustration": {
+    "repdb": "kettlebell-sumo-deadlift",
+    "poses": 2
+   }
+  },
+  {
+   "id": "kettlebell-hip-thrust",
+   "source": "repdb",
+   "nameIt": "Hip thrust con kettlebell",
+   "nameEn": "Kettlebell hip thrust",
+   "aliases": [],
+   "searchWords": [
+    "glutei",
+    "ponte",
+    "kettlebell"
+   ],
+   "pattern": "HINGE",
+   "equipment": "KETTLEBELL",
+   "level": "BEGINNER",
+   "role": "ASSISTANCE",
+   "technique": 1,
+   "unilateral": false,
+   "load": "LIGHT_LEGS",
+   "minPlace": "BASIC_GYM",
+   "serves": [],
+   "primaryMuscles": [
+    "GLUTES"
+   ],
+   "secondaryMuscles": [
+    "HAMSTRINGS",
+    "QUADRICEPS"
+   ],
+   "cueIt": "Schiena appoggiata alla panca e kettlebell sulle anche: spingi il bacino in alto fino ad allineare spalle e ginocchia, stringi i glutei e scendi controllato.",
+   "cueEn": "Upper back on the bench, kettlebell on your hips: drive your hips up until shoulders and knees line up, squeeze your glutes and lower under control.",
+   "dose": "REPS",
+   "illustration": {
+    "repdb": "kettlebell-hip-thrust",
+    "poses": 2
+   }
+  },
+  {
+   "id": "kettlebell-kickstand-deadlift",
+   "source": "repdb",
+   "nameIt": "Stacco kickstand con kettlebell",
+   "nameEn": "Kettlebell kickstand deadlift",
+   "aliases": [
+    "stacco b stance con kettlebell"
+   ],
+   "searchWords": [
+    "stacco",
+    "una gamba",
+    "kettlebell"
+   ],
+   "pattern": "HINGE",
+   "equipment": "KETTLEBELL",
+   "level": "INTERMEDIATE",
+   "role": "ASSISTANCE",
+   "technique": 2,
+   "unilateral": true,
+   "load": "LIGHT_LEGS",
+   "minPlace": "BASIC_GYM",
+   "serves": [],
+   "primaryMuscles": [
+    "GLUTES",
+    "HAMSTRINGS"
+   ],
+   "secondaryMuscles": [
+    "ADDUCTORS",
+    "LOWER_BACK"
+   ],
+   "cueIt": "Il peso sulla gamba avanti, l'altra dietro in appoggio sulla punta: porta indietro il bacino con la schiena dritta, prendi il kettlebell e risali spingendo con il tallone davanti.",
+   "cueEn": "Weight on the front leg, the back foot resting on its toes: hinge with a flat back, take the kettlebell and stand up through the front heel.",
+   "dose": "REPS",
+   "illustration": {
+    "repdb": "kettlebell-kickstand-deadlift",
+    "poses": 2
+   }
+  },
+  {
+   "id": "double-db-kickstand-deadlift",
+   "source": "repdb",
+   "nameIt": "Stacco kickstand con due manubri",
+   "nameEn": "Double dumbbell kickstand deadlift",
+   "aliases": [
+    "stacco b stance con manubri"
+   ],
+   "searchWords": [
+    "stacco",
+    "una gamba",
+    "manubri"
+   ],
+   "pattern": "HINGE",
+   "equipment": "DUMBBELL",
+   "level": "INTERMEDIATE",
+   "role": "ASSISTANCE",
+   "technique": 2,
+   "unilateral": true,
+   "load": "HEAVY_LEGS",
+   "minPlace": "HOME_DUMBBELLS",
+   "serves": [],
+   "primaryMuscles": [
+    "GLUTES",
+    "HAMSTRINGS"
+   ],
+   "secondaryMuscles": [
+    "ADDUCTORS",
+    "LOWER_BACK"
+   ],
+   "cueIt": "Un manubrio per mano, il peso sulla gamba avanti e l'altra dietro sulla punta: scendi con la schiena dritta lungo lo stinco e risali spingendo con il tallone davanti.",
+   "cueEn": "A dumbbell in each hand, weight on the front leg and the back foot on its toes: hinge with a flat back down along the shin and stand up through the front heel.",
+   "dose": "REPS",
+   "illustration": {
+    "repdb": "double-db-kickstand-deadlift",
+    "poses": 2
+   }
+  },
+  {
+   "id": "kettlebell-goblet-lunge",
+   "source": "repdb",
+   "nameIt": "Affondi goblet con kettlebell",
+   "nameEn": "Kettlebell goblet lunge",
+   "aliases": [
+    "goblet lunge"
+   ],
+   "searchWords": [
+    "affondi",
+    "kettlebell"
+   ],
+   "pattern": "SINGLE_LEG",
+   "equipment": "KETTLEBELL",
+   "level": "BEGINNER",
+   "role": "ASSISTANCE",
+   "technique": 1,
+   "unilateral": true,
+   "load": "HEAVY_LEGS",
+   "minPlace": "BASIC_GYM",
+   "serves": [],
+   "primaryMuscles": [
+    "GLUTES",
+    "QUADRICEPS"
+   ],
+   "secondaryMuscles": [
+    "HAMSTRINGS"
+   ],
+   "cueIt": "Kettlebell al petto: fai un passo avanti e scendi finché il ginocchio dietro sfiora il pavimento, busto dritto, poi torna spingendo con il piede davanti.",
+   "cueEn": "Kettlebell at your chest: step forward and lower until the back knee nearly touches the floor, torso upright, then push back through the front foot.",
+   "dose": "REPS",
+   "illustration": {
+    "repdb": "kettlebell-goblet-lunge",
+    "poses": 2
+   }
+  },
+  {
+   "id": "kettlebell-reverse-lunge",
+   "source": "repdb",
+   "nameIt": "Affondi indietro con kettlebell",
+   "nameEn": "Kettlebell reverse lunge",
+   "aliases": [],
+   "searchWords": [
+    "affondi",
+    "kettlebell"
+   ],
+   "pattern": "SINGLE_LEG",
+   "equipment": "KETTLEBELL",
+   "level": "BEGINNER",
+   "role": "ASSISTANCE",
+   "technique": 1,
+   "unilateral": true,
+   "load": "HEAVY_LEGS",
+   "minPlace": "BASIC_GYM",
+   "serves": [],
+   "primaryMuscles": [
+    "GLUTES",
+    "QUADRICEPS"
+   ],
+   "secondaryMuscles": [
+    "HAMSTRINGS",
+    "ABDOMINALS"
+   ],
+   "cueIt": "Kettlebell al petto o in mano: fai un passo indietro, scendi con il ginocchio dietro verso il pavimento e risali spingendo con il tallone della gamba davanti.",
+   "cueEn": "Kettlebell at your chest or in hand: step back, lower the back knee toward the floor and come up by pushing through the front heel.",
+   "dose": "REPS",
+   "illustration": {
+    "repdb": "kettlebell-reverse-lunge",
+    "poses": 2
+   }
+  },
+  {
+   "id": "kettlebell-bulgarian-split-squat",
+   "source": "repdb",
+   "nameIt": "Bulgarian split squat con kettlebell",
+   "nameEn": "Kettlebell Bulgarian split squat",
+   "aliases": [
+    "squat bulgaro con kettlebell"
+   ],
+   "searchWords": [
+    "affondi",
+    "split",
+    "kettlebell"
+   ],
+   "pattern": "SINGLE_LEG",
+   "equipment": "KETTLEBELL",
+   "level": "INTERMEDIATE",
+   "role": "ASSISTANCE",
+   "technique": 2,
+   "unilateral": true,
+   "load": "HEAVY_LEGS",
+   "minPlace": "BASIC_GYM",
+   "serves": [],
+   "primaryMuscles": [
+    "GLUTES",
+    "QUADRICEPS"
+   ],
+   "secondaryMuscles": [
+    "HAMSTRINGS"
+   ],
+   "cueIt": "Piede dietro sulla panca e kettlebell al petto: scendi in verticale finché la coscia davanti è parallela al pavimento e risali spingendo con il piede davanti.",
+   "cueEn": "Back foot on the bench, kettlebell at your chest: drop straight down until the front thigh is parallel to the floor and drive up through the front foot.",
+   "dose": "REPS",
+   "illustration": {
+    "repdb": "kettlebell-bulgarian-split-squat",
+    "poses": 2
+   }
+  },
+  {
+   "id": "kettlebell-rotational-lunge",
+   "source": "repdb",
+   "nameIt": "Affondo con rotazione e kettlebell",
+   "nameEn": "Kettlebell rotational lunge",
+   "aliases": [],
+   "searchWords": [
+    "affondi",
+    "rotazione",
+    "kettlebell"
+   ],
+   "pattern": "SINGLE_LEG",
+   "equipment": "KETTLEBELL",
+   "level": "INTERMEDIATE",
+   "role": "ASSISTANCE",
+   "technique": 2,
+   "unilateral": true,
+   "load": "HEAVY_LEGS",
+   "minPlace": "BASIC_GYM",
+   "serves": [],
+   "primaryMuscles": [
+    "GLUTES",
+    "QUADRICEPS"
+   ],
+   "secondaryMuscles": [
+    "HAMSTRINGS",
+    "ABDOMINALS"
+   ],
+   "cueIt": "Kettlebell al petto: fai un affondo indietro, ruota il busto verso la gamba davanti portando il peso di lato, torna al centro e risali.",
+   "cueEn": "Kettlebell at your chest: step back into a lunge, rotate your torso toward the front leg moving the bell to that side, return to the centre and stand up.",
+   "dose": "REPS",
+   "illustration": {
+    "repdb": "kettlebell-rotational-lunge",
+    "poses": 2
+   }
+  },
+  {
+   "id": "kettlebell-lunge-press",
+   "source": "repdb",
+   "nameIt": "Affondo avanti e spinta con kettlebell",
+   "nameEn": "Kettlebell lunge press",
+   "aliases": [],
+   "searchWords": [
+    "affondi",
+    "spalle",
+    "kettlebell"
+   ],
+   "pattern": "SINGLE_LEG",
+   "equipment": "KETTLEBELL",
+   "level": "INTERMEDIATE",
+   "role": "ASSISTANCE",
+   "technique": 2,
+   "unilateral": true,
+   "load": "HEAVY_LEGS",
+   "minPlace": "BASIC_GYM",
+   "serves": [],
+   "primaryMuscles": [
+    "SHOULDERS",
+    "GLUTES",
+    "QUADRICEPS"
+   ],
+   "secondaryMuscles": [
+    "HAMSTRINGS",
+    "ABDOMINALS",
+    "TRICEPS"
+   ],
+   "cueIt": "Kettlebell alla spalla: fai un affondo avanti con la gamba opposta e intanto spingilo sopra la testa a braccio teso, poi torna in piedi riportandolo alla spalla.",
+   "cueEn": "Kettlebell at your shoulder: lunge forward with the opposite leg while pressing it overhead to a straight arm, then step back up and bring it back to the shoulder.",
+   "dose": "REPS",
+   "illustration": {
+    "repdb": "kettlebell-lunge-press",
+    "poses": 2
+   }
+  },
+  {
+   "id": "kettlebell-offset-reverse-lunge-and-press",
+   "source": "repdb",
+   "nameIt": "Affondo indietro e spinta con kettlebell",
+   "nameEn": "Kettlebell offset reverse lunge and press",
+   "aliases": [],
+   "searchWords": [
+    "affondi",
+    "spalle",
+    "kettlebell"
+   ],
+   "pattern": "SINGLE_LEG",
+   "equipment": "KETTLEBELL",
+   "level": "INTERMEDIATE",
+   "role": "ASSISTANCE",
+   "technique": 2,
+   "unilateral": true,
+   "load": "HEAVY_LEGS",
+   "minPlace": "BASIC_GYM",
+   "serves": [],
+   "primaryMuscles": [
+    "SHOULDERS",
+    "GLUTES",
+    "QUADRICEPS"
+   ],
+   "secondaryMuscles": [
+    "HAMSTRINGS",
+    "ABDOMINALS",
+    "TRICEPS"
+   ],
+   "cueIt": "Kettlebell alla spalla da un lato: fai un affondo indietro con la gamba opposta, in fondo spingilo sopra la testa, poi torna in piedi e riportalo alla spalla.",
+   "cueEn": "Kettlebell at one shoulder: step back into a lunge with the opposite leg, press it overhead at the bottom, then stand up and lower it back to the shoulder.",
+   "dose": "REPS",
+   "illustration": {
+    "repdb": "kettlebell-offset-reverse-lunge-and-press",
+    "poses": 2
+   }
+  },
+  {
+   "id": "kettlebell-pistol-squat",
+   "source": "repdb",
+   "nameIt": "Pistol squat con kettlebell",
+   "nameEn": "Kettlebell pistol squat",
+   "aliases": [],
+   "searchWords": [
+    "squat",
+    "una gamba",
+    "kettlebell"
+   ],
+   "pattern": "SINGLE_LEG",
+   "equipment": "KETTLEBELL",
+   "level": "EXPERT",
+   "role": "ASSISTANCE",
+   "technique": 3,
+   "unilateral": true,
+   "load": "HEAVY_LEGS",
+   "minPlace": "BASIC_GYM",
+   "serves": [],
+   "primaryMuscles": [
+    "GLUTES",
+    "QUADRICEPS"
+   ],
+   "secondaryMuscles": [
+    "HAMSTRINGS",
+    "ABDOMINALS"
+   ],
+   "cueIt": "Kettlebell al petto come contrappeso e una gamba tesa avanti: scendi su una gamba sola fino in fondo, tallone a terra, e risali senza appoggiare l'altra.",
+   "cueEn": "Kettlebell at your chest as a counterweight, one leg straight in front: squat all the way down on one leg, heel down, and stand without touching the other foot down.",
+   "dose": "REPS",
+   "illustration": {
+    "repdb": "kettlebell-pistol-squat",
+    "poses": 2
+   }
+  },
+  {
+   "id": "single-leg-box-squat",
+   "source": "repdb",
+   "nameIt": "Squat su una gamba al box",
+   "nameEn": "Single-leg box squat",
+   "aliases": [
+    "box pistol",
+    "pistol al box"
+   ],
+   "searchWords": [
+    "squat",
+    "una gamba",
+    "box"
+   ],
+   "pattern": "SINGLE_LEG",
+   "equipment": "BODY_ONLY",
+   "level": "INTERMEDIATE",
+   "role": "ASSISTANCE",
+   "technique": 2,
+   "unilateral": true,
+   "load": "HEAVY_LEGS",
+   "minPlace": "BODYWEIGHT",
+   "serves": [],
+   "primaryMuscles": [
+    "GLUTES",
+    "QUADRICEPS"
+   ],
+   "secondaryMuscles": [
+    "ADDUCTORS",
+    "HAMSTRINGS"
+   ],
+   "cueIt": "Di spalle a un box o a una sedia, su una gamba con l'altra avanti: scendi controllato, siediti appena senza lasciarti cadere e risali sulla stessa gamba.",
+   "cueEn": "Back to a box or a chair, on one leg with the other in front: lower under control, sit lightly without dropping and stand up on the same leg.",
+   "dose": "REPS",
+   "illustration": {
+    "repdb": "single-leg-box-squat",
+    "poses": 2
+   }
+  },
+  {
+   "id": "trx-hamstring-curl",
+   "source": "repdb",
+   "nameIt": "Leg curl al TRX",
+   "nameEn": "TRX hamstring curl",
+   "aliases": [
+    "leg curl trx",
+    "trx leg curl"
+   ],
+   "searchWords": [
+    "femorali",
+    "leg curl",
+    "trx"
+   ],
+   "pattern": "KNEE_ISOLATION",
+   "equipment": "OTHER",
+   "level": "INTERMEDIATE",
+   "role": "ACCESSORY",
+   "technique": 2,
+   "unilateral": false,
+   "load": "LIGHT_LEGS",
+   "minPlace": "FULL_GYM",
+   "serves": [],
+   "primaryMuscles": [
+    "HAMSTRINGS"
+   ],
+   "secondaryMuscles": [
+    "CALVES",
+    "GLUTES"
+   ],
+   "cueIt": "Sdraiato con i talloni nelle maniglie del TRX e il bacino alto: porta i talloni verso i glutei senza far scendere le anche, poi distendi le gambe controllato.",
+   "cueEn": "Lying with your heels in the TRX cradles and hips up: pull your heels toward your glutes without letting your hips drop, then extend your legs under control.",
+   "dose": "REPS",
+   "illustration": {
+    "repdb": "trx-hamstring-curl",
+    "poses": 2
+   }
+  },
+  {
+   "id": "kettlebell-floor-press",
+   "source": "repdb",
+   "nameIt": "Floor press con kettlebell",
+   "nameEn": "Kettlebell floor press",
+   "aliases": [
+    "distensioni a terra con kettlebell"
+   ],
+   "searchWords": [
+    "petto",
+    "kettlebell"
+   ],
+   "pattern": "HORIZONTAL_PUSH",
+   "equipment": "KETTLEBELL",
+   "level": "INTERMEDIATE",
+   "role": "ASSISTANCE",
+   "technique": 1,
+   "unilateral": false,
+   "load": "UPPER",
+   "minPlace": "BASIC_GYM",
+   "serves": [],
+   "primaryMuscles": [
+    "CHEST"
+   ],
+   "secondaryMuscles": [
+    "SHOULDERS",
+    "TRICEPS"
+   ],
+   "cueIt": "Sdraiato a terra con le ginocchia piegate e un kettlebell per mano: spingi verso l'alto fino a braccia tese e scendi finché i gomiti toccano il pavimento.",
+   "cueEn": "Lying on the floor with knees bent and a kettlebell in each hand: press up to straight arms and lower until your elbows touch the floor.",
+   "dose": "REPS",
+   "illustration": {
+    "repdb": "kettlebell-floor-press",
+    "poses": 2
+   }
+  },
+  {
+   "id": "one-arm-kettlebell-floor-press",
+   "source": "repdb",
+   "nameIt": "Floor press con kettlebell a un braccio",
+   "nameEn": "One-arm kettlebell floor press",
+   "aliases": [],
+   "searchWords": [
+    "petto",
+    "kettlebell"
+   ],
+   "pattern": "HORIZONTAL_PUSH",
+   "equipment": "KETTLEBELL",
+   "level": "INTERMEDIATE",
+   "role": "ASSISTANCE",
+   "technique": 1,
+   "unilateral": true,
+   "load": "UPPER",
+   "minPlace": "BASIC_GYM",
+   "serves": [],
+   "primaryMuscles": [
+    "CHEST"
+   ],
+   "secondaryMuscles": [
+    "SHOULDERS",
+    "TRICEPS"
+   ],
+   "cueIt": "Sdraiato a terra, un kettlebell in una mano: spingi verso l'alto a braccio teso senza ruotare il busto, scendi finché il gomito tocca il pavimento, poi cambia lato.",
+   "cueEn": "Lying on the floor, a kettlebell in one hand: press up to a straight arm without twisting your torso, lower until the elbow touches the floor, then switch sides.",
+   "dose": "REPS",
+   "illustration": {
+    "repdb": "one-arm-kettlebell-floor-press",
+    "poses": 2
+   }
+  },
+  {
+   "id": "kettlebell-close-grip-floor-press",
+   "source": "repdb",
+   "nameIt": "Floor press presa stretta con kettlebell",
+   "nameEn": "Kettlebell close-grip floor press",
+   "aliases": [],
+   "searchWords": [
+    "tricipiti",
+    "petto",
+    "kettlebell"
+   ],
+   "pattern": "HORIZONTAL_PUSH",
+   "equipment": "KETTLEBELL",
+   "level": "INTERMEDIATE",
+   "role": "ASSISTANCE",
+   "technique": 1,
+   "unilateral": false,
+   "load": "UPPER",
+   "minPlace": "BASIC_GYM",
+   "serves": [],
+   "primaryMuscles": [
+    "TRICEPS"
+   ],
+   "secondaryMuscles": [
+    "SHOULDERS",
+    "CHEST"
+   ],
+   "cueIt": "Sdraiato a terra, un kettlebell tenuto per le corna con le due mani sopra il petto: scendi con i gomiti stretti ai fianchi e spingi su con i tricipiti.",
+   "cueEn": "Lying on the floor, one kettlebell held by the horns with both hands over your chest: lower with your elbows tucked and press back up with your triceps.",
+   "dose": "REPS",
+   "illustration": {
+    "repdb": "kettlebell-close-grip-floor-press",
+    "poses": 2
+   }
+  },
+  {
+   "id": "one-arm-kettlebell-floor-glute-bridge-press",
+   "source": "repdb",
+   "nameIt": "Ponte glutei e spinta con kettlebell a un braccio",
+   "nameEn": "One-arm kettlebell glute bridge floor press",
+   "aliases": [],
+   "searchWords": [
+    "petto",
+    "glutei",
+    "kettlebell"
+   ],
+   "pattern": "HORIZONTAL_PUSH",
+   "equipment": "KETTLEBELL",
+   "level": "INTERMEDIATE",
+   "role": "ACCESSORY",
+   "technique": 1,
+   "unilateral": true,
+   "load": "UPPER",
+   "minPlace": "BASIC_GYM",
+   "serves": [],
+   "primaryMuscles": [
+    "GLUTES",
+    "CHEST"
+   ],
+   "secondaryMuscles": [
+    "SHOULDERS",
+    "HAMSTRINGS",
+    "TRICEPS"
+   ],
+   "cueIt": "Sdraiato con le ginocchia piegate e il kettlebell alla spalla: sali in ponte stringendo i glutei, spingi il kettlebell verso l'alto, poi scendi con peso e bacino insieme.",
+   "cueEn": "Lying with knees bent and the kettlebell at your shoulder: lift into a glute bridge, press the bell toward the ceiling, then lower the bell and your hips together.",
+   "dose": "REPS",
+   "illustration": {
+    "repdb": "one-arm-kettlebell-floor-glute-bridge-press",
+    "poses": 2
+   }
+  },
+  {
+   "id": "ring-push-up",
+   "source": "repdb",
+   "nameIt": "Piegamenti agli anelli",
+   "nameEn": "Ring push-up",
+   "aliases": [
+    "ring push ups"
+   ],
+   "searchWords": [
+    "piegamenti",
+    "anelli",
+    "ginnastica"
+   ],
+   "pattern": "HORIZONTAL_PUSH",
+   "equipment": "OTHER",
+   "level": "INTERMEDIATE",
+   "role": "ASSISTANCE",
+   "technique": 2,
+   "unilateral": false,
+   "load": "UPPER",
+   "minPlace": "FULL_GYM",
+   "serves": [],
+   "primaryMuscles": [
+    "CHEST",
+    "TRICEPS"
+   ],
+   "secondaryMuscles": [
+    "SHOULDERS"
+   ],
+   "cueIt": "Mani sugli anelli bassi e corpo dritto dalla testa ai talloni: scendi tenendo gli anelli vicini al corpo e spingi fino a braccia tese senza farli allargare.",
+   "cueEn": "Hands on low rings, body straight from head to heels: lower with the rings close to your body and press to straight arms without letting them drift apart.",
+   "dose": "REPS",
+   "illustration": {
+    "repdb": "ring-push-up",
+    "poses": 2
+   }
+  },
+  {
+   "id": "plyo-push-up",
+   "source": "repdb",
+   "nameIt": "Piegamenti esplosivi",
+   "nameEn": "Plyo push-up",
+   "aliases": [
+    "plyometric push up",
+    "piegamenti pliometrici",
+    "clap push up"
+   ],
+   "searchWords": [
+    "piegamenti",
+    "esplosivo",
+    "corpo libero"
+   ],
+   "pattern": "HORIZONTAL_PUSH",
+   "equipment": "BODY_ONLY",
+   "level": "INTERMEDIATE",
+   "role": "ASSISTANCE",
+   "technique": 2,
+   "unilateral": false,
+   "load": "UPPER",
+   "minPlace": "BODYWEIGHT",
+   "serves": [],
+   "primaryMuscles": [
+    "CHEST",
+    "TRICEPS"
+   ],
+   "secondaryMuscles": [
+    "SHOULDERS"
+   ],
+   "cueIt": "Dalla posizione di piegamento scendi controllato e spingi con forza, tanto da staccare le mani da terra; atterra morbido con i gomiti appena piegati.",
+   "cueEn": "From a push-up position lower under control and push hard enough for your hands to leave the floor; land softly with slightly bent elbows.",
+   "dose": "REPS",
+   "illustration": {
+    "repdb": "plyo-push-up",
+    "poses": 2
+   }
+  },
+  {
+   "id": "wall-push-ups",
+   "source": "repdb",
+   "nameIt": "Piegamenti al muro",
+   "nameEn": "Wall push-up",
+   "aliases": [
+    "wall push ups",
+    "flessioni al muro"
+   ],
+   "searchWords": [
+    "piegamenti",
+    "corpo libero"
+   ],
+   "pattern": "HORIZONTAL_PUSH",
+   "equipment": "BODY_ONLY",
+   "level": "BEGINNER",
+   "role": "ASSISTANCE",
+   "technique": 1,
+   "unilateral": false,
+   "load": "UPPER",
+   "minPlace": "BODYWEIGHT",
+   "serves": [],
+   "primaryMuscles": [
+    "CHEST"
+   ],
+   "secondaryMuscles": [
+    "SHOULDERS",
+    "TRICEPS"
+   ],
+   "cueIt": "Mani al muro all'altezza del petto e piedi indietro: piega i gomiti portando il petto verso il muro con il corpo dritto, poi spingi indietro.",
+   "cueEn": "Hands on the wall at chest height, feet back: bend your elbows to bring your chest to the wall with a straight body, then push back.",
+   "dose": "REPS",
+   "illustration": {
+    "repdb": "wall-push-ups",
+    "poses": 2
+   }
+  },
+  {
+   "id": "ring-support-hold",
+   "source": "repdb",
+   "nameIt": "Tenuta in appoggio agli anelli",
+   "nameEn": "Ring support hold",
+   "aliases": [
+    "ring support"
+   ],
+   "searchWords": [
+    "anelli",
+    "ginnastica",
+    "dip"
+   ],
+   "pattern": "HORIZONTAL_PUSH",
+   "equipment": "OTHER",
+   "level": "INTERMEDIATE",
+   "role": "ACCESSORY",
+   "technique": 2,
+   "unilateral": false,
+   "load": "UPPER",
+   "minPlace": "FULL_GYM",
+   "serves": [],
+   "primaryMuscles": [
+    "CHEST",
+    "TRICEPS"
+   ],
+   "secondaryMuscles": [
+    "SHOULDERS",
+    "LATS"
+   ],
+   "cueIt": "Sopra gli anelli a braccia tese, anelli accanto ai fianchi e palmi un po' in fuori: spalle basse, glutei stretti, tieni fermo il corpo.",
+   "cueEn": "Above the rings with locked arms, rings beside your hips and palms turned slightly out: shoulders down, glutes tight, keep your body still.",
+   "dose": "SECONDS",
+   "illustration": {
+    "repdb": "ring-support-hold",
+    "poses": 1
+   }
+  },
+  {
+   "id": "kettlebell-svend-press",
+   "source": "repdb",
+   "nameIt": "Svend press con kettlebell",
+   "nameEn": "Kettlebell Svend press",
+   "aliases": [
+    "svend press"
+   ],
+   "searchWords": [
+    "petto",
+    "kettlebell"
+   ],
+   "pattern": "CHEST_ISOLATION",
+   "equipment": "KETTLEBELL",
+   "level": "BEGINNER",
+   "role": "ACCESSORY",
+   "technique": 1,
+   "unilateral": false,
+   "load": "UPPER",
+   "minPlace": "BASIC_GYM",
+   "serves": [],
+   "primaryMuscles": [
+    "CHEST"
+   ],
+   "secondaryMuscles": [
+    "SHOULDERS",
+    "TRICEPS"
+   ],
+   "cueIt": "In piedi, un kettlebell tenuto per la maniglia con le due mani al petto: stringi le mani e spingilo avanti fino a braccia quasi tese, poi riportalo al petto.",
+   "cueEn": "Standing, one kettlebell held by the handle with both hands at your chest: squeeze your hands together and press it forward to nearly straight arms, then bring it back.",
+   "dose": "REPS",
+   "illustration": {
+    "repdb": "kettlebell-svend-press",
+    "poses": 2
+   }
+  },
+  {
+   "id": "one-arm-kettlebell-shoulder-press",
+   "source": "repdb",
+   "nameIt": "Lento con kettlebell a un braccio",
+   "nameEn": "One-arm kettlebell shoulder press",
+   "aliases": [],
+   "searchWords": [
+    "spalle",
+    "lento",
+    "kettlebell"
+   ],
+   "pattern": "VERTICAL_PUSH",
+   "equipment": "KETTLEBELL",
+   "level": "INTERMEDIATE",
+   "role": "ASSISTANCE",
+   "technique": 2,
+   "unilateral": true,
+   "load": "UPPER",
+   "minPlace": "BASIC_GYM",
+   "serves": [],
+   "primaryMuscles": [
+    "SHOULDERS"
+   ],
+   "secondaryMuscles": [
+    "ABDOMINALS",
+    "TRAPS",
+    "TRICEPS"
+   ],
+   "cueIt": "Kettlebell in rack su una spalla, glutei e addome stretti: spingi sopra la testa fino a braccio teso senza inclinarti, poi scendi controllato.",
+   "cueEn": "Kettlebell racked at one shoulder, glutes and abs tight: press overhead to a straight arm without leaning away, then lower under control.",
+   "dose": "REPS",
+   "illustration": {
+    "repdb": "one-arm-kettlebell-shoulder-press",
+    "poses": 2
+   }
+  },
+  {
+   "id": "one-arm-kettlebell-push-press",
+   "source": "repdb",
+   "nameIt": "Push press con kettlebell a un braccio",
+   "nameEn": "One-arm kettlebell push press",
+   "aliases": [],
+   "searchWords": [
+    "spalle",
+    "push",
+    "kettlebell"
+   ],
+   "pattern": "VERTICAL_PUSH",
+   "equipment": "KETTLEBELL",
+   "level": "INTERMEDIATE",
+   "role": "ASSISTANCE",
+   "technique": 2,
+   "unilateral": true,
+   "load": "UPPER",
+   "minPlace": "BASIC_GYM",
+   "serves": [],
+   "primaryMuscles": [
+    "SHOULDERS"
+   ],
+   "secondaryMuscles": [
+    "GLUTES",
+    "QUADRICEPS",
+    "TRAPS",
+    "TRICEPS"
+   ],
+   "cueIt": "Kettlebell in rack: piega appena le ginocchia, distendile con forza e usa la spinta per portarlo sopra la testa a braccio teso, poi riportalo in rack.",
+   "cueEn": "Kettlebell in the rack: dip slightly at the knees, drive them straight and use that push to send the bell overhead to a straight arm, then return it to the rack.",
+   "dose": "REPS",
+   "illustration": {
+    "repdb": "one-arm-kettlebell-push-press",
+    "poses": 2
+   }
+  },
+  {
+   "id": "double-kettlebell-push-press",
+   "source": "repdb",
+   "nameIt": "Push press con due kettlebell",
+   "nameEn": "Double kettlebell push press",
+   "aliases": [],
+   "searchWords": [
+    "spalle",
+    "push",
+    "kettlebell"
+   ],
+   "pattern": "VERTICAL_PUSH",
+   "equipment": "KETTLEBELL",
+   "level": "INTERMEDIATE",
+   "role": "ASSISTANCE",
+   "technique": 2,
+   "unilateral": false,
+   "load": "HEAVY_LEGS",
+   "minPlace": "BASIC_GYM",
+   "serves": [],
+   "primaryMuscles": [
+    "SHOULDERS"
+   ],
+   "secondaryMuscles": [
+    "GLUTES",
+    "QUADRICEPS",
+    "TRICEPS"
+   ],
+   "cueIt": "Due kettlebell in rack: piega appena le ginocchia, distendile con forza e usa la spinta per portarli sopra la testa a braccia tese, poi riportali in rack.",
+   "cueEn": "Two kettlebells in the rack: dip slightly at the knees, drive up hard and use the push to send both bells overhead to straight arms, then return them to the rack.",
+   "dose": "REPS",
+   "illustration": {
+    "repdb": "double-kettlebell-push-press",
+    "poses": 2
+   }
+  },
+  {
+   "id": "one-arm-kettlebell-bottoms-up-press",
+   "source": "repdb",
+   "nameIt": "Lento bottoms-up con kettlebell a un braccio",
+   "nameEn": "One-arm kettlebell bottoms-up press",
+   "aliases": [
+    "bottoms up press"
+   ],
+   "searchWords": [
+    "spalle",
+    "lento",
+    "kettlebell"
+   ],
+   "pattern": "VERTICAL_PUSH",
+   "equipment": "KETTLEBELL",
+   "level": "EXPERT",
+   "role": "ASSISTANCE",
+   "technique": 2,
+   "unilateral": true,
+   "load": "UPPER",
+   "minPlace": "BASIC_GYM",
+   "serves": [],
+   "primaryMuscles": [
+    "SHOULDERS"
+   ],
+   "secondaryMuscles": [
+    "FOREARMS",
+    "TRICEPS"
+   ],
+   "cueIt": "Kettlebell capovolto, il fondo verso l'alto e la maniglia stretta nel pugno: spingi sopra la testa piano tenendolo in equilibrio, polso dritto, e scendi controllato.",
+   "cueEn": "Kettlebell upside down, bottom up and the handle gripped hard: press slowly overhead keeping it balanced, wrist straight, and lower under control.",
+   "dose": "REPS",
+   "illustration": {
+    "repdb": "one-arm-kettlebell-bottoms-up-press",
+    "poses": 2
+   }
+  },
+  {
+   "id": "double-kettlebell-jerk",
+   "source": "repdb",
+   "nameIt": "Jerk con due kettlebell",
+   "nameEn": "Double kettlebell jerk",
+   "aliases": [
+    "slancio con due kettlebell"
+   ],
+   "searchWords": [
+    "spalle",
+    "jerk",
+    "kettlebell"
+   ],
+   "pattern": "VERTICAL_PUSH",
+   "equipment": "KETTLEBELL",
+   "level": "EXPERT",
+   "role": "ASSISTANCE",
+   "technique": 3,
+   "unilateral": false,
+   "load": "HEAVY_LEGS",
+   "minPlace": "BASIC_GYM",
+   "serves": [],
+   "primaryMuscles": [
+    "SHOULDERS",
+    "QUADRICEPS"
+   ],
+   "secondaryMuscles": [
+    "GLUTES",
+    "TRAPS",
+    "TRICEPS"
+   ],
+   "cueIt": "Due kettlebell in rack: piega le ginocchia e distendile con forza, poi infilati sotto i kettlebell con un secondo piegamento e chiudi a braccia tese, in piedi.",
+   "cueEn": "Two kettlebells in the rack: dip and drive, then drop under the bells with a second dip and lock out with straight arms, standing tall.",
+   "dose": "REPS",
+   "illustration": {
+    "repdb": "double-kettlebell-jerk",
+    "poses": 2
+   }
+  },
+  {
+   "id": "double-kettlebell-split-jerk",
+   "source": "repdb",
+   "nameIt": "Jerk in divaricata con due kettlebell",
+   "nameEn": "Double kettlebell split jerk",
+   "aliases": [],
+   "searchWords": [
+    "spalle",
+    "jerk",
+    "kettlebell"
+   ],
+   "pattern": "VERTICAL_PUSH",
+   "equipment": "KETTLEBELL",
+   "level": "INTERMEDIATE",
+   "role": "ASSISTANCE",
+   "technique": 3,
+   "unilateral": false,
+   "load": "HEAVY_LEGS",
+   "minPlace": "BASIC_GYM",
+   "serves": [],
+   "primaryMuscles": [
+    "SHOULDERS",
+    "QUADRICEPS"
+   ],
+   "secondaryMuscles": [
+    "GLUTES",
+    "TRAPS",
+    "TRICEPS"
+   ],
+   "cueIt": "Due kettlebell in rack: piega e distendi le ginocchia, infilati sotto in divaricata con le braccia tese sopra la testa, poi riunisci i piedi prima di scendere.",
+   "cueEn": "Two kettlebells in the rack: dip and drive, drop under into a split stance with straight arms overhead, then bring your feet together before lowering.",
+   "dose": "REPS",
+   "illustration": {
+    "repdb": "double-kettlebell-split-jerk",
+    "poses": 2
+   }
+  },
+  {
+   "id": "kettlebell-halo",
+   "source": "repdb",
+   "nameIt": "Halo con kettlebell",
+   "nameEn": "Kettlebell halo",
+   "aliases": [
+    "halo"
+   ],
+   "searchWords": [
+    "spalle",
+    "mobilità",
+    "kettlebell"
+   ],
+   "pattern": "SHOULDER_ISOLATION",
+   "equipment": "KETTLEBELL",
+   "level": "BEGINNER",
+   "role": "ACCESSORY",
+   "technique": 1,
+   "unilateral": false,
+   "load": "UPPER",
+   "minPlace": "BASIC_GYM",
+   "serves": [],
+   "primaryMuscles": [
+    "SHOULDERS"
+   ],
+   "secondaryMuscles": [
+    "TRAPS"
+   ],
+   "cueIt": "Kettlebell leggero tenuto per le corna, capovolto al petto: giralo attorno alla testa vicino al collo con un cerchio lento, addome stretto, e ogni tanto cambia verso.",
+   "cueEn": "A light kettlebell held upside down by the horns at your chest: circle it slowly around your head close to your neck, abs tight, changing direction every few reps.",
+   "dose": "REPS",
+   "illustration": {
+    "repdb": "kettlebell-halo",
+    "poses": 2
+   }
+  },
+  {
+   "id": "kettlebell-shrug",
+   "source": "repdb",
+   "nameIt": "Scrollate con kettlebell",
+   "nameEn": "Kettlebell shrug",
+   "aliases": [],
+   "searchWords": [
+    "trapezi",
+    "scrollate",
+    "kettlebell"
+   ],
+   "pattern": "SHOULDER_ISOLATION",
+   "equipment": "KETTLEBELL",
+   "level": "BEGINNER",
+   "role": "ACCESSORY",
+   "technique": 1,
+   "unilateral": false,
+   "load": "UPPER",
+   "minPlace": "BASIC_GYM",
+   "serves": [],
+   "primaryMuscles": [
+    "TRAPS"
+   ],
+   "secondaryMuscles": [
+    "FOREARMS"
+   ],
+   "cueIt": "Un kettlebell per mano a braccia tese: alza le spalle verso le orecchie senza piegare i gomiti, tieni un attimo e scendi lento.",
+   "cueEn": "A kettlebell in each hand, arms straight: lift your shoulders toward your ears without bending your elbows, pause and lower slowly.",
+   "dose": "REPS",
+   "illustration": {
+    "repdb": "kettlebell-shrug",
+    "poses": 2
+   }
+  },
+  {
+   "id": "ring-face-pull",
+   "source": "repdb",
+   "nameIt": "Face pull agli anelli",
+   "nameEn": "Ring face pull",
+   "aliases": [],
+   "searchWords": [
+    "spalle",
+    "anelli",
+    "scapole"
+   ],
+   "pattern": "SHOULDER_ISOLATION",
+   "equipment": "OTHER",
+   "level": "INTERMEDIATE",
+   "role": "ACCESSORY",
+   "technique": 1,
+   "unilateral": false,
+   "load": "UPPER",
+   "minPlace": "FULL_GYM",
+   "serves": [],
+   "primaryMuscles": [
+    "SHOULDERS",
+    "MIDDLE_BACK"
+   ],
+   "secondaryMuscles": [
+    "TRAPS"
+   ],
+   "cueIt": "Anelli in mano e corpo inclinato indietro: tirati verso gli anelli portandoli al viso con i gomiti larghi e alti, stringi le scapole e torna controllato.",
+   "cueEn": "Rings in hand, body leaning back: pull yourself up bringing the rings to your face with your elbows wide and high, squeeze your shoulder blades and return under control.",
+   "dose": "REPS",
+   "illustration": {
+    "repdb": "ring-face-pull",
+    "poses": 2
+   }
+  },
+  {
+   "id": "ring-row",
+   "source": "repdb",
+   "nameIt": "Rematore agli anelli",
+   "nameEn": "Ring row",
+   "aliases": [
+    "ring rows"
+   ],
+   "searchWords": [
+    "rematore",
+    "anelli",
+    "dorso"
+   ],
+   "pattern": "HORIZONTAL_PULL",
+   "equipment": "OTHER",
+   "level": "BEGINNER",
+   "role": "ASSISTANCE",
+   "technique": 1,
+   "unilateral": false,
+   "load": "UPPER",
+   "minPlace": "FULL_GYM",
+   "serves": [],
+   "primaryMuscles": [
+    "LATS",
+    "MIDDLE_BACK"
+   ],
+   "secondaryMuscles": [
+    "BICEPS",
+    "SHOULDERS",
+    "TRAPS"
+   ],
+   "cueIt": "Sotto gli anelli con il corpo dritto e i talloni a terra: tira il petto verso gli anelli stringendo le scapole e scendi controllato. Più sei orizzontale, più è duro.",
+   "cueEn": "Under the rings with a straight body and your heels down: pull your chest to the rings squeezing your shoulder blades and lower under control. The flatter you are, the harder it is.",
+   "dose": "REPS",
+   "illustration": {
+    "repdb": "ring-row",
+    "poses": 2
+   }
+  },
+  {
+   "id": "double-kettlebell-row",
+   "source": "repdb",
+   "nameIt": "Rematore con due kettlebell",
+   "nameEn": "Double kettlebell row",
+   "aliases": [],
+   "searchWords": [
+    "rematore",
+    "dorso",
+    "kettlebell"
+   ],
+   "pattern": "HORIZONTAL_PULL",
+   "equipment": "KETTLEBELL",
+   "level": "INTERMEDIATE",
+   "role": "ASSISTANCE",
+   "technique": 1,
+   "unilateral": false,
+   "load": "UPPER",
+   "minPlace": "BASIC_GYM",
+   "serves": [],
+   "primaryMuscles": [
+    "LATS",
+    "MIDDLE_BACK"
+   ],
+   "secondaryMuscles": [
+    "BICEPS",
+    "LOWER_BACK",
+    "TRAPS"
+   ],
+   "cueIt": "Busto inclinato avanti a schiena dritta, un kettlebell per mano: tira i gomiti indietro verso i fianchi, stringi le scapole e scendi lento.",
+   "cueEn": "Hinged forward with a flat back, a kettlebell in each hand: pull your elbows back toward your hips, squeeze your shoulder blades and lower slowly.",
+   "dose": "REPS",
+   "illustration": {
+    "repdb": "double-kettlebell-row",
+    "poses": 2
+   }
+  },
+  {
+   "id": "one-arm-kettlebell-row",
+   "source": "repdb",
+   "nameIt": "Rematore con kettlebell a un braccio",
+   "nameEn": "One-arm kettlebell row",
+   "aliases": [],
+   "searchWords": [
+    "rematore",
+    "dorso",
+    "kettlebell"
+   ],
+   "pattern": "HORIZONTAL_PULL",
+   "equipment": "KETTLEBELL",
+   "level": "INTERMEDIATE",
+   "role": "ASSISTANCE",
+   "technique": 1,
+   "unilateral": true,
+   "load": "UPPER",
+   "minPlace": "BASIC_GYM",
+   "serves": [],
+   "primaryMuscles": [
+    "LATS",
+    "MIDDLE_BACK"
+   ],
+   "secondaryMuscles": [
+    "BICEPS",
+    "SHOULDERS",
+    "TRAPS"
+   ],
+   "cueIt": "Una mano in appoggio e la schiena dritta: tira il kettlebell verso il fianco con il gomito vicino al corpo senza ruotare il busto, poi distendi il braccio.",
+   "cueEn": "One hand braced and your back flat: row the kettlebell to your hip with the elbow close to your body without twisting, then straighten the arm.",
+   "dose": "REPS",
+   "illustration": {
+    "repdb": "one-arm-kettlebell-row",
+    "poses": 2
+   }
+  },
+  {
+   "id": "chest-supported-kettlebell-row",
+   "source": "repdb",
+   "nameIt": "Rematore su panca inclinata con kettlebell",
+   "nameEn": "Chest-supported kettlebell row",
+   "aliases": [],
+   "searchWords": [
+    "rematore",
+    "dorso",
+    "kettlebell"
+   ],
+   "pattern": "HORIZONTAL_PULL",
+   "equipment": "KETTLEBELL",
+   "level": "BEGINNER",
+   "role": "ASSISTANCE",
+   "technique": 1,
+   "unilateral": false,
+   "load": "UPPER",
+   "minPlace": "BASIC_GYM",
+   "serves": [],
+   "primaryMuscles": [
+    "LATS",
+    "MIDDLE_BACK"
+   ],
+   "secondaryMuscles": [
+    "BICEPS",
+    "SHOULDERS",
+    "TRAPS"
+   ],
+   "cueIt": "Petto appoggiato alla panca inclinata, un kettlebell per mano: tira i gomiti indietro stringendo le scapole, senza staccare il petto, e scendi lento.",
+   "cueEn": "Chest on an incline bench, a kettlebell in each hand: pull your elbows back squeezing your shoulder blades, without lifting your chest, and lower slowly.",
+   "dose": "REPS",
+   "illustration": {
+    "repdb": "chest-supported-kettlebell-row",
+    "poses": 2
+   }
+  },
+  {
+   "id": "double-kettlebell-rear-delt-row",
+   "source": "repdb",
+   "nameIt": "Rematore a gomiti larghi con due kettlebell",
+   "nameEn": "Double kettlebell rear delt row",
+   "aliases": [
+    "rear delt row con kettlebell"
+   ],
+   "searchWords": [
+    "rematore",
+    "spalle",
+    "kettlebell"
+   ],
+   "pattern": "HORIZONTAL_PULL",
+   "equipment": "KETTLEBELL",
+   "level": "INTERMEDIATE",
+   "role": "ACCESSORY",
+   "technique": 1,
+   "unilateral": false,
+   "load": "UPPER",
+   "minPlace": "BASIC_GYM",
+   "serves": [],
+   "primaryMuscles": [
+    "SHOULDERS",
+    "MIDDLE_BACK"
+   ],
+   "secondaryMuscles": [
+    "BICEPS",
+    "LOWER_BACK",
+    "LATS",
+    "TRAPS"
+   ],
+   "cueIt": "Busto inclinato avanti a schiena dritta, presa prona: tira i kettlebell portando i gomiti larghi, all'altezza delle spalle, stringi le scapole e scendi lento.",
+   "cueEn": "Hinged forward with a flat back, overhand grip: row the bells with your elbows out wide to shoulder height, squeeze your shoulder blades and lower slowly.",
+   "dose": "REPS",
+   "illustration": {
+    "repdb": "double-kettlebell-rear-delt-row",
+    "poses": 2
+   }
+  },
+  {
+   "id": "kettlebell-pullover",
+   "source": "repdb",
+   "nameIt": "Pullover con kettlebell su panca",
+   "nameEn": "Kettlebell pullover",
+   "aliases": [],
+   "searchWords": [
+    "dorso",
+    "pullover",
+    "kettlebell"
+   ],
+   "pattern": "VERTICAL_PULL",
+   "equipment": "KETTLEBELL",
+   "level": "INTERMEDIATE",
+   "role": "ACCESSORY",
+   "technique": 1,
+   "unilateral": false,
+   "load": "UPPER",
+   "minPlace": "BASIC_GYM",
+   "serves": [],
+   "primaryMuscles": [
+    "LATS",
+    "CHEST"
+   ],
+   "secondaryMuscles": [
+    "SHOULDERS",
+    "TRICEPS"
+   ],
+   "cueIt": "Sdraiato sulla panca, kettlebell per le corna sopra il petto e gomiti appena piegati: portalo dietro la testa ad arco finché le braccia sono in linea con il busto e torna.",
+   "cueEn": "Lying on a bench, kettlebell by the horns over your chest with soft elbows: lower it behind your head in an arc until your arms line up with your torso, then pull it back.",
+   "dose": "REPS",
+   "illustration": {
+    "repdb": "kettlebell-pullover",
+    "poses": 2
+   }
+  },
+  {
+   "id": "floor-kettlebell-pullover",
+   "source": "repdb",
+   "nameIt": "Pullover a terra con kettlebell",
+   "nameEn": "Floor kettlebell pullover",
+   "aliases": [],
+   "searchWords": [
+    "dorso",
+    "pullover",
+    "kettlebell"
+   ],
+   "pattern": "VERTICAL_PULL",
+   "equipment": "KETTLEBELL",
+   "level": "BEGINNER",
+   "role": "ACCESSORY",
+   "technique": 1,
+   "unilateral": false,
+   "load": "UPPER",
+   "minPlace": "BASIC_GYM",
+   "serves": [],
+   "primaryMuscles": [
+    "LATS",
+    "CHEST"
+   ],
+   "secondaryMuscles": [
+    "SHOULDERS",
+    "TRICEPS"
+   ],
+   "cueIt": "Sdraiato a terra con le ginocchia piegate, kettlebell sopra il petto a braccia quasi tese: portalo dietro la testa finché le braccia toccano il pavimento e riportalo su.",
+   "cueEn": "Lying on the floor with knees bent, kettlebell over your chest with nearly straight arms: lower it behind your head until your arms touch the floor and pull it back up.",
+   "dose": "REPS",
+   "illustration": {
+    "repdb": "floor-kettlebell-pullover",
+    "poses": 2
+   }
+  },
+  {
+   "id": "kettlebell-curl",
+   "source": "repdb",
+   "nameIt": "Curl con kettlebell a due mani",
+   "nameEn": "Kettlebell curl",
+   "aliases": [],
+   "searchWords": [
+    "curl",
+    "bicipiti",
+    "kettlebell"
+   ],
+   "pattern": "BICEPS",
+   "equipment": "KETTLEBELL",
+   "level": "BEGINNER",
+   "role": "ACCESSORY",
+   "technique": 1,
+   "unilateral": false,
+   "load": "UPPER",
+   "minPlace": "BASIC_GYM",
+   "serves": [],
+   "primaryMuscles": [
+    "BICEPS"
+   ],
+   "secondaryMuscles": [
+    "FOREARMS"
+   ],
+   "cueIt": "Un kettlebell tenuto per la maniglia con le due mani davanti alle cosce: gomiti fermi ai fianchi, piega le braccia portandolo al petto e scendi lento.",
+   "cueEn": "One kettlebell held by the handle with both hands in front of your thighs: elbows fixed at your sides, curl it up to your chest and lower slowly.",
+   "dose": "REPS",
+   "illustration": {
+    "repdb": "kettlebell-curl",
+    "poses": 2
+   }
+  },
+  {
+   "id": "double-kettlebell-bicep-curl",
+   "source": "repdb",
+   "nameIt": "Curl con due kettlebell",
+   "nameEn": "Double kettlebell curl",
+   "aliases": [],
+   "searchWords": [
+    "curl",
+    "bicipiti",
+    "kettlebell"
+   ],
+   "pattern": "BICEPS",
+   "equipment": "KETTLEBELL",
+   "level": "BEGINNER",
+   "role": "ACCESSORY",
+   "technique": 1,
+   "unilateral": false,
+   "load": "UPPER",
+   "minPlace": "BASIC_GYM",
+   "serves": [],
+   "primaryMuscles": [
+    "BICEPS"
+   ],
+   "secondaryMuscles": [
+    "FOREARMS"
+   ],
+   "cueIt": "Un kettlebell per mano, palmi avanti e gomiti fermi ai fianchi: piega le braccia portandoli alle spalle senza slanciare il busto e scendi lento.",
+   "cueEn": "A kettlebell in each hand, palms forward and elbows fixed at your sides: curl them up to your shoulders without swinging and lower slowly.",
+   "dose": "REPS",
+   "illustration": {
+    "repdb": "double-kettlebell-bicep-curl",
+    "poses": 2
+   }
+  },
+  {
+   "id": "one-arm-kettlebell-bicep-curl",
+   "source": "repdb",
+   "nameIt": "Curl con kettlebell a un braccio",
+   "nameEn": "One-arm kettlebell curl",
+   "aliases": [],
+   "searchWords": [
+    "curl",
+    "bicipiti",
+    "kettlebell"
+   ],
+   "pattern": "BICEPS",
+   "equipment": "KETTLEBELL",
+   "level": "INTERMEDIATE",
+   "role": "ACCESSORY",
+   "technique": 1,
+   "unilateral": true,
+   "load": "UPPER",
+   "minPlace": "BASIC_GYM",
+   "serves": [],
+   "primaryMuscles": [
+    "BICEPS"
+   ],
+   "secondaryMuscles": [
+    "FOREARMS"
+   ],
+   "cueIt": "Kettlebell in una mano, gomito fermo al fianco: piega il braccio portandolo alla spalla senza ruotare il busto, scendi lento e poi cambia braccio.",
+   "cueEn": "Kettlebell in one hand, elbow pinned to your side: curl it to your shoulder without twisting, lower slowly, then switch arms.",
+   "dose": "REPS",
+   "illustration": {
+    "repdb": "one-arm-kettlebell-bicep-curl",
+    "poses": 2
+   }
+  },
+  {
+   "id": "kettlebell-hammer-curl",
+   "source": "repdb",
+   "nameIt": "Curl a martello con kettlebell",
+   "nameEn": "Kettlebell hammer curl",
+   "aliases": [],
+   "searchWords": [
+    "curl",
+    "bicipiti",
+    "kettlebell"
+   ],
+   "pattern": "BICEPS",
+   "equipment": "KETTLEBELL",
+   "level": "BEGINNER",
+   "role": "ACCESSORY",
+   "technique": 1,
+   "unilateral": false,
+   "load": "UPPER",
+   "minPlace": "BASIC_GYM",
+   "serves": [],
+   "primaryMuscles": [
+    "BICEPS"
+   ],
+   "secondaryMuscles": [
+    "FOREARMS"
+   ],
+   "cueIt": "Un kettlebell per mano con i palmi rivolti verso il corpo: piega i gomiti tenendoli fermi ai fianchi, porta i kettlebell alle spalle e scendi lento.",
+   "cueEn": "A kettlebell in each hand, palms facing your body: bend your elbows keeping them still at your sides, bring the bells to your shoulders and lower slowly.",
+   "dose": "REPS",
+   "illustration": {
+    "repdb": "kettlebell-hammer-curl",
+    "poses": 2
+   }
+  },
+  {
+   "id": "kettlebell-concentration-curl",
+   "source": "repdb",
+   "nameIt": "Curl di concentrazione con kettlebell",
+   "nameEn": "Kettlebell concentration curl",
+   "aliases": [],
+   "searchWords": [
+    "curl",
+    "bicipiti",
+    "kettlebell"
+   ],
+   "pattern": "BICEPS",
+   "equipment": "KETTLEBELL",
+   "level": "BEGINNER",
+   "role": "ACCESSORY",
+   "technique": 1,
+   "unilateral": true,
+   "load": "UPPER",
+   "minPlace": "BASIC_GYM",
+   "serves": [],
+   "primaryMuscles": [
+    "BICEPS"
+   ],
+   "secondaryMuscles": [],
+   "cueIt": "Seduto, gomito appoggiato all'interno della coscia: piega il braccio portando il kettlebell verso la spalla, stringi in alto e scendi lento.",
+   "cueEn": "Seated, elbow braced on the inside of your thigh: curl the kettlebell toward your shoulder, squeeze at the top and lower slowly.",
+   "dose": "REPS",
+   "illustration": {
+    "repdb": "kettlebell-concentration-curl",
+    "poses": 2
+   }
+  },
+  {
+   "id": "kettlebell-curl-iso-hold",
+   "source": "repdb",
+   "nameIt": "Curl isometrico con kettlebell",
+   "nameEn": "Kettlebell curl iso hold",
+   "aliases": [],
+   "searchWords": [
+    "curl",
+    "bicipiti",
+    "isometria",
+    "kettlebell"
+   ],
+   "pattern": "BICEPS",
+   "equipment": "KETTLEBELL",
+   "level": "BEGINNER",
+   "role": "ACCESSORY",
+   "technique": 1,
+   "unilateral": false,
+   "load": "UPPER",
+   "minPlace": "BASIC_GYM",
+   "serves": [],
+   "primaryMuscles": [
+    "BICEPS"
+   ],
+   "secondaryMuscles": [
+    "FOREARMS"
+   ],
+   "cueIt": "Un kettlebell per la maniglia a due mani: piega i gomiti fino ad avere gli avambracci paralleli al pavimento e tieni fermo lì, spalle rilassate.",
+   "cueEn": "One kettlebell by the handle in both hands: curl until your forearms are level with the floor and hold it still there, shoulders relaxed.",
+   "dose": "SECONDS",
+   "illustration": {
+    "repdb": "kettlebell-curl-iso-hold",
+    "poses": 1
+   }
+  },
+  {
+   "id": "kettlebell-wrist-curl",
+   "source": "repdb",
+   "nameIt": "Curl dei polsi con kettlebell",
+   "nameEn": "Kettlebell wrist curl",
+   "aliases": [
+    "wrist curl"
+   ],
+   "searchWords": [
+    "avambracci",
+    "presa",
+    "kettlebell"
+   ],
+   "pattern": "BICEPS",
+   "equipment": "KETTLEBELL",
+   "level": "BEGINNER",
+   "role": "ACCESSORY",
+   "technique": 1,
+   "unilateral": false,
+   "load": "UPPER",
+   "minPlace": "BASIC_GYM",
+   "serves": [],
+   "primaryMuscles": [
+    "FOREARMS"
+   ],
+   "secondaryMuscles": [],
+   "cueIt": "Avambracci appoggiati sulle cosce, palmi in su e polsi oltre il ginocchio: lascia scendere il kettlebell piegando i polsi e riportalo su con la sola forza dei polsi.",
+   "cueEn": "Forearms on your thighs, palms up and wrists past your knees: let the kettlebell roll down by bending your wrists and curl it back up with your wrists alone.",
+   "dose": "REPS",
+   "illustration": {
+    "repdb": "kettlebell-wrist-curl",
+    "poses": 2
+   }
+  },
+  {
+   "id": "kettlebell-reverse-wrist-curl",
+   "source": "repdb",
+   "nameIt": "Curl inverso dei polsi con kettlebell",
+   "nameEn": "Kettlebell reverse wrist curl",
+   "aliases": [
+    "reverse wrist curl"
+   ],
+   "searchWords": [
+    "avambracci",
+    "presa",
+    "kettlebell"
+   ],
+   "pattern": "BICEPS",
+   "equipment": "KETTLEBELL",
+   "level": "BEGINNER",
+   "role": "ACCESSORY",
+   "technique": 1,
+   "unilateral": false,
+   "load": "UPPER",
+   "minPlace": "BASIC_GYM",
+   "serves": [],
+   "primaryMuscles": [
+    "FOREARMS"
+   ],
+   "secondaryMuscles": [],
+   "cueIt": "Avambracci appoggiati sulle cosce, palmi in giù e polsi oltre il ginocchio: alza il dorso della mano piegando i polsi verso l'alto e scendi lento.",
+   "cueEn": "Forearms on your thighs, palms down and wrists past your knees: raise the backs of your hands by bending your wrists up, then lower slowly.",
+   "dose": "REPS",
+   "illustration": {
+    "repdb": "kettlebell-reverse-wrist-curl",
+    "poses": 2
+   }
+  },
+  {
+   "id": "kettlebell-overhead-tricep-extension",
+   "source": "repdb",
+   "nameIt": "Estensioni sopra la testa con kettlebell",
+   "nameEn": "Kettlebell overhead triceps extension",
+   "aliases": [],
+   "searchWords": [
+    "tricipiti",
+    "kettlebell"
+   ],
+   "pattern": "TRICEPS",
+   "equipment": "KETTLEBELL",
+   "level": "INTERMEDIATE",
+   "role": "ACCESSORY",
+   "technique": 1,
+   "unilateral": false,
+   "load": "UPPER",
+   "minPlace": "BASIC_GYM",
+   "serves": [],
+   "primaryMuscles": [
+    "TRICEPS"
+   ],
+   "secondaryMuscles": [],
+   "cueIt": "Kettlebell per le corna sopra la testa, gomiti vicini alle orecchie: piega i gomiti portandolo dietro la nuca e distendi le braccia senza aprirle.",
+   "cueEn": "Kettlebell by the horns overhead, elbows close to your ears: bend your elbows to lower it behind your head and straighten your arms without flaring them.",
+   "dose": "REPS",
+   "illustration": {
+    "repdb": "kettlebell-overhead-tricep-extension",
+    "poses": 2
+   }
+  },
+  {
+   "id": "kettlebell-skull-crusher",
+   "source": "repdb",
+   "nameIt": "French press con kettlebell",
+   "nameEn": "Kettlebell skull crusher",
+   "aliases": [
+    "skull crusher con kettlebell"
+   ],
+   "searchWords": [
+    "tricipiti",
+    "kettlebell"
+   ],
+   "pattern": "TRICEPS",
+   "equipment": "KETTLEBELL",
+   "level": "INTERMEDIATE",
+   "role": "ACCESSORY",
+   "technique": 2,
+   "unilateral": false,
+   "load": "UPPER",
+   "minPlace": "BASIC_GYM",
+   "serves": [],
+   "primaryMuscles": [
+    "TRICEPS"
+   ],
+   "secondaryMuscles": [],
+   "cueIt": "Sdraiato, kettlebell per le corna a braccia tese sopra il petto: piega solo i gomiti portandolo verso la fronte e distendi le braccia, gomiti fermi.",
+   "cueEn": "Lying down, kettlebell by the horns with straight arms over your chest: bend only your elbows to lower it toward your forehead and straighten again, elbows still.",
+   "dose": "REPS",
+   "illustration": {
+    "repdb": "kettlebell-skull-crusher",
+    "poses": 2
+   }
+  },
+  {
+   "id": "one-arm-kettlebell-tricep-kickback",
+   "source": "repdb",
+   "nameIt": "Kickback con kettlebell",
+   "nameEn": "One-arm kettlebell triceps kickback",
+   "aliases": [],
+   "searchWords": [
+    "tricipiti",
+    "kettlebell"
+   ],
+   "pattern": "TRICEPS",
+   "equipment": "KETTLEBELL",
+   "level": "BEGINNER",
+   "role": "ACCESSORY",
+   "technique": 1,
+   "unilateral": true,
+   "load": "UPPER",
+   "minPlace": "BASIC_GYM",
+   "serves": [],
+   "primaryMuscles": [
+    "TRICEPS"
+   ],
+   "secondaryMuscles": [
+    "SHOULDERS"
+   ],
+   "cueIt": "Busto inclinato in avanti e braccio vicino al fianco: distendi il gomito portando il kettlebell indietro finché il braccio è teso, poi torna senza muovere la spalla.",
+   "cueEn": "Hinged forward, upper arm at your side: straighten the elbow to move the kettlebell back until the arm is straight, then return without moving the shoulder.",
+   "dose": "REPS",
+   "illustration": {
+    "repdb": "one-arm-kettlebell-tricep-kickback",
+    "poses": 2
+   }
+  },
+  {
+   "id": "kettlebell-russian-twist",
+   "source": "repdb",
+   "nameIt": "Russian twist con kettlebell",
+   "nameEn": "Kettlebell Russian twist",
+   "aliases": [],
+   "searchWords": [
+    "addome",
+    "obliqui",
+    "kettlebell"
+   ],
+   "pattern": "CORE",
+   "equipment": "KETTLEBELL",
+   "level": "INTERMEDIATE",
+   "role": "ACCESSORY",
+   "technique": 1,
+   "unilateral": false,
+   "load": "CORE",
+   "minPlace": "BASIC_GYM",
+   "serves": [],
+   "primaryMuscles": [
+    "ABDOMINALS"
+   ],
+   "secondaryMuscles": [],
+   "cueIt": "Seduto con il busto inclinato indietro e il kettlebell al petto: ruota le spalle da un lato all'altro portando il peso accanto al fianco, schiena dritta.",
+   "cueEn": "Seated leaning back with the kettlebell at your chest: rotate your shoulders from side to side bringing the bell beside your hip, back straight.",
+   "dose": "REPS",
+   "illustration": {
+    "repdb": "kettlebell-russian-twist",
+    "poses": 2
+   }
+  },
+  {
+   "id": "kettlebell-windmills",
+   "source": "repdb",
+   "nameIt": "Windmill con kettlebell",
+   "nameEn": "Kettlebell windmill",
+   "aliases": [
+    "windmill"
+   ],
+   "searchWords": [
+    "core",
+    "obliqui",
+    "kettlebell"
+   ],
+   "pattern": "CORE",
+   "equipment": "KETTLEBELL",
+   "level": "INTERMEDIATE",
+   "role": "ACCESSORY",
+   "technique": 2,
+   "unilateral": true,
+   "load": "CORE",
+   "minPlace": "BASIC_GYM",
+   "serves": [],
+   "primaryMuscles": [
+    "ADDUCTORS",
+    "SHOULDERS",
+    "ABDOMINALS"
+   ],
+   "secondaryMuscles": [
+    "LOWER_BACK",
+    "GLUTES",
+    "HAMSTRINGS"
+   ],
+   "cueIt": "Kettlebell sopra la testa a braccio teso e piedi ruotati dall'altra parte: piegati di lato all'anca guardando il peso, porta l'altra mano verso il piede e risali.",
+   "cueEn": "Kettlebell locked out overhead, feet turned away from it: hinge sideways at the hips watching the bell, reach your other hand toward your foot and stand back up.",
+   "dose": "REPS",
+   "illustration": {
+    "repdb": "kettlebell-windmills",
+    "poses": 2
+   }
+  },
+  {
+   "id": "weighted-wall-crunch",
+   "source": "repdb",
+   "nameIt": "Crunch con peso e piedi al muro",
+   "nameEn": "Weighted wall crunch",
+   "aliases": [
+    "crunch con peso"
+   ],
+   "searchWords": [
+    "addome",
+    "crunch"
+   ],
+   "pattern": "CORE",
+   "equipment": "OTHER",
+   "level": "INTERMEDIATE",
+   "role": "ACCESSORY",
+   "technique": 1,
+   "unilateral": false,
+   "load": "CORE",
+   "minPlace": "HOME_DUMBBELLS",
+   "serves": [],
+   "primaryMuscles": [
+    "ABDOMINALS"
+   ],
+   "secondaryMuscles": [],
+   "cueIt": "Sdraiato con i piedi contro il muro e le ginocchia piegate, un disco o un manubrio al petto: solleva le scapole da terra contraendo l'addome e scendi controllato.",
+   "cueEn": "Lying with your feet against the wall and knees bent, a plate or dumbbell on your chest: lift your shoulder blades off the floor with your abs and lower under control.",
+   "dose": "REPS",
+   "illustration": {
+    "repdb": "weighted-wall-crunch",
+    "poses": 2
+   }
+  },
+  {
+   "id": "l-sit",
+   "source": "repdb",
+   "nameIt": "L-sit alle parallele",
+   "nameEn": "L-sit",
+   "aliases": [],
+   "searchWords": [
+    "addome",
+    "core",
+    "ginnastica"
+   ],
+   "pattern": "CORE",
+   "equipment": "BODY_ONLY",
+   "level": "EXPERT",
+   "role": "ACCESSORY",
+   "technique": 2,
+   "unilateral": false,
+   "load": "CORE",
+   "minPlace": "BASIC_GYM",
+   "serves": [],
+   "primaryMuscles": [
+    "ABDOMINALS"
+   ],
+   "secondaryMuscles": [
+    "LATS",
+    "QUADRICEPS",
+    "TRICEPS"
+   ],
+   "cueIt": "In appoggio a braccia tese, spalle basse: solleva le gambe tese davanti a te fino a farle parallele al pavimento e tieni la L.",
+   "cueEn": "Supported on straight arms, shoulders down: lift your straight legs in front of you until they are parallel to the floor and hold the L.",
+   "dose": "SECONDS",
+   "illustration": {
+    "repdb": "l-sit",
+    "poses": 1
+   }
+  },
+  {
+   "id": "hanging-l-sit",
+   "source": "repdb",
+   "nameIt": "L-sit alla sbarra",
+   "nameEn": "Hanging L-sit",
+   "aliases": [
+    "l sit appeso"
+   ],
+   "searchWords": [
+    "addome",
+    "sbarra",
+    "ginnastica"
+   ],
+   "pattern": "CORE",
+   "equipment": "BODY_ONLY",
+   "level": "EXPERT",
+   "role": "ACCESSORY",
+   "technique": 2,
+   "unilateral": false,
+   "load": "CORE",
+   "minPlace": "BASIC_GYM",
+   "serves": [],
+   "primaryMuscles": [
+    "ABDOMINALS"
+   ],
+   "secondaryMuscles": [
+    "FOREARMS",
+    "LATS",
+    "QUADRICEPS"
+   ],
+   "cueIt": "Appeso alla sbarra a braccia tese e spalle attive: solleva le gambe tese fino all'altezza delle anche e tienile lì senza oscillare.",
+   "cueEn": "Hanging from the bar with straight arms and active shoulders: lift your straight legs to hip height and hold them there without swinging.",
+   "dose": "SECONDS",
+   "illustration": {
+    "repdb": "hanging-l-sit",
+    "poses": 1
+   }
+  },
+  {
+   "id": "ring-l-sit",
+   "source": "repdb",
+   "nameIt": "L-sit agli anelli",
+   "nameEn": "Ring L-sit",
+   "aliases": [],
+   "searchWords": [
+    "addome",
+    "anelli",
+    "ginnastica"
+   ],
+   "pattern": "CORE",
+   "equipment": "OTHER",
+   "level": "EXPERT",
+   "role": "ACCESSORY",
+   "technique": 3,
+   "unilateral": false,
+   "load": "CORE",
+   "minPlace": "FULL_GYM",
+   "serves": [],
+   "primaryMuscles": [
+    "ABDOMINALS"
+   ],
+   "secondaryMuscles": [
+    "SHOULDERS",
+    "LATS",
+    "QUADRICEPS",
+    "TRICEPS"
+   ],
+   "cueIt": "In appoggio sugli anelli a braccia tese, anelli accanto ai fianchi: solleva le gambe tese parallele al pavimento e tieni fermi anelli e corpo.",
+   "cueEn": "Supported on the rings with locked arms, rings beside your hips: lift your straight legs parallel to the floor and keep both rings and body still.",
+   "dose": "SECONDS",
+   "illustration": {
+    "repdb": "ring-l-sit",
+    "poses": 1
+   }
+  },
+  {
+   "id": "ring-plank",
+   "source": "repdb",
+   "nameIt": "Plank agli anelli",
+   "nameEn": "Ring plank",
+   "aliases": [],
+   "searchWords": [
+    "addome",
+    "plank",
+    "anelli"
+   ],
+   "pattern": "CORE",
+   "equipment": "OTHER",
+   "level": "EXPERT",
+   "role": "ACCESSORY",
+   "technique": 2,
+   "unilateral": false,
+   "load": "CORE",
+   "minPlace": "FULL_GYM",
+   "serves": [],
+   "primaryMuscles": [
+    "ABDOMINALS"
+   ],
+   "secondaryMuscles": [
+    "SHOULDERS",
+    "CHEST"
+   ],
+   "cueIt": "Mani negli anelli bassi a braccia tese sotto le spalle, corpo dritto dalla testa ai talloni: stringi addome e glutei e tieni gli anelli fermi.",
+   "cueEn": "Hands in low rings, arms straight under your shoulders, body straight from head to heels: brace your abs and glutes and keep the rings still.",
+   "dose": "SECONDS",
+   "illustration": {
+    "repdb": "ring-plank",
+    "poses": 1
+   }
+  },
+  {
+   "id": "kettlebell-farmers-walk",
+   "source": "repdb",
+   "nameIt": "Farmer's walk con kettlebell",
+   "nameEn": "Kettlebell farmer's walk",
+   "aliases": [
+    "farmers carry con kettlebell",
+    "kettlebell farmers carry"
+   ],
+   "searchWords": [
+    "trasporto",
+    "presa",
+    "kettlebell"
+   ],
+   "pattern": "CARRY",
+   "equipment": "KETTLEBELL",
+   "level": "INTERMEDIATE",
+   "role": "ACCESSORY",
+   "technique": 1,
+   "unilateral": false,
+   "load": "OTHER",
+   "minPlace": "BASIC_GYM",
+   "serves": [],
+   "primaryMuscles": [
+    "FOREARMS",
+    "TRAPS"
+   ],
+   "secondaryMuscles": [
+    "LOWER_BACK",
+    "GLUTES",
+    "QUADRICEPS",
+    "ABDOMINALS"
+   ],
+   "cueIt": "Un kettlebell pesante per mano, spalle basse e busto dritto: cammina a passi corti e decisi senza far ondeggiare i pesi.",
+   "cueEn": "A heavy kettlebell in each hand, shoulders down and torso upright: walk with short, firm steps without letting the bells swing.",
+   "dose": "METRES",
+   "illustration": {
+    "repdb": "kettlebell-farmers-walk",
+    "poses": 1
+   }
+  },
+  {
+   "id": "kettlebell-overhead-carry",
+   "source": "repdb",
+   "nameIt": "Camminata con kettlebell sopra la testa",
+   "nameEn": "Kettlebell overhead carry",
+   "aliases": [
+    "waiter walk",
+    "waiters walk"
+   ],
+   "searchWords": [
+    "trasporto",
+    "spalle",
+    "kettlebell"
+   ],
+   "pattern": "CARRY",
+   "equipment": "KETTLEBELL",
+   "level": "INTERMEDIATE",
+   "role": "ACCESSORY",
+   "technique": 2,
+   "unilateral": true,
+   "load": "UPPER",
+   "minPlace": "BASIC_GYM",
+   "serves": [],
+   "primaryMuscles": [
+    "SHOULDERS"
+   ],
+   "secondaryMuscles": [
+    "FOREARMS",
+    "ABDOMINALS",
+    "LOWER_BACK",
+    "TRAPS",
+    "TRICEPS"
+   ],
+   "cueIt": "Kettlebell sopra la testa a braccio teso, il peso appoggiato dietro l'avambraccio: cammina a passi corti con il busto dritto, senza inclinarti, poi cambia braccio.",
+   "cueEn": "Kettlebell locked out overhead, resting behind your forearm: walk with short steps and an upright torso, without leaning, then switch arms.",
+   "dose": "METRES",
+   "illustration": {
+    "repdb": "kettlebell-overhead-carry",
+    "poses": 1
+   }
+  },
+  {
+   "id": "double-kettlebell-overhead-carry",
+   "source": "repdb",
+   "nameIt": "Camminata con due kettlebell sopra la testa",
+   "nameEn": "Double kettlebell overhead carry",
+   "aliases": [],
+   "searchWords": [
+    "trasporto",
+    "spalle",
+    "kettlebell"
+   ],
+   "pattern": "CARRY",
+   "equipment": "KETTLEBELL",
+   "level": "EXPERT",
+   "role": "ACCESSORY",
+   "technique": 2,
+   "unilateral": false,
+   "load": "UPPER",
+   "minPlace": "BASIC_GYM",
+   "serves": [],
+   "primaryMuscles": [
+    "SHOULDERS"
+   ],
+   "secondaryMuscles": [
+    "LOWER_BACK",
+    "FOREARMS",
+    "ABDOMINALS",
+    "TRAPS",
+    "TRICEPS"
+   ],
+   "cueIt": "Due kettlebell sopra la testa a braccia tese, bicipiti vicini alle orecchie: cammina a passi corti con addome e glutei stretti, senza inarcare la schiena.",
+   "cueEn": "Two kettlebells locked out overhead, biceps by your ears: walk with short steps, abs and glutes tight, without arching your back.",
+   "dose": "METRES",
+   "illustration": {
+    "repdb": "double-kettlebell-overhead-carry",
+    "poses": 1
+   }
+  },
+  {
+   "id": "double-db-overhead-carry",
+   "source": "repdb",
+   "nameIt": "Camminata con due manubri sopra la testa",
+   "nameEn": "Double dumbbell overhead carry",
+   "aliases": [],
+   "searchWords": [
+    "trasporto",
+    "spalle",
+    "manubri"
+   ],
+   "pattern": "CARRY",
+   "equipment": "DUMBBELL",
+   "level": "INTERMEDIATE",
+   "role": "ACCESSORY",
+   "technique": 2,
+   "unilateral": false,
+   "load": "UPPER",
+   "minPlace": "HOME_DUMBBELLS",
+   "serves": [],
+   "primaryMuscles": [
+    "SHOULDERS"
+   ],
+   "secondaryMuscles": [
+    "LOWER_BACK",
+    "ABDOMINALS",
+    "TRAPS",
+    "TRICEPS"
+   ],
+   "cueIt": "Due manubri sopra la testa a braccia tese, bicipiti vicini alle orecchie: cammina a passi corti con addome e glutei stretti, senza inarcare la schiena.",
+   "cueEn": "Two dumbbells locked out overhead, biceps by your ears: walk with short steps, abs and glutes tight, without arching your back.",
+   "dose": "METRES",
+   "illustration": {
+    "repdb": "double-db-overhead-carry",
+    "poses": 1
+   }
+  },
+  {
+   "id": "kettlebell-overhead-hold",
+   "source": "repdb",
+   "nameIt": "Tenuta con kettlebell sopra la testa",
+   "nameEn": "Kettlebell overhead hold",
+   "aliases": [],
+   "searchWords": [
+    "spalle",
+    "isometria",
+    "kettlebell"
+   ],
+   "pattern": "CARRY",
+   "equipment": "KETTLEBELL",
+   "level": "INTERMEDIATE",
+   "role": "ACCESSORY",
+   "technique": 1,
+   "unilateral": true,
+   "load": "UPPER",
+   "minPlace": "BASIC_GYM",
+   "serves": [],
+   "primaryMuscles": [
+    "SHOULDERS"
+   ],
+   "secondaryMuscles": [
+    "ABDOMINALS",
+    "TRAPS",
+    "TRICEPS"
+   ],
+   "cueIt": "Kettlebell sopra la testa a braccio teso, il braccio vicino all'orecchio: spingi verso il soffitto e tieni fermo, busto dritto, poi cambia braccio.",
+   "cueEn": "Kettlebell locked out overhead, upper arm by your ear: push toward the ceiling and hold still with an upright torso, then switch arms.",
+   "dose": "SECONDS",
+   "illustration": {
+    "repdb": "kettlebell-overhead-hold",
+    "poses": 1
+   }
+  },
+  {
+   "id": "kettlebell-rack-hold",
+   "source": "repdb",
+   "nameIt": "Tenuta in rack con kettlebell",
+   "nameEn": "Kettlebell rack hold",
+   "aliases": [],
+   "searchWords": [
+    "presa",
+    "isometria",
+    "kettlebell"
+   ],
+   "pattern": "CARRY",
+   "equipment": "KETTLEBELL",
+   "level": "BEGINNER",
+   "role": "ACCESSORY",
+   "technique": 1,
+   "unilateral": true,
+   "load": "UPPER",
+   "minPlace": "BASIC_GYM",
+   "serves": [],
+   "primaryMuscles": [
+    "SHOULDERS"
+   ],
+   "secondaryMuscles": [
+    "BICEPS",
+    "FOREARMS",
+    "ABDOMINALS",
+    "TRAPS"
+   ],
+   "cueIt": "Kettlebell in rack, appoggiato tra avambraccio e petto con il gomito vicino alle costole: stai dritto senza inclinarti e tieni, poi cambia lato.",
+   "cueEn": "Kettlebell in the rack, resting between forearm and chest with the elbow by your ribs: stand tall without leaning away and hold, then switch sides.",
+   "dose": "SECONDS",
+   "illustration": {
+    "repdb": "kettlebell-rack-hold",
+    "poses": 1
+   }
+  },
+  {
+   "id": "kettlebell-bottoms-up-hold",
+   "source": "repdb",
+   "nameIt": "Tenuta bottoms-up con kettlebell",
+   "nameEn": "Kettlebell bottoms-up hold",
+   "aliases": [
+    "bottoms up hold"
+   ],
+   "searchWords": [
+    "presa",
+    "spalle",
+    "kettlebell"
+   ],
+   "pattern": "CARRY",
+   "equipment": "KETTLEBELL",
+   "level": "EXPERT",
+   "role": "ACCESSORY",
+   "technique": 2,
+   "unilateral": true,
+   "load": "UPPER",
+   "minPlace": "BASIC_GYM",
+   "serves": [],
+   "primaryMuscles": [
+    "SHOULDERS",
+    "FOREARMS"
+   ],
+   "secondaryMuscles": [
+    "ABDOMINALS"
+   ],
+   "cueIt": "Kettlebell capovolto all'altezza della spalla, il fondo in alto e la maniglia stretta nel pugno: avambraccio verticale e polso dritto, tienilo in equilibrio.",
+   "cueEn": "Kettlebell upside down at shoulder height, bottom up and the handle gripped hard: forearm vertical and wrist straight, keep it balanced.",
+   "dose": "SECONDS",
+   "illustration": {
+    "repdb": "kettlebell-bottoms-up-hold",
+    "poses": 1
+   }
+  },
+  {
+   "id": "ring-dead-hang",
+   "source": "repdb",
+   "nameIt": "Sospensione agli anelli",
+   "nameEn": "Ring dead hang",
+   "aliases": [],
+   "searchWords": [
+    "presa",
+    "anelli",
+    "ocr"
+   ],
+   "pattern": "CARRY",
+   "equipment": "OTHER",
+   "level": "INTERMEDIATE",
+   "role": "ACCESSORY",
+   "technique": 1,
+   "unilateral": false,
+   "load": "OTHER",
+   "minPlace": "FULL_GYM",
+   "serves": [],
+   "primaryMuscles": [
+    "FOREARMS"
+   ],
+   "secondaryMuscles": [
+    "LATS",
+    "ABDOMINALS",
+    "TRAPS"
+   ],
+   "cueIt": "Appeso agli anelli a braccia tese e spalle attive, piedi staccati da terra: tieni il più a lungo possibile senza oscillare.",
+   "cueEn": "Hang from the rings with straight arms and active shoulders, feet off the floor: hold as long as you can without swinging.",
+   "dose": "SECONDS",
+   "illustration": {
+    "repdb": "ring-dead-hang",
+    "poses": 1
+   }
+  },
+  {
+   "id": "kettlebell-swing-clean",
+   "source": "repdb",
+   "nameIt": "Girata a swing con kettlebell",
+   "nameEn": "Kettlebell swing clean",
+   "aliases": [
+    "swing clean"
+   ],
+   "searchWords": [
+    "girata",
+    "esplosivo",
+    "kettlebell"
+   ],
+   "pattern": "POWER",
+   "equipment": "KETTLEBELL",
+   "level": "INTERMEDIATE",
+   "role": "ASSISTANCE",
+   "technique": 2,
+   "unilateral": true,
+   "load": "CONDITIONING",
+   "minPlace": "BASIC_GYM",
+   "serves": [],
+   "primaryMuscles": [
+    "GLUTES",
+    "HAMSTRINGS"
+   ],
+   "secondaryMuscles": [
+    "SHOULDERS",
+    "LOWER_BACK",
+    "TRAPS"
+   ],
+   "cueIt": "Porta il kettlebell indietro tra le gambe, spingi l'anca avanti e accompagnalo vicino al corpo fino alla spalla, in rack, senza farlo sbattere sull'avambraccio.",
+   "cueEn": "Hike the kettlebell back between your legs, drive your hips forward and guide it close to your body up to the shoulder, into the rack, without letting it slam your forearm.",
+   "dose": "REPS",
+   "illustration": {
+    "repdb": "kettlebell-swing-clean",
+    "poses": 2
+   }
+  },
+  {
+   "id": "double-kettlebell-clean",
+   "source": "repdb",
+   "nameIt": "Girata con due kettlebell",
+   "nameEn": "Double kettlebell clean",
+   "aliases": [
+    "clean con due kettlebell"
+   ],
+   "searchWords": [
+    "girata",
+    "esplosivo",
+    "kettlebell"
+   ],
+   "pattern": "POWER",
+   "equipment": "KETTLEBELL",
+   "level": "EXPERT",
+   "role": "ASSISTANCE",
+   "technique": 2,
+   "unilateral": false,
+   "load": "HEAVY_LEGS",
+   "minPlace": "BASIC_GYM",
+   "serves": [],
+   "primaryMuscles": [
+    "GLUTES",
+    "HAMSTRINGS"
+   ],
+   "secondaryMuscles": [
+    "SHOULDERS",
+    "LOWER_BACK",
+    "FOREARMS",
+    "TRAPS"
+   ],
+   "cueIt": "Due kettlebell tra le gambe: con una spinta d'anca portali vicino al corpo fino alle spalle, in rack, gomiti stretti, poi riportali giù tra le gambe.",
+   "cueEn": "Two kettlebells between your legs: with a hip drive bring them close to your body up to the shoulders, into the rack, elbows tucked, then swing them back down.",
+   "dose": "REPS",
+   "illustration": {
+    "repdb": "double-kettlebell-clean",
+    "poses": 2
+   }
+  },
+  {
+   "id": "double-kettlebell-dead-clean",
+   "source": "repdb",
+   "nameIt": "Girata da terra con due kettlebell",
+   "nameEn": "Double kettlebell dead clean",
+   "aliases": [],
+   "searchWords": [
+    "girata",
+    "esplosivo",
+    "kettlebell"
+   ],
+   "pattern": "POWER",
+   "equipment": "KETTLEBELL",
+   "level": "INTERMEDIATE",
+   "role": "ASSISTANCE",
+   "technique": 2,
+   "unilateral": false,
+   "load": "HEAVY_LEGS",
+   "minPlace": "BASIC_GYM",
+   "serves": [],
+   "primaryMuscles": [
+    "GLUTES",
+    "HAMSTRINGS"
+   ],
+   "secondaryMuscles": [
+    "LOWER_BACK",
+    "FOREARMS",
+    "QUADRICEPS",
+    "TRAPS"
+   ],
+   "cueIt": "Due kettlebell fermi a terra tra i piedi: con la schiena dritta spingi con gambe e anche, tirali in rack sulle spalle e riportali a terra prima della ripetizione dopo.",
+   "cueEn": "Two kettlebells still on the floor between your feet: with a flat back drive through legs and hips, pull them into the rack and set them down before the next rep.",
+   "dose": "REPS",
+   "illustration": {
+    "repdb": "double-kettlebell-dead-clean",
+    "poses": 2
+   }
+  },
+  {
+   "id": "double-kettlebell-clean-and-press",
+   "source": "repdb",
+   "nameIt": "Girata e spinta con due kettlebell",
+   "nameEn": "Double kettlebell clean and press",
+   "aliases": [
+    "clean and press con due kettlebell"
+   ],
+   "searchWords": [
+    "girata",
+    "spalle",
+    "kettlebell"
+   ],
+   "pattern": "POWER",
+   "equipment": "KETTLEBELL",
+   "level": "EXPERT",
+   "role": "ASSISTANCE",
+   "technique": 2,
+   "unilateral": false,
+   "load": "HEAVY_LEGS",
+   "minPlace": "BASIC_GYM",
+   "serves": [],
+   "primaryMuscles": [
+    "SHOULDERS"
+   ],
+   "secondaryMuscles": [
+    "GLUTES",
+    "QUADRICEPS",
+    "ABDOMINALS",
+    "TRAPS",
+    "TRICEPS"
+   ],
+   "cueIt": "Gira i due kettlebell in rack con una spinta d'anca, poi spingili sopra la testa a braccia tese con addome e glutei stretti, e riportali giù in rack.",
+   "cueEn": "Clean both kettlebells into the rack with a hip drive, then press them overhead to straight arms with abs and glutes tight, and lower them back to the rack.",
+   "dose": "REPS",
+   "illustration": {
+    "repdb": "double-kettlebell-clean-and-press",
+    "poses": 2
+   }
+  },
+  {
+   "id": "double-kettlebell-swing-snatch",
+   "source": "repdb",
+   "nameIt": "Strappo a swing con due kettlebell",
+   "nameEn": "Double kettlebell swing snatch",
+   "aliases": [],
+   "searchWords": [
+    "strappo",
+    "esplosivo",
+    "kettlebell"
+   ],
+   "pattern": "POWER",
+   "equipment": "KETTLEBELL",
+   "level": "INTERMEDIATE",
+   "role": "ASSISTANCE",
+   "technique": 3,
+   "unilateral": false,
+   "load": "HEAVY_LEGS",
+   "minPlace": "BASIC_GYM",
+   "serves": [],
+   "primaryMuscles": [
+    "GLUTES",
+    "HAMSTRINGS"
+   ],
+   "secondaryMuscles": [
+    "SHOULDERS",
+    "LOWER_BACK",
+    "FOREARMS",
+    "TRAPS"
+   ],
+   "cueIt": "Slancia i due kettlebell tra le gambe, spingi l'anca con forza e accompagnali vicino al corpo fino sopra la testa, infilando le mani per chiudere a braccia tese.",
+   "cueEn": "Swing both kettlebells between your legs, drive your hips hard and guide them close to your body all the way overhead, punching through to lock out your arms.",
+   "dose": "REPS",
+   "illustration": {
+    "repdb": "double-kettlebell-swing-snatch",
+    "poses": 2
+   }
+  },
+  {
+   "id": "double-kettlebell-dead-split-snatch",
+   "source": "repdb",
+   "nameIt": "Strappo da terra in divaricata con due kettlebell",
+   "nameEn": "Double kettlebell dead split snatch",
+   "aliases": [],
+   "searchWords": [
+    "strappo",
+    "esplosivo",
+    "kettlebell"
+   ],
+   "pattern": "POWER",
+   "equipment": "KETTLEBELL",
+   "level": "INTERMEDIATE",
+   "role": "ASSISTANCE",
+   "technique": 3,
+   "unilateral": false,
+   "load": "HEAVY_LEGS",
+   "minPlace": "BASIC_GYM",
+   "serves": [],
+   "primaryMuscles": [
+    "SHOULDERS",
+    "GLUTES"
+   ],
+   "secondaryMuscles": [
+    "LOWER_BACK",
+    "HAMSTRINGS",
+    "QUADRICEPS",
+    "TRAPS"
+   ],
+   "cueIt": "Due kettlebell fermi a terra: con la schiena dritta spingi con le gambe, tirali sopra la testa in un solo gesto e ricevili in divaricata a braccia tese, poi riunisci i piedi.",
+   "cueEn": "Two kettlebells still on the floor: with a flat back drive through your legs, pull them overhead in one motion and catch them in a split with straight arms, then bring your feet together.",
+   "dose": "REPS",
+   "illustration": {
+    "repdb": "double-kettlebell-dead-split-snatch",
+    "poses": 2
+   }
+  },
+  {
+   "id": "muscle-snatch",
+   "source": "repdb",
+   "nameIt": "Muscle snatch",
+   "nameEn": "Muscle snatch",
+   "aliases": [],
+   "searchWords": [
+    "strappo",
+    "olimpico",
+    "crossfit"
+   ],
+   "pattern": "POWER",
+   "equipment": "BARBELL",
+   "level": "INTERMEDIATE",
+   "role": "ASSISTANCE",
+   "technique": 3,
+   "unilateral": false,
+   "load": "HEAVY_LEGS",
+   "minPlace": "BASIC_GYM",
+   "serves": [],
+   "primaryMuscles": [
+    "SHOULDERS",
+    "TRAPS"
+   ],
+   "secondaryMuscles": [
+    "LOWER_BACK",
+    "GLUTES",
+    "HAMSTRINGS"
+   ],
+   "cueIt": "Presa larga: tira il bilanciere da terra vicino al corpo, estendi anche e ginocchia, alza i gomiti e porta il bilanciere sopra la testa a braccia tese senza scendere sotto.",
+   "cueEn": "Wide grip: pull the bar from the floor close to your body, extend hips and knees, drive your elbows high and turn the bar over to straight arms without dropping under it.",
+   "dose": "REPS",
+   "illustration": {
+    "repdb": "muscle-snatch",
+    "poses": 2
+   }
+  },
+  {
+   "id": "plyo-lunge",
+   "source": "repdb",
+   "nameIt": "Affondi saltati",
+   "nameEn": "Plyo lunge",
+   "aliases": [
+    "jumping lunges",
+    "affondi con salto"
+   ],
+   "searchWords": [
+    "affondi",
+    "salti",
+    "pliometria"
+   ],
+   "pattern": "POWER",
+   "equipment": "BODY_ONLY",
+   "level": "INTERMEDIATE",
+   "role": "ASSISTANCE",
+   "technique": 2,
+   "unilateral": true,
+   "load": "HEAVY_LEGS",
+   "minPlace": "BODYWEIGHT",
+   "serves": [],
+   "primaryMuscles": [
+    "GLUTES",
+    "QUADRICEPS"
+   ],
+   "secondaryMuscles": [
+    "HAMSTRINGS"
+   ],
+   "cueIt": "Dalla posizione di affondo scendi e salta con forza, cambia gamba in aria e atterra morbido nell'affondo opposto, senza pause tra una ripetizione e l'altra.",
+   "cueEn": "From a lunge, dip and jump hard, switch legs in the air and land softly in the opposite lunge, with no pause between reps.",
+   "dose": "REPS",
+   "illustration": {
+    "repdb": "plyo-lunge",
+    "poses": 2
+   }
+  },
+  {
+   "id": "battle-rope-double-slam",
+   "source": "repdb",
+   "nameIt": "Double slam con le battle rope",
+   "nameEn": "Battle rope double slam",
+   "aliases": [
+    "battle rope slam",
+    "slam con le corde"
+   ],
+   "searchWords": [
+    "corda",
+    "cardio",
+    "crossfit"
+   ],
+   "pattern": "CONDITIONING",
+   "equipment": "OTHER",
+   "level": "INTERMEDIATE",
+   "role": "ACCESSORY",
+   "technique": 1,
+   "unilateral": false,
+   "load": "CONDITIONING",
+   "minPlace": "FULL_GYM",
+   "serves": [],
+   "primaryMuscles": [
+    "SHOULDERS",
+    "LATS"
+   ],
+   "secondaryMuscles": [
+    "FOREARMS",
+    "GLUTES",
+    "ABDOMINALS",
+    "QUADRICEPS",
+    "TRAPS"
+   ],
+   "cueIt": "Un capo per mano e ginocchia piegate: alza le due braccia insieme e sbatti le corde a terra con forza, piegandoti alle anche, e riparti subito sul rimbalzo.",
+   "cueEn": "One end in each hand, knees bent: raise both arms together and slam the ropes into the floor hard, hinging at the hips, and go straight into the next one on the rebound.",
+   "dose": "SECONDS",
+   "illustration": {
+    "repdb": "battle-rope-double-slam",
+    "poses": 2
    }
   }
  ]

@@ -13,16 +13,17 @@ import app.myono.model.SportType;
  * Un esercizio del catalogo (04/10, `docs/lavoro/CATALOGO-ESERCIZI.md`): una riga di
  * {@code src/main/resources/catalogo/esercizi.json}, l'unica sorgente.
  *
- * @param id          l'id della sorgente ({@code Barbell_Squat}), o {@code own_…} per i nostri (dal 12/11; gli id di
- *                    prima sono usciti il 14/11, V228); non cambia mai
- * @param source      {@code free-exercise-db} o {@code own}
+ * @param id          l'id della sorgente ({@code Barbell_Squat}, e dal 24/11 di RepDB, {@code kettlebell-swing-clean}), o
+ *                    {@code own_…} per i nostri (dal 12/11; gli id di prima sono usciti il 14/11, V228); non cambia mai
+ * @param source      {@code free-exercise-db}, {@code own} o, dal 24/11, {@code repdb}: i 78 presi interi da RepDB, con
+ *                    il nome inglese, il livello e i muscoli della sorgente, e il resto scritto da noi
  * @param nameIt      il nome in italiano
  * @param nameEn      il nome in inglese
  * @param aliases     i sinonimi univoci, nelle due lingue: collegano un nome scritto a mano a questo esercizio
  * @param searchWords le parole di ricerca: suggeriscono soltanto, non collegano mai («panca» sta su più esercizi)
  * @param pattern     lo schema di movimento
  * @param equipment   l'attrezzo
- * @param level       il livello della sorgente
+ * @param level       il livello della sorgente, quella del disegno per i {@code repdb}
  * @param role        il suo posto in una seduta (lotto 2, §5.4 del piano): principale, secondario, accessorio
  * @param technique   quanta tecnica chiede, da 1 a 3: un principiante non parte da un 3
  * @param unilateral  un lato alla volta: fuori dallo spazio a una gamba, a pari merito viene prima il gemello a due
@@ -37,13 +38,14 @@ import app.myono.model.SportType;
  * @param cueEn       come si esegue, in inglese
  * @param primaryMuscles   i muscoli che fanno il lavoro (dal 10/10; Luca: <i>«categorizzare ogni esercizio con i
  *                         gruppi muscolari coinvolti e quanto viene coinvolto, così il modello non deve capirlo da
- *                         sé»</i>): almeno uno. Quelli di free-exercise-db, corretti dove la voce è un altro esercizio
+ *                         sé»</i>): almeno uno. Quelli di free-exercise-db, corretti dove la voce è un altro esercizio;
+ *                         per i {@code repdb} quelli di RepDB, portati sui nostri diciotto
  * @param secondaryMuscles i muscoli che aiutano: coinvolti meno, mai anche fra i principali
  * @param retired     tolto: non si propone più, ma un id pubblicato non sparisce mai
  * @param illustration il disegno di RepDB (24/11), o null. Prima i nostri del CrossFit, che free-exercise-db non ha;
  *                     poi, lo stesso giorno, tutti quelli che in RepDB hanno un equivalente o una variante vicina, al
- *                     posto della foto, per avere uno stile solo. Null solo sui sedici di free-exercise-db senza
- *                     equivalente, che tengono la loro foto
+ *                     posto della foto, per avere uno stile solo; e i {@code repdb}, con il loro id. Null solo sui
+ *                     sedici di free-exercise-db senza equivalente, che tengono la loro foto
  */
 public record CatalogExercise(String id, String source, String nameIt, String nameEn, List<String> aliases,
         List<String> searchWords, Pattern pattern, Equipment equipment, Level level, Role role, int technique,

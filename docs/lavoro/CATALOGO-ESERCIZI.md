@@ -120,6 +120,12 @@ e per i nomi italiani.
   gli altri 19 nostri con il disegno più vicino - in `static/img/esercizi/disegni/`; i 16 di free-exercise-db senza
   equivalente tengono la foto. L'abbinamento è stato guardato a vista, coppia per coppia. **Un esercizio nuovo nasce con
   la sua immagine**: `EveryCatalogPhotoIsThereTest` è rossa altrimenti (`docs/DECISIONI.md` 2026-11-24 (2)).
+- **Dal 24/11, ancora lo stesso giorno, 78 esercizi interi di RepDB** (*«Aggiungi gli 80 di CrossFit»*): kettlebell,
+  anelli, L-sit, muscle snatch, battle rope e alcuni a corpo libero che il catalogo non aveva, con `source` `repdb` e l'id di
+  RepDB: 282 in tutto. Da RepDB il nome inglese, il livello, i muscoli, i lati e il disegno; nostri i nomi italiani, la
+  classificazione e le istruzioni, che rivede Davide. **Non servono ancora nessuna disciplina** (`serves` vuoto): con quelle
+  proposte il costruttore cambiava il primo esercizio in 1.042 spazi su 6.921, alcuni in peggio; le decide Davide, dal
+  foglio con la proposta (`docs/DECISIONI.md` 2026-11-24 (3)).
 
 ## 4. I dati: un file, una tabella, e il catalogo in memoria
 
@@ -136,8 +142,8 @@ L'unica sorgente, rivista da Davide in un diff. Per ogni esercizio:
 
 | Campo | Cosa | Lotto |
 |---|---|---|
-| `id` | l'id della sorgente (`Barbell_Squat`), o `own_…` per i nostri (con gli id di prima fino al 12/11: rimasti nel file, ritirati, DECISIONI 2026-11-12 (2), fino al 14/11, quando V228 li ha tolti); `[A-Za-z0-9_-]{1,80}` | 1 |
-| `source` | `free-exercise-db` o `own` (sui 35 ritirati, fino al 14/11, il nome di prima) | 1 |
+| `id` | l'id della sorgente (`Barbell_Squat`; dal 24/11 anche di RepDB, `kettlebell-swing-clean`), o `own_…` per i nostri (con gli id di prima fino al 12/11: rimasti nel file, ritirati, DECISIONI 2026-11-12 (2), fino al 14/11, quando V228 li ha tolti); `[A-Za-z0-9_-]{1,80}` | 1 |
+| `source` | `free-exercise-db`, `own` o, dal 24/11, `repdb` (sui 35 ritirati, fino al 14/11, il nome di prima) | 1 |
 | `nameIt`, `nameEn` | il nome nelle due lingue, tutti e due obbligatori, al più 120 caratteri | 1 |
 | `aliases` | **i sinonimi univoci**, nelle due lingue: collegano un nome scritto a mano a questo esercizio («panca piana», «bench press flat»). Unici in tutto il catalogo | 1 |
 | `searchWords` | **le parole di ricerca**: suggeriscono soltanto, non collegano mai («panca», «curl», «rematore» stanno su più esercizi) | 1 |
@@ -189,7 +195,8 @@ un nome libero può contenere cose personali («panca, spalla dx operata»).
 
 `ExerciseCatalog`: le righe del JSON, una volta all'avvio, in mappe immutabili per id e per nome o sinonimo, e un elenco
 delle chiavi di ricerca (gli schemi si filtrano scorrendo le righe: sono 169; il 05/10 lo scan del ramo ha trovato
-scritto «per schema e per parola», che non c'erano). Circa 170 righe, meno di un megabyte. **Non è una cache** nel senso di `CacheConfig` (un risultato
+scritto «per schema e per parola», che non c'erano). Circa 170 righe, meno di un megabyte (282 dal 24/11, ancora sotto il
+megabyte). **Non è una cache** nel senso di `CacheConfig` (un risultato
 ricalcolabile con un tetto e una scadenza): sono dati di riferimento fissi, che cambiano solo con un rilascio, cioè
 con un riavvio. Lo dice il javadoc. Nessuna query per proporre una scheda, nessuna per un sinonimo o una ricerca.
 
